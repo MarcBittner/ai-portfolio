@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Security tool action bridge</title>
+<link rel="icon" href="data:,">
+<style>
+:root{--ink:#17212b;--soft:#566473;--line:#d5dce3;--bg:#f3f5f7;--card:#fff;--act:#0b5cad;--ok:#17693a;--okbg:#e4f3ea;--bad:#a3271c;--badbg:#fbe9e7;--wait:#7a4d00;--waitbg:#fdf1d8}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif}
+code,.mono{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:13px;overflow-wrap:anywhere}
+header{background:#14202c;color:#fff;padding:14px 20px;display:flex;flex-wrap:wrap;gap:10px 20px;align-items:center;justify-content:space-between}
+h1{font-size:19px;margin:0}header p{margin:2px 0 0;color:#c3ced9;max-width:780px;font-size:14px}
+.shell{display:grid;grid-template-columns:230px minmax(0,1fr);gap:18px;max-width:1280px;margin:0 auto;padding:16px 20px 40px}
+h2{font-size:21px;line-height:1.25;margin:0 0 4px}h3{font-size:15px;margin:0 0 8px}
+nav h3{color:var(--soft);font-size:13px}
+button,select{font:inherit;max-width:100%;border-radius:6px;padding:8px 13px;border:1px solid #9aa8b5;background:#fff;color:var(--ink)}
+button{cursor:pointer}button:hover{border-color:var(--act)}button:disabled{opacity:.5;cursor:default}
+:focus-visible{outline:3px solid #6fb1f2;outline-offset:1px}
+button.main{background:var(--act);border-color:var(--act);color:#fff;font-weight:600}
+.call{display:block;width:100%;text-align:left;margin-bottom:8px;border-color:var(--line)}
+.call[aria-current=true]{border-color:var(--act);box-shadow:inset 4px 0 var(--act)}
+.call small{display:block;color:var(--soft)}
+section{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:14px 16px;margin-bottom:14px}
+.row{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center}
+.row label{display:flex;flex-wrap:wrap;gap:6px;align-items:center;max-width:100%}
+.ask{color:var(--soft);margin:0 0 8px}.note{padding:9px 12px;border-radius:6px;margin:12px 0 0;background:#e8eef4}
+.note.ok{background:var(--okbg);color:var(--ok)}.note.bad{background:var(--badbg);color:var(--bad)}.note.wait{background:var(--waitbg);color:var(--wait)}
+.pair{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:12px}
+.dev{border:1px solid var(--line);border-radius:8px;padding:12px}.dev.on{border:2px solid var(--ok)}
+.dev ul{margin:8px 0;padding-left:18px}.dev .settles{color:var(--ok);font-weight:600}
+.box{overflow-x:auto;max-width:100%}table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{text-align:left;vertical-align:top;padding:6px 10px;border-top:1px solid var(--line)}thead th{border:0;color:var(--soft);font-weight:600;white-space:nowrap}
+td code{white-space:nowrap}td small{display:block;color:var(--soft);white-space:nowrap}
+.group th{background:#eef2f5}.joins{color:var(--ok);font-weight:600}.ignored code{text-decoration:line-through;color:var(--bad)}
+.soft{color:var(--soft)}pre{margin:6px 0 0;white-space:pre-wrap;overflow-wrap:anywhere}
+@media(max-width:800px){.shell{grid-template-columns:minmax(0,1fr);padding:12px}#calls{display:grid;grid-template-columns:1fr 1fr;gap:8px}.call{margin:0}header{padding:12px}section{padding:12px}}
+</style>
+</head>
+<body>
+<header>
+  <div><h1>One agent call, many security consoles</h1>
+  <p>An AI agent asks to isolate a host. The bridge proves which machine that is, speaks each console's own API, and reads back before it says "isolated".</p></div>
+  <button id="reset">Reset sample data</button>
+</header>
+<div class="shell">
+  <nav aria-label="Agent calls"><h3>Calls from the agent</h3><div id="calls"></div></nav>
+  <main id="main" aria-live="polite"></main>
+</div>
+<script>
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
+const KEYS = {hostname: "Hostname", hw_id: "Serial or instance", machine_guid: "Machine GUID", mac: "MAC address"};
+const TONE = {"in force": "ok", released: "ok", unknown: "bad", accepted: "wait"};
+const LABEL = {waiting: "not sent", unknown: "outcome unknown", accepted: "accepted, not in force", "in force": "isolated", released: "released"};
+let state, current = "call-1", fault = "after", busy = false, problem = "";
+const active = () => state.calls.find(c => c.id === current);
+
+function headline(c) {
+  const name = Object.values(c.args)[0], n = c.devices.length;
+  if (n > 1 && c.target) return `${name} is ${n} machines. This call is for ${c.devices.find(d => d.id === c.target).owner}.`;
+  if (n > 1) return `${name} is ${n} different machines. Which one did the agent mean?`;
+  if (c.protected) return `${name} is a ${c.protected}. Should an agent cut it off?`;
+  if (!c.plan) return `${name} has no console that can isolate it.`;
+  return `${name} is one machine.`;
+}
+function buttons(c) {
+  const b = [];
+  if (c.status === "waiting") {
+    b.push(`<button class="${c.target ? "main" : ""}" data-act="run">Run call</button>`);
+    if (!c.target) b.push(`<button class="main" data-act="agent-pick">Let the agent pick again</button>`);
+    if (c.protected && !c.approved) b.push(`<button data-act="approve">Approve for ${esc(Object.values(c.args)[0])}</button>`);
+    if (c.plan?.can_time_out) b.push(`<label>Harrier EDR will
+      <select id="fault">${[["after", "act, then time out"], ["before", "time out before acting"], ["none", "answer normally"]]
+        .map(([v, t]) => `<option value="${v}"${v === fault ? " selected" : ""}>${t}</option>`).join("")}</select></label>`);
+  }
+  if (c.status === "unknown" || c.status === "accepted") b.push(`<button class="main" data-act="read-back">Read back</button>`);
+  if (c.status === "in force") b.push(`<button data-act="release">Release host</button>`);
+  return b.join("") || `<span class="soft">This call is finished. Use Reset sample data to run it again.</span>`;
+}
+function deviceCard(d, c) {
+  const on = c.target === d.id;
+  return `<div class="dev ${on ? "on" : ""}"><strong>${esc(d.owner)}</strong>${d.role ? ` <span class="soft">${esc(d.role)}</span>` : ""}
+    <div class="mono">${esc(d.id)}</div>
+    <div class="soft">Known as ${d.names.map(esc).join(", ")}</div>
+    <ul>${d.facts.map(f => `<li class="${f.settles ? "settles" : ""}">${esc(f.text)}${f.settles ? " (covers the alert)" : ""}</li>`).join("")}</ul>
+    ${on ? `<span class="joins">Target of this call</span>` : c.status === "waiting" && c.devices.length > 1 ? `<button data-pick="${esc(d.id)}">Use this device</button>` : ""}</div>`;
+}
+function cell(x) {
+  if (!x) return `<td class="soft">not given</td>`;
+  const note = x.mark === "ignored" ? "ignored: on two machines" : x.mark === "joins" ? "joins" : "";
+  return `<td class="${x.mark}"><code title="Raw value: ${esc(x.raw)}">${esc(x.value)}</code><small>${esc(x.raw_name)}${note ? `, <span class="${x.mark === "joins" ? "joins" : ""}">${note}</span>` : ""}</small></td>`;
+}
+function records(c) {
+  return `<section><h3>Why these records belong together</h3>
+    <p class="ask">Each console has its own field names and formats. Records join on serial, machine GUID or MAC. A hostname never joins, and neither does a key seen on two machines.</p>
+    <div class="box"><table><thead><tr><th>Record</th>${Object.values(KEYS).map(k => `<th>${k}</th>`).join("")}</tr></thead><tbody>
+    ${c.devices.map(d => `<tr class="group"><th colspan="5">${esc(d.id)}, ${esc(d.owner)}</th></tr>` + d.rows.map(r =>
+      `<tr><td>${esc(r.source)}<small>${esc(r.id)}</small></td>${Object.keys(KEYS).map(k => cell(r.cells[k])).join("")}</tr>`).join("")).join("")}
+    </tbody></table></div></section>`;
+}
+function traffic(c) {
+  const plan = c.plan && c.status === "waiting" ? `<p>Ready for ${esc(c.plan.source)}: <code>${esc(c.plan.method)} ${esc(c.plan.path)} ${esc(JSON.stringify(c.plan.body))}</code><br>
+    <span class="soft">It says OK with ${esc(c.plan.says_ok)}. Proof is: ${esc(c.plan.proof)}.</span></p>` : "";
+  const log = c.log.length ? `<div class="box"><table><thead><tr><th>Step</th><th>Request</th><th>Answer</th></tr></thead><tbody>${c.log.map((e, i) =>
+    `<tr><td>${i + 1}. ${esc(e.why)}<small>${esc(e.source)}</small></td><td><code>${esc(e.method)} ${esc(e.path)}</code>${e.body ? `<small class="mono">${esc(JSON.stringify(e.body))}</small>` : ""}</td>
+     <td>${e.status ? `<code>${e.status} ${esc(JSON.stringify(e.answer))}</code>` : `<strong style="color:var(--bad)">${esc(e.answer)}</strong>`}</td></tr>`).join("")}</tbody></table></div>`
+    : `<p class="soft">Nothing has been sent for this call.</p>`;
+  return `<section><h3>Requests to the consoles</h3>${plan}${log}</section>`;
+}
+function functionMap() {
+  return `<section><h3>What each verb means per console</h3><div class="box"><table><thead><tr><th>Agent verb</th><th>Console</th><th>Request</th><th>Says OK with</th><th>Proof that counts</th></tr></thead><tbody>
+    ${state.function_map.map(f => `<tr><td><code>${esc(f.verb)}</code></td><td>${esc(f.source)}</td><td><code>${esc(f.request)}</code><small class="mono">${esc(JSON.stringify(f.body))}</small></td><td>${esc(f.says_ok)}</td><td>${esc(f.proof)}</td></tr>`).join("")}
+    </tbody></table></div></section>`;
+}
+function draw() {
+  $("calls").innerHTML = state.calls.map(c => `<button class="call" data-call="${c.id}" aria-current="${c.id === current}"><strong class="mono">${esc(Object.values(c.args)[0])}</strong><small>${LABEL[c.status]}</small></button>`).join("");
+  const c = active(), g = c.name_match_guess;
+  const message = problem || c.message;
+  const tone = problem ? "bad" : TONE[c.status] || (/^(Not sent|No record)/.test(c.message) ? "bad" : "");
+  $("main").innerHTML = `<section><p class="ask">${esc(c.at)} UTC. ${esc(c.alert)}${c.ip ? `, from ${esc(c.ip)}` : ""}.<br>Agent call: <code>isolate_host(${esc(JSON.stringify(c.args))})</code></p>
+    <h2>${esc(headline(c))}</h2>
+    ${g ? `<p style="margin:4px 0 12px">Taking the match seen last would isolate the machine of <strong>${esc(g.owner)}</strong> (<code>${esc(g.device)}</code>).</p>` : ""}
+    <div class="row">${buttons(c)}</div>
+    ${message ? `<p class="note ${tone}" id="message" role="status">${esc(message)}</p>` : ""}
+    ${c.picked_by ? `<p class="soft" style="margin:8px 0 0">Target decided by: ${esc(c.picked_by)}</p>` : ""}</section>
+    <section><h3>${c.devices.length > 1 ? "Machines that match" : "The machine that matches"}</h3><div class="pair">${c.devices.map(d => deviceCard(d, c)).join("")}</div></section>
+    ${traffic(c)}${records(c)}${functionMap()}`;
+  document.querySelectorAll("button").forEach(b => b.disabled = busy);
+}
+async function post(path, body) {
+  if (busy) return;
+  busy = true; problem = ""; draw();
+  try {
+    const r = await fetch(path, {method: "POST", headers: {"content-type": "application/json"}, body: JSON.stringify(body || {})});
+    const data = await r.json();
+    if (data.calls) state = data;
+    if (data.call) {
+      state.calls = state.calls.map(c => c.id === data.call.id ? data.call : c);
+      if (!r.ok && data.detail !== data.call.message) problem = data.detail;
+    } else if (!r.ok) problem = "The request was not accepted.";
+  } catch { problem = "The app did not answer. Try again."; }
+  busy = false; draw();
+}
+document.addEventListener("click", e => {
+  const b = e.target.closest("button"); if (!b) return;
+  if (b.id === "reset") { fault = "after"; post("/api/reset"); }
+  else if (b.dataset.call) { current = b.dataset.call; problem = ""; draw(); }
+  else if (b.dataset.pick) post(`/api/calls/${current}/pick`, {device: b.dataset.pick});
+  else if (b.dataset.act) post(`/api/calls/${current}/${b.dataset.act}`, b.dataset.act === "run" ? {fault} : null);
+});
+document.addEventListener("change", e => { if (e.target.id === "fault") fault = e.target.value; });
+fetch("/api/state").then(r => r.json()).then(s => { state = s; draw(); }).catch(() => { $("main").textContent = "The app did not answer. Reload the page."; });
+</script>
+</body>
+</html>
