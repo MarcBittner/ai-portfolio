@@ -31,13 +31,13 @@ The network, the players and the server fleet are invented and simulated.
 | Authoritative state sync | Runs one simulated match and draws four paths on a map |
 | Latency, jitter, loss | Fields to set the network, the players, an outage and the grace window |
 | Dedicated-server fleet | Places rooms on servers by region and free slots, then empties one server |
-| Tick-cost benchmark | Times the world step on the machine it runs on |
+| Tick-cost benchmark | Times the world step, plus the updates for four clients, on the machine it runs on |
 
 ## Why it is built this way
 
 - **The server decides where players are.** With validation on, an input faster than the rules allow is refused and that player stands still. The limit: it checks the size of a move, and other kinds of cheating are not modelled.
 - **The player's guess ends where the server says.** The client moves at once, then replays its unconfirmed inputs on top of each server update. The limit: this is checked at the end of a run. During it, the player can see small jumps.
-- **Decoded updates match the server.** Updates hold only what changed since the last confirmed one, and each decoded update is compared by checksum. The limit: positions are rounded to 1/256 of a cell, and lost updates are skipped.
+- **Decoded updates match the server.** Once the client has confirmed an update, later ones hold only what changed since then, and each decoded update is compared by checksum. The limit: positions are rounded to 1/256 of a cell, and lost updates are skipped.
 - **A short drop keeps the session.** Within the grace window the client gets the changes since its last confirmed update. After it, the player starts again at the spawn point. The limit: one player drops at a time, and sessions are not stored.
 - **A room moves with its state, or the page says it cannot.** Emptying a server packs each room's state, unpacks it and compares the two. The limit: room states are generated for this check, not taken from a running match.
 
