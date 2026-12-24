@@ -50,8 +50,17 @@ let sheets: number | null = null;
 let frame = 0;
 let seed = 1;
 
+let pressed = -1000;
+/** A second press within half a second is part of the first one: the button may have changed under the finger. */
+const once = (act: () => void) => () => {
+  if (performance.now() - pressed < 500) return;
+  pressed = performance.now();
+  act();
+};
+
 let worker: Worker | null = null;
 let silence = 0;
+let typing = 0;
 
 function stop() {
   worker?.terminate();
@@ -63,6 +72,7 @@ function stop() {
 /** Runs the rule outside the page. A rule that loops for ever is ended from here. */
 function send(hunt: boolean) {
   stop();
+  clearTimeout(typing);
   report = null;
   problem = null;
   tests = null;
@@ -76,9 +86,9 @@ function send(hunt: boolean) {
   };
   const wait = () => {
     clearTimeout(silence);
-    silence = window.setTimeout(() => fail("The rule did not come back within 10 seconds, so it was stopped. It probably repeats a loop for ever."), SILENCE);
+    silence = window.setTimeout(() => fail("The rule did not come back within 10 seconds, so it was stopped. It may be stuck in an endless loop."), SILENCE);
   };
-  w.onerror = () => fail("The hunt could not start. Load the page again.");
+  w.onerror = () => fail("The hunt could not start, because a part of this page did not load. Check your connection and load the page again.");
   w.onmessage = ({ data }: MessageEvent<Reply>) => {
     if (w !== worker) return;
     wait();
@@ -187,7 +197,7 @@ function whyView(schema: Schema, f: Finding) {
     : `${rowName(schema, rows, c.table, c.row)}: ${c.column} went from ${valueName(schema, rows, c.table, c.column, c.before)} to ${valueName(schema, rows, c.table, c.column, c.after)}.`;
   const answered = (cells: Cell[]) => [...new Set(cells.map((c) => cellName(schema, rows, c)))].slice(0, 6).join(", ") || "nothing";
   return h("div", { className: "why" }, h("h2", {}, "Why it is stale"),
-    h("dl", {}, ...relevant.slice(0, 4).flatMap((a) => [
+    h("dl", {}, h("dt", {}, "The formula"), h("dd", {}, h("code", {}, `${cell.column} = ${schema.column(cell.table, cell.column)!.source}`)), ...relevant.slice(0, 4).flatMap((a) => [
       h("dt", {}, "The sheet told the rule"), h("dd", {}, told(a.change)),
       h("dt", {}, "The rule answered"), h("dd", {}, `${upper(answered(a.answer))}.`),
     ]), h("dt", {}, "Left out"), h("dd", { className: "bad" }, `${cellName(schema, rows, cell)}, so it keeps its old value.`)),
@@ -213,6 +223,7 @@ function foundView(schema: Schema, r: Report & { result: "found" }) {
     h("p", { className: "edit" }, text), steps, h("p", { className: "hint" }, from),
     picks, sheetView(schema, f), whyView(schema, f),
     h("p", {}, h("button", { type: "button", onclick: () => download(f) }, "Download this case as a test")),
+    h("p", { className: "hint" }, "A Vitest file for this project's web/tests folder. It checks the project's own rule against SQLite's values."),
   ];
 }
 
@@ -228,7 +239,7 @@ function priceView(r: Report & { result: "clean" }) {
     h("td", {}, e.edit), h("td", { className: "num" }, n(e.recalculated)), h("td", { className: "num" }, n(e.needed)));
   return [
     h("h2", {}, "What one edit costs"),
-    h("p", { className: "hint" }, `Measured on a sheet with ${n(price.rows)} rows in each table and ${n(price.cells)} formula cells. "Needed" counts the cells that read a changed value, as found by this project's own repaired rule.`),
+    h("p", { className: "hint" }, `Measured on a sheet with ${n(price.rows)} rows in each table and ${n(price.cells)} formula cells. Five edits of each kind were made and one is shown: one with waste, if there was any. "Needed" counts the cells that read a changed value, as found by this project's own repaired rule.`),
     h("div", { className: "scroll" }, h("table", { className: "price" },
       h("thead", {}, h("tr", {}, h("th", { scope: "col" }, "Edit"), h("th", { scope: "col", className: "num" }, "Recalculated"), h("th", { scope: "col", className: "num" }, "Needed"))),
       h("tbody", {}, ...price.edits.map(row)))),
@@ -288,10 +299,10 @@ function headline(schema: Schema | null): [string, string, string] {
     const { worst } = report.price;
     const kept = report.keptPassed ? ` ${count(report.keptPassed, "case")} from earlier hunts ${report.keptPassed === 1 ? "passes" : "pass"} too.` : "";
     const done = `${n(report.sheets)} random sheets with ${n(report.edits)} edits agree with SQLite.${kept}`;
-    if (worst) return ["warn", `No stale cell, but "${worst.edit}" recalculates ${count(worst.recalculated, "cell")} instead of ${n(worst.needed)}.`, done];
-    return ["good", "No stale cell, and no cell recalculated for nothing.", done];
+    if (worst) return ["warn", `No stale cell found, but "${worst.edit}" recalculates ${count(worst.recalculated, "cell")} instead of ${n(worst.needed)}.`, done];
+    return ["good", "No stale cell found, and no cell recalculated for nothing.", done];
   }
-  const what = "This rule decides which cells a spreadsheet works out again after an edit. If it forgets one, people read an old total.";
+  const what = "This rule decides which cells a spreadsheet works out again after an edit. If it forgets one, that cell is stale: people read an old total.";
   if (tests && passed < tests.length) return ["bad", `The rule fails ${tests.length - passed} of its own ${tests.length} tests.`, what];
   if (tests && version() === 0) return ["", `A coding assistant's recalculation patch passes its ${tests.length} tests. Can a cell still go stale?`, what];
   return ["", tests ? `The rule passes the ${tests.length} tests of the patch. Can a cell still go stale?` : "Can this rule leave a stale cell?", what];
@@ -315,15 +326,22 @@ function draw() {
   const again = () => { if (report?.result === "clean") seed++; send(true); };
   const busy = sheets !== null;
   const buttons: Child[] = [];
-  if (busy) buttons.push(h("button", { type: "button", onclick: () => { send(false); } }, "Stop"));
+  if (busy) buttons.push(h("button", { type: "button", onclick: once(() => { send(false); }) }, "Stop"));
   else if (needsRepair && next) {
-    buttons.push(h("button", { type: "button", className: "main", onclick: () => { state.code = next.code; code.value = next.code; pick("rule"); save(); send(true); } }, next.repair));
+    buttons.push(h("button", { type: "button", className: "main", onclick: once(() => { state.code = next.code; code.value = next.code; pick("rule"); save(); send(true); }) }, `Apply repair: ${next.repair.charAt(0).toLowerCase()}${next.repair.slice(1)}`));
     buttons.push(h("span", { className: "hint" }, "This is the assistant's next repair. The hunt then runs again."));
   } else {
-    buttons.push(h("button", { type: "button", className: "main", disabled: problem !== null && problem.where !== "hunt", onclick: again }, report?.result === "clean" ? `Try ${n(SHEETS)} other sheets` : "Hunt for a stale cell"));
+    buttons.push(h("button", { type: "button", className: "main", disabled: problem !== null && problem.where !== "hunt", onclick: once(again) }, report?.result === "clean" ? `Try ${n(SHEETS)} other sheets` : "Hunt for a stale cell"));
     if (state.kept.length && !report) buttons.push(h("span", { className: "hint" }, `${count(state.kept.length, "case")} from earlier hunts will be tried first.`));
   }
-  $("action").replaceChildren(...buttons.filter((b): b is Node => b instanceof Node));
+  // The progress comes many times a second. A button that is still the same stays, so it can be pressed.
+  const action = $("action");
+  const wanted = h("div", {}, ...buttons);
+  if (wanted.innerHTML !== action.innerHTML) {
+    const focused = action.contains(document.activeElement);
+    action.replaceChildren(...wanted.childNodes);
+    if (focused) action.querySelector("button")?.focus({ preventScroll: true });
+  }
 
   const parts = !schema || busy ? [] : report?.result === "found" ? foundView(schema, report) : report?.result === "clean" ? [...priceView(report), ...testsView()] : testsView();
   $("result").replaceChildren(...parts.filter((p): p is NonNullable<typeof p> => p !== null));
@@ -350,7 +368,6 @@ function open(next: State) {
   send(false);
 }
 
-let typing = 0;
 function typed() {
   if (tables.value !== state.tables) state.kept = [];
   state.code = code.value;

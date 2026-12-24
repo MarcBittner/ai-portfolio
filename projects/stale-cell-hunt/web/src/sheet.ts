@@ -8,6 +8,15 @@ export class RuleError extends Error {}
 export type Asked = { change: Change; answer: Cell[] };
 export type Run = { asked: Asked[]; recalculated: number; changed: Set<string> };
 
+/** A wrong answer of the rule, as far as it can be written down. */
+function print(answer: unknown) {
+  try {
+    return (JSON.stringify(answer) ?? String(answer)).slice(0, 90);
+  } catch {
+    return "a value that cannot be printed";
+  }
+}
+
 const key = (table: string, column: string) => `${table}.${column}`;
 
 /** The sheet as an app keeps it: calculated values are stored, and an edit refreshes what the rule names. */
@@ -115,12 +124,11 @@ export class Sheet {
       for (const cell of answer) {
         const at = this.place.get(key(cell?.table, cell?.column));
         if (at === undefined || typeof cell.row !== "number") {
-          const text = JSON.stringify(cell) ?? String(cell);
-          throw new RuleError(`The rule answered ${text.slice(0, 90)}, which is not a formula cell.`);
+          throw new RuleError(`The rule answered ${print(cell)}, which is not a formula cell.`);
         }
         if (this.rows.get(cell.table)!.has(cell.row)) wait(at, cell.row);
       }
-      run.asked.push({ change, answer });
+      run.asked.push({ change, answer: answer.map(({ table, column, row }) => ({ table, column, row })) });
     };
 
     const changes: Change[] = [];

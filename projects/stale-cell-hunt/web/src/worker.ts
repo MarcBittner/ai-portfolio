@@ -18,7 +18,9 @@ onmessage = async ({ data }: MessageEvent<Request>) => {
     const sample = SAMPLES.find((s) => s.id === data.sample && s.schema === data.tables);
     say({ type: "tests", results: sample ? runOwnTests(sample, rule) : null });
     if (data.hunt) {
-      const sql = await initSqlJs({ locateFile: () => wasm });
+      const sql = await initSqlJs({ locateFile: () => wasm }).catch(() => {
+        throw new Error("SQLite could not be loaded, so there is nothing to compare the sheet with. Check your connection and press the button again.");
+      });
       const job = { schema: data.tables, rule, seed: data.seed, sheets: SHEETS, kept: data.kept };
       say({ type: "report", report: hunt(sql, job, (sheets) => say({ type: "progress", sheets })) });
     }

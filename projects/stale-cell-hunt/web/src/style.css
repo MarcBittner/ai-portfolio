@@ -28,7 +28,7 @@ h3 { font-size: .95rem; margin: 14px 0 4px; }
 .edit { font-size: 1.05rem; font-weight: 600; margin: 0; overflow-wrap: anywhere; }
 ol { margin: 4px 0; padding-left: 1.4em; }
 .steps { display: flex; flex-wrap: wrap; margin-top: 12px; gap: 6px; }
-.steps button { padding: 5px 12px; font-size: .9rem; }
+.steps button { padding: 8px 14px; font-size: .9rem; }
 .steps button[aria-pressed="true"] { background: var(--ink); color: #fff; }
 .scroll { overflow-x: auto; }
 table { border-collapse: collapse; background: #fff; font-size: .92rem; }
@@ -63,5 +63,6 @@ table.price { width: 100%; } tr.worst td { background: #ffe9c7; font-weight: 700
   .columns { grid-template-columns: minmax(0, 1fr); }
   .editor { height: 420px; } .editor textarea { font-size: 16px; line-height: 19px; }
   dl { grid-template-columns: 1fr; gap: 0; } dd { margin-bottom: 8px; }
+  th, td { padding: 5px 6px; } table { font-size: .88rem; } table.price td:first-child { white-space: normal; overflow-wrap: anywhere; }
   main { padding-top: 14px; } #head { padding-left: 12px; }
 }

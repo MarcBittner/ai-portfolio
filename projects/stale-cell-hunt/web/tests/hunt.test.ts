@@ -1,7 +1,7 @@
 import initSqlJs from "sql.js";
 import { beforeAll, describe, expect, it } from "vitest";
 import type { SqlJsStatic } from "sql.js";
-import { dice, hunt, play, price, randomCase, same, size } from "../src/hunt";
+import { dangling, dice, hunt, play, price, randomCase, same, size } from "../src/hunt";
 import { Oracle } from "../src/oracle";
 import { compileRule } from "../src/rule";
 import { SAMPLES, runOwnTests } from "../src/samples";
@@ -103,17 +103,19 @@ describe("the hunt", () => {
   });
 
   it("gives a case from which no row can go", () => {
-    for (const s of [run(orders, rule(orders, 1)), run(stock, rule(stock, 0))].slice(0, 1)) {
-      if (s.result !== "found") throw new Error("nothing found");
-      const schema = parseSchema(orders.schema);
+    for (const [sample, version] of [[orders, 0], [orders, 1], [stock, 0]] as const) {
+      const r = rule(sample, version);
+      const found = run(sample, r);
+      if (found.result !== "found") throw new Error("nothing found");
+      const schema = parseSchema(sample.schema);
       const oracle = new Oracle(sql, schema);
-      const r = rule(orders, s.finding.case.edits[0]![0]!.do === "remove" ? 1 : 0);
-      const c = s.finding.case;
+      const c = found.finding.case;
       expect(play(schema, oracle, r, c)?.kind).toBe("stale");
       for (const [table, rows] of Object.entries(c.rows)) {
         for (const id of Object.keys(rows)) {
           const { [Number(id)]: _, ...rest } = rows;
-          expect(play(schema, oracle, r, { ...c, rows: { ...c.rows, [table]: rest } })).toBeNull();
+          const smaller = { ...c, rows: { ...c.rows, [table]: rest } };
+          expect(dangling(schema, smaller) || play(schema, oracle, r, smaller) === null).toBe(true);
         }
       }
     }
@@ -143,6 +145,44 @@ describe("the hunt", () => {
     expect(wrong.result === "found" && wrong.finding.failure.message).toContain("not a formula cell");
     const empty = run(orders, compileRule("export const affected = () => [null]"));
     expect(empty.result === "found" && empty.finding.failure.message).toContain("not a formula cell");
+  });
+
+  it("answers a cell that cannot be copied or printed in plain words", () => {
+    const extras = run(orders, compileRule("export const affected = () => [{ table: 'Orders', column: 'amount', row: 1, f() {} }]"));
+    expect(() => structuredClone(extras)).not.toThrow();
+    const loop = run(orders, compileRule("export function affected() { const a = {}; a.a = a; return [a]; }"));
+    expect(loop.result === "found" && loop.finding.failure.message).toBe("The rule answered a value that cannot be printed, which is not a formula cell.");
+  });
+
+  it("does not blame a cell when the rule changes its mind", () => {
+    let refused = 0;
+    for (let calls = 0; calls < 24; calls++) {
+      // Right on every call but a short run of them, so the same case can fail once and pass the next time.
+      const moody = compileRule(`let n = 0;
+        export function affected(change, doc) {
+          n++;
+          if (n >= ${calls} && n < ${calls + 6}) return [];
+          return ["Customers.spent", "Customers.tax", "Orders.amount"].flatMap((c) => {
+            const [table, column] = c.split(".");
+            return doc.allRows(table).map((row) => ({ table, column, row }));
+          });
+        }`);
+      try {
+        const r = run(orders, moody, 20);
+        if (r.result === "found") expect(r.finding.frames.at(-1)!.stale).toContainEqual(r.finding.failure.cell);
+      } catch (e) {
+        expect((e as Error).message).toContain("two different answers");
+        refused++;
+      }
+    }
+    expect(refused).toBeGreaterThan(0);
+  });
+
+  it("names a small waste too", () => {
+    const code = orders.versions[3]!.code.replace("return cells;", 'cells.push({ table: "Customers", column: "tax", row: 900 });\n  return cells;');
+    const r = run(orders, compileRule(code), 100);
+    if (r.result !== "clean") throw new Error("found something");
+    expect(r.price.worst).not.toBeNull();
   });
 
   it("calls a rule that recalculates everything right but wasteful", () => {

@@ -21,8 +21,8 @@ The tables and the patches are invented. The patches play the part of a coding a
 1. The page opens on a recalculation patch that passes its 9 tests. Press **Hunt for a stale cell**.
 2. One edit is enough: an order moves to another customer, and the customer it left still shows 100. **Why it is stale** names the cell the rule left out. Press the blue button to take the assistant's repair.
 3. The hunt runs again and finds the next fault: a deleted order still counts. Press the blue button.
-4. Now no cell is stale, but deleting one order recalculates 1,001 cells instead of 2. The table shows the cost of each kind of edit. Press the blue button.
-5. The headline turns green: 1,000 sheets agree with SQLite, and no cell is recalculated for nothing.
+4. Now no stale cell is found, but deleting one order recalculates 1,001 cells instead of 2. Press the blue button.
+5. The headline turns green: 1,000 sheets agree with SQLite, and the measured edits recalculate no cell for nothing.
 
 Then choose **Stock moves** for a different mistake, or edit the code yourself.
 
@@ -34,18 +34,18 @@ Then choose **Stock moves** for a different mistake, or edit the code yourself.
 | Before / After the edit | The small sheet that shows the fault, with the old value and the right one |
 | Why it is stale | What the sheet told the rule, what the rule answered, what it left out, and the SQL for the right value |
 | What one edit costs | Cells recalculated for each kind of edit, and how many needed it |
-| Download this case as a test | The case as a Vitest file |
+| Download this case as a test | The case as a Vitest file for `web/tests` |
 | The rule, Tables and formulas | Both can be edited, so the hunt also judges your own rule on your own tables |
 
 ## Why it is built this way
 
-- **SQLite gives the right answer.** Each formula is also written as SQL. After every edit SQLite works out all formulas from nothing, so it has no shortcut that could be wrong in the same way.
-- **The two engines are tested against each other.** 17 formulas in random pairs run through both, on thousands of random edits, with a rule that recalculates correctly. If they differ during a hunt, the hunt stops instead of blaming the rule.
-- **A small case beats a long log.** The app takes away edits, rows and values for as long as the sheet still fails, and it keeps references pointing at real rows.
-- **Right is not enough.** A rule that recalculates everything leaves no stale cell. So a clean hunt also counts the work on 1,000 rows per table, next to what the repaired rule in `web/src/recalc.ts` needs.
-- **Found cases stay.** Later hunts replay them first, so an old fault does not return unseen.
+- **SQLite gives the right answer.** Each formula is also written as SQL. After every edit SQLite works out all formulas from nothing. It checks the recalculation, not whether you wrote the right formula.
+- **The two engines are tested against each other.** 17 formulas in random pairs run through both, on thousands of random edits. That is a sample: if they differ during a hunt, the hunt stops instead of blaming the rule.
+- **A small case beats a long log.** The app takes away edits, rows and values for as long as the sheet still fails. The result is small, but a smaller one may exist.
+- **Right is not enough.** A rule that recalculates everything leaves no stale cell. So a clean hunt also counts the work on 1,000 rows per table, next to what the rule in `web/src/recalc.ts` needs. It makes five edits of each kind and shows one.
+- **Found cases stay.** Later hunts replay the last 20 first. Reset, another patch or new tables clear them.
 
-![No stale cell, but one deleted row recalculates a whole column](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/stale-cell-hunt/docs/detail.png)
+![No stale cell found, but one deleted row recalculates a whole column](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/stale-cell-hunt/docs/detail.png)
 
 ## Architecture
 

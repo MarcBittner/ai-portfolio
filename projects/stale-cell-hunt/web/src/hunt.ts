@@ -164,7 +164,7 @@ const rowCount = (c: Case) => Object.values(c.rows).reduce((n, t) => n + Object.
 export const size = (c: Case) => ({ edits: c.edits.length, rows: rowCount(c) });
 
 /** True when a reference points to a row that no part of the case ever creates. */
-function dangling(schema: Schema, c: Case) {
+export function dangling(schema: Schema, c: Case) {
   const there = new Set(Object.entries(c.rows).flatMap(([t, rows]) => Object.keys(rows).map((id) => `${t}.${id}`)));
   for (const s of c.edits.flat()) if (s.do === "add") there.add(`${s.table}.${s.row}`);
   const lost = (table: string, column: string, value: Value) => {
@@ -178,10 +178,14 @@ function dangling(schema: Schema, c: Case) {
   );
 }
 
+const UNSTEADY = "The rule gave two different answers for the same case. It may only depend on the change and the sheet, not on a counter, the clock or chance.";
+
 /** Takes parts away for as long as the same kind of failure stays. The result fails, and no single part of it can go. */
 export function shrink(schema: Schema, oracle: Oracle, rule: Rule, start: Case): { case: Case; failure: Failure } {
   let best = start;
-  let failure = play(schema, oracle, rule, start)!;
+  const first = play(schema, oracle, rule, start);
+  if (!first) throw new Error(UNSTEADY);
+  let failure = first;
   const attempt = (candidate: Case) => {
     if (dangling(schema, candidate)) return false;
     const f = play(schema, oracle, rule, candidate);
@@ -259,23 +263,19 @@ export function explain(schema: Schema, oracle: Oracle, rule: Rule, c: Case, fai
   const frames: Frame[] = [{ rows: copy(sheet), right: start, stale: [], changed: [] }];
   let asked: Asked[] = [];
   c.edits.forEach((edit, i) => {
-    const heard: Asked[] = [];
-    const listen: Rule = (change, doc) => {
-      const answer = rule(change, doc);
-      heard.push({ change, answer });
-      return answer;
-    };
     let changed: string[] = [];
     try {
-      changed = [...sheet.apply(edit, listen).changed];
+      const run = sheet.apply(edit, rule);
+      changed = [...run.changed];
+      if (i === failure.edit) asked = run.asked;
     } catch (e) {
       if (!(e instanceof RuleError)) throw e;
     }
     const right = oracle.apply(edit);
     frames.push({ rows: copy(sheet), right, stale: staleCells(schema, sheet, right), changed });
-    if (i === failure.edit) asked = heard;
   });
   const { cell } = failure;
+  if (cell && !frames.at(-1)!.stale.some((c) => c.table === cell.table && c.column === cell.column && c.row === cell.row)) throw new Error(UNSTEADY);
   return { frames, asked, sql: cell ? oracle.question(cell.table, cell.row, cell.column) : "" };
 }
 
@@ -283,6 +283,7 @@ export type Cost = { edit: string; recalculated: number; needed: number };
 export type Price = { rows: number; cells: number; edits: Cost[]; worst: Cost | null };
 
 const BIG = 1000;
+const extra = (e: { recalculated: number; needed: number }) => e.recalculated - e.needed;
 
 /**
  * Makes one edit of each kind on a large sheet and counts the cells the rule had worked out again.
@@ -298,12 +299,13 @@ export function price(schema: Schema, rule: Rule): Price {
   const lean = new Sheet(schema, rows);
   const edits: Cost[] = [];
   // Some rows have nothing pointing at them, so each edit is made on five rows and the one that touches most is kept.
+  // A try that recalculates too much goes first, so waste in one of the five is not hidden by the other four.
   const run = (edit: string, steps: (row: number) => Edit) => {
     const tries = [1, 2, 3, 4, 5].map((n) => {
       const edit = steps(n + 10 * edits.length);
       return { recalculated: sheet.apply(edit, rule).recalculated, needed: lean.apply(edit, precise).recalculated };
     });
-    edits.push({ edit, ...tries.sort((x, y) => y.needed - x.needed)[0]! });
+    edits.push({ edit, ...tries.sort((x, y) => Number(extra(y) > 0) - Number(extra(x) > 0) || y.needed - x.needed)[0]! });
   };
   for (const t of schema.tables) {
     for (const c of t.columns.filter((x) => !x.formula)) {
@@ -317,8 +319,7 @@ export function price(schema: Schema, rule: Rule): Price {
     run(`Add a row to ${t.name}`, (row) => [{ do: "add", table: t.name, row: BIG + row, values: type.row(t.name, () => all) }]);
     run(`Delete a row of ${t.name}`, (row) => [{ do: "remove", table: t.name, row }]);
   }
-  const extra = (e: Cost) => e.recalculated - e.needed;
-  const wasteful = edits.filter((e) => extra(e) > 20 && e.recalculated > 2 * e.needed);
+  const wasteful = edits.filter((e) => extra(e) > 0);
   const worst = wasteful.sort((a, b) => extra(b) - extra(a))[0] ?? null;
   return { rows: BIG, cells: schema.order.length * BIG, edits, worst };
 }
