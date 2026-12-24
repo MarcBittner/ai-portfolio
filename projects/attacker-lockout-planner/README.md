@@ -31,16 +31,16 @@ The company, its accounts, its keys and the incident are invented.
 |---|---|
 | What the attacker holds after each step | AWS users, roles, servers and secrets, plus GitHub, Azure and GCP, with the route behind each square |
 | The plan, in order | Move, remove or add steps, see what each breaks, and open its commands |
-| Before it goes back to production | Six checks on the state after the last step, each met or open with the reason |
+| Before it goes back to production | Seven checks on the state after the last step, met or open with the reason. Two of them stay open for a person: the rebuild and the new trail records |
 | The exports behind it, or your own | Edit or paste an IAM export, CloudTrail records and an estate file |
 
 ## Why it is built this way
 
-- **What was seen and what was possible are kept apart.** `follow` in `sim.py` traces the leaked key through CloudTrail, from session to session. The IAM policies then show what else was in reach. Limit: rights outside this list of routes are not traced.
+- **What was seen and what was possible are kept apart.** `follow` in `sim.py` traces the leaked key through CloudTrail, from session to session. The IAM policies then show what else was in reach. Limit: the routes are keys, role trusts, secrets, shells and GitHub sign-in. Other changing calls in the trail, and rights such as `iam:PutRolePolicy`, are named in a warning and not followed.
 - **Ended access is not the same as a closed door.** A role session outlives the key that opened it, a security group change leaves an open shell connected, and a cloud token outlives its secret by 60 or 90 minutes. The model holds each of these apart, with a test.
-- **The attacker takes things back.** A session that may create keys, edit trusts or remove a deny undoes your step at once. That is a deliberate worst case. A real attacker may be slower.
+- **The attacker takes things back.** A session that may create keys, edit trusts, remove a deny or start a server undoes your step at once. That is a deliberate worst case. Limit: it takes back what you closed and does not open new accounts.
 - **The proposed plan has no spare cutting step.** The planner starts with the full list, drops the costliest steps first and keeps what is needed. A test removes each cutting step of the sample plan in turn, and the attacker gets back in. Limit: it is not proven to be the shortest plan.
-- **In doubt, it assumes access.** A condition on an allow counts as met, and a policy missing from the export counts as full access, with a warning.
+- **In doubt, it assumes access.** A condition on an allow counts as met, a rule on the GitHub branch does not count as protection, and a policy missing from the export counts as full access, with a warning.
 
 ![The proposed plan closes the ways in one by one](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/attacker-lockout-planner/docs/detail.png)
 
@@ -81,7 +81,7 @@ uvicorn lockout.main:app --port 8080
 ## Technical details
 
 - **Privacy:** the server keeps no export. The browser stores them with the plan and sends them with each check. Take real names and keys out before you paste.
-- **Nothing is run:** the page writes `aws`, `az` and `gcloud` commands for a person to read and run. Names from an export are quoted for the shell.
+- **Nothing is run:** the page writes `aws`, `az` and `gcloud` commands for a person to read and run. Names from an export are quoted for the shell. Turning off a key also ends the session tokens made from it.
 - **Time:** a step counts as 2 minutes. Real changes can take longer to reach each region, above all in Azure.
 - **Limits:** 80 steps, 100 users, roles or secrets, 5000 trail records. A proposal stops after 8 seconds and says so. Permissions boundaries and organisation policies are not read.
 - **Data:** the sample files are in `src/lockout/sample`. The IAM file is the AWS export format with a list of access keys added.

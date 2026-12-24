@@ -7,7 +7,8 @@ export const KIND: Record<string, string> = {
 export const shortName = (r: Row) => (r.kind === "gcp" ? r.name.split("@")[0] : r.name);
 
 export function headline(r: Report): { ok: boolean; title: string; detail: string } {
-  if (r.locked_out) return { ok: true, title: `Locked out at ${r.locked_at}`, detail: `${r.locked_minutes} minutes after the first step began, with ${count(r.steps.length, "step")}. None of the ${r.ways} ways in still works.` };
+  const open = r.gate.filter((g) => !g.ok).length;
+  if (r.locked_out) return { ok: true, title: `Locked out at ${r.locked_at}`, detail: `${r.locked_minutes} minutes after the first step began, with ${count(r.steps.length, "step")}. None of the ${r.ways} ways in still works.${open ? ` ${open === 1 ? "1 check is" : `${open} checks are`} still open before production, see below.` : ""}` };
   const early = r.steps.filter((s) => s.undone && !s.closed_by).length;
   const why = early ? ` ${count(early, "step")} came too early or closed too little: the attacker took the access straight back or never lost it.` : "";
   return { ok: false, title: "The attacker is still in", detail: `After ${count(r.steps.length, "step")}, ${r.held_now} of ${r.ways} ways in still work.${why}` };

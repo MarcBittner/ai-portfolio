@@ -3,7 +3,7 @@ from pathlib import Path
 
 HERE = Path(__file__).parent / "sample"
 
-# What a runbook in alphabetical comfort does first: secrets, then the key, then the host.
+# The order under pressure: secrets, then the key, then the host.
 DRAFT = ["rotate:prod/orders-db", "rotate:prod/github-bot", "rotate:prod/azure-backup", "rotate:prod/gcp-routes",
          "keysoff:ci-deploy", "isolate:web-03"]
 

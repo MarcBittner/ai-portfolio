@@ -12,6 +12,7 @@ test("the headline counts what still works and names steps that did not hold", (
   expect(headline({ ...base, steps: [{ ...step, undone: "x" }] }).detail).toContain("1 step came too early");
   expect(headline({ ...base, steps: [{ ...step, undone: "x", closed_by: 2 }] }).detail).not.toContain("too early");
   expect(headline({ ...base, locked_out: true, locked_at: "14:28", locked_minutes: 28 }).title).toBe("Locked out at 14:28");
+  expect(headline({ ...base, locked_out: true, gate: [{ ok: false, title: "a", detail: "" }, { ok: true, title: "b", detail: "" }] }).detail).toContain("1 check is still open");
 });
 
 test("moving a step keeps the others and stops at the ends", () => {

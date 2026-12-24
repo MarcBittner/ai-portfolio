@@ -7,7 +7,7 @@ import json
 import re
 from copy import deepcopy
 from dataclasses import dataclass, field, replace
-from datetime import datetime, timedelta
+from datetime import UTC, datetime, timedelta
 from urllib.parse import unquote
 
 from . import iam
@@ -19,6 +19,10 @@ TOKEN_MINUTES = {"azure": 90, "gcp": 60}
 MAX_STEPS = 80
 MAX_THINGS = 100
 WAITS = (60, 90)
+READS = re.compile(r"(Get|List|Describe|Head|Lookup|BatchGet|Decrypt)")
+# Rights that make new rights. The page does not follow them, it only names who has them.
+UNFOLLOWED = ("iam:CreateUser", "iam:CreateRole", "iam:PutUserPolicy", "iam:AttachUserPolicy", "iam:PutRolePolicy",
+            "iam:AttachRolePolicy")
 
 
 class InputError(ValueError):
@@ -71,6 +75,19 @@ def moment(text, what: str) -> datetime:
     return t
 
 
+def session_end(text, now: datetime) -> int:
+    """Minutes left. CloudTrail writes 'Jun 12, 2026, 3:05:30 PM', always in UTC."""
+    for form in ("%b %d, %Y, %I:%M:%S %p", "%b %d, %Y %I:%M:%S %p"):
+        try:
+            end = datetime.strptime(str(text), form).replace(tzinfo=UTC)
+            break
+        except ValueError:
+            continue
+    else:
+        end = moment(text, "Trail, expiration")
+    return int((end - now).total_seconds() // 60)
+
+
 def read(name: str, text: str) -> dict:
     try:
         doc = json.loads(text)
@@ -80,6 +97,10 @@ def read(name: str, text: str) -> dict:
         raise InputError(f"{name}: nested too deeply.") from None
     if not isinstance(doc, dict):
         raise InputError(f"{name}: expected one JSON object.")
+    try:
+        json.dumps(doc, ensure_ascii=False).encode()
+    except UnicodeEncodeError:
+        raise InputError(f"{name}: contains a broken character.") from None
     return doc
 
 
@@ -135,7 +156,7 @@ def load(docs: dict[str, str]) -> Case:
         who = f"user {u['UserName']}"
         rights = statements(u, "UserPolicyList", who)
         for g in many(u.get("GroupList")):
-            if g in groups:
+            if isinstance(g, str) and g in groups:
                 rights += statements(groups[g], "GroupPolicyList", f"group {g}")
         users[u["UserName"]] = {"arn": u["Arn"], "rights": rights, "denied": False}
         account = account or iam.account_of(u["Arn"])
@@ -155,6 +176,8 @@ def load(docs: dict[str, str]) -> Case:
     if keys[leaked]["user"] not in users:
         raise InputError("IAM export: the leaked key belongs to a user that is not in UserDetailList.")
     now = moment(e.get("now"), "Estate, now")
+    if not 2000 <= now.year < 3000:
+        raise InputError("Estate, now: the year is not usable.")
     known = {str(a) for a in many(e.get("known_accounts"))} | {account}
     secrets = {}
     for s in listing(e, "Estate", "secrets", ("name",)):
@@ -175,27 +198,42 @@ def load(docs: dict[str, str]) -> Case:
 def follow(c: Case, records: list[dict]):
     """What the trail shows the leaked key and everything it opened actually did."""
     mine = {c.leaked: "leaked key"}
+    users = {c.leaked: c.keys[c.leaked]["user"]}
+    unread = {}
     c.held.append(Item("key", c.keys[c.leaked]["user"], 0, key=c.leaked, via=("leaked key",)))
     c.seen["user:" + c.keys[c.leaked]["user"]] = "The leaked key belongs to this user."
     for r in sorted(records, key=lambda r: str(r.get("eventTime", ""))):
         who = r.get("userIdentity") if isinstance(r.get("userIdentity"), dict) else {}
-        if who.get("accessKeyId") not in mine or r.get("errorCode"):
+        used = who.get("accessKeyId")
+        if not isinstance(used, str) or used not in mine or r.get("errorCode"):
             continue
         ask = r.get("requestParameters") if isinstance(r.get("requestParameters"), dict) else {}
         got = r.get("responseElements") if isinstance(r.get("responseElements"), dict) else {}
         name, at = r["eventName"], str(r.get("eventTime", ""))[11:16]
-        source = mine[who["accessKeyId"]]
+        source, missed = mine[used], None
         if name == "AssumeRole":
-            role, cred = str(ask.get("roleArn", "")).split("/")[-1], got.get("credentials")
-            if role in c.roles and isinstance(cred, dict) and isinstance(cred.get("accessKeyId"), str):
+            arn, cred = str(ask.get("roleArn", "")), got.get("credentials")
+            role = arn.split("/")[-1]
+            if role not in c.roles or iam.account_of(arn) not in (None, c.account):
+                missed = arn
+            elif isinstance(cred, dict) and isinstance(cred.get("accessKeyId"), str):
                 mine[cred["accessKeyId"]] = f"{role} session"
-                left = int((moment(cred.get("expiration"), "Trail, expiration") - c.now).total_seconds() // 60)
+                left = session_end(cred.get("expiration"), c.now)
                 c.held.append(Item("role", role, 0, ends=left, via=(source,)))
                 c.seen["role:" + role] = f"Session opened at {at} with the {source}."
+            else:
+                missed = arn
+        elif name in ("GetSessionToken", "GetFederationToken"):
+            cred = got.get("credentials")
+            if isinstance(cred, dict) and isinstance(cred.get("accessKeyId"), str):
+                mine[cred["accessKeyId"]] = f"session token of {users.get(used, 'the key')}"
         elif name == "CreateAccessKey":
             made = got.get("accessKey") if isinstance(got.get("accessKey"), dict) else {}
             kid, user = made.get("accessKeyId"), str(made.get("userName", ""))
-            if isinstance(kid, str) and user in c.users:
+            if not isinstance(kid, str) or user not in c.users:
+                missed = user
+            else:
+                users[kid] = user
                 mine[kid] = f"key made for {user}"
                 c.keys.setdefault(kid, {"user": user, "active": True})
                 c.made_keys[kid] = at
@@ -205,17 +243,31 @@ def follow(c: Case, records: list[dict]):
             role = str(ask.get("roleName", ""))
             if role in c.roles:
                 c.seen["role:" + role] = f"Trust changed at {at} with the {source}."
+            else:
+                missed = role
         elif name == "GetSecretValue":
             secret = str(ask.get("secretId", "")).split(":secret:")[-1]
             secret = secret if secret in c.secrets else re.sub(r"-\w{6}$", "", secret)
             if secret in c.secrets:
                 c.held.append(Item("secret", secret, 0, via=(source,)))
                 c.seen["secret:" + secret] = f"Read at {at} with the {source}."
+            else:
+                missed = secret
         elif name == "StartSession":
             host = next((n for n, h in c.hosts.items() if h["id"] == ask.get("target")), None)
             if host:
                 c.held.append(Item("host", host, 0, via=(source,)))
                 c.seen["host:" + host] = f"Shell opened at {at} with the {source}."
+            else:
+                missed = str(ask.get("target", ""))
+        elif not READS.match(name):
+            missed = ""
+        if missed is not None:
+            unread.setdefault((name, missed), f"The trail shows {name}{' on ' + missed if missed else ''} at {at} with the {source}. "
+                              "This page cannot follow it. Check it by hand.")
+    c.warnings += list(unread.values())[:20]
+    if len(unread) > 20:
+        c.warnings.append(f"{len(unread) - 20} more kinds of calls in the trail are not followed either.")
 
 
 class World:
@@ -231,6 +283,7 @@ class World:
         self.minute, self.step = 0, 0
         self.lost_keys: set[str] = set()
         self.lost_trusts: dict[str, dict] = {}
+        self.put_out: dict[str, list] = {}
         for i in sorted(self.c.held, key=lambda i: i.ends if i.ends is not None else 10**9):
             self.items[i.row + i.key] = i
         self.expand()
@@ -320,7 +373,7 @@ class World:
             return c.decided[key]
 
         for u in c.users.values():
-            if u["denied"] and can("iam:DeleteUserPolicy", u["arn"]):
+            if u["denied"] and (can("iam:DeleteUserPolicy", u["arn"]) or can("iam:PutUserPolicy", u["arn"])):
                 u["denied"] = False
                 new = True
         for name, r in c.roles.items():
@@ -331,18 +384,24 @@ class World:
                     asked |= p == "*" or (iam.is_account(p) and iam.account_of(p) == c.account)
             if named or (asked and can("sts:AssumeRole", r["arn"])):
                 new |= self.gain("role", name, i, SESSION_MINUTES)
-            if (r["denied"] or r["revoked"] >= 0) and can("iam:DeleteRolePolicy", r["arn"]):
+            if (r["denied"] or r["revoked"] >= 0) and (can("iam:DeleteRolePolicy", r["arn"]) or can("iam:PutRolePolicy", r["arn"])):
                 r["denied"], r["revoked"] = False, -1
                 new = True
             if name in self.lost_trusts and can("iam:UpdateAssumeRolePolicy", r["arn"]):
                 r["trust"] = self.lost_trusts.pop(name)
                 new = True
         for name, s in c.secrets.items():
-            if can("secretsmanager:GetSecretValue", f"arn:aws:secretsmanager:eu-west-1:{c.account}:secret:{name}-AbCdEf"):
+            if can("secretsmanager:GetSecretValue", f"arn:aws:secretsmanager:any-region:{c.account}:secret:{name}-AbCdEf"):
                 new |= self.gain("secret", name, i, version=s["version"])
         for name, h in c.hosts.items():
-            if h["running"] and h["network"] == "open" and can(
-                    "ssm:StartSession", f"arn:aws:ec2:eu-west-1:{c.account}:instance/{h['id']}"):
+            machine = f"arn:aws:ec2:any-region:{c.account}:instance/{h['id']}"
+            if not h["running"] and can("ec2:StartInstances", machine):
+                h["running"] = new = True
+            acl = f"arn:aws:ec2:any-region:{c.account}:network-acl/{h.get('network_acl', 'acl')}"
+            undo = {"closed": ("ec2:ModifyInstanceAttribute", machine), "cut": ("ec2:DeleteNetworkAclEntry", acl)}
+            if h["network"] in undo and can(*undo[h["network"]]):
+                h["network"], new = "open", True
+            if h["running"] and h["network"] == "open" and can("ssm:StartSession", machine):
                 new |= self.gain("host", name, i)
         for user in sorted(self.lost_keys):
             if can("iam:CreateAccessKey", c.users[user]["arn"]):
@@ -351,6 +410,13 @@ class World:
                 self.lost_keys.discard(user)
                 new |= self.gain("key", user, i, key=kid)
         return new
+
+    def cleaned(self, role: str) -> dict:
+        """One command replaces the whole trust, so it has to leave out each party an earlier step removed."""
+        trust = self.c.roles[role]["trust"]
+        for who in self.put_out[role]:
+            trust = without(trust, who)
+        return trust
 
     def apply(self, act: dict):
         self.step += 1
@@ -369,7 +435,8 @@ class World:
             c.roles[name]["revoked"] = self.step
         elif verb == "untrust":
             self.lost_trusts.setdefault(name, deepcopy(c.roles[name]["trust"]))
-            c.roles[name]["trust"] = without(c.roles[name]["trust"], act["who"])
+            self.put_out.setdefault(name, []).append(act["who"])
+            c.roles[name]["trust"] = self.cleaned(name)
         elif verb == "rotate":
             c.secrets[name]["version"] += 1
         elif verb == "capture":
@@ -404,7 +471,9 @@ def without(trust: dict, who: str) -> dict:
                 continue
             s["Principal"] = p
         keep.append(s)
-    return trust | {"Statement": keep}
+    # AWS refuses a trust policy without a statement.
+    nobody = {"Effect": "Deny", "Principal": "*", "Action": "sts:AssumeRole"}
+    return trust | {"Statement": keep or [nobody]}
 
 
 def run(c: Case, plan: list[str]) -> dict:
@@ -417,10 +486,16 @@ def run(c: Case, plan: list[str]) -> dict:
         if p not in offered:
             raise InputError(f"The step '{p[:80]}' does not fit this estate. Remove it and pick one from the list.")
     w = World(c)
+    able = sorted({f"{i.name} may use {', '.join(powers)}. The attacker could give itself rights that this page does not follow."
+                   for i in w.live() if i.kind in ("key", "role")
+                   if (powers := may(c, (c.users if i.kind == "key" else c.roles)[i.name], UNFOLLOWED))})
     frames, steps, ever = [snapshot(w)], [], set()
     ever |= set(frames[0])
     for p in plan:
         act = offered[p]
+        if act["verb"] == "untrust":
+            who = [*w.put_out.get(act["name"], []), act["who"]]
+            act = act | {"commands": actions.trust_commands(act["name"], w.c.roles[act["name"]]["trust"], *who)}
         w.apply(act)
         now = snapshot(w)
         frames.append(now)
@@ -443,7 +518,13 @@ def run(c: Case, plan: list[str]) -> dict:
     return {"rows": rows, "steps": steps, "locked_out": locked, "held_now": len(frames[-1]), "ways": len(rows),
             "locked_at": clock(c, w.minute if out_from is None else minute_at(steps, out_from)) if locked else None,
             "locked_minutes": minute_at(steps, out_from) if locked else None, "evidence": evidence,
-            "start": clock(c, 0), "warnings": c.warnings, "gate": gate(w, locked, evidence, ever)}
+            "start": clock(c, 0), "warnings": c.warnings + able, "gate": gate(w, locked, evidence, ever)}
+
+
+def may(c: Case, me: dict, powers: tuple) -> list[str]:
+    """Which of these rights reach beyond the identity's own name."""
+    return [a for a in powers if iam.allows(
+        me["rights"], a, f"arn:aws:iam::{c.account}:{'role' if 'Role' in a else 'user'}/somebody-else")]
 
 
 def minute_at(steps: list[dict], n: int) -> int:
@@ -493,13 +574,14 @@ def gate(w: World, locked: bool, evidence: list, ever: set) -> list[dict]:
     check(not shells, "Entered hosts are rebuilt", f"Rebuild {', '.join(shells)} from a clean image. This page cannot see "
           "a rebuild, so it stays open." if shells else "No host was entered.")
     wide = []
-    for n, r in c.roles.items():
-        powers = [a for a in ("iam:CreateAccessKey", "iam:UpdateAssumeRolePolicy")
-                  if iam.allows(r["rights"], a, f"arn:aws:iam::{c.account}:user/somebody-else")]
+    for n, r in (*c.roles.items(), *c.users.items()):
+        powers = may(c, r, ("iam:CreateAccessKey", "iam:UpdateAssumeRolePolicy", *UNFOLLOWED))
         if powers:
-            wide.append(f"{n} may use {' and '.join(powers)} on everything")
+            wide.append(f"{n} may use {', '.join(powers)} on everything")
         if c.secrets and iam.allows(r["rights"], "secretsmanager:GetSecretValue",
-                                    f"arn:aws:secretsmanager:eu-west-1:{c.account}:secret:some-other-AbCdEf"):
+                                    f"arn:aws:secretsmanager:any-region:{c.account}:secret:some-other-AbCdEf"):
             wide.append(f"{n} may read each secret in the account")
-    check(not wide, "No role can hand out access or read each secret", "; ".join(wide) or "None found in the export.")
+    check(not wide, "No identity can hand out access or read each secret", "; ".join(wide) or "None found in the export.")
+    check(False, f"CloudTrail records since {clock(c, 0)} are checked", "The attacker could act until your steps took hold. Load the "
+          "new records and look for new keys, users and trusts. Check code repositories and images by hand. This page cannot see that.")
     return checks

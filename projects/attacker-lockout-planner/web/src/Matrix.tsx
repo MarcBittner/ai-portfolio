@@ -14,7 +14,7 @@ export function Matrix({ report }: { report: Report }) {
   return (
     <section>
       <h2>What the attacker holds after each step</h2>
-      <p>Press a square to see the route. <span className="key held" /> works for the attacker <span className="key closed" /> closed</p>
+      <p>Press a square to see the route. <span className="key held" /> works for the attacker <span className="key closed" /> closed. <span className="swipe">Swipe the table sideways for later steps.</span></p>
       <div className="scroll">
         <table className="matrix">
           <thead><tr><th scope="col">Way in</th><th scope="col">Start</th>

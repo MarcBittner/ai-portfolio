@@ -7,6 +7,8 @@ from . import actions, sim
 SECONDS = 8.0
 
 ORDER = ("capture", "cut", "stop", "denyuser", "deny", "untrust", "keysoff", "revoke", "rotate", "unassign", "disable", "wait")
+# For an attacker who may start servers or open the network again: identities first.
+IDENTITIES_FIRST = ("capture", "denyuser", "deny", "untrust", "keysoff", "cut", "stop", *ORDER[7:])
 
 
 def cost(act: dict) -> int:
@@ -25,12 +27,15 @@ def propose(c: sim.Case, keep: list[str]) -> dict:
     plan = [a["id"] for a in acts if not lifted(a, keep)]
     stop = time.monotonic() + SECONDS
     if not works(c, offered, plan, stop):
+        plan.sort(key=lambda p: IDENTITIES_FIRST.index(offered[p]["verb"]))
+    if not works(c, offered, plan, stop):
         rest = sim.run(c, plan)
         left = [r for r in rest["rows"] if r["cells"][-1]["held"]]
         need = sorted({a["label"] for a in acts if lifted(a, keep) and a["aims"] in {r["id"] for r in left}})
         names = " and ".join(keep)
         return {"plan": None, "why": (f"No plan keeps {names} running: the attacker uses the same access. "
-                                      f"It needs one of these: {'; '.join(need)}.") if keep and need else
+                                      "Locking the attacker out takes steps that stop it, such as: "
+                                      f"{'; '.join(need)}.") if keep and need else
                 "The steps this page knows do not close each way in."}
     for a in sorted(acts, key=lambda a: -cost(a)):
         if a["verb"] != "capture" and a["id"] in plan:

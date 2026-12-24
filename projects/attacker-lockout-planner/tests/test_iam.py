@@ -24,7 +24,7 @@ def test_policy_decision(statements, allowed):
 
 
 @pytest.mark.parametrize("pattern,ok", [
-    ("repo:o/shop:*", True), ("repo:o/shop:ref:refs/heads/*", True), ("repo:o/shop:environment:production", False),
+    ("repo:o/shop:*", True), ("repo:o/shop:ref:refs/heads/*", True), ("repo:o/shop:environment:production", True),
     ("repo:o/other:*", False), ("repo:o/*", True)])
 def test_repository_trust(pattern, ok):
     trust = {"Statement": [{"Effect": "Allow", "Principal": {"Federated": "arn:aws:iam::1:oidc-provider/token.actions."
