@@ -1,0 +1,13 @@
+# Brokers for the tests. 4.2 has the delivery limit that counts jobs given back, newer ones do not count them.
+services:
+  rabbitmq-4-2:
+    image: rabbitmq:4.2
+    ports: ["127.0.0.1:5672:5672"]
+    healthcheck: &tcp
+      test: ["CMD", "bash", "-c", "</dev/tcp/127.0.0.1/5672"]
+      interval: 1s
+      retries: 60
+  rabbitmq-newest:
+    image: rabbitmq:4
+    ports: ["127.0.0.1:5673:5672"]
+    healthcheck: *tcp
