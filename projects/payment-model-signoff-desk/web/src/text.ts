@@ -47,6 +47,11 @@ export function impactHeadline(i: Impact): string {
   return `${from}. This ${said.join(' and ')}.`;
 }
 
+type Seen = { id: string; revision: number };
+
+/** Revisions only grow, so a smaller one under the same number is a new plan after a restart. */
+export const startedOver = (last: Seen | null, now: Seen) => last?.id === now.id && now.revision < last.revision;
+
 /** Three months before a stored date: the request the form opens with. */
 export function threeMonthsEarlier(iso: string): string {
   const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(iso);

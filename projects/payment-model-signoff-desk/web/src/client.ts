@@ -31,5 +31,5 @@ export const makeClient = (fetcher?: typeof fetch) =>
 /** One sentence for a call that did not come back with an answer. */
 export function saidWrong(e: unknown): string {
   const errors = (e as { errors?: { message: string }[] })?.errors;
-  return errors?.[0]?.message ?? 'The server did not answer. Nothing was saved. Try again in a moment.';
+  return errors?.[0]?.message ?? 'The server did not answer. Check what the plan says before you try again.';
 }

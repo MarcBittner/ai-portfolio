@@ -1,5 +1,5 @@
 body { font-family: "Source Sans Pro Web", "Helvetica Neue", Helvetica, Arial, sans-serif; color: #1b1b1b; background: #fff; line-height: 1.45; }
-.wrap { max-width: 76rem; margin: 0 auto; padding: 0 1rem; }
+.wrap { overflow-wrap: anywhere; max-width: 76rem; margin: 0 auto; padding: 0 1rem; }
 .top { background: #162e51; color: #fff; }
 .top-row { display: flex; flex-wrap: wrap; gap: .25rem 1.5rem; align-items: baseline; padding-top: .6rem; padding-bottom: .6rem; }
 .brand { font-weight: 700; font-size: 1.15rem; }
@@ -13,7 +13,7 @@ body { font-family: "Source Sans Pro Web", "Helvetica Neue", Helvetica, Arial, s
 .bar nav a[aria-current] { font-weight: 700; text-decoration: none; border-bottom: 3px solid #162e51; }
 .pick { display: flex; flex-wrap: wrap; gap: .25rem .6rem; align-items: center; max-width: 100%; }
 .pick .usa-label { margin: 0; }
-.pick .usa-select { margin: 0; width: auto; max-width: 100%; }
+.pick .usa-select { margin: 0; width: auto; max-width: min(100%, 24rem); }
 main { padding-bottom: 1.5rem; }
 /* Focus is sent here by the page so that a screen reader reads on; nothing here can be operated. */
 [tabindex="-1"]:focus { outline: 0 !important; }
@@ -46,7 +46,7 @@ p { margin: .35rem 0; }
 .usa-table { margin: .5rem 0 1rem; }
 .usa-table th, .usa-table td { vertical-align: top; }
 .board tbody th { width: 11rem; }
-.board td:last-child { width: 14rem; }
+.board td:last-child { width: 16rem; }
 .why { margin: .35rem 0 0; padding-left: 1.1rem; font-size: .97rem; }
 .usa-table td.hit { background: #fdf0f1; }
 .two { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 0 2.5rem; }
@@ -57,11 +57,12 @@ p { margin: .35rem 0; }
 .clash { background: #fef0c8; border-left: .5rem solid #936f38; padding: .6rem .9rem; margin: .6rem 0; }
 .checks { list-style: none; margin: 0; padding: 0; }
 .checks li { padding: .7rem 0; border-bottom: 1px solid #dfe1e2; }
-.foot { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(20rem, 100%), 1fr)); gap: 0 2.5rem; border-top: 1px solid #a9aeb1; padding-bottom: 2rem; }
+.foot { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(18rem, 100%), 1fr)); gap: 0 2.5rem; border-top: 1px solid #a9aeb1; padding-bottom: 2rem; }
+.foot-said { grid-column: 1 / -1; }
 @media (max-width: 40rem) {
   h1 { font-size: 1.55rem; }
   .two { grid-template-columns: minmax(0, 1fr); }
   .usa-table--stacked td, .usa-table--stacked th, .board tbody th, .board td:last-child { width: auto; }
-  .board td.quiet { display: none; }
+  td.quiet { display: none; }
   .field { flex-basis: 100%; }
 }

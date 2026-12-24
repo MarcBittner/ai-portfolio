@@ -8,9 +8,11 @@ import { SectionPage } from './SectionPage';
 import { remember, room, saidWrong } from './client';
 import { CreatePlanDocument, HeartbeatDocument, OnePlanDocument, PlanListDocument, ResetSampleDataDocument } from './generated';
 import { link, useRoute } from './route';
+import { startedOver } from './text';
 
 const BEAT = 5000;
 const IDLE = 5 * 60 * 1000;
+const FRESH = 'This plan was reset in another window or by a restart. You are looking at a fresh sample.';
 
 /** Asks for the plan again when somebody else moved it. Stops while the page is hidden or left alone. */
 function useOthersChanges(id: string, revision: number | undefined, refetch: () => void) {
@@ -41,7 +43,7 @@ function useOthersChanges(id: string, revision: number | undefined, refetch: () 
 export function App() {
   const client = useApolloClient();
   const route = useRoute();
-  const [note, setNote] = useState<{ type: 'success' | 'error' | 'info'; text: string } | null>(null);
+  const [note, setNote] = useState<{ type: 'success' | 'error' | 'info'; text: string; below?: boolean } | null>(null);
   const [busy, setBusy] = useState(false);
   const [name, setName] = useState('');
   const [epoch, setEpoch] = useState(0);
@@ -57,10 +59,25 @@ export function App() {
     const r = await again().catch(() => null);
     if (r?.data && !r.data.plan) {
       await relist().catch(() => null);
-      setNote({ type: 'info', text: 'This plan was reset in another window or by a restart. You are looking at a fresh sample.' });
+      setNote({ type: 'info', text: FRESH });
     }
   }, [again, relist]);
   useOthersChanges(id, plan?.revision, refresh);
+
+  const below = useRef<HTMLDivElement>(null);
+  useEffect(() => { if (note?.below) below.current?.scrollIntoView({ block: 'nearest' }); }, [note]);
+
+  const last = useRef<{ id: string; revision: number } | null>(null);
+  useEffect(() => {
+    if (!plan) return;
+    if (startedOver(last.current, plan)) {
+      setEpoch((n) => n + 1);
+      setNote({ type: 'info', text: FRESH });
+    } else if (last.current?.id === plan.id && last.current.revision !== plan.revision) {
+      setNote(null); // it spoke about the plan before this change
+    }
+    last.current = { id: plan.id, revision: plan.revision };
+  }, [plan]);
 
   const place = `${id}/${route.page}/${route.section}`;
   const shown = useRef('');
@@ -78,7 +95,7 @@ export function App() {
     if (busy) return;
     setBusy(true);
     setNote(null);
-    try { await run(); } catch (e) { setNote({ type: 'error', text: saidWrong(e) }); } finally { setBusy(false); }
+    try { await run(); } catch (e) { setNote({ type: 'error', text: saidWrong(e), below: true }); } finally { setBusy(false); }
   }
 
   const reset = () => act(async () => {
@@ -93,7 +110,7 @@ export function App() {
   const create = () => act(async () => {
     const { data } = await client.mutate({ mutation: CreatePlanDocument, variables: { name } });
     const r = data!.createPlan;
-    if (r.__typename === 'Refused') { setNote({ type: 'error', text: r.reasons.join(' ') }); return; }
+    if (r.__typename === 'Refused') { setNote({ type: 'error', text: r.reasons.join(' '), below: true }); return; }
     await relist();
     setName('');
     location.hash = link(r.plan.id);
@@ -104,9 +121,9 @@ export function App() {
     const url = `${location.origin}/?room=${room}${location.hash}`;
     try {
       await navigator.clipboard.writeText(url);
-      setNote({ type: 'success', text: 'Link copied. Whoever opens it works on this same copy of the plans, and you see their changes.' });
+      setNote({ type: 'success', text: 'Link copied. Whoever opens it works on this same copy of the plans, and you see their changes.', below: true });
     } catch {
-      setNote({ type: 'info', text: `Send this address to a colleague to work on the same copy: ${url}` });
+      setNote({ type: 'info', text: `Send this address to a colleague to work on the same copy: ${url}`, below: true });
     }
   });
 
@@ -135,12 +152,11 @@ export function App() {
             </Select>
           </div>
           <nav aria-label="Plan pages"><ul>{tab('board', 'Sign-offs')}{tab('history', 'History')}{tab('packages', 'Clearance packages')}</ul></nav>
-          <Button type="button" outline onClick={reset}>Reset sample data</Button>
         </div>
       </section>
       <main id="main" tabIndex={-1} className="wrap">
         <div role="status" aria-live="polite">
-          {note && <Alert type={note.type} slim>{note.text}</Alert>}
+          {note && !note.below && <Alert type={note.type} slim>{note.text}</Alert>}
         </div>
         {failed ? (
           <>
@@ -152,9 +168,12 @@ export function App() {
           : route.page === 'history' ? <History plan={plan} />
           : route.page === 'packages' ? <Packages plan={plan} />
           : route.page === 'section' ? <SectionPage key={`${place}/${epoch}`} plan={plan} sectionId={route.section} refresh={refresh} />
-          : <Board key={`${id}/${epoch}`} plan={plan} />}
+          : <Board key={`${id}/${epoch}`} plan={plan} refresh={refresh} />}
       </main>
       <footer className="wrap foot">
+        <div ref={below} className="foot-said" role="status" aria-live="polite">
+          {note?.below && <Alert type={note.type} slim>{note.text}</Alert>}
+        </div>
         <div>
           <h2>Use your own plan</h2>
           <form onSubmit={(e) => { e.preventDefault(); void create(); }}>
@@ -169,6 +188,11 @@ export function App() {
           <h2>Work on it with somebody</h2>
           <p>Every visitor gets a separate copy of the plans. Copy the link to let a colleague into yours.</p>
           <Button type="button" outline onClick={share}>Copy link to this copy</Button>
+        </div>
+        <div>
+          <h2>Start over</h2>
+          <p>Puts both sample plans back. This deletes your changes and the plans you started.</p>
+          <Button type="button" outline onClick={reset}>Reset sample data</Button>
         </div>
       </footer>
     </>

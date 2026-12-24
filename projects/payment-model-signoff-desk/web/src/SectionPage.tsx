@@ -111,7 +111,14 @@ export function AnswerForm({ plan, answer, role }: { plan: Plan; answer: Answer;
   };
 
   return (
-    <form className={`answer ${answer.needed ? '' : 'spare'}`} noValidate onSubmit={(e) => { e.preventDefault(); if (draft) void send(draft.value, draft.seen); }}>
+    <form className={`answer ${answer.needed ? '' : 'spare'}`} noValidate onSubmit={(e) => {
+      e.preventDefault();
+      if (!draft) return;
+      // A half-typed date reaches the page as an empty text, which would save as blank.
+      const typed = e.currentTarget.elements.namedItem(field) as HTMLInputElement;
+      if (typed.validity.badInput) { setSaid({ bad: true, text: 'The date is not finished. Fill in day, month and year, or press Cancel.' }); return; }
+      void send(draft.value, draft.seen);
+    }}>
       <Label htmlFor={field}>{answer.label}</Label>
       <p id={`${field}-hint`} className="small">
         {!answer.needed ? `Not needed for this plan. ${answer.hint}` : answer.readBy.length ? `Also read by ${answer.readBy.join(', ')}.` : 'No other section reads this.'}

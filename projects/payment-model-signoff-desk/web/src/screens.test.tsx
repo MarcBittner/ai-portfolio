@@ -1,5 +1,5 @@
 import { ApolloProvider } from '@apollo/client/react';
-import { cleanup, render, screen } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import axe from 'axe-core';
 import { afterEach, expect, it } from 'vitest';
@@ -7,6 +7,7 @@ import { Board } from './Board';
 import { AnswerForm } from './SectionPage';
 import { makeClient } from './client';
 import { OnePlanDocument } from './generated';
+import { startedOver } from './text';
 import type { Answer, Plan } from './text';
 
 afterEach(cleanup);
@@ -71,8 +72,28 @@ it('keeps what was typed when the server is gone', async () => {
   render(<ApolloProvider client={client}><AnswerForm plan={plan} answer={start} role="Timeline lead" /></ApolloProvider>);
   await type(user, '2027-10-01');
   await user.click(screen.getByRole('button', { name: 'Save' }));
-  await screen.findByText(/Nothing was saved/);
+  await screen.findByText(/The server did not answer/);
   expect((screen.getByLabelText('Performance period starts') as HTMLInputElement).value).toBe('2027-10-01');
+});
+
+it('does not save a half-typed date as a blank answer', async () => {
+  const user = userEvent.setup();
+  const { client, sent } = server({});
+  render(<ApolloProvider client={client}><AnswerForm plan={plan} answer={start} role="Timeline lead" /></ApolloProvider>);
+  const field = screen.getByLabelText('Performance period starts') as HTMLInputElement;
+  // What a browser reports while the day, month or year is still empty.
+  Object.defineProperty(field, 'validity', { value: { badInput: true } });
+  fireEvent.change(field, { target: { value: '' } });
+  await user.click(screen.getByRole('button', { name: 'Save' }));
+  await screen.findByText(/The date is not finished/);
+  expect(sent).toHaveLength(0);
+});
+
+it('notices when a restart gave the same plan number to a fresh sample', () => {
+  expect(startedOver({ id: '1', revision: 40 }, { id: '1', revision: 28 })).toBe(true);
+  expect(startedOver({ id: '1', revision: 28 }, { id: '1', revision: 29 })).toBe(false);
+  expect(startedOver({ id: '1', revision: 40 }, { id: '2', revision: 28 })).toBe(false);
+  expect(startedOver(null, { id: '1', revision: 28 })).toBe(false);
 });
 
 it('shows a preview without letting it leak into the plan, and passes the axe rules', async () => {
@@ -86,7 +107,7 @@ it('shows a preview without letting it leak into the plan, and passes the axe ru
     }],
   });
   client.writeQuery({ query: OnePlanDocument, variables: { id: '1' }, data: { plan } });
-  const { container } = render(<ApolloProvider client={client}><Board plan={plan} /></ApolloProvider>);
+  const { container } = render(<ApolloProvider client={client}><Board plan={plan} refresh={async () => {}} /></ApolloProvider>);
   await user.click(screen.getByRole('button', { name: 'Show what this touches' }));
   const head = await screen.findByText(/breaks 1 check and withdraws 1 sign-off/);
   expect(document.activeElement).toBe(head);

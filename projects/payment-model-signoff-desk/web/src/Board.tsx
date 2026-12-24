@@ -10,16 +10,18 @@ import type { Impact, Plan, Section } from './text';
 import { at, impactHeadline, standing, threeMonthsEarlier } from './text';
 
 type Preview = { impact: Impact; questionId: string; revision: number };
-type Note = { type: 'success' | 'error' | 'warning'; lines: string[] };
+/** inPlace: the row that was pressed already shows the result, so the page must not scroll away from it. */
+type Note = { type: 'success' | 'error' | 'warning'; lines: string[]; inPlace?: boolean };
+type Place = 'form' | 'signoffs';
 
-export function Board({ plan }: { plan: Plan }) {
+export function Board({ plan, refresh }: { plan: Plan; refresh: () => Promise<void> }) {
   const client = useApolloClient();
   const answers = plan.sections.flatMap((s) => s.answers);
   const startDate = answers.find((a) => a.questionId === 'perf_start')!;
   const [questionId, setQuestion] = useState('perf_start');
   const [value, setValue] = useState(() => threeMonthsEarlier(startDate.value));
   const [preview, setPreview] = useState<Preview | null>(null);
-  const [note, setNote] = useState<Note | null>(null);
+  const [note, setNote] = useState<(Note & { place: Place }) | null>(null);
   const [busy, setBusy] = useState(false);
   const [role, rolePicker] = useRole();
   const answer = answers.find((a) => a.questionId === questionId)!;
@@ -27,18 +29,18 @@ export function Board({ plan }: { plan: Plan }) {
   const noteBox = useRef<HTMLDivElement>(null);
 
   useEffect(() => { if (preview) headline.current?.focus(); }, [preview]);
-  useEffect(() => { if (note) noteBox.current?.focus(); }, [note]);
+  useEffect(() => { if (note) noteBox.current?.focus({ preventScroll: note.inPlace }); }, [note]);
 
   // A preview worked out on an older plan would be a wrong promise, so it goes when the plan moves.
   const live = preview && preview.revision === plan.revision ? preview : null;
 
-  async function act(run: () => Promise<Note | null>) {
+  async function act(place: Place, run: () => Promise<Note | null>) {
     if (busy) return;
     setBusy(true);
-    try { setNote(await run()); } catch (e) { setNote({ type: 'error', lines: [saidWrong(e)] }); } finally { setBusy(false); }
+    try { const n = await run(); setNote(n && { ...n, place }); } catch (e) { setNote({ type: 'error', lines: [saidWrong(e)], place }); } finally { setBusy(false); }
   }
 
-  const look = (v: string) => act(async () => {
+  const look = (v: string) => act('form', async () => {
     setPreview(null);
     const { data } = await client.query({ query: ChangeImpactDocument, variables: { planId: plan.id, questionId, value: v }, fetchPolicy: 'no-cache' });
     const r = data!.changeImpact;
@@ -47,7 +49,7 @@ export function Board({ plan }: { plan: Plan }) {
     return null;
   });
 
-  const save = (p: Preview) => act(async () => {
+  const save = (p: Preview) => act('form', async () => {
     const { data } = await client.mutate({
       mutation: SaveAnswerDocument,
       variables: { planId: plan.id, questionId: p.questionId, value: p.impact.value, expectedRevision: answer.revision, as: role },
@@ -55,6 +57,7 @@ export function Board({ plan }: { plan: Plan }) {
     const r = data!.saveAnswer;
     if (r.__typename === 'InvalidAnswer') return { type: 'error', lines: [r.message] };
     if (r.__typename === 'AnswerConflict') {
+      await refresh();
       return { type: 'warning', lines: [`Not saved. The ${r.changedBy} set ${r.label} to ${r.theirs} in the meantime. Look at what your change touches once more.`] };
     }
     setPreview(null);
@@ -62,18 +65,34 @@ export function Board({ plan }: { plan: Plan }) {
     return { type: 'success', lines: [`Saved: ${p.impact.label} is now ${p.impact.now}.`, lost.length ? `Sign-offs withdrawn: ${lost.join(', ')}. Each lead has to look again.` : 'Every sign-off that held still holds.'] };
   });
 
-  const sign = (s: Section) => act(async () => {
+  const sign = (s: Section) => act('signoffs', async () => {
     const { data } = await client.mutate({ mutation: SignOffDocument, variables: { planId: plan.id, sectionId: s.sectionId, seenRevision: plan.revision } });
     const r = data!.signOff;
-    return r.__typename === 'Refused' ? { type: 'error', lines: [`${s.name} was not signed off.`, ...r.reasons] } : { type: 'success', lines: [`${s.name} is signed off by the ${s.lead}.`] };
+    if (r.__typename === 'Refused') {
+      await refresh();
+      return { type: 'error', lines: [`${s.name} was not signed off.`, ...r.reasons] };
+    }
+    return { type: 'success', lines: [`${s.name} is signed off by the ${s.lead}.`], inPlace: true };
   });
 
-  const send = () => act(async () => {
+  const send = () => act('signoffs', async () => {
     const { data } = await client.mutate({ mutation: SendToClearanceDocument, variables: { planId: plan.id, seenRevision: plan.revision } });
     const r = data!.sendToClearance;
-    if (r.__typename === 'Refused') return { type: 'error', lines: ['The plan was not sent to clearance.', ...r.reasons] };
+    if (r.__typename === 'Refused') {
+      await refresh();
+      return { type: 'error', lines: ['The plan was not sent to clearance.', ...r.reasons] };
+    }
     return { type: 'success', lines: [`Package ${r.plan.packages[0]!.number} is sent. It keeps these answers even if the plan changes later.`] };
   });
+
+  const said = (place: Place) => {
+    const here = note?.place === place ? note : null;
+    return (
+      <div ref={here ? noteBox : undefined} tabIndex={-1} role="status" aria-live="polite">
+        {here && <Alert type={here.type} slim>{here.lines.map((l) => <span key={l} className="row">{l}</span>)}</Alert>}
+      </div>
+    );
+  };
 
   const stale = plan.sections.find((s) => s.status !== 'HOLDS' && s.moved.length > 0);
   const first = stale && `${stale.name} was signed when ${stale.moved[0]!.label} was ${stale.moved[0]!.was}. It is now ${stale.moved[0]!.now}.`;
@@ -82,13 +101,8 @@ export function Board({ plan }: { plan: Plan }) {
     <>
       <h1 tabIndex={-1}>One date moved. Whose sign-off still holds?</h1>
       <p className="lead">
-        Six leads sign off a payment model plan before it goes to clearance. When an answer changes, this desk finds every sign-off that rested on the old one.
+        For the lead of a health payment model. Six people sign off parts of the plan before it goes to clearance. See whose sign-off a change would withdraw, before you save it.
       </p>
-      <div className={`standing ${plan.ready ? 'good' : 'bad'}`}>
-        <div><strong>{plan.name}</strong><br />{standing(plan)}{first && <><br />{first}</>}</div>
-        <Button type="button" onClick={send}>Send to clearance</Button>
-      </div>
-
       <section aria-labelledby="try">
         <h2 id="try">Try a change before you save it</h2>
         <form className="line" onSubmit={(e) => { e.preventDefault(); void look(value); }}>
@@ -112,9 +126,7 @@ export function Board({ plan }: { plan: Plan }) {
         <p id="now" className="small">In the plan now: {answer.display}.</p>
       </section>
 
-      <div ref={noteBox} tabIndex={-1} role="status" aria-live="polite">
-        {note && <Alert type={note.type} slim>{note.lines.map((l) => <span key={l} className="row">{l}</span>)}</Alert>}
-      </div>
+      {said('form')}
 
       {preview && !live && <Alert type="info" slim>The plan moved after this preview. Press Show what this touches again.</Alert>}
 
@@ -123,7 +135,7 @@ export function Board({ plan }: { plan: Plan }) {
           <h2 id="headline" ref={headline} tabIndex={-1}>{impactHeadline(live.impact)}</h2>
           {live.impact.closest && (
             <p>
-              Closest date that breaks nothing: <strong>{live.impact.closest.display}</strong>. One day nearer to your date, this fails: {live.impact.closest.limits.map((c) => c.detail).join(' ')}
+              Closest date that breaks no check: <strong>{live.impact.closest.display}</strong>. One day nearer to your date, this fails: {live.impact.closest.limits.map((c) => c.detail).join(' ')}
             </p>
           )}
           {breaks && !live.impact.closest && answer.kind === 'DATE' && <p>No date between today's answer and yours keeps every check passing.</p>}
@@ -140,6 +152,12 @@ export function Board({ plan }: { plan: Plan }) {
       )}
 
       <h2 id="signoffs">Sign-offs</h2>
+      <div className={`standing ${plan.ready ? 'good' : 'bad'}`}>
+        <div><strong>{plan.name}</strong><br />{standing(plan)}{first && <><br />{first}</>}</div>
+        <Button type="button" outline={!plan.ready} onClick={send}>Send to clearance</Button>
+      </div>
+      {said('signoffs')}
+      <p className="small">In this demo you may sign for each lead. A signature is stored under that lead’s role.</p>
       <Table bordered fullWidth stackedStyle="default" className="board" aria-labelledby="signoffs">
         <thead>
           <tr>

@@ -19,7 +19,7 @@ export const History = ({ plan }: { plan: Plan }) => (
                 {e.kind === 'SIGN_OFF' && <>{e.subject} signed off</>}
                 {e.kind === 'PACKAGE' && <>{e.subject} sent to clearance</>}
               </td>
-              <td data-label="Sign-offs withdrawn">{e.withdrew.join(', ') || 'None'}</td>
+              <td data-label="Sign-offs withdrawn" className={e.withdrew.length ? '' : 'quiet'}>{e.withdrew.join(', ') || 'None'}</td>
             </tr>
           ))}
         </tbody>
