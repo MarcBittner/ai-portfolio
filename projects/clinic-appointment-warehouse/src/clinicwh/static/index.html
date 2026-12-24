@@ -1,0 +1,180 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Clinic appointment warehouse</title>
+<style>
+:root{--ink:#14222e;--mute:#5b6b7a;--line:#dbe3ea;--bg:#f4f7f9;--card:#fff;--accent:#0b6e8a;--bad:#b3261e;--good:#1b7f4b}
+*{box-sizing:border-box}
+body{margin:0;font:15px/1.5 system-ui,sans-serif;color:var(--ink);background:var(--bg)}
+header,main{max-width:1100px;margin:0 auto;padding:18px}
+h1{font-size:24px;margin:0 0 4px}h2{font-size:17px;margin:0 0 8px}
+p{margin:4px 0 10px}.mute{color:var(--mute);font-size:13px}
+nav{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
+button{font:inherit;padding:7px 14px;border:1px solid var(--line);border-radius:6px;background:var(--card);cursor:pointer}
+button.primary,nav button[aria-selected=true]{background:var(--accent);border-color:var(--accent);color:#fff}
+button:disabled{opacity:.5;cursor:default}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px;margin-bottom:14px}
+.kpis{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:14px}
+.kpi{flex:1 1 150px;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 14px}
+.kpi b{display:block;font-size:24px}
+.scroll{overflow-x:auto;max-width:100%}
+table{border-collapse:collapse;width:100%;font-size:13.5px}
+th,td{text-align:left;padding:6px 10px;border-bottom:1px solid var(--line);white-space:nowrap}
+td.wrap{white-space:normal;min-width:170px}
+pre{background:#10212e;color:#dbeaf5;padding:12px;border-radius:8px;overflow-x:auto;font-size:12.5px}
+select{max-width:100%;font:inherit;padding:4px}
+.ok{color:var(--good);font-weight:600}.no{color:var(--bad);font-weight:600}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+[hidden]{display:none}
+</style>
+</head>
+<body>
+<header>
+<h1>Clinic appointment warehouse</h1>
+<p>Each clinic you take on sends appointments in its own shape. This pipeline lands them, rejects rows it cannot trust, accounts for every row, and predicts who will miss their visit. All patients are invented.</p>
+<nav role="tablist" id="tabs"></nav>
+</header>
+<main>
+<p id="msg" class="no" role="alert"></p>
+
+<section id="pipeline">
+  <div class="kpis" id="kpis"></div>
+  <div class="card"><h2>Does every row add up?</h2>
+    <p class="mute">Received = loaded + quarantined + superseded (the same visit sent again).</p>
+    <div class="scroll"><table id="recon"></table></div>
+    <p class="row" style="margin-top:12px"><button id="late" class="primary">Load the late North file</button>
+    <button id="reset">Start over</button><span class="mute" id="latenote"></span></p>
+  </div>
+  <div class="card"><h2>Quarantined rows</h2><div class="scroll"><table id="quar"></table></div></div>
+  <div class="card"><h2>What arrives</h2><div id="raw"></div></div>
+</section>
+
+<section id="newsource" hidden>
+  <div class="card"><h2>A newly acquired clinic: harbor_dump.csv</h2>
+    <p>Its columns have never been mapped. Ask for a proposal, then every row is tested before anything loads. The model sees masked sample rows, never a patient name.</p>
+    <div class="scroll"><table id="masked"></table></div>
+    <p class="row" style="margin-top:12px"><button id="propose" class="primary">Propose a column mapping</button><span class="mute" id="who"></span></p>
+  </div>
+  <div class="card" id="mapcard" hidden><h2>Proposed mapping, tested on every row</h2>
+    <div class="scroll"><table id="checks"></table></div>
+    <p class="row" style="margin-top:12px"><button id="load" class="primary">Approve and load into the warehouse</button><span id="loaded"></span></p>
+  </div>
+</section>
+
+<section id="warehouse" hidden>
+  <div class="card"><h2>Star schema</h2><p><code>fact_appointment</code> joins <code>dim_patient</code> (salted hash and birth year only) and <code>dim_provider</code>.</p>
+    <p class="row"><button data-report="no_show_by_clinic">No-show rate by clinic</button><button data-report="lead_time">By booking lead time</button><button data-report="monthly">Monthly trend</button></p></div>
+  <div class="card"><h2 id="rtitle"></h2><div class="scroll"><table id="rtable"></table></div><pre id="rsql"></pre></div>
+</section>
+
+<section id="model" hidden>
+  <div class="kpis" id="mkpis"></div>
+  <div class="card"><h2>Call these patients first</h2><p class="mute">Upcoming visits with the highest predicted no-show risk.</p><div class="scroll"><table id="calls"></table></div></div>
+  <div class="card"><h2>What the model weighs</h2><p class="mute" id="split"></p><div class="scroll"><table id="weights"></table></div></div>
+</section>
+
+<section id="ab" hidden>
+  <div class="card"><h2>A/B test: one-way reminder text against a two-way text the patient can answer</h2>
+    <div class="scroll"><table id="abtable"></table></div>
+    <p id="verdict" style="margin-top:10px"></p><p class="mute" id="srm"></p></div>
+</section>
+</main>
+<script>
+const $ = s => document.querySelector(s);
+const state = {late:false, mapping:{}};
+let proposal = {}, info = null, tab = 'pipeline';
+const TABS = [['pipeline','Pipeline'],['newsource','New source'],['warehouse','Warehouse'],['model','No-show risk'],['ab','Reminder A/B test']];
+const esc = v => String(v ?? '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+async function api(path, body){
+  $('#msg').textContent = '';
+  const r = await fetch(path, body === undefined ? {} : {method:'POST', headers:{'content-type':'application/json'}, body:JSON.stringify(body)});
+  if(!r.ok){ let d=''; try{ d = (await r.json()).detail }catch(e){} $('#msg').textContent = d || 'The server could not do that. Try again.'; throw new Error(d) }
+  return r.json();
+}
+function table(el, head, rows){
+  $(el).innerHTML = '<thead><tr>' + head.map(h=>`<th>${esc(h)}</th>`).join('') + '</tr></thead><tbody>' +
+    rows.map(r=>'<tr>' + r.map(c=>`<td>${c && c.html !== undefined ? c.html : esc(c)}</td>`).join('') + '</tr>').join('') + '</tbody>';
+}
+const kpi = (label, value) => `<div class="kpi"><span class="mute">${esc(label)}</span><b>${esc(value)}</b></div>`;
+const sum = (rs, k) => rs.reduce((a,r)=>a+r[k],0);
+
+async function pipeline(){
+  const s = await api('/api/run', state), rc = s.reconciliation;
+  $('#kpis').innerHTML = kpi('Source systems', rc.length) + kpi('Rows received', sum(rc,'received').toLocaleString()) +
+    kpi('Appointments loaded', sum(rc,'loaded').toLocaleString()) + kpi('Quarantined', sum(rc,'quarantined')) + kpi('No-shows recorded', s.no_shows);
+  table('#recon', ['Clinic','Received','Loaded','Quarantined','Superseded','Balance'], rc.map(r=>{
+    const off = r.received - r.loaded - r.quarantined - r.superseded;
+    return [r.source, r.received, r.loaded, r.quarantined, r.superseded, {html: off ? `<span class="no">${off} unaccounted</span>` : '<span class="ok">balances</span>'}]}));
+  table('#quar', ['Clinic','Why','Rows','First row'], s.quarantine.map(r=>[r.source, r.problem, r.rows, r.example_row]));
+  $('#late').disabled = state.late;
+  $('#latenote').textContent = state.late ? 'Late file loaded: corrected outcomes replaced the old rows and re-sent rows were not counted twice.' : '';
+}
+async function report(name){
+  const r = await api('/api/report/' + name, state);
+  $('#rtitle').textContent = r.title; $('#rsql').textContent = r.sql;
+  const head = Object.keys(r.rows[0] || {});
+  table('#rtable', head, r.rows.map(x=>head.map(h=>x[h])));
+}
+async function insights(){
+  const {model:m, ab} = await api('/api/insights', state);
+  $('#mkpis').innerHTML = kpi('Ranking score on later visits (AUC)', m.auc) + kpi('Past-misses rule alone (AUC)', m.baseline_auc) +
+    kpi('Missed, all later visits', m.base_rate_pct + '%') + kpi('Missed, riskiest tenth', m.top_decile_pct + '%');
+  table('#calls', ['Patient key','Clinic','Visit','Days ahead','Missed before','Risk'], m.call_list.map(c=>[c.patient,c.clinic,c.when,c.lead_days,c.missed_before,c.risk_pct+'%']));
+  $('#split').textContent = `Logistic regression, trained on the earliest ${m.train_rows} visits and scored on the ${m.test_rows} after them.`;
+  table('#weights', ['Signal','Weight'], m.weights.map(w=>[w.feature, w.weight]));
+  table('#abtable', ['Reminder','Patients','Visits','No-shows','No-show rate'], [['One-way', ab.one_way], ['Two-way', ab.two_way]].map(([n,a])=>[n,a.patients,a.slots,a.no_shows,a.no_show_pct+'%']));
+  const real = ab.ci_high < 0 || ab.ci_low > 0;
+  $('#verdict').innerHTML = `Difference: <b>${esc(ab.diff_points)} points</b> (95% interval ${esc(ab.ci_low)} to ${esc(ab.ci_high)}, p = ${esc(ab.p_value)}). ` +
+    (real ? (ab.diff_points < 0 ? '<span class="ok">Two-way texts lowered no-shows.</span>' : '<span class="no">Two-way texts raised no-shows.</span>') : '<span class="no">Not enough to call it.</span>');
+  $('#srm').textContent = `Patient split check: p = ${ab.split_p_value}. ` + (ab.split_p_value < 0.01 ? 'The split is uneven; do not trust the result.' : 'The two groups are the size a fair split would give.');
+}
+async function sources(){
+  info = await api('/api/sources');
+  $('#raw').innerHTML = info.sources.map((s,i)=>`<p><b>${esc(s.file)}</b> <span class="mute">${esc(s.kind)}</span></p><div class="scroll"><table id="raw${i}"></table></div>`).join('');
+  info.sources.forEach((s,i)=>table('#raw'+i, Object.keys(s.sample[0]), s.sample.map(Object.values)));
+  table('#masked', info.columns, info.masked.map(r=>info.columns.map(c=>r[c])));
+}
+function showChecks(checks){
+  $('#mapcard').hidden = false;
+  table('#checks', ['Warehouse field','Source column','Test','Rows passing','Result'], checks.map(c=>[c.field,
+    {html:`<select data-field="${esc(c.field)}"><option value="">(none)</option>` + info.columns.map(k=>`<option ${k===c.column?'selected':''}>${esc(k)}</option>`).join('') + '</select>'},
+    c.rule, c.pass_pct + '%', {html: c.ok ? '<span class="ok">pass</span>' : '<span class="no">fail</span>'}]));
+  $('#load').disabled = !checks.every(c=>c.ok);
+  document.querySelectorAll('select[data-field]').forEach(s=>s.onchange = async ()=>{
+    proposal[s.dataset.field] = s.value; state.mapping = {}; $('#loaded').textContent = '';
+    showChecks((await api('/api/mapping/check', {mapping:proposal})).checks);
+  });
+}
+async function open(name){
+  tab = name;
+  document.querySelectorAll('main section').forEach(s=>s.hidden = s.id !== name);
+  document.querySelectorAll('#tabs button').forEach(b=>b.setAttribute('aria-selected', b.dataset.tab === name));
+  if(name === 'pipeline') await pipeline();
+  if(name === 'warehouse') await report('no_show_by_clinic');
+  if(name === 'model' || name === 'ab') await insights();
+}
+$('#tabs').innerHTML = TABS.map(([k,v])=>`<button role="tab" data-tab="${k}">${v}</button>`).join('');
+$('#tabs').onclick = e => e.target.dataset.tab && open(e.target.dataset.tab);
+$('#late').onclick = () => { state.late = true; pipeline() };
+$('#reset').onclick = () => { state.late = false; state.mapping = {}; proposal = {}; $('#mapcard').hidden = true; $('#loaded').textContent=''; $('#who').textContent=''; pipeline() };
+$('#propose').onclick = async () => {
+  $('#propose').disabled = true; $('#who').textContent = 'Asking...';
+  try{
+    const p = await api('/api/mapping/propose', {});
+    proposal = p.mapping; state.mapping = {}; $('#loaded').textContent = '';
+    $('#who').textContent = 'Proposed by: ' + p.source + (p.note ? ' (' + p.note + ')' : '');
+    showChecks(p.checks);
+  } finally { $('#propose').disabled = false }
+};
+$('#load').onclick = async () => {
+  state.mapping = {...proposal};
+  const s = await api('/api/run', state), h = s.reconciliation.find(r=>r.source === 'harbor');
+  $('#loaded').innerHTML = `<span class="ok">Loaded ${esc(h.loaded)} harbor appointments. Every other tab now includes them.</span>`;
+};
+document.querySelectorAll('[data-report]').forEach(b=>b.onclick = ()=>report(b.dataset.report));
+sources().then(()=>open('pipeline'));
+</script>
+</body>
+</html>
