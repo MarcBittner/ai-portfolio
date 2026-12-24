@@ -38,6 +38,7 @@ class Crew:
     days: list[dict] = field(default_factory=list)
     off: set[int] = field(default_factory=set)
     swap: str | None = None
+    waits: bool = False         # the engine runs, but mostly at idle
 
 
 def tons(n):
@@ -49,7 +50,7 @@ def plural(n, word):
 
 
 def short(d):
-    return f"{d:%a} {d.day} {d:%b}"
+    return f"{d:%a} {d:%b} {d.day}"
 
 
 def check(data: Data, cfg: Settings):
@@ -201,7 +202,11 @@ def _judge(c: Crew, data: Data, cfg: Settings, wd: Workdays, progress):
     if known:
         share = sum(d["idle_hours"] for d in known) / sum(d["run_hours"] for d in known)
         if share > WAITING:
-            c.why.append(f"The engine idled {share:.0%} of its hours this week: the crusher waits for trucks or for the loader.")
+            c.waits = True
+            c.why.append(f"The engine idled {share:.0%} of its hours on the last {plural(len(known), 'working day')}. "
+                         "Ask what the crusher waits for: trucks, the loader or something else.")
+            if c.code == "ok":
+                c.verdict = f"On plan, engine idles {share:.0%}"
 
 
 def _swapped(crews):

@@ -7,11 +7,11 @@ export type Move = {
   id: string; crew: string; kind: "pull" | "take" | "book"; job: string; name: string; state: string | null; donor: string | null;
   haul: string | null; start: string; end: string; miles: number; idleSaved: number; lateSaved: number; extraMiles: number;
   value: number; today: boolean; reasons: string[]; others: { job: string; name: string; why: string }[]; changes: Change[];
-  note: Note & { card: object };
+  notes: Note[];
 };
 export type CrewRow = {
   name: string; code: string; verdict: string; why: string[]; job: string | null; jobName: string | null; state: string | null;
-  past: { run: number | null; idle: number | null; tons: number | null }[]; booked: (string | null)[]; free: number | null;
+  waits: boolean; past: { run: number | null; span: number; idle: number | null; tons: number | null }[]; booked: (string | null)[]; free: number | null;
   swap: string | null; blocked: { job: string; name: string; why: string }[];
 };
 export type Board = {
@@ -41,7 +41,7 @@ export async function call<T>(path: string, body?: unknown): Promise<T> {
 const day = (iso: string) => new Date(iso + "T12:00:00");
 export const short = (iso: string) => {
   const d = day(iso);
-  return `${d.toLocaleDateString("en-US", { weekday: "short" })} ${d.getDate()} ${d.toLocaleDateString("en-US", { month: "short" })}`;
+  return `${d.toLocaleDateString("en-US", { weekday: "short" })} ${d.toLocaleDateString("en-US", { month: "short" })} ${d.getDate()}`;
 };
 export const letter = (iso: string) => day(iso).toLocaleDateString("en-US", { weekday: "narrow" });
 export const dayNumber = (iso: string) => day(iso).getDate();

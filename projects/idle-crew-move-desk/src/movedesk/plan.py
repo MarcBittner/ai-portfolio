@@ -1,4 +1,4 @@
-"""Finds the crew moves that save the most, when only so many haul trucks can run in a day."""
+"""Finds the crew moves that save the most, when only so many crews can be hauled in a day."""
 import math
 from dataclasses import dataclass, field, replace
 
@@ -188,7 +188,7 @@ class Planner:
         return m
 
     def fits(self, usage, relief=None):
-        """No day of the next five may need more trucks than there are, or more than were booked on it before."""
+        """No day of the next five may need more hauls than can run, or more than were booked on it before."""
         return all(n - (relief or {}).get(day, 0) <= max(self.cfg.trucks, self.usage.get(day, 0))
                    for day, n in usage.items() if day < SOON)
 
@@ -257,7 +257,7 @@ def losers(plan, move, limit=3):
         if m.job in taken:
             why = f"{taken[m.job]} gets it, which saves more in total."
         elif m.value > move.value:
-            why = "Worth more for this crew alone, but there is no truck for it, or the total of all moves would be lower."
+            why = "Worth more for this crew alone, but no haul is free for it, or the total of all moves would be lower."
         else:
             why = f"Saves {move.value - m.value:,.0f} less."
         out.append((m.job, why))
@@ -277,7 +277,7 @@ def reasons(plan, move, data, cfg, wd):
     else:
         lines.append("The site is ready and no crew is booked for it.")
     if move.wait:
-        lines.append(f"It waits {plural(move.wait, 'day')} for a truck. That order gives the best total of all moves.")
+        lines.append(f"It waits {plural(move.wait, 'day')} for a free haul. That order gives the best total of all moves.")
     later = move.run.late - planner.base[move.crew].late
     if move.kind != "pull" and later > 0:
         lines.append(f"Its own booked work then starts {plural(later, 'day')} late in total. That cost is taken off.")

@@ -36,7 +36,7 @@ def test_standing_with_tons_left_asks_for_the_reason():
     assert (c.code, c.standing, c.free) == ("stopped", 2, None)
     t["time_off"].append(f"C1,Crusher operator,{day(-2)},{day(1)}")
     c = run(t)[0]["C1"]
-    assert c.code == "no-operator" and "Wed 11 Mar" in c.why[-1]
+    assert c.code == "no-operator" and "Wed Mar 11" in c.why[-1]
 
 
 @pytest.mark.parametrize("contracted, end, code, free", [
@@ -48,6 +48,14 @@ def test_standing_with_tons_left_asks_for_the_reason():
 def test_finish_day_from_tons_and_pace(contracted, end, code, free):
     c = run(one([9] * 5, [1000] * 5, contracted, end=end))[0]["C1"]
     assert (c.code, c.free) == (code, free)
+
+
+def test_an_engine_that_mostly_idles_is_shown_even_on_plan():
+    t = one([10] * 5, [1000] * 5, 8000, end=2)
+    assert not run(t)[0]["C1"].waits  # the helper logs a quarter of the hours at idle
+    t["readings"] = [r.replace(",2.5,", ",6,") for r in t["readings"]]
+    c = run(t)[0]["C1"]
+    assert (c.code, c.waits, c.verdict) == ("ok", True, "On plan, engine idles 60%")
 
 
 def test_meter_that_runs_backwards_is_left_out():

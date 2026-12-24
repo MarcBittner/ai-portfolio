@@ -36,13 +36,19 @@ function Row({ crew, days, move, onSwap, busy }: { crew: CrewRow; days: string[]
     <li className="crew">
       <button className="crewline" aria-expanded={open} onClick={() => setOpen(!open)}>
         <span className="who"><strong>{crew.name}</strong><small>{crew.jobName ?? "No job"}{crew.state ? `, ${crew.state}` : ""}</small></span>
-        <span className={`tag ${TONE[crew.code] ?? "good"}`}>{crew.verdict}</span>
+        <span className={`tag ${crew.waits && crew.code === "ok" ? "warn" : TONE[crew.code] ?? "good"}`}>{crew.verdict}</span>
         <Strip crew={crew} days={days} move={move} />
       </button>
       {open && <div className="why">
         {crew.why.map((w) => <p key={w}>{w}</p>)}
         {move && <p>The plan moves this crew to {move.name}.</p>}
         {crew.blocked.map((b) => <p key={b.job}><strong>{b.name}:</strong> {b.why}</p>)}
+        <div className="scroll"><table>
+          <thead><tr><th>Day</th><th>Engine hours</th><th>At idle</th><th>Tons logged</th></tr></thead>
+          <tbody>{crew.past.map((d, i) => <tr key={i}><td>{short(days[i])}</td>
+            <td>{d.run === null ? "no reading" : `${d.run.toFixed(1)}${d.span > 1 ? ` in ${d.span} days` : ""}`}</td>
+            <td>{d.run === null || d.idle === null ? "" : d.idle.toFixed(1)}</td><td>{d.tons ? d.tons.toLocaleString("en-US") : "none"}</td></tr>)}</tbody>
+        </table></div>
         {crew.swap && <button className="quiet" disabled={busy} onClick={() => onSwap(crew.name, crew.swap!)}>Swap the two machine records</button>}
       </div>}
     </li>
@@ -50,9 +56,9 @@ function Row({ crew, days, move, onSwap, busy }: { crew: CrewRow; days: string[]
 }
 
 export function CrewBoard({ board, onSwap, busy }: { board: Board; onSwap: (a: string, b: string) => void; busy: boolean }) {
-  const wrong = board.crews.filter((c) => !["ok", "moving"].includes(c.code));
-  const fine = board.crews.filter((c) => ["ok", "moving"].includes(c.code));
-  const order = ["finished", "stopped", "no-operator", "late", "early", "free", "past", "elsewhere", "swapped", "unknown"];
+  const calm = (c: CrewRow) => ["ok", "moving"].includes(c.code) && !c.waits;
+  const wrong = board.crews.filter((c) => !calm(c)), fine = board.crews.filter(calm);
+  const order = ["finished", "stopped", "no-operator", "late", "early", "free", "past", "elsewhere", "swapped", "unknown", "ok", "moving"];
   wrong.sort((a, b) => order.indexOf(a.code) - order.indexOf(b.code));
   const rows = (list: CrewRow[]) => <ul>{list.map((c) => (
     <Row key={c.name} crew={c} days={board.days} move={board.moves.find((m) => m.crew === c.name)} onSwap={onSwap} busy={busy} />))}</ul>;
@@ -73,7 +79,7 @@ export function CrewBoard({ board, onSwap, busy }: { board: Board; onSwap: (a: s
       {wrong.length > 0 && <>{head}{rows(wrong)}</>}
       <h3>On plan ({fine.length})</h3>
       {fine.length > 0 && <>{head}{rows(fine)}</>}
-      <p className="note">Press a crew for the reasons. Day by day values show when you point at a bar.</p>
+      <p className="note">Press a crew for the reasons and the values of each day.</p>
     </section>
   );
 }

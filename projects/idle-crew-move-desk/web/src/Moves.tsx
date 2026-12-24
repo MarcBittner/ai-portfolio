@@ -31,7 +31,7 @@ export function MoveCard({ move: m, crew, days, n, busy, conflict, onApprove, on
           <ul>{conflict.map((c) => <li key={c.event}><b>{c.event}</b> {c.what}</li>)}</ul>
           <button onClick={onReread} disabled={busy}>Read the calendar again</button>
         </div>
-      ) : <button className="go" onClick={onApprove} disabled={busy}>Approve and tell the crew</button>}
+      ) : <button className="go" onClick={onApprove} disabled={busy}>{m.donor ? "Approve and tell both crews" : "Approve and tell the crew"}</button>}
       <details>
         <summary>Calendar changes and message</summary>
         <div className="scroll"><table>
@@ -41,7 +41,7 @@ export function MoveCard({ move: m, crew, days, n, busy, conflict, onApprove, on
             <td>{c.from ? <>{c.from.crew}<br />{short(c.from.start)} to {short(c.from.end)}</> : "not booked"}</td>
             <td>{c.to.crew}<br />{short(c.to.start)} to {short(c.to.end)}</td></tr>)}</tbody>
         </table></div>
-        <p><b>To the {m.crew} channel:</b> {m.note.text}</p>
+        {m.notes.map((note) => <p key={note.key}><b>To the {note.to} channel:</b> {note.text}</p>)}
       </details>
       {m.others.length > 0 && <details>
         <summary>Why not another job?</summary>

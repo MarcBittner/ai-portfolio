@@ -139,11 +139,15 @@ def test_search_equals_trying_everything():
         assert plan["complete"]
 
 
-def pulled():
+def pulled_plan():
     t = empty()
     job(t, "N", 20000, ready=0, lat=31.0)
     finished(t, "C1", "A", ("N", 6, 25))
-    _, plan, data, wd = run(t)
+    return run(t)
+
+
+def pulled():
+    _, plan, data, wd = pulled_plan()
     m, = plan["moves"]
     return write.changes(m, plan["planner"], data, wd), data, wd, m
 
@@ -157,13 +161,24 @@ def test_a_move_closes_the_old_booking_and_dates_the_new_one():
     assert {r["event"]: r["version"] for r in rows} == {"E-C1-1": 2, "E-C1-2": 2}
 
 
+def test_the_crew_that_loses_a_job_is_told_too():
+    _, plan, data, wd = run(rescue(), idle_cost=1000, late_cost=5000, mile_cost=0)
+    m, = plan["moves"]
+    changed = write.changes(m, plan["planner"], data, wd)
+    first, second = write.messages(m, plan["planner"], data, wd, changed)
+    assert (first["to"], second["to"]) == ("C1", "C2") and first["key"] != second["key"]
+    # C2 needs 6 more days from Tue Mar 10, so it is done on Tue Mar 17
+    assert second["text"] == ("C1 takes your next job, Site R. Stay at Site B until it is done, planned for Tue Mar 17. "
+                              "No job is booked for you after that yet.")
+
+
 def test_a_newer_calendar_is_not_overwritten():
     changed, data, wd, _ = pulled()
     rows, what = write.other_edit(write_calendar(data.calendar), "E-C1-2", wd)
     live = write_calendar(rows)
     with pytest.raises(write.Conflict) as e:
         write.write(changed, live, data.calendar, {"C1"})
-    assert [c["event"] for c in e.value.changed] == ["E-C1-2"] and "Fri 20 Mar" in e.value.changed[0]["what"]
+    assert [c["event"] for c in e.value.changed] == ["E-C1-2"] and "Fri Mar 20" in e.value.changed[0]["what"]
     assert read_table("calendar", live)[1]["version"] == 2 and "A dispatcher moved" in what
 
 
@@ -175,8 +190,10 @@ def test_a_new_booking_for_the_crew_stops_the_move():
 
 
 def test_a_lost_answer_does_not_post_twice():
-    changed, data, wd, m = pulled()
-    note = write.message(m, data, wd, changed)
+    _, plan, data, wd = pulled_plan()
+    m, = plan["moves"]
+    changed = write.changes(m, plan["planner"], data, wd)
+    note, = write.messages(m, plan["planner"], data, wd, changed)
     channel, result = write.post([], note, fault=True)
     assert result == "no-answer" and len(channel) == 1
     channel, result = write.post(channel, note, fault=False)

@@ -128,10 +128,14 @@ def _work(ask: Ask):
     return cfg, data, crews, wd, make_plan(data, cfg, wd, crews)
 
 
+def _note(n):
+    return {k: n[k] for k in ("key", "to", "text")}
+
+
 def _move(m, plan, data, cfg, wd):
     leg, job = m.leg, data.jobs[m.job]
     changed = write.changes(m, plan["planner"], data, wd)
-    note = write.message(m, data, wd, changed)
+    notes = write.messages(m, plan["planner"], data, wd, changed)
     return {
         "id": m.id, "crew": m.crew, "kind": m.kind, "job": m.job, "name": job["name"], "state": job["state"], "donor": m.donor,
         "haul": wd.day(leg.haul.start) if leg.haul else None, "start": wd.day(leg.start), "end": wd.day(leg.end),
@@ -139,7 +143,7 @@ def _move(m, plan, data, cfg, wd):
         "value": round(m.value), "today": leg.haul.start == 0 if leg.haul else leg.start == 0,
         "reasons": reasons(plan, m, data, cfg, wd),
         "others": [{"job": j, "name": data.jobs[j]["name"], "why": w} for j, w in losers(plan, m)],
-        "changes": changed, "note": note,
+        "changes": changed, "notes": [_note(n) for n in notes],
     }
 
 
@@ -169,7 +173,8 @@ def _crew(c, plan, data, wd):
     strip = []
     for i in range(-8, 0):
         d = past.get(i)
-        strip.append({"run": d and d["run_hours"], "idle": d and d["idle_hours"], "tons": d and d["tons"]})
+        span = wd.index(date.fromisoformat(d["date"])) - wd.index(date.fromisoformat(d["since"])) if d and d["since"] else 1
+        strip.append({"run": d and d["run_hours"], "span": span, "idle": d and d["idle_hours"], "tons": d and d["tons"]})
     booked = []
     events = ([c.current] if c.current else []) + c.upcoming
     for i in range(10):
@@ -179,7 +184,7 @@ def _crew(c, plan, data, wd):
     return {
         "name": c.name, "code": c.code, "verdict": c.verdict, "why": c.why, "job": c.job,
         "jobName": data.jobs[c.job]["name"] if c.job else None, "state": data.jobs[c.job]["state"] if c.job else None,
-        "past": strip, "booked": booked, "free": c.free, "swap": c.swap if c.code == "swapped" else None,
+        "past": strip, "booked": booked, "free": c.free, "waits": c.waits, "swap": c.swap if c.code == "swapped" else None,
         "blocked": [{"job": j, "name": data.jobs[j]["name"], "why": w} for j, w in blocked[:3]],
     }
 
@@ -190,14 +195,16 @@ def apply(ask: Apply):
         cfg, data, _, wd, plan = _work(ask)
         move = next((m for m in plan["moves"] if m.id == ask.move), None)
         if not move:
-            return JSONResponse({"message": "This move is no longer in the plan. Read the systems again.", "changed": []}, 409)
+            return JSONResponse({"message": "This move is no longer in the plan. Read the calendar again.", "changed": []}, 409)
         changed = write.changes(move, plan["planner"], data, wd)
-        note = write.message(move, data, wd, changed)
+        notes = write.messages(move, plan["planner"], data, wd, changed)
         rows = write.write(changed, ask.live, data.calendar, {move.crew})
         data.close()
-    channel, result = write.post([n.model_dump() for n in ask.channel], note, ask.fault)
-    return {"calendar": write_calendar(rows), "channel": channel, "result": result,
-            "note": {k: note[k] for k in ("key", "to", "text")}, "written": len(changed)}
+    channel, sent = [n.model_dump() for n in ask.channel], []
+    for i, note in enumerate(notes):
+        channel, result = write.post(channel, note, ask.fault and i == 0)
+        sent.append({"note": _note(note), "result": result})
+    return {"calendar": write_calendar(rows), "channel": channel, "sent": sent, "written": len(changed)}
 
 
 @app.post("/api/post")

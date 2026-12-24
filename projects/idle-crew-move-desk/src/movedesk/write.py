@@ -76,6 +76,21 @@ def message(move, data, wd, changed):
     return {"key": key, "to": move.crew, "text": " ".join(lines), "card": card}
 
 
+def messages(move, planner, data, wd, changed):
+    """The post for the crew that moves, and one for the crew that loses the job, if there is one."""
+    out = [message(move, data, wd, changed)]
+    if move.donor:
+        donor = planner.crews[move.donor]
+        text = f"{move.crew} takes your next job, {data.jobs[move.job]['name']}."
+        if donor.current and donor.free:
+            text += f" Stay at {data.jobs[donor.job]['name']} until it is done, planned for {short(wd.day(donor.free - 1))}."
+        later = donor.upcoming[1:]
+        text += (f" After that: {data.jobs[later[0]['job']]['name']}, booked from {short(later[0]['start'])}." if later
+                 else " No job is booked for you after that yet.")
+        out.append({"key": f"{donor.name}|gives|" + out[0]["key"], "to": donor.name, "text": text})
+    return out
+
+
 def post(channel, note, fault):
     """Posts once per key. With the fault on, the post arrives but the answer is lost, as after a timeout."""
     if any(p["key"] == note["key"] for p in channel):
@@ -103,11 +118,11 @@ def briefing(crews, plan, data, wd, cfg, standing):
     """The morning message for the operations channel."""
     lines = ["No crew is standing."]
     if standing:
-        lines = [f"{plural(len(standing), 'crew')} standing, {len(standing) * cfg.idle_cost:,.0f} dollars a day: "
+        lines = [f"{plural(len(standing), 'crew')} standing, ${len(standing) * cfg.idle_cost:,.0f} a day: "
                  + ", ".join(c.name for c in standing) + "."]
     for m in plan["moves"]:
         when = short(wd.day(m.leg.haul.start)) if m.leg.haul else short(wd.day(m.leg.start))
-        lines.append(f"Move {when}: {m.crew} to {data.jobs[m.job]['name']}, saves {m.value:,.0f} dollars.")
+        lines.append(f"Move {when}: {m.crew} to {data.jobs[m.job]['name']}, saves ${m.value:,.0f}.")
     lines += [f"Call {c.name}: {c.call}" for c in crews if c.call]
     return {"type": "AdaptiveCard", "$schema": "http://adaptivecards.io/schemas/adaptive-card.json", "version": "1.4", "body": [
         {"type": "TextBlock", "text": f"Crews, {short(cfg.today)}", "weight": "Bolder", "size": "Medium"},

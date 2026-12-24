@@ -52,7 +52,7 @@ def test_all_moves_can_be_made_one_after_the_other(sample):
         r = apply(sample, move, channel=channel).json()
         sample["tables"]["calendar"], channel = r["calendar"], r["channel"]
     b = check(sample["tables"])
-    assert b["moves"] == [] and len(channel) == 4 and b["standing"] == ["Crew 10", "Crew 14"]
+    assert b["moves"] == [] and len(channel) == 5 and b["standing"] == ["Crew 10", "Crew 14"]
 
 
 def test_conflict_writes_nothing_and_the_new_plan_goes_through(sample):
@@ -69,9 +69,16 @@ def test_conflict_writes_nothing_and_the_new_plan_goes_through(sample):
 def test_lost_answer_then_send_again(sample):
     move = check(sample["tables"])["moves"][0]
     r = apply(sample, move, fault=True).json()
-    assert r["result"] == "no-answer" and len(r["channel"]) == 1
-    r = client.post("/api/post", json={"note": r["note"], "channel": r["channel"]}).json()
+    assert [s["result"] for s in r["sent"]] == ["no-answer"] and len(r["channel"]) == 1
+    r = client.post("/api/post", json={"note": r["sent"][0]["note"], "channel": r["channel"]}).json()
     assert r["result"] == "already" and len(r["channel"]) == 1
+
+
+def test_taking_a_job_tells_both_crews(sample):
+    move = check(sample["tables"])["moves"][1]
+    r = apply(sample, move, fault=True).json()
+    assert [(s["note"]["to"], s["result"]) for s in r["sent"]] == [("Crew 12", "no-answer"), ("Crew 09", "posted")]
+    assert [n["to"] for n in r["channel"]] == ["Crew 12", "Crew 09"]
 
 
 def test_swapping_the_records_clears_both_crews(sample):
@@ -106,7 +113,7 @@ def test_days_far_away_are_no_crash(sample):
 def test_a_year_off_and_a_typing_error_in_the_tons(sample):
     sample["tables"]["time_off"] += "Crew 10,Crusher operator,2026-03-01,2029-03-01\n"
     sample["tables"]["jobs"] = sample["tables"]["jobs"].replace(",5600,", ",5000000,")
-    assert "Thu 1 Mar" in str(check(sample["tables"])["crews"])
+    assert "Thu Mar 1" in str(check(sample["tables"])["crews"])
 
 
 def test_visitors_do_not_share_anything(sample):
@@ -119,5 +126,5 @@ def test_visitors_do_not_share_anything(sample):
 def test_card_is_an_adaptive_card(sample):
     b = check(sample["tables"])
     assert b["briefing"]["type"] == "AdaptiveCard"
-    assert "5 crews standing, 37,500 dollars a day" in b["briefing"]["body"][1]["text"]
+    assert "5 crews standing, $37,500 a day" in b["briefing"]["body"][1]["text"]
     assert client.get("/health").json() == {"ok": True}
