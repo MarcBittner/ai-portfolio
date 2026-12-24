@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Stranded transfer recovery</title>
+  <link rel="stylesheet" href="/style.css">
+  <link rel="icon" href="data:,">
+</head>
+<body>
+  <header>
+    <div>
+      <h1>The payout timed out. Did the bank get the money?</h1>
+      <p>Dollars become USDC, go to a payout partner, and the partner pays the recipient's bank. When a partner goes quiet, a wrong retry pays twice. All data is invented.</p>
+    </div>
+    <button id="reset">Reset sample data</button>
+  </header>
+  <main>
+    <nav id="queue" aria-label="Transfers"></nav>
+    <section id="detail" aria-live="polite"></section>
+    <section class="card">
+      <h2>New transfer</h2>
+      <form id="new">
+        <label>Recipient <select name="recipient"></select></label>
+        <label>Amount (USD) <input name="amount" type="number" min="1" max="10000000" step="0.01" value="90000" required></label>
+        <label>What partner A does <select name="behaviour">
+          <option value="crash">Our worker crashes right after the partner accepts</option>
+          <option value="timeout_paid">Times out, but the bank was paid</option>
+          <option value="timeout_rejected">Times out, and the payout was rejected</option>
+          <option value="timeout_lost">Times out, the request never arrived</option>
+          <option value="rejects">Rejects the payout</option>
+          <option value="pays">Pays normally</option>
+        </select></label>
+        <button type="submit">Send transfer</button>
+      </form>
+    </section>
+  </main>
+  <script type="module" src="/app.js"></script>
+</body>
+</html>
