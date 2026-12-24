@@ -8,6 +8,7 @@ import { statText } from "../lib/domain";
 import type { AthleteCard } from "../lib/queries";
 import { WORLD_VERSION, generate } from "../lib/gen";
 import { bySourceRule, pageOf } from "../lib/queries";
+import { surplus } from "../lib/state";
 import { readFileSync } from "fs";
 import { join } from "path";
 
@@ -94,6 +95,21 @@ describe("source rule", () => {
     expect(bySourceRule([s("JUCO feed", 9, "PG"), s("Roster feed", 3, "SG"), s("Portal feed", 12, "SF")]).map((x) => x.value)).toEqual(["SG", "SF", "PG"]);
     expect(bySourceRule([s("Roster feed", 0, "6'2"), s("Roster feed", 7, "6'3")])[0].value).toBe("6'3");
     expect(bySourceRule([])).toEqual([]);
+  });
+});
+
+describe("too many visitors", () => {
+  it("drops those who never came back before a reader who did, however many arrive after them", () => {
+    const reader = { id: "reader", created_at: 1000, seen_at: 61000 };
+    const once = Array.from({ length: 300 }, (_, i) => ({ id: `once${i}`, created_at: 70000 + i, seen_at: 70000 + i }));
+    const gone = surplus([reader, ...once], 200);
+    expect(gone.length).toBe(101);
+    expect(gone).not.toContain("reader");
+    expect(gone).toContain("once0");
+    expect(gone).not.toContain("once299");
+  });
+  it("drops the longest idle reader when all of them came back", () => {
+    expect(surplus([1, 2, 3].map((n) => ({ id: `r${n}`, created_at: 0, seen_at: n })), 2)).toEqual(["r1"]);
   });
 });
 
