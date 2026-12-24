@@ -1,0 +1,13 @@
+Document: Larkspur Foods Amendment 2
+Group: Larkspur Foods
+Kind: amendment
+Options: PPO, HDHP
+Adopted: 2026-06-15
+Effective: 2026-07-01
+
+## 2.1 Schedule of benefits, in-network
+| Service | PPO | HDHP |
+| Telehealth visit | $20 copay | $0 after deductible |
+
+## 5.1 Time limit to file a claim
+A claim must be received within 180 days of the date of service. A claim received later is denied.

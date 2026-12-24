@@ -1,0 +1,13 @@
+Document: Larkspur Foods Amendment 4
+Group: Larkspur Foods
+Kind: amendment
+Options: PPO, HDHP
+Adopted: 2026-08-20
+Effective: 2027-01-01
+
+## 2.1 Schedule of benefits, in-network
+| Service | PPO | HDHP |
+| Specialist visit | $55 copay | 30% after deductible |
+
+## 3.3 Hearing aids
+The plan pays up to $2,500 per ear for hearing aids every 36 months. This benefit is only for members under age 19.

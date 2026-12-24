@@ -1,0 +1,44 @@
+Document: Larkspur Foods plan document 2026
+Group: Larkspur Foods
+Kind: plan document
+Options: PPO, HDHP
+Adopted: 2025-11-20
+Effective: 2026-01-01
+
+## 1.1 Deductible and out-of-pocket maximum, in-network
+| Item | PPO | HDHP |
+| Deductible, one person | $750 | $2,000 |
+| Deductible, family | $1,500 | $4,000 |
+| Out-of-pocket maximum, one person | $4,000 | $6,500 |
+
+## 2.1 Schedule of benefits, in-network
+| Service | PPO | HDHP |
+| Primary care visit | $25 copay | 20% after deductible |
+| Specialist visit | $45 copay | 20% after deductible |
+| Telehealth visit | $0 copay | 20% after deductible |
+| Urgent care visit | $60 copay | 20% after deductible |
+| Emergency room visit | $250 copay, waived if admitted | 20% after deductible |
+| MRI or CT scan | $150 copay | 20% after deductible |
+| Generic drug, 30-day supply | $10 copay | $10 copay after deductible |
+| Insulin, 30-day supply | $35 copay | $35 copay after deductible |
+
+## 3.1 Physical and occupational therapy
+The plan covers up to 40 visits per calendar year for physical and occupational therapy combined. A referral is not needed. Prior authorization is required after visit 12.
+
+## 3.2 Chiropractic care
+The plan covers up to 15 chiropractic visits per calendar year. X-rays taken by a chiropractor are not covered.
+
+## 3.3 Hearing aids
+The plan pays up to $1,500 per ear for hearing aids every 36 months. This benefit is only for members under age 19.
+
+## 4.1 Prior authorization for a hospital stay
+A planned inpatient hospital stay needs prior authorization. Without it the plan reduces its payment by $500. An emergency admission must be reported within 48 hours.
+
+## 5.1 Time limit to file a claim
+A claim must be received within 365 days of the date of service. A claim received later is denied.
+
+## 5.2 Appeal of a denied claim
+A first appeal must be filed within 180 days of the denial notice. It must be in writing.
+
+## 6.1 What the plan does not cover
+The plan does not cover cosmetic surgery or drugs for weight loss. Reconstructive surgery after an injury is covered.

@@ -1,0 +1,13 @@
+Document: Quarry Lane Schools Amendment 2
+Group: Quarry Lane Schools
+Kind: amendment
+Options: PPO, EPO
+Adopted: 2026-10-02
+Effective: 2026-10-01
+
+## 3.2 Chiropractic care
+The plan covers up to 12 chiropractic visits per plan year. Prior authorization is required after visit 6. X-rays taken by a chiropractor are not covered.
+
+## 2.1 Schedule of benefits, in-network
+| Service | PPO | EPO |
+| MRI or CT scan | $125 copay | $120 copay |

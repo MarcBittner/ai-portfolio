@@ -1,0 +1,10 @@
+Document: Quarry Lane Schools Amendment 1
+Group: Quarry Lane Schools
+Kind: amendment
+Options: EPO
+Adopted: 2026-08-31
+Effective: 2026-07-01
+
+## 2.1 Schedule of benefits, in-network
+| Service | EPO |
+| Urgent care visit | $35 copay |
