@@ -1,0 +1,13 @@
+team,word,means
+Billing,credit,refund
+Billing,statement,invoice
+Billing,card,payment method
+Contracts,cancel,terminate
+Contracts,statement,representation
+Contracts,cap,liability
+Field Service,site,address
+Field Service,unit,boiler
+Field Service,ticket,job
+Support,site,website
+Support,login,password
+Support,ticket,case

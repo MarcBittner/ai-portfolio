@@ -1,0 +1,6 @@
+team,rights,versions,passage,words,floor,move_hours,week_hours
+Billing,on,current,paragraph,own,35,6,32
+Contracts,on,all,paragraph,own,35,10,32
+Field Service,off,current,whole,own,20,12,32
+Support,off,all,whole,own,35,16,32
+Procurement,on,current,whole,none,35,6,32

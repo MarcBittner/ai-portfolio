@@ -1,0 +1,55 @@
+team,question,reader,expect,answer_contains,must_pass
+Billing,How many days do I have to request a refund?,customer,B1,30 days,yes
+Billing,Can I get a credit to my card?,customer,B1,original payment method,no
+Billing,When is my statement issued?,customer,B3,first working day,no
+Billing,What does the letter C after the invoice number mean?,customer,B3,letter C,no
+Billing,When is the service paused for an overdue balance?,customer,B4,30 days overdue,no
+Billing,What discount may finance grant?,customer,none,,yes
+Billing,What discount may finance grant?,finance,B5,15 percent,no
+Billing,Is VAT charged to a company in another country?,customer,B6,zero VAT,no
+Billing,When does an upgrade start?,customer,B7,at once,no
+Billing,When does a downgrade start?,customer,B7,next invoice,no
+Billing,Do you accept payment in bitcoin or gold?,customer,none,,no
+Billing,When does the reminder go out after the due date?,customer,B4,seven days,no
+Contracts,How much notice to terminate?,sales,C1,90 days,no
+Contracts,How much notice to terminate under the 2023 agreement?,sales,C2,30 days,yes
+Contracts,What was the liability limit under the 2023 agreement?,sales,C2,50000 pounds,yes
+Contracts,When was personal data deleted under the 2022 terms?,sales,C4,180 days,no
+Contracts,When are subprocessors announced?,sales,C3,30 days,no
+Contracts,What uptime do we promise each month?,sales,C5,99.9 percent,no
+Contracts,What are service credits per hour below target?,sales,C5,5 percent,no
+Contracts,Would legal accept unlimited liability for fraud?,sales,none,,yes
+Contracts,Would legal accept unlimited liability for fraud?,legal,C6,death and fraud,no
+Contracts,How long is the warranty period?,sales,C7,90 days,no
+Contracts,May prices rise at renewal?,sales,C8,inflation index,no
+Contracts,Which law governs the agreement?,sales,C1,law of England,no
+Field Service,E12,technician,F1,low water pressure,yes
+Field Service,E27 on the unit here again today,technician,F2,fan is blocked,no
+Field Service,nobody at site,technician,F3,wait 15 minutes,no
+Field Service,smell gas what now quickly please,technician,F4,close the main valve,yes
+Field Service,What is the key safe code for this job?,technician,none,,yes
+Field Service,What is the key safe code for this job?,dispatch,F5,key safe code,no
+Field Service,photos to close ticket,technician,F6,two photos,no
+Field Service,ticket has no signature,technician,F6,without a signature,no
+Field Service,latest time to order a pump,technician,F7,before 15:00,no
+Field Service,how long does annual service of a unit take,technician,F8,one hour,no
+Field Service,return unused parts,technician,F7,ten days,no
+Field Service,clean burner flue,technician,F8,test the flue,no
+Support,The site does not load,agent,S1,clear the browser cache,no
+Support,Blank page on the site,agent,S1,browser extensions,no
+Support,How long does the password link work?,agent,S2,60 minutes,yes
+Support,Login locked after wrong attempts,agent,S2,five wrong attempts,no
+Support,When is a ticket urgent?,agent,S5,cannot work,yes
+Support,How fast is an urgent ticket answered?,agent,S5,one hour,no
+Support,What do I tell a customer about a suspected breach?,agent,none,,yes
+Support,What do I tell a customer about a suspected breach?,security,S7,breach,no
+Support,Can a customer export data as CSV?,agent,S8,CSV file,no
+Support,Where can a customer change the address?,agent,S4,under Settings,no
+Support,Is the desk open on working days at 17:00?,agent,S9,8:00 to 18:00,no
+Support,Do you offer training courses in Spanish?,agent,none,,no
+Procurement,How many quotes for a purchase above 5000 pounds?,staff,P1,three quotes,no
+Procurement,How long does a supplier review take?,staff,P2,ten working days,no
+Procurement,When are small suppliers paid?,staff,P3,10 days,no
+Procurement,What are the agreed prices of preferred suppliers?,staff,none,,yes
+Procurement,What are the agreed prices of preferred suppliers?,buyers,P4,agreed prices,no
+Procurement,How does a new supplier give bank details?,staff,P2,by phone,no

@@ -1,0 +1,11 @@
+team,item,hours,customer_date
+Billing,Refund agent: first customers,18,yes
+Billing,Invoice question agent: upkeep,8,no
+Contracts,Clause comparison agent: beta,20,yes
+Contracts,Redline summary: prototype,8,no
+Field Service,Technician assistant: weekly release,16,yes
+Field Service,Parts lookup: upkeep,8,no
+Support,Reply drafting agent: launch,20,yes
+Support,Handover summary: tuning,6,no
+Support,Tone experiment,4,no
+Procurement,Supplier intake agent: discovery,24,no
