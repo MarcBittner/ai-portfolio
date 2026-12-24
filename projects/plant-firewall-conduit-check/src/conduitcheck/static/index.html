@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Firewall change check: IT to OT conduit</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<header>
+  <div>
+    <h1>Does this FortiGate change open a path from IT into the fueling cell?</h1>
+    <p>Paste the CLI. It is checked against the plant's IEC 62443 zones and conduits, first match wins, before anyone pushes it.</p>
+  </div>
+  <button id="reset" class="quiet">Reset sample data</button>
+</header>
+<ol id="zones" class="zones" aria-label="Zones by Purdue level"></ol>
+<main>
+  <section class="panel">
+    <h2 id="ticket-title">Change ticket</h2>
+    <p id="ticket-asks"></p>
+    <label for="change">Proposed change (FortiOS CLI, editable)</label>
+    <textarea id="change" spellcheck="false" rows="13"></textarea>
+    <div class="row">
+      <button id="check" class="primary">Check change</button>
+      <button data-draft="below_deny">Quick fix: move below the deny</button>
+      <button data-draft="jump_host">Fix through the jump host</button>
+      <button data-draft="requested" class="quiet">Back to the request</button>
+    </div>
+  </section>
+  <section class="panel" id="result" aria-live="polite">
+    <div id="verdict" class="verdict idle"><strong>Not checked yet</strong><span>Press Check change.</span></div>
+    <div id="details"></div>
+    <div id="apply-box" hidden>
+      <button id="apply" class="primary">Apply to sample firewall</button>
+    </div>
+    <div id="applied"></div>
+  </section>
+  <section class="panel wide">
+    <h2>Zone to zone, after this change</h2>
+    <p class="hint">Row is where the traffic starts, column is where it goes.</p>
+    <div class="scroll"><table id="matrix"></table></div>
+  </section>
+  <section class="panel">
+    <h2>Policy lookup</h2>
+    <p class="hint">One packet against the running config plus the change above.</p>
+    <form id="lookup" class="row">
+      <label>Source IP <input name="src" value="10.10.50.23" size="13"></label>
+      <label>Destination IP <input name="dst" value="10.20.0.40" size="13"></label>
+      <label>Protocol <select name="proto"><option>tcp</option><option>udp</option><option>icmp</option></select></label>
+      <label>Port <input name="port" type="number" value="502" min="0" max="65535"></label>
+      <button>Look up</button>
+    </form>
+    <p id="lookup-result" aria-live="polite"></p>
+  </section>
+  <section class="panel">
+    <h2>Running policies</h2>
+    <div class="scroll"><table id="policies"></table></div>
+    <h2>Declared conduits</h2>
+    <ul id="conduits"></ul>
+  </section>
+</main>
+<p class="foot">Invented plant, addresses and ticket. Nothing here touches a real firewall.</p>
+<script src="/static/app.js"></script>
+</body>
+</html>
