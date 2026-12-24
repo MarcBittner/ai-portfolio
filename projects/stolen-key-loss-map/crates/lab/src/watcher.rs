@@ -74,7 +74,12 @@ pub async fn read<T: serde::de::DeserializeOwned>(http: &reqwest::Client, url: &
 
 impl Watcher {
     pub fn new(config: Config, clock: Clock) -> Watcher {
-        let http = reqwest::Client::builder().timeout(Duration::from_millis(400)).build().unwrap_or_default();
+        // On the live clock a late answer is a missing one. A clock moved by hand does not run on meanwhile.
+        let patience = match clock {
+            Clock::Live { .. } => Duration::from_millis(400),
+            Clock::Manual(_) => Duration::from_secs(60),
+        };
+        let http = reqwest::Client::builder().timeout(patience).build().unwrap_or_default();
         Watcher { config, clock, http, missed: 0 }
     }
 

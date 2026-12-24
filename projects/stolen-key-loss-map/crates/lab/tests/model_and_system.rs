@@ -42,9 +42,9 @@ async fn replay(design: &Design, stolen: &[String], steps: &[TimedStep], fault: 
     Ok(measure(&system.book().await?))
 }
 
-/// Runs jobs four at a time.
+/// Runs jobs twelve at a time: they mostly wait for each other's answers.
 async fn all<T: Send + 'static, F: std::future::Future<Output = T> + Send + 'static>(jobs: Vec<F>) -> Vec<T> {
-    let gate = Arc::new(tokio::sync::Semaphore::new(4));
+    let gate = Arc::new(tokio::sync::Semaphore::new(12));
     let running: Vec<_> = jobs
         .into_iter()
         .map(|job| {
@@ -92,6 +92,22 @@ async fn skipping_quiet_comparisons_changes_nothing() {
     let stolen = vec!["operations".to_string()];
     let outcome = design.attack(&mut Searcher::default(), &["operations"]).unwrap();
     assert_eq!(replay(&design, &stolen, &timed(&outcome), None, true).await, Ok(Measured(outcome.loss)));
+}
+
+/// All services share this test's one thread, so blocking it delays every answer.
+#[tokio::test]
+async fn a_busy_machine_is_not_a_silent_custodian() {
+    let mut system = Local::start(&sample::fixed().unwrap(), None).await.unwrap();
+    let busy = tokio::spawn(async {
+        for _ in 0..3 {
+            std::thread::sleep(std::time::Duration::from_millis(600));
+            tokio::task::yield_now().await;
+        }
+    });
+    system.advance(60).await.unwrap();
+    busy.await.unwrap();
+    let book = system.book().await.unwrap();
+    assert_eq!((book.paused, book.last_compared, book.last_matched), (None, 60, Some(true)));
 }
 
 /// One random attempt: useful and useless moves, any quarter of an hour, any amount, sometimes a changed
