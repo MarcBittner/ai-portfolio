@@ -1,0 +1,74 @@
+test_id,ended,store,vertical,play,source,shared,planned_visitors,visitors_a,orders_a,visitors_b,orders_b
+T001,2025-01-08,Fashion 3,Fashion,Size guide beside size picker,log,yes,445586,222513,5279,223073,5654
+T002,2025-01-22,Fashion 1,Fashion,Countdown timer on product page,log,yes,629462,314332,6095,315130,5742
+T003,2025-01-29,Fashion 1,Fashion,Pictures in search suggestions,log,yes,253927,126713,2394,127214,2499
+T004,2025-02-13,Home 2,Home,Matching items in cart,log,yes,164017,82295,2087,81722,1927
+T005,2025-02-24,Outdoor 3,Outdoor,Pictures in search suggestions,log,no,99459,49660,1540,49799,1490
+T006,2025-03-04,Fashion 2,Fashion,Sticky buy button on mobile,log,yes,106466,53417,2199,47551,2273
+T007,2025-03-17,Outdoor 1,Outdoor,Fewer fields in checkout,log,yes,102305,50976,2067,51329,2135
+T008,2025-03-27,Home 2,Home,Fewer fields in checkout,log,yes,104964,33252,808,33394,862
+T009,2025-04-06,Home 2,Home,Sticky buy button on mobile,log,yes,558281,278931,6772,279350,6955
+T010,2025-04-18,Fashion 1,Fashion,Delivery date on product page,log,yes,589790,294793,5626,294997,5868
+T011,2025-04-29,Beauty 1,Beauty,Delivery date on product page,log,yes,1019235,509063,9915,510172,10159
+T012,2025-05-04,Beauty 1,Beauty,Countdown timer on product page,case_study,yes,12000,6039,111,5961,146
+T013,2025-05-08,Home 2,Home,Reviews beside the buy button,log,yes,767613,383582,9405,384031,9785
+T014,2025-05-18,Home 3,Home,Sticky buy button on mobile,log,yes,885629,442442,12294,443187,11785
+T015,2025-06-02,Fashion 1,Fashion,Size guide beside size picker,log,yes,821395,411298,7834,410097,8224
+T016,2025-06-11,Outdoor 3,Outdoor,Free shipping bar in cart,log,no,79456,39555,1217,39901,1186
+T017,2025-06-25,Outdoor 2,Outdoor,Sticky buy button on mobile,log,yes,303614,151721,5920,151893,6131
+T018,2025-07-05,Home 3,Home,Matching items in cart,log,yes,428578,214933,5732,213645,5806
+T019,2025-07-12,Home 2,Home,Size guide beside size picker,log,yes,452735,226886,5670,207269,5616
+T020,2025-07-24,Home 2,Home,Free shipping bar in cart,log,yes,294226,78187,1976,78412,1921
+T021,2025-07-25,Home 1,Home,Free shipping bar in cart,log,yes,168000,84383,2225,83617,2141
+T022,2025-08-08,Outdoor 1,Outdoor,Sticky buy button on mobile,log,yes,412714,205939,8584,206775,8606
+T023,2025-08-16,Outdoor 2,Outdoor,Pictures in search suggestions,log,yes,182078,90196,3433,91882,3484
+T024,2025-08-30,Outdoor 1,Outdoor,Guest checkout first,log,yes,101622,50695,2083,50927,2215
+T025,2025-09-08,Outdoor 1,Outdoor,Pictures in search suggestions,log,yes,184077,92029,3749,92048,3870
+T026,2025-09-17,Home 2,Home,Delivery date on product page,log,yes,806896,403368,10117,403528,10931
+T027,2025-09-27,Beauty 3,Beauty,Countdown timer on product page,log,yes,432094,215831,4107,216263,4081
+T028,2025-10-13,Beauty 3,Beauty,Reviews beside the buy button,log,yes,489891,245025,4880,244866,4965
+T029,2025-10-21,Beauty 3,Beauty,Delivery date on product page,log,yes,554918,277765,5384,277153,5681
+T030,2025-10-30,Fashion 2,Fashion,Pictures in search suggestions,log,yes,61474,30780,1277,30694,1339
+T031,2025-11-14,Beauty 2,Beauty,Free shipping bar in cart,log,no,418308,208848,5277,209460,5307
+T032,2025-11-21,Fashion 3,Fashion,Fewer fields in checkout,log,yes,93339,18527,418,16873,490
+T033,2025-12-03,Outdoor 2,Outdoor,Reviews beside the buy button,log,yes,427395,213724,8081,213671,8367
+T034,2025-12-16,Fashion 3,Fashion,Delivery date on product page,log,yes,422072,211000,4931,211072,5215
+T035,2025-12-22,Home 1,Home,Sticky buy button on mobile,log,yes,336000,168270,4451,167730,4298
+T036,2025-12-25,Outdoor 2,Outdoor,Countdown timer on product page,log,yes,395431,197481,7510,197950,7540
+T037,2026-01-03,Beauty 2,Beauty,Pictures in search suggestions,case_study,no,16000,8008,178,7992,218
+T038,2026-01-09,Home 3,Home,Fewer fields in checkout,log,yes,193570,96927,2624,96643,2715
+T039,2026-01-17,Beauty 1,Beauty,Pictures in search suggestions,log,yes,431259,216001,4272,215258,4286
+T040,2026-01-30,Fashion 3,Fashion,Matching items in cart,log,yes,107575,53862,1272,53713,1286
+T041,2026-02-11,Outdoor 3,Outdoor,Size guide beside size picker,log,no,311240,155074,4645,156166,4803
+T042,2026-02-13,Fashion 2,Fashion,Pictures in search suggestions,case_study,yes,17000,8542,335,8458,404
+T043,2026-02-22,Home 2,Home,Guest checkout first,log,yes,167258,83529,2107,83729,2133
+T044,2026-03-02,Beauty 3,Beauty,Free shipping bar in cart,log,yes,147325,73890,1440,73435,1394
+T045,2026-03-13,Beauty 1,Beauty,Size guide beside size picker,log,yes,808971,404476,7924,404495,8422
+T046,2026-03-13,Fashion 3,Fashion,Matching items in cart,case_study,yes,11000,5547,119,5453,151
+T047,2026-03-24,Beauty 2,Beauty,Reviews beside the buy button,log,no,1032205,310332,7573,310912,8481
+T048,2026-04-06,Beauty 2,Beauty,Pictures in search suggestions,log,no,581088,291480,7238,250162,7251
+T049,2026-04-13,Outdoor 1,Outdoor,Reviews beside the buy button,log,yes,527579,264281,10889,263298,11135
+T050,2026-04-29,Fashion 2,Fashion,Size guide beside size picker,log,yes,195192,97236,4033,97956,4406
+T051,2026-04-30,Fashion 2,Fashion,Matching items in cart,case_study,yes,12000,6043,228,5957,279
+T052,2026-05-05,Outdoor 1,Outdoor,Delivery date on product page,log,yes,337137,168206,7080,168931,7096
+T053,2026-05-10,Fashion 3,Fashion,Countdown timer on product page,case_study,yes,9000,4466,96,4534,133
+T054,2026-05-19,Outdoor 1,Outdoor,Free shipping bar in cart,log,yes,174012,86764,3599,87248,3746
+T055,2026-05-21,Home 1,Home,Matching items in cart,log,yes,168000,83902,2173,84098,2179
+T056,2026-05-30,Outdoor 2,Outdoor,Matching items in cart,log,yes,116427,58401,2236,58026,2270
+T057,2026-06-08,Home 2,Home,Countdown timer on product page,log,yes,659581,329424,8275,330157,7890
+T058,2026-06-23,Beauty 3,Beauty,Matching items in cart,log,yes,138214,69008,1325,69206,1416
+T059,2026-07-03,Beauty 1,Beauty,Fewer fields in checkout,log,yes,240558,120170,2339,120388,2515
+T060,2026-07-12,Outdoor 1,Outdoor,Countdown timer on product page,log,yes,518929,259276,10637,259653,10246
+T061,2026-07-26,Beauty 1,Beauty,Reviews beside the buy button,log,yes,675510,175749,3425,175355,3715
+T062,2026-08-06,Fashion 1,Fashion,Fewer fields in checkout,log,yes,133421,66632,1271,66789,1312
+T063,2026-08-15,Beauty 3,Beauty,Fewer fields in checkout,log,yes,113958,56919,1143,50265,1160
+T064,2026-08-26,Outdoor 1,Outdoor,Size guide beside size picker,log,yes,435628,217751,9014,217877,9073
+T065,2026-09-05,Outdoor 3,Outdoor,Sticky buy button on mobile,log,no,232824,116110,3447,116714,3509
+T066,2026-09-17,Fashion 3,Fashion,Guest checkout first,log,yes,51670,25682,568,25988,659
+T067,2026-09-19,Beauty 1,Beauty,Countdown timer on product page,case_study,yes,11000,5517,101,5483,132
+T068,2026-09-21,Fashion 1,Fashion,Countdown timer on product page,case_study,yes,15000,7531,130,7469,170
+T069,2026-09-28,Home 3,Home,Guest checkout first,log,yes,249588,124565,3419,125023,3577
+T070,2026-10-07,Outdoor 2,Outdoor,Guest checkout first,log,yes,53235,26887,1048,26348,1060
+T071,2026-10-20,Home 2,Home,Pictures in search suggestions,log,yes,304157,151894,3763,152263,3903
+T072,2026-10-28,Beauty 2,Beauty,Size guide beside size picker,log,no,1479292,739529,18288,739763,18707
+T073,2026-11-09,Fashion 2,Fashion,Matching items in cart,log,yes,68891,34576,1437,34315,1458

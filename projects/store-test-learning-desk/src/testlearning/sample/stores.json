@@ -1,0 +1,130 @@
+{
+ "stores": {
+  "Home 1": {
+   "vertical": "Home",
+   "monthly_visitors": 420000,
+   "conversion": 0.026,
+   "order_value": 118,
+   "shared": true
+  },
+  "Home 2": {
+   "vertical": "Home",
+   "monthly_visitors": 480000,
+   "conversion": 0.0249,
+   "order_value": 104,
+   "shared": true
+  },
+  "Home 3": {
+   "vertical": "Home",
+   "monthly_visitors": 880000,
+   "conversion": 0.0272,
+   "order_value": 51,
+   "shared": true
+  },
+  "Fashion 1": {
+   "vertical": "Fashion",
+   "monthly_visitors": 560000,
+   "conversion": 0.0191,
+   "order_value": 91,
+   "shared": true
+  },
+  "Fashion 2": {
+   "vertical": "Fashion",
+   "monthly_visitors": 120000,
+   "conversion": 0.042,
+   "order_value": 50,
+   "shared": true
+  },
+  "Fashion 3": {
+   "vertical": "Fashion",
+   "monthly_visitors": 260000,
+   "conversion": 0.0236,
+   "order_value": 120,
+   "shared": true
+  },
+  "Outdoor 1": {
+   "vertical": "Outdoor",
+   "monthly_visitors": 340000,
+   "conversion": 0.0414,
+   "order_value": 95,
+   "shared": true
+  },
+  "Outdoor 2": {
+   "vertical": "Outdoor",
+   "monthly_visitors": 250000,
+   "conversion": 0.0383,
+   "order_value": 148,
+   "shared": true
+  },
+  "Outdoor 3": {
+   "vertical": "Outdoor",
+   "monthly_visitors": 210000,
+   "conversion": 0.0298,
+   "order_value": 90,
+   "shared": false
+  },
+  "Beauty 1": {
+   "vertical": "Beauty",
+   "monthly_visitors": 630000,
+   "conversion": 0.0195,
+   "order_value": 122,
+   "shared": true
+  },
+  "Beauty 2": {
+   "vertical": "Beauty",
+   "monthly_visitors": 860000,
+   "conversion": 0.0245,
+   "order_value": 108,
+   "shared": false
+  },
+  "Beauty 3": {
+   "vertical": "Beauty",
+   "monthly_visitors": 400000,
+   "conversion": 0.0195,
+   "order_value": 146,
+   "shared": true
+  }
+ },
+ "plays": {
+  "Delivery date on product page": {
+   "exposure": 0.55,
+   "build_days": 6
+  },
+  "Countdown timer on product page": {
+   "exposure": 0.55,
+   "build_days": 2
+  },
+  "Reviews beside the buy button": {
+   "exposure": 0.55,
+   "build_days": 4
+  },
+  "Guest checkout first": {
+   "exposure": 0.12,
+   "build_days": 9
+  },
+  "Free shipping bar in cart": {
+   "exposure": 0.2,
+   "build_days": 3
+  },
+  "Sticky buy button on mobile": {
+   "exposure": 0.4,
+   "build_days": 4
+  },
+  "Size guide beside size picker": {
+   "exposure": 0.55,
+   "build_days": 7
+  },
+  "Fewer fields in checkout": {
+   "exposure": 0.12,
+   "build_days": 8
+  },
+  "Matching items in cart": {
+   "exposure": 0.2,
+   "build_days": 5
+  },
+  "Pictures in search suggestions": {
+   "exposure": 0.25,
+   "build_days": 10
+  }
+ }
+}
