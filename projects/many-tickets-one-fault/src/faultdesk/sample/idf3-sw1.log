@@ -1,0 +1,234 @@
+IDF3-SW1#terminal length 0
+IDF3-SW1#show running-config
+Building configuration...
+
+Current configuration : 6204 bytes
+!
+version 15.2
+service timestamps log datetime msec
+!
+hostname IDF3-SW1
+!
+spanning-tree mode rapid-pvst
+!
+vlan 20
+ name STAFF
+!
+vlan 30
+ name VOICE
+!
+vlan 40
+ name PRINTERS
+!
+vlan 50
+ name ROOMS
+!
+vlan 99
+ name MGMT
+!
+interface GigabitEthernet1/0/1
+ description Desk 301
+ switchport access vlan 20
+ switchport mode access
+ switchport voice vlan 30
+ spanning-tree portfast
+ spanning-tree bpduguard enable
+!
+interface GigabitEthernet1/0/2
+ description Desk 302
+ switchport access vlan 20
+ switchport mode access
+ switchport voice vlan 30
+ spanning-tree portfast
+ spanning-tree bpduguard enable
+!
+interface GigabitEthernet1/0/3
+ description Desk 303
+ switchport access vlan 20
+ switchport mode access
+ switchport voice vlan 30
+ spanning-tree portfast
+ spanning-tree bpduguard enable
+!
+interface GigabitEthernet1/0/4
+ description Desk 304
+ switchport access vlan 20
+ switchport mode access
+ switchport voice vlan 30
+ spanning-tree portfast
+ spanning-tree bpduguard enable
+!
+interface GigabitEthernet1/0/5
+ description Desk 305
+ switchport access vlan 20
+ switchport mode access
+ spanning-tree portfast
+ spanning-tree bpduguard enable
+!
+interface GigabitEthernet1/0/6
+!
+interface GigabitEthernet1/0/7
+ description Spare desk
+ switchport access vlan 20
+ switchport mode access
+ spanning-tree portfast
+ spanning-tree bpduguard enable
+!
+interface GigabitEthernet1/0/8
+!
+interface GigabitEthernet1/0/9
+!
+interface GigabitEthernet1/0/10
+!
+interface GigabitEthernet1/0/11
+!
+interface GigabitEthernet1/0/12
+ description Copier east
+ switchport access vlan 40
+ switchport mode access
+ spanning-tree portfast
+!
+interface GigabitEthernet1/0/13
+!
+interface GigabitEthernet1/0/14
+ description ROOM-3A dock
+ switchport access vlan 50
+ switchport mode access
+ spanning-tree portfast
+!
+interface GigabitEthernet1/0/15
+ description ROOM-3B dock
+ switchport access vlan 50
+ switchport mode access
+ spanning-tree portfast
+!
+interface GigabitEthernet1/0/16
+ description ROOM-3C dock
+ switchport access vlan 50
+ switchport mode access
+ spanning-tree portfast
+!
+interface GigabitEthernet1/0/17
+ description ROOM-3D dock
+ switchport access vlan 50
+ switchport mode access
+ spanning-tree portfast
+!
+interface GigabitEthernet1/0/18
+ description ROOM-3E dock
+ switchport access vlan 50
+ switchport mode access
+ spanning-tree portfast
+!
+interface GigabitEthernet1/0/19
+ description ROOM-3F dock
+ switchport access vlan 50
+ switchport mode access
+ spanning-tree portfast
+!
+interface GigabitEthernet1/0/20
+ description Lobby screen
+ switchport access vlan 50
+ switchport mode access
+ spanning-tree portfast
+!
+interface GigabitEthernet1/0/21
+!
+interface GigabitEthernet1/0/22
+!
+interface GigabitEthernet1/0/23
+!
+interface GigabitEthernet1/0/24
+!
+interface GigabitEthernet1/0/25
+ description Uplink CORE-SW1
+ switchport trunk allowed vlan 20,30,40,50,99
+ switchport mode trunk
+!
+interface GigabitEthernet1/0/26
+!
+interface GigabitEthernet1/0/27
+!
+interface GigabitEthernet1/0/28
+!
+interface Vlan1
+ no ip address
+ shutdown
+!
+interface Vlan99
+ ip address 10.20.99.13 255.255.255.0
+!
+ip default-gateway 10.20.99.1
+!
+line vty 0 4
+ login local
+ transport input ssh
+!
+end
+
+IDF3-SW1#show interfaces status
+
+Port      Name               Status       Vlan       Duplex  Speed Type
+Gi1/0/1   Desk 301           connected    20         a-full a-1000 10/100/1000BaseTX
+Gi1/0/2   Desk 302           connected    20         a-full a-1000 10/100/1000BaseTX
+Gi1/0/3   Desk 303           connected    20         a-full a-1000 10/100/1000BaseTX
+Gi1/0/4   Desk 304           connected    20         a-full a-1000 10/100/1000BaseTX
+Gi1/0/5   Desk 305           connected    20         a-full a-1000 10/100/1000BaseTX
+Gi1/0/6                      notconnect   1            auto   auto 10/100/1000BaseTX
+Gi1/0/7   Spare desk         connected    20         a-full a-1000 10/100/1000BaseTX
+Gi1/0/8                      notconnect   1            auto   auto 10/100/1000BaseTX
+Gi1/0/9                      notconnect   1            auto   auto 10/100/1000BaseTX
+Gi1/0/10                     notconnect   1            auto   auto 10/100/1000BaseTX
+Gi1/0/11                     notconnect   1            auto   auto 10/100/1000BaseTX
+Gi1/0/12  Copier east        connected    40         a-full a-1000 10/100/1000BaseTX
+Gi1/0/13                     notconnect   1            auto   auto 10/100/1000BaseTX
+Gi1/0/14  ROOM-3A            connected    50         a-full a-1000 10/100/1000BaseTX
+Gi1/0/15  ROOM-3B            connected    50         a-full a-1000 10/100/1000BaseTX
+Gi1/0/16  ROOM-3C            connected    50         a-full a-1000 10/100/1000BaseTX
+Gi1/0/17  ROOM-3D            connected    50         a-full a-1000 10/100/1000BaseTX
+Gi1/0/18  ROOM-3E            connected    50         a-full a-1000 10/100/1000BaseTX
+Gi1/0/19  ROOM-3F            connected    50         a-full a-1000 10/100/1000BaseTX
+Gi1/0/20  Lobby screen       connected    50         a-full a-1000 10/100/1000BaseTX
+Gi1/0/21                     notconnect   1            auto   auto 10/100/1000BaseTX
+Gi1/0/22                     notconnect   1            auto   auto 10/100/1000BaseTX
+Gi1/0/23                     notconnect   1            auto   auto 10/100/1000BaseTX
+Gi1/0/24                     notconnect   1            auto   auto 10/100/1000BaseTX
+Gi1/0/25  Uplink CORE-SW1    connected    trunk      a-full a-1000 1000BaseSX SFP
+Gi1/0/26                     notconnect   1            auto   auto 1000BaseSX SFP
+Gi1/0/27                     notconnect   1            auto   auto 1000BaseSX SFP
+Gi1/0/28                     notconnect   1            auto   auto 1000BaseSX SFP
+
+IDF3-SW1#show cdp neighbors
+Capability Codes: R - Router, T - Trans Bridge, B - Source Route Bridge
+                  S - Switch, H - Host, I - IGMP, r - Repeater, P - Phone
+
+Device ID        Local Intrfce     Holdtme    Capability  Platform  Port ID
+CORE-SW1         Gig 1/0/25        159             R S I   WS-C3850- Gig 1/0/3
+
+IDF3-SW1#show mac address-table
+          Mac Address Table
+-------------------------------------------
+
+Vlan    Mac Address       Type        Ports
+----    -----------       --------    -----
+  20    a4bb.6d5a.3933    DYNAMIC     Gi1/0/2
+  20    a4bb.6d5b.0047    DYNAMIC     Gi1/0/3
+  20    a4bb.6d99.07a5    DYNAMIC     Gi1/0/5
+  20    a4bb.6da1.b485    DYNAMIC     Gi1/0/1
+  20    a4bb.6db5.5131    DYNAMIC     Gi1/0/4
+  20    b827.eb30.4348    DYNAMIC     Gi1/0/7
+  30    0056.2b25.3888    DYNAMIC     Gi1/0/1
+  30    0056.2b37.3537    DYNAMIC     Gi1/0/4
+  30    0056.2b43.b957    DYNAMIC     Gi1/0/3
+  30    0056.2b6b.3387    DYNAMIC     Gi1/0/2
+  40    3c2a.f4a1.a16b    DYNAMIC     Gi1/0/12
+  50    3814.2818.b263    DYNAMIC     Gi1/0/20
+  50    3814.281b.2220    DYNAMIC     Gi1/0/16
+  50    3814.281b.676b    DYNAMIC     Gi1/0/15
+  50    3814.2829.7a29    DYNAMIC     Gi1/0/17
+  50    3814.2837.26a5    DYNAMIC     Gi1/0/14
+  50    3814.2882.00ba    DYNAMIC     Gi1/0/19
+  50    3814.2897.a528    DYNAMIC     Gi1/0/18
+Total Mac Addresses for this criterion: 18
+
+IDF3-SW1#
