@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lake drift repair desk</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><rect width='16' height='16' rx='3' fill='%23134e4a'/><path d='M3 5h10M3 8h6M3 11h10' stroke='white' stroke-width='1.6'/></svg>">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <div>
+    <h1>Lake drift repair desk</h1>
+    <p>For whoever is on call for the data lake. A source release changed the files. The job is green, but the tables answer wrongly. Find the table, try every repair on a copy, run the one that passes.</p>
+  </div>
+  <button id="reset" class="quiet">Reset sample data</button>
+</header>
+<main>
+  <p id="alert" role="alert" hidden></p>
+  <section id="queue" aria-live="polite"><p class="muted">Opening the lake...</p></section>
+  <section id="case"></section>
+  <section id="own"></section>
+  <footer>Invented data. Real Parquet files, read by DuckDB with the Athena rules for column names and types written in code. No AWS account is involved. Your steps stay in this browser tab.</footer>
+</main>
+<script src="app.js"></script>
+</body>
+</html>
