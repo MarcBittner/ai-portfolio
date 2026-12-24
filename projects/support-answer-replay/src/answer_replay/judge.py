@@ -55,7 +55,8 @@ def judge(a: Answer, m: AppMap, limit: int = LIMIT, pictures: bool = False) -> J
         runs.append(run)
     kinds = {r.verdict for r in runs}
     if len(kinds) == 1:
-        return Judgement(answer=a.id, title=a.title, verdict=runs[0].verdict, explanation=runs[0].reason, runs=runs,
+        why = f"Reached {a.goal} for every customer." if kinds == {"works"} else runs[0].reason
+        return Judgement(answer=a.id, title=a.title, verdict=runs[0].verdict, explanation=why, runs=runs,
                          states_visited=visited)
     facts = deciding_facts(runs)
     label = " and ".join(m.facts[f].label for f in facts)
@@ -135,6 +136,10 @@ def draft(a: Answer, m: AppMap, limit: int = LIMIT) -> Repair:
         trial = rewritten(a, m.build, template(a, m, controls))
         return sum(replay(trial, m, f).outcome == "reached" for f in m.combinations())
     best = max(routes, key=covers)
+    if [same_words(c) for c in best] == [same_words(c) for c in a.controls()]:
+        return Repair(status="not_checked" if unsure else "no_route", states_visited=visited,
+                      message="The steps are already right for some customers. No route in this map covers more."
+                      if not unsure else f"Not checked: the search stopped at its limit of {limit} states.")
     return Repair(status="drafted", controls=best, states_visited=visited, refused=shorter(a, m, best, limit),
                   dropped_notes=[s.text for s in a.steps if not s.control])
 

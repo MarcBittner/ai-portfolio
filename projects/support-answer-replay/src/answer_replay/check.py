@@ -15,13 +15,14 @@ BUDGET = 5_000_000
 
 def check(new: AppMap, answers: list[Answer], old: AppMap | None = None, limit: int = LIMIT,
           budget: int = BUDGET) -> dict:
-    started = time.perf_counter()
-    rows = []
+    rows, spent = [], 0.0
     # One answer can cost three searches for each kind of customer: verdict, repair, refused shorter route.
     searches = 3 * len(new.combinations())
     for a in answers:
         allowed = min(limit, max(budget, 0) // searches)
+        started = time.perf_counter()
         j = judge.judge(a, new, allowed)
+        spent += time.perf_counter() - started
         fixed = judge.repair(a, new, allowed) if j.verdict not in ("works", "not-checked") else None
         budget -= j.states_visited + (2 * fixed.states_visited if fixed else 0)
         rows.append({
@@ -35,7 +36,7 @@ def check(new: AppMap, answers: list[Answer], old: AppMap | None = None, limit: 
                        "markdown": write(fixed.answer) if fixed.answer else ""} if fixed else None})
     rows.sort(key=lambda r: (VERDICTS.index(r["verdict"]), r["id"]))
     return {"app": new.app, "build": new.build, "map_hash": new.digest(),
-            "elapsed_ms": round((time.perf_counter() - started) * 1000, 1), "summary": summary(rows), "answers": rows}
+            "elapsed_ms": round(spent * 1000, 1), "summary": summary(rows), "answers": rows}
 
 
 def failing(report: dict, verdicts: set[str]) -> list[str]:

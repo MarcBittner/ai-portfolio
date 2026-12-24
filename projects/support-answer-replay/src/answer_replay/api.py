@@ -178,6 +178,8 @@ def create_app(folder: Path | None = None, chat: llm.Chat | None = None) -> Fast
     def sample(name: str) -> PlainTextResponse:
         if name in [f"{b}.json" for b in SAMPLE_BUILDS]:
             text = (DATA / "maps" / name).read_text(encoding="utf-8")
+        elif name == "format.md":
+            text = (DATA / name).read_text(encoding="utf-8")
         elif name == "answers.md":
             text = "\n".join(p.read_text(encoding="utf-8") for p in sorted((DATA / "answers").glob("*.md")))
         else:

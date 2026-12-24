@@ -9,6 +9,7 @@ from fastapi.testclient import TestClient
 from answer_replay.answers import BadAnswer, parse, split, write
 from answer_replay.api import create_app
 from answer_replay.cli import main
+from answer_replay.judge import judge
 from answer_replay.library import DATA, BadMap, read_map, sample_answers
 
 OLD, NEW = (DATA / "maps" / f"{b}.json" for b in ("8.3.0", "8.4.0"))
@@ -87,6 +88,12 @@ def test_answers_survive_a_round_trip_and_bad_ones_say_why():
         read_map("{")
 
 
+def test_the_examples_in_the_format_page_work():
+    blocks = re.findall(r"```(?:json)?\n(.*?)```", (DATA / "format.md").read_text(), re.DOTALL)
+    m, a = read_map(blocks[0]), parse(blocks[1])
+    assert {r.facts["plan"]: r.verdict for r in judge(a, m).runs} == {"prepaid": "not-possible", "monthly": "works"}
+
+
 def test_every_count_in_the_documents_is_the_measured_one(client):
     root = Path(__file__).parents[1]
     readme, questions = (root / "README.md").read_text(), (root / "docs/QUESTIONS.md").read_text()
@@ -97,4 +104,4 @@ def test_every_count_in_the_documents_is_the_measured_one(client):
     assert f"passes {s['need_attention_passed_by_words']} of the {s['need_attention']}" in readme
     b = json.loads((root / "docs/benchmark.json").read_text())
     for part in b.values():
-        assert re.search(rf"{part['answers']:,} answers[^.]*{part['elapsed_ms']:,} ms", questions)
+        assert re.search(rf"{part['answers']:,} answers[^\n]*: {part['elapsed_ms']:,} ms", questions)

@@ -22,7 +22,7 @@ answer-replay = "answer_replay.cli:main"
 where = ["src"]
 
 [tool.setuptools.package-data]
-answer_replay = ["data/*.csv", "data/maps/*.json", "data/answers/*.md"]
+answer_replay = ["data/*.csv", "data/*.md", "data/maps/*.json", "data/answers/*.md"]
 
 [tool.ruff]
 line-length = 120

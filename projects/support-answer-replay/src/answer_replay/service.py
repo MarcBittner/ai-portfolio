@@ -141,9 +141,13 @@ class Service:
         with self.store.read() as c:
             latest = self.store.builds(c)[-1]
             m = self.store.map(c, s["build"])
+            row = c.execute("SELECT status FROM repairs WHERE id = ?", (rid,)).fetchone()
+        # A refused approval leaves "stale" in the flow, but the repair itself still waits for a person.
+        waits = row is not None and row["status"] == "waiting" and s["status"] in ("waiting", "stale")
         if r.answer:
             r.runs = judge.judge(r.answer, m, self.limit, pictures=True).runs
-        return {"id": rid, "answer_id": s["answer"], "status": s["status"], "message": s["message"],
+        return {"id": rid, "answer_id": s["answer"], "status": "waiting" if waits else s["status"],
+                "message": r.message if waits else s["message"],
                 "build": s["build"], "map_hash": s["map_hash"], "text_hash": s["text_hash"],
                 "stale": latest["map_hash"] != s["map_hash"], "current_build": latest["build"],
                 "wording": s["wording"], "version": s.get("version"), "controls": r.controls,

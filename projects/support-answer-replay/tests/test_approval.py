@@ -31,7 +31,8 @@ def test_approval_after_a_newer_build_is_refused_and_can_be_redone(tmp_path):
     assert "checked on 8.4.0, the current build is 8.4.1" in refused.json()["detail"]
     assert versions(service) == [(1, "8.3.0")]
     kept = client.get("/api/overview").json()["waiting"]
-    assert [(r["id"], r["map_hash"], r["stale"]) for r in kept] == [(drafted["id"], drafted["map_hash"], True)]
+    assert [(r["id"], r["map_hash"], r["stale"], r["status"], r["message"]) for r in kept] == [
+        (drafted["id"], drafted["map_hash"], True, "waiting", drafted["message"])]
     assert client.post(f"/api/repairs/{drafted['id']}/approve").status_code == 409
 
     again = client.post(f"/api/repairs/{drafted['id']}/redraft").json()
@@ -63,6 +64,11 @@ def test_an_answer_with_no_route_never_waits_for_approval(service):
     r = service.draft("A-21")
     assert (r["status"], r["message"]) == ("no_route", "No route in this map.")
     assert service.waiting() == []
+
+
+def test_the_same_steps_are_never_proposed_as_a_repair(service):
+    r = service.draft("A-03")
+    assert r["status"] == "no_route" and "already right for some customers" in r["message"]
 
 
 def test_a_waiting_repair_survives_a_new_process(service, tmp_path):
