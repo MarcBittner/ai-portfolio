@@ -1,0 +1,131 @@
+openapi: 3.1.0
+info:
+  title: Stuck withdrawal rescue desk
+  version: "1.0"
+  description: >
+    One hot wallet on a private Ethereum node. Every change except a new withdrawal carries the `version` of the
+    desk the caller has seen; an older one gets 409 with code `stale`.
+paths:
+  /health:
+    get:
+      summary: Is the service up, and does its Ethereum node answer
+      responses: { "200": { description: "status ok, node up or down" } }
+  /api/desk:
+    get:
+      summary: The whole desk, with a verdict for every move on every withdrawal
+      responses: { "200": { $ref: "#/components/responses/Desk" }, "424": { $ref: "#/components/responses/Refusal" } }
+  /api/withdrawals:
+    post:
+      summary: Request a withdrawal. The same Idempotency-Key and body return the first one
+      parameters:
+        - { name: Idempotency-Key, in: header, required: true, schema: { type: string, pattern: "^[\\w-]{8,80}$" } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [payee, amount]
+              properties:
+                payee: { type: string, description: "EIP-55 checksummed or single-case address" }
+                amount: { type: string, example: "250.75" }
+                fault: { type: string, enum: [NONE, ANSWER_LOST, WORKER_STOPS], default: NONE }
+      responses:
+        "201": { $ref: "#/components/responses/Desk" }
+        "409": { $ref: "#/components/responses/Refusal" }
+        "422": { $ref: "#/components/responses/Refusal" }
+  /api/withdrawals/{id}/{move}:
+    post:
+      summary: Make one move. 409 with code `unsafe` when it could pay twice, `not-now` when it would gain nothing
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string } }
+        - { name: move, in: path, required: true, schema: { type: string, enum: [send-again, speed-up, rebroadcast, cancel] } }
+      requestBody: { $ref: "#/components/requestBodies/Seen" }
+      responses:
+        "200": { $ref: "#/components/responses/Desk" }
+        "404": { $ref: "#/components/responses/Refusal" }
+        "409": { $ref: "#/components/responses/Refusal" }
+        "424": { $ref: "#/components/responses/Refusal" }
+  /api/withdrawals/{id}/rehearsal:
+    post:
+      summary: Play a plain resend with a throwaway wallet, count the payments, and take the chain back
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string } }
+      responses: { "200": { description: "steps, payments, paidOut, owed" }, "409": { $ref: "#/components/responses/Refusal" } }
+  /api/rebroadcast:
+    post:
+      summary: Send every signature again that the node has lost and would accept
+      requestBody: { $ref: "#/components/requestBodies/Seen" }
+      responses: { "200": { $ref: "#/components/responses/Desk" }, "409": { $ref: "#/components/responses/Refusal" } }
+  /api/chain/blocks:
+    post:
+      summary: Mine 1 to 12 blocks on the private node
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [version]
+              properties: { blocks: { type: integer, minimum: 1, maximum: 12, default: 1 }, version: { type: integer } }
+      responses: { "200": { $ref: "#/components/responses/Desk" }, "422": { $ref: "#/components/responses/Refusal" } }
+  /api/chain/reorg:
+    post:
+      summary: Replace the newest block with an empty one
+      requestBody: { $ref: "#/components/requestBodies/Seen" }
+      responses: { "200": { $ref: "#/components/responses/Desk" } }
+  /api/settings:
+    put:
+      summary: Base fee of the next block, fee ceiling, and blocks until final
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [baseFeeGwei, ceilingGwei, confirmations, version]
+              properties:
+                baseFeeGwei: { type: number, minimum: 1, maximum: 500 }
+                ceilingGwei: { type: number, minimum: 1, maximum: 1000 }
+                confirmations: { type: integer, minimum: 2, maximum: 12 }
+                version: { type: integer }
+      responses: { "200": { $ref: "#/components/responses/Desk" }, "422": { $ref: "#/components/responses/Refusal" } }
+  /api/check:
+    post:
+      summary: Judge a pasted queue with the same rules. Nothing is stored
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [text, nextNonce, baseFeeGwei, ceilingGwei, confirmations]
+              properties:
+                text: { type: string, description: "one line per signature: withdrawal, nonce, pay|cancel, max fee, tip, pool|missing|mined|failed, blocks deep" }
+                nextNonce: { type: integer }
+                baseFeeGwei: { type: number }
+                ceilingGwei: { type: number }
+                confirmations: { type: integer }
+      responses: { "200": { description: "headline, warnings, rows" }, "422": { $ref: "#/components/responses/Refusal" } }
+  /api/reset:
+    post:
+      summary: Throw everything away and load the sample again
+      responses: { "200": { $ref: "#/components/responses/Desk" } }
+components:
+  requestBodies:
+    Seen:
+      required: true
+      content:
+        application/json:
+          schema: { type: object, required: [version], properties: { version: { type: integer } } }
+  responses:
+    Desk:
+      description: The desk after the change
+      content: { application/json: { schema: { type: object } } }
+    Refusal:
+      description: RFC 9457 problem with a `code` and a `detail` written for the person on call
+      content:
+        application/problem+json:
+          schema:
+            type: object
+            properties: { status: { type: integer }, code: { type: string }, detail: { type: string } }
