@@ -1,50 +1,92 @@
-# agent-platform-release-gate-thryv
+# Releasing a new AI prompt safely, with a gate, canary and rollback
 
-The path from raw data to a released AI workflow on one small platform: a governed **data pipeline**, an **agentic triage workflow** that labels records with a versioned prompt and routes each to an owning team, an **eval gate** on every release (including a task-completion check on the workflow itself), **canary and rollback**, and **per-tenant cost metering**.
+[![Live demo](https://img.shields.io/badge/live-demo-2ea44f)](https://agent-platform-release-gate-thryv.demo.tanglement.ai)
+[![projects CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![License: Proprietary](https://img.shields.io/badge/license-proprietary-red.svg)](https://github.com/MarcBittner/ai-portfolio/blob/main/LICENSE)
+[![Python](https://img.shields.io/badge/Python-3776AB?logo=python&logoColor=white)](https://www.python.org/)
+[![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
 
-Variant of `llm-feature-platform` (left unchanged), reworked for a staff AI platform engineer role.
+A team that changes the instructions behind an AI feature can break it without noticing. This
+demo sorts employee survey comments to the team that should act, and promotes a new set of
+instructions after it passes a test on labelled comments.
 
-**Live:** https://agent-platform-release-gate-thryv.demo.tanglement.ai (always on; all data is made up).
+**Live demo: [agent-platform-release-gate-thryv.demo.tanglement.ai](https://agent-platform-release-gate-thryv.demo.tanglement.ai)**
 
-## Why this fits an AI platform role
+All data is invented.
 
-- **Agentic workflow:** a run is pipeline, classify, route, digest, with a trace and a task-completion score against labelled rows.
-- **Data pipelines and governance:** schema, source allow-list, tenant access, de-duplication and PII masking, each with a named rejection reason.
-- **Deployment lifecycle:** a release is gated, canaried on one tenant, promoted, and can be rolled back; every move is in the release log.
-- **Quality standards:** accuracy floor, per-theme recall, prompt cost and workflow completion, run by the same code in CI (`aprg-gate`) and in the page.
+![The prompt registry with a gate report](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/agent-platform-release-gate-thryv/docs/main.webp)
 
-## Try it in three minutes
+## Try it
 
-0. **Data and agent.** Press *Show the pipeline result* (4 of 15 records rejected, 2 masked), then *Run the agent workflow*: on the production prompt only about two thirds of the rows reach the right owner.
+1. Press **Show the pipeline result**, then **Run the agent workflow**. Four records are rejected, two are masked, and 7 of 11 comments are handled correctly.
+2. On v2 press **Run gate**, then **Canary on delta-retail**, then **Promote**. **Roll back the last release** restores v1.
+3. On v3 press **Run gate**. It is blocked: it loses the whole manager theme and costs much more. **Promote** is refused.
+4. Press **Replay a week of traffic**. After the steps above with v1 restored, the first press uses up one sample tenant's budget and its further calls are refused.
+5. In the tenant view press **Read with its key**, then **Read the next tenant with that key**, which is refused.
 
-1. **Good change.** In the registry, press *Run gate* on v2, then *Canary on delta-retail*, run the workflow again, then *Promote*; *Roll back* restores v1. The gate shows accuracy, recall per theme and prompt cost against production. Tenants that follow production now use v2.
-2. **Bad change.** Press *Run gate* on v3. It clears the accuracy floor overall but is blocked: the manager theme lost all its recall (and against v1 the prompt would also cost five times more). *Promote* is refused with the reasons.
-3. **Edit a prompt.** Press "edit a copy" on any version, change a theme's keywords, save, run the gate. The result moves with the text.
-4. **Tenant isolation.** Classify a sample comment as each tenant. One tenant is pinned to v1 and keeps it after the promotion; the others follow production.
-5. **Metering.** Press *Replay a week of traffic*. One tenant passes 80% of its budget, the busiest one hits 100% and further calls are refused with a 429 while the others carry on.
-6. **Tenant view.** Read usage with a tenant's key: only that tenant's numbers come back. The next tenant's numbers with the same key are refused.
-7. **Live model.** Tick "use the live model" on a classification, or press *Spot-check on the live model* in a gate report. The page names the tier that answered. If the model's answer is not one of the themes, or the gateway is down, the offline model answers and the page says so.
+## What it does
 
-## Why it is built this way
+One page with these parts.
 
-- **The gate runs the same code in CI and in the page.** `aprg-gate <prompt file>` prints the report and exits 1 when blocked, so a pull request that edits a prompt file can fail the build.
-- **Promotion needs a gate report for the exact prompt text** against the current production version. Editing the text by one character, or promoting something else first, invalidates it.
-- **The decision never depends on a model being up.** The offline reference model reads the theme definitions from the prompt text, so editing the prompt changes its behaviour. It is a keyword classifier, not a language model, and the page says so. The live model is a spot check next to it.
-- **Cost is a per-call event.** Every call writes tenant, prompt version, tier, tokens and cost; the dashboards are SQL rollups over those events. A prompt change shows up as a cost change per tenant.
+| Part | What it does |
+|---|---|
+| Data pipeline and agent workflow | Takes 15 records, rejects the bad ones and labels the rest with a theme |
+| Prompt registry, release gate, canary and rollback | Versions, gate reports, release log |
+| Classify a comment as a tenant | Labels your text with that tenant's version, with an optional live model |
+| Per-tenant metering | Calls, tokens, cost and budget for three sample tenants |
+
+## How the AI is kept honest
+
+- **The page and the command line share the gate code.** The `aprg-gate` command prints the report and exits 1 when blocked. The limit: it compares with v1 by default, the page compares with what is in production.
+- **Promotion needs a passing report.** The report must match the prompt text and have been run against the current production version. The limit: there is no sign-in, so anyone on the page can promote.
+- **The gate does not call a model.** It uses a keyword classifier that reads its themes from the prompt text. The limit: it shows the release process, not how a language model would behave; the live model is a spot check.
+- **Classify calls are metered and budgeted.** An answered call writes a row with tenant, version, tier, tokens and cost, and a tenant at its budget is refused. The limit: workflow runs and spot checks are not counted.
+
+![A blocked prompt version with the failed checks](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/agent-platform-release-gate-thryv/docs/after.webp)
+
+## Architecture
+
+```mermaid
+flowchart LR
+  P[Web page] --> A[FastAPI app]
+  A --> W[Pipeline and triage]
+  A --> R[Registry and gate]
+  A --> K[Classify and meter]
+  K --> D[(SQLite in memory)]
+  K -->|optional| M[Model gateway]
+  A -->|spot check| M
+  C[aprg-gate command] --> R
+```
+
+## Stack
+
+| Layer | Choice |
+|---|---|
+| Language | Python 3.11 or later |
+| Web framework | FastAPI, served by uvicorn |
+| Database | SQLite in memory, for usage events |
+| Prompts | JSON files per version |
+| Model | Optional, through a gateway address you set |
+
+## Run it
+
+You need Python 3.11 or later.
 
 ```bash
 pip install -e ".[dev]"
-aprg-gate src/feature_platform/prompts/comment-theme/v3.json   # exit 1, with reasons
+uvicorn feature_platform.api:app --port 8080     # http://127.0.0.1:8080
+aprg-gate src/feature_platform/prompts/comment-theme/v3.json    # exits 1
 pytest -q
-uvicorn feature_platform.api:app --port 8080
 ```
+
+Set `LLM_GATEWAY_URL` to use a live model for classification and spot checks.
 
 ## Technical details
 
-- Python 3.11, FastAPI, one static page, SQLite in memory for the event table. State resets on restart. The image is non-root and listens on `$PORT`; `GET /health` returns 200. About 256 MB.
-- `engine.py`: `Platform` holds versions, the production alias, per-tenant pins, gate reports and the event table. `gate()` checks the accuracy floor (0.80 on 30 labelled comments), the largest per-theme recall drop against production (limit 0.15) and prompt tokens against production (limit 2.5x). `promote()` requires a report whose hash matches the text and whose baseline is the current production.
-- Metering: tokens are estimated at four characters each unless the gateway returns usage. Cost uses a fixed reference price ($3 per million input, $15 per million output tokens) whichever tier answered, so the figures are what the call would cost on a hosted model; actual spend here is zero. Budgets are monthly per tenant: 80% flags a warning, 100% refuses calls (HTTP 429) and counts them as throttled.
-- Tenant keys on `/api/tenant/usage` are public demo values listed by `/api/tenant-keys`; they exist to show the isolation check, not as secrets.
-- `llm.py`: classification through the shared gateway (`LLM_GATEWAY_URL`, OpenAI-compatible, `max_tokens` 8, temperature 0). Labels come back with `x_tier` and `x_label`.
-- API: `GET /api/pipeline`, `POST /api/workflow/run`, `POST /api/versions/{v}/canary/{tenant}`, `POST /api/rollback`, `GET /api/state`, `POST /api/versions`, `POST /api/versions/{v}/gate|promote|live-check`, `POST /api/classify`, `POST /api/tenants/{t}/pin`, `POST /api/simulate`, `GET /api/usage`, `GET /api/tenant/usage`, `POST /api/reset`.
-- Limits: 30 labelled comments is a demo-sized set (v2 scores 1.00 on it, which a real set would not allow); the offline model is rule based; metering is in memory, with no export to a warehouse.
+- **Gate checks** for a version not in production: accuracy of at least 0.80 on 30 labelled comments, at least 0.75 of the pipeline rows routed right, no theme losing more than 0.15 recall, and an estimated prompt token count at most 2.5 times the baseline's.
+- **Canary:** pins delta-retail to the new version. The pin stays after promotion and rollback. Another sample tenant starts pinned to v1.
+- **Privacy:** the pipeline masks email addresses and phone numbers like 555-014-2290 in the sample records. Text you classify is not masked, and with the live model on it is sent to the model address.
+- **Tenant keys:** the page reads all sample keys from a public route, and a second route shows all tenants' usage. This shows the check, not real isolation.
+- **State:** versions, releases and usage are in memory, shared by all visitors. **Reset demo** clears them.
+- **Cost:** a reference list price per token, not a bill.
+- **Tests:** they cover the gate, the engine, the pipeline, the workflow and the API.

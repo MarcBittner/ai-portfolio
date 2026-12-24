@@ -1,34 +1,85 @@
-# agent-regression-attribution
+# Finding out which change made an AI agent worse
 
-[![CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![Live demo](https://img.shields.io/badge/live-demo-2ea44f)](https://agent-regression-attribution.demo.tanglement.ai)
+[![projects CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![License: Proprietary](https://img.shields.io/badge/license-proprietary-red.svg)](https://github.com/MarcBittner/ai-portfolio/blob/main/LICENSE)
+[![Python](https://img.shields.io/badge/Python-3776AB?logo=python&logoColor=white)](https://www.python.org/)
+[![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
 
-Live: https://agent-regression-attribution.demo.tanglement.ai
+A team says the agent got worse, and nobody can tell whether it was the model, the instructions,
+a tool or a busy system. This demo turns the complaint into a measured comparison, then undoes
+one change at a time to see which one mattered.
 
-![complaint, experiment result, cause table and graded tasks](docs/screenshot.png)
+**Live demo: [agent-regression-attribution.demo.tanglement.ai](https://agent-regression-attribution.demo.tanglement.ai)**
 
-A team says "the agent got worse" and nobody can say why: the model, the prompt, a tool, the harness or a busy system. This demo turns the complaint into an experiment, runs the old and new setup on the same graded tasks, and then undoes one change at a time to show which one did it. The vaults, complaints and models are invented.
+The data and complaints are invented, and the models are scripted stand-ins.
+
+![A regression result with the causes ranked](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/agent-regression-attribution/docs/main.webp)
 
 ## Try it
 
-1. The first complaint, from **Quant research**, is already picked. Press **Run experiment**. The result reads **Regression**: the pass rate falls from 98% to 33% and every release failure is a wrong unit.
-2. Press **Find the cause**. Changing the **Model** back recovers 100% of the drop. The **Vault tool** recovers 92% at about a sixth of the cost per task, which is the trade-off to weigh.
-3. In **Graded tasks**, press **Show trace** on **util-1**. The tool returned basis points, the agent reported them as a percent, and the grader rejected it.
-4. Pick the **Engineering** complaint, press **Run experiment**, then **Find the cause**. The busy environment is the largest cause. Press **Try fix: Harness: tool errors back to retry twice**. The pass rate rises from 52% to 88% but still reads **Regression**, because the smaller model is also in this release.
+1. The **Quant research** complaint is already picked. Press **Run experiment**. The result reads **Regression** and the pass rate falls from 98% to 33%.
+2. Press **Find the cause**. Changing the model back alone recovers the whole drop.
+3. Under the graded tasks press **Show trace** beside util-1. The tool returned basis points and the agent reported them as a percent.
+4. Pick the **Engineering** complaint, press **Run experiment**, then **Find the cause**. The busy environment is the largest cause.
+5. Press the "Try fix" button for tool errors. The pass rate rises to 88% but still reads **Regression**.
+
+## What it does
+
+| Part | What it does |
+|---|---|
+| Pick a complaint | Three sample complaints, each with the release under test |
+| Release under test | Seven settings you can change against the baseline, and trials per task |
+| Result against baseline | Pass rate, cost, tool calls, failure types and a verdict |
+| Find the cause | Puts each changed setting back on its own and ranks what returns |
+| Graded tasks | Twelve tasks with a trace per task |
 
 ## Why it is built this way
 
-- Both runs use the same tasks and the same random draws, so a difference comes from the change and not from luck. The verdict is an exact McNemar test on the runs that flipped.
-- The cause is found by undoing one change at a time, not by asking a model to explain the failure.
-- Every trial gets a fresh folder of files, and the grader reads the answer file, not the agent's own account of what it did.
-- The models are seeded stand-ins with a set slip rate and unit habit. That keeps the demo free and repeatable. Paging, retries, the tool's units and rate limits are real code paths.
+- **Both runs use the same tasks and random draws.** The draws are seeded on the task and trial number. The limit: that holds because the models are stand-ins; a real model would add noise of its own.
+- **The verdict is a paired test.** An exact McNemar test on the runs that flipped decides, at p below 0.05. The limit: it treats trials of one task as independent, so read it as a guide.
+- **Causes are found by undoing changes.** Each changed setting goes back alone and the recovery is measured. The limit: two changes can break the same run, so the shares need not add to 100%.
+- **The grader reads the answer file.** Each trial gets a fresh temporary folder, and grading uses the number written there; a trial that runs out of retries writes none and fails. The limit: this is not a security sandbox.
+
+![The trace of one failing task](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/agent-regression-attribution/docs/after.webp)
+
+## Architecture
+
+```mermaid
+flowchart LR
+  P[Web page] --> A[FastAPI app]
+  A --> E[Paired experiment]
+  E --> H[Trial harness]
+  H --> S[(Temporary folder)]
+  H --> M[Scripted models]
+  E --> V[Verdict and causes]
+```
+
+## Stack
+
+| Layer | Choice |
+|---|---|
+| Language | Python 3.11 or later |
+| Web framework | FastAPI, served by uvicorn |
+| Page | One static HTML file |
+| Database | None |
+| Model | Two seeded stand-ins with set error habits |
+
+## Run it
+
+You need Python 3.11 or later.
+
+```bash
+pip install -e ".[dev]"
+uvicorn agentattrib.api:app     # http://127.0.0.1:8000
+pytest -q
+```
 
 ## Technical details
 
-- Python 3.11, FastAPI REST API (`/docs`), one static page with plain JavaScript.
-- `tasks.py` holds 12 graded tasks, `harness.py` the sandbox, tools, agent loop and grader, `experiment.py` the paired comparison and attribution.
-- Tests (pytest, in CI) cover the three complaints, each cause, the unit and paging faults, the statistic and the API.
-- Not included: real model calls, a security sandbox for untrusted code, saved experiment history. The test treats trials of the same task as independent, so read p-values as a guide.
-
-```sh
-docker build -t agent-regression-attribution . && docker run -p 8080:8080 agent-regression-attribution
-```
+- **Settings:** model, prompt, vault tool, long results, tool errors, self-check and environment.
+- **Real code paths:** paging, retries and the tool's units run in code; rate limit errors and model slips are drawn from a seed.
+- **API:** `/api/compare`, `/api/attribute` and `/api/trace`; FastAPI's `/docs` lists them. One to ten trials per task.
+- **Privacy:** no model is called and the app stores no experiment history.
+- **Tests:** they cover the three complaints, their main causes, the unit and paging faults, the statistic and the API.
+- **Not included:** real model calls, sandboxing for untrusted code, and saved runs.

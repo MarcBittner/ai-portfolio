@@ -1,33 +1,86 @@
-# agent-output-quality-loop
+# Measuring whether a coding agent's output is getting better
 
-[![CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
-[![Python 3.11+](https://img.shields.io/badge/python-3.11+-blue.svg)](https://www.python.org)
+[![Live demo](https://img.shields.io/badge/live-demo-2ea44f)](https://agent-output-quality-loop.demo.tanglement.ai)
+[![projects CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![License: Proprietary](https://img.shields.io/badge/license-proprietary-red.svg)](https://github.com/MarcBittner/ai-portfolio/blob/main/LICENSE)
+[![Python](https://img.shields.io/badge/Python-3776AB?logo=python&logoColor=white)](https://www.python.org/)
+[![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
 
-A small system for making a coding agent's output better over time, and proving it. The agent writes five payment-plan functions (split a purchase, cap a late fee, clamp a refund, keep a card number out of a log, find the next due date). Every change to what the agent is told is scored against the same behaviour cases and the same shared checks, and a change that makes anything worse is blocked before it ships.
+Teams keep changing what they tell their coding agents and rarely know whether it helped. This
+demo scores each version of those instructions on the same five payment tasks, and blocks a
+change that breaks a task that used to pass.
 
-All data is synthetic. The agent is a deterministic stand-in, labelled as such on the page, so each change in score comes from exactly one rule and the run costs nothing.
+**Live demo: [agent-output-quality-loop.demo.tanglement.ai](https://agent-output-quality-loop.demo.tanglement.ai)**
 
-**Live:** https://agent-output-quality-loop.demo.tanglement.ai (or run it locally with the steps below).
+All data is invented. The agent is a scripted stand-in, not a model.
 
-## Try this (about three minutes)
+![Scores for four versions of the agent's instructions](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/agent-output-quality-loop/docs/main.webp)
 
-1. Open **section 1**. Version v1 has no context: 0 of 5 tasks pass. Click *Show* on v1 to see each failure, for example installments that are floats and do not add up to the price.
-2. Click v2, v3, v4. Each adds one kind of help (context, a guardrail, a test rule, a skill) and the score climbs to 5 of 5. Open a task to see the code the agent wrote and the check notes.
-3. In **section 2** press *Try: remove the fee cap and the card rule*. The change looks like a harmless prompt tidy-up. The gate re-runs everything and blocks it, naming the tasks that used to pass.
-4. In **section 3** press *Review this code*. The same shared checks that grade the agent review a human snippet: float money, a card number in a log call, a bare except, a hard-coded secret, each with a line number and what to do instead.
+## Try it
+
+1. In the first section, v1 has no context and no task passes. Press **Show** beside v1 to read each task's first failing case and the code the agent wrote.
+2. Press **Show** beside v2, v3 and v4. The score rises to all five.
+3. In the second section press **Try: remove the fee cap and the card rule**. The gate runs the tasks again, blocks the change and names the two that broke.
+4. In the third section press **Review this code**. The sample snippet gets four findings, each with a line number and a fix.
+
+## What it does
+
+| Part | What it does |
+|---|---|
+| Version history | Scores four versions of the instructions and shows each task's code, passed case count and findings |
+| Change gate | You switch rules off and press **Propose change**; it compares the result with v4 |
+| Code review | Runs the shared checks on a snippet you paste, up to 6,000 characters |
+
+The five tasks are splitting a purchase into installments, capping a late fee, limiting a refund to
+what was paid, logging a card without leaking it and finding the next due date.
 
 ## Why it is built this way
 
-- **Measure first.** A context change is only an improvement if a fixed set of cases says so. The history table is the evidence.
-- **One set of checks for everyone.** The static checks are plain functions used on agent output and on human code, so a lesson learned once protects both.
-- **Small changes, a gate that is cheap to run.** The whole suite runs in milliseconds with no model call, so it can sit in every CI run.
-- **Money is integer cents.** The cases are about shopper money and shopper data on purpose.
+- **One set of checks for agent and human code.** The function that grades the agent also reviews your snippet. The limit: the checks look for names and shapes, so a card number held in a variable called n is not noticed.
+- **A change that loses a passing task is blocked.** The gate runs the tasks before and after and lists what was lost. The limit: it knows these five tasks and their cases, and its verdict is advice on a page; nothing is deployed.
+- **Your snippet is parsed, not run.** The review reads the syntax tree. The limit: the agent's own code, written into this project, is run to test it.
+- **Each task turns on one rule.** The stand-in writes the careful version when that rule is present and the naive one when it is not. The limit: this shows how to measure, not that a real model would improve the same way.
+
+![A change blocked by the gate](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/agent-output-quality-loop/docs/after.webp)
+
+## Architecture
+
+```mermaid
+flowchart LR
+  P[Web page] --> A[FastAPI app]
+  A --> E[Scoring engine]
+  E --> T[Tasks, rules, versions]
+  E --> C[Static checks]
+  A -->|your snippet| C
+  E --> G[Gate verdict]
+```
+
+## Stack
+
+| Layer | Choice |
+|---|---|
+| Language | Python 3.11 or later |
+| Web framework | FastAPI, served by uvicorn |
+| Checks | Python's own syntax tree module |
+| Page | One static HTML file |
+| Database | None |
+
+## Run it
+
+You need Python 3.11 or later.
+
+```bash
+pip install -e ".[dev]"
+uvicorn quality_loop.api:app --port 8080     # http://127.0.0.1:8080
+pytest -q
+```
 
 ## Technical details
 
-- Python 3.11, FastAPI, one HTML page, no database.
-- `tasks.py` holds the tasks, the naive and careful implementation of each, the rules and the four context versions.
-- `engine.py` executes the agent's source against each task's cases, adds the static findings, and implements the gate (`propose`).
-- `checks.py` is an AST pass: float-money, log-sensitive, bare-except, hardcoded-secret.
-- Endpoints: `GET /health`, `/api/rules`, `/api/history`, `/api/run/{version}`, `POST /api/propose`, `POST /api/review`.
-- Run: `pip install -e .[dev] && pytest -q && uvicorn quality_loop.api:app --port 8080` (from `projects/agent-output-quality-loop`).
+- **Checks:** four kinds: a `/` expression or `float()` with a plain variable named like money, a sensitive name given to `print` or `log` as a positional argument, a bare except, and text of eight or more characters assigned to a name like a secret.
+- **Gate:** a change ships when no passing task is lost and the score does not fall.
+- **Endpoints:** `GET /health`, `/api/rules`, `/api/history`, `/api/run/{version}`, `POST /api/propose` and `POST /api/review`.
+- **Privacy:** a server log can show part or all of a pasted snippet that causes a warning or a crash.
+- **Cost:** no model is called.
+- **Tests:** they cover the scores, the gate, the checks and some routes.
+- **Not included:** a real coding agent, more than five tasks, and a CI step that enforces the verdict.
