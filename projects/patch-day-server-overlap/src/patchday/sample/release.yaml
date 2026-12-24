@@ -1,0 +1,41 @@
+# Release plan. All times are UTC.
+patch: "4.2.0"
+window:
+  start: 2026-03-10 12:00
+  hours: 36
+builds:
+  old: {version: "4.1.3", protocol: 41}
+  new: {version: "4.2.0", protocol: 42}
+match:
+  players: 20
+  maxMinutes: 45
+# Players online on a normal day, one value per UTC hour from 00:00
+playersByHour: [23400, 21900, 19800, 17100, 14100, 11400, 9300, 8100, 7500, 7800, 8700, 9900, 11100, 12300, 13800, 15300, 16800, 18300, 19800, 21300, 22500, 23400, 24000, 24000]
+# Patch day brings people back. Applied to a platform once it is live.
+returningPlayers: 1.1
+platforms:
+  - name: PC
+    share: 0.45
+    live: 2026-03-10 17:00
+    updateWithinMinutes: 0
+  - name: PlayStation
+    share: 0.27
+    live: 2026-03-10 22:00
+    updateWithinMinutes: 60
+  - name: Xbox
+    share: 0.18
+    live: 2026-03-10 22:00
+    updateWithinMinutes: 60
+  - name: Switch
+    share: 0.10
+    live: 2026-03-11 14:00
+    updateWithinMinutes: 60
+retireOldFleet:
+  at: 2026-03-10 23:00
+  how: scale-to-zero
+# From `az vm list-usage` for the game region
+azure:
+  vcpuLimit: 864
+  vcpuUsedByOthers: 64
+  daemonsetMilliCpu: 300
+  nodeHourPrice: 0.68

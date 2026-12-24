@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Patch day: which game servers must stay up, and until when?</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' rx='3' fill='%231d2126'/%3E%3Crect x='3' y='4' width='7' height='3' fill='%23e76624'/%3E%3Crect x='6' y='9' width='7' height='3' fill='%23338ced'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<header>
+  <div>
+    <h1>Patch day: who gets kicked, and who cannot join?</h1>
+    <p>For the platform engineer of a live multiplayer game on Azure. The stores release a patch at different hours, so old and new match servers must run side by side. This page works out how long, and whether the cluster can hold both.</p>
+  </div>
+  <div class="tools"><button id="undo" type="button" disabled>Undo</button><button id="reset" type="button">Reset sample data</button></div>
+</header>
+<main>
+  <p id="error" class="error" role="alert" hidden></p>
+  <section id="verdict" class="verdict" aria-live="polite"><p>Reading the three files...</p></section>
+  <section id="day" hidden>
+    <h2 id="day-title">The day, hour by hour</h2>
+    <p class="lead">Cautious on purpose: each match counts as the longest one, and an old server stays busy until its match ends. The minutes a new node needs to start are not counted.</p>
+    <ul class="legend">
+      <li><i class="old"></i>Old build</li><li><i class="new"></i>New build</li><li><i class="spare"></i>Spare servers</li>
+      <li><i class="limit"></i>All the servers the nodes can hold</li><li><i class="lost"></i>Players without a server</li>
+    </ul>
+    <div id="chart" tabindex="0" role="img" aria-label="Timeline of stores, node updates and match servers. The table below holds the same numbers."></div>
+    <div id="tip" class="tip" hidden></div>
+    <details><summary>Show the numbers as a table</summary>
+      <div class="scroll"><table id="hours"><thead><tr><th>UTC</th><th>Old servers in use</th><th>New servers in use</th><th>Spare</th><th>Nodes</th><th>Players locked out</th><th>Players waiting</th></tr></thead><tbody></tbody></table></div>
+    </details>
+  </section>
+  <section id="options-box" hidden>
+    <h2>Ways out of the shortage</h2>
+    <p class="lead">Each row is the whole day worked out again with that one change.</p>
+    <div class="scroll"><table id="options"><thead><tr><th>Choice</th><th>Most players waiting</th><th>Most nodes</th><th>Node cost</th><th>Who has to agree</th><th></th></tr></thead><tbody></tbody></table></div>
+  </section>
+  <section id="files-box" hidden>
+    <h2>Check your own patch day</h2>
+    <p class="lead">Change the sample or paste your own files, then check them. They are read in memory, not stored on the server. Leave out secrets.</p>
+    <div class="line tabs" role="tablist" aria-label="Files">
+      <button type="button" role="tab" data-tab="release">release.yaml</button>
+      <button type="button" role="tab" data-tab="fleets">fleets.yaml</button>
+      <button type="button" role="tab" data-tab="cluster">cluster.tf</button>
+    </div>
+    <textarea id="editor" spellcheck="false" aria-label="File text"></textarea>
+    <div class="line"><button id="check" type="button" class="main">Check these files</button><button id="copy-file" type="button">Copy this file</button></div>
+  </section>
+  <section id="sheet-box" hidden>
+    <h2>Run sheet</h2>
+    <p class="lead">The order of the day with the commands. Read it with a colleague before you use it.</p>
+    <div class="line"><button id="copy" type="button">Copy the run sheet</button></div>
+    <pre id="sheet" tabindex="0"></pre>
+  </section>
+</main>
+<footer>The game, its players, its cluster and its prices are invented. The page only reads files. It does not connect to Azure or to a cluster.</footer>
+<script src="/static/app.js"></script>
+</body>
+</html>
