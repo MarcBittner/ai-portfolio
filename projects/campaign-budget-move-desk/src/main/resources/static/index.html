@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Budget move desk</title>
+<meta name="description" content="Move money between ad channels without billing the same budget twice.">
+<link rel="icon" href="icon.svg">
+<link rel="stylesheet" href="style.css">
+<script src="app.js" defer></script>
+</head>
+<body>
+<header><div class="wrap bar"><b>Budget move desk</b><span>Demo. The campaign, the channels and the amounts are invented.</span></div></header>
+<main class="wrap">
+  <h1>Can this money be moved yet?</h1>
+  <p class="lead">For the team that runs one ad budget across several outside ad systems. You lower one channel to raise another, and the first request times out. Raise the other one now, and both can spend the same money.</p>
+  <div id="notice" role="status"></div>
+  <section id="step" class="panel step" aria-labelledby="step-title"></section>
+  <section class="panel" aria-labelledby="chart-title">
+    <h2 id="chart-title"></h2>
+    <div id="chart"></div>
+  </section>
+  <section class="panel" aria-labelledby="channels-title">
+    <h2 id="channels-title">Channels</h2>
+    <div id="channels" class="scroll" tabindex="0" role="region" aria-label="Channel figures"></div>
+  </section>
+  <section class="panel" aria-labelledby="log-title">
+    <h2 id="log-title">What happened today</h2>
+    <ol id="log"></ol>
+  </section>
+  <h2 class="try">Try your own</h2>
+  <details class="panel" id="paste">
+    <summary>Paste a spend report</summary>
+    <p>One line for each event: event id, time, amount in zł. An event that arrives twice is booked once. A correction is a new event with a minus.</p>
+    <form>
+      <label>Channel <select name="channel"></select></label>
+      <label>Report <textarea name="text" rows="5" spellcheck="false">90001, 11:41, 12.50
+90001, 11:41, 12.50
+90002, 11:43, -3.00
+90001, 11:41, 14.00</textarea></label>
+      <button>Book this report</button>
+    </form>
+    <div class="answer" role="status"></div>
+  </details>
+  <details class="panel" id="setup">
+    <summary>Use your own budget and channels</summary>
+    <p>This starts a new day at 12:00 and replaces the one above. Leave a channel's name empty to leave it out.</p>
+    <form>
+      <label class="short">Budget for the day, zł <input name="budget" inputmode="decimal" required></label>
+      <div class="scroll" tabindex="0" role="region" aria-label="Your channels"><table><thead><tr><th scope="col">Channel</th><th scope="col">Daily cap, zł</th><th scope="col">Spend per hour, zł</th><th scope="col">Reports are late by, min</th><th scope="col">May overrun its cap by, %</th></tr></thead><tbody></tbody></table></div>
+      <button>Start a day with these numbers</button>
+    </form>
+    <div class="answer" role="status"></div>
+  </details>
+  <details class="panel" id="burst">
+    <summary>Test a burst of spend events</summary>
+    <p>The server invents spend events, repeats each one three times in mixed order, and books them from four threads at once. The total has to be exact.</p>
+    <form>
+      <label class="short">Events <input name="events" type="number" min="1" max="200000" step="1" value="100000" required></label>
+      <button>Run the burst</button>
+    </form>
+    <div class="answer" role="status"></div>
+  </details>
+</main>
+<footer class="wrap">
+  <p><button id="reset" class="plain">Reset sample data</button> This clears your day and starts the sample again at 12:00.</p>
+  <p>The four ad systems are simulated on this server. Your day is kept in memory for this browser only and is gone after a restart. There is no sign-in, so please do not enter real figures.</p>
+</footer>
+<noscript><p class="wrap">This page needs JavaScript.</p></noscript>
+</body>
+</html>
