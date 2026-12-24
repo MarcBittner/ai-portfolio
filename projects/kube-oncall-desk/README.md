@@ -1,53 +1,104 @@
-# kube-oncall-desk
+# On-Call Desk for Kubernetes Support
 
-![On-call desk](docs/screenshot.png)
+[![Live demo](https://img.shields.io/badge/live-demo-2ea44f)](https://kube-oncall-desk.demo.tanglement.ai)
+[![projects CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![License: Proprietary](https://img.shields.io/badge/license-proprietary-red.svg)](https://github.com/MarcBittner/ai-portfolio/blob/main/LICENSE)
+[![Python 3.11](https://img.shields.io/badge/Python-3.11-3776AB?logo=python&logoColor=white)](https://www.python.org/)
 
-A simulated DevOps support on-call shift. Seven synthetic customer tickets, each backed by a simulated Kubernetes cluster on AWS (EKS), GCP (GKE) or Azure (AKS). You read the evidence with a read-only `kubectl` / `helm` / `aws` console, run a rule-based triage, try fixes (some work, some do not, some are refused by a guardrail), write the customer reply against a checklist, relay product feedback and hand the shift over.
+A support engineer on call has to find why a customer's app is down, fix it safely and
+explain it. This app is a practice shift: seven tickets, each with a simulated server
+cluster you can inspect and change.
 
-Built for the Porter DevOps Support Engineer posting: Kubernetes, Helm and Docker troubleshooting with minimal downtime, advice across AWS/GCP/Azure, clear communication with technical users, relaying feedback, on call in Eastern time. Independent portfolio project, not affiliated with Porter. All data is synthetic and nothing is sent anywhere.
+**Live demo: [kube-oncall-desk.demo.tanglement.ai](https://kube-oncall-desk.demo.tanglement.ai)**
 
-**Live:** https://kube-oncall-desk.demo.tanglement.ai (open it, press "Start the 2-minute guided walk").
+The customers, tickets, clusters and earlier ticket counts are invented.
 
-## The seven tickets
+![A ticket with its diagnosis and the evidence behind it](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/kube-oncall-desk/docs/main.webp)
 
-| Ticket | Cloud | Symptom | Cause the evidence shows |
-|---|---|---|---|
-| T-1041 sev 1 | GKE | 502s after a deploy | Readiness probe on :8080, app listens on :3000 |
-| T-1042 sev 2 | EKS | CrashLoopBackOff | Env group renamed, `STRIPE_WEBHOOK_SECRET` missing (`KeyError` in previous logs) |
-| T-1043 sev 2 | GKE | Restarts, logs stop mid-job | OOMKilled (exit 137) under a 256Mi limit; node headroom checked before raising |
-| T-1044 sev 3 | EKS | Rollout stuck, ImagePullBackOff | Tag never pushed (NotFound, not an auth error) |
-| T-1045 sev 2 | EKS | Pods Pending | Node group at max 3; autoscaler "max node group size reached"; vCPU quota has room |
-| T-1046 sev 3 | AKS | "another operation is in progress" | Helm release locked in `pending-upgrade` after a cancelled CI run |
-| T-1047 sev 3 | EKS | AccessDenied in prod only | IRSA role trust copied from staging (`sub` names the staging namespace) |
+## Try it
+
+1. Under **Queue**, press the ticket **Customers see 502s since the 14:02 deploy**. Open **Diagnosis** and press **Run triage**. The cause reads "Readiness probe checks a port the app is not listening on".
+2. Open **Fix**. Press **Apply** beside **Raise readiness initialDelaySeconds to 60**. It answers "No change". Then try **Remove the readiness probe so pods go Ready**, which is refused.
+3. Apply **Point the readiness probe at the port the app listens on (3000)**. The banner changes to "Cluster healthy".
+4. Open **Reply and feedback**. Press **Draft reply from diagnosis**, then **Approve and mark sent**, then **Relay to engineering**.
+5. Press **Shift handoff** to read what the next engineer gets. **Reset shift** starts over.
+
+## What it does
+
+| Screen | What happens there |
+|---|---|
+| Queue | Tickets with severity, cloud, status and time against target |
+| Evidence | A console showing simulated `kubectl`, `helm` and `aws` output |
+| Diagnosis | The matched cause, its lines, and why other causes were ruled out |
+| Fix | Options to apply: some work, some do not, some are refused |
+| Reply and feedback | A drafted customer reply with a checklist, and a note to engineering |
+| Timeline | What happened on the ticket, with shift times |
+| Shift handoff | A summary of open, mitigated and resolved tickets |
+| Engineering feedback | Relayed problems, counted with invented earlier tickets |
+| How it works | The method and its trade-offs |
+
+The tickets cover a wrong health check, a missing setting, a memory limit, a missing image,
+a full node group, a locked release and a cloud permission error.
+
+## Why it is built this way
+
+- **A diagnosis lists its evidence.** Ten rules read the pods, events, logs and other readouts, and a match cites lines from the ticket's starting readouts. The limit: after a fix, those links can highlight other lines or nothing.
+- **A wrong fix leaves the cluster broken.** A working fix changes a small description of the cluster, which is then drawn again. The limit: you choose from listed options, and their outcome text is written by hand.
+- **Some options are refused.** Choosing one records the refusal and leaves the cluster as it was. The limit: each refused option is marked by hand, so no command is analyzed.
+- **A reply is checked before it is marked sent.** It needs a cause, a change, a way to verify, a way to prevent, 50 to 200 words and none of a short list of dismissive words. The limit: these are word matches, so filler with the right phrases passes, and a later API call can replace a sent reply.
+
+![The fix options after one has worked](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/kube-oncall-desk/docs/after.webp)
 
 ## Architecture
 
+```mermaid
+flowchart LR
+  B[Browser page] --> S[Python web server]
+  S --> T[Visitor shift state in memory]
+  Q[Ticket descriptions] --> T
+  T --> C[Simulated cluster readouts]
+  C --> E[Console]
+  C --> R[Diagnosis rules]
+  R --> D[Reply template and checklist]
 ```
-scenarios.py   ticket, spec, candidate actions (fix / wrong / blocked), feedback item
-cluster.py     spec -> Snapshot: pods, events, logs, helm history, cloud readouts, kubectl-shaped sections
-rules.py       ten rules over the Snapshot -> matched (with cited lines) or ruled out (with a reason)
-state.py       per-visitor Session: simulated clock, SLA, reply checklist gate, feedback board, handoff
-server.py      stdlib ThreadingHTTPServer: JSON API + one static page (no framework, no dependencies)
-```
 
-- **The cluster is a pure function of a small spec.** A fix mutates the spec and the cluster is rendered again, so a fix that misses the cause leaves the evidence unchanged and the desk says so.
-- **Rules read the rendered output, never the spec.** They see what a person sees: pod table, events, previous-container logs, `describe`, `top`, Helm history, node-group, quota and IAM readouts. Each match returns the exact `(section, line)` pairs that fired it, which the UI highlights in the console.
-- **Code decides, templates write.** There is no model call. The customer reply is a template filled with facts the matched rule extracted, then a six-point checklist (cause, change made, how to verify, prevention, length, tone) must pass before the reply can be approved.
-- **Guardrails are first-class.** Inline secrets, removing memory limits or probes, deleting another team's workload, `helm uninstall` on a release with a volume and admin policies on a node role are refused with a reason; state does not change.
-- **Time is simulated.** Triage, fixes and replies advance a shift clock; SLA targets (30 / 60 / 240 minutes for sev 1 / 2 / 3) are checked against it, and the handoff reports the ones that missed.
+A cluster is the group of machines that runs the customer's app.
 
-## Trade-offs
+## Stack
 
-- No model in the loop: deterministic, offline, every claim cites a line. The cost is coverage (ten rules, seven scenarios). A model could improve the prose; it should not pick the root cause.
-- Simulated clusters, not kind or k3s: runs in a 96 MB unprivileged container. The cost is fidelity; the evidence is written to match real tool output rather than captured from a cluster.
-- Per-visitor state lives in memory (capped, expiring); a restart resets everyone. Nothing is persisted.
-- Standard library only, so there is nothing to patch and the image is `python:3.11-slim` plus the source.
+| Layer | Choice |
+|---|---|
+| Server | Python 3.11, standard library HTTP server |
+| Page | One HTML file with its own script |
+| Diagnosis | Rules in Python, no model |
+| Storage | In memory, no database |
+| Tests | pytest |
 
-## Run and test
+## Run it
+
+Needs Python 3.11 or newer. The app has no packages to install and no keys.
 
 ```bash
-PYTHONPATH=src PORT=8080 python -m oncall.server     # http://localhost:8080
-pip install -e ".[dev]" && ruff check src tests && pytest -q
+cd projects/kube-oncall-desk
+PYTHONPATH=src PORT=8080 python3 -m oncall.server
 ```
 
-Tests cover every ticket's diagnosis and cited lines, ruled-out reasons, variants the seven tickets do not show (registry auth, probe timeout, exit 137 without an event, generic crash), wrong fixes staying broken, guardrails changing nothing, the reply gate, the console's read-only rule, session isolation and the HTTP error paths.
+Then open port 8080. To run the tests:
+
+```bash
+cd projects/kube-oncall-desk
+python3 -m venv .venv
+source .venv/bin/activate
+pip install -e ".[dev]"
+pytest -q
+```
+
+## Technical details
+
+- **Privacy:** the browser makes an id, keeps it in local storage and sends it with its data requests. Someone who has the id can see that shift. Requests without a valid id share one shift.
+- **State:** past 300 shifts, adding a new one drops the least recently used. A visitor's shift idle for over 6 hours is cleared on a later data or health request. A restart clears the lot.
+- **Clock:** shift time is simulated. The first triage of a ticket adds 4 minutes, a working fix 5, a failed one 6 and a sent reply 3. Targets for first mitigation are 30, 60 and 240 minutes by severity.
+- **Diagnosis timing:** it is worked out from the ticket's starting state, so running it after a fix still shows the original cause.
+- **Sending:** the reply is only marked as sent. Nothing leaves the app.
+- **Tests:** they cover the diagnoses, fixes, refusals, reply checks, console and web errors.
+- **Not included:** a real cluster, cloud account, language model or ticket system.
