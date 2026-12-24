@@ -34,7 +34,7 @@ class Call(BaseModel):
     region: str = Field(max_length=60)
     employees: int | None = Field(None, ge=1, le=10_000_000)
     invited: list[str] = Field(default=[], max_length=10)
-    call_date: date
+    call_date: date = Field(ge=date(2000, 1, 1), le=date(2100, 1, 1))
     meeting: str = Field("", max_length=60)
     transcript: str = Field(min_length=1, max_length=20_000)
     rep_name: str = Field("", max_length=40)
@@ -45,7 +45,7 @@ class Call(BaseModel):
 class Fact(BaseModel):
     key: str
     label: str
-    status: str  # stated, only_agreed, missing, against, not_needed
+    status: str  # stated, only_agreed, missing, against, not_needed, not_heard
     text: str
     quote: str = ""
     turn: int | None = None

@@ -40,7 +40,7 @@ All companies, people and calls are invented.
 ## How the AI is kept honest
 
 - **The rep's words are not evidence.** Quotes come from the buyer's lines. If the rep names the problem and the buyer just agrees, it counts as weak. A clear yes does count for facts such as who decides.
-- **AI can add a finding, not remove one.** **Read again with AI** asks a language model for sentences the rules missed. What the rules found stays.
+- **AI can add a finding, not remove one.** **Read again with AI** asks a language model for sentences the rules missed. What the rules found stays. An added finding can still change the verdict.
 - **Code checks each AI finding.** The quote must be in that line, the buyer must have said it, and code reads the date or number from it. Findings that fail are listed with the reason. A quote can still be real and be misread.
 - **It works without a model.** When no model is connected or its answer is unusable, the page says "Read by rules" and the verdict stands.
 
@@ -82,7 +82,7 @@ Then open `http://localhost:8080`. For the AI reading, pass `LLM_GATEWAY_URL` wi
 - **Privacy:** the server keeps no calls. With a model connected, **Read again with AI** sends that one transcript to it, so use invented calls on a public address.
 - **Dates:** "until the end of September" or "in three months" is worked out from the day of the call.
 - **Order of verdicts:** a request not to be contacted comes first, then a wrong company or no problem, then a contract or a far date, then missing answers.
-- **Limits:** the rules know common English phrases, not every way to say a thing. An answer they do not recognise shows as missing, so the page asks once too often rather than once too little. They can also misread a sentence, which is why the quote is shown.
+- **Limits:** the rules know common English phrases, not every way to say a thing. A required answer they do not recognise shows as missing, so the page asks again. A contract or a refusal they do not recognise is not noticed: the check **Nothing in the way** then says **Not heard**, which is not a yes. They can also misread a sentence, which is why the quote is shown.
 - **Input:** up to 20,000 characters and 400 turns a call. Lines start with the speaker, for example `Rep:` and `Buyer:`. With names, the page asks who the rep is.
 - **Tests:** dates, phrases and verdicts were worked out by hand first. The model tests use a local server that gives wrong answers on purpose.
 - **Not included:** sound recordings, a CRM connection (there is a CSV file instead), calendar time zones and sign-in.

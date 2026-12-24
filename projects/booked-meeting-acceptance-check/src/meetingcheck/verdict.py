@@ -154,11 +154,12 @@ def _decider(call: Call, rule: Rule, found: list[Finding], fact, ask: list[Ask])
     who = last(found, "decider_self", "decider_other")
     if who and who.kind == "decider_self":
         return fact("decider", label, "stated", f"{call.contact} decides", who)
-    joins = last(found, "decider_joins")
-    if joins and who:
+    joins = last(found, "decider_joins", "decider_absent")
+    absent = bool(joins) and joins.kind == "decider_absent"
+    if joins and who and not absent:
         return fact("decider", label, "stated", f"The {who.value} will join" if who.value != "someone else"
                     else "The person who decides will join", joins)
-    if who and any(who.value.lower() in i.lower() for i in call.invited):
+    if who and not absent and any(who.value.lower() in i.lower() for i in call.invited):
         return fact("decider", label, "stated", f"The {who.value} decides and is on the invite", who)
     if not rule.need_decider:
         return fact("decider", label, "not_needed", "Not required by your rule", who)
@@ -170,6 +171,10 @@ def _decider(call: Call, rule: Rule, found: list[Finding], fact, ask: list[Ask])
         fact("decider", label, "missing", "Someone else decides, no name yet", who)
         ask.append(Ask(key="decider", question="Who signs off on this, and could they join our meeting?",
                        why="The contact does not decide and did not say who does."))
+    elif absent:
+        fact("decider", label, "missing", f"The {who.value} decides and is not coming", joins)
+        ask.append(Ask(key="decider", question=f"Could we move it to a day when the {who.value} can join?",
+                       why=f"The {who.value} decides. Without them the meeting has to be held twice."))
     else:
         fact("decider", label, "missing", f"The {who.value} decides and is not on the invite", who)
         ask.append(Ask(key="decider", question=f"You said the {who.value} decides. Could they join our meeting?",
@@ -201,8 +206,10 @@ def _blocker(rule: Rule, call: Call, found: list[Finding], fact, ask: list[Ask],
             fact("blocker", label, "against", f"No budget until {day(budget.value)}", budget)
         later.append((budget.value, f"No budget until {day(budget.value)}"))
     if before == len(later) + len(ask):
-        fact("blocker", label, "stated", f"Contract ends on {day(contract.value)}, soon enough to talk now" if contract
-             else "No contract or budget stop was mentioned", contract)
+        if contract:
+            fact("blocker", label, "stated", f"Contract ends on {day(contract.value)}, soon enough to talk now", contract)
+        else:
+            fact("blocker", label, "not_heard", "No contract or budget stop was heard on the call")
     return contract
 
 

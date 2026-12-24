@@ -2,12 +2,12 @@ import { useState } from "react";
 import { api, ApiError, type Call, type Reread, type Review, type Rule } from "./api";
 import { VERDICT, withAnswer } from "./logic";
 
-const MARK: Record<string, string> = { stated: "Yes", only_agreed: "Weak", missing: "Missing", against: "No", not_needed: "Skipped" };
+const MARK: Record<string, string> = { stated: "Yes", only_agreed: "Weak", missing: "Missing", against: "No", not_needed: "Skipped", not_heard: "Not heard" };
 const longDate = (iso: string) => new Date(`${iso}T12:00:00`).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" });
 
-export function Detail({ call, review, rule, undo, onChange, onUndo, onEdit, onRemove }: {
+export function Detail({ call, review, rule, undo, onChange, onUndo, onEdit, onRemove, onList }: {
   call: Call; review: Review; rule: Rule; undo: Call | null;
-  onChange: (c: Call) => Promise<boolean>; onUndo: () => void; onEdit: () => void; onRemove?: () => void;
+  onChange: (c: Call) => Promise<boolean>; onUndo: () => void; onEdit: () => void; onRemove?: () => void; onList: () => void;
 }) {
   const [answer, setAnswer] = useState("");
   const [busy, setBusy] = useState("");
@@ -16,7 +16,9 @@ export function Detail({ call, review, rule, undo, onChange, onUndo, onEdit, onR
   const ask = review.ask[0];
   const rep = review.turns.find((t) => t.who === "rep")?.name ?? "Rep";
   const buyer = [...review.turns].reverse().find((t) => t.who === "buyer")?.name ?? "Buyer";
-  const evidence = new Map(review.facts.filter((f) => f.turn).map((f) => [f.turn, f]));
+  // One line can count for two checks. The one that speaks against the meeting gives the colour.
+  const evidence = new Map([...review.facts].sort((a, b) => Number(a.status === "against") - Number(b.status === "against"))
+    .filter((f) => f.turn).map((f) => [f.turn, f]));
 
   const saveAnswer = async () => {
     if (!answer.trim() || busy) return;
@@ -44,6 +46,7 @@ export function Detail({ call, review, rule, undo, onChange, onUndo, onEdit, onR
   return (
     <>
       <section className={`verdict ${review.verdict}`} aria-live="polite">
+        <button className="link to-list" onClick={onList}>Back to booked meetings</button>
         <p className="kicker">{call.company} · {call.contact}{call.title && `, ${call.title}`} · {call.meeting || "no time set"}</p>
         <h2>{VERDICT[review.verdict]}{review.call_again && `: call again from ${longDate(review.call_again)}`}</h2>
         <p>{review.reason}.</p>
@@ -94,12 +97,12 @@ export function Detail({ call, review, rule, undo, onChange, onUndo, onEdit, onR
           <button disabled={!!busy} onClick={reread}>{busy === "ai" ? "Reading..." : "Read again with AI"}</button></div>
         <p className="reader" role="status">
           {second ? (second.source === "AI"
-            ? `Read by rules and by AI (${second.label}). ${second.added ? `AI found ${second.added} more the rules had missed.` : "AI found nothing the rules had missed."}`
+            ? `Read by rules and by AI (${second.label}). ${second.added ? `AI found ${second.added} more the rules had missed.` : "AI found nothing new."}`
             : `Read by rules. ${second.label}`)
             : call.ai.length ? "Read by rules and by AI. What AI found was checked against the call." : "Read by rules."}
         </p>
         {second && second.dropped.length > 0 && (
-          <details><summary>{second.dropped.length} AI claims did not pass the check</summary>
+          <details><summary>{second.dropped.length} AI {second.dropped.length === 1 ? "claim" : "claims"} did not pass the check</summary>
             <ul>{second.dropped.map((d) => <li key={d}>{d}</li>)}</ul></details>
         )}
         <ol className="call">

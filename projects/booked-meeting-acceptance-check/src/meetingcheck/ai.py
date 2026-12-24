@@ -17,7 +17,9 @@ from .reading import (
     NUM,
     OTHER,
     PAIN_NEGATED,
+    PAIN_NOT,
     SIZE,
+    WILL_ASK,
     Finding,
     Turn,
     number,
@@ -83,7 +85,7 @@ def _judge(r: ModelFinding, turns: list[Turn], call: date) -> tuple[str, object]
     before = turns[r.turn - 2].text if r.turn > 1 and turns[r.turn - 2].who == "rep" else ""
     if q.rstrip().endswith("?"):
         return "the buyer is asking, not telling", None
-    if r.kind == "pain" and (len(q.split()) < 3 or PAIN_NEGATED.search(q) or HEDGE.search(q)):
+    if r.kind == "pain" and (len(q.split()) < 3 or PAIN_NEGATED.search(q) or PAIN_NOT.search(q) or HEDGE.search(q)):
         return "too thin to count as the buyer's own problem", None
     if r.kind in ("timing", "contract", "budget", "call_me"):
         d = when(q, call)
@@ -95,7 +97,7 @@ def _judge(r: ModelFinding, turns: list[Turn], call: date) -> tuple[str, object]
         return "", role_in(q) or "someone else"
     if r.kind == "decider_self" and (HEDGE.search(q) or NOT_ME.search(q) or any(p.search(q) for p in OTHER)):
         return "it does not say that the buyer decides", None
-    if r.kind == "decider_joins" and (HEDGE.search(q) or NO.search(q)):
+    if r.kind == "decider_joins" and (HEDGE.search(q) or NO.search(q) or WILL_ASK.search(q)):
         return "it is not a yes", None
     if r.kind == "agreed" and (HEDGE.search(t.text) or NO.search(t.text) or BRUSH.search(t.text)
                                or not (DAY.search(f"{before} {t.text}") and CLOCK.search(f"{before} {t.text}"))):

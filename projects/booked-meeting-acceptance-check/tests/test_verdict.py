@@ -122,3 +122,21 @@ def test_pain_named_again_after_a_denial_counts():
     text = GOOD + "\nRep: So that hurts?\nBuyer: No, it works fine.\nRep: Even in spring?\nBuyer: We can't keep up in spring."
     r = check(call(text), Rule())
     assert r.verdict == "ready" and r.crm["Problem (buyer's words)"] == "We can't keep up in spring."
+
+
+def test_a_later_cancellation_takes_back_the_yes():
+    c = call(GOOD + "\nRep: Still on for Tuesday?\nBuyer: Sorry, I need to cancel.")
+    r = check(c, Rule())
+    assert r.verdict == "callback" and [a.key for a in r.ask] == ["time"]
+
+
+def test_a_decider_who_drops_out_is_missing_again_even_when_invited():
+    text = (GOOD.replace("That's my decision.", "Our COO signs off on that.")
+            + "\nRep: Could the COO join?\nBuyer: Yes, I'll bring her.")
+    assert check(call(text), Rule()).verdict == "ready"
+    r = check(call(text + "\nRep: All set?\nBuyer: The COO can't make it.", invited=["COO"]), Rule())
+    assert r.verdict == "callback" and [a.key for a in r.ask] == ["decider"]
+
+
+def test_nobody_mentioning_a_contract_is_not_shown_as_a_yes():
+    assert next(f for f in check(call(), Rule()).facts if f.key == "blocker").status == "not_heard"

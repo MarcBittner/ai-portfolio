@@ -182,3 +182,34 @@ def test_more_ways_to_say_it(ask, line, expected):
 
 def test_call_me_in_six_months_is_not_a_no():
     assert not has("Rep: Ok?\nBuyer: I'm not interested right now, but call me in six months.", "not_interested")
+
+
+@pytest.mark.parametrize("ask, line, wrong", [
+    ("Could the COO join us?", "I will ask her to join.", "decider_joins"),
+    ("Who decides?", "Me and the CFO.", "decider_self"),
+    ("Who decides?", "I decide together with our CFO.", "decider_self"),
+    ("How is that going?", "We used to have errors but we fixed that.", "pain"),
+    ("How is that going?", "Sorry, I'm losing you.", "pain"),
+    ("How is that going?", "The problem is I have a meeting now.", "pain"),
+    ("Is there money for it?", "No budget problem.", "budget"),
+    ("Does Tuesday at 10 work?", "Tuesday at 10 doesn't work, how about Wednesday at 11?", "agreed"),
+])
+def test_words_that_look_like_an_answer_but_are_none(ask, line, wrong):
+    assert not has(f"Rep: {ask}\nBuyer: {line}", wrong)
+
+
+@pytest.mark.parametrize("ask, line, expected", [
+    ("Who decides?", "Me and the CFO.", ("decider_other", "CFO")),
+    ("Any tool now?", "We're locked in, no way out until October.", ("contract", date(2027, 10, 1))),
+    ("Any tool now?", "No, our contract ends in October.", ("contract", date(2027, 10, 1))),
+    ("Ok?", "Don't call me.", ("opt_out", None)),
+    ("Ok?", "Lose my number.", ("opt_out", None)),
+    ("Still on for Tuesday?", "I need to cancel.", ("not_agreed", None)),
+    ("Is the owner coming?", "The owner can't make it.", ("decider_absent", None)),
+])
+def test_a_refusal_or_blocker_is_heard(ask, line, expected):
+    assert expected in kinds(f"Rep: {ask}\nBuyer: {line}")
+
+
+def test_cancelling_a_contract_is_not_cancelling_the_meeting():
+    assert not has("Rep: Go on.\nBuyer: We want to cancel our contract with them.", "not_agreed")

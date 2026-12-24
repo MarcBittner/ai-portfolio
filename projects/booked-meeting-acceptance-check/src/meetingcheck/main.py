@@ -14,11 +14,12 @@ from .sample import CALLS
 from .verdict import check, week
 
 MAX_BODY = 1_500_000
+MAX_CALLS = 40
 app = FastAPI(title="Booked meeting acceptance check")
 
 
 class WeekIn(BaseModel):
-    calls: list[Call] = Field(max_length=40)
+    calls: list[Call] = Field(max_length=MAX_CALLS)
     rule: Rule = Rule()
 
 
@@ -45,6 +46,8 @@ async def limit_body(request: Request, call_next):
 @app.exception_handler(RequestValidationError)
 async def invalid(_: Request, e: RequestValidationError):
     first = e.errors()[0]
+    if first["loc"][-1] == "calls" and first["type"] == "too_long":
+        return JSONResponse({"detail": f"This page checks up to {MAX_CALLS} meetings at a time. Remove one first."}, 422)
     field = str(first["loc"][-1]).replace("_", " ")
     return JSONResponse({"detail": f"Please check \"{field}\": {first['msg'].lower()}."}, 422)
 
@@ -88,6 +91,8 @@ def reread(body: CheckIn) -> RereadOut:
         raw, label = ask_model(turns)
     except Exception:  # whatever goes wrong on the model's side, the visitor keeps the rules' reading
         return RereadOut(source="rules", label="The model did not give a usable answer. The rules' reading stands.")
+    had = {(f.kind, f.turn) for f in body.call.ai}
+    raw = [f for f in raw if (f.kind, f.turn) not in had]
     kept, dropped = confirm(raw, turns, body.call.call_date)
     return RereadOut(source="AI", label=label, added=len(kept), dropped=dropped,
                      findings=[ModelFinding(kind=f.kind, turn=f.turn, quote=f.quote) for f in kept])

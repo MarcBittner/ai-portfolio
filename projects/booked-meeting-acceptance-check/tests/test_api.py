@@ -117,3 +117,17 @@ def test_bad_input_gets_a_readable_answer(change):
 
 def test_health():
     assert client.get("/health").status_code == 200
+
+
+def test_a_far_date_and_a_full_week_get_plain_words():
+    r = client.post("/api/check", json={"call": sample("harrow") | {"call_date": "9999-12-01"}})
+    assert r.status_code == 422 and "call date" in r.json()["detail"]
+    r = client.post("/api/week", json={"calls": [sample("harrow")] * 41})
+    assert r.json()["detail"] == "This page checks up to 40 meetings at a time. Remove one first."
+
+
+def test_reading_twice_does_not_add_the_same_finding_twice(model):
+    model["content"] = says(("pain", 2, "My best clerk handed in her notice over it."))
+    first = client.post("/api/reread", json={"call": odd()}).json()
+    again = client.post("/api/reread", json={"call": odd() | {"ai": first["findings"]}}).json()
+    assert (first["added"], again["added"], again["findings"]) == (1, 0, [])

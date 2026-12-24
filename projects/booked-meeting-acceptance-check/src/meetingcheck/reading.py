@@ -196,6 +196,9 @@ PAIN_WORDS = (r"(?:by hand|manual(?:ly)?|re-?typ\w+|re-?key\w*|typ(?:e|es|ing) (
 PAIN = rx(r"\b" + PAIN_WORDS)
 PAIN_NEGATED = rx(r"\b(?:no|not|never|don't|doesn't|didn't|isn't|aren't|hardly|barely|without|rarely)\b(?:\W+\w+){0,3}?\W+"
                   + PAIN_WORDS)
+# Words from the pain list that are about the past, about others or about this call.
+PAIN_NOT = rx(r"\b(?<!we're )(?<!are )used to\b|\b(?:fixed|solved) (?:that|it|this)\b|\bcompetitors?\b|\blosing you\b|\blose my number\b"
+              r"|\bproblem is\b.*\b(?:meeting|call|time)\b")
 PAIN_DENIED = rx(r"\bnot (?:really |much of )?(?:a|an) (?:big |real )?(?:problem|issue)\b|\bwork(?:s|ing)? (?:just |perfectly )?fine\b"
                  r"|\b(?:we're|we are|it's|that's) (?:fine|good|ok|okay|happy) (?:with|as|the way|how)\b|\bunder control\b"
                  r"|\bno complaints\b|\bno (?:real )?need\b|\bdon't (?:really )?need (?:this|that|it|anything|another|a tool)\b"
@@ -211,19 +214,22 @@ SELF = rx(r"\bi (?:can |could |do |will |would |'ll )?(?:also |just )?(?:decide|
           r" (?:final )?(?:calls?|decisions?)|(?:own|hold|have) (?:the|that) budget|have the (?:final|last) (?:say|word))\b"
           r"|\b(?:that's|it's|this is|it is|that is|that one is|is) (?:all |entirely )?my (?:own )?(?:decision|call|budget)\b"
           r"|\bup to me\b|\bdecision is mine\b|\bi'm the (?:one who|decision|owner)\b")
-OTHER = [rx(rf"\b({ROLE})\b[^.?!]{{0,30}}?\b{DECIDES}\b"),
+OTHER = [rx(rf"\b(?:decide|sign off|agree)\b[^.?!]{{0,25}}?\bwith (?:{OUR})?({ROLE})\b"),
+         rx(rf"\b({ROLE})\b[^.?!]{{0,30}}?\b{DECIDES}\b"),
          rx(rf"\b(?:run|check|clear|take|pass|talk|speak|bring|agree)\b(?: (?:it|this|that|them))?(?: \w+)?"
             rf" (?:by|with|past|to|up with) (?:{OUR})?({ROLE})\b"),
          rx(rf"\b(?:joint|shared) decision\b.{{0,30}}?\b({ROLE})\b"),
          rx(rf"\b(?:approval|sign-?off|okay|ok|go-ahead|yes) from (?:{OUR})?({ROLE})\b"),
          rx(rf"\b(?:up to|down to|signed off by|approved by|decided by) (?:{OUR})?({ROLE})\b")]
+ME_AND = rx(rf"\b(?:me|i|we|myself)\b,? (?:and|plus|(?:together )?with) (?:{OUR})?({ROLE})\b")
 NOT_ME = rx(r"\bnot (?:entirely |only |really )?(?:my (?:call|decision|budget)|mine|up to me|the one who)\b"
             r"|\bi (?:don't|can't|cannot|do not) (?:decide|sign|approve|make (?:the|that|those))\b|\bsomeone else decides\b")
 DECIDER_Q = rx(r"\b(?:who|sign(?:s|ed)? off|sign(?:s)? (?:it|this|that)|decides?|decision|approves?|budget holder|final say)\b")
 
-JOIN = r"(?:join|joins|be there|be on|come|comes|coming|attend|sit in|dial in|be in)"
+JOIN = r"(?:join|joins|be there|be on|make it|come|comes|coming|attend|sit in|dial in|be in)"
 JOINS = rx(rf"\b(?:{ROLE}|he|she|they|him|her|them)\b.{{0,25}}\b{JOIN}\b"
            rf"|\bi(?:'ll| will| can)(?: also)? (?:bring|invite|add|include|loop in|get) (?:(?:{OUR})?{ROLE}|him|her|them)\b")
+WILL_ASK = rx(r"\b(?:i'll|i will|let me|i can|i could|i need to|i have to|i should) (?:ask|see|check|try)\b")
 JOIN_Q = rx(rf"\b{JOIN}\b")
 
 INTENT = rx(r"\b(?:want|need|have to|must|plan\w*|aim\w*|goal|hop(?:e|ing)|would like|we'd like|looking to|deadline|start|live"
@@ -239,7 +245,7 @@ CONTRACT = rx(r"\b(?:signed|renewed|agreed)\b(?! off)[^.?!]{0,40}\b(?:contract|d
 CONTRACT_NOT = rx(r"\b(?:not|no|never|aren't|out of|without|customers?|clients?)\b")
 CONTRACT_Q = rx(r"\b(?:it|that|this|contract|agreement|licen[cs]e|subscription|deal)\b[^?]{0,30}\b(?:end|ends|run out|runs out"
                 r"|expire|expires|renew|renews|up)\b")
-BUDGET = rx(r"\b(?:no|don't have (?:a|any|the)?|out of|zero|without)\s?(?:\w+ ){0,2}budget\b"
+BUDGET = rx(r"\b(?:no|don't have (?:a|any|the)?|out of|zero|without)\s?(?:\w+ ){0,2}budget\b(?! (?:problem|issue|concern|limit))"
             r"|\bbudget(?:'s| is| has been) (?:all )?(?:gone|spent|frozen|used|closed)\b|\b(?:budget|spending) freeze\b")
 BUDGET_Q = rx(r"\bbudget\b")
 
@@ -253,7 +259,8 @@ DAY = rx(r"\b(?:mon|tues?|wednes|thurs?|fri|satur|sun)day\b|\b(?:mon|tue|wed|thu
          r"|\b\d{1,2}(?:st|nd|rd|th)\b|\b\d{1,2} (?:" + "|".join(MONTHS) + r")\b|\b(?:" + "|".join(MONTHS) + r") \d{1,2}\b")
 CLOCK = rx(r"\bat (?:noon|half past \w+|\d{1,2}|" + "|".join(list(ONES)[:12]) + r")\b|\b\d{1,2}(?::\d\d)? ?(?:am|pm|a\.m|p\.m|o'clock)"
            r"|\b\d{1,2}:\d\d\b|\bnoon\b")
-ACCEPT = rx(r"\b(?:works?|suits?)\b|\b(?:is|that's|sounds|looks) (?:fine|good|great|perfect)\b|\bsee you\b|\btalk (?:then|to you)\b"
+CANCEL = rx(r"\b(?:cancel|reschedule|postpone)\s*(?:$|[.,!]|(?:it|this)\b|(?:on |for )?(?:mon|tues|wednes|thurs|fri)day|(?:our|the) (?:meeting|call|demo)\b)")
+ACCEPT = rx(r"(?<!n't )(?<!not )\b(?:works?|suits?)\b|\b(?:is|that's|sounds|looks) (?:fine|good|great|perfect)\b|\bsee you\b|\btalk (?:then|to you)\b"
             r"|\bbook it\b|\bput it in\b|\bsend (?:me |us |over )?(?:the|an|that|your)? ?(?:calendar )?invite\b|\blet's do\b"
             r"|\bi'll be there\b|\bfine by me\b|\bgood for me\b|\bcount me in\b|\bshould be (?:fine|ok|okay|good)\b|\bis better\b|\bdon't see why not\b|^(?:great|perfect|fine|deal)\b")
 BRUSH = rx(r"\bsend (?:me |us |over |it )*(?:\w+ ){0,2}(?:something|info|information|e-?mail|deck|brochure|details|material|pdf)\b"
@@ -261,6 +268,7 @@ BRUSH = rx(r"\bsend (?:me |us |over |it )*(?:\w+ ){0,2}(?:something|info|informa
 
 OPT_OUT = rx(r"\b(?:don't|do not|never) (?:\w+ )?(?:call|contact|e-?mail|ring|phone)\b.{0,20}\b(?:again|any ?more|ever)\b"
              r"|\bstop (?:calling|e-?mailing|contacting|ringing)\b|\b(?:take|remove) (?:me|us|my number|our number) (?:off|from)\b"
+             r"|\b(?:don't|do not) (?:ever )?(?:call|contact|ring|phone) (?:me|us)\s*[.!]?$|\b(?:lose|delete) my number\b"
              r"|\bunsubscribe\b|\bdo not contact\b")
 CALL_ME = rx(r"\b(?:call|ring|try|contact|e-?mail|phone|come back to|get back to|speak to) (?:me|us)\b|\b(?:talk|speak) again\b")
 NOT_INTERESTED = rx(r"\b(?:not (?:really |at all )?interested|no interest|not looking (?:at the moment|right now|for anything))\b(?!.*\bbut\b)")
@@ -272,6 +280,12 @@ def sentences(text: str) -> list[str]:
 
 def clear_yes(text: str) -> bool:
     return bool(YES.search(text)) and not HEDGE.search(text) and not NO.search(text)
+
+
+def running_contract(s: str) -> bool:
+    """A "no" counts only when it stands before the contract in the same part of the sentence."""
+    m = CONTRACT.search(s)
+    return bool(m) and not CONTRACT_NOT.search(s[:m.start()].split(",")[-1] + m[0])
 
 
 def role_in(text: str) -> str | None:
@@ -316,7 +330,7 @@ def _buyer_turn(t: Turn, prev: str, call: date) -> list[Finding]:
     timed = bool(DAY.search(f"{prev} {t.text}") and CLOCK.search(f"{prev} {t.text}"))
 
     for i, s in enumerate(says):
-        if CONTRACT.search(s) and not CONTRACT_NOT.search(s):
+        if running_contract(s):
             add("contract", s, when(s, call) or (when(says[i + 1], call) if i + 1 < len(says) else None))
         elif BUDGET.search(s):
             add("budget", s, when(s, call) or (when(says[i + 1], call) if i + 1 < len(says) else None))
@@ -327,14 +341,16 @@ def _buyer_turn(t: Turn, prev: str, call: date) -> list[Finding]:
             continue
         if PAIN_DENIED.search(s) and not (timed or when(s, call)):
             add("pain_denied", s)
-        elif PAIN.search(s) and not PAIN_NEGATED.search(s) and len(s.split()) >= 3:
+        elif PAIN.search(s) and not PAIN_NEGATED.search(s) and not PAIN_NOT.search(s) and len(s.split()) >= 3:
             add("pain", s)
     if prev and PAIN.search(prev) and YES.search(t.text) and short and not any(f.kind == "pain" for f in out):
         add("pain_agreed", t.text, None, prev)
 
     out += _decider(t, prev, says, yes, short)
 
-    if not NO.search(t.text) and not HEDGE.search(t.text):
+    if absent := next((s for s in says if NO.search(s) and JOINS.search(s)), None):
+        add("decider_absent", absent)
+    elif not NO.search(t.text) and not HEDGE.search(t.text) and not WILL_ASK.search(t.text):
         joined = next((s for s in says if JOINS.search(s)), None)
         if joined:
             add("decider_joins", joined)
@@ -362,7 +378,7 @@ def _buyer_turn(t: Turn, prev: str, call: date) -> list[Finding]:
             add("size", s, number(m[1]))
             break
 
-    if BRUSH.search(t.text):
+    if BRUSH.search(t.text) or any(CANCEL.search(s) for s in says):
         add("not_agreed", t.text)
     elif timed:
         accepted = ACCEPT.search(t.text) and (DAY.search(t.text) or "why not" in t.text.lower())
@@ -386,6 +402,8 @@ def _decider(t: Turn, prev: str, says: list[str], yes: bool, short: bool) -> lis
             return [Finding("decider_self", t.n, s)]
     if not (prev and "?" in prev and DECIDER_Q.search(prev)) or HEDGE.search(t.text) or not short:
         return []
+    if m := ME_AND.search(t.text):
+        return [Finding("decider_other", t.n, t.text, tidy_role(m[1]), prev)]
     if re.search(r"(?i)^(?:that's |it's |that would be |that'd be |just |only )*(?:me|i do|i am|myself)\b", t.text):
         return [Finding("decider_self", t.n, t.text, None, prev)]
     if role := role_in(t.text):
