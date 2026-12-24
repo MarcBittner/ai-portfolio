@@ -1,0 +1,51 @@
+@import "tailwindcss";
+
+:root {
+  --brand: #0b5c63;
+  --brand-soft: #e2f0f1;
+  --page: #f2f6f7;
+  --corner: 10px;
+  --heading: ui-sans-serif, system-ui, sans-serif;
+}
+[data-partner="slate"] {
+  --brand: #5b2a4a;
+  --brand-soft: #f3e8ef;
+  --page: #f5f4f6;
+  --corner: 2px;
+  --heading: Georgia, "Times New Roman", serif;
+}
+
+@theme inline {
+  --color-brand: var(--brand);
+  --color-brand-soft: var(--brand-soft);
+  --color-page: var(--page);
+  --color-ink: #17242b;
+  --color-quiet: #52626b;
+  --color-line: #d5dee2;
+  --color-warn: #8a4b00;
+  --color-warn-soft: #fff3dc;
+  --color-good: #1b6b3a;
+  --color-good-soft: #e6f4ea;
+  --color-bad: #a3231f;
+  --color-bad-soft: #fdeceb;
+  --radius-box: var(--corner);
+  --font-heading: var(--heading);
+}
+
+@layer base {
+  body { @apply bg-page text-ink; }
+  h1, h2, h3 { font-family: var(--heading); }
+  button { cursor: pointer; }
+  button:disabled { cursor: not-allowed; }
+  :focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
+}
+
+@layer components {
+  .box { @apply rounded-box border border-line bg-white; }
+  .btn { @apply inline-flex min-h-10 items-center justify-center rounded-box border border-line bg-white px-3.5 py-1.5 text-sm font-semibold text-ink hover:border-brand disabled:opacity-55; }
+  .btn-main { @apply border-brand bg-brand text-white hover:opacity-90; }
+  .link { @apply text-sm font-semibold text-brand underline underline-offset-2; }
+  .field { @apply block w-full max-w-full min-w-0 rounded-box border border-line bg-white px-3 py-2 text-base sm:text-sm; }
+  .field[aria-invalid="true"] { @apply border-bad; }
+  .tag { @apply inline-block rounded-box px-2 py-0.5 text-xs font-semibold whitespace-nowrap; }
+}
