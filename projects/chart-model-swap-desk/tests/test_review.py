@@ -2,7 +2,7 @@ import pytest
 
 from cases import question, read
 from swapdesk.models import Case, Desk, Question, Settings
-from swapdesk.review import review, telling_words
+from swapdesk.review import hours_text, review, telling_words
 from swapdesk.sample import sample
 from swapdesk.table import BadTable, from_table
 
@@ -113,3 +113,40 @@ def test_a_case_needs_a_disagreement():
         Case(id="1", current="yes", candidate="yes")
     with pytest.raises(ValueError):
         Question(id="q", name="Q", harmful="no", charts=1, cases=[Case(id=str(i), current="yes", candidate="no") for i in range(2)])
+
+
+def test_no_text_tells_which_model_said_what_before_the_verdict():
+    d = sample()
+    q = d.questions[0]
+    q.cases[0].answer = "no"
+    r = review(d)
+    assert r["questions"][0]["why"] == "1 of 20 disagreements read. 19 unread charts could still change the verdict."
+    assert "alone" not in r["memo"]
+    for c in q.cases:
+        c.answer = "unclear"
+    assert "alone" not in review(d)["memo"]
+
+
+def test_a_verdict_reached_without_reading_says_so():
+    q = only(question(1, 1), limit=50)
+    assert (q["verdict"], q["read"]) == ("switch", 0)
+    assert q["why"].startswith("No chart needs reading.")
+
+
+def test_close_to_the_limit_is_not_called_over_it():
+    # 5 in 600 is 8.3333 in 1,000: under a limit of 8.34, but no usable number of charts tells them apart.
+    q = only(read(question(5, 0, charts=600), 5, 0), limit=8.34, sureness=99)
+    assert (q["verdict"], q["needed"]) == ("open", None)
+    assert "8.34 or more" not in q["why"]
+
+
+def test_the_most_the_swap_could_save():
+    # Three questions, 200,000 answers a month each, $17 less for a thousand.
+    assert review(sample())["could_save"] == 3 * 200 * 17
+
+
+def test_staff_hours_read_as_one_range():
+    assert hours_text(-333, 33) == "between 333 fewer and 33 more staff hours a month"
+    assert hours_text(133, 133) == "133 more staff hours a month"
+    assert hours_text(0, 0) == "the same staff time"
+    assert hours_text(0, 33) == "between 0 and 33 more staff hours a month"

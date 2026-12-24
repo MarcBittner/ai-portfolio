@@ -14,6 +14,6 @@ export interface Look {
 }
 export interface Review {
   questions: Look[]; charts: number; answers: number; disagreements: number; read: number; routes: Record<string, string>;
-  saves: number; memo: string; test_set: string;
+  saves: number; could_save: number; memo: string; test_set: string;
 }
 export interface Marks { by: "model" | "words"; spans: [number, number][]; dropped: number; why: string }

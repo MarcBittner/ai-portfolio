@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { call } from "./api";
 import { pieces, whoWasRight } from "./logic";
 import type { Answer, Case, Marks, Question } from "./types";
-import { Badge, type PageProps } from "./ui";
+import { Badge, once, type PageProps } from "./ui";
 
 const SAY: Record<Answer, string> = { yes: "Yes", no: "No", unclear: "The note does not say" };
 
@@ -24,10 +24,10 @@ function Note({ q, c }: { q: Question; c: Case }) {
   );
 }
 
-export function Read({ id, desk, review, busy, commit }: PageProps & { id: string }) {
+export function Read({ id, desk, review, busy, run }: PageProps & { id: string }) {
   const q = desk.questions.find((x) => x.id === id), l = review.questions.find((x) => x.id === id);
   if (!q || !l) return <><h1>This question is not on the desk</h1><p>It was removed, or the sample was reset. <a href="#/">Back to the swap</a></p></>;
-  const put = (chart: string, answer: Answer | null, what: string) => commit((now) => ({
+  const put = (chart: string, answer: Answer | null, what: string) => run((now) => ({
     ...now, questions: now.questions.map((x) => (x.id === id ? { ...x, cases: x.cases.map((c) => (c.id === chart ? { ...c, answer } : c)) } : x)),
   }), what);
   const c = q.cases.find((x) => x.id === l.next);
@@ -37,7 +37,7 @@ export function Read({ id, desk, review, busy, commit }: PageProps & { id: strin
 
   return (
     <>
-      <p><a href="#/">Back to the swap</a></p>
+      <p><a className="back" href="#/">Back to the swap</a></p>
       <h1>{q.ask || q.name}</h1>
       {q.rule && <p className="lead"><b>Rule:</b> {q.rule}</p>}
 
@@ -47,10 +47,10 @@ export function Read({ id, desk, review, busy, commit }: PageProps & { id: strin
           <Note q={q} c={c} />
           <p>One model says yes, the other says no. You see which was which when the verdict is fixed.</p>
           <div className="buttons">
-            {(["yes", "no", "unclear"] as const).map((a) => <button key={a} className="answer" disabled={busy} onClick={() => void put(c.id, a, `Chart ${c.id}: ${SAY[a]}`)}>{SAY[a]}</button>)}
+            {(["yes", "no", "unclear"] as const).map((a) => <button key={a} className="answer" disabled={busy} onClick={once(() => void put(c.id, a, `Chart ${c.id}: ${SAY[a]}`))}>{SAY[a]}</button>)}
           </div>
           {q.cases.some((x) => x.answer === null && x.sample_answer) && <div className="buttons">
-            <button disabled={busy} onClick={() => void commit(async (now) => {
+            <button disabled={busy} onClick={() => void run(async (now) => {
               const filled = await call<Question>("/api/fill", { question: now.questions.find((x) => x.id === id), settings: now.settings });
               return { ...now, questions: now.questions.map((x) => (x.id === id ? filled : x)) };
             }, "Read on with the sample reader's answers")}>Read on with the sample reader's answers</button>

@@ -5,7 +5,7 @@ import { changes } from "./logic";
 import { Read } from "./Read";
 import { Swap } from "./Swap";
 import type { Desk, Review } from "./types";
-import type { Commit } from "./ui";
+import { type Commit, once } from "./ui";
 
 const KEY = "chart-model-swap-desk-1";
 interface Change { what: string; items: string[]; before: Desk; at: string }
@@ -62,7 +62,7 @@ export function App() {
 
   /** Changes wait in line, and each starts from the desk the one before it left, so quick edits do not undo each other.
    *  Resolves to a message when the server refuses the change; the desk then stays as it was. */
-  const commit = useCallback<Commit>((edit, what) => {
+  const commit = useCallback<Commit>((edit, what, showOn) => {
     waiting.current++;
     setBusy(true);
     const done = line.current.then(async () => {
@@ -71,7 +71,7 @@ export function App() {
         const old = latest.current!;
         const desk = await edit(old.desk);
         const review = await call<Review>("/api/review", desk);
-        setChange({ what, before: old.desk, items: changes(old.review, review, desk), at: location.hash });
+        setChange({ what, before: old.desk, items: changes(old.review, review, desk), at: showOn ?? (location.hash || "#/") });
         setState((latest.current = { desk, review }));
         return null;
       } catch (e) {
@@ -81,11 +81,13 @@ export function App() {
     line.current = done;
     return done;
   }, []);
-  /** For buttons: the answer appears at the top of the page, so go there. */
-  const act = async (edit: Parameters<Commit>[0], what: string) => {
-    setNotice(await commit(edit, what));
-    window.scrollTo(0, 0);
+  /** For controls without a place of their own for a refusal: it is shown at the top of the page, so go there. */
+  const run = async (edit: Parameters<Commit>[0], what: string) => {
+    const refused = await commit(edit, what);
+    setNotice(refused);
+    if (refused) window.scrollTo(0, 0);
   };
+  const act = async (edit: Parameters<Commit>[0], what: string) => { await run(edit, what); window.scrollTo(0, 0); };
 
   useEffect(() => {
     const title = hash.startsWith("#/q/") ? "Read a chart" : hash === "#/note" ? "Release note" : hash === "#/own" ? "Your own answers" : "The swap";
@@ -96,7 +98,7 @@ export function App() {
   if (!state) return <main><h1>Chart Model Swap Desk</h1><p>Comparing the answers…</p></main>;
 
   const { desk, review } = state;
-  const props = { desk, review, busy, commit };
+  const props = { desk, review, busy, commit, run };
   const id = hash.match(/^#\/q\/(.+)$/)?.[1];
   const tabs = [["#/", "The swap"], ["#/note", "Release note"], ["#/own", "Your own answers"]];
   let page = <Swap {...props} />;
@@ -113,9 +115,9 @@ export function App() {
       </nav>
       <main>
         {notice && <p className="error" role="alert">{notice}</p>}
-        {change && change.at === hash && <div className="change" role="status">
+        {change && change.at === (hash || "#/") && <div className="change" role="status">
           <div><b>{change.what}.</b> {change.items.length > 0 && <ul>{change.items.map((t) => <li key={t}>{t}</li>)}</ul>}</div>
-          <button disabled={busy} onClick={() => void act(() => change.before, "Undone")}>{change.what === "Undone" ? "Redo" : "Undo"}</button>
+          <button disabled={busy} onClick={once(() => void act(() => change.before, change.what === "Undone" ? "Done again" : "Undone"))}>{change.what === "Undone" ? "Redo" : "Undo"}</button>
           <button aria-label="Close this message" onClick={() => setChange(null)}>✕</button>
         </div>}
         {page}

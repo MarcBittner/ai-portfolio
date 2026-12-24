@@ -36,8 +36,11 @@ def telling_words(q: Question) -> list[dict]:
 
 
 def reason(q: Question, s: Settings, j, needed: int | None, waiting: str | None) -> str:
+    """The counts by model appear only with a verdict: before it they would tell the reader which model said what."""
     limit = f"{s.limit:g}"
     seen = f"Harmful misses: {j.harm_new} by the candidate alone, {j.harm_old} by the current model alone."
+    if j.unread == len(q.cases):
+        seen = "No chart needs reading."
     loose = j.unread + j.unclear
     if j.verdict == "switch":
         tail = f"At most {per_thousand(j.high)} more in 1,000 charts, under your limit of {limit}." if j.high > 0 else "The candidate misses fewer, even at the cautious end."
@@ -48,13 +51,15 @@ def reason(q: Question, s: Settings, j, needed: int | None, waiting: str | None)
         return f"{seen} If both were equally careful, a split like this or worse would come up {rare} times."
     if j.verdict == "open":
         if needed is None:
+            if (j.harm_new - j.harm_old) / q.charts < s.limit / 1000:
+                return f"{seen} That is so close to your limit of {limit} in 1,000 charts that reading more would hardly settle it."
             return f"{seen} At this rate the candidate adds {limit} or more in 1,000 charts, so more charts would not clear it."
         return f"{seen} It could still add {per_thousand(j.high)} in 1,000 charts, over your limit of {limit}. At the same rates it takes {needed:,} charts to clear it, not {q.charts:,}."
     if waiting is None:
-        return f"{seen} {count(j.unclear, 'note does', 'notes do')} not say, and the verdict depends on {'it' if j.unclear == 1 else 'them'}. Look in the full chart."
+        return f"{count(j.unclear, 'note does', 'notes do')} not say, and the verdict depends on {'it' if j.unclear == 1 else 'them'}. Look in the full chart."
     if loose == len(q.cases):
         return f"{count(loose, 'chart')} to judge at most. The other {q.charts - loose:,} got the same answer from both models."
-    return f"{seen} {count(j.unread, 'unread chart')} could still change the verdict."
+    return f"{len(q.cases) - j.unread} of {len(q.cases)} disagreements read. {count(j.unread, 'unread chart')} could still change the verdict."
 
 
 def hours_a_month(q: Question, s: Settings, j) -> list[int]:
@@ -111,11 +116,12 @@ def memo(desk: Desk, rows: list[dict], saves: float) -> str:
 
 def hours_text(low: float, high: float) -> str:
     def one(h: float) -> str:
-        return f"{abs(h):,} staff hours a month {'fewer' if h < 0 else 'more'}"
+        return f"{abs(h):,} {'fewer' if h < 0 else 'more'}" if h else "0"
 
     if low == high:
-        return one(low) if low else "the same staff time"
-    return f"between {one(low)} and {one(high)}"
+        return f"{one(low)} staff hours a month" if low else "the same staff time"
+    # "between 0 and 33 more", but "between 40 fewer and 0 more"
+    return f"between {one(low)} and {one(high) if high else '0 more'} staff hours a month"
 
 
 def test_set(desk: Desk) -> str:
@@ -127,10 +133,11 @@ def review(desk: Desk) -> dict:
     s = desk.settings
     rows = [look(q, s) for q in desk.questions]
     moved = sum(r["verdict"] == "switch" for r in rows)
-    saves = moved * s.volume / 1000 * (s.current_price - s.candidate_price)
+    each = s.volume / 1000 * (s.current_price - s.candidate_price)
+    saves = moved * each
     return {
         "questions": rows, "charts": max(q.charts for q in desk.questions), "answers": sum(q.charts for q in desk.questions),
         "disagreements": sum(r["disagreements"] for r in rows), "read": sum(r["read"] for r in rows),
         "routes": {r["id"]: "candidate" if r["verdict"] == "switch" else "current" for r in rows},
-        "saves": saves, "memo": memo(desk, rows, saves), "test_set": test_set(desk),
+        "saves": saves, "could_save": len(rows) * each, "memo": memo(desk, rows, saves), "test_set": test_set(desk),
     }

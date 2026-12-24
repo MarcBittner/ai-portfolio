@@ -48,6 +48,7 @@ textarea { resize: vertical; font: 13px/1.5 ui-monospace, Menlo, Consolas, monos
 .check { display: flex; align-items: center; gap: 8px; align-self: end; min-height: 40px; } .check input { width: 20px; min-height: 20px; }
 aside h2:not(:first-child) { margin-top: 18px; }
 details summary { cursor: pointer; padding: 8px 0; font-weight: 600; }
+.back { display: inline-block; padding: 8px 0; }
 .line { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 12px; }
 blockquote { margin: 0 0 6px; padding: 14px 16px; background: #f6f5fb; border-left: 4px solid var(--dark); border-radius: 0 8px 8px 0; font-size: 18px; line-height: 1.6; }
 mark { background: #ffe79a; color: inherit; border-radius: 3px; padding: 0 1px; }

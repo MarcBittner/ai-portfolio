@@ -2,8 +2,10 @@ import { useEffect, useState } from "react";
 import { head } from "./logic";
 import type { Desk, Look, Review } from "./types";
 
-export type Commit = (edit: (now: Desk) => Desk | Promise<Desk>, what: string) => Promise<string | null>;
-export interface PageProps { desk: Desk; review: Review; busy: boolean; commit: Commit }
+export type Commit = (edit: (now: Desk) => Desk | Promise<Desk>, what: string, showOn?: string) => Promise<string | null>;
+/** The second click of a double click would answer the next chart unseen, or take an undo back. */
+export const once = (act: () => void) => (e: { detail: number }) => { if (e.detail < 2) act(); };
+export interface PageProps { desk: Desk; review: Review; busy: boolean; commit: Commit; run: (...change: Parameters<Commit>) => Promise<void> }
 
 export function Badge({ look }: { look: Look }) {
   const kind = look.verdict ?? "none";

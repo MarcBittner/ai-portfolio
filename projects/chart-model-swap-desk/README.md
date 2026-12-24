@@ -37,7 +37,7 @@ The patients, notes, models, answers and prices are invented.
 
 ## How the AI is kept honest
 
-- **A clinician decides who was right.** Neither chart model is trusted, and no third model grades them. The reader does not see which model gave which answer until the verdict is fixed.
+- **A clinician decides who was right.** Neither chart model is trusted, and no third model grades them. The reader does not see which model gave which answer until the verdict is fixed. The page hides it, but the data in the browser holds it.
 - **A cheaper model must prove it is safe.** It moves only when the cautious end of the estimate is under your limit. "Not shown to be safe" is a verdict of its own, and it says how many charts would settle it if the rates hold.
 - **Stopping early does not bend the test.** Reading stops when each way the unread charts could turn out gives the same verdict. A later change of the limit can open it again.
 - **A language model may only point.** If one is connected, it marks sentences to look at first. Code drops a quote that is not in the note word for word. Without a model, a fixed word list marks the note, and the page says so.

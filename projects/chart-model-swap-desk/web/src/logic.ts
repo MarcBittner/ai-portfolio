@@ -8,16 +8,18 @@ export const HEADS = {
 };
 export const head = (l: Look) => HEADS[l.verdict ?? "none"];
 
-/** The note cut at the marks, so that it can be shown without building HTML from text. */
-export function pieces(text: string, spans: [number, number][]): { text: string; marked: boolean }[] {
+/** The note cut at the marks, so that it can be shown without building HTML from text.
+ *  The server counts whole characters, so an emoji is one here too. */
+export function pieces(note: string, spans: [number, number][]): { text: string; marked: boolean }[] {
+  const letters = Array.from(note), cut = (a: number, b?: number) => letters.slice(a, b).join("");
   const out = [];
   let at = 0;
   for (const [a, b] of spans) {
-    if (a > at) out.push({ text: text.slice(at, a), marked: false });
-    out.push({ text: text.slice(a, b), marked: true });
+    if (a > at) out.push({ text: cut(at, a), marked: false });
+    out.push({ text: cut(a, b), marked: true });
     at = b;
   }
-  if (at < text.length) out.push({ text: text.slice(at), marked: false });
+  if (at < letters.length) out.push({ text: cut(at), marked: false });
   return out;
 }
 

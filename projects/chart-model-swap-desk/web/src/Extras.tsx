@@ -44,7 +44,7 @@ export function Own({ busy, commit }: { busy: boolean; commit: Commit }) {
         }} /></label>
         {problem && <p className="error" role="alert">{problem}</p>}
         <div className="buttons"><button className="primary" disabled={busy} onClick={async () => {
-          const failed = await commit((now) => call<Desk>("/api/from-table", { table: text, settings: now.settings }), "Your answers are on the desk");
+          const failed = await commit((now) => call<Desk>("/api/from-table", { table: text, settings: now.settings }), "Your answers are on the desk", "#/");
           setProblem(failed);
           if (!failed) location.hash = "#/";
         }}>Compare these answers</button></div>

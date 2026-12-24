@@ -9,6 +9,11 @@ test("marks cut the note without losing a letter", () => {
   expect(pieces("abc", [])).toEqual([{ text: "abc", marked: false }]);
 });
 
+test("marks count characters as the server does, also after an emoji", () => {
+  // The server counts "😀" as one character, a JavaScript string as two.
+  expect(pieces("😀 lives alone", [[8, 13]]).filter((x) => x.marked).map((x) => x.text)).toEqual(["alone"]);
+});
+
 test("who was right, and what the mistake costs", () => {
   const q = { harmful: "yes" } as Question;
   const c = { current: "no", candidate: "yes", answer: "no" } as Case;
