@@ -21,7 +21,7 @@ type Release struct {
 }
 
 var Target = Release{
-	Version: "4.8", MinFrom: "4.7", KubeMin: 28, KubeMax: 31, MemoryNeedGi: 24,
+	Version: "4.8", MinFrom: "4.7", KubeMin: 33, KubeMax: 35, MemoryNeedGi: 24,
 	Images: []string{"api:4.8", "web:4.8", "scheduler:4.8", "migrator:4.8", "dispatcher:4.8", "artifacts:4.8", "otel-collector:0.104"},
 }
 
@@ -82,7 +82,7 @@ func ParseValues(text string) (Values, error) {
 	d := yaml.NewDecoder(bytes.NewReader([]byte(text)))
 	d.KnownFields(true)
 	if err := d.Decode(&v); err != nil && !errors.Is(err, io.EOF) {
-		return v, fmt.Errorf("values file: %w", err)
+		return v, plainError(err, "values file", "global: or persistence:")
 	}
 	return v, nil
 }

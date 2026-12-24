@@ -72,7 +72,7 @@ func Cases() []Case {
 			Fail(in, "dispatcher", "ImagePullBackOff", "failed to pull: manifest unknown")
 		}},
 		{"failure no check covers", []string{"scheduler/"}, "blocked", func(in *Install) {
-			Fail(in, "scheduler", "OOMKilled", "exceeded memory limit")
+			Fail(in, "scheduler", "CrashLoopBackOff", "exit code 139")
 		}},
 		{"misleading log, healthy cluster", []string{"artifacts/"}, "blocked", func(in *Install) {
 			Fail(in, "artifacts", "CrashLoopBackOff", "x509: certificate has expired")

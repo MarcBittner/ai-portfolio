@@ -18,9 +18,12 @@ import (
 var static embed.FS
 
 const system = "You write for the operator of a self-hosted CI server whose upgrade failed. In at most three short sentences, " +
-	"say what to fix first and why. Use only the facts given. Do not add numbers that are not in the facts."
+	"say what to fix first and why. Use only the facts given. Do not add numbers, risks or consequences that are not in the facts."
 
 var numbers = regexp.MustCompile(`\d+`)
+
+// risks are the claims a small model likes to add to an upgrade note; each must already be in the facts.
+var risks = regexp.MustCompile(`(?i)leak|breach|attack|expos|compromis|vulnerab|malicious|corrupt|data loss`)
 
 func grounded(reply, facts string) bool {
 	if strings.TrimSpace(reply) == "" || len(reply) > 600 {
@@ -35,18 +38,43 @@ func grounded(reply, facts string) bool {
 			return false
 		}
 	}
+	for _, w := range risks.FindAllString(reply, -1) {
+		if !strings.Contains(strings.ToLower(facts), strings.ToLower(w)) {
+			return false
+		}
+	}
 	return true
 }
 
-func facts(r preflight.Report) (string, string) {
-	if len(r.Causes) == 0 {
-		return "Status: " + r.Status + ". No workload is failing.", "No workload is failing. Preflight status: " + r.Status + "."
+// facts returns what the model may use, the steps every note opens with, and the note to show without a model.
+func facts(r preflight.Report) (all, before, template string) {
+	var first, known, unknown []string
+	for _, f := range r.Before {
+		first = append(first, strings.TrimSuffix(f.Action, ".")+" ("+f.Title+").")
 	}
-	var lines []string
 	for _, c := range r.Causes {
-		lines = append(lines, c.Component+": "+c.Title+". Next step: "+c.Action)
+		line := c.Component + ": " + c.Title + ". Next step: " + c.Action
+		if c.Code == "" {
+			unknown = append(unknown, line)
+		} else {
+			known = append(known, line)
+		}
 	}
-	return "Status: " + r.Status + ". Root causes: " + strings.Join(lines, " | "), "Start with " + lines[0]
+	all = "Status: " + r.Status + "."
+	if len(first) > 0 {
+		before = "Before you start: " + strings.Join(first, " ") + " "
+		all += " " + strings.TrimSpace(before)
+	}
+	if len(known) > 0 {
+		all += " Root causes: " + strings.Join(known, " | ")
+	}
+	if len(unknown) > 0 {
+		all += " Unexplained failures: " + strings.Join(unknown, " | ")
+	}
+	if lines := append(known, unknown...); len(lines) > 0 {
+		return all, before, "Start with " + lines[0]
+	}
+	return all + " No workload is failing.", before, "No workload is failing. Preflight status: " + r.Status + "."
 }
 
 type Note struct {
@@ -56,15 +84,15 @@ type Note struct {
 }
 
 func note(ctx context.Context, chat llm.Chat, visitor string, r preflight.Report) Note {
-	f, template := facts(r)
+	f, before, template := facts(r)
 	reply, err := chat(ctx, visitor, system, f, 90)
 	if err != nil {
-		return Note{template, "offline", "built-in answer: " + err.Error()}
+		return Note{before + template, "offline", "built-in answer: " + err.Error()}
 	}
 	if !grounded(reply.Text, f) {
-		return Note{template, "offline", "built-in answer: the model reply stated something outside the computed facts"}
+		return Note{before + template, "offline", "built-in answer: the model reply stated something outside the computed facts"}
 	}
-	return Note{strings.TrimSpace(reply.Text), reply.Tier, reply.Label}
+	return Note{before + strings.TrimSpace(reply.Text), reply.Tier, reply.Label}
 }
 
 func send(w http.ResponseWriter, code int, v any) {

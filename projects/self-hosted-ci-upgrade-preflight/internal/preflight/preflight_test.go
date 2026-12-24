@@ -111,3 +111,74 @@ func TestReleaseGate(t *testing.T) {
 		t.Fatal(failed, err, good)
 	}
 }
+
+func TestSupportedKubernetesWindow(t *testing.T) {
+	for minor, want := range map[int]bool{30: false, 32: false, 33: true, 34: true, 35: true, 36: false} {
+		in := Baseline()
+		in.Cluster.KubeMinor = minor
+		r, err := Run(in, in.Values)
+		if err != nil {
+			t.Fatal(err)
+		}
+		for _, c := range r.Checks {
+			if c.Code == "KUBE_VERSION" && c.OK != want {
+				t.Errorf("1.%d: %+v", minor, c)
+			}
+		}
+	}
+}
+
+func TestTelemetryAddressMustEndInsideTheAirGap(t *testing.T) {
+	for addr, inside := range map[string]bool{
+		"https://a.internal.example.com:4317":           false,
+		"https://ingest.example.com/x.internal":         false,
+		"https://x.svc@ingest.example.com:4317":         false,
+		"otel.svc.example.com:4317":                     false,
+		"http://[broken":                                false,
+		"https://otel.corp.internal:4317":               true,
+		"http://otel.observability.svc:4317":            true,
+		"otel.observability.svc:4317":                   true,
+		"http://otel.observability.svc.cluster.local/v": true,
+		"": true,
+	} {
+		in := Baseline()
+		r, err := Run(in, strings.Replace(in.Values, "http://otel-collector.observability.svc:4317", `"`+addr+`"`, 1))
+		if err != nil {
+			t.Fatal(err)
+		}
+		if ok := len(r.Findings) == 0; ok != inside {
+			t.Errorf("%q: passed=%v, want %v", addr, ok, inside)
+		}
+	}
+}
+
+func TestInputErrorsArePlain(t *testing.T) {
+	values := func(s string) error { _, err := ParseValues(s); return err }
+	gate := func(s string) error { _, err := ReleaseGate(s); return err }
+	for _, c := range []struct {
+		parse       func(string) error
+		input, want string
+	}{
+		{values, "hello", "Line 1: expected settings such as global: or persistence:"},
+		{gate, "hello", "Line 1: expected settings such as name: or images:"},
+		{gate, "", "The manifest is empty"},
+		{gate, "name: x\nfoo: 1", `Line 2: "foo" is not a setting`},
+		{values, "global:\n  foo: 1", `Line 2: "foo" is not a setting`},
+		{values, "global: 7", "Line 1: expected nested settings"},
+		{values, "securityContext:\n  runAsNonRoot: maybe", "Line 2: expected true or false"},
+		{gate, "memoryRequestMi: lots", "Line 1: expected a whole number"},
+		{gate, "images: x", "Line 1: expected a list"},
+		{values, "global: [", "not valid YAML"},
+	} {
+		err := c.parse(c.input)
+		if err == nil || !strings.Contains(err.Error(), c.want) {
+			t.Errorf("%q: got %v, want %q", c.input, err, c.want)
+			continue
+		}
+		for _, leak := range []string{"unmarshal", "preflight.", "!!", "EOF", "struct"} {
+			if strings.Contains(err.Error(), leak) {
+				t.Errorf("%q: shows program text: %v", c.input, err)
+			}
+		}
+	}
+}

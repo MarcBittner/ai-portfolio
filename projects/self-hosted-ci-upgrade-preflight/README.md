@@ -1,45 +1,91 @@
-# self-hosted-ci-upgrade-preflight
+# Self-hosted CI Upgrade Preflight
 
-[![CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![Live demo](https://img.shields.io/badge/live-demo-2ea44f)](https://self-hosted-ci-upgrade-preflight.demo.tanglement.ai)
+[![projects CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![License: Proprietary](https://img.shields.io/badge/license-proprietary-red.svg)](https://github.com/MarcBittner/ai-portfolio/blob/main/LICENSE)
+[![Go 1.22](https://img.shields.io/badge/Go-1.22-00ADD8?logo=go&logoColor=white)](https://go.dev/)
 
-![upgrade screen](docs/screenshot.png)
+Some companies run their build server inside their own network, where the vendor cannot log in
+and look. This app checks an upgrade before it starts. When one has already failed, it separates
+the few real causes from everything that is red only because something else broke.
 
-When you ship a CI server that customers install in their own Kubernetes, you cannot log in and look. This tool checks an upgrade before it starts, and when a rollout has already failed it separates the root causes from the pods that are only red because something upstream is. It proposes a Helm values fix where one exists, says what needs a person where it does not, and builds a support bundle with credentials masked. Written in Go.
+**Live demo: [self-hosted-ci-upgrade-preflight.demo.tanglement.ai](https://self-hosted-ci-upgrade-preflight.demo.tanglement.ai)**
 
-**Live:** https://self-hosted-ci-upgrade-preflight.demo.tanglement.ai. All clusters are invented.
+All clusters, logs and services are invented.
 
-## Try it in three minutes
+![A failed upgrade: seven red workloads, three root causes](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/self-hosted-ci-upgrade-preflight/docs/screenshot.png)
 
-1. The page opens on a **regulated bank, failed upgrade**: air-gapped, seven workloads in trouble. The tool names three root causes. The upgrade skipped a required release, which explains the migration, the API, the web app, the scheduler and the dispatcher. The artifact service does not trust the bank's own certificate authority. Telemetry is pointed outside the air gap.
-2. Press **Load the fixed values**, then **Check these values**. The two configuration problems clear. The upgrade path and a stale database backup remain: no values change can fix those.
-3. Choose **Unfamiliar cluster shape**: a storage class that does not exist and one image that never reached the internal mirror.
-4. Choose **Every check passes, still failing**. A pod is out of memory and nothing recorded about the cluster explains it. The tool says so and asks for the support bundle instead of guessing.
-5. Open **Ship a service into the bundle**: a product team's new service is blocked for four reasons that would only have shown up at a customer. **Load the fixed manifest** to see it pass.
+## Try it
 
-## Why it is built this way
+1. The page opens on **Regulated bank, failed upgrade**. Seven workloads are red. The left panel says to take a database backup first, then names three root causes with the log line and the next step for each.
+2. Under **Helm values**, press **Load the fixed values**, then **Check these values**. The answer lists what was cleared and what still needs a person. The check table moves from 5 to 7 of 9.
+3. Choose **Every check passes, still failing**. The top line reads "0 root causes, 1 unexplained". The app does not guess. It asks for the support bundle, which you can open at the bottom of the page.
+4. Open **Ship a service into the bundle** and press **Run release gate**. Four of six checks fail. Press **Load the fixed manifest** and all six pass.
 
-- Operators need the first thing to fix, not a list of everything that is red. Workloads form a dependency graph: a failure explained only by something upstream is listed as a symptom of it.
-- A log line is not enough. A cause is named only when the log and a failed check on the cluster agree.
-- The release gate moves customer failures to the vendor's pull request: images missing from the offline bundle, calls out to the internet, migrations that break a rollback.
-- Code decides, the model narrates. The model writes the operator note from computed facts, and its reply is dropped if it states a number that is not in them. The demo works with no model at all.
+## Screens
+
+| Screen | What it does |
+|---|---|
+| Preflight an upgrade | Four sample clusters: root causes, nine checks, the reported rollout, a Helm values editor, an operator note and a support bundle |
+| Ship a service into the bundle | Checks a product team's service for things that only break at a customer |
+| Eval | Runs thirteen known faults and shows the expected and actual answer for each |
+
+**Reset sample data** puts every screen back to its starting text.
+
+## How the AI is kept honest
+
+- **Code decides, the model only writes.** The checks and root causes come from Go code. **Write it with the model** sends those facts to a model and asks for a short note.
+- **Safety steps do not depend on the model.** Failed checks that no broken workload points to, such as an old backup, are put at the top of the note by code.
+- **Unsupported replies are dropped.** A reply is replaced by the built-in note if it has a number that is not in the facts, or a risk word such as "leak" or "breach" that is not there.
+- **A cause needs two kinds of evidence.** The log must match a pattern, and the matching check on the cluster must have failed. Otherwise the failure stays unexplained.
+- **It works without a model.** The built-in note appears, and the page says why.
+
+![Values checked again: what was cleared and what still needs a person](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/self-hosted-ci-upgrade-preflight/docs/detail.png)
+
+## Architecture
+
+```mermaid
+flowchart LR
+  B[Browser page] -->|cluster and values| S[Go HTTP server]
+  B -->|service manifest| G[Release gate]
+  S --> C[Nine checks]
+  D[Sample clusters in code] --> C
+  C --> R[Root cause analysis]
+  R --> P[Report and support bundle]
+  R -->|facts| M[Model gateway, optional]
+  M --> V[Number and risk word guard]
+  V --> N[Operator note]
+```
+
+## Stack
+
+| Layer | Choice |
+|---|---|
+| Server | Go standard library `net/http`, one binary |
+| Page | One HTML file with plain JavaScript, embedded in the binary |
+| Input files | YAML, read with `gopkg.in/yaml.v3` |
+| AI | Any OpenAI-compatible gateway, optional |
+| Tests | Go tests and the thirteen-case eval |
 
 ## Run it
 
+Needs Go 1.22 or newer. No account or key.
+
 ```bash
 cd projects/self-hosted-ci-upgrade-preflight
-go run ./cmd/preflight          # open http://127.0.0.1:8080
 go test -race ./...
-go run ./cmd/preflight eval     # exit 1 if any case is wrong
+go run ./cmd/preflight eval     # exits 1 if any case is wrong
+go run ./cmd/preflight          # open http://127.0.0.1:8080
 ```
 
-Set `LLM_GATEWAY_URL` to an OpenAI-compatible gateway to get model-written notes.
+Set `LLM_GATEWAY_URL` to get notes written by a model. Set `PORT` to change the port.
 
 ## Technical details
 
-- **Checks** (`internal/preflight/checks.go`): upgrade path (a required stop release), Kubernetes version window, images present in the private mirror, private certificate authority trusted, storage class exists, restricted pod security, memory headroom for a rolling upgrade, database backup age, OTLP endpoint reachable inside an air gap. A check with a configuration answer carries the Helm values that clear it; the fixed file is parsed and checked again.
-- **Root cause** (`rootcause.go`): a static dependency graph of eight workloads. A failed workload is a root when it has no failed ancestor or its own log matches a failed check; other failed descendants are listed under the root. A root gets a cause only when its log matches the signature of a failed check on that component, or of a cluster-wide fault.
-- **Release gate** (`gate.go`): a YAML service manifest checked for offline bundle completeness, outbound calls, a memory request, non-root, OpenTelemetry and backward-compatible migrations.
-- **Eval** (`eval.go`): thirteen cases, each a fault injected by hand into a healthy install with the expected root cause and status written first, including a healthy control, two faults at once and two failures the tool must leave unexplained. A test confirms a wrong answer key fails. The faults are the author's, so this checks the logic, not coverage of real clusters.
-- **Model** (`internal/llm`, `internal/server`): one 90-token call to `{LLM_GATEWAY_URL}/v1/chat/completions`; error, offline tier or an ungrounded reply shows the built-in note, labelled.
-- **Limits.** There is no live cluster and no real `helm`: cluster facts and pod states are synthetic input. A real version would collect them with a read-only in-cluster job.
-- **Hosting.** One static Go binary in a distroless image, 96 MB limit, no database.
+- **Privacy:** the server stores nothing. Your edits stay in your browser page and are sent only to be checked. The note uses the sample cluster, never your edited text. Passwords, tokens and secrets are masked in the support bundle.
+- **Checks:** upgrade path, Kubernetes version, images in the private mirror, object store certificate, storage class, pod security, free memory, backup age and telemetry address. See `internal/preflight/checks.go`.
+- **Root causes:** `rootcause.go` holds a fixed map of which of eight workloads waits for which. A failed workload is a root if its log matches a failed check, or if nothing it waits for is failing.
+- **Input limits:** a values file or manifest can be up to 8,000 bytes. Errors name the line.
+- **Data:** the clusters are written in `samples.go`. A real version would collect these facts with a read-only job inside the customer's cluster.
+- **Tests:** the eval injects faults into a healthy install, with the answer written first. Two cases must stay unexplained. This checks the logic, not coverage of real clusters.
+- **Not included:** no live cluster and no real `helm` run. Editing values does not roll anything out, so the root cause panel keeps showing the recorded failure.

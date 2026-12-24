@@ -2,7 +2,9 @@ package preflight
 
 import (
 	"bytes"
+	"errors"
 	"fmt"
+	"io"
 	"strings"
 
 	"gopkg.in/yaml.v3"
@@ -37,8 +39,10 @@ func ReleaseGate(text string) (Gate, error) {
 	var s Service
 	d := yaml.NewDecoder(bytes.NewReader([]byte(text)))
 	d.KnownFields(true)
-	if err := d.Decode(&s); err != nil {
-		return Gate{}, fmt.Errorf("manifest: %w", err)
+	if err := d.Decode(&s); errors.Is(err, io.EOF) {
+		return Gate{}, errors.New("The manifest is empty")
+	} else if err != nil {
+		return Gate{}, plainError(err, "manifest", "name: or images:")
 	}
 	if s.Name == "" || len(s.Images) == 0 {
 		return Gate{}, fmt.Errorf("manifest needs a name and at least one image")

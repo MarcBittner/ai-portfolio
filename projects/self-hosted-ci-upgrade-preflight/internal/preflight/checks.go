@@ -2,6 +2,7 @@ package preflight
 
 import (
 	"fmt"
+	"net/url"
 	"slices"
 	"strconv"
 	"strings"
@@ -38,6 +39,19 @@ func minor(v string) int {
 	_, m, _ := strings.Cut(v, ".")
 	n, _ := strconv.Atoi(m)
 	return n
+}
+
+// insideAirGap reports whether an OTLP address, with or without a scheme, names a host in the customer's own network.
+func insideAirGap(addr string) bool {
+	if !strings.Contains(addr, "://") {
+		addr = "//" + addr
+	}
+	u, err := url.Parse(addr)
+	if err != nil {
+		return false
+	}
+	host := strings.ToLower(strings.TrimSuffix(u.Hostname(), "."))
+	return slices.ContainsFunc([]string{".internal", ".svc", ".svc.cluster.local"}, func(end string) bool { return strings.HasSuffix(host, end) })
 }
 
 // Preflight runs every check against what is known before anything is applied.
@@ -134,7 +148,7 @@ func Preflight(in Install, v Values) ([]Check, []Finding) {
 	add("DB_BACKUP", "Database backup", "a recent backup exists, or this is a first install", f)
 
 	f = nil
-	if e := v.Telemetry.OTLPEndpoint; c.AirGapped && e != "" && !strings.Contains(e, ".internal") && !strings.Contains(e, ".svc") {
+	if e := v.Telemetry.OTLPEndpoint; c.AirGapped && e != "" && !insideAirGap(e) {
 		f = &Finding{Component: "otel-collector", Owner: config, Title: "Telemetry is sent to an address outside the air gap",
 			Evidence: []string{"telemetry.otlpEndpoint: " + e, "the cluster has no route out"},
 			Action:   "Send OTLP to the collector the customer already runs.", Set: map[string]any{"telemetry.otlpEndpoint": "http://otel-collector.observability.svc:4317"}}
