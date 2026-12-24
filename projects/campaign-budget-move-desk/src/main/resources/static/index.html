@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Budget move desk</title>
-<meta name="description" content="Move money between ad channels without billing the same budget twice.">
+<meta name="description" content="Shows how much of an ad budget is safe to move between channels now, and how much has to wait.">
 <link rel="icon" href="icon.svg">
 <link rel="stylesheet" href="style.css">
 <script src="app.js" defer></script>
@@ -13,7 +13,7 @@
 <header><div class="wrap bar"><b>Budget move desk</b><span>Demo. The campaign, the channels and the amounts are invented.</span></div></header>
 <main class="wrap">
   <h1>Can this money be moved yet?</h1>
-  <p class="lead">For the team that runs one ad budget across several outside ad systems. You lower one channel to raise another, and the first request times out. Raise the other one now, and both can spend the same money.</p>
+  <p class="lead">For the team that runs one ad budget across several outside ad systems. When you move money and a request goes unanswered, both channels may spend it. This desk raises a channel only with money no other channel can still spend. Press <b>Plan the move</b> to see it.</p>
   <div id="notice" role="status"></div>
   <section id="step" class="panel step" aria-labelledby="step-title"></section>
   <section class="panel" aria-labelledby="chart-title">
@@ -31,7 +31,7 @@
   <h2 class="try">Try your own</h2>
   <details class="panel" id="paste">
     <summary>Paste a spend report</summary>
-    <p>One line for each event: event id, time, amount in zł. An event that arrives twice is booked once. A correction is a new event with a minus.</p>
+    <p>One line for each event: event id, time, amount in zł. An event that arrives twice is booked once. A correction is a new event with a minus. It lowers the booked spend, but frees no money to move.</p>
     <form>
       <label>Channel <select name="channel"></select></label>
       <label>Report <textarea name="text" rows="5" spellcheck="false">90001, 11:41, 12.50
@@ -54,7 +54,7 @@
   </details>
   <details class="panel" id="burst">
     <summary>Test a burst of spend events</summary>
-    <p>The server invents spend events, repeats each one three times in mixed order, and books them from four threads at once. The total has to be exact.</p>
+    <p>The server invents spend events, delivers each one three times in mixed order, and books them from four threads at once. The total has to be exact.</p>
     <form>
       <label class="short">Events <input name="events" type="number" min="1" max="200000" step="1" value="100000" required></label>
       <button>Run the burst</button>
@@ -63,7 +63,7 @@
   </details>
 </main>
 <footer class="wrap">
-  <p><button id="reset" class="plain">Reset sample data</button> This clears your day and starts the sample again at 12:00.</p>
+  <p><button id="reset" class="plain">Reset sample data</button><br>This clears your day and starts the sample again at 12:00.</p>
   <p>The four ad systems are simulated on this server. Your day is kept in memory for this browser only and is gone after a restart. There is no sign-in, so please do not enter real figures.</p>
 </footer>
 <noscript><p class="wrap">This page needs JavaScript.</p></noscript>

@@ -145,6 +145,59 @@ class DayTest {
         assertThat(day.log).anyMatch(l -> l.text().contains("another amount"));
     }
 
+    @Test
+    void aCreditDoesNotFreeMoneyThatWasAlreadyBilled() {
+        long before = channel(SEARCH).ledger.total();
+        day.paste(SEARCH, "9001, 11:00, -1500");
+        assertThat(channel(SEARCH).ledger.total()).isEqualTo(before - 1_500_00);
+        assertThatThrownBy(() -> day.plan(SEARCH, MARKETPLACE, 3_000_00)).isInstanceOf(Refused.class).hasMessageContaining("already spent");
+    }
+
+    @Test
+    void aDayThatIsOverItsBudgetRaisesNothing() {
+        day.paste(MARKETPLACE, "9001, 11:00, 6000");
+        assertThat(day.worstCase()).isGreaterThan(day.budget);
+        Day.Plan p = day.plan(SEARCH, MARKETPLACE, 1_500_00);
+        assertThat(p.raiseNow()).isZero();
+        assertThat(p.raiseLater()).isZero();
+        day.start(SEARCH, MARKETPLACE, 1_500_00, NONE);
+        day.untilMoved();
+        assertThat(channel(MARKETPLACE).confirmedCap()).isEqualTo(4_000_00);
+    }
+
+    /** What a person pastes may be wrong. It may hold money back, but it may not make the channels bill more. */
+    @Test
+    void noPastedReportMakesTheBillExceedTheBudget() {
+        for (int seed = 0; seed < 400; seed++) {
+            SplittableRandom r = new SplittableRandom(seed);
+            Day d = new Day(10_000_00, List.of(new ChannelSetup("A", 5_000_00, 8_00, r.nextInt(1, 90), 0), new ChannelSetup("B", 4_500_00, 8_00, r.nextInt(1, 90), 10)));
+            for (int i = 0; d.now() < Day.END; i++) {
+                int c = r.nextInt(2);
+                d.paste(c, (r.nextBoolean() ? 9_000 + i : (c + 1) * 1_000_000 + d.now() - 1) + ", 11:00, " + (r.nextInt(-4000, 2000) + 0.5));
+                try {
+                    d.start(c, 1 - c, r.nextLong(1, 4_000_00), AdSystem.Fault.values()[r.nextInt(4)]);
+                } catch (Refused e) {
+                    d.pass(r.nextInt(1, 60));
+                }
+            }
+            assertThat(d.billed()).as("seed %d", seed).isLessThanOrEqualTo(d.budget);
+        }
+    }
+
+    @Test
+    void refusedLinesAreAllCountedThoughOnlyTwentyAreListed() {
+        Day.Pasted p = day.paste(SEARCH, "nonsense\n".repeat(35));
+        assertThat(p.refused()).isEqualTo(35);
+        assertThat(p.problems()).hasSize(20);
+    }
+
+    @Test
+    void aDayTakesALimitedNumberOfPastedLines() {
+        String full = "1, 11:00, 1\n".repeat(2_000);
+        for (int i = 0; i < 5; i++) day.paste(SEARCH, full);
+        assertThatThrownBy(() -> day.paste(SEARCH, "2, 11:00, 1")).isInstanceOf(Refused.class).hasMessageContaining("10,000 lines");
+    }
+
     /** The promise of the demo, tried on days nobody chose: whatever gets lost, the bill stays within the budget. */
     @Test
     void noMixOfFaultsBillsMoreThanTheBudget() {

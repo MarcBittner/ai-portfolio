@@ -9,7 +9,10 @@ final class Money {
     private Money() {}
 
     static long parse(String text, String name, boolean negativeAllowed) {
-        String t = text == null ? "" : text.replaceAll("[\\s\\u00a0,]", "").replaceFirst("(?i)(zł|pln)$", "");
+        String t = text == null ? "" : text.replaceAll("[\\s\\u00a0\\u202f]", "").replaceFirst("(?i)(zł|pln)$", "");
+        // 1,500 is a thousand and a half; 1500,50 is the Polish way to write 1500.50.
+        if (t.matches("-?\\d+(,\\d{3})+(\\.\\d*)?")) t = t.replace(",", "");
+        else if (t.matches("-?\\d+,\\d{1,2}")) t = t.replace(',', '.');
         if (!t.matches("-?\\d{1,9}(\\.\\d{1,2})?")) {
             throw new Refused(name + " needs an amount in zł, for example 1500 or 1500.50.");
         }

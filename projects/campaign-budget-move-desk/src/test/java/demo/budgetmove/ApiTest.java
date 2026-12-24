@@ -85,6 +85,11 @@ class ApiTest {
     }
 
     @Test
+    void aWrongAddressLeadsBackToTheDesk() throws Exception {
+        http.perform(get("/error/4xx.html")).andExpect(status().isOk()).andExpect(content().string(containsString("href=\"/\"")));
+    }
+
+    @Test
     void healthAndPage() throws Exception {
         http.perform(get("/health")).andExpect(status().isOk()).andExpect(jsonPath("$.status").value("ok"));
         http.perform(get("/index.html")).andExpect(content().string(containsString("Reset sample data")));

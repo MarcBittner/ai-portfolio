@@ -1,8 +1,12 @@
 'use strict';
 
 const $ = (q, el = document) => el.querySelector(q);
-let room = localStorage.getItem('room');
-if (!room) localStorage.setItem('room', room = Array.from(crypto.getRandomValues(new Uint8Array(16)), b => b.toString(16).padStart(2, '0')).join(''));
+let room = null;
+try { room = localStorage.getItem('room'); } catch { /* storage is blocked: the day lasts until the page is closed */ }
+if (!room) {
+  room = Array.from(crypto.getRandomValues(new Uint8Array(16)), b => b.toString(16).padStart(2, '0')).join('');
+  try { localStorage.setItem('room', room); } catch { /* as above */ }
+}
 
 let desk = null;
 let plan = null;
@@ -66,9 +70,7 @@ async function act(work, show = notice) {
     show(e.message);
     if (e.status === 409) {
       try {
-        const before = desk.dayId;
         desk = await call('/api/desk', null, 'GET');
-        if (before !== desk.dayId) fillForms();
         plan = null;
         draw();
       } catch { /* the message above already says what is wrong */ }
@@ -165,7 +167,7 @@ function drawForm(show) {
     el('label', {}, 'Move, zł', el('input', { name: 'amount', inputmode: 'decimal', value: draft.amount, required: true })),
     el('label', {}, 'From', el('select', { name: 'from' }, options(draft.from))),
     el('label', {}, 'To', el('select', { name: 'to' }, options(draft.to))),
-    el('label', { class: 'wide' }, 'What goes wrong while lowering', el('select', { name: 'fault' }, Object.entries(FAULTS).map(([k, v]) => el('option', { value: k, selected: k === draft.fault }, v))))),
+    el('label', { class: 'wide' }, 'Fault to simulate in the first request', el('select', { name: 'fault' }, Object.entries(FAULTS).map(([k, v]) => el('option', { value: k, selected: k === draft.fault }, v))))),
   el('div', { class: 'row' }, el('button', { class: plan ? 'plain' : null }, 'Plan the move'), !plan && toEnd(true)));
   show('', title(`It is ${desk.clock}. Move money between two channels.`), form, el('div', { id: 'plan' }, plan && planText()));
 }
@@ -191,9 +193,10 @@ function planText() {
 
 function drawEnd(show) {
   const e = desk.end;
+  const excess = e.billed - desk.budget;
   const over = e.shortcutTotal == null ? 0 : e.shortcutTotal - desk.budget;
   const apart = desk.channels.map((c, i) => ({ c, by: e.bills[i].ledger - e.bills[i].billed })).filter(x => x.by);
-  show('good', title(`The day is over. The channels billed ${zl(e.billed)} of ${zl(desk.budget)}.`),
+  show(excess > 0 ? 'warn' : 'good', title(`The day is over. The channels billed ${zl(e.billed)} of ${zl(desk.budget)}.`),
     e.shortcutTotal != null && el('p', {}, over > 0
       ? `Sending both changes at once would have billed ${zl(e.shortcutTotal)}. That is ${zl(over)} nobody had approved.`
       : `Sending both changes at once would have billed ${zl(e.shortcutTotal)}, so on this day the shortcut would have gone well.`),
@@ -242,6 +245,7 @@ function why(c) {
     if (!k.until) return k.confirmed ? null : `A cap of ${zl(k.cap)} was asked for at ${k.since}, without an answer.`;
     return c.waitsFor && k.cap > c.cap ? `The old cap of ${zl(k.cap)} counts until the reports reach ${k.until}.` : null;
   }).filter(Boolean);
+  if (c.worstCase > Math.max(...c.caps.map(k => k.worstCase))) parts.push('More spend was reported than its cap allows.');
   if (c.overrunPercent) parts.push(`May bill ${c.overrunPercent}% over its cap.`);
   return [...new Set(parts)].join(' ') || 'Its cap is confirmed.';
 }
@@ -257,12 +261,12 @@ function drawChannels() {
       const by = over ? desk.end.bills[i].ledger - desk.end.bills[i].billed : 0;
       return el('tr', { class: !over && (c.unanswered || c.waitsFor) ? 'waiting' : null },
         el('th', { scope: 'row' }, el('span', { class: 'swatch c' + i }), c.name),
-        el('td', { class: 'num' }, zl(c.cap)),
-        el('td', { class: 'num' }, zl(c.reported), el('br'), el('span', { class: 'soft' }, `until ${c.reportedThrough}`)),
-        el('td', { class: 'num' }, zl(last(c, i))),
+        el('td', { class: 'num', 'data-label': head[1] }, zl(c.cap)),
+        el('td', { class: 'num', 'data-label': head[2] }, el('span', {}, zl(c.reported), el('br'), el('span', { class: 'soft' }, `until ${c.reportedThrough}`))),
+        el('td', { class: 'num', 'data-label': head[3] }, zl(last(c, i))),
         el('td', { class: 'why' }, over ? (by ? `${zl(Math.abs(by))} ${by > 0 ? 'too much' : 'too little'} booked` : 'Equal') : why(c)));
     })),
-    el('tfoot', {}, el('tr', {}, el('th', { scope: 'row' }, 'Together'), el('td'), el('td', { class: 'num' }, sum(c => c.reported)), el('td', { class: 'num' }, sum(last)), el('td', { class: 'why' }, `Budget ${zl(desk.budget)}`)))));
+    el('tfoot', {}, el('tr', {}, el('th', { scope: 'row' }, 'Together'), el('td', { class: 'none' }), el('td', { class: 'num', 'data-label': head[2] }, sum(c => c.reported)), el('td', { class: 'num', 'data-label': head[3] }, sum(last)), el('td', { class: 'why' }, `Budget ${zl(desk.budget)}`)))));
 }
 
 function draw() {
@@ -278,10 +282,12 @@ function draw() {
 
 const SAMPLE = [['Marketplace', 4000, 240, 5, 0], ['Search', 3500, 138, 20, 10], ['Social', 1300, 54, 30, 0], ['Video', 600, 27, 60, 0]];
 
+const HEADS = ['Channel', 'Daily cap, zł', 'Spend per hour, zł', 'Reports are late by, min', 'May overrun its cap by, %'];
+
 function fillForms() {
   $('#setup [name=budget]').value = '10000';
   const labels = ['Channel', 'Daily cap', 'Spend per hour', 'Report delay', 'Overrun'];
-  $('#setup tbody').replaceChildren(...SAMPLE.map((row, r) => el('tr', {}, row.map((v, i) => el('td', {}, el('input', {
+  $('#setup tbody').replaceChildren(...SAMPLE.map((row, r) => el('tr', {}, row.map((v, i) => el('td', { 'data-label': HEADS[i] }, el('input', {
     'aria-label': `${labels[i]}, row ${r + 1}`, value: v, inputmode: i === 0 ? null : i < 3 ? 'decimal' : 'numeric', maxlength: i === 0 ? 30 : 14,
   }))))));
 }
@@ -301,7 +307,7 @@ onForm('#paste', async (f, answer) => {
   desk = view;
   plan = null;
   draw();
-  answer(el('p', {}, `${result.added} new, ${result.duplicates} already booked, ${result.problems.length} refused.`), el('ul', {}, result.problems.map(p => el('li', {}, p))));
+  answer(el('p', {}, `${result.added} new, ${result.duplicates} already booked, ${result.refused} refused.${result.refused > result.problems.length ? ` The first ${result.problems.length} are listed.` : ''}`), el('ul', {}, result.problems.map(p => el('li', {}, p))));
 });
 
 onForm('#setup', async (f) => {
@@ -321,7 +327,7 @@ onForm('#burst', async (f, answer) => {
   answer(el('p', {}, 'Running...'));
   const o = await call('/api/burst', { events: Number(f.get('events')) });
   const n = v => v.toLocaleString('en-US');
-  answer(el('p', {}, `${n(o.deliveries)} deliveries from ${o.threads} threads in ${n(o.millis)} ms. ${n(o.booked)} booked, ${n(o.duplicates)} recognised as repeats.`),
+  answer(el('p', {}, `${n(o.deliveries)} deliveries from ${o.threads} threads in ${n(o.millis)} ms. ${n(o.booked)} booked, ${n(o.duplicates)} were repeats.`),
     el('p', { class: o.total === o.expected ? 'good' : 'bad' }, `Booked ${zl(o.total)}. Expected ${zl(o.expected)}. ${o.total === o.expected ? 'Exact.' : 'These differ.'}`));
 });
 

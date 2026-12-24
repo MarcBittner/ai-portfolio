@@ -22,6 +22,7 @@ final class Channel {
     private AdSystem.Request open;
     private int askedAt;
     private long disputed;
+    private long credits;
 
     Channel(ChannelSetup setup) {
         this.setup = setup;
@@ -34,9 +35,21 @@ final class Channel {
      * been reported yet.
      */
     long worstCase() {
-        long most = ledger.total() + disputed;
+        long most = spent();
         for (Ceiling c : ceilings) most = Math.max(most, setup.worstCase(c.cap()));
         return most;
+    }
+
+    /**
+     * Spend that used up the cap. A credit lowers the booked spend, but the ad system measures its cap
+     * against what it served, so a credit never makes room for a move.
+     */
+    long spent() {
+        return ledger.total() + credits + disputed;
+    }
+
+    void credit(long amount) {
+        credits += amount;
     }
 
     /** The cap of the last confirmed answer. */

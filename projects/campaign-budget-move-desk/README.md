@@ -39,11 +39,11 @@ Under **Try your own** you can paste a spend report, enter your own budget and c
 
 ## Why it is built this way
 
-- **A timeout is not a no.** After a lost answer the desk keeps both caps, the old and the new, and counts the larger one.
-- **A yes is not enough.** Spend from before the change may still be on its way. The old cap counts until the reports of that channel pass the minute of the change.
-- **An old request cannot undo a newer one.** Each request has a rising number. A copy that arrives late has a lower number, and the ad system ignores it.
-- **An event is booked once.** Two threads with the same event meet at the same lock, which covers the check and the sum together.
-- **The promise is tried on days nobody chose.** A test runs 400 invented days with random channels and faults. In each one the bill stays within the budget.
+- **A timeout is not a no.** After a lost answer the desk keeps both caps, the old and the new, and counts the larger one. So it may hold back money that is free.
+- **A yes is not enough.** Spend from before the change may still be on its way. The old cap counts until the reports of that channel pass the minute of the change. This trusts the delay you state for the channel.
+- **An old request cannot undo a newer one.** Each request has a rising number. A copy that arrives late has a lower number, and the simulated ad system ignores it. A real one must do the same.
+- **An event is booked once.** Two threads with the same event meet at the same lock, which covers the check and the sum together. The list of events lasts one day, in memory.
+- **The promise is tried on days nobody chose.** A test runs 400 invented days with random channels and faults. In each one the bill stays within the budget. Another 400 add wrong pasted reports. The simulated ad systems keep to their stated overrun.
 
 ![The end of the day: this desk next to the shortcut](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/campaign-budget-move-desk/docs/detail.png)
 
@@ -76,7 +76,7 @@ gradle test
 gradle bootRun
 ```
 
-Then open port 8080 on your machine. With Docker:
+Then open port 8080. With Docker:
 
 ```bash
 docker build -t budget-move .
@@ -85,9 +85,9 @@ docker run --rm -p 8080:8080 -m 256m budget-move
 
 ## Technical details
 
-- **The rule:** a channel's worst case is the larger of its reported spend and the highest cap that may still count, plus its overrun. The worst cases together stay within the budget.
-- **Money** is a whole number of grosze. No amount is held as a floating point number.
+- **The rule:** a channel's worst case is the highest cap that may still count, plus its overrun, or its reported spend if that is larger. A raise is sent only while the worst cases together fit the budget.
+- **Money** is a whole number of grosze. The server holds no amount as a floating point number.
 - **Time** moves only when you press a button. An open request is sent again after five minutes on that clock.
-- **Late and wrong reports:** a correction is a new event with a minus. If a channel reports an event with another amount than the one booked, both count.
+- **Late and wrong reports:** a correction is a new event with a minus. It lowers the booked spend, but frees no money to move. If a channel reports an event with another amount than the one booked, both count.
 - **Not included:** connections to real ad systems, a sign-in, a database, and more than one campaign. The shortcut is a simulation of the same day with the same demand.
-- **Limits:** 100 visitors at a time, one burst at a time, 200 kB for a request. The day unused for longest is dropped first, and a restart drops them all.
+- **Limits:** 100 visitors at a time, one burst at a time, 200 kB for a request, 10,000 pasted lines for a day. The day unused for longest is dropped first, and a restart drops them all.

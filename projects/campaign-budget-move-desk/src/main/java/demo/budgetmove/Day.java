@@ -15,6 +15,7 @@ final class Day {
     static final int NOON = 12 * 60;
     static final int ASK_AGAIN_AFTER = 5;
     private static final int MAX_LOG = 60;
+    private static final int MAX_PASTED = 10_000;
 
     enum Step { UNKNOWN, WAITING_FOR_REPORT, RAISE_UNKNOWN, DONE }
 
@@ -52,6 +53,7 @@ final class Day {
     final List<Line> log = new ArrayList<>();
     private int now;
     private Move move;
+    private int pastedLines;
 
     Day(long budget, List<ChannelSetup> setups) {
         this.budget = budget;
@@ -101,6 +103,16 @@ final class Day {
         return Math.max(budget - worstCase(), 0);
     }
 
+    /** What this channel may bill at most, given the worst case of the others. */
+    private long room(Channel c) {
+        return budget - (worstCase() - c.worstCase());
+    }
+
+    /** The largest cap for this channel within that money. A channel that already spent more is not raised. */
+    private static long capWithin(Channel c, long money) {
+        return c.spent() > money ? c.confirmedCap() : Math.max(c.confirmedCap(), c.setup.capWithin(money));
+    }
+
     long billed() {
         long sum = 0;
         for (AdSystem s : systems) sum += s.billed();
@@ -122,18 +134,18 @@ final class Day {
         Channel a = channels.get(from);
         Channel b = channels.get(to);
         long lowerTo = a.confirmedCap() - amount;
-        if (a.setup.worstCase(Math.max(lowerTo, 0)) < a.ledger.total() || lowerTo < 0) {
+        if (a.setup.worstCase(Math.max(lowerTo, 0)) < a.spent() || lowerTo < 0) {
             throw new Refused("%s has already spent %s of its %s cap. It can give up %s at most."
-                    .formatted(a.setup.name(), Money.show(a.ledger.total()), Money.show(a.confirmedCap()), Money.show(canGiveUp(a))));
+                    .formatted(a.setup.name(), Money.show(a.spent()), Money.show(a.confirmedCap()), Money.show(canGiveUp(a))));
         }
         long raiseTo = b.confirmedCap() + amount;
-        long later = Math.min(raiseTo, b.setup.capWithin(b.worstCase() + free() + a.worstCase() - a.setup.worstCase(lowerTo)));
-        long soon = Math.clamp(b.setup.capWithin(b.worstCase() + free()), b.confirmedCap(), later);
+        long later = Math.min(raiseTo, capWithin(b, room(b) + a.worstCase() - a.setup.worstCase(lowerTo)));
+        long soon = Math.min(later, capWithin(b, room(b)));
         return new Plan(lowerTo, raiseTo, soon - b.confirmedCap(), later - soon, now + a.setup.reportLag());
     }
 
     private static long canGiveUp(Channel a) {
-        long lowest = a.ledger.total() <= 0 ? 0 : a.setup.capWithin(a.ledger.total() - 1) + 1;
+        long lowest = a.spent() <= 0 ? 0 : a.setup.capWithin(a.spent() - 1) + 1;
         return Math.max(a.confirmedCap() - lowest, 0);
     }
 
@@ -185,7 +197,7 @@ final class Day {
         Channel a = channels.get(move.from);
         Channel b = channels.get(move.to);
         if (b.open() != null) return;
-        long cap = Math.min(move.raiseTo, b.setup.capWithin(b.worstCase() + free()));
+        long cap = Math.min(move.raiseTo, capWithin(b, room(b)));
         if (cap > b.confirmedCap()) ask(move.to, cap);
         if (b.open() != null || a.open() != null || a.waitsForReport() >= 0) return;
         move.done = true;
@@ -255,15 +267,18 @@ final class Day {
 
     // Reports a person brings
 
-    record Pasted(int added, int duplicates, List<String> problems) {}
+    record Pasted(int added, int duplicates, int refused, List<String> problems) {}
 
     Pasted paste(int channel, String text) {
         String[] lines = text.strip().split("\\R");
         if (text.isBlank()) throw new Refused("Paste at least one line: event id, time, amount.");
         if (lines.length > 2000) throw new Refused("Paste at most 2,000 lines at a time.");
+        if (pastedLines + lines.length > MAX_PASTED) throw new Refused("A day takes at most 10,000 lines. Reset the sample data to start a new day.");
+        pastedLines += lines.length;
         Channel c = channels.get(channel);
         int added = 0;
         int duplicates = 0;
+        int refused = 0;
         List<String> problems = new ArrayList<>();
         for (int i = 0; i < lines.length; i++) {
             if (lines[i].isBlank()) continue;
@@ -274,18 +289,24 @@ final class Day {
                 if (!id.matches("\\d{1,18}")) throw new Refused("the event id has to be a number of up to 18 digits");
                 int minute = minute(p[1].strip());
                 if (minute >= now) throw new Refused(p[1].strip() + " is still to come, it is " + clock(now));
-                switch (c.ledger.add(Long.parseLong(id), Money.parse(p[2], "the amount", true))) {
-                    case NEW -> added++;
+                long amount = Money.parse(p[2], "the amount", true);
+                switch (c.ledger.add(Long.parseLong(id), amount)) {
+                    case NEW -> {
+                        added++;
+                        if (amount < 0) c.credit(-amount);
+                    }
                     case DUPLICATE -> duplicates++;
                     case CONFLICT -> throw new Refused("event " + id + " is already booked with another amount. Send a correction under its own id");
                 }
             } catch (Refused e) {
-                if (problems.size() < 20) problems.add("Line " + (i + 1) + ": " + e.getMessage());
+                refused++;
+                String why = e.getMessage();
+                if (problems.size() < 20) problems.add("Line " + (i + 1) + ": " + why + (why.endsWith(".") ? "" : "."));
             }
         }
-        say("Report for %s: %d new, %d already booked, %d refused.".formatted(name(channel), added, duplicates, problems.size()), problems.isEmpty() ? "" : "warn");
+        say("Report for %s: %d new, %d already booked, %d refused.".formatted(name(channel), added, duplicates, refused), refused == 0 ? "" : "warn");
         raise();
-        return new Pasted(added, duplicates, problems);
+        return new Pasted(added, duplicates, refused, problems);
     }
 
     private static int minute(String text) {

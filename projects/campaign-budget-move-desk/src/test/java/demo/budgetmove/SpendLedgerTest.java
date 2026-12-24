@@ -53,8 +53,11 @@ class SpendLedgerTest {
     void amountsAreReadExactly() {
         assertThat(Money.parse(" 1 500,000.05 zł", "x", false)).isEqualTo(1_500_000_05);
         assertThat(Money.parse("0.1", "x", false)).isEqualTo(10);
+        assertThat(Money.parse("1500,50", "x", false)).isEqualTo(1_500_50);
+        assertThat(Money.parse("-12,5", "x", true)).isEqualTo(-12_50);
+        assertThat(Money.parse("1,500", "x", false)).isEqualTo(1_500_00);
         assertThat(Money.show(-1_234_05)).isEqualTo("-1,234.05 zł");
-        for (String bad : new String[] {"", "0", "-5", "1.234", "1e5", "abc", "999999999", null}) {
+        for (String bad : new String[] {"", "0", "-5", "1.234", "1e5", "abc", "999999999", "1,50,0", "1.500,50", null}) {
             assertThatThrownBy(() -> Money.parse(bad, "x", false)).as("%s", bad).isInstanceOf(Refused.class);
         }
     }
