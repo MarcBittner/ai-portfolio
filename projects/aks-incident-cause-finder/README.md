@@ -1,37 +1,86 @@
-# aks-incident-cause-finder
+# Incident Cause Finder
 
-[![CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![Live demo](https://img.shields.io/badge/live-demo-2ea44f)](https://aks-incident-cause-finder.demo.tanglement.ai)
+[![projects CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![License: Proprietary](https://img.shields.io/badge/license-proprietary-red.svg)](https://github.com/MarcBittner/ai-portfolio/blob/main/LICENSE)
+[![Python 3.11](https://img.shields.io/badge/Python-3.11-3776AB?logo=python&logoColor=white)](https://www.python.org/)
+[![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
 
-Live: https://aks-incident-cause-finder-demo.tanglement.dev
+An on-call engineer is told something is broken and has to find out why. This app takes three
+incidents on a money transfer platform on Kubernetes, tests likely causes against the data, and
+drafts the write-up afterwards.
 
-![on-call queue and the cause of the first incident](docs/screenshot.png)
+**Live demo: [aks-incident-cause-finder.demo.tanglement.ai](https://aks-incident-cause-finder.demo.tanglement.ai)**
 
-An on-call engineer is told that something is broken and has to find out why. This demo takes three alerts from a crypto transfer platform on Azure Kubernetes Service (AKS): failing transfers, a jump in the log bill and slow quotes. For each one it tests the likely causes against requests, logs, pods and deploys, proposes a lasting fix and drafts the postmortem. All data is invented.
+All services, traffic, logs and deploys are invented.
+
+![The on-call queue and the cause of the first incident](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/aks-incident-cause-finder/docs/main.webp)
 
 ## Try it
 
-1. The page opens on **Transfers are failing**. The green box says **bad deploy**: the new version fails 17.9% of requests, the old one 0.04%.
-2. Click **Log Analytics bill jumped**. Requests look healthy, yet one debug message has multiplied the log volume. The box shows the extra gigabytes and dollars a day.
-3. Under **Causes tested**, open any **Azure Monitor query** to see how you would check that line on a real system.
-4. Press **Replay with the fix**. A table compares the same traffic with and without the fix, and a green line appears on the charts.
-5. Press **Draft postmortem**. You get a timeline, impact, evidence, the causes ruled out and the actions with an owner for each. Change **Log price per GB, USD** and press it again to reprice the impact.
+The demo may sleep when idle. Give it a few seconds to start.
 
-Click **Quotes are slow** as well: a service was deployed just before the slowdown, but it was a different service, so the deploy is ruled out and load is blamed.
+1. The page opens on **Transfers are failing**. The cause is a bad deploy: the new version fails 17.9% of requests and the old one 0.04%.
+2. Press **Log Analytics bill jumped**. A logging change is the cause: log volume is 8.1x normal and one debug message is the increase.
+3. Press **Replay with the fix**. A table shows extra log data falling from 4.53 GB to 0, and a green line appears on the charts.
+4. Press **Draft postmortem**. You get a timeline, evidence, causes ruled out and actions with owners. Change **Log price per GB, USD** and press it again to reprice.
+5. Press **Quotes are slow**. Load is the cause. Another service was deployed around that time, and it does not count against this one.
+
+## What it does
+
+| Part | What it does |
+|---|---|
+| On-call queue | The three incidents, each with its first alert and when it fired |
+| What the service did | Charts of errors, latency, log volume and traffic, plus the changes |
+| Causes tested | Each cause with its checks, what was seen and an Azure Monitor query |
+| Lasting fix | A proposed change, a Terraform alert rule and a replay of the window with the fix |
+| Postmortem | A draft built from the findings, with a log price you can set |
 
 ## Why it is built this way
 
-- A cause is named only when all of its checks pass and no other cause also does. Otherwise the screen says no single cause is supported.
-- The analyzer never sees which fault was injected. It reads only the telemetry and the list of changes, and the tests run it on 25 different random data sets per incident.
-- Log ingestion has its own alert. A logging change breaks no requests, so error alerts would never fire.
-- The rules are plain code, not a language model, so an engineer can see why each cause was kept or dropped.
+- **A cause is named only when its checks all pass.** If two causes pass, or none does, the page says no single cause is supported.
+- **The analyzer is not told which fault was injected.** It reads the telemetry and the list of changes. The invented faults are built to be found, so this shows the logic works here, not on a real system.
+- **Log volume has its own alert.** A debug setting can raise the bill while requests stay healthy, so an error alert would not fire on this data.
+- **The rules are plain code, not a language model.** You can read why each cause was kept or dropped.
+
+![The log bill incident with its checks and charts](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/aks-incident-cause-finder/docs/after.webp)
+
+## Architecture
+
+```mermaid
+flowchart LR
+  T[telemetry.py: invented 4 hours] --> A[analyze.py: alerts and causes]
+  A --> R[remedy.py: fix and postmortem]
+  A --> F[FastAPI]
+  R --> F --> B[Browser page]
+```
+
+## Stack
+
+| Layer | Choice |
+|---|---|
+| App | Python 3.11, FastAPI, Uvicorn |
+| Page | One static page with SVG charts |
+| Data | Generated from fixed seeds, no database |
+| Tests | pytest |
+
+## Run it
+
+Needs Python 3.11 or newer.
+
+```bash
+cd projects/aks-incident-cause-finder
+python3 -m venv .venv && source .venv/bin/activate
+pip install -e ".[dev]"
+pytest -q
+uvicorn cause_finder.api:app     # http://127.0.0.1:8000
+```
 
 ## Technical details
 
-- Python 3.11 and FastAPI (`/docs` lists the API). One static page with SVG charts, no build step.
-- `telemetry.py` creates four hours of per-minute data for four services from a fixed seed. `analyze.py` holds the three alert rules (including a two-window error budget burn rate) and the cause checks. `remedy.py` writes the fix, a Terraform `azurerm_monitor_scheduled_query_rules_alert_v2` rule with its query, and the postmortem.
-- Tests: the right cause on 25 seeds for each incident, silence on healthy services, the replayed fix, and the API.
-- Not included: a connection to a real Azure subscription or cluster. The queries and Terraform are shown as text and have not been run or applied. The replay is a simulation.
-
-```sh
-docker build -t aks-incident-cause-finder . && docker run -p 8080:8080 aks-incident-cause-finder
-```
+- **Alerts:** error budget burn above 14.4 over both 5 and 60 minutes against a 99.9% target, p95 latency over twice normal for 5 minutes, and log ingestion over twice normal over 15 minutes.
+- **Causes tested:** bad deploy, logging change, load, and a slow dependency.
+- **Data:** four hours of per-minute figures for four services.
+- **Tests:** the right cause on 25 seeds for each incident, quiet on healthy services, the replayed fix and the API.
+- **Privacy:** the page sends the incident you pick and the log price you type.
+- **Not included:** a connection to a real cloud account or cluster. The queries and Terraform are text that has not been run or applied, and the replay is a simulation.
