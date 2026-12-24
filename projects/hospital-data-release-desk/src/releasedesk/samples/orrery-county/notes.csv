@@ -1,0 +1,249 @@
+note_id,subject_id,note_type,department,note_date,text
+N1000,90300411,progress,Oncology,2024-09-14,"Patient seen in clinic on 09/14/2024. Appetite fair, weight stable. ECOG PS: 1."
+N1001,90300418,progress,Oncology,2024-12-30,"Patient here for follow-up. Cough stable, no hemoptysis. ECOG PS: 0."
+N1002,90300425,progress,Oncology,2024-09-02,Patient seen in clinic on 09/02/2024. Imaging reviewed with the patient. ECOG 1.
+N1003,90300432,progress,Oncology,2024-05-07,"Patient here for follow-up. Appetite fair, weight stable. ECOG 0."
+N1004,90300439,progress,Oncology,2024-02-02,"Patient seen in clinic on 02/02/2024. Appetite fair, weight stable. ECOG PS: 0."
+N5004,90300439,pathology,Pathology,2024-01-26,"Specimen received 01/26/2024. Adenocarcinoma, TTF-1 positive. Margins free."
+N1005,90300446,progress,Oncology,2024-06-09,"Patient here for follow-up. Appetite fair, weight stable. ECOG 3."
+N1006,90300453,progress,Oncology,2024-03-06,"Patient here for follow-up. Appetite fair, weight stable. ECOG performance status of 0."
+N1007,90300460,progress,Oncology,2024-03-19,Patient seen in clinic on 03/19/2024. Imaging reviewed with the patient. Performance status not documented today.
+N5007,90300460,pathology,Pathology,2024-03-11,"Specimen received 03/11/2024. Adenocarcinoma, TTF-1 positive. Margins free."
+N1008,90300467,progress,Oncology,2024-10-08,Patient seen in clinic on 10/08/2024. Imaging reviewed with the patient. ECOG performance status of 1.
+N5008,90300467,pathology,Pathology,2024-10-03,"Specimen received 10/03/2024. Adenocarcinoma, TTF-1 positive. Margins free."
+N1009,90300474,progress,Oncology,2024-09-03,Patient seen in clinic on 09/03/2024. Tolerating treatment planning visits. ECOG 3.
+N1010,90300481,progress,Oncology,2025-01-27,Patient seen in clinic on 01/27/2025. Tolerating treatment planning visits. ECOG PS: 1.
+N5010,90300481,pathology,Pathology,2025-01-20,"Specimen received 01/20/2025. Adenocarcinoma, TTF-1 positive. Margins free."
+N1011,90300488,progress,Oncology,2024-04-13,"Patient seen in clinic on 04/13/2024. Appetite fair, weight stable. ECOG PS: 1."
+N5011,90300488,pathology,Pathology,2024-04-05,"Specimen received 04/05/2024. Adenocarcinoma, TTF-1 positive. Margins free."
+N1012,90300495,progress,Oncology,2024-02-18,"Patient seen in clinic on 02/18/2024. Cough stable, no hemoptysis. ECOG PS: 0."
+N1013,90300502,progress,Oncology,2024-09-24,Patient seen in clinic on 09/24/2024. Tolerating treatment planning visits. ECOG PS: 0.
+N5013,90300502,pathology,Pathology,2024-09-15,"Specimen received 09/15/2024. Adenocarcinoma, TTF-1 positive. Margins free."
+N1014,90300509,progress,Oncology,2024-03-14,"Patient seen in clinic on 03/14/2024. Appetite fair, weight stable. ECOG PS: 3."
+N1015,90300516,progress,Oncology,2024-05-31,Patient here for follow-up. Tolerating treatment planning visits. Performance status not documented today.
+N1016,90300523,progress,Oncology,2024-05-11,"Patient here for follow-up. Appetite fair, weight stable. ECOG 1."
+N5016,90300523,pathology,Pathology,2024-05-03,"Specimen received 05/03/2024. Adenocarcinoma, TTF-1 positive. Margins free."
+N1017,90300530,progress,Oncology,2024-10-11,Patient here for follow-up. Imaging reviewed with the patient. ECOG 2.
+N1018,90300537,progress,Oncology,2024-06-25,"Patient seen in clinic on 06/25/2024. Appetite fair, weight stable. ECOG performance status of 1."
+N1019,90300544,progress,Oncology,2025-01-06,"Patient seen in clinic on 01/06/2025. Appetite fair, weight stable. ECOG PS: 2."
+N1020,90300551,progress,Oncology,2024-12-24,Patient seen in clinic on 12/24/2024. Imaging reviewed with the patient. Performance status not documented today.
+N5020,90300551,pathology,Pathology,2024-12-16,"Specimen received 12/16/2024. Adenocarcinoma, TTF-1 positive. Margins free."
+N1021,90300558,progress,Oncology,2024-03-31,Patient seen in clinic on 03/31/2024. Tolerating treatment planning visits. ECOG 0.
+N1022,90300565,progress,Oncology,2024-09-17,Patient here for follow-up. Tolerating treatment planning visits. ECOG 2.
+N5022,90300565,pathology,Pathology,2024-09-09,"Specimen received 09/09/2024. Adenocarcinoma, TTF-1 positive. Margins free."
+N1023,90300572,progress,Oncology,2024-08-24,Patient here for follow-up. Tolerating treatment planning visits. ECOG PS: 2.
+N1024,90300579,progress,Oncology,2024-11-23,"Patient seen in clinic on 11/23/2024. Cough stable, no hemoptysis. ECOG 0."
+N1025,90300586,progress,Oncology,2024-01-31,"Patient here for follow-up. Appetite fair, weight stable. ECOG PS: 1."
+N5025,90300586,pathology,Pathology,2024-01-25,"Specimen received 01/25/2024. Adenocarcinoma, TTF-1 positive. Margins free."
+N1026,90300593,progress,Oncology,2024-09-16,"Patient seen in clinic on 09/16/2024. Appetite fair, weight stable. ECOG performance status of 1."
+N1027,90300600,progress,Oncology,2024-04-17,"Patient here for follow-up. Cough stable, no hemoptysis. Performance status not documented today."
+N1028,90300607,progress,Oncology,2024-08-30,Patient seen in clinic on 08/30/2024. Tolerating treatment planning visits. Performance status not documented today.
+N1029,90300614,progress,Oncology,2024-05-28,Patient here for follow-up. Imaging reviewed with the patient. ECOG 0.
+N1030,90300621,progress,Oncology,2025-02-21,"Patient here for follow-up. Appetite fair, weight stable. Performance status not documented today."
+N5030,90300621,pathology,Pathology,2025-02-15,"Specimen received 02/15/2025. Adenocarcinoma, TTF-1 positive. Margins free."
+N1031,90300628,progress,Oncology,2024-12-29,Patient here for follow-up. Imaging reviewed with the patient. ECOG PS: 3.
+N1032,90300635,progress,Oncology,2024-05-28,Patient here for follow-up. Imaging reviewed with the patient. ECOG 1.
+N1033,90300642,progress,Oncology,2024-04-15,"Patient seen in clinic on 04/15/2024. Cough stable, no hemoptysis. ECOG 1."
+N1034,90300649,progress,Oncology,2024-02-18,"Patient seen in clinic on 02/18/2024. Cough stable, no hemoptysis. ECOG performance status of 1."
+N1035,90300656,progress,Oncology,2024-08-23,Patient here for follow-up. Tolerating treatment planning visits. ECOG performance status of 2.
+N5035,90300656,pathology,Pathology,2024-08-17,"Specimen received 08/17/2024. Adenocarcinoma, TTF-1 positive. Margins free."
+N1036,90300663,progress,Oncology,2024-03-29,"Patient here for follow-up. Appetite fair, weight stable. ECOG 2."
+N5036,90300663,pathology,Pathology,2024-03-21,"Specimen received 03/21/2024. Adenocarcinoma, TTF-1 positive. Margins free."
+N1037,90300670,progress,Oncology,2024-01-23,Patient seen in clinic on 01/23/2024. Imaging reviewed with the patient. ECOG PS: 1.
+N1038,90300677,progress,Oncology,2024-12-30,"Patient here for follow-up. Appetite fair, weight stable. Performance status not documented today."
+N1039,90300684,progress,Oncology,2024-05-19,"Patient here for follow-up. Cough stable, no hemoptysis. ECOG performance status of 2."
+N1040,90300691,progress,Oncology,2024-09-11,"Patient here for follow-up. Appetite fair, weight stable. ECOG performance status of 1."
+N5040,90300691,pathology,Pathology,2024-09-03,"Specimen received 09/03/2024. Adenocarcinoma, TTF-1 positive. Margins free."
+N1041,90300698,progress,Oncology,2024-06-16,"Patient seen in clinic on 06/16/2024. Appetite fair, weight stable. Performance status not documented today."
+N1042,90300705,progress,Oncology,2025-02-17,"Patient here for follow-up. Appetite fair, weight stable. ECOG 0."
+N1043,90300712,progress,Oncology,2024-07-21,Patient seen in clinic on 07/21/2024. Imaging reviewed with the patient. ECOG PS: 1.
+N1044,90300719,progress,Oncology,2024-12-17,"Patient seen in clinic on 12/17/2024. Cough stable, no hemoptysis. ECOG 1."
+N5044,90300719,pathology,Pathology,2024-12-10,"Specimen received 12/10/2024. Adenocarcinoma, TTF-1 positive. Margins free."
+N1045,90300726,progress,Oncology,2024-01-26,"Patient here for follow-up. Appetite fair, weight stable. ECOG 1."
+N5045,90300726,pathology,Pathology,2024-01-20,"Specimen received 01/20/2024. Adenocarcinoma, TTF-1 positive. Margins free."
+N1046,90300733,progress,Oncology,2024-04-23,Patient here for follow-up. Imaging reviewed with the patient. ECOG 2.
+N5046,90300733,pathology,Pathology,2024-04-17,"Specimen received 04/17/2024. Adenocarcinoma, TTF-1 positive. Margins free."
+N1047,90300740,progress,Oncology,2024-01-23,Patient seen in clinic on 01/23/2024. Tolerating treatment planning visits. ECOG 0.
+N1048,90300747,progress,Oncology,2024-01-24,Patient here for follow-up. Tolerating treatment planning visits. ECOG 1.
+N1049,90300754,progress,Oncology,2024-07-25,Patient here for follow-up. Tolerating treatment planning visits. ECOG 1.
+N1050,90300761,progress,Oncology,2024-07-18,Patient here for follow-up. Tolerating treatment planning visits. ECOG 2.
+N1051,90300768,progress,Oncology,2025-02-09,Patient here for follow-up. Imaging reviewed with the patient. ECOG performance status of 2.
+N1052,90300775,progress,Oncology,2025-01-02,Patient seen in clinic on 01/02/2025. Tolerating treatment planning visits. ECOG PS: 1.
+N1053,90300782,progress,Oncology,2024-06-28,"Patient seen in clinic on 06/28/2024. Cough stable, no hemoptysis. ECOG performance status of 0."
+N1054,90300789,progress,Oncology,2024-06-15,"Patient here for follow-up. Appetite fair, weight stable. ECOG performance status of 1."
+N1055,90300796,progress,Oncology,2024-04-29,Patient seen in clinic on 04/29/2024. Imaging reviewed with the patient. Performance status not documented today.
+N1056,90300803,progress,Oncology,2024-07-25,"Patient here for follow-up. Appetite fair, weight stable. ECOG performance status of 1."
+N1057,90300810,progress,Oncology,2025-02-10,Patient here for follow-up. Imaging reviewed with the patient. ECOG performance status of 3.
+N1058,90300817,progress,Oncology,2024-08-15,"Patient seen in clinic on 08/15/2024. Cough stable, no hemoptysis. ECOG PS: 0."
+N1059,90300824,progress,Oncology,2024-07-07,"Patient here for follow-up. Appetite fair, weight stable. ECOG performance status of 3."
+N1060,90300831,progress,Oncology,2024-10-05,Patient seen in clinic on 10/05/2024. Tolerating treatment planning visits. ECOG 1.
+N1061,90300838,progress,Oncology,2024-04-06,"Patient here for follow-up. Cough stable, no hemoptysis. ECOG PS: 1."
+N1062,90300845,progress,Oncology,2024-05-04,Patient seen in clinic on 05/04/2024. Imaging reviewed with the patient. ECOG PS: 1.
+N1063,90300852,progress,Oncology,2024-10-05,Patient here for follow-up. Imaging reviewed with the patient. ECOG PS: 1.
+N1064,90300859,progress,Oncology,2024-10-08,"Patient here for follow-up. Appetite fair, weight stable. ECOG performance status of 1."
+N1065,90300866,progress,Oncology,2024-02-23,Patient seen in clinic on 02/23/2024. Tolerating treatment planning visits. ECOG performance status of 1.
+N5065,90300866,pathology,Pathology,2024-02-17,"Specimen received 02/17/2024. Adenocarcinoma, TTF-1 positive. Margins free."
+N1066,90300873,progress,Oncology,2024-08-22,Patient seen in clinic on 08/22/2024. Tolerating treatment planning visits. ECOG performance status of 1.
+N1067,90300880,progress,Oncology,2024-12-24,"Patient seen in clinic on 12/24/2024. Cough stable, no hemoptysis. ECOG 1."
+N1068,90300887,progress,Oncology,2024-10-15,Patient here for follow-up. Tolerating treatment planning visits. ECOG 2.
+N1069,90300894,progress,Oncology,2024-11-29,"Patient here for follow-up. Appetite fair, weight stable. ECOG PS: 1."
+N1070,90300901,progress,Oncology,2024-12-10,Patient here for follow-up. Imaging reviewed with the patient. Performance status not documented today.
+N5070,90300901,pathology,Pathology,2024-12-04,"Specimen received 12/04/2024. Adenocarcinoma, TTF-1 positive. Margins free."
+N1071,90300908,progress,Oncology,2024-06-15,Patient seen in clinic on 06/15/2024. Imaging reviewed with the patient. Performance status not documented today.
+N5071,90300908,pathology,Pathology,2024-06-10,"Specimen received 06/10/2024. Adenocarcinoma, TTF-1 positive. Margins free."
+N1072,90300915,progress,Oncology,2024-12-12,Patient seen in clinic on 12/12/2024. Tolerating treatment planning visits. Performance status not documented today.
+N5072,90300915,pathology,Pathology,2024-12-07,"Specimen received 12/07/2024. Adenocarcinoma, TTF-1 positive. Margins free."
+N1073,90300922,progress,Oncology,2024-09-03,"Patient here for follow-up. Appetite fair, weight stable. ECOG performance status of 3."
+N5073,90300922,pathology,Pathology,2024-08-25,"Specimen received 08/25/2024. Adenocarcinoma, TTF-1 positive. Margins free."
+N1074,90300929,progress,Oncology,2024-08-26,Patient here for follow-up. Imaging reviewed with the patient. ECOG PS: 2.
+N1075,90300936,progress,Oncology,2024-09-30,"Patient seen in clinic on 09/30/2024. Cough stable, no hemoptysis. ECOG performance status of 2."
+N1076,90300943,progress,Oncology,2024-09-01,"Patient here for follow-up. Cough stable, no hemoptysis. Performance status not documented today."
+N1077,90300950,progress,Oncology,2025-01-24,"Patient here for follow-up. Cough stable, no hemoptysis. ECOG performance status of 1."
+N1078,90300957,progress,Oncology,2024-08-09,"Patient seen in clinic on 08/09/2024. Cough stable, no hemoptysis. ECOG 0."
+N1079,90300964,progress,Oncology,2025-02-01,Patient seen in clinic on 02/01/2025. Tolerating treatment planning visits. ECOG PS: 1.
+N1080,90300971,progress,Oncology,2024-04-25,Patient here for follow-up. Imaging reviewed with the patient. ECOG performance status of 1.
+N1081,90300978,progress,Oncology,2024-05-20,Patient here for follow-up. Imaging reviewed with the patient. ECOG performance status of 1.
+N1082,90300985,progress,Oncology,2024-06-22,"Patient seen in clinic on 06/22/2024. Cough stable, no hemoptysis. ECOG performance status of 1."
+N1083,90300992,progress,Oncology,2024-06-30,"Patient here for follow-up. Appetite fair, weight stable. Performance status not documented today."
+N5083,90300992,pathology,Pathology,2024-06-21,"Specimen received 06/21/2024. Adenocarcinoma, TTF-1 positive. Margins free."
+N1084,90300999,progress,Oncology,2024-08-05,"Patient here for follow-up. Appetite fair, weight stable. Performance status not documented today."
+N5084,90300999,pathology,Pathology,2024-07-31,"Specimen received 07/31/2024. Adenocarcinoma, TTF-1 positive. Margins free."
+N1085,90301006,progress,Oncology,2024-12-11,"Patient here for follow-up. Cough stable, no hemoptysis. ECOG PS: 2."
+N1086,90301013,progress,Oncology,2024-08-15,"Patient here for follow-up. Cough stable, no hemoptysis. ECOG PS: 3."
+N1087,90301020,progress,Oncology,2024-08-18,Patient here for follow-up. Imaging reviewed with the patient. Performance status not documented today.
+N1088,90301027,progress,Oncology,2024-05-10,Patient here for follow-up. Tolerating treatment planning visits. ECOG PS: 0.
+N1089,90301034,progress,Oncology,2024-01-13,Patient seen in clinic on 01/13/2024. Imaging reviewed with the patient. ECOG 1.
+N1090,90301041,progress,Oncology,2024-11-13,Patient seen in clinic on 11/13/2024. Tolerating treatment planning visits. ECOG performance status of 2.
+N1091,90301048,progress,Oncology,2024-05-19,Patient seen in clinic on 05/19/2024. Tolerating treatment planning visits. Performance status not documented today.
+N1092,90301055,progress,Oncology,2024-02-16,Patient seen in clinic on 02/16/2024. Imaging reviewed with the patient. ECOG 3.
+N5092,90301055,pathology,Pathology,2024-02-11,"Specimen received 02/11/2024. Adenocarcinoma, TTF-1 positive. Margins free."
+N1093,90301062,progress,Oncology,2024-12-14,Patient seen in clinic on 12/14/2024. Tolerating treatment planning visits. ECOG performance status of 2.
+N1094,90301069,progress,Oncology,2024-03-28,"Patient here for follow-up. Appetite fair, weight stable. ECOG PS: 2."
+N5094,90301069,pathology,Pathology,2024-03-23,"Specimen received 03/23/2024. Adenocarcinoma, TTF-1 positive. Margins free."
+N1095,90301076,progress,Oncology,2024-04-25,"Patient here for follow-up. Cough stable, no hemoptysis. ECOG 1."
+N1096,90301083,progress,Oncology,2024-11-02,Patient here for follow-up. Imaging reviewed with the patient. ECOG performance status of 3.
+N1097,90301090,progress,Oncology,2024-05-28,Patient seen in clinic on 05/28/2024. Imaging reviewed with the patient. ECOG performance status of 1.
+N1098,90301097,progress,Oncology,2024-08-21,Patient seen in clinic on 08/21/2024. Imaging reviewed with the patient. ECOG performance status of 2.
+N5098,90301097,pathology,Pathology,2024-08-16,"Specimen received 08/16/2024. Adenocarcinoma, TTF-1 positive. Margins free."
+N1099,90301104,progress,Oncology,2024-05-26,"Patient seen in clinic on 05/26/2024. Appetite fair, weight stable. ECOG 1."
+N1100,90301111,progress,Oncology,2024-09-21,"Patient here for follow-up. Cough stable, no hemoptysis. ECOG 1."
+N1101,90301118,progress,Oncology,2024-11-08,"Patient seen in clinic on 11/08/2024. Appetite fair, weight stable. ECOG 2."
+N5101,90301118,pathology,Pathology,2024-10-31,"Specimen received 10/31/2024. Adenocarcinoma, TTF-1 positive. Margins free."
+N1102,90301125,progress,Oncology,2024-11-20,Patient here for follow-up. Imaging reviewed with the patient. ECOG PS: 1.
+N1103,90301132,progress,Oncology,2024-03-09,"Patient here for follow-up. Cough stable, no hemoptysis. ECOG PS: 1."
+N5103,90301132,pathology,Pathology,2024-03-03,"Specimen received 03/03/2024. Adenocarcinoma, TTF-1 positive. Margins free."
+N1104,90301139,progress,Oncology,2024-06-07,Patient seen in clinic on 06/07/2024. Tolerating treatment planning visits. ECOG PS: 1.
+N1105,90301146,progress,Oncology,2025-02-13,"Patient seen in clinic on 02/13/2025. Appetite fair, weight stable. ECOG performance status of 2."
+N1106,90301153,progress,Oncology,2024-11-13,Patient here for follow-up. Tolerating treatment planning visits. ECOG 1.
+N1107,90301160,progress,Oncology,2024-11-08,"Patient seen in clinic on 11/08/2024. Cough stable, no hemoptysis. ECOG performance status of 2."
+N1108,90301167,progress,Oncology,2024-08-12,Patient seen in clinic on 08/12/2024. Imaging reviewed with the patient. ECOG 2.
+N5108,90301167,pathology,Pathology,2024-08-04,"Specimen received 08/04/2024. Adenocarcinoma, TTF-1 positive. Margins free."
+N1109,90301174,progress,Oncology,2025-02-17,"Patient here for follow-up. Appetite fair, weight stable. ECOG PS: 2."
+N1110,90301181,progress,Oncology,2024-04-13,Patient seen in clinic on 04/13/2024. Tolerating treatment planning visits. ECOG 1.
+N1111,90301188,progress,Oncology,2024-07-23,"Patient here for follow-up. Cough stable, no hemoptysis. ECOG PS: 0."
+N5111,90301188,pathology,Pathology,2024-07-16,"Specimen received 07/16/2024. Adenocarcinoma, TTF-1 positive. Margins free."
+N1112,90301195,progress,Oncology,2024-04-21,"Patient here for follow-up. Cough stable, no hemoptysis. ECOG PS: 2."
+N5112,90301195,pathology,Pathology,2024-04-16,"Specimen received 04/16/2024. Adenocarcinoma, TTF-1 positive. Margins free."
+N1113,90301202,progress,Oncology,2024-08-28,"Patient here for follow-up. Appetite fair, weight stable. ECOG PS: 1."
+N5113,90301202,pathology,Pathology,2024-08-23,"Specimen received 08/23/2024. Adenocarcinoma, TTF-1 positive. Margins free."
+N1114,90301209,progress,Oncology,2024-08-30,Patient seen in clinic on 08/30/2024. Imaging reviewed with the patient. ECOG PS: 2.
+N1115,90301216,progress,Oncology,2024-09-28,"Patient here for follow-up. Cough stable, no hemoptysis. Performance status not documented today."
+N1116,90301223,progress,Oncology,2024-11-10,"Patient seen in clinic on 11/10/2024. Cough stable, no hemoptysis. ECOG performance status of 0."
+N1117,90301230,progress,Oncology,2024-03-13,Patient seen in clinic on 03/13/2024. Tolerating treatment planning visits. ECOG PS: 1.
+N5117,90301230,pathology,Pathology,2024-03-04,"Specimen received 03/04/2024. Adenocarcinoma, TTF-1 positive. Margins free."
+N1118,90301237,progress,Oncology,2024-06-19,"Patient here for follow-up. Cough stable, no hemoptysis. ECOG 2."
+N5118,90301237,pathology,Pathology,2024-06-12,"Specimen received 06/12/2024. Adenocarcinoma, TTF-1 positive. Margins free."
+N1119,90301244,progress,Oncology,2024-08-29,Patient here for follow-up. Imaging reviewed with the patient. ECOG 1.
+N1120,90301251,progress,Oncology,2024-04-26,"Patient seen in clinic on 04/26/2024. Appetite fair, weight stable. Performance status not documented today."
+N1121,90301258,progress,Oncology,2024-03-28,Patient here for follow-up. Imaging reviewed with the patient. ECOG PS: 2.
+N5121,90301258,pathology,Pathology,2024-03-23,"Specimen received 03/23/2024. Adenocarcinoma, TTF-1 positive. Margins free."
+N1122,90301265,progress,Oncology,2024-04-06,Patient here for follow-up. Tolerating treatment planning visits. ECOG performance status of 3.
+N1123,90301272,progress,Oncology,2025-03-06,Patient seen in clinic on 03/06/2025. Imaging reviewed with the patient. ECOG 2.
+N1124,90301279,progress,Oncology,2024-12-23,Patient seen in clinic on 12/23/2024. Imaging reviewed with the patient. Performance status not documented today.
+N5124,90301279,pathology,Pathology,2024-12-15,"Specimen received 12/15/2024. Adenocarcinoma, TTF-1 positive. Margins free."
+N1125,90301286,progress,Oncology,2024-08-10,Patient seen in clinic on 08/10/2024. Tolerating treatment planning visits. ECOG performance status of 1.
+N5125,90301286,pathology,Pathology,2024-08-01,"Specimen received 08/01/2024. Adenocarcinoma, TTF-1 positive. Margins free."
+N1126,90301293,progress,Oncology,2025-01-29,"Patient here for follow-up. Appetite fair, weight stable. ECOG PS: 3."
+N5126,90301293,pathology,Pathology,2025-01-24,"Specimen received 01/24/2025. Adenocarcinoma, TTF-1 positive. Margins free."
+N1127,90301300,progress,Oncology,2024-08-11,Patient seen in clinic on 08/11/2024. Tolerating treatment planning visits. ECOG PS: 3.
+N5127,90301300,pathology,Pathology,2024-08-03,"Specimen received 08/03/2024. Adenocarcinoma, TTF-1 positive. Margins free."
+N1128,90301307,progress,Oncology,2024-03-08,"Patient here for follow-up. Cough stable, no hemoptysis. ECOG performance status of 1."
+N1129,90301314,progress,Oncology,2024-08-28,"Patient here for follow-up. Cough stable, no hemoptysis. Performance status not documented today."
+N1130,90301321,progress,Oncology,2024-02-19,"Patient seen in clinic on 02/19/2024. Cough stable, no hemoptysis. ECOG 1."
+N1131,90301328,progress,Oncology,2024-05-24,"Patient here for follow-up. Cough stable, no hemoptysis. ECOG PS: 1."
+N1132,90301335,progress,Oncology,2024-04-27,Patient here for follow-up. Imaging reviewed with the patient. Performance status not documented today.
+N1133,90301342,progress,Oncology,2024-05-20,"Patient here for follow-up. Cough stable, no hemoptysis. ECOG 1."
+N1134,90301349,progress,Oncology,2024-03-27,Patient seen in clinic on 03/27/2024. Imaging reviewed with the patient. ECOG 1.
+N1135,90301356,progress,Oncology,2024-03-10,"Patient here for follow-up. Cough stable, no hemoptysis. ECOG 1."
+N1136,90301363,progress,Oncology,2024-05-14,"Patient seen in clinic on 05/14/2024. Appetite fair, weight stable. ECOG 1."
+N1137,90301370,progress,Oncology,2025-02-28,"Patient seen in clinic on 02/28/2025. Cough stable, no hemoptysis. ECOG performance status of 1."
+N1138,90301377,progress,Oncology,2025-02-28,"Patient seen in clinic on 02/28/2025. Cough stable, no hemoptysis. ECOG performance status of 1."
+N1139,90301384,progress,Oncology,2025-01-10,Patient here for follow-up. Tolerating treatment planning visits. ECOG 2.
+N1140,90301391,progress,Oncology,2024-03-09,"Patient seen in clinic on 03/09/2024. Appetite fair, weight stable. ECOG PS: 0."
+N5140,90301391,pathology,Pathology,2024-03-03,"Specimen received 03/03/2024. Adenocarcinoma, TTF-1 positive. Margins free."
+N1141,90301398,progress,Oncology,2025-02-02,"Patient here for follow-up. Appetite fair, weight stable. ECOG PS: 1."
+N1142,90301405,progress,Oncology,2025-02-05,"Patient seen in clinic on 02/05/2025. Appetite fair, weight stable. ECOG PS: 1."
+N5142,90301405,pathology,Pathology,2025-01-27,"Specimen received 01/27/2025. Adenocarcinoma, TTF-1 positive. Margins free."
+N1143,90301412,progress,Oncology,2024-03-04,"Patient seen in clinic on 03/04/2024. Appetite fair, weight stable. ECOG 1."
+N1144,90301419,progress,Oncology,2024-04-25,Patient here for follow-up. Imaging reviewed with the patient. ECOG 1.
+N1145,90301426,progress,Oncology,2024-05-30,"Patient here for follow-up. Cough stable, no hemoptysis. ECOG 0."
+N1146,90301433,progress,Oncology,2024-03-23,"Patient here for follow-up. Cough stable, no hemoptysis. ECOG 0."
+N1147,90301440,progress,Oncology,2025-02-28,Patient seen in clinic on 02/28/2025. Tolerating treatment planning visits. ECOG 1.
+N5147,90301440,pathology,Pathology,2025-02-19,"Specimen received 02/19/2025. Adenocarcinoma, TTF-1 positive. Margins free."
+N1148,90301447,progress,Oncology,2024-07-07,"Patient seen in clinic on 07/07/2024. Appetite fair, weight stable. ECOG PS: 1."
+N5148,90301447,pathology,Pathology,2024-06-30,"Specimen received 06/30/2024. Adenocarcinoma, TTF-1 positive. Margins free."
+N1149,90301454,progress,Oncology,2024-11-16,"Patient seen in clinic on 11/16/2024. Cough stable, no hemoptysis. ECOG performance status of 0."
+N5149,90301454,pathology,Pathology,2024-11-09,"Specimen received 11/09/2024. Adenocarcinoma, TTF-1 positive. Margins free."
+N1150,90301461,progress,Oncology,2024-09-18,"Patient here for follow-up. Appetite fair, weight stable. ECOG 1."
+N5150,90301461,pathology,Pathology,2024-09-12,"Specimen received 09/12/2024. Adenocarcinoma, TTF-1 positive. Margins free."
+N1151,90301468,progress,Oncology,2024-01-28,Patient here for follow-up. Tolerating treatment planning visits. ECOG 0.
+N1152,90301475,progress,Oncology,2025-03-08,Patient here for follow-up. Tolerating treatment planning visits. ECOG performance status of 1.
+N5152,90301475,pathology,Pathology,2025-02-28,"Specimen received 02/28/2025. Adenocarcinoma, TTF-1 positive. Margins free."
+N1153,90301482,progress,Oncology,2024-06-24,"Patient here for follow-up. Appetite fair, weight stable. Performance status not documented today."
+N1154,90301489,progress,Oncology,2024-11-21,"Patient here for follow-up. Cough stable, no hemoptysis. ECOG performance status of 3."
+N5154,90301489,pathology,Pathology,2024-11-15,"Specimen received 11/15/2024. Adenocarcinoma, TTF-1 positive. Margins free."
+N1155,90301496,progress,Oncology,2024-02-28,"Patient seen in clinic on 02/28/2024. Appetite fair, weight stable. ECOG performance status of 1."
+N1156,90301503,progress,Oncology,2024-08-24,"Patient here for follow-up. Appetite fair, weight stable. ECOG performance status of 1."
+N1157,90301510,progress,Oncology,2024-02-25,"Patient here for follow-up. Appetite fair, weight stable. ECOG 0."
+N5157,90301510,pathology,Pathology,2024-02-16,"Specimen received 02/16/2024. Adenocarcinoma, TTF-1 positive. Margins free."
+N1158,90301517,progress,Oncology,2024-09-17,Patient seen in clinic on 09/17/2024. Imaging reviewed with the patient. ECOG PS: 3.
+N5158,90301517,pathology,Pathology,2024-09-08,"Specimen received 09/08/2024. Adenocarcinoma, TTF-1 positive. Margins free."
+N1159,90301524,progress,Oncology,2024-12-09,Patient seen in clinic on 12/09/2024. Imaging reviewed with the patient. Performance status not documented today.
+N5159,90301524,pathology,Pathology,2024-12-02,"Specimen received 12/02/2024. Adenocarcinoma, TTF-1 positive. Margins free."
+N1160,90301531,progress,Oncology,2024-08-11,"Patient here for follow-up. Cough stable, no hemoptysis. Performance status not documented today."
+N1161,90301538,progress,Oncology,2025-02-23,Patient here for follow-up. Imaging reviewed with the patient. ECOG 3.
+N1162,90301545,progress,Oncology,2024-02-29,Patient here for follow-up. Imaging reviewed with the patient. ECOG 1.
+N1163,90301552,progress,Oncology,2024-07-17,Patient here for follow-up. Tolerating treatment planning visits. ECOG performance status of 3.
+N1164,90301559,progress,Oncology,2025-02-01,Patient here for follow-up. Imaging reviewed with the patient. Performance status not documented today.
+N5164,90301559,pathology,Pathology,2025-01-24,"Specimen received 01/24/2025. Adenocarcinoma, TTF-1 positive. Margins free."
+N1165,90301566,progress,Oncology,2024-03-25,"Patient here for follow-up. Appetite fair, weight stable. ECOG performance status of 2."
+N1166,90301573,progress,Oncology,2024-07-19,Patient here for follow-up. Tolerating treatment planning visits. ECOG 0.
+N5166,90301573,pathology,Pathology,2024-07-11,"Specimen received 07/11/2024. Adenocarcinoma, TTF-1 positive. Margins free."
+N1167,90301580,progress,Oncology,2025-02-04,Patient here for follow-up. Tolerating treatment planning visits. Performance status not documented today.
+N1168,90301587,progress,Oncology,2024-12-27,"Patient here for follow-up. Cough stable, no hemoptysis. ECOG performance status of 1."
+N1169,90301594,progress,Oncology,2024-04-26,Patient here for follow-up. Tolerating treatment planning visits. ECOG 1.
+N5169,90301594,pathology,Pathology,2024-04-19,"Specimen received 04/19/2024. Adenocarcinoma, TTF-1 positive. Margins free."
+N1170,90301601,progress,Oncology,2024-02-12,"Patient here for follow-up. Cough stable, no hemoptysis. ECOG performance status of 1."
+N1171,90301608,progress,Oncology,2024-10-17,Patient seen in clinic on 10/17/2024. Tolerating treatment planning visits. ECOG PS: 2.
+N1172,90301615,progress,Oncology,2024-06-21,"Patient here for follow-up. Appetite fair, weight stable. Performance status not documented today."
+N1173,90301622,progress,Oncology,2024-02-05,Patient here for follow-up. Imaging reviewed with the patient. Performance status not documented today.
+N1174,90301629,progress,Oncology,2024-06-09,Patient seen in clinic on 06/09/2024. Tolerating treatment planning visits. ECOG 1.
+N1175,90301636,progress,Oncology,2024-12-27,"Patient here for follow-up. Cough stable, no hemoptysis. ECOG performance status of 1."
+N5175,90301636,pathology,Pathology,2024-12-18,"Specimen received 12/18/2024. Adenocarcinoma, TTF-1 positive. Margins free."
+N1176,90301643,progress,Oncology,2024-10-01,"Patient seen in clinic on 10/01/2024. Appetite fair, weight stable. ECOG performance status of 1."
+N5176,90301643,pathology,Pathology,2024-09-22,"Specimen received 09/22/2024. Adenocarcinoma, TTF-1 positive. Margins free."
+N1177,90301650,progress,Oncology,2025-02-24,Patient here for follow-up. Tolerating treatment planning visits. ECOG 2.
+N1178,90301657,progress,Oncology,2024-05-06,Patient seen in clinic on 05/06/2024. Imaging reviewed with the patient. Performance status not documented today.
+N1179,90301664,progress,Oncology,2024-07-19,Patient seen in clinic on 07/19/2024. Imaging reviewed with the patient. ECOG performance status of 3.
+N1180,90301671,progress,Oncology,2024-02-23,Patient seen in clinic on 02/23/2024. Tolerating treatment planning visits. ECOG PS: 1.
+N5180,90301671,pathology,Pathology,2024-02-17,"Specimen received 02/17/2024. Adenocarcinoma, TTF-1 positive. Margins free."
+N1181,90301678,progress,Oncology,2024-09-25,"Patient here for follow-up. Cough stable, no hemoptysis. ECOG PS: 1."
+N1182,90301685,progress,Oncology,2024-11-09,Patient here for follow-up. Imaging reviewed with the patient. Performance status not documented today.
+N1183,90301692,progress,Oncology,2024-02-14,Patient here for follow-up. Tolerating treatment planning visits. ECOG 0.
+N5183,90301692,pathology,Pathology,2024-02-06,"Specimen received 02/06/2024. Adenocarcinoma, TTF-1 positive. Margins free."
+N1184,90301699,progress,Oncology,2024-05-22,"Patient here for follow-up. Cough stable, no hemoptysis. ECOG performance status of 0."
+N1185,90301706,progress,Oncology,2024-08-01,Patient here for follow-up. Tolerating treatment planning visits. ECOG performance status of 2.
+N5185,90301706,pathology,Pathology,2024-07-24,"Specimen received 07/24/2024. Adenocarcinoma, TTF-1 positive. Margins free."
+N1186,90301713,progress,Oncology,2024-03-24,"Patient seen in clinic on 03/24/2024. Cough stable, no hemoptysis. ECOG 2."
+N5186,90301713,pathology,Pathology,2024-03-19,"Specimen received 03/19/2024. Adenocarcinoma, TTF-1 positive. Margins free."
+N1187,90301720,progress,Oncology,2024-08-12,"Patient here for follow-up. Appetite fair, weight stable. ECOG performance status of 1."
