@@ -30,13 +30,13 @@ export function Ask({ setup, pick, report, sample }: { setup: Setup; pick: Pick;
   const change = () => { turn.current++; setGot(null); setBusy(false); };
   return (
     <section className="ask"><h2>What an assistant would tell them</h2>
-      <p>Copilot answers from every file a person can open. Ask as somebody and compare.</p>
+      <p>Copilot can answer from any file a person can open. This page imitates that with the texts of its own file list. Ask as somebody and compare.</p>
       <form onSubmit={(e) => { e.preventDefault(); ask(known, question); }}>
         <label>Ask as<select value={known} onChange={(e) => { setLogin(e.target.value); change(); }}>{report.people.map((p) => <option key={p.login} value={p.login}>{p.name}{p.role ? `, ${p.role}` : ""}</option>)}</select></label>
         <label className="wide">Question<input value={question} maxLength={300} minLength={3} required onChange={(e) => { setQuestion(e.target.value); change(); }} /></label>
         <button className="main" disabled={busy}>Ask</button>
       </form>
-      {sample && <p className="row try">{QUESTIONS.map(([who, what, name]) => <button key={who} onClick={() => { setLogin(who); setQuestion(what); ask(who, what); }}>{name}: {what}</button>)}</p>}
+      {sample && <p className="row try">{QUESTIONS.filter(([who]) => report.people.some((p) => p.login === who)).map(([who, what, name]) => <button key={who} onClick={() => { setLogin(who); setQuestion(what); ask(who, what); }}>{name}: {what}</button>)}</p>}
       {error && <p className="error" role="alert">{error}</p>}
       {busy && !got && <p className="note" role="status">Looking through the files...</p>}
       {got && <div className={`answers${busy ? " busy" : ""}`} aria-live="polite"><Said title="Today" a={got.today} /><Said title="After the move" a={got.after} leak={got.after.sources.some((s) => !got.today.sources.includes(s)) && got.after.text !== got.today.text} /></div>}

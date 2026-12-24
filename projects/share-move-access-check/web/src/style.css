@@ -13,7 +13,7 @@ button:disabled { opacity: .55; cursor: default; }
 small { color: var(--soft); font-size: .84rem; }
 header { background: var(--brand); color: #fff; display: flex; flex-wrap: wrap; gap: .6rem 2rem; justify-content: space-between; align-items: center; padding: .7rem max(1rem, calc((100vw - 1290px) / 2)); }
 h1 { font-size: 1.3rem; }
-header p { color: #cfe3db; font-size: .92rem; }
+header p { max-width: 46rem; color: #cfe3db; font-size: .92rem; }
 nav { display: flex; flex-wrap: wrap; gap: .4rem; }
 nav button { background: transparent; color: #fff; border-color: transparent; }
 nav button:hover { background: #1c6158; }
@@ -55,8 +55,10 @@ table { border-collapse: collapse; }
 .two { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1rem; margin-bottom: 1rem; align-items: start; }
 .two > section, .two > div > section:last-child { margin-bottom: 0; }
 @media (min-width: 1000px) { .two { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } }
-.guide { display: flex; flex-wrap: wrap; gap: .6rem 1rem; align-items: center; background: #e3ece6; padding: .7rem .8rem; margin-top: .6rem; }
-.guide p { flex: 1 1 240px; }
+.guide { display: flex; flex-wrap: wrap; gap: .4rem 1rem; align-items: center; margin-top: .6rem; }
+.guide p { flex: 1 1 240px; color: var(--soft); font-size: .92rem; }
+.verdict > div:first-child { flex: 1 1 300px; }
+[hidden] { display: none !important; }
 .findings ol { list-style: none; margin: .6rem 0 0; padding: 0; }
 .findings ol li { border-left: 5px solid var(--more); padding: .3rem 0 .5rem .8rem; margin-bottom: .6rem; }
 .findings ol li p { margin-bottom: .35rem; }
@@ -106,4 +108,4 @@ textarea { width: 100%; display: block; }
 .wait { padding: 3rem 0; }
 footer { max-width: 1322px; margin: 0 auto; padding: 0 1rem 2rem; color: var(--soft); font-size: .9rem; }
 @media (max-width: 1290px) { .matrix td button { width: 36px; } }
-@media (max-width: 700px) { .matrix thead th:first-child { min-width: 168px; } .matrix tbody th { max-width: 168px; } .matrix tbody th span { display: block; overflow: hidden; text-overflow: ellipsis; } .matrix tbody th small { display: block; margin: 0; font-size: .74rem; } }
+@media (max-width: 700px) { .matrix thead th:first-child { min-width: 168px; } .matrix tbody th { max-width: 168px; } .matrix tbody th { white-space: normal; line-height: 1.2; } .matrix td button { height: 38px; } .plan thead { display: none; } .plan tr, .plan td { display: block; } .plan tr { border-bottom: 1px solid var(--line); padding: .5rem 0; } .plan td { border: 0; padding: .1rem 0; } .plan td:first-child { font-weight: 600; overflow-wrap: anywhere; } .plan td:empty { display: none; } .plan td[data-label]::before { content: attr(data-label) ": "; color: var(--soft); } .plan td span { white-space: normal; } .matrix tbody th small { display: block; margin: 0; font-size: .74rem; } }

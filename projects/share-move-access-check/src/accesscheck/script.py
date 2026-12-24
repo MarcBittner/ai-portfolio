@@ -32,7 +32,10 @@ function Get-GroupLogin([string] $Name) {
 function Confirm-NewGroup([string] $Name, [string[]] $People) {
   $found = Get-PnPEntraIDGroup | Where-Object { $_.DisplayName -eq $Name }
   if (-not $found) {
-    New-PnPEntraIDGroup -DisplayName $Name -MailNickname $Name -Description 'Created for the file share move' -IsSecurityEnabled -Owners $GroupOwner -Members $People | Out-Null
+    # Microsoft Graph takes at most 20 members when it creates a group. The others are added after that.
+    $first = @($People | Select-Object -First 20)
+    $made = New-PnPEntraIDGroup -DisplayName $Name -MailNickname $Name -Description 'Created for the file share move' -IsSecurityEnabled -Owners $GroupOwner -Members $first
+    foreach ($person in @($People | Select-Object -Skip 20)) { Add-PnPEntraIDGroupMember -Identity $made.Id -Users $person }
     return
   }
   $now = @(Get-PnPEntraIDGroupMember -Identity $Name | ForEach-Object { $_.UserPrincipalName })

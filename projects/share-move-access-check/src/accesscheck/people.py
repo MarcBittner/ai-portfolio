@@ -17,7 +17,11 @@ def short(name: str) -> str:
 
 
 def table(text: str, name: str, columns: list[str]) -> list[dict[str, str]]:
-    rows = list(csv.reader(io.StringIO(text.replace("\ufeff", "").strip()), strict=False))
+    plain = text.replace("\ufeff", "").replace("\r\n", "\n").replace("\r", "\n").strip()
+    try:
+        rows = list(csv.reader(io.StringIO(plain), strict=False))
+    except csv.Error:
+        raise InputError(f"{name}: a value is too long. Look for a quotation mark that is not closed.") from None
     head = [c.strip().lower() for c in rows[0]] if rows else []
     if missing := [c for c in columns if c not in head]:
         raise InputError(f"{name}: the first line needs the columns {', '.join(columns)}. Missing: {', '.join(missing)}.")
@@ -47,6 +51,7 @@ class Group:
     domain: bool
     parts: list[str] = field(default_factory=list)
     members: int = 0
+    strangers: set[str] = field(default_factory=set)    # accounts in it that no list names
 
 
 @dataclass
@@ -94,10 +99,10 @@ class Directory:
             g.parts.append(short(r["member"]))
         self.unknown_members = sorted({p for g in self.groups.values() for p in g.parts} - set(self.bit) - set(self.off) - set(self.groups))
         for key, g in self.groups.items():
-            g.members = self._walk(key)
+            g.members, g.strangers = self._walk(key)
 
-    def _walk(self, key: str) -> int:
-        seen, todo, bits = set(), [key], 0
+    def _walk(self, key: str) -> tuple[int, set[str]]:
+        seen, todo, bits, strangers = set(), [key], 0, set()
         while todo:
             k = todo.pop()
             if k in seen:
@@ -106,7 +111,9 @@ class Directory:
             bits |= self.bit.get(k, 0)
             if k in self.groups:
                 todo += self.groups[k].parts
-        return bits
+            elif k not in self.bit and k not in self.off:
+                strangers.add(k)
+        return bits, strangers
 
     def kind(self, who: str) -> str:
         if who not in self._kinds:

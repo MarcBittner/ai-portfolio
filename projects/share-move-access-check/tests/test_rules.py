@@ -176,3 +176,12 @@ def test_output_with_a_hole_is_refused(text, says):
 def test_a_folder_no_share_covers_is_refused():
     with pytest.raises(InputError, match="no share covers"):
         wave(acl("D\\Team:(RX)"), shares="folder,who,right\nS:\\Dat,Everyone,Read\n")
+
+
+def test_a_group_member_nobody_listed_stops_the_wave():
+    groups = GROUPS + "Team,domain,svc-scan\nOther,domain,ghost\nOther,domain,ann\n"
+    w = wave(acl("D\\Staff:(OI)(CI)(RX)"), mode="groups", groups=groups)
+    assert [(b["kind"], b["who"], b["group"]) for b in w.blockers("groups", {})] == [("member", "svc-scan", "Staff")]
+    # A group that would let an unchecked account in is not part of the plan.
+    w = wave(acl("D\\ann:(OI)(CI)(RX)"), mode="groups", groups=groups)
+    assert [g.who for g in w.units[0].grants] == ["SP-Data-Read"]

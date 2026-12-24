@@ -1,4 +1,5 @@
 import json
+import time
 
 import httpx
 import pytest
@@ -166,3 +167,37 @@ def test_the_hourly_limit_ends_model_calls(monkeypatch):
 def test_a_request_that_is_too_large_is_refused():
     r = web.post("/api/check", content=b"{" + b" " * 9_000_001, headers={"content-type": "application/json"})
     assert (r.status_code, r.json()["detail"]) == (413, "The share is too large for this page. Check it in parts.")
+
+
+def test_a_broken_table_gets_a_plain_message():
+    good = sample_inputs()
+    open_quote = 'file,label,text\nS:\\HR\\x.txt,General,"' + "a" * 200_000
+    assert "quotation mark" in post("check", 422, inputs={**good, "files": open_quote})["detail"]
+    # Old Mac line ends are read like any other.
+    assert post("check", inputs={**good, "groups": good["groups"].replace("\n", "\r")}) == post("check")
+
+
+def test_an_unknown_address_shows_a_way_back():
+    r = web.get("/nowhere")
+    assert r.status_code == 404
+    assert '<a href="/">' in r.text
+    assert web.get("/api/nowhere").json() == {"detail": "Not Found"}
+
+
+def test_a_new_group_of_more_than_twenty_is_filled_in_steps():
+    text = post("script", mode="groups", decisions=DONE)["text"]
+    assert "-Members $first" in text
+    assert "Add-PnPEntraIDGroupMember" in text
+
+
+def test_a_silent_model_is_waited_for_once(monkeypatch):
+    def silent(*_, **__):
+        time.sleep(0.5)
+        raise httpx.ReadTimeout("silent")
+
+    monkeypatch.setenv("LLM_GATEWAY_URL", "http://model.test")
+    monkeypatch.setattr(answer.httpx, "post", silent)
+    start = time.monotonic()
+    r = post("ask", login="d.mercer", question="What happens to the survey team?")
+    assert time.monotonic() - start < 0.9
+    assert (r["today"]["by"], r["after"]["by"]) == ("rules", "rules")

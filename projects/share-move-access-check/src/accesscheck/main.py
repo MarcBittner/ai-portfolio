@@ -1,5 +1,6 @@
 import os
 import threading
+from concurrent.futures import ThreadPoolExecutor
 from functools import lru_cache
 from pathlib import Path
 from typing import Annotated, Literal
@@ -7,9 +8,10 @@ from typing import Annotated, Literal
 from fastapi import FastAPI, HTTPException, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.gzip import GZipMiddleware
-from fastapi.responses import FileResponse, JSONResponse
+from fastapi.responses import FileResponse, HTMLResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
+from starlette.exceptions import HTTPException as AnyHTTPException
 
 from . import answer, script
 from .acl import InputError
@@ -55,6 +57,14 @@ async def plain_error(_: Request, e: RequestValidationError):
     first = e.errors()[0]
     where = " ".join(str(p) for p in first["loc"] if p not in ("body", "inputs"))
     return JSONResponse({"detail": f"{where or 'The request'}: {first['msg']}"}, status_code=422)
+
+
+@app.exception_handler(AnyHTTPException)
+async def not_found(request: Request, e: AnyHTTPException):
+    if e.status_code == 404 and not request.url.path.startswith("/api/"):
+        return HTMLResponse('<!doctype html><html lang="en"><meta name="viewport" content="width=device-width"><title>No such page</title>'
+                            '<p>There is no page at this address. <a href="/">Open the access check</a></p></html>', 404)
+    return JSONResponse({"detail": e.detail}, e.status_code)
 
 
 @app.exception_handler(InputError)
@@ -120,10 +130,15 @@ def ask(c: Ask):
         login, names = person(w, c.login), [p.name for p in w.d.people]
         today, after = w.readable(login, "today"), w.readable(login, "after")
         del w
-    first = answer.answer(c.question, today, names)
     # The same files give the same answer, so the model is asked once.
     same = [f.path for f in answer.find(c.question, today)] == [f.path for f in answer.find(c.question, after)]
-    return {"today": first, "after": first if same else answer.answer(c.question, after, names)}
+    if same:
+        first = answer.answer(c.question, today, names)
+        return {"today": first, "after": first}
+    # Both at once, so a model that does not reply is waited for once.
+    with ThreadPoolExecutor(2) as pool:
+        first, second = pool.map(lambda files: answer.answer(c.question, files, names), (today, after))
+    return {"today": first, "after": second}
 
 
 @app.post("/api/script")

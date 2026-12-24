@@ -3,7 +3,7 @@ import re
 from dataclasses import dataclass, field
 
 from .acl import MANAGE, READ, WRITE, Folder, InputError, parse
-from .people import Directory, File, files, shares
+from .people import Directory, File, files, shares, short
 
 LEVELS = {1: "Read", 2: "Contribute", 3: "Full Control"}
 WIDE = 0.9
@@ -179,7 +179,7 @@ class Wave:
         for level in (3, 2, 1):
             may = u.target.at_least(level)
             left = may & ~(u.target.at_least(level + 1) if level < 3 else 0)
-            fits = [(k, g) for k, g in self.d.groups.items() if g.domain and g.members and not g.members & ~may]
+            fits = [(k, g) for k, g in self.d.groups.items() if g.domain and g.members and not g.strangers and not g.members & ~may]
             chosen: list[Grant] = []
             while left and fits:
                 key, best = max(fits, key=lambda x: ((x[1].members & left).bit_count(), x[0] in named, -x[1].members.bit_count(), x[1].name))
@@ -296,6 +296,13 @@ class Wave:
                             "files": [f.path.split("\\")[-1] for f in u.files if f.label.lower().endswith("confidential")]})
         strange = sorted({e.who for f in self.folders for e in f.entries if d.kind(e.who) == "unknown"})
         out += [{"kind": "unknown", "who": w, "folder": next(f.path for f in self.folders if any(e.who == w for e in f.entries))} for w in strange[:20]]
+        inside: dict[str, dict] = {}
+        for path, who in [(f.path, e.who) for f in self.folders for e in f.entries] + [(s[0], s[1]) for s in self.shared]:
+            if "group" in d.kind(who):
+                g = d.groups[short(who)]
+                for s in g.strangers:
+                    inside.setdefault(s, {"kind": "member", "folder": path, "who": s, "group": g.name})
+        out += [inside[s] for s in sorted(inside)[:20]]
         if mode == "groups":
             out += [{"kind": "file", "folder": u.path} for u in self.units if u.folder.is_file and u.unique][:20]
         return out

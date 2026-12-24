@@ -85,7 +85,7 @@ def ask(question: str, files: list[File]) -> tuple[str, str]:
     given = [{"number": n, "file": f.path.split("\\")[-1], "text": f.text[:4000]} for n, f in enumerate(files, 1)]
     body = {"model": os.environ.get("LLM_MODEL", "default"), "temperature": 0, "max_tokens": 300,
             "messages": [{"role": "system", "content": SYSTEM}, {"role": "user", "content": json.dumps({"question": question, "files": given})}]}
-    r = httpx.post(base + "/v1/chat/completions", json=body, headers=headers, timeout=float(os.environ.get("LLM_TIMEOUT", "20")))
+    r = httpx.post(base + "/v1/chat/completions", json=body, headers=headers, timeout=httpx.Timeout(float(os.environ.get("LLM_TIMEOUT", "20")), connect=3))
     r.raise_for_status()
     d = r.json()
     if d.get("x_tier") == "offline":

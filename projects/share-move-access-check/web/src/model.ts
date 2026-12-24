@@ -12,6 +12,7 @@ export type Blocker =
   | { kind: "more" | "less"; folder: string; people: number; opened: number; person: string; confidential: boolean }
   | { kind: "decide"; folder: string; people: number; editors: number; files: string[] }
   | { kind: "unknown"; folder: string; who: string }
+  | { kind: "member"; folder: string; who: string; group: string }
   | { kind: "file"; folder: string };
 export type Report = {
   mode: Mode; go: boolean; opened: number; lost: number; blockers: Blocker[]; notes: string[]; listed: number; total: number; people: Person[]; folders: Folder[];
