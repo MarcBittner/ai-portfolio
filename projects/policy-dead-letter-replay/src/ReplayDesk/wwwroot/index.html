@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Policy dead letter replay</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' rx='3' fill='%23123c4a'/%3E%3Cpath d='M4 5h8v6H4zM4 5l4 3 4-3' fill='none' stroke='%23fff'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<header>
+  <div><b>Policy dead letter replay</b> <span>Service Bus queue <code>policy-transactions</code></span></div>
+  <button id="reset" class="quiet">Reset sample data</button>
+</header>
+<main>
+  <h1 id="headline">Loading the queue</h1>
+  <p id="lead" class="lead"></p>
+  <div id="notice" role="status" aria-live="polite"></div>
+  <section id="controls" aria-label="What to do">
+    <div class="way bad">
+      <h2>1. See what goes wrong</h2>
+      <button id="blind">Send all back unchanged (on a copy)</button>
+      <p>What a script does that moves every dead letter back to the queue. Nothing on this desk changes.</p>
+    </div>
+    <div class="way good">
+      <h2>2. Do it safely</h2>
+      <div class="row"><button id="run" class="main">Run the plan</button>
+        <label>Carrier API during the run
+          <select id="carrier">
+            <option value="Up">Works</option>
+            <option value="TimesOutOnSecondCall">Times out on its second call</option>
+            <option value="Down">Down</option>
+          </select></label></div>
+      <p>Sends one message at a time and checks the carrier and the ledger before it removes the dead letter. The first failure stops the run.</p>
+    </div>
+    <label class="check"><input type="checkbox" id="checks"> <span>The function checks the carrier and the ledger before it writes. <small>Tick it if yours does. The plan is worked out again, and most of it is still needed.</small></span></label>
+  </section>
+  <section id="report" hidden></section>
+  <section>
+    <div class="scroll"><table id="queue">
+      <thead><tr><th>Step</th><th>Transaction</th><th>Carrier has</th><th>Ledger has</th><th>Next step</th><th class="num">Books</th><th class="blindcol">Sent back unchanged</th></tr></thead>
+      <tbody></tbody>
+    </table></div>
+  </section>
+  <section class="cols">
+    <details id="own"><summary>Use your own messages</summary>
+      <p>Paste dead letters, the carrier's records and the ledger as JSON. <b>Fill with this desk's data</b> shows the format: change one premium or date, load it, and see what changes.</p>
+      <textarea id="ownText" spellcheck="false" aria-label="Your messages as JSON" placeholder='{ "deadLetters": [ ... ], "carrierRecords": [ ... ], "ledger": [ ... ] }'></textarea>
+      <div class="row"><button id="fill">Fill with this desk's data</button><button id="load" class="main">Load these messages</button></div>
+      <div id="ownNotice" role="status"></div>
+      <p><small>Kept in the server's memory for this browser only and written to no file. Do not paste real customer data into a public demo.</small></p>
+    </details>
+    <details id="log"><summary>Log of this desk</summary><ol id="journal"></ol></details>
+  </section>
+  <p class="foot">Policies, programs and the carrier are invented. The queue is held in memory and imitates Service Bus. The carrier is simulated. The function is a real Azure Functions class. Times are UTC.</p>
+</main>
+<script src="app.js"></script>
+</body>
+</html>
