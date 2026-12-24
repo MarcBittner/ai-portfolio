@@ -1,0 +1,47 @@
+table,size_gb,area
+stg.orders,40,Sales
+stg.order_lines,95,Sales
+stg.customers,3,Sales
+stg.products,2,Sales
+stg.branches,0.1,Sales
+stg.prices,6,Sales
+dw.dim_customer,4,Sales
+dw.dim_product,3,Sales
+dw.dim_branch,0.1,Sales
+dw.dim_date,0.1,Sales
+dw.fact_sales,620,Sales
+mart.sales_by_day,35,Sales
+mart.branch_pack,8,Sales
+mart.margin_by_product,12,Sales
+mart.sales_cube_2019,140,Sales
+stg.stock_moves,60,Stock
+stg.counts,2,Stock
+dw.fact_stock,410,Stock
+dw.stock_snapshot_daily,900,Stock
+dw.fact_counts,5,Stock
+mart.stock_cover,9,Stock
+stg.ledger,22,Finance
+dw.fact_ledger,130,Finance
+mart.month_end,6,Finance
+mart.year_end_accruals,3,Finance
+mart.tax_pack,2,Finance
+stg.suppliers,1,Suppliers
+stg.purchase_orders,18,Suppliers
+dw.dim_supplier,1,Suppliers
+dw.fact_purchases,90,Suppliers
+mart.supplier_score,2,Suppliers
+mart.supplier_score_v1,2,Suppliers
+mart.rebate_claims,4,Suppliers
+stg.routes,7,Delivery
+stg.drops,45,Delivery
+dw.fact_deliveries,160,Delivery
+mart.late_drops,5,Delivery
+mart.fuel_by_route,11,Delivery
+stg.web_events,1400,Web shop
+dw.fact_web,780,Web shop
+mart.web_funnel,20,Web shop
+stg.loyalty,2,Loyalty club
+mart.loyalty_tiers,3,Loyalty club
+work.tmp_sales_fix,48,Scratch
+work.customers_backup_2021,4,Scratch
+work.price_test,9,Scratch
