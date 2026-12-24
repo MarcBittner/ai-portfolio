@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Show order change agent</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><path d='M5 1h6v5l4 9H1l4-9z' fill='%23d98a00'/></svg>">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <div class="brand">
+    <h1>Show order change agent</h1>
+    <p>A tour emails a change to its lighting order. The agent reads it, finds the gear, books trucks and writes the
+    contract change, and stops where a person must decide.</p>
+  </div>
+  <div class="tools">
+    <span id="today"></span>
+    <button id="reset" class="quiet">Reset sample data</button>
+  </div>
+</header>
+<nav aria-label="Screens">
+  <button data-tab="requests" aria-current="page">Change requests</button>
+  <button data-tab="limits">How far it may go alone</button>
+</nav>
+<div id="notice" role="status" aria-live="polite" hidden></div>
+<main id="requests"><p class="load">Loading the week…</p></main>
+<main id="limits" hidden></main>
+<script type="module" src="app.js"></script>
+</body>
+</html>
