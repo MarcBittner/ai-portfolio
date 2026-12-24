@@ -1,0 +1,57 @@
+# One campaign launch across six teams, with each contract as it is today.
+workflow: Campaign launch
+one: launch
+tries: 2                    # calls to a step before the launch is called off
+unanswered_step: skip       # when called off, a step that never answered: cancel or skip
+after_live: undo            # when a step fails after shoppers can see it: finish or undo
+
+steps:
+  - id: decide
+    team: Decisioning
+    call: POST /v1/reward-decisions
+    decision: ["1,500 points", "1,750 points", "1,400 points"]   # the model's answer if asked again
+    save_answer: no
+
+  - id: reserve
+    team: Budget
+    call: POST /v1/holds
+    makes: $40,000 budget hold
+    uses: decide
+    idempotency_key: yes
+    cancel: POST /v1/releases
+    cancel_by: amount       # id, key or amount
+
+  - id: audience
+    team: Audience
+    call: POST /v1/audiences
+    makes: holdout split
+    idempotency_key: yes
+    cancel: DELETE /v1/audiences/{launch}
+    cancel_by: key
+    early_cancel: ignored   # a cancel that comes before its create: remembered or ignored
+
+  - id: offer
+    team: Offers
+    call: POST /v1/offers
+    makes: cereal offer
+    uses: decide
+    idempotency_key: no
+    cancel: DELETE /v1/offers/{id}
+    cancel_by: id
+
+  - id: activate
+    team: Delivery
+    call: PUT /v1/placements/{launch}
+    makes: live placement
+    uses: decide
+    idempotency_key: yes
+    public: yes             # shoppers can see it
+    needs: [reserve, offer]
+    cancel: DELETE /v1/placements/{launch}
+    cancel_by: key
+
+  - id: announce
+    team: Billing
+    call: event campaign.launched
+    makes: first invoice
+    idempotency_key: no
