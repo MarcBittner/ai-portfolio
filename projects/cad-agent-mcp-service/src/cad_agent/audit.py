@@ -2,6 +2,8 @@
 
 Each record commits to the previous record's hash, and triggers reject UPDATE and
 DELETE, so an edit has to bypass the database and is then caught by ``verify``.
+Only the newest ``MAX_ROWS`` records are kept: ``audit_cut`` holds the number and hash
+of the last one dropped, and the chain is checked from there.
 """
 
 import hashlib
@@ -12,15 +14,20 @@ import threading
 import time
 
 GENESIS = "0" * 64
+MAX_ROWS = 2000
+MAX_VALUE = 8000
 DB_PATH = os.environ.get("AUDIT_DB", ":memory:")
 
 _SCHEMA = """
 CREATE TABLE IF NOT EXISTS audit (
   seq INTEGER PRIMARY KEY, ts REAL NOT NULL, actor TEXT NOT NULL, action TEXT NOT NULL,
   outcome TEXT NOT NULL, detail TEXT NOT NULL, prev TEXT NOT NULL, hash TEXT NOT NULL);
+CREATE TABLE IF NOT EXISTS audit_cut (seq INTEGER NOT NULL, hash TEXT NOT NULL);
 CREATE TRIGGER IF NOT EXISTS audit_no_update BEFORE UPDATE ON audit
   BEGIN SELECT RAISE(ABORT, 'audit log is append-only'); END;
-CREATE TRIGGER IF NOT EXISTS audit_no_delete BEFORE DELETE ON audit
+DROP TRIGGER IF EXISTS audit_no_delete;
+CREATE TRIGGER audit_no_delete BEFORE DELETE ON audit
+  WHEN OLD.seq > (SELECT coalesce(max(seq), 0) FROM audit_cut)
   BEGIN SELECT RAISE(ABORT, 'audit log is append-only'); END;
 """
 
@@ -38,6 +45,9 @@ class AuditLog:
         self.lock = threading.Lock()
 
     def append(self, actor: str, action: str, outcome: str, detail: dict) -> dict:
+        action = action[:120]
+        detail = {k: v if len(json.dumps(v, default=str)) <= MAX_VALUE else "too long to keep"
+                  for k, v in detail.items()}
         text = json.dumps(detail, sort_keys=True, separators=(",", ":"), default=str)
         with self.lock:
             row = self.db.execute("SELECT seq, hash FROM audit ORDER BY seq DESC LIMIT 1").fetchone()
@@ -46,8 +56,20 @@ class AuditLog:
             h = digest(prev, seq, ts, actor, action, outcome, text)
             self.db.execute("INSERT INTO audit VALUES (?,?,?,?,?,?,?,?)",
                             (seq, ts, actor, action, outcome, text, prev, h))
+            self._cut(seq - MAX_ROWS)
             self.db.commit()
         return {"seq": seq, "hash": h}
+
+    def _cut(self, last: int) -> None:
+        row = self.db.execute("SELECT hash FROM audit WHERE seq = ?", (last,)).fetchone()
+        if row:
+            self.db.execute("DELETE FROM audit_cut")
+            self.db.execute("INSERT INTO audit_cut VALUES (?, ?)", (last, row[0]))
+            self.db.execute("DELETE FROM audit WHERE seq <= ?", (last,))
+
+    def count(self) -> int:
+        with self.lock:
+            return self.db.execute("SELECT count(*) FROM audit").fetchone()[0]
 
     def rows(self, limit: int = 100, actor: str | None = None, since: int = 0) -> list[dict]:
         q = "SELECT seq, ts, actor, action, outcome, detail, prev, hash FROM audit WHERE seq > ?"
@@ -66,7 +88,8 @@ class AuditLog:
             rows = self.db.execute(
                 "SELECT seq, ts, actor, action, outcome, detail, prev, hash FROM audit ORDER BY seq"
             ).fetchall()
-        prev = GENESIS
+            cut = self.db.execute("SELECT hash FROM audit_cut").fetchone()
+        prev = cut[0] if cut else GENESIS
         for seq, ts, actor, action, outcome, detail, p, h in rows:
             if p != prev or digest(p, seq, ts, actor, action, outcome, detail) != h:
                 return {"ok": False, "records": len(rows), "first_bad_seq": seq}

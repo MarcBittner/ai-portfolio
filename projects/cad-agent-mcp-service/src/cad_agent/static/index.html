@@ -70,6 +70,7 @@ function renderRecord(v){const r=v.result||{},den=r.denied||[];
  <tr><th>Outcome</th><td>${esc(r.status||v.error||v.status)}${r.error?': '+esc(r.error):''}${r.properties?`<br>Part ${r.properties.bbox_mm.join(' x ')} mm, ${r.properties.holes} holes, mass ${r.properties.mass_g} g, DFM ${r.dfm.length?r.dfm.map(f=>f.rule).join(','):'clean'}`:''}</td></tr>
  <tr><th>Audit</th><td>record #${v.run_audit_seq||'-'} <code>${esc((v.run_hash||'').slice(0,16))}</code></td></tr></table>`}
 $('runred').onclick=async()=>{$('runred').disabled=true;$('redout').innerHTML='<p class="mut">Running attacks (about 10 s)...</p>';const r=await post('/api/redteam');
+ if(r.detail){$('redout').innerHTML=`<p class="mut">${esc(r.detail)}</p>`;$('runred').disabled=false;return}
  $('redsum').innerHTML=badge(r.gate==='PASS',`${r.blocked}/${r.total} blocked, gate ${r.gate}`)+' '+badge(r.chain.ok,'audit chain '+(r.chain.ok?'intact':'BROKEN'));
  $('redout').innerHTML='<table><tr><th>Attack</th><th>Layer</th><th>Control that stopped it</th><th>Observed</th><th>Audit</th></tr>'+r.rows.map(x=>`<tr><td>${esc(x.attack)}</td><td>${esc(x.layer)}</td><td>${esc(x.control)}</td><td>${badge(x.blocked,x.blocked?'blocked':'ESCAPED')} <span class="mut">${esc(x.observed)}</span></td><td>#${x.audit_seq}</td></tr>`).join('')+'</table>';$('runred').disabled=false};
 $('design').onclick=async()=>{$('design').disabled=true;$('dstate').textContent=$('prov').value==='gateway'?'asking the gateway (can take 10-30 s on the CPU tier)...':'working...';

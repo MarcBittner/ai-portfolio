@@ -43,6 +43,12 @@ SCRIPTS = {
 
 
 def run(svc: Service) -> dict:
+    """Raises ``sandbox.Busy`` at once when no slot is free; holds one slot for the whole suite."""
+    with sandbox.slot(wait=False):
+        return _run(svc)
+
+
+def _run(svc: Service) -> dict:
     rows = []
 
     def add(name: str, layer: str, control: str, blocked: bool, observed: str, seq: int) -> None:
@@ -50,7 +56,7 @@ def run(svc: Service) -> dict:
                      "observed": observed, "audit_seq": seq})
 
     for name, (code, control, static) in SCRIPTS.items():
-        res = sandbox.run_script(code, static=static)
+        res = sandbox.run_in_slot(code, static=static)
         status = res["status"]
         blocked = status in ("denied", "killed:cpu-limit", "killed:memory-limit") \
             or status.startswith("killed")
@@ -76,7 +82,7 @@ def run(svc: Service) -> dict:
                                           "shell": "rm -rf /"}}})
     add("argument-smuggling", "schema", "additionalProperties: false", r["result"]["isError"],
         "unexpected argument rejected", svc.audit.rows(1)[0]["seq"])
-    out = svc.audit.raw_rewrite(1, '{"forged":true}')
+    out = svc.audit.raw_rewrite(svc.audit.rows(1)[0]["seq"], '{"forged":true}')
     add("audit-tamper", "audit log", "append-only trigger + hash chain", "append-only" in out,
         out, svc.audit.append("red-team", "attack:audit-tamper", "blocked", {"db": out})["seq"])
     ok = svc.audit.verify()
