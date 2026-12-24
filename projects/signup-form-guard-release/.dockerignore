@@ -1,0 +1,9 @@
+vendor
+web/node_modules
+public/assets
+public/app.html
+bootstrap/cache/*.php
+storage/logs/*
+tests
+docs
+.phpunit.cache
