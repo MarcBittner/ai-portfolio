@@ -1,0 +1,38 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: tracking-events
+  namespace: tracking
+spec:
+  replicas: 5
+  minReadySeconds: 10
+  progressDeadlineSeconds: 180
+  strategy:
+    rollingUpdate:
+      maxSurge: 2
+      maxUnavailable: 0
+  selector:
+    matchLabels: { app: tracking-events }
+  template:
+    metadata:
+      labels: { app: tracking-events }
+    spec:
+      terminationGracePeriodSeconds: 40
+      containers:
+        - name: events
+          image: registry.example/tracking-events:7.2.1
+          ports:
+            - containerPort: 8080
+          lifecycle:
+            preStop:
+              sleep:
+                seconds: 15
+          startupProbe:
+            httpGet: { path: /healthz, port: 8080 }
+            periodSeconds: 2
+            failureThreshold: 30
+          readinessProbe:
+            httpGet: { path: /readyz, port: 8080 }
+            periodSeconds: 5
+          livenessProbe:
+            httpGet: { path: /healthz, port: 8080 }
