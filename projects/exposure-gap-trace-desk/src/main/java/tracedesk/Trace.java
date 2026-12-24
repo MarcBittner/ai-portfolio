@@ -4,6 +4,7 @@ import java.time.LocalDate;
 import java.time.ZoneOffset;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
+import java.util.Collection;
 import java.util.Comparator;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -11,8 +12,10 @@ import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.Set;
 import java.util.TreeSet;
+import java.util.stream.Collectors;
 
 /** Compares the record with what was sent, and says at which stop each gap began. */
 final class Trace {
@@ -50,11 +53,14 @@ final class Trace {
     private final Pipeline pipe;
     private final Map<String, Truth.Expected> truth;
     private final Map<String, Sources.Message> messages = new LinkedHashMap<>();
+    private final Map<String, Set<String>> passed = new HashMap<>();
+    private final Map<String, Optional<Sources.Site>> places = new HashMap<>();
 
     Trace(Sources s) {
         this.s = s;
         this.pipe = new Pipeline(s);
         this.truth = Truth.of(s);
+        if (truth.values().stream().mapToInt(e -> e.people().size()).sum() > Pipeline.Store.MAX_LINKS) throw Pipeline.Store.tooMany();
         for (Sources.Message m : s.messages()) messages.put(m.id(), m);
     }
 
@@ -72,8 +78,12 @@ final class Trace {
     }
 
     List<Link> compare(Pipeline.Store store, Rules rules, Set<String> underRules) {
+        return compare(store, rules, underRules, truth.values());
+    }
+
+    private List<Link> compare(Pipeline.Store store, Rules rules, Set<String> underRules, Collection<Truth.Expected> wanted) {
         List<Link> out = new ArrayList<>();
-        for (Truth.Expected e : truth.values()) {
+        for (Truth.Expected e : wanted) {
             Pipeline.Entry held = store.entries.get(e.item().id());
             Set<String> have = held == null ? Set.of() : held.people();
             boolean old = held != null && held.version() < e.item().version();
@@ -91,14 +101,24 @@ final class Trace {
 
     /** Follows the payload and stops at the first place where this person's link is lost. */
     private String cause(Truth.Expected e, String person, Rules rules) {
-        if (pipe.arrive(messages.get(e.message()), rules).stream().noneMatch(i -> i.id().equals(e.item().id()))) return "count";
+        if (!arrived(e, rules)) return "count";
         if (pipe.match(e.item(), rules).contains(person)) return "order";
         return wrongBy(e.item(), rules);
     }
 
+    private boolean arrived(Truth.Expected e, Rules rules) {
+        Sources.Message m = messages.get(e.message());
+        return passed.computeIfAbsent(rules.count() + " " + m.id(), k -> pipe.arrive(m, rules).stream().map(Sources.Item::id).collect(Collectors.toSet())).contains(e.item().id());
+    }
+
+    /** The site where a sample was really taken. */
+    private Sources.Site place(Sources.Item item) {
+        return places.computeIfAbsent(item.id() + " " + item.version(), k -> Optional.ofNullable(Truth.site(s, item))).orElse(null);
+    }
+
     private String wrongBy(Sources.Item item, Rules rules) {
         if (item.isResult()) return "id";
-        Sources.Site right = Truth.site(s, item);
+        Sources.Site right = place(item);
         return right != null && right.code().equals(pipe.site(item, rules)) ? "day" : "site";
     }
 
@@ -147,6 +167,7 @@ final class Trace {
      * ones once more. A repair that writes into a wrong person's record is refused as a whole.
      */
     Replayed replay(Rules rules, List<String> done, boolean stop, boolean again) {
+        checkSites(rules);
         int wrong = totals(under(rules)).wrong();
         if (wrong > 0) throw new Refused("Replay refused: these rules would put " + wrong + (wrong == 1 ? " entry" : " entries") + " into the wrong person's record.");
         Pipeline.Store store = record(rules, done);
@@ -160,10 +181,14 @@ final class Trace {
         return new Replayed(List.copyOf(after), run, changed, again ? 0 : done.size(), run < todo.size());
     }
 
-    Report report(Rules rules, List<String> done, String pickPerson, String pickItem) {
+    private void checkSites(Rules rules) {
         for (Map.Entry<String, String> e : rules.sites().entrySet()) {
             if (!s.sites().containsKey(e.getValue())) throw new Invalid("rules", null, "A feed code is mapped to a site that is not in sites.csv.");
         }
+    }
+
+    Report report(Rules rules, List<String> done, String pickPerson, String pickItem) {
+        checkSites(rules);
         done.forEach(this::message);
         List<Link> before = compare(pipe.run(Rules.TODAY), Rules.TODAY, Set.of());
         Pipeline.Store store = record(rules, done);
@@ -207,6 +232,8 @@ final class Trace {
         for (Rules.Id v : Rules.Id.values()) choices.put(v.name(), new Rules(r.count(), v, r.day(), r.order(), r.sites()));
         out.add(fault("id", before, after, r.id().name(), choices));
         for (String code : openCodes()) {
+            // Another mapping of this code can change only the samples that carry it.
+            Map<String, Truth.Expected> carry = truth.values().stream().filter(e -> code.equals(e.item().site())).collect(Collectors.toMap(e -> e.item().id(), e -> e));
             List<Option> options = new ArrayList<>();
             List<String> values = new ArrayList<>(List.of(""));
             values.addAll(s.sites().keySet());
@@ -214,7 +241,8 @@ final class Trace {
                 Map<String, String> sites = new HashMap<>(r.sites());
                 if (value.isEmpty()) sites.remove(code);
                 else sites.put(code, value);
-                List<Link> links = ofCode(under(new Rules(r.count(), r.id(), r.day(), r.order(), sites)), code);
+                Rules one = new Rules(r.count(), r.id(), r.day(), r.order(), sites);
+                List<Link> links = compare(pipe.run(one, i -> carry.containsKey(i.id())), one, messages.keySet(), carry.values());
                 options.add(new Option(value, count(links, "site", false), count(links, "site", true)));
             }
             List<Link> mine = ofCode(after, code);
@@ -238,7 +266,7 @@ final class Trace {
         Set<String> out = new TreeSet<>();
         for (Truth.Expected e : truth.values()) {
             if (e.item().isResult()) continue;
-            Sources.Site right = Truth.site(s, e.item());
+            Sources.Site right = place(e.item());
             String told = s.crosswalk().get(e.item().site());
             if (told == null || right != null && !right.code().equals(told)) out.add(e.item().site());
         }
@@ -274,7 +302,7 @@ final class Trace {
                     else if (i.person().startsWith("0")) out.add(i.id() + " for " + who + ": the ID " + mask(i.person()) + " left the translator as " + mask(Pipeline.asSent(i.person(), Rules.Id.NUMBER)) + ".");
                 }
                 case "site" -> {
-                    Sources.Site right = Truth.site(s, i);
+                    Sources.Site right = place(i);
                     if (right == null) {
                         out.add(i.id() + " was taken more than 10 km from every site, so nothing confirms this mapping.");
                         break;
@@ -295,7 +323,7 @@ final class Trace {
     }
 
     private String dayText(Sources.Item i, Link l) {
-        Sources.Site site = Truth.site(s, i);
+        Sources.Site site = place(i);
         LocalDate local = i.taken().atOffset(site.offset()).toLocalDate();
         String times = i.id() + ": " + TIME.format(i.taken().atOffset(ZoneOffset.UTC)) + " UTC is " + TIME.format(i.taken().atOffset(site.offset())) + " at " + site.name() + ". ";
         for (Sources.Segment g : s.segments()) {
@@ -319,7 +347,7 @@ final class Trace {
             List<Row> rows = new ArrayList<>();
             byPerson.getOrDefault(p.id(), Map.of()).forEach((id, state) -> {
                 Sources.Item i = truth.get(id).item();
-                Sources.Site site = i.isResult() ? null : Truth.site(s, i);
+                Sources.Site site = i.isResult() ? null : place(i);
                 Pipeline.Entry held = store.entries.get(id);
                 rows.add(new Row(id, i.taken().atOffset(site == null ? ZoneOffset.UTC : site.offset()).toLocalDate().toString(), site == null ? null : site.code(), i.what(),
                         number(i.value()) + " " + i.unit(), number(i.limit()) + " " + i.unit(), i.value() > i.limit(), state, later.get(p.id() + id),
@@ -355,7 +383,7 @@ final class Trace {
         Pipeline.Entry held = store.entries.get(id);
         boolean linked = held != null && held.people().contains(p.id()), wanted = e.people().contains(p.id());
         if (here) {
-            Sources.Site right = Truth.site(s, i), site = i.isResult() ? null : s.sites().get(pipe.site(i, r));
+            Sources.Site right = place(i), site = i.isResult() ? null : s.sites().get(pipe.site(i, r));
             if (i.isResult()) {
                 String as = r.id() == Rules.Id.BIRTH ? "last four digits and birth date" : mask(Pipeline.asSent(i.person(), r.id()));
                 boolean kept = r.id() == Rules.Id.BIRTH ? pipe.match(i, r).equals(e.people()) : Pipeline.asSent(i.person(), r.id()).equals(i.person());
@@ -379,14 +407,14 @@ final class Trace {
     private List<String> warnings(Rules rules) {
         List<String> out = new ArrayList<>();
         long unknown = truth.values().stream().filter(e -> e.item().isResult() && !s.people().containsKey(e.item().person())).count();
-        long placeless = truth.values().stream().filter(e -> !e.item().isResult() && Truth.site(s, e.item()) == null).count();
-        if (unknown > 0) out.add(unknown + " lab result(s) belong to an ID that the personnel file does not have. They are not counted as gaps.");
-        if (placeless > 0) out.add(placeless + " sample(s) have an unknown feed code and lie more than 10 km from every site. They are not counted as gaps.");
+        long placeless = truth.values().stream().filter(e -> !e.item().isResult() && place(e.item()) == null).count();
+        if (unknown > 0) out.add("Lab results with a person ID that is not in the personnel file: " + unknown + ". They are not counted as gaps.");
+        if (placeless > 0) out.add("Samples with an unknown feed code, more than 10 km from every site: " + placeless + ". They are not counted as gaps.");
         return out;
     }
 
     private String note(Rules r, List<Fault> faults, Totals before, Totals now, Totals after, List<Pending> pending, List<String> done) {
-        StringBuilder b = new StringBuilder("INTERFACE CORRECTION NOTE (invented data)\n\nRule changes\n");
+        StringBuilder b = new StringBuilder("INTERFACE CORRECTION NOTE (from a simulated interface)\n\nRule changes\n");
         int changes = 0;
         for (Fault f : faults) {
             String text = switch (f.key() + ":" + f.chosen()) {
@@ -401,12 +429,12 @@ final class Trace {
             if (text != null) b.append(++changes).append(". ").append(text).append('\n');
         }
         if (changes == 0) b.append("None yet.\n");
-        b.append("\nRecord             before    now  after full replay\n");
+        b.append("\nRecord             before    now  after\n");
         line(b, "Missing entries", before.missing(), now.missing(), after.missing());
         line(b, "Old versions", before.old(), now.old(), after.old());
         line(b, "In a wrong record", before.wrong(), now.wrong(), after.wrong());
         line(b, "People affected", before.people(), now.people(), after.people());
-        b.append("\nReplayed: ").append(done.isEmpty() ? "nothing yet" : String.join(", ", done));
+        b.append("After: when all messages are replayed.\n\nReplayed: ").append(done.isEmpty() ? "nothing yet" : String.join(", ", done));
         b.append("\nStill to replay: ").append(pending.isEmpty() ? "nothing" : String.join(", ", pending.stream().map(Pending::message).toList()));
         return b.append("\nPersonal data: this note holds message IDs and counts, no person IDs.\n").toString();
     }

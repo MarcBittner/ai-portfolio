@@ -8,6 +8,7 @@ import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.function.Predicate;
 
 /** The interface itself: gateway, translation, matching and load, each with the rule it is given. */
 final class Pipeline {
@@ -24,23 +25,35 @@ final class Pipeline {
         final Map<String, Entry> entries = new HashMap<>();
         private int links;
 
+        static Invalid tooMany() {
+            return new Invalid("personnel.xml", null, "Under at least one of the rules these files make more than " + MAX_LINKS + " links between people and samples. Use fewer people or samples.");
+        }
+
         /** Returns whether the record changed. */
         boolean put(String item, Entry entry) {
             Entry before = entries.put(item, entry);
             links += entry.people().size() - (before == null ? 0 : before.people().size());
-            if (links > MAX_LINKS) throw new Invalid("personnel.xml", null, "Under at least one of the rules these files make more than " + MAX_LINKS + " links between people and samples. Use fewer people or samples.");
+            if (links > MAX_LINKS) throw tooMany();
             return !entry.equals(before);
         }
     }
 
     private final Sources sources;
+    private final Map<String, List<Sources.Segment>> stays = new HashMap<>();
+    /** What the gateway lets through of each message. It is asked for each entry and each choice, so it is worked out once. */
+    private final Map<String, List<Sources.Item>> cut = new HashMap<>();
 
     Pipeline(Sources sources) {
         this.sources = sources;
+        for (Sources.Segment s : sources.segments()) stays.computeIfAbsent(s.site(), k -> new ArrayList<>()).add(s);
     }
 
     List<Sources.Item> arrive(Sources.Message m, Rules rules) {
         if (rules.count() == Rules.Count.REFUSE) return m.count() == m.items().size() ? m.items() : List.of();
+        return cut.computeIfAbsent(m.id(), k -> cut(m));
+    }
+
+    private static List<Sources.Item> cut(Sources.Message m) {
         int size = 60;
         List<Sources.Item> out = new ArrayList<>();
         for (Sources.Item item : m.items()) {
@@ -54,7 +67,7 @@ final class Pipeline {
     static int parts(Sources.Message m) {
         int parts = 1, size = 60;
         for (Sources.Item item : m.items()) {
-            if (size + length(item) > GATEWAY_LIMIT) {
+            if (!item.isResult() && size + length(item) > GATEWAY_LIMIT) {
                 parts++;
                 size = 60;
             }
@@ -98,16 +111,21 @@ final class Pipeline {
         if (site == null) return out;
         LocalDate day = day(item, rules.day(), site);
         int slack = rules.day() == Rules.Day.WIDE ? 1 : 0;
-        for (Sources.Segment s : sources.segments()) {
-            if (s.site().equals(site.code()) && !day.isBefore(s.from().minusDays(slack)) && !day.isAfter(s.to().plusDays(slack))) out.add(s.person().id());
+        for (Sources.Segment s : stays.getOrDefault(site.code(), List.of())) {
+            if (!day.isBefore(s.from().minusDays(slack)) && !day.isAfter(s.to().plusDays(slack))) out.add(s.person().id());
         }
         return out;
     }
 
     /** Loads one message and returns how many entries it changed. An entry is replaced as a whole, so loading again changes nothing. */
     int load(Store store, Sources.Message m, Rules rules) {
+        return load(store, m, rules, i -> true);
+    }
+
+    private int load(Store store, Sources.Message m, Rules rules, Predicate<Sources.Item> wanted) {
         int changed = 0;
         for (Sources.Item item : arrive(m, rules)) {
+            if (!wanted.test(item)) continue;
             Entry held = store.entries.get(item.id());
             if (rules.order() == Rules.Order.VERSION && held != null && held.version() > item.version()) continue;
             if (store.put(item.id(), new Entry(item.version(), m.id(), match(item, rules)))) changed++;
@@ -116,8 +134,13 @@ final class Pipeline {
     }
 
     Store run(Rules rules) {
+        return run(rules, i -> true);
+    }
+
+    /** Runs all messages, but loads only the wanted samples and results. */
+    Store run(Rules rules, Predicate<Sources.Item> wanted) {
         Store store = new Store();
-        for (Sources.Message m : sources.messages()) load(store, m, rules);
+        for (Sources.Message m : sources.messages()) load(store, m, rules, wanted);
         return store;
     }
 }

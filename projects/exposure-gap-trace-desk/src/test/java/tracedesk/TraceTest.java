@@ -147,6 +147,14 @@ class TraceTest {
         assertThat(sampleDesk().report(Rules.TODAY, List.of(), "Nobody", "S-1035").hops()).isNull();
     }
 
+    @Test
+    void aLongLabPanelIsNotSplitBecauseTheGatewayCutsOnlySampleBatches() {
+        String obx = IntStream.range(2, 40).mapToObj(i -> "OBX|" + i + "|NM|" + i + "^Test " + i + "^LN||1|ug/dL|0-5|N|||F\r").reduce("", String::concat);
+        Trace t = Files.trace(List.of(), lab("L1", Files.ANN) + obx);
+        assertThat(after(t, Rules.TODAY)).isEqualTo(new Trace.Totals(39, 39, 0, 0, 1));
+        assertThat(t.pending(GOOD_NO_SITES, List.of())).containsExactly(new Trace.Pending("L1", 39, 39, 1));
+    }
+
     private static org.assertj.core.groups.Tuple tuple(Object... v) {
         return org.assertj.core.groups.Tuple.tuple(v);
     }

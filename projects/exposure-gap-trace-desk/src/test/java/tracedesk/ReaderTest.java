@@ -46,6 +46,25 @@ class ReaderTest {
     }
 
     @Test
+    void labResultsThatCannotBeReadAreNeverDroppedInSilence() {
+        assertThat(refuse("results.hl7", "not an HL7 file").line).isEqualTo(1);
+        assertThat(refuse("results.hl7", Files.lab("L1", Files.ANN).replaceAll("OBX.*", "") + Files.lab("L2", Files.ANN)).getMessage()).contains("L1");
+        assertThat(refuse("results.hl7", Files.lab("L1", Files.ANN).replaceAll("OBX.*", "")).getMessage()).contains("L1");
+        // S1 is an air sample in samples.json.
+        assertThat(refuse("results.hl7", Files.lab("S1", Files.ANN)).getMessage()).contains("S1");
+    }
+
+    @Test
+    void aLabPanelIsOneMessageWithSeveralResults() {
+        String panel = Files.lab("L1", Files.ANN) + "OBX|2|NM|2^Zinc^LN||80|ug/dL|60-120|N|||F\r";
+        Sources.Message m = Reader.read(Files.small("[]", panel)).messages().getFirst();
+        assertThat(m.count()).isEqualTo(2);
+        assertThat(m.items()).extracting(Sources.Item::id, Sources.Item::what, Sources.Item::limit)
+                .containsExactly(org.assertj.core.groups.Tuple.tuple("L1", "Lead", 5.0), org.assertj.core.groups.Tuple.tuple("L1-2", "Zinc", 120.0));
+        assertThat(refuse("results.hl7", panel + Files.lab("L1-2", Files.ANN)).getMessage()).contains("L1-2");
+    }
+
+    @Test
     void aRefusedIdIsNotRepeatedInTheMessage() {
         assertThat(refuse("results.hl7", Files.lab("L1", "123456789")).getMessage()).doesNotContain("123456789");
     }

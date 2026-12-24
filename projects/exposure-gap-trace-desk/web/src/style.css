@@ -39,6 +39,9 @@ summary { cursor: pointer; padding: .55rem 0; }
 .bar i { height: var(--p); }
 .bar .kept { background: var(--navy); }
 .bar .gone { background: repeating-linear-gradient(135deg, var(--red) 0 4px, #f4c4c0 4px 8px); }
+.small { font-size: .95rem; color: var(--soft); }
+.slide { display: none; }
+select { font: inherit; min-height: 44px; padding: .4rem .6rem; border: 1px solid #565c65; border-radius: 4px; background: #fff; color: inherit; max-width: 100%; }
 .legend { display: flex; flex-wrap: wrap; gap: .3rem 1.2rem; font-size: .95rem; }
 .legend li { display: flex; align-items: center; gap: .35rem; }
 .legend svg { width: 18px; height: 18px; flex: none; }
@@ -90,6 +93,10 @@ label.tick { display: flex; gap: .5rem; align-items: center; min-height: 44px; }
   .bar { height: 26px; flex-direction: row; justify-content: flex-start; }
   .bar i { height: 100%; width: var(--p); }
   .bar .gone { order: 1; }
+  .slide { display: block; }
+  .note { white-space: pre-wrap; }
+  button.link { min-height: 44px; min-width: 44px; }
+  summary { padding: .75rem 0; }
   .counts { font-size: .88rem; }
   header button { font-size: .92rem; padding: .5rem .65rem; }
 }

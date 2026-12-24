@@ -41,11 +41,15 @@ final class Reader {
         List<Sources.Segment> segments = personnel(files.get("personnel.xml"), people, sites);
         List<Sources.Message> messages = new ArrayList<>(samples(files.get("samples.json")));
         messages.addAll(results(files.get("results.hl7")));
-        Set<String> seen = new HashSet<>();
+        Set<String> seen = new HashSet<>(), samples = new HashSet<>(), results = new HashSet<>();
         int items = 0;
         for (Sources.Message m : messages) {
             String file = m.items().stream().anyMatch(Sources.Item::isResult) ? "results.hl7" : "samples.json";
             if (!seen.add(m.id())) throw new Invalid(file, null, "Message " + clip(m.id()) + " is in the files twice. Each message needs its own ID.");
+            for (Sources.Item i : m.items()) {
+                if (!i.isResult()) samples.add(i.id());
+                else if (samples.contains(i.id()) || !results.add(i.id())) throw new Invalid(file, null, "The ID " + clip(i.id()) + " is already used for another sample or result.");
+            }
             items += m.items().size();
         }
         if (items > MAX_ITEMS) throw new Invalid("samples.json", null, "At most " + MAX_ITEMS + " samples and results can be traced at once.");
@@ -129,6 +133,7 @@ final class Reader {
         List<Sources.Message> out = new ArrayList<>();
         String[] lines = text.split("\r\n|\r|\n", -1);
         String control = null, person = null;
+        List<Sources.Item> items = new ArrayList<>();
         LocalDate born = null;
         Instant taken = null;
         for (int i = 0; i < lines.length; i++) {
@@ -138,6 +143,8 @@ final class Reader {
             switch (f[0]) {
                 case "MSH" -> {
                     if (f.length < 12 || f[9].isBlank()) throw new Invalid(file, line, "MSH-10, the message control ID, is missing.");
+                    if (control != null) out.add(labMessage(control, items));
+                    items = new ArrayList<>();
                     control = f[9];
                     person = null;
                     taken = null;
@@ -153,12 +160,23 @@ final class Reader {
                     String[] code = f.length > 3 ? f[3].split("\\^", -1) : new String[0];
                     if (code.length < 2 || f.length < 8) throw new Invalid(file, line, "OBX needs a coded test in OBX-3, a value, a unit and a range in OBX-7.");
                     double value = number(file, line, f[5], "OBX-5"), limit = number(file, line, f[7].substring(f[7].lastIndexOf('-') + 1), "The top of the range in OBX-7");
-                    out.add(new Sources.Message(control, 1, List.of(new Sources.Item(control, 1, null, person, born, taken, clip(code[1]), value, clip(f[6]), limit, 0, 0))));
+                    // A panel has several OBX lines. The first result carries the message's ID, the others a number behind it.
+                    String id = items.isEmpty() ? control : control + "-" + (items.size() + 1);
+                    items.add(new Sources.Item(id, 1, null, person, born, taken, clip(code[1]), value, clip(f[6]), limit, 0, 0));
                 }
-                default -> { /* segments this trace has no use for */ }
+                default -> {
+                    // Other segments of a message have no part in the trace. Text that is no message must not vanish in silence.
+                    if (control == null && !f[0].equals("FHS") && !f[0].equals("BHS")) throw new Invalid(file, line, "An HL7 v2 message must start with an MSH segment.");
+                }
             }
         }
+        if (control != null) out.add(labMessage(control, items));
         return out;
+    }
+
+    private static Sources.Message labMessage(String control, List<Sources.Item> items) {
+        if (items.isEmpty()) throw new Invalid("results.hl7", null, "Message " + clip(control) + " has no OBX segment, so it holds no result.");
+        return new Sources.Message(control, items.size(), items);
     }
 
     private static Instant hl7Time(String file, int line, String text) {

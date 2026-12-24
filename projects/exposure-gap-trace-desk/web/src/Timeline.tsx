@@ -14,13 +14,16 @@ export function Mark({ state, x = 8, y = 8 }: { state: State | "RISK"; x?: numbe
   return <path className={state === "RISK" ? "risk" : "wrong"} d={cross} />;
 }
 
-/** Every mark is also a button in the table of the chosen person, so the chart itself is a picture for a screen reader. */
+/** Entries in order lie at the bottom, errors above them and the chosen one on top, because marks of one day overlap. */
+const layer = (r: Row, chosen: boolean) => chosen ? 2 : stateOf(r) === "OK" ? 0 : 1;
+
+/** Every mark is also a button in the table below, for each person that can be chosen there, so the chart itself is a picture for a screen reader. */
 export function Timeline({ people, sites, pick, onPick }: { people: Person[]; sites: string[]; pick: Pick | null; onPick: (p: Pick) => void }) {
   const at = (day: string) => Date.parse(day) / DAY;
   const all = people.flatMap((p) => [...p.stays.flatMap((s) => [at(s.from), at(s.to)]), ...p.rows.map((r) => at(r.day))]);
   const first = Math.min(...all) - 1, last = Math.max(...all) + 1;
   const x = (day: string) => LEFT + ((at(day) - first) / (last - first)) * (WIDTH - LEFT - 8);
-  const height = TOP + people.length * ROW + 4;
+  const tall = TOP + people.length * ROW + 4;
   const ticks: string[] = [], step = Math.max(1, Math.ceil((last - first) / 30.4 / 8));
   for (const d = new Date(first * DAY); d.getTime() / DAY < last; d.setUTCMonth(d.getUTCMonth() + step)) {
     d.setUTCDate(1);
@@ -28,10 +31,10 @@ export function Timeline({ people, sites, pick, onPick }: { people: Person[]; si
   }
   return (
     <div className="scroll">
-      <svg className="timeline" viewBox={`0 0 ${WIDTH} ${height}`} role="img" aria-label="Stays, samples and results of each person over time. The table below holds the same data.">
+      <svg className="timeline" viewBox={`0 0 ${WIDTH} ${tall}`} role="img" aria-label="Stays, samples and results of each person over time. The table below holds the same data.">
         {ticks.map((t) => (
           <g key={t}>
-            <line className="tick" x1={x(t)} x2={x(t)} y1={TOP - 6} y2={height} />
+            <line className="tick" x1={x(t)} x2={x(t)} y1={TOP - 6} y2={tall} />
             <text x={x(t) + 4} y={14}>{new Date(t).toLocaleDateString("en-US", { month: "short", year: "numeric", timeZone: "UTC" })}</text>
           </g>
         ))}
@@ -49,7 +52,7 @@ export function Timeline({ people, sites, pick, onPick }: { people: Person[]; si
                   <title>{`${s.site}, ${s.from} to ${s.to}`}</title>
                 </rect>
               ))}
-              {p.rows.map((r) => {
+              {[...p.rows].sort((a, b) => layer(a, chosen && pick?.item === a.id) - layer(b, chosen && pick?.item === b.id)).map((r) => {
                 const state = stateOf(r);
                 return state && (
                   <g key={r.id} className={chosen && pick?.item === r.id ? "mark on" : "mark"} onClick={() => onPick({ person: p.label, item: r.id })}>

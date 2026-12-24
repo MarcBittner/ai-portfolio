@@ -72,15 +72,18 @@ export function App() {
 
   useEffect(() => {
     const old = kept();
-    if (old) void show(old).then((ok) => { if (!ok) sessionStorage.removeItem(KEY); });
+    if (old) void show(old);
     else void reset();
   }, []);
+
+  // A refusal can come from a button far down the page.
+  useEffect(() => { if (problem) document.getElementById("problem")?.scrollIntoView({ block: "center" }); }, [problem]);
 
   if (!desk || !report) {
     return (
       <main>
         <h1>Exposure gap trace desk</h1>
-        {problem ? <><p className="bad" role="alert">{problem.message}</p><div><button className="go" onClick={() => void reset()}>Load the sample data</button></div></> : <p>Tracing the sample data.</p>}
+        {problem ? <><p className="bad" role="alert">{problem.message}</p><div className="row">{!problem.refused && kept() && <button className="go" onClick={() => void show(kept()!)}>Try again</button>}<button onClick={() => void reset()}>Load the sample data</button></div></> : <p>Loading the data and tracing it. This takes a few seconds.</p>}
       </main>
     );
   }
@@ -101,13 +104,18 @@ export function App() {
   }
 
   const { now, after } = report;
-  const title = gaps(now) + now.wrong === 0 ? `All ${now.expected} entries are in the right record.`
+  const first = firstPick(report);
+  const lost = report.people.some((p) => p.label === first?.person && p.rows.some((x) => x.id === first?.item && x.now === "MISSING")) ? first : null;
+  const title = now.expected === 0 ? "No sample or lab result in these files belongs to a person in them."
+    : gaps(now) + now.wrong === 0 ? `All ${now.expected} entries are in the right record.`
     : desk.done.length > 0 && report.replay.length > 0 ? `The replay stopped. ${many(gaps(now), "gap")} left, ${desk.done.length} of ${desk.done.length + report.replay.length} messages done.`
     : `${now.people} of ${report.people.length} people have an exposure record with errors. Every interface reported success.`;
 
+  const untouched = JSON.stringify(desk.rules) === JSON.stringify(TODAY);
+
   return (
     <>
-      <p className="banner">Invented people, sites and readings. This is not controlled information.</p>
+      <p className="banner">{desk.own ? "These are your own files. Do not use real personal data or controlled information here." : "Invented people, sites and readings. This is not controlled information."}</p>
       <header>
         <strong>Exposure gap trace desk</strong>
         <div className="row">
@@ -117,13 +125,15 @@ export function App() {
       </header>
       <main aria-busy={busy}>
         {own && <Own files={desk.files} problem={problem} busy={busy} onClose={() => { setOwn(false); setProblem(null); }}
-          onTrace={(files) => void show({ files, rules: TODAY, done: [], pick: null }).then((ok) => { if (ok) { setOwn(false); setLast(null); } })} />}
+          onTrace={(files) => void show({ files, rules: TODAY, done: [], pick: null, own: true }).then((ok) => { if (ok) { setOwn(false); setLast(null); } })} />}
         <section className="lead">
           <h1>{title}</h1>
-          <p>Follow one lost sample from the sender to the record, change the rule that lost it, and see before the replay whether the change writes into someone else's record.</p>
-          {problem && !(own && problem.file) && <p className="bad" role="alert">{problem.file ? `${problem.file}: ` : ""}{problem.message}</p>}
+          <p>For developers who run the interfaces between personnel, hygiene and lab systems and an exposure record. Find the stop that lost a sample, test the repair, then replay only what was lost.</p>
+          {lost && <div><button className="go" onClick={() => { pick(lost); document.getElementById("trace")?.scrollIntoView({ block: "center" }); }}>See where {lost.item} was lost</button></div>}
+          {problem && !(own && problem.file) && <p id="problem" className="bad" role="alert">{problem.file ? `${problem.file}: ` : ""}{problem.message}</p>}
           {report.warnings.map((w) => <p className="warn" key={w}>{w}</p>)}
           <Path report={report} />
+          <p className="small">One entry is one sample or lab result in one person's record. The interface and its faults are simulated by this demo.</p>
         </section>
         <section aria-labelledby="s1">
           <h2 id="s1">1. Follow a lost sample</h2>
@@ -139,8 +149,9 @@ export function App() {
         </section>
         <section aria-labelledby="s3">
           <h2 id="s3">3. Replay what was lost</h2>
-          <p className={after.wrong > 0 ? "verdict stop" : "verdict"} role="status">
-            {after.wrong > 0 ? `These rules put ${many(after.wrong, "entry", "entries")} into the wrong person's record. The replay is blocked.`
+          <p className={after.wrong > 0 || untouched && gaps(after) > 0 ? "verdict stop" : "verdict"} role="status">
+            {untouched && gaps(after) + after.wrong > 0 ? `Today's rules made these errors, so a replay would repeat them. Choose the repair in step 2 first.`
+              : after.wrong > 0 ? `These rules put ${many(after.wrong, "entry", "entries")} into the wrong person's record. The replay is blocked.`
               : gaps(after) > 0 ? `These rules leave ${many(gaps(after), "gap")} and write nothing into a wrong record.`
               : "These rules close every gap and write nothing into a wrong record."}
           </p>
@@ -156,13 +167,13 @@ export function App() {
             {report.replay.length > 0 && <button className="go" disabled={busy || after.wrong > 0} onClick={() => void run({ stop })}>{desk.done.length > 0 ? `Go on with ${many(report.replay.length, "message")}` : `Replay ${many(report.replay.length, "message")}`}</button>}
             {report.replay.length > 1 && <label className="tick"><input type="checkbox" checked={stop} onChange={(e) => setStop(e.target.checked)} /> Break the connection halfway</label>}
             {desk.done.length > 0 && <button disabled={busy || after.wrong > 0} onClick={() => void run({ again: true })}>Send the finished messages again</button>}
-            {report.replay.length === 0 && desk.done.length === 0 && <p>With these rules no message would change the record.</p>}
+            {report.replay.length === 0 && desk.done.length === 0 && !untouched && <p>With these rules no message would change the record.</p>}
           </div>
           <div role="status">{last && <p className="told">{last.stopped ? "The connection broke. " : ""}{many(last.messages, "message")} sent, {many(last.changed, "entry", "entries")} changed{last.skipped > 0 ? `, ${many(last.skipped, "finished message")} skipped` : ""}.</p>}</div>
         </section>
         <section aria-labelledby="s4">
           <h2 id="s4">Correction note for the release</h2>
-          <textarea readOnly aria-label="Correction note" rows={19} value={report.note} />
+          <textarea readOnly className="note" aria-label="Correction note" rows={22} value={report.note} />
           <div className="row">
             <button onClick={() => navigator.clipboard.writeText(report.note).then(() => setCopied("Copied."), () => setCopied("The browser did not allow it. Select the text and copy it."))}>Copy the note</button>
             <span role="status">{copied}</span>
@@ -196,6 +207,7 @@ function People({ report, pick, onPick }: { report: Report; pick: Pick | null; o
   const sites = [...new Set(report.people.flatMap((p) => p.stays.map((s) => s.site)))].sort();
   const ranked = report.people.length > SHOWN && !all ? [...report.people].sort((a, b) => trouble(b) - trouble(a)).slice(0, SHOWN) : report.people;
   const person = report.people.find((p) => p.label === pick?.person);
+  const broke = report.hops?.find((h) => !h.ok);
   const shown = person && !ranked.includes(person) ? [...ranked, person] : ranked;
   return (
     <>
@@ -204,16 +216,23 @@ function People({ report, pick, onPick }: { report: Report; pick: Pick | null; o
       </ul>
       <div className="trace">
         <div>
+          <p className="small slide">Slide the chart sideways to see every month.</p>
           <Timeline people={shown} sites={sites} pick={pick} onPick={onPick} />
           {report.people.length > SHOWN && <button onClick={() => setAll(!all)}>{all ? `Show the ${SHOWN} with the most errors` : `Show all ${report.people.length} people`}</button>}
         </div>
         {pick && report.hops && (
-          <div className="hops">
+          <div className="hops" id="trace">
             <h3>{pick.item} for {pick.person}</h3>
-            <ol>{report.hops.map((h) => <li key={h.stop} className={h.ok ? "" : "broken"}><b>{h.stop === "load" ? "In the record" : STOPS[h.stop]}{h.ok ? "" : ": wrong here"}</b><p>{h.text}</p></li>)}</ol>
+            <ol>{report.hops.map((h) => <li key={h.stop} className={h.ok ? "" : "broken"}><b>{h.stop === "load" ? "In the record" : STOPS[h.stop]}{h === broke ? ": lost or changed here" : ""}</b><p>{h.text}</p></li>)}</ol>
           </div>
         )}
       </div>
+      <label className="row">Person
+        <select value={person?.label ?? ""} onChange={(e) => {
+          const p = report.people.find((x) => x.label === e.target.value), row = p?.rows.find((r) => stateOf(r) !== "OK") ?? p?.rows[0];
+          if (p) onPick({ person: p.label, item: row?.id ?? "" });
+        }}>{!person && <option value="">Choose a person</option>}{report.people.map((p) => <option key={p.label} value={p.label}>{p.label}: {many(trouble(p), "error")}</option>)}</select>
+      </label>
       {person && (
         <details>
           <summary>All {person.rows.length} entries of {person.label}, ID {person.masked}</summary>

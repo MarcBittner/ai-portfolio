@@ -55,6 +55,7 @@ class ApiTest {
 
     @Test
     void badRequestsGetAPlainAnswer() throws Exception {
+        send("/api/replay", Map.of("rules", Map.of("count", "REFUSE", "id", "TEXT", "day", "LOCAL", "order", "VERSION", "sites", Map.of("HBR-07N", "MARS")))).andExpect(status().isUnprocessableEntity());
         send("/api/trace", Map.of("done", List.of("NO-SUCH"))).andExpect(status().isUnprocessableEntity());
         send("/api/trace", Map.of("rules", Map.of("count", "REFUSE"))).andExpect(status().isUnprocessableEntity());
         send("/api/trace", Map.of("rules", Map.of("count", "NEVER"))).andExpect(status().isBadRequest());
@@ -62,6 +63,27 @@ class ApiTest {
         web.perform(post("/api/trace").contentType("application/json").content("{")).andExpect(status().isBadRequest());
         web.perform(post("/api/trace").contentType("application/json").content("{}")).andExpect(status().isUnprocessableEntity());
         send("/api/trace", Map.of("files", Map.of("personnel.xml", "x".repeat(BodyLimit.MAX_BYTES)))).andExpect(status().isPayloadTooLarge());
+    }
+
+    @Test
+    void manyFeedCodesAndSitesDoNotHoldUpTheOtherVisitors() throws Exception {
+        String[] towns = {"EAST", "WEST", "MID"};
+        StringBuilder people = new StringBuilder("<p>"), sites = new StringBuilder("site,name,utc_offset,lat,lon\nEAST,East,+03:00,24.5,46.2\nWEST,West,-05:00,39.0,-77.0\nMID,Mid,+01:00,35.0,20.0\n");
+        for (int i = 0; i < 600; i++) people.append("<segment id=\"%d\" person=\"%010d\" born=\"1988-04-12\" site=\"%s\" from=\"2019-03-%02d\" to=\"2019-03-%02d\"/>".formatted(i, i, towns[i % 3], i % 28 + 1, i % 28 + 1));
+        for (int i = 0; i < 37; i++) sites.append("X%d,X%d,+03:00,%d,46.2\n".formatted(i, i, 40 + i));
+        String[] batches = new String[10];
+        for (int b = 0; b < batches.length; b++) {
+            String[] samples = new String[200];
+            for (int i = 0; i < samples.length; i++) samples[i] = Files.sample("S" + b + "-" + i, 1, "C" + i % 8, "2019-03-%02dT09:00:00Z".formatted(i % 28 + 1), 5);
+            batches[b] = Files.batch("B" + b, samples.length, samples);
+        }
+        Map<String, String> files = Files.small("[" + String.join(",", batches) + "]", "");
+        files.put("personnel.xml", people.append("</p>").toString());
+        files.put("sites.csv", sites.toString());
+        files.put("crosswalk.csv", "feed_code,site\n");
+        long start = System.nanoTime();
+        send("/api/trace", Map.of("files", files)).andExpect(status().isOk());
+        assertThat((System.nanoTime() - start) / 1e9).isLessThan(5);
     }
 
     @Test
