@@ -1,48 +1,96 @@
-# Product security review workbench
+# Reviewing designs and bug reports for security gaps
 
-Reads a design document the way a product security reviewer would. It lists the threats the design touches, says which ones the text leaves open, quotes the sentence that triggered each one, and points to a single reference fix. It then triages a batch of bug-bounty reports: severity is computed (and compared with what the reporter claimed), duplicates and thin reports are separated, and when the same class of bug shows up in several services the answer is one systemic fix rather than three tickets.
+[![Live demo](https://img.shields.io/badge/live-demo-2ea44f)](https://product-security-review-workbench.demo.tanglement.ai)
+[![projects CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![License: Proprietary](https://img.shields.io/badge/license-proprietary-red.svg)](https://github.com/MarcBittner/ai-portfolio/blob/main/LICENSE)
+[![Python](https://img.shields.io/badge/Python-3776AB?logo=python&logoColor=white)](https://www.python.org/)
+[![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
+[![Pydantic](https://img.shields.io/badge/Pydantic-E92063?logo=pydantic&logoColor=white)](https://docs.pydantic.dev/)
 
-Live demo: https://product-security-review-workbench.demo.tanglement.ai
+Before a team builds a feature, someone should ask how it could be abused. This demo reads a
+short design description, lists the risks it leaves open, and sorts a batch of bug reports so that
+a repeated mistake gets one shared fix.
 
-Everything is synthetic: twelve short design descriptions and seventeen bug reports for a fictional freight platform (shipments, customs documents, partner portals, rate exports).
+**Live demo: [product-security-review-workbench.demo.tanglement.ai](https://product-security-review-workbench.demo.tanglement.ai)**
 
-## Try it (about 3 minutes)
+The freight platform, its designs and its bug reports are invented.
 
-1. On **Design review** press **Review the first sample**. It is a feature that shares customs documents by public link with sequential shipment ids. Four threats are open (object-level access, untrusted document parsing, public enumeration, personal identifiers), each with the triggering sentence and the paved-road fix. The review tier is "staff-led" because a high-severity gap is reachable from outside.
-2. Pick **Carrier status webhooks** in the list and press Review. Every triggered threat has a control stated in the text, the page quotes it, and the tier drops to self-serve.
-3. Paste your own paragraph and review it.
-4. On **Bounty triage** press **Triage the 17 reports**. Click the cross-customer export report: it is critical although the reporter said high, and the page shows the points behind the number. Click the two duplicates and the report with no steps. At the top, three object-access reports from three services are grouped as one systemic class with a single fix.
-5. On **Eval** read per-threat precision and recall, the dev/holdout split and the regression gate.
-6. Tick **write the summary with the model** and run a review or the triage again. The page shows which model tier answered. Code rejects a summary that cites a gap or report that does not exist, or states a number it did not compute.
+![A design review with open gaps and the sentences that triggered them](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/product-security-review-workbench/docs/main.webp)
 
-## Why it is built this way
+## Try it
 
-- **Code decides, the model narrates.** Threat triggers, stated controls, risk score, review tier, severity, duplicates and systemic classes are plain tested code. The model only writes the short summary, and its output is checked against the computed facts. With no model at all the page and the eval are identical.
-- **Quote the evidence.** A gap is a threat whose trigger sentence is in the text and whose control sentence is not. Both sentences are shown, so a reviewer can disagree with the rule instead of with a score.
-- **Systemic classes over individual findings.** Each threat class maps to one reference implementation (the "paved road"). Three reports of the same class across services become one change to a shared library.
-- **Measured, not asserted.** A labelled set drives a one-command eval and a regression gate against a recorded baseline.
+1. On **Design review** press **Review the first sample**. It shares shipping documents by public link, and four threats show as open gaps.
+2. Pick `Carrier status webhooks` in the list and press **Review**. Both triggered threats are addressed and the tier is a self-serve checklist.
+3. Open **Bounty triage** and press **Triage the 17 reports**. One card groups three reports from three services into a single fix.
+4. Click report R03. The reporter said high, the code says critical, and the points behind that are listed.
+5. Open **Eval** to read precision and recall for each threat and the regression gate.
 
-What it does not do: read real design documents or tickets, run a scanner against code, or replace a reviewer. Rules are keyword patterns, so a design that describes a control in unusual words will show a false gap. The sets are small (12 designs, 17 reports); the numbers show the method.
+## Screens
 
-Eval honesty: the first run scored 92.9% precision and recall on designs (66.7% on the holdout split) and 82.4% / 70.6% / 64.7% on report class, severity and status. The misses were real rule gaps (an invite phrase, a lookup phrase, a "changing the id" phrase, a missing-steps ordering). They were fixed once and the holdout was not kept clean after that, which the Eval page says. The reporter-claimed severity matches the labels on 58.8% of reports; the computed one on 100% of this set, which is a property of a small hand-labelled set and not a general claim.
+| Tab | What it shows |
+|---|---|
+| Design review | Threats, the sentence that triggered each and the review tier |
+| Bounty triage | Computed severity, status, duplicates and shared problem classes for the sample reports |
+| Eval | Scores on labelled designs and reports, compared with a recorded baseline |
+| Paved road | The reference fix listed for each threat |
+
+## How the AI is kept honest
+
+Triggers, scores, tiers and triage are plain code. A model is optional and only writes a short summary.
+
+- **Each finding quotes its trigger.** You can disagree with the sentence instead of a score. The limit: a control is also found by keyword, so "There is no ownership check" counts as addressed.
+- **A model summary is checked for ids and digits.** It is rejected if it cites no id, cites an unknown id in the `[T01]` or `[R01]` form, or has digits 0 to 9 elsewhere. The limit: number words and false statements pass.
+- **Repeated problems can be grouped.** A group needs three or more reports of one class, from two or more services, and a listed fix for the class. The limit: duplicates and reports marked needs info do not count, and the class comes from keyword rules.
+- **The eval compares its scores with a baseline.** A lower score fails the command. The limit: the labelled set is small and the rules were tuned on it, including the holdout part.
+
+![Bug reports with computed severity and one grouped fix](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/product-security-review-workbench/docs/after.webp)
+
+## Architecture
+
+```mermaid
+flowchart LR
+  B[Browser] --> A[FastAPI app]
+  A --> R[Design review rules]
+  A --> T[Triage rules]
+  A --> E[Eval against labels]
+  A -->|optional summary| M[Model gateway]
+  C[Command line] --> E
+```
+
+## Stack
+
+| Layer | Choice |
+|---|---|
+| App | Python, FastAPI, Pydantic, Uvicorn |
+| Page | One static HTML file with its own script |
+| Model | Optional gateway, set by `LLM_GATEWAY_URL` |
+| Storage | No database; counters and model jobs are kept in memory |
+| Tests | pytest and an offline eval |
 
 ## Run it
 
-```
-pip install -e ".[dev]"
-uvicorn psrw.api:app --port 8080       # http://localhost:8080
-python -m psrw.evaluation              # offline eval and gate (exit 1 if the gate fails)
+Needs Python 3.11 or newer.
+
+```bash
+cd projects/product-security-review-workbench
+python3 -m venv .venv
+. .venv/bin/activate
+pip install -e '.[dev]'
 pytest -q
+python -m psrw.evaluation
+uvicorn psrw.api:app --port 8080
 ```
 
-Set `LLM_GATEWAY_URL` to enable the model summary.
+Then open http://localhost:8080 in a browser.
 
 ## Technical details
 
-- **Stack:** Python 3.11, FastAPI, one static page, no database, no other dependencies. State is in memory.
-- **Threat library:** `src/psrw/data/threats.json`, 15 threats with STRIDE category, severity, trigger patterns, control patterns and a paved-road fix. Triggers and controls are matched per sentence (`review.review`), so the evidence is always a quotable sentence.
-- **Tier:** score is 6 (high) or 3 (medium) per open gap plus 2 if the text names an external party and 2 if it names sensitive data. Tier 1 if a high-severity gap is externally reachable or the score is 12 or more; Tier 2 if any gap remains; Tier 3 otherwise.
-- **Triage:** class by ordered keyword rules; severity points = class base plus modifiers (reaches other customers +2, no login +1, personal or financial data +1, data leaves the platform +1, needs the victim or self-only -2); bands 9+ critical, 7-8 high, 4-6 medium, else low. Duplicate = same class and same normalised endpoint as an earlier report or a known issue. Needs-info = no recognised class, or fewer than two of four reproducibility checks on a non-low report. Systemic = three or more non-duplicate reports of one class across two or more services.
-- **Model path:** `gateway.py` calls the shared gateway chat endpoint with the visitor address for rate limiting. Narration checks: every `[T..]` or `[R..]` id must belong to the computed set and no other digits may appear. A rejected summary is shown as rejected and the code-written one stays. Offline-tier answers are labelled and not used.
-- **Eval:** `python -m psrw.evaluation` prints design precision and recall (overall, per split, per threat) and report class, severity, status and duplicate metrics, and fails if any metric drops below `data/eval_baseline.json`.
-- **Deploy:** Dockerfile, `$PORT`, `GET /health`, 256 MB.
+- **Threat library:** 15 threats, each with a STRIDE category, severity, trigger patterns, control patterns and a fix.
+- **Weak matching:** patterns can match parts of words. For example, the word "platform" can count as a database control, because it contains `orm`.
+- **Score and tier:** an open gap scores 6 if high and 3 if medium, plus 2 each if the text names an outside party or sensitive data. The top tier needs a high gap plus an outside party, or a score of 12 or more.
+- **Severity:** points come from the problem class and a few phrases. 9 or more is critical, 7 and 8 high, 4 to 6 medium.
+- **Your own text:** the design box holds up to 4000 characters, and very short text is not reviewed. The triage button does not read your text; it works on the sample reports.
+- **Privacy:** when a gateway is set, a design summary sends it the tier and up to four open gaps with id, title, severity and fix text. A triage summary sends grouped classes, report ids and fix texts. Both send the first forwarded address, or else the caller's. The design text is not in the prompt.
+- **Model replies:** tick **write the summary with the model** to ask. A run with no open gap or no grouped class does not call it. An unset or unreachable gateway leaves the code-written summary. A reply of an unexpected shape can leave the job unfinished, and the page waits before giving up.
+- **Tests:** pytest covers severity, duplicates, grouping, the summary check, some endpoints and the eval gate.
+- **Not included:** reading real tickets, scanning code, or replacing a reviewer.
