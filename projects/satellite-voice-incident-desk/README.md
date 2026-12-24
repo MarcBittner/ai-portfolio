@@ -12,13 +12,15 @@ Live: **https://satellite-voice-incident-desk-demo.tanglement.dev**
 
 All callers, numbers and tickets are invented, and the network is simulated.
 
+![The desk with a duplicate PSTN leg: the failed result, the cause quoted from the logs and the call ladder](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/satellite-voice-incident-desk/docs/incident-desk.webp)
+
 ## Try it
 
 1. The ticket **INC-4117 One call, two PSTN legs** opens at a 1200 ms **Satellite round trip**. The result reads FAIL with 2 PSTN legs billed, and **Root cause, read from the logs** quotes the lines that show it.
 2. In **Call ladder**, select an **INVITE** row to read the SIP message.
 3. Tick **Apply fix: Absorb INVITE retransmissions by transaction**. The result turns to PASS with one leg.
 4. Untick it, drag **Satellite round trip** to 300 ms, and the fault is gone. Press **Check all link speeds** to see where it starts.
-5. Choose **INC-4130 Incoming PSTN calls ring out** and press **Draft incident report**.
+5. Drag **Satellite round trip** back to 1200 ms, choose **INC-4130 Incoming PSTN calls ring out** and press **Draft incident report**. The report gives the impact, root cause, evidence and permanent fix.
 
 ## What it does
 
@@ -35,6 +37,8 @@ All callers, numbers and tickets are invented, and the network is simulated.
 - **The cause is read from the logs.** The diagnosis function takes the log lines and not the ticket number. It knows these four patterns and no others.
 - **A replay gives the same result each time.** The clock is virtual and there is no random loss. A real link loses packets and varies, which this does not model.
 - **The fix is checked at six round trips.** The sweep runs 80, 300, 600, 900, 1200 and 1800 ms. A pass says nothing about speeds between or beyond them.
+
+![The incident report drafted for the ringing-out ticket, below its check at six link speeds](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/satellite-voice-incident-desk/docs/incident-report.webp)
 
 ## Architecture
 
