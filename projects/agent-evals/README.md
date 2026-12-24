@@ -35,7 +35,7 @@ The tasks and facts are invented or simple arithmetic. There is no live demo, so
 - **Repeat success is scored separately.** pass^k is the share of tasks solved on each of the k runs, so with 5 runs one lucky run does not count.
 - **The path is judged, not only the answer.** Calls are compared with an expected path by tool and result, giving failed, repeated and extra calls and an F1 score.
 - **Offline, the model is a seeded stand-in.** It follows the expected path and makes random mistakes, more with short tool descriptions. Its rows say nothing about a real model's ability.
-- **Live model use is capped.** With a model reachable when a request arrives, one needing more than 24 live runs is refused. The page's live option runs two setups on four tasks.
+- **The page keeps live use small.** Its live option runs two setups on four tasks.
 - **Cost is an estimate.** Tokens are estimated from text length, about four characters each, at a fixed reference price.
 
 ![One task's run compared with its expected steps](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/agent-evals/docs/after.webp)
