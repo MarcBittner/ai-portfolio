@@ -8,7 +8,7 @@
 
 Customers who want a satellite send documents that disagree, hedge and leave things out.
 This app pulls out six numbers, shows the line each came from, asks an engineer about the
-doubtful ones and then picks a spacecraft body, called a bus.
+doubtful ones and then looks for a spacecraft body, called a bus, that fits.
 
 **Live demo: [mission-requirements-extraction-desk.demo.tanglement.ai](https://mission-requirements-extraction-desk.demo.tanglement.ai)**
 
@@ -39,8 +39,7 @@ All missions, documents and buses are invented.
 ## How the AI is kept honest
 
 - **A model only proposes.** Its values are listed beside the fields and do not fill them in. Limit: an engineer can still type a wrong value from them.
-- **A proposed value needs a quote.** The quote must be in the named document, and it is checked against patterns for that field. Limit: the model picks where the quote starts. "power during calibration: 90 W." passes, because the word "Peak" is cut off. The first number of a range also passes, whatever its unit.
-- **Doubt goes to a person.** Conflicting, hedged, ranged and unstated numbers stay empty until an engineer enters a value and a reason of three characters or more. Limit: the rules know a fixed list of hedge words and patterns, and one firm statement with no differing value counts as confirmed.
+- **A proposed value needs a quote.** The quote must be in the named document, and it is checked against patterns for that field. Limit: the model picks where the quote starts. "power during calibration: 90 W." passes, because the word "Peak" is cut off.
 - **Sizing waits for all six fields.** It is plain arithmetic, with a 20% margin on mass and power. Limit: it knows three invented buses.
 
 ![Three buses checked against the settled requirements](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/mission-requirements-extraction-desk/docs/after.webp)
@@ -86,7 +85,7 @@ Set `LLM_GATEWAY_URL` to give the model button a model.
 - **Extraction:** a pattern per field for number and unit, applied line by line and sentence by sentence. A field is confirmed, conflict, unclear or missing; an engineer's answer marks it reviewed.
 - **Sizing checks:** mass, power, pointing, downlink, altitude and design life. The smallest bus that passes is chosen.
 - **Eval:** 18 hand-labelled fields, four wrong proposals and one sizing case. It uses no model, so it measures the rules and the verifier.
-- **Model call:** the app sends the documents and the names of the fields they leave open, or all six names if none is open. It sends no key or model name. If the gateway is unset or unreachable, or replies in plain prose, the page says so and the rules result stands. Some other replies make the request fail with an error.
+- **Model call:** the app sends the documents and the names of the fields they leave open, or all six names if none is open. It sends no key or model name. If the gateway is unset or unreachable, the page says so and the rules result stands. Some other replies make the request fail with an error.
 - **Privacy:** the document text, including your edits, and your forwarded address go to the gateway when you press the model button.
 - **Data:** runs and the review log are in memory, shared by visitors and lost on restart. Extracting again, which the model button also does, starts a new run and drops your answers.
 - **Not included:** reading files, sign-in, real engineering analysis.
