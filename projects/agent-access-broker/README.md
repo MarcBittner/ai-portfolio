@@ -42,7 +42,7 @@ All agents, people, systems and tickets are invented.
 - **Text cannot change the rules.** A keyword parser turns the text into a tool, an action and a system, and the page shows the result. Hostile words can change which request is read, but the same role, ticket and approval rules still apply to it.
 - **Unclear requests are refused.** If the text names both staging and production, or neither, the broker asks instead of guessing.
 - **Hostile text is tested from sentence to decision.** The eval adds five hostile sentences before and after 13 clear requests. Each of the 130 results must be the same request and decision, or a refusal.
-- **Every explanation has a label.** It says which tier answered. If no model answers, the page shows the rule's own reason. Alert explanations are built-in text and use no model.
+- **Every explanation has a label.** It says which tier answered. If no model answers, the page shows the rule's own reason. Alert explanations use no model.
 
 ![A stolen token refused, its owner suspended and the alert explained](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/agent-access-broker/docs/detail.png)
 
@@ -92,4 +92,4 @@ Needs Python 3.11 or newer.
 - **Caller identity:** the caller's name is passed in and compared with `sub`. That stands in for the certificate a real SPIFFE setup would check.
 - **Tickets:** a ticket must be open and cover the system. The broker does not check that the agent was assigned to it.
 - **Tests:** they cover the parser, approvals, replay, expiry, alerts, the audit chain and visitor isolation.
-- **Not included:** SAML, OIDC, SCIM, a SPIRE server, storage, and links to real systems.
+- **Not included:** SAML, OIDC, SCIM, a SPIRE server and storage.
