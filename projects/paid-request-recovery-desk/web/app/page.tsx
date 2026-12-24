@@ -20,6 +20,7 @@ export default function Page() {
   const [busy, setBusy] = useState(false);
   const [tab, setTab] = useState<Tab>("broken");
   const running = useRef(false);
+  const alertBox = useRef<HTMLDivElement>(null);
   const latest = useRef<View | null>(null);
 
   const show = useCallback((v: View) => {
@@ -54,6 +55,9 @@ export default function Page() {
     show(await call<View>(path, { tables, settings, journal, ...extra }));
   }), [guarded, show]);
 
+  // On a phone the pressed button can be far below the message.
+  useEffect(() => { if (errors.length) alertBox.current?.scrollIntoView({ block: "center" }); }, [errors]);
+
   const reset = useCallback(() => guarded(async () => show(await call<View>("/api/sample"))), [guarded, show]);
 
   useEffect(() => {
@@ -64,11 +68,18 @@ export default function Page() {
     fromHash();
     addEventListener("hashchange", fromHash);
     void guarded(async () => {
-      const kept = localStorage.getItem(STORE);
+      let kept: string | null = null;
+      try {
+        kept = localStorage.getItem(STORE);
+      } catch {
+        // Storage switched off: start with the sample.
+      }
       if (kept) {
         try {
           return show(await call<View>("/api/check", JSON.parse(kept)));
-        } catch {
+        } catch (e) {
+          // The server is away: keep the visitor's work for the next try.
+          if (e instanceof Refused && (e.status === 0 || e.status >= 500)) throw e;
           // Kept by an older version of this page, or damaged: the sample is the way back.
         }
       }
@@ -82,7 +93,7 @@ export default function Page() {
       <header>
         <div>
           <h1>Paid Request Recovery Desk</h1>
-          <p>For the team that runs the forms, CRM and payments of a translation and interpreting company.</p>
+          <p>For the team behind the forms, CRM and payments of a translation company. Finds paid requests that got lost and repairs them without booking twice.</p>
         </div>
         <button className="quiet" onClick={reset} disabled={busy}>Reset sample data</button>
       </header>
@@ -93,7 +104,7 @@ export default function Page() {
       </nav>
       <main aria-busy={busy}>
         {errors.length > 0 && (
-          <div className="error" role="alert">{errors.map((e) => <p key={e}>{e}</p>)}</div>
+          <div className="error" role="alert" ref={alertBox}>{errors.map((e) => <p key={e}>{e}</p>)}</div>
         )}
         {!view && !errors.length && <p>Reading the exports…</p>}
         {view && tab === "broken" && <Broken view={view} act={act} busy={busy} />}

@@ -16,7 +16,7 @@ def traits(r: dict) -> dict[str, str]:
     """Broad traits come first: at equal fit the broader one is reported."""
     out = {}
     if re.search(r"[-_]", r["target_lang"]):
-        out["region"] = "target language has a region code"
+        out["region"] = "target language has a region or script code"
     if float(r["file_mb"]) > BIG_FILE_MB:
         out["file"] = f"file is over {BIG_FILE_MB} MB"
     out["version"] = f"form version is {r['form_version']}"
@@ -45,7 +45,7 @@ def shared_cause(tables: Tables, s: Settings) -> dict:
     broken = [r for r in paid if not r["ok"]]
     base = {"found": False, "conditions": [], "broken": len(broken), "paid": len(paid), "others": [], "next": []}
     if len(broken) < MIN_BROKEN:
-        return base | {"why": f"{len(broken)} paid request(s) were not carried over by the sync. "
+        return base | {"why": f"Paid requests the sync did not carry over: {len(broken)}. "
                               f"It takes at least {MIN_BROKEN} to look for a shared cause."}
     if len(broken) == len(paid):
         return base | {"why": "Every paid request failed, so no single field stands out. Look at the sync itself first."}

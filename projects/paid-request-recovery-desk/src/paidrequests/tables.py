@@ -6,6 +6,7 @@ import re
 import sqlite3
 from datetime import datetime, timedelta
 from decimal import Decimal, InvalidOperation
+from functools import lru_cache
 
 from pydantic import BaseModel, Field, field_validator
 
@@ -37,6 +38,12 @@ ALLOWED = {
 # Two of these rows with the same id would make every join below ambiguous.
 KEYS = {t: c[0] for t, c in COLUMNS.items()}
 
+@lru_cache(maxsize=8)
+def read_map(text: str) -> dict[str, str]:
+    pairs = (line.split("=") for line in text.splitlines() if line.strip())
+    return {a.strip().lower(): b.strip().upper() for a, b in pairs}
+
+
 Tables = dict[str, list[dict[str, str]]]
 
 
@@ -67,13 +74,9 @@ class Settings(BaseModel):
                 raise ValueError(f"language map, line {n}: write it like es-419=ES-LA")
         return v
 
-    def languages(self) -> dict[str, str]:
-        pairs = (line.split("=") for line in self.language_map.splitlines() if line.strip())
-        return {a.strip().lower(): b.strip().upper() for a, b in pairs}
-
     def to_system(self, code: str) -> str | None:
         """The project system's name for a form language, or None where nobody has decided it yet."""
-        known = self.languages().get(code.lower())
+        known = read_map(self.language_map).get(code.lower())
         if known:
             return known
         return code.upper() if re.fullmatch(r"[A-Za-z]{2,3}", code) else None
@@ -85,7 +88,10 @@ class Settings(BaseModel):
 def clean_time(value: str) -> str:
     text = value.strip().replace("T", " ")[:16]
     try:
-        return datetime.strptime(text, FORMAT).strftime(FORMAT)
+        time = datetime.strptime(text, FORMAT)
+        if time.year < 2000:
+            raise ValueError
+        return time.strftime(FORMAT)
     except ValueError:
         raise ValueError(f"'{value[:40]}' is not a time like 2026-12-07 09:00") from None
 
@@ -103,6 +109,11 @@ def cents(text: str) -> int:
 
 def money(value: int) -> str:
     return f"{value // 100}.{value % 100:02d}"
+
+
+def usd(value: int) -> str:
+    """For sentences; money() is for cells."""
+    return f"{value // 100:,}.{value % 100:02d}"
 
 
 def clean_cell(table: str, column: str, value: str) -> str:
@@ -187,7 +198,7 @@ def load(tables: Tables) -> sqlite3.Connection:
         CREATE INDEX deal_request ON deals(request_id);
         CREATE INDEX payment_deal ON payments(deal_id);
         CREATE INDEX project_ref ON projects(external_ref);
-        CREATE INDEX project_account ON projects(account_id);
+        CREATE INDEX project_account ON projects(account_id, external_ref, service, created_at, project_id);
         CREATE INDEX invoice_project ON invoices(project_id);
         CREATE INDEX email_deal ON emails(deal_id);
     """)

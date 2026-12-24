@@ -52,6 +52,11 @@ class Csv(BaseModel):
     text: str = Field(max_length=2_000_000)
 
 
+# What the page calls the fields of the rules.
+LABELS = {"as_of": "Check as of", "language_map": "Language map", "deal_minutes": "Request to CRM deal",
+          "project_minutes": "Payment to project", "invoice_minutes": "Project to invoice",
+          "email_minutes": "Project to confirmation"}
+
 app = FastAPI(title="Paid Request Recovery Desk")
 
 
@@ -75,7 +80,7 @@ async def bad_value(_: Request, e: ValueError):
 
 @app.exception_handler(RequestValidationError)
 async def bad_shape(_: Request, e: RequestValidationError):
-    return JSONResponse({"errors": [f"{x['loc'][-1]}: {x['msg'].removeprefix('Value error, ')}" for x in e.errors()[:5]]}, 422)
+    return JSONResponse({"errors": [f"{LABELS.get(x['loc'][-1], x['loc'][-1])}: {x['msg'].removeprefix('Value error, ')}" for x in e.errors()[:5]]}, 422)
 
 
 def view(tables: Tables, s: Settings, journal: list[dict]) -> dict:

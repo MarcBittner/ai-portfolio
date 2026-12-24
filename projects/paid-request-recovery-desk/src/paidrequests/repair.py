@@ -2,8 +2,8 @@
 
 import sqlite3
 
-from .checks import build_report, candidates, pair, rows, wanted_pair
-from .tables import Settings, Tables, clean_time, dump, load, money
+from .checks import build_report, candidates, rows, wanted_pair
+from .tables import Settings, Tables, clean_time, dump, load, usd
 
 SYSTEMS = ("answers", "silent_after_save", "silent_before_save")
 
@@ -17,12 +17,13 @@ class Systems:
 
     def __init__(self, db: sqlite3.Connection, now: str, mode: str = "answers"):
         self.db, self.now, self.mode, self.calls = db, now, mode, 0
+        self.last: dict[str, int] = {}
 
     def new_id(self, table: str, column: str, prefix: str) -> str:
-        used = {r[0] for r in self.db.execute(f"SELECT {column} FROM {table}")}
-        n = 9001
-        while f"{prefix}-{n}" in used:
+        n = self.last.get(table, 9000) + 1
+        while self.db.execute(f"SELECT 1 FROM {table} WHERE {column} = ?", (f"{prefix}-{n}",)).fetchone():
             n += 1
+        self.last[table] = n
         return f"{prefix}-{n}"
 
     def find_project(self, ref: str) -> str | None:
@@ -63,7 +64,7 @@ class Systems:
             price = db.execute("SELECT amount FROM deals WHERE deal_id = ?", (a["deal_id"],)).fetchone()[0]
             invoice_id = self.new_id("invoices", "invoice_id", "INV")
             db.execute("INSERT INTO invoices VALUES (?,?,?,?)", (invoice_id, project_id, price, self.now))
-            return f"{invoice_id} for {project_id}, ${money(price)}"
+            return f"{invoice_id} for {project_id}, ${usd(price)}"
         if op in ("send_confirmation", "told_by_phone"):
             to = db.execute("SELECT contact_email FROM requests r JOIN deals d USING (request_id) WHERE deal_id = ?",
                             (a["deal_id"],)).fetchone()[0]
@@ -95,7 +96,7 @@ class Systems:
         if op == "set_invoice":
             db.execute("UPDATE invoices SET amount = ? WHERE invoice_id = ?",
                        (round(float(a["amount"]) * 100), a["invoice_id"]))
-            return f"{a['invoice_id']} is now ${a['amount']}"
+            return f"{a['invoice_id']} is now ${usd(round(float(a['amount']) * 100))}"
         if op == "set_deal_client":
             db.execute("UPDATE deals SET account_id = ? WHERE deal_id = ?", (a["account_id"], a["deal_id"]))
             return f"{a['deal_id']} now belongs to {a['account_id']}"
@@ -160,6 +161,14 @@ def decide(tables: Tables, s: Settings, journal: list[dict], request_id: str, ch
     return {"tables": dump(db), "journal": [*journal, entry]}
 
 
+def loose_twin(db: sqlite3.Connection, r: dict, s: Settings) -> bool:
+    """Is there a hand-made project for the same work, still without a deal number?"""
+    return bool(db.execute("""
+        SELECT 1 FROM projects WHERE account_id = ? AND external_ref = '' AND service = ? AND created_at >= ?
+          AND status != 'cancelled' AND UPPER(source_lang) = ? AND UPPER(target_lang) = ? LIMIT 1
+    """, (r["account_id"], r["service"], r["submitted_at"], *wanted_pair(r, s))).fetchone())
+
+
 def replay_everything(tables: Tables, s: Settings) -> dict:
     """Compare on copies: send every failed payment event again, or run the plan."""
     before = [i for i in build_report(load(tables), s)["items"] if any(b["kind"] == "no_project" for b in i["breaks"])]
@@ -170,7 +179,7 @@ def replay_everything(tables: Tables, s: Settings) -> dict:
             r = rows(db, "SELECT * FROM requests WHERE request_id = ?", i["request_id"])[0]
             if not Systems(db, s.as_of).find_project(i["deal_id"]):
                 got["refused"] += 1
-            elif any(pair(p) == wanted_pair(r, s) for p in candidates(db, r)):
+            elif loose_twin(db, r, s):
                 got["second_project"] += 1
             elif r["needed_by"] <= s.as_of:
                 got["date_passed"] += 1
@@ -190,4 +199,3 @@ def replay_everything(tables: Tables, s: Settings) -> dict:
     # The plan refuses nothing: what it does not create, it holds for a person.
     planned["held"], planned["refused"] = planned["refused"], 0
     return {"requests": len(before), "replay": replay, "plan": planned}
-

@@ -5,8 +5,8 @@ import { dollars, headline, nextDeadline, when } from "../lib/view";
 import type { Act } from "./page";
 
 const MODES = {
-  silent_after_save: "Silent after the 2nd save",
-  silent_before_save: "Silent before the 2nd save",
+  silent_after_save: "Saves project 2, then silent",
+  silent_before_save: "Silent, project 2 not saved",
   answers: "Answers every call",
 };
 
@@ -55,13 +55,13 @@ export function Broken({ view, act, busy }: Props) {
                 Run the safe repairs ({summary.safe})
               </button>
               <label>
-                Project system in this practice run
+                Practice: how the project system behaves
                 <select value={mode} onChange={(e) => setMode(e.target.value as keyof typeof MODES)}>
                   {Object.entries(MODES).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
                 </select>
               </label>
             </>
-          ) : (
+          ) : summary.requests > 0 && (
             <p className="fine" role="status">
               <b>No safe repair is left.</b> {summary.for_people ? `${summary.for_people} ${summary.for_people === 1 ? "request waits" : "requests wait"} for a person.` : ""}
             </p>
@@ -69,12 +69,12 @@ export function Broken({ view, act, busy }: Props) {
         </div>
       </section>
 
-      <SharedCause view={view} />
+      {summary.requests > 0 && <SharedCause view={view} />}
 
       <div className="split">
         <section>
           <h3>In the order to handle them</h3>
-          <p className="small">A client who can see another client&apos;s papers comes first. Then jobs nobody can deliver, by the date they are needed. Then money and mail.</p>
+          <p className="small">A client who can see another client&apos;s papers comes first. Then jobs nobody can deliver, by the date they are needed. Then the rest: money, mail and requests missing from the CRM.</p>
           {items.length === 0 ? <p className="fine">Nothing is broken.</p> : (
             <ol className="queue">
               {items.map((i) => (
@@ -90,7 +90,7 @@ export function Broken({ view, act, busy }: Props) {
             </ol>
           )}
           {report.unplaced_payments.map((p) => (
-            <p className="stop" key={p.payment_id}>{p.payment_id}, {dollars(p.amount)}: its deal {p.deal_id} is not in the CRM export.</p>
+            <p className="stop" key={p.payment_id}>{p.payment_id}, {dollars(p.amount)}: {p.why}.</p>
           ))}
         </section>
         <section ref={detail} className="detail" aria-live="polite">
@@ -129,7 +129,7 @@ function SharedCause({ view }: { view: View }) {
             </p>
           )}
           <details>
-            <summary>Why one field alone is not the answer</summary>
+            <summary>{cause.conditions.length > 1 ? "Why one field alone is not the answer" : "How other fields compare"}</summary>
             <ul>
               {cause.others.map((o) => (
                 <li key={o.conditions[0]}>{o.conditions[0]}: {o.broken_inside} of {o.inside} lost, {o.broken_outside} of {o.outside} outside it.</li>
@@ -220,7 +220,7 @@ function Compare({ view }: { view: View }) {
       setError(e instanceof Refused ? e.message : "The comparison failed.");
     }
   };
-  if (!view.report.summary.paid_no_project) return null;
+  if (!view.report.summary.paid_no_project || view.open_question) return null;
   const line = (name: string, key: "right" | "second_project" | "refused" | "date_passed" | "held") => (
     <tr><td>{name}</td><td>{result!.replay[key] ?? 0}</td><td>{result!.plan[key] ?? 0}</td></tr>
   );

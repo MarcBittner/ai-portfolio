@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { call, Refused } from "../lib/api";
 import type { Row, Settings, View } from "../lib/types";
 import { COLUMNS, toCsv } from "../lib/view";
@@ -20,6 +20,8 @@ export function Data({ view, act, busy, fail }: { view: View; act: Act; busy: bo
   const [text, setText] = useState("");
   const [rules, setRules] = useState(view.settings);
   const [said, setSaid] = useState("");
+  const told = useRef<HTMLParagraphElement>(null);
+  useEffect(() => { if (said) told.current?.scrollIntoView({ block: "center" }); }, [said]);
   useEffect(() => setText(toCsv(table, view.tables[table])), [table, view]);
   useEffect(() => setRules(view.settings), [view]);
 
@@ -28,7 +30,7 @@ export function Data({ view, act, busy, fail }: { view: View; act: Act; busy: bo
     try {
       const { rows } = await call<{ rows: Row[] }>("/api/csv", { table, text });
       if (await act("/api/check", {}, { tables: { ...view.tables, [table]: rows }, journal: [] })) {
-        setSaid(`${rows.length} rows in ${NAMES[table]}. Open Broken requests to see the result.`);
+        setSaid(`${rows.length} ${rows.length === 1 ? "row" : "rows"} in ${NAMES[table]}. The log starts over. Open Broken requests to see the result.`);
       }
     } catch (e) {
       fail(e instanceof Refused ? e.errors : ["The rows could not be read."]);
@@ -53,7 +55,7 @@ export function Data({ view, act, busy, fail }: { view: View; act: Act; busy: bo
 
   return (
     <>
-      {said && <p className="fine" role="status">{said}</p>}
+      {said && <p className="fine" role="status" ref={told}>{said}</p>}
       <section>
         <h2>Rules</h2>
         <form onSubmit={applyRules} className="rules">
@@ -68,7 +70,7 @@ export function Data({ view, act, busy, fail }: { view: View; act: Act; busy: bo
           <label className="wide">Language map: form code = name in the project system
             <textarea rows={6} value={rules.language_map} onChange={(e) => setRules({ ...rules, language_map: e.target.value })} />
           </label>
-          <p className="small wide">Plain codes such as de or ja need no line. A code with a region does: no line, no project. Try adding zh-Hant=ZH-TW.</p>
+          <p className="small wide">Plain codes such as de or ja need no line. A code with a region or script does: without a line, no project is made. Try adding zh-Hant=ZH-TW.</p>
           <button className="main" disabled={busy}>Apply rules</button>
         </form>
       </section>

@@ -1,3 +1,5 @@
+import time
+
 import pytest
 from fastapi.testclient import TestClient
 
@@ -25,7 +27,7 @@ def test_sample_numbers_counted_by_hand(sample):
     assert (s["requests"], s["paid_no_project"], s["money_no_project"], s["waiting_for_payment"]) == (49, 9, "3629.00", 4)
     assert s["broken"] == 9 + 5
     c = sample["cause"]
-    assert c["conditions"] == ["target language has a region code", "form version is 4.12"]
+    assert c["conditions"] == ["target language has a region or script code", "form version is 4.12"]
     assert (c["broken_inside"], c["inside"], c["broken_outside"], c["outside"]) == (9, 9, 0, 35)
     assert len(c["next"]) == 2
 
@@ -43,6 +45,7 @@ def test_the_guided_path(sample):
     assert len(refs) - len(set(refs)) == 1  # only the double the payment event had made before
     assert api.post("/api/logins", json=work(done)).json()["leaks"] == []
     assert done["report"]["summary"]["safe"] == 0
+    assert done["report"]["summary"]["for_people"] == 6
     assert done["cause"]["found"]  # repairing the records does not repair the form
 
 
@@ -103,3 +106,27 @@ def test_after_a_lost_answer_the_page_does_not_pretend_to_know(sample, mode):
     i = next(i for i in stop["report"]["items"] if i["request_id"] == "R-4141")
     assert [b["kind"] for b in i["breaks"]] == ["no_answer"]
     assert "P-9002" not in str(i) and stop["report"]["summary"]["paid_no_project"] == 7
+
+
+def test_a_year_outside_the_calendar_is_refused_in_plain_words(sample):
+    for t in ("0001-01-01 00:00", "0999-05-05 10:00"):
+        r = api.post("/api/check", json=work(sample, settings=sample["settings"] | {"as_of": t}))
+        assert r.status_code == 422 and "is not a time like" in r.json()["errors"][0]
+        assert r.json()["errors"][0].startswith("Check as of")
+
+
+def test_full_size_exports_answer_in_time():
+    from world import by_hand, join, lost, settings
+    w = join(lost(1))
+    for n in range(2, 1500):
+        for t, rows in lost(n).items():
+            w[t] += rows if t != "accounts" else []
+    w["projects"] = [by_hand(n, target_lang="DE" if n % 2 else "ES-LA") for n in range(1, 1500)]
+    for path in ("check", "repair", "compare"):
+        start = time.monotonic()
+        assert api.post(f"/api/{path}", json={"tables": w, "settings": settings().model_dump()}).status_code == 200
+        assert time.monotonic() - start < 10
+    w["projects"] = []
+    start = time.monotonic()
+    assert api.post("/api/repair", json={"tables": w, "settings": settings().model_dump()}).status_code == 200
+    assert time.monotonic() - start < 10

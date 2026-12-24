@@ -26,7 +26,7 @@ def team_notes(report: dict, cause: dict, leaks: list[dict], s: Settings) -> lis
                 lines.append(f"{i['request_id']} {i['client']}, needed by {i['needed_by']}: {b['title']}. {b['why']}"
                              + (f" {'Repair' if b['steps'] else 'Choose'}: {act}." if act else ""))
         if team == "Finance":
-            lines += [f"{p['payment_id']}, ${p['amount']}: its deal {p['deal_id']} is not in the CRM export."
+            lines += [f"{p['payment_id']}, ${float(p['amount']):,.2f}: {p['why']}."
                       for p in report["unplaced_payments"]]
         out.append({"team": team, "count": len(lines),
                     "text": "\n".join([f"{team}, open as of {s.as_of}", *(f"- {x}" for x in lines or ["Nothing open."])])})

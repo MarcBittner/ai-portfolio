@@ -21,7 +21,7 @@ All clients, requests and amounts are invented.
 
 ## Try it
 
-1. Press **Reset sample data**. The page says 9 client requests are paid and have no project. **What the lost requests share** names form version 4.12 together with a region code in the target language, and two unpaid quotes that will probably be lost next.
+1. Press **Reset sample data**. The page says 9 client requests are paid and have no project. **What the lost requests share** names form version 4.12 together with a region or script code in the target language, and two unpaid quotes that will probably be lost next.
 2. In the list, press **Dunmore School District**. Someone already typed its project in by hand, so the repair links that project and makes no second one.
 3. Press **Run the safe repairs**. The project system goes silent on the second new project and the run stops: the project may or may not exist.
 4. Press **Look it up and continue**. The desk asks by deal number, finds the project, sends nothing again and finishes the rest. **What was done** lists each step.
@@ -39,7 +39,7 @@ All clients, requests and amounts are invented.
 ## Why it is built this way
 
 - **A lost answer is an open question.** The desk stops, then looks for the deal number in the project system before it sends the call again. Both cases can be tried: silent after the save, and silent before it. The project system here is a stand-in inside the app.
-- **Only repairs the records can prove run on their own.** Two possible projects, an unmapped language, a part payment or a date gone by wait for a named team. The rules see only what the exports hold.
+- **Only repairs the records can prove run on their own.** Two possible projects, an unmapped language, a part payment, two CRM deals for one request or a date gone by wait for a named team. The rules see only what the exports hold.
 - **The cause needs a pair of fields.** Each field, then each pair, is scored by how well it separates lost requests from good ones. Below 3 lost requests, or without a clear pattern, the desk says so. It is a pattern, not proof.
 - **Access is tested from the client's side.** The portal query can be correct and still show the wrong papers when the project was filed under the wrong client. Projects tied to no request cannot be judged and are listed.
 
@@ -69,18 +69,29 @@ flowchart LR
 
 ## Run it
 
-Needs Docker, or Python 3.11 and Node 22.
+Needs Docker.
 
 ```bash
 docker build -t paid-request-recovery-desk .
 docker run -p 8080:8080 paid-request-recovery-desk
 ```
 
+Then open http://localhost:8080. The tests need Python 3.11 and Node 22:
+
+```bash
+pip install -e ".[dev]"
+pytest
+cd web
+npm ci
+npm test
+```
+
 ## Technical details
 
 - **Privacy:** the server keeps no rows. Each call brings the tables, and the result goes back to the page, which stores it in that browser. Visitors do not share data, and a restart loses nothing.
-- **Limits:** 3000 rows per export and 6 MB per call. Times are taken as one time zone and amounts as US dollars.
+- **Limits:** 3000 rows per export and 6 MB per call. Over 100 loose projects for one client and service go to a person. Times are taken as one time zone and amounts as US dollars.
 - **Exports:** accounts, requests, deals, payments, projects, invoices and mails. A bad row is refused with its line and column.
-- **Order:** a project in the wrong client's account first, then jobs nobody can deliver by date needed, then money and mail.
+- **Payments without a request:** money on a deal that is missing, or whose request is missing, is listed under the queue.
+- **Order:** a project in the wrong client's account first, then jobs nobody can deliver by date needed, then money, mail and requests missing from the CRM.
 - **Tests:** the rules, both kinds of lost answer, the shared cause and the refusals, on small cases worked out by hand.
 - **Not included:** live connections to a CRM, project or payment system, sign-in, staff roles, and real refunds or mails.

@@ -7,6 +7,7 @@ body { margin: 0; background: var(--paper); color: var(--ink); font: 16px/1.5 "S
 header, nav, main, footer { max-width: 1280px; margin: 0 auto; padding: 0 24px; }
 header { display: flex; flex-wrap: wrap; gap: 8px 24px; justify-content: space-between; align-items: center; padding-top: 18px; }
 h1 { font-size: 20px; margin: 0; }
+header > div { flex: 1 1 0; }
 header p { margin: 0; color: var(--soft); font-size: 15px; }
 h2 { font-size: 27px; line-height: 1.2; margin: 0 0 8px; letter-spacing: -.01em; }
 h3 { font-size: 18px; margin: 0 0 6px; }
@@ -74,6 +75,7 @@ th { font-size: 14px; color: var(--soft); font-weight: 600; }
 tr.unknown td, tr.settled td { color: var(--bad); }
 tr.found td, tr.absent td { color: var(--ok); font-weight: 600; }
 pre { margin: 0 0 12px; font: 14px/1.5 ui-monospace, Menlo, Consolas, monospace; background: var(--paper); padding: 12px; border-radius: 6px; }
+.wrap { white-space: pre-wrap; overflow-wrap: anywhere; }
 .notes { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 480px), 1fr)); gap: 20px; }
 .notes article { min-width: 0; }
 .notes pre { white-space: pre-wrap; overflow-wrap: anywhere; font-family: inherit; font-size: 15px; }
@@ -91,5 +93,9 @@ pre { margin: 0 0 12px; font: 14px/1.5 ui-monospace, Menlo, Consolas, monospace;
   .lead, .split { grid-template-columns: minmax(0, 1fr); }
   .tag { text-align: left; grid-column: 1 / -1; }
   .what { grid-column: 1 / -1; }
+  table { min-width: 0; width: 100%; }
+  th, td { padding-right: 10px; }
+  td:last-child { overflow-wrap: anywhere; }
+  header > div { flex-basis: 100%; }
   .trail li { grid-template-columns: 96px minmax(0, 1fr); }
 }

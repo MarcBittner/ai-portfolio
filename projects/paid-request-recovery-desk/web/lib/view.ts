@@ -37,8 +37,10 @@ export function nextDeadline(items: Item[]): Item | undefined {
 
 export function headline(report: Report): string {
   const { paid_no_project: lost, broken, requests } = report.summary;
-  if (!requests) return "No requests loaded yet.";
   if (lost) return `${lost} ${lost === 1 ? "client request is" : "client requests are"} paid and ${lost === 1 ? "has" : "have"} no project.`;
-  if (broken) return `Every paid request has a project. ${broken} still ${broken === 1 ? "needs" : "need"} a decision.`;
+  const loose = report.unplaced_payments.length;
+  if (loose) return `${loose} ${loose === 1 ? "payment belongs" : "payments belong"} to no request.`;
+  if (!requests) return "No requests loaded yet.";
+  if (broken) return `No paid request is known to lack a project. ${broken} still ${broken === 1 ? "needs" : "need"} work.`;
   return "Every request is where it should be.";
 }

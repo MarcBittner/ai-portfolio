@@ -9,7 +9,7 @@ def test_a_pair_is_found_when_neither_half_explains_the_breaks():
              *[healthy(n, target_lang="de") for n in (4, 5, 6, 7)],
              *[healthy(n, form_version="4.11") for n in (8, 9, 10)])
     c = shared_cause(w, settings())
-    assert c["found"] and set(c["conditions"]) == {"form version is 4.12", "target language has a region code"}
+    assert c["found"] and set(c["conditions"]) == {"form version is 4.12", "target language has a region or script code"}
     assert (c["broken_inside"], c["inside"], c["broken_outside"], c["outside"]) == (3, 3, 0, 7)
 
 

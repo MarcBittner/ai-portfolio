@@ -164,3 +164,52 @@ def test_totals_worked_out_by_hand():
     w = join(lost(1, quote="100.00"), lost(2, quote="250.50"), healthy(3))
     s = report(w, settings())["summary"]
     assert (s["requests"], s["broken"], s["paid_no_project"], s["money_no_project"]) == (3, 2, 2, "350.50")
+
+
+def test_two_deals_for_one_request_are_shown_and_nothing_is_made():
+    # The money is on the second deal. Following only the first would call this an unpaid quote.
+    w = lost()
+    w["deals"].insert(0, w["deals"][0] | {"deal_id": "D-0"})
+    b = only(w)
+    assert b["kind"] == "two_deals" and b["steps"] == [] and "D-0" in b["why"] and "$100.00 on D-1" in b["why"]
+
+
+def test_money_on_a_deal_without_its_request_is_shown():
+    r = report(lost() | {"requests": []}, settings())
+    assert [(p["payment_id"], p["why"]) for p in r["unplaced_payments"]] == [
+        ("PAY-1", "its deal D-1 names request R-1, which is not in the form export")]
+
+
+def test_a_failed_payment_without_a_deal_is_no_money_to_place():
+    w = healthy()
+    w["payments"].append(w["payments"][0] | {"payment_id": "PAY-7", "deal_id": "D-77", "status": "failed"})
+    assert report(w, settings())["unplaced_payments"] == []
+
+
+def test_a_handmade_project_whose_date_has_passed_waits_for_a_person():
+    w = lost(needed_by="2026-12-06 09:00")
+    w["projects"] = [by_hand(9)]
+    b = only(w)
+    assert b["steps"] == [] and "has passed" in b["why"]
+    assert [c["op"] for c in b["choices"]] == ["link_project", "mark_separate"]
+
+
+@pytest.mark.parametrize("change,word", [
+    ({"status": "refunded"}, "refunded"), ({"status": "failed"}, "Nothing"), ({"amount": "60.00"}, "$60.00 of $100.00")])
+def test_an_open_project_without_the_full_money_is_not_in_order(change, word):
+    w = healthy() | {"invoices": []}
+    w["payments"][0] |= change
+    b = only(w)
+    assert b["kind"] == "not_paid" and b["owner"] == "Finance" and b["steps"] == [] and word in b["why"]
+
+
+def test_more_loose_projects_than_a_person_can_compare_still_block_a_new_one():
+    w = lost()
+    w["projects"] = [by_hand(n, target_lang="DE") for n in range(10, 50)]
+    b = only(w)
+    assert b["steps"] == [] and "40 in all" in b["why"]
+    # "None of these" would also speak for projects that are not shown.
+    assert [c["op"] for c in b["choices"]] == ["link_project"] * 20
+    w["projects"] += [by_hand(n, target_lang="DE") for n in range(50, 200)] + [by_hand(200, created_at="2026-12-06 10:00")]
+    b = only(w)
+    assert "over 100 in all" in b["why"] and b["choices"][0]["project_id"] == "P-200"

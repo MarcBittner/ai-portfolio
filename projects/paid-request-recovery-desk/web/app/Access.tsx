@@ -50,7 +50,7 @@ export function Access({ view, act, busy }: { view: View; act: Act; busy: boolea
               </tbody>
             </table>
           </div>
-          <pre className="scroll">{result.query}</pre>
+          <pre className="wrap">{result.query}</pre>
         </>
       )}
     </section>
