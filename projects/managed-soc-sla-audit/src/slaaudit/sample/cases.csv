@@ -1,0 +1,59 @@
+case,alert_type,severity,asset,asset_class,data,reported_triage,reported_escalate,reported_met
+MC-1101,Quarantined phishing mail,medium,mbx-918,mailbox,none,1,,yes
+MC-1102,Impossible-travel sign-in,medium,user-843,account,none,1,,yes
+MC-1103,AI assistant granted drive access,medium,user-765,account,none,1,166,yes
+MC-1104,Bulk download from shared drive,medium,user-205,account,none,1,99,yes
+MC-1105,AI assistant granted drive access,high,user-639,account,none,1,27,yes
+MC-1106,Quarantined phishing mail,medium,mbx-867,mailbox,none,1,,yes
+MC-1107,Quarantined phishing mail,medium,mbx-242,mailbox,none,1,,yes
+MC-1108,Infostealer on a laptop,critical,LT-544,laptop,none,1,26,yes
+MC-1109,Quarantined phishing mail,medium,mbx-992,mailbox,none,1,,yes
+MC-1110,Impossible-travel sign-in,high,user-299,account,none,1,,yes
+MC-1111,Infostealer on a laptop,high,LT-945,laptop,none,1,41,yes
+MC-1112,Mailbox forwarding rule,critical,mbx-994,mailbox,none,1,15,yes
+MC-1113,Quarantined phishing mail,medium,mbx-316,mailbox,none,1,,yes
+MC-1114,Quarantined phishing mail,medium,mbx-128,mailbox,none,1,,yes
+MC-1115,Quarantined phishing mail,medium,mbx-357,mailbox,none,1,,yes
+MC-1116,Quarantined phishing mail,medium,mbx-317,mailbox,none,171,,no
+MC-1117,Infostealer on a laptop,critical,LT-399,laptop,none,1,29,yes
+MC-1118,Impossible-travel sign-in,critical,user-613,account,none,1,10,yes
+MC-1119,Quarantined phishing mail,medium,mbx-346,mailbox,none,1,,yes
+MC-1120,Quarantined phishing mail,low,mbx-882,mailbox,none,1,,yes
+MC-1121,Mailbox forwarding rule,high,mbx-700,mailbox,none,1,44,yes
+MC-1122,Impossible-travel sign-in,high,user-433,account,none,1,48,yes
+MC-1123,AI assistant granted drive access,medium,user-365,account,none,1,,yes
+MC-1124,AI assistant granted drive access,high,user-657,account,none,1,23,yes
+MC-1125,Impossible-travel sign-in,high,user-529,account,none,1,,yes
+MC-1126,AI assistant granted drive access,medium,user-954,account,none,1,,yes
+MC-1127,Mailbox forwarding rule,critical,mbx-234,mailbox,member_data,1,27,yes
+MC-1128,Impossible-travel sign-in,high,user-162,account,none,1,44,yes
+MC-1129,Quarantined phishing mail,medium,mbx-857,mailbox,none,1,91,yes
+MC-1130,Impossible-travel sign-in,medium,user-462,account,none,1,,yes
+MC-1131,Impossible-travel sign-in,medium,user-569,account,none,1,70,yes
+MC-1132,Quarantined phishing mail,medium,mbx-778,mailbox,none,1,,yes
+MC-1133,Infostealer on a laptop,high,LT-697,laptop,none,1,45,yes
+MC-1134,Impossible-travel sign-in,high,user-934,account,none,1,175,no
+MC-1135,Bulk download from shared drive,medium,user-629,account,none,1,300,yes
+MC-1136,Mailbox forwarding rule,high,mbx-530,mailbox,none,1,,yes
+MC-1137,Infostealer on a laptop,critical,LT-946,laptop,none,1,18,yes
+MC-1138,AI assistant granted drive access,high,user-999,account,none,1,,yes
+MC-1139,Bulk download from shared drive,high,user-613,account,none,1,,yes
+MC-1140,Bulk download from shared drive,medium,user-233,account,none,1,,yes
+MC-1141,Bulk download from shared drive,medium,user-644,account,none,1,,yes
+MC-1142,Quarantined phishing mail,medium,mbx-255,mailbox,none,1,,yes
+MC-1143,Impossible-travel sign-in,medium,user-636,account,none,1,,yes
+MC-1144,Impossible-travel sign-in,medium,user-622,account,none,1,,yes
+MC-1145,Impossible-travel sign-in,high,user-119,account,none,1,32,yes
+MC-1146,Mailbox forwarding rule,medium,mbx-993,mailbox,none,1,,yes
+MC-1147,Quarantined phishing mail,low,mbx-550,mailbox,none,1,,yes
+MC-1148,Suspicious process on a server,critical,srv-895,server,none,1,22,yes
+MC-1149,Quarantined phishing mail,low,mbx-287,mailbox,none,1,,yes
+MC-1150,Mailbox forwarding rule,high,mbx-723,mailbox,none,1,41,yes
+MC-1151,AI assistant granted drive access,medium,user-104,account,none,1,70,yes
+MC-1152,Impossible-travel sign-in,high,user-894,account,none,1,28,yes
+MC-1153,Infostealer on a laptop,high,LT-918,laptop,none,1,,yes
+MC-1154,Quarantined phishing mail,low,mbx-253,mailbox,none,1,,yes
+MC-1155,Suspicious process on a server,critical,srv-276,server,none,1,24,yes
+MC-1156,Suspicious process on a server,high,srv-244,server,none,1,12,yes
+MC-1157,Suspicious process on a server,high,srv-584,server,none,1,,yes
+MC-1158,Impossible-travel sign-in,high,user-733,account,none,1,,yes
