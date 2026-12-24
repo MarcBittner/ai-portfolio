@@ -1,0 +1,126 @@
+id: triage-backlog
+title: The triage queue is backing up
+alert: TriageQueueAgeHigh triage-worker
+story: Artifacts wait 40 minutes for a worker. You want 14 workers now.
+settings:
+  start: "2026-11-12T03:12:00Z"
+  reviewMinutes: 12
+  nextMergeMinutes: 358
+  nextReleaseMinutes: 560
+fix: |
+  kubectl -n triage-worker scale deployment/triage-worker --replicas=14
+
+argo: |
+  apiVersion: argoproj.io/v1alpha1
+  kind: Application
+  metadata:
+    name: triage-worker
+    namespace: argocd
+  spec:
+    project: fed-workloads
+    source:
+      repoURL: https://git.example.com/platform/prod-config.git
+      path: apps/triage-worker
+      targetRevision: main
+    destination:
+      server: https://kubernetes.default.svc
+      namespace: triage-worker
+    syncPolicy:
+      automated:
+        prune: true
+        selfHeal: true
+
+git: |
+  apiVersion: apps/v1
+  kind: Deployment
+  metadata:
+    name: triage-worker
+    namespace: triage-worker
+  spec:
+    selector:
+      matchLabels: {app: triage-worker}
+    template:
+      metadata:
+        labels: {app: triage-worker}
+      spec:
+        securityContext:
+          runAsNonRoot: true
+        containers:
+          - name: worker
+            image: us-east4-docker.pkg.dev/example-fed/apps/triage:2.9.1@sha256:bf0579b2cbc6ab43c2a7a6f6fc294091ee2f60d014889becdd8118fb72f6bf9b
+            resources:
+              requests: {cpu: 250m, memory: 1Gi}
+              limits: {memory: 1Gi}  # sized in the spring load test
+            securityContext:
+              allowPrivilegeEscalation: false
+  ---
+  apiVersion: autoscaling/v2
+  kind: HorizontalPodAutoscaler
+  metadata:
+    name: triage-worker
+    namespace: triage-worker
+  spec:
+    scaleTargetRef:
+      apiVersion: apps/v1
+      kind: Deployment
+      name: triage-worker
+    minReplicas: 2
+    maxReplicas: 8
+    metrics:
+      - type: Resource
+        resource:
+          name: cpu
+          target: {type: Utilization, averageUtilization: 70}
+
+previous: ""
+live: |
+  apiVersion: apps/v1
+  kind: Deployment
+  metadata:
+    name: triage-worker
+    namespace: triage-worker
+  spec:
+    replicas: 8
+    selector:
+      matchLabels: {app: triage-worker}
+    template:
+      metadata:
+        labels: {app: triage-worker}
+      spec:
+        securityContext:
+          runAsNonRoot: true
+        containers:
+          - name: worker
+            image: us-east4-docker.pkg.dev/example-fed/apps/triage:2.9.1@sha256:bf0579b2cbc6ab43c2a7a6f6fc294091ee2f60d014889becdd8118fb72f6bf9b
+            resources:
+              requests: {cpu: 250m, memory: 1Gi}
+              limits: {memory: 1Gi}  # sized in the spring load test
+            securityContext:
+              allowPrivilegeEscalation: false
+  ---
+  apiVersion: autoscaling/v2
+  kind: HorizontalPodAutoscaler
+  metadata:
+    name: triage-worker
+    namespace: triage-worker
+  spec:
+    scaleTargetRef:
+      apiVersion: apps/v1
+      kind: Deployment
+      name: triage-worker
+    minReplicas: 2
+    maxReplicas: 8
+    metrics:
+      - type: Resource
+        resource:
+          name: cpu
+          target: {type: Utilization, averageUtilization: 70}
+  status:
+    currentReplicas: 8
+    desiredReplicas: 8
+
+policy: |
+  # Checked against every change the fix makes.
+  authorizedRegistries:
+    - us-east4-docker.pkg.dev/example-fed/
+  requireDigest: true
