@@ -20,6 +20,12 @@ export interface Rules { days: number; complaints: number; bounces: number; give
 
 export const START: Rules = { days: 4, complaints: 0.003, bounces: 0.02, giveUp: 0.08, guardDays: { hidden: 0.5, fast: 0.5, network: 1, surge: 2, address: 3 } };
 
+/** Limits kept in the browser are used only when every number is still there. */
+export function goodRules(r: unknown): r is Rules {
+  const x = r as Rules | null;
+  return !!x && [x.days, x.complaints, x.bounces, x.giveUp, ...KEYS.map((k) => x.guardDays?.[k])].every((n) => typeof n === "number" && Number.isFinite(n));
+}
+
 export const whole = (n: number) => Math.round(n).toLocaleString("en-US");
 export const share = (n: number) => `${(n * 100).toFixed(2)}%`;
 export const daysText = (n: number) => `${n.toLocaleString("en-US")} ${n === 1 ? "day" : "days"}`;
@@ -35,7 +41,7 @@ export function pickText(p: Pick): string {
   const on = KEYS.filter((k) => p[k] !== null);
   const say = (k: Key, n: number) => ({
     hidden: "a hidden field", fast: `no form filled in under ${n} seconds`, network: `at most ${n} signups from one network in 10 minutes`,
-    surge: `a check when a form gets ${n} times its usual hour`, address: `no email to an address typed into ${n} forms`,
+    surge: `a check when a form gets ${n} times its usual signups in an hour`, address: `no email to an address typed into ${n} forms`,
   })[k];
   return on.length ? on.map((k) => say(k, p[k]!)).join(", and ") : "no guard";
 }
@@ -69,6 +75,7 @@ export function saw(r: SignupRow): string {
 export interface Own { forms: string[]; rows: [number, number, string, string, number, boolean, string][] }
 const HEAD = ["time", "form", "network", "address", "seconds", "hidden", "result"];
 export const MAX_ROWS = 5000;
+const short = (s: string) => (s.length > 30 ? `${s.slice(0, 30)}…` : s);
 
 function cells(line: string, sep: string): string[] {
   const out: string[] = [];
@@ -105,7 +112,7 @@ export function readOwn(text: string): Own {
     const [time, form, network, address, seconds, hidden, result] = at.map((x) => c[x] ?? "");
     const bad = (what: string): never => { throw new Error(`Line ${i + 1}: ${what}`); };
     const m = /^(\d{4})-(\d\d)-(\d\d)[ T](\d\d):(\d\d)(?::(\d\d))?(?:\.\d+)?Z?$/.exec(time);
-    if (!m) bad(`the time “${time}” is not like 2026-03-02 14:05.`);
+    if (!m) bad(`the time “${short(time)}” is not like 2026-03-02 14:05.`);
     const [y, mo, d, h, mi, s] = m!.slice(1).map((x) => Number(x ?? 0));
     const t = Date.UTC(y, mo - 1, d, h, mi, s);
     if (new Date(t).getUTCDate() !== d || mo > 12 || h > 23 || mi > 59 || s > 59 || t < 0) bad(`the time “${time}” does not exist.`);
@@ -113,11 +120,11 @@ export function readOwn(text: string): Own {
     if (form.length > 80) bad("the name of the form is longer than 80 characters.");
     if (!network || !address) bad("network and address cannot be empty.");
     const sec = Number(seconds);
-    if (seconds === "" || !Number.isFinite(sec) || sec < 0 || sec >= 100000) bad(`the seconds “${seconds}” are not a number.`);
+    if (seconds === "" || !Number.isFinite(sec) || sec < 0 || sec >= 100000) bad(`the seconds “${short(seconds)}” are not a number.`);
     const flag = { yes: true, no: false, true: true, false: false, "1": true, "0": false, "": false }[hidden.toLowerCase()];
-    if (flag === undefined) bad(`hidden must be yes or no, not “${hidden}”.`);
+    if (flag === undefined) bad(`hidden must be yes or no, not “${short(hidden)}”.`);
     const res = result.toLowerCase() || "none";
-    if (!["confirmed", "none", "bounced", "complained"].includes(res)) bad(`the result “${result}” is not confirmed, none, bounced or complained.`);
+    if (!["confirmed", "none", "bounced", "complained"].includes(res)) bad(`the result “${short(result)}” is not confirmed, none, bounced or complained.`);
     let f = forms.indexOf(form);
     if (f < 0) f = forms.push(form) - 1;
     if (forms.length > 200) throw new Error("At most 200 forms at once.");
@@ -143,7 +150,9 @@ export const EXAMPLE = `time,form,network,address,seconds,hidden,result
 2026-03-02 15:30,Garden club,home 5,emil,2.4,no,confirmed
 2026-03-02 16:10,Garden club,home 6,finn,21,no,confirmed`;
 
-export class Refused extends Error {}
+export class Refused extends Error {
+  constructor(message: string, readonly status = 0) { super(message); }
+}
 export async function call<T>(method: string, path: string, body?: unknown, signal?: AbortSignal): Promise<T> {
   let reply: Response;
   try {
@@ -153,6 +162,6 @@ export async function call<T>(method: string, path: string, body?: unknown, sign
     throw new Refused("The server did not answer. Try again.");
   }
   const data = await reply.json().catch(() => null);
-  if (!reply.ok || data === null) throw new Refused(data?.reason ?? "The server could not answer. Try again.");
+  if (!reply.ok || data === null) throw new Refused(data?.reason ?? "The server could not answer. Try again.", reply.status);
   return data as T;
 }

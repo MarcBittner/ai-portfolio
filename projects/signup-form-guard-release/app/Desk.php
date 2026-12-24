@@ -18,6 +18,8 @@ final class Desk
 
     public const MAX_FORMS = 200;
 
+    public const GONE = 'This run is gone: it was older than two hours, or the server was restarted. Press Go live to start a new one.';
+
     public const OUTCOMES = ['confirmed', 'none', 'bounced', 'complained'];
 
     public function page(): Response
@@ -106,10 +108,20 @@ final class Desk
         return $this->run($id);
     }
 
+    /** All figures of one answer are read at one moment, so they agree while the worker writes. */
     public function run(string $run): JsonResponse
     {
+        return DB::transaction(function () use ($run) {
+            DB::statement('SET TRANSACTION ISOLATION LEVEL REPEATABLE READ, READ ONLY');
+
+            return $this->state($run);
+        });
+    }
+
+    private function state(string $run): JsonResponse
+    {
         $row = DB::table('runs')->where('id', $run)->first();
-        abort_if($row === null, 404, 'This run is gone. Runs are kept for two hours. Go live again.');
+        abort_if($row === null, 404, self::GONE);
         $count = DB::selectOne(<<<'SQL'
             SELECT count(*) AS signups,
                 count(*) FILTER (WHERE d.state <> 'sent') AS stopped,
@@ -149,8 +161,10 @@ final class Desk
     {
         $asked = $request->validate(['form' => 'required|integer', 'network' => 'required|string|max:60', 'kill' => 'required|boolean']);
         $key = ['run_id' => $run, 'form' => $asked['form'], 'network' => $asked['network']];
+        $step = DB::table('runs')->where('id', $run)->value('step');
+        abort_if($step === null, 404, self::GONE);
         abort_unless(DB::table('exceptions')->where($key)->exists(), 422, 'The stop rule has made no exception for this network.');
-        abort_if(DB::table('runs')->where('id', $run)->value('step') < RunMonday::STEPS, 409, 'Monday is still running. Release when it is done.');
+        abort_if($step < RunMonday::STEPS, 409, 'Monday is still running. Release when it is done.');
         // Only the press that changes the row starts a job, so a double press sends nothing twice.
         if (DB::table('exceptions')->where($key)->where('release_asked', false)->update(['release_asked' => true])) {
             SendHeld::dispatch($run, $asked['form'], $asked['network'], $asked['kill']);

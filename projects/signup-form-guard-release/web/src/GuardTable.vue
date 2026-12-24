@@ -22,7 +22,7 @@ const alone = (g: Guard) => g.alone.find((a) => a.setting === (props.answer.pick
               <option v-for="a in g.alone" :key="a.setting" :value="a.setting">{{ settingText(g.key, a.setting) }}</option>
             </select></td>
             <td class="days"><NumberField bare :label="`Days to build ${g.name}`" :model-value="rules.guardDays[g.key]" :max="50" @update:model-value="(n: number) => emit('days', g.key, n)" /></td>
-            <td class="alone"><b>{{ whole(alone(g).stopped) }}</b> bad emails stopped, <b>{{ whole(alone(g).lost) }}</b> real people turned away<small v-if="answer.pick[g.key] === null && g.key !== 'hidden'">if set to “{{ settingText(g.key, alone(g).setting) }}”</small></td>
+            <td class="alone"><span class="phone">Alone: </span><b>{{ whole(alone(g).stopped) }}</b> bad emails stopped, <b>{{ whole(alone(g).lost) }}</b> real people turned away<small v-if="answer.pick[g.key] === null && g.key !== 'hidden'">if set to “{{ settingText(g.key, alone(g).setting) }}”</small></td>
             <td class="why"><span class="tag" :class="{ in: answer.advice[g.key] !== null }">{{ answer.advice[g.key] !== null ? "Advised" : "Not advised" }}</span> {{ why(answer.reasons[g.key]) }}</td>
           </tr>
         </tbody>

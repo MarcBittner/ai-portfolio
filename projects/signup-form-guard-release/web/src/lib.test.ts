@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { EXAMPLE, pickText, readOwn, saw, why, type SignupRow } from "./lib";
+import { EXAMPLE, goodRules, pickText, readOwn, saw, why, START, type SignupRow } from "./lib";
 
 const head = "time,form,network,address,seconds,hidden,result\n";
 
@@ -21,10 +21,24 @@ describe("the reader's own table", () => {
     [head + "2026-03-02 09:00,F,n,a,quick,no,none", "“quick” are not a number"], [head + "2026-03-02 09:00,F,n,a,-1,no,none", "not a number"],
     [head + "2026-03-02 09:00,F,n,a,3,maybe,none", "hidden must be yes or no"], [head + "2026-03-02 09:00,F,n,a,3,no,opened", "the result “opened”"], [head + "2026-03-02 09:00,F,,a,3,no,none", "cannot be empty"],
   ])("names what is wrong: %#", (text, says) => { expect(() => readOwn(text)).toThrow(says); });
+  it("shortens a long wrong value in the message", () => {
+    let said = "";
+    try { readOwn(head + `2026-03-02 09:00,F,n,a,${"q".repeat(400)},no,none`); } catch (e) { said = (e as Error).message; }
+    expect(said).toBe(`Line 2: the seconds “${"q".repeat(30)}…” are not a number.`);
+  });
   it("refuses more rows than the server takes", () => {
     expect(() => readOwn(head + "2026-03-02 09:00,F,n,a,3,no,none\n".repeat(5001))).toThrow("At most 5,000 signups");
   });
   it("reads its own example", () => expect(readOwn(EXAMPLE).rows).toHaveLength(13));
+});
+
+describe("limits kept from the last visit", () => {
+  it("are used only when every number is there", () => {
+    expect(goodRules(START)).toBe(true);
+    expect(goodRules({ ...START, days: "4" })).toBe(false);
+    expect(goodRules({ ...START, guardDays: { hidden: 1 } })).toBe(false);
+    expect(goodRules(null)).toBe(false);
+  });
 });
 
 describe("the words", () => {

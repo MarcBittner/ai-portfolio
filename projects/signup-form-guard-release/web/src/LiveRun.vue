@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, onMounted, ref } from "vue";
-import { call, NAMES, people, pickText, same, whole, type Exception, type Pick, type Run } from "./lib";
+import { call, NAMES, people, pickText, Refused, same, whole, type Exception, type Pick, type Run } from "./lib";
 const props = defineProps<{ pick: Pick; giveUp: number; own: boolean; busy: boolean }>();
 const KEY = "signup-guard/run";
 const run = ref<Run | null>(null);
@@ -19,11 +19,17 @@ function take(r: Run) {
   clearTimeout(timer);
   if (!done.value || sending.value) timer = window.setTimeout(poll, 400);
 }
+/** A run that no longer exists leaves the page, so that Go live works again. */
+function failed(e: unknown) {
+  if (dead) return;
+  if (e instanceof Refused && e.status === 404) { run.value = null; store(null); }
+  error.value = (e as Error).message;
+}
 async function poll() {
   try {
     take(await call<Run>("GET", `/api/runs/${run.value!.id}`));
     error.value = "";
-  } catch (e) { if (!dead) error.value = (e as Error).message; }
+  } catch (e) { failed(e); }
 }
 async function start() {
   starting.value = true;
@@ -36,7 +42,7 @@ async function start() {
   starting.value = false;
 }
 async function release(e: Exception, kill: boolean) {
-  try { take(await call<Run>("POST", `/api/runs/${run.value!.id}/release`, { form: e.form, network: e.network, kill })); } catch (x) { error.value = (x as Error).message; }
+  try { take(await call<Run>("POST", `/api/runs/${run.value!.id}/release`, { form: e.form, network: e.network, kill })); } catch (x) { failed(x); }
 }
 onMounted(async () => {
   let id: string | null = null;
@@ -55,7 +61,7 @@ onBeforeUnmount(() => {
 <template>
   <section aria-labelledby="live">
     <h2 id="live">Go live on Monday</h2>
-    <p class="dim">The advice saw only last week. Monday’s signups are new to it. A stop rule watches the network limit: when at least 10 signups of one network are held on one form, and at least half of those let through have confirmed, it lets that network through.</p>
+    <p class="dim">The advice saw only last week. Monday’s signups are new to it. A stop rule watches the network limit: when at least 10 signups of one network are held on one form, and at least half of those let through have confirmed, it lets that network through. No answer yet counts as a no.</p>
     <p v-if="own">Monday’s signups exist only for the sample. Press <b>Reset sample data</b> to go live.</p>
     <template v-else>
       <div class="row">
@@ -67,12 +73,12 @@ onBeforeUnmount(() => {
         <p v-if="!same(run.pick, pick)" class="dim">This run used other guards: {{ pickText(run.pick) }}.</p>
         <p v-if="!done">Monday, {{ clock }}. {{ whole(run.count.signups) }} signups so far. <progress :value="run.step" :max="run.steps" /></p>
         <template v-else>
-          <p><b>Monday is done.</b> {{ whole(run.count.signups) }} signups, {{ whole(run.count.sent) }} emails sent, {{ whole(run.count.complained) }} complaints, {{ whole(run.count.bounced) }} bounces, {{ people(run.count.lost) }} still turned away.</p>
+          <p><b>Monday is done.</b> {{ whole(run.count.signups) }} signups, {{ whole(run.count.sent) }} emails sent, {{ whole(run.count.complained) }} complaints, {{ whole(run.count.bounced) }} bounces, {{ people(run.count.lost) }} still turned away. <span class="dim">On a real Monday nobody could count the people turned away, because a held signup gets no email. In this sample every answer is invented in advance.</span></p>
           <p v-if="run.guards.length">Stopped by: <template v-for="(g, i) in run.guards" :key="g.guard">{{ i ? "; " : "" }}“{{ NAMES[g.guard] }}” {{ whole(g.n) }}</template>.</p>
         </template>
         <div v-for="e in run.exceptions" :key="`${e.form}/${e.network}`" class="alarm">
           <h3>{{ e.at }}: the stop rule let “{{ e.network }}” through on {{ e.name }}</h3>
-          <p>{{ e.confirmed }} of {{ e.let_through }} let through had confirmed, and bots do not confirm. {{ whole(e.held) }} signups were held before that and got no email.</p>
+          <p>{{ e.confirmed }} of {{ e.let_through }} let through had confirmed. The bots in this sample do not confirm. {{ whole(e.held) }} signups were held before that and got no email.</p>
           <div v-if="done && !e.release_asked" class="row">
             <button @click="release(e, true)">Send their emails and kill the worker halfway</button>
             <button class="quiet" @click="release(e, false)">Just send them</button>

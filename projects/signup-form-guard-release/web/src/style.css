@@ -37,6 +37,9 @@ progress { accent-color: var(--main); max-width: 100%; vertical-align: middle; }
 .next { border-top: 1px solid #cfcbee; padding-top: 10px; margin-top: 10px; }
 .next button { margin-left: 6px; }
 a { color: var(--main); font-weight: 600; }
+a.button { display: inline-block; background: var(--main); color: #fff; border-radius: 6px; padding: 8px 14px; margin-top: 4px; text-decoration: none; }
+.error, .red, td, h2, p { overflow-wrap: anywhere; }
+.phone { display: none; }
 .fields { display: flex; flex-wrap: wrap; gap: 10px 20px; align-items: flex-end; margin-top: 6px; }
 label { display: grid; gap: 3px; font-size: 14px; }
 .fields input { width: 8em; }
@@ -72,11 +75,18 @@ footer { margin-top: 28px; color: var(--dim); font-size: 14px; }
   .verdict h2 { font-size: 18px; }
   .facts { grid-template-columns: 1fr 1fr; }
   .facts b { font-size: 16px; }
-  .next button { margin: 6px 0 0; }
+  .next button { display: block; margin: 6px 0 0; }
   .cards, .cards > tbody, .cards > tbody > tr, .cards > tbody > tr > td { display: block; width: 100%; }
   .cards > thead { display: none; }
   .cards > tbody > tr { border-bottom: 1px solid var(--line); padding: 8px 0; }
   .cards > tbody > tr > td, .cards.guards > tbody > tr > td { border: 0; padding: 3px 12px; width: 100%; }
+  .phone { display: inline; }
+  button.link { min-height: 40px; }
+  .signups > thead { display: none; }
+  .signups > tbody > tr { display: flex; flex-wrap: wrap; gap: 0 14px; padding: 6px 10px; border-bottom: 1px solid var(--line); }
+  .signups > tbody > tr > td { border: 0; padding: 0; white-space: normal; }
+  .signups > tbody > tr > td:last-child { width: 100%; }
+  .signups td[data-head]::before { content: attr(data-head); color: var(--dim); }
   .guards label.bare > span { display: inline; }
   .guards label.bare { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
   .forms > tbody > tr > td[data-head] { display: flex; justify-content: space-between; }

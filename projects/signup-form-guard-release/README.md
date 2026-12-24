@@ -7,19 +7,19 @@
 [![Vue](https://img.shields.io/badge/Vue-4FC08D?logo=vuedotjs&logoColor=white)](https://vuejs.org/)
 [![PostgreSQL](https://img.shields.io/badge/PostgreSQL-4169E1?logo=postgresql&logoColor=white)](https://www.postgresql.org/)
 
-For the engineering manager of a team that runs signup forms for many customers. Bots type strangers' addresses into the forms, and the confirmation emails bring complaints that hurt delivery for everyone. A guard that is too strict turns away real subscribers. This tool replays last week's signups and picks the guards that the team can build this week.
+For the engineering manager of a team that runs signup forms for many customers. Bots type strangers' addresses into the forms, and the confirmation emails bring complaints that hurt delivery for everyone. Too strict a guard turns away real subscribers. This tool replays last week's signups and picks the guards that the team can build this week.
 
 **Live demo: [signup-form-guard-release-demo.tanglement.dev](https://signup-form-guard-release-demo.tanglement.dev)**
 
-All customers, signups and addresses are invented, and no real email is sent.
+All customers, signups and addresses are invented. No real email is sent.
 
 ![The advice for four engineer days, with the limits and the first two guards](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/signup-form-guard-release/docs/screenshot.png)
 
 ## Try it
 
-1. Under "Which customers pay for it", press **Design conference**. Its visitors shared one venue network, so the network limit turned them away.
-2. Press **Go live**. Monday's signups are new to the advice. The stop rule sees that people on a campus network do confirm, and lets that network through.
-3. Press **Send their emails and kill the worker halfway**. The worker process dies in the middle. After a few seconds a new one finishes the job, and no email goes out twice.
+1. Under "Which customers pay for it", press **Design conference**. Its visitors shared one network, so the limit turned them away.
+2. Press **Go live**. Monday's signups are new to the advice. The stop rule sees people on a campus network confirm, and lets it through.
+3. Press **Send their emails and kill the worker halfway**. After a few seconds a new worker finishes the job, and no email goes out twice.
 4. At the top, press **Use that many days**. One more day buys a kinder guard, and fewer real people are turned away. Press **Go live again** to compare.
 5. Press **Reset sample data** to start again.
 
@@ -35,11 +35,11 @@ All customers, signups and addresses are invented, and no real email is sent.
 
 ## Why it is built this way
 
-- **The answer to the confirmation email tells people from bots.** Someone who pressed the link is real. A bounce or a complaint is bad. No answer proves nothing, so the tool does not count it as either. This means that the true number of people turned away is higher than the number shown.
-- **Limits come first, then people.** The advice looks at all 480 sets of guards that the settings allow. It keeps those within your days and your limits for complaints and bounces. Among them it takes the one that turns away the fewest real people. If none fits, it says so.
-- **One guard looks across customers.** An attack on one person's inbox puts one address into many forms. Each form sees a single normal signup, so only a count over all forms finds it.
-- **A guard can be wrong on a new day.** The stop rule lets one network through on one form when at least half of its first signups have confirmed. It needs three answers to judge, which is thin evidence, so the exception stays that small.
-- **A second try is safe.** Each email has a key that is saved before it leaves. The mail service here is a stand-in that takes each key once. A real service must offer the same.
+- **The answer to the confirmation email tells people from bots.** Someone who pressed the link counts as real, and a bounce or a complaint as bad. A mail scanner that opens links would count as real too. No answer counts as neither. Real people who did not answer are missing from the number turned away.
+- **Limits come first, then people.** The advice looks at all 480 sets of guards that the settings allow. It keeps those within your days and limits. Among them it takes the one that turns away the fewest real people. If none fits, it says so.
+- **One guard looks across customers.** An attack on one person's inbox puts one address into many forms. Each form sees one normal signup, so only a count over all forms finds it.
+- **A guard can be wrong on a new day.** The stop rule lets one network through on one form when at least half of the signups it let through have confirmed. No answer yet counts as a no. Three signups are enough to judge, which is thin evidence.
+- **A second try is safe.** Each email has a key that is saved before it leaves. The stand-in mail service takes each key once, and a real one must too.
 
 ![Monday after the worker died: all held emails sent, none twice, and the bot networks still held](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/signup-form-guard-release/docs/detail.png)
 
@@ -75,7 +75,7 @@ docker build -t signup-form-guard-release .
 docker run -p 8080:8080 signup-form-guard-release
 ```
 
-Server tests: run `composer install`, set `DATABASE_URL` to an empty PostgreSQL database, then run `vendor/bin/phpunit`. Tests of the page:
+Server tests: `composer install`, set `DATABASE_URL` to an empty PostgreSQL database, then `vendor/bin/phpunit`. Tests of the page:
 
 ```bash
 cd web
@@ -88,7 +88,8 @@ npm test
 - **Counting:** window functions in SQL count signups from one network in 10 minutes, one address in an hour, and a form's last hour against its usual hour. Attempts count even when a guard stops them.
 - **Usual hour** is the median of the hours that had a signup, and at least 3.
 - **A check** costs the share of people who leave there. You set that share. Bots are assumed to fail it.
-- **The Monday run** saves decisions, exceptions and progress in one transaction for each quarter of an hour, so a new worker goes on where the last one stopped.
+- **The Monday run** saves decisions, exceptions and progress in one transaction for each quarter of an hour, so a new worker can go on from there.
 - **Own data:** networks and addresses are replaced by numbers in the browser. The server replays the rows in a temporary table and drops it. At most 5,000 signups.
-- **Privacy:** a run of Monday is deleted after two hours, when the next run starts. A restart starts with a fresh database.
+- **Privacy:** a run older than two hours is deleted when the next one starts. A restart empties the database.
+- **Your own week** must be one in which these guards were off. A stopped signup got no email, so nobody knows if it was real.
 - **Not included:** sign-in, a real mail service, a real form, and a guard that learns.

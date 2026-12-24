@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, nextTick, onMounted, ref, watch } from "vue";
-import { call, daysText, people, pickText, same, share, START, whole, type Answer, type Own, type Pick, type Rules } from "./lib";
+import { call, daysText, goodRules, people, pickText, same, share, START, whole, type Answer, type Own, type Pick, type Rules } from "./lib";
 import FormTable from "./FormTable.vue";
 import GuardTable from "./GuardTable.vue";
 import LiveRun from "./LiveRun.vue";
@@ -11,7 +11,7 @@ const KEY = "signup-guard/1";
 function saved(): { rules: Rules; pick: Pick | null } {
   try {
     const s = JSON.parse(localStorage.getItem(KEY) ?? "null");
-    if (s?.rules?.guardDays && typeof s.rules.days === "number") return s;
+    if (goodRules(s?.rules)) return s;
   } catch { /* storage is blocked or broken: start with the sample */ }
   return { rules: structuredClone(START), pick: null };
 }
@@ -95,8 +95,8 @@ const yours = computed(() => answer.value && !same(answer.value.pick, answer.val
       <h2 v-else>No set of guards you can finish in {{ daysText(rules.days) }} keeps both limits.</h2>
       <p v-if="!answer.adviceScore.ok">The closest is {{ pickText(answer.advice) }}.</p>
       <div class="facts">
-        <div><b>{{ share(answer.nothing.complaintShare) }} → {{ share(answer.adviceScore.complaintShare) }}</b><span>complaints, your limit is {{ share(rules.complaints) }}</span></div>
-        <div><b>{{ share(answer.nothing.bounceShare) }} → {{ share(answer.adviceScore.bounceShare) }}</b><span>bounces, your limit is {{ share(rules.bounces) }}</span></div>
+        <div><b>{{ share(answer.nothing.complaintShare) }} → {{ share(answer.adviceScore.complaintShare) }}</b><span>of emails got a complaint, limit {{ share(rules.complaints) }}</span></div>
+        <div><b>{{ share(answer.nothing.bounceShare) }} → {{ share(answer.adviceScore.bounceShare) }}</b><span>of emails bounced, limit {{ share(rules.bounces) }}</span></div>
         <div><b>{{ people(answer.adviceScore.lost) }}</b><span>turned away, of {{ whole(answer.nothing.confirmed) }} who confirmed</span></div>
         <div><b>{{ daysText(answer.adviceScore.days) }}</b><span>of work, of {{ daysText(rules.days) }} free</span></div>
       </div>
@@ -106,12 +106,13 @@ const yours = computed(() => answer.value && !same(answer.value.pick, answer.val
         <template v-else>{{ people(answer.next.score.lost) }} turned away instead of {{ whole(answer.adviceScore.lost) }}.</template>
         <button class="quiet" @click="moreDays">Use that many days</button>
       </p>
-      <p v-if="!own"><a href="#live">Try it on Monday’s signups</a></p>
+      <p v-if="!own"><a class="button" href="#live">Try it on Monday’s signups</a></p>
       <p v-if="before" class="dim">Before this change: {{ pickText(before.advice) }}, {{ people(before.adviceScore.lost) }} turned away.</p>
     </section>
 
     <section aria-labelledby="rules">
       <h2 id="rules">Your limits</h2>
+      <p class="dim">The limits, the days and the share who leave at a check are starting guesses. Put in your own.</p>
       <div class="fields">
         <NumberField label="Engineer days free this week" v-model="rules.days" :max="50" :step="0.5" />
         <NumberField label="Complaints, at most (%)" v-model="rules.complaints" :max="100" :scale="100" />
@@ -132,5 +133,5 @@ const yours = computed(() => answer.value && !same(answer.value.pick, answer.val
     <LiveRun :key="epoch" :pick="answer.pick" :give-up="rules.giveUp" :own="!!own" :busy="busy" />
     <OwnRows :key="`own${epoch}`" :using="own ? own.rows.length : 0" @use="useOwn" />
   </template>
-  <footer>All customers, signups and addresses are invented, and no real email is sent. Your own table is replayed and dropped at once. A run of Monday is kept for two hours.</footer>
+  <footer>“Real people” are those who pressed the link in the confirmation email. The replay works because no guard was on last week, so every signup got an email and could answer. All customers, signups and addresses are invented, and no real email is sent. Your own table is replayed and dropped at once. A run of Monday can be deleted after two hours.</footer>
 </template>

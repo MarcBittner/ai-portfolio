@@ -42,10 +42,10 @@ const STATE: Record<string, string> = { sent: "email sent", blocked: "turned awa
               <template v-else>
                 <p>{{ whole(detail.stopped) }} of {{ whole(detail.total) }} signups are turned away or meet a check. Real people come first<template v-if="detail.rows.length < detail.total">; {{ detail.rows.length }} are shown</template>.</p>
                 <div class="scroll list" tabindex="0" aria-label="Signups of this form">
-                  <table>
+                  <table class="signups">
                     <thead><tr><th>When</th><th>Network</th><th>Address</th><th>Answer to the email</th><th>With these guards</th></tr></thead>
                     <tbody><tr v-for="(r, i) in detail.rows" :key="i">
-                      <td>{{ r.at }}</td><td>{{ r.network }}</td><td>{{ r.address }}</td><td>{{ r.outcome === "none" ? "no answer" : r.outcome }}</td>
+                      <td>{{ r.at }}</td><td>{{ r.network }}</td><td>{{ r.address }}</td><td data-head="Answer: ">{{ r.outcome === "none" ? "no answer" : r.outcome }}</td>
                       <td><b v-if="r.state !== 'sent'" :class="{ red: r.outcome === 'confirmed' }">{{ STATE[r.state] }}</b><template v-else>{{ STATE[r.state] }}</template><small v-if="r.guard">{{ NAMES[r.guard] }}: {{ saw(r) }}</small></td>
                     </tr></tbody>
                   </table>

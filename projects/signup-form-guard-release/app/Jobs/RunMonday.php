@@ -22,9 +22,6 @@ final class RunMonday implements ShouldQueue
 
     public const CONFIRMED = 0.5;
 
-    // Minutes a person gets to press the link before no answer counts against the network.
-    public const WAIT = 15;
-
     public int $tries = 5;
 
     public function __construct(public readonly string $run) {}
@@ -82,7 +79,7 @@ final class RunMonday implements ShouldQueue
 
     /**
      * People behind one busy network look like a bot to the network limit. The first few were let through,
-     * and their answers tell: bots do not press the link in the email.
+     * and their answers tell. Whoever has not answered yet counts as a no, so an early yes cannot open the network alone.
      */
     private function stopRule(string $run, int $now): void
     {
@@ -91,17 +88,17 @@ final class RunMonday implements ShouldQueue
             SELECT CAST(:run AS uuid), form, network, to_timestamp(:now), confirmed, judged
             FROM (
                 SELECT form, network, count(*) FILTER (WHERE held) AS held, count(*) FILTER (WHERE yes) AS confirmed,
-                    count(*) FILTER (WHERE yes OR waited) AS judged
+                    count(*) FILTER (WHERE sent) AS judged
                 FROM (
                     SELECT d.form, s.network, d.guard IS NOT DISTINCT FROM 'network' AS held,
                         d.state = 'sent' AND s.outcome = 'confirmed' AND s.at + s.answered_after * INTERVAL '1 minute' <= to_timestamp(:now) AS yes,
-                        d.state = 'sent' AND s.at <= to_timestamp(:now) - :wait * INTERVAL '1 minute' AS waited
+                        d.state = 'sent' AS sent
                     FROM decisions d JOIN signups s ON s.id = d.signup_id WHERE d.run_id = CAST(:run AS uuid)
                 ) each
                 GROUP BY form, network
             ) counted
             WHERE held >= :held AND judged >= :let AND confirmed >= CAST(:share AS float) * judged
             ON CONFLICT DO NOTHING
-            SQL, ['now' => $now, 'wait' => self::WAIT, 'run' => $run, 'held' => self::HELD, 'let' => self::LET_THROUGH, 'share' => self::CONFIRMED]);
+            SQL, ['now' => $now, 'run' => $run, 'held' => self::HELD, 'let' => self::LET_THROUGH, 'share' => self::CONFIRMED]);
     }
 }

@@ -2,9 +2,11 @@
 
 namespace Tests;
 
+use App\Desk;
 use App\Guards;
 use App\Jobs\RunMonday;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
 use Symfony\Component\Process\Exception\ProcessSignaledException;
 use Symfony\Component\Process\Process;
 
@@ -51,6 +53,36 @@ final class RunTest extends TestCase
         $this->assertSame(0, $late->n);
     }
 
+    public function test_the_stop_rule_counts_everybody_let_through_even_before_they_answer(): void
+    {
+        $id = $this->postJson('/api/runs', ['pick' => self::NETWORK, 'giveUp' => 0.08])->json('id');
+        DB::beginTransaction();
+        // One network on one form: 3 confirmed after a minute, 5 got the email just now, 10 are held.
+        $now = strtotime('2026-03-09 12:00:00 UTC');
+        for ($n = 0; $n < 18; $n++) {
+            $row = ['id' => 900_000 + $n, 'form' => 1, 'at' => gmdate('Y-m-d H:i:s+00', $now - 300), 'network' => 'mixed', 'address' => "m$n", 'seconds' => 9, 'hidden' => false,
+                'outcome' => $n < 3 ? 'confirmed' : 'none', 'answered_after' => $n < 3 ? 1 : null];
+            DB::table('signups')->insert($row);
+            DB::table('decisions')->insert(['run_id' => $id, 'signup_id' => $row['id'], 'form' => 1, 'state' => $n < 8 ? 'sent' : 'blocked', 'guard' => $n < 8 ? null : 'network']);
+        }
+        $rule = new \ReflectionMethod(RunMonday::class, 'stopRule');
+        $rule->invoke(new RunMonday($id), $id, $now);
+        $tooFew = DB::table('exceptions')->count();
+        // A fourth of the eight confirms: exactly half.
+        DB::table('signups')->where('id', 900_003)->update(['outcome' => 'confirmed', 'answered_after' => 2]);
+        $rule->invoke(new RunMonday($id), $id, $now);
+        $half = DB::table('exceptions')->first();
+        DB::rollBack();
+        $this->assertSame(0, $tooFew, '3 of 8 is less than half');
+        $this->assertSame([4, 8], [$half->confirmed, $half->let_through]);
+    }
+
+    public function test_a_run_that_is_gone_says_so_on_release_too(): void
+    {
+        $this->postJson('/api/runs/'.Str::uuid().'/release', ['form' => 13, 'network' => 'campus-wifi', 'kill' => false])->assertStatus(404)
+            ->assertJson(['reason' => Desk::GONE]);
+    }
+
     public function test_a_check_needs_no_exception(): void
     {
         $run = $this->monday(self::SURGE);
@@ -82,6 +114,26 @@ final class RunTest extends TestCase
         $this->assertSame($run['count']['sent'] + $e['held'], $done['count']['sent']);
     }
 
+    public function test_one_answer_shows_one_moment_while_the_worker_writes(): void
+    {
+        $run = $this->monday(self::NETWORK);
+        $e = $run['exceptions'][0];
+        $this->postJson("/api/runs/{$run['id']}/release", ['form' => $e['form'], 'network' => $e['network'], 'kill' => false])->assertOk();
+        // The worker sends all held emails between the first count of this answer and the next one.
+        $worked = false;
+        DB::listen(function ($query) use (&$worked) {
+            if (! $worked && str_contains($query->sql, 'AS signups')) {
+                $worked = true;
+                $this->work();
+            }
+        });
+        $during = $this->getJson("/api/runs/{$run['id']}")->json();
+        $this->assertTrue($worked);
+        $this->assertSame($run['count']['sent'] + $during['exceptions'][0]['recorded'], $during['count']['sent']);
+        $after = $this->getJson("/api/runs/{$run['id']}")->json();
+        $this->assertSame([$e['held'], $run['count']['sent'] + $e['held']], [$after['exceptions'][0]['recorded'], $after['count']['sent']]);
+    }
+
     public function test_two_visitors_do_not_meet(): void
     {
         $one = $this->monday(self::NETWORK);
@@ -90,7 +142,7 @@ final class RunTest extends TestCase
         $this->getJson("/api/runs/{$two['id']}")->assertStatus(404);
         $this->assertSame($one['count'], $this->getJson("/api/runs/{$one['id']}")->json('count'));
         $e = $one['exceptions'][0];
-        $this->postJson("/api/runs/{$two['id']}/release", ['form' => $e['form'], 'network' => $e['network'], 'kill' => false])->assertStatus(422);
+        $this->postJson("/api/runs/{$two['id']}/release", ['form' => $e['form'], 'network' => $e['network'], 'kill' => false])->assertStatus(404);
     }
 
     public function test_a_run_that_was_cut_off_goes_on_where_it_stopped(): void
