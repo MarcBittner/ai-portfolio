@@ -1,0 +1,68 @@
+@for (group of groups(); track group.cause) {
+  <article class="cause" [attr.aria-labelledby]="'h-' + group.cause">
+    <div class="cause-head">
+      <p class="count" aria-hidden="true">{{ group.records.length }}</p>
+      <div>
+        <h4 [id]="'h-' + group.cause">{{ group.heading }}<span class="sr">: {{ group.records.length }}</span></h4>
+        <p>{{ group.harm }}</p>
+      </div>
+    </div>
+    <p class="example">
+      <span class="mono">{{ group.records[0].id }}</span>
+      <span><b>Old:</b> {{ visible(group.records[0].oldValue) }}</span>
+      <span><b>New:</b> {{ visible(group.records[0].newValue) }}</span>
+    </p>
+
+    @if (editable()) {
+      @if (group.cause === 'FILE_DAMAGED') {
+        <div class="field">
+          <label [attr.for]="'why-' + group.cause">Reason for your decision (goes into the report)</label>
+          <input #why [id]="'why-' + group.cause" maxlength="200" value="Checked against the accession checksum.">
+        </div>
+        @for (r of group.records; track r.id) {
+          <div class="decide">
+            <p><span class="mono">{{ r.id }}</span>: {{ r.newValue }}</p>
+            <button type="button" [disabled]="busy()" (click)="decide.emit({ id: r.id, decision: 'USE_SPARE', reason: why.value })">Load spare copy<span class="sr"> of {{ r.id }}</span></button>
+            <button type="button" [disabled]="busy()" (click)="decide.emit({ id: r.id, decision: 'CARRY_DAMAGED', reason: why.value })">Move with damage<span class="sr"> {{ r.id }}</span></button>
+          </div>
+        }
+      } @else if (group.options.length) {
+        <ul class="options" [attr.aria-label]="'Rule changes for: ' + group.heading">
+          @for (o of group.options; track o.rule + o.value) {
+            <li [class.harmful]="o.breaks > 0">
+              <span><b>{{ o.label }}</b><br>{{ effect(o) }}</span>
+              <button type="button" [disabled]="busy()" (click)="rule.emit(o)">Use this rule<span class="sr">: {{ o.label }}</span></button>
+            </li>
+          }
+        </ul>
+      } @else if (copyStopped()) {
+        <p class="next"><button type="button" [disabled]="busy()" (click)="goOn.emit()">Continue the copy</button> The rules are right, the copy is not finished.</p>
+      } @else {
+        <p class="next">No single rule change repairs these. Open a record and correct it.</p>
+      }
+    }
+
+    <details>
+      <summary>Show the records</summary>
+      <div class="scroll" tabindex="0" role="region" [attr.aria-label]="'Records: ' + group.heading">
+        <table>
+          <caption class="sr">{{ group.heading }}</caption>
+          <thead><tr><th scope="col">Record</th><th scope="col">Old system</th><th scope="col">New system</th></tr></thead>
+          <tbody>
+            @for (r of shown(group); track r.id) {
+              <tr>
+                <th scope="row">
+                  @if (editable()) { <button type="button" class="link mono" (click)="find.emit(r.id)">{{ r.id }}</button> } @else { <span class="mono">{{ r.id }}</span> }
+                </th>
+                <td>{{ visible(r.oldValue) }}</td><td>{{ visible(r.newValue) }}</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+      @if (shown(group).length < group.records.length) {
+        <button type="button" (click)="showAll(group.cause)">Show all {{ group.records.length }}</button>
+      }
+    </details>
+  </article>
+}

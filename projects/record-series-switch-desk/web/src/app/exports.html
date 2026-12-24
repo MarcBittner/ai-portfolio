@@ -1,0 +1,32 @@
+<section class="panel" aria-labelledby="own">
+  <h2 id="own">Compare your own exports</h2>
+  <p>Paste or open one CSV from each system. The first line names the columns: <code>id,title,date,access,sha256</code>.
+    Access is <code>open</code>, <code>partly closed</code> or <code>closed</code>. A date is <code>1931</code>, <code>1931-04</code> or <code>1931-04-12</code>, with <code>~</code> for "about". Up to 5,000 records. Nothing is kept.</p>
+  <p><button type="button" [disabled]="busy()" (click)="fill()">Fill with the sample series</button></p>
+  <div class="two">
+    <div class="field">
+      <label for="was">Old export</label>
+      <textarea id="was" rows="9" spellcheck="false" [value]="was()" (input)="was.set($any($event.target).value)"></textarea>
+      <label for="wasfile">Open a file for the old export</label>
+      <input id="wasfile" type="file" accept=".csv,text/csv" (change)="file($event, 'was')">
+    </div>
+    <div class="field">
+      <label for="now">New export</label>
+      <textarea id="now" rows="9" spellcheck="false" [value]="now()" (input)="now.set($any($event.target).value)"></textarea>
+      <label for="nowfile">Open a file for the new export</label>
+      <input id="nowfile" type="file" accept=".csv,text/csv" (change)="file($event, 'now')">
+    </div>
+  </div>
+  <p><button type="button" class="main" [disabled]="busy()" (click)="compare()">Compare exports</button></p>
+  <div role="alert">@if (problem()) { <p class="problem">{{ problem() }}</p> }</div>
+  <div role="status">
+    @if (result(); as r) {
+      <div class="answer" [class.go]="r.ready" [class.stop]="!r.ready">
+        <p class="verdict">{{ r.verdict }}</p>
+        <p>{{ r.check.oldCount }} in the old export = {{ r.check.same }} the same + {{ r.check.different }} different + {{ r.check.missing }} missing.
+          {{ r.check.extra }} only in the new export.</p>
+      </div>
+    }
+  </div>
+  @if (result(); as r) { <app-groups [groups]="r.groups" /> }
+</section>
