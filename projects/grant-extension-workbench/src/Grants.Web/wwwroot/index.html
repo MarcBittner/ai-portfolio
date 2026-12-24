@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Grant award extensions for Dynamics 365</title>
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<header>
+  <h1>Grant award extensions for Dynamics 365</h1>
+  <p>Where standard grants features stop, C# plug-ins and a custom API take over: ceilings, closing dates, program budget, separation of duties. All records are invented.</p>
+  <div class="bar">
+    <label>Signed in as <select id="who"></select></label>
+    <label class="switch"><input type="checkbox" id="code" checked> Custom extensions on</label>
+    <button id="reset" type="button">Reset sample data</button>
+  </div>
+  <nav>
+    <button type="button" data-tab="apps" class="on">Applications</button>
+    <button type="button" data-tab="new">New application</button>
+    <button type="button" data-tab="fit">Fit-gap</button>
+    <button type="button" data-tab="checks">Plug-in checks</button>
+  </nav>
+</header>
+<main>
+  <p id="msg" role="status" hidden></p>
+  <section id="apps">
+    <div id="programs" class="cards"></div>
+    <div class="scroll"><table><thead><tr><th>Organization</th><th class="num">Requested</th><th>Status</th><th>Entered by</th><th></th></tr></thead><tbody id="rows"></tbody></table></div>
+    <div id="pipeline" class="panel" hidden><h2>What ran</h2><p id="corr" class="muted"></p><ol id="steps"></ol></div>
+  </section>
+  <section id="new" hidden>
+    <form id="form" class="panel">
+      <label>Funding opportunity <select id="opportunity"></select></label>
+      <label>Organization <input id="grt_name" maxlength="80" value="Alder County Schools"></label>
+      <label>Tax ID <input id="grt_taxid" maxlength="20" value="00-9000001"></label>
+      <label>Requested amount <input id="grt_requestedamount" type="number" min="0" value="150000"></label>
+      <small id="ceiling" class="warn"></small>
+      <label>Matching funds <input id="grt_matchamount" type="number" min="0" value="40000"></label>
+      <small id="match" class="warn"></small>
+      <button type="submit">Save</button>
+      <p class="muted">The warnings come from the form script <a href="grt_application.form.js">grt_application.form.js</a>. Save anyway: the server decides.</p>
+    </form>
+    <div id="newpipe"></div>
+  </section>
+  <section id="fit" hidden>
+    <p>Configuration first. Code only where a standard feature cannot hold the rule, with the reason written down.</p>
+    <div class="scroll"><table><thead><tr><th>ID</th><th>Requirement</th><th>Built as</th><th>Why</th></tr></thead><tbody id="fitrows"></tbody></table></div>
+  </section>
+  <section id="checks" hidden>
+    <p>Each scenario runs the plug-ins against a fresh copy of the sample data.</p>
+    <button type="button" id="run">Run checks</button> <strong id="score"></strong>
+    <div class="scroll"><table><thead><tr><th>Scenario</th><th>Result</th><th>Message returned</th></tr></thead><tbody id="checkrows"></tbody></table></div>
+  </section>
+</main>
+<script src="grt_application.form.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
