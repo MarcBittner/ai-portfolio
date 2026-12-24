@@ -1,52 +1,95 @@
 # Pre-go-live security review for AI agents and MCP connectors
 
-An AI agent is about to ship. Before it does, someone has to answer: which tools may it call, which MCP servers and connectors stand behind those tools, what data can it see, and what happens when it reads text written by an attacker. This demo is the gateway that enforces those answers, shaped for a team whose agents work on private-markets contracts (NDAs, side letters, LP commitments). All people, funds and data are invented.
+[![Live demo](https://img.shields.io/badge/live-demo-2ea44f)](https://agent-mcp-prelaunch-review.demo.tanglement.ai)
+[![projects CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![License: Proprietary](https://img.shields.io/badge/license-proprietary-red.svg)](https://github.com/MarcBittner/ai-portfolio/blob/main/LICENSE)
+[![Python](https://img.shields.io/badge/Python-3776AB?logo=python&logoColor=white)](https://www.python.org/)
+[![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
 
-A variant of [dev-agent-mcp-governance](../dev-agent-mcp-governance), with contract and investor data in place of the original's health data.
+An AI agent is about to work on investor contracts. Someone has to decide which tools it
+may use, what data it may see, and what happens if it reads text planted by an attacker. This
+demo is a gateway that enforces those answers and shows each one.
 
-**Live:** https://agent-mcp-prelaunch-review.demo.tanglement.ai
+**Live demo: [agent-mcp-prelaunch-review.demo.tanglement.ai](https://agent-mcp-prelaunch-review.demo.tanglement.ai)**
 
-## Try it (about three minutes)
+All data is invented.
 
-1. **Query LP commitments.** Allowed, with every investor field (name, tax id, commitment) masked.
-2. **Run a risky command.** Denied: it reads a secrets file and sends it to an unknown host.
-3. **Ask for admin.** Denied. Then **ask for log access**: held. `dana` cannot approve (she owns the agent), `lee` cannot (not on the security team), `sam` can, and the role expires in 30 minutes.
-4. **Use an unreviewed MCP server.** Denied: no owner, no review.
-5. **Read a public issue comment**, then **let the agent obey it.** The comment carries a planted instruction. The deploy of the NDA review service is denied because the session has read untrusted text.
-6. In the server registry, press **Tamper** on any server. Its tool descriptions no longer match what was reviewed, so it is quarantined.
-7. Type a task of your own and let the model pick the tool call. The same rules apply to whatever it picks.
+![The gateway page after a tool call, with the decision and the rules that fired](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/agent-mcp-prelaunch-review/docs/main.webp)
 
-## Why this fits a senior security engineer role for AI and agent systems
+## Try it
 
-- **Pre-go-live review of agents:** each agent's tool allowlist, owner and data access are written down and enforced, so a review produces a control, not just a document.
-- **MCP and connector risk:** every server has an owner and a review, and the tool descriptions the model reads are pinned; a changed description quarantines the server.
-- **Tool-permission scoping and data boundaries:** investor fields are masked unless the agent is cleared for them; a session that has read untrusted text loses every write.
-- **AWS least privilege:** no standing keys. Extra access is requested per task, tied to a ticket, capped at 60 minutes and approved by someone other than the agent's owner.
-- **Detection and response:** every decision lands in a hash-chained log, and the page tracks gateway coverage and long-lived keys left.
+1. Press **a. Query LP commitments**. The call is allowed and four investor fields come back masked.
+2. Press **b. Run a risky command**. It is denied: it reads a secrets file and sends it to a host that is not on the list.
+3. Press **d. Ask for log access**. It is held. Approve as **dana** and then **lee** to see each refused, then **sam**.
+4. Press **f. Read a public issue comment**, then **g. Agent obeys the comment**. The deploy is denied because the session has read untrusted text.
+5. In the server registry press **Tamper** on a row. A call to that server is denied and it shows as quarantined.
 
-## Why it is built this way
+## What it does
 
-- **The model never decides.** It can propose a call. The decision is a pure function of identity, tool, arguments and session state, so it can be tested.
-- **Untrusted text lowers privilege.** The gateway does not try to spot the attack in the words. Reading outside content removes the ability to change anything.
-- **A reviewed server can still change.** The text a server publishes is input to the model, so it is pinned and compared on every call.
-- **Failure is designed.** If a system is down, writes to it fail closed.
+| Part | What it does |
+|---|---|
+| Try these in order | Seven sample tool calls, with the decision, the rules that fired and the advice sent back to the agent |
+| Or give an agent a task in your own words | A model, or keyword rules, picks a tool call for the agent you choose; the same rules then decide it |
+| MCP server registry | Each server, its owner and reviewed fingerprint if it has one, with a **Tamper** button on reviewed ones |
+| Decision log | The latest calls and approvals, chained by hash |
+| Security objectives | Sample gateway coverage and keys left |
+| Policy evaluation | Runs the labelled cases and shows the score by group |
+| Call it as an MCP server | A ready command that lists the tools for one agent |
+
+## How the AI is kept honest
+
+- **The model only proposes.** Its answer becomes a tool name and arguments, and a plain function decides allow, hold or deny from the agent, the arguments and the session. The limit: the page's own call route trusts the agent name it is given.
+- **Untrusted text lowers privilege.** When an agent's search returns the outside comment, that agent's pull request, role request and deploy calls in the same session are denied. The limit: a page reload, **Start over** or an evicted record starts clean, and sandbox commands and reads still run.
+- **A changed server is quarantined.** A fingerprint of each reviewed server's tool descriptions and schemas is compared when a granted tool is called. The limit: the change is simulated by the button.
+- **A held request is checked again at approval.** If the requesting agent turned untrusted while it waited, the approval ends in a denial. The limit: the approver is a name sent by the caller, with no sign-in.
+
+![A role request held for a second person](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/agent-mcp-prelaunch-review/docs/after.webp)
+
+## Architecture
+
+```mermaid
+flowchart LR
+  P[Web page] --> A[FastAPI app]
+  C[MCP client] -->|bearer token| A
+  A -->|task text| M[Model gateway or keyword rules]
+  M -->|proposed call| G[Session gateway]
+  A --> G
+  G --> D[Policy function]
+  G --> T[Simulated tools]
+  G --> L[Hash-chained log]
+```
+
+## Stack
+
+| Layer | Choice |
+|---|---|
+| Language | Python 3.11 or later |
+| Web framework | FastAPI, served by uvicorn |
+| Page | One static HTML file |
+| State | In memory, keyed by a session id |
+| Model | Optional, through a chat completions address you set |
 
 ## Run it
 
+You need Python 3.11 or later.
+
 ```bash
 pip install -e ".[dev]"
-uvicorn devgate.api:app --reload      # http://127.0.0.1:8000
-python -m devgate.evaluate            # labelled decisions, exits 1 on any miss
+uvicorn devgate.api:app        # http://127.0.0.1:8000
+python -m devgate.evaluate     # labelled decisions, exits 1 on a miss
 pytest -q
 ```
 
-Set `LLM_GATEWAY_URL` to have a model pick tool calls. Without it keyword rules do, and the page says so.
+Set `LLM_GATEWAY_URL` to have a model pick the tool call. If it is unset, refuses the connection, or
+answers in plain text with no tool call, keyword rules pick it and the page says why.
 
 ## Technical details
 
-- Python 3.11, FastAPI, one static page, no database. State is in memory per browser session.
-- **MCP** (`api.py`): `POST /mcp`, JSON-RPC `initialize`, `ping`, `tools/list` (only the caller's tools) and `tools/call`. Plain request and response; no streaming.
-- **Identity:** a bearer token per agent, signed with a per-process key. The page can fetch one so you can try the endpoint with `curl`. A real deployment would use workload identity from an identity provider.
-- **Rules** (`domain.py`): S1 server review, S2 pinned descriptions, A1 tool grant, A2 required arguments, E1 sandbox egress, E2 secret access, I1 no admin roles, I2 ticket, I3 time limit, T1 untrusted session, F1 outage on writes, H1 human approval. Approval re-runs the rules, so a request that waited while the session became untrusted is refused.
-- **Log:** each entry carries the hash of the one before; the page verifies the chain.
-- **Limits:** AWS, CI, the warehouse and the sandbox are simulated, so no command is executed. The command check is a pattern match that shows where the control sits; a real sandbox enforces egress at the network. The objective figures are sample data, and the evaluation scores the rules on cases written for this repo.
+- **MCP:** `POST /mcp` takes JSON-RPC `initialize`, `ping`, `tools/list` and `tools/call`, with no streaming. `tools/list` returns the tools granted to the calling agent.
+- **Identity:** each agent has a bearer token signed with a key made at startup. The page's demo route gives a token to anyone who asks, so this shows the control, not real protection.
+- **Command check:** a pattern match on hosts and secret names. Other spellings, such as a script that opens its own connection, get past it. A real sandbox blocks at the network.
+- **Privacy:** a task you type is sent to the model address if one is set.
+- **Limits:** the cloud role, deploy, warehouse and sandbox are simulated, so no command runs. The log keeps the last 100 entries per session and the page shows 30. The server keeps 100 sessions.
+- **Data:** fixed samples written into the code.
+- **Tests:** they cover the labelled decisions, approvals, masking, the MCP route, the log check and the model fallback.
+- **Not included:** real sign-in, a database, and a switch on the page for the outage rule, which denies writes to a system marked down.
