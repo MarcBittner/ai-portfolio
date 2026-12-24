@@ -43,20 +43,22 @@ public static class BlindTrial
 
         var t = item.Read.Txn!;
         var records = after.Carrier.Active(t.Policy, t.Sequence).Count;
-        if (records > 1 && records > before.Carrier.Active(t.Policy, t.Sequence).Count)
-            return (BlindResult.TwiceAtCarrier, $"The carrier now holds {records} records of one transaction.", 0);
+        if (records > 1)
+            return (BlindResult.TwiceAtCarrier, $"The carrier {(records > before.Carrier.Active(t.Policy, t.Sequence).Count ? "now" : "still")} holds {records} records of one transaction.", 0);
 
         var account = after.Ledger.Find(t.Policy)!;
         var missing = Enumerable.Range(1, t.Sequence - 1).Where(n => !account.Has(n)).ToList();
         if (missing.Count > 0)
             return (BlindResult.OutOfTurn, $"Booked although transaction {string.Join(", ", missing)} is missing.", 0);
-        if (before.Ledger.Find(t.Policy)?.After(t.Sequence) is null) return (BlindResult.Fine, "It would go through as it should.", 0);
+        var times = account.Entries.Count(e => e.Sequence == t.Sequence);
+        if (times == 1 && item.Verdict == Verdict.Hold) return (BlindResult.OutOfTurn, $"Booked, although a person had to look first. {item.Why}", 0);
+        if (times == 1 && before.Ledger.Find(t.Policy)?.After(t.Sequence) is null) return (BlindResult.Fine, "It would go through as it should.", 0);
 
         // Only one late message of a policy may carry the difference, or it would be counted twice.
         var owed = Premium.OfChain(account.Entries.DistinctBy(e => e.Sequence).Select(e => new PolicyTxn("", t.Policy, e.Sequence, e.Type, e.Effective, e.AnnualPremium, "")));
         var last = account.Entries[^1].MessageId == d.MessageId;
         return (BlindResult.WrongPremium,
-            $"The policy is back at {account.YearlyNow:$#,##0.##} a year instead of {account.Entries.MaxBy(e => e.Sequence)!.AnnualPremium:$#,##0.##}." +
+            (times > 1 ? $"The ledger booked it {times} times." : $"The policy is back at {account.YearlyNow:$#,##0.##} a year instead of {account.Entries.MaxBy(e => e.Sequence)!.AnnualPremium:$#,##0.##}.") +
             (owed is { } o && last ? $" The ledger is off by {Math.Abs(o - account.Total):$#,##0.00}." : ""),
             owed is { } x && last ? x - account.Total : 0);
     }

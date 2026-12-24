@@ -18,6 +18,7 @@ button:disabled{opacity:.55;cursor:default}
 #controls{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,8fr);gap:10px;margin-bottom:14px}
 .way{background:var(--card);border:1px solid var(--line);border-left:5px solid var(--stop);padding:12px 14px;border-radius:6px}
 .way.good{border-left-color:var(--go)}
+.way h2{font-size:15px;margin:0 0 8px}
 .way p{margin:8px 0 0;color:var(--soft)}
 .check{grid-column:1/-1;display:flex;gap:10px;align-items:flex-start;padding:4px 2px;cursor:pointer}
 .check input{width:20px;height:20px;margin:1px 0 0;flex:none}
@@ -43,6 +44,7 @@ td{padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:top}
 #fixNotice{margin-top:10px}
 .ref{white-space:nowrap}
 #controls select{margin-left:6px}
+#queue .step .none{font-weight:400}
 .none{color:var(--soft)}
 .why{display:block;margin-top:3px;max-width:64ch}
 .tag{display:inline-block;border-radius:4px;padding:2px 8px;font-weight:650;font-size:13px;white-space:nowrap}
@@ -69,14 +71,15 @@ summary{cursor:pointer;font-weight:650;padding:12px 0}
   header span{display:block;margin:0}
   h1{font-size:22px}
   #controls,.cols,.panes{grid-template-columns:minmax(0,1fr)}
-  #queue,#queue tbody,#queue>tbody>tr,#queue>tbody>tr>td{display:block;width:100%}
+  #queue,#queue>tbody,#queue>tbody>tr,#queue>tbody>tr>td{display:block;width:100%}
   #queue>thead{display:none}
   #queue>tbody>tr{border-bottom:6px solid var(--bg);padding:8px 0}
   #queue>tbody>tr.open{border-bottom:0}
   #queue>tbody>tr>td{border:0;padding:3px 14px}
   #queue>tbody>tr>td[data-l]::before{content:attr(data-l) ": ";color:var(--soft);font-size:13px}
   #queue .step{width:auto}
-  #queue .num{text-align:left}
+  #queue>tbody>tr>td.num{text-align:left}
+  .panes td,.panes th{padding:6px 5px;font-size:13px}
   #queue .txn button{display:inline-block;padding:8px 0}
-  .withblind #queue>tbody>tr>td.blindcol{display:block}
+  main:not(.withblind) #queue>tbody>tr>td.blindcol{display:none}
 }

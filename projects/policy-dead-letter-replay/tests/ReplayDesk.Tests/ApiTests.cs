@@ -102,6 +102,15 @@ public class ApiTests(WebApplicationFactory<Program> factory) : IClassFixture<We
     }
 
     [Fact]
+    public async Task A_wrong_address_leads_back_to_the_queue()
+    {
+        Assert.Contains("id=\"queue\"", await factory.CreateClient().GetStringAsync("/"));
+        var r = await factory.CreateClient().GetAsync("/nowhere");
+        Assert.Equal(HttpStatusCode.NotFound, r.StatusCode);
+        Assert.Contains("href=\"/\"", await r.Content.ReadAsStringAsync());
+    }
+
+    [Fact]
     public async Task Answers_are_not_kept_by_a_cache()
     {
         var r = await Visitor().GetAsync("/api/export");

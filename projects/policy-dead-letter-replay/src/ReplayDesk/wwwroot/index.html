@@ -18,10 +18,12 @@
   <div id="notice" role="status" aria-live="polite"></div>
   <section id="controls" aria-label="What to do">
     <div class="way bad">
+      <h2>1. See what goes wrong</h2>
       <button id="blind">Send all back unchanged (on a copy)</button>
-      <p>What the usual script does. Nothing on this desk changes.</p>
+      <p>What a script does that moves every dead letter back to the queue. Nothing on this desk changes.</p>
     </div>
     <div class="way good">
+      <h2>2. Do it safely</h2>
       <div class="row"><button id="run" class="main">Run the plan</button>
         <label>Carrier API during the run
           <select id="carrier">
@@ -29,9 +31,9 @@
             <option value="TimesOutOnSecondCall">Times out on its second call</option>
             <option value="Down">Down</option>
           </select></label></div>
-      <p>One message at a time. Each is checked at the carrier and in the ledger before its dead letter is removed. The first failure stops the run.</p>
+      <p>Sends one message at a time and checks the carrier and the ledger before it removes the dead letter. The first failure stops the run.</p>
     </div>
-    <label class="check"><input type="checkbox" id="checks"> <span>The function checks the carrier and the ledger before it writes. <small>Tick it if your function already does. See which rules are still needed.</small></span></label>
+    <label class="check"><input type="checkbox" id="checks"> <span>The function checks the carrier and the ledger before it writes. <small>Tick it if yours does. The plan is worked out again, and most of it is still needed.</small></span></label>
   </section>
   <section id="report" hidden></section>
   <section>
@@ -50,7 +52,7 @@
     </details>
     <details id="log"><summary>Log of this desk</summary><ol id="journal"></ol></details>
   </section>
-  <p class="foot">Policies, programs and the carrier are invented. The queue is a copy of Service Bus behaviour in memory; the function is a real Azure Functions class. Times are UTC.</p>
+  <p class="foot">Policies, programs and the carrier are invented. The queue is held in memory and imitates Service Bus. The carrier is simulated. The function is a real Azure Functions class. Times are UTC.</p>
 </main>
 <script src="app.js"></script>
 </body>

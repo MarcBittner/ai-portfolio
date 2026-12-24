@@ -8,8 +8,8 @@
 
 When a carrier's system fails, new policies and changes pile up on the dead letter queue. Some
 of them had already reached the carrier. Sending them all back can issue a policy twice, book the
-wrong premium, or lose a message with no error. This app works out what may go back, in what
-order, and checks each step.
+wrong premium, or lose a message with no error. This app is for the developer who has to
+clear that queue. It works out what may go back, in what order, and checks each step.
 
 **Live demo: [policy-dead-letter-replay-demo.tanglement.dev](https://policy-dead-letter-replay-demo.tanglement.dev)**
 
@@ -19,11 +19,11 @@ All policies, programs and the carrier are invented.
 
 ## Try it
 
-1. Press **Send all back unchanged (on a copy)**. Of 13 messages, 2 end up right. The last column shows what happens to the others: 6 are lost without an error, 2 reach the carrier twice.
+1. Press **Send all back unchanged (on a copy)**. Of 13 messages, 2 end up right. Each message shows its own result: 6 are lost without an error, and 2 leave one more record at the carrier.
 2. Set **Carrier API during the run** to **Times out on its second call** and press **Run the plan**. The run stops at step 3. The carrier had accepted that message before the timeout, so its next step changes to **Send again, ledger only**.
-3. Set the carrier back to **Works** and press **Run the plan**. Five messages are left, and each needs a person.
-4. Open `VH-1188`, transaction 2, an endorsement that arrived after a later one was booked. Press **Approve** to book $440.
-5. Open `HT-2077`, transaction 1. Its `annualPremium` is a text with a dollar sign. Change it to `7300` and press **Save and check again**. The message that waited behind it joins the plan. Run it again.
+3. Set the carrier back to **Works** and press **Run the plan**. Five messages are left. A person has to look at them first.
+4. Open `VH-1188`, transaction 2, an endorsement that arrived after a later one was booked. Press **Approve**. That adds a step to the plan, which books $440.
+5. Open `HT-2077`, transaction 1. Its `annualPremium` is a text with a dollar sign. Change it to `7300` and press **Save and check again**. The message that waited behind it joins the plan. Press **Run the plan** once more. Two messages are left.
 
 ## What it does
 
@@ -40,9 +40,9 @@ All policies, programs and the carrier are invented.
 
 - **The function is a real Azure Functions class.** `ApplyPolicyTransaction` has the Service Bus trigger with sessions and settles through `ServiceBusMessageActions`. Here the web app calls it; a Functions host project is not included.
 - **The queue in memory behaves like Service Bus where it matters here.** The same three tests run against it and against Microsoft's Service Bus emulator: ten deliveries, session order, and a reused message ID that disappears silently. CI runs the memory side only.
-- **A dead letter goes only after a check.** The desk reads the carrier and the ledger again and compares them with its forecast. The first difference stops the run, and the original stays on the queue.
+- **A dead letter goes only after a check.** After each resend the desk reads the carrier and the ledger again and compares them with its forecast. The first difference stops the run, and the original stays on the queue.
 - **A late endorsement is priced, not replayed.** It is owed for the days until the next change took effect. For VH-1188 that is $10 a day for 44 days. A person approves the amount, and the approval lapses if the amount changes.
-- **An idempotent function is not enough.** Tick **The function checks the carrier and the ledger before it writes**. The double records go away, but the reused IDs, the late endorsement and the missing transaction remain.
+- **An idempotent function is not enough.** Tick **The function checks the carrier and the ledger before it writes**. Sending back adds no more double records, but the reused IDs, the late endorsement, the missing transaction and the old double record remain.
 
 ![A late endorsement in the three systems, waiting for approval of the amount](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/policy-dead-letter-replay/docs/detail.png)
 
@@ -88,6 +88,6 @@ Then open http://localhost:8080. To run the queue tests against the emulator too
 - **Privacy:** each browser has its own desk in memory. Nothing is written to a file. A restart or **Reset sample data** drops it.
 - **Two clicks, two tabs:** a change names the version of the plan it was made from. An older version gets 409 and the present plan.
 - **Data:** the sample is made by running the function through two invented carrier failures, not typed in as results.
-- **Premium:** pro rata over a term of 365 days, rounded to the cent. Taxes, fees and minimum premiums are left out.
+- **Premium:** pro rata over a term of 365 days, rounded to the cent. No taxes, fees or minimum premium.
 - **Limits:** 200 dead letters per load, 60 desks at a time. The oldest unused desk goes first.
 - **Not included:** sign-in, a connection to a live namespace, sending to a real carrier.

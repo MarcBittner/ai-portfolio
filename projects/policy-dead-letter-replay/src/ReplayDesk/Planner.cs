@@ -107,7 +107,7 @@ public static class Planner
         if (later is not null)
         {
             var days = later.Effective.DayNumber - t.Effective.DayNumber;
-            var why = $"Transaction {later.Sequence} was booked without this one. Sent back as it is, it would put the policy back to its old premium. It is owed only for the {days} days from {t.Effective:MMM d, yyyy} to {later.Effective:MMM d, yyyy}.";
+            var why = $"Transaction {later.Sequence} was booked without this one. Sent back as it is, it would set the policy back to {t.AnnualPremium:$#,##0.##} a year. It is owed only for the {days} days from {t.Effective:MMM d, yyyy} to {later.Effective:MMM d, yyyy}.";
             if (!w.Approvals.TryGetValue(m.Number, out var approval) || approval.Amount != entry.Amount)
                 return Item(Verdict.Approve, why, entry.Amount, record?.Ref, true);
             projected.BookOutOfSequence(t, m.MessageId);

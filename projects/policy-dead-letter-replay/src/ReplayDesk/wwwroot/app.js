@@ -15,7 +15,7 @@ const VERDICTS = {
 };
 const BLIND = {
   Fine: ['Right', 'go'], Lost: ['Lost', 'stop'], FailedAgain: ['Fails again', 'warn'],
-  TwiceAtCarrier: ['Twice at the carrier', 'stop'], WrongPremium: ['Wrong premium', 'stop'], OutOfTurn: ['Out of turn', 'stop'],
+  TwiceAtCarrier: ['Extra carrier record', 'stop'], WrongPremium: ['Wrong premium', 'stop'], OutOfTurn: ['Should have waited', 'stop'],
 };
 const day = s => new Date(s + 'T00:00Z').toLocaleDateString('en-US', { timeZone: 'UTC', month: 'short', day: 'numeric', year: 'numeric' });
 const TYPES = { NewBusiness: 'New business', Endorsement: 'Endorsement', Cancellation: 'Cancellation' };
@@ -61,7 +61,7 @@ async function change(path, body = {}, where) {
   if (!data) return;
   blind = null;
   draw(data);
-  if (data.notice) say(data.notice);
+  if (data.notice) { say(data.notice); $('notice').scrollIntoView({ block: 'nearest' }); }
 }
 
 function draw(data) {
@@ -70,7 +70,7 @@ function draw(data) {
   const n = desk.items.length, person = n - desk.runnable;
   $('headline').textContent = n ? `${n} policy transaction${n > 1 ? 's' : ''} on the dead letter queue. ${n > 1 ? 'Which can' : 'Can it'} go back?` : 'The dead letter queue is empty.';
   $('lead').textContent = n
-    ? `A dead letter is not always undone work: the carrier may have accepted it before the call failed. This desk compares each one with the carrier's records and the premium ledger. ${desk.runnable} can be dealt with now, ${person} need${person === 1 ? 's' : ''} something first. Premium still to book, where it can be worked out: ${money(desk.unbooked)}.`
+    ? `For the developer who has to clear the queue after a carrier outage. A failed message may already have reached the carrier, so sending all of them back can issue a policy twice. This desk compares each one with the carrier's records and the premium ledger. ${desk.runnable} can be dealt with now, ${person} need${person === 1 ? 's' : ''} something first. ${desk.unbooked ? `Net premium still to book, as far as it can be worked out: ${money(desk.unbooked)}.` : ''}`
     : 'Every message was sent again or removed, and checked. Reset sample data brings the night back.';
   $('run').textContent = desk.runnable ? `Run the plan (${desk.runnable} step${desk.runnable > 1 ? 's' : ''})` : 'Run the plan';
   $('run').disabled = desk.runnable === 0;
@@ -88,15 +88,15 @@ function drawReport() {
   if (blind) {
     const count = r => blind.rows.filter(x => x.result === r).length;
     const lines = [
-      [count('Lost'), `lost. Their message IDs were used less than ${desk.duplicateHours} hours ago, so Service Bus drops them and reports nothing. ${money(blind.unbooked)} of premium is never booked.`],
-      [count('TwiceAtCarrier'), `at the carrier once more than before. ${blind.extraCarrierRecords} extra record${blind.extraCarrierRecords === 1 ? '' : 's'}.`],
-      [count('WrongPremium'), `booked on top of a later change. The ledger is off by ${money(blind.misbooked)}.`],
-      [count('OutOfTurn'), 'booked although an earlier transaction is missing.'],
+      [count('Lost'), `lost. Their message IDs were used less than ${desk.duplicateHours} hours ago, so Service Bus drops them and reports nothing. Premium never booked, as far as it can be worked out: ${money(blind.unbooked)}.`],
+      [count('TwiceAtCarrier'), `with more than one record at the carrier. Records added by sending back: ${blind.extraCarrierRecords}.`],
+      [count('WrongPremium'), `booked wrong: on top of a later change, or a second time. The ledger is off by ${money(blind.misbooked)}.`],
+      [count('OutOfTurn'), 'booked although something had to be settled first.'],
       [count('FailedAgain'), 'back on the dead letter queue.'],
     ].filter(l => l[0]);
     box.replaceChildren(el('h2', {}, `Sent back unchanged, ${count('Fine')} of ${blind.rows.length} would end up right.`),
       el('ul', {}, ...lines.map(([c, t]) => el('li', {}, el('b', {}, String(c)), ' ' + t))),
-      el('p', { style: 'margin:8px 0 0' }, 'The function really ran, on a copy, with the carrier working. The last column shows each message.'));
+      el('p', { style: 'margin:8px 0 0' }, 'The function really ran, on a copy, with the carrier working. Each message below shows its own result.'));
   } else if (run) {
     box.replaceChildren(el('h2', {}, run.finished ? 'The run is finished' : 'The run stopped itself'), el('p', {}, run.summary),
       el('ol', {}, ...run.steps.map(s => el('li', {}, el('span', { className: 'tag ' + { Done: 'go', Failed: 'stop', NotStarted: 'calm' }[s.result] }, { Done: 'Done', Failed: 'Stopped', NotStarted: 'Not started' }[s.result]), ' ', el('b', {}, s.messageId), ' ', s.text))));
@@ -114,12 +114,12 @@ function drawRows() {
       el('td', { className: 'step', 'data-l': 'Step' }, i.step ? String(i.step) : el('span', { className: 'none' }, '–')),
       el('td', { className: 'txn' }, el('button', { type: 'button', 'aria-expanded': String(isOpen), id: 'open-' + i.id, onclick: () => { open = isOpen ? null : i.id; drawRows(); $('open-' + i.id)?.focus(); } }, name),
         el('span', { className: 'sub' }, i.type ? `${TYPES[i.type]}, ${i.type === 'Cancellation' ? 'ends' : money(i.annualPremium, false) + ' a year from'} ${day(i.effective)}` : 'The body cannot be used as it is'),
-        el('span', { className: 'sub' }, [i.program, time(i.enqueued)].filter(Boolean).join(', '))),
+        el('span', { className: 'sub' }, [i.program, time(i.enqueued)].filter(Boolean).join(', ')), el('span', { className: 'sub' }, `Message ID ${i.messageId}`)),
       el('td', { 'data-l': 'Carrier has' }, i.carrier.length ? el('span', {}, ...i.carrier.map(r => el('span', { className: 'ref' }, r + ' '))) : el('span', { className: 'none' }, 'nothing')),
       el('td', { 'data-l': 'Ledger has' }, i.onLedger ? 'booked' : el('span', { className: 'none' }, 'nothing')),
       el('td', {}, el('span', { className: 'tag ' + tone }, label), el('span', { className: 'why' }, i.why)),
       el('td', { className: 'num', 'data-l': 'Books' }, i.amount === null ? '–' : money(i.amount)),
-      el('td', { className: 'blindcol' }, ...b ? [el('span', { className: 'tag ' + BLIND[b.result][1] }, BLIND[b.result][0]), el('span', { className: 'why' }, b.text)] : [])));
+      el('td', { className: 'blindcol', 'data-l': 'Sent back unchanged' }, ...b ? [el('span', { className: 'tag ' + BLIND[b.result][1] }, BLIND[b.result][0]), el('span', { className: 'why' }, b.text)] : [])));
     if (isOpen) rows.push(el('tr', { className: 'detail' }, el('td', { colSpan: 7 }, detail(i))));
   }
   if (!rows.length) rows.push(el('tr', {}, el('td', { colSpan: 7 }, 'No dead letters.')));
@@ -129,14 +129,14 @@ function drawRows() {
 function detail(i) {
   const lines = desk.policies[i.policy] || [];
   const left = el('div', {}, el('h3', {}, `Policy ${i.policy} in the three systems`),
-    el('div', { className: 'scroll' }, el('table', {},
-      el('thead', {}, el('tr', {}, ...['No.', 'Change', 'From', 'Queue', 'Carrier', 'Ledger'].map((h, n) => el('th', { className: n === 5 ? 'num' : '' }, h)))),
+    !lines.length ? el('p', {}, 'Nothing is known of this policy yet. Repair the message to place it.') : el('div', { className: 'scroll' }, el('table', {},
+      el('thead', {}, el('tr', {}, ...['No.', 'Change', 'Queue', 'Carrier', 'Ledger'].map((h, n) => el('th', { className: n === 4 ? 'num' : '' }, h)))),
       el('tbody', {}, ...lines.map(l => el('tr', { className: l.sequence === i.sequence ? 'me' : '' },
-        el('td', {}, String(l.sequence)), el('td', {}, (TYPES[l.type] || l.type) + (l.annualPremium ? `, ${money(l.annualPremium, false)} a year` : '')), el('td', {}, l.effective ? day(l.effective) : '–'),
+        el('td', {}, String(l.sequence)), el('td', {}, (TYPES[l.type] || l.type) + (l.annualPremium ? `, ${money(l.annualPremium, false)} a year` : '') + (l.effective ? ` from ${day(l.effective)}` : '')),
         el('td', {}, l.queue || '–'), el('td', {}, l.carrier.join(', ') || '–'), el('td', { className: 'num' }, l.ledger === null ? '–' : money(l.ledger) + (l.late ? ' (late)' : ''))))))));
 
   const right = el('div');
-  if (i.verdict === 'Approve') right.append(el('h3', {}, 'Your decision'), el('p', {}, `Approve books ${money(i.amount)} and leaves the later premium as it is. Without it the message stays here.`),
+  if (i.verdict === 'Approve') right.append(el('h3', {}, 'Your decision'), el('p', {}, `Approving adds a step to the plan. That step books ${money(i.amount)} and leaves the later premium as it is. Without approval the message stays here.`),
     el('button', { className: 'main', onclick: () => change(`/messages/${i.id}/approve`, { amount: i.amount }) }, `Approve ${money(i.amount)}`));
   if (i.verdict === 'VoidExtra') right.append(el('h3', {}, 'Your decision'), el('p', {}, 'Agree with the carrier which record stays, then void the other one here.'),
     el('div', { className: 'row' }, ...i.carrier.map(r => el('button', { onclick: () => change(`/messages/${i.id}/void`, { ref: r }) }, `Void ${r}`))));

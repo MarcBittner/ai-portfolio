@@ -30,7 +30,7 @@ public static class Runner
         var done = steps.Count(s => s.Result == StepResult.Done);
         return new(!stopped, stopped
             ? $"Stopped at step {done + 1} of {steps.Count}. {done} done, {steps.Count - done - 1} not started. The plan below was worked out again from what the carrier and the ledger hold now."
-            : $"All {done} steps done and checked. {w.Broker.DeadLetters.Count} left on the dead letter queue.", steps);
+            : $"{done} step{(done == 1 ? "" : "s")} done and checked. {w.Broker.DeadLetters.Count} left on the dead letter queue.", steps);
     }
 
     private static async Task<(StepResult, string)> Do(Workspace w, PlanItem item)
@@ -43,7 +43,9 @@ public static class Runner
         }
 
         var txn = item.Read.Txn!;
-        var id = NewId(++w.Resends, original.MessageId);
+        // An ID that is on the queue or was used lately would be dropped, or mistaken for another message.
+        string id;
+        do id = NewId(++w.Resends, original.MessageId); while (w.Broker.WouldDrop(id) || w.Broker.DeadLetters.Any(d => d.MessageId == id));
         w.Broker.Send(Resend(item, id));
         await w.Deliver();
 
@@ -59,7 +61,7 @@ public static class Runner
         // The original is still on the dead letter queue, so the failed resend would only be a second copy of it.
         w.Broker.DeadLetters.RemoveAll(d => d.MessageId == id);
         return (StepResult.Failed, (failure ?? "The result is not what the plan forecast.") +
-            $" After {Broker.MaxDeliveryCount} deliveries the carrier shows {records.Count} record(s) and the ledger {(entry is null ? "nothing" : $"{entry.Amount:$#,##0.00;-$#,##0.00}")}. The original stays on the dead letter queue.");
+            $" After {Broker.MaxDeliveryCount} deliveries the carrier shows {records.Count} record{(records.Count == 1 ? "" : "s")} and the ledger {(entry is null ? "nothing" : $"{entry.Amount:$#,##0.00;-$#,##0.00}")}. The original stays on the dead letter queue.");
     }
 
     /// <summary>What the function logged, first failure first, each once.</summary>
@@ -68,7 +70,8 @@ public static class Runner
     public static Azure.Messaging.ServiceBus.ServiceBusMessage Resend(PlanItem item, string id)
     {
         var m = Workspace.Message(item.Message.Body, id, item.Read.Txn!.Policy);
-        foreach (var (k, v) in item.Message.Properties) m.ApplicationProperties[k] = v;
+        // Marks of an earlier replay belong to that replay. This plan sets its own.
+        foreach (var (k, v) in item.Message.Properties.Where(p => p.Key is not (ReplayHeaders.Of or ReplayHeaders.CarrierRef or ReplayHeaders.OutOfSequence))) m.ApplicationProperties[k] = v;
         m.ApplicationProperties[ReplayHeaders.Of] = item.Message.MessageId;
         if (item.CarrierRef is not null) m.ApplicationProperties[ReplayHeaders.CarrierRef] = item.CarrierRef;
         if (item.OutOfSequence) m.ApplicationProperties[ReplayHeaders.OutOfSequence] = true;

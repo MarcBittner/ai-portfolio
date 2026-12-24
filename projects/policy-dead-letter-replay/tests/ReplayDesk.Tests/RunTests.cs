@@ -122,4 +122,59 @@ public class RunTests
         // A repair may not turn the message into one for another policy.
         Assert.Throws<DeskRefused>(() => DeskActions.Repair(w, Number("HT-2077-t1"), Desk.Body("HT-2041", 1, "NewBusiness", "2026-11-17", 7300)));
     }
+
+    [Fact]
+    public async Task A_new_message_ID_does_not_collide_with_a_dead_letter_that_already_has_it()
+    {
+        // Somebody replayed "a" before, so r1.a is on the queue too, here with another transaction of another policy.
+        var w = Desk.With(Desk.Dead("a", "P-1", 1, "NewBusiness", "2026-01-01", 3650, Desk.Now), Desk.Dead("r1.a", "P-2", 2, "Endorsement", "2026-01-01", 3650, Desk.Now));
+        var report = await Runner.Run(w, CarrierToday.Up);
+        Assert.True(report.Finished, report.Summary);
+        Assert.Equal(3650m, w.Ledger.Find("P-1")!.Total);
+        Assert.Equal("r1.a", Assert.Single(w.Broker.DeadLetters).MessageId);
+    }
+
+    [Fact]
+    public async Task Marks_of_an_earlier_replay_are_not_sent_along()
+    {
+        var old = Desk.Dead("a", "P-1", 1, "NewBusiness", "2026-01-01", 3650) with
+        {
+            Properties = new Dictionary<string, object> { [ReplayHeaders.CarrierRef] = "CR-1", [ReplayHeaders.OutOfSequence] = true, ["tenant"] = "x" }
+        };
+        var w = Desk.With(old);
+        Assert.Equal(["replay-of", "tenant"], Runner.Resend(Planner.Plan(w).Single(), "n").ApplicationProperties.Keys.Order());
+        Assert.True((await Runner.Run(w, CarrierToday.Up)).Finished);
+    }
+
+    [Fact]
+    public async Task Sending_back_unchanged_is_not_called_right_when_the_plan_would_hold_the_message()
+    {
+        // It takes effect before the change ahead of it. The function books it all the same.
+        var early = Desk.With(Desk.Dead("c", "P-1", 3, "Endorsement", "2026-02-01", 7300));
+        Desk.Booked(early, "P-1", 1, "NewBusiness", "2026-01-01", 3650);
+        Desk.Booked(early, "P-1", 2, "Endorsement", "2026-03-01", 10950);
+        Assert.Equal(BlindResult.OutOfTurn, (await BlindTrial.Run(early)).Rows.Single().Result);
+
+        // On the ledger, unknown to the carrier: the function books it a second time.
+        var twice = Desk.With(Desk.Dead("b", "P-1", 2, "Endorsement", "2026-02-01", 7300));
+        Desk.Booked(twice, "P-1", 1, "NewBusiness", "2026-01-01", 3650);
+        Desk.Booked(twice, "P-1", 2, "Endorsement", "2026-02-01", 7300, carrier: false);
+        Assert.Equal(BlindResult.WrongPremium, (await BlindTrial.Run(twice)).Rows.Single().Result);
+    }
+
+    [Fact]
+    public async Task A_function_that_checks_first_adds_no_carrier_record_but_leaves_the_extra_one()
+    {
+        var w = await Sample.Create();
+        w.ChecksFirst = true;
+        var report = await BlindTrial.Run(w);
+        var results = report.Rows.ToDictionary(r => r.MessageId, r => r.Result);
+        Assert.Equal(0, report.ExtraCarrierRecords);
+        Assert.Equal(BlindResult.Fine, results["HT-2041-t1"]);
+        Assert.Equal(BlindResult.Fine, results["SC-3350-t1"]);
+        Assert.Equal(BlindResult.TwiceAtCarrier, results["VH-1230-t1"]);
+        Assert.Equal(BlindResult.WrongPremium, results["VH-1188-t2"]);
+        Assert.Equal(BlindResult.OutOfTurn, results["SC-3391-t3"]);
+        Assert.Equal(6, results.Values.Count(r => r == BlindResult.Lost));
+    }
 }

@@ -39,6 +39,8 @@ app.Use(async (http, next) =>
 });
 app.UseDefaultFiles();
 app.UseStaticFiles();
+// After the files: otherwise the answer for a wrong address would also catch the start page.
+app.UseRouting();
 app.MapGet("/health", () => Results.Ok(new { status = "ok" }));
 
 var api = app.MapGroup("/api");
@@ -77,6 +79,7 @@ api.MapPost("/import", async (HttpContext http, Visitors v) =>
         return Task.FromResult(DeskView.Of(desk, notice: "Your messages are on the desk. They stay in memory and are dropped on Reset sample data."));
     });
 });
+app.MapFallback(() => Results.Content("<!doctype html><html lang=\"en\"><title>No such page</title><p>There is no such page. <a href=\"/\">Open the dead letter queue</a></p></html>", "text/html", Encoding.UTF8, 404));
 api.MapFallback(() => Results.NotFound(new { error = "There is no such address." }));
 app.Run();
 
