@@ -1,38 +1,91 @@
-# drop-day-checkout
+# Drop day checkout
 
-[![CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![Live demo](https://img.shields.io/badge/live-demo-2ea44f)](https://drop-day-checkout-demo.tanglement.dev)
+[![projects CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![License: Proprietary](https://img.shields.io/badge/license-proprietary-red.svg)](https://github.com/MarcBittner/ai-portfolio/blob/main/LICENSE)
+[![Python 3.11](https://img.shields.io/badge/Python-3.11-3776AB?logo=python&logoColor=white)](https://www.python.org/)
+[![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
+![Spanner emulator](https://img.shields.io/badge/Spanner-emulator-4285F4)
+![Pub/Sub emulator](https://img.shields.io/badge/Pub%2FSub-emulator-4285F4)
 
-Live: https://drop-day-checkout-demo.tanglement.dev
+A new style goes on sale, a crowd checks out at once, order messages arrive twice and a service breaks.
+This app runs that sale and shows whether each shopper got stock once, and what happened to the
+orders that failed.
 
-![a drop with the warehouse service failing for size M](docs/screenshot.png)
+**Live demo: [drop-day-checkout-demo.tanglement.dev](https://drop-day-checkout-demo.tanglement.dev)**
 
-When a clothing store releases a new style, everyone checks out at once. Some order messages arrive twice and a downstream service can fail. This demo runs such a drop and shows whether any stock was held twice or any order was lost. The products, shoppers and numbers are invented.
+The product, the shoppers and the orders are invented.
+
+![A finished drop with stock held and left for each size](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/drop-day-checkout/docs/main.webp)
 
 ## Try it
 
-The site sleeps when unused. The first visit can take a minute or two, and the page says while it is still starting.
+1. Press **Run the drop**. 150 shoppers send 180 messages, because 30 are sent twice. The result says no shopper was given stock twice.
+2. Untick **Ignore repeat messages** and run it again. Now 10 shoppers were given stock twice, and 11 units are locked up.
+3. Tick it again, choose **M** under **Warehouse service fails for size**, and run. 46 orders wait in the dead-letter topic, where failed messages are kept.
+4. Press **Fix the warehouse and replay dead letters**. The waiting orders go through the same code, and the count goes to zero.
 
-1. Press **Run the drop**. 150 shoppers send 180 messages, and **Units held twice** stays 0.
-2. Untick **Ignore repeat messages** and press **Run the drop**. Repeats now take stock again, and the red line says how many shoppers got it twice.
-3. Tick it again, set **Warehouse service fails for size** to **M** and press **Run the drop**. M orders fail three times and wait in the dead-letter topic.
-4. Press **Fix the warehouse and replay dead letters**. The waiting orders are reserved and the dead-letter count returns to 0.
-5. Under **Size the stock rows for a bigger drop**, change **Peak orders per second on one size** and read how many stock rows that size needs.
+## What it does
+
+| Part | What it does |
+|---|---|
+| Open the drop | Sets shoppers, the share of messages sent twice, and a size whose service fails |
+| What happened | Counts reserved, sold out, repeated and parked orders, and stock by size |
+| Size the stock rows for a bigger drop | Estimates how many stock rows a busy size needs |
 
 ## Why it is built this way
 
-- Pub/Sub can deliver a message more than once, so the order ID is the key of the reservation. A repeat finds the row and takes nothing.
-- The stock read, the stock update and the order insert happen in one Spanner transaction. Stock and orders cannot disagree.
-- An order that fails three times moves to its own topic. It stops blocking the queue and an engineer can replay it after the fix.
-- Orders that change one row wait for each other. A hot size needs its stock split over several rows, and the calculator estimates how many.
+- **A repeat takes no stock.** Each order ID is stored with its result. If the same ID arrives again, it counts as a repeat and the stock stays put. Only the same ID counts: two orders from one shopper with different IDs are two orders.
+- **The check and the stock change happen together.** With the Google backend, one Spanner transaction reads the order, reads the stock and writes both. The local stand-in has no transaction, and in both modes one consumer works at a time, so this demo does not show rival writers.
+- **A failing order steps aside.** After 3 failed tries a message goes to the dead-letter topic, so the other sizes still sell. Replay sends it through the same check. Starting a new drop first throws the waiting orders away.
+- **The row count is an estimate.** Orders that change one row wait for each other, so a hot size needs its stock split over several rows. The formula keeps each row under 70% busy. It is not a measurement, and the app itself keeps one row per size.
+
+![Orders waiting in the dead-letter topic after a service failed](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/drop-day-checkout/docs/after.webp)
+
+## Architecture
+
+```mermaid
+flowchart LR
+  S[Simulated shoppers] --> T[Orders topic]
+  T --> C[Consumer]
+  C --> F{Size fails?}
+  F -->|no| X[Transaction: order and stock]
+  F -->|yes, 3 tries| D[Dead-letter topic]
+  D -->|replay| T
+  X --> DB[(Spanner)]
+```
+
+## Stack
+
+| Layer | Choice |
+|---|---|
+| App | Python 3.11, FastAPI, one HTML page |
+| Stock and orders | Spanner, on Google's local emulator |
+| Messages | Pub/Sub, on Google's local emulator |
+| Quick local run | An in-process stand-in with the same methods |
+| Tests | pytest, on the stand-in or on both |
+
+## Run it
+
+Needs Python 3.11 or newer. This runs the app on the in-process stand-in.
+
+```bash
+python3 -m venv .venv
+. .venv/bin/activate
+pip install -e ".[dev]"
+pytest
+uvicorn dropday.app:app --port 8080
+```
+
+Then open http://localhost:8080. The line under the title names the backend in use. The `Dockerfile` puts both emulators and the app in one image and sets `BACKEND` to `gcp`.
 
 ## Technical details
 
-- Python 3.11, FastAPI, `google-cloud-spanner` and `google-cloud-pubsub`. One plain HTML page.
-- One Docker image. It runs the app beside Google's Spanner and Pub/Sub emulators, not the paid cloud services. The same client code reads the standard emulator variables.
-- `gcp.py` holds the Spanner and Pub/Sub code, `shop.py` the order traffic and reservation rule, `memory.py` an in-process stand-in used when `BACKEND` is not `gcp`.
-- Tests cover repeats, the missing repeat check, dead-letter and replay, and the API. CI runs them against the stand-in. They also run against both emulators when the emulator variables are set.
-- Not included: payment, sign-in, several workers in parallel, split stock rows (the calculator only estimates them), load tests. Data resets on restart and visitors share it.
-
-```sh
-docker build -t drop-day-checkout . && docker run -p 8080:8080 drop-day-checkout
-```
+- **Tables:** Spanner keeps `Stock` by size and `Orders` by order key. Each drop has its own ID, and the drop before it is deleted.
+- **Messages:** Pub/Sub may deliver a message more than once. The app acknowledges a message after the order is stored or parked. A failed one goes back for another try.
+- **Tests:** the drop tests also run against the emulators when `SPANNER_EMULATOR_HOST` and `PUBSUB_EMULATOR_HOST` are set.
+- **Same traffic:** the mix of sizes and repeats comes from a fixed seed, so the same settings give the same messages.
+- **Shared state:** visitors share one drop. A second visitor waits while a drop is running.
+- **Limits of a run:** 20 to 300 shoppers, and up to 50% of messages sent twice.
+- **Memory:** `start.sh` caps the Java heap of the Pub/Sub emulator at 96 MB.
+- **Not included:** payment, a cart, sign-in, a real cloud project and a load test. The emulators say nothing about speed in production.
