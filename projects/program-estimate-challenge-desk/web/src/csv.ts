@@ -1,3 +1,4 @@
+import { usd } from './note';
 import type { ContractType, Program, Work } from './rules';
 
 export const COLUMNS = [
@@ -9,6 +10,7 @@ const PROGRAM_NUMBERS = ['signed_value', 'fee', 'allotted', 'billed', 'profit_bo
 const WORK_NUMBERS = ['units', 'accepted', 'in_progress', 'spent', 'to_go', 'units_last', 'spent_last', 'change_value', 'stop_cost'] as const;
 const MAY_BE_NEGATIVE = new Set<string>(['profit_booked', 'quarter_plan']);
 export const MAX_ROWS = 500;
+const MAX_NUMBER = 1e11;
 
 function split(text: string, sep: string): { cells: string[]; line: number }[] {
   const rows: { cells: string[]; line: number }[] = [];
@@ -39,12 +41,13 @@ function split(text: string, sep: string): { cells: string[]; line: number }[] {
   return rows;
 }
 
-function money(raw: string): number {
+/** Four decimals at most, so that a figure is written back the way it can be read again. */
+export function money(raw: string): number {
   const s = raw.replace(/[$,\s]/g, '');
   if (!s) return 0;
   const m = /^\((.+)\)$/.exec(s);
   const v = m ? '-' + m[1] : s;
-  return /^-?\d+(\.\d+)?$/.test(v) ? Number(v) : NaN;
+  return /^-?\d+(\.\d+)?$/.test(v) ? Math.round(Number(v) * 1e4) / 1e4 : NaN;
 }
 
 export type Parsed = { ok: true; programs: Program[] } | { ok: false; errors: string[] };
@@ -71,6 +74,7 @@ export function parse(input: string): Parsed {
       const v = money(at(c));
       if (Number.isNaN(v)) bad(`${c} "${at(c).slice(0, 30)}" is not a number.`);
       else if (v < 0 && !MAY_BE_NEGATIVE.has(c)) bad(`${c} cannot be below zero.`);
+      else if (Math.abs(v) > MAX_NUMBER) bad(`${c} is too large.`);
       num[c] = Number.isNaN(v) ? 0 : v;
     }
     const n = (c: string) => num[c]!;
@@ -128,4 +132,23 @@ export function toCsv(programs: Program[]): string {
     ].join(',')),
   );
   return [COLUMNS.join(','), ...rows].join('\n') + '\n';
+}
+
+export type EditField = 'units' | 'accepted' | 'inProgress' | 'spent' | 'toGo';
+
+/** Why a typed figure cannot be used, or ''. Ends with the reader itself: what it refuses would be lost on reload. */
+export function editFault(p: Program, w: Work, field: EditField, typed: string): string {
+  const v = money(typed);
+  if (!typed.trim() || Number.isNaN(v)) return 'Not a number';
+  if (v < 0) return 'Must not be below zero';
+  if (field === 'units' && v === 0) return 'Must be above zero';
+  const next = { ...w, [field]: v };
+  if (w.authority === 'signed') {
+    if (next.accepted + next.inProgress > next.units) return 'More than planned';
+    if (next.accepted + next.inProgress / 2 < next.unitsLast) return `${next.unitsLast} were earned by last close`;
+  }
+  if (next.spent < next.spentLast) return `${usd(next.spentLast)} was spent by last close`;
+  const r = parse(toCsv([{ ...p, work: p.work.map((x) => (x.id === w.id ? next : x)) }]));
+  const why = r.ok ? '' : r.errors[0]!.replace(/^Line \d+: (\w+ is (?=too large))?/, '');
+  return why && why[0]!.toUpperCase() + why.slice(1);
 }

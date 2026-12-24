@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { copy } from './copy';
 import { COLUMNS, parse, toCsv } from './csv';
-import { buildNote, usd } from './note';
+import { buildNote, days, usd } from './note';
 import { notice, openItems, testWork } from './rules';
 import type { State } from './store';
 
@@ -27,7 +27,7 @@ export function NoteView({ s, say }: { s: State; say: (t: string) => void }) {
                 <li key={i.key}>
                   <a href={`#/program/${i.program.id}`}>{i.program.name}</a>{': '}
                   {t && i.work ? (t.verdict === 'unsigned' ? `${i.work.name}, ${usd(i.work.changeValue)} not signed` : `${i.work.name}, ${usd(Math.abs(t.gap))} ${t.gap > 0 ? 'missing' : 'more than the record supports'}`)
-                    : n && (n.dueIn < 0 ? `${n.name.toLowerCase()} ${-n.dueIn} days late` : `${n.name.toLowerCase()} due in ${n.dueIn} days`)}
+                    : n && (n.dueIn < 0 ? `${n.name.toLowerCase()} ${days(-n.dueIn)} late` : `${n.name.toLowerCase()} ${n.dueIn === 0 ? 'due today' : `due in ${days(n.dueIn)}`}`)}
                   {i.reopened && ' (open again, its figures changed)'}
                 </li>
               );
@@ -49,7 +49,7 @@ export function FiguresView({ s, set, say }: { s: State; set: (f: (s: State) => 
     if (!/^\d{4}-\d\d-\d\d$/.test(date)) errs.unshift('Choose the date the figures are from.');
     setErrors(errs);
     if (!r.ok || errs.length) return;
-    set(() => ({ date, programs: r.programs, decisions: {}, sure: {} }));
+    set(() => ({ date, programs: r.programs, decisions: {}, sure: {}, own: true }));
     say(`${r.programs.length} programs loaded. Decisions are cleared.`);
     location.hash = '#/';
   };
@@ -63,7 +63,7 @@ export function FiguresView({ s, set, say }: { s: State; set: (f: (s: State) => 
   return (
     <main>
       <h1>Your figures</h1>
-      <p className="lead">One row for each piece of work. Paste from a spreadsheet or load a .csv file. It is read in this browser and not sent anywhere.</p>
+      <p className="lead">One row for each piece of work. Paste from a spreadsheet or load a .csv file. It is read in this browser and not sent anywhere. Testing new figures clears your decisions.</p>
       <label className="field">Figures as of<input type="date" value={date} onChange={(e) => setDate(e.target.value)} /></label>
       <label className="field">Table<textarea spellCheck={false} rows={14} wrap="off" value={text} onChange={(e) => setText(e.target.value)} /></label>
       <div className="row">
@@ -94,7 +94,7 @@ export function FiguresView({ s, set, say }: { s: State; set: (f: (s: State) => 
 const MEANING: Record<(typeof COLUMNS)[number], string> = {
   program: 'Name of the program or task order', manager: 'Program manager', type: 'FFP, T&M or CPFF',
   signed_value: 'Signed price (FFP), ceiling (T&M), or estimated cost plus fee (CPFF)', fee: 'Fixed fee, CPFF only',
-  allotted: 'Money the customer has put on the contract so far, CPFF only', billed: 'Billed to date, T&M only',
+  allotted: 'Money the customer has put on the contract so far, CPFF only. Leave empty if it is fully funded', billed: 'Billed to date, T&M only',
   profit_booked: 'Profit booked up to the last quarter close', quarter_plan: 'Profit planned for this quarter', burn_month: 'Cost of a usual month, for the notice dates',
   work: 'Piece of work', authority: 'signed, or unsigned for work ahead of a contract change', units: 'Units planned: sites, kits, tickets',
   accepted: 'Units the customer has accepted', in_progress: 'Units under way, counted as half', spent: 'Cost to date', to_go: "The manager's cost to finish",

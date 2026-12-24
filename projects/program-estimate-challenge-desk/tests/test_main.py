@@ -27,3 +27,14 @@ def test_page_is_revalidated_after_a_new_release(tmp_path):
 
 def test_nothing_accepts_a_visitors_figures(tmp_path):
     assert built(tmp_path).post("/", content="program,manager").status_code == 405
+
+
+def test_a_wrong_address_shows_the_way_back(tmp_path):
+    answer = built(tmp_path).get("/program/p1")
+    assert answer.status_code == 404
+    assert answer.headers["content-type"].startswith("text/html")
+    assert 'href="/"' in answer.text
+
+
+def test_link_checkers_may_ask_for_the_head_only(tmp_path):
+    assert built(tmp_path).head("/").status_code == 200

@@ -94,6 +94,9 @@ export function testWork(w: Work): Test {
   return { ...base, verdict: !matters ? 'supported' : gap > 0 ? 'low' : 'high', recordToGo, gap };
 }
 
+/** Work whose cost to go is taken as the manager gave it, because too few units are done to test it. */
+export const untested = (p: Program) => p.work.filter((w) => testWork(w).verdict === 'untested' && w.toGo > 0).map((w) => w.name);
+
 export interface Forecast {
   spent: number;
   estimate: number;
@@ -246,7 +249,10 @@ export function openItems(programs: Program[], ds: Decisions, date: string): Ope
   });
 }
 
-export const addDays = (iso: string, n: number) => new Date(Date.parse(iso + 'T00:00:00Z') + n * 86_400_000).toISOString().slice(0, 10);
+const FIRST_DAY = Date.parse('0001-01-01T00:00:00Z');
+const LAST_DAY = Date.parse('9999-12-31T00:00:00Z');
+export const addDays = (iso: string, n: number) =>
+  new Date(Math.max(FIRST_DAY, Math.min(LAST_DAY, Date.parse(iso + 'T00:00:00Z') + n * 86_400_000))).toISOString().slice(0, 10);
 
 export interface Totals { manager: number; record: number; yours: number; plan: number }
 

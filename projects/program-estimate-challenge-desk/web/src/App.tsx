@@ -1,8 +1,8 @@
 import { useEffect, useState } from 'react';
 import { ProgramView } from './ProgramView';
 import { FiguresView, NoteView } from './Sheets';
-import { day, usd } from './note';
-import { managerView, notice, openItems, recordView, testWork, totals, yourView, type Program } from './rules';
+import { day, days, usd } from './note';
+import { managerView, notice, openItems, recordView, testWork, totals, untested, yourView, type Program } from './rules';
 import { fresh, useDesk, type State } from './store';
 
 const useHash = () => {
@@ -28,9 +28,11 @@ function reasons(p: Program): string {
     if (t.verdict === 'unsigned') out.push(`${w.name}: ${usd(w.changeValue)} counted, not signed`);
   }
   const n = notice(p);
-  if (n?.state === 'late') out.push(`${n.name} ${-n.dueIn} days late`);
-  if (n?.state === 'soon') out.push(n.dueIn === 0 ? `${n.name} due today` : `${n.name} due in ${n.dueIn} days`);
-  return out.join('. ') || 'The record supports the estimate';
+  if (n?.state === 'late') out.push(`${n.name} ${days(-n.dueIn)} late`);
+  if (n?.state === 'soon') out.push(n.dueIn === 0 ? `${n.name} due today` : `${n.name} due in ${days(n.dueIn)}`);
+  if (!out.length) out.push('The record supports the estimate');
+  for (const name of untested(p)) out.push(`${name}: too early to test`);
+  return out.join('. ');
 }
 
 function Division({ s }: { s: State }) {
@@ -51,38 +53,38 @@ function Division({ s }: { s: State }) {
       <section className="totals" aria-label="Profit this quarter">
         <div><b><Amount n={t.manager} /></b><span>profit this quarter, as the managers report it</span></div>
         <div><b><Amount n={t.record} /></b><span>if the record is right and unsigned work is not counted</span></div>
-        <div className="yours"><b><Amount n={t.yours} /></b><span>your forecast, {open.length ? `${open.length} items still open` : 'nothing open'}. Plan: {usd(t.plan)}</span></div>
+        <div className="yours"><b><Amount n={t.yours} /></b><span>your forecast. {open.length ? `It holds the managers' figure for each item until you decide it: ${open.length} open.` : 'Every item is decided.'} Plan: {usd(t.plan)}</span></div>
       </section>
       {(first || late) && (
         <section className="calls">
           {first && (
-            <p>
+            <p><span>
               <strong>Call first: {first.manager}, {first.name}.</strong> The record moves this quarter
-              from {usd(managerView(first).quarter)} to {usd(recordView(first).quarter)}. <a className="go" href={`#/program/${first.id}`}>Open {first.name}</a>
+              from {usd(managerView(first).quarter)} to {usd(recordView(first).quarter)}.</span> <a className="go" href={`#/program/${first.id}`}>Open {first.name}</a>
             </p>
           )}
           {late && lateBy && (
-            <p>
+            <p><span>
               <strong>{lateBy.dueIn < 0 ? 'Send today' : 'Send soon'}: {lateBy.name.toLowerCase()} for {late.program.name}.</strong>{' '}
-              {lateBy.dueIn < 0 ? `It is ${-lateBy.dueIn} days late.` : `It is due in ${lateBy.dueIn} days.`} <a className="go" href={`#/program/${late.program.id}`}>Open {late.program.name}</a>
+              {lateBy.dueIn < 0 ? `It is ${days(-lateBy.dueIn)} late.` : lateBy.dueIn === 0 ? 'It is due today.' : `It is due in ${days(lateBy.dueIn)}.`}</span> <a className="go" href={`#/program/${late.program.id}`}>Open {late.program.name}</a>
             </p>
           )}
         </section>
       )}
       {!open.length && <section className="calls"><p><strong>Every item is decided.</strong> <a href="#/note">Read the forecast note</a></p></section>}
       <div className="scroll">
-        <table>
+        <table className="stack division">
           <caption>Profit this quarter by program, largest difference first</caption>
           <thead><tr><th>Program</th><th className="r">Manager</th><th className="r">Record</th><th className="r">Yours</th><th>What the record says</th><th>Open</th></tr></thead>
           <tbody>
             {ranked.map((p) => (
               <tr key={p.id}>
                 <td><a href={`#/program/${p.id}`}>{p.name}</a><small>{p.manager}, {p.type}</small></td>
-                <td className="r"><Amount n={managerView(p).quarter} /></td>
-                <td className="r"><Amount n={recordView(p).quarter} /></td>
-                <td className="r"><Amount n={yourView(p, s.decisions).quarter} /></td>
+                <td className="r" data-label="Manager"><Amount n={managerView(p).quarter} /></td>
+                <td className="r" data-label="Record"><Amount n={recordView(p).quarter} /></td>
+                <td className="r" data-label="Yours"><Amount n={yourView(p, s.decisions).quarter} /></td>
                 <td className="why">{reasons(p)}</td>
-                <td>{openBy(p) || 'none'}</td>
+                <td data-label="Open">{openBy(p) || 'none'}</td>
               </tr>
             ))}
           </tbody>
@@ -106,13 +108,15 @@ export function App() {
       <header>
         <div className="bar">
           <strong>Program estimate challenge desk</strong>
-          <span className="asof">Figures as of {day(s.date)}, invented</span>
+          <span className="asof">Figures as of {day(s.date)}, {s.own ? 'yours' : 'invented'}</span>
           <nav>
             {link('#/', 'Division', tab === 'division')}
             {link('#/note', 'Forecast note', tab === 'note')}
             {link('#/figures', 'Your figures', tab === 'figures')}
           </nav>
-          <button className="quiet" onClick={() => { set(fresh()); location.hash = '#/'; say('The sample data is back and all decisions are cleared.'); }}>Reset sample data</button>
+          <button className="quiet" onClick={() => {
+            if ((s.own || Object.keys(s.decisions).length > 0) && !confirm('Go back to the sample? Your figures and decisions are deleted.')) return;
+            set(fresh()); location.hash = '#/'; say('The sample data is back and all decisions are cleared.'); }}>Reset sample data</button>
         </div>
       </header>
       {program ? <ProgramView key={program.id} s={s} p={program} set={set} say={say} />

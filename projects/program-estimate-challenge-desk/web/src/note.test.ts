@@ -1,7 +1,7 @@
 import { expect, it } from 'vitest';
 import { parse } from './csv';
-import { buildNote, each, noticeText, usd } from './note';
-import { notice, noticeKey, noticeStamp, openItems, quarterEffect, stamp, workKey, type Decisions } from './rules';
+import { buildNote, days, each, noticeText, usd } from './note';
+import { notice, noticeKey, noticeStamp, openItems, quarterEffect, stamp, untested, workKey, type Decisions } from './rules';
 import { SAMPLE_CSV, SAMPLE_DATE } from './sample';
 
 const programs = (() => { const r = parse(SAMPLE_CSV); if (!r.ok) throw new Error(); return r.programs; })();
@@ -50,4 +50,13 @@ it('the same gap costs a fixed price program the money and a cost plus program a
 
 it('shows money in short form', () => {
   expect([usd(-1_662_000), usd(999_600), usd(43_800), usd(-0.2), each(2576.4)]).toEqual(['-$1.66M', '$1.00M', '$44k', '$0', '$2,576']);
+});
+
+it('counts one day as a day', () => expect([days(1), days(0), days(69)]).toEqual(['1 day', '0 days', '69 days']));
+
+it('says which work is too early to test instead of calling it supported', () => {
+  expect(untested(programs[4]!)).toEqual(['Operator training classes']);
+  expect(untested(programs[0]!)).toEqual([]);
+  const n = buildNote(programs, decideAll(), SAMPLE_DATE);
+  expect(n.ready && n.text).toContain("Operator training classes: too early to test, the manager's $160k to go is taken as it is.");
 });

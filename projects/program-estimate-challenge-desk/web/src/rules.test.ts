@@ -178,7 +178,12 @@ describe('decisions', () => {
     const f = managerView(program());
     expect(breakEvenUnitCost(f, 500_000, 5)).toBe(140_000); // (1.2M - 500k) / 5
   });
-  it('dates', () => expect(addDays('2026-12-31', 8)).toBe('2027-01-08'));
+  it('dates', () => {
+    expect(addDays('2026-12-31', 8)).toBe('2027-01-08');
+    // a monthly cost of a few cents puts the last day beyond what a date can hold
+    expect(addDays('2026-12-31', 2e8)).toBe('9999-12-31');
+    expect(addDays('2026-12-31', -2e8)).toBe('0001-01-01');
+  });
 });
 
 describe('reading a table', () => {

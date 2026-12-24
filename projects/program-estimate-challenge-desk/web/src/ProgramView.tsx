@@ -1,10 +1,11 @@
 import { useState } from 'react';
 import { Amount } from './App';
 import { copy } from './copy';
-import { day, each, noticeText, usd } from './note';
+import { editFault, money, type EditField } from './csv';
+import { day, days, each, noticeText, usd } from './note';
 import {
   addDays, breakEvenUnitCost, liveDecision, managerView, MIN_REASON, neededConfidence, notice, noticeKey, noticeStamp, openItems, quarterEffect,
-  recordView, stamp, testWork, workKey, yourView, type Decision, type Program, type Work,
+  recordView, stamp, testWork, untested, workKey, yourView, type Decision, type Program, type Work,
 } from './rules';
 import type { State } from './store';
 
@@ -16,6 +17,14 @@ const TYPE_RULE = {
   'CPFF': 'Cost plus fixed fee: extra cost is reimbursed and the fee stays the same, so the fee is only earned more slowly. Cost past the money allotted is yours.',
   'T&M': 'Time and materials: more hours bring more billing until the ceiling. Past the ceiling, each hour is yours.',
 };
+
+/** Every input of the quarter's profit that the table below does not show, and the rule that uses it. */
+function basis(p: Program): string {
+  const booked = `Profit booked by the last close is ${usd(p.profitBooked)}; this quarter is profit to date minus that.`;
+  if (p.type === 'FFP') return `Signed price ${usd(p.signedValue)}. Profit to date is profit at completion times the share of the cost already spent. ${booked}`;
+  if (p.type === 'CPFF') return `Signed value ${usd(p.signedValue)}, of which ${usd(p.fee)} fee; ${usd(p.allotted || p.signedValue)} is allotted. Profit to date is the fee times the share of the cost already spent. ${booked}`;
+  return `Ceiling ${usd(p.signedValue)}, billed ${usd(p.billed)}. Profit to date is billed minus spent. ${booked}`;
+}
 
 const signedUsd = (n: number) => (Math.abs(n) < 500 ? 'no change' : `${n > 0 ? '+' : ''}${usd(n)}`);
 
@@ -74,8 +83,8 @@ function Item({ s, p, w, set }: Omit<Props, 'say'> & { w: Work }) {
     return (
       <>
         <dl className="compare">
-          <div><dt>Manager says the {t.left} left will cost</dt><dd>{t.managerUnitCost === null ? 'nothing left' : <>{each(t.managerUnitCost)} <i>each</i></>}</dd></div>
-          <div><dt>The {count} cost</dt><dd>{each(t.rate!.unitCost)} <i>each</i></dd></div>
+          <div><dt>Manager says the {t.left} left will cost {usd(w.toGo)}</dt><dd>{t.managerUnitCost === null ? 'nothing left' : <>{each(t.managerUnitCost)} <i>each</i></>}</dd></div>
+          <div><dt>The {count} cost {usd(t.rate!.unitCost * t.rate!.count)}</dt><dd>{each(t.rate!.unitCost)} <i>each</i></dd></div>
           <div><dt>{t.gap > 0 ? 'Missing from the estimate' : 'More than the record supports'}</dt><dd>{usd(Math.abs(t.gap))}</dd></div>
           {even !== null && <div><dt>Break-even in your forecast, if they cost at most</dt><dd>{even < 0 ? 'not possible' : <>{each(even)} <i>each</i></>}</dd></div>}
         </dl>
@@ -90,7 +99,8 @@ function Item({ s, p, w, set }: Omit<Props, 'say'> & { w: Work }) {
     return (
       <p>
         {usd(w.spent)} is spent and {usd(w.toGo)} is still to go on work that has no signed change. {p.manager} counts its {usd(w.changeValue)} as
-        revenue. Only the contracting officer can sign it. Until then the desk counts the cost and not the revenue.
+        revenue. Only the contracting officer can sign it. The record counts the cost and not the revenue.
+        {!live && ' Your forecast still holds both until you decide.'}
       </p>
     );
   }
@@ -109,8 +119,8 @@ function Item({ s, p, w, set }: Omit<Props, 'say'> & { w: Work }) {
       ) : form === 'own' ? (
         <WithReason label="Why this figure" hint="for example: the last sites need no new shelters" onCancel={() => setForm('')}
           onSave={(reason) => {
-            const unitCost = Number(own.replace(/[$,\s]/g, ''));
-            if (!own.trim() || !Number.isFinite(unitCost) || unitCost < 0) return 'The cost must be a number, for example 240000.';
+            const unitCost = money(own);
+            if (!own.trim() || Number.isNaN(unitCost) || unitCost < 0 || unitCost > 1e9) return 'The cost must be a number, for example 240000.';
             decide({ kind: 'own', unitCost, reason, on });
             return null;
           }}>
@@ -142,13 +152,15 @@ function Item({ s, p, w, set }: Omit<Props, 'say'> & { w: Work }) {
 function Sure({ s, w, k, set }: { s: State; w: Work; k: string; set: Set }) {
   const need = neededConfidence(w);
   const pct = s.sure[k] ?? 50;
+  const [draft, setDraft] = useState<string | null>(null);
   const q = pct / 100;
   const keep = q * w.changeValue - w.toGo;
   const stop = q * (w.changeValue - w.toGo) - w.stopCost;
   return (
     <div className="sure">
       <label>How sure are you that it will be signed?
-        <span className="pct"><input type="number" min={0} max={100} value={pct} onChange={(e) => {
+        <span className="pct"><input type="number" min={0} max={100} value={draft ?? pct} onBlur={() => setDraft(null)} onChange={(e) => {
+          setDraft(e.target.value);
           const v = Math.min(100, Math.max(0, Math.round(Number(e.target.value) || 0)));
           set((x) => ({ ...x, sure: { ...x.sure, [k]: v } }));
         }} /> %</span>
@@ -171,7 +183,7 @@ function NoticeItem({ s, p, set, say }: Props) {
   const limit = p.type === 'CPFF' ? 'money allotted' : 'ceiling';
   return (
     <article className={sent ? 'item decided' : 'item'}>
-      <h3>{n.name}<span className="tag">{sent ? 'Sent' : n.dueIn < 0 ? `${-n.dueIn} days late` : n.dueIn === 0 ? 'Due today' : `Due in ${n.dueIn} days`}</span></h3>
+      <h3>{n.name}<span className="tag">{sent ? 'Sent' : n.dueIn < 0 ? `${days(-n.dueIn)} late` : n.dueIn === 0 ? 'Due today' : `Due in ${days(n.dueIn)}`}</span></h3>
       <p>
         {n.clause} asks for a written notice {n.days} days before {p.type === 'CPFF' ? 'cost' : 'billing'} passes {Math.round(n.share * 100)}% of the {limit}.{' '}
         {n.dueIn < 0 ? `It was due on ${day(addDays(s.date, n.dueIn))}.` : `It is due by ${day(addDays(s.date, n.dueIn))}.`} So far {usd(n.used)} of {usd(n.limit)} is used.{' '}
@@ -189,31 +201,26 @@ function NoticeItem({ s, p, set, say }: Props) {
   );
 }
 
-const FIELDS = [
+const FIELDS: [EditField, string][] = [
   ['units', 'Planned'], ['accepted', 'Accepted'], ['inProgress', 'Under way'], ['spent', 'Spent, $'], ['toGo', "Manager's cost to go, $"],
-] as const;
+];
 
-function Cell({ p, w, field, label, set }: { p: Program; w: Work; field: (typeof FIELDS)[number][0]; label: string; set: Set }) {
+function Cell({ p, w, field, label, set }: { p: Program; w: Work; field: EditField; label: string; set: Set }) {
   const [draft, setDraft] = useState<string | null>(null);
   const [err, setErr] = useState('');
   const commit = () => {
     if (draft === null) return;
-    const v = Number(draft.replace(/[$,\s]/g, ''));
-    const next = { ...w, [field]: v };
-    const fault = !draft.trim() || !Number.isFinite(v) || v < 0 ? 'Not a number'
-      : next.accepted + next.inProgress > next.units ? 'More than planned'
-      : next.accepted + next.inProgress / 2 < next.unitsLast ? `${next.unitsLast} were earned by last close`
-      : next.spent < next.spentLast ? `${usd(next.spentLast)} was spent by last close`
-      : v > 1e11 ? 'Too large' : '';
+    const fault = editFault(p, w, field, draft);
     setErr(fault);
     if (fault) return;
     setDraft(null);
+    const v = money(draft);
     if (v !== w[field]) {
       set((s) => ({ ...s, programs: s.programs.map((x) => (x.id !== p.id ? x : { ...x, work: x.work.map((y) => (y.id === w.id ? { ...y, [field]: v } : y)) })) }));
     }
   };
   return (
-    <td className="r">
+    <td className={field === 'spent' || field === 'toGo' ? 'r money' : 'r count'} data-label={label}>
       <input aria-label={`${label}, ${w.name}`} aria-invalid={!!err} inputMode="decimal" value={draft ?? w[field].toLocaleString('en-US')}
         size={field === 'spent' || field === 'toGo' ? 10 : 5} maxLength={16}
         onChange={(e) => setDraft(e.target.value)} onBlur={commit} onKeyDown={(e) => {
@@ -230,7 +237,7 @@ const VERDICT = {
 };
 
 export function ProgramView({ s, p, set, say }: Props) {
-  const views = [["Manager's figures", managerView(p)], ['Record', recordView(p)], ['Yours', yourView(p, s.decisions)]] as const;
+  const views = [['Manager', managerView(p)], ['Record', recordView(p)], ['Yours', yourView(p, s.decisions)]] as const;
   const n = notice(p);
   const flagged = p.work.filter((w) => ['low', 'high', 'unsigned'].includes(testWork(w).verdict));
   const open = openItems([p], s.decisions, s.date).length;
@@ -255,7 +262,8 @@ export function ProgramView({ s, p, set, say }: Props) {
         </table>
       </div>
       <h2>{flagged.length || (n && n.state !== 'later') ? 'Decide' : 'Nothing to decide here'}</h2>
-      {!flagged.length && <p>No line of this estimate is more than 10% and $50k away from what the record supports.</p>}
+      {!flagged.length && <p>No line of this estimate is more than 10% and $50k away from what the record supports.
+        {untested(p).length > 0 && ` Too early to test: ${untested(p).join(', ')}.`}</p>}
       {flagged.map((w) => <Item key={w.id} s={s} p={p} w={w} set={set} />)}
       {n && n.state !== 'later' && <NoticeItem s={s} p={p} set={set} say={say} />}
       {open === 0 && (
@@ -264,9 +272,10 @@ export function ProgramView({ s, p, set, say }: Props) {
           : <>Every program is decided. <a href="#/note">Read the forecast note</a></>}</p>
       )}
       <h2>The figures behind it</h2>
-      <p>Change a figure, for example after a call with {p.manager}, and all three views follow. A decision made on the old figure opens again.</p>
+      <p>Change a figure, for example after a call with {p.manager}, and all three views follow. A decision made on the old figure opens again. Units under way count as half.</p>
+      <p>{basis(p)}</p>
       <div className="scroll">
-        <table>
+        <table className="stack figures">
           <thead><tr><th>Work</th>{FIELDS.map(([, l]) => <th key={l} className="r">{l}</th>)}<th className="r">Cost each on record</th><th>Test</th></tr></thead>
           <tbody>
             {p.work.map((w) => {
@@ -275,9 +284,9 @@ export function ProgramView({ s, p, set, say }: Props) {
                 <tr key={w.id}>
                   <td className="work">{w.name}</td>
                   {FIELDS.map(([f, l]) => (w.authority === 'unsigned' && !['spent', 'toGo'].includes(f)
-                    ? <td key={f} className="r">n/a</td> : <Cell key={f} p={p} w={w} field={f} label={l} set={set} />))}
-                  <td className="r">{t.rate && w.authority === 'signed' ? <>{each(t.rate.unitCost)}<small>{t.rate.basis === 'quarter' ? 'this quarter' : 'whole job'}</small></> : 'none yet'}</td>
-                  <td>{VERDICT[t.verdict]}</td>
+                    ? <td key={f} className="r count" data-label={l}>n/a</td> : <Cell key={f} p={p} w={w} field={f} label={l} set={set} />))}
+                  <td className="r rate" data-label="Cost each on record">{t.rate && w.authority === 'signed' ? <>{each(t.rate.unitCost)}<small>{t.rate.basis === 'quarter' ? 'this quarter' : 'whole job'}</small></> : w.authority === 'signed' ? 'none yet' : 'n/a'}</td>
+                  <td className="verdict" data-label="Test">{VERDICT[t.verdict]}</td>
                 </tr>
               );
             })}
