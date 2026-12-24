@@ -24,6 +24,7 @@ class Resource:
     line: int
     end: int
     region: str | None
+    sure: bool = True  # False when a count or for_each decides whether it exists, and that cannot be read
 
     @property
     def address(self) -> str:
@@ -40,6 +41,7 @@ class Estate:
     has_other_backend: bool = False
     notes: list[str] = field(default_factory=list)
     values: dict[tuple[str, str], Any] = field(default_factory=dict)
+    addresses: set[str] = field(default_factory=set)
 
     def of(self, kind: str) -> list[Resource]:
         return [r for r in self.resources if r.type == kind]
@@ -169,14 +171,17 @@ def read(text: str) -> Estate:
 
 
 def _add(estate: Estate, kind: str, name: str, body: dict) -> None:
-    if estate.literal(body.get("count")) == 0:
+    estate.addresses.add(f"{kind}.{name}")
+    count = estate.literal(body.get("count", 1))
+    if count == 0:
         return
     if "for_each" in body and kind != "aws_ecr_repository":
         estate.notes.append(f"{kind}.{name} uses for_each. Names built from each.key are not read.")
     alias = re.sub(r"^\$\{aws\.?|\}$", "", str(body.get("provider", "")))
     region = estate.literal(body["region"]) if "region" in body else estate.providers.get(alias)
     line, end = body.get("__start_line__", 0), body.get("__end_line__", 0)
-    estate.resources.append(Resource(kind, name, body, line, end, region))
+    sure = isinstance(count, int) and "for_each" not in body
+    estate.resources.append(Resource(kind, name, body, line, end, region, sure))
 
 
 def tags_of(estate: Estate, resource: Resource) -> dict:

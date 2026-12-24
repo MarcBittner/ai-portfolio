@@ -1,0 +1,17 @@
+{
+  "name": "desktop-update-reach-desk-shell",
+  "version": "0.1.0",
+  "private": true,
+  "main": "build/main.js",
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "build": "esbuild src/main.ts src/preload.ts --bundle --platform=node --external:electron --outdir=build",
+    "start": "npm --prefix ../web run build && npm run build && electron ."
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.0",
+    "electron": "^45.0.0",
+    "esbuild": "^0.25.0",
+    "typescript": "^5.6.3"
+  }
+}

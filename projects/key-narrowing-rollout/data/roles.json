@@ -1,0 +1,16 @@
+{
+  "about": "The role a person would pick from the name of the key alone. Used only to count what a rollout by hand would stop.",
+  "roles": {
+    "publisher": [{ "action": "schema.read", "kind": "all", "resources": ["*"] }, { "action": "schema.check", "kind": "all", "resources": ["*"] }, { "action": "schema.publish", "kind": "all", "resources": ["*"] }],
+    "contributor": [{ "action": "schema.read", "kind": "all", "resources": ["*"] }, { "action": "schema.check", "kind": "all", "resources": ["*"] }],
+    "observer": [{ "action": "schema.read", "kind": "all", "resources": ["*"] }, { "action": "usage.read", "kind": "all", "resources": ["*"] }],
+    "schema reader": [{ "action": "schema.read", "kind": "all", "resources": ["*"] }],
+    "usage reporter": [{ "action": "usage.report", "kind": "all", "resources": ["*"] }],
+    "auditor": [{ "action": "audit.export", "kind": "all", "resources": ["*"] }]
+  },
+  "keys": {
+    "ci-publish-2022": "publisher", "nightly-sync": "observer", "preview-bot": "contributor", "year-end-report": "observer",
+    "monthly-invoice": "observer", "legacy-deploy-hook": "publisher", "shared-release-key": "publisher", "schema-docs": "schema reader",
+    "usage-reporter": "usage reporter", "router-config": "publisher", "inventory-scan": "observer", "security-ops": "auditor"
+  }
+}

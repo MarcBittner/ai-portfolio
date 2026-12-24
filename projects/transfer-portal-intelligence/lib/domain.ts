@@ -48,10 +48,13 @@ export const CLASS_YEARS: Record<string, number> = { FR: 1, SO: 2, JR: 3, SR: 4,
 export const STATUSES = ["rostered", "portal", "committed"] as const;
 
 export function statLabel(sport: string, pos: string): string {
-  if (sport === "Basketball") return pos === "C" ? "reb/game x10" : "pts/game x10";
+  if (sport === "Basketball") return pos === "C" ? "rebounds a game" : "points a game";
   if (sport === "Baseball") return pos === "RHP" || pos === "LHP" ? "strikeouts" : "hits";
   return ({ QB: "pass yds", RB: "rush yds", WR: "rec yds", TE: "rec yds", OL: "snaps", DL: "tackles", LB: "tackles", CB: "pass breakups", S: "tackles" } as Record<string, string>)[pos] ?? "stat";
 }
+
+// Per-game figures are stored in tenths, so every stat is a whole number.
+export const statText = (value: number, label: string) => `${label.endsWith(" a game") ? (value / 10).toFixed(1) : value} ${label}`;
 
 export const STATES: Record<string, string> = {
   TX: "Texas", FL: "Florida", GA: "Georgia", CA: "California", OH: "Ohio", AL: "Alabama", LA: "Louisiana", NC: "North Carolina",

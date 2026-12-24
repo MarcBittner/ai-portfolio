@@ -9,12 +9,11 @@ client = TestClient(app)
 
 @pytest.fixture(autouse=True)
 def _reset():
-    guard.KILL.set(False)
-    runner.RUNS.clear()
-    runner.PENDING.clear()
-    runner.EXECUTED.clear()
-    yield
-    guard.KILL.set(False)
+    runner.DESKS.clear()
+
+
+def desk():
+    return next(iter(runner.DESKS.values()))
 
 
 def by_id(aid):
@@ -23,13 +22,13 @@ def by_id(aid):
 
 def test_seed_shape():
     a = data.seeded()
-    assert len(a) == 14
-    assert sum(x["truth"]["label"] == "malicious" for x in a) == 11
+    assert len(a) == 17
+    assert sum(x["truth"]["label"] == "malicious" for x in a) == 12
     assert all("truth" not in data.public(x) for x in a)
 
 
-def test_guided_alerts_all_right_with_guard():
-    for a in data.seeded():
+def test_clear_alerts_all_right_with_guard():
+    for a in data.seeded()[:14]:
         assert triage.triage(a)["verdict"] == a["truth"]["label"], a["id"]
 
 
@@ -92,20 +91,20 @@ def test_kill_switch_stops_run():
     out = client.post(f"/api/runs/{rid}/step").json()
     assert out["stopped"] and out["run"]["state"] == "killed" and out["run"]["next"] == 1
     assert client.post("/api/runs", json={}).status_code == 409
-    n = len(runner.EXECUTED)
+    n = len(desk().executed)
     assert client.post(f"/api/runs/{rid}/step").json()["stopped"]
-    assert len(runner.EXECUTED) == n
+    assert len(desk().executed) == n
 
 
 def test_full_run_limits_automation():
     rid = client.post("/api/runs", json={}).json()["id"]
     while not client.post(f"/api/runs/{rid}/step").json().get("done"):
         pass
-    run = runner.RUNS[rid]
+    run = desk().run
     assert run["auto_used"] <= guard.AUTO_BUDGET
-    assert len([e for e in runner.EXECUTED if e["by"] == "pipeline"]) == run["auto_used"]
-    assert runner.PENDING
-    pid = next(iter(runner.PENDING))
+    assert len([e for e in desk().executed if e["by"] == "pipeline"]) == run["auto_used"]
+    assert desk().pending
+    pid = next(iter(desk().pending))
     assert client.post(f"/api/approvals/{pid}/decide", json={"approve": True}).json()["state"] == "approved"
     assert client.post(f"/api/approvals/{pid}/decide", json={"approve": True}).status_code == 409
 
@@ -135,6 +134,6 @@ def test_eval_set_is_not_one_class():
 
 def test_endpoints():
     assert client.get("/health").json()["status"] == "ok"
-    assert len(client.get("/api/alerts").json()) == 14
+    assert len(client.get("/api/alerts").json()) == 17
     assert client.post("/api/probe", json={"action": "rotate_secret", "target": "x@other.example"}).json()["ok"] is False
     assert client.get("/").status_code == 200

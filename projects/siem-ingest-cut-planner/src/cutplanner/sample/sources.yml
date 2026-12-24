@@ -1,0 +1,144 @@
+# Invented estate. gb_per_day is what each kind of event costs in the SIEM today.
+contract:
+  renews_in_days: 41
+  growth_pct: 10
+  current_tier: 4000
+  budget_tier: 2500
+  archive_usd_per_gb: 0.10
+  tiers: {1500: 985000, 2000: 1240000, 2500: 1480000, 3000: 1710000, 3500: 1930000, 4000: 2140000}
+sources:
+  - id: windows.security
+    name: Windows security log
+    strata:
+      - name: "Process creation (4688)"
+        gb_per_day: 420
+        samples:
+          - {EventID: 4688, Computer: "ws-114", NewProcessName: "C:\\Windows\\System32\\cmd.exe", ParentProcessName: "C:\\Windows\\explorer.exe", CommandLine: "cmd.exe /c dir \\\\files-02\\finance\\monthly", Message: "An event was recorded by the operating system. Subject: Security ID, Account Name, Account Domain, Logon ID. Process Information: New Process ID, Token Elevation Type, Mandatory Label. This rendered text repeats the structured fields of the record and adds a fixed explanation of every one of them."}
+      - name: "Network logon (4624 type 3)"
+        gb_per_day: 260
+        samples:
+          - {EventID: 4624, LogonType: 3, Computer: "files-02", TargetUserName: "a.account", IpAddress: "10.20.4.18", Message: "An event was recorded by the operating system. Subject: Security ID, Account Name, Account Domain, Logon ID. Process Information: New Process ID, Token Elevation Type, Mandatory Label. This rendered text repeats the structured fields of the record and adds a fixed explanation of every one of them."}
+      - name: "Service logon (4624 type 5)"
+        gb_per_day: 150
+        samples:
+          - {EventID: 4624, LogonType: 5, Computer: "app-07", TargetUserName: "SYSTEM", IpAddress: "-", Message: "An event was recorded by the operating system. Subject: Security ID, Account Name, Account Domain, Logon ID. Process Information: New Process ID, Token Elevation Type, Mandatory Label. This rendered text repeats the structured fields of the record and adds a fixed explanation of every one of them."}
+      - name: "Filtering platform connection (5156)"
+        gb_per_day: 330
+        samples:
+          - {EventID: 5156, Computer: "app-07", Application: "\\device\\harddiskvolume2\\svc\\agent.exe", DestAddress: "10.20.9.4", DestPort: 443, Message: "An event was recorded by the operating system. Subject: Security ID, Account Name, Account Domain, Logon ID. Process Information: New Process ID, Token Elevation Type, Mandatory Label. This rendered text repeats the structured fields of the record and adds a fixed explanation of every one of them."}
+      - name: "Process exit (4689)"
+        gb_per_day: 90
+        samples:
+          - {EventID: 4689, Computer: "ws-114", ProcessName: "C:\\Windows\\System32\\conhost.exe", Status: "0x0", Message: "An event was recorded by the operating system. Subject: Security ID, Account Name, Account Domain, Logon ID. Process Information: New Process ID, Token Elevation Type, Mandatory Label. This rendered text repeats the structured fields of the record and adds a fixed explanation of every one of them."}
+  - id: edr.endpoint
+    name: Endpoint sensor
+    strata:
+      - name: "Process start"
+        gb_per_day: 240
+        samples:
+          - {event_type: "process_start", host: "ws-114", image: "C:\\Windows\\System32\\svchost.exe", parent_image: "C:\\Windows\\System32\\services.exe", command_line: "svchost.exe -k netsvcs -p -s Schedule", user: "SYSTEM"}
+      - name: "Image load, signed by the OS vendor"
+        gb_per_day: 140
+        samples:
+          - {event_type: "image_load", host: "ws-114", image: "C:\\Windows\\explorer.exe", loaded: "C:\\Windows\\System32\\shell32.dll", signed: true, signer: "os-vendor"}
+      - name: "Image load, unsigned"
+        gb_per_day: 40
+        samples:
+          - {event_type: "image_load", host: "ws-114", image: "C:\\Program Files\\Tool\\tool.exe", loaded: "C:\\Users\\Public\\version.dll", signed: false, signer: ""}
+      - name: "File write"
+        gb_per_day: 110
+        samples:
+          - {event_type: "file_write", host: "files-02", image: "C:\\Program Files\\Office\\excel.exe", file_name: "forecast.xlsx", path: "D:\\finance\\2026"}
+  - id: network.firewall
+    name: Perimeter and segment firewalls
+    strata:
+      - name: "Allowed, outbound"
+        gb_per_day: 380
+        samples:
+          - {action: "allow", direction: "outbound", src_ip: "10.20.4.18", dst_ip: "203.0.113.20", dst_port: 443, bytes_out: 2210}
+      - name: "Allowed, internal, admin ports"
+        gb_per_day: 40
+        samples:
+          - {action: "allow", direction: "internal", src_ip: "10.20.4.18", dst_ip: "10.20.9.4", dst_port: 445, bytes_out: 880}
+      - name: "Allowed, internal, everything else"
+        gb_per_day: 200
+        samples:
+          - {action: "allow", direction: "internal", src_ip: "10.20.4.18", dst_ip: "10.20.9.4", dst_port: 443, bytes_out: 880}
+      - name: "Denied"
+        gb_per_day: 60
+        samples:
+          - {action: "deny", direction: "inbound", src_ip: "198.51.100.9", dst_ip: "10.20.1.2", dst_port: 23, bytes_out: 0}
+  - id: network.dns
+    name: DNS resolvers
+    strata:
+      - name: "Internal zone queries"
+        gb_per_day: 120
+        samples:
+          - {query: "files-02.corp.example", qtype: "A", src_ip: "10.20.4.18", rcode: "NOERROR"}
+      - name: "External queries"
+        gb_per_day: 150
+        samples:
+          - {query: "updates.example.net", qtype: "A", src_ip: "10.20.4.18", rcode: "NOERROR"}
+  - id: aws.cloudtrail
+    name: AWS CloudTrail
+    retain: true  # audit policy: keep every record
+    strata:
+      - name: "Describe calls"
+        gb_per_day: 150
+        samples:
+          - {eventName: "DescribeInstances", readOnly: true, userIdentity: "role/inventory", sourceIPAddress: "10.40.0.9"}
+      - name: "Secret and key reads"
+        gb_per_day: 60
+        samples:
+          - {eventName: "GetSecretValue", readOnly: true, userIdentity: "role/app-runtime", sourceIPAddress: "10.40.1.3"}
+      - name: "S3 object reads"
+        gb_per_day: 190
+        samples:
+          - {eventName: "GetObject", readOnly: true, userIdentity: "role/reporting", sourceIPAddress: "10.40.2.8", bucket: "reports"}
+      - name: "Write calls"
+        gb_per_day: 70
+        samples:
+          - {eventName: "PutObject", readOnly: false, userIdentity: "role/pipeline", sourceIPAddress: "10.40.3.1"}
+  - id: gcp.audit
+    name: GCP audit logs
+    retain: true  # audit policy: keep every record
+    strata:
+      - name: "Warehouse data access"
+        gb_per_day: 50
+        samples:
+          - {logType: "data_access", methodName: "google.cloud.bigquery.v2.JobService.InsertJob", principal: "etl@project.example"}
+      - name: "Storage object reads"
+        gb_per_day: 80
+        samples:
+          - {logType: "data_access", methodName: "storage.objects.get", principal: "web@project.example", bucket: "assets"}
+      - name: "Admin activity"
+        gb_per_day: 30
+        samples:
+          - {logType: "activity", methodName: "google.iam.admin.v1.SetIamPolicy", principal: "admin@project.example"}
+  - id: azure.signin
+    name: Entra ID sign-ins
+    retain: true  # audit policy: keep every record
+    strata:
+      - name: "Successful sign-ins"
+        gb_per_day: 60
+        samples:
+          - {result: "success", userPrincipalName: "a.account@corp.example", ipAddress: "192.0.2.10", clientApp: "Browser"}
+      - name: "Failed sign-ins"
+        gb_per_day: 45
+        samples:
+          - {result: "failure", userPrincipalName: "a.account@corp.example", ipAddress: "192.0.2.10", clientApp: "Browser"}
+  - id: kubernetes.audit
+    name: Kubernetes audit
+    strata:
+      - name: "Reads by node and system accounts"
+        gb_per_day: 110
+        samples:
+          - {verb: "watch", user: "system:node:pool-a-3", resource: "configmaps", namespace: "web"}
+      - name: "Reads by people and apps"
+        gb_per_day: 30
+        samples:
+          - {verb: "list", user: "dev@corp.example", resource: "pods", namespace: "web"}
+      - name: "Changes"
+        gb_per_day: 30
+        samples:
+          - {verb: "patch", user: "deployer", resource: "deployments", namespace: "web"}

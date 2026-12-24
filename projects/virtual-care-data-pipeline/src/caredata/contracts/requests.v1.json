@@ -1,0 +1,3 @@
+{"source": "requests", "version": 1, "key": "request_id", "fields": {
+ "request_id": {"type": "str"}, "member_id": {"type": "str"}, "requested_at": {"type": "timestamp"},
+ "service_line": {"type": "str", "enum": ["primary care", "behavioral health", "cardiology", "dermatology"]}}}

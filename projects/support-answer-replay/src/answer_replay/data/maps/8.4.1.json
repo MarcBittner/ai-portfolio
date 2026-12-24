@@ -1,0 +1,290 @@
+{
+  "app": "Northbeam",
+  "build": "8.4.1",
+  "start": "home",
+  "facts": {
+    "plan": {"label": "plan", "question": "Which plan is this customer on?", "values": ["prepaid", "monthly"]},
+    "sim": {"label": "SIM type", "question": "Which SIM does this customer have?", "values": ["plastic", "eSIM"]}
+  },
+  "state": {
+    "wifi_calling": {"label": "Wi-Fi calling", "values": ["off", "on"], "start": "off"},
+    "voicemail_text": {"label": "Voicemail as text", "values": ["off", "on"], "start": "off"},
+    "line_suspended": {"label": "Line suspended", "values": ["no", "yes"], "start": "no"},
+    "mobile_data": {"label": "Mobile data", "values": ["on", "paused"], "start": "on"},
+    "number_move": {"label": "Number move", "values": ["none", "started"], "start": "none"},
+    "bills": {"label": "Bills sent by", "values": ["email", "paper"], "start": "email"},
+    "data_roaming": {"label": "Data roaming", "values": ["on", "off"], "start": "on"},
+    "call_roaming": {"label": "Calls while roaming", "values": ["on", "off"], "start": "on"},
+    "saved_networks": {"label": "Saved Wi-Fi networks", "values": ["kept", "wiped"], "start": "kept"},
+    "auto_pay": {"label": "Auto pay", "values": ["off", "on"], "start": "off"},
+    "call_forwarding": {"label": "Call forwarding", "values": ["off", "on"], "start": "off"},
+    "spam_filter": {"label": "Spam filter", "values": ["off", "on"], "start": "off"}
+  },
+  "screens": {
+    "home": {
+      "title": "Northbeam",
+      "controls": [
+        {"label": "My line", "kind": "row", "leads_to": "line"},
+        {"label": "Usage", "kind": "row", "leads_to": "usage"},
+        {"label": "Bills", "kind": "row", "leads_to": "bills"},
+        {"label": "Plan", "kind": "row", "leads_to": "plan"},
+        {"label": "Calls and voicemail", "kind": "row", "leads_to": "calls"},
+        {"label": "Account", "kind": "row", "leads_to": "account"},
+        {"label": "Settings", "kind": "row", "leads_to": "settings"},
+        {"label": "Help", "kind": "row", "leads_to": "help"}
+      ]
+    },
+    "line": {
+      "title": "My line",
+      "controls": [
+        {"label": "Pause", "kind": "row", "leads_to": "pause"},
+        {"label": "Suspend service", "kind": "button", "sets": {"line_suspended": "yes"}, "notice": "Line suspended. No calls or texts."},
+        {"label": "SIM and eSIM", "kind": "row", "leads_to": "sim"},
+        {"label": "Home", "kind": "row", "leads_to": "home"}
+      ]
+    },
+    "pause": {
+      "title": "Pause",
+      "controls": [
+        {"label": "Pause now", "kind": "button", "sets": {"mobile_data": "paused"}, "leads_to": "line", "notice": "Mobile data paused"},
+        {"label": "Cancel", "kind": "row", "leads_to": "line"},
+        {"label": "Home", "kind": "row", "leads_to": "home"}
+      ]
+    },
+    "sim": {
+      "title": "SIM and eSIM",
+      "controls": [
+        {"label": "Move my number", "kind": "row", "leads_to": "confirm"},
+        {"label": "Order a replacement SIM", "kind": "row", "leads_to": "replacement", "when": {"sim": "plastic"}},
+        {"label": "Download eSIM again", "kind": "row", "leads_to": "esim", "when": {"sim": "eSIM"}},
+        {"label": "Home", "kind": "row", "leads_to": "home"}
+      ]
+    },
+    "replacement": {
+      "title": "Replacement SIM",
+      "controls": [
+        {"label": "A new card arrives in two working days.", "kind": "text"},
+        {"label": "Back to SIM", "kind": "row", "leads_to": "sim"},
+        {"label": "Home", "kind": "row", "leads_to": "home"}
+      ]
+    },
+    "esim": {
+      "title": "Download eSIM",
+      "controls": [
+        {"label": "Scan the code with the phone that needs the eSIM.", "kind": "text"},
+        {"label": "Back to SIM", "kind": "row", "leads_to": "sim"},
+        {"label": "Home", "kind": "row", "leads_to": "home"}
+      ]
+    },
+    "usage": {
+      "title": "Usage",
+      "controls": [
+        {"label": "3.2 GB of 10 GB used", "kind": "text"},
+        {"label": "Top up data", "kind": "row", "leads_to": "top_up"},
+        {"label": "Spending limit", "kind": "row", "leads_to": "limit"},
+        {"label": "Home", "kind": "row", "leads_to": "home"}
+      ]
+    },
+    "top_up": {
+      "title": "Top up data",
+      "controls": [
+        {"label": "1 GB, 5 GB or 10 GB", "kind": "text"},
+        {"label": "Usage", "kind": "row", "leads_to": "usage"},
+        {"label": "Home", "kind": "row", "leads_to": "home"}
+      ]
+    },
+    "limit": {
+      "title": "Spending limit",
+      "controls": [
+        {"label": "Limit: 20 a month", "kind": "text"},
+        {"label": "Usage", "kind": "row", "leads_to": "usage"},
+        {"label": "Home", "kind": "row", "leads_to": "home"}
+      ]
+    },
+    "bills": {
+      "title": "Bills",
+      "controls": [
+        {"label": "Latest bill", "kind": "row", "leads_to": "latest_bill"},
+        {"label": "Pay now", "kind": "row", "leads_to": "pay"},
+        {"label": "Payment card", "kind": "row", "leads_to": "card"},
+        {"label": "Auto pay", "kind": "switch", "toggles": "auto_pay"},
+        {"label": "Home", "kind": "row", "leads_to": "home"}
+      ]
+    },
+    "latest_bill": {
+      "title": "Latest bill",
+      "controls": [
+        {"label": "Due on the 14th", "kind": "text"},
+        {"label": "Pay now", "kind": "row", "leads_to": "pay"},
+        {"label": "Bills", "kind": "row", "leads_to": "bills"},
+        {"label": "Home", "kind": "row", "leads_to": "home"}
+      ]
+    },
+    "pay": {
+      "title": "Pay a bill",
+      "controls": [
+        {"label": "Amount due: 24.00", "kind": "text"},
+        {"label": "Bills", "kind": "row", "leads_to": "bills"},
+        {"label": "Home", "kind": "row", "leads_to": "home"}
+      ]
+    },
+    "card": {
+      "title": "Payment card",
+      "controls": [
+        {"label": "Card ending 0000", "kind": "text"},
+        {"label": "Bills", "kind": "row", "leads_to": "bills"},
+        {"label": "Home", "kind": "row", "leads_to": "home"}
+      ]
+    },
+    "plan": {
+      "title": "Plan",
+      "controls": [
+        {"label": "Change plan", "kind": "row", "leads_to": "plans"},
+        {"label": "Usage", "kind": "row", "leads_to": "usage"},
+        {"label": "Home", "kind": "row", "leads_to": "home"}
+      ]
+    },
+    "plans": {
+      "title": "Choose a plan",
+      "controls": [
+        {"label": "Small, Medium, Large", "kind": "text"},
+        {"label": "Plan", "kind": "row", "leads_to": "plan"},
+        {"label": "Home", "kind": "row", "leads_to": "home"}
+      ]
+    },
+    "calls": {
+      "title": "Calls and voicemail",
+      "controls": [
+        {"label": "Voicemail", "kind": "row", "leads_to": "voicemail"},
+        {"label": "Call forwarding", "kind": "switch", "toggles": "call_forwarding"},
+        {"label": "Spam filter", "kind": "switch", "toggles": "spam_filter"},
+        {"label": "Blocked numbers", "kind": "row", "leads_to": "blocked"},
+        {"label": "Home", "kind": "row", "leads_to": "home"}
+      ]
+    },
+    "voicemail": {
+      "title": "Voicemail",
+      "controls": [
+        {"label": "Voicemail to text", "kind": "switch", "toggles": "voicemail_text", "when": {"plan": "monthly"}},
+        {"label": "Greeting", "kind": "row", "leads_to": "greeting"},
+        {"label": "Voicemail to text comes with a monthly plan.", "kind": "text", "when": {"plan": "prepaid"}},
+        {"label": "Home", "kind": "row", "leads_to": "home"}
+      ]
+    },
+    "greeting": {
+      "title": "Greeting",
+      "controls": [
+        {"label": "Standard greeting in use", "kind": "text"},
+        {"label": "Voicemail", "kind": "row", "leads_to": "voicemail"},
+        {"label": "Home", "kind": "row", "leads_to": "home"}
+      ]
+    },
+    "account": {
+      "title": "Account",
+      "controls": [
+        {"label": "Email address", "kind": "row", "leads_to": "email"},
+        {"label": "Security", "kind": "row", "leads_to": "security"},
+        {"label": "Home", "kind": "row", "leads_to": "home"}
+      ]
+    },
+    "email": {
+      "title": "Email address",
+      "controls": [
+        {"label": "name@example.com", "kind": "text"},
+        {"label": "Account", "kind": "row", "leads_to": "account"},
+        {"label": "Home", "kind": "row", "leads_to": "home"}
+      ]
+    },
+    "move": {
+      "title": "Move my number",
+      "controls": [
+        {"label": "Your number moves to the new phone in a few minutes.", "kind": "text"},
+        {"label": "Start the move", "kind": "button", "sets": {"number_move": "started"}, "notice": "Number move started"},
+        {"label": "Home", "kind": "row", "leads_to": "home"}
+      ]
+    },
+    "security": {
+      "title": "Security",
+      "controls": [
+        {"label": "PUK code", "kind": "row", "leads_to": "puk"},
+        {"label": "Account", "kind": "row", "leads_to": "account"},
+        {"label": "Home", "kind": "row", "leads_to": "home"}
+      ]
+    },
+    "puk": {
+      "title": "PUK code",
+      "controls": [
+        {"label": "0000 0000", "kind": "text"},
+        {"label": "Security", "kind": "row", "leads_to": "security"},
+        {"label": "Home", "kind": "row", "leads_to": "home"}
+      ]
+    },
+    "settings": {
+      "title": "Settings",
+      "controls": [
+        {"label": "Network", "kind": "row", "leads_to": "network"},
+        {"label": "Travel", "kind": "row", "leads_to": "travel"},
+        {"label": "Reset network settings", "kind": "button", "sets": {"saved_networks": "wiped", "wifi_calling": "on"}, "notice": "Network settings reset. Saved networks removed."},
+        {"label": "Home", "kind": "row", "leads_to": "home"}
+      ]
+    },
+    "network": {
+      "title": "Network",
+      "controls": [
+        {"label": "Calling over Wi-Fi", "kind": "switch", "toggles": "wifi_calling"},
+        {"label": "Roaming", "kind": "switch", "toggles": "call_roaming"},
+        {"label": "Settings", "kind": "row", "leads_to": "settings"},
+        {"label": "Home", "kind": "row", "leads_to": "home"}
+      ]
+    },
+    "blocked": {
+      "title": "Blocked numbers",
+      "controls": [
+        {"label": "No numbers blocked", "kind": "text"},
+        {"label": "Calls and voicemail", "kind": "row", "leads_to": "calls"},
+        {"label": "Home", "kind": "row", "leads_to": "home"}
+      ]
+    },
+    "help": {
+      "title": "Help",
+      "controls": [
+        {"label": "Live chat", "kind": "row", "leads_to": "chat"},
+        {"label": "Network status", "kind": "row", "leads_to": "status"},
+        {"label": "Home", "kind": "row", "leads_to": "home"}
+      ]
+    },
+    "chat": {
+      "title": "Chat",
+      "controls": [
+        {"label": "You are talking to a person.", "kind": "text"},
+        {"label": "Help", "kind": "row", "leads_to": "help"},
+        {"label": "Home", "kind": "row", "leads_to": "home"}
+      ]
+    },
+    "status": {
+      "title": "Network status",
+      "controls": [
+        {"label": "No faults near you", "kind": "text"},
+        {"label": "Help", "kind": "row", "leads_to": "help"},
+        {"label": "Home", "kind": "row", "leads_to": "home"}
+      ]
+    },
+    "confirm": {
+      "title": "Confirm it is you",
+      "controls": [
+        {"label": "We sent a code to your email.", "kind": "text"},
+        {"label": "Continue", "kind": "row", "leads_to": "move"},
+        {"label": "SIM and eSIM", "kind": "row", "leads_to": "sim"},
+        {"label": "Home", "kind": "row", "leads_to": "home"}
+      ]
+    },
+    "travel": {
+      "title": "Travel",
+      "controls": [
+        {"label": "Data roaming", "kind": "switch", "toggles": "data_roaming"},
+        {"label": "Settings", "kind": "row", "leads_to": "settings"},
+        {"label": "Home", "kind": "row", "leads_to": "home"}
+      ]
+    }
+  }
+}

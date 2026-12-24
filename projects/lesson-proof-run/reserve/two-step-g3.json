@@ -1,0 +1,57 @@
+{
+  "id": "reserve-two-step-g3",
+  "grade": 3,
+  "skill": "two-step stories",
+  "blocks": [
+    {
+      "id": "b1",
+      "say": "There are three boxes with eight counters in each. Three times eight is twenty-four.",
+      "show": "3 × 8 = 24"
+    },
+    {
+      "id": "b2",
+      "say": "Then six more counters arrive. Twenty-four plus six is thirty.",
+      "show": "24 + 6 = 30"
+    },
+    {
+      "id": "b3",
+      "say": "Write a new line for each step. Never put a second sum behind the first answer.",
+      "show": "3 × 8 + 6 = 30"
+    }
+  ],
+  "practice": [
+    {
+      "id": "p1",
+      "question": "There are 3 boxes with 8 counters in each. Then 6 more counters arrive. How many counters are there now?",
+      "choices": [
+        "30",
+        "24",
+        "17",
+        "18"
+      ],
+      "answer": "30",
+      "calculation": "3 × 8 + 6",
+      "hint": "Find 3 × 8 = 24 first.",
+      "steps": [
+        "3 × 8 = 24",
+        "24 + 6 = 30"
+      ]
+    },
+    {
+      "id": "p2",
+      "question": "There are 6 boxes with 5 counters in each. 4 counters are lost. How many counters are left?",
+      "choices": [
+        "30",
+        "26",
+        "34"
+      ],
+      "answer": "26",
+      "calculation": "6 × 5 − 4",
+      "hint": "Find 6 × 5 = 30 first.",
+      "steps": [
+        "6 × 5 = 30",
+        "30 − 4 = 26"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,22 @@
+# This job checks a plan and then applies the same file, so nothing can change in between. It stops with exit
+# code 2 when a sensor would be cut off, and with 3 when nobody is known to use a login that ends.
+name: apply
+on:
+  push:
+    branches: [main]
+jobs:
+  apply:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: hashicorp/setup-terraform@v3
+        with: { terraform_wrapper: false }
+      - run: terraform init -input=false
+      - run: terraform plan -input=false -out=plan.bin
+      # The plan holds secrets. It stays in the job folder and is not uploaded as an artifact.
+      - run: terraform show -json plan.bin > plan.json
+      # Your own export: one row per sensor and key, with the last use from the gateway's metrics.
+      - run: ./scripts/export-fleet.sh > fleet.csv
+      # Built from ./cmd/keygate and kept where your runners find it.
+      - run: keygate plan.json fleet.csv
+      - run: terraform apply -input=false plan.bin

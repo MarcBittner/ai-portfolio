@@ -11,18 +11,27 @@ button:disabled { opacity: .5; cursor: default; }
 .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin: 8px 0; }
 .card { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 14px; margin: 10px 0; }
 .units { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 8px; }
-.unit { background: var(--card); border: 1px solid var(--line); border-top: 4px solid var(--ok); border-radius: 8px; padding: 10px; text-align: left; }
+.unit { background: var(--card); border: 1px solid var(--line); border-top: 4px solid var(--ok); border-radius: 8px; padding: 10px; text-align: left; display: flex; flex-direction: column; justify-content: flex-start; }
 .unit.short { border-top-color: var(--warn); } .unit.unsafe { border-top-color: var(--bad); }
 .unit.sel { outline: 2px solid var(--accent); }
 .unit b { display: block; } .unit .big { font-size: 22px; font-weight: 700; }
 .tag { display: inline-block; font-size: 12px; font-weight: 600; border-radius: 99px; padding: 1px 9px; border: 1px solid currentColor; }
 .auto { color: var(--ok); } .manager { color: var(--warn); } .director, .hard { color: var(--bad); } .policy { color: var(--warn); }
-textarea, input { font: inherit; width: 100%; border: 1px solid var(--line); border-radius: 6px; padding: 8px; }
+textarea, input { font: inherit; width: 100%; max-width: 100%; border: 1px solid var(--line); border-radius: 6px; padding: 8px; }
 ul { margin: 6px 0; padding-left: 20px; }
 .scroll { overflow-x: auto; }
+.answer { position: sticky; top: 0; background: var(--card); padding: 8px 0; }
 table { width: 100%; border-collapse: collapse; font-size: 14px; }
 th, td { text-align: left; padding: 7px 8px; border-bottom: 1px solid var(--line); vertical-align: top; }
 .msg { border-left: 4px solid var(--accent); padding: 6px 10px; background: #eef3fd; border-radius: 4px; margin: 8px 0; }
 .msg.bad { border-left-color: var(--bad); background: #fdeeec; color: var(--ink); }
 .pass { color: var(--ok); font-weight: 600; } .fail { color: var(--bad); font-weight: 600; }
 a { color: var(--accent); }
+
+@media (max-width: 600px) {
+  .options thead { display: none; }
+  .options, .options tbody, .options tr, .options td { display: block; }
+  .options tr { padding: 10px 0; border-bottom: 1px solid var(--line); }
+  .options td { padding: 3px 0; border: 0; }
+  .options td[data-label]::before { content: attr(data-label); color: var(--mute); }
+}

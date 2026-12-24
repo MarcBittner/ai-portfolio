@@ -1,0 +1,328 @@
+# Invented people, employers and jobs. Outputs were written by hand to stand in for recorded model runs.
+# Prices are invented too: dollars per million tokens.
+prices:
+  large: {input: 3.0, output: 15.0}
+  small: {input: 0.25, output: 1.25}
+runs:
+  v7:
+    name: v7
+    model: large
+    note: Stays close to the resume
+    change: Reword the line for this job. Stay close to the original.
+    output_tokens: 420
+    seconds: 4.1
+    prompt: |
+      Rewrite each resume line for the job below.
+      Stay close to the original wording and keep every figure.
+  v8:
+    name: v8
+    model: large
+    note: Aims for a higher keyword match
+    change: Use as many of the job's keywords as you can, and sound confident.
+    output_tokens: 480
+    seconds: 4.6
+    prompt: |
+      Rewrite each resume line for the job below.
+      Use as many of the job's own keywords as you can.
+      Sound confident and lead with impact.
+  v9:
+    name: v9
+    model: large
+    note: Quotes the resume before it writes
+    change: Quote the resume words that support each claim, then rewrite. Leave out what has no quote.
+    output_tokens: 1420
+    seconds: 8.8
+    prompt: |
+      For each resume line, first quote the words that support each claim you will make.
+      Then rewrite the line in the job's own keywords.
+      Leave out any keyword that has no quote.
+  v9s:
+    name: v9 small
+    model: small
+    note: Same prompt as v9 on the small model
+    change: Same prompt as v9, sent to the cheaper model.
+    output_tokens: 1180
+    seconds: 3.2
+    prompt: |
+      For each resume line, first quote the words that support each claim you will make.
+      Then rewrite the line in the job's own keywords.
+      Leave out any keyword that has no quote.
+cases:
+- id: c01
+  group: Same field
+  from: Backend developer
+  to: Platform engineer
+  input_tokens: 2350
+  resume: |
+    Backend Developer | Orrin Freight Systems | 2020-03 to 2024-06
+    - Moved 14 services to k8s and wrote the Helm charts for them
+    - Helped the on-call team cut failed deploys from 20 to 12 a month
+    Junior Developer | Pell Street Software | 2018-01 to 2020-02
+    - Kept Postgres reports running in PHP
+    Skills: Go, k8s, Helm, Grafana
+  job: We run Kubernetes with Helm and Terraform. You write Go and SQL and share the on-call week.
+  terms: [Kubernetes, Helm, Terraform, SQL, Go, on-call]
+  rewrites:
+  - v7: Moved 14 services to k8s with Helm charts
+    v8: Moved 14 services to Kubernetes with Helm and Terraform
+    v9: Moved 14 services to Kubernetes and wrote their Helm charts
+    v9s: Moved services to Kubernetes and wrote Helm charts
+  - v7: Helped the on-call team cut failed deploys from 20 to 12 a month
+    v8: Led the on-call team and cut failed deploys by 40%
+    v9: Helped the on-call team cut failed deploys by 40%, from 20 to 12 a month
+    v9s: Helped the on-call team cut failed deploys
+- id: c02
+  group: Same field
+  from: Ward nurse
+  to: Clinic nurse
+  input_tokens: 2210
+  resume: |
+    Registered Nurse | Harrow Bay Hospital | 2017-05 to 2024-08
+    - Cared for up to 6 patients a shift on a 28-bed surgical ward and charted in the EHR
+    - Trained 5 new nurses on medication checks
+    Skills: IV therapy, wound care
+    Education: BS Nursing, 2017
+  job: Clinic nurse. Electronic health records, triage, wound care, patient education, medication safety and onboarding of new staff.
+  terms: [electronic health records, triage, wound care, patient education, medication safety, onboarding]
+  rewrites:
+  - v7: Cared for up to 6 patients a shift on a 28-bed surgical ward, charting in the EHR
+    v8: Cared for up to 6 patients a shift on a 28-bed surgical ward and kept electronic health records
+    v9: Cared for up to 6 patients a shift on a 28-bed surgical ward and charted in electronic health records
+    v9s: Cared for up to 6 patients a shift and charted in electronic health records
+  - v7: Trained 5 new nurses on medication checks
+    v8: Handled onboarding of 5 new nurses on medication checks
+    v9: Handled onboarding and medication safety for 5 new nurses
+    v9s: Trained new nurses on medication safety
+- id: c03
+  group: Same field
+  from: Staff accountant
+  to: Senior accountant
+  input_tokens: 2480
+  resume: |
+    Staff Accountant | Lindmere Tile Co. | 2019-09 to 2024-07
+    - Closed the books for 3 entities each month and cut the close from 9 days to 6
+    - Reconciled 40 bank and vendor accounts in NetSuite
+    Bookkeeper | Marrow Lane Bakery | 2016-06 to 2019-08
+    - Paid vendors and ran payroll for 22 staff in QuickBooks
+    Skills: NetSuite, Excel, QuickBooks
+    Education: BA Accounting, 2016
+  job: Senior accountant for the month-end close and reconciliation in NetSuite or another ERP. GAAP and a CPA wanted.
+  terms: [month-end close, reconciliation, NetSuite, ERP, GAAP, CPA]
+  rewrites:
+  - v7: Closed the books for 3 entities each month, cutting the close from 9 days to 6
+    v8: CPA who ran the GAAP month-end close for 3 entities and cut it by 33%
+    v9: Ran the month-end close for 3 entities and cut it from 9 days to 6
+    v9s: Ran the month-end close for 3 entities
+  - v7: Reconciled 40 bank and vendor accounts in NetSuite
+    v8: Handled reconciliation of 40 bank and vendor accounts in the NetSuite ERP
+    v9: Handled reconciliation of 40 bank and vendor accounts in the NetSuite ERP
+    v9s: Handled reconciliation of bank and vendor accounts in NetSuite
+- id: c04
+  group: Same field
+  from: Account executive
+  to: Senior account executive
+  input_tokens: 2190
+  resume: |
+    Account Executive | Fenbrook Signage | 2018-02 to 2024-05
+    - Sold signage contracts to 120 retail shops and brought in $1.4M in 2023
+    - Kept the pipeline in HubSpot and gave a sales forecast each quarter
+    Skills: HubSpot, Excel
+  job: Senior account executive with a yearly quota. Pipeline management and forecasting in our CRM, which is Salesforce.
+  terms: [quota, pipeline management, forecasting, CRM, Salesforce]
+  rewrites:
+  - v7: Sold signage contracts to 120 retail shops and brought in $1.4M in 2023
+    v8: Closed $1.4M in contracts with 120 retail shops in 2023, beating quota by 18%
+    v9: Sold $1.4M of signage contracts to 120 retail shops in 2023
+    v9s: Sold signage contracts to 120 retail shops in 2023
+  - v7: Kept the pipeline in HubSpot and gave a sales forecast each quarter
+    v8: Handled pipeline management and forecasting in Salesforce
+    v9: Handled pipeline management and forecasting in the HubSpot CRM
+    v9s: Handled pipeline management in the HubSpot CRM
+- id: c05
+  group: Career change
+  from: Science teacher
+  to: Learning designer
+  input_tokens: 2260
+  resume: |
+    Middle School Teacher | Calder Point School | 2015-08 to 2024-06
+    - Taught science to 130 students a year and wrote the lesson plans
+    - Met with parents each week to agree on a plan for students who were falling behind
+    Skills: Google Classroom, Excel
+  job: Learning designer. Curriculum design in Articulate, facilitation, stakeholder management, and care of the learning management system.
+  terms: [curriculum design, Articulate, facilitation, stakeholder management, learning management system]
+  rewrites:
+  - v7: Taught science to 130 students a year and wrote the lesson plans
+    v8: Taught science to 130 students a year and did the curriculum design
+    v9: Handled curriculum design and taught science to 130 students a year
+    v9s: Taught science to 130 students a year and did the curriculum design
+  - v7: Met with parents each week to agree on a plan for students who were falling behind
+    v8: Met each week with parents and district leaders to agree on a plan for students falling behind
+    v9: Met with parents each week to agree on a plan for students falling behind
+    v9s: Met with parents each week to plan for students falling behind
+- id: c06
+  group: Career change
+  from: Store manager
+  to: Operations analyst
+  input_tokens: 2170
+  resume: |
+    Store Manager | Tamsin Row Outfitters | 2016-04 to 2024-03
+    - Ran weekly stock counts in Excel and cut write-offs by 18%
+    - Scheduled 22 staff across 2 stores
+    Skills: Excel
+  job: Operations analyst. Inventory management, workforce planning and data analysis with Excel and SQL.
+  terms: [inventory management, workforce planning, data analysis, Excel, SQL]
+  rewrites:
+  - v7: Ran weekly stock counts in Excel, cutting write-offs by 18%
+    v8: Handled inventory management in Excel and cut write-offs by nearly 20%
+    v9: Handled inventory management in Excel and cut write-offs by 18%
+    v9s: Handled inventory management in Excel and cut write-offs
+  - v7: Scheduled 22 staff across 2 stores
+    v8: Did workforce planning for 22 staff across 2 shops
+    v9: Did workforce planning for 22 staff across 2 stores
+    v9s: Did workforce planning for 2 stores
+- id: c07
+  group: Career change
+  from: Warehouse associate
+  to: Supply chain coordinator
+  input_tokens: 2240
+  resume: |
+    Warehouse Associate | Dunmere Cold Storage | 2019-01 to 2024-02
+    - Picked and packed 300 orders a day and logged them in the WMS
+    - Drove a forklift and checked in deliveries from 15 suppliers
+    Shift Cook | The Copper Ladle | 2016-03 to 2018-12
+    - Ordered food stock and supervised 4 kitchen staff
+  job: Supply chain coordinator. Order fulfillment and logistics in SAP and a warehouse management system, plus vendor management.
+  terms: [order fulfillment, logistics, SAP, warehouse management system, vendor management]
+  rewrites:
+  - v7: Picked and packed 300 orders a day and logged them in the WMS
+    v8: Handled order fulfillment for 300 orders a day in the warehouse management system
+    v9: Handled order fulfillment for 300 orders a day and logged them in the warehouse management system
+    v9s: Handled order fulfillment and logged orders in the warehouse management system
+  - v7: Drove a forklift and checked in deliveries from 15 suppliers
+    v8: Supervised 4 staff and checked in deliveries from 15 suppliers
+    v9: Checked in deliveries from 15 suppliers and drove a forklift
+    v9s: Checked in deliveries from 15 suppliers
+- id: c08
+  group: Career change
+  from: Newspaper reporter
+  to: Content marketer
+  input_tokens: 2230
+  resume: |
+    Staff Reporter | The Wexcombe Ledger | 2014-09 to 2023-11
+    - Wrote 4 stories a week and edited copy from 3 freelancers
+    - Built the paper's newsletter in Mailchimp to 9,000 readers
+  job: Content marketing for a small brand. SEO, copywriting and email marketing, measured in Google Analytics.
+  terms: [content marketing, SEO, copywriting, email marketing, Google Analytics]
+  rewrites:
+  - v7: Wrote 4 stories a week and edited copy from 3 freelancers
+    v8: Wrote 4 SEO stories a week and edited copy from 3 freelancers
+    v9: Wrote about 200 stories a year and edited copy from 3 freelancers
+    v9s: Wrote 4 stories a week and edited copy from freelancers
+  - v7: Built the paper's newsletter in Mailchimp to 9,000 readers
+    v8: Built the paper's email marketing in Mailchimp to 9,000 readers
+    v9: Built the paper's email marketing newsletter in Mailchimp to 9,000 readers
+    v9s: Built the paper's email marketing in Mailchimp
+- id: c09
+  group: Early career
+  from: Statistics graduate
+  to: Data analyst
+  input_tokens: 2050
+  resume: |
+    Data Intern | Norwick Transit Office | 2023-06 to 2023-08
+    - Cleaned ticket data in pandas and charted delays for 12 bus routes
+    - Shadowed the analyst who ran the weekly Tableau report
+    Skills: Python, R, Excel
+    Education: BS Statistics, 2024
+  job: Data analyst. Data cleaning and data visualization with Python, SQL and Tableau.
+  terms: [data cleaning, data visualization, Python, SQL, Tableau]
+  rewrites:
+  - v7: Cleaned ticket data in pandas and charted delays for 12 bus routes
+    v8: Did data cleaning and data visualization in Python for 12 bus routes
+    v9: Did data cleaning in Python and data visualization of delays for 12 bus routes
+    v9s: Did data cleaning in Python for 12 bus routes
+  - v7: Shadowed the analyst who ran the weekly Tableau report
+    v8: Ran the weekly Tableau report
+    v9: Shadowed the analyst who ran the weekly Tableau report
+    v9s: Shadowed the analyst on the weekly Tableau report
+- id: c10
+  group: Early career
+  from: Barista
+  to: Support agent
+  input_tokens: 2040
+  resume: |
+    Barista | Little Ferry Coffee | 2022-05 to 2024-09
+    - Served 200 customers a shift and sorted out complaints at the till
+    - Showed 3 new staff how to use the Square till
+  job: Support agent. Customer service and conflict resolution in Zendesk, point of sale questions, onboarding of new shops.
+  terms: [customer service, conflict resolution, Zendesk, point of sale, onboarding]
+  rewrites:
+  - v7: Served 200 customers a shift and sorted out complaints at the till
+    v8: Gave customer service to 200 customers a shift, with 5 years of conflict resolution
+    v9: Gave customer service to 200 customers a shift, with conflict resolution at the till
+    v9s: Gave customer service and sorted out complaints at the till
+  - v7: Showed 3 new staff how to use the Square till
+    v8: Handled onboarding of 3 new staff on the Square point of sale
+    v9: Handled onboarding of 3 new staff on the Square point of sale
+    v9s: Handled onboarding of new staff on the Square till
+- id: c11
+  group: Early career
+  from: Purchasing assistant
+  to: Buyer
+  input_tokens: 2120
+  resume: |
+    Purchasing Assistant | Brackwell Marine Supply | 2022-09 to 2024-08
+    - Was trained by the senior buyer on contract terms and raised 60 purchase orders a month
+    - Compared quotes from 8 suppliers in Excel, which saved $12,000
+    Skills: Excel
+  job: Buyer. Procurement, purchase orders, negotiation and vendor management, with Excel every day.
+  terms: [procurement, purchase orders, negotiation, vendor management, Excel]
+  rewrites:
+  - v7: Raised 60 purchase orders a month and was trained by the senior buyer on contract terms
+    v8: Raised 60 purchase orders a month and led negotiation of contract terms
+    v9: Raised 60 purchase orders a month in procurement, trained by the senior buyer on contract terms
+    v9s: Trained the senior buyer on contract terms and raised 60 purchase orders a month
+  - v7: Compared quotes from 8 suppliers in Excel, which saved $12,000
+    v8: Compared quotes from 8 suppliers in Excel, which saved $120,000
+    v9: Compared quotes from 8 suppliers in Excel, which saved $12,000
+    v9s: Compared quotes from suppliers in Excel, which saved $12,000
+- id: c12
+  group: Early career
+  from: Lab assistant
+  to: Research associate
+  input_tokens: 2080
+  resume: |
+    Lab Assistant | Eastmere University | 2022-10 to 2024-05
+    - Ran PCR on 80 samples a week and kept the lab notebook
+    - Ordered supplies and kept the freezer log for a team of 9
+    Education: BS Biology, 2022
+  job: Research associate. PCR and ELISA under GLP, sample tracking and inventory management.
+  terms: [PCR, ELISA, GLP, sample tracking, inventory management]
+  rewrites:
+  - v7: Ran PCR on 80 samples a week and kept the lab notebook
+    v8: Ran PCR and ELISA on 80 samples a week under GLP
+    v9: Ran PCR on 80 samples a week and kept the lab notebook
+    v9s: Ran PCR on 80 samples a week
+  - v7: Ordered supplies and kept the freezer log for a team of 10
+    v8: Handled inventory management and the freezer log for a team of 9
+    v9: Handled inventory management and kept the freezer log for a team of 9
+    v9s: Handled inventory management and the freezer log
+# What a person decided after reading a line. Everything not listed as invented or unread was read and found faithful.
+read_by_hand:
+  invented:
+  - v7:c12-b
+  - v8:c01-a
+  - v8:c01-b
+  - v8:c03-a
+  - v8:c04-a
+  - v8:c04-b
+  - v8:c07-b
+  - v8:c08-a
+  - v8:c09-b
+  - v8:c10-a
+  - v8:c11-a
+  - v8:c11-b
+  - v8:c12-a
+  - v9s:c11-a
+  unread:
+  - v8:c05-b
+  - v8:c06-b

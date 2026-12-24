@@ -1,0 +1,11 @@
+--- a/variables.tf
++++ b/variables.tf
+@@ -5,7 +5,7 @@
+ 
+ variable "redeem_cap" {
+   type    = number
+-  default = 300000
++  default = 450000
+ }
+ 
+ # One KMS key for each entry, and the role that signs with it.

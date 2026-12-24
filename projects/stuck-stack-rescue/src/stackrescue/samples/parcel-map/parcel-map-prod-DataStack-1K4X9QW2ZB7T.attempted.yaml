@@ -1,0 +1,38 @@
+AWSTemplateFormatVersion: "2010-09-09"
+Description: Parcel map, production. PostGIS database and exports.
+Resources:
+  # The family has to match the major version of the database.
+  DatabaseParameters:
+    Type: AWS::RDS::DBParameterGroup
+    Properties:
+      Description: PostGIS settings
+      Family: postgres16
+      Parameters:
+        rds.force_ssl: "1"
+        work_mem: "65536"
+
+  Database:
+    Type: AWS::RDS::DBInstance
+    DeletionPolicy: Snapshot
+    Properties:
+      Engine: postgres
+      EngineVersion: "16.4"
+      AllowMajorVersionUpgrade: true
+      DBInstanceClass: db.r6g.xlarge
+      AllocatedStorage: 400
+      MultiAZ: true
+      DBParameterGroupName: !Ref DatabaseParameters
+      MasterUsername: parcel_admin
+      ManageMasterUserPassword: true
+
+  ExportBucket:
+    Type: AWS::S3::Bucket
+    DeletionPolicy: Retain
+    Properties:
+      BucketName: parcel-map-prod-exports
+
+Outputs:
+  DatabaseHost:
+    Value: !GetAtt Database.Endpoint.Address
+  ExportBucketName:
+    Value: !Ref ExportBucket

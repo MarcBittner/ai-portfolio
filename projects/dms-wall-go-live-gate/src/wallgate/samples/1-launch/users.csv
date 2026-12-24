@@ -1,0 +1,14 @@
+user_id,name,employee_id,sso_id,status
+nrowe,Nadia Rowe,e100,nrowe@haldenpryce.example,active
+tokafor,Tobias Okafor,e101,tokafor@haldenpryce.example,active
+jlind,Jonas Lind,e102,jlind@haldenpryce.example,active
+pmehta,Priya Mehta,e103,pmehta@halden.example,active
+csantoro,Carla Santoro,e104,csantoro@haldenpryce.example,active
+dweiss,Daniel Weiss,e105,dweiss@haldenpryce.example,active
+hbrandt,Helene Brandt,e106,hbrandt@haldenpryce.example,active
+omarsh,Owen Marsh,e107,omarsh@haldenpryce.example,active
+lferreira,Lucia Ferreira,e108,lferreira@haldenpryce.example,active
+ktanaka,Kenji Tanaka,e109,ktanaka@haldenpryce.example,active
+rabbott,Ruth Abbott,e110,rabbott@haldenpryce.example,active
+svoss,Simon Voss,e111,svoss@halden.example,active
+svc-library,Library connector,,,active

@@ -1,0 +1,52 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Workflow
+metadata:
+  name: cli-release
+  annotations:
+    ci.dev/about: Releases the developer CLI as a GoReleaser binary, a Debian package and a Python wheel.
+spec:
+  entrypoint: release
+  templates:
+    - name: release
+      dag:
+        tasks:
+          - {name: checkout, template: checkout}
+          - {name: test, template: test, dependencies: [checkout]}
+          - {name: goreleaser, template: goreleaser, dependencies: [test]}
+          - {name: debian-package, template: debian, dependencies: [goreleaser]}
+          - {name: python-wheel, template: wheel, dependencies: [debian-package]}
+          - {name: approve-release, template: approval, dependencies: [debian-package, python-wheel]}
+          - {name: publish-packages, template: publish, dependencies: [approve-release]}
+    - name: checkout
+      activeDeadlineSeconds: 120
+      container: {image: "alpine/git:2.45.2"}
+      metadata: {annotations: {ci.dev/seconds: "20"}}
+    - name: test
+      activeDeadlineSeconds: 900
+      retryStrategy: {limit: "1"}
+      container: {image: "golang:1.24.0"}
+      metadata: {annotations: {ci.dev/seconds: "230"}}
+    - name: goreleaser
+      activeDeadlineSeconds: 900
+      container: {image: "goreleaser/goreleaser:v2.4.8"}
+      metadata: {annotations: {ci.dev/seconds: "300"}}
+    - name: debian
+      activeDeadlineSeconds: 600
+      container: {image: "debian:12.8"}
+      metadata: {annotations: {ci.dev/seconds: "150"}}
+    - name: wheel
+      activeDeadlineSeconds: 600
+      container: {image: "python:3.12.7"}
+      metadata:
+        annotations:
+          ci.dev/seconds: "170"
+          ci.dev/fix: Build the wheel beside the Debian package
+          ci.dev/fix-drop: debian-package
+          ci.dev/fix-add: goreleaser
+    - name: approval
+      suspend: {}
+    - name: publish
+      activeDeadlineSeconds: 600
+      retryStrategy: {limit: "3"}
+      container: {image: "python:3.12.7"}
+      metadata: {annotations: {ci.dev/seconds: "60"}}

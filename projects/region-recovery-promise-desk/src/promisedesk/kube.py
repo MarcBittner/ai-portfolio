@@ -55,6 +55,9 @@ class Workload:
     hidden_values: list[tuple[str, str]] = field(default_factory=list)
     secrets: set[str] = field(default_factory=set)
     unknown_secrets: set[str] = field(default_factory=set)
+    missing_configs: list[str] = field(default_factory=list)
+    secret_settings: list[str] = field(default_factory=list)  # secrets read whole, so their keys are not known
+    unknown_calls: list[str] = field(default_factory=list)
     volumes: list[str] = field(default_factory=list)
     hosts: set[str] = field(default_factory=set)
     calls: set[str] = field(default_factory=set)
@@ -148,8 +151,11 @@ def _fill(work: Workload, objects: dict) -> None:
         for source in _list(container.get("envFrom")):
             if _get(source, "secretRef", "name"):
                 used.append(source["secretRef"]["name"])
+                work.secret_settings.append(str(source["secretRef"]["name"]))
             config = _get(source, "configMapRef", "name")
             data = _get(objects.get(("ConfigMap", space, config), {}), "data")
+            if config and ("ConfigMap", space, config) not in objects:
+                work.missing_configs.append(str(config))
             if config:
                 work.objects.add(f"ConfigMap/{config}")
             work.values += [(str(k), str(v)) for k, v in (data if isinstance(data, dict) else {}).items()]
@@ -210,6 +216,9 @@ def _calls(work: Workload, services: dict[tuple[str, str], str]) -> set[str]:
             target = services.get((space, name))
             if target and target != work.name:
                 found.add(target)
+            inside = re.fullmatch(r"[a-z0-9-]+\.[a-z0-9-]+\.svc(\.cluster\.local)?\.?", host)
+            if inside and not target and host not in work.unknown_calls and not host.startswith("kubernetes.default."):
+                work.unknown_calls.append(host)
     return found
 
 

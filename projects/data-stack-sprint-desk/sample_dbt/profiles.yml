@@ -1,0 +1,7 @@
+northlane:
+  target: prod
+  outputs:
+    prod:
+      type: duckdb
+      path: analytics.duckdb
+      schema: analytics

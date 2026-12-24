@@ -1,0 +1,6316 @@
+apiVersion: v1
+items:
+- apiVersion: v1
+  kind: Node
+  metadata:
+    annotations:
+      node.alpha.kubernetes.io/ttl: "0"
+    creationTimestamp: "2026-12-24T09:46:24Z"
+    labels:
+      beta.kubernetes.io/arch: amd64
+      beta.kubernetes.io/os: linux
+      kubernetes.io/arch: amd64
+      kubernetes.io/hostname: cmp-1
+      kubernetes.io/os: linux
+      node-role.kubernetes.io/compute: ""
+      topology.kubernetes.io/zone: rack-a
+    name: cmp-1
+    resourceVersion: "488"
+    uid: 5eaa3c55-1aee-4b3e-80f4-d4ccb78f99a1
+  spec:
+    taints:
+    - effect: NoSchedule
+      key: dedicated
+      value: compute
+  status:
+    allocatable:
+      cpu: "16"
+      ephemeral-storage: 200Gi
+      memory: 62Gi
+      pods: "110"
+    capacity:
+      cpu: "16"
+      ephemeral-storage: 200Gi
+      memory: 62Gi
+      pods: "110"
+    conditions:
+    - lastHeartbeatTime: "2026-12-24T09:46:25Z"
+      lastTransitionTime: "2026-12-24T09:46:25Z"
+      message: kubelet is posting ready status
+      reason: KubeletReady
+      status: "True"
+      type: Ready
+    daemonEndpoints:
+      kubeletEndpoint:
+        Port: 0
+    nodeInfo:
+      architecture: ""
+      bootID: ""
+      containerRuntimeVersion: ""
+      kernelVersion: ""
+      kubeProxyVersion: ""
+      kubeletVersion: ""
+      machineID: ""
+      operatingSystem: ""
+      osImage: ""
+      systemUUID: ""
+- apiVersion: v1
+  kind: Node
+  metadata:
+    annotations:
+      node.alpha.kubernetes.io/ttl: "0"
+    creationTimestamp: "2026-12-24T09:46:24Z"
+    labels:
+      beta.kubernetes.io/arch: amd64
+      beta.kubernetes.io/os: linux
+      kubernetes.io/arch: amd64
+      kubernetes.io/hostname: cmp-2
+      kubernetes.io/os: linux
+      node-role.kubernetes.io/compute: ""
+      topology.kubernetes.io/zone: rack-b
+    name: cmp-2
+    resourceVersion: "493"
+    uid: ab4a1074-e9d0-4a9a-bc90-651ab7f42560
+  spec:
+    taints:
+    - effect: NoSchedule
+      key: dedicated
+      value: compute
+  status:
+    allocatable:
+      cpu: "16"
+      ephemeral-storage: 200Gi
+      memory: 62Gi
+      pods: "110"
+    capacity:
+      cpu: "16"
+      ephemeral-storage: 200Gi
+      memory: 62Gi
+      pods: "110"
+    conditions:
+    - lastHeartbeatTime: "2026-12-24T09:46:25Z"
+      lastTransitionTime: "2026-12-24T09:46:25Z"
+      message: kubelet is posting ready status
+      reason: KubeletReady
+      status: "True"
+      type: Ready
+    daemonEndpoints:
+      kubeletEndpoint:
+        Port: 0
+    nodeInfo:
+      architecture: ""
+      bootID: ""
+      containerRuntimeVersion: ""
+      kernelVersion: ""
+      kubeProxyVersion: ""
+      kubeletVersion: ""
+      machineID: ""
+      operatingSystem: ""
+      osImage: ""
+      systemUUID: ""
+- apiVersion: v1
+  kind: Node
+  metadata:
+    annotations:
+      node.alpha.kubernetes.io/ttl: "0"
+    creationTimestamp: "2026-12-24T09:46:24Z"
+    labels:
+      beta.kubernetes.io/arch: amd64
+      beta.kubernetes.io/os: linux
+      kubernetes.io/arch: amd64
+      kubernetes.io/hostname: cp-1
+      kubernetes.io/os: linux
+      node-role.kubernetes.io/control-plane: ""
+      topology.kubernetes.io/zone: rack-a
+    name: cp-1
+    resourceVersion: "502"
+    uid: eee04aa4-a7fa-405c-88bb-7fab321602c9
+  spec:
+    taints:
+    - effect: NoSchedule
+      key: node-role.kubernetes.io/control-plane
+  status:
+    allocatable:
+      cpu: "16"
+      ephemeral-storage: 200Gi
+      memory: 16Gi
+      pods: "110"
+    capacity:
+      cpu: "16"
+      ephemeral-storage: 200Gi
+      memory: 16Gi
+      pods: "110"
+    conditions:
+    - lastHeartbeatTime: "2026-12-24T09:46:25Z"
+      lastTransitionTime: "2026-12-24T09:46:25Z"
+      message: kubelet is posting ready status
+      reason: KubeletReady
+      status: "True"
+      type: Ready
+    daemonEndpoints:
+      kubeletEndpoint:
+        Port: 0
+    nodeInfo:
+      architecture: ""
+      bootID: ""
+      containerRuntimeVersion: ""
+      kernelVersion: ""
+      kubeProxyVersion: ""
+      kubeletVersion: ""
+      machineID: ""
+      operatingSystem: ""
+      osImage: ""
+      systemUUID: ""
+- apiVersion: v1
+  kind: Node
+  metadata:
+    annotations:
+      node.alpha.kubernetes.io/ttl: "0"
+    creationTimestamp: "2026-12-24T09:46:24Z"
+    labels:
+      beta.kubernetes.io/arch: amd64
+      beta.kubernetes.io/os: linux
+      kubernetes.io/arch: amd64
+      kubernetes.io/hostname: cp-2
+      kubernetes.io/os: linux
+      node-role.kubernetes.io/control-plane: ""
+      topology.kubernetes.io/zone: rack-b
+    name: cp-2
+    resourceVersion: "442"
+    uid: 4a5f0a1e-71ff-4e7b-8d7a-4fe3239f0557
+  spec:
+    taints:
+    - effect: NoSchedule
+      key: node-role.kubernetes.io/control-plane
+  status:
+    allocatable:
+      cpu: "16"
+      ephemeral-storage: 200Gi
+      memory: 16Gi
+      pods: "110"
+    capacity:
+      cpu: "16"
+      ephemeral-storage: 200Gi
+      memory: 16Gi
+      pods: "110"
+    conditions:
+    - lastHeartbeatTime: "2026-12-24T09:46:25Z"
+      lastTransitionTime: "2026-12-24T09:46:25Z"
+      message: kubelet is posting ready status
+      reason: KubeletReady
+      status: "True"
+      type: Ready
+    daemonEndpoints:
+      kubeletEndpoint:
+        Port: 0
+    nodeInfo:
+      architecture: ""
+      bootID: ""
+      containerRuntimeVersion: ""
+      kernelVersion: ""
+      kubeProxyVersion: ""
+      kubeletVersion: ""
+      machineID: ""
+      operatingSystem: ""
+      osImage: ""
+      systemUUID: ""
+- apiVersion: v1
+  kind: Node
+  metadata:
+    annotations:
+      node.alpha.kubernetes.io/ttl: "0"
+    creationTimestamp: "2026-12-24T09:46:24Z"
+    labels:
+      beta.kubernetes.io/arch: amd64
+      beta.kubernetes.io/os: linux
+      kubernetes.io/arch: amd64
+      kubernetes.io/hostname: cp-3
+      kubernetes.io/os: linux
+      node-role.kubernetes.io/control-plane: ""
+      topology.kubernetes.io/zone: rack-c
+    name: cp-3
+    resourceVersion: "462"
+    uid: 02eb0ee6-d645-4d6a-8703-757839ea615f
+  spec:
+    taints:
+    - effect: NoSchedule
+      key: node-role.kubernetes.io/control-plane
+  status:
+    allocatable:
+      cpu: "16"
+      ephemeral-storage: 200Gi
+      memory: 16Gi
+      pods: "110"
+    capacity:
+      cpu: "16"
+      ephemeral-storage: 200Gi
+      memory: 16Gi
+      pods: "110"
+    conditions:
+    - lastHeartbeatTime: "2026-12-24T09:46:25Z"
+      lastTransitionTime: "2026-12-24T09:46:25Z"
+      message: kubelet is posting ready status
+      reason: KubeletReady
+      status: "True"
+      type: Ready
+    daemonEndpoints:
+      kubeletEndpoint:
+        Port: 0
+    nodeInfo:
+      architecture: ""
+      bootID: ""
+      containerRuntimeVersion: ""
+      kernelVersion: ""
+      kubeProxyVersion: ""
+      kubeletVersion: ""
+      machineID: ""
+      operatingSystem: ""
+      osImage: ""
+      systemUUID: ""
+- apiVersion: v1
+  kind: Node
+  metadata:
+    annotations:
+      node.alpha.kubernetes.io/ttl: "0"
+    creationTimestamp: "2026-12-24T09:46:24Z"
+    labels:
+      beta.kubernetes.io/arch: amd64
+      beta.kubernetes.io/os: linux
+      kubernetes.io/arch: amd64
+      kubernetes.io/hostname: wrk-1
+      kubernetes.io/os: linux
+      node-role.kubernetes.io/worker: ""
+      topology.kubernetes.io/zone: rack-a
+    name: wrk-1
+    resourceVersion: "464"
+    uid: bb717171-1934-4aaa-8b02-6af139c4e021
+  spec: {}
+  status:
+    allocatable:
+      cpu: "16"
+      ephemeral-storage: 200Gi
+      memory: 62Gi
+      pods: "110"
+    capacity:
+      cpu: "16"
+      ephemeral-storage: 200Gi
+      memory: 62Gi
+      pods: "110"
+    conditions:
+    - lastHeartbeatTime: "2026-12-24T09:46:25Z"
+      lastTransitionTime: "2026-12-24T09:46:25Z"
+      message: kubelet is posting ready status
+      reason: KubeletReady
+      status: "True"
+      type: Ready
+    daemonEndpoints:
+      kubeletEndpoint:
+        Port: 0
+    nodeInfo:
+      architecture: ""
+      bootID: ""
+      containerRuntimeVersion: ""
+      kernelVersion: ""
+      kubeProxyVersion: ""
+      kubeletVersion: ""
+      machineID: ""
+      operatingSystem: ""
+      osImage: ""
+      systemUUID: ""
+- apiVersion: v1
+  kind: Node
+  metadata:
+    annotations:
+      node.alpha.kubernetes.io/ttl: "0"
+    creationTimestamp: "2026-12-24T09:46:24Z"
+    labels:
+      beta.kubernetes.io/arch: amd64
+      beta.kubernetes.io/os: linux
+      kubernetes.io/arch: amd64
+      kubernetes.io/hostname: wrk-2
+      kubernetes.io/os: linux
+      node-role.kubernetes.io/worker: ""
+      topology.kubernetes.io/zone: rack-b
+    name: wrk-2
+    resourceVersion: "478"
+    uid: 6220004b-31d2-4658-8de1-7eb169dbdbdb
+  spec: {}
+  status:
+    allocatable:
+      cpu: "16"
+      ephemeral-storage: 200Gi
+      memory: 62Gi
+      pods: "110"
+    capacity:
+      cpu: "16"
+      ephemeral-storage: 200Gi
+      memory: 62Gi
+      pods: "110"
+    conditions:
+    - lastHeartbeatTime: "2026-12-24T09:46:25Z"
+      lastTransitionTime: "2026-12-24T09:46:25Z"
+      message: kubelet is posting ready status
+      reason: KubeletReady
+      status: "True"
+      type: Ready
+    daemonEndpoints:
+      kubeletEndpoint:
+        Port: 0
+    nodeInfo:
+      architecture: ""
+      bootID: ""
+      containerRuntimeVersion: ""
+      kernelVersion: ""
+      kubeProxyVersion: ""
+      kubeletVersion: ""
+      machineID: ""
+      operatingSystem: ""
+      osImage: ""
+      systemUUID: ""
+- apiVersion: v1
+  kind: Node
+  metadata:
+    annotations:
+      node.alpha.kubernetes.io/ttl: "0"
+    creationTimestamp: "2026-12-24T09:46:24Z"
+    labels:
+      beta.kubernetes.io/arch: amd64
+      beta.kubernetes.io/os: linux
+      kubernetes.io/arch: amd64
+      kubernetes.io/hostname: wrk-3
+      kubernetes.io/os: linux
+      node-role.kubernetes.io/worker: ""
+      topology.kubernetes.io/zone: rack-c
+    name: wrk-3
+    resourceVersion: "527"
+    uid: e8bce0a7-9235-4ebd-b5cd-38ab048ada6b
+  spec: {}
+  status:
+    allocatable:
+      cpu: "16"
+      ephemeral-storage: 200Gi
+      memory: 62Gi
+      pods: "110"
+    capacity:
+      cpu: "16"
+      ephemeral-storage: 200Gi
+      memory: 62Gi
+      pods: "110"
+    conditions:
+    - lastHeartbeatTime: "2026-12-24T09:46:25Z"
+      lastTransitionTime: "2026-12-24T09:46:25Z"
+      message: kubelet is posting ready status
+      reason: KubeletReady
+      status: "True"
+      type: Ready
+    daemonEndpoints:
+      kubeletEndpoint:
+        Port: 0
+    nodeInfo:
+      architecture: ""
+      bootID: ""
+      containerRuntimeVersion: ""
+      kernelVersion: ""
+      kubeProxyVersion: ""
+      kubeletVersion: ""
+      machineID: ""
+      operatingSystem: ""
+      osImage: ""
+      systemUUID: ""
+- apiVersion: v1
+  kind: Pod
+  metadata:
+    creationTimestamp: "2026-12-24T09:46:25Z"
+    generateName: load-forecast-7d4ccd4fbc-
+    generation: 1
+    labels:
+      app: load-forecast
+      pod-template-hash: 7d4ccd4fbc
+      topology.kubernetes.io/zone: rack-b
+    name: load-forecast-7d4ccd4fbc-dfmhf
+    namespace: adms
+    ownerReferences:
+    - apiVersion: apps/v1
+      blockOwnerDeletion: true
+      controller: true
+      kind: ReplicaSet
+      name: load-forecast-7d4ccd4fbc
+      uid: c3ef11a3-53d9-4c66-b4ed-b72abfece5a1
+    resourceVersion: "565"
+    uid: 58915fc2-be3b-4f13-bffe-a1ab028e0d9f
+  spec:
+    containers:
+    - image: registry.site.example/load-forecast:4.2.1
+      imagePullPolicy: IfNotPresent
+      name: load-forecast
+      resources:
+        requests:
+          cpu: "2"
+          memory: 6Gi
+      terminationMessagePath: /dev/termination-log
+      terminationMessagePolicy: File
+    dnsPolicy: ClusterFirst
+    enableServiceLinks: true
+    nodeName: wrk-2
+    preemptionPolicy: PreemptLowerPriority
+    priority: 0
+    restartPolicy: Always
+    schedulerName: default-scheduler
+    securityContext: {}
+    terminationGracePeriodSeconds: 30
+    tolerations:
+    - effect: NoExecute
+      key: node.kubernetes.io/not-ready
+      operator: Exists
+      tolerationSeconds: 300
+    - effect: NoExecute
+      key: node.kubernetes.io/unreachable
+      operator: Exists
+      tolerationSeconds: 300
+  status:
+    conditions:
+    - lastProbeTime: null
+      lastTransitionTime: "2026-12-15T09:46:25Z"
+      status: "True"
+      type: PodScheduled
+    - lastProbeTime: null
+      lastTransitionTime: "2026-12-15T09:46:25Z"
+      status: "True"
+      type: Initialized
+    - lastProbeTime: null
+      lastTransitionTime: "2026-12-15T09:47:15Z"
+      status: "True"
+      type: ContainersReady
+    - lastProbeTime: null
+      lastTransitionTime: "2026-12-15T09:47:15Z"
+      status: "True"
+      type: Ready
+    containerStatuses:
+    - image: registry.site.example/load-forecast:4.2.1
+      imageID: ""
+      lastState: {}
+      name: load-forecast
+      ready: true
+      restartCount: 0
+      state:
+        running:
+          startedAt: "2026-12-15T09:46:25Z"
+    phase: Running
+    qosClass: Burstable
+    startTime: "2026-12-15T09:46:25Z"
+- apiVersion: v1
+  kind: Pod
+  metadata:
+    creationTimestamp: "2026-12-24T09:46:25Z"
+    generateName: power-flow-65c97695b4-
+    generation: 1
+    labels:
+      app: power-flow
+      pod-template-hash: 65c97695b4
+      topology.kubernetes.io/zone: rack-a
+    name: power-flow-65c97695b4-vdqwx
+    namespace: adms
+    ownerReferences:
+    - apiVersion: apps/v1
+      blockOwnerDeletion: true
+      controller: true
+      kind: ReplicaSet
+      name: power-flow-65c97695b4
+      uid: 7631210a-2848-43d4-8ad4-08ac7b49022f
+    resourceVersion: "566"
+    uid: 93281eba-d0f6-40d2-a9cf-b73568a85ee6
+  spec:
+    containers:
+    - image: registry.site.example/power-flow:4.2.1
+      imagePullPolicy: IfNotPresent
+      name: power-flow
+      resources:
+        requests:
+          cpu: "8"
+          memory: 40Gi
+      terminationMessagePath: /dev/termination-log
+      terminationMessagePolicy: File
+    dnsPolicy: ClusterFirst
+    enableServiceLinks: true
+    nodeName: cmp-1
+    nodeSelector:
+      node-role.kubernetes.io/compute: ""
+    preemptionPolicy: PreemptLowerPriority
+    priority: 0
+    restartPolicy: Always
+    schedulerName: default-scheduler
+    securityContext: {}
+    terminationGracePeriodSeconds: 30
+    tolerations:
+    - effect: NoSchedule
+      key: dedicated
+      operator: Equal
+      value: compute
+    - effect: NoExecute
+      key: node.kubernetes.io/not-ready
+      operator: Exists
+      tolerationSeconds: 300
+    - effect: NoExecute
+      key: node.kubernetes.io/unreachable
+      operator: Exists
+      tolerationSeconds: 300
+  status:
+    conditions:
+    - lastProbeTime: null
+      lastTransitionTime: "2026-12-15T09:46:25Z"
+      status: "True"
+      type: PodScheduled
+    - lastProbeTime: null
+      lastTransitionTime: "2026-12-15T09:46:25Z"
+      status: "True"
+      type: Initialized
+    - lastProbeTime: null
+      lastTransitionTime: "2026-12-15T09:51:25Z"
+      status: "True"
+      type: ContainersReady
+    - lastProbeTime: null
+      lastTransitionTime: "2026-12-15T09:51:25Z"
+      status: "True"
+      type: Ready
+    containerStatuses:
+    - image: registry.site.example/power-flow:4.2.1
+      imageID: ""
+      lastState: {}
+      name: power-flow
+      ready: true
+      restartCount: 0
+      state:
+        running:
+          startedAt: "2026-12-15T09:46:25Z"
+    phase: Running
+    qosClass: Burstable
+    startTime: "2026-12-15T09:46:25Z"
+- apiVersion: v1
+  kind: Pod
+  metadata:
+    creationTimestamp: "2026-12-24T09:46:25Z"
+    generateName: training-simulator-6d5db74c48-
+    generation: 1
+    labels:
+      app: training-simulator
+      pod-template-hash: 6d5db74c48
+      topology.kubernetes.io/zone: rack-b
+    name: training-simulator-6d5db74c48-pjdss
+    namespace: adms
+    ownerReferences:
+    - apiVersion: apps/v1
+      blockOwnerDeletion: true
+      controller: true
+      kind: ReplicaSet
+      name: training-simulator-6d5db74c48
+      uid: efe8cac1-d1c2-4cbd-a1a4-53b1ca439557
+    resourceVersion: "568"
+    uid: 8b745c18-2113-4dc9-854f-376047deea16
+  spec:
+    containers:
+    - image: registry.site.example/training-simulator:4.2.1
+      imagePullPolicy: IfNotPresent
+      name: training-simulator
+      resources:
+        requests:
+          cpu: "6"
+          memory: 36Gi
+      terminationMessagePath: /dev/termination-log
+      terminationMessagePolicy: File
+    dnsPolicy: ClusterFirst
+    enableServiceLinks: true
+    nodeName: cmp-2
+    nodeSelector:
+      node-role.kubernetes.io/compute: ""
+    preemptionPolicy: PreemptLowerPriority
+    priority: 0
+    restartPolicy: Always
+    schedulerName: default-scheduler
+    securityContext: {}
+    terminationGracePeriodSeconds: 30
+    tolerations:
+    - effect: NoSchedule
+      key: dedicated
+      operator: Equal
+      value: compute
+    - effect: NoExecute
+      key: node.kubernetes.io/not-ready
+      operator: Exists
+      tolerationSeconds: 300
+    - effect: NoExecute
+      key: node.kubernetes.io/unreachable
+      operator: Exists
+      tolerationSeconds: 300
+  status:
+    conditions:
+    - lastProbeTime: null
+      lastTransitionTime: "2026-12-15T09:46:25Z"
+      status: "True"
+      type: PodScheduled
+    - lastProbeTime: null
+      lastTransitionTime: "2026-12-15T09:46:25Z"
+      status: "True"
+      type: Initialized
+    - lastProbeTime: null
+      lastTransitionTime: "2026-12-15T09:49:45Z"
+      status: "True"
+      type: ContainersReady
+    - lastProbeTime: null
+      lastTransitionTime: "2026-12-15T09:49:45Z"
+      status: "True"
+      type: Ready
+    containerStatuses:
+    - image: registry.site.example/training-simulator:4.2.1
+      imageID: ""
+      lastState: {}
+      name: training-simulator
+      ready: true
+      restartCount: 0
+      state:
+        running:
+          startedAt: "2026-12-15T09:46:25Z"
+    phase: Running
+    qosClass: Burstable
+    startTime: "2026-12-15T09:46:25Z"
+- apiVersion: v1
+  kind: Pod
+  metadata:
+    creationTimestamp: "2026-12-24T09:46:25Z"
+    generateName: coredns-5979dfbc74-
+    generation: 1
+    labels:
+      app: coredns
+      pod-template-hash: 5979dfbc74
+      topology.kubernetes.io/zone: rack-a
+    name: coredns-5979dfbc74-fzd6r
+    namespace: kube-system
+    ownerReferences:
+    - apiVersion: apps/v1
+      blockOwnerDeletion: true
+      controller: true
+      kind: ReplicaSet
+      name: coredns-5979dfbc74
+      uid: a9711703-a060-4006-8def-286be2421bde
+    resourceVersion: "570"
+    uid: c8dea590-1965-4882-9896-d8db57a362ce
+  spec:
+    containers:
+    - image: registry.site.example/coredns:4.2.1
+      imagePullPolicy: IfNotPresent
+      name: coredns
+      resources:
+        requests:
+          cpu: 100m
+          memory: 256Mi
+      terminationMessagePath: /dev/termination-log
+      terminationMessagePolicy: File
+    dnsPolicy: ClusterFirst
+    enableServiceLinks: true
+    nodeName: cp-1
+    nodeSelector:
+      node-role.kubernetes.io/control-plane: ""
+    preemptionPolicy: PreemptLowerPriority
+    priority: 0
+    restartPolicy: Always
+    schedulerName: default-scheduler
+    securityContext: {}
+    terminationGracePeriodSeconds: 30
+    tolerations:
+    - effect: NoSchedule
+      key: node-role.kubernetes.io/control-plane
+      operator: Exists
+    - effect: NoExecute
+      key: node.kubernetes.io/not-ready
+      operator: Exists
+      tolerationSeconds: 300
+    - effect: NoExecute
+      key: node.kubernetes.io/unreachable
+      operator: Exists
+      tolerationSeconds: 300
+  status:
+    conditions:
+    - lastProbeTime: null
+      lastTransitionTime: "2026-12-15T09:46:25Z"
+      status: "True"
+      type: PodScheduled
+    - lastProbeTime: null
+      lastTransitionTime: "2026-12-15T09:46:25Z"
+      status: "True"
+      type: Initialized
+    - lastProbeTime: null
+      lastTransitionTime: "2026-12-15T09:46:35Z"
+      status: "True"
+      type: ContainersReady
+    - lastProbeTime: null
+      lastTransitionTime: "2026-12-15T09:46:35Z"
+      status: "True"
+      type: Ready
+    containerStatuses:
+    - image: registry.site.example/coredns:4.2.1
+      imageID: ""
+      lastState: {}
+      name: coredns
+      ready: true
+      restartCount: 0
+      state:
+        running:
+          startedAt: "2026-12-15T09:46:25Z"
+    phase: Running
+    qosClass: Burstable
+    startTime: "2026-12-15T09:46:25Z"
+- apiVersion: v1
+  kind: Pod
+  metadata:
+    creationTimestamp: "2026-12-24T09:46:25Z"
+    generateName: coredns-5979dfbc74-
+    generation: 1
+    labels:
+      app: coredns
+      pod-template-hash: 5979dfbc74
+      topology.kubernetes.io/zone: rack-b
+    name: coredns-5979dfbc74-ht5zr
+    namespace: kube-system
+    ownerReferences:
+    - apiVersion: apps/v1
+      blockOwnerDeletion: true
+      controller: true
+      kind: ReplicaSet
+      name: coredns-5979dfbc74
+      uid: a9711703-a060-4006-8def-286be2421bde
+    resourceVersion: "571"
+    uid: e4b44cc2-3197-498c-8216-d5c3ccedd9cd
+  spec:
+    containers:
+    - image: registry.site.example/coredns:4.2.1
+      imagePullPolicy: IfNotPresent
+      name: coredns
+      resources:
+        requests:
+          cpu: 100m
+          memory: 256Mi
+      terminationMessagePath: /dev/termination-log
+      terminationMessagePolicy: File
+    dnsPolicy: ClusterFirst
+    enableServiceLinks: true
+    nodeName: cp-2
+    nodeSelector:
+      node-role.kubernetes.io/control-plane: ""
+    preemptionPolicy: PreemptLowerPriority
+    priority: 0
+    restartPolicy: Always
+    schedulerName: default-scheduler
+    securityContext: {}
+    terminationGracePeriodSeconds: 30
+    tolerations:
+    - effect: NoSchedule
+      key: node-role.kubernetes.io/control-plane
+      operator: Exists
+    - effect: NoExecute
+      key: node.kubernetes.io/not-ready
+      operator: Exists
+      tolerationSeconds: 300
+    - effect: NoExecute
+      key: node.kubernetes.io/unreachable
+      operator: Exists
+      tolerationSeconds: 300
+  status:
+    conditions:
+    - lastProbeTime: null
+      lastTransitionTime: "2026-12-15T09:46:25Z"
+      status: "True"
+      type: PodScheduled
+    - lastProbeTime: null
+      lastTransitionTime: "2026-12-15T09:46:25Z"
+      status: "True"
+      type: Initialized
+    - lastProbeTime: null
+      lastTransitionTime: "2026-12-15T09:46:35Z"
+      status: "True"
+      type: ContainersReady
+    - lastProbeTime: null
+      lastTransitionTime: "2026-12-15T09:46:35Z"
+      status: "True"
+      type: Ready
+    containerStatuses:
+    - image: registry.site.example/coredns:4.2.1
+      imageID: ""
+      lastState: {}
+      name: coredns
+      ready: true
+      restartCount: 0
+      state:
+        running:
+          startedAt: "2026-12-15T09:46:25Z"
+    phase: Running
+    qosClass: Burstable
+    startTime: "2026-12-15T09:46:25Z"
+- apiVersion: v1
+  kind: Pod
+  metadata:
+    annotations:
+      kubernetes.io/config.mirror: static
+      kubernetes.io/config.source: file
+    creationTimestamp: "2026-12-24T09:46:24Z"
+    generation: 1
+    labels:
+      component: etcd
+      tier: control-plane
+      topology.kubernetes.io/zone: rack-a
+    name: etcd-cp-1
+    namespace: kube-system
+    resourceVersion: "572"
+    uid: 787cc709-e87a-4b31-89d8-ad54c3975f4c
+  spec:
+    containers:
+    - image: registry.site.example/etcd:3.7.5
+      imagePullPolicy: IfNotPresent
+      name: etcd
+      resources:
+        requests:
+          cpu: 100m
+          memory: 512Mi
+      terminationMessagePath: /dev/termination-log
+      terminationMessagePolicy: File
+    dnsPolicy: ClusterFirst
+    enableServiceLinks: true
+    hostNetwork: true
+    nodeName: cp-1
+    preemptionPolicy: PreemptLowerPriority
+    priority: 0
+    restartPolicy: Always
+    schedulerName: default-scheduler
+    securityContext: {}
+    terminationGracePeriodSeconds: 30
+    tolerations:
+    - operator: Exists
+  status:
+    conditions:
+    - lastProbeTime: null
+      lastTransitionTime: "2026-12-15T09:46:25Z"
+      status: "True"
+      type: PodScheduled
+    - lastProbeTime: null
+      lastTransitionTime: "2026-12-15T09:46:25Z"
+      status: "True"
+      type: Initialized
+    - lastProbeTime: null
+      lastTransitionTime: "2026-12-15T09:46:30Z"
+      status: "True"
+      type: ContainersReady
+    - lastProbeTime: null
+      lastTransitionTime: "2026-12-15T09:46:30Z"
+      status: "True"
+      type: Ready
+    containerStatuses:
+    - image: registry.site.example/etcd:3.7.5
+      imageID: ""
+      lastState: {}
+      name: etcd
+      ready: true
+      restartCount: 0
+      state:
+        running:
+          startedAt: "2026-12-15T09:46:25Z"
+    phase: Running
+    qosClass: Burstable
+    startTime: "2026-12-15T09:46:25Z"
+- apiVersion: v1
+  kind: Pod
+  metadata:
+    annotations:
+      kubernetes.io/config.mirror: static
+      kubernetes.io/config.source: file
+    creationTimestamp: "2026-12-24T09:46:24Z"
+    generation: 1
+    labels:
+      component: etcd
+      tier: control-plane
+      topology.kubernetes.io/zone: rack-b
+    name: etcd-cp-2
+    namespace: kube-system
+    resourceVersion: "573"
+    uid: 2d2c8abd-63aa-42b3-a3cb-e1be2762cfa2
+  spec:
+    containers:
+    - image: registry.site.example/etcd:3.7.5
+      imagePullPolicy: IfNotPresent
+      name: etcd
+      resources:
+        requests:
+          cpu: 100m
+          memory: 512Mi
+      terminationMessagePath: /dev/termination-log
+      terminationMessagePolicy: File
+    dnsPolicy: ClusterFirst
+    enableServiceLinks: true
+    hostNetwork: true
+    nodeName: cp-2
+    preemptionPolicy: PreemptLowerPriority
+    priority: 0
+    restartPolicy: Always
+    schedulerName: default-scheduler
+    securityContext: {}
+    terminationGracePeriodSeconds: 30
+    tolerations:
+    - operator: Exists
+  status:
+    conditions:
+    - lastProbeTime: null
+      lastTransitionTime: "2026-12-15T09:46:25Z"
+      status: "True"
+      type: PodScheduled
+    - lastProbeTime: null
+      lastTransitionTime: "2026-12-15T09:46:25Z"
+      status: "True"
+      type: Initialized
+    - lastProbeTime: null
+      lastTransitionTime: "2026-12-15T09:46:30Z"
+      status: "True"
+      type: ContainersReady
+    - lastProbeTime: null
+      lastTransitionTime: "2026-12-15T09:46:30Z"
+      status: "True"
+      type: Ready
+    containerStatuses:
+    - image: registry.site.example/etcd:3.7.5
+      imageID: ""
+      lastState: {}
+      name: etcd
+      ready: true
+      restartCount: 0
+      state:
+        running:
+          startedAt: "2026-12-15T09:46:25Z"
+    phase: Running
+    qosClass: Burstable
+    startTime: "2026-12-15T09:46:25Z"
+- apiVersion: v1
+  kind: Pod
+  metadata:
+    annotations:
+      kubernetes.io/config.mirror: static
+      kubernetes.io/config.source: file
+    creationTimestamp: "2026-12-24T09:46:24Z"
+    generation: 1
+    labels:
+      component: etcd
+      tier: control-plane
+      topology.kubernetes.io/zone: rack-c
+    name: etcd-cp-3
+    namespace: kube-system
+    resourceVersion: "574"
+    uid: 06bb0252-4b1b-492f-89fb-cea8cdab692a
+  spec:
+    containers:
+    - image: registry.site.example/etcd:3.7.5
+      imagePullPolicy: IfNotPresent
+      name: etcd
+      resources:
+        requests:
+          cpu: 100m
+          memory: 512Mi
+      terminationMessagePath: /dev/termination-log
+      terminationMessagePolicy: File
+    dnsPolicy: ClusterFirst
+    enableServiceLinks: true
+    hostNetwork: true
+    nodeName: cp-3
+    preemptionPolicy: PreemptLowerPriority
+    priority: 0
+    restartPolicy: Always
+    schedulerName: default-scheduler
+    securityContext: {}
+    terminationGracePeriodSeconds: 30
+    tolerations:
+    - operator: Exists
+  status:
+    conditions:
+    - lastProbeTime: null
+      lastTransitionTime: "2026-12-15T09:46:25Z"
+      status: "True"
+      type: PodScheduled
+    - lastProbeTime: null
+      lastTransitionTime: "2026-12-15T09:46:25Z"
+      status: "True"
+      type: Initialized
+    - lastProbeTime: null
+      lastTransitionTime: "2026-12-15T09:46:30Z"
+      status: "True"
+      type: ContainersReady
+    - lastProbeTime: null
+      lastTransitionTime: "2026-12-15T09:46:30Z"
+      status: "True"
+      type: Ready
+    containerStatuses:
+    - image: registry.site.example/etcd:3.7.5
+      imageID: ""
+      lastState: {}
+      name: etcd
+      ready: true
+      restartCount: 0
+      state:
+        running:
+          startedAt: "2026-12-15T09:46:25Z"
+    phase: Running
+    qosClass: Burstable
+    startTime: "2026-12-15T09:46:25Z"
+- apiVersion: v1
+  kind: Pod
+  metadata:
+    creationTimestamp: "2026-12-24T09:46:25Z"
+    generateName: kube-proxy-
+    generation: 1
+    labels:
+      app: kube-proxy
+      controller-revision-hash: 64b968d875
+      pod-template-generation: "1"
+      topology.kubernetes.io/zone: rack-a
+    name: kube-proxy-2zlnb
+    namespace: kube-system
+    ownerReferences:
+    - apiVersion: apps/v1
+      blockOwnerDeletion: true
+      controller: true
+      kind: DaemonSet
+      name: kube-proxy
+      uid: c557ee9c-3483-4da7-8e01-812a6167bc58
+    resourceVersion: "662"
+    uid: 7cc28849-4867-4c9f-b329-c7277d518bd0
+  spec:
+    affinity:
+      nodeAffinity:
+        requiredDuringSchedulingIgnoredDuringExecution:
+          nodeSelectorTerms:
+          - matchFields:
+            - key: metadata.name
+              operator: In
+              values:
+              - cp-1
+    containers:
+    - image: registry.site.example/kube-proxy:4.2.1
+      imagePullPolicy: IfNotPresent
+      name: kube-proxy
+      resources:
+        requests:
+          cpu: 100m
+          memory: 256Mi
+      terminationMessagePath: /dev/termination-log
+      terminationMessagePolicy: File
+    dnsPolicy: ClusterFirst
+    enableServiceLinks: true
+    nodeName: cp-1
+    preemptionPolicy: PreemptLowerPriority
+    priority: 0
+    restartPolicy: Always
+    schedulerName: default-scheduler
+    securityContext: {}
+    terminationGracePeriodSeconds: 30
+    tolerations:
+    - operator: Exists
+    - effect: NoExecute
+      key: node.kubernetes.io/not-ready
+      operator: Exists
+    - effect: NoExecute
+      key: node.kubernetes.io/unreachable
+      operator: Exists
+    - effect: NoSchedule
+      key: node.kubernetes.io/disk-pressure
+      operator: Exists
+    - effect: NoSchedule
+      key: node.kubernetes.io/memory-pressure
+      operator: Exists
+    - effect: NoSchedule
+      key: node.kubernetes.io/pid-pressure
+      operator: Exists
+    - effect: NoSchedule
+      key: node.kubernetes.io/unschedulable
+      operator: Exists
+  status:
+    conditions:
+    - lastProbeTime: null
+      lastTransitionTime: "2026-12-15T09:46:25Z"
+      status: "True"
+      type: PodScheduled
+    - lastProbeTime: null
+      lastTransitionTime: "2026-12-15T09:46:25Z"
+      status: "True"
+      type: Initialized
+    - lastProbeTime: null
+      lastTransitionTime: "2026-12-15T09:46:30Z"
+      status: "True"
+      type: ContainersReady
+    - lastProbeTime: null
+      lastTransitionTime: "2026-12-15T09:46:30Z"
+      status: "True"
+      type: Ready
+    containerStatuses:
+    - image: registry.site.example/kube-proxy:4.2.1
+      imageID: ""
+      lastState: {}
+      name: kube-proxy
+      ready: true
+      restartCount: 0
+      state:
+        running:
+          startedAt: "2026-12-15T09:46:25Z"
+    phase: Running
+    qosClass: Burstable
+    startTime: "2026-12-15T09:46:25Z"
+- apiVersion: v1
+  kind: Pod
+  metadata:
+    creationTimestamp: "2026-12-24T09:46:25Z"
+    generateName: kube-proxy-
+    generation: 1
+    labels:
+      app: kube-proxy
+      controller-revision-hash: 64b968d875
+      pod-template-generation: "1"
+      topology.kubernetes.io/zone: rack-a
+    name: kube-proxy-6x5k5
+    namespace: kube-system
+    ownerReferences:
+    - apiVersion: apps/v1
+      blockOwnerDeletion: true
+      controller: true
+      kind: DaemonSet
+      name: kube-proxy
+      uid: c557ee9c-3483-4da7-8e01-812a6167bc58
+    resourceVersion: "664"
+    uid: 99937588-749e-405d-a0de-fd1f5c1c0206
+  spec:
+    affinity:
+      nodeAffinity:
+        requiredDuringSchedulingIgnoredDuringExecution:
+          nodeSelectorTerms:
+          - matchFields:
+            - key: metadata.name
+              operator: In
+              values:
+              - cmp-1
+    containers:
+    - image: registry.site.example/kube-proxy:4.2.1
+      imagePullPolicy: IfNotPresent
+      name: kube-proxy
+      resources:
+        requests:
+          cpu: 100m
+          memory: 256Mi
+      terminationMessagePath: /dev/termination-log
+      terminationMessagePolicy: File
+    dnsPolicy: ClusterFirst
+    enableServiceLinks: true
+    nodeName: cmp-1
+    preemptionPolicy: PreemptLowerPriority
+    priority: 0
+    restartPolicy: Always
+    schedulerName: default-scheduler
+    securityContext: {}
+    terminationGracePeriodSeconds: 30
+    tolerations:
+    - operator: Exists
+    - effect: NoExecute
+      key: node.kubernetes.io/not-ready
+      operator: Exists
+    - effect: NoExecute
+      key: node.kubernetes.io/unreachable
+      operator: Exists
+    - effect: NoSchedule
+      key: node.kubernetes.io/disk-pressure
+      operator: Exists
+    - effect: NoSchedule
+      key: node.kubernetes.io/memory-pressure
+      operator: Exists
+    - effect: NoSchedule
+      key: node.kubernetes.io/pid-pressure
+      operator: Exists
+    - effect: NoSchedule
+      key: node.kubernetes.io/unschedulable
+      operator: Exists
+  status:
+    conditions:
+    - lastProbeTime: null
+      lastTransitionTime: "2026-12-15T09:46:25Z"
+      status: "True"
+      type: PodScheduled
+    - lastProbeTime: null
+      lastTransitionTime: "2026-12-15T09:46:25Z"
+      status: "True"
+      type: Initialized
+    - lastProbeTime: null
+      lastTransitionTime: "2026-12-15T09:46:30Z"
+      status: "True"
+      type: ContainersReady
+    - lastProbeTime: null
+      lastTransitionTime: "2026-12-15T09:46:30Z"
+      status: "True"
+      type: Ready
+    containerStatuses:
+    - image: registry.site.example/kube-proxy:4.2.1
+      imageID: ""
+      lastState: {}
+      name: kube-proxy
+      ready: true
+      restartCount: 0
+      state:
+        running:
+          startedAt: "2026-12-15T09:46:25Z"
+    phase: Running
+    qosClass: Burstable
+    startTime: "2026-12-15T09:46:25Z"
+- apiVersion: v1
+  kind: Pod
+  metadata:
+    creationTimestamp: "2026-12-24T09:46:25Z"
+    generateName: kube-proxy-
+    generation: 1
+    labels:
+      app: kube-proxy
+      controller-revision-hash: 64b968d875
+      pod-template-generation: "1"
+      topology.kubernetes.io/zone: rack-c
+    name: kube-proxy-9vzxm
+    namespace: kube-system
+    ownerReferences:
+    - apiVersion: apps/v1
+      blockOwnerDeletion: true
+      controller: true
+      kind: DaemonSet
+      name: kube-proxy
+      uid: c557ee9c-3483-4da7-8e01-812a6167bc58
+    resourceVersion: "667"
+    uid: 7b000662-8a70-4589-b9b7-a33d66e9874f
+  spec:
+    affinity:
+      nodeAffinity:
+        requiredDuringSchedulingIgnoredDuringExecution:
+          nodeSelectorTerms:
+          - matchFields:
+            - key: metadata.name
+              operator: In
+              values:
+              - cp-3
+    containers:
+    - image: registry.site.example/kube-proxy:4.2.1
+      imagePullPolicy: IfNotPresent
+      name: kube-proxy
+      resources:
+        requests:
+          cpu: 100m
+          memory: 256Mi
+      terminationMessagePath: /dev/termination-log
+      terminationMessagePolicy: File
+    dnsPolicy: ClusterFirst
+    enableServiceLinks: true
+    nodeName: cp-3
+    preemptionPolicy: PreemptLowerPriority
+    priority: 0
+    restartPolicy: Always
+    schedulerName: default-scheduler
+    securityContext: {}
+    terminationGracePeriodSeconds: 30
+    tolerations:
+    - operator: Exists
+    - effect: NoExecute
+      key: node.kubernetes.io/not-ready
+      operator: Exists
+    - effect: NoExecute
+      key: node.kubernetes.io/unreachable
+      operator: Exists
+    - effect: NoSchedule
+      key: node.kubernetes.io/disk-pressure
+      operator: Exists
+    - effect: NoSchedule
+      key: node.kubernetes.io/memory-pressure
+      operator: Exists
+    - effect: NoSchedule
+      key: node.kubernetes.io/pid-pressure
+      operator: Exists
+    - effect: NoSchedule
+      key: node.kubernetes.io/unschedulable
+      operator: Exists
+  status:
+    conditions:
+    - lastProbeTime: null
+      lastTransitionTime: "2026-12-15T09:46:25Z"
+      status: "True"
+      type: PodScheduled
+    - lastProbeTime: null
+      lastTransitionTime: "2026-12-15T09:46:25Z"
+      status: "True"
+      type: Initialized
+    - lastProbeTime: null
+      lastTransitionTime: "2026-12-15T09:46:30Z"
+      status: "True"
+      type: ContainersReady
+    - lastProbeTime: null
+      lastTransitionTime: "2026-12-15T09:46:30Z"
+      status: "True"
+      type: Ready
+    containerStatuses:
+    - image: registry.site.example/kube-proxy:4.2.1
+      imageID: ""
+      lastState: {}
+      name: kube-proxy
+      ready: true
+      restartCount: 0
+      state:
+        running:
+          startedAt: "2026-12-15T09:46:25Z"
+    phase: Running
+    qosClass: Burstable
+    startTime: "2026-12-15T09:46:25Z"
+- apiVersion: v1
+  kind: Pod
+  metadata:
+    creationTimestamp: "2026-12-24T09:46:25Z"
+    generateName: kube-proxy-
+    generation: 1
+    labels:
+      app: kube-proxy
+      controller-revision-hash: 64b968d875
+      pod-template-generation: "1"
+      topology.kubernetes.io/zone: rack-b
+    name: kube-proxy-jkbzd
+    namespace: kube-system
+    ownerReferences:
+    - apiVersion: apps/v1
+      blockOwnerDeletion: true
+      controller: true
+      kind: DaemonSet
+      name: kube-proxy
+      uid: c557ee9c-3483-4da7-8e01-812a6167bc58
+    resourceVersion: "669"
+    uid: b904eb4c-531e-46e1-b749-0ccc6a1abe4d
+  spec:
+    affinity:
+      nodeAffinity:
+        requiredDuringSchedulingIgnoredDuringExecution:
+          nodeSelectorTerms:
+          - matchFields:
+            - key: metadata.name
+              operator: In
+              values:
+              - cmp-2
+    containers:
+    - image: registry.site.example/kube-proxy:4.2.1
+      imagePullPolicy: IfNotPresent
+      name: kube-proxy
+      resources:
+        requests:
+          cpu: 100m
+          memory: 256Mi
+      terminationMessagePath: /dev/termination-log
+      terminationMessagePolicy: File
+    dnsPolicy: ClusterFirst
+    enableServiceLinks: true
+    nodeName: cmp-2
+    preemptionPolicy: PreemptLowerPriority
+    priority: 0
+    restartPolicy: Always
+    schedulerName: default-scheduler
+    securityContext: {}
+    terminationGracePeriodSeconds: 30
+    tolerations:
+    - operator: Exists
+    - effect: NoExecute
+      key: node.kubernetes.io/not-ready
+      operator: Exists
+    - effect: NoExecute
+      key: node.kubernetes.io/unreachable
+      operator: Exists
+    - effect: NoSchedule
+      key: node.kubernetes.io/disk-pressure
+      operator: Exists
+    - effect: NoSchedule
+      key: node.kubernetes.io/memory-pressure
+      operator: Exists
+    - effect: NoSchedule
+      key: node.kubernetes.io/pid-pressure
+      operator: Exists
+    - effect: NoSchedule
+      key: node.kubernetes.io/unschedulable
+      operator: Exists
+  status:
+    conditions:
+    - lastProbeTime: null
+      lastTransitionTime: "2026-12-15T09:46:25Z"
+      status: "True"
+      type: PodScheduled
+    - lastProbeTime: null
+      lastTransitionTime: "2026-12-15T09:46:25Z"
+      status: "True"
+      type: Initialized
+    - lastProbeTime: null
+      lastTransitionTime: "2026-12-15T09:46:30Z"
+      status: "True"
+      type: ContainersReady
+    - lastProbeTime: null
+      lastTransitionTime: "2026-12-15T09:46:30Z"
+      status: "True"
+      type: Ready
+    containerStatuses:
+    - image: registry.site.example/kube-proxy:4.2.1
+      imageID: ""
+      lastState: {}
+      name: kube-proxy
+      ready: true
+      restartCount: 0
+      state:
+        running:
+          startedAt: "2026-12-15T09:46:25Z"
+    phase: Running
+    qosClass: Burstable
+    startTime: "2026-12-15T09:46:25Z"
+- apiVersion: v1
+  kind: Pod
+  metadata:
+    creationTimestamp: "2026-12-24T09:46:25Z"
+    generateName: kube-proxy-
+    generation: 1
+    labels:
+      app: kube-proxy
+      controller-revision-hash: 64b968d875
+      pod-template-generation: "1"
+      topology.kubernetes.io/zone: rack-a
+    name: kube-proxy-r47gc
+    namespace: kube-system
+    ownerReferences:
+    - apiVersion: apps/v1
+      blockOwnerDeletion: true
+      controller: true
+      kind: DaemonSet
+      name: kube-proxy
+      uid: c557ee9c-3483-4da7-8e01-812a6167bc58
+    resourceVersion: "671"
+    uid: 9c2bb64c-e085-40b3-9897-32a7bb4b8b92
+  spec:
+    affinity:
+      nodeAffinity:
+        requiredDuringSchedulingIgnoredDuringExecution:
+          nodeSelectorTerms:
+          - matchFields:
+            - key: metadata.name
+              operator: In
+              values:
+              - wrk-1
+    containers:
+    - image: registry.site.example/kube-proxy:4.2.1
+      imagePullPolicy: IfNotPresent
+      name: kube-proxy
+      resources:
+        requests:
+          cpu: 100m
+          memory: 256Mi
+      terminationMessagePath: /dev/termination-log
+      terminationMessagePolicy: File
+    dnsPolicy: ClusterFirst
+    enableServiceLinks: true
+    nodeName: wrk-1
+    preemptionPolicy: PreemptLowerPriority
+    priority: 0
+    restartPolicy: Always
+    schedulerName: default-scheduler
+    securityContext: {}
+    terminationGracePeriodSeconds: 30
+    tolerations:
+    - operator: Exists
+    - effect: NoExecute
+      key: node.kubernetes.io/not-ready
+      operator: Exists
+    - effect: NoExecute
+      key: node.kubernetes.io/unreachable
+      operator: Exists
+    - effect: NoSchedule
+      key: node.kubernetes.io/disk-pressure
+      operator: Exists
+    - effect: NoSchedule
+      key: node.kubernetes.io/memory-pressure
+      operator: Exists
+    - effect: NoSchedule
+      key: node.kubernetes.io/pid-pressure
+      operator: Exists
+    - effect: NoSchedule
+      key: node.kubernetes.io/unschedulable
+      operator: Exists
+  status:
+    conditions:
+    - lastProbeTime: null
+      lastTransitionTime: "2026-12-15T09:46:25Z"
+      status: "True"
+      type: PodScheduled
+    - lastProbeTime: null
+      lastTransitionTime: "2026-12-15T09:46:25Z"
+      status: "True"
+      type: Initialized
+    - lastProbeTime: null
+      lastTransitionTime: "2026-12-15T09:46:30Z"
+      status: "True"
+      type: ContainersReady
+    - lastProbeTime: null
+      lastTransitionTime: "2026-12-15T09:46:30Z"
+      status: "True"
+      type: Ready
+    containerStatuses:
+    - image: registry.site.example/kube-proxy:4.2.1
+      imageID: ""
+      lastState: {}
+      name: kube-proxy
+      ready: true
+      restartCount: 0
+      state:
+        running:
+          startedAt: "2026-12-15T09:46:25Z"
+    phase: Running
+    qosClass: Burstable
+    startTime: "2026-12-15T09:46:25Z"
+- apiVersion: v1
+  kind: Pod
+  metadata:
+    creationTimestamp: "2026-12-24T09:46:25Z"
+    generateName: kube-proxy-
+    generation: 1
+    labels:
+      app: kube-proxy
+      controller-revision-hash: 64b968d875
+      pod-template-generation: "1"
+      topology.kubernetes.io/zone: rack-c
+    name: kube-proxy-rh9fj
+    namespace: kube-system
+    ownerReferences:
+    - apiVersion: apps/v1
+      blockOwnerDeletion: true
+      controller: true
+      kind: DaemonSet
+      name: kube-proxy
+      uid: c557ee9c-3483-4da7-8e01-812a6167bc58
+    resourceVersion: "673"
+    uid: 1badc056-4162-4adc-be33-17187b57d756
+  spec:
+    affinity:
+      nodeAffinity:
+        requiredDuringSchedulingIgnoredDuringExecution:
+          nodeSelectorTerms:
+          - matchFields:
+            - key: metadata.name
+              operator: In
+              values:
+              - wrk-3
+    containers:
+    - image: registry.site.example/kube-proxy:4.2.1
+      imagePullPolicy: IfNotPresent
+      name: kube-proxy
+      resources:
+        requests:
+          cpu: 100m
+          memory: 256Mi
+      terminationMessagePath: /dev/termination-log
+      terminationMessagePolicy: File
+    dnsPolicy: ClusterFirst
+    enableServiceLinks: true
+    nodeName: wrk-3
+    preemptionPolicy: PreemptLowerPriority
+    priority: 0
+    restartPolicy: Always
+    schedulerName: default-scheduler
+    securityContext: {}
+    terminationGracePeriodSeconds: 30
+    tolerations:
+    - operator: Exists
+    - effect: NoExecute
+      key: node.kubernetes.io/not-ready
+      operator: Exists
+    - effect: NoExecute
+      key: node.kubernetes.io/unreachable
+      operator: Exists
+    - effect: NoSchedule
+      key: node.kubernetes.io/disk-pressure
+      operator: Exists
+    - effect: NoSchedule
+      key: node.kubernetes.io/memory-pressure
+      operator: Exists
+    - effect: NoSchedule
+      key: node.kubernetes.io/pid-pressure
+      operator: Exists
+    - effect: NoSchedule
+      key: node.kubernetes.io/unschedulable
+      operator: Exists
+  status:
+    conditions:
+    - lastProbeTime: null
+      lastTransitionTime: "2026-12-15T09:46:25Z"
+      status: "True"
+      type: PodScheduled
+    - lastProbeTime: null
+      lastTransitionTime: "2026-12-15T09:46:25Z"
+      status: "True"
+      type: Initialized
+    - lastProbeTime: null
+      lastTransitionTime: "2026-12-15T09:46:30Z"
+      status: "True"
+      type: ContainersReady
+    - lastProbeTime: null
+      lastTransitionTime: "2026-12-15T09:46:30Z"
+      status: "True"
+      type: Ready
+    containerStatuses:
+    - image: registry.site.example/kube-proxy:4.2.1
+      imageID: ""
+      lastState: {}
+      name: kube-proxy
+      ready: true
+      restartCount: 0
+      state:
+        running:
+          startedAt: "2026-12-15T09:46:25Z"
+    phase: Running
+    qosClass: Burstable
+    startTime: "2026-12-15T09:46:25Z"
+- apiVersion: v1
+  kind: Pod
+  metadata:
+    creationTimestamp: "2026-12-24T09:46:25Z"
+    generateName: kube-proxy-
+    generation: 1
+    labels:
+      app: kube-proxy
+      controller-revision-hash: 64b968d875
+      pod-template-generation: "1"
+      topology.kubernetes.io/zone: rack-b
+    name: kube-proxy-vr8gx
+    namespace: kube-system
+    ownerReferences:
+    - apiVersion: apps/v1
+      blockOwnerDeletion: true
+      controller: true
+      kind: DaemonSet
+      name: kube-proxy
+      uid: c557ee9c-3483-4da7-8e01-812a6167bc58
+    resourceVersion: "675"
+    uid: b8ddce62-7431-487d-95d0-493250151405
+  spec:
+    affinity:
+      nodeAffinity:
+        requiredDuringSchedulingIgnoredDuringExecution:
+          nodeSelectorTerms:
+          - matchFields:
+            - key: metadata.name
+              operator: In
+              values:
+              - cp-2
+    containers:
+    - image: registry.site.example/kube-proxy:4.2.1
+      imagePullPolicy: IfNotPresent
+      name: kube-proxy
+      resources:
+        requests:
+          cpu: 100m
+          memory: 256Mi
+      terminationMessagePath: /dev/termination-log
+      terminationMessagePolicy: File
+    dnsPolicy: ClusterFirst
+    enableServiceLinks: true
+    nodeName: cp-2
+    preemptionPolicy: PreemptLowerPriority
+    priority: 0
+    restartPolicy: Always
+    schedulerName: default-scheduler
+    securityContext: {}
+    terminationGracePeriodSeconds: 30
+    tolerations:
+    - operator: Exists
+    - effect: NoExecute
+      key: node.kubernetes.io/not-ready
+      operator: Exists
+    - effect: NoExecute
+      key: node.kubernetes.io/unreachable
+      operator: Exists
+    - effect: NoSchedule
+      key: node.kubernetes.io/disk-pressure
+      operator: Exists
+    - effect: NoSchedule
+      key: node.kubernetes.io/memory-pressure
+      operator: Exists
+    - effect: NoSchedule
+      key: node.kubernetes.io/pid-pressure
+      operator: Exists
+    - effect: NoSchedule
+      key: node.kubernetes.io/unschedulable
+      operator: Exists
+  status:
+    conditions:
+    - lastProbeTime: null
+      lastTransitionTime: "2026-12-15T09:46:25Z"
+      status: "True"
+      type: PodScheduled
+    - lastProbeTime: null
+      lastTransitionTime: "2026-12-15T09:46:25Z"
+      status: "True"
+      type: Initialized
+    - lastProbeTime: null
+      lastTransitionTime: "2026-12-15T09:46:30Z"
+      status: "True"
+      type: ContainersReady
+    - lastProbeTime: null
+      lastTransitionTime: "2026-12-15T09:46:30Z"
+      status: "True"
+      type: Ready
+    containerStatuses:
+    - image: registry.site.example/kube-proxy:4.2.1
+      imageID: ""
+      lastState: {}
+      name: kube-proxy
+      ready: true
+      restartCount: 0
+      state:
+        running:
+          startedAt: "2026-12-15T09:46:25Z"
+    phase: Running
+    qosClass: Burstable
+    startTime: "2026-12-15T09:46:25Z"
+- apiVersion: v1
+  kind: Pod
+  metadata:
+    creationTimestamp: "2026-12-24T09:46:25Z"
+    generateName: kube-proxy-
+    generation: 1
+    labels:
+      app: kube-proxy
+      controller-revision-hash: 64b968d875
+      pod-template-generation: "1"
+      topology.kubernetes.io/zone: rack-b
+    name: kube-proxy-zjmpg
+    namespace: kube-system
+    ownerReferences:
+    - apiVersion: apps/v1
+      blockOwnerDeletion: true
+      controller: true
+      kind: DaemonSet
+      name: kube-proxy
+      uid: c557ee9c-3483-4da7-8e01-812a6167bc58
+    resourceVersion: "677"
+    uid: 02f76bcb-2703-4b21-9bc3-a0fba9e539b0
+  spec:
+    affinity:
+      nodeAffinity:
+        requiredDuringSchedulingIgnoredDuringExecution:
+          nodeSelectorTerms:
+          - matchFields:
+            - key: metadata.name
+              operator: In
+              values:
+              - wrk-2
+    containers:
+    - image: registry.site.example/kube-proxy:4.2.1
+      imagePullPolicy: IfNotPresent
+      name: kube-proxy
+      resources:
+        requests:
+          cpu: 100m
+          memory: 256Mi
+      terminationMessagePath: /dev/termination-log
+      terminationMessagePolicy: File
+    dnsPolicy: ClusterFirst
+    enableServiceLinks: true
+    nodeName: wrk-2
+    preemptionPolicy: PreemptLowerPriority
+    priority: 0
+    restartPolicy: Always
+    schedulerName: default-scheduler
+    securityContext: {}
+    terminationGracePeriodSeconds: 30
+    tolerations:
+    - operator: Exists
+    - effect: NoExecute
+      key: node.kubernetes.io/not-ready
+      operator: Exists
+    - effect: NoExecute
+      key: node.kubernetes.io/unreachable
+      operator: Exists
+    - effect: NoSchedule
+      key: node.kubernetes.io/disk-pressure
+      operator: Exists
+    - effect: NoSchedule
+      key: node.kubernetes.io/memory-pressure
+      operator: Exists
+    - effect: NoSchedule
+      key: node.kubernetes.io/pid-pressure
+      operator: Exists
+    - effect: NoSchedule
+      key: node.kubernetes.io/unschedulable
+      operator: Exists
+  status:
+    conditions:
+    - lastProbeTime: null
+      lastTransitionTime: "2026-12-15T09:46:25Z"
+      status: "True"
+      type: PodScheduled
+    - lastProbeTime: null
+      lastTransitionTime: "2026-12-15T09:46:25Z"
+      status: "True"
+      type: Initialized
+    - lastProbeTime: null
+      lastTransitionTime: "2026-12-15T09:46:30Z"
+      status: "True"
+      type: ContainersReady
+    - lastProbeTime: null
+      lastTransitionTime: "2026-12-15T09:46:30Z"
+      status: "True"
+      type: Ready
+    containerStatuses:
+    - image: registry.site.example/kube-proxy:4.2.1
+      imageID: ""
+      lastState: {}
+      name: kube-proxy
+      ready: true
+      restartCount: 0
+      state:
+        running:
+          startedAt: "2026-12-15T09:46:25Z"
+    phase: Running
+    qosClass: Burstable
+    startTime: "2026-12-15T09:46:25Z"
+- apiVersion: v1
+  kind: Pod
+  metadata:
+    creationTimestamp: "2026-12-24T09:46:25Z"
+    generateName: node-exporter-
+    generation: 1
+    labels:
+      app: node-exporter
+      controller-revision-hash: d7546dff7
+      pod-template-generation: "1"
+      topology.kubernetes.io/zone: rack-c
+    name: node-exporter-76dwk
+    namespace: monitoring
+    ownerReferences:
+    - apiVersion: apps/v1
+      blockOwnerDeletion: true
+      controller: true
+      kind: DaemonSet
+      name: node-exporter
+      uid: 1d844440-94b7-442b-9f12-9a861b4d0da7
+    resourceVersion: "679"
+    uid: f75ee158-9010-4d48-910b-f05bc873676a
+  spec:
+    affinity:
+      nodeAffinity:
+        requiredDuringSchedulingIgnoredDuringExecution:
+          nodeSelectorTerms:
+          - matchFields:
+            - key: metadata.name
+              operator: In
+              values:
+              - cp-3
+    containers:
+    - image: registry.site.example/node-exporter:4.2.1
+      imagePullPolicy: IfNotPresent
+      name: node-exporter
+      resources:
+        requests:
+          cpu: 100m
+          memory: 256Mi
+      terminationMessagePath: /dev/termination-log
+      terminationMessagePolicy: File
+    dnsPolicy: ClusterFirst
+    enableServiceLinks: true
+    nodeName: cp-3
+    preemptionPolicy: PreemptLowerPriority
+    priority: 0
+    restartPolicy: Always
+    schedulerName: default-scheduler
+    securityContext: {}
+    terminationGracePeriodSeconds: 30
+    tolerations:
+    - operator: Exists
+    - effect: NoExecute
+      key: node.kubernetes.io/not-ready
+      operator: Exists
+    - effect: NoExecute
+      key: node.kubernetes.io/unreachable
+      operator: Exists
+    - effect: NoSchedule
+      key: node.kubernetes.io/disk-pressure
+      operator: Exists
+    - effect: NoSchedule
+      key: node.kubernetes.io/memory-pressure
+      operator: Exists
+    - effect: NoSchedule
+      key: node.kubernetes.io/pid-pressure
+      operator: Exists
+    - effect: NoSchedule
+      key: node.kubernetes.io/unschedulable
+      operator: Exists
+  status:
+    conditions:
+    - lastProbeTime: null
+      lastTransitionTime: "2026-12-15T09:46:25Z"
+      status: "True"
+      type: PodScheduled
+    - lastProbeTime: null
+      lastTransitionTime: "2026-12-15T09:46:25Z"
+      status: "True"
+      type: Initialized
+    - lastProbeTime: null
+      lastTransitionTime: "2026-12-15T09:46:30Z"
+      status: "True"
+      type: ContainersReady
+    - lastProbeTime: null
+      lastTransitionTime: "2026-12-15T09:46:30Z"
+      status: "True"
+      type: Ready
+    containerStatuses:
+    - image: registry.site.example/node-exporter:4.2.1
+      imageID: ""
+      lastState: {}
+      name: node-exporter
+      ready: true
+      restartCount: 0
+      state:
+        running:
+          startedAt: "2026-12-15T09:46:25Z"
+    phase: Running
+    qosClass: Burstable
+    startTime: "2026-12-15T09:46:25Z"
+- apiVersion: v1
+  kind: Pod
+  metadata:
+    creationTimestamp: "2026-12-24T09:46:25Z"
+    generateName: node-exporter-
+    generation: 1
+    labels:
+      app: node-exporter
+      controller-revision-hash: d7546dff7
+      pod-template-generation: "1"
+      topology.kubernetes.io/zone: rack-c
+    name: node-exporter-94kcg
+    namespace: monitoring
+    ownerReferences:
+    - apiVersion: apps/v1
+      blockOwnerDeletion: true
+      controller: true
+      kind: DaemonSet
+      name: node-exporter
+      uid: 1d844440-94b7-442b-9f12-9a861b4d0da7
+    resourceVersion: "681"
+    uid: b9f2152d-8a22-4920-9379-c2fe23576637
+  spec:
+    affinity:
+      nodeAffinity:
+        requiredDuringSchedulingIgnoredDuringExecution:
+          nodeSelectorTerms:
+          - matchFields:
+            - key: metadata.name
+              operator: In
+              values:
+              - wrk-3
+    containers:
+    - image: registry.site.example/node-exporter:4.2.1
+      imagePullPolicy: IfNotPresent
+      name: node-exporter
+      resources:
+        requests:
+          cpu: 100m
+          memory: 256Mi
+      terminationMessagePath: /dev/termination-log
+      terminationMessagePolicy: File
+    dnsPolicy: ClusterFirst
+    enableServiceLinks: true
+    nodeName: wrk-3
+    preemptionPolicy: PreemptLowerPriority
+    priority: 0
+    restartPolicy: Always
+    schedulerName: default-scheduler
+    securityContext: {}
+    terminationGracePeriodSeconds: 30
+    tolerations:
+    - operator: Exists
+    - effect: NoExecute
+      key: node.kubernetes.io/not-ready
+      operator: Exists
+    - effect: NoExecute
+      key: node.kubernetes.io/unreachable
+      operator: Exists
+    - effect: NoSchedule
+      key: node.kubernetes.io/disk-pressure
+      operator: Exists
+    - effect: NoSchedule
+      key: node.kubernetes.io/memory-pressure
+      operator: Exists
+    - effect: NoSchedule
+      key: node.kubernetes.io/pid-pressure
+      operator: Exists
+    - effect: NoSchedule
+      key: node.kubernetes.io/unschedulable
+      operator: Exists
+  status:
+    conditions:
+    - lastProbeTime: null
+      lastTransitionTime: "2026-12-15T09:46:25Z"
+      status: "True"
+      type: PodScheduled
+    - lastProbeTime: null
+      lastTransitionTime: "2026-12-15T09:46:25Z"
+      status: "True"
+      type: Initialized
+    - lastProbeTime: null
+      lastTransitionTime: "2026-12-15T09:46:30Z"
+      status: "True"
+      type: ContainersReady
+    - lastProbeTime: null
+      lastTransitionTime: "2026-12-15T09:46:30Z"
+      status: "True"
+      type: Ready
+    containerStatuses:
+    - image: registry.site.example/node-exporter:4.2.1
+      imageID: ""
+      lastState: {}
+      name: node-exporter
+      ready: true
+      restartCount: 0
+      state:
+        running:
+          startedAt: "2026-12-15T09:46:25Z"
+    phase: Running
+    qosClass: Burstable
+    startTime: "2026-12-15T09:46:25Z"
+- apiVersion: v1
+  kind: Pod
+  metadata:
+    creationTimestamp: "2026-12-24T09:46:25Z"
+    generateName: node-exporter-
+    generation: 1
+    labels:
+      app: node-exporter
+      controller-revision-hash: d7546dff7
+      pod-template-generation: "1"
+      topology.kubernetes.io/zone: rack-a
+    name: node-exporter-c4wdr
+    namespace: monitoring
+    ownerReferences:
+    - apiVersion: apps/v1
+      blockOwnerDeletion: true
+      controller: true
+      kind: DaemonSet
+      name: node-exporter
+      uid: 1d844440-94b7-442b-9f12-9a861b4d0da7
+    resourceVersion: "683"
+    uid: 8a81effd-2212-4653-a6c6-9e5b8ad1a441
+  spec:
+    affinity:
+      nodeAffinity:
+        requiredDuringSchedulingIgnoredDuringExecution:
+          nodeSelectorTerms:
+          - matchFields:
+            - key: metadata.name
+              operator: In
+              values:
+              - cp-1
+    containers:
+    - image: registry.site.example/node-exporter:4.2.1
+      imagePullPolicy: IfNotPresent
+      name: node-exporter
+      resources:
+        requests:
+          cpu: 100m
+          memory: 256Mi
+      terminationMessagePath: /dev/termination-log
+      terminationMessagePolicy: File
+    dnsPolicy: ClusterFirst
+    enableServiceLinks: true
+    nodeName: cp-1
+    preemptionPolicy: PreemptLowerPriority
+    priority: 0
+    restartPolicy: Always
+    schedulerName: default-scheduler
+    securityContext: {}
+    terminationGracePeriodSeconds: 30
+    tolerations:
+    - operator: Exists
+    - effect: NoExecute
+      key: node.kubernetes.io/not-ready
+      operator: Exists
+    - effect: NoExecute
+      key: node.kubernetes.io/unreachable
+      operator: Exists
+    - effect: NoSchedule
+      key: node.kubernetes.io/disk-pressure
+      operator: Exists
+    - effect: NoSchedule
+      key: node.kubernetes.io/memory-pressure
+      operator: Exists
+    - effect: NoSchedule
+      key: node.kubernetes.io/pid-pressure
+      operator: Exists
+    - effect: NoSchedule
+      key: node.kubernetes.io/unschedulable
+      operator: Exists
+  status:
+    conditions:
+    - lastProbeTime: null
+      lastTransitionTime: "2026-12-15T09:46:25Z"
+      status: "True"
+      type: PodScheduled
+    - lastProbeTime: null
+      lastTransitionTime: "2026-12-15T09:46:25Z"
+      status: "True"
+      type: Initialized
+    - lastProbeTime: null
+      lastTransitionTime: "2026-12-15T09:46:30Z"
+      status: "True"
+      type: ContainersReady
+    - lastProbeTime: null
+      lastTransitionTime: "2026-12-15T09:46:30Z"
+      status: "True"
+      type: Ready
+    containerStatuses:
+    - image: registry.site.example/node-exporter:4.2.1
+      imageID: ""
+      lastState: {}
+      name: node-exporter
+      ready: true
+      restartCount: 0
+      state:
+        running:
+          startedAt: "2026-12-15T09:46:25Z"
+    phase: Running
+    qosClass: Burstable
+    startTime: "2026-12-15T09:46:25Z"
+- apiVersion: v1
+  kind: Pod
+  metadata:
+    creationTimestamp: "2026-12-24T09:46:25Z"
+    generateName: node-exporter-
+    generation: 1
+    labels:
+      app: node-exporter
+      controller-revision-hash: d7546dff7
+      pod-template-generation: "1"
+      topology.kubernetes.io/zone: rack-b
+    name: node-exporter-d5tzq
+    namespace: monitoring
+    ownerReferences:
+    - apiVersion: apps/v1
+      blockOwnerDeletion: true
+      controller: true
+      kind: DaemonSet
+      name: node-exporter
+      uid: 1d844440-94b7-442b-9f12-9a861b4d0da7
+    resourceVersion: "685"
+    uid: 2b9a1945-e05b-49d4-bce2-441ff7245644
+  spec:
+    affinity:
+      nodeAffinity:
+        requiredDuringSchedulingIgnoredDuringExecution:
+          nodeSelectorTerms:
+          - matchFields:
+            - key: metadata.name
+              operator: In
+              values:
+              - cp-2
+    containers:
+    - image: registry.site.example/node-exporter:4.2.1
+      imagePullPolicy: IfNotPresent
+      name: node-exporter
+      resources:
+        requests:
+          cpu: 100m
+          memory: 256Mi
+      terminationMessagePath: /dev/termination-log
+      terminationMessagePolicy: File
+    dnsPolicy: ClusterFirst
+    enableServiceLinks: true
+    nodeName: cp-2
+    preemptionPolicy: PreemptLowerPriority
+    priority: 0
+    restartPolicy: Always
+    schedulerName: default-scheduler
+    securityContext: {}
+    terminationGracePeriodSeconds: 30
+    tolerations:
+    - operator: Exists
+    - effect: NoExecute
+      key: node.kubernetes.io/not-ready
+      operator: Exists
+    - effect: NoExecute
+      key: node.kubernetes.io/unreachable
+      operator: Exists
+    - effect: NoSchedule
+      key: node.kubernetes.io/disk-pressure
+      operator: Exists
+    - effect: NoSchedule
+      key: node.kubernetes.io/memory-pressure
+      operator: Exists
+    - effect: NoSchedule
+      key: node.kubernetes.io/pid-pressure
+      operator: Exists
+    - effect: NoSchedule
+      key: node.kubernetes.io/unschedulable
+      operator: Exists
+  status:
+    conditions:
+    - lastProbeTime: null
+      lastTransitionTime: "2026-12-15T09:46:25Z"
+      status: "True"
+      type: PodScheduled
+    - lastProbeTime: null
+      lastTransitionTime: "2026-12-15T09:46:25Z"
+      status: "True"
+      type: Initialized
+    - lastProbeTime: null
+      lastTransitionTime: "2026-12-15T09:46:30Z"
+      status: "True"
+      type: ContainersReady
+    - lastProbeTime: null
+      lastTransitionTime: "2026-12-15T09:46:30Z"
+      status: "True"
+      type: Ready
+    containerStatuses:
+    - image: registry.site.example/node-exporter:4.2.1
+      imageID: ""
+      lastState: {}
+      name: node-exporter
+      ready: true
+      restartCount: 0
+      state:
+        running:
+          startedAt: "2026-12-15T09:46:25Z"
+    phase: Running
+    qosClass: Burstable
+    startTime: "2026-12-15T09:46:25Z"
+- apiVersion: v1
+  kind: Pod
+  metadata:
+    creationTimestamp: "2026-12-24T09:46:25Z"
+    generateName: node-exporter-
+    generation: 1
+    labels:
+      app: node-exporter
+      controller-revision-hash: d7546dff7
+      pod-template-generation: "1"
+      topology.kubernetes.io/zone: rack-a
+    name: node-exporter-d88nh
+    namespace: monitoring
+    ownerReferences:
+    - apiVersion: apps/v1
+      blockOwnerDeletion: true
+      controller: true
+      kind: DaemonSet
+      name: node-exporter
+      uid: 1d844440-94b7-442b-9f12-9a861b4d0da7
+    resourceVersion: "687"
+    uid: 7d9e178f-a4a9-4bd5-8c1d-20e9ccd4c4ad
+  spec:
+    affinity:
+      nodeAffinity:
+        requiredDuringSchedulingIgnoredDuringExecution:
+          nodeSelectorTerms:
+          - matchFields:
+            - key: metadata.name
+              operator: In
+              values:
+              - wrk-1
+    containers:
+    - image: registry.site.example/node-exporter:4.2.1
+      imagePullPolicy: IfNotPresent
+      name: node-exporter
+      resources:
+        requests:
+          cpu: 100m
+          memory: 256Mi
+      terminationMessagePath: /dev/termination-log
+      terminationMessagePolicy: File
+    dnsPolicy: ClusterFirst
+    enableServiceLinks: true
+    nodeName: wrk-1
+    preemptionPolicy: PreemptLowerPriority
+    priority: 0
+    restartPolicy: Always
+    schedulerName: default-scheduler
+    securityContext: {}
+    terminationGracePeriodSeconds: 30
+    tolerations:
+    - operator: Exists
+    - effect: NoExecute
+      key: node.kubernetes.io/not-ready
+      operator: Exists
+    - effect: NoExecute
+      key: node.kubernetes.io/unreachable
+      operator: Exists
+    - effect: NoSchedule
+      key: node.kubernetes.io/disk-pressure
+      operator: Exists
+    - effect: NoSchedule
+      key: node.kubernetes.io/memory-pressure
+      operator: Exists
+    - effect: NoSchedule
+      key: node.kubernetes.io/pid-pressure
+      operator: Exists
+    - effect: NoSchedule
+      key: node.kubernetes.io/unschedulable
+      operator: Exists
+  status:
+    conditions:
+    - lastProbeTime: null
+      lastTransitionTime: "2026-12-15T09:46:25Z"
+      status: "True"
+      type: PodScheduled
+    - lastProbeTime: null
+      lastTransitionTime: "2026-12-15T09:46:25Z"
+      status: "True"
+      type: Initialized
+    - lastProbeTime: null
+      lastTransitionTime: "2026-12-15T09:46:30Z"
+      status: "True"
+      type: ContainersReady
+    - lastProbeTime: null
+      lastTransitionTime: "2026-12-15T09:46:30Z"
+      status: "True"
+      type: Ready
+    containerStatuses:
+    - image: registry.site.example/node-exporter:4.2.1
+      imageID: ""
+      lastState: {}
+      name: node-exporter
+      ready: true
+      restartCount: 0
+      state:
+        running:
+          startedAt: "2026-12-15T09:46:25Z"
+    phase: Running
+    qosClass: Burstable
+    startTime: "2026-12-15T09:46:25Z"
+- apiVersion: v1
+  kind: Pod
+  metadata:
+    creationTimestamp: "2026-12-24T09:46:25Z"
+    generateName: node-exporter-
+    generation: 1
+    labels:
+      app: node-exporter
+      controller-revision-hash: d7546dff7
+      pod-template-generation: "1"
+      topology.kubernetes.io/zone: rack-b
+    name: node-exporter-hgbtj
+    namespace: monitoring
+    ownerReferences:
+    - apiVersion: apps/v1
+      blockOwnerDeletion: true
+      controller: true
+      kind: DaemonSet
+      name: node-exporter
+      uid: 1d844440-94b7-442b-9f12-9a861b4d0da7
+    resourceVersion: "689"
+    uid: 3892a379-a61b-48cb-8c87-ccc44621b874
+  spec:
+    affinity:
+      nodeAffinity:
+        requiredDuringSchedulingIgnoredDuringExecution:
+          nodeSelectorTerms:
+          - matchFields:
+            - key: metadata.name
+              operator: In
+              values:
+              - cmp-2
+    containers:
+    - image: registry.site.example/node-exporter:4.2.1
+      imagePullPolicy: IfNotPresent
+      name: node-exporter
+      resources:
+        requests:
+          cpu: 100m
+          memory: 256Mi
+      terminationMessagePath: /dev/termination-log
+      terminationMessagePolicy: File
+    dnsPolicy: ClusterFirst
+    enableServiceLinks: true
+    nodeName: cmp-2
+    preemptionPolicy: PreemptLowerPriority
+    priority: 0
+    restartPolicy: Always
+    schedulerName: default-scheduler
+    securityContext: {}
+    terminationGracePeriodSeconds: 30
+    tolerations:
+    - operator: Exists
+    - effect: NoExecute
+      key: node.kubernetes.io/not-ready
+      operator: Exists
+    - effect: NoExecute
+      key: node.kubernetes.io/unreachable
+      operator: Exists
+    - effect: NoSchedule
+      key: node.kubernetes.io/disk-pressure
+      operator: Exists
+    - effect: NoSchedule
+      key: node.kubernetes.io/memory-pressure
+      operator: Exists
+    - effect: NoSchedule
+      key: node.kubernetes.io/pid-pressure
+      operator: Exists
+    - effect: NoSchedule
+      key: node.kubernetes.io/unschedulable
+      operator: Exists
+  status:
+    conditions:
+    - lastProbeTime: null
+      lastTransitionTime: "2026-12-15T09:46:25Z"
+      status: "True"
+      type: PodScheduled
+    - lastProbeTime: null
+      lastTransitionTime: "2026-12-15T09:46:25Z"
+      status: "True"
+      type: Initialized
+    - lastProbeTime: null
+      lastTransitionTime: "2026-12-15T09:46:30Z"
+      status: "True"
+      type: ContainersReady
+    - lastProbeTime: null
+      lastTransitionTime: "2026-12-15T09:46:30Z"
+      status: "True"
+      type: Ready
+    containerStatuses:
+    - image: registry.site.example/node-exporter:4.2.1
+      imageID: ""
+      lastState: {}
+      name: node-exporter
+      ready: true
+      restartCount: 0
+      state:
+        running:
+          startedAt: "2026-12-15T09:46:25Z"
+    phase: Running
+    qosClass: Burstable
+    startTime: "2026-12-15T09:46:25Z"
+- apiVersion: v1
+  kind: Pod
+  metadata:
+    creationTimestamp: "2026-12-24T09:46:25Z"
+    generateName: node-exporter-
+    generation: 1
+    labels:
+      app: node-exporter
+      controller-revision-hash: d7546dff7
+      pod-template-generation: "1"
+      topology.kubernetes.io/zone: rack-a
+    name: node-exporter-l8x9c
+    namespace: monitoring
+    ownerReferences:
+    - apiVersion: apps/v1
+      blockOwnerDeletion: true
+      controller: true
+      kind: DaemonSet
+      name: node-exporter
+      uid: 1d844440-94b7-442b-9f12-9a861b4d0da7
+    resourceVersion: "691"
+    uid: ec9de4cf-ba2c-4a17-84be-384c8ae5372d
+  spec:
+    affinity:
+      nodeAffinity:
+        requiredDuringSchedulingIgnoredDuringExecution:
+          nodeSelectorTerms:
+          - matchFields:
+            - key: metadata.name
+              operator: In
+              values:
+              - cmp-1
+    containers:
+    - image: registry.site.example/node-exporter:4.2.1
+      imagePullPolicy: IfNotPresent
+      name: node-exporter
+      resources:
+        requests:
+          cpu: 100m
+          memory: 256Mi
+      terminationMessagePath: /dev/termination-log
+      terminationMessagePolicy: File
+    dnsPolicy: ClusterFirst
+    enableServiceLinks: true
+    nodeName: cmp-1
+    preemptionPolicy: PreemptLowerPriority
+    priority: 0
+    restartPolicy: Always
+    schedulerName: default-scheduler
+    securityContext: {}
+    terminationGracePeriodSeconds: 30
+    tolerations:
+    - operator: Exists
+    - effect: NoExecute
+      key: node.kubernetes.io/not-ready
+      operator: Exists
+    - effect: NoExecute
+      key: node.kubernetes.io/unreachable
+      operator: Exists
+    - effect: NoSchedule
+      key: node.kubernetes.io/disk-pressure
+      operator: Exists
+    - effect: NoSchedule
+      key: node.kubernetes.io/memory-pressure
+      operator: Exists
+    - effect: NoSchedule
+      key: node.kubernetes.io/pid-pressure
+      operator: Exists
+    - effect: NoSchedule
+      key: node.kubernetes.io/unschedulable
+      operator: Exists
+  status:
+    conditions:
+    - lastProbeTime: null
+      lastTransitionTime: "2026-12-15T09:46:25Z"
+      status: "True"
+      type: PodScheduled
+    - lastProbeTime: null
+      lastTransitionTime: "2026-12-15T09:46:25Z"
+      status: "True"
+      type: Initialized
+    - lastProbeTime: null
+      lastTransitionTime: "2026-12-15T09:46:30Z"
+      status: "True"
+      type: ContainersReady
+    - lastProbeTime: null
+      lastTransitionTime: "2026-12-15T09:46:30Z"
+      status: "True"
+      type: Ready
+    containerStatuses:
+    - image: registry.site.example/node-exporter:4.2.1
+      imageID: ""
+      lastState: {}
+      name: node-exporter
+      ready: true
+      restartCount: 0
+      state:
+        running:
+          startedAt: "2026-12-15T09:46:25Z"
+    phase: Running
+    qosClass: Burstable
+    startTime: "2026-12-15T09:46:25Z"
+- apiVersion: v1
+  kind: Pod
+  metadata:
+    creationTimestamp: "2026-12-24T09:46:25Z"
+    generateName: node-exporter-
+    generation: 1
+    labels:
+      app: node-exporter
+      controller-revision-hash: d7546dff7
+      pod-template-generation: "1"
+      topology.kubernetes.io/zone: rack-b
+    name: node-exporter-mfnqt
+    namespace: monitoring
+    ownerReferences:
+    - apiVersion: apps/v1
+      blockOwnerDeletion: true
+      controller: true
+      kind: DaemonSet
+      name: node-exporter
+      uid: 1d844440-94b7-442b-9f12-9a861b4d0da7
+    resourceVersion: "694"
+    uid: 5e18802f-159f-4041-92a0-9ec27eb87518
+  spec:
+    affinity:
+      nodeAffinity:
+        requiredDuringSchedulingIgnoredDuringExecution:
+          nodeSelectorTerms:
+          - matchFields:
+            - key: metadata.name
+              operator: In
+              values:
+              - wrk-2
+    containers:
+    - image: registry.site.example/node-exporter:4.2.1
+      imagePullPolicy: IfNotPresent
+      name: node-exporter
+      resources:
+        requests:
+          cpu: 100m
+          memory: 256Mi
+      terminationMessagePath: /dev/termination-log
+      terminationMessagePolicy: File
+    dnsPolicy: ClusterFirst
+    enableServiceLinks: true
+    nodeName: wrk-2
+    preemptionPolicy: PreemptLowerPriority
+    priority: 0
+    restartPolicy: Always
+    schedulerName: default-scheduler
+    securityContext: {}
+    terminationGracePeriodSeconds: 30
+    tolerations:
+    - operator: Exists
+    - effect: NoExecute
+      key: node.kubernetes.io/not-ready
+      operator: Exists
+    - effect: NoExecute
+      key: node.kubernetes.io/unreachable
+      operator: Exists
+    - effect: NoSchedule
+      key: node.kubernetes.io/disk-pressure
+      operator: Exists
+    - effect: NoSchedule
+      key: node.kubernetes.io/memory-pressure
+      operator: Exists
+    - effect: NoSchedule
+      key: node.kubernetes.io/pid-pressure
+      operator: Exists
+    - effect: NoSchedule
+      key: node.kubernetes.io/unschedulable
+      operator: Exists
+  status:
+    conditions:
+    - lastProbeTime: null
+      lastTransitionTime: "2026-12-15T09:46:25Z"
+      status: "True"
+      type: PodScheduled
+    - lastProbeTime: null
+      lastTransitionTime: "2026-12-15T09:46:25Z"
+      status: "True"
+      type: Initialized
+    - lastProbeTime: null
+      lastTransitionTime: "2026-12-15T09:46:30Z"
+      status: "True"
+      type: ContainersReady
+    - lastProbeTime: null
+      lastTransitionTime: "2026-12-15T09:46:30Z"
+      status: "True"
+      type: Ready
+    containerStatuses:
+    - image: registry.site.example/node-exporter:4.2.1
+      imageID: ""
+      lastState: {}
+      name: node-exporter
+      ready: true
+      restartCount: 0
+      state:
+        running:
+          startedAt: "2026-12-15T09:46:25Z"
+    phase: Running
+    qosClass: Burstable
+    startTime: "2026-12-15T09:46:25Z"
+- apiVersion: v1
+  kind: Pod
+  metadata:
+    creationTimestamp: "2026-12-24T09:46:25Z"
+    generateName: prometheus-
+    generation: 1
+    labels:
+      app: prometheus
+      apps.kubernetes.io/pod-index: "0"
+      controller-revision-hash: prometheus-cbd578cb7
+      statefulset.kubernetes.io/pod-name: prometheus-0
+      topology.kubernetes.io/zone: rack-b
+    name: prometheus-0
+    namespace: monitoring
+    ownerReferences:
+    - apiVersion: apps/v1
+      blockOwnerDeletion: true
+      controller: true
+      kind: StatefulSet
+      name: prometheus
+      uid: 045fa728-8928-4fb5-a1ef-dd9e1ce696c2
+    resourceVersion: "575"
+    uid: b99e5db0-dbf9-46f2-b271-68ad73f7f1a9
+  spec:
+    containers:
+    - image: registry.site.example/prometheus:4.2.1
+      imagePullPolicy: IfNotPresent
+      name: prometheus
+      resources:
+        requests:
+          cpu: "1"
+          memory: 8Gi
+      terminationMessagePath: /dev/termination-log
+      terminationMessagePolicy: File
+      volumeMounts:
+      - mountPath: /data
+        name: data
+    dnsPolicy: ClusterFirst
+    enableServiceLinks: true
+    hostname: prometheus-0
+    nodeName: wrk-2
+    preemptionPolicy: PreemptLowerPriority
+    priority: 0
+    restartPolicy: Always
+    schedulerName: default-scheduler
+    securityContext: {}
+    subdomain: prometheus
+    terminationGracePeriodSeconds: 30
+    tolerations:
+    - effect: NoExecute
+      key: node.kubernetes.io/not-ready
+      operator: Exists
+      tolerationSeconds: 300
+    - effect: NoExecute
+      key: node.kubernetes.io/unreachable
+      operator: Exists
+      tolerationSeconds: 300
+    volumes:
+    - name: data
+      persistentVolumeClaim:
+        claimName: data-prometheus-0
+  status:
+    conditions:
+    - lastProbeTime: null
+      lastTransitionTime: "2026-12-15T09:46:25Z"
+      status: "True"
+      type: PodScheduled
+    - lastProbeTime: null
+      lastTransitionTime: "2026-12-15T09:46:25Z"
+      status: "True"
+      type: Initialized
+    - lastProbeTime: null
+      lastTransitionTime: "2026-12-15T09:47:40Z"
+      status: "True"
+      type: ContainersReady
+    - lastProbeTime: null
+      lastTransitionTime: "2026-12-15T09:47:40Z"
+      status: "True"
+      type: Ready
+    containerStatuses:
+    - image: registry.site.example/prometheus:4.2.1
+      imageID: ""
+      lastState: {}
+      name: prometheus
+      ready: true
+      restartCount: 0
+      state:
+        running:
+          startedAt: "2026-12-15T09:46:25Z"
+    phase: Running
+    qosClass: Burstable
+    startTime: "2026-12-15T09:46:25Z"
+- apiVersion: v1
+  kind: Pod
+  metadata:
+    creationTimestamp: "2026-12-24T09:46:25Z"
+    generateName: map-tiles-8946bcc9d-
+    generation: 1
+    labels:
+      app: map-tiles
+      pod-template-hash: 8946bcc9d
+      topology.kubernetes.io/zone: rack-c
+    name: map-tiles-8946bcc9d-2hdvq
+    namespace: oms
+    ownerReferences:
+    - apiVersion: apps/v1
+      blockOwnerDeletion: true
+      controller: true
+      kind: ReplicaSet
+      name: map-tiles-8946bcc9d
+      uid: 48e8250e-e51f-468a-8cb8-6b18990b0182
+    resourceVersion: "576"
+    uid: 54a41a7a-97a2-42b7-8ac1-f449ded48dd4
+  spec:
+    containers:
+    - image: registry.site.example/map-tiles:4.2.1
+      imagePullPolicy: IfNotPresent
+      name: map-tiles
+      resources:
+        requests:
+          cpu: "1"
+          memory: 2Gi
+      terminationMessagePath: /dev/termination-log
+      terminationMessagePolicy: File
+    dnsPolicy: ClusterFirst
+    enableServiceLinks: true
+    nodeName: wrk-3
+    preemptionPolicy: PreemptLowerPriority
+    priority: 0
+    restartPolicy: Always
+    schedulerName: default-scheduler
+    securityContext: {}
+    terminationGracePeriodSeconds: 30
+    tolerations:
+    - effect: NoExecute
+      key: node.kubernetes.io/not-ready
+      operator: Exists
+      tolerationSeconds: 300
+    - effect: NoExecute
+      key: node.kubernetes.io/unreachable
+      operator: Exists
+      tolerationSeconds: 300
+  status:
+    conditions:
+    - lastProbeTime: null
+      lastTransitionTime: "2026-12-15T09:46:25Z"
+      status: "True"
+      type: PodScheduled
+    - lastProbeTime: null
+      lastTransitionTime: "2026-12-15T09:46:25Z"
+      status: "True"
+      type: Initialized
+    - lastProbeTime: null
+      lastTransitionTime: "2026-12-15T09:47:25Z"
+      status: "True"
+      type: ContainersReady
+    - lastProbeTime: null
+      lastTransitionTime: "2026-12-15T09:47:25Z"
+      status: "True"
+      type: Ready
+    containerStatuses:
+    - image: registry.site.example/map-tiles:4.2.1
+      imageID: ""
+      lastState: {}
+      name: map-tiles
+      ready: true
+      restartCount: 0
+      state:
+        running:
+          startedAt: "2026-12-15T09:46:25Z"
+    phase: Running
+    qosClass: Burstable
+    startTime: "2026-12-15T09:46:25Z"
+- apiVersion: v1
+  kind: Pod
+  metadata:
+    creationTimestamp: "2026-12-24T09:46:25Z"
+    generateName: map-tiles-8946bcc9d-
+    generation: 1
+    labels:
+      app: map-tiles
+      pod-template-hash: 8946bcc9d
+      topology.kubernetes.io/zone: rack-c
+    name: map-tiles-8946bcc9d-tms2v
+    namespace: oms
+    ownerReferences:
+    - apiVersion: apps/v1
+      blockOwnerDeletion: true
+      controller: true
+      kind: ReplicaSet
+      name: map-tiles-8946bcc9d
+      uid: 48e8250e-e51f-468a-8cb8-6b18990b0182
+    resourceVersion: "578"
+    uid: 77e15bf3-fae8-46ca-8fed-3893d03602eb
+  spec:
+    containers:
+    - image: registry.site.example/map-tiles:4.2.1
+      imagePullPolicy: IfNotPresent
+      name: map-tiles
+      resources:
+        requests:
+          cpu: "1"
+          memory: 2Gi
+      terminationMessagePath: /dev/termination-log
+      terminationMessagePolicy: File
+    dnsPolicy: ClusterFirst
+    enableServiceLinks: true
+    nodeName: wrk-3
+    preemptionPolicy: PreemptLowerPriority
+    priority: 0
+    restartPolicy: Always
+    schedulerName: default-scheduler
+    securityContext: {}
+    terminationGracePeriodSeconds: 30
+    tolerations:
+    - effect: NoExecute
+      key: node.kubernetes.io/not-ready
+      operator: Exists
+      tolerationSeconds: 300
+    - effect: NoExecute
+      key: node.kubernetes.io/unreachable
+      operator: Exists
+      tolerationSeconds: 300
+  status:
+    conditions:
+    - lastProbeTime: null
+      lastTransitionTime: "2026-12-15T09:46:25Z"
+      status: "True"
+      type: PodScheduled
+    - lastProbeTime: null
+      lastTransitionTime: "2026-12-15T09:46:25Z"
+      status: "True"
+      type: Initialized
+    - lastProbeTime: null
+      lastTransitionTime: "2026-12-15T09:47:25Z"
+      status: "True"
+      type: ContainersReady
+    - lastProbeTime: null
+      lastTransitionTime: "2026-12-15T09:47:25Z"
+      status: "True"
+      type: Ready
+    containerStatuses:
+    - image: registry.site.example/map-tiles:4.2.1
+      imageID: ""
+      lastState: {}
+      name: map-tiles
+      ready: true
+      restartCount: 0
+      state:
+        running:
+          startedAt: "2026-12-15T09:46:25Z"
+    phase: Running
+    qosClass: Burstable
+    startTime: "2026-12-15T09:46:25Z"
+- apiVersion: v1
+  kind: Pod
+  metadata:
+    creationTimestamp: "2026-12-24T09:46:25Z"
+    generateName: outage-api-f6dd4668-
+    generation: 1
+    labels:
+      app: outage-api
+      pod-template-hash: f6dd4668
+      topology.kubernetes.io/zone: rack-a
+    name: outage-api-f6dd4668-4fqkc
+    namespace: oms
+    ownerReferences:
+    - apiVersion: apps/v1
+      blockOwnerDeletion: true
+      controller: true
+      kind: ReplicaSet
+      name: outage-api-f6dd4668
+      uid: dc57ec8f-2eff-4d3a-b425-9de706c27b89
+    resourceVersion: "579"
+    uid: 8f022692-ad50-4b31-9553-6d1b81c067af
+  spec:
+    containers:
+    - image: registry.site.example/outage-api:4.2.1
+      imagePullPolicy: IfNotPresent
+      name: outage-api
+      resources:
+        requests:
+          cpu: "1"
+          memory: 3Gi
+      terminationMessagePath: /dev/termination-log
+      terminationMessagePolicy: File
+    dnsPolicy: ClusterFirst
+    enableServiceLinks: true
+    nodeName: wrk-1
+    preemptionPolicy: PreemptLowerPriority
+    priority: 0
+    restartPolicy: Always
+    schedulerName: default-scheduler
+    securityContext: {}
+    terminationGracePeriodSeconds: 30
+    tolerations:
+    - effect: NoExecute
+      key: node.kubernetes.io/not-ready
+      operator: Exists
+      tolerationSeconds: 300
+    - effect: NoExecute
+      key: node.kubernetes.io/unreachable
+      operator: Exists
+      tolerationSeconds: 300
+  status:
+    conditions:
+    - lastProbeTime: null
+      lastTransitionTime: "2026-12-15T09:46:25Z"
+      status: "True"
+      type: PodScheduled
+    - lastProbeTime: null
+      lastTransitionTime: "2026-12-15T09:46:25Z"
+      status: "True"
+      type: Initialized
+    - lastProbeTime: null
+      lastTransitionTime: "2026-12-15T09:47:00Z"
+      status: "True"
+      type: ContainersReady
+    - lastProbeTime: null
+      lastTransitionTime: "2026-12-15T09:47:00Z"
+      status: "True"
+      type: Ready
+    containerStatuses:
+    - image: registry.site.example/outage-api:4.2.1
+      imageID: ""
+      lastState: {}
+      name: outage-api
+      ready: true
+      restartCount: 0
+      state:
+        running:
+          startedAt: "2026-12-15T09:46:25Z"
+    phase: Running
+    qosClass: Burstable
+    startTime: "2026-12-15T09:46:25Z"
+- apiVersion: v1
+  kind: Pod
+  metadata:
+    creationTimestamp: "2026-12-24T09:46:25Z"
+    generateName: outage-api-f6dd4668-
+    generation: 1
+    labels:
+      app: outage-api
+      pod-template-hash: f6dd4668
+      topology.kubernetes.io/zone: rack-b
+    name: outage-api-f6dd4668-7kksk
+    namespace: oms
+    ownerReferences:
+    - apiVersion: apps/v1
+      blockOwnerDeletion: true
+      controller: true
+      kind: ReplicaSet
+      name: outage-api-f6dd4668
+      uid: dc57ec8f-2eff-4d3a-b425-9de706c27b89
+    resourceVersion: "581"
+    uid: 1ab449b1-5043-495c-b371-797e2b88b38d
+  spec:
+    containers:
+    - image: registry.site.example/outage-api:4.2.1
+      imagePullPolicy: IfNotPresent
+      name: outage-api
+      resources:
+        requests:
+          cpu: "1"
+          memory: 3Gi
+      terminationMessagePath: /dev/termination-log
+      terminationMessagePolicy: File
+    dnsPolicy: ClusterFirst
+    enableServiceLinks: true
+    nodeName: wrk-2
+    preemptionPolicy: PreemptLowerPriority
+    priority: 0
+    restartPolicy: Always
+    schedulerName: default-scheduler
+    securityContext: {}
+    terminationGracePeriodSeconds: 30
+    tolerations:
+    - effect: NoExecute
+      key: node.kubernetes.io/not-ready
+      operator: Exists
+      tolerationSeconds: 300
+    - effect: NoExecute
+      key: node.kubernetes.io/unreachable
+      operator: Exists
+      tolerationSeconds: 300
+  status:
+    conditions:
+    - lastProbeTime: null
+      lastTransitionTime: "2026-12-15T09:46:25Z"
+      status: "True"
+      type: PodScheduled
+    - lastProbeTime: null
+      lastTransitionTime: "2026-12-15T09:46:25Z"
+      status: "True"
+      type: Initialized
+    - lastProbeTime: null
+      lastTransitionTime: "2026-12-15T09:47:00Z"
+      status: "True"
+      type: ContainersReady
+    - lastProbeTime: null
+      lastTransitionTime: "2026-12-15T09:47:00Z"
+      status: "True"
+      type: Ready
+    containerStatuses:
+    - image: registry.site.example/outage-api:4.2.1
+      imageID: ""
+      lastState: {}
+      name: outage-api
+      ready: true
+      restartCount: 0
+      state:
+        running:
+          startedAt: "2026-12-15T09:46:25Z"
+    phase: Running
+    qosClass: Burstable
+    startTime: "2026-12-15T09:46:25Z"
+- apiVersion: v1
+  kind: Pod
+  metadata:
+    creationTimestamp: "2026-12-24T09:46:25Z"
+    generateName: outage-api-f6dd4668-
+    generation: 1
+    labels:
+      app: outage-api
+      pod-template-hash: f6dd4668
+      topology.kubernetes.io/zone: rack-c
+    name: outage-api-f6dd4668-rdmwn
+    namespace: oms
+    ownerReferences:
+    - apiVersion: apps/v1
+      blockOwnerDeletion: true
+      controller: true
+      kind: ReplicaSet
+      name: outage-api-f6dd4668
+      uid: dc57ec8f-2eff-4d3a-b425-9de706c27b89
+    resourceVersion: "583"
+    uid: a1e56f50-a63d-4232-a0c1-b644a0c4e1e7
+  spec:
+    containers:
+    - image: registry.site.example/outage-api:4.2.1
+      imagePullPolicy: IfNotPresent
+      name: outage-api
+      resources:
+        requests:
+          cpu: "1"
+          memory: 3Gi
+      terminationMessagePath: /dev/termination-log
+      terminationMessagePolicy: File
+    dnsPolicy: ClusterFirst
+    enableServiceLinks: true
+    nodeName: wrk-3
+    preemptionPolicy: PreemptLowerPriority
+    priority: 0
+    restartPolicy: Always
+    schedulerName: default-scheduler
+    securityContext: {}
+    terminationGracePeriodSeconds: 30
+    tolerations:
+    - effect: NoExecute
+      key: node.kubernetes.io/not-ready
+      operator: Exists
+      tolerationSeconds: 300
+    - effect: NoExecute
+      key: node.kubernetes.io/unreachable
+      operator: Exists
+      tolerationSeconds: 300
+  status:
+    conditions:
+    - lastProbeTime: null
+      lastTransitionTime: "2026-12-15T09:46:25Z"
+      status: "True"
+      type: PodScheduled
+    - lastProbeTime: null
+      lastTransitionTime: "2026-12-15T09:46:25Z"
+      status: "True"
+      type: Initialized
+    - lastProbeTime: null
+      lastTransitionTime: "2026-12-15T09:47:00Z"
+      status: "True"
+      type: ContainersReady
+    - lastProbeTime: null
+      lastTransitionTime: "2026-12-15T09:47:00Z"
+      status: "True"
+      type: Ready
+    containerStatuses:
+    - image: registry.site.example/outage-api:4.2.1
+      imageID: ""
+      lastState: {}
+      name: outage-api
+      ready: true
+      restartCount: 0
+      state:
+        running:
+          startedAt: "2026-12-15T09:46:25Z"
+    phase: Running
+    qosClass: Burstable
+    startTime: "2026-12-15T09:46:25Z"
+- apiVersion: v1
+  kind: Pod
+  metadata:
+    creationTimestamp: "2026-12-24T09:46:25Z"
+    generateName: switching-orders-8c67bb7db-
+    generation: 1
+    labels:
+      app: switching-orders
+      pod-template-hash: 8c67bb7db
+      topology.kubernetes.io/zone: rack-a
+    name: switching-orders-8c67bb7db-7gnmk
+    namespace: oms
+    ownerReferences:
+    - apiVersion: apps/v1
+      blockOwnerDeletion: true
+      controller: true
+      kind: ReplicaSet
+      name: switching-orders-8c67bb7db
+      uid: d648adb5-2dce-466b-bced-bc2ca6fd5b1b
+    resourceVersion: "584"
+    uid: 404fd8be-0b4e-4482-80b9-768a0491bb86
+  spec:
+    containers:
+    - image: registry.site.example/switching-orders:4.2.1
+      imagePullPolicy: IfNotPresent
+      name: switching-orders
+      resources:
+        requests:
+          cpu: "1"
+          memory: 2Gi
+      terminationMessagePath: /dev/termination-log
+      terminationMessagePolicy: File
+    dnsPolicy: ClusterFirst
+    enableServiceLinks: true
+    nodeName: wrk-1
+    preemptionPolicy: PreemptLowerPriority
+    priority: 0
+    restartPolicy: Always
+    schedulerName: default-scheduler
+    securityContext: {}
+    terminationGracePeriodSeconds: 30
+    tolerations:
+    - effect: NoExecute
+      key: node.kubernetes.io/not-ready
+      operator: Exists
+      tolerationSeconds: 300
+    - effect: NoExecute
+      key: node.kubernetes.io/unreachable
+      operator: Exists
+      tolerationSeconds: 300
+  status:
+    conditions:
+    - lastProbeTime: null
+      lastTransitionTime: "2026-12-15T09:46:25Z"
+      status: "True"
+      type: PodScheduled
+    - lastProbeTime: null
+      lastTransitionTime: "2026-12-15T09:46:25Z"
+      status: "True"
+      type: Initialized
+    - lastProbeTime: null
+      lastTransitionTime: "2026-12-15T09:47:10Z"
+      status: "True"
+      type: ContainersReady
+    - lastProbeTime: null
+      lastTransitionTime: "2026-12-15T09:47:10Z"
+      status: "True"
+      type: Ready
+    containerStatuses:
+    - image: registry.site.example/switching-orders:4.2.1
+      imageID: ""
+      lastState: {}
+      name: switching-orders
+      ready: true
+      restartCount: 0
+      state:
+        running:
+          startedAt: "2026-12-15T09:46:25Z"
+    phase: Running
+    qosClass: Burstable
+    startTime: "2026-12-15T09:46:25Z"
+- apiVersion: v1
+  kind: Pod
+  metadata:
+    creationTimestamp: "2026-12-24T09:46:25Z"
+    generateName: switching-orders-8c67bb7db-
+    generation: 1
+    labels:
+      app: switching-orders
+      pod-template-hash: 8c67bb7db
+      topology.kubernetes.io/zone: rack-b
+    name: switching-orders-8c67bb7db-xcbpt
+    namespace: oms
+    ownerReferences:
+    - apiVersion: apps/v1
+      blockOwnerDeletion: true
+      controller: true
+      kind: ReplicaSet
+      name: switching-orders-8c67bb7db
+      uid: d648adb5-2dce-466b-bced-bc2ca6fd5b1b
+    resourceVersion: "587"
+    uid: c169848b-9df3-4482-8b69-a4f4fb3af419
+  spec:
+    containers:
+    - image: registry.site.example/switching-orders:4.2.1
+      imagePullPolicy: IfNotPresent
+      name: switching-orders
+      resources:
+        requests:
+          cpu: "1"
+          memory: 2Gi
+      terminationMessagePath: /dev/termination-log
+      terminationMessagePolicy: File
+    dnsPolicy: ClusterFirst
+    enableServiceLinks: true
+    nodeName: wrk-2
+    preemptionPolicy: PreemptLowerPriority
+    priority: 0
+    restartPolicy: Always
+    schedulerName: default-scheduler
+    securityContext: {}
+    terminationGracePeriodSeconds: 30
+    tolerations:
+    - effect: NoExecute
+      key: node.kubernetes.io/not-ready
+      operator: Exists
+      tolerationSeconds: 300
+    - effect: NoExecute
+      key: node.kubernetes.io/unreachable
+      operator: Exists
+      tolerationSeconds: 300
+  status:
+    conditions:
+    - lastProbeTime: null
+      lastTransitionTime: "2026-12-15T09:46:25Z"
+      status: "True"
+      type: PodScheduled
+    - lastProbeTime: null
+      lastTransitionTime: "2026-12-15T09:46:25Z"
+      status: "True"
+      type: Initialized
+    - lastProbeTime: null
+      lastTransitionTime: "2026-12-15T09:47:10Z"
+      status: "True"
+      type: ContainersReady
+    - lastProbeTime: null
+      lastTransitionTime: "2026-12-15T09:47:10Z"
+      status: "True"
+      type: Ready
+    containerStatuses:
+    - image: registry.site.example/switching-orders:4.2.1
+      imageID: ""
+      lastState: {}
+      name: switching-orders
+      ready: true
+      restartCount: 0
+      state:
+        running:
+          startedAt: "2026-12-15T09:46:25Z"
+    phase: Running
+    qosClass: Burstable
+    startTime: "2026-12-15T09:46:25Z"
+- apiVersion: v1
+  kind: Pod
+  metadata:
+    creationTimestamp: "2026-12-24T09:46:25Z"
+    generateName: event-bus-
+    generation: 1
+    labels:
+      app: event-bus
+      apps.kubernetes.io/pod-index: "0"
+      controller-revision-hash: event-bus-5669c97c7f
+      statefulset.kubernetes.io/pod-name: event-bus-0
+      topology.kubernetes.io/zone: rack-a
+    name: event-bus-0
+    namespace: scada
+    ownerReferences:
+    - apiVersion: apps/v1
+      blockOwnerDeletion: true
+      controller: true
+      kind: StatefulSet
+      name: event-bus
+      uid: 547b5733-74ff-40fe-a46f-5527f9594efc
+    resourceVersion: "589"
+    uid: 4d6a16ea-ff10-4f44-a569-1f7d5e3483f4
+  spec:
+    containers:
+    - image: registry.site.example/event-bus:4.2.1
+      imagePullPolicy: IfNotPresent
+      name: event-bus
+      resources:
+        requests:
+          cpu: "2"
+          memory: 8Gi
+      terminationMessagePath: /dev/termination-log
+      terminationMessagePolicy: File
+      volumeMounts:
+      - mountPath: /data
+        name: data
+    dnsPolicy: ClusterFirst
+    enableServiceLinks: true
+    hostname: event-bus-0
+    nodeName: wrk-1
+    preemptionPolicy: PreemptLowerPriority
+    priority: 0
+    restartPolicy: Always
+    schedulerName: default-scheduler
+    securityContext: {}
+    subdomain: event-bus
+    terminationGracePeriodSeconds: 30
+    tolerations:
+    - effect: NoExecute
+      key: node.kubernetes.io/not-ready
+      operator: Exists
+      tolerationSeconds: 300
+    - effect: NoExecute
+      key: node.kubernetes.io/unreachable
+      operator: Exists
+      tolerationSeconds: 300
+    volumes:
+    - name: data
+      persistentVolumeClaim:
+        claimName: data-event-bus-0
+  status:
+    conditions:
+    - lastProbeTime: null
+      lastTransitionTime: "2026-12-15T09:46:25Z"
+      status: "True"
+      type: PodScheduled
+    - lastProbeTime: null
+      lastTransitionTime: "2026-12-15T09:46:25Z"
+      status: "True"
+      type: Initialized
+    - lastProbeTime: null
+      lastTransitionTime: "2026-12-15T09:47:55Z"
+      status: "True"
+      type: ContainersReady
+    - lastProbeTime: null
+      lastTransitionTime: "2026-12-15T09:47:55Z"
+      status: "True"
+      type: Ready
+    containerStatuses:
+    - image: registry.site.example/event-bus:4.2.1
+      imageID: ""
+      lastState: {}
+      name: event-bus
+      ready: true
+      restartCount: 0
+      state:
+        running:
+          startedAt: "2026-12-15T09:46:25Z"
+    phase: Running
+    qosClass: Burstable
+    startTime: "2026-12-15T09:46:25Z"
+- apiVersion: v1
+  kind: Pod
+  metadata:
+    creationTimestamp: "2026-12-24T09:46:25Z"
+    generateName: event-bus-
+    generation: 1
+    labels:
+      app: event-bus
+      apps.kubernetes.io/pod-index: "1"
+      controller-revision-hash: event-bus-5669c97c7f
+      statefulset.kubernetes.io/pod-name: event-bus-1
+      topology.kubernetes.io/zone: rack-b
+    name: event-bus-1
+    namespace: scada
+    ownerReferences:
+    - apiVersion: apps/v1
+      blockOwnerDeletion: true
+      controller: true
+      kind: StatefulSet
+      name: event-bus
+      uid: 547b5733-74ff-40fe-a46f-5527f9594efc
+    resourceVersion: "592"
+    uid: c3045899-432f-410e-95c2-3d4653293511
+  spec:
+    containers:
+    - image: registry.site.example/event-bus:4.2.1
+      imagePullPolicy: IfNotPresent
+      name: event-bus
+      resources:
+        requests:
+          cpu: "2"
+          memory: 8Gi
+      terminationMessagePath: /dev/termination-log
+      terminationMessagePolicy: File
+      volumeMounts:
+      - mountPath: /data
+        name: data
+    dnsPolicy: ClusterFirst
+    enableServiceLinks: true
+    hostname: event-bus-1
+    nodeName: wrk-2
+    preemptionPolicy: PreemptLowerPriority
+    priority: 0
+    restartPolicy: Always
+    schedulerName: default-scheduler
+    securityContext: {}
+    subdomain: event-bus
+    terminationGracePeriodSeconds: 30
+    tolerations:
+    - effect: NoExecute
+      key: node.kubernetes.io/not-ready
+      operator: Exists
+      tolerationSeconds: 300
+    - effect: NoExecute
+      key: node.kubernetes.io/unreachable
+      operator: Exists
+      tolerationSeconds: 300
+    volumes:
+    - name: data
+      persistentVolumeClaim:
+        claimName: data-event-bus-1
+  status:
+    conditions:
+    - lastProbeTime: null
+      lastTransitionTime: "2026-12-15T09:46:25Z"
+      status: "True"
+      type: PodScheduled
+    - lastProbeTime: null
+      lastTransitionTime: "2026-12-15T09:46:25Z"
+      status: "True"
+      type: Initialized
+    - lastProbeTime: null
+      lastTransitionTime: "2026-12-15T09:47:55Z"
+      status: "True"
+      type: ContainersReady
+    - lastProbeTime: null
+      lastTransitionTime: "2026-12-15T09:47:55Z"
+      status: "True"
+      type: Ready
+    containerStatuses:
+    - image: registry.site.example/event-bus:4.2.1
+      imageID: ""
+      lastState: {}
+      name: event-bus
+      ready: true
+      restartCount: 0
+      state:
+        running:
+          startedAt: "2026-12-15T09:46:25Z"
+    phase: Running
+    qosClass: Burstable
+    startTime: "2026-12-15T09:46:25Z"
+- apiVersion: v1
+  kind: Pod
+  metadata:
+    creationTimestamp: "2026-12-24T09:46:25Z"
+    generateName: event-bus-
+    generation: 1
+    labels:
+      app: event-bus
+      apps.kubernetes.io/pod-index: "2"
+      controller-revision-hash: event-bus-5669c97c7f
+      statefulset.kubernetes.io/pod-name: event-bus-2
+      topology.kubernetes.io/zone: rack-c
+    name: event-bus-2
+    namespace: scada
+    ownerReferences:
+    - apiVersion: apps/v1
+      blockOwnerDeletion: true
+      controller: true
+      kind: StatefulSet
+      name: event-bus
+      uid: 547b5733-74ff-40fe-a46f-5527f9594efc
+    resourceVersion: "596"
+    uid: 2dc8c95d-b2d4-48f8-ae31-1d8d07849c91
+  spec:
+    containers:
+    - image: registry.site.example/event-bus:4.2.1
+      imagePullPolicy: IfNotPresent
+      name: event-bus
+      resources:
+        requests:
+          cpu: "2"
+          memory: 8Gi
+      terminationMessagePath: /dev/termination-log
+      terminationMessagePolicy: File
+      volumeMounts:
+      - mountPath: /data
+        name: data
+    dnsPolicy: ClusterFirst
+    enableServiceLinks: true
+    hostname: event-bus-2
+    nodeName: wrk-3
+    preemptionPolicy: PreemptLowerPriority
+    priority: 0
+    restartPolicy: Always
+    schedulerName: default-scheduler
+    securityContext: {}
+    subdomain: event-bus
+    terminationGracePeriodSeconds: 30
+    tolerations:
+    - effect: NoExecute
+      key: node.kubernetes.io/not-ready
+      operator: Exists
+      tolerationSeconds: 300
+    - effect: NoExecute
+      key: node.kubernetes.io/unreachable
+      operator: Exists
+      tolerationSeconds: 300
+    volumes:
+    - name: data
+      persistentVolumeClaim:
+        claimName: data-event-bus-2
+  status:
+    conditions:
+    - lastProbeTime: null
+      lastTransitionTime: "2026-12-15T09:46:25Z"
+      status: "True"
+      type: PodScheduled
+    - lastProbeTime: null
+      lastTransitionTime: "2026-12-15T09:46:25Z"
+      status: "True"
+      type: Initialized
+    - lastProbeTime: null
+      lastTransitionTime: "2026-12-15T09:47:55Z"
+      status: "True"
+      type: ContainersReady
+    - lastProbeTime: null
+      lastTransitionTime: "2026-12-15T09:47:55Z"
+      status: "True"
+      type: Ready
+    containerStatuses:
+    - image: registry.site.example/event-bus:4.2.1
+      imageID: ""
+      lastState: {}
+      name: event-bus
+      ready: true
+      restartCount: 0
+      state:
+        running:
+          startedAt: "2026-12-15T09:46:25Z"
+    phase: Running
+    qosClass: Burstable
+    startTime: "2026-12-15T09:46:25Z"
+- apiVersion: v1
+  kind: Pod
+  metadata:
+    creationTimestamp: "2026-12-24T09:46:24Z"
+    generateName: historian-db-
+    generation: 1
+    labels:
+      app: historian-db
+      apps.kubernetes.io/pod-index: "0"
+      controller-revision-hash: historian-db-574c875c5f
+      statefulset.kubernetes.io/pod-name: historian-db-0
+      topology.kubernetes.io/zone: rack-a
+    name: historian-db-0
+    namespace: scada
+    ownerReferences:
+    - apiVersion: apps/v1
+      blockOwnerDeletion: true
+      controller: true
+      kind: StatefulSet
+      name: historian-db
+      uid: 42f9d576-de15-4d15-a8d1-2575c83ce7a5
+    resourceVersion: "598"
+    uid: d67ae34f-e657-475b-b111-619b5d270313
+  spec:
+    containers:
+    - image: registry.site.example/historian-db:4.2.1
+      imagePullPolicy: IfNotPresent
+      name: historian-db
+      resources:
+        requests:
+          cpu: "3"
+          memory: 16Gi
+      terminationMessagePath: /dev/termination-log
+      terminationMessagePolicy: File
+      volumeMounts:
+      - mountPath: /data
+        name: data
+    dnsPolicy: ClusterFirst
+    enableServiceLinks: true
+    hostname: historian-db-0
+    nodeName: wrk-1
+    preemptionPolicy: PreemptLowerPriority
+    priority: 0
+    restartPolicy: Always
+    schedulerName: default-scheduler
+    securityContext: {}
+    subdomain: historian-db
+    terminationGracePeriodSeconds: 60
+    tolerations:
+    - effect: NoExecute
+      key: node.kubernetes.io/not-ready
+      operator: Exists
+      tolerationSeconds: 300
+    - effect: NoExecute
+      key: node.kubernetes.io/unreachable
+      operator: Exists
+      tolerationSeconds: 300
+    volumes:
+    - name: data
+      persistentVolumeClaim:
+        claimName: data-historian-db-0
+  status:
+    conditions:
+    - lastProbeTime: null
+      lastTransitionTime: "2026-12-15T09:46:25Z"
+      status: "True"
+      type: PodScheduled
+    - lastProbeTime: null
+      lastTransitionTime: "2026-12-15T09:46:25Z"
+      status: "True"
+      type: Initialized
+    - lastProbeTime: null
+      lastTransitionTime: "2026-12-15T09:50:25Z"
+      status: "True"
+      type: ContainersReady
+    - lastProbeTime: null
+      lastTransitionTime: "2026-12-15T09:50:25Z"
+      status: "True"
+      type: Ready
+    containerStatuses:
+    - image: registry.site.example/historian-db:4.2.1
+      imageID: ""
+      lastState: {}
+      name: historian-db
+      ready: true
+      restartCount: 0
+      state:
+        running:
+          startedAt: "2026-12-15T09:46:25Z"
+    phase: Running
+    qosClass: Burstable
+    startTime: "2026-12-15T09:46:25Z"
+- apiVersion: v1
+  kind: Pod
+  metadata:
+    creationTimestamp: "2026-12-24T09:46:24Z"
+    generateName: historian-db-
+    generation: 1
+    labels:
+      app: historian-db
+      apps.kubernetes.io/pod-index: "1"
+      controller-revision-hash: historian-db-574c875c5f
+      statefulset.kubernetes.io/pod-name: historian-db-1
+      topology.kubernetes.io/zone: rack-b
+    name: historian-db-1
+    namespace: scada
+    ownerReferences:
+    - apiVersion: apps/v1
+      blockOwnerDeletion: true
+      controller: true
+      kind: StatefulSet
+      name: historian-db
+      uid: 42f9d576-de15-4d15-a8d1-2575c83ce7a5
+    resourceVersion: "600"
+    uid: 137a67e3-9cdb-4f2b-939c-3a71da946c7a
+  spec:
+    containers:
+    - image: registry.site.example/historian-db:4.2.1
+      imagePullPolicy: IfNotPresent
+      name: historian-db
+      resources:
+        requests:
+          cpu: "3"
+          memory: 16Gi
+      terminationMessagePath: /dev/termination-log
+      terminationMessagePolicy: File
+      volumeMounts:
+      - mountPath: /data
+        name: data
+    dnsPolicy: ClusterFirst
+    enableServiceLinks: true
+    hostname: historian-db-1
+    nodeName: wrk-2
+    preemptionPolicy: PreemptLowerPriority
+    priority: 0
+    restartPolicy: Always
+    schedulerName: default-scheduler
+    securityContext: {}
+    subdomain: historian-db
+    terminationGracePeriodSeconds: 60
+    tolerations:
+    - effect: NoExecute
+      key: node.kubernetes.io/not-ready
+      operator: Exists
+      tolerationSeconds: 300
+    - effect: NoExecute
+      key: node.kubernetes.io/unreachable
+      operator: Exists
+      tolerationSeconds: 300
+    volumes:
+    - name: data
+      persistentVolumeClaim:
+        claimName: data-historian-db-1
+  status:
+    conditions:
+    - lastProbeTime: null
+      lastTransitionTime: "2026-12-15T09:46:25Z"
+      status: "True"
+      type: PodScheduled
+    - lastProbeTime: null
+      lastTransitionTime: "2026-12-15T09:46:25Z"
+      status: "True"
+      type: Initialized
+    - lastProbeTime: null
+      lastTransitionTime: "2026-12-15T09:50:25Z"
+      status: "True"
+      type: ContainersReady
+    - lastProbeTime: null
+      lastTransitionTime: "2026-12-15T09:50:25Z"
+      status: "True"
+      type: Ready
+    containerStatuses:
+    - image: registry.site.example/historian-db:4.2.1
+      imageID: ""
+      lastState: {}
+      name: historian-db
+      ready: true
+      restartCount: 0
+      state:
+        running:
+          startedAt: "2026-12-15T09:46:25Z"
+    phase: Running
+    qosClass: Burstable
+    startTime: "2026-12-15T09:46:25Z"
+- apiVersion: v1
+  kind: Pod
+  metadata:
+    creationTimestamp: "2026-12-24T09:46:24Z"
+    generateName: historian-db-
+    generation: 1
+    labels:
+      app: historian-db
+      apps.kubernetes.io/pod-index: "2"
+      controller-revision-hash: historian-db-574c875c5f
+      statefulset.kubernetes.io/pod-name: historian-db-2
+      topology.kubernetes.io/zone: rack-c
+    name: historian-db-2
+    namespace: scada
+    ownerReferences:
+    - apiVersion: apps/v1
+      blockOwnerDeletion: true
+      controller: true
+      kind: StatefulSet
+      name: historian-db
+      uid: 42f9d576-de15-4d15-a8d1-2575c83ce7a5
+    resourceVersion: "604"
+    uid: 4337daca-0dfe-4cd2-9eda-c8d4db5f83a4
+  spec:
+    containers:
+    - image: registry.site.example/historian-db:4.2.1
+      imagePullPolicy: IfNotPresent
+      name: historian-db
+      resources:
+        requests:
+          cpu: "3"
+          memory: 16Gi
+      terminationMessagePath: /dev/termination-log
+      terminationMessagePolicy: File
+      volumeMounts:
+      - mountPath: /data
+        name: data
+    dnsPolicy: ClusterFirst
+    enableServiceLinks: true
+    hostname: historian-db-2
+    nodeName: wrk-3
+    preemptionPolicy: PreemptLowerPriority
+    priority: 0
+    restartPolicy: Always
+    schedulerName: default-scheduler
+    securityContext: {}
+    subdomain: historian-db
+    terminationGracePeriodSeconds: 60
+    tolerations:
+    - effect: NoExecute
+      key: node.kubernetes.io/not-ready
+      operator: Exists
+      tolerationSeconds: 300
+    - effect: NoExecute
+      key: node.kubernetes.io/unreachable
+      operator: Exists
+      tolerationSeconds: 300
+    volumes:
+    - name: data
+      persistentVolumeClaim:
+        claimName: data-historian-db-2
+  status:
+    conditions:
+    - lastProbeTime: null
+      lastTransitionTime: "2026-12-15T09:46:25Z"
+      status: "True"
+      type: PodScheduled
+    - lastProbeTime: null
+      lastTransitionTime: "2026-12-15T09:46:25Z"
+      status: "True"
+      type: Initialized
+    - lastProbeTime: null
+      lastTransitionTime: "2026-12-15T09:50:25Z"
+      status: "False"
+      type: ContainersReady
+    - lastProbeTime: null
+      lastTransitionTime: "2026-12-15T09:50:25Z"
+      status: "False"
+      type: Ready
+    containerStatuses:
+    - image: registry.site.example/historian-db:4.2.1
+      imageID: ""
+      lastState: {}
+      name: historian-db
+      ready: false
+      restartCount: 211
+      state:
+        waiting:
+          message: back-off 5m0s restarting failed container
+          reason: CrashLoopBackOff
+    phase: Running
+    qosClass: Burstable
+    startTime: "2026-12-15T09:46:25Z"
+- apiVersion: v1
+  kind: Pod
+  metadata:
+    creationTimestamp: "2026-12-24T09:46:24Z"
+    generateName: iccp-link-d5bf7f9fd-
+    generation: 1
+    labels:
+      app: iccp-link
+      pod-template-hash: d5bf7f9fd
+      topology.kubernetes.io/zone: rack-b
+    name: iccp-link-d5bf7f9fd-b54vd
+    namespace: scada
+    ownerReferences:
+    - apiVersion: apps/v1
+      blockOwnerDeletion: true
+      controller: true
+      kind: ReplicaSet
+      name: iccp-link-d5bf7f9fd
+      uid: 7b4e3ff3-203a-4493-abae-ad9eb86eff92
+    resourceVersion: "606"
+    uid: 0ce8f285-9cab-426e-9a6b-339b78269448
+  spec:
+    containers:
+    - image: registry.site.example/iccp-link:4.2.1
+      imagePullPolicy: IfNotPresent
+      name: iccp-link
+      resources:
+        requests:
+          cpu: "1"
+          memory: 2Gi
+      terminationMessagePath: /dev/termination-log
+      terminationMessagePolicy: File
+    dnsPolicy: ClusterFirst
+    enableServiceLinks: true
+    nodeName: wrk-2
+    preemptionPolicy: PreemptLowerPriority
+    priority: 0
+    restartPolicy: Always
+    schedulerName: default-scheduler
+    securityContext: {}
+    terminationGracePeriodSeconds: 30
+    tolerations:
+    - effect: NoExecute
+      key: node.kubernetes.io/not-ready
+      operator: Exists
+      tolerationSeconds: 300
+    - effect: NoExecute
+      key: node.kubernetes.io/unreachable
+      operator: Exists
+      tolerationSeconds: 300
+  status:
+    conditions:
+    - lastProbeTime: null
+      lastTransitionTime: "2026-12-15T09:46:25Z"
+      status: "True"
+      type: PodScheduled
+    - lastProbeTime: null
+      lastTransitionTime: "2026-12-15T09:46:25Z"
+      status: "True"
+      type: Initialized
+    - lastProbeTime: null
+      lastTransitionTime: "2026-12-15T09:47:35Z"
+      status: "True"
+      type: ContainersReady
+    - lastProbeTime: null
+      lastTransitionTime: "2026-12-15T09:47:35Z"
+      status: "True"
+      type: Ready
+    containerStatuses:
+    - image: registry.site.example/iccp-link:4.2.1
+      imageID: ""
+      lastState: {}
+      name: iccp-link
+      ready: true
+      restartCount: 0
+      state:
+        running:
+          startedAt: "2026-12-15T09:46:25Z"
+    phase: Running
+    qosClass: Burstable
+    startTime: "2026-12-15T09:46:25Z"
+- apiVersion: v1
+  kind: Pod
+  metadata:
+    creationTimestamp: "2026-12-24T09:46:24Z"
+    generateName: scada-frontend-6fb46dcdcc-
+    generation: 1
+    labels:
+      app: scada-frontend
+      pod-template-hash: 6fb46dcdcc
+      topology.kubernetes.io/zone: rack-a
+    name: scada-frontend-6fb46dcdcc-fzmsp
+    namespace: scada
+    ownerReferences:
+    - apiVersion: apps/v1
+      blockOwnerDeletion: true
+      controller: true
+      kind: ReplicaSet
+      name: scada-frontend-6fb46dcdcc
+      uid: e1ca4c7c-2af4-4807-b6f4-68ab2e93dc93
+    resourceVersion: "608"
+    uid: f3df5413-6345-4270-9138-9b479fe9dada
+  spec:
+    affinity:
+      podAntiAffinity:
+        requiredDuringSchedulingIgnoredDuringExecution:
+        - labelSelector:
+            matchLabels:
+              app: scada-frontend
+          topologyKey: kubernetes.io/hostname
+    containers:
+    - image: registry.site.example/scada-frontend:4.2.1
+      imagePullPolicy: IfNotPresent
+      name: scada-frontend
+      resources:
+        requests:
+          cpu: "2"
+          memory: 4Gi
+      terminationMessagePath: /dev/termination-log
+      terminationMessagePolicy: File
+    dnsPolicy: ClusterFirst
+    enableServiceLinks: true
+    nodeName: wrk-1
+    preemptionPolicy: PreemptLowerPriority
+    priority: 0
+    restartPolicy: Always
+    schedulerName: default-scheduler
+    securityContext: {}
+    terminationGracePeriodSeconds: 30
+    tolerations:
+    - effect: NoExecute
+      key: node.kubernetes.io/not-ready
+      operator: Exists
+      tolerationSeconds: 300
+    - effect: NoExecute
+      key: node.kubernetes.io/unreachable
+      operator: Exists
+      tolerationSeconds: 300
+  status:
+    conditions:
+    - lastProbeTime: null
+      lastTransitionTime: "2026-12-15T09:46:25Z"
+      status: "True"
+      type: PodScheduled
+    - lastProbeTime: null
+      lastTransitionTime: "2026-12-15T09:46:25Z"
+      status: "True"
+      type: Initialized
+    - lastProbeTime: null
+      lastTransitionTime: "2026-12-15T09:47:05Z"
+      status: "True"
+      type: ContainersReady
+    - lastProbeTime: null
+      lastTransitionTime: "2026-12-15T09:47:05Z"
+      status: "True"
+      type: Ready
+    containerStatuses:
+    - image: registry.site.example/scada-frontend:4.2.1
+      imageID: ""
+      lastState: {}
+      name: scada-frontend
+      ready: true
+      restartCount: 0
+      state:
+        running:
+          startedAt: "2026-12-15T09:46:25Z"
+    phase: Running
+    qosClass: Burstable
+    startTime: "2026-12-15T09:46:25Z"
+- apiVersion: v1
+  kind: Pod
+  metadata:
+    creationTimestamp: "2026-12-24T09:46:24Z"
+    generateName: scada-frontend-6fb46dcdcc-
+    generation: 1
+    labels:
+      app: scada-frontend
+      pod-template-hash: 6fb46dcdcc
+      topology.kubernetes.io/zone: rack-c
+    name: scada-frontend-6fb46dcdcc-htkj5
+    namespace: scada
+    ownerReferences:
+    - apiVersion: apps/v1
+      blockOwnerDeletion: true
+      controller: true
+      kind: ReplicaSet
+      name: scada-frontend-6fb46dcdcc
+      uid: e1ca4c7c-2af4-4807-b6f4-68ab2e93dc93
+    resourceVersion: "609"
+    uid: 2b30f493-f7b5-46c4-b4ff-68d4dcc276d9
+  spec:
+    affinity:
+      podAntiAffinity:
+        requiredDuringSchedulingIgnoredDuringExecution:
+        - labelSelector:
+            matchLabels:
+              app: scada-frontend
+          topologyKey: kubernetes.io/hostname
+    containers:
+    - image: registry.site.example/scada-frontend:4.2.1
+      imagePullPolicy: IfNotPresent
+      name: scada-frontend
+      resources:
+        requests:
+          cpu: "2"
+          memory: 4Gi
+      terminationMessagePath: /dev/termination-log
+      terminationMessagePolicy: File
+    dnsPolicy: ClusterFirst
+    enableServiceLinks: true
+    nodeName: wrk-3
+    preemptionPolicy: PreemptLowerPriority
+    priority: 0
+    restartPolicy: Always
+    schedulerName: default-scheduler
+    securityContext: {}
+    terminationGracePeriodSeconds: 30
+    tolerations:
+    - effect: NoExecute
+      key: node.kubernetes.io/not-ready
+      operator: Exists
+      tolerationSeconds: 300
+    - effect: NoExecute
+      key: node.kubernetes.io/unreachable
+      operator: Exists
+      tolerationSeconds: 300
+  status:
+    conditions:
+    - lastProbeTime: null
+      lastTransitionTime: "2026-12-15T09:46:25Z"
+      status: "True"
+      type: PodScheduled
+    - lastProbeTime: null
+      lastTransitionTime: "2026-12-15T09:46:25Z"
+      status: "True"
+      type: Initialized
+    - lastProbeTime: null
+      lastTransitionTime: "2026-12-15T09:47:05Z"
+      status: "True"
+      type: ContainersReady
+    - lastProbeTime: null
+      lastTransitionTime: "2026-12-15T09:47:05Z"
+      status: "True"
+      type: Ready
+    containerStatuses:
+    - image: registry.site.example/scada-frontend:4.2.1
+      imageID: ""
+      lastState: {}
+      name: scada-frontend
+      ready: true
+      restartCount: 0
+      state:
+        running:
+          startedAt: "2026-12-15T09:46:25Z"
+    phase: Running
+    qosClass: Burstable
+    startTime: "2026-12-15T09:46:25Z"
+- apiVersion: policy/v1
+  kind: PodDisruptionBudget
+  metadata:
+    creationTimestamp: "2026-12-24T09:46:24Z"
+    generation: 1
+    name: outage-api
+    namespace: oms
+    resourceVersion: "585"
+    uid: 4ea48de5-59b7-4894-bd80-99cafc47a062
+  spec:
+    minAvailable: 2
+    selector:
+      matchLabels:
+        app: outage-api
+  status:
+    conditions:
+    - lastTransitionTime: "2026-12-24T09:46:25Z"
+      message: ""
+      observedGeneration: 1
+      reason: SufficientPods
+      status: "True"
+      type: DisruptionAllowed
+    currentHealthy: 3
+    desiredHealthy: 2
+    disruptionsAllowed: 1
+    expectedPods: 3
+    observedGeneration: 1
+- apiVersion: policy/v1
+  kind: PodDisruptionBudget
+  metadata:
+    creationTimestamp: "2026-12-24T09:46:24Z"
+    generation: 1
+    name: switching-orders
+    namespace: oms
+    resourceVersion: "590"
+    uid: b16db099-a472-4f61-b169-e9e9de11069a
+  spec:
+    minAvailable: 1
+    selector:
+      matchLabels:
+        app: switching-orders
+  status:
+    conditions:
+    - lastTransitionTime: "2026-12-24T09:46:25Z"
+      message: ""
+      observedGeneration: 1
+      reason: SufficientPods
+      status: "True"
+      type: DisruptionAllowed
+    currentHealthy: 2
+    desiredHealthy: 1
+    disruptionsAllowed: 1
+    expectedPods: 2
+    observedGeneration: 1
+- apiVersion: policy/v1
+  kind: PodDisruptionBudget
+  metadata:
+    creationTimestamp: "2026-12-24T09:46:24Z"
+    generation: 1
+    name: event-bus
+    namespace: scada
+    resourceVersion: "602"
+    uid: 02949e8a-082b-47c7-9f3d-a4a6736629df
+  spec:
+    maxUnavailable: 1
+    selector:
+      matchLabels:
+        app: event-bus
+  status:
+    conditions:
+    - lastTransitionTime: "2026-12-24T09:46:25Z"
+      message: ""
+      observedGeneration: 1
+      reason: SufficientPods
+      status: "True"
+      type: DisruptionAllowed
+    currentHealthy: 3
+    desiredHealthy: 2
+    disruptionsAllowed: 1
+    expectedPods: 3
+    observedGeneration: 1
+- apiVersion: policy/v1
+  kind: PodDisruptionBudget
+  metadata:
+    creationTimestamp: "2026-12-24T09:46:24Z"
+    generation: 1
+    name: historian-db
+    namespace: scada
+    resourceVersion: "605"
+    uid: 3865b0bd-558b-4494-aa92-16711c7d241c
+  spec:
+    maxUnavailable: 1
+    selector:
+      matchLabels:
+        app: historian-db
+  status:
+    conditions:
+    - lastTransitionTime: "2026-12-24T09:46:24Z"
+      message: ""
+      observedGeneration: 1
+      reason: InsufficientPods
+      status: "False"
+      type: DisruptionAllowed
+    currentHealthy: 2
+    desiredHealthy: 2
+    disruptionsAllowed: 0
+    expectedPods: 3
+    observedGeneration: 1
+- apiVersion: policy/v1
+  kind: PodDisruptionBudget
+  metadata:
+    creationTimestamp: "2026-12-24T09:46:24Z"
+    generation: 1
+    name: iccp-link
+    namespace: scada
+    resourceVersion: "607"
+    uid: 520477c6-e458-4850-be2a-d2e3eb317a87
+  spec:
+    minAvailable: 1
+    selector:
+      matchLabels:
+        app: iccp-link
+  status:
+    conditions:
+    - lastTransitionTime: "2026-12-24T09:46:24Z"
+      message: ""
+      observedGeneration: 1
+      reason: InsufficientPods
+      status: "False"
+      type: DisruptionAllowed
+    currentHealthy: 1
+    desiredHealthy: 1
+    disruptionsAllowed: 0
+    expectedPods: 1
+    observedGeneration: 1
+- apiVersion: policy/v1
+  kind: PodDisruptionBudget
+  metadata:
+    creationTimestamp: "2026-12-24T09:46:24Z"
+    generation: 1
+    name: scada-frontend
+    namespace: scada
+    resourceVersion: "611"
+    uid: 2ed47036-f909-4544-9491-6b4f5cc84785
+  spec:
+    minAvailable: 1
+    selector:
+      matchLabels:
+        app: scada-frontend
+  status:
+    conditions:
+    - lastTransitionTime: "2026-12-24T09:46:25Z"
+      message: ""
+      observedGeneration: 1
+      reason: SufficientPods
+      status: "True"
+      type: DisruptionAllowed
+    currentHealthy: 2
+    desiredHealthy: 1
+    disruptionsAllowed: 1
+    expectedPods: 2
+    observedGeneration: 1
+- apiVersion: v1
+  kind: PersistentVolume
+  metadata:
+    creationTimestamp: "2026-12-24T09:46:24Z"
+    finalizers:
+    - kubernetes.io/pv-protection
+    name: event-bus-0
+    resourceVersion: "413"
+    uid: b15dd376-f5d9-4c16-9f53-0bc878fa6ed3
+  spec:
+    accessModes:
+    - ReadWriteOnce
+    capacity:
+      storage: 200Gi
+    claimRef:
+      apiVersion: v1
+      kind: PersistentVolumeClaim
+      name: data-event-bus-0
+      namespace: scada
+      resourceVersion: "341"
+      uid: 50549439-da25-4dff-bf6a-641f6da0c354
+    local:
+      path: /mnt/event-bus
+    nodeAffinity:
+      required:
+        nodeSelectorTerms:
+        - matchExpressions:
+          - key: kubernetes.io/hostname
+            operator: In
+            values:
+            - wrk-1
+    persistentVolumeReclaimPolicy: Retain
+    storageClassName: local-ssd
+    volumeMode: Filesystem
+  status:
+    lastPhaseTransitionTime: "2026-12-24T09:46:25Z"
+    phase: Bound
+- apiVersion: v1
+  kind: PersistentVolume
+  metadata:
+    creationTimestamp: "2026-12-24T09:46:24Z"
+    finalizers:
+    - kubernetes.io/pv-protection
+    name: event-bus-1
+    resourceVersion: "485"
+    uid: 6d565289-36a4-4cbb-acf3-902b6301737a
+  spec:
+    accessModes:
+    - ReadWriteOnce
+    capacity:
+      storage: 200Gi
+    claimRef:
+      apiVersion: v1
+      kind: PersistentVolumeClaim
+      name: data-event-bus-1
+      namespace: scada
+      resourceVersion: "364"
+      uid: 9a09b285-e153-470b-991f-fc281bc03892
+    local:
+      path: /mnt/event-bus
+    nodeAffinity:
+      required:
+        nodeSelectorTerms:
+        - matchExpressions:
+          - key: kubernetes.io/hostname
+            operator: In
+            values:
+            - wrk-2
+    persistentVolumeReclaimPolicy: Retain
+    storageClassName: local-ssd
+    volumeMode: Filesystem
+  status:
+    lastPhaseTransitionTime: "2026-12-24T09:46:25Z"
+    phase: Bound
+- apiVersion: v1
+  kind: PersistentVolume
+  metadata:
+    creationTimestamp: "2026-12-24T09:46:24Z"
+    finalizers:
+    - kubernetes.io/pv-protection
+    name: event-bus-2
+    resourceVersion: "452"
+    uid: e75fdae2-4882-4916-be1d-2c71d947cfc9
+  spec:
+    accessModes:
+    - ReadWriteOnce
+    capacity:
+      storage: 200Gi
+    claimRef:
+      apiVersion: v1
+      kind: PersistentVolumeClaim
+      name: data-event-bus-2
+      namespace: scada
+      resourceVersion: "360"
+      uid: 8158bd7b-b63c-494f-bb4e-aab1272d0ad6
+    local:
+      path: /mnt/event-bus
+    nodeAffinity:
+      required:
+        nodeSelectorTerms:
+        - matchExpressions:
+          - key: kubernetes.io/hostname
+            operator: In
+            values:
+            - wrk-3
+    persistentVolumeReclaimPolicy: Retain
+    storageClassName: local-ssd
+    volumeMode: Filesystem
+  status:
+    lastPhaseTransitionTime: "2026-12-24T09:46:25Z"
+    phase: Bound
+- apiVersion: v1
+  kind: PersistentVolume
+  metadata:
+    creationTimestamp: "2026-12-24T09:46:24Z"
+    finalizers:
+    - kubernetes.io/pv-protection
+    name: historian-db-0
+    resourceVersion: "331"
+    uid: d6bd9c43-2602-46e6-beb0-95a90f0564bb
+  spec:
+    accessModes:
+    - ReadWriteOnce
+    capacity:
+      storage: 500Gi
+    claimRef:
+      apiVersion: v1
+      kind: PersistentVolumeClaim
+      name: data-historian-db-0
+      namespace: scada
+      resourceVersion: "316"
+      uid: beb827a6-ed5c-4bab-95e9-93c35eaee5c1
+    local:
+      path: /mnt/historian-db
+    nodeAffinity:
+      required:
+        nodeSelectorTerms:
+        - matchExpressions:
+          - key: kubernetes.io/hostname
+            operator: In
+            values:
+            - wrk-1
+    persistentVolumeReclaimPolicy: Retain
+    storageClassName: local-ssd
+    volumeMode: Filesystem
+  status:
+    lastPhaseTransitionTime: "2026-12-24T09:46:24Z"
+    phase: Bound
+- apiVersion: v1
+  kind: PersistentVolume
+  metadata:
+    creationTimestamp: "2026-12-24T09:46:24Z"
+    finalizers:
+    - kubernetes.io/pv-protection
+    name: historian-db-1
+    resourceVersion: "361"
+    uid: 88cd618c-f796-4f18-b7a0-be37a3331f09
+  spec:
+    accessModes:
+    - ReadWriteOnce
+    capacity:
+      storage: 500Gi
+    claimRef:
+      apiVersion: v1
+      kind: PersistentVolumeClaim
+      name: data-historian-db-1
+      namespace: scada
+      resourceVersion: "333"
+      uid: d1b30369-5eb9-4c74-99b2-38abc42d0703
+    local:
+      path: /mnt/historian-db
+    nodeAffinity:
+      required:
+        nodeSelectorTerms:
+        - matchExpressions:
+          - key: kubernetes.io/hostname
+            operator: In
+            values:
+            - wrk-2
+    persistentVolumeReclaimPolicy: Retain
+    storageClassName: local-ssd
+    volumeMode: Filesystem
+  status:
+    lastPhaseTransitionTime: "2026-12-24T09:46:25Z"
+    phase: Bound
+- apiVersion: v1
+  kind: PersistentVolume
+  metadata:
+    creationTimestamp: "2026-12-24T09:46:24Z"
+    finalizers:
+    - kubernetes.io/pv-protection
+    name: historian-db-2
+    resourceVersion: "382"
+    uid: 05043a46-a0a2-47da-8b10-c9c92bb5b6e2
+  spec:
+    accessModes:
+    - ReadWriteOnce
+    capacity:
+      storage: 500Gi
+    claimRef:
+      apiVersion: v1
+      kind: PersistentVolumeClaim
+      name: data-historian-db-2
+      namespace: scada
+      resourceVersion: "334"
+      uid: 053a6bc7-4455-43d4-8b32-8eb4d68899e0
+    local:
+      path: /mnt/historian-db
+    nodeAffinity:
+      required:
+        nodeSelectorTerms:
+        - matchExpressions:
+          - key: kubernetes.io/hostname
+            operator: In
+            values:
+            - wrk-3
+    persistentVolumeReclaimPolicy: Retain
+    storageClassName: local-ssd
+    volumeMode: Filesystem
+  status:
+    lastPhaseTransitionTime: "2026-12-24T09:46:25Z"
+    phase: Bound
+- apiVersion: v1
+  kind: PersistentVolume
+  metadata:
+    creationTimestamp: "2026-12-24T09:46:25Z"
+    finalizers:
+    - kubernetes.io/pv-protection
+    name: prometheus-0
+    resourceVersion: "499"
+    uid: e755074d-3ecd-4ee6-b4a1-70686e4ff3c5
+  spec:
+    accessModes:
+    - ReadWriteOnce
+    capacity:
+      storage: 100Gi
+    claimRef:
+      apiVersion: v1
+      kind: PersistentVolumeClaim
+      name: data-prometheus-0
+      namespace: monitoring
+      resourceVersion: "423"
+      uid: 82de091a-d772-4d1d-a9c9-7feb6b322f57
+    nfs:
+      path: /export/prometheus
+      server: 10.0.0.9
+    persistentVolumeReclaimPolicy: Retain
+    storageClassName: san
+    volumeMode: Filesystem
+  status:
+    lastPhaseTransitionTime: "2026-12-24T09:46:25Z"
+    phase: Bound
+- apiVersion: v1
+  kind: PersistentVolumeClaim
+  metadata:
+    annotations:
+      pv.kubernetes.io/bind-completed: "yes"
+      pv.kubernetes.io/bound-by-controller: "yes"
+    creationTimestamp: "2026-12-24T09:46:25Z"
+    finalizers:
+    - kubernetes.io/pvc-protection
+    labels:
+      app: prometheus
+    name: data-prometheus-0
+    namespace: monitoring
+    resourceVersion: "508"
+    uid: 82de091a-d772-4d1d-a9c9-7feb6b322f57
+  spec:
+    accessModes:
+    - ReadWriteOnce
+    resources:
+      requests:
+        storage: 100Gi
+    storageClassName: san
+    volumeMode: Filesystem
+    volumeName: prometheus-0
+  status:
+    accessModes:
+    - ReadWriteOnce
+    capacity:
+      storage: 100Gi
+    conditions:
+    - lastProbeTime: null
+      lastTransitionTime: "2026-12-24T09:46:25Z"
+      message: A pod is currently referencing this PVC
+      reason: PodUsingPVC
+      status: "False"
+      type: Unused
+    phase: Bound
+- apiVersion: v1
+  kind: PersistentVolumeClaim
+  metadata:
+    annotations:
+      pv.kubernetes.io/bind-completed: "yes"
+      pv.kubernetes.io/bound-by-controller: "yes"
+    creationTimestamp: "2026-12-24T09:46:24Z"
+    finalizers:
+    - kubernetes.io/pvc-protection
+    labels:
+      app: event-bus
+    name: data-event-bus-0
+    namespace: scada
+    resourceVersion: "428"
+    uid: 50549439-da25-4dff-bf6a-641f6da0c354
+  spec:
+    accessModes:
+    - ReadWriteOnce
+    resources:
+      requests:
+        storage: 200Gi
+    storageClassName: local-ssd
+    volumeMode: Filesystem
+    volumeName: event-bus-0
+  status:
+    accessModes:
+    - ReadWriteOnce
+    capacity:
+      storage: 200Gi
+    conditions:
+    - lastProbeTime: null
+      lastTransitionTime: "2026-12-24T09:46:25Z"
+      message: A pod is currently referencing this PVC
+      reason: PodUsingPVC
+      status: "False"
+      type: Unused
+    phase: Bound
+- apiVersion: v1
+  kind: PersistentVolumeClaim
+  metadata:
+    annotations:
+      pv.kubernetes.io/bind-completed: "yes"
+      pv.kubernetes.io/bound-by-controller: "yes"
+    creationTimestamp: "2026-12-24T09:46:25Z"
+    finalizers:
+    - kubernetes.io/pvc-protection
+    labels:
+      app: event-bus
+    name: data-event-bus-1
+    namespace: scada
+    resourceVersion: "497"
+    uid: 9a09b285-e153-470b-991f-fc281bc03892
+  spec:
+    accessModes:
+    - ReadWriteOnce
+    resources:
+      requests:
+        storage: 200Gi
+    storageClassName: local-ssd
+    volumeMode: Filesystem
+    volumeName: event-bus-1
+  status:
+    accessModes:
+    - ReadWriteOnce
+    capacity:
+      storage: 200Gi
+    conditions:
+    - lastProbeTime: null
+      lastTransitionTime: "2026-12-24T09:46:25Z"
+      message: A pod is currently referencing this PVC
+      reason: PodUsingPVC
+      status: "False"
+      type: Unused
+    phase: Bound
+- apiVersion: v1
+  kind: PersistentVolumeClaim
+  metadata:
+    annotations:
+      pv.kubernetes.io/bind-completed: "yes"
+      pv.kubernetes.io/bound-by-controller: "yes"
+    creationTimestamp: "2026-12-24T09:46:25Z"
+    finalizers:
+    - kubernetes.io/pvc-protection
+    labels:
+      app: event-bus
+    name: data-event-bus-2
+    namespace: scada
+    resourceVersion: "483"
+    uid: 8158bd7b-b63c-494f-bb4e-aab1272d0ad6
+  spec:
+    accessModes:
+    - ReadWriteOnce
+    resources:
+      requests:
+        storage: 200Gi
+    storageClassName: local-ssd
+    volumeMode: Filesystem
+    volumeName: event-bus-2
+  status:
+    accessModes:
+    - ReadWriteOnce
+    capacity:
+      storage: 200Gi
+    conditions:
+    - lastProbeTime: null
+      lastTransitionTime: "2026-12-24T09:46:25Z"
+      message: A pod is currently referencing this PVC
+      reason: PodUsingPVC
+      status: "False"
+      type: Unused
+    phase: Bound
+- apiVersion: v1
+  kind: PersistentVolumeClaim
+  metadata:
+    annotations:
+      pv.kubernetes.io/bind-completed: "yes"
+      pv.kubernetes.io/bound-by-controller: "yes"
+    creationTimestamp: "2026-12-24T09:46:24Z"
+    finalizers:
+    - kubernetes.io/pvc-protection
+    labels:
+      app: historian-db
+    name: data-historian-db-0
+    namespace: scada
+    resourceVersion: "353"
+    uid: beb827a6-ed5c-4bab-95e9-93c35eaee5c1
+  spec:
+    accessModes:
+    - ReadWriteOnce
+    resources:
+      requests:
+        storage: 500Gi
+    storageClassName: local-ssd
+    volumeMode: Filesystem
+    volumeName: historian-db-0
+  status:
+    accessModes:
+    - ReadWriteOnce
+    capacity:
+      storage: 500Gi
+    conditions:
+    - lastProbeTime: null
+      lastTransitionTime: "2026-12-24T09:46:25Z"
+      message: A pod is currently referencing this PVC
+      reason: PodUsingPVC
+      status: "False"
+      type: Unused
+    phase: Bound
+- apiVersion: v1
+  kind: PersistentVolumeClaim
+  metadata:
+    annotations:
+      pv.kubernetes.io/bind-completed: "yes"
+      pv.kubernetes.io/bound-by-controller: "yes"
+    creationTimestamp: "2026-12-24T09:46:24Z"
+    finalizers:
+    - kubernetes.io/pvc-protection
+    labels:
+      app: historian-db
+    name: data-historian-db-1
+    namespace: scada
+    resourceVersion: "380"
+    uid: d1b30369-5eb9-4c74-99b2-38abc42d0703
+  spec:
+    accessModes:
+    - ReadWriteOnce
+    resources:
+      requests:
+        storage: 500Gi
+    storageClassName: local-ssd
+    volumeMode: Filesystem
+    volumeName: historian-db-1
+  status:
+    accessModes:
+    - ReadWriteOnce
+    capacity:
+      storage: 500Gi
+    conditions:
+    - lastProbeTime: null
+      lastTransitionTime: "2026-12-24T09:46:25Z"
+      message: A pod is currently referencing this PVC
+      reason: PodUsingPVC
+      status: "False"
+      type: Unused
+    phase: Bound
+- apiVersion: v1
+  kind: PersistentVolumeClaim
+  metadata:
+    annotations:
+      pv.kubernetes.io/bind-completed: "yes"
+      pv.kubernetes.io/bound-by-controller: "yes"
+    creationTimestamp: "2026-12-24T09:46:24Z"
+    finalizers:
+    - kubernetes.io/pvc-protection
+    labels:
+      app: historian-db
+    name: data-historian-db-2
+    namespace: scada
+    resourceVersion: "407"
+    uid: 053a6bc7-4455-43d4-8b32-8eb4d68899e0
+  spec:
+    accessModes:
+    - ReadWriteOnce
+    resources:
+      requests:
+        storage: 500Gi
+    storageClassName: local-ssd
+    volumeMode: Filesystem
+    volumeName: historian-db-2
+  status:
+    accessModes:
+    - ReadWriteOnce
+    capacity:
+      storage: 500Gi
+    conditions:
+    - lastProbeTime: null
+      lastTransitionTime: "2026-12-24T09:46:25Z"
+      message: A pod is currently referencing this PVC
+      reason: PodUsingPVC
+      status: "False"
+      type: Unused
+    phase: Bound
+- apiVersion: apps/v1
+  kind: Deployment
+  metadata:
+    annotations:
+      deployment.kubernetes.io/revision: "1"
+    creationTimestamp: "2026-12-24T09:46:25Z"
+    generation: 1
+    labels:
+      app: load-forecast
+    name: load-forecast
+    namespace: adms
+    resourceVersion: "658"
+    uid: a06ac044-0bb1-4dec-954b-d60be51ee5e7
+  spec:
+    progressDeadlineSeconds: 600
+    replicas: 1
+    revisionHistoryLimit: 10
+    selector:
+      matchLabels:
+        app: load-forecast
+    strategy:
+      rollingUpdate:
+        maxSurge: 25%
+        maxUnavailable: 25%
+      type: RollingUpdate
+    template:
+      metadata:
+        labels:
+          app: load-forecast
+      spec:
+        containers:
+        - image: registry.site.example/load-forecast:4.2.1
+          imagePullPolicy: IfNotPresent
+          name: load-forecast
+          resources:
+            requests:
+              cpu: "2"
+              memory: 6Gi
+          terminationMessagePath: /dev/termination-log
+          terminationMessagePolicy: File
+        dnsPolicy: ClusterFirst
+        restartPolicy: Always
+        schedulerName: default-scheduler
+        securityContext: {}
+        terminationGracePeriodSeconds: 30
+  status:
+    availableReplicas: 1
+    conditions:
+    - lastTransitionTime: "2026-12-24T09:46:26Z"
+      lastUpdateTime: "2026-12-24T09:46:26Z"
+      message: Deployment has minimum availability.
+      reason: MinimumReplicasAvailable
+      status: "True"
+      type: Available
+    - lastTransitionTime: "2026-12-24T09:46:25Z"
+      lastUpdateTime: "2026-12-24T09:46:26Z"
+      message: ReplicaSet "load-forecast-7d4ccd4fbc" has successfully progressed.
+      reason: NewReplicaSetAvailable
+      status: "True"
+      type: Progressing
+    observedGeneration: 1
+    readyReplicas: 1
+    replicas: 1
+    terminatingReplicas: 0
+    updatedReplicas: 1
+- apiVersion: apps/v1
+  kind: Deployment
+  metadata:
+    annotations:
+      deployment.kubernetes.io/revision: "1"
+    creationTimestamp: "2026-12-24T09:46:25Z"
+    generation: 1
+    labels:
+      app: power-flow
+    name: power-flow
+    namespace: adms
+    resourceVersion: "639"
+    uid: 5e88c1fb-278a-423e-a95c-8a9ed3754a1b
+  spec:
+    progressDeadlineSeconds: 600
+    replicas: 1
+    revisionHistoryLimit: 10
+    selector:
+      matchLabels:
+        app: power-flow
+    strategy:
+      rollingUpdate:
+        maxSurge: 25%
+        maxUnavailable: 25%
+      type: RollingUpdate
+    template:
+      metadata:
+        labels:
+          app: power-flow
+      spec:
+        containers:
+        - image: registry.site.example/power-flow:4.2.1
+          imagePullPolicy: IfNotPresent
+          name: power-flow
+          resources:
+            requests:
+              cpu: "8"
+              memory: 40Gi
+          terminationMessagePath: /dev/termination-log
+          terminationMessagePolicy: File
+        dnsPolicy: ClusterFirst
+        nodeSelector:
+          node-role.kubernetes.io/compute: ""
+        restartPolicy: Always
+        schedulerName: default-scheduler
+        securityContext: {}
+        terminationGracePeriodSeconds: 30
+        tolerations:
+        - effect: NoSchedule
+          key: dedicated
+          operator: Equal
+          value: compute
+  status:
+    availableReplicas: 1
+    conditions:
+    - lastTransitionTime: "2026-12-24T09:46:25Z"
+      lastUpdateTime: "2026-12-24T09:46:25Z"
+      message: Deployment has minimum availability.
+      reason: MinimumReplicasAvailable
+      status: "True"
+      type: Available
+    - lastTransitionTime: "2026-12-24T09:46:25Z"
+      lastUpdateTime: "2026-12-24T09:46:25Z"
+      message: ReplicaSet "power-flow-65c97695b4" has successfully progressed.
+      reason: NewReplicaSetAvailable
+      status: "True"
+      type: Progressing
+    observedGeneration: 1
+    readyReplicas: 1
+    replicas: 1
+    terminatingReplicas: 0
+    updatedReplicas: 1
+- apiVersion: apps/v1
+  kind: Deployment
+  metadata:
+    annotations:
+      deployment.kubernetes.io/revision: "1"
+    creationTimestamp: "2026-12-24T09:46:25Z"
+    generation: 1
+    labels:
+      app: training-simulator
+    name: training-simulator
+    namespace: adms
+    resourceVersion: "656"
+    uid: 3394487e-a497-4e5a-a339-514064e8995f
+  spec:
+    progressDeadlineSeconds: 600
+    replicas: 1
+    revisionHistoryLimit: 10
+    selector:
+      matchLabels:
+        app: training-simulator
+    strategy:
+      rollingUpdate:
+        maxSurge: 25%
+        maxUnavailable: 25%
+      type: RollingUpdate
+    template:
+      metadata:
+        labels:
+          app: training-simulator
+      spec:
+        containers:
+        - image: registry.site.example/training-simulator:4.2.1
+          imagePullPolicy: IfNotPresent
+          name: training-simulator
+          resources:
+            requests:
+              cpu: "6"
+              memory: 36Gi
+          terminationMessagePath: /dev/termination-log
+          terminationMessagePolicy: File
+        dnsPolicy: ClusterFirst
+        nodeSelector:
+          node-role.kubernetes.io/compute: ""
+        restartPolicy: Always
+        schedulerName: default-scheduler
+        securityContext: {}
+        terminationGracePeriodSeconds: 30
+        tolerations:
+        - effect: NoSchedule
+          key: dedicated
+          operator: Equal
+          value: compute
+  status:
+    availableReplicas: 1
+    conditions:
+    - lastTransitionTime: "2026-12-24T09:46:25Z"
+      lastUpdateTime: "2026-12-24T09:46:25Z"
+      message: Deployment has minimum availability.
+      reason: MinimumReplicasAvailable
+      status: "True"
+      type: Available
+    - lastTransitionTime: "2026-12-24T09:46:25Z"
+      lastUpdateTime: "2026-12-24T09:46:25Z"
+      message: ReplicaSet "training-simulator-6d5db74c48" has successfully progressed.
+      reason: NewReplicaSetAvailable
+      status: "True"
+      type: Progressing
+    observedGeneration: 1
+    readyReplicas: 1
+    replicas: 1
+    terminatingReplicas: 0
+    updatedReplicas: 1
+- apiVersion: apps/v1
+  kind: Deployment
+  metadata:
+    annotations:
+      deployment.kubernetes.io/revision: "1"
+    creationTimestamp: "2026-12-24T09:46:25Z"
+    generation: 1
+    labels:
+      app: coredns
+    name: coredns
+    namespace: kube-system
+    resourceVersion: "700"
+    uid: a31aeb77-e29e-4ff1-ab41-30152f585e63
+  spec:
+    progressDeadlineSeconds: 600
+    replicas: 2
+    revisionHistoryLimit: 10
+    selector:
+      matchLabels:
+        app: coredns
+    strategy:
+      rollingUpdate:
+        maxSurge: 25%
+        maxUnavailable: 25%
+      type: RollingUpdate
+    template:
+      metadata:
+        labels:
+          app: coredns
+      spec:
+        containers:
+        - image: registry.site.example/coredns:4.2.1
+          imagePullPolicy: IfNotPresent
+          name: coredns
+          resources:
+            requests:
+              cpu: 100m
+              memory: 256Mi
+          terminationMessagePath: /dev/termination-log
+          terminationMessagePolicy: File
+        dnsPolicy: ClusterFirst
+        nodeSelector:
+          node-role.kubernetes.io/control-plane: ""
+        restartPolicy: Always
+        schedulerName: default-scheduler
+        securityContext: {}
+        terminationGracePeriodSeconds: 30
+        tolerations:
+        - effect: NoSchedule
+          key: node-role.kubernetes.io/control-plane
+          operator: Exists
+  status:
+    availableReplicas: 2
+    conditions:
+    - lastTransitionTime: "2026-12-24T09:46:26Z"
+      lastUpdateTime: "2026-12-24T09:46:26Z"
+      message: Deployment has minimum availability.
+      reason: MinimumReplicasAvailable
+      status: "True"
+      type: Available
+    - lastTransitionTime: "2026-12-24T09:46:25Z"
+      lastUpdateTime: "2026-12-24T09:46:26Z"
+      message: ReplicaSet "coredns-5979dfbc74" has successfully progressed.
+      reason: NewReplicaSetAvailable
+      status: "True"
+      type: Progressing
+    observedGeneration: 1
+    readyReplicas: 2
+    replicas: 2
+    terminatingReplicas: 0
+    updatedReplicas: 2
+- apiVersion: apps/v1
+  kind: Deployment
+  metadata:
+    annotations:
+      deployment.kubernetes.io/revision: "1"
+    creationTimestamp: "2026-12-24T09:46:25Z"
+    generation: 1
+    labels:
+      app: map-tiles
+    name: map-tiles
+    namespace: oms
+    resourceVersion: "701"
+    uid: a56fd273-e8d2-416b-adc9-0e3d2ffdda15
+  spec:
+    progressDeadlineSeconds: 600
+    replicas: 2
+    revisionHistoryLimit: 10
+    selector:
+      matchLabels:
+        app: map-tiles
+    strategy:
+      rollingUpdate:
+        maxSurge: 25%
+        maxUnavailable: 25%
+      type: RollingUpdate
+    template:
+      metadata:
+        labels:
+          app: map-tiles
+      spec:
+        containers:
+        - image: registry.site.example/map-tiles:4.2.1
+          imagePullPolicy: IfNotPresent
+          name: map-tiles
+          resources:
+            requests:
+              cpu: "1"
+              memory: 2Gi
+          terminationMessagePath: /dev/termination-log
+          terminationMessagePolicy: File
+        dnsPolicy: ClusterFirst
+        restartPolicy: Always
+        schedulerName: default-scheduler
+        securityContext: {}
+        terminationGracePeriodSeconds: 30
+  status:
+    availableReplicas: 2
+    conditions:
+    - lastTransitionTime: "2026-12-24T09:46:26Z"
+      lastUpdateTime: "2026-12-24T09:46:26Z"
+      message: Deployment has minimum availability.
+      reason: MinimumReplicasAvailable
+      status: "True"
+      type: Available
+    - lastTransitionTime: "2026-12-24T09:46:25Z"
+      lastUpdateTime: "2026-12-24T09:46:26Z"
+      message: ReplicaSet "map-tiles-8946bcc9d" has successfully progressed.
+      reason: NewReplicaSetAvailable
+      status: "True"
+      type: Progressing
+    observedGeneration: 1
+    readyReplicas: 2
+    replicas: 2
+    terminatingReplicas: 0
+    updatedReplicas: 2
+- apiVersion: apps/v1
+  kind: Deployment
+  metadata:
+    annotations:
+      deployment.kubernetes.io/revision: "1"
+    creationTimestamp: "2026-12-24T09:46:24Z"
+    generation: 1
+    labels:
+      app: outage-api
+    name: outage-api
+    namespace: oms
+    resourceVersion: "692"
+    uid: 653ae408-718e-4923-ab68-d4ac348d1bb3
+  spec:
+    progressDeadlineSeconds: 600
+    replicas: 3
+    revisionHistoryLimit: 10
+    selector:
+      matchLabels:
+        app: outage-api
+    strategy:
+      rollingUpdate:
+        maxSurge: 25%
+        maxUnavailable: 25%
+      type: RollingUpdate
+    template:
+      metadata:
+        labels:
+          app: outage-api
+      spec:
+        containers:
+        - image: registry.site.example/outage-api:4.2.1
+          imagePullPolicy: IfNotPresent
+          name: outage-api
+          resources:
+            requests:
+              cpu: "1"
+              memory: 3Gi
+          terminationMessagePath: /dev/termination-log
+          terminationMessagePolicy: File
+        dnsPolicy: ClusterFirst
+        restartPolicy: Always
+        schedulerName: default-scheduler
+        securityContext: {}
+        terminationGracePeriodSeconds: 30
+  status:
+    availableReplicas: 3
+    conditions:
+    - lastTransitionTime: "2026-12-24T09:46:26Z"
+      lastUpdateTime: "2026-12-24T09:46:26Z"
+      message: Deployment has minimum availability.
+      reason: MinimumReplicasAvailable
+      status: "True"
+      type: Available
+    - lastTransitionTime: "2026-12-24T09:46:25Z"
+      lastUpdateTime: "2026-12-24T09:46:26Z"
+      message: ReplicaSet "outage-api-f6dd4668" has successfully progressed.
+      reason: NewReplicaSetAvailable
+      status: "True"
+      type: Progressing
+    observedGeneration: 1
+    readyReplicas: 3
+    replicas: 3
+    terminatingReplicas: 0
+    updatedReplicas: 3
+- apiVersion: apps/v1
+  kind: Deployment
+  metadata:
+    annotations:
+      deployment.kubernetes.io/revision: "1"
+    creationTimestamp: "2026-12-24T09:46:25Z"
+    generation: 1
+    labels:
+      app: switching-orders
+    name: switching-orders
+    namespace: oms
+    resourceVersion: "697"
+    uid: 751fa3db-95d4-4036-8feb-4c673340b82b
+  spec:
+    progressDeadlineSeconds: 600
+    replicas: 2
+    revisionHistoryLimit: 10
+    selector:
+      matchLabels:
+        app: switching-orders
+    strategy:
+      rollingUpdate:
+        maxSurge: 25%
+        maxUnavailable: 25%
+      type: RollingUpdate
+    template:
+      metadata:
+        labels:
+          app: switching-orders
+      spec:
+        containers:
+        - image: registry.site.example/switching-orders:4.2.1
+          imagePullPolicy: IfNotPresent
+          name: switching-orders
+          resources:
+            requests:
+              cpu: "1"
+              memory: 2Gi
+          terminationMessagePath: /dev/termination-log
+          terminationMessagePolicy: File
+        dnsPolicy: ClusterFirst
+        restartPolicy: Always
+        schedulerName: default-scheduler
+        securityContext: {}
+        terminationGracePeriodSeconds: 30
+  status:
+    availableReplicas: 2
+    conditions:
+    - lastTransitionTime: "2026-12-24T09:46:26Z"
+      lastUpdateTime: "2026-12-24T09:46:26Z"
+      message: Deployment has minimum availability.
+      reason: MinimumReplicasAvailable
+      status: "True"
+      type: Available
+    - lastTransitionTime: "2026-12-24T09:46:25Z"
+      lastUpdateTime: "2026-12-24T09:46:26Z"
+      message: ReplicaSet "switching-orders-8c67bb7db" has successfully progressed.
+      reason: NewReplicaSetAvailable
+      status: "True"
+      type: Progressing
+    observedGeneration: 1
+    readyReplicas: 2
+    replicas: 2
+    terminatingReplicas: 0
+    updatedReplicas: 2
+- apiVersion: apps/v1
+  kind: Deployment
+  metadata:
+    annotations:
+      deployment.kubernetes.io/revision: "1"
+    creationTimestamp: "2026-12-24T09:46:24Z"
+    generation: 1
+    labels:
+      app: iccp-link
+    name: iccp-link
+    namespace: scada
+    resourceVersion: "698"
+    uid: 8fa9c4a3-3087-466d-89ad-b133dba34aeb
+  spec:
+    progressDeadlineSeconds: 600
+    replicas: 1
+    revisionHistoryLimit: 10
+    selector:
+      matchLabels:
+        app: iccp-link
+    strategy:
+      rollingUpdate:
+        maxSurge: 25%
+        maxUnavailable: 25%
+      type: RollingUpdate
+    template:
+      metadata:
+        labels:
+          app: iccp-link
+      spec:
+        containers:
+        - image: registry.site.example/iccp-link:4.2.1
+          imagePullPolicy: IfNotPresent
+          name: iccp-link
+          resources:
+            requests:
+              cpu: "1"
+              memory: 2Gi
+          terminationMessagePath: /dev/termination-log
+          terminationMessagePolicy: File
+        dnsPolicy: ClusterFirst
+        restartPolicy: Always
+        schedulerName: default-scheduler
+        securityContext: {}
+        terminationGracePeriodSeconds: 30
+  status:
+    availableReplicas: 1
+    conditions:
+    - lastTransitionTime: "2026-12-24T09:46:26Z"
+      lastUpdateTime: "2026-12-24T09:46:26Z"
+      message: Deployment has minimum availability.
+      reason: MinimumReplicasAvailable
+      status: "True"
+      type: Available
+    - lastTransitionTime: "2026-12-24T09:46:24Z"
+      lastUpdateTime: "2026-12-24T09:46:26Z"
+      message: ReplicaSet "iccp-link-d5bf7f9fd" has successfully progressed.
+      reason: NewReplicaSetAvailable
+      status: "True"
+      type: Progressing
+    observedGeneration: 1
+    readyReplicas: 1
+    replicas: 1
+    terminatingReplicas: 0
+    updatedReplicas: 1
+- apiVersion: apps/v1
+  kind: Deployment
+  metadata:
+    annotations:
+      deployment.kubernetes.io/revision: "1"
+    creationTimestamp: "2026-12-24T09:46:24Z"
+    generation: 1
+    labels:
+      app: scada-frontend
+    name: scada-frontend
+    namespace: scada
+    resourceVersion: "699"
+    uid: fe93a8da-56a2-4763-b556-8b3ce86a6e31
+  spec:
+    progressDeadlineSeconds: 600
+    replicas: 2
+    revisionHistoryLimit: 10
+    selector:
+      matchLabels:
+        app: scada-frontend
+    strategy:
+      rollingUpdate:
+        maxSurge: 25%
+        maxUnavailable: 25%
+      type: RollingUpdate
+    template:
+      metadata:
+        labels:
+          app: scada-frontend
+      spec:
+        affinity:
+          podAntiAffinity:
+            requiredDuringSchedulingIgnoredDuringExecution:
+            - labelSelector:
+                matchLabels:
+                  app: scada-frontend
+              topologyKey: kubernetes.io/hostname
+        containers:
+        - image: registry.site.example/scada-frontend:4.2.1
+          imagePullPolicy: IfNotPresent
+          name: scada-frontend
+          resources:
+            requests:
+              cpu: "2"
+              memory: 4Gi
+          terminationMessagePath: /dev/termination-log
+          terminationMessagePolicy: File
+        dnsPolicy: ClusterFirst
+        restartPolicy: Always
+        schedulerName: default-scheduler
+        securityContext: {}
+        terminationGracePeriodSeconds: 30
+  status:
+    availableReplicas: 2
+    conditions:
+    - lastTransitionTime: "2026-12-24T09:46:26Z"
+      lastUpdateTime: "2026-12-24T09:46:26Z"
+      message: Deployment has minimum availability.
+      reason: MinimumReplicasAvailable
+      status: "True"
+      type: Available
+    - lastTransitionTime: "2026-12-24T09:46:24Z"
+      lastUpdateTime: "2026-12-24T09:46:26Z"
+      message: ReplicaSet "scada-frontend-6fb46dcdcc" has successfully progressed.
+      reason: NewReplicaSetAvailable
+      status: "True"
+      type: Progressing
+    observedGeneration: 1
+    readyReplicas: 2
+    replicas: 2
+    terminatingReplicas: 0
+    updatedReplicas: 2
+- apiVersion: apps/v1
+  kind: ReplicaSet
+  metadata:
+    annotations:
+      deployment.kubernetes.io/desired-replicas: "1"
+      deployment.kubernetes.io/max-replicas: "2"
+      deployment.kubernetes.io/revision: "1"
+    creationTimestamp: "2026-12-24T09:46:25Z"
+    generation: 1
+    labels:
+      app: load-forecast
+      pod-template-hash: 7d4ccd4fbc
+    name: load-forecast-7d4ccd4fbc
+    namespace: adms
+    ownerReferences:
+    - apiVersion: apps/v1
+      blockOwnerDeletion: true
+      controller: true
+      kind: Deployment
+      name: load-forecast
+      uid: a06ac044-0bb1-4dec-954b-d60be51ee5e7
+    resourceVersion: "591"
+    uid: c3ef11a3-53d9-4c66-b4ed-b72abfece5a1
+  spec:
+    replicas: 1
+    selector:
+      matchLabels:
+        app: load-forecast
+        pod-template-hash: 7d4ccd4fbc
+    template:
+      metadata:
+        labels:
+          app: load-forecast
+          pod-template-hash: 7d4ccd4fbc
+      spec:
+        containers:
+        - image: registry.site.example/load-forecast:4.2.1
+          imagePullPolicy: IfNotPresent
+          name: load-forecast
+          resources:
+            requests:
+              cpu: "2"
+              memory: 6Gi
+          terminationMessagePath: /dev/termination-log
+          terminationMessagePolicy: File
+        dnsPolicy: ClusterFirst
+        restartPolicy: Always
+        schedulerName: default-scheduler
+        securityContext: {}
+        terminationGracePeriodSeconds: 30
+  status:
+    availableReplicas: 1
+    fullyLabeledReplicas: 1
+    observedGeneration: 1
+    readyReplicas: 1
+    replicas: 1
+    terminatingReplicas: 0
+- apiVersion: apps/v1
+  kind: ReplicaSet
+  metadata:
+    annotations:
+      deployment.kubernetes.io/desired-replicas: "1"
+      deployment.kubernetes.io/max-replicas: "2"
+      deployment.kubernetes.io/revision: "1"
+    creationTimestamp: "2026-12-24T09:46:25Z"
+    generation: 1
+    labels:
+      app: power-flow
+      pod-template-hash: 65c97695b4
+    name: power-flow-65c97695b4
+    namespace: adms
+    ownerReferences:
+    - apiVersion: apps/v1
+      blockOwnerDeletion: true
+      controller: true
+      kind: Deployment
+      name: power-flow
+      uid: 5e88c1fb-278a-423e-a95c-8a9ed3754a1b
+    resourceVersion: "613"
+    uid: 7631210a-2848-43d4-8ad4-08ac7b49022f
+  spec:
+    replicas: 1
+    selector:
+      matchLabels:
+        app: power-flow
+        pod-template-hash: 65c97695b4
+    template:
+      metadata:
+        labels:
+          app: power-flow
+          pod-template-hash: 65c97695b4
+      spec:
+        containers:
+        - image: registry.site.example/power-flow:4.2.1
+          imagePullPolicy: IfNotPresent
+          name: power-flow
+          resources:
+            requests:
+              cpu: "8"
+              memory: 40Gi
+          terminationMessagePath: /dev/termination-log
+          terminationMessagePolicy: File
+        dnsPolicy: ClusterFirst
+        nodeSelector:
+          node-role.kubernetes.io/compute: ""
+        restartPolicy: Always
+        schedulerName: default-scheduler
+        securityContext: {}
+        terminationGracePeriodSeconds: 30
+        tolerations:
+        - effect: NoSchedule
+          key: dedicated
+          operator: Equal
+          value: compute
+  status:
+    availableReplicas: 1
+    fullyLabeledReplicas: 1
+    observedGeneration: 1
+    readyReplicas: 1
+    replicas: 1
+    terminatingReplicas: 0
+- apiVersion: apps/v1
+  kind: ReplicaSet
+  metadata:
+    annotations:
+      deployment.kubernetes.io/desired-replicas: "1"
+      deployment.kubernetes.io/max-replicas: "2"
+      deployment.kubernetes.io/revision: "1"
+    creationTimestamp: "2026-12-24T09:46:25Z"
+    generation: 1
+    labels:
+      app: training-simulator
+      pod-template-hash: 6d5db74c48
+    name: training-simulator-6d5db74c48
+    namespace: adms
+    ownerReferences:
+    - apiVersion: apps/v1
+      blockOwnerDeletion: true
+      controller: true
+      kind: Deployment
+      name: training-simulator
+      uid: 3394487e-a497-4e5a-a339-514064e8995f
+    resourceVersion: "615"
+    uid: efe8cac1-d1c2-4cbd-a1a4-53b1ca439557
+  spec:
+    replicas: 1
+    selector:
+      matchLabels:
+        app: training-simulator
+        pod-template-hash: 6d5db74c48
+    template:
+      metadata:
+        labels:
+          app: training-simulator
+          pod-template-hash: 6d5db74c48
+      spec:
+        containers:
+        - image: registry.site.example/training-simulator:4.2.1
+          imagePullPolicy: IfNotPresent
+          name: training-simulator
+          resources:
+            requests:
+              cpu: "6"
+              memory: 36Gi
+          terminationMessagePath: /dev/termination-log
+          terminationMessagePolicy: File
+        dnsPolicy: ClusterFirst
+        nodeSelector:
+          node-role.kubernetes.io/compute: ""
+        restartPolicy: Always
+        schedulerName: default-scheduler
+        securityContext: {}
+        terminationGracePeriodSeconds: 30
+        tolerations:
+        - effect: NoSchedule
+          key: dedicated
+          operator: Equal
+          value: compute
+  status:
+    availableReplicas: 1
+    fullyLabeledReplicas: 1
+    observedGeneration: 1
+    readyReplicas: 1
+    replicas: 1
+    terminatingReplicas: 0
+- apiVersion: apps/v1
+  kind: ReplicaSet
+  metadata:
+    annotations:
+      deployment.kubernetes.io/desired-replicas: "2"
+      deployment.kubernetes.io/max-replicas: "3"
+      deployment.kubernetes.io/revision: "1"
+    creationTimestamp: "2026-12-24T09:46:25Z"
+    generation: 1
+    labels:
+      app: coredns
+      pod-template-hash: 5979dfbc74
+    name: coredns-5979dfbc74
+    namespace: kube-system
+    ownerReferences:
+    - apiVersion: apps/v1
+      blockOwnerDeletion: true
+      controller: true
+      kind: Deployment
+      name: coredns
+      uid: a31aeb77-e29e-4ff1-ab41-30152f585e63
+    resourceVersion: "666"
+    uid: a9711703-a060-4006-8def-286be2421bde
+  spec:
+    replicas: 2
+    selector:
+      matchLabels:
+        app: coredns
+        pod-template-hash: 5979dfbc74
+    template:
+      metadata:
+        labels:
+          app: coredns
+          pod-template-hash: 5979dfbc74
+      spec:
+        containers:
+        - image: registry.site.example/coredns:4.2.1
+          imagePullPolicy: IfNotPresent
+          name: coredns
+          resources:
+            requests:
+              cpu: 100m
+              memory: 256Mi
+          terminationMessagePath: /dev/termination-log
+          terminationMessagePolicy: File
+        dnsPolicy: ClusterFirst
+        nodeSelector:
+          node-role.kubernetes.io/control-plane: ""
+        restartPolicy: Always
+        schedulerName: default-scheduler
+        securityContext: {}
+        terminationGracePeriodSeconds: 30
+        tolerations:
+        - effect: NoSchedule
+          key: node-role.kubernetes.io/control-plane
+          operator: Exists
+  status:
+    availableReplicas: 2
+    fullyLabeledReplicas: 2
+    observedGeneration: 1
+    readyReplicas: 2
+    replicas: 2
+    terminatingReplicas: 0
+- apiVersion: apps/v1
+  kind: ReplicaSet
+  metadata:
+    annotations:
+      deployment.kubernetes.io/desired-replicas: "2"
+      deployment.kubernetes.io/max-replicas: "3"
+      deployment.kubernetes.io/revision: "1"
+    creationTimestamp: "2026-12-24T09:46:25Z"
+    generation: 1
+    labels:
+      app: map-tiles
+      pod-template-hash: 8946bcc9d
+    name: map-tiles-8946bcc9d
+    namespace: oms
+    ownerReferences:
+    - apiVersion: apps/v1
+      blockOwnerDeletion: true
+      controller: true
+      kind: Deployment
+      name: map-tiles
+      uid: a56fd273-e8d2-416b-adc9-0e3d2ffdda15
+    resourceVersion: "693"
+    uid: 48e8250e-e51f-468a-8cb8-6b18990b0182
+  spec:
+    replicas: 2
+    selector:
+      matchLabels:
+        app: map-tiles
+        pod-template-hash: 8946bcc9d
+    template:
+      metadata:
+        labels:
+          app: map-tiles
+          pod-template-hash: 8946bcc9d
+      spec:
+        containers:
+        - image: registry.site.example/map-tiles:4.2.1
+          imagePullPolicy: IfNotPresent
+          name: map-tiles
+          resources:
+            requests:
+              cpu: "1"
+              memory: 2Gi
+          terminationMessagePath: /dev/termination-log
+          terminationMessagePolicy: File
+        dnsPolicy: ClusterFirst
+        restartPolicy: Always
+        schedulerName: default-scheduler
+        securityContext: {}
+        terminationGracePeriodSeconds: 30
+  status:
+    availableReplicas: 2
+    fullyLabeledReplicas: 2
+    observedGeneration: 1
+    readyReplicas: 2
+    replicas: 2
+    terminatingReplicas: 0
+- apiVersion: apps/v1
+  kind: ReplicaSet
+  metadata:
+    annotations:
+      deployment.kubernetes.io/desired-replicas: "3"
+      deployment.kubernetes.io/max-replicas: "4"
+      deployment.kubernetes.io/revision: "1"
+    creationTimestamp: "2026-12-24T09:46:25Z"
+    generation: 1
+    labels:
+      app: outage-api
+      pod-template-hash: f6dd4668
+    name: outage-api-f6dd4668
+    namespace: oms
+    ownerReferences:
+    - apiVersion: apps/v1
+      blockOwnerDeletion: true
+      controller: true
+      kind: Deployment
+      name: outage-api
+      uid: 653ae408-718e-4923-ab68-d4ac348d1bb3
+    resourceVersion: "654"
+    uid: dc57ec8f-2eff-4d3a-b425-9de706c27b89
+  spec:
+    replicas: 3
+    selector:
+      matchLabels:
+        app: outage-api
+        pod-template-hash: f6dd4668
+    template:
+      metadata:
+        labels:
+          app: outage-api
+          pod-template-hash: f6dd4668
+      spec:
+        containers:
+        - image: registry.site.example/outage-api:4.2.1
+          imagePullPolicy: IfNotPresent
+          name: outage-api
+          resources:
+            requests:
+              cpu: "1"
+              memory: 3Gi
+          terminationMessagePath: /dev/termination-log
+          terminationMessagePolicy: File
+        dnsPolicy: ClusterFirst
+        restartPolicy: Always
+        schedulerName: default-scheduler
+        securityContext: {}
+        terminationGracePeriodSeconds: 30
+  status:
+    availableReplicas: 3
+    fullyLabeledReplicas: 3
+    observedGeneration: 1
+    readyReplicas: 3
+    replicas: 3
+    terminatingReplicas: 0
+- apiVersion: apps/v1
+  kind: ReplicaSet
+  metadata:
+    annotations:
+      deployment.kubernetes.io/desired-replicas: "2"
+      deployment.kubernetes.io/max-replicas: "3"
+      deployment.kubernetes.io/revision: "1"
+    creationTimestamp: "2026-12-24T09:46:25Z"
+    generation: 1
+    labels:
+      app: switching-orders
+      pod-template-hash: 8c67bb7db
+    name: switching-orders-8c67bb7db
+    namespace: oms
+    ownerReferences:
+    - apiVersion: apps/v1
+      blockOwnerDeletion: true
+      controller: true
+      kind: Deployment
+      name: switching-orders
+      uid: 751fa3db-95d4-4036-8feb-4c673340b82b
+    resourceVersion: "657"
+    uid: d648adb5-2dce-466b-bced-bc2ca6fd5b1b
+  spec:
+    replicas: 2
+    selector:
+      matchLabels:
+        app: switching-orders
+        pod-template-hash: 8c67bb7db
+    template:
+      metadata:
+        labels:
+          app: switching-orders
+          pod-template-hash: 8c67bb7db
+      spec:
+        containers:
+        - image: registry.site.example/switching-orders:4.2.1
+          imagePullPolicy: IfNotPresent
+          name: switching-orders
+          resources:
+            requests:
+              cpu: "1"
+              memory: 2Gi
+          terminationMessagePath: /dev/termination-log
+          terminationMessagePolicy: File
+        dnsPolicy: ClusterFirst
+        restartPolicy: Always
+        schedulerName: default-scheduler
+        securityContext: {}
+        terminationGracePeriodSeconds: 30
+  status:
+    availableReplicas: 2
+    fullyLabeledReplicas: 2
+    observedGeneration: 1
+    readyReplicas: 2
+    replicas: 2
+    terminatingReplicas: 0
+- apiVersion: apps/v1
+  kind: ReplicaSet
+  metadata:
+    annotations:
+      deployment.kubernetes.io/desired-replicas: "1"
+      deployment.kubernetes.io/max-replicas: "2"
+      deployment.kubernetes.io/revision: "1"
+    creationTimestamp: "2026-12-24T09:46:24Z"
+    generation: 1
+    labels:
+      app: iccp-link
+      pod-template-hash: d5bf7f9fd
+    name: iccp-link-d5bf7f9fd
+    namespace: scada
+    ownerReferences:
+    - apiVersion: apps/v1
+      blockOwnerDeletion: true
+      controller: true
+      kind: Deployment
+      name: iccp-link
+      uid: 8fa9c4a3-3087-466d-89ad-b133dba34aeb
+    resourceVersion: "659"
+    uid: 7b4e3ff3-203a-4493-abae-ad9eb86eff92
+  spec:
+    replicas: 1
+    selector:
+      matchLabels:
+        app: iccp-link
+        pod-template-hash: d5bf7f9fd
+    template:
+      metadata:
+        labels:
+          app: iccp-link
+          pod-template-hash: d5bf7f9fd
+      spec:
+        containers:
+        - image: registry.site.example/iccp-link:4.2.1
+          imagePullPolicy: IfNotPresent
+          name: iccp-link
+          resources:
+            requests:
+              cpu: "1"
+              memory: 2Gi
+          terminationMessagePath: /dev/termination-log
+          terminationMessagePolicy: File
+        dnsPolicy: ClusterFirst
+        restartPolicy: Always
+        schedulerName: default-scheduler
+        securityContext: {}
+        terminationGracePeriodSeconds: 30
+  status:
+    availableReplicas: 1
+    fullyLabeledReplicas: 1
+    observedGeneration: 1
+    readyReplicas: 1
+    replicas: 1
+    terminatingReplicas: 0
+- apiVersion: apps/v1
+  kind: ReplicaSet
+  metadata:
+    annotations:
+      deployment.kubernetes.io/desired-replicas: "2"
+      deployment.kubernetes.io/max-replicas: "3"
+      deployment.kubernetes.io/revision: "1"
+    creationTimestamp: "2026-12-24T09:46:24Z"
+    generation: 1
+    labels:
+      app: scada-frontend
+      pod-template-hash: 6fb46dcdcc
+    name: scada-frontend-6fb46dcdcc
+    namespace: scada
+    ownerReferences:
+    - apiVersion: apps/v1
+      blockOwnerDeletion: true
+      controller: true
+      kind: Deployment
+      name: scada-frontend
+      uid: fe93a8da-56a2-4763-b556-8b3ce86a6e31
+    resourceVersion: "661"
+    uid: e1ca4c7c-2af4-4807-b6f4-68ab2e93dc93
+  spec:
+    replicas: 2
+    selector:
+      matchLabels:
+        app: scada-frontend
+        pod-template-hash: 6fb46dcdcc
+    template:
+      metadata:
+        labels:
+          app: scada-frontend
+          pod-template-hash: 6fb46dcdcc
+      spec:
+        affinity:
+          podAntiAffinity:
+            requiredDuringSchedulingIgnoredDuringExecution:
+            - labelSelector:
+                matchLabels:
+                  app: scada-frontend
+              topologyKey: kubernetes.io/hostname
+        containers:
+        - image: registry.site.example/scada-frontend:4.2.1
+          imagePullPolicy: IfNotPresent
+          name: scada-frontend
+          resources:
+            requests:
+              cpu: "2"
+              memory: 4Gi
+          terminationMessagePath: /dev/termination-log
+          terminationMessagePolicy: File
+        dnsPolicy: ClusterFirst
+        restartPolicy: Always
+        schedulerName: default-scheduler
+        securityContext: {}
+        terminationGracePeriodSeconds: 30
+  status:
+    availableReplicas: 2
+    fullyLabeledReplicas: 2
+    observedGeneration: 1
+    readyReplicas: 2
+    replicas: 2
+    terminatingReplicas: 0
+- apiVersion: apps/v1
+  kind: StatefulSet
+  metadata:
+    creationTimestamp: "2026-12-24T09:46:25Z"
+    generation: 1
+    labels:
+      app: prometheus
+    name: prometheus
+    namespace: monitoring
+    resourceVersion: "577"
+    uid: 045fa728-8928-4fb5-a1ef-dd9e1ce696c2
+  spec:
+    persistentVolumeClaimRetentionPolicy:
+      whenDeleted: Retain
+      whenScaled: Retain
+    podManagementPolicy: Parallel
+    replicas: 1
+    revisionHistoryLimit: 10
+    selector:
+      matchLabels:
+        app: prometheus
+    serviceName: prometheus
+    template:
+      metadata:
+        labels:
+          app: prometheus
+      spec:
+        containers:
+        - image: registry.site.example/prometheus:4.2.1
+          imagePullPolicy: IfNotPresent
+          name: prometheus
+          resources:
+            requests:
+              cpu: "1"
+              memory: 8Gi
+          terminationMessagePath: /dev/termination-log
+          terminationMessagePolicy: File
+          volumeMounts:
+          - mountPath: /data
+            name: data
+        dnsPolicy: ClusterFirst
+        restartPolicy: Always
+        schedulerName: default-scheduler
+        securityContext: {}
+        terminationGracePeriodSeconds: 30
+    updateStrategy:
+      rollingUpdate:
+        maxUnavailable: 1
+        partition: 0
+      type: RollingUpdate
+    volumeClaimTemplates:
+    - apiVersion: v1
+      kind: PersistentVolumeClaim
+      metadata:
+        name: data
+      spec:
+        accessModes:
+        - ReadWriteOnce
+        resources:
+          requests:
+            storage: 100Gi
+        storageClassName: san
+        volumeMode: Filesystem
+      status:
+        phase: Pending
+  status:
+    availableReplicas: 1
+    collisionCount: 0
+    currentReplicas: 1
+    currentRevision: prometheus-cbd578cb7
+    observedGeneration: 1
+    readyReplicas: 1
+    replicas: 1
+    updateRevision: prometheus-cbd578cb7
+    updatedReplicas: 1
+- apiVersion: apps/v1
+  kind: StatefulSet
+  metadata:
+    creationTimestamp: "2026-12-24T09:46:24Z"
+    generation: 1
+    labels:
+      app: event-bus
+    name: event-bus
+    namespace: scada
+    resourceVersion: "599"
+    uid: 547b5733-74ff-40fe-a46f-5527f9594efc
+  spec:
+    persistentVolumeClaimRetentionPolicy:
+      whenDeleted: Retain
+      whenScaled: Retain
+    podManagementPolicy: Parallel
+    replicas: 3
+    revisionHistoryLimit: 10
+    selector:
+      matchLabels:
+        app: event-bus
+    serviceName: event-bus
+    template:
+      metadata:
+        labels:
+          app: event-bus
+      spec:
+        containers:
+        - image: registry.site.example/event-bus:4.2.1
+          imagePullPolicy: IfNotPresent
+          name: event-bus
+          resources:
+            requests:
+              cpu: "2"
+              memory: 8Gi
+          terminationMessagePath: /dev/termination-log
+          terminationMessagePolicy: File
+          volumeMounts:
+          - mountPath: /data
+            name: data
+        dnsPolicy: ClusterFirst
+        restartPolicy: Always
+        schedulerName: default-scheduler
+        securityContext: {}
+        terminationGracePeriodSeconds: 30
+    updateStrategy:
+      rollingUpdate:
+        maxUnavailable: 1
+        partition: 0
+      type: RollingUpdate
+    volumeClaimTemplates:
+    - apiVersion: v1
+      kind: PersistentVolumeClaim
+      metadata:
+        name: data
+      spec:
+        accessModes:
+        - ReadWriteOnce
+        resources:
+          requests:
+            storage: 200Gi
+        storageClassName: local-ssd
+        volumeMode: Filesystem
+      status:
+        phase: Pending
+  status:
+    availableReplicas: 3
+    collisionCount: 0
+    currentReplicas: 3
+    currentRevision: event-bus-5669c97c7f
+    observedGeneration: 1
+    readyReplicas: 3
+    replicas: 3
+    updateRevision: event-bus-5669c97c7f
+    updatedReplicas: 3
+- apiVersion: apps/v1
+  kind: StatefulSet
+  metadata:
+    creationTimestamp: "2026-12-24T09:46:24Z"
+    generation: 1
+    labels:
+      app: historian-db
+    name: historian-db
+    namespace: scada
+    resourceVersion: "603"
+    uid: 42f9d576-de15-4d15-a8d1-2575c83ce7a5
+  spec:
+    persistentVolumeClaimRetentionPolicy:
+      whenDeleted: Retain
+      whenScaled: Retain
+    podManagementPolicy: Parallel
+    replicas: 3
+    revisionHistoryLimit: 10
+    selector:
+      matchLabels:
+        app: historian-db
+    serviceName: historian-db
+    template:
+      metadata:
+        labels:
+          app: historian-db
+      spec:
+        containers:
+        - image: registry.site.example/historian-db:4.2.1
+          imagePullPolicy: IfNotPresent
+          name: historian-db
+          resources:
+            requests:
+              cpu: "3"
+              memory: 16Gi
+          terminationMessagePath: /dev/termination-log
+          terminationMessagePolicy: File
+          volumeMounts:
+          - mountPath: /data
+            name: data
+        dnsPolicy: ClusterFirst
+        restartPolicy: Always
+        schedulerName: default-scheduler
+        securityContext: {}
+        terminationGracePeriodSeconds: 60
+    updateStrategy:
+      rollingUpdate:
+        maxUnavailable: 1
+        partition: 0
+      type: RollingUpdate
+    volumeClaimTemplates:
+    - apiVersion: v1
+      kind: PersistentVolumeClaim
+      metadata:
+        name: data
+      spec:
+        accessModes:
+        - ReadWriteOnce
+        resources:
+          requests:
+            storage: 500Gi
+        storageClassName: local-ssd
+        volumeMode: Filesystem
+      status:
+        phase: Pending
+  status:
+    availableReplicas: 2
+    collisionCount: 0
+    currentReplicas: 3
+    currentRevision: historian-db-574c875c5f
+    observedGeneration: 1
+    readyReplicas: 2
+    replicas: 3
+    updateRevision: historian-db-574c875c5f
+    updatedReplicas: 3
+- apiVersion: apps/v1
+  kind: DaemonSet
+  metadata:
+    annotations:
+      deprecated.daemonset.template.generation: "1"
+    creationTimestamp: "2026-12-24T09:46:25Z"
+    generation: 1
+    labels:
+      app: kube-proxy
+    name: kube-proxy
+    namespace: kube-system
+    resourceVersion: "678"
+    uid: c557ee9c-3483-4da7-8e01-812a6167bc58
+  spec:
+    revisionHistoryLimit: 10
+    selector:
+      matchLabels:
+        app: kube-proxy
+    template:
+      metadata:
+        labels:
+          app: kube-proxy
+      spec:
+        containers:
+        - image: registry.site.example/kube-proxy:4.2.1
+          imagePullPolicy: IfNotPresent
+          name: kube-proxy
+          resources:
+            requests:
+              cpu: 100m
+              memory: 256Mi
+          terminationMessagePath: /dev/termination-log
+          terminationMessagePolicy: File
+        dnsPolicy: ClusterFirst
+        restartPolicy: Always
+        schedulerName: default-scheduler
+        securityContext: {}
+        terminationGracePeriodSeconds: 30
+        tolerations:
+        - operator: Exists
+    updateStrategy:
+      rollingUpdate:
+        maxSurge: 0
+        maxUnavailable: 1
+      type: RollingUpdate
+  status:
+    currentNumberScheduled: 8
+    desiredNumberScheduled: 8
+    numberAvailable: 8
+    numberMisscheduled: 0
+    numberReady: 8
+    observedGeneration: 1
+    updatedNumberScheduled: 8
+- apiVersion: apps/v1
+  kind: DaemonSet
+  metadata:
+    annotations:
+      deprecated.daemonset.template.generation: "1"
+    creationTimestamp: "2026-12-24T09:46:25Z"
+    generation: 1
+    labels:
+      app: node-exporter
+    name: node-exporter
+    namespace: monitoring
+    resourceVersion: "696"
+    uid: 1d844440-94b7-442b-9f12-9a861b4d0da7
+  spec:
+    revisionHistoryLimit: 10
+    selector:
+      matchLabels:
+        app: node-exporter
+    template:
+      metadata:
+        labels:
+          app: node-exporter
+      spec:
+        containers:
+        - image: registry.site.example/node-exporter:4.2.1
+          imagePullPolicy: IfNotPresent
+          name: node-exporter
+          resources:
+            requests:
+              cpu: 100m
+              memory: 256Mi
+          terminationMessagePath: /dev/termination-log
+          terminationMessagePolicy: File
+        dnsPolicy: ClusterFirst
+        restartPolicy: Always
+        schedulerName: default-scheduler
+        securityContext: {}
+        terminationGracePeriodSeconds: 30
+        tolerations:
+        - operator: Exists
+    updateStrategy:
+      rollingUpdate:
+        maxSurge: 0
+        maxUnavailable: 1
+      type: RollingUpdate
+  status:
+    currentNumberScheduled: 8
+    desiredNumberScheduled: 8
+    numberAvailable: 8
+    numberMisscheduled: 0
+    numberReady: 8
+    observedGeneration: 1
+    updatedNumberScheduled: 8
+kind: List
+metadata:
+  resourceVersion: ""

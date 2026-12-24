@@ -1,0 +1,7 @@
+{
+  "theme": "sea",
+  "lines": {
+    "b1.say": "There are sixty shells. Ten percent of sixty is six.",
+    "p1.question": "There are 80 shells. 15% of them are red. How many shells are red?"
+  }
+}

@@ -48,12 +48,32 @@ SAMPLES = {"state-a": STATE_A_CSV, "state-b": STATE_B_CSV}
 FIELD_NOTES = [
     {"seen": "State A stores sentence length in years, State B in months", "became": "sentence_months.multiplier config key", "was": "per-state script"},
     {"seen": "Three date layouts across two agencies", "became": "ordered formats list per date column", "was": "regex patch per file"},
-    {"seen": "Status codes differ and some are undocumented (XX, Absconder)", "became": "status.map plus an unmapped-code finding for the agency to rule on", "was": "silent default"},
-    {"seen": "Same person appears twice in one system and across systems", "became": "name+DOB match key with a review list, never an automatic delete", "was": "manual spreadsheet check"},
+    {
+        "seen": "Status codes differ and some are undocumented (XX, Absconder)",
+        "became": "status.map plus an unmapped-code finding for the agency to rule on",
+        "was": "silent default",
+    },
+    {
+        "seen": "Same person appears twice in one system and across systems",
+        "became": "name+DOB match key with a review list, never an automatic delete",
+        "was": "manual spreadsheet check",
+    },
 ]
 
 SCOPING = [
-    {"constraint": "Agency IT can only send a nightly flat file, no database access", "approach": "File-drop ingest with a per-agency config; no direct connection", "milestone": "Week 1: sample file + data dictionary call"},
-    {"constraint": "Status codes are undocumented", "approach": "Surface unmapped codes as findings; the agency's records office rules on each", "milestone": "Week 2: signed-off code map"},
-    {"constraint": "Leadership wants a monthly count of people nearing release", "approach": "Derive from normalized start date + sentence months, show assumptions", "milestone": "Week 3: first report, reviewed with leadership"},
+    {
+        "constraint": "Agency IT can only send a nightly flat file, no database access",
+        "approach": "File-drop ingest with a per-agency config; no direct connection",
+        "milestone": "Week 1: sample file + data dictionary call",
+    },
+    {
+        "constraint": "Status codes are undocumented",
+        "approach": "Surface unmapped codes as findings; the agency's records office rules on each",
+        "milestone": "Week 2: signed-off code map",
+    },
+    {
+        "constraint": "Leadership wants a monthly count of people nearing release",
+        "approach": "Derive from normalized start date + sentence months, show assumptions",
+        "milestone": "Week 3: first report, reviewed with leadership",
+    },
 ]

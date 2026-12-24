@@ -1,0 +1,40 @@
+<template>
+  <section class="card">
+    <h2>{name}</h2>
+    <p class="muted">{input}</p>
+    <div class={summary.style}>
+      <strong>{summary.text}</strong>
+      <div lwc:if={together}>{together}</div>
+    </div>
+    <h3>Order of execution</h3>
+    <ol>
+      <template for:each={steps} for:item="step">
+        <li key={step.key} class={step.style}>
+          <div class="row"><span class="phase">{step.phase}</span><strong>{step.component}</strong><span class="tag none">{step.team}</span></div>
+          <template for:each={step.effects} for:item="effect">
+            <div key={effect.key} class="effect">{effect.text}</div>
+          </template>
+        </li>
+      </template>
+    </ol>
+    <template for:each={overwrites} for:item="overwrite">
+      <p key={overwrite.key} class="overwrite">{overwrite.text}</p>
+    </template>
+    <p class="muted">{final}</p>
+
+    <template lwc:if={needsFix}>
+      <h3>Fixes tried against every save</h3>
+      <p lwc:if={noFix} class="muted">No mechanical edit repairs this without breaking something else. Send it back to the team, or hold its change set.</p>
+      <template for:each={fixes} for:item="fix">
+        <div key={fix.key} class="fix">
+          <strong>{fix.title}</strong>
+          <pre lwc:if={fix.code}>{fix.code}</pre>
+          <p>Repairs: {fix.repairs}.</p>
+          <p lwc:if={fix.remaining} class="muted">Still open: {fix.remaining}.</p>
+          <p class="muted">Cost: {fix.consequence}</p>
+          <button class="primary" data-index={fix.index} onclick={apply}>Apply fix</button>
+        </div>
+      </template>
+    </template>
+  </section>
+</template>

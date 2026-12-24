@@ -1,0 +1,167 @@
+{
+ "devices": [
+  {
+   "name": "EAST-OUT",
+   "site": "EAST",
+   "layer": "outer",
+   "hub": true
+  },
+  {
+   "name": "EAST-IN",
+   "site": "EAST",
+   "layer": "inner",
+   "hub": true
+  },
+  {
+   "name": "WEST-OUT",
+   "site": "WEST",
+   "layer": "outer",
+   "hub": true
+  },
+  {
+   "name": "WEST-IN",
+   "site": "WEST",
+   "layer": "inner",
+   "hub": true
+  },
+  {
+   "name": "CALDER-OUT",
+   "site": "CALDER",
+   "layer": "outer",
+   "hub": false
+  },
+  {
+   "name": "CALDER-IN",
+   "site": "CALDER",
+   "layer": "inner",
+   "hub": false
+  },
+  {
+   "name": "LINDEN-OUT",
+   "site": "LINDEN",
+   "layer": "outer",
+   "hub": false
+  },
+  {
+   "name": "LINDEN-IN",
+   "site": "LINDEN",
+   "layer": "inner",
+   "hub": false
+  },
+  {
+   "name": "HARROW-OUT",
+   "site": "HARROW",
+   "layer": "outer",
+   "hub": false
+  },
+  {
+   "name": "HARROW-IN",
+   "site": "HARROW",
+   "layer": "inner",
+   "hub": false
+  },
+  {
+   "name": "MERCER-OUT",
+   "site": "MERCER",
+   "layer": "outer",
+   "hub": false
+  },
+  {
+   "name": "MERCER-IN",
+   "site": "MERCER",
+   "layer": "inner",
+   "hub": false
+  },
+  {
+   "name": "RIDGE-OUT",
+   "site": "RIDGE",
+   "layer": "outer",
+   "hub": false
+  },
+  {
+   "name": "RIDGE-IN",
+   "site": "RIDGE",
+   "layer": "inner",
+   "hub": false
+  }
+ ],
+ "changes": [
+  {
+   "id": "C01",
+   "device": "EAST-OUT",
+   "title": "Move to the CNSA 1.0 suite"
+  },
+  {
+   "id": "C02",
+   "device": "WEST-OUT",
+   "title": "Move to the CNSA 1.0 suite"
+  },
+  {
+   "id": "C03",
+   "device": "EAST-IN",
+   "title": "Move to the CNSA 1.0 suite"
+  },
+  {
+   "id": "C04",
+   "device": "WEST-IN",
+   "title": "Move to the CNSA 1.0 suite"
+  },
+  {
+   "id": "C05",
+   "device": "CALDER-OUT",
+   "title": "Move to the CNSA 1.0 suite"
+  },
+  {
+   "id": "C06",
+   "device": "CALDER-IN",
+   "title": "Move to the CNSA 1.0 suite"
+  },
+  {
+   "id": "C07",
+   "device": "LINDEN-OUT",
+   "title": "Move to the CNSA 1.0 suite"
+  },
+  {
+   "id": "C08",
+   "device": "LINDEN-IN",
+   "title": "Move to the CNSA 1.0 suite"
+  },
+  {
+   "id": "C09",
+   "device": "HARROW-OUT",
+   "title": "Move to the CNSA 1.0 suite"
+  },
+  {
+   "id": "C10",
+   "device": "HARROW-IN",
+   "title": "Move to the CNSA 1.0 suite"
+  },
+  {
+   "id": "C11",
+   "device": "MERCER-OUT",
+   "title": "Move to the CNSA 1.0 suite"
+  },
+  {
+   "id": "C12",
+   "device": "MERCER-IN",
+   "title": "Move to the CNSA 1.0 suite"
+  },
+  {
+   "id": "C13",
+   "device": "RIDGE-OUT",
+   "title": "Move to the CNSA 1.0 suite"
+  },
+  {
+   "id": "C14",
+   "device": "RIDGE-IN",
+   "title": "Move to the CNSA 1.0 suite"
+  }
+ ],
+ "settings": {
+  "min_paths": 1,
+  "window_start": "22:00",
+  "window_hours": 4,
+  "step_minutes": 15,
+  "sites": {}
+ }
+}

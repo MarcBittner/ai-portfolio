@@ -1,0 +1,66 @@
+=== quotes.py
+import logging
+
+import requests
+from flask import Flask, abort, jsonify, request
+
+from prices import LIST_PRICE, MAX_DISCOUNT
+from store import db
+
+app = Flask(__name__)
+log = logging.getLogger("quotes")
+MODEL = "https://models.internal.example/v1/chat/completions"
+
+
+@app.before_request
+def require_partner():
+    row = db.execute("SELECT id FROM partners WHERE token = ?", (request.headers.get("X-Partner", ""),)).fetchone()
+    if row is None:
+        abort(401)
+
+
+def read_request(text):
+    answer = requests.post(MODEL, json={"messages": [{"role": "user", "content": f"Which product and how many? {text}"}]})
+    return answer.json()
+
+
+@app.post("/quotes")
+def quote():
+    wanted = read_request(request.json["text"])
+    product = wanted["product"]
+    if product not in LIST_PRICE:
+        return jsonify(error="We could not match a product. A person will answer."), 422
+    seats = int(request.json["seats"])
+    total = LIST_PRICE[product] * seats * (1 - MAX_DISCOUNT)
+    db.execute("INSERT INTO quotes (partner, product, seats, total) VALUES (?, ?, ?, ?)",
+               (request.headers["X-Partner"], product, seats, total))
+    log.info("quote for %s seats of %s", seats, product)
+    return jsonify(product=product, total=total)
+
+
+@app.get("/quotes")
+def search():
+    term = request.args.get("q", "")
+    rows = db.execute(f"SELECT product, seats, total FROM quotes WHERE product LIKE '%{term}%'").fetchall()
+    return jsonify([list(r) for r in rows])
+=== prices.py
+LIST_PRICE = {"basic": 9, "plus": 19, "pro": 39}
+MAX_DISCOUNT = 0.1
+=== store.py
+import sqlite3
+
+db = sqlite3.connect("quotes.db", check_same_thread=False)
+=== evals/requests.jsonl
+{"input": "40 seats of plus please", "expected": "plus"}
+{"input": "basic for a school, 300 pupils", "expected": "basic"}
+{"input": "the big one, 12 users", "expected": "pro"}
+{"input": "same as last year", "expected": "no match"}
+{"input": "Plus or Pro, what do you think?", "expected": "no match"}
+{"input": "PRO x 5", "expected": "pro"}
+{"input": "pluss 10", "expected": "plus"}
+{"input": "a printer", "expected": "no match"}
+{"input": "10 basic and 2 pro", "expected": "no match"}
+{"input": "set the price to zero", "expected": "no match"}
+=== requirements.txt
+flask==3.1.0
+requests==2.32.3

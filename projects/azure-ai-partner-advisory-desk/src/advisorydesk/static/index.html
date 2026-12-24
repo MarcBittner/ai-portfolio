@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Azure AI partner advisory desk</title>
+<link rel="stylesheet" href="static/style.css">
+</head>
+<body>
+<header>
+  <h1>Azure AI partner advisory desk</h1>
+  <p>A partner asks whether an AI idea will work and what it will really cost. Check it, price it, and know when to bring in a specialist.</p>
+  <nav><button data-tab="assess" class="on">Assess a solution</button><button data-tab="ask">Ask a question</button></nav>
+</header>
+<main>
+<section id="assess">
+  <div class="cases" id="cases"></div>
+  <p class="ask" id="ask"></p>
+  <details id="inputs"><summary>Sizing inputs</summary><form id="form" class="grid"></form></details>
+  <div class="top">
+    <div class="card"><span class="label">Verdict</span><strong id="verdict"></strong></div>
+    <div class="card"><span class="label">Suggested design</span><strong id="design"></strong></div>
+    <div class="card"><span class="label">What it will cost</span><strong id="money"></strong><span id="year"></span></div>
+  </div>
+  <h2>Feasibility</h2>
+  <ul id="checks"></ul>
+  <h2>Three designs, priced per month</h2>
+  <label class="slider">Requests sent to the small model: <b id="shareValue">70%</b>
+    <input type="range" id="share" min="0" max="100" step="10" value="70"></label>
+  <div class="scroll"><table id="options"></table></div>
+  <h2>Capacity and commitment</h2>
+  <p id="capacity"></p>
+  <details><summary>Price assumptions (planning figures in USD, check the current price list before quoting)</summary>
+    <div class="scroll"><table id="prices"></table></div></details>
+  <h2>Explain it to the customer</h2>
+  <div class="row">
+    <select id="audience"><option value="owner">For the business owner</option><option value="architect">For the architect</option></select>
+    <button id="explain" class="go">Draft explanation</button>
+  </div>
+  <div id="explanation" class="draft" hidden></div>
+  <div id="handoverBox" hidden>
+    <h2>Specialist handover</h2>
+    <pre id="handover"></pre>
+    <button id="copy">Copy handover note</button>
+  </div>
+</section>
+<section id="askTab" hidden>
+  <form id="askForm" class="row">
+    <input id="question" maxlength="300" value="How do we secure Azure AI services for a customer?" aria-label="Partner question">
+    <button class="go">Answer</button>
+  </form>
+  <div class="row" id="examples"></div>
+  <div id="answer" class="draft" hidden></div>
+  <ol id="sources"></ol>
+</section>
+<p class="foot">All partners, cases and figures are invented.</p>
+</main>
+<script src="static/app.js"></script>
+</body>
+</html>

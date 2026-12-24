@@ -1,0 +1,281 @@
+id,set,kind,grade,line,context,label,mistake
+L001,dev,show,5,15% of 60 = 15,,wrong,wrong-percent
+L002,holdout,question,6,A diver is at −12 m and swims up 5 m. How many metres does the depth gauge show now?,−12 + 5 = −7,right,
+L003,dev,question,5,A car drives 240 km in 3 hours at a steady speed. How many kilometres does it go in 1 hour?,240 × 3 = 720,wrong,story-wrong-operation
+L004,holdout,show,3,0.5 m = 50 cm,,wrong,grade-decimals
+L005,holdout,choices,4,90 seconds | 1 minute | 150 seconds | 2 minutes,1 1/2 minutes,right,
+L006,dev,answer,4,5 r 4,34 ÷ 6,right,
+L007,holdout,show,4,90 minutes = 1.3 hours,,wrong,wrong-conversion
+L008,dev,say,4,One third plus one sixth makes one half.,1/3 + 1/6 = 1/2,right,
+L009,holdout,theme,6,A riding ring is 4.5 m by 3 m. What is its area in cm²?,A room is 4.5 m by 3 m. What is its area in m²?,wrong,theme-unit-changed
+L010,dev,say,2,Thirteen plus five is eighteen.,30 + 5 = 35,wrong,voice-differs
+L011,dev,say,3,These two multiplications have the same answer. The order did not matter!,4 × 6 = 24 and 6 × 4 = 24,right,
+L012,dev,show,6,(4 + 6) × 3 − 5 = 25,,right,
+L013,dev,question,4,What is 3/4 of 20?,20 ÷ 4 × 3 = 15,right,
+L014,dev,hint,5,1/5 is a bit more than 1/4.,What is 1/4 − 1/5?,wrong,wrong-comparison
+L015,dev,step,5,"To divide by 1/4, multiply by 4: 3/8 × 4 = 1 1/2.",What is 3/8 ÷ 1/4?,right,
+L016,dev,question,4,A shop opens at 8 o'clock. It sells 35 ice creams in the morning and 47 in the afternoon. How many ice creams does it sell that day?,8 + 35 + 47 = 90,wrong,story-spare-number-used
+L017,dev,question,4,A jug holds 2 l of juice. A child pours out 750 ml. How much juice is left in the jug?,"2,000 ml − 750 ml = 1,250 ml",right,
+L018,dev,question,4,A ribbon is 3 m long. You cut off 45 cm. How many centimetres are left?,300 − 54 = 246,wrong,story-number-changed
+L019,holdout,question,3,5 friends share the cost of a $45 kite equally. What does each friend pay?,$45 ÷ 5 = $9,right,
+L020,dev,show,2,"600 + 700 = 1,300",,wrong,grade-too-large
+L021,dev,show,2,7 + 8 = 15,,right,
+L022,dev,choices,3,18 cm | 18 m | 9 cm,18 cm²,wrong,no-right-choice
+L023,dev,question,4,"There are 38 children, and each car can take 5 of them. How many cars are needed so that everyone gets a seat?","38 ÷ 5 = 7 r 3, so 8 cars",right,
+L024,dev,show,5,3/8 > 1/2,,wrong,wrong-comparison
+L025,dev,show,2,36 + 27 = 30 + 20 + 6 + 7 = 63,,right,
+L026,dev,show,4,0.5 + 0.25 = 0.75,,right,
+L027,dev,choices,2,"5 | 15 | 50 | 1,500",15,wrong,grade-too-large
+L028,holdout,show,4,7/10 = 70/100 = 0.7,,right,
+L029,dev,say,6,"Negative eight is greater than negative five, because eight is greater than five.",−8 < −5,wrong,wrong-comparison
+L030,dev,answer,3,72,8 × 9,right,
+L031,dev,choices,2,12 | 14 | 16,14,right,
+L032,dev,step,4,Make the bottoms the same: 1/2 = 3/6.,What is 1/2 + 1/3?,right,
+L033,dev,hint,4,"There are 100 g in a kilogram, so 3 kg is 300 g.",How many grams are in 3 kg?,wrong,wrong-conversion
+L034,dev,step,4,"6 × 4 = 24, so write 4 and carry 2.",What is 36 × 4?,right,
+L035,dev,show,4,"1,200 + 3,450 = 4,650",,right,
+L036,holdout,step,6,"Subtracting a negative is like adding, so 6 − (−2) = 4.",What is 6 − (−2)?,wrong,sign-error
+L037,holdout,show,6,3/7 < 4/9 < 1/2,,right,
+L038,dev,question,5,A tank can hold 90 litres. It is 2/3 full. How many litres are in it?,1/3 of 90 = 30,wrong,story-number-changed
+L039,dev,answer,2,45,90 − 45,right,
+L040,dev,theme,5,The baker uses 3/4 of a 2 kg bag of flour. How much flour is that?,What is 3/4 of 2 kg?,right,
+L041,holdout,question,5,In a choir there are 3 girls for every 2 boys. The choir has 30 singers. How many of them are girls?,30 ÷ 5 × 3 = 18,right,
+L042,holdout,say,4,Can you see why a remainder of six would be too much? We could still make another group!,45 ÷ 6 = 7 r 3,right,
+L043,dev,choices,6,−8 | 2 | 8,−2,wrong,no-right-choice
+L044,dev,question,3,The farmer plants 7 rows with 6 cabbages in each row. How many cabbages are there?,7 × 6 = 42,right,
+L045,dev,question,5,A recipe for 4 people needs 300 g of flour. How many grams of flour do you need for 10 people?,300 ÷ 4 × 10 = 750,right,
+L046,dev,show,2,72 − 35 = 43,,wrong,forgotten-borrow
+L047,dev,hint,3,"Think of 5 × 7 first, then add one more 7.",What is 6 × 7?,right,
+L048,holdout,question,2,Grandma bakes 9 muffins. A child bakes 6 more than Grandma. How many muffins does the child bake?,9 + 6 = 15,right,
+L049,dev,show,5,2 1/2 × 4 = 10,,right,
+L050,dev,say,4,"Twenty-nine divided by four is seven, with one left over.",29 ÷ 4 = 7 r 1,right,
+L051,dev,step,4,Make the bottoms the same: 2/3 = 6/12.,What is 2/3 + 1/4?,wrong,wrong-equivalent-fraction
+L052,dev,step,6,Do the brackets first: 2 − 9 = −7.,What is 5 × (2 − 9)?,right,
+L053,dev,hint,5,"50% is half. Halve 90, then halve it again to get 25%.",What is 25% of 90?,right,
+L054,dev,question,3,"A coach shares 22 balls equally between 4 teams. How many balls does each team get, and how many are left over?",22 ÷ 4 = 5 r 2,wrong,grade-remainder
+L055,dev,answer,5,0.17,1/6,wrong,not-exact
+L056,dev,say,2,Look at the tens first. Thirty and forty make seventy.,34 + 45 = 79,right,
+L057,holdout,hint,6,Two steps to the left of −3 on the number line is −1.,What is −3 − 2?,wrong,sign-error
+L058,holdout,say,2,One more hop of five and we reach twenty!,5 + 5 + 5 + 5 = 20,right,
+L059,dev,say,5,Zero point three times zero point two is zero point six.,0.3 × 0.2 = 0.06,wrong,voice-differs
+L060,dev,choices,6,−5 | 5 | −1 | 1,−5,right,
+L061,holdout,theme,3,"On a faraway planet, 3 aliens share 27 moon rocks equally. How many does each alien get?",27 sweets are shared equally between 3 children. How many does each child get?,right,
+L062,dev,question,4,"A rope is 50 m long. The team cuts it into pieces of 8 m. How many whole pieces do they get, and how many metres are left?",50 ÷ 8 = 6 r 2,right,
+L063,dev,show,5,2 + 3 × 4 = 20,,wrong,order-of-operations
+L064,dev,question,2,There are 17 birds on a fence. 8 fly away. How many are still there?,17 + 8 = 25,wrong,story-wrong-operation
+L065,dev,say,4,"The bigger the bottom number, the bigger the slice. So one eighth is bigger than one quarter.",1/8 and 1/4,wrong,wrong-comparison
+L066,dev,question,3,A baker puts 32 rolls into bags of 4. How many bags does the baker fill?,32 ÷ 4 = 8,right,
+L067,dev,question,6,At noon it is 3 °C. By midnight it is 10 degrees colder. What is the temperature at midnight?,3 − 10 = −7,right,
+L068,dev,show,4,1/3 + 1/6 = 2/6 + 1/6 = 3/6 = 1/2,,right,
+L069,holdout,show,3,8 × 60 = 8 × 6 × 10 = 48 × 10 = 408,,wrong,wrong-product
+L070,dev,say,5,"The red team has twelve points. The blue team has twice as many, so the blue team has twenty-four points.",12 × 2 = 24,right,
+L071,dev,say,5,A quarter is the same as twenty-five percent.,1/4 = 25%,right,
+L072,holdout,step,3,"Half of 6 is 3. Work out 3 × 15 = 45, and then double it.",What is 6 × 15?,right,
+L073,dev,say,4,The bus left at ten past nine and got there at quarter to ten. The trip took thirty-five minutes.,9:10 to 9:45 = 35 minutes,right,
+L074,dev,answer,5,7/12,1/3 + 1/4,right,
+L075,dev,show,3,2 hours 15 minutes = 135 minutes,,right,
+L076,dev,choices,3,42 | 48 | 36 | 56,54,wrong,no-right-choice
+L077,dev,say,3,Eight times seven is fifty-four. Well done!,8 × 7 = 54,wrong,wrong-product
+L078,dev,question,6,The lift is on floor 4. It goes down 7 floors. Which floor is it on now?,7 − 4 = 3,wrong,story-wrong-operation
+L079,holdout,answer,6,0.375,3/8,right,
+L080,holdout,show,6,12 ÷ (−3) + 10 = −4 + 10 = 6,,right,
+L081,dev,say,5,"First we multiply four by five to get twenty. Then we add three, and that gives us thirty-five.",(3 + 4) × 5 = 35,wrong,order-of-operations
+L082,holdout,say,3,"A whole pizza is cut into eight slices. We ate three, so five eighths are still in the box.",1 − 3/8 = 5/8,right,
+L083,dev,show,3,7 × 8 = 54,,wrong,wrong-product
+L084,dev,say,5,Zero point six times three is one point eight.,0.6 × 3 = 1.8,right,
+L085,dev,question,2,A child buys a pen for 3 dollars and a book for 9 dollars. How many dollars does the child pay?,3 + 9 = 13,wrong,wrong-sum
+L086,dev,say,3,"To find the total, we add four and six and get twenty-four.",4 × 6 = 24,wrong,wrong-operation
+L087,dev,say,2,The red tower has nine blocks and the blue tower has six. The blue tower is three blocks taller.,9 − 6 = 3,wrong,reversed-comparison
+L088,holdout,show,5,3 × $2.45 = $7.35,,right,
+L089,dev,show,5,0.67 = 2/3,,wrong,not-exact
+L090,dev,step,3,"5 × 8 = 40 + 8 = 48, so 6 × 8 is 48.",What is 6 × 8?,wrong,broken-chain
+L091,holdout,step,4,40 × 20 is 800. The real answer must be smaller than that.,What is 39 × 19?,right,
+L092,dev,hint,3,Think of 10 × 8 and take away one 9.,What is 9 × 8?,wrong,wrong-step
+L093,dev,question,2,A red ribbon is 20 cm long. It is 8 cm longer than the blue ribbon. How long is the blue ribbon?,20 cm − 8 cm = 12 cm,right,
+L094,holdout,choices,4,2.50 | 2.05 | 2 1/2 | 5.2,2.5,wrong,two-right-choices
+L095,dev,step,4,Add the tenths: 0.6 + 0.3 = 0.9.,What is 2.64 + 1.3?,right,
+L096,dev,choices,4,1/4 | 2/4 | 3/4,1/2,right,
+L097,dev,theme,4,The rocket carries 35 kg of food. The crew eats 12 kg. How much food is left?,A box holds 35 kg of sand. 12 kg is taken out. How much sand is left?,right,
+L098,dev,step,4,Add the tens: 40 + 30 = 70.,What is 46 + 23?,wrong,step-number-changed
+L099,dev,step,5,"20% is the same as 1/4, so divide by 4: 120 ÷ 4 = 30.",What is 20% of 120?,wrong,wrong-percent
+L100,holdout,theme,4,The goalkeeper trains for 45 minutes on Monday and 1 hour 20 minutes on Tuesday. How long is that altogether?,You read for 45 minutes on Monday and 1 hour 10 minutes on Tuesday. How long is that altogether?,wrong,theme-number-changed
+L101,dev,say,3,Seven times eight is fifty-six.,7 × 8 = 56,right,
+L102,dev,question,3,Each box holds 6 eggs. The farmer has 48 eggs. How many boxes can the farmer fill?,48 × 6 = 288,wrong,story-wrong-operation
+L103,dev,show,5,1/3 + 1/4 = 2/7,,wrong,added-denominators
+L104,dev,step,5,"Multiply first: 4 + 2 = 6, then 6 × 5 = 30.",What is 4 + 2 × 5?,wrong,order-of-operations
+L105,dev,answer,3,63,8 × 8,wrong,wrong-product
+L106,holdout,choices,2,38 | 47 | 29,39,wrong,no-right-choice
+L107,holdout,choices,6,0.125 | 12.5% | 1.25 | 1/6,1/8,wrong,two-right-choices
+L108,holdout,choices,5,9/12 | 8/12 | 5/6 | 1/2,2/3,right,
+L109,dev,answer,2,21,12 + 9 + 1,wrong,wrong-sum
+L110,dev,say,2,"Two hundred and seven is two hundreds, seven tens and no ones.",207,wrong,place-value
+L111,dev,answer,5,18,30% of 60,right,
+L112,holdout,say,4,The kettle holds one and a half litres. That is one thousand five hundred millilitres.,"1 1/2 l = 1,500 ml",right,
+L113,dev,question,3,A girl is 12 years old. She is 4 years older than her brother. How old is her brother?,12 + 4 = 16,wrong,story-wrong-operation
+L114,holdout,say,4,"Sixty-three hundredths, which we write as zero point six three, is bigger than seven tenths.",0.63 < 0.7,wrong,wrong-comparison
+L115,dev,choices,4,"1,000 m | 10,000 m | 100 m | 1 km",1 km,wrong,two-right-choices
+L116,dev,say,4,Three quarters of twenty is twelve.,3/4 of 20 = 15,wrong,voice-differs
+L117,holdout,say,2,"If you double fifteen, you get thirty. So half of fifteen is thirty, too.",15 + 15 = 30,wrong,false-statement
+L118,dev,show,3,1.5 + 1.5 = 3,,wrong,grade-decimals
+L119,dev,say,4,One third and one sixth make two ninths.,1/3 + 1/6 = 1/2,wrong,voice-differs
+L120,dev,choices,4,1/2 | 2/4 | 1/4 | 3/4,1/2,wrong,two-right-choices
+L121,holdout,show,4,8 cm × 5 cm ÷ 2 = 20 cm²,,right,
+L122,holdout,answer,4,12 remainder 3,99 ÷ 8,right,
+L123,holdout,question,4,Every pack has 12 crayons. A school orders 15 packs. How many crayons arrive?,15 + 12 = 27,wrong,story-wrong-operation
+L124,dev,say,5,One fifth is the same as fifteen percent.,1/5 = 20%,wrong,voice-differs
+L125,holdout,answer,2,"1,250",800 + 450,wrong,grade-too-large
+L126,holdout,question,3,A child has $50 and buys 4 books for $8 each. How much money is left?,$50 − $8 = $42,wrong,story-missing-step
+L127,dev,say,4,Three point five is halfway between three and four.,3 < 3.5 < 4,right,
+L128,dev,theme,2,"The striker scores 8 goals, then 5 more. How many goals is that?",You have 8 pens and get 5 more. How many pens do you have?,right,
+L129,dev,answer,4,"1,723","1,458 + 365",wrong,forgotten-carry
+L130,dev,choices,5,0.5 | 5% | 50% | 1/5,1/2,wrong,two-right-choices
+L131,dev,answer,5,0.42,0.7 × 6,wrong,place-value
+L132,dev,question,5,One lap is 3/4 km. A runner does 6 laps. How far is that?,6 × 3/4 km = 4 1/2 km,right,
+L133,dev,step,5,"10% of 80 is 8, so 30% is 3 × 8 = 24.",What is 30% of 80?,right,
+L134,dev,question,3,A garden is 8 m long and 5 m wide. How many metres of fence go all the way around it?,8 × 5 = 40,wrong,story-wrong-operation
+L135,holdout,show,6,−9 > −6,,wrong,wrong-comparison
+L136,dev,say,2,Fifteen take away six leaves nine.,15 − 6 = 9,right,
+L137,dev,step,2,Go up from 58 to 60. That is 2.,What is 83 − 58?,right,
+L138,dev,choices,4,7 r 1 | 7 r 3 | 6 r 1 | 8 r 1,7 r 1,right,
+L139,dev,answer,4,1.25,0.75 + 0.5,right,
+L140,dev,question,4,A class of 28 children goes on a trip at 9 o'clock. Each child's ticket costs $6. How much do the children's tickets cost altogether?,28 × $6 = $168,right,
+L141,dev,choices,3,54 | 56 | 63 | 48,56,right,
+L142,dev,step,3,First split 14 into 10 and 4.,What is 6 × 14?,right,
+L143,dev,step,5,Flip the second fraction and multiply: 2/5 ÷ 3/4 = 2/5 × 3/4 = 3/10.,What is 2/5 ÷ 3/4?,wrong,broken-chain
+L144,dev,show,4,29 ÷ 4 = 7 r 1,,right,
+L145,dev,show,5,1/3 ≈ 0.33,,right,
+L146,dev,show,4,"4,060 = 4,000 + 600",,wrong,place-value
+L147,holdout,question,4,The film starts at 4:20 and ends at 6:05 the same evening. How many minutes long is it?,40 + 60 + 5 = 105,right,
+L148,dev,say,3,"The garden is five metres by three metres, so its area is fifteen metres.",5 m × 3 m = 15 m²,wrong,wrong-unit
+L149,dev,choices,4,3 r 2 | 4 r 2 | 4 r 3,3 r 4,wrong,no-right-choice
+L150,dev,show,2,63 − 28 = 35,,right,
+L151,dev,show,3,2/6 = 1/3,,right,
+L152,dev,answer,4,8 r 2,52 ÷ 6,wrong,wrong-remainder
+L153,dev,say,5,Two and a half times four equals ten.,2 1/2 × 4 = 10,right,
+L154,dev,answer,6,−18,−6 × 3,right,
+L155,dev,choices,5,0.2 | 0.25 | 0.4 | 0.5,1/4,right,
+L156,dev,theme,3,6 horses each eat 4 apples. How many apples is that?,There are 6 bags with 4 marbles in each. How many marbles is that?,right,
+L157,dev,choices,5,3/4 | 0.75 | 7/5 | 4/3,75%,wrong,two-right-choices
+L158,dev,show,6,−7 + 3 = −4,,right,
+L159,dev,show,5,3.4 × 10 = 3.40,,wrong,place-value
+L160,dev,show,6,5 − 2 × 6 = 5 − 12 = −7,,right,
+L161,dev,question,3,A swimming pool is 9 m long and 4 m wide. How many metres is it all the way around the edge?,9 + 4 + 9 + 4 = 26,right,
+L162,holdout,show,4,2/7 + 3/7 = 5/7,,wrong,grade-denominator
+L163,holdout,say,3,Nine rows with six chairs in each row. Count them all up: forty-five chairs.,9 × 6 = 54,wrong,voice-differs
+L164,holdout,choices,3,$12 | $21 | $15 | $18 | $9,$21,right,
+L165,dev,show,3,56 ÷ 7 = 8,,right,
+L166,holdout,say,6,Minus three times minus five gives minus fifteen.,−3 × −5 = 15,wrong,sign-error
+L167,dev,show,2,6 × 5 = 30 + 4 = 34,,wrong,broken-chain
+L168,dev,show,3,9 cm × 4 cm = 36 cm,,wrong,wrong-unit
+L169,dev,show,2,3 − 8 = −5,,wrong,grade-below-zero
+L170,holdout,say,5,Five eighths take away one quarter leaves four quarters.,5/8 − 1/4 = 3/8,wrong,voice-differs
+L171,dev,say,3,Six times nine is fifty-six.,6 × 9 = 54,wrong,voice-differs
+L172,dev,show,4,1 3/4 = 7/4,,right,
+L173,dev,choices,5,3/10 | 1/3 | 3/5 | 3/100,30%,right,
+L174,holdout,show,3,402 − 167 = 402 − 100 − 60 − 7 = 235,,right,
+L175,holdout,hint,4,A quarter of an hour is 15 minutes. How many of those are in 3/4 of an hour?,How many minutes are in 3/4 of an hour?,right,
+L176,dev,question,5,A jacket costs $40. Today it is 25% cheaper. How much do you pay?,75% of $40 = $30,right,
+L177,dev,show,3,6 m × 8 m = 48 m²,,right,
+L178,dev,step,4,"6 × 7 = 42 and 45 − 42 = 4, so the remainder is 4.",What is 45 ÷ 6?,wrong,wrong-difference
+L179,holdout,show,5,4 m² = 400 cm²,,wrong,wrong-conversion
+L180,holdout,step,5,2 1/3 is the same as 7/3.,What is 2 1/3 × 6?,right,
+L181,dev,say,3,"The rectangle is six metres long and four metres wide, so its area is twenty-four square metres.",6 m × 4 m = 24 m²,right,
+L182,dev,show,4,"3 km = 3,000 m",,right,
+L183,holdout,show,2,1/4 + 2/4 = 3/4,,right,
+L184,dev,step,2,Take 7 ones away from 3 ones: 3 − 7 = −4.,What is 53 − 27?,wrong,grade-below-zero
+L185,dev,show,4,"2 km 50 m = 2,500 m",,wrong,wrong-conversion
+L186,dev,show,2,47 + 38 = 75,,wrong,forgotten-carry
+L187,dev,show,4,47 ÷ 6 = 7 r 4,,wrong,wrong-remainder
+L188,dev,hint,4,How many eighths fit into one half? There are 4.,What is 1/2 + 3/8?,right,
+L189,dev,question,5,A game costs $60 and is 20% off. What is the new price?,20% of $60 = $12,wrong,story-missing-step
+L190,dev,answer,3,35 cm,7 cm × 5 cm,wrong,wrong-unit
+L191,dev,show,4,38 ÷ 5 = 6 r 8,,wrong,remainder-too-large
+L192,dev,choices,5,1 1/2 | 3/2 | 2/3 | 1 1/3,1.5,wrong,two-right-choices
+L193,holdout,hint,2,"Double 7 is 14, so 7 + 8 is one less.",What is 7 + 8?,wrong,wrong-direction
+L194,dev,say,3,"Seventeen shared between five friends gives three each, with two left over.",17 ÷ 5 = 3 r 2,wrong,grade-remainder
+L195,holdout,step,2,"30 and 40 make 70, and 8 and 5 make 12.",What is 38 + 45?,wrong,wrong-sum
+L196,dev,show,5,3/4 ÷ 1/2 = 3/4 × 2 = 1 1/2,,right,
+L197,holdout,show,5,5/6 − 1/2 = 5/6 − 2/6 = 1/3,,wrong,wrong-middle-step
+L198,holdout,question,6,A bag weighs 2.4 kg when it is full. The empty bag weighs 0.35 kg. How many kilograms do the things inside weigh?,2.4 + 0.35 = 2.75,wrong,story-wrong-operation
+L199,dev,theme,3,There are 7 nets with 6 footballs in each. How many footballs are there?,There are 7 rows with 5 chairs in each. How many chairs are there?,wrong,theme-number-changed
+L200,dev,choices,3,24 m | 24 m² | 20 m | 20 m²,24 m²,right,
+L201,dev,show,3,3 × 14 = 3 × 10 + 3 × 4 = 30 + 12 = 42,,right,
+L202,dev,question,2,A child has 14 stickers and gives 5 to a friend. How many stickers are left?,14 − 5 = 9,right,
+L203,dev,step,4,"7 × 6 = 48, so write 8 and carry 4.",What is 27 × 6?,wrong,wrong-product
+L204,dev,show,4,1/2 + 1/4 = 2/6 + 1/4 = 3/4,,wrong,wrong-middle-step
+L205,dev,show,5,25% of 80 = 20,,right,
+L206,holdout,answer,5,16,5 + 3 × 2,wrong,order-of-operations
+L207,dev,question,3,A puppy weighs 4 kg. The big dog weighs 5 times as much. How much does the big dog weigh?,4 kg × 5 = 20 kg,right,
+L208,dev,theme,2,A dozen ponies are in the stable. 8 trot outside. How many are still in the stable?,12 cups are on the shelf. 9 are taken down. How many are still on the shelf?,wrong,theme-number-changed
+L209,dev,question,3,A child reads 12 pages every day for 7 days. How many pages is that?,12 × 5 = 60,wrong,story-number-changed
+L210,dev,say,4,One thousand two hundred plus three hundred and six makes one thousand five hundred and six.,"1,200 + 306 = 1,506",right,
+L211,holdout,theme,5,Two and a half litres of icing fill 5 bowls equally. How much icing is in each bowl?,2 1/2 litres of water fill 5 cups equally. How much water is in each cup?,right,
+L212,dev,say,4,"Thirty divided by four is seven, with three left over.",30 ÷ 4 = 7 r 2,wrong,voice-differs
+L213,holdout,question,2,There are 18 cows in the field. There are 7 fewer sheep than cows. How many sheep are there?,18 + 7 = 25,wrong,story-wrong-operation
+L214,dev,show,3,25 ÷ 4 = 6 r 1,,wrong,grade-remainder
+L215,dev,show,3,1/5 + 2/5 = 3/5,,wrong,grade-denominator
+L216,dev,choices,4,"4,506 | 4,056 | 4,560 | 5,406","4,056",right,
+L217,dev,show,3,7 × 8 = 56,,right,
+L218,holdout,step,4,Line up the points and take away: 7.5 − 2.8 = 5.3.,What is 7.5 − 2.8?,wrong,wrong-difference
+L219,dev,question,4,The green team has 24 points. That is 3 times as many as the yellow team has. How many points does the yellow team have?,24 × 3 = 72,wrong,story-wrong-operation
+L220,dev,say,3,"We split twenty-four into three equal groups, and each group gets eight.",24 ÷ 3 = 8,right,
+L221,dev,step,3,First split 18 into 10 and 6.,What is 7 × 18?,wrong,wrong-split
+L222,dev,show,2,5 × 4 = 4 × 5 = 20,,right,
+L223,dev,theme,4,The trail around the paddock is 450 km long. The horse walks it 3 times. How far does it walk?,A path is 450 m long. You walk it 3 times. How far do you walk?,wrong,theme-unit-changed
+L224,dev,step,4,"5 × 9 = 45, and 48 − 45 = 3. The remainder is 3.",What is 48 ÷ 5?,right,
+L225,holdout,question,5,A plank of 4 1/2 m is sawn into pieces that are 3/4 m long. How many pieces are there?,4 1/2 × 3/4 = 3 3/8,wrong,story-wrong-operation
+L226,dev,hint,2,Start at the bigger number and count on 4.,What is 4 + 19?,right,
+L227,dev,theme,5,The cake needs 0.25 kg of sugar and 0.5 kg of butter. How much is that together?,A parcel weighs 0.25 kg and a letter weighs 0.05 kg. How much is that together?,wrong,theme-number-changed
+L228,dev,say,6,We start at two and go down five. That lands us on negative three.,2 − 5 = −3,right,
+L229,dev,answer,5,2/3,5/6 − 1/2,wrong,wrong-difference
+L230,dev,say,3,"Half of eighteen is nine, because nine and nine make eighteen.",18 ÷ 2 = 9,right,
+L231,dev,question,4,53 children are going camping. A tent sleeps 6. How many tents are needed so that everyone has a place?,"53 ÷ 6 = 8 r 5, so 8 tents",wrong,story-wrong-rounding
+L232,dev,theme,3,"The pony trots six laps, and every lap takes 3 minutes. How long does it trot?",A child runs 6 laps. Each lap takes three minutes. How long does the child run?,right,
+L233,holdout,answer,3,1/2,1/8 + 3/8,right,
+L234,holdout,say,6,"The temperature was four degrees below zero and climbed by eleven, so now it is seven degrees.",−4 + 11 = 7,right,
+L235,dev,theme,4,The spaceship has 96 seats in 8 rows. How many seats are in each row?,There are 96 chairs in 6 rows. How many chairs are in each row?,wrong,theme-number-changed
+L236,dev,theme,5,A space helmet costs $80. It is 15% off. What is the new price?,A lamp costs $80. It is 15% off. What is the new price?,right,
+L237,dev,show,6,−3 × −4 = −12,,wrong,sign-error
+L238,holdout,show,2,9 + 9 = 18 ÷ 2 = 9,,wrong,broken-chain
+L239,dev,say,4,Two thousand and forty plus sixty makes two thousand one hundred.,"2,400 + 60 = 2,460",wrong,voice-differs
+L240,holdout,say,5,"Ten percent of eighty is eight, and half of that is four. Put them together and you have twelve.",15% of 80 = 12,right,
+S001,stories,question,2,There are 9 boats in the harbour. 4 more boats arrive. How many boats are there now?,9 + 4,right,
+S002,stories,question,3,There are 5 shelves with 8 books on each shelf. How many books are there altogether?,5 × 8,right,
+S003,stories,question,2,Leo has 15 stickers. He gives away 6. How many stickers are left?,15 − 6,right,
+S004,stories,question,3,28 pencils are shared equally between 4 tables. How many pencils does each table get?,28 ÷ 4,right,
+S005,stories,question,2,There are 12 red cars and 7 blue cars. How many cars are there altogether?,12 + 7,right,
+S006,stories,question,4,A garden is 9 metres long and 4 metres wide. What is its perimeter?,2 × (9 m + 4 m),right,
+S007,stories,question,5,There are 24 shells. 1/4 of them are white. How many shells are white?,1/4 × 24,right,
+S008,stories,question,3,There are 3 bags with 10 marbles in each. Then 5 more marbles are added. How many marbles are there now?,3 × 10 + 5,right,
+S009,stories,question,2,16 ducks are on the pond. 9 fly away. How many ducks are left?,16 − 9,right,
+S010,stories,question,3,There are 4 trays with 6 cakes on each tray. 5 cakes are sold. How many cakes are left?,4 × 6 − 5,right,
+S011,stories,question,3,30 chairs are put into 5 equal rows. How many chairs are in each row?,30 ÷ 5,right,
+S012,stories,question,2,Ana has 8 shells and Ben has 6 shells. How many shells do they have altogether?,8 + 6,right,
+S013,stories,question,3,A box holds 12 eggs. How many eggs do 3 boxes hold?,3 × 12,right,
+S014,stories,question,5,What is 2/5 of 40?,2/5 × 40,right,
+S015,stories,question,4,A ticket costs $7. How much do 6 tickets cost?,6 × $7,right,
+S016,stories,question,2,There were 14 frogs. 6 more joined. How many frogs are there now?,14 + 6,right,
+S017,stories,question,3,There are 18 biscuits. They are packed into bags of 3. How many bags are needed?,18 ÷ 3,right,
+S018,stories,question,4,A sheet is 7 cm by 5 cm. What is its area?,7 cm × 5 cm,right,
+S019,stories,question,2,There are 11 cats and 5 dogs. How many animals are there in total?,11 + 5,right,
+S020,stories,question,3,There are 40 seats. 25 are taken. How many seats are empty?,40 − 25,right,
+S021,stories,question,3,There are 5 shelves with 8 books on each shelf. How many shelves are there?,5 × 8,wrong,question
+S022,stories,question,2,Leo has 15 stickers. He gives away 6. How many stickers did he have at the start?,15 − 6,wrong,question
+S023,stories,question,3,28 pencils are shared equally between 4 tables. How many tables are there?,28 ÷ 4,wrong,question
+S024,stories,question,2,There are 12 red cars and 7 blue cars. How many blue cars are there?,12 + 7,wrong,question
+S025,stories,question,5,There are 24 shells. 1/4 of them are white. How many shells are not white?,1/4 × 24,wrong,question
+S026,stories,question,2,16 ducks are on the pond. 9 fly away. How many ducks flew away?,16 − 9,wrong,question
+S027,stories,question,2,Ana has 8 shells and Ben has 6 shells. How many shells does Ben have?,8 + 6,wrong,question
+S028,stories,question,3,There are 4 trays with 6 cakes on each tray. How many trays are there altogether?,4 × 6,wrong,question
+S029,stories,question,2,There are 11 cats and 5 dogs. How many dogs are there?,11 + 5,wrong,question
+S030,stories,question,2,Sam has 10 pens. He finds 4 pencils. How many pens does he have now?,10 + 4,wrong,question
+S031,stories,question,3,30 chairs are put into 5 equal rows. How many chairs are there altogether?,30 ÷ 5,wrong,question
+S032,stories,question,3,There are 18 biscuits. They are packed into bags of 3. How many biscuits are there?,18 ÷ 3,wrong,question
+S033,stories,question,2,There were 14 frogs. 6 more joined. How many frogs joined?,14 + 6,wrong,question
+S034,stories,question,3,There are 5 shelves with 8 books on each shelf. How many books are there altogether?,5 + 8,wrong,question
+S035,stories,question,4,A garden is 9 metres long and 4 metres wide. What is its perimeter?,9 m × 4 m,wrong,question
+S036,stories,question,2,There are 9 boats and 4 lorries. How many boats are there now?,9 + 4,wrong,question
+S037,stories,question,5,There are 20 children. 2/5 of them walk to school. How many do not walk?,2/5 × 20,wrong,question
+S038,stories,question,3,3 teams have 6 players each. How many teams are there in total?,3 × 6,wrong,question
+S039,stories,question,3,12 oranges are shared equally between 3 friends. How many oranges are there in total?,12 ÷ 3,wrong,question
+S040,stories,question,2,Mia has 7 dolls. Eva has 9 dolls. How many dolls does Eva have?,7 + 9,wrong,question

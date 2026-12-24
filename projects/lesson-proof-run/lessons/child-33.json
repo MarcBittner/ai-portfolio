@@ -1,0 +1,58 @@
+{
+  "id": "child-33",
+  "grade": 4,
+  "skill": "area of rectangles",
+  "blocks": [
+    {
+      "id": "b1",
+      "say": "The stage is six metres long and eight metres wide.",
+      "show": "6 m × 8 m"
+    },
+    {
+      "id": "b2",
+      "say": "Multiply the length by the width. Six times eight is forty-eight.",
+      "show": "6 × 8 = 48"
+    },
+    {
+      "id": "b3",
+      "say": "So the area of the stage is forty-eight square metres.",
+      "show": "6 m × 8 m = 48 m²"
+    }
+  ],
+  "practice": [
+    {
+      "id": "p1",
+      "question": "A stage is 9 metres long and 7 metres wide. What is its area?",
+      "choices": [
+        "16 m²",
+        "63 m²",
+        "32 m²",
+        "72 m²"
+      ],
+      "answer": "63 m²",
+      "calculation": "9 m × 7 m",
+      "hint": "Think of 9 rows of 7 tiles.",
+      "steps": [
+        "9 × 7 = 63",
+        "9 m × 7 m = 63 m²"
+      ]
+    },
+    {
+      "id": "p2",
+      "question": "A stage is 12 metres long and 5 metres wide. What is its area?",
+      "choices": [
+        "60 m²",
+        "55 m²",
+        "17 m²"
+      ],
+      "answer": "60 m²",
+      "calculation": "12 m × 5 m",
+      "hint": "Think of 12 rows of 5 tiles.",
+      "steps": [
+        "12 m × 5 m = 60 m²"
+      ]
+    }
+  ],
+  "child": 33,
+  "theme": "music"
+}

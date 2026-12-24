@@ -1,0 +1,7 @@
+{
+  "theme": "animals",
+  "lines": {
+    "b1.say": "The farmer fills one fifth of a sack, then two fifths of it.",
+    "p1.question": "The red sack weighs 2/5 kg and the blue sack weighs 2/5 kg. What is the total weight?"
+  }
+}

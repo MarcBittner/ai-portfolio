@@ -1,0 +1,81 @@
+{
+  "Comment": "Drafts promotional copy, checks citations, waits for medical review, builds the package",
+  "StartAt": "Draft",
+  "TimeoutSeconds": 1209600,
+  "States": {
+    "Draft": {
+      "Type": "Task",
+      "Resource": "${lambda}:draft-writer:live",
+      "ResultPath": "$.draft",
+      "Next": "CheckCitations",
+      "Retry": [
+        {
+          "ErrorEquals": [
+            "Lambda.ServiceException",
+            "Lambda.TooManyRequestsException"
+          ],
+          "IntervalSeconds": 2,
+          "MaxAttempts": 4,
+          "BackoffRate": 2
+        }
+      ]
+    },
+    "CheckCitations": {
+      "Type": "Task",
+      "Resource": "${lambda}:cite-check:live",
+      "Parameters": {
+        "job.$": "$.job",
+        "draft.$": "$.draft.text_key"
+      },
+      "ResultPath": "$.citations",
+      "Next": "MedicalReview"
+    },
+    "MedicalReview": {
+      "Type": "Task",
+      "Resource": "arn:aws:states:::lambda:invoke.waitForTaskToken",
+      "Parameters": {
+        "FunctionName": "${lambda}:request-approval:live",
+        "Payload": {
+          "token.$": "$$.Task.Token",
+          "job.$": "$.job",
+          "ask": "medical review"
+        }
+      },
+      "ResultPath": "$.review",
+      "Next": "ReviewDecision"
+    },
+    "ReviewDecision": {
+      "Type": "Choice",
+      "Choices": [
+        {
+          "Variable": "$.review.decision",
+          "StringEquals": "approved",
+          "Next": "BuildPackage"
+        }
+      ],
+      "Default": "Draft"
+    },
+    "BuildPackage": {
+      "Type": "Task",
+      "Resource": "${lambda}:render-package",
+      "ResultPath": "$.package",
+      "Next": "Archive"
+    },
+    "Archive": {
+      "Type": "Task",
+      "Resource": "arn:aws:states:::dynamodb:putItem",
+      "Parameters": {
+        "TableName": "${table_name}",
+        "Item": {
+          "job": {
+            "S.$": "$.job"
+          },
+          "manifest": {
+            "S.$": "$.package.manifest_key"
+          }
+        }
+      },
+      "End": true
+    }
+  }
+}

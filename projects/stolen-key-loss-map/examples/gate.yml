@@ -1,0 +1,56 @@
+# Copy to .github/workflows/ in the repository that holds lossmap.toml and the Terraform code.
+#
+# Exit code 1 waits for a person: add required reviewers to the environment "key-changes".
+# An agent that can edit this file can switch the gate off. Put lossmap.toml and .github/ under
+# CODEOWNERS with a required review, and make the job "gate" a required check.
+name: stolen key gate
+on: pull_request
+
+permissions:
+  contents: read
+  id-token: write
+
+jobs:
+  compute:
+    runs-on: ubuntu-latest
+    outputs:
+      code: ${{ steps.check.outputs.code }}
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 0 }
+      - uses: hashicorp/setup-terraform@v3
+        with: { terraform_wrapper: false }
+      # Add the step here that signs in with a role that may only read, and build or download lossmap.
+      - name: Plan the base and the change
+        run: |
+          git worktree add ../base "origin/$GITHUB_BASE_REF"
+          for side in ../base .; do
+            (cd "$side/infra" && terraform init -input=false && terraform plan -input=false -out=tfplan && terraform show -json tfplan > plan.json)
+          done
+      - name: Compare
+        id: check
+        run: |
+          set +e
+          lossmap check --base-file ../base/lossmap.toml --base-plan ../base/infra/plan.json --plan infra/plan.json --json > lossmap.json
+          code=$?
+          echo "code=$code" >> "$GITHUB_OUTPUT"
+          cat lossmap.json
+          test "$code" -lt 2
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: lossmap, path: lossmap.json }
+
+  person:
+    needs: compute
+    if: needs.compute.outputs.code == '1'
+    runs-on: ubuntu-latest
+    environment: key-changes
+    steps:
+      - run: echo "A person agreed."
+
+  gate:
+    needs: [compute, person]
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - run: test "${{ needs.compute.outputs.code }}" = 0 || test "${{ needs.person.result }}" = success

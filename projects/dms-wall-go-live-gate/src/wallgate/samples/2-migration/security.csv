@@ -1,0 +1,22 @@
+object_id,type,parent,name,default_security,entries
+WS-118,workspace,,Solvane wind farm,private,g:ENERGY=full; g:LIBRARY-SERVICE=read
+D-3101,document,WS-118,Turbine supply contract,inherit,
+D-3102,document,WS-118,Grid agreement,inherit,
+D-3103,document,WS-118,Lender term sheet,inherit,
+D-3104,document,WS-118,Permit file,inherit,
+WS-131,workspace,,Brightwater fund two,private,g:FUNDS=full; g:LIBRARY-SERVICE=read
+D-3131,document,WS-131,Partnership agreement,inherit,
+D-3132,document,WS-131,Side letter,inherit,
+D-3133,document,WS-131,Investor list,inherit,
+D-3134,document,WS-131,Fee memo,inherit,
+WS-140,workspace,,Precedents,private,g:ALL-FEE-EARNERS=read; g:KNOWLEDGE=full; g:LIBRARY-SERVICE=read
+D-3140,document,WS-140,Offtake agreement precedent,inherit,
+D-3141,document,WS-140,Subscription agreement,inherit,
+D-3142,document,WS-140,Engagement letter,inherit,
+D-3143,document,WS-140,Option deed,inherit,
+D-3144,document,WS-140,Term sheet library,inherit,
+D-3145,document,WS-140,Clause bank,inherit,
+WS-152,workspace,,Pellworth dispute,private,g:ENERGY=read; u:iquist=full
+D-3152,document,WS-152,Notice of claim,inherit,
+D-3153,document,WS-152,Expert report,inherit,
+D-3154,document,WS-152,Witness list,inherit,

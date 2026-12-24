@@ -1,0 +1,11 @@
+--- a/variables.tf
++++ b/variables.tf
+@@ -33,7 +33,7 @@
+     allowlist        = "allowlist"
+     price            = "price"
+     operations       = "operations"
+-    second-signature = "operations"
++    second-signature = "treasury"
+     admin            = "admin"
+     swap             = "swap"
+     watcher          = "watcher"

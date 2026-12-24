@@ -1,0 +1,27 @@
+id,college,work,needs,hours,due,set by,can move to,risk,owner,not by,not before
+BT-1,Bramwell Tech,Incident: lead the response to taken-over staff accounts,incident lead,24,@1fri,incident,,high,,,
+BT-2,Bramwell Tech,Incident: find out what the intruder read,forensics,26,@1fri,incident,,high,,,
+BT-3,Bramwell Tech,Incident: decide who must be notified and write it down,policy,10,@2wed,law,,high,Imani Reyes,,@1thu
+BT-4,Bramwell Tech,Incident: watch the reset accounts for new sign-ins,monitoring,10,@2fri,incident,,high,,,@1thu
+AF-1,Alder Falls,Yearly written security report to the board,policy,16,@2tue,law,,high,Imani Reyes,,
+AF-2,Alder Falls,Retest of the two critical VPN findings,vulnerabilities,8,@1fri,contract,,high,Mara Jensen,Kofi Adomako,
+AF-3,Alder Falls,Review of outside vendors,risk assessment,20,@3fri,contract,@4fri,medium,Imani Reyes,,
+AF-4,Alder Falls,Monthly scan and sorted findings,vulnerabilities,12,@2fri,contract,@3fri,low,Kofi Adomako,,
+CV-1,Corran Valley,Yearly risk assessment for the student aid audit,risk assessment,30,@2fri,law,,high,Tobias Lind,,
+CV-2,Corran Valley,Send the new campus firewalls' logs to monitoring,monitoring,18,@2wed,contract,@3wed,medium,Kofi Adomako,,
+CV-3,Corran Valley,Access policy ready for signature,policy,12,@3fri,contract,@4wed,low,Tobias Lind,,
+DM-1,Duskmoor,Answers for the cyber insurance renewal,risk assessment,14,@1fri,law,,high,Tobias Lind,,
+DM-2,Duskmoor,Penetration test: agree scope with the tester,risk assessment,14,@2fri,contract,@4fri,medium,Grace Whitlock,,
+DM-3,Duskmoor,Monthly scan and sorted findings,vulnerabilities,14,@1thu,contract,,medium,Dev Pillai,,
+EH-1,Elmhollow,Incident response exercise with the cabinet,incident lead,22,@2thu,contract,@4thu,medium,Grace Whitlock,,
+EH-2,Elmhollow,Retest of the payroll server findings,vulnerabilities,10,@2fri,contract,@3fri,high,Mara Jensen,,
+EH-3,Elmhollow,Security plan for next year,policy,16,@4fri,contract,,medium,Grace Whitlock,,
+FW-1,Fenwater,First month review of accounts and controls,policy,24,@2fri,contract,@3wed,medium,Imani Reyes,,
+FW-2,Fenwater,Connect sign-in logs to monitoring,monitoring,20,@2wed,contract,@3fri,medium,Dev Pillai,,
+US-1,Alder Falls,Incident playbook all colleges can share,policy,14,@3fri,us,@4fri,low,Grace Whitlock,,
+BT-5,Bramwell Tech,Close the gaps the incident showed in sign-in alerts,monitoring,24,@3thu,contract,@4thu,medium,Kofi Adomako,,@2wed
+CV-4,Corran Valley,Monthly scan and sorted findings,vulnerabilities,14,@4wed,contract,,low,Kofi Adomako,,@3mon
+EH-4,Elmhollow,Penetration test: sort findings and name who fixes them,vulnerabilities,22,@3fri,contract,@4fri,medium,Mara Jensen,,@2thu
+EH-5,Elmhollow,Retest of the penetration test fixes,vulnerabilities,16,@4fri,contract,,medium,Mara Jensen,,@4mon
+FW-3,Fenwater,Monthly scan and sorted findings,vulnerabilities,18,@3fri,contract,@4fri,low,Dev Pillai,,@2mon
+DM-4,Duskmoor,Add the new library servers to monitoring,monitoring,20,@4thu,contract,,low,Dev Pillai,,@3mon

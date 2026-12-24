@@ -1,0 +1,177 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Site failover and firewall desk</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font:15px/1.45 system-ui,sans-serif;background:#f4f6f8;color:#17212b}
+header{background:#10243a;color:#fff;padding:14px 20px}
+h1{margin:0;font-size:20px} header p{margin:4px 0 0;color:#c4d4e6}
+nav{display:flex;flex-wrap:wrap;gap:6px;padding:10px 20px 0}
+main{padding:12px 20px 40px;max-width:1280px;margin:auto}
+h2{font-size:16px;margin:0 0 8px}
+button,select{font:inherit;padding:7px 12px;border:1px solid #9aacc0;border-radius:6px;background:#fff;color:inherit;max-width:100%}
+button{cursor:pointer}
+button.on,button.go{background:#1d5fa8;border-color:#1d5fa8;color:#fff}
+.card{background:#fff;border:1px solid #d9e0e8;border-radius:10px;padding:14px;margin-bottom:12px;min-width:0}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.sites{display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:12px}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%}
+th,td{text-align:left;padding:5px 8px;border-bottom:1px solid #e6ebf1;vertical-align:top}
+.tag{display:inline-block;border-radius:20px;padding:0 9px;font-size:13px;font-weight:600}
+.ok{background:#d9f2e0;color:#126b31}.degraded,.medium{background:#fff0cc;color:#7a5300}
+.down,.high{background:#fbdcdc;color:#97141c}.low{background:#e6ebf1;color:#43556a}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#0f1b29;color:#dbe7f4;padding:12px;border-radius:8px;font-size:13px}
+svg{display:block;width:100%;height:auto;max-height:330px}
+svg text.lbl{paint-order:stroke;stroke:#fff;stroke-width:4px}
+label{display:inline-flex;gap:6px;align-items:flex-start}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<header>
+<h1>Site failover and firewall desk</h1>
+<p>Office, fulfillment centers and cloud: what stays up when a circuit, carrier or firewall fails, and which firewall rule exposes card data. All data is invented.</p>
+</header>
+<nav>
+<button data-tab="outage" class="on">Outage drill</button>
+<button data-tab="fw">Firewall and PCI check</button>
+<button data-tab="chg">Change plan</button>
+</nav>
+<main>
+<section id="outage">
+<div class="card">
+<h2>Break something</h2>
+<div class="row">
+<button class="go" data-quick="carrier:Metrocable">Cut carrier Metrocable</button>
+<button data-quick="circuit:east-fib">Cut East fiber</button>
+<button data-quick="edge:west-edge-1">Fail West edge firewall</button>
+<select id="failure" aria-label="Another failure"></select>
+<button id="restore">Restore all</button>
+</div>
+<p id="failed"></p>
+<svg id="map" viewBox="0 0 800 330" role="img" aria-label="Network diagram"></svg>
+</div>
+<div class="sites" id="sites"></div>
+<div class="card"><h2>What to do now</h2><ol id="steps"></ol></div>
+<div class="card">
+<h2>Single points of failure</h2>
+<p>Each circuit, carrier and firewall is failed on its own. Tick a fix and the list is worked out again.</p>
+<div id="fixes"></div>
+<div class="scroll"><table><thead><tr><th>If this fails</th><th>Sites offline</th><th>Short of bandwidth</th></tr></thead><tbody id="risks"></tbody></table></div>
+</div>
+</section>
+<section id="fw" hidden>
+<div class="card">
+<div class="row"><button id="asis" class="on">Rules as they are</button><button id="fixed">With proposed change</button></div>
+<h2 style="margin-top:12px">What the business requires</h2>
+<div class="scroll"><table><tbody id="checks"></tbody></table></div>
+</div>
+<div class="card"><h2>Findings</h2><div class="scroll"><table><tbody id="findings"></tbody></table></div></div>
+<div class="card">
+<h2>Test a connection</h2>
+<div class="row">From <select id="src"></select> to <select id="dst"></select> on <select id="port"></select><button class="go" id="test">Test</button></div>
+<p id="answer"></p>
+</div>
+<div class="card"><h2>Rules, first match wins</h2><div class="scroll"><table><thead><tr><th>#</th><th>Name</th><th>From</th><th>To</th><th>Port</th><th>Action</th><th>Log</th></tr></thead><tbody id="rules"></tbody></table></div></div>
+<div class="card"><h2>Change to apply, and how to undo it</h2><pre id="diff"></pre></div>
+</section>
+<section id="chg" hidden>
+<div class="card">
+<h2>What will you take out of service?</h2>
+<div class="row"><select id="target" aria-label="Maintenance target"></select><button class="go" id="plan">Write the plan</button></div>
+<p id="verdict"></p>
+<pre id="runbook" hidden></pre>
+</div>
+</section>
+</main>
+<script>
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const tag = (cls, text) => `<span class="tag ${cls}">${esc(text)}</span>`;
+let failed = [], fixes = [], isFixed = false;
+const query = () => [...failed.map(f => ['fail', f]), ...fixes.map(f => ['fix', f])];
+async function get(path, params = []) {
+  const r = await fetch(path + '?' + new URLSearchParams(params));
+  if (!r.ok) throw new Error('request failed: ' + r.status);
+  return r.json();
+}
+async function options() {
+  const o = await get('/api/options', fixes.map(f => ['fix', f]));
+  const opts = map => Object.entries(map).map(([v, t]) => `<option value="${esc(v)}">${esc(t)}</option>`).join('');
+  $('failure').innerHTML = '<option value="">Another failure…</option>' + opts(o.failures);
+  const target = $('target').value;
+  $('target').innerHTML = opts(o.failures);
+  $('target').value = o.failures[target] ? target : 'edge:west-edge-1';
+  if (!$('src').options.length) {
+    $('src').innerHTML = $('dst').innerHTML = opts(o.zones);
+    $('port').innerHTML = opts(o.ports);
+    $('src').value = 'guest'; $('dst').value = 'carddata'; $('port').value = '443';
+    $('fixes').innerHTML = Object.entries(o.fixes).map(([v, t]) =>
+      `<p><label><input type="checkbox" value="${v}"> ${esc(t)}</label></p>`).join('');
+    $('fixes').onchange = async () => {
+      fixes = [...$('fixes').querySelectorAll('input:checked')].map(i => i.value);
+      await options(); await network();
+    };
+  }
+}
+function draw(sites) {
+  const colour = s => !s.active ? '#c0262d' : s.services.some(x => x.state !== 'ok') ? '#d08a00' : '#1f8a45';
+  let out = '<rect x="300" y="10" width="200" height="54" rx="10" fill="#10243a"/><text x="400" y="34" fill="#fff" text-anchor="middle" font-size="16">Cloud (GCP)</text><text x="400" y="52" fill="#c4d4e6" text-anchor="middle" font-size="12">payments, phones, warehouse</text>';
+  sites.forEach((s, i) => {
+    const x = 100 + i * 200;
+    s.circuits.forEach((c, j) => {
+      const off = j ? 40 : -40, active = c.id === s.active;
+      out += `<path d="M${x + off / 2} 230 Q ${x + off} 150 ${400 + (i - 1.5) * 40 + off / 8} 64" fill="none" stroke="${c.up ? (active ? '#1f8a45' : '#8b9bad') : '#c0262d'}" stroke-width="${active ? 4 : 2}" ${c.up ? '' : 'stroke-dasharray="7 6"'}/>`;
+      out += `<text class="lbl" x="${x + off}" y="${j ? 190 : 208}" font-size="13" text-anchor="middle" fill="${c.up ? '#43556a' : '#c0262d'}">${esc(c.id)}${c.up ? '' : ' ✕'}</text>`;
+    });
+    out += `<rect x="${x - 92}" y="230" width="184" height="66" rx="10" fill="#fff" stroke="${colour(s)}" stroke-width="3"/><text x="${x}" y="256" text-anchor="middle" font-size="15" font-weight="600">${esc(s.name)}</text><text x="${x}" y="278" text-anchor="middle" font-size="13" fill="${colour(s)}">${s.active ? 'on ' + esc(s.active) + ', ' + s.load + '% full' : 'OFFLINE'}</text>`;
+  });
+  $('map').innerHTML = out;
+}
+async function network() {
+  const n = await get('/api/network', query());
+  draw(n.sites);
+  $('failed').innerHTML = failed.length ? 'Failed now: ' + failed.map(f => tag('down', f.replace(':', ' '))).join(' ') : tag('ok', 'Normal day');
+  $('sites').innerHTML = n.sites.map(s => `<div class="card"><h2>${esc(s.name)}</h2><div class="scroll"><table>${
+    s.services.map(x => `<tr><td>${esc(x.name)}</td><td>${x.got}/${x.need} Mbps</td><td>${tag(x.state, x.state === 'degraded' ? 'slow' : x.state)}</td></tr>`).join('')
+  }</table></div></div>`).join('');
+  $('steps').innerHTML = (n.steps.length ? n.steps : ['Nothing has failed. Press a button above.']).map(s => `<li>${esc(s)}</li>`).join('');
+  $('risks').innerHTML = n.risks.map(r => `<tr><td>${esc(r.label)}</td><td>${r.offline.length ? tag('down', r.offline.join(', ')) : 'none'}</td><td>${r.short.map(esc).join('<br>') || 'none'}</td></tr>`).join('');
+}
+async function firewall() {
+  const f = await get('/api/firewall', [['fixed', isFixed]]);
+  $('asis').classList.toggle('on', !isFixed); $('fixed').classList.toggle('on', isFixed);
+  $('checks').innerHTML = f.checks.map(c => `<tr><td>${tag(c.passes ? 'ok' : 'down', c.passes ? 'pass' : 'fail')}</td><td>${esc(c.text)}</td><td>${esc(c.rule || '')}</td></tr>`).join('');
+  $('findings').innerHTML = f.findings.map(x => `<tr><td>${tag(x.severity, x.severity)}</td><td>${esc(x.text)}</td></tr>`).join('') || '<tr><td>No findings.</td></tr>';
+  $('rules').innerHTML = f.rules.map((r, i) => `<tr><td>${i + 1}</td><td>${esc(r.name)}</td><td>${r.src}</td><td>${r.dst}</td><td>${r.port}</td><td>${tag(r.action === 'allow' ? 'ok' : 'low', r.action)}</td><td>${r.log ? 'yes' : 'no'}</td></tr>`).join('');
+  $('diff').textContent = 'APPLY\n' + f.change.apply.join('\n') + '\n\nROLL BACK\n' + f.change.rollback.join('\n');
+  $('answer').textContent = '';
+}
+document.querySelectorAll('nav button').forEach(b => b.onclick = () => {
+  document.querySelectorAll('nav button').forEach(o => o.classList.toggle('on', o === b));
+  ['outage', 'fw', 'chg'].forEach(id => $(id).hidden = id !== b.dataset.tab);
+});
+const fail = f => { if (!failed.includes(f)) failed.push(f); network(); };
+document.querySelectorAll('[data-quick]').forEach(b => b.onclick = () => fail(b.dataset.quick));
+$('failure').onchange = e => { if (e.target.value) fail(e.target.value); e.target.value = ''; };
+$('restore').onclick = () => { failed = []; network(); };
+$('asis').onclick = () => { isFixed = false; firewall(); };
+$('fixed').onclick = () => { isFixed = true; firewall(); };
+$('test').onclick = async () => {
+  const r = await get('/api/firewall/test', [['src', $('src').value], ['dst', $('dst').value], ['port', $('port').value], ['fixed', isFixed]]);
+  $('answer').innerHTML = tag(r.action === 'allow' ? 'ok' : 'down', r.action === 'allow' ? 'Allowed' : 'Blocked') + ' by rule ' + esc(r.rule || 'none');
+};
+$('plan').onclick = async () => {
+  const p = await get('/api/change', [['target', $('target').value], ...fixes.map(f => ['fix', f])]);
+  const cls = p.offline.length ? 'down' : p.short.length ? 'medium' : 'ok';
+  $('verdict').innerHTML = tag(cls, p.verdict) + ' ' + esc(p.label);
+  $('runbook').textContent = p.runbook; $('runbook').hidden = false;
+};
+options().then(() => { network(); firewall(); });
+</script>
+</body>
+</html>

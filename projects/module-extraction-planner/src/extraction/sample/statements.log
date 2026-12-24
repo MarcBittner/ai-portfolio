@@ -1,0 +1,345 @@
+2026-02-23 08:12:37.004 UTC [2205] LOG:  execute a54: SELECT "notifications".* FROM "notifications" WHERE "notifications"."sent_at" IS NULL LIMIT $1 /*application:Core,job:DeliverNotificationJob,pack:notifications,request_id:1cbd6274*/
+2026-02-23 08:12:37.008 UTC [2205] LOG:  execute a30: SELECT "policies"."id", "policies"."number" FROM "policies" WHERE "policies"."id" = $1 LIMIT $2 /*application:Core,job:DeliverNotificationJob,pack:notifications,request_id:1cbd6274*/
+2026-02-23 08:12:37.016 UTC [2205] LOG:  execute a7: INSERT INTO "delivery_attempts" ("notification_id", "channel", "result") VALUES ($1, $2, $3) /*application:Core,job:DeliverNotificationJob,pack:notifications,request_id:1cbd6274*/
+2026-02-23 08:12:37.024 UTC [2205] LOG:  execute a41: UPDATE "notifications" SET "sent_at" = $1 WHERE "notifications"."id" = $2 /*application:Core,job:DeliverNotificationJob,pack:notifications,request_id:1cbd6274*/
+2026-02-23 09:52:32.280 UTC [2206] LOG:  execute a19: SELECT "policy_terms".* FROM "policy_terms" WHERE "policy_terms"."ends_on" < $1 /*application:Core,job:RenewalJob,pack:policies,request_id:9f2c978b*/
+2026-02-23 09:52:32.294 UTC [2206] LOG:  statement: BEGIN
+2026-02-23 09:52:32.303 UTC [2206] LOG:  execute a59: INSERT INTO "policy_terms" ("policy_id", "starts_on", "ends_on", "premium_cents") VALUES ($1, $2, $3, $4) RETURNING "id" /*application:Core,job:RenewalJob,pack:policies,request_id:9f2c978b*/
+2026-02-23 09:52:32.313 UTC [2206] LOG:  execute a51: INSERT INTO "invoices" ("policy_id", "amount_cents", "due_on") VALUES ($1, $2, $3) RETURNING "id" /*application:Core,job:RenewalJob,pack:policies,request_id:9f2c978b*/
+2026-02-23 09:52:32.317 UTC [2206] LOG:  execute a5: INSERT INTO "documents" ("policy_id", "template_id", "state") VALUES ($1, $2, $3) RETURNING "id" /*application:Core,job:RenewalJob,pack:policies,request_id:9f2c978b*/
+2026-02-23 09:52:32.318 UTC [2206] LOG:  statement: COMMIT
+2026-02-23 11:26:50.552 UTC [2203] LOG:  execute a12: SELECT "inspections".* FROM "inspections" WHERE "inspections"."id" = $1 LIMIT $2 /*application:Core,controller:inspections,action:update,pack:underwriting,request_id:9b72ccad*/
+2026-02-23 11:26:50.565 UTC [2203] LOG:  execute a47: SELECT "customers"."id", "customers"."mailing_address" FROM "customers" WHERE "customers"."id" = $1 LIMIT $2 /*application:Core,controller:inspections,action:update,pack:underwriting,request_id:9b72ccad*/
+2026-02-23 11:26:50.573 UTC [2203] LOG:  statement: BEGIN
+2026-02-23 11:26:50.575 UTC [2203] LOG:  execute a54: UPDATE "inspections" SET "roof_age" = $1, "completed_at" = $2 WHERE "inspections"."id" = $3 /*application:Core,controller:inspections,action:update,pack:underwriting,request_id:9b72ccad*/
+2026-02-23 11:26:50.587 UTC [2203] LOG:  execute a27: INSERT INTO "risk_scores" ("inspection_id", "wind", "flood") VALUES ($1, $2, $3) /*application:Core,controller:inspections,action:update,pack:underwriting,request_id:9b72ccad*/
+2026-02-23 11:26:50.591 UTC [2203] LOG:  statement: COMMIT
+2026-02-23 12:58:33.826 UTC [2201] LOG:  execute a34: SELECT "invoices".* FROM "invoices" WHERE "invoices"."id" = $1 LIMIT $2 /*application:Core,controller:payments,action:create,pack:billing,request_id:6b0910c6*/
+2026-02-23 12:58:33.830 UTC [2201] LOG:  statement: BEGIN
+2026-02-23 12:58:33.834 UTC [2201] LOG:  execute a29: INSERT INTO "payments" ("invoice_id", "amount_cents", "processor_ref", "created_at") VALUES ($1, $2, $3, $4) RETURNING "id" /*application:Core,controller:payments,action:create,pack:billing,request_id:6b0910c6*/
+2026-02-23 12:58:33.847 UTC [2201] LOG:  execute a52: INSERT INTO "ledger_entries" ("payment_id", "account", "amount_cents") VALUES ($1, $2, $3) /*application:Core,controller:payments,action:create,pack:billing,request_id:6b0910c6*/
+2026-02-23 12:58:33.859 UTC [2201] LOG:  execute a13: UPDATE "invoices" SET "paid_at" = $1 WHERE "invoices"."id" = $2 /*application:Core,controller:payments,action:create,pack:billing,request_id:6b0910c6*/
+2026-02-23 12:58:33.862 UTC [2201] LOG:  execute a11: UPDATE "policies" SET "paid_through" = "paid_through" + INTERVAL '1 month', "status" = $1 WHERE "policies"."id" = $2 /*application:Core,controller:payments,action:create,pack:billing,request_id:6b0910c6*/
+2026-02-23 12:58:33.867 UTC [2201] LOG:  statement: COMMIT
+2026-02-23 14:28:18.103 UTC [2202] LOG:  execute a22: SELECT "policies".* FROM "policies" WHERE "policies"."id" = $1 LIMIT $2 /*application:Core,controller:cancellations,action:create,pack:policies,request_id:2c3c086e*/
+2026-02-23 14:28:18.106 UTC [2202] LOG:  statement: BEGIN
+2026-02-23 14:28:18.119 UTC [2202] LOG:  execute a16: UPDATE "policies" SET "status" = $1, "cancelled_on" = $2 WHERE "policies"."id" = $3 /*application:Core,controller:cancellations,action:create,pack:policies,request_id:2c3c086e*/
+2026-02-23 14:28:18.120 UTC [2202] LOG:  execute a16: INSERT INTO "ledger_entries" ("policy_id", "account", "amount_cents") VALUES ($1, $2, $3) /*application:Core,controller:cancellations,action:create,pack:policies,request_id:2c3c086e*/
+2026-02-23 14:28:18.123 UTC [2202] LOG:  statement: COMMIT
+2026-02-23 16:00:23.370 UTC [2204] LOG:  execute a44: SELECT "invoices"."id", "invoices"."due_on", "policies"."number", "policies"."status" FROM "invoices" INNER JOIN "policies" ON "policies"."id" = "invoices"."policy_id" WHERE "invoices"."paid_at" IS NULL ORDER BY "invoices"."due_on" ASC LIMIT $1 /*application:Core,controller:invoices,action:index,pack:billing,request_id:3686ee1e*/
+2026-02-23 17:42:14.641 UTC [2208] LOG:  execute a33: SELECT "policies".* FROM "policies" WHERE "policies"."id" = $1 LIMIT $2 /*application:Core,controller:policies,action:show,pack:policies,request_id:4f97e1a2*/
+2026-02-23 17:42:14.645 UTC [2208] LOG:  execute a3: SELECT "policy_terms".* FROM "policy_terms" WHERE "policy_terms"."policy_id" = $1 /*application:Core,controller:policies,action:show,pack:policies,request_id:4f97e1a2*/
+2026-02-23 17:42:14.658 UTC [2208] LOG:  execute a41: SELECT "invoices"."id", "invoices"."due_on", "invoices"."paid_at" FROM "invoices" WHERE "invoices"."policy_id" = $1 /*application:Core,controller:policies,action:show,pack:policies,request_id:4f97e1a2*/
+2026-02-23 17:42:14.671 UTC [2208] LOG:  execute a26: SELECT "documents"."id", "documents"."state", "documents"."file_key" FROM "documents" WHERE "documents"."policy_id" = $1 /*application:Core,controller:policies,action:show,pack:policies,request_id:4f97e1a2*/
+2026-02-23 19:23:14.912 UTC [2201] LOG:  execute a42: SELECT "claims".* FROM "claims" WHERE "claims"."state" = $1 ORDER BY "claims"."loss_on" DESC LIMIT $2 /*application:Core,controller:claims,action:index,pack:claims,request_id:d34cbc3a*/
+2026-02-23 19:23:14.926 UTC [2201] LOG:  execute a11: SELECT "policies"."id", "policies"."number", "policies"."status" FROM "policies" WHERE "policies"."id" = $1 LIMIT $2 /*application:Core,controller:claims,action:index,pack:claims,request_id:d34cbc3a*/
+2026-02-23 19:23:14.931 UTC [2201] LOG:  execute a49: SELECT "policies"."id", "policies"."number", "policies"."status" FROM "policies" WHERE "policies"."id" = $1 LIMIT $2 /*application:Core,controller:claims,action:index,pack:claims,request_id:d34cbc3a*/
+2026-02-23 19:23:14.944 UTC [2201] LOG:  execute a2: SELECT "policies"."id", "policies"."number", "policies"."status" FROM "policies" WHERE "policies"."id" = $1 LIMIT $2 /*application:Core,controller:claims,action:index,pack:claims,request_id:d34cbc3a*/
+2026-02-23 19:23:14.949 UTC [2201] LOG:  execute a24: SELECT "policies"."id", "policies"."number", "policies"."status" FROM "policies" WHERE "policies"."id" = $1 LIMIT $2 /*application:Core,controller:claims,action:index,pack:claims,request_id:d34cbc3a*/
+2026-02-23 19:23:14.956 UTC [2201] LOG:  execute a42: SELECT "policies"."id", "policies"."number", "policies"."status" FROM "policies" WHERE "policies"."id" = $1 LIMIT $2 /*application:Core,controller:claims,action:index,pack:claims,request_id:d34cbc3a*/
+2026-02-23 19:23:14.967 UTC [2201] LOG:  execute a50: SELECT "policies"."id", "policies"."number", "policies"."status" FROM "policies" WHERE "policies"."id" = $1 LIMIT $2 /*application:Core,controller:claims,action:index,pack:claims,request_id:d34cbc3a*/
+2026-02-23 19:23:14.974 UTC [2201] LOG:  execute a21: SELECT "policies"."id", "policies"."number", "policies"."status" FROM "policies" WHERE "policies"."id" = $1 LIMIT $2 /*application:Core,controller:claims,action:index,pack:claims,request_id:d34cbc3a*/
+2026-02-23 20:54:46.195 UTC [2201] LOG:  statement: BEGIN
+2026-02-23 20:54:46.205 UTC [2201] LOG:  execute a34: SELECT "quotes".* FROM "quotes" WHERE "quotes"."id" = $1 LIMIT $2 FOR UPDATE /*application:Core,controller:quotes,action:bind,pack:quoting,request_id:8853c445*/
+2026-02-23 20:54:46.210 UTC [2201] LOG:  execute a38: INSERT INTO "customers" ("full_name", "email", "mailing_address") VALUES ($1, $2, $3) RETURNING "id" /*application:Core,controller:quotes,action:bind,pack:quoting,request_id:8853c445*/
+2026-02-23 20:54:46.218 UTC [2201] LOG:  execute a17: INSERT INTO "policies" ("customer_id", "number", "status", "paid_through") VALUES ($1, $2, $3, $4) RETURNING "id" /*application:Core,controller:quotes,action:bind,pack:quoting,request_id:8853c445*/
+2026-02-23 20:54:46.229 UTC [2201] LOG:  execute a46: INSERT INTO "policy_terms" ("policy_id", "starts_on", "ends_on", "premium_cents") VALUES ($1, $2, $3, $4) RETURNING "id" /*application:Core,controller:quotes,action:bind,pack:quoting,request_id:8853c445*/
+2026-02-23 20:54:46.238 UTC [2201] LOG:  execute a2: UPDATE "quotes" SET "bound_at" = $1 WHERE "quotes"."id" = $2 /*application:Core,controller:quotes,action:bind,pack:quoting,request_id:8853c445*/
+2026-02-23 20:54:46.247 UTC [2201] LOG:  statement: COMMIT
+2026-02-23 22:24:55.460 UTC [2201] LOG:  execute a19: SELECT "documents".* FROM "documents" WHERE "documents"."state" = $1 LIMIT $2 /*application:Core,job:RenderDocumentJob,pack:documents,request_id:93889bb3*/
+2026-02-23 22:24:55.472 UTC [2201] LOG:  execute a49: SELECT "document_templates".* FROM "document_templates" WHERE "document_templates"."id" = $1 LIMIT $2 /*application:Core,job:RenderDocumentJob,pack:documents,request_id:93889bb3*/
+2026-02-23 22:24:55.474 UTC [2201] LOG:  execute a3: SELECT "policies"."id", "policies"."number", "policies"."paid_through" FROM "policies" WHERE "policies"."id" = $1 LIMIT $2 /*application:Core,job:RenderDocumentJob,pack:documents,request_id:93889bb3*/
+2026-02-23 22:24:55.484 UTC [2201] LOG:  execute a33: UPDATE "documents" SET "state" = $1, "file_key" = $2 WHERE "documents"."id" = $3 /*application:Core,job:RenderDocumentJob,pack:documents,request_id:93889bb3*/
+2026-02-24 00:06:17.728 UTC [2201] LOG:  statement: BEGIN
+2026-02-24 00:06:17.733 UTC [2201] LOG:  execute a8: SELECT "quotes".* FROM "quotes" WHERE "quotes"."id" = $1 LIMIT $2 FOR UPDATE /*application:Core,controller:quotes,action:bind,pack:quoting,request_id:4e2ba9a3*/
+2026-02-24 00:06:17.736 UTC [2201] LOG:  execute a50: INSERT INTO "customers" ("full_name", "email", "mailing_address") VALUES ($1, $2, $3) RETURNING "id" /*application:Core,controller:quotes,action:bind,pack:quoting,request_id:4e2ba9a3*/
+2026-02-24 00:06:17.739 UTC [2201] LOG:  execute a38: INSERT INTO "policies" ("customer_id", "number", "status", "paid_through") VALUES ($1, $2, $3, $4) RETURNING "id" /*application:Core,controller:quotes,action:bind,pack:quoting,request_id:4e2ba9a3*/
+2026-02-24 00:06:17.749 UTC [2201] LOG:  execute a2: INSERT INTO "policy_terms" ("policy_id", "starts_on", "ends_on", "premium_cents") VALUES ($1, $2, $3, $4) RETURNING "id" /*application:Core,controller:quotes,action:bind,pack:quoting,request_id:4e2ba9a3*/
+2026-02-24 00:06:17.750 UTC [2201] LOG:  execute a54: UPDATE "quotes" SET "bound_at" = $1 WHERE "quotes"."id" = $2 /*application:Core,controller:quotes,action:bind,pack:quoting,request_id:4e2ba9a3*/
+2026-02-24 00:06:17.762 UTC [2201] LOG:  statement: COMMIT
+2026-02-24 01:38:15.009 UTC [2204] LOG:  statement: BEGIN
+2026-02-24 01:38:15.016 UTC [2204] LOG:  execute a31: SELECT "quotes".* FROM "quotes" WHERE "quotes"."id" = $1 LIMIT $2 FOR UPDATE /*application:Core,controller:quotes,action:bind,pack:quoting,request_id:561eb59e*/
+2026-02-24 01:38:15.017 UTC [2204] LOG:  execute a44: INSERT INTO "customers" ("full_name", "email", "mailing_address") VALUES ($1, $2, $3) RETURNING "id" /*application:Core,controller:quotes,action:bind,pack:quoting,request_id:561eb59e*/
+2026-02-24 01:38:15.029 UTC [2204] LOG:  execute a12: INSERT INTO "policies" ("customer_id", "number", "status", "paid_through") VALUES ($1, $2, $3, $4) RETURNING "id" /*application:Core,controller:quotes,action:bind,pack:quoting,request_id:561eb59e*/
+2026-02-24 01:38:15.034 UTC [2204] LOG:  execute a2: INSERT INTO "policy_terms" ("policy_id", "starts_on", "ends_on", "premium_cents") VALUES ($1, $2, $3, $4) RETURNING "id" /*application:Core,controller:quotes,action:bind,pack:quoting,request_id:561eb59e*/
+2026-02-24 01:38:15.042 UTC [2204] LOG:  execute a7: UPDATE "quotes" SET "bound_at" = $1 WHERE "quotes"."id" = $2 /*application:Core,controller:quotes,action:bind,pack:quoting,request_id:561eb59e*/
+2026-02-24 01:38:15.046 UTC [2204] LOG:  statement: COMMIT
+2026-02-24 03:15:14.284 UTC [2208] LOG:  execute a31: SELECT "notifications".* FROM "notifications" WHERE "notifications"."sent_at" IS NULL LIMIT $1 /*application:Core,job:DeliverNotificationJob,pack:notifications,request_id:43b6021f*/
+2026-02-24 03:15:14.288 UTC [2208] LOG:  execute a29: SELECT "policies"."id", "policies"."number" FROM "policies" WHERE "policies"."id" = $1 LIMIT $2 /*application:Core,job:DeliverNotificationJob,pack:notifications,request_id:43b6021f*/
+2026-02-24 03:15:14.298 UTC [2208] LOG:  execute a51: INSERT INTO "delivery_attempts" ("notification_id", "channel", "result") VALUES ($1, $2, $3) /*application:Core,job:DeliverNotificationJob,pack:notifications,request_id:43b6021f*/
+2026-02-24 03:15:14.305 UTC [2208] LOG:  execute a22: UPDATE "notifications" SET "sent_at" = $1 WHERE "notifications"."id" = $2 /*application:Core,job:DeliverNotificationJob,pack:notifications,request_id:43b6021f*/
+2026-02-24 04:52:38.557 UTC [2208] LOG:  execute a54: SELECT "invoices".* FROM "invoices" WHERE "invoices"."id" = $1 LIMIT $2 /*application:Core,controller:payments,action:create,pack:billing,request_id:ee9dab1f*/
+2026-02-24 04:52:38.571 UTC [2208] LOG:  statement: BEGIN
+2026-02-24 04:52:38.579 UTC [2208] LOG:  execute a2: INSERT INTO "payments" ("invoice_id", "amount_cents", "processor_ref", "created_at") VALUES ($1, $2, $3, $4) RETURNING "id" /*application:Core,controller:payments,action:create,pack:billing,request_id:ee9dab1f*/
+2026-02-24 04:52:38.583 UTC [2208] LOG:  execute a28: INSERT INTO "ledger_entries" ("payment_id", "account", "amount_cents") VALUES ($1, $2, $3) /*application:Core,controller:payments,action:create,pack:billing,request_id:ee9dab1f*/
+2026-02-24 04:52:38.597 UTC [2208] LOG:  execute a24: UPDATE "invoices" SET "paid_at" = $1 WHERE "invoices"."id" = $2 /*application:Core,controller:payments,action:create,pack:billing,request_id:ee9dab1f*/
+2026-02-24 04:52:38.608 UTC [2208] LOG:  execute a45: UPDATE "policies" SET "paid_through" = "paid_through" + INTERVAL '1 month', "status" = $1 WHERE "policies"."id" = $2 /*application:Core,controller:payments,action:create,pack:billing,request_id:ee9dab1f*/
+2026-02-24 04:52:38.611 UTC [2208] LOG:  statement: COMMIT
+2026-02-24 06:25:14.827 UTC [2207] LOG:  execute a50: SELECT "inspections".* FROM "inspections" WHERE "inspections"."id" = $1 LIMIT $2 /*application:Core,controller:inspections,action:update,pack:underwriting,request_id:0d7103dd*/
+2026-02-24 06:25:14.831 UTC [2207] LOG:  execute a38: SELECT "customers"."id", "customers"."mailing_address" FROM "customers" WHERE "customers"."id" = $1 LIMIT $2 /*application:Core,controller:inspections,action:update,pack:underwriting,request_id:0d7103dd*/
+2026-02-24 06:25:14.832 UTC [2207] LOG:  statement: BEGIN
+2026-02-24 06:25:14.833 UTC [2207] LOG:  execute a41: UPDATE "inspections" SET "roof_age" = $1, "completed_at" = $2 WHERE "inspections"."id" = $3 /*application:Core,controller:inspections,action:update,pack:underwriting,request_id:0d7103dd*/
+2026-02-24 06:25:14.836 UTC [2207] LOG:  execute a58: INSERT INTO "risk_scores" ("inspection_id", "wind", "flood") VALUES ($1, $2, $3) /*application:Core,controller:inspections,action:update,pack:underwriting,request_id:0d7103dd*/
+2026-02-24 06:25:14.848 UTC [2207] LOG:  statement: COMMIT
+2026-02-24 08:03:18.094 UTC [2206] LOG:  execute a36: SELECT "policies".* FROM "policies" WHERE "policies"."id" = $1 LIMIT $2 /*application:Core,controller:cancellations,action:create,pack:policies,request_id:1ec193b9*/
+2026-02-24 08:03:18.100 UTC [2206] LOG:  statement: BEGIN
+2026-02-24 08:03:18.107 UTC [2206] LOG:  execute a38: UPDATE "policies" SET "status" = $1, "cancelled_on" = $2 WHERE "policies"."id" = $3 /*application:Core,controller:cancellations,action:create,pack:policies,request_id:1ec193b9*/
+2026-02-24 08:03:18.120 UTC [2206] LOG:  execute a23: INSERT INTO "ledger_entries" ("policy_id", "account", "amount_cents") VALUES ($1, $2, $3) /*application:Core,controller:cancellations,action:create,pack:policies,request_id:1ec193b9*/
+2026-02-24 08:03:18.121 UTC [2206] LOG:  statement: COMMIT
+2026-02-24 09:33:02.366 UTC [2202] LOG:  statement: BEGIN
+2026-02-24 09:33:02.369 UTC [2202] LOG:  execute a40: UPDATE "quotes" SET "dwelling_limit_cents" = $1, "premium_cents" = $2 WHERE "quotes"."id" = $3 /*application:Core,controller:quotes,action:update,pack:quoting,request_id:c0f1bfc5*/
+2026-02-24 09:33:02.376 UTC [2202] LOG:  execute a48: INSERT INTO "quote_answers" ("quote_id", "question", "answer") VALUES ($1, $2, $3) /*application:Core,controller:quotes,action:update,pack:quoting,request_id:c0f1bfc5*/
+2026-02-24 09:33:02.386 UTC [2202] LOG:  statement: COMMIT
+2026-02-24 09:33:02.388 UTC [2202] LOG:  execute a47: SELECT "risk_scores"."wind", "risk_scores"."flood" FROM "risk_scores" WHERE "risk_scores"."inspection_id" = $1 /*application:Core,controller:quotes,action:update,pack:quoting,request_id:c0f1bfc5*/
+2026-02-24 11:06:03.644 UTC [2204] LOG:  statement: BEGIN
+2026-02-24 11:06:03.646 UTC [2204] LOG:  execute a1: SELECT "policies".* FROM "policies" WHERE "policies"."id" = $1 LIMIT $2 FOR SHARE /*application:Core,controller:claims,action:create,pack:claims,request_id:6d0080ff*/
+2026-02-24 11:06:03.648 UTC [2204] LOG:  execute a19: INSERT INTO "claims" ("policy_id", "loss_on", "peril", "state") VALUES ($1, $2, $3, $4) RETURNING "id" /*application:Core,controller:claims,action:create,pack:claims,request_id:6d0080ff*/
+2026-02-24 11:06:03.653 UTC [2204] LOG:  execute a1: INSERT INTO "reserves" ("claim_id", "amount_cents") VALUES ($1, $2) /*application:Core,controller:claims,action:create,pack:claims,request_id:6d0080ff*/
+2026-02-24 11:06:03.657 UTC [2204] LOG:  statement: COMMIT
+2026-02-24 12:48:36.912 UTC [2206] LOG:  statement: BEGIN
+2026-02-24 12:48:36.919 UTC [2206] LOG:  execute a15: SELECT "policies".* FROM "policies" WHERE "policies"."id" = $1 LIMIT $2 FOR SHARE /*application:Core,controller:claims,action:create,pack:claims,request_id:89e7a4ae*/
+2026-02-24 12:48:36.929 UTC [2206] LOG:  execute a57: INSERT INTO "claims" ("policy_id", "loss_on", "peril", "state") VALUES ($1, $2, $3, $4) RETURNING "id" /*application:Core,controller:claims,action:create,pack:claims,request_id:89e7a4ae*/
+2026-02-24 12:48:36.931 UTC [2206] LOG:  execute a25: INSERT INTO "reserves" ("claim_id", "amount_cents") VALUES ($1, $2) /*application:Core,controller:claims,action:create,pack:claims,request_id:89e7a4ae*/
+2026-02-24 12:48:36.934 UTC [2206] LOG:  statement: COMMIT
+2026-02-24 14:17:10.189 UTC [2201] LOG:  execute a36: SELECT "invoices".* FROM "invoices" WHERE "invoices"."id" = $1 LIMIT $2 /*application:Core,controller:payments,action:create,pack:billing,request_id:9e60d899*/
+2026-02-24 14:17:10.193 UTC [2201] LOG:  statement: BEGIN
+2026-02-24 14:17:10.201 UTC [2201] LOG:  execute a49: INSERT INTO "payments" ("invoice_id", "amount_cents", "processor_ref", "created_at") VALUES ($1, $2, $3, $4) RETURNING "id" /*application:Core,controller:payments,action:create,pack:billing,request_id:9e60d899*/
+2026-02-24 14:17:10.208 UTC [2201] LOG:  execute a34: INSERT INTO "ledger_entries" ("payment_id", "account", "amount_cents") VALUES ($1, $2, $3) /*application:Core,controller:payments,action:create,pack:billing,request_id:9e60d899*/
+2026-02-24 14:17:10.218 UTC [2201] LOG:  execute a8: UPDATE "invoices" SET "paid_at" = $1 WHERE "invoices"."id" = $2 /*application:Core,controller:payments,action:create,pack:billing,request_id:9e60d899*/
+2026-02-24 14:17:10.223 UTC [2201] LOG:  execute a41: UPDATE "policies" SET "paid_through" = "paid_through" + INTERVAL '1 month', "status" = $1 WHERE "policies"."id" = $2 /*application:Core,controller:payments,action:create,pack:billing,request_id:9e60d899*/
+2026-02-24 14:17:10.231 UTC [2201] LOG:  statement: COMMIT
+2026-02-24 16:01:41.462 UTC [2208] LOG:  execute a10: SELECT "documents".* FROM "documents" WHERE "documents"."state" = $1 LIMIT $2 /*application:Core,job:RenderDocumentJob,pack:documents,request_id:3c7135d2*/
+2026-02-24 16:01:41.472 UTC [2208] LOG:  execute a20: SELECT "document_templates".* FROM "document_templates" WHERE "document_templates"."id" = $1 LIMIT $2 /*application:Core,job:RenderDocumentJob,pack:documents,request_id:3c7135d2*/
+2026-02-24 16:01:41.480 UTC [2208] LOG:  execute a30: SELECT "policies"."id", "policies"."number", "policies"."paid_through" FROM "policies" WHERE "policies"."id" = $1 LIMIT $2 /*application:Core,job:RenderDocumentJob,pack:documents,request_id:3c7135d2*/
+2026-02-24 16:01:41.493 UTC [2208] LOG:  execute a23: UPDATE "documents" SET "state" = $1, "file_key" = $2 WHERE "documents"."id" = $3 /*application:Core,job:RenderDocumentJob,pack:documents,request_id:3c7135d2*/
+2026-02-24 17:33:51.728 UTC [2204] LOG:  execute a8: SELECT "notifications".* FROM "notifications" WHERE "notifications"."sent_at" IS NULL LIMIT $1 /*application:Core,job:DeliverNotificationJob,pack:notifications,request_id:9196ac4d*/
+2026-02-24 17:33:51.730 UTC [2204] LOG:  execute a35: SELECT "policies"."id", "policies"."number" FROM "policies" WHERE "policies"."id" = $1 LIMIT $2 /*application:Core,job:DeliverNotificationJob,pack:notifications,request_id:9196ac4d*/
+2026-02-24 17:33:51.731 UTC [2204] LOG:  execute a8: INSERT INTO "delivery_attempts" ("notification_id", "channel", "result") VALUES ($1, $2, $3) /*application:Core,job:DeliverNotificationJob,pack:notifications,request_id:9196ac4d*/
+2026-02-24 17:33:51.733 UTC [2204] LOG:  execute a13: UPDATE "notifications" SET "sent_at" = $1 WHERE "notifications"."id" = $2 /*application:Core,job:DeliverNotificationJob,pack:notifications,request_id:9196ac4d*/
+2026-02-24 19:14:04.013 UTC [2208] LOG:  execute a46: SELECT "notifications".* FROM "notifications" WHERE "notifications"."sent_at" IS NULL LIMIT $1 /*application:Core,job:DeliverNotificationJob,pack:notifications,request_id:4d5b5e2d*/
+2026-02-24 19:14:04.017 UTC [2208] LOG:  execute a37: SELECT "policies"."id", "policies"."number" FROM "policies" WHERE "policies"."id" = $1 LIMIT $2 /*application:Core,job:DeliverNotificationJob,pack:notifications,request_id:4d5b5e2d*/
+2026-02-24 19:14:04.024 UTC [2208] LOG:  execute a12: INSERT INTO "delivery_attempts" ("notification_id", "channel", "result") VALUES ($1, $2, $3) /*application:Core,job:DeliverNotificationJob,pack:notifications,request_id:4d5b5e2d*/
+2026-02-24 19:14:04.036 UTC [2208] LOG:  execute a31: UPDATE "notifications" SET "sent_at" = $1 WHERE "notifications"."id" = $2 /*application:Core,job:DeliverNotificationJob,pack:notifications,request_id:4d5b5e2d*/
+2026-02-24 20:41:02.285 UTC [2208] LOG:  execute a20: SELECT "policies".* FROM "policies" WHERE "policies"."id" = $1 LIMIT $2 /*application:Core,controller:policies,action:show,pack:policies,request_id:6b272978*/
+2026-02-24 20:41:02.287 UTC [2208] LOG:  execute a45: SELECT "policy_terms".* FROM "policy_terms" WHERE "policy_terms"."policy_id" = $1 /*application:Core,controller:policies,action:show,pack:policies,request_id:6b272978*/
+2026-02-24 20:41:02.288 UTC [2208] LOG:  execute a11: SELECT "invoices"."id", "invoices"."due_on", "invoices"."paid_at" FROM "invoices" WHERE "invoices"."policy_id" = $1 /*application:Core,controller:policies,action:show,pack:policies,request_id:6b272978*/
+2026-02-24 20:41:02.290 UTC [2208] LOG:  execute a28: SELECT "documents"."id", "documents"."state", "documents"."file_key" FROM "documents" WHERE "documents"."policy_id" = $1 /*application:Core,controller:policies,action:show,pack:policies,request_id:6b272978*/
+2026-02-24 22:25:20.553 UTC [2206] LOG:  execute a27: SELECT "policies".* FROM "policies" WHERE "policies"."id" = $1 LIMIT $2 /*application:Core,controller:policies,action:show,pack:policies,request_id:f4238a36*/
+2026-02-24 22:25:20.564 UTC [2206] LOG:  execute a37: SELECT "policy_terms".* FROM "policy_terms" WHERE "policy_terms"."policy_id" = $1 /*application:Core,controller:policies,action:show,pack:policies,request_id:f4238a36*/
+2026-02-24 22:25:20.568 UTC [2206] LOG:  execute a22: SELECT "invoices"."id", "invoices"."due_on", "invoices"."paid_at" FROM "invoices" WHERE "invoices"."policy_id" = $1 /*application:Core,controller:policies,action:show,pack:policies,request_id:f4238a36*/
+2026-02-24 22:25:20.574 UTC [2206] LOG:  execute a37: SELECT "documents"."id", "documents"."state", "documents"."file_key" FROM "documents" WHERE "documents"."policy_id" = $1 /*application:Core,controller:policies,action:show,pack:policies,request_id:f4238a36*/
+2026-02-25 00:01:27.820 UTC [2207] LOG:  execute a60: SELECT "invoices"."id", "invoices"."due_on", "policies"."number", "policies"."status" FROM "invoices" INNER JOIN "policies" ON "policies"."id" = "invoices"."policy_id" WHERE "invoices"."paid_at" IS NULL ORDER BY "invoices"."due_on" ASC LIMIT $1 /*application:Core,controller:invoices,action:index,pack:billing,request_id:21db9f62*/
+2026-02-25 01:35:38.104 UTC [2207] LOG:  execute a18: SELECT "invoices".* FROM "invoices" WHERE "invoices"."paid_at" IS NULL AND "invoices"."due_on" < $1 /*application:Core,job:DunningJob,pack:billing,request_id:15ae3e28*/
+2026-02-25 01:35:38.105 UTC [2207] LOG:  statement: BEGIN
+2026-02-25 01:35:38.106 UTC [2207] LOG:  execute a48: SELECT "policies".* FROM "policies" WHERE "policies"."id" = $1 LIMIT $2 FOR UPDATE /*application:Core,job:DunningJob,pack:billing,request_id:15ae3e28*/
+2026-02-25 01:35:38.117 UTC [2207] LOG:  execute a24: UPDATE "invoices" SET "written_off_at" = $1 WHERE "invoices"."id" = $2 /*application:Core,job:DunningJob,pack:billing,request_id:15ae3e28*/
+2026-02-25 01:35:38.130 UTC [2207] LOG:  execute a14: UPDATE "policies" SET "status" = $1, "cancelled_on" = $2 WHERE "policies"."id" = $3 /*application:Core,job:DunningJob,pack:billing,request_id:15ae3e28*/
+2026-02-25 01:35:38.133 UTC [2207] LOG:  statement: COMMIT
+2026-02-25 03:09:29.370 UTC [2206] LOG:  execute a8: SELECT "policies".* FROM "policies" WHERE "policies"."id" = $1 LIMIT $2 /*application:Core,controller:policies,action:show,pack:policies,request_id:e68bf2f1*/
+2026-02-25 03:09:29.379 UTC [2206] LOG:  execute a47: SELECT "policy_terms".* FROM "policy_terms" WHERE "policy_terms"."policy_id" = $1 /*application:Core,controller:policies,action:show,pack:policies,request_id:e68bf2f1*/
+2026-02-25 03:09:29.388 UTC [2206] LOG:  execute a31: SELECT "invoices"."id", "invoices"."due_on", "invoices"."paid_at" FROM "invoices" WHERE "invoices"."policy_id" = $1 /*application:Core,controller:policies,action:show,pack:policies,request_id:e68bf2f1*/
+2026-02-25 03:09:29.398 UTC [2206] LOG:  execute a36: SELECT "documents"."id", "documents"."state", "documents"."file_key" FROM "documents" WHERE "documents"."policy_id" = $1 /*application:Core,controller:policies,action:show,pack:policies,request_id:e68bf2f1*/
+2026-02-25 04:40:26.642 UTC [2208] LOG:  execute a57: SELECT "notifications".* FROM "notifications" WHERE "notifications"."sent_at" IS NULL LIMIT $1 /*application:Core,job:DeliverNotificationJob,pack:notifications,request_id:7bac809e*/
+2026-02-25 04:40:26.653 UTC [2208] LOG:  execute a14: SELECT "policies"."id", "policies"."number" FROM "policies" WHERE "policies"."id" = $1 LIMIT $2 /*application:Core,job:DeliverNotificationJob,pack:notifications,request_id:7bac809e*/
+2026-02-25 04:40:26.667 UTC [2208] LOG:  execute a31: INSERT INTO "delivery_attempts" ("notification_id", "channel", "result") VALUES ($1, $2, $3) /*application:Core,job:DeliverNotificationJob,pack:notifications,request_id:7bac809e*/
+2026-02-25 04:40:26.681 UTC [2208] LOG:  execute a16: UPDATE "notifications" SET "sent_at" = $1 WHERE "notifications"."id" = $2 /*application:Core,job:DeliverNotificationJob,pack:notifications,request_id:7bac809e*/
+2026-02-25 06:16:08.922 UTC [2204] LOG:  statement: BEGIN
+2026-02-25 06:16:08.934 UTC [2204] LOG:  execute a30: UPDATE "quotes" SET "dwelling_limit_cents" = $1, "premium_cents" = $2 WHERE "quotes"."id" = $3 /*application:Core,controller:quotes,action:update,pack:quoting,request_id:57edade8*/
+2026-02-25 06:16:08.937 UTC [2204] LOG:  execute a3: INSERT INTO "quote_answers" ("quote_id", "question", "answer") VALUES ($1, $2, $3) /*application:Core,controller:quotes,action:update,pack:quoting,request_id:57edade8*/
+2026-02-25 06:16:08.951 UTC [2204] LOG:  statement: COMMIT
+2026-02-25 06:16:08.965 UTC [2204] LOG:  execute a17: SELECT "risk_scores"."wind", "risk_scores"."flood" FROM "risk_scores" WHERE "risk_scores"."inspection_id" = $1 /*application:Core,controller:quotes,action:update,pack:quoting,request_id:57edade8*/
+2026-02-25 07:53:18.191 UTC [2203] LOG:  statement: BEGIN
+2026-02-25 07:53:18.192 UTC [2203] LOG:  execute a10: UPDATE "quotes" SET "dwelling_limit_cents" = $1, "premium_cents" = $2 WHERE "quotes"."id" = $3 /*application:Core,controller:quotes,action:update,pack:quoting,request_id:a07decfc*/
+2026-02-25 07:53:18.201 UTC [2203] LOG:  execute a54: INSERT INTO "quote_answers" ("quote_id", "question", "answer") VALUES ($1, $2, $3) /*application:Core,controller:quotes,action:update,pack:quoting,request_id:a07decfc*/
+2026-02-25 07:53:18.213 UTC [2203] LOG:  statement: COMMIT
+2026-02-25 07:53:18.222 UTC [2203] LOG:  execute a26: SELECT "risk_scores"."wind", "risk_scores"."flood" FROM "risk_scores" WHERE "risk_scores"."inspection_id" = $1 /*application:Core,controller:quotes,action:update,pack:quoting,request_id:a07decfc*/
+2026-02-25 09:29:49.461 UTC [2205] LOG:  execute a10: SELECT "policies".* FROM "policies" WHERE "policies"."id" = $1 LIMIT $2 /*application:Core,controller:policies,action:show,pack:policies,request_id:962c57df*/
+2026-02-25 09:29:49.464 UTC [2205] LOG:  execute a44: SELECT "policy_terms".* FROM "policy_terms" WHERE "policy_terms"."policy_id" = $1 /*application:Core,controller:policies,action:show,pack:policies,request_id:962c57df*/
+2026-02-25 09:29:49.474 UTC [2205] LOG:  execute a20: SELECT "invoices"."id", "invoices"."due_on", "invoices"."paid_at" FROM "invoices" WHERE "invoices"."policy_id" = $1 /*application:Core,controller:policies,action:show,pack:policies,request_id:962c57df*/
+2026-02-25 09:29:49.475 UTC [2205] LOG:  execute a13: SELECT "documents"."id", "documents"."state", "documents"."file_key" FROM "documents" WHERE "documents"."policy_id" = $1 /*application:Core,controller:policies,action:show,pack:policies,request_id:962c57df*/
+2026-02-25 11:11:08.730 UTC [2201] LOG:  execute a12: SELECT "invoices".* FROM "invoices" WHERE "invoices"."id" = $1 LIMIT $2 /*application:Core,controller:payments,action:create,pack:billing,request_id:db8d45ee*/
+2026-02-25 11:11:08.733 UTC [2201] LOG:  statement: BEGIN
+2026-02-25 11:11:08.744 UTC [2201] LOG:  execute a28: INSERT INTO "payments" ("invoice_id", "amount_cents", "processor_ref", "created_at") VALUES ($1, $2, $3, $4) RETURNING "id" /*application:Core,controller:payments,action:create,pack:billing,request_id:db8d45ee*/
+2026-02-25 11:11:08.747 UTC [2201] LOG:  execute a37: INSERT INTO "ledger_entries" ("payment_id", "account", "amount_cents") VALUES ($1, $2, $3) /*application:Core,controller:payments,action:create,pack:billing,request_id:db8d45ee*/
+2026-02-25 11:11:08.752 UTC [2201] LOG:  execute a5: UPDATE "invoices" SET "paid_at" = $1 WHERE "invoices"."id" = $2 /*application:Core,controller:payments,action:create,pack:billing,request_id:db8d45ee*/
+2026-02-25 11:11:08.759 UTC [2201] LOG:  execute a21: UPDATE "policies" SET "paid_through" = "paid_through" + INTERVAL '1 month', "status" = $1 WHERE "policies"."id" = $2 /*application:Core,controller:payments,action:create,pack:billing,request_id:db8d45ee*/
+2026-02-25 11:11:08.759 UTC [2201] ERROR:  canceling statement due to lock timeout
+2026-02-25 11:11:08.761 UTC [2201] LOG:  statement: ROLLBACK
+2026-02-25 12:33:43.013 UTC [2201] LOG:  statement: BEGIN
+2026-02-25 12:33:43.023 UTC [2201] LOG:  execute a24: UPDATE "quotes" SET "dwelling_limit_cents" = $1, "premium_cents" = $2 WHERE "quotes"."id" = $3 /*application:Core,controller:quotes,action:update,pack:quoting,request_id:f5c1d11c*/
+2026-02-25 12:33:43.035 UTC [2201] LOG:  execute a22: INSERT INTO "quote_answers" ("quote_id", "question", "answer") VALUES ($1, $2, $3) /*application:Core,controller:quotes,action:update,pack:quoting,request_id:f5c1d11c*/
+2026-02-25 12:33:43.043 UTC [2201] LOG:  statement: COMMIT
+2026-02-25 12:33:43.046 UTC [2201] LOG:  execute a37: SELECT "risk_scores"."wind", "risk_scores"."flood" FROM "risk_scores" WHERE "risk_scores"."inspection_id" = $1 /*application:Core,controller:quotes,action:update,pack:quoting,request_id:f5c1d11c*/
+2026-02-25 14:22:35.282 UTC [2205] LOG:  execute a7: SELECT "documents".* FROM "documents" WHERE "documents"."state" = $1 LIMIT $2 /*application:Core,job:RenderDocumentJob,pack:documents,request_id:cd9da41b*/
+2026-02-25 14:22:35.284 UTC [2205] LOG:  execute a60: SELECT "document_templates".* FROM "document_templates" WHERE "document_templates"."id" = $1 LIMIT $2 /*application:Core,job:RenderDocumentJob,pack:documents,request_id:cd9da41b*/
+2026-02-25 14:22:35.290 UTC [2205] LOG:  execute a16: SELECT "policies"."id", "policies"."number", "policies"."paid_through" FROM "policies" WHERE "policies"."id" = $1 LIMIT $2 /*application:Core,job:RenderDocumentJob,pack:documents,request_id:cd9da41b*/
+2026-02-25 14:22:35.298 UTC [2205] LOG:  execute a4: UPDATE "documents" SET "state" = $1, "file_key" = $2 WHERE "documents"."id" = $3 /*application:Core,job:RenderDocumentJob,pack:documents,request_id:cd9da41b*/
+2026-02-25 15:57:41.556 UTC [2207] LOG:  execute a47: SELECT "invoices".* FROM "invoices" WHERE "invoices"."paid_at" IS NULL AND "invoices"."due_on" < $1 /*application:Core,job:DunningJob,pack:billing,request_id:8d82a1fb*/
+2026-02-25 15:57:41.557 UTC [2207] LOG:  statement: BEGIN
+2026-02-25 15:57:41.560 UTC [2207] LOG:  execute a15: SELECT "policies".* FROM "policies" WHERE "policies"."id" = $1 LIMIT $2 FOR UPDATE /*application:Core,job:DunningJob,pack:billing,request_id:8d82a1fb*/
+2026-02-25 15:57:41.574 UTC [2207] LOG:  execute a16: UPDATE "invoices" SET "written_off_at" = $1 WHERE "invoices"."id" = $2 /*application:Core,job:DunningJob,pack:billing,request_id:8d82a1fb*/
+2026-02-25 15:57:41.578 UTC [2207] LOG:  execute a30: UPDATE "policies" SET "status" = $1, "cancelled_on" = $2 WHERE "policies"."id" = $3 /*application:Core,job:DunningJob,pack:billing,request_id:8d82a1fb*/
+2026-02-25 15:57:41.582 UTC [2207] LOG:  statement: COMMIT
+2026-02-25 17:30:43.826 UTC [2204] LOG:  execute a34: SELECT "inspections".* FROM "inspections" WHERE "inspections"."id" = $1 LIMIT $2 /*application:Core,controller:inspections,action:update,pack:underwriting,request_id:0d8bed8a*/
+2026-02-25 17:30:43.840 UTC [2204] LOG:  execute a54: SELECT "customers"."id", "customers"."mailing_address" FROM "customers" WHERE "customers"."id" = $1 LIMIT $2 /*application:Core,controller:inspections,action:update,pack:underwriting,request_id:0d8bed8a*/
+2026-02-25 17:30:43.848 UTC [2204] LOG:  statement: BEGIN
+2026-02-25 17:30:43.856 UTC [2204] LOG:  execute a34: UPDATE "inspections" SET "roof_age" = $1, "completed_at" = $2 WHERE "inspections"."id" = $3 /*application:Core,controller:inspections,action:update,pack:underwriting,request_id:0d8bed8a*/
+2026-02-25 17:30:43.862 UTC [2204] LOG:  execute a55: INSERT INTO "risk_scores" ("inspection_id", "wind", "flood") VALUES ($1, $2, $3) /*application:Core,controller:inspections,action:update,pack:underwriting,request_id:0d8bed8a*/
+2026-02-25 17:30:43.863 UTC [2204] LOG:  statement: COMMIT
+2026-02-25 19:06:32.093 UTC [2203] LOG:  execute a17: SELECT "policy_terms".* FROM "policy_terms" WHERE "policy_terms"."ends_on" < $1 /*application:Core,job:RenewalJob,pack:policies,request_id:70f7b610*/
+2026-02-25 19:06:32.096 UTC [2203] LOG:  statement: BEGIN
+2026-02-25 19:06:32.101 UTC [2203] LOG:  execute a8: INSERT INTO "policy_terms" ("policy_id", "starts_on", "ends_on", "premium_cents") VALUES ($1, $2, $3, $4) RETURNING "id" /*application:Core,job:RenewalJob,pack:policies,request_id:70f7b610*/
+2026-02-25 19:06:32.110 UTC [2203] LOG:  execute a32: INSERT INTO "invoices" ("policy_id", "amount_cents", "due_on") VALUES ($1, $2, $3) RETURNING "id" /*application:Core,job:RenewalJob,pack:policies,request_id:70f7b610*/
+2026-02-25 19:06:32.121 UTC [2203] LOG:  execute a13: INSERT INTO "documents" ("policy_id", "template_id", "state") VALUES ($1, $2, $3) RETURNING "id" /*application:Core,job:RenewalJob,pack:policies,request_id:70f7b610*/
+2026-02-25 19:06:32.127 UTC [2203] LOG:  statement: COMMIT
+2026-02-25 20:37:06.367 UTC [2208] LOG:  execute a14: SELECT "invoices".* FROM "invoices" WHERE "invoices"."id" = $1 LIMIT $2 /*application:Core,controller:payments,action:create,pack:billing,request_id:ef11ffc2*/
+2026-02-25 20:37:06.378 UTC [2208] LOG:  statement: BEGIN
+2026-02-25 20:37:06.379 UTC [2208] LOG:  execute a13: INSERT INTO "payments" ("invoice_id", "amount_cents", "processor_ref", "created_at") VALUES ($1, $2, $3, $4) RETURNING "id" /*application:Core,controller:payments,action:create,pack:billing,request_id:ef11ffc2*/
+2026-02-25 20:37:06.384 UTC [2208] LOG:  execute a55: INSERT INTO "ledger_entries" ("payment_id", "account", "amount_cents") VALUES ($1, $2, $3) /*application:Core,controller:payments,action:create,pack:billing,request_id:ef11ffc2*/
+2026-02-25 20:37:06.389 UTC [2208] LOG:  execute a49: UPDATE "invoices" SET "paid_at" = $1 WHERE "invoices"."id" = $2 /*application:Core,controller:payments,action:create,pack:billing,request_id:ef11ffc2*/
+2026-02-25 20:37:06.397 UTC [2208] LOG:  execute a55: UPDATE "policies" SET "paid_through" = "paid_through" + INTERVAL '1 month', "status" = $1 WHERE "policies"."id" = $2 /*application:Core,controller:payments,action:create,pack:billing,request_id:ef11ffc2*/
+2026-02-25 20:37:06.409 UTC [2208] LOG:  statement: COMMIT
+2026-02-25 22:14:44.638 UTC [2202] LOG:  execute a15: SELECT "invoices"."id", "invoices"."due_on", "policies"."number", "policies"."status" FROM "invoices" INNER JOIN "policies" ON "policies"."id" = "invoices"."policy_id" WHERE "invoices"."paid_at" IS NULL ORDER BY "invoices"."due_on" ASC LIMIT $1 /*application:Core,controller:invoices,action:index,pack:billing,request_id:ecbdc45b*/
+2026-02-25 23:51:00.922 UTC [2201] LOG:  statement: BEGIN
+2026-02-25 23:51:00.923 UTC [2201] LOG:  execute a28: SELECT "policies".* FROM "policies" WHERE "policies"."id" = $1 LIMIT $2 FOR SHARE /*application:Core,controller:claims,action:create,pack:claims,request_id:a7760421*/
+2026-02-25 23:51:00.928 UTC [2201] LOG:  execute a29: INSERT INTO "claims" ("policy_id", "loss_on", "peril", "state") VALUES ($1, $2, $3, $4) RETURNING "id" /*application:Core,controller:claims,action:create,pack:claims,request_id:a7760421*/
+2026-02-25 23:51:00.932 UTC [2201] LOG:  execute a6: INSERT INTO "reserves" ("claim_id", "amount_cents") VALUES ($1, $2) /*application:Core,controller:claims,action:create,pack:claims,request_id:a7760421*/
+2026-02-25 23:51:00.942 UTC [2201] LOG:  statement: COMMIT
+2026-02-26 01:24:18.189 UTC [2201] LOG:  execute a28: SELECT "invoices".* FROM "invoices" WHERE "invoices"."paid_at" IS NULL AND "invoices"."due_on" < $1 /*application:Core,job:DunningJob,pack:billing,request_id:8d3a995c*/
+2026-02-26 01:24:18.193 UTC [2201] LOG:  statement: BEGIN
+2026-02-26 01:24:18.198 UTC [2201] LOG:  execute a44: SELECT "policies".* FROM "policies" WHERE "policies"."id" = $1 LIMIT $2 FOR UPDATE /*application:Core,job:DunningJob,pack:billing,request_id:8d3a995c*/
+2026-02-26 01:24:18.205 UTC [2201] LOG:  execute a33: UPDATE "invoices" SET "written_off_at" = $1 WHERE "invoices"."id" = $2 /*application:Core,job:DunningJob,pack:billing,request_id:8d3a995c*/
+2026-02-26 01:24:18.210 UTC [2201] LOG:  execute a36: UPDATE "policies" SET "status" = $1, "cancelled_on" = $2 WHERE "policies"."id" = $3 /*application:Core,job:DunningJob,pack:billing,request_id:8d3a995c*/
+2026-02-26 01:24:18.223 UTC [2201] LOG:  statement: COMMIT
+2026-02-26 02:59:50.456 UTC [2202] LOG:  statement: BEGIN
+2026-02-26 02:59:50.469 UTC [2202] LOG:  execute a13: UPDATE "quotes" SET "dwelling_limit_cents" = $1, "premium_cents" = $2 WHERE "quotes"."id" = $3 /*application:Core,controller:quotes,action:update,pack:quoting,request_id:7db54fe8*/
+2026-02-26 02:59:50.480 UTC [2202] LOG:  execute a31: INSERT INTO "quote_answers" ("quote_id", "question", "answer") VALUES ($1, $2, $3) /*application:Core,controller:quotes,action:update,pack:quoting,request_id:7db54fe8*/
+2026-02-26 02:59:50.490 UTC [2202] LOG:  statement: COMMIT
+2026-02-26 02:59:50.492 UTC [2202] LOG:  execute a19: SELECT "risk_scores"."wind", "risk_scores"."flood" FROM "risk_scores" WHERE "risk_scores"."inspection_id" = $1 /*application:Core,controller:quotes,action:update,pack:quoting,request_id:7db54fe8*/
+2026-02-26 04:39:13.733 UTC [2208] LOG:  execute a7: SELECT "policies".* FROM "policies" WHERE "policies"."id" = $1 LIMIT $2 /*application:Core,controller:policies,action:show,pack:policies,request_id:6d0d222e*/
+2026-02-26 04:39:13.736 UTC [2208] LOG:  execute a2: SELECT "policy_terms".* FROM "policy_terms" WHERE "policy_terms"."policy_id" = $1 /*application:Core,controller:policies,action:show,pack:policies,request_id:6d0d222e*/
+2026-02-26 04:39:13.746 UTC [2208] LOG:  execute a37: SELECT "invoices"."id", "invoices"."due_on", "invoices"."paid_at" FROM "invoices" WHERE "invoices"."policy_id" = $1 /*application:Core,controller:policies,action:show,pack:policies,request_id:6d0d222e*/
+2026-02-26 04:39:13.757 UTC [2208] LOG:  execute a60: SELECT "documents"."id", "documents"."state", "documents"."file_key" FROM "documents" WHERE "documents"."policy_id" = $1 /*application:Core,controller:policies,action:show,pack:policies,request_id:6d0d222e*/
+2026-02-26 06:02:27.001 UTC [2207] LOG:  statement: BEGIN
+2026-02-26 06:02:27.009 UTC [2207] LOG:  execute a44: SELECT "policies".* FROM "policies" WHERE "policies"."id" = $1 LIMIT $2 FOR SHARE /*application:Core,controller:claims,action:create,pack:claims,request_id:1262e168*/
+2026-02-26 06:02:27.016 UTC [2207] LOG:  execute a2: INSERT INTO "claims" ("policy_id", "loss_on", "peril", "state") VALUES ($1, $2, $3, $4) RETURNING "id" /*application:Core,controller:claims,action:create,pack:claims,request_id:1262e168*/
+2026-02-26 06:02:27.027 UTC [2207] LOG:  execute a54: INSERT INTO "reserves" ("claim_id", "amount_cents") VALUES ($1, $2) /*application:Core,controller:claims,action:create,pack:claims,request_id:1262e168*/
+2026-02-26 06:02:27.041 UTC [2207] LOG:  statement: COMMIT
+2026-02-26 07:49:37.280 UTC [2207] LOG:  execute a56: SELECT "policies".* FROM "policies" WHERE "policies"."id" = $1 LIMIT $2 /*application:Core,controller:cancellations,action:create,pack:policies,request_id:a3fe7507*/
+2026-02-26 07:49:37.287 UTC [2207] LOG:  statement: BEGIN
+2026-02-26 07:49:37.297 UTC [2207] LOG:  execute a23: UPDATE "policies" SET "status" = $1, "cancelled_on" = $2 WHERE "policies"."id" = $3 /*application:Core,controller:cancellations,action:create,pack:policies,request_id:a3fe7507*/
+2026-02-26 07:49:37.304 UTC [2207] LOG:  execute a11: INSERT INTO "ledger_entries" ("policy_id", "account", "amount_cents") VALUES ($1, $2, $3) /*application:Core,controller:cancellations,action:create,pack:policies,request_id:a3fe7507*/
+2026-02-26 07:49:37.305 UTC [2207] LOG:  statement: COMMIT
+2026-02-26 09:18:26.557 UTC [2208] LOG:  execute a45: SELECT "claims".* FROM "claims" WHERE "claims"."state" = $1 ORDER BY "claims"."loss_on" DESC LIMIT $2 /*application:Core,controller:claims,action:index,pack:claims,request_id:d3df1c3f*/
+2026-02-26 09:18:26.570 UTC [2208] LOG:  execute a18: SELECT "policies"."id", "policies"."number", "policies"."status" FROM "policies" WHERE "policies"."id" = $1 LIMIT $2 /*application:Core,controller:claims,action:index,pack:claims,request_id:d3df1c3f*/
+2026-02-26 09:18:26.573 UTC [2208] LOG:  execute a7: SELECT "policies"."id", "policies"."number", "policies"."status" FROM "policies" WHERE "policies"."id" = $1 LIMIT $2 /*application:Core,controller:claims,action:index,pack:claims,request_id:d3df1c3f*/
+2026-02-26 09:18:26.574 UTC [2208] LOG:  execute a41: SELECT "policies"."id", "policies"."number", "policies"."status" FROM "policies" WHERE "policies"."id" = $1 LIMIT $2 /*application:Core,controller:claims,action:index,pack:claims,request_id:d3df1c3f*/
+2026-02-26 09:18:26.588 UTC [2208] LOG:  execute a30: SELECT "policies"."id", "policies"."number", "policies"."status" FROM "policies" WHERE "policies"."id" = $1 LIMIT $2 /*application:Core,controller:claims,action:index,pack:claims,request_id:d3df1c3f*/
+2026-02-26 09:18:26.597 UTC [2208] LOG:  execute a9: SELECT "policies"."id", "policies"."number", "policies"."status" FROM "policies" WHERE "policies"."id" = $1 LIMIT $2 /*application:Core,controller:claims,action:index,pack:claims,request_id:d3df1c3f*/
+2026-02-26 09:18:26.610 UTC [2208] LOG:  execute a20: SELECT "policies"."id", "policies"."number", "policies"."status" FROM "policies" WHERE "policies"."id" = $1 LIMIT $2 /*application:Core,controller:claims,action:index,pack:claims,request_id:d3df1c3f*/
+2026-02-26 09:18:26.622 UTC [2208] LOG:  execute a9: SELECT "policies"."id", "policies"."number", "policies"."status" FROM "policies" WHERE "policies"."id" = $1 LIMIT $2 /*application:Core,controller:claims,action:index,pack:claims,request_id:d3df1c3f*/
+2026-02-26 10:56:46.825 UTC [2203] LOG:  execute a23: SELECT "invoices".* FROM "invoices" WHERE "invoices"."id" = $1 LIMIT $2 /*application:Core,controller:payments,action:create,pack:billing,request_id:5c0f0065*/
+2026-02-26 10:56:46.832 UTC [2203] LOG:  statement: BEGIN
+2026-02-26 10:56:46.837 UTC [2203] LOG:  execute a27: INSERT INTO "payments" ("invoice_id", "amount_cents", "processor_ref", "created_at") VALUES ($1, $2, $3, $4) RETURNING "id" /*application:Core,controller:payments,action:create,pack:billing,request_id:5c0f0065*/
+2026-02-26 10:56:46.840 UTC [2203] LOG:  execute a51: INSERT INTO "ledger_entries" ("payment_id", "account", "amount_cents") VALUES ($1, $2, $3) /*application:Core,controller:payments,action:create,pack:billing,request_id:5c0f0065*/
+2026-02-26 10:56:46.848 UTC [2203] LOG:  execute a60: UPDATE "invoices" SET "paid_at" = $1 WHERE "invoices"."id" = $2 /*application:Core,controller:payments,action:create,pack:billing,request_id:5c0f0065*/
+2026-02-26 10:56:46.856 UTC [2203] LOG:  execute a20: UPDATE "policies" SET "paid_through" = "paid_through" + INTERVAL '1 month', "status" = $1 WHERE "policies"."id" = $2 /*application:Core,controller:payments,action:create,pack:billing,request_id:5c0f0065*/
+2026-02-26 10:56:46.860 UTC [2203] LOG:  statement: COMMIT
+2026-02-26 12:27:33.096 UTC [2202] LOG:  statement: BEGIN
+2026-02-26 12:27:33.105 UTC [2202] LOG:  execute a40: SELECT "quotes".* FROM "quotes" WHERE "quotes"."id" = $1 LIMIT $2 FOR UPDATE /*application:Core,controller:quotes,action:bind,pack:quoting,request_id:8e729db0*/
+2026-02-26 12:27:33.115 UTC [2202] LOG:  execute a28: INSERT INTO "customers" ("full_name", "email", "mailing_address") VALUES ($1, $2, $3) RETURNING "id" /*application:Core,controller:quotes,action:bind,pack:quoting,request_id:8e729db0*/
+2026-02-26 12:27:33.128 UTC [2202] LOG:  execute a33: INSERT INTO "policies" ("customer_id", "number", "status", "paid_through") VALUES ($1, $2, $3, $4) RETURNING "id" /*application:Core,controller:quotes,action:bind,pack:quoting,request_id:8e729db0*/
+2026-02-26 12:27:33.132 UTC [2202] LOG:  execute a54: INSERT INTO "policy_terms" ("policy_id", "starts_on", "ends_on", "premium_cents") VALUES ($1, $2, $3, $4) RETURNING "id" /*application:Core,controller:quotes,action:bind,pack:quoting,request_id:8e729db0*/
+2026-02-26 12:27:33.141 UTC [2202] LOG:  execute a11: UPDATE "quotes" SET "bound_at" = $1 WHERE "quotes"."id" = $2 /*application:Core,controller:quotes,action:bind,pack:quoting,request_id:8e729db0*/
+2026-02-26 12:27:33.153 UTC [2202] LOG:  statement: COMMIT
+2026-02-26 14:08:16.373 UTC [2207] LOG:  statement: BEGIN
+2026-02-26 14:08:16.381 UTC [2207] LOG:  execute a48: UPDATE "quotes" SET "dwelling_limit_cents" = $1, "premium_cents" = $2 WHERE "quotes"."id" = $3 /*application:Core,controller:quotes,action:update,pack:quoting,request_id:3b3430d3*/
+2026-02-26 14:08:16.388 UTC [2207] LOG:  execute a36: INSERT INTO "quote_answers" ("quote_id", "question", "answer") VALUES ($1, $2, $3) /*application:Core,controller:quotes,action:update,pack:quoting,request_id:3b3430d3*/
+2026-02-26 14:08:16.395 UTC [2207] LOG:  statement: COMMIT
+2026-02-26 14:08:16.398 UTC [2207] LOG:  execute a48: SELECT "risk_scores"."wind", "risk_scores"."flood" FROM "risk_scores" WHERE "risk_scores"."inspection_id" = $1 /*application:Core,controller:quotes,action:update,pack:quoting,request_id:3b3430d3*/
+2026-02-26 15:49:49.639 UTC [2204] LOG:  execute a34: SELECT "documents".* FROM "documents" WHERE "documents"."state" = $1 LIMIT $2 /*application:Core,job:RenderDocumentJob,pack:documents,request_id:b79ecbab*/
+2026-02-26 15:49:49.650 UTC [2204] LOG:  execute a55: SELECT "document_templates".* FROM "document_templates" WHERE "document_templates"."id" = $1 LIMIT $2 /*application:Core,job:RenderDocumentJob,pack:documents,request_id:b79ecbab*/
+2026-02-26 15:49:49.656 UTC [2204] LOG:  execute a52: SELECT "policies"."id", "policies"."number", "policies"."paid_through" FROM "policies" WHERE "policies"."id" = $1 LIMIT $2 /*application:Core,job:RenderDocumentJob,pack:documents,request_id:b79ecbab*/
+2026-02-26 15:49:49.667 UTC [2204] LOG:  execute a13: UPDATE "documents" SET "state" = $1, "file_key" = $2 WHERE "documents"."id" = $3 /*application:Core,job:RenderDocumentJob,pack:documents,request_id:b79ecbab*/
+2026-02-26 17:15:48.912 UTC [2203] LOG:  execute a31: SELECT "invoices".* FROM "invoices" WHERE "invoices"."id" = $1 LIMIT $2 /*application:Core,controller:payments,action:create,pack:billing,request_id:9adfcbc8*/
+2026-02-26 17:15:48.925 UTC [2203] LOG:  statement: BEGIN
+2026-02-26 17:15:48.934 UTC [2203] LOG:  execute a33: INSERT INTO "payments" ("invoice_id", "amount_cents", "processor_ref", "created_at") VALUES ($1, $2, $3, $4) RETURNING "id" /*application:Core,controller:payments,action:create,pack:billing,request_id:9adfcbc8*/
+2026-02-26 17:15:48.939 UTC [2203] LOG:  execute a30: INSERT INTO "ledger_entries" ("payment_id", "account", "amount_cents") VALUES ($1, $2, $3) /*application:Core,controller:payments,action:create,pack:billing,request_id:9adfcbc8*/
+2026-02-26 17:15:48.950 UTC [2203] LOG:  execute a9: UPDATE "invoices" SET "paid_at" = $1 WHERE "invoices"."id" = $2 /*application:Core,controller:payments,action:create,pack:billing,request_id:9adfcbc8*/
+2026-02-26 17:15:48.954 UTC [2203] LOG:  execute a38: UPDATE "policies" SET "paid_through" = "paid_through" + INTERVAL '1 month', "status" = $1 WHERE "policies"."id" = $2 /*application:Core,controller:payments,action:create,pack:billing,request_id:9adfcbc8*/
+2026-02-26 17:15:48.965 UTC [2203] LOG:  statement: COMMIT
+2026-02-26 18:50:33.185 UTC [2206] LOG:  execute a56: SELECT "policies".* FROM "policies" WHERE "policies"."id" = $1 LIMIT $2 /*application:Core,controller:policies,action:show,pack:policies,request_id:1b0ad04a*/
+2026-02-26 18:50:33.194 UTC [2206] LOG:  execute a54: SELECT "policy_terms".* FROM "policy_terms" WHERE "policy_terms"."policy_id" = $1 /*application:Core,controller:policies,action:show,pack:policies,request_id:1b0ad04a*/
+2026-02-26 18:50:33.200 UTC [2206] LOG:  execute a1: SELECT "invoices"."id", "invoices"."due_on", "invoices"."paid_at" FROM "invoices" WHERE "invoices"."policy_id" = $1 /*application:Core,controller:policies,action:show,pack:policies,request_id:1b0ad04a*/
+2026-02-26 18:50:33.213 UTC [2206] LOG:  execute a27: SELECT "documents"."id", "documents"."state", "documents"."file_key" FROM "documents" WHERE "documents"."policy_id" = $1 /*application:Core,controller:policies,action:show,pack:policies,request_id:1b0ad04a*/
+2026-02-26 20:29:42.467 UTC [2201] LOG:  execute a19: SELECT "inspections".* FROM "inspections" WHERE "inspections"."id" = $1 LIMIT $2 /*application:Core,controller:inspections,action:update,pack:underwriting,request_id:db4394d2*/
+2026-02-26 20:29:42.468 UTC [2201] LOG:  execute a56: SELECT "customers"."id", "customers"."mailing_address" FROM "customers" WHERE "customers"."id" = $1 LIMIT $2 /*application:Core,controller:inspections,action:update,pack:underwriting,request_id:db4394d2*/
+2026-02-26 20:29:42.481 UTC [2201] LOG:  statement: BEGIN
+2026-02-26 20:29:42.482 UTC [2201] LOG:  execute a25: UPDATE "inspections" SET "roof_age" = $1, "completed_at" = $2 WHERE "inspections"."id" = $3 /*application:Core,controller:inspections,action:update,pack:underwriting,request_id:db4394d2*/
+2026-02-26 20:29:42.489 UTC [2201] LOG:  execute a24: INSERT INTO "risk_scores" ("inspection_id", "wind", "flood") VALUES ($1, $2, $3) /*application:Core,controller:inspections,action:update,pack:underwriting,request_id:db4394d2*/
+2026-02-26 20:29:42.493 UTC [2201] LOG:  statement: COMMIT
+2026-02-26 22:07:58.734 UTC [2203] LOG:  execute a11: SELECT "policy_terms".* FROM "policy_terms" WHERE "policy_terms"."ends_on" < $1 /*application:Core,job:RenewalJob,pack:policies,request_id:c6b92a5a*/
+2026-02-26 22:07:58.748 UTC [2203] LOG:  statement: BEGIN
+2026-02-26 22:07:58.760 UTC [2203] LOG:  execute a45: INSERT INTO "policy_terms" ("policy_id", "starts_on", "ends_on", "premium_cents") VALUES ($1, $2, $3, $4) RETURNING "id" /*application:Core,job:RenewalJob,pack:policies,request_id:c6b92a5a*/
+2026-02-26 22:07:58.763 UTC [2203] LOG:  execute a39: INSERT INTO "invoices" ("policy_id", "amount_cents", "due_on") VALUES ($1, $2, $3) RETURNING "id" /*application:Core,job:RenewalJob,pack:policies,request_id:c6b92a5a*/
+2026-02-26 22:07:58.769 UTC [2203] LOG:  execute a26: INSERT INTO "documents" ("policy_id", "template_id", "state") VALUES ($1, $2, $3) RETURNING "id" /*application:Core,job:RenewalJob,pack:policies,request_id:c6b92a5a*/
+2026-02-26 22:07:58.781 UTC [2203] LOG:  statement: COMMIT
+2026-02-26 23:38:01.000 UTC [2208] LOG:  execute a55: SELECT "invoices"."id", "invoices"."due_on", "policies"."number", "policies"."status" FROM "invoices" INNER JOIN "policies" ON "policies"."id" = "invoices"."policy_id" WHERE "invoices"."paid_at" IS NULL ORDER BY "invoices"."due_on" ASC LIMIT $1 /*application:Core,controller:invoices,action:index,pack:billing,request_id:c5fc9639*/
+2026-02-27 01:10:23.274 UTC [2207] LOG:  statement: BEGIN
+2026-02-27 01:10:23.277 UTC [2207] LOG:  execute a56: UPDATE "quotes" SET "dwelling_limit_cents" = $1, "premium_cents" = $2 WHERE "quotes"."id" = $3 /*application:Core,controller:quotes,action:update,pack:quoting,request_id:018d1b86*/
+2026-02-27 01:10:23.287 UTC [2207] LOG:  execute a5: INSERT INTO "quote_answers" ("quote_id", "question", "answer") VALUES ($1, $2, $3) /*application:Core,controller:quotes,action:update,pack:quoting,request_id:018d1b86*/
+2026-02-27 01:10:23.295 UTC [2207] LOG:  statement: COMMIT
+2026-02-27 01:10:23.304 UTC [2207] LOG:  execute a5: SELECT "risk_scores"."wind", "risk_scores"."flood" FROM "risk_scores" WHERE "risk_scores"."inspection_id" = $1 /*application:Core,controller:quotes,action:update,pack:quoting,request_id:018d1b86*/
+2026-02-27 02:45:00.556 UTC [2201] LOG:  execute a4: SELECT "invoices".* FROM "invoices" WHERE "invoices"."id" = $1 LIMIT $2 /*application:Core,controller:payments,action:create,pack:billing,request_id:2d114594*/
+2026-02-27 02:45:00.558 UTC [2201] LOG:  statement: BEGIN
+2026-02-27 02:45:00.570 UTC [2201] LOG:  execute a54: INSERT INTO "payments" ("invoice_id", "amount_cents", "processor_ref", "created_at") VALUES ($1, $2, $3, $4) RETURNING "id" /*application:Core,controller:payments,action:create,pack:billing,request_id:2d114594*/
+2026-02-27 02:45:00.580 UTC [2201] LOG:  execute a3: INSERT INTO "ledger_entries" ("payment_id", "account", "amount_cents") VALUES ($1, $2, $3) /*application:Core,controller:payments,action:create,pack:billing,request_id:2d114594*/
+2026-02-27 02:45:00.587 UTC [2201] LOG:  execute a56: UPDATE "invoices" SET "paid_at" = $1 WHERE "invoices"."id" = $2 /*application:Core,controller:payments,action:create,pack:billing,request_id:2d114594*/
+2026-02-27 02:45:00.597 UTC [2201] LOG:  execute a52: UPDATE "policies" SET "paid_through" = "paid_through" + INTERVAL '1 month', "status" = $1 WHERE "policies"."id" = $2 /*application:Core,controller:payments,action:create,pack:billing,request_id:2d114594*/
+2026-02-27 02:45:00.611 UTC [2201] LOG:  statement: COMMIT
+2026-02-27 04:33:08.823 UTC [2208] LOG:  execute a22: SELECT "policies".* FROM "policies" WHERE "policies"."id" = $1 LIMIT $2 /*application:Core,controller:cancellations,action:create,pack:policies,request_id:9bd2830d*/
+2026-02-27 04:33:08.829 UTC [2208] LOG:  statement: BEGIN
+2026-02-27 04:33:08.839 UTC [2208] LOG:  execute a33: UPDATE "policies" SET "status" = $1, "cancelled_on" = $2 WHERE "policies"."id" = $3 /*application:Core,controller:cancellations,action:create,pack:policies,request_id:9bd2830d*/
+2026-02-27 04:33:08.841 UTC [2208] LOG:  execute a4: INSERT INTO "ledger_entries" ("policy_id", "account", "amount_cents") VALUES ($1, $2, $3) /*application:Core,controller:cancellations,action:create,pack:policies,request_id:9bd2830d*/
+2026-02-27 04:33:08.855 UTC [2208] LOG:  statement: COMMIT
+2026-02-27 06:07:33.099 UTC [2207] LOG:  execute a41: SELECT "notifications".* FROM "notifications" WHERE "notifications"."sent_at" IS NULL LIMIT $1 /*application:Core,job:DeliverNotificationJob,pack:notifications,request_id:f6b18e4d*/
+2026-02-27 06:07:33.113 UTC [2207] LOG:  execute a40: SELECT "policies"."id", "policies"."number" FROM "policies" WHERE "policies"."id" = $1 LIMIT $2 /*application:Core,job:DeliverNotificationJob,pack:notifications,request_id:f6b18e4d*/
+2026-02-27 06:07:33.127 UTC [2207] LOG:  execute a38: INSERT INTO "delivery_attempts" ("notification_id", "channel", "result") VALUES ($1, $2, $3) /*application:Core,job:DeliverNotificationJob,pack:notifications,request_id:f6b18e4d*/
+2026-02-27 06:07:33.132 UTC [2207] LOG:  execute a4: UPDATE "notifications" SET "sent_at" = $1 WHERE "notifications"."id" = $2 /*application:Core,job:DeliverNotificationJob,pack:notifications,request_id:f6b18e4d*/
+2026-02-27 07:41:02.366 UTC [2202] LOG:  statement: BEGIN
+2026-02-27 07:41:02.367 UTC [2202] LOG:  execute a22: SELECT "policies".* FROM "policies" WHERE "policies"."id" = $1 LIMIT $2 FOR SHARE /*application:Core,controller:claims,action:create,pack:claims,request_id:bf2f6e22*/
+2026-02-27 07:41:02.370 UTC [2202] LOG:  execute a46: INSERT INTO "claims" ("policy_id", "loss_on", "peril", "state") VALUES ($1, $2, $3, $4) RETURNING "id" /*application:Core,controller:claims,action:create,pack:claims,request_id:bf2f6e22*/
+2026-02-27 07:41:02.372 UTC [2202] LOG:  execute a25: INSERT INTO "reserves" ("claim_id", "amount_cents") VALUES ($1, $2) /*application:Core,controller:claims,action:create,pack:claims,request_id:bf2f6e22*/
+2026-02-27 07:41:02.385 UTC [2202] LOG:  statement: COMMIT
+2026-02-27 09:11:20.638 UTC [2204] LOG:  execute a38: SELECT "claims".* FROM "claims" WHERE "claims"."state" = $1 ORDER BY "claims"."loss_on" DESC LIMIT $2 /*application:Core,controller:claims,action:index,pack:claims,request_id:bfed8747*/
+2026-02-27 09:11:20.650 UTC [2204] LOG:  execute a25: SELECT "policies"."id", "policies"."number", "policies"."status" FROM "policies" WHERE "policies"."id" = $1 LIMIT $2 /*application:Core,controller:claims,action:index,pack:claims,request_id:bfed8747*/
+2026-02-27 09:11:20.659 UTC [2204] LOG:  execute a6: SELECT "policies"."id", "policies"."number", "policies"."status" FROM "policies" WHERE "policies"."id" = $1 LIMIT $2 /*application:Core,controller:claims,action:index,pack:claims,request_id:bfed8747*/
+2026-02-27 09:11:20.670 UTC [2204] LOG:  execute a35: SELECT "policies"."id", "policies"."number", "policies"."status" FROM "policies" WHERE "policies"."id" = $1 LIMIT $2 /*application:Core,controller:claims,action:index,pack:claims,request_id:bfed8747*/
+2026-02-27 09:11:20.679 UTC [2204] LOG:  execute a47: SELECT "policies"."id", "policies"."number", "policies"."status" FROM "policies" WHERE "policies"."id" = $1 LIMIT $2 /*application:Core,controller:claims,action:index,pack:claims,request_id:bfed8747*/
+2026-02-27 09:11:20.692 UTC [2204] LOG:  execute a10: SELECT "policies"."id", "policies"."number", "policies"."status" FROM "policies" WHERE "policies"."id" = $1 LIMIT $2 /*application:Core,controller:claims,action:index,pack:claims,request_id:bfed8747*/
+2026-02-27 09:11:20.704 UTC [2204] LOG:  execute a23: SELECT "policies"."id", "policies"."number", "policies"."status" FROM "policies" WHERE "policies"."id" = $1 LIMIT $2 /*application:Core,controller:claims,action:index,pack:claims,request_id:bfed8747*/
+2026-02-27 09:11:20.708 UTC [2204] LOG:  execute a24: SELECT "policies"."id", "policies"."number", "policies"."status" FROM "policies" WHERE "policies"."id" = $1 LIMIT $2 /*application:Core,controller:claims,action:index,pack:claims,request_id:bfed8747*/
+2026-02-27 10:53:47.922 UTC [2205] LOG:  execute a29: SELECT "policy_terms".* FROM "policy_terms" WHERE "policy_terms"."ends_on" < $1 /*application:Core,job:RenewalJob,pack:policies,request_id:73a47e00*/
+2026-02-27 10:53:47.927 UTC [2205] LOG:  statement: BEGIN
+2026-02-27 10:53:47.938 UTC [2205] LOG:  execute a53: INSERT INTO "policy_terms" ("policy_id", "starts_on", "ends_on", "premium_cents") VALUES ($1, $2, $3, $4) RETURNING "id" /*application:Core,job:RenewalJob,pack:policies,request_id:73a47e00*/
+2026-02-27 10:53:47.943 UTC [2205] LOG:  execute a56: INSERT INTO "invoices" ("policy_id", "amount_cents", "due_on") VALUES ($1, $2, $3) RETURNING "id" /*application:Core,job:RenewalJob,pack:policies,request_id:73a47e00*/
+2026-02-27 10:53:47.954 UTC [2205] LOG:  execute a8: INSERT INTO "documents" ("policy_id", "template_id", "state") VALUES ($1, $2, $3) RETURNING "id" /*application:Core,job:RenewalJob,pack:policies,request_id:73a47e00*/
+2026-02-27 10:53:47.957 UTC [2205] LOG:  statement: COMMIT
+2026-02-27 12:28:16.183 UTC [2201] LOG:  execute a57: SELECT "documents".* FROM "documents" WHERE "documents"."state" = $1 LIMIT $2 /*application:Core,job:RenderDocumentJob,pack:documents,request_id:6661aa94*/
+2026-02-27 12:28:16.192 UTC [2201] LOG:  execute a43: SELECT "document_templates".* FROM "document_templates" WHERE "document_templates"."id" = $1 LIMIT $2 /*application:Core,job:RenderDocumentJob,pack:documents,request_id:6661aa94*/
+2026-02-27 12:28:16.204 UTC [2201] LOG:  execute a26: SELECT "policies"."id", "policies"."number", "policies"."paid_through" FROM "policies" WHERE "policies"."id" = $1 LIMIT $2 /*application:Core,job:RenderDocumentJob,pack:documents,request_id:6661aa94*/
+2026-02-27 12:28:16.213 UTC [2201] LOG:  execute a23: UPDATE "documents" SET "state" = $1, "file_key" = $2 WHERE "documents"."id" = $3 /*application:Core,job:RenderDocumentJob,pack:documents,request_id:6661aa94*/
+2026-02-27 14:01:32.455 UTC [2203] LOG:  execute a56: SELECT "invoices".* FROM "invoices" WHERE "invoices"."id" = $1 LIMIT $2 /*application:Core,controller:payments,action:create,pack:billing,request_id:d0994c72*/
+2026-02-27 14:01:32.463 UTC [2203] LOG:  statement: BEGIN
+2026-02-27 14:01:32.471 UTC [2203] LOG:  execute a35: INSERT INTO "payments" ("invoice_id", "amount_cents", "processor_ref", "created_at") VALUES ($1, $2, $3, $4) RETURNING "id" /*application:Core,controller:payments,action:create,pack:billing,request_id:d0994c72*/
+2026-02-27 14:01:32.483 UTC [2203] LOG:  execute a5: INSERT INTO "ledger_entries" ("payment_id", "account", "amount_cents") VALUES ($1, $2, $3) /*application:Core,controller:payments,action:create,pack:billing,request_id:d0994c72*/
+2026-02-27 14:01:32.488 UTC [2203] LOG:  execute a18: UPDATE "invoices" SET "paid_at" = $1 WHERE "invoices"."id" = $2 /*application:Core,controller:payments,action:create,pack:billing,request_id:d0994c72*/
+2026-02-27 14:01:32.494 UTC [2203] LOG:  execute a42: UPDATE "policies" SET "paid_through" = "paid_through" + INTERVAL '1 month', "status" = $1 WHERE "policies"."id" = $2 /*application:Core,controller:payments,action:create,pack:billing,request_id:d0994c72*/
+2026-02-27 14:01:32.505 UTC [2203] LOG:  statement: COMMIT
+2026-02-27 15:35:08.738 UTC [2201] LOG:  statement: BEGIN
+2026-02-27 15:35:08.740 UTC [2201] LOG:  execute a45: SELECT "quotes".* FROM "quotes" WHERE "quotes"."id" = $1 LIMIT $2 FOR UPDATE /*application:Core,controller:quotes,action:bind,pack:quoting,request_id:f711060e*/
+2026-02-27 15:35:08.742 UTC [2201] LOG:  execute a13: INSERT INTO "customers" ("full_name", "email", "mailing_address") VALUES ($1, $2, $3) RETURNING "id" /*application:Core,controller:quotes,action:bind,pack:quoting,request_id:f711060e*/
+2026-02-27 15:35:08.750 UTC [2201] LOG:  execute a34: INSERT INTO "policies" ("customer_id", "number", "status", "paid_through") VALUES ($1, $2, $3, $4) RETURNING "id" /*application:Core,controller:quotes,action:bind,pack:quoting,request_id:f711060e*/
+2026-02-27 15:35:08.761 UTC [2201] LOG:  execute a42: INSERT INTO "policy_terms" ("policy_id", "starts_on", "ends_on", "premium_cents") VALUES ($1, $2, $3, $4) RETURNING "id" /*application:Core,controller:quotes,action:bind,pack:quoting,request_id:f711060e*/
+2026-02-27 15:35:08.766 UTC [2201] LOG:  execute a33: UPDATE "quotes" SET "bound_at" = $1 WHERE "quotes"."id" = $2 /*application:Core,controller:quotes,action:bind,pack:quoting,request_id:f711060e*/
+2026-02-27 15:35:08.767 UTC [2201] LOG:  statement: COMMIT

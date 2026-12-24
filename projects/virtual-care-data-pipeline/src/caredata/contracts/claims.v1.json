@@ -1,0 +1,3 @@
+{"source": "claims", "version": 1, "key": "claim_id", "fields": {
+ "claim_id": {"type": "str"}, "member_id": {"type": "str"}, "service_date": {"type": "date"}, "received_at": {"type": "timestamp"},
+ "amount": {"type": "number", "min": 0, "max": 100000}, "status": {"type": "str", "enum": ["paid", "denied", "pending"]}}}

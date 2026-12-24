@@ -1,35 +1,90 @@
-# Closet design studio
+# Closet Configurator
 
-[![projects-ci](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![Live demo](https://img.shields.io/badge/live-demo-2ea44f)](https://closet-configurator-demo.tanglement.dev)
+[![projects CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![License: Proprietary](https://img.shields.io/badge/license-proprietary-red.svg)](https://github.com/MarcBittner/ai-portfolio/blob/main/LICENSE)
+[![TypeScript](https://img.shields.io/badge/TypeScript-3178C6?logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
+[![React 18](https://img.shields.io/badge/React-18-20232A?logo=react&logoColor=61DAFB)](https://react.dev/)
+[![three](https://img.shields.io/badge/three-000000?logo=threedotjs&logoColor=white)](https://threejs.org/)
+[![Node 22](https://img.shields.io/badge/Node-22-5FA04E?logo=nodedotjs&logoColor=white)](https://nodejs.org/)
 
-Live: https://closet-configurator-demo.tanglement.dev
+A closet dealer designs a closet with a homeowner, shows it in 3D and quotes a price. Then the
+maker changes the parts catalog, and a closet that was already agreed can no longer be built.
+This app prices and checks the design, and tests a new catalog on saved designs before it goes live.
 
-![A four-section closet shown in 3D with its price and fit check](docs/screenshot.png)
+**Live demo: [closet-configurator-demo.tanglement.dev](https://closet-configurator-demo.tanglement.dev)**
 
-A home-organization dealer designs a closet with a homeowner, shows it in 3D and quotes a price. Later the maker changes its board or drawer hardware, and some closets that were already approved can no longer be built. This demo checks every saved design before a catalog update reaches a dealer. The dealers, homeowners and prices are invented.
+All dealers, homeowners, prices and catalogs are invented.
+
+![A closet in 3D with its sections, price and fit check](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/closet-configurator/docs/main.webp)
 
 ## Try it
 
-1. Press **Reset sample data**. A four-section closet appears in 3D with an estimate of $1,862 and the line "Fits. Every section can be built." Drag the picture to turn it.
-2. Untick **Instanced rendering**. The draw calls rise from 6 to 28 and turn red, over the budget of 20. Tick it again.
-3. Set **Wall width** to 144" and the third section's width to 36". It still fits, and the price changes.
-4. Open **Release check**. Harbor Storage shows **1 would break**: design D-102 has a shelf that would sag under the new limit. Press **Pin to 2026.1**, then **Publish to Harbor Storage**. Go back to **Design**: your 36" shelf is now marked red.
-5. Open **Privacy** and press **Erase personal data** on D-101. The homeowner reads **erased**, the design stays, and the audit log records it.
+1. Press **Reset sample data**. On **Design**, the sample closet costs $1,862 and the page says **Fits. Every section can be built.**
+2. Untick **Instanced rendering**. The same picture goes from 6 draw calls to 28, over the budget of 20, and the count turns red. Tick it again.
+3. Open **Release check**. For the California dealer, one saved design would break on catalog 2026.2, so the publish button is off. Press **Pin to** 2026.1 on that design, then **Publish to** that dealer.
+4. Back on **Design**, set **Wall width** to 144 and make the third section 36 inches wide. The new catalog stops shelves at 30 inches, so the section turns red and the design cannot be saved.
+5. Open **Privacy** and press **Export data**, then **Erase personal data**. The person is gone, the design stays, and the audit log has both lines.
+
+## Screens
+
+| Screen | What it does |
+|---|---|
+| Design | Sections and sizes, the 3D view, the price, the fit check and saved designs |
+| Release check | Prices and problems for saved designs on the next catalog, for each dealer |
+| Privacy | Export or erase a homeowner's details, and the audit log |
 
 ## Why it is built this way
 
-- One parts list drives both the price and the 3D picture, so the customer is never quoted for something they did not see.
-- The server applies the fit rules. A browser that skips them still cannot save a closet that cannot be built.
-- A new catalog ships dealer by dealer, and is refused while any saved design would break. An approved closet can stay on its old catalog.
-- Identical boards are drawn in one call each (instancing). The counter on screen is read from the renderer, so the budget is checked against real numbers.
+- **A new catalog is tried on saved designs before it goes live.** The server refuses to publish while an unpinned design would break. Limit: it knows saved designs only. One that is open on screen and not saved is not in the check.
+- **A pinned design keeps its old rules and price in the saved list.** Limit: **Open in 3D** quotes it on the dealer's live catalog. A pinned design then shows the new price and may be marked as broken.
+- **The server refuses to save a design that breaks a rule.** It runs the same check as the page, so skipping the page does not help. Limit: the rules cover wall width, shelf and drawer width, and depth. They know nothing of doors, windows or uneven walls.
+- **Erasing removes the person and keeps the design.** Name, email and address go. The room, sizes and price stay. Limit: a file exported earlier is out of reach.
+- **Equal parts are drawn together.** Each material is one draw call, however many parts it has. Limit: the budget of 20 is only shown, it blocks nothing, and marking a broken section adds a call.
+
+![Release check with a design that would break and a disabled publish button](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/closet-configurator/docs/after.webp)
+
+## Architecture
+
+```mermaid
+flowchart LR
+  U[React page] --> V[Three.js view]
+  U --> A[Node server]
+  E[Shared rules: fit, price, parts] --> V
+  E --> A
+  A --> S[(Dealers and designs in memory)]
+  C[Catalog versions] --> E
+```
+
+## Stack
+
+| Layer | Choice |
+|---|---|
+| Page | TypeScript, React 18, built with Vite |
+| 3D | The `three` package with `InstancedMesh` and `OrbitControls` |
+| Server | `node:http` on Node 22, no framework |
+| Rules | `shared/engine.ts`, used by the page and the server |
+| Data | In memory |
+| Tests | Vitest |
+
+## Run it
+
+Needs Node 22.
+
+```bash
+cd projects/closet-configurator
+npm ci
+npm run typecheck
+npm test
+npm run build
+npm start   # http://localhost:8080
+```
 
 ## Technical details
 
-- React 18, TypeScript and Three.js, built with Vite. A Node.js 22 HTTP server with no web framework.
-- `shared/` holds the catalog, fit rules, geometry and pricing, used by both the browser and the server. `server/` holds the API and the in-memory data.
-- Tests (Vitest) cover the fit rules, geometry inside the wall, input checks, the publish gate, dealer separation and erasure. CI runs typecheck, build and tests.
-- Not included: sign-in (the dealer id is taken from the request), a database (data resets on restart and visitors share it), load testing, and a real product catalog.
-
-```sh
-docker build -t closet-configurator . && docker run -p 8080:8080 closet-configurator
-```
+- **Privacy:** there is no sign-in. The dealer is picked from a list, and the Privacy screen lists homeowners of all dealers. A design id only opens under its own dealer. Visitors share the data, so do not type real names.
+- **Price:** the price is worked out from the sections. The 3D view is drawn from a parts list. They share the shelf and drawer counts, not one list.
+- **Limits:** up to 40 saved designs, and the audit log keeps the last 50 lines. The data resets on restart.
+- **Catalogs:** two versions, both written in `shared/catalog.ts`.
+- **Tests:** 10 tests cover the fit rules, dealer markup, blocked releases, pinning, erasing and one dealer asking for another's design.
+- **Not included:** payments, order files for a factory, and a real parts catalog.

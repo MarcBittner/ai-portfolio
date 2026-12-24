@@ -1,0 +1,32 @@
+# Names and limits only. Never put a key in this file. All amounts are invented.
+[promise]
+hours = 72         # how far the search looks
+keys_needed = 2    # what the design says a thief needs for a token without a bond
+
+[keys]
+mint             = { holder = "mint service",       may = ["mint"] }
+redeem           = { holder = "payout service",     may = ["redeem"] }
+allowlist        = { holder = "compliance",         may = ["approve"] }
+price            = { holder = "price service",      may = ["price"] }
+operations       = { holder = "operations on duty", may = ["stop", "start", "emergency-price-1"] }
+second_signature = { holder = "treasury",           may = ["emergency-price-2"] }
+admin            = { holder = "founders",           may = ["admin"] }
+swap             = { holder = "swap service",       may = ["swap"] }
+watcher          = { holder = "watcher",            may = ["compare"] }
+
+[limits]
+mint            = { cap = 2_000_000, hours = 24 }                    # only to approved accounts
+redeem          = { cap = 300_000, hours = 24 }                      # names who is paid
+swap            = { cap = 500_000, hours = 24, below_percent = 2 }   # quote at most 2 % under the price
+window          = { cap = 500_000, hours = 24 }                      # needs no key: anyone who pays the price
+price           = { step_percent = 10, every_hours = 1, waits_hours = 1, max_age_hours = 24 }
+emergency_price = { signatures = 2, lowest_percent = 1 }             # takes effect at once
+admin           = { waits_hours = 48 }
+
+[alarms]
+compare      = { every_minutes = 15 }   # tokens and price against the custodian's statement; pauses
+admin_change = { announced = true, cancelled_within_hours = 24 }
+
+[plan]
+keys   = "alias/issuer/"   # alias/issuer/mint is the key called mint
+limits = "/issuer/ledger/" # parameter /issuer/ledger/redeem/cap is limits.redeem.cap

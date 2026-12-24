@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<SharingRules xmlns="http://soap.sforce.com/2006/04/metadata">
+    <sharingCriteriaRules>
+        <fullName>Escalations_to_Adjudication</fullName>
+        <accessLevel>Read</accessLevel>
+        <label>Escalations to Adjudication</label>
+        <sharedTo>
+            <roleAndSubordinatesInternal>Adjudication_Supervisor</roleAndSubordinatesInternal>
+        </sharedTo>
+        <criteriaItems>
+            <field>Status</field>
+            <operation>equals</operation>
+            <value>Escalated</value>
+        </criteriaItems>
+    </sharingCriteriaRules>
+</SharingRules>

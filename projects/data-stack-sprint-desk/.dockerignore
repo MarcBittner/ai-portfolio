@@ -1,0 +1,12 @@
+**/__pycache__
+.pytest_cache
+.ruff_cache
+*.egg-info
+build
+sample_dbt/target
+sample_dbt/logs
+*.duckdb
+tests
+docs
+sample_dbt
+tools

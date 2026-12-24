@@ -1,0 +1,11 @@
+[promise]
+hours = 4
+keys_needed = 2
+[keys]
+publisher = { holder = "a", may = ["price"] }
+stopper = { holder = "b", may = ["stop", "start"] }
+[limits]
+window = { cap = 100, hours = 6 }
+price = { step_percent = 10, every_hours = 1, waits_hours = 1, max_age_hours = 24 }
+[alarms]
+compare = { every_minutes = 60 }

@@ -1,0 +1,68 @@
+{
+  "Comment": "Reads a possible side effect report, waits for a safety officer, files the case",
+  "StartAt": "ReadReport",
+  "TimeoutSeconds": 259200,
+  "States": {
+    "ReadReport": {
+      "Type": "Task",
+      "Resource": "${lambda}:read-report:live",
+      "Parameters": {
+        "job.$": "$.job",
+        "source.$": "$.source"
+      },
+      "ResultPath": "$.report",
+      "Next": "SafetyReview"
+    },
+    "SafetyReview": {
+      "Type": "Task",
+      "Resource": "arn:aws:states:::lambda:invoke.waitForTaskToken",
+      "Parameters": {
+        "FunctionName": "${lambda}:request-approval:live",
+        "Payload": {
+          "token.$": "$$.Task.Token",
+          "job.$": "$.job",
+          "ask": "safety review"
+        }
+      },
+      "ResultPath": "$.review",
+      "Next": "Reportable"
+    },
+    "Reportable": {
+      "Type": "Choice",
+      "Choices": [
+        {
+          "Variable": "$.review.reportable",
+          "BooleanEquals": true,
+          "Next": "FileCase"
+        }
+      ],
+      "Default": "NotReportable"
+    },
+    "FileCase": {
+      "Type": "Task",
+      "Resource": "${lambda}:file-case",
+      "Parameters": {
+        "job.$": "$.job",
+        "report.$": "$.report.report_key",
+        "officer.$": "$.review.officer"
+      },
+      "ResultPath": "$.case",
+      "Next": "NotifyTeam"
+    },
+    "NotifyTeam": {
+      "Type": "Task",
+      "Resource": "arn:aws:states:::sqs:sendMessage",
+      "Parameters": {
+        "QueueUrl": "${queue_url}",
+        "MessageBody": {
+          "job.$": "$.job",
+          "case.$": "$.case.case_id"
+        }
+      },
+      "End": true
+    },
+    "NotReportable": {
+      "Type": "Succeed"
+    }
+  }
+}

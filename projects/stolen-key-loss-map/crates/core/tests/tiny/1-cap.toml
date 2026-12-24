@@ -1,0 +1,9 @@
+[promise]
+hours = 6
+keys_needed = 2
+[keys]
+payout = { holder = "a", may = ["redeem"] }
+[limits]
+redeem = { cap = 10, hours = 2 }
+[alarms]
+compare = { every_minutes = 60 }

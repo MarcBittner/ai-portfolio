@@ -1,0 +1,163 @@
+{
+  "version": 4,
+  "terraform_version": "1.17.3",
+  "serial": 41,
+  "outputs": {},
+  "lineage": "ee9c5f8e6010806a6976062bbe779eca",
+  "resources": [
+    {
+      "module": "module.db",
+      "mode": "managed",
+      "type": "aws_db_instance",
+      "name": "this",
+      "provider": "provider[\"registry.terraform.io/hashicorp/aws\"]",
+      "instances": [
+        {
+          "schema_version": 2,
+          "attributes": {
+            "id": "db-8DEAE78F9483ADF13C4F64EFB8",
+            "identifier": "ci-runners",
+            "arn": "arn:aws:rds:us-east-1:111122223333:db:ci-runners",
+            "address": "ci-runners.ca54c08b9311.us-east-1.rds.amazonaws.com",
+            "endpoint": "ci-runners.ca54c08b9311.us-east-1.rds.amazonaws.com:5432",
+            "allocated_storage": 50,
+            "apply_immediately": false,
+            "auto_minor_version_upgrade": true,
+            "copy_tags_to_snapshot": false,
+            "db_subnet_group_name": "ci-runners",
+            "dedicated_log_volume": false,
+            "delete_automated_backups": true,
+            "deletion_protection": false,
+            "engine": "postgres",
+            "engine_version": "16",
+            "engine_version_actual": "16.4",
+            "instance_class": "db.t4g.medium",
+            "max_allocated_storage": 0,
+            "monitoring_interval": 0,
+            "multi_az": false,
+            "performance_insights_enabled": false,
+            "port": 5432,
+            "publicly_accessible": false,
+            "region": "us-east-1",
+            "skip_final_snapshot": true,
+            "storage_encrypted": true,
+            "storage_type": "gp3",
+            "username": "app",
+            "listener_endpoint": [],
+            "replicas": [],
+            "master_user_secret": [
+              {
+                "kms_key_id": "arn:aws:kms:us-east-1:111122223333:key/a65c319eb09f86be6ad1c699b34e4b77",
+                "secret_arn": "arn:aws:secretsmanager:us-east-1:111122223333:secret:rds!db-ci-runners",
+                "secret_status": "active"
+              }
+            ],
+            "tags_all": {},
+            "vpc_security_group_ids": [
+              "sg-028fd75dac0c5c4a1"
+            ],
+            "availability_zone": "us-east-1a",
+            "backup_retention_period": 7,
+            "replicate_source_db": "",
+            "final_snapshot_identifier": "ci-runners-final",
+            "manage_master_user_password": true
+          },
+          "sensitive_attributes": [
+            [
+              {
+                "type": "get_attr",
+                "value": "password"
+              }
+            ],
+            [
+              {
+                "type": "get_attr",
+                "value": "password_wo"
+              }
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "module": "module.db",
+      "mode": "managed",
+      "type": "aws_db_subnet_group",
+      "name": "this",
+      "provider": "provider[\"registry.terraform.io/hashicorp/aws\"]",
+      "instances": [
+        {
+          "schema_version": 0,
+          "attributes": {
+            "id": "ci-runners",
+            "name": "ci-runners",
+            "arn": "arn:aws:rds:us-east-1:111122223333:subgrp:ci-runners",
+            "region": "us-east-1",
+            "description": "Subnets for ci-runners",
+            "subnet_ids": [
+              "subnet-0a6d555427b1804e1",
+              "subnet-0f473d10de7feafba"
+            ],
+            "vpc_id": "vpc-08deae78f9483adf1",
+            "supported_network_types": [
+              "IPV4"
+            ],
+            "tags_all": {}
+          },
+          "sensitive_attributes": []
+        }
+      ]
+    },
+    {
+      "module": "module.db",
+      "mode": "managed",
+      "type": "aws_security_group",
+      "name": "this",
+      "provider": "provider[\"registry.terraform.io/hashicorp/aws\"]",
+      "instances": [
+        {
+          "schema_version": 1,
+          "attributes": {
+            "id": "sg-028fd75dac0c5c4a1",
+            "name": "ci-runners-db",
+            "description": "Postgres clients",
+            "vpc_id": "vpc-08deae78f9483adf1",
+            "region": "us-east-1",
+            "arn": "arn:aws:ec2:us-east-1:111122223333:security-group/sg-028fd75dac0c5c4a1",
+            "revoke_rules_on_delete": false,
+            "ingress": [],
+            "egress": [],
+            "tags_all": {}
+          },
+          "sensitive_attributes": []
+        }
+      ]
+    },
+    {
+      "module": "module.db",
+      "mode": "managed",
+      "type": "aws_vpc_security_group_ingress_rule",
+      "name": "clients",
+      "provider": "provider[\"registry.terraform.io/hashicorp/aws\"]",
+      "instances": [
+        {
+          "index_key": "10.0.0.0/8",
+          "schema_version": 0,
+          "attributes": {
+            "id": "sgr-08deae78f9483adf1",
+            "security_group_id": "sg-028fd75dac0c5c4a1",
+            "cidr_ipv4": "10.0.0.0/8",
+            "ip_protocol": "tcp",
+            "from_port": 5432,
+            "to_port": 5432,
+            "region": "us-east-1",
+            "tags_all": {},
+            "arn": "arn:aws:ec2:us-east-1:111122223333:security-group-rule/sgr-08deae78f9483adf1",
+            "security_group_rule_id": "sgr-08deae78f9483adf1"
+          },
+          "sensitive_attributes": []
+        }
+      ]
+    }
+  ]
+}

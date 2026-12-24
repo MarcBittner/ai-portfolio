@@ -1,4 +1,5 @@
 import json
+import os
 import subprocess
 import sys
 from concurrent.futures import ThreadPoolExecutor
@@ -72,7 +73,8 @@ def test_files_that_cannot_be_read_say_why(changes, words):
 
 def test_requests_that_are_too_large_are_refused():
     assert post("/api/check", terraform="#" * 1_000_001).status_code == 413
-    assert post("/api/check", terraform="#" * 150_001).status_code == 422
+    long = post("/api/check", terraform="#" * 150_001)
+    assert (long.status_code, long.json()["detail"]) == (422, "main.tf: at most 150,000 characters")
 
 
 def test_files_with_windows_line_ends_are_read_the_same():
@@ -120,7 +122,7 @@ def test_the_answer_does_not_depend_on_the_order_of_a_set():
             capture_output=True,
             text=True,
             check=True,
-            env={"PYTHONPATH": ":".join(p for p in sys.path if p), "PYTHONHASHSEED": str(seed)},
+            env={**os.environ, "PYTHONPATH": ":".join(p for p in sys.path if p), "PYTHONHASHSEED": str(seed)},
         ).stdout
         for seed in (1, 2, 3)
     }

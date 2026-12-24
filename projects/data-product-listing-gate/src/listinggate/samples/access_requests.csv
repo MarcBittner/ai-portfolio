@@ -1,0 +1,12 @@
+request_id,asset,grantee,clear_categories,status,expires,purpose
+AR-201,Unit Readiness,readiness_analysts,PII,Approved,2027-03-31,Call units about named gaps
+AR-202,Unit Readiness,medical_planners,PHI,Approved,2027-06-30,Plan medical follow-up
+AR-203,Unit Readiness,logistics_planners,,Approved,2027-06-30,Match parts to ready units
+AR-204,Unit Readiness,contractor_support,PII,Approved,2026-11-30,Support contract ended
+AR-205,Personnel Master,personnel_office,PII,Approved,,Keep the records
+AR-206,Duty Roster,personnel_office,PII,Approved,,Run the roster
+AR-207,Duty Roster,readiness_analysts,,Approved,2027-03-31,Count shifts per unit
+AR-208,Readiness Extract,training_command,,Approved,2027-06-30,Plan courses
+AR-209,Parts Forecast,logistics_planners,,Approved,2027-06-30,Order parts
+AR-210,Parts Forecast,supply_office,,Approved,2027-06-30,Check stock against the forecast
+AR-211,Duty Roster,logistics_planners,,Requested,,Plan transport

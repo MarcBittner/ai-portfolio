@@ -1,0 +1,24 @@
+# Edit anything here and press "Use this text". Names, prices and hours are invented.
+prices:
+  credit: 3.00            # dollars per warehouse credit
+  engineer_hour: 90       # work must pay this back within a year
+  connector_rows:         # dollars per million paid rows, for each connection, each month
+    - {up_to_million: 1, per_million: 500}
+    - {up_to_million: 5, per_million: 350}
+    - {per_million: 200}
+
+people:                   # hours: what is free this sprint after support and meetings
+  - {name: Ines, hours: 6, knows: [netsuite, salesforce]}
+  - {name: Tomas, hours: 12, knows: [hubspot, zendesk], learning: [netsuite]}
+  - {name: Priya, hours: 9, knows: [dbt, snowflake, product_app]}
+  - {name: Wen, hours: 6, knows: [jira, salesforce], learning: [dbt]}
+
+hours: {stop: 3, slow-load: 2, slow-build: 4, setting: 1, fix: 8}
+hours_by_item:
+  "fix:stg_netsuite__transaction_line": 10
+  "stop:mart_campaign_attribution": 5
+
+pipeline_users: [DBT_PROD, FIVETRAN_USER]   # their reads are not use
+unwritten_promise_hours: 24                 # assumed for readers nobody wrote down
+hours_per_failure: 0.1                      # time lost to each failed run
+work_carried_over: 0.5                      # a slower run does half of the work of the runs it replaces

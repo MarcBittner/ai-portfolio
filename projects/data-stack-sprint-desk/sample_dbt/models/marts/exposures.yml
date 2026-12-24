@@ -1,0 +1,70 @@
+version: 2
+exposures:
+  - name: revenue_dashboard
+    label: Revenue dashboard
+    type: dashboard
+    owner:
+      name: Finance
+      email: revenue_dashboard@northlane.example
+    config:
+      meta:
+        fresh_within_hours: 24
+    depends_on:
+      - ref('fct_revenue')
+  - name: sales_forecast
+    label: Sales forecast
+    type: dashboard
+    owner:
+      name: Sales operations
+      email: sales_forecast@northlane.example
+    config:
+      meta:
+        fresh_within_hours: 24
+    depends_on:
+      - ref('fct_pipeline_snapshot')
+      - ref('dim_customer')
+  - name: crm_lead_scores
+    label: Lead scores in the CRM
+    type: application
+    owner:
+      name: Marketing operations
+      email: crm_lead_scores@northlane.example
+    config:
+      meta:
+        fresh_within_hours: 4
+    depends_on:
+      - ref('fct_lead_score')
+  - name: support_queue
+    label: Support queue
+    type: dashboard
+    owner:
+      name: Customer support
+      email: support_queue@northlane.example
+    config:
+      meta:
+        fresh_within_hours: 2
+    depends_on:
+      - ref('fct_ticket_queue')
+  - name: customer_health
+    label: Customer health
+    type: dashboard
+    owner:
+      name: Customer success
+      email: customer_health@northlane.example
+    config:
+      meta:
+        fresh_within_hours: 24
+    depends_on:
+      - ref('fct_product_usage')
+      - ref('dim_customer')
+  - name: engineering_delivery
+    label: Engineering delivery
+    type: dashboard
+    owner:
+      name: Product engineering
+      email: engineering_delivery@northlane.example
+    config:
+      meta:
+        fresh_within_hours: 24
+    depends_on:
+      - ref('fct_delivery_flow')

@@ -1,0 +1,36 @@
+# The people who make the calls. A value like ${STAGING_KEY} is read from the environment
+# and never written to a finding or an evidence file.
+version: 1
+
+actors:
+  - id: child
+    name: The child
+    headers: {Authorization: "Bearer {startSession.page_token}"}
+
+  - id: parent
+    name: The parent
+    headers: {Authorization: "Bearer {decideConsent.page_token}"}
+    mailbox:
+      get: /staging/inbox/{consent_id}
+      headers: {X-Inbox-Key: test-inbox-key}
+      gives: code
+
+  - id: game-a
+    name: Game A's server
+    customer: game-a
+    headers: {X-Api-Key: test-key-game-a}
+
+  - id: game-b
+    name: Game B's server
+    customer: game-b
+    headers: {X-Api-Key: test-key-game-b}
+
+  - id: age-partner
+    name: The age check partner
+    signs:
+      secret: test-signing-game-a
+      signature_header: X-Signature
+      time_header: X-Signed-At
+
+  - id: nobody
+    name: Somebody with no key

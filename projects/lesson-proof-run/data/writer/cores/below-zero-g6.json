@@ -1,0 +1,54 @@
+{
+  "id": "below-zero-g6",
+  "grade": 6,
+  "skill": "numbers below zero",
+  "blocks": [
+    {
+      "id": "b1",
+      "say": "At the school yard it is three degrees. Then it falls by eight degrees.",
+      "show": "3 − 8"
+    },
+    {
+      "id": "b2",
+      "say": "Three minus eight is minus five.",
+      "show": "3 − 8 = −5"
+    },
+    {
+      "id": "b3",
+      "say": "Go back up: minus five plus eight is three.",
+      "show": "−5 + 8 = 3"
+    }
+  ],
+  "practice": [
+    {
+      "id": "p1",
+      "question": "At noon the temperature at the school yard is 4 °C. It falls by 9 °C. What is the temperature now?",
+      "choices": [
+        "5 °C",
+        "−5 °C",
+        "13 °C"
+      ],
+      "answer": "−5 °C",
+      "calculation": "4 − 9",
+      "hint": "Count back from 4. Keep going.",
+      "steps": [
+        "4 − 9 = −5"
+      ]
+    },
+    {
+      "id": "p2",
+      "question": "What is −7 + 5?",
+      "choices": [
+        "12",
+        "−2",
+        "−12"
+      ],
+      "answer": "−2",
+      "calculation": "−7 + 5",
+      "hint": "Start at −7 and count up.",
+      "steps": [
+        "−7 + 5 = −2"
+      ]
+    }
+  ]
+}

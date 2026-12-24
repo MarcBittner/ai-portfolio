@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Who gets woken: commercial and FedRAMP on-call</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<header>
+  <h1>Who gets woken: commercial and FedRAMP on-call</h1>
+  <p>For the manager of one cloud operations team that carries both pagers. Find which alerts can go quieter without
+    missing a real page, and staff the next schedule when only cleared engineers may hold FedRAMP. Invented data.</p>
+</header>
+<main>
+  <div id="error" class="banner bad" role="alert" hidden></div>
+
+  <section>
+    <div id="headline" class="stats">Loading…</div>
+    <p class="start"><b>Start here:</b> press <b>Mute the 5 noisiest alerts</b> to see what that would miss, then <b>Apply safe changes</b>.</p>
+    <div class="row">
+      <button id="mute">Mute the 5 noisiest alerts</button>
+      <button id="safe" class="primary">Apply safe changes</button>
+      <button id="clear">Undo all changes</button>
+      <button id="reset">Reset sample data</button>
+    </div>
+    <div id="replay" class="banner" aria-live="polite" hidden></div>
+    <div id="signRow" class="row" hidden>
+      <label class="inline">Security sign-off by <input id="signer" maxlength="60" placeholder="name of your security partner"></label>
+      <button id="sign">Record sign-off</button>
+      <span id="signState" class="hint"></span>
+    </div>
+    <h2>Decide this week</h2>
+    <ol id="decisions"></ol>
+    <label class="inline">Limit: nights woken per week <input id="limit" type="number" min="0" max="7" step="0.5" value="2"></label>
+  </section>
+
+  <section>
+    <h2>Each alert, replayed against the page log</h2>
+    <p class="hint">A real page is one that needed action or was an incident. A change is safe only if no real page is
+      lost, late (over 5 min for sev1, 15 min for sev2, the next business morning for sev3) or hidden behind an earlier page that was
+      noise, less severe or already over. ✓ marks the safe change that spares the most nights.</p>
+    <div class="scroll"><table id="rules" class="cards"></table></div>
+  </section>
+
+  <section>
+    <h2>Who was woken, night by night</h2>
+    <p class="legend"><span class="key woken-fedramp">F</span> woken by FedRAMP
+      <span class="key woken-commercial">C</span> woken by commercial
+      <span class="key spared-fedramp">·</span> spared by the changes that are ready to ship.
+      Night is 22:00 to 07:00 where that engineer lives.</p>
+    <div class="scroll"><table id="grid"></table></div>
+  </section>
+
+  <section>
+    <h2>Next on-call schedule</h2>
+    <p class="hint">Cleared means screened and approved to work inside the FedRAMP boundary. Only cleared engineers may hold a FedRAMP
+      slot. Nobody holds two slots in a week or works through leave.</p>
+    <div class="row">
+      <label class="inline">Clear one more engineer <select id="clearName"></select></label>
+      <label class="inline">cleared from week <select id="clearFrom"></select></label>
+      <button id="rebuild">Rebuild schedule</button>
+    </div>
+    <div class="scroll"><table id="rota" class="cards"></table></div>
+    <p id="shifts" class="hint"></p>
+  </section>
+
+  <section>
+    <h2>Hand-off</h2>
+    <p id="handoff" class="hint"></p>
+    <div class="row">
+      <button id="note">Write the Monday note</button>
+      <button id="download" disabled>Download alarm_routing.tf</button>
+    </div>
+    <div id="noteBox" hidden>
+      <p id="noteSource" class="source"></p>
+      <pre id="noteText" class="wrap"></pre>
+    </div>
+    <div class="scroll"><pre id="terraform"></pre></div>
+  </section>
+
+  <section>
+    <details>
+      <summary>Use your own page log and roster</summary>
+      <p class="hint">Page log columns: id, fired_at, alert, boundary (commercial or fedramp), severity (sev1 to sev3),
+        kind (availability, capacity, security), open_min (minutes the alert kept firing), outcome (self_cleared,
+        no_action, action, incident), paged (who), incident. Times without a zone are read as UTC. Edit the sample below
+        or replace it. The app does not store what you send, and a reload brings the sample back.</p>
+      <label>Page log (CSV) <input type="file" id="pagesFile" accept=".csv,text/csv"></label>
+      <textarea id="pagesCsv" rows="8" spellcheck="false"></textarea>
+      <p class="hint">Roster columns: name, utc_offset, cleared (yes or no), cleared_from, leave
+        (dates as 2027-01-18..2027-01-24, several split by ;).</p>
+      <label>Roster (CSV) <input type="file" id="rosterFile" accept=".csv,text/csv"></label>
+      <textarea id="rosterCsv" rows="8" spellcheck="false"></textarea>
+      <div class="row">
+        <label class="inline">Schedule starts <input type="date" id="start"></label>
+        <label class="inline">Weeks <input type="number" id="weeks" min="1" max="8"></label>
+        <button id="check" class="primary">Check my data</button>
+      </div>
+      <ul id="dataErrors" class="errors"></ul>
+    </details>
+  </section>
+</main>
+<script src="/static/app.js"></script>
+</body>
+</html>

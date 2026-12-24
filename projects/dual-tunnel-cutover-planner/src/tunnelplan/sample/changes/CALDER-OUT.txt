@@ -1,0 +1,11 @@
+crypto ikev2 proposal CNSA-IKE
+ encryption aes-gcm-256
+ prf sha384
+ group 20
+crypto ikev2 policy OUTER
+ proposal CNSA-IKE
+ no proposal LEGACY-IKE
+crypto ipsec transform-set CNSA-ESP esp-gcm 256
+ mode tunnel
+crypto ipsec profile OUTER-PROT
+ set transform-set CNSA-ESP

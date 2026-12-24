@@ -1,0 +1,187 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Patient feed publish gate</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font:15px/1.5 system-ui,sans-serif;color:#1c2330;background:#f5f6f8}
+main{max-width:980px;margin:0 auto;padding:16px}
+h1{font-size:22px;margin:8px 0}
+h2{font-size:17px;margin:0 0 8px}
+p{margin:6px 0}
+section{background:#fff;border:1px solid #dde1e8;border-radius:8px;padding:14px;margin:12px 0}
+label{display:block;font-weight:600;margin:8px 0 2px}
+select,input,button{font:inherit;max-width:100%;padding:7px 9px;border:1px solid #c3c9d4;border-radius:6px;background:#fff}
+input{width:100%}
+button{background:#14655a;border-color:#14655a;color:#fff;cursor:pointer}
+button.tab{background:#fff;color:#14655a}
+button.tab[aria-pressed=true]{background:#14655a;color:#fff}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0}
+.tasks{display:flex;flex-wrap:wrap;gap:6px;padding:0;list-style:none}
+.tasks li{border:2px solid #c3c9d4;border-radius:6px;padding:6px 10px;min-width:150px;flex:1}
+.tasks b{display:block;font-family:ui-monospace,monospace;font-size:13px}
+.success{border-color:#14655a!important;background:#eaf5f2}
+.failed{border-color:#b3261e!important;background:#fdeceb}
+.upstream_failed{border-style:dashed!important;color:#6b7280}
+.verdict{font-weight:700;padding:10px;border-radius:6px}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:13px}
+th,td{text-align:left;padding:5px 8px;border-bottom:1px solid #e6e9ef;white-space:nowrap}
+code,.mono{font-family:ui-monospace,monospace;font-size:13px;overflow-wrap:anywhere}
+.muted{color:#5b6475}
+</style>
+</head>
+<body>
+<main>
+<h1>A bad partner file should not reach a patient's advocate</h1>
+<p>Nightly patient and visit feeds load into a warehouse, dbt builds the models and tests them, and the FastAPI data API
+serves a night only if every check passes. Otherwise it keeps serving the last good night and says so. All data is invented.</p>
+
+<section>
+<h2>1. Run tonight's load</h2>
+<label for="batch">What arrives from the partner</label>
+<select id="batch"></select>
+<p class="muted" id="what"></p>
+<label for="note">Or type your own visit note (try an SSN or phone number)</label>
+<input id="note" maxlength="200" placeholder="optional, do not type real information">
+<div class="row"><button id="run">Run pipeline</button><span id="busy" class="muted"></span></div>
+<ul class="tasks" id="tasks"></ul>
+<div id="verdict"></div>
+<div id="detail"></div>
+</section>
+
+<section>
+<h2>2. What the data API returns now</h2>
+<p class="muted">The same <code>GET /api/v1/patients</code>, with a different <code>X-Role</code> header.</p>
+<div class="row">
+<button class="tab" data-role="care_advocate" aria-pressed="true">care_advocate</button>
+<button class="tab" data-role="analyst" aria-pressed="false">analyst</button>
+<button class="tab" data-role="product" aria-pressed="false">product</button>
+<button class="tab" data-role="" aria-pressed="false">no role</button>
+<select id="advocate" aria-label="Advocate"></select>
+</div>
+<p id="asof"></p>
+<div class="scroll"><table id="rows"></table></div>
+</section>
+<p class="muted">Airflow DAG, dbt models and tests are in the source. DuckDB stands in for Snowflake here. API schema: <a href="/docs">/docs</a></p>
+</main>
+<script>
+const $ = id => document.getElementById(id);
+let batches = [], runId = null, role = "care_advocate";
+
+function el(tag, text, cls) {
+  const e = document.createElement(tag);
+  if (text !== undefined) e.textContent = text;
+  if (cls) e.className = cls;
+  return e;
+}
+
+function table(target, rows) {
+  target.replaceChildren();
+  if (!rows.length) return;
+  const head = el("tr");
+  Object.keys(rows[0]).forEach(k => head.append(el("th", k)));
+  target.append(head);
+  rows.forEach(r => {
+    const tr = el("tr");
+    Object.values(r).forEach(v => tr.append(el("td", String(v))));
+    target.append(tr);
+  });
+}
+
+function scrolled(rows) {
+  const box = el("div", undefined, "scroll"), t = el("table");
+  table(t, rows);
+  box.append(t);
+  return box;
+}
+
+async function call(url, options) {
+  const response = await fetch(url, options);
+  const body = await response.json().catch(() => ({detail: "the server did not answer, try again"}));
+  return {ok: response.ok, status: response.status, body};
+}
+
+function tasks(names, states) {
+  $("tasks").replaceChildren(...names.map(n => {
+    const s = states ? states[n] : null;
+    const li = el("li", undefined, s ? s.state : "");
+    li.append(el("b", n), el("span", s ? s.detail : "waiting"));
+    return li;
+  }));
+}
+
+async function api() {
+  const headers = {};
+  if (role) headers["X-Role"] = role;
+  if (role === "care_advocate") headers["X-Advocate-Id"] = $("advocate").value;
+  $("advocate").hidden = role !== "care_advocate";
+  const {ok, status, body} = await call("/api/v1/patients" + (runId ? "?run=" + runId : ""), {headers});
+  if (!ok) {
+    $("asof").textContent = status + ": " + body.detail;
+    table($("rows"), []);
+    return;
+  }
+  $("asof").textContent = "200 · " + body.count + " rows · data_as_of " + body.data_as_of +
+    (body.newer_night_held ? " · newer_night_held: true, tonight's load was not published" : "");
+  table($("rows"), body.rows.slice(0, 8));
+}
+
+async function run() {
+  $("run").disabled = true;
+  $("busy").textContent = "running…";
+  const {ok, body} = await call("/api/run", {method: "POST", headers: {"Content-Type": "application/json"},
+    body: JSON.stringify({batch: $("batch").value, note: $("note").value})});
+  $("run").disabled = false;
+  $("busy").textContent = "";
+  $("detail").replaceChildren();
+  if (!ok) {
+    $("verdict").replaceChildren(el("p", String(body.detail), "verdict failed"));
+    return;
+  }
+  runId = body.run_id;
+  tasks(window.taskNames, body.tasks);
+  $("verdict").replaceChildren(el("p",
+    body.held ? "HELD. The data API still serves the last good night." : "PUBLISHED. The data API serves tonight's data.",
+    "verdict " + (body.held ? "failed" : "success")));
+  if (body.contract_breaks.length) {
+    $("detail").append(el("h2", "Contract breaks"), scrolled(body.contract_breaks.map(b =>
+      ({feed: b.feed, missing: b.missing.join(", ") || "none", unexpected: b.unexpected.join(", ") || "none"}))));
+  }
+  if (body.tests.length) {
+    const bad = body.tests.filter(t => !t.passed);
+    bad.forEach(t => $("detail").append(el("p", "Failed: " + t.name + " (" + t.failures + " rows)", "mono"), scrolled(t.sample)));
+    const all = el("details");
+    all.append(el("summary", "All " + body.tests.length + " dbt tests"),
+      scrolled(body.tests.map(t => ({test: t.name, result: t.passed ? "pass" : "FAIL"}))));
+    $("detail").append(all);
+  }
+  await api();
+}
+
+async function start() {
+  const {body} = await call("/api/batches");
+  batches = body.batches;
+  window.taskNames = body.tasks;
+  batches.forEach(b => $("batch").append(new Option(b.title, b.id)));
+  Object.entries(body.advocates).forEach(([id, name]) => $("advocate").append(new Option(id + " " + name, id)));
+  $("batch").value = "resent";
+  const describe = () => $("what").textContent = batches.find(b => b.id === $("batch").value).what;
+  $("batch").onchange = describe;
+  describe();
+  tasks(body.tasks);
+  $("run").onclick = run;
+  $("advocate").onchange = api;
+  document.querySelectorAll(".tab").forEach(tab => tab.onclick = () => {
+    role = tab.dataset.role;
+    document.querySelectorAll(".tab").forEach(t => t.setAttribute("aria-pressed", String(t === tab)));
+    api();
+  });
+  await api();
+}
+start();
+</script>
+</body>
+</html>
