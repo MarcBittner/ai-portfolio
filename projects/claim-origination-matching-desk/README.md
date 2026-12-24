@@ -1,36 +1,26 @@
 # claim-origination-matching-desk
 
-**An agent that turns incident notices into reviewable case files, and matches people to the claims they are owed using only the data sources they have permitted.** Code decides; the model writes the memo and the plain-language summary; code checks what the model wrote; a human approves every case.
+[![CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
 
-## What it shows
+Live: https://claim-origination-matching-desk-demo.tanglement.dev
 
-- **Origination.** A data-breach notice, a tracking-pixel disclosure or a price-fixing report goes in. Out comes a case file: the extracted facts, the legal authorities that apply, a scored list of reasons, a size estimate and a verdict (refer, ask for more facts, or decline). Declines and information requests never reach the model.
-- **Human review.** Referred cases wait in a queue. Only a person can open or reject them, and every step lands in a hash-chained audit log.
-- **Consent-first matching.** Pick a person, tick the data sources they permit, and see which open claims they match and what each pays. A claim that needs a source they did not permit shows as locked and the source is never read; the access log under the table proves it.
-- **Evaluation and cost.** Labelled notices scored per class against a keyword baseline, a regression gate, and a cost panel showing how many notices need a model call at all.
+![claim desk screen with a referred data-breach case](docs/screenshot.png)
 
-## Try it in three minutes
+A company that files consumer claims has to decide which data breaches and privacy violations are worth a case, and who is owed money from each one. This desk reads an incident notice, drafts a case file for a person to approve, and matches people to open claims using only the data sources they have permitted. All people, companies and amounts are invented.
 
-1. Open the live page, choose **N-01** and press **Run**. Read the facts, the scored reasons and the memo, then press **Approve**.
-2. Run **N-02** (only an email address leaked) and **N-05** (no head count). No model call is made and the page says why.
-3. Matching tab: run **P-1** with all sources, untick “Travel receipts” and run again. The airline claim becomes locked and is not read.
-4. Evaluation tab: per-class numbers, the baseline, the one known miss, cost per 1,000 notices and the gate.
+## Try it
 
-The memo and the summary come from the shared free model gateway. The page labels the tier that answered; if the gateway is busy or offline, a fixed template is shown and labelled as such. All people, companies and amounts are invented.
+1. On **1 Origination**, leave **Notice** at **N-01** and press **Run**. The case shows **refer**, the extracted facts, the scored reasons, the legal authorities and a memo. Press **Approve and open case**.
+2. Press **1 Origination** again, set **Notice** to **N-02** and press **Run**, then do the same with **N-05**. One is declined and one asks for more facts, with no model call.
+3. Press **3 Matching**, leave **Person** at **P-1** and press **Run match**. Then untick **Travel receipts** and press **Run match** again. The airline claim turns **locked** and the travel data is not read.
+4. Press **4 Evaluation and cost**. It shows scores per class, a keyword baseline, the one known miss, the cost per 1,000 notices and the pass or fail gate.
 
 ## Why it is built this way
 
-A claims product fails in three ways: it opens a weak case, it reads data it had no permission to read, or it states a number nobody can trace. So the verdict, the eligibility and every payout come from small tested functions. The model only phrases. Its output is rejected if it cites an authority that was not retrieved or states a number that is not in the facts it was given. Consent is enforced where the data is read, not in the prompt.
-
-Run it yourself:
-
-```
-pip install -e ".[dev]"
-python -m claimdesk.evaluate          # prints the table, exits 1 below the gate
-uvicorn claimdesk.api:app --port 8080
-LLM_GATEWAY_URL=<gateway> uvicorn ...  # optional: model-written memos
-pytest -q
-```
+- The verdict, the eligibility and every payout come from small tested functions, so each number can be traced.
+- The model only writes the memo and the summary. Code rejects text that cites an authority that was not retrieved or states a number that is not in the facts. If no model answers, a fixed template is shown and labelled.
+- Consent is enforced where the data is read, not in the prompt.
+- A person approves every referred case, and each step lands in a hash-chained audit log.
 
 ## Technical details
 
@@ -42,3 +32,9 @@ pytest -q
 - `evaluate.py`: 17 labelled notices, per-class precision, recall and F1, a keyword baseline, 20 person/claim pairs, memo validation rate, cost per 1,000 notices with and without triage. Gate: macro-F1 0.85, refer recall 0.8, match accuracy 1.0, consent leaks 0, memo validation 1.0. The labelled set was written next to the rules, so it is a regression gate, not an accuracy claim; one case (`N-17`, a count written in words) is a known miss.
 - `GET /tools` lists the four operations as tool schemas, the shape an MCP server or agent harness would wrap. The Go and AWS parts of a production stack are not part of this demo.
 - Tests: `tests/test_core.py` (extraction, verdicts, validator, consent, queue, audit, gate) and `tests/test_api.py` (flow, bad input, gateway tiers with a fake gateway).
+
+Run it:
+
+```sh
+docker build -t claim-desk . && docker run -p 8080:8080 claim-desk
+```
