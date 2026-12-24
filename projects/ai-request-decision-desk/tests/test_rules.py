@@ -2,7 +2,7 @@
 import pytest
 
 from decisiondesk.models import LogRow, Pilot, Portfolio, Request
-from decisiondesk.rules import judge_pilot, judge_request, plan
+from decisiondesk.rules import judge_pilot, judge_request, num, plan
 
 
 def ask(**kw):
@@ -201,3 +201,8 @@ def test_overcommitted_team_is_said_not_hidden():
 def test_empty_portfolio():
     p = plan(Portfolio(hours=160, items=[]))
     assert p.free == 160 and p.net_hours == 0
+
+
+def test_figures_round_the_way_the_page_rounds_them():
+    # the page uses Math.round(x * 10) / 10; the same figure must not read 5 in one place and 5.1 in another
+    assert (num(5.05), num(0.25), num(-3), num(-3.05), num(4)) == ("5.1", "0.3", "-3", "-3", "4")

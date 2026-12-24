@@ -31,6 +31,7 @@ Other teams are ahead of us. Can we start on Monday?`;
 
 let state, plan, selected = "", view = "item", notice = null, history = [], mail = { text: "", out: null }, who = STEERING;
 let returnNote = "", logText = "", busy = false;
+let pushed = !!window.history.state?.detail; // on a phone the detail is a step of its own, so Back leads to the list
 const root = document.getElementById("app");
 
 function h(tag, attrs, ...kids) {
@@ -53,9 +54,9 @@ async function api(path, body) {
   let r;
   try {
     r = await fetch(path, body === undefined ? {} : { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) });
-  } catch { throw new Error("The server did not answer. Your work is kept in this browser. Try again in a moment."); }
+  } catch { throw Object.assign(new Error("The server did not answer. Your work is kept in this browser. Try again in a moment."), { offline: true }); }
   const d = await r.json().catch(() => null);
-  if (!r.ok || !d) throw new Error(typeof d?.detail === "string" ? d.detail : "The server could not do that. Try again in a moment.");
+  if (!r.ok || !d) throw Object.assign(new Error(typeof d?.detail === "string" ? d.detail : "The server could not do that. Try again in a moment."), { offline: r.status >= 500 || r.status === 429 });
   return d;
 }
 async function act(work) {
@@ -101,11 +102,23 @@ function order() {
 }
 function open(id) {
   if (!item(id)) { notice = { bad: true, lines: ["That request is closed or gone. Press Reset sample data to bring it back."] }; return render(); }
-  selected = id; view = "item"; logText = ""; render(); toDetail();
+  selected = id; view = "item"; logText = ""; notice = null; render(); toDetail();
 }
 function toDetail() {
-  if (matchMedia("(max-width:940px)").matches) document.querySelector(".cols")?.scrollIntoView();
+  if (wide()) return;
+  if (!pushed) { window.history.pushState({ detail: true }, ""); pushed = true; }
+  toList();
 }
+const toList = () => document.querySelector(".cols")?.scrollIntoView();
+function leave() {
+  if (pushed) return window.history.back();
+  view = "list"; notice = null; render(); toList();
+}
+addEventListener("popstate", () => {
+  pushed = !!window.history.state?.detail;
+  if (pushed || wide() || !state || view === "list") return;
+  view = "list"; notice = null; render(); toList();
+});
 function button(label, onclick, cls = "") { return h("button", { type: "button", class: cls, onclick }, label); }
 
 function topPanel() {
@@ -141,7 +154,7 @@ function topPanel() {
           loud.net_hours < 0 ? ["cost ", h("b", {}, `${n(-loud.net_hours)} hours a month`)] : ["save ", h("b", {}, `${n(loud.net_hours)} hours a month`)],
           loud.exposes.length ? [" and start work the rules block: ", h("b", {}, names(loud.exposes))] : "", "."] : ""),
       plan.override_loses.length ? h("div", { style: "margin-top:5px" }, h("b", {}, "Price of going against the advice: "),
-        `${names(plan.override_loses)} ${plan.override_loses.length === 1 ? "has" : "have"} to wait, and the plan saves ${n(plan.override_cost)} hours a month less.`) : ""));
+        `${names(plan.override_loses)} ${plan.override_loses.length === 1 ? "has" : "have"} to wait, and the plan saves ${n(Math.abs(plan.override_cost))} hours a month ${plan.override_cost < 0 ? "more" : "less"}.`) : ""));
 }
 
 function listPanel() {
@@ -268,7 +281,7 @@ function pilotDetail(i, r) {
   return [
     h("p", { class: "why" }, r.why),
     v.saving != null ? [sumChart(v.before, v.draft, v.check, v.redo, v.saving),
-      h("p", { class: "small" }, `Average of ${v.n_before} items timed before and ${v.n_ai} with AI. `,
+      h("p", { class: "small" }, `Average of ${v.n_before} items timed before and ${v.n_ai} with AI, rounded to one decimal. `,
         v.low != null ? `With this few items the real saving lies between ${n(v.low)} and ${n(v.high)} minutes (90% range). It has to save ${n(v.bar_minutes)}.` : ""),
       h("p", { class: "small" }, `Errors that got out: ${v.slips_before} of ${v.n_before} before, ${v.slips_ai} of ${v.n_ai} with AI.`)] : "",
     checks(v.steps),
@@ -307,15 +320,16 @@ function mailPanel() {
     return Array.isArray(def[2]) ? def[2].find(x => x[0] === f.value)?.[1] ?? "" : f.field === "redo_share" ? `${n(f.value * 100)}%` : String(f.value);
   };
   const found = o ? new Set(o.facts.map(f => f.field)) : new Set();
-  return h("section", { class: "panel detail" }, button("Back to the list", closeMail, "back"),
+  return h("section", { class: "panel detail" }, button("Back to the list", leave, "back"),
     h("h2", {}, "Add a request from a mail"),
     h("p", { class: "soft" }, "Paste what the department wrote. The page takes out member details, reads the facts and shows the words each fact comes from. What the mail does not say becomes a question."),
     h("textarea", { id: "mail", rows: 9, maxlength: 8000, "aria-label": "The mail", placeholder: "Paste a mail here", value: mail.text, oninput: e => { mail.text = e.target.value; } }),
     h("div", { class: "row", style: "margin:9px 0" },
       button("Use the sample mail", () => { mail = { text: SAMPLE_MAIL, out: null }; render(); }),
-      button("Read the mail", () => act(async () => { mail.out = null; mail.out = await api("/api/mail", { text: mail.text }); notice = null; }), "main")),
+      button("Read the mail", e => act(async () => { e.target.textContent = "Reading the mail…"; mail.out = null; mail.out = await api("/api/mail", { text: mail.text }); notice = null; }), "main")),
     o ? [h("p", {}, h("span", { class: `tag ${o.reader === "model" ? "g" : "n"}` }, o.reader === "model" ? "Language model" : "Fixed rules"), " ", o.label),
       o.masked.length ? h("div", { class: "notice bad" }, h("div", {}, h("b", {}, "This mail had personal details in it: "), `${o.masked.join(", ")}. They were taken out before anything read the mail. Report it as an incident if they went into the general assistant.`)) : "",
+      h("p", { class: "small" }, "A name is found only next to a word such as member, patient or \"'s appeal\". Look for others before you pass the mail on."),
       h("details", {}, h("summary", {}, "Show the mail as it was read"), h("div", { class: "answer masked" }, marked)),
       h("h3", {}, o.facts.length ? "Facts, and the words they come from" : "The mail states no fact the page can use"),
       o.facts.length ? h("div", { class: "scroll" }, h("table", {}, o.facts.map(f => h("tr", {}, h("td", {}, FACTS.find(x => x[0] === f.field)[1]), h("td", {}, h("b", {}, show(f))), h("td", { class: "soft" }, `“${f.quote}”`))))) : "",
@@ -325,7 +339,6 @@ function mailPanel() {
         h("label", {}, "Department", h("select", { id: "m-dep", onchange: e => { o.department = e.target.value; } }, ["", ...DEPARTMENTS].map(d => h("option", { value: d, selected: d === o.department }, d || "Choose one"))))),
       h("div", { class: "row", style: "margin-top:11px" }, button("Add it to the list", addMail, "main"))] : "");
 }
-const closeMail = () => { view = "list"; render(); };
 const addMail = () => {
   const o = mail.out;
   if (!o.title.trim() || !o.department) { notice = { bad: true, lines: ["Give the request a name and a department first."] }; return render(); }
@@ -335,7 +348,7 @@ const addMail = () => {
     const p = await api("/api/plan", next);
     selected = id; view = "item"; mail = { text: "", out: null };
     accept(next, p, `${o.title.trim()} is on the list. Fill in what is still open.`);
-  });
+  }).then(() => { if (!wide() && view === "item") toList(); });
 };
 
 function recordPanel() {
@@ -351,18 +364,18 @@ function render() {
   const focus = document.activeElement?.id, y = scrollY;
   const i = item(selected), r = i && plan.items[i.id];
   const guide = [["1. See why a pilot that looks fast should stop", () => open("rfp")], ["2. Fix the data problem in prior authorization", () => open("pa-summaries")],
-    ["3. Read a mail with member data in it", () => { view = "mail"; mail = { text: SAMPLE_MAIL, out: null }; render(); toDetail(); }], ["4. Take a request to the committees", () => open(Object.keys(plan.items).find(k => plan.items[k].call === "go") || "letters")]];
+    ["3. Read a mail with member data in it", () => { view = "mail"; notice = null; mail = { text: SAMPLE_MAIL, out: null }; render(); toDetail(); }], ["4. Take a request to the committees", () => open(Object.keys(plan.items).find(k => plan.items[k].call === "go") || "letters")]];
   root.replaceChildren(
     h("header", {}, h("div", {}, h("h1", {}, "AI requests: yes, no or stop"),
-      h("p", {}, "For whoever leads AI enablement. Departments want more AI than one small team can build. This page decides who gets the hours, who gets a no and why, and which pilot ends. Checking time counts. Invented data from a pharmacy benefit manager.")),
-    h("div", { class: "row" }, button("Add a request from a mail", () => { view = "mail"; render(); toDetail(); }, "main"),
+      h("p", {}, "For whoever leads AI enablement. Departments want more AI than one small team can build. This page works out who gets the hours, who gets a no and why, and which pilot should end. The time people spend checking the AI counts. The company and its figures are invented.")),
+    h("div", { class: "row" }, button("Add a request from a mail", () => { view = "mail"; notice = null; render(); toDetail(); }, "main"),
       h("button", { type: "button", disabled: !history.length, onclick: undo }, "Undo"), button("Reset sample data", reset))),
     h("nav", { class: "guide", "aria-label": "Guided path" }, h("b", {}, "Try it:"), guide.map(([t, f]) => button(t, f, "link"))),
     topPanel(),
-    h("div", { "aria-live": "polite" }, notice ? h("div", { class: `notice${notice.bad ? " bad" : ""}` }, h("div", {}, notice.lines.map((l, k) => h("p", {}, k === 0 ? h("b", {}, l) : l))),
+    h("div", { class: "live", "aria-live": "polite" }, notice ? h("div", { class: `notice${notice.bad ? " bad" : ""}` }, h("div", {}, notice.lines.map((l, k) => h("p", {}, k === 0 ? h("b", {}, l) : l))),
       h("button", { type: "button", class: "link", onclick: () => { notice = null; render(); } }, "Close")) : ""),
     h("div", { class: `cols${view === "list" ? "" : " open"}` }, listPanel(),
-      view === "mail" ? mailPanel() : i ? h("section", { class: "panel detail" }, button("Back to the list", () => { view = "list"; render(); }, "back"),
+      view === "mail" ? mailPanel() : i ? h("section", { class: "panel detail" }, button("Back to the list", leave, "back"),
         h("div", { class: "row", style: "justify-content:space-between" }, h("h2", {}, i.title), h("span", { class: `tag ${CALLS[r.call][1]}` }, CALLS[r.call][0])),
         h("p", { class: "soft small" }, i.department, i.kind === "pilot" ? " · running pilot" : " · request"),
         i.kind === "pilot" ? pilotDetail(i, r) : requestDetail(i, r)) : h("section", { class: "panel detail" }, "Pick a request.")),
@@ -389,7 +402,7 @@ async function start() {
   let kept = null;
   try { kept = JSON.parse(localStorage.getItem(KEY)); } catch { /* unreadable: start from the sample */ }
   try {
-    if (kept) { try { plan = await api("/api/plan", kept); state = kept; } catch { kept = null; } }
+    if (kept) { try { plan = await api("/api/plan", kept); state = kept; } catch (e) { if (e.offline) throw e; kept = null; } }
     if (!kept) { state = await api("/api/sample"); plan = await api("/api/plan", state); }
     selected = item("rfp") ? "rfp" : order()[0]?.id || "";
     view = wide() ? "item" : "list";

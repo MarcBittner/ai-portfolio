@@ -9,21 +9,25 @@ import httpx
 
 from .models import DEPARTMENTS
 
-DATE = r"\d{1,2}[/.-]\d{1,2}[/.-]\d{2,4}"
-NAME = r"[A-Z][a-z]+(?:[ ]+[A-Z][a-z'-]+){1,2}"
+MONTH = r"(?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\.?"
+DATE = (rf"(?:\d{{1,2}}[/.-]\d{{1,2}}[/.-]\d{{2,4}}|\d{{4}}-\d{{1,2}}-\d{{1,2}}|{MONTH} \d{{1,2}}(?:st|nd|rd|th)?,? \d{{4}}|"
+        rf"\d{{1,2}} {MONTH},? \d{{4}})")
+WORD = r"(?:[A-Z]')?[A-Z][a-z]+(?:[-'][A-Z][a-z]+)*"
+NAME = rf"{WORD}(?: [A-Z]\.?)?(?: {WORD}){{1,2}}"
+NOT_A_NAME = r"(?!(?:Services?|Portal|Relations|Support|Help|Data|Health|Experience|Appeals?|Letters?|Care)\b)"
+# Each pattern keeps its group "cue" and replaces the rest.
 MASKS = [
     ("social security number", re.compile(r"\b\d{3}-\d{2}-\d{4}\b")),
-    ("date of birth", re.compile(rf"(?i)(?<=dob )\s*{DATE}|(?<=dob: ){DATE}|(?<=born ){DATE}|(?<=born on ){DATE}|"
-                                 rf"(?<=date of birth ){DATE}|(?<=date of birth: ){DATE}")),
+    ("date of birth", re.compile(rf"(?i)(?P<cue>\b(?:dob|born|birth ?date|date of birth)(?: on| is| was)?[ :]*){DATE}")),
     ("e-mail address", re.compile(r"[\w.+-]+@[\w-]+\.[\w.-]+\w")),
-    ("phone number", re.compile(r"\(?\b\d{3}\)?[ .-]\d{3}[ .-]\d{4}\b")),
-    ("member number", re.compile(r"(?i)(?<=\bid )[a-z]*\d[\w-]{4,}|(?<=\bid: )[a-z]*\d[\w-]{4,}|"
-                                 r"(?<=\bnumber )[a-z]*\d[\w-]{4,}|(?<=\bnumber: )[a-z]*\d[\w-]{4,}|(?<=#)\d[\w-]{4,}")),
-    ("member number", re.compile(r"\b[A-Z]{1,4}\d{6,}\b")),
+    ("phone number", re.compile(r"(?:\(\d{3}\) ?|\b\d{3}[ .-])\d{3}[ .-]\d{4}\b")),
+    ("member number", re.compile(r"(?i)(?P<cue>\b(?:id|mrn|number|(?:member|claim|case|patient) no\.?|no\.)(?: is)?[ :#]*|#)"
+                                 r"[a-z]{0,4}\d[\w-]{4,}")),
+    ("member number", re.compile(r"\b(?:[A-Z]{1,4}\d{6,}|\d{8,})\b")),
     ("name", re.compile(rf"\b{NAME}(?='s (?:appeal|case|claim|file|chart|letter|record|prescription))|"
                         rf"\b{NAME}(?=,? \((?:member|patient|id|dob)\b)|\b{NAME}(?=,? (?:DOB|born)\b)|"
-                        r"(?<=\b[Mm]ember )[A-Z][a-z]+ [A-Z][a-z'-]+|(?<=\b[Pp]atient )[A-Z][a-z]+ [A-Z][a-z'-]+|"
-                        r"(?<=\bMr\. )[A-Z][\w'-]+|(?<=\bMrs\. )[A-Z][\w'-]+|(?<=\bMs\. )[A-Z][\w'-]+")),
+                        rf"(?P<cue>\b(?:[Mm]ember|[Pp]atient)(?: [Nn]ame)?(?: named| called| is)?:? ){NOT_A_NAME}{NAME}")),
+    ("name", re.compile(rf"(?P<cue>\b(?:Mr|Mrs|Ms)\.? ){WORD}(?: {WORD})?")),
 ]
 PER_MONTH = {"day": 21, "week": 52 / 12, "month": 1, "quarter": 1 / 3, "year": 1 / 12}
 UNIT_WORDS = {"day": "da(?:y|ily)", "week": "week", "month": "month", "quarter": "quarter", "year": "year|annual"}
@@ -64,11 +68,19 @@ SYSTEM = (
 
 
 def mask(text: str) -> tuple[str, list[str]]:
-    kinds = set()
+    text = text.replace("\u2019", "'")
+    kinds, names = set(), set()
     for kind, rx in MASKS:
-        text, n = rx.subn(f"[{kind}]", text)
-        if n:
+        def cover(m, kind=kind):
+            cue = m.groupdict().get("cue") or ""
+            if kind == "name":
+                names.update(w for w in re.findall(WORD, m[0][len(cue):]) if len(w) > 2)
             kinds.add(kind)
+            return f"{cue}[{kind}]"
+        text = rx.sub(cover, text)
+    if names:  # the same person again, by full name, first name or last name
+        one = "(?:" + "|".join(re.escape(w) for w in sorted(names, key=len, reverse=True)) + ")"
+        text = re.sub(rf"\b{one}(?:(?: [A-Z]\.?)? {one})*\b", "[name]", text)
     return text, sorted(kinds)
 
 
@@ -187,7 +199,8 @@ def gateway(system: str, text: str) -> tuple[str, str]:
     if os.environ.get("LLM_MODEL"):
         body["model"] = os.environ["LLM_MODEL"]
     key = os.environ.get("LLM_API_KEY")
-    r = httpx.post(os.environ["LLM_GATEWAY_URL"].rstrip("/") + "/v1/chat/completions", json=body, timeout=25,
+    r = httpx.post(os.environ["LLM_GATEWAY_URL"].rstrip("/") + "/v1/chat/completions", json=body,
+                   timeout=httpx.Timeout(25, connect=4),
                    headers={"user-agent": "ai-request-decision-desk", **({"authorization": f"Bearer {key}"} if key else {})})
     r.raise_for_status()
     d = r.json()

@@ -54,7 +54,8 @@ async def limits(request: Request, call_next):
 async def unreadable(_, exc: RequestValidationError):
     e = exc.errors()[0]
     where = [str(x).replace("_", " ") for x in e["loc"] if isinstance(x, str) and x not in ("body", "portfolio", "items")]
-    return JSONResponse({"detail": f"Check {where[-1] if where else 'the input'}: {e['msg'].removeprefix('Value error, ')}."},
+    says = e["msg"].removeprefix("Value error, ").replace("Input should be", "it has to be").replace("List should", "the list should")
+    return JSONResponse({"detail": f"Check {where[-1] if where else 'the input'}: {says}."},
                         422)
 
 

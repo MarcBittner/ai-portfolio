@@ -1,7 +1,7 @@
 """The call on every request and pilot, and what fits in the team's hours. No model is used here."""
 import hashlib
 import json
-from math import sqrt
+from math import floor, sqrt
 from statistics import fmean, variance
 
 from .models import LogRow, Loudest, Pilot, Plan, Portfolio, Question, Request, Result, Step, Verdict
@@ -36,7 +36,8 @@ BLOCKED = {"ask", "change_first"}
 
 
 def num(x: float) -> str:
-    return f"{round(x, 1):g}"
+    """One decimal, halves up, as the page rounds."""
+    return f"{floor(x * 10 + 0.5) / 10 + 0:.1f}".removesuffix(".0")
 
 
 def mins(x: float) -> str:

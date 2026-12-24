@@ -37,7 +37,7 @@ The company, a pharmacy benefit manager, its requests, its pilots and the member
 
 ## How the AI is kept honest
 
-- **Member details are masked before a model reads the mail.** Patterns in `reading.py` replace names, member numbers, birth dates, phone numbers and e-mail addresses. Limit: a name is found only next to words such as "member" or "'s appeal".
+- **Member details are masked before a model reads the mail.** Patterns in `reading.py` replace names, member numbers, birth dates, phone numbers and e-mail addresses. Limit: a name is found only if it stands at least once next to a word such as "member" or "'s appeal". Look for others yourself.
 - **A fact has to quote the mail.** Code checks that the quote is there and holds the number and the unit. Otherwise the fact is dropped, and the page says which. Limit: a real quote can still be misunderstood, so the words are shown beside each fact.
 - **The stricter reading wins.** If fixed rules see member data and the model says there is none, the rules count. Limit: this covers data, tool, leaving the company and deciding alone.
 - **No model decides.** The yes, the no and the stop come from written rules in `rules.py`. Limit: they are as good as the minutes people enter.
@@ -71,13 +71,13 @@ Needs Python 3.11.
 cd projects/ai-request-decision-desk
 pip install -e ".[dev]"
 pytest -q
-uvicorn decisiondesk.main:app --port 8080
+uvicorn decisiondesk.main:app --port 8080   # then open http://localhost:8080
 ```
 
 ## Technical details
 
 - **Verdict on a request:** protected data and unchecked outside work come first, then "a written rule is enough", then the hours left after checking, corrections and upkeep. The build has to be earned back in 6 months.
-- **Verdict on a pilot:** at least 20 timed items on each side and a 90% range for the saving. It stops when the top of the range is under what it has to save, and rolls out when the bottom is above it and no larger share of errors got out.
+- **Verdict on a pilot:** at least 20 timed items on each side and a 90% range for the saving. It stops when the top of the range is under what it has to save, and rolls out when the bottom reaches it and no larger share of errors got out.
 - **Best set:** an exact search for the set that saves most over 12 months less its build hours. The sponsor's department counts one and a half times.
 - **Approvals** hold for the facts they were given for. Change a fact and they are void. There is no sign-in, so the role is picked by hand.
 - **Privacy:** the browser keeps the work and sends it with each request. The server stores nothing, so a restart loses nothing.

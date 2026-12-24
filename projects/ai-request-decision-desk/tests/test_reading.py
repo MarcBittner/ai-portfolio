@@ -103,3 +103,25 @@ def test_a_dead_model_falls_back_and_says_so():
 def test_model_text_with_a_member_name_from_nowhere_is_not_shown():
     out = reading.read_mail(MAIL, chat=model([], problem="Patient Ana Ruiz waits 90 days"))
     assert "Ruiz" not in out["problem"]
+
+
+@pytest.mark.parametrize("text, secrets", [
+    ("I tried it on Dana Whitlock’s appeal.", ["Dana", "Whitlock"]),
+    ("Dana Whitlock's appeal. Dana Whitlock called. Whitlock was upset, Dana cried.", ["Dana", "Whitlock"]),
+    ("member Dana Whitlock, born March 14, 1961", ["Whitlock", "March", "1961"]),
+    ("Member: Dana R. Whitlock", ["Dana", "Whitlock"]),
+    ("a patient named Dana Whitlock", ["Whitlock"]),
+    ("patient John O'Neil", ["John", "Neil"]),
+    ("Mr Osei called", ["Osei"]),
+    ("DOB: 1961-03-14", ["1961"]), ("DOB:03/14/1961", ["1961"]), ("date of birth is 3/14/61", ["3/14"]),
+    ("MRN 4471902", ["4471902"]), ("member no. 4471902", ["4471902"]), ("ID:4471902", ["4471902"]),
+    ("it was 447190233 again", ["447190233"]), ("(555)201-3344", ["3344"]),
+])
+def test_the_ways_people_write_member_details(text, secrets):
+    masked, kinds = reading.mask(text)
+    assert kinds and not [s for s in secrets if s in masked], masked
+
+
+def test_team_names_are_not_taken_for_members():
+    text = "Member Services Team handles 12,000 calls a month and 250000 claims a year."
+    assert reading.mask(text) == (text, [])

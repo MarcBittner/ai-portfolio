@@ -23,7 +23,8 @@ class Invalid(Exception):
 def step(p: Portfolio, id_: str, action: str, who: str, note: str) -> Portfolio:
     p = p.model_copy(deep=True)
     if action == "reopen":
-        entry = next((e for e in p.record if e.item.id == id_), None)
+        entries = [e for e in p.record if e.item.id == id_]
+        entry = next((e for e in entries if e.decision != "Approved"), entries[0] if entries else None)
         if not entry:
             raise Refused("This entry is no longer in the record.")
         if entry.decision == "Approved":
@@ -47,6 +48,8 @@ def step(p: Portfolio, id_: str, action: str, who: str, note: str) -> Portfolio:
         return p
     if item.kind == "pilot":
         raise Refused("This is already a running pilot.")
+    if action in ("send", "start") and r.call in ("go", "forced") and not 0 < (r.verdict.bar_minutes or 0) <= 10_000:
+        raise Refused("With so few a month a pilot could not measure a saving. Correct how many a month first.")
     if action == "send":
         if not r.can_send:
             raise Refused("It is already with the committees." if item.sent and r.call in ("go", "forced")
@@ -62,6 +65,8 @@ def step(p: Portfolio, id_: str, action: str, who: str, note: str) -> Portfolio:
             raise Refused("The facts changed after a decision. Send it again first.")
         if who not in r.verdict.committees:
             raise Refused(f"The {who} does not decide on this one.")
+        if action == "approve" and r.call not in ("go", "forced"):
+            raise Refused("It no longer passes the rules. Look at the advice first, or return it.")
         if action == "return" and not note.strip():
             raise Invalid("Say what has to change before you return it.")
         item.approvals[who] = Approval(decision="approved" if action == "approve" else "returned",
@@ -85,7 +90,10 @@ def step(p: Portfolio, id_: str, action: str, who: str, note: str) -> Portfolio:
 
 
 def read_log(text: str) -> list[LogRow]:
-    lines = [x for x in csv.reader(io.StringIO(text.strip()))]
+    try:
+        lines = list(csv.reader(io.StringIO(text.strip())))
+    except csv.Error:
+        raise Invalid("The log cannot be read as rows. Look for a quotation mark that is not closed.") from None
     if not lines or not any(lines[0]):
         raise Invalid("The log is empty. Paste rows with a header line.")
     head = [h.strip().lower() for h in lines[0]]
@@ -110,4 +118,6 @@ def read_log(text: str) -> list[LogRow]:
     if wrong:
         raise Invalid(f"Line {', '.join(map(str, wrong[:5]))}: use before or with_ai, minutes as numbers, "
                       "and yes or no for slipped and exposed.")
+    if not rows:
+        raise Invalid("There is no item under the header line. The log stays as it was.")
     return rows

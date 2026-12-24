@@ -104,7 +104,7 @@ def test_log_is_read_and_bad_lines_are_named():
 def test_bad_input_is_a_422_in_plain_words(sample):
     item(sample, "letters")["volume"] = -4
     r = client.post("/api/plan", json=sample)
-    assert r.status_code == 422 and isinstance(r.json()["detail"], str)
+    assert r.status_code == 422 and r.json()["detail"] == "Check volume: it has to be greater than or equal to 0."
     assert client.post("/api/plan", json={"items": [{"kind": "x"}]}).status_code == 422
     assert client.post("/api/plan", content=b"x" * 2_000_000).status_code == 413
 
@@ -134,3 +134,49 @@ def test_every_answer_to_an_asker_carries_its_reason(sample):
 
 def test_nothing_is_cached():
     assert client.get("/api/sample").headers["cache-control"] == "private, no-store"
+
+
+def approved(p, id_):
+    p = step(p, id_, "send").json()["portfolio"]
+    for who in (STEERING, GOVERNANCE):
+        p = step(p, id_, "approve", who).json()["portfolio"]
+    return p
+
+
+def test_a_forced_request_that_cannot_be_measured_is_refused_not_a_crash(sample):
+    item(sample, "letters").update(volume=0, force=True)
+    r = step(sample, "letters", "send")
+    assert r.status_code == 409 and "measure" in r.json()["detail"]
+    item(sample, "letters").update(volume=1, build_hours=2000)
+    assert step(sample, "letters", "send").status_code == 409
+
+
+def test_a_pilot_started_here_and_retired_can_be_opened_again(sample):
+    p = step(approved(sample, "letters"), "letters", "start").json()["portfolio"]
+    item(p, "letters")["log"] = [{"when": w, "draft": 30} for w in ("before", "with_ai") for _ in range(20)]
+    p = step(p, "letters", "close").json()["portfolio"]
+    assert [e["decision"] for e in p["record"]] == ["Approved", "Retired"]
+    r = step(p, "letters", "reopen")
+    assert r.status_code == 200
+    assert [e["decision"] for e in r.json()["portfolio"]["record"]] == ["Approved"]
+
+
+def test_a_committee_cannot_approve_what_no_longer_passes_the_rules(sample):
+    p = step(sample, "letters", "send").json()["portfolio"]
+    item(p, "letters")["minutes_check"] = None
+    r = step(p, "letters", "approve", STEERING)
+    assert r.status_code == 409 and "rules" in r.json()["detail"]
+
+
+def test_a_log_without_rows_or_with_a_huge_field_is_refused():
+    head = "when,draft,check,redo,slipped,exposed\n"
+    for bad in (head, head + '"' + "a" * 140_000):
+        r = client.post("/api/log", json={"csv": bad})
+        assert r.status_code == 422 and isinstance(r.json()["detail"], str)
+
+
+def test_the_server_makes_no_file_that_a_shared_cache_would_keep():
+    # the committee paper is built in the browser from /api/packet
+    ends = (".csv", ".xlsx", ".pdf", ".zip", ".png")
+    assert not [r.path for r in app.routes if getattr(r, "path", "").endswith(ends)]
+    assert client.post("/api/packet", json={"items": []}).headers["cache-control"] == "private, no-store"
