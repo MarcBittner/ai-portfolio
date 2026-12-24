@@ -1,0 +1,277 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Slow trend triage</title>
+<style>
+  *{box-sizing:border-box}
+  body{margin:0;font:15px/1.45 system-ui,sans-serif;background:#f4f6f8;color:#16202a}
+  header,main{max-width:1100px;margin:0 auto;padding:12px 16px}
+  h1{font-size:22px;margin:4px 0} h2{font-size:16px;margin:0 0 8px}
+  p{margin:6px 0}
+  .card{background:#fff;border:1px solid #d9e0e6;border-radius:8px;padding:12px;margin:0 0 12px;min-width:0}
+  .tickets{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:8px;margin-bottom:12px}
+  .ticket{text-align:left;background:#fff;border:2px solid #d9e0e6;border-radius:8px;padding:10px;cursor:pointer;font:inherit;color:inherit}
+  .ticket[aria-pressed=true]{border-color:#0b5cad;background:#eef5fc}
+  .ticket b{display:block}
+  .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+  button.act{font:inherit;padding:7px 12px;border-radius:6px;border:1px solid #0b5cad;background:#fff;color:#0b5cad;cursor:pointer}
+  button.act[aria-pressed=true],button.primary{background:#0b5cad!important;color:#fff!important}
+  button:disabled{opacity:.5;cursor:wait}
+  input{font:inherit;width:6em;max-width:100%;padding:6px;border:1px solid #b8c4ce;border-radius:6px}
+  .scroll{overflow-x:auto}
+  table{border-collapse:collapse;width:100%} th,td{border-bottom:1px solid #e3e8ec;padding:5px 8px;text-align:left;vertical-align:top}
+  .tag{display:inline-block;border-radius:4px;padding:1px 7px;font-weight:600}
+  .ok{background:#dcf2e3;color:#0f6b31} .bad{background:#fde3e1;color:#a11d14} .na{background:#eceff2;color:#56636e}
+  .bar{height:10px;background:#0b5cad;border-radius:3px;min-width:2px}
+  .span{display:grid;grid-template-columns:minmax(0,220px) minmax(0,1fr) 70px;gap:8px;align-items:center;font-size:13px}
+  pre{overflow-x:auto;background:#101820;color:#dfe8ef;padding:10px;border-radius:6px;font-size:12px;margin:6px 0}
+  pre .hot{color:#ffb4a8;font-weight:700}
+  svg{width:100%;height:220px;display:block}
+  .legend{display:flex;flex-wrap:wrap;gap:10px;font-size:13px}
+  .muted{color:#56636e;font-size:13px}
+</style>
+</head>
+<body>
+<header>
+  <h1>Why is this trend slow?</h1>
+  <p>Three complaints about slow charts of plant sensor data. Open one to see where the time goes, try the fix, and check it against a p95 latency target. The plant and its readings are invented.</p>
+</header>
+<main>
+  <div class="tickets" id="tickets"></div>
+
+  <section class="card">
+    <h2 id="title">Loading</h2>
+    <p id="complaint"></p>
+    <div class="row">
+      <button class="act" id="v-current" aria-pressed="true">Current code</button>
+      <button class="act" id="v-fixed" aria-pressed="false">With the fix</button>
+      <label>p95 target (ms) <input id="target" type="number" min="1" max="60000"></label>
+      <button class="act primary" id="load">Run load test</button>
+      <button class="act" id="note-btn">Write the team note</button>
+    </div>
+    <p id="explain"></p>
+    <p id="status" role="status" class="muted"></p>
+    <div id="load-result"></div>
+  </section>
+
+  <section class="card">
+    <h2>The chart the user waits for</h2>
+    <div class="legend" id="legend"></div>
+    <svg id="chart" viewBox="0 0 1000 220" preserveAspectRatio="none" role="img" aria-label="Sensor trend"></svg>
+    <p class="muted" id="browser"></p>
+  </section>
+
+  <section class="card">
+    <h2>Trace of one request</h2>
+    <div id="trace"></div>
+    <div class="scroll"><table id="work"></table></div>
+  </section>
+
+  <section class="card">
+    <h2>Query and PostgreSQL plan</h2>
+    <pre id="sql"></pre>
+    <pre id="plan"></pre>
+  </section>
+
+  <section class="card">
+    <h2>Latency targets by use case</h2>
+    <div class="scroll"><table id="board"></table></div>
+  </section>
+
+  <section class="card" id="note-card" hidden>
+    <h2>Team note</h2>
+    <pre id="note"></pre>
+  </section>
+</main>
+<script>
+const $ = id => document.getElementById(id);
+const colors = ['#0b5cad', '#c2410c', '#15803d', '#7e22ce', '#be123c', '#0f766e', '#a16207', '#475569'];
+const loads = {};
+let cases = [], sensors = [], current, version = 'current', seq = 0;
+
+const el = (tag, text, cls) => { const e = document.createElement(tag); if (text !== undefined) e.textContent = text; if (cls) e.className = cls; return e; };
+const ms = v => (v < 10 ? v.toFixed(1) : Math.round(v)) + ' ms';
+const num = v => v.toLocaleString('en-US');
+
+async function api(path, options) {
+  const r = await fetch(path, options);
+  const data = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(data.error || 'the request failed, try again');
+  return data;
+}
+
+function row(table, cells, head) {
+  const tr = el('tr');
+  for (const c of cells) {
+    const td = el(head ? 'th' : 'td');
+    td.append(c instanceof Node ? c : String(c));
+    tr.append(td);
+  }
+  table.append(tr);
+}
+
+function verdict(load) {
+  return load ? el('span', ms(load.p95) + (load.met ? ' met' : ' missed'), 'tag ' + (load.met ? 'ok' : 'bad')) : el('span', 'not run', 'tag na');
+}
+
+function board() {
+  const t = $('board');
+  t.replaceChildren();
+  row(t, ['Use case', 'p95 target', 'Current code', 'With the fix'], true);
+  for (const c of cases) row(t, [c.useCase, c.slaMs + ' ms', verdict(loads[c.id + 'current']), verdict(loads[c.id + 'fixed'])]);
+}
+
+function showLoad() {
+  const box = $('load-result');
+  box.replaceChildren();
+  const l = loads[current.id + version];
+  if (!l) return;
+  const p = el('p');
+  p.append(el('span', l.met ? 'Target met' : 'Target missed', 'tag ' + (l.met ? 'ok' : 'bad')),
+    ` ${l.requests} requests, ${l.concurrency} at a time: p50 ${ms(l.p50)}, p95 ${ms(l.p95)}, p99 ${ms(l.p99)}, slowest ${ms(l.max)}. Target ${l.targetMs} ms.`);
+  box.append(p);
+}
+
+function chart(points) {
+  const svg = $('chart'), legend = $('legend');
+  svg.replaceChildren(); legend.replaceChildren();
+  const series = new Map();
+  for (const p of points) (series.get(p[0]) || series.set(p[0], []).get(p[0])).push(p);
+  const x0 = Math.min(...points.map(p => p[1])), x1 = Math.max(...points.map(p => p[1]));
+  let i = 0;
+  for (const [id, list] of series) {
+    // Units differ between signals, so each line is scaled to its own range.
+    const low = Math.min(...list.map(p => p[2])), high = Math.max(...list.map(p => p[2]));
+    const sensor = sensors.find(s => s.id === id);
+    const line = document.createElementNS('http://www.w3.org/2000/svg', 'polyline');
+    line.setAttribute('points', list.map(p => `${((p[1] - x0) / (x1 - x0 || 1) * 1000).toFixed(1)},${(210 - (p[2] - low) / (high - low || 1) * 200).toFixed(1)}`).join(' '));
+    line.setAttribute('fill', 'none');
+    line.setAttribute('stroke', colors[i % colors.length]);
+    line.setAttribute('stroke-width', '1.5');
+    line.setAttribute('vector-effect', 'non-scaling-stroke');
+    svg.append(line);
+    const key = el('span', `${sensor.name}: ${low.toFixed(1)} to ${high.toFixed(1)} ${sensor.unit}`);
+    key.style.color = colors[i++ % colors.length];
+    legend.append(key);
+  }
+}
+
+function trace(d) {
+  const box = $('trace');
+  box.replaceChildren();
+  const total = Math.max(d.totalMs, 0.001);
+  for (const s of d.spans) {
+    const line = el('div', undefined, 'span');
+    const track = el('div'), bar = el('div', undefined, 'bar');
+    bar.style.marginLeft = (s.startMs / total * 100) + '%';
+    bar.style.width = (s.ms / total * 100) + '%';
+    track.append(bar);
+    line.append(el('span', s.name), track, el('span', ms(s.ms)));
+    box.append(line);
+  }
+  const t = $('work');
+  t.replaceChildren();
+  const within = (v, max) => el('span', num(v) + (v <= max ? ' within ' : ' over ') + num(max), 'tag ' + (v <= max ? 'ok' : 'bad'));
+  row(t, ['Work done for one request', 'Measured (budget)'], true);
+  row(t, ['Database pages read', within(d.pages, current.maxPages)]);
+  row(t, ['Rows sent to the service', within(d.rowsFromDb, current.maxRows)]);
+  row(t, ['Rows read and then thrown away', num(d.rowsRemovedByFilter)]);
+  row(t, ['Points drawn', num(d.pointsDrawn)]);
+  row(t, ['Memory allocated in the JVM', num(d.allocatedKb) + ' KB']);
+  row(t, ['Time in the service', ms(d.totalMs)]);
+}
+
+function plan(d) {
+  $('sql').textContent = d.sql;
+  const pre = $('plan');
+  pre.replaceChildren();
+  for (const line of d.plan.split('\n')) {
+    pre.append(el('span', line, /Seq Scan on samples(_by_sensor)?\b|Rows Removed by Filter/.test(line) ? 'hot' : ''), '\n');
+  }
+}
+
+async function show() {
+  const mine = ++seq;
+  $('v-current').setAttribute('aria-pressed', version === 'current');
+  $('v-fixed').setAttribute('aria-pressed', version === 'fixed');
+  $('explain').textContent = version === 'current' ? 'Cause: ' + current.cause : 'Fix: ' + current.fix;
+  $('status').textContent = 'Running the query';
+  showLoad();
+  try {
+    const started = performance.now();
+    const d = await api(`/api/cases/${current.id}/run?version=${version}`);
+    if (mine !== seq) return;
+    const received = performance.now();
+    chart(d.points); trace(d); plan(d);
+    $('browser').textContent = `In your browser: ${ms(received - started)} from click to reply (network included), ${ms(performance.now() - received)} to draw.`;
+    $('status').textContent = '';
+  } catch (e) {
+    if (mine === seq) $('status').textContent = e.message;
+  }
+}
+
+function open(c) {
+  current = c; version = 'current';
+  $('title').textContent = c.title;
+  $('complaint').textContent = 'Customer: "' + c.complaint + '"';
+  $('target').value = c.slaMs;
+  $('note-card').hidden = true;
+  for (const b of $('tickets').children) b.setAttribute('aria-pressed', b.dataset.id === c.id);
+  show();
+}
+
+$('v-current').onclick = () => { version = 'current'; show(); };
+$('v-fixed').onclick = () => { version = 'fixed'; show(); };
+
+$('load').onclick = async () => {
+  const c = current, v = version, button = $('load');
+  button.disabled = true;
+  $('status').textContent = 'Load test running';
+  try {
+    const target = Number($('target').value);
+    const l = await api(`/api/cases/${c.id}/load?version=${v}&target=${target}`, { method: 'POST' });
+    loads[c.id + v] = l;
+    c.slaMs = l.targetMs;
+    $('status').textContent = '';
+    showLoad(); board();
+  } catch (e) {
+    $('status').textContent = e.message;
+  } finally {
+    button.disabled = false;
+  }
+};
+
+$('note-btn').onclick = async () => {
+  $('status').textContent = 'Measuring both versions';
+  try {
+    const d = await api(`/api/cases/${current.id}/note`);
+    $('note').textContent = d.note;
+    $('note-card').hidden = false;
+    $('status').textContent = '';
+    $('note-card').scrollIntoView({ behavior: 'smooth' });
+  } catch (e) {
+    $('status').textContent = e.message;
+  }
+};
+
+(async () => {
+  try {
+    ({ cases, sensors } = await api('/api/cases'));
+    for (const c of cases) {
+      const b = el('button', undefined, 'ticket');
+      b.dataset.id = c.id;
+      b.append(el('b', c.title), el('span', c.useCase, 'muted'));
+      b.onclick = () => open(c);
+      $('tickets').append(b);
+    }
+    board();
+    open(cases[0]);
+  } catch (e) {
+    $('title').textContent = e.message;
+  }
+})();
+</script>
+</body>
+</html>
