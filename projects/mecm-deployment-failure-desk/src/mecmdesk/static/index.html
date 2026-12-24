@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>MECM deployment failure desk</title>
+<style>
+*{box-sizing:border-box}
+body{font:15px/1.45 system-ui,sans-serif;margin:0;background:#f4f6f8;color:#14202b}
+header{background:#0f2c46;color:#fff;padding:16px 20px}
+header h1{font-size:20px;margin:0 0 4px}header p{margin:0;opacity:.85;max-width:900px}
+main{max-width:1180px;margin:0 auto;padding:12px}
+.card{background:#fff;border:1px solid #d8dee5;border-radius:8px;padding:12px 14px;margin-bottom:12px;min-width:0}
+.card h2{font-size:16px;margin:0 0 8px}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%}
+th,td{border-bottom:1px solid #e6eaee;padding:5px 8px;text-align:left;vertical-align:top}
+button{font:inherit;border:1px solid #1d5d91;background:#1d5d91;color:#fff;border-radius:5px;padding:5px 11px;cursor:pointer}
+button.alt{background:#fff;color:#1d5d91}
+input{font:inherit;padding:5px 8px;border:1px solid #b8c2cc;border-radius:5px;max-width:100%}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.pill{display:inline-block;border-radius:10px;padding:0 9px;font-size:13px;white-space:nowrap}
+.ok{background:#e2f4e6;color:#17662c}.bad{background:#fde4e1;color:#a1251b}.skip{background:#eceff2;color:#5a6773}
+pre{background:#0d1b28;color:#d7e3ee;border-radius:6px;padding:10px;overflow-x:auto;font-size:12.5px;margin:6px 0}
+pre.doc{background:#f7f9fb;color:#14202b;border:1px solid #d8dee5;white-space:pre-wrap}
+details pre{white-space:pre-wrap;overflow-wrap:anywhere}
+#steps td:first-child{min-width:110px}
+.mute{color:#5a6773;font-size:13px}
+.big{font-size:24px;font-weight:600}
+details summary{cursor:pointer;color:#1d5d91;font-size:13px}
+</style>
+</head>
+<body>
+<header>
+<h1>MECM deployment failure desk</h1>
+<p>A patch or reimage did not reach a PC. Walk it from client health to boundary group, management point, distribution point, software update point and maintenance window, fix the broken link once for every PC it hits, then let the next patch ring go. Invented health system; nothing touches a real server.</p>
+</header>
+<main>
+<section class="card">
+  <div class="row"><span class="big" id="failing"></span><span id="totals"></span><button class="alt" id="reset">Reset site</button></div>
+  <h2>Failure queue, grouped by root cause</h2>
+  <div class="scroll"><table id="queue"><thead><tr><th>Root cause</th><th>Error</th><th>PCs</th><th>Example</th><th></th></tr></thead><tbody></tbody></table></div>
+  <div class="row" style="margin-top:8px"><input id="pc" value="CIC-IMG-0001" aria-label="PC name"><button id="trace">Trace this PC</button><span class="mute">Any PC name, for example LMC-NS-0002.</span></div>
+  <div id="err" class="pill bad" hidden></div>
+</section>
+<section class="card" id="chain" hidden>
+  <h2 id="chain-title"></h2>
+  <div class="scroll"><table id="steps"><thead><tr><th>Link</th><th>Result</th><th>What the site database says</th></tr></thead><tbody></tbody></table></div>
+  <p class="mute" id="logname"></p><pre id="log"></pre>
+</section>
+<section class="card" id="fix" hidden>
+  <h2 id="fix-title"></h2>
+  <p id="fix-scope"></p>
+  <pre id="script"></pre>
+  <div class="row"><button id="change">Draft change request</button><button class="alt" id="change-model">Draft with a model</button><button id="approve">Approve and apply (simulated)</button></div>
+  <p class="mute" id="change-meta"></p><pre class="doc" id="change-text" hidden></pre>
+</section>
+<section class="card">
+  <h2>Patch rings</h2>
+  <p class="mute" id="rule"></p>
+  <div class="scroll"><table id="rings"><thead><tr><th>Ring</th><th>PCs</th><th>Installed</th><th>Failed</th><th>Compliance</th><th>Client health</th><th>Decision</th></tr></thead><tbody></tbody></table></div>
+</section>
+<section class="card">
+  <h2>Sites</h2>
+  <div class="scroll"><table id="sites"><thead><tr><th>Site</th><th>PCs</th><th>Failed</th><th>Compliance</th></tr></thead><tbody></tbody></table></div>
+  <h2 style="margin-top:12px">Approvals</h2><ul id="audit"></ul>
+</section>
+</main>
+<script>
+const $ = id => document.getElementById(id);
+const vid = sessionStorage.v || (sessionStorage.v = Math.random().toString(36).slice(2) + Date.now().toString(36));
+let current = "";
+const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+async function api(path, body) {
+  $("err").hidden = true;
+  const r = await fetch(path, {method: body === undefined ? "GET" : "POST",
+    headers: {"x-visitor": vid, "content-type": "application/json"}, body: body === undefined ? undefined : JSON.stringify(body)});
+  const d = await r.json();
+  if (!r.ok) { $("err").textContent = d.detail || "request failed"; $("err").hidden = false; throw new Error(d.detail); }
+  return d;
+}
+const body = id => $(id).querySelector("tbody");
+function render(s) {
+  $("failing").textContent = s.failing + " failing";
+  $("totals").textContent = "of " + s.total + " PCs for the December update or a reimage";
+  body("queue").innerHTML = s.queue.map(q => `<tr><td>${esc(q.title)}</td><td>${q.code}</td><td>${q.count}</td><td>${q.device}<br><span class="mute">${esc(q.kind)}, ${esc(q.site)}</span></td><td><button data-pc="${q.device}">Trace</button></td></tr>`).join("") || '<tr><td colspan="5">No failures left. Every ring can go.</td></tr>';
+  $("rule").textContent = `A ring is released only when every ring before it has at least ${s.thresholds.compliance}% installed and ${s.thresholds.health}% of clients active. Clinical devices are last.`;
+  body("rings").innerHTML = s.rings.map(r => `<tr><td>${r.ring}</td><td>${r.devices}</td><td>${r.installed}</td><td>${r.failed}</td><td>${r.compliance}%</td><td>${r.health}%</td><td><span class="pill ${r.decision === "healthy" ? "ok" : "bad"}">${r.decision}</span></td></tr>`).join("");
+  body("sites").innerHTML = s.sites.map(r => `<tr><td>${r.site}</td><td>${r.devices}</td><td>${r.failed}</td><td>${r.compliance}%</td></tr>`).join("");
+  $("audit").innerHTML = s.audit.map(a => `<li>${esc(a)}</li>`).join("") || '<li class="mute">Nothing approved yet.</li>';
+  $("change-model").hidden = !s.model;
+}
+async function trace(name, scroll) {
+  const d = await api("/api/diagnose/" + encodeURIComponent(name));
+  const dev = d.device;
+  $("pc").value = dev.Name0;
+  $("chain").hidden = false;
+  $("chain-title").textContent = `${dev.Name0}: ${dev.Kind}, ${dev.IPAddress}, ${dev.Deployment === "osd" ? "reimage task sequence" : "December update"}`;
+  body("steps").innerHTML = d.steps.map(s => `<tr><td>${s.label}</td><td><span class="pill ${s.state === "ok" ? "ok" : s.state === "broken" ? "bad" : "skip"}">${s.state}</span></td><td>${esc(s.found)}${s.query ? `<details><summary>query and rows</summary><pre>${esc(s.query)}\n\n${esc(s.rows.map(r => JSON.stringify(r)).join("\n") || "(no rows)")}</pre></details>` : ""}</td></tr>`).join("");
+  $("logname").textContent = "Client log: " + d.logs[0].file;
+  $("log").textContent = d.logs.map(l => l.line).join("\n");
+  const c = d.cause;
+  $("fix").hidden = !c;
+  $("change-text").hidden = true; $("change-meta").textContent = "";
+  if (c) {
+    current = c.id;
+    $("fix-title").textContent = "Fix: " + c.title;
+    $("fix-scope").textContent = `One fix clears ${c.affected.length} PC(s): ${c.affected.slice(0, 6).join(", ")}${c.affected.length > 6 ? " and more" : ""}. Risk: ${c.risk}`;
+    $("script").textContent = c.script_text;
+  }
+  if (scroll) $("chain").scrollIntoView();
+}
+async function draft(use_model) {
+  $("change-meta").textContent = "Writing...";
+  const d = await api("/api/change", {fault: current, use_model});
+  $("change-text").textContent = d.text; $("change-text").hidden = false;
+  $("change-meta").textContent = d.label + (d.rejected.length ? ": " + d.rejected.join("; ") : "");
+}
+$("queue").onclick = e => { if (e.target.dataset.pc) trace(e.target.dataset.pc, true); };
+$("trace").onclick = () => trace($("pc").value);
+$("change").onclick = () => draft(false);
+$("change-model").onclick = () => draft(true);
+$("approve").onclick = async () => { const name = $("pc").value; render(await api("/api/apply", {fault: current})); await trace(name); };
+$("reset").onclick = async () => { render(await api("/api/reset", {})); $("chain").hidden = true; $("fix").hidden = true; };
+api("/api/state").then(s => { render(s); trace("CIC-IMG-0001"); });
+</script>
+</body>
+</html>
