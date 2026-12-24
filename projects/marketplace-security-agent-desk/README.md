@@ -73,7 +73,7 @@ flowchart LR
 
 ## Run it
 
-Needs Python 3.11. The `Dockerfile` builds the same app as one container.
+Needs Python 3.11.
 
 ```bash
 pip install -e ".[dev]"
@@ -87,7 +87,7 @@ Set `LLM_GATEWAY_URL` to connect a model. Without it, every unclear alert goes t
 ## Technical details
 
 - **Privacy:** a random cookie links a browser to its own run, queue, fixes, audit list and kill switch. The app writes nothing to disk. When a model is connected, the visitor's network address goes to the gateway with each request, as the visitor id.
-- **Limits:** at most 300 visitor copies are kept, and one is dropped after two idle hours. A restart clears them all.
+- **Limits:** at most 300 visitor copies are kept, and one is dropped after two idle hours.
 - **Data:** A06, A07 and A08 are computed from sample events shaped like CloudTrail, Kubernetes audit and Okta System Log records (`events.py`). The other alerts are filled-in fields.
 - **Eval:** 17 guided alerts and 60 generated variants. The scoring code catches 11 of 12 and 35 of 36 attacks and sends the other two to a person, with 0 and 3 false alarms. The same author wrote alerts and rules, so this tests the scoring, not real traffic. The model is not part of these numbers.
 - **Tests:** visitor isolation, the kill switch, broken model answers, the action budget, and cards that match the queue.
