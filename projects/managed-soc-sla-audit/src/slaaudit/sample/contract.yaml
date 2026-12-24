@@ -1,0 +1,36 @@
+# The service terms the clock is judged by. Change a value and every ruling is worked out again.
+service: Managed detection and response
+report_month: 2026-11
+report_received: 2026-12-02
+claim_within_days: 30
+monthly_fee: 38000
+currency: USD
+credit_cap_percent: 15
+
+clock:
+  starts_at: alert_fired             # alert_fired (our SIEM) or case_opened (their portal)
+  automatic_ack_counts: false        # does a robot's "received" count as triage?
+  pause_needs: received_question     # received_question, or any_pause they press
+  downgrades_count: before_deadline  # before_deadline, always or never
+
+# A case is met when triage and, if it had to be escalated, escalation were both in time.
+# Escalation must use one of the listed channels.
+severities:
+  critical: {triage_minutes: 15, escalate_minutes: 30, channels: [phone, pager], target_percent: 95, credit_percent: 10}
+  high: {triage_minutes: 30, escalate_minutes: 60, channels: [phone, pager, ticket], target_percent: 90, credit_percent: 5}
+  medium: {triage_minutes: 120, escalate_minutes: 240, channels: [phone, pager, ticket], target_percent: 85, credit_percent: 3}
+  low: {triage_minutes: 480, escalate_minutes: 1440, channels: [phone, pager, ticket, email], target_percent: 80, credit_percent: 2}
+
+# Our own side of the handoff.
+our_side:
+  time_zone: America/New_York
+  staffed_hours: "08:00-18:00"       # Monday to Friday
+  contain_minutes: 60                # from the moment we were told
+  customer_notice_hours: 72          # what our customer contracts promise
+
+# What the provider could do without calling us first. Leave a type out if nothing is safe to undo.
+containment:
+  Infostealer on a laptop: {action: isolate the laptop, minutes: 5}
+  Suspicious process on a server: {action: isolate the server, minutes: 5}
+  Impossible-travel sign-in: {action: end the user's sessions, minutes: 5}
+never_contain: [server]
