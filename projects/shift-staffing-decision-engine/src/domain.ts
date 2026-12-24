@@ -22,6 +22,8 @@ export interface Nurse {
   floatedLastShift: boolean;
   orienting: boolean;
   hourly: number;
+  /** set once an accepted decision moved this nurse or brought them in */
+  placedAt?: UnitId;
 }
 
 export interface Shift {

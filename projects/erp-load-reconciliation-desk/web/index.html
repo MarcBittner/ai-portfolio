@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ERP load reconciliation desk</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font:14px/1.45 system-ui,sans-serif;color:#1c2430;background:#f4f5f7}
+main{max-width:1080px;margin:0 auto;padding:16px}
+h1{font-size:21px;margin:0 0 4px}
+h2{font-size:15px;margin:0 0 8px}
+p{margin:6px 0}
+.card{background:#fff;border:1px solid #dde1e7;border-radius:8px;padding:12px;margin-top:12px;min-width:0}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+button,select{font:inherit;padding:7px 12px;border:1px solid #b9c0cb;border-radius:6px;background:#fff;max-width:100%;cursor:pointer}
+button.on{background:#1d4ed8;border-color:#1d4ed8;color:#fff}
+label.rule{display:block;margin:4px 0}
+.scroll{overflow-x:auto;max-width:100%}
+table{border-collapse:collapse;width:100%}
+th,td{text-align:left;padding:5px 10px 5px 0;border-bottom:1px solid #eceef2;white-space:nowrap}
+td.n{text-align:right}
+.tag{display:inline-block;border-radius:4px;padding:0 7px;font-weight:600;font-size:12px}
+.pass,.ok{background:#dcfce7;color:#14532d}.fail,.failed{background:#fee2e2;color:#7f1d1d}.warn{background:#fef3c7;color:#78350f}
+#banner{display:block;font-weight:600;padding:8px 12px;border-radius:6px}
+a.pick{color:#1d4ed8;cursor:pointer;text-decoration:underline}
+pre{overflow-x:auto;max-width:100%;background:#111827;color:#e5e7eb;padding:10px;border-radius:6px;font-size:12px}
+pre.note{white-space:pre-wrap;background:#f8fafc;color:#1c2430;border:1px solid #dde1e7}
+</style>
+</head>
+<body>
+<main>
+<h1>ERP load reconciliation desk</h1>
+<p>Nightly load for a client's finance team: ERP invoices and CRM accounts go into a star schema. The revenue report is published only when every month matches the general ledger. All data is invented.</p>
+
+<div class="card">
+  <h2>1. Pick a night's files</h2>
+  <div class="row" id="nights"></div>
+  <p id="nightNote"></p>
+  <h2>2. Repairs to apply</h2>
+  <div id="rules"></div>
+</div>
+
+<div class="card">
+  <span id="banner"></span>
+  <p id="counts"></p>
+  <p class="row" id="steps"></p>
+  <div class="scroll"><table id="checks"></table></div>
+</div>
+
+<div class="card" id="rowsCard" hidden>
+  <h2 id="rowsTitle"></h2>
+  <div class="scroll"><table id="rows"></table></div>
+  <pre id="rowsSql"></pre>
+</div>
+
+<div class="card" id="reconCard">
+  <h2>Reconciliation with the general ledger</h2>
+  <div class="scroll"><table id="recon"></table></div>
+</div>
+
+<div class="card" id="noteCard" hidden>
+  <h2>Note for the team lead</h2>
+  <pre class="note" id="note"></pre>
+  <button id="copy">Copy note</button>
+</div>
+
+<div class="card">
+  <h2>Revenue by customer <span id="asof"></span></h2>
+  <div class="scroll"><table id="report"></table></div>
+</div>
+
+<div class="card">
+  <h2>Data mapping and business rules</h2>
+  <p><a href="/mapping.md">Download as Markdown</a></p>
+  <div class="scroll"><table id="mapping"></table></div>
+</div>
+
+<div class="card">
+  <h2>The SQL that runs</h2>
+  <div class="row" id="files"></div>
+  <pre id="sqlText" hidden></pre>
+</div>
+</main>
+<script>
+const $ = id => document.getElementById(id);
+const esc = v => String(v ?? '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const money = v => Number(v).toLocaleString('en-US', {minimumFractionDigits: 2, maximumFractionDigits: 2});
+const MONEY = ['amount','amount_loaded','ledger','warehouse','difference','running_difference','revenue'];
+function table(el, rows, cols) {
+  if (!rows.length) { el.innerHTML = '<tr><td>No rows.</td></tr>'; return; }
+  const keys = cols || Object.keys(rows[0]);
+  el.innerHTML = '<tr>' + keys.map(k => `<th>${esc(k.replace(/_/g, ' '))}</th>`).join('') + '</tr>' +
+    rows.map(r => '<tr>' + keys.map(k => MONEY.includes(k) ? `<td class="n">${money(r[k])}</td>` : `<td>${esc(r[k])}</td>`).join('') + '</tr>').join('');
+}
+let setup, night = 'mon', last, seq = 0;
+const on = new Set();
+async function load() {
+  const mine = ++seq;
+  const q = [...on].map(r => 'rule=' + r).join('&');
+  const d = await (await fetch(`/api/run/${night}?${q}`)).json();
+  if (mine !== seq) return;
+  last = d;
+  document.querySelectorAll('#nights button').forEach(b => b.classList.toggle('on', b.dataset.id === night));
+  const n = setup.nights.find(x => x.id === night);
+  $('nightNote').innerHTML = `${esc(n.note)} <a href="/api/source/${night}">See the ERP file</a>`;
+  $('banner').className = d.published ? 'pass' : 'fail';
+  $('banner').textContent = d.published ? 'Published: every month matches the ledger.' :
+    d.error ? 'Load failed: ' + d.error + '.' : 'Blocked: not published. The last good report stays on screen.';
+  $('counts').textContent = d.error ? '' : `${d.rows_delivered} rows delivered, ${d.rows_loaded} rows in the sales fact.`;
+  $('steps').innerHTML = d.steps.map(s => `<span class="tag ${s.status}">${esc(s.step)}: ${s.status}</span>`).join('');
+  $('checks').innerHTML = d.checks.length ? '<tr><th>Data quality check</th><th>Result</th><th>Rows</th></tr>' +
+    d.checks.map((c, i) => `<tr><td>${esc(c.title)}</td><td><span class="tag ${c.status}">${c.status.toUpperCase()}</span></td><td>${c.count ? `<a class="pick" data-i="${i}">${c.count} rows</a>` : '0'}</td></tr>`).join('') : '';
+  $('rowsCard').hidden = true;
+  $('reconCard').hidden = !!d.error;
+  table($('recon'), d.reconciliation);
+  $('noteCard').hidden = !d.note;
+  $('note').textContent = d.note || '';
+  $('copy').textContent = 'Copy note';
+  $('asof').textContent = d.published ? '(this load)' : '(last good load)';
+  table($('report'), d.report, ['rank','customer','industry','revenue']);
+}
+$('checks').onclick = e => {
+  const i = e.target.dataset.i;
+  if (i === undefined) return;
+  const c = last.checks[i];
+  $('rowsTitle').textContent = 'Rows behind: ' + c.title;
+  table($('rows'), c.rows);
+  $('rowsSql').textContent = c.sql;
+  $('rowsCard').hidden = false;
+  $('rowsCard').scrollIntoView({behavior: 'smooth'});
+};
+$('copy').onclick = async () => {
+  await navigator.clipboard.writeText($('note').textContent);
+  $('copy').textContent = 'Copied';
+};
+(async () => {
+  setup = await (await fetch('/api/setup')).json();
+  $('nights').innerHTML = setup.nights.map(n => `<button data-id="${n.id}">${esc(n.label)}</button>`).join('');
+  $('nights').onclick = e => { if (e.target.dataset.id) { night = e.target.dataset.id; load(); } };
+  $('rules').innerHTML = setup.rules.map(r => `<label class="rule"><input type="checkbox" value="${r.id}"> <b>${esc(r.title)}</b>. ${esc(r.why)}</label>`).join('');
+  $('rules').onchange = e => { e.target.checked ? on.add(e.target.value) : on.delete(e.target.value); load(); };
+  table($('mapping'), setup.mapping.map(m => ({source: m[0], field: m[1], target: m[2], column: m[3], rule: m[4]})));
+  $('files').innerHTML = Object.keys(setup.sql).map(f => `<button data-f="${f}">${f}</button>`).join('');
+  $('files').onclick = e => {
+    const f = e.target.dataset.f;
+    if (!f) return;
+    $('sqlText').textContent = setup.sql[f];
+    $('sqlText').hidden = false;
+  };
+  load();
+})();
+</script>
+</body>
+</html>

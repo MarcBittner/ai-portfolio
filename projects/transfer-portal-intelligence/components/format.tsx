@@ -1,10 +1,13 @@
 import Link from "next/link";
-import { dayDate } from "@/lib/domain";
+import { dayDate, statText } from "@/lib/domain";
 import { inches, type AthleteCard } from "@/lib/queries";
 
 export const when = (d: number) => (d < 1 ? `before ${dayDate(1)}` : dayDate(d));
+// Whole class names, because Tailwind drops a style whose name it cannot read in the source.
+const STATUS: Record<string, [string, string]> = { portal: ["b-portal", "In portal"], committed: ["b-committed", "Committed"], rostered: ["b-rostered", "On roster"] };
 export function StatusBadge({ s }: { s: string }) {
-  return <span className={`badge b-${s}`}>{s === "portal" ? "In portal" : s === "committed" ? "Committed" : "On roster"}</span>;
+  const [style, text] = STATUS[s] ?? STATUS.rostered;
+  return <span className={`badge ${style}`}>{text}</span>;
 }
 export function AthleteRow({ a }: { a: AthleteCard }) {
   return (
@@ -24,7 +27,7 @@ export function AthleteRow({ a }: { a: AthleteCard }) {
         <div className="muted">{a.home_town}</div>
       </div>
       <div>
-        {a.stat_value} {a.stat_label}
+        {statText(a.stat_value, a.stat_label)}
         <div className="muted">{a.prod}{a.agent ? " · agent" : ""}</div>
       </div>
     </div>

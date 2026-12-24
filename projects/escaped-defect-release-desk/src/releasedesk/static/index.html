@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Escaped defect release desk</title>
+<style>
+:root{--ink:#14202b;--mute:#566573;--line:#dbe2e8;--bg:#f4f6f8;--go:#15703a;--hold:#b02a1e;--accent:#1d4ed8}
+*{box-sizing:border-box}body{margin:0;font:15px/1.45 system-ui,sans-serif;color:var(--ink);background:var(--bg)}
+header{background:var(--ink);color:#fff;padding:14px 16px}header h1{margin:0;font-size:19px}header p{margin:4px 0 0;color:#c3ced8}
+main{max-width:1100px;margin:0 auto;padding:12px}
+nav{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
+button,select,input{font:inherit;max-width:100%}
+button{border:1px solid var(--line);background:#fff;border-radius:6px;padding:6px 12px;cursor:pointer}
+button.on,button.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+section{background:#fff;border:1px solid var(--line);border-radius:8px;padding:12px;margin-bottom:12px}
+h2{font-size:16px;margin:0 0 8px}.mute{color:var(--mute)}
+.row{display:flex;flex-wrap:wrap;gap:12px;align-items:center}.row>*{min-width:0;max-width:100%}
+.wrap{overflow-x:auto}table{border-collapse:collapse;width:100%}th,td{text-align:left;padding:5px 10px 5px 0;border-bottom:1px solid var(--line);vertical-align:top}
+.verdict{font-size:26px;font-weight:700}.GO,.ok{color:var(--go)}.HOLD,.bad{color:var(--hold)}
+.badge{display:inline-block;border-radius:4px;padding:0 6px;font-size:13px;font-weight:600;background:#e8edf2}
+.s1{background:#b02a1e;color:#fff}.s2{background:#fbe3c2}
+pre{background:#f1f4f7;padding:8px;border-radius:6px;overflow-x:auto;white-space:pre-wrap;overflow-wrap:anywhere}
+dl{margin:6px 0}dt{font-weight:600}dd{margin:0 0 4px}
+</style>
+</head>
+<body>
+<header><h1>Escaped defect release desk</h1>
+<p>Will members still be protected after this release? Web, iOS, Android, desktop agent and backend. All data is invented.</p></header>
+<main>
+<nav>
+<button data-tab="release" class="on">Release gate</button><button data-tab="signals">Member signals</button><button data-tab="metrics">Quality metrics</button><button id="reset">Reset</button>
+</nav>
+<div id="release">
+<section><div class="row">
+<label>Release candidate <select id="rel"></select></label>
+<label>Test time budget <input id="budget" type="range" min="0" max="120" step="5" value="60"> <b id="mins"></b></label>
+</div><div id="verdict"></div></section>
+<div id="plan"></div>
+</div>
+<div id="signals" hidden></div>
+<div id="metrics" hidden></div>
+</main>
+<script>
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
+const api = async (url, method) => {
+  const r = await fetch(url, {method: method || "GET"});
+  if (!r.ok) throw new Error((await r.json().catch(() => ({}))).detail || "request failed");
+  return r.json();
+};
+const table = (head, rows) => `<div class="wrap"><table><tr>${head.map(h => `<th>${h}</th>`).join("")}</tr>${rows.map(r => `<tr>${r.map(c => `<td>${c}</td>`).join("")}</tr>`).join("")}</table></div>`;
+
+async function release() {
+  const p = await api(`/api/plan?release=${$("#rel").value}&budget=${$("#budget").value}`);
+  $("#mins").textContent = `${p.budget} min`;
+  $("#verdict").innerHTML = `<p class="verdict ${p.decision}">${p.decision}</p><p>${esc(p.title)}. Running ${p.minutes} of ${p.full_suite_minutes} minutes of tests.</p>` +
+    table(["Release criterion", "Result"], p.criteria.map(c => [esc(c.name), `<span class="${c.pass ? "ok" : "bad"}">${c.pass ? "met" : "not met"}</span> · ${esc(c.detail)}`]));
+  const tests = list => table(["Test", "What it proves", "Min", "Why"], list.map(t => [esc(t.id), esc(t.title) + (t.flaky ? ' <span class="badge">flaky</span>' : ""), t.minutes, esc(t.why)]));
+  $("#plan").innerHTML = `<section><h2>Where the risk is</h2>` +
+    table(["Component", "Lines changed", "Member reports", "Impact weight", "Risk"], p.risks.map(r => [esc(r.name), r.lines, r.reports, r.weight, `<b>${r.score}</b>`])) +
+    table(["Changed file", "Component", "Lines"], p.changes.map(c => [esc(c.file), esc(c.component), c.lines])) +
+    `</section><section><h2>Tests to run (${p.selected.length})</h2>${tests(p.selected)}</section><section><h2>Not run (${p.skipped.length})</h2>${tests(p.skipped)}</section>`;
+}
+
+async function signals() {
+  const d = await api("/api/signals");
+  $("#signals").innerHTML = `<section><p>Tickets and crash reports grouped by wording within a component. Against hand labels: precision <b>${d.accuracy.precision}%</b>, recall <b>${d.accuracy.recall}%</b> over ${d.accuracy.labelled_pairs} labelled pairs. Emails and phone numbers are removed before anything is shown or sent to a model.</p></section>` +
+    d.clusters.map(c => {
+      let action = `<button class="primary" data-act="draft" data-id="${c.id}">Draft regression test</button>`;
+      if (c.draft) action = `<dl>${["title", "given", "when", "then"].map(k => `<dt>${k.toUpperCase()}</dt><dd>${esc(c.draft[k])}</dd>`).join("")}</dl>
+        <p class="mute">Drafted by ${esc(c.draft.by)}: ${esc(c.draft.note)}.</p><details><summary>Exactly what was sent</summary><pre>${esc(c.draft.sent)}</pre></details>
+        <p class="row"><button class="primary" data-act="approve" data-id="${c.id}">Approve into suite</button><button data-act="reject" data-id="${c.id}">Reject</button></p>`;
+      if (c.approved) action = `<p class="ok"><b>${esc(c.approved.id)} added to the suite.</b></p><pre>${esc(c.approved.stub)}</pre>`;
+      return `<section><h2><span class="badge s${c.severity}">Sev ${c.severity}</span> ${esc(c.name)}: ${esc(c.why)}</h2>
+      <p>${c.count} report(s), ${c.crashes} crash · ${esc(c.tier)} · open ${c.age_hours} h, response target ${c.target_hours} h ${c.overdue ? '<b class="bad">overdue</b>' : '<b class="ok">on time</b>'}</p>
+      <p>${c.existing.length ? `Escaped past existing test(s): <b>${esc(c.existing.join(", "))}</b>` : "<b>Coverage gap:</b> no existing test matches."}</p>
+      ${table(["Report", "Source", "Text"], c.reports.map(r => [r.id, r.source, esc(r.text)]))}${action}</section>`;
+    }).join("");
+}
+
+async function metrics() {
+  const m = await api("/api/metrics");
+  $("#metrics").innerHTML = `<section><h2>Release health</h2>` +
+    table(["Release", "Escaped defects", "Regressions", "Rollbacks", "Hours to triage"], m.history.map(h => [h.release, h.escaped, h.regressions, h.rollbacks, h.triage_hours])) +
+    `<p>${m.open} open groups, <b class="bad">${m.overdue}</b> past their response target. Drafts this visit: ${m.approved} approved, ${m.rejected} rejected.</p></section>
+    <section><h2>Coverage by component</h2>` +
+    table(["Component", "Platform", "Tests", "Stable", "Report groups", "Added from reports"], m.coverage.map(c => [esc(c.name), c.platform, c.tests, c.stable, c.reported, c.new])) + `</section>`;
+}
+
+const views = {release, signals, metrics};
+let tab = "release";
+const show = () => views[tab]().catch(e => alert(e.message));
+document.addEventListener("click", async e => {
+  const b = e.target.closest("button");
+  if (!b) return;
+  if (b.dataset.tab) {
+    tab = b.dataset.tab;
+    for (const x of document.querySelectorAll("nav [data-tab]")) x.classList.toggle("on", x === b);
+    for (const k of Object.keys(views)) $("#" + k).hidden = k !== tab;
+  } else if (b.dataset.act) {
+    b.disabled = true;
+    b.textContent = "Working...";
+    await api(`/api/signals/${b.dataset.id}/${b.dataset.act}`, "POST").catch(x => alert(x.message));
+  } else if (b.id === "reset") await api("/api/reset", "POST");
+  show();
+});
+$("#rel").onchange = show;
+$("#budget").oninput = show;
+api("/api/releases").then(r => { $("#rel").innerHTML = r.map(x => `<option value="${x.id}">${x.id} · ${esc(x.title)}</option>`).join(""); show(); });
+</script>
+</body>
+</html>

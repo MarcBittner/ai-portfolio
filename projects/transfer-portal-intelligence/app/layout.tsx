@@ -27,7 +27,7 @@ export default async function Layout({ children }: { children: React.ReactNode }
         </header>
         <main>{children}</main>
         <footer>
-          Independent demo by Marc Bittner. Synthetic data.
+          Independent demo. Synthetic data.
           <div>All athletes, schools, conferences and agencies are invented. Eligibility and the calendar are simplified and make no claim of NCAA compliance. Built with Next.js, Tailwind CSS and a self-hosted Supabase stack (Postgres, Auth, row-level security) running on our own server, not Supabase's hosted service. Each visitor is an anonymous Supabase user and sees only their own changes.</div>
         </footer>
       </body>
