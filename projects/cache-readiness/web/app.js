@@ -439,10 +439,10 @@ async function poll() {
 let tourAt = -1;
 const TOUR = [
   {t: 'Review the healthy cluster', x: 'The tool connects as a read-only user and checks what it can. Look at the verdict, and at what it says it could not check.', b: 'Review it', hash: '#review', run: async () => { $('#joinplan').value = ''; await review(); window.scrollTo(0, 0); }},
-  {t: 'Make it risky', x: 'Real commands on the lab: a wrong eviction policy, a large customer under one hash tag, one replica killed.', b: 'Make it risky', hash: '#review', run: async () => { window.scrollTo(0, 0); await act('risky'); await done('risky'); }},
+  {t: 'Make it risky', x: 'Real commands on the lab: a wrong eviction policy, a large customer under one hash tag, one replica killed.', b: 'Make it risky', hash: '#review', run: async () => { window.scrollTo(0, 0); await go('risky'); }},
   {t: 'Review again', x: 'The tool was not told what changed. Expect "Not ready": a shard with no replica (FO1), identity keys that can be evicted (MEM3), one shard far above the rest (SK1).', b: 'Review again', hash: '#review', run: async () => { await review('MEM3'); }},
-  {t: 'Prove the eviction finding', x: 'The same request stream against six set-ups of real redis-server. Watch returning devices being treated as new.', b: 'Run the proof', hash: '#prove/eviction', run: async () => { await act('eviction'); await done('eviction'); $('#proofsummary').scrollIntoView(); }, note: 'This proof restores the lab when it ends, so the risky state is cleared for you.'},
-  {t: 'Make it risky again, then fix it', x: 'The fix sets the policy back, splits the big customer across 32 hash tags while serving, and restarts the replica.', b: 'Risky, then Fix it', hash: '#review', run: async () => { window.scrollTo(0, 0); await act('risky'); await done('risky'); await act('fix'); await done('fix'); }},
+  {t: 'Prove the eviction finding', x: 'The same request stream against six set-ups of real redis-server. Watch returning devices being treated as new.', b: 'Run the proof', hash: '#prove/eviction', run: async () => { await go('eviction'); $('#proofsummary').scrollIntoView(); }, note: 'This proof restores the lab when it ends, so the risky state is cleared for you.'},
+  {t: 'Make it risky again, then fix it', x: 'The fix sets the policy back, splits the big customer across 32 hash tags while serving, and restarts the replica.', b: 'Risky, then Fix it', hash: '#review', run: async () => { window.scrollTo(0, 0); await go('risky'); await go('fix'); }},
   {t: 'Review once more', x: 'The same checks on the repaired cluster. It first waits until the metrics window holds nothing from the risky state (up to a minute if keys were evicted). The rule is not relaxed.', b: 'Wait and review', hash: '#review', run: async () => { window.scrollTo(0, 0); waitClean = false; await clean(); await new Promise(r => setTimeout(r, 1200)); await review(); }},
   {t: 'Try to fool it', x: 'A primary is stopped with SIGSTOP: alive, holding connections, answering nothing. Most health checks of a list of nodes would not notice for a while.', b: 'Freeze a primary', hash: '#review', run: async () => { $('#fool').scrollIntoView(); await fool('freeze'); $('#foolresult').scrollIntoView({block: 'nearest'}); }},
   {t: 'The plan against the live cluster', x: 'A plan that reads like tidying. Joined to the cluster, it would set allkeys-lru while tens of thousands of keys have no TTL. The replace-kms-key tab shows one that destroys the data.', b: 'Compare', hash: '#terraform', run: async () => { await showPlan((meta.plans.find(p => /risky/.test(p.name)) || meta.plans[0]).name); }},
@@ -450,6 +450,11 @@ const TOUR = [
 ];
 const waiting = [];
 function done(kind, id) { return new Promise(res => waiting.push({kind, res, after: id || (state.run ? state.run.id : 0)})); }
+async function go(kind) {
+  const id = await act(kind);
+  if (!id) throw new Error('');
+  await done(kind, id);
+}
 function tourTick() {
   const r = state.run;
   if (!r || r.state === 'running') return;
@@ -476,7 +481,11 @@ $('#tourdo').addEventListener('click', async () => {
   d.disabled = true; d.textContent = 'Working...';
   location.hash = s.hash;
   await new Promise(r => setTimeout(r, 50));
-  await s.run();
+  try { await s.run(); } catch (e) {
+    if (e.message) toast(e.message);
+    if (tourAt === i) { d.disabled = false; d.textContent = s.b; }
+    return;
+  }
   if (tourAt !== i) return;
   d.disabled = false; d.dataset.done = '1';
   d.textContent = i === TOUR.length - 1 ? 'Finish' : 'Next step';

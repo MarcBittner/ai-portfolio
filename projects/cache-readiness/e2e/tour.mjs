@@ -23,6 +23,11 @@ async function noSideScroll(page, what) {
   assert.equal(w, page.viewportSize().width, `${what} is ${w} px wide`);
 }
 
+async function says(page) {
+  const parts = await page.evaluate(() => ['toast', 'lockbar', 'tour', 'labevents', 'v-prove'].map(id => `${id}: ${(document.getElementById(id)?.textContent || '').slice(0, 700)}`));
+  return parts.join(' | ').replace(/\s+/g, ' ');
+}
+
 async function tour(width) {
   const page = await open(width);
   const verdict = page.locator('#verdict .verdict strong');
@@ -66,8 +71,14 @@ async function tour(width) {
     async () => page.locator('#acl', { hasText: '+slowlog|get' }).waitFor(),
   ];
   for (let i = 0; i < expect.length; i++) {
-    await page.locator('#tourdo').click();
-    await page.locator('#tourdo[data-done="1"]').waitFor({ timeout: 120_000 });
+    // The server gives a proof 3 minutes and the repair after it one more. A refused step gives its button back.
+    for (let left = 2; ; left--) {
+      await page.locator('#tourdo').click();
+      const ended = await page.locator('#tourdo:enabled').waitFor({ timeout: 250_000 }).then(() => true, () => false);
+      if (ended && await page.locator('#tourdo[data-done="1"]').count()) break;
+      if (!ended || !left) throw new Error(`tour step ${i + 1} at ${width}: ${ended ? 'refused' : 'no end after 250 s'}; the page says: ${await says(page)}`);
+      await page.waitForTimeout(5000);
+    }
     await expect[i]();
     await noSideScroll(page, `tour step ${i + 1} at ${width}`);
     console.log(`${width}px tour step ${i + 1} ok`);
@@ -76,6 +87,20 @@ async function tour(width) {
   await page.locator('#tour').waitFor({ state: 'hidden' });
   return page;
 }
+
+// The lab is shared: when another visitor holds it, a tour step says so and can be pressed again.
+async function refused() {
+  const page = await open(1360);
+  await page.route('**/api/action/eviction', r => r.fulfill({ status: 409, json: { error: 'visitor-2 is running "Kill a primary". Watch it, or wait.', run: { title: 'Kill a primary', by: 'visitor-2' } } }));
+  await page.getByRole('button', { name: '3-minute tour' }).click();
+  for (let i = 0; i < 3; i++) await page.locator('#tournext').click();
+  await page.locator('#tourdo').click();
+  await page.locator('#toast', { hasText: 'visitor-2 is running' }).waitFor();
+  await page.locator('#tourdo:enabled', { hasText: 'Run the proof' }).waitFor({ timeout: 5000 });
+  await page.close();
+  console.log('a refused tour step can be pressed again');
+}
+await refused();
 
 for (const width of [1360, 390]) {
   const page = await tour(width);
