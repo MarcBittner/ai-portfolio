@@ -6,7 +6,7 @@ import { readAsFamily } from "../src/pipeline/refusals.ts";
 import type { Outcome, Step } from "../src/pipeline/steps.ts";
 import { children } from "../src/pipeline/stored.ts";
 import type { Writer } from "../src/pipeline/writer.ts";
-import { everyChildHasAProvedLesson, perTest, runNight } from "./night.ts";
+import { SLOW_CLOCK, everyChildHasAProvedLesson, perTest, runNight } from "./night.ts";
 
 const { setup } = perTest();
 
@@ -63,7 +63,7 @@ describe("the queue", () => {
 describe("a whole night", () => {
   test("every child gets a proved lesson, wrong lines are repaired, and cores are shared", async () => {
     const { db, writer } = await setup();
-    await resetNight(db, { start: true });
+    await resetNight(db, { start: true, rate: SLOW_CLOCK });
     const s = await runNight(db, writer);
     await everyChildHasAProvedLesson(db);
     expect(s.ledger).toMatchObject({ ready: 39, person: 1, reserve: 0, calls: 71, finishedCalls: 71, cores: 20, coreCallsSaved: 20, finishedTwice: 0, lostSteps: 0 });
@@ -82,7 +82,7 @@ describe("a whole night", () => {
 
   test("a lesson that is still wrong after two repairs gets the reserve lesson", async () => {
     const { db, writer } = await setup();
-    await resetNight(db, { start: true });
+    await resetNight(db, { start: true, rate: SLOW_CLOCK });
     const stubborn: Writer = (r) => (r.kind === "repair" && r.subject === "child-07" ? Promise.resolve({ data: { lines: { "b2.say": "Six times eight is forty-four." } }, tokens: { in: 1, out: 1 } }) : writer(r));
     const s = await runNight(db, stubborn);
     expect(s.lessons.find((l) => l.child === 7)).toMatchObject({ state: "reserve", note: "Still wrong after two repairs" });
@@ -92,7 +92,7 @@ describe("a whole night", () => {
 
   test("a repair that rewrites other lines, or an answer that is not a lesson, does no harm", async () => {
     const { db, writer } = await setup();
-    await resetNight(db, { start: true });
+    await resetNight(db, { start: true, rate: SLOW_CLOCK });
     let broken = 0;
     const odd: Writer = async (r) => {
       if (r.kind === "theme" && r.child === 19 && broken++ < 2) return { data: "sorry", tokens: { in: 1, out: 1 } };

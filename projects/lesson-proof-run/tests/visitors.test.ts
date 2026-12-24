@@ -9,7 +9,8 @@ const { setup } = perTest();
 test("a visitor cannot restart, reset, kill or cut off the run of another visitor", async () => {
   const { db } = await setup();
   await resetNight(db, { start: false });
-  sawVisitor("anna");
+  // here for the whole test, however slow the machine is
+  sawVisitor("anna", Date.now() + 600_000);
   await nightAction(db, { action: "start", visitor: "anna" });
   const before = (await nightState(db, "anna"))!;
   expect(before.by).toBe("you");
@@ -27,7 +28,7 @@ test("the turn ends with the run, or when the visitor has left", async () => {
   await resetNight(db, { start: true, by: "anna" });
   sawVisitor("anna", Date.now() - OWNER_GONE_MS - 1);
   await nightAction(db, { action: "start", visitor: "bert" });
-  sawVisitor("bert");
+  sawVisitor("bert", Date.now() + 600_000);
   await expect(nightAction(db, { action: "start", visitor: "anna" })).rejects.toThrow("Another visitor");
   await db.query("update night set finished_at = clock_timestamp()");
   await nightAction(db, { action: "start", visitor: "anna" });
@@ -38,7 +39,7 @@ test("who opens the page alone gets a fresh night, who reloads keeps the run", a
   const { db } = await setup();
   await resetNight(db, { start: true, writerDown: true, by: "anna" });
   // later than any real visit of the tests above
-  const at = Date.now() + 600_000;
+  const at = Date.now() + 1_200_000;
   sawVisitor("anna", at);
   expect(await freshStart(db, at + FRESH_AFTER_MS * 2)).toBe(false);
   await db.query("update night set finished_at = clock_timestamp()");

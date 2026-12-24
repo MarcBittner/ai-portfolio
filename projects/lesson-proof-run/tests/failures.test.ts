@@ -1,7 +1,7 @@
 import { describe, expect, test } from "bun:test";
 import { nightState, resetNight } from "../src/pipeline/night.ts";
 import { root, until } from "./db.ts";
-import { everyChildHasAProvedLesson, perTest } from "./night.ts";
+import { SLOW_CLOCK, everyChildHasAProvedLesson, perTest } from "./night.ts";
 
 const { setup, later } = perTest();
 
@@ -9,7 +9,7 @@ describe("failures", () => {
   test("SIGKILL in the middle: a new worker carries on and no finished step runs twice", async () => {
     const { db, url, writerUrl } = await setup(60);
     const start = () => Bun.spawn(["bun", `${root}src/run/worker.ts`], { cwd: root, env: { ...process.env, DATABASE_URL: url, WRITER_URL: writerUrl, APP_ROOT: root }, stdout: "ignore", stderr: "inherit" });
-    await resetNight(db, { start: true });
+    await resetNight(db, { start: true, rate: SLOW_CLOCK });
     const first = start();
     later(() => first.kill("SIGKILL"));
     await until(async () => (await nightState(db))!.ledger.ready >= 12, 60_000, "half of the lessons");
