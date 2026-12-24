@@ -1,39 +1,98 @@
 # Robot fleet OTA rollout gate
 
-Field robots are often offline and a bricked one costs a truck roll, so a firmware rollout has to be sized against the fleet's error budget, not by habit. This page takes a fleet's numbers (offline share, check-in interval, availability target, budget left, recovery time, release window), lets a model propose the canary size, wave size, soak time and rollback setting, and checks them with error-budget arithmetic before anything is approved. All fleets and numbers are invented.
+[![Live demo](https://img.shields.io/badge/live-demo-2ea44f)](https://robot-fleet-ota-rollout-gate.demo.tanglement.ai)
+[![projects CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![License: Proprietary](https://img.shields.io/badge/license-proprietary-red.svg)](https://github.com/MarcBittner/ai-portfolio/blob/main/LICENSE)
+[![Python](https://img.shields.io/badge/Python-3776AB?logo=python&logoColor=white)](https://www.python.org/)
+[![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
 
-Live: https://robot-fleet-ota-rollout-gate.demo.tanglement.ai
+Robots in the field are often offline, and a robot broken by a bad update can be costly to fix.
+This page takes a fleet's numbers, proposes how fast to roll out new firmware, and checks the
+proposal with arithmetic before it can be approved.
 
-## Try it (about three minutes)
+**Live demo: [robot-fleet-ota-rollout-gate.demo.tanglement.ai](https://robot-fleet-ota-rollout-gate.demo.tanglement.ai)**
 
-1. Open the first case, a warehouse fleet with a 0.2% canary, 50% waves, 5-minute soak and rollback off. The page lists every rule it breaks, in robots and hours.
-2. Press "Ask the model" (or "Use the rule planner"). The proposal shows each check and the before and after numbers. The page says which one answered.
-3. Press "Approve" on a passing proposal to get the rollout manifest.
-4. Press "Try a risky change by hand": a 0.1% canary, one 100% wave, 1-minute soak, rollback off. It is blocked and Approve returns an error.
-5. Open the other cases: a wave too big for the budget, a window too short for small waves, and a fleet that is already safe.
-6. Press "Run evaluation" for per-class scores of the offline paths.
+All fleets and numbers are invented. No firmware is sent to anything.
+
+![What the checks find for a fleet rolling out too fast](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/robot-fleet-ota-rollout-gate/docs/main.webp)
+
+## Try it
+
+1. Click **Warehouse robots, firmware pushed too fast**. Under **2 · What the checks find** you see four findings.
+2. Press **Use the rule planner**. You see a passing proposal, each check, and the numbers before and after.
+3. Press **Approve**. The rollout settings and the recent audit log appear under **4 · Approved output**.
+4. Press **Try a risky change by hand**, then **Approve**. The change is blocked, and approval is refused with the reasons.
+5. Press **Run evaluation** to see the offline cases by class.
+
+You can also press **Ask the model**.
+
+## What it does
+
+| Part | What it does |
+|---|---|
+| 1 · Pick a case | Four fleets, with fields you can edit, and **Analyze** |
+| 2 · What the checks find | Canary robots reporting, wave cost, rollout time and findings |
+| 3 · Proposed change | A proposal from the model, the rules or a fixed risky one |
+| 4 · Approved output | The approved settings as text, and the last few approvals |
+| Evaluation (offline paths) | Scores the analysis, the change checks and the rule planner |
+
+## How the AI is kept honest
+
+- **Code decides whether a change passes.** The model proposes canary size, wave size, soak time and rollback. A blocked change is refused at approval. The limits are fixed numbers in the code, not measurements.
+- **A canary must be seen.** A canary with fewer than 20 online robots fails, and so does one above 5% of the fleet. Online share is taken from your offline figure.
+- **A wave is priced as if it fails completely.** It fails the check if recovery would use more than half of the error budget left. Partial failures are not modelled.
+- **A change is compared with the settings in the form.** It may not switch rollback off, shorten the soak, or more than double the wave. You can edit them. Approval does not check again after a later edit.
+- **It works without a model.** A rule planner proposes values. It can fail to find a passing set, for example when the release window is very short.
+
+With a gateway set, the model gets at most two tries. If a gateway request times out or is refused, the rule planner answers. A reply of an unexpected shape can end in an error.
+
+![A risky change blocked, with each failed rule](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/robot-fleet-ota-rollout-gate/docs/after.webp)
+
+## Architecture
+
+```mermaid
+flowchart LR
+  B[Browser page] --> A[FastAPI app]
+  A --> P[Propose] --> G[Model gateway]
+  P --> R[Rule planner]
+  P --> C[Budget checks]
+  A --> C
+  C --> O[Approve and audit]
+```
+
+## Stack
+
+| Layer | Choice |
+|---|---|
+| Language | Python |
+| API | FastAPI with Pydantic, served by Uvicorn |
+| Page | One static HTML file with its own script |
+| AI | Optional, over a chat completions gateway |
+| Data | Invented fleets in the code, state in memory |
+| Tests | pytest |
 
 ## Run it
 
+Needs Python 3.11 or newer. Run these in the project folder.
+
 ```bash
-pip install -e ".[dev]"
-uvicorn rfota.api:app --reload          # http://127.0.0.1:8000
-LLM_GATEWAY_URL=http://localhost:8080 uvicorn rfota.api:app   # with a model
-python -m rfota.evaluate                # per-class scores, exit 1 on regression
+python3 -m venv .venv
+. .venv/bin/activate
+pip install -e '.[dev]'
 pytest -q
+python -m rfota.evaluate
+uvicorn rfota.api:app --port 8080
 ```
 
-## Why it is built this way
-
-- The model never decides the rollout. It proposes four numbers; the budget arithmetic accepts or rejects them.
-- Offline robots do not count as canary signal, so the canary is sized by robots that actually report.
-- A wave is priced by what it costs if it fully fails: robots x recovery time against the error budget left this month.
-- **Works with no model at all.** Every model step has a rule-based path, so tests and the evaluation give the same numbers every run.
+Open http://localhost:8080. Set `LLM_GATEWAY_URL` to a chat completions gateway that needs no key and no model name. Without it, the rule planner answers.
 
 ## Technical details
 
-- Python 3.11, FastAPI, one static page, no database. Proposals and the audit log live in memory.
-- **Rules** (`domain.py`): at least 20 canary robots reporting and a canary of at most 5%; a fully failed wave burns at most 50% of the remaining error budget (budget = fleet x (1 - target), loss = wave robots x recovery minutes / 43,200); soak at least two check-ins; automatic rollback on; (1 + waves) x soak fits the window.
-- **Change checks:** rollback cannot be switched off, soak cannot be shortened, a wave can at most double per change.
-- `kit.py`: the propose, verify, retry loop (two attempts, the second one gets the rejection reasons), strict JSON parsing, and the gateway client. Model calls go through the shared gateway (`LLM_GATEWAY_URL`); an offline or unreachable gateway falls back to the rule planner and the page says which one answered.
-- The evaluation scores the offline paths (analysis, guard, rule planner). It does not score the live model.
+- **Error budget:** fleet size times the allowed downtime share, times the share left. A failed wave costs its robots times recovery minutes, divided by the 43,200 minutes in a 30 day month.
+- **Timing:** soak per stage must be at least two check-in intervals. The canary stage plus the computed waves, each with one soak, must fit the release window.
+- **Input:** number fields have ranges.
+- **State:** the last 200 proposals and a log of 50 approvals are kept in memory, shared by all visitors, and lost on restart. The page shows up to five entries of the approval log.
+- **Privacy:** there is no login. A model request sends the fleet numbers and your network address to the gateway.
+- **Evaluation:** covers the offline paths. It does not score a live model.
+- **Tests:** cover the scenarios, approval, bad input and the fallback, with a stand-in for the model.
+- **Not included:** no robot connection, no update delivery and no live health signals.
