@@ -1,41 +1,91 @@
-# lease-integration-fraud-desk
+# Lease Integration and Fraud Desk
 
-A leasing platform lives or dies on the feeds from property-management systems: each vendor sends applications in its own shape, retries events, and sometimes renames a field without telling anyone. This desk shows the layer that copes with that, and the review queue and delivery view built on top of it.
+[![Live demo](https://img.shields.io/badge/live-demo-2ea44f)](https://lease-integration-fraud-desk-demo.tanglement.ai)
+[![projects CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![License: Proprietary](https://img.shields.io/badge/license-proprietary-red.svg)](https://github.com/MarcBittner/ai-portfolio/blob/main/LICENSE)
+[![TypeScript](https://img.shields.io/badge/TypeScript-3178C6?logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
+[![Node 22](https://img.shields.io/badge/Node-22-5FA04E?logo=nodedotjs&logoColor=white)](https://nodejs.org/)
+[![Postgres](https://img.shields.io/badge/Postgres-4169E1?logo=postgresql&logoColor=white)](https://www.postgresql.org/)
 
-Live: https://lease-integration-fraud-desk-demo.tanglement.ai (fictional applicants, properties and feeds)
+A leasing company gets rental applications from several property systems. Each sends its own
+format, sends some twice, and now and then renames a field without notice. This app turns them
+into one kind of record, flags doubtful documents, and keeps what it could not read.
 
-## Try it (about 3 minutes)
+**Live demo: [lease-integration-fraud-desk-demo.tanglement.ai](https://lease-integration-fraud-desk-demo.tanglement.ai)**
 
-1. Press **Send all 8**. Eight deliveries from three feeds land: JSON webhooks, a nested envelope with annual income, and a one-line pipe-delimited export. All become one normalised record.
-2. Read the **fraud review queue**. One pay stub's net pay does not equal gross minus deductions and an image editor saved it; another file was already submitted by a different applicant through a different feed; one applicant claims far more income than their only stub shows.
-3. Look at **dead letters**: a vendor renamed `Person.Mail`. The payload is kept whole with the reason, and nothing guessed its way into the database.
-4. Press **Send** on delivery 1 again, a webhook retry. It is counted as a duplicate and changes nothing.
-5. Press **Reviewer note** on a flagged row. A model writes two sentences from the evidence; if it adds a number or makes a decision the note is replaced by a fixed template, and the page says which one you got.
-6. Open the **feed health** table, then drag the events-per-second slider in the **Kubernetes panel** past the maximum the autoscaler allows.
+All applicants, properties and feeds are invented.
 
-## Why it is built this way
+![Eight deliveries and the fraud review queue, highest score first](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/lease-integration-fraud-desk/docs/main.webp)
 
-- **Idempotent by construction.** The unique key on `(source, external_id)` makes redelivery harmless, so the sender can retry freely.
-- **Bad input is data.** A payload that does not match a feed's shape goes to a dead-letter table with the raw body and the missing path, so a vendor change shows up as a count to chase, not a silent loss.
-- **Code decides.** Fraud flags come from rules with the evidence attached, and cross-applicant reuse is a SQL query. The model only writes the note, and its note is checked.
-- **The platform is checked too.** The manifest is parsed and tested for probes, zero-downtime rollout, a disruption budget that can be met, no database credential in the file, and a connection budget that the maximum pod count cannot exceed.
+## Try it
+
+1. Press **Send all 8**. Six applications are accepted, one is a duplicate, and one goes to **Dead letters** because a vendor renamed a field.
+2. Read the **Fraud review queue**. The top case scores 100: the net pay on the stub is wrong, an image editor saved the file last, and the stated income is too high for the stub.
+3. Press **Send** on the first row again. Under **feed health**, the first feed now shows 4 delivered and 2 duplicates. The queue does not change.
+4. Press **Reviewer note** on a flagged row. The line below the note says whether a model or a template wrote it.
+5. Drag **Incoming events per second** past 312. The panel turns red and says the backlog grows.
+
+## What it does
+
+| Part of the screen | What it does |
+|---|---|
+| Deliver events from the three feeds | Sends eight sample deliveries, one at a time or together |
+| Fraud review queue | Applications by score, with the rules that fired |
+| Dead letters | Deliveries that did not fit, with the reason and the raw text |
+| Feed health | Counts per feed: accepted, duplicate, dead-lettered, on hold |
+| Platform on Kubernetes | Checks a manifest and works out how many events it could take |
+
+## How the AI is kept honest
+
+- **Rules give the score, the model only writes a note.** Six rules in `src/fraud.ts` set the flags, the score and the verdict before a model is asked. Limit: the rules and the samples were written together, so this does not show how many real forgeries they would catch.
+- **A note with a new number or a decision word is dropped.** The app then shows a fixed template and says so. Limit: the check knows digits and a short word list. "Nine thousand dollars" and "turn this applicant away" got through.
+- **A repeated delivery adds no second application.** The database allows one row per feed and application id. Limit: a later delivery with the same id and corrected content is dropped as a duplicate too.
+- **A changed feed is reported, not guessed at.** A missing field sends the delivery to the dead letters with the field named. Limit: the pipe-delimited feed has no field names. A line with its name and email swapped, or left blank, is accepted.
+- **A reused file is found across feeds.** File hashes are compared in SQL. Limit: only the later applicant is flagged, and the same email address using a file twice is not.
+
+![A dead letter with its reason, and a reviewer note replaced by the template](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/lease-integration-fraud-desk/docs/after.webp)
+
+## Architecture
+
+```mermaid
+flowchart LR
+  F[Three feeds] --> P[Feed parsers]
+  P -->|does not fit| D[(Dead letters)]
+  P --> R[Fraud rules]
+  R --> A[(Applications in PostgreSQL)]
+  A --> N[Reviewer note]
+  N -.->|if configured| M[Model endpoint]
+  M --> C[Note check] --> N
+```
+
+## Stack
+
+| Layer | Choice |
+|---|---|
+| Server | TypeScript on Node 22, `node:http`, no framework |
+| Data | PostgreSQL through `pg` |
+| Page | One HTML file with plain script |
+| Model | An optional one, at the address in `LLM_GATEWAY_URL` |
+| Platform check | A Kubernetes manifest read with `yaml` |
+| Tests | The test runner built into Node, against a real PostgreSQL |
+
+## Run it
+
+Needs Node 22 and PostgreSQL, with a user that may create schemas.
+
+```bash
+cd projects/lease-integration-fraud-desk
+npm ci
+export DATABASE_URL=postgres://postgres@127.0.0.1:5432/postgres
+npm test
+npm start   # http://localhost:8080
+```
 
 ## Technical details
 
-TypeScript on Node 22, `node:http`, no framework. PostgreSQL 16 through `pg`; the live demo runs a small Postgres in the same container and each test run gets its own schema. The schema in `sql/schema.sql` is plain PostgreSQL.
-
-```
-DATABASE_URL=postgres://postgres@127.0.0.1:5432/postgres npm test   # build + node:test, needs a PostgreSQL
-npm run build && npm start   # http://localhost:8080
-```
-
-| File | Role |
-|---|---|
-| `src/feeds.ts` | three feed parsers into one `Canonical` shape; raise `FeedError` on drift |
-| `src/db.ts` | transactional idempotent intake, dead letters, feed health queries |
-| `src/fraud.ts` | document rules and scoring |
-| `src/note.ts` | model note and its validator |
-| `src/platform.ts` | manifest checks and autoscaler capacity |
-| `k8s/platform.yaml` | Deployment, Service, HorizontalPodAutoscaler, PodDisruptionBudget |
-
-Set `LLM_GATEWAY_URL` to an OpenAI-compatible endpoint to enable the model. Limits: the throughput per pod (40 events a second) is an assumption, not a measurement; document metadata is supplied by the feed rather than extracted from files; rules and samples were written together, so they are a regression gate, not an accuracy measure. The demo database is not persistent and resets on restart.
+- **Privacy:** with a model configured, the applicant's name, the verdict, the evidence and the visitor's network address go to it. Visitors share one database, and **Reset database** clears it for all of them.
+- **Model endpoint:** the app posts to `/v1/chat/completions` and sends no key and no model name. If there is no answer, the template is used.
+- **Limits:** dead letters keep the first 4,000 characters. Document details come from the feed. The app does not open the files.
+- **Capacity:** 40 events a second per pod is an assumption in the code, not a measurement. No cluster runs here, and the manifest is only read.
+- **Tests:** 10 tests cover the batch, redelivery, reuse across feeds, dead letters, the manifest checks and the note check.
+- **Not included:** sign-in, real property systems, document scanning, and stored data between restarts.
