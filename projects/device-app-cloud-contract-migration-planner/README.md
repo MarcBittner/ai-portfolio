@@ -1,31 +1,94 @@
-# device-app-cloud-contract-migration-planner
+# Release Planner for a Shared Data Format Change
 
-![Planner](docs/screenshot.png)
+[![Live demo](https://img.shields.io/badge/live-demo-2ea44f)](https://device-app-cloud-contract-migration-planner.demo.tanglement.ai)
+[![projects CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![License: Proprietary](https://img.shields.io/badge/license-proprietary-red.svg)](https://github.com/MarcBittner/ai-portfolio/blob/main/LICENSE)
+[![Python 3.11](https://img.shields.io/badge/Python-3.11-3776AB?logo=python&logoColor=white)](https://www.python.org/)
+[![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
 
-A connected-machine product changes the shared workout-program format. The firmware on the machine, the phone app and the cloud services each belong to a different team and release on their own schedule, and many machines sit on old firmware for weeks. This planner takes a rollout plan and shows which sessions break, in which week, and why, so the order of releases is decided by numbers instead of a coordination meeting.
+A connected exercise machine, its phone app and its online services all read the same
+workout file, and each updates on its own schedule. This app takes a release plan for a
+new file format and shows which sessions would fail, in which week, and why.
 
-**Live:** https://device-app-cloud-contract-migration-planner.demo.tanglement.ai (an expected-value model; no real devices or users)
+**Live demo: [device-app-cloud-contract-migration-planner.demo.tanglement.ai](https://device-app-cloud-contract-migration-planner.demo.tanglement.ai)**
 
-## What to try (about three minutes)
+The product, its versions, the adoption rates and the session counts are invented.
 
-1. Press **Big-bang cutover**: everything flips to v2 in week 4 with no adapter. The verdict is blocked and most sessions fail, split into two root causes.
-2. Tick **cloud adapter** and set **Cloud drops v1** to week 20. The cloud cause disappears, but **local_pairing_v2_writer_v1_reader** stays: a machine and a phone that talk directly cannot be fixed from the cloud.
-3. Set **Firmware floor** and **App forced upgrade** to week 2 and **Cloud drops v1** to week 5. The local pairing cause shrinks and a new one appears, **cloud_contracted_v1**: v1 was dropped while old installs remained.
-4. Press **Show the safe plan**: the planner searches floors, writer week and contract week and returns the earliest plan that keeps every week under 1% of sessions failing.
+![A release plan with its verdict and failures by root cause](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/device-app-cloud-contract-migration-planner/docs/main.webp)
+
+## Try it
+
+Here v1 is the old format and v2 the new one.
+
+1. Press **Big-bang cutover**. The plan is blocked, with a cloud cause and a local pairing cause.
+2. Tick **cloud adapter**, set **Cloud drops v1** to week 20 and press **Simulate**. `cloud_serves_v2_to_v1_reader` goes. `local_pairing_v2_writer_v1_reader` stays, and a few late failures appear as `cloud_contracted_v1`.
+3. Set **Firmware floor** and **App forced upgrade** to week 2, set the drop to week 5 and press **Simulate**. Local pairing failures shrink, and dropping v1 early now costs more.
+4. Press **Show the safe plan**. The fields fill with an approved plan.
+
+## What it does
+
+| Part | What happens there |
+|---|---|
+| The plan | Set the weeks for new writers, dropping v1 and forced upgrades, and whether an adapter runs |
+| Verdict | Approved or blocked, the peak failure share and the blocking lines |
+| Failures grouped by root cause | Failed sessions per cause, added over 20 weeks |
+| Week by week | Version shares and the failure share for each week |
+
+Firmware 3.1 and app 7.1 read both formats. Firmware 3.2 and app 7.2 also write v2. The adapter lets the cloud keep serving v1 to old clients.
 
 ## Why it is built this way
 
-- **Read-both ships first, writers second, v1 is dropped last.** The three orderings are checked separately because each fails differently.
-- **The cloud adapter and the local link are different risks.** An adapter covers cloud-to-client traffic; device-to-app traffic needs the floor releases to land before any writer.
-- **Failures are grouped by root cause with session counts**, the form an incident review or a design review needs.
-- **Deterministic.** Adoption is modelled as expected values (assumed 22% a week of old firmware moves to the latest eligible release, 15% for the app, 88% reached by a forced firmware push, 95% by a forced app upgrade), so the same plan always gives the same answer.
+- **The same plan gives the same answer.** Adoption is worked out as expected shares, with no random draws. The limit: the rates are assumed, not measured.
+- **The adapter does not fix the direct link.** The local pairing cause has no adapter term. The limit: it assumes any machine version can meet any app version, in proportion to their shares.
+- **A week blocks the plan when its failure share, rounded to two decimals, is above 1%.** The limit: with no adapter, an approved plan can still list a blocking line about the missing adapter.
+- **The safe plan comes from a narrow search.** It keeps the adapter on, puts both forced upgrades in the same week from 1 to 6, and ships writers one to four weeks later. Of those it approves, it takes the earliest v1 drop. The limit: other plans are not tried.
+- **Causes are counted separately.** The limit: the weekly share adds them and stops at 100%, so a session that two causes would hit counts twice.
+
+![The same planner after the safe plan is chosen](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/device-app-cloud-contract-migration-planner/docs/after.webp)
+
+## Architecture
+
+```mermaid
+flowchart LR
+  B[Browser page] --> A[FastAPI app]
+  A --> S[Weekly adoption and failure model]
+  A --> P[Safe plan search]
+  P --> S
+  S --> V[Verdict, causes and weeks]
+  V --> B
+```
+
+## Stack
+
+| Layer | Choice |
+|---|---|
+| Language | Python 3.11 |
+| Server | FastAPI, Uvicorn, Pydantic |
+| Page | One static HTML file with its own script |
+| Model | None |
+| Tests | pytest |
+
+## Run it
+
+Needs Python 3.11 or newer. No keys.
+
+```bash
+cd projects/device-app-cloud-contract-migration-planner
+python3 -m venv .venv
+source .venv/bin/activate
+pip install -e ".[dev]"
+pytest -q
+uvicorn dacm.api:app --port 8080
+```
+
+Then open port 8080.
 
 ## Technical details
 
-Python 3.11, FastAPI, a single static page. `POST /api/simulate` runs a plan, `GET /api/plan` returns the searched safe plan, `GET /health`.
-
-```bash
-pip install -e ".[dev]"
-uvicorn dacm.api:app --reload
-pytest -q
-```
+- **Adoption:** each week 22% of the firmware on older versions moves to the newest release, and 15% for the app. A forced week moves 88% of firmware 3.0, or 95% of app 7.0.
+- **Sessions:** the model assumes 100,000 sessions a week.
+- **Inputs:** writer and drop weeks run from 1 to 20, forced weeks from 0 to 20, where 0 means none. The server refuses values outside these with status 422. A drop week before the writer week is moved up to it.
+- **Without an adapter:** the drop week does not change the result.
+- **A rough edge:** if old installs never fall under 1% within 20 weeks, a blocking line can read "week None".
+- **Privacy:** the app has no database and saves no plans.
+- **Not included:** real devices, users, telemetry or a language model.
