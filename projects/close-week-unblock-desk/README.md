@@ -1,40 +1,89 @@
-# close-week-unblock-desk
+# Close Week Unblock Desk
 
-[![CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![Live demo](https://img.shields.io/badge/live-demo-2ea44f)](https://close-week-unblock-desk-demo.tanglement.dev)
+[![projects CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![License: Proprietary](https://img.shields.io/badge/license-proprietary-red.svg)](https://github.com/MarcBittner/ai-portfolio/blob/main/LICENSE)
+[![TypeScript](https://img.shields.io/badge/TypeScript-3178C6?logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
+[![React 19](https://img.shields.io/badge/React-19-61DAFB?logo=react&logoColor=black)](https://react.dev/)
+[![Express](https://img.shields.io/badge/Express-000000?logo=express&logoColor=white)](https://expressjs.com/)
+[![PostgreSQL 15](https://img.shields.io/badge/PostgreSQL-15-4169E1?logo=postgresql&logoColor=white)](https://www.postgresql.org/)
 
-Live: https://close-week-unblock-desk-demo.tanglement.dev
+An engineering manager has five working days until bookkeepers close the month, and five
+engineers are stuck. This desk ranks who to unblock first, shows what each fix costs, and
+shows what still ships before the close.
 
-![close week desk screen](docs/screenshot.png)
+**Live demo: [close-week-unblock-desk-demo.tanglement.dev](https://close-week-unblock-desk-demo.tanglement.dev)**
 
-An engineering manager on a bookkeeping product has five working days until bookkeepers close the month, and five engineers are each stuck on something. This desk ranks who to unblock first, shows what each fix costs in time and risk, and shows what still ships before the close. One of the bugs can be reproduced on a real database before choosing the fix. The team, firms and numbers are invented.
+The team, the firms and all numbers are invented.
+
+![The ranked queue, firms covered so far, and the options for one blocker](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/close-week-unblock-desk/docs/main.webp)
 
 ## Try it
 
-1. Press **Reset sample data**. The header reads 5 working days left and 5 engineers stuck, and **Bank feed posts some transactions twice** is ranked first.
-2. Press **Test: look before saving**. The same 12 transactions arrive twice at once, and 12 duplicates are saved.
+1. Press **Reset sample data**. **Bank feed posts some transactions twice** is first in **Who to unblock first**, and its details are open.
+2. Press **Test: look before saving**. The same 12 transactions arrive twice at once, and 12 duplicates are saved. Cash is overstated by $6,020.39.
 3. Press **Test: unique key**. The same delivery saves 12 rows and no duplicates.
-4. Choose **Unique key on bank transaction id, skip repeats**, type a reason in **Why this one?** and press **Decide and unblock**. The decision log keeps the reason and the test result, and the **Close plan** shows the fix and the work behind it shipping before the close.
-5. Select **Accounting platform sync hits its rate limit**, choose **Keep waiting for the vendor**, give a reason and press **Decide and unblock**. The close plan marks that work as **slips**.
+4. Choose **Unique key on bank transaction id, skip repeats**, write a reason under **Why this one? (the team reads it later)** and press **Decide and unblock**. The header now counts 212 firms covered, and the **Decision log** keeps the reason and the test result.
+5. Press **Accounting platform sync hits its rate limit**, choose **Keep waiting for the vendor**, give a reason and press **Decide and unblock**. The **Close plan** marks that work **slips**.
+
+## What it does
+
+| Part | What it does |
+|---|---|
+| Who to unblock first | Open blockers, ranked by what an hour of the manager's time is worth |
+| Retry test | Reproduces the double-posting bug on a real database, with three guards |
+| Ship options | Two or three fixes per blocker, with days, risk and work owed later |
+| Close plan | Each fix and the work behind it, with the day it is done |
+| Decision log | What was chosen, why, and the test result |
 
 ## Why it is built this way
 
-- The queue ranks by firms affected and work waiting behind, per hour of the manager's time. The longest wait is not always the most costly one.
-- The duplicate bug is run, not described. Looking before saving seems safe until two deliveries arrive together, and only a test with both at once shows it.
-- A decision needs a written reason and is stored with its test result, so the team can see later why a shortcut was taken.
-- The close plan books each blocker fix before the work behind it, so nothing is shown as done while its blocker is still open.
+- **The queue weighs cost, not waiting time.** The score is firms affected, times the work waiting behind, per hour of the manager's time. The blocker that has waited longest, 31 hours, ranks fourth.
+- **The bug is reproduced, not described.** Two transactions deliver the same batch at the same moment. A short pause between the lookup and the save stands in for a slow provider, so the race shows every time.
+- **The guard sits in the database.** A lookup seems safe until two deliveries both find nothing. A unique key with an insert that skips repeats lets only one of them save.
+- **A decision keeps its reason.** It needs at least 15 characters. For the bank feed bug, the server runs the test again and stores the result beside the reason.
+- **Work behind a fix waits for the fix.** The plan books every fix first, then the follow-on work, so nothing shows as done while its blocker is open.
+
+![The retry test: two guards save 12 duplicates, the unique key saves none](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/close-week-unblock-desk/docs/after.webp)
+
+## Architecture
+
+```mermaid
+flowchart LR
+  B[React page with a Redux store] --> A[Express API]
+  A --> P[Ranking and close plan]
+  A --> T[Retry test]
+  T -->|two transactions at once| D[(PostgreSQL)]
+  A -->|TypeORM| D
+  S[Sample blockers in data.ts] --> P
+```
+
+## Stack
+
+| Layer | Choice |
+|---|---|
+| Page | TypeScript, React 19, `@reduxjs/toolkit`, bundled with esbuild |
+| API | Express on Node 22 |
+| Data | PostgreSQL 15 through TypeORM |
+| Tests | the `node:test` runner against a real PostgreSQL |
+
+## Run it
+
+Needs Node 22 and a PostgreSQL database. TypeORM creates the three tables on start.
+
+```bash
+export DATABASE_URL=postgresql://localhost/postgres
+npm ci
+npm test    # builds first
+npm start   # opens on port 8080
+```
 
 ## Technical details
 
-React with Redux Toolkit on the front, Node and Express on the back, TypeORM on PostgreSQL, TypeScript throughout in strict mode.
-
-- `src/plan.ts` holds the ranking and the close plan as pure functions.
-- `src/importTrial.ts` delivers one batch in two concurrent transactions. A short pause between lookup and write stands in for a slow provider, so the race shows every time. The unique key version uses an insert that ignores conflicts.
-- The container carries its own PostgreSQL. Set `DATABASE_URL` to use another server. The schema is created by TypeORM on start.
-- Tests cover the ranking, the close plan, the three guards under concurrent delivery, and the API's refusals.
-- Not included: sign-in, migrations, a real bank feed, and separate sessions per visitor. Everyone shares one decision log, which **Reset sample data** clears.
-
-Run it:
-
-```sh
-docker build -t close-week-unblock-desk . && docker run --rm -p 8080:8080 close-week-unblock-desk
-```
+- **Planning code:** `src/plan.ts` holds the ranking and the close plan as plain functions, tested without a database.
+- **The test:** `src/importTrial.ts` sends one batch of 12 in two concurrent transactions, counts what was saved, then deletes its own rows.
+- **Checks:** the server refuses an unknown option, a short reason and a second decision on the same blocker.
+- **Data:** the blockers are fixed in `src/data.ts`. Only decisions are stored.
+- **Privacy:** there is no sign-in, and everyone shares one decision log. Do not type anything private. **Reset sample data** clears it.
+- **Tests:** they cover the ranking, the close plan, the three guards under a double delivery, and the refusals.
+- **Not included:** a real bank feed, schema migrations and separate sessions for visitors.
