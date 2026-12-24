@@ -214,7 +214,7 @@ async function download() {
     link.click(); setTimeout(() => URL.revokeObjectURL(link.href), 5000);
     $("files").replaceChildren(...JSON.parse(res.headers.get("x-files")).map((x) => el("li", {}, x)));
     show($("files"));
-  } catch (e) { if (!(e instanceof Refused)) throw e; errors($("errors"), e.list); } finally { $("download").disabled = !plan.opened.length; }
+  } catch (e) { if (!(e instanceof Refused)) throw e; errors($("errors"), e.list); } finally { $("download").disabled = !plan?.opened.length; }
 }
 
 async function begin(fresh) {
