@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fargate to EKS: does the authorization survive the move?</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' rx='3' fill='%23123a5c'/%3E%3Cpath d='M3 8h8M8 4l4 4-4 4' stroke='white' stroke-width='2' fill='none'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<header>
+  <div>
+    <h1>Can this service leave Fargate and stay authorized?</h1>
+    <p>For the engineer who owns a move from ECS Fargate to EKS in GovCloud. It reads your task definition, Terraform and manifests, and finds the NIST 800-53 controls that Fargate met for you and EKS does not.</p>
+  </div>
+  <div class="tools">
+    <button id="undo" type="button" disabled>Undo</button>
+    <button id="reset" type="button">Reset sample data</button>
+  </div>
+</header>
+<main>
+  <p id="error" class="error" role="alert" hidden></p>
+  <section id="top" class="top" aria-live="polite"><p class="wait">Reading the three files...</p></section>
+  <section id="controls-box" hidden>
+    <h2>Controls</h2>
+    <p class="lead">Press a row to see the lines that decide it, on both sides.</p>
+    <div id="controls" class="rows"></div>
+  </section>
+  <section id="links-box" hidden>
+    <h2>Will it still run?</h2>
+    <p class="lead">What the service has to reach, checked through security groups, NetworkPolicy and VPC endpoints.</p>
+    <div class="scroll"><table id="links"><thead><tr><th>Connection</th><th>Fargate</th><th>EKS</th><th>Why</th></tr></thead><tbody></tbody></table></div>
+    <ul id="notes"></ul>
+  </section>
+  <section id="files-box" hidden>
+    <h2>Check your own service</h2>
+    <p class="lead">Paste or open your files over the sample, then check them. They are read in memory, not stored on the server. Remove account numbers and secrets first.</p>
+    <div class="tabs" role="tablist" aria-label="Files">
+      <button type="button" role="tab" data-tab="task">task-definition.json</button>
+      <button type="button" role="tab" data-tab="tf">platform.tf</button>
+      <button type="button" role="tab" data-tab="k8s">manifests.yaml</button>
+    </div>
+    <p id="changed" class="changed" hidden></p>
+    <textarea id="editor" spellcheck="false" aria-label="File text"></textarea>
+    <div class="line">
+      <button id="check" type="button" class="primary">Check these files</button>
+      <label class="open">Open a file<input id="open" type="file" accept=".json,.tf,.yaml,.yml,.txt"></label>
+      <label id="which" hidden>Workload <select id="workload"></select></label>
+    </div>
+  </section>
+  <section id="record-box" hidden>
+    <h2>Change record</h2>
+    <p class="lead">A draft for your security officer and authorizing official. A person decides and signs.</p>
+    <div class="line">
+      <button id="copy" type="button">Copy the record</button>
+      <button id="save" type="button">Save as a text file</button>
+    </div>
+    <pre id="record" tabindex="0"></pre>
+  </section>
+</main>
+<footer>The sample service, account and network are invented. The checks read files only. They never connect to AWS.</footer>
+<script src="/static/app.js"></script>
+</body>
+</html>

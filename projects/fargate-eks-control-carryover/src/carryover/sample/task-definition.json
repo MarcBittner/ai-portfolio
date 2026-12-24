@@ -1,0 +1,43 @@
+{
+  "family": "doc-intake",
+  "requiresCompatibilities": ["FARGATE"],
+  "networkMode": "awsvpc",
+  "cpu": "1024",
+  "memory": "4096",
+  "taskRoleArn": "arn:aws-us-gov:iam::123456789012:role/doc-intake-task",
+  "executionRoleArn": "arn:aws-us-gov:iam::123456789012:role/doc-intake-execution",
+  "containerDefinitions": [
+    {
+      "name": "doc-intake",
+      "image": "123456789012.dkr.ecr.us-gov-west-1.amazonaws.com/doc-intake@sha256:9f2c4e7a1b8d3f605c9e2a7b4d1f8c360e5a9b7d2c4f6e8a1b3d5c7e9f0a2b4c",
+      "essential": true,
+      "user": "10001",
+      "readonlyRootFilesystem": true,
+      "linuxParameters": { "capabilities": { "drop": ["ALL"] } },
+      "portMappings": [{ "containerPort": 8080, "protocol": "tcp" }],
+      "healthCheck": {
+        "command": ["CMD-SHELL", "wget -qO- http://127.0.0.1:8080/healthz || exit 1"],
+        "interval": 30
+      },
+      "environment": [
+        { "name": "AWS_REGION", "value": "us-gov-west-1" },
+        { "name": "AWS_USE_FIPS_ENDPOINT", "value": "true" },
+        { "name": "INTAKE_BUCKET", "value": "doc-intake-raw" }
+      ],
+      "secrets": [
+        {
+          "name": "DATABASE_URL",
+          "valueFrom": "arn:aws-us-gov:secretsmanager:us-gov-west-1:123456789012:secret:doc-intake/db"
+        }
+      ],
+      "logConfiguration": {
+        "logDriver": "awslogs",
+        "options": {
+          "awslogs-group": "/ecs/doc-intake",
+          "awslogs-region": "us-gov-west-1",
+          "awslogs-stream-prefix": "task"
+        }
+      }
+    }
+  ]
+}
