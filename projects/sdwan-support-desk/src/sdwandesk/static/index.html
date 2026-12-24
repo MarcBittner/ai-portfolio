@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SD-WAN support desk</title>
+<style>
+:root{--ink:#14202b;--mute:#5b6b7a;--line:#d8e0e7;--bg:#f4f6f8;--blue:#0b63b6;--ok:#137a43;--bad:#b42318}
+*{box-sizing:border-box}
+body{margin:0;font:15px/1.45 system-ui,sans-serif;color:var(--ink);background:var(--bg)}
+header{background:#0f2438;color:#fff;padding:14px 20px}
+h1{font-size:20px;margin:0}header p{margin:2px 0 0;color:#b9c9d8}
+nav{display:flex;gap:8px;flex-wrap:wrap;padding:10px 20px 0}
+button{font:inherit;border:1px solid var(--line);background:#fff;border-radius:6px;padding:7px 12px;cursor:pointer;color:var(--ink)}
+button.on,button.go{background:var(--blue);border-color:var(--blue);color:#fff}
+button:disabled{opacity:.5;cursor:default}
+main{padding:12px 20px 30px;display:grid;gap:14px;grid-template-columns:320px minmax(0,1fr)}
+main>*{min-width:0}
+.card{background:#fff;border:1px solid var(--line);border-radius:8px;padding:12px 14px;margin-bottom:12px}
+h2{font-size:17px;margin:0 0 6px}h3{font-size:13px;margin:12px 0 4px;color:var(--mute);text-transform:uppercase;letter-spacing:.04em}
+.ticket{display:block;width:100%;text-align:left;margin-bottom:6px}
+.ticket.on{border-color:var(--blue);box-shadow:0 0 0 1px var(--blue);background:#fff;color:var(--ink)}
+.p{font-weight:700;margin-right:6px}.P1{color:var(--bad)}.P2{color:#9a6700}
+.mute{color:var(--mute);font-size:13px}
+.scroll{overflow-x:auto;max-width:100%}
+pre{background:#0f1b27;color:#d6e4f0;border-radius:6px;padding:10px;margin:0;overflow-x:auto;font-size:12.5px}
+pre.wrap{white-space:pre-wrap;overflow-wrap:anywhere}
+table{border-collapse:collapse;width:100%}td,th{text-align:left;padding:6px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+.ok{color:var(--ok);font-weight:700}.bad{color:var(--bad);font-weight:700}
+.fixes label{display:block;border:1px solid var(--line);border-radius:6px;padding:8px 10px;margin:6px 0;cursor:pointer}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:8px}
+form{display:grid;gap:8px}input{font:inherit;width:100%;max-width:100%;padding:6px 8px;border:1px solid var(--line);border-radius:6px}
+[hidden]{display:none!important}
+@media(max-width:760px){main{grid-template-columns:minmax(0,1fr);padding:10px}nav,header{padding-left:10px;padding-right:10px}td,th{padding:5px 4px;font-size:13px}}
+</style>
+<header>
+  <h1>SD-WAN support desk</h1>
+  <p>Managed sites, open tickets: find the fault, test the router or firewall change on a copy, then tell the customer and the carrier. All data is invented.</p>
+</header>
+<nav><button id="tabT" class="on">Tickets</button><button id="tabU">Turn up a new site</button></nav>
+
+<main id="tickets">
+  <section><div id="queue"></div></section>
+  <section id="detail"></section>
+</main>
+
+<main id="turnup" hidden>
+  <section class="card">
+    <h2>New site order</h2>
+    <form id="order"></form>
+  </section>
+  <section id="plan"><div class="card mute">Press "Check and build configuration".</div></section>
+</main>
+
+<script>
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+async function api(path, body) {
+  const r = await fetch(path, body ? {method:"POST", headers:{"content-type":"application/json"}, body:JSON.stringify(body)} : undefined);
+  const d = await r.json().catch(() => null);
+  if (!r.ok || d === null) throw new Error("The request did not go through (" + r.status + "). Try again.");
+  return d;
+}
+const done = {};
+let queue = [], current = null;
+
+function drawQueue() {
+  $("queue").innerHTML = queue.map(t => `<button class="ticket ${current && current.id === t.id ? "on" : ""}" data-id="${t.id}">
+    <span class="p ${t.priority}">${t.priority}</span>${esc(t.title)}<br><span class="mute">${t.id} · ${esc(t.customer)}${done[t.id] ? ' · <span class="ok">resolved</span>' : ""}</span></button>`).join("");
+  document.querySelectorAll(".ticket").forEach(b => b.onclick = () => open_(b.dataset.id));
+}
+
+const checkTable = (before, after) => `<div class="scroll"><table><tr><th>Check</th><th>Now</th>${after ? "<th>With change</th>" : ""}</tr>${before.map((c, i) => {
+  const last = after ? after[i] : c;
+  const mark = x => `<span class="${x.ok ? "ok" : "bad"}">${x.ok ? "PASS" : "FAIL"}</span>`;
+  return `<tr><td>${esc(c.label)}<br><span class="mute">${esc(last.why)}</span></td><td>${mark(c)}</td>${after ? `<td>${mark(after[i])}</td>` : ""}</tr>`;
+}).join("")}</table></div>`;
+
+async function open_(id) {
+  current = await api("/api/tickets/" + id);
+  drawQueue();
+  $("detail").innerHTML = `
+  <div class="card"><h2><span class="p ${current.priority}">${current.priority}</span>${esc(current.title)}</h2>
+    <div class="mute">${current.id} · ${esc(current.customer)}, ${esc(current.site)}</div>
+    <p>“${esc(current.said)}”</p>
+    ${current.evidence.map(e => `<h3>${esc(e.title)}</h3><pre>${esc(e.text)}</pre>`).join("")}</div>
+  <div class="card fixes"><h2>Pick a change</h2>
+    ${current.fixes.map(f => `<label><input type="radio" name="fix" value="${f.id}" style="width:auto"> ${esc(f.label)}</label>`).join("")}
+    <div id="cfg"></div>
+    <div class="row"><button class="go" id="test" disabled>Test on a copy</button></div>
+    <div id="result"></div></div>
+  <div id="after"></div>`;
+  document.querySelectorAll("input[name=fix]").forEach(r => r.onchange = () => {
+    const f = current.fixes.find(x => x.id === r.value);
+    $("cfg").innerHTML = `<h3>Configuration to be applied</h3><pre>${esc(f.config)}</pre>`;
+    $("test").disabled = false; $("result").innerHTML = ""; $("after").innerHTML = "";
+  });
+  $("test").onclick = async () => {
+    const fix = document.querySelector("input[name=fix]:checked").value, tid = current.id;
+    const d = await api(`/api/tickets/${tid}/test`, {fix});
+    if (current.id !== tid) return;
+    $("result").innerHTML = `<h3>${d.passes ? "All checks pass on the copy" : "Do not apply: a check still fails"}</h3>${checkTable(d.before, d.after)}`;
+    $("after").innerHTML = d.passes ? `<div class="card"><h2>Close it out</h2>
+      <div class="row"><button class="go" id="apply">Approve change and draft updates</button>
+      <label><input type="checkbox" id="model" style="width:auto"> Let a model word the customer update</label></div><div id="drafts"></div></div>` : "";
+    if (!d.passes) return;
+    $("apply").onclick = async () => {
+      $("apply").disabled = true; $("drafts").innerHTML = '<p class="mute">Writing…</p>';
+      try {
+        const n = await api(`/api/tickets/${tid}/draft`, {fix, use_model: $("model").checked});
+        done[tid] = true; drawQueue();
+        $("drafts").innerHTML = `<h3>Customer update</h3><pre class="wrap">${esc(n.customer)}</pre>
+          <div class="mute">Written by: ${esc(n.source)}${n.rejected ? " · model text refused because it " + esc(n.rejected) : ""}</div>
+          <h3>Carrier escalation</h3>${n.carrier ? `<pre class="wrap">${esc(n.carrier)}</pre>` : '<p class="mute">Not needed: the fault is on our equipment.</p>'}`;
+      } catch (e) { $("drafts").innerHTML = `<p class="bad">${esc(e.message)}</p>`; }
+      $("apply").disabled = false;
+    };
+  };
+}
+
+const FIELDS = [["site","Site name"],["peer_ip","Carrier peer address"],["local_as","Our AS"],["carrier_as","Carrier AS"],["office","Office subnet"],["voice","Voice subnet"],["guest","Guest subnet"],["upload_mbps","Upload speed (Mbps)"],["voice_mbps","Reserved for voice (Mbps)"]];
+const NUM = ["local_as","carrier_as","upload_mbps","voice_mbps"];
+api("/api/turnup/sample").then(s => {
+  $("order").innerHTML = FIELDS.map(([k, l]) => `<label class="mute">${l}<input name="${k}" value="${esc(s[k])}"></label>`).join("") + '<button class="go" type="submit">Check and build configuration</button>';
+});
+$("order").onsubmit = async ev => {
+  ev.preventDefault();
+  const o = Object.fromEntries(new FormData(ev.target));
+  NUM.forEach(k => o[k] = parseInt(o[k], 10) || 0);
+  try {
+    const d = await api("/api/turnup", o);
+    $("plan").innerHTML = `<div class="card"><h2>${d.ok ? "Order passes" : "Fix the order first"}</h2><div class="scroll"><table>${d.checks.map(c =>
+      `<tr><td><span class="${c.ok ? "ok" : "bad"}">${c.ok ? "PASS" : "FAIL"}</span></td><td>${esc(c.label)}<br><span class="mute">${esc(c.why)}</span></td></tr>`).join("")}</table></div></div>
+      ${d.config ? `<div class="card"><h2>FortiGate configuration</h2><pre>${esc(d.config)}</pre></div>` : ""}`;
+  } catch (e) { $("plan").innerHTML = `<div class="card bad">${esc(e.message)}</div>`; }
+};
+
+function tab(t) {
+  $("tickets").hidden = t !== "T"; $("turnup").hidden = t !== "U";
+  $("tabT").className = t === "T" ? "on" : ""; $("tabU").className = t === "U" ? "on" : "";
+}
+$("tabT").onclick = () => tab("T"); $("tabU").onclick = () => tab("U");
+api("/api/tickets").then(q => { queue = q; open_("T-1041"); });
+</script>
+</html>
