@@ -1,0 +1,3649 @@
+{
+ "terraform": "1.17.3",
+ "cases": {
+  "rename": {
+   "current": "resource \"terraform_data\" \"a\" {\n  input = \"x\"\n}\n",
+   "candidate": "resource \"terraform_data\" \"b\" {\n  input = \"x\"\n}\n",
+   "call": "module \"m\" {\n  source = \"./m\"\n}\n",
+   "state": {
+    "version": 4,
+    "terraform_version": "1.17.3",
+    "serial": 1,
+    "lineage": "2c8c7ddc-8b05-65ec-4df0-ea56e694a817",
+    "outputs": {},
+    "resources": [
+     {
+      "module": "module.m",
+      "mode": "managed",
+      "type": "terraform_data",
+      "name": "a",
+      "provider": "provider[\"terraform.io/builtin/terraform\"]",
+      "instances": [
+       {
+        "schema_version": 0,
+        "attributes": {
+         "id": "8c2d78ca-df99-be0a-6da5-07e6acbc510b",
+         "input": {
+          "value": "x",
+          "type": "string"
+         },
+         "output": {
+          "value": "x",
+          "type": "string"
+         },
+         "store": null,
+         "triggers_replace": null
+        },
+        "sensitive_attributes": [],
+        "identity_schema_version": 0
+       }
+      ]
+     }
+    ],
+    "check_results": null
+   },
+   "expected": {
+    "errors": [],
+    "changes": {
+     "module.m.terraform_data.a": {
+      "actions": [
+       "delete"
+      ]
+     },
+     "module.m.terraform_data.b": {
+      "actions": [
+       "create"
+      ]
+     }
+    }
+   }
+  },
+  "rename_moved": {
+   "current": "resource \"terraform_data\" \"a\" {\n  input = \"x\"\n}\n",
+   "candidate": "resource \"terraform_data\" \"b\" {\n  input = \"x\"\n}\nmoved {\n  from = terraform_data.a\n  to   = terraform_data.b\n}\n",
+   "call": "module \"m\" {\n  source = \"./m\"\n}\n",
+   "state": {
+    "version": 4,
+    "terraform_version": "1.17.3",
+    "serial": 1,
+    "lineage": "dbe78ecf-0636-f1a2-b421-9cb597cc9e5a",
+    "outputs": {},
+    "resources": [
+     {
+      "module": "module.m",
+      "mode": "managed",
+      "type": "terraform_data",
+      "name": "a",
+      "provider": "provider[\"terraform.io/builtin/terraform\"]",
+      "instances": [
+       {
+        "schema_version": 0,
+        "attributes": {
+         "id": "b0a029c2-2a94-b3a0-00c9-c8acf60afcf3",
+         "input": {
+          "value": "x",
+          "type": "string"
+         },
+         "output": {
+          "value": "x",
+          "type": "string"
+         },
+         "store": null,
+         "triggers_replace": null
+        },
+        "sensitive_attributes": [],
+        "identity_schema_version": 0
+       }
+      ]
+     }
+    ],
+    "check_results": null
+   },
+   "expected": {
+    "errors": [],
+    "changes": {
+     "module.m.terraform_data.b": {
+      "actions": [
+       "no-op"
+      ],
+      "was": "module.m.terraform_data.a"
+     }
+    }
+   }
+  },
+  "count_to_each": {
+   "current": "variable \"zones\" {\n  type    = list(string)\n  default = [\"x\", \"y\"]\n}\nresource \"terraform_data\" \"a\" {\n  count = length(var.zones)\n  input = var.zones[count.index]\n}\n",
+   "candidate": "variable \"zones\" {\n  type    = list(string)\n  default = [\"x\", \"y\"]\n}\nresource \"terraform_data\" \"a\" {\n  for_each = toset(var.zones)\n  input    = each.key\n}\n",
+   "call": "module \"m\" {\n  source = \"./m\"\n}\n",
+   "state": {
+    "version": 4,
+    "terraform_version": "1.17.3",
+    "serial": 3,
+    "lineage": "cbc48377-928a-5672-aa7b-dc3dfffc3d85",
+    "outputs": {},
+    "resources": [
+     {
+      "module": "module.m",
+      "mode": "managed",
+      "type": "terraform_data",
+      "name": "a",
+      "provider": "provider[\"terraform.io/builtin/terraform\"]",
+      "instances": [
+       {
+        "index_key": 0,
+        "schema_version": 0,
+        "attributes": {
+         "id": "70210b8e-545d-3d69-09fe-ebd78a5dc237",
+         "input": {
+          "value": "x",
+          "type": "string"
+         },
+         "output": {
+          "value": "x",
+          "type": "string"
+         },
+         "store": null,
+         "triggers_replace": null
+        },
+        "sensitive_attributes": [],
+        "identity_schema_version": 0
+       },
+       {
+        "index_key": 1,
+        "schema_version": 0,
+        "attributes": {
+         "id": "a7ad7661-2cd5-a710-a170-e791617efcac",
+         "input": {
+          "value": "y",
+          "type": "string"
+         },
+         "output": {
+          "value": "y",
+          "type": "string"
+         },
+         "store": null,
+         "triggers_replace": null
+        },
+        "sensitive_attributes": [],
+        "identity_schema_version": 0
+       }
+      ]
+     }
+    ],
+    "check_results": null
+   },
+   "expected": {
+    "errors": [],
+    "changes": {
+     "module.m.terraform_data.a[0]": {
+      "actions": [
+       "delete"
+      ]
+     },
+     "module.m.terraform_data.a[1]": {
+      "actions": [
+       "delete"
+      ]
+     },
+     "module.m.terraform_data.a[\"x\"]": {
+      "actions": [
+       "create"
+      ]
+     },
+     "module.m.terraform_data.a[\"y\"]": {
+      "actions": [
+       "create"
+      ]
+     }
+    }
+   }
+  },
+  "count_to_each_root_moves": {
+   "current": "variable \"zones\" {\n  type    = list(string)\n  default = [\"x\", \"y\"]\n}\nresource \"terraform_data\" \"a\" {\n  count = length(var.zones)\n  input = var.zones[count.index]\n}\n",
+   "candidate": "variable \"zones\" {\n  type    = list(string)\n  default = [\"x\", \"y\"]\n}\nresource \"terraform_data\" \"a\" {\n  for_each = toset(var.zones)\n  input    = each.key\n}\n",
+   "call": "module \"m\" {\n  source = \"./m\"\n}\nmoved {\n  from = module.m.terraform_data.a[0]\n  to   = module.m.terraform_data.a[\"x\"]\n}\nmoved {\n  from = module.m.terraform_data.a[1]\n  to   = module.m.terraform_data.a[\"y\"]\n}\n",
+   "state": {
+    "version": 4,
+    "terraform_version": "1.17.3",
+    "serial": 3,
+    "lineage": "72efe913-20f5-49d4-2257-fdeb6a4afc08",
+    "outputs": {},
+    "resources": [
+     {
+      "module": "module.m",
+      "mode": "managed",
+      "type": "terraform_data",
+      "name": "a",
+      "provider": "provider[\"terraform.io/builtin/terraform\"]",
+      "instances": [
+       {
+        "index_key": 0,
+        "schema_version": 0,
+        "attributes": {
+         "id": "dff707bf-2bde-eff4-9461-b4f9d1a7525d",
+         "input": {
+          "value": "x",
+          "type": "string"
+         },
+         "output": {
+          "value": "x",
+          "type": "string"
+         },
+         "store": null,
+         "triggers_replace": null
+        },
+        "sensitive_attributes": [],
+        "identity_schema_version": 0
+       },
+       {
+        "index_key": 1,
+        "schema_version": 0,
+        "attributes": {
+         "id": "3607b908-9fe9-9ea7-767b-beab1692e320",
+         "input": {
+          "value": "y",
+          "type": "string"
+         },
+         "output": {
+          "value": "y",
+          "type": "string"
+         },
+         "store": null,
+         "triggers_replace": null
+        },
+        "sensitive_attributes": [],
+        "identity_schema_version": 0
+       }
+      ]
+     }
+    ],
+    "check_results": null
+   },
+   "expected": {
+    "errors": [],
+    "changes": {
+     "module.m.terraform_data.a[\"x\"]": {
+      "actions": [
+       "no-op"
+      ],
+      "was": "module.m.terraform_data.a[0]"
+     },
+     "module.m.terraform_data.a[\"y\"]": {
+      "actions": [
+       "no-op"
+      ],
+      "was": "module.m.terraform_data.a[1]"
+     }
+    }
+   }
+  },
+  "count_to_each_module_moves": {
+   "current": "variable \"zones\" {\n  type    = list(string)\n  default = [\"x\", \"y\"]\n}\nresource \"terraform_data\" \"a\" {\n  count = length(var.zones)\n  input = var.zones[count.index]\n}\n",
+   "candidate": "variable \"zones\" {\n  type    = list(string)\n  default = [\"x\", \"y\"]\n}\nresource \"terraform_data\" \"a\" {\n  for_each = toset(var.zones)\n  input    = each.key\n}\nmoved {\n  from = terraform_data.a[0]\n  to   = terraform_data.a[\"x\"]\n}\nmoved {\n  from = terraform_data.a[1]\n  to   = terraform_data.a[\"y\"]\n}\n",
+   "call": "module \"m\" {\n  source = \"./m\"\n}\n",
+   "state": {
+    "version": 4,
+    "terraform_version": "1.17.3",
+    "serial": 3,
+    "lineage": "3c1e650b-a93e-edb0-a220-31972b43ccd4",
+    "outputs": {},
+    "resources": [
+     {
+      "module": "module.m",
+      "mode": "managed",
+      "type": "terraform_data",
+      "name": "a",
+      "provider": "provider[\"terraform.io/builtin/terraform\"]",
+      "instances": [
+       {
+        "index_key": 0,
+        "schema_version": 0,
+        "attributes": {
+         "id": "63dc5e5d-e1c4-6fb5-c7e6-f48741dc219a",
+         "input": {
+          "value": "x",
+          "type": "string"
+         },
+         "output": {
+          "value": "x",
+          "type": "string"
+         },
+         "store": null,
+         "triggers_replace": null
+        },
+        "sensitive_attributes": [],
+        "identity_schema_version": 0
+       },
+       {
+        "index_key": 1,
+        "schema_version": 0,
+        "attributes": {
+         "id": "ef276ffc-01fd-0843-daf8-cfb2ab548777",
+         "input": {
+          "value": "y",
+          "type": "string"
+         },
+         "output": {
+          "value": "y",
+          "type": "string"
+         },
+         "store": null,
+         "triggers_replace": null
+        },
+        "sensitive_attributes": [],
+        "identity_schema_version": 0
+       }
+      ]
+     }
+    ],
+    "check_results": null
+   },
+   "expected": {
+    "errors": [],
+    "changes": {
+     "module.m.terraform_data.a[\"x\"]": {
+      "actions": [
+       "no-op"
+      ],
+      "was": "module.m.terraform_data.a[0]"
+     },
+     "module.m.terraform_data.a[\"y\"]": {
+      "actions": [
+       "no-op"
+      ],
+      "was": "module.m.terraform_data.a[1]"
+     }
+    }
+   }
+  },
+  "count_to_each_half_moved": {
+   "current": "variable \"zones\" {\n  type    = list(string)\n  default = [\"x\", \"y\"]\n}\nresource \"terraform_data\" \"a\" {\n  count = length(var.zones)\n  input = var.zones[count.index]\n}\n",
+   "candidate": "variable \"zones\" {\n  type    = list(string)\n  default = [\"x\", \"y\"]\n}\nresource \"terraform_data\" \"a\" {\n  for_each = toset(var.zones)\n  input    = each.key\n}\nmoved {\n  from = terraform_data.a[0]\n  to   = terraform_data.a[\"x\"]\n}\n",
+   "call": "module \"m\" {\n  source = \"./m\"\n}\n",
+   "state": {
+    "version": 4,
+    "terraform_version": "1.17.3",
+    "serial": 3,
+    "lineage": "9e1ff025-3dbf-24f9-2a2e-f9180418b806",
+    "outputs": {},
+    "resources": [
+     {
+      "module": "module.m",
+      "mode": "managed",
+      "type": "terraform_data",
+      "name": "a",
+      "provider": "provider[\"terraform.io/builtin/terraform\"]",
+      "instances": [
+       {
+        "index_key": 0,
+        "schema_version": 0,
+        "attributes": {
+         "id": "b90901b2-5efe-d084-79ff-3497958acc52",
+         "input": {
+          "value": "x",
+          "type": "string"
+         },
+         "output": {
+          "value": "x",
+          "type": "string"
+         },
+         "store": null,
+         "triggers_replace": null
+        },
+        "sensitive_attributes": [],
+        "identity_schema_version": 0
+       },
+       {
+        "index_key": 1,
+        "schema_version": 0,
+        "attributes": {
+         "id": "48d1e5f7-e7dc-0061-8f2e-07ba0d2a563e",
+         "input": {
+          "value": "y",
+          "type": "string"
+         },
+         "output": {
+          "value": "y",
+          "type": "string"
+         },
+         "store": null,
+         "triggers_replace": null
+        },
+        "sensitive_attributes": [],
+        "identity_schema_version": 0
+       }
+      ]
+     }
+    ],
+    "check_results": null
+   },
+   "expected": {
+    "errors": [],
+    "changes": {
+     "module.m.terraform_data.a[1]": {
+      "actions": [
+       "delete"
+      ]
+     },
+     "module.m.terraform_data.a[\"x\"]": {
+      "actions": [
+       "no-op"
+      ],
+      "was": "module.m.terraform_data.a[0]"
+     },
+     "module.m.terraform_data.a[\"y\"]": {
+      "actions": [
+       "create"
+      ]
+     }
+    }
+   }
+  },
+  "implied_add_count": {
+   "current": "resource \"terraform_data\" \"a\" {\n  input = \"x\"\n}\n",
+   "candidate": "resource \"terraform_data\" \"a\" {\n  count = 1\n  input = \"x\"\n}\n",
+   "call": "module \"m\" {\n  source = \"./m\"\n}\n",
+   "state": {
+    "version": 4,
+    "terraform_version": "1.17.3",
+    "serial": 1,
+    "lineage": "ae092fe8-599f-39b4-751d-3d7fe30b3b58",
+    "outputs": {},
+    "resources": [
+     {
+      "module": "module.m",
+      "mode": "managed",
+      "type": "terraform_data",
+      "name": "a",
+      "provider": "provider[\"terraform.io/builtin/terraform\"]",
+      "instances": [
+       {
+        "schema_version": 0,
+        "attributes": {
+         "id": "50b182ad-a67e-fa89-c4ec-0ac9f02ba11b",
+         "input": {
+          "value": "x",
+          "type": "string"
+         },
+         "output": {
+          "value": "x",
+          "type": "string"
+         },
+         "store": null,
+         "triggers_replace": null
+        },
+        "sensitive_attributes": [],
+        "identity_schema_version": 0
+       }
+      ]
+     }
+    ],
+    "check_results": null
+   },
+   "expected": {
+    "errors": [],
+    "changes": {
+     "module.m.terraform_data.a[0]": {
+      "actions": [
+       "no-op"
+      ],
+      "was": "module.m.terraform_data.a"
+     }
+    }
+   }
+  },
+  "implied_add_count_two": {
+   "current": "resource \"terraform_data\" \"a\" {\n  input = \"x\"\n}\n",
+   "candidate": "resource \"terraform_data\" \"a\" {\n  count = 2\n  input = \"x\"\n}\n",
+   "call": "module \"m\" {\n  source = \"./m\"\n}\n",
+   "state": {
+    "version": 4,
+    "terraform_version": "1.17.3",
+    "serial": 1,
+    "lineage": "0092bfcb-69c3-a1b9-30b4-18bf437fa309",
+    "outputs": {},
+    "resources": [
+     {
+      "module": "module.m",
+      "mode": "managed",
+      "type": "terraform_data",
+      "name": "a",
+      "provider": "provider[\"terraform.io/builtin/terraform\"]",
+      "instances": [
+       {
+        "schema_version": 0,
+        "attributes": {
+         "id": "3588742a-cc70-83d0-1d70-adb9ae19ea27",
+         "input": {
+          "value": "x",
+          "type": "string"
+         },
+         "output": {
+          "value": "x",
+          "type": "string"
+         },
+         "store": null,
+         "triggers_replace": null
+        },
+        "sensitive_attributes": [],
+        "identity_schema_version": 0
+       }
+      ]
+     }
+    ],
+    "check_results": null
+   },
+   "expected": {
+    "errors": [],
+    "changes": {
+     "module.m.terraform_data.a[0]": {
+      "actions": [
+       "no-op"
+      ],
+      "was": "module.m.terraform_data.a"
+     },
+     "module.m.terraform_data.a[1]": {
+      "actions": [
+       "create"
+      ]
+     }
+    }
+   }
+  },
+  "implied_drop_count": {
+   "current": "variable \"zones\" {\n  type    = list(string)\n  default = [\"x\", \"y\"]\n}\nresource \"terraform_data\" \"a\" {\n  count = length(var.zones)\n  input = var.zones[count.index]\n}\n",
+   "candidate": "resource \"terraform_data\" \"a\" {\n  input = \"x\"\n}\n",
+   "call": "module \"m\" {\n  source = \"./m\"\n}\n",
+   "state": {
+    "version": 4,
+    "terraform_version": "1.17.3",
+    "serial": 3,
+    "lineage": "043f2e90-426c-1314-1b2d-f1a72de485de",
+    "outputs": {},
+    "resources": [
+     {
+      "module": "module.m",
+      "mode": "managed",
+      "type": "terraform_data",
+      "name": "a",
+      "provider": "provider[\"terraform.io/builtin/terraform\"]",
+      "instances": [
+       {
+        "index_key": 0,
+        "schema_version": 0,
+        "attributes": {
+         "id": "992ffd2c-4221-3c9b-b287-13c24bf529bb",
+         "input": {
+          "value": "x",
+          "type": "string"
+         },
+         "output": {
+          "value": "x",
+          "type": "string"
+         },
+         "store": null,
+         "triggers_replace": null
+        },
+        "sensitive_attributes": [],
+        "identity_schema_version": 0
+       },
+       {
+        "index_key": 1,
+        "schema_version": 0,
+        "attributes": {
+         "id": "4cbdf57d-793b-66d4-77bd-495344165232",
+         "input": {
+          "value": "y",
+          "type": "string"
+         },
+         "output": {
+          "value": "y",
+          "type": "string"
+         },
+         "store": null,
+         "triggers_replace": null
+        },
+        "sensitive_attributes": [],
+        "identity_schema_version": 0
+       }
+      ]
+     }
+    ],
+    "check_results": null
+   },
+   "expected": {
+    "errors": [],
+    "changes": {
+     "module.m.terraform_data.a": {
+      "actions": [
+       "no-op"
+      ],
+      "was": "module.m.terraform_data.a[0]"
+     },
+     "module.m.terraform_data.a[1]": {
+      "actions": [
+       "delete"
+      ]
+     }
+    }
+   }
+  },
+  "each_is_not_implied": {
+   "current": "resource \"terraform_data\" \"a\" {\n  input = \"x\"\n}\n",
+   "candidate": "resource \"terraform_data\" \"a\" {\n  for_each = toset([\"k\"])\n  input = \"x\"\n}\n",
+   "call": "module \"m\" {\n  source = \"./m\"\n}\n",
+   "state": {
+    "version": 4,
+    "terraform_version": "1.17.3",
+    "serial": 1,
+    "lineage": "0038deeb-212a-6097-f3cb-9b04a65b40cf",
+    "outputs": {},
+    "resources": [
+     {
+      "module": "module.m",
+      "mode": "managed",
+      "type": "terraform_data",
+      "name": "a",
+      "provider": "provider[\"terraform.io/builtin/terraform\"]",
+      "instances": [
+       {
+        "schema_version": 0,
+        "attributes": {
+         "id": "b61cbd30-583b-ee7e-ec9e-07fdf6fd7073",
+         "input": {
+          "value": "x",
+          "type": "string"
+         },
+         "output": {
+          "value": "x",
+          "type": "string"
+         },
+         "store": null,
+         "triggers_replace": null
+        },
+        "sensitive_attributes": [],
+        "identity_schema_version": 0
+       }
+      ]
+     }
+    ],
+    "check_results": null
+   },
+   "expected": {
+    "errors": [],
+    "changes": {
+     "module.m.terraform_data.a": {
+      "actions": [
+       "delete"
+      ]
+     },
+     "module.m.terraform_data.a[\"k\"]": {
+      "actions": [
+       "create"
+      ]
+     }
+    }
+   }
+  },
+  "rename_into_count": {
+   "current": "resource \"terraform_data\" \"a\" {\n  input = \"x\"\n}\n",
+   "candidate": "resource \"terraform_data\" \"b\" {\n  count = 1\n  input = \"x\"\n}\nmoved {\n  from = terraform_data.a\n  to   = terraform_data.b\n}\n",
+   "call": "module \"m\" {\n  source = \"./m\"\n}\n",
+   "state": {
+    "version": 4,
+    "terraform_version": "1.17.3",
+    "serial": 1,
+    "lineage": "372a5a70-f7f7-16bf-222a-f5967a39f4f7",
+    "outputs": {},
+    "resources": [
+     {
+      "module": "module.m",
+      "mode": "managed",
+      "type": "terraform_data",
+      "name": "a",
+      "provider": "provider[\"terraform.io/builtin/terraform\"]",
+      "instances": [
+       {
+        "schema_version": 0,
+        "attributes": {
+         "id": "8e1496f8-3b32-8cd7-48c6-bdfd37efe7b5",
+         "input": {
+          "value": "x",
+          "type": "string"
+         },
+         "output": {
+          "value": "x",
+          "type": "string"
+         },
+         "store": null,
+         "triggers_replace": null
+        },
+        "sensitive_attributes": [],
+        "identity_schema_version": 0
+       }
+      ]
+     }
+    ],
+    "check_results": null
+   },
+   "expected": {
+    "errors": [],
+    "changes": {
+     "module.m.terraform_data.b": {
+      "actions": [
+       "delete"
+      ],
+      "was": "module.m.terraform_data.a"
+     },
+     "module.m.terraform_data.b[0]": {
+      "actions": [
+       "create"
+      ]
+     }
+    }
+   }
+  },
+  "rename_then_index": {
+   "current": "resource \"terraform_data\" \"a\" {\n  input = \"x\"\n}\n",
+   "candidate": "resource \"terraform_data\" \"b\" {\n  count = 1\n  input = \"x\"\n}\nmoved {\n  from = terraform_data.a\n  to   = terraform_data.b\n}\nmoved {\n  from = terraform_data.b\n  to   = terraform_data.b[0]\n}\n",
+   "call": "module \"m\" {\n  source = \"./m\"\n}\n",
+   "state": {
+    "version": 4,
+    "terraform_version": "1.17.3",
+    "serial": 1,
+    "lineage": "b5ee8f82-2d3c-7c05-deb3-571a23532992",
+    "outputs": {},
+    "resources": [
+     {
+      "module": "module.m",
+      "mode": "managed",
+      "type": "terraform_data",
+      "name": "a",
+      "provider": "provider[\"terraform.io/builtin/terraform\"]",
+      "instances": [
+       {
+        "schema_version": 0,
+        "attributes": {
+         "id": "1bc115a2-60e0-327a-fbf0-2e2c2a1453cd",
+         "input": {
+          "value": "x",
+          "type": "string"
+         },
+         "output": {
+          "value": "x",
+          "type": "string"
+         },
+         "store": null,
+         "triggers_replace": null
+        },
+        "sensitive_attributes": [],
+        "identity_schema_version": 0
+       }
+      ]
+     }
+    ],
+    "check_results": null
+   },
+   "expected": {
+    "errors": [],
+    "changes": {
+     "module.m.terraform_data.b[0]": {
+      "actions": [
+       "no-op"
+      ],
+      "was": "module.m.terraform_data.a"
+     }
+    }
+   }
+  },
+  "rename_into_index": {
+   "current": "resource \"terraform_data\" \"a\" {\n  input = \"x\"\n}\n",
+   "candidate": "resource \"terraform_data\" \"b\" {\n  count = 1\n  input = \"x\"\n}\nmoved {\n  from = terraform_data.a\n  to   = terraform_data.b[0]\n}\n",
+   "call": "module \"m\" {\n  source = \"./m\"\n}\n",
+   "state": {
+    "version": 4,
+    "terraform_version": "1.17.3",
+    "serial": 1,
+    "lineage": "b2d921ba-12cb-43b0-0b27-601229f38d40",
+    "outputs": {},
+    "resources": [
+     {
+      "module": "module.m",
+      "mode": "managed",
+      "type": "terraform_data",
+      "name": "a",
+      "provider": "provider[\"terraform.io/builtin/terraform\"]",
+      "instances": [
+       {
+        "schema_version": 0,
+        "attributes": {
+         "id": "ee6d4266-41f5-4feb-c44f-0ba1a38cd523",
+         "input": {
+          "value": "x",
+          "type": "string"
+         },
+         "output": {
+          "value": "x",
+          "type": "string"
+         },
+         "store": null,
+         "triggers_replace": null
+        },
+        "sensitive_attributes": [],
+        "identity_schema_version": 0
+       }
+      ]
+     }
+    ],
+    "check_results": null
+   },
+   "expected": {
+    "errors": [],
+    "changes": {
+     "module.m.terraform_data.b[0]": {
+      "actions": [
+       "no-op"
+      ],
+      "was": "module.m.terraform_data.a"
+     }
+    }
+   }
+  },
+  "explicit_stops_implied": {
+   "current": "resource \"terraform_data\" \"a\" {\n  input = \"x\"\n}\n",
+   "candidate": "resource \"terraform_data\" \"a\" {\n  count = 2\n  input = \"x\"\n}\nmoved {\n  from = terraform_data.a[7]\n  to   = terraform_data.a[1]\n}\n",
+   "call": "module \"m\" {\n  source = \"./m\"\n}\n",
+   "state": {
+    "version": 4,
+    "terraform_version": "1.17.3",
+    "serial": 1,
+    "lineage": "83685404-294e-9562-942d-66568fbe0fc0",
+    "outputs": {},
+    "resources": [
+     {
+      "module": "module.m",
+      "mode": "managed",
+      "type": "terraform_data",
+      "name": "a",
+      "provider": "provider[\"terraform.io/builtin/terraform\"]",
+      "instances": [
+       {
+        "schema_version": 0,
+        "attributes": {
+         "id": "edcd8207-198b-7989-c09a-fea884da25b1",
+         "input": {
+          "value": "x",
+          "type": "string"
+         },
+         "output": {
+          "value": "x",
+          "type": "string"
+         },
+         "store": null,
+         "triggers_replace": null
+        },
+        "sensitive_attributes": [],
+        "identity_schema_version": 0
+       }
+      ]
+     }
+    ],
+    "check_results": null
+   },
+   "expected": {
+    "errors": [],
+    "changes": {
+     "module.m.terraform_data.a": {
+      "actions": [
+       "delete"
+      ]
+     },
+     "module.m.terraform_data.a[0]": {
+      "actions": [
+       "create"
+      ]
+     },
+     "module.m.terraform_data.a[1]": {
+      "actions": [
+       "create"
+      ]
+     }
+    }
+   }
+  },
+  "explicit_target_stops_implied": {
+   "current": "resource \"terraform_data\" \"a\" {\n  input = \"x\"\n}\nresource \"terraform_data\" \"b\" {\n  input = \"x\"\n}\n",
+   "candidate": "resource \"terraform_data\" \"b\" {\n  count = 2\n  input = \"x\"\n}\nmoved {\n  from = terraform_data.a\n  to   = terraform_data.b[1]\n}\n",
+   "call": "module \"m\" {\n  source = \"./m\"\n}\n",
+   "state": {
+    "version": 4,
+    "terraform_version": "1.17.3",
+    "serial": 3,
+    "lineage": "6a9af7c4-601d-be0e-1b7f-91b318ba062c",
+    "outputs": {},
+    "resources": [
+     {
+      "module": "module.m",
+      "mode": "managed",
+      "type": "terraform_data",
+      "name": "a",
+      "provider": "provider[\"terraform.io/builtin/terraform\"]",
+      "instances": [
+       {
+        "schema_version": 0,
+        "attributes": {
+         "id": "4790eef4-b38c-cdd0-66e7-8fa88c270c0d",
+         "input": {
+          "value": "x",
+          "type": "string"
+         },
+         "output": {
+          "value": "x",
+          "type": "string"
+         },
+         "store": null,
+         "triggers_replace": null
+        },
+        "sensitive_attributes": [],
+        "identity_schema_version": 0
+       }
+      ]
+     },
+     {
+      "module": "module.m",
+      "mode": "managed",
+      "type": "terraform_data",
+      "name": "b",
+      "provider": "provider[\"terraform.io/builtin/terraform\"]",
+      "instances": [
+       {
+        "schema_version": 0,
+        "attributes": {
+         "id": "dc8ccee7-8957-1e00-c431-fbd1df4b8bf7",
+         "input": {
+          "value": "x",
+          "type": "string"
+         },
+         "output": {
+          "value": "x",
+          "type": "string"
+         },
+         "store": null,
+         "triggers_replace": null
+        },
+        "sensitive_attributes": [],
+        "identity_schema_version": 0
+       }
+      ]
+     }
+    ],
+    "check_results": null
+   },
+   "expected": {
+    "errors": [],
+    "changes": {
+     "module.m.terraform_data.b": {
+      "actions": [
+       "delete"
+      ]
+     },
+     "module.m.terraform_data.b[0]": {
+      "actions": [
+       "create"
+      ]
+     },
+     "module.m.terraform_data.b[1]": {
+      "actions": [
+       "no-op"
+      ],
+      "was": "module.m.terraform_data.a"
+     }
+    }
+   }
+  },
+  "same_statement_twice": {
+   "current": "resource \"terraform_data\" \"a\" {\n  input = \"x\"\n}\n",
+   "candidate": "resource \"terraform_data\" \"b\" {\n  input = \"x\"\n}\nmoved {\n  from = terraform_data.a\n  to   = terraform_data.b\n}\n",
+   "call": "module \"m\" {\n  source = \"./m\"\n}\nmoved {\n  from = module.m.terraform_data.a\n  to   = module.m.terraform_data.b\n}\n",
+   "state": {
+    "version": 4,
+    "terraform_version": "1.17.3",
+    "serial": 1,
+    "lineage": "95989ab8-c17b-a865-091e-644e9b5a6390",
+    "outputs": {},
+    "resources": [
+     {
+      "module": "module.m",
+      "mode": "managed",
+      "type": "terraform_data",
+      "name": "a",
+      "provider": "provider[\"terraform.io/builtin/terraform\"]",
+      "instances": [
+       {
+        "schema_version": 0,
+        "attributes": {
+         "id": "bba12a79-69a6-9ef6-4895-bc94c6d4435d",
+         "input": {
+          "value": "x",
+          "type": "string"
+         },
+         "output": {
+          "value": "x",
+          "type": "string"
+         },
+         "store": null,
+         "triggers_replace": null
+        },
+        "sensitive_attributes": [],
+        "identity_schema_version": 0
+       }
+      ]
+     }
+    ],
+    "check_results": null
+   },
+   "expected": {
+    "errors": [],
+    "changes": {
+     "module.m.terraform_data.b": {
+      "actions": [
+       "no-op"
+      ],
+      "was": "module.m.terraform_data.a"
+     }
+    }
+   }
+  },
+  "whole_and_instance": {
+   "current": "variable \"zones\" {\n  type    = list(string)\n  default = [\"x\", \"y\"]\n}\nresource \"terraform_data\" \"a\" {\n  count = length(var.zones)\n  input = var.zones[count.index]\n}\n",
+   "candidate": "variable \"zones\" {\n  type    = list(string)\n  default = [\"x\", \"y\"]\n}\nresource \"terraform_data\" \"b\" {\n  count = length(var.zones)\n  input = var.zones[count.index]\n}\nresource \"terraform_data\" \"c\" {\n  input = \"x\"\n}\nmoved {\n  from = terraform_data.a\n  to   = terraform_data.b\n}\nmoved {\n  from = terraform_data.a[1]\n  to   = terraform_data.c\n}\n",
+   "call": "module \"m\" {\n  source = \"./m\"\n}\n",
+   "state": {
+    "version": 4,
+    "terraform_version": "1.17.3",
+    "serial": 3,
+    "lineage": "60261068-1225-daa6-4128-df729e630b01",
+    "outputs": {},
+    "resources": [
+     {
+      "module": "module.m",
+      "mode": "managed",
+      "type": "terraform_data",
+      "name": "a",
+      "provider": "provider[\"terraform.io/builtin/terraform\"]",
+      "instances": [
+       {
+        "index_key": 0,
+        "schema_version": 0,
+        "attributes": {
+         "id": "e2e088f7-561d-e40d-fe64-c3a25e113c58",
+         "input": {
+          "value": "x",
+          "type": "string"
+         },
+         "output": {
+          "value": "x",
+          "type": "string"
+         },
+         "store": null,
+         "triggers_replace": null
+        },
+        "sensitive_attributes": [],
+        "identity_schema_version": 0
+       },
+       {
+        "index_key": 1,
+        "schema_version": 0,
+        "attributes": {
+         "id": "7077bf06-6dcc-b975-d0ba-2b6818e1df2c",
+         "input": {
+          "value": "y",
+          "type": "string"
+         },
+         "output": {
+          "value": "y",
+          "type": "string"
+         },
+         "store": null,
+         "triggers_replace": null
+        },
+        "sensitive_attributes": [],
+        "identity_schema_version": 0
+       }
+      ]
+     }
+    ],
+    "check_results": null
+   },
+   "expected": {
+    "errors": [],
+    "changes": {
+     "module.m.terraform_data.b[0]": {
+      "actions": [
+       "no-op"
+      ],
+      "was": "module.m.terraform_data.a[0]"
+     },
+     "module.m.terraform_data.b[1]": {
+      "actions": [
+       "create"
+      ]
+     },
+     "module.m.terraform_data.c": {
+      "actions": [
+       "update"
+      ],
+      "was": "module.m.terraform_data.a[1]"
+     }
+    }
+   }
+  },
+  "instance_and_whole": {
+   "current": "variable \"zones\" {\n  type    = list(string)\n  default = [\"x\", \"y\"]\n}\nresource \"terraform_data\" \"a\" {\n  count = length(var.zones)\n  input = var.zones[count.index]\n}\n",
+   "candidate": "variable \"zones\" {\n  type    = list(string)\n  default = [\"x\", \"y\"]\n}\nresource \"terraform_data\" \"b\" {\n  count = length(var.zones)\n  input = var.zones[count.index]\n}\nresource \"terraform_data\" \"c\" {\n  input = \"x\"\n}\nmoved {\n  from = terraform_data.a[1]\n  to   = terraform_data.c\n}\nmoved {\n  from = terraform_data.a\n  to   = terraform_data.b\n}\n",
+   "call": "module \"m\" {\n  source = \"./m\"\n}\n",
+   "state": {
+    "version": 4,
+    "terraform_version": "1.17.3",
+    "serial": 1,
+    "lineage": "3f2ffa6c-a796-e715-0f9f-60d8ae2e1791",
+    "outputs": {},
+    "resources": [
+     {
+      "module": "module.m",
+      "mode": "managed",
+      "type": "terraform_data",
+      "name": "a",
+      "provider": "provider[\"terraform.io/builtin/terraform\"]",
+      "instances": [
+       {
+        "index_key": 0,
+        "schema_version": 0,
+        "attributes": {
+         "id": "b9c55e6d-d000-fb35-ecec-cbc19af09f36",
+         "input": {
+          "value": "x",
+          "type": "string"
+         },
+         "output": {
+          "value": "x",
+          "type": "string"
+         },
+         "store": null,
+         "triggers_replace": null
+        },
+        "sensitive_attributes": [],
+        "identity_schema_version": 0
+       },
+       {
+        "index_key": 1,
+        "schema_version": 0,
+        "attributes": {
+         "id": "fb86e743-c28e-d654-f240-15d70046eeff",
+         "input": {
+          "value": "y",
+          "type": "string"
+         },
+         "output": {
+          "value": "y",
+          "type": "string"
+         },
+         "store": null,
+         "triggers_replace": null
+        },
+        "sensitive_attributes": [],
+        "identity_schema_version": 0
+       }
+      ]
+     }
+    ],
+    "check_results": null
+   },
+   "expected": {
+    "errors": [],
+    "changes": {
+     "module.m.terraform_data.b[0]": {
+      "actions": [
+       "no-op"
+      ],
+      "was": "module.m.terraform_data.a[0]"
+     },
+     "module.m.terraform_data.b[1]": {
+      "actions": [
+       "create"
+      ]
+     },
+     "module.m.terraform_data.c": {
+      "actions": [
+       "update"
+      ],
+      "was": "module.m.terraform_data.a[1]"
+     }
+    }
+   }
+  },
+  "onto_a_moved_resource": {
+   "current": "variable \"zones\" {\n  type    = list(string)\n  default = [\"x\", \"y\"]\n}\nresource \"terraform_data\" \"a\" {\n  count = length(var.zones)\n  input = var.zones[count.index]\n}\nresource \"terraform_data\" \"b\" {\n  input = \"x\"\n}\n",
+   "candidate": "variable \"zones\" {\n  type    = list(string)\n  default = [\"x\", \"y\"]\n}\nresource \"terraform_data\" \"b\" {\n  count = length(var.zones)\n  input = var.zones[count.index]\n}\nresource \"terraform_data\" \"c\" {\n  input = \"x\"\n}\nmoved {\n  from = terraform_data.b\n  to   = terraform_data.c\n}\nmoved {\n  from = terraform_data.a\n  to   = terraform_data.b\n}\n",
+   "call": "module \"m\" {\n  source = \"./m\"\n}\n",
+   "state": {
+    "version": 4,
+    "terraform_version": "1.17.3",
+    "serial": 4,
+    "lineage": "e7f22ec5-2e97-9bdc-df29-74c2bec5fd4d",
+    "outputs": {},
+    "resources": [
+     {
+      "module": "module.m",
+      "mode": "managed",
+      "type": "terraform_data",
+      "name": "a",
+      "provider": "provider[\"terraform.io/builtin/terraform\"]",
+      "instances": [
+       {
+        "index_key": 0,
+        "schema_version": 0,
+        "attributes": {
+         "id": "1c73e98b-a6f9-1c23-af0a-794be49491a5",
+         "input": {
+          "value": "x",
+          "type": "string"
+         },
+         "output": {
+          "value": "x",
+          "type": "string"
+         },
+         "store": null,
+         "triggers_replace": null
+        },
+        "sensitive_attributes": [],
+        "identity_schema_version": 0
+       },
+       {
+        "index_key": 1,
+        "schema_version": 0,
+        "attributes": {
+         "id": "de0ddb50-ee04-9534-94a1-a9c3a7c36b0b",
+         "input": {
+          "value": "y",
+          "type": "string"
+         },
+         "output": {
+          "value": "y",
+          "type": "string"
+         },
+         "store": null,
+         "triggers_replace": null
+        },
+        "sensitive_attributes": [],
+        "identity_schema_version": 0
+       }
+      ]
+     },
+     {
+      "module": "module.m",
+      "mode": "managed",
+      "type": "terraform_data",
+      "name": "b",
+      "provider": "provider[\"terraform.io/builtin/terraform\"]",
+      "instances": [
+       {
+        "schema_version": 0,
+        "attributes": {
+         "id": "5cbafd44-7469-0cfb-a0a3-a3fae3597662",
+         "input": {
+          "value": "x",
+          "type": "string"
+         },
+         "output": {
+          "value": "x",
+          "type": "string"
+         },
+         "store": null,
+         "triggers_replace": null
+        },
+        "sensitive_attributes": [],
+        "identity_schema_version": 0
+       }
+      ]
+     }
+    ],
+    "check_results": null
+   },
+   "expected": {
+    "errors": [
+     "Moved object still exists"
+    ],
+    "changes": {}
+   }
+  },
+  "swap_two": {
+   "current": "resource \"terraform_data\" \"a\" {\n  input = \"x\"\n}\nresource \"terraform_data\" \"b\" {\n  input = \"x\"\n}\n",
+   "candidate": "resource \"terraform_data\" \"a\" {\n  input = \"x\"\n}\nresource \"terraform_data\" \"b\" {\n  input = \"x\"\n}\nmoved {\n  from = terraform_data.a\n  to   = terraform_data.b\n}\nmoved {\n  from = terraform_data.b\n  to   = terraform_data.a\n}\n",
+   "call": "module \"m\" {\n  source = \"./m\"\n}\n",
+   "state": {
+    "version": 4,
+    "terraform_version": "1.17.3",
+    "serial": 3,
+    "lineage": "07227c36-748f-efce-62ab-a04409b4cce9",
+    "outputs": {},
+    "resources": [
+     {
+      "module": "module.m",
+      "mode": "managed",
+      "type": "terraform_data",
+      "name": "a",
+      "provider": "provider[\"terraform.io/builtin/terraform\"]",
+      "instances": [
+       {
+        "schema_version": 0,
+        "attributes": {
+         "id": "cc257cde-4882-3aa6-c244-7c4a677d5886",
+         "input": {
+          "value": "x",
+          "type": "string"
+         },
+         "output": {
+          "value": "x",
+          "type": "string"
+         },
+         "store": null,
+         "triggers_replace": null
+        },
+        "sensitive_attributes": [],
+        "identity_schema_version": 0
+       }
+      ]
+     },
+     {
+      "module": "module.m",
+      "mode": "managed",
+      "type": "terraform_data",
+      "name": "b",
+      "provider": "provider[\"terraform.io/builtin/terraform\"]",
+      "instances": [
+       {
+        "schema_version": 0,
+        "attributes": {
+         "id": "526e8505-c30b-f024-7b78-0dff33907328",
+         "input": {
+          "value": "x",
+          "type": "string"
+         },
+         "output": {
+          "value": "x",
+          "type": "string"
+         },
+         "store": null,
+         "triggers_replace": null
+        },
+        "sensitive_attributes": [],
+        "identity_schema_version": 0
+       }
+      ]
+     }
+    ],
+    "check_results": null
+   },
+   "expected": {
+    "errors": [
+     "Moved object still exists",
+     "Moved object still exists"
+    ],
+    "changes": {}
+   }
+  },
+  "chain_with_index": {
+   "current": "variable \"zones\" {\n  type    = list(string)\n  default = [\"x\", \"y\"]\n}\nresource \"terraform_data\" \"a\" {\n  count = length(var.zones)\n  input = var.zones[count.index]\n}\n",
+   "candidate": "variable \"zones\" {\n  type    = list(string)\n  default = [\"x\", \"y\"]\n}\nresource \"terraform_data\" \"c\" {\n  for_each = toset(var.zones)\n  input    = each.key\n}\nmoved {\n  from = terraform_data.a\n  to   = terraform_data.c\n}\nmoved {\n  from = terraform_data.c[0]\n  to   = terraform_data.c[\"x\"]\n}\nmoved {\n  from = terraform_data.c[1]\n  to   = terraform_data.c[\"y\"]\n}\n",
+   "call": "module \"m\" {\n  source = \"./m\"\n}\n",
+   "state": {
+    "version": 4,
+    "terraform_version": "1.17.3",
+    "serial": 3,
+    "lineage": "19d97069-7657-070f-1e48-31c2ecfb289d",
+    "outputs": {},
+    "resources": [
+     {
+      "module": "module.m",
+      "mode": "managed",
+      "type": "terraform_data",
+      "name": "a",
+      "provider": "provider[\"terraform.io/builtin/terraform\"]",
+      "instances": [
+       {
+        "index_key": 0,
+        "schema_version": 0,
+        "attributes": {
+         "id": "bf7dd65e-29cc-13d8-399a-251f09bf8ebf",
+         "input": {
+          "value": "x",
+          "type": "string"
+         },
+         "output": {
+          "value": "x",
+          "type": "string"
+         },
+         "store": null,
+         "triggers_replace": null
+        },
+        "sensitive_attributes": [],
+        "identity_schema_version": 0
+       },
+       {
+        "index_key": 1,
+        "schema_version": 0,
+        "attributes": {
+         "id": "f4ba63aa-3982-2b8b-456e-c7a108084aae",
+         "input": {
+          "value": "y",
+          "type": "string"
+         },
+         "output": {
+          "value": "y",
+          "type": "string"
+         },
+         "store": null,
+         "triggers_replace": null
+        },
+        "sensitive_attributes": [],
+        "identity_schema_version": 0
+       }
+      ]
+     }
+    ],
+    "check_results": null
+   },
+   "expected": {
+    "errors": [],
+    "changes": {
+     "module.m.terraform_data.c[\"x\"]": {
+      "actions": [
+       "no-op"
+      ],
+      "was": "module.m.terraform_data.a[0]"
+     },
+     "module.m.terraform_data.c[\"y\"]": {
+      "actions": [
+       "no-op"
+      ],
+      "was": "module.m.terraform_data.a[1]"
+     }
+    }
+   }
+  },
+  "rename_keeps_keys": {
+   "current": "variable \"zones\" {\n  type    = list(string)\n  default = [\"x\", \"y\"]\n}\nresource \"terraform_data\" \"a\" {\n  count = length(var.zones)\n  input = var.zones[count.index]\n}\n",
+   "candidate": "variable \"zones\" {\n  type    = list(string)\n  default = [\"x\", \"y\"]\n}\nresource \"terraform_data\" \"b\" {\n  count = length(var.zones)\n  input = var.zones[count.index]\n}\nmoved {\n  from = terraform_data.a\n  to   = terraform_data.b\n}\n",
+   "call": "module \"m\" {\n  source = \"./m\"\n}\n",
+   "state": {
+    "version": 4,
+    "terraform_version": "1.17.3",
+    "serial": 3,
+    "lineage": "a253036f-6361-b097-c5c6-b59579bab884",
+    "outputs": {},
+    "resources": [
+     {
+      "module": "module.m",
+      "mode": "managed",
+      "type": "terraform_data",
+      "name": "a",
+      "provider": "provider[\"terraform.io/builtin/terraform\"]",
+      "instances": [
+       {
+        "index_key": 0,
+        "schema_version": 0,
+        "attributes": {
+         "id": "d6270bb8-318a-7b05-a277-020fd8e67801",
+         "input": {
+          "value": "x",
+          "type": "string"
+         },
+         "output": {
+          "value": "x",
+          "type": "string"
+         },
+         "store": null,
+         "triggers_replace": null
+        },
+        "sensitive_attributes": [],
+        "identity_schema_version": 0
+       },
+       {
+        "index_key": 1,
+        "schema_version": 0,
+        "attributes": {
+         "id": "51751388-a038-8e1e-821f-a89f191b1885",
+         "input": {
+          "value": "y",
+          "type": "string"
+         },
+         "output": {
+          "value": "y",
+          "type": "string"
+         },
+         "store": null,
+         "triggers_replace": null
+        },
+        "sensitive_attributes": [],
+        "identity_schema_version": 0
+       }
+      ]
+     }
+    ],
+    "check_results": null
+   },
+   "expected": {
+    "errors": [],
+    "changes": {
+     "module.m.terraform_data.b[0]": {
+      "actions": [
+       "no-op"
+      ],
+      "was": "module.m.terraform_data.a[0]"
+     },
+     "module.m.terraform_data.b[1]": {
+      "actions": [
+       "no-op"
+      ],
+      "was": "module.m.terraform_data.a[1]"
+     }
+    }
+   }
+  },
+  "swap_index": {
+   "current": "variable \"zones\" {\n  type    = list(string)\n  default = [\"x\", \"y\"]\n}\nresource \"terraform_data\" \"a\" {\n  count = length(var.zones)\n  input = var.zones[count.index]\n}\n",
+   "candidate": "variable \"zones\" {\n  type    = list(string)\n  default = [\"x\", \"y\"]\n}\nresource \"terraform_data\" \"a\" {\n  count = length(var.zones)\n  input = var.zones[count.index]\n}\nmoved {\n  from = terraform_data.a[0]\n  to   = terraform_data.a[1]\n}\n",
+   "call": "module \"m\" {\n  source = \"./m\"\n}\n",
+   "state": {
+    "version": 4,
+    "terraform_version": "1.17.3",
+    "serial": 3,
+    "lineage": "97a72aa3-5eff-f61e-40c5-ecc8d0a414cd",
+    "outputs": {},
+    "resources": [
+     {
+      "module": "module.m",
+      "mode": "managed",
+      "type": "terraform_data",
+      "name": "a",
+      "provider": "provider[\"terraform.io/builtin/terraform\"]",
+      "instances": [
+       {
+        "index_key": 0,
+        "schema_version": 0,
+        "attributes": {
+         "id": "b87a1d05-d71c-1617-5a49-be307e34c5e5",
+         "input": {
+          "value": "x",
+          "type": "string"
+         },
+         "output": {
+          "value": "x",
+          "type": "string"
+         },
+         "store": null,
+         "triggers_replace": null
+        },
+        "sensitive_attributes": [],
+        "identity_schema_version": 0
+       },
+       {
+        "index_key": 1,
+        "schema_version": 0,
+        "attributes": {
+         "id": "3d8c25b7-19c5-f966-eee0-071e487982b1",
+         "input": {
+          "value": "y",
+          "type": "string"
+         },
+         "output": {
+          "value": "y",
+          "type": "string"
+         },
+         "store": null,
+         "triggers_replace": null
+        },
+        "sensitive_attributes": [],
+        "identity_schema_version": 0
+       }
+      ]
+     }
+    ],
+    "check_results": null
+   },
+   "expected": {
+    "errors": [
+     "Moved object still exists"
+    ],
+    "changes": {}
+   }
+  },
+  "chain": {
+   "current": "resource \"terraform_data\" \"a\" {\n  input = \"x\"\n}\n",
+   "candidate": "resource \"terraform_data\" \"c\" {\n  input = \"x\"\n}\nmoved {\n  from = terraform_data.a\n  to   = terraform_data.b\n}\nmoved {\n  from = terraform_data.b\n  to   = terraform_data.c\n}\n",
+   "call": "module \"m\" {\n  source = \"./m\"\n}\n",
+   "state": {
+    "version": 4,
+    "terraform_version": "1.17.3",
+    "serial": 1,
+    "lineage": "509f00db-eed9-b919-61c4-dce9b64206ee",
+    "outputs": {},
+    "resources": [
+     {
+      "module": "module.m",
+      "mode": "managed",
+      "type": "terraform_data",
+      "name": "a",
+      "provider": "provider[\"terraform.io/builtin/terraform\"]",
+      "instances": [
+       {
+        "schema_version": 0,
+        "attributes": {
+         "id": "2ddc5ff7-799c-c444-99ec-271fa312ae5b",
+         "input": {
+          "value": "x",
+          "type": "string"
+         },
+         "output": {
+          "value": "x",
+          "type": "string"
+         },
+         "store": null,
+         "triggers_replace": null
+        },
+        "sensitive_attributes": [],
+        "identity_schema_version": 0
+       }
+      ]
+     }
+    ],
+    "check_results": null
+   },
+   "expected": {
+    "errors": [],
+    "changes": {
+     "module.m.terraform_data.c": {
+      "actions": [
+       "no-op"
+      ],
+      "was": "module.m.terraform_data.a"
+     }
+    }
+   }
+  },
+  "chain_reversed_order": {
+   "current": "resource \"terraform_data\" \"a\" {\n  input = \"x\"\n}\n",
+   "candidate": "resource \"terraform_data\" \"c\" {\n  input = \"x\"\n}\nmoved {\n  from = terraform_data.b\n  to   = terraform_data.c\n}\nmoved {\n  from = terraform_data.a\n  to   = terraform_data.b\n}\n",
+   "call": "module \"m\" {\n  source = \"./m\"\n}\n",
+   "state": {
+    "version": 4,
+    "terraform_version": "1.17.3",
+    "serial": 1,
+    "lineage": "b6e64eb6-2829-7da7-2e4f-28e92b6e523c",
+    "outputs": {},
+    "resources": [
+     {
+      "module": "module.m",
+      "mode": "managed",
+      "type": "terraform_data",
+      "name": "a",
+      "provider": "provider[\"terraform.io/builtin/terraform\"]",
+      "instances": [
+       {
+        "schema_version": 0,
+        "attributes": {
+         "id": "e1b6ed91-6e32-f729-37ee-6581301ce690",
+         "input": {
+          "value": "x",
+          "type": "string"
+         },
+         "output": {
+          "value": "x",
+          "type": "string"
+         },
+         "store": null,
+         "triggers_replace": null
+        },
+        "sensitive_attributes": [],
+        "identity_schema_version": 0
+       }
+      ]
+     }
+    ],
+    "check_results": null
+   },
+   "expected": {
+    "errors": [],
+    "changes": {
+     "module.m.terraform_data.c": {
+      "actions": [
+       "no-op"
+      ],
+      "was": "module.m.terraform_data.a"
+     }
+    }
+   }
+  },
+  "chain_from_middle": {
+   "current": "resource \"terraform_data\" \"b\" {\n  input = \"x\"\n}\n",
+   "candidate": "resource \"terraform_data\" \"c\" {\n  input = \"x\"\n}\nmoved {\n  from = terraform_data.a\n  to   = terraform_data.b\n}\nmoved {\n  from = terraform_data.b\n  to   = terraform_data.c\n}\n",
+   "call": "module \"m\" {\n  source = \"./m\"\n}\n",
+   "state": {
+    "version": 4,
+    "terraform_version": "1.17.3",
+    "serial": 1,
+    "lineage": "a2a4de7d-de35-bc11-c15f-bb113087c0a6",
+    "outputs": {},
+    "resources": [
+     {
+      "module": "module.m",
+      "mode": "managed",
+      "type": "terraform_data",
+      "name": "b",
+      "provider": "provider[\"terraform.io/builtin/terraform\"]",
+      "instances": [
+       {
+        "schema_version": 0,
+        "attributes": {
+         "id": "984dfdc1-f5a3-e2d1-5e02-9a2b3082232d",
+         "input": {
+          "value": "x",
+          "type": "string"
+         },
+         "output": {
+          "value": "x",
+          "type": "string"
+         },
+         "store": null,
+         "triggers_replace": null
+        },
+        "sensitive_attributes": [],
+        "identity_schema_version": 0
+       }
+      ]
+     }
+    ],
+    "check_results": null
+   },
+   "expected": {
+    "errors": [],
+    "changes": {
+     "module.m.terraform_data.c": {
+      "actions": [
+       "no-op"
+      ],
+      "was": "module.m.terraform_data.b"
+     }
+    }
+   }
+  },
+  "cycle": {
+   "current": "resource \"terraform_data\" \"a\" {\n  input = \"x\"\n}\n",
+   "candidate": "resource \"terraform_data\" \"c\" {\n  input = \"x\"\n}\nmoved {\n  from = terraform_data.a\n  to   = terraform_data.b\n}\nmoved {\n  from = terraform_data.b\n  to   = terraform_data.a\n}\n",
+   "call": "module \"m\" {\n  source = \"./m\"\n}\n",
+   "state": {
+    "version": 4,
+    "terraform_version": "1.17.3",
+    "serial": 1,
+    "lineage": "c99e7548-f63c-96a4-ab13-419945c90e87",
+    "outputs": {},
+    "resources": [
+     {
+      "module": "module.m",
+      "mode": "managed",
+      "type": "terraform_data",
+      "name": "a",
+      "provider": "provider[\"terraform.io/builtin/terraform\"]",
+      "instances": [
+       {
+        "schema_version": 0,
+        "attributes": {
+         "id": "cb539343-3b4f-62cc-8ad5-d90b08f11b06",
+         "input": {
+          "value": "x",
+          "type": "string"
+         },
+         "output": {
+          "value": "x",
+          "type": "string"
+         },
+         "store": null,
+         "triggers_replace": null
+        },
+        "sensitive_attributes": [],
+        "identity_schema_version": 0
+       }
+      ]
+     }
+    ],
+    "check_results": null
+   },
+   "expected": {
+    "errors": [
+     "Cyclic dependency in move statements"
+    ],
+    "changes": {}
+   }
+  },
+  "same_from_twice": {
+   "current": "resource \"terraform_data\" \"a\" {\n  input = \"x\"\n}\n",
+   "candidate": "resource \"terraform_data\" \"b\" {\n  input = \"x\"\n}\nresource \"terraform_data\" \"c\" {\n  input = \"x\"\n}\nmoved {\n  from = terraform_data.a\n  to   = terraform_data.b\n}\nmoved {\n  from = terraform_data.a\n  to   = terraform_data.c\n}\n",
+   "call": "module \"m\" {\n  source = \"./m\"\n}\n",
+   "state": {
+    "version": 4,
+    "terraform_version": "1.17.3",
+    "serial": 1,
+    "lineage": "2d5bec32-b1de-7b2f-7ab9-0f31d491ef3a",
+    "outputs": {},
+    "resources": [
+     {
+      "module": "module.m",
+      "mode": "managed",
+      "type": "terraform_data",
+      "name": "a",
+      "provider": "provider[\"terraform.io/builtin/terraform\"]",
+      "instances": [
+       {
+        "schema_version": 0,
+        "attributes": {
+         "id": "1bd306dd-736a-af98-32c4-3fef78fad4fa",
+         "input": {
+          "value": "x",
+          "type": "string"
+         },
+         "output": {
+          "value": "x",
+          "type": "string"
+         },
+         "store": null,
+         "triggers_replace": null
+        },
+        "sensitive_attributes": [],
+        "identity_schema_version": 0
+       }
+      ]
+     }
+    ],
+    "check_results": null
+   },
+   "expected": {
+    "errors": [
+     "Ambiguous move statements"
+    ],
+    "changes": {}
+   }
+  },
+  "same_to_twice": {
+   "current": "resource \"terraform_data\" \"a\" {\n  input = \"x\"\n}\nresource \"terraform_data\" \"b\" {\n  input = \"x\"\n}\n",
+   "candidate": "resource \"terraform_data\" \"c\" {\n  input = \"x\"\n}\nmoved {\n  from = terraform_data.a\n  to   = terraform_data.c\n}\nmoved {\n  from = terraform_data.b\n  to   = terraform_data.c\n}\n",
+   "call": "module \"m\" {\n  source = \"./m\"\n}\n",
+   "state": {
+    "version": 4,
+    "terraform_version": "1.17.3",
+    "serial": 3,
+    "lineage": "b4e5d4c2-9e92-81e2-10cb-3d6922e394bd",
+    "outputs": {},
+    "resources": [
+     {
+      "module": "module.m",
+      "mode": "managed",
+      "type": "terraform_data",
+      "name": "a",
+      "provider": "provider[\"terraform.io/builtin/terraform\"]",
+      "instances": [
+       {
+        "schema_version": 0,
+        "attributes": {
+         "id": "ec5739de-d809-da10-0704-66b4483de986",
+         "input": {
+          "value": "x",
+          "type": "string"
+         },
+         "output": {
+          "value": "x",
+          "type": "string"
+         },
+         "store": null,
+         "triggers_replace": null
+        },
+        "sensitive_attributes": [],
+        "identity_schema_version": 0
+       }
+      ]
+     },
+     {
+      "module": "module.m",
+      "mode": "managed",
+      "type": "terraform_data",
+      "name": "b",
+      "provider": "provider[\"terraform.io/builtin/terraform\"]",
+      "instances": [
+       {
+        "schema_version": 0,
+        "attributes": {
+         "id": "6b8a36ba-aded-4b25-6e99-09298b4d4a88",
+         "input": {
+          "value": "x",
+          "type": "string"
+         },
+         "output": {
+          "value": "x",
+          "type": "string"
+         },
+         "store": null,
+         "triggers_replace": null
+        },
+        "sensitive_attributes": [],
+        "identity_schema_version": 0
+       }
+      ]
+     }
+    ],
+    "check_results": null
+   },
+   "expected": {
+    "errors": [
+     "Ambiguous move statements"
+    ],
+    "changes": {}
+   }
+  },
+  "to_itself": {
+   "current": "resource \"terraform_data\" \"a\" {\n  input = \"x\"\n}\n",
+   "candidate": "resource \"terraform_data\" \"a\" {\n  input = \"x\"\n}\nmoved {\n  from = terraform_data.a\n  to   = terraform_data.a\n}\n",
+   "call": "module \"m\" {\n  source = \"./m\"\n}\n",
+   "state": {
+    "version": 4,
+    "terraform_version": "1.17.3",
+    "serial": 1,
+    "lineage": "8f26b9e0-f935-d01d-8ecd-c833c4ccf79c",
+    "outputs": {},
+    "resources": [
+     {
+      "module": "module.m",
+      "mode": "managed",
+      "type": "terraform_data",
+      "name": "a",
+      "provider": "provider[\"terraform.io/builtin/terraform\"]",
+      "instances": [
+       {
+        "schema_version": 0,
+        "attributes": {
+         "id": "f873da4f-bb6d-5fd1-0116-03c326791d92",
+         "input": {
+          "value": "x",
+          "type": "string"
+         },
+         "output": {
+          "value": "x",
+          "type": "string"
+         },
+         "store": null,
+         "triggers_replace": null
+        },
+        "sensitive_attributes": [],
+        "identity_schema_version": 0
+       }
+      ]
+     }
+    ],
+    "check_results": null
+   },
+   "expected": {
+    "errors": [
+     "Redundant move statement"
+    ],
+    "changes": {}
+   }
+  },
+  "from_still_declared": {
+   "current": "resource \"terraform_data\" \"a\" {\n  input = \"x\"\n}\n",
+   "candidate": "resource \"terraform_data\" \"a\" {\n  input = \"x\"\n}\nresource \"terraform_data\" \"b\" {\n  input = \"x\"\n}\nmoved {\n  from = terraform_data.a\n  to   = terraform_data.b\n}\n",
+   "call": "module \"m\" {\n  source = \"./m\"\n}\n",
+   "state": {
+    "version": 4,
+    "terraform_version": "1.17.3",
+    "serial": 1,
+    "lineage": "314b5ee4-504d-073c-c514-651dfe346f42",
+    "outputs": {},
+    "resources": [
+     {
+      "module": "module.m",
+      "mode": "managed",
+      "type": "terraform_data",
+      "name": "a",
+      "provider": "provider[\"terraform.io/builtin/terraform\"]",
+      "instances": [
+       {
+        "schema_version": 0,
+        "attributes": {
+         "id": "6e20a7b7-b984-9f64-c409-3dfe3abd7eee",
+         "input": {
+          "value": "x",
+          "type": "string"
+         },
+         "output": {
+          "value": "x",
+          "type": "string"
+         },
+         "store": null,
+         "triggers_replace": null
+        },
+        "sensitive_attributes": [],
+        "identity_schema_version": 0
+       }
+      ]
+     }
+    ],
+    "check_results": null
+   },
+   "expected": {
+    "errors": [
+     "Moved object still exists"
+    ],
+    "changes": {}
+   }
+  },
+  "target_already_there": {
+   "current": "resource \"terraform_data\" \"a\" {\n  input = \"x\"\n}\nresource \"terraform_data\" \"b\" {\n  input = \"x\"\n}\n",
+   "candidate": "resource \"terraform_data\" \"b\" {\n  input = \"x\"\n}\nmoved {\n  from = terraform_data.a\n  to   = terraform_data.b\n}\n",
+   "call": "module \"m\" {\n  source = \"./m\"\n}\n",
+   "state": {
+    "version": 4,
+    "terraform_version": "1.17.3",
+    "serial": 3,
+    "lineage": "5031a106-a81a-4969-f2cc-d2ea95a83162",
+    "outputs": {},
+    "resources": [
+     {
+      "module": "module.m",
+      "mode": "managed",
+      "type": "terraform_data",
+      "name": "a",
+      "provider": "provider[\"terraform.io/builtin/terraform\"]",
+      "instances": [
+       {
+        "schema_version": 0,
+        "attributes": {
+         "id": "4854344c-87dc-23ec-e95b-397dc6702ad3",
+         "input": {
+          "value": "x",
+          "type": "string"
+         },
+         "output": {
+          "value": "x",
+          "type": "string"
+         },
+         "store": null,
+         "triggers_replace": null
+        },
+        "sensitive_attributes": [],
+        "identity_schema_version": 0
+       }
+      ]
+     },
+     {
+      "module": "module.m",
+      "mode": "managed",
+      "type": "terraform_data",
+      "name": "b",
+      "provider": "provider[\"terraform.io/builtin/terraform\"]",
+      "instances": [
+       {
+        "schema_version": 0,
+        "attributes": {
+         "id": "93ff4665-c3e6-2a73-1c4a-efa13d1eee8b",
+         "input": {
+          "value": "x",
+          "type": "string"
+         },
+         "output": {
+          "value": "x",
+          "type": "string"
+         },
+         "store": null,
+         "triggers_replace": null
+        },
+        "sensitive_attributes": [],
+        "identity_schema_version": 0
+       }
+      ]
+     }
+    ],
+    "check_results": null
+   },
+   "expected": {
+    "errors": [],
+    "changes": {
+     "module.m.terraform_data.a": {
+      "actions": [
+       "delete"
+      ]
+     },
+     "module.m.terraform_data.b": {
+      "actions": [
+       "no-op"
+      ]
+     }
+    }
+   }
+  },
+  "target_has_another_instance": {
+   "current": "variable \"zones\" {\n  type    = list(string)\n  default = [\"x\", \"y\"]\n}\nresource \"terraform_data\" \"a\" {\n  count = length(var.zones)\n  input = var.zones[count.index]\n}\nresource \"terraform_data\" \"b\" {\n  input = \"x\"\n}\n",
+   "candidate": "variable \"zones\" {\n  type    = list(string)\n  default = [\"x\", \"y\"]\n}\nresource \"terraform_data\" \"b\" {\n  for_each = toset(var.zones)\n  input    = each.key\n}\nmoved {\n  from = terraform_data.a\n  to   = terraform_data.b\n}\n",
+   "call": "module \"m\" {\n  source = \"./m\"\n}\n",
+   "state": {
+    "version": 4,
+    "terraform_version": "1.17.3",
+    "serial": 4,
+    "lineage": "4835860b-c997-1b0b-cba1-4e787271cb4d",
+    "outputs": {},
+    "resources": [
+     {
+      "module": "module.m",
+      "mode": "managed",
+      "type": "terraform_data",
+      "name": "a",
+      "provider": "provider[\"terraform.io/builtin/terraform\"]",
+      "instances": [
+       {
+        "index_key": 0,
+        "schema_version": 0,
+        "attributes": {
+         "id": "113bb5ac-bf05-f96f-f64b-69ff0eef0599",
+         "input": {
+          "value": "x",
+          "type": "string"
+         },
+         "output": {
+          "value": "x",
+          "type": "string"
+         },
+         "store": null,
+         "triggers_replace": null
+        },
+        "sensitive_attributes": [],
+        "identity_schema_version": 0
+       },
+       {
+        "index_key": 1,
+        "schema_version": 0,
+        "attributes": {
+         "id": "805eaf13-f94b-b520-12fc-9fe5bc4e4919",
+         "input": {
+          "value": "y",
+          "type": "string"
+         },
+         "output": {
+          "value": "y",
+          "type": "string"
+         },
+         "store": null,
+         "triggers_replace": null
+        },
+        "sensitive_attributes": [],
+        "identity_schema_version": 0
+       }
+      ]
+     },
+     {
+      "module": "module.m",
+      "mode": "managed",
+      "type": "terraform_data",
+      "name": "b",
+      "provider": "provider[\"terraform.io/builtin/terraform\"]",
+      "instances": [
+       {
+        "schema_version": 0,
+        "attributes": {
+         "id": "3884f7ad-3f1e-4618-863b-2b362f9b7f6f",
+         "input": {
+          "value": "x",
+          "type": "string"
+         },
+         "output": {
+          "value": "x",
+          "type": "string"
+         },
+         "store": null,
+         "triggers_replace": null
+        },
+        "sensitive_attributes": [],
+        "identity_schema_version": 0
+       }
+      ]
+     }
+    ],
+    "check_results": null
+   },
+   "expected": {
+    "errors": [],
+    "changes": {
+     "module.m.terraform_data.a[0]": {
+      "actions": [
+       "delete"
+      ]
+     },
+     "module.m.terraform_data.a[1]": {
+      "actions": [
+       "delete"
+      ]
+     },
+     "module.m.terraform_data.b": {
+      "actions": [
+       "delete"
+      ]
+     },
+     "module.m.terraform_data.b[\"x\"]": {
+      "actions": [
+       "create"
+      ]
+     },
+     "module.m.terraform_data.b[\"y\"]": {
+      "actions": [
+       "create"
+      ]
+     }
+    }
+   }
+  },
+  "trigger_dropped": {
+   "current": "resource \"terraform_data\" \"a\" {\n  triggers_replace = 0\n}\n",
+   "candidate": "resource \"terraform_data\" \"a\" {\n  input = \"x\"\n}\n",
+   "call": "module \"m\" {\n  source = \"./m\"\n}\n",
+   "state": {
+    "version": 4,
+    "terraform_version": "1.17.3",
+    "serial": 1,
+    "lineage": "4f2c9661-d999-afb9-9a03-2bef4d8b1a86",
+    "outputs": {},
+    "resources": [
+     {
+      "module": "module.m",
+      "mode": "managed",
+      "type": "terraform_data",
+      "name": "a",
+      "provider": "provider[\"terraform.io/builtin/terraform\"]",
+      "instances": [
+       {
+        "schema_version": 0,
+        "attributes": {
+         "id": "4127b0eb-c546-2a25-a7fd-c0c19980b56f",
+         "input": null,
+         "output": null,
+         "store": null,
+         "triggers_replace": {
+          "value": 0,
+          "type": "number"
+         }
+        },
+        "sensitive_attributes": [],
+        "identity_schema_version": 0
+       }
+      ]
+     }
+    ],
+    "check_results": null
+   },
+   "expected": {
+    "errors": [],
+    "changes": {
+     "module.m.terraform_data.a": {
+      "actions": [
+       "delete",
+       "create"
+      ]
+     }
+    }
+   }
+  },
+  "whole_and_instance_to_one_place": {
+   "current": "resource \"terraform_data\" \"a\" {\n  input = \"x\"\n}\n",
+   "candidate": "resource \"terraform_data\" \"c\" {\n  input = \"x\"\n}\nmoved {\n  from = terraform_data.d\n  to   = terraform_data.c\n}\nmoved {\n  from = terraform_data.d[0]\n  to   = terraform_data.c[0]\n}\n",
+   "call": "module \"m\" {\n  source = \"./m\"\n}\n",
+   "state": {
+    "version": 4,
+    "terraform_version": "1.17.3",
+    "serial": 1,
+    "lineage": "6ae1430b-8b61-1772-c869-ac82da4e631c",
+    "outputs": {},
+    "resources": [
+     {
+      "module": "module.m",
+      "mode": "managed",
+      "type": "terraform_data",
+      "name": "a",
+      "provider": "provider[\"terraform.io/builtin/terraform\"]",
+      "instances": [
+       {
+        "schema_version": 0,
+        "attributes": {
+         "id": "9bacce35-61c4-4261-fa59-e8596ea44cdb",
+         "input": {
+          "value": "x",
+          "type": "string"
+         },
+         "output": {
+          "value": "x",
+          "type": "string"
+         },
+         "store": null,
+         "triggers_replace": null
+        },
+        "sensitive_attributes": [],
+        "identity_schema_version": 0
+       }
+      ]
+     }
+    ],
+    "check_results": null
+   },
+   "expected": {
+    "errors": [
+     "Cyclic dependency in move statements"
+    ],
+    "changes": {}
+   }
+  },
+  "whole_and_instance_target": {
+   "current": "resource \"terraform_data\" \"a\" {\n  input = \"x\"\n}\n",
+   "candidate": "resource \"terraform_data\" \"c\" {\n  input = \"x\"\n}\nmoved {\n  from = terraform_data.d\n  to   = terraform_data.b\n}\nmoved {\n  from = terraform_data.e[\"x\"]\n  to   = terraform_data.b\n}\n",
+   "call": "module \"m\" {\n  source = \"./m\"\n}\n",
+   "state": {
+    "version": 4,
+    "terraform_version": "1.17.3",
+    "serial": 1,
+    "lineage": "32ab962c-3f95-7271-695d-efac12b6ea70",
+    "outputs": {},
+    "resources": [
+     {
+      "module": "module.m",
+      "mode": "managed",
+      "type": "terraform_data",
+      "name": "a",
+      "provider": "provider[\"terraform.io/builtin/terraform\"]",
+      "instances": [
+       {
+        "schema_version": 0,
+        "attributes": {
+         "id": "4f9dfa2c-7175-8983-342f-6a6e436ad18c",
+         "input": {
+          "value": "x",
+          "type": "string"
+         },
+         "output": {
+          "value": "x",
+          "type": "string"
+         },
+         "store": null,
+         "triggers_replace": null
+        },
+        "sensitive_attributes": [],
+        "identity_schema_version": 0
+       }
+      ]
+     }
+    ],
+    "check_results": null
+   },
+   "expected": {
+    "errors": [],
+    "changes": {
+     "module.m.terraform_data.a": {
+      "actions": [
+       "delete"
+      ]
+     },
+     "module.m.terraform_data.c": {
+      "actions": [
+       "create"
+      ]
+     }
+    }
+   }
+  },
+  "root_move_before_the_bump": {
+   "current": "variable \"zones\" {\n  type    = list(string)\n  default = [\"x\", \"y\"]\n}\nresource \"terraform_data\" \"a\" {\n  count = length(var.zones)\n  input = var.zones[count.index]\n}\n",
+   "candidate": "variable \"zones\" {\n  type    = list(string)\n  default = [\"x\", \"y\"]\n}\nresource \"terraform_data\" \"a\" {\n  count = length(var.zones)\n  input = var.zones[count.index]\n}\n",
+   "call": "module \"m\" {\n  source = \"./m\"\n}\nmoved {\n  from = module.m.terraform_data.a[0]\n  to   = module.m.terraform_data.a[\"x\"]\n}\n",
+   "state": {
+    "version": 4,
+    "terraform_version": "1.17.3",
+    "serial": 3,
+    "lineage": "a72dfdc4-0f6c-7da1-c4be-72ae8bd33cfd",
+    "outputs": {},
+    "resources": [
+     {
+      "module": "module.m",
+      "mode": "managed",
+      "type": "terraform_data",
+      "name": "a",
+      "provider": "provider[\"terraform.io/builtin/terraform\"]",
+      "instances": [
+       {
+        "index_key": 0,
+        "schema_version": 0,
+        "attributes": {
+         "id": "390ad451-2d75-e336-267d-e1906779429c",
+         "input": {
+          "value": "x",
+          "type": "string"
+         },
+         "output": {
+          "value": "x",
+          "type": "string"
+         },
+         "store": null,
+         "triggers_replace": null
+        },
+        "sensitive_attributes": [],
+        "identity_schema_version": 0
+       },
+       {
+        "index_key": 1,
+        "schema_version": 0,
+        "attributes": {
+         "id": "b498ade7-a0f2-c81a-9e65-c39f300e02e3",
+         "input": {
+          "value": "y",
+          "type": "string"
+         },
+         "output": {
+          "value": "y",
+          "type": "string"
+         },
+         "store": null,
+         "triggers_replace": null
+        },
+        "sensitive_attributes": [],
+        "identity_schema_version": 0
+       }
+      ]
+     }
+    ],
+    "check_results": null
+   },
+   "expected": {
+    "errors": [
+     "Moved object still exists"
+    ],
+    "changes": {}
+   }
+  },
+  "forced_by_attribute": {
+   "current": "resource \"terraform_data\" \"a\" {\n  triggers_replace = \"v1\"\n}\n",
+   "candidate": "resource \"terraform_data\" \"a\" {\n  triggers_replace = \"v2\"\n}\n",
+   "call": "module \"m\" {\n  source = \"./m\"\n}\n",
+   "state": {
+    "version": 4,
+    "terraform_version": "1.17.3",
+    "serial": 1,
+    "lineage": "2d7d86c5-99e6-923c-c4ec-de88d566e53b",
+    "outputs": {},
+    "resources": [
+     {
+      "module": "module.m",
+      "mode": "managed",
+      "type": "terraform_data",
+      "name": "a",
+      "provider": "provider[\"terraform.io/builtin/terraform\"]",
+      "instances": [
+       {
+        "schema_version": 0,
+        "attributes": {
+         "id": "54cfef6a-8066-aded-01d3-ff0074c9fcf8",
+         "input": null,
+         "output": null,
+         "store": null,
+         "triggers_replace": {
+          "value": "v1",
+          "type": "string"
+         }
+        },
+        "sensitive_attributes": [],
+        "identity_schema_version": 0
+       }
+      ]
+     }
+    ],
+    "check_results": null
+   },
+   "expected": {
+    "errors": [],
+    "changes": {
+     "module.m.terraform_data.a": {
+      "actions": [
+       "delete",
+       "create"
+      ]
+     }
+    }
+   }
+  },
+  "moved_and_forced": {
+   "current": "resource \"terraform_data\" \"a\" {\n  triggers_replace = \"v1\"\n}\n",
+   "candidate": "resource \"terraform_data\" \"b\" {\n  triggers_replace = \"v2\"\n}\nmoved {\n  from = terraform_data.a\n  to   = terraform_data.b\n}\n",
+   "call": "module \"m\" {\n  source = \"./m\"\n}\n",
+   "state": {
+    "version": 4,
+    "terraform_version": "1.17.3",
+    "serial": 1,
+    "lineage": "8bb8d017-f696-fafc-8b3e-9fef74cc48e2",
+    "outputs": {},
+    "resources": [
+     {
+      "module": "module.m",
+      "mode": "managed",
+      "type": "terraform_data",
+      "name": "a",
+      "provider": "provider[\"terraform.io/builtin/terraform\"]",
+      "instances": [
+       {
+        "schema_version": 0,
+        "attributes": {
+         "id": "5b76be5e-b839-0493-27f4-f7990241c02e",
+         "input": null,
+         "output": null,
+         "store": null,
+         "triggers_replace": {
+          "value": "v1",
+          "type": "string"
+         }
+        },
+        "sensitive_attributes": [],
+        "identity_schema_version": 0
+       }
+      ]
+     }
+    ],
+    "check_results": null
+   },
+   "expected": {
+    "errors": [],
+    "changes": {
+     "module.m.terraform_data.b": {
+      "actions": [
+       "delete",
+       "create"
+      ],
+      "was": "module.m.terraform_data.a"
+     }
+    }
+   }
+  },
+  "update_in_place": {
+   "current": "resource \"terraform_data\" \"a\" {\n  input = \"x\"\n}\n",
+   "candidate": "resource \"terraform_data\" \"a\" {\n  input = \"z\"\n}\n",
+   "call": "module \"m\" {\n  source = \"./m\"\n}\n",
+   "state": {
+    "version": 4,
+    "terraform_version": "1.17.3",
+    "serial": 1,
+    "lineage": "f19da2e3-c4b2-cc6f-cad6-c42930ce218c",
+    "outputs": {},
+    "resources": [
+     {
+      "module": "module.m",
+      "mode": "managed",
+      "type": "terraform_data",
+      "name": "a",
+      "provider": "provider[\"terraform.io/builtin/terraform\"]",
+      "instances": [
+       {
+        "schema_version": 0,
+        "attributes": {
+         "id": "5f279681-ee19-0c51-95cf-fdd49166338d",
+         "input": {
+          "value": "x",
+          "type": "string"
+         },
+         "output": {
+          "value": "x",
+          "type": "string"
+         },
+         "store": null,
+         "triggers_replace": null
+        },
+        "sensitive_attributes": [],
+        "identity_schema_version": 0
+       }
+      ]
+     }
+    ],
+    "check_results": null
+   },
+   "expected": {
+    "errors": [],
+    "changes": {
+     "module.m.terraform_data.a": {
+      "actions": [
+       "update"
+      ]
+     }
+    }
+   }
+  },
+  "replacement_spreads": {
+   "current": "resource \"terraform_data\" \"a\" {\n  triggers_replace = \"v1\"\n}\nresource \"terraform_data\" \"b\" {\n  triggers_replace = terraform_data.a.id\n}\n",
+   "candidate": "resource \"terraform_data\" \"a\" {\n  triggers_replace = \"v2\"\n}\nresource \"terraform_data\" \"b\" {\n  triggers_replace = terraform_data.a.id\n}\n",
+   "call": "module \"m\" {\n  source = \"./m\"\n}\n",
+   "state": {
+    "version": 4,
+    "terraform_version": "1.17.3",
+    "serial": 3,
+    "lineage": "74593c64-a76a-b375-f2e7-204be6e36113",
+    "outputs": {},
+    "resources": [
+     {
+      "module": "module.m",
+      "mode": "managed",
+      "type": "terraform_data",
+      "name": "a",
+      "provider": "provider[\"terraform.io/builtin/terraform\"]",
+      "instances": [
+       {
+        "schema_version": 0,
+        "attributes": {
+         "id": "9e8b75b8-246d-3815-b15d-4f49fc0ca576",
+         "input": null,
+         "output": null,
+         "store": null,
+         "triggers_replace": {
+          "value": "v1",
+          "type": "string"
+         }
+        },
+        "sensitive_attributes": [],
+        "identity_schema_version": 0
+       }
+      ]
+     },
+     {
+      "module": "module.m",
+      "mode": "managed",
+      "type": "terraform_data",
+      "name": "b",
+      "provider": "provider[\"terraform.io/builtin/terraform\"]",
+      "instances": [
+       {
+        "schema_version": 0,
+        "attributes": {
+         "id": "5bf67f9f-3b24-f66d-dc47-5095ff6278ec",
+         "input": null,
+         "output": null,
+         "store": null,
+         "triggers_replace": {
+          "value": "9e8b75b8-246d-3815-b15d-4f49fc0ca576",
+          "type": "string"
+         }
+        },
+        "sensitive_attributes": [],
+        "identity_schema_version": 0,
+        "dependencies": [
+         "module.m.terraform_data.a"
+        ]
+       }
+      ]
+     }
+    ],
+    "check_results": null
+   },
+   "expected": {
+    "errors": [],
+    "changes": {
+     "module.m.terraform_data.a": {
+      "actions": [
+       "delete",
+       "create"
+      ]
+     },
+     "module.m.terraform_data.b": {
+      "actions": [
+       "delete",
+       "create"
+      ]
+     }
+    }
+   }
+  },
+  "update_spreads": {
+   "current": "resource \"terraform_data\" \"a\" {\n  input = \"x\"\n}\nresource \"terraform_data\" \"b\" {\n  input = terraform_data.a.output\n}\n",
+   "candidate": "resource \"terraform_data\" \"a\" {\n  input = \"z\"\n}\nresource \"terraform_data\" \"b\" {\n  input = terraform_data.a.output\n}\n",
+   "call": "module \"m\" {\n  source = \"./m\"\n}\n",
+   "state": {
+    "version": 4,
+    "terraform_version": "1.17.3",
+    "serial": 3,
+    "lineage": "0613c7bb-336e-9238-8942-296565ad7c57",
+    "outputs": {},
+    "resources": [
+     {
+      "module": "module.m",
+      "mode": "managed",
+      "type": "terraform_data",
+      "name": "a",
+      "provider": "provider[\"terraform.io/builtin/terraform\"]",
+      "instances": [
+       {
+        "schema_version": 0,
+        "attributes": {
+         "id": "e1654e8a-a7f8-67e9-ef03-4f83c4caa1b5",
+         "input": {
+          "value": "x",
+          "type": "string"
+         },
+         "output": {
+          "value": "x",
+          "type": "string"
+         },
+         "store": null,
+         "triggers_replace": null
+        },
+        "sensitive_attributes": [],
+        "identity_schema_version": 0
+       }
+      ]
+     },
+     {
+      "module": "module.m",
+      "mode": "managed",
+      "type": "terraform_data",
+      "name": "b",
+      "provider": "provider[\"terraform.io/builtin/terraform\"]",
+      "instances": [
+       {
+        "schema_version": 0,
+        "attributes": {
+         "id": "d452cecc-fd52-ad1b-0e8a-1350121f3fdb",
+         "input": {
+          "value": "x",
+          "type": "string"
+         },
+         "output": {
+          "value": "x",
+          "type": "string"
+         },
+         "store": null,
+         "triggers_replace": null
+        },
+        "sensitive_attributes": [],
+        "identity_schema_version": 0,
+        "dependencies": [
+         "module.m.terraform_data.a"
+        ]
+       }
+      ]
+     }
+    ],
+    "check_results": null
+   },
+   "expected": {
+    "errors": [],
+    "changes": {
+     "module.m.terraform_data.a": {
+      "actions": [
+       "update"
+      ]
+     },
+     "module.m.terraform_data.b": {
+      "actions": [
+       "update"
+      ]
+     }
+    }
+   }
+  },
+  "prevent_destroy_replace": {
+   "current": "resource \"terraform_data\" \"a\" {\n  triggers_replace = \"x\"\n  lifecycle {\n    prevent_destroy = true\n  }\n}\n",
+   "candidate": "resource \"terraform_data\" \"a\" {\n  triggers_replace = \"z\"\n  lifecycle {\n    prevent_destroy = true\n  }\n}\n",
+   "call": "module \"m\" {\n  source = \"./m\"\n}\n",
+   "state": {
+    "version": 4,
+    "terraform_version": "1.17.3",
+    "serial": 1,
+    "lineage": "bd7c3d45-3f5c-2ddb-f216-352ce1e1508f",
+    "outputs": {},
+    "resources": [
+     {
+      "module": "module.m",
+      "mode": "managed",
+      "type": "terraform_data",
+      "name": "a",
+      "provider": "provider[\"terraform.io/builtin/terraform\"]",
+      "instances": [
+       {
+        "schema_version": 0,
+        "attributes": {
+         "id": "35b3d048-3574-efac-5dcb-4ff4207eb4d3",
+         "input": null,
+         "output": null,
+         "store": null,
+         "triggers_replace": {
+          "value": "x",
+          "type": "string"
+         }
+        },
+        "sensitive_attributes": [],
+        "identity_schema_version": 0
+       }
+      ]
+     }
+    ],
+    "check_results": null
+   },
+   "expected": {
+    "errors": [
+     "Instance cannot be destroyed"
+    ],
+    "changes": {}
+   }
+  },
+  "prevent_destroy_gone_with_block": {
+   "current": "resource \"terraform_data\" \"a\" {\n  input = \"x\"\n  lifecycle {\n    prevent_destroy = true\n  }\n}\n",
+   "candidate": "resource \"terraform_data\" \"c\" {\n  input = \"x\"\n}\n",
+   "call": "module \"m\" {\n  source = \"./m\"\n}\n",
+   "state": {
+    "version": 4,
+    "terraform_version": "1.17.3",
+    "serial": 1,
+    "lineage": "4094e6ef-4332-3b8d-4515-1e893ce1366e",
+    "outputs": {},
+    "resources": [
+     {
+      "module": "module.m",
+      "mode": "managed",
+      "type": "terraform_data",
+      "name": "a",
+      "provider": "provider[\"terraform.io/builtin/terraform\"]",
+      "instances": [
+       {
+        "schema_version": 0,
+        "attributes": {
+         "id": "23780fb3-7efd-15f5-57d9-fc9e3d7d0234",
+         "input": {
+          "value": "x",
+          "type": "string"
+         },
+         "output": {
+          "value": "x",
+          "type": "string"
+         },
+         "store": null,
+         "triggers_replace": null
+        },
+        "sensitive_attributes": [],
+        "identity_schema_version": 0
+       }
+      ]
+     }
+    ],
+    "check_results": null
+   },
+   "expected": {
+    "errors": [],
+    "changes": {
+     "module.m.terraform_data.a": {
+      "actions": [
+       "delete"
+      ]
+     },
+     "module.m.terraform_data.c": {
+      "actions": [
+       "create"
+      ]
+     }
+    }
+   }
+  },
+  "prevent_destroy_index": {
+   "current": "variable \"zones\" {\n  type    = list(string)\n  default = [\"x\", \"y\"]\n}\nresource \"terraform_data\" \"a\" {\n  count = length(var.zones)\n  input = var.zones[count.index]\n  lifecycle {\n    prevent_destroy = true\n  }\n}\n",
+   "candidate": "variable \"zones\" {\n  type    = list(string)\n  default = [\"x\"]\n}\nresource \"terraform_data\" \"a\" {\n  count = length(var.zones)\n  input = var.zones[count.index]\n  lifecycle {\n    prevent_destroy = true\n  }\n}\n",
+   "call": "module \"m\" {\n  source = \"./m\"\n}\n",
+   "state": {
+    "version": 4,
+    "terraform_version": "1.17.3",
+    "serial": 3,
+    "lineage": "053a4eeb-d396-211e-327e-62bf30e5b263",
+    "outputs": {},
+    "resources": [
+     {
+      "module": "module.m",
+      "mode": "managed",
+      "type": "terraform_data",
+      "name": "a",
+      "provider": "provider[\"terraform.io/builtin/terraform\"]",
+      "instances": [
+       {
+        "index_key": 0,
+        "schema_version": 0,
+        "attributes": {
+         "id": "9fd41bc6-99b6-3656-be54-4c8493cf5d8b",
+         "input": {
+          "value": "x",
+          "type": "string"
+         },
+         "output": {
+          "value": "x",
+          "type": "string"
+         },
+         "store": null,
+         "triggers_replace": null
+        },
+        "sensitive_attributes": [],
+        "identity_schema_version": 0
+       },
+       {
+        "index_key": 1,
+        "schema_version": 0,
+        "attributes": {
+         "id": "d6754f3f-d9c5-6598-57e7-581848cf24a2",
+         "input": {
+          "value": "y",
+          "type": "string"
+         },
+         "output": {
+          "value": "y",
+          "type": "string"
+         },
+         "store": null,
+         "triggers_replace": null
+        },
+        "sensitive_attributes": [],
+        "identity_schema_version": 0
+       }
+      ]
+     }
+    ],
+    "check_results": null
+   },
+   "expected": {
+    "errors": [
+     "Instance cannot be destroyed"
+    ],
+    "changes": {}
+   }
+  },
+  "ignore_changes": {
+   "current": "resource \"terraform_data\" \"a\" {\n  triggers_replace = \"v1\"\n  lifecycle {\n    ignore_changes = [triggers_replace]\n  }\n}\n",
+   "candidate": "resource \"terraform_data\" \"a\" {\n  triggers_replace = \"v2\"\n  lifecycle {\n    ignore_changes = [triggers_replace]\n  }\n}\n",
+   "call": "module \"m\" {\n  source = \"./m\"\n}\n",
+   "state": {
+    "version": 4,
+    "terraform_version": "1.17.3",
+    "serial": 1,
+    "lineage": "5d7aac95-7854-b71d-d03b-05aa1b000b5f",
+    "outputs": {},
+    "resources": [
+     {
+      "module": "module.m",
+      "mode": "managed",
+      "type": "terraform_data",
+      "name": "a",
+      "provider": "provider[\"terraform.io/builtin/terraform\"]",
+      "instances": [
+       {
+        "schema_version": 0,
+        "attributes": {
+         "id": "c1ed2f5a-a8ce-9dc7-296c-7f945f505db7",
+         "input": null,
+         "output": null,
+         "store": null,
+         "triggers_replace": {
+          "value": "v1",
+          "type": "string"
+         }
+        },
+        "sensitive_attributes": [],
+        "identity_schema_version": 0
+       }
+      ]
+     }
+    ],
+    "check_results": null
+   },
+   "expected": {
+    "errors": [],
+    "changes": {
+     "module.m.terraform_data.a": {
+      "actions": [
+       "no-op"
+      ]
+     }
+    }
+   }
+  },
+  "input_removed": {
+   "current": "variable \"size\" {\n  type = number\n}\nresource \"terraform_data\" \"a\" {\n  input = \"x\"\n}\n",
+   "candidate": "resource \"terraform_data\" \"a\" {\n  input = \"x\"\n}\n",
+   "call": "module \"m\" {\n  source = \"./m\"\n  size   = 5\n}\n",
+   "state": {
+    "version": 4,
+    "terraform_version": "1.17.3",
+    "serial": 1,
+    "lineage": "140a326c-31b5-2f3b-dc6e-dacb78d43689",
+    "outputs": {},
+    "resources": [
+     {
+      "module": "module.m",
+      "mode": "managed",
+      "type": "terraform_data",
+      "name": "a",
+      "provider": "provider[\"terraform.io/builtin/terraform\"]",
+      "instances": [
+       {
+        "schema_version": 0,
+        "attributes": {
+         "id": "786743f0-65a3-86c4-625e-8f56560b6446",
+         "input": {
+          "value": "x",
+          "type": "string"
+         },
+         "output": {
+          "value": "x",
+          "type": "string"
+         },
+         "store": null,
+         "triggers_replace": null
+        },
+        "sensitive_attributes": [],
+        "identity_schema_version": 0
+       }
+      ]
+     }
+    ],
+    "check_results": null
+   },
+   "expected": {
+    "errors": [
+     "Unsupported argument"
+    ],
+    "changes": {}
+   }
+  },
+  "input_required": {
+   "current": "resource \"terraform_data\" \"a\" {\n  input = \"x\"\n}\n",
+   "candidate": "variable \"size\" {\n  type = number\n}\nresource \"terraform_data\" \"a\" {\n  input = \"x\"\n}\n",
+   "call": "module \"m\" {\n  source = \"./m\"\n}\n",
+   "state": {
+    "version": 4,
+    "terraform_version": "1.17.3",
+    "serial": 1,
+    "lineage": "19e08506-b6b1-1dd9-586f-87dc0244d513",
+    "outputs": {},
+    "resources": [
+     {
+      "module": "module.m",
+      "mode": "managed",
+      "type": "terraform_data",
+      "name": "a",
+      "provider": "provider[\"terraform.io/builtin/terraform\"]",
+      "instances": [
+       {
+        "schema_version": 0,
+        "attributes": {
+         "id": "bf3bc147-0c29-d4f5-fadd-901eb8c6c62e",
+         "input": {
+          "value": "x",
+          "type": "string"
+         },
+         "output": {
+          "value": "x",
+          "type": "string"
+         },
+         "store": null,
+         "triggers_replace": null
+        },
+        "sensitive_attributes": [],
+        "identity_schema_version": 0
+       }
+      ]
+     }
+    ],
+    "check_results": null
+   },
+   "expected": {
+    "errors": [
+     "Missing required argument"
+    ],
+    "changes": {}
+   }
+  },
+  "input_rejected": {
+   "current": "variable \"size\" {\n  type = number\n}\nresource \"terraform_data\" \"a\" {\n  input = \"x\"\n}\n",
+   "candidate": "variable \"size\" {\n  type = number\n  validation {\n    condition     = var.size >= 10\n    error_message = \"Too small.\"\n  }\n}\nresource \"terraform_data\" \"a\" {\n  input = \"x\"\n}\n",
+   "call": "module \"m\" {\n  source = \"./m\"\n  size   = 5\n}\n",
+   "state": {
+    "version": 4,
+    "terraform_version": "1.17.3",
+    "serial": 1,
+    "lineage": "0c7636d2-044d-14c4-06e1-04529d8619fb",
+    "outputs": {},
+    "resources": [
+     {
+      "module": "module.m",
+      "mode": "managed",
+      "type": "terraform_data",
+      "name": "a",
+      "provider": "provider[\"terraform.io/builtin/terraform\"]",
+      "instances": [
+       {
+        "schema_version": 0,
+        "attributes": {
+         "id": "872e65dc-92fa-ac20-984a-d2a385983cd8",
+         "input": {
+          "value": "x",
+          "type": "string"
+         },
+         "output": {
+          "value": "x",
+          "type": "string"
+         },
+         "store": null,
+         "triggers_replace": null
+        },
+        "sensitive_attributes": [],
+        "identity_schema_version": 0
+       }
+      ]
+     }
+    ],
+    "check_results": null
+   },
+   "expected": {
+    "errors": [
+     "Invalid value for variable"
+    ],
+    "changes": {}
+   }
+  },
+  "input_wrong_type": {
+   "current": "variable \"size\" {\n  type = number\n}\nresource \"terraform_data\" \"a\" {\n  input = \"x\"\n}\n",
+   "candidate": "variable \"size\" {\n  type = list(string)\n}\nresource \"terraform_data\" \"a\" {\n  input = \"x\"\n}\n",
+   "call": "module \"m\" {\n  source = \"./m\"\n  size   = 5\n}\n",
+   "state": {
+    "version": 4,
+    "terraform_version": "1.17.3",
+    "serial": 1,
+    "lineage": "7d2bc88b-1d75-e980-d307-ccabcfd3b4fc",
+    "outputs": {},
+    "resources": [
+     {
+      "module": "module.m",
+      "mode": "managed",
+      "type": "terraform_data",
+      "name": "a",
+      "provider": "provider[\"terraform.io/builtin/terraform\"]",
+      "instances": [
+       {
+        "schema_version": 0,
+        "attributes": {
+         "id": "2cab404f-2d1f-924c-b26f-11f0a8d52e14",
+         "input": {
+          "value": "x",
+          "type": "string"
+         },
+         "output": {
+          "value": "x",
+          "type": "string"
+         },
+         "store": null,
+         "triggers_replace": null
+        },
+        "sensitive_attributes": [],
+        "identity_schema_version": 0
+       }
+      ]
+     }
+    ],
+    "check_results": null
+   },
+   "expected": {
+    "errors": [
+     "Invalid value for input variable"
+    ],
+    "changes": {}
+   }
+  },
+  "output_removed": {
+   "current": "resource \"terraform_data\" \"a\" {\n  input = \"x\"\n}\noutput \"o\" {\n  value = 1\n}\n",
+   "candidate": "resource \"terraform_data\" \"a\" {\n  input = \"x\"\n}\n",
+   "call": "module \"m\" {\n  source = \"./m\"\n}\noutput \"x\" {\n  value = module.m.o\n}\n",
+   "state": {
+    "version": 4,
+    "terraform_version": "1.17.3",
+    "serial": 1,
+    "lineage": "0383e421-3d91-ccb1-dbeb-d99376d5e42e",
+    "outputs": {
+     "x": {
+      "value": 1,
+      "type": "number"
+     }
+    },
+    "resources": [
+     {
+      "module": "module.m",
+      "mode": "managed",
+      "type": "terraform_data",
+      "name": "a",
+      "provider": "provider[\"terraform.io/builtin/terraform\"]",
+      "instances": [
+       {
+        "schema_version": 0,
+        "attributes": {
+         "id": "3ddba807-96a5-52d0-af44-f35a6b23c57c",
+         "input": {
+          "value": "x",
+          "type": "string"
+         },
+         "output": {
+          "value": "x",
+          "type": "string"
+         },
+         "store": null,
+         "triggers_replace": null
+        },
+        "sensitive_attributes": [],
+        "identity_schema_version": 0
+       }
+      ]
+     }
+    ],
+    "check_results": null
+   },
+   "expected": {
+    "errors": [
+     "Unsupported attribute"
+    ],
+    "changes": {}
+   }
+  },
+  "removed_forget": {
+   "current": "resource \"terraform_data\" \"a\" {\n  input = \"x\"\n}\n",
+   "candidate": "removed {\n  from = terraform_data.a\n  lifecycle {\n    destroy = false\n  }\n}\n",
+   "call": "module \"m\" {\n  source = \"./m\"\n}\n",
+   "state": {
+    "version": 4,
+    "terraform_version": "1.17.3",
+    "serial": 1,
+    "lineage": "e0efe113-b1be-1f47-0287-dc37c5e3d8af",
+    "outputs": {},
+    "resources": [
+     {
+      "module": "module.m",
+      "mode": "managed",
+      "type": "terraform_data",
+      "name": "a",
+      "provider": "provider[\"terraform.io/builtin/terraform\"]",
+      "instances": [
+       {
+        "schema_version": 0,
+        "attributes": {
+         "id": "ef0aabe9-b7e7-73ec-d44d-58199f686d58",
+         "input": {
+          "value": "x",
+          "type": "string"
+         },
+         "output": {
+          "value": "x",
+          "type": "string"
+         },
+         "store": null,
+         "triggers_replace": null
+        },
+        "sensitive_attributes": [],
+        "identity_schema_version": 0
+       }
+      ]
+     }
+    ],
+    "check_results": null
+   },
+   "expected": {
+    "errors": [],
+    "changes": {
+     "module.m.terraform_data.a": {
+      "actions": [
+       "forget"
+      ]
+     }
+    }
+   }
+  },
+  "removed_destroy": {
+   "current": "resource \"terraform_data\" \"a\" {\n  input = \"x\"\n}\n",
+   "candidate": "removed {\n  from = terraform_data.a\n  lifecycle {\n    destroy = true\n  }\n}\n",
+   "call": "module \"m\" {\n  source = \"./m\"\n}\n",
+   "state": {
+    "version": 4,
+    "terraform_version": "1.17.3",
+    "serial": 1,
+    "lineage": "e2bf6b2a-169a-cce3-3cab-4f4ff4a4a142",
+    "outputs": {},
+    "resources": [
+     {
+      "module": "module.m",
+      "mode": "managed",
+      "type": "terraform_data",
+      "name": "a",
+      "provider": "provider[\"terraform.io/builtin/terraform\"]",
+      "instances": [
+       {
+        "schema_version": 0,
+        "attributes": {
+         "id": "5e82cd45-579b-75c8-e7eb-8e044f102fe4",
+         "input": {
+          "value": "x",
+          "type": "string"
+         },
+         "output": {
+          "value": "x",
+          "type": "string"
+         },
+         "store": null,
+         "triggers_replace": null
+        },
+        "sensitive_attributes": [],
+        "identity_schema_version": 0
+       }
+      ]
+     }
+    ],
+    "check_results": null
+   },
+   "expected": {
+    "errors": [],
+    "changes": {
+     "module.m.terraform_data.a": {
+      "actions": [
+       "delete"
+      ]
+     }
+    }
+   }
+  },
+  "removed_still_declared": {
+   "current": "resource \"terraform_data\" \"a\" {\n  input = \"x\"\n}\n",
+   "candidate": "resource \"terraform_data\" \"a\" {\n  input = \"x\"\n}\nremoved {\n  from = terraform_data.a\n  lifecycle {\n    destroy = false\n  }\n}\n",
+   "call": "module \"m\" {\n  source = \"./m\"\n}\n",
+   "state": {
+    "version": 4,
+    "terraform_version": "1.17.3",
+    "serial": 1,
+    "lineage": "eeeb68ee-8383-184c-3fd9-10180db925fd",
+    "outputs": {},
+    "resources": [
+     {
+      "module": "module.m",
+      "mode": "managed",
+      "type": "terraform_data",
+      "name": "a",
+      "provider": "provider[\"terraform.io/builtin/terraform\"]",
+      "instances": [
+       {
+        "schema_version": 0,
+        "attributes": {
+         "id": "3b43e182-31c4-720a-362a-7ea2545831d1",
+         "input": {
+          "value": "x",
+          "type": "string"
+         },
+         "output": {
+          "value": "x",
+          "type": "string"
+         },
+         "store": null,
+         "triggers_replace": null
+        },
+        "sensitive_attributes": [],
+        "identity_schema_version": 0
+       }
+      ]
+     }
+    ],
+    "check_results": null
+   },
+   "expected": {
+    "errors": [
+     "Removed resource still exists"
+    ],
+    "changes": {}
+   }
+  },
+  "for_each_needs_a_set": {
+   "current": "variable \"zones\" {\n  type    = list(string)\n  default = [\"x\", \"y\"]\n}\nresource \"terraform_data\" \"a\" {\n  count = length(var.zones)\n  input = var.zones[count.index]\n}\n",
+   "candidate": "variable \"zones\" {\n  type    = list(string)\n  default = [\"x\", \"y\"]\n}\nresource \"terraform_data\" \"a\" {\n  for_each = var.zones\n  input    = each.key\n}\n",
+   "call": "module \"m\" {\n  source = \"./m\"\n}\n",
+   "state": {
+    "version": 4,
+    "terraform_version": "1.17.3",
+    "serial": 3,
+    "lineage": "be077d4d-fbf9-aa1c-e9c3-a419a99a150e",
+    "outputs": {},
+    "resources": [
+     {
+      "module": "module.m",
+      "mode": "managed",
+      "type": "terraform_data",
+      "name": "a",
+      "provider": "provider[\"terraform.io/builtin/terraform\"]",
+      "instances": [
+       {
+        "index_key": 0,
+        "schema_version": 0,
+        "attributes": {
+         "id": "98a24340-061f-07f7-0bb0-f6e1d77b94b5",
+         "input": {
+          "value": "x",
+          "type": "string"
+         },
+         "output": {
+          "value": "x",
+          "type": "string"
+         },
+         "store": null,
+         "triggers_replace": null
+        },
+        "sensitive_attributes": [],
+        "identity_schema_version": 0
+       },
+       {
+        "index_key": 1,
+        "schema_version": 0,
+        "attributes": {
+         "id": "f53e94e1-93ea-34a4-a1e5-50da95401ae9",
+         "input": {
+          "value": "y",
+          "type": "string"
+         },
+         "output": {
+          "value": "y",
+          "type": "string"
+         },
+         "store": null,
+         "triggers_replace": null
+        },
+        "sensitive_attributes": [],
+        "identity_schema_version": 0
+       }
+      ]
+     }
+    ],
+    "check_results": null
+   },
+   "expected": {
+    "errors": [
+     "Invalid for_each argument"
+    ],
+    "changes": {}
+   }
+  },
+  "expressions": {
+   "current": "variable \"sets\" {\n  type    = map(object({ zone = string, size = optional(number, 20) }))\n  default = { one = { zone = \"a\" }, two = { zone = \"b\", size = 40 } }\n}\nlocals {\n  big  = { for k, v in var.sets : k => v if v.size > 30 }\n  name = join(\"-\", [\"p\", lower(\"ROD\")])\n}\nresource \"terraform_data\" \"a\" {\n  for_each         = var.sets\n  input            = format(\"%s/%s/%d\", local.name, each.value.zone, each.value.size)\n  triggers_replace = contains(keys(local.big), each.key) ? \"big\" : \"small\"\n}\n",
+   "candidate": "variable \"sets\" {\n  type    = map(object({ zone = string, size = optional(number, 20) }))\n  default = { one = { zone = \"a\" }, two = { zone = \"b\", size = 40 } }\n}\nlocals {\n  big  = { for k, v in var.sets : k => v if v.size > 10 }\n  name = join(\"-\", [\"p\", lower(\"rod\")])\n}\nresource \"terraform_data\" \"a\" {\n  for_each         = var.sets\n  input            = format(\"%s/%s/%d\", local.name, each.value.zone, each.value.size)\n  triggers_replace = contains(keys(local.big), each.key) ? \"big\" : \"small\"\n}\n",
+   "call": "module \"m\" {\n  source = \"./m\"\n}\n",
+   "state": {
+    "version": 4,
+    "terraform_version": "1.17.3",
+    "serial": 3,
+    "lineage": "dfa49bb0-5fd3-0d3e-5513-06b25af838f1",
+    "outputs": {},
+    "resources": [
+     {
+      "module": "module.m",
+      "mode": "managed",
+      "type": "terraform_data",
+      "name": "a",
+      "provider": "provider[\"terraform.io/builtin/terraform\"]",
+      "instances": [
+       {
+        "index_key": "one",
+        "schema_version": 0,
+        "attributes": {
+         "id": "b4894385-2930-f280-a4f9-af920ea16d27",
+         "input": {
+          "value": "p-rod/a/20",
+          "type": "string"
+         },
+         "output": {
+          "value": "p-rod/a/20",
+          "type": "string"
+         },
+         "store": null,
+         "triggers_replace": {
+          "value": "small",
+          "type": "string"
+         }
+        },
+        "sensitive_attributes": [],
+        "identity_schema_version": 0
+       },
+       {
+        "index_key": "two",
+        "schema_version": 0,
+        "attributes": {
+         "id": "e7b05d49-ae9b-99d6-7541-56c39e3db958",
+         "input": {
+          "value": "p-rod/b/40",
+          "type": "string"
+         },
+         "output": {
+          "value": "p-rod/b/40",
+          "type": "string"
+         },
+         "store": null,
+         "triggers_replace": {
+          "value": "big",
+          "type": "string"
+         }
+        },
+        "sensitive_attributes": [],
+        "identity_schema_version": 0
+       }
+      ]
+     }
+    ],
+    "check_results": null
+   },
+   "expected": {
+    "errors": [],
+    "changes": {
+     "module.m.terraform_data.a[\"one\"]": {
+      "actions": [
+       "delete",
+       "create"
+      ]
+     },
+     "module.m.terraform_data.a[\"two\"]": {
+      "actions": [
+       "no-op"
+      ]
+     }
+    }
+   }
+  },
+  "expression_default_changes": {
+   "current": "variable \"sets\" {\n  type    = map(object({ zone = string, size = optional(number, 20) }))\n  default = { one = { zone = \"a\" }, two = { zone = \"b\", size = 40 } }\n}\nlocals {\n  big  = { for k, v in var.sets : k => v if v.size > 30 }\n  name = join(\"-\", [\"p\", lower(\"ROD\")])\n}\nresource \"terraform_data\" \"a\" {\n  for_each         = var.sets\n  input            = format(\"%s/%s/%d\", local.name, each.value.zone, each.value.size)\n  triggers_replace = contains(keys(local.big), each.key) ? \"big\" : \"small\"\n}\n",
+   "candidate": "variable \"sets\" {\n  type    = map(object({ zone = string, size = optional(number, 25) }))\n  default = { one = { zone = \"a\" }, two = { zone = \"b\", size = 40 } }\n}\nlocals {\n  big  = { for k, v in var.sets : k => v if v.size > 30 }\n  name = join(\"-\", [\"p\", lower(\"ROD\")])\n}\nresource \"terraform_data\" \"a\" {\n  for_each         = var.sets\n  input            = format(\"%s/%s/%d\", local.name, each.value.zone, each.value.size)\n  triggers_replace = contains(keys(local.big), each.key) ? \"big\" : \"small\"\n}\n",
+   "call": "module \"m\" {\n  source = \"./m\"\n}\n",
+   "state": {
+    "version": 4,
+    "terraform_version": "1.17.3",
+    "serial": 3,
+    "lineage": "d229289f-93f6-8c1e-04da-413a8980b495",
+    "outputs": {},
+    "resources": [
+     {
+      "module": "module.m",
+      "mode": "managed",
+      "type": "terraform_data",
+      "name": "a",
+      "provider": "provider[\"terraform.io/builtin/terraform\"]",
+      "instances": [
+       {
+        "index_key": "one",
+        "schema_version": 0,
+        "attributes": {
+         "id": "c4d84064-6888-c2d9-ebc0-6e9c79aefe7f",
+         "input": {
+          "value": "p-rod/a/20",
+          "type": "string"
+         },
+         "output": {
+          "value": "p-rod/a/20",
+          "type": "string"
+         },
+         "store": null,
+         "triggers_replace": {
+          "value": "small",
+          "type": "string"
+         }
+        },
+        "sensitive_attributes": [],
+        "identity_schema_version": 0
+       },
+       {
+        "index_key": "two",
+        "schema_version": 0,
+        "attributes": {
+         "id": "303943db-2a49-b268-4859-03d465c99ecf",
+         "input": {
+          "value": "p-rod/b/40",
+          "type": "string"
+         },
+         "output": {
+          "value": "p-rod/b/40",
+          "type": "string"
+         },
+         "store": null,
+         "triggers_replace": {
+          "value": "big",
+          "type": "string"
+         }
+        },
+        "sensitive_attributes": [],
+        "identity_schema_version": 0
+       }
+      ]
+     }
+    ],
+    "check_results": null
+   },
+   "expected": {
+    "errors": [],
+    "changes": {
+     "module.m.terraform_data.a[\"one\"]": {
+      "actions": [
+       "update"
+      ]
+     },
+     "module.m.terraform_data.a[\"two\"]": {
+      "actions": [
+       "no-op"
+      ]
+     }
+    }
+   }
+  }
+ }
+}
