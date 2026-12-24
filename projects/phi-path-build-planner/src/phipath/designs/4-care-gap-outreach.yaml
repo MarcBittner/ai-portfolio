@@ -1,0 +1,20 @@
+name: Care gap outreach agent
+hours_returned_per_week: 85
+clients: 25
+data_stays_in: [us]
+components:
+  - {id: nurse, name: Care nurse, kind: person, run_by: us, runs_in: [us]}
+  - {id: agent, name: Outreach agent, kind: agent, run_by: us, runs_in: [us]}
+  - {id: ehr, name: Health record, kind: records, run_by: us, runs_in: [us], holds_patient_data: true}
+  - {id: model, name: Cloud model service, kind: model, run_by: supplier, agreement: true, runs_in: [us]}
+  - {id: sms, name: Text message service, kind: service, run_by: supplier, agreement: false, runs_in: [us]}
+  - {id: trace, name: Prompt trace log, kind: log, run_by: supplier, agreement: false, runs_in: [us]}
+flows:
+  - {from: nurse, to: agent, fields: [question], auth: person}
+  - {from: ehr, to: agent, fields: [member_id, phone, diagnosis], auth: workload}
+  - {from: agent, to: model, fields: [prompt], auth: workload}
+  - {from: model, to: agent, fields: [completion], auth: workload}
+  # The text cannot be sent without the phone number, so identifiers cannot be removed on this hop.
+  - {from: agent, to: sms, fields: [phone, message], auth: workload, needs_identity: true}
+  - {from: agent, to: trace, fields: [prompt, completion], auth: workload, team_says: no patient data}
+  - {from: agent, to: ehr, fields: [note_text, member_id], auth: workload, approval: none}

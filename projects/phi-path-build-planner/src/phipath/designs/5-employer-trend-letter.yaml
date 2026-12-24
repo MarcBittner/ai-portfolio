@@ -1,0 +1,16 @@
+name: Employer trend letter
+hours_returned_per_week: 40
+clients: 40
+data_stays_in: [us]
+components:
+  - {id: ehr, name: Health record, kind: records, run_by: us, runs_in: [us], holds_patient_data: true}
+  - {id: counter, name: Trend counter, kind: app, run_by: us, runs_in: [us]}
+  - {id: model, name: Cloud model service, kind: model, run_by: supplier, agreement: true, runs_in: [us]}
+  - {id: letter, name: Letter writer, kind: app, run_by: us, runs_in: [us]}
+  - {id: employer, name: Employer benefits team, kind: employer, run_by: supplier, runs_in: [us]}
+flows:
+  - {from: ehr, to: counter, fields: [diagnosis, member_id, site], auth: workload}
+  - {from: counter, to: letter, fields: [group_counts, site], auth: workload, smallest_group: 3}
+  - {from: letter, to: model, fields: [group_counts, site], auth: workload, smallest_group: 3}
+  - {from: model, to: letter, fields: [completion], auth: workload}
+  - {from: letter, to: employer, fields: [group_counts, site], auth: workload, smallest_group: 3, team_says: no patient data}
