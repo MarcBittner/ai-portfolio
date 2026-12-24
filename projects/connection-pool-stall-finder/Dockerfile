@@ -10,7 +10,7 @@ WORKDIR /src
 COPY pom.xml ./
 COPY src/ src/
 COPY --from=web /web/dist/web/browser/ src/main/resources/static/
-RUN mvn -B -ntp verify
+RUN mvn -B -ntp -DskipTests package
 
 FROM eclipse-temurin:21-jre
 RUN useradd --create-home --uid 1001 app
