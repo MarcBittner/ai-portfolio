@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dataverse integration rehearsal</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M2 13 7 7l3 3 4-7' fill='none' stroke='%23257de0' stroke-width='2'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<header class="top">
+  <h1>Dataverse integration rehearsal</h1>
+  <p>For the architect who signs off an ERP load into Dataverse. The draft design below is played row by row against 429s, slow plug-ins, lost replies and an outage. All data is invented.</p>
+</header>
+<div class="bar">
+  <nav id="samples" aria-label="Sample jobs"></nav>
+  <button id="reset" type="button">Reset sample data</button>
+</div>
+<main>
+  <section id="verdict" class="verdict" aria-live="polite"><p>Running the first rehearsal...</p></section>
+  <div id="problem" class="problem" role="alert" hidden></div>
+
+  <div class="cols">
+    <div class="forms">
+      <section class="card">
+        <h2>The design</h2>
+        <form id="design"></form>
+      </section>
+      <section class="card">
+        <h2>The job</h2>
+        <form id="job"></form>
+        <details id="logbox">
+          <summary>Measure plug-in time from a trace log</summary>
+          <p class="hint">Paste an export of the Plug-in Trace Log table (CSV). Only steps on the table named above are counted. The log is read once and not kept.</p>
+          <label for="csv">Trace log, first line with the column names</label>
+          <textarea id="csv" rows="5" spellcheck="false" placeholder="typename,messagename,primaryentity,mode,depth,correlationid,performanceexecutionduration"></textarea>
+          <div class="row">
+            <button type="button" id="logsample">Load sample log</button>
+            <label class="file">Choose file <input type="file" id="logfile" accept=".csv,.txt,text/csv"></label>
+            <button type="button" id="logread">Read log</button>
+          </div>
+          <div id="logout" aria-live="polite"></div>
+        </details>
+      </section>
+    </div>
+
+    <div class="results">
+      <section class="card" id="advice" hidden></section>
+      <section class="card">
+        <h2>What goes wrong</h2>
+        <div id="findings"></div>
+      </section>
+      <section class="card">
+        <h2 id="charttitle">Records up to date over the run</h2>
+        <div id="chart"></div>
+      </section>
+      <section class="card">
+        <h2>What limits the speed</h2>
+        <p id="bottleneck"></p>
+        <div id="caps"></div>
+      </section>
+    </div>
+  </div>
+
+  <details class="card" id="assumebox">
+    <summary><h2>Limits, timings and build days</h2></summary>
+    <p class="hint">The platform limits are the defaults on Microsoft Learn, checked in December 2026 ("Service protection API limits" and "Requests limits and allocations"). The timings and build days are starting estimates, not measurements: replace them with your own.</p>
+    <form id="assumptions"></form>
+  </details>
+</main>
+<script type="module" src="app.js"></script>
+</body>
+</html>
