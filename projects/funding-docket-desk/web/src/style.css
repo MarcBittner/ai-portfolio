@@ -1,0 +1,35 @@
+* { box-sizing: border-box; }
+body { margin: 0; background: #f4f2ee; color: #1d232b; font: 15px/1.45 system-ui, sans-serif; }
+main { max-width: 1040px; margin: 0 auto; padding: 16px; }
+h1 { margin: 0 0 4px; font-size: 24px; }
+h2 { font-size: 17px; margin: 0 0 10px; }
+h3 { font-size: 15px; margin: 0 0 6px; }
+section { background: #fff; border: 1px solid #e0ddd6; border-radius: 10px; padding: 14px; margin-top: 14px; }
+.row { display: flex; flex-wrap: wrap; gap: 10px; align-items: end; margin: 8px 0; }
+button { font: inherit; padding: 7px 12px; border-radius: 7px; border: 1px solid #b9b4aa; background: #fff; cursor: pointer; }
+button.primary { background: #14555a; border-color: #14555a; color: #fff; }
+button.link { border: 0; padding: 0; background: none; color: #14555a; text-decoration: underline; }
+button:disabled { opacity: 0.5; cursor: default; }
+label { display: flex; flex-direction: column; gap: 3px; font-size: 13px; max-width: 100%; }
+input, select, textarea { font: inherit; padding: 6px; border: 1px solid #b9b4aa; border-radius: 6px; max-width: 100%; }
+textarea { width: 100%; }
+input[type="number"] { width: 110px; }
+.totals { display: flex; flex-wrap: wrap; gap: 24px; }
+.totals div { display: flex; flex-direction: column; }
+.totals b { font-size: 22px; }
+.scroll { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; }
+th, td { text-align: left; padding: 7px 8px; border-bottom: 1px solid #ece9e3; }
+tr.selected { background: #eef5f5; }
+.tag { display: inline-block; padding: 1px 8px; border-radius: 20px; font-size: 12px; font-weight: 600; white-space: nowrap; background: #ececec; }
+.tag.Ready, .tag.cleared, .tag.accepted { background: #dcefdd; color: #1f5c2a; }
+.tag.Needs, .tag.review { background: #fbe3cf; color: #8a3c06; }
+article { border-top: 1px solid #ece9e3; padding: 10px 0; }
+.checks { list-style: none; padding: 0; margin: 0; }
+.checks .bad { color: #9a3b07; }
+.muted { color: #667; font-size: 13px; margin: 4px 0; }
+pre { white-space: pre-wrap; overflow-wrap: anywhere; background: #f7f6f3; padding: 10px; border-radius: 6px; }
+.error { color: #a11; }
+li { overflow-wrap: anywhere; }
+@media (max-width: 600px) { th, td { padding: 6px 4px; font-size: 13px; } .tag { white-space: normal; } }
+td:first-child, td .link { white-space: nowrap; }
