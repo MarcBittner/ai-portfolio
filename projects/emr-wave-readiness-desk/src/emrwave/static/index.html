@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>EMR go-live readiness for vein clinics</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font:15px/1.45 system-ui,sans-serif;background:#f4f6f8;color:#16232e}
+header{background:#123047;color:#fff;padding:16px}
+header h1{margin:0;font-size:20px}
+header p{margin:4px 0 0;color:#cfe0ee;max-width:760px}
+main{max-width:1100px;margin:auto;padding:12px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.stat{background:#fff;border:1px solid #dde4ea;border-radius:8px;padding:8px 14px}
+.stat b{display:block;font-size:22px}
+section{background:#fff;border:1px solid #dde4ea;border-radius:8px;padding:12px;margin-top:12px}
+h2{font-size:17px;margin:0 0 8px}
+h3{font-size:14px;margin:16px 0 6px}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;min-width:560px}
+th,td{text-align:left;padding:7px 8px;border-bottom:1px solid #e8edf1;vertical-align:top}
+th{font-size:12px;color:#5a6b79;text-transform:uppercase}
+button{font:inherit;padding:5px 10px;border:1px solid #1d5f8a;background:#fff;color:#1d5f8a;border-radius:6px;cursor:pointer;margin:0 4px 4px 0}
+button.main{background:#1d5f8a;color:#fff}
+input{font:inherit;padding:5px 8px;border:1px solid #b9c6d1;border-radius:6px;max-width:100%;margin:0 4px 4px 0}
+.tag{display:inline-block;border-radius:10px;padding:1px 9px;font-size:12px;font-weight:600;white-space:nowrap}
+.bad{background:#fde4e1;color:#9c2a1d}.good{background:#def3e4;color:#1d6b37}.live{background:#dcecfb;color:#14538c}
+#msg{position:sticky;top:0;z-index:2;padding:10px 12px;border-radius:6px;margin-top:10px;background:#fff3cd;border:1px solid #ecd58a}
+#msg:empty{display:none}
+tr.sel{background:#eef5fb}
+ul{margin:4px 0;padding-left:18px}
+</style>
+</head>
+<body>
+<header>
+<h1>EMR go-live readiness for vein clinics</h1>
+<p>Which clinics can move to the new EMR on their date, and which scheduled vein procedures would go ahead without a usable prior authorization if they did. All data is invented.</p>
+</header>
+<main>
+<div class="row" id="stats"></div>
+<div id="msg" role="status"></div>
+<section><h2>Go-live waves</h2><div class="scroll"><table id="clinics"></table></div></section>
+<section id="detail" hidden></section>
+<section><h2>Decision log</h2><ul id="log"></ul></section>
+</main>
+<script>
+let current = null;
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const day = s => new Date(s + 'T00:00:00').toLocaleDateString('en-US', {month:'short', day:'numeric', year:'numeric'});
+const tag = (text, kind) => `<span class="tag ${kind}">${esc(text)}</span>`;
+const btn = (label, action, target, main) => `<button class="${main ? 'main' : ''}" data-action="${action}" data-target="${esc(target)}">${label}</button>`;
+
+async function call(url, body) {
+  const res = await fetch(url, body === undefined ? {} : {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(body)});
+  const data = await res.json().catch(() => ({detail:'The server did not answer. Try again.'}));
+  if (!res.ok) throw new Error(typeof data.detail === 'string' ? data.detail : 'That input was not accepted');
+  return data;
+}
+
+async function overview() {
+  const s = await call('/api/summary');
+  const t = s.totals;
+  $('stats').innerHTML = [['Clinics', t.clinics], ['Ready to go live', t.ready], ['Live', t.live], ['Procedures at risk', t.at_risk]]
+    .map(([k, v]) => `<div class="stat"><b>${v}</b>${k}</div>`).join('') + '<button id="reset">Reset sample data</button>';
+  $('clinics').innerHTML = '<tr><th>Clinic</th><th>Wave and date</th><th>Status</th><th>What is in the way</th></tr>' + s.clinics.map(c =>
+    `<tr class="${c.id === current ? 'sel' : ''}"><td><button data-open="${c.id}">${esc(c.name)}</button></td><td>Wave ${c.wave}<br>${day(c.go_live)}</td>
+     <td>${tag(c.status, {'Ready':'good','Live':'live'}[c.status] || 'bad')}</td><td>${c.blockers.map(esc).join('<br>') || 'Nothing'}</td></tr>`).join('');
+  $('log').innerHTML = s.log.map(l => `<li>${esc(l)}</li>`).join('') || '<li>No decisions yet.</li>';
+}
+
+function show(c) {
+  current = c.id;
+  const open = !c.live;
+  const procs = c.procedures.map(p => {
+    let actions = '';
+    if (open && p.problem) {
+      if (p.problem === 'not_carried') actions += btn('Copy to new EMR', 'copy-auth', p.id, true);
+      else actions += `<input id="ap-${p.id}" placeholder="Approval number" aria-label="Approval number for ${esc(p.patient)}" size="15">` + btn('Record approval', 'record-approval', p.id, true);
+      if (p.blocks) actions += btn('Reschedule', 'reschedule', p.id);
+    }
+    const state = !p.problem ? tag('OK', 'good') : tag(p.blocks ? 'Blocks go-live' : 'Fix before new date', 'bad');
+    return `<tr><td>${esc(p.patient)}</td><td>${esc(p.procedure)}<br>${day(p.date)}</td><td>${state}<br>${esc(p.note)}</td><td>${actions}</td></tr>`;
+  }).join('');
+  const records = c.records.map(r => `<tr><td>${esc(r.name)}</td><td>${r.legacy}</td><td>${r.loaded}</td><td>${
+    r.legacy === r.loaded ? tag('Match', 'good') : tag(`${r.legacy - r.loaded} missing`, 'bad') + ' ' + (open ? btn('Reload', 'reload', r.kind) : '')}</td></tr>`).join('');
+  const tests = c.tests.map(t => `<tr><td>${esc(t.name)}</td><td>${t.passed ? tag('Passed', 'good') : tag('Failed', 'bad') + ' ' + (open ? btn('Run again', 'retest', t.id) : '')}</td></tr>`).join('');
+  const flows = c.workflows.map(w => {
+    let state = tag('Standard', 'good');
+    if (w.exception) state = tag('Approved exception', 'live') + '<br>' + esc(w.exception);
+    else if (w.differs) state = tag('Unapproved', 'bad') + (open ? `<br>${btn('Use standard', 'adopt-standard', w.step)}<br>
+      <input id="ex-${w.step}" placeholder="Reason for exception" aria-label="Reason for ${esc(w.name)} exception">${btn('Approve exception', 'approve-exception', w.step)}` : '');
+    return `<tr><td>${esc(w.name)}</td><td>${esc(w.standard)}</td><td>${esc(w.practice)}</td><td>${state}</td></tr>`;
+  }).join('');
+  const training = c.untrained.length ? c.untrained.map(n => `${esc(n)} ${btn('Record training', 'train', n)}`).join('<br>') : tag('All providers trained', 'good');
+  $('detail').hidden = false;
+  $('detail').innerHTML = `<h2>${esc(c.name)}: wave ${c.wave}, ${day(c.go_live)}</h2>
+    ${c.live ? `<p>${tag('Live', 'live')} Old EMR wind-down:</p><ul>${c.retire.map(r => `<li>${esc(r)}</li>`).join('')}</ul>`
+      : `<p>${c.blockers.length ? tag('Not ready', 'bad') + ' ' + c.blockers.map(esc).join('; ') : tag('Ready', 'good') + ' Every check passes.'}</p>${btn('Go live', 'go-live', '', true)}`}
+    <h3>Vein procedures booked around go-live</h3><div class="scroll"><table><tr><th>Patient</th><th>Procedure</th><th>Authorization</th><th>Fix</th></tr>${procs}</table></div>
+    <h3>Data migration counts</h3><div class="scroll"><table><tr><th>Records</th><th>Old EMR</th><th>New EMR</th><th>Check</th></tr>${records}</table></div>
+    <h3>Workflow tests</h3><div class="scroll"><table><tr><th>Test</th><th>Result</th></tr>${tests}</table></div>
+    <h3>Workflow standard</h3><div class="scroll"><table><tr><th>Step</th><th>Standard</th><th>This clinic</th><th>Decision</th></tr>${flows}</table></div>
+    <h3>Provider training</h3><p>${training}</p>`;
+}
+
+document.addEventListener('click', async e => {
+  const b = e.target.closest('button');
+  if (!b) return;
+  $('msg').textContent = '';
+  try {
+    if (b.id === 'reset') { await call('/api/reset', {}); current = null; $('detail').hidden = true; }
+    else if (b.dataset.open) { show(await call('/api/clinics/' + b.dataset.open)); }
+    else {
+      const {action, target} = b.dataset;
+      const field = $((action === 'record-approval' ? 'ap-' : 'ex-') + target);
+      const reason = field && (action === 'record-approval' || action === 'approve-exception') ? field.value : '';
+      show(await call(`/api/clinics/${current}/${action}`, {target, reason}));
+    }
+    await overview();
+    if (b.dataset.open) $('detail').scrollIntoView({behavior:'smooth'});
+  } catch (err) { $('msg').textContent = err.message; }
+});
+overview().catch(err => { $('msg').textContent = err.message; });
+</script>
+</body>
+</html>
