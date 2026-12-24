@@ -1,0 +1,105 @@
+# The agents namespace. Two agents read text that strangers write.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: support-agent
+  namespace: agents
+  annotations: {security.example/reads-untrusted-text: customer tickets and attachments}
+spec:
+  selector: {matchLabels: {app: support-agent}}
+  template:
+    metadata: {labels: {app: support-agent}}
+    spec:
+      serviceAccountName: support-agent
+      containers: [{name: agent, image: registry.example/support-agent:4}]
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: code-review
+  namespace: agents
+  annotations: {security.example/reads-untrusted-text: pull requests from outside contributors}
+spec:
+  selector: {matchLabels: {app: code-review}}
+  template:
+    metadata: {labels: {app: code-review}}
+    spec:
+      serviceAccountName: code-review
+      containers: [{name: agent, image: registry.example/code-review:9}]
+---
+apiVersion: batch/v1
+kind: CronJob
+metadata: {name: release-train, namespace: agents}
+spec:
+  schedule: "0 9 * * 2,4"
+  jobTemplate:
+    spec:
+      template:
+        spec:
+          serviceAccountName: code-review
+          restartPolicy: Never
+          containers: [{name: release, image: registry.example/release-train:2}]
+---
+apiVersion: batch/v1
+kind: CronJob
+metadata: {name: metrics, namespace: agents}
+spec:
+  schedule: "0 1 * * *"
+  jobTemplate:
+    spec:
+      template:
+        spec:
+          serviceAccountName: agent-ops
+          restartPolicy: Never
+          containers: [{name: metrics, image: registry.example/agent-metrics:7}]
+---
+apiVersion: batch/v1
+kind: CronJob
+metadata: {name: quarter-export, namespace: agents}
+spec:
+  schedule: "0 3 29 1,4,7,10 *"
+  jobTemplate:
+    spec:
+      template:
+        spec:
+          serviceAccountName: agent-ops
+          restartPolicy: Never
+          containers: [{name: export, image: registry.example/quarter-export:3}]
+---
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: support-agent
+  namespace: agents
+  annotations: {eks.amazonaws.com/role-arn: "arn:aws:iam::000000000000:role/support-agent"}
+---
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: code-review
+  namespace: agents
+  annotations: {eks.amazonaws.com/role-arn: "arn:aws:iam::000000000000:role/code-review"}
+---
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: agent-ops
+  namespace: agents
+  annotations: {eks.amazonaws.com/role-arn: "arn:aws:iam::000000000000:role/agent-ops"}
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: sandbox-runner
+  namespace: agents
+  annotations: {security.example/owner: Support tools}
+rules:
+  - apiGroups: [""]
+    resources: [pods]
+    verbs: [create, delete, get]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata: {name: sandbox-runner, namespace: agents}
+subjects: [{kind: ServiceAccount, name: support-agent, namespace: agents}]
+roleRef: {apiGroup: rbac.authorization.k8s.io, kind: Role, name: sandbox-runner}

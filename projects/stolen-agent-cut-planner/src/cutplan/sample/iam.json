@@ -1,0 +1,392 @@
+{
+ "RoleDetailList": [
+  {
+   "RoleName": "support-agent",
+   "Arn": "arn:aws:iam::000000000000:role/support-agent",
+   "Tags": [
+    {
+     "Key": "owner",
+     "Value": "Support tools"
+    }
+   ],
+   "AssumeRolePolicyDocument": {
+    "Version": "2012-10-17",
+    "Statement": [
+     {
+      "Effect": "Allow",
+      "Principal": {
+       "Federated": "arn:aws:iam::000000000000:oidc-provider/oidc.cluster.example"
+      },
+      "Action": "sts:AssumeRoleWithWebIdentity",
+      "Condition": {
+       "StringEquals": {
+        "oidc.cluster.example:sub": "system:serviceaccount:agents:support-agent"
+       }
+      }
+     }
+    ]
+   },
+   "RolePolicyList": [
+    {
+     "PolicyName": "support-agent",
+     "PolicyDocument": {
+      "Version": "2012-10-17",
+      "Statement": [
+       {
+        "Sid": "ReadAttachments",
+        "Effect": "Allow",
+        "Action": "s3:GetObject",
+        "Resource": "arn:aws:s3:::support-attachments/*"
+       },
+       {
+        "Sid": "ReadSecrets",
+        "Effect": "Allow",
+        "Action": "secretsmanager:GetSecretValue",
+        "Resource": "arn:aws:secretsmanager:eu-west-1:000000000000:secret:*"
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "RoleName": "code-review",
+   "Arn": "arn:aws:iam::000000000000:role/code-review",
+   "Tags": [
+    {
+     "Key": "owner",
+     "Value": "Developer tools"
+    }
+   ],
+   "AssumeRolePolicyDocument": {
+    "Version": "2012-10-17",
+    "Statement": [
+     {
+      "Effect": "Allow",
+      "Principal": {
+       "Federated": "arn:aws:iam::000000000000:oidc-provider/oidc.cluster.example"
+      },
+      "Action": "sts:AssumeRoleWithWebIdentity",
+      "Condition": {
+       "StringEquals": {
+        "oidc.cluster.example:sub": "system:serviceaccount:agents:code-review"
+       }
+      }
+     }
+    ]
+   },
+   "RolePolicyList": [
+    {
+     "PolicyName": "code-review",
+     "PolicyDocument": {
+      "Version": "2012-10-17",
+      "Statement": [
+       {
+        "Sid": "ReadBuildLogs",
+        "Effect": "Allow",
+        "Action": "s3:GetObject",
+        "Resource": "arn:aws:s3:::build-logs/*"
+       },
+       {
+        "Sid": "StartRelease",
+        "Effect": "Allow",
+        "Action": "sts:AssumeRole",
+        "Resource": "arn:aws:iam::000000000000:role/release-runner"
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "RoleName": "agent-ops",
+   "Arn": "arn:aws:iam::000000000000:role/agent-ops",
+   "Tags": [
+    {
+     "Key": "owner",
+     "Value": "Platform"
+    }
+   ],
+   "AssumeRolePolicyDocument": {
+    "Version": "2012-10-17",
+    "Statement": [
+     {
+      "Effect": "Allow",
+      "Principal": {
+       "Federated": "arn:aws:iam::000000000000:oidc-provider/oidc.cluster.example"
+      },
+      "Action": "sts:AssumeRoleWithWebIdentity",
+      "Condition": {
+       "StringEquals": {
+        "oidc.cluster.example:sub": "system:serviceaccount:agents:agent-ops"
+       }
+      }
+     }
+    ]
+   },
+   "RolePolicyList": [
+    {
+     "PolicyName": "agent-ops",
+     "PolicyDocument": {
+      "Version": "2012-10-17",
+      "Statement": [
+       {
+        "Sid": "BecomeAdmin",
+        "Effect": "Allow",
+        "Action": "sts:AssumeRole",
+        "Resource": "arn:aws:iam::000000000000:role/platform-admin"
+       },
+       {
+        "Sid": "ReadExports",
+        "Effect": "Allow",
+        "Action": "s3:GetObject",
+        "Resource": [
+         "arn:aws:s3:::customer-records/*",
+         "arn:aws:s3:::agent-metrics/*"
+        ]
+       },
+       {
+        "Sid": "PassAnyRole",
+        "Effect": "Allow",
+        "Action": "iam:PassRole",
+        "Resource": "*"
+       },
+       {
+        "Sid": "ManageFunctions",
+        "Effect": "Allow",
+        "Action": [
+         "lambda:CreateFunction",
+         "lambda:InvokeFunction"
+        ],
+        "Resource": "*"
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "RoleName": "release-runner",
+   "Arn": "arn:aws:iam::000000000000:role/release-runner",
+   "Tags": [
+    {
+     "Key": "owner",
+     "Value": "Developer tools"
+    }
+   ],
+   "AssumeRolePolicyDocument": {
+    "Version": "2012-10-17",
+    "Statement": [
+     {
+      "Effect": "Allow",
+      "Principal": {
+       "AWS": [
+        "arn:aws:iam::000000000000:role/code-review"
+       ]
+      },
+      "Action": "sts:AssumeRole"
+     }
+    ]
+   },
+   "RolePolicyList": [
+    {
+     "PolicyName": "release-runner",
+     "PolicyDocument": {
+      "Version": "2012-10-17",
+      "Statement": [
+       {
+        "Sid": "SignRelease",
+        "Effect": "Allow",
+        "Action": "kms:Sign",
+        "Resource": "arn:aws:kms:eu-west-1:000000000000:key/release-signing"
+       },
+       {
+        "Sid": "PublishRelease",
+        "Effect": "Allow",
+        "Action": "s3:PutObject",
+        "Resource": "arn:aws:s3:::releases/*"
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "RoleName": "deployer",
+   "Arn": "arn:aws:iam::000000000000:role/deployer",
+   "Tags": [
+    {
+     "Key": "owner",
+     "Value": "Platform"
+    }
+   ],
+   "AssumeRolePolicyDocument": {
+    "Version": "2012-10-17",
+    "Statement": [
+     {
+      "Effect": "Allow",
+      "Principal": {
+       "AWS": [
+        "arn:aws:iam::000000000000:role/ci"
+       ]
+      },
+      "Action": "sts:AssumeRole"
+     }
+    ]
+   },
+   "RolePolicyList": [
+    {
+     "PolicyName": "deployer",
+     "PolicyDocument": {
+      "Version": "2012-10-17",
+      "Statement": [
+       {
+        "Sid": "UseDataKey",
+        "Effect": "Allow",
+        "Action": "kms:Decrypt",
+        "Resource": "arn:aws:kms:eu-west-1:000000000000:key/customer-data"
+       },
+       {
+        "Sid": "Deploy",
+        "Effect": "Allow",
+        "Action": "eks:DescribeCluster",
+        "Resource": "*"
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "RoleName": "ci",
+   "Arn": "arn:aws:iam::000000000000:role/ci",
+   "Tags": [
+    {
+     "Key": "owner",
+     "Value": "Platform"
+    }
+   ],
+   "AssumeRolePolicyDocument": {
+    "Version": "2012-10-17",
+    "Statement": [
+     {
+      "Effect": "Allow",
+      "Principal": {
+       "Service": "codebuild.amazonaws.com"
+      },
+      "Action": "sts:AssumeRole"
+     }
+    ]
+   },
+   "RolePolicyList": [
+    {
+     "PolicyName": "ci",
+     "PolicyDocument": {
+      "Version": "2012-10-17",
+      "Statement": [
+       {
+        "Sid": "Deploy",
+        "Effect": "Allow",
+        "Action": "sts:AssumeRole",
+        "Resource": "arn:aws:iam::000000000000:role/deployer"
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "RoleName": "platform-admin",
+   "Arn": "arn:aws:iam::000000000000:role/platform-admin",
+   "Tags": [
+    {
+     "Key": "owner",
+     "Value": "Platform"
+    }
+   ],
+   "AssumeRolePolicyDocument": {
+    "Version": "2012-10-17",
+    "Statement": [
+     {
+      "Effect": "Allow",
+      "Principal": {
+       "AWS": [
+        "arn:aws:iam::000000000000:role/agent-ops"
+       ]
+      },
+      "Action": "sts:AssumeRole"
+     }
+    ]
+   },
+   "RolePolicyList": [
+    {
+     "PolicyName": "platform-admin",
+     "PolicyDocument": {
+      "Version": "2012-10-17",
+      "Statement": [
+       {
+        "Sid": "UseKeys",
+        "Effect": "Allow",
+        "Action": [
+         "kms:Decrypt",
+         "kms:Sign"
+        ],
+        "Resource": "arn:aws:kms:eu-west-1:000000000000:key/*"
+       },
+       {
+        "Sid": "AllBuckets",
+        "Effect": "Allow",
+        "Action": "s3:*",
+        "Resource": "*"
+       },
+       {
+        "Sid": "AllSecrets",
+        "Effect": "Allow",
+        "Action": "secretsmanager:*",
+        "Resource": "*"
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "RoleName": "billing-function",
+   "Arn": "arn:aws:iam::000000000000:role/billing-function",
+   "Tags": [
+    {
+     "Key": "owner",
+     "Value": "Billing"
+    }
+   ],
+   "AssumeRolePolicyDocument": {
+    "Version": "2012-10-17",
+    "Statement": [
+     {
+      "Effect": "Allow",
+      "Principal": {
+       "Service": "lambda.amazonaws.com"
+      },
+      "Action": "sts:AssumeRole"
+     }
+    ]
+   },
+   "RolePolicyList": [
+    {
+     "PolicyName": "billing-function",
+     "PolicyDocument": {
+      "Version": "2012-10-17",
+      "Statement": [
+       {
+        "Sid": "ReadDatabasePassword",
+        "Effect": "Allow",
+        "Action": "secretsmanager:GetSecretValue",
+        "Resource": "arn:aws:secretsmanager:eu-west-1:000000000000:secret:prod/database"
+       }
+      ]
+     }
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,22 @@
+# What must not be reached. weight: what losing it would cost, 1 to 10.
+crown_jewels:
+  - name: Customer data key
+    weight: 10
+    resource: arn:aws:kms:eu-west-1:000000000000:key/customer-data
+    actions: [kms:Decrypt]
+  - name: Release signing key
+    weight: 9
+    resource: arn:aws:kms:eu-west-1:000000000000:key/release-signing
+    actions: [kms:Sign]
+  - name: Production database password
+    weight: 8
+    resource: arn:aws:secretsmanager:eu-west-1:000000000000:secret:prod/database
+    actions: [secretsmanager:GetSecretValue]
+  - name: Customer records
+    weight: 7
+    resource: arn:aws:s3:::customer-records/quarter
+    actions: [s3:GetObject]
+# Secrets that let their reader become somebody else.
+credentials:
+  - secret: arn:aws:secretsmanager:eu-west-1:000000000000:secret:ci/deploy-token
+    opens: role/deployer
