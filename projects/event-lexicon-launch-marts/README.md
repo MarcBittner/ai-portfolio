@@ -2,6 +2,8 @@
 
 [![CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
 
+Live: https://event-lexicon-launch-marts-demo.tanglement.dev
+
 ![the launch report held because four tracking faults shipped](docs/screenshot.png)
 
 A mental health benefit adds group sessions, and Product wants to know how the launch went. The app sent some sign-up events under the wrong name, left out a field, sent some twice and included text a member typed about why they wanted support. This demo finds those faults, holds the launch report until the dbt tests pass, and shows what Engineering has to change. All data is invented.
