@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { AnswerView, Copy } from "./AnswerView";
-import { call } from "./api";
-import { add, correction, day, load, outOfDate, said, type Saved } from "./desk";
+import { call, Refused } from "./api";
+import { add, correction, day, forCheck, inOrder, load, outOfDate, said, type Saved } from "./desk";
 import type { Answer, Case, Check, Doc, Given, Release, Sample } from "./types";
 
 const KEY = "guidance-in-force-desk";
@@ -35,13 +35,14 @@ export function App() {
       const s = await call<Sample>("/api/sample");
       let list = saved?.answers ?? s.answers, held = saved?.notices ?? [], library = s.documents, state: Check[];
       try {
-        state = await call<Check[]>("/api/recheck", { notices: held, answers: list });
+        state = await call<Check[]>("/api/recheck", { notices: held, answers: forCheck(list) });
         if (held.length) library = (await call<{ documents: Doc[] }>("/api/notices", { notices: held.slice(0, -1), text: held.at(-1) })).documents;
       } catch (e) {
-        if (!saved) throw e;
+        // Saved work is dropped only when the server read it and refused it, not when the server is away.
+        if (!saved || !(e instanceof Refused)) throw e;
         write(null);
         list = s.answers; held = []; library = s.documents;
-        state = await call<Check[]>("/api/recheck", { notices: held, answers: list });
+        state = await call<Check[]>("/api/recheck", { notices: held, answers: forCheck(list) });
       }
       setSample(s); setGiven(list); setNotices(held); setDocs(library); setChecks(state);
       setForm(asCase(s.cases[0])); setShown(s.first); setChanged(held.length > 0);
@@ -58,21 +59,22 @@ export function App() {
     try { await work(); } catch (e) { setError({ at, text: (e as Error).message }); } finally { setBusy(""); }
   };
   const keep = async (list: Given[], held: string[]) => {
-    setChecks(await call<Check[]>("/api/recheck", { notices: held, answers: list }));
+    setChecks(await call<Check[]>("/api/recheck", { notices: held, answers: forCheck(list) }));
     setGiven(list); setNotices(held); write({ notices: held, answers: list });
   };
-  const show = (a: Answer, c: Case) => {
+  const show = (a: Answer, c: Case, scroll: boolean) => {
     setForm(c); setShown(a); setChanged(false);
     requestAnimationFrame(() => {
-      answerRef.current?.scrollIntoView({ block: "nearest" });
-      if (a.outcome === "needs application date") applied.current?.focus();
+      if (scroll) answerRef.current?.scrollIntoView({ block: window.innerWidth <= 860 ? "start" : "nearest" });
+      // On a phone the question stands below the form, so the page stays where the reader can see it.
+      if (a.outcome === "needs application date" && window.innerWidth > 860) applied.current?.focus();
     });
   };
   const ask = (c: Case, at = "ask", corrects?: number) => run(at, async () => {
     if (!c.question.trim()) throw new Error("Write a question first.");
     if (!c.action_date) throw new Error("Give the date the action takes effect.");
     const a = await call<Answer>("/api/ask", { ...asCase(c), notices });
-    show(a, corrects ? { ...c, question: a.question } : c);
+    show(a, corrects ? { ...c, question: a.question } : c, !corrects);
     // A request for the missing date is not an answer anybody relied on.
     if (a.outcome !== "needs application date") await keep(add(given, a, corrects), notices);
   });
@@ -81,7 +83,7 @@ export function App() {
     const p = await call<{ source: string; documents: Doc[]; items: { section: string }[] }>("/api/notices", { notices, text: draft });
     const held = [...notices, draft];
     const before = outOfDate(given, checks).length;
-    const state = await call<Check[]>("/api/recheck", { notices: held, answers: given });
+    const state = await call<Check[]>("/api/recheck", { notices: held, answers: forCheck(given) });
     setChecks(state); setNotices(held); setDocs(p.documents); setDraft(""); setRelease(null); setChanged(true);
     write({ notices: held, answers: given });
     const now = outOfDate(given, state).length;
@@ -107,15 +109,15 @@ export function App() {
       <header>
         <div>
           <h1>Guidance in force desk</h1>
-          <p>For housing agency staff who ask an AI assistant about the rules. It answers from the wording in force on the case's dates, or it gives no answer.</p>
+          <p>For housing agency staff who ask an AI assistant about the rules. The rules change by notice, and the old wording stays in the library.
+            This desk picks the wording in force on the case's dates before a model reads it. If no rule fits, it gives no answer.</p>
         </div>
-        <button className="quiet" disabled={!!busy} onClick={() => { write(null); void start(null); }}>Reset sample data</button>
       </header>
       <main>
         <section className="ask" aria-labelledby="h-ask">
           <h2 id="h-ask">1. The case</h2>
           <form onSubmit={(e) => { e.preventDefault(); void ask(form); }}>
-            <label htmlFor="q">Question</label>
+            <label htmlFor="q">Question <span className="small">(use invented data only)</span></label>
             <textarea id="q" rows={4} maxLength={2000} value={form.question} onChange={(e) => set({ question: e.target.value })} />
             <div className="fields">
               <div><label htmlFor="p">Program</label>
@@ -143,7 +145,7 @@ export function App() {
           <h2 id="h-answer">2. The rule in force</h2>
           <div aria-live="polite">
             {changed && <p className="notice">The case or the library changed after this answer. Press Find the rule in force to update it.</p>}
-            {shown && <div className={changed ? "old" : ""}><AnswerView a={shown} /></div>}
+            {shown && <div className={changed ? "old" : ""}><AnswerView a={shown} model={sample.model} /></div>}
           </div>
         </section>
 
@@ -159,10 +161,12 @@ export function App() {
 
         <section aria-labelledby="h-given">
           <h2 id="h-given">4. Answers already given</h2>
-          <p>{stale.length ? <strong className="bad">{stale.length} of {given.length} out of date. Staff may have acted on them.</strong> : `All ${given.length} still match the rule in force or were corrected.`}</p>
+          <p>{stale.length ? <strong className="bad">{stale.length} of {given.length} out of date. Staff may have acted on {stale.length === 1 ? "it" : "them"}.</strong>
+            : given.some((a) => a.correctedBy) ? "None is out of date. Send the corrections to the people who got the old answers."
+            : `All ${given.length} match the rule in force on their own dates.`}</p>
           {fault("again")}
-          <ul className="given">
-            {[...given].sort((a, b) => Number(stale.includes(b.id)) - Number(stale.includes(a.id)) || b.id - a.id).map((a) => {
+          <ul className="given" tabIndex={0} aria-label="Answers already given">
+            {inOrder(given, stale).map((a) => {
               const c = checks[given.indexOf(a)];
               const next = given.find((x) => x.id === a.correctedBy);
               const bad = stale.includes(a.id);
@@ -179,6 +183,8 @@ export function App() {
               );
             })}
           </ul>
+          <button className="quiet" disabled={!!busy} onClick={() => { write(null); void start(null); }}>Reset sample data</button>
+          <span className="small after">Removes your notices and answers from this browser.</span>
         </section>
 
         <section className="wide" aria-labelledby="h-release">
@@ -189,16 +195,16 @@ export function App() {
           </button>
           {fault("release")}
           <div role="status">
-            {release && <p className="score"><b>{release.right} of {release.total}</b> right with the date rule. <b>{release.plain_right} of {release.total}</b> right for the same search without dates.
+            {release && <p className="score"><b>{release.right} of {release.total}</b> right with the date rule. <b>{release.plain_right} of {release.total}</b> right for the same search without dates, and <b>{release.newest_right} of {release.total}</b> if that search always takes the newest wording.
               {release.stale > 0 && <> {release.stale} expected {release.stale === 1 ? "answer is" : "answers are"} stale, because a notice you published changed the rule. A person must update {release.stale === 1 ? "it" : "them"}.</>}</p>}
           </div>
           {release && (
-            <div className="scroll" tabIndex={0} role="region" aria-label="Release check results">
+            <div className="scroll cards" tabIndex={0} role="region" aria-label="Release check results">
               <table>
                 <thead><tr><th>Question</th><th>Case</th><th>Expected</th><th>This desk</th><th>Without dates</th><th>Result</th></tr></thead>
                 <tbody>{release.rows.map((r, i) => (
-                  <tr key={i}><td>{r.question}</td><td>{r.program}, {day(r.action_date)}{r.application_date && `, applied ${day(r.application_date)}`}</td>
-                    <td>{r.want}</td><td>{r.got}</td><td className={r.plain_right ? "" : "red"}>{r.plain}{!r.plain_right && " (wrong)"}</td><td><b>{r.result}</b></td></tr>
+                  <tr key={i}><td>{r.question}</td><td data-label="Case">{r.program}, {day(r.action_date)}{r.application_date && `, applied ${day(r.application_date)}`}</td>
+                    <td data-label="Expected">{r.want}</td><td data-label="This desk">{r.got}</td><td data-label="Without dates" className={r.plain_right ? "" : "red"}>{r.plain}{!r.plain_right && " (wrong)"}</td><td data-label="Result"><b>{r.result}</b></td></tr>
                 ))}</tbody>
               </table>
             </div>

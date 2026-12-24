@@ -127,3 +127,43 @@ def test_new_notice_marks_only_the_answers_it_changes():
     again = ask(build([NEXT_NOTICE]), case(Q, action="2027-01-20"))
     assert again["source"] == "Notice 2027-01"
     assert answers.recheck(build([NEXT_NOTICE]), again)["state"] == "Still right"
+
+
+def test_a_refusal_by_the_model_stays_right_until_the_wordings_it_read_change():
+    old = build([])
+    refused = ask(old, case("How long is the voucher valid?", action="2027-01-20"),
+                  lambda s, p: ('{"covered": false}', "test model"))
+    assert refused["outcome"] == "not covered" and refused["written_by"] == "model"
+    assert answers.recheck(old, refused)["state"] == "Still right"
+    after = answers.recheck(build([NEXT_NOTICE]), refused)
+    assert after["state"] == "Out of date" and "Ask again" in after["now_text"]
+
+
+def test_a_notice_that_repeats_the_wording_does_not_make_an_answer_wrong():
+    old = build([])
+    given = ask(old, case(Q))
+    same = NEXT_NOTICE.replace("$55,000", "$50,000").replace("2027-01-01", "2026-10-01")
+    assert answers.recheck(build([same]), given)["state"] == "Still right"
+
+
+@pytest.mark.parametrize("q, program, day, state", [
+    ("Up to what amount of net assets is a signed statement enough?", "Vouchers", "2026-11-02", "wrong"),
+    ("Up to what amount of net assets is a signed statement enough?", "Vouchers", "2026-06-30", "in force"),
+    ("What share of income do medical expenses have to exceed?", "Vouchers", "2026-11-02", "unclear"),
+])
+def test_text_found_without_dates_is_called_wrong_only_when_that_is_known(q, program, day, state):
+    assert ask(build([]), case(q, program, day))["plain"]["state"] == state
+
+
+def test_a_section_cited_with_its_label_is_accepted():
+    reply = json.dumps({"covered": True, "section": "Section 3.4", "answer": "Up to $50,000.",
+                        "quote": "net family assets are $50,000 or less"})
+    assert ask(build([]), case(Q), lambda s, p: (reply, "test model"))["written_by"] == "model"
+
+
+@pytest.mark.parametrize("text, secret", [
+    ("My client Rosa Alvarez, born 4 May 1961, has savings", "Rosa"), ("born 4 May 1961", "1961"),
+    ("tenant: Rosa Alvarez", "Rosa"), ("Head of household Maria Lopez", "Maria"), ("the family of John Smith", "John"),
+    ("lives at 14 W Pine St", "Pine")])
+def test_common_ways_to_write_personal_data_are_removed(text, secret):
+    assert secret not in redact(text)[0]

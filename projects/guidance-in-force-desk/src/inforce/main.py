@@ -2,7 +2,7 @@
 import os
 from pathlib import Path
 
-from fastapi import FastAPI, HTTPException
+from fastapi import FastAPI, HTTPException, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 from fastapi.staticfiles import StaticFiles
@@ -15,6 +15,19 @@ from .versions import PROGRAMS, NoticeError
 app = FastAPI(title="Guidance in force desk")
 WEB = Path(os.environ.get("WEB_DIST", Path(__file__).parents[2] / "web" / "dist"))
 NoticeText = Field(max_length=20_000)
+MAX_BODY = 2_000_000
+
+
+@app.middleware("http")
+async def limit_body(request: Request, call_next):
+    """Refuse a request that is too large before reading it."""
+    if request.method == "POST":
+        length = request.headers.get("content-length", "")
+        if not length.isdigit():
+            return JSONResponse({"detail": "The request does not state its length."}, 411)
+        if int(length) > MAX_BODY:
+            return JSONResponse({"detail": "This request is too large. Reset the sample data to start over."}, 413)
+    return await call_next(request)
 
 
 class Held(BaseModel):
@@ -31,13 +44,15 @@ class Question(Held, Case):
 
 class Given(BaseModel):
     id: int
-    question: str = Field(max_length=2200)
+    question: str = Field(max_length=20_000)
     program: str
     action_date: str
     application_date: str | None = None
     outcome: str = Field(max_length=40)
     section: str | None = Field(default=None, max_length=20)
     version_id: str | None = Field(default=None, max_length=80)
+    written_by: str = Field(default="rules", max_length=20)
+    read: list[str] = Field(default=[], max_length=10)
 
 
 class Answers(Held):
@@ -87,7 +102,7 @@ def sample() -> dict:
     c = library.CASES[0]
     first = quoted(c["question"], c["program"], c["action_date"], c["application_date"], 0)
     return {"programs": PROGRAMS, "cases": library.CASES, "next_notice": library.NEXT_NOTICE, "answers": given,
-            "first": first,            "documents": lib.documents, "model": bool(os.environ.get("LLM_GATEWAY_URL"))}
+            "first": first, "documents": lib.documents, "model": bool(os.environ.get("LLM_GATEWAY_URL"))}
 
 
 @app.post("/api/ask")

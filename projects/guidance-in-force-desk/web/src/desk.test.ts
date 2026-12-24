@@ -1,12 +1,13 @@
-import { expect, test } from "vitest";
-import { add, correction, day, highlight, load, outOfDate } from "./desk";
+import { afterEach, expect, test, vi } from "vitest";
+import { add, correction, day, forCheck, highlight, inOrder, load, outOfDate } from "./desk";
+import { call, Refused } from "./api";
 import type { Check, Given } from "./types";
 
 const given = (id: number, extra: Partial<Given> = {}): Given => ({
   id, question: "How long is the voucher valid?", program: "Vouchers", action_date: "2027-01-12", application_date: null,
   outcome: "answered", answer: "60 days.", quote: "60 days", section: "4.1", title: "Voucher term", source: "Handbook R-100",
   version_id: "4.1 | Handbook R-100", text: "60 days", trail: [], rivals: [], written_by: "rules", model_note: "",
-  model_called: false, sent: "", removed: [], plain: null, ...extra,
+  model_called: false, sent: "", removed: [], read: [], plain: null, ...extra,
 });
 const stale: Check = { state: "Out of date", now_source: "Notice 2027-01", now_text: "120 days" };
 const right: Check = { state: "Still right", now_source: "Handbook R-100", now_text: "60 days" };
@@ -44,4 +45,28 @@ test("damaged saved data is ignored", () => {
 test("dates read as words", () => {
   expect(day("2027-01-12")).toBe("Jan 12, 2027");
   expect(day("")).toBe("no date");
+});
+
+test("a correction carries the application date, because it can decide the rule", () => {
+  expect(correction(given(4), given(6, { application_date: "2026-05-20" }))).toContain("application received May 20, 2026");
+  expect(correction(given(4), given(6))).not.toContain("application received");
+});
+
+test("out of date answers come first, then the corrected ones, then the newest", () => {
+  const list = [given(1), given(2, { correctedBy: 5 }), given(3), given(4), given(5)];
+  expect(inOrder(list, [1]).map((a) => a.id)).toEqual([1, 2, 5, 4, 3]);
+});
+
+test("a recheck sends the case, not the whole answer", () => {
+  expect(JSON.stringify(forCheck([given(1, { sent: "PROMPT" })]))).not.toContain("PROMPT");
+});
+
+afterEach(() => { vi.unstubAllGlobals(); });
+test("a refused request can be told from a server that is away, so saved work is not thrown away", async () => {
+  vi.stubGlobal("fetch", async () => new Response('{"detail":"Bad notice."}', { status: 422 }));
+  await expect(call("/x")).rejects.toBeInstanceOf(Refused);
+  vi.stubGlobal("fetch", async () => new Response("bad gateway", { status: 502 }));
+  await expect(call("/x")).rejects.not.toBeInstanceOf(Refused);
+  vi.stubGlobal("fetch", async () => { throw new TypeError("network"); });
+  await expect(call("/x")).rejects.not.toBeInstanceOf(Refused);
 });

@@ -21,7 +21,7 @@ const handover = (a: Answer) =>
   `Why it came to you: ${a.outcome === "conflict" ? `the order of ${a.rivals.map((r) => r.source).join(" and ")} on section ${a.section} is unclear`
     : a.outcome === "rescinded" ? `section ${a.section} was rescinded for this case` : "no rule in force answers it"}`;
 
-function Headline({ a }: { a: Answer }) {
+function Headline({ a, model }: { a: Answer; model: boolean }) {
   if (a.outcome === "answered") {
     return (
       <>
@@ -30,9 +30,10 @@ function Headline({ a }: { a: Answer }) {
         <p className="by">
           {a.written_by === "model"
             ? <><b className="tag">Model answer</b> Written by {a.model_name}. Code checked that its quote is in the rule and that its figures are in the quote or your question.</>
-            : <><b className="tag">No model</b> {a.model_called
+            : <><b className="tag">Quoted rule</b> {a.model_called
                 ? <>{a.model_note} You are reading the rule's own words instead.</>
-                : "You are reading the rule's own words, picked by search."}</>}
+                : model ? "You are reading the rule's own words, picked by search. Press Find the rule in force to have the model answer."
+                : "You are reading the rule's own words, picked by search. No language model is connected to this copy."}</>}
         </p>
       </>
     );
@@ -55,16 +56,16 @@ function Headline({ a }: { a: Answer }) {
   );
 }
 
-export function AnswerView({ a }: { a: Answer }) {
+export function AnswerView({ a, model }: { a: Answer; model: boolean }) {
   const [before, hit, rest] = highlight(a.text, a.quote);
-  const wrong = a.plain && a.version_id !== a.plain.version_id;
   return (
     <>
-      <Headline a={a} />
+      <Headline a={a} model={model} />
       {a.outcome === "answered" && <blockquote>{before}<mark>{hit}</mark>{rest}</blockquote>}
       {a.plain && a.outcome !== "not covered" && (
-        <div className={wrong ? "plain wrong" : "plain"}>
-          <h3>{wrong ? "A search that ignores dates would quote the wrong text" : "A search that ignores dates finds the same text here"}</h3>
+        <div className={a.plain.state === "wrong" ? "plain wrong" : "plain"}>
+          <h3>{{ wrong: "A search that ignores dates would quote the wrong text", "in force": "A search that ignores dates finds text that is in force here",
+            unclear: "A search that ignores dates would pick one and not say there is another" }[a.plain.state]}</h3>
           <p>
             <b>{a.plain.source}:</b> {a.plain.text}
           </p>
@@ -76,7 +77,7 @@ export function AnswerView({ a }: { a: Answer }) {
       {a.trail.length > 0 && (
         <>
           <h3>Every wording of section {a.section}, and why it does or does not govern this case</h3>
-          <div className="scroll" tabIndex={0} role="region" aria-label={`Wordings of section ${a.section}`}>
+          <div className="scroll trail" tabIndex={0} role="region" aria-label={`Wordings of section ${a.section}`}>
             <table>
               <thead><tr><th>Source</th><th>Applies to</th><th>Until</th><th>For this case</th></tr></thead>
               <tbody>
@@ -98,7 +99,7 @@ export function AnswerView({ a }: { a: Answer }) {
           <summary>{a.model_called ? "What was sent to the model" : "What a model would be sent"}</summary>
           <p className="small">
             {a.removed.length ? `Removed before sending: ${a.removed.join(", ")}. ` : "No personal data was recognized. "}
-            Only wordings in force for this case are included.
+            Removal goes by patterns, so check the text for names it missed. Only wordings in force for this case are included.
           </p>
           <pre>{a.sent}</pre>
         </details>

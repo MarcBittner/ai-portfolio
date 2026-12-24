@@ -47,8 +47,34 @@ def test_release_check_counts():
     assert r["total"] == len(r["rows"]) and r["right"] == sum(x["result"] == "Right" for x in r["rows"])
     assert r["right"] == r["total"] and r["plain_right"] < r["right"]
     after = client.post("/api/release-check", json={"notices": [NEXT_NOTICE]}).json()
+    # Taking the newest wording each time does not help either: it is wrong before a notice starts and after it ends.
+    assert r["newest_right"] < r["right"]
     assert after["stale"] > 0 and after["right"] + after["stale"] == after["total"]
 
 
 def test_health():
     assert client.get("/health").json() == {"status": "ok"}
+
+
+def test_a_question_that_grows_when_personal_data_is_replaced_can_be_checked_and_asked_again():
+    body = {"notices": [], "question": ("voucher valid a@b.c " * 100)[:2000], "program": "Vouchers", "action_date": "2026-11-02"}
+    a = client.post("/api/ask", json=body).json()
+    assert len(a["question"]) > 2000
+    r = client.post("/api/recheck", json={"notices": [], "answers": [{**a, "id": 1}]})
+    assert r.status_code == 200 and r.json()[0]["state"] == "Still right"
+    assert client.post("/api/ask", json={**body, "question": a["question"]}).status_code == 200
+
+
+@pytest.mark.parametrize("start", ["0001-01-01", "9999-12-31"])
+def test_a_notice_with_an_impossible_year_is_refused(start):
+    text = ("NOTICE 2027-05\nIssued: 2027-01-01\nAmends section 4.1\nPrograms: all\n"
+            f"Applies to: applications received on or after {start}\nUntil: 9999-12-31\nText: A voucher is valid.")
+    r = client.post("/api/notices", json={"notices": [], "text": text})
+    assert r.status_code == 422 and "Line 5" in r.json()["detail"]
+
+
+def test_an_oversized_request_is_refused_before_it_is_read():
+    r = client.post("/api/ask", content=b"x" * 2_000_001, headers={"content-type": "application/json"})
+    assert r.status_code == 413 and "too large" in r.json()["detail"]
+    r = client.post("/api/ask", content=iter([b"{}"]), headers={"content-type": "application/json"})
+    assert r.status_code == 411

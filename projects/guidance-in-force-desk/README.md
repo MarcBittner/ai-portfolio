@@ -24,7 +24,7 @@ The agency, handbook, notices and people are invented. None of it is a real hous
 2. Set **Action takes effect** to June 30, 2026 and press **Find the rule in force**. The notice had not started, so the $5,000 handbook text governs.
 3. Press **Medical costs**. The desk asks when the application was received, because two wordings are possible. Fill in **Application received** with May 20, 2026 and ask again: 3 percent. With July 20, 2026 it is 10 percent.
 4. Press **Publish notice**. Two of the sample answers turn **Out of date**. The same questions asked for 2026 dates stay right. Press **Answer again**, then **Copy correction**.
-5. Press **Run release check** to compare the desk with the same search without dates on fixed questions.
+5. Press **Run release check**. After the sample notice the desk is right on 14 of 15 questions, and the last expected answer is stale and needs a person. The same search is right on 10 without dates, and on 8 if it takes the newest wording.
 
 ## What it does
 
@@ -41,8 +41,8 @@ The agency, handbook, notices and people are invented. None of it is a real hous
 - **The model sees only wording in force.** Code settles start dates, end dates, programs and rescinded sections first. It sends at most three sections. It relies on the dates the user enters.
 - **A model answer needs a quote.** The quote must be in the cited section, and figures in the answer must be in the quote or the question. If not, the screen shows the rule's own words and the reason. This does not catch a wrong reading that uses the right figures.
 - **Unclear order goes to a person.** If one notice was issued later but another starts later, the desk shows both and gives no answer.
-- **Personal data is removed by pattern.** Social Security numbers, phones, emails, birth dates, street addresses, record numbers and titled names are replaced before the call. A bare first name gets through. The screen shows the text that was sent.
-- **It works without a model.** Then it quotes the closest sentence of the rule, and the screen says so.
+- **Personal data is removed by pattern.** Social Security numbers, phones, emails, birth dates, street addresses, record numbers and titled names are replaced before the call. A name with no title or role word before it, or an address in lower case, gets through. The screen shows the text that was sent.
+- **It works without a model.** If none is connected or it fails, the desk quotes the closest sentence of the rule, and the screen says so.
 
 ![A new notice is published and earlier answers are marked out of date](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/guidance-in-force-desk/docs/detail.png)
 
@@ -80,13 +80,13 @@ docker build -t guidance-in-force-desk .
 docker run --rm -p 8080:8080 guidance-in-force-desk
 ```
 
-Open http://localhost:8080. To use a model, pass `LLM_GATEWAY_URL` with an OpenAI-compatible address, and `LLM_MODEL` and `LLM_API_KEY` if it needs them.
+Open http://localhost:8080. To use a model, pass `LLM_GATEWAY_URL` with the base address of a server that answers `/v1/chat/completions`, and `LLM_MODEL` and `LLM_API_KEY` if it needs them.
 
 ## Technical details
 
 - **Privacy:** the server stores no questions, notices or answers. They stay in the browser's local storage, with the question saved after removal. **Reset sample data** clears them.
-- **Limits:** 20 notices, 200 saved answers, 2,000 characters per question.
+- **Limits:** 20 notices, 200 saved answers, 2,000 characters per question, 2 MB per request.
 - **Search:** the vectors are word weights, not neural embeddings. They need shared words or a short list of synonyms. A question that shares too little gets no answer.
 - **Data:** one handbook with 15 sections and three notices, in `src/inforce/library.py`.
-- **Tests:** version cases worked out by hand, bad notices, bad model replies, a dead model address, and recheck after a notice.
-- **Not included:** sign-in, a shared audit log, PDF import, and a measured score for model answers.
+- **Tests:** version cases worked out by hand, bad notices, bad model replies, a dead model address, a model that refuses, and recheck after a notice.
+- **Not included:** sign-in, a shared audit log, PDF import, and a measured score for model answers. A recheck looks at the section an answer cited, so a new section that also matters is not flagged.

@@ -23,6 +23,16 @@ export function outOfDate(list: Given[], checks: Check[]): number[] {
   return list.filter((a, i) => checks[i]?.state === "Out of date" && !a.correctedBy).map((a) => a.id);
 }
 
+/** Out of date first, then corrected ones with their correction to copy, then the newest. */
+export function inOrder(list: Given[], stale: number[]): Given[] {
+  const rank = (a: Given) => (stale.includes(a.id) ? 0 : a.correctedBy ? 1 : 2);
+  return [...list].sort((a, b) => rank(a) - rank(b) || b.id - a.id);
+}
+
+/** What a recheck needs. The rest of the answer stays in the browser. */
+export const forCheck = (list: Given[]) => list.map(({ id, question, program, action_date, application_date, outcome, section, version_id, written_by, read }) =>
+  ({ id, question, program, action_date, application_date, outcome, section, version_id, written_by, read }));
+
 export const said = (a: Given | Omit<Given, "id">): string =>
   a.outcome === "answered" ? a.answer : a.outcome === "not covered" ? "No rule in force answers this." : `No answer: ${a.outcome}.`;
 
@@ -30,7 +40,7 @@ export function correction(old: Given, now: Given): string {
   return [
     `Correction to answer ${old.id}`, "",
     `Question: ${old.question}`,
-    `Case: ${old.program}, action effective ${day(old.action_date)}`, "",
+    `Case: ${old.program}, action effective ${day(old.action_date)}${now.application_date ? `, application received ${day(now.application_date)}` : ""}`, "",
     `We told you: ${said(old)}${old.source ? ` (section ${old.section}, ${old.source})` : ""}`,
     `The rule in force for this case is: ${said(now)}${now.source ? ` (section ${now.section}, ${now.source})` : ""}`,
   ].join("\n");

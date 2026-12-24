@@ -112,6 +112,9 @@ def test_parse_notice():
     (("Text: The limit is $55,000.\nIt is reviewed each year.\n", ""), "no Text"),
     (("section 8.1 Remote briefings", "section 3.4 Remote briefings"), "already in the library"),
     (("2027-01-01\nUntil", "2027-02-30\nUntil"), "2027-02-30 is not a date"),
+    (("Until: 2027-12-31\nText: The limit is $55,000.", "Text: The limit is $55,000.\nUntil: 2027-12-31"),
+     "before the Text line"),
+    (("Programs: all", "Programs: all\nPrograms: Vouchers"), "twice"),
 ])
 def test_a_bad_notice_names_its_line(change, message):
     assert change[0] in NOTICE

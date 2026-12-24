@@ -89,7 +89,10 @@ class NoticeError(ValueError):
 
 def _date(raw: str, n: int) -> date:
     try:
-        return date.fromisoformat(raw.strip())
+        day = date.fromisoformat(raw.strip())
+        if not 1900 <= day.year <= 2200:
+            raise ValueError
+        return day
     except ValueError:
         raise NoticeError(f"Line {n}: {raw.strip()[:40]} is not a date. Write it as 2027-01-31.") from None
 
@@ -118,14 +121,19 @@ def parse_notice(text: str, titles: dict[str, str]) -> list[Version]:
             if any(i["section"] == section for i in items):
                 raise NoticeError(f"Line {n}: section {section} appears twice in this notice.")
             items.append({"n": n, "verb": verb, "section": section, "title": titles.get(section, title), "text": None,
-                          "start": None, "until": None, "by": "", "programs": None})
+                          "start": None, "until": None, "by": "", "programs": None, "seen": set()})
             continue
         if not items:
             raise NoticeError(f"Line {n}: expected Amends, Rescinds or Adds section and a number.")
         item = items[-1]
-        key, _, value = line.partition(":")
+        key, colon, value = line.partition(":")
         key, value = key.strip().lower(), value.strip()
+        if key in ("programs", "applies to", "until", "text") and colon and key in item["seen"]:
+            raise NoticeError(f"Line {n}: {key.capitalize()} appears twice for section {item['section']}.")
+        item["seen"].add(key)
         if item["text"] is not None:
+            if key in ("programs", "applies to", "until") and colon:
+                raise NoticeError(f"Line {n}: put {key.capitalize()} before the Text line.")
             item["text"] += " " + line
         elif key == "programs":
             known = {p.lower(): p for p in PROGRAMS}
