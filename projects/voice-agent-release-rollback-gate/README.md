@@ -83,7 +83,7 @@ Set `LLM_GATEWAY_URL` to the base address of a chat completions service to turn 
 
 - **Limits per measure:** p95 turn latency may rise about 15% over the old value. Call completion at most 2 points under it. Handoff to a person at most 3 points over. Tool errors at most 1 point over.
 - **Steps:** they are fixed sentences with the release or percentage filled in. The rollback steps name a feature flag, Helm and Terraform. The app runs none of them.
-- **Privacy:** there is no login. When a gateway is set, **Ask the model first** sends it the case text of a trial to be judged, with your network address. All visitors share one audit list.
+- **Privacy:** there is no login. When a gateway is set, **Ask the model first** sends it the case text of a trial to be judged, with the visitor address the request reports. All visitors share one audit list.
 - **Known fault:** after 200 runs since a restart, new runs share one number and overwrite each other, so an approval can land on another visitor's case.
 - **Data:** the reports are written into the code. The app reads no call system.
 - **Tests:** unit tests, and an evaluation that runs each case and each bad proposal. Because the cases were written for this repository, it tests the rules, not accuracy on real calls.

@@ -81,7 +81,7 @@ Set `LLM_GATEWAY_URL` to the base address of a chat completions service to turn 
 ## Technical details
 
 - **Rules:** an irreversible change holds all three. A table lock holds the shared cluster and needs a window for the other two. An old cluster version, a new permission or a new outbound host holds customer-hosted installs. Versions are compared number by number, so 1.30 is newer than 1.9.
-- **Privacy:** there is no login. When a gateway is set, **Ask the model first** sends it the case text, with your network address. All visitors share one audit list.
+- **Privacy:** there is no login. When a gateway is set, **Ask the model first** sends it the case text, with the visitor address the request reports. All visitors share one audit list.
 - **Known fault:** after 200 runs since a restart, new runs share one number and overwrite each other, so an approval can land on another visitor's case.
 - **Data:** the facts are written into the code. The app reads no real cluster or release.
 - **Tests:** unit tests, and an evaluation that runs each case and each bad proposal. It exits with an error if one gives the wrong result.
