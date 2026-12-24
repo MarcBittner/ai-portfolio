@@ -1,0 +1,41 @@
+{
+  "name": "prescribed-burn-window-desk",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Prescribed fire planning: check each burn unit against its weather window and smoke limits, then request and approve ignition. Synthetic data.",
+  "scripts": {
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "build": "vite build --config web/vite.config.ts && esbuild server/index.ts --bundle --platform=node --format=cjs --packages=external --target=node22 --outfile=dist/server/index.cjs",
+    "start": "node dist/server/index.cjs",
+    "test": "vitest run && playwright test",
+    "test:unit": "vitest run",
+    "test:e2e": "playwright test"
+  },
+  "engines": {
+    "node": ">=22.13"
+  },
+  "dependencies": {
+    "express": "^4.22.3",
+    "mssql": "^11.0.3"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "^4.14.1",
+    "@emotion/react": "^11.14.0",
+    "@emotion/styled": "^11.14.1",
+    "@mui/material": "^6.5.0",
+    "@playwright/test": "^1.66.1",
+    "@types/express": "^4.17.25",
+    "@types/mssql": "^9.1.11",
+    "@types/node": "^22.20.8",
+    "@types/react": "^18.3.33",
+    "@types/react-dom": "^18.3.7",
+    "@vitejs/plugin-react": "^4.7.0",
+    "esbuild": "^0.24.2",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1",
+    "typescript": "^5.9.3",
+    "vite": "^6.4.6",
+    "vitest": "^3.2.7"
+  }
+}
