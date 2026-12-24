@@ -1,0 +1,73 @@
+fragment CheckParts on Check { checkId title rule outcome detail reads }
+
+fragment PlanParts on Plan {
+  id name about revision ready
+  sections {
+    id sectionId name lead status canSign signedBy signedAt blockers
+    moved { label was now changedBy changedAt }
+    checks { ...CheckParts }
+    answers {
+      id questionId sectionId label hint kind value display needed revision changedBy changedAt readBy
+      options { value label }
+    }
+  }
+  events { id revision kind subject was now withdrew by at }
+  packages {
+    id number sentBy sentAt
+    answers { section label value nowInPlan }
+    signOffs { section by at }
+  }
+}
+
+query PlanList { plans { id name } }
+
+query OnePlan($id: ID!) { plan(id: $id) { ...PlanParts } }
+
+query Heartbeat($id: ID!) { plan(id: $id) { id revision } }
+
+query ChangeImpact($planId: ID!, $questionId: ID!, $value: String!) {
+  changeImpact(planId: $planId, questionId: $questionId, value: $value) {
+    __typename
+    ... on ChangeImpact {
+      label was now value unchanged
+      sections { sectionId name lead before after reads broken { ...CheckParts } passes { ...CheckParts } }
+      closest { value display limits { ...CheckParts } }
+    }
+    ... on InvalidAnswer { message }
+  }
+}
+
+mutation SaveAnswer($planId: ID!, $questionId: ID!, $value: String!, $expectedRevision: Int!, $as: String!) {
+  saveAnswer(planId: $planId, questionId: $questionId, value: $value, expectedRevision: $expectedRevision, as: $as) {
+    __typename
+    ... on PlanUpdated { plan { ...PlanParts } }
+    ... on AnswerConflict { label yours yourValue theirs theirValue theirRevision changedBy changedAt }
+    ... on InvalidAnswer { message }
+  }
+}
+
+mutation SignOff($planId: ID!, $sectionId: ID!, $seenRevision: Int!) {
+  signOff(planId: $planId, sectionId: $sectionId, seenRevision: $seenRevision) {
+    __typename
+    ... on PlanUpdated { plan { ...PlanParts } }
+    ... on Refused { reasons }
+  }
+}
+
+mutation SendToClearance($planId: ID!, $seenRevision: Int!) {
+  sendToClearance(planId: $planId, seenRevision: $seenRevision) {
+    __typename
+    ... on PlanUpdated { plan { ...PlanParts } }
+    ... on Refused { reasons }
+  }
+}
+
+mutation CreatePlan($name: String!) {
+  createPlan(name: $name) {
+    __typename
+    ... on PlanUpdated { plan { ...PlanParts } }
+    ... on Refused { reasons }
+  }
+}
+
+mutation ResetSampleData { resetSampleData { id name } }

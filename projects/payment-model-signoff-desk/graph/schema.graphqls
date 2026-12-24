@@ -1,0 +1,146 @@
+scalar Time
+
+enum Kind { DATE CHOICE WHOLE MONEY }
+"HOLDS: signed, and nothing it rests on has moved. CONFIRM: signed, an answer moved, every check still passes. FIX: a check fails, or a signed section has a gap. OPEN: not signed yet."
+enum Status { HOLDS CONFIRM FIX OPEN }
+enum Outcome { PASS FAIL WAITING NOT_NEEDED }
+enum EventKind { ANSWER SIGN_OFF PACKAGE }
+
+type Option { value: String! label: String! }
+
+type Answer {
+  id: ID!
+  questionId: ID!
+  sectionId: ID!
+  label: String!
+  hint: String!
+  kind: Kind!
+  options: [Option!]!
+  "The stored form: a date as 2027-10-01, a choice as its value, blank as an empty text."
+  value: String!
+  display: String!
+  "False when other answers in the plan make this one unnecessary."
+  needed: Boolean!
+  "Send this back as expectedRevision when saving. 0 means nobody has ever filled it in."
+  revision: Int!
+  changedBy: String!
+  changedAt: Time
+  "Names of the sections whose sign-off reads this answer today, its own section left out."
+  readBy: [String!]!
+}
+
+"checkId, not id: the same check appears in a plan and in a preview with different results, so a client cache must not merge them."
+type Check { checkId: ID! title: String! rule: String! outcome: Outcome! detail: String! reads: [String!]! }
+type Moved { label: String! was: String! now: String! changedBy: String! changedAt: Time }
+
+type Section {
+  id: ID!
+  sectionId: ID!
+  name: String!
+  lead: String!
+  status: Status!
+  canSign: Boolean!
+  signedBy: String
+  signedAt: Time
+  moved: [Moved!]!
+  blockers: [String!]!
+  checks: [Check!]!
+  answers: [Answer!]!
+}
+
+type Event {
+  id: ID!
+  revision: Int!
+  kind: EventKind!
+  subject: String!
+  was: String!
+  now: String!
+  withdrew: [String!]!
+  by: String!
+  at: Time!
+}
+
+type PackageAnswer { section: String! label: String! value: String! "The value in the plan now, when it is no longer the same." nowInPlan: String }
+type PackageSignOff { section: String! by: String! at: Time! }
+type ClearancePackage {
+  id: ID!
+  number: Int!
+  sentBy: String!
+  sentAt: Time!
+  answers: [PackageAnswer!]!
+  signOffs: [PackageSignOff!]!
+}
+
+type Plan {
+  id: ID!
+  name: String!
+  about: String!
+  "Send this back as seenRevision when signing or sending."
+  revision: Int!
+  ready: Boolean!
+  sections: [Section!]!
+  events: [Event!]!
+  packages: [ClearancePackage!]!
+}
+
+type SectionImpact {
+  sectionId: ID!
+  name: String!
+  lead: String!
+  before: Status!
+  after: Status!
+  reads: Boolean!
+  broken: [Check!]!
+  passes: [Check!]!
+}
+
+type ClosestDate {
+  value: String!
+  display: String!
+  "What breaks one day nearer to the date that was asked for."
+  limits: [Check!]!
+}
+
+type ChangeImpact {
+  label: String!
+  was: String!
+  now: String!
+  "The normalized value, ready to save."
+  value: String!
+  unchanged: Boolean!
+  sections: [SectionImpact!]!
+  closest: ClosestDate
+}
+
+type InvalidAnswer { message: String! }
+type AnswerConflict {
+  label: String!
+  yours: String!
+  yourValue: String!
+  theirs: String!
+  theirValue: String!
+  theirRevision: Int!
+  changedBy: String!
+  changedAt: Time
+}
+type Refused { reasons: [String!]! }
+type PlanUpdated { plan: Plan! }
+
+union ImpactResult = ChangeImpact | InvalidAnswer
+union SaveResult = PlanUpdated | AnswerConflict | InvalidAnswer
+union DecisionResult = PlanUpdated | Refused
+
+type Query {
+  plans: [Plan!]!
+  plan(id: ID!): Plan
+  "What saving this value would do. Nothing is saved."
+  changeImpact(planId: ID!, questionId: ID!, value: String!): ImpactResult!
+}
+
+type Mutation {
+  saveAnswer(planId: ID!, questionId: ID!, value: String!, expectedRevision: Int!, as: String!): SaveResult!
+  signOff(planId: ID!, sectionId: ID!, seenRevision: Int!): DecisionResult!
+  sendToClearance(planId: ID!, seenRevision: Int!): DecisionResult!
+  createPlan(name: String!): DecisionResult!
+  resetSampleData: [Plan!]!
+}
