@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Forecast hindsight check</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="style.css">
+<script type="module" src="app.js"></script>
+</head>
+<body>
+<header>
+  <div>
+    <h1>Did this backtest use a forecast that had not arrived yet?</h1>
+    <p>A model run is stamped 06Z but reaches the store hours later. A backtest that joins on run time sees it early and looks better than live. Weather, stations and runs are invented.</p>
+  </div>
+  <div class="head-side">
+    <span class="quiet">Platform clock <b id="now">...</b></span>
+    <button id="reset" type="button">Reset sample data</button>
+  </div>
+</header>
+<nav role="tablist" aria-label="Screens">
+  <button role="tab" data-tab="backtest" aria-selected="true">Check a backtest</button>
+  <button role="tab" data-tab="deliveries" aria-selected="false">Deliveries <span id="waiting" class="count"></span></button>
+  <button role="tab" data-tab="place" aria-selected="false">Read one place</button>
+</nav>
+<main>
+  <section id="backtest">
+    <form id="ask">
+      <fieldset class="rules">
+        <legend>How does the backtest pick its forecast?</legend>
+        <label><input type="radio" name="rule" value="run_time" checked><span><b>Newest run time</b>Latest run stamped before the decision</span></label>
+        <label><input type="radio" name="rule" value="fixed_delay"><span><b>Run time plus a fixed delay</b>Assume every run takes the same time</span></label>
+        <label><input type="radio" name="rule" value="as_known"><span><b>As known at the decision</b>Use the recorded arrival of every file</span></label>
+        <label><input type="radio" name="rule" value="own"><span><b>My own rows</b>Paste what your backtest used</span></label>
+      </fieldset>
+      <div class="row">
+        <label class="gen">Station<select name="station"></select></label>
+        <label class="gen">Decision at<select name="hour"></select></label>
+        <label class="gen">Hours ahead<select name="ahead"></select></label>
+        <label class="gen" id="delay-box" hidden>Fixed delay<select name="delay"></select></label>
+        <label>Variable<select name="variable"><option value="wind_speed_80m">Wind at 80 m, m/s</option><option value="temperature_2m">Temperature at 2 m, °C</option></select></label>
+        <label>A run is known when<select name="clock"><option value="received">it reached our store</option><option value="published">the source released it</option></select></label>
+      </div>
+      <div id="own" hidden>
+        <label for="csv">Rows as CSV. Times need a zone, for example Z. At most 500 rows.</label>
+        <textarea id="csv" rows="7" spellcheck="false"></textarea>
+        <div class="row"><button type="button" id="check" class="primary">Check my rows</button><button type="button" id="fill">Fill with the last result</button></div>
+      </div>
+    </form>
+    <div id="problem" class="problem" role="alert" hidden></div>
+    <div id="report" aria-live="polite"></div>
+  </section>
+
+  <section id="deliveries" hidden>
+    <h2>Files waiting to be loaded</h2>
+    <p class="quiet">Late, corrected and faulty files are normal. Loading one must never change what an older check was allowed to see.</p>
+    <label class="tick"><input type="checkbox" id="crash"> Stop the loader just before its commit</label>
+    <div id="inbox"></div>
+    <h2>When each run arrived</h2>
+    <p class="quiet">Hours 0-18 are due 2 h 30 min after run time, hours 19-48 after 4 h. The same counts are on <a href="metrics">/metrics</a> for alerting.</p>
+    <div class="scroll" id="arrivals"></div>
+    <p class="quiet" id="lake"></p>
+  </section>
+
+  <section id="place" hidden>
+    <h2>The next 36 hours at one place, as known then</h2>
+    <form id="point" class="row">
+      <label>Station<select name="station"></select></label>
+      <label>Latitude<input name="lat" inputmode="decimal" size="8"></label>
+      <label>Longitude<input name="lon" inputmode="decimal" size="8"></label>
+      <label>As known at<input name="asOf" value="2026-03-05T09:00Z" size="19"></label>
+      <label>Variable<select name="variable"><option value="wind_speed_80m">Wind at 80 m, m/s</option><option value="temperature_2m">Temperature at 2 m, °C</option></select></label>
+      <label>A run is known when<select name="clock"><option value="received">it reached our store</option><option value="published">the source released it</option></select></label>
+      <button class="primary">Read</button>
+    </form>
+    <div id="point-problem" class="problem" role="alert" hidden></div>
+    <div id="series"></div>
+  </section>
+</main>
+</body>
+</html>
