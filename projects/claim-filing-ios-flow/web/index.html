@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>File a property claim from a phone, once</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font:15px/1.45 system-ui,sans-serif;background:#f3f4f7;color:#14161c}
+header{padding:20px 16px 4px;max-width:980px;margin:auto}h1{margin:0 0 4px;font-size:22px}header p{margin:0;color:#525866;max-width:80ch}
+main{display:flex;flex-wrap:wrap;gap:20px;max-width:980px;margin:auto;padding:16px;align-items:flex-start}
+#phone{width:340px;max-width:100%;min-height:620px;background:#fff;border:10px solid #14161c;border-radius:42px;padding:22px 16px;display:flex;flex-direction:column;gap:9px}
+aside{flex:1;min-width:0;flex-basis:300px;display:flex;flex-direction:column;gap:14px}
+section{background:#fff;border-radius:14px;padding:14px 16px}h2{font-size:14px;margin:0 0 8px}#phone h2{font-size:22px;margin:0}
+label{display:block;font-size:13px;color:#525866}input,select,textarea{width:100%;max-width:100%;font:inherit;padding:8px;border:1px solid #c9ced9;border-radius:10px;margin-top:2px;background:#fff;color:#14161c}
+button{font:inherit;font-weight:600;padding:11px;border-radius:12px;border:0;background:#0f766e;color:#fff;cursor:pointer;width:100%}
+button.alt{background:#e8ebf3;color:#14161c}button:disabled{opacity:.5}
+.msg{background:#fff4d6;border-radius:10px;padding:10px;margin:0}.muted{color:#525866;margin:0}.big{font-size:34px;font-weight:700;margin:0}
+.net label{display:flex;gap:8px;align-items:center;color:inherit;font-size:14px;padding:3px 0}.net input{width:auto;margin:0}
+.scroll{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:13px}td,th{text-align:left;padding:3px 8px 3px 0;border-bottom:1px solid #edf0f5;white-space:nowrap}
+#count{font-size:28px;font-weight:700}
+footer{max-width:960px;margin:8px auto 24px;padding:0 16px;font-size:12px;opacity:.75;text-align:center}
+</style></head><body>
+<header><h1>File a property claim from a phone, once, even when the API misbehaves</h1>
+<p>A native iOS claim screen's logic, written in Swift. Break the claims service on the right, then check what the policyholder is told and how many claims the service holds. All data is invented.</p></header>
+<main>
+<div id="phone" aria-live="polite"><p class="muted">Loading the app. A sleeping server can take a minute.</p></div>
+<aside>
+<section class="net"><h2>Claims service behaviour</h2>
+<label><input type="radio" name="mode" value="good">Working</label>
+<label><input type="radio" name="mode" value="tokenExpired">Sign-in token expired (once)</label>
+<label><input type="radio" name="mode" value="errorsTwice">HTTP 503 twice, then works</label>
+<label><input type="radio" name="mode" value="replyLost">Claim saved, reply lost (once)</label>
+<label><input type="radio" name="mode" value="offline">Phone is offline</label>
+<label><input type="radio" name="mode" value="fieldRenamed">Backend renamed a JSON field</label></section>
+<section><h2>Claims on the service</h2><div id="count">0</div><div class="scroll"><table id="claims"></table></div></section>
+<section><h2>REST calls the app made</h2><div class="scroll"><table id="calls"></table></div></section>
+</aside></main>
+<footer>The AI button uses limited free models: a free hosted tier first, then a small CPU model on a shared demo server. When none answers, built-in rules fill the form and the screen says so.</footer>
+<script>
+"use strict";
+let session=null,queue=Promise.resolve();
+const $=s=>document.querySelector(s);
+function el(tag,props={},...kids){const n=document.createElement(tag);Object.assign(n,props);n.append(...kids);return n}
+const button=(text,action,alt)=>el("button",{type:"button",textContent:text,className:alt?"alt":"",onclick:action});
+const note=text=>el("p",{className:"msg",textContent:text});
+const labelled=(text,control)=>el("label",{},text,control);
+const input=(id,value,extra={})=>el("input",{id,value,maxLength:40,...extra});
+const formNow=()=>({description:$("#description").value,cause:$("#cause").value,room:$("#room").value,when:$("#when").value,amount:$("#amount").value});
+function call(command){
+  queue=queue.then(async()=>{
+    $("#phone").setAttribute("aria-busy","true");
+    document.querySelectorAll("#phone button").forEach(b=>b.disabled=true);
+    try{
+      const r=await fetch("/api/app",{method:"POST",body:JSON.stringify({...command,session})});
+      if(!r.ok)throw new Error(r.status);
+      const data=await r.json();session=data.session;render(data);
+    }catch(e){
+      document.querySelectorAll("#phone button").forEach(b=>b.disabled=false);
+      $("#phone").append(note("The demo server did not answer. Press the button again."));
+    }
+    $("#phone").removeAttribute("aria-busy");
+  });
+}
+function render({app,mode,claims,calls}){
+  const p=$("#phone"),f=app.form;p.replaceChildren(el("h2",{textContent:"File a claim"}));
+  if(app.screen==="form"){
+    const text=el("textarea",{id:"description",rows:3,maxLength:400,value:f.description,placeholder:"A pipe burst in the kitchen last night, about $1,200 of damage."});
+    const cause=el("select",{id:"cause"},...["","water","fire","theft","storm","other"].map(c=>el("option",{value:c,textContent:c||"Choose"})));
+    cause.value=f.cause;
+    p.append(labelled("What happened?",text),
+      button("Fill in from my words",()=>call({action:"draft",text:text.value||text.placeholder}),true),
+      button("Ask an AI model to fill it in",()=>{const t=text.value||text.placeholder;call({action:"askModel",text:t});
+        $("#phone h2").after(note("Asking the model. A small free model can take a minute."))},true));
+    if(app.draftedBy)p.append(el("p",{className:"muted",id:"by",textContent:"Drafted by: "+app.draftedBy}));
+    p.append(labelled("Cause",cause),labelled("Where",input("room",f.room)),labelled("When",input("when",f.when)),
+      labelled("Estimated cost (USD)",input("amount",f.amount,{maxLength:10,inputMode:"decimal"})));
+    [...app.notes,...app.errors].forEach(m=>p.append(note(m)));
+    p.append(button("Review claim",()=>call({action:"review",form:formNow()})));
+  }else if(app.screen==="review"){
+    [["What happened",f.description],["Cause",f.cause],["Where",f.room],["When",f.when],["Estimated cost","$"+f.amount.replace("$","")]]
+      .forEach(([k,v])=>p.append(el("p",{className:"muted",textContent:k}),el("div",{textContent:v})));
+    p.append(button("Submit claim",()=>call({action:"submit"})),button("Edit",()=>call({action:"edit"}),true));
+  }else if(app.screen==="sent"){
+    p.append(el("p",{className:"muted",textContent:"Claim received"}),el("p",{className:"big",textContent:app.claim.claimNumber}),
+      el("p",{textContent:"Estimated cost $"+(app.claim.amountCents/100).toFixed(2)}),button("New claim",()=>call({action:"new"})));
+  }else if(app.screen==="waiting"){
+    p.append(note(app.message),button("Send now",()=>call({action:"send"})));
+  }else{
+    p.append(note(app.message),button("Edit claim",()=>call({action:"edit"})));
+  }
+  document.querySelectorAll("[name=mode]").forEach(r=>r.checked=r.value===mode);
+  $("#count").textContent=claims.length;
+  const table=(id,head,rows)=>$(id).replaceChildren(el("tr",{},...head.map(h=>el("th",{textContent:h}))),
+    ...rows.map(r=>el("tr",{},...r.map(c=>el("td",{textContent:c})))));
+  table("#claims",["Number","Where","Cost"],claims.map(c=>[c.claimNumber,c.room,"$"+(c.amountCents/100).toFixed(2)]));
+  table("#calls",["Request","Result","Idempotency key"],calls.map(c=>[c.request,c.result,c.key||""]));
+}
+document.querySelectorAll("[name=mode]").forEach(r=>r.onchange=()=>call({action:"mode",mode:r.value}));
+call({action:"state"});
+</script></body></html>
