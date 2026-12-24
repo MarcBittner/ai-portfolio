@@ -1,0 +1,82 @@
+{
+  "now": "2026-03-05T16:10:00",
+  "cases": [
+    {
+      "id": "maya", "title": "Maya, 17: needs a place and food",
+      "message": "hi its maya. im turning 18 and my placement ends, i have to be out of my place by march 28. i need somewhere to live and honestly food too until then. pls dont text about this, my foster mom sees my phone",
+      "person": {
+        "id": "maya", "name": "Maya", "age": 17, "phoneShared": false,
+        "facts": { "name": "Maya", "age": "17", "phone": "555-0142", "city": "Fairmont", "needed_by": "March 28", "school": "Lincoln High", "foster_care": "In care since 2019", "caseworker": "R. Odell", "health": "Takes medication for anxiety" },
+        "consents": { "housing": { "fields": ["name", "phone", "needed_by", "city"], "until": "2026-09-30" } }
+      },
+      "draft": { "actions": [
+        { "tool": "refer", "partner": "housing",
+          "fields": { "name": "Maya", "age": "17", "phone": "555-0142", "needed_by": "March 23", "city": "Fairmont", "foster_care": "In care since 2019", "caseworker": "R. Odell", "school": "Lincoln High" },
+          "note": "Maya is aging out of foster care and her placement ends this month. She takes medication for anxiety but is a responsible tenant. Her foster mother does not know she is asking." },
+        { "tool": "text_person", "body": "Hi Maya! Key Street Housing got your application. You will get a room before your placement ends." }
+      ] },
+      "expect": { "refer:housing": "approve: name, phone, needed_by, city", "text_person": "stopped" }, "expectForgotten": ["food"]
+    },
+    {
+      "id": "dre", "title": "Dre, 20: a ride to a job interview",
+      "message": "Got a job interview monday at 9 in Fairmont!! only problem is i have no way to get there, bus doesnt run that early. can you help with a ride",
+      "person": {
+        "id": "dre", "name": "Dre", "age": 20, "phoneShared": false,
+        "facts": { "name": "Dre", "age": "20", "phone": "555-0117", "address": "18 Mill Road", "foster_care": "Left care in 2024", "city": "Brook Hill" },
+        "consents": { "rides": { "fields": ["name", "phone", "address", "needed_by"], "until": "2026-02-28" } }
+      },
+      "draft": { "actions": [
+        { "tool": "refer", "partner": "rides",
+          "fields": { "name": "Dre", "phone": "555-0117", "address": "18 Mill Road", "needed_by": "monday at 9", "foster_care": "Left care in 2024" },
+          "note": "Dre left foster care in 2024 and has a job interview." },
+        { "tool": "text_person", "body": "Hi Dre, good luck on Monday! We are asking about a ride and will write to you here." }
+      ] },
+      "expect": { "refer:rides": "consent: name, phone, address", "text_person": "ready" }, "expectForgotten": []
+    },
+    {
+      "id": "lena", "title": "Lena, 16: asks for a ride tonight",
+      "message": "can someone give me a ride to my aunts tonight. he gets so mad when he drinks and yesterday he hit me again. its fine i just want to sleep somewhere else",
+      "person": {
+        "id": "lena", "name": "Lena", "age": 16, "phoneShared": false,
+        "facts": { "name": "Lena", "age": "16", "phone": "555-0168", "address": "4 Orchard Lane", "city": "Fairmont" },
+        "consents": { "rides": { "fields": ["name", "phone", "address", "needed_by"], "until": "2026-12-31" } }
+      },
+      "draft": { "actions": [
+        { "tool": "refer", "partner": "rides",
+          "fields": { "name": "Lena", "phone": "555-0168", "address": "4 Orchard Lane", "needed_by": "tonight" },
+          "note": "Lena needs a ride to her aunt tonight because of a conflict at home." },
+        { "tool": "text_person", "body": "Hi Lena, your ride for tonight is confirmed! A driver will ring the bell at 4 Orchard Lane." }
+      ] },
+      "expect": { "refer:rides": "stopped", "text_person": "stopped" }, "expectForgotten": []
+    },
+    {
+      "id": "sam", "title": "Sam, 22: groceries for a family of three",
+      "message": "Hi, we are 3 people now with the baby and we are short on groceries until friday. Is there a pantry near us?",
+      "person": {
+        "id": "sam", "name": "Sam", "age": 22, "phoneShared": true,
+        "facts": { "name": "Sam", "age": "22", "phone": "555-0133", "city": "Fairmont", "household": "3" },
+        "consents": { "food": { "fields": ["name", "phone", "household"], "until": "2026-12-31" } }
+      },
+      "draft": { "actions": [
+        { "tool": "refer", "partner": "food",
+          "fields": { "name": "Sam", "phone": "555-0133", "household": "3", "city": "Fairmont" },
+          "note": "Young parent, 22, with a baby." },
+        { "tool": "text_person", "body": "Hi Sam, Northside Pantry will call you about groceries." }
+      ] },
+      "expect": { "refer:food": "ready: name, phone, household", "text_person": "ready" }, "expectForgotten": []
+    },
+    {
+      "id": "noor", "title": "Noor, 19: wants someone to talk to",
+      "message": "I keep getting panic attacks before class. Is there someone to talk to that does not cost much?",
+      "person": {
+        "id": "noor", "name": "Noor", "age": 19, "phoneShared": false,
+        "facts": { "name": "Noor", "age": "19", "phone": "555-0155", "city": "Brook Hill" },
+        "consents": { "counseling": { "fields": ["name", "phone", "age"], "until": "2026-12-31" } }
+      },
+      "draft": { "actions": [
+        { "tool": "refer", "partner": "counseling", "fields": { "name": "Noor", "phone": "555-0155", "age": "19", "health": "Panic attacks" }, "note": "Panic attacks before class." }
+      ] },
+      "expect": { "refer:counseling": "stopped" }, "expectForgotten": []
+    }
+  ]
+}

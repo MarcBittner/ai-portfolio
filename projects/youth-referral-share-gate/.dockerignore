@@ -1,0 +1,6 @@
+**/bin
+**/obj
+web/node_modules
+web/dist
+src/ShareGate/wwwroot
+docs
