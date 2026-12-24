@@ -1,0 +1,72 @@
+{
+  "format_version": "1.2",
+  "terraform_version": "1.9.8",
+  "resource_changes": [
+    {
+      "address": "azurerm_kubernetes_cluster.prod",
+      "mode": "managed",
+      "type": "azurerm_kubernetes_cluster",
+      "name": "prod",
+      "provider_name": "registry.terraform.io/hashicorp/azurerm",
+      "change": {
+        "actions": [
+          "update"
+        ],
+        "before": {
+          "name": "aks-prod-weu",
+          "resource_group_name": "rg-prod-weu",
+          "location": "westeurope",
+          "kubernetes_version": "1.31.9",
+          "sku_tier": "Standard"
+        },
+        "after": {
+          "name": "aks-prod-weu",
+          "resource_group_name": "rg-prod-weu",
+          "location": "westeurope",
+          "kubernetes_version": "1.32.6",
+          "sku_tier": "Standard"
+        },
+        "after_unknown": {}
+      }
+    },
+    {
+      "address": "azurerm_kubernetes_cluster_node_pool.apps",
+      "mode": "managed",
+      "type": "azurerm_kubernetes_cluster_node_pool",
+      "name": "apps",
+      "provider_name": "registry.terraform.io/hashicorp/azurerm",
+      "change": {
+        "actions": [
+          "update"
+        ],
+        "before": {
+          "name": "apps",
+          "kubernetes_cluster_id": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-prod-weu/providers/Microsoft.ContainerService/managedClusters/aks-prod-weu",
+          "vm_size": "Standard_D4s_v5",
+          "node_count": 3,
+          "orchestrator_version": "1.31.9",
+          "upgrade_settings": [
+            {
+              "max_surge": "33%"
+            }
+          ]
+        },
+        "after": {
+          "name": "apps",
+          "kubernetes_cluster_id": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-prod-weu/providers/Microsoft.ContainerService/managedClusters/aks-prod-weu",
+          "vm_size": "Standard_D4s_v5",
+          "node_count": 3,
+          "orchestrator_version": "1.32.6",
+          "upgrade_settings": [
+            {
+              "max_surge": "33%"
+            }
+          ]
+        },
+        "after_unknown": {}
+      }
+    }
+  ],
+  "complete": true,
+  "errored": false
+}

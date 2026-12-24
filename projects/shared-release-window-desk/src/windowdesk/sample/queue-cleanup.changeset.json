@@ -1,0 +1,19 @@
+{
+  "StackName": "orders-messaging-prod",
+  "ChangeSetName": "retire-orders-events-v1",
+  "Status": "CREATE_COMPLETE",
+  "ExecutionStatus": "AVAILABLE",
+  "Changes": [
+    {
+      "Type": "Resource",
+      "ResourceChange": {
+        "Action": "Remove",
+        "LogicalResourceId": "OrdersEventsV1",
+        "PhysicalResourceId": "https://sqs.us-east-1.amazonaws.com/111122223333/orders-events-v1",
+        "ResourceType": "AWS::SQS::Queue",
+        "Scope": [],
+        "Details": []
+      }
+    }
+  ]
+}

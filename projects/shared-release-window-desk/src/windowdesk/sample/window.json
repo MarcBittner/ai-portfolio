@@ -1,0 +1,33 @@
+{
+  "window": {"start": "22:00", "minutes": 240, "engineers": 2, "keep_way_back": true},
+  "clusters": [
+    {"name": "aks-prod-weu", "cloud": "Azure", "version": "1.31", "live": "live-aks.yaml"},
+    {"name": "eks-prod-use1", "cloud": "AWS", "version": "1.32", "live": "live-eks.yaml"}
+  ],
+  "changes": [
+    {"id": "CHG-301", "title": "Upgrade AKS to 1.32", "team": "Platform", "pipeline": "Azure DevOps", "run": "#8841",
+     "cluster": "aks-prod-weu", "priority": "must", "minutes": 75, "undo_minutes": 40, "state": "platform/prod-weu",
+     "files": ["aks-upgrade.tfplan.json"]},
+    {"id": "CHG-302", "title": "Payments API 4.12", "team": "Payments", "pipeline": "GitHub Actions", "run": "#2207",
+     "cluster": "aks-prod-weu", "priority": "must", "minutes": 25, "undo_minutes": 15, "state": "",
+     "files": ["payments-api.yaml"]},
+    {"id": "CHG-303", "title": "Drop old card column", "team": "Payments", "pipeline": "Jenkins", "run": "#614",
+     "cluster": "aks-prod-weu", "priority": "should", "minutes": 10, "undo_minutes": 45, "state": "",
+     "files": ["payments-cleanup.sql"]},
+    {"id": "CHG-304", "title": "Metrics collector 3.1", "team": "Observability", "pipeline": "GitLab CI", "run": "#5530",
+     "cluster": "aks-prod-weu", "priority": "should", "minutes": 15, "undo_minutes": 10, "state": "",
+     "files": ["metrics-collector.yaml"]},
+    {"id": "CHG-305", "title": "Shrink EKS node group to 4", "team": "Cloud cost", "pipeline": "GitHub Actions", "run": "#918",
+     "cluster": "eks-prod-use1", "priority": "could", "minutes": 20, "undo_minutes": 15, "state": "platform/prod-use1",
+     "files": ["node-group-size.tfplan.json"]},
+    {"id": "CHG-306", "title": "Orders API to 8 replicas", "team": "Orders", "pipeline": "GitLab CI", "run": "#5534",
+     "cluster": "eks-prod-use1", "priority": "must", "minutes": 25, "undo_minutes": 10, "state": "",
+     "files": ["orders-api.yaml"]},
+    {"id": "CHG-307", "title": "Retire old orders queue", "team": "Integration", "pipeline": "Jenkins", "run": "#77",
+     "cluster": "eks-prod-use1", "priority": "could", "minutes": 10, "undo_minutes": 30, "state": "",
+     "files": ["queue-cleanup.changeset.json"]},
+    {"id": "CHG-308", "title": "Keep audit logs 365 days", "team": "Security", "pipeline": "Azure DevOps", "run": "#8843",
+     "cluster": "aks-prod-weu", "priority": "must", "minutes": 10, "undo_minutes": 5, "state": "platform/prod-weu",
+     "files": ["log-retention.tfplan.json"]}
+  ]
+}

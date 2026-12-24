@@ -1,0 +1,45 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: metrics-collector
+  namespace: monitoring
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: metrics-collector
+  template:
+    metadata:
+      labels:
+        app: metrics-collector
+    spec:
+      containers:
+        - name: metrics-collector
+          image: registry.example.internal/metrics-collector:3.1.0
+          resources:
+            requests:
+              cpu: 200m
+              memory: 512Mi
+---
+apiVersion: flowcontrol.apiserver.k8s.io/v1beta3
+kind: FlowSchema
+metadata:
+  name: metrics-collector
+spec:
+  priorityLevelConfiguration:
+    name: workload-low
+  matchingPrecedence: 1000
+  distinguisherMethod:
+    type: ByUser
+  rules:
+    - subjects:
+        - kind: ServiceAccount
+          serviceAccount:
+            name: metrics-collector
+            namespace: monitoring
+      resourceRules:
+        - verbs: ["list", "watch"]
+          apiGroups: [""]
+          resources: ["pods", "nodes"]
+          namespaces: ["*"]
+          clusterScope: true

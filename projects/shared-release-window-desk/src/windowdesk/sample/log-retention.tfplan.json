@@ -1,0 +1,33 @@
+{
+  "format_version": "1.2",
+  "terraform_version": "1.9.8",
+  "resource_changes": [
+    {
+      "address": "azurerm_log_analytics_workspace.prod",
+      "mode": "managed",
+      "type": "azurerm_log_analytics_workspace",
+      "name": "prod",
+      "provider_name": "registry.terraform.io/hashicorp/azurerm",
+      "change": {
+        "actions": [
+          "update"
+        ],
+        "before": {
+          "name": "log-prod-weu",
+          "resource_group_name": "rg-prod-weu",
+          "sku": "PerGB2018",
+          "retention_in_days": 90
+        },
+        "after": {
+          "name": "log-prod-weu",
+          "resource_group_name": "rg-prod-weu",
+          "sku": "PerGB2018",
+          "retention_in_days": 365
+        },
+        "after_unknown": {}
+      }
+    }
+  ],
+  "complete": true,
+  "errored": false
+}

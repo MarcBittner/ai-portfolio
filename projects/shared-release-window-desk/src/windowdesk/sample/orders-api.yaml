@@ -1,0 +1,36 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: orders-api
+  namespace: orders
+spec:
+  replicas: 8
+  selector:
+    matchLabels:
+      app: orders-api
+  template:
+    metadata:
+      labels:
+        app: orders-api
+    spec:
+      containers:
+        - name: orders-api
+          image: registry.example.internal/orders-api:7.2.0
+          resources:
+            requests:
+              cpu: 1500m
+              memory: 2Gi
+          env:
+            - name: ORDERS_QUEUE_URL
+              value: "https://sqs.us-east-1.amazonaws.com/111122223333/orders-events-v2"
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: orders-api
+  namespace: orders
+spec:
+  minAvailable: 6
+  selector:
+    matchLabels:
+      app: orders-api

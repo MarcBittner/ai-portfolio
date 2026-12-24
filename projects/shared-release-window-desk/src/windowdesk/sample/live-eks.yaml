@@ -1,0 +1,153 @@
+# kubectl get nodes,deployments,poddisruptionbudgets -A -o yaml (status trimmed)
+apiVersion: v1
+kind: List
+items:
+- apiVersion: v1
+  kind: Node
+  metadata:
+    name: ip-10-20-1-17.ec2.internal
+    labels:
+      eks.amazonaws.com/nodegroup: apps
+      node.kubernetes.io/instance-type: m6i.xlarge
+  status:
+    allocatable:
+      cpu: 3920m
+      memory: 14780Mi
+    nodeInfo:
+      kubeletVersion: v1.32.7
+- apiVersion: v1
+  kind: Node
+  metadata:
+    name: ip-10-20-2-17.ec2.internal
+    labels:
+      eks.amazonaws.com/nodegroup: apps
+      node.kubernetes.io/instance-type: m6i.xlarge
+  status:
+    allocatable:
+      cpu: 3920m
+      memory: 14780Mi
+    nodeInfo:
+      kubeletVersion: v1.32.7
+- apiVersion: v1
+  kind: Node
+  metadata:
+    name: ip-10-20-3-17.ec2.internal
+    labels:
+      eks.amazonaws.com/nodegroup: apps
+      node.kubernetes.io/instance-type: m6i.xlarge
+  status:
+    allocatable:
+      cpu: 3920m
+      memory: 14780Mi
+    nodeInfo:
+      kubeletVersion: v1.32.7
+- apiVersion: v1
+  kind: Node
+  metadata:
+    name: ip-10-20-4-17.ec2.internal
+    labels:
+      eks.amazonaws.com/nodegroup: apps
+      node.kubernetes.io/instance-type: m6i.xlarge
+  status:
+    allocatable:
+      cpu: 3920m
+      memory: 14780Mi
+    nodeInfo:
+      kubeletVersion: v1.32.7
+- apiVersion: v1
+  kind: Node
+  metadata:
+    name: ip-10-20-5-17.ec2.internal
+    labels:
+      eks.amazonaws.com/nodegroup: apps
+      node.kubernetes.io/instance-type: m6i.xlarge
+  status:
+    allocatable:
+      cpu: 3920m
+      memory: 14780Mi
+    nodeInfo:
+      kubeletVersion: v1.32.7
+- apiVersion: apps/v1
+  kind: Deployment
+  metadata:
+    name: orders-api
+    namespace: orders
+  spec:
+    replicas: 4
+    selector:
+      matchLabels:
+        app: orders-api
+    template:
+      metadata:
+        labels:
+          app: orders-api
+      spec:
+        containers:
+          - name: orders-api
+            image: registry.example.internal/orders-api:7.2.0
+            resources:
+              requests:
+                cpu: 1500m
+                memory: 2Gi
+            env:
+              - name: ORDERS_QUEUE_URL
+                value: "https://sqs.us-east-1.amazonaws.com/111122223333/orders-events-v2"
+- apiVersion: policy/v1
+  kind: PodDisruptionBudget
+  metadata:
+    name: orders-api
+    namespace: orders
+  spec:
+    minAvailable: 3
+    selector:
+      matchLabels:
+        app: orders-api
+- apiVersion: apps/v1
+  kind: Deployment
+  metadata:
+    name: invoice-worker
+    namespace: billing
+  spec:
+    replicas: 2
+    selector:
+      matchLabels:
+        app: invoice-worker
+    template:
+      metadata:
+        labels:
+          app: invoice-worker
+      spec:
+        containers:
+          - name: invoice-worker
+            image: registry.example.internal/invoice-worker:1.19.2
+            resources:
+              requests:
+                cpu: 1000m
+                memory: 1Gi
+            env:
+              - name: LOG_LEVEL
+                value: "info"
+              - name: SOURCE_QUEUE_URL
+                value: "https://sqs.us-east-1.amazonaws.com/111122223333/orders-events-v1"
+- apiVersion: apps/v1
+  kind: Deployment
+  metadata:
+    name: catalog-api
+    namespace: catalog
+  spec:
+    replicas: 3
+    selector:
+      matchLabels:
+        app: catalog-api
+    template:
+      metadata:
+        labels:
+          app: catalog-api
+      spec:
+        containers:
+          - name: catalog-api
+            image: registry.example.internal/catalog-api:5.0.1
+            resources:
+              requests:
+                cpu: 1200m
+                memory: 2Gi
