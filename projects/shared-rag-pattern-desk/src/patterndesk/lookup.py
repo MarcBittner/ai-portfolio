@@ -93,4 +93,4 @@ def look_up(docs, question: str, reader: str, settings: dict[str, str], words: d
 def is_right(hit: Hit, question) -> bool:
     if question.expect is None:
         return hit.doc is None
-    return hit.doc == question.expect and question.contains.lower() in hit.passage.lower()
+    return hit.allowed and hit.doc == question.expect and question.contains.lower() in hit.passage.lower()

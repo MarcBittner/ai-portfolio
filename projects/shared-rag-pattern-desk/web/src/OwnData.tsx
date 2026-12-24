@@ -5,7 +5,7 @@ const TABS: [string, string, string][] = [
   ["teams", "Teams", "One line per team: its own value for each part, the hours a move would take, and its working hours a week. rights: on, off. versions: current, all. passage: paragraph, whole. words: none, merged, own. floor: 20, 35, 50."],
   ["documents", "Pages", "The pages each team's assistant answers from. status is current or replaced. readers is all, or roles parted by a slash. // starts a new paragraph."],
   ["questions", "Test questions", "expect is the page that holds the answer, or none when the assistant should say it does not know. answer_contains is a phrase the passage must hold."],
-  ["words", "Word lists", "word is what people say, means is what the page says."],
+  ["words", "Word lists", "word is the one word people say, means is what the page says."],
   ["changes", "Fixes last quarter", "week is 1 to 12. part is rights, versions, passage, words or floor. Write the same fault the same way in each team, so it counts as one."],
   ["work", "Engineers' week", "What each engineer already does, in hours a week, and whether a customer waits for a date."],
 ];

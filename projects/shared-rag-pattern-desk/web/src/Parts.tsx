@@ -5,7 +5,8 @@ export function Parts({ r, plan, setPart }: { r: Result; plan: Plan; setPart: (p
   return (
     <section id="parts">
       <h2>1. What is shared, and what stays with the team</h2>
-      <p className="hint">A shared part has one value and one owner. A part a team keeps can be changed by that team without asking.</p>
+      <p className="hint">A shared part has one value and one owner. A part a team keeps can be changed by that team without asking.
+        The answers lost and gained compare your choice with each team's own value, for this one part.</p>
       {PARTS.map((p) => {
         const a = r.advice.find((x) => x.part === p)!;
         const now = plan[p];

@@ -6,9 +6,10 @@ from typing import Literal
 
 from fastapi import FastAPI, Request
 from fastapi.exceptions import RequestValidationError
-from fastapi.responses import FileResponse, JSONResponse
+from fastapi.responses import FileResponse, JSONResponse, RedirectResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field, model_validator
+from starlette.exceptions import HTTPException
 
 from .decide import TooSlow, evaluate
 from .notes import reword, write_note
@@ -97,12 +98,21 @@ def table_error(_: Request, e: TableError):
 
 @app.exception_handler(TooSlow)
 def too_slow(_: Request, e: TooSlow):
-    return JSONResponse({"message": "These tables take too long to test. Try fewer pages or questions."}, 422)
+    return JSONResponse({"message": "This test took too long. Try again, or use fewer pages or questions."}, 422)
 
 
 @app.exception_handler(RequestValidationError)
 def bad_request(_: Request, e: RequestValidationError):
     return JSONResponse({"message": f"The request could not be read: {e.errors()[0]['msg'][:200]}."}, 422)
+
+
+@app.exception_handler(404)
+def wrong_address(request: Request, e: HTTPException):
+    path = request.url.path
+    headers = {"Cache-Control": "private, no-store"}
+    if path == "/" or path.startswith(("/api/", "/assets/")):
+        return JSONResponse({"message": "There is nothing at this address."}, 404, headers=headers)
+    return RedirectResponse("/", headers=headers)
 
 
 def judge(ask: Ask) -> dict:

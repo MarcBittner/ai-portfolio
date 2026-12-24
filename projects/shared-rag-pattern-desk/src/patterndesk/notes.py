@@ -69,6 +69,8 @@ def write_note(result: dict, team: dict, asked: dict[str, str]) -> dict:
 
     if code in ("stop", "worse"):
         time = "Do not move yet. Your own version stays in place."
+        if code == "stop" and not team["mustBroken"]:
+            time = "Do not move yet. The must-pass question is wrong in your own version too, so we repair that first."
     elif not move["hours"]:
         time = "The move needs no hours from you."
     else:

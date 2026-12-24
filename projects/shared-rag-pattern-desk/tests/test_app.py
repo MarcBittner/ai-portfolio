@@ -89,6 +89,8 @@ def test_two_visitors_do_not_see_each_others_tables():
         ("documents", "team,id", "team,nr", 1, "Missing: id"),
         ("words", "Billing,credit,refund", "Billing,credit", 2, "2 cells"),
         ("words", "Billing,credit", '"Billing,credit', 13, "CSV"),
+        ("words", "Billing,credit", "Billing,running time", 2, "one word"),
+        ("words", "Billing,credit", "Billing,the", 2, "one word"),
     ],
 )
 def test_a_wrong_table_names_the_line(table, old, new, line, says):
@@ -152,3 +154,25 @@ def test_a_dead_model_address_leaves_the_rule_based_note(monkeypatch):
     monkeypatch.setenv("LLM_GATEWAY_URL", "http://127.0.0.1:9/v1")
     got = note()
     assert got["text"] is None and "did not give a usable answer" in got["source"] and len(got["lines"]) == 4
+
+
+def test_the_note_says_when_the_must_pass_failure_is_there_today():
+    # Only the match floor is shared, at the value Support has: its two must-pass failures are its own.
+    plan = {"rights": TEAM, "versions": TEAM, "passage": TEAM, "words": TEAM, "floor": same("35")}
+    assert "wrong in your own version too" in note("Support", plan)["lines"][3]["text"]
+    assert "Your own version stays in place" in note("Contracts", PROPOSAL)["lines"][3]["text"]
+
+
+@pytest.mark.parametrize("path", ["/nowhere", "/old/report.csv"])
+def test_a_wrong_address_leads_to_the_page_and_is_not_cached(path):
+    r = client.get(path, follow_redirects=False)
+    assert (r.status_code, r.headers["location"]) == (307, "/")
+    assert r.headers["cache-control"] == "private, no-store"
+    assert client.get("/api/nowhere").status_code == 404
+
+
+def test_the_guided_path_gives_the_numbers_in_the_readme():
+    out = evaluate(PROPOSAL | {"versions": TEAM, "floor": TEAM})
+    assert (out["headline"]["code"], team(out, "Contracts")["planRight"], out["replay"]["requests"]) == ("go", 11, 14)
+    out = evaluate(PROPOSAL | {"versions": TEAM, "floor": TEAM, "words": TEAM})
+    assert (out["headline"]["code"], team(out, "Support")["broken"], out["replay"]["requests"]) == ("go", 1, 2)

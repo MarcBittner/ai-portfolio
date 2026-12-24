@@ -22,11 +22,13 @@ export function OwnerWeek({ r, owner, request, change }: { r: Result; owner: num
           <tr><td>As it was</td><td className="n" data-l="Owner">0</td><td className="n" data-l="Teams">{hours(x.today_hours)}</td><td className="n" data-l="Together">{hours(x.today_hours)}</td><td>Nobody waits for an owner</td></tr>
           <tr><td><b>With this plan</b></td><td className="n" data-l="Owner">{hours(x.owner_hours)}</td><td className="n" data-l="Teams">{hours(x.team_hours)}</td>
             <td className="n" data-l="Together"><b>{hours(total)}</b></td>
-            <td className={x.overloaded ? "bad" : ""}>{x.requests === 0 ? "No request to an owner" : <>{plural(x.requests, "request")}, {x.longest_wait ? `longest wait ${plural(x.longest_wait, "week")}` : "each done in the week it came"}
-              {x.unfinished > 0 && `, ${x.unfinished} not done after week 12`}</>}</td></tr>
+            <td className={x.overloaded ? "bad" : ""}>{x.requests === 0 ? "No request to an owner" : <>{plural(x.requests, "request")}, {[
+              x.longest_wait > 0 && `longest wait ${plural(x.longest_wait, "week")}`,
+              x.unfinished > 0 && `${x.unfinished} not done after week 12`,
+            ].filter(Boolean).join(", ") || "each done in the week it came"}</>}</td></tr>
         </tbody>
       </table></div>
-      <p>{x.overloaded && <b className="bad">A team should not wait longer than a week for a fix. Share fewer parts, or give the owner more hours. </b>}
+      <p>{x.overloaded && <b className="bad">A team should not wait longer than a week, and no backlog should be left. Share fewer parts, or give the owner more hours. </b>}
         Moving all teams costs {hours(move)} once. {saved > 0
           ? `The plan saves ${hours(saved)} a quarter, so in hours alone it pays back in ${plural(Math.ceil(move / saved), "quarter")}.`
           : "In hours alone it does not pay back."}{x.repeats > 0 && ` ${plural(x.repeats, "repeated fix", "repeated fixes")} would not have been needed.`}</p>

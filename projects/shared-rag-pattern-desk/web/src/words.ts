@@ -50,9 +50,18 @@ export function reading(q: Question, h: Hit): string {
   return `Wrong page. The answer is on ${q.expect}.`;
 }
 
+/** Which must-pass failures the plan causes, and which are there today. */
+export function mustPass(t: Team): string {
+  const old = t.mustFailing - t.mustBroken;
+  return [
+    t.mustBroken > 0 && `${plural(t.mustBroken, "must-pass question")} would become wrong.`,
+    old > 0 && `${plural(old, "must-pass question is", "must-pass questions are")} wrong today and would stay wrong.`,
+  ].filter(Boolean).join(" ");
+}
+
 export function action(t: Team): { rank: number; title: string; why: string } {
   switch (t.verdict) {
-    case "stop": return { rank: 6, title: "Do not move", why: `${plural(t.mustFailing, "must-pass question")} would be answered wrong.` };
+    case "stop": return { rank: 6, title: "Do not move", why: mustPass(t) };
     case "worse": return { rank: 5, title: "Do not move", why: `It loses ${t.broken} and gains ${t.fixed}.` };
     case "first": return { rank: 0, title: "Move first", why: `Today it gets ${plural(t.mustFixed, "must-pass question")} wrong. This plan repairs ${t.mustFixed === 1 ? "it" : "them"}${t.broken ? `, but loses ${plural(t.broken, "other answer")}` : ""}.` };
     case "clear": return { rank: 1, title: "Move", why: `${t.fixed} gained, ${t.broken} lost. Luck alone would do this 1 time in ${Math.round(1 / t.chance)}.` };

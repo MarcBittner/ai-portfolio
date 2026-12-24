@@ -3,8 +3,8 @@
 import pytest
 
 from patterndesk.decide import advise_part, chance, evaluate, replay, verdict, weeks_to_move
-from patterndesk.lookup import look_up
-from patterndesk.tables import PARTS, Change, Document, load
+from patterndesk.lookup import is_right, look_up
+from patterndesk.tables import PARTS, Change, Document, Question, load
 
 DOCS = [
     Document("T", "A", "Leave policy", "current", "all", "Notice is 90 days. // Parental leave is 20 weeks."),
@@ -157,3 +157,21 @@ def test_a_change_in_the_teams_own_setting_counts_against_what_it_runs_today():
     # The way back is offered as the one setting that repairs it.
     assert out["teams"][1]["tip"] == {
         "part": "versions", "from": "current", "to": "all", "fixed": 1, "must": 1, "question": "notice in 2023"}
+
+
+def test_a_page_the_reader_may_not_open_is_never_a_right_answer():
+    q = Question(1, "T", "band four salary", "staff", "C", "60000", False)
+    assert ask(q.text, rights="off").doc == "C"
+    assert not is_right(ask(q.text, rights="off"), q)
+    assert is_right(ask(q.text, reader="hr"), q)
+
+
+def test_a_must_pass_question_that_fails_today_is_not_blamed_on_the_plan():
+    # B keeps only current pages today, so its 2023 question is wrong already. Sharing the floor changes nothing there.
+    data = two_teams("B,notice in 2023,staff,B2,14 days,yes\n")
+    data.teams["B"].settings["versions"] = "current"
+    b = evaluate(data, PLAN | {"floor": {"mode": "same", "value": "35"}}, 6, 4)["teams"][1]
+    assert (b["verdict"], b["mustFailing"], b["mustBroken"], b["broken"]) == ("stop", 1, 0, 0)
+    shared = {"versions": {"mode": "same", "value": "current"}}
+    b = evaluate(two_teams("B,notice in 2023,staff,B2,14 days,yes\n"), PLAN | shared, 6, 4)["teams"][1]
+    assert (b["mustFailing"], b["mustBroken"]) == (1, 1)

@@ -6,6 +6,8 @@ from dataclasses import dataclass, field
 from functools import lru_cache
 from pathlib import Path
 
+from .lookup import terms
+
 PARTS = {
     "rights": ["on", "off"],
     "versions": ["current", "all"],
@@ -191,6 +193,8 @@ def load(tables: dict[str, str]) -> Data:
     for line, r in _rows("words", tables["words"]):
         team = team_of("words", line, r["team"])
         word = _text("words", line, "word", r["word"], 40).lower()
+        if len(terms(word)) != 1:
+            raise TableError("words", line, f'"{word}" must be one word, and not a common one such as "the".')
         means = _text("words", line, "means", r["means"], 80).lower()
         team.words.setdefault(word, []).append(means)
         merged.setdefault(word, []).append(means)

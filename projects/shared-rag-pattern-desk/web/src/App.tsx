@@ -1,11 +1,11 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { ApiError, evaluate, type Inputs, type Part, type Plan, type Result, type Tables, type Tip } from "./api";
+import { ApiError, evaluate, PARTS, type Inputs, type Part, type Plan, type Result, type Tables, type Tip } from "./api";
 import { OwnData } from "./OwnData";
 import { OwnerWeek } from "./OwnerWeek";
 import { Parts } from "./Parts";
 import { Rollout } from "./Rollout";
 import { Teams } from "./Teams";
-import { join, NAME, plural, PROPOSAL } from "./words";
+import { join, mustPass, NAME, plural, PROPOSAL } from "./words";
 
 const START: Inputs = { tables: null, plan: PROPOSAL, owner: 5, request: 4 };
 const KEY = "shared-rag-pattern-desk-1";
@@ -13,7 +13,7 @@ const KEY = "shared-rag-pattern-desk-1";
 function saved(): Inputs {
   try {
     const s = JSON.parse(localStorage.getItem(KEY) ?? "null");
-    return s?.plan?.floor && s.plan.changes ? { ...START, ...s } : START;
+    return s?.plan?.changes && PARTS.every((p) => s.plan[p]?.mode) ? { ...START, ...s } : START;
   } catch { return START; }
 }
 
@@ -113,11 +113,12 @@ function Verdict({ r, busy, label, show }: { r: Result; busy: boolean; label: st
         {bad.map((t) => (
           <li key={t.team}><span>
             <b>{t.team}</b> {t.planRight === t.ownRight ? `stays at ${t.ownRight}` : `goes from ${t.ownRight} to ${t.planRight}`} of {t.total}.
-            {t.mustFailing > 0 && ` ${plural(t.mustFailing, "wrong answer is", "wrong answers are")} on questions marked must pass.`}</span>
-            <button className={t === bad[0] ? "main" : ""} onClick={() => show(t.team)}>Show what breaks</button>
+            {t.mustFailing > 0 && ` ${mustPass(t)}`}</span>
+            <button className={t === bad[0] ? "main" : ""} onClick={() => show(t.team)}>{t.broken ? "Show what breaks" : "Show answers"}</button>
           </li>))}
         {r.replay.overloaded && <li><span><b>The owner of the shared part falls behind.</b> {plural(r.replay.requests, "change request")} in
-          12 weeks, and the longest waits {plural(r.replay.longest_wait, "week")}.</span></li>}
+          12 weeks, {r.replay.longest_wait > 0 && <>the longest waits {plural(r.replay.longest_wait, "week")}{r.replay.unfinished > 0 && ", "}</>}
+          {r.replay.unfinished > 0 && `${r.replay.unfinished} not done at the end`}.</span></li>}
         {h.code === "go" && <li><span>Shared: <b>{join(r.shared.map((p) => NAME[p].toLowerCase()))}</b>. The owner
           gets {plural(r.replay.requests, "request")} a quarter and no team waits longer than {plural(Math.max(1, r.replay.longest_wait), "week")}.</span>
           <button className="main" onClick={() => goTo("rollout")}>See who moves first</button></li>}

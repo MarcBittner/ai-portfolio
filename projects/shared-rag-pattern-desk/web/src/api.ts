@@ -16,7 +16,7 @@ export type Verdict = "stop" | "worse" | "first" | "few" | "clear" | "unclear" |
 export type Tip = { part: Part; from: string; to: string; fixed: number; must: number; question: string };
 export type Team = {
   team: string; total: number; ownRight: number; planRight: number; fixed: number; broken: number; mustFailing: number;
-  mustFixed: number; verdict: Verdict; chance: number; settings: Record<Part, string>;
+  mustFixed: number; mustBroken: number; verdict: Verdict; chance: number; settings: Record<Part, string>;
   ownSettings: Record<Part, string>; questions: Question[]; tip: Tip | null;
   move: { hours: number; free: number; weeks: number | null; gap: number; pause: string | null; covers: boolean };
 };

@@ -10,7 +10,8 @@ p { margin: 0 0 8px; } header p, .hint, footer, .part > div:first-child p { colo
 button { font: inherit; font-size: .94rem; min-height: 42px; padding: 7px 14px; border: 1px solid #b9b8cb; border-radius: 7px; background: #fff; color: var(--ink); cursor: pointer; text-align: center; }
 button:hover { border-color: var(--main); } button:focus-visible, summary:focus-visible, input:focus-visible, textarea:focus-visible { outline: 3px solid #8f8be0; outline-offset: 1px; }
 button.main { background: var(--main); border-color: var(--main); color: #fff; } button:disabled { opacity: .55; cursor: default; }
-section { background: #fff; border: 1px solid var(--line); border-radius: 10px; padding: 18px; margin-bottom: 16px; scroll-margin-top: 8px; }
+main { overflow-wrap: anywhere; } td.n, th, button { overflow-wrap: normal; } .choices button, .row button { overflow-wrap: anywhere; }
+section { background: #fff; min-width: 0; border: 1px solid var(--line); border-radius: 10px; padding: 18px; margin-bottom: 16px; scroll-margin-top: 8px; }
 .verdict { border-left: 8px solid var(--bad); background: var(--badbg); } .verdict.go { border-left-color: var(--ok); background: var(--okbg); }
 .verdict.bottleneck, .verdict.nothing { border-left-color: #b77905; background: var(--warn); }
 .verdict h2 { font-size: 1.6rem; line-height: 1.25; } .tag { font-size: .88rem; color: var(--soft); }

@@ -193,20 +193,22 @@ def evaluate(data: Data, plan: dict, owner_hours: float, request_hours: float) -
     teams = []
     for t in data.teams.values():
         settings = settings_for(t, plan)
-        rows, fixed, broken, must, must_fixed = [], 0, 0, 0, 0
+        rows, fixed, broken, must, must_fixed, must_broken = [], 0, 0, 0, 0, 0
         for (q, old, was), (_, new, now) in zip(run(data, t, t.settings), run(data, t, settings), strict=True):
             state = "fixed" if now and not was else "broken" if was and not now else "right" if now else "wrong"
             fixed += state == "fixed"
             broken += state == "broken"
             must += q.must and not now
             must_fixed += q.must and state == "fixed"
+            must_broken += q.must and state == "broken"
             rows.append({"n": q.n, "question": q.text, "reader": q.reader, "expect": q.expect, "contains": q.contains,
                          "must": q.must, "state": state, "own": _hit(old, was), "plan": _hit(new, now),
                          "cause": _cause(data, t, q, settings) if state == "broken" else []})
         teams.append({
             "team": t.name, "total": len(rows), "ownRight": sum(r["own"]["right"] for r in rows),
             "planRight": sum(r["plan"]["right"] for r in rows), "fixed": fixed, "broken": broken, "mustFailing": must,
-            "mustFixed": must_fixed, "verdict": verdict(fixed, broken, must, must_fixed, len(rows)),
+            "mustFixed": must_fixed, "mustBroken": must_broken,
+            "verdict": verdict(fixed, broken, must, must_fixed, len(rows)),
             "chance": chance(fixed, broken), "settings": settings, "ownSettings": t.settings, "questions": rows,
             "move": weeks_to_move(t.week_hours, t.work, t.move_hours) | {"hours": t.move_hours},
             "tip": better_setting(data, t, plan),
