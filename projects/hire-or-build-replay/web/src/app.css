@@ -1,0 +1,30 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Avenir Next", "Segoe UI", system-ui, sans-serif;
+  --color-ink: #1c2422;
+  --color-soft: #56625e;
+  --color-line: #d8ddd6;
+  --color-paper: #f6f6f1;
+  --color-pine: #173f35;
+  --color-pine-pale: #e3ede8;
+  --color-rust: #a63d1f;
+  --color-rust-pale: #f8e8e1;
+  --color-gold-pale: #f6edcf;
+}
+
+body { background: var(--color-paper); color: var(--color-ink); font-family: var(--font-sans); line-height: 1.5; }
+
+@layer components {
+  .btn { @apply inline-flex min-h-11 cursor-pointer items-center justify-center rounded-md bg-pine px-5 py-2 font-semibold text-white hover:bg-ink disabled:cursor-default disabled:opacity-50; }
+  .btn-quiet { @apply inline-flex min-h-11 cursor-pointer items-center justify-center rounded-md border border-pine bg-white px-4 py-2 font-semibold text-pine hover:bg-pine-pale disabled:cursor-default disabled:opacity-50; }
+  .field { @apply min-h-11 w-full max-w-full rounded-md border border-soft/50 bg-white px-3 py-2; }
+  .step { @apply border-t border-line py-8; }
+  .step > h2 { @apply mb-2 text-xl font-bold; }
+  th { @apply px-3 py-2 text-left text-sm font-semibold text-soft; }
+  td { @apply border-t border-line px-3 py-2 align-top; }
+  th:first-child, td:first-child { @apply pl-0; }
+  summary { @apply min-h-11 cursor-pointer py-2 font-semibold text-pine; }
+}
+
+:focus-visible { outline: 3px solid #c98a1b; outline-offset: 2px; }
