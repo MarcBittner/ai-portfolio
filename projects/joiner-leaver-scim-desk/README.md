@@ -1,38 +1,88 @@
-# joiner-leaver-scim-desk
+# Joiner-Leaver SCIM Desk
 
-[![CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![Live demo](https://img.shields.io/badge/live-demo-2ea44f)](https://joiner-leaver-scim-desk-demo.tanglement.dev)
+[![projects CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![License: Proprietary](https://img.shields.io/badge/license-proprietary-red.svg)](https://github.com/MarcBittner/ai-portfolio/blob/main/LICENSE)
+[![Python 3.11](https://img.shields.io/badge/Python-3.11-3776AB?logo=python&logoColor=white)](https://www.python.org/)
+[![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
 
-Live: https://joiner-leaver-scim-desk-demo.tanglement.dev
+When someone joins, leaves or changes team, a small IT team has to change several apps and a
+Mac, then prove to an auditor that no access was missed. This desk does it from one HR event,
+finishes what it can when an app is down, and lists what still does not match.
 
-![people, access changes and review findings](docs/screenshot.png)
+**Live demo: [joiner-leaver-scim-desk-demo.tanglement.dev](https://joiner-leaver-scim-desk-demo.tanglement.dev)**
 
-When someone joins, leaves or changes team, a one-person IT function has to change Google Workspace, Slack, Jira and a Mac, and later prove to an auditor that nothing was missed. This desk does that from one HR event and lists whatever does not match. All people and systems are invented.
+All people and accounts are invented, and the apps are simulated in code.
+
+![HR events, the access review and the accounts of each person](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/joiner-leaver-scim-desk/docs/main.webp)
 
 ## Try it
 
 1. Press **Reset sample data**. **Access review** shows 5 open findings, including a person who left but still has Slack.
-2. Tick **Jira is down**, then press **Marcus Lee leaves**. Google Workspace, Slack and the Mac finish. The Jira rows read **Not done** and the note for People Ops says so.
-3. Untick **Jira is down** and press **Retry what is left**. Only the Jira calls are sent.
-4. Press **New hire: Dana Reyes**. Accounts are created with the Engineering groups, and the Mac is enrolled, encrypted, updated and given its software. Press the button again: nothing is sent.
-5. Press **Fix** on a finding, then **Download evidence (CSV)**.
+2. Tick **Jira is down** and press **Marcus Lee leaves**. The other systems are done, the Jira rows read **Not done**, and the **Note for People Ops** names Jira as not finished.
+3. Untick **Jira is down** and press **Retry what is left**. Two Jira changes are sent, and no others.
+4. Press **New hire: Dana Reyes** twice. The first press creates accounts, adds groups and sets up a Mac. The second sends nothing.
+5. Press **Fix** beside a finding, then **Download evidence (CSV)**. The file lists the open findings and the changes made.
 
-## Why it is built this way
+## What it does
 
-- The plan is the difference between the HR record and what each app holds now. A repeated event or a retry therefore does only what is left.
-- A failed system does not stop the others. A leaver is cut at Google Workspace first, because it is the sign-in for the rest.
-- HR events must carry a valid HMAC signature. **Send a forged event** shows the rejection.
-- A language model may word the People Ops note. Code checks that it names the employee and every failed system, otherwise a template is used, and the screen says which.
+| Part | What it does |
+|---|---|
+| HR events | Sample joiner, leaver and team-change events, a forged event, and two switches that simulate faults |
+| Note for People Ops | Says what was applied and which systems are not finished |
+| Access review | Compares the HR roster with each app and Mac, and ties each finding to a SOC 2 criterion |
+| People, accounts and Macs | HR status, accounts, groups and Mac for each person |
+| Download evidence (CSV) | Open findings and recorded changes in one file |
+
+## How the AI is kept honest
+
+- **The model only words the note.** Code plans and applies the changes first. The model then gets the name, the event, the number of changes applied and the systems that failed. Retries and review fixes use no model and get no note.
+- **A note that leaves out a failure is thrown away.** The text must contain the employee's first name and the name of each failed system, or a template is used. The check looks for names, not meaning: "Jira is finished" got through.
+- **It works without a model.** With no gateway set, or one that does not answer, a template writes the note, and the line under it says so. The template is plain: it gives a count and the failed systems, not each change.
+- **The plan comes from what the apps hold now.** For a leaver it closes accounts and locks the Mac. For an active person it compares groups and Mac setup only. A repeated event sends only what is left. The limit: a rehire does not reactivate accounts or lift the Mac lock.
+
+![The note for People Ops, with the changes that were not finished](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/joiner-leaver-scim-desk/docs/after.webp)
+
+## Architecture
+
+```mermaid
+flowchart LR
+  H[HR event] --> S[Signature check] --> P[Plan: HR record against apps]
+  P --> A[Simulated SCIM apps and Mac management]
+  P --> N[Note for People Ops]
+  G[Optional chat gateway] --> N
+  A --> R[Access review] --> E[Evidence CSV]
+```
+
+## Stack
+
+| Layer | Choice |
+|---|---|
+| App | Python 3.11, FastAPI, Pydantic, one HTML page |
+| Directories | SCIM 2.0 style user API and Mac management, simulated in `directory.py` |
+| AI | A chat gateway set with `LLM_GATEWAY_URL`, or a template without it |
+| Tests | pytest |
+
+## Run it
+
+Needs Python 3.11 or newer. Run this in `projects/joiner-leaver-scim-desk`.
+
+```bash
+python3 -m venv .venv
+. .venv/bin/activate
+pip install -e ".[dev]"
+pytest
+uvicorn jlsync.api:app --port 8080
+```
+
+Then open http://localhost:8080.
 
 ## Technical details
 
-- Python 3.11, FastAPI and one static page. State is in memory, shared by visitors and reset on restart.
-- `POST /webhooks/hris` takes the HR event with an `x-signature` header (HMAC-SHA256 of the body, key `HRIS_WEBHOOK_SECRET`). The sample buttons sign events on the server and use the same code.
-- `directory.py` stands in for each app's SCIM 2.0 user API and for the Mac management API. It returns the statuses a real one would: 201, 409, 429, 503. User lists are readable at `/scim/{google|slack|jira}/v2/Users`.
-- `sync.py` plans and applies changes, retrying a 429 up to three times. `review.py` maps findings to SOC 2 criteria CC6.1, CC6.2, CC6.3 and CC7.1.
-- Tests cover joiner, leaver and role change, duplicate and forged events, outage and retry, rate limiting, review fixes and the note checks.
-- `LLM_GATEWAY_URL` points at an OpenAI-compatible endpoint. Without it the template is used.
-- Not included: real vendor connections, operator sign-in, a database.
-
-```sh
-docker build -t joiner-leaver-scim-desk . && docker run -p 8080:8080 joiner-leaver-scim-desk
-```
+- **Signed events:** `/webhooks/hris` checks an HMAC-SHA256 signature in the `x-signature` header, with `HRIS_WEBHOOK_SECRET` as the key. A wrong one gets a 401 and changes nothing. Without that variable the server makes a random key, so only the sample buttons send valid events.
+- **Failures:** a leaver is cut at Google Workspace first. After a failed call, the later steps for that system are skipped and the other systems go on. A 429 is tried up to three times, with no pause.
+- **Gateway:** the request carries no key and no model name, so the gateway must choose the model.
+- **Privacy:** state is in memory, shared by visitors, and cleared by a reset or restart. With a gateway set, the employee's name and the visitor's network address are sent to it.
+- **Limits:** the roster holds up to 50 people, and the last 50 runs are kept. The retry, fix and fault buttons ask for no sign-in.
+- **Tests:** cover joiner, leaver and team change, repeated and forged events, an outage with retry, rate limits, review fixes and the note check.
+- **Not included:** real app connections, sign-in, a database.

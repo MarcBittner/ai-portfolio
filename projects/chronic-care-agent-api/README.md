@@ -1,31 +1,90 @@
-# chronic-care-agent-api
+# Chronic Care Agent API
 
-![Python 3.11](https://img.shields.io/badge/python-3.11-blue.svg) ![FastAPI](https://img.shields.io/badge/FastAPI-Pydantic%20v2-009688.svg) ![Tests](https://img.shields.io/badge/tests-pytest-brightgreen.svg)
+[![Live demo](https://img.shields.io/badge/live-demo-2ea44f)](https://chronic-care-agent-api.demo.tanglement.ai)
+[![projects CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![License: Proprietary](https://img.shields.io/badge/license-proprietary-red.svg)](https://github.com/MarcBittner/ai-portfolio/blob/main/LICENSE)
+[![Python 3.11+](https://img.shields.io/badge/Python-3.11%2B-3776AB?logo=python&logoColor=white)](https://www.python.org/)
+[![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
 
-**Live:** https://chronic-care-agent-api.demo.tanglement.ai
+A care team wants an AI agent to write check-in messages to patients with a chronic disease, with
+a clinician in charge. This is the backend for it. It pulls readings from a health record service
+that sometimes fails, holds back values that cannot be right, decides in code what is urgent, and
+asks a clinician to sign off on each message.
 
-The backend behind an AI agent that helps manage a chronic disease under a doctor's supervision. The agent is the easy part. This shows the part that has to be right: pulling patient data from an outside health system that sometimes fails, refusing data that cannot be true, deciding in code what is urgent, letting a model write the patient message, and making a clinician sign off before anything goes out.
+**Live demo: [chronic-care-agent-api.demo.tanglement.ai](https://chronic-care-agent-api.demo.tanglement.ai)**
 
-## Try it (about 3 minutes)
+All patients and readings are invented.
 
-1. Open the page and pick **Priya Raman**. The simulated outside FHIR service fails twice with a 503; the backend retries and succeeds on attempt 3. A 48 mg/dL glucose reading is flagged **urgent**.
-2. Pick **Sam Whitfield**. Two readings are held back with reasons (a glucose of 5000 and a result in the wrong unit), and the high blood pressure is flagged.
-3. Press **Draft message**. A model writes a short patient note. Code checks it: no dosing or medication advice, no numbers that are not in the patient's data. If it fails, a safe template is used and the page says so.
-4. In the review queue, press **Approve**, or press **Edit to add "double the dose"** and watch the safety check refuse it.
-5. Read the audit trail below; every sync, draft and decision is logged with a request id. `/docs` shows the typed REST API and `/metrics` the counters.
+![A synced patient with an urgent flag and two readings held back](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/chronic-care-agent-api/docs/main.webp)
 
-## Why it is built this way
+## Try it
 
-- Urgency comes from plain rules, never from the model. The model only drafts wording.
-- Every model draft is checked before it is kept, and a clinician's edits go through the same check.
-- Urgent drafts are marked for a physician; nothing is ever sent automatically.
-- The outside service is treated as unreliable: bounded retries, then a clear 502.
+1. Press the **Priya Raman** button. The page flags a glucose of 48 mg/dL as urgent. On the first try after a restart, the health record service fails twice and answers on attempt 3.
+2. Press the **Sam Whitfield** button. Two readings are held back with a reason: a glucose of 5000, and one in the wrong unit. A high blood pressure is flagged as urgent.
+3. Press **Draft message**. A short note appears under **3 · Clinician review**. The line below it shows the model's label, or **safe template** with the reason no model text was used.
+4. Press **Edit to add “double the dose”**. The safety check refuses the edit.
+5. Press **Approve**. The note is marked approved. The **Audit trail and request log** lists the sync, the draft and the decision.
+
+## What it does
+
+| Part | What it does |
+|---|---|
+| Pick a patient and sync | Reads the patient and observations, with up to four attempts |
+| Draft the check-in message | Asks a model for wording, or fills in a template |
+| Clinician review | Approve or reject a pending draft. A third button tries one fixed unsafe edit, which is refused. Other edits go through the API |
+| Audit trail and request log | The latest 60 events, each with a request id |
+| `/docs` and `/metrics` | The typed API, and counters as plain text |
+
+## How the AI is kept honest
+
+- **Code decides what is urgent.** Fixed limits are compared with the latest reading of each kind, before a draft is asked for. The model gets the result and cannot change it. The limit: only the latest reading counts, so a low glucose is no longer flagged once a newer normal one arrives.
+- **A model draft is checked before it is kept.** Listed dosing words, listed comforting words on a flagged patient, more than 90 words, or a number whose digits are not in the flag text send it back to the template. The limits: the flag text includes dates. For a reading of 48 taken in 2026, "your glucose was 26" got through in our test. So did "Take two extra tablets tonight". The clinician still has to read each draft.
+- **A clinician's edit passes the same check.** An edit that fails is refused and the draft stays pending. It has the same limits.
+- **A decision sends no message.** It records the text, the status and the reviewer in memory, and there is no sending code. The limit: the page fills in one fixed reviewer name, so the log does not prove who decided. The urgent label does not restrict who may approve.
+- **Doubtful readings are held back.** An unknown code, a wrong unit or a value outside a plausible range is listed with its reason and left out. The limit: a wrong value inside the range is accepted.
+
+![A drafted message in the review queue, marked urgent, with what wrote it](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/chronic-care-agent-api/docs/after.webp)
+
+## Architecture
+
+```mermaid
+flowchart LR
+  B[Browser page] --> F[FastAPI routes]
+  F --> Y[Sync: retries and reading checks]
+  Y --> H[Simulated FHIR service]
+  F --> R[Urgency rules]
+  F --> A[Agent: draft and safety check]
+  A -->|optional| M[Chat model endpoint]
+  F --> S[(Patients, reviews and events in memory)]
+```
+
+## Stack
+
+| Layer | Choice |
+|---|---|
+| API | Python 3.11 or newer, FastAPI, Uvicorn, Pydantic models |
+| Data | Python dictionaries in memory, no database |
+| Model | A chat completions endpoint set by `LLM_GATEWAY_URL`, optional |
+| Page | One HTML file with its script inside |
+| Tests | pytest, with ruff for style |
+
+## Run it
+
+Needs Python 3.11 or newer.
+
+```bash
+cd projects/chronic-care-agent-api
+python3 -m venv .venv && . .venv/bin/activate
+pip install -e ".[dev]"
+pytest
+uvicorn ccapi.api:app   # http://localhost:8000
+```
 
 ## Technical details
 
-- Python 3.11, FastAPI, Pydantic v2 models, type hints throughout; `ruff` and `pytest` in CI.
-- `fhir_source.py` plays a third-party FHIR R4 endpoint (Patient, Observation Bundle, LOINC codes for HbA1c, glucose, systolic BP). `sync.py` parses to typed models, validates unit and plausible range, and quarantines the rest.
-- `agent.py` calls the shared LLM gateway (`LLM_GATEWAY_URL`) through `llm.py`; with no model, the template answers and the draft records why.
-- Observability: request-id middleware, one JSON log line per event (`/api/events`), Prometheus-format `/metrics`.
-- Container: `Dockerfile`, `PORT`, `GET /health`, 128 MB. State is in memory; `POST /api/reset` clears it.
-- All patients and readings are synthetic.
+- **Model:** without `LLM_GATEWAY_URL` the template is used and the draft says so. `LLM_MODEL` can name a model. The request carries no API key.
+- **Privacy:** with a model set, the patient's first name, condition and flagged findings go to that endpoint, with the visitor's network address in a header.
+- **Retries:** the four attempts follow each other without a pause. After the last one the API answers 502.
+- **State:** visitors share it. A restart or `POST /api/reset` clears it, and the page has no button for that.
+- **Tests:** they cover the retries, held readings, urgency, draft rejection, the review flow, the edit check and the metrics. The model is replaced by fixed replies.
+- **Limits:** no sign-in, no real health record connection and three sample patients. This is not a medical device.

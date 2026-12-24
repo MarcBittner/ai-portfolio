@@ -1,32 +1,88 @@
-# Clinical feature release gate
+# Clinical Release Gate Desk
 
-[![CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/clinical-release-gate-desk-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/clinical-release-gate-desk-ci.yml)
-[![.NET 8](https://img.shields.io/badge/.NET-8.0-512bd4.svg)](https://dotnet.microsoft.com)
+[![Live demo](https://img.shields.io/badge/live-demo-2ea44f)](https://clinical-release-gate-desk.demo.tanglement.ai)
+[![projects CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![License: Proprietary](https://img.shields.io/badge/license-proprietary-red.svg)](https://github.com/MarcBittner/ai-portfolio/blob/main/LICENSE)
+[![C#](https://img.shields.io/badge/C%23-512BD4)](https://learn.microsoft.com/dotnet/csharp/)
+[![ASP.NET Core on .NET 8](https://img.shields.io/badge/ASP.NET_Core-.NET_8-512BD4?logo=dotnet&logoColor=white)](https://dotnet.microsoft.com/apps/aspnet)
+[![SQLite](https://img.shields.io/badge/SQLite-003B57?logo=sqlite&logoColor=white)](https://www.sqlite.org/)
 
-A change to a behavioral-health practice-management app (scheduling, progress notes, billing, telehealth) is checked at release against what each partner has to sign off: engineering review and tests, QA, security, privacy and compliance, UX. Built in C# on ASP.NET Core 8 with Entity Framework Core.
+A change to clinic software needs a yes from engineering, testing, security, privacy and a
+clinician before it ships. This app takes the facts about one release and checks them against
+16 rules. It answers block, review, pass or needs info, and says what to fix.
 
-**Live demo:** https://clinical-release-gate-desk.demo.tanglement.ai (all data is made up, no patient information)
+**Live demo: [clinical-release-gate-desk.demo.tanglement.ai](https://clinical-release-gate-desk.demo.tanglement.ai)**
 
-## What it shows
+All releases and facts are invented, and there is no patient information.
 
-- **Release readiness across the whole lifecycle.** Estimate recorded, two reviewers, changed-line test coverage, integration tests against the database, QA, rollback and feature flag, performance budget. Each rule says why it exists and what to do.
-- **Partners, not only engineers.** Security and privacy sign-offs, a clinician walkthrough, an accessibility check. A missing sign-off blocks the release.
-- **Patient-data safety in code.** Patient identifiers in logs, authorization tests for new endpoints, an audit entry on every note read, and a required clinician review of any AI-drafted note text.
-- **AI used with guardrails.** The model only explains a verdict. Its answer is rejected if it cites a rule that did not fail. Missing facts produce "needs-info", never a guess.
-- **A data-access component.** Every check is saved with EF Core to SQLite and listed on the page.
+![A release that is blocked, with the rule that failed](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/clinical-release-gate-desk/docs/main.webp)
 
-## Try it (about 3 minutes)
+## Try it
 
-1. Open the live page. A change that meets every gate is loaded and checked: PASS.
-2. Press the guided buttons: AI draft, no clinician review (BLOCK, rule R11); Migration with no rollback (REVIEW, R12); Facts missing (NEEDS-INFO, the gate abstains).
-3. Edit one value in the JSON box and press "Run the check" to watch the verdict change.
-4. Press "Show the last 20 checks" to see the saved history.
-5. Press "Run the labelled-case eval" for per-class numbers.
+1. Open the page. A release that meets each rule is loaded and checked, and the verdict is PASS.
+2. Press **AI draft, no clinician review**. The verdict is BLOCK, because rule R11 failed. The text below says why and what to do.
+3. Press **Facts missing (the gate abstains)**. The verdict is NEEDS-INFO, and three rules have no fact to check.
+4. Press **All gates met**. In the **Facts** box change `phi_log_findings` from 0 to 1, then press **Run the check**. The verdict turns to BLOCK on rule R5.
+5. Press **Run the labelled-case eval**. The gate's verdict is compared with the expected one for 18 cases.
+
+## What it does
+
+| Part of the page | What it is for |
+|---|---|
+| Pick a case | Choose one of 18 sample releases, or press a guided button |
+| Facts | Edit the release facts as JSON and run the check again |
+| Review history | The last 20 checks, with verdict and failed rules |
+| Eval | Recall and precision for each kind of verdict |
+
+## How the AI is kept honest
+
+- **Code decides the verdict.** The model is called afterwards, and only to explain a block or a review. A test reply that began with "PASS" left the verdict at BLOCK. The rules trust the facts typed in, and nothing checks that those are true.
+- **Missing facts stop the decision.** If a rule has no fact, the answer is needs info, even when another rule has failed. A wrong kind of value is caught only for rules that compare numbers. Text in a yes or no field counts as a failure.
+- **Model citations are checked.** A reply is marked "rejected" if it names no rule in square brackets, or brackets one that did not fail. The check covers bracketed rule numbers, not meaning: a wrong sentence with the right number is marked "verified". A rejected reply is still shown.
+- **It works without a model.** Each result comes with a text written by code from the rules. The box that asks for a model explanation is switched off when no gateway is set.
+
+![The labelled cases with the expected and actual verdicts](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/clinical-release-gate-desk/docs/after.webp)
+
+## Architecture
+
+```mermaid
+flowchart LR
+  B[Browser page] --> A[Minimal API]
+  A --> C[Rule check]
+  R[spec.json: 16 rules, 18 cases] --> C
+  C -->|verdict| D[(SQLite history)]
+  C -->|block or review only| M[Optional model gateway]
+  M --> V[Citation check] --> B
+```
+
+## Stack
+
+| Layer | Choice |
+|---|---|
+| App | C#, ASP.NET Core minimal API on .NET 8 |
+| Data | Entity Framework Core with SQLite |
+| Model | Used only when `LLM_GATEWAY_URL` names a gateway |
+| Page | One static HTML page |
+| Tests | xUnit |
+
+## Run it
+
+Needs the .NET 8 SDK. No key is needed.
+
+```bash
+cd projects/clinical-release-gate-desk
+dotnet test tests/ReleaseGate.Tests
+export ASPNETCORE_URLS=http://127.0.0.1:8080
+dotnet run --project src/ReleaseGate.Api
+```
+
+Then open http://127.0.0.1:8080.
 
 ## Technical details
 
-- C# 12, ASP.NET Core 8 minimal API, EF Core 8 with SQLite, plain HTML front end, one container, about 128 MB.
-- `Core.cs`: rule operators (lt, le, gt, ge, eq, ne, in, notin), verdict order (needs-info, block, review, pass), citation check. `Store.cs`: EF Core model and history. `Explain.cs`: client for an optional shared LLM gateway (`LLM_GATEWAY_URL`). `Evaluate.cs`: labelled-case eval with per-class recall and precision.
-- Endpoints: `GET /health`, `/api/config`, `/api/cases`, `/api/rules`, `/api/eval`, `/api/reviews`, `POST /api/check`.
-- Rules: 16. Labelled cases: 18 (8 block, 6 review, 2 pass, 2 needs-info). Tests fail if accuracy drops below `baseline.json`. The labels were written by hand from the intended failure in each case.
-- Run: `dotnet run --project src/ReleaseGate.Api`. Tests: `dotnet test tests/ReleaseGate.Tests`.
+- **Model:** the app posts to `/v1/chat/completions` at the gateway address. It sends no key and no model name, so the gateway must choose the model.
+- **Privacy:** there is no sign-in, and visitors share the history. It stores the case title, verdict, rule numbers and time, not the facts. If you ask for a model explanation, the case title, verdict and failed rules with their values go to the gateway, along with the visitor address passed on by the proxy.
+- **Data:** the rules and cases are in `src/ReleaseGate.Api/spec.json`. History goes to `reviews.db`, or to the SQLite connection string in `REVIEWS_DB`. If a save fails, the check still answers.
+- **Eval:** the expected verdicts are stored next to the rules. A perfect score shows the rules do what was intended. It says nothing about real releases.
+- **Tests:** they cover the 18 cases, missing and mistyped facts, the citation check, a failing gateway and the page.
+- **Not included:** sign-in, links to a build or ticket system, and a record of who approved a release.

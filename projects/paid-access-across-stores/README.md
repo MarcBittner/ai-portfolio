@@ -1,35 +1,87 @@
-# paid-access-across-stores
+# Paid Access Across Stores
 
-[![CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![Live demo](https://img.shields.io/badge/live-demo-2ea44f)](https://paid-access-across-stores-demo.tanglement.dev)
+[![projects CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![License: Proprietary](https://img.shields.io/badge/license-proprietary-red.svg)](https://github.com/MarcBittner/ai-portfolio/blob/main/LICENSE)
+[![TypeScript](https://img.shields.io/badge/TypeScript-3178C6?logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
+[![React 19](https://img.shields.io/badge/React-19-61DAFB?logo=react&logoColor=black)](https://react.dev/)
+[![Node 22](https://img.shields.io/badge/Node-22-5FA04E?logo=nodedotjs&logoColor=white)](https://nodejs.org/)
 
-Live: https://paid-access-across-stores-demo.tanglement.dev
+A company sells one paid plan in several places: its website, two app stores, an online shop and
+through employers. Customers pay in one place and find the product locked in another. This app
+gives one answer to "has this person paid?", and tests a rule change on the customers before it
+is released.
 
-![customer access screen](docs/screenshot.png)
+**Live demo: [paid-access-across-stores-demo.tanglement.dev](https://paid-access-across-stores-demo.tanglement.dev)**
 
-A company sells tap cards with a digital profile. People pay for the premium plan in an app store, on the web, in the online shop or through an employer. When each app checks only its own store, a paying customer finds features locked. This demo gives every screen the same answer and checks a billing rule change before it ships. All customers and dates are invented.
+The customers, purchases and dates are invented.
+
+![One customer with the old answers beside the shared one](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/paid-access-across-stores/docs/main.webp)
 
 ## Try it
 
-1. Open the page. Customer **C-101** bought on iPhone. In **What each screen shows**, the web dashboard reads **FREE wrong** before and **PRO** after.
-2. Choose **C-103** in **Customer**. They were refunded, but an older renewal notice arrived afterwards. The old web check still says **PRO**. The shared answer is **FREE**.
-3. Press **Deliver in reverse**, then **Deliver twice**. The shared answer stays **FREE**.
-4. Press **Release check**, set **Days of access during a card retry** to **0** and press **Run release check**. The result says to hold the release and lists who would lose access.
-5. Set the days back to **16** and press **Run release check** again. It is safe to release.
+1. **Customer access** opens on a customer who bought on a phone. In the table, the old web check says free and is marked "wrong". The shared answer is the paid plan.
+2. Set **Customer** to `C-103`. This person got a refund. The old web check still gives access, and the shared answer is free, with the refund date.
+3. Press **Deliver twice**, then **Deliver in reverse**. The store messages repeat or change order, and the shared answer stays the same.
+4. Open **Release check**, set **Days of access during a card retry** to 0 and press **Run release check**. The release is held: 7 of 65 customers would lose access they paid for.
+5. Set the days back to 16 and run it again. No customer loses access, so the change is safe.
+
+## Screens
+
+| Screen | What it does |
+|---|---|
+| Customer access | One customer: the shared answer and its reason, the old answer of each screen, the store messages, and a phone profile that locks or opens features |
+| Release check | Changes the rules and lists who would lose or gain access before the change goes out |
 
 ## Why it is built this way
 
-- One TypeScript file decides access. The server and the app screen import it, so they cannot drift apart.
-- Messages are replayed in the order things happened, and repeats are dropped. Stores resend and reorder them.
-- A rule change is run against every customer first. Any loss of paid access holds the release.
-- The app screen uses React Native components, shown here in the browser through react-native-web, so the same component can go into an iOS or Android app.
+- **One function decides access.** The customer view, the phone profile and the release check use the same result. It is only as shared as its callers: a screen that makes its own check, like the old ones kept here for comparison, can be wrong again.
+- **Repeats and late messages do not change the answer.** Messages are matched by id and replayed in the order things happened. That trusts the time each store puts on its message. A wrong time gives a wrong order.
+- **A refund ends the access that purchase gave, also for paid time that is left.** A customer with a second valid plan keeps access through that one. An older renewal of the refunded plan that arrives late does not bring it back. One gap remains: a failed card payment dated after the refund, on the same subscription, opens access again.
+- **A rule change is tried on the customers first.** The check compares the plan before and after for each sample customer, and holds the release if one loses. It looks at one fixed day, so a plan that would only end sooner is not reported.
+
+![A held release with the customers who would lose access](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/paid-access-across-stores/docs/after.webp)
+
+## Architecture
+
+```mermaid
+flowchart LR
+  M[Store messages] --> D[Match by id, sort by time]
+  D --> R[Access rules: one function]
+  R --> S[Node server]
+  S --> C[Customer access: React]
+  C --> P[Phone profile]
+  N[Changed rules] --> K[Release check on the sample customers]
+  R --> K --> S
+```
+
+## Stack
+
+| Layer | Choice |
+|---|---|
+| Page | TypeScript, React 19, Vite. The phone profile uses `react-native-web` |
+| Server | Node 22 with its built-in HTTP server, bundled with esbuild |
+| Data | Sample data in `src/shared/data.ts`, no database |
+| Tests | Vitest |
+
+## Run it
+
+Needs Node 22.
+
+```bash
+cd projects/paid-access-across-stores
+npm install
+npm run build
+npm test
+npm start   # http://localhost:8080
+```
 
 ## Technical details
 
-- TypeScript throughout. A Node HTTP server, React 18, React Native components through react-native-web, built with Vite and esbuild.
-- `src/shared` holds the access rules, the release check and the sample data. `src/server` is the JSON API. `src/web` is the dashboard and the app screen.
-- Tests (Vitest) cover each sample case, duplicate and reordered delivery for every customer, the release check and the API.
-- Not included: real store webhooks and signature checks, a database, sign-in, native iOS or Android builds.
-
-```sh
-npm ci && npm run build && npm start   # http://localhost:8080
-```
+- **Rules:** a failed card keeps access for 16 days, a canceled plan runs to the end of the paid period, and months bundled with a device count. The release check can change each of them.
+- **More than one plan:** the team plan wins over the personal one, then the later end date.
+- **Privacy:** the server stores nothing. Rule changes travel in the address of the request.
+- **Data:** 5 customers you can open and 60 generated ones that only the release check uses. The day is fixed in the data, so results do not drift.
+- **Limits:** store messages are sample records, not real webhooks, and no signature is checked. Access has two paid levels and four features.
+- **Tests:** cover a card retry, a refund, a team seat, repeated and reversed delivery, the release check and paths outside the web folder. Some rules have no test, for example that a canceled plan runs to the end of the paid period, or that a removed team seat ends access.
+- **Not included:** sign-in, payments, or a connection to a store.

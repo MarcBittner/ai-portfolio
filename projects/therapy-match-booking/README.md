@@ -1,39 +1,89 @@
-# therapy-match-booking
+# Therapy Match and Booking
 
-[![CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![Live demo](https://img.shields.io/badge/live-demo-2ea44f)](https://therapy-match-booking-demo.tanglement.dev)
+[![projects CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![License: Proprietary](https://img.shields.io/badge/license-proprietary-red.svg)](https://github.com/MarcBittner/ai-portfolio/blob/main/LICENSE)
+[![JavaScript](https://img.shields.io/badge/JavaScript-F7DF1E?logo=javascript&logoColor=black)](https://developer.mozilla.org/en-US/docs/Web/JavaScript)
+[![React 18](https://img.shields.io/badge/React-18-61DAFB?logo=react&logoColor=black)](https://react.dev/)
+[![Express](https://img.shields.io/badge/Express-000000?logo=express&logoColor=white)](https://expressjs.com/)
 
-Live: https://therapy-match-booking-demo.tanglement.dev
+Someone looking for online therapy wants to know two things first: what it will cost, and who
+is allowed to treat them. This app checks their insurance, shows therapists licensed in their
+state, and books a first session, even while the insurer's system is down.
 
-![booking screen with coverage verified and therapists to choose from](docs/screenshot.png)
+**Live demo: [therapy-match-booking-demo.tanglement.dev](https://therapy-match-booking-demo.tanglement.dev)**
 
-Someone looking for online therapy wants to know what it will cost and who can see them. This app checks their insurance, shows only therapists licensed in their state, and books the first session, even when the insurer's system is down. All people, plans and therapists are invented.
+All members, therapists, insurers and plans are invented.
+
+![Coverage checked, with matching therapists and the times they are free](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/therapy-match-booking/docs/main.webp)
 
 ## Try it
 
-1. Press **Maya, New York**, tick **Simulate insurer outage**, then press **Check coverage**. After three attempts it shows **Coverage pending**.
-2. Leave **Anxiety** selected and press **Find therapists**. You see therapists licensed in New York, why each one matches, and how many are hidden.
-3. Press any time. **Session booked** appears.
-4. Press **Send the same request again**. The server returns the same booking and creates no second session.
-5. Press **Care team view**. You see the three failed insurer calls. Press **Re-check coverage** and the booking turns to **Verified** with a $25 copay.
+1. Press **Maya, New York**, tick **Simulate insurer outage** and press **Check coverage**. After three tries the page says "Coverage pending" and that you can book now.
+2. Keep **Anxiety** selected and press **Find therapists**. You see who matches and why, and how many are hidden because they are not licensed in New York.
+3. Press one of the times. **Session booked** appears.
+4. Press **Send the same request again**. The server answers with the same booking number and makes no second session.
+5. Press **Care team view**. The three failed calls to the insurer are listed. Press **Re-check coverage**, and the booking shows a $25 copay.
+
+## Screens
+
+| Screen | What it does |
+|---|---|
+| Member booking | Checks coverage, asks for topic, time and language, lists therapists with reasons, and books a time |
+| Care team view | Lists the booked sessions with their coverage, re-checks pending ones, and shows the recent calls to the insurer |
 
 ## Why it is built this way
 
-- State licensing is a filter, not a ranking weight, and the server checks it again when booking.
-- The insurer's field names stay in one adapter. The rest of the app sees only verified, not covered or pending.
-- An insurer outage does not block booking, because losing the person is worse than confirming the cost later.
-- Booking needs an `Idempotency-Key`, so a double click cannot create two sessions.
+- **A license is a condition, not a bonus point.** Therapists without a license for the state are taken out before ranking, and the server checks again at booking. The limit: the app believes the state the member picks.
+- **An insurer outage does not stop a booking.** The check tries three times with a one second limit each, then marks the coverage as pending and lets the person go on. The limit: nobody is told the price until a person presses the re-check button.
+- **The same request twice makes one booking.** Each booking carries a key. A repeat with the same key gets the first booking back, and the same key with another time is refused. The limit: the server remembers about 500 keys, and forgets them on a restart.
+- **The insurer's format stays in one file.** `server/eligibility.js` turns the answer into verified, not covered or unknown member, and three failed tries into pending. Apart from the stand-in insurer, the rest of the app does not read its field names. The limit: it knows one format, that of the stand-in insurer.
 
-The full record, with the cost of each choice, is in [docs/design.md](docs/design.md).
+![The care team view with a pending booking and three failed insurer calls](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/therapy-match-booking/docs/after.webp)
+
+## Architecture
+
+```mermaid
+flowchart LR
+  P[React page] -->|JSON| A[Express server]
+  A --> M[Matching: license first, then rank]
+  A --> E[Coverage check, three tries]
+  E -->|HTTP| I[Stand-in insurer, same app]
+  A --> S[(Bookings and keys in memory)]
+```
+
+## Stack
+
+| Layer | Choice |
+|---|---|
+| Page | JavaScript, React 18, built with Vite |
+| Server | Express on Node 20 or newer |
+| Data | In memory |
+| Matching | The code in `server/matching.js`, with no AI model |
+| Tests | Node's test runner |
+
+## Run it
+
+Needs Node 20 or newer.
+
+```bash
+npm ci
+node --test tests/*
+npm run build   # builds the page
+npm start       # http://localhost:8080
+```
+
+The tests are started directly because `npm test` hands Node a folder. That works on Node 20, but current Node 22 refuses it.
 
 ## Technical details
 
-- React 18 front end built with Vite. Node 20 API on Express 4. In-memory store.
-- `server/eligibility.js` calls the insurer over HTTP with a one second timeout and three attempts. The insurer is a stand-in in `server/insurer.js`, served by the same app.
-- `server/matching.js` ranks by shared topics and preferred time. No language model.
-- API described at `/api/openapi.json`. Errors name the field; a taken time is a 409.
-- `npm test` covers licensing, ranking, field translation, retries and timeouts, idempotent booking, taken times and input errors.
-- Not included: a database (a restart empties it, and visitors share the data), sign-in, payment, a real insurer connection.
+- **Ranking:** ten points for each shared topic, five if the preferred time is free or no time is preferred, minus the days until the therapist's first working day, even when that day is fully booked. Language is a condition, like the license.
+- **Insurer errors:** timeouts and server errors are tried again. "No such member" is a definite answer and is not.
+- **A taken time:** the server answers 409, and the time leaves the list.
+- **API:** described at `/api/openapi.json`. Input errors name the field.
+- **Privacy:** there is no login, and visitors share the bookings. The care team view is open to them too, so do not enter a real member number. **Reset demo data** clears it for everyone.
+- **Times:** shown in Eastern time for each therapist, including those in Texas and California.
+- **Tests:** ten tests cover licensing, language, the times shown, the insurer's format, retries, timeouts, repeated requests, taken times and input errors. The order of the ranking is not tested.
+- **Not included:** a database, sign-in, payment, video, a way to cancel, and a real insurer.
 
-```sh
-npm install && npm run build && npm start   # http://localhost:8080
-```
+The reasons behind the design, with the cost of each, are in `docs/design.md`.

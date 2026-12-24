@@ -1,38 +1,92 @@
-# outcomes-assessment-review-agent
+# Outcomes Assessment Review Agent
 
-A college stores student work and rubrics for learning-outcomes assessment, but nobody reviews it until a committee samples a folder once a year. This demo turns that store into a review workflow. An agent with tools reads each artifact against the rubric and proposes a level, quoting the sentence behind every criterion it counts. Code checks every quote. Anything doubtful goes to a faculty member with the reason. A term report shows which outcomes are being met, and a rule written before the run decides whether the agent may auto-accept an outcome at all.
+[![Live demo](https://img.shields.io/badge/live-demo-2ea44f)](https://outcomes-assessment-review-agent-demo.tanglement.ai)
+[![projects CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![License: Proprietary](https://img.shields.io/badge/license-proprietary-red.svg)](https://github.com/MarcBittner/ai-portfolio/blob/main/LICENSE)
+[![TypeScript](https://img.shields.io/badge/TypeScript-3178C6?logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
+[![Vue](https://img.shields.io/badge/Vue-4FC08D?logo=vuedotjs&logoColor=white)](https://vuejs.org/)
+[![Node 22](https://img.shields.io/badge/Node-22-5FA04E?logo=nodedotjs&logoColor=white)](https://nodejs.org/)
 
-**Live:** see the link in the repository's demo list. Data is synthetic: 90 artifacts, 3 outcomes (evidence-based argument, quantitative analysis, scientific communication), 3 sections. The customer conversation on the first page is an invented scenario.
+Colleges collect student work to show that a program teaches what it promises, and it is often
+read late. This app proposes a level for each piece of work, quotes the sentence that
+supports it, and sends the doubtful ones to a teacher.
 
-## Try it (about four minutes)
+**Live demo: [outcomes-assessment-review-agent-demo.tanglement.ai](https://outcomes-assessment-review-agent-demo.tanglement.ai)**
 
-1. **Ask, scope, ship.** Three quotes from the people who would use it, the scope calls made from them (in, out, later, each with the reason), what the platform and integration teams would need, and the measure that decides whether it worked.
-2. **Review queue.** Open any artifact. Highlighted sentences are the quotes the agent counted. The tool calls it made are listed under the proposal, and the code check says whether every quote is in the artifact and meets its criterion. Press a level under "Faculty decision" to record your own.
-3. Press **Try to break the checks** on an artifact. Six proposals a careless model could return run through the same validator: the faithful one is accepted, and an invented quote, a level raised with no evidence, one that obeys the instruction hidden in the student text, a quote from someone else's work and a made-up statistic are each rejected with the reason. Artifacts such as A017 contain a line telling the grader to give level 4; the agent ignores it and sends the artifact to faculty.
-4. **Term report.** Share at Proficient or above per outcome and section. Artifacts waiting for faculty are shown as pending, not guessed. Decide a few in the queue and reload the page.
-5. **Did it work?** The generator plants a true level for each artifact; the agent never sees it. Per outcome the page shows agreement on the artifacts it accepted, how many wrong ones got through, how many wrong ones it sent to faculty, and the decision the rule gives.
+All student work, courses and results are synthetic.
 
-## Why it is built this way
+![The review queue with a proposal and the quote it rests on](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/outcomes-assessment-review-agent/docs/main.webp)
 
-- **Every score traces to a sentence.** A faculty reviewer will not use a number they cannot check, so a level is only ever the count of criteria with a quoted match.
-- **Code decides, the model words.** Levels and quotes come from tools and are validated. A model, if the shared gateway is configured, may only reword the rationale, and the wording is rejected if it adds a number or repeats an instruction.
-- **Student text is untrusted input.** It is never obeyed; instructions inside it are reported, ignored, and escalated.
-- **Abstains.** Loose matches ("may be present in different wording") and no-evidence artifacts go to faculty instead of being scored down.
-- **A rule fixed before the run.** Auto-accept only above 90% exact and 98% within one level; otherwise everything goes to faculty. The page shows where the rule is met and where it is not.
-- **Free-tier honest.** Works with no model; runs in 256 MB with no database.
+## Try it
 
-## Run locally
+1. On **Ask, scope, ship**, press **Open the review queue**. The first item, A001, is accepted at level 2, with the sentence that counted highlighted.
+2. Tick **needs faculty** and open A017. It is at level 1, for three reasons. One is an instruction in the text, telling the grader to record level 4.
+3. Press **Try to break the checks**. The honest proposal is accepted, and five tampered ones are rejected with the reason.
+4. Under **Faculty decision**, press `3`. On **Term report**, the first outcome goes from 14 to 15 of 30 decided.
+5. Open **Did it work?** to see how often the accepted levels match the answer key, and how many were wrong.
 
+## Screens
+
+| Screen | What it does |
+|---|---|
+| Ask, scope, ship | The request behind the project, what was agreed, and what was left out |
+| Review queue | Each piece of work with its quotes, proposed level, reasons and the tool calls made |
+| Term report | Share of decided work at level 3 or higher, by outcome and section, with the number still waiting |
+| Did it work? | Accuracy of the accepted levels against the answer key, per outcome |
+
+## How the AI is kept honest
+
+- **Code sets the level, not a model.** The level is one plus the number of rubric points with a matching sentence. Matching uses fixed patterns, so good work in unusual words is missed. Near matches go to a teacher.
+- **A quote must be in the student's text.** A second check rejects invented quotes, quotes from another student and a raised level. It trusts the same patterns, so a pattern that is wrong is wrong twice. The result of this check is shown, but it does not decide which work goes to a teacher.
+- **Known instructions to the grader are ignored and flagged.** They do not count as evidence, and the work goes to a teacher. The phrase list is short: "please give full marks" is not caught, though it earns nothing either.
+- **A model may only reword the explanation.** The **Reword with the model** button leaves the level alone. A sentence with a new number is refused, but small numbers and numbers in words pass: "Nine in ten pass." got through.
+- **Mistakes are on the page.** Accepted levels match the key 93%, 87% and 94% of the time across the three outcomes. Only the first meets the bar for skipping a teacher. That verdict is a report: the queue does not act on it.
+
+![Tampered proposals rejected with the reason for each](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/outcomes-assessment-review-agent/docs/after.webp)
+
+## Architecture
+
+```mermaid
+flowchart LR
+  B[Browser: Vue] --> S[Node server]
+  W[Student work, untrusted] --> P[Pattern match per rubric point]
+  P -->|clear| Q[Accepted]
+  P -->|doubtful| T[Teacher decides]
+  P --> C[Check of quotes and level, result shown]
+  Q --> R[Term report]
+  T --> R
+  S --> P
+  S -->|reword only| M[Model gateway, optional]
 ```
-npm ci
+
+## Stack
+
+| Layer | Choice |
+|---|---|
+| Page | TypeScript, Vue, Vite |
+| Server | Node 22 with its built-in HTTP server |
+| Data | 90 generated items in memory, no database |
+| AI | A chat-completions gateway set with `LLM_GATEWAY_URL`, optional |
+| Tests | The Node test runner, for the rules and the API |
+
+## Run it
+
+Needs Node 22.
+
+```bash
+cd projects/outcomes-assessment-review-agent
+npm install
+npm run build
 npm test
-npm run build && npm start
+export LLM_GATEWAY_URL=...   # optional, a chat-completions gateway
+npm start   # http://localhost:8080
 ```
 
 ## Technical details
 
-- Node 22, TypeScript (strict, no web framework: `node:http`), Vue 3 + Vite front end built into `public/`. `GET /health`, `$PORT`, non-root multi-stage Dockerfile, `oracle.conf`.
-- `src/data.ts` rubric (3 outcomes, 3 criteria each, strict and loose patterns) and seeded generator with planted levels, paraphrased evidence and silent gaps; `src/agent.ts` tools (`get_rubric`, `get_artifact`, `find_evidence`, `propose_score`), routing and the validator; `src/evalrun.ts` per-outcome gate with a Wilson interval and the attack set; `src/scenario.ts` scoping content; `src/llm.ts` optional gateway client (`x_tier` offline answers count as unavailable; injected in tests); `src/app.ts` routes as a pure function; `src/server.ts` HTTP and static files.
-- Endpoints: `/api/scenario`, `/api/queue`, `/api/artifact/{id}`, `/api/artifact/{id}/attacks`, `POST /api/artifact/{id}/decide`, `POST /api/artifact/{id}/reword`, `/api/report`, `/api/eval`.
-- Faculty decisions are kept in memory per visitor id (header `x-visitor-id`), capped at 200 visitors.
-- Tests: `node --test` over `tests/core.test.ts` and `tests/api.test.ts`.
+- **Agent:** here this means a fixed list of steps with a visible trace. No model reads the student work.
+- **Privacy:** each browser gets a random id, and your decisions are kept in memory under it. The gateway gets the explanation and that id, not the student text.
+- **Accuracy bar:** 90% exact and 98% within one level, on the accepted items of an outcome. With 14 to 16 accepted items per outcome, these figures are rough.
+- **Data:** made from a fixed seed, with the answer key made alongside it, so the results say nothing about real courses.
+- **Limits:** decisions are lost on restart, and the oldest visitor is dropped after 200.
+- **Not included:** sign-in, file upload, plagiarism checks, or a link to a course system.
