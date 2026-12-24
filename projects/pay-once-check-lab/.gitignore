@@ -1,0 +1,6 @@
+web/node_modules
+web/dist
+.ruff_cache
+*.egg-info
+.venv
+node_modules
