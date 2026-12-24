@@ -2,6 +2,8 @@
 
 App run locally with `uvicorn exceptions_model.api:app`, steps pressed in Chromium with a script. Tests: `pytest -q`, 7 passed.
 
+The commands under Run it were run as printed in a fresh copy (Python 3.13): the tests passed and the page answered on port 8080.
+
 - "Drivers now write new codes, 53 of 60 notes go to the large model, and an "ALARM" appears." | src/exceptions_model/pipeline.py:220 | Pressed the button after shipping: 60 notes, 53 sent to the large model, ALARM at 88%
 - "Trains a candidate, lists the ten checks, and ships or rolls back" | src/exceptions_model/pipeline.py:168 | Counted the rows of the gate table: 4 + 3 + 3 = 10
 - "Test notes are kept out of training." | src/exceptions_model/pipeline.py:27 | The page reads 8 copies of test notes removed; pytest checks that no test note is in the pool

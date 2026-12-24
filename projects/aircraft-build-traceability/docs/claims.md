@@ -2,6 +2,8 @@
 
 Screens built, app run locally with `python -m traceability`, steps pressed in Chromium with a script. Tests: `pytest -q`, 10 passed; `npm test`, 3 passed. The model was a local stand-in server that returned text I chose.
 
+The commands under Run it were run as printed in a fresh copy (Python 3.13 and Node 22): the tests passed and the page answered on port 8080.
+
 - "The model only words a report." | src/traceability/ai.py:40 | Read: the result is text shown on the page; the draft route writes nothing
 - "Its draft is checked against the record." | src/traceability/ai.py:12 | Stand-in replies: limits left out: rejected. pytest: "Rework it" rejected
 - "It does not catch added claims: a draft that also said "57 cells were damaged" passed, so a person has to read it." | src/traceability/ai.py:13 | Stand-in reply with that sentence: accepted

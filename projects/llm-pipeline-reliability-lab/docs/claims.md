@@ -2,6 +2,8 @@
 
 App run locally with `uvicorn plrl.api:app`, steps pressed in Chromium with a script. Tests: `pytest -q`, 16 passed. The live model was a local stand-in server that returned text I chose.
 
+The commands under Run it were run as printed in a fresh copy (Python 3.13): the tests passed and the page answered on port 8080.
+
 - "An answer is checked before it becomes a ticket." | src/plrl/pipeline.py:73 | Stand-in replies: category Other: rejected. Unknown employee: rejected
 - "It does not notice a wrong answer that looks valid, such as another real employee." | src/plrl/pipeline.py:82 | Request about one employee, reply with another one from the directory: accepted
 - "A rejected answer is retried with the reason." | src/plrl/pipeline.py:115 | Third sample, resilient: attempt 1 rejected, attempt 2 with the repair prompt accepted

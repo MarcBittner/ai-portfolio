@@ -2,6 +2,8 @@
 
 App run locally with `uvicorn matchgate.api:app`, steps pressed in Chromium with a script. Tests: `pytest -q`, 8 passed.
 
+The commands under Run it were run as printed in a fresh copy (Python 3.13): the tests passed and the page answered on port 8080.
+
 - "Five checks against production, the publish and rollback buttons, and the publication history" | src/matchgate/runs.py:122 | Counted the rows on the page: 5
 - "The five checks pass, and Publication history gains a snapshot marked "(live)"." | tests/test_matchgate.py:28 | Published Run B in the browser: 5 PASS, second snapshot live
 - "A failed check stops the publish." | src/matchgate/service.py:118 | Published Run A: refused with three check names. Marked two different companies Same, then published Run B: refused on precision, recall and IDs

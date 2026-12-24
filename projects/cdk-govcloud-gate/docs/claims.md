@@ -2,6 +2,8 @@
 
 App run locally with `uvicorn stackgate.app:app`, steps pressed in Chromium with a script. Tests: `pytest -q`, 27 passed, with Node, so the CDK comparison ran.
 
+The commands under Run it were run as printed in a fresh copy (Python 3.13): the tests passed and the page answered on port 8080.
+
 - "Sample cost per month is $874." | src/stackgate/rules.py:128 | Page opened: 80 + 330 + 249 + 120 + 73 + 22 = 874 in the cost table, tile reads $874
 - "The gate says "Passes", every listed control reads "met", and the cost tile falls to $832." | tests/test_gate.py:28 | Pressed Apply all fixes: Passes, 0 and 0, $832, eight rows met. 80 + 498 + 96 + 73 + 22 + 30 + 8 + 25 = 832
 - "The answer is "Blocked", with 3 findings." | src/stackgate/rules.py:113 | Pressed Check template: bucket, no trail, no GuardDuty

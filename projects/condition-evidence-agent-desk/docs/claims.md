@@ -2,6 +2,8 @@
 
 Page built, app run locally with `python -m conddesk`, steps pressed in Chromium with a script. Tests: `pytest -q`, 11 passed; `npm test`, 1 passed. The model was a local stand-in server that returned text I chose.
 
+The commands under Run it were run as printed in a fresh copy (Python 3.13 and Node 22): the tests passed and the page answered on port 8080.
+
 - "Five of its thirty calls are refused, each with the reason." | src/conddesk/agent.py:163 | Pressed on the fourth patient card: 30 calls, 5 refused, stopped at the 30 call limit
 - "By default no model runs." | src/conddesk/agent.py:253 | Find missing conditions: planner reads Fixed rules, no model
 - "If the model fails or its reply cannot be read, the rules start over and a note says so." | src/conddesk/agent.py:250 | No gateway set: the note appears and the fixed rules ran. pytest: an unreadable reply falls back the same way

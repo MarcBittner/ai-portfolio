@@ -2,6 +2,8 @@
 
 App run locally with `python -m campusdesk` against PostgreSQL 16, steps pressed in Chromium with a script. Tests: `pytest -q` with `DATABASE_URL` set, 7 passed.
 
+The commands under Run it were run as printed in a fresh copy (Python 3.13), with the database address changed to a local PostgreSQL 16: the tests passed and the page answered on port 8080.
+
 - "Harbor Community College is "Blocked", and its engineer has 66 hours due with 60 available." | src/campusdesk/db.py:13 | Read from the page after Reset sample data: 66 (over), 60
 - "Under Engineer, choose the person with 72 hours available." | src/campusdesk/db.py:12 | 36 hours a week times 2. Chose that person: 66 of 72, no overload left
 - "The checks pass, and 33 rows stay rejected." | src/campusdesk/api.py:71 | Done in the browser: the link reads Download rejected rows (33), 7 students and 26 enrollments

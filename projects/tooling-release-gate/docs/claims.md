@@ -2,6 +2,8 @@
 
 App run locally with `uvicorn toolgate.app:app`, steps pressed in Chromium with a script. Tests: `pytest -q`, 7 passed.
 
+The commands under Run it were run as printed in a fresh copy (Python 3.13): the tests passed and the page answered on port 8080.
+
 - "**Mass** passes at 877 g, but **Run time, one charge** fails at 105 min." | src/toolgate/data.py:50 | Ticked in the browser: Mass 877 g pass, Run time 105 min fail (142 minus 37)
 - "A prediction does not open the gate." | src/toolgate/review.py:69 | Called `review` for each set of changes with each subset of retests: ready only when all ticked changes were retested
 - "A ticked change blocks release until its retest is recorded, even when the predicted value meets the limit." | src/toolgate/review.py:65 | Five changes ticked, none retested: no failed requirement, 5 open items

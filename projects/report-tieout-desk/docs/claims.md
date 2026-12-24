@@ -2,6 +2,8 @@
 
 App run locally with `uvicorn tieout.api:app`, steps pressed in Chromium with a script. Tests: `pytest -q`, 7 passed. The model was a local stand-in server that returned text I chose.
 
+The commands under Run it were run as printed in a fresh copy (Python 3.13): the tests passed and the page answered on port 8080.
+
 - "On Tie-out, read Power BI Bookings ($445,600), NetSuite sales orders ($394,750) and Difference ($50,850)." | src/tieout/measures.py:101 | Read from the tiles of the page. 445,600 - 394,750 = 50,850
 - "Shows three reports that all say "Bookings" with three numbers, and the agreed definition of each metric" | tests/test_tieout.py:29 | Opened the tab: $445,600, $409,000, $452,600
 - "Checks that a regional manager sees only their own region's total" | src/tieout/catalog.py:40 | Pass with the filter; Fail without it ($409,000 seen, $135,600 expected)
