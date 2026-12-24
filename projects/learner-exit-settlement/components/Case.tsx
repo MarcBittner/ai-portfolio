@@ -1,5 +1,5 @@
 "use client";
-import { Fragment, useCallback, useEffect, useState } from "react";
+import { Fragment, useCallback, useEffect, useRef, useState } from "react";
 import { ACCOUNTS } from "@/lib/audit";
 import { date, daysBetween, usd, type Cover, type Line } from "@/lib/plan";
 import type { CaseView, Detail } from "@/lib/workspace";
@@ -12,7 +12,7 @@ const DO: Record<Line["action"], string> = {
 
 export default function Case({ id, limit, lost }: { id: string; limit: number; lost: (m: string) => Promise<void> }) {
   const [d, setD] = useState<Reply | null>(null);
-  const [cover, setCover] = useState<Cover | null>(null);
+  const [picked, setPicked] = useState<Cover | null>(null);
   const [note, setNote] = useState("");
   const [cut, setCut] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -20,12 +20,11 @@ export default function Case({ id, limit, lost }: { id: string; limit: number; l
   const [aside, setAside] = useState("");
   const [leaseEnds, setLeaseEnds] = useState(0);
   const [left, setLeft] = useState(0);
+  const top = useRef<HTMLDivElement>(null);
 
   const show = useCallback((r: Reply) => {
     setD(r);
     setLeaseEnds(Date.now() + r.case.lease_left * 1000);
-    const { choices } = r.case.plan;
-    setCover((was) => choices.find((c) => c.id === was)?.id ?? choices.find((c) => c.advised)?.id ?? null);
   }, []);
   const fail = useCallback(async (e: unknown) => {
     const { status, message } = e as Refused;
@@ -44,26 +43,29 @@ export default function Case({ id, limit, lost }: { id: string; limit: number; l
     return () => clearInterval(t);
   }, [running, leaseEnds]);
 
+  // The answer stands above the buttons. On a phone it would otherwise be off the screen.
+  const look = () => setTimeout(() => top.current?.scrollIntoView({ block: "start" }), 0);
   const act = async (b: Record<string, unknown>) => {
     setBusy(true); setError(""); setAside("");
-    try { show(await call<Reply>(`/api/cases/${id}`, b)); setCut(false); } catch (e) { await fail(e); } finally { setBusy(false); }
+    try { show(await call<Reply>(`/api/cases/${id}`, b)); setCut(false); } catch (e) { await fail(e); } finally { setBusy(false); look(); }
   };
   // The page keeps its old numbers on purpose: this is what a colleague's screen looks like when the family shops meanwhile.
   const spend = async () => {
     setBusy(true); setError(""); setAside("");
     try { await call(`/api/cases/${id}`, { action: "spend" }); setAside("The family just spent $25.00. This page still shows the numbers from before."); }
-    catch (e) { await fail(e); } finally { setBusy(false); }
+    catch (e) { await fail(e); look(); } finally { setBusy(false); }
   };
 
-  if (!d) return <p className="soft">{error || "Loading the case..."}</p>;
+  if (!d) return <><p><a className="button" href="#">All cases</a></p><p className="soft">{error || "Loading the case..."}</p></>;
   const c = d.case, p = c.plan;
-  const choice = p.choices.find((x) => x.id === cover);
+  // Until the reader picks one, the mark follows the suggestion, also when the case changes.
+  const choice = p.choices.find((x) => x.id === picked) ?? p.choices.find((x) => x.advised);
+  const cover = choice?.id ?? null;
   const askNote = Boolean(choice && choice.program > limit);
   const waits = c.status === "open" || c.status === "paused";
   return <>
     <p className="row"><a className="button" href="#">All cases</a>{busy && <span className="soft" role="status">Working...</span>}</p>
-    <Lead d={d} />
-    {error && <p className="error" role="alert">{error}</p>}
+    <div ref={top} className="answer">{error && <p className="error" role="alert">{error}</p>}<Lead d={d} /></div>
 
     {running && <section className="hot">
       <h3>The worker stopped in the middle</h3>
@@ -75,7 +77,7 @@ export default function Case({ id, limit, lost }: { id: string; limit: number; l
       <h3>{p.shortfall ? `Who covers the ${usd(p.shortfall)}?` : "Nothing to cover"}</h3>
       {c.status === "paused" && <p>What is done stays done. The rest waits for a new approval.</p>}
       <div className="choices">{p.choices.map((x) => <label key={x.id} className={cover === x.id ? "on" : ""}>
-        <input type="radio" name="cover" checked={cover === x.id} onChange={() => setCover(x.id)} />
+        <input type="radio" name="cover" checked={cover === x.id} onChange={() => setPicked(x.id)} />
         <span><b>{x.label}</b>{x.advised && <span className="tag settled">Suggested</span>}<br />Program {usd(x.program)}, family {usd(x.family)}. <span className="soft">{x.why}</span></span>
       </label>)}</div>
       {askNote && <label className="text">Reason, because the program pays more than {usd(limit)}
@@ -114,7 +116,7 @@ function Lead({ d }: { d: Reply }) {
   const w = (n: number) => `${(n / scale) * 100}%`;
   return <section className="lead">
     <h2>{title}</h2>
-    <p>{c.program}. Left on {date(c.left_on)}, {p.earnedWhy.charAt(0).toLowerCase() + p.earnedWhy.slice(1)} The notice came on {date(c.notice_on)}, {late} {late === 1 ? "day" : "days"} later. {late > 0 && c.status !== "settled" && "Until then the wallet still paid."}</p>
+    <p>{c.program}. Left on {date(c.left_on)}, {p.earnedWhy.charAt(0).toLowerCase() + p.earnedWhy.slice(1)} The notice came on {date(c.notice_on)}, {late} {late === 1 ? "day" : "days"} later. {c.status === "open" && "The wallet still pays until someone approves a settlement."}</p>
     {c.status === "settled" && <p>{choice ? `The program paid ${usd(choice.program)} of the gap and the family is billed ${usd(choice.family)}. ` : ""}{again > 0 && `The bank was asked ${again === 1 ? "once" : `${again} times`} more for a payment it already had, and paid it only once.`}</p>}
     <div className="bars" role="img" aria-label={`Released ${usd(c.released)}, earned ${usd(p.earned)}, spent ${usd(p.spent)}, gap ${usd(p.shortfall)}`}>
       <div><span>Released</span><i><b className="all" style={{ width: w(c.released) }} /></i><em>{usd(c.released)}</em></div>

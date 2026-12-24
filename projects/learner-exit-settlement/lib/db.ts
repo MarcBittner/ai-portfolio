@@ -19,8 +19,18 @@ export function pool(): pg.Pool {
 export function ready(): Promise<void> {
   store.ready ??= (async () => {
     const sql = await readFile(path.join(process.cwd(), "db/schema.sql"), "utf8");
-    // Two starts at once would trip over each other in CREATE ... IF NOT EXISTS.
-    await pool().query(`BEGIN; SELECT pg_advisory_xact_lock(7201); ${sql}; COMMIT`);
+    const c = await pool().connect();
+    let broken = true;
+    try {
+      // One start at a time. A later start leaves the tables alone: replacing triggers under live traffic can deadlock.
+      await c.query("BEGIN; SELECT pg_advisory_xact_lock(7201)");
+      const { rows } = await c.query("SELECT to_regclass('desk.workspaces') IS NOT NULL AS there");
+      if (!rows[0].there) await c.query(sql);
+      await c.query("COMMIT");
+      broken = false;
+    } finally {
+      c.release(broken);
+    }
   })().catch((e) => {
     store.ready = undefined;
     throw e;

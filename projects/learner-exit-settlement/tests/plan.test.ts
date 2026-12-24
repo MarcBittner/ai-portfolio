@@ -70,4 +70,11 @@ it("asks a person above the limit or when a family might be billed", () => {
   expect(whyPerson(makePlan(term, [item(33_000, "2026-11-09", "paid")]), 100_000)).toContain("after the notice");
 });
 
+it("asks a person about a claim in review, whether it would be paid or declined", () => {
+  for (const day of ["2026-09-02", "2026-10-20"]) expect(whyPerson(makePlan(term, [item(1_000, day, "review")]), 100_000)).toContain("still in review");
+});
+it("a purchase after the notice needs nobody when there is no gap to bill", () => expect(whyPerson(makePlan(term, [item(1_000, "2026-11-10", "paid")]), 0)).toBeNull());
+it("does not say that a claim from after the notice was approved before it", () =>
+  expect(makePlan(term, [item(1_000, "2026-11-10", "approved")]).lines[0].why).toBe("Already approved. The family was told yes."));
+
 it("prints cents", () => expect([usd(5), usd(123_456), usd(-160)]).toEqual(["$0.05", "$1,234.56", "-$1.60"]));

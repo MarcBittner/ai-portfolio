@@ -1,6 +1,7 @@
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
 import { pool, ready, tx } from "@/lib/db";
 import { approve, LEASE_SECONDS, load, move, settleWithinLimit, spend, takeOver, work } from "@/lib/engine";
+import { auditText } from "@/lib/audit";
 import { addCase, createWorkspace, detail, list, readCase, setLimit } from "@/lib/workspace";
 
 if (!process.env.DATABASE_URL) throw new Error("Set DATABASE_URL to an empty PostgreSQL database.");
@@ -34,6 +35,15 @@ describe("cases that need no person", () => {
 });
 
 describe("the vendor ships after the approval", () => {
+  it("the record names the gap that was approved, not the one that came later", async () => {
+    expect(auditText(await detail(ws, "L-2041"))).toContain("Nothing is approved yet.");
+    await go("L-2041", "program");
+    const paused = auditText(await detail(ws, "L-2041"));
+    expect(paused).toContain("Last approval: The program covers it, for a gap of $397.18.");
+    expect(paused).not.toContain("Program $461.18");
+    await go("L-2041", "program");
+    expect(auditText(await detail(ws, "L-2041"))).toContain("Approved: The program covers it. Program $461.18, family $0.00.");
+  });
   it("stops, keeps what was done and asks again with the new gap", async () => {
     expect(await go("L-2041", "program")).toBe("paused");
     const d = await detail(ws, "L-2041");
@@ -140,13 +150,19 @@ it("keeps visitors apart", async () => {
 
 describe("the reader's own case", () => {
   const own = { rule: "by_day", term_start: "2026-09-01", term_end: "2026-12-31", released: "500", left_on: "2026-10-01", notice_on: "2026-10-02",
-    activity: "2026-09-03, order, Books, 120.00, paid\n\n2026-09-20, claim, Lab fee, 15.5, review" };
+    activity: "2026-09-03, order, Books, 120.00, paid\n\n2026-09-20, claim, Lab fee, 15.5, approved" };
   it("is settled by the same rules", async () => {
     // 30 of 122 days of 500.00 is 122.95. Spent 135.50. Gap 12.55.
     const id = await addCase(ws, readCase(own));
     expect((await now(id)).plan).toMatchObject({ earned: 12_295, spent: 13_550, shortfall: 1_255 });
     expect(await settleWithinLimit(ws)).toBe(1);
     expect(await allOk(id)).toEqual([]);
+  });
+  it("waits for a person while a claim is in review, even without a gap", async () => {
+    const id = await addCase(ws, readCase({ ...own, activity: "2026-09-20, claim, Lab fee, 15.5, review" }));
+    await setLimit(ws, 999_999);
+    await settleWithinLimit(ws);
+    expect(await now(id)).toMatchObject({ status: "open", person: expect.stringContaining("still in review") });
   });
   it.each([
     [{ activity: "2026-09-03, order, Books, 120.00" }, "line 1 needs five parts"],

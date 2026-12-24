@@ -49,9 +49,9 @@ function decide(i: Item, t: Term): [Action, boolean, string] {
   switch (i.state) {
     case "paid": return ["keep", true, "Already paid."];
     case "sent": return ["wait", true, "The bank has it. It cannot be called back."];
-    case "approved": return ["pay", true, enrolled ? "Bought while enrolled and approved." : "Approved before the notice came. The family was told yes."];
-    case "review": return enrolled ? ["pay", true, "Bought while enrolled."] : ["decline", false, `Bought on or after ${date(t.left_on)}, and nobody approved it yet.`];
-    case "ordered": return enrolled ? ["pay", true, "Ordered while enrolled."] : ["cancel", false, "Ordered after leaving and not shipped yet."];
+    case "approved": return ["pay", true, enrolled ? "Bought before leaving and approved." : "Already approved. The family was told yes."];
+    case "review": return enrolled ? ["pay", true, "Bought before leaving, still in review. Your approval of the case approves this claim too."] : ["decline", false, `Bought on or after ${date(t.left_on)}, and nobody approved it yet.`];
+    case "ordered": return enrolled ? ["pay", true, "Ordered before leaving."] : ["cancel", false, "Ordered after leaving and not shipped yet."];
     case "shipped": return ["pay", true, "Shipped. The vendor will bill it."];
     case "active": return ["stop", false, "No more renewals."];
     default: return ["closed", false, "Closed."];
@@ -74,7 +74,7 @@ export function makePlan(t: Term, items: Item[]): Plan {
     const add = (id: Cover, label: string, family: number, because: string) =>
       choices.push({ id, label, family, program: shortfall - family, why: because, advised: false });
     add("program", "The program covers it", 0, "The family is asked for nothing.");
-    if (afterNotice > 0) add("after_notice", "Bill what was bought after the notice", afterNotice, "From that day on, the family knew the wallet was closing.");
+    if (afterNotice > 0) add("after_notice", "Bill what was bought after the notice", afterNotice, "The notice had come by then. Check first that the family knew.");
     if (afterLeaving > afterNotice) add("after_leaving", "Bill what was bought after leaving", afterLeaving,
       `${usd(afterLeaving - afterNotice)} of it was bought before the notice, while the wallet still said yes.`);
     (choices.find((c) => c.id === "after_notice") ?? choices[0]).advised = true;
@@ -85,6 +85,7 @@ export function makePlan(t: Term, items: Item[]): Plan {
 /** A settlement may run without a person only if nothing is left to judge. */
 export function whyPerson(p: Plan, limit: number): string | null {
   if (p.choices.some((c) => c.id === "after_notice")) return "Something was bought after the notice. Someone must decide whether to bill the family.";
+  if (p.lines.some((l) => l.state === "review")) return "A claim is still in review. Someone must read it before it is paid or declined.";
   if (p.shortfall > limit) return `${usd(p.shortfall)} more was spent than earned. The limit for settling without a person is ${usd(limit)}.`;
   return null;
 }

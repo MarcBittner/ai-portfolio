@@ -27,13 +27,17 @@ export default function Desk() {
     return () => window.removeEventListener("hashchange", read);
   }, [load]);
 
-  const change = async (b: unknown) => {
+  /** Gives back what went wrong, so that each form can say it where the reader is looking. */
+  const change = async (b: unknown): Promise<string> => {
     setBusy(true); setError("");
-    try { setQueue(await call<Queue>("/api/desk", b)); return true; }
-    catch (e) { setError((e as Error).message); if ((e as Refused).status === 404) await load(); return false; }
+    try { setQueue(await call<Queue>("/api/desk", b)); return ""; }
+    catch (e) { if ((e as Refused).status === 404) await load(); return (e as Error).message; }
     finally { setBusy(false); }
   };
-  const reset = async () => { if (await change({ action: "reset" })) window.location.hash = ""; };
+  const reset = async () => {
+    const wrong = await change({ action: "reset" });
+    if (wrong) setError(wrong); else window.location.hash = "";
+  };
   const lost = useCallback(async (message: string) => { window.location.hash = ""; await load(); setTimeout(() => setError(message), 50); }, [load]);
 
   const own = place === "own";
@@ -42,19 +46,20 @@ export default function Desk() {
     <header>
       <div>
         <h1><a href="#">Learner exit settlement</a></h1>
-        <p>A learner left a program in the middle of the term, and the notice came late. What did the program earn, who pays for what was bought since, and what goes back?</p>
+        <p>For the person who closes learning wallets. A learner left in the middle of the term, and the notice came late. See what the program earned, decide who pays for what was bought since, and send the rest back to the district.</p>
       </div>
       <button disabled={busy} onClick={reset}>Reset sample data</button>
     </header>
     {error && <p className="error" role="alert">{error}</p>}
-    {!queue ? <p className="soft">Loading the cases...</p>
+    {!queue ? (error ? <p><button className="main" onClick={() => { setError(""); void load(); }}>Try again</button></p> : <p className="soft">Loading the cases...</p>)
       : open ? <Case key={open} id={open} limit={queue.limit} lost={lost} />
         : own ? <OwnCase lost={lost} />
           : <List queue={queue} busy={busy} setLimit={(dollars) => change({ action: "limit", dollars })} />}
   </main>;
 }
 
-function List({ queue, busy, setLimit }: { queue: Queue; busy: boolean; setLimit: (d: string) => Promise<boolean> }) {
+function List({ queue, busy, setLimit }: { queue: Queue; busy: boolean; setLimit: (d: string) => Promise<string> }) {
+  const [wrong, setWrong] = useState("");
   const [limit, setText] = useState((queue.limit / 100).toFixed(2));
   useEffect(() => setText((queue.limit / 100).toFixed(2)), [queue.limit]);
   const waiting = queue.cases.filter(needs), done = queue.cases.filter((c) => !needs(c));
@@ -62,7 +67,7 @@ function List({ queue, busy, setLimit }: { queue: Queue; busy: boolean; setLimit
   return <>
     <section className="lead">
       <h2>{words(queue.cases.length, "learner", "learners")} left. {done.length} settled. {waiting.length === 0 ? "None needs you." : `${words(waiting.length, "needs", "need")} you.`}</h2>
-      <p>A case settles by itself when nothing is left to judge: no purchase after the notice, and a gap of at most {usd(queue.limit)}.</p>
+      <p>A case settles by itself when nothing is left to judge: no claim in review, a gap of at most {usd(queue.limit)}, and nothing in that gap bought after the notice.</p>
       <div className="row">{first && <a className="button main" href={`#${first.id}`}>Open {first.id}</a>}<a className="button" href="#own">Enter my own case</a></div>
     </section>
     <section>
@@ -80,11 +85,12 @@ function List({ queue, busy, setLimit }: { queue: Queue; busy: boolean; setLimit
     </section>
     <section>
       <h3>Settle without a person up to</h3>
-      <form className="row" onSubmit={(e) => { e.preventDefault(); void setLimit(limit); }}>
+      {wrong && <p className="error" role="alert">{wrong}</p>}
+      <form className="row" onSubmit={(e) => { e.preventDefault(); void setLimit(limit).then(setWrong); }}>
         <label className="money">Largest gap in dollars<input inputMode="decimal" value={limit} onChange={(e) => setText(e.target.value)} /></label>
         <button disabled={busy}>Use this limit</button>
       </form>
-      <p className="soft">Open cases that fit the new limit are settled at once. A purchase after the notice always waits for a person, whatever the limit.
+      <p className="soft">Open cases that fit the new limit are settled at once. A claim in review waits for a person, whatever the limit. So does a gap with a purchase after the notice.
         {queue.settled !== undefined && <b> {words(queue.settled, "case", "cases")} settled just now.</b>}</p>
     </section>
   </>;

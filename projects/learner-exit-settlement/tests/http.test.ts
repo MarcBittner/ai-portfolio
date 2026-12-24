@@ -79,3 +79,11 @@ test("after a restart a change is refused and the next visit starts from the sam
   expect(r.headers.get("set-cookie")).toContain("HttpOnly");
   expect((await r.json()).cases).toHaveLength(5);
 });
+
+test("a case typed in before a restart is not lost", async () => {
+  cookie = "settle_ws=00000000-0000-4000-8000-000000000000";
+  const r = await add(req({ rule: "by_day", term_start: "2026-09-01", term_end: "2026-12-31", released: "500", left_on: "2026-10-01", notice_on: "2026-10-02", activity: "" }));
+  expect(r.status).toBe(201);
+  cookie = r.headers.get("set-cookie")!.split(";")[0];
+  expect((await (await read(req(), on((await r.json()).case.id))).json()).case.status).toBe("settled");
+});

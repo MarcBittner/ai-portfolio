@@ -17,7 +17,7 @@ const i = (bought_on: string, kind: Kind, what: string, amount: number, state: S
 const SAMPLE: NewCase[] = [
   { ...DAY, id: "L-2041", left_on: "2026-10-19", notice_on: "2026-11-09", items: [
     i("2026-09-08", "order", "Reading curriculum", 21_000, "paid"), i("2026-09-10", "renewal", "Math app, monthly", 1_500, "active"),
-    i("2026-09-22", "claim", "Microscope", 14_550, "paid"), i("2026-10-12", "claim", "Piano lessons", 12_000, "review"),
+    i("2026-09-22", "claim", "Microscope", 14_550, "paid"), i("2026-10-12", "claim", "Piano lessons", 12_000, "approved"),
     i("2026-10-28", "order", "Art kit", 6_400, "ordered", "shipped"), i("2026-10-30", "order", "Robotics kit", 18_900, "shipped"),
     i("2026-11-02", "claim", "Museum pass", 4_800, "sent")] },
   { ...DAY, id: "L-2052", left_on: "2026-11-02", notice_on: "2026-11-04", items: [
