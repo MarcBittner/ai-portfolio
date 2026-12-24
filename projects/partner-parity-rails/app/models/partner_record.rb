@@ -1,0 +1,2 @@
+class PartnerRecord < ApplicationRecord
+end

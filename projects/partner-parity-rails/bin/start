@@ -1,0 +1,15 @@
+#!/bin/sh
+# Starts a private PostgreSQL and Redis inside the container, then the app. Data resets on restart.
+set -e
+PG=$(ls -d /usr/lib/postgresql/*/bin | head -1)
+rm -rf /tmp/pg
+"$PG/initdb" -D /tmp/pg -U app -A trust >/dev/null
+"$PG/pg_ctl" -D /tmp/pg -w -o "-k /tmp -h '' -c shared_buffers=24MB -c max_connections=30" -l /tmp/pg.log start >/dev/null
+"$PG/createdb" -h /tmp -U app app
+redis-server --daemonize yes --save "" --maxmemory 32mb --port 6379 --bind 127.0.0.1 >/dev/null
+export DATABASE_URL="postgresql://app@localhost/app?host=/tmp"
+export REDIS_URL="redis://127.0.0.1:6379/0"
+export SECRET_KEY_BASE=$(head -c 48 /dev/urandom | od -An -tx1 | tr -d ' \n')
+export WEBHOOK_SECRET=$(head -c 24 /dev/urandom | od -An -tx1 | tr -d ' \n')
+bin/rails db:schema:load db:seed
+exec env EMBED_SIDEKIQ=1 bundle exec puma -C config/puma.rb

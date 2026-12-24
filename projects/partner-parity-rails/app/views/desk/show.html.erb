@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Product, stock and order parity across third parties</title>
+<style>
+  body{font:16px/1.5 system-ui,sans-serif;margin:0;background:#f6f4f0;color:#1c1a17}
+  main{max-width:1040px;margin:0 auto;padding:20px 16px}
+  h1{font-size:1.6rem;line-height:1.25;margin:0 0 .3em}h2{font-size:1.05rem;margin:0 0 .5em}
+  section{background:#fff;border:1px solid #e1dcd2;border-radius:8px;padding:14px 16px;margin:14px 0;min-width:0}
+  .tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:14px 0}
+  .tile{background:#fff;border:1px solid #e1dcd2;border-top:4px solid #2e7d4f;border-radius:8px;padding:10px 12px}
+  .tile.bad{border-top-color:#b42318}.tile b{display:block;font-size:1.15rem}.tile.bad b{color:#b42318}
+  ol{padding-left:20px}li{margin:10px 0}form{display:inline-block;margin:3px 6px 3px 0}
+  button{font:inherit;padding:6px 12px;border:1px solid #1c1a17;background:#1c1a17;color:#fff;border-radius:6px;cursor:pointer}
+  button.quiet{background:#fff;color:#1c1a17}
+  .scroll{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:.9rem;white-space:nowrap}
+  th,td{text-align:left;padding:5px 10px 5px 0;border-bottom:1px solid #eee}
+  .cols{display:grid;grid-template-columns:minmax(0,1fr);gap:14px}
+  .cols section{margin:0}
+  pre{font-size:.8rem;background:#1c1a17;color:#f3efe6;padding:12px;border-radius:6px;overflow-x:auto}
+  .note{color:#6b655a;font-size:.88rem}.warn{color:#b42318;font-weight:600}ul{padding-left:18px;font-size:.9rem;overflow-wrap:anywhere}
+</style>
+</head>
+<body>
+<main>
+  <h1>Are product, stock, orders and fulfilment the same everywhere?</h1>
+  <p>A fashion retailer's store depends on three third parties: a product system, a warehouse and a marketplace. Some push changes to us, some we pull from, and both ways fail. This desk shows where the records disagree and puts them right. All data is invented.</p>
+
+  <div class="tiles">
+    <% Parity::CONCERNS.each do |kind, label| %>
+      <% off = @report[:drift].select { |d| d.kind == kind || (kind == "stock" && d.kind == "availability") } %>
+      <div class="tile <%= "bad" if off.any? %>" data-concern="<%= kind %>">
+        <%= label %><b><%= off.any? ? "#{off.map { [_1.partner, _1.kind, _1.key] }.uniq.size} out of step" : "In step" %></b>
+        <span class="note"><%= pluralize(@report[:checked][kind], "record") %> compared</span>
+      </div>
+    <% end %>
+  </div>
+
+  <section id="drift">
+    <h2>Where we disagree</h2>
+    <% if @report[:drift].empty? %>
+      <p>Nothing. Every record matches.</p>
+    <% else %>
+      <div class="scroll"><table>
+        <tr><th>Third party</th><th>Record</th><th>Field</th><th>We have</th><th>They have</th></tr>
+        <% @report[:drift].each do |d| %>
+          <tr><td><%= Connectors.find(d.partner).title %></td><td><%= d.kind %> <%= d.key %></td><td><%= d.field %></td><td><%= d.ours %></td><td class="warn"><%= d.theirs %></td></tr>
+        <% end %>
+      </table></div>
+    <% end %>
+    <p class="note"><%= @waiting %> webhook(s) waiting at the third parties. <% if @down %><span class="warn">Marketplace API is down.</span> <% end %><%= @retrying %> push(es) retrying, <%= @dead %> in the dead letter list.</p>
+  </section>
+
+  <% run = ->(step, label, at = "drift", quiet = false) { button_to label, step_path(step, at: at), class: ("quiet" if quiet) } %>
+  <section id="steps">
+    <h2>Try it</h2>
+    <ol>
+      <li><b>Pull.</b> <%= run.("catalog_change", "Change the catalogue") %><%= run.("pull_catalog", "Pull catalogue changes") %></li>
+      <li><b>Push, badly delivered.</b> <%= run.("recount", "Warehouse recounts stock") %><%= run.("webhooks_messy", "Send webhooks twice and out of order", "journal") %></li>
+      <li><b>Order to dispatch.</b> <%= run.("order", "Marketplace takes an order") %><%= run.("webhooks", "Deliver webhooks", "orders") %><%= run.("ship", "Warehouse ships") %><%= run.("webhooks_lost", "Lose those webhooks") %><%= run.("reconcile", "Reconcile from snapshots") %></li>
+      <li><b>Last one on the shelf.</b> <%= run.("last_item", "Two buyers, one bag", "orders") %></li>
+      <li><b>Their API fails.</b> <%= run.("outage", "Take the marketplace down") %><%= run.("recount", "Warehouse recounts stock") %><%= run.("webhooks", "Deliver webhooks") %><%= run.("recover", "Bring it back and replay") %></li>
+    </ol>
+    <%= run.("reset", "Start over", nil, true) %>
+  </section>
+
+  <div class="cols">
+    <section id="stock">
+      <h2>Our stock</h2>
+      <div class="scroll"><table>
+        <tr><th>SKU</th><th>Item</th><th>Price</th><th>On hand</th><th>Reserved</th><th>Sellable</th></tr>
+        <% @stock.each do |r| %>
+          <tr><td><%= r["sku"] %></td><td><%= r["title"] %></td><td><%= number_to_currency(r["price_cents"] / 100.0) %></td><td><%= r["on_hand"] %></td><td><%= r["reserved"] %></td><td><%= r["available"] %></td></tr>
+        <% end %>
+      </table></div>
+    </section>
+    <section id="orders">
+      <h2>Orders</h2>
+      <% if @orders.empty? %><p class="note">No orders yet.</p><% else %>
+        <div class="scroll"><table>
+          <tr><th>Order</th><th>SKU</th><th>Qty</th><th>State</th><th>Charged</th></tr>
+          <% @orders.each do |o| %>
+            <tr><td><%= o.number %></td><td><%= o.sku %></td><td><%= o.quantity %></td><td><%= o.state %></td><td><%= number_to_currency(o.charged_cents / 100.0) %></td></tr>
+          <% end %>
+        </table></div>
+      <% end %>
+    </section>
+  </div>
+
+  <section id="journal">
+    <h2>What just happened</h2>
+    <ul><% @journal.each do |j| %><li><b><%= j.source %></b> <%= j.message %></li><% end %></ul>
+  </section>
+
+  <section id="code">
+    <h2>A third party is one short Ruby class</h2>
+    <p class="note">This is the running code. Each field is translated here once, and both push and pull use it.</p>
+    <% Connectors.all.each do |c| %><pre><%= File.read(Rails.root.join("app/services/connectors/#{c.slug}.rb")) %></pre><% end %>
+    <p class="note">API: <code>GET /api/v1/products</code>, <code>/api/v1/orders</code>, <code>/api/v1/parity</code>, <code>POST /api/v1/webhooks/:partner</code> (signed).</p>
+  </section>
+</main>
+</body>
+</html>

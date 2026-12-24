@@ -1,0 +1,2 @@
+class PartnerEvent < ApplicationRecord
+end
