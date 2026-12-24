@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Network guide dry run</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><rect width='16' height='16' rx='3' fill='%231b1f3b'/><path d='M4 4l4 4-4 4M9 12h4' stroke='%23fff' stroke-width='2' fill='none'/></svg>">
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<header>
+  <div class="in">
+    <div><strong>Network guide dry run</strong><span>For engineers who write, review or follow setup guides. All data is invented.</span></div>
+    <div class="row">
+      <label class="pick">Guide <select id="sample"></select></label>
+      <button id="own">Use your own guide</button>
+      <button id="reset">Reset sample data</button>
+    </div>
+  </div>
+</header>
+<main>
+  <div id="error" class="error" role="alert" hidden></div>
+  <section id="verdict" aria-live="polite"><h1>Following the guide</h1></section>
+  <section id="lanes" class="scroll" tabindex="0" aria-label="How far each person gets"></section>
+  <div class="two">
+    <section id="stop"></section>
+    <section id="guide" aria-label="The guide"></section>
+  </div>
+  <section id="changes" hidden></section>
+  <section class="plain">
+    <h2>The two machines</h2>
+    <p>Change a machine and the guide is followed again.</p>
+    <div class="scroll"><div class="wire" id="wire"></div></div>
+    <div class="scroll" id="machines"></div>
+  </section>
+  <section class="plain">
+    <h2>What is checked, and what is not</h2>
+    <p>The commands do not run on a server. They run on a model of one Linux gateway: links, IPv4 addresses, routes, forwarding, nftables, netplan and the files a guide writes. The model gave the same results as a real Linux kernel in all recorded test cases, and the recordings are in the repository. A command the model does not know is marked "not judged" and changes nothing.</p>
+    <p>Write steps as numbered headings, commands in <code>bash</code> blocks and the output you expect in a <code>text</code> block right after them. Mark a block <code>bash app</code> when it is typed on the app server. Explain names such as <code>&lt;lan&gt;</code> under "Before you start".</p>
+  </section>
+</main>
+<dialog id="edit"><form method="dialog">
+  <h2>Use your own guide</h2>
+  <p>Edit the text or paste a guide in Markdown. It is not stored on the server.</p>
+  <label>Guide <textarea id="text" rows="20" spellcheck="false"></textarea></label>
+  <div class="error" id="edit-error" role="alert" hidden></div>
+  <div class="row"><button type="button" class="main" id="use">Follow this guide</button><button value="cancel">Close</button></div>
+</form></dialog>
+<script src="/static/app.js"></script>
+</body>
+</html>
