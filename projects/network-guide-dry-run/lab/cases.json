@@ -1,0 +1,156 @@
+{
+ "device that is not there": [
+  "ip addr add 10.30.0.1/24 dev eth9",
+  "ip link set eth9 up",
+  "ip route add 10.9.0.0/16 dev eth9"
+ ],
+ "same address twice": [
+  "ip addr add 10.30.0.1/24 dev lan0",
+  "ip addr add 10.30.0.1/24 dev lan0"
+ ],
+ "address needs a link": [
+  "ip addr add 10.30.0.1/24 dev lan0",
+  "ping -c 1 -W 1 10.30.0.10",
+  "ip link set lan0 up",
+  "ping -c 1 -W 1 10.30.0.10"
+ ],
+ "next hop outside every network": [
+  "ip route add 10.9.0.0/16 via 10.77.0.1",
+  "ip addr add 10.30.0.1/24 dev lan0",
+  "ip link set lan0 up",
+  "ip route add 10.9.0.0/16 via 10.30.0.2",
+  "ip route add 10.9.0.0/16 via 10.30.0.2",
+  "ip route del 10.8.0.0/16"
+ ],
+ "next hop on a link that is down": [
+  "ip addr add 10.30.0.1/24 dev lan0",
+  "ip route add 10.9.0.0/16 via 10.30.0.2"
+ ],
+ "rule before its chain": [
+  "nft add rule inet filter input tcp dport 22 accept",
+  "nft add table inet filter",
+  "nft add rule inet filter input tcp dport 22 accept"
+ ],
+ "drop policy before the rule": [
+  "nft add table inet filter",
+  "nft add chain inet filter input '{ type filter hook input priority 0 ; policy drop ; }'",
+  "nft add rule inet filter input tcp dport 22 accept"
+ ],
+ "policy set last": [
+  "nft add table inet filter",
+  "nft add chain inet filter input '{ type filter hook input priority 0 ; policy accept ; }'",
+  "nft add rule inet filter input tcp dport 22 accept",
+  "nft add chain inet filter input '{ policy drop ; }'"
+ ],
+ "ssh allowed on the wrong interface": [
+  "nft add table inet filter",
+  "nft add chain inet filter input '{ type filter hook input priority 0 ; policy accept ; }'",
+  "nft add rule inet filter input iifname \"lan0\" tcp dport 22 accept",
+  "nft add chain inet filter input '{ policy drop ; }'"
+ ],
+ "a drop in a later chain wins over an accept": [
+  "nft add table inet a",
+  "nft add chain inet a in1 '{ type filter hook input priority 0 ; policy accept ; }'",
+  "nft add rule inet a in1 tcp dport 22 accept",
+  "nft add chain inet a in2 '{ type filter hook input priority 10 ; policy accept ; }'",
+  "nft add rule inet a in2 tcp dport 22 drop"
+ ],
+ "output policy drop stops the answers": [
+  "nft add table inet filter",
+  "nft add chain inet filter output '{ type filter hook output priority 0 ; policy accept ; }'",
+  "nft add chain inet filter output '{ policy drop ; }'",
+  "nft add rule inet filter output ct state established,related accept"
+ ],
+ "nat gateway step by step": [
+  "ip addr add 10.30.0.1/24 dev lan0",
+  "ip link set lan0 up",
+  "@app1 ping -c 1 -W 1 203.0.113.80",
+  "sysctl -w net.ipv4.ip_forward=1",
+  "@app1 ping -c 1 -W 1 203.0.113.80",
+  "nft add table ip nat",
+  "nft add chain ip nat postrouting '{ type nat hook postrouting priority 100 ; }'",
+  "nft add rule ip nat postrouting oifname \"eth0\" masquerade",
+  "@app1 ping -c 1 -W 1 203.0.113.80",
+  "nft add rule ip nat postrouting oifname \"wan0\" masquerade",
+  "@app1 ping -c 1 -W 1 203.0.113.80"
+ ],
+ "forward policy needs both directions": [
+  "ip addr add 10.30.0.1/24 dev lan0",
+  "ip link set lan0 up",
+  "sysctl -w net.ipv4.ip_forward=1",
+  "nft add table ip nat",
+  "nft add chain ip nat postrouting '{ type nat hook postrouting priority 100 ; }'",
+  "nft add rule ip nat postrouting oifname \"wan0\" masquerade",
+  "nft add table inet filter",
+  "nft add chain inet filter forward '{ type filter hook forward priority 0 ; policy drop ; }'",
+  "@app1 ping -c 1 -W 1 203.0.113.80",
+  "nft add rule inet filter forward iifname \"lan0\" oifname \"wan0\" accept",
+  "@app1 ping -c 1 -W 1 203.0.113.80",
+  "nft add rule inet filter forward ct state established,related accept",
+  "@app1 ping -c 1 -W 1 203.0.113.80"
+ ],
+ "input policy blocks the answer to our own ping": [
+  "nft add table inet filter",
+  "nft add chain inet filter input '{ type filter hook input priority 0 ; policy accept ; }'",
+  "nft add rule inet filter input tcp dport 22 accept",
+  "nft add chain inet filter input '{ policy drop ; }'",
+  "ping -c 1 -W 1 203.0.113.80",
+  "nft add rule inet filter input ct state established accept",
+  "ping -c 1 -W 1 203.0.113.80"
+ ],
+ "default route moved to the private side": [
+  "ip addr add 10.30.0.1/24 dev lan0",
+  "ip link set lan0 up",
+  "ip route replace default via 10.30.0.2"
+ ],
+ "own route kept first": [
+  "ip addr add 10.30.0.1/24 dev lan0",
+  "ip link set lan0 up",
+  "ip route add 203.0.113.50/32 via 198.51.100.1",
+  "ip route replace default via 10.30.0.2"
+ ],
+ "uplink address removed": [
+  "ip addr del 198.51.100.10/24 dev wan0"
+ ],
+ "uplink switched off": [
+  "ip link set wan0 down",
+  "ip link set wan0 up"
+ ],
+ "a whole ruleset from a file": [
+  "cat > /etc/gw.nft <<'EOF'\nflush ruleset\ntable inet filter {\n  chain input {\n    type filter hook input priority 0; policy drop;\n    ct state established,related accept\n    ip saddr 203.0.113.0/24 tcp dport { 22, 443 } accept\n  }\n}\nEOF",
+  "nft -f /etc/gw.nft"
+ ],
+ "a ruleset file that leaves ssh out": [
+  "cat > /etc/gw.nft <<'EOF'\ntable inet filter {\n  chain input {\n    type filter hook input priority 0; policy drop;\n    tcp dport { 80, 443 } accept\n  }\n}\nEOF",
+  "nft -f /etc/gw.nft"
+ ],
+ "wrong words": [
+  "ip addr add 10.30.0.1 device lan0",
+  "nft add rule inet filter input tcp port 22 accept",
+  "ip adr add 10.30.0.1/24 dev lan0"
+ ],
+ "flush brings you back": [
+  "nft add table inet filter",
+  "nft add chain inet filter input '{ type filter hook input priority 0 ; policy drop ; }'",
+  "nft flush ruleset"
+ ],
+ "the repaired sample guide": [
+  "ip addr add 10.30.0.1/24 dev lan0",
+  "ip link set lan0 up",
+  "ip -4 -br addr show dev lan0",
+  "sysctl -w net.ipv4.ip_forward=1",
+  "nft add table inet filter",
+  "nft add chain inet filter input '{ type filter hook input priority 0 ; policy accept ; }'",
+  "nft add chain inet filter forward '{ type filter hook forward priority 0 ; policy drop ; }'",
+  "nft add rule inet filter input iifname \"lo\" accept",
+  "nft add rule inet filter input ct state established,related accept",
+  "nft add rule inet filter input tcp dport 22 accept",
+  "nft add rule inet filter forward iifname \"lan0\" accept",
+  "nft add rule inet filter forward ct state established,related accept",
+  "nft add chain inet filter input '{ policy drop ; }'",
+  "nft add table ip nat",
+  "nft add chain ip nat postrouting '{ type nat hook postrouting priority 100 ; }'",
+  "nft add rule ip nat postrouting oifname \"wan0\" masquerade",
+  "@app1 ping -c 3 203.0.113.80"
+ ]
+}

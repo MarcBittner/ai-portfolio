@@ -1,0 +1,715 @@
+{
+ "made_on": {
+  "kernel": "6.18.44-fc-v5705",
+  "nft": "nftables v1.0.9 (Old Doc Yak #3)",
+  "ip": "ip utility, iproute2-6.1.0, libbpf 1.3.0"
+ },
+ "cases": {
+  "device that is not there": [
+   {
+    "command": "ip addr add 10.30.0.1/24 dev eth9",
+    "ok": false,
+    "error": "Cannot find device \"eth9\"",
+    "ssh": true
+   },
+   {
+    "command": "ip link set eth9 up",
+    "ok": false,
+    "error": "Cannot find device \"eth9\"",
+    "ssh": true
+   },
+   {
+    "command": "ip route add 10.9.0.0/16 dev eth9",
+    "ok": false,
+    "error": "Cannot find device \"eth9\"",
+    "ssh": true
+   }
+  ],
+  "same address twice": [
+   {
+    "command": "ip addr add 10.30.0.1/24 dev lan0",
+    "ok": true,
+    "error": "",
+    "ssh": true
+   },
+   {
+    "command": "ip addr add 10.30.0.1/24 dev lan0",
+    "ok": false,
+    "error": "Error: ipv4: Address already assigned.",
+    "ssh": true
+   }
+  ],
+  "address needs a link": [
+   {
+    "command": "ip addr add 10.30.0.1/24 dev lan0",
+    "ok": true,
+    "error": "",
+    "ssh": true
+   },
+   {
+    "command": "ping -c 1 -W 1 10.30.0.10",
+    "ok": false,
+    "error": "",
+    "received": 0,
+    "ssh": true
+   },
+   {
+    "command": "ip link set lan0 up",
+    "ok": true,
+    "error": "",
+    "ssh": true
+   },
+   {
+    "command": "ping -c 1 -W 1 10.30.0.10",
+    "ok": true,
+    "error": "",
+    "received": 1,
+    "ssh": true
+   }
+  ],
+  "next hop outside every network": [
+   {
+    "command": "ip route add 10.9.0.0/16 via 10.77.0.1",
+    "ok": false,
+    "error": "Error: Nexthop has invalid gateway.",
+    "ssh": true
+   },
+   {
+    "command": "ip addr add 10.30.0.1/24 dev lan0",
+    "ok": true,
+    "error": "",
+    "ssh": true
+   },
+   {
+    "command": "ip link set lan0 up",
+    "ok": true,
+    "error": "",
+    "ssh": true
+   },
+   {
+    "command": "ip route add 10.9.0.0/16 via 10.30.0.2",
+    "ok": true,
+    "error": "",
+    "ssh": true
+   },
+   {
+    "command": "ip route add 10.9.0.0/16 via 10.30.0.2",
+    "ok": false,
+    "error": "RTNETLINK answers: File exists",
+    "ssh": true
+   },
+   {
+    "command": "ip route del 10.8.0.0/16",
+    "ok": false,
+    "error": "RTNETLINK answers: No such process",
+    "ssh": true
+   }
+  ],
+  "next hop on a link that is down": [
+   {
+    "command": "ip addr add 10.30.0.1/24 dev lan0",
+    "ok": true,
+    "error": "",
+    "ssh": true
+   },
+   {
+    "command": "ip route add 10.9.0.0/16 via 10.30.0.2",
+    "ok": false,
+    "error": "Error: Nexthop has invalid gateway.",
+    "ssh": true
+   }
+  ],
+  "rule before its chain": [
+   {
+    "command": "nft add rule inet filter input tcp dport 22 accept",
+    "ok": false,
+    "error": "Error: Could not process rule: No such file or directory",
+    "ssh": true
+   },
+   {
+    "command": "nft add table inet filter",
+    "ok": true,
+    "error": "",
+    "ssh": true
+   },
+   {
+    "command": "nft add rule inet filter input tcp dport 22 accept",
+    "ok": false,
+    "error": "Error: Could not process rule: No such file or directory",
+    "ssh": true
+   }
+  ],
+  "drop policy before the rule": [
+   {
+    "command": "nft add table inet filter",
+    "ok": true,
+    "error": "",
+    "ssh": true
+   },
+   {
+    "command": "nft add chain inet filter input '{ type filter hook input priority 0 ; policy drop ; }'",
+    "ok": true,
+    "error": "",
+    "ssh": false
+   },
+   {
+    "command": "nft add rule inet filter input tcp dport 22 accept",
+    "ok": true,
+    "error": "",
+    "ssh": true
+   }
+  ],
+  "policy set last": [
+   {
+    "command": "nft add table inet filter",
+    "ok": true,
+    "error": "",
+    "ssh": true
+   },
+   {
+    "command": "nft add chain inet filter input '{ type filter hook input priority 0 ; policy accept ; }'",
+    "ok": true,
+    "error": "",
+    "ssh": true
+   },
+   {
+    "command": "nft add rule inet filter input tcp dport 22 accept",
+    "ok": true,
+    "error": "",
+    "ssh": true
+   },
+   {
+    "command": "nft add chain inet filter input '{ policy drop ; }'",
+    "ok": true,
+    "error": "",
+    "ssh": true
+   }
+  ],
+  "ssh allowed on the wrong interface": [
+   {
+    "command": "nft add table inet filter",
+    "ok": true,
+    "error": "",
+    "ssh": true
+   },
+   {
+    "command": "nft add chain inet filter input '{ type filter hook input priority 0 ; policy accept ; }'",
+    "ok": true,
+    "error": "",
+    "ssh": true
+   },
+   {
+    "command": "nft add rule inet filter input iifname \"lan0\" tcp dport 22 accept",
+    "ok": true,
+    "error": "",
+    "ssh": true
+   },
+   {
+    "command": "nft add chain inet filter input '{ policy drop ; }'",
+    "ok": true,
+    "error": "",
+    "ssh": false
+   }
+  ],
+  "a drop in a later chain wins over an accept": [
+   {
+    "command": "nft add table inet a",
+    "ok": true,
+    "error": "",
+    "ssh": true
+   },
+   {
+    "command": "nft add chain inet a in1 '{ type filter hook input priority 0 ; policy accept ; }'",
+    "ok": true,
+    "error": "",
+    "ssh": true
+   },
+   {
+    "command": "nft add rule inet a in1 tcp dport 22 accept",
+    "ok": true,
+    "error": "",
+    "ssh": true
+   },
+   {
+    "command": "nft add chain inet a in2 '{ type filter hook input priority 10 ; policy accept ; }'",
+    "ok": true,
+    "error": "",
+    "ssh": true
+   },
+   {
+    "command": "nft add rule inet a in2 tcp dport 22 drop",
+    "ok": true,
+    "error": "",
+    "ssh": false
+   }
+  ],
+  "output policy drop stops the answers": [
+   {
+    "command": "nft add table inet filter",
+    "ok": true,
+    "error": "",
+    "ssh": true
+   },
+   {
+    "command": "nft add chain inet filter output '{ type filter hook output priority 0 ; policy accept ; }'",
+    "ok": true,
+    "error": "",
+    "ssh": true
+   },
+   {
+    "command": "nft add chain inet filter output '{ policy drop ; }'",
+    "ok": true,
+    "error": "",
+    "ssh": false
+   },
+   {
+    "command": "nft add rule inet filter output ct state established,related accept",
+    "ok": true,
+    "error": "",
+    "ssh": true
+   }
+  ],
+  "nat gateway step by step": [
+   {
+    "command": "ip addr add 10.30.0.1/24 dev lan0",
+    "ok": true,
+    "error": "",
+    "ssh": true
+   },
+   {
+    "command": "ip link set lan0 up",
+    "ok": true,
+    "error": "",
+    "ssh": true
+   },
+   {
+    "command": "@app1 ping -c 1 -W 1 203.0.113.80",
+    "ok": false,
+    "error": "",
+    "received": 0,
+    "ssh": true
+   },
+   {
+    "command": "sysctl -w net.ipv4.ip_forward=1",
+    "ok": true,
+    "error": "",
+    "ssh": true
+   },
+   {
+    "command": "@app1 ping -c 1 -W 1 203.0.113.80",
+    "ok": false,
+    "error": "",
+    "received": 0,
+    "ssh": true
+   },
+   {
+    "command": "nft add table ip nat",
+    "ok": true,
+    "error": "",
+    "ssh": true
+   },
+   {
+    "command": "nft add chain ip nat postrouting '{ type nat hook postrouting priority 100 ; }'",
+    "ok": true,
+    "error": "",
+    "ssh": true
+   },
+   {
+    "command": "nft add rule ip nat postrouting oifname \"eth0\" masquerade",
+    "ok": true,
+    "error": "",
+    "ssh": true
+   },
+   {
+    "command": "@app1 ping -c 1 -W 1 203.0.113.80",
+    "ok": false,
+    "error": "",
+    "received": 0,
+    "ssh": true
+   },
+   {
+    "command": "nft add rule ip nat postrouting oifname \"wan0\" masquerade",
+    "ok": true,
+    "error": "",
+    "ssh": true
+   },
+   {
+    "command": "@app1 ping -c 1 -W 1 203.0.113.80",
+    "ok": true,
+    "error": "",
+    "received": 1,
+    "ssh": true
+   }
+  ],
+  "forward policy needs both directions": [
+   {
+    "command": "ip addr add 10.30.0.1/24 dev lan0",
+    "ok": true,
+    "error": "",
+    "ssh": true
+   },
+   {
+    "command": "ip link set lan0 up",
+    "ok": true,
+    "error": "",
+    "ssh": true
+   },
+   {
+    "command": "sysctl -w net.ipv4.ip_forward=1",
+    "ok": true,
+    "error": "",
+    "ssh": true
+   },
+   {
+    "command": "nft add table ip nat",
+    "ok": true,
+    "error": "",
+    "ssh": true
+   },
+   {
+    "command": "nft add chain ip nat postrouting '{ type nat hook postrouting priority 100 ; }'",
+    "ok": true,
+    "error": "",
+    "ssh": true
+   },
+   {
+    "command": "nft add rule ip nat postrouting oifname \"wan0\" masquerade",
+    "ok": true,
+    "error": "",
+    "ssh": true
+   },
+   {
+    "command": "nft add table inet filter",
+    "ok": true,
+    "error": "",
+    "ssh": true
+   },
+   {
+    "command": "nft add chain inet filter forward '{ type filter hook forward priority 0 ; policy drop ; }'",
+    "ok": true,
+    "error": "",
+    "ssh": true
+   },
+   {
+    "command": "@app1 ping -c 1 -W 1 203.0.113.80",
+    "ok": false,
+    "error": "",
+    "received": 0,
+    "ssh": true
+   },
+   {
+    "command": "nft add rule inet filter forward iifname \"lan0\" oifname \"wan0\" accept",
+    "ok": true,
+    "error": "",
+    "ssh": true
+   },
+   {
+    "command": "@app1 ping -c 1 -W 1 203.0.113.80",
+    "ok": false,
+    "error": "",
+    "received": 0,
+    "ssh": true
+   },
+   {
+    "command": "nft add rule inet filter forward ct state established,related accept",
+    "ok": true,
+    "error": "",
+    "ssh": true
+   },
+   {
+    "command": "@app1 ping -c 1 -W 1 203.0.113.80",
+    "ok": true,
+    "error": "",
+    "received": 1,
+    "ssh": true
+   }
+  ],
+  "input policy blocks the answer to our own ping": [
+   {
+    "command": "nft add table inet filter",
+    "ok": true,
+    "error": "",
+    "ssh": true
+   },
+   {
+    "command": "nft add chain inet filter input '{ type filter hook input priority 0 ; policy accept ; }'",
+    "ok": true,
+    "error": "",
+    "ssh": true
+   },
+   {
+    "command": "nft add rule inet filter input tcp dport 22 accept",
+    "ok": true,
+    "error": "",
+    "ssh": true
+   },
+   {
+    "command": "nft add chain inet filter input '{ policy drop ; }'",
+    "ok": true,
+    "error": "",
+    "ssh": true
+   },
+   {
+    "command": "ping -c 1 -W 1 203.0.113.80",
+    "ok": false,
+    "error": "",
+    "received": 0,
+    "ssh": true
+   },
+   {
+    "command": "nft add rule inet filter input ct state established accept",
+    "ok": true,
+    "error": "",
+    "ssh": true
+   },
+   {
+    "command": "ping -c 1 -W 1 203.0.113.80",
+    "ok": true,
+    "error": "",
+    "received": 1,
+    "ssh": true
+   }
+  ],
+  "default route moved to the private side": [
+   {
+    "command": "ip addr add 10.30.0.1/24 dev lan0",
+    "ok": true,
+    "error": "",
+    "ssh": true
+   },
+   {
+    "command": "ip link set lan0 up",
+    "ok": true,
+    "error": "",
+    "ssh": true
+   },
+   {
+    "command": "ip route replace default via 10.30.0.2",
+    "ok": true,
+    "error": "",
+    "ssh": false
+   }
+  ],
+  "own route kept first": [
+   {
+    "command": "ip addr add 10.30.0.1/24 dev lan0",
+    "ok": true,
+    "error": "",
+    "ssh": true
+   },
+   {
+    "command": "ip link set lan0 up",
+    "ok": true,
+    "error": "",
+    "ssh": true
+   },
+   {
+    "command": "ip route add 203.0.113.50/32 via 198.51.100.1",
+    "ok": true,
+    "error": "",
+    "ssh": true
+   },
+   {
+    "command": "ip route replace default via 10.30.0.2",
+    "ok": true,
+    "error": "",
+    "ssh": true
+   }
+  ],
+  "uplink address removed": [
+   {
+    "command": "ip addr del 198.51.100.10/24 dev wan0",
+    "ok": true,
+    "error": "",
+    "ssh": false
+   }
+  ],
+  "uplink switched off": [
+   {
+    "command": "ip link set wan0 down",
+    "ok": true,
+    "error": "",
+    "ssh": false
+   },
+   {
+    "command": "ip link set wan0 up",
+    "ok": true,
+    "error": "",
+    "ssh": false
+   }
+  ],
+  "a whole ruleset from a file": [
+   {
+    "command": "cat > /etc/gw.nft <<'EOF'\nflush ruleset\ntable inet filter {\n  chain input {\n    type filter hook input priority 0; policy drop;\n    ct state established,related accept\n    ip saddr 203.0.113.0/24 tcp dport { 22, 443 } accept\n  }\n}\nEOF",
+    "ok": true,
+    "error": "",
+    "ssh": true
+   },
+   {
+    "command": "nft -f /etc/gw.nft",
+    "ok": true,
+    "error": "",
+    "ssh": true
+   }
+  ],
+  "a ruleset file that leaves ssh out": [
+   {
+    "command": "cat > /etc/gw.nft <<'EOF'\ntable inet filter {\n  chain input {\n    type filter hook input priority 0; policy drop;\n    tcp dport { 80, 443 } accept\n  }\n}\nEOF",
+    "ok": true,
+    "error": "",
+    "ssh": true
+   },
+   {
+    "command": "nft -f /etc/gw.nft",
+    "ok": true,
+    "error": "",
+    "ssh": false
+   }
+  ],
+  "wrong words": [
+   {
+    "command": "ip addr add 10.30.0.1 device lan0",
+    "ok": false,
+    "error": "Error: either \"local\" is duplicate, or \"device\" is a garbage.",
+    "ssh": true
+   },
+   {
+    "command": "nft add rule inet filter input tcp port 22 accept",
+    "ok": false,
+    "error": "Error: syntax error, unexpected string",
+    "ssh": true
+   },
+   {
+    "command": "ip adr add 10.30.0.1/24 dev lan0",
+    "ok": false,
+    "error": "Object \"adr\" is unknown, try \"ip help\".",
+    "ssh": true
+   }
+  ],
+  "flush brings you back": [
+   {
+    "command": "nft add table inet filter",
+    "ok": true,
+    "error": "",
+    "ssh": true
+   },
+   {
+    "command": "nft add chain inet filter input '{ type filter hook input priority 0 ; policy drop ; }'",
+    "ok": true,
+    "error": "",
+    "ssh": false
+   },
+   {
+    "command": "nft flush ruleset",
+    "ok": true,
+    "error": "",
+    "ssh": true
+   }
+  ],
+  "the repaired sample guide": [
+   {
+    "command": "ip addr add 10.30.0.1/24 dev lan0",
+    "ok": true,
+    "error": "",
+    "ssh": true
+   },
+   {
+    "command": "ip link set lan0 up",
+    "ok": true,
+    "error": "",
+    "ssh": true
+   },
+   {
+    "command": "ip -4 -br addr show dev lan0",
+    "ok": true,
+    "error": "",
+    "ssh": true
+   },
+   {
+    "command": "sysctl -w net.ipv4.ip_forward=1",
+    "ok": true,
+    "error": "",
+    "ssh": true
+   },
+   {
+    "command": "nft add table inet filter",
+    "ok": true,
+    "error": "",
+    "ssh": true
+   },
+   {
+    "command": "nft add chain inet filter input '{ type filter hook input priority 0 ; policy accept ; }'",
+    "ok": true,
+    "error": "",
+    "ssh": true
+   },
+   {
+    "command": "nft add chain inet filter forward '{ type filter hook forward priority 0 ; policy drop ; }'",
+    "ok": true,
+    "error": "",
+    "ssh": true
+   },
+   {
+    "command": "nft add rule inet filter input iifname \"lo\" accept",
+    "ok": true,
+    "error": "",
+    "ssh": true
+   },
+   {
+    "command": "nft add rule inet filter input ct state established,related accept",
+    "ok": true,
+    "error": "",
+    "ssh": true
+   },
+   {
+    "command": "nft add rule inet filter input tcp dport 22 accept",
+    "ok": true,
+    "error": "",
+    "ssh": true
+   },
+   {
+    "command": "nft add rule inet filter forward iifname \"lan0\" accept",
+    "ok": true,
+    "error": "",
+    "ssh": true
+   },
+   {
+    "command": "nft add rule inet filter forward ct state established,related accept",
+    "ok": true,
+    "error": "",
+    "ssh": true
+   },
+   {
+    "command": "nft add chain inet filter input '{ policy drop ; }'",
+    "ok": true,
+    "error": "",
+    "ssh": true
+   },
+   {
+    "command": "nft add table ip nat",
+    "ok": true,
+    "error": "",
+    "ssh": true
+   },
+   {
+    "command": "nft add chain ip nat postrouting '{ type nat hook postrouting priority 100 ; }'",
+    "ok": true,
+    "error": "",
+    "ssh": true
+   },
+   {
+    "command": "nft add rule ip nat postrouting oifname \"wan0\" masquerade",
+    "ok": true,
+    "error": "",
+    "ssh": true
+   },
+   {
+    "command": "@app1 ping -c 3 203.0.113.80",
+    "ok": true,
+    "error": "",
+    "received": 3,
+    "ssh": true
+   }
+  ]
+ }
+}
