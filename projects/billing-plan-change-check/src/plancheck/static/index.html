@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Billing plan change check</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' rx='2' fill='%23352f6b'/%3E%3Cpath d='M4 3h8v10l-2-1-2 1-2-1-2 1zM6 6h4M6 8.500h4' fill='none' stroke='%23fff'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<header><b>Billing plan change check</b><button id="reset">Reset sample data</button></header>
+<main>
+  <p class="what">For the billing developer about to release a plan change: each policy is billed twice, under the plan in use and under the new one, for its whole term.</p>
+  <h1 id="verdict">Checking the plan</h1>
+  <p id="sum"></p>
+  <div id="act" class="row"></div>
+  <div id="notice" role="status" aria-live="polite"></div>
+
+  <section>
+    <h2>The settings that change</h2>
+    <div class="scroll"><table id="changes" class="stack"><thead><tr><th>Setting</th><th>In use</th><th>New</th><th class="n">Policies it touches</th><th class="n">Repairs</th><th class="n">Breaks</th><th>What to do</th></tr></thead><tbody></tbody></table></div>
+  </section>
+
+  <section>
+    <div class="row head"><h2>Policies</h2>
+      <label>Show <select id="filter"><option value="breaks">that break</option><option value="repairs">that are repaired</option><option value="already">already wrong today</option><option value="all">all</option></select></label></div>
+    <div class="scroll"><table id="policies" class="stack"><thead><tr><th>Policy</th><th>Customer pays</th><th>What happens under the new plan</th><th>Because of</th></tr></thead><tbody></tbody></table></div>
+  </section>
+
+  <section id="input">
+    <h2>Plans, policies and house rules</h2>
+    <p>Change anything here, or paste your own, then press <b>Check again</b>.</p>
+    <div class="two">
+      <label>Plan in use (XML)<textarea id="current" spellcheck="false"></textarea></label>
+      <label>New plan (XML)<textarea id="proposed" spellcheck="false"></textarea></label>
+    </div>
+    <label>Policies (CSV). Pays can be: due date, invoice+12, invoice+12 short 3.00, stops after 4<textarea id="book" spellcheck="false"></textarea></label>
+    <div class="row rules">
+      <label>Days to pay, at least <input id="pay_days" type="number" min="1" max="60"></label>
+      <label>Days from notice to cancellation, at least <input id="notice_days" type="number" min="1" max="60"></label>
+      <label>Largest jump from one invoice to the next, times <input id="jump" type="number" min="1.1" max="20" step="0.1"></label>
+      <button id="check" class="main">Check again</button>
+    </div>
+    <div id="inputNotice" role="status"></div>
+  </section>
+  <p class="foot">The plan format, the policies and the house rules are invented. The server keeps none of what you enter; this browser remembers it until you press Reset sample data.</p>
+</main>
+<script src="app.js"></script>
+</body>
+</html>
