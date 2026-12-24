@@ -1,0 +1,137 @@
+[
+ {
+  "payload_bytes": 22,
+  "redelivered": false,
+  "exchange": "",
+  "routing_key": "inference.jobs",
+  "message_count": 6,
+  "properties": {
+   "timestamp": 1766545860,
+   "message_id": "a:1",
+   "delivery_mode": 2,
+   "headers": {
+    "x-attempt": 1,
+    "x-deadline": 1766545880.5,
+    "x-job-key": "a",
+    "x-model": "image-fast",
+    "x-reply": "sync"
+   }
+  },
+  "payload": "{\"input\": \"s3://in/a\"}",
+  "payload_encoding": "string"
+ },
+ {
+  "payload_bytes": 22,
+  "redelivered": false,
+  "exchange": "",
+  "routing_key": "inference.jobs",
+  "message_count": 5,
+  "properties": {
+   "timestamp": 1766545860,
+   "message_id": "a:2",
+   "delivery_mode": 2,
+   "headers": {
+    "x-attempt": 2,
+    "x-deadline": 1766545942.5,
+    "x-job-key": "a",
+    "x-model": "image-fast",
+    "x-reply": "sync"
+   }
+  },
+  "payload": "{\"input\": \"s3://in/a\"}",
+  "payload_encoding": "string"
+ },
+ {
+  "payload_bytes": 22,
+  "redelivered": false,
+  "exchange": "",
+  "routing_key": "inference.jobs",
+  "message_count": 4,
+  "properties": {
+   "timestamp": 1766545860,
+   "message_id": "b:1",
+   "delivery_mode": 2,
+   "headers": {
+    "x-attempt": 1,
+    "x-deadline": 1766545620.5,
+    "x-job-key": "b",
+    "x-model": "image-hd",
+    "x-reply": "sync"
+   }
+  },
+  "payload": "{\"input\": \"s3://in/b\"}",
+  "payload_encoding": "string"
+ },
+ {
+  "payload_bytes": 22,
+  "redelivered": false,
+  "exchange": "",
+  "routing_key": "inference.jobs",
+  "message_count": 3,
+  "properties": {
+   "timestamp": 1766545860,
+   "message_id": "v:1",
+   "delivery_mode": 2,
+   "headers": {
+    "x-attempt": 1,
+    "x-deadline": 1766548320.5,
+    "x-job-key": "v",
+    "x-model": "video-short",
+    "x-reply": "webhook"
+   }
+  },
+  "payload": "{\"input\": \"s3://in/v\"}",
+  "payload_encoding": "string"
+ },
+ {
+  "payload_bytes": 22,
+  "redelivered": false,
+  "exchange": "",
+  "routing_key": "inference.jobs",
+  "message_count": 2,
+  "properties": {
+   "timestamp": 1766545860,
+   "message_id": "v:2",
+   "delivery_mode": 2,
+   "headers": {
+    "x-attempt": 2,
+    "x-deadline": 1766548520.5,
+    "x-job-key": "v",
+    "x-model": "video-short",
+    "x-reply": "webhook"
+   }
+  },
+  "payload": "{\"input\": \"s3://in/v\"}",
+  "payload_encoding": "string"
+ },
+ {
+  "payload_bytes": 22,
+  "redelivered": false,
+  "exchange": "",
+  "routing_key": "inference.jobs",
+  "message_count": 1,
+  "properties": {
+   "timestamp": 1766545860,
+   "message_id": "n:1",
+   "delivery_mode": 2,
+   "headers": {
+    "x-attempt": 1,
+    "x-job-key": "n",
+    "x-model": "video-short",
+    "x-reply": "webhook"
+   }
+  },
+  "payload": "{\"input\": \"s3://in/n\"}",
+  "payload_encoding": "string"
+ },
+ {
+  "payload_bytes": 10,
+  "redelivered": false,
+  "exchange": "",
+  "routing_key": "inference.jobs",
+  "message_count": 0,
+  "properties": [],
+  "payload": "no headers",
+  "payload_encoding": "string"
+ }
+]

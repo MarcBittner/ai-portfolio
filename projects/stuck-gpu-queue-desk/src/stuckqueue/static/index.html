@@ -1,0 +1,168 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Stuck GPU queue desk</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><rect y='2' width='16' height='3' fill='%23f47230'/><rect y='7' width='16' height='3' fill='%23f47230'/><rect y='12' width='6' height='3' fill='%23257de0'/></svg>">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <div class="bar">
+    <h1>Stuck GPU queue desk</h1>
+    <span class="muted">Invented incidents, UTC</span>
+    <button id="reset" class="quiet">Reset sample data</button>
+  </div>
+  <p class="what">For the engineer on call, when the GPUs run but the job queue stays full. Will waiting help? What gets it moving? How do the dead jobs leave without losing paid ones?</p>
+  <div class="incidents" id="incidents" role="group" aria-label="Incident"></div>
+</header>
+
+<main>
+  <div id="error" class="error" role="alert" hidden></div>
+
+  <form id="own" class="panel" hidden>
+    <h2>Use your own queue</h2>
+    <p>Two files are read, worked out and forgotten. Nothing is stored. To see the format, download the sample files and give them back changed.</p>
+    <div class="two">
+      <label>Queue dump, JSON from the RabbitMQ management API
+        <span class="hint">POST /api/queues/{vhost}/{queue}/get with ackmode ack_requeue_true</span>
+        <input type="file" id="dump-file" accept=".json,.jsonl,.txt">
+        <textarea id="dump" rows="6" spellcheck="false" placeholder='[{"properties":{"timestamp":1766544000,"message_id":"a:1","headers":{"x-job-key":"a","x-deadline":1766544030,"x-model":"image-fast","x-reply":"sync"}}}]'></textarea>
+      </label>
+      <label>Job log, one JSON object per line
+        <span class="hint">events accepted and done, with ts, key, attempt, model, reply, deadline, and gpu and gpu_s when done</span>
+        <input type="file" id="log-file" accept=".jsonl,.json,.txt,.log">
+        <textarea id="log" rows="6" spellcheck="false" placeholder='{"ts":1766544001,"event":"done","key":"a","attempt":1,"model":"image-fast","reply":"sync","deadline":1766544030,"gpu":"gpu-07","gpu_s":2.1}'></textarea>
+      </label>
+    </div>
+    <p class="row">
+      <button type="submit" class="primary">Read this queue</button>
+      <a id="sample-dump" href="#">Sample queue dump</a>
+      <a id="sample-log" href="#">Sample job log</a>
+    </p>
+  </form>
+
+  <section id="verdict" class="verdict" aria-live="polite">
+    <p class="muted" id="page">Reading the queue…</p>
+    <h2 id="headline"></h2>
+    <p id="explain"></p>
+    <p id="next"><button class="primary" data-go="ways">Compare the ways out</button></p>
+  </section>
+
+  <nav id="tabs" role="tablist" aria-label="Steps">
+    <button role="tab" data-tab="now" aria-selected="true">1 The queue now</button>
+    <button role="tab" data-tab="ways">2 Ways out</button>
+    <button role="tab" data-tab="drain">3 Rehearse the drain</button>
+    <button role="tab" data-tab="after">4 Next time</button>
+  </nav>
+
+  <section data-panel="now">
+    <div class="split">
+      <div class="panel">
+        <h3>What the GPUs worked on, minute by minute</h3>
+        <div class="legend"><span><i class="k useful"></i>Finished in time for the caller</span><span><i class="k dead"></i>Finished after the caller left</span></div>
+        <div id="gpu-chart" class="chart"></div>
+        <div id="depth-chart" class="chart"></div>
+      </div>
+      <div class="panel">
+        <h3>Who is waiting for these jobs</h3>
+        <div id="who"></div>
+        <h3>GPUs wanted</h3>
+        <div id="gpus-wanted"></div>
+      </div>
+    </div>
+    <details class="panel"><summary>The minutes as a table</summary><div class="scroll" id="minutes-table"></div></details>
+    <p><button class="primary" data-go="ways">Compare the ways out</button></p>
+  </section>
+
+  <section data-panel="ways" hidden>
+    <form id="settings" class="panel settings">
+      <h3>What the desk assumes</h3>
+      <div class="fields">
+        <label>GPUs working <input name="gpus" type="number" min="0" max="2000" step="1" required></label>
+        <label>New callers a second <input name="sync_rate" type="number" min="0" max="60" step="any" required></label>
+        <label>Attempts per caller <input name="attempts" type="number" min="1" max="10" step="1" required></label>
+        <label>Caller hangs up after (s) <input name="timeout_s" type="number" min="1" max="600" step="any" required></label>
+        <label>Spare GPUs <input name="spare_gpus" type="number" min="0" max="500" step="1" required></label>
+        <label>Spare ready after (s) <input name="ready_s" type="number" min="0" max="1800" step="1" required></label>
+        <label>Objective (%) <input name="slo" type="number" min="50" max="99.99" step="any" required></label>
+        <button type="submit" class="primary">Work it out again</button>
+      </div>
+      <p class="muted" id="models"></p>
+    </form>
+    <div class="advice" id="advice"></div>
+    <div class="panel">
+      <h3>The next 30 minutes, each way tried on this queue</h3>
+      <div class="scroll"><table id="options"></table></div>
+      <p class="muted">These are results of a model, not measurements. The drain's own time is left out: on a test RabbitMQ the first pass over the 9,425 jobs of the first incident took about 10 s on a classic queue and 26 s on a quorum queue, and workers get no jobs meanwhile. Later passes took under a second.</p>
+      <div id="served"></div>
+    </div>
+    <form id="plan" class="panel settings">
+      <h3>Try your own mix</h3>
+      <div class="fields">
+        <label>Park dead jobs <select name="park"><option value="no">no</option><option value="once">once</option><option value="every">every 10 s</option></select></label>
+        <label>Retries let through (%) <input name="retry_cap_pct" type="number" min="0" max="100" step="any" placeholder="all"></label>
+        <label>New callers refused (%) <input name="refuse_pct" type="number" min="0" max="100" step="any" value="0" required></label>
+        <label>GPUs to add <input name="add_gpus" type="number" min="0" max="500" step="1" value="0" required></label>
+        <button type="submit" class="primary">Try this mix</button>
+      </div>
+      <p id="plan-result" aria-live="polite"></p>
+    </form>
+    <p><button class="primary" data-go="drain">Rehearse the drain</button></p>
+  </section>
+
+  <section data-panel="drain" hidden>
+    <div class="split">
+      <div class="panel">
+        <h3>First pass on a copy of this queue</h3>
+        <p id="drain-plan"></p>
+        <div class="scroll"><table id="reasons"></table></div>
+        <div class="row">
+          <button class="primary" id="run">Run the drain</button>
+          <button id="kill">Kill it half way</button>
+          <button id="undo" disabled>Undo</button>
+          <button class="quiet" id="again">Start over</button>
+        </div>
+        <div class="scroll"><table id="ledger"></table></div>
+        <p id="ledger-says" aria-live="polite"></p>
+      </div>
+      <div class="panel">
+        <h3>The same code for your broker</h3>
+        <pre id="command"></pre>
+        <p>Add <code>--dry-run</code> in place of <code>--every</code> to count without moving anything, or <code>--undo</code> to put parked jobs back.</p>
+        <p class="row"><a class="button" href="/api/drain.py" download>Download drain.py</a><button id="copy" class="quiet">Copy the command</button></p>
+        <ul>
+          <li>A dead job is copied to the parking queue and confirmed before the original is acknowledged.</li>
+          <li>Live jobs are given back, not sent again.</li>
+          <li>One exception: a quorum queue on RabbitMQ 4.0 to 4.2 deletes a job given back more than 20 times. After 15 returns the script sends the job again, waits for the confirmation, and then acknowledges the old one. If your queue has another limit, add <code>--delivery-limit</code>.</li>
+          <li>With <code>--every 10</code> a job also leaves if it would die before the next pass.</li>
+          <li>A job without a readable deadline stays.</li>
+        </ul>
+      </div>
+    </div>
+    <p><button class="primary" data-go="after">Stop it happening again</button></p>
+  </section>
+
+  <section data-panel="after" hidden>
+    <form id="alerts" class="panel settings">
+      <h3>Which alert tells work from an outage</h3>
+      <div class="fields">
+        <label>Queue deeper than <input name="depth_over" type="number" min="0" max="1000000" step="1" value="200" required></label>
+        <label>Useful GPU time under (%) <input name="share_under" type="number" min="1" max="99" step="1" value="60" required></label>
+        <label>For (min) <input name="for_min" type="number" min="1" max="30" step="1" value="3" required></label>
+        <button type="submit" class="primary">Replay the alerts</button>
+      </div>
+      <div class="scroll"><table id="fired"></table></div>
+      <p id="fired-says"></p>
+    </form>
+    <div class="split">
+      <div class="panel"><h3>Prometheus rules</h3><pre id="rules"></pre></div>
+      <div class="panel"><h3>Incident note</h3><pre id="note" class="wrap"></pre><p><button id="save-note">Download the note</button></p></div>
+    </div>
+  </section>
+</main>
+<div id="tip" class="tip" hidden></div>
+<script src="app.js"></script>
+</body>
+</html>
