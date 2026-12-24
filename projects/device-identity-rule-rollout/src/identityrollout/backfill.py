@@ -58,12 +58,14 @@ def script(result: dict, undo: bool = False) -> str:
         checked=len(events), moved=sum(e["live"] != e["new"] for e in events),
         rows=_values([(quote(e["id"]), quote(e[a]), quote(e[b])) for e in events]))]
 
-    alias = []
+    alias, homeless = [], []
     for p in phones:
         for old in p["retired"]:
-            first = next(e for e in p["events"] if e["live"] == old)
-            if first["new"]:
-                alias.append((quote(old), quote(first["new"])))
+            heir = next((e["new"] for e in p["events"] if e["live"] == old and e["new"]), None)
+            if heir:
+                alias.append((quote(old), quote(heir)))
+            else:
+                homeless.append(old)
     fixes = [(quote(c["event"]), quote(action), c["amount"])
              for p in phones for key, action in (("withdraw", "withdraw certificate"), ("paid_twice", "paid twice"),
                                                  ("owed", "refused but owed"))
@@ -72,11 +74,14 @@ def script(result: dict, undo: bool = False) -> str:
         if alias:
             out.append(f"DELETE FROM record_alias WHERE old_no IN ({', '.join(x[0] for x in alias)});")
         if fixes:
-            out.append(f"DELETE FROM correction WHERE event_id IN ({', '.join(x[0] for x in fixes)});")
+            out.append("DELETE FROM correction WHERE (event_id, action) IN "
+                       f"({', '.join(f'({x[0]}, {x[1]})' for x in fixes)});")
     else:
         if alias:
-            out.append("-- Retired numbers keep answering.\n"
+            out.append("-- These retired numbers point to the record that took over.\n"
                        f"INSERT INTO record_alias (old_no, record_no) VALUES\n{_values(alias)};")
+        if homeless:
+            out.append(f"-- No new number until a person has decided the held events: {', '.join(homeless)}")
         if fixes:
             out.append(f"INSERT INTO correction (event_id, action, amount) VALUES\n{_values(fixes)};")
     out.append("COMMIT;\n")

@@ -37,6 +37,10 @@ def day(d: date) -> str:
     return f"{d:%a} {d.day} {d:%b}"
 
 
+def hours(minutes: float) -> str:
+    return f"{round(minutes / 60, 2):g} h"
+
+
 def add_working_days(start: date, n: int) -> date:
     d = start
     while n > 0 or d.weekday() > 4:
@@ -46,19 +50,18 @@ def add_working_days(start: date, n: int) -> date:
     return d
 
 
-def proven(cert: Event, record: list[Event]) -> bool:
+def proven_ids(record: list[Event]) -> set[str]:
     """A certificate needs a passed test on the same phone, within 30 days, with no board swap since."""
-    cert_at = datetime.fromisoformat(cert.at)
-    ok = False
+    out, test = set(), None
     for ev in record:
-        if ev.id == cert.id:
-            return ok
         if ev.kind == "repair":
-            ok = False
+            test = None
         elif ev.kind == "test":
-            fresh = cert_at - datetime.fromisoformat(ev.at) <= timedelta(days=TEST_VALID_DAYS)
-            ok = ev.result == "pass" and fresh
-    return False
+            test = ev
+        elif ev.kind == "certificate" and test and test.result == "pass":
+            if datetime.fromisoformat(ev.at) - datetime.fromisoformat(test.at) <= timedelta(days=TEST_VALID_DAYS):
+                out.add(ev.id)
+    return out
 
 
 def _by_record(events: list[Event], got: Resolution) -> dict[str, list[Event]]:
@@ -72,10 +75,9 @@ def _by_record(events: list[Event], got: Resolution) -> dict[str, list[Event]]:
 def _facts(events: list[Event], got: Resolution) -> dict[str, set[str]]:
     facts = {"proven": set(), "second_credit": set(), "credited_before": set()}
     for record in _by_record(events, got).values():
+        facts["proven"] |= proven_ids(record)
         credits = 0
         for ev in record:
-            if ev.kind == "certificate" and proven(ev, record):
-                facts["proven"].add(ev.id)
             if ev.kind in ("credit", "refused") and credits:
                 facts["second_credit" if ev.kind == "credit" else "credited_before"].add(ev.id)
             credits += ev.kind == "credit"
@@ -240,11 +242,10 @@ def _spend_hours(groups: list[dict], minutes: float) -> None:
         if id(g) not in picked_ids:
             g["verdict"] = "hours"
             if g["minutes"] > minutes:
-                g["reasons"] = [f"Its corrections take {g['minutes'] / 60:.1f} h. "
-                                f"The team has {minutes / 60:.1f} h."]
+                g["reasons"] = [f"Its corrections take {hours(g['minutes'])}. The team has {hours(minutes)}."]
             else:
-                g["reasons"] = [f"Its corrections take {g['minutes'] / 60:.1f} h and "
-                                f"{(minutes - used) / 60:.1f} h are left. The hours go first to the partners "
+                g["reasons"] = [f"Its corrections take {hours(g['minutes'])} and "
+                                f"{hours(minutes - used)} are left. The hours go first to the partners "
                                 "that lose the most money by waiting."]
 
 
@@ -322,7 +323,7 @@ def review(events: list[Event], plan: Plan) -> dict:
     unchanged = [n for n in names if n not in changed]
     return {
         "answer": _answer(groups, unchanged, plan), "groups": groups, "unchanged": unchanged, "phones": phones,
-        "assumed": assumed, "events": len(events), "weeks": round(weeks, 1),
+        "assumed": assumed, "events": len(events), "weeks": round(weeks, 1), "days": span,
         "records_live": len(set(live.record.values())), "records_new": len(set(new.record.values())),
         "hours_used": round(sum(g["minutes"] for g in groups if g["verdict"] == "go") / 60, 2),
         "variants": _variants(events, live, plan.rule), "minutes": MINUTES,

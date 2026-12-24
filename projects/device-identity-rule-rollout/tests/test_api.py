@@ -145,3 +145,21 @@ def test_backfill_runs_once_stops_when_stale_and_can_be_undone(ask):
     late = psql(forward)
     assert late.returncode != 0 and "1 newer events" in late.stderr
     assert state() == live | {"late-1": a_record}
+
+
+def test_undo_leaves_other_corrections_of_the_same_event(ask):
+    undo = post(ask, "/api/backfill", undo=True).text
+    assert "DELETE FROM correction WHERE (event_id, action) IN (('1237', 'paid twice')" in undo
+
+
+def test_script_names_retired_records_that_have_no_successor(ask):
+    text = post(ask, "/api/backfill").text
+    assert "-- No new number until a person has decided the held events: R-1149, R-1247" in text
+    assert "('R-1028', 'R-1011')" in text
+
+
+def test_more_partners_than_the_terms_can_hold_is_refused_with_a_reason(ask):
+    lines = [f"{i},2026-11-09T10:00,P{i},intake,001010000000016" for i in range(61)]
+    got = post(ask, events="event,at,partner,kind,imei\n" + "\n".join(lines), partners=[])
+    assert got.status_code == 422
+    assert got.json()["errors"] == ["The log names 61 partners. This page takes at most 60."]

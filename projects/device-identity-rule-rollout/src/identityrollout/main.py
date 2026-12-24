@@ -18,6 +18,7 @@ from .review import Partner, Plan, review
 
 HERE = Path(__file__).parent
 MAX_BODY = 600_000
+MAX_PARTNERS = 60
 NO_STORE = {"Cache-Control": "private, no-store"}
 
 app = FastAPI(title="Device identity rule rollout", docs_url=None, redoc_url=None)
@@ -39,7 +40,7 @@ class PartnerIn(BaseModel):
 
 class Ask(BaseModel):
     events: str = Field(max_length=MAX_BODY)
-    partners: list[PartnerIn] = Field(max_length=60)
+    partners: list[PartnerIn] = Field(max_length=MAX_PARTNERS)
     rule: RuleIn = RuleIn()
     today: date
     release: date
@@ -90,8 +91,11 @@ def run(ask: Ask) -> dict:
     if late:
         raise BadLog([f"{late[0]}: the day they were told is after today."])
     partners = [Partner(**p.model_dump()) for p in ask.partners]
-    return review(parse_events(ask.events), Plan(Rule(**ask.rule.model_dump()), partners, ask.today,
-                                                 ask.release, ask.hours))
+    events = parse_events(ask.events)
+    count = len({e.partner for e in events})
+    if count > MAX_PARTNERS:
+        raise BadLog([f"The log names {count} partners. This page takes at most {MAX_PARTNERS}."])
+    return review(events, Plan(Rule(**ask.rule.model_dump()), partners, ask.today, ask.release, ask.hours))
 
 
 @app.get("/health")

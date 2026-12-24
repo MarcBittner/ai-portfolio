@@ -70,13 +70,13 @@ def test_certificate_gains_its_proof_when_the_split_is_healed():
 
 
 def test_test_older_than_thirty_days_or_failed_is_no_proof():
-    from identityrollout.review import proven
+    from identityrollout.review import proven_ids
     old = [ev(1, "test", A, result="pass"), ev(2, "certificate", A)]
-    assert proven(old[1], old)
+    assert proven_ids(old) == {"2"}
     late = old[1].__class__("2", "2026-12-02T09:00", "P", "certificate", A, "electronic", None, "", 0.0)
-    assert not proven(late, [old[0], late])
+    assert not proven_ids([old[0], late])
     fail = ev(1, "test", A, result="fail")
-    assert not proven(old[1], [fail, old[1]])
+    assert not proven_ids([fail, old[1]])
 
 
 SHARED = [
@@ -162,3 +162,28 @@ def test_rule_is_not_blamed_for_a_dismantled_phone_that_really_came_back():
     g = review(log, plan([told("P")]))["groups"][0]
     assert g["contradictions_new"] > 0
     assert g["verdict"] == "go"
+
+
+def test_hours_in_the_reason_match_the_hours_in_the_table():
+    got = review(TWICE, plan([told("P")], hours=0.5))
+    assert got["groups"][0]["minutes"] == 45
+    assert got["groups"][0]["reasons"] == ["Its corrections take 0.75 h. The team has 0.5 h."]
+
+
+def test_length_of_the_log_is_given_in_days():
+    assert review(TWICE, plan([told("P")]))["days"] == 3
+
+
+def test_proof_check_reads_a_long_record_once():
+    class Counted(list):
+        passes = 0
+
+        def __iter__(self):
+            Counted.passes += 1
+            return super().__iter__()
+
+    from identityrollout.review import proven_ids
+    log = Counted([ev(1, "test", A, result="pass"), ev(2, "certificate", A), ev(3, "repair", B, old=A),
+                   ev(4, "certificate", B), ev(5, "test", B, result="pass"), ev(6, "certificate", B)])
+    assert proven_ids(log) == {"2", "6"}
+    assert Counted.passes == 1

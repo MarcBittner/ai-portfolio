@@ -15,9 +15,10 @@
 <section class="top">
   <h1 id="question">Which partners can switch to the new identity rule?</h1>
   <p id="answer" class="answer" aria-live="polite">Replaying the log…</p>
-  <p class="lead">A mainboard swap gives a phone a new IMEI. The live rule says “same IMEI, same phone”, so it splits one
-  phone into two records, or mixes two phones into one. Certificates and takeback credits then sit on the wrong phone.
-  This page is for the engineering manager who must fix the rule without surprising the partners who already use it.</p>
+  <p class="lead">For the engineering manager who must change how phones are recognised while partners already use the records.
+  A mainboard swap gives a phone a new IMEI. The live rule says “same IMEI, same phone”, so one phone gets two records, or two
+  phones share one. Certificates and takeback credits then sit on the wrong phone.</p>
+  <div id="next" class="next" hidden></div>
   <ul id="errors" class="errors" role="alert" hidden></ul>
   <form id="plan" class="plan">
     <label>Today <input type="date" id="today" required></label>
@@ -38,8 +39,9 @@
 </section>
 
 <section>
-  <h2>What changes for each phone</h2>
+  <h2 id="phones">What changes for each phone</h2>
   <p class="note" id="phonecount"></p>
+  <p class="row" id="filter" hidden></p>
   <div class="phones"><div id="phonelist" class="phonelist"></div><div id="phone" class="phone"></div></div>
 </section>
 
@@ -47,11 +49,11 @@
   <h2>If you release less of the rule</h2>
   <p class="note">A contradiction is a place where the log itself disagrees with the records: an IMEI it already knew opened a
   second record, a record goes on after its phone was dismantled, or a record was opened for an IMEI with a wrong check digit.</p>
-  <div class="scroll"><table id="variants"></table></div>
+  <div class="scroll"><table id="variants" class="stack"></table></div>
 </section>
 
 <section>
-  <h2>Backfill for the partners that switch</h2>
+  <h2 id="backfill">Backfill for the partners that switch</h2>
   <p class="note" id="backfillnote"></p>
   <p class="row"><button type="button" id="sql" class="main">Download backfill SQL</button>
   <button type="button" id="undo">Download undo SQL</button></p>
@@ -61,7 +63,7 @@
 <section>
   <h2>Partner terms</h2>
   <p class="note">Notice counts working days, Monday to Friday. Public holidays are not known here.</p>
-  <div class="scroll"><table id="terms"></table></div>
+  <div class="scroll"><table id="terms" class="stack"></table></div>
 </section>
 
 <section>
