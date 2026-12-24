@@ -1,0 +1,17 @@
+clinic,term,visit_type
+Northgate Family Medicine,physical,Annual physical
+Northgate Family Medicine,follow up,Follow-up
+Northgate Family Medicine,sick,Sick visit
+Harbor Pediatrics,well check,Well child
+Harbor Pediatrics,sick,Sick visit
+Eastside Internal Medicine,physical,Annual physical
+Eastside Internal Medicine,follow up,Follow-up
+Eastside Internal Medicine,new patient,New patient visit
+Riverside Women's Health,annual,Annual exam
+Riverside Women's Health,problem,Problem visit
+Riverside Women's Health,prenatal,Prenatal visit
+Westhill Cardiology,consult,Consultation
+Westhill Cardiology,follow up,Follow-up
+Lakeshore Family Medicine,physical,Annual physical
+Lakeshore Family Medicine,follow up,Follow-up
+Lakeshore Family Medicine,sick,Sick visit

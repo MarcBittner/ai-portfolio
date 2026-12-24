@@ -1,0 +1,240 @@
+id,day,clinic,reason,age,patient,payer,note,booked
+1001,2027-03-01,Northgate Family Medicine,sick,18,established,Meridian,sore throat,NP Hale
+1002,2027-03-01,Eastside Internal Medicine,follow up,58,established,Bluestone,blood pressure check,Dr. Okafor
+1003,2027-03-01,Westhill Cardiology,follow up,60,established,Bluestone,go over lab results,Dr. Petrov
+1004,2027-03-01,Eastside Internal Medicine,physical,24,established,Bluestone,wants a morning,Dr. Shah
+1005,2027-03-01,Riverside Women's Health,prenatal,35,established,Meridian,first visit,CNM Doyle
+1006,2027-03-01,Lakeshore Family Medicine,follow up,43,established,Bluestone,after the last visit,PA Quinn
+1007,2027-03-01,Harbor Pediatrics,sick,17,established,Meridian,sore throat,Dr. Lin
+1008,2027-03-01,Lakeshore Family Medicine,follow up,56,established,Meridian,medication check,PA Quinn
+1009,2027-03-01,Lakeshore Family Medicine,follow up,49,established,Bluestone,fainted at the store,Nurse line
+1010,2027-03-01,Northgate Family Medicine,sick,41,new,Bluestone,sore throat,Dr. Osei
+1011,2027-03-01,Eastside Internal Medicine,follow up,27,established,Bluestone,medication check,Dr. Okafor
+1012,2027-03-01,Riverside Women's Health,problem,27,established,Meridian,irregular cycle,Dr. Abara
+1013,2027-03-01,Northgate Family Medicine,sick,31,new,State Plan,sore throat,NP Hale
+1014,2027-03-01,Eastside Internal Medicine,new patient,61,new,Meridian,no preference,NP Reyes
+1015,2027-03-01,Riverside Women's Health,annual,59,established,State Plan,wants a morning,CNM Doyle
+1016,2027-03-01,Eastside Internal Medicine,awv,68,new,Medicare,yearly Medicare visit,NP Reyes
+1017,2027-03-01,Westhill Cardiology,consult,61,new,Meridian,referred by family doctor,Dr. Petrov
+1018,2027-03-01,Harbor Pediatrics,well check,8,established,Bluestone,vaccines due,Dr. Lin
+1019,2027-03-01,Northgate Family Medicine,follow up,54,established,Meridian,go over lab results,NP Hale
+1020,2027-03-01,Lakeshore Family Medicine,physical,59,established,Bluestone,asked for a reminder text,Dr. Tran
+1021,2027-03-01,Northgate Family Medicine,follow up,57,established,Bluestone,medication check,NP Hale
+1022,2027-03-01,Lakeshore Family Medicine,sick,31,established,Meridian,cough for a week,PA Quinn
+1023,2027-03-01,Northgate Family Medicine,follow up,69,established,Medicare,after the last visit,NP Hale
+1024,2027-03-01,Eastside Internal Medicine,follow up,43,established,State Plan,go over lab results,Dr. Shah
+1025,2027-03-01,Lakeshore Family Medicine,ear wax,55,established,Meridian,both ears,PA Quinn
+1026,2027-03-01,Lakeshore Family Medicine,physical,41,established,Meridian,wants a morning,Dr. Tran
+1027,2027-03-01,Lakeshore Family Medicine,follow up,77,established,Medicare,go over lab results,Dr. Tran
+1028,2027-03-01,Northgate Family Medicine,follow up,33,established,State Plan,blood pressure check,Dr. Osei
+1029,2027-03-01,Riverside Women's Health,annual,42,new,Meridian,due since fall,Dr. Abara
+1030,2027-03-01,Harbor Pediatrics,sick,12,new,State Plan,cough for a week,Dr. Lin
+1031,2027-03-01,Riverside Women's Health,problem,42,established,Bluestone,irregular cycle,Dr. Abara
+1032,2027-03-01,Eastside Internal Medicine,awv,72,new,Medicare,letter from the plan,NP Reyes
+1033,2027-03-01,Westhill Cardiology,consult,57,new,Bluestone,referred by family doctor,Dr. Petrov
+1034,2027-03-01,Northgate Family Medicine,follow up,35,established,State Plan,blood pressure check,NP Hale
+1035,2027-03-01,Harbor Pediatrics,well check,13,established,Bluestone,no preference,Dr. Lin
+1036,2027-03-01,Riverside Women's Health,prenatal,24,established,Meridian,first visit,CNM Doyle
+1037,2027-03-01,Harbor Pediatrics,sick,3,established,Bluestone,cough for a week,Dr. Moreau
+1038,2027-03-01,Eastside Internal Medicine,follow up,78,established,Medicare,medication check,Dr. Okafor
+1039,2027-03-01,Harbor Pediatrics,sick,6,established,Bluestone,sore throat,Dr. Lin
+1040,2027-03-01,Eastside Internal Medicine,awv,80,new,Medicare,yearly Medicare visit,NP Reyes
+1041,2027-03-01,Eastside Internal Medicine,new patient,70,new,Medicare,moved here to be near family,Dr. Okafor
+1042,2027-03-01,Harbor Pediatrics,sick,11,established,State Plan,ear hurts,Dr. Moreau
+1043,2027-03-01,Eastside Internal Medicine,follow up,59,established,State Plan,medication check,Dr. Okafor
+1044,2027-03-01,Lakeshore Family Medicine,sick,16,established,Meridian,low fever,PA Quinn
+1045,2027-03-01,Lakeshore Family Medicine,physical,43,new,Meridian,wants a morning,Dr. Tran
+1046,2027-03-01,Harbor Pediatrics,well check,7,new,Meridian,no preference,Dr. Lin
+1047,2027-03-01,Westhill Cardiology,consult,64,new,Meridian,referred by family doctor,Dr. Petrov
+1048,2027-03-01,Harbor Pediatrics,sick,3,established,Meridian,cough for a week,Dr. Lin
+1049,2027-03-02,Lakeshore Family Medicine,physical,31,established,Meridian,asked for a reminder text,Dr. Tran
+1050,2027-03-02,Harbor Pediatrics,well check,1,established,Meridian,vaccines due,Dr. Lin
+1051,2027-03-02,Harbor Pediatrics,well check,9,new,Bluestone,school form,Dr. Lin
+1052,2027-03-02,Riverside Women's Health,annual,58,established,State Plan,no preference,Dr. Abara
+1053,2027-03-02,Eastside Internal Medicine,awv,67,established,Medicare,yearly Medicare visit,NP Reyes
+1054,2027-03-02,Westhill Cardiology,follow up,78,established,Medicare,after the last visit,Dr. Petrov
+1055,2027-03-02,Northgate Family Medicine,sick,44,new,Meridian,cough for a week,Dr. Osei
+1056,2027-03-02,Riverside Women's Health,annual,32,established,State Plan,wants a morning,Dr. Abara
+1057,2027-03-02,Eastside Internal Medicine,physical,47,established,Meridian,asked for a reminder text,Dr. Shah
+1058,2027-03-02,Lakeshore Family Medicine,physical,35,new,State Plan,wants a morning,Dr. Tran
+1059,2027-03-02,Northgate Family Medicine,follow up,20,established,State Plan,go over lab results,NP Hale
+1060,2027-03-02,Riverside Women's Health,prenatal,32,established,Bluestone,first visit,CNM Doyle
+1061,2027-03-02,Westhill Cardiology,follow up,51,established,Meridian,go over lab results,Dr. Petrov
+1062,2027-03-02,Northgate Family Medicine,follow up,45,established,Meridian,go over lab results,Dr. Osei
+1063,2027-03-02,Lakeshore Family Medicine,follow up,52,established,State Plan,medication check,PA Quinn
+1064,2027-03-02,Harbor Pediatrics,well check,7,established,Meridian,no preference,Dr. Lin
+1065,2027-03-02,Harbor Pediatrics,sick,9,established,State Plan,low fever,Dr. Lin
+1066,2027-03-02,Harbor Pediatrics,well check,14,established,Meridian,vaccines due,Dr. Lin
+1067,2027-03-02,Harbor Pediatrics,well check,5,new,Meridian,no preference,Dr. Lin
+1068,2027-03-02,Westhill Cardiology,follow up,47,established,State Plan,after the last visit,Dr. Petrov
+1069,2027-03-02,Harbor Pediatrics,well check,11,new,State Plan,school form,Dr. Lin
+1070,2027-03-02,Harbor Pediatrics,sick,6,new,Meridian,ear hurts,Dr. Lin
+1071,2027-03-02,Harbor Pediatrics,well check,17,established,Bluestone,sports form,Dr. Lin
+1072,2027-03-02,Eastside Internal Medicine,new patient,66,new,Medicare,moved here to be near family,Dr. Okafor
+1073,2027-03-02,Lakeshore Family Medicine,physical,80,new,Medicare,form for work,Dr. Tran
+1074,2027-03-02,Harbor Pediatrics,sick,7,established,State Plan,cough for a week,Dr. Lin
+1075,2027-03-02,Harbor Pediatrics,sick,4,new,Meridian,sore throat,Dr. Lin
+1076,2027-03-02,Northgate Family Medicine,physical,79,established,Medicare,no preference,Dr. Osei
+1077,2027-03-02,Northgate Family Medicine,physical,24,new,Bluestone,form for work,Dr. Osei
+1078,2027-03-02,Riverside Women's Health,prenatal,29,established,Meridian,heavy bleeding and feels faint,Nurse line
+1079,2027-03-02,Northgate Family Medicine,sick,76,established,Medicare,low fever,NP Hale
+1080,2027-03-02,Lakeshore Family Medicine,physical,24,new,Meridian,form for work,Dr. Tran
+1081,2027-03-02,Riverside Women's Health,annual,22,established,Bluestone,wants a morning,Dr. Abara
+1082,2027-03-02,Lakeshore Family Medicine,sick,56,new,Meridian,sore throat,PA Quinn
+1083,2027-03-02,Eastside Internal Medicine,new patient,24,new,Bluestone,moved here,NP Reyes
+1084,2027-03-02,Eastside Internal Medicine,physical,37,new,Bluestone,no preference,Dr. Shah
+1085,2027-03-02,Riverside Women's Health,annual,36,established,State Plan,wants a morning,Dr. Abara
+1086,2027-03-02,Lakeshore Family Medicine,sick,3,established,State Plan,low fever,PA Quinn
+1087,2027-03-02,Westhill Cardiology,consult,72,new,Medicare,referred by family doctor,Dr. Petrov
+1088,2027-03-02,Riverside Women's Health,annual,46,established,Bluestone,due since fall,CNM Doyle
+1089,2027-03-02,Harbor Pediatrics,well check,12,established,Bluestone,no preference,Dr. Moreau
+1090,2027-03-02,Eastside Internal Medicine,follow up,40,established,Bluestone,after the last visit,Dr. Shah
+1091,2027-03-02,Riverside Women's Health,prenatal,23,established,Meridian,second trimester,CNM Doyle
+1092,2027-03-02,Harbor Pediatrics,well check,7,established,Meridian,vaccines due,Dr. Lin
+1093,2027-03-02,Eastside Internal Medicine,physical,27,new,Bluestone,wants a morning,Dr. Shah
+1094,2027-03-02,Northgate Family Medicine,physical,47,established,State Plan,no preference,Dr. Osei
+1095,2027-03-02,Riverside Women's Health,annual,34,new,Meridian,no preference,CNM Doyle
+1096,2027-03-02,Eastside Internal Medicine,new patient,56,new,Meridian,moved here,NP Reyes
+1097,2027-03-03,Harbor Pediatrics,well check,17,established,Bluestone,sports form,Dr. Lin
+1098,2027-03-03,Lakeshore Family Medicine,sick,56,new,State Plan,cough for a week,PA Quinn
+1099,2027-03-03,Lakeshore Family Medicine,sick,50,new,Meridian,cough for a week,PA Quinn
+1100,2027-03-03,Westhill Cardiology,follow up,59,established,State Plan,medication check,Dr. Petrov
+1101,2027-03-03,Eastside Internal Medicine,follow up,48,established,State Plan,medication check,Dr. Okafor
+1102,2027-03-03,Harbor Pediatrics,sick,1,established,Bluestone,ear hurts,Dr. Lin
+1103,2027-03-03,Harbor Pediatrics,sick,11,established,Meridian,low fever,Dr. Lin
+1104,2027-03-03,Northgate Family Medicine,sick,76,established,Medicare,ear hurts,Dr. Osei
+1105,2027-03-03,Riverside Women's Health,annual,60,established,Bluestone,due since fall,Dr. Abara
+1106,2027-03-03,Harbor Pediatrics,well check,10,established,Bluestone,no preference,Dr. Lin
+1107,2027-03-03,Northgate Family Medicine,sick,31,established,State Plan,low fever,Dr. Osei
+1108,2027-03-03,Riverside Women's Health,problem,58,established,Meridian,"light bleeding between periods, asked if routine",Dr. Abara
+1109,2027-03-03,Northgate Family Medicine,follow up,19,established,Bluestone,blood pressure check,NP Hale
+1110,2027-03-03,Riverside Women's Health,problem,52,established,Bluestone,pelvic discomfort for a month,Dr. Abara
+1111,2027-03-03,Eastside Internal Medicine,follow up,72,established,Medicare,after the last visit,Dr. Okafor
+1112,2027-03-03,Eastside Internal Medicine,awv,74,new,Medicare,yearly Medicare visit,NP Reyes
+1113,2027-03-03,Eastside Internal Medicine,follow up,52,new,Bluestone,seen at the hospital,Dr. Shah
+1114,2027-03-03,Eastside Internal Medicine,physical,21,established,Meridian,no preference,Dr. Shah
+1115,2027-03-03,Harbor Pediatrics,well check,0,new,State Plan,no preference,Dr. Lin
+1116,2027-03-03,Lakeshore Family Medicine,physical,24,established,Bluestone,no preference,Dr. Tran
+1117,2027-03-03,Lakeshore Family Medicine,physical,60,established,State Plan,asked for a reminder text,Dr. Tran
+1118,2027-03-03,Riverside Women's Health,problem,52,established,Meridian,"light bleeding between periods, asked if routine",Dr. Abara
+1119,2027-03-03,Eastside Internal Medicine,new patient,21,new,State Plan,no preference,NP Reyes
+1120,2027-03-03,Lakeshore Family Medicine,follow up,72,established,Medicare,after the last visit,Dr. Tran
+1121,2027-03-03,Northgate Family Medicine,physical,63,established,State Plan,asked for a reminder text,Dr. Osei
+1122,2027-03-03,Eastside Internal Medicine,awv,69,established,Medicare,yearly Medicare visit,NP Reyes
+1123,2027-03-03,Northgate Family Medicine,follow up,40,established,Bluestone,medication check,Dr. Osei
+1124,2027-03-03,Northgate Family Medicine,physical,28,established,Meridian,wants a morning,Dr. Osei
+1125,2027-03-03,Northgate Family Medicine,physical,23,new,Meridian,asked for a reminder text,Dr. Osei
+1126,2027-03-03,Harbor Pediatrics,well check,13,new,Bluestone,vaccines due,Dr. Lin
+1127,2027-03-03,Eastside Internal Medicine,awv,66,new,Medicare,yearly Medicare visit,NP Reyes
+1128,2027-03-03,Westhill Cardiology,follow up,61,established,State Plan,blood pressure check,Dr. Petrov
+1129,2027-03-03,Northgate Family Medicine,physical,22,established,State Plan,no preference,Dr. Osei
+1130,2027-03-03,Riverside Women's Health,prenatal,23,established,Bluestone,first visit,CNM Doyle
+1131,2027-03-03,Westhill Cardiology,follow up,85,established,Medicare,after the last visit,Dr. Petrov
+1132,2027-03-03,Riverside Women's Health,prenatal,24,established,State Plan,first visit,CNM Doyle
+1133,2027-03-03,Northgate Family Medicine,sick,58,established,Bluestone,sore throat,Dr. Osei
+1134,2027-03-03,Northgate Family Medicine,follow up,72,established,Medicare,medication check,NP Hale
+1135,2027-03-03,Riverside Women's Health,prenatal,32,new,Bluestone,routine check,CNM Doyle
+1136,2027-03-03,Eastside Internal Medicine,new patient,19,new,Meridian,moved here,NP Reyes
+1137,2027-03-03,Riverside Women's Health,annual,18,established,Bluestone,wants a morning,Dr. Abara
+1138,2027-03-03,Westhill Cardiology,follow up,45,established,Meridian,after the last visit,Dr. Petrov
+1139,2027-03-03,Riverside Women's Health,prenatal,28,new,Meridian,second trimester,CNM Doyle
+1140,2027-03-03,Northgate Family Medicine,physical,71,established,Medicare,no preference,Dr. Osei
+1141,2027-03-03,Eastside Internal Medicine,follow up,71,established,Medicare,go over lab results,Dr. Shah
+1142,2027-03-03,Northgate Family Medicine,follow up,78,established,Medicare,after the last visit,NP Hale
+1143,2027-03-03,Eastside Internal Medicine,follow up,39,established,Bluestone,go over lab results,Dr. Shah
+1144,2027-03-03,Lakeshore Family Medicine,sick,29,established,Bluestone,rash on arm,PA Quinn
+1145,2027-03-04,Riverside Women's Health,problem,33,established,Bluestone,heavy bleeding since yesterday,Nurse line
+1146,2027-03-04,Eastside Internal Medicine,physical,25,established,Bluestone,wants a morning,Dr. Shah
+1147,2027-03-04,Eastside Internal Medicine,physical,54,established,State Plan,asked for a reminder text,Dr. Shah
+1148,2027-03-04,Northgate Family Medicine,refill,58,established,Meridian,gets dizzy on the new pill,Dr. Osei
+1149,2027-03-04,Harbor Pediatrics,sick,4,established,State Plan,short of breath since last night,Nurse line
+1150,2027-03-04,Northgate Family Medicine,sick,73,established,Medicare,cough for a week,Dr. Osei
+1151,2027-03-04,Riverside Women's Health,annual,47,established,Bluestone,due since fall,CNM Doyle
+1152,2027-03-04,Riverside Women's Health,prenatal,24,established,State Plan,routine check,CNM Doyle
+1153,2027-03-04,Harbor Pediatrics,well check,16,established,State Plan,sports form,Dr. Lin
+1154,2027-03-04,Riverside Women's Health,annual,67,new,Medicare,due since fall,CNM Doyle
+1155,2027-03-04,Westhill Cardiology,consult,81,new,Medicare,referred by family doctor,Dr. Petrov
+1156,2027-03-04,Northgate Family Medicine,sick,43,established,State Plan,ear hurts,NP Hale
+1157,2027-03-04,Eastside Internal Medicine,follow up,37,established,State Plan,medication check,Dr. Okafor
+1158,2027-03-04,Harbor Pediatrics,sick,8,new,State Plan,low fever,Dr. Moreau
+1159,2027-03-04,Harbor Pediatrics,sick,5,established,State Plan,low fever,Dr. Moreau
+1160,2027-03-04,Lakeshore Family Medicine,sick,32,established,Bluestone,rash on arm,PA Quinn
+1161,2027-03-04,Harbor Pediatrics,well check,8,established,Bluestone,vaccines due,Dr. Lin
+1162,2027-03-04,Riverside Women's Health,problem,40,established,Bluestone,pelvic discomfort for a month,Dr. Abara
+1163,2027-03-04,Northgate Family Medicine,follow up,62,established,Meridian,after the last visit,Dr. Osei
+1164,2027-03-04,Northgate Family Medicine,physical,37,established,Meridian,no preference,Dr. Osei
+1165,2027-03-04,Eastside Internal Medicine,new patient,67,new,Medicare,moved here to be near family,Dr. Okafor
+1166,2027-03-04,Lakeshore Family Medicine,sick,56,established,State Plan,ear hurts,PA Quinn
+1167,2027-03-04,Northgate Family Medicine,follow up,51,established,State Plan,medication check,NP Hale
+1168,2027-03-04,Westhill Cardiology,consult,60,new,Meridian,abnormal reading at checkup,Dr. Petrov
+1169,2027-03-04,Eastside Internal Medicine,physical,25,established,Bluestone,form for work,Dr. Shah
+1170,2027-03-04,Northgate Family Medicine,physical,58,new,Meridian,wants a morning,Dr. Osei
+1171,2027-03-04,Westhill Cardiology,consult,41,new,Meridian,abnormal reading at checkup,Dr. Petrov
+1172,2027-03-04,Northgate Family Medicine,sick,46,established,Meridian,rash on arm,Dr. Osei
+1173,2027-03-04,Eastside Internal Medicine,new patient,28,new,State Plan,no preference,NP Reyes
+1174,2027-03-04,Riverside Women's Health,annual,34,new,Meridian,no preference,CNM Doyle
+1175,2027-03-04,Eastside Internal Medicine,awv,71,established,Medicare,yearly Medicare visit,NP Reyes
+1176,2027-03-04,Northgate Family Medicine,sick,56,new,State Plan,cough for a week,NP Hale
+1177,2027-03-04,Westhill Cardiology,consult,57,new,Meridian,abnormal reading at checkup,Dr. Petrov
+1178,2027-03-04,Lakeshore Family Medicine,follow up,59,established,Meridian,blood pressure check,Dr. Tran
+1179,2027-03-04,Harbor Pediatrics,sick,14,established,Bluestone,ear hurts,Dr. Lin
+1180,2027-03-04,Lakeshore Family Medicine,sick,42,new,Bluestone,sore throat,PA Quinn
+1181,2027-03-04,Northgate Family Medicine,physical,34,new,Bluestone,wants a woman doctor,NP Hale
+1182,2027-03-04,Lakeshore Family Medicine,physical,38,established,State Plan,asked for a reminder text,Dr. Tran
+1183,2027-03-04,Riverside Women's Health,problem,36,established,State Plan,pelvic discomfort for a month,Dr. Abara
+1184,2027-03-04,Eastside Internal Medicine,follow up,60,established,Meridian,go over lab results,Dr. Okafor
+1185,2027-03-04,Harbor Pediatrics,sick,11,established,State Plan,rash on arm,Dr. Lin
+1186,2027-03-04,Northgate Family Medicine,sick,67,new,Medicare,cough for a week,Dr. Osei
+1187,2027-03-04,Westhill Cardiology,follow up,80,established,Medicare,blood pressure check,Dr. Petrov
+1188,2027-03-04,Riverside Women's Health,problem,59,established,State Plan,"light bleeding between periods, asked if routine",Dr. Abara
+1189,2027-03-04,Westhill Cardiology,follow up,72,established,Medicare,blood pressure check,Dr. Petrov
+1190,2027-03-04,Lakeshore Family Medicine,physical,64,established,Bluestone,no preference,Dr. Tran
+1191,2027-03-04,Westhill Cardiology,follow up,79,established,Medicare,after the last visit,Dr. Petrov
+1192,2027-03-04,Harbor Pediatrics,well check,4,established,Bluestone,no preference,Dr. Moreau
+1193,2027-03-05,Harbor Pediatrics,well check,3,new,Bluestone,vaccines due,Dr. Lin
+1194,2027-03-05,Northgate Family Medicine,sick,15,established,State Plan,cough for a week,Dr. Osei
+1195,2027-03-05,Northgate Family Medicine,follow up,32,established,State Plan,after the last visit,Dr. Osei
+1196,2027-03-05,Harbor Pediatrics,well check,16,established,State Plan,sports form,Dr. Lin
+1197,2027-03-05,Eastside Internal Medicine,physical,46,new,Meridian,no preference,Dr. Shah
+1198,2027-03-05,Lakeshore Family Medicine,follow up,50,established,State Plan,go over lab results,Dr. Tran
+1199,2027-03-05,Harbor Pediatrics,well check,13,established,Bluestone,vaccines due,Dr. Lin
+1200,2027-03-05,Harbor Pediatrics,well check,16,new,State Plan,sports form,Dr. Lin
+1201,2027-03-05,Riverside Women's Health,prenatal,35,established,Bluestone,second trimester,CNM Doyle
+1202,2027-03-05,Westhill Cardiology,consult,55,new,Bluestone,abnormal reading at checkup,Dr. Petrov
+1203,2027-03-05,Riverside Women's Health,annual,37,new,Meridian,no preference,Dr. Abara
+1204,2027-03-05,Riverside Women's Health,prenatal,29,established,Meridian,second trimester,CNM Doyle
+1205,2027-03-05,Northgate Family Medicine,physical,44,established,Meridian,wants a morning,Dr. Osei
+1206,2027-03-05,Lakeshore Family Medicine,follow up,51,established,Meridian,go over lab results,PA Quinn
+1207,2027-03-05,Riverside Women's Health,problem,20,established,Meridian,irregular cycle,Dr. Abara
+1208,2027-03-05,Lakeshore Family Medicine,sick,73,new,Medicare,cough for a week,PA Quinn
+1209,2027-03-05,Lakeshore Family Medicine,sick,43,established,Bluestone,ear hurts,PA Quinn
+1210,2027-03-05,Harbor Pediatrics,well check,4,established,Meridian,school form,Dr. Lin
+1211,2027-03-05,Riverside Women's Health,prenatal,32,new,Bluestone,second trimester,CNM Doyle
+1212,2027-03-05,Lakeshore Family Medicine,follow up,57,established,Bluestone,go over lab results,PA Quinn
+1213,2027-03-05,Northgate Family Medicine,follow up,82,established,Medicare,blood pressure check,Dr. Osei
+1214,2027-03-05,Eastside Internal Medicine,awv,77,established,Medicare,letter from the plan,NP Reyes
+1215,2027-03-05,Lakeshore Family Medicine,follow up,51,established,Meridian,go over lab results,PA Quinn
+1216,2027-03-05,Northgate Family Medicine,physical,67,established,Medicare,no preference,Dr. Osei
+1217,2027-03-05,Northgate Family Medicine,back pain,45,established,Bluestone,lifting at work,NP Hale
+1218,2027-03-05,Riverside Women's Health,annual,61,new,State Plan,no preference,Dr. Abara
+1219,2027-03-05,Lakeshore Family Medicine,sick,53,established,State Plan,rash on arm,PA Quinn
+1220,2027-03-05,Riverside Women's Health,prenatal,34,new,State Plan,first visit,CNM Doyle
+1221,2027-03-05,Northgate Family Medicine,sick,61,established,Meridian,chest pain when climbing stairs,Nurse line
+1222,2027-03-05,Northgate Family Medicine,sick,29,established,State Plan,low fever,NP Hale
+1223,2027-03-05,Northgate Family Medicine,physical,41,established,Meridian,form for work,Dr. Osei
+1224,2027-03-05,Lakeshore Family Medicine,follow up,50,established,Bluestone,blood pressure check,PA Quinn
+1225,2027-03-05,Harbor Pediatrics,sick,8,new,Bluestone,ear hurts,Dr. Moreau
+1226,2027-03-05,Lakeshore Family Medicine,follow up,65,established,Medicare,medication check,Dr. Tran
+1227,2027-03-05,Northgate Family Medicine,sick,77,established,Medicare,sore throat,NP Hale
+1228,2027-03-05,Eastside Internal Medicine,physical,43,new,Meridian,asked for a reminder text,Dr. Shah
+1229,2027-03-05,Eastside Internal Medicine,follow up,69,established,Medicare,blood pressure check,Dr. Shah
+1230,2027-03-05,Lakeshore Family Medicine,physical,40,established,Bluestone,wants a morning,Dr. Tran
+1231,2027-03-05,Harbor Pediatrics,well check,2,new,Bluestone,no preference,Dr. Moreau
+1232,2027-03-05,Lakeshore Family Medicine,sick,53,new,Bluestone,cough for a week,PA Quinn
+1233,2027-03-05,Lakeshore Family Medicine,follow up,32,established,State Plan,after the last visit,PA Quinn
+1234,2027-03-05,Eastside Internal Medicine,new patient,38,new,Bluestone,no preference,Dr. Okafor
+1235,2027-03-05,Northgate Family Medicine,sick,71,new,Medicare,rash on arm,Dr. Osei
+1236,2027-03-05,Northgate Family Medicine,physical,68,established,Medicare,form for work,Dr. Osei
+1237,2027-03-05,Northgate Family Medicine,sick,74,established,Medicare,sore throat,Dr. Osei
+1238,2027-03-05,Eastside Internal Medicine,new patient,36,new,Bluestone,no preference,Dr. Okafor
+1239,2027-03-05,Riverside Women's Health,problem,34,established,State Plan,irregular cycle,Dr. Abara

@@ -1,0 +1,26 @@
+clinic,provider,visit_type,min_age,max_age,patients,payers
+Northgate Family Medicine,Dr. Osei,Annual physical,18,120,any,any
+Northgate Family Medicine,Dr. Osei,Follow-up,18,120,established,any
+Northgate Family Medicine,Dr. Osei,Sick visit,5,120,any,any
+Northgate Family Medicine,NP Hale,Sick visit,2,120,any,any
+Northgate Family Medicine,NP Hale,Follow-up,5,120,established,any
+Harbor Pediatrics,Dr. Lin,Well child,0,15,any,any
+Harbor Pediatrics,Dr. Lin,Sick visit,0,15,any,any
+Harbor Pediatrics,Dr. Moreau,Well child,0,21,any,Bluestone|State Plan
+Harbor Pediatrics,Dr. Moreau,Sick visit,0,21,any,Bluestone|State Plan
+Eastside Internal Medicine,Dr. Shah,Annual physical,18,120,any,any
+Eastside Internal Medicine,Dr. Shah,Follow-up,18,120,established,any
+Eastside Internal Medicine,Dr. Okafor,Follow-up,18,120,established,any
+Eastside Internal Medicine,Dr. Okafor,New patient visit,18,64,new,Bluestone|Meridian
+Eastside Internal Medicine,NP Reyes,Medicare wellness visit,65,120,any,Medicare
+Eastside Internal Medicine,NP Reyes,New patient visit,18,120,new,any
+Riverside Women's Health,Dr. Abara,Annual exam,18,120,any,any
+Riverside Women's Health,Dr. Abara,Problem visit,16,120,any,any
+Riverside Women's Health,CNM Doyle,Prenatal visit,14,55,any,any
+Riverside Women's Health,CNM Doyle,Annual exam,16,120,any,any
+Westhill Cardiology,Dr. Petrov,Consultation,18,120,new,any
+Westhill Cardiology,Dr. Petrov,Follow-up,18,120,established,any
+Lakeshore Family Medicine,Dr. Tran,Annual physical,18,120,any,any
+Lakeshore Family Medicine,Dr. Tran,Follow-up,18,120,established,any
+Lakeshore Family Medicine,PA Quinn,Sick visit,2,120,any,any
+Lakeshore Family Medicine,PA Quinn,Follow-up,5,120,established,any
