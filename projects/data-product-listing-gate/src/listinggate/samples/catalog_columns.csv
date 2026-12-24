@@ -1,0 +1,22 @@
+data_product,table,column,category,status,steward
+Unit Readiness,ops_prod.gold.unit_readiness,unit_id,None,Accepted,Readiness data steward
+Unit Readiness,ops_prod.gold.unit_readiness,person_id,None,Accepted,Readiness data steward
+Unit Readiness,ops_prod.gold.unit_readiness,full_name,PII,Accepted,Readiness data steward
+Unit Readiness,ops_prod.gold.unit_readiness,deployable,None,Accepted,Readiness data steward
+Readiness Extract,ops_prod.share.readiness_extract,unit_id,None,Accepted,Readiness data steward
+Readiness Extract,ops_prod.share.readiness_extract,full_name,PII,Accepted,Readiness data steward
+Readiness Extract,ops_prod.share.readiness_extract,deployable,None,Accepted,Readiness data steward
+Personnel Master,ops_prod.silver.personnel,person_id,None,Accepted,Personnel data steward
+Personnel Master,ops_prod.silver.personnel,full_name,PII,Accepted,Personnel data steward
+Personnel Master,ops_prod.silver.personnel,ssn,PII,Accepted,Personnel data steward
+Personnel Master,ops_prod.silver.personnel,home_address,PII,Accepted,Personnel data steward
+Personnel Master,ops_prod.silver.personnel,unit_id,None,Accepted,Personnel data steward
+Duty Roster,ops_prod.gold.duty_roster,shift_date,None,Accepted,Personnel data steward
+Duty Roster,ops_prod.gold.duty_roster,unit_id,None,Accepted,Personnel data steward
+Duty Roster,ops_prod.gold.duty_roster,full_name,PII,Accepted,Personnel data steward
+Duty Roster,ops_prod.gold.duty_roster,phone,PII,Accepted,Personnel data steward
+Parts Forecast,ops_prod.gold.parts_forecast,part_no,None,Accepted,Supply data steward
+Parts Forecast,ops_prod.gold.parts_forecast,unit_id,None,Accepted,Supply data steward
+Parts Forecast,ops_prod.gold.parts_forecast,qty_needed,None,Accepted,Supply data steward
+,ops_prod.silver.medical,person_id,None,Accepted,Medical data steward
+,ops_prod.silver.medical,profile_code,PHI,Accepted,Medical data steward
