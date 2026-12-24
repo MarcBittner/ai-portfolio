@@ -1,4 +1,5 @@
 import json
+import socket
 import threading
 from concurrent.futures import ThreadPoolExecutor
 from http.server import BaseHTTPRequestHandler, HTTPServer
@@ -120,7 +121,10 @@ def test_useless_model_answers_fall_back_to_rules(monkeypatch, reply, status):
 
 
 def test_model_that_is_gone_falls_back_to_rules(monkeypatch):
-    monkeypatch.setenv("LLM_GATEWAY_URL", "http://127.0.0.1:9")
+    with socket.socket() as free:  # some hosts drop connections to low closed ports instead of refusing them
+        free.bind(("127.0.0.1", 0))
+        port = free.getsockname()[1]
+    monkeypatch.setenv("LLM_GATEWAY_URL", f"http://127.0.0.1:{port}")
     assert "unavailable" in fix()["model_note"]
 
 
