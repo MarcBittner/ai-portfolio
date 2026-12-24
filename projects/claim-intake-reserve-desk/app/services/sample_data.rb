@@ -40,9 +40,8 @@ module SampleData
   def self.load!(today: Date.current)
     ApplicationRecord.transaction do
       MODELS.each(&:delete_all)
-      if ApplicationRecord.connection.table_exists?("sqlite_sequence")
-        ApplicationRecord.connection.execute("DELETE FROM sqlite_sequence")
-      end
+      db = ApplicationRecord.connection
+      db.execute("DELETE FROM sqlite_sequence") if db.select_value("SELECT 1 FROM sqlite_master WHERE name = 'sqlite_sequence'")
       POLICIES.each do |number, holder, state, perils, deductible, limit|
         Policy.create!(number:, holder:, state:, perils:, effective_on: today - 200, expires_on: today + 165,
                        deductible_cents: deductible * 100, limit_cents: limit * 100)

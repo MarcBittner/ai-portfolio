@@ -78,4 +78,10 @@ class PaymentsTest < ActionDispatch::IntegrationTest
     assert_equal 3, refused.size
     assert_match "cannot approve your own request", refused.last
   end
+
+  test "reset starts the claim numbers again" do
+    SampleData.load!
+    post "/api/intake"
+    assert Claim.exists?(number: "CLM-00001")
+  end
 end
