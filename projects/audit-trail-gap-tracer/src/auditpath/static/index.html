@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Audit trail gap tracer</title>
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<main>
+  <header>
+    <h1>Would your audit trail survive the people it audits?</h1>
+    <p class="sub">Terraform plan in. Every audit path traced to storage: CloudTrail, EKS control plane and application events. Object Lock, SCPs, KMS keys and retention evaluated for one principal.</p>
+  </header>
+
+  <section class="controls" aria-label="Inputs">
+    <label>Plan
+      <select id="sample">
+        <option value="leaky">Sample: logging switched on, not sound</option>
+        <option value="hardened">Sample: hardened</option>
+        <option value="own">Your plan</option>
+      </select>
+    </label>
+    <label>Attacker <select id="principal"></select></label>
+    <label>Retention required (days) <input id="required" type="number" min="1" max="36500" value="2190"></label>
+    <label>Day of audit window <input id="window" type="number" min="0" max="3650" value="74"></label>
+    <label>Squad engineer-days per sprint <input id="capacity" type="number" min="0.5" max="200" step="0.5" value="8"></label>
+    <button id="reset" class="quiet">Reset sample data</button>
+  </section>
+
+  <details id="own">
+    <summary>Trace your own plan</summary>
+    <p>Run <code>terraform show -json tfplan &gt; plan.json</code>, then upload or paste it. It is traced in memory and not stored. Tag PHI buckets <code>DataClass = "phi"</code> and application audit log groups <code>AuditSource = "application"</code>.</p>
+    <input type="file" id="file" accept=".json,application/json">
+    <textarea id="paste" rows="6" spellcheck="false" placeholder='{"format_version": "1.2", "planned_values": …}'></textarea>
+    <button id="trace-own">Trace this plan</button>
+  </details>
+
+  <p id="error" role="alert" hidden></p>
+  <div id="app" hidden>
+    <section id="verdict" aria-live="polite"></section>
+
+    <section>
+      <h2>Audit paths</h2>
+      <p class="hint">Select a cell to see why, and the command that produces its evidence.</p>
+      <div class="scroll"><table id="grid"></table></div>
+      <div id="detail"></div>
+    </section>
+
+    <section>
+      <h2>Attack</h2>
+      <button id="attack"></button>
+      <div id="moves"></div>
+    </section>
+
+    <section>
+      <h2>Squad backlog</h2>
+      <p class="hint">Ordered by what cannot be got back. Applying a change edits the traced plan, not your files or your account.</p>
+      <p><button id="sprint">Apply sprint 1</button> <button id="all" class="quiet">Apply all</button> <button id="undo" class="quiet">Undo all</button></p>
+      <div class="scroll"><table id="backlog"></table></div>
+    </section>
+
+    <section>
+      <h2>Questions an investigator will ask</h2>
+      <div class="scroll"><table id="questions"></table></div>
+    </section>
+
+    <section>
+      <h2>Decision record</h2>
+      <p><button id="write">Write decision record</button> <button id="download" class="quiet" hidden>Download .md</button></p>
+      <textarea id="record" rows="18" readonly hidden></textarea>
+      <ul id="notes"></ul>
+    </section>
+  </div>
+</main>
+<script src="/static/app.js"></script>
+</body>
+</html>

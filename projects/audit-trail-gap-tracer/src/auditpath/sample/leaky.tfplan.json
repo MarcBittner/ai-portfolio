@@ -1,0 +1,1124 @@
+{
+ "format_version": "1.2",
+ "terraform_version": "1.9.8",
+ "planned_values": {
+  "root_module": {
+   "resources": [
+    {
+     "address": "aws_cloudtrail.main",
+     "mode": "managed",
+     "type": "aws_cloudtrail",
+     "name": "main",
+     "provider_name": "registry.terraform.io/hashicorp/aws",
+     "schema_version": 1,
+     "values": {
+      "advanced_event_selector": [],
+      "cloud_watch_logs_group_arn": null,
+      "cloud_watch_logs_role_arn": null,
+      "enable_log_file_validation": false,
+      "enable_logging": true,
+      "event_selector": [],
+      "include_global_service_events": true,
+      "insight_selector": [],
+      "is_multi_region_trail": true,
+      "is_organization_trail": false,
+      "name": "platform-trail",
+      "s3_key_prefix": null,
+      "sns_topic_name": null,
+      "tags": null
+     },
+     "sensitive_values": {
+      "advanced_event_selector": [],
+      "event_selector": [],
+      "insight_selector": [],
+      "tags_all": {}
+     }
+    },
+    {
+     "address": "aws_cloudwatch_log_group.app",
+     "mode": "managed",
+     "type": "aws_cloudwatch_log_group",
+     "name": "app",
+     "provider_name": "registry.terraform.io/hashicorp/aws",
+     "schema_version": 0,
+     "values": {
+      "kms_key_id": null,
+      "name": "/app/records-api/audit",
+      "retention_in_days": 14,
+      "skip_destroy": false,
+      "tags": {
+       "AuditSource": "application"
+      },
+      "tags_all": {
+       "AuditSource": "application"
+      }
+     },
+     "sensitive_values": {
+      "tags": {},
+      "tags_all": {}
+     }
+    },
+    {
+     "address": "aws_cloudwatch_log_group.eks",
+     "mode": "managed",
+     "type": "aws_cloudwatch_log_group",
+     "name": "eks",
+     "provider_name": "registry.terraform.io/hashicorp/aws",
+     "schema_version": 0,
+     "values": {
+      "kms_key_id": null,
+      "name": "/aws/eks/prod/cluster",
+      "retention_in_days": 30,
+      "skip_destroy": false,
+      "tags": null
+     },
+     "sensitive_values": {
+      "tags_all": {}
+     }
+    },
+    {
+     "address": "aws_cloudwatch_log_subscription_filter.app",
+     "mode": "managed",
+     "type": "aws_cloudwatch_log_subscription_filter",
+     "name": "app",
+     "provider_name": "registry.terraform.io/hashicorp/aws",
+     "schema_version": 0,
+     "values": {
+      "distribution": "ByLogStream",
+      "filter_pattern": "{ $.level = \"WARN\" }",
+      "log_group_name": "/app/records-api/audit",
+      "name": "app-audit",
+      "role_arn": "arn:aws:iam::111111111111:role/logs-to-firehose"
+     },
+     "sensitive_values": {}
+    },
+    {
+     "address": "aws_cloudwatch_log_subscription_filter.eks",
+     "mode": "managed",
+     "type": "aws_cloudwatch_log_subscription_filter",
+     "name": "eks",
+     "provider_name": "registry.terraform.io/hashicorp/aws",
+     "schema_version": 0,
+     "values": {
+      "distribution": "ByLogStream",
+      "filter_pattern": "",
+      "log_group_name": "/aws/eks/prod/cluster",
+      "name": "eks-audit",
+      "role_arn": "arn:aws:iam::111111111111:role/logs-to-firehose"
+     },
+     "sensitive_values": {}
+    },
+    {
+     "address": "aws_eks_cluster.prod",
+     "mode": "managed",
+     "type": "aws_eks_cluster",
+     "name": "prod",
+     "provider_name": "registry.terraform.io/hashicorp/aws",
+     "schema_version": 1,
+     "values": {
+      "bootstrap_self_managed_addons": true,
+      "compute_config": [],
+      "enabled_cluster_log_types": [
+       "api",
+       "authenticator"
+      ],
+      "encryption_config": [],
+      "force_update_version": null,
+      "name": "prod",
+      "outpost_config": [],
+      "remote_network_config": [],
+      "role_arn": "arn:aws:iam::111111111111:role/eks-cluster",
+      "storage_config": [],
+      "tags": null,
+      "timeouts": null,
+      "vpc_config": [
+       {
+        "endpoint_private_access": false,
+        "endpoint_public_access": true,
+        "security_group_ids": null,
+        "subnet_ids": [
+         "subnet-aaaa1111",
+         "subnet-bbbb2222"
+        ]
+       }
+      ],
+      "zonal_shift_config": []
+     },
+     "sensitive_values": {
+      "access_config": [],
+      "certificate_authority": [],
+      "compute_config": [],
+      "enabled_cluster_log_types": [
+       false,
+       false
+      ],
+      "encryption_config": [],
+      "identity": [],
+      "kubernetes_network_config": [],
+      "outpost_config": [],
+      "remote_network_config": [],
+      "storage_config": [],
+      "tags_all": {},
+      "upgrade_policy": [],
+      "vpc_config": [
+       {
+        "public_access_cidrs": [],
+        "subnet_ids": [
+         false,
+         false
+        ]
+       }
+      ],
+      "zonal_shift_config": []
+     }
+    },
+    {
+     "address": "aws_iam_role.platform_admin",
+     "mode": "managed",
+     "type": "aws_iam_role",
+     "name": "platform_admin",
+     "provider_name": "registry.terraform.io/hashicorp/aws",
+     "schema_version": 0,
+     "values": {
+      "assume_role_policy": "{\"Statement\":[{\"Action\":\"sts:AssumeRole\",\"Effect\":\"Allow\",\"Principal\":{\"AWS\":\"arn:aws:iam::111111111111:root\"}}],\"Version\":\"2012-10-17\"}",
+      "description": null,
+      "force_detach_policies": false,
+      "max_session_duration": 3600,
+      "name": "platform-admin",
+      "path": "/",
+      "permissions_boundary": null,
+      "tags": null
+     },
+     "sensitive_values": {
+      "inline_policy": [],
+      "managed_policy_arns": [],
+      "tags_all": {}
+     }
+    },
+    {
+     "address": "aws_iam_role_policy.platform_admin",
+     "mode": "managed",
+     "type": "aws_iam_role_policy",
+     "name": "platform_admin",
+     "provider_name": "registry.terraform.io/hashicorp/aws",
+     "schema_version": 0,
+     "values": {
+      "name": "platform-admin",
+      "policy": "{\"Version\":\"2012-10-17\",\"Statement\":[{\"Action\":[\"cloudtrail:*\",\"eks:*\",\"logs:*\",\"firehose:*\",\"s3:*\",\"kms:*\"],\"Effect\":\"Allow\",\"Resource\":\"*\",\"Sid\":\"PlatformOperations\"}]}"
+     },
+     "sensitive_values": {}
+    },
+    {
+     "address": "aws_kinesis_firehose_delivery_stream.audit",
+     "mode": "managed",
+     "type": "aws_kinesis_firehose_delivery_stream",
+     "name": "audit",
+     "provider_name": "registry.terraform.io/hashicorp/aws",
+     "schema_version": 1,
+     "values": {
+      "destination": "extended_s3",
+      "elasticsearch_configuration": [],
+      "extended_s3_configuration": [
+       {
+        "buffering_interval": 300,
+        "buffering_size": 5,
+        "compression_format": "UNCOMPRESSED",
+        "custom_time_zone": "UTC",
+        "data_format_conversion_configuration": [],
+        "dynamic_partitioning_configuration": [],
+        "error_output_prefix": null,
+        "file_extension": null,
+        "kms_key_arn": null,
+        "prefix": null,
+        "processing_configuration": [],
+        "role_arn": "arn:aws:iam::111111111111:role/firehose-delivery",
+        "s3_backup_configuration": [],
+        "s3_backup_mode": "Disabled"
+       }
+      ],
+      "http_endpoint_configuration": [],
+      "iceberg_configuration": [],
+      "kinesis_source_configuration": [],
+      "msk_source_configuration": [],
+      "name": "platform-audit",
+      "opensearch_configuration": [],
+      "opensearchserverless_configuration": [],
+      "redshift_configuration": [],
+      "server_side_encryption": [],
+      "snowflake_configuration": [],
+      "splunk_configuration": [],
+      "tags": null,
+      "timeouts": null
+     },
+     "sensitive_values": {
+      "elasticsearch_configuration": [],
+      "extended_s3_configuration": [
+       {
+        "cloudwatch_logging_options": [],
+        "data_format_conversion_configuration": [],
+        "dynamic_partitioning_configuration": [],
+        "processing_configuration": [],
+        "s3_backup_configuration": []
+       }
+      ],
+      "http_endpoint_configuration": [],
+      "iceberg_configuration": [],
+      "kinesis_source_configuration": [],
+      "msk_source_configuration": [],
+      "opensearch_configuration": [],
+      "opensearchserverless_configuration": [],
+      "redshift_configuration": [],
+      "server_side_encryption": [],
+      "snowflake_configuration": [],
+      "splunk_configuration": [],
+      "tags_all": {}
+     }
+    },
+    {
+     "address": "aws_kms_key.archive",
+     "mode": "managed",
+     "type": "aws_kms_key",
+     "name": "archive",
+     "provider_name": "registry.terraform.io/hashicorp/aws",
+     "schema_version": 0,
+     "values": {
+      "bypass_policy_lockout_safety_check": false,
+      "custom_key_store_id": null,
+      "customer_master_key_spec": "SYMMETRIC_DEFAULT",
+      "deletion_window_in_days": null,
+      "description": "CloudTrail objects",
+      "enable_key_rotation": false,
+      "is_enabled": true,
+      "key_usage": "ENCRYPT_DECRYPT",
+      "tags": null,
+      "timeouts": null,
+      "xks_key_id": null
+     },
+     "sensitive_values": {
+      "tags_all": {}
+     }
+    },
+    {
+     "address": "aws_kms_key.logs",
+     "mode": "managed",
+     "type": "aws_kms_key",
+     "name": "logs",
+     "provider_name": "registry.terraform.io/hashicorp/aws",
+     "schema_version": 0,
+     "values": {
+      "bypass_policy_lockout_safety_check": false,
+      "custom_key_store_id": null,
+      "customer_master_key_spec": "SYMMETRIC_DEFAULT",
+      "deletion_window_in_days": null,
+      "description": "Cluster and application audit objects",
+      "enable_key_rotation": false,
+      "is_enabled": true,
+      "key_usage": "ENCRYPT_DECRYPT",
+      "tags": null,
+      "timeouts": null,
+      "xks_key_id": null
+     },
+     "sensitive_values": {
+      "tags_all": {}
+     }
+    },
+    {
+     "address": "aws_organizations_policy.guard_trail",
+     "mode": "managed",
+     "type": "aws_organizations_policy",
+     "name": "guard_trail",
+     "provider_name": "registry.terraform.io/hashicorp/aws",
+     "schema_version": 0,
+     "values": {
+      "content": "{\"Statement\":[{\"Action\":[\"cloudtrail:StopLogging\",\"cloudtrail:DeleteTrail\"],\"Effect\":\"Deny\",\"Resource\":\"*\",\"Sid\":\"DenyTrailStop\"}],\"Version\":\"2012-10-17\"}",
+      "description": null,
+      "name": "guard-trail",
+      "skip_destroy": null,
+      "tags": null,
+      "type": "SERVICE_CONTROL_POLICY"
+     },
+     "sensitive_values": {
+      "tags_all": {}
+     }
+    },
+    {
+     "address": "aws_organizations_policy_attachment.guard_trail",
+     "mode": "managed",
+     "type": "aws_organizations_policy_attachment",
+     "name": "guard_trail",
+     "provider_name": "registry.terraform.io/hashicorp/aws",
+     "schema_version": 0,
+     "values": {
+      "skip_destroy": null,
+      "target_id": "111111111111"
+     },
+     "sensitive_values": {}
+    },
+    {
+     "address": "aws_s3_bucket.audit",
+     "mode": "managed",
+     "type": "aws_s3_bucket",
+     "name": "audit",
+     "provider_name": "registry.terraform.io/hashicorp/aws",
+     "schema_version": 0,
+     "values": {
+      "bucket": "example-audit-archive",
+      "force_destroy": false,
+      "object_lock_enabled": true,
+      "tags": null,
+      "timeouts": null
+     },
+     "sensitive_values": {
+      "cors_rule": [],
+      "grant": [],
+      "lifecycle_rule": [],
+      "logging": [],
+      "object_lock_configuration": [],
+      "replication_configuration": [],
+      "server_side_encryption_configuration": [],
+      "tags_all": {},
+      "versioning": [],
+      "website": []
+     }
+    },
+    {
+     "address": "aws_s3_bucket.phi",
+     "mode": "managed",
+     "type": "aws_s3_bucket",
+     "name": "phi",
+     "provider_name": "registry.terraform.io/hashicorp/aws",
+     "schema_version": 0,
+     "values": {
+      "bucket": "example-patient-documents",
+      "force_destroy": false,
+      "tags": {
+       "DataClass": "phi"
+      },
+      "tags_all": {
+       "DataClass": "phi"
+      },
+      "timeouts": null
+     },
+     "sensitive_values": {
+      "cors_rule": [],
+      "grant": [],
+      "lifecycle_rule": [],
+      "logging": [],
+      "object_lock_configuration": [],
+      "replication_configuration": [],
+      "server_side_encryption_configuration": [],
+      "tags": {},
+      "tags_all": {},
+      "versioning": [],
+      "website": []
+     }
+    },
+    {
+     "address": "aws_s3_bucket.platform_logs",
+     "mode": "managed",
+     "type": "aws_s3_bucket",
+     "name": "platform_logs",
+     "provider_name": "registry.terraform.io/hashicorp/aws",
+     "schema_version": 0,
+     "values": {
+      "bucket": "example-platform-logs",
+      "force_destroy": false,
+      "tags": null,
+      "timeouts": null
+     },
+     "sensitive_values": {
+      "cors_rule": [],
+      "grant": [],
+      "lifecycle_rule": [],
+      "logging": [],
+      "object_lock_configuration": [],
+      "replication_configuration": [],
+      "server_side_encryption_configuration": [],
+      "tags_all": {},
+      "versioning": [],
+      "website": []
+     }
+    },
+    {
+     "address": "aws_s3_bucket_lifecycle_configuration.platform_logs",
+     "mode": "managed",
+     "type": "aws_s3_bucket_lifecycle_configuration",
+     "name": "platform_logs",
+     "provider_name": "registry.terraform.io/hashicorp/aws",
+     "schema_version": 1,
+     "values": {
+      "rule": [
+       {
+        "abort_incomplete_multipart_upload": [],
+        "expiration": [
+         {
+          "date": null,
+          "days": 90,
+          "expired_object_delete_marker": false
+         }
+        ],
+        "filter": [
+         {
+          "and": [],
+          "object_size_greater_than": null,
+          "object_size_less_than": null,
+          "prefix": "",
+          "tag": []
+         }
+        ],
+        "id": "cost",
+        "noncurrent_version_expiration": [],
+        "noncurrent_version_transition": [],
+        "prefix": "",
+        "status": "Enabled",
+        "transition": []
+       }
+      ],
+      "timeouts": null,
+      "transition_default_minimum_object_size": "all_storage_classes_128K"
+     },
+     "sensitive_values": {
+      "rule": [
+       {
+        "abort_incomplete_multipart_upload": [],
+        "expiration": [
+         {}
+        ],
+        "filter": [
+         {
+          "and": [],
+          "tag": []
+         }
+        ],
+        "noncurrent_version_expiration": [],
+        "noncurrent_version_transition": [],
+        "transition": []
+       }
+      ]
+     }
+    },
+    {
+     "address": "aws_s3_bucket_object_lock_configuration.audit",
+     "mode": "managed",
+     "type": "aws_s3_bucket_object_lock_configuration",
+     "name": "audit",
+     "provider_name": "registry.terraform.io/hashicorp/aws",
+     "schema_version": 0,
+     "values": {
+      "expected_bucket_owner": null,
+      "object_lock_enabled": "Enabled",
+      "rule": [
+       {
+        "default_retention": [
+         {
+          "days": 365,
+          "mode": "GOVERNANCE",
+          "years": null
+         }
+        ]
+       }
+      ],
+      "token": null
+     },
+     "sensitive_values": {
+      "rule": [
+       {
+        "default_retention": [
+         {}
+        ]
+       }
+      ],
+      "token": true
+     }
+    },
+    {
+     "address": "aws_s3_bucket_policy.audit",
+     "mode": "managed",
+     "type": "aws_s3_bucket_policy",
+     "name": "audit",
+     "provider_name": "registry.terraform.io/hashicorp/aws",
+     "schema_version": 0,
+     "values": {
+      "policy": "{\"Statement\":[{\"Action\":\"s3:PutObject\",\"Effect\":\"Allow\",\"Principal\":{\"Service\":\"cloudtrail.amazonaws.com\"},\"Resource\":\"arn:aws:s3:::example-audit-archive/*\",\"Sid\":\"CloudTrailWrite\"},{\"Action\":\"s3:*\",\"Effect\":\"Allow\",\"Principal\":{\"AWS\":\"arn:aws:iam::111111111111:root\"},\"Resource\":[\"arn:aws:s3:::example-audit-archive\",\"arn:aws:s3:::example-audit-archive/*\"],\"Sid\":\"WorkloadInvestigations\"}],\"Version\":\"2012-10-17\"}"
+     },
+     "sensitive_values": {}
+    },
+    {
+     "address": "aws_s3_bucket_server_side_encryption_configuration.platform_logs",
+     "mode": "managed",
+     "type": "aws_s3_bucket_server_side_encryption_configuration",
+     "name": "platform_logs",
+     "provider_name": "registry.terraform.io/hashicorp/aws",
+     "schema_version": 0,
+     "values": {
+      "expected_bucket_owner": null,
+      "rule": [
+       {
+        "apply_server_side_encryption_by_default": [
+         {
+          "sse_algorithm": "aws:kms"
+         }
+        ],
+        "bucket_key_enabled": null
+       }
+      ]
+     },
+     "sensitive_values": {
+      "rule": [
+       {
+        "apply_server_side_encryption_by_default": [
+         {}
+        ]
+       }
+      ]
+     }
+    },
+    {
+     "address": "aws_s3_bucket_versioning.audit",
+     "mode": "managed",
+     "type": "aws_s3_bucket_versioning",
+     "name": "audit",
+     "provider_name": "registry.terraform.io/hashicorp/aws",
+     "schema_version": 0,
+     "values": {
+      "expected_bucket_owner": null,
+      "mfa": null,
+      "versioning_configuration": [
+       {
+        "status": "Enabled"
+       }
+      ]
+     },
+     "sensitive_values": {
+      "versioning_configuration": [
+       {}
+      ]
+     }
+    }
+   ]
+  }
+ },
+ "configuration": {
+  "provider_config": {
+   "aws": {
+    "name": "aws",
+    "full_name": "registry.terraform.io/hashicorp/aws",
+    "version_constraint": "5.100.0",
+    "expressions": {
+     "region": {
+      "constant_value": "us-east-1"
+     },
+     "skip_credentials_validation": {
+      "constant_value": true
+     },
+     "skip_metadata_api_check": {
+      "constant_value": true
+     },
+     "skip_requesting_account_id": {
+      "constant_value": true
+     }
+    }
+   },
+   "aws.log_archive": {
+    "name": "aws",
+    "full_name": "registry.terraform.io/hashicorp/aws",
+    "alias": "log_archive",
+    "version_constraint": "5.100.0",
+    "expressions": {
+     "profile": {
+      "constant_value": "log-archive"
+     },
+     "region": {
+      "constant_value": "us-east-1"
+     },
+     "skip_credentials_validation": {
+      "constant_value": true
+     },
+     "skip_metadata_api_check": {
+      "constant_value": true
+     },
+     "skip_requesting_account_id": {
+      "constant_value": true
+     }
+    }
+   }
+  },
+  "root_module": {
+   "resources": [
+    {
+     "address": "aws_cloudtrail.main",
+     "mode": "managed",
+     "type": "aws_cloudtrail",
+     "name": "main",
+     "provider_config_key": "aws",
+     "expressions": {
+      "is_multi_region_trail": {
+       "constant_value": true
+      },
+      "kms_key_id": {
+       "references": [
+        "aws_kms_key.archive.arn",
+        "aws_kms_key.archive"
+       ]
+      },
+      "name": {
+       "constant_value": "platform-trail"
+      },
+      "s3_bucket_name": {
+       "references": [
+        "aws_s3_bucket.audit.id",
+        "aws_s3_bucket.audit"
+       ]
+      }
+     },
+     "schema_version": 1
+    },
+    {
+     "address": "aws_cloudwatch_log_group.app",
+     "mode": "managed",
+     "type": "aws_cloudwatch_log_group",
+     "name": "app",
+     "provider_config_key": "aws",
+     "expressions": {
+      "name": {
+       "constant_value": "/app/records-api/audit"
+      },
+      "retention_in_days": {
+       "constant_value": 14
+      },
+      "tags": {
+       "constant_value": {
+        "AuditSource": "application"
+       }
+      }
+     },
+     "schema_version": 0
+    },
+    {
+     "address": "aws_cloudwatch_log_group.eks",
+     "mode": "managed",
+     "type": "aws_cloudwatch_log_group",
+     "name": "eks",
+     "provider_config_key": "aws",
+     "expressions": {
+      "name": {
+       "constant_value": "/aws/eks/prod/cluster"
+      },
+      "retention_in_days": {
+       "constant_value": 30
+      }
+     },
+     "schema_version": 0
+    },
+    {
+     "address": "aws_cloudwatch_log_subscription_filter.app",
+     "mode": "managed",
+     "type": "aws_cloudwatch_log_subscription_filter",
+     "name": "app",
+     "provider_config_key": "aws",
+     "expressions": {
+      "destination_arn": {
+       "references": [
+        "aws_kinesis_firehose_delivery_stream.audit.arn",
+        "aws_kinesis_firehose_delivery_stream.audit"
+       ]
+      },
+      "filter_pattern": {
+       "constant_value": "{ $.level = \"WARN\" }"
+      },
+      "log_group_name": {
+       "references": [
+        "aws_cloudwatch_log_group.app.name",
+        "aws_cloudwatch_log_group.app"
+       ]
+      },
+      "name": {
+       "constant_value": "app-audit"
+      },
+      "role_arn": {
+       "constant_value": "arn:aws:iam::111111111111:role/logs-to-firehose"
+      }
+     },
+     "schema_version": 0
+    },
+    {
+     "address": "aws_cloudwatch_log_subscription_filter.eks",
+     "mode": "managed",
+     "type": "aws_cloudwatch_log_subscription_filter",
+     "name": "eks",
+     "provider_config_key": "aws",
+     "expressions": {
+      "destination_arn": {
+       "references": [
+        "aws_kinesis_firehose_delivery_stream.audit.arn",
+        "aws_kinesis_firehose_delivery_stream.audit"
+       ]
+      },
+      "filter_pattern": {
+       "constant_value": ""
+      },
+      "log_group_name": {
+       "references": [
+        "aws_cloudwatch_log_group.eks.name",
+        "aws_cloudwatch_log_group.eks"
+       ]
+      },
+      "name": {
+       "constant_value": "eks-audit"
+      },
+      "role_arn": {
+       "constant_value": "arn:aws:iam::111111111111:role/logs-to-firehose"
+      }
+     },
+     "schema_version": 0
+    },
+    {
+     "address": "aws_eks_cluster.prod",
+     "mode": "managed",
+     "type": "aws_eks_cluster",
+     "name": "prod",
+     "provider_config_key": "aws",
+     "expressions": {
+      "enabled_cluster_log_types": {
+       "constant_value": [
+        "api",
+        "authenticator"
+       ]
+      },
+      "name": {
+       "constant_value": "prod"
+      },
+      "role_arn": {
+       "constant_value": "arn:aws:iam::111111111111:role/eks-cluster"
+      },
+      "vpc_config": [
+       {
+        "subnet_ids": {
+         "constant_value": [
+          "subnet-aaaa1111",
+          "subnet-bbbb2222"
+         ]
+        }
+       }
+      ]
+     },
+     "schema_version": 1
+    },
+    {
+     "address": "aws_iam_role.platform_admin",
+     "mode": "managed",
+     "type": "aws_iam_role",
+     "name": "platform_admin",
+     "provider_config_key": "aws",
+     "expressions": {
+      "assume_role_policy": {},
+      "name": {
+       "constant_value": "platform-admin"
+      }
+     },
+     "schema_version": 0
+    },
+    {
+     "address": "aws_iam_role_policy.platform_admin",
+     "mode": "managed",
+     "type": "aws_iam_role_policy",
+     "name": "platform_admin",
+     "provider_config_key": "aws",
+     "expressions": {
+      "name": {
+       "constant_value": "platform-admin"
+      },
+      "policy": {},
+      "role": {
+       "references": [
+        "aws_iam_role.platform_admin.id",
+        "aws_iam_role.platform_admin"
+       ]
+      }
+     },
+     "schema_version": 0
+    },
+    {
+     "address": "aws_kinesis_firehose_delivery_stream.audit",
+     "mode": "managed",
+     "type": "aws_kinesis_firehose_delivery_stream",
+     "name": "audit",
+     "provider_config_key": "aws",
+     "expressions": {
+      "destination": {
+       "constant_value": "extended_s3"
+      },
+      "extended_s3_configuration": [
+       {
+        "bucket_arn": {
+         "references": [
+          "aws_s3_bucket.platform_logs.arn",
+          "aws_s3_bucket.platform_logs"
+         ]
+        },
+        "role_arn": {
+         "constant_value": "arn:aws:iam::111111111111:role/firehose-delivery"
+        }
+       }
+      ],
+      "name": {
+       "constant_value": "platform-audit"
+      }
+     },
+     "schema_version": 1
+    },
+    {
+     "address": "aws_kms_key.archive",
+     "mode": "managed",
+     "type": "aws_kms_key",
+     "name": "archive",
+     "provider_config_key": "aws.log_archive",
+     "expressions": {
+      "description": {
+       "constant_value": "CloudTrail objects"
+      }
+     },
+     "schema_version": 0
+    },
+    {
+     "address": "aws_kms_key.logs",
+     "mode": "managed",
+     "type": "aws_kms_key",
+     "name": "logs",
+     "provider_config_key": "aws",
+     "expressions": {
+      "description": {
+       "constant_value": "Cluster and application audit objects"
+      }
+     },
+     "schema_version": 0
+    },
+    {
+     "address": "aws_organizations_policy.guard_trail",
+     "mode": "managed",
+     "type": "aws_organizations_policy",
+     "name": "guard_trail",
+     "provider_config_key": "aws",
+     "expressions": {
+      "content": {},
+      "name": {
+       "constant_value": "guard-trail"
+      }
+     },
+     "schema_version": 0
+    },
+    {
+     "address": "aws_organizations_policy_attachment.guard_trail",
+     "mode": "managed",
+     "type": "aws_organizations_policy_attachment",
+     "name": "guard_trail",
+     "provider_config_key": "aws",
+     "expressions": {
+      "policy_id": {
+       "references": [
+        "aws_organizations_policy.guard_trail.id",
+        "aws_organizations_policy.guard_trail"
+       ]
+      },
+      "target_id": {
+       "references": [
+        "local.workload"
+       ]
+      }
+     },
+     "schema_version": 0
+    },
+    {
+     "address": "aws_s3_bucket.audit",
+     "mode": "managed",
+     "type": "aws_s3_bucket",
+     "name": "audit",
+     "provider_config_key": "aws.log_archive",
+     "expressions": {
+      "bucket": {
+       "constant_value": "example-audit-archive"
+      },
+      "object_lock_enabled": {
+       "constant_value": true
+      }
+     },
+     "schema_version": 0
+    },
+    {
+     "address": "aws_s3_bucket.phi",
+     "mode": "managed",
+     "type": "aws_s3_bucket",
+     "name": "phi",
+     "provider_config_key": "aws",
+     "expressions": {
+      "bucket": {
+       "constant_value": "example-patient-documents"
+      },
+      "tags": {
+       "constant_value": {
+        "DataClass": "phi"
+       }
+      }
+     },
+     "schema_version": 0
+    },
+    {
+     "address": "aws_s3_bucket.platform_logs",
+     "mode": "managed",
+     "type": "aws_s3_bucket",
+     "name": "platform_logs",
+     "provider_config_key": "aws",
+     "expressions": {
+      "bucket": {
+       "constant_value": "example-platform-logs"
+      }
+     },
+     "schema_version": 0
+    },
+    {
+     "address": "aws_s3_bucket_lifecycle_configuration.platform_logs",
+     "mode": "managed",
+     "type": "aws_s3_bucket_lifecycle_configuration",
+     "name": "platform_logs",
+     "provider_config_key": "aws",
+     "expressions": {
+      "bucket": {
+       "references": [
+        "aws_s3_bucket.platform_logs.id",
+        "aws_s3_bucket.platform_logs"
+       ]
+      },
+      "rule": [
+       {
+        "expiration": [
+         {
+          "days": {
+           "constant_value": 90
+          }
+         }
+        ],
+        "filter": [
+         {}
+        ],
+        "id": {
+         "constant_value": "cost"
+        },
+        "status": {
+         "constant_value": "Enabled"
+        }
+       }
+      ]
+     },
+     "schema_version": 1
+    },
+    {
+     "address": "aws_s3_bucket_object_lock_configuration.audit",
+     "mode": "managed",
+     "type": "aws_s3_bucket_object_lock_configuration",
+     "name": "audit",
+     "provider_config_key": "aws.log_archive",
+     "expressions": {
+      "bucket": {
+       "references": [
+        "aws_s3_bucket.audit.id",
+        "aws_s3_bucket.audit"
+       ]
+      },
+      "rule": [
+       {
+        "default_retention": [
+         {
+          "days": {
+           "constant_value": 365
+          },
+          "mode": {
+           "constant_value": "GOVERNANCE"
+          }
+         }
+        ]
+       }
+      ]
+     },
+     "schema_version": 0
+    },
+    {
+     "address": "aws_s3_bucket_policy.audit",
+     "mode": "managed",
+     "type": "aws_s3_bucket_policy",
+     "name": "audit",
+     "provider_config_key": "aws.log_archive",
+     "expressions": {
+      "bucket": {
+       "references": [
+        "aws_s3_bucket.audit.id",
+        "aws_s3_bucket.audit"
+       ]
+      },
+      "policy": {
+       "references": [
+        "local.workload"
+       ]
+      }
+     },
+     "schema_version": 0
+    },
+    {
+     "address": "aws_s3_bucket_server_side_encryption_configuration.platform_logs",
+     "mode": "managed",
+     "type": "aws_s3_bucket_server_side_encryption_configuration",
+     "name": "platform_logs",
+     "provider_config_key": "aws",
+     "expressions": {
+      "bucket": {
+       "references": [
+        "aws_s3_bucket.platform_logs.id",
+        "aws_s3_bucket.platform_logs"
+       ]
+      },
+      "rule": [
+       {
+        "apply_server_side_encryption_by_default": [
+         {
+          "kms_master_key_id": {
+           "references": [
+            "aws_kms_key.logs.arn",
+            "aws_kms_key.logs"
+           ]
+          },
+          "sse_algorithm": {
+           "constant_value": "aws:kms"
+          }
+         }
+        ]
+       }
+      ]
+     },
+     "schema_version": 0
+    },
+    {
+     "address": "aws_s3_bucket_versioning.audit",
+     "mode": "managed",
+     "type": "aws_s3_bucket_versioning",
+     "name": "audit",
+     "provider_config_key": "aws.log_archive",
+     "expressions": {
+      "bucket": {
+       "references": [
+        "aws_s3_bucket.audit.id",
+        "aws_s3_bucket.audit"
+       ]
+      },
+      "versioning_configuration": [
+       {
+        "status": {
+         "constant_value": "Enabled"
+        }
+       }
+      ]
+     },
+     "schema_version": 0
+    }
+   ]
+  }
+ }
+}
