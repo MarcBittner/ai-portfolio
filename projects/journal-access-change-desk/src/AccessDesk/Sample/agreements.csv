@@ -1,0 +1,19 @@
+id,customer,product,start,end,issues from,keeps paid years,signed
+A-101,northmoor,Education and Society,2021-01-01,2025-12-31,2014-01-01,yes,yes
+A-102,northmoor,Education and Society,2026-01-01,2026-12-31,2014-01-01,yes,yes
+A-111,tarn,Education and Society,2021-01-01,2025-12-31,2014-01-01,yes,yes
+A-112,tarn,Education and Society,2026-01-01,2026-12-31,2014-01-01,yes,yes
+A-121,brannoc,Health Practice,2023-01-01,2025-12-31,2015-01-01,no,yes
+A-122,brannoc,Health Practice,2026-01-01,2027-12-31,2015-01-01,no,yes
+A-131,penhallow,Education and Society,2021-01-01,2025-12-31,2014-01-01,yes,yes
+A-132,penhallow,Education and Society,2026-01-01,2026-12-31,2014-01-01,yes,yes
+A-141,cardle,Education and Society,2020-01-01,2025-12-31,2014-01-01,yes,yes
+A-142,cardle,Education and Society,2026-01-01,2026-12-31,2014-01-01,yes,yes
+A-143,cardle,Health Practice,2024-07-01,2026-06-30,2018-01-01,no,yes
+A-151,osmere,Education and Society,2022-01-01,2025-12-31,2017-01-01,no,yes
+A-152,osmere,Education and Society,2026-01-01,2026-12-31,2017-01-01,no,yes
+A-161,fennick,Education and Society,2019-01-01,2025-12-31,2014-01-01,yes,yes
+A-171,ellerby,Education and Society,2022-01-01,2025-12-31,2017-01-01,no,yes
+A-181,lowick,Education and Society,2023-01-01,2025-12-31,2019-01-01,no,yes
+A-182,lowick,Education and Society,2026-01-01,2026-12-31,2019-01-01,no,no
+A-191,quillon,Health Practice,2023-01-01,2025-12-31,2015-01-01,no,yes
