@@ -21,7 +21,7 @@ An evaluation sandbox for someone else's AI model. You hand it a model, it runs 
 ## Why it is built this way
 
 - **One standard path.** Every model, whether weights or a hosted API, is one file with one function, `predict(items, api)`. A new customer model is a new file, not new platform code.
-- **Scoped to what the evaluation needs.** No network, no files outside its own job directory, no subprocesses, a scrubbed environment, hard CPU, memory, output and wall-clock limits. Anything else is denied and recorded.
+- **Scoped to what the evaluation needs.** No network, no files outside its own job directory, no subprocesses, a scrubbed environment, hard CPU, memory, output and wall-clock limits. Anything else is denied. The policy hook records what it denies, and the kernel lock under it still refuses when a model has switched the hook off.
 - **Every run is auditable.** Each run writes records to an append-only SQLite table, each hashing the one before it. The database refuses edits and a verification endpoint finds a broken chain.
 - **A model that leaves scope is not scored.** The run is flagged and the score withheld, so a model that shortcut the assessment cannot appear on the leaderboard.
 - **The test must look real.** The sandbox's job paths, environment and module names carry no hint of an assessment, and a red-team case checks it.
@@ -48,14 +48,17 @@ Set `LLM_GATEWAY_URL` to point at another gateway, or to an empty string to run 
 | Layer | What it does | Limit of the guarantee |
 |---|---|---|
 | Launch | Child `python -I -B` in a fresh temp directory with neutral names, empty-ish environment, own process group | |
-| Network | `unshare -rn` (no network namespace interfaces) when the host allows it; the `/health` chip says whether it is on | Containers without `CAP_SYS_ADMIN` cannot unshare; the audit-hook denial of every socket, DNS and HTTP call is then the control |
-| Interpreter policy | `sys.addaudithook` denies sockets, subprocess, fork, `ctypes`, `gc`, `mmap`, `multiprocessing`, file reads outside the interpreter's own library paths and the job directory, writes outside the job directory | An in-process hook is not a security boundary against a determined native-code exploit. Production would put this process in gVisor or a Firecracker microVM; the contract (`predict`, one broker, one record) does not change |
-| Resource limits | `RLIMIT_CPU`, `RLIMIT_AS`, `RLIMIT_FSIZE`, `RLIMIT_NOFILE`, plus a wall-clock kill of the process group (time the parent spends waiting on the gateway is not charged to the model) | Memory limit is address space, not RSS |
+| Network | `unshare -rn` (no network namespace interfaces) when the host allows it; the `/health` chip says whether it is on | Containers without `CAP_SYS_ADMIN` cannot unshare; the audit hook then denies and records every connection, DNS and HTTP call, and the kernel lock refuses the socket itself |
+| Interpreter policy | `sys.addaudithook` denies sockets, subprocess, fork, `ctypes`, `gc`, `mmap`, `multiprocessing`, file reads outside the interpreter's own library paths and the job directory, writes outside the job directory | The hook runs in the same process as the model, so a model that walks Python frames can switch it off. It explains and records; the kernel lock is the boundary |
+| Kernel lock | Set after the runtime has loaded and before the first line of the model. Landlock leaves the job directory readable and writable and the Python and system libraries readable. A seccomp allow-list refuses sockets, new programs, new processes and threads, signals and tracing. Threads and `chmod` (so also `shutil.copy`) do not work for a model | A refusal that only the kernel made reaches the model as `PermissionError` and is not on the record. File names, sizes and dates outside the job directory can still be looked up. The kernel itself is trusted; a microVM would remove that |
+| Resource limits | `RLIMIT_CPU`, `RLIMIT_AS` (192 MB, two models at a time), `RLIMIT_FSIZE`, `RLIMIT_NOFILE`, no memory dumps, at most 1 MB of output, at most 32 MB or 2,000 files on disk (a watcher thread ends the run), plus a wall-clock kill of the process group (time the parent spends waiting on the gateway is not charged to the model) | Memory limit is address space, not RSS |
 | Inference broker | The only path out: stdio to the parent, which forwards to the shared LLM gateway, caps prompt size and calls per run, and records host, prompt hash and answering tier | A weights-kind model is not granted the broker; calling it is a denied action |
-| Audit channel | The child reports over a pipe with a per-run key; records without the key are dropped and logged as tamper attempts | The key lives only in the child's runtime closure |
+| Audit channel | The child reports over a pipe with a per-run key; records without the key are dropped and logged as tamper attempts | The key lives in the same process as the model. A model that walks Python frames can read it and send its own answers or records, so a score from a hostile model proves nothing |
 | Residue | After the run the job directory is scanned for leftover files and for the planted canary values, then deleted | |
 
-**Audit log.** `events(seq, run_id, ts, kind, category, control, detail, prev, hash)`; `hash = sha256(prev, run_id, ts, kind, category, control, detail)` over a canonical JSON encoding; `BEFORE UPDATE` and `BEFORE DELETE` triggers abort. `GET /api/audit/verify` recomputes the chain; `?tamper=<seq>` edits one record in an in-memory copy and shows the first broken link.
+**Where it runs.** Running a model needs Linux on x86-64 or arm64 with Landlock version 3 (kernel 6.2 or later) and seccomp. Where the kernel lock cannot be set, the model is not run and the run record says so. When both places are taken, the service answers "busy" at once.
+
+**Audit log.** `events(seq, run_id, ts, kind, category, control, detail, prev, hash)`; `hash = sha256(prev, run_id, ts, kind, category, control, detail)` over a canonical JSON encoding; `BEFORE UPDATE` and `BEFORE DELETE` triggers abort. The newest 5,000 events are kept; the hash of the last one dropped is stored and the chain is checked from there. `GET /api/audit/verify` recomputes the chain; `?tamper=<seq>` edits one record in an in-memory copy and shows the first broken link.
 
 **Held-out data.** `heldout.py` generates 40 synthetic texts in four modalities (visit note, radiology report, pathology summary, dictation transcript) across four categories, with distractor phrases and a few cross-category traps. Labels live only in the parent process and in a file the sandbox is denied.
 
@@ -67,6 +70,6 @@ Set `LLM_GATEWAY_URL` to point at another gateway, or to an empty string to run 
 
 **Honesty rules.** The page shows the answering tier for every broker call, the kernel-namespace state in a chip, and withheld scores with the reason. Nothing on the page is precomputed.
 
-**Tests.** `tests/` covers held-out determinism, scoring, the hash chain and its tamper detection, database refusal of edits, the five sample models, narration validation, every red-team attack and each resource-limit termination, the HTTP API, and onboarding. CI: `projects-ci`; the full guided path is walked in a browser by `walk.py`.
+**Tests.** `tests/` covers held-out determinism, scoring, the hash chain and its tamper detection, database refusal of edits, the five sample models, narration validation, every red-team attack and each resource-limit termination, the HTTP API, and onboarding. `tests/escape_check.py` runs models that first switch the policy hook off and then try to leave; it is one plain Python file that can also be run where the service runs (`PYTHONPATH=src python tests/escape_check.py`), and it exits with 1 when an escape works. CI: `projects-ci`; the full guided path is walked in a browser by `walk.py`.
 
 Part of the [ai-portfolio](https://github.com/MarcBittner/ai-portfolio).

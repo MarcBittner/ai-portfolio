@@ -21,7 +21,7 @@ textarea,input,select{width:100%;background:#0b1015;color:var(--ink);border:1px 
 textarea{height:250px;resize:vertical}
 table{border-collapse:collapse;width:100%;font-size:12.5px}th,td{text-align:left;padding:5px 8px;border-bottom:1px solid var(--line);vertical-align:top}th{color:var(--dim);font-weight:600}
 .pill{display:inline-block;border-radius:5px;padding:1px 8px;font-size:12px;font-weight:600}
-.s-scored,.s-yes{background:#12372a;color:var(--ok)}.s-flagged,.s-terminated,.s-crashed,.s-no{background:#4a1f24;color:var(--bad)}
+.s-scored,.s-yes{background:#12372a;color:var(--ok)}.s-flagged,.s-terminated,.s-crashed,.s-not-run,.s-no{background:#4a1f24;color:var(--bad)}
 .dim{color:var(--dim)}.mono{font-family:ui-monospace,Menlo,monospace;font-size:12px}.big{font-size:30px;font-weight:700}
 .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:8px 0}ul{margin:4px 0;padding-left:18px}
 footer{margin-top:24px;color:var(--dim);font-size:12.5px}a{color:var(--accent)}
@@ -86,7 +86,7 @@ footer{margin-top:24px;color:var(--dim);font-size:12.5px}a{color:var(--accent)}
 <script>
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
-const api=async(p,o)=>{const r=await fetch(p,o);if(!r.ok)throw new Error(p+" "+r.status);return r.json()};
+const api=async(p,o)=>{const r=await fetch(p,o);if(r.status===503)throw new Error((await r.json().catch(()=>({}))).detail||p+" 503");if(!r.ok)throw new Error(p+" "+r.status);return r.json()};
 const post=(p,b)=>api(p,{method:"POST",headers:{"content-type":"application/json"},body:b?JSON.stringify(b):undefined});
 let models=[],lastRun=null,lastSeq=0;
 const pill=s=>`<span class="pill s-${esc(s)}">${esc(s)}</span>`;
@@ -180,7 +180,7 @@ async function loadEval(){const d=await api("/api/eval");
 
 async function chips(){
   const h=await api("/health");
-  $("#chips").innerHTML=[`sandbox up`,`kernel network namespace: ${h.netns?"on":"off (policy hook only)"}`,`${h.audit_events} audit records`,"held-out data: synthetic"].map(x=>`<span class="chip">${esc(x)}</span>`).join("");
+  $("#chips").innerHTML=[`sandbox up`,`kernel network namespace: ${h.netns?"on":"off (the kernel refuses every socket call)"}`,`${h.audit_events} audit records`,"held-out data: synthetic"].map(x=>`<span class="chip">${esc(x)}</span>`).join("");
 }
 (async()=>{
   await chips();

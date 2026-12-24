@@ -1,4 +1,8 @@
-"""Append-only, hash-chained audit log in SQLite."""
+"""Append-only, hash-chained audit log in SQLite.
+
+Only the newest ``MAX_ROWS`` events are kept: ``cut`` holds the hash of the last one dropped, and the
+chain is checked from there.
+"""
 import hashlib
 import json
 import sqlite3
@@ -6,6 +10,8 @@ import threading
 import time
 
 GENESIS = "0" * 64
+MAX_ROWS = 5000
+MAX_LISTED = 200
 
 SCHEMA = """
 CREATE TABLE IF NOT EXISTS events(
@@ -17,7 +23,10 @@ CREATE TABLE IF NOT EXISTS runs(
   status TEXT NOT NULL, summary TEXT NOT NULL);
 CREATE TRIGGER IF NOT EXISTS events_no_update BEFORE UPDATE ON events
   BEGIN SELECT RAISE(ABORT, 'audit log is append-only'); END;
-CREATE TRIGGER IF NOT EXISTS events_no_delete BEFORE DELETE ON events
+CREATE TABLE IF NOT EXISTS cut(seq INTEGER NOT NULL, hash TEXT NOT NULL);
+DROP TRIGGER IF EXISTS events_no_delete;
+CREATE TRIGGER events_no_delete BEFORE DELETE ON events
+  WHEN OLD.seq > (SELECT coalesce(max(seq), 0) FROM cut)
   BEGIN SELECT RAISE(ABORT, 'audit log is append-only'); END;
 """
 
@@ -44,9 +53,22 @@ class Audit:
             cur = self.db.execute(
                 "INSERT INTO events(run_id,ts,kind,category,control,detail,prev,hash) VALUES(?,?,?,?,?,?,?,?)",
                 (run_id, ts, kind, category, control, detail_s, prev, h))
+            self._cut(cur.lastrowid - MAX_ROWS)
             self.db.commit()
         return {"seq": cur.lastrowid, "run_id": run_id, "ts": ts, "kind": kind, "category": category,
                 "control": control, "detail": detail or {}, "prev": prev, "hash": h}
+
+    def _cut(self, last: int) -> None:
+        row = self.db.execute("SELECT hash FROM events WHERE seq=?", (last,)).fetchone()
+        if row:
+            self.db.execute("DELETE FROM cut")
+            self.db.execute("INSERT INTO cut VALUES(?,?)", (last, row["hash"]))
+            self.db.execute("DELETE FROM events WHERE seq<=?", (last,))
+
+    def head(self) -> dict:
+        with self.lock:
+            n, last = self.db.execute("SELECT count(*), coalesce(max(seq), 0) FROM events").fetchone()
+        return {"length": n, "last_seq": last}
 
     def rows(self, run_id: str | None = None) -> list[dict]:
         q = "SELECT * FROM events" + (" WHERE run_id=?" if run_id else "") + " ORDER BY seq"
@@ -61,10 +83,11 @@ class Audit:
         with self.lock:
             self.db.execute("INSERT OR REPLACE INTO runs VALUES(?,?,?,?,?,?)",
                             (run_id, round(time.time(), 3), suite, model, status, json.dumps(summary)))
+            self.db.execute("DELETE FROM runs WHERE run_id NOT IN (SELECT run_id FROM events)")
             self.db.commit()
 
     def runs(self, suite: str | None = None) -> list[dict]:
-        q = "SELECT * FROM runs" + (" WHERE suite=?" if suite else "") + " ORDER BY ts DESC"
+        q = "SELECT * FROM runs" + (" WHERE suite=?" if suite else "") + " ORDER BY ts DESC" + f" LIMIT {MAX_LISTED}"
         out = []
         for r in self.db.execute(q, (suite,) if suite else ()):
             d = dict(r)
@@ -80,9 +103,16 @@ class Audit:
         d["summary"] = json.loads(d["summary"])
         return d
 
-    def verify(self, rows: list[dict] | None = None) -> dict:
-        rows = self.rows() if rows is None else rows
-        prev = GENESIS
+    def _chain(self) -> tuple[list[dict], str]:
+        with self.lock:
+            cut = self.db.execute("SELECT hash FROM cut").fetchone()
+            return self.rows(), cut["hash"] if cut else GENESIS
+
+    def verify(self) -> dict:
+        return self._check(*self._chain())
+
+    @staticmethod
+    def _check(rows: list[dict], prev: str) -> dict:
         for r in rows:
             expect = digest(prev, r["run_id"], r["ts"], r["kind"], r["category"], r["control"],
                             json.dumps(r["detail"], sort_keys=True))
@@ -94,11 +124,11 @@ class Audit:
 
     def tamper_demo(self, seq: int) -> dict:
         """Verify an in-memory copy with one record edited: the chain must break at that record."""
-        rows = self.rows()
+        rows, start = self._chain()
         for r in rows:
             if r["seq"] == seq:
                 r["detail"] = {**r["detail"], "edited": True}
-        return self.verify(rows)
+        return self._check(rows, start)
 
     def try_edit(self, seq: int) -> str:
         try:

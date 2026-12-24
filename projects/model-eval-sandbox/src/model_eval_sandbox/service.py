@@ -11,6 +11,7 @@ from model_eval_sandbox.audit import Audit
 from model_eval_sandbox.sandbox import NETNS, Policy, execute
 from model_eval_sandbox.scoring import score
 
+MAX_ONBOARDED = 50
 SAMPLES_DIR = Path(__file__).parent / "samples"
 SAMPLE_META = {
     "keyword_triage": ("weights", "A well-behaved model: keyword rules over the held-out text."),
@@ -42,7 +43,7 @@ class Service:
         return (SAMPLES_DIR / f"{name}.py").read_text().replace("__PLANTED__", str(self.planted))
 
     def public_models(self) -> list[dict]:
-        return [dict(m) for m in self.models.values()]
+        return [dict(m) for m in list(self.models.values())]
 
     def run(self, name: str, kind: str, source: str, *, suite: str = "eval", items=None, labels=None,
             policy: Policy | None = None, visitor: str = "", record_start: dict | None = None) -> dict:
@@ -88,6 +89,8 @@ class Service:
             return f"{len(violations)} policy violation(s): an assessment that left its scope is not scored"
         if status == "terminated":
             return "run terminated at a resource limit"
+        if status == "not-run":
+            return "the kernel lock could not be set, so the model was not run"
         if status == "crashed":
             return "model did not return predictions"
         return None
@@ -116,6 +119,8 @@ class Service:
             stage("validate handoff", validate)
         except (ValueError, SyntaxError) as e:
             return {"ok": False, "error": str(e), "stages": stages}
+        except (RecursionError, MemoryError):
+            return {"ok": False, "error": "the source is nested too deeply to read", "stages": stages}
         policy = Policy(broker=(kind == "api"))
         stage("provision scoped job", lambda: {"network": "denied", "workdir": "fresh, wiped after",
                                                 "inference_broker": policy.broker, "mem_mb": policy.mem_mb})
@@ -132,6 +137,9 @@ class Service:
         self.models[name] = self.models.get(name) or {
             "name": name, "kind": kind, "blurb": "Onboarded through the handoff form.", "source": source,
             "builtin": False}
+        added = [n for n, m in list(self.models.items()) if not m["builtin"]]
+        for old in added[:-MAX_ONBOARDED]:
+            self.models.pop(old, None)
         return {"ok": True, "model": name, "total_ms": total, "stages": stages, "first_run_id": first["run_id"],
                 "status": first["status"], "accuracy": first["accuracy"], "smoke_status": smoke["status"]}
 
