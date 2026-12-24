@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Classic release to YAML cutover</title>
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<main>
+  <header>
+    <div>
+      <h1>Billing API: moving the classic release to YAML</h1>
+      <p>The tasks convert. Approvals, gates, branch filters and queue rules can get left behind.
+      Cut over only when the YAML behaves like the classic release.</p>
+    </div>
+    <button id="reset" class="quiet">Reset sample data</button>
+  </header>
+
+  <section>
+    <h2>Classic release today</h2>
+    <ol id="stages" class="stages"></ol>
+  </section>
+
+  <nav aria-label="Migration steps">
+    <button id="tasks">1. Convert the tasks</button>
+    <button id="controls">2. Add controls to the YAML</button>
+    <button id="checks">3. Set environment checks</button>
+    <button id="cutover" class="primary">4. Cut over</button>
+  </nav>
+
+  <div id="verdict" class="verdict" role="status"></div>
+
+  <section>
+    <h2>Rehearsal: same situation, both pipelines</h2>
+    <div class="scroll">
+      <table>
+        <thead><tr><th>Situation</th><th>Classic release</th><th>Your YAML</th><th>Result</th></tr></thead>
+        <tbody id="rows"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="split">
+    <div>
+      <h2><label for="yaml">azure-pipelines.yml</label></h2>
+      <textarea id="yaml" spellcheck="false" rows="24" wrap="off" placeholder="Press 1. Convert the tasks"></textarea>
+      <button id="rehearse">Rehearse</button>
+    </div>
+    <div>
+      <h2>Environment checks in Azure DevOps</h2>
+      <p class="hint">Set on the environment, not in the file.</p>
+      <div id="environments"></div>
+    </div>
+  </section>
+
+  <footer>Synthetic sample: the release, names and apps are invented. The rehearsal models these rules;
+  it does not connect to Azure DevOps and changes nothing anywhere.</footer>
+</main>
+<script src="/static/app.js"></script>
+</body>
+</html>
