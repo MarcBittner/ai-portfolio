@@ -1,0 +1,8 @@
+<section class="hero hero--media">
+  <img src="{{ hero.image }}" alt="{{ hero.image_alt|default(hero.headline) }}">
+  <h1>{{ hero.headline }}</h1>
+  <p>{{ hero.text }}</p>
+  {% if hero.cta is defined %}
+    <a class="button" href="{{ hero.cta.url }}">{{ hero.cta.label }}</a>
+  {% endif %}
+</section>

@@ -1,0 +1,5 @@
+.git
+vendor
+web/wp
+docs
+tests

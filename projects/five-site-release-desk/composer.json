@@ -1,0 +1,33 @@
+{
+  "name": "demo/five-site-release-desk",
+  "description": "Release checks for five WordPress sites on one Bedrock codebase",
+  "type": "project",
+  "license": "proprietary",
+  "repositories": [
+    { "type": "composer", "url": "https://wpackagist.org", "only": ["wpackagist-plugin/*"] }
+  ],
+  "require": {
+    "php": ">=8.2",
+    "composer/installers": "^2.3",
+    "composer/semver": "^3.4",
+    "oscarotero/env": "^2.1",
+    "roots/bedrock-autoloader": "^1.0",
+    "roots/wordpress": "^6.8",
+    "roots/wp-config": "^1.0",
+    "timber/timber": "^2.3",
+    "wpackagist-plugin/sqlite-database-integration": "2.1.16"
+  },
+  "config": {
+    "allow-plugins": { "composer/installers": true, "roots/wordpress-core-installer": true },
+    "optimize-autoloader": true,
+    "sort-packages": true
+  },
+  "extra": {
+    "installer-paths": {
+      "web/app/mu-plugins/{$name}/": ["type:wordpress-muplugin"],
+      "web/app/plugins/{$name}/": ["type:wordpress-plugin"],
+      "web/app/themes/{$name}/": ["type:wordpress-theme"]
+    },
+    "wordpress-install-dir": "web/wp"
+  }
+}

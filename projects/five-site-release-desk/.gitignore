@@ -1,0 +1,6 @@
+vendor/
+web/wp/
+web/app/plugins/sqlite-database-integration/
+web/app/db.php
+db/
+.env

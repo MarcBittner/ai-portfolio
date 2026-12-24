@@ -1,0 +1,8 @@
+<form class="lead">
+  <h2>{{ form.title }}</h2>
+  {% for field in form.fields %}
+    <label>{{ field.label }}
+      <input name="{{ field.name }}" value="{{ form.sample[field.name]|default('') }}" readonly>
+    </label>
+  {% endfor %}
+</form>

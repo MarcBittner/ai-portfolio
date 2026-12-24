@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  {{ function('wp_head') }}
+  <title>Five-site release desk</title>
+</head>
+<body>
+<main>
+  <h1>Five-site release desk</h1>
+  <p>One Bedrock codebase, five WordPress sites. Test a change on every site before it reaches production: Twig templates, lead forms into the CRM, redirects and the Composer lock. All content is invented.</p>
+
+  <h2>1. Pick a change request</h2>
+  <div class="changes" id="changes"></div>
+
+  <div class="actions">
+    <button id="run" disabled>Test on all five sites</button>
+    <button id="fix" class="secondary" disabled>Apply the fix and test again</button>
+    <button id="release" disabled>Release to production</button>
+  </div>
+
+  <div id="result" hidden>
+    <p class="verdict" id="verdict" role="status"></p>
+    <div class="scroll"><table id="table"></table></div>
+    <p class="mute" id="fixnote"></p>
+
+    <h2>What changes</h2>
+    <div id="diff"></div>
+
+    <h2>Rendered preview</h2>
+    <label>Site <select id="site"></select></label>
+    <iframe id="preview" title="Rendered components" sandbox></iframe>
+  </div>
+
+  <div id="released" hidden>
+    <h2>Release plan</h2>
+    <ol id="steps"></ol>
+    <h2>Page cache to purge</h2>
+    <div class="scroll"><table id="purge"></table></div>
+  </div>
+</main>
+{{ function('wp_footer') }}
+</body>
+</html>
