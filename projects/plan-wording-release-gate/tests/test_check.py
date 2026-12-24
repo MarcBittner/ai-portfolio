@@ -85,9 +85,17 @@ def test_confirming_the_stale_answers_opens_the_gate_again():
     ok = {s["id"]: {"value": s["suggested_value"], "condition": s["suggested_condition"], "basis": s["now_basis"]}
           for s in stale}
     assert run(docs, GOLDEN, BEST, confirmed=ok)["verdict"] == "release"
-    ok["E5"]["value"] = "$90 copay"
+
+
+@pytest.mark.parametrize("value", ["$90 copay", "$12", "20 copay"])
+def test_a_confirmed_answer_that_the_wording_does_not_contain_is_refused(value):
+    docs = [*DOCS, NEW]
+    stale = run(docs, GOLDEN, BEST)["stale"]
+    ok = {s["id"]: {"value": s["suggested_value"], "condition": s["suggested_condition"], "basis": s["now_basis"]}
+          for s in stale}
+    ok["E5"]["value"] = value  # the wording says $120 copay
     r = run(docs, GOLDEN, BEST, confirmed=ok)
-    assert outcomes(r)["E5"] == "wrong" and r["verdict"] == "hold"
+    assert outcomes(r)["E5"] == "stale" and r["verdict"] == "hold" and value in r["stale"][0]["refused"]
 
 
 def test_a_confirmation_does_not_outlive_the_wording_it_was_given_for():
@@ -115,3 +123,39 @@ def test_personal_details_are_masked(raw, clean):
 def test_latest_ignores_the_date_of_service():
     a = ask(DOCS, LF, "PPO", "2025-03-01", "How many PT visits?", Settings(LATEST, "section", "answer"))
     assert "20 visits" in a["quote"]
+
+
+@pytest.mark.parametrize("group,option,question", [
+    (QL, "PPO", "What does an MRI cost out of network?"),
+    (LF, "PPO", "What is the out-of-network copay for a specialist?"),
+    (LF, "HDHP", "What does a non-network specialist visit cost?"),
+])
+def test_an_in_network_price_is_not_quoted_for_care_outside_the_network(group, option, question):
+    assert ask(DOCS, group, option, "2026-09-10", question, BEST)["handed_over"]
+
+
+def test_out_of_network_finds_the_section_that_says_outside_the_network():
+    a = ask(DOCS, QL, "EPO", "2026-09-10", "Does the plan pay out of network?", BEST)
+    assert not a["handed_over"] and "nothing outside the network" in a["answer"]
+
+
+def test_a_question_that_fits_two_rows_goes_to_a_person():
+    a = ask(DOCS, LF, "PPO", "2026-05-12", "What is the deductible?", BEST)
+    assert a["handed_over"] and "one person" in a["reason"] and "family" in a["reason"]
+    assert ask(DOCS, LF, "PPO", "2026-05-12", "What is the family deductible?", BEST)["value"] == "$1,500"
+
+
+def test_a_question_about_a_price_is_not_answered_with_a_visit_limit():
+    a = ask(DOCS, LF, "PPO", "2026-05-12", "What does PT cost?", BEST)
+    assert a["handed_over"] and "price" in a["reason"]
+
+
+def test_a_test_that_expected_silence_becomes_stale_when_an_amendment_speaks():
+    eye = parse("Document: Eye\nGroup: Quarry Lane Schools\nKind: amendment\nOptions: PPO\nEffective: 2026-08-01\n\n"
+                "## 3.9 Eye surgery\nThe plan pays up to $1,000 for LASIK eye surgery.")
+    r = run([*DOCS, eye], GOLDEN, BEST)
+    assert [s["id"] for s in r["stale"]] == ["P10"] and r["misquoted"] == 0
+    s = r["stale"][0]
+    ok = {"P10": {"value": s["suggested_value"], "condition": "", "basis": s["now_basis"]}}
+    r = run([*DOCS, eye], GOLDEN, BEST, confirmed=ok)
+    assert outcomes(r)["P10"] == "right" and r["verdict"] == "release"

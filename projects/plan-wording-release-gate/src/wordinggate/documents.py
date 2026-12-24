@@ -77,6 +77,8 @@ def parse(text: str) -> Document:
     doc = Document(name=meta["Document"][:120], group=meta["Group"][:80], kind=kind,
                    options=[o.strip() for o in meta.get("Options", "").split(",") if o.strip()],
                    adopted=_day(meta["Adopted"], "Adopted") if meta.get("Adopted") else effective, effective=effective)
+    if kind == "plan document" and not doc.options:
+        raise BadDocument('A plan document needs the line "Options: ...", for example "Options: PPO, HDHP".')
     key = heading = ""
     header: list[str] = []
     seen: set[str] = set()

@@ -16,6 +16,9 @@ WORDS_PER_PIECE = 40
 SHOWN = 3
 CUES = re.compile(r"prior authorization|\bonly\b|not cover|except|waived|\bmust\b|without|denied|\bneeds\b", re.I)
 AMOUNT = re.compile(r"\$[\d,]+|\d+%|\d+ (?:\w+ )?(?:visits|days|hours|months)", re.I)
+PRICE_ASKED = re.compile(r"\b(?:costs?|copays?|coinsurance|price)\b", re.I)
+PRICE_GIVEN = re.compile(r"\$\d|\d%|\bnothing\b|not cover", re.I)
+OUTSIDE = re.compile(r"\b(?:out[- ]of[- ]|non[- ]?|outside (?:of )?(?:the |your )?)network\b", re.I)
 GLOSSARY = {"pt": "physical therapy", "ot": "occupational therapy", "er": "emergency room", "individual": "one person",
             "chiropractor": "chiropractic", "oop": "out-of-pocket", "ct": "ct scan", "telemedicine": "telehealth",
             "preauthorization": "prior authorization", "precertification": "prior authorization"}
@@ -73,14 +76,14 @@ def mask(question: str) -> tuple[str, int]:
 
 def tokens(text: str) -> list[str]:
     out = []
-    for w in re.findall(r"[a-z]+(?:-[a-z]+)*|\d[\d,]*", text.lower()):
+    for w in re.findall(r"[a-z]+(?:-[a-z]+)*|\d[\d,]*", OUTSIDE.sub("outside network", text.lower())):
         for t in re.findall(r"[a-z]+|\d[\d,]*", GLOSSARY.get(w, w)):
             out.append(t[:-1] if len(t) > 3 and t.endswith("s") and not t.endswith("ss") else t)
     return out
 
 
 def subject(question: str) -> list[str]:
-    asked = re.sub(r"\[[^\]]*\]", " ", question)
+    asked = OUTSIDE.sub("outside network", re.sub(r"\[[^\]]*\]", " ", question))
     words = []
     for w in re.findall(r"[A-Za-z]+(?:-[A-Za-z]+)*", asked):
         if w.lower() in GLOSSARY:
@@ -180,6 +183,15 @@ def read(found: list[Piece], option: str, options: set[str], terms: list[str], q
     return {"piece": p, "unit": unit, "quote": part, "value": value, "conditions": conditions, "column_known": column_known}
 
 
+def rivals(found: list[Piece], unit: Unit, terms: list[str]) -> list[str]:
+    """Other rows of the found tables whose label fits the question as well as the row that was read."""
+    if not unit.cells:
+        return []
+    shared = set(terms) & set(tokens(unit.label))
+    rows = {u.key: u for p in found for u in p.units if u.cells and u.key != unit.key}
+    return [u.label for u in rows.values() if shared <= set(tokens(u.label))]
+
+
 def ask(docs: Sequence[Document], group: str, option: str, day: str, question: str, s: Settings,
         chat: Callable | None = None, visitor: str = "") -> dict:
     asked, masked = mask(question)
@@ -204,12 +216,18 @@ def ask(docs: Sequence[Document], group: str, option: str, day: str, question: s
         f"{unit.doc.name} starts on {unit.doc.effective}, after the date of service." if unit.doc.effective > day else \
         f"On {day} this wording was replaced by {now.unit.doc.name}." if now.unit else \
         f"This wording is not part of the {option} plan on {day}."
+    others = rivals(found, unit, terms)
+    no_price = PRICE_ASKED.search(asked) and not PRICE_GIVEN.search(" ".join([got["value"], *got["conditions"]]))
     out["checks"] = [
         {"name": "Every subject word of the question is in the passage",
          "problem": f"Not in the passage: {', '.join(absent)}." if absent else ""},
         {"name": "The wording is in force on the date of service", "problem": in_force},
         {"name": "The amount is from the member's plan option",
          "problem": "" if got["column_known"] else "The column headings were cut off, so the first amount was read."},
+        {"name": "The question fits only one row of the table",
+         "problem": f"It also fits: {'; '.join(others)}. The row read was: {unit.label}." if others else ""},
+        {"name": "A question about a price gets a price",
+         "problem": "The question asks for a price, and this wording gives none." if no_price else ""},
         {"name": "The section was not cut in the middle", "problem": "" if whole else "Part of the section is missing."},
     ]
     problems = [c["problem"] for c in out["checks"] if c["problem"]]

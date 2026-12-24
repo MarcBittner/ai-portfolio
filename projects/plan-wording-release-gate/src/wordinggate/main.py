@@ -4,24 +4,28 @@ from __future__ import annotations
 from collections.abc import Sequence
 from datetime import date
 from pathlib import Path
-from typing import Literal
+from typing import Annotated, Literal
 
 from fastapi import FastAPI, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import FileResponse, JSONResponse
-from pydantic import BaseModel, Field
+from pydantic import AfterValidator, BaseModel, Field
 
 from . import model
 from .answer import Settings, ask
-from .check import run
+from .check import run, wording_behind
 from .documents import BadDocument, Document, new_amendment, parse, sample_documents
 from .golden import GOLDEN
-from .wording import governing
 
 app = FastAPI(title="Plan wording release gate")
 PAGE = Path(__file__).parent / "static" / "index.html"
 MAX_ADDED = 10
 MAX_ADDED_CHARS = 100_000
+MAX_BODY = 1_000_000
+
+
+# Half of a cut emoji cannot be sent back as UTF-8.
+Text = Annotated[str, AfterValidator(lambda s: s.encode("utf-8", "replace").decode())]
 
 
 class Build(BaseModel):
@@ -34,33 +38,33 @@ class Build(BaseModel):
 
 
 class Confirmed(BaseModel):
-    value: str = Field(min_length=1, max_length=120)
-    condition: str = Field(default="", max_length=200)
-    basis: str = Field(max_length=300)
+    value: Text = Field(min_length=1, max_length=120)
+    condition: Text = Field(default="", max_length=200)
+    basis: Text = Field(max_length=300)
 
 
 class RunRequest(BaseModel):
     settings: Build = Build()
     compare_to: Build | None = None
-    documents: list[str] = []
+    documents: list[Text] = []
     confirmed: dict[str, Confirmed] = {}
     right_share: int = Field(default=90, ge=0, le=100)
     misquotes: int = Field(default=0, ge=0, le=30)
 
 
 class DocumentRequest(BaseModel):
-    text: str
-    documents: list[str] = []
+    text: Text
+    documents: list[Text] = []
 
 
 class AskRequest(BaseModel):
     settings: Build = Build()
-    documents: list[str] = []
-    group: str
-    option: str
+    documents: list[Text] = []
+    group: Text
+    option: Text
     date: str
-    question: str
-    visitor: str = Field(default="", max_length=64)
+    question: Text
+    visitor: Text = Field(default="", max_length=64)
 
 
 class Refused(ValueError):
@@ -80,6 +84,31 @@ def invalid(_: Request, e: RequestValidationError) -> JSONResponse:
     return JSONResponse({"error": f"{where}: {first['msg']}."}, 422)
 
 
+@app.middleware("http")
+async def limit_body(request: Request, call_next):
+    if request.method == "POST":
+        size = request.headers.get("content-length", "")
+        if not size.isdigit():
+            return JSONResponse({"error": "The request does not state its size."}, 411)
+        if int(size) > MAX_BODY:
+            return JSONResponse({"error": "The text is too large. Send at most 100,000 characters."}, 413)
+    return await call_next(request)
+
+
+def fits(doc: Document, docs: Sequence[Document]) -> None:
+    """Refuse an amendment that a typing error would turn into one that changes nothing."""
+    plans = [d for d in docs if d.group == doc.group and d.kind == "plan document"]
+    if not plans:
+        raise Refused(f'There is no plan document for the group "{doc.group}". Check the name, or add its plan document first.')
+    known = {o for d in plans for o in d.options}
+    if wrong := [o for o in doc.options if o not in known]:
+        raise Refused(f'{doc.group} has no plan option "{wrong[0]}". It has {" and ".join(sorted(known))}.')
+    for u in doc.units:
+        if (missing := set(doc.options or known) - set(u.cells)) and (odd := set(u.cells) - known):
+            raise Refused(f'Section {u.key.split("/")[0]}: the column "{sorted(odd)[0]}" is no plan option, '
+                          f'and {" and ".join(sorted(missing))} has no column.')
+
+
 def library(added: Sequence[str]) -> list[Document]:
     if len(added) > MAX_ADDED or sum(map(len, added)) > MAX_ADDED_CHARS:
         raise Refused(f"At most {MAX_ADDED} added documents with {MAX_ADDED_CHARS:,} characters together.")
@@ -88,6 +117,8 @@ def library(added: Sequence[str]) -> list[Document]:
         doc = parse(text)
         if any(d.name == doc.name for d in docs):
             raise Refused(f'"{doc.name}" is already in the library.')
+        if doc.kind == "amendment":
+            fits(doc, docs)
         docs.append(doc)
     return docs
 
@@ -124,10 +155,7 @@ def check_document(r: DocumentRequest) -> dict:
     before = library(r.documents)
     after = library([*r.documents, r.text])
     doc = after[-1]
-    stale = [t["id"] for t in GOLDEN if not t["silent"] for key in [t["basis"].split(" | ")[1]]
-             if governing(before, t["group"], t["option"], t["date"], key).unit
-             is not governing(after, t["group"], t["option"], t["date"], key).unit
-             and governing(after, t["group"], t["option"], t["date"], key).unit in (None, *doc.units)]
+    stale = [t["id"] for t in GOLDEN if t["group"] == doc.group and wording_behind(before, t) is not wording_behind(after, t)]
     back = (date.fromisoformat(doc.adopted) - date.fromisoformat(doc.effective)).days
     known = {u.key for d in before if d.group == doc.group for u in d.units}
     return {**describe(doc), "stale": stale, "days_back": max(back, 0),

@@ -11,6 +11,7 @@ from .documents import Document, Unit
 class Governing:
     unit: Unit | None
     problem: str = ""
+    deleted_by: Unit | None = None
 
 
 def _applies(doc: Document, option: str) -> bool:
@@ -19,7 +20,11 @@ def _applies(doc: Document, option: str) -> bool:
 
 def _find(doc: Document, key: str, option: str) -> Unit | None:
     # A table row that has no column for the option says nothing about it.
+    # Deleting a whole section ends the rows of its table too.
     unit = doc.by_key.get(key)
+    if unit is None and "/" in key:
+        section = doc.by_key.get(key.split("/")[0])
+        unit = section if section and section.deleted else None
     return unit if unit and (not unit.cells or option in unit.cells) else None
 
 
@@ -52,7 +57,7 @@ def governing(docs: Sequence[Document], group: str, option: str, day: str, key: 
                                    f"(signed {top.doc.adopted}, starts {top.doc.effective}) both change this wording, "
                                    "and the order of signing and starting disagrees.")
     if top.deleted:
-        return Governing(None, f"{top.doc.name} deleted this section from {top.doc.effective}.")
+        return Governing(None, f"{top.doc.name} deleted this section from {top.doc.effective}.", top)
     return Governing(top)
 
 
@@ -72,17 +77,17 @@ def history(docs: Sequence[Document], group: str, option: str, day: str, key: st
     now = governing(docs, group, option, day, key)
     out = []
     for d in sorted((d for d in docs if d.group == group), key=lambda d: (d.effective, d.adopted)):
-        unit = d.by_key.get(key)
+        unit = d.by_key.get(key) or _find(d, key, option)
         if unit is None:
             continue
-        if now.unit is unit:
+        if unit in (now.unit, now.deleted_by):
             state = "in force"
         elif d.effective > day:
             state = "not started"
         elif _find(d, key, option) is None or not _applies(d, option):
             state = "other option"
         else:
-            state = "in conflict" if now.unit is None and now.problem else "replaced"
+            state = "in conflict" if now.problem and not now.deleted_by else "replaced"
         out.append({"doc": d.name, "effective": d.effective, "adopted": d.adopted, "state": state,
                     "text": unit.cells.get(option) or unit.text, "heading": unit.label or unit.heading,
                     "section": key.split("/")[0]})

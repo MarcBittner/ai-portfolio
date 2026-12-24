@@ -69,6 +69,15 @@ def test_deleted_section_has_no_wording():
     assert g.unit is None and "deleted" in g.problem.lower()
 
 
+def test_deleting_a_table_section_ends_its_rows():
+    base = doc("Base", "plan document", "2025-11-01", "2026-01-01", "## 2.1 S\n| Service | PPO | HDHP |\n| MRI | $1 | $2 |")
+    gone = doc("Am", "amendment", "2026-03-01", "2026-04-01", "## 2.1 S\nDeleted.")
+    g = governing([base, gone], "G", "PPO", "2026-05-01", "2.1/mri")
+    assert g.unit is None and "deleted" in g.problem
+    assert [h["state"] for h in history([base, gone], "G", "PPO", "2026-05-01", "2.1/mri")] == ["replaced", "in force"]
+    assert governing([base, gone], "G", "PPO", "2026-03-31", "2.1/mri").unit.cells["PPO"] == "$1"
+
+
 def test_signing_order_against_starting_order_is_a_conflict():
     early_start = visits("Signed last", "amendment", "2026-08-14", "2026-07-01", 20)
     late_start = visits("Signed first", "amendment", "2026-06-20", "2026-08-01", 25)
@@ -120,6 +129,7 @@ def test_each_approved_answer_rests_on_the_wording_in_force(test):
     ("Document: X\nGroup: G\nKind: memo\nEffective: 2026-02-01\n\n## 3.1 T\nText.", "Kind"),
     ("Document: X\nGroup: G\nKind: amendment\nOptions: PPO\nEffective: 2026-02-01\n\n"
      "## 2.1 S\n| Service | PPO |\n| Visit | $1 | $2 |", "columns"),
+    ("Document: X\nGroup: G\nKind: plan document\nEffective: 2026-02-01\n\n## 3.1 T\nText.", "Options"),
 ])
 def test_bad_document_says_what_is_wrong(text, why):
     with pytest.raises(BadDocument, match=why):

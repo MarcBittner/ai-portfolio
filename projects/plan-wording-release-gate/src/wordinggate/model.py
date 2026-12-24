@@ -1,6 +1,7 @@
 """Client for an OpenAI-compatible chat address. The model words an answer. Code decides whether the reader may see it."""
 from __future__ import annotations
 
+import http.client
 import json
 import os
 import re
@@ -9,7 +10,7 @@ import urllib.request
 SYSTEM = ("You word answers for a benefits call desk. Use only the passage. Reply with JSON only: "
           '{"quote": "<one sentence or row copied exactly from the passage>", "answer": "<at most 40 words>"}. '
           "Keep each amount, limit and condition of the passage. Write numbers as digits. Add nothing.")
-NUMBER = re.compile(r"\d[\d,]*(?:\.\d+)?")
+NUMBER = re.compile(r"\$?\d+(?:,\d{3})*(?:\.\d+)?%?")  # with its sign: $20 is not 20%
 SPELLED = re.compile(r"\b(two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|fifteen|twenty|thirty|forty|fifty|"
                      r"sixty|ninety|hundred|thousand|half|unlimited)\b", re.I)
 CONDITIONS = ("prior authorization", "deductible", "waived", "except", "not covered", "does not apply", "only", "nothing")
@@ -39,7 +40,7 @@ def gateway(system: str, prompt: str, visitor: str) -> tuple[str, str]:
         if d.get("x_tier") == "offline":
             raise Unavailable("the gateway has no model")
         return d["choices"][0]["message"]["content"], d.get("x_label") or d.get("model") or "language model"
-    except (OSError, ValueError, KeyError, IndexError, TypeError) as e:
+    except (OSError, http.client.HTTPException, ValueError, KeyError, IndexError, TypeError, AttributeError) as e:
         raise Unavailable(type(e).__name__) from e
 
 
