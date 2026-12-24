@@ -1,49 +1,89 @@
 # AI document review rubric
 
-A reviewer for AI-written engineering documents (design docs, API specs, migration plans, runbooks). It reads a document, applies a rubric for accuracy, completeness and clarity, and returns findings that point at a line and say how to fix it. It then scores itself against human reviewers, so you can see whether a change to the reviewer made it better or worse.
+[![Live demo](https://img.shields.io/badge/live-demo-2ea44f)](https://ai-document-review-rubric.demo.tanglement.ai)
+[![projects CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![License: Proprietary](https://img.shields.io/badge/license-proprietary-red.svg)](https://github.com/MarcBittner/ai-portfolio/blob/main/LICENSE)
+[![Python](https://img.shields.io/badge/Python-3.11+-3776AB?logo=python&logoColor=white)](https://www.python.org/)
+[![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
+[![SQLite](https://img.shields.io/badge/SQLite-003B57?logo=sqlite&logoColor=white)](https://www.sqlite.org/)
 
-**Live:** https://ai-document-review-rubric.demo.tanglement.ai (synthetic documents, nothing real).
+Engineering documents written with AI help can look finished and still be wrong. This app
+reviews design docs, API specs, migration plans and runbooks, points at lines to fix, and
+measures how good the reviewer itself is.
 
-![The eval page](docs/screenshot.png)
+**Live demo: [ai-document-review-rubric.demo.tanglement.ai](https://ai-document-review-rubric.demo.tanglement.ai)**
 
-## Try it in three minutes
+The documents and their labels are invented.
 
-1. **Review a document.** The page opens on a migration plan that says "three phases" but lists four. The findings are on the right, the human label next to them. Click *Write feedback* to have a model phrase the result.
-2. **Run eval.** Scores per document type, with the confusion counts, latency and token cost.
-3. **Failure clusters.** The documents the reviewer got wrong, grouped by defect type. *Add as test case* writes a new labelled document into the database.
-4. **Gate.** Switch the reviewer (top right) to `rubric-v3-fast`. The gate blocks it and names the two document types that lost defect recall.
+![A migration plan with the reviewer's findings beside the label](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/ai-document-review-rubric/docs/main.webp)
 
-You can also paste your own document under *Try your own*.
+## Try it
 
-## Why it is built this way
+1. Open the page. A migration plan says five phases but lists four. The finding is on the right, beside the label. Press **Write feedback** to have a model phrase it.
+2. Open the **Eval run** tab and press its run button for scores by document type and the confusion counts.
+3. Open **Failure clusters** to see what the reviewer got wrong, grouped by defect. **Add as test case** writes a new labelled document of that kind.
+4. Set the reviewer at the top right to rubric-v3-fast and open **Gate**. It is blocked and names the document types that lost recall.
+5. Open **Try your own**, choose the document type, paste a document and press **Review**.
 
-- **Code finds the problems, the model writes them up.** Counts that do not add up, a rollback section that is missing, an endpoint listed twice with different status codes: these are checked by plain code, the same answer every time. The model only phrases the feedback, and its answer is thrown away if it cites a finding that does not exist.
-- **The page says who answered.** If the free model, the small CPU model or the offline text answered, the page shows which. When the model answer is rejected, the templated text is shown with the reason.
-- **The reviewer is measured.** 60 synthetic documents carry human labels. The eval reports defect recall and precision per document type and agreement with the human verdict (Cohen's kappa).
-- **The gate is honest about its own baseline.** `rubric-v1` is the baseline and itself falls below the agreement bar, which is why `rubric-v2` exists. Some false claims are deliberately not in the lexicon; they show up as missed defects.
+## Screens
+
+| Screen | What it does |
+|---|---|
+| Review a document | The text, the reviewer's findings and scores, and the label |
+| Eval run | Accuracy, recall, precision and agreement for the chosen reviewer |
+| Failure clusters | Misses and false alarms grouped by defect |
+| Gate | Pass or block against the baseline reviewer, with recent runs |
+| Try your own | The same checks on pasted text |
+
+## How the AI is kept honest
+
+- **Code finds the problems, the model writes them up.** The checks are plain rules such as a count that does not match its list or a missing rollback section. A model only phrases feedback when asked, from the first five findings.
+- **The model's citations are checked.** Only ids written like [F1], one per bracket, are read. The answer is replaced by templated text if none is found, or one found does not exist. What it says about a cited finding is not checked.
+- **The reviewer is scored against labels.** There are 60 documents. Their labels come from the generator that planted the defects, standing in for human reviewers, so the scores show how well rules match planted problems.
+- **A weaker reviewer is blocked.** The gate fails if defect recall for a document type drops more than 0.05 below the baseline, or agreement (Cohen's kappa) is under 0.60. The baseline itself is under that bar.
+- **The false-claim check is a short list.** It knows six phrases. Other false statements pass.
+
+![The gate blocking the faster reviewer](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/ai-document-review-rubric/docs/after.webp)
+
+## Architecture
+
+```mermaid
+flowchart LR
+  D[Document] --> C[Rule checks]
+  C --> F[Findings and scores]
+  F -->|on request| M[Model gateway]
+  M --> V[Citation check]
+  L[Labelled documents] --> E[Eval]
+  C --> E
+  E --> G[Gate]
+  E --> S[(SQLite run history)]
+```
+
+## Stack
+
+| Layer | Choice |
+|---|---|
+| App | Python 3.11 or later, FastAPI, Pydantic, Uvicorn |
+| Page | One static HTML file with its own script |
+| Data | JSON files and SQLite |
+| AI | Optional chat completions gateway for wording |
+| Tests | pytest and ruff |
 
 ## Run it
 
-```bash
-cd projects/ai-document-review-rubric
-pip install -e ".[dev]"
-PYTHONPATH=src uvicorn docreview.api:app --port 8080     # UI at http://127.0.0.1:8080
-docreview eval --candidate rubric-v2                      # exits 0: gate passes
-docreview eval --candidate rubric-v3-fast                 # exits 1: gate blocks, slices named
-pytest -q
-```
+Needs Python 3.11 or later. Set `LLM_GATEWAY_URL` for model wording.
 
-Set `LLM_GATEWAY_URL` to turn on the model-written feedback; without it the templated feedback is used.
+```bash
+python3 -m venv .venv
+.venv/bin/pip install -e '.[dev]'
+.venv/bin/pytest -q
+.venv/bin/docreview eval --candidate rubric-v2   # exit 0, gate passes
+.venv/bin/uvicorn docreview.api:app --port 8080
+```
 
 ## Technical details
 
-- **Stack:** Python 3.11, FastAPI, stdlib sqlite3, one static HTML page. No model in the scoring path.
-- **Corpus:** `src/docreview/data.py` renders 60 documents (15 per type) from templates with seeded defects; the labels are the injected defect types. `cases.json` is the frozen output and a test checks it equals the generator.
-- **Checks** (`checks.py`): count and duration consistency, dangling references, endpoint list versus endpoint sections, status-code sanity, repeated p99 figures, required sections, vague-phrase density, run-on sentences, and a lexicon of known false claims.
-- **Reviewers** (`candidates.py`): `rubric-v1` baseline; `rubric-v2` adds the lexicon and a looser vagueness threshold; `rubric-v3-fast` turns off cross-reference and completeness checks on plans and runbooks (the planted regression).
-- **Metrics** (`evaluate.py`): per document type verdict accuracy, defect recall and precision (by defect type), kappa, confusion counts; timings are kept out of the compared report. `reports.json` holds the frozen result for each reviewer; tests require an exact match.
-- **Gate** (`gate.py`): a slice may not lose more than 0.05 recall against the baseline; kappa against human verdicts must be at least 0.60.
-- **Registry** (`store.py`): SQLite at `DB_PATH` (default `/tmp/docreview.db`) keeps run history and test cases added from clusters; the container root is read-only and the database is rebuilt on start.
-- **Feedback** (`llm.py`): OpenAI-style call to the shared gateway, `x-visitor-id` forwarded, 90 output tokens. The answer must cite `[F<n>]` ids that exist in the findings.
-- **Limits:** the documents are synthetic and short; the rubric is rule-based, so a false claim outside the lexicon is missed by design.
-- **Deploy:** `Dockerfile` (non-root, `$PORT`, `GET /health`), `oracle.conf` 256 MB / 0.5 CPU.
+- **Reviewers:** `rubric-v1` is the baseline, `rubric-v2` adds the claim list and tolerates more vague wording, and `rubric-v3-fast` skips count, downtime, reference and missing-section checks on plans and runbooks.
+- **Checks:** counts, downtime totals, references, endpoint lists, status codes, repeated p99 figures, required headings, vague phrases, long sentences and the claim list.
+- **History:** runs and added cases from the page go to a SQLite file, set by `DB_PATH`, and are shared by everyone using the same server.
+- **Limits:** the documents are short and templated. A gateway reply with an unexpected shape may cause a server error.

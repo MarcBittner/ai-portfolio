@@ -1,34 +1,78 @@
-# ai-bootcamp-sprint-desk
+# Sprint desk for an AI engineering bootcamp
 
-Running a four-month AI-engineering program for working developers means three jobs every sprint. Before it starts, each lesson has to fit a 90-minute class and its code has to run on today's models and libraries. During it, the instructor runs live code demos. Afterwards, the sprint projects of several four- or five-person teams have to be graded, and the people falling behind found early. This desk does all three on invented content.
+[![projects CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![License: Proprietary](https://img.shields.io/badge/license-proprietary-red.svg)](https://github.com/MarcBittner/ai-portfolio/blob/main/LICENSE)
+[![Python](https://img.shields.io/badge/Python-3.11+-3776AB?logo=python&logoColor=white)](https://www.python.org/)
+[![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
 
-**Live:** see the link in the repository's project list.
+Teaching working developers in sprints means checking each lesson before class, running a code
+demo and grading team projects. This app does all three, and shows who is falling behind.
 
-## Try this (about three minutes)
+This project has no public live demo; run it locally with the commands below. All programs,
+teams and work shown are invented.
 
-1. **Sprint review.** The "RAGs, Agents & Workflows" sprint shows each lesson's minutes against the 90-minute limit. The agents lesson is 115 minutes, and its code uses a removed OpenAI call, a retired model and a legacy LangChain chain. Press **Apply fixes**: the old lines are replaced and the lesson turns ready. The over-long lesson stays flagged, because trimming a lesson is the instructor's decision.
-2. **Live demo.** Press **Run demo**. A small BM25 search ranks six notes for the question and reports mean reciprocal rank (MRR) on a five-question set. Change the question and run again.
-3. **Teams.** Three teams of four or five fellows have submitted the sprint project: write `tokenize` and `score` so a search ranks documents well. Each submission runs in a separate Python process with a 3-second limit against five checks, and a rubric judge reads the write-up. One fellow has not submitted, one has an infinite loop, one forgot to lowercase.
-4. **Help someone catch up.** Open the fellow with no submission, paste a working `tokenize` and `score` (copy from a fellow who passes), add a write-up that names MRR, a baseline and a limitation, and press **Submit and regrade**. The team's "behind" count drops.
+![The sprint desk with lessons and teams](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/ai-bootcamp-sprint-desk/docs/main.webp)
 
-## What it shows
+## Try it
 
-- **Preparing lessons** with a time budget and a check that code still runs on current APIs, with the fix proposed next to each finding.
-- **Live code demos** that are real: retrieval, ranking and an evaluation metric, not a slide.
-- **Grading that scales to a cohort.** Unit-style checks plus a judge with a written rubric, so a fellow sees which check failed and why.
-- **Finding people who fall behind** from results rather than from who asks.
+1. Look at the first section. Each lesson shows its minutes against the 90-minute limit, and the old lines of code with their replacements. On the agents lesson press its fix button: the lines are replaced, and the lesson stays over time.
+2. Press **Run demo**. A small search ranks notes for the question and shows the mean reciprocal rank on five test questions.
+3. In the third section, find the fellow with no submission and press **Open**.
+4. Paste a `tokenize` and `score` function, write a note that names the metric, a baseline and a limitation, then press **Submit and regrade**. With passing work, the team's behind count drops.
 
-## Run it locally
+## What it does
+
+| Part | What it does |
+|---|---|
+| Prepare the sprint | Lesson length and outdated lines of code, with a fix button |
+| Live lecture | A working BM25 search with an evaluation score |
+| Capstone teams | Test results, rubric scores and statuses |
+
+## Why it is built this way
+
+- **A lesson is ready by two plain rules.** Its segments must add up to 90 minutes or less, and its code must contain none of six listed outdated strings. Other outdated code passes, and the fixed lines are not run.
+- **A fix changes text only.** The button swaps each listed string for its replacement. Lesson length is left to the instructor.
+- **Submitted code runs as a separate process.** The grader stops that Python process after 3 seconds; processes the code starts itself keep running. It runs five checks. This is not a sandbox: the code can do what the server's user can.
+- **The write-up judge is a keyword rubric.** It looks for words for the metric, a baseline and a limitation. No model is called, so a note can pass by naming the words.
+- **Behind is a fixed rule for readable results.** No submission, a run that times out or reports an error, fewer than four checks passed, or a rubric score under two. The grader trusts what the process prints, so submitted code can forge a result, or print something that breaks the team list.
+
+![A regraded submission and the team tables](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/ai-bootcamp-sprint-desk/docs/after.webp)
+
+## Architecture
+
+```mermaid
+flowchart LR
+  B[Browser page] --> A[FastAPI app]
+  A --> R[Lesson rules]
+  A --> D[BM25 demo]
+  A --> G[Grader]
+  G --> P[Separate Python process]
+  G --> J[Keyword rubric]
+```
+
+## Stack
+
+| Layer | Choice |
+|---|---|
+| App | Python 3.11 or later, FastAPI, Pydantic, Uvicorn |
+| Page | One HTML file with its own script |
+| Data | In memory, no database and no model |
+| Tests | pytest and ruff |
+
+## Run it
+
+Needs Python 3.11 or later.
 
 ```bash
-cd projects/ai-bootcamp-sprint-desk
-pip install -e ".[dev]"
-ruff check src tests && pytest -q
-PYTHONPATH=src uvicorn sprint_desk.api:app --port 8080
+python3 -m venv .venv
+.venv/bin/pip install -e '.[dev]'
+.venv/bin/pytest -q
+.venv/bin/uvicorn sprint_desk.api:app --port 8080
 ```
 
 ## Technical details
 
-- FastAPI, Pydantic, pytest and ruff; no database and no model calls. State lives in memory and resets on restart.
-- `review.py` holds the minute budget and the drift rules (pattern, reason, replacement). `demo.py` is BM25 with k1 1.5 and b 0.75, and MRR. `grader.py` runs each submission with `python -I` in a subprocess and a timeout, and applies a keyword rubric. The rubric judge is a stand-in for an LLM judge; the rubric shape (criterion, met, score) is the same.
-- Submissions run on the server as untrusted code in a subprocess with a timeout only. Do not host this with real learners' code without a container sandbox.
+- **Demo:** BM25 with k1 1.5 and b 0.75 over six short notes. The score shown is for the fixed five questions, so changing your question does not change it.
+- **Checks:** lowercasing, punctuation, a numeric score, a matching document scoring above an unrelated one, and a mean reciprocal rank of at least 0.8.
+- **State:** lesson fixes and submissions are shared by everyone using the same server and reset on restart.
+- **Safety:** there is no sign-in. Anyone who can reach the server can run Python on it, so keep it on your own machine or add a real sandbox.
