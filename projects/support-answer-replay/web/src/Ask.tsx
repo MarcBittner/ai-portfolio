@@ -40,7 +40,7 @@ export function Ask({ overview: o, form, setForm, exchange: x, send, busy }: {
         </form>
       </section>
 
-      <section className="card" aria-live="polite">
+      <section className="card" id="reply" aria-live="polite">
         {!r && <p className="muted">The reply appears here.</p>}
         {r && (
           <>

@@ -189,7 +189,8 @@ class Service:
             after = flows.advance(self.repairs, rid, Command(resume=decision))
             if decision == "approve" and after["status"] != "approved":
                 raise Refusal(after["message"])
-            return self.repair(rid)
+            # Another process may write to the same flow after this one, so the result comes from this run.
+            return {**self.repair(rid), **{k: after.get(k) for k in ("status", "message", "version")}}
 
     def ask(self, question: str, build: str, facts: dict[str, str] | None = None,
             conversation: str | None = None) -> serve.Reply:

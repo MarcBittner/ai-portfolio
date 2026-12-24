@@ -6,6 +6,7 @@ from concurrent.futures import ThreadPoolExecutor
 import pytest
 from fastapi.testclient import TestClient
 
+from answer_replay import flows
 from answer_replay.api import create_app
 from answer_replay.service import Service
 from answer_replay.store import Refusal
@@ -80,6 +81,19 @@ def test_a_waiting_repair_survives_a_new_process(service, tmp_path):
     done = subprocess.run([sys.executable, "-c", script, str(tmp_path), rid], check=False, capture_output=True,
                           text=True, env={"PYTHONPATH": ":".join(sys.path)}, timeout=60)
     assert done.stdout.split() == [rid, "approved"], done.stderr
+
+
+def test_the_reply_is_about_this_approval_even_if_a_late_one_writes_last(service, monkeypatch):
+    rid = service.draft("A-24")["id"]
+    advance = flows.advance
+
+    def then_a_late_one(graph, thread, value):
+        after = advance(graph, thread, value)
+        graph.update_state(flows.place(thread), {"status": "closed", "message": "This repair was already decided."})
+        return after
+    monkeypatch.setattr(flows, "advance", then_a_late_one)
+    r = service.decide(rid, "approve")
+    assert (r["status"], r["version"], r["message"]) == ("approved", 2, "Published as version 2.")
 
 
 @pytest.mark.parametrize("processes", [1, 2])

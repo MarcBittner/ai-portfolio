@@ -43,10 +43,14 @@ export function App() {
     try { await work(); return true; } catch (e) { setError((e as Error).message); return false; } finally { setBusy(false); }
   };
 
+  /** On a phone the result is below what was pressed. */
+  const bring = (find: () => Element | null) => {
+    if (matchMedia("(max-width: 820px)").matches) setTimeout(() => find()?.scrollIntoView(), 50);
+  };
   const open = async (id: string, build: string, show = true) => {
     const d = await get<Detail>(`/api/builds/${build}/answers/${id}`);
     setDetail(d); setRepair(d.repair); setRefusal(""); setShowShorter(false); setPhoneOpen(show);
-    if (show && matchMedia("(max-width: 820px)").matches) setTimeout(() => panel.current?.scrollIntoView(), 50);
+    if (show) bring(() => panel.current);
     return d;
   };
   const replay = async (build: string, first?: string) => {
@@ -81,6 +85,7 @@ export function App() {
   const ask = async (f: AskForm, conversation?: string) => {
     setTab("ask"); setForm({ ...f, facts: conversation ? form.facts : f.facts });
     setExchange(await call<Exchange>("/api/ask", { ...f, conversation_id: conversation }));
+    bring(() => document.getElementById("reply"));
     await refresh();
   };
   const reset = async () => {
