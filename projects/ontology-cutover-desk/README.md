@@ -1,6 +1,6 @@
 # Ontology cutover desk: move an equipment tracker onto one object model
 
-[![Live demo](https://img.shields.io/badge/live-demo-2ea44f)](https://ontology-cutover-demo.tanglement.dev)
+[![Live demo](https://img.shields.io/badge/live-demo-2ea44f)](https://ontology-cutover-desk-demo.tanglement.dev)
 [![projects CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
 [![License: Proprietary](https://img.shields.io/badge/license-proprietary-red.svg)](https://github.com/MarcBittner/ai-portfolio/blob/main/LICENSE)
 [![Python](https://img.shields.io/badge/Python-3.11-3776AB?logo=python&logoColor=white)](https://www.python.org/)
@@ -12,7 +12,7 @@ A military company tracks its equipment in a spreadsheet, and the rules live ins
 formulas. This app moves that data onto a shared object model, runs old and new side by
 side, and holds the switch until the differences are explained.
 
-**Live demo: [ontology-cutover-demo.tanglement.dev](https://ontology-cutover-demo.tanglement.dev)**
+**Live demo: [ontology-cutover-desk-demo.tanglement.dev](https://ontology-cutover-desk-demo.tanglement.dev)**
 
 All people, units, serial numbers and records are invented. The design follows the shapes
 of a Foundry build (datasets, transforms, ontology objects, actions). It is plain
