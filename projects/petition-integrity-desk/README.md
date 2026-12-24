@@ -85,9 +85,9 @@ Then open http://localhost:8080.
 ## Technical details
 
 - **Order of checks:** request limit, age on 7 November 2028, citizenship, state, duplicate, takeover, outage, identity score, typing speed, disposable email, shared device.
-- **Identity check:** simulated. Signatures typed in the page get a fixed good score, and launch night brings its own scores.
+- **Identity check:** simulated. Signatures typed in the page get a fixed good score and share one made-up network address. Launch night brings its own.
 - **Privacy:** names, birth dates, street addresses and emails are not stored or put in the ledger. Fingerprints, device codes and network addresses stay in memory until you press **Start over**, your desk is dropped or the server restarts.
 - **Visitors:** a cookie gives each visitor a separate desk. The server keeps the 200 most recent, and one desk holds up to 1,500 entries. A restart clears them.
-- **Reviews:** a decision adds an entry and leaves the old one as it was. A person whose held signature is refused cannot sign again.
+- **Reviews:** a decision adds an entry and leaves the old one as it was. After a refused review that person cannot sign again, except in the takeover case.
 - **Tests:** they cover duplicates, eligibility, the attack signals, takeover, the outage, the flood, a changed record, stored details and separate visitors.
 - **Not included:** a real identity service, sign-in for reviewers, a database and publishing the latest hash elsewhere.

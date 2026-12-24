@@ -9,7 +9,7 @@ Each line quotes the README, names the code behind it, and says what was run aga
 - "**A suspected takeover does not use up the real person's signature.** The owner can still sign. If a reviewer then approves the held one too, that person counts twice." | src/desk/engine.py:123 | Held a takeover, signed as the owner: counted. Approved the held one: the total rose again for the same person.
 - "Of 499 attempts, 123 count, 76 wait for a person and 300 are refused." | src/desk/engine.py:219 | Pressed the button on a fresh desk: 499, 123, 76 and 300.
 - "Up to eight held signatures to approve or refuse" | src/desk/engine.py:186 | Counted eight rows after launch night with 76 held.
-- "A person whose held signature is refused cannot sign again." | src/desk/engine.py:124 | Refused a held signature, signed again: "This person has already signed".
+- "After a refused review that person cannot sign again, except in the takeover case." | src/desk/engine.py:124 | Refused a held signature, signed again: "This person has already signed".
 - "**Privacy:** names, birth dates, street addresses and emails are not stored or put in the ledger. Fingerprints, device codes and network addresses stay in memory until you press **Start over**, your desk is dropped or the server restarts." | src/desk/engine.py:119 | Read sign(): the signer object is not kept. test_ledger_holds_no_personal_details passes. `devices` and `windows` hold device codes and addresses.
 
 ## Not run

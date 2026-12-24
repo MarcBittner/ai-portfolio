@@ -37,7 +37,7 @@ The services, traffic, logs and the incident are all invented.
 ## Why it is built this way
 
 - **An alert needs a long and a short window to agree.** A three-minute spike of 5% errors does not wake anyone. The price is time: at 5% errors the alert comes after 18 minutes, and at a total outage after one.
-- **The release answer comes from the error budget.** A firing alert or a spent budget gives "HOLD", and under a quarter left gives "CAUTION". Nobody has to argue the case. The limits are the same for all five services and are set in code.
+- **The release answer comes from the error budget.** A firing alert or a spent budget gives "HOLD", and under a quarter left gives "CAUTION". The limits are the same for all five services and are set in code.
 - **The alert file and the screen share one table.** The Prometheus rules in `deploy/slo-rules.yaml` are generated from the table the desk evaluates, and a test fails if they differ. The file has not been loaded into a running Prometheus.
 - **Your run is your own.** The page sends the actions you took with each request, and the server stores none. Two visitors do not change each other's run, but a reload starts yours again.
 

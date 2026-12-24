@@ -40,7 +40,7 @@ The floor, the people, the customers and the numbers are all invented.
 
 - **Rules decide, and no language model is involved.** The agent projects the next four intervals from live volume, forecast and staff, so the same input gives the same answer. The forecast is a fixed curve and does not learn.
 - **Old or odd numbers stop it.** It does not act for a queue whose feed is two intervals late, or on one sudden jump until it repeats. The guard covers the queue in need. A silent queue can still lend an agent, judged on its forecast.
-- **The customer's rules bind the agent.** It takes no one off phones if fewer than three would stay, offers extra time twice a day at most, and leaves a moved person alone for two hours. Sickness can still push phones below three.
+- **The customer's rules bind the agent.** It takes no one off phones if fewer than three would stay, grants extra time twice a day at most, and leaves a moved person alone for two hours. Sickness can still push phones below three.
 - **Spending needs a person.** Moves may run on their own if the lending queue stays under half its waiting target. Extra time has no automatic setting, in the page or in the API. There is no sign-in, so whoever has the page open is that person.
 
 ![The audit trail after the agent moved someone on its own](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/support-floor-copilot/docs/after.webp)
@@ -85,7 +85,7 @@ Then open http://localhost:8080.
 
 - **Time:** a shift runs in intervals of 15 minutes from 08:00. For each request the server replays it from the start with your answers, and stores none of them.
 - **Reload:** your answers live in the page, so a reload loses them.
-- **No answer:** a request you leave open expires at the next interval and is logged.
+- **No answer:** a request you leave open expires at the next interval. The first one is logged, and repeats right after it are not.
 - **Targets:** 4 minutes for chat, 30 for email and 2 for phone.
 - **Automatic moves:** at most two at a time for one queue. If the lending queue would get too busy, the agent asks instead.
 - **Results in the demo:** over a full shift on automatic, with extra time left unanswered, the minutes above target fall from 400 to 96 in the chat surge. The situations were written for this demo, so this says little about a real floor.
