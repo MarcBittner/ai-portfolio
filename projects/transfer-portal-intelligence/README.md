@@ -1,93 +1,39 @@
 # Transfer Portal Intelligence
 
-[![Live demo](https://img.shields.io/badge/live-demo-2ea44f)](https://transfer-portal-intelligence-demo.tanglement.dev)
-[![projects CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
-[![License: Proprietary](https://img.shields.io/badge/license-proprietary-red.svg)](https://github.com/MarcBittner/ai-portfolio/blob/main/LICENSE)
-[![TypeScript](https://img.shields.io/badge/TypeScript-3178C6?logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
-[![Next.js 15](https://img.shields.io/badge/Next.js-15-black?logo=nextdotjs&logoColor=white)](https://nextjs.org/)
-[![Supabase](https://img.shields.io/badge/Supabase-3FCF8E?logo=supabase&logoColor=white)](https://supabase.com/)
-[![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-06B6D4?logo=tailwindcss&logoColor=white)](https://tailwindcss.com/)
-![Claude Opus 5.5](https://img.shields.io/badge/Claude-Opus_5.5-D97757)
+[![CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
 
-College coaches have days to find and check replacements when players transfer. This app
-tracks who enters the transfer portal, answers questions about them in plain English, and
-works out where each player landed.
+Live: https://transfer-portal-intelligence-demo.tanglement.dev
 
-**Live demo: [transfer-portal-intelligence-demo.tanglement.dev](https://transfer-portal-intelligence-demo.tanglement.dev)**
+![main screen](docs/screenshot.png)
 
-All athletes, schools, conferences and agencies are invented.
-
-![Ask AI answering a question about offensive linemen](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/transfer-portal-intelligence/docs/ask.png)
+When players leave a college team, the coach has days to find replacements. This app shows who is available, answers questions about them in plain English, and works out which school each player joined. All athletes, schools, conferences and agencies are invented.
 
 ## Try it
 
-1. On **Search**, ask `best available left tackle over 300 pounds`. The answer names players, gives a reason for each, and says what the data cannot tell you.
-2. Press **Advance one day**. New entries, commitments and roster listings arrive, and every screen updates.
-3. Open **Destinations review** and press **Ask AI** on a case. It suggests a match and says what to check first. You approve or reject it.
-4. Save a search as a **smart list**, advance another day, and see who joined or left it.
+1. On **Search**, press the question **best available left tackle over 300 pounds**. The filters appear, including "300 lb or more", and every player listed weighs at least that. When the AI model is available, it also names the best fits.
+2. Press a player's name. **Where each field came from** lists every source, and the value shown is the one the printed rule picks.
+3. Press **Advance one day** at the top. The date moves to day 2 and new entries and roster listings arrive.
+4. Open **Destinations review** and find **M. Raslow**. Two brothers fit. The class and the height match only one of them. Press **Approve Malik Raslow** and precision drops below 100%. Press **Undo**, then **Approve Marcus Raslow**, and it is 100% again.
+5. Press **Reset sample data** to start over.
 
-## Screens
+## Why it is built this way
 
-| Screen | What it does |
-|---|---|
-| Search | Filters, or a question in plain English |
-| Smart lists | Saved searches that update themselves and show who joined and left |
-| Team pages | Departures, arrivals and open roster spots for each program |
-| Athlete profiles | Each field with its source, and a flag where they differ |
-| Activity feed | Entries, commitments, withdrawals and agent changes, for everyone or just who you follow |
-| Destinations review | Unclear roster matches, decided by a person |
-| Insights | Entry volume, commitment rate and time to commit |
-| Data pipeline | Each feed's freshness, and the rows rejected with the reason |
-
-## How the AI is kept honest
-
-- **Search answers come from the matching rows.** Claude sets the filters, then reads the players who matched. A player who was not in those rows cannot appear in the list, and a reason with a number that is not in that player's row is replaced with the row's own facts.
-- **Clear matches never need AI.** Rules link the obvious ones. AI only suggests on the unclear ones, and a person decides.
-- **Evidence is checked.** A field cited for a match is removed if the records do not agree on it.
-- **Accuracy is on the page.** The review screen shows precision and recall against a hidden answer key that visitors cannot read.
-- **It still works without AI.** If no model answers, a rule-based parser and comparison take over, and the page says so.
-
-![A suggested match, with what to check first](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/transfer-portal-intelligence/docs/review.png)
-
-## Architecture
-
-```mermaid
-flowchart LR
-  B[Browser] --> N[Next.js app]
-  N -->|supabase-js| S[Supabase API and Auth]
-  S --> D[(Postgres with row-level security)]
-  N -->|structured output| C[Claude Opus 5.5]
-  F[Portal, JUCO, high school and roster feeds] --> V[Row checks] --> D
-```
-
-## Stack
-
-| Layer | Choice |
-|---|---|
-| App | TypeScript, Next.js 15 (App Router), React 19, Tailwind CSS |
-| Data | Supabase: Postgres, Auth and row-level security |
-| AI | Claude Opus 5.5 through the Anthropic TypeScript SDK, with structured outputs |
-| Tests | Jest, a direct API check of visitor isolation, and a Playwright walk of the screens |
-
-Supabase is self-hosted here from its open-source images.
-
-## Run it
-
-Needs Node 22 and a Supabase project with anonymous sign-ins on and the files in `supabase/migrations` applied in order.
-
-```bash
-export SUPABASE_URL=...  SUPABASE_ANON_KEY=...  SUPABASE_SERVICE_KEY=...
-export ANTHROPIC_API_KEY=...   # optional
-npm install
-npm run dev
-npm test
-```
+- **Rules link the clear cases and a person decides the rest.** A wrong link puts a player on the wrong team, so the rules only act when the previous school and the first name agree (an initial is not enough) and no other player comes close.
+- **The review can go wrong.** Some listings fit two brothers, and some belong to a newcomer who only shares a name. Approving without reading lowers the score, so the score means something.
+- **One rule picks every value.** The database applies it, so search, profiles and team pages show the same height, weight and position.
+- **The AI cannot add a player.** A suggested player who is not in the matching rows is dropped. A reason with a number that is not in that player's row is replaced with the row's own facts. The summary sentence above the list is not checked this way.
 
 ## Technical details
 
-- **Privacy:** each visitor is an anonymous Supabase user. Lists, notes, follows, decisions and the current day belong to that user through row-level security. Shared tables are read-only, and the answer key has no visitor policy. `supabase/tests/isolation.mjs` tests this with direct API calls.
-- **Queries:** simple reads and writes go through `supabase-js`. Larger ones are SQL functions that run with the caller's permissions. The accuracy score is the exception: it can read the answer key, and returns only totals.
-- **Service key:** used only by the server for the first data load and cleanup, never in the browser bundle.
-- **AI limits:** calls are capped per visitor per hour and in total per day (`ASK_DAY_CAP`). A second model endpoint can be set with `LLM_GATEWAY_URL`.
-- **Data:** generated from a fixed seed, so every install starts with the same athletes. Visitor sessions are removed after 6 hours.
-- **Limits:** eligibility and the calendar are simplified. This is not an NCAA compliance tool.
+- **Stack:** TypeScript, Next.js 15, React 19, Tailwind CSS, Supabase (Postgres, Auth and row-level security) and Claude Opus 5.5 through the Anthropic SDK.
+- **How it is put together:** one app container in front of a Supabase project. Larger queries are SQL functions in `supabase/migrations`. The app fills the database at the first start, and again when the generated data has changed. The AI summary is shown while it is being written.
+- **Visitors:** each one is an anonymous Supabase user. Row-level security keeps their lists, notes, follows, decisions and current day apart. At most 200 are kept, and each is removed after 6 idle hours.
+- **Without AI:** a rule-based parser sets the filters and a rule-based comparison makes the review suggestions. The page says so. AI calls are capped per visitor and per day.
+- **Tests:** Jest covers the matching rules, the source rule, the filters, the row checks, the AI checks and a broken AI reply. The SQL functions run against a real Postgres inside the tests. `supabase/tests/isolation.mjs` checks visitor isolation against a running Supabase and is not part of CI.
+- **Not included:** real athlete data, sign-in accounts, and compliance advice. Eligibility and the calendar are simplified.
+
+Run it with a Supabase project that has anonymous sign-ins on and the files in `supabase/migrations` applied in order. Set `SUPABASE_URL`, `SUPABASE_ANON_KEY` and `SUPABASE_SERVICE_KEY` first. `ANTHROPIC_API_KEY` is optional.
+
+```bash
+docker build -t transfer-portal-intelligence . && docker run -p 8080:8080 -e SUPABASE_URL -e SUPABASE_ANON_KEY -e SUPABASE_SERVICE_KEY -e ANTHROPIC_API_KEY transfer-portal-intelligence
+```

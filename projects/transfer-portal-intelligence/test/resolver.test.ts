@@ -73,8 +73,31 @@ describe("generated world", () => {
     expect(reviewable.length).toBeGreaterThan(5);
   });
 
+  it("has cases a person can get wrong: two likely brothers, and a newcomer who only shares a name", () => {
+    const review = new Map(w.reviews.map((r) => [r.record_id, r]));
+    const of = (k: string) => w.truth.filter((t) => t.trap === k);
+    expect(of("brother_initial").length + of("newcomer").length).toBeGreaterThanOrEqual(6);
+    expect(w.reviews.filter((r) => r.candidates.length > 1).length).toBeGreaterThanOrEqual(3);
+    for (const t of of("brother_initial")) expect(review.get(t.record_id)!.candidates.map((c) => c.athlete_id)).toContain(t.athlete_id);
+    for (const t of of("newcomer")) {
+      expect(t.athlete_id).toBeNull();
+      expect(review.get(t.record_id)!.candidates.length).toBeGreaterThan(0);
+    }
+    const firstIsRight = of("brother_initial").map((t) => review.get(t.record_id)!.candidates[0].athlete_id === t.athlete_id);
+    expect(new Set(firstIsRight).size).toBe(2);
+  });
+
+  it("leaves a careful reader enough to decide: only the right brother has the exact class and height", () => {
+    const at = new Map(w.athletes.map((a) => [a.id, a]));
+    for (const t of w.truth.filter((x) => x.trap === "brother_initial" || x.trap === "newcomer")) {
+      const f = w.records.find((r) => r.id === t.record_id)!.fields;
+      const exact = w.reviews.find((r) => r.record_id === t.record_id)!.candidates.map((c) => at.get(c.athlete_id)!).filter((a) => a.cls === f.class && a.height === f.height);
+      expect(exact.map((a) => a.id)).toEqual(t.athlete_id ? [t.athlete_id] : []);
+    }
+  });
+
   it("never links an arrival that has no portal record", () => {
     const linked = new Set(w.links.map((l) => l.record_id));
-    for (const t of w.truth.filter((x) => x.trap === "not_in_portal")) expect(linked.has(t.record_id)).toBe(false);
+    for (const t of w.truth.filter((x) => x.athlete_id === null)) expect(linked.has(t.record_id)).toBe(false);
   });
 });

@@ -16,7 +16,7 @@ export default async function Page() {
   return (
     <>
       <h1>Destinations review</h1>
-      <p className="lead">When a school lists a new transfer, the platform has to decide which portal athlete it is. Clear cases are linked by rules. Unclear ones wait here with the evidence; a model can suggest a match, and a person approves it. Accuracy is scored against a hidden answer key.</p>
+      <p className="lead">When a school lists a new transfer, the platform has to decide which portal athlete it is. Clear cases are linked by rules. Unclear ones wait here with the evidence; a model can suggest a match, and a person approves it. Some listings fit two brothers, and some belong to nobody in the portal: compare the class and the height, and press <b>None of these</b> when nobody fits. Accuracy is scored against a hidden answer key.</p>
       <div className="stats">
         <div className="stat"><b>{acc.should_link}</b>roster arrivals with a true portal match so far</div>
         <div className="stat"><b>{acc.rule_links}</b>linked by rules ({pct(acc.rule_correct, acc.rule_links)} precise)</div>
@@ -29,7 +29,7 @@ export default async function Page() {
           <tr><td>Rules only</td><td>{acc.rule_links}</td><td>{acc.rule_correct}</td><td>{pct(acc.rule_correct, acc.rule_links)}</td><td>{pct(acc.rule_correct, acc.should_link)}</td></tr>
           <tr><td>Rules plus your approvals</td><td>{made}</td><td>{correct}</td><td>{pct(correct, made)}</td><td>{pct(correct, acc.should_link)}</td></tr>
         </tbody></table></div>
-        <p className="muted">Precision: of the links made, how many point at the right athlete. Recall: of the arrivals that do have a portal match, how many are linked. Trap cases (brothers, same name in another sport, same name at another school): {acc.trap_cases} so far, {acc.trap_wrong} wrongly linked. Arrivals with no portal record that correctly stayed unlinked: {acc.unlinked_not_in_portal}.</p>
+        <p className="muted">Precision: of the links made, how many point at the right athlete. Recall: of the arrivals that do have a portal match, how many are linked. Trap cases (brothers, same name in another sport, same name at another school, newcomers who share a name): {acc.trap_cases} so far, {acc.trap_wrong} wrongly linked. Arrivals with no portal record that correctly stayed unlinked: {acc.unlinked_not_in_portal}.</p>
       </div>
       <h2>Waiting for review ({open.length})</h2>
       {open.length ? open.map((it) => {

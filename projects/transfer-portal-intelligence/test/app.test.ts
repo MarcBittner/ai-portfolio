@@ -1,11 +1,13 @@
-import { randomUUID } from "crypto";
-import { validateFilters } from "../lib/filters";
+import { createHash, randomUUID } from "crypto";
+import { describeFilters, impossiblePosition, validateFilters } from "../lib/filters";
 import { validateRow } from "../lib/pipeline";
 import { parseQuery, ruleParse } from "../lib/nl";
 import { checkModel } from "../lib/suggest";
-import { checkPicks } from "../lib/ask";
+import { checkPicks, partialAnswer } from "../lib/ask";
+import { statText } from "../lib/domain";
 import type { AthleteCard } from "../lib/queries";
-import { generate } from "../lib/gen";
+import { WORLD_VERSION, generate } from "../lib/gen";
+import { pageOf, pickSource } from "../lib/queries";
 import { readFileSync } from "fs";
 import { join } from "path";
 
@@ -41,6 +43,66 @@ describe("filter validation", () => {
     expect(r.filters).toMatchObject({ sport: "Football", position: ["CB"], cls: ["JR"], state: ["TX"], status: ["portal"] });
     expect(r.unknown).toContain("flurble");
     expect(r.tier).toBe("rules");
+  });
+});
+
+describe("the sample question about weight", () => {
+  it("sets a weight filter, the position and the status without a model", () => {
+    const r = ruleParse("best available left tackle over 300 pounds");
+    expect(r.filters).toEqual({ sport: "Football", position: ["OL"], status: ["portal"], weight_min: 300 });
+    expect(r.unknown).toEqual([]);
+    expect(describeFilters(r.filters)).toContain("300 lb or more");
+  });
+  it("does not read a maximum weight as a minimum, or a defensive tackle as an offensive one", () => {
+    expect(ruleParse("cornerbacks under 190 pounds").filters.weight_min).toBeUndefined();
+    expect(ruleParse("defensive tackles 280+ lbs").filters).toMatchObject({ position: ["DL"], weight_min: 280 });
+  });
+  it("refuses a weight nobody can have", () => {
+    expect(validateFilters({ weight_min: "9000" }).rejected.length).toBe(1);
+  });
+});
+
+describe("search page limits", () => {
+  it("keeps the page inside the results whatever the address says", () => {
+    expect(pageOf("9999", 60)).toBe(3);
+    expect(pageOf("99999999999999", 60)).toBe(3);
+    expect(pageOf("2", 60)).toBe(2);
+    for (const bad of ["", "0", "-4", "1.5", "x"]) expect(pageOf(bad, 60)).toBe(1);
+    expect(pageOf("7", 0)).toBe(1);
+  });
+  it("names a position the sport does not have", () => {
+    expect(impossiblePosition({ sport: "Basketball", position: ["QB"] })).toBe("Basketball has no QB position. Change the sport or the position.");
+    expect(impossiblePosition({ sport: "Basketball", position: ["C"] })).toBeNull();
+    expect(impossiblePosition({ position: ["QB"] })).toBeNull();
+    expect(impossiblePosition({ sport: "Football", position: ["QB", "PG"] })).toBeNull();
+  });
+});
+
+describe("stat text", () => {
+  it("prints a per-game figure in basketball and a plain count elsewhere", () => {
+    expect(statText(102, "points a game")).toBe("10.2 points a game");
+    expect(statText(3800, "pass yds")).toBe("3800 pass yds");
+  });
+  it("leaves no scaled label in the data", () => {
+    expect(generate().athletes.filter((a) => /x10/.test(a.stat_label))).toEqual([]);
+  });
+});
+
+describe("source rule", () => {
+  const s = (feed: string, day: number, value: string) => ({ feed, day, value });
+  it("takes the most trusted feed first, then the newest", () => {
+    expect(pickSource([s("JUCO feed", 9, "PG"), s("Roster feed", 3, "SG"), s("Portal feed", 12, "SF")])?.value).toBe("SG");
+    expect(pickSource([s("Roster feed", 0, "6'2"), s("Roster feed", 7, "6'3")])?.value).toBe("6'3");
+    expect(pickSource([])).toBeUndefined();
+  });
+});
+
+describe("streamed answer", () => {
+  it("shows the summary while the reply is still arriving", () => {
+    expect(partialAnswer('{"ans')).toBe("");
+    expect(partialAnswer('{"answer":"Al Bo is 6\\')).toBe("Al Bo is 6");
+    expect(partialAnswer('{"answer":"Al \\"Bo\\" leads.","picks":[{"id"')).toBe('Al "Bo" leads.');
+    expect(partialAnswer('{"answer":"caf\\u00')).toBe("caf");
   });
 });
 
@@ -82,7 +144,7 @@ describe("model suggestions are checked against the data", () => {
 });
 
 describe("answer picks are checked against the rows", () => {
-  const row = { id: "a1", first: "Al", last: "Bo", sport: "Basketball", position: "PF", cls: "JR", elig_left: 2, height: 81, weight: 230, home_town: "Tyler, TX", status: "portal", stat_label: "pts/game x10", stat_value: 184, prod: "High" } as AthleteCard;
+  const row = { id: "a1", first: "Al", last: "Bo", sport: "Basketball", position: "PF", cls: "JR", elig_left: 2, height: 81, weight: 230, home_town: "Tyler, TX", status: "portal", stat_label: "points a game", stat_value: 184, prod: "High" } as AthleteCard;
   it("drops athletes that were not in the rows and replaces a sentence with a number that is not in the row", () => {
     const p = checkPicks([{ id: "zz", why: "Great." }, { id: "a1", why: "Averages 22.5 points." }], [row]);
     expect(p.length).toBe(1);
@@ -109,6 +171,15 @@ describe("seed rows", () => {
     expect(Object.keys(w.truth[0]).sort()).toEqual(cols("truth_key").sort());
     expect(Object.keys(w.stats[0]).sort()).toEqual(cols("stats").sort());
     expect(Object.keys(w.provider[0]).sort()).toEqual(cols("provider_records").sort());
+  });
+
+  it("has a version that changes with the data, so a database with older data is filled again", () => {
+    expect(WORLD_VERSION).toBe(createHash("sha256").update(JSON.stringify(w)).digest("hex").slice(0, 12));
+  });
+
+  it("has no name with a tripled letter", () => {
+    const names = [...w.athletes.map((a) => a.last), ...w.records.map((r) => String(r.fields.last ?? "")), ...w.provider.map((p) => p.last)];
+    expect(names.filter((n) => /(.)\1\1/i.test(n))).toEqual([]);
   });
 
   it("is the same world every time", () => {

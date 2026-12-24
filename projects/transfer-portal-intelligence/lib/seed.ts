@@ -1,9 +1,9 @@
 import { admin } from "./db";
 import { CONFERENCES, SCHOOLS, schoolAliases } from "./domain";
-import { generate } from "./gen";
+import { WORLD_VERSION, generate } from "./gen";
 
 const ORDER: [string, string][] = [
-  ["provider_records", "first"], ["truth_key", "record_id"], ["review_items", "record_id"], ["links", "record_id"], ["stats", "athlete_id"], ["source_records", "id"],
+  ["seed_info", "version"], ["visitors", "id"], ["provider_records", "first"], ["truth_key", "record_id"], ["review_items", "record_id"], ["links", "record_id"], ["stats", "athlete_id"], ["source_records", "id"],
   ["events", "id"], ["athletes", "id"], ["schools", "id"], ["conferences", "id"],
 ];
 
@@ -15,14 +15,10 @@ async function insert(table: string, rows: object[], chunk = 800) {
   }
 }
 
-async function count(table: string): Promise<number> {
-  const r = await admin().from(table).select("*", { count: "exact", head: true });
-  if (r.error) throw new Error(`count ${table}: ${r.error.message}`);
-  return r.count ?? 0;
-}
-
 export async function seeded(): Promise<boolean> {
-  return (await count("provider_records")) > 0;
+  const r = await admin().from("seed_info").select("version");
+  if (r.error) throw new Error(`seed_info: ${r.error.message}`);
+  return r.data.length === 1 && r.data[0].version === WORLD_VERSION;
 }
 
 export async function ensureSeeded(): Promise<{ seeded: boolean; ms: number }> {
@@ -43,5 +39,6 @@ export async function ensureSeeded(): Promise<{ seeded: boolean; ms: number }> {
   await insert("truth_key", w.truth);
   await insert("stats", w.stats);
   await insert("provider_records", w.provider);
+  await insert("seed_info", [{ version: WORLD_VERSION }]);
   return { seeded: true, ms: Date.now() - t };
 }

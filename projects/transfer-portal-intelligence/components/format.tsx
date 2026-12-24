@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { dayDate } from "@/lib/domain";
+import { dayDate, statText } from "@/lib/domain";
 import { inches, type AthleteCard } from "@/lib/queries";
 
 export const when = (d: number) => (d < 1 ? `before ${dayDate(1)}` : dayDate(d));
@@ -24,7 +24,7 @@ export function AthleteRow({ a }: { a: AthleteCard }) {
         <div className="muted">{a.home_town}</div>
       </div>
       <div>
-        {a.stat_value} {a.stat_label}
+        {statText(a.stat_value, a.stat_label)}
         <div className="muted">{a.prod}{a.agent ? " · agent" : ""}</div>
       </div>
     </div>
