@@ -1,29 +1,87 @@
-# tenant-change-gate
+# Tenant Change Gate
 
-A multi-tenant platform change gate: schema migrations roll out to tenants in safe waves, and every change, from an engineer or a coding agent, is checked against rules that live in RFCs, runbooks and skills. Built with NestJS and GraphQL on synthetic data.
+[![Live demo](https://img.shields.io/badge/live-demo-2ea44f)](https://tenant-change-gate-demo.tanglement.ai)
+[![projects CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![License: Proprietary](https://img.shields.io/badge/license-proprietary-red.svg)](https://github.com/MarcBittner/ai-portfolio/blob/main/LICENSE)
+[![TypeScript](https://img.shields.io/badge/TypeScript-3178C6?logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
+[![NestJS](https://img.shields.io/badge/NestJS-E0234E?logo=nestjs&logoColor=white)](https://nestjs.com/)
+[![GraphQL](https://img.shields.io/badge/GraphQL-E10098?logo=graphql&logoColor=white)](https://graphql.org/)
+[![Node 20](https://img.shields.io/badge/Node-20-5FA04E?logo=nodedotjs&logoColor=white)](https://nodejs.org/)
 
-Live demo: https://tenant-change-gate-demo.tanglement.ai
+One platform serves many clinics, so a careless database change can break all of them at once.
+This app rolls a change out in three waves and refuses the unsafe steps. It also checks a planned
+change against rules written in the team's own documents.
 
-Independent portfolio demo; no real tenant, patient or company data is used and no AI model is called on the guided path.
+**Live demo: [tenant-change-gate-demo.tanglement.ai](https://tenant-change-gate-demo.tanglement.ai)**
 
-## What it shows
+All clinics, changes and documents are invented.
 
-One platform serves six tenants (clinics). The problems it works on:
+![The rollout board with one change, its waves and the health of each clinic](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/tenant-change-gate/docs/main.webp)
 
-- **Rollout safety.** Migration M-014 splits a phone column into a contact table in three phases (expand, backfill, contract) across three waves (canary, cohort, everyone). The server refuses a wave that starts before the earlier wave finished the phase, refuses to move on while a tenant in the previous wave is over a 1% error rate (until runbook RB-08 drains it), refuses the irreversible contract phase until every tenant has backfilled, and refuses rollback after contract.
-- **Tenant lane vs platform lane.** Each GraphQL call carries a lane and a tenant. A tenant-lane caller sees only its own tenant and cannot advance a rollout. A platform-lane caller sees all tenants.
-- **Knowledge as data.** RFCs, runbooks and skills are registry documents. Each holds an `agentContext` block of machine-readable rules (condition, required evidence, severity). The change check reads those rules, so what a human reads and what an agent is held to are the same text: tenant-lane edits to a platform module need an RFC, permission changes need an RFC, contract migrations need a runbook, and changing a platform module without updating its skill is a warning.
+## Try it
 
-## Guided path
+1. On **Rollout board**, in the card for `M-014`, press the button that runs EXPAND on the cohort wave. It is refused with `WAVE_ORDER`, because the canary has not gone first.
+2. Run EXPAND on the canary, then the cohort, then everyone. The last one is refused with `WAVE_UNHEALTHY`: one clinic has an error rate of 3.2%. Press **Run RB-08 (drain errors)** and try again. It goes through.
+3. Under `M-015`, press **Roll back** on the first clinic. It is refused with `IRREVERSIBLE`.
+4. Set **Calling as** to **Implementation engineer (tenant lane)**. The board now lists one clinic, and running a wave is refused with `FORBIDDEN_LANE`.
+5. On **Change check**, set **Lane** to `TENANT` and press **Check change**. The verdict is BLOCKED. Type `RFC-012` into **RFC id** and check again. It is CLEAR.
 
-1. Rollout board: press "Run EXPAND on cohort" first (refused), then canary, cohort, then everyone (held by Pinecrest's 3.2% error rate), run RB-08, retry. Try canary CONTRACT early, and a rollback of M-015's contracted canary.
-2. Switch to the tenant lane at the top and see the same board scoped to one tenant.
-3. Change check: tenant lane on `tenant-context` is blocked; add `RFC-012` and it clears.
-4. Rules and docs: the `agentContext` of each document.
+## Screens
+
+| Screen | What it does |
+|---|---|
+| Rollout board | Two database changes, their phase per clinic, and the health of each clinic |
+| Change check | A form for a planned change, with the verdict and the document behind each finding |
+| Rules and docs | The documents, each with its rules as data |
+
+## Why it is built this way
+
+- **A wave waits for the one before it.** The earlier wave must have finished the same phase, and its clinics must be at or under a 1% error rate. Limit: a sick clinic holds back the next wave, not its own. Its wave could still move on to the next phase.
+- **The last phase waits for the whole fleet and is not undone.** CONTRACT drops the old data, so it is refused until the clinics have all finished BACKFILL, and it has no rollback. Limit: earlier phases can be rolled back in a bad order. The canary went back one step while the cohort stayed ahead.
+- **A tenant caller sees one clinic.** The server filters the list and refuses rollout actions. Limit: the lane and the clinic come from request headers and there is no sign-in, so a caller can claim to be the platform.
+- **The change check reads its rules from the documents on screen.** People and coding agents get the same text. Limit: it checks that an RFC exists, not that it fits. `RFC-009` clears the same change. The rollout rules are in code, not in a document.
+
+![A blocked change with the rule that fired and the document it comes from](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/tenant-change-gate/docs/after.webp)
+
+## Architecture
+
+```mermaid
+flowchart LR
+  B[Browser page] -->|lane and tenant headers| G[NestJS GraphQL API]
+  G --> L[Lane check]
+  L --> E[Rollout rules]
+  G --> C[Change check]
+  D[RFCs, runbooks, skills] --> C
+  E --> S[(State per session in memory)]
+```
+
+## Stack
+
+| Layer | Choice |
+|---|---|
+| Server | TypeScript, NestJS on Express |
+| API | GraphQL with a written schema, served by Apollo |
+| Page | One HTML file with plain script |
+| Data | In memory, one copy per session |
+| Tests | Jest and `supertest` |
+
+## Run it
+
+Needs Node 20 or later.
+
+```bash
+cd projects/tenant-change-gate
+npm ci
+npm run build
+npm test
+npm start   # http://localhost:8080
+```
 
 ## Technical details
 
-- NestJS 10 with schema-first GraphQL (Apollo driver), TypeScript, in-memory state per `x-session` header (capped at 300 sessions, reset button in the UI).
-- `src/engine.ts` holds the rollout invariants and the generic rule evaluator; `src/domain.ts` holds the seed data and the rule documents; `src/resolvers.ts` enforces lane checks.
-- Tests (`npm test`, jest + supertest) cover wave order, health hold and runbook, early contract, irreversible rollback, lane scoping, session isolation and the document-driven rules.
-- Run locally: `npm ci && npm run build && npm start` (port 8080).
+- **Privacy:** the browser keeps a random session id, and each session has its own data. The server holds up to 300 sessions and drops the oldest first. A request without an id uses a shared session.
+- **Limits:** the SQL on the board is shown, not run. A tenant caller can still see which phase comes next for each wave. The change check trusts the lane typed in the form.
+- **Runbooks:** `RB-08` lowers one clinic's error rate in memory. It is the only runbook that can be run here.
+- **AI:** no model is called. The rules are written so that a coding agent could read them.
+- **Tests:** 9 tests cover wave order, the health hold, early CONTRACT, rollback, lanes, separate sessions and the document rules.
+- **Not included:** a real database, real monitoring, sign-in, and approval of the documents themselves.
