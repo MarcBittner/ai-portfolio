@@ -1,0 +1,16 @@
+--- a/main.tf
++++ b/main.tf
+@@ -14,7 +14,12 @@
+   slots   = var.slots
+ }
+ 
+-module "limits" {
++module "ledger_limits" {
+   source     = "./modules/limits"
+   redeem_cap = var.redeem_cap
+ }
++
++moved {
++  from = module.limits
++  to   = module.ledger_limits
++}
