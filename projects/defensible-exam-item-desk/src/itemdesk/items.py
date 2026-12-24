@@ -8,6 +8,7 @@ from .calc import Unreadable, Worked, fits, option_number, question
 LETTERS = "ABCD"
 LEVELS = ["Remember", "Understand", "Apply", "Analyze"]
 MAX_ITEMS = 80
+MAX_FIELD = 1500
 COMMON = """about above after again also among because before being below between could does during each first from have into least more most must
 only other over same should some such than that their them then there these they this those through under until what when where which while with
 within without would your best following team process project"""
@@ -51,6 +52,8 @@ def parse(text: str) -> list[Item]:
         if lacks:
             raise InputError(f"Item {name}: {', '.join(x.upper() + ')' if len(x) == 1 else x.capitalize() for x in lacks)} missing. "
                              "An item has Item, Domain, Level, Stem, A) to D) and Key")
+        if long := next((k for k, v in found.items() if len(v) > MAX_FIELD), None):
+            raise InputError(f"Item {name[:40]}: {long.upper() + ')' if len(long) == 1 else long.capitalize()} is longer than {MAX_FIELD:,} characters")
         key = found["key"].strip(" .)").upper()
         if key not in LETTERS or len(key) != 1:
             raise InputError(f"Item {name}: the key must be A, B, C or D, not {found['key'][:20]!r}")
@@ -78,10 +81,10 @@ def parse(text: str) -> list[Item]:
                 raise InputError(f"Line {n}: an item starts with 'Item: ' and its number")
             if name in found:
                 raise InputError(f"Line {n}: {m[1]} appears twice in item {found.get('item')}")
-            found[name] = m[2].strip()[:1500]
+            found[name] = m[2].strip()
             last = name
         elif last in ("stem", "a", "b", "c", "d"):
-            found[last] += " " + line[:1500]
+            found[last] += " " + line
         else:
             raise InputError(f"Line {n}: cannot read {line[:60]!r}")
     close()
@@ -143,7 +146,7 @@ def writing(item: Item, terms: list) -> tuple[list[Finding], str]:
     if m := NEGATIVE.search(asked):
         out.append(Finding("negative", f"The question turns on a small '{m[1]}'. A candidate who knows the topic can read past it.", "edit"))
     if any(re.search(r"\b(all|none) of the above\b|\bboth [a-d] and [a-d]\b", o, re.I) for o in item.options):
-        out.append(Finding("above", "An 'all of the above' option rewards a candidate who recognises only two answers.", "writer"))
+        out.append(Finding("above", "An 'all of the above' option rewards a candidate who recognizes only two answers.", "writer"))
     if len(key) > 40 and len(key) > 1.5 * max(map(len, rest)):
         out.append(Finding("longest", f"The key has {len(key)} characters, the next longest option {max(map(len, rest))}. Length gives it away.", "writer"))
     extreme = re.compile(r"\b(always|never|all|every|none|completely|must)\b", re.I)
@@ -169,14 +172,18 @@ def check(item: Item, terms: list = ()) -> Report:
     findings, counts = writing(item, terms)
     notes = ["" for _ in LETTERS]
     try:
-        worked = calc.work(item.stem, item.read)
+        # Options in words ask for a meaning, whatever numbers the stem holds.
+        worked = calc.work(item.stem, item.read) if option_number(item.answer) else None
     except (Unreadable, TypeError) as e:
         worked = None
-        findings.insert(0, Finding("numbers", f"The numbers do not work: {e}.", "writer"))
+        findings.insert(0, Finding("numbers", f"Not worked out: {e}. Correct the stem, add a Read line, or confirm the key yourself.", "note"))
     if worked and worked.missing:
-        findings.insert(0, Finding("missing", f"It asks for {worked.title.lower()}, but no value for {', '.join(m.replace('_', ' ') for m in worked.missing)} "
-                                   "was found in the stem. Add it to the stem, or to the Read line.", "writer"))
-        worked = None if not worked.values else worked
+        lacks = ", ".join(m.replace("_", " ") for m in worked.missing)
+        findings.insert(0, Finding("missing", f"Not worked out: it seems to ask for {worked.title.lower()}, but no value for {lacks} "
+                                   "was read. Add it to the stem or to a Read line, or confirm the key yourself.", "note"))
+    elif worked and worked.unused:
+        findings.insert(0, Finding("unused", f"The calculation has no place for {', '.join(worked.unused)} in the stem. It may ask for something else, "
+                                   "so no answer is judged. Add a Read line, or confirm the key yourself.", "note"))
     elif worked:
         findings[:0] = judge(item, worked, notes)
     r = Report(item, findings, worked, notes, counts)
@@ -198,10 +205,10 @@ def judge(item: Item, w: Worked, notes: list) -> list[Finding]:
     k = LETTERS.index(item.key)
     if len(hits) > 1:
         both = " and ".join(LETTERS[n] for n in hits)
-        names = "; ".join(f"{LETTERS[n]} is right for: {hits[n][0].name}" for n in hits)
+        names = " ".join(f"{LETTERS[n]}: {hits[n][0].name}." for n in hits)
         same = {id(r) for n in hits for r in hits[n]}
         why = "The stem does not say which one it wants." if len(same) > 1 else "Both print the same value."
-        out.append(Finding("two", f"{both} can both be defended: {names}. {why}", "edit"))
+        out.append(Finding("two", f"{both} can both be defended. {names} {why}", "edit"))
         if k not in hits:
             out.append(Finding("key", f"The key {item.key} is neither of them.", "key"))
     elif not hits:
@@ -227,7 +234,7 @@ def state_of(r: Report) -> str:
         return "edit"
     if "key" in fixes:
         return "rekey"
-    return "clean" if r.worked and r.worked.right else "confirm"
+    return "clean" if r.worked and r.worked.right and not r.worked.unused else "confirm"
 
 
 def add_sentence(stem: str, sentence: str) -> str:
@@ -311,8 +318,7 @@ def brief(r: Report) -> str:
         "twice": "Replace one of the two equal options.", "above": "Replace the 'of the above' option by one concrete, plausible answer.",
         "longest": "Bring all four options to about the same length. Move the explanation into the rationale.",
         "absolute": "Take 'always' and 'never' out of the wrong options, or make them wrong for another reason.",
-        "echo": "Reword the stem or the key so that they share no telling word.", "grammar": "End the stem in 'a or an', or reword it.",
-        "missing": "Put every number the calculation needs into the stem.", "numbers": "Correct the numbers in the stem."}
+        "echo": "Reword the stem or the key so that they share no telling word.", "grammar": "End the stem in 'a or an', or reword it."}
     lines = [f"Item {r.item.id}, {r.item.domain}, {r.counts_as or r.item.level}:"]
     lines += [f"- {f.text} {todo.get(f.code, '')}".rstrip() for f in r.findings if f.fix != "note"]
     return "\n".join(lines)

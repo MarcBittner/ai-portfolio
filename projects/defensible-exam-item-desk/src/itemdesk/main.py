@@ -20,9 +20,9 @@ MAX_BODY = 400_000
 
 SETS = {
     "green-belt": {"name": "Lean Six Sigma Green Belt", "file": "green-belt.txt", "hours": 1.5,
-                   "need": {"Define": 3, "Measure": 5, "Analyze": 3, "Improve": 2, "Control": 4}, "least": {"Apply": 8, "Analyze": 3},
+                   "need": {"Define": 3, "Measure": 5, "Analyze": 3, "Improve": 2, "Control": 4}, "least": {"Apply": 8, "Analyze": 2},
                    "terms": "mistake-proofing, not fool-proofing\nnon-value-added, not non value adding\ncenter line, not average line"},
-    "devops": {"name": "DevOps Foundation", "file": "devops.txt", "hours": 1,
+    "devops": {"name": "DevOps Essentials", "file": "devops.txt", "hours": 1,
                "need": {"Flow": 2, "Feedback": 2, "Reliability": 2, "Culture": 1}, "least": {"Apply": 3},
                "terms": "post-incident review, not post-mortem\ntrunk-based development, not trunk based coding"},
 }
@@ -60,11 +60,17 @@ async def limits(request: Request, call_next):
     return response
 
 
+def client_message(first: dict) -> str:
+    """The first thing wrong with a request, in words."""
+    where = " ".join(str(p) for p in first["loc"][1:]) or "request"
+    if first["type"].endswith("too_long"):
+        return f"The part '{where}' is too long. The limit is {first['ctx']['max_length']:,}."
+    return f"The part '{where}' cannot be used: {first['msg']}."
+
+
 @app.exception_handler(RequestValidationError)
 async def invalid(_: Request, e: RequestValidationError):
-    first = e.errors()[0]
-    where = " ".join(str(p) for p in first["loc"][1:])
-    return JSONResponse({"detail": f"Cannot use this input: {where}: {first['msg']}."}, 422)
+    return JSONResponse({"detail": client_message(e.errors()[0])}, 422)
 
 
 @app.exception_handler(InputError)
@@ -80,7 +86,7 @@ def show(r: Report) -> dict:
         "key": r.item.key, "text": r.item.text(), "state": r.state, "counts_as": r.counts_as, "notes": r.notes,
         "findings": [asdict(f) for f in r.findings], "brief": items.brief(r),
         "worked": None if not w else {
-            "title": w.title, "missing": w.missing, "values": [[k, v] for k, v in w.values.items()],
+            "title": w.title, "sure": bool(w.right) and not w.unused, "values": [[k, v] for k, v in w.values.items()],
             "right": [{"value": written(x.value, like, w.unit), "name": x.name} for x in w.right]},
     }
 
@@ -99,7 +105,7 @@ def sample() -> dict:
 @app.post("/api/check")
 def run(body: Check) -> dict:
     batch, terms = items.parse(body.text), items.terms_of(body.terms)
-    need = {k.strip()[:40]: v for k, v in body.need.items() if k.strip()}
+    need = {k.strip(): v for k, v in body.need.items() if k.strip()}
     minutes = form.DEFAULT_MINUTES | {k: v for k, v in body.minutes.items() if k in form.DEFAULT_MINUTES}
     least = {k: v for k, v in body.least.items() if k in items.LEVELS and v}
     if any(not 0 <= v <= 200 for v in [*need.values(), *least.values()]) or any(not 0 <= v <= 10_000 for v in minutes.values()):

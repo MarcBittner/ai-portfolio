@@ -31,14 +31,14 @@ export function ItemView({ item, out, needed, busy, draft, next, onRepair, onUse
   return (
     <section id="item" aria-label={`Item ${item.id}`}>
       <div className="row between"><h2>{item.id}</h2><span className={`state ${item.state}`}>{out ? "Left out" : SAY[item.state]}</span></div>
-      <p className="note">{item.domain}, {item.level}{item.ref && `, syllabus ${item.ref}`}. {out ? "You left it out of this form." : needed ? "The shortest plan uses it." : "The shortest plan does not need it."}</p>
+      <p className="note">{item.domain}, {item.level} level{item.ref && `, syllabus ${item.ref}`}. {out ? "You left it out of this form." : needed ? "The shortest plan uses it." : "The shortest plan does not need it."}</p>
       {item.findings.map((f) => <p key={f.code + f.text} className={f.fix === "note" ? "tip" : "fault"}>{f.text}</p>)}
-      {!item.findings.some((f) => f.fix !== "note") && <p className="good">{item.worked?.right.length ? "The numbers in the stem lead to the key and to no other option." : item.state === "clean" ? "You confirmed the key of this text." : "No writing fault found. There is no calculation, so only a person can say that the key is right."}</p>}
+      {!item.findings.some((f) => f.fix !== "note") && <p className="good">{item.worked?.sure ? "The numbers in the stem lead to the key and to no other option." : item.state === "clean" ? "You confirmed the key of this text." : item.findings.some((f) => ["numbers", "missing", "unused"].includes(f.code)) ? "No writing fault found. The calculation is for you to check." : "No writing fault found. No calculation was recognized, so only a person can say that the key is right."}</p>}
       <p className="stem">{item.stem}</p>
       <Options item={item} />
       {item.worked && (
         <p className="note"><b>{item.worked.title}.</b> Read from the stem: {item.worked.values.map(([k, v]) => `${k.replace("_", " ")} ${value(v)}`).join("; ")}.
-          {item.worked.right.length > 0 && <> Worked out: {item.worked.right.map((r) => `${r.value} (${r.name})`).join("; ")}.</>}</p>
+          {item.worked.right.length > 0 && <> {item.worked.sure ? "Worked out" : "The plain formula gives"}: {item.worked.right.map((r) => `${r.value} (${r.name})`).join("; ")}.</>}</p>
       )}
       <div className="row">
         {faulty && !draft && <button className="main" disabled={busy} onClick={onRepair}>Draft a repair</button>}

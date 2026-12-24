@@ -1,6 +1,6 @@
 import { expect, test } from "vitest";
 import type { Item, Plan, Result } from "./types";
-import { firstItem, guess, headline, nextJob, swapItem, time, value } from "./view";
+import { begin, firstItem, guess, headline, nextJob, swapItem, time, value } from "./view";
 
 const plan = (over: Partial<Plan>): Plan => ({
   size: 3, ready: 1, minutes: 20, limit: 60, reachable: true, work: [], picked: [], new: 0, keys: {}, short: [], domains: [], levels: [], strays: [], ...over,
@@ -10,15 +10,24 @@ const item = (id: string, code = ""): Item => ({ id, text: `Item: ${id}`, findin
 test("minutes read like a person says them", () => expect([0, 45, 60, 95].map(time)).toEqual(["0 min", "45 min", "1 h", "1 h 35 min"]));
 
 test("the headline tells full, reachable and out of reach apart", () => {
-  expect(headline(plan({ minutes: 0 }))).toContain("The form is full: 3 of 3");
-  expect(headline(plan({}))).toContain("fits into your time");
-  expect(headline(plan({ reachable: false }))).toContain("does not fit");
+  expect(headline(plan({ minutes: 0, work: [] }))).toContain("The form is full: 3 of 3");
+  const work = [{ id: "7", state: "confirm" as const, minutes: 0, domain: "A", level: "Apply", by: 0, fits: true }];
+  expect(headline(plan({ minutes: 0, work }))).toContain("1 of 3 places");
+  expect(headline(plan({ work }))).toContain("fits into your time");
+  expect(headline(plan({ work, reachable: false }))).toContain("does not fit");
 });
 
 test("the desk opens on an item with two answers that the form needs", () => {
   const r: Result = { items: [item("1"), item("2", "two"), item("3", "two")], pairs: [], plan: plan({ picked: ["3"] }) };
   expect(firstItem(r)).toBe("3");
   expect(firstItem({ ...r, plan: plan({}) })).toBe("1");
+});
+
+test("the first button names the item and its fault, and goes when no work is left", () => {
+  const job = { id: "2", state: "edit" as const, minutes: 15, domain: "A", level: "Apply", by: 15, fits: true };
+  const r: Result = { items: [item("2", "two")], pairs: [], plan: plan({ picked: ["2"], work: [job] }) };
+  expect(begin(r)).toEqual({ id: "2", say: "Start with 2: two answers can be defended" });
+  expect(begin({ ...r, plan: plan({}) }).id).toBe("");
 });
 
 test("a job without an item is skipped", () => {

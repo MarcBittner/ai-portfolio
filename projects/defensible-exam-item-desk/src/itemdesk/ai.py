@@ -6,7 +6,7 @@ import threading
 
 import httpx
 
-from .items import LETTERS, Item, brief, check, repair, significant
+from .items import LETTERS, Item, brief, check, fits, repair, significant
 
 SYSTEM = ("You edit multiple-choice exam items. Repair only the faults listed. Keep the topic, the tested knowledge, every number in the stem "
           "and the right answer. Four options of similar length, one right. No 'all of the above'. Plain English. "
@@ -49,8 +49,12 @@ def objection(old: Item, new: Item, terms: list) -> str:
         return f"the draft still has a fault: {faults[0].text}"
     if sorted(re.findall(r"\d[\d,.]*\d|\d", old.stem)) != sorted(n for n in re.findall(r"\d[\d,.]*\d|\d", new.stem) if n != "1.5" or "1.5" in old.stem):
         return "the draft changed the numbers in the stem"
-    if before.worked and (not after.worked or after.worked.kind != before.worked.kind):
-        return "the draft asks for a different calculation"
+    if before.worked and before.worked.right and not before.worked.unused:
+        if not after.worked or not after.worked.right or after.worked.kind != before.worked.kind:
+            return "the draft asks for a different calculation"
+        meant = [r for r in before.worked.right if fits(old.answer, r.value, before.worked.unit)]
+        if meant and not any(fits(new.answer, r.value, before.worked.unit) for r in meant):
+            return "the draft changed the right answer"
     if not before.worked:
         a, b = significant(old.answer), significant(new.answer)
         if a and len(a & b) < len(a) / 3:
@@ -74,7 +78,7 @@ def draft(item: Item, terms: list, ask_model: bool = True, chat=gateway) -> dict
                 if not why:
                     return {"item": new, "by": "model", "label": label, "did": ["Rewritten by the model. It passed the same checks as any other item"], "why": ""}
                 why = f"A model answered, and its draft was turned down: {why}"
-            except (httpx.HTTPError, KeyError, IndexError, TypeError, ValueError):
+            except (httpx.HTTPError, httpx.InvalidURL, AttributeError, KeyError, IndexError, TypeError, ValueError):
                 why = "The model gave no usable answer"
             finally:
                 slots.release()

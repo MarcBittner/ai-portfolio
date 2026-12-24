@@ -121,7 +121,7 @@ Key: C
 
 Item: GB-12
 Domain: Analyze
-Level: Analyze
+Level: Apply
 Syllabus: 3.1.2
 Stem: A loan request contains 18 minutes of value-added work and has a lead time of 6 hours. What is the process cycle efficiency?
 A) 5.0%

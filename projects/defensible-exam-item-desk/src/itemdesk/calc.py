@@ -3,6 +3,7 @@ import math
 import re
 import statistics
 from dataclasses import dataclass, field
+from functools import lru_cache
 
 NUM = r"(\d[\d,]*(?:\.\d+)?|\.\d+)"
 # Control chart constants by subgroup size: A2, D3, D4 (X-bar and R charts).
@@ -28,6 +29,7 @@ class Worked:
     right: list  # every reading the stem leaves open
     mistakes: list
     missing: list = field(default_factory=list)
+    unused: list = field(default_factory=list)  # numbers in the stem the calculation has no place for
 
 
 class Unreadable(ValueError):
@@ -91,7 +93,7 @@ def work_sigma(v, s):
 
 def read_dpmo(s):
     return {"defects": find(s, r"NUM\s*(?:defects|errors|mistakes)(?! per)", r"found NUM"),
-            "units": find(s, r"NUM\s*(?:units|invoices|forms|orders|claims|parts|boards|records|applications|reports|cards)"),
+            "units": find(s, r"NUM\s*(?:(?!defect|error)[a-z]+ )?(?:units|invoices|forms|orders|claims|parts|boards|records|applications|reports|cards)"),
             "opportunities": find(s, r"NUM\s*(?:defect |error )?(?:opportunities|places|fields|ways)", r"opportunities[^.\d]{0,20}NUM")}
 
 
@@ -133,7 +135,7 @@ def work_yield(v, s):
 
 
 def read_capability(s):
-    m = re.search(rf"(?:between|from)\s*{NUM}\s*(?:\w+\s*)?(?:and|to)\s*{NUM}", s, re.I)
+    m = re.search(rf"(?:between|from|spec\w*(?: limits)? (?:are|of))\s*{NUM}\s*(?:\w+\s*)?(?:and|to)\s*{NUM}", s, re.I)
     p = re.search(rf"{NUM}\s*(?:\w+\s*)?(?:±|\+/-|plus or minus)\s*{NUM}", s)
     lo, hi = (num(m[1]), num(m[2])) if m else (num(p[1]) - num(p[2]), num(p[1]) + num(p[2])) if p else (None, None)
     return {"lsl": find(s, r"(?:LSL|lower spec\w*(?: limit)?)[^.\d]{0,12}NUM") if lo is None else lo,
@@ -190,7 +192,8 @@ def work_spread(v, s):
 
 
 def read_takt(s):
-    hours, minutes = find(s, r"NUM[- ]hours?"), find(s, r"NUM\s*minutes? (?:of (?:work|production)|shift)")
+    hours, minutes = find(s, r"NUM[- ]hours?"), find(s, r"NUM\s*minutes? (?:of (?:work|production)|shift|(?:per|a|each) (?:shift|day))",
+                                                       r"available (?:\w+ ){0,3}(?:is|of)\s*NUM\s*minutes?")
     breaks = 0.0
     for m in re.finditer(rf"(?:(two|three|2|3)\s+)?{NUM}[- ]minutes?\s*(?:\w+\s+){{0,2}}(?:breaks?|lunch|meetings?|stops?)", s, re.I):
         breaks += num(m[2]) * int(WORDS.get((m[1] or "1").lower(), m[1] or "1"))
@@ -232,7 +235,7 @@ def work_pce(v, s):
 
 def read_little(s):
     return {"wip": find(s, r"NUM\s*(?:\w+ ){0,3}(?:in progress|in process|in the queue|open|waiting|WIP)", r"(?:WIP|work in progress)[^.\d]{0,20}NUM"),
-            "rate": find(s, r"(?:completes?|finish(?:es)?|closes?|throughput|delivers?|processes)[^.\d]{0,25}NUM")}
+            "rate": find(s, r"(?:completes?|finish(?:es)?|closes?|throughput|exit rate|delivers?|processes)[^.\d]{0,25}NUM")}
 
 
 def work_little(v, s):
@@ -309,7 +312,8 @@ def work_budget(v, s):
 
 def read_failure(s):
     return {"failed": find(s, r"NUM\s*(?:of (?:them|these|those)|deployments? (?:\w+ ){0,3}(?:caused|led|failed|needed)|(?:\w+ )?(?:caused|led to|needed|failed))"),
-            "deployments": find(s, r"NUM\s*(?:\w+ )?(?:deployments|releases|changes)(?! (?:caused|led|failed|needed))")}
+            "deployments": find(s, r"(?:of|out of) NUM\s*(?:\w+ )?(?:deployments|releases|changes)",
+                                r"NUM\s*(?:\w+ )?(?:deployments|releases|changes)(?! (?:caused|led|failed|needed))")}
 
 
 def work_failure(v, s):
@@ -385,6 +389,23 @@ def override(text: str, values: dict) -> dict:
     return out
 
 
+def left_over(stem: str, kind: str, values: dict, reader) -> list[str]:
+    """Numbers that can change without changing anything that was read. They may mean that the stem asks for something else."""
+    counts = [len(v) for v in values.values() if isinstance(v, list)]
+    out = []
+    for m in re.finditer(NUM, stem):
+        if num(m[1]) in counts or (kind == "sigma" and num(m[1]) == 1.5):
+            continue
+        end = m.end(1) - (m[1][-1] == ",")  # a comma after a number belongs to the sentence
+        other = stem[:end - 1] + str((int(stem[end - 1]) + 1) % 10) + stem[end:]
+        if reader(digits(other)) == values:
+            out.append(stem[m.start(1):end])
+            if len(out) == 5:
+                break
+    return out
+
+
+@lru_cache(maxsize=512)
 def work(stem: str, read_line: str = "") -> Worked | None:
     """None when the item asks for no calculation this file knows."""
     asked = question(stem)
@@ -394,8 +415,15 @@ def work(stem: str, read_line: str = "") -> Worked | None:
     for kind, title, pattern, reader, worker in KINDS:
         if not has(asked, pattern):
             continue
-        values = override(read_line, reader(text))
+        try:
+            values = override(read_line, reader(text))
+        except OverflowError:
+            raise Unreadable("the numbers are too large") from None
+        if any(not math.isfinite(x) for v in values.values() if v is not None for x in (v if isinstance(v, list) else [v])):
+            raise Unreadable("the numbers are too large")
         missing = [k for k, v in values.items() if v is None or v == []]
+        if missing and all(v is None or v == [] or v == 0 for v in values.values()):
+            return None
         if missing:
             return Worked(kind, title, "", values, [], [], missing)
         try:
@@ -404,7 +432,10 @@ def work(stem: str, read_line: str = "") -> Worked | None:
             raise Unreadable("a value of zero leaves nothing to divide by") from None
         except OverflowError:
             raise Unreadable("the numbers are too large") from None
-        return Worked(kind, title, unit, values, right, mistakes)
+        if any(not math.isfinite(r.value) for r in right):
+            raise Unreadable("the numbers are too large")
+        return Worked(kind, title, unit, values, right, [m for m in mistakes if math.isfinite(m.value)],
+                      unused=[] if read_line else left_over(stem, kind, values, reader))
     return None
 
 

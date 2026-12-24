@@ -3,7 +3,7 @@ export interface Finding { code: string; text: string; fix: "edit" | "writer" | 
 export interface Item {
   id: string; domain: string; level: string; ref: string; stem: string; options: string[]; key: string; text: string; state: State;
   counts_as: string; notes: string[]; findings: Finding[]; brief: string;
-  worked: { title: string; missing: string[]; values: [string, number | number[] | null][]; right: { value: string; name: string }[] } | null;
+  worked: { title: string; missing: string[]; sure: boolean; values: [string, number | number[] | null][]; right: { value: string; name: string }[] } | null;
 }
 export interface Job { id: string; state: State; minutes: number; domain: string; level: string; by: number; fits: boolean }
 export interface Plan {

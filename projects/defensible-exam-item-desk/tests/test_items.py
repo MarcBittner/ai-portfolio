@@ -28,7 +28,7 @@ def test_the_planted_faults_and_only_those_are_found():
 def test_two_defensible_answers_are_named_with_their_reading():
     b, terms = batch()
     text = check(b["GB-05"], terms).findings[0].text
-    assert "B and C can both be defended" in text and "B is right for: without a shift" in text
+    assert "B and C can both be defended" in text and "B: without a shift." in text
 
 
 def test_a_wrong_key_says_which_mistake_the_writer_made():

@@ -1,7 +1,7 @@
 import type { Item, Plan, Result, State } from "./types";
 
 export const SAY: Record<State, string> = {
-  clean: "Ready", confirm: "Confirm the key", rekey: "Change the key", edit: "Edit", rewrite: "Back to the writer", new: "Write a new item",
+  clean: "Ready", confirm: "Confirm the key", rekey: "Change the key", edit: "Edit the item", rewrite: "Back to the writer", new: "Write a new item",
 };
 
 export function time(minutes: number): string {
@@ -10,15 +10,22 @@ export function time(minutes: number): string {
 }
 
 export function headline(p: Plan): string {
-  if (p.minutes === 0) return `The form is full: ${p.size} of ${p.size} places have an item you can defend.`;
+  if (p.work.length === 0) return `The form is full: ${p.size} of ${p.size} places have an item you can defend.`;
   const start = `${p.ready} of ${p.size} places have an item you can defend.`;
-  return p.reachable ? `${start} The rest fits into your time.` : `${start} The rest does not fit into your time.`;
+  return `${start} The work on the rest ${p.reachable ? "fits" : "does not fit"} into your time.`;
 }
 
 /** The item to open first: one with two defensible answers, else the first job, else the first item. */
 export function firstItem(r: Result): string {
   const two = r.items.find((i) => i.findings.some((f) => f.code === "two") && r.plan.picked.includes(i.id));
   return two?.id ?? r.plan.work.find((w) => w.id)?.id ?? r.items[0]?.id ?? "";
+}
+
+/** The button that says where to begin. */
+export function begin(r: Result): { id: string; say: string } {
+  const id = firstItem(r), i = r.items.find((x) => x.id === id);
+  if (!i || r.plan.work.length === 0) return { id: "", say: "" };
+  return { id, say: i.findings.some((f) => f.code === "two") ? `Start with ${id}: two answers can be defended` : `Start with ${id}: ${SAY[i.state].toLowerCase()}` };
 }
 
 export function nextJob(p: Plan, not: string): string {

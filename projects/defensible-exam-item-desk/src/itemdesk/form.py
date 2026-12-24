@@ -12,8 +12,8 @@ def solve(cost, rows, low, high, top):
         return None
     n = len(cost)
     got = milp(cost, constraints=LinearConstraint(np.array(rows, dtype=float), low, high), integrality=np.ones(n), bounds=Bounds(0, top),
-               options={"time_limit": 5})
-    return None if got.x is None else np.round(got.x).astype(int)
+               options={"time_limit": 5, "mip_rel_gap": 0})
+    return None if got.status != 0 or got.x is None else np.round(got.x).astype(int)
 
 
 def plan(reports: list[Report], pairs: list[dict], need: dict[str, int], least: dict[str, int], minutes: dict[str, int],
@@ -31,7 +31,7 @@ def plan(reports: list[Report], pairs: list[dict], need: dict[str, int], least: 
         return (c[1].item.domain, c[1].counts_as) if c[0] == "item" else c[1]
     cost = [minutes[c[1].state if c[0] == "item" else "new"] for c in cells]
     # With equal minutes the earlier item in the batch wins, so the advice does not jump about.
-    nudged = np.array([m + k * 1e-4 for k, m in enumerate(cost)])
+    nudged = np.array([m + min(k, len(pool)) * 1e-4 for k, m in enumerate(cost)])
     top = np.array([1 if c[0] == "item" else size for c in cells], dtype=float)
     where = {r.item.id: k for k, r in enumerate(pool)}
     apart = [[1.0 if k in (where[p["a"]], where[p["b"]]) else 0.0 for k in range(len(cells))] for p in pairs if p["a"] in where and p["b"] in where]
@@ -47,21 +47,21 @@ def plan(reports: list[Report], pairs: list[dict], need: dict[str, int], least: 
             picked.append({"id": c[1].item.id, "state": c[1].state, "minutes": cost[k], "domain": c[1].item.domain, "level": c[1].counts_as})
         elif x[k]:
             new += [{"id": "", "state": "new", "minutes": cost[k], "domain": c[1][0], "level": c[1][1]}] * int(x[k])
-    work = sorted([w for w in picked + new if w["minutes"]], key=lambda w: w["minutes"])
+    work = sorted([w for w in picked + new if w["state"] != "clean"], key=lambda w: w["minutes"])
     spent, limit = 0, hours * 60
     for w in work:
         spent += w["minutes"]
         w["by"] = spent
         w["fits"] = spent <= limit + 1e-9
     total = spent
-    ready = sum(1 for w in picked if not w["minutes"])
+    ready = sum(1 for w in picked if w["state"] == "clean")
     keys = {r.item.id: r.item.key for r in pool}
     spread = {a: sum(keys[w["id"]] == a for w in picked) for a in "ABCD"}
     left = [w for w in work if not w["fits"]]
     return {"size": size, "ready": ready, "minutes": total, "limit": limit, "reachable": total <= limit + 1e-9, "work": work,
             "picked": [w["id"] for w in picked], "new": len(new), "keys": spread,
             "short": [f"{w['id'] or 'a new item'} ({w['domain']}, {w['level']})" for w in left],
-            "domains": [{"name": d, "need": n, "ready": sum(1 for w in picked if w["domain"] == d and not w["minutes"]),
+            "domains": [{"name": d, "need": n, "ready": sum(1 for w in picked if w["domain"] == d and w["state"] == "clean"),
                          "pool": sum(1 for r in reports if r.item.domain == d)} for d, n in need.items()],
             "levels": [{"name": v, "need": n, "have": sum(1 for w in picked + new if w["level"] == v)} for v, n in least.items()],
             "strays": sorted({r.item.domain for r in reports} - {d for d in need if need[d]})}
