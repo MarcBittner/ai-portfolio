@@ -1,0 +1,28 @@
+deal_id,account_id,name,amount,stage,close_date,created_date,owner_id,next_step
+D01,A01,Spring truck event,"$18,500.00",Proposal,03/31/2027,01/14/2027,U1,
+D02,A02,New patient spots,"$6,200.00",Avails sent,03/12/2027,02/17/2027,U1,Call Bea about dates
+D03,A03,Easter sale,"$9,400.00",Proposal,03/26/2027,01/20/2027,U1,
+D04,A04,Morning show sponsor,"$4,800.00",Proposal,03/15/2027,02/19/2027,U2,
+D05,A05,Summer sign-up push,"$7,300.00",Avails sent,04/20/2027,01/25/2027,U2,
+D06,A06,Emergency line spots,"$5,600.00",IO signed,03/01/2027,01/15/2027,U2,
+D07,A05,Open house,"$3,100.00",Pending traffic,03/11/2027,01/28/2027,U2,
+D08,A07,Patio season,"$8,800.00",Proposal,03/14/2027,02/16/2027,U3,Send map of coverage
+D09,A08,First home loans,"$14,200.00",Verbal OK,03/30/2027,01/22/2027,U3,
+D10,A09,Winter tire close-out,"$3,900.00",Lost,02/20/2027,01/18/2027,U3,
+D11,A10,Model home weekend,"$21,000.00",Proposal,03/13/2027,01/27/2027,U8,
+D12,A11,Planting season,"$6,700.00",Avails sent,03/29/2027,02/15/2027,U8,
+D13,A12,Know your rights,"$11,500.00",Verbal OK,03/18/2027,01/19/2027,U8,
+D14,A13,Boat show,"$16,400.00",Proposal,03/12/2027,01/21/2027,U4,
+D15,A14,Weekend packages,"$9,900.00",Avails sent,04/16/2027,01/29/2027,U4,
+D16,A15,Certified used month,"$12,700.00",Proposal,03/25/2027,02/18/2027,U5,
+D17,A16,Listing launch,"$5,300.00",Proposal,03/16/2027,01/30/2027,U5,
+D18,A17,Flu clinic,"$4,100.00",IO signed,02/26/2027,01/16/2027,U5,
+D19,A18,Storm season,"$13,600.00",Proposal,03/15/2027,02/20/2027,U9,Send revised schedule
+D20,A19,Local produce week,"$5,900.00",Avails sent,03/24/2027,01/23/2027,U9,
+D21,A20,Tap room opening,4.500,Proposal,10/03/2027,09/02/2027,U6,
+D22,A21,Boat cover campaign,12.000,Avails sent,05/04/2027,08/11/2026,U6,
+D23,A22,Flu shot reminder,1.250,Pending traffic,12/03/2027,11/01/2027,U6,
+D24,A23,Season opener,8.200,Proposal,11/03/2027,03/02/2027,U7,
+D25,A24,Clearance weekend,15.750,Verbal OK,03/04/2027,10/12/2026,U7,
+D26,A25,Open day,900,Pending traffic,09/03/2027,12/01/2027,U7,
+D27,A31,Garage reopening,"$7,700.00",Proposal,03/17/2027,02/22/2027,U9,
