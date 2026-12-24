@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Robot install week planner</title>
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top">
+  <div><strong>Robot install week planner</strong><span class="muted">For the lead of a team of robot applications engineers. The sample data is invented.</span></div>
+  <div class="row"><button data-do="own">Use your own data</button><button data-do="reset">Reset sample data</button></div>
+</header>
+<p class="intro">An install goes wrong and somebody has to go. This page ranks who can take it, shows which other jobs that moves, and what two weeks then cost. <b>Press "Look at" next to a name to compare.</b> Change the sites or the team further down and the plan follows.</p>
+<main id="app"><p class="muted">Working out the plan.</p></main>
+<div id="wait" role="status" aria-live="polite"></div>
+<div id="say" role="status" aria-live="polite"></div>
+<noscript>This page needs JavaScript.</noscript>
+<script type="module" src="app.js"></script>
+</body>
+</html>
