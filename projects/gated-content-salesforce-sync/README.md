@@ -1,38 +1,98 @@
-# gated-content-salesforce-sync
+# Sponsored papers and the leads Salesforce refused
 
-[![CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![Live demo](https://img.shields.io/badge/live-demo-2ea44f)](https://gated-content-salesforce-sync-demo.tanglement.dev)
+[![projects CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![License: Proprietary](https://img.shields.io/badge/license-proprietary-red.svg)](https://github.com/MarcBittner/ai-portfolio/blob/main/LICENSE)
+[![PHP](https://img.shields.io/badge/PHP-777BB4?logo=php&logoColor=white)](https://www.php.net/)
+[![Vue](https://img.shields.io/badge/Vue-4FC08D?logo=vuedotjs&logoColor=white)](https://vuejs.org/)
+[![MariaDB](https://img.shields.io/badge/MariaDB-003545?logo=mariadb&logoColor=white)](https://mariadb.org/)
 
-Live: https://gated-content-salesforce-sync-demo.tanglement.dev
+A publisher is paid for each government or education reader who downloads a sponsored paper.
+When Salesforce refuses some of those leads, the campaign falls behind and nobody sees why. This
+desk shows which campaigns are behind, names the field to fix, and sends the lead again.
 
-![sponsorship lead desk](docs/screenshot.png)
+**Live demo: [gated-content-salesforce-sync-demo.tanglement.dev](https://gated-content-salesforce-sync-demo.tanglement.dev)**
 
-A publisher sells sponsorships: a company pays for each government or education reader who downloads its paper. Some of those leads are captured on the site but refused by Salesforce, so the sponsorship falls behind and nobody notices. This desk shows which ones are behind and why, and lets ad operations fix each refused lead and send it again. Every sponsor, reader and number is invented.
+All sponsors, readers and organisations are invented, and Salesforce is simulated.
+
+![Sponsorship lead desk with campaigns and open sync tickets](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/gated-content-salesforce-sync/docs/main.webp)
 
 ## Try it
 
-1. Press **Sign in as ad ops (demo)**, then **Reset sample data**.
-2. Under **Open sync tickets**, press **Mia Larsen**. Choose **CA** under **State**, then press **Save and retry sync**. The ticket closes and Northwind Security goes from 26 to 27 delivered.
-3. Press **Sign out**, open **Reader library** and fill in **Register to read**: any names, an email ending in `.example`, a password of 8 characters or more, **Local government** as organisation type, then **Create account**.
-4. Press **Download the paper** on the first article. Back on **Ad ops desk**, your name is at the top of **Latest in Salesforce**.
-5. Press **Sign out** and **Sign in as ad ops (demo)** again. Open **Content (CMS)**, change the first **Title**, press **Save**, and see the new title in **Reader library**.
+1. Press **Sign in as ad ops (demo)**, then **Reset sample data**. The first campaign shows 26 of 40 delivered, 6 stuck, "behind: tickets".
+2. Under **Open sync tickets**, press the first ticket. Under **State**, where the record says "California", choose **CA**. Press **Save and retry sync**. The ticket closes and the campaign moves to 27.
+3. Press **Sign out** and open **Reader library**. Fill in **Register to read** with invented details, an email ending in `.example` and **Local government** as **Organisation type**. Press **Create account**. The full papers appear.
+4. Press **Download the paper** on the first paper. The page thanks you and shows a Salesforce id. Press it again: the id is the same. On **Ad ops desk** your name leads **Latest in Salesforce**, and the campaign went up by one.
+5. Sign out, sign in as ad ops again and open **Content (CMS)**. Change a **Title** and press **Save**. The new title shows in **Reader library**.
+
+## Screens
+
+| Screen | What it does |
+|---|---|
+| Sponsorship lead desk | Under **Ad ops desk**: progress of each campaign, open tickets with the field to fix, latest leads in Salesforce |
+| Library | Under **Reader library**: paper summaries for guests, full papers and downloads after registering |
+| CMS | Under **Content (CMS)**: ad operations edit, publish and unpublish the sponsored papers |
 
 ## Why it is built this way
 
-- A lead counts as delivered only when Salesforce accepts it, so a form submission alone never makes a sponsorship look on pace.
-- Each lead is sent with a key made from the sponsorship and the email address, so a retry or a second download updates one record.
-- Temporary Salesforce errors are retried up to three times. Data errors are not: they open a ticket that names the field to fix.
-- "Behind: tickets" and "behind: demand" are separated, because the first is a bug to fix and the second needs promotion.
+- **A lead counts once Salesforce accepts it.** The delivered number adds up leads with status `synced`, not forms sent on the site. In this demo, "accepts" means a simulator with a few required fields and value lists.
+- **Pressing download again updates one record.** The key is the sponsorship plus the email address in lower case, unique in the database, and the same key goes to Salesforce. A reader who registers with a second email becomes a second lead.
+- **Only temporary errors are tried again.** A locked row, a request limit or an outage gets up to three attempts. A data error opens a ticket at once. The attempts follow each other without a pause, so a longer outage ends as a ticket too.
+- **"Behind: tickets" and "behind: demand" are different problems.** If the stuck leads would close the gap, fixing them is enough. If not, the paper needs more readers. The target assumes an even pace over the campaign, so a slow start reads as behind.
+- **Guests do not receive the paper.** The server leaves the text out of its answer until someone signs in, so it is not hidden in the page. Registering is open, and the email address is not confirmed.
+
+![A ticket with the refused field marked and the value Salesforce expects](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/gated-content-salesforce-sync/docs/after.webp)
+
+## Architecture
+
+```mermaid
+flowchart LR
+  V[Vue screens] --> A[Laravel API]
+  A --> D[(MariaDB)]
+  A --> L[LeadSync]
+  L --> K{SALESFORCE_INSTANCE_URL set?}
+  K -->|no| S[SimulatedSalesforce]
+  K -->|yes| H[HttpSalesforce]
+  S --> D
+  L -->|refused| T[Ticket on the desk]
+  T -->|fixed by ad ops| L
+```
+
+`LeadSync.php` decides what is tried again. `Delivery.php` works out the pace of each campaign with one SQL query.
+
+## Stack
+
+| Layer | Choice |
+|---|---|
+| Server | PHP, Laravel 12, Apache |
+| Database | MariaDB |
+| Front end | Vue, Vue Router, Pinia, TypeScript, Vite |
+| Tests | PHPUnit, Vitest |
+
+## Run it
+
+Needs Docker. For the tests, also Node.js. Run from this folder, then open http://localhost:8080.
+
+```sh
+docker build -t lead-desk .
+docker run -p 8080:8080 lead-desk
+```
+
+`docker compose up` runs the app and MariaDB in two containers instead. The tests:
+
+```sh
+docker run --rm -v "$PWD:/app" composer:2 install --ignore-platform-reqs
+docker run --rm -v "$PWD:/app" -w /app php:8.3-cli vendor/bin/phpunit
+cd web
+npm ci
+npm test
+```
 
 ## Technical details
 
-- PHP 8.3 and Laravel 12 REST API on Apache, MariaDB, Vue 3 (Composition API, Vue Router, Pinia) with TypeScript and Vite.
-- Session sign-in with CSRF protection, hashed passwords, rate limits on register and sign-in, and a staff check on every desk and CMS write.
-- Salesforce is simulated in the running demo: it applies required-field and picklist rules and stores the records locally. The HTTP client for the real REST upsert is used when `SALESFORCE_INSTANCE_URL` and `SALESFORCE_ACCESS_TOKEN` are set, and is tested against faked responses only.
-- Tests: PHPUnit on SQLite and on MariaDB, Vitest for the front end, a type check and a build.
-- Not included: real email delivery, file downloads, several staff roles. Data resets on restart, and visitors share it.
-
-```sh
-docker build -t lead-desk . && docker run -p 8080:8080 lead-desk
-```
-
-`docker compose up` runs it with MariaDB in its own container.
+- **Privacy:** registering accepts only addresses ending in `.example`, and passwords are stored hashed. The desk can be read without signing in, including lead names. Changes need the ad ops role.
+- **Access:** the demo button signs in any visitor as ad ops. Register and sign-in are limited to ten tries a minute, that button is not.
+- **Limits:** visitors share the data. The sample campaigns are rebuilt on each new day.
+- **Real Salesforce:** `HttpSalesforce.php` sends the update over HTTPS when `SALESFORCE_INSTANCE_URL` and `SALESFORCE_ACCESS_TOKEN` are set. It is tested against faked answers only.
+- **Tests:** 14 PHP tests cover the desk, readers and the Salesforce client. 4 more cover the front end.
+- **Not included:** a file to download, email delivery, separate staff accounts.
