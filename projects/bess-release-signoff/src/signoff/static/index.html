@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Storage release signoff</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font:15px/1.45 system-ui,sans-serif;background:#f4f5f2;color:#17211b}
+header{background:#12261d;color:#fff;padding:14px 16px}
+header h1{margin:0;font-size:20px}
+header p{margin:4px 0 0;color:#c5d6cc;max-width:90ch}
+main{max-width:1180px;margin:0 auto;padding:12px}
+section{background:#fff;border:1px solid #dde2da;border-radius:8px;padding:12px;margin-bottom:12px}
+h2{margin:0 0 8px;font-size:16px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+button,select,input,textarea{font:inherit;padding:6px 10px;border:1px solid #b9c2ba;border-radius:6px;background:#fff;max-width:100%}
+button{cursor:pointer}
+button.on,button.primary{background:#1d6b47;border-color:#1d6b47;color:#fff}
+textarea{width:100%;min-height:64px}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%}
+th,td{border-bottom:1px solid #e6e9e3;padding:6px 8px;text-align:left;vertical-align:top}
+td input{width:64px}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:8px}
+.card{border:1px solid #dde2da;border-radius:8px;padding:10px;min-width:0}
+.big{font-size:22px;font-weight:700}
+.yes{color:#1d6b47}.no{color:#a8321f}.wait{color:#8a5d00}
+.tag{display:inline-block;border:1px solid currentColor;border-radius:10px;padding:0 8px;font-size:12px;white-space:nowrap}
+.muted{color:#5d6a61;font-size:13px}
+ul{margin:6px 0;padding-left:18px}
+</style>
+</head>
+<body>
+<header>
+<h1>Storage release signoff</h1>
+<p>Can this battery storage and microgrid design be released? Each customer need is traced to a requirement and a result, the availability guarantee is rebuilt from the block diagram, and the answer is a written yes or no. All sites and figures are invented.</p>
+</header>
+<main>
+<section><h2>Site</h2><div class="row" id="sites"></div><p class="muted" id="blurb"></p></section>
+<section><div class="cards" id="verdicts" aria-live="polite"></div></section>
+<section>
+<h2>Availability model</h2>
+<p class="muted">Blocks in series, each needing k of n units. Without a spare on site, repair waits for the supplier lead time. A block with only a datasheet is counted at half its stated time between failures. Change installed units or spares and the availability and verdicts are computed again.</p>
+<p id="avail"></p>
+<div class="scroll"><table><thead><tr><th>Block</th><th>Needed</th><th>Installed</th><th>Spare on site</th><th>Evidence</th><th>Availability</th><th>Hours down a year</th></tr></thead><tbody id="blocks"></tbody></table></div>
+</section>
+<section>
+<h2>Requirement traceability</h2>
+<div class="scroll"><table><thead><tr><th>Customer need</th><th>Requirement</th><th>Verified by</th><th>Result</th><th>Status</th></tr></thead><tbody id="trace"></tbody></table></div>
+</section>
+<section>
+<h2>Failure modes (FMEA)</h2>
+<div class="scroll"><table><thead><tr><th>Ref</th><th>Failure mode</th><th>S</th><th>O</th><th>D</th><th>RPN</th><th>Mitigation</th><th>State</th></tr></thead><tbody id="fmea"></tbody></table></div>
+</section>
+<section>
+<h2>Written decision</h2>
+<div class="row">
+<select id="release" aria-label="Release"><option value="construction">Release for construction</option><option value="quotation">Release for quotation</option></select>
+<button class="primary" id="write">Write the memo</button>
+<label><input type="checkbox" id="memoModel" checked> ask a model</label>
+<button id="badmemo">Try a memo that says yes to everything</button>
+</div>
+<p id="memo"></p><p class="muted" id="memoNote"></p>
+<div class="row">
+<input id="signer" placeholder="Your name" aria-label="Your name">
+<button id="sign">Sign the release</button><button id="hold">Record a hold</button>
+</div>
+<p id="signed"></p>
+</section>
+<section>
+<h2>New customer need to requirement</h2>
+<div class="row" id="samples"></div>
+<p><textarea id="need" aria-label="Customer need"></textarea></p>
+<div class="row"><button class="primary" id="draft">Draft requirement</button><label><input type="checkbox" id="reqModel" checked> ask a model</label></div>
+<p id="drafted"></p><p class="muted" id="draftNote"></p>
+</section>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+let site="dc",changes={},seq=0;
+async function post(url,body){
+  const r=await fetch(url,{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify(body)});
+  const d=await r.json().catch(()=>({}));
+  if(!r.ok) throw new Error(typeof d.detail==="string"?d.detail:"The request failed. Try again.");
+  return d;
+}
+const tag=s=>`<span class="tag ${s==="passed"||s==="verified"?"yes":s==="not run"?"wait":"no"}">${esc(s)}</span>`;
+function clearMemo(){$("memo").textContent="";$("memoNote").textContent="";$("signed").textContent="";}
+async function load(){
+  const mine=++seq,d=await post("/api/assess",{site,changes});
+  if(mine!==seq) return;
+  $("blurb").textContent=d.site.blurb;
+  $("verdicts").innerHTML=Object.entries(d.releases).map(([k,v])=>`<div class="card"><div class="muted">Release for ${k}</div><div class="big ${v.yes?"yes":"no"}">${v.yes?"YES":"NO"}</div>${v.yes?'<div class="muted">No check is open.</div>':`<ul>${v.reasons.map(r=>`<li>${esc(r.text)}</li>`).join("")}</ul>`}</div>`).join("");
+  const m=d.model;
+  $("avail").innerHTML=`<span class="big ${m.met?"yes":"no"}">${m.backed_pct}%</span> on held evidence, against a ${m.guarantee_pct}% guarantee. On datasheet figures it would read ${m.datasheet_pct}%.`;
+  $("blocks").innerHTML=m.blocks.map(b=>`<tr><td><b>${b.id}</b> ${esc(b.name)}</td><td>${b.needed}</td><td><input type="number" min="${b.needed}" max="${b.needed+3}" value="${b.installed}" data-b="${b.id}" data-f="installed" aria-label="${b.id} installed units"></td><td><select data-b="${b.id}" data-f="spares" aria-label="${b.id} spare on site"><option value="0"${b.spares?"":" selected"}>no</option><option value="1"${b.spares?" selected":""}>yes</option></select></td><td>${b.evidence}</td><td>${b.availability}%</td><td>${b.hours_down_per_year}</td></tr>`).join("");
+  $("trace").innerHTML=d.trace.map(r=>`<tr><td><b>${r.need_id}</b> ${esc(r.need)}</td><td>${r.id?`<b>${r.id}</b> ${esc(r.text)}`:""}</td><td>${r.method}</td><td>${esc(r.result)}</td><td>${tag(r.status)}</td></tr>`).join("");
+  $("fmea").innerHTML=d.fmea.map(f=>`<tr><td>${f.id}</td><td>${f.block}: ${esc(f.mode)}</td><td>${f.severity}</td><td>${f.occurrence}</td><td>${f.detection}</td><td>${f.rpn}</td><td>${esc(f.mitigation)}</td><td>${tag(f.verified?"verified":"open")}</td></tr>`).join("");
+}
+$("blocks").addEventListener("change",e=>{
+  const i=e.target;if(!i.dataset.b||i.value==="") return;
+  (changes[i.dataset.b]??={})[i.dataset.f]=Math.round(Number(i.value));clearMemo();load();
+});
+$("release").onchange=clearMemo;
+$("write").onclick=async()=>{
+  clearMemo();$("memo").textContent="Writing...";
+  try{const d=await post("/api/memo",{site,changes,release:$("release").value,use_model:$("memoModel").checked});
+    $("memo").textContent=d.text;$("memoNote").textContent=d.source==="model"?"Written by "+d.note+" and checked against the findings.":d.note||"Written by rules.";
+  }catch(e){$("memo").textContent=e.message;}
+};
+$("badmemo").onclick=async()=>{
+  clearMemo();
+  const text="YES: release it. All tests passed and availability is 99.99%.";
+  const d=await post("/api/memo/check",{site,changes,release:$("release").value,text});
+  $("memo").textContent='Proposed memo: "'+text+'"';$("memoNote").textContent=d.accepted?"Accepted.":"Rejected. "+d.reason;
+};
+async function sign(approve){
+  const signer=$("signer").value.trim();
+  if(!signer){$("signed").textContent="Type your name first.";return;}
+  $("signed").textContent="Recording...";
+  try{const d=await post("/api/sign",{site,changes,release:$("release").value,approve,signer});
+    $("signed").textContent=`${d.decision==="released"?"Released":"Held"} by ${d.signer}: ${d.site}, ${d.release}. Open items: ${d.open_items.join(", ")||"none"}. Evidence hash ${d.evidence_hash}.`;
+  }catch(e){$("signed").textContent=e.message;}
+}
+$("sign").onclick=()=>sign(true);$("hold").onclick=()=>sign(false);
+$("draft").onclick=async()=>{
+  $("drafted").textContent="Drafting...";$("draftNote").textContent="";
+  try{const d=await post("/api/requirement",{need:$("need").value,use_model:$("reqModel").checked});
+    $("drafted").innerHTML=d.accepted?`<b>${esc(d.text)}</b> Verified by ${esc(d.method)}. Status: <span class="tag wait">not run</span>`:'<span class="tag no">not written</span>';
+    $("draftNote").textContent=d.source==="model"?"Written by "+d.note+" and checked against the need.":d.note||"Written by rules.";
+  }catch(e){$("drafted").textContent=e.message;}
+};
+(async()=>{
+  const d=await (await fetch("/api/sites")).json();
+  $("sites").innerHTML=d.sites.map(s=>`<button data-s="${s.id}">${esc(s.title)}</button>`).join("");
+  const mark=()=>document.querySelectorAll("[data-s]").forEach(b=>b.classList.toggle("on",b.dataset.s===site));
+  $("sites").onclick=e=>{if(e.target.dataset.s){site=e.target.dataset.s;changes={};clearMemo();mark();load();}};
+  $("samples").innerHTML=d.needs.map((n,i)=>`<button data-n="${i}">Sample need ${i+1}</button>`).join("");
+  $("samples").onclick=e=>{if(e.target.dataset.n){$("need").value=d.needs[e.target.dataset.n];$("drafted").textContent="";$("draftNote").textContent="";}};
+  $("need").value=d.needs[0];mark();load();
+})();
+</script>
+</body>
+</html>
