@@ -20,7 +20,7 @@ All people, companies, systems and AI agents are invented.
 ## Try it
 
 1. Press **Reset sample data**. The register calls 6 of 6 controls effective, and the records prove 0. The top finding is a token used 18 days after its owner left, although the offboarding ticket is closed. Each fact links to its file and line: press the link beside "Last used" to read it.
-2. Press **Send to counsel**. This also orders the fix. This finding cannot be accepted, and the screen says why. Then open the team wiki finding. It scores 6, so you may give a **Reason** and press **Accept the risk**.
+2. Press **Send to counsel**. This also orders the fix. This finding cannot be accepted, and the screen says why. Then open the team wiki finding. At score 6 you may give a **Reason** and press **Accept the risk**.
 3. Press **Load Friday's export**. Five findings are fixed and proven. The token's new ticket is closed too, but the token still works, so it reads **Overdue, still failing**. The reporting account has vanished from the export and reads **Not proven**.
 4. Press **Load next Monday's export**. The token is disabled now, but the control reads **Works now, failed before**. Write what let it happen and press **Record the cause**.
 5. Open **Leadership brief** for the page that goes to counsel and the president.
@@ -85,11 +85,11 @@ python -m uvicorn proofdesk.main:app --port 8080
 
 ## Technical details
 
-- **Privacy:** records stay in the browser tab's session storage. The server has no upload route, and its content policy sets `connect-src 'none'`. No model is used.
+- **Privacy:** records stay in the tab's session storage. The server has no upload route. Its content policy sets `connect-src 'none'`. No model is used.
 - **Matching:** accounts are matched to HR by email address, former addresses included. A rehired person is not a leaver. An open account whose address belongs to a leaver and a colleague becomes a finding.
 - **Risk score:** likelihood times impact, from 2 to 25. Each score shows its parts.
 - **Evidence record:** open a control and press **Show evidence record** for the rule, the population, the exceptions and the SHA-256 of each file.
-- **Tests:** the expected results were worked out by hand.
+- **Tests:** expected results were worked out by hand.
 - **Limits:** 20,000 rows per file and 5 MB per opened file. Times without a zone are read as UTC.
 - **Not kept:** the desk has no database and no log of its own decisions. Copy the brief before you close the tab.
 - **Not included:** connections to live systems, vendor reviews, training, and the other controls of both standards. The control references are a short mapping.
