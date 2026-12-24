@@ -1,0 +1,1092 @@
+{
+ "metadata": {
+  "dbt_schema_version": "https://schemas.getdbt.com/dbt/manifest/v12.json"
+ },
+ "nodes": {
+  "model.northlane.dim_customer": {
+   "unique_id": "model.northlane.dim_customer",
+   "resource_type": "model",
+   "name": "dim_customer",
+   "package_name": "northlane",
+   "fqn": [
+    "northlane",
+    "marts",
+    "dim_customer"
+   ],
+   "database": "analytics",
+   "schema": "analytics_marts",
+   "alias": "dim_customer",
+   "depends_on": {
+    "nodes": [
+     "model.northlane.stg_salesforce__account",
+     "model.northlane.stg_product_app__subscription"
+    ]
+   },
+   "config": {
+    "enabled": true,
+    "materialized": "table"
+   }
+  },
+  "model.northlane.fct_board_metrics": {
+   "unique_id": "model.northlane.fct_board_metrics",
+   "resource_type": "model",
+   "name": "fct_board_metrics",
+   "package_name": "northlane",
+   "fqn": [
+    "northlane",
+    "marts",
+    "fct_board_metrics"
+   ],
+   "database": "analytics",
+   "schema": "analytics_marts",
+   "alias": "fct_board_metrics",
+   "depends_on": {
+    "nodes": [
+     "model.northlane.fct_revenue",
+     "model.northlane.dim_customer"
+    ]
+   },
+   "config": {
+    "enabled": true,
+    "materialized": "table"
+   }
+  },
+  "model.northlane.fct_delivery_flow": {
+   "unique_id": "model.northlane.fct_delivery_flow",
+   "resource_type": "model",
+   "name": "fct_delivery_flow",
+   "package_name": "northlane",
+   "fqn": [
+    "northlane",
+    "marts",
+    "fct_delivery_flow"
+   ],
+   "database": "analytics",
+   "schema": "analytics_marts",
+   "alias": "fct_delivery_flow",
+   "depends_on": {
+    "nodes": [
+     "model.northlane.stg_jira__issue",
+     "model.northlane.stg_jira__issue_changelog"
+    ]
+   },
+   "config": {
+    "enabled": true,
+    "materialized": "table"
+   }
+  },
+  "model.northlane.fct_email_engagement": {
+   "unique_id": "model.northlane.fct_email_engagement",
+   "resource_type": "model",
+   "name": "fct_email_engagement",
+   "package_name": "northlane",
+   "fqn": [
+    "northlane",
+    "marts",
+    "fct_email_engagement"
+   ],
+   "database": "analytics",
+   "schema": "analytics_marts",
+   "alias": "fct_email_engagement",
+   "depends_on": {
+    "nodes": [
+     "model.northlane.stg_hubspot__email_event",
+     "model.northlane.stg_hubspot__contact"
+    ]
+   },
+   "config": {
+    "enabled": true,
+    "materialized": "table"
+   }
+  },
+  "model.northlane.fct_lead_score": {
+   "unique_id": "model.northlane.fct_lead_score",
+   "resource_type": "model",
+   "name": "fct_lead_score",
+   "package_name": "northlane",
+   "fqn": [
+    "northlane",
+    "marts",
+    "fct_lead_score"
+   ],
+   "database": "analytics",
+   "schema": "analytics_marts",
+   "alias": "fct_lead_score",
+   "depends_on": {
+    "nodes": [
+     "model.northlane.stg_hubspot__contact",
+     "model.northlane.stg_hubspot__form_submission"
+    ]
+   },
+   "config": {
+    "enabled": true,
+    "materialized": "table"
+   }
+  },
+  "model.northlane.fct_pipeline_snapshot": {
+   "unique_id": "model.northlane.fct_pipeline_snapshot",
+   "resource_type": "model",
+   "name": "fct_pipeline_snapshot",
+   "package_name": "northlane",
+   "fqn": [
+    "northlane",
+    "marts",
+    "fct_pipeline_snapshot"
+   ],
+   "database": "analytics",
+   "schema": "analytics_marts",
+   "alias": "fct_pipeline_snapshot",
+   "depends_on": {
+    "nodes": [
+     "model.northlane.stg_salesforce__opportunity",
+     "model.northlane.stg_salesforce__opportunity_history"
+    ]
+   },
+   "config": {
+    "enabled": true,
+    "materialized": "table"
+   }
+  },
+  "model.northlane.fct_product_usage": {
+   "unique_id": "model.northlane.fct_product_usage",
+   "resource_type": "model",
+   "name": "fct_product_usage",
+   "package_name": "northlane",
+   "fqn": [
+    "northlane",
+    "marts",
+    "fct_product_usage"
+   ],
+   "database": "analytics",
+   "schema": "analytics_marts",
+   "alias": "fct_product_usage",
+   "depends_on": {
+    "nodes": [
+     "model.northlane.stg_product_app__session_event",
+     "model.northlane.stg_product_app__subscription"
+    ]
+   },
+   "config": {
+    "enabled": true,
+    "materialized": "table"
+   }
+  },
+  "model.northlane.fct_revenue": {
+   "unique_id": "model.northlane.fct_revenue",
+   "resource_type": "model",
+   "name": "fct_revenue",
+   "package_name": "northlane",
+   "fqn": [
+    "northlane",
+    "marts",
+    "fct_revenue"
+   ],
+   "database": "analytics",
+   "schema": "analytics_marts",
+   "alias": "fct_revenue",
+   "depends_on": {
+    "nodes": [
+     "model.northlane.stg_netsuite__transaction_line",
+     "model.northlane.stg_netsuite__gl_account"
+    ]
+   },
+   "config": {
+    "enabled": true,
+    "materialized": "table"
+   }
+  },
+  "model.northlane.fct_ticket_answers": {
+   "unique_id": "model.northlane.fct_ticket_answers",
+   "resource_type": "model",
+   "name": "fct_ticket_answers",
+   "package_name": "northlane",
+   "fqn": [
+    "northlane",
+    "marts",
+    "fct_ticket_answers"
+   ],
+   "database": "analytics",
+   "schema": "analytics_marts",
+   "alias": "fct_ticket_answers",
+   "depends_on": {
+    "nodes": [
+     "model.northlane.stg_zendesk__ticket",
+     "model.northlane.stg_zendesk__ticket_event"
+    ]
+   },
+   "config": {
+    "enabled": true,
+    "materialized": "table"
+   }
+  },
+  "model.northlane.fct_ticket_queue": {
+   "unique_id": "model.northlane.fct_ticket_queue",
+   "resource_type": "model",
+   "name": "fct_ticket_queue",
+   "package_name": "northlane",
+   "fqn": [
+    "northlane",
+    "marts",
+    "fct_ticket_queue"
+   ],
+   "database": "analytics",
+   "schema": "analytics_marts",
+   "alias": "fct_ticket_queue",
+   "depends_on": {
+    "nodes": [
+     "model.northlane.stg_zendesk__ticket"
+    ]
+   },
+   "config": {
+    "enabled": true,
+    "materialized": "table"
+   }
+  },
+  "model.northlane.mart_campaign_attribution": {
+   "unique_id": "model.northlane.mart_campaign_attribution",
+   "resource_type": "model",
+   "name": "mart_campaign_attribution",
+   "package_name": "northlane",
+   "fqn": [
+    "northlane",
+    "marts",
+    "mart_campaign_attribution"
+   ],
+   "database": "analytics",
+   "schema": "analytics_marts",
+   "alias": "mart_campaign_attribution",
+   "depends_on": {
+    "nodes": [
+     "model.northlane.fct_email_engagement",
+     "model.northlane.stg_salesforce__opportunity"
+    ]
+   },
+   "config": {
+    "enabled": true,
+    "materialized": "table"
+   }
+  },
+  "model.northlane.stg_hubspot__contact": {
+   "unique_id": "model.northlane.stg_hubspot__contact",
+   "resource_type": "model",
+   "name": "stg_hubspot__contact",
+   "package_name": "northlane",
+   "fqn": [
+    "northlane",
+    "staging",
+    "stg_hubspot__contact"
+   ],
+   "database": "analytics",
+   "schema": "analytics_staging",
+   "alias": "stg_hubspot__contact",
+   "depends_on": {
+    "nodes": [
+     "source.northlane.hubspot.contact"
+    ]
+   },
+   "config": {
+    "enabled": true,
+    "materialized": "incremental"
+   }
+  },
+  "model.northlane.stg_hubspot__email_event": {
+   "unique_id": "model.northlane.stg_hubspot__email_event",
+   "resource_type": "model",
+   "name": "stg_hubspot__email_event",
+   "package_name": "northlane",
+   "fqn": [
+    "northlane",
+    "staging",
+    "stg_hubspot__email_event"
+   ],
+   "database": "analytics",
+   "schema": "analytics_staging",
+   "alias": "stg_hubspot__email_event",
+   "depends_on": {
+    "nodes": [
+     "source.northlane.hubspot.email_event"
+    ]
+   },
+   "config": {
+    "enabled": true,
+    "materialized": "incremental"
+   }
+  },
+  "model.northlane.stg_hubspot__form_submission": {
+   "unique_id": "model.northlane.stg_hubspot__form_submission",
+   "resource_type": "model",
+   "name": "stg_hubspot__form_submission",
+   "package_name": "northlane",
+   "fqn": [
+    "northlane",
+    "staging",
+    "stg_hubspot__form_submission"
+   ],
+   "database": "analytics",
+   "schema": "analytics_staging",
+   "alias": "stg_hubspot__form_submission",
+   "depends_on": {
+    "nodes": [
+     "source.northlane.hubspot.form_submission"
+    ]
+   },
+   "config": {
+    "enabled": true,
+    "materialized": "incremental"
+   }
+  },
+  "model.northlane.stg_jira__issue": {
+   "unique_id": "model.northlane.stg_jira__issue",
+   "resource_type": "model",
+   "name": "stg_jira__issue",
+   "package_name": "northlane",
+   "fqn": [
+    "northlane",
+    "staging",
+    "stg_jira__issue"
+   ],
+   "database": "analytics",
+   "schema": "analytics_staging",
+   "alias": "stg_jira__issue",
+   "depends_on": {
+    "nodes": [
+     "source.northlane.jira.issue"
+    ]
+   },
+   "config": {
+    "enabled": true,
+    "materialized": "incremental"
+   }
+  },
+  "model.northlane.stg_jira__issue_changelog": {
+   "unique_id": "model.northlane.stg_jira__issue_changelog",
+   "resource_type": "model",
+   "name": "stg_jira__issue_changelog",
+   "package_name": "northlane",
+   "fqn": [
+    "northlane",
+    "staging",
+    "stg_jira__issue_changelog"
+   ],
+   "database": "analytics",
+   "schema": "analytics_staging",
+   "alias": "stg_jira__issue_changelog",
+   "depends_on": {
+    "nodes": [
+     "source.northlane.jira.issue_changelog"
+    ]
+   },
+   "config": {
+    "enabled": true,
+    "materialized": "incremental"
+   }
+  },
+  "model.northlane.stg_netsuite__gl_account": {
+   "unique_id": "model.northlane.stg_netsuite__gl_account",
+   "resource_type": "model",
+   "name": "stg_netsuite__gl_account",
+   "package_name": "northlane",
+   "fqn": [
+    "northlane",
+    "staging",
+    "stg_netsuite__gl_account"
+   ],
+   "database": "analytics",
+   "schema": "analytics_staging",
+   "alias": "stg_netsuite__gl_account",
+   "depends_on": {
+    "nodes": [
+     "source.northlane.netsuite.gl_account"
+    ]
+   },
+   "config": {
+    "enabled": true,
+    "materialized": "incremental"
+   }
+  },
+  "model.northlane.stg_netsuite__transaction_line": {
+   "unique_id": "model.northlane.stg_netsuite__transaction_line",
+   "resource_type": "model",
+   "name": "stg_netsuite__transaction_line",
+   "package_name": "northlane",
+   "fqn": [
+    "northlane",
+    "staging",
+    "stg_netsuite__transaction_line"
+   ],
+   "database": "analytics",
+   "schema": "analytics_staging",
+   "alias": "stg_netsuite__transaction_line",
+   "depends_on": {
+    "nodes": [
+     "source.northlane.netsuite.transaction_line"
+    ]
+   },
+   "config": {
+    "enabled": true,
+    "materialized": "incremental"
+   }
+  },
+  "model.northlane.stg_product_app__session_event": {
+   "unique_id": "model.northlane.stg_product_app__session_event",
+   "resource_type": "model",
+   "name": "stg_product_app__session_event",
+   "package_name": "northlane",
+   "fqn": [
+    "northlane",
+    "staging",
+    "stg_product_app__session_event"
+   ],
+   "database": "analytics",
+   "schema": "analytics_staging",
+   "alias": "stg_product_app__session_event",
+   "depends_on": {
+    "nodes": [
+     "source.northlane.product_app.session_event"
+    ]
+   },
+   "config": {
+    "enabled": true,
+    "materialized": "incremental"
+   }
+  },
+  "model.northlane.stg_product_app__subscription": {
+   "unique_id": "model.northlane.stg_product_app__subscription",
+   "resource_type": "model",
+   "name": "stg_product_app__subscription",
+   "package_name": "northlane",
+   "fqn": [
+    "northlane",
+    "staging",
+    "stg_product_app__subscription"
+   ],
+   "database": "analytics",
+   "schema": "analytics_staging",
+   "alias": "stg_product_app__subscription",
+   "depends_on": {
+    "nodes": [
+     "source.northlane.product_app.subscription"
+    ]
+   },
+   "config": {
+    "enabled": true,
+    "materialized": "incremental"
+   }
+  },
+  "model.northlane.stg_salesforce__account": {
+   "unique_id": "model.northlane.stg_salesforce__account",
+   "resource_type": "model",
+   "name": "stg_salesforce__account",
+   "package_name": "northlane",
+   "fqn": [
+    "northlane",
+    "staging",
+    "stg_salesforce__account"
+   ],
+   "database": "analytics",
+   "schema": "analytics_staging",
+   "alias": "stg_salesforce__account",
+   "depends_on": {
+    "nodes": [
+     "source.northlane.salesforce.account"
+    ]
+   },
+   "config": {
+    "enabled": true,
+    "materialized": "incremental"
+   }
+  },
+  "model.northlane.stg_salesforce__opportunity": {
+   "unique_id": "model.northlane.stg_salesforce__opportunity",
+   "resource_type": "model",
+   "name": "stg_salesforce__opportunity",
+   "package_name": "northlane",
+   "fqn": [
+    "northlane",
+    "staging",
+    "stg_salesforce__opportunity"
+   ],
+   "database": "analytics",
+   "schema": "analytics_staging",
+   "alias": "stg_salesforce__opportunity",
+   "depends_on": {
+    "nodes": [
+     "source.northlane.salesforce.opportunity"
+    ]
+   },
+   "config": {
+    "enabled": true,
+    "materialized": "incremental"
+   }
+  },
+  "model.northlane.stg_salesforce__opportunity_history": {
+   "unique_id": "model.northlane.stg_salesforce__opportunity_history",
+   "resource_type": "model",
+   "name": "stg_salesforce__opportunity_history",
+   "package_name": "northlane",
+   "fqn": [
+    "northlane",
+    "staging",
+    "stg_salesforce__opportunity_history"
+   ],
+   "database": "analytics",
+   "schema": "analytics_staging",
+   "alias": "stg_salesforce__opportunity_history",
+   "depends_on": {
+    "nodes": [
+     "source.northlane.salesforce.opportunity_history"
+    ]
+   },
+   "config": {
+    "enabled": true,
+    "materialized": "incremental"
+   }
+  },
+  "model.northlane.stg_zendesk__ticket": {
+   "unique_id": "model.northlane.stg_zendesk__ticket",
+   "resource_type": "model",
+   "name": "stg_zendesk__ticket",
+   "package_name": "northlane",
+   "fqn": [
+    "northlane",
+    "staging",
+    "stg_zendesk__ticket"
+   ],
+   "database": "analytics",
+   "schema": "analytics_staging",
+   "alias": "stg_zendesk__ticket",
+   "depends_on": {
+    "nodes": [
+     "source.northlane.zendesk.ticket"
+    ]
+   },
+   "config": {
+    "enabled": true,
+    "materialized": "incremental"
+   }
+  },
+  "model.northlane.stg_zendesk__ticket_event": {
+   "unique_id": "model.northlane.stg_zendesk__ticket_event",
+   "resource_type": "model",
+   "name": "stg_zendesk__ticket_event",
+   "package_name": "northlane",
+   "fqn": [
+    "northlane",
+    "staging",
+    "stg_zendesk__ticket_event"
+   ],
+   "database": "analytics",
+   "schema": "analytics_staging",
+   "alias": "stg_zendesk__ticket_event",
+   "depends_on": {
+    "nodes": [
+     "source.northlane.zendesk.ticket_event"
+    ]
+   },
+   "config": {
+    "enabled": true,
+    "materialized": "incremental"
+   }
+  }
+ },
+ "sources": {
+  "source.northlane.hubspot.contact": {
+   "unique_id": "source.northlane.hubspot.contact",
+   "resource_type": "source",
+   "name": "contact",
+   "package_name": "northlane",
+   "fqn": [
+    "northlane",
+    "staging",
+    "hubspot",
+    "contact"
+   ],
+   "database": "raw",
+   "schema": "hubspot",
+   "identifier": "contact",
+   "source_name": "hubspot",
+   "depends_on": {
+    "nodes": []
+   },
+   "config": {
+    "enabled": true
+   }
+  },
+  "source.northlane.hubspot.email_event": {
+   "unique_id": "source.northlane.hubspot.email_event",
+   "resource_type": "source",
+   "name": "email_event",
+   "package_name": "northlane",
+   "fqn": [
+    "northlane",
+    "staging",
+    "hubspot",
+    "email_event"
+   ],
+   "database": "raw",
+   "schema": "hubspot",
+   "identifier": "email_event",
+   "source_name": "hubspot",
+   "depends_on": {
+    "nodes": []
+   },
+   "config": {
+    "enabled": true
+   }
+  },
+  "source.northlane.hubspot.form_submission": {
+   "unique_id": "source.northlane.hubspot.form_submission",
+   "resource_type": "source",
+   "name": "form_submission",
+   "package_name": "northlane",
+   "fqn": [
+    "northlane",
+    "staging",
+    "hubspot",
+    "form_submission"
+   ],
+   "database": "raw",
+   "schema": "hubspot",
+   "identifier": "form_submission",
+   "source_name": "hubspot",
+   "depends_on": {
+    "nodes": []
+   },
+   "config": {
+    "enabled": true
+   }
+  },
+  "source.northlane.jira.issue": {
+   "unique_id": "source.northlane.jira.issue",
+   "resource_type": "source",
+   "name": "issue",
+   "package_name": "northlane",
+   "fqn": [
+    "northlane",
+    "staging",
+    "jira",
+    "issue"
+   ],
+   "database": "raw",
+   "schema": "jira",
+   "identifier": "issue",
+   "source_name": "jira",
+   "depends_on": {
+    "nodes": []
+   },
+   "config": {
+    "enabled": true
+   }
+  },
+  "source.northlane.jira.issue_changelog": {
+   "unique_id": "source.northlane.jira.issue_changelog",
+   "resource_type": "source",
+   "name": "issue_changelog",
+   "package_name": "northlane",
+   "fqn": [
+    "northlane",
+    "staging",
+    "jira",
+    "issue_changelog"
+   ],
+   "database": "raw",
+   "schema": "jira",
+   "identifier": "issue_changelog",
+   "source_name": "jira",
+   "depends_on": {
+    "nodes": []
+   },
+   "config": {
+    "enabled": true
+   }
+  },
+  "source.northlane.netsuite.gl_account": {
+   "unique_id": "source.northlane.netsuite.gl_account",
+   "resource_type": "source",
+   "name": "gl_account",
+   "package_name": "northlane",
+   "fqn": [
+    "northlane",
+    "staging",
+    "netsuite",
+    "gl_account"
+   ],
+   "database": "raw",
+   "schema": "netsuite",
+   "identifier": "gl_account",
+   "source_name": "netsuite",
+   "depends_on": {
+    "nodes": []
+   },
+   "config": {
+    "enabled": true
+   }
+  },
+  "source.northlane.netsuite.transaction_line": {
+   "unique_id": "source.northlane.netsuite.transaction_line",
+   "resource_type": "source",
+   "name": "transaction_line",
+   "package_name": "northlane",
+   "fqn": [
+    "northlane",
+    "staging",
+    "netsuite",
+    "transaction_line"
+   ],
+   "database": "raw",
+   "schema": "netsuite",
+   "identifier": "transaction_line",
+   "source_name": "netsuite",
+   "depends_on": {
+    "nodes": []
+   },
+   "config": {
+    "enabled": true
+   }
+  },
+  "source.northlane.product_app.session_event": {
+   "unique_id": "source.northlane.product_app.session_event",
+   "resource_type": "source",
+   "name": "session_event",
+   "package_name": "northlane",
+   "fqn": [
+    "northlane",
+    "staging",
+    "product_app",
+    "session_event"
+   ],
+   "database": "raw",
+   "schema": "product_app",
+   "identifier": "session_event",
+   "source_name": "product_app",
+   "depends_on": {
+    "nodes": []
+   },
+   "config": {
+    "enabled": true
+   }
+  },
+  "source.northlane.product_app.subscription": {
+   "unique_id": "source.northlane.product_app.subscription",
+   "resource_type": "source",
+   "name": "subscription",
+   "package_name": "northlane",
+   "fqn": [
+    "northlane",
+    "staging",
+    "product_app",
+    "subscription"
+   ],
+   "database": "raw",
+   "schema": "product_app",
+   "identifier": "subscription",
+   "source_name": "product_app",
+   "depends_on": {
+    "nodes": []
+   },
+   "config": {
+    "enabled": true
+   }
+  },
+  "source.northlane.salesforce.account": {
+   "unique_id": "source.northlane.salesforce.account",
+   "resource_type": "source",
+   "name": "account",
+   "package_name": "northlane",
+   "fqn": [
+    "northlane",
+    "staging",
+    "salesforce",
+    "account"
+   ],
+   "database": "raw",
+   "schema": "salesforce",
+   "identifier": "account",
+   "source_name": "salesforce",
+   "depends_on": {
+    "nodes": []
+   },
+   "config": {
+    "enabled": true
+   }
+  },
+  "source.northlane.salesforce.opportunity": {
+   "unique_id": "source.northlane.salesforce.opportunity",
+   "resource_type": "source",
+   "name": "opportunity",
+   "package_name": "northlane",
+   "fqn": [
+    "northlane",
+    "staging",
+    "salesforce",
+    "opportunity"
+   ],
+   "database": "raw",
+   "schema": "salesforce",
+   "identifier": "opportunity",
+   "source_name": "salesforce",
+   "depends_on": {
+    "nodes": []
+   },
+   "config": {
+    "enabled": true
+   }
+  },
+  "source.northlane.salesforce.opportunity_history": {
+   "unique_id": "source.northlane.salesforce.opportunity_history",
+   "resource_type": "source",
+   "name": "opportunity_history",
+   "package_name": "northlane",
+   "fqn": [
+    "northlane",
+    "staging",
+    "salesforce",
+    "opportunity_history"
+   ],
+   "database": "raw",
+   "schema": "salesforce",
+   "identifier": "opportunity_history",
+   "source_name": "salesforce",
+   "depends_on": {
+    "nodes": []
+   },
+   "config": {
+    "enabled": true
+   }
+  },
+  "source.northlane.zendesk.ticket": {
+   "unique_id": "source.northlane.zendesk.ticket",
+   "resource_type": "source",
+   "name": "ticket",
+   "package_name": "northlane",
+   "fqn": [
+    "northlane",
+    "staging",
+    "zendesk",
+    "ticket"
+   ],
+   "database": "raw",
+   "schema": "zendesk",
+   "identifier": "ticket",
+   "source_name": "zendesk",
+   "depends_on": {
+    "nodes": []
+   },
+   "config": {
+    "enabled": true
+   }
+  },
+  "source.northlane.zendesk.ticket_event": {
+   "unique_id": "source.northlane.zendesk.ticket_event",
+   "resource_type": "source",
+   "name": "ticket_event",
+   "package_name": "northlane",
+   "fqn": [
+    "northlane",
+    "staging",
+    "zendesk",
+    "ticket_event"
+   ],
+   "database": "raw",
+   "schema": "zendesk",
+   "identifier": "ticket_event",
+   "source_name": "zendesk",
+   "depends_on": {
+    "nodes": []
+   },
+   "config": {
+    "enabled": true
+   }
+  }
+ },
+ "exposures": {
+  "exposure.northlane.crm_lead_scores": {
+   "unique_id": "exposure.northlane.crm_lead_scores",
+   "resource_type": "exposure",
+   "name": "crm_lead_scores",
+   "label": "Lead scores in the CRM",
+   "type": "application",
+   "owner": {
+    "email": "crm_lead_scores@northlane.example",
+    "name": "Marketing operations"
+   },
+   "package_name": "northlane",
+   "fqn": [
+    "northlane",
+    "marts",
+    "crm_lead_scores"
+   ],
+   "meta": {
+    "fresh_within_hours": 4
+   },
+   "depends_on": {
+    "nodes": [
+     "model.northlane.fct_lead_score"
+    ]
+   },
+   "config": {
+    "enabled": true,
+    "meta": {
+     "fresh_within_hours": 4
+    }
+   }
+  },
+  "exposure.northlane.customer_health": {
+   "unique_id": "exposure.northlane.customer_health",
+   "resource_type": "exposure",
+   "name": "customer_health",
+   "label": "Customer health",
+   "type": "dashboard",
+   "owner": {
+    "email": "customer_health@northlane.example",
+    "name": "Customer success"
+   },
+   "package_name": "northlane",
+   "fqn": [
+    "northlane",
+    "marts",
+    "customer_health"
+   ],
+   "meta": {
+    "fresh_within_hours": 24
+   },
+   "depends_on": {
+    "nodes": [
+     "model.northlane.fct_product_usage",
+     "model.northlane.dim_customer"
+    ]
+   },
+   "config": {
+    "enabled": true,
+    "meta": {
+     "fresh_within_hours": 24
+    }
+   }
+  },
+  "exposure.northlane.engineering_delivery": {
+   "unique_id": "exposure.northlane.engineering_delivery",
+   "resource_type": "exposure",
+   "name": "engineering_delivery",
+   "label": "Engineering delivery",
+   "type": "dashboard",
+   "owner": {
+    "email": "engineering_delivery@northlane.example",
+    "name": "Product engineering"
+   },
+   "package_name": "northlane",
+   "fqn": [
+    "northlane",
+    "marts",
+    "engineering_delivery"
+   ],
+   "meta": {
+    "fresh_within_hours": 24
+   },
+   "depends_on": {
+    "nodes": [
+     "model.northlane.fct_delivery_flow"
+    ]
+   },
+   "config": {
+    "enabled": true,
+    "meta": {
+     "fresh_within_hours": 24
+    }
+   }
+  },
+  "exposure.northlane.revenue_dashboard": {
+   "unique_id": "exposure.northlane.revenue_dashboard",
+   "resource_type": "exposure",
+   "name": "revenue_dashboard",
+   "label": "Revenue dashboard",
+   "type": "dashboard",
+   "owner": {
+    "email": "revenue_dashboard@northlane.example",
+    "name": "Finance"
+   },
+   "package_name": "northlane",
+   "fqn": [
+    "northlane",
+    "marts",
+    "revenue_dashboard"
+   ],
+   "meta": {
+    "fresh_within_hours": 24
+   },
+   "depends_on": {
+    "nodes": [
+     "model.northlane.fct_revenue"
+    ]
+   },
+   "config": {
+    "enabled": true,
+    "meta": {
+     "fresh_within_hours": 24
+    }
+   }
+  },
+  "exposure.northlane.sales_forecast": {
+   "unique_id": "exposure.northlane.sales_forecast",
+   "resource_type": "exposure",
+   "name": "sales_forecast",
+   "label": "Sales forecast",
+   "type": "dashboard",
+   "owner": {
+    "email": "sales_forecast@northlane.example",
+    "name": "Sales operations"
+   },
+   "package_name": "northlane",
+   "fqn": [
+    "northlane",
+    "marts",
+    "sales_forecast"
+   ],
+   "meta": {
+    "fresh_within_hours": 24
+   },
+   "depends_on": {
+    "nodes": [
+     "model.northlane.fct_pipeline_snapshot",
+     "model.northlane.dim_customer"
+    ]
+   },
+   "config": {
+    "enabled": true,
+    "meta": {
+     "fresh_within_hours": 24
+    }
+   }
+  },
+  "exposure.northlane.support_queue": {
+   "unique_id": "exposure.northlane.support_queue",
+   "resource_type": "exposure",
+   "name": "support_queue",
+   "label": "Support queue",
+   "type": "dashboard",
+   "owner": {
+    "email": "support_queue@northlane.example",
+    "name": "Customer support"
+   },
+   "package_name": "northlane",
+   "fqn": [
+    "northlane",
+    "marts",
+    "support_queue"
+   ],
+   "meta": {
+    "fresh_within_hours": 2
+   },
+   "depends_on": {
+    "nodes": [
+     "model.northlane.fct_ticket_queue"
+    ]
+   },
+   "config": {
+    "enabled": true,
+    "meta": {
+     "fresh_within_hours": 2
+    }
+   }
+  }
+ }
+}

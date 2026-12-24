@@ -1,0 +1,16 @@
+CONNECTOR,SCHEMA_NAME,TABLE_NAME,SYNC_MINUTES,PAID_ROWS
+Salesforce,salesforce,account,15,60000
+Salesforce,salesforce,opportunity,15,120000
+Salesforce,salesforce,opportunity_history,15,1400000
+Salesforce,salesforce,email_message,15,1900000
+HubSpot,hubspot,contact,15,450000
+HubSpot,hubspot,email_event,15,5800000
+HubSpot,hubspot,form_submission,15,40000
+NetSuite,netsuite,transaction_line,360,900000
+NetSuite,netsuite,gl_account,360,2000
+Zendesk,zendesk,ticket,15,110000
+Zendesk,zendesk,ticket_event,15,2200000
+Jira,jira,issue,60,30000
+Jira,jira,issue_changelog,60,1600000
+product_app,product_app,session_event,15,3500000
+product_app,product_app,subscription,15,50000

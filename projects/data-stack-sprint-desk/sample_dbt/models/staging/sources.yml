@@ -1,0 +1,40 @@
+version: 2
+sources:
+  - name: salesforce
+    database: raw
+    schema: salesforce
+    tables:
+      - name: account
+      - name: opportunity
+      - name: opportunity_history
+  - name: hubspot
+    database: raw
+    schema: hubspot
+    tables:
+      - name: contact
+      - name: email_event
+      - name: form_submission
+  - name: netsuite
+    database: raw
+    schema: netsuite
+    tables:
+      - name: transaction_line
+      - name: gl_account
+  - name: zendesk
+    database: raw
+    schema: zendesk
+    tables:
+      - name: ticket
+      - name: ticket_event
+  - name: jira
+    database: raw
+    schema: jira
+    tables:
+      - name: issue
+      - name: issue_changelog
+  - name: product_app
+    database: raw
+    schema: product_app
+    tables:
+      - name: session_event
+      - name: subscription

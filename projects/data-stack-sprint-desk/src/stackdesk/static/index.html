@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Data stack sprint desk</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <div><h1>Data stack sprint desk</h1>
+  <p>What the data team stops, slows and fixes this sprint, checked against who reads each table and what the bill really does.</p></div>
+  <button id="reset" class="quiet">Reset sample data</button>
+</header>
+<main>
+  <p id="error" role="alert" hidden></p>
+  <section id="headline" aria-live="polite"><p>Working out the sprint…</p></section>
+  <section id="controls"></section>
+  <section id="broken" role="status"></section>
+  <section id="sprint"></section>
+  <section id="detail"></section>
+  <section id="kept"></section>
+  <section id="rest"></section>
+  <div class="two"><section id="people"></section><section id="awake"></section></div>
+  <section id="output"></section>
+  <section id="files"></section>
+</main>
+<footer>Sample company, people, prices and data are invented. Your files stay in this browser tab: the server works on them and keeps nothing.</footer>
+<script type="module" src="app.js"></script>
+</body>
+</html>
