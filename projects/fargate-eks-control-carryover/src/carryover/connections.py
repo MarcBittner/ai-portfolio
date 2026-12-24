@@ -184,8 +184,25 @@ def _new_service(ctx, id_, service, title, purpose, by_pod):
     return _row(id_, title, "not needed", _state(ok), f"{purpose} {why}", [cite("tf", e.line), *cites])
 
 
+def _mounted_secret(ctx):
+    """The CSI driver reads with the pod's role. Without the permission the volume fails and the pod never starts."""
+    volume = ctx.mounts_secrets()
+    if volume is None:
+        return None
+    name = ctx.role_name()[0]
+    role = ctx.role_block(name) if name else None
+    ok = ctx.reads_secrets(role) if name else False
+    why = {True: f"{name} may read Secrets Manager.",
+           False: f"{name or 'The pod has no role, so it'} lacks secretsmanager:GetSecretValue. The volume would not mount and "
+                  "the pod would not start.",
+           None: f"The policies of {name} are not all in these files."}[ok]
+    return _row("secret", "Secrets Manager, for the mounted secret", "open", _state(ok),
+                "On Fargate the execution role fetched the secret. Here the pod's role does. " + why,
+                [cite("k8s", volume.line), cite("tf", role.line) if role is not None else None])
+
+
 def connections(ctx):
-    rows = [_balancer(ctx), _probe(ctx), _dns(ctx), *_databases(ctx), *_services(ctx)]
+    rows = [_balancer(ctx), _probe(ctx), _dns(ctx), *_databases(ctx), *_services(ctx), _mounted_secret(ctx)]
     if ctx.role_name()[2] == "irsa":
         rows.append(_new_service(ctx, "sts", "sts", "STS, for the pod's role",
                                  "The pod trades its service account token for role credentials at STS. "

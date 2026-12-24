@@ -338,3 +338,34 @@ resource "aws_iam_role_policy_attachment" "node_logs" {
   role       = aws_iam_role.node.name
   policy_arn = "arn:aws-us-gov:iam::aws:policy/CloudWatchAgentServerPolicy"
 }
+
+# On Fargate the execution role reads the secret, on EKS the pod's role does
+resource "aws_iam_policy" "secret" {
+  name = "doc-intake-secret"
+  policy = jsonencode({
+    Version = "2012-10-17"
+    Statement = [{
+      Effect   = "Allow"
+      Action   = ["secretsmanager:GetSecretValue", "secretsmanager:DescribeSecret"]
+      Resource = "arn:aws-us-gov:secretsmanager:us-gov-west-1:123456789012:secret:doc-intake/db-*"
+    }]
+  })
+}
+
+resource "aws_iam_role" "execution" {
+  name = "doc-intake-execution"
+  assume_role_policy = jsonencode({
+    Version   = "2012-10-17"
+    Statement = [{ Effect = "Allow", Action = "sts:AssumeRole", Principal = { Service = "ecs-tasks.amazonaws.com" } }]
+  })
+}
+
+resource "aws_iam_role_policy_attachment" "execution_secret" {
+  role       = aws_iam_role.execution.name
+  policy_arn = aws_iam_policy.secret.arn
+}
+
+resource "aws_iam_role_policy_attachment" "pod_secret" {
+  role       = aws_iam_role.pod.name
+  policy_arn = aws_iam_policy.secret.arn
+}

@@ -66,6 +66,28 @@ def _size(text, name):
             raise InputError(f"{name}: nested too deeply to read.")
 
 
+HCL_TOKENS = re.compile(r'#[^\n]*|//[^\n]*|/\*.*?\*/|"(?:\\.|[^"\\])*"|\n|.', re.DOTALL)
+MAX_OPERATORS = 200
+
+
+def _expressions(text, name):
+    """The Terraform parser goes one level deeper per operator. A long enough chain takes all memory of the server."""
+    count, parens, line = 0, 0, 1
+    for m in HCL_TOKENS.finditer(text):
+        t = m[0]
+        if t[0] == '"':
+            count += sum(len(re.findall(r"[-+*/%?&|<>!.]", x)) for x in re.findall(r"\$\{[^}]*", t))
+        elif t in "+-*/%?&|<>!.":
+            count += 1
+        elif t in ",{}" or (t == "\n" and parens <= 0):
+            count = 0
+        elif t in "()":
+            parens += 1 if t == "(" else -1
+        if count > MAX_OPERATORS:
+            raise InputError(f"{name}, line {line}: this expression is too long to read.")
+        line += t.count("\n")
+
+
 def load_yaml(text, name="manifests.yaml"):
     _size(text, name)
     try:
@@ -129,6 +151,7 @@ class Block(dict):
 class Terraform:
     def __init__(self, text, name="platform.tf"):
         _size(text, name)
+        _expressions(text, name)
         try:
             raw = hcl2.loads(text if text.endswith("\n") else text + "\n", with_meta=True)
         except RecursionError as e:

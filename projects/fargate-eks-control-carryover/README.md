@@ -6,7 +6,7 @@
 [![Python 3.11](https://img.shields.io/badge/Python-3.11-3776AB?logo=python&logoColor=white)](https://www.python.org/)
 [![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
 
-A government system may only run while its security controls hold. Fargate quietly meets several of them. Move the service to Kubernetes and they are gone, with no line in the change that says so. This app reads the files of both sides, names the controls that were lost, and helps to repair them.
+A government system may only run while its security controls hold. Fargate quietly meets several of them. Move the service to Kubernetes and they are gone, with no line in the change that says so. This app reads the files of both sides, names the NIST 800-53 controls that were lost, and helps to repair them. It is for the engineer who owns the move and has to show the proof.
 
 **Live demo: [fargate-eks-control-carryover-demo.tanglement.dev](https://fargate-eks-control-carryover-demo.tanglement.dev)**
 
@@ -16,10 +16,10 @@ The service, account and network in the sample are invented.
 
 ## Try it
 
-1. Read the verdict: **Do not cut over**. 7 of 16 controls are lost and 3 connections would fail. Open **Only the load balancer can connect**: the NetworkPolicy exists, but no setting turns enforcement on.
+1. Read the verdict: **Do not cut over**. 6 of 16 controls are not met, 3 connections would fail and 2 answers are not in the files. Open **Only the load balancer can connect**: the NetworkPolicy exists, but no setting turns enforcement on.
 2. Press **Give the pod the task's security group**. The network controls hold again, and two new failures appear: **Cluster DNS** and **Health probe**.
 3. Press **Allow cluster DNS**, then **Run the probe inside the container**. Both connections read **Works**.
-4. Press **Apply the other** 7 fixes. The verdict turns to **Ready for the cutover review**. Press **Write the change record** for a draft impact analysis.
+4. Press **Apply the other** 7 fixes. The verdict turns to **Needs a signature**: no file shows who patches the nodes, so that stays an open item. Press **Write the change record** for a draft impact analysis.
 5. Press **Reset sample data**, then **Copy the rules into a NetworkPolicy**. This route fails in other places: the database refuses the pod, and S3 cannot be named in a policy.
 
 ## What it does
@@ -33,12 +33,12 @@ The service, account and network in the sample are invented.
 
 ## Why it is built this way
 
-- **A policy only counts when something enforces it.** A NetworkPolicy is ignored until the VPC CNI add-on sets `enableNetworkPolicy`, or a Calico or Cilium agent is in the manifests.
-- **Security and running are checked together.** A fix can close a control and cut the app off from DNS. After each fix, both lists are worked out again from the edited files.
-- **Unclear is an answer.** When the files do not settle a question, the row says "Not shown in the files" and counts as open. It is not guessed.
-- **Fixes edit your text, not a copy of it.** They change the few lines they need and keep comments and order. If a safe edit is not possible, the app says so and leaves the file alone.
+- **A policy only counts when something enforces it.** A NetworkPolicy is ignored until the VPC CNI add-on sets `enableNetworkPolicy`, or a Calico or Cilium agent is in the manifests. Other engines are not recognised.
+- **Security and running are checked together.** A fix can close a control and cut the app off from DNS. After each fix, both lists are worked out again from the edited files. This is a reading of the rules, not a test on a live network.
+- **Unclear is an answer.** When the files do not settle a question, the row says "Not shown in the files" and counts as open. A missing setting is not read as a yes. The limit: only the listed controls are asked.
+- **Fixes edit your text, not a copy of it.** They change the few lines they need and keep the rest in place. The add-on's `configuration_values` are the exception: they are rewritten as one line. If a safe edit is not possible, the app says so and leaves the file alone.
 
-![The security group route: two controls hold again, DNS and the health probe break](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/fargate-eks-control-carryover/docs/detail.png)
+![The security group route: the network controls hold again, DNS and the health probe break](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/fargate-eks-control-carryover/docs/detail.png)
 
 ## Architecture
 
@@ -74,11 +74,11 @@ uvicorn carryover.main:app --port 8080
 
 ## Technical details
 
-- **Privacy:** the server keeps no files. Your text stays in the browser tab and is sent with each check. Remove account numbers and secrets before you paste.
+- **Privacy:** the server stores no files. Your text stays in the browser tab and is sent with each check. Remove account numbers and secrets before you paste.
 - **Read as text:** Terraform is not planned or applied. Resource blocks, simple variables and locals are followed. Modules, loops and functions are not expanded, so what they create counts as missing.
 - **Scope:** one Fargate service against one Deployment, StatefulSet or DaemonSet. Only the first cluster and node group in the file are read.
-- **Network model:** security groups for pods are read in strict mode. IPv4 only. Route tables and network ACLs are not read.
+- **Network model:** security groups for pods are read in strict mode. IPv4 only. Route tables, network ACLs and the DNS names of FIPS endpoints are not checked.
 - **Risk and due dates:** the risk levels are the author's proposal. Due dates are 30, 90 and 180 days for high, moderate and low.
-- **Limits:** 80,000 characters per file. YAML aliases are refused.
+- **Limits:** 80,000 characters per file and 200 operators per Terraform expression. YAML aliases are refused. Files are checked one visitor at a time.
 - **Tests:** the sample's answers were worked out by hand. The tests then make one edit at a time and check both routes, each offered fix and broken input.
 - **Not included:** a connection to AWS or a cluster, a full 800-53 baseline, sign-in. The record is a draft; a person decides.

@@ -174,16 +174,53 @@ class Context:
     def role_block(self, name):
         return next((r for r in self.tf.all("aws_iam_role") if self.tf.value(r.get("name")) == name), None)
 
+    def execution_role(self):
+        return self.role_block(str(self.task.get("executionRoleArn")).rsplit("/", 1)[-1])
+
+    def others_with_role(self, role):
+        """Other service accounts that pod identity associations give the same role."""
+        return sorted({f"{self.tf.value(a.get('namespace'))}:{self.tf.value(a.get('service_account'))}"
+                       for a in self.tf.all("aws_eks_pod_identity_association") if self.tf.ref(a.get("role_arn"))[0] is role}
+                      - {f"{self.namespace}:{self.sa_name}"})
+
+    def mounts_secrets(self):
+        return next((v for v in self.pod.get("volumes") or []
+                     if (v.get("csi") or {}).get("driver") == "secrets-store.csi.k8s.io"), None)
+
+    def reads_secrets(self, role):
+        """May this role read Secrets Manager? None when one of its policies is not in the file."""
+        if role is None:
+            return None
+        texts = [key for key, label in self.role_policies(role).items() if label.startswith("inline ")]
+        hidden = False
+        for a in self.tf.all("aws_iam_role_policy_attachment"):
+            if self.tf.ref(a.get("role"))[0] is role:
+                target = self.tf.ref(a.get("policy_arn"))[0]
+                texts.append(str(target.get("policy")) if target is not None else "")
+                hidden = hidden or target is None
+        hidden = hidden or bool(role.get("managed_policy_arns")) or any('"Action"' not in t and "Action" not in t for t in texts if t)
+        if any(re.search(r"secretsmanager:(\*|Get\*|GetSecret\*|GetSecretValue)|Action\W+\*", t) for t in texts):
+            return True
+        return None if hidden else False
+
     def role_policies(self, role):
-        """Attached policy names of a role in the file, without the reference syntax."""
-        out = set()
+        """Policies of a role in the file, {what it is: how to call it}. Inline ones are compared by their text."""
+        out = {}
         for a in self.tf.all("aws_iam_role_policy_attachment"):
             if role is not None and self.tf.ref(a.get("role"))[0] is role:
                 target = self.tf.ref(a.get("policy_arn"))[0]
-                out.add(self.tf.value(target.get("name")) if target is not None else str(a["policy_arn"]).rsplit("/", 1)[-1])
+                name = str(self.tf.value(target.get("name"))) if target is not None else str(a["policy_arn"]).rsplit("/", 1)[-1]
+                out[name] = name
         for p in self.tf.all("aws_iam_role_policy"):
             if role is not None and self.tf.ref(p.get("role"))[0] is role:
-                out.add(f"inline {p.name}")
+                out[re.sub(r"\s+", "", str(p.get("policy")))] = f"inline {p.name}"
+        for arn in (role.get("managed_policy_arns") or []) if role is not None else []:
+            target = self.tf.ref(arn)[0]
+            name = str(self.tf.value(target.get("name")) if target is not None else arn).rsplit("/", 1)[-1]
+            out[name] = name
+        for p in (role.get("inline_policy") or []) if role is not None else []:
+            if isinstance(p, dict):
+                out[re.sub(r"\s+", "", str(p.get("policy")))] = f"inline {self.tf.value(p.get('name'))}"
         return out
 
     def image_digest(self, image):

@@ -34,13 +34,14 @@ async function call(path, body) {
   busy = true;
   document.querySelectorAll("button").forEach((b) => (b.disabled = true));
   try {
-    const r = await fetch(path, body && { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+    const signal = AbortSignal.timeout(90000);
+    const r = await fetch(path, !body ? { signal } : { signal, method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
     const data = await r.json().catch(() => null);
     if (!r.ok || !data) throw new Error(data?.error || "The server could not answer. Your files are still here. Try again.");
     fail("");
     return data;
   } catch (e) {
-    fail(e instanceof TypeError ? "The server did not answer. Your files are still here. Try again." : e.message);
+    fail(e instanceof TypeError || e.name === "TimeoutError" ? "The server did not answer. Your files are still here. Try again." : e.message);
     return null;
   } finally {
     busy = false;
@@ -65,7 +66,7 @@ function take(data, text) {
 }
 
 async function applyFix(id) {
-  const before = { files, last, changed, report };
+  const before = { files, assessed, last, changed, report, workload };
   const data = await call("/api/fix", body({ fix: id }));
   if (!data) return;
   history.push(before);
@@ -98,10 +99,14 @@ function nextStep() {
       [el("button", { type: "button", className: "primary", onclick: () => applyFix("rest") }, rest.length === 1 ? "Apply the last fix" : `Apply the other ${rest.length} fixes`)]];
   }
   const write = el("button", { type: "button", className: "primary", onclick: writeRecord }, "Write the change record");
-  if (report.verdict === "ready") return ["Take it to review", "Every control has a line that proves it or a new sentence for the security plan. The record lists both.", [write]];
+  if (report.verdict === "ready") {
+    const old = report.counts.already_open;
+    return ["Take it to review", old ? `The move opens nothing new. ${old === 1 ? "One control was" : `${old} controls were`} already open on Fargate. The record lists ${old === 1 ? "it" : "them"} for the POA&M.`
+      : "Every control has a line that proves it or a new sentence for the security plan. The record lists both.", [write]];
+  }
   const stuck = broken.map((c) => `${c.title}: ${c.why}`).concat(
     report.controls.filter((c) => OPEN.includes(c.result)).map((c) => `${c.control} ${c.title}: ${c.eks.why}`));
-  return ["What is left needs a person", stuck[0] || "Some answers are not in these files.", [write]];
+  return ["What is left needs a person", stuck.length ? el("ul", {}, ...stuck.map((x) => el("li", {}, x))) : "Some answers are not in these files.", [write]];
 }
 
 function drawTop() {
@@ -110,6 +115,7 @@ function drawTop() {
     : `None of the ${report.controls.length} controls is lost.`,
     `${report.broken || "No"} connection${report.broken === 1 ? "" : "s"} would fail.`];
   if (n.unknown + report.unsure) bits.push(`${plural(n.unknown + report.unsure, "answer")} not in the files.`);
+  if (n.already_open) bits.push(`${plural(n.already_open, "control")} ${n.already_open === 1 ? "was" : "were"} open before the move.`);
   if (n.changed) bits.push(`${plural(n.changed, "sentence")} of the security plan must be rewritten.`);
   const [title, text, buttons] = nextStep();
   $("top").replaceChildren(
@@ -120,7 +126,7 @@ function drawTop() {
 }
 
 function snippet({ file, line }) {
-  const rows = files[file].split("\n"), from = Math.max(0, line - 3), to = Math.min(rows.length, line + 2);
+  const rows = assessed[file].split("\n"), from = Math.max(0, line - 3), to = Math.min(rows.length, line + 2);
   const box = el("div", { className: "code", tabIndex: 0 }, el("b", {}, `${NAMES[file]}, line ${line}`));
   for (let i = from; i < to; i++) box.append(el("span", { className: i === line - 1 ? "hit" : "" }, `${String(i + 1).padStart(4)}  ${rows[i]}`));
   return box;
@@ -183,22 +189,25 @@ function draw() {
 }
 
 async function writeRecord() {
-  const data = await call("/api/record", body());
+  const data = await call("/api/record", { ...assessed, workload }); // the files the verdict on the page is about
   if (!data) return;
   $("record").textContent = data.markdown;
   $("record-box").hidden = false;
   $("record-box").scrollIntoView({ block: "start" });
 }
 
-async function check(text) {
-  const before = { files: assessed, last, changed, report };
-  const data = await call("/api/assess", body());
-  if (data) { if (text) history.push(before); take(data, text); }
+async function check(text, chosen = workload) {
+  const before = { files: assessed, assessed, last, changed, report, workload };
+  const data = await call("/api/assess", body({ workload: chosen }));
+  if (!data) return drawFiles();
+  workload = chosen;
+  if (text) history.push(before);
+  take(data, text);
 }
 
 $("editor").addEventListener("input", () => { files = { ...files, [tab]: $("editor").value }; keep(); });
 $("check").onclick = () => { opened.clear(); check("Your files were checked."); };
-$("workload").onchange = (e) => { workload = e.target.value; check(`Workload ${workload} was checked.`); };
+$("workload").onchange = (e) => check(`Workload ${e.target.value} was checked.`, e.target.value);
 document.querySelectorAll("[data-tab]").forEach((b) => (b.onclick = () => { tab = b.dataset.tab; drawFiles(); }));
 $("open").onchange = async (e) => {
   const f = e.target.files[0];
@@ -216,8 +225,7 @@ $("open").onchange = async (e) => {
 $("undo").onclick = () => {
   const h = history.pop();
   if (!h) return;
-  ({ files, last, changed, report } = h);
-  assessed = files;
+  ({ files, assessed, last, changed, report, workload } = h);
   $("record-box").hidden = true;
   fail(""); keep(); draw();
 };
@@ -234,13 +242,15 @@ $("save").onclick = () => {
 };
 
 async function start(fresh) {
+  const before = { files, assessed, last, changed, report, workload };
   const data = await call("/api/sample");
   if (!data) return;
   fixes = data.fixes;
-  history = []; opened = new Set(); workload = null; tab = "tf";
+  if (fresh && report) history.push(before);
+  opened = new Set(); workload = null; tab = "tf";
   let kept = null;
   if (!fresh) try { kept = JSON.parse(sessionStorage.getItem(KEY)); } catch { /* unreadable: use the sample */ }
-  take(data, "");
+  take(data, fresh && history.length ? "The sample is back. Undo returns to your files." : "");
   if (kept && ["task", "tf", "k8s"].some((k) => kept[k] !== files[k])) { files = { ...files, ...kept }; await check(""); if (report === data.report) drawFiles(); }
 }
 start(false);

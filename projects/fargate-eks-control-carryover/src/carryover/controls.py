@@ -4,7 +4,7 @@ import re
 from collections import Counter
 
 from . import net
-from .connections import connections
+from .connections import connections, task_out
 from .context import Context, cite
 from .parse import nested
 
@@ -21,6 +21,8 @@ def _result(before, after, changed):
         return "unknown"
     if before == NEW:
         return "new_ok" if after else "new_gap"
+    if before is None:  # nobody can say it was open before, so it counts as open now
+        return "carried" if after else "unknown"
     if after:
         return "changed" if changed else ("carried" if before else "improved")
     return "lost" if before else "already_open"
@@ -58,6 +60,9 @@ def _role(ctx: Context):
     if how == "irsa":
         trust = str(role.get("assume_role_policy"))
         subjects = re.findall(r"system:serviceaccount:([\w*?.-]+):([\w*?.-]+)", trust)
+        if not subjects and "sts:" not in trust:
+            return before, side(None, f"The trust policy of {name} is written outside this block, so it cannot be read.",
+                                at, line), say, []
         if not subjects:
             return before, side(False, f"The trust policy of {name} names no service account, so every pod in the cluster "
                                 "could assume it.", at, line), say, []
@@ -65,13 +70,23 @@ def _role(ctx: Context):
             return before, side(False, f"The trust policy of {name} uses a wildcard for the service account.", at, line), say, []
         if (ctx.namespace, ctx.sa_name) not in subjects:
             return before, side(False, f"The trust policy of {name} does not name {ctx.namespace}:{ctx.sa_name}.", at, line), say, []
+        others = sorted({f"{a}:{b}" for a, b in subjects} - {f"{ctx.namespace}:{ctx.sa_name}"})
+    else:
+        others = ctx.others_with_role(role)
+    if others:
+        return before, side(False, f"Other service accounts can use {name} too: {', '.join(others)}.", at, line), say, []
     old = ctx.role_block(str(arn).rsplit("/", 1)[-1]) if arn else None
-    extra = ctx.role_policies(role) - ctx.role_policies(old) if old is not None else set()
+    if old is None:
+        return before, side(None, "The task role is not in these files, so the two sets of policies cannot be compared.",
+                            at, line), say, []
+    # On Fargate the execution role fetched the secrets. On EKS the pod's own role does.
+    had = {**ctx.role_policies(old), **ctx.role_policies(ctx.execution_role())}
+    extra = {label for key, label in ctx.role_policies(role).items() if key not in had}
     if extra:
-        return before, side(False, f"{name} carries policies the task role did not have: {', '.join(sorted(extra))}.",
+        return before, side(False, f"{name} carries policies the task did not have: {', '.join(sorted(extra))}.",
                             line), say, []
-    return before, side(True, f"Only {ctx.namespace}:{ctx.sa_name} may assume {name}, which has the same policies.", at, line), \
-        say, []
+    return before, side(True, f"Only {ctx.namespace}:{ctx.sa_name} may assume {name}, and it has no policy the task did not "
+                        "have.", at, line), say, []
 
 
 @control("imds", "AC-6", "The app cannot borrow the host's role", HIGH,
@@ -95,16 +110,33 @@ def _imds(ctx):
     if ctx.tf.value(m.get("http_endpoint")) == "disabled":
         return before, side(True, "Node metadata is switched off.", cite("tf", m["__start_line__"])), say, []
     hops, tokens = ctx.tf.value(m.get("http_put_response_hop_limit")), ctx.tf.value(m.get("http_tokens"))
+    if hops is None:
+        return before, side(None, "The launch template sets no hop limit, so the default of the machine image decides.",
+                            cite("tf", m["__start_line__"])), say, ["imds"]
     if str(hops) == "1" and tokens == "required":
         return before, side(True, "Hop limit 1 with a required token: the answer dies before it reaches a pod.",
                             cite("tf", ctx.tf.line_of(m, "http_put_response_hop_limit"))), say, []
     node = ctx.tf.ref(ctx.node_group.get("node_role_arn"))[0]
-    gains = sorted(ctx.role_policies(node))
+    gains = sorted(ctx.role_policies(node).values())
     what = f" The node role carries {', '.join(gains)}." if gains else ""
     reason = f"hop limit {hops}" if str(hops) != "1" else "a session token is optional"
     return before, side(False, f"With {reason}, any process in the pod can ask node metadata for the node's credentials."
                         + what, cite("tf", ctx.tf.line_of(m, "http_put_response_hop_limit")),
                         cite("tf", node.line) if node is not None else None), say, ["imds"]
+
+
+def _limited(ctx, direction):
+    """The line of the EKS layer that names its peers, when the Fargate rule was open to every address. Else None."""
+    if ctx.own_groups:
+        rules = [r for n in ctx.pod_sgs for r in net.sg_rules(ctx.tf, n, direction.lower())]
+        if not any(net.ANYWHERE in r.cidrs or r.unresolved for r in rules):
+            return cite("tf", ctx.sgp[0].line)
+    chosen = ctx.policies.isolates(direction)
+    if chosen and ctx.enforced and not any(
+            peers is None or any((p.get("ipBlock") or {}).get("cidr") == net.ANYWHERE for p in peers)
+            for _, _, peers, _ in ctx.policies.rules(direction)):
+        return cite("k8s", chosen[0].line)
+    return None
 
 
 def _known_source(ctx, rule, base, lb_cidrs):
@@ -129,6 +161,13 @@ def _ingress(ctx):
                       *[cite("tf", r.line) for r in (wide or base)[:3]])
     lb = ctx.load_balancer()
     lb_cidrs = lb[2] if lb else []
+    if before["held"] is False:
+        at = _limited(ctx, "Ingress")
+        if at:
+            return before, side(True, "The rule on Fargate let every address in. This one names who may connect.", at), \
+                f"Only the listed sources can open a connection to {ctx.workload_name}.", []
+        return before, side(False, "The rule on Fargate already lets every address in, and nothing on EKS limits it. Limit it to "
+                            "the balancer's group first.", *before["cites"]), "", []
     say = f"Only the load balancer can open a connection to {ctx.workload_name}. Other pods on the same nodes cannot."
     if ctx.own_groups:
         rules = [r for n in ctx.pod_sgs for r in net.sg_rules(ctx.tf, n, "ingress")]
@@ -153,6 +192,9 @@ def _ingress(ctx):
                    "enableNetworkPolicy. Every pod on the node group can connect.")
         return before, side(False, why, cite("k8s", chosen[0].line), cite("tf", ctx.cni.line) if ctx.cni else None), \
             say, ["sgp", "netpol"]
+    if ctx.own_groups:
+        return before, side(False, f"The pod's security group {', '.join(ctx.pod_sgs)} admits more than the load balancer.",
+                            *[cite("tf", r.line) for r in extra[:3]]), say, []
     return before, side(False, "No inbound NetworkPolicy selects the pod, and it shares the node's security group.",
                         cite("k8s", ctx.workload.line)), say, ["sgp", "netpol"]
 
@@ -211,6 +253,13 @@ def _egress(ctx):
         wide = [r for r in base if net.ANYWHERE in r.cidrs]
         before = side(not wide, f"Security group {', '.join(ctx.task_sgs)} allows " + ("; ".join(r.label() for r in base) or "nothing") + ".",
                       *[cite("tf", r.line) for r in (wide or base)[:4]])
+    if before["held"] is False:
+        at = _limited(ctx, "Egress")
+        if at:
+            return before, side(True, "The rule on Fargate allowed every destination. This one lists them.", at), \
+                f"{ctx.workload_name} can open connections only to the listed destinations.", []
+        return before, side(False, "The rule on Fargate already allows every destination, and nothing on EKS limits it. List the "
+                            "destinations the app needs first.", *before["cites"]), "", []
     say = f"{ctx.workload_name} can open connections only to the listed services. All other outbound traffic is denied."
     sg_extra, np_extra = _extra_egress(ctx, base)
     if sg_extra == []:
@@ -243,7 +292,9 @@ def _egress(ctx):
          "Give the pod its own security group and remove the node group from the database's inbound rules.",
          "aws ec2 describe-security-group-rules --filters Name=group-id,Values=<database security group>")
 def _db(ctx):
-    dbs = [d for d in ctx.databases() if d["sgs"]]
+    # A database the task cannot reach belongs to another app.
+    dbs = [d for d in ctx.databases() if d["sgs"] and task_out(ctx, d["port"], d["cidrs"], d["sgs"]) is not False
+           or any(set(r.groups) & set(ctx.node_sgs or []) for n in d["sgs"] for r in net.sg_rules(ctx.tf, n, "ingress"))]
     say = f"The database accepts connections from {ctx.workload_name} and from no other workload on the cluster."
     if not dbs:
         return None
@@ -258,8 +309,14 @@ def _db(ctx):
             if r.cidrs:
                 return side(False, "An address range is admitted, not a workload.", cite("tf", r.line)), side(
                     False, "An address range is admitted, and it stays that way.", cite("tf", r.line)), say, []
+            others = sorted(set(r.groups) - set(ctx.task_sgs or []) - set(ctx.pod_sgs or []))
+            if others or r.unresolved or r.prefixes:
+                why = "It also admits " + (f"group {', '.join(others)}" if others else "a source that is not in these files") + "."
+                return side(False, why, cite("tf", r.line)), side(False, why + " That does not change.", cite("tf", r.line)), \
+                    say, []
     who = "the pod's own group" if ctx.own_groups else "the task's group. The pod does not carry it yet, see the connections"
-    return before, side(True, f"It still admits only {who}.", *before["cites"]), say, []
+    return before, side(True, f"It still admits only {who}.", *before["cites"]), \
+        say if ctx.own_groups else "", []
 
 
 def _collector(ctx):
@@ -281,7 +338,7 @@ def _logs(ctx):
     ok = bool(log) and log.get("logDriver") in ("awslogs", "awsfirelens", "splunk")
     before = side(ok, f"The {log.get('logDriver')} driver ships every line." if ok else "The task ships no logs.",
                   cite("task", ctx.ecs_main.line_of("logConfiguration")))
-    say = "A collector on every node ships the container's output to CloudWatch Logs."
+    say = "A collector on every node sends the container's output off the node."
     at = _collector(ctx)
     if at:
         return before, side(True, "A log collector runs on the nodes.", at), say, []
@@ -361,7 +418,7 @@ def _secrets(ctx):
     found = _literal_secret(ctx)
     if found:
         return before, side(False, *found), say, []
-    csi = next((v for v in ctx.pod.get("volumes") or [] if (v.get("csi") or {}).get("driver") == "secrets-store.csi.k8s.io"), None)
+    csi = ctx.mounts_secrets()
     if csi is not None:
         return before, side(True, "The pod mounts them from Secrets Manager through the CSI driver.", cite("k8s", csi.line)), say, []
     if refs:
@@ -389,9 +446,12 @@ def _disk(ctx):
                             cite("tf", lt.line)), say, []
     for m in maps:
         ebs = nested(m, "ebs") or {}
-        if ctx.tf.value(ebs.get("encrypted")) not in (True, "true"):
-            return before, side(False, "The node volume does not ask for encryption, so it depends on an account default that is "
-                                "not in these files. Scratch files land on this volume.", cite("tf", ebs.get("__start_line__", m["__start_line__"]))), say, ["disk"]
+        encrypted, at = ctx.tf.value(ebs.get("encrypted")), cite("tf", ebs.get("__start_line__", m["__start_line__"]))
+        if encrypted is None:
+            return before, side(None, "The node volume does not ask for encryption, so an account default decides, and that is "
+                                "not in these files. Scratch files land on this volume.", at), say, ["disk"]
+        if encrypted not in (True, "true"):
+            return before, side(False, "The node volume is not encrypted. Scratch files land on it.", at), say, ["disk"]
         at = cite("tf", ctx.tf.line_of(ebs, "encrypted"))
     return before, side(True, "The node volume is encrypted.", at), say, []
 
@@ -405,7 +465,7 @@ def _env(container, key, name, value_key="value"):
 
 @control("fips", "SC-13", "AWS calls use FIPS endpoints", HIGH,
          "Set AWS_USE_FIPS_ENDPOINT to true in the pod, as the task had it.",
-         "kubectl get deploy {name} -n {ns} -o jsonpath='{{.spec.template.spec.containers[*].env}}'")
+         "kubectl get {kind} {name} -n {ns} -o jsonpath='{{.spec.template.spec.containers[*].env}}'")
 def _fips(ctx):
     v, line = _env(ctx.ecs_main, "environment", "AWS_USE_FIPS_ENDPOINT")
     before = side(v == "true", "The task sets AWS_USE_FIPS_ENDPOINT." if v == "true" else "The task does not ask for FIPS endpoints.",
@@ -446,7 +506,7 @@ def _ctx_value(ctx, container, key):
 
 @control("rootfs", "CM-7", "The container cannot change its own files", LOW,
          "Set readOnlyRootFilesystem to true on every container.",
-         "kubectl get deploy {name} -n {ns} -o yaml | grep readOnlyRootFilesystem")
+         "kubectl get {kind} {name} -n {ns} -o yaml | grep readOnlyRootFilesystem")
 def _rootfs(ctx):
     bad = next((c for c in ctx.ecs_containers if c.get("readonlyRootFilesystem") is not True), None)
     before = side(bad is None, "The root file system is read-only." if bad is None else f"{bad.get('name')} may write to its root "
@@ -463,7 +523,7 @@ def _rootfs(ctx):
 @control("isolation", "SC-39", "Neighbours on the host stay separated", MODERATE,
          "Run as non-root, drop all capabilities, forbid privilege escalation, use the RuntimeDefault seccomp profile and no "
          "host namespaces.",
-         "kubectl get ns {ns} --show-labels")
+         "kubectl get {kind} {name} -n {ns} -o yaml | grep -A8 -E 'securityContext|host(Network|PID|IPC)'")
 def _isolation(ctx):
     before = side(True, "Each Fargate task has its own kernel. No other workload is on the machine.",
                   cite("task", ctx.task.line_of("requiresCompatibilities")))
@@ -520,18 +580,21 @@ def _api_public(ctx):
 
 
 @control("patching", "SI-2", "The host operating system is patched", MODERATE,
-         "Write down who patches the nodes, how often, and where the proof is kept.",
+         "Let release_version follow the image AWS recommends (an SSM parameter). Write down who applies it and how often.",
          "aws eks describe-nodegroup --cluster-name {cluster} --nodegroup-name {nodegroup} --query nodegroup.releaseVersion")
 def _patching(ctx):
     before = side(True, "AWS patches the host under a Fargate task. The plan inherits it.",
                   cite("task", ctx.task.line_of("requiresCompatibilities")))
-    say = "The platform team replaces nodes with the current EKS image on a fixed schedule and keeps the release version of " \
-          "each node group as evidence."
+    say = "Each Terraform run moves the node group to the image AWS recommends. It is applied by ________ every ____ days."
     g = ctx.node_group
     if g is None:
         return before, side(None, "No node group is in these files."), say, []
-    return before, side(True, f"This becomes your job. AWS publishes images for {ctx.tf.value(g.get('ami_type')) or 'the node group'}, "
-                        "but nobody rolls them out for you. These files cannot show a schedule.", cite("tf", g.line)), say, [], True
+    if "aws_ssm_parameter" in str(g.get("release_version")):
+        return before, side(True, "This becomes your job. The node group follows the image AWS recommends at each Terraform run. "
+                            "The plan must name who runs it and how often.", cite("tf", ctx.tf.line_of(g, "release_version"))), \
+            say, [], True
+    return before, side(None, f"This becomes your job. AWS publishes images for {ctx.tf.value(g.get('ami_type')) or 'the node group'}, "
+                        "but you must roll them out. These files do not show who does that, or when.", cite("tf", g.line)), say, []
 
 
 OPEN = ("lost", "new_gap", "unknown", "already_open")
@@ -545,6 +608,7 @@ def assess(task_text, tf_text, k8s_text, workload=None):
 def assess_context(ctx):
     names = {
         "role": ctx.role_name()[0] or "<role>", "ns": ctx.namespace, "name": ctx.workload_name,
+        "kind": ctx.workload["kind"].lower(),
         "cluster": ctx.tf.value(ctx.cluster.get("name")) if ctx.cluster is not None else "<cluster>",
         "nodegroup": (ctx.tf.value(ctx.node_group.get("node_group_name")) or "<node group>") if ctx.node_group else "<node group>",
     }
@@ -578,6 +642,9 @@ def _notes(ctx):
         if "AmazonEKSVPCResourceController" not in ctx.role_policies(role):
             out.append("Security groups for pods also need the AmazonEKSVPCResourceController policy on the cluster role. "
                        "These files do not show it.")
+    if ctx.mounts_secrets():
+        out.append("The pod mounts secrets through the Secrets Store CSI driver. The driver, its AWS provider and the sync into "
+                   "a Kubernetes Secret must be installed on the cluster. These files do not show them.")
     if ctx.sgp_unresolved:
         out.append("A SecurityGroupPolicy in the manifests names groups by id. The rules behind an id are not in these files.")
     return out

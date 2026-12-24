@@ -1,10 +1,12 @@
 from functools import lru_cache
 from pathlib import Path
+from threading import Lock
 
 from fastapi import FastAPI, Request
-from fastapi.responses import FileResponse, JSONResponse
+from fastapi.responses import FileResponse, JSONResponse, RedirectResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
+from starlette.exceptions import HTTPException
 
 from . import fixes, record
 from .controls import assess
@@ -12,6 +14,7 @@ from .parse import InputError
 
 HERE = Path(__file__).parent
 MAX_BODY = 400_000
+ONE_AT_A_TIME = Lock()  # a large file needs memory while it is read, and visitors share the server
 
 app = FastAPI(title="Fargate to EKS control carryover", docs_url="/docs", redoc_url=None)
 
@@ -45,6 +48,13 @@ async def limits(request: Request, call_next):
     return response
 
 
+@app.exception_handler(HTTPException)
+def wrong_address(request, e):
+    if e.status_code == 404 and request.method == "GET" and not request.url.path.startswith(("/api/", "/static/")):
+        return RedirectResponse("/")
+    return JSONResponse({"error": str(e.detail)}, e.status_code)
+
+
 @app.exception_handler(InputError)
 def bad_input(_, e):
     return JSONResponse({"error": str(e)}, 422)
@@ -65,34 +75,33 @@ def health():
     return {"status": "ok"}
 
 
-@lru_cache
-def sample_files():
-    names = {"task": "task-definition.json", "tf": "platform.tf", "k8s": "manifests.yaml"}
-    return {k: (HERE / "sample" / n).read_text() for k, n in names.items()}
-
-
 @app.get("/api/sample")
+@lru_cache
 def sample():
-    f = sample_files()
+    names = {"task": "task-definition.json", "tf": "platform.tf", "k8s": "manifests.yaml"}
+    f = {k: (HERE / "sample" / n).read_text() for k, n in names.items()}
     return {"files": f, "report": assess(f["task"], f["tf"], f["k8s"]), "fixes": {k: v[0] for k, v in fixes.FIXES.items()}}
 
 
 @app.post("/api/assess")
 def do_assess(body: Files):
     f = body.files()
-    return {"files": f, "report": assess(f["task"], f["tf"], f["k8s"], body.workload)}
+    with ONE_AT_A_TIME:
+        return {"files": f, "report": assess(f["task"], f["tf"], f["k8s"], body.workload)}
 
 
 @app.post("/api/fix")
 def do_fix(body: FixRequest):
-    if body.fix == "rest":
-        return fixes.apply_rest(body.files(), body.workload)
-    return fixes.apply(body.files(), body.fix, body.workload)
+    with ONE_AT_A_TIME:
+        if body.fix == "rest":
+            return fixes.apply_rest(body.files(), body.workload)
+        return fixes.apply(body.files(), body.fix, body.workload)
 
 
 @app.post("/api/record")
 def do_record(body: Files):
-    return record.write(body.files(), body.workload)
+    with ONE_AT_A_TIME:
+        return record.write(body.files(), body.workload)
 
 
 @app.get("/", include_in_schema=False)

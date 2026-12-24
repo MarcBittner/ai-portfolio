@@ -16,6 +16,12 @@ def test_health_and_first_page():
     assert s.json()["report"]["verdict"] == "stop" and s.headers["cache-control"] == "no-store"
 
 
+def test_a_wrong_address_leads_back_to_the_page():
+    r = client.get("/nope", follow_redirects=False)
+    assert r.status_code == 307 and r.headers["location"] == "/"
+    assert client.get("/api/nope").json() == {"error": "Not Found"}
+
+
 def test_visitors_share_nothing():
     mine = client.get("/api/sample").json()["files"]
     assert client.post("/api/fix", json={**mine, "fix": "imds"}).status_code == 200
@@ -38,6 +44,20 @@ def test_bad_input_is_explained(files, key, text, words):
     assert words in r.json()["error"]
 
 
+@pytest.mark.parametrize("value", [
+    "+".join(["1"] * 30_000), "a" + ".b" * 30_000, "1?1:" * 15_000 + "1", "(1" + "+\n1" * 20_000 + ")",
+    '"${' + "+".join(["1"] * 30_000) + '}"',
+])
+def test_an_endless_expression_is_refused_before_it_is_parsed(files, value):
+    r = client.post("/api/assess", json={**files, "tf": f'resource "a" "b" {{\n  x = {value}\n}}'})
+    assert r.status_code == 422 and "this expression is too long" in r.json()["error"]
+
+
+def test_rulers_and_long_lists_are_not_expressions(files):
+    tf = files["tf"] + "# " + "-" * 500 + "\nlocals {\n  many = [" + ", ".join(['"10.0.0.0/24"'] * 400) + "]\n}\n"
+    assert client.post("/api/assess", json={**files, "tf": tf}).status_code == 200
+
+
 def test_too_large_and_unknown_fix(files):
     assert client.post("/api/assess", json={**files, "tf": "x" * 500_000}).status_code == 413
     assert client.post("/api/fix", json={**files, "fix": "nope"}).status_code == 422
@@ -45,13 +65,13 @@ def test_too_large_and_unknown_fix(files):
 
 def test_windows_line_ends_and_tabs(files):
     f = {**files, "k8s": files["k8s"].replace("\n", "\r\n"), "task": files["task"].replace("  ", "\t")}
-    assert client.post("/api/assess", json=f).json()["report"]["counts"]["lost"] == 7
+    assert client.post("/api/assess", json=f).json()["report"]["counts"]["lost"] == 6
 
 
 def test_record_dates_and_open_items(files):
     r = record.write(files, today=dt.date(2026, 1, 1))
     text = r["markdown"]
-    assert r["open"] == 7
+    assert r["open"] == 8
     assert "2026-01-31" in text and "2026-04-01" in text
     assert "Do not cut over" in text and "Cluster DNS" not in text
     done = files
@@ -59,5 +79,6 @@ def test_record_dates_and_open_items(files):
         done = fixes.apply(done, i)["files"]
     done = fixes.apply_rest(done)["files"]
     text = record.write(done)["markdown"]
-    assert "Ready for the cutover review" in text and "\nNone.\n" in text
+    assert "signed acceptance" in text and "| SI-2 | " in text.split("## Open items")[1]
+    assert "- SI-2:" not in text
     assert "AmazonEKSVPCResourceController" in text
