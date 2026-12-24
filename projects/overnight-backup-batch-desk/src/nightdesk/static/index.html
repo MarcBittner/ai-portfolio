@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Overnight backup and batch desk</title>
+<style>
+:root{--bg:#0e1420;--card:#172033;--line:#2b3752;--ink:#e8edf7;--dim:#9aa7c2;--red:#ff6b6b;--amber:#f5b942;--green:#4cc38a;--blue:#6ea8fe}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,sans-serif}
+main{max-width:1180px;margin:0 auto;padding:14px}h1{font-size:21px;margin:0}h2{font-size:16px;margin:0 0 8px}p{margin:6px 0}
+.dim{color:var(--dim)}.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:12px 0}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px;min-width:0;margin-bottom:12px}
+.stats .card{margin:0}.big{font-size:22px;font-weight:700}
+.cols{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:12px}@media(max-width:860px){.cols{grid-template-columns:minmax(0,1fr)}}
+button,select{font:inherit;background:#22304c;color:var(--ink);border:1px solid var(--line);border-radius:7px;padding:6px 11px;max-width:100%}
+button{cursor:pointer}button.go{background:#2f5fc4;border-color:#4a7be0}button[aria-selected=true]{background:#2f5fc4}
+.wrap{overflow-x:auto}table{border-collapse:collapse;width:100%}th,td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+tr.pick{cursor:pointer}tr.on{background:#22304c}
+.P1,.bad{color:var(--red)}.P2,.warn{color:var(--amber)}.ok{color:var(--green)}
+pre{background:#0a0f19;border:1px solid var(--line);border-radius:7px;padding:9px;white-space:pre-wrap;overflow-wrap:anywhere;font-size:13px;margin:6px 0}
+textarea{width:100%;max-width:100%;background:#0a0f19;color:var(--ink);border:1px solid var(--line);border-radius:7px;padding:8px;font:13px ui-monospace,monospace}
+ol{padding-left:20px}li{margin-bottom:8px}#msg{position:sticky;top:0;z-index:2;background:#4a2730;border:1px solid var(--red);border-radius:8px;padding:8px 12px;margin:8px 0}
+</style></head><body><main>
+<div class="row" style="justify-content:space-between">
+<div><h1>Overnight backup and batch desk</h1><p class="dim">Thursday night shift, 6 PM to 6 AM MST. Failed Avamar backups, Control-M jobs that ended not OK, restores and critical alerts. All data is invented.</p></div>
+<div class="row"><span class="big" id="now"></span><button id="reset">Reset shift</button></div></div>
+<div class="stats" id="stats"></div>
+<nav class="row" id="tabs"></nav>
+<div id="msg" role="alert" hidden></div>
+<section id="view" style="margin-top:12px"></section>
+</main>
+<script>
+const TABS=["Incidents","Batch chain","Backups","Shift report","Read a log"];
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+let visitor;try{visitor=localStorage.getItem("v")||crypto.randomUUID();localStorage.setItem("v",visitor)}catch(e){visitor=String(Math.random()).slice(2)}
+let S,tab=TABS[0],pick="INC-1",inc,reading={},note=null,pasted=null,paste="03:10 sqlbackup: VSS writer SqlServerWriter is in a failed state";
+async function api(path,body){
+  const r=await fetch(path,{method:body===undefined?"GET":"POST",headers:{"x-visitor":visitor,"content-type":"application/json"},body:body===undefined?undefined:JSON.stringify(body)});
+  const d=await r.json();
+  if(!r.ok)throw new Error(typeof d.detail==="string"?d.detail:"That request was not accepted.");
+  return d;
+}
+function say(text){const m=$("#msg");m.textContent=text||"";m.hidden=!text}
+async function load(){S=await api("/api/shift");inc=await api("/api/incidents/"+pick);draw()}
+async function act(fn){say("");try{await fn()}catch(e){say(e.message)}await load()}
+const table=(head,rows)=>`<div class="wrap"><table><thead><tr>${head.map(h=>`<th>${h}</th>`).join("")}</tr></thead><tbody>${rows}</tbody></table></div>`;
+const tone=s=>/not OK|^Failed/.test(s)?"bad":/OK|ompleted|resolved/.test(s)?"ok":"warn";
+function readBox(r){return r?`<pre><b>${esc(r.cause_text)}</b>
+Line: ${esc(r.quote)}
+Procedure: ${esc(r.runbook)}
+Read by: ${esc(r.source)}${r.rejected?"\n"+esc(r.rejected):""}</pre>`:""}
+function detail(){
+  const i=inc,next=i.steps.find(s=>!s.done),open=i.status==="open";
+  return `<div class="card"><h2>${i.id} <span class="${i.priority}">${i.priority}</span> ${esc(i.title)}</h2>
+  <p class="dim">${esc(i.system)} · ${esc(i.server)} · raised ${i.raised} · <span class="${tone(i.status)}">${i.status}</span></p>
+  <pre>${esc(i.log.join("\n"))}</pre>
+  <button id="read">Read the log with AI</button>${readBox(reading[i.id])}
+  <h2 style="margin-top:12px">${i.runbook?esc(i.runbook):"No documented procedure"}</h2>
+  ${i.restore_points.length?`<p><label>Restore point <select id="point"><option value="">Choose a backup</option>${i.restore_points.map(p=>`<option value="${p.id}" ${p.label===i.restore_point?"selected":""}>${esc(p.label)}</option>`).join("")}</select></label></p>`:""}
+  <ol>${i.steps.map(s=>`<li><b>${esc(s.label)}</b> <span class="dim">${s.minutes} min</span>${s.command?`<pre>PS> ${esc(s.command)}</pre>`:""}
+  ${s.done?`<p class="ok">Done. ${esc(s.result)}</p>`:open&&next===s?`<button class="go" data-step="${s.kind}">Run this step</button>`:open?`<button data-step="${s.kind}">Skip to this step</button>`:""}</li>`).join("")}</ol>
+  ${open?`<div class="row"><select id="team"><option value="">Escalate to…</option>${S.teams.map(t=>`<option>${esc(t)}</option>`).join("")}</select><button id="esc">Escalate</button></div>`:""}
+  ${i.note?`<h2 style="margin-top:12px">Escalation note sent</h2><pre>${esc(i.note)}</pre>`:""}</div>`;
+}
+const VIEWS={
+"Incidents":()=>`<div class="cols"><div class="card"><h2>Queue</h2>${table(["Alert","Where","State"],S.queue.map(q=>`<tr class="pick ${q.id===pick?"on":""}" data-id="${q.id}" tabindex="0"><td><b class="${q.priority}">${q.priority}</b> ${q.id}<br>${esc(q.title)}</td><td>${esc(q.server)}<br><span class="dim">${esc(q.system)}</span></td><td class="${tone(q.status)}">${q.status}</td></tr>`).join(""))}</div><div id="detail">${detail()}</div></div>`,
+"Batch chain":()=>{const b=S.batch;return `<div class="card"><h2>Month-end chain, deadline ${b.sla}</h2>
+<p class="${b.slack<0?"bad":b.slack<20?"warn":"ok"}"><b>${b.rerun?"Forecast end":"If GL_POST_LOAD were rerun now, it would end"} ${b.finish}: ${b.slack<0?-b.slack+" minutes late":b.slack+" minutes to spare"}.</b></p>
+${table(["Job","Waits on","Minutes","State","Ends",""],b.jobs.map(j=>`<tr><td>${j.job}</td><td>${j.after}</td><td>${j.minutes||""}</td><td class="${tone(j.state)}">${j.state}</td><td>${j.ends}</td><td>${j.state==="Ended not OK"?`<button data-rerun="${j.job}">Rerun ${j.job}</button>`:""}</td></tr>`).join(""))}
+<p class="dim">The clock moves only when you do work, so time spent on other alerts comes out of this margin.</p></div>`},
+"Backups":()=>`<div class="card"><h2>Tonight's backup jobs</h2>${table(["Server","Result"],[...S.backups].sort((a,b)=>(a.state==="Completed")-(b.state==="Completed")).map(r=>`<tr><td>${r.server}</td><td class="${tone(r.state)}">${r.state}</td></tr>`).join(""))}</div>`,
+"Shift report":()=>{const r=S.report,f=r.facts;return `<div class="card"><h2>Handoff to the day team</h2><button class="go" id="handoff">Draft the handoff note</button>${note?`<pre>${esc(note.text)}</pre><p class="dim">Written by: ${esc(note.source)}. ${esc(note.rejected)}</p>`:""}</div>
+<div class="card"><h2>Tonight's numbers</h2>${table(["Measure","Value"],[["Backups scheduled",f.backups_scheduled],["Backups failed",f.backups_failed],["Failed job restart rate",f.restart_rate_percent+"%"],["Incidents resolved",f.resolved],["Escalated",f.escalated],["Still open",f.open]].map(x=>`<tr><td>${x[0]}</td><td>${x[1]}</td></tr>`).join(""))}</div>
+<div class="card"><h2>Incident trend</h2>${table(["Night","Incidents","Backups failed"],r.trend.map(t=>`<tr><td>${t.night}</td><td>${t.incidents}</td><td>${t.backups_failed}</td></tr>`).join(""))}</div>
+<div class="card"><h2>Open and escalated</h2><ul>${r.open_items.map(x=>`<li>${esc(x)}</li>`).join("")||"<li>None</li>"}</ul><h2>Activity</h2><pre>${esc(r.activity.join("\n")||"No actions yet.")}</pre></div>`},
+"Read a log":()=>`<div class="card"><h2>Paste a log excerpt</h2><p class="dim">Do not paste real company data. The text goes to a shared model service.</p><textarea id="paste" rows="6" maxlength="4000" aria-label="Log excerpt">${esc(paste)}</textarea><p><button class="go" id="readpaste">Find the procedure</button></p>${readBox(pasted)}</div>`};
+function draw(){
+  $("#now").textContent=S.now+" MST";
+  const f=S.report.facts,b=S.batch;
+  $("#stats").innerHTML=[["Open alerts",f.open,f.open?"warn":"ok"],["Failed backups not yet restarted",f.backups_failed-f.failed_backups_restarted,f.backups_failed>f.failed_backups_restarted?"bad":"ok"],["Batch margin (deadline "+b.sla+")",b.slack+" min",b.slack<0?"bad":b.slack<20?"warn":"ok"],["Escalated",f.escalated,""]].map(x=>`<div class="card"><div class="dim">${x[0]}</div><div class="big ${x[2]}">${x[1]}</div></div>`).join("");
+  $("#tabs").innerHTML=TABS.map(t=>`<button data-tab="${t}" aria-selected="${t===tab}">${t}</button>`).join("");
+  $("#view").innerHTML=VIEWS[tab]();
+}
+document.addEventListener("click",e=>{
+  const t=e.target.closest("button,tr[data-id]");if(!t)return;
+  const d=t.dataset;
+  if(d.tab){tab=d.tab;say("");draw()}
+  else if(d.id){pick=d.id;act(async()=>{})}
+  else if(d.step)act(()=>api(`/api/incidents/${pick}/step`,{kind:d.step,restore_point:$("#point")?.value||""}));
+  else if(d.rerun)act(()=>api("/api/rerun",{job:d.rerun}));
+  else if(t.id==="esc"){const team=$("#team").value;act(()=>api(`/api/incidents/${pick}/escalate`,{team}))}
+  else if(t.id==="read"){t.textContent="Reading…";t.disabled=true;act(async()=>{reading[pick]=await api(`/api/incidents/${pick}/read-log`,{})})}
+  else if(t.id==="handoff"){t.textContent="Drafting…";t.disabled=true;act(async()=>{note=await api("/api/handoff",{})})}
+  else if(t.id==="readpaste"){paste=$("#paste").value;t.textContent="Reading…";t.disabled=true;act(async()=>{pasted=await api("/api/read-log",{text:paste})})}
+  else if(t.id==="reset"){reading={};note=null;pasted=null;pick="INC-1";act(()=>api("/api/reset",{}))}
+});
+document.addEventListener("keydown",e=>{if(e.key==="Enter"&&e.target.matches("tr[data-id]"))e.target.click()});
+load().catch(e=>say(e.message));
+</script></body></html>
