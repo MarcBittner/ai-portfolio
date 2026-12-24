@@ -1,0 +1,11 @@
+name: matter-retrieval-release-gate
+serving:
+  chunking: paragraph
+  mode: hybrid_graph
+  k: 5
+gates:
+  min_recall_at_k: 0.80
+  min_mrr: 0.60
+  max_access_leaks: 0
+  max_pii_in_index: 0
+  max_superseded_results: 0

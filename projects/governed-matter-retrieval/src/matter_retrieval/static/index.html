@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Governed matter retrieval</title>
+<link rel="stylesheet" href="/static/style.css">
+<link rel="icon" href="data:,">
+</head>
+<body>
+<header>
+  <h1>Governed matter retrieval</h1>
+  <p>What may an AI agent read in a litigation matter? Retrieval with privilege walls, redaction, lineage, an audit trail and a release gate.</p>
+  <p class="matter" id="matter"></p>
+  <nav>
+    <button data-tab="ask" class="on">Ask the matter</button>
+    <button data-tab="sources">Sources and lineage</button>
+    <button data-tab="evaluate">Release gate</button>
+    <button data-tab="check">Check a draft</button>
+    <button data-tab="audit">Audit trail</button>
+  </nav>
+  <div class="row">
+    <label>Agent acts for <select id="role"></select></label>
+    <span id="delivery" class="tag">Late file-share delivery: not ingested</span>
+  </div>
+</header>
+<main>
+<section id="ask">
+  <form id="askform" class="row">
+    <input id="q" maxlength="300" value="Why did the O-ring crack?" aria-label="Question">
+    <button type="submit" class="primary">Retrieve</button>
+  </form>
+  <div class="row chips" id="chips"></div>
+  <div class="row">
+    <label>Retrieval <select id="mode">
+      <option value="hybrid_graph">Hybrid + graph</option><option value="hybrid">Hybrid</option>
+      <option value="bm25">Keyword (BM25)</option><option value="vector">Vector</option></select></label>
+    <label>Chunking <select id="chunking">
+      <option value="paragraph">Paragraph</option><option value="fixed">Fixed 30 words</option>
+      <option value="sentence">Sentence</option></select></label>
+    <label><input type="checkbox" id="superseded"> Include superseded</label>
+  </div>
+  <p id="summary" class="note"></p>
+  <div id="passages"></div>
+  <details id="memorybox"><summary>What the agent was given, by memory type</summary><div id="memory"></div></details>
+</section>
+<section id="sources" hidden>
+  <div class="row"><button id="ingest" class="primary">Ingest the late delivery</button></div>
+  <p id="srcnote" class="note"></p>
+  <div class="scroll"><table id="docs"></table></div>
+  <h2>Quarantined by the data contract</h2>
+  <div class="scroll"><table id="quarantine"></table></div>
+  <details><summary>The data contract</summary><pre id="contract"></pre></details>
+</section>
+<section id="evaluate" hidden>
+  <p id="gatenote" class="note">Running the evaluation...</p>
+  <div class="scroll"><table id="gates"></table></div>
+  <h2>Chunking and retrieval trade-offs</h2>
+  <div class="scroll"><table id="table"></table></div>
+</section>
+<section id="check" hidden>
+  <p class="note">Paste an agent's draft. Each sentence is checked against the document it cites.</p>
+  <textarea id="draft" rows="6" maxlength="3000" aria-label="Draft answer">The O-ring from lot L7 had hardened and cracked. [QA-002] Compression set measured 57 percent. [QA-002] The replacement seal completed 1,000 hours without leakage. [ENG-016] Northfield accepted the delay in writing.</textarea>
+  <div class="row"><button id="runcheck" class="primary">Check draft</button></div>
+  <p id="checknote" class="note"></p>
+  <div id="checked"></div>
+</section>
+<section id="audit" hidden>
+  <p class="note">Your own requests in this browser tab. Each entry carries the hash of the one before it.</p>
+  <div class="row"><button id="tamper">Edit a copy of the first entry</button><button id="reload">Verify again</button></div>
+  <p id="chain" class="note"></p>
+  <div class="scroll"><table id="log"></table></div>
+</section>
+</main>
+<footer>All people, companies and documents are invented.</footer>
+<script src="/static/app.js"></script>
+</body>
+</html>

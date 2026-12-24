@@ -1,0 +1,10 @@
+name: matter-document
+version: 2
+required: [doc_id, matter_id, source_system, custodian, doc_type, dated, privilege, confidentiality, title, body]
+allowed:
+  source_system: [email-archive, file-share, contract-repository, quality-system, legal-hold]
+  doc_type: [email, memo, test-report, contract, policy, ticket]
+  privilege: [none, attorney-client, work-product]
+  confidentiality: [standard, confidential, restricted]
+dates: [dated]
+unique_content: true

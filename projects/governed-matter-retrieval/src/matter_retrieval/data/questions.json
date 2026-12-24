@@ -1,0 +1,116 @@
+[
+ {
+  "q": "When was the seal leak first seen on the test rig?",
+  "relevant": [
+   "ENG-001"
+  ]
+ },
+ {
+  "q": "Why did the O-ring crack?",
+  "relevant": [
+   "QA-002",
+   "QA-010"
+  ]
+ },
+ {
+  "q": "Which supplier provided the lot with the wrong material?",
+  "relevant": [
+   "ENG-003",
+   "CON-012"
+  ]
+ },
+ {
+  "q": "Was lot L7 really the FKM grade on the drawing?",
+  "relevant": [
+   "QA-010",
+   "ENG-003"
+  ]
+ },
+ {
+  "q": "How many O-rings from the bad lot were affected?",
+  "relevant": [
+   "QA-004"
+  ]
+ },
+ {
+  "q": "Who objected to shipping the Northfield order?",
+  "relevant": [
+   "ENG-006"
+  ]
+ },
+ {
+  "q": "What happened to the unit returned from the field?",
+  "relevant": [
+   "QA-009"
+  ]
+ },
+ {
+  "q": "How quickly must the customer be told about a safety defect?",
+  "relevant": [
+   "CON-011"
+  ]
+ },
+ {
+  "q": "When did we send the written notice to the customer?",
+  "relevant": [
+   "SAL-017"
+  ]
+ },
+ {
+  "q": "Are we still allowed to delete old email or scrap parts?",
+  "relevant": [
+   "POL-014"
+  ]
+ },
+ {
+  "q": "Did the replacement seal pass endurance testing?",
+  "relevant": [
+   "ENG-016"
+  ]
+ },
+ {
+  "q": "What temperature does Northfield run the pumps at?",
+  "relevant": [
+   "ENG-006"
+  ]
+ },
+ {
+  "q": "Which serial numbers need the retrofit?",
+  "relevant": [
+   "ENG-024"
+  ]
+ },
+ {
+  "q": "Does the supplier have to cover our losses?",
+  "relevant": [
+   "CON-012"
+  ]
+ },
+ {
+  "q": "Did incoming inspection check the certificate?",
+  "relevant": [
+   "QA-004"
+  ]
+ },
+ {
+  "q": "Was installation damage the cause of the leak?",
+  "relevant": [
+   "EXP-018"
+  ]
+ },
+ {
+  "q": "What was wrong with the parts Calder sent?",
+  "relevant": [
+   "QA-010",
+   "QA-004"
+  ]
+ },
+ {
+  "q": "Which quality records trace back to Calder?",
+  "relevant": [
+   "QA-004",
+   "QA-010",
+   "QA-002"
+  ]
+ }
+]
