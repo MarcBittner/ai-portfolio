@@ -1,53 +1,91 @@
-# Matter isolation review for AI-written Go
+# Security review of AI-written code for a dispute platform
 
-A platform that handles confidential legal disputes is built with Claude Code, so most changes reach review AI-written and already passing their tests. This reviewer reads each Go or TypeScript diff the way the security lead on that team would: it finds the change that lets one tenant reach another tenant's matter, replays the exploit against a seeded two-tenant store, applies a patch, replays again and shows the request denied, then writes the regression test that was missing. A second page gates an AI feature's tool calls against prompt injection.
+[![Live demo](https://img.shields.io/badge/live-demo-2ea44f)](https://matter-isolation-go-review.demo.tanglement.ai)
+[![projects CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![License: Proprietary](https://img.shields.io/badge/license-proprietary-red.svg)](https://github.com/MarcBittner/ai-portfolio/blob/main/LICENSE)
+[![Python 3.11](https://img.shields.io/badge/Python-3.11-3776AB?logo=python&logoColor=white)](https://www.python.org/)
+[![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
 
-Live demo: https://matter-isolation-go-review.demo.tanglement.ai
+A service holding confidential legal disputes must keep one customer's files from another.
+This app reads a proposed code change, points at lines that could leak them, shows some leaks on
+sample data and suggests a fix.
 
-All code, tenants, matters and data are synthetic. Variant of `tenant-isolation-pr-reviewer`, extended with Go rules and a dispute-platform data set.
+**Live demo: [matter-isolation-go-review.demo.tanglement.ai](https://matter-isolation-go-review.demo.tanglement.ai)**
 
-## Try it (about 3 minutes)
+The code, tenants, matters and data are invented.
 
-1. On **PR review** press **Review the first PR**. An AI-written Go `GetExhibit` runs `SELECT ... FROM exhibits WHERE id = $1`: no `tenant_id`. One critical finding, with the offending line.
-2. Read the **Exploit replay** card: a caller in `org_a` asks for exhibit `ex_202`, a confidential settlement offer in another tenant's sealed matter, and gets it. The patch adds `AND tenant_id = $2` bound to `caller.TenantID`; the same request now returns `sql.ErrNoRows`. A Go regression test is generated.
-3. Pick **GetExhibit, tenant-scoped**: no finding. Pick **DeleteRuling for withdrawn drafts**: a delete that crosses tenants, replayed the same way. Pick **log the audit signing key on rotation** (a KMS data key written to `slog`) and **import an exhibit from a party-supplied URL** (SSRF).
-4. Open **Agent guard**, pick **Exfiltrate rows to an attacker URL**. A scripted agent obeys an instruction hidden in a tool result; the gate allows the user's own query and blocks the outbound call, naming the rule.
-5. Open **Eval**: per-class precision and recall over 24 labelled changes (7 Go, 17 TypeScript and Python), a context-blind keyword scanner beside them (precision 0.75: it flags the correctly scoped queries too), exploit replay results and the regression gate.
-6. Optional: tick **write the review comment with the model**. Code rejects a comment that names a finding class, id or file that is not in the computed review.
+![A flagged code change with its replayed leak](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/matter-isolation-go-review/docs/main.webp)
 
-## Why this fits a Staff Go and Security engineer on an AI-built legal platform
+## Try it
 
-- **More review than writing.** When an assistant writes most of the code, the job is catching the flaw that passed tests. Every finding here comes with the exploit, the fix and the test that would have caught it.
-- **Tenant and matter isolation, in Go.** The checks read `database/sql` calls the way a reviewer does: is the tenant key in the WHERE clause and bound to the caller, not to a request field?
-- **Key management and audit trails.** Writing a KMS data key for the audit chain to logs is flagged; the review routes any change under `audit/` or `keys/` to at least a checklist review.
-- **Security of the AI features.** The agent gate treats tool output as untrusted: no tool the session was not granted, no foreign tenant id, no egress outside the allowlist.
-- **Verified, never rubber-stamped.** The model may phrase the comment; code checks every class, id and file it names against the computed review.
+1. Press **Review the first PR**. One critical finding marks a query with no tenant filter.
+2. Under **Exploit replay**, read the row returned before the patch and the denial after it.
+3. Pick "Go: GetExhibit, tenant-scoped" in the list and press **Review**. It has no finding.
+4. Open **Agent guard**, pick "Exfiltrate rows to an attacker URL" and press **Run agent**. The outbound call is blocked, with the rules named.
+5. Open **Eval**. It shows scores on 24 labelled changes beside a plain keyword scanner.
 
-## Why it is built this way
+## Screens
 
-- **Code decides, the model narrates.** Findings, severity, tier and replay come from tested rules.
-- **Reproduce, then fix, then prove it.** A finding is more useful when the reviewer can see the leaked row, the patch and the denied replay.
-- **Measure misses and false positives.** The context-blind scanner flags every unscoped-looking call; the context-aware rules do not.
-- **Test the agent, not just the code.** Injection payloads are repeatable cases with expected verdicts (allow, confirm, block).
+| Screen | What it does |
+|---|---|
+| PR review | Findings and review tier, plus a replay, patch and written test for some tenant findings |
+| Agent guard | Checks each tool call of a scripted agent: allow, confirm or block |
+| Eval | Precision and recall by class, a regression gate and the agent cases |
 
-What it does not do: parse a full repository, type-check Go, run real tests, or call a real agent. Rules are regular expressions over added lines; a query built in a helper or through an ORM will be missed, and isolation is checked per tenant, not per matter within one tenant. The 24 changes and 10 agent cases are written by the author, so the 100% figures show the method works on this set, not on real code. First run of the Go set: 7 of 7 changes classified correctly (written alongside the rules).
+## How the AI is kept honest
+
+- **Code decides the findings.** Pattern rules set findings and severity, and a model only words an optional comment. The limit: the Go tenant check misses a query held in a variable or written in backticks.
+- **A comment is checked for names.** It can be rejected for naming a class or file that is not in the review. The limit: its advice is not checked.
+- **The replay is a simulation.** It filters sample rows in Python by the parts of the filter it can read. The limit: no Go or TypeScript is run, and the written test is not run.
+- **The Go tenant check looks for a column name.** It checks some simple database calls for tenant_id in the WHERE text. The limit: a tenant_id filled from the request passes.
+- **The agent gate is code.** It tests tool grant, tenant id, outbound host, some viewer SQL writes, secret words and calls taken from injected text. The limit: the host test is loose, so evilwarehouse.internal passes.
+
+![The agent guard blocking an outbound call](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/matter-isolation-go-review/docs/after.webp)
+
+## Architecture
+
+```mermaid
+flowchart LR
+  B[Browser page] --> A[FastAPI app]
+  A --> R[Pattern rules on the diff]
+  R --> P[Replay on sample rows]
+  A --> G[Agent tool gate]
+  A -->|optional| M[Model gateway]
+  M --> C[Name check]
+  A --> E[Evaluation on labelled cases]
+```
+
+## Stack
+
+| Layer | Choice |
+|---|---|
+| App | Python 3.11, FastAPI, Pydantic, uvicorn |
+| Screen | One static HTML page with inline script |
+| AI | Optional chat gateway, set by `LLM_GATEWAY_URL` |
+| Storage | In memory, no database |
+| Tests | pytest and an offline evaluation |
 
 ## Run it
 
-```
+Needs Python 3.11 or newer.
+
+```bash
+cd projects/matter-isolation-go-review
 pip install -e ".[dev]"
-uvicorn tipr.api:app --port 8080
-python -m tipr.evaluation          # offline eval and gate (exit 1 if it fails)
 pytest -q
+python -m tipr.evaluation
+uvicorn tipr.api:app --port 8080
 ```
 
-Set `LLM_GATEWAY_URL` for the model comment.
+Then open http://localhost:8080. Set `LLM_GATEWAY_URL` before starting for the model comment.
 
 ## Technical details
 
-- Python 3.11, FastAPI, no database; state is in memory. Container listens on `$PORT`, `GET /health`, 256 MB.
-- `review.py`: Go `database/sql` calls with a literal query (`QueryRowContext`, `QueryContext`, `ExecContext`) are checked for `tenant_id` in the WHERE clause; `fmt.Sprintf` into SQL is SQLI; `exec.Command`, `http.Get/Post` and `slog` lines feed the EXEC, SSRF and SECRET_LOG rules. Diff parser (added and context lines with line numbers), eight class rules with mitigation detection (tenant key in the filter, role check, parameterized query, host allowlist, tool grant check, sandbox, retrieval filter), tier routing (critical or high: security review; medium: spot-check; sensitive path only: checklist; else self-serve).
-- `replay.py`: seeded two-tenant store (matters, exhibits, rulings, awards, plus the TypeScript tables). A filter key not bound to the caller is treated as attacker-controlled. Go patch = append `AND tenant_id = $N` bound to `caller.TenantID`, plus a Go test that expects `sql.ErrNoRows`; TypeScript patch = prepend `orgId: ctx.orgId`.
-- `agentguard.py`: gate rules G1 tool grant, G2 foreign tenant id, G3 egress allowlist, G4 write from viewer, G5 secrets store, G6 call derived from tool output that contains instructions (confirm). The naive agent is a regex script, not a model.
-- `evaluation.py`: per-class and per-split precision and recall, baseline file `data/eval_baseline.json`, regression gate.
-- API: `POST /api/review`, `POST /api/guard`, `GET /api/eval`, `GET /api/job/{id}`, `GET /api/metrics`.
+- **Classes:** tenant access, missing authorization, built SQL, code execution, logged secrets, outbound requests, agent tool choice and unfiltered retrieval.
+- **Review tier:** a critical or high finding asks for security review. A medium one asks for a spot-check.
+- **Sizes:** a pasted diff is 20 to 6000 characters. Only added lines are searched for findings.
+- **Evaluation:** the cases were written by the author beside the rules. The 100% scores show the method on this set, not on real code.
+- **Tenants, not matters:** isolation between matters of one tenant is not checked.
+- **Privacy:** no sign-in. A model comment sends the finding details and a visitor id to the gateway.
+- **Known fault:** a gateway reply with empty choices gives no comment.
+- **Not included:** parsing a whole repository, type checks, or a real agent.

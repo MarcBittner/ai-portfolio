@@ -1,47 +1,92 @@
-# tenant-query-latency-planner
+# Tenant query latency planner
 
-[![CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![Live demo](https://img.shields.io/badge/live-demo-2ea44f)](https://tenant-query-latency-planner.demo.tanglement.ai)
+[![projects CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![License: Proprietary](https://img.shields.io/badge/license-proprietary-red.svg)](https://github.com/MarcBittner/ai-portfolio/blob/main/LICENSE)
+[![Python 3.11](https://img.shields.io/badge/Python-3.11-3776AB?logo=python&logoColor=white)](https://www.python.org/)
+[![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
 
-A planner for a shared pool of query workers that serves many customers ("tenants") at once. Each tenant has a latency target for its slowest 1% of queries (p99) that depends on its tier. When one tenant floods the pool, as an AI agent fanning out queries can, everyone else's queries queue behind it. This tool finds the cheapest change that puts every tenant back inside target, checks it with a separate simulation, shows the Kubernetes-style pool config and Terraform diff, and waits for a person to approve. A language model writes the change request. It never makes the call.
+Several customers share one set of query workers. When one of them floods it, everyone else
+waits. This app looks for a change that brings the slow queries back within target, or says who
+still misses. It waits for a person to approve.
 
-**Live:** https://tenant-query-latency-planner.demo.tanglement.ai. All load is synthetic and nothing touches a cluster.
+**Live demo: [tenant-query-latency-planner.demo.tanglement.ai](https://tenant-query-latency-planner.demo.tanglement.ai)**
 
-## Try it in three minutes
+The traffic is invented, and nothing is applied to a real system.
 
-1. Press **Quiet Tuesday**. Every tenant is inside target, so the plan is to change nothing.
-2. Press **An AI agent fans out**. The agent tenant jumps to 14x its normal rate and the shared pool is overloaded for everyone. The plan gives each tenant its own workers and caps the agent at 1.5x its baseline. Gold and silver tenants end up well inside target. Open **2. Change artefacts** for the pool config and Terraform diff.
-3. Back on **1. Plan**, press **Verify by simulation**. A separate discrete-event simulator replays the chosen layout; its p99 numbers sit at or below the formula's.
-4. Press **Slow dashboards go viral** and **Quarter-end growth**. Here the cheapest fix is to add workers, not to isolate anyone. The list of rejected options says why quotas did not fit.
-5. Press **Region failover: half the capacity**. Not everyone can be served. The plan protects gold, then silver, and says which bronze tenant will miss. In **3. Approval and audit**, approving without a written reason is refused.
-6. Press **Gold tenant alone exceeds the budget**. The plan reports that no layout within budget works instead of pretending.
-7. Open **Eval** for 120 generated tenant mixes, or paste your own under **Bring your own scenario**.
+![A plan for the shared pool with each tenant's latency](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/tenant-query-latency-planner/docs/main.webp)
 
-## Why it is built this way
+## Try it
 
-- Code decides, the model narrates. The layout comes from queueing maths and a search over options; the model only phrases the change request, and its text is shown only if every number in it appears in the computed facts. Otherwise a template is shown and the label says so.
-- Cheapest first. The search tries, in order: keep the shared pool, per-tenant quotas, add workers, quotas plus workers, quotas plus a burst cap. Capping rejects real traffic, so it comes last.
-- Honest when it cannot win. If the budget is too small the plan protects higher tiers first, names who misses, and the approval gate asks for a reason.
-- A second opinion. The formulas are checked against a simulator that shares no code with them. The eval counts a "false pass" whenever the planner called a tenant safe and the simulation disagreed.
-- Nothing is applied without approval, and approve and apply are separate hash-chained audit entries.
+1. Press **Quiet Tuesday**. Each tenant is inside target, so the plan keeps the shared pool.
+2. Press **An AI agent fans out**. The plan gives each tenant its own workers and caps the agent at 7.5 queries per second.
+3. Press **Verify by simulation**. A table puts predicted and simulated latency side by side.
+4. Press **Region failover: half the capacity**. The plan says it cannot meet each target. Under **3. Approval and audit**, press **Approve**. It is refused.
+5. Type a reason of at least 15 characters, press **Approve**, then **Apply (simulated)**.
+
+## Screens
+
+| Screen | What it does |
+|---|---|
+| 1. Plan | Six sample cases, your own JSON, the latency table and rejected options |
+| 2. Change artefacts | A pool config and an infrastructure change, as text |
+| 3. Approval and audit | Approve, apply and a hash-chained list of actions |
+| Eval | Scores the planner on 120 generated tenant mixes |
+
+## How the AI is kept honest
+
+- **Code picks the plan.** Queueing formulas and a fixed list of options decide it. A model only words the change request. The limit: the model text can be wrong about what the plan does.
+- **Shown model text has no new digits.** The limit: digit groups are compared, so numbers in words or a wrong claim can pass.
+- **Capping traffic comes late.** The planner tries the shared pool, quotas and more workers before a cap. The limit: it takes the first option that works, not a proven cheapest one.
+- **A plan that misses targets needs a reason.** Approval then asks for at least 15 characters. The limit: the text is not read, and the approver name is free text.
+- **A simulator checks the formulas.** It is a separate piece of code. The limit: simulated latency can be higher than predicted. In the eval the lowest ratio of predicted to simulated was 0.56.
+
+![A plan that cannot meet every target](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/tenant-query-latency-planner/docs/after.webp)
+
+## Architecture
+
+```mermaid
+flowchart LR
+  B[Browser page] --> A[FastAPI app]
+  A --> P[Planner and queueing formulas]
+  A --> S[Simulator]
+  A --> R[Config and change text]
+  A -->|optional| G[Model gateway]
+  A --> M[Sessions in memory]
+```
+
+## Stack
+
+| Layer | Choice |
+|---|---|
+| App | Python 3.11, FastAPI, Pydantic, uvicorn |
+| Screen | One static HTML page with inline script |
+| AI | Optional chat gateway, set by `LLM_GATEWAY_URL` |
+| Storage | In memory, no database |
+| Tests | pytest and a simulated eval |
 
 ## Run it
+
+Needs Python 3.11 or newer.
 
 ```bash
 cd projects/tenant-query-latency-planner
 pip install -e ".[dev]"
-uvicorn tqlp.api:app --port 8040      # open http://127.0.0.1:8040
 pytest -q
-python -m tqlp.evaluate               # rewrites eval-report.md, exit 1 below the floors
+python -m tqlp.evaluate
+uvicorn tqlp.api:app --port 8040
 ```
 
-Set `LLM_GATEWAY_URL` to an OpenAI-compatible gateway to get model-written change requests.
+Then open http://localhost:8040. The evaluate command rewrites `eval-report.md`.
 
 ## Technical details
 
-- Python 3.11, FastAPI, no database; sessions are in memory (200 kept, LRU). Container listens on `$PORT`, `GET /health`, about 192 MB.
-- `model.py`: Erlang C for M/M/c pools. p99 latency = p99 wait + p99 service (exponential), a conservative bound on the true p99 of the sum. The shared pool uses the mixed arrival rate and mean service time; isolated pools are computed per tenant. `simulate` is a heap-based FIFO discrete-event simulator with Poisson arrivals and exponential service.
-- `planner.py`: the option ladder above. Per-tenant worker need is the smallest `c` meeting the tier target. Burst cap is 1.5x the tenant's baseline qps. The degraded mode fills the budget in tier order.
-- `llm.py`: gateway call with a 60-token cap; the reply is rejected if it states a number not in the facts. 429 is retried once; any failure falls back to the template.
-- `evaluate.py`: 120 seeded random tenant mixes. Metrics: false pass rate (planner says safe, simulation says not), feasible-solved rate (a quota layout fits the budget, checked independently, and the planner did not give up), budget respected. Floors are in the report.
-- Targets: gold 2500 ms, silver 4000 ms, bronze 9000 ms p99. The Kubernetes config and Terraform text are illustrative and never applied.
-- Limits: steady-state queueing, no priority classes inside a pool, no cache effects.
+- **Targets:** 99% of queries within 2500 ms for gold, 4000 ms for silver and 9000 ms for bronze.
+- **Model of load:** steady random arrivals and service times. It has no query priorities and no cache effects.
+- **Burst cap:** it rejects real queries.
+- **Degraded plans:** higher tiers get workers first. Within one tier the order is by name, so in the failover case the flooding agent is served and another bronze tenant misses.
+- **Your own case:** 1 to 8 tenants and at most 200 workers.
+- **Sessions:** 200 are kept in memory. A new plan starts a new audit list.
+- **Privacy:** no sign-in. With a gateway set, plan figures, names of tenants over target or capped, and the visitor's network address are sent to it.
+- **Known fault:** a gateway reply with null text or an empty choices list ends in a server error.
+- **Not included:** any real cluster, infrastructure run or live traffic.
