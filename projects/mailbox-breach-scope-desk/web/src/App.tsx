@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import {
   dataKinds, find, MIN_TEXT, NO_ANSWERS, openCase, peopleCsv, record, SAMPLE, when, type Answers, type Case, type Findings, type Input,
 } from './caseFile';
-import { utc } from './log';
+import { DATA_WORDS, utc } from './log';
 import { stampTime, type Duty } from './scope';
 
 const sampleCase = (): Case => { const r = openCase(SAMPLE, true); if (!r.ok) throw new Error(r.errors.join(' ')); return r.value; };
@@ -61,12 +61,14 @@ function Doubtful({ f, set }: { f: Findings; set: (u: (a: Answers) => Answers) =
   const seen = new Set(f.dutiesProven.map((d) => d.who));
   const added = f.dutiesAll.filter((d) => !seen.has(d.who));
   const gone = f.dutiesProven.filter((d) => !f.dutiesAll.some((x) => x.who === d.who));
-  if (!f.unsure.length) return <p>Nothing is in doubt. The log covers all that the marked sessions did.</p>;
+  if (!f.groups.some((g) => g.mark === 'attacker')) return <p>Mark the intruder's sessions first.</p>;
+  if (!f.unsure.length && !f.more.length) return <p>No mail is in doubt: the log was not throttled, has no gap at either end, and each rule can be read.</p>;
   return (
     <>
       {f.scope.doubts.map((d) => <p key={d}>{d}</p>)}
       <p>
-        That leaves <strong>{n(f.unsure.length)} people</strong> with no proof either way. HIPAA presumes a breach unless you can show a low
+        {f.unsure.length > 0 && <>That leaves <strong>{n(f.unsure.length)} {f.unsure.length === 1 ? 'person' : 'people'}</strong> with no proof either way. </>}
+        {f.more.length > 0 && <>{n(f.more.length)} already proven may have lost more kinds of data. </>}HIPAA presumes a breach unless you can show a low
         probability that the data was compromised.
       </p>
       {(added.length > 0 || gone.length > 0) && (
@@ -86,7 +88,7 @@ function Doubtful({ f, set }: { f: Findings; set: (u: (a: Answers) => Answers) =
           set((a) => ({ ...a, doubt: { kind: 'low', who: who.trim(), done: done.trim(), on: f.doubtOn } }));
         }}>
           <ol className="factors">
-            <li><strong>What data?</strong> {dataKinds(f.unsure).join(', ')}.</li>
+            <li><strong>What data?</strong> {dataKinds([...f.unsure, ...f.more]).join(', ')}.</li>
             <li><label><strong>Who had access?</strong> An unknown intruder is hard to call low risk.
               <input value={who} maxLength={300} onChange={(e) => setWho(e.target.value)} /></label></li>
             <li><strong>Was it acquired or viewed?</strong> No record of it, but the log is incomplete.</li>
@@ -129,8 +131,8 @@ function Missing({ f, set }: { f: Findings; set: (u: (a: Answers) => Answers) =>
   );
 }
 
-function Files({ onOpen }: { onOpen: (c: Case) => void }) {
-  const [v, setV] = useState<Input>(SAMPLE);
+function Files({ input, onOpen }: { input: Input; onOpen: (c: Case) => void }) {
+  const [v, setV] = useState<Input>(input);
   const [errors, setErrors] = useState<string[]>([]);
   const [names, setNames] = useState<Partial<Record<keyof Input, string>>>({});
   const box = (k: 'log' | 'mail', label: string) => (
@@ -157,10 +159,10 @@ function Files({ onOpen }: { onOpen: (c: Case) => void }) {
   return (
     <details id="files">
       <summary>Use your own export</summary>
-      <p>The page can send nothing: the browser blocks its outgoing requests. Closing or reloading the tab forgets the files.</p>
+      <p>Your files are read in this browser. The page is served with a rule that makes the browser refuse to upload them. Closing or reloading the tab forgets the files.</p>
       {box('log', 'Audit log from Purview (.csv with the AuditData column)')}
       {box('mail', 'Mail list: which message holds whose data')}
-      <p>One row for each message, from your content search. <code>people</code> takes record numbers or ranges such as <code>H1001..H1180</code>. <code>held_for</code> is empty for your own patients and names the health plan otherwise. <code>locked</code> is yes for an encrypted file, and <code>password_in</code> is the message that carries its password.</p>
+      <p>One row for each message, from your content search. <code>people</code> takes record numbers or ranges such as <code>H1001..H1180</code>. <code>held_for</code> is empty for your own patients and names the health plan otherwise. <code>locked</code> is yes for an encrypted file, and <code>password_in</code> is the message that carries its password. <code>data</code> takes these words: {DATA_WORDS.join(', ')}.</p>
       <label>Contract hours for each plan<textarea rows={3} value={v.contracts} onChange={(e) => setV({ ...v, contracts: e.target.value })} /></label>
       <div className="row dates">
         <label>Phishing mail came, UTC<input type="datetime-local" value={v.since} onChange={(e) => setV({ ...v, since: e.target.value })} /></label>
@@ -202,9 +204,9 @@ export function App() {
   return (
     <>
       <header><div className="bar"><strong>Mailbox breach scope desk</strong><span>{c.sample ? 'Sample case, all data invented' : 'Your case, in this browser only'}</span>
-        <button className="quiet" onClick={() => start(sampleCase(), 'The sample case is back.')}>Reset sample data</button></div></header>
+        <button className="quiet" onClick={() => { if (c.sample || confirm('Leave your case? Its files and answers are forgotten.')) start(sampleCase(), 'The sample case is back.'); }}>{c.sample ? 'Reset sample data' : 'Back to the sample'}</button></div></header>
       <div className="strip" aria-live="polite"><div>
-        <span><b>{n(f.proven.length)}</b> proven</span>
+        <span><b>{n(f.proven.length)}</b> people proven</span>
         <span><b>{n(f.unsure.length)}</b> not ruled out{f.doubt ? (f.doubt.kind === 'count' ? ', counted' : ', left out') : ''}</span>
         <span>{next ? <>First deadline <b>{when(next.due)}</b></> : 'No deadline yet'}</span>
       </div></div>
@@ -213,6 +215,10 @@ export function App() {
         <p className="lead">
           For the person who answers for IT security at a healthcare provider. It reads the Microsoft 365 audit log of <strong>{user}</strong>, matches
           it with the patients named in each message, and works out the HIPAA, state and contract deadlines.
+        </p>
+        <p className="row go">
+          <a className="button" href={f.open.length ? '#doubt' : '#record'}>{f.open.length ? 'Decide what is still open' : 'Read the record'}</a>
+          <a className="button second" href="#files" onClick={() => { const d = document.getElementById('files') as HTMLDetailsElement | null; if (d) d.open = true; }}>Use your own export</a>
         </p>
         {c.notes.map((x) => <p key={x} className="note">{x}</p>)}
 
@@ -246,9 +252,11 @@ export function App() {
           </div>
         </section>
 
+        {f.outside.length > 0 && <p className="note">The marked sessions also did this, and this desk does not judge it: {f.outside.slice(0, 12).join(', ')}. Check it by hand.</p>}
+
         <section>
           <h2>2. What could they reach?</h2>
-          <p>An opened message is proof for that message. A copied folder is proof for all mail in it at that time. A locked file counts only if its password was in reach too.</p>
+          <p>An opened message is proof for that message. A copied folder is proof for all mail in it at that time, and leaves the rest of the mailbox in doubt. A locked file counts only if its password was in reach too.</p>
           <div className="scroll">
             <table className="stack">
               <thead><tr><th>Message</th><th className="r">People</th><th>Result</th><th>Evidence</th></tr></thead>
@@ -257,7 +265,7 @@ export function App() {
                   <tr key={v.mail.id}>
                     <td className="msg">{v.mail.subject || '(no subject)'}<small>{v.mail.folder}{v.mail.heldFor && `, held for ${v.mail.heldFor}`}</small></td>
                     <td className="r" data-label="people named">{n(v.mail.people.length)}</td>
-                    <td><span className={`tag ${v.level}`}>{v.level === 'proven' ? 'Reached' : v.level === 'unsure' ? 'Not ruled out' : v.saved ? 'Safe, locked' : 'Not reached'}</span></td>
+                    <td><span className={`tag ${v.level}`}>{v.level === 'proven' ? 'Reached' : v.level === 'unsure' ? 'Not ruled out' : v.saved ? 'Locked, left out' : 'Not reached'}</span></td>
                     <td className="because">{v.why}</td>
                   </tr>
                 ))}
@@ -283,9 +291,9 @@ export function App() {
             </>
           ) : <ul>{f.open.map((o) => <li key={o}>Still open: {o}</li>)}</ul>}
         </section>
-        <Files onOpen={(x) => start(x, 'Your case is worked out.')} />
+        <Files input={c.input} onOpen={(x) => start(x, 'Your case is worked out.')} />
       </main>
-      <footer>Rules checked in December 2026. Not covered: other states, clinic licensing rules and delays asked for by the police. Your counsel has the last word.</footer>
+      <footer>Rules checked in December 2026. Not covered: files in SharePoint or OneDrive, other states, clinic licensing rules and delays asked for by the police. Your counsel has the last word.</footer>
       <div role="status" className={said ? 'toast on' : 'toast'}>{said}</div>
     </>
   );

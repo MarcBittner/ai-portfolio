@@ -19,11 +19,11 @@ The mailbox, the people, the health plans and the log are invented.
 
 ## Try it
 
-1. Read **Who must be told**. A health plan comes first, 24 hours after discovery, long before the 60 days of HIPAA. 431 people are proven.
-2. Under **Which sessions were the intruder's?**, untick `192.0.2.155`. It used the user's own laptop session from another address. The proven count falls to 220. Tick it again.
-3. Under **What could they reach?**, compare the two locked files. One counts, because the message with its password was opened too. The other is marked **Safe, locked**.
-4. Under **What the log cannot show**, press **Count them**. Your own patients go from 366 to 590, past 500, so HHS, the media and the Attorney General join the list.
-5. Under **The record**, press **Copy record** or save the list of people.
+1. Read **Who must be told**. A health plan comes first, 24 hours after discovery. 431 people are proven.
+2. Under **Which sessions were the intruder's?**, untick `192.0.2.155`. It used the user's laptop session from another address. The proven count falls to 220. Tick it again.
+3. Under **What could they reach?**, compare the two locked files. One counts, because the message with its password was opened too. The other is marked **Locked, left out**: the list names no message with its password.
+4. Under **What the log cannot show**, press **Count them**. Your own patients go from 366 to 590, past 500, so the large HHS report, the media and the Attorney General join the list.
+5. Under **The record**, press **Copy record** or save the list of the 693 people.
 
 ## What it does
 
@@ -38,9 +38,9 @@ The mailbox, the people, the health plans and the log are invented.
 
 ## Why it is built this way
 
-- **A stolen session is told apart by its address.** The desk groups by session and address together, so a copied session shows up beside the laptop it was taken from. A known device at a new address is suggested as the user. These are suggestions; you set the tick.
-- **Each log record proves only what it can.** A `Bind` record proves the messages it names. A `Sync` record proves the whole folder at that time. When `IsThrottled` is true, opened mail can go unrecorded for 24 hours, so that mail is not ruled out rather than cleared.
-- **A lock is as good as the place of its password.** A locked file leaves the count only when the message with its password was out of reach. The mail list has to say where the password is.
+- **A stolen session is told apart by its address.** The desk groups by session and address together, so a copied session shows up beside the laptop it was taken from. You set the tick.
+- **Each log record proves only what it can.** A `Bind` record proves the messages it names. A `Sync` record proves the folder and leaves the rest of the mailbox in doubt, as Microsoft advises. When `IsThrottled` is true, opened mail can go unrecorded for 24 hours, so that mail is not ruled out. A throttled record of the user counts too. So does a log with a gap at either end.
+- **A lock is as good as the place of its password.** A locked file leaves the count only when the message with its password was out of reach.
 - **The limits differ by one person.** HHS is told at 500 people or more, the media and the Attorney General above 500. People held for a health plan are counted for that plan, not toward your own 500.
 - **A changed fact reopens the decision.** When a tick changes who is in doubt, your earlier answer no longer counts, and the record waits.
 
@@ -68,7 +68,7 @@ flowchart LR
 
 ## Run it
 
-Needs Docker, or Node 22 and Python 3.11 for the tests. Then open http://localhost:8080 in a browser.
+Needs Docker, then open http://localhost:8080. The tests need Node 22 and Python 3.11.
 
 ```bash
 docker build -t mailbox-breach-scope-desk .
@@ -87,8 +87,8 @@ npm test
 
 ## Technical details
 
-- **Privacy:** files are read in the browser and kept in memory until the tab closes. The page is served with `connect-src 'none'`, so the browser refuses its requests to other places.
+- **Privacy:** files are read in the browser and kept in memory until the tab closes. `connect-src 'none'` makes the browser refuse requests to other places.
 - **Rules used:** 45 CFR 164.402 to 164.410 and California Civil Code 1798.82 with the 30-day limit in force since January 2026. Contract hours come from you.
-- **Mail list:** the audit log names messages, not patients. You need a content search that says which message names whom.
-- **Limits:** one mailbox at a time, and patients are taken to live in California. Clinic licensing rules, other states and delays asked for by the police are not covered. Mail moved between folders is judged by the folder in the list. Counsel has the last word.
-- **Tests:** the counts, the dates and the 500 limits were worked out by hand. Cut-off exports, repeated records, two mailboxes in one log and deleted mail are tested too.
+- **Mail list:** the audit log names messages, not patients. You need a list from a content search that says who is in which message.
+- **Limits:** one mailbox at a time. What the intruder did in SharePoint or OneDrive is listed, not judged. Rules made in Outlook are not read, so their mail stays in doubt. Weak or reused passwords on locked files are for you to judge. Patients are taken to live in California. Clinic licensing rules, other states and delays asked for by the police are not covered. Moved mail is judged by the folder in the list. Counsel has the last word.
+- **Tests:** the counts, the dates and the 500 limits were worked out by hand.

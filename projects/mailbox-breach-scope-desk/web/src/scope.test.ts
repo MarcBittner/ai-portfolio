@@ -18,7 +18,7 @@ const at = (h: number) => T + h * 3_600_000;
 const ev = (o: object): Event => ({ time: T, op: '', user: 'u', ip: '9', session: 's', device: '', client: '', kind: 'other', ...o }) as Event;
 const m = (o: Partial<Mail>): Mail => ({ id: 'a', folder: 'inbox', received: at(-5), subject: 'x', heldFor: '', people: ['1'], data: ['name'], locked: false, passwordIn: '', ...o });
 const run = (events: Event[], ms: Mail[], from = at(-100)) => {
-  const lg = [ev({ time: at(-200), ip: 'home', session: 'h' }), ...events].sort((a, b) => a.time - b.time);
+  const lg = [ev({ time: at(-200), ip: 'home', session: 'h', kind: 'bind', ids: [], throttled: false }), ...events].sort((a, b) => a.time - b.time);
   return scope(lg, ms, groups(lg, from).filter((g) => g.suggest === 'attacker'), from);
 };
 const levels = (s: ReturnType<typeof scope>) => s.verdicts.map((v) => v.level);
@@ -41,9 +41,10 @@ describe('what a record proves', () => {
   it('Bind proves the named messages only', () => {
     expect(levels(run([ev({ kind: 'bind', ids: ['a'], throttled: false })], [m({}), m({ id: 'b' })]))).toEqual(['proven', 'none']);
   });
-  it('Sync proves the whole folder up to that moment, and no subfolder', () => {
+  it('Sync proves the whole folder up to that moment, and leaves the older rest of the mailbox in doubt', () => {
     const s = run([ev({ kind: 'sync', folder: 'inbox', throttled: false })], [m({}), m({ id: 'b', received: at(1) }), m({ id: 'c', folder: 'inbox/admin' })]);
-    expect(levels(s)).toEqual(['proven', 'none', 'none']);
+    expect(levels(s)).toEqual(['proven', 'none', 'unsure']);
+    expect(s.doubts[0]).toContain('Microsoft');
   });
   it('throttling puts all mail of the next 24 hours in doubt, and proves none of it', () => {
     const s = run([ev({ kind: 'bind', ids: ['a'], throttled: true })], [m({}), m({ id: 'b', folder: 'x' }), m({ id: 'c', received: at(24) }), m({ id: 'd', received: at(25) })]);
@@ -109,7 +110,7 @@ describe('the sample case', () => {
       ['Your patients, state law', 590, '2027-01-13'],
       ['California Attorney General', 590, '2027-01-28'],
       ['Your patients, HIPAA', 590, '2027-02-12'],
-      ['HHS, now', 590, '2027-02-12'],
+      ['HHS, large breach report', 590, '2027-02-12'],
       ['Local media', 590, '2027-02-12'],
     ]);
   });
@@ -120,7 +121,7 @@ describe('the limits of the law', () => {
   const who = (ps: Person[]) => duties(ps, [], '2026-12-14T09:20').map((d) => d.who);
   it('500 is enough for HHS and not for the media or the state', () => {
     expect(who(crowd(499))).toContain('HHS, yearly report');
-    expect(who(crowd(500))).toContain('HHS, now');
+    expect(who(crowd(500))).toContain('HHS, large breach report');
     expect(who(crowd(500))).not.toContain('Local media');
     expect(who(crowd(500))).not.toContain('California Attorney General');
     expect(who(crowd(501))).toEqual(expect.arrayContaining(['Local media', 'California Attorney General']));
@@ -169,5 +170,66 @@ describe('reading the files', () => {
     expect(people('m1; M0998..M1001; m1')).toEqual(['M1', 'M0998', 'M0999', 'M1000', 'M1001']);
     expect(contracts).toEqual([{ name: 'Bayline Health Plan', hours: 24 }, { name: 'Mesa Community Plan', hours: 120 }]);
     expect(errs(readContracts('Plan one day'))).toHaveLength(1);
+  });
+});
+
+describe('what must not be cleared in silence', () => {
+  it("throttling recorded in the user's own session hides the intruder too, since the limit is per mailbox", () => {
+    const own = ev({ time: at(1), kind: 'bind', ids: [], throttled: true, ip: 'home', session: 'h' });
+    expect(levels(run([ev({ kind: 'signin' }), own], [m({})]))).toEqual(['unsure']);
+    expect(levels(run([ev({ time: at(30), kind: 'signin' }), own], [m({})]))).toEqual(['none']);
+    const past = ev({ time: at(-150), kind: 'bind', ids: [], throttled: true, ip: 'home', session: 'h' });
+    expect(levels(run([ev({ kind: 'bind', ids: ['z'], throttled: false }), past], [m({})]))).toEqual(['none']);
+  });
+  it('a log without any mail access records clears nobody', () => {
+    const lg = [ev({ time: at(-200), ip: 'home', session: 'h' }), ev({ kind: 'signin' })];
+    const s = scope(lg, [m({})], groups(lg, at(-100)).filter((g) => g.suggest === 'attacker'), at(-100));
+    expect(levels(s)).toEqual(['unsure']);
+    expect(s.doubts[0]).toContain('no MailItemsAccessed');
+  });
+  it('a log that ends more than a day before the discovery leaves a doubt', () => {
+    const lg = [ev({ time: at(-200), ip: 'home', session: 'h' }), ev({ kind: 'bind', ids: ['z'], throttled: false })];
+    const g = groups(lg, at(-100)).filter((x) => x.suggest === 'attacker');
+    expect(levels(scope(lg, [m({})], g, at(-100), at(20)))).toEqual(['none']);
+    expect(levels(scope(lg, [m({})], g, at(-100), at(25)))).toEqual(['unsure']);
+  });
+  it('each throttled day has its own 24 hours in the text', () => {
+    const t = (h: number) => ev({ time: at(h), kind: 'bind', ids: [], throttled: true });
+    expect(run([t(0), t(72)], [m({})]).doubts.join()).toMatch(/2026-12-10 12:00 UTC, 2026-12-13 12:00 UTC/);
+  });
+  it('counting doubtful mail adds its data to a person who is proven already', () => {
+    const vs = [{ mail: m({ data: ['name', 'dob'] }), level: 'proven' as const, why: '', saved: false }, { mail: m({ id: 'b', data: ['name', 'ssn'] }), level: 'unsure' as const, why: '', saved: false }];
+    expect(persons(vs)[0]).toMatchObject({ level: 'proven', data: ['name', 'dob', 'ssn'] });
+    expect(persons([...vs].reverse())[0]).toMatchObject({ level: 'proven', data: ['name', 'ssn', 'dob'] });
+  });
+  const one = (o: object) => readLog('AuditData\n"' + JSON.stringify({ CreationTime: '2026-12-10T01:00:00', ...o }).replace(/"/g, '""') + '"');
+  it('an opened message without an id is reported, not dropped', () => {
+    const r = one({ Operation: 'MailItemsAccessed', Id: 'R1', OperationProperties: [{ Name: 'MailAccessType', Value: 'Bind' }], Folders: [{ FolderItems: [{ Id: 'x' }] }] });
+    expect(r.ok && r.value[0]).toMatchObject({ kind: 'bind', ids: ['no message id, audit record r1'] });
+  });
+  it('a rule set in Outlook is a doubt when it may send mail on', () => {
+    const rule = (a: string) => one({ Operation: 'UpdateInboxRules', OperationProperties: [{ Name: 'RuleName', Value: 'x' }, { Name: 'RuleActions', Value: a }] });
+    const [fwd, move] = [rule('[{"ActionType":"Forward"}]'), rule('[{"ActionType":"MoveToFolder"}]')];
+    expect(fwd.ok && fwd.value[0]).toMatchObject({ kind: 'rule', name: 'x' });
+    expect(fwd.ok && run([{ ...fwd.value[0]!, time: T, ip: '9' }], [m({ received: at(1) })]).verdicts[0]!.level).toBe('unsure');
+    expect(move.ok && move.value[0]!.kind).toBe('other');
+  });
+  it('refuses dates without a time or in the order of a spreadsheet, and data words it does not know', () => {
+    const bad = (from: string, to: string) => { const r = readMail(SAMPLE_MAIL.replace(from, to)); return r.ok ? '' : r.errors[0]; };
+    expect(bad('2026-12-07 16:04', '12/7/2026 16:04')).toContain('is not a date');
+    expect(bad('2026-12-07 16:04', '2026-12-07')).toContain('is not a date');
+    expect(bad('name; dob; diagnosis', 'name; social security')).toContain('"social security"');
+    expect(bad('name; dob; diagnosis', '')).toContain('data is empty');
+    expect(bad('H1001..H1180', Array.from({ length: 8 }, (_, i) => `A${i}000000..A${i}199999`).join(' '))).toContain('more than');
+  });
+  it('a login counts under state law without a name', () => {
+    const p: Person = { id: '1', heldFor: '', level: 'proven', why: '', subject: '', data: ['login'] };
+    expect(duties([p], [], '2026-12-14T09:20')[0]!.who).toBe('Your patients, state law');
+  });
+  it('reads a large log in seconds', () => {
+    const big = Array.from({ length: 150_000 }, (_, i) => ev({ time: at(0) + i, kind: 'bind', ids: ['a'], throttled: true }));
+    const t = Date.now();
+    run(big, [m({})]);
+    expect(Date.now() - t).toBeLessThan(5000);
   });
 });

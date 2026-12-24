@@ -43,8 +43,9 @@ export const mailId = (s: string) => s.trim().replace(/^<|>$/g, '').toLowerCase(
 /** Audit times are UTC and usually written without a zone. */
 export function utc(s: string): number {
   const t = s.trim();
-  const iso = /^\d{4}-\d\d-\d\dT[\d:.]+$/.test(t) ? t + 'Z' : /^\d{4}-\d\d-\d\d \d\d:\d\d(:\d\d)?$/.test(t) ? t.replace(' ', 'T') + 'Z' : t;
-  return Date.parse(iso);
+  // Other orders, such as 12/9/2026, would be read in the time zone of the browser.
+  const m = /^(\d{4}-\d\d-\d\d)[T ](\d\d:\d\d(?::\d\d(?:\.\d+)?)?)(Z|[+-]\d\d:\d\d)?$/i.exec(t);
+  return m ? Date.parse(`${m[1]}T${m[2]}${m[3] ?? 'Z'}`) : NaN;
 }
 
 export function cleanIp(s: string): string {
@@ -94,7 +95,10 @@ export function readLog(csv: string): Read<Event[]> {
         if (!folder) { errors.push(`Audit log, line ${line}: a Sync record names no folder.`); continue; }
         out.push({ ...base, kind: 'sync', folder: folderName(folder), throttled });
       } else {
-        const ids = list(d.Folders).flatMap((f) => list(f.FolderItems).map((x) => mailId(text(x.InternetMessageId)))).filter(Boolean);
+        // A record that names no message is still an opened message, so it goes to the ones missing from the mail list.
+        const none = `no message id, audit record ${id.toLowerCase() || `on line ${line}`}`;
+        const items = list(d.Folders).flatMap((f) => list(f.FolderItems));
+        const ids = [...new Set(items.length ? items.map((x) => mailId(text(x.InternetMessageId)) || none) : [none])];
         out.push({ ...base, kind: 'bind', ids, throttled });
       }
     } else if (['New-InboxRule', 'Set-InboxRule'].includes(op)) {
@@ -104,6 +108,12 @@ export function readLog(csv: string): Read<Event[]> {
       const otherLimits = list(params).map((x) => text(x.Name)).filter((n) => n && !known.includes(n));
       if (to) out.push({ ...base, kind: 'rule', name, to, words: named(params, 'SubjectContainsWords').split(/[;,]/).map((w) => w.trim().toLowerCase()).filter(Boolean), otherLimits });
       else out.push({ ...base, kind: 'other' });
+    } else if (op === 'UpdateInboxRules') {
+      // Outlook writes its rules in a format of its own: the conditions are not read, so what the rule sent on stays in doubt.
+      const actions = JSON.stringify(d.OperationProperties ?? '');
+      if (/forward|redirect/i.test(actions) || !named(d.OperationProperties, 'RuleActions')) {
+        out.push({ ...base, kind: 'rule', name: named(d.OperationProperties, 'RuleName') || 'set in Outlook', to: 'an address this desk cannot read', words: [], otherLimits: ['conditions in the format of Outlook'] });
+      } else out.push({ ...base, kind: 'other' });
     } else if (op === 'Set-Mailbox' && (named(params, 'ForwardingSmtpAddress') || named(params, 'ForwardingAddress'))) {
       out.push({ ...base, kind: 'rule', name: 'mailbox forwarding', to: named(params, 'ForwardingSmtpAddress') || named(params, 'ForwardingAddress'), words: [], otherLimits: [] });
     } else if (op === 'Set-Mailbox' && list(params).some((x) => /^Forwarding(Smtp)?Address$/i.test(text(x.Name)))) {
@@ -122,6 +132,8 @@ export function readLog(csv: string): Read<Event[]> {
 }
 
 export const MAX_PEOPLE = 200_000;
+const MAX_NAMED = 1_000_000;
+export const DATA_WORDS = ['name', 'dob', 'address', 'phone', 'email', 'ssn', 'medical', 'diagnosis', 'medication', 'insurance', 'license', 'bank', 'biometric', 'genetic', 'login'];
 
 /** "M1001; M1005..M1010" names seven people. */
 export function people(cell: string): string[] | null {
@@ -146,21 +158,28 @@ export function readMail(csv: string): Read<Mail[]> {
   const errors: string[] = [];
   const out: Mail[] = [];
   const ids = new Set<string>();
+  let total = 0;
   for (const { line, cells } of t.rows) {
     const c = (k: keyof typeof MAIL_COLUMNS) => cells[MAIL_COLUMNS[k]] ?? '';
     const id = mailId(c('message_id'));
     const received = utc(c('received'));
     const who = people(c('people'));
+    total += who?.length ?? 0;
+    if (total > MAX_NAMED) return { ok: false, errors: [`Mail list, line ${line}: the list names people more than ${MAX_NAMED.toLocaleString('en-US')} times. Split it into smaller cases.`] };
+    const data = c('data').toLowerCase().split(/[;,]/).map((x) => x.trim()).filter(Boolean);
+    const odd = data.find((x) => !DATA_WORDS.includes(x));
     if (!id) errors.push(`Mail list, line ${line}: message_id is empty.`);
     else if (ids.has(id)) errors.push(`Mail list, line ${line}: message_id is listed twice.`);
     if (Number.isNaN(received)) errors.push(`Mail list, line ${line}: received "${c('received').slice(0, 30)}" is not a date. Use 2026-12-09 17:42, in UTC.`);
     if (!who) errors.push(`Mail list, line ${line}: people "${c('people').slice(0, 30)}" has a range that cannot be read.`);
     if (!c('folder')) errors.push(`Mail list, line ${line}: folder is empty.`);
     if (!/^(yes|no|)$/i.test(c('locked'))) errors.push(`Mail list, line ${line}: locked must be yes or no.`);
+    if (odd) errors.push(`Mail list, line ${line}: data "${odd.slice(0, 30)}" is not a word this desk knows. Use ${DATA_WORDS.join(', ')}.`);
+    if (who?.length && !data.length) errors.push(`Mail list, line ${line}: data is empty, but the message names people.`);
     ids.add(id);
     out.push({
       id, folder: folderName(c('folder')), received, subject: c('subject'), heldFor: c('held_for'), people: who ?? [],
-      data: c('data').toLowerCase().split(/[;,]/).map((x) => x.trim()).filter(Boolean), locked: /^yes$/i.test(c('locked')), passwordIn: mailId(c('password_in')),
+      data, locked: /^yes$/i.test(c('locked')), passwordIn: mailId(c('password_in')),
     });
   }
   for (const m of out) if (m.passwordIn && !ids.has(m.passwordIn)) errors.push(`Mail list: the password_in of "${m.subject.slice(0, 40)}" is not in the list.`);

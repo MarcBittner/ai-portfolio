@@ -74,7 +74,7 @@ const rows = [
   bind('12-09T17:58:27', IP.thief, S.thief, WEB, 'Sent Items', ['visit-5']),
   row('12-09T18:02:15', 'New-InboxRule', IP.thief, S.thief, { Parameters: props({ Name: '.', SubjectContainsWords: 'referral', ForwardTo: 'smtp:intake-desk@mailbox.example', MarkAsRead: 'True' }) }),
   bind('12-09T21:05:00', IP.office, S.laptop, OUTLOOK, 'Inbox', ['refer-lock', 'refer-pass']),
-  sync('12-10T02:13:50', IP.replay, S.laptop, REST, 'Inbox\\Caseload'),
+  sync('12-10T02:13:50', IP.replay, S.laptop, OUTLOOK, 'Inbox\\Caseload'),
   bind('12-11T03:05:33', IP.thief, S.thief, REST, 'Inbox', ['visit-3', 'visit-4', 'staff'], true),
   signin('12-12T03:30:20', IP.hotel, S.travel, LAPTOP, 'Windows 11'),
   bind('12-12T03:34:05', IP.hotel, S.travel, OUTLOOK, 'Inbox', ['ref-3']),

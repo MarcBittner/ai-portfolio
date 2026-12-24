@@ -24,7 +24,9 @@ export function groups(log: Event[], since: number): Group[] {
   const by = new Map<string, Event[]>();
   for (const e of log) {
     const k = `${e.session || 'none'} @ ${e.ip}`;
-    by.set(k, [...(by.get(k) ?? []), e]);
+    const g = by.get(k);
+    if (g) g.push(e);
+    else by.set(k, [e]);
   }
   return [...by].map(([key, events]): Group => {
     const { ip, session } = events[0]!;
@@ -56,7 +58,7 @@ export interface Scope {
 
 export const stampTime = (t: number) => new Date(t).toISOString().slice(0, 16).replace('T', ' ') + ' UTC';
 
-export function scope(log: Event[], mail: Mail[], bad: Group[], since: number): Scope {
+export function scope(log: Event[], mail: Mail[], bad: Group[], since: number, discovered = -Infinity): Scope {
   const badKeys = new Set(bad.map((g) => g.key));
   const theirs = log.filter((e) => badKeys.has(`${e.session || 'none'} @ ${e.ip}`));
   const reach = new Map<string, { level: Level; why: string }>();
@@ -89,11 +91,30 @@ export function scope(log: Event[], mail: Mail[], bad: Group[], since: number): 
       if (e.otherLimits.length) doubts.push(`Rule "${e.name}" also filters by ${e.otherLimits.join(', ')}, which the mail list cannot show. Mail it may have sent on is counted as not ruled out.`);
     }
   }
-  const throttled = theirs.filter((e) => (e.kind === 'bind' || e.kind === 'sync') && e.throttled);
+  const syncs = theirs.filter((e) => e.kind === 'sync');
+  if (syncs.length) {
+    const last = syncs[syncs.length - 1]!.time;
+    doubts.push(`A folder was copied to a mail program, last at ${stampTime(last)}. Microsoft advises to assume that the whole mailbox was copied, not only the folder on record.`);
+    for (const m of mail) if (m.received <= last) raise(m, 'unsure', 'Another folder was copied; the whole mailbox may have been');
+  }
+  // The limit is per mailbox, so a throttled record of the user hides what the intruder does next as well.
+  const entry = theirs[0]?.time ?? Infinity;
+  const throttled = log.filter((e) => (e.kind === 'bind' || e.kind === 'sync') && e.throttled && e.time + DAY >= entry);
   if (throttled.length) {
-    const until = Math.max(...throttled.map((e) => e.time)) + DAY;
-    doubts.push(`Logging was throttled at ${stampTime(throttled[0]!.time)}. For the 24 hours after that, mail could be opened without a record.`);
+    const until = throttled[throttled.length - 1]!.time + DAY;
+    const starts: number[] = [];
+    for (const e of throttled) if (!starts.length || e.time >= starts[starts.length - 1]! + DAY) starts.push(e.time);
+    doubts.push(`Logging was throttled at ${starts.map(stampTime).join(', ')}. For 24 hours after a throttled record, mail could be opened without a record.`);
     for (const m of mail) if (m.received <= until) raise(m, 'unsure', 'Logging was throttled; it could be opened without a record');
+  }
+  if (theirs.length && !log.some((e) => e.kind === 'bind' || e.kind === 'sync')) {
+    doubts.push('The log holds no MailItemsAccessed records, so it cannot show which mail was opened.');
+    for (const m of mail) raise(m, 'unsure', 'The log has no records of opened mail');
+  }
+  const end = log[log.length - 1]?.time ?? Infinity;
+  if (theirs.length && end + DAY < discovered) {
+    doubts.push(`The log ends ${stampTime(end)}, more than a day before the discovery. Nothing shows what happened in between.`);
+    for (const m of mail) raise(m, 'unsure', 'The log ends before the discovery');
   }
   const start = log[0]?.time ?? Infinity;
   if (start > since && bad.length) {
@@ -107,7 +128,7 @@ export function scope(log: Event[], mail: Mail[], bad: Group[], since: number): 
     if (!m.locked || r.level === 'none') return { mail: m, ...r, saved: false };
     // A locked file is only as safe as the message that carries its password.
     const key = m.passwordIn ? level(m.passwordIn) : 'none';
-    if (key === 'none') return { mail: m, level: 'none', why: `${r.why}, but the file is locked and its password was not in reach`, saved: true };
+    if (key === 'none') return { mail: m, level: 'none', why: `${r.why}, but the file is locked and ${m.passwordIn ? 'the message with its password was not reached' : 'the list names no message with its password'}`, saved: true };
     const both: Level = RANK[key] < RANK[r.level] ? key : r.level;
     return { mail: m, level: both, why: `${r.why}. Locked, but the message with its password was ${key === 'proven' ? 'reached too' : 'not ruled out'}`, saved: false };
   });
@@ -116,7 +137,7 @@ export function scope(log: Event[], mail: Mail[], bad: Group[], since: number): 
 
 export interface Person { id: string; heldFor: string; level: Level; why: string; subject: string; data: string[] }
 
-/** One line per person and holder, however many messages name them. */
+/** One line per person and holder, with the strongest evidence and all kinds of data, however many messages name them. */
 export function persons(vs: Verdict[]): Person[] {
   const by = new Map<string, Person>();
   for (const v of vs) {
@@ -126,8 +147,8 @@ export function persons(vs: Verdict[]): Person[] {
       const p = by.get(k);
       if (!p) by.set(k, { id, heldFor: v.mail.heldFor, level: v.level, why: v.why, subject: v.mail.subject, data: [...v.mail.data] });
       else {
-        if (RANK[v.level] > RANK[p.level]) Object.assign(p, { level: v.level, why: v.why, subject: v.mail.subject, data: [...v.mail.data] });
-        else if (v.level === p.level) p.data = [...new Set([...p.data, ...v.mail.data])];
+        if (RANK[v.level] > RANK[p.level]) Object.assign(p, { level: v.level, why: v.why, subject: v.mail.subject });
+        p.data = [...new Set([...p.data, ...v.mail.data])];
       }
     }
   }
@@ -141,7 +162,7 @@ export const addDays = (date: string, n: number) => new Date(Date.parse(date.sli
 
 export const addHours = (local: string, h: number) => new Date(Date.parse(local.slice(0, 16) + ':00Z') + h * HOUR).toISOString().slice(0, 16);
 
-const STATE_DATA = ['ssn', 'medical', 'diagnosis', 'medication', 'insurance', 'license', 'bank', 'biometric'];
+const STATE_DATA = ['ssn', 'medical', 'diagnosis', 'medication', 'insurance', 'license', 'bank', 'biometric', 'genetic'];
 
 export function duties(counted: Person[], contracts: Contract[], discovered: string): Duty[] {
   const out: Duty[] = [];
@@ -157,13 +178,13 @@ export function duties(counted: Person[], contracts: Contract[], discovered: str
     });
   }
   if (own.length) {
-    const state = own.filter((p) => p.data.includes('name') && p.data.some((d) => STATE_DATA.includes(d)));
+    const state = own.filter((p) => p.data.includes('login') || (p.data.includes('name') && p.data.some((d) => STATE_DATA.includes(d))));
     if (state.length) {
-      out.push({ who: 'Your patients, state law', people: state.length, due: addDays(discovered, 30), hours: null, rule: 'Cal. Civ. Code 1798.82: 30 calendar days', detail: 'Counts people whose name was exposed with medical, insurance, SSN or similar data.' });
+      out.push({ who: 'Your patients, state law', people: state.length, due: addDays(discovered, 30), hours: null, rule: 'Cal. Civ. Code 1798.82: 30 calendar days', detail: 'Counts people whose name was exposed with medical, insurance, SSN or similar data, or whose login was.' });
       if (state.length > 500) out.push({ who: 'California Attorney General', people: state.length, due: addDays(discovered, 45), hours: null, rule: 'Cal. Civ. Code 1798.82(f): more than 500 residents', detail: 'A sample letter, 15 calendar days after the letters go out. The date shown assumes they go out on the last day.' });
     }
     out.push({ who: 'Your patients, HIPAA', people: own.length, due: addDays(discovered, 60), hours: null, rule: '45 CFR 164.404: without delay, 60 days at the latest', detail: 'By first-class mail, or e-mail if the person agreed to that.' });
-    if (own.length >= 500) out.push({ who: 'HHS, now', people: own.length, due: addDays(discovered, 60), hours: null, rule: '45 CFR 164.408(b): 500 or more', detail: 'Filed on the HHS portal with the letters, and listed in public.' });
+    if (own.length >= 500) out.push({ who: 'HHS, large breach report', people: own.length, due: addDays(discovered, 60), hours: null, rule: '45 CFR 164.408(b): 500 or more', detail: 'Filed on the HHS portal with the letters, and listed in public.' });
     else out.push({ who: 'HHS, yearly report', people: own.length, due: addDays(`${discovered.slice(0, 4)}-12-31`, 60), hours: null, rule: '45 CFR 164.408(c): fewer than 500', detail: 'Within 60 days after the end of the year of discovery.' });
     if (own.length > 500) out.push({ who: 'Local media', people: own.length, due: addDays(discovered, 60), hours: null, rule: '45 CFR 164.406: more than 500 residents of a state', detail: 'A press release to outlets that serve the area.' });
   }

@@ -32,3 +32,18 @@ def test_the_server_takes_no_log(tmp_path):
     client = built(tmp_path)
     assert client.post("/", content="log").status_code == 405
     assert client.put("/health", content="log").status_code == 405
+
+
+def test_a_wrong_address_leads_back_and_is_not_kept(tmp_path):
+    client = built(tmp_path)
+    for path in ("/nope", "/people.csv", "/assets/none.js"):
+        answer = client.get(path)
+        assert answer.status_code == 404
+        assert 'href="/"' in answer.text
+        assert answer.headers["cache-control"] == "private, no-store"
+
+
+def test_a_head_request_is_answered(tmp_path):
+    client = built(tmp_path)
+    assert client.head("/").status_code == 200
+    assert client.head("/health").status_code == 200

@@ -42,8 +42,9 @@ td input[type="checkbox"] { width: 24px; height: 24px; margin: 6px; accent-color
 .effect { background: var(--warn); padding: 10px 14px; }
 .row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin: 12px 0; }
 .said { font-weight: 600; margin: 0; }
-button, .file { font: inherit; min-height: 44px; padding: 8px 18px; border-radius: 22px; border: 1px solid var(--act); background: var(--act); color: #fff; cursor: pointer; max-width: 100%; }
-button:hover { filter: brightness(1.15); }
+button, .file, .button { font: inherit; min-height: 44px; padding: 8px 18px; border-radius: 22px; border: 1px solid var(--act); background: var(--act); color: #fff; cursor: pointer; max-width: 100%; }
+button:hover, .button:hover { filter: brightness(1.15); }
+.button { display: inline-flex; align-items: center; text-decoration: none; }
 .second, .quiet, .file { background: #fff; color: var(--act); }
 .quiet { border-color: var(--line); }
 .second:hover, .quiet:hover, .file:hover { background: var(--good); filter: none; }
