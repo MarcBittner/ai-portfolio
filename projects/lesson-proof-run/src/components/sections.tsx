@@ -1,5 +1,5 @@
 "use client";
-import { type ReactNode, useState } from "react";
+import { type ReactNode, useEffect, useState } from "react";
 import type { NightState } from "@/pipeline/night.ts";
 import type { Attempt } from "@/pipeline/refusals.ts";
 import type { Score } from "@/proof/evaluate.ts";
@@ -115,6 +115,13 @@ export function CheckOwn({ model }: { model: ModelChoices }) {
   const fresh = useAsk<Fresh>();
   const [skill, setSkill] = useState(0);
   const [theme, setTheme] = useState(model.themes[0] ?? "");
+  const [seconds, setSeconds] = useState(0);
+  useEffect(() => {
+    if (!fresh.busy) return;
+    setSeconds(0);
+    const t = setInterval(() => setSeconds((s) => s + 1), 1000);
+    return () => clearInterval(t);
+  }, [fresh.busy]);
   const [visitor] = useState(() => Math.random().toString(36).slice(2));
   const select = "mt-1 block min-h-11 w-full rounded-md border border-line bg-white px-3 py-2";
   return (
@@ -135,12 +142,12 @@ export function CheckOwn({ model }: { model: ModelChoices }) {
       )}
 
       <h3 className="mt-10 text-lg font-semibold">A lesson nobody has seen before</h3>
-      <p className="mt-1 max-w-[70ch] text-soft">{model.on ? "A model writes a new lesson, and the same rules prove it. It is not repaired and not stored. This can take a minute." : "No model address is set for this demo (LLM_GATEWAY_URL), so this button is off. Every lesson above is a stored draft."}</p>
+      <p className="mt-1 max-w-[70ch] text-soft">{model.on ? "A model writes a new lesson, and the same rules prove it. It is not repaired and not stored. A small shared model may take a minute and a half, and it makes mistakes." : "No model address is set for this demo (LLM_GATEWAY_URL), so this button is off. Every lesson above is a stored draft."}</p>
       <div className="mt-3 grid max-w-2xl gap-3 sm:grid-cols-2">
         <label className="text-[15px]">Skill<select className={select} disabled={!model.on} value={skill} onChange={(e) => setSkill(Number(e.target.value))}>{model.skills.map((s, i) => <option key={i} value={i}>{`Grade ${s.grade}: ${s.skill}`}</option>)}</select></label>
         <label className="text-[15px]">Theme<select className={select} disabled={!model.on} value={theme} onChange={(e) => setTheme(e.target.value)}>{model.themes.map((t) => <option key={t}>{t}</option>)}</select></label>
       </div>
-      <Button className="mt-3" disabled={!model.on || fresh.busy} onClick={() => fresh.ask(() => call("/api/write-new", { ...model.skills[skill], theme, visitor }))}>{fresh.busy ? "The model is writing" : "Write a new one now"}</Button>
+      <Button className="mt-3" disabled={!model.on || fresh.busy} onClick={() => fresh.ask(() => call("/api/write-new", { ...model.skills[skill], theme, visitor }))}>{fresh.busy ? `The model is writing, ${seconds} s` : "Write a new one now"}</Button>
       <Fail text={fresh.error} />
       {fresh.data && (
         <div className="mt-4" aria-live="polite">

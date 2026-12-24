@@ -5,6 +5,9 @@ import { calculationOf, checkLine, checkQuestion, checkSay, checkStep } from "..
 import { proveLesson } from "../src/proof/prove.ts";
 import { readLessonText } from "../src/proof/text.ts";
 
+/** Processor time, not the time on the wall: a busy machine must not fail a test about speed. */
+const cpuMs = () => { const u = process.cpuUsage(); return (u.user + u.system) / 1000; };
+
 type Tree = { text: string; v: Frac; level: number };
 const leaf = fc.oneof(
   fc.nat(9999).map((n): Tree => ({ text: String(n), v: frac(n), level: 9 })),
@@ -84,15 +87,15 @@ describe("for any input", () => {
     const piece = fc.constantFrom("6", "1/2", "×", "=", "(", ")", "is", "and", "times", "each", "of", "%", "metres", "r", "-", "?", ".", "a", "half", "ten", "$", "²", "with", "left", "#0#", "how many");
     fc.assert(fc.property(fc.array(piece, { maxLength: 60 }), (a) => {
       const s = a.join(" ");
-      const t = performance.now();
+      const t = cpuMs();
       checkLine(s, 4); checkSay(s, s, 4); checkQuestion(s, "6 × 8", 4); checkStep(s, { question: s, calculation: s, answer: s }, 4);
-      return performance.now() - t < 300;
+      return cpuMs() - t < 300;
     }), { numRuns: 3000 });
   });
 });
 
 describe("hostile input is refused fast", () => {
-  const fast = <T>(f: () => T): T => { const t = performance.now(); const r = f(); expect(performance.now() - t).toBeLessThan(250); return r; };
+  const fast = <T>(f: () => T): T => { const t = cpuMs(); const r = f(); expect(cpuMs() - t).toBeLessThan(250); return r; };
   test("200 nested brackets", () => {
     const r = fast(() => checkLine(`${"(".repeat(200)}6${")".repeat(200)} = 6`, 4));
     expect(r.verdict).toBe("not_checked");

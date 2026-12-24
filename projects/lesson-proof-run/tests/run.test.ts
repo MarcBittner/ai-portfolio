@@ -45,9 +45,9 @@ describe("the queue", () => {
     const { db } = await setup();
     await open(db);
     await enqueue(db, [step(1)]);
-    const first = (await claim(db, 1, 80))!;
+    const first = (await claim(db, 1, 60_000))!;
     expect(await claim(db, 2, 60_000)).toBeNull();
-    await Bun.sleep(120);
+    await db.query("update step set lease_until = clock_timestamp() - interval '1 second'");
     const second = (await claim(db, 2, 60_000))!;
     expect(second.id).toBe(first.id);
     let stored = 0;
