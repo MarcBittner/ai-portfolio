@@ -1,0 +1,210 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DLP rollout desk: audit to enforcement</title>
+<style>
+:root{--bg:#f6f7f9;--card:#fff;--ink:#17212b;--mut:#5c6b7a;--line:#dde3ea;--acc:#0b5cad;--bad:#b3261e;--ok:#1b7f4b}
+*{box-sizing:border-box}
+body{margin:0;font:15px/1.45 system-ui,sans-serif;background:var(--bg);color:var(--ink)}
+main{max-width:1180px;margin:0 auto;padding:18px}
+h1{font-size:23px;margin:0 0 4px}h2{font-size:16px;margin:0 0 8px}
+p{margin:4px 0 10px;color:var(--mut)}
+.cards{display:flex;flex-wrap:wrap;gap:10px;margin:12px 0}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:8px 14px;min-width:150px;flex:1}
+.stat b{display:block;font-size:22px}
+.box{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:14px;margin-bottom:12px;min-width:0}
+.cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.35fr);gap:12px}
+@media(max-width:820px){.cols{grid-template-columns:minmax(0,1fr)}}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{text-align:left;padding:5px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+th{color:var(--mut);font-weight:600}
+tr.pick{cursor:pointer}tr.pick:hover{background:#eef4fb}tr.on{background:#e3eefa}
+button{font:inherit;border:1px solid var(--acc);background:var(--acc);color:#fff;border-radius:6px;padding:6px 12px;cursor:pointer}
+button.alt{background:#fff;color:var(--acc)}
+button:disabled{opacity:.45;cursor:default}
+select,input[type=text]{font:inherit;max-width:100%;padding:5px;border:1px solid var(--line);border-radius:6px}
+input[type=text]{width:100%}
+label{display:block;margin:6px 0}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.steps{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}
+.steps span{border:1px solid var(--line);border-radius:20px;padding:2px 10px;color:var(--mut);font-size:13px}
+.steps span.on{background:var(--acc);border-color:var(--acc);color:#fff}
+.ok{color:var(--ok)}.bad{color:var(--bad)}
+pre{background:#0f1b27;color:#dbe7f3;padding:10px;border-radius:6px;overflow-x:auto;font-size:12.5px;max-width:100%;white-space:pre-wrap;overflow-wrap:anywhere}
+ul{list-style:none;padding:0;margin:6px 0}
+.tip{border-left:4px solid var(--acc);background:#eef4fb;padding:8px 10px;border-radius:4px}
+</style>
+</head>
+<body>
+<main>
+<h1>Move data loss prevention from audit to enforcement without stopping real work</h1>
+<p>Purview-style DLP policies over 14 days of invented audit events at a digital-forensics software company. Tune a policy, clear the gate, promote it, roll it back.</p>
+<div class="cards" id="stats"></div>
+<div class="box">
+  <h2>Baseline and roadmap</h2>
+  <p>Ordered by risk and by real leaks still getting out. Press a row with a policy to work on it.</p>
+  <div class="scroll"><table id="roadmap"></table></div>
+</div>
+<div class="cols">
+  <div>
+    <div class="box">
+      <h2 id="pname"></h2>
+      <p id="pmeta"></p>
+      <div class="steps" id="steps"></div>
+      <div class="row">
+        <label>Minimum matches <select id="count"></select></label>
+        <label>Confidence <select id="conf"><option>65</option><option>75</option><option>85</option></select></label>
+      </div>
+      <div id="exceptions"></div>
+      <div class="row">
+        <button class="alt" id="suggest">Suggest tuning</button>
+        <button class="alt" id="reset">Reset all</button>
+      </div>
+      <p id="sugnote"></p>
+    </div>
+    <div class="box">
+      <h2 id="gatehead">Gate</h2>
+      <ul id="checks"></ul>
+      <label>Business owner for exceptions <input type="text" id="approver" maxlength="80" placeholder="Name and role"></label>
+      <label>Rollback trigger <input type="text" id="rollback" maxlength="200" placeholder="When do we step back?"></label>
+      <div class="row"><button id="promote">Promote</button><button class="alt" id="back">Roll back</button></div>
+      <ul id="log"></ul>
+    </div>
+  </div>
+  <div>
+    <div class="box">
+      <h2>Replay of the audit events</h2>
+      <div class="cards" id="metrics"></div>
+      <div class="scroll"><table id="stories"></table></div>
+      <h2 style="margin-top:14px">User impact by department</h2>
+      <div class="scroll"><table id="depts"></table></div>
+    </div>
+    <div class="box">
+      <h2>What the user sees</h2>
+      <div class="tip" id="tip">Press the button to draft the message for this stage.</div>
+      <p id="tiplabel"></p>
+      <button class="alt" id="draft">Draft user message</button>
+    </div>
+    <div class="box">
+      <h2>Purview PowerShell for this setting</h2>
+      <pre id="ps"></pre>
+      <div class="row"><button class="alt" id="dl">Download handoff runbook</button></div>
+    </div>
+  </div>
+</div>
+</main>
+<script>
+const $ = (id) => document.getElementById(id);
+const ORDER = ["audit", "tip", "override", "block"];
+const fresh = () => ({stage: "audit", min_count: 1, min_confidence: 65, exceptions: [], approver: "", rollback: "", log: []});
+let META, pid = "evidence-usb", state = {}, current;
+try { state = JSON.parse(localStorage.getItem("dlp-state")) || {}; } catch { state = {}; }
+const S = (id = pid) => state[id] || (state[id] = fresh());
+const cfg = (s) => ({stage: s.stage, min_count: s.min_count, min_confidence: s.min_confidence, exceptions: s.exceptions});
+const body = () => ({policy: pid, config: cfg(S()), approver: S().approver, rollback: S().rollback});
+const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;"}[c]));
+const post = async (url, data) => {
+  const r = await fetch(url, {method: "POST", headers: {"content-type": "application/json"}, body: JSON.stringify(data)});
+  if (!r.ok) throw new Error((await r.json().catch(() => ({}))).detail || r.status);
+  return r.json();
+};
+const table = (head, rows) => `<tr>${head.map((h) => `<th>${h}</th>`).join("")}</tr>${rows.join("")}`;
+const stat = (n, t) => `<div class="stat"><b>${n}</b>${t}</div>`;
+
+async function refresh() {
+  const s = S(), p = META.policies.find((x) => x.id === pid);
+  localStorage.setItem("dlp-state", JSON.stringify(state));
+  const configs = Object.fromEntries(Object.entries(state).map(([k, v]) => [k, cfg(v)]));
+  const [base, ev] = await Promise.all([post("api/baseline", {configs}), post("api/evaluate", body())]);
+  current = ev;
+  $("stats").innerHTML = stat(`${base.covered}/${base.channels}`, "channels with a policy")
+    + stat(base.enforced, base.enforced === 1 ? "policy enforcing" : "policies enforcing")
+    + stat(`${base.stopped}/${base.leaks}`, "real leaks stopped or challenged");
+  $("roadmap").innerHTML = table(["Channel", "Stage", "Real leaks stopped", "Next step"], base.rows.map((r) =>
+    `<tr class="${r.policy ? "pick" : ""} ${r.policy === pid ? "on" : ""}" data-p="${r.policy || ""}"><td>${esc(r.channel)}</td><td>${r.stage}</td><td>${r.leaks === null ? "unknown" : `${r.stopped} of ${r.leaks}`}</td><td>${r.next}</td></tr>`));
+  $("pname").textContent = p.name;
+  $("pmeta").textContent = `Detects ${p.sit}. Owner: ${p.owner}.`;
+  $("steps").innerHTML = ORDER.map((k) => `<span class="${k === s.stage ? "on" : ""}">${META.stages[k]}</span>`).join("");
+  $("count").value = s.min_count;
+  $("conf").value = s.min_confidence;
+  $("exceptions").innerHTML = p.exceptions.map((e) =>
+    `<label><input type="checkbox" value="${e.id}" ${s.exceptions.includes(e.id) ? "checked" : ""}> Exception: ${esc(e.label)}</label>`).join("");
+  if (document.activeElement !== $("approver")) $("approver").value = s.approver;
+  if (document.activeElement !== $("rollback")) $("rollback").value = s.rollback;
+  $("gatehead").textContent = ev.next ? `Gate to "${ev.next_name}"` : "Enforcing: hand over to operations";
+  $("checks").innerHTML = ev.checks.map((c) =>
+    `<li class="${c.ok ? "ok" : "bad"}">${c.ok ? "Pass" : "Fail"}: ${esc(c.label)} (now ${esc(c.now)})</li>`).join("");
+  $("promote").disabled = !ev.ready;
+  $("promote").textContent = ev.next ? `Promote to ${ev.next_name}` : "Promoted";
+  $("back").disabled = s.stage === "audit";
+  $("log").innerHTML = s.log.slice(-4).map((l) => `<li>${esc(l)}</li>`).join("");
+  const r = ev.result;
+  $("metrics").innerHTML = stat(r.precision === null ? "-" : `${Math.round(r.precision * 100)}%`, "precision")
+    + stat(r.false_positives, "false positives")
+    + stat(`${r.missed} of ${r.leaks}`, "real leaks not matched");
+  $("stories").innerHTML = table(["What happened", "Reviewed as", "Matched"], r.stories.map((x) =>
+    `<tr><td>${esc(x.story)}</td><td class="${x.leak ? "bad" : "ok"}">${x.leak ? "leak" : "legitimate"}</td><td>${x.matched} of ${x.events}</td></tr>`));
+  $("depts").innerHTML = table(["Department", "Leaks matched", "Legitimate matched", "People"], r.departments.map((d) =>
+    `<tr><td>${esc(d.dept)}</td><td>${d.leaks}</td><td>${d.legitimate}</td><td>${d.people}</td></tr>`));
+  $("ps").textContent = ev.powershell;
+}
+
+function clearNotes() {
+  $("sugnote").textContent = "";
+  $("tip").textContent = "Press the button to draft the message for this stage.";
+  $("tiplabel").textContent = "";
+}
+const change = (fn) => { fn(S()); refresh(); };
+
+(async () => {
+  META = await (await fetch("api/policies")).json();
+  $("count").innerHTML = Array.from({length: 10}, (_, i) => `<option>${i + 1}</option>`).join("");
+  $("roadmap").onclick = (e) => {
+    const row = e.target.closest("tr[data-p]");
+    if (row && row.dataset.p) { pid = row.dataset.p; clearNotes(); refresh(); }
+  };
+  $("count").onchange = (e) => change((s) => { s.min_count = +e.target.value; });
+  $("conf").onchange = (e) => change((s) => { s.min_confidence = +e.target.value; });
+  $("exceptions").onchange = () => change((s) => { s.exceptions = [...document.querySelectorAll("#exceptions input:checked")].map((x) => x.value); });
+  $("approver").oninput = (e) => change((s) => { s.approver = e.target.value; });
+  $("rollback").oninput = (e) => change((s) => { s.rollback = e.target.value; });
+  $("suggest").onclick = async () => {
+    const out = await post("api/suggest", body());
+    if (!out.config) { $("sugnote").textContent = `No setting passes the gate to "${out.target}". The ambiguous cases need a new exception or a person.`; return; }
+    Object.assign(S(), out.config);
+    $("sugnote").textContent = `Set to the tuning that passes "${out.target}" and lets the fewest leaks through.`;
+    refresh();
+  };
+  $("promote").onclick = () => change((s) => {
+    s.stage = current.next;
+    s.log.push(`Promoted to ${META.stages[s.stage]}: precision ${Math.round(current.result.precision * 100)}%`);
+    clearNotes();
+  });
+  $("back").onclick = () => change((s) => {
+    s.stage = ORDER[ORDER.indexOf(s.stage) - 1];
+    s.log.push(`Rolled back to ${META.stages[s.stage]}`);
+    clearNotes();
+  });
+  $("reset").onclick = () => { state = {}; clearNotes(); refresh(); };
+  $("draft").onclick = async () => {
+    $("tip").textContent = "Drafting...";
+    try {
+      const out = await post("api/coach", body());
+      $("tip").textContent = out.text;
+      $("tiplabel").textContent = out.label;
+    } catch (err) { $("tip").textContent = `Could not draft: ${err.message}`; }
+  };
+  $("dl").onclick = () => {
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(new Blob([current.runbook], {type: "text/markdown"}));
+    a.download = `runbook-${pid}.md`;
+    a.click();
+  };
+  refresh();
+})();
+</script>
+</body>
+</html>
