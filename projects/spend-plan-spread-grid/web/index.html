@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Spend Plan Spread Grid</title>
+<meta name="description" content="Change a budget total without planning below money that is already obligated.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' rx='3' fill='%2314507a'/%3E%3Cpath d='M3 4h10M3 8h7M3 12h4' stroke='%23fff' stroke-width='2'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="/src/app.css">
+</head>
+<body>
+<header>
+  <div>
+    <h1>Spend Plan Spread Grid</h1>
+    <span id="version">Loading the plan</span>
+  </div>
+  <nav aria-label="Plan">
+    <button id="own">Use my own lines</button>
+    <button id="download">Download CSV</button>
+    <button id="reset">Reset sample data</button>
+  </nav>
+</header>
+<main>
+  <p id="situation"></p>
+  <p id="intro">For budget analysts. Type one new total, and the grid works out every month and object class below it. Money already obligated or committed (held money) stays covered. <a id="jump" href="#draft" hidden>Go to your draft</a></p>
+  <section id="alert" role="alert" hidden></section>
+  <section id="conflict" aria-labelledby="conflict-title" tabindex="-1" hidden></section>
+  <div class="desk">
+    <spend-plan-grid id="grid"></spend-plan-grid>
+    <aside>
+      <section id="draft">
+        <h2>Your draft</h2>
+        <p id="next"></p>
+        <ol id="entries"></ol>
+        <button id="publish" class="main">Publish</button>
+        <p id="status" aria-live="polite"></p>
+      </section>
+      <section id="second">
+        <h2>Someone else on the same plan</h2>
+        <p>An award is signed early: the contracts analyst moves $380,000 from June to March in Regional Response contract services, and commits the money there.</p>
+        <button id="other">Let the contracts analyst publish first</button>
+        <a id="window" target="_blank" rel="noopener">Open this plan in a second window</a>
+      </section>
+      <section>
+        <h2>Published versions</h2>
+        <ol id="history"></ol>
+      </section>
+    </aside>
+  </div>
+</main>
+<dialog id="import" aria-labelledby="import-title">
+  <form method="dialog">
+    <h2 id="import-title">Use my own lines</h2>
+    <p>Paste rows from a spreadsheet or choose a CSV file. Each line of the plan has a Plan row, and may have Obligated and Committed rows. An Allotment row names only the office. The lines stay in this browser tab and are not sent to the server.</p>
+    <textarea id="text" rows="10" spellcheck="false" aria-label="Plan rows"></textarea>
+    <div class="row">
+      <input type="file" id="file" accept=".csv,.tsv,.txt" aria-label="CSV file">
+      <label>Months already closed <select id="closed"></select></label>
+    </div>
+    <ul id="errors" role="alert"></ul>
+    <div class="row">
+      <button type="button" id="load" class="main">Load these lines</button>
+      <button type="button" id="example">Fill in an example</button>
+      <button value="cancel">Cancel</button>
+    </div>
+  </form>
+</dialog>
+<footer>All offices, programs and amounts are invented. The grid is also served as a <a href="/widget/spend-plan-grid.json">custom widget manifest</a>.</footer>
+<script type="module" src="/src/app.js"></script>
+</body>
+</html>
