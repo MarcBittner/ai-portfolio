@@ -1,0 +1,137 @@
+<header>
+  <h1>The service has stopped answering, but the database is idle. Who holds the connections?</h1>
+  <p>This page causes that outage for real: a Spring service, a pool of {{ load().pool ?? '?' }} connections and {{ load().requests ?? '?' }} orders at once.
+    It reads the thread dump, names the line of code, and runs each fix under the same load.</p>
+  <nav>
+    @for (i of incidents; track i.id) {
+      <button type="button" class="tab" [attr.aria-pressed]="i.id === incident().id" (click)="choose(i.id)">{{ i.tab }}</button>
+    }
+    <button type="button" class="plain" (click)="reset()">Reset sample data</button>
+  </nav>
+</header>
+
+<main>
+  <p class="story">{{ incident().story }}</p>
+  @if (error()) { <p class="error" role="alert">{{ error() }}</p> }
+
+  <section aria-labelledby="h-run" aria-live="polite">
+    @if (result(); as r) {
+      <h2 id="h-run" [class.bad]="verdict(r) !== 'Holds'">
+        {{ row().name }}: {{ r.answered }} of {{ r.requests }} orders answered, {{ r.failed }} failed@if (r.pagesFailed) {<span>, and {{ r.pagesFailed }} of {{ r.pages }} other pages too</span>}@if (r.wrong) {<span>. {{ incident().wrongName }}: {{ r.wrong }}</span>}
+      </h2>
+      <p class="sub">
+        {{ r.dumpAtMs }} ms after the first order: {{ r.active }} of {{ r.pool }} connections taken, {{ r.waiting }} requests waiting for one.
+        @if (r.paper.answered !== null) { On paper: {{ r.paper.answered }} answered. } @else { On paper: it can stop completely below {{ r.paper.needed }} connections. }
+      </p>
+      <div class="cols">
+        <div>
+          <p class="legend"><i class="hold"></i> holds a connection <i class="wait"></i> waits for one <i class="none"></i> needs none <i class="cut"></i> thread dump</p>
+          <div class="lanes" role="group" aria-label="Timeline">
+            @for (l of r.lanes; track l.name) {
+              <div class="lane" [class.failed]="l.outcome === 'failed'">
+                <span class="who">{{ l.name }}</span>
+                <span class="track">
+                  <i class="none" [style.left.%]="left(l, r)" [style.width.%]="width(l, r)"></i>
+                  @for (s of l.holds; track $index) { <i class="hold" [style.left.%]="left(s, r)" [style.width.%]="width(s, r)"></i> }
+                  @for (s of l.waits; track $index) { @if (s.to - s.from > 4) { <i class="wait" [style.left.%]="left(s, r)" [style.width.%]="width(s, r)"></i> } }
+                  <i class="cut" [style.left.%]="100 * r.dumpAtMs / r.longestMs"></i>
+                </span>
+                <span class="end">{{ l.outcome }}</span>
+              </div>
+            }
+            <div class="lane axis"><span class="who"></span><span class="track">
+              @for (t of ticks(r); track t) { <b [style.left.%]="100 * t / r.longestMs">{{ seconds(t) }}</b> }
+            </span><span class="end"></span></div>
+          </div>
+        </div>
+        <div>
+          @if (r.waiting === 0) { <p>No request was waiting when the dump was taken.</p> }
+          @else if (r.reading; as d) { <ng-container *ngTemplateOutlet="finding; context: { $implicit: d }" /> }
+          <details><summary>The thread dump of that moment</summary><pre class="dump">{{ r.dump }}</pre></details>
+        </div>
+      </div>
+    } @else if (running()) {
+      <h2 id="h-run">Sending {{ load().requests }} orders to the service…</h2>
+    } @else {
+      <h2 id="h-run">Nothing has run yet</h2>
+    }
+  </section>
+
+  <section aria-labelledby="h-fix">
+    <h2 id="h-fix">Which fix holds?</h2>
+    <p class="actions">
+      <button type="button" class="main" [disabled]="running()" (click)="runAll()">Run all four</button>
+      <button type="button" [disabled]="running() || !doubled()" (click)="twice()">Twice the load</button>
+      @if (running() && result()) { <span role="status">Running…</span> }
+    </p>
+    <div class="scroll">
+      <table>
+        <thead><tr><th>Version</th><th>Pool</th><th>Answered</th><th>Failed</th><th>Other pages failed</th><th>Slowest</th><th>{{ incident().wrongName }}</th><th>Result</th><th></th></tr></thead>
+        <tbody>
+          @for (row of incident().rows; track row.id) {
+            @let r = results()[row.id];
+            <tr [class.on]="row.id === shown()">
+              <th scope="row"><button type="button" class="link" [disabled]="!r" (click)="shown.set(row.id)">{{ row.name }}</button></th>
+              <td>{{ row.bigger ? (bigger() || '') : load().pool }}</td>
+              @if (r) {
+                <td>{{ r.answered }} of {{ r.requests }}</td><td [class.bad]="r.failed">{{ r.failed }}</td><td [class.bad]="r.pagesFailed">{{ r.pagesFailed }} of {{ r.pages }}</td><td>{{ seconds(r.slowestMs) }}</td>
+                <td [class.bad]="r.wrong">{{ r.wrong }}</td><td><strong [class.bad]="verdict(r) !== 'Holds'" [class.good]="verdict(r) === 'Holds'">{{ verdict(r) }}</strong></td>
+              } @else { <td colspan="6" class="dim">{{ running() === row.id ? 'Running…' : 'Not run yet' }}</td> }
+              <td><button type="button" [disabled]="running() || (row.bigger && !bigger())" [attr.aria-label]="'Run: ' + row.name" (click)="runOne(row)">Run</button></td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+    <p class="sub">{{ incident().wrongWhy }} Right after the orders come five other pages that only read one number.</p>
+    <h3>The code: {{ row().name }}</h3>
+    <pre>{{ code(row()) }}</pre>
+  </section>
+
+  <section aria-labelledby="h-load">
+    <h2 id="h-load">Your own numbers</h2>
+    <form (ngSubmit)="start()">
+      <label>Requests at once <input type="number" name="requests" min="1" max="40" [ngModel]="load().requests" (ngModelChange)="set('requests', $event)"></label>
+      <label>Connections in the pool <input type="number" name="pool" min="1" max="41" [ngModel]="load().pool" (ngModelChange)="set('pool', $event)"></label>
+      <label>Wait limit, ms <input type="number" name="timeout" min="250" max="3000" [ngModel]="load().timeoutMs" (ngModelChange)="set('timeoutMs', $event)"></label>
+      @if (incident().id === 'credit') {
+        <label>Credit check takes, ms <input type="number" name="check" min="50" max="1500" [ngModel]="load().checkMs" (ngModelChange)="set('checkMs', $event)"></label>
+      }
+      <button [disabled]="running()">Run with these numbers</button>
+    </form>
+  </section>
+
+  <section aria-labelledby="h-own">
+    <h2 id="h-own">Read your own thread dump</h2>
+    <p>Paste the output of <code>jcmd &lt;pid&gt; Thread.print</code> or <code>jstack &lt;pid&gt;</code>, taken while requests fail. It is read once and not stored.</p>
+    <textarea name="dump" rows="7" aria-label="Thread dump" spellcheck="false" [(ngModel)]="pasted"></textarea>
+    <p class="actions">
+      <button type="button" class="main" (click)="read()">Find the holders</button>
+      <label class="upload">Choose a file <input #f type="file" accept=".txt,.log,.tdump,text/plain" (change)="file(f)"></label>
+      @if (result()?.dump) { <button type="button" (click)="pasted = result()!.dump">Use the dump of the run above</button> }
+    </p>
+    @if (pasteError()) { <p class="error" role="alert">{{ pasteError() }}</p> }
+    @if (reading(); as d) { <ng-container *ngTemplateOutlet="finding; context: { $implicit: d }" /> }
+  </section>
+</main>
+
+<ng-template #finding let-d>
+  <div class="finding">
+    <h3>{{ d.title }}</h3>
+    <p>{{ d.says }}</p>
+    @if (d.where) {
+      <dl>
+        <dt>Line that waits</dt><dd><code>{{ d.where }}</code></dd>
+        @if (d.transaction && d.transaction.split('(')[0] !== d.where.split('(')[0]) { <dt>Transaction around it</dt><dd><code>{{ d.transaction }}</code></dd> }
+      </dl>
+    }
+    <p><strong>What to do:</strong> {{ d.fix }}</p>
+    @if (d.holders.length) {
+      <div class="scroll"><table class="small">
+        <thead><tr><th>Thread with a connection</th><th>Waits for</th></tr></thead>
+        <tbody>@for (h of d.holders.slice(0, 6); track $index) { <tr><td>{{ h.thread }}</td><td>{{ h.work }}</td></tr> }</tbody>
+      </table></div>
+      @if (d.holders.length > 6) { <p class="dim">and {{ d.holders.length - 6 }} more</p> }
+    }
+  </div>
+</ng-template>
