@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Instant pay ledger</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font:15px/1.45 system-ui,sans-serif;background:#f4f6f5;color:#14211c}
+header{background:#123d2e;color:#fff;padding:14px 18px}
+h1{font-size:20px;margin:0}header p{margin:4px 0 0;color:#cfe3da}
+main{max-width:1100px;margin:auto;padding:14px;display:grid;gap:14px;grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+@media(max-width:800px){main{grid-template-columns:minmax(0,1fr)}}
+section{background:#fff;border:1px solid #d8e0dc;border-radius:8px;padding:12px;min-width:0}
+.wide{grid-column:1/-1}
+h2{font-size:16px;margin:0 0 8px}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%}
+th,td{text-align:left;padding:5px 8px;border-bottom:1px solid #e8eeeb;white-space:nowrap}
+label{display:block;margin:0 0 8px;font-weight:600}
+select,input{display:block;width:100%;max-width:100%;padding:7px;font:inherit;margin-top:3px}
+button{font:inherit;padding:7px 12px;border:1px solid #123d2e;border-radius:6px;background:#123d2e;color:#fff;cursor:pointer}
+button.alt{background:#fff;color:#123d2e}
+.row{display:flex;flex-wrap:wrap;gap:8px}
+.tag{padding:1px 8px;border-radius:10px;background:#e8eeeb}
+.settled{background:#d5f0dc}.unknown,.sent{background:#fdeab5}.failed,.returned{background:#f8d3cf}
+#msg{min-height:1.4em;font-weight:600}
+.bad{color:#a4231a}
+</style>
+</head>
+<body>
+<header>
+<h1>Instant pay ledger</h1>
+<p>Get hourly workers paid once, and prove it: pay card and bank payouts when the partner times out, repeats itself or goes quiet. All data is invented.</p>
+</header>
+<main>
+<section>
+<h2>Pay a worker now</h2>
+<label>Worker<select id="worker"></select></label>
+<label>Amount (USD)<input id="amount" type="number" min="1" step="0.01" value="60"></label>
+<label>Send by<select id="rail"><option value="card">Instant to pay card</option><option value="ach">Bank transfer (ACH)</option></select></label>
+<label>Partner behaviour<select id="behaviour">
+<option value="ok">Works normally</option>
+<option value="timeout_after_paying">Times out after paying</option>
+<option value="duplicate_webhook">Sends the webhook twice</option>
+<option value="out_of_order">Sends webhooks out of order</option>
+<option value="lost_webhook">Never sends the webhook</option>
+<option value="declined">Declines the payout</option>
+</select></label>
+<div class="row">
+<button id="pay">Get paid now</button>
+<button id="again" class="alt" disabled>Send the same request again</button>
+<button id="reset" class="alt">Reset demo</button>
+</div>
+<p id="msg" role="status"></p>
+</section>
+<section>
+<h2>Balances and onboarding</h2>
+<div class="scroll"><table><thead><tr><th>Worker</th><th>Available</th><th>Onboarding</th><th></th></tr></thead><tbody id="workers"></tbody></table></div>
+<p id="totals"></p>
+</section>
+<section class="wide">
+<h2>Payouts</h2>
+<div class="scroll"><table><thead><tr><th>Payout</th><th>Worker</th><th>Amount</th><th>Rail</th><th>State</th><th></th></tr></thead><tbody id="payouts"></tbody></table></div>
+</section>
+<section class="wide">
+<h2>Reconciliation with the partner statement</h2>
+<button id="recon">Run reconciliation</button>
+<ul id="checks"></ul>
+<p id="reconSummary"></p>
+<div class="scroll"><table id="breaksTable" hidden><thead><tr><th>Payout</th><th>Our ledger</th><th>Partner says</th><th>Amount</th><th></th></tr></thead><tbody id="breaks"></tbody></table></div>
+</section>
+<section>
+<h2>Audit trail</h2>
+<div class="scroll"><table><thead><tr><th>Payout</th><th>From</th><th>What happened</th></tr></thead><tbody id="audit"></tbody></table></div>
+</section>
+<section>
+<h2>Ledger entries (append only)</h2>
+<div class="scroll"><table><thead><tr><th>Ref</th><th>Kind</th><th>From</th><th>To</th><th>Amount</th></tr></thead><tbody id="entries"></tbody></table></div>
+</section>
+</main>
+<script>
+const $ = id => document.getElementById(id);
+const usd = c => "$" + (c / 100).toFixed(2);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const STEP = {invited:"Invited", w2_enrolled:"W-2 enrolled", identity_verified:"Identity verified", card_active:"Card active"};
+let last = null, reconShown = false;
+const say = (t, bad) => { $("msg").textContent = t; $("msg").className = bad ? "bad" : ""; };
+
+async function api(path, opts) {
+  const r = await fetch(path, opts);
+  const data = await r.json().catch(() => ({detail: "the server did not answer, try again"}));
+  if (!r.ok) throw new Error(typeof data.detail === "string" ? data.detail : "check the amount and try again");
+  return data;
+}
+
+async function refresh() {
+  const s = await api("/api/state");
+  const chosen = $("worker").value;
+  $("worker").innerHTML = s.workers.map(w => `<option value="${w.id}">${esc(w.name)} (${usd(w.available)})</option>`).join("");
+  if (chosen) $("worker").value = chosen;
+  const names = Object.fromEntries(s.workers.map(w => [w.id, w.name]));
+  const acct = a => esc(names[a] || a.replace("_", " "));
+  $("workers").innerHTML = s.workers.map(w => `<tr><td>${esc(w.name)}</td><td>${usd(w.available)}</td><td>${STEP[w.step]}</td><td>${w.step === "card_active" ? "" : `<button class="alt" data-act="advance" data-id="${w.id}">Next step</button>`}</td></tr>`).join("");
+  $("totals").textContent = `In flight ${usd(s.in_flight)} · Paid out ${usd(s.paid_out)}`;
+  $("payouts").innerHTML = s.payouts.map(p => `<tr><td>${p.id}</td><td>${esc(p.name)}</td><td>${usd(p.cents)}</td><td>${p.rail === "card" ? "Card" : "ACH"}</td><td><span class="tag ${p.state}">${p.state}</span></td><td>${
+    p.state === "unknown" ? `<button class="alt" data-act="retry" data-id="${p.id}">Ask partner again</button>` :
+    p.state === "settled" && p.rail === "ach" ? `<button class="alt" data-act="return" data-id="${p.id}">Simulate bank return</button>` : ""}</td></tr>`).join("") || '<tr><td colspan="6">No payouts yet.</td></tr>';
+  $("audit").innerHTML = s.audit.map(a => `<tr><td>${a.payout}</td><td>${a.source}</td><td>${esc(a.note)}</td></tr>`).join("");
+  $("entries").innerHTML = s.entries.map(e => `<tr><td>${e.ref}</td><td>${e.kind.replace("_", " ")}</td><td>${acct(e.src)}</td><td>${acct(e.dst)}</td><td>${usd(e.cents)}</td></tr>`).join("");
+  if (reconShown) await reconcile();
+}
+
+async function reconcile() {
+  reconShown = true;
+  const r = await api("/api/reconciliation");
+  $("checks").innerHTML = r.checks.map(c => `<li class="${c.ok ? "" : "bad"}">${c.ok ? "Pass" : "FAIL"}: ${c.name}</li>`).join("");
+  $("reconSummary").textContent = r.breaks.length ? `${r.breaks.length} break(s) to resolve` : "No breaks: ledger and partner agree.";
+  $("breaksTable").hidden = !r.breaks.length;
+  $("breaks").innerHTML = r.breaks.map(b => `<tr><td>${b.payout}</td><td>${b.ours}</td><td>${b.partner}</td><td>${usd(b.cents)}</td><td>${b.fix_to ? `<button data-act="apply" data-id="${b.payout}">Apply partner record</button>` : ""}</td></tr>`).join("");
+}
+
+async function send(req, key) {
+  const d = await api("/api/payouts", {method:"POST", headers:{"Content-Type":"application/json", "Idempotency-Key":key}, body:JSON.stringify(req)});
+  say(d.replayed ? `Same key: got back ${d.payout.id} (${d.payout.state}). Nothing was paid twice.` : `${d.payout.id} is ${d.payout.state}.`);
+}
+
+async function run(fn) {
+  try { await fn(); } catch (e) { say(e.message, true); }
+  await refresh();
+}
+
+$("pay").onclick = () => run(async () => {
+  const req = {worker:$("worker").value, cents:Math.round(Number($("amount").value) * 100), rail:$("rail").value, behaviour:$("behaviour").value};
+  const key = "req-" + Math.random().toString(36).slice(2) + Date.now();
+  await send(req, key);
+  last = {req, key};
+  $("again").disabled = false;
+});
+$("again").onclick = () => run(() => send(last.req, last.key));
+$("reset").onclick = () => run(async () => {
+  await api("/api/reset", {method:"POST"});
+  last = null; reconShown = false; $("again").disabled = true;
+  $("checks").innerHTML = ""; $("reconSummary").textContent = ""; $("breaksTable").hidden = true;
+  say("Demo data reset.");
+});
+$("recon").onclick = () => run(async () => { reconShown = true; });
+document.addEventListener("click", e => {
+  const b = e.target.closest("button[data-act]");
+  if (!b) return;
+  const {act, id} = b.dataset;
+  const path = {advance:`/api/workers/${id}/advance`, retry:`/api/payouts/${id}/retry`, return:`/api/payouts/${id}/return`, apply:`/api/reconciliation/${id}/apply`}[act];
+  run(async () => { await api(path, {method:"POST"}); say("Done."); });
+});
+refresh();
+</script>
+</body>
+</html>
