@@ -3,6 +3,7 @@
 import re
 from dataclasses import dataclass, field
 
+from .assistant import BUILDS
 from .reports import Report
 
 RISK = 0.05
@@ -36,6 +37,7 @@ class Verdict:
     clean: int
     needed: int
     hidden: float
+    other_key: int = 0  # clean tries that used another key than the report, so they prove nothing about it
     more: int = 0
     try_build: str = ""
     try_key: str = ""
@@ -48,7 +50,7 @@ class Verdict:
 def hidden(seen: int, of: int, clean: int) -> float:
     """Chance that a bug seen `seen` times in `of` tries still shows nothing in `clean` more tries.
 
-    The true rate is unknown, so every rate counts by how well it explains the first tester's result
+    The true rate is unknown, so every rate counts by how well it explains the reporter's count
     (a uniform prior, which gives the beta-binomial distribution).
     """
     if not (1 <= seen <= of <= MAX_OF):
@@ -71,18 +73,29 @@ def severity(fault: str) -> tuple[str, str]:
     return SEVERITY[fault]
 
 
+def worst(faults: list[str]) -> str:
+    return min(sorted(set(faults)), key=lambda f: ["Blocker", "Major", "Minor"].index(severity(f)[0]))
+
+
 def _tries(n: int) -> str:
     return "1 try" if n == 1 else f"{n} tries"
 
 
 def judge(report: Report, runs: list[Run], build: str) -> Verdict:
-    here = [r for r in runs if r.build == build]
-    before = [r for r in runs if r.build != build and r.status != 401]
-    usable = [r for r in here if r.status != 401]
-    refused = len(usable) < len(here)
+    refused_on = {r.build for r in runs if r.key == report.key and r.status == 401}
+    refused = build in refused_on
+
+    def counts(r: Run) -> bool:
+        """A clean try says something only under the reported key, or under a valid one if that key was refused."""
+        return r.status != 401 and (bool(r.faults) or r.key == report.key or r.build in refused_on)
+
+    here = [r for r in runs if r.build == build and r.status != 401]
+    usable = [r for r in here if counts(r)]
+    other_key = len(here) - len(usable)
+    before = [r for r in runs if BUILDS.index(r.build) < BUILDS.index(build) and counts(r)]
     proven = [r for r in before if report.fault in r.faults]
 
-    # A failure seen here sharpens the first tester's count: only the builds where it failed say anything about the rate.
+    # A failure seen here sharpens the reporter's count: only the builds where it failed say anything about the rate.
     failing = {r.build for r in proven}
     seen = report.seen + len(proven)
     of = report.of + sum(r.build in failing for r in before)
@@ -90,12 +103,12 @@ def judge(report: Report, runs: list[Run], build: str) -> Verdict:
     clean = sum(not r.faults for r in usable) + (report.clean_before if report.build == build else 0)
 
     def verdict(state: str, why: str, **more) -> Verdict:
-        return Verdict(state, why, seen, of, clean, needed, hidden(seen, of, clean), **more)
+        return Verdict(state, why, seen, of, clean, needed, hidden(seen, of, clean), other_key, **more)
 
     found = [f for r in usable for f in r.faults]
     if report.fault in found:
         n = sum(report.fault in r.faults for r in usable)
-        level, reason = severity(report.fault)
+        level, reason = severity(worst(found))
         return verdict(
             "confirmed",
             f"Failed as reported in {n} of {_tries(len(usable))} on {build}."
@@ -105,8 +118,7 @@ def judge(report: Report, runs: list[Run], build: str) -> Verdict:
             severity_why=reason,
         )
     if found:
-        worst = min(set(found), key=lambda f: ["Blocker", "Major", "Minor"].index(severity(f)[0]))
-        level, reason = severity(worst)
+        level, reason = severity(worst(found))
         return verdict(
             "different",
             f"It fails on {build}, but not in the way the report says. It needs a report of its own.",
@@ -125,35 +137,43 @@ def judge(report: Report, runs: list[Run], build: str) -> Verdict:
     if clean < needed:
         percent = round(100 * hidden(seen, of, clean))
         if clean == 0:
-            why = f"Not tried yet on {build}. A bug seen {seen} in {of} needs {_tries(needed)} without a failure."
+            why = ("" if other_key else f"Not tried yet on {build}. ") + (
+                f"A bug seen {seen} in {of} needs {_tries(needed)} without a failure."
+            )
         else:
             why = (
                 f"{_tries(clean)} without a failure prove little. A bug seen {seen} in {of} "
                 f"stays hidden that long {percent} times in 100."
             )
+        if other_key:
+            why = (
+                f"{_tries(other_key)} used another key and {'does' if other_key == 1 else 'do'} not count. "
+                f"The report is about key {report.key}. " + why
+            )
         return verdict("open", why, **open_with)
     if refused:
         return verdict(
             "setup",
-            f"With a valid key it works in {_tries(clean)}. The first tester's key had expired. This is a test setup fault.",
+            f"With a valid key it works in {_tries(clean)}. The reporter's key was refused. This is a test setup fault.",
         )
     if proven:
         return verdict("fixed", f"It failed on {proven[-1].build} and stays clean in {_tries(clean)} on {build}.")
     if report.build != build:
         old = [r for r in before if r.build == report.build]
-        if len(old) < needed:
+        tried = len(old) + report.clean_before
+        if tried < needed:
             return verdict(
                 "open",
                 f"Clean on {build}, but nobody here has seen it fail on {report.build}. "
                 "Without that, nobody knows if it was fixed or was never found.",
-                more=needed - len(old),
+                more=needed - tried,
                 try_build=report.build,
                 try_key=report.key,
             )
     return verdict(
         "not-reproduced",
         f"{_tries(clean)} without a failure. A bug seen {seen} in {of} would stay hidden that long "
-        f"fewer than {round(RISK * 100)} times in 100.",
+        f"at most {round(RISK * 100)} times in 100.",
     )
 
 
@@ -169,7 +189,7 @@ def board(reports: list[Report], runs: dict[str, list[Run]], build: str) -> Boar
     first: dict[str, str] = {}
     for r in reports:
         v = verdicts[r.id]
-        if v.state == "confirmed":
+        if v.state == "confirmed" and v.faults == [r.fault]:
             v.duplicate_of = first.get(r.fault)
             first.setdefault(r.fault, r.id)
     stops = [i for i, v in verdicts.items() if v.severity in STOPS and not v.duplicate_of]
@@ -200,16 +220,19 @@ class ReadReport:
 
 PARTS = ("Build", "Key", "Steps", "Expected", "Actual", "Seen")
 LABEL = re.compile(
-    r"^\s*(build|version|key|steps(?: to reproduce)?|expected|actual|seen|frequency)\b[^:\n]{0,20}:\s*",
+    r"^[\s#*_-]*(build|version|key|account|steps(?: to reproduce)?|expected|actual|seen|frequency)\b"
+    r"(?:[^:\n]{0,20}:[\s*_]*|(?: results?| behaviou?r)?[ *_]*$)",
     re.IGNORECASE | re.MULTILINE,
 )
-SAME = {"version": "Build", "steps to reproduce": "Steps", "frequency": "Seen"}
+SAME = {"version": "Build", "account": "Key", "steps to reproduce": "Steps", "frequency": "Seen"}
 VAGUE = re.compile(
     r"\b(sometimes|broken|weird|strange|wrong|randomly|not work(?:ing)?|doesn'?t work|not correct|buggy)\b",
     re.IGNORECASE,
 )
-SECRET = re.compile(r"\b(?:sk|pk|api|key|ghp|xox[bp])[-_][\w-]{12,}|\b[0-9a-f]{32,}\b", re.IGNORECASE)
-COUNT = re.compile(r"(\d{1,6})\s*(?:of|in|/|out of)\s*(\d{1,6})", re.IGNORECASE)
+SECRET = re.compile(
+    r"\b(?:sk|pk|api|key|ghp|xox[bp])[-_](?=[\w-]*\d)[\w-]{12,}|\beyJ[\w-]{8,}[\w.-]*|\b[0-9a-f]{32,}\b", re.IGNORECASE
+)
+COUNT = re.compile(r"(\d{1,6})\s*(?:times?|failed|failures?)?\s*(?:of|in|/|out of)\s*(\d{1,6})", re.IGNORECASE)
 ASK = {
     "Build": "Which build was tested? Without it nobody can tell a fixed bug from a new one.",
     "Key": "Which test key or account was used? Give its name, not the key itself.",
@@ -238,7 +261,7 @@ def read_report(text: str) -> ReadReport:
         if part == "Actual":
             if plain["Actual"] == plain["Expected"]:
                 out.gaps.append(Gap(part, "Expected and actual say the same, so this describes no fault."))
-            elif vague := VAGUE.search(out.parts[part]):
+            elif (vague := VAGUE.search(out.parts[part])) and not re.search(r'[\d"]', out.parts[part]):
                 out.gaps.append(Gap(part, f'"{vague[0]}" can mean anything. {ASK[part]}'))
         if part == "Seen":
             count = COUNT.search(out.parts[part])

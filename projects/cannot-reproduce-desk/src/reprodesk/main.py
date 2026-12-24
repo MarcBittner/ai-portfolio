@@ -8,9 +8,10 @@ from typing import Annotated, Literal
 
 from fastapi import FastAPI, Header, HTTPException, Request
 from fastapi.exceptions import RequestValidationError
-from fastapi.responses import JSONResponse
+from fastapi.responses import HTMLResponse, JSONResponse, Response
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
+from starlette.exceptions import HTTPException as WebError
 
 from . import assistant, rules
 from .checks import faults
@@ -21,6 +22,11 @@ DIST = Path(os.environ.get("WEB_DIST", Path(__file__).resolve().parents[2] / "we
 Build = Literal["4.1.0", "4.2.0", "4.2.1"]
 Key = Literal["qa-full", "qa-read", "qa-old"]
 Fault = Literal[tuple(rules.SEVERITY)]
+
+
+LOST = """<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width">
+<title>Page not found</title><body style="font-family: system-ui; padding: 2rem">
+<h1>There is nothing at this address.</h1><p><a href="/">Go to the cannot reproduce desk</a></p>"""
 
 
 class Question(BaseModel):
@@ -61,6 +67,13 @@ def create_app(dist: Path = DIST, writer: Writer | None = None) -> FastAPI:
         first = error.errors()[0]
         where = ".".join(str(p) for p in first["loc"][1:])
         return JSONResponse({"error": f"{where}: {first['msg']}"}, status_code=422)
+
+    @app.exception_handler(WebError)
+    async def refused(request: Request, error: WebError) -> Response:
+        if error.status_code == 404 and "text/html" in request.headers.get("accept", ""):
+            return HTMLResponse(LOST, status_code=404)
+        text = "There is nothing at this address." if error.detail == "Not Found" else error.detail
+        return JSONResponse({"error": text}, status_code=error.status_code, headers=error.headers)
 
     @app.middleware("http")
     async def headers(request: Request, call_next):

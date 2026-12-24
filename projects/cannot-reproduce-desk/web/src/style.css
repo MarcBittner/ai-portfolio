@@ -87,6 +87,8 @@ small { display: block; color: var(--soft); font-size: 0.86rem; }
 table { border-collapse: collapse; width: 100%; min-width: 600px; font-size: 0.94rem; }
 th, td { text-align: left; vertical-align: top; padding: 0.5rem 0.9rem 0.5rem 0; border-bottom: 1px solid var(--line); }
 thead th { color: var(--soft); font-weight: 600; }
+.more { margin-top: 0.75rem; }
+td button { white-space: nowrap; }
 textarea { width: 100%; border: 1px solid #7b8494; border-radius: 6px; padding: 0.6rem; }
 .sheet > .actions { margin-top: 0.5rem; }
 
@@ -104,6 +106,17 @@ textarea { width: 100%; border: 1px solid #7b8494; border-radius: 6px; padding: 
 }
 @media (max-width: 600px) {
   header, .release, main, footer { padding-left: 1rem; padding-right: 1rem; }
+  .tools, .release .actions { flex-wrap: nowrap; }
+  .tools button, .release .actions button { padding: 0.45rem 0.6rem; font-size: 0.94rem; }
+  .proof > .actions { order: -1; }
+  .scroll table { min-width: 0; }
+  .scroll thead { display: none; }
+  .scroll table, .scroll tbody { display: block; }
+  .scroll tr { display: grid; grid-template-columns: 1.6rem minmax(0, 1fr) auto; gap: 0.35rem 0.5rem; align-items: center; padding: 0.6rem 0; border-bottom: 1px solid var(--line); }
+  .scroll th, .scroll td { border: 0; padding: 0; }
+  .scroll tbody th { align-self: start; }
+  .scroll td:nth-child(2) { grid-column: 2 / 4; }
+  .scroll td:nth-child(3) { grid-column: 2; }
   .strip li { width: 27px; height: 27px; }
   .facts { grid-template-columns: 1fr; gap: 0; }
   .facts dd { margin-bottom: 0.5rem; }

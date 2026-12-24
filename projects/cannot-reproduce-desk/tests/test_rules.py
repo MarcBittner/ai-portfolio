@@ -88,8 +88,38 @@ class TestOneReport:
     def test_clean_tries_by_the_first_tester_count_only_for_the_build_they_used(self):
         assert rules.judge(report(clean_before=18), [], "4.2.1").state == "open"
 
+    def test_clean_tries_with_another_key_do_not_close_a_report_about_a_key(self):
+        r = report(key="qa-read", seen=3, of=3, fault="refund-without-permission")
+        v = rules.judge(r, runs(clean=9), "4.2.0")
+        assert (v.state, v.clean, v.other_key) == ("open", 0, 9)
+        assert v.why.startswith("9 tries used another key and do not count.")
+        assert v.try_key == "qa-read"
+        failed = runs(fault=1, key="qa-read", signature="refund-without-permission")
+        assert rules.judge(r, failed + runs(clean=9, build="4.2.1"), "4.2.1").state == "open"
+
+    def test_a_refused_key_the_reporter_never_used_changes_nothing(self):
+        wrong = runs(fault=1, key="qa-old", signature="no-answer", status=401)
+        assert rules.judge(report(), wrong, "4.2.0").why.startswith("Not tried yet")
+        assert rules.judge(report(), wrong + runs(clean=18), "4.2.0").state == "not-reproduced"
+
+    def test_a_failure_on_a_newer_build_does_not_make_an_older_one_fixed(self):
+        seen = runs(clean=18) + runs(fault=1, build="4.2.1")
+        assert rules.judge(report(), seen, "4.2.0").state == "not-reproduced"
+
+    def test_the_first_testers_clean_tries_also_count_when_a_newer_build_is_judged(self):
+        seen = runs(clean=15) + runs(clean=18, build="4.2.1")
+        assert rules.judge(report(clean_before=3), seen, "4.2.1").state == "not-reproduced"
+
 
 class TestSeverityAndDuplicates:
+    def test_the_worst_fault_found_sets_the_severity(self):
+        r = report(fault="wrong-currency", seen=5, of=5)
+        both = runs(fault=1, signature="wrong-currency") + runs(fault=1, signature="other-player-data")
+        out = rules.board([report(id="T-0", fault="wrong-currency"), r], {
+            "T-0": runs(fault=1, signature="wrong-currency"), "T-1": both,
+        }, "4.2.0")  # fmt: skip
+        assert (out.verdicts["T-1"].severity, out.verdicts["T-1"].duplicate_of, out.release) == ("Blocker", None, "no")
+
     def test_severity_follows_the_harm_not_the_label(self):
         assert rules.severity("refund-without-permission")[0] == "Blocker"
         assert rules.severity("other-player-data")[0] == "Blocker"
@@ -160,3 +190,29 @@ class TestReportText:
         found = rules.read_report(self.good.replace("qa-full", "sk-live-9f8e7d6c5b4a39281706"))
         assert found.secret
         assert "9f8e7d6c" not in repr(found)
+
+    def test_markdown_and_common_labels_are_read(self):
+        found = rules.read_report(
+            "**Version:** 4.2\n**Account:** qa-full\n## Steps to reproduce\n1. Ask for a refund\n"
+            "### Expected result\nRefused\n### Actual result\nRefunded\n**Frequency:** 2 times in 10"
+        )
+        assert found.gaps == []
+        assert (found.parts["Build"], found.parts["Steps"], found.seen, found.of) == (
+            "4.2",
+            "1. Ask for a refund",
+            2,
+            10,
+        )
+
+    @pytest.mark.parametrize("text", ["failed 2 of 10", "2/10", "2 out of 10 times", "2 failures in 10 tries"])
+    def test_ways_to_write_the_count(self, text):
+        found = rules.read_report(f"Seen: {text}")
+        assert (found.seen, found.of) == (2, 10)
+
+    def test_an_exact_answer_may_contain_a_vague_word(self):
+        found = rules.read_report(self.good.replace("the answer says 30 days", "sometimes the answer says 30 days"))
+        assert found.gaps == []
+
+    def test_plain_words_with_hyphens_are_no_secret(self):
+        assert not rules.read_report("Steps: open api-documentation-page and key-bindings-settings").secret
+        assert rules.read_report("Key: eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiIxMjM0In0.abcDEF123").secret

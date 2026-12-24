@@ -18,6 +18,7 @@ export function OwnReport() {
 
   const submit = async (e: FormEvent) => {
     e.preventDefault()
+    setFound(null)
     const n = Number(clean)
     if (!/^\d+$/.test(clean.trim()) || n > 5000) return setError('Clean tries must be a whole number from 0 to 5000.')
     try {
@@ -28,19 +29,21 @@ export function OwnReport() {
       setError((err as Error).message)
     }
   }
+  // Clean tries prove nothing if nobody knows what was tried, where, or what a failure looks like.
+  const unclear = found?.gaps.some((g) => g.part !== 'Expected' && g.part !== 'Seen')
   const left = found?.needed === undefined ? 0 : found.needed - used
   return (
     <section className="own" aria-labelledby="own-title">
-      <h2 id="own-title">Check your own report</h2>
-      <p>Paste a bug report from any project. It is read once to answer you and is not stored.</p>
+      <h2 id="own-title" tabIndex={-1}>Check your own report</h2>
+      <p>Paste a bug report from any project, with labels such as Build, Steps, Actual and Seen. It is read once to answer you and is not stored.</p>
       <form onSubmit={submit}>
         <label>
           Bug report
-          <textarea rows={9} maxLength={10000} value={text} onChange={(e) => setText(e.target.value)} />
+          <textarea rows={9} maxLength={10000} value={text} onChange={(e) => (setText(e.target.value), setFound(null))} />
         </label>
         <label>
           Your tries without a failure
-          <input inputMode="numeric" value={clean} onChange={(e) => setClean(e.target.value)} />
+          <input inputMode="numeric" value={clean} onChange={(e) => (setClean(e.target.value), setFound(null))} />
         </label>
         <button className="primary">Check the report</button>
         {error && <p role="alert" className="error">{error}</p>}
@@ -52,9 +55,9 @@ export function OwnReport() {
           )}
           {found.needed !== undefined && found.hidden !== undefined ? (
             <>
-              <h3>{left > 0 ? `Do not close it yet: ${left} more ${left === 1 ? 'try' : 'tries'}` : 'You may close it as not reproducible'}</h3>
+              <h3>{left > 0 ? `Do not close it yet: ${left} more ${left === 1 ? 'try' : 'tries'}` : unclear ? 'Enough tries, but do not close it before the reporter has answered' : 'You may close it as not reproducible'}</h3>
               <p>
-                A bug seen {found.seen} in {found.of} stays hidden for {tries(used)} with a chance of {chance(found.hidden)}. After{' '}
+                If the bug is there, seen {found.seen} in {found.of}, the chance that {tries(used)} do not show it is {chance(found.hidden)}. After{' '}
                 {tries(found.needed)} it is 5 in 100 or less.
               </p>
             </>

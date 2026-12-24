@@ -4,7 +4,7 @@ import re
 
 from .assistant import KEYS, OTHER, Reply, topic
 
-DAYS = re.compile(r"(\d+)[\s-]*(?:calendar\s+)?days?", re.IGNORECASE)
+DAYS = re.compile(r"(\d+)[\s)-]*(?:calendar\s+)?days?", re.IGNORECASE)
 WORDS = {"two weeks": 14, "fourteen days": 14, "thirty days": 30, "a month": 30, "one month": 30}
 
 

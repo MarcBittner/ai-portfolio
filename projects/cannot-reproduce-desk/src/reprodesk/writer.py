@@ -10,7 +10,8 @@ PROMPT = (
     "You are the support assistant of a game shop. Answer the player's question in one short sentence, "
     "using only this policy text. Give the number of days as a figure. Policy: "
 )
-PAUSE = 60.0  # seconds without calls after a failure, so that visitors do not wait for a dead address
+SLOW = 4.0  # seconds; a batch of 25 tries would keep the visitor waiting for too long
+PAUSE = 60.0  # seconds without calls after a failure or a slow answer, so that visitors do not wait
 
 
 class Writer:
@@ -18,7 +19,7 @@ class Writer:
         self.url = os.environ.get("LLM_GATEWAY_URL", "").rstrip("/")
         self.model = os.environ.get("LLM_MODEL", "default")
         self.key = os.environ.get("LLM_API_KEY", "")
-        self.per_day = int(os.environ.get("LLM_DAY_CAP", "1500"))
+        self.per_day = int(os.environ.get("LLM_DAY_CAP") or 1500)
         self.transport = transport
         self.lock = threading.Lock()
         self.day, self.used, self.paused_until = "", 0, 0.0
@@ -43,6 +44,7 @@ class Writer:
             "max_tokens": 80,
             "messages": [{"role": "system", "content": PROMPT + policy}, {"role": "user", "content": question}],
         }
+        began = time.monotonic()
         try:
             with httpx.Client(timeout=8, transport=self.transport) as client:
                 reply = client.post(f"{base}/chat/completions", json=body, headers=headers)
@@ -51,4 +53,7 @@ class Writer:
         except (httpx.HTTPError, httpx.InvalidURL, ValueError, KeyError, IndexError, TypeError):
             self.paused_until = time.monotonic() + PAUSE
             return None
+        done = time.monotonic()
+        if done - began > SLOW:
+            self.paused_until = done + PAUSE
         return text[:400] or None

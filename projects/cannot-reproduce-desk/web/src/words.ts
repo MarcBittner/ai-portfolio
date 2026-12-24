@@ -1,4 +1,4 @@
-import type { Report, State, Verdict } from './api'
+import type { Report, State, Try, Verdict } from './api'
 
 export const STATE: Record<State, string> = {
   open: 'Not settled',
@@ -28,6 +28,12 @@ export function chance(hidden: number): string {
   if (hidden >= 1) return '100 in 100'
   const n = 100 * hidden
   return n < 1 ? 'fewer than 1 in 100' : `${Math.min(99, Math.round(n))} in 100`
+}
+
+/** A person turns the reading of one answer around; a second press brings back what the check found. */
+export function overrule(t: Try, fault: string): Pick<Try, 'faults' | 'overruled' | 'checked'> {
+  if (t.overruled) return { faults: t.checked ?? [], overruled: false }
+  return { faults: t.faults.length ? [] : [fault], overruled: true, checked: t.faults }
 }
 
 /** The tag in the queue; a report somebody closed without enough tries gets its own. */

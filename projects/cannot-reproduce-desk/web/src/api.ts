@@ -25,6 +25,8 @@ export interface Try {
   faults: string[]
   /** Set when a person read the answer differently from the check. */
   overruled?: boolean
+  /** What the check found, kept so that a person can take the change back. */
+  checked?: string[]
 }
 export type State = 'open' | 'confirmed' | 'different' | 'setup' | 'fixed' | 'not-reproduced'
 export interface Verdict {
@@ -35,6 +37,7 @@ export interface Verdict {
   clean: number
   needed: number
   hidden: number
+  other_key: number
   more: number
   try_build: string
   try_key: string
@@ -66,7 +69,7 @@ async function call<T>(path: string, body?: unknown): Promise<T> {
     throw new Error('The server did not answer. Your tries are still here. Please press the button again.')
   }
   const data = await r.json().catch(() => null)
-  if (!r.ok || data === null) throw new Error(data?.error ?? data?.detail ?? `The server answered ${r.status}. Please try again.`)
+  if (!r.ok || data === null) throw new Error(data?.error ?? `The server answered ${r.status}. Please try again.`)
   return data as T
 }
 

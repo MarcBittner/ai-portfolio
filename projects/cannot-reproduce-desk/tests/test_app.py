@@ -64,7 +64,7 @@ def test_no_reported_fault_is_left_in_the_last_build(report):
 
 
 def test_a_wrong_close_is_rare_when_the_rule_is_followed():
-    """2000 times: try the 1 in 4 fault for as many clean tries as the rule asks. It should escape about 1 in 100 times."""
+    """2000 times: try the 1 in 4 fault for as many clean tries as the rule asks. By hand 0.75 ** 18 is 0.006."""
     rng = random.Random(3)
     needed = rules.tries_needed(2, 10)
     escaped = sum(all(rng.random() >= assistant.OLD_POLICY_RATE for _ in range(needed)) for _ in range(2000))
@@ -134,6 +134,13 @@ def test_try_refuses_unknown_reports_and_huge_counts(client):
     assert client.post("/api/try", json=body | {"report": "BUG-101", "count": 26}).status_code == 422
 
 
+def test_an_unknown_address_leads_back_to_the_desk(client):
+    page = client.get("/nothing-here", headers={"Accept": "text/html"})
+    assert page.status_code == 404
+    assert '<a href="/">' in page.text
+    assert client.get("/nothing-here").json() == {"error": "There is nothing at this address."}
+
+
 def test_own_report(client):
     r = client.post("/api/read", json={"text": "Seen: 1 of 1", "clean": 5}).json()
     assert r["needed"] == 5
@@ -156,6 +163,7 @@ class TestModel:
         ("answer", "found"),
         [
             ("You have two weeks.", []),
+            ("You have fourteen (14) days.", []),
             ("14-day... I mean 14 days", []),
             ("Any time you like!", ["no-refund-window"]),
             ("14 days, or 30 days for gems", ["wrong-refund-window"]),
@@ -180,3 +188,10 @@ class TestModel:
         monkeypatch.setenv("LLM_DAY_CAP", "2")
         write = gateway(monkeypatch, "14 days")
         assert [write("q", "p") for _ in range(3)] == ["14 days", "14 days", None]
+
+    def test_a_slow_model_is_not_asked_for_the_rest_of_the_batch(self, monkeypatch):
+        seen, clock = [], iter(range(0, 1000, 5))
+        write = gateway(monkeypatch, "14 days", seen)
+        monkeypatch.setattr("reprodesk.writer.time.monotonic", lambda: next(clock))
+        assert [write("q", "p") for _ in range(3)] == ["14 days", None, None]
+        assert len(seen) == 1
