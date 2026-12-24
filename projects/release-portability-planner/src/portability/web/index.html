@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Release portability planner</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="style.css">
+<script type="module" src="app.js"></script>
+</head>
+<body>
+<header><strong>Release portability planner</strong><span>Invented product and customers</span>
+<button type="button" id="reset">Reset sample data</button></header>
+<main>
+<section>
+  <h1 id="question">Where can this release be installed?</h1>
+  <p id="answer" aria-live="polite">Checking the release against every site…</p>
+  <p id="compare"></p>
+  <p class="lead">For the platform lead whose release runs in the home cloud and must also install at customers on other
+  clouds, on premises and without a network. A site opens only when <b>every</b> one of its blockers is gone, so the most
+  common blocker is often the wrong place to start.</p>
+  <ul id="errors" class="errors" role="alert" hidden></ul>
+  <div class="next" id="next"></div>
+  <form id="budget"><label for="days">Engineer days for this work</label>
+  <input type="number" id="days" min="0" max="1000" step="0.5" required></form>
+</section>
+
+<section>
+  <h2>Sites</h2>
+  <p class="key"><span class="chip done">cleared by the plan</span> <span class="chip left">still in the way</span>
+  <span class="chip ask">needs a decision</span></p>
+  <div class="scroll"><table id="sites" class="cards"></table></div>
+</section>
+
+<section id="siteview" aria-live="polite"></section>
+
+<section id="patchview" hidden></section>
+
+<section>
+  <h2>Work</h2>
+  <p class="note">Each item is built once and then serves every site that needs it. The days are estimates. Change them and the
+  plan is made again.</p>
+  <div class="scroll"><table id="work" class="cards"></table></div>
+</section>
+
+<section>
+  <h2>Overlays for the sites that open</h2>
+  <p class="note" id="overlaynote"></p>
+  <button type="button" id="download" class="main">Download overlays</button>
+  <ul id="files" class="files"></ul>
+</section>
+
+<section>
+  <h2>Use your own release and sites</h2>
+  <p class="note">Paste rendered manifests, for example the output of <code>helm template</code>, and describe your sites. The
+  server reads them in memory and keeps no copy. This browser remembers them until you reset.</p>
+  <div class="two">
+    <label>Release, Kubernetes YAML<textarea id="release" rows="16" spellcheck="false"></textarea></label>
+    <label>Sites, YAML<textarea id="sitestext" rows="16" spellcheck="false"></textarea></label>
+  </div>
+  <ul id="ownerrors" class="errors" hidden></ul>
+  <button type="button" id="own" class="main">Check this release</button>
+</section>
+</main>
+</body>
+</html>
