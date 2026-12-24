@@ -118,8 +118,12 @@ func Compute(in Input) (Result, error) {
 			fmt.Sprintf("With primaries spread evenly, up to %d of %d shards lose their primary at once and fail over together.", per, r.Shards),
 			"Those shards run without a spare until the zone or a replacement node is back.",
 		}
-		if r.Shards-per < r.Shards/2+1 {
-			r.ZoneLoss = append(r.ZoneLoss, fmt.Sprintf("Self-managed Redis Cluster: %d primaries left is not a majority of %d, so no failover can be voted. Use more shards or zones. Check how your managed service handles this.", r.Shards-per, r.Shards))
+		if left := r.Shards - per; left < r.Shards/2+1 {
+			are := "primaries left are"
+			if left == 1 {
+				are = "primary left is"
+			}
+			r.ZoneLoss = append(r.ZoneLoss, fmt.Sprintf("Self-managed Redis Cluster: %d %s not a majority of %d, so no failover can be voted. Use more shards or zones. Check how your managed service handles this.", left, are, r.Shards))
 		}
 	}
 	for _, n := range Nodes {

@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Center__c</fullName>
+    <label>Center</label>
+    <type>Picklist</type>
+    <valueSet>
+        <valueSetDefinition>
+            <value><fullName>North Campus</fullName><default>false</default></value>
+            <value><fullName>South Campus</fullName><default>false</default></value>
+        </valueSetDefinition>
+    </valueSet>
+</CustomField>

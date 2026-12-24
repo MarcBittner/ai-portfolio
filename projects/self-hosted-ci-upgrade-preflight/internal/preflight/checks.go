@@ -2,6 +2,8 @@ package preflight
 
 import (
 	"fmt"
+	"net"
+	"net/url"
 	"slices"
 	"strconv"
 	"strings"
@@ -40,6 +42,25 @@ func minor(v string) int {
 	return n
 }
 
+// insideAirGap reports whether an address, with or without a scheme, is a private IP, a short in-cluster name or an internal DNS name.
+func insideAirGap(addr string) bool {
+	if !strings.Contains(addr, "://") {
+		addr = "//" + addr
+	}
+	u, err := url.Parse(addr)
+	if err != nil {
+		return false
+	}
+	host := strings.ToLower(strings.TrimSuffix(u.Hostname(), "."))
+	if ip := net.ParseIP(host); ip != nil {
+		return ip.IsPrivate() || ip.IsLoopback()
+	}
+	if host != "" && !strings.Contains(host, ".") {
+		return true
+	}
+	return slices.ContainsFunc([]string{".internal", ".svc", ".svc.cluster.local"}, func(end string) bool { return strings.HasSuffix(host, end) })
+}
+
 // Preflight runs every check against what is known before anything is applied.
 func Preflight(in Install, v Values) ([]Check, []Finding) {
 	var checks []Check
@@ -62,7 +83,11 @@ func Preflight(in Install, v Values) ([]Check, []Finding) {
 			Evidence: []string{"installed release: " + in.From, fmt.Sprintf("%s database migrations assume the %s schema", Target.Version, Target.MinFrom)},
 			Action:   fmt.Sprintf("Upgrade to %s first, let its migrations finish, then upgrade to %s.", Target.MinFrom, Target.Version)}
 	}
-	add("UPGRADE_PATH", "Upgrade path", "installed release can move straight to "+Target.Version, f)
+	path := "installed release can move straight to " + Target.Version
+	if in.From == "" {
+		path = "first install, so there is no upgrade path to check"
+	}
+	add("UPGRADE_PATH", "Upgrade path", path, f)
 
 	f = nil
 	if c.KubeMinor < Target.KubeMin || c.KubeMinor > Target.KubeMax {
@@ -82,7 +107,11 @@ func Preflight(in Install, v Values) ([]Check, []Finding) {
 		if v.Global.Registry == "" {
 			f = &Finding{Component: "artifacts", Owner: config, Title: "No private registry set on an air-gapped cluster",
 				Evidence: []string{"global.imageRegistry is empty", "the cluster has no route to the public registry"},
-				Action:   "Point global.imageRegistry at the internal mirror.", Set: map[string]any{"global.imageRegistry": "registry.internal/ci"}}
+				Action:   "Point global.imageRegistry at the internal mirror.", Set: map[string]any{"global.imageRegistry": c.Mirror}}
+		} else if strings.TrimSuffix(v.Global.Registry, "/") != c.Mirror {
+			f = &Finding{Component: "artifacts", Owner: config, Title: "The registry setting is not the internal mirror",
+				Evidence: []string{"global.imageRegistry: " + v.Global.Registry, "internal mirror: " + c.Mirror},
+				Action:   "Set global.imageRegistry to " + c.Mirror + ".", Set: map[string]any{"global.imageRegistry": c.Mirror}}
 		} else if len(missing) > 0 {
 			f = &Finding{Component: strings.Split(missing[0], ":")[0], Owner: ops,
 				Title:    fmt.Sprintf("%d of %d release images are not in the internal mirror: %s", len(missing), len(Target.Images), strings.Join(missing, ", ")),
@@ -90,13 +119,13 @@ func Preflight(in Install, v Values) ([]Check, []Finding) {
 				Action:   "Load the missing images from the offline bundle into the mirror."}
 		}
 	}
-	add("IMAGE_MIRROR", "Images reachable", "every release image can be pulled", f)
+	add("IMAGE_MIRROR", "Images reachable", fmt.Sprintf("all %d release images are in the internal mirror", len(Target.Images)), f)
 
 	f = nil
 	if c.StoreIssuer != publicCA && !slices.Contains(v.Global.TrustedCAs, c.StoreIssuer) {
 		f = &Finding{Component: "artifacts", Owner: config, Title: "Object store uses a private certificate authority the pods do not trust",
 			Evidence: []string{"object store certificate issuer: " + c.StoreIssuer, fmt.Sprintf("global.trustedCAs: %v", v.Global.TrustedCAs)},
-			Action:   "Add the authority to global.trustedCAs.", Set: map[string]any{"global.trustedCAs": append(slices.Clone(v.Global.TrustedCAs), c.StoreIssuer)}}
+			Action:   "Add " + c.StoreIssuer + " to global.trustedCAs.", Set: map[string]any{"global.trustedCAs": append(slices.Clone(v.Global.TrustedCAs), c.StoreIssuer)}}
 	}
 	add("PRIVATE_CA", "Object store TLS", "the object store certificate is trusted", f)
 
@@ -107,7 +136,7 @@ func Preflight(in Install, v Values) ([]Check, []Finding) {
 	} else if !slices.Contains(c.StorageClasses, v.Persistence.StorageClass) {
 		f = &Finding{Component: "postgres", Owner: config, Title: fmt.Sprintf("Storage class %q does not exist on this cluster", v.Persistence.StorageClass),
 			Evidence: []string{"persistence.storageClass: " + v.Persistence.StorageClass, "available: " + strings.Join(c.StorageClasses, ", ")},
-			Action:   "Use a storage class the cluster has.", Set: map[string]any{"persistence.storageClass": c.StorageClasses[0]}}
+			Action:   "Set persistence.storageClass to " + c.StorageClasses[0] + ".", Set: map[string]any{"persistence.storageClass": c.StorageClasses[0]}}
 	}
 	add("STORAGE_CLASS", "Storage class", "the configured storage class exists", f)
 
@@ -134,12 +163,12 @@ func Preflight(in Install, v Values) ([]Check, []Finding) {
 	add("DB_BACKUP", "Database backup", "a recent backup exists, or this is a first install", f)
 
 	f = nil
-	if e := v.Telemetry.OTLPEndpoint; c.AirGapped && e != "" && !strings.Contains(e, ".internal") && !strings.Contains(e, ".svc") {
-		f = &Finding{Component: "otel-collector", Owner: config, Title: "Telemetry is sent to an address outside the air gap",
+	if e := v.Telemetry.OTLPEndpoint; c.AirGapped && e != "" && !insideAirGap(e) {
+		f = &Finding{Component: "otel-collector", Owner: config, Title: "The telemetry address does not look like one inside the air gap",
 			Evidence: []string{"telemetry.otlpEndpoint: " + e, "the cluster has no route out"},
 			Action:   "Send OTLP to the collector the customer already runs.", Set: map[string]any{"telemetry.otlpEndpoint": "http://otel-collector.observability.svc:4317"}}
 	}
-	add("OTLP_ENDPOINT", "OpenTelemetry endpoint", "the OTLP endpoint is reachable, or telemetry is off", f)
+	add("OTLP_ENDPOINT", "OpenTelemetry endpoint", "the address looks internal, or telemetry is off", f)
 	return checks, found
 }
 

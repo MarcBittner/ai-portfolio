@@ -36,7 +36,7 @@ func Gateway() Chat {
 		body, _ := json.Marshal(map[string]any{"max_tokens": maxTokens, "temperature": 0, "messages": []map[string]string{
 			{"role": "system", "content": system}, {"role": "user", "content": user}}})
 		// The gateway answers 429 when its queue is full and asks callers to come back.
-		ctx, cancel := context.WithTimeout(ctx, 150*time.Second)
+		ctx, cancel := context.WithTimeout(ctx, 60*time.Second)
 		defer cancel()
 		var res *http.Response
 		for {
@@ -47,6 +47,9 @@ func Gateway() Chat {
 			req.Header.Set("content-type", "application/json")
 			req.Header.Set("x-visitor-id", visitor)
 			if res, err = client.Do(req); err != nil {
+				if ctx.Err() == nil {
+					return Reply{}, errors.New("the model gateway could not be reached")
+				}
 				return Reply{}, errors.New("the shared free model did not answer in time (it is busy); try again in a minute")
 			}
 			if res.StatusCode != http.StatusTooManyRequests || res.Header.Get("Retry-After") != "10" {

@@ -1,0 +1,13 @@
+=== check.py
+import re
+from pathlib import Path
+
+
+def totals(text):
+    return [float(n.replace(",", "")) for n in re.findall(r"Total:\s*([\d,]+)", text)]
+
+
+if __name__ == "__main__":
+    pack = Path("pack.txt").read_text()
+    found = totals(pack)
+    print("Totals agree" if len(set(found)) == 1 else f"Totals differ: {found}")

@@ -1,0 +1,37 @@
+{
+  "name": "lesson-proof-run",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "build": "next build && bun run build:assets && bun run build:run",
+    "dev": "bun src/run/supervisor.ts --dev",
+    "start": "sh start.sh",
+    "test": "bun test --parallel=4 --timeout 60000 tests",
+    "eval": "bun src/cli/eval.ts",
+    "samples": "bun scripts/make-samples.ts",
+    "lesson-proof": "bun src/cli/lesson-proof.ts",
+    "build:assets": "rm -rf .next/standalone/.next/static && cp -r .next/static .next/standalone/.next/static",
+    "build:run": "bun build src/run/worker.ts src/run/supervisor.ts --target=bun --outdir=dist --external=pg-native"
+  },
+  "dependencies": {
+    "@trigger.dev/sdk": "^4.9.10",
+    "gpt-tokenizer": "^4.1.2",
+    "next": "^16.5.3",
+    "pg": "^8.23.1",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  },
+  "devDependencies": {
+    "@tailwindcss/turbopack": "^4.3.5",
+    "@types/bun": "^1.5.0",
+    "@types/node": "^22",
+    "@types/pg": "^8.23.1",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "fast-check": "^5.0.1",
+    "tailwindcss": "^4.3.5",
+    "typescript": "^6"
+  }
+}

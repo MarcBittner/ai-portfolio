@@ -1,0 +1,106 @@
+{
+ "contract": {
+  "provider": "Sample managed IT provider",
+  "timezone": "America/New_York",
+  "support_days": [
+   0,
+   1,
+   2,
+   3,
+   4
+  ],
+  "support_start": "08:00",
+  "support_end": "18:00",
+  "holidays": [
+   "2026-11-26",
+   "2026-11-27",
+   "2026-12-25"
+  ],
+  "targets": {
+   "P1": {
+    "response": 15,
+    "resolution": 240,
+    "around_the_clock": true
+   },
+   "P2": {
+    "response": 60,
+    "resolution": 480,
+    "around_the_clock": false
+   },
+   "P3": {
+    "response": 240,
+    "resolution": 1200,
+    "around_the_clock": false
+   },
+   "P4": {
+    "response": 480,
+    "resolution": 3000,
+    "around_the_clock": false
+   }
+  },
+  "sla_target": 95,
+  "credit_tiers": [
+   {
+    "below": 95,
+    "credit": 5
+   },
+   {
+    "below": 90,
+    "credit": 10
+   },
+   {
+    "below": 85,
+    "credit": 15
+   }
+  ],
+  "question_grace": 30,
+  "reopen_days": 7,
+  "rates": {
+   "user": 95,
+   "device": 14,
+   "hour": 165,
+   "fixed": {
+    "Network monitoring": 850,
+    "Microsoft 365 backup": 420
+   }
+  },
+  "work_orders": {
+   "WO-2611": 8
+  },
+  "dispute_days": 15,
+  "misses_for_exit": 3,
+  "window_months": 6,
+  "history": [
+   {
+    "month": "2026-06",
+    "rate": 96.4
+   },
+   {
+    "month": "2026-07",
+    "rate": 97.1
+   },
+   {
+    "month": "2026-08",
+    "rate": 93.8
+   },
+   {
+    "month": "2026-09",
+    "rate": 95.6
+   },
+   {
+    "month": "2026-10",
+    "rate": 94.2
+   }
+  ],
+  "renewal_date": "2027-03-31",
+  "notice_days": 90,
+  "exit_fee_percent": 50,
+  "renewal_months": 12
+ },
+ "review": {
+  "period": "2026-11",
+  "today": "2026-12-07",
+  "invoice_number": "INV-20611",
+  "invoice_date": "2026-12-01"
+ }
+}

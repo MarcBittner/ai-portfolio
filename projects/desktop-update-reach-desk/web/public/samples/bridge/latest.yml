@@ -1,0 +1,8 @@
+version: 1.8.5
+files:
+  - url: Cuebird-Setup-1.8.5.exe
+    sha512: fhlgQs0lOQupN+Y1QalUb5uHkuRr+uaAh1c0AmBWWb3kmGqLBQA4rKUt7I3vR7AwUBDsH5h8niy2tQARXPmU9Q==
+    size: 103576
+path: Cuebird-Setup-1.8.5.exe
+sha512: fhlgQs0lOQupN+Y1QalUb5uHkuRr+uaAh1c0AmBWWb3kmGqLBQA4rKUt7I3vR7AwUBDsH5h8niy2tQARXPmU9Q==
+releaseDate: '2026-03-16T10:06:02.000Z'

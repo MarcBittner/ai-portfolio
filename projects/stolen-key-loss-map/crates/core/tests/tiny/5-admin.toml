@@ -1,0 +1,12 @@
+[promise]
+hours = 6
+keys_needed = 2
+[keys]
+boss = { holder = "a", may = ["admin"] }
+payout = { holder = "b", may = ["redeem"] }
+[limits]
+redeem = { cap = 5, hours = 10 }
+admin = { waits_hours = 2 }
+[alarms]
+compare = { every_minutes = 60 }
+admin_change = { announced = true, cancelled_within_hours = 3 }

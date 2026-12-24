@@ -1,0 +1,13 @@
+employee_id,upn,status,app_assigned
+e100,nrowe@haldenpryce.example,active,yes
+e101,tokafor@haldenpryce.example,active,yes
+e102,jlind@haldenpryce.example,active,yes
+e103,pmehta@haldenpryce.example,active,yes
+e104,csantoro@haldenpryce.example,active,yes
+e105,dweiss@haldenpryce.example,active,yes
+e106,hbrandt@haldenpryce.example,active,yes
+e107,omarsh@haldenpryce.example,active,yes
+e108,lferreira@haldenpryce.example,active,yes
+e109,ktanaka@haldenpryce.example,active,yes
+e110,rabbott@haldenpryce.example,active,yes
+e111,svoss@haldenpryce.example,active,yes

@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Trust amendment eval gate</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <strong>Trust amendment eval gate</strong>
+  <span id="shipped"></span>
+  <button id="reset" class="quiet">Reset sample data</button>
+</header>
+<main>
+  <p class="lede">For the engineer who changes how software reads trust documents: test a new version against verified answers before it ships. Press <b>Run suite on candidate A</b>.</p>
+  <section id="hero" aria-live="polite"></section>
+
+  <section>
+    <h2>Release gate: what did the change fix, and what did it break?</h2>
+    <div class="row">
+      <button id="runA">Run suite on candidate A</button>
+      <button id="runB">Run suite on candidate B</button>
+      <button id="shipA" class="quiet">Ship candidate A</button>
+      <button id="shipB" class="quiet">Ship candidate B</button>
+    </div>
+    <p class="hint">A candidate is blocked if it gets a case wrong that the shipped version got right or asked a person about. A higher total does not make up for it.</p>
+    <p id="gatemsg" class="msg" role="status"></p>
+    <div id="report"></div>
+    <details><summary>What the three versions do</summary><ul id="versions"></ul></details>
+  </section>
+
+  <section>
+    <h2 id="whyhead">The documents behind the answer</h2>
+    <div id="stack"></div>
+  </section>
+
+  <section id="review">
+    <h2>Review queue</h2>
+    <p id="reviewmsg" class="msg" role="status"></p>
+    <div id="queue"></div>
+  </section>
+
+  <section>
+    <h2>All households and their documents</h2>
+    <div id="households"></div>
+  </section>
+  <p class="hint">All families, people and documents are invented. Visitors share this data.</p>
+</main>
+<script src="app.js"></script>
+</body>
+</html>

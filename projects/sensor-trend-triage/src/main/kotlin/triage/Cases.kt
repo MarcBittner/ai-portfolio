@@ -50,7 +50,7 @@ val CASES = listOf(
         title = "Reactor 2 trend takes forever to open",
         complaint = "When I open the 30-day temperature trend on Reactor 2 I sit and wait. It is the first thing I check every shift.",
         useCase = "Open a 30-day trend for one signal",
-        sensors = listOf(1), days = 30, bucketSeconds = 3600, slaMs = 1000,
+        sensors = listOf(1), days = 30, bucketSeconds = 3600, slaMs = 120,
         budget = Budget(maxPages = 800, maxRows = 800),
         currentSql = bucketed("samples", "1", 30, "1 hour"),
         fixedSql = bucketed("samples_by_sensor", "1", 30, "1 hour"),
@@ -64,7 +64,7 @@ val CASES = listOf(
         title = "Comparing the four pumps is sluggish",
         complaint = "Putting Pumps A to D on one chart for the last week is slow, and it gets worse when two of us do it at once.",
         useCase = "Compare four signals over 7 days",
-        sensors = listOf(3, 4, 5, 6), days = 7, bucketSeconds = 3600, slaMs = 1000,
+        sensors = listOf(3, 4, 5, 6), days = 7, bucketSeconds = 3600, slaMs = 120,
         budget = Budget(maxPages = 800, maxRows = 800),
         currentSql = """
             SELECT sensor_id, ts, value
@@ -83,7 +83,7 @@ val CASES = listOf(
         title = "The 60-day plant overview times out in meetings",
         complaint = "I open the daily overview of every signal in the Monday review and we all watch a spinner.",
         useCase = "Daily low, average and high for every signal over 60 days",
-        sensors = (1..8).toList(), days = 60, bucketSeconds = 86400, slaMs = 1000,
+        sensors = (1..8).toList(), days = 60, bucketSeconds = 86400, slaMs = 300,
         budget = Budget(maxPages = 300, maxRows = 800),
         currentSql = bucketed("samples_by_sensor", "1,2,3,4,5,6,7,8", 60, "1 day"),
         fixedSql = """

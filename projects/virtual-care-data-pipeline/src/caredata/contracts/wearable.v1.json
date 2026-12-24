@@ -1,0 +1,3 @@
+{"source": "wearable", "version": 1, "key": "reading_id", "fields": {
+ "reading_id": {"type": "str"}, "member_id": {"type": "str"}, "taken_at": {"type": "timestamp", "not_after": "arrival"},
+ "resting_hr": {"type": "number", "min": 30, "max": 180}, "steps": {"type": "number", "min": 0, "max": 80000}}}

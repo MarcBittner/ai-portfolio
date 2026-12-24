@@ -1,0 +1,69 @@
+# What the cost tool recommends this week. Each change is a real Kubernetes patch.
+- id: eligibility-cpu
+  title: Halve the CPU request of eligibility-api
+  claimed: 2770
+  days: 1
+  patches:
+    - kind: Deployment
+      metadata: {name: eligibility-api, namespace: claims}
+      spec: {template: {spec: {containers: [{name: eligibility-api, resources: {requests: {cpu: 3900m}}}]}}}
+- id: claims-batch-cpu
+  title: Right-size claims-batch from 10 to 5 cores a pod
+  claimed: 2310
+  days: 1
+  patches:
+    - kind: Deployment
+      metadata: {name: claims-batch, namespace: claims}
+      spec: {template: {spec: {containers: [{name: claims-batch, resources: {requests: {cpu: 4900m}}}]}}}
+- id: risk-scoring-cpu
+  title: Right-size risk-scoring from 8 to 4 cores a pod
+  claimed: 1660
+  days: 2
+  patches:
+    - kind: Deployment
+      metadata: {name: risk-scoring, namespace: clinical}
+      spec: {template: {spec: {containers: [{name: risk-scoring, resources: {requests: {cpu: 3900m}}}]}}}
+- id: report-builder-spot
+  title: Move report-builder to Spot
+  claimed: 2200
+  days: 2
+  patches:
+    - kind: Deployment
+      metadata: {name: report-builder, namespace: analytics}
+      spec:
+        template:
+          spec:
+            nodeSelector: {karpenter.sh/nodepool: spot}
+            tolerations: [{key: spot, value: "true", effect: NoSchedule}]
+- id: member-portal-pods
+  title: Cut member-portal from 9 to 4 pods
+  claimed: 1410
+  days: 1
+  patches:
+    - kind: Deployment
+      metadata: {name: member-portal, namespace: portal}
+      spec: {replicas: 4}
+- id: care-notes-memory
+  title: Cut care-notes-db memory from 128 to 80 GiB
+  claimed: 1280
+  days: 1
+  patches:
+    - kind: StatefulSet
+      metadata: {name: care-notes-db, namespace: clinical}
+      spec: {template: {spec: {containers: [{name: care-notes-db, resources: {requests: {memory: 80Gi}, limits: {memory: 80Gi}}}]}}}
+- id: fhir-mesh
+  title: Take fhir-gateway out of the service mesh
+  claimed: 415
+  days: 1
+  patches:
+    - kind: Deployment
+      metadata: {name: fhir-gateway, namespace: clinical}
+      spec: {template: {metadata: {labels: {sidecar.istio.io/inject: "false"}}}}
+- id: converter-budget
+  title: Let one document-converter pod restart at a time
+  claimed: 0
+  days: 1
+  patches:
+    - kind: PodDisruptionBudget
+      metadata: {name: document-converter, namespace: legacy}
+      spec: {minAvailable: null, maxUnavailable: 1}

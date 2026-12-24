@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Satellite voice incident desk</title>
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<header>
+  <h1>Satellite voice incident desk</h1>
+  <p>SIP and PSTN calls that work in the office and fail over satellite. Pick a ticket, replay it, find the cause in the trace, turn the fix on and replay it again. All data is invented.</p>
+</header>
+<main>
+  <section>
+    <h2>Open tickets</h2>
+    <div id="tickets" class="tickets"></div>
+  </section>
+  <section id="desk">
+    <h2 id="title"></h2>
+    <p id="reported"></p>
+    <div class="controls">
+      <label>Satellite round trip <output id="rttText"></output>
+        <input id="rtt" type="range" min="80" max="1800" step="20" value="1200"></label>
+      <label class="check"><input id="fix" type="checkbox"> <span id="fixLabel"></span></label>
+      <div>
+        <button id="replay">Replay call</button>
+        <button id="sweep" class="plain">Check all link speeds</button>
+        <button id="draft" class="plain">Draft incident report</button>
+      </div>
+    </div>
+    <p id="outcome" class="outcome" role="status"></p>
+    <div id="finding" class="finding" hidden></div>
+    <div id="sweepOut" class="scroll"></div>
+    <pre id="report" hidden></pre>
+    <h3>Call ladder</h3>
+    <p class="hint">Select a row to read the message.</p>
+    <div class="scroll"><table><thead><tr><th>ms</th><th>From</th><th>To</th><th>Message</th></tr></thead><tbody id="frames"></tbody></table></div>
+    <pre id="raw" hidden></pre>
+    <h3>Structured logs</h3>
+    <div class="scroll"><table><thead><tr><th>ms</th><th>Service</th><th>Event</th><th>Fields</th></tr></thead><tbody id="logs"></tbody></table></div>
+  </section>
+</main>
+<script src="/app.js"></script>
+</body>
+</html>

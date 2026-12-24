@@ -56,7 +56,7 @@ function show(r){let h="";
   if(e){h+=`<h2>${ch=="model"?"Model proposal":"Deterministic proposal"} <span class="tag">verified</span></h2><pre>${esc(JSON.stringify(e.proposal,null,2))}</pre>
   <h2>Checks run by code</h2>${checks(e.result)}<p><b>${esc(e.result.summary)}</b></p>
   <h2>${esc(meta.plan_label)}</h2><pre>${esc(e.result.plan.map((s,i)=>(i+1)+". "+s).join("\n"))}</pre>
-  <p id="dec"><button class="act" id="ap">${esc(meta.approve_label)}</button><button class="alt" id="rj">Reject</button></p>`}
+  <p id="dec"><button class="act" id="ap">${esc(e.proposal.needs_call?"Approve these steps (simulated)":meta.approve_label)}</button><button class="alt" id="rj">Reject</button></p>`}
   else h+=`<p class="no"><b>No proposal passed verification.</b> ${esc(r.deterministic.reason||"")}</p>`}
  $("res").innerHTML=h;$("res").hidden=false;
  if($("ap")){$("ap").onclick=()=>decide(true);$("rj").onclick=()=>decide(false)}}

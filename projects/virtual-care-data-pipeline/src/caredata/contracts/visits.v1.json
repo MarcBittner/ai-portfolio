@@ -1,0 +1,3 @@
+{"source": "visits", "version": 1, "key": "visit_id", "fields": {
+ "visit_id": {"type": "str"}, "request_id": {"type": "str"}, "member_id": {"type": "str"}, "service_line": {"type": "str"},
+ "mode": {"type": "str", "enum": ["virtual", "clinic pod", "home"]}, "started_at": {"type": "timestamp"}}}

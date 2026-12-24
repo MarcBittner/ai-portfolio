@@ -7,7 +7,7 @@ c = TestClient(app)
 
 def test_health_and_page():
     assert c.get("/health").json()["ok"]
-    assert "agent-access-broker" in c.get("/").text
+    assert "Reset sample data" in c.get("/").text
 
 
 def test_request_approve_call_flow():
@@ -32,4 +32,4 @@ def test_sessions_are_isolated():
 def test_eval_endpoint_and_unknowns():
     assert c.get("/api/eval").json()["ok"]
     assert c.post("/api/t1/scenario/nope").status_code == 404
-    assert c.post("/api/explain", json={"kind": "decision", "detail": "x"}).json()["tier"] == "offline"
+    assert c.post("/api/t1/explain").json()["tier"] == "offline"

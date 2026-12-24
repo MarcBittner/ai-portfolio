@@ -1,0 +1,67 @@
+id: gateway-env
+title: The collector gateway drops connections
+alert: CollectorHandshakeErrors collector-gateway
+story: HTTP/2 resets cut off collectors in the field. You want to switch HTTP/2 off with a variable.
+settings:
+  start: "2026-11-12T03:12:00Z"
+  reviewMinutes: 12
+  nextMergeMinutes: 358
+  nextReleaseMinutes: 560
+fix: |
+  kubectl -n collector-gateway set env deployment/collector-gateway -c gateway GODEBUG=http2server=0
+
+argo: |
+  apiVersion: argoproj.io/v1alpha1
+  kind: Application
+  metadata:
+    name: collector-gateway
+    namespace: argocd
+  spec:
+    project: fed-workloads
+    source:
+      repoURL: https://git.example.com/platform/prod-config.git
+      path: apps/collector-gateway
+      targetRevision: main
+    destination:
+      server: https://kubernetes.default.svc
+      namespace: collector-gateway
+    syncPolicy:
+      automated:
+        prune: true
+        selfHeal: true
+
+git: |
+  apiVersion: apps/v1
+  kind: Deployment
+  metadata:
+    name: collector-gateway
+    namespace: collector-gateway
+  spec:
+    replicas: 3
+    selector:
+      matchLabels: {app: collector-gateway}
+    template:
+      metadata:
+        labels: {app: collector-gateway}
+      spec:
+        securityContext:
+          runAsNonRoot: true
+        containers:
+          - name: gateway
+            image: us-east4-docker.pkg.dev/example-fed/apps/gateway:3.1.0@sha256:fa9a2eb7f70ff6cae7745de64864786e8c8480b858a94ee9b04db0388331aeff
+            env:
+              - name: LISTEN
+                value: ":8443"
+            resources:
+              requests: {cpu: 250m, memory: 256Mi}
+              limits: {memory: 256Mi}  # sized in the spring load test
+            securityContext:
+              allowPrivilegeEscalation: false
+
+previous: ""
+live: ""
+policy: |
+  # Checked against every change the fix makes.
+  authorizedRegistries:
+    - us-east4-docker.pkg.dev/example-fed/
+  requireDigest: true

@@ -1,0 +1,24 @@
+:host { display: block; }
+h2 { font-size: 18px; margin: 18px 0 8px; }
+nav, .actions { display: flex; flex-wrap: wrap; gap: 8px; }
+button { font: inherit; padding: 7px 12px; border: 1px solid #0b5394; border-radius: 4px; background: #fff; color: #0b5394; cursor: pointer; text-align: left; }
+button[aria-pressed="true"], .primary { background: #0b5394; color: #fff; }
+.verdict { padding: 10px 14px; border-radius: 4px; border-left: 8px solid; background: #fff; font-size: 22px; }
+.verdict.block { border-color: #a61b1b; color: #8a1414; }
+.verdict.review { border-color: #9a6700; color: #7a5200; }
+.verdict.pass { border-color: #1e6b34; color: #1e6b34; }
+.checks { list-style: none; padding: 0; margin: 0; }
+.checks li { display: flex; gap: 10px; padding: 6px 0; border-bottom: 1px solid #d5dce5; overflow-wrap: anywhere; }
+.mark { flex: none; width: 62px; font-weight: 700; font-size: 12px; padding-top: 2px; }
+.mark.block { color: #8a1414; }
+.mark.review { color: #7a5200; }
+.mark.pass { color: #1e6b34; }
+.detail { display: block; color: #4a5868; }
+.scroll { overflow-x: auto; background: #fff; margin-bottom: 10px; }
+table { border-collapse: collapse; width: 100%; min-width: 680px; }
+th, td { border: 1px solid #d5dce5; padding: 6px 8px; text-align: left; vertical-align: top; }
+label { display: block; font-weight: 600; overflow-wrap: anywhere; }
+textarea, pre { box-sizing: border-box; width: 100%; max-width: 100%; font: 12px/1.4 ui-monospace, monospace; }
+textarea { margin-top: 4px; padding: 8px; }
+pre { overflow-x: auto; background: #fff; padding: 8px; }
+.file { margin-bottom: 14px; }

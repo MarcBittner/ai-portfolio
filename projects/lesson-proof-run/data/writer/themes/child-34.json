@@ -1,0 +1,9 @@
+{
+  "theme": "baking",
+  "lines": {
+    "b1.say": "There are four baskets with six buns in each. Four times six is twenty-four.",
+    "b2.say": "Then five more buns arrive. Twenty-four plus five is twenty-nine.",
+    "p1.question": "There are 4 baskets with 6 buns in each. Then 5 more buns arrive. How many buns are there now?",
+    "p2.question": "There are 5 baskets with 9 buns in each. 7 buns are lost. How many buns are left?"
+  }
+}

@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Go-live check for an AI support agent</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main>
+<header>
+  <h1>Go-live check for an AI support agent</h1>
+  <button id="reset" type="button">Reset sample data</button>
+</header>
+<p class="intro">For the engineer who sets up a support agent for a client. It replays past tickets, and a change goes live only if it closes enough of them correctly, sends no money wrongly and breaks nothing that works today. All data is invented.</p>
+<p class="intro"><b>Start:</b> open a ticket number to see what went wrong, then go to <a href="#change">Change the agent</a>.</p>
+<div id="error" class="box bad" role="alert" hidden></div>
+<h2 id="headline">Replaying past tickets…</h2>
+<div class="metrics">
+  <div><b id="closed">–</b><span>closed without a person<span id="closed-count"></span></span></div>
+  <div><b id="resolved">–</b><span>closed correctly<span id="resolved-count"></span></span></div>
+  <div><b id="wrong">–</b><span>refund money sent wrongly</span></div>
+</div>
+<div id="verdict" role="status"></div>
+
+<section id="change">
+  <h2>Change the agent</h2>
+  <p class="hint">Press <b>Try the shortcut</b>, then <b>Go live</b>. Then press <b>Fix the four causes</b> and <b>Go live</b> again. Or tick your own mix.</p>
+  <div class="row presets">
+    <button id="shortcut" type="button">Try the shortcut: approve every refund</button>
+    <button id="causes" type="button">Fix the four causes</button>
+  </div>
+  <fieldset id="settings">
+    <label><input type="checkbox" name="approve_all"> Approve every refund request (no policy check)</label>
+    <label><input type="checkbox" name="policy_window"> Take the refund window from the client's help article (14 days, not the template's 30)</label>
+    <label><input type="checkbox" name="store_amounts"> Read the amount on app store orders too</label>
+    <label><input type="checkbox" name="cancel_article"> Connect the help article on cancelling</label>
+    <label><input type="checkbox" name="request_key"> Send a request key with each refund, so a retry does not pay twice</label>
+  </fieldset>
+  <div class="row">
+    <button id="replay" type="button">Replay tickets</button>
+    <button id="publish" type="button" class="primary">Go live</button>
+  </div>
+  <div id="publish-result" role="status"></div>
+</section>
+
+<section id="tickets">
+  <h2>Replayed tickets</h2>
+  <p class="hint">Each ticket carries the outcome the support lead agreed on. Press a ticket number to see each step the agent took. In this demo the agent sorts tickets by fixed keyword rules, so every replay gives the same result. A language model is only used to word replies.</p>
+  <div class="scroll">
+    <table>
+      <thead><tr><th>Ticket</th><th>Result</th><th>Right outcome</th><th>Agent did</th><th>Customer wrote</th></tr></thead>
+      <tbody id="rows"></tbody>
+    </table>
+  </div>
+</section>
+
+<section id="detail" hidden>
+  <h2 id="detail-title" tabindex="-1"></h2>
+  <p id="detail-message"></p>
+  <ol id="steps"></ol>
+  <div class="row">
+    <button id="draft" type="button">Draft customer reply</button>
+    <button id="back" type="button">Back to results</button>
+  </div>
+  <div id="reply" role="status"></div>
+</section>
+</main>
+<script src="app.js"></script>
+</body>
+</html>

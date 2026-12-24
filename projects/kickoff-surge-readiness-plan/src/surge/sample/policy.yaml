@@ -1,0 +1,25 @@
+time_zone: America/New_York
+change_freeze_hours_before_first_kickoff: 6
+headroom_percent: 15
+usd_per_vcpu_hour: 0.048
+vcpu_used_outside_cluster: 160
+vcpu_reserved_per_node: 0.5
+node_ready_seconds: 150
+db_connections_reserved: 60
+
+# Share of the error budget still left that one night may use, by priority class.
+error_budget_share:
+  game-critical: 0
+  game-standard: 0.25
+
+# Classes whose work may wait until after the last game.
+can_pause: [can-wait]
+
+# Who makes each kind of change, and how long it takes to land.
+levers:
+  autoscaling: {owner: SRE, lead: 2 hours}
+  pause: {owner: Media tools, lead: 2 hours}
+  pool: {owner: Ticketing engineering, lead: 1 working day}
+  node-max: {owner: Cloud engineering, lead: 1 working day}
+  db-connections: {owner: Cloud engineering, lead: 2 working days}
+  quota: {owner: Cloud engineering, lead: 3 working days}

@@ -1,0 +1,2 @@
+{"source": "model_scores", "version": 1, "key": "visit_id", "fields": {
+ "visit_id": {"type": "str"}, "score": {"type": "number", "min": 0, "max": 1}}}

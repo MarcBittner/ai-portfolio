@@ -1,0 +1,254 @@
+apiVersion: external-secrets.io/v1
+kind: ClusterSecretStore
+metadata:
+  name: aws
+spec:
+  provider:
+    aws:
+      service: SecretsManager
+      region: us-west-2
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: dispatch-api
+  namespace: prod
+spec:
+  replicas: 6
+  selector:
+    matchLabels: {app: dispatch-api}
+  template:
+    metadata:
+      labels: {app: dispatch-api}
+    spec:
+      containers:
+        - name: app
+          image: 111122223333.dkr.ecr.us-west-2.amazonaws.com/dispatch-api:4.31.0
+          envFrom:
+            - secretRef: {name: dispatch-db}
+          env:
+            - name: DB_HOST
+              value: dispatch-db.data.internal
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: dispatch-api
+  namespace: prod
+spec:
+  selector: {app: dispatch-api}
+  ports:
+    - port: 80
+      targetPort: 8080
+---
+apiVersion: external-secrets.io/v1
+kind: ExternalSecret
+metadata:
+  name: dispatch-db
+  namespace: prod
+spec:
+  secretStoreRef: {kind: ClusterSecretStore, name: aws}
+  target: {name: dispatch-db}
+  dataFrom:
+    - extract: {key: prod/dispatch-db}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: driver-gateway
+  namespace: prod
+spec:
+  replicas: 4
+  selector:
+    matchLabels: {app: driver-gateway}
+  template:
+    metadata:
+      labels: {app: driver-gateway}
+    spec:
+      containers:
+        - name: app
+          image: 111122223333.dkr.ecr.us-west-2.amazonaws.com/driver-gateway:2.18.3
+          envFrom:
+            - secretRef: {name: push-key}
+          env:
+            - name: DISPATCH_URL
+              value: http://dispatch-api.prod.svc
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: driver-gateway
+  namespace: prod
+spec:
+  selector: {app: driver-gateway}
+  ports:
+    - port: 80
+      targetPort: 8080
+---
+apiVersion: external-secrets.io/v1
+kind: ExternalSecret
+metadata:
+  name: push-key
+  namespace: prod
+spec:
+  secretStoreRef: {kind: ClusterSecretStore, name: aws}
+  target: {name: push-key}
+  dataFrom:
+    - extract: {key: prod/push-key}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: terminal-tracker
+  namespace: prod
+spec:
+  replicas: 3
+  selector:
+    matchLabels: {app: terminal-tracker}
+  template:
+    metadata:
+      labels: {app: terminal-tracker}
+    spec:
+      containers:
+        - name: app
+          image: 111122223333.dkr.ecr.us-west-2.amazonaws.com/terminal-tracker:1.77.0
+          envFrom:
+            - secretRef: {name: terminal-logins}
+          env:
+            - name: EVENTS_TABLE
+              value: container-events
+            - name: AWS_REGION
+              value: us-west-2
+---
+apiVersion: external-secrets.io/v1
+kind: ExternalSecret
+metadata:
+  name: terminal-logins
+  namespace: prod
+spec:
+  secretStoreRef: {kind: ClusterSecretStore, name: aws}
+  target: {name: terminal-logins}
+  dataFrom:
+    - extract: {key: prod/terminal-logins}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: edi-worker
+  namespace: prod
+spec:
+  replicas: 2
+  selector:
+    matchLabels: {app: edi-worker}
+  template:
+    metadata:
+      labels: {app: edi-worker}
+    spec:
+      containers:
+        - name: app
+          image: 111122223333.dkr.ecr.us-west-2.amazonaws.com/edi-worker:3.9.2
+          envFrom:
+            - secretRef: {name: edi-partner-keys}
+          env:
+            - name: ARCHIVE_BUCKET
+              value: demohaul-edi-archive
+            - name: DISPATCH_URL
+              value: http://dispatch-api.prod.svc
+---
+apiVersion: external-secrets.io/v1
+kind: ExternalSecret
+metadata:
+  name: edi-partner-keys
+  namespace: prod
+spec:
+  secretStoreRef: {kind: ClusterSecretStore, name: aws}
+  target: {name: edi-partner-keys}
+  dataFrom:
+    - extract: {key: prod/edi-partner-keys}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: document-service
+  namespace: prod
+spec:
+  replicas: 3
+  selector:
+    matchLabels: {app: document-service}
+  template:
+    metadata:
+      labels: {app: document-service}
+    spec:
+      containers:
+        - name: app
+          image: 111122223333.dkr.ecr.us-west-2.amazonaws.com/document-service:1.12.4
+          env:
+            - name: DOCUMENT_BUCKET
+              value: demohaul-delivery-documents
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: document-service
+  namespace: prod
+spec:
+  selector: {app: document-service}
+  ports:
+    - port: 80
+      targetPort: 8080
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: billing-worker
+  namespace: prod
+spec:
+  replicas: 2
+  selector:
+    matchLabels: {app: billing-worker}
+  template:
+    metadata:
+      labels: {app: billing-worker}
+    spec:
+      containers:
+        - name: app
+          image: 111122223333.dkr.ecr.us-west-2.amazonaws.com/billing-worker:5.2.1
+          envFrom:
+            - secretRef: {name: billing-db}
+          env:
+            - name: DB_HOST
+              value: billing-db.data.internal
+            - name: DOCUMENT_URL
+              value: http://document-service.prod.svc
+---
+apiVersion: external-secrets.io/v1
+kind: ExternalSecret
+metadata:
+  name: billing-db
+  namespace: prod
+spec:
+  secretStoreRef: {kind: ClusterSecretStore, name: aws}
+  target: {name: billing-db}
+  dataFrom:
+    - extract: {key: prod/billing-db}
+---
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: edge
+  namespace: prod
+spec:
+  ingressClassName: alb
+  rules:
+    - host: dispatch.demohaul.example
+      http:
+        paths:
+          - {path: /, pathType: Prefix, backend: {service: {name: dispatch-api, port: {number: 80}}}}
+    - host: drivers.demohaul.example
+      http:
+        paths:
+          - {path: /, pathType: Prefix, backend: {service: {name: driver-gateway, port: {number: 80}}}}
+    - host: documents.demohaul.example
+      http:
+        paths:
+          - {path: /, pathType: Prefix, backend: {service: {name: document-service, port: {number: 80}}}}

@@ -1,0 +1,163 @@
+{
+  "version": 4,
+  "terraform_version": "1.17.3",
+  "serial": 41,
+  "outputs": {},
+  "lineage": "e98d5e360178a832a5ee2b64d6ed79d6",
+  "resources": [
+    {
+      "module": "module.db",
+      "mode": "managed",
+      "type": "aws_db_instance",
+      "name": "this",
+      "provider": "provider[\"registry.terraform.io/hashicorp/aws\"]",
+      "instances": [
+        {
+          "schema_version": 2,
+          "attributes": {
+            "id": "db-698F9030DF63DD6958FCD97148",
+            "identifier": "vault-prod",
+            "arn": "arn:aws:rds:us-east-1:111122223333:db:vault-prod",
+            "address": "vault-prod.c9dffa34520a.us-east-1.rds.amazonaws.com",
+            "endpoint": "vault-prod.c9dffa34520a.us-east-1.rds.amazonaws.com:5432",
+            "allocated_storage": 50,
+            "apply_immediately": false,
+            "auto_minor_version_upgrade": true,
+            "copy_tags_to_snapshot": false,
+            "db_subnet_group_name": "vault-prod",
+            "dedicated_log_volume": false,
+            "delete_automated_backups": true,
+            "deletion_protection": true,
+            "engine": "postgres",
+            "engine_version": "16",
+            "engine_version_actual": "16.4",
+            "instance_class": "db.t4g.medium",
+            "max_allocated_storage": 0,
+            "monitoring_interval": 0,
+            "multi_az": false,
+            "performance_insights_enabled": false,
+            "port": 5432,
+            "publicly_accessible": false,
+            "region": "us-east-1",
+            "skip_final_snapshot": false,
+            "storage_encrypted": true,
+            "storage_type": "gp3",
+            "username": "app",
+            "listener_endpoint": [],
+            "replicas": [],
+            "master_user_secret": [
+              {
+                "kms_key_id": "arn:aws:kms:us-east-1:111122223333:key/2415877cd988794459512baaed2395d1",
+                "secret_arn": "arn:aws:secretsmanager:us-east-1:111122223333:secret:rds!db-vault-prod",
+                "secret_status": "active"
+              }
+            ],
+            "tags_all": {},
+            "vpc_security_group_ids": [
+              "sg-0579882d4ef2a9b52"
+            ],
+            "availability_zone": "us-east-1a",
+            "backup_retention_period": 7,
+            "replicate_source_db": "",
+            "final_snapshot_identifier": "vault-prod-final",
+            "manage_master_user_password": true
+          },
+          "sensitive_attributes": [
+            [
+              {
+                "type": "get_attr",
+                "value": "password"
+              }
+            ],
+            [
+              {
+                "type": "get_attr",
+                "value": "password_wo"
+              }
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "module": "module.db",
+      "mode": "managed",
+      "type": "aws_db_subnet_group",
+      "name": "this",
+      "provider": "provider[\"registry.terraform.io/hashicorp/aws\"]",
+      "instances": [
+        {
+          "schema_version": 0,
+          "attributes": {
+            "id": "vault-prod",
+            "name": "vault-prod",
+            "arn": "arn:aws:rds:us-east-1:111122223333:subgrp:vault-prod",
+            "region": "us-east-1",
+            "description": "Subnets for vault-prod",
+            "subnet_ids": [
+              "subnet-0db110d5755c8f013",
+              "subnet-05f491c56b879c51d"
+            ],
+            "vpc_id": "vpc-0698f9030df63dd69",
+            "supported_network_types": [
+              "IPV4"
+            ],
+            "tags_all": {}
+          },
+          "sensitive_attributes": []
+        }
+      ]
+    },
+    {
+      "module": "module.db",
+      "mode": "managed",
+      "type": "aws_security_group",
+      "name": "this",
+      "provider": "provider[\"registry.terraform.io/hashicorp/aws\"]",
+      "instances": [
+        {
+          "schema_version": 1,
+          "attributes": {
+            "id": "sg-0579882d4ef2a9b52",
+            "name": "vault-prod-db",
+            "description": "Postgres clients",
+            "vpc_id": "vpc-0698f9030df63dd69",
+            "region": "us-east-1",
+            "arn": "arn:aws:ec2:us-east-1:111122223333:security-group/sg-0579882d4ef2a9b52",
+            "revoke_rules_on_delete": false,
+            "ingress": [],
+            "egress": [],
+            "tags_all": {}
+          },
+          "sensitive_attributes": []
+        }
+      ]
+    },
+    {
+      "module": "module.db",
+      "mode": "managed",
+      "type": "aws_vpc_security_group_ingress_rule",
+      "name": "clients",
+      "provider": "provider[\"registry.terraform.io/hashicorp/aws\"]",
+      "instances": [
+        {
+          "index_key": "10.0.0.0/8",
+          "schema_version": 0,
+          "attributes": {
+            "id": "sgr-0698f9030df63dd69",
+            "security_group_id": "sg-0579882d4ef2a9b52",
+            "cidr_ipv4": "10.0.0.0/8",
+            "ip_protocol": "tcp",
+            "from_port": 5432,
+            "to_port": 5432,
+            "region": "us-east-1",
+            "tags_all": {},
+            "arn": "arn:aws:ec2:us-east-1:111122223333:security-group-rule/sgr-0698f9030df63dd69",
+            "security_group_rule_id": "sgr-0698f9030df63dd69"
+          },
+          "sensitive_attributes": []
+        }
+      ]
+    }
+  ]
+}

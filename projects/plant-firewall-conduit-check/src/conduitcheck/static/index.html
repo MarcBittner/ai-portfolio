@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Firewall change check: IT to OT conduits</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<header>
+  <div>
+    <h1>Does this FortiGate change open a path from IT into the fueling cell?</h1>
+    <p>For the engineer who owns the plant's IT/OT boundary. It tests a FortiOS policy change against the approved
+      zones and conduits (IEC 62443) before anyone pushes it. The plant is invented.</p>
+  </div>
+  <button id="reset" class="quiet">Reset sample data</button>
+</header>
+<ol id="zones" class="zones" aria-label="Zones by Purdue level"></ol>
+<main>
+  <section class="panel">
+    <h2 id="ticket-title">Change ticket</h2>
+    <p id="ticket-asks"></p>
+    <div class="row">
+      <button id="check" class="primary">Check change</button>
+      <button data-draft="below_deny">Quick fix: move below the deny</button>
+      <button data-draft="jump_host">Fix through the jump host</button>
+      <button data-draft="requested" class="quiet">Back to the request</button>
+    </div>
+    <p class="hint">The last three replace the text below and check it.</p>
+    <label for="change">Proposed change (FortiOS CLI, you can edit it)</label>
+    <textarea id="change" spellcheck="false" autocapitalize="off" autocomplete="off" rows="12" placeholder="Paste a FortiOS policy change here"></textarea>
+  </section>
+  <section class="panel" id="result" aria-live="polite">
+    <div id="verdict" class="verdict idle"><strong>Loading the sample firewall</strong></div>
+    <div id="details"></div>
+    <div id="apply-box" hidden>
+      <button id="apply" class="primary">Apply to sample firewall</button>
+    </div>
+    <div id="applied"></div>
+  </section>
+  <section class="panel wide">
+    <h2 id="matrix-title">Zone to zone, running config</h2>
+    <p class="hint">Rows are where traffic starts, columns are where it goes. "conduit" means open, and only inside an approved conduit.</p>
+    <div class="scroll"><table id="matrix"></table></div>
+  </section>
+  <section class="panel wide">
+    <h2>Running policies</h2>
+    <p class="hint">Read from the top. The first policy that matches decides. What matches none is denied.</p>
+    <div class="scroll"><table id="policies" class="data"></table></div>
+  </section>
+  <section class="panel">
+    <h2>Policy lookup</h2>
+    <p class="hint">Which policy decides one packet: running policies plus the proposed change above.</p>
+    <form id="lookup" class="row" novalidate>
+      <label>Source IP <input name="src" value="10.10.50.23" size="13" maxlength="40" inputmode="decimal"></label>
+      <label>Destination IP <input name="dst" value="10.20.0.40" size="13" maxlength="40" inputmode="decimal"></label>
+      <label>Protocol <select name="proto"><option>tcp</option><option>udp</option><option value="icmp">ping</option></select></label>
+      <label>Port <input name="port" type="number" value="502" min="0" max="65535"></label>
+      <button>Look up</button>
+    </form>
+    <p id="lookup-result" aria-live="polite"></p>
+    <h2>Approved conduits</h2>
+    <div class="scroll"><table id="conduits" class="data wrap"></table></div>
+  </section>
+  <section class="panel">
+    <h2>Addresses, services and groups</h2>
+    <div class="scroll"><table id="objects" class="data wrap"></table></div>
+  </section>
+</main>
+<p class="foot">Invented plant, addresses and ticket. Nothing here touches a real firewall. Your sample firewall is your own: other visitors do not see it.</p>
+<script src="/static/app.js"></script>
+</body>
+</html>

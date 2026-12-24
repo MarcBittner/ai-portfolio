@@ -192,3 +192,15 @@ func TestNoFalseReady(t *testing.T) {
 		})
 	}
 }
+
+func TestAWarningDoesNotHideMissingData(t *testing.T) {
+	s := healthy()
+	s.Slowlog = []snapshot.SlowEntry{{At: now.Add(-time.Minute), Command: "SMEMBERS", Micros: 20000}}
+	if got := Review(Input{Snap: s, Peak: 1.5}).Overall; got != WithRisks {
+		t.Fatalf("one warning: %s", got)
+	}
+	in := Input{Snap: s, Peak: 1.5, Metrics: hour("EngineCPUUtilization", 97, 97, "prod-0001-001")}
+	if got := Review(in).Overall; got != NotProven {
+		t.Fatalf("one warning and metrics of another cluster: %s", got)
+	}
+}

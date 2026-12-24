@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PHI guardrail tuning desk</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M8 1l6 2v5c0 4-3 6-6 7-3-1-6-3-6-7V3z' fill='%230f5c5c'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <div>
+    <h1>PHI guardrail tuning desk</h1>
+    <p>For the engineer who tunes an Amazon Bedrock guardrail in front of hospital AI assistants</p>
+  </div>
+  <div class="row">
+    <button id="own">Use my own files</button>
+    <button id="reset">Reset sample data</button>
+  </div>
+</header>
+<main>
+  <section id="lead" aria-live="polite"><p class="big">Loading the sample…</p></section>
+  <div id="error" class="error" role="alert" hidden></div>
+  <div class="row actions">
+    <button id="plan" class="primary" disabled>Find the smallest safe change</button>
+    <button id="testrun" disabled>Add the test-account run</button>
+    <button id="undo" disabled>Undo all changes</button>
+    <label class="gain">A further guardrail must free at least
+      <input id="gain" type="number" min="1" max="100" value="3"> more requests</label>
+  </div>
+  <div id="news" class="news" role="status" hidden></div>
+  <div class="cols">
+    <div id="guardrails"></div>
+    <aside id="verdict" aria-live="polite"></aside>
+  </div>
+  <section id="why" hidden></section>
+  <section id="change" hidden></section>
+  <section id="requests"></section>
+</main>
+<a id="bar" href="#verdict" hidden></a>
+<dialog id="files">
+  <form method="dialog">
+    <h2>Use my own files</h2>
+    <p>Use de-identified text. The files are sent to this server to be calculated and are not stored.</p>
+    <label>Terraform with an <code>aws_bedrock_guardrail</code>
+      <input type="file" data-for="f-terraform" accept=".tf,.txt"><textarea id="f-terraform" spellcheck="false"></textarea></label>
+    <label>Security floor (YAML, may be empty)
+      <input type="file" data-for="f-floor" accept=".yaml,.yml,.txt"><textarea id="f-floor" spellcheck="false"></textarea></label>
+    <label>Traces: ApplyGuardrail or Converse records, one JSON object per line, with <code>requestId</code>,
+      <code>route</code>, <code>text</code>, <code>label</code> (serve or stop) and <code>sensitive</code>
+      <input type="file" data-for="f-traces" accept=".json,.jsonl,.txt"><textarea id="f-traces" spellcheck="false"></textarea></label>
+    <div id="f-error" class="error" role="alert" hidden></div>
+    <div class="row"><button id="f-go" class="primary" type="button">Replay these files</button><button value="cancel">Cancel</button></div>
+  </form>
+</dialog>
+<script type="module" src="app.js"></script>
+</body>
+</html>

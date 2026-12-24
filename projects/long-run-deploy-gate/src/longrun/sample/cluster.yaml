@@ -1,0 +1,78 @@
+# What the gate must know that no jobspec says. Times are shop time.
+now: 2026-03-12 16:10
+
+policy:
+  max_lost_work: 1h      # simulation time you accept running again
+
+timing:
+  start_up: 6m           # until a new worker is healthy and solving again
+  prepare: 20m           # change the client config and restart the Nomad agents
+
+# max_kill_timeout is in each node's Nomad client config. Left out, Nomad uses 30s.
+# cleared: this node may hold export-controlled geometry.
+nodes:
+  - {name: shop-gpu-01, datacenter: shop, cleared: true, cpu: 64000, memory: 256000, gpus: 4, meta: {cleared: "yes", site: floor}}
+  - {name: shop-gpu-02, datacenter: shop, cleared: true, cpu: 64000, memory: 256000, gpus: 4, meta: {cleared: "yes", site: floor}}
+  - {name: shop-gpu-03, datacenter: shop, cleared: true, cpu: 48000, memory: 256000, gpus: 2, meta: {cleared: "yes", site: floor}}
+  - {name: cloud-gpu-a, datacenter: cloud, cleared: false, cpu: 96000, memory: 384000, gpus: 4, meta: {cleared: "no", site: cloud}}
+  - {name: cloud-gpu-b, datacenter: cloud, cleared: false, cpu: 96000, memory: 384000, gpus: 4, meta: {cleared: "no", site: cloud}}
+
+# Other work already on the nodes.
+others:
+  - {name: mesh-api, node: shop-gpu-01, cpu: 8000, memory: 32000, gpus: 0}
+  - {name: surrogate-training, node: cloud-gpu-b, cpu: 32000, memory: 128000, gpus: 4}
+
+# One entry for each allocation of the job that is running now.
+runs:
+  - index: 0
+    part: Door trim core
+    node: shop-gpu-01
+    started: 2026-03-12 06:40
+    ends: 2026-03-12 19:25
+    checkpoint_every: 4h
+    save_takes: 3m40s
+    saves_on: SIGTERM
+    needed_by: 2026-03-12 21:30
+    machine: Mill 2
+  - index: 1
+    part: Battery tray cavity
+    node: shop-gpu-01
+    started: 2026-03-11 23:50
+    ends: 2026-03-12 17:50
+    checkpoint_every: none
+    save_takes: 3m10s
+    saves_on: SIGTERM
+    needed_by: 2026-03-12 20:00
+    machine: EDM 1
+  - index: 2
+    part: Bracket insert
+    controlled: true
+    node: shop-gpu-02
+    started: 2026-03-12 13:10
+    ends: 2026-03-12 22:40
+    checkpoint_every: 4h
+    save_takes: 2m20s
+    saves_on: SIGTERM
+    needed_by: 2026-03-13 06:00
+    machine: Mill 4
+  - index: 3
+    part: Housing lid core
+    node: shop-gpu-02
+    started: 2026-03-12 15:55
+    ends: 2026-03-12 20:20
+    checkpoint_every: 4h
+    save_takes: 1m50s
+    saves_on: SIGTERM
+    needed_by: 2026-03-13 07:00
+    machine: Mill 2
+  - index: 4
+    part: Actuator body die
+    controlled: true
+    node: shop-gpu-03
+    started: 2026-03-12 09:00
+    ends: 2026-03-13 02:30
+    checkpoint_every: 4h
+    save_takes: 4m30s
+    saves_on: SIGTERM
+    needed_by: 2026-03-13 04:00
+    machine: Mill 5

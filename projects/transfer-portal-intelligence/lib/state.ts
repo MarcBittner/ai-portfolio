@@ -28,14 +28,20 @@ export async function ensureVisitor(vid: string): Promise<{ day: number }> {
 
 let lastEvict = 0;
 
+// Checks and crawlers keep no cookie, so each of their requests is a new visitor that never returns. They go first.
+export function surplus(all: { id: string; created_at: number; seen_at: number }[], cap = SESSION_CAP): string[] {
+  const back = (v: { created_at: number; seen_at: number }) => Number(v.seen_at > v.created_at);
+  return [...all].sort((a, b) => back(b) - back(a) || b.seen_at - a.seen_at).slice(cap).map((v) => v.id);
+}
+
 export async function evict(force = false) {
   const now = Date.now();
   if (!force && now - lastEvict < 60000) return;
   lastEvict = now;
   const a = admin();
   const stale = await a.from("visitors").select("id").lt("seen_at", now - SESSION_TTL_MS).limit(500);
-  const over = await a.from("visitors").select("id").order("seen_at", { ascending: false }).range(SESSION_CAP, SESSION_CAP + 499);
-  const ids = new Set([...(stale.data ?? []), ...(over.data ?? [])].map((x: { id: string }) => x.id));
+  const all = await a.from("visitors").select("id, created_at, seen_at");
+  const ids = new Set([...(stale.data ?? []).map((x: { id: string }) => x.id), ...surplus(all.data ?? [])]);
   for (const id of ids) {
     await a.auth.admin.deleteUser(id);
     touched.delete(id);

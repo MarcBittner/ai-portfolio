@@ -1,0 +1,115 @@
+
+// What follows is the same in every generated test.
+
+type want map[string]any
+
+type request struct {
+	method, path string
+	headers      map[string]string
+	body         []byte
+}
+
+type answer struct {
+	status int
+	etag   string
+	body   any
+}
+
+func (r request) send(t *testing.T) answer {
+	req, err := http.NewRequest(r.method, strings.TrimSuffix(os.Getenv("CPA_TARGET"), "/")+r.path, bytes.NewReader(r.body))
+	if err != nil {
+		t.Error(err)
+		return answer{}
+	}
+	for k, v := range r.headers {
+		req.Header.Set(k, v)
+	}
+	resp, err := http.DefaultClient.Do(req)
+	if err != nil {
+		t.Error(err)
+		return answer{}
+	}
+	defer resp.Body.Close()
+	a := answer{status: resp.StatusCode, etag: resp.Header.Get("ETag")}
+	_ = json.NewDecoder(resp.Body).Decode(&a.body)
+	return a
+}
+
+func (a answer) must(t *testing.T, step, status int) {
+	t.Helper()
+	if a.status != status {
+		t.Fatalf("step %d answered %d, not %d: the test no longer reaches the rule and must be updated", step, a.status, status)
+	}
+}
+
+func pick(v any, path string) any {
+	for _, part := range strings.Split(path, ".") {
+		switch x := v.(type) {
+		case map[string]any:
+			v = x[part]
+		case []any:
+			i, err := strconv.Atoi(part)
+			if err != nil || i >= len(x) {
+				return nil
+			}
+			v = x[i]
+		default:
+			return nil
+		}
+	}
+	return v
+}
+
+func (a answer) get(path string) string {
+	if v := pick(a.body, path); v != nil {
+		return fmt.Sprint(v)
+	}
+	return ""
+}
+
+func (a answer) list(path string) (out []map[string]any) {
+	items, _ := pick(a.body, path).([]any)
+	for _, x := range items {
+		if m, ok := x.(map[string]any); ok {
+			out = append(out, m)
+		}
+	}
+	return out
+}
+
+func holds(v any, w want) bool {
+	for path, x := range w {
+		if fmt.Sprint(pick(v, path)) != fmt.Sprint(x) {
+			return false
+		}
+	}
+	return v != nil
+}
+
+func js(v any) []byte {
+	raw, _ := json.Marshal(v)
+	return raw
+}
+
+func sign(secret, stamp string, body []byte) string {
+	mac := hmac.New(sha256.New, []byte(secret))
+	mac.Write(append([]byte(stamp+"."), body...))
+	return hex.EncodeToString(mac.Sum(nil))
+}
+
+func now() string { return strconv.FormatInt(time.Now().UnixMilli(), 10) }
+
+func together(calls ...func()) {
+	var wg sync.WaitGroup
+	start := make(chan struct{})
+	for _, call := range calls {
+		wg.Add(1)
+		go func() {
+			defer wg.Done()
+			<-start
+			call()
+		}()
+	}
+	close(start)
+	wg.Wait()
+}

@@ -1,0 +1,73 @@
+"""An invented cloud engineering department in a regulated business, on a Monday in January."""
+
+Q, L = "qualified", "learning"
+
+
+def _task(tid, title, discipline, hours, *after):
+    return {"id": tid, "title": title, "discipline": discipline, "hours": hours, "after": list(after)}
+
+
+SAMPLE = {
+    "start": "2027-01-11",
+    "holidays": ["2027-01-18", "2027-02-15"],
+    "freezes": [{"start": "2027-02-01", "end": "2027-02-02", "reason": "month-end close"},
+                {"start": "2027-03-01", "end": "2027-03-02", "reason": "month-end close"}],
+    "people": [
+        {"id": "nadia", "name": "Nadia", "role": "Identity lead", "focus": 5,
+         "skills": {"Identity": Q, "Workplace": Q}},
+        {"id": "tomas", "name": "Tomas", "role": "Security engineer", "focus": 6,
+         "skills": {"Security": Q, "Identity": Q}, "oncall": ["2027-01-18"]},
+        {"id": "ines", "name": "Ines", "role": "Cloud infrastructure lead", "focus": 4,
+         "skills": {"Infrastructure": Q, "Security": Q}},
+        {"id": "kofi", "name": "Kofi", "role": "Infrastructure engineer", "focus": 6,
+         "skills": {"Infrastructure": Q, "Identity": L}, "oncall": ["2027-01-11"]},
+        {"id": "priya", "name": "Priya", "role": "Data platform lead", "focus": 5,
+         "skills": {"Data": Q, "Applications": L}},
+        {"id": "marek", "name": "Marek", "role": "Data engineer", "focus": 6,
+         "skills": {"Data": Q, "Infrastructure": L}, "oncall": ["2027-02-01"]},
+        {"id": "june", "name": "June", "role": "Application engineer", "focus": 6,
+         "skills": {"Applications": Q, "Data": L}, "oncall": ["2027-01-25"]},
+        {"id": "sol", "name": "Sol", "role": "Application lead", "focus": 4,
+         "skills": {"Applications": Q, "Infrastructure": L}},
+        {"id": "ana", "name": "Ana", "role": "Workplace engineer", "focus": 6,
+         "skills": {"Workplace": Q, "Identity": L}},
+    ],
+    "items": [
+        {"id": "ask-1", "title": "Phishing-resistant sign-in for all staff", "state": "asked", "fixed": True,
+         "due": "2027-02-05", "asked_by": "Risk and Compliance",
+         "why": "The cyber cover renewal asks for it in writing by 5 February.",
+         "tasks": [_task("ask-1-1", "Okta sign-on policies and passkey enrolment", "Identity", 40),
+                   _task("ask-1-2", "Laptop and phone rollout in Microsoft 365", "Workplace", 24, "ask-1-1"),
+                   _task("ask-1-3", "Sign-in alerts and break-glass test", "Security", 10)]},
+        {"id": "4110", "title": "Statistical data call to state regulators", "fixed": True, "due": "2027-01-29",
+         "asked_by": "Regulatory Reporting", "why": "Filing date set by the regulators.",
+         "tasks": [_task("4111", "Databricks jobs for the new record layout", "Data", 60),
+                   _task("4112", "Transfer accounts for each state portal", "Identity", 30),
+                   _task("4113", "Encrypted transfer and key rotation", "Security", 20, "4112")]},
+        {"id": "4120", "title": "Member portal release with single sign-on", "due": "2027-02-12",
+         "asked_by": "Member Services", "why": "Promised to member companies in the winter newsletter.",
+         "tasks": [_task("4121", "Portal account and entitlement screens", "Applications", 70),
+                   _task("4122", "Okta federation for member companies", "Identity", 36),
+                   _task("4123", "Blue-green release in GitHub Actions", "Infrastructure", 16, "4121")]},
+        {"id": "4130", "title": "Databricks runtime upgrade", "fixed": True, "due": "2027-02-12",
+         "asked_by": "Data Platform", "why": "The running version loses vendor support.",
+         "tasks": [_task("4131", "Move jobs and libraries to the new runtime", "Data", 56),
+                   _task("4132", "CloudFormation for clusters and roles", "Infrastructure", 24)]},
+        {"id": "4140", "title": "Single admin role model for AWS accounts", "due": "2027-02-19",
+         "asked_by": "Internal Audit", "why": "Audit finding with an agreed date.",
+         "tasks": [_task("4141", "Role design and Okta group mapping", "Identity", 28),
+                   _task("4142", "Roll out with CloudFormation StackSets", "Infrastructure", 40, "4141")]},
+        {"id": "4150", "title": "Secret scanning and push protection on all repositories", "due": "2027-02-26",
+         "asked_by": "Engineering", "why": "Own standard for source control.",
+         "tasks": [_task("4151", "Enable, triage and rotate what is found", "Security", 36),
+                   _task("4152", "Fix the build pipelines that break", "Applications", 24, "4151")]},
+        {"id": "4160", "title": "MongoDB restore test for the policy forms library", "fixed": True, "due": "2027-02-26",
+         "asked_by": "Internal Audit", "why": "Yearly recovery evidence.",
+         "tasks": [_task("4161", "Restore into an empty account and compare", "Data", 20),
+                   _task("4162", "Runbook and alarms", "Infrastructure", 12, "4161")]},
+        {"id": "4170", "title": "CrowdStrike sensor on every laptop", "due": "2027-02-19",
+         "asked_by": "IT Leadership", "why": "Coverage is at 91 percent.",
+         "tasks": [_task("4171", "Find and enrol the missing machines", "Workplace", 30),
+                   _task("4172", "Alert routing and exclusions", "Security", 12, "4171")]},
+    ],
+}

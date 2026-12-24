@@ -71,8 +71,37 @@ def test_model_report_is_used_only_when_its_numbers_match(client):
     assert good["source"] == "model"
     bad = ai.report(d, chat=lambda *_: ("The station was down 90 minutes.", "model"))
     assert bad["source"] == "Standard report (no model)" and "90" in bad["checked"]
-    assert ai.problem(bad["text"], ai.facts(d), 0) == ""
+    assert ai.problem(bad["text"], d) == ""
     assert "repair" in ai.report(d, chat=lambda *_: ("We fixed the camera.", "model"))["checked"]
+
+
+def test_number_words_and_swapped_figures_are_refused(client):
+    d = client.get("/api/stores/mill").json()
+    s = d["store"]
+    b, f, late, stop = s["baskets"], s["forecast"], s["late"], s["fault_minutes"]
+    jam, other = d["faults"][0], max(x["minutes"] for x in d["faults"]) + 1
+    for text in (
+        "The station stopped for ninety minutes and cooked two hundred baskets.",
+        "The station was stopped for half an hour.",
+        f"The station cooked {f} baskets against {b} forecast.",
+        f"The station cooked {late} baskets, {b} lifted late.",
+        f"Uptime was {stop} percent.",
+        f"Faults stopped the station for {b} minutes.",
+        f"The {jam['label'].lower()} lasted {other} minutes.",
+        f"The station cooked {b}. It was {stop}.",
+    ):
+        out = ai.report(d, chat=lambda *_, t=text: (t + " No signal is noted.", "model"))
+        assert out["source"] != "model", text
+    good = (f"The station cooked {b} baskets against a forecast of {f}, with {late} lifted late. "
+            f"Faults stopped it for forty-seven minutes. Uptime was {s['uptime']} percent. "
+            f"The {jam['label'].lower()} from {jam['from']} lasted {jam['minutes']} minutes. No signal is noted.")
+    assert ai.problem(good, d) == ""
+    for text in (f"{b} out of {f} baskets were cooked.", f"Staff cooked {b} of a forecast {f} baskets."):
+        assert ai.problem(text + " No signal is noted.", d) == "", text
+    assert ai.problem(f"{f} out of {b} baskets were cooked. No signal is noted.", d)
+    for store in ("mill", "airport"):
+        d = client.get(f"/api/stores/{store}").json()
+        assert ai.problem(ai.template(d), d) == ""
 
 
 def test_report_must_mention_silence(client):

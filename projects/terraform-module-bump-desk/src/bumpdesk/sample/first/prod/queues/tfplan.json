@@ -1,0 +1,498 @@
+{
+ "format_version": "1.2",
+ "terraform_version": "1.9.8",
+ "variables": {
+  "kms_key_arn": {
+   "value": "arn:aws:kms:us-east-1:000000000000:key/mock-queues"
+  },
+  "prefix": {
+   "value": "exchange"
+  },
+  "queues": {
+   "value": [
+    "inbound",
+    "outbound"
+   ]
+  }
+ },
+ "resource_changes": [
+  {
+   "address": "aws_sqs_queue.dead_letter[\"inbound\"]",
+   "mode": "managed",
+   "type": "aws_sqs_queue",
+   "name": "dead_letter",
+   "index": "inbound",
+   "provider_name": "registry.terraform.io/hashicorp/aws",
+   "change": {
+    "actions": [
+     "create"
+    ],
+    "before": null,
+    "after": {
+     "content_based_deduplication": false,
+     "delay_seconds": 0,
+     "fifo_queue": false,
+     "kms_master_key_id": "arn:aws:kms:us-east-1:000000000000:key/mock-queues",
+     "max_message_size": 262144,
+     "message_retention_seconds": 1209600,
+     "name": "exchange-inbound-dlq",
+     "receive_wait_time_seconds": 0,
+     "tags": null,
+     "visibility_timeout_seconds": 30
+    },
+    "after_unknown": {
+     "arn": true,
+     "deduplication_scope": true,
+     "fifo_throughput_limit": true,
+     "id": true,
+     "kms_data_key_reuse_period_seconds": true,
+     "name_prefix": true,
+     "policy": true,
+     "redrive_allow_policy": true,
+     "redrive_policy": true,
+     "sqs_managed_sse_enabled": true,
+     "tags_all": true,
+     "url": true
+    },
+    "before_sensitive": false,
+    "after_sensitive": {
+     "tags_all": {}
+    }
+   }
+  },
+  {
+   "address": "aws_sqs_queue.dead_letter[\"outbound\"]",
+   "mode": "managed",
+   "type": "aws_sqs_queue",
+   "name": "dead_letter",
+   "index": "outbound",
+   "provider_name": "registry.terraform.io/hashicorp/aws",
+   "change": {
+    "actions": [
+     "create"
+    ],
+    "before": null,
+    "after": {
+     "content_based_deduplication": false,
+     "delay_seconds": 0,
+     "fifo_queue": false,
+     "kms_master_key_id": "arn:aws:kms:us-east-1:000000000000:key/mock-queues",
+     "max_message_size": 262144,
+     "message_retention_seconds": 1209600,
+     "name": "exchange-outbound-dlq",
+     "receive_wait_time_seconds": 0,
+     "tags": null,
+     "visibility_timeout_seconds": 30
+    },
+    "after_unknown": {
+     "arn": true,
+     "deduplication_scope": true,
+     "fifo_throughput_limit": true,
+     "id": true,
+     "kms_data_key_reuse_period_seconds": true,
+     "name_prefix": true,
+     "policy": true,
+     "redrive_allow_policy": true,
+     "redrive_policy": true,
+     "sqs_managed_sse_enabled": true,
+     "tags_all": true,
+     "url": true
+    },
+    "before_sensitive": false,
+    "after_sensitive": {
+     "tags_all": {}
+    }
+   }
+  },
+  {
+   "address": "aws_sqs_queue.inbound",
+   "mode": "managed",
+   "type": "aws_sqs_queue",
+   "name": "inbound",
+   "provider_name": "registry.terraform.io/hashicorp/aws",
+   "change": {
+    "actions": [
+     "delete"
+    ],
+    "before": {
+     "arn": "arn:aws:sqs:us-east-1:123456789012:exchange-inbound",
+     "content_based_deduplication": false,
+     "deduplication_scope": "",
+     "delay_seconds": 0,
+     "fifo_queue": false,
+     "fifo_throughput_limit": "",
+     "id": "https://sqs.us-east-1.amazonaws.com/123456789012/exchange-inbound",
+     "kms_data_key_reuse_period_seconds": 300,
+     "kms_master_key_id": "arn:aws:kms:us-east-1:123456789012:key/b8e4b305-5b42-45c2-b14d-bcffe37a0d3c",
+     "max_message_size": 262144,
+     "message_retention_seconds": 345600,
+     "name": "exchange-inbound",
+     "name_prefix": "",
+     "policy": "",
+     "receive_wait_time_seconds": 0,
+     "redrive_allow_policy": "",
+     "redrive_policy": "{\"deadLetterTargetArn\": \"arn:aws:sqs:us-east-1:123456789012:exchange-inbound-dlq\", \"maxReceiveCount\": 5}",
+     "sqs_managed_sse_enabled": true,
+     "tags": null,
+     "tags_all": {},
+     "url": "https://sqs.us-east-1.amazonaws.com/123456789012/exchange-inbound",
+     "visibility_timeout_seconds": 30
+    },
+    "after": null,
+    "after_unknown": {},
+    "before_sensitive": {
+     "tags_all": {}
+    },
+    "after_sensitive": false
+   },
+   "action_reason": "delete_because_no_resource_config"
+  },
+  {
+   "address": "aws_sqs_queue.inbound_dlq",
+   "mode": "managed",
+   "type": "aws_sqs_queue",
+   "name": "inbound_dlq",
+   "provider_name": "registry.terraform.io/hashicorp/aws",
+   "change": {
+    "actions": [
+     "delete"
+    ],
+    "before": {
+     "arn": "arn:aws:sqs:us-east-1:123456789012:exchange-inbound-dlq",
+     "content_based_deduplication": false,
+     "deduplication_scope": "",
+     "delay_seconds": 0,
+     "fifo_queue": false,
+     "fifo_throughput_limit": "",
+     "id": "https://sqs.us-east-1.amazonaws.com/123456789012/exchange-inbound-dlq",
+     "kms_data_key_reuse_period_seconds": 300,
+     "kms_master_key_id": "arn:aws:kms:us-east-1:123456789012:key/b8e4b305-5b42-45c2-b14d-bcffe37a0d3c",
+     "max_message_size": 262144,
+     "message_retention_seconds": 345600,
+     "name": "exchange-inbound-dlq",
+     "name_prefix": "",
+     "policy": "",
+     "receive_wait_time_seconds": 0,
+     "redrive_allow_policy": "",
+     "redrive_policy": "",
+     "sqs_managed_sse_enabled": true,
+     "tags": null,
+     "tags_all": {},
+     "url": "https://sqs.us-east-1.amazonaws.com/123456789012/exchange-inbound-dlq",
+     "visibility_timeout_seconds": 30
+    },
+    "after": null,
+    "after_unknown": {},
+    "before_sensitive": {
+     "tags_all": {}
+    },
+    "after_sensitive": false
+   },
+   "action_reason": "delete_because_no_resource_config"
+  },
+  {
+   "address": "aws_sqs_queue.outbound",
+   "mode": "managed",
+   "type": "aws_sqs_queue",
+   "name": "outbound",
+   "provider_name": "registry.terraform.io/hashicorp/aws",
+   "change": {
+    "actions": [
+     "delete"
+    ],
+    "before": {
+     "arn": "arn:aws:sqs:us-east-1:123456789012:exchange-outbound",
+     "content_based_deduplication": false,
+     "deduplication_scope": "",
+     "delay_seconds": 0,
+     "fifo_queue": false,
+     "fifo_throughput_limit": "",
+     "id": "https://sqs.us-east-1.amazonaws.com/123456789012/exchange-outbound",
+     "kms_data_key_reuse_period_seconds": 300,
+     "kms_master_key_id": "arn:aws:kms:us-east-1:123456789012:key/b8e4b305-5b42-45c2-b14d-bcffe37a0d3c",
+     "max_message_size": 262144,
+     "message_retention_seconds": 345600,
+     "name": "exchange-outbound",
+     "name_prefix": "",
+     "policy": "",
+     "receive_wait_time_seconds": 0,
+     "redrive_allow_policy": "",
+     "redrive_policy": "{\"deadLetterTargetArn\": \"arn:aws:sqs:us-east-1:123456789012:exchange-outbound-dlq\", \"maxReceiveCount\": 5}",
+     "sqs_managed_sse_enabled": true,
+     "tags": null,
+     "tags_all": {},
+     "url": "https://sqs.us-east-1.amazonaws.com/123456789012/exchange-outbound",
+     "visibility_timeout_seconds": 30
+    },
+    "after": null,
+    "after_unknown": {},
+    "before_sensitive": {
+     "tags_all": {}
+    },
+    "after_sensitive": false
+   },
+   "action_reason": "delete_because_no_resource_config"
+  },
+  {
+   "address": "aws_sqs_queue.outbound_dlq",
+   "mode": "managed",
+   "type": "aws_sqs_queue",
+   "name": "outbound_dlq",
+   "provider_name": "registry.terraform.io/hashicorp/aws",
+   "change": {
+    "actions": [
+     "delete"
+    ],
+    "before": {
+     "arn": "arn:aws:sqs:us-east-1:123456789012:exchange-outbound-dlq",
+     "content_based_deduplication": false,
+     "deduplication_scope": "",
+     "delay_seconds": 0,
+     "fifo_queue": false,
+     "fifo_throughput_limit": "",
+     "id": "https://sqs.us-east-1.amazonaws.com/123456789012/exchange-outbound-dlq",
+     "kms_data_key_reuse_period_seconds": 300,
+     "kms_master_key_id": "arn:aws:kms:us-east-1:123456789012:key/b8e4b305-5b42-45c2-b14d-bcffe37a0d3c",
+     "max_message_size": 262144,
+     "message_retention_seconds": 345600,
+     "name": "exchange-outbound-dlq",
+     "name_prefix": "",
+     "policy": "",
+     "receive_wait_time_seconds": 0,
+     "redrive_allow_policy": "",
+     "redrive_policy": "",
+     "sqs_managed_sse_enabled": true,
+     "tags": null,
+     "tags_all": {},
+     "url": "https://sqs.us-east-1.amazonaws.com/123456789012/exchange-outbound-dlq",
+     "visibility_timeout_seconds": 30
+    },
+    "after": null,
+    "after_unknown": {},
+    "before_sensitive": {
+     "tags_all": {}
+    },
+    "after_sensitive": false
+   },
+   "action_reason": "delete_because_no_resource_config"
+  },
+  {
+   "address": "aws_sqs_queue.this[\"inbound\"]",
+   "mode": "managed",
+   "type": "aws_sqs_queue",
+   "name": "this",
+   "index": "inbound",
+   "provider_name": "registry.terraform.io/hashicorp/aws",
+   "change": {
+    "actions": [
+     "create"
+    ],
+    "before": null,
+    "after": {
+     "content_based_deduplication": false,
+     "delay_seconds": 0,
+     "fifo_queue": false,
+     "kms_master_key_id": "arn:aws:kms:us-east-1:000000000000:key/mock-queues",
+     "max_message_size": 262144,
+     "message_retention_seconds": 345600,
+     "name": "exchange-inbound",
+     "receive_wait_time_seconds": 0,
+     "tags": null,
+     "visibility_timeout_seconds": 30
+    },
+    "after_unknown": {
+     "arn": true,
+     "deduplication_scope": true,
+     "fifo_throughput_limit": true,
+     "id": true,
+     "kms_data_key_reuse_period_seconds": true,
+     "name_prefix": true,
+     "policy": true,
+     "redrive_allow_policy": true,
+     "redrive_policy": true,
+     "sqs_managed_sse_enabled": true,
+     "tags_all": true,
+     "url": true
+    },
+    "before_sensitive": false,
+    "after_sensitive": {
+     "tags_all": {}
+    }
+   }
+  },
+  {
+   "address": "aws_sqs_queue.this[\"outbound\"]",
+   "mode": "managed",
+   "type": "aws_sqs_queue",
+   "name": "this",
+   "index": "outbound",
+   "provider_name": "registry.terraform.io/hashicorp/aws",
+   "change": {
+    "actions": [
+     "create"
+    ],
+    "before": null,
+    "after": {
+     "content_based_deduplication": false,
+     "delay_seconds": 0,
+     "fifo_queue": false,
+     "kms_master_key_id": "arn:aws:kms:us-east-1:000000000000:key/mock-queues",
+     "max_message_size": 262144,
+     "message_retention_seconds": 345600,
+     "name": "exchange-outbound",
+     "receive_wait_time_seconds": 0,
+     "tags": null,
+     "visibility_timeout_seconds": 30
+    },
+    "after_unknown": {
+     "arn": true,
+     "deduplication_scope": true,
+     "fifo_throughput_limit": true,
+     "id": true,
+     "kms_data_key_reuse_period_seconds": true,
+     "name_prefix": true,
+     "policy": true,
+     "redrive_allow_policy": true,
+     "redrive_policy": true,
+     "sqs_managed_sse_enabled": true,
+     "tags_all": true,
+     "url": true
+    },
+    "before_sensitive": false,
+    "after_sensitive": {
+     "tags_all": {}
+    }
+   }
+  }
+ ],
+ "output_changes": {
+  "inbound_queue_url": {
+   "actions": [
+    "delete"
+   ],
+   "before": "https://sqs.us-east-1.amazonaws.com/123456789012/exchange-inbound",
+   "after": null,
+   "after_unknown": false,
+   "before_sensitive": false,
+   "after_sensitive": false
+  },
+  "outbound_queue_url": {
+   "actions": [
+    "delete"
+   ],
+   "before": "https://sqs.us-east-1.amazonaws.com/123456789012/exchange-outbound",
+   "after": null,
+   "after_unknown": false,
+   "before_sensitive": false,
+   "after_sensitive": false
+  },
+  "queue_urls": {
+   "actions": [
+    "create"
+   ],
+   "before": null,
+   "after": {},
+   "after_unknown": {
+    "inbound": true,
+    "outbound": true
+   },
+   "before_sensitive": false,
+   "after_sensitive": false
+  }
+ },
+ "configuration": {
+  "provider_config": {
+   "aws": {
+    "name": "aws",
+    "full_name": "registry.terraform.io/hashicorp/aws",
+    "version_constraint": "5.70.0",
+    "expressions": {
+     "region": {
+      "constant_value": "us-east-1"
+     }
+    }
+   }
+  },
+  "root_module": {
+   "outputs": {
+    "queue_urls": {
+     "expression": {
+      "references": [
+       "aws_sqs_queue.this"
+      ]
+     }
+    }
+   },
+   "resources": [
+    {
+     "address": "aws_sqs_queue.dead_letter",
+     "mode": "managed",
+     "type": "aws_sqs_queue",
+     "name": "dead_letter",
+     "provider_config_key": "aws",
+     "expressions": {
+      "kms_master_key_id": {
+       "references": [
+        "var.kms_key_arn"
+       ]
+      },
+      "message_retention_seconds": {
+       "constant_value": 1209600
+      },
+      "name": {
+       "references": [
+        "var.prefix",
+        "each.key"
+       ]
+      }
+     },
+     "schema_version": 0,
+     "for_each_expression": {
+      "references": [
+       "var.queues"
+      ]
+     }
+    },
+    {
+     "address": "aws_sqs_queue.this",
+     "mode": "managed",
+     "type": "aws_sqs_queue",
+     "name": "this",
+     "provider_config_key": "aws",
+     "expressions": {
+      "kms_master_key_id": {
+       "references": [
+        "var.kms_key_arn"
+       ]
+      },
+      "name": {
+       "references": [
+        "var.prefix",
+        "each.key"
+       ]
+      },
+      "redrive_policy": {
+       "references": [
+        "aws_sqs_queue.dead_letter",
+        "each.key"
+       ]
+      }
+     },
+     "schema_version": 0,
+     "for_each_expression": {
+      "references": [
+       "var.queues"
+      ]
+     }
+    }
+   ],
+   "variables": {
+    "kms_key_arn": {},
+    "prefix": {},
+    "queues": {}
+   }
+  }
+ },
+ "errored": false,
+ "complete": true
+}

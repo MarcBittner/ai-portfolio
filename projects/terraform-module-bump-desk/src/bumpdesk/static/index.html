@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Terraform module bump desk</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' rx='3' fill='%23202a36'/%3E%3Cpath d='M3 8h8M8 5l3 3-3 3' stroke='%23fff' stroke-width='2' fill='none'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="/static/app.css">
+</head>
+<body>
+<header class="bar">
+  <strong>Terraform module bump desk</strong>
+  <span id="source"></span>
+  <span class="grow"></span>
+  <button id="own">Use my own plans</button>
+  <button id="reset">Reset sample data</button>
+</header>
+<main>
+  <p class="what">For the platform engineer who releases a shared Terraform module. Before anyone applies the new version,
+    see which Terragrunt units would lose a live object, and get the code that keeps it.</p>
+  <section id="headline" aria-live="polite"></section>
+  <p id="error" role="alert" hidden></p>
+  <section id="intake" hidden>
+    <h2>Use my own plans</h2>
+    <p>For each unit: <code>terragrunt plan -out=release.tfplan</code>, then <code>terragrunt show -json release.tfplan &gt; tfplan.json</code>.
+      Add the plans with the <code>terragrunt.hcl</code> next to them. Files are read in memory and not kept: after a reload you add them again.
+      Values that Terraform marks as sensitive are not shown.</p>
+    <div class="row">
+      <label class="file">Choose the live folder<input type="file" id="folder" webkitdirectory multiple></label>
+      <label class="file">Choose plan files<input type="file" id="files" multiple accept=".json,.hcl"></label>
+      <span id="picked"></span>
+    </div>
+    <label for="paste">Or paste one plan as JSON</label>
+    <textarea id="paste" rows="8" spellcheck="false" placeholder='{"format_version": "1.2", ...'></textarea>
+    <div class="row">
+      <button id="check" class="primary">Check these plans</button>
+      <button id="example">Fill with the sample network plan</button>
+      <button id="cancel">Close</button>
+    </div>
+  </section>
+  <div class="desk">
+    <nav id="units" tabindex="-1" aria-label="Units in apply order"></nav>
+    <article id="unit"></article>
+  </div>
+  <section id="procedure" hidden></section>
+</main>
+<script type="module" src="/static/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,13 @@
+name: Ad ops handbook helper
+goal: Answers staff questions from the ad operations handbook
+asks: staff
+data_region: us
+runs_per_day: 600
+value_per_month: 12000
+steps:
+  - {id: question, read: user_request}
+  - {id: handbook, read: help_docs}
+  - {id: write, model: small-us, from: [question, handbook], tokens: [4000, 400]}
+  - {id: answer, reply: caller, from: [write]}
+limits: {p95_ms: 3000, monthly_usd: 1000, reviewer_hours_per_day: 0}
+controls: []

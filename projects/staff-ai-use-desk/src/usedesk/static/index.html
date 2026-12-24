@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Staff AI Use Desk</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font:15px/1.45 system-ui,sans-serif;background:#f6f5f1;color:#1d2430}
+header{background:#1f3a5f;color:#fff;padding:14px 16px}h1{margin:0;font-size:20px}header p{margin:4px 0 0;color:#d5deea}
+nav{display:flex;flex-wrap:wrap;gap:6px;padding:10px 16px 0}
+button{font:inherit;border:1px solid #1f3a5f;background:#fff;color:#1f3a5f;border-radius:6px;padding:6px 12px;cursor:pointer}
+button.on,button.go{background:#1f3a5f;color:#fff}
+main{padding:12px 16px 40px;max-width:1180px}
+.card{background:#fff;border:1px solid #ddd9cd;border-radius:8px;padding:14px;margin:0 0 12px;min-width:0}
+.cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}@media(max-width:820px){.cols{grid-template-columns:minmax(0,1fr)}}
+.wrap{overflow-x:auto}table{border-collapse:collapse;width:100%}th,td{text-align:left;padding:7px 8px;border-bottom:1px solid #eceae2;vertical-align:top}
+tr.pick{cursor:pointer}tr.sel{background:#eaf0f8}
+input,select,textarea{font:inherit;max-width:100%;padding:6px;border:1px solid #bbb6a8;border-radius:6px}textarea{width:100%;min-height:92px}
+label{display:inline-flex;flex-direction:column;font-size:13px;gap:2px;max-width:100%}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:flex-end}
+.tag{display:inline-block;border-radius:10px;padding:1px 9px;font-size:13px;background:#eceae2;white-space:nowrap}
+.Continue,.clear,.low{background:#d8eeda}.Change,.redacted,.medium{background:#fbeabf}.Stop,.stop,.high{background:#f6d0cb}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#f3f2ec;padding:10px;border-radius:6px;font:13px/1.5 ui-monospace,monospace}
+.num{font-size:26px;font-weight:600}.muted{color:#5d6572;font-size:13px}#msg{color:#9b2c1f;min-height:1.2em;margin:0 0 6px}h2{font-size:17px;margin:0 0 8px}h3{font-size:15px;margin:14px 0 6px}
+</style></head><body>
+<header><h1>Staff AI Use Desk</h1><p>Teams ask for AI help. Screen what they would paste, check the risks, pilot it, and share what works. All data is invented.</p></header>
+<nav><button data-tab="requests" class="on">Team requests</button><button data-tab="library">Shared library</button><button data-tab="report">Report to leaders</button><button id="reset">Reset sample data</button></nav>
+<main><p id="msg" role="alert"></p><div id="view"></div></main>
+<script>
+const sid = sessionStorage.sid || (sessionStorage.sid = Math.random().toString(36).slice(2) + Date.now().toString(36));
+let board, tab = "requests", sel = "field-reports";
+const $ = s => document.querySelector(s);
+const esc = v => String(v ?? "").replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
+async function api(path, body) {
+  $("#msg").textContent = "";
+  const r = await fetch(path, {method: body ? "POST" : "GET", headers: {"content-type": "application/json", "x-sandbox": sid}, body: body && JSON.stringify(body)});
+  const d = await r.json().catch(() => ({}));
+  if (!r.ok) { const m = typeof d.detail === "string" ? d.detail : "Please fill in every field with a valid value."; $("#msg").textContent = m; $("#msg").scrollIntoView({block: "nearest"}); throw new Error(m); }
+  return d;
+}
+const load = async () => { board = await api("/api/board"); render(); };
+const screenHtml = s => `<p><span class="tag ${s.verdict}">${{clear: "Nothing found", redacted: "Redacted", stop: "Do not send"}[s.verdict]}</span> ${esc(s.why)}</p><pre>${esc(s.safe_text)}</pre>` +
+  (s.found.length ? `<div class="wrap"><table><tr><th>Found</th><th>Value</th><th>Replaced with</th></tr>${s.found.map(f => `<tr><td>${esc(f.kind)}</td><td>${esc(f.value)}</td><td>${esc(f.replaced_with)}</td></tr>`).join("")}</table></div>` : "");
+
+function detail(r) {
+  const check = c => { const v = r.reviews[c.key]; return `<tr><td><b>${esc(c.label)}</b><div class="muted">${esc(c.question)}</div></td><td>${v ? `<span class="tag ${v.risk}">${v.risk}</span><div class="muted">${esc(v.reviewer)}${v.note ? ": " + esc(v.note) : ""}</div>` : '<span class="tag">open</span>'}</td></tr>`; };
+  return `<div class="cols"><div class="card"><h2>1. Screen and try: ${esc(r.title)}</h2>
+  <label style="width:100%">Text a staff member would paste<textarea id="text" maxlength="2000">${esc(r.sample)}</textarea></label>
+  <p class="row"><button class="go" id="try">Screen and try</button><span class="muted">Text is screened before any model sees it.</span></p><div id="out"></div></div>
+  <div class="card"><h2>2. Five risk checks, signed by people</h2><div class="wrap"><table>${board.checks.map(check).join("")}</table></div>
+  <p>${r.blockers.length ? `<span class="tag redacted">Pilot blocked</span> ${r.blockers.length} check(s) open or high` : '<span class="tag clear">Cleared to pilot</span>'}</p>
+  <div class="row"><label>Check<select id="check">${board.checks.map(c => `<option value="${c.key}" ${r.reviews[c.key] ? "" : "data-open"}>${esc(c.label)}</option>`).join("")}</select></label>
+  <label>Risk<select id="risk"><option>low</option><option>medium</option><option>high</option></select></label>
+  <label>Reviewer<input id="reviewer" maxlength="60" placeholder="Your name and role"></label><label>Note<input id="note" maxlength="300"></label>
+  <button id="sign">Sign check</button><button id="signall">Sign all open as low</button></div></div></div>
+  <div class="card"><h2>3. Pilot results</h2><p><span class="tag ${r.decision.call}">${esc(r.decision.call)}</span> ${esc(r.decision.why)}</p>
+  <div class="wrap"><table><tr><th>Week</th><th>Users</th><th>Uses</th><th>Minutes saved each</th><th>Checked</th><th>Needed fixes</th><th>Confidence</th></tr>
+  ${r.weeks.map(w => `<tr><td>${w.week}</td><td>${w.users} of ${r.people}</td><td>${w.uses}</td><td>${w.minutes_saved}</td><td>${w.checked}</td><td>${w.needed_fix}</td><td>${w.confidence}</td></tr>`).join("") || '<tr><td colspan="7">No weeks logged.</td></tr>'}</table></div>
+  <div class="row" style="margin-top:8px">${[["users", "Users", Math.min(r.people, 5)], ["uses", "Uses", 30], ["minutes_saved", "Minutes saved", 10], ["checked", "Checked", 10], ["needed_fix", "Needed fixes", 1], ["confidence", "Confidence 1-5", 4]].map(([k, l, v]) => `<label>${l}<input id="w_${k}" type="number" value="${v}" style="width:120px"></label>`).join("")}
+  <button id="week">Log week</button><button id="adopt" ${r.adopted ? "disabled" : ""}>${r.adopted ? "In everyday use" : "Move to everyday use"}</button></div></div>`;
+}
+
+function render() {
+  const rows = board.requests;
+  if (tab === "requests") {
+    const r = rows.find(x => x.id === sel) || rows[0];
+    $("#view").innerHTML = `<div class="card"><h2>Requests, most hours at stake first</h2><div class="wrap"><table><tr><th>Team</th><th>Request</th><th>Hours a month</th><th>Stage</th><th>Latest call</th></tr>
+    ${rows.map(x => `<tr class="pick ${x.id === r.id ? "sel" : ""}" data-id="${x.id}"><td>${esc(x.team)}</td><td><b>${esc(x.title)}</b><div class="muted">${esc(x.task)}</div></td><td>${x.hours_per_month}</td><td><span class="tag">${x.stage}</span></td><td><span class="tag ${x.decision.call}">${x.decision.call}</span></td></tr>`).join("")}</table></div>
+    <details style="margin-top:8px"><summary>Add a request from a team meeting</summary><div class="row" style="margin-top:8px">
+    <label>Team<input id="n_team" placeholder="Publishing"></label><label>Request<input id="n_title" maxlength="80"></label><label>Task in one line<input id="n_task" maxlength="400"></label>
+    <label>People<input id="n_people" type="number" value="4" style="width:90px"></label><label>Times a month each<input id="n_runs" type="number" value="10" style="width:120px"></label><label>Minutes each time<input id="n_minutes" type="number" value="20" style="width:120px"></label><button id="add">Add request</button></div></details></div>` + detail(r);
+    wire(r);
+  } else if (tab === "library") {
+    const lib = rows.filter(x => x.stage !== "Review" && x.prompt);
+    $("#view").innerHTML = `<div class="card"><h2>Approved use cases and prompts</h2><p class="muted">Only requests with all five checks signed and none high appear here.</p></div>` +
+      lib.map(x => `<div class="card"><h2>${esc(x.title)} <span class="tag">${x.stage}</span></h2><p>${esc(x.team)}: ${esc(x.task)}</p><pre>${esc(x.prompt)}</pre>
+      <p class="muted">How to use: screen your text first, paste the safe copy after the prompt, then check the draft before anyone else sees it.</p><button data-copy="${x.id}">Copy prompt</button></div>`).join("");
+    document.querySelectorAll("[data-copy]").forEach(b => b.onclick = async () => { await navigator.clipboard.writeText(rows.find(x => x.id === b.dataset.copy).prompt); b.textContent = "Copied"; });
+  } else {
+    $("#view").innerHTML = `<div class="card"><h2>Report to leaders</h2><button class="go" id="note">Write this week's report</button><div id="report"></div></div>`;
+    $("#note").onclick = async () => {
+      const d = await api("/api/report"), t = d.totals;
+      const tiles = [["Requests", t.requests], ["Waiting on review", t.waiting_review], ["In pilot", t.piloting], ["In everyday use", t.everyday], ["Users across tools", t.people_using], ["Hours saved last week", t.hours_saved_last_week]];
+      $("#report").innerHTML = `<div class="row" style="margin-top:10px">${tiles.map(([l, v]) => `<div class="card"><div class="num">${v}</div><div class="muted">${l}</div></div>`).join("")}</div>` +
+        `<div class="wrap"><table><tr><th>Team and request</th><th>Stage</th><th>Call</th><th>Why</th><th>Next step</th></tr>${d.rows.map(x => `<tr><td><b>${esc(x.team)}</b><br>${esc(x.title)}</td><td>${x.stage}</td><td><span class="tag ${x.call}">${x.call}</span></td><td>${esc(x.why)}</td><td>${esc(x.next)}</td></tr>`).join("")}</table></div>`;
+    };
+  }
+}
+
+function wire(r) {
+  const base = `/api/requests/${r.id}`;
+  document.querySelectorAll("tr.pick").forEach(tr => tr.onclick = () => { sel = tr.dataset.id; render(); });
+  const open = $("#check option[data-open]"); if (open) $("#check").value = open.value;
+  $("#try").onclick = async () => {
+    const text = $("#text").value;
+    r.sample = text;
+    $("#out").innerHTML = "<p>Screening…</p>";
+    try {
+      const d = await api(base + "/try", {text});
+      $("#out").innerHTML = screenHtml(d.screen) + (d.answer ? `<h3>Draft answer</h3><pre>${esc(d.answer)}</pre>` : "") + `<p class="muted">${esc(d.by)}</p>`;
+    } catch { $("#out").innerHTML = ""; }
+  };
+  $("#sign").onclick = async () => { await api(base + "/review", {check: $("#check").value, risk: $("#risk").value, reviewer: $("#reviewer").value, note: $("#note").value}); await load(); };
+  $("#signall").onclick = async () => {
+    const reviewer = $("#reviewer").value;
+    if (reviewer.trim().length < 2) { $("#msg").textContent = "Type a reviewer name first. A check needs a person."; $("#msg").scrollIntoView(); return; }
+    for (const c of board.checks) if (!r.reviews[c.key]) await api(base + "/review", {check: c.key, risk: "low", reviewer, note: $("#note").value});
+    await load();
+  };
+  $("#week").onclick = async () => { const w = {}; for (const k of ["users", "uses", "minutes_saved", "checked", "needed_fix", "confidence"]) w[k] = Number($("#w_" + k).value); await api(base + "/week", w); await load(); };
+  $("#adopt").onclick = async () => { await api(base + "/adopt", {}); await load(); };
+  $("#add").onclick = async () => { const n = {}; for (const k of ["team", "title", "task", "people", "runs", "minutes"]) n[k] = $("#n_" + k).value; const made = await api("/api/requests", n); sel = made.id; await load(); };
+}
+
+document.querySelectorAll("nav [data-tab]").forEach(b => b.onclick = () => { tab = b.dataset.tab; document.querySelectorAll("nav [data-tab]").forEach(x => x.classList.toggle("on", x === b)); $("#msg").textContent = ""; render(); });
+$("#reset").onclick = async () => { await api("/api/reset", {}); sel = "field-reports"; await load(); };
+load();
+</script></body></html>

@@ -1,0 +1,57 @@
+{
+  "id": "reserve-subtract-g2",
+  "grade": 2,
+  "skill": "subtracting",
+  "blocks": [
+    {
+      "id": "b1",
+      "say": "The teacher has twenty-eight counters and gives away sixteen.",
+      "show": "28 − 16"
+    },
+    {
+      "id": "b2",
+      "say": "Twenty-eight take away sixteen is twelve.",
+      "show": "28 − 16 = 12"
+    },
+    {
+      "id": "b3",
+      "say": "Check it with a sum: twelve plus sixteen is twenty-eight.",
+      "show": "12 + 16 = 28"
+    }
+  ],
+  "practice": [
+    {
+      "id": "p1",
+      "question": "The teacher has 57 counters and gives away 24. How many counters are left?",
+      "choices": [
+        "43",
+        "33",
+        "81",
+        "32"
+      ],
+      "answer": "33",
+      "calculation": "57 − 24",
+      "hint": "Start at 57 counters and take away 20 first.",
+      "steps": [
+        "57 − 20 = 37",
+        "37 − 4 = 33"
+      ]
+    },
+    {
+      "id": "p2",
+      "question": "What is 65 − 31?",
+      "choices": [
+        "34",
+        "36",
+        "96"
+      ],
+      "answer": "34",
+      "calculation": "65 − 31",
+      "hint": "Find 65 on the number line and count back.",
+      "steps": [
+        "65 − 30 = 35",
+        "35 − 1 = 34"
+      ]
+    }
+  ]
+}

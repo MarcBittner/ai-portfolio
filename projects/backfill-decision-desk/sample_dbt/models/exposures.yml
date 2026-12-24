@@ -1,0 +1,38 @@
+version: 2
+exposures:
+  - name: revenue_pack
+    label: Weekly revenue pack
+    type: dashboard
+    owner: {name: Finance, email: finance@example.com}
+    depends_on: [ref('billable_sessions')]
+    config: {meta: {due: "2026-11-17T07:00", tier: 1}}
+  - name: nurse_call_list
+    label: Short-wear call list for nurses
+    type: application
+    owner: {name: Clinical operations, email: clinical-ops@example.com}
+    depends_on: [ref('short_wear_calls')]
+    config: {meta: {due: "2026-11-17T08:00", tier: 1}}
+  - name: clinic_scorecard
+    label: Clinic quality scorecard
+    type: dashboard
+    owner: {name: Quality, email: quality@example.com}
+    depends_on: [ref('clinic_scorecard_monthly'), ref('clinic_wear_28d')]
+    config: {meta: {due: "2026-11-17T17:00", tier: 2}}
+  - name: payer_claims
+    label: Claim file sent to payers
+    type: application
+    owner: {name: Billing, email: billing@example.com}
+    depends_on: [ref('payer_claim_file')]
+    config: {meta: {due: "2026-11-18T12:00", tier: 1}}
+  - name: clinic_assistant
+    label: AI assistant for clinic managers
+    type: ml
+    owner: {name: AI products, email: ai-products@example.com}
+    depends_on: [ref('assistant_clinic_facts')]
+    config: {meta: {tier: 2}}
+  - name: firmware_watch
+    label: Firmware rollout watch
+    type: dashboard
+    owner: {name: Device engineering, email: device@example.com}
+    depends_on: [ref('firmware_rollout_daily')]
+    config: {meta: {due: "2026-11-17T09:00", tier: 2}}

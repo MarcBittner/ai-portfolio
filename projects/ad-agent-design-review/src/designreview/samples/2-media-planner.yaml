@@ -1,0 +1,18 @@
+name: Media planner
+goal: Turns an agency brief into a plan and books it
+asks: buyer
+data_region: us
+runs_per_day: 300
+value_per_month: 85000
+steps:
+  - {id: brief, read: user_request}
+  - {id: campaigns, read: line_items}
+  - {id: avails, read: avails_forecast}
+  - {id: rates, read: rate_card}
+  - {id: outline, model: large-us, from: [brief, campaigns, avails, rates], tokens: [6000, 900]}
+  - {id: brand_site, read: web_page, from: [outline]}
+  - {id: plan, model: large-us, from: [outline, brand_site], tokens: [8000, 1500]}
+  - {id: book, act: book_plan, from: [plan], share: 0.2}
+  - {id: answer, reply: caller, from: [plan]}
+limits: {p95_ms: 9000, monthly_usd: 5000, reviewer_hours_per_day: 6}
+controls: []

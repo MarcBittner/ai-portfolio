@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SOAP recovery desk</title>
+<style>
+:root{--ink:#14202e;--mute:#5b6b7d;--line:#d8dfe7;--bg:#f4f6f8;--ok:#1d7a3e;--bad:#b3261e;--blue:#1f5fbf}
+*{box-sizing:border-box}
+body{margin:0;font:15px/1.5 system-ui,sans-serif;color:var(--ink);background:var(--bg)}
+header{background:#14202e;color:#fff;padding:14px 20px}
+header h1{margin:0;font-size:20px}
+header p{margin:2px 0 0;color:#c4d0dd}
+main{max-width:1180px;margin:0 auto;padding:14px}
+.gates{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:8px;margin-bottom:12px}
+.gate{background:#fff;border:1px solid var(--line);border-left:6px solid var(--bad);border-radius:6px;padding:8px 10px}
+.gate.ok{border-left-color:var(--ok)}
+.gate b{display:block;color:var(--bad)}.gate.ok b{color:var(--ok)}
+nav{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
+button{font:inherit;border:1px solid var(--blue);background:#fff;color:var(--blue);border-radius:6px;padding:6px 12px;cursor:pointer}
+button.main,nav button.on{background:var(--blue);color:#fff}
+button:disabled{opacity:.5;cursor:wait}
+.card{background:#fff;border:1px solid var(--line);border-radius:8px;padding:14px;margin-bottom:12px}
+.card h2{margin:0 0 6px;font-size:17px}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%}
+th,td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+.good{color:var(--ok);font-weight:600}.bad{color:var(--bad);font-weight:600}
+.mute{color:var(--mute)}
+pre{background:#0f1720;color:#d7e3f0;padding:10px;border-radius:6px;white-space:pre-wrap;word-break:break-all;max-height:220px;overflow:auto;font-size:12px}
+#msg{color:var(--bad);font-weight:600;min-height:1.5em}
+select{font:inherit;max-width:100%;padding:5px}
+</style>
+</head>
+<body>
+<header><h1>SOAP recovery desk</h1>
+<p>3:00 AM: the eligibility service on a health data exchange is rejecting a clinic. Fix it, prove it restores, clear the findings, then move it. All data is invented.</p></header>
+<main>
+<div class="gates" id="gates"></div>
+<nav id="tabs"></nav>
+<div id="msg" role="alert"></div>
+<div id="view"></div>
+<p><button data-act="reset">Reset sample data</button></p>
+</main>
+<script>
+const TABS=["3 AM call","Restore test","STIG and IAVM","Migration"];
+let tab=0,S=null,note=null,busy=false;
+const $=s=>document.querySelector(s);
+const esc=v=>String(v??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const mark=(ok,yes,no)=>`<span class="${ok?'good':'bad'}">${ok?yes:no}</span>`;
+const table=(head,rows)=>`<div class="scroll"><table><tr>${head.map(h=>`<th>${h}</th>`).join("")}</tr>${rows.join("")}</table></div>`;
+const btn=(act,label,arg="",main=false)=>`<button data-act="${act}" data-arg="${arg}" class="${main?'main':''}">${label}</button>`;
+
+function call(){
+  const c=S.call;
+  let out=`<div class="card"><h2>Signed request to ${esc(S.service)}</h2>
+  <div class="row"><select id="drill"><option value="none">As the clinic sends it now</option><option value="altered">Body changed after signing</option><option value="slow-clock">Sender clock 20 minutes behind</option></select>${btn("send","Send request","",true)}</div>`;
+  if(c){out+=`<p>${mark(c.status===200,"200 OK","SOAP fault "+esc(c.fault))}</p>`+
+    table(["Server check","Result","Detail"],c.checks.map(k=>`<tr><td>${esc(k.check)}</td><td>${mark(k.ok,"pass","FAIL")}</td><td>${esc(k.detail)}</td></tr>`))+
+    `<details><summary>SOAP request and reply</summary><pre>${esc(c.request)}</pre><pre>${esc(c.reply)}</pre></details>`;
+    if(c.fault)out+=`<div class="row">${btn("handover","Draft on-call note")}</div>`;
+    if(note&&c.fault)out+=`<p>${esc(note.note)}</p><p class="mute">${esc(note.by)}${note.rejected.length?": "+esc(note.rejected.join("; ")):""}</p>`;}
+  else out+=`<p class="mute">Nothing sent yet.</p>`;
+  out+=`</div><div class="card"><h2>Certificates and server truststore (PKCS#12)</h2>`+
+   table(["Thumbprint","Expires","Trusted by server","Client signs with it"],S.certificates.map(k=>`<tr><td><code>${k.thumbprint}</code></td><td>${k.expires} ${k.expired?'<span class="bad">expired</span>':''}</td><td>${mark(k.trusted,"yes","no")}</td><td>${k.signing?"yes":"no"}</td></tr>`))+
+   `<div class="row">${btn("new-certificate","1. Generate new certificate")}${btn("import-certificate","2. Import into server truststore")}${btn("switch-signing","3. Sign with new certificate")}</div></div>`;
+  return out;
+}
+function restore(){
+  const b=S.backup,r=S.restore;
+  let out=`<div class="card"><h2>Backup job</h2><p>${S.exclude_line?'The job has an extra line: <code>--exclude-table-data=public.message_log</code>':'The job dumps every table.'}</p>
+  <div class="row">${btn("back-up","Run backup","",true)}${btn("test-restore","Test restore","",true)}${btn("fix-backup-job","Remove the exclude line")}${btn("damage-backup","Damage the backup file")}</div>`;
+  out+=b?`<p>Last backup ${b.at}: <code>${esc(b.command)}</code>, exit ${b.exit}, ${b.bytes.toLocaleString()} bytes. The job reports ${mark(b.exit===0,"success","failure")}.</p>`:`<p class="mute">No backup yet.</p>`;
+  out+=`</div>`;
+  if(r){out+=`<div class="card"><h2>Restore test ${mark(r.ok,"passed","FAILED")}</h2><p>${r.seconds} s to restore and check. Backup was ${r.backup_age_seconds} s old.</p>`+
+    table(["Step","Result","Detail"],r.steps.map(s=>`<tr><td>${esc(s.step)}</td><td>${mark(s.ok,"pass","FAIL")}</td><td>${esc(s.detail)}</td></tr>`))+
+    (r.tables.length?table(["Table","Rows expected","Rows restored","Match"],r.tables.map(t=>`<tr><td>${t.table}</td><td>${t.expected}</td><td>${t.restored}</td><td>${mark(t.ok,"yes","no")}</td></tr>`)):"")+
+    (r.ok&&!S.restore_current?`<p class="bad">Something changed after this test. Run the backup and the test again.</p>`:"")+`</div>`;}
+  return out;
+}
+function findings(){
+  return `<div class="card"><h2>Open items on the legacy hosts</h2><p class="mute">Database settings are read and changed on the running PostgreSQL. Operating system patches are simulated. Ids are invented.</p>`+
+  table(["Item","Due","Status","Evidence","Action"],S.findings.map(f=>`<tr><td><b>${f.id}</b><br>${esc(f.title)}<br><span class="mute">${f.kind}</span></td><td>${f.due}</td><td>${mark(f.status==="closed with evidence",f.status,f.status)}</td><td>${f.evidence?`<code>${esc(f.evidence.command)}</code><br>${esc(f.evidence.output)}<br><span class="mute">${f.evidence.at} · ${f.evidence.sha256}</span>`:'<span class="mute">none</span>'}</td><td><div class="row">${btn("remediate","Fix",f.id)}${btn("collect","Collect evidence",f.id)}</div></td></tr>`))+`</div>`;
+}
+function migration(){
+  const p=S.parity;
+  return `<div class="card"><h2>Legacy SOAP reply against new platform reply</h2><div class="row">${btn("compare","Compare 200 members","",true)}${btn("fix-mapping","Fix the member id mapping")}${btn("cut-over","Cut over "+esc(S.service))}</div>`+
+  (p?`<p>${p.compared} compared, ${mark(!p.differences,"no differences",p.differences+" differences")}</p>`+(p.examples.length?table(["Field","Legacy SOAP","New platform"],p.examples.map(e=>`<tr><td>${e.field}</td><td>${esc(e.legacy)}</td><td>${esc(e.new)}</td></tr>`)):""):`<p class="mute">Not compared yet.</p>`)+
+  (S.cut_over?`<p class="good">Marked as cut over.</p>`:"")+`</div><div class="card"><h2>Change history</h2>`+table(["Time","What happened"],S.history.map(h=>`<tr><td>${h.at}</td><td>${esc(h.what)}</td></tr>`))+`</div>`;
+}
+function draw(){
+  $("#gates").innerHTML=S.gates.map(g=>`<div class="gate ${g.ok?'ok':''}"><b>${g.ok?'Ready':'Not ready'}</b>${esc(g.gate)}</div>`).join("");
+  $("#tabs").innerHTML=TABS.map((t,i)=>`<button data-tab="${i}" class="${i===tab?'on':''}">${t}</button>`).join("");
+  const drill=$("#drill")?.value;
+  $("#view").innerHTML=[call,restore,findings,migration][tab]();
+  if(drill&&$("#drill"))$("#drill").value=drill;
+}
+async function api(path,method="GET"){
+  const r=await fetch(path,{method});
+  const d=await r.json().catch(()=>({detail:"The server did not answer. Try again."}));
+  if(!r.ok)throw new Error(d.detail||"Request failed.");
+  return d;
+}
+document.addEventListener("click",async e=>{
+  const b=e.target.closest("button");if(!b||busy)return;
+  if(b.dataset.tab!==undefined){tab=+b.dataset.tab;$("#msg").textContent="";return draw();}
+  const act=b.dataset.act;if(!act)return;
+  busy=true;b.disabled=true;$("#msg").textContent="";
+  try{
+    if(act==="handover"){note=await api("/api/handover","POST");}
+    else{
+      const arg=act==="send"?$("#drill").value:b.dataset.arg;
+      S=await api(act==="reset"?"/api/reset":`/api/do/${act}?arg=${encodeURIComponent(arg||"")}`,"POST");
+      if(act==="send"||act==="reset")note=null;
+    }
+  }catch(err){$("#msg").textContent=err.message;}
+  busy=false;b.disabled=false;draw();
+});
+api("/api/state").then(s=>{S=s;draw();}).catch(e=>$("#msg").textContent=e.message);
+</script>
+</body>
+</html>

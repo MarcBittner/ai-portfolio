@@ -41,6 +41,12 @@ def test_bad_model_draft_is_replaced_and_explained(monkeypatch):
     assert out["rejected_draft"] and len(out["rejected_because"]) == 2 and all(c["ok"] for c in out["checks"])
 
 
+def test_model_draft_without_the_price_is_replaced(monkeypatch):
+    monkeypatch.setattr(llm, "chat", lambda *a, **k: llm.Reply("We can review your request. Reply STOP to opt out.", "free", "test model"))
+    out = agent.run(LEADS["bakery"], LEADS["bakery"]["message"], V1)
+    assert out["rejected_because"] == ["leaves out the price on the offer sheet"] and "14% to 29%" in out["reply"]
+
+
 def test_gate_passes_current_and_blocks_weaker_versions():
     assert evals.gate("current")["ship"], evals.gate("current")["rows"]
     assert [r["class"] for r in evals.gate("punchier")["rows"] if r["regressed"]] == ["approval promise", "funding speed"]

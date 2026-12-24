@@ -1,0 +1,4 @@
+- "The model picks one of five actions and a person decides." | src/agent.ts:ACTIONS, src/store.ts:approve | npm test (approval and role cases)
+- "A new time or service has to be copied from a record for that visit." | src/agent.ts:gate | npm test (bad proposals, borrowed record)
+- "Old billing rules against new ones on 240 past visits per agency" | src/migrate.ts:history | npm test (compare)
+- "No tool approves or changes a visit." | src/mcp.ts:TOOLS | npm test (tools/list)

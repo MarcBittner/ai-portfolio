@@ -1,0 +1,8 @@
+name,role,skills,knows,week 1,week 2,week 3,week 4,rate
+Imani Reyes,CISO,policy; risk assessment; incident lead,Alder Falls; Bramwell Tech; Fenwater,28,28,28,28,
+Tobias Lind,CISO,policy; risk assessment,Corran Valley; Duskmoor; Bramwell Tech,24,24,12,24,
+Grace Whitlock,CISO,policy; risk assessment; incident lead,Elmhollow; Duskmoor; Corran Valley,18,26,26,26,
+Kofi Adomako,Analyst,vulnerabilities; monitoring,Alder Falls; Corran Valley; Bramwell Tech,30,30,30,30,
+Mara Jensen,Analyst,vulnerabilities; forensics,Bramwell Tech; Elmhollow; Alder Falls,30,30,30,30,
+Dev Pillai,Analyst,monitoring; vulnerabilities,Duskmoor; Fenwater,30,18,30,30,
+Outside responder,Provider,forensics; incident lead,Bramwell Tech,40,40,40,40,290

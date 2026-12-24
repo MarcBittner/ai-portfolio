@@ -1,0 +1,229 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Informatica conversion desk</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font:15px/1.45 system-ui,sans-serif;color:#17212b;background:#f3f5f7}
+header{background:#102a43;color:#fff;padding:18px 16px}
+header h1{margin:0 0 4px;font-size:22px}
+header p{margin:0;opacity:.85;max-width:860px}
+main{max-width:1180px;margin:0 auto;padding:14px}
+section{background:#fff;border:1px solid #dde3ea;border-radius:8px;padding:14px;margin-bottom:14px;min-width:0}
+h2{font-size:17px;margin:0 0 8px}
+h3{font-size:14px;margin:12px 0 4px}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%}
+th,td{text-align:left;padding:5px 8px;border-bottom:1px solid #e6eaef;white-space:nowrap}
+.num{text-align:right}
+select,input,textarea,button{font:inherit;max-width:100%}
+select,input,textarea{border:1px solid #bcc6d0;border-radius:6px;padding:5px 7px}
+button{background:#1f5fbf;color:#fff;border:0;border-radius:6px;padding:7px 12px;cursor:pointer}
+button.quiet{background:#e7ecf3;color:#17212b}
+button:disabled{opacity:.45;cursor:default}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:12px}
+.two>*{min-width:0}
+textarea{width:100%;font:12px/1.4 ui-monospace,monospace}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#0f1f30;color:#e8eef5;padding:10px;border-radius:6px;overflow:auto;font-size:12px;margin:4px 0;max-height:360px}
+label.rule{display:block;margin:6px 0}
+label.rule small{display:block;color:#52606d;margin-left:24px}
+.pass{color:#0b6b3a;font-weight:600}
+.fail{color:#a61b1b;font-weight:600}
+.pill{border-radius:10px;padding:1px 8px;font-size:12px;background:#e7ecf3}
+.pill.ok{background:#d7f2e1;color:#0b6b3a}
+tr.pick{cursor:pointer}
+tr.on{background:#e8f0fc}
+</style>
+</head>
+<body>
+<header>
+<h1>Informatica to Snowflake and Matillion: conversion desk</h1>
+<p>1,620 legacy pipelines, a few repeatable patterns. Convert a mapping, run it against what Informatica would have produced, and sign off only when the rows match. All data is invented.</p>
+</header>
+<main>
+<section>
+<h2>Estate by pattern <span id="summary" class="pill"></span></h2>
+<div class="scroll"><table id="patterns"></table></div>
+</section>
+<section>
+<h2>Conversion workbench</h2>
+<div class="row">
+<select id="filter" aria-label="Pattern"></select>
+<input id="search" placeholder="Search mapping name" aria-label="Search">
+<button class="quiet" id="prev">Previous</button><button class="quiet" id="next">Next</button><span id="count"></span>
+</div>
+<div class="scroll"><table id="mappings"></table></div>
+<div class="two">
+<div>
+<h3>Informatica mapping export</h3>
+<textarea id="xml" rows="14" spellcheck="false" aria-label="Mapping export"></textarea>
+<h3>Conversion rules in the shared library</h3>
+<div id="rules"></div>
+<div class="row"><button id="convert">Convert</button><button id="test">Run row test</button><button id="sign" disabled>Sign off pattern</button></div>
+<div id="draftbox" hidden>
+<h3 id="draftwhy"></h3>
+<div class="row"><button class="quiet" id="ask">Ask the model for a draft</button><span id="model"></span></div>
+<textarea id="draft" rows="2" aria-label="SQL expression" placeholder="Snowflake SQL expression"></textarea>
+</div>
+</div>
+<div>
+<h3>Snowflake SQL</h3><pre id="sql">Choose a mapping and press Convert.</pre>
+<h3>Matillion pipeline outline</h3><div class="scroll"><table id="outline"></table></div>
+</div>
+</div>
+<h3>Test evidence</h3>
+<div id="result">Not run yet.</div>
+</section>
+<section>
+<h2>Cutover forecast and client update</h2>
+<div class="row">
+<label>Engineers <input type="number" id="eng" min="1" max="40" value="6" style="width:80px"></label>
+<label>Review hours per pipeline <input type="number" id="review" min="0.25" max="8" step="0.25" value="1" style="width:80px"></label>
+</div>
+<p>Assumptions: start 4 January 2027, 30 hours per engineer per week. Build hours per pipeline: none with a library rule, 6 without one, 3 for a drafted function, 14 for custom code.</p>
+<div class="scroll"><table id="milestones"></table></div>
+<h3>Plain-language update for the client</h3>
+<pre id="update"></pre>
+</section>
+</main>
+<script>
+const $ = id => document.getElementById(id);
+const esc = v => String(v).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const store = (k, v) => { try { if (v === undefined) return JSON.parse(localStorage.getItem(k)); localStorage.setItem(k, JSON.stringify(v)); } catch (e) { return null; } };
+let meta, page = 0, current = null, pattern = null, on = new Set(store("rules") || []), signed = store("signed") || {};
+
+async function call(path, body) {
+  const r = await fetch(path, body ? {method: "POST", headers: {"content-type": "application/json"}, body: JSON.stringify(body)} : {});
+  const data = await r.json().catch(() => ({detail: "The server did not answer. Try again."}));
+  if (!r.ok) throw new Error(typeof data.detail === "string" ? data.detail : "That input was not accepted.");
+  return data;
+}
+function table(el, head, rows) {
+  el.innerHTML = "<thead><tr>" + head.map(h => "<th>" + esc(h) + "</th>").join("") + "</tr></thead><tbody>" + rows.join("") + "</tbody>";
+}
+const work = () => ({xml: $("xml").value, rules: [...on], drafts: $("draft").value.trim() && !$("draftbox").hidden ? {[$("draftbox").dataset.port]: $("draft").value} : {}});
+
+async function forecast() {
+  const f = await call("/api/forecast", {rules: [...on], signed: Object.keys(signed), engineers: +$("eng").value || 6, review_hours: +$("review").value || 1});
+  $("summary").textContent = f.pipelines.toLocaleString("en-US") + " mappings, " + f.hours.toLocaleString("en-US") + " hours, finish " + f.finish;
+  table($("patterns"), ["Pattern", "Pipelines", "Hours each", "Hours", "Rules", "Sign-off"], f.patterns.map(p =>
+    `<tr><td>${esc(p.label)}</td><td class="num">${p.pipelines}</td><td class="num">${p.hours_each}</td><td class="num">${p.hours.toLocaleString("en-US")}</td><td>${p.ready ? '<span class="pill ok">in library</span>' : '<span class="pill">by hand</span>'}</td><td>${p.signed ? '<span class="pill ok">signed ' + esc(signed[p.key].evidence) + '</span>' : "none"}</td></tr>`));
+  table($("milestones"), ["Milestone", "Date", "Forecast", "Hours short"], f.milestones.map(m =>
+    `<tr><td>${esc(m.name)}</td><td>${m.date}</td><td class="${m.met ? "pass" : "fail"}">${m.met ? "made" : "missed"}</td><td class="num">${m.short_hours.toLocaleString("en-US")}</td></tr>`));
+  $("update").textContent = f.update;
+}
+
+async function list() {
+  const d = await call(`/api/mappings?pattern=${$("filter").value}&q=${encodeURIComponent($("search").value)}&page=${page}`);
+  $("count").textContent = d.total.toLocaleString("en-US") + " mappings";
+  $("prev").disabled = page === 0;
+  $("next").disabled = (page + 1) * 8 >= d.total;
+  table($("mappings"), ["Mapping", "Source table", "Connection"], d.rows.map(m =>
+    `<tr class="pick${m.name === current ? " on" : ""}" data-name="${esc(m.name)}"><td><button class="quiet">${esc(m.name)}</button></td><td>${esc(m.source)}</td><td>${esc(m.connection)}</td></tr>`));
+}
+
+function clear() {
+  $("sign").disabled = true;
+  $("result").textContent = "Not run yet.";
+}
+async function open_(name) {
+  const m = await call("/api/mappings/" + name);
+  current = name;
+  $("xml").value = m.xml;
+  $("draft").value = "";
+  $("draftbox").hidden = true;
+  $("model").textContent = "";
+  clear();
+  await list();
+  await convert();
+}
+async function convert() {
+  try {
+    const d = await call("/api/convert", work());
+    pattern = d.pattern;
+    $("sql").textContent = d.statement;
+    table($("outline"), ["Component", "Setting"], d.outline.map(s => `<tr><td>${esc(s.component)}</td><td>${esc(s.detail)}</td></tr>`));
+    if (d.open_ports.length) {
+      const p = d.open_ports[0];
+      $("draftbox").hidden = false;
+      $("draftbox").dataset.port = p.port;
+      $("draftwhy").textContent = `${p.port}: ${p.why}. Informatica: ${p.informatica}`;
+    } else if (!$("draft").value.trim()) $("draftbox").hidden = true;
+  } catch (e) {
+    $("sql").textContent = e.message;
+    $("outline").innerHTML = "";
+  }
+}
+function rowsTable(title, rows) {
+  if (!rows.length) return "";
+  const keys = Object.keys(rows[0]);
+  return `<h3>${title}</h3><div class="scroll"><table><tr>${keys.map(k => "<th>" + esc(k) + "</th>").join("")}</tr>` +
+    rows.map(r => "<tr>" + keys.map(k => "<td>" + (r[k] === null ? "<i>NULL</i>" : esc(JSON.stringify(r[k]))) + "</td>").join("") + "</tr>").join("") + "</table></div>";
+}
+async function test() {
+  await convert();
+  try {
+    const d = await call("/api/test", work());
+    $("sign").disabled = !d.passed;
+    $("result").innerHTML = `<p class="${d.passed ? "pass" : "fail"}">${d.passed ? "Rows match" : "Rows differ"}: ${d.source_rows} source rows, Informatica ${d.informatica_rows} out, converted SQL ${d.snowflake_rows} out. Evidence ${d.evidence}.</p>` +
+      rowsTable("Informatica produces these, the SQL does not", d.only_informatica) + rowsTable("The SQL produces these, Informatica does not", d.only_snowflake);
+  } catch (e) {
+    $("sign").disabled = true;
+    $("result").innerHTML = `<p class="fail">${esc(e.message)}</p>`;
+  }
+}
+
+$("convert").onclick = () => { clear(); convert(); };
+$("test").onclick = test;
+$("sign").onclick = async () => {
+  try {
+    const d = await call("/api/signoff", work());
+    signed[d.pattern] = {evidence: d.evidence, rules: [...on]};
+    store("signed", signed);
+    $("result").insertAdjacentHTML("afterbegin", `<p class="pass">Signed off: ${esc(meta.patterns[d.pattern])}.</p>`);
+    forecast();
+  } catch (e) { $("result").innerHTML = `<p class="fail">${esc(e.message)}</p>`; }
+};
+$("ask").onclick = async () => {
+  $("ask").disabled = true;
+  $("model").textContent = "Asking the model...";
+  try {
+    const d = await call("/api/draft", {xml: $("xml").value, rules: [...on]});
+    $("draft").value = d.expression;
+    $("model").textContent = "Draft by " + d.model + ". Not trusted until the row test passes.";
+    clear();
+    await convert();
+  } catch (e) { $("model").textContent = e.message; }
+  $("ask").disabled = false;
+};
+$("xml").oninput = $("draft").oninput = clear;
+$("mappings").onclick = e => { const tr = e.target.closest("tr[data-name]"); if (tr) open_(tr.dataset.name); };
+$("filter").onchange = async () => { page = 0; await list(); const first = $("mappings").querySelector("tr[data-name]"); if (first) open_(first.dataset.name); };
+$("search").oninput = () => { page = 0; list(); };
+$("prev").onclick = () => { page--; list(); };
+$("next").onclick = () => { page++; list(); };
+$("eng").onchange = $("review").onchange = forecast;
+
+(async () => {
+  meta = await call("/api/meta");
+  $("filter").innerHTML = '<option value="">All patterns</option>' + Object.entries(meta.patterns).map(([k, v]) => `<option value="${k}">${esc(v)}</option>`).join("");
+  $("rules").innerHTML = Object.entries(meta.rules).map(([k, r]) =>
+    `<label class="rule"><input type="checkbox" value="${k}"${on.has(k) ? " checked" : ""}> ${esc(r.title)}<small>${esc(r.why)}</small></label>`).join("");
+  $("rules").onchange = e => {
+    e.target.checked ? on.add(e.target.value) : on.delete(e.target.value);
+    store("rules", [...on]);
+    for (const p of meta.rules[e.target.value].patterns) delete signed[p];
+    store("signed", signed);
+    clear(); convert(); forecast();
+  };
+  await forecast();
+  await list();
+  const first = $("mappings").querySelector("tr[data-name]");
+  if (first) await open_(first.dataset.name);
+})();
+</script>
+</body>
+</html>
