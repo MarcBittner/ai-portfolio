@@ -1,0 +1,13 @@
+Username,Display Name,Email,Role,Status,Login Method,MFA,Last Login
+t.rourke,Tessa Rourke,tessarourke88@mailbox.example,Administrator,Active,Password,No,2026-11-09 21:14
+g.oyelaran,Grant Oyelaran,grant.oyelaran@harborvisits.example,Administrator,Active,SSO,Yes,2026-11-13 16:40
+m.feld,Marcus Feld,marcus.feld@harborvisits.example,Intake,Inactive,SSO,Yes,2026-11-12 11:02
+m.santos,Maria Santos,,Visiting staff,Active,Password,No,2026-11-13 10:26
+i.halvorsen,Ines Halvorsen,ines.halvorsen@harborvisits.example,Visiting staff,Inactive,SSO,Yes,2026-10-02 14:55
+n.haddad,Noor Haddad,noor.haddad@harborvisits.example,Care coordinator,Active,SSO,Yes,2026-11-13 15:10
+o.pike,Owen Pike,owen.pike@harborvisits.example,Care coordinator,Active,SSO,No,2026-11-13 15:10
+l.brandt,Lucia Brandt,lucia.brandt@harborvisits.example,Care coordinator,Active,SSO,Yes,2026-11-13 15:10
+p.raman,Priya Raman,priya.raman@harborvisits.example,Visiting staff,Active,SSO,Yes,2026-11-13 15:10
+k.dunn,Keisha Dunn,keisha.dunn@harborvisits.example,Visiting staff,Active,SSO,Yes,2026-11-13 15:10
+j.whitfield,Jonah Whitfield,jonah.whitfield@harborvisits.example,Billing,Active,SSO,Yes,2026-11-13 15:10
+referral_import,Referral import,,Integration,Active,Password,No,2026-11-16 02:00

@@ -1,0 +1,16 @@
+Employee ID,Legal First Name,Preferred First Name,Last Name,Work Email,Personal Email,Job Title,Status,Leave Type,Last Day,Ticket,Ticket Status
+E-1004,Theresa,Tessa,Rourke,tessa.rourke@harborvisits.example,tessarourke88@mailbox.example,Care coordination lead,Terminated,Voluntary,2026-11-06 17:00,IT-2207,Closed
+E-1031,Marcus,,Feld,marcus.feld@harborvisits.example,m.feld@mailbox.example,Intake specialist,Terminated,Involuntary,2026-11-12 14:00,IT-2231,Closed
+E-1019,Maria,,Santos,maria.santos@harborvisits.example,maria.s.doula@mailbox.example,Doula (contract),Terminated,Voluntary,2026-10-30 17:00,IT-2188,Closed
+E-1012,Ines,,Halvorsen,ines.halvorsen@harborvisits.example,ines.h@mailbox.example,Nutrition counselor,Terminated,Voluntary,2026-10-02 17:00,IT-2120,Closed
+E-1008,Grant,,Oyelaran,grant.oyelaran@harborvisits.example,grant.o@mailbox.example,Care systems analyst,Active,Voluntary,2026-11-20 17:00,IT-2240,Open
+E-1001,Robin,,Vale,robin.vale@harborvisits.example,,IT manager,Active,,,,
+E-1002,Noor,,Haddad,noor.haddad@harborvisits.example,,Director of care operations,Active,,,,
+E-1006,Owen,,Pike,owen.pike@harborvisits.example,,Care coordinator,Active,,,,
+E-1010,Lucia,,Brandt,lucia.brandt@harborvisits.example,,Care coordinator,Active,,,,
+E-1015,Priya,,Raman,priya.raman@harborvisits.example,,Nurse navigator,Active,,,,
+E-1022,Keisha,,Dunn,keisha.dunn@harborvisits.example,,Doula,Active,,,,
+E-1027,Jonah,,Whitfield,jonah.whitfield@harborvisits.example,,Billing analyst,Active,,,,
+E-1036,Helen,,Ashby,helen.ashby@harborvisits.example,,Housing support,Active,,,,
+E-1040,Samir,,Kassab,samir.kassab@harborvisits.example,,Security lead,Active,,,,
+E-1044,Maria,,Santos,maria.santos2@harborvisits.example,,Lactation consultant,Active,,,,

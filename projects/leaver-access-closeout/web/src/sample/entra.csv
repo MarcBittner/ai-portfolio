@@ -1,0 +1,16 @@
+userPrincipalName,displayName,mail,id,userType,jobTitle,accountEnabled
+tessa.rourke@harborvisits.example,Tessa Rourke,tessa.rourke@harborvisits.example,3f0c1a2e-0000-4000-8000-000000001004,Member,Care coordination lead,False
+marcus.feld@harborvisits.example,Marcus Feld,marcus.feld@harborvisits.example,3f0c1a2e-0000-4000-8000-000000001031,Member,Intake specialist,False
+maria.santos@harborvisits.example,Maria Santos,maria.santos@harborvisits.example,3f0c1a2e-0000-4000-8000-000000001019,Member,Doula (contract),False
+ines.halvorsen@harborvisits.example,Ines Halvorsen,ines.halvorsen@harborvisits.example,3f0c1a2e-0000-4000-8000-000000001012,Member,Nutrition counselor,False
+grant.oyelaran@harborvisits.example,Grant Oyelaran,grant.oyelaran@harborvisits.example,3f0c1a2e-0000-4000-8000-000000001008,Member,Care systems analyst,True
+robin.vale@harborvisits.example,Robin Vale,robin.vale@harborvisits.example,3f0c1a2e-0000-4000-8000-000000001001,Member,IT manager,True
+noor.haddad@harborvisits.example,Noor Haddad,noor.haddad@harborvisits.example,3f0c1a2e-0000-4000-8000-000000001002,Member,Director of care operations,True
+owen.pike@harborvisits.example,Owen Pike,owen.pike@harborvisits.example,3f0c1a2e-0000-4000-8000-000000001006,Member,Care coordinator,True
+lucia.brandt@harborvisits.example,Lucia Brandt,lucia.brandt@harborvisits.example,3f0c1a2e-0000-4000-8000-000000001010,Member,Care coordinator,True
+priya.raman@harborvisits.example,Priya Raman,priya.raman@harborvisits.example,3f0c1a2e-0000-4000-8000-000000001015,Member,Nurse navigator,True
+keisha.dunn@harborvisits.example,Keisha Dunn,keisha.dunn@harborvisits.example,3f0c1a2e-0000-4000-8000-000000001022,Member,Doula,True
+jonah.whitfield@harborvisits.example,Jonah Whitfield,jonah.whitfield@harborvisits.example,3f0c1a2e-0000-4000-8000-000000001027,Member,Billing analyst,True
+helen.ashby@harborvisits.example,Helen Ashby,helen.ashby@harborvisits.example,3f0c1a2e-0000-4000-8000-000000001036,Member,Housing support,True
+samir.kassab@harborvisits.example,Samir Kassab,samir.kassab@harborvisits.example,3f0c1a2e-0000-4000-8000-000000001040,Member,Security lead,True
+maria.santos2@harborvisits.example,Maria Santos,maria.santos2@harborvisits.example,3f0c1a2e-0000-4000-8000-000000001044,Member,Lactation consultant,True

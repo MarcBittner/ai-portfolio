@@ -1,0 +1,14 @@
+Device ID,Device name,Last check-in,Ownership,Device state,Encrypted,OS,Primary user UPN
+7a10-0001,HV-LT-031,2026-11-12 09:10,Corporate,wipePending,False,Windows,marcus.feld@harborvisits.example
+7a10-0002,Tessa iPhone,2026-11-15 22:05,Personal,managed,True,iOS,tessa.rourke@harborvisits.example
+7a10-0003,HV-MB-008,2026-11-16 07:12,Corporate,managed,True,macOS,grant.oyelaran@harborvisits.example
+7a10-0004,HV-MB-040,2026-11-13 16:20,Corporate,managed,True,macOS,robin.vale@harborvisits.example
+7a10-0005,HV-LT-041,2026-11-13 16:20,Corporate,managed,True,Windows,noor.haddad@harborvisits.example
+7a10-0006,HV-LT-042,2026-11-13 16:20,Corporate,managed,True,Windows,owen.pike@harborvisits.example
+7a10-0007,HV-LT-043,2026-11-13 16:20,Corporate,managed,True,Windows,lucia.brandt@harborvisits.example
+7a10-0008,HV-MB-044,2026-11-13 16:20,Corporate,managed,True,macOS,priya.raman@harborvisits.example
+7a10-0009,HV-LT-045,2026-11-13 16:20,Corporate,managed,True,Windows,keisha.dunn@harborvisits.example
+7a10-0010,HV-LT-046,2026-11-13 16:20,Corporate,managed,True,Windows,jonah.whitfield@harborvisits.example
+7a10-0011,HV-LT-047,2026-11-13 16:20,Corporate,managed,True,Windows,helen.ashby@harborvisits.example
+7a10-0012,HV-MB-048,2026-11-13 16:20,Corporate,managed,True,macOS,samir.kassab@harborvisits.example
+7a10-0013,HV-LT-049,2026-11-13 16:20,Corporate,managed,True,Windows,maria.santos2@harborvisits.example

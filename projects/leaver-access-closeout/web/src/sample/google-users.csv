@@ -1,0 +1,17 @@
+First Name [Required],Last Name [Required],Email Address [Required],Password [Required],Org Unit Path [Required],Status [READ ONLY],Last Sign In [READ ONLY],2sv Enrolled [READ ONLY]
+Tessa,Rourke,tessa.rourke@harborvisits.example,****,/Staff,Active,2026/11/06 16:02:11,TRUE
+Marcus,Feld,marcus.feld@harborvisits.example,****,/Former staff,Suspended,2026/11/12 13:31:40,TRUE
+Maria,Santos,maria.santos@harborvisits.example,****,/Former staff,Suspended,2026/10/30 11:20:05,TRUE
+Ines,Halvorsen,ines.halvorsen@harborvisits.example,****,/Former staff,Suspended,2026/10/02 15:48:19,TRUE
+Grant,Oyelaran,grant.oyelaran@harborvisits.example,****,/Staff,Active,2026/11/13 12:52:09,TRUE
+Robin,Vale,robin.vale@harborvisits.example,****,/Staff,Active,2026/11/13 13:05:09,TRUE
+Noor,Haddad,noor.haddad@harborvisits.example,****,/Staff,Active,2026/11/13 14:18:09,TRUE
+Owen,Pike,owen.pike@harborvisits.example,****,/Staff,Active,2026/11/13 15:31:09,TRUE
+Lucia,Brandt,lucia.brandt@harborvisits.example,****,/Staff,Active,2026/11/13 08:44:09,TRUE
+Priya,Raman,priya.raman@harborvisits.example,****,/Staff,Active,2026/11/13 09:57:09,TRUE
+Keisha,Dunn,keisha.dunn@harborvisits.example,****,/Staff,Active,2026/11/13 10:10:09,TRUE
+Jonah,Whitfield,jonah.whitfield@harborvisits.example,****,/Staff,Active,2026/11/13 11:23:09,TRUE
+Helen,Ashby,helen.ashby@harborvisits.example,****,/Staff,Active,2026/11/13 12:36:09,TRUE
+Samir,Kassab,samir.kassab@harborvisits.example,****,/Staff,Active,2026/11/13 13:49:09,TRUE
+Maria,Santos,maria.santos2@harborvisits.example,****,/Staff,Active,2026/11/13 14:02:09,TRUE
+Temp,Nurse 2,temp.nurse2@harborvisits.example,****,/Staff,Active,2026/11/12 19:44:30,FALSE

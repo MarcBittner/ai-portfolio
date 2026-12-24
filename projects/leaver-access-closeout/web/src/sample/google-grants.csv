@@ -1,0 +1,5 @@
+user,clientId,displayText,scopes
+tessa.rourke@harborvisits.example,840112233.apps.example,Pocket Mail Sync,https://mail.google.com/
+tessa.rourke@harborvisits.example,772045510.apps.example,Slide Helper,https://www.googleapis.com/auth/drive
+lucia.brandt@harborvisits.example,772045510.apps.example,Slide Helper,https://www.googleapis.com/auth/drive
+ines.halvorsen@harborvisits.example,640998120.apps.example,Meal Planner,https://www.googleapis.com/auth/calendar

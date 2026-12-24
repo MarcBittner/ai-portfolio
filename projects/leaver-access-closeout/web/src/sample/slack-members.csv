@@ -1,0 +1,17 @@
+username,email,status,billing-active,has-2fa,has-sso,userid,fullname
+tessa.rourke,tessa.rourke@harborvisits.example,Deactivated,0,1,1,U01004HV,Tessa Rourke
+marcus.feld,marcus.feld@harborvisits.example,Member,1,1,1,U01031HV,Marcus Feld
+maria.santos,maria.santos@harborvisits.example,Deactivated,0,1,1,U01019HV,Maria Santos
+ines.halvorsen,ines.halvorsen@harborvisits.example,Deactivated,0,1,1,U01012HV,Ines Halvorsen
+grant.oyelaran,grant.oyelaran@harborvisits.example,Member,1,1,1,U01008HV,Grant Oyelaran
+robin.vale,robin.vale@harborvisits.example,Workspace Owner,1,1,1,U01001HV,Robin Vale
+noor.haddad,noor.haddad@harborvisits.example,Member,1,1,1,U01002HV,Noor Haddad
+owen.pike,owen.pike@harborvisits.example,Member,1,1,1,U01006HV,Owen Pike
+lucia.brandt,lucia.brandt@harborvisits.example,Member,1,1,1,U01010HV,Lucia Brandt
+priya.raman,priya.raman@harborvisits.example,Member,1,1,1,U01015HV,Priya Raman
+keisha.dunn,keisha.dunn@harborvisits.example,Member,1,1,1,U01022HV,Keisha Dunn
+jonah.whitfield,jonah.whitfield@harborvisits.example,Member,1,1,1,U01027HV,Jonah Whitfield
+helen.ashby,helen.ashby@harborvisits.example,Member,1,1,1,U01036HV,Helen Ashby
+samir.kassab,samir.kassab@harborvisits.example,Workspace Admin,1,1,1,U01040HV,Samir Kassab
+maria.santos2,maria.santos2@harborvisits.example,Member,1,1,1,U01044HV,Maria Santos
+mobile-agency,build@agency.example,Multi-Channel Guest,1,0,0,U09911HV,Mobile agency

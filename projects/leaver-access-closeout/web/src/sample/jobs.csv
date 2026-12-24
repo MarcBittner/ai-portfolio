@@ -1,0 +1,3 @@
+Job,System,Runs As,Reaches Member Records,If It Stops
+Nightly referral import,Care platform,grant.oyelaran@harborvisits.example,Yes,New referrals do not reach the coordinators
+Weekly visit report,Google Sheets,noor.haddad@harborvisits.example,Yes,The Monday visit list is empty
