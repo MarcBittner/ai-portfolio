@@ -1,0 +1,8 @@
+web/node_modules
+web/.next
+web/out
+web/public/php
+**/__pycache__
+.pytest_cache
+docs
+tests

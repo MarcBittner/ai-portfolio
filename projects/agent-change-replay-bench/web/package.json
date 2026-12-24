@@ -1,0 +1,30 @@
+{
+  "name": "agent-change-replay-bench-web",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "php": "node scripts/php-assets.mjs",
+    "dev": "npm run php && next dev",
+    "typecheck": "tsc --noEmit",
+    "build": "npm run php && next build && node scripts/compress.mjs",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@fontsource-variable/jetbrains-mono": "^5.2.0",
+    "@fontsource-variable/schibsted-grotesk": "^5.2.0",
+    "graphql": "^16.11.0",
+    "next": "^15.5.9",
+    "php-wasm": "0.2.0",
+    "php-wasm-sqlite": "0.2.0",
+    "react": "^19.1.0",
+    "react-dom": "^19.1.0",
+    "sucrase": "^3.35.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.0",
+    "@types/react": "^19.1.0",
+    "@types/react-dom": "^19.1.0",
+    "typescript": "^5.8.0",
+    "vitest": "^3.2.0"
+  }
+}
