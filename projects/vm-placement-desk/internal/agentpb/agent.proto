@@ -1,0 +1,54 @@
+syntax = "proto3";
+package agent.v1;
+option go_package = "vmplacementdesk/internal/agentpb";
+
+// One host agent per hypervisor. It owns the QEMU processes and their QMP monitors.
+service HostAgent {
+  rpc Start(StartRequest) returns (Empty);
+  rpc Status(Ref) returns (DomainStatus);
+  rpc Migrate(MigrateRequest) returns (Empty);
+  rpc Progress(Ref) returns (MigrationProgress);
+  rpc Cancel(Ref) returns (Empty);
+  rpc Destroy(Ref) returns (Empty);
+  rpc Transcript(Ref) returns (QmpTranscript);
+}
+
+message Empty {}
+message Ref { string name = 1; }
+
+message StartRequest {
+  string name = 1;
+  int32 busy_mb = 2;
+  // Set on the destination: QEMU listens here and waits for the incoming migration.
+  string incoming_uri = 3;
+}
+
+message DomainStatus {
+  string run_state = 1;
+  // Read from guest memory; it rises only while the guest is executing.
+  uint32 guest_counter = 2;
+}
+
+message MigrateRequest {
+  string name = 1;
+  string uri = 2;
+  int64 max_bandwidth = 3;
+  int64 downtime_limit_ms = 4;
+}
+
+message MigrationProgress {
+  string status = 1;
+  int64 transferred = 2;
+  int64 remaining = 3;
+  int64 passes = 4;
+  double mbps = 5;
+  int64 total_ms = 6;
+  int64 downtime_ms = 7;
+  string error = 8;
+}
+
+message QmpLine {
+  string dir = 1;
+  string json = 2;
+}
+message QmpTranscript { repeated QmpLine lines = 1; }

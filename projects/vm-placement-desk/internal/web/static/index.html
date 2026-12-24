@@ -1,0 +1,175 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>VM placement desk: where should this VM run, and can it move while running?</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font:15px/1.45 system-ui,sans-serif;background:#0e1420;color:#dde4ee}
+main{max-width:1060px;margin:0 auto;padding:18px 14px 60px}
+h1{font-size:22px;margin:0 0 4px}
+h2{font-size:17px;margin:0 0 8px}
+p{margin:4px 0 10px;color:#9fadc2}
+section{background:#161e2e;border:1px solid #263149;border-radius:8px;padding:14px;margin-top:14px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:end;margin-bottom:8px}
+label{display:flex;flex-direction:column;font-size:12px;color:#9fadc2;gap:2px;max-width:100%}
+input,select,button{font:inherit;max-width:100%;background:#0e1420;color:#dde4ee;border:1px solid #38486a;border-radius:6px;padding:5px 8px}
+input[type=number]{width:96px}
+button{cursor:pointer;background:#23478f;border-color:#3a64b8}
+button.alt{background:#1b2538}
+button:disabled{opacity:.5;cursor:default}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:13px}
+th,td{text-align:left;padding:4px 8px;border-bottom:1px solid #263149;white-space:nowrap}
+tr.win td{background:#153a2a}
+tr.no td{color:#8a93a6}
+pre{margin:6px 0 0;max-height:300px;overflow:auto;background:#0a0f19;padding:10px;border-radius:6px;font-size:12px}
+.steps{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}
+.step{border:1px solid #38486a;border-radius:14px;padding:2px 10px;font-size:13px}
+.step.completed{background:#17603d}.step.rolled-back{background:#7a5a12}.step.failed{background:#7a2330}
+.big{font-size:16px;font-weight:600;margin:6px 0}
+.bar{height:8px;background:#0a0f19;border-radius:4px;overflow:hidden;min-width:90px}
+.bar i{display:block;height:100%;background:#4f86f7}
+details{margin-top:8px}summary{cursor:pointer;color:#9fc0ff}
+</style>
+<main>
+<h1>VM placement desk</h1>
+<p>Where should this virtual machine run, and can it move to another host without stopping? Place a VM, empty a host, then live migrate a real QEMU guest over QMP. The fleet is invented.</p>
+
+<section>
+<h2>1. Live migrate a running guest</h2>
+<p>Two host agents (gRPC), two real QEMU processes. The guest keeps rewriting memory while it is copied. Pick a case, then watch the state machine.</p>
+<div class="row" id="presets">
+<button data-p="2,64,300,20,">Quiet guest</button>
+<button data-p="24,16,100,8,">Write-heavy guest</button>
+<button data-p="24,1000,2000,30,">Same guest, wider link</button>
+<button data-p="24,8,100,20,destination-dies">Destination dies</button>
+</div>
+<div class="row">
+<label>Memory being rewritten (MB)<input id="busy" type="number" min="1" max="32" value="24"></label>
+<label>Bandwidth cap (MB/s)<input id="bw" type="number" min="2" max="2000" value="16"></label>
+<label>Downtime limit (ms)<input id="down" type="number" min="20" max="5000" value="100"></label>
+<label>Deadline (s)<input id="dead" type="number" min="3" max="45" value="8"></label>
+<label>Fault<select id="fault"><option value="">none</option><option value="destination-dies">destination dies mid-copy</option></select></label>
+<button id="go">Migrate</button>
+</div>
+<div id="migmsg" role="status"></div>
+<div class="steps" id="steps"></div>
+<div class="big" id="summary"></div>
+<div id="nums"></div>
+<div class="scroll" id="samples"></div>
+<details id="qmpbox" hidden><summary>QMP transcript from both hosts</summary><pre id="qmp"></pre></details>
+</section>
+
+<section>
+<h2>2. Place a new VM</h2>
+<p>Every host is either filtered out, with the reason, or scored.</p>
+<div class="row">
+<label>vCPU<input id="vcpu" type="number" min="1" value="8"></label>
+<label>Memory (GB)<input id="mem" type="number" min="1" value="64"></label>
+<label>CPU level<select id="level"><option value="2">x86-64-v2</option><option value="3">x86-64-v3</option></select></label>
+<label>Anti-affinity group<select id="group"><option value="">none</option><option>db-replicas</option></select></label>
+<label>Policy<select class="policy"></select></label>
+<button id="place">Place it</button>
+</div>
+<div class="big" id="placed"></div>
+<div class="scroll" id="cands"></div>
+<details id="xmlbox" hidden><summary>libvirt domain XML for the chosen host (rendered, not applied)</summary><pre id="xml"></pre></details>
+<div class="row" style="margin-top:12px"><button class="alt" id="compare">Compare policies on 40 arriving VMs</button></div>
+<div class="scroll" id="cmp"></div>
+</section>
+
+<section>
+<h2>3. Drain a host for maintenance</h2>
+<p>Largest VMs move first. Each one counts against its destination before the next is placed.</p>
+<div class="row">
+<label>Host<select id="host"></select></label>
+<label>Policy<select class="policy"></select></label>
+<label>Moves at once<input id="par" type="number" min="1" max="8" value="2"></label>
+<label>Link (Gbit/s)<input id="link" type="number" min="1" max="200" value="25"></label>
+<button id="drain">Plan drain</button>
+</div>
+<div class="big" id="drained"></div>
+<div class="scroll" id="moves"></div>
+</section>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const table=(head,rows)=>'<table><thead><tr>'+head.map(h=>'<th>'+h+'</th>').join('')+'</tr></thead><tbody>'+rows.join('')+'</tbody></table>';
+const tr=(cells,cls)=>'<tr class="'+(cls||'')+'">'+cells.map(c=>'<td>'+c+'</td>').join('')+'</tr>';
+async function api(path,body){
+  const r=await fetch(path,body?{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)}:undefined);
+  let j;try{j=await r.json()}catch(e){throw new Error('the service did not answer ('+r.status+')')}
+  if(!r.ok&&!j.id)throw new Error(j.error||r.status);
+  return j;
+}
+const mb=b=>(b/1048576).toFixed(1);
+let watching=0;
+function show(run){
+  $('steps').innerHTML=run.steps.map(s=>'<span class="step '+esc(s.state)+'" title="'+esc(s.note)+'">'+esc(s.state)+' · '+(s.at_ms/1000).toFixed(1)+'s</span>').join('');
+  const last=run.steps[run.steps.length-1];
+  $('summary').textContent=run.done?run.summary:last.note;
+  const s=run.samples[run.samples.length-1];
+  $('nums').innerHTML=s?'<p>Copied '+mb(s.transferred)+' MB · '+mb(s.remaining)+' MB left · memory pass '+s.passes+(run.done&&run.guest_on?' · guest counter on the '+esc(run.guest_on)+' went '+run.counter_before+' → '+run.counter_after:'')+'</p>':'';
+  const step=Math.max(1,Math.ceil(run.samples.length/10));
+  const picked=run.samples.filter((x,i)=>i%step==0||i==run.samples.length-1);
+  const top=Math.max(1,...picked.map(x=>x.remaining));
+  $('samples').innerHTML=picked.length?table(['Time','Copied MB','Left MB','Pass','Left to copy'],picked.map(x=>tr([(x.at_ms/1000).toFixed(1)+'s',mb(x.transferred),mb(x.remaining),x.passes,'<div class="bar"><i style="width:'+Math.round(100*x.remaining/top)+'%"></i></div>']))):'';
+  $('qmpbox').hidden=!run.qmp.length;
+  $('qmp').textContent=run.qmp.map(l=>l.host.padEnd(12)+l.dir+' '+l.json).join('\n');
+}
+async function watch(id,me){
+  let misses=0;
+  while(me==watching){
+    try{const run=await api('/api/migrations/'+encodeURIComponent(id));misses=0;show(run);if(run.done)break}
+    catch(e){if(++misses>5){$('migmsg').textContent=e.message;break}}
+    await new Promise(r=>setTimeout(r,700));
+  }
+  if(me==watching)$('go').disabled=false;
+}
+$('go').onclick=async()=>{
+  const me=++watching;$('go').disabled=true;$('migmsg').textContent='';
+  for(const i of ['steps','summary','nums','samples'])$(i).innerHTML='';
+  $('qmpbox').hidden=true;
+  try{
+    const j=await api('/api/migrations',{busy_mb:+$('busy').value,bandwidth_mbps:+$('bw').value,downtime_ms:+$('down').value,deadline_s:+$('dead').value,fault:$('fault').value});
+    if(j.error)$('migmsg').textContent=j.error;
+    watch(j.id,me);
+  }catch(e){$('migmsg').textContent=e.message;$('go').disabled=false}
+};
+$('presets').onclick=e=>{
+  const p=e.target.dataset.p;if(!p)return;
+  const v=p.split(',');['busy','bw','down','dead','fault'].forEach((id,i)=>$(id).value=v[i]);
+  if(!$('go').disabled)$('go').click();
+};
+$('place').onclick=async()=>{
+  try{
+    const sel=document.querySelectorAll('.policy')[0];
+    const j=await api('/api/place',{vcpu:+$('vcpu').value,mem_gb:+$('mem').value,cpu_level:+$('level').value,group:$('group').value,policy:sel.value});
+    const d=j.decision,pc=x=>Math.round(x*100)+'%';
+    $('placed').textContent=d.host?'Place on '+d.host:'No host can take this VM';
+    const rows=[...d.candidates].sort((a,b)=>(!!a.rejected)-(!!b.rejected)||b.score-a.score);
+    $('cands').innerHTML=table(['Host','Score','vCPU used after','Memory used after','Filtered out because'],rows.map(c=>c.rejected?tr([c.host,'','','',esc(c.rejected)],'no'):tr([c.host,c.score.toFixed(3),pc(c.cpu_after),pc(c.mem_after),''],c.host==d.host?'win':'')));
+    $('xmlbox').hidden=!j.domain_xml;$('xml').textContent=j.domain_xml;
+  }catch(e){$('placed').textContent=e.message;$('cands').innerHTML='';$('xmlbox').hidden=true}
+};
+$('compare').onclick=async()=>{
+  try{const j=await api('/api/compare');
+    $('cmp').innerHTML=table(['Policy','Placed','Refused','8 vCPU / 64 GB slots left','Empty hosts'],j.map(r=>tr([r.policy,r.placed,r.refused,r.large_slots,r.empty_hosts])));
+  }catch(e){$('cmp').textContent=e.message}
+};
+$('drain').onclick=async()=>{
+  try{
+    const j=await api('/api/drain',{host:$('host').value,policy:document.querySelectorAll('.policy')[1].value,parallel:+$('par').value,link_gbit:+$('link').value});
+    $('drained').textContent=j.moves.length+' VMs move in '+j.waves+' waves, about '+j.seconds+' s of copying. '+(j.stuck.length?j.stuck.length+' cannot move.':'Nothing is stuck.');
+    $('moves').innerHTML=table(['VM','vCPU','GB','Destination','Wave'],j.stuck.map(m=>tr([m.vm,m.vcpu,m.mem_gb,esc(m.why),''],'no')).concat(j.moves.map(m=>tr([m.vm,m.vcpu,m.mem_gb,m.to,m.wave]))));
+  }catch(e){$('drained').textContent=e.message;$('moves').innerHTML=''}
+};
+api('/api/fleet').then(f=>{
+  document.querySelectorAll('.policy').forEach(s=>{s.innerHTML=f.policies.map(p=>'<option>'+p+'</option>').join('');s.value='balance'});
+  $('host').innerHTML=f.hosts.filter(h=>h.state=='active').map(h=>'<option value="'+h.name+'">'+h.name+' ('+(f.vms.filter(v=>v.host==h.name).length)+' VMs)</option>').join('');
+  $('place').click();$('drain').click();
+}).catch(e=>{$('placed').textContent=e.message});
+</script>
+</html>
