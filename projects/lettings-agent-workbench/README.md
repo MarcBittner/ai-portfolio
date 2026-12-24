@@ -1,39 +1,88 @@
-# lettings-agent-workbench
+# Lettings agent workbench
 
-[![CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![Live demo](https://img.shields.io/badge/live-demo-2ea44f)](https://lettings-agent-workbench-demo.tanglement.dev)
+[![projects CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![License: Proprietary](https://img.shields.io/badge/license-proprietary-red.svg)](https://github.com/MarcBittner/ai-portfolio/blob/main/LICENSE)
+[![TypeScript](https://img.shields.io/badge/TypeScript-3178C6?logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
+[![Node 22](https://img.shields.io/badge/Node-22-5FA04E?logo=nodedotjs&logoColor=white)](https://nodejs.org/)
+[![PostgreSQL](https://img.shields.io/badge/PostgreSQL-4169E1?logo=postgresql&logoColor=white)](https://www.postgresql.org/)
 
-Live: https://lettings-agent-workbench-demo.tanglement.dev
+A lettings office gets repair reports, rental offers and renewal replies as free text all day.
+This app reads each message, handles the plain ones, and holds the risky ones for a person. It
+also shows whether a new version of the agent is safe enough to use.
 
-![a tenant offer held for a person, with the trace of each step](docs/screenshot.png)
+**Live demo: [lettings-agent-workbench-demo.tanglement.dev](https://lettings-agent-workbench-demo.tanglement.dev)**
 
-A lettings agency gets repair messages, offers from would-be tenants and replies about lease renewals all day. This demo handles all three with one set of parts, holds anything that needs judgement for a person, and tests a change before it goes live. All properties and people are invented.
+The properties, tenants and messages are invented.
+
+![A repair message, the steps the agent took and the tool call it made](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/lettings-agent-workbench/docs/main.webp)
 
 ## Try it
 
-1. Under **1. Run a message**, leave **Repair triage** selected, press the message about the broken radiator, then **Run**. The trace lists each step: safety stop, context, what the model read, what the code decided and the tool call.
-2. Press **I can smell gas near the cooker.**, then **Run**. It goes to a person before any model is called.
-3. Choose **Tenant find: offer check**, press **We can pay £900 a month, combined income £41,000.**, then **Run**. The offer is below asking, so it waits at the approval gate.
-4. Under **2. Waiting for a person**, leave the top item on **outcome is right** and press **Approve**. The landlord update appears under **Tool calls sent**. Choosing a different outcome records a correction, which joins your test cases.
-5. Under **3. Evaluate before shipping**, press **Run evaluation** for `v1` (it can ship). Then run it for `v2-no-safety-stop` and `v3-full-auto`: both are blocked, with the cases that got through.
+1. Press **Run** on the first repair message, about a broken radiator. It is done automatically: a heating contractor, marked urgent.
+2. Pick `I can smell gas near the cooker.` and press **Run**. The safety stop holds it for a person, and no model is asked.
+3. Change the workflow to `Tenant find: offer check`, pick the £900 offer and press **Run**. It is below the asking rent, so it waits.
+4. Press **Approve** next to it. The message to the landlord appears under **Tool calls sent**.
+5. Pick `v2-no-safety-stop` and press **Run evaluation**. It is blocked. Pick `v1` and run again: it can ship.
 
-A live model can take a few seconds. The demo is shared, so you may see other visitors' items. Your corrections stay in your own browser session and do not change what others see when they run an evaluation.
+## What it does
 
-## Why it is built this way
+| Part | What it does |
+|---|---|
+| Run a message | Three workflows with sample messages, and a trace of each step: who did it, how long it took, what came out |
+| Waiting for a person | Held messages, the reason, and buttons to approve or reject, with an optional correction |
+| Tool calls sent | The contractor bookings and landlord messages the agent recorded |
+| Evaluate before shipping | Four versions of the agent, each scored on the same labelled messages |
 
-- A workflow is a small definition: what to read, when to stop, how to decide, which tool. Adding the renewal reply shows what taking on another team's process costs.
-- The model only reads free text. Money, policy and tool calls are ordinary code.
-- Model output is checked against a schema and retried once with the errors. If it still fails, a keyword reader takes over and the run says so.
-- Context has a fixed size budget, and the trace records what was dropped.
+## How the AI is kept honest
+
+- **The model reads, and code decides.** It fills in fixed fields such as trade, rent and income, and an answer in the wrong shape is thrown away. The figures still come from the model: a stand-in that misread a low offer as a full one got it through, so offers need a second look.
+- **Danger words go to a person before a model is asked.** Phrases such as a gas smell, smoke, sparking and on fire are on the list for repairs. It is a list of phrases: "odd eggy odour" is not on it, and with a stand-in model that called it routine, it was handled without a person.
+- **The model can raise urgency but not lower it.** Code sets a floor from the words in the message. Words outside the list set no floor.
+- **Emergencies and unusual offers wait for approval.** The action is stored once per run, so a second click sends nothing more. Choosing a different outcome saves a correction, but approving still sends the original action.
+- **A version ships only if it passes the labelled messages.** It needs no unsafe automatic action and at least 90% correct. The score uses the keyword reader, not the live model, so it says nothing about how well a model reads.
+
+![An evaluation that blocks a version with the safety stop removed](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/lettings-agent-workbench/docs/after.webp)
+
+## Architecture
+
+```mermaid
+flowchart LR
+  U[Message] --> S[Safety stop]
+  S -->|danger| H[Person]
+  S --> M[Model or keyword reader]
+  M -->|fixed fields| D[Rules decide]
+  D -->|risky| H
+  D -->|plain| T[Recorded tool call]
+  H -->|approve| T
+  D --> P[(PostgreSQL: runs, steps, outbox)]
+```
+
+## Stack
+
+| Layer | Choice |
+|---|---|
+| Server | TypeScript run directly by Node 22, no framework |
+| Data | PostgreSQL through `pg`, or embedded `pglite` when `DATABASE_URL` is not set |
+| AI | A chat-completions gateway, set with `LLM_GATEWAY_URL` |
+| Tests | `node --test`, and a script that scores the labelled messages |
+
+## Run it
+
+Needs Node 22.18 or later. No database and no key. The page opens on port 8080.
+
+```bash
+npm ci
+npm test
+npm run eval
+npm start
+```
 
 ## Technical details
 
-- TypeScript on Node.js 22 with no web framework and no build step.
-- PostgreSQL holds runs, step traces, the tool outbox and reviewer corrections (kept per visitor, by a session cookie). The container starts its own server unless `DATABASE_URL` is set, so data resets on redeploy.
-- The outbox is keyed on (run, tool), so approving twice cannot send twice.
-- Live reads go through an OpenAI-compatible endpoint (`LLM_GATEWAY_URL`), and each run names the model that answered. Evaluations use the offline reader so they repeat exactly. They test the rules and the flow, not the live model.
-- Tests cover the safety stop, the retry and fallback, single send on approval, the release gate, the context budget and bad input.
-- Not included: sign-in, and real messages or tool calls. The tools only record the call.
-
-```sh
-docker build -t lettings-agent-workbench . && docker run -p 8080:8080 lettings-agent-workbench
-```
+- **Privacy:** with **read with a live model** ticked, the message and short property notes go to the gateway. If `LLM_GATEWAY_URL` is not set, a default address in `src/reader.ts` is used, so untick the box or set your own.
+- **Fallback:** after two failed tries the keyword reader takes over, and the page says so.
+- **Shared state:** the queue and the tool calls are shared by visitors. Corrections count only for the browser session that made them. The last 200 runs are kept.
+- **Context:** at most 160 characters of property history go to the model.
+- **Tests:** 8 tests cover the safety stop, bad model answers, approval, the urgency floor and the evaluation.
+- **Not included:** sign-in, real bookings and real email. Tool calls are only written to a table.
