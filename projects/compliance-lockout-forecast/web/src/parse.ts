@@ -1,4 +1,4 @@
-import type { Tenant } from "./graph";
+import { DAY, type Tenant } from "./graph";
 
 /** The lists a reader can replace with their own, and the Graph call that returns each one. */
 export const SECTIONS = {
@@ -6,12 +6,19 @@ export const SECTIONS = {
   deviceCompliancePolicies: "GET /v1.0/deviceManagement/deviceCompliancePolicies?$expand=assignments,scheduledActionsForRule($expand=scheduledActionConfigurations)",
   configurationPolicies: "GET /beta/deviceManagement/configurationPolicies?$expand=assignments,settings",
   managedDevices: "GET /v1.0/deviceManagement/managedDevices",
-  groups: "GET /v1.0/groups?$expand=members($select=id)",
+  groups: "GET /v1.0/groups?$expand=members",
   users: "GET /v1.0/users?$select=id,displayName,userPrincipalName",
   signIns: "GET /v1.0/auditLogs/signIns",
   managedAppRegistrations: "GET /beta/deviceAppManagement/managedAppRegistrations",
+  settings: "GET /v1.0/deviceManagement?$select=settings",
 } as const;
 export type Section = keyof typeof SECTIONS;
+/** What to know about a call before trusting its answer. */
+export const HINT: Partial<Record<Section, string>> = {
+  groups: "Graph returns at most 20 members for a group this way. For larger groups, fetch /groups/{id}/members and put the rows into \"members\".",
+  signIns: "This call returns interactive sign-ins only. An app that renews its access silently does not show up.",
+  settings: "Decides whether a device without a compliance policy counts as compliant, and after how many silent days a device fails.",
+};
 export const MAX_ROWS = 50_000;
 export const MAX_CHARS = 40_000_000;
 
@@ -45,12 +52,20 @@ const assignments = (r: Row) => {
   return rows;
 };
 
-const READ: Record<Section, (r: Row) => unknown> = {
+/** Intune knows an Entra device by its deviceId. The id in a member row is another number that no Intune record holds. */
+const member = (m: unknown) => {
+  if (!isObject(m)) return m;
+  if (typeof m.deviceId === "string") return m.deviceId;
+  if (m["@odata.type"] === "#microsoft.graph.device") throw new RowError('has a device member without "deviceId"');
+  return m.id;
+};
+
+const READ: Record<Exclude<Section, "settings">, (r: Row) => unknown> = {
   users: (r) => ({ id: text(r, "id"), displayName: text(r, "displayName", text(r, "id")), userPrincipalName: text(r, "userPrincipalName", text(r, "id")) }),
   groups: (r) => {
     const members = r.members ?? [];
     if (!Array.isArray(members)) throw new RowError('needs "members" as a list');
-    const ids = members.map((m) => (isObject(m) ? m.id : m));
+    const ids = members.map(member);
     if (!ids.every((m) => typeof m === "string")) throw new RowError('has a member without "id"');
     return { id: text(r, "id"), displayName: text(r, "displayName", text(r, "id")), members: ids };
   },
@@ -113,11 +128,21 @@ export function replaceSection(t: Tenant, section: Section, json: string): Tenan
   } catch {
     throw new Error("This is not valid JSON.");
   }
+  if (section === "settings") {
+    const s = isObject(data) && isObject(data.settings) ? data.settings : data;
+    if (!isObject(s) || typeof s.secureByDefault !== "boolean" || typeof s.deviceComplianceCheckinThresholdDays !== "number") throw new Error('Needs "secureByDefault" as true or false and "deviceComplianceCheckinThresholdDays" as a number.');
+    return { ...t, settings: { secureByDefault: s.secureByDefault, deviceComplianceCheckinThresholdDays: s.deviceComplianceCheckinThresholdDays } };
+  }
   if (isObject(data) && Array.isArray(data.value)) data = data.value;
   if (!Array.isArray(data)) throw new Error('Paste a JSON list, or a Graph answer with "value".');
   if (!data.length && !MAY_BE_EMPTY.has(section)) throw new Error("Paste at least one row.");
   if (data.length > MAX_ROWS) throw new Error(`That is ${data.length.toLocaleString("en-US")} rows. The limit is ${MAX_ROWS.toLocaleString("en-US")}.`);
-  const rows = data.map((r, i) => {
+  if (section === "signIns" && data.length) {
+    // Nobody got in with a failed sign-in, so it is no way in that the policy could take away.
+    data = data.filter((r) => !(isObject(r) && isObject(r.status) && typeof r.status.errorCode === "number" && r.status.errorCode !== 0));
+    if (!(data as unknown[]).length) throw new Error("Every sign-in in this list failed. Paste the successful ones.");
+  }
+  const rows = (data as unknown[]).map((r, i) => {
     if (!isObject(r)) throw new Error(`Row ${i + 1} is not an object.`);
     try {
       return READ[section](r);
@@ -128,10 +153,11 @@ export function replaceSection(t: Tenant, section: Section, json: string): Tenan
   });
   const next = { ...t, [section]: rows } as Tenant;
   if (section === "managedDevices" || section === "signIns") {
-    let newest = 0;
-    // The list just pasted sets the clock. The other one may still be the sample's.
-    if (section === "managedDevices") for (const d of next.managedDevices) newest = Math.max(newest, Date.parse(d.lastSyncDateTime));
-    else for (const s of next.signIns) newest = Math.max(newest, Date.parse(s.createdDateTime));
+    const latest = (times: string[]) => times.reduce((n, x) => Math.max(n, Date.parse(x)), 0);
+    const synced = latest(next.managedDevices.map((d) => d.lastSyncDateTime));
+    const signedIn = latest(next.signIns.map((r) => r.createdDateTime));
+    // Lists of one export end within days of each other. Further apart, the other one is the sample's or an old one.
+    const newest = Math.abs(synced - signedIn) <= 7 * DAY ? Math.max(synced, signedIn) : section === "managedDevices" ? synced : signedIn;
     next.asOf = new Date(newest).toISOString();
   }
   return next;

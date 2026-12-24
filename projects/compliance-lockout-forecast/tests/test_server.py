@@ -19,5 +19,8 @@ def test_the_page_may_not_send_anything_anywhere(tmp_path):
     assert "form-action 'none'" in response.headers["content-security-policy"]
 
 
-def test_an_unknown_address_is_a_plain_404(tmp_path):
-    assert client(tmp_path).get("/nothing-here").status_code == 404
+def test_an_unknown_address_leads_back_to_the_page(tmp_path):
+    response = client(tmp_path).get("/nothing-here")
+    assert response.status_code == 404
+    assert 'href="/"' in response.text
+    assert "connect-src 'none'" in response.headers["content-security-policy"]

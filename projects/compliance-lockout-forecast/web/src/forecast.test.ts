@@ -90,14 +90,22 @@ describe("device state on a day", () => {
     expect(deviceState(t, t.managedDevices[0], 4)).toMatchObject({ compliant: true, inGrace: true });
     expect(deviceState(t, t.managedDevices[0], 5).compliant).toBe(false);
   });
+  it("shows a lockout on the day it happens, whatever the hour of the export", () => {
+    const t = small((x) => {
+      x.asOf = "2027-03-11T06:10:00Z"; // earlier in the day than the hour grace ends
+      x.deviceCompliancePolicies[0].scheduledActionsForRule[0].scheduledActionConfigurations[0].gracePeriodHours = 168;
+    });
+    expect(deviceState(t, t.managedDevices[0], 4).compliant).toBe(true);
+    expect(deviceState(t, t.managedDevices[0], 5).compliant).toBe(false);
+  });
   it("a device not heard from for longer than the validity period fails, grace or not", () => {
     const t = small((x) => {
       x.managedDevices[0].isEncrypted = true;
       x.managedDevices[0].lastSyncDateTime = "2027-02-12T08:00:00Z";
       x.deviceCompliancePolicies[0].scheduledActionsForRule[0].scheduledActionConfigurations[0].gracePeriodHours = 720;
     });
-    expect(deviceState(t, t.managedDevices[0], 3).compliant).toBe(true); // 30 days on 14 March
-    expect(deviceState(t, t.managedDevices[0], 4).failures[0].cause).toBe("not-seen");
+    expect(deviceState(t, t.managedDevices[0], 2).compliant).toBe(true);
+    expect(deviceState(t, t.managedDevices[0], 3).failures[0].cause).toBe("not-seen");
   });
   it("a device without a policy follows the tenant setting", () => {
     const t = small((x) => (x.deviceCompliancePolicies = []));
@@ -215,15 +223,54 @@ describe("the sample", () => {
     expect(at(repairs)).toMatchObject({ level: "wait" });
     // Grace covers the 4 + 2 ring PCs, 9 old Windows PCs and 3 without a profile. 11 stay: silent 5, phone 1, browser 2, rooms 3.
     const grace = at([...repairs, "grace:compliance-windows:14"], 11);
-    expect(grace.level).toBe("go");
     expect(grace.perDay[4]).toBe(11);
     // 9 March + 14 days is 23 March, day 12, and the 18 are back.
     expect(grace.laterDay).toBe(12);
     expect(grace.perDay[12]).toBe(29);
+    // 11 is what the desk can take on the day, 29 is not: no plain yes.
+    expect(grace).toMatchObject({ level: "wait", headline: "Ready for Mon 15 Mar, but only until Tue 23 Mar" });
+    expect(at([...repairs, "grace:compliance-windows:14"], 29).level).toBe("go");
+    expect(at(repairs, 29).level).toBe("go");
+  });
+});
+
+describe("what must not turn into a false answer", () => {
+  it("does not ask to exclude an emergency account that a pilot policy never targets", () => {
+    const pilot = (extra: string[]) => small((x) => {
+      x.users[1].displayName = "Break glass";
+      x.conditionalAccessPolicies[0].conditions.users = { includeUsers: extra, includeGroups: ["g-users"] };
+    });
+    expect(decide(pilot([]), "ca1", 4, 10).level).toBe("go");
+    expect(decide(pilot(["u2"]), "ca1", 4, 10).level).toBe("no");
+  });
+  it("gives no yes when no sign-in falls under the policy", () => {
+    const t = small((x) => (x.conditionalAccessPolicies[0].conditions.users = { includeUsers: [], includeRoles: ["role"] }));
+    expect(decide(t, "ca1", 4, 10)).toMatchObject({ level: "wait", headline: "No answer: no sign-in falls under this policy" });
+    expect(forecast(t, "ca1", 4).notJudged.join(" ")).toContain("People it targets only that way are missing");
+  });
+  it("names an application filter it does not read", () => {
+    const t = small((x) => (x.conditionalAccessPolicies[0].conditions.applications.applicationFilter = { mode: "include", rule: "x" }));
+    expect(forecast(t, "ca1", 4).notJudged.join(" ")).toContain("applicationFilter");
   });
 });
 
 describe("a pasted export", () => {
+  it("matches a device member by its device id, because its object id is in no Intune record", () => {
+    const t = replaceSection(small(), "groups", '[{"id":"g-pcs","displayName":"PCs","members":[{"@odata.type":"#microsoft.graph.device","id":"object-1","deviceId":"aad1"}]}]');
+    t.configurationPolicies[0].assignments.push(exclude("g-pcs"));
+    expect(applied(t, t.configurationPolicies[0].assignments, t.managedDevices[0]).applies).toBe(false);
+    expect(() => replaceSection(small(), "groups", '[{"id":"g","members":[{"@odata.type":"#microsoft.graph.device","id":"object-1"}]}]')).toThrow(/deviceId/);
+  });
+  it("leaves failed sign-ins out, because nobody got in that way", () => {
+    const row = (id: string, errorCode: number) => ({ ...sample().signIns[0], id, status: { errorCode } });
+    expect(replaceSection(sample(), "signIns", JSON.stringify([row("a", 0), row("b", 50126)])).signIns.map((s) => s.id)).toEqual(["a"]);
+    expect(() => replaceSection(sample(), "signIns", JSON.stringify([row("b", 50126)]))).toThrow(/failed/);
+  });
+  it("reads the tenant settings that decide about devices without a policy", () => {
+    const t = replaceSection(sample(), "settings", '{"settings":{"secureByDefault":false,"deviceComplianceCheckinThresholdDays":45}}');
+    expect(t.settings).toEqual({ secureByDefault: false, deviceComplianceCheckinThresholdDays: 45 });
+    expect(() => replaceSection(sample(), "settings", "{}")).toThrow(/secureByDefault/);
+  });
   it("takes a Graph answer as it comes, with value wrappers and expanded members", () => {
     const t = replaceSection(sample(), "groups", '{"value":[{"id":"g","displayName":"G","members":[{"id":"user-001"}]}]}');
     expect(t.groups).toEqual([{ id: "g", displayName: "G", members: ["user-001"] }]);
@@ -238,6 +285,10 @@ describe("a pasted export", () => {
   it("moves the clock to the newest row", () => {
     const device = { ...sample().managedDevices[0], lastSyncDateTime: "2027-04-01T10:00:00Z" };
     expect(replaceSection(sample(), "managedDevices", JSON.stringify([device])).asOf).toBe("2027-04-01T10:00:00.000Z");
+  });
+  it("keeps the clock when a list of the same export is loaded back", () => {
+    const t = sample();
+    expect(Date.parse(replaceSection(t, "signIns", JSON.stringify(t.signIns)).asOf)).toBe(Date.parse("2027-03-11T06:10:00Z"));
   });
   it("answers for 5,000 devices in a few seconds", () => {
     const t = sample();

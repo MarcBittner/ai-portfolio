@@ -166,8 +166,9 @@ function drafts(t: Tenant, policyId: string, now: Forecast, chosen = ""): Draft[
 
 export function emergencyInScope(t: Tenant, policyId: string) {
   const u = t.conditionalAccessPolicies.find((p) => p.id === policyId)?.conditions.users;
+  const targeted = (id: string) => u?.includeUsers?.includes("All") || u?.includeUsers?.includes(id) || t.groups.some((g) => u?.includeGroups?.includes(g.id) && g.members.includes(id));
   const out = (id: string) => u?.excludeUsers?.includes(id) || t.groups.some((g) => u?.excludeGroups?.includes(g.id) && g.members.includes(id));
-  return u ? t.users.filter((x) => (EMERGENCY.test(x.displayName) || EMERGENCY.test(x.userPrincipalName)) && !out(x.id)) : [];
+  return u ? t.users.filter((x) => (EMERGENCY.test(x.displayName) || EMERGENCY.test(x.userPrincipalName)) && targeted(x.id) && !out(x.id)) : [];
 }
 
 function edited(t: Tenant, edit: Edit): Tenant {

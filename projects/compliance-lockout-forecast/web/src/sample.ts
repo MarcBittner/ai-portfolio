@@ -62,7 +62,7 @@ export function sample(): Tenant {
   people(34, "Finance", (u, i) => {
     const d = pc(u, { encrypted: false, sync: i < 4 ? "2027-03-05T09:00:00Z" : undefined, version: i === 4 || i === 5 ? OLD : GOOD });
     ringUsers.push(u);
-    ringPcs.push(d.id);
+    ringPcs.push(d.azureADDeviceId);
     if (i >= 25) companyPhone(u);
   });
   // Encrypted, but on a Windows version below the minimum. 3 also have a company phone.

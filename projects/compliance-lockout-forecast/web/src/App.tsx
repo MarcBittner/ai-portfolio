@@ -1,11 +1,11 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { asText, changeSet } from "./changes";
 import { ACTIVE_DAYS, ENCRYPT_DAYS, type Cause } from "./compliance";
 import { decide, HORIZON } from "./decide";
 import { date, fixesFor, replay, type Fix } from "./fixes";
 import { forecast, type Person } from "./forecast";
 import { dayAfter, type Tenant } from "./graph";
-import { replaceSection, SECTIONS, type Section } from "./parse";
+import { HINT, replaceSection, SECTIONS, type Section } from "./parse";
 import { sample } from "./sample";
 import { ADVICE, CAUSE, chain } from "./words";
 
@@ -38,10 +38,10 @@ export function App() {
     addEventListener("popstate", back);
     return () => removeEventListener("popstate", back);
   }, []);
-  const change = (next: Partial<typeof START>) => {
+  const change = (next: Partial<typeof START>, step = true) => {
     const c = { ...choice, ...next };
     setChoice(c);
-    history.pushState(null, "", `#day=${c.day}&desk=${c.capacity}${c.fixes.length ? `&fix=${c.fixes.map(encodeURIComponent).join(",")}` : ""}`);
+    history[step ? "pushState" : "replaceState"](null, "", `#day=${c.day}&desk=${c.capacity}${c.fixes.length ? `&fix=${c.fixes.map(encodeURIComponent).join(",")}` : ""}`);
   };
 
   const { tenant, done } = useMemo(() => replay(base, policyId, day, fixes), [base, policyId, day, fixes]);
@@ -79,7 +79,14 @@ export function App() {
     return [...out].sort((a, b) => b[1].locked - a[1].locked || b[1].partial - a[1].partial);
   }, [now]);
   const people = [...now.locked.map((p) => ({ ...p, locked: true })), ...now.partial.map((p) => ({ ...p, locked: false }))].filter((p) => filter === "all" || p.cause === filter);
-  const apply = (id: string) => change({ fixes: [...fixes.filter((f) => !sameGrace(f, id)), id] });
+  // A repair disappears once applied and the next one moves up, so a second quick press would hit something else.
+  const pressed = useRef(0);
+  const apply = (id: string) => {
+    if (Date.now() - pressed.current < 500) return;
+    pressed.current = Date.now();
+    change({ fixes: [...fixes.filter((f) => f !== id && !sameGrace(f, id)), id] });
+  };
+  const goTo = (id: string) => document.getElementById(id)?.scrollIntoView({ behavior: "smooth" });
   const offer = (f: Fix) => <Offer key={f.id} fix={f} before={now.locked.length} onApply={() => apply(f.id)} />;
   const emergency = offers.filter((f) => f.kind === "emergency");
   const grace = offers.filter((f) => f.kind === "grace");
@@ -90,11 +97,12 @@ export function App() {
         <div>
           <h1>Compliance lockout forecast</h1>
           <p>You are about to switch on <b>{policy.displayName}</b>. This runs the last sign-ins again as if it were on, and shows who gets locked out, why, and what to repair first.</p>
+          <p className="for">For the engineer who runs Intune and Conditional Access. {own ? "It now uses the lists you pasted." : `Sample tenant: ${base.users.length} invented accounts.`}</p>
         </div>
-        <button className="quiet" onClick={reset}>Reset sample data</button>
+        <button className="quiet" onClick={reset}>Start over with the sample</button>
       </header>
 
-      <section className={`verdict ${verdict.level}`} aria-live="polite">
+      <section id="answer" className={`verdict ${verdict.level}`} aria-live="polite">
         <h2>{verdict.headline}</h2>
         <p>{verdict.reason}</p>
         {causes[0]?.[1].locked > 0 && <p>Biggest cause: <b>{CAUSE[causes[0][0]].toLowerCase().replace("intune", "Intune").replace("entra", "Entra")}</b> ({causes[0][1].locked} locked out).</p>}
@@ -103,6 +111,7 @@ export function App() {
           <div><dt>lose one way in, keep another</dt><dd data-testid="partial">{now.partial.length}</dd></div>
           <div><dt>people whose sign-ins the policy covers</dt><dd>{now.covered}</dd></div>
         </dl>
+        {offers.length > 0 && <button className="next" onClick={() => goTo("repairs")}>See what to repair</button>}
       </section>
 
       <section className="controls">
@@ -119,7 +128,7 @@ export function App() {
           </select>
         </label>
         <label>Locked-out people the help desk can take
-          <input type="number" min={0} max={9999} value={capacity} onChange={(e) => change({ capacity: Math.min(9999, Math.max(0, Math.round(Number(e.target.value) || 0))) })} />
+          <input type="number" min={0} max={9999} value={String(capacity)} onFocus={(e) => e.target.select()} onChange={(e) => change({ capacity: Math.min(9999, Math.max(0, Math.round(Number(e.target.value) || 0))) }, false)} />
         </label>
       </section>
 
@@ -139,7 +148,7 @@ export function App() {
         </section>
       )}
 
-      <section>
+      <section id="repairs">
         <h3>What locks them out, and what repairs it</h3>
         {emergency.length > 0 && (
           <article className="cause danger">
@@ -152,7 +161,7 @@ export function App() {
             <div className="causehead">
               <h4>{CAUSE[cause]}</h4>
               <p><b>{n.locked}</b> locked out{n.partial > 0 && <>, <b>{n.partial}</b> lose one way in</>}</p>
-              <button className="link" onClick={() => { setFilter(cause); setOpen(null); document.getElementById("people")?.scrollIntoView({ behavior: "smooth" }); }}>Show these people</button>
+              <button className="link" onClick={() => { setFilter(cause); setOpen(null); goTo("people"); }}>Show these people</button>
             </div>
             {ADVICE[cause] && <p className="advice">{ADVICE[cause]}</p>}
             {offers.filter((f) => f.kind !== "grace" && f.kind !== "emergency" && f.causes[0] === cause).map(offer)}
@@ -191,7 +200,7 @@ export function App() {
           </select>
         </label>
         <div className="scroll">
-          <table>
+          <table className="people">
             <thead><tr><th>Person</th><th>On the day</th><th>First reason</th><th /></tr></thead>
             <tbody>
               {people.slice(0, limit).map((p) => (
@@ -214,11 +223,22 @@ export function App() {
           <li>A person counts as locked out when every sign-in the policy covers would be refused. Someone who did not sign in during the export is not counted.</li>
           <li>A profile change reaches PCs that synced in the {ACTIVE_DAYS} days before the export. Their disks report as encrypted {ENCRYPT_DAYS} days later.</li>
           <li>Grace is counted from the day the compliance policy was created, or from enrolment when that is later. A device that began to fail later has more time than shown.</li>
+          <li>Each day is judged as it ends, in UTC.</li>
           <li>Old operating systems stay old, and silent devices stay silent.</li>
+          <li>Office365 in a policy is read as Exchange, SharePoint and Teams. Sign-ins to its other apps are not counted.</li>
+          <li>An emergency account is recognised by its name: "emergency" or "break glass". Check the ones with other names yourself.</li>
+          <li>A device without a compliance policy counts as {tenant.settings.secureByDefault ? "not compliant" : "compliant"}, and a device fails after {tenant.settings.deviceComplianceCheckinThresholdDays} silent days. Both are tenant settings{base.settings === SAMPLE.settings ? ", here those of the sample" : ""}.</li>
           <li>Only the chosen policy is judged. Other Conditional Access policies may block someone as well.</li>
           {now.notJudged.map((n) => <li key={n}><b>Not judged:</b> {n}</li>)}
         </ul>
       </section>
+
+      {done.length > 0 && (
+        <div className="plan">
+          <span><b>{now.locked.length}</b> locked out on {date(dayAfter(tenant.asOf, day))} with {done.length === 1 ? "1 repair" : `${done.length} repairs`}</span>
+          <button className="quiet" onClick={() => goTo("answer")}>Back to the answer</button>
+        </div>
+      )}
     </main>
   );
 }
@@ -320,22 +340,25 @@ function Own({ tenant, own, onUse }: { tenant: Tenant; own: boolean; onUse: (t: 
     try {
       const next = replaceSection(tenant, section, text);
       onUse(next);
-      setMessage({ ok: true, text: `Loaded ${next[section].length} rows into ${section}. The forecast above uses them.` });
+      setMessage({ ok: true, text: `${section === "settings" ? "Loaded the tenant settings" : `Loaded ${next[section].length} ${next[section].length === 1 ? "row" : "rows"} into ${section}`}. The forecast above uses them.${/"@odata\.nextLink"/.test(text) ? " This answer was only the first page of several, so the counts are too low." : ""}` });
     } catch (e) {
       setMessage({ ok: false, text: (e as Error).message });
     }
   };
+  const left = (Object.keys(SECTIONS) as Section[]).filter((s) => tenant[s] === SAMPLE[s]);
   return (
     <section>
       <h3>Use your own tenant</h3>
-      <p>Edit one list, or paste what Graph returns for it. It stays in this tab: the page has no way to send it anywhere. {own && <b>You are not looking at the untouched sample any more.</b>}</p>
+      <p>Edit one list, or paste what Graph returns for it. It stays in this tab: the page has no code that sends it, and the browser is told to refuse background requests. </p>
+      {own && left.length > 0 && <p><b>Still from the sample: {left.join(", ")}.</b> The answer is about your tenant only when every list is yours.</p>}
       <label className="inline">List
         <select value={section} onChange={(e) => { setSection(e.target.value as Section); setMessage(null); }}>
           {Object.keys(SECTIONS).map((s) => <option key={s}>{s}</option>)}
         </select>
       </label>
       <p><code>{SECTIONS[section]}</code></p>
-      <textarea aria-label="JSON" rows={10} spellCheck={false} value={text} onChange={(e) => setText(e.target.value)} placeholder='[{ "id": "..." }] or { "value": [...] }' />
+      {HINT[section] && <p>{HINT[section]}</p>}
+      <textarea aria-label="JSON" rows={10} spellCheck={false} value={text} onChange={(e) => setText(e.target.value)} placeholder={section === "settings" ? '{ "settings": { ... } }' : '[{ "id": "..." }] or { "value": [...] }'} />
       <div className="row">
         <button onClick={use} disabled={!text.trim()}>Use this list</button>
         <button className="quiet" onClick={() => { setText(JSON.stringify(tenant[section], null, 2)); setMessage(null); }}>Load the current list</button>

@@ -55,9 +55,9 @@ function encryption(t: Tenant, d: ManagedDevice, day: number): Omit<Failure, "po
   return { cause: "encryption-not-set", found: "not encrypted, no profile turns silent encryption on" };
 }
 
-/** Whether Entra would see this device as compliant at the same hour, that many days after the export. */
+/** Whether Entra would see this device as compliant at the end of that day (UTC), so a lockout at noon counts for its own day. */
 export function deviceState(t: Tenant, d: ManagedDevice, day: number): DeviceState {
-  const now = dayAfter(t.asOf, day);
+  const now = (Math.floor(dayAfter(t.asOf, day) / DAY) + 1) * DAY - 1;
   const silent = (now - Date.parse(d.lastSyncDateTime)) / DAY;
   if (!isActive(t, d) && silent > t.settings.deviceComplianceCheckinThresholdDays) {
     return { compliant: false, inGrace: false, failures: [{ cause: "not-seen", check: `checked in within ${t.settings.deviceComplianceCheckinThresholdDays} days`, found: `last sync ${d.lastSyncDateTime.slice(0, 10)}` }] };

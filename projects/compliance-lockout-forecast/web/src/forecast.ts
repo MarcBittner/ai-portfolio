@@ -15,6 +15,7 @@ const CLIENT: Record<string, string> = {
 };
 const READ_CONDITIONS = new Set(["users", "applications", "platforms", "clientAppTypes"]);
 const READ_USERS = new Set(["includeUsers", "excludeUsers", "includeGroups", "excludeGroups"]);
+const READ_APPS = new Set(["includeApplications", "excludeApplications"]);
 const READ_CONTROLS = new Set(["block", "mfa", "passwordChange", "compliantDevice", "domainJoinedDevice", "approvedApplication", "compliantApplication"]);
 
 /** One way a person got in during the exported days: a device or platform, and a kind of client. */
@@ -113,11 +114,12 @@ function notJudged(t: Tenant, policyId: string): string[] {
   const used = (v: unknown) => v != null && v !== false && !(Array.isArray(v) && v.length === 0);
   const out: string[] = [];
   if (p) {
-    const names = [
-      ...Object.entries(p.conditions).filter(([k, v]) => !READ_CONDITIONS.has(k) && used(v)).map(([k]) => k),
-      ...Object.entries(p.conditions.users).filter(([k, v]) => !READ_USERS.has(k) && used(v)).map(([k]) => k),
-    ];
-    if (names.length) out.push(`"${p.displayName}" uses ${names.join(", ")}. The forecast does not read that and acts as if the policy applied.`);
+    const unread = (from: object, read: Set<string>) => Object.entries(from).filter(([k, v]) => !read.has(k) && !k.includes("@odata") && used(v)).map(([k]) => k);
+    const users = unread(p.conditions.users, READ_USERS);
+    const targets = users.filter((k) => k.startsWith("include"));
+    if (targets.length) out.push(`"${p.displayName}" uses ${targets.join(", ")}. The forecast does not read that. People it targets only that way are missing from the counts.`);
+    const names = [...unread(p.conditions, READ_CONDITIONS), ...unread(p.conditions.applications, READ_APPS), ...users.filter((k) => !targets.includes(k))];
+    if (names.length) out.push(`"${p.displayName}" uses ${names.join(", ")}. The forecast does not read that and acts as if it were not set.`);
     const controls = [...(p.grantControls?.builtInControls ?? []).filter((c) => !READ_CONTROLS.has(c)), ...["authenticationStrength", "termsOfUse", "customAuthenticationFactors"].filter((k) => used(p.grantControls?.[k]))];
     if (controls.length) out.push(`"${p.displayName}" asks for ${controls.join(", ")}. The forecast takes that as met.`);
   }

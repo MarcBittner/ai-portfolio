@@ -25,9 +25,10 @@ export const ADVICE: Partial<Record<Cause, string>> = {
   "not-syncing": "Ask these people to open Company Portal and press Sync.",
   "os-version": "Only an update helps. Grace buys the time for it.",
   "not-seen": "Grace does not help here. The device has to sync, or be enrolled again.",
-  "no-device-identity": "Have them use Edge signed in with the work account. No policy change repairs this.",
+  "no-device-identity": "Have them use Edge with the work account, or turn on Windows single sign-on in the other browser.",
   "unmanaged-pc": "Enrol the computer, or leave the account out.",
   "no-policy": "Assign a compliance policy for this platform.",
+  "unmanaged-phone": "Enrol the device. A shared device such as a room panel needs that, because it has no personal managed apps.",
   jailbroken: "Replace or reset the phone.",
 };
 
