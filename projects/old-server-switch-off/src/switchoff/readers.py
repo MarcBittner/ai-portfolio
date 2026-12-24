@@ -16,6 +16,7 @@ class Unreadable(ValueError):
 
 
 DAY = 86400
+NEVER = 3650 * DAY  # Windows writes an unlimited lease as some 29,000 years
 OPTION = {
     "3": "gateway", "4": "time server", "6": "DNS servers", "42": "NTP servers", "44": "WINS servers",
     "66": "boot server", "150": "phone boot server",
@@ -75,7 +76,7 @@ class Dhcp:
 
 def lease_seconds(text: str) -> int:
     """8.00:00:00 is eight days, 02:00:00 is two hours."""
-    m = re.fullmatch(r"(?:(\d+)\.)?(\d{1,2}):(\d{2}):(\d{2})(?:\.\d+)?", text)
+    m = re.fullmatch(r"(?:(\d{1,9})\.)?(\d{1,2}):(\d{2}):(\d{2})(?:\.\d+)?", text)
     if not m:
         raise Unreadable(f'The lease time "{text[:40]}" is not in the form days.hours:minutes:seconds.')
     d, h, mi, s = (int(x or 0) for x in m.groups())
@@ -151,7 +152,11 @@ def _values(node: ET.Element | None, label: str) -> Iterator[tuple[str, str]]:
 
 def _seconds(text: str) -> int | None:
     m = re.fullmatch(r"(\d+)([smhdw]?)", text.lower())
-    return int(m[1]) * {"": 1, "s": 1, "m": 60, "h": 3600, "d": DAY, "w": 7 * DAY}[m[2]] if m else None
+    if not m:
+        return None
+    # The DNS standard ends a TTL at 2^31 - 1 seconds.
+    number = int(m[1]) if len(m[1]) <= 10 else 2**31
+    return min(number * {"": 1, "s": 1, "m": 60, "h": 3600, "d": DAY, "w": 7 * DAY}[m[2]], 2**31 - 1)
 
 
 TYPES = {"A", "AAAA", "CNAME", "NS", "SRV", "SOA", "MX", "TXT", "PTR", "CAA", "DNSKEY", "RRSIG", "DS", "NSEC",
@@ -239,7 +244,7 @@ def nps(text: str) -> list[Client]:
         raise Unreadable("This is not a Network Policy Server export: it has no client list.")
     out = []
     for node in lists:
-        for c in _child(node, "Children") or []:
+        for c in _child(node, "Children") if _child(node, "Children") is not None else []:
             address = _text(c, "Properties", "IP_Address")
             if address:
                 out.append(Client(c.get("name") or _tag(c), address))
@@ -252,6 +257,7 @@ class Line:
     key: str
     value: str
     parts: tuple[str, ...]
+    edits: tuple[bool, ...] = ()  # which parts were opened with "edit" and not with "config"
 
 
 @dataclass(frozen=True)
@@ -284,7 +290,8 @@ def firewall(text: str) -> Firewall:
                 stack.pop()
         elif verb == "set" and len(rest) > 1 and not SECRET.search(rest[0]):
             path = " / ".join(s.strip("\0") for s in stack)
-            lines.append(Line(path, rest[0], " ".join(rest[1:]), tuple(s.strip("\0") for s in stack)))
+            lines.append(Line(path, rest[0], " ".join(rest[1:]), tuple(s.strip("\0") for s in stack),
+                              tuple(s.startswith("\0") for s in stack)))
             if stack and stack[0] == "system interface" and rest[0] == "ip":
                 own.add(rest[1].split("/")[0])
     if not lines:

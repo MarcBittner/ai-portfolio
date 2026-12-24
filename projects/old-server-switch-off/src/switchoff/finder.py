@@ -6,7 +6,7 @@ from dataclasses import dataclass, field, replace
 
 from . import readers
 from .names import Names, Record, Server, collect
-from .readers import DAY, OPTION, Unreadable
+from .readers import DAY, NEVER, OPTION, Unreadable
 
 SOURCES = {
     "dhcp": "DHCP export",
@@ -147,7 +147,7 @@ class _Work:
             own = r.owner == old.fqdn and r.type == "A"
             automatic = r.type in ("SRV", "NS", "SOA") or own or short in ("@", "gc._msdcs", "DomainDnsZones".lower(),
                                                                          "ForestDnsZones".lower())
-            how = "address" if r.type == "A" else "name" if r.value == old.fqdn else "alias"
+            how = "name" if own else "address" if r.type == "A" else "name" if r.value == old.fqdn else "alias"
             place = f"{short} ({r.type} record)"
             wait_why = f"computers keep the old answer for up to {span(r.ttl)}, the record's TTL"
             if automatic and (others or own or r.type == "SOA"):
@@ -180,12 +180,35 @@ class _Work:
                 was, now = (r.value, target) if r.type == "A" else (r.value + ".", target + ".")
                 change = f"{drop(was)}\n{put(now)}"
                 if r.type == "CNAME":
-                    change += (f"\n# On the new server, so that file shares answer to this name\n"
+                    change += (f"\n# So that file shares on the new server answer to this name\n"
                                f"netdom computername {self.new_server.name} /add:{r.owner}")
-                finding = replace(finding, change=change, undo=f"{drop(now)}\n{put(was)}")
+                undo = f"{drop(now)}\n{put(was)}"
+                if r.type == "CNAME":
+                    undo += f"\nnetdom computername {self.new_server.name} /remove:{r.owner}"
+                finding = replace(finding, change=change, undo=undo)
             else:
                 finding = replace(finding, change=f"Edit the {r.type} record of {r.owner} so it leads to {target}.")
             self.add(finding)
+        self._new_server_is_ready(records)
+
+    def _new_server_is_ready(self, records: list[Record]) -> None:
+        """Settings and roles move to the new server, so it has to be what the old one is in the zone."""
+        old, new, domain = self.old, self.new_server, self.old.domain.lower()
+        for type_, owner, what, breaks in (
+            ("NS", domain, "a DNS server", "Every DNS setting that moves there would find no names."),
+            ("SRV", f"_ldap._tcp.{domain}", "a domain controller",
+             "It could not answer sign-ins or take over an operation master."),
+        ):
+            listed = {r.value for r in records if r.type == type_ and r.owner == owner}
+            if old.fqdn in listed and new.fqdn not in listed:
+                self.add(Finding(
+                    f"zone:new:{type_}", "zone", f"No {type_} record for {new.name} at {owner}",
+                    f"no {type_} record for {new.fqdn}", "role",
+                    f"{new.name} is not {what} yet, says the zone. {breaks}",
+                    change=(f"# On {new.name}\nInstall-WindowsFeature AD-Domain-Services,DNS -IncludeManagementTools\n"
+                            f"Install-ADDSDomainController -DomainName {quote(old.domain)} -InstallDns"),
+                    check=f"Resolve-DnsName {quote(owner)} -Type {type_}\nrepadmin /replsummary",
+                    undo=f"# On {new.name}\nUninstall-ADDSDomainController"))
 
     def _others_answer(self, prefix: str, type_: str) -> bool:
         records: list[Record] = self.parsed.get("zone", [])
@@ -198,10 +221,11 @@ class _Work:
         known = {
             "DHCP": ("No device gets an address once its lease runs out.",
                      (f"Export-DhcpServer -ComputerName {o} -File 'C:\\Move\\dhcp.xml' -Leases\n"
-                     f"Import-DhcpServer -ComputerName {n} -File 'C:\\Move\\dhcp.xml' -BackupPath 'C:\\Move\\b' -Leases\n"
-                     f"Add-DhcpServerInDC -DnsName {quote(self.new_server.fqdn)}\n"
                      f"Invoke-Command -ComputerName {o} {{ Stop-Service DHCPServer; "
-                     "Set-Service DHCPServer -StartupType Disabled }"),
+                     "Set-Service DHCPServer -StartupType Disabled }\n"
+                     f"Install-WindowsFeature DHCP -ComputerName {n} -IncludeManagementTools\n"
+                     f"Import-DhcpServer -ComputerName {n} -File 'C:\\Move\\dhcp.xml' -BackupPath 'C:\\Move\\b' -Leases\n"
+                     f"Add-DhcpServerInDC -DnsName {quote(self.new_server.fqdn)}"),
                      f"Get-DhcpServerv4ScopeStatistics -ComputerName {n}",
                      (f"Invoke-Command -ComputerName {n} {{ Stop-Service DHCPServer }}\n"
                      f"Invoke-Command -ComputerName {o} {{ Set-Service DHCPServer -StartupType Automatic; "
@@ -213,7 +237,7 @@ class _Work:
                               f"Get-SmbShare -CimSession {n}", "Point the names back. Copy newer files back first."),
             "NPAS": ("Wi-Fi and VPN sign-in is refused, because no server answers the RADIUS question.",
                      (f"Invoke-Command -ComputerName {o} {{ Export-NpsConfiguration -Path 'C:\\Move\\nps.xml' }}\n"
-                     "# The file holds the shared secrets in plain text. Copy it by hand to the new server.\n"
+                     "# The file holds the shared secrets in plain text. Move it to the new server, leave no copy.\n"
                      f"Invoke-Command -ComputerName {n} {{ Import-NpsConfiguration -Path 'C:\\Move\\nps.xml'; "
                      "Remove-Item 'C:\\Move\\nps.xml' }\n"
                      "netsh nps add registeredserver "
@@ -245,6 +269,8 @@ class _Work:
         for name, (shown, depth) in roles.items():
             place = f"{shown} on {old}"
             if name in ("AD-Domain-Services", "DNS"):
+                if f"zone:new:{'SRV' if name.startswith('AD') else 'NS'}" in self.out.findings:
+                    continue
                 other = self._others_answer("_ldap._tcp", "SRV") if name.startswith("AD") else (
                     self._others_answer(self.old.domain.lower(), "NS"))
                 what = "Sign-in to the domain" if name.startswith("AD") else "Name lookup in the domain"
@@ -258,7 +284,7 @@ class _Work:
             elif name in known:
                 breaks, change, check, undo = known[name]
                 self.add(Finding(f"role:{name}", "roles", place, name, "role", breaks,
-                                 new=new, change=change, check=check, undo=undo))
+                                 change=change, check=check, undo=undo))
             elif depth == 0 and not name.startswith(plumbing):
                 self.add(Finding(f"role:{name}", "roles", place, name, "role",
                                  "This tool does not know the role, so a person has to say what uses it.",
@@ -310,6 +336,12 @@ class _Work:
             level, breaks = "stops", f"{who}: no name is found any more, so nearly everything looks down."
         else:
             level, breaks = "stops", f"{who}: the {shown} setting leads nowhere."
+        endless = bool(longest) and longest.lease >= NEVER and level == "stops"
+        if endless:
+            breaks += f" A lease in {longest.name} never ends, so no device there asks again by itself."
+        # The role moves first, so from then on the new server holds these options.
+        host = f"-ComputerName {quote(self.new_server.name)} " if "DHCP" in self.parsed.get("roles", {}) else ""
+        target = (host + target).strip()
         by_id = f"-OptionId {option.id} -Value" if option.id != "6" else "-DnsServer"
 
         def command(values: list[str]) -> str:
@@ -318,11 +350,12 @@ class _Work:
         reservation = place.startswith("Reservation")
         self.reference(Finding(
             f"dhcp:{key}:{option.id}", "dhcp", f"{place}, {shown}", text, "", breaks, level,
-            longest.lease if longest else 0,
+            0 if endless or not longest else min(longest.lease, NEVER),
             f"a device keeps the old value until its lease ends, up to {span(longest.lease)} in {longest.name}"
-            if longest else "",
-            change="Change the option of this reservation in the DHCP console." if reservation
-            else command([self.new(v) for v in option.values]),
+            if longest and not endless else "", by_hand=endless,
+            change=("Change the option of this reservation in the DHCP console." if reservation
+                    else command([self.new(v) for v in option.values]))
+            + ("\n# Then on each device, or restart it\nipconfig /renew" if endless else ""),
             check=f"Get-DhcpServerv4OptionValue {target} -OptionId {option.id}".replace("  ", " "),
             undo="Set the old value again in the DHCP console." if reservation else command(list(option.values)),
         ))
@@ -384,12 +417,13 @@ class _Work:
                 breaks = "Name lookup falls back to the second server." if spare else "Name lookup fails here."
                 if top.startswith("vpn"):
                     wait, why = 8 * HOUR, "connected VPN users keep the old value until they reconnect, counted as 8 hours"
-            nest = [f"{'edit' if i else 'config'} {p}" for i, p in enumerate(line.parts)]
+            nest = [f'edit "{p}"' if e else f"config {p}" for p, e in zip(line.parts, line.edits, strict=True)]
+            close = ["end"] * line.edits.count(False)
             self.reference(Finding(
                 key, "firewall", f"{line.path}, {line.key}", line.value, "", breaks, level, wait, why,
-                change="\n".join([*nest, f"set {line.key} {self.new(line.value)}"]),
+                change="\n".join([*nest, f"set {line.key} {self.new(line.value)}", *close]),
                 check="Read the configuration again and load it here as a later file.",
-                undo="\n".join([*nest, f"set {line.key} {line.value}"])))
+                undo="\n".join([*nest, f"set {line.key} {line.value}", *close])))
 
     def devices(self, devices: list[readers.Device]) -> None:
         by_hand = "Change it on the device itself. It has a fixed address, so no server setting reaches it."
@@ -424,8 +458,8 @@ class _Work:
             self.add(Finding(
                 f"radius:{c.address}", "nps", f"{c.name}, RADIUS client", c.address, "address",
                 f"Nobody can sign in through {c.name}. It is set up as a client of this server, "
-                "but no other file says where it sends sign-ins.", by_hand=True, new=self.new_server.ip,
-                change="Look at the device, and set its RADIUS server to the new one.",
+                "but no other file says where it sends sign-ins.", by_hand=True,
+                change=f"Look at the device, and set its RADIUS server to {self.new_server.ip}.",
                 check="Read the setting back from the device, and add the device to the device list.",
                 undo=f"Set {self.old.ip} again."))
 

@@ -121,7 +121,7 @@ def test_a_sign_in_client_that_no_list_has_is_found():
 
 def test_a_search_for_the_name_misses_most_uses():
     uses = [i.finding.how for i in items().values() if i.finding.how != "role"]
-    assert (len(uses), uses.count("name"), uses.count("address"), uses.count("alias")) == (29, 9, 17, 3)
+    assert (len(uses), uses.count("name"), uses.count("address"), uses.count("alias")) == (29, 10, 16, 3)
 
 
 def test_an_unlinked_policy_never_blocks():
@@ -202,7 +202,7 @@ def test_the_plan_puts_the_longest_wait_first_and_every_step_has_a_way_back():
     at = [plan.index(x) for x in ("1. Give each service", "Server options, DNS servers", "3. Change devices by hand",
                                   "4. Move the operation masters", "## Switch-off")]
     assert at == sorted(at)
-    assert "Set-DhcpServerv4OptionValue -DnsServer '10.20.0.12'" in plan
+    assert "Set-DhcpServerv4OptionValue -ComputerName 'DC03' -DnsServer '10.20.0.12'" in plan
     assert plan.count("Go back:") >= 18
 
 
@@ -217,3 +217,61 @@ def test_a_policy_name_cannot_break_out_of_the_plan():
 @pytest.mark.parametrize("seconds, words", [(86400, "1 day"), (691200, "8 days"), (600, "10 minutes"), (90, "90 seconds")])
 def test_span(seconds, words):
     assert span(seconds) == words
+
+
+def test_a_lease_that_never_ends_needs_a_visit_and_not_a_wait():
+    dhcp = FILES["dhcp"].replace("8.00:00:00", "10675199.02:48:05.4775807")
+    f = items(files=FILES | {"dhcp": dhcp})["dhcp:server:6"].finding
+    assert f.by_hand and f.wait == 0 and "never ends" in f.breaks and "ipconfig /renew" in f.change
+
+
+@pytest.mark.parametrize("ttl", ["99999999999", "9" * 5000])
+def test_an_absurd_ttl_is_no_crash(ttl):
+    files = FILES | {"zone": FILES["zone"].replace("86400 A", f"{ttl} A")}
+    assert judge(case(files=files)).answer == "no"
+
+
+def test_an_unreadable_later_file_leaves_open_uses_open():
+    broken = judge(case(later={"dhcp": "<x"}, later_on=date(2027, 1, 13)))
+    assert {i.finding.key for i in broken.items if i.blocks} == {k for k, i in items().items() if i.blocks}
+    assert "dhcp" in broken.errors
+
+
+def test_the_new_server_has_to_be_a_dns_server_and_a_domain_controller():
+    lines = [x for x in FILES["zone"].splitlines() if not ("NS\t" in x or "SRV" in x) or "dc03" not in x]
+    without = FILES | {"zone": "\n".join(lines)}
+    found = items(files=without)
+    assert {"zone:new:NS", "zone:new:SRV"} <= {k for k, i in found.items() if i.blocks}
+    assert not any(k.startswith("zone:new") for k in items())
+    c = case(files=without)
+    plan = write(c, judge(c))
+    assert plan.index("Install-ADDSDomainController") < plan.index("Set-DhcpServerv4OptionValue")
+
+
+def test_firewall_commands_are_complete_enough_to_paste():
+    f = items()["radius:10.20.0.1"].finding
+    assert f.change == 'config user radius\nedit "staff-vpn"\nset server 10.20.0.12\nend'
+    nested = "config system x\nedit 1\nconfig servers\nedit 2\nset ip 10.20.0.10\nnext\nend\nnext\nend"
+    f = items(files=FILES | {"firewall": nested})["firewall:system x / 1 / servers / 2:ip"].finding
+    assert f.change == 'config system x\nedit "1"\nconfig servers\nedit "2"\nset ip 10.20.0.12\nend\nend'
+
+
+def test_dhcp_commands_name_the_server_that_holds_the_role_by_then():
+    assert "-ComputerName 'DC03'" in items()["dhcp:server:6"].finding.change
+
+
+def test_the_address_of_a_sign_in_client_is_not_an_old_value():
+    c = case()
+    plan = write(c, judge(c))
+    assert "From `10.20.1.23`" not in plan and "From `DHCP`" not in plan
+
+
+def test_the_plan_gives_no_first_day_that_holds_while_a_file_is_missing():
+    c = case(files={k: v for k, v in FILES.items() if k != "dhcp"})
+    plan = write(c, judge(c))
+    assert "First day that holds" not in plan and "A missing file can move it." in plan
+
+
+def test_the_plan_says_when_a_change_came_too_late():
+    c = case()
+    assert "had to be done by Thu 7 Jan, before the work starts" in write(c, judge(c))

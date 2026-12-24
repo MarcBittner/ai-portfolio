@@ -4,12 +4,17 @@ from .finder import SOURCES, Finding, span
 from .judge import Case, Item, Verdict
 
 BLIND = [
-    ("Programs and scripts with the old name or address inside", "Get-SmbSession | Select ClientComputerName, ClientUserName"),
-    ("Anything that still talks to the server on the last day",
+    ("Who has files open there now, also programs and scripts", "Get-SmbSession | Select ClientComputerName, ClientUserName"),
+    ("Who still asks it for names, written to a log. Switch the log off again afterwards",
+     ("Set-DnsServerDiagnostics -Queries $true -QuestionTransactions $true -ReceivePackets $true -UdpPackets $true "
+     "-TcpPackets $true -EnableLoggingToFile $true -LogFilePath 'C:\\Move\\dns.log'")),
+    ("Who still signs in to Wi-Fi or VPN through it",
+     "Get-WinEvent -FilterHashtable @{LogName='Security'; Id=6272} -MaxEvents 50 | Format-List TimeCreated, Message"),
+    ("Every other open connection. DNS and RADIUS do not show here, because they use UDP",
      "Get-NetTCPConnection -State Established | Group RemoteAddress | Sort Count -Descending"),
     ("Scheduled tasks on other machines, run there",
-     "Get-ScheduledTask | Where { \"$($_.Actions.Execute) $($_.Actions.Arguments)\" -match 'OLDSERVER' }"),
-    ("Certificates for secure directory lookup", "Get-ChildItem Cert:\\LocalMachine\\My"),
+     "Get-ScheduledTask | Where { \"$($_.Actions.Execute) $($_.Actions.Arguments)\" -match 'OLDSERVER|OLDADDRESS' }"),
+    ("Certificates it holds for secure directory lookup", "Get-ChildItem Cert:\\LocalMachine\\My"),
 ]
 
 
@@ -28,7 +33,15 @@ def _code(text: str) -> list[str]:
 def _step(n: int, item: Item, case: Case) -> list[str]:
     f = item.finding
     head = f"{n}. **{_flat(f.place)}** ({SOURCES[f.source]})"
-    done = f"done on {item.changed:%a %-d %b}" if item.changed else f"by {item.change_by:%a %-d %b} for the planned day"
+    if item.changed:
+        done = f"done on {item.changed:%a %-d %b}"
+    elif item.change_by < case.start:
+        done = (f"had to be done by {item.change_by:%a %-d %b}, before the work starts. "
+                "This is why the planned day does not hold")
+    elif f.how == "role":
+        done = f"before any later step that leads to {case.new.name}"
+    else:
+        done = f"by {item.change_by:%a %-d %b} for the planned day"
     out = [f"### {head}", "", f"Without it: {_flat(f.breaks)}", "", f"Change: {done}."]
     if f.new:
         out += ["", f"From `{f.value.replace('`', ' ')}` to `{f.new.replace('`', ' ')}`."]
@@ -55,15 +68,17 @@ def write(case: Case, v: Verdict) -> str:
         f"Old server: {case.old.fqdn}, {case.old.ip}. New server: {case.new.fqdn}, "
         + (f"takes over {case.old.ip}." if case.takes_address else f"{case.new.ip}."), "",
         (f"Planned for {case.off:%A %-d %B %Y}, 18:00. Safe on that day: {answer}. "
-        f"First day that holds: {v.earliest:%A %-d %B %Y}."), "",
+        + (f"Earliest day by the files that are here: {v.earliest:%A %-d %B %Y}. A missing file can move it."
+         if v.gaps else f"First day that holds: {v.earliest:%A %-d %B %Y}.")), "",
         "Made from exported files. No command here was run.", "",
     ]
     if v.gaps:
         out += ["Not covered:", "", *[f"- {_flat(g)}" for g in v.gaps], ""]
     parts = [
-        ("1. Give each service a new home", lambda f: f.source == "roles" and needed(f)),
+        ("1. Give each service a new home", lambda f: f.how == "role" and needed(f)),
         ("2. Change the settings, longest wait first",
-         lambda f: f.source in ("dhcp", "zone", "gpo", "firewall") and needed(f) and not f.by_hand),
+         lambda f: f.source in ("dhcp", "zone", "gpo", "firewall") and needed(f) and not f.by_hand
+         and f.how != "role"),
         ("3. Change devices by hand", lambda f: f.by_hand and needed(f)),
         ("4. Move the operation masters", lambda f: f.source == "fsmo"),
     ]
@@ -85,10 +100,11 @@ def write(case: Case, v: Verdict) -> str:
         "1. Look for what the files cannot show. Run these on the old server, unless a line says otherwise:", "",
     ]
     for what, command in BLIND:
-        out += [f"   {what}:", "", f"       {command.replace('OLDSERVER', case.old.name)}", ""]
+        out += [f"   {what}:", "", f"       {command.replace('OLDSERVER', case.old.name).replace('OLDADDRESS', case.old.ip)}", ""]
     out += [
-        "2. Disconnect the network card, but leave the server on. Wait one working day.",
-        "3. If something stops, connect the card again. Everything works as before. Find the cause, then start over.",
+        ("2. Disconnect the network card, but leave the server on. Wait one working day. "
+        "Ask who runs month-end jobs, because one day does not show those."),
+        "3. If something stops, connect the card again. Find the cause, then start over.",
         "4. If the server is a domain controller, connect it again and demote it: `Uninstall-ADDSDomainController`.",
         "5. Switch it off. Keep it for 30 days before the disk is wiped.", "",
     ]

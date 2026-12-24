@@ -9,12 +9,16 @@
                                 3600       ) ; default TTL
 @                       3600 NS	dc01.corp.example.
 @                       3600 NS	dc02.corp.example.
+@                       3600 NS	dc03.corp.example.
 @                       600  A	10.20.0.10
                         600  A	10.20.0.11
+                        600  A	10.20.0.12
 _kerberos._tcp          600  SRV	0 100 88	dc01.corp.example.
                         600  SRV	0 100 88	dc02.corp.example.
+                        600  SRV	0 100 88	dc03.corp.example.
 _ldap._tcp              600  SRV	0 100 389	dc01.corp.example.
                         600  SRV	0 100 389	dc02.corp.example.
+                        600  SRV	0 100 389	dc03.corp.example.
 dc01                    3600 A	10.20.0.10
 dc02                    3600 A	10.20.0.11
 dc03                    3600 A	10.20.0.12

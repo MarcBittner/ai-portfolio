@@ -23,7 +23,7 @@ input:not([type='radio'], [type='file']), textarea { min-height: 44px; padding: 
 .answer:focus, h2:focus { outline: none; }
 code, pre { font-family: ui-monospace, 'Cascadia Mono', Menlo, Consolas, monospace; font-size: 0.86rem; }
 code { overflow-wrap: anywhere; }
-pre { overflow-x: auto; background: #f4f5f6; padding: 0.6rem 0.75rem; border-radius: 4px; }
+pre { white-space: pre-wrap; overflow-wrap: anywhere; background: #f4f5f6; padding: 0.6rem 0.75rem; border-radius: 4px; }
 small { display: block; color: var(--soft); font-size: 0.92rem; overflow-wrap: anywhere; }
 .error { color: var(--bad); font-weight: 600; }
 .tools { display: flex; flex-wrap: wrap; gap: 0.5rem; }
@@ -109,3 +109,6 @@ details[open] .what small::before { content: '\2212'; }
   .answer { font-size: 1.2rem; }
   header p { font-size: 0.95rem; }
 }
+
+/* The entry that caused it can be far below the answer on a phone, so the message stays in sight. */
+.alert { position: sticky; top: 0; z-index: 1; background: #fff; padding: 0.6rem 0.75rem; border: 2px solid var(--bad); border-radius: 4px; }

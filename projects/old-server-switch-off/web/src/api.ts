@@ -79,8 +79,9 @@ export const plan = async (c: Case): Promise<Blob> => (await call('/api/plan', c
 export function redact(text: string): string {
   return text
     .replace(/(<((?:\w+:)?\w*(?:Secret|Password|cpassword)\w*)(?:\s[^>]*)?>)[^<]*(<\/\2>)/gi, '$1removed$3')
-    .replace(/(cpassword=")[^"]*"/gi, '$1removed"')
-    .replace(/^(\s*set\s+\S*(?:secret|passw|psk|private-key|token|community)\S*\s+).+$/gim, '$1removed')
+    .replace(/(\bcpassword=")[^"]*"/gi, '$1removed"')
+    // A private key runs over many lines inside one pair of quotes.
+    .replace(/^([ \t]*set[ \t]+\S*(?:secret|passw|psk|key|token|community)\S*[ \t]+)(?:"[^"]*"|.+)[^\n]*$/gim, '$1removed')
 }
 
 /** Windows tools write UTF-16 as often as UTF-8. */

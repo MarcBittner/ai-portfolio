@@ -6,7 +6,7 @@ export function Files({ sample, state, errors, use, close }: {
   sample: Sample
   state: Case
   errors: Record<string, string>
-  use: (c: Case) => void
+  use: (c: Case) => Promise<string>
   close: () => void
 }) {
   const [draft, setDraft] = useState(state)
@@ -29,11 +29,12 @@ export function Files({ sample, state, errors, use, close }: {
     setNote(`${file.name} is read. Press "Check these files".`)
   }
 
-  function send() {
+  async function send() {
     if (Object.keys(draft.later).length && !draft.later_on) return setNote('Say on which day the later files were made.')
     const same = JSON.stringify(draft.files) === JSON.stringify(state.files)
-    use({ ...draft, marks: same ? draft.marks : {}, later_on: Object.keys(draft.later).length ? draft.later_on : null })
-    close()
+    const wrong = await use({ ...draft, marks: same ? draft.marks : {}, later_on: Object.keys(draft.later).length ? draft.later_on : null })
+    if (wrong) setNote(wrong)
+    else close()
   }
 
   const text = (label: string, value: string, change: (v: string) => void) =>
@@ -66,13 +67,13 @@ export function Files({ sample, state, errors, use, close }: {
               onChange={e => put(source, e.target.value)} />
             <input type="file" aria-labelledby={`h-${source}`}
               onChange={e => { const file = e.target.files?.[0]; e.target.value = ''; void pick(source, file) }} />
-            {errors[source] && <p className="error">{errors[source]}</p>}
+            {errors[source] && set[source] && <p className="error">{errors[source]}</p>}
           </div>
         ))}
       </div>
       <p role="status">{note}</p>
       <div className="tools">
-        <button className="primary" onClick={send}>Check these files</button>
+        <button className="primary" onClick={() => void send()}>Check these files</button>
         <button onClick={close}>Close</button>
       </div>
     </section>

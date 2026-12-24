@@ -34,7 +34,7 @@ export function Uses({ state, verdict, sources, mark }: {
   return (
     <section>
       <h2>Searching the files for {state.old.name} finds {count('name')} of {things(uses.length, 'use')}</h2>
-      <p>The others say only the address, or another name that leads to it.</p>
+      <p>The others lead to it by its address or by another name.</p>
       <div className="filters" role="group" aria-label="Show uses">
         {filters.map(([w, label]) => (
           <button key={w} aria-pressed={way === w} onClick={() => setWay(w)}>{label} <b>{w === 'all' ? verdict.items.length : count(w)}</b></button>
@@ -75,20 +75,22 @@ function Row({ item, state, source, from, to, mark }: {
   const f = item.finding
   const [on, setOn] = useState(item.changed ?? state.later_on ?? state.start)
   const plain = f.level === 'cleanup'
+  const settled = item.state === 'clear' || item.state === 'kept'
   const marked = state.marks[f.key]
   return (
     <li>
       <details>
         <summary>
-          <span className="what"><strong>{f.breaks}</strong><small>{source}: {f.place}</small></span>
+          <span className="what"><strong>{settled ? f.place : f.breaks}</strong><small>{settled ? source : `${source}: ${f.place}`}</small></span>
           {!plain && <span className="when"><span className={`tag ${item.state}`}>{stateWord(item)}</span>
             {item.new_in_later && <span className="tag denied">New since the first files</span>}
             {!f.follows && item.state !== 'kept' && <small>{item.blocks && item.state === 'open' && item.change_by < state.start
-              ? `Had to change by ${short(item.change_by)}` : `Ready ${short(item.ready)}`}</small>}</span>}
+              ? `Had to change by ${short(item.change_by)}` : `${{ open: 'Earliest', denied: 'Earliest' }[item.state as string] ?? 'Ready'} ${short(item.ready)}`}</small>}</span>}
           {!plain && !f.follows && item.state !== 'kept' && <Bar item={item} state={state} from={from} to={to} />}
         </summary>
         <div className="more">
           {!plain && <p>{item.why}</p>}
+          {settled && <p>Without the change: {f.breaks}</p>}
           <p><code>{f.value}</code>{f.new && <> becomes <code>{f.new}</code></>}</p>
           {([['Change', f.change], ['Check', f.check], ['Go back', f.undo]] as const).map(([t, text]) => text && (
             <div key={t}><h4>{t}</h4><pre tabIndex={0}>{text}</pre></div>

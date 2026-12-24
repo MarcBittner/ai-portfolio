@@ -1,4 +1,4 @@
-import { cleanup, render, screen, waitFor } from '@testing-library/react'
+import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, beforeEach, expect, test, vi } from 'vitest'
 import { decode, redact, type Case, type Item, type Verdict } from './api'
@@ -62,6 +62,25 @@ test('a dead server keeps the last answer and says so', async () => {
   screen.getByText('No.')
 })
 
+test('a refused entry never stands above an old answer', async () => {
+  render(<App />)
+  await screen.findByText('No.')
+  down = true
+  fireEvent.change(screen.getByLabelText('Switch off on'), { target: { value: '2027-01-02' } })
+  expect((await screen.findByRole('alert')).textContent).toContain('last one that was checked')
+  screen.getByRole('heading', { name: 'Can DC01 be switched off on Friday 15 January?' })
+})
+
+test('refused files keep the boxes open and say why', async () => {
+  const user = userEvent.setup()
+  render(<App />)
+  await user.click(await screen.findByRole('button', { name: 'Use your own files' }))
+  down = true
+  await user.click(screen.getByRole('button', { name: 'Check these files' }))
+  await waitFor(() => expect(screen.getAllByText(/did not answer/)).toHaveLength(2))
+  screen.getByRole('textbox', { name: 'DHCP export' })
+})
+
 test('a reload keeps the marks, and a reset takes them away', async () => {
   const user = userEvent.setup()
   const { unmount } = render(<App />)
@@ -100,6 +119,7 @@ test('missed changes are corrected on the day after the later files', () => {
 })
 
 test('redact keeps what the check needs', () => {
+  expect(redact('set private-key "-----BEGIN\nabc\n-----END"\nset ip 10.0.0.1')).toBe('set private-key removed\nset ip 10.0.0.1')
   expect(redact('  set secret ENC abc\n  set server "10.0.0.1"\n  set psksecret x')).toBe('  set secret removed\n  set server "10.0.0.1"\n  set psksecret removed')
   expect(redact('<a cpassword="zzz" path="\\\\dc01\\x"/>')).toBe('<a cpassword="removed" path="\\\\dc01\\x"/>')
 })

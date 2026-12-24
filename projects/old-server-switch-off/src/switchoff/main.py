@@ -11,9 +11,10 @@ from typing import Annotated, Literal
 
 from fastapi import FastAPI, Request
 from fastapi.exceptions import RequestValidationError
-from fastapi.responses import JSONResponse, Response
+from fastapi.responses import JSONResponse, RedirectResponse, Response
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field, field_validator, model_validator
+from starlette.exceptions import HTTPException
 
 from .finder import SOURCES, TooMany
 from .judge import Case, judge
@@ -29,10 +30,22 @@ Day = Annotated[date, Field(ge=date(2000, 1, 1), le=date(2100, 1, 1))]
 NAMES = {"dhcp": "dhcp.xml", "gpo": "gpo.xml", "zone": "zone.dns", "nps": "nps.xml", "firewall": "firewall.conf",
          "devices": "devices.csv", "roles": "roles.txt", "fsmo": "fsmo.txt"}
 
+FIELDS = {("old", "name"): "The old server's name", ("old", "ip"): "The old server's address",
+          ("new", "name"): "The new server's name", ("new", "ip"): "The new server's address", ("domain",): "The domain"}
+DAYS = {("start",): "The first day of work", ("off",): "The switch-off day", ("later_on",): "The day of the later files"}
+
 
 class ServerIn(BaseModel):
-    name: str = Field(pattern=r"^[A-Za-z0-9]([A-Za-z0-9-]{0,61}[A-Za-z0-9])?$")
+    name: str
     ip: str
+
+    @field_validator("name")
+    @classmethod
+    def host_name(cls, value: str) -> str:
+        value = value.strip()
+        if not re.fullmatch(r"[A-Za-z0-9]([A-Za-z0-9-]{0,61}[A-Za-z0-9])?", value):
+            raise ValueError("can hold letters, digits and hyphens, up to 63 of them, and no dots")
+        return value
 
     @field_validator("ip")
     @classmethod
@@ -40,13 +53,13 @@ class ServerIn(BaseModel):
         try:
             return str(ipaddress.IPv4Address(value.strip()))
         except ValueError:
-            raise ValueError(f'"{value[:40]}" is not an IPv4 address') from None
+            raise ValueError(f'is "{value[:40]}", which is not an IPv4 address such as 10.20.0.10') from None
 
 
 class CaseIn(BaseModel):
     old: ServerIn
     new: ServerIn
-    domain: str = Field(max_length=250)
+    domain: str
     files: Files
     later: Files = {}
     later_on: Day | None = None
@@ -61,7 +74,7 @@ class CaseIn(BaseModel):
     def dns_name(cls, value: str) -> str:
         value = value.strip().strip(".").lower()
         if not re.fullmatch(r"[a-z0-9]([a-z0-9-]*[a-z0-9])?(\.[a-z0-9]([a-z0-9-]*[a-z0-9])?)+", value):
-            raise ValueError("this is not a domain name such as corp.example")
+            raise ValueError(f'is "{value[:40]}", which is not a domain name such as corp.example')
         return value
 
     @model_validator(mode="after")
@@ -113,9 +126,25 @@ def create_app(dist: Path = DIST) -> FastAPI:
     @app.exception_handler(RequestValidationError)
     async def invalid(_: Request, error: RequestValidationError) -> JSONResponse:
         first = error.errors()[0]
-        where = ".".join(str(p) for p in first["loc"][1:])
+        if first["type"] == "json_invalid":
+            return JSONResponse({"error": "This is not a request this service can read."}, 422)
+        field = tuple(str(p) for p in first["loc"][1:])
+        if first["type"] == "string_too_long" and field[0] in ("files", "later"):
+            return JSONResponse({"error": f"{SOURCES.get(field[1], field[1])} is over 3 MB."}, 422)
+        if field[:1] in DAYS and first["type"] != "missing":
+            return JSONResponse({"error": f"{DAYS[field[:1]]} has to be a date from 2000 to 2100."}, 422)
+        if field in FIELDS and first["type"] == "value_error":
+            return JSONResponse({"error": f"{FIELDS[field]} {first['msg'].removeprefix('Value error, ')}."}, 422)
+        where = ".".join(field)
         text = first["msg"].removeprefix("Value error, ")
         return JSONResponse({"error": f"{where}: {text}" if where else text[:1].upper() + text[1:] + "."}, 422)
+
+    @app.exception_handler(HTTPException)
+    async def lost(request: Request, error: HTTPException) -> Response:
+        if request.method == "GET" and not request.url.path.startswith(("/api/", "/assets/")):
+            return RedirectResponse("/", 303)
+        text = "There is nothing at this address." if error.status_code == 404 else "This address does not work that way."
+        return JSONResponse({"error": text}, error.status_code)
 
     @app.exception_handler(TooMany)
     async def too_many(_: Request, error: TooMany) -> JSONResponse:
@@ -137,7 +166,7 @@ def create_app(dist: Path = DIST) -> FastAPI:
         return response
 
     @app.get("/health")
-    def health() -> dict[str, str]:
+    async def health() -> dict[str, str]:
         return {"status": "ok"}
 
     @app.get("/api/sample")

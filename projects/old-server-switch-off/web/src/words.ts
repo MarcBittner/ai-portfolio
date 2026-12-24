@@ -36,7 +36,7 @@ export function nextStep(c: Case, v: Verdict, sampleOn: string | null): Next {
   if (open.length) {
     const on = c.later_on && c.later_on > c.start ? c.later_on : c.start
     return { do: 'mark', keys: open.map(i => i.finding.key), on, label: `Mark all ${open.length} as changed on ${short(on)}`,
-      why: 'See what is left if every setting is changed on the first day.' }
+      why: 'Try it: what is left if everything is changed on the first day?' }
   }
   if (sampleOn && !c.later_on) {
     return { do: 'after', label: `Load the files from ${short(sampleOn)}`,
@@ -47,7 +47,7 @@ export function nextStep(c: Case, v: Verdict, sampleOn: string | null): Next {
       why: 'Every setting is changed. What is left is waiting.' }
   }
   if (v.answer === 'unsure') return { do: 'files', label: 'Add the missing files', why: 'A gap in the files is never a yes.' }
-  return { do: 'plan', label: 'Download the change plan', why: 'The steps in order, each with its command, its check and the way back.' }
+  return { do: 'plan', label: 'Download the change plan', why: 'The steps in order, with commands, checks and the way back.' }
 }
 
 export const COMMANDS: Record<string, string> = {

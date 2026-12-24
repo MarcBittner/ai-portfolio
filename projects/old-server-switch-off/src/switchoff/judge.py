@@ -55,6 +55,11 @@ def days(seconds: int) -> int:
 def judge(case: Case) -> Verdict:
     first = find(case.files, case.old, case.new)
     second = find(case.files | case.later, case.old, case.new) if case.later else None
+    unread = {k: v for k, v in second.errors.items() if k in case.later} if second else {}
+    if unread:
+        # A later file that cannot be read proves nothing, so its earlier version still counts.
+        second = find(case.files | {k: v for k, v in case.later.items() if k not in unread}, case.old, case.new)
+        second.errors |= unread
     findings = dict(first.findings)
     if second:
         findings |= second.findings
