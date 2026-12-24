@@ -1,50 +1,94 @@
-# table-grounded-document-qa
+# Table-Grounded Document Questions
 
-[![CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![Live demo](https://img.shields.io/badge/live-demo-2ea44f)](https://table-grounded-document-qa.demo.tanglement.ai)
+[![projects CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![License: Proprietary](https://img.shields.io/badge/license-proprietary-red.svg)](https://github.com/MarcBittner/ai-portfolio/blob/main/LICENSE)
+[![Python 3.12](https://img.shields.io/badge/Python-3.12-3776AB?logo=python&logoColor=white)](https://www.python.org/)
+[![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
+[![PyTorch](https://img.shields.io/badge/PyTorch-EE4C2C?logo=pytorch&logoColor=white)](https://pytorch.org/)
 
-Live: https://table-grounded-document-qa.demo.tanglement.ai
+When software reads a business report as plain text, it can lose the column headings, the page
+break and the line that says "in thousands". Then it quotes a wrong number. This app reads the
+tables from their layout, answers a question, and marks the cell the answer came from.
 
-![a question answered three ways, with the cited cell marked on page 2](docs/screenshot.png)
+**Live demo: [table-grounded-document-qa.demo.tanglement.ai](https://table-grounded-document-qa.demo.tanglement.ai)**
 
-A software agent that reads a business report as plain text loses the column headings, the page break and the line that says "amounts in thousands". It then quotes a wrong number with full confidence. This demo reads the tables from their layout, answers the question, and marks the cell the answer came from, or says it cannot answer. All documents and figures are invented.
+All documents and figures are invented.
+
+![One question answered three ways, with the cited cell boxed on page 2](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/table-grounded-document-qa/docs/main.webp)
 
 ## Try it
 
-1. Open the page. **Row on a later page** is already pressed: *Plain text* says 908 (wrong), the other two readings say 908,000, and the cell is boxed on page 2, under a table that started on page 1.
-2. Press **Two-cell calculation**. Two cells are boxed and the steps under *Layout + PyTorch* show the subtraction and the units.
-3. In **Document**, choose **A style the model never trained on**, then press **Totals row**. The hand-written rules do not recognise the totals label and decline. The small PyTorch model reads it.
-4. Press **Reworded row name**. The question uses different words from the table, and both table readings say *Not answered*. This is a known miss.
-5. Choose the first document again, press **Download this PDF**, pick that file in **Upload PDF**, type `What was Q2 revenue at Foxglove Park?` and press **Ask**. Expect 693,000.
+1. The page opens with a question about a row on page 2. **Plain text** says 908, which is wrong. **Layout + rules** and **Layout + PyTorch** say 908,000, and the cell is boxed on the page.
+2. Press the "Two-cell calculation" button. Two cells are boxed, and the steps show the subtraction and the step from thousands to dollars: 32,000.
+3. Set **Document** to **A style the model never trained on** and press "Totals row". The rules do not know this label and decline. The small trained model finds it: 9,311,000.
+4. Press "Reworded row name". The question uses other words than the table, and both layout readings say **Not answered**. This is a known miss.
+5. Go back to the first document, press **Download this PDF**, and pick that file in **Upload PDF**. Ask "What was Q2 revenue at Foxglove Park?" and press **Ask**. Both layout readings say 693,000.
 
-## Why it is built this way
+## What it does
 
-- Every answer carries the page and box of the cells it used, so a person can check it in seconds. With no matching row and column, it declines.
-- A small PyTorch model decides what each line is (heading, header, data, total, note). Hand-written rules do the same job beside it, so you can see what the model adds.
-- The server runs the two trained layers in NumPy. PyTorch is used only to train at build time, which keeps the running service near 120 MB.
-- The benchmark has a second set in a restyled layout that training never saw, and question types the system is known to fail.
+| Part | What it does |
+|---|---|
+| Answers | Shows three ways of reading the same file, with the steps |
+| Cited page | Draws the page and boxes the cells behind the answer |
+| Parsed tables | Shows the tables as the app understood them |
+| Benchmark | Counts right answers by question type for two sets of generated reports |
 
-## Results
+## How the AI is kept honest
 
-Correct answers out of questions asked, 40 generated reports per set. The full table is on the page.
+- **Table answers mark their cells.** The two layout readings give the page and the box, so a person can check them. A marked cell can still answer the wrong question: ask for an average, or name a year that is not there, and it may return a single value without a warning.
+- **With no match, it declines.** If no row, column or sentence fits, it says so. But if you ask for a total at a place that is not in the report, it gives the grand total.
+- **The trained model has one small job.** It says what each line is: heading, header, data, total or note. Plain code does the rest, and hand-written rules do the same job beside it. On restyled reports the model got 25 of 40 totals right and the rules got none.
+- **The known misses are on the page.** The benchmark has a question type that both layout readings fail, 0 of 40. The reports come from one generator, so the scores compare the three readings and do not predict results on real reports.
 
-| Question type, restyled set | Plain text | Layout + rules | Layout + PyTorch |
-| --- | --- | --- | --- |
-| Table lookup | 0 / 120 | 105 / 120 | 120 / 120 |
-| Row on a later page | 0 / 34 | 34 / 34 | 34 / 34 |
-| Totals row | 0 / 40 | 0 / 40 | 25 / 40 |
-| Reworded row name | 0 / 40 | 0 / 40 | 0 / 40 |
+![Two boxed cells and the steps of a subtraction](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/table-grounded-document-qa/docs/after.webp)
 
-The documents come from one generator, including the restyled ones. These numbers show how the three readings differ on these cases, not how they would do on real filings.
+## Architecture
+
+```mermaid
+flowchart LR
+  P[PDF] --> L[Lines and cells with positions]
+  L --> R[Rules label each line]
+  L --> M[Small trained model labels each line]
+  R --> T[Tables, units and footnotes]
+  M --> T
+  T --> Q[Match row and column] --> A[Answer and boxed cells]
+  P --> F[Plain text reading] --> A
+```
+
+## Stack
+
+| Layer | Choice |
+|---|---|
+| Page | One static HTML page, no build step |
+| Server | Python 3.12 in the image, FastAPI |
+| PDF | pdfplumber for words and positions, pypdfium2 for page pictures, reportlab for the samples |
+| Model | Two small layers, trained with PyTorch and run with NumPy |
+| Tests | pytest |
+
+## Run it
+
+Needs Python 3.11 or newer. No database and no key.
+
+```bash
+cd projects/table-grounded-document-qa
+python3 -m venv .venv
+. .venv/bin/activate
+pip install -e ".[dev]"
+python -m docqa.build artifacts       # trains the model and runs the benchmark
+pytest
+uvicorn docqa.api:app --port 8080     # http://localhost:8080
+```
+
+On Linux the default PyTorch download is large. `ci.sh` shows how to install the smaller CPU version first.
 
 ## Technical details
 
-- Python, FastAPI, pdfplumber for words and positions, pypdfium2 for page images, PyTorch for training, one HTML page.
-- Pipeline: words to lines and cells, a role for each line, tables with stacked headers, continuation pages, units and footnotes, then row and column matching.
-- "Plain text" is a deliberately simple baseline: it picks the best matching line of extracted text and reads a number from it.
-- Question matching is by words, with no embeddings, language model or vision model.
-- Uploads: text PDFs up to 2 MB and 8 pages. The last five are kept in memory. Scanned pages are refused.
-- Tests (pytest) cover continued tables, units, footnotes, refusals, uploads and bad files.
-
-```sh
-docker build -t table-grounded-document-qa . && docker run -p 8080:8080 table-grounded-document-qa
-```
+- **Privacy:** there is no sign-in. The last five uploads are kept in memory under a random id, and a restart clears them. Do not upload private files to the live demo.
+- **Running without PyTorch:** it is needed for training only. The server loads the saved numbers, and trains at first start if they are missing.
+- **Matching:** by words, with no language model. A row must be named as the table names it.
+- **Uploads:** PDF files with text, up to 2 MB, 8 pages and 6,000 words. Scanned pages are refused.
+- **Benchmark:** 40 reports in the training style and 40 restyled ones. The model was trained on neither.
+- **Plain text:** a simple reading on purpose. It takes the closest line and picks a number from it, so a stronger text reader would do better.
+- **Tests:** they cover tables that run over a page, units, footnotes, declined questions, uploads and broken files.
+- **Not included:** scanned documents, sign-in and stored files.
