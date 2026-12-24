@@ -1,0 +1,9 @@
+name,utc_offset,cleared,cleared_from,leave
+Engineer A,-8,yes,,2027-01-25..2027-01-31
+Engineer B,-5,yes,,2026-12-28..2027-01-03;2027-01-18..2027-01-24
+Engineer C,-6,yes,,2027-01-18..2027-01-24
+Engineer D,-8,no,,
+Engineer E,-5,no,,2027-01-04..2027-01-10
+Engineer F,-7,no,,
+Engineer G,-6,no,,2026-12-28..2027-01-03
+Engineer H,-8,no,,
