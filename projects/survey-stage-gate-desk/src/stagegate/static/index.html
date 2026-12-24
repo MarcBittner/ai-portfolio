@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Survey stage-gate desk</title>
+<style>
+:root{--ink:#17212b;--mute:#5b6975;--line:#dbe2e8;--bg:#f4f6f8;--card:#fff;--accent:#0b5c7a;--met:#1b6e3c;--missed:#a3261d;--unclear:#8a5a00}
+*{box-sizing:border-box}
+body{margin:0;font:15px/1.45 system-ui,sans-serif;color:var(--ink);background:var(--bg)}
+main{max-width:1100px;margin:0 auto;padding:16px}
+h1{font-size:24px;margin:4px 0}h2{font-size:18px;margin:0 0 6px}h3{font-size:15px;margin:14px 0 4px}
+p{margin:6px 0}.mute{color:var(--mute);font-size:13px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:14px;margin-top:14px;min-width:0}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%}th,td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:12px;color:var(--mute);font-weight:600}
+tr.pick{cursor:pointer}tr.sel{background:#e8f2f6}
+button{font:inherit;border:1px solid var(--accent);background:#fff;color:var(--accent);border-radius:6px;padding:6px 12px;cursor:pointer}
+button.primary,button.on{background:var(--accent);color:#fff}
+button:disabled{opacity:.45;cursor:default}
+button.link{border:0;background:none;padding:0;text-align:left;text-decoration:underline}
+select,input,textarea{font:inherit;padding:6px;border:1px solid var(--line);border-radius:6px;max-width:100%}
+.row label{display:flex;flex-wrap:wrap;gap:6px;align-items:center;min-width:0;max-width:100%}
+textarea{width:100%;min-height:56px}input[type=number]{width:80px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:8px 0}
+.tag{display:inline-block;border-radius:4px;padding:1px 8px;font-weight:600;font-size:13px;border:1px solid currentColor;white-space:nowrap}
+.met,.go{color:var(--met)}.missed,.stop{color:var(--missed)}.unclear,.hold{color:var(--unclear)}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;background:var(--bg);padding:12px;border-radius:6px;font-size:13px}
+#error{color:var(--missed);font-weight:600}
+</style>
+</head>
+<body>
+<main>
+<h1>Stage-gate review for survey AI workstreams</h1>
+<p>Five AI tools for a household health survey program are up for their go / no-go review. Each had its quality threshold fixed before anyone saw a result. Decide which to fund, hold or stop, move the money, and take the report to the funder.</p>
+<p class="mute" id="stamp"></p>
+
+<section class="card">
+<h2>Portfolio</h2>
+<div class="scroll"><table><thead><tr><th>Workstream</th><th>Evidence says</th><th>Your decision</th><th>Budget</th><th>Unspent</th><th>Model cost / month</th></tr></thead><tbody id="list"></tbody></table></div>
+<p class="mute" id="totals"></p>
+</section>
+
+<section class="card" id="detail"></section>
+
+<section class="card">
+<h2>Report to the funder</h2>
+<div class="row"><button class="primary" id="build">Build funder report</button><button id="save" disabled>Download report</button><button id="reset">Start over</button></div>
+<p id="error" role="alert"></p>
+<pre id="report">Record at least one decision, then build the report.</pre>
+</section>
+<p class="mute">All surveys, results and budgets are invented. Decisions stay in this browser tab.</p>
+</main>
+<script>
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const pct = (v, d = 1) => (v * 100).toFixed(d) + "%";
+const usd = (v) => "$" + v.toLocaleString("en-US");
+const tag = (v) => `<span class="tag ${v}">${v[0].toUpperCase() + v.slice(1)}</span>`;
+let data, selected = "questionnaire", decisions = {}, money = {}, reportText = "";
+
+async function post(url, body) {
+  const r = await fetch(url, {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify(body)});
+  const j = await r.json();
+  if (!r.ok) throw new Error(typeof j.detail === "string" ? j.detail : "The request was not accepted.");
+  return j;
+}
+
+function list() {
+  $("list").innerHTML = data.workstreams.map((w) => `<tr class="pick ${w.id === selected ? "sel" : ""}" data-id="${w.id}">
+    <td><button class="link">${esc(w.name)}</button></td><td>${tag(w.recommended)}</td>
+    <td>${decisions[w.id] ? tag(decisions[w.id].call) : "not yet"}</td>
+    <td>${usd(money[w.id] ?? w.budget)}</td>
+    <td>${usd(decisions[w.id]?.call === "stop" && money[w.id] !== undefined ? 0 : (money[w.id] ?? w.budget) - w.spent)}</td>
+    <td>${usd(w.inference_month)}</td></tr>`).join("");
+}
+
+function measured(c) {
+  if (c.kind === "gap") return `${pct(c.old)} face to face, ${pct(c.new)} by phone<br><span class="mute">difference ${(c.value * 100).toFixed(1)} points (${(c.low * 100).toFixed(1)} to ${(c.high * 100).toFixed(1)}), n = ${c.total} each</span>`;
+  return `${pct(c.value)} (${c.passed} of ${c.total})<br><span class="mute">95% interval ${pct(c.low)} to ${pct(c.high)}</span>`;
+}
+
+function detail(w) {
+  const rows = w.criteria.map((c) => `<tr><td>${esc(c.label)}</td>
+    <td>${c.kind === "gap" ? "within " + (c.target * 100).toFixed(0) + " points" : "at least " + pct(c.target, 0)}</td>
+    <td>${measured(c)}</td><td>${tag(c.verdict)}${c.trial ? `<br><span class="mute">at ${(c.trial.target * 100).toFixed(0)}: ${c.trial.verdict} (set after results, does not count)</span>` : ""}</td>
+    <td><input type="number" min="0" max="100" step="1" data-key="${c.key}" aria-label="Try another target for ${esc(c.label)}" value="${Math.round((c.trial?.target ?? c.target) * 100)}"></td></tr>`).join("");
+  const fails = w.criteria.flatMap((c) => c.failures);
+  const d = decisions[w.id];
+  const others = data.workstreams.filter((o) => o.id !== w.id);
+  $("detail").innerHTML = `<h2>${esc(w.name)}</h2><p>${esc(w.tool)}</p>
+    <p class="mute">Thresholds locked ${data.locked_on}, plan ${w.plan_hash}. Results ${data.evaluated_on}.</p>
+    <div class="scroll"><table><thead><tr><th>Acceptance criterion</th><th>Locked threshold</th><th>Measured</th><th>Verdict</th><th>What if</th></tr></thead><tbody>${rows}</tbody></table></div>
+    <div class="row"><button id="trial">Try these targets</button></div>
+    ${w.causes.length ? `<h3>Why cases failed</h3><div class="scroll"><table><thead><tr><th>Cause</th><th>Cases</th></tr></thead><tbody>${w.causes.map(([c, n]) => `<tr><td>${esc(c)}</td><td>${n}</td></tr>`).join("")}</tbody></table></div>
+    <details><summary>See all ${fails.length} failed cases</summary><p class="mute">${fails.map((f) => esc(f.id + ": " + f.cause)).join("<br>")}</p></details>` : ""}
+    <h3>Your decision</h3>
+    <div class="row">${["go", "hold", "stop"].map((c) => `<button data-call="${c}" class="${d?.call === c ? "on" : ""}">${c[0].toUpperCase() + c.slice(1)}</button>`).join("")}
+    <label>If stopping, move unspent funding to <select id="to">${others.map((o) => `<option value="${o.id}" ${d?.to === o.id ? "selected" : ""}>${esc(o.name)}</option>`).join("")}</select></label></div>
+    <label for="reason">Reason (required when you go against the evidence)</label>
+    <textarea id="reason" maxlength="600">${esc(d?.reason || "")}</textarea>
+    <p id="decide-error" class="missed" role="alert"></p>`;
+}
+
+function render() { list(); detail(data.workstreams.find((w) => w.id === selected)); }
+
+async function load() {
+  data = await (await fetch("/api/portfolio")).json();
+  $("stamp").textContent = `Thresholds were locked on ${data.locked_on}; the evaluation ran on ${data.evaluated_on}. A criterion is met or missed only when the whole 95% interval is on one side of its threshold.`;
+  totals(data.workstreams.reduce((s, w) => s + w.inference_month, 0));
+  render();
+}
+function totals(inference) {
+  $("totals").textContent = `Portfolio ${usd(data.workstreams.reduce((s, w) => s + w.budget, 0))}. Model and cloud cost of work still running: ${usd(inference)} a month.`;
+}
+
+function stale() { reportText = ""; $("save").disabled = true; $("report").textContent = "Decisions changed. Build the report again."; }
+
+$("list").addEventListener("click", (e) => {
+  const tr = e.target.closest("tr[data-id]");
+  if (tr) { selected = tr.dataset.id; render(); }
+});
+
+$("detail").addEventListener("click", async (e) => {
+  const w = data.workstreams.find((x) => x.id === selected);
+  if (e.target.id === "trial") {
+    const targets = Object.fromEntries([...$("detail").querySelectorAll("input[data-key]")].map((i) => [i.dataset.key, Number(i.value) / 100]));
+    try {
+      const trialled = await post("/api/trial", {workstream: w.id, targets});
+      detail(trialled);
+    } catch (err) { $("decide-error").textContent = err.message; }
+    return;
+  }
+  const call = e.target.dataset.call;
+  if (!call) return;
+  const next = {...decisions, [w.id]: {call, reason: $("reason").value, to: call === "stop" ? $("to").value : null}};
+  try {
+    const out = await post("/api/review", {decisions: next});
+    decisions = next; money = out.money; totals(out.inference_month); stale(); $("error").textContent = ""; render();
+  } catch (err) { $("decide-error").textContent = err.message; }
+});
+
+$("build").addEventListener("click", async () => {
+  if (!Object.keys(decisions).length) { $("error").textContent = "Record at least one decision first."; return; }
+  try {
+    reportText = (await post("/api/review", {decisions})).report;
+    $("report").textContent = reportText; $("save").disabled = false; $("error").textContent = "";
+  } catch (err) { $("error").textContent = err.message; }
+});
+$("save").addEventListener("click", () => {
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([reportText], {type: "text/markdown"}));
+  a.download = "stage-gate-report.md"; a.click(); URL.revokeObjectURL(a.href);
+});
+$("reset").addEventListener("click", () => {
+  decisions = {}; money = {}; selected = "questionnaire"; $("error").textContent = ""; load(); stale();
+  $("report").textContent = "Record at least one decision, then build the report.";
+});
+load();
+</script>
+</body>
+</html>
