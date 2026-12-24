@@ -1,39 +1,92 @@
-# Plugin pull request security reviewer
+# A security check for plugin code changes
 
-A customer builds a plugin on a programmable EMR and opens a pull request. Detection rules flag the risky lines (SQL built from input, patient identifiers in logs, a committed secret, an open route, patient data over plain HTTP). A model picks one fix per finding from a closed list. Code applies the fixes, re-scans, and checks that no other line changed. A person approves. All code, hosts and names are invented.
+[![Live demo](https://img.shields.io/badge/live-demo-2ea44f)](https://plugin-pr-security-reviewer.demo.tanglement.ai)
+[![projects CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![License: Proprietary](https://img.shields.io/badge/license-proprietary-red.svg)](https://github.com/MarcBittner/ai-portfolio/blob/main/LICENSE)
+[![Python](https://img.shields.io/badge/Python-3.11%2B-3776AB?logo=python&logoColor=white)](https://www.python.org/)
+[![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
 
-Live: https://plugin-pr-security-reviewer.demo.tanglement.ai
+Someone adds a plugin to a medical records system, and one careless line can expose patient
+data. This app flags such lines in a proposed code change, suggests fixes, checks
+the result and waits for a person to approve it.
 
-## Try it (about three minutes)
+**Live demo: [plugin-pr-security-reviewer.demo.tanglement.ai](https://plugin-pr-security-reviewer.demo.tanglement.ai)**
 
-1. Click **Five defects in one plugin**. Each flagged line is listed with the rule and why it matters.
-2. Click **Ask the model**. The label says which model answered. A fix that does not match the rule, or that only silences it, is blocked with the reason and the model gets one retry. If no model answers the rule planner does and says so.
-3. Read the checks, then **Approve** to see the patched code. Every other line is byte-identical.
-4. Click **Try a risky change by hand**: suppressing a finding, deleting a vulnerable line and patching a clean line are each refused.
-5. Open **Export endpoint** and **Clean pull request**; the clean one raises nothing.
-6. Click **Run evaluation**: each rule is tested on a defect and on its safe counterpart.
+All code, hosts and names are invented.
+
+![Findings in a sample code change](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/plugin-pr-security-reviewer/docs/main.webp)
+
+## Try it
+
+1. Press **Five defects in one plugin**. Each flagged line is listed with its rule and why it matters.
+2. Press **Ask the model**. Each check passes or fails.
+3. Press **Use the rule planner**, then **Approve**. The patched code appears.
+4. Press **Try a risky change by hand**. It is blocked: it silences one finding and deletes a flagged line.
+5. Press **Clean pull request**, which raises nothing, then **Run evaluation**.
+
+## What it does
+
+| Part | What it does |
+|---|---|
+| Cases | Three sample changes, editable. Text past 3,000 characters is cut, then more than 40 lines are refused |
+| Findings | Line, rule and reason |
+| Proposed change | Fixes from the model or the rules, or a fixed hand-made set written for the first sample |
+| Checks | Fix fits the rule, findings covered, re-scan, other lines untouched |
+| Approved output | The patched code and a short audit log |
+| Evaluation | Fixed cases for the scanner, the checks and the rule planner |
+
+## How the AI is kept honest
+
+- **The model picks fixes, code edits the lines.** It returns a line number and a fix name from a fixed list of seven. Code templates make the change.
+- **Silencing is blocked.** A proposed fix that adds a `# nosec` comment or deletes a flagged line fails a check. A `# nosec` already in the submitted code does make the scanner skip that line.
+- **The model gets at most two tries.** After a blocked answer, the second try is told what failed. A change shown as blocked cannot be approved.
+- **A fix is checked against the other lines.** The checks compare the lines that have no fix, before and after. Unusual line break characters come out as ordinary ones.
+
+![A risky change blocked](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/plugin-pr-security-reviewer/docs/after.webp)
+
+## Architecture
+
+```mermaid
+flowchart LR
+  B[Browser page] --> A[FastAPI]
+  A --> K[Propose and judge]
+  K --> S[Scanner and checks]
+  K --> G[Model gateway]
+  A --> M[(Proposals and audit in memory)]
+  A --> V[Offline evaluation] --> K
+```
+
+## Stack
+
+| Layer | Choice |
+|---|---|
+| Server | Python, FastAPI, Uvicorn, Pydantic |
+| Scanner | Five regular expressions |
+| Page | One static HTML file |
+| Model | Optional, through a chat completions gateway |
+| Tests | pytest |
 
 ## Run it
 
+Needs Python 3.11 or newer.
+
 ```bash
+cd projects/plugin-pr-security-reviewer
+python -m venv .venv && . .venv/bin/activate
 pip install -e ".[dev]"
-uvicorn plugsec.api:app --reload          # http://127.0.0.1:8000
-LLM_GATEWAY_URL=http://localhost:8080 uvicorn plugsec.api:app   # with a model
-python -m plugsec.evaluate                # per-class scores, exit 1 on regression
 pytest -q
+python -m plugsec.evaluate
+uvicorn plugsec.api:app --port 8080
 ```
 
-## Why it is built this way
-
-- **Code decides, the model suggests.** The model only chooses from a fixed list of fixes; the scanner re-runs on the patched code and has the last word.
-- **False positives are tested too.** Parameterized queries, keys read from the environment and logs without identifiers must not fire.
-- **No silencing.** A fix that adds a suppression comment or deletes the line is refused: it hides the finding without removing it.
-- **Works with no model at all.** Every model step has a rule-based path, so tests and the evaluation give the same numbers every run.
+Open http://127.0.0.1:8080. Set `LLM_GATEWAY_URL` to use a model.
 
 ## Technical details
 
-- Python 3.11, FastAPI, one static page, no database. Proposals and the audit log live in memory.
-- `domain.py`: five regex detection rules, the closed fix list, line-level fix templates, the guard (fix must target a finding and match its rule, every finding covered, re-scan clean, only flagged lines change).
-- The scanner is a small rule set for demonstration, not a substitute for a SAST product.
-- `kit.py`: the propose, verify, retry loop (two attempts, the second one gets the rejection reasons), strict JSON parsing, and the gateway client. Model calls go through the shared gateway (`LLM_GATEWAY_URL`); an offline or unreachable gateway falls back to the rule planner and the page says which one answered.
-- The evaluation scores the offline paths (analysis, guard, rule planner). It does not score the live model.
+- **Rules:** SQL built from input, patient identifiers in logs, a committed key or password, a route with authentication off, and patient data sent over plain HTTP.
+- **Limits of the scanner:** it reads one line at a time and matches only certain shapes. Code split over lines or written another way can pass. A line with two findings gets one fix, which may not clear both. The HTTP rule covers post and put calls of the `requests` library.
+- **Limits of the fixes:** a clean re-scan means no rule fires. It does not show that the patched code runs or is safe.
+- **Model fallback:** without a gateway, the rule planner answers and the page says so. Some broken replies cause a server error.
+- **Storage:** the last 200 proposals are held in memory and lost on restart. There is no sign-in.
+- **Privacy:** in model mode the submitted code goes to the gateway.
+- **Evaluation:** `python -m plugsec.evaluate` exits non-zero if a case fails. It does not score a model.
