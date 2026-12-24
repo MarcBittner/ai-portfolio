@@ -4,7 +4,7 @@ from .models import Limits, Pilot
 
 DECISIONS = {"scale": "Scale now", "queue": "Next in line", "fix": "Fix first", "test": "Test first", "stop": "Stop"}
 STEPS = {
-    "claim_gap": "The claim against the pilot's own counts",
+    "claim_gap": "Gap between the claim and the pilot's own counts",
     "recount": "Recounted from the pilot's own numbers",
     "anyway": "Would have happened without the tool",
     "not_margin": "Sales that are cost, not margin",
@@ -61,7 +61,7 @@ def reason_text(reason: str, p: Pilot, a: Assessment) -> str:
     if reason == "no_comparison":
         if p.comparison == "before":
             return "It compares one period with another. Season, price and promotions changed too."
-        return "Everybody got the tool, so nobody knows how many would have done the same without it."
+        return "No group without the tool is reported, so nobody can say how many would have done the same without it."
     if reason == "no_order_link":
         moved = f"{lift_text(p, a)}. " if a.lift is not None else ""
         return moved + "No orders are tied to it yet, so it is a signal, not money."
@@ -71,12 +71,20 @@ def reason_text(reason: str, p: Pilot, a: Assessment) -> str:
     if reason == "too_small":
         return (f"The middle estimate pays ({usd(a.net_mid)}), the low end does not ({usd(a.net_low)}). "
                 "The test was too small to tell.")
+    if reason == "cannot_settle" and a.lift is None:
+        return f"There is no fair comparison, and a test that settles it takes longer than {MAX_TEST_WEEKS} weeks."
     if reason == "cannot_settle":
         return f"The result could be chance, and a test that settles it takes longer than {MAX_TEST_WEEKS} weeks."
     if reason == "loses_money":
         if a.lift <= 0:
             return f"{lift_text(p, a)}. It costs money and brings none."
         return f"{lift_text(p, a)}, but discounts and running costs take more than that brings."
+    if reason == "no_gain_shown":
+        counted = f"With {p.ai.units:,} and {p.control.units:,} counted"
+        if a.lift <= 0:
+            return f"{lift_text(p, a)}. {counted} that may be chance, but nothing here says it pays."
+        return (f"{lift_text(p, a)}, too little to cover its costs. {counted} the true gain may be larger, "
+                "but nothing here says so.")
     if reason == "no_effect":
         return f"{lift_text(p, a)}. There is no gain to put a price on."
     if reason == "best_case_loses":
@@ -134,9 +142,10 @@ def next_step(p: Pilot, a: Assessment) -> str:
         "no_order_link": lambda: "Count the orders of people who came this way, in both groups.",
         "no_budget_line": lambda: "Name the contract, overtime or open post that ends. "
                                   f"It must be worth more than {usd(p.run_cost + p.setup_cost / live_share(p))} a year.",
-        "too_small": lambda: f"Run the test about {a.test.weeks} weeks longer, to about {about(a.test.per_arm)} in each group.",
+        "too_small": lambda: f"Run the test about {a.test.weeks} weeks longer, to about {about(a.test.per_arm)} "
+                             "in each group. That is enough if the gain stays as measured.",
         "no_comparison": lambda: f"Leave a random group without it: {about(a.test.per_arm)} in each group, "
-                                 f"for {a.test.weeks} weeks or more.",
+                                 f"for {a.test.weeks} weeks or more. That is sized for a gain of {points(a.test.gain)}.",
     }
     return step[a.reason]()
 
@@ -159,5 +168,7 @@ def memo(r: Review, limits: Limits, pilots: dict[str, Pilot], texts: dict[str, d
                 lines.append(f"- {p.name} ({p.team}). {t['why']} Next: {t['next_step']}")
     lines += ["", "HOW THIS IS COUNTED",
               "Margin is counted only against a random group without the tool. Hours count only where a budget is cut. "
-              "Revenue is not counted as profit."]
+              "Revenue is not counted as profit. A customer won in the first 12 months counts with the orders of the 12 months "
+              "after that, so part of the money comes later. The amount that stands up counts each pilot on its own; "
+              "the plan leaves out people whom two of its pilots share."]
     return "\n".join(lines)

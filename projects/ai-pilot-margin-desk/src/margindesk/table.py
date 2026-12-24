@@ -30,6 +30,8 @@ def slug(name: str, taken: set[str]) -> str:
 
 def guard(v):
     # A spreadsheet runs a cell that begins like this as a formula.
+    if isinstance(v, float) and v.is_integer():
+        return int(v)
     return "'" + v if isinstance(v, str) and v[:1] in "=+-@\t\r" and v else v
 
 

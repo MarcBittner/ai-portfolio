@@ -41,7 +41,7 @@ Press a pilot's name for its bridge from claim to money, its test result and a f
 
 - **Code decides, the model only copies numbers.** The model reads the owner's note. It has no field for a decision, and other keys in its answer are ignored. It can still put a number in the wrong place, so the page shows the source words before you add the pilot.
 - **A number needs the note's own words.** The model must quote the note. Code refuses a number when the quote is not in the note, or the number is not in the quote.
-- **Without a random comparison, a claim counts zero.** Last month against this month is not enough. The desk then gives the size of a test that would settle it.
+- **Without a random comparison, a claim counts zero.** Last month against this month is not enough. The desk then gives a test size and the gain it is meant for. If the true gain is smaller, that test is too small.
 - **Hours are money only where a budget is cut.** A visibility score without orders counts zero too. Both can still be useful. The desk does not price that.
 - **The screen says who read the note.** If no model answers, fixed rules read it. They know common phrasings, not free prose.
 
@@ -92,5 +92,5 @@ python -m uvicorn margindesk.main:app --port 8080
 - **Safety rules:** a pilot over its limit waits, whatever it earns. A clean but small sample is not enough: a 1% limit needs 268 results with none bad.
 - **Privacy:** pilots stay in the browser's local storage. The server keeps no copy. If a model is connected, the text of a note goes to it.
 - **Model:** set `LLM_GATEWAY_URL` to an OpenAI-compatible address, with `LLM_GATEWAY_KEY` and `LLM_MODEL` if it needs them.
-- **Limits:** 14 pilots, one kind of order, one year. Adding up low ends is cautious. Tests take no build weeks here.
+- **Limits:** 14 pilots, one kind of order, one year. A customer won in that year counts with 12 months of orders, so part of the money comes later. Adding up low ends is cautious. Tests take no build weeks here.
 - **Not included:** sign-in, live data from shop or ad systems, tracking after launch.

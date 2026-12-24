@@ -51,6 +51,8 @@ def test_the_guided_path(sample):
     body = ask(sample)
     body["pilots"].append(win_back(sample, with_reply=False))
     assert decisions(body)["win-back-writer"] == "test"
+    row = next(p for p in client.post("/api/review", json=body).json()["pilots"] if p["id"] == "win-back-writer")
+    assert row["why"].startswith("No group without the tool is reported")  # the note is silent; it does not say nobody was
     body["pilots"][-1] = win_back(sample, with_reply=True)
     after = decisions(body)
     assert after["win-back-writer"] == "scale"
@@ -83,6 +85,8 @@ def test_wrong_input_is_answered_in_words(sample):
     assert client.post("/api/review", content=b"{", headers={"content-type": "application/json"}).status_code == 422
     body = ask(sample, build_weeks=-1)
     assert client.post("/api/review", json=body).json()["error"].startswith("Build weeks:")
+    assert client.post("/api/review", json=ask(sample, cash=1e12)).json()["error"] \
+        == "One-off cash: must be at most 100,000,000,000."
 
 
 def test_an_empty_review_is_allowed(sample):
@@ -96,6 +100,11 @@ def test_csv_round_trip(sample):
     assert back.status_code == 200, back.text
     body = ask(sample)
     assert decisions(body | {"pilots": back.json()["pilots"]}) == decisions(body)
+
+
+def test_csv_writes_whole_dollars_without_a_decimal_point(sample):
+    text = client.post("/api/to-csv", json={"pilots": sample["pilots"]}).json()["csv"]
+    assert ",3244000," in text and ".0," not in text
 
 
 def test_csv_cells_cannot_start_a_formula(sample):
@@ -152,6 +161,34 @@ def test_a_live_model_is_asked_and_checked(sample, monkeypatch):
     assert seen["path"] == "/v1/chat/completions" and seen["body"]["model"]
     assert r["source"] == "model" and r["fields"]["ai_units"]["by"] == "model"
     assert r["refused"][0]["field"] == "control_units" and "control_units" not in r["fields"]
+
+
+def test_a_model_that_drips_its_answer_is_cut_off(sample, monkeypatch):
+    class Drip(BaseHTTPRequestHandler):
+        def do_POST(self):
+            self.rfile.read(int(self.headers["content-length"]))
+            self.send_response(200)
+            self.send_header("content-length", "500")
+            self.end_headers()
+            try:
+                for _ in range(30):
+                    self.wfile.write(b" ")
+                    time.sleep(0.1)
+            except OSError:
+                pass
+
+        def log_message(self, *_):
+            pass
+
+    server = HTTPServer(("127.0.0.1", 0), Drip)
+    threading.Thread(target=server.serve_forever, daemon=True).start()
+    monkeypatch.setenv("LLM_GATEWAY_URL", f"http://127.0.0.1:{server.server_port}")
+    monkeypatch.setenv("LLM_TIMEOUT", "0.5")
+    start = time.monotonic()
+    r = client.post("/api/read-note", json={"text": sample["note"]["note"]}).json()
+    assert time.monotonic() - start < 2
+    assert r["source"] == "rules" and r["model_problem"] == "did not answer in time"
+    server.shutdown()
 
 
 def test_the_largest_review_answers_quickly(sample):

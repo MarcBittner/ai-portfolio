@@ -252,13 +252,18 @@ def _ask(base: str, note: str) -> str:
         key = os.environ.get("LLM_GATEWAY_KEY", "")
         deadline = float(os.environ.get("LLM_TIMEOUT", "20"))
         url = base + ("" if base.endswith("/v1") else "/v1") + "/chat/completions"
-        r = httpx.post(
-            url, timeout=deadline, headers={"authorization": f"Bearer {key}"} if key else {},
+        end, got = time.monotonic() + deadline, bytearray()
+        with httpx.stream(
+            "POST", url, timeout=deadline, headers={"authorization": f"Bearer {key}"} if key else {},
             json={"model": os.environ.get("LLM_MODEL", "default"), "temperature": 0, "max_tokens": 1500,
                   "messages": [{"role": "system", "content": SYSTEM}, {"role": "user", "content": note}]},
-        )
-        r.raise_for_status()
-        return str(r.json()["choices"][0]["message"]["content"])
+        ) as r:
+            r.raise_for_status()
+            for chunk in r.iter_bytes():  # httpx limits each read, not the whole answer
+                got += chunk
+                if time.monotonic() > end or len(got) > 1_000_000:
+                    raise ModelError("did not answer in time")
+        return str(json.loads(got)["choices"][0]["message"]["content"])
     except httpx.TimeoutException as e:
         raise ModelError("did not answer in time") from e
     except (httpx.HTTPError, httpx.InvalidURL, ValueError, KeyError, IndexError, TypeError) as e:

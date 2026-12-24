@@ -16,7 +16,7 @@ function Bridge({ pilot, row }: { pilot: Pilot; row: Row }) {
       <p className="muted">{pilot.claim_basis ? `How the team got to its claim: “${pilot.claim_basis}”.` : "The team gave no basis for its claim."}</p>
       <div className="scroll">
         <table className="bridge">
-          <thead><tr><th>Step</th><th aria-label="Bar" /><th className="r">A year</th></tr></thead>
+          <thead><tr><th>Step</th><th aria-label="Bar" /><th className="r">Dollars</th></tr></thead>
           <tbody>
             {bars.map((b, i) => (
               <tr key={i} className={b.kind} title={`${b.label}: ${exact(b.amount)}`}>
@@ -29,6 +29,8 @@ function Bridge({ pilot, row }: { pilot: Pilot; row: Row }) {
           </tbody>
         </table>
       </div>
+      {counted && pilot.value_kind === "orders" && pilot.orders_per_success && <p className="muted">Counts each success of the first 12 months
+        with its {pilot.orders_per_success} orders over the 12 months after it, so part of the money comes later.</p>}
       {row.removed_units >= 1 && <p className="muted">Another pilot in the plan keeps {Math.round(row.removed_units).toLocaleString("en-US")} of
         the {pilot.annual_units.toLocaleString("en-US")} {pilot.unit_name} from getting this far.</p>}
     </section>
@@ -44,7 +46,7 @@ function Range({ pilot, row }: { pilot: Pilot; row: Row }) {
   return (
     <section className="card">
       <h2>What the test shows</h2>
-      <div className="scroll"><table>
+      <div className="scroll"><table className="groups">
         <thead><tr><th>Group</th><th className="r">Counted</th><th className="r">{pilot.success_name}</th><th className="r">Share</th></tr></thead>
         <tbody>
           <tr><td>With the tool</td><td className="r">{pilot.ai.units.toLocaleString("en-US")}</td>

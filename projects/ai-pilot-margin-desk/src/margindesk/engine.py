@@ -26,6 +26,7 @@ class Step:
 class TestPlan:
     per_arm: int
     weeks: int
+    gain: float  # the gain the size is meant for; a smaller one would need more people
 
 
 @dataclass
@@ -155,10 +156,15 @@ def plan_test(p: Pilot, econ: Economics, z: float) -> TestPlan:
         extra = (grow - 1) * (p.ai.units + p.control.units)
     else:
         rate = (p.ai.successes + 1) / (p.ai.units + 2)
-        assumed = rate / 3 if rate / 3 > 1.5 * floor else (floor + rate) / 2
-        per_arm = math.ceil(2 * rate * (1 - rate) * ((z + Z_POWER) / (assumed - floor)) ** 2)
+        lift = rate / 3  # nobody knows the gain yet: allow that a third of the successes are the tool's doing
+        if p.control:
+            seen = p.ai.successes / p.ai.units - p.control.successes / p.control.units
+            lift = min(lift, seen) if seen > 0 else lift
+        if lift <= 1.5 * floor:
+            lift = min(1.5 * floor, (floor + rate) / 2)
+        per_arm = math.ceil(2 * rate * (1 - rate) * ((z + Z_POWER) / (lift - floor)) ** 2)
         extra = 2 * per_arm
-    return TestPlan(per_arm, max(MIN_TEST_WEEKS, math.ceil(extra / (p.annual_units / YEAR))))
+    return TestPlan(per_arm, max(MIN_TEST_WEEKS, math.ceil(extra / (p.annual_units / YEAR))), lift)
 
 
 def build_bridge(p: Pilot, econ: Economics, lift_low: float | None, removed: float) -> list[Step]:
@@ -228,7 +234,8 @@ def assess(p: Pilot, econ: Economics, z: float, removed: float = 0) -> Assessmen
     test = None
     if fair:
         if money and net_mid <= 0:
-            found.append(("stop", "loses_money"))
+            may_pay = net(p, econ, high, p.annual_units) > 0
+            found.append(("stop", "no_gain_shown" if may_pay else "loses_money"))
         elif not money and lift <= 0:
             found.append(("stop", "no_effect"))
         elif money and net_low <= 0:
@@ -239,9 +246,11 @@ def assess(p: Pilot, econ: Economics, z: float, removed: float = 0) -> Assessmen
         found.append(("stop", "best_case_loses"))
     else:
         test = plan_test(p, econ, z)
+        if test.weeks > MAX_TEST_WEEKS:
+            found.append(("stop", "cannot_settle"))
     if unsafe:
         found.append(("fix", "unsafe"))
-    if not fair and test:
+    if not fair and test and test.weeks <= MAX_TEST_WEEKS:
         found.append(("test", "no_comparison"))
     if not money:
         found.append(("fix", "no_order_link" if p.value_kind == "orders" else "no_budget_line"))

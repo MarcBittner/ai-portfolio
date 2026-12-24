@@ -49,7 +49,7 @@ export function App() {
       const kept = load();
       let desk = kept?.desk ?? body(s), d = kept?.draft ?? firstDraft(s), review: Review;
       try { review = await call<Review>("/api/review", body(desk)); } catch (e) {
-        if (!kept) throw e;
+        if (!kept || !(e instanceof ApiError && e.refused)) throw e; // a server that is only down must not cost the visitor their numbers
         desk = body(s); d = firstDraft(s);
         review = await call<Review>("/api/review", desk);
       }

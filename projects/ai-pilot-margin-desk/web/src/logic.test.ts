@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { changes, FormError, fromForm, readingToForm, slug, toForm, usd, waterfall, withoutPilot } from "./logic";
+import { changes, FormError, fromForm, needsHand, readingToForm, slug, toForm, usd, waterfall, withoutPilot } from "./logic";
 import type { Desk, Pilot, Reading, Review } from "./types";
 
 const pilot: Pilot = {
@@ -34,6 +34,11 @@ describe("the pilot form", () => {
     expect(() => fromForm({ ...toForm(pilot), ai_units: "ten" }, "a")).toThrow(FormError);
     expect(() => fromForm({ ...toForm(pilot), control_units: "" }, "a")).toThrow("People without the tool is empty.");
   });
+  it("drops a number an earlier reading gave and this one does not, and keeps what was typed", () => {
+    const r = { value_kind: "orders", fields: {} } as unknown as Reading;
+    const form = readingToForm(r, { ai_units: "2000", run_cost: "500" }, ["ai_units"]);
+    expect([form.ai_units, form.run_cost]).toEqual([undefined, "500"]);
+  });
   it("drops a comparison the new reading no longer finds", () => {
     const r = { value_kind: "orders", fields: { ai_units: { value: 7 } } } as unknown as Reading;
     expect(readingToForm(r, { name: "A", comparison: "random" })).toMatchObject({ name: "A", ai_units: "7", comparison: "none" });
@@ -47,6 +52,11 @@ it("cuts the link when the upstream pilot is removed", () => {
 
 it("rounds like the server", () => {
   expect([usd(999_600), usd(9_949), usd(9_950), usd(-41_200), usd(0)]).toEqual(["$1.0M", "$9,949", "$10K", "-$41K", "$0"]);
+});
+
+it("opens the form when the note leaves something out", () => {
+  expect(needsHand(toForm(pilot))).toBe(false);
+  expect([needsHand({ ...toForm(pilot), team: " " }), needsHand({})]).toEqual([true, true]);
 });
 
 it("makes a free id", () => expect([slug("Win-back!", ["win-back"]), slug("???", [])]).toEqual(["win-back-2", "pilot"]));

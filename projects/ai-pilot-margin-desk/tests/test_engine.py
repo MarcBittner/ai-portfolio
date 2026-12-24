@@ -2,6 +2,7 @@ import pytest
 
 from cases import ECON, ROOMY, hours_pilot, orders_pilot
 from margindesk.engine import BadReview, assess, review
+from margindesk.words import next_step, reason_text
 
 Z95 = 1.645
 
@@ -57,8 +58,15 @@ def test_no_test_is_worth_running_when_even_the_best_case_loses_money():
 
 
 def test_a_lift_that_loses_money_is_stopped_even_though_it_is_real():
-    a = assess(orders_pilot(ai=dict(units=1000, successes=300, giveaways=8000)), ECON, Z95)
-    assert (a.decision, a.reason) == ("stop", "loses_money")  # $6 of margin for $7 of discount
+    a = assess(orders_pilot(ai=dict(units=1000, successes=300, giveaways=9000)), ECON, Z95)
+    assert (a.decision, a.reason) == ("stop", "loses_money")  # $6 of margin, $7.90 at the high end, for $8 of discount
+
+
+def test_a_real_lift_that_might_still_pay_is_not_called_chance():
+    p = orders_pilot(ai=dict(units=1000, successes=300, giveaways=8000))
+    a = assess(p, ECON, Z95)
+    assert (a.decision, a.reason) == ("stop", "no_gain_shown")  # $7 of discount; the high end brings $7.90
+    assert "chance" not in reason_text(a.reason, p, a)
 
 
 def test_a_lift_inside_chance_needs_more_people():
@@ -76,6 +84,32 @@ def test_a_test_that_would_take_longer_than_half_a_year_is_a_stop():
                      control=dict(units=1000, successes=200, giveaways=0))
     a = assess(p, ECON, Z95)
     assert (a.decision, a.reason) == ("stop", "cannot_settle")
+
+
+def test_a_small_test_with_no_gain_is_not_called_proof_of_a_loss():
+    p = orders_pilot(ai=dict(units=90, successes=17), control=dict(units=88, successes=19))
+    a = assess(p, ECON, Z95)
+    assert a.net_mid < 0 < a.lift_high
+    assert (a.decision, a.reason) == ("stop", "no_gain_shown")
+    assert "may be chance" in reason_text(a.reason, p, a)
+
+
+def test_a_test_after_a_before_and_after_claim_is_sized_for_the_gain_that_was_seen():
+    p = orders_pilot(comparison="before", annual_units=1_000_000, ai=dict(units=60_000, successes=6900),
+                     control=dict(units=60_000, successes=6360), setup_cost=0, build_weeks=0)
+    a = assess(p, ECON, Z95)
+    assert a.test.gain == pytest.approx(0.009, abs=1e-4)  # 11.5% less 10.6%, not a third of 11.5%
+    # Break-even is 10,000 / 1,000,000 / 60 = 0.00017. 2 x 0.115 x 0.885 x (2.487 / 0.00883)^2 = 16,130.
+    assert a.test.per_arm == pytest.approx(16_130, rel=0.01)
+    assert "0.9 points" in next_step(p, a)
+
+
+def test_an_unfair_claim_that_no_test_can_settle_in_time_is_a_stop():
+    p = orders_pilot(comparison="none", control=None, annual_units=300, orders_per_success=300,
+                     ai=dict(units=100, successes=10), run_cost=0, setup_cost=0)
+    a = assess(p, ECON, Z95)
+    assert (a.decision, a.reason, a.counted) == ("stop", "cannot_settle", 0)
+    assert "no fair comparison" in reason_text(a.reason, p, a)
 
 
 def test_the_same_result_passes_when_the_reader_accepts_the_middle_estimate():

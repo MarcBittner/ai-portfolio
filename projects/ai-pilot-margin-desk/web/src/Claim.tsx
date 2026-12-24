@@ -1,11 +1,11 @@
-import { useState } from "react";
+import { useState, type Dispatch, type SetStateAction } from "react";
 import { ApiError, call } from "./api";
-import { fromForm, readingToForm, slug, withPilot, type Form } from "./logic";
+import { fromForm, needsHand, readingToForm, slug, withPilot, type Form } from "./logic";
 import { PilotForm } from "./PilotForm";
 import type { Desk, Reading, Review, Sample } from "./types";
 import { Badge } from "./ui";
 
-export interface Draft { text: string; form: Form; reading: Reading | null; id: string | null }
+export interface Draft { text: string; form: Form; reading: Reading | null; id: string | null; filled?: string[] }
 
 export const firstDraft = (s: Sample): Draft =>
   ({ text: s.note.note, form: { ...s.note.about, takes_from: s.note.about.takes_from ?? "" }, reading: null, id: null });
@@ -13,7 +13,7 @@ export const firstDraft = (s: Sample): Draft =>
 const show = (v: number | string) => (typeof v === "number" ? v.toLocaleString("en-US") : v === "random" ? "random group" : "earlier period");
 
 interface Props {
-  sample: Sample; desk: Desk; review: Review; draft: Draft; setDraft: (d: Draft) => void; busy: boolean;
+  sample: Sample; desk: Desk; review: Review; draft: Draft; setDraft: Dispatch<SetStateAction<Draft | null>>; busy: boolean;
   commit: (d: Desk, what: string) => Promise<string | null>;
 }
 
@@ -21,6 +21,8 @@ export function Claim({ sample, desk, review, draft, setDraft, busy, commit }: P
   const [reading, setReading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [copied, setCopied] = useState(false);
+  // Held here and not worked out while typing, or the form would fold under the first letter.
+  const [open, setOpen] = useState(() => needsHand(draft.form));
   const r = draft.reading;
   const row = review.pilots.find((p) => p.id === draft.id);
   const isSample = draft.text.includes(sample.note.note.split("\n")[0]);
@@ -31,7 +33,11 @@ export function Claim({ sample, desk, review, draft, setDraft, busy, commit }: P
     try {
       const got = await call<Reading>("/api/read-note", { text: draft.text });
       const own = !isSample && draft.form.name === sample.note.about.name;
-      setDraft({ ...draft, reading: got, form: readingToForm(got, own ? {} : draft.form), id: own ? null : draft.id });
+      const form = readingToForm(got, own ? {} : draft.form, draft.filled);
+      setOpen(needsHand(form));
+      // The text may have changed while the note was read; then this reading is about other words.
+      setDraft((d) => (d?.text !== draft.text ? d
+        : { ...d, reading: got, form, filled: Object.keys(got.fields), id: own ? null : d.id }));
     } catch (e) {
       setError(e instanceof ApiError ? e.message : "The note could not be read.");
     } finally { setReading(false); }
@@ -45,8 +51,8 @@ export function Claim({ sample, desk, review, draft, setDraft, busy, commit }: P
       const p = fromForm(links, id);
       const problem = await commit(withPilot(desk, p), known ? `${p.name} has new numbers` : `${p.name} added`);
       setError(problem);
-      if (!problem) setDraft({ ...draft, id });
-    } catch (e) { setError((e as Error).message); }
+      if (!problem) setDraft((d) => d && { ...d, id });
+    } catch (e) { setError((e as Error).message); setOpen(true); }
   }
 
   const questions = r ? r.missing.map((m, i) => `${i + 1}. ${m.question}`).join("\n") : "";
@@ -57,7 +63,8 @@ export function Claim({ sample, desk, review, draft, setDraft, busy, commit }: P
     <>
       <p><a href="#/">← Back to the quarter</a></p>
       <h1>A new claim from a team</h1>
-      <p className="lead">Paste what the pilot's owner wrote. The desk copies the numbers out, says what is missing, and decides.</p>
+      <p className="lead">Paste what the pilot's owner wrote. The desk copies the numbers out, says what is missing, and decides.
+        {sample.model && " The text of the note goes to a language model."}</p>
       <section className="card">
         <label className="wide"><span>The owner's note</span>
           <textarea rows={9} maxLength={6000} value={draft.text}
@@ -75,7 +82,7 @@ export function Claim({ sample, desk, review, draft, setDraft, busy, commit }: P
         <h2>What the note says</h2>
         <p className={`source ${r.source}`}>{label}</p>
         {Object.keys(r.fields).length === 0 ? <p>No number in this note could be used. Fill in the form below by hand.</p> :
-          <div className="scroll"><table>
+          <div className="scroll"><table className="words">
             <thead><tr><th>Number</th><th className="r">Value</th><th>The words it comes from</th></tr></thead>
             <tbody>{Object.entries(r.fields).map(([k, f]) => (
               <tr key={k}><td>{f.label}</td><td className="r"><b>{show(f.value)}</b></td>
@@ -89,7 +96,7 @@ export function Claim({ sample, desk, review, draft, setDraft, busy, commit }: P
           <ol>{r.missing.map((m) => <li key={m.field}>{m.question}</li>)}</ol>
           <button onClick={() => navigator.clipboard?.writeText(questions).then(() => setCopied(true), () => setCopied(false))}>
             {copied ? "Copied" : "Copy the questions"}</button></div>}
-        <details open={!draft.form.name || !draft.form.ai_units || undefined}>
+        <details open={open} onToggle={(e) => setOpen(e.currentTarget.open)}>
           <summary>Check or correct the numbers</summary>
           <PilotForm form={draft.form} set={(form) => setDraft({ ...draft, form })} others={desk.pilots.filter((p) => p.id !== draft.id)} />
         </details>

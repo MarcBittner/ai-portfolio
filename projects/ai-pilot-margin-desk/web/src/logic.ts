@@ -5,7 +5,7 @@ export const DECISIONS: [Decision, string, string][] = [
   ["queue", "Next in line", "They pay, but the quarter has no room"],
   ["fix", "Fix first", "Something other than the result is in the way"],
   ["test", "Test first", "The result does not prove a gain yet"],
-  ["stop", "Stop", "They do not pay, or nobody will know in time"],
+  ["stop", "Stop", "No sign that they pay, or nobody will know in time"],
 ];
 export const decisionName = (d: Decision) => DECISIONS.find((x) => x[0] === d)![1];
 
@@ -121,12 +121,16 @@ export function fromForm(f: Form, id: string): Pilot {
   };
 }
 
-/** A reading fills the numbers; the reader's own name, team and wording stay. */
-export function readingToForm(r: Reading, keep: Form): Form {
+/** A reading fills the numbers. What the reader typed stays; what an earlier reading filled in (`old`) goes. */
+export function readingToForm(r: Reading, keep: Form, old: string[] = []): Form {
   const out: Form = { ...keep, value_kind: r.value_kind, comparison: "none" };
+  for (const k of old) if (k !== "comparison") delete out[k];
   for (const [k, f] of Object.entries(r.fields)) out[k] = String(f.value);
   return out;
 }
+
+/** The form opens by itself when the note leaves out something the review cannot do without. */
+export const needsHand = (f: Form) => ["name", "team", "ai_units", "ai_successes", "annual_units"].some((k) => !f[k]?.trim());
 
 export function withPilot(desk: Desk, p: Pilot): Desk {
   const at = desk.pilots.findIndex((x) => x.id === p.id);

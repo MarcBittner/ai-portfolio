@@ -66,7 +66,7 @@ def explain(err: dict, body=None) -> str:
               "string_too_long": ("max_length", "is too long; the most characters allowed are")}
     if kind in bounds:
         key, text = bounds[kind]
-        what = f"{text} {ctx[key]:,g}"
+        what = f"{text} {ctx[key]:,.15g}"
     elif kind == "value_error":
         what = str(ctx.get("error", err["msg"]))
     elif kind == "literal_error":

@@ -21,16 +21,19 @@ function Panel({ desk, review, commit }: Omit<Props, "waiting">) {
   const [text, setText] = useState<Record<string, string>>(() => strings(desk));
   const [error, setError] = useState<string | null>(null);
   const timer = useRef<number>();
+  const waitingFor = useRef<(() => void) | null>(null);
   const typed = useRef(false);
   useEffect(() => { if (!typed.current) { setText(strings(desk)); setError(null); } }, [desk]);
-  useEffect(() => () => window.clearTimeout(timer.current), []);
+  useEffect(() => () => waitingFor.current?.(), []); // leaving the page at once still counts what was typed
 
   function change(key: string, value: string) {
     const next = { ...text, [key]: value };
     setText(next);
     typed.current = true;
     window.clearTimeout(timer.current);
-    timer.current = window.setTimeout(async () => {
+    const run = async () => {
+      window.clearTimeout(timer.current);
+      waitingFor.current = null;
       const got: Record<string, number> = {};
       for (const [k, name] of Object.entries(NUMBERS)) {
         const v = next[k].replace(/[,$%\s]/g, "");
@@ -47,7 +50,9 @@ function Panel({ desk, review, commit }: Omit<Props, "waiting">) {
       }, `${name} changed${shown}`);
       typed.current = false;
       setError(problem);
-    }, 500);
+    };
+    waitingFor.current = run;
+    timer.current = window.setTimeout(run, 500);
   }
   const input = (k: Key) => (
     <label key={k}><span>{NUMBERS[k]}</span>

@@ -39,7 +39,7 @@ export function PilotForm({ form, set, others }: Props) {
       </fieldset>
       <fieldset>
         <legend>The test</legend>
-        {choice("comparison", "Comparison", [["none", "Nobody was left without it"], ["before", "One period against another"],
+        {choice("comparison", "Comparison", [["none", "None that we know of"], ["before", "One period against another"],
           ["random", "Random group without the tool"]])}
         <span />
         {number("ai_units", "Counted with the tool", "")}

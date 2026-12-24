@@ -71,6 +71,7 @@ textarea { resize: vertical; }
 q { color: var(--soft); }
 
 .detail-head { display: flex; flex-wrap: wrap; gap: 4px 12px; align-items: center; }
+.groups th { white-space: normal; }
 .bridge td:first-child { width: 330px; }
 .bridge .plot { position: relative; min-width: 160px; } .bridge td.r { width: 1%; }
 .bridge .plot i { position: absolute; top: 11px; height: 16px; border-radius: 3px; background: var(--grey); }
@@ -110,4 +111,9 @@ footer { max-width: 1240px; margin: 0 auto; padding: 0 24px 30px; color: var(--s
   .bridge tr { display: grid; grid-template-columns: 1fr auto; border-bottom: 1px solid #edf0f3; padding: 6px 0; } .bridge thead { display: none; }
   .bridge td, .bridge tr.end td { border: 0; padding: 0 4px; } .bridge td:first-child { width: auto; } .bridge .plot { grid-row: 2; grid-column: 1 / -1; height: 14px; }
   .bridge .plot i { top: 2px; height: 10px; } .card { padding: 14px 12px; }
+  .groups th, .groups td { padding-inline: 5px; }
+  .words, .words tbody { display: block; } .words thead { display: none; }
+  .words tr { display: grid; grid-template-columns: 1fr auto; gap: 2px 14px; padding: 9px 0; border-bottom: 1px solid #edf0f3; }
+  .words td { padding: 0; border: 0; } .words td:last-child { grid-column: 1 / -1; }
+  p > a[href="#/"] { display: inline-block; padding: 8px 0; }
 }
