@@ -1,0 +1,87 @@
+generator client {
+  provider   = "prisma-client"
+  output     = "../lib/generated"
+  engineType = "client"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+/// One visitor's copy of the matter.
+model Workspace {
+  id        String    @id @db.Uuid
+  createdAt DateTime  @default(now()) @map("created_at") @db.Timestamptz
+  touchedAt DateTime  @default(now()) @map("touched_at") @db.Timestamptz
+  versions  Version[]
+  redlines  Redline[]
+  events    Event[]
+
+  @@index([touchedAt])
+  @@map("workspace")
+}
+
+/// Immutable. A change to the contract is always a new row.
+model Version {
+  workspaceId String    @map("workspace_id") @db.Uuid
+  number      Int
+  kind        VersionKind
+  author      String
+  note        String
+  clauses     Json
+  redlineId   String?   @map("redline_id") @db.Uuid
+  createdAt   DateTime  @default(now()) @map("created_at") @db.Timestamptz
+  workspace   Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+
+  @@id([workspaceId, number])
+  @@map("version")
+}
+
+model Redline {
+  id            String        @id @db.Uuid
+  workspaceId   String        @map("workspace_id") @db.Uuid
+  position      Int
+  title         String
+  instruction   String
+  draftedBy     String        @map("drafted_by")
+  draftedOn     Int           @map("drafted_on")
+  ops           Json
+  /// Set once a person wrote the wording: the instruction no longer limits which figures may change.
+  ownWords      Boolean       @default(false) @map("own_words")
+  status        RedlineStatus @default(pending)
+  landedVersion Int?          @map("landed_version")
+  workspace     Workspace     @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+
+  @@unique([workspaceId, position])
+  @@map("redline")
+}
+
+model Event {
+  id          BigInt    @id @default(autoincrement())
+  workspaceId String    @map("workspace_id") @db.Uuid
+  at          DateTime  @default(now()) @db.Timestamptz
+  actor       String
+  text        String
+  workspace   Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+
+  @@index([workspaceId, id])
+  @@map("event")
+}
+
+enum VersionKind {
+  seed
+  edit
+  landing
+  undo
+
+  @@map("version_kind")
+}
+
+enum RedlineStatus {
+  pending
+  landed
+  dismissed
+
+  @@map("redline_status")
+}
