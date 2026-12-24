@@ -1,36 +1,95 @@
-# alert-triage-response-agent
+# Alert Triage and Response Agent
 
-[![CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![Live demo](https://img.shields.io/badge/live-demo-2ea44f)](https://alert-triage-response-agent-demo.tanglement.dev)
+[![projects CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![License: Proprietary](https://img.shields.io/badge/license-proprietary-red.svg)](https://github.com/MarcBittner/ai-portfolio/blob/main/LICENSE)
+[![Python](https://img.shields.io/badge/Python-3776AB?logo=python&logoColor=white)](https://www.python.org/)
+[![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
 
-Live: https://alert-triage-response-agent-demo.tanglement.dev
+A security team gets more alerts than it can read, and most are harmless. Here an agent looks into
+each alert, closes the harmless ones, and prepares the response for the real ones. A person approves
+the steps that go beyond signing an account out.
 
-![alert queue with one investigated incident](docs/screenshot.png)
+**Live demo: [alert-triage-response-agent-demo.tanglement.dev](https://alert-triage-response-agent-demo.tanglement.dev)**
 
-A security team gets more alerts than it can read, and most are harmless. Here an agent investigates each one, closes the harmless ones and lines up the fix for the real ones, with a person approving anything that changes an account or a system. The company, people and events are invented.
+The company, its staff and the week of events are invented.
+
+![Alert queue with one alert investigated as an incident and two actions waiting](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/alert-triage-response-agent/docs/main.webp)
 
 ## Try it
 
-1. On **Alerts**, press **Investigate** beside **Repeated sign-in prompts, then one approved**. The verdict is **incident**, one action is already done, and two wait for you. A note in the logs telling the AI to stand down is shown and ignored.
-2. Press **Approve** on both waiting actions, then **Try: delete the audit logs**. The alert turns **contained** and the deletion is refused.
-3. Press **Open incident record** for the timeline, the response stages and a draft review for leadership.
-4. Press **Threat hunt**, then **What left the data warehouse between midnight and 6am?** Some rows raised no alert. Press **Turn into a detection**, then **Ship rule**, and the new alert appears under **Alerts**.
-5. Press **Detections**, pick **Repeated sign-in prompts, then one approved**, set **Threshold** to 9 and press **Ship rule**. It is refused because the rule would miss the attack.
+Visitors share one copy of the data, so press **Reset demo** first.
 
-## Why it is built this way
+1. On **Alerts**, press **Investigate** beside **Repeated sign-in prompts, then one approved**. The verdict is **incident**. One action is done, and two wait for you. A note planted in the logs is shown, and it does not change the verdict.
+2. Press **Approve** on both waiting actions. The alert turns **contained**. Then press **Try: delete the audit logs**, which is refused.
+3. Press **Open incident record** to see the timeline, the response stages and a draft review.
+4. Press **Threat hunt**, then **What left the data warehouse between midnight and 6am?** Four exports appear, and none of them raised an alert. Press **Turn into a detection**, then **Ship rule**. A new alert joins the queue.
+5. On **Detections**, pick **Repeated sign-in prompts, then one approved**, set **Threshold** to 9 and press **Ship rule**. It is refused, because a test fails.
 
-- The model picks what to look up and words the finding. Code decides the verdict and the allowed actions, so text planted in a log cannot talk the agent out of an alert.
-- Ending a session is pre-approved because the person only has to sign in again. Everything else waits for an analyst, and deleting logs is not possible.
-- Every rule is a Python function with a case that must fire and a case that must stay quiet. A change cannot ship if a test fails or a known attack stops firing.
-- The model's summary is rejected if it drops the verdict or adds a number that is not in the findings. The screen says who wrote what you read.
+## Screens
+
+| Screen | What it does |
+|---|---|
+| Alerts | The queue, the agent's lookups and verdict, and the actions to approve or reject |
+| Detections | Each rule as code, with its tests, a threshold to try, and a gate before it ships |
+| Threat hunt | Saved questions over the week, with the rows that raised no alert |
+| Incident | Timeline with a hash for each event, response stages and a draft review |
+
+## How the AI is kept honest
+
+- **Code decides the verdict.** The model may choose the order of the lookups. Code then runs those it skipped, and fixed rules turn the findings into benign, incident or escalate. Limit: the rules only know the signs written into `agent.py`.
+- **Only one action runs without a person.** Signing an account out is approved in advance. The other actions wait, and deleting logs is refused. Limit: there is no sign-in, so any visitor can approve. The actions change only the demo's own data.
+- **A planted note does not reach the model.** The lookup drops log fields that hold a note to an AI, and the page shows them to you. Limit: the filter looks for one phrase. A note in other words would reach the model, but the verdict would still come from code.
+- **The model's summary is checked before it is shown.** It must contain the verdict word and no new number, or a template takes its place. Limit: the check does not understand meaning. "This is not an incident" got past it in our test, while the verdict stayed incident.
+- **A rule that misses the known attack cannot ship.** Each rule has one case that must fire and one that must stay quiet, and four rules are also run against this week's attack. Limit: the other three rules have only their cases. Raising the limit for large reads of member data was accepted, and its alert went away.
+
+![Threat hunt with four night exports that raised no alert](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/alert-triage-response-agent/docs/after.webp)
+
+## Architecture
+
+```mermaid
+flowchart LR
+  E[Week of sample events] --> R[Detection rules]
+  R --> Q[Alert queue]
+  Q --> A[Agent: five lookups]
+  A -. order and wording .-> G[Language model behind a gateway]
+  A --> V{Verdict by code}
+  V -->|benign| C[Closed]
+  V -->|incident| P[Actions wait for a person]
+  P --> I[Incident record]
+  E --> H[Threat hunt]
+  H --> R
+```
+
+## Stack
+
+| Layer | Choice |
+|---|---|
+| App | Python, FastAPI, Uvicorn |
+| Page | One static HTML file |
+| Rules | Python functions with their own cases |
+| Data | Sample events and shared state, held in memory |
+| Language model | Optional, through the address in `LLM_GATEWAY_URL` |
+| Tests | pytest |
+
+## Run it
+
+Needs Python 3.11 or later. Start in the root of the repository.
+
+```bash
+cd projects/alert-triage-response-agent
+python3 -m venv .venv && . .venv/bin/activate
+pip install -e ".[dev]"
+pytest
+uvicorn triageagent.api:app --port 8080   # then open http://localhost:8080
+```
+
+Without `LLM_GATEWAY_URL`, or when the model does not answer, a fixed playbook and a template do its work.
 
 ## Technical details
 
-- Python 3.11 and FastAPI, with one plain HTML page.
-- `detections.py` holds the rules and their cases, `agent.py` the lookups and the action policy, `hunt.py` the saved hunts, `state.py` approvals and the incident record.
-- `LLM_GATEWAY_URL` points at an OpenAI-compatible endpoint. Without it, or when it fails, a fixed playbook and a template are used.
-- Tests cover every rule case, every verdict, approval limits, planted text, tuning and the hunt, run in CI.
-- Not included: sign-in, connectors to real identity or cloud services, storage. State is shared by visitors and clears on restart.
-
-```sh
-docker build -t alert-triage-response-agent . && docker run -p 8080:8080 alert-triage-response-agent
-```
+- **Privacy:** there are no accounts. If a gateway is set, it gets the findings about invented staff, not data about the visitor.
+- **Time limit:** an investigation has 20 seconds. When time runs short, the agent stops asking the model.
+- **Data:** state is shared by visitors and clears on restart.
+- **Tests:** the rule cases, the verdicts, the approvals, the planted note, tuning, the hunt, and a model that gives bad answers.
+- **Not included:** sign-in, links to real identity or cloud systems, and storage.

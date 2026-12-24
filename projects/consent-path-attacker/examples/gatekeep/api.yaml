@@ -1,0 +1,251 @@
+openapi: 3.0.3
+info:
+  title: Gatekeep
+  description: An invented consent service for games. All data is made up.
+  version: "2"
+servers:
+  - url: http://localhost:9000
+paths:
+  /v1/policy:
+    get:
+      operationId: readPolicy
+      summary: Read the age rules of a country
+      parameters:
+        - {name: country, in: query, required: true, schema: {$ref: "#/components/schemas/Country"}}
+      responses:
+        "200":
+          description: The rules
+          content:
+            application/json:
+              schema: {type: object, properties: {country: {$ref: "#/components/schemas/Country"}, consent_age: {type: integer}}}
+  /v1/sessions:
+    post:
+      operationId: startSession
+      summary: Start a session
+      security: [{customerKey: []}]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [birth_date, country]
+              properties:
+                birth_date: {type: string, format: date, example: "2017-05-04"}
+                country: {$ref: "#/components/schemas/Country"}
+                ask_for: {$ref: "#/components/schemas/Feature"}
+      responses:
+        "201":
+          description: The session. If a parent decides the feature, the parent has been asked.
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - {$ref: "#/components/schemas/Session"}
+                  - type: object
+                    properties:
+                      page_token: {$ref: "#/components/schemas/PageToken"}
+                      consent_id: {type: string}
+  /v1/sessions/{session_id}:
+    parameters:
+      - {name: session_id, in: path, required: true, schema: {$ref: "#/components/schemas/SessionId"}}
+    get:
+      operationId: readSession
+      summary: Read a session
+      security: [{customerKey: []}, {pageToken: []}]
+      parameters:
+        - {name: If-None-Match, in: header, schema: {$ref: "#/components/schemas/ETag"}}
+      responses:
+        "200":
+          description: The session
+          headers:
+            ETag: {schema: {$ref: "#/components/schemas/ETag"}}
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/Session"}
+        "304": {description: Nothing changed since the read that gave this ETag}
+    delete:
+      operationId: deleteSession
+      summary: Delete a session
+      security: [{customerKey: []}]
+      responses:
+        "204": {description: Deleted}
+  /v1/sessions/{session_id}/features:
+    post:
+      operationId: requestFeature
+      summary: Ask for a feature
+      security: [{customerKey: []}, {pageToken: []}]
+      parameters:
+        - {name: session_id, in: path, required: true, schema: {$ref: "#/components/schemas/SessionId"}}
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [feature]
+              properties:
+                feature: {$ref: "#/components/schemas/Feature"}
+                consent_id: {type: string}
+      responses:
+        "200": {description: The feature is on}
+        "202": {description: A parent has to decide}
+  /v1/sessions/{session_id}/age-check:
+    post:
+      operationId: reportAgeCheck
+      summary: Say that the player finished the age check
+      security: [{pageToken: []}, {customerKey: []}]
+      parameters:
+        - {name: session_id, in: path, required: true, schema: {$ref: "#/components/schemas/SessionId"}}
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [result]
+              properties:
+                result: {$ref: "#/components/schemas/AgeResult"}
+      responses:
+        "200": {description: What the service knows about the check}
+  /v1/consents:
+    post:
+      operationId: createConsent
+      summary: Ask a parent
+      security: [{customerKey: []}, {pageToken: []}]
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [session_id, feature]
+              properties:
+                session_id: {$ref: "#/components/schemas/SessionId"}
+                feature: {$ref: "#/components/schemas/Feature"}
+      responses:
+        "201":
+          description: The request. The parent has been sent a code.
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/Consent"}
+  /v1/consents/{id}:
+    parameters:
+      - {name: id, in: path, required: true, schema: {type: string}}
+    get:
+      operationId: readConsent
+      summary: Read a consent request
+      security: [{customerKey: []}, {pageToken: []}]
+      responses:
+        "200":
+          description: The request
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/Consent"}
+    delete:
+      operationId: withdrawConsent
+      summary: Withdraw consent
+      security: [{customerKey: []}, {pageToken: []}]
+      responses:
+        "200": {description: Withdrawn}
+  /v1/consents/{id}/code:
+    post:
+      operationId: sendCode
+      summary: Send the parent a new one-time code
+      security: [{customerKey: []}, {pageToken: []}]
+      parameters:
+        - {name: id, in: path, required: true, schema: {type: string}}
+      responses:
+        "202": {description: Sent}
+  /v1/consents/{id}/decision:
+    post:
+      operationId: decideConsent
+      summary: Approve or refuse as the parent
+      security: [{}, {pageToken: []}]
+      parameters:
+        - {name: id, in: path, required: true, schema: {type: string}}
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [decision]
+              properties:
+                decision: {type: string, enum: [approve, refuse]}
+                code: {type: string, description: The one-time code from the mail. Not needed with a parent page token.}
+      responses:
+        "200":
+          description: The decision, and a page token with which the parent can come back
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status: {type: string}
+                  page_token: {$ref: "#/components/schemas/PageToken"}
+  /v1/events:
+    get:
+      operationId: listEvents
+      summary: List what happened to a session
+      security: [{customerKey: []}]
+      parameters:
+        - {name: session_id, in: query, required: true, schema: {$ref: "#/components/schemas/SessionId"}}
+      responses:
+        "200": {description: The events in order}
+  /v1/webhook-secret:
+    post:
+      operationId: rotateWebhookSecret
+      summary: Make a new webhook secret
+      security: [{customerKey: []}]
+      responses:
+        "200": {description: The new secret. The old one works for another 24 hours.}
+  /v1/webhooks/age-check:
+    post:
+      operationId: receiveAgeWebhook
+      summary: Receive the age check result from the partner
+      security: [{partnerSignature: []}]
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [session_id, result]
+              properties:
+                session_id: {$ref: "#/components/schemas/SessionId"}
+                result: {$ref: "#/components/schemas/AgeResult"}
+      responses:
+        "204": {description: Taken}
+components:
+  securitySchemes:
+    customerKey: {type: apiKey, in: header, name: X-Api-Key}
+    pageToken: {type: http, scheme: bearer}
+    partnerSignature: {type: apiKey, in: header, name: X-Signature}
+  schemas:
+    SessionId: {type: string}
+    PageToken: {type: string}
+    ETag: {type: string}
+    Country: {type: string, enum: [US, GB, DE, FR], example: US}
+    Feature: {type: string, enum: [open_chat, avatar, paid_items]}
+    AgeResult: {type: string, enum: [passed, failed]}
+    FeatureState:
+      type: object
+      properties:
+        decided_by: {type: string, enum: [player, parent, not_allowed]}
+        enabled: {type: boolean}
+    Session:
+      type: object
+      properties:
+        session_id: {$ref: "#/components/schemas/SessionId"}
+        country: {$ref: "#/components/schemas/Country"}
+        age_band: {type: string}
+        age_check: {type: string}
+        features:
+          type: object
+          properties:
+            open_chat: {$ref: "#/components/schemas/FeatureState"}
+            avatar: {$ref: "#/components/schemas/FeatureState"}
+            paid_items: {$ref: "#/components/schemas/FeatureState"}
+    Consent:
+      type: object
+      properties:
+        consent_id: {type: string}
+        session_id: {$ref: "#/components/schemas/SessionId"}
+        feature: {$ref: "#/components/schemas/Feature"}
+        status: {type: string}
