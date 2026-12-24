@@ -38,11 +38,11 @@ The office, its cases and its people are invented.
 
 - **The databases are real.** Each rehearsal gets its own copies of two PostgreSQL databases. Changes are read from the real change log with `test_decoding`, a plugin that DMS also uses.
 - **The replication task is a stand-in.** No AWS account is behind it. `replicator.py` follows the published DMS rules for mappings, long text, table changes and errors. Where the guide is silent, such as defaults on new columns, it copies only what the log contains. Test the plan once on a real task.
-- **Status is not proof.** The verdict comes from comparing rows, not from the task's table list.
+- **Status is not proof.** The verdict comes from comparing rows, not from the task's table list. DMS has a data validation of its own. It is off in the sample and is not rehearsed.
 - **A fix is a change to a file.** The download opens only for the files that passed the last rehearsal.
 - **Repair is not the same as prevention.** After the release, a new setting helps new rows only. The app says which tables need a reload, and which report is empty while it runs.
 
-![The three reports that morning, with the case system and the report side by side](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/replication-release-rehearsal/docs/detail.png)
+![After the release: a higher limit does not repair the two notes that were cut before it](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/replication-release-rehearsal/docs/detail.png)
 
 ## Architecture
 
@@ -85,9 +85,9 @@ DATABASE_URL=postgres://postgres:postgres@localhost:5432/postgres pytest
 ## Technical details
 
 - **Table changes:** an event trigger writes each change into `awsdms_ddl_audit`, as DMS does on PostgreSQL, because the log does not hold them.
-- **Order of work:** settings, SQL before, release, changes, reloads, SQL after. If the release is already in, the fixes come after it.
+- **Order of work:** settings, SQL before, release, changes, reloads, SQL after. If the release is already in, the fixes come after it. The runbook also has the way back.
 - **Your SQL:** a reader lets through table, index and row statements and a list of plain functions. They run as a role without rights on the server, for up to 4 seconds each.
 - **Limits:** one rehearsal runs at a time and the next ones wait. Two copies together may take 30 MB. A release has up to 30 statements.
-- **Mappings:** selection rules and `remove-column`. Other rules are refused by name.
+- **Mappings:** selection rules and `remove-column`. Other rules are refused by name. Task settings that the rehearsal does not read are listed on the page.
 - **Nothing is kept:** the copies are dropped after each run. Your files stay in the browser tab.
-- **Not included:** Oracle or SQL Server sources, partitioned tables, throughput and latency, Lambda and SNS jobs, and changes to a real task.
+- **Not included:** Oracle or SQL Server sources, partitioned tables, long text in tables without a primary key, throughput and latency, Lambda and SNS jobs, and changes to a real task.

@@ -17,6 +17,7 @@ class Change:
     kind: str
     new: Row = field(default_factory=dict)
     old: Row = field(default_factory=dict)
+    more: list[str] = field(default_factory=list)  # the other tables of one TRUNCATE
 
 
 def _name(s: str, i: int) -> tuple[str, int]:
@@ -69,8 +70,13 @@ def parse(line: str) -> Change | None:
     table, i = _name(line, i + 1)
     if schema != "public":
         return None
+    more = []
+    while line.startswith(", ", i):
+        _, i = _name(line, i + 2)
+        name, i = _name(line, i + 1)
+        more.append(name)
     j = line.index(":", i + 2)
-    change = Change(table, line[i + 2 : j])
+    change = Change(table, line[i + 2 : j], more=more)
     i = j + 2
     if change.kind == "TRUNCATE" or line.startswith("(no-tuple-data)", i):
         return change

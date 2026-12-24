@@ -38,6 +38,13 @@ async function call(path, body) {
   if (!r.ok) throw new Error((await r.json().catch(() => ({}))).detail ?? "The server could not do this. Your files are kept.");
   return r;
 }
+function keepPlan() {
+  try {
+    sessionStorage.setItem(KEY, JSON.stringify(plan));
+  } catch {
+    // Without storage the plan lasts until the page is closed.
+  }
+}
 async function act(work) {
   if (busy) return;
   busy = true;
@@ -47,13 +54,10 @@ async function act(work) {
     await work();
   } catch (e) {
     problem = e.message;
+    setTimeout(() => document.querySelector("[role=alert]")?.scrollIntoView({ block: "center" }));
   }
   busy = false;
-  try {
-    sessionStorage.setItem(KEY, JSON.stringify(plan));
-  } catch {
-    // Without storage the plan lasts until the page is closed.
-  }
+  keepPlan();
   draw();
 }
 const rehearse = () => act(async () => {
@@ -77,7 +81,7 @@ const fresh = (release, mode = plan.mode) => {
 };
 const reset = () => act(async () => { info = await (await call("/api/start")).json(); plan = info.plan; fresh(plan.release, "before"); });
 const download = () => act(async () => {
-  const blob = await (await call("/api/runbook", { plan, proof: result.proof })).blob();
+  const blob = await (await call("/api/runbook", { plan, queries: result.queries, proof: result.proof })).blob();
   const a = h("a", { href: URL.createObjectURL(blob), download: "replication-runbook.zip" });
   a.click();
   setTimeout(() => URL.revokeObjectURL(a.href), 5000);
@@ -92,7 +96,7 @@ function head() {
     h("div.lead", null,
       h("div", null,
         h("h1", null, plan.mode === "before" ? "What will tonight’s release do to the reports?" : "The release went in. What is wrong in the reports?"),
-        h("p", null, "For the engineer who runs the reporting database. An AWS DMS task copies each change of the case system into it. This page makes a copy of both PostgreSQL databases, runs the release, lets the office work for a morning, and compares each row. The task here is a stand-in that follows the published DMS rules.")),
+        h("p", null, "For the engineer who runs the reporting database. An AWS DMS task copies each change of the case system into it. This page makes a copy of both PostgreSQL databases, runs the release, lets the office work for a morning, and compares each row. The task here is a stand-in that follows the published DMS rules. The office and its data are invented.")),
       h("div.go", null,
         h("div.switch", { role: "group", "aria-label": "When" }, mode("before", "Release is tonight"), mode("after", "It went in last night")),
         h("button.main", { onclick: rehearse, disabled: busy }, busy ? "Working…" : result ? "Rehearse again" : plan.mode === "before" ? "Rehearse the release" : "Find what is wrong"))));
@@ -108,8 +112,8 @@ function flow() {
   return h("section.flow", { "aria-label": "From the case system to the reports", id: "result" },
     box("Case system", "plain", c ? `Release in, ${many(c.work.written + c.work.changed + c.work.deleted, "row")} of work` : `${info.tables.length} tables, ${num(rows)} rows`, "PostgreSQL, the source"),
     box("DMS task", c && c.console.errored ? "odd" : "plain", "Replication ongoing", c ? `${c.console.errored} of ${c.console.tables.length} tables in error, ${many(warn, "warning")} in the log` : "Full load done, copying changes"),
-    box("Reporting database", bad ? "bad" : c ? "good" : "plain", c ? (bad ? `${bad} of ${c.tables.length} tables differ` : `${c.tables.length} tables, no difference`) : `${info.tables.length} tables, ${num(rows)} rows`, "PostgreSQL on RDS, the target"),
-    box("Reports", wrong ? "bad" : c ? "good" : "plain", c ? (wrong ? `${wrong} of ${c.reports.length} wrong or gone` : `${c.reports.length} of ${c.reports.length} right`) : `${info.reports.length} reports`, "Views that people read each morning"));
+    box("Reporting database", bad ? "bad" : c ? "good" : "plain", c ? (bad ? `${bad} of ${c.tables.length} tables differ` : `${c.tables.length} tables, no difference`) : `${info.tables.length} tables, ${num(rows)} rows`, "PostgreSQL, the target"),
+    box("Reports", wrong ? (c.ok ? "odd" : "bad") : c ? "good" : "plain", c ? (wrong ? `${wrong} of ${c.reports.length} wrong or gone` : `${c.reports.length} of ${c.reports.length} right`) : `${info.reports.length} reports`, "Views that people read each morning"));
 }
 
 function verdict() {
@@ -122,9 +126,10 @@ function verdict() {
   const words = result.ok
     ? gone ? `The tables match. ${many(gone, "report")} ${gone === 1 ? "is" : "are"} removed by this plan. Ask the owners before you go on.` : "Each row and each report match. The runbook below has the order of work."
     : wrong.length ? `${many(wrong.length, "problem")}. The task’s own table list shows ${seen === wrong.length ? "each of them" : seen ? `only ${seen}` : "none of them"}.` : "The tables are copied, but this plan is not finished.";
-  return h(`div.say.${result.ok ? "good" : "bad"}`, { role: "status" },
+  return h(`div.say.${!result.ok ? "bad" : gone ? "odd" : "good"}`, { role: "status" },
     h("p", null, words),
     result.errors.map((e) => h("p", null, `${e.file}${e.line ? `, line ${e.line}` : ""}: ${e.message}`)),
+    result.untested.length > 0 && h("p", null, `Not part of this rehearsal, so not tested: ${result.untested.join(", ")}.`),
     result.empty.length > 0 && h("p", null, `During the reload: ${[...new Set(result.empty.map((e) => `“${e.report}” was empty while ${e.table} loaded`))].join(", ")}.`),
     result.refused.length > 0 && h("p", null, `Some of the office’s work was refused by the case system: ${result.refused.join("; ")}.`),
     open.length > 1 && h("button", { disabled: busy, onclick: () => use(open.map((f) => [f.id, f.fixes[0]])) }, `Use the first fix for all ${open.length}`));
@@ -203,16 +208,16 @@ function consoleList() {
 function files() {
   const list = FILES.filter(([k]) => k !== "source_fix" || plan.mode === "after" || plan.source_fix);
   const [key, name, about] = list.find(([k]) => k === tab) ?? list[0];
-  const keep = (value) => { plan = { ...plan, [key]: value }; };
+  const keep = (value) => { plan = { ...plan, [key]: value }; keepPlan(); bar.replaceChildren(dock()); };
   const left = [...new Set([...info.tables.map((t) => t.name), ...(result?.tables ?? []).filter((t) => t.source !== null).map((t) => t.name)])].filter((t) => !plan.reload.includes(t));
   return h("section", null, h("h2", null, "Your plan"),
     h("div.tools", { role: "group", "aria-label": "Files" }, list.map(([k, n]) => h("button", { "aria-pressed": String(k === key), onclick: () => { tab = k; draw(); } }, n, plan[k] !== info.plan[k] && h("em", null, " changed")))),
     h("p.quiet", null, about),
-    h("textarea", { "aria-label": name, spellcheck: "false", rows: 14, value: plan[key], placeholder: "Empty", oninput: (e) => keep(e.target.value), onchange: draw }),
+    h("textarea", { "aria-label": name, spellcheck: "false", rows: 14, value: plan[key], placeholder: "Empty", oninput: (e) => keep(e.target.value) }),
     h("div.tools", null, h("span", null, "Tables to reload:"),
-      plan.reload.map((t) => h("button.chip", { "aria-label": `Do not reload ${t}`, onclick: () => { plan = { ...plan, reload: plan.reload.filter((x) => x !== t) }; draw(); } }, t, " ×")),
+      plan.reload.map((t) => h("button.chip", { "aria-label": `Do not reload ${t}`, onclick: () => { plan = { ...plan, reload: plan.reload.filter((x) => x !== t) }; keepPlan(); draw(); } }, t, " ×")),
       !plan.reload.length && h("span.quiet", null, "none"),
-      plan.reload.length < 10 && h("select", { "aria-label": "Add a table to reload", onchange: (e) => { plan = { ...plan, reload: [...plan.reload, e.target.value] }; draw(); } },
+      plan.reload.length < 10 && h("select", { "aria-label": "Add a table to reload", onchange: (e) => { plan = { ...plan, reload: [...plan.reload, e.target.value] }; keepPlan(); draw(); } },
         h("option", { value: "" }, "Add a table"), left.map((t) => h("option", { value: t }, t)))));
 }
 
@@ -224,12 +229,17 @@ function runbook() {
     h("ol.steps", null, result.runbook.map((s) => h("li", null, h("h3", null, s.title), s.note && h("p", null, s.note), h("pre", null, s.commands.join("\n"))))));
 }
 
+// The bar has a place of its own, so that typing in a file can show it without drawing the page again under the pointer.
+const bar = h("div");
+const dock = () => stale() && !editing ? h("div.dock", null, h("span", null, "The plan has changed."), h("button.main", { disabled: busy, onclick: rehearse }, busy ? "Working…" : "Rehearse again")) : "";
+
 function draw() {
   const active = document.activeElement?.getAttribute("aria-label");
   root.replaceChildren(head(), h("main", null,
     problem && h("p.say.bad", { role: "alert" }, problem),
     flow(), verdict(), release(), reports(), consoleList(), files(), runbook()),
-  stale() && !editing ? h("div.dock", null, h("span", null, "The plan has changed."), h("button.main", { disabled: busy, onclick: rehearse }, busy ? "Working…" : "Rehearse again")) : "");
+  bar);
+  bar.replaceChildren(dock());
   if (active) document.querySelector(`[aria-label="${CSS.escape(active)}"]`)?.focus({ preventScroll: true });
 }
 

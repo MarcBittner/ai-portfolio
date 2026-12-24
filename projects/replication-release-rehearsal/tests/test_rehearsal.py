@@ -1,8 +1,13 @@
 """Runs against real PostgreSQL databases. The expected counts are worked out from the sample and the morning's work."""
 
-import psycopg
+import io
+import zipfile
 
-from rehearsal import cluster, sample
+import psycopg
+import pytest
+
+from rehearsal import cluster, plan, sample
+from rehearsal.sqlguard import Refused
 
 
 def titles(r):
@@ -137,3 +142,91 @@ def test_the_release_runs_as_a_role_without_rights():
                 assert e.sqlstate in ("42501", "22023"), q  # no privilege, or no such role
             else:
                 raise AssertionError(q)
+
+
+def test_truncate_of_several_tables_reaches_each(run):
+    r = run(release="TRUNCATE cases CASCADE;")
+    assert r["ok"] and r["findings"] == [] and {t["name"]: t["reporting"] for t in r["tables"]}["cases"] == 6
+
+
+def test_a_changed_key_is_ignored_as_the_guide_says(run, make, fixed):
+    p = make(release="INSERT INTO employers VALUES (90, 'Northwind Bakery', 'Food service');\n"
+                     "UPDATE employers SET employer_id = 91 WHERE employer_id = 90;")
+    r = run(**p.model_dump())
+    assert titles(r) == {"key_changed:employers": "employers keeps the old key of 1 row"}
+    assert run(**fixed(p, r).model_dump())["ok"]
+
+
+def test_fixes_quote_names_that_need_it(run, make, fixed):
+    for mode in ("before", "after"):
+        p = make(mode=mode, release='ALTER TABLE cases ADD COLUMN "Flag" boolean NOT NULL DEFAULT false;')
+        again = run(**fixed(p, run(**p.model_dump())).model_dump())
+        assert again["ok"] and again["errors"] == []
+    r = run(release='CREATE TABLE "Case Files" (id int PRIMARY KEY);')
+    assert [f["fixes"] for f in r["findings"]] == [[]]
+
+
+def test_a_key_is_only_offered_where_it_can_be_added(run):
+    r = run(release="ALTER TABLE cases DROP CONSTRAINT cases_pkey CASCADE;")
+    lost = next(f for f in r["findings"] if f["kind"] == "no_key")
+    assert lost["fixes"] == [] and lost["title"] == "cases loses 4 changes"
+
+
+def test_a_refused_row_is_not_called_an_old_row(run):
+    r = run(release="ALTER TABLE cases ADD COLUMN answers jsonb;")
+    assert [f["kind"] for f in r["findings"]] == ["row_error"]
+
+
+def test_a_table_that_was_made_anew_can_be_caught_up(run, make, fixed):
+    p = make(mode="after", release="DROP TABLE case_notes; CREATE TABLE case_notes (note_id int PRIMARY KEY, body text);")
+    r = run(**p.model_dump())
+    assert "suspended:case_notes" in titles(r)
+    assert "suspended:case_notes" not in titles(run(**fixed(p, r).model_dump()))
+
+
+def test_a_table_of_defaults_gets_rows(run):
+    r = run(release="CREATE TABLE case_s (id bigserial PRIMARY KEY, n int DEFAULT 4);")
+    assert r["refused"] == [] and {t["name"]: t["source"] for t in r["tables"]}["case_s"] == 5
+
+
+def test_a_file_that_grows_too_large_is_told_in_words(run, monkeypatch):
+    error = type("Full", (psycopg.errors.InternalError_,), {"sqlstate": "XX000"})
+    real = psycopg.Connection.execute
+
+    def execute(self, query, *a, **k):
+        if query == "DELETE FROM case_notes":
+            raise error("could not extend file")
+        return real(self, query, *a, **k)
+
+    monkeypatch.setattr(psycopg.Connection, "execute", execute)
+    with pytest.raises(Refused, match="too large"):
+        run(release="DELETE FROM case_notes;")
+
+
+def test_settings_that_are_not_rehearsed_are_named(run, make):
+    assert run(release=sample.QUIET)["untested"] == []
+    text = '{"TargetMetadata": {"LobMaxSize": 32, "InlineLobMaxSize": 8}, "ValidationSettings": {"EnableValidation": true}}'
+    assert run(release=sample.QUIET, settings=text)["untested"] == [
+        "TargetMetadata.InlineLobMaxSize", "ValidationSettings.EnableValidation"]
+
+
+def test_the_runbook_only_has_commands_that_can_run(run, make, fixed):
+    renamed = make(release="ALTER TABLE cases RENAME TO matters;")
+    r = run(**renamed.model_dump())
+    assert len(r["queries"]) == 3 and all("matters" in q for q in r["queries"])
+    clean = make(release=sample.CLEANUP)
+    clean = fixed(clean, run(**clean.model_dump()))
+    assert run(**clean.model_dump())["queries"] == []
+    assert "psql \"$db\"" not in plan.markdown(clean, [])
+
+
+def test_the_way_back_works_before_the_release(run, make, fixed):
+    p = fixed(make(), run())
+    with zipfile.ZipFile(io.BytesIO(plan.bundle(p, []))) as z:
+        back = z.read("way-back.sql").decode()
+        assert "way-back.sql" in z.read("runbook.md").decode()
+    with cluster.pair() as (_, rpt, _), cluster.connect(rpt, runner=True) as c:
+        was = c.execute("SELECT * FROM back_wages_owed ORDER BY 1").fetchall()
+        c.execute(p.before_sql)
+        c.execute(back)
+        assert c.execute("SELECT * FROM back_wages_owed ORDER BY 1").fetchall() == was

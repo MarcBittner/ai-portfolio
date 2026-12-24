@@ -1,7 +1,7 @@
 """A replication task: reads the source's change log and applies it to the reporting database, by the task's settings."""
 
 import json
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 
 import psycopg
 from psycopg import sql
@@ -86,7 +86,8 @@ class Task:
                 if self.endpoint.CaptureDdls:
                     self.ddl(change.new)
             else:
-                self.apply(change)
+                for name in (change.table, *change.more):
+                    self.apply(replace(change, table=name))
         return n
 
     def ddl(self, row: dict) -> None:
@@ -222,7 +223,12 @@ class Task:
         name = ID(t.name)
         if ch.kind == "TRUNCATE":
             if self.settings.ChangeProcessingDdlHandlingPolicy.HandleSourceTableTruncated:
-                self.target.execute(sql.SQL("TRUNCATE {}").format(name))
+                self.change(t, "truncate", "", sql.SQL("TRUNCATE {}").format(name))
+            return
+        if ch.kind == "UPDATE" and any(k in ch.old and ch.old[k] != ch.new.get(k) for k in t.pk):
+            keys = ", ".join(f"{k}={ch.old.get(k)}" for k in t.pk)
+            line = self.say("W", f"UPDATE on 'public'.'{t.name}' ({keys}) matched no row")
+            self.events.append(Event("key_changed", t.name, self.audit, log=line))
             return
         seen = {k: v for k, v in (ch.old or ch.new).items() if v is not UNCHANGED and v is not None}
         key = {k: seen[k] for k in t.pk if k in seen}
@@ -266,17 +272,19 @@ class Task:
 
     def reload(self, name: str, during) -> str:
         """Empty one table and copy it again. Returns why it could not be done, or an empty string."""
-        t = self.by_name(name)
         if not self.mappings.selects(name):
             return "the table mappings do not select it"
         now = next((c for c in self.catalog() if c.name == name), None)
         if now is None:
             return "the source has no such table"
+        # A table that was dropped and made again under the same name is another table.
+        self.tables = {k: x for k, x in self.tables.items() if x.name != name or k == now.oid}
+        t = self.by_name(name)
         if t is None:
             t = self.tables[now.oid] = now
             t.loaded = 0
         # Values cut or refused before this load are replaced by it.
-        gone = ("cut", "row_error", "no_key")
+        gone = ("cut", "row_error", "no_key", "key_changed")
         self.events = [e for e in self.events if e.table != name or not e.kind.startswith((*gone, "suspended"))]
         t.state, t.loaded = "Table completed", 0
         if not self.target.execute("SELECT to_regclass(%s)", [f'"{name}"']).fetchone()[0] and not self.create(t):

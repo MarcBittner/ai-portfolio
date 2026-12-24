@@ -16,6 +16,8 @@ def test_decode_lines_as_postgres_writes_them():
     c = parse("table public.x: DELETE: (no-tuple-data)")
     assert (c.kind, c.old) == ("DELETE", {})
     assert parse("table public.x: TRUNCATE: (no-flags)").kind == "TRUNCATE"
+    several = parse('table public.a, public."B, c": TRUNCATE: cascade')
+    assert (several.table, several.more, several.kind) == ("a", ["B, c"], "TRUNCATE")
     assert parse("BEGIN") is None and parse("table other.x: DELETE: id[integer]:1") is None
 
 
@@ -66,3 +68,9 @@ def test_the_samples_and_a_view_are_let_through():
     for _, release in sample.SAMPLES:
         assert split(release, RELEASE, "release.sql")
     assert split("CREATE VIEW v AS SELECT district, count(*) FROM cases GROUP BY district", REPORTING, "after")
+
+
+def test_thirty_statements_and_no_more():
+    assert len(split("DELETE FROM cases;" * 30, RELEASE, "f")) == 30
+    with pytest.raises(Refused, match="31 statements"):
+        split("DELETE FROM cases;" * 31, RELEASE, "f")

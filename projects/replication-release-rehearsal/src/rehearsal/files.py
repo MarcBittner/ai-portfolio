@@ -79,10 +79,27 @@ class Errors(BaseModel):
     TableErrorPolicy: Literal["SUSPEND_TABLE"] = "SUSPEND_TABLE"
 
 
+class Validation(BaseModel):
+    EnableValidation: bool = False
+
+
 class Settings(BaseModel):
     TargetMetadata: Metadata = Metadata()
     ChangeProcessingDdlHandlingPolicy: Ddl = Ddl()
     ErrorBehavior: Errors = Errors()
+    ValidationSettings: Validation = Validation()
+
+
+def untested(text: str) -> list[str]:
+    """The task settings in the file that the rehearsal reads past, so that the page can name them."""
+    out = []
+    for group, values in json.loads(text).items():
+        if group not in Settings.model_fields:
+            out.append(group)
+        elif isinstance(values, dict):
+            known = Settings.model_fields[group].annotation.model_fields
+            out += [f"{group}.{k}" for k, v in values.items() if k not in known or (k == "EnableValidation" and v)]
+    return out[:40]
 
 
 class Endpoint(Strict):

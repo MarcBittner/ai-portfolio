@@ -1,17 +1,19 @@
 import hashlib
 import hmac
+import json
 import logging
 import secrets
 import threading
 from contextlib import asynccontextmanager
 from pathlib import Path
+from typing import Annotated
 
 import psycopg
 from fastapi import FastAPI, HTTPException, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import FileResponse, JSONResponse, Response
 from fastapi.staticfiles import StaticFiles
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 
 from . import cluster, plan, sample
 from .files import Plan
@@ -40,11 +42,12 @@ class FixBody(BaseModel):
 
 class Proof(BaseModel):
     plan: Plan
+    queries: list[Annotated[str, Field(max_length=20_000)]] = Field(default=[], max_length=3)
     proof: str
 
 
-def seal(p: Plan) -> str:
-    return hmac.new(secret, p.model_dump_json().encode(), hashlib.sha256).hexdigest()
+def seal(p: Plan, queries: list[str]) -> str:
+    return hmac.new(secret, json.dumps([p.model_dump(), queries]).encode(), hashlib.sha256).hexdigest()
 
 
 @app.middleware("http")
@@ -66,7 +69,8 @@ async def refused(_: Request, e: Refused):
 @app.exception_handler(RequestValidationError)
 async def invalid(_: Request, e: RequestValidationError):
     first = e.errors()[0]
-    return JSONResponse({"detail": f"{'.'.join(str(x) for x in first['loc'][1:])}: {first['msg']}"}, 422)
+    said = f"longer than {first['ctx']['max_length']:,} characters" if first["type"] == "string_too_long" else first["msg"]
+    return JSONResponse({"detail": f"{'.'.join(str(x) for x in first['loc'][1:])}: {said}"}, 422)
 
 
 @app.exception_handler(psycopg.Error)
@@ -100,8 +104,8 @@ def run(p: Plan):
     finally:
         places.release()
     if not result["failed"]:
-        result["runbook"] = plan.steps(p)
-        result["proof"] = seal(p) if result["ok"] else ""
+        result["runbook"] = plan.steps(p, result["queries"])
+        result["proof"] = seal(p, result["queries"]) if result["ok"] else ""
     return result
 
 
@@ -116,10 +120,10 @@ def fix(body: FixBody):
 
 @app.post("/api/runbook")
 def runbook(body: Proof):
-    if not hmac.compare_digest(body.proof.encode(), seal(body.plan).encode()):
+    if not hmac.compare_digest(body.proof.encode(), seal(body.plan, body.queries).encode()):
         raise HTTPException(409, "These files were not rehearsed, or the demo restarted since. Rehearse again.")
     return Response(
-        plan.bundle(body.plan),
+        plan.bundle(body.plan, body.queries),
         media_type="application/zip",
         headers={
             "content-disposition": 'attachment; filename="replication-runbook.zip"',

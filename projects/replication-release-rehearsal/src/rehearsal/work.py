@@ -110,6 +110,8 @@ class Work:
         q = sql.SQL("INSERT INTO {} ({}) VALUES ({})").format(
             ID(name), sql.SQL(", ").join(map(ID, row)), sql.SQL(", ").join([sql.Placeholder()] * len(row))
         )
+        if not row:
+            q = sql.SQL("INSERT INTO {} DEFAULT VALUES").format(ID(name))
         return self.tell("written", q, list(row.values()), quiet)
 
     def known(self, name: str, cols: list[dict], pk: list[str]) -> None:

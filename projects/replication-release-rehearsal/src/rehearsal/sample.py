@@ -151,6 +151,7 @@ SETTINGS = show(
             "HandleSourceTableAltered": True,
         },
         "ErrorBehavior": {"DataErrorPolicy": "LOG_ERROR", "TableErrorPolicy": "SUSPEND_TABLE"},
+        "ValidationSettings": {"EnableValidation": False},
     }
 )
 ENDPOINT = show({"PluginName": "test-decoding", "CaptureDdls": True, "MapBooleanAsBoolean": False})

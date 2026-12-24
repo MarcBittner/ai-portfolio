@@ -1,6 +1,7 @@
 """One rehearsal: real copies of both databases, the release, a morning's work, and a row by row comparison."""
 
 import contextlib
+import re
 import time
 from collections import Counter
 
@@ -8,7 +9,7 @@ import psycopg
 from psycopg import sql
 
 from . import cluster, sample
-from .files import Endpoint, Mappings, Plan, Settings, read
+from .files import Endpoint, Mappings, Plan, Settings, read, untested
 from .replicator import Event, Task
 from .sqlguard import RELEASE, REPORTING, Refused, Statement, split
 from .work import Work
@@ -70,7 +71,7 @@ def rehearse(p: Plan) -> dict:
             try:
                 n = app.execute(s.sql).rowcount
             except psycopg.Error as e:
-                if (e.sqlstate or "").startswith(("53", "54", "58")) or app.closed:
+                if (e.sqlstate or "").startswith(("53", "54", "58", "XX")) or app.closed:
                     raise Refused(TOO_LARGE) from None
                 return {
                     "failed": {"n": s.n, "line": s.line, "message": said(e)},
@@ -149,6 +150,8 @@ def rehearse(p: Plan) -> dict:
                 "log": task.log[-40:],
             },
             "seconds": round(time.monotonic() - started, 1),
+            "untested": untested(p.settings),
+            "queries": [r.pop("query") for r in reports if "query" in r],
             "ok": not wrong and not errors and all(r["state"] in ("same", "removed") for r in reports),
         }
 
@@ -286,7 +289,12 @@ def report(source: psycopg.Connection, target: psycopg.Connection, key: str) -> 
     except ValueError:
         return out | {"state": "broken", "why": "the report no longer has two columns"}
     rows = [{"name": k, "source": num(a.get(k)), "reporting": num(b.get(k))} for k in sorted(a.keys() | b.keys(), key=str)]
-    return out | {"state": "same" if a == b else "wrong", "rows": rows}
+    own = None
+    with contextlib.suppress(psycopg.Error):
+        own = source.execute(query).fetchall()
+    # The runbook asks this again on both sides. A view follows a renamed table, the text it was made from does not.
+    ask = query if own is not None and dict(own) == a else " ".join(row[0].split()).rstrip(";")
+    return out | {"state": "same" if a == b else "wrong", "rows": rows, "query": ask}
 
 
 def num(v) -> float | str | None:
@@ -309,6 +317,9 @@ def findings(
 
     def last(table: str, *kinds: str) -> Event | None:
         return next((e for e in reversed(task.events) if e.table == table and (not kinds or e.kind in kinds)), None)
+
+    def name_of(raw: str) -> str:
+        return target.execute("SELECT quote_ident(%s)", [raw]).fetchone()[0]
 
     def add(
         kind: str,
@@ -337,7 +348,7 @@ def findings(
                 "level": level,
                 "seen": seen,
                 "examples": rows[:3] if level == "wrong" else [],
-                "fixes": fixes or [],
+                "fixes": fixes if fixes and re.fullmatch(r"[A-Za-z_][A-Za-z0-9_]{0,62}", table) else [],
             }
         )
 
@@ -358,21 +369,22 @@ def findings(
         if views and what in ("alter_type", "drop_column", "drop_table"):
             keep = what == "alter_type"
             label = f"Drop the view {' and '.join(views)} first" + (" and make it again after" if keep else "")
-            before = [f"DROP VIEW {v}" for v in views]
+            again = after and columns(source, name) is not None
+            before = [f"DROP VIEW {name_of(v)}" for v in views]
             if after:
                 before += catch_up(task, source, target, name)
-                label += ", catch up by hand" + ("" if what == "drop_table" else f" and reload {name}")
+                label += ", catch up by hand" + (f" and reload {name}" if again else "")
             fixes.append(
                 fix(
                     label,
                     before=before,
-                    after=[f"CREATE VIEW {v} AS\n{definition(target, v)}" for v in views]
+                    after=[f"CREATE VIEW {name_of(v)} AS\n{definition(target, v)}" for v in views]
                     if keep
                     else [
                         f"-- {v} reads {e.column or name}, which the release drops. Its owner has to write the new one"
                         for v in views
                     ],
-                    reload=[name] if after and what != "drop_table" else [],
+                    reload=[name] if again else [],
                 )
             )
         add(
@@ -432,29 +444,46 @@ def findings(
         if lost:
             made = last(name, "create_table")
             n = Counter(e.column for e in lost)
+            parts = [count(n[k], word) for k, word in (("UPDATE", "change"), ("DELETE", "delete")) if n[k]]
             add(
                 "no_key",
                 name,
                 "",
                 made.audit if made else 0,
-                f"{name} loses {count(n['UPDATE'], 'change')} and {count(n['DELETE'], 'delete')}",
+                f"{name} loses {' and '.join(parts)}",
                 "The table has no primary key. The log then does not say which row was changed, so the task ignores it.",
                 lost[0].log,
                 fixes=[
                     fix(
                         "Ask the app team for a primary key" + (", then reload" if after else ""),
                         key=None if after else name,
-                        source=[f"ALTER TABLE {name} ADD COLUMN {name}_id bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY"]
+                        source=[f"ALTER TABLE {name_of(name)} ADD COLUMN {name}_id bigint"
+                        " GENERATED ALWAYS AS IDENTITY PRIMARY KEY"]
                         if after
                         else [],
                         reload=[name] if after else [],
                     )
-                ],
+                ]
+                if made or after
+                else [],
             )
+        moved = [e for e in task.events if e.table == name and e.kind == "key_changed"]
+        if moved:
+            add(
+                "key_changed",
+                name,
+                "",
+                moved[0].audit,
+                f"{name} keeps the old key of {count(len(moved), 'row')}",
+                "DMS does not carry a change of a primary key. The update matches no row in the reporting database.",
+                moved[0].log,
+                fixes=[fix(f"Reload {name}", reload=[name])],
+            )
+        bad = [e for e in task.events if e.table == name and e.kind == "row_error"]
         for col, kinds in t["columns"].items():
-            if kinds["empty"] and (e := last(name, "add_column")):
-                e = next((x for x in task.events if x.table == name and x.kind == "add_column" and x.column == col), e)
-                c = next(c for c in columns(source, name) or [] if c["name"] == col)
+            c = next(c for c in columns(source, name) or [] if c["name"] == col)
+            e = next((x for x in task.events if x.table == name and x.kind == "add_column" and x.column == col), None)
+            if kinds["empty"] and e and (c["default"] or c["made"]):
                 plain = c["default"] if c["default"] and "(" not in c["default"].split("::")[0] else None
                 fixes = []
                 if plain:
@@ -463,7 +492,9 @@ def findings(
                     fixes = [
                         fix(
                             f"Fill the old rows with {value}",
-                            after=[f"UPDATE {name} SET {col} = {text} WHERE {col} IS NULL"],
+                            after=[
+                                f"UPDATE {name_of(name)} SET {name_of(col)} = {text} WHERE {name_of(col)} IS NULL"
+                            ],
                         )
                     ]
                 fixes.append(fix(f"Reload {name}", reload=[name]))
@@ -472,17 +503,17 @@ def findings(
                     name,
                     col,
                     e.audit,
-                    f"{name}.{col} is empty in {kinds['empty']} old rows",
+                    f"{name}.{col} is empty in {count(kinds['empty'], 'old row')}",
                     "The source fills old rows without writing them to its log. The task only sees rows that change later.",
                     fixes=fixes,
                 )
-            elif kinds["empty"]:
+            elif kinds["empty"] and not bad:
                 add(
                     "drift",
                     name,
                     col,
                     0,
-                    f"{name}.{col} is empty in {kinds['empty']} rows",
+                    f"{name}.{col} is empty in {count(kinds['empty'], 'row')}",
                     "The value did not reach the reporting database.",
                     fixes=[fix(f"Reload {name}", reload=[name])],
                 )
@@ -508,7 +539,7 @@ def findings(
                     name,
                     col,
                     e.audit if e else 0,
-                    f"{name}.{col} is cut in {kinds['cut']} rows",
+                    f"{name}.{col} is cut in {count(kinds['cut'], 'row')}",
                     f"The new limit of {low} KB only helps new rows. These were cut before."
                     if low * 1024 >= need
                     else f"The task cuts long text at {low} KB (LobMaxSize) and writes only a warning to its log.",
@@ -521,11 +552,10 @@ def findings(
                     name,
                     col,
                     0,
-                    f"{name}.{col} differs in {kinds['other']} rows",
+                    f"{name}.{col} differs in {count(kinds['other'], 'row')}",
                     "The two databases hold different values.",
                     fixes=[fix(f"Reload {name}", reload=[name])],
                 )
-        bad = [e for e in task.events if e.table == name and e.kind == "row_error"]
         if bad:
             e = last(name, "altered", "create_table")
             cuts = [x for x in task.events if x.table == name and x.kind == "cut"]
@@ -548,7 +578,7 @@ def findings(
                 if short_of
                 else [],
             )
-        if (t["missing"] or t["extra"]) and not lost and not bad:
+        if (t["missing"] or t["extra"]) and not lost and not bad and not moved:
             add(
                 "drift",
                 name,
@@ -578,7 +608,10 @@ def findings(
                         fix(
                             "Keep it a boolean",
                             boolean=True,
-                            before=[f"ALTER TABLE {t['name']} ALTER COLUMN {c['name']} TYPE boolean USING {c['name']}::boolean"]
+                            before=[
+                                f"ALTER TABLE {name_of(t['name'])} ALTER COLUMN {name_of(c['name'])}"
+                                f" TYPE boolean USING {name_of(c['name'])}::boolean"
+                            ]
                             if after
                             else [],
                         )

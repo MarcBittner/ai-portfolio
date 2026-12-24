@@ -54,7 +54,7 @@ def patched(p: Plan, change: Patch) -> Plan:
     if change.key and f"{change.key}_id" not in p.release:
         line = f"\n  {change.key}_id bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,"
         new.release, n = re.subn(
-            rf"(create\s+table\s+(?:if\s+not\s+exists\s+)?{change.key}\s*\()",
+            rf"(create\s+table\s+(?:if\s+not\s+exists\s+)?[\"]?{change.key}[\"]?\s*\()",
             lambda m: m[1] + line,
             p.release,
             count=1,
@@ -72,8 +72,11 @@ def _add(text: str, lines: list[str]) -> str:
     return text
 
 
-def steps(p: Plan) -> list[dict]:
-    """The order of work. Every command names a file of this plan or a table of its reload list."""
+def steps(p: Plan, queries: list[str]) -> list[dict]:
+    """The order of work. `queries` are the report queries that still run on the source after the release.
+
+    Every command names a file of this plan or a table of its reload list.
+    """
     base = sample.start()
     out: list[dict] = []
 
@@ -97,13 +100,17 @@ def steps(p: Plan) -> list[dict]:
     if task:
         step(
             "Change the task",
-            "The task goes back to stopped when the change is in.",
+            "Keep task-before.json. It holds the old mappings and settings.",
+            "aws dms describe-replication-tasks --filters Name=replication-task-arn,Values=$TASK > task-before.json",
             "aws dms modify-replication-task --replication-task-arn $TASK " + " ".join(task),
+            "aws dms wait replication-task-stopped --filters Name=replication-task-arn,Values=$TASK",
         )
     if p.endpoint != base["endpoint"]:
         step(
             "Change both endpoints",
-            "The boolean setting only works when the source and the target endpoint both have it.",
+            "The boolean setting has to be on the source and on the target endpoint. Keep endpoints-before.json.",
+            "aws dms describe-endpoints --filters Name=endpoint-arn,Values=$SOURCE_ENDPOINT,$TARGET_ENDPOINT"
+            " > endpoints-before.json",
             *(
                 f"aws dms modify-endpoint --endpoint-arn ${e} --postgre-sql-settings file://endpoint-settings.json"
                 for e in ("SOURCE_ENDPOINT", "TARGET_ENDPOINT")
@@ -118,7 +125,7 @@ def steps(p: Plan) -> list[dict]:
     if p.before_sql.strip():
         step(
             "Prepare the reporting database",
-            "Reports whose view is dropped do not work until the last SQL step.",
+            "A report whose view is dropped here does not work until its view is made again.",
             'psql "$REPORTING" -v ON_ERROR_STOP=1 -f reporting-before.sql',
         )
     if not after:
@@ -148,12 +155,24 @@ def steps(p: Plan) -> list[dict]:
     step(
         "Compare the reports",
         "Run each query on both sides. The task's own status does not show missing or cut data.",
-        *(f'for db in "$SOURCE" "$REPORTING"; do psql "$db" -c "{q} ORDER BY 1"; done' for _, q in sample.REPORTS.values()),
+        *(f'for db in "$SOURCE" "$REPORTING"; do psql "$db" -c "{_shell(q)} ORDER BY 1"; done' for q in queries),
     )
+    if not queries:
+        out[-1]["note"] = "None of the old report queries runs after this release. Ask the owners for the new ones."
     return out
 
 
-def markdown(p: Plan) -> str:
+def _shell(query: str) -> str:
+    return re.sub(r'(["$`\\])', r"\\\1", query)
+
+
+def way_back(p: Plan) -> str:
+    """The views that reporting-before.sql drops, as they are today."""
+    dropped = [v for v in sample.REPORTS if re.search(rf"\bdrop\s+view\b[^;]*\b{v}\b", p.before_sql, re.I)]
+    return "\n".join(f"CREATE VIEW {v} AS\n{sample.REPORTS[v][1]};\n" for v in dropped) if p.mode == "before" else ""
+
+
+def markdown(p: Plan, queries: list[str]) -> str:
     when = "before the release" if p.mode == "before" else "after the release"
     out = [
         f"# Runbook: replication, {when}",
@@ -163,7 +182,7 @@ def markdown(p: Plan) -> str:
         "The files in this folder are the ones that were rehearsed.",
         "",
     ]
-    for i, s in enumerate(steps(p), 1):
+    for i, s in enumerate(steps(p, queries), 1):
         out += [
             f"## {i}. {s['title']}",
             "",
@@ -176,19 +195,27 @@ def markdown(p: Plan) -> str:
     out += [
         "## Way back",
         "",
-        "Until the task is resumed, nothing on the reporting side has moved: run `reporting-after.sql` if"
-        " `reporting-before.sql` has run, and resume with the old settings."
-        if p.mode == "before"
-        else "The reports were wrong before this work. If a step fails, stop there and leave the task stopped.",
-        "After that, do not roll the task back. Reload the table that is wrong.",
+        *(
+            [
+                "Before the release is in: put the old values from the `-before.json` files back"
+                + (", run `way-back.sql` on the reporting database" if way_back(p) else "")
+                + " and resume the task.",
+                "",
+                "After the release is in: do not go back to the old settings. Repair the step that failed and go on.",
+            ]
+            if p.mode == "before"
+            else ["The reports were wrong before this work. If a step fails before the task is resumed, leave it stopped."]
+        ),
+        "",
+        "After the task is resumed: reload the table that is wrong.",
         "",
     ]
     return "\n".join(out)
 
 
-def bundle(p: Plan) -> bytes:
+def bundle(p: Plan, queries: list[str]) -> bytes:
     files = {
-        "runbook.md": markdown(p),
+        "runbook.md": markdown(p, queries),
         "release.sql": p.release,
         "table-mappings.json": p.mappings,
         "task-settings.json": p.settings,
@@ -196,6 +223,7 @@ def bundle(p: Plan) -> bytes:
         "source-fix.sql": p.source_fix,
         "reporting-before.sql": p.before_sql,
         "reporting-after.sql": p.after_sql,
+        "way-back.sql": way_back(p),
     }
     out = io.BytesIO()
     with zipfile.ZipFile(out, "w", zipfile.ZIP_DEFLATED) as z:
