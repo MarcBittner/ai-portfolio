@@ -525,7 +525,7 @@ func fo1(in Input, f *Finding) {
 				up++
 			}
 		}
-		f.Evidence = append(f.Evidence, fmt.Sprintf("%s: %d of %d replica(s) connected", name(i, s), up, len(s.Replicas)))
+		f.Evidence = append(f.Evidence, fmt.Sprintf("%s: replicas connected: %d of %d", name(i, s), up, len(s.Replicas)))
 		switch {
 		case up == 0:
 			bad++
@@ -557,14 +557,22 @@ func fo1(in Input, f *Finding) {
 	case len(down) > 0:
 		f.Summary = strings.ToUpper(down[0][:1]) + down[0][1:] + "."
 		if len(down) > 1 {
-			f.Summary += fmt.Sprintf(" %d more problem(s) in the evidence.", len(down)-1)
+			f.Summary += fmt.Sprintf(" More problems are in the evidence: %d.", len(down)-1)
 		}
 	case bad > 0:
-		f.Summary = fmt.Sprintf("%d shard(s) have no replica to fail over to. Losing that primary loses those slots until a node is replaced.", bad)
+		have := "shards have"
+		if bad == 1 {
+			have = "shard has"
+		}
+		f.Summary = fmt.Sprintf("%d %s no replica to fail over to. If a primary there dies, its slots are lost until a node is replaced.", bad, have)
 	case f.Verdict == Fail:
 		f.Summary = "The declared configuration does not fail over on its own."
 	case short > 0:
-		f.Summary = fmt.Sprintf("%d shard(s) have a replica that is not connected.", short)
+		have := "shards have"
+		if short == 1 {
+			have = "shard has"
+		}
+		f.Summary = fmt.Sprintf("%d %s a replica that is not connected.", short, have)
 	case in.Snap == nil && in.Plan.Kind == "state":
 		f.Summary = "The state file records a replica and automatic failover for each shard."
 	case in.Snap == nil:
@@ -645,7 +653,7 @@ func fo3(in Input, f *Finding) {
 			absent = append(absent, name(i, s)+": no replica to measure")
 		}
 		if len(s.Primary.Links) < len(s.Replicas) {
-			absent = append(absent, fmt.Sprintf("%s: the primary reports %d replication link(s) for %d replica(s)", name(i, s), len(s.Primary.Links), len(s.Replicas)))
+			absent = append(absent, fmt.Sprintf("%s: replicas on the primary's replication links: %d of %d", name(i, s), len(s.Primary.Links), len(s.Replicas)))
 		}
 		for _, r := range s.Replicas {
 			if !r.Reachable || r.ReplOffset <= 0 {
@@ -1262,14 +1270,14 @@ func sl1(in Input, f *Finding) {
 	var names []string
 	bad := 0
 	for n, x := range groups {
-		names = append(names, fmt.Sprintf("%s: %d time(s), worst %.1f ms", n, x.n, float64(x.worst)/1000))
+		names = append(names, fmt.Sprintf("%s: seen %d, worst %.1f ms", n, x.n, float64(x.worst)/1000))
 		if linear[strings.Fields(n)[0]] {
 			bad += x.n
 		}
 	}
 	sort.Strings(names)
 	f.Evidence = names
-	f.Measured = fmt.Sprintf("%d command kind(s) slow, %d O(N) entries", len(groups), bad)
+	f.Measured = fmt.Sprintf("slow commands: %d, O(N) entries: %d", len(groups), bad)
 	if bad > 0 {
 		set(f, Warn, "O(N) commands are running slowly and block their shard while they do.")
 		return
@@ -1347,11 +1355,11 @@ func tf1(in Input, f *Finding) {
 		f.Fix = "Stop. Find the attribute that forces replacement. If it must change, make a new group, copy or warm it, then switch clients.\nlifecycle {\n  prevent_destroy = true\n}"
 	case plaintext:
 		set(f, Fail, "This plan turns encryption in transit off. Passwords and data would cross the network in the clear.")
-		f.Measured = fmt.Sprintf("%d change(s) to review", len(flagged))
+		f.Measured = fmt.Sprintf("changes to review: %d", len(flagged))
 		f.Fix = "Keep transit_encryption_enabled = true. If a client cannot use TLS yet, fix that client first."
 	case len(flagged) > 0:
 		set(f, Warn, "The plan changes a running cluster. Test failover and client behaviour first, then apply in a quiet window.")
-		f.Measured = fmt.Sprintf("%d change(s) to review", len(flagged))
+		f.Measured = fmt.Sprintf("changes to review: %d", len(flagged))
 		f.Fix = "Apply to a staging group first. aws elasticache test-failover before and after."
 	case grown:
 		set(f, Pass, "The plan adds replicas alongside the running nodes. It replaces nothing and moves no slot.")
@@ -1434,7 +1442,7 @@ func tf2(in Input, f *Finding) {
 		return
 	}
 	worse(f, Pass)
-	f.Measured = fmt.Sprintf("%d setting(s) compared", compared)
+	f.Measured = fmt.Sprintf("settings compared: %d", compared)
 	switch {
 	case f.Verdict == Pass && in.Plan.Kind == "plan":
 		f.Summary = "The cluster is what the file expects before this change."

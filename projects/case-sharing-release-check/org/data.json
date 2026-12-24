@@ -1,0 +1,20 @@
+{
+  "users": [
+    {"id": "dortiz", "name": "Dana Ortiz", "role": "Case_Operations_Director", "type": "internal", "permissionSets": ["Case_Worker"]},
+    {"id": "mlee", "name": "Marcus Lee", "role": "Intake_Supervisor", "type": "internal", "permissionSets": ["Case_Worker"]},
+    {"id": "pnair", "name": "Priya Nair", "role": "Intake_Specialist", "type": "internal", "permissionSets": ["Case_Worker"]},
+    {"id": "jbaker", "name": "Jon Baker", "role": "Adjudication_Supervisor", "type": "internal", "permissionSets": ["Case_Worker"]},
+    {"id": "areyes", "name": "Alma Reyes", "role": "Adjudicator", "type": "internal", "permissionSets": ["Case_Worker"]},
+    {"id": "scho", "name": "Sam Cho", "role": "Reporting_Analyst", "type": "internal", "permissionSets": ["Case_Report_Analyst"]},
+    {"id": "twells", "name": "Terry Wells", "role": "State_Liaison_Portal", "type": "external", "permissionSets": ["Portal_Case_Reader"]},
+    {"id": "apisync", "name": "API sync user", "role": null, "type": "internal", "permissionSets": ["Case_Integration"]}
+  ],
+  "cases": [
+    {"id": "00001041", "subject": "Benefit payment did not arrive", "owner": "pnair", "Status": "New", "Contains_PII__c": "true"},
+    {"id": "00001042", "subject": "Question about office hours", "owner": "pnair", "Status": "New", "Contains_PII__c": "false"},
+    {"id": "00001043", "subject": "Web form fails with a screen reader", "owner": "mlee", "Status": "Escalated", "Contains_PII__c": "false"},
+    {"id": "00001044", "subject": "Appeal of a denied claim", "owner": "areyes", "Status": "Escalated", "Contains_PII__c": "true"},
+    {"id": "00001045", "subject": "Request for a copy of my records", "owner": "areyes", "Status": "Working", "Contains_PII__c": "true"},
+    {"id": "00001046", "subject": "State program eligibility dates", "owner": "twells", "Status": "New", "Contains_PII__c": "false"}
+  ]
+}

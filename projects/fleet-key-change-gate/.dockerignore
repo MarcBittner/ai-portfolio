@@ -1,0 +1,8 @@
+bin
+docs
+test
+web/node_modules
+web/dist
+web/public/keygate.wasm*
+web/public/wasm_exec.js
+infra/terraform*/.terraform*

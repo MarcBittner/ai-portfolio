@@ -1,37 +1,87 @@
-# leave-pay-plan
+# Leave and Pay Plan
 
-[![CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![Live demo](https://img.shields.io/badge/live-demo-2ea44f)](https://leave-pay-plan-demo.tanglement.dev)
+[![projects CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![License: Proprietary](https://img.shields.io/badge/license-proprietary-red.svg)](https://github.com/MarcBittner/ai-portfolio/blob/main/LICENSE)
+[![TypeScript](https://img.shields.io/badge/TypeScript-3178C6?logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
+[![Node 22](https://img.shields.io/badge/Node-22-5FA04E?logo=nodedotjs&logoColor=white)](https://nodejs.org/)
+[![React 18](https://img.shields.io/badge/React-18-20232A?logo=react&logoColor=61DAFB)](https://react.dev/)
+[![Vite](https://img.shields.io/badge/Vite-646CFF?logo=vite&logoColor=white)](https://vite.dev/)
 
-Live: https://leave-pay-plan-demo.tanglement.dev
+Someone about to go on leave has to piece together federal law, a state program and company
+policy to learn two things: is my job held, and what will I be paid? This app gives one
+answer, week by week, with what to send and by when. A second screen shows the policy team
+which sample cases change before a rule does.
 
-![leave plan screen](docs/screenshot.png)
+**Live demo: [leave-pay-plan-demo.tanglement.dev](https://leave-pay-plan-demo.tanglement.dev)**
 
-Someone about to go on leave has to piece together federal law, a state program and company policy to learn two things: is my job held, and what will I be paid. This demo gives one answer, week by week, with what to send and by when. It also shows how the team behind it can change a rule without surprising anyone. The people, states and company policy are invented, and nothing here is legal advice.
+The people, both states and the company policy are invented. Nothing here is legal advice.
+
+![A 16 week leave, with weeks protected, weeks paid, dates and a week by week table](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/leave-pay-plan/docs/main.webp)
 
 ## Try it
 
-1. Read the headline: **16 weeks away: your job is protected for 12, you are paid for 12, about $20,800 before tax.**
-2. Under **Why are you going on leave?** choose **My own health** and press **Show my plan**. The job is now protected for 13 weeks and the first week is unpaid.
-3. Press **Release a rule change**, set **Cedar: paid weeks for own health** to 10 and press **Check who is affected**. 3 of 27 sample cases change and all 3 get less.
-4. Press **Publish change**. It refuses. Type a **Sign-off note** of at least 10 characters and press **Publish change** again to publish version 2.
-5. Press **Plan my leave**, then **Show my plan**. You are now paid for 10 weeks. Go back and press **Reset rules** to start over.
+1. All visitors share the rules, so start clean: press **Release a rule change**, **Reset rules**, **Plan my leave**, then **Show my plan**. The headline says a 16 week leave for a new child has 12 weeks of job protection and 12 weeks of pay, about $20,800 before tax.
+2. Under **Why are you going on leave?** choose **My own health** and press **Show my plan**. The job is now protected for 13 weeks, and the first week is unpaid.
+3. Press **Release a rule change**, set **Cedar: paid weeks for own health** to 10 and press **Check who is affected**. It finds that 3 of 27 sample cases change, and all 3 get less.
+4. Press **Publish change**. It refuses. Fill in the **Sign-off note** with at least 10 characters and press **Publish change** again. Version 2 is live.
+5. Press **Plan my leave**, then **Show my plan**. You are now paid for 10 weeks, not 12. **Reset rules**, on the other screen, puts version 1 back.
+
+## Screens
+
+| Screen | What it does |
+|---|---|
+| Plan my leave | Eight questions, then a headline, the reasons, who to tell and by when, and each week's protection and pay |
+| Release a rule change | Four rules to edit, the sample cases that change, a sign-off, and the list of published versions |
 
 ## Why it is built this way
 
-- One plain function turns the rules and a person's answers into the plan, so every number can be traced to a rule shown on screen.
-- Cases the rules cannot settle, such as hours close to the limit or weeks without protection, are sent to a person instead of answered with false confidence.
-- A rule change is run against sample cases before it goes live. Policy and legal reviewers see who is affected, not a code diff.
-- A change that gives anyone less cannot be published without a written sign-off. The server enforces this, not the screen.
+- **The plan gives its reasons.** One plain function turns the rules and the answers into the plan. The screen lists the reasons for the weeks and the pay, and the rules version it used. The due dates are fixed day counts in the code, shown without a reason.
+- **Unclear cases get a warning.** Hours within 60 of the federal limit, or a week without job protection, add a notice that a person should look. The full answer stays on the screen, and the app contacts no one.
+- **A rule change is tried before it is live.** The old and new rules both run on 27 sample cases, so a reviewer sees which of them change, not a code diff.
+- **A loss in a sample case needs a sign-off.** If one of the 27 gets less pay or protection, the server refuses to publish without a written note. They are all 12 week leaves, so a loss that hits only longer leaves is not caught.
+
+![A draft change that gives three sample cases less, refused without a sign-off note](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/leave-pay-plan/docs/after.webp)
+
+## Architecture
+
+```mermaid
+flowchart LR
+  B[React page] -->|answers| S[Node HTTP server]
+  S --> P[Plan function] -->|weeks, pay, tasks| B
+  R[(Rules in memory)] --> P
+  B -->|draft change| C[Old and new rules on 27 sample cases]
+  C -->|no case gets less| R
+  C -->|a case gets less| N{Sign-off note?}
+  N -->|yes| R
+  N -->|no| B
+```
+
+## Stack
+
+| Layer | Choice |
+|---|---|
+| Server | TypeScript on Node 22, using only the built-in HTTP server |
+| Page | React 18, built with Vite |
+| Rules | TypeScript functions, with no framework and no database |
+| Tests | Vitest |
+
+## Run it
+
+Needs Node 22. Run from this folder.
+
+```bash
+npm ci
+npm test
+npm run build
+npm start   # http://localhost:8080
+```
 
 ## Technical details
 
-- TypeScript throughout: a small Node 22 HTTP server and a React 18 page built with Vite, one Docker image.
-- The planning rules (`src/plan.ts`) and the change comparison (`src/release.ts`) have no framework code.
-- Federal thresholds are a simplified reading of family and medical leave law. Both state programs and the company policy are made up.
-- Published rules are kept in memory and shared by all visitors. A restart returns to version 1.
-- Tests: Vitest for pay stacking, the waiting week, eligibility, input checks and the sign-off rule, run in CI.
-- Not included: sign-in, filing claims, intermittent leave, holidays, tax.
-
-```sh
-docker build -t leave-pay-plan . && docker run -p 8080:8080 leave-pay-plan
-```
+- **Rules:** federal thresholds are a simplified reading of family and medical leave law (29 U.S.C. 2611 and 2612). Bereavement follows company policy only.
+- **Privacy:** answers are sent to the server to work out the plan and are not kept. Published rules and sign-off notes are kept in memory and seen by every visitor.
+- **Limits:** a leave can be 1 to 26 weeks. The sample cases do not include bereavement. The last 20 published versions are listed. A restart returns to version 1.
+- **Input:** the server checks every field and answers with an error when one is out of range. The error uses the field's name in the code, such as `hoursLastYear`.
+- **Tests:** state pay with the company top-up, the unpaid waiting week, eligibility, near-limit hours, notice dates, bad input, and the sign-off rule.
+- **Not included:** sign-in, filing claims, leave taken in separate blocks, holidays, and tax.

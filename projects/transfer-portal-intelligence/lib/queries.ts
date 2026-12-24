@@ -10,6 +10,11 @@ export interface AthleteCard {
 
 export const PAGE = 25;
 
+export function pageOf(asked: string, total: number): number {
+  const n = /^\d+$/.test(asked) ? Number(asked) : 1;
+  return Math.min(Math.max(1, n), Math.max(1, Math.ceil(total / PAGE)));
+}
+
 export function ok<T>(r: { data: unknown; error: { message: string } | null }): T[] {
   if (r.error) throw new Error(r.error.message);
   return (r.data ?? []) as T[];
@@ -69,42 +74,56 @@ export interface Profile {
 }
 
 const FIELD_ORDER: [string, string][] = [["position", "Position"], ["class", "Class"], ["height", "Height"], ["weight", "Weight"], ["home_town", "Home town"], ["previous_school", "Previous school"], ["agent", "Agent"]];
+// A model sometimes writes the id of a row; the reader only knows the name.
+export const withNames = (text: string, people: { id: string; first: string; last: string }[]) => people.reduce((t, p) => t.replace(new RegExp(`\\b${p.id}\\b`, "g"), `${p.first} ${p.last}`), text);
 export const inches = (n: number) => `${Math.floor(n / 12)}'${n % 12}"`;
 
-export async function profile(vid: string, day: number, id: string): Promise<Profile | null> {
-  const card = await athleteCard(vid, day, id);
-  if (!card) return null;
-  const c = await sb();
-  const [recs, evs, st, note, meta, sch] = await Promise.all([
-    rpcRows<{ feed: string; day: number; fields: Record<string, unknown>; record_id: string; arrival: boolean }>("tpi_profile_recs", { p_day: day, p_id: id }),
-    c.from("events").select("day, type, agent, detail").eq("athlete_id", id).lte("day", day).order("day").order("id").then(ok<{ day: number; type: string; agent: string | null; detail: string }>),
-    c.from("stats").select("season, source, games, stat_label, stat_value").eq("athlete_id", id).order("season", { ascending: false }).then(ok<{ season: number; source: string; games: number; stat_label: string; stat_value: number }>),
-    c.from("notes").select("status, note").eq("visitor", vid).eq("athlete_id", id).then(ok<{ status: string | null; note: string | null }>),
-    c.from("athletes").select("hs_school, redshirt").eq("id", id).then(ok<{ hs_school: string; redshirt: boolean }>),
-    c.from("schools").select("id, name").then(ok<{ id: string; name: string }>),
-  ]);
-  const platform: Record<string, string> = {
+const FEED_NAME: Record<string, string> = { roster: "Roster feed", portal: "Portal feed", juco: "JUCO feed", hs: "High school feed" };
+const TRUST = Object.values(FEED_NAME);
+
+// Most trusted feed first, then newest; the first source is the value the platform uses.
+export const bySourceRule = (sources: FieldSource[]) => [...sources].reverse().sort((a, b) => TRUST.indexOf(a.feed) - TRUST.indexOf(b.feed) || b.day - a.day);
+
+export interface SourceRecord { feed: string; day: number; fields: Record<string, unknown>; record_id: string; arrival: boolean }
+
+export function fieldRows(card: AthleteCard, recs: SourceRecord[], evs: { day: number; type: string; agent: string | null }[]): ProfileField[] {
+  const onFile: Record<string, string> = {
     position: card.position, class: card.cls, height: inches(card.height), weight: `${card.weight} lb`, home_town: card.home_town,
     previous_school: card.origin_name ?? card.juco_school ?? "", agent: card.agent ?? "none on file",
   };
-  const feedName: Record<string, string> = { portal: "Portal feed", juco: "JUCO feed", hs: "High school feed", roster: "Roster feed" };
-  const fields: ProfileField[] = FIELD_ORDER.map(([key, label]) => {
+  return FIELD_ORDER.map(([key, label]) => {
     const sources: FieldSource[] = [];
     for (const r of recs) {
       const v = r.fields[key];
       if (v === undefined || v === null || v === "") continue;
       if ((key === "previous_school" || key === "class") && r.feed === "hs") continue;
       const shown = key === "height" ? inches(Number(v)) : key === "weight" ? `${v} lb` : String(v);
-      sources.push({ feed: feedName[r.feed] ?? r.feed, day: r.day, value: shown });
+      sources.push({ feed: FEED_NAME[r.feed] ?? r.feed, day: r.day, value: shown });
     }
     if (key === "agent") {
       for (const e of evs) if (e.type === "agent_change") sources.push({ feed: "Portal feed", day: e.day, value: e.agent ?? "no agent" });
     }
     const distinct = new Set(sources.filter((s) => s.feed !== "High school feed").map((s) => s.value.toLowerCase().replace(/[^a-z0-9]/g, "")));
-    const prevAliasOnly = key === "previous_school";
-    const conflict = prevAliasOnly ? false : distinct.size > 1;
-    return { field: label, platform: platform[key], sources, conflict };
+    // Feeds abbreviate school names, so that field shows the full name and spelling differences are not conflicts.
+    const school = key === "previous_school";
+    const ranked = bySourceRule(sources);
+    return { field: label, platform: (school ? undefined : ranked[0]?.value) ?? onFile[key], sources: ranked, conflict: !school && distinct.size > 1 };
   });
+}
+
+export async function profile(vid: string, day: number, id: string): Promise<Profile | null> {
+  const card = await athleteCard(vid, day, id);
+  if (!card) return null;
+  const c = await sb();
+  const [recs, evs, st, note, meta, sch] = await Promise.all([
+    rpcRows<SourceRecord>("tpi_profile_recs", { p_day: day, p_id: id }),
+    c.from("events").select("day, type, agent, detail").eq("athlete_id", id).lte("day", day).order("day").order("id").then(ok<{ day: number; type: string; agent: string | null; detail: string }>),
+    c.from("stats").select("season, source, games, stat_label, stat_value").eq("athlete_id", id).order("season", { ascending: false }).then(ok<{ season: number; source: string; games: number; stat_label: string; stat_value: number }>),
+    c.from("notes").select("status, note").eq("visitor", vid).eq("athlete_id", id).then(ok<{ status: string | null; note: string | null }>),
+    c.from("athletes").select("hs_school, redshirt").eq("id", id).then(ok<{ hs_school: string; redshirt: boolean }>),
+    c.from("schools").select("id, name").then(ok<{ id: string; name: string }>),
+  ]);
+  const fields = fieldRows(card, recs, evs);
   const nm = (sid: string | null | undefined) => sch.find((s) => s.id === sid)?.name ?? "a school";
   const timeline: TimelineItem[] = [];
   for (const e of evs) {

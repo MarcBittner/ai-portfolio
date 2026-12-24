@@ -1,0 +1,8 @@
+{
+  "theme": "animals",
+  "lines": {
+    "b1.say": "Eighteen carrots are shared equally between three keepers.",
+    "p1.question": "24 carrots are shared equally between 6 keepers. How many carrots does each keeper get?",
+    "p1.hint": "How many groups of 6 are in 24 carrots?"
+  }
+}

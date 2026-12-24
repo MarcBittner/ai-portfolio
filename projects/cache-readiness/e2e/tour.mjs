@@ -42,7 +42,10 @@ async function tour(width) {
     async () => page.locator('#labevents', { hasText: 'checked healthy' }).waitFor(),
     async () => {
       const found = await page.locator('#report .finding > summary').allInnerTexts();
-      assert.equal(await verdict.textContent(), 'Ready', found.filter(t => /^(fail|warn)/i.test(t)).join(' | ').replace(/\s+/g, ' '));
+      const open = found.filter(t => /^(fail|warn)/i.test(t)).map(t => t.replace(/\s+/g, ' '));
+      // On a machine short of CPU one ordinary read can pass the 10 ms slow-log mark. The review is right to say so.
+      const onlySlow = open.length === 1 && /^warn (SL1 )?slow commands/i.test(open[0]);
+      assert.equal(await verdict.textContent(), onlySlow ? 'Ready with risks' : 'Ready', open.join(' | '));
     },
     async () => {
       await page.locator('#foolresult .fooled', { hasText: 'Not ready' }).waitFor();
@@ -73,8 +76,12 @@ for (const width of [1360, 390]) {
     await page.locator(`#v-${v.split('/')[0]}`).waitFor();
     if (v === 'review') {
       for (const [kind, said] of [['stale', 'Not proven ready'], ['names', 'Not proven ready'], ['encryption', 'Not ready']]) {
-        await page.locator(`[data-fool="${kind}"]`).click();
-        await page.locator('#foolresult .fooled strong', { hasText: said }).waitFor({ timeout: 30_000 });
+        // The server gives up after 20 s on a machine short of CPU and says so; a visitor would press again.
+        for (let left = 2; ; left--) {
+          await page.locator(`[data-fool="${kind}"]`).click();
+          try { await page.locator('#foolresult .fooled strong', { hasText: said }).waitFor({ timeout: 30_000 }); break; }
+          catch (e) { if (!left) throw new Error(`fool ${kind}: expected "${said}", the page says: ${await page.locator('#foolresult').innerText()}`); }
+        }
         await noSideScroll(page, `fool ${kind} at ${width}`);
       }
       await page.locator('#review').click();

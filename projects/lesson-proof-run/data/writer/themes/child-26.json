@@ -1,0 +1,8 @@
+{
+  "theme": "sea",
+  "lines": {
+    "b1.say": "A net holds seventeen shells. We put in nineteen more.",
+    "p1.question": "There are 34 shells in the red net and 28 in the blue net. How many shells are there altogether?",
+    "p1.hint": "Start at 34 and count on 28 shells."
+  }
+}

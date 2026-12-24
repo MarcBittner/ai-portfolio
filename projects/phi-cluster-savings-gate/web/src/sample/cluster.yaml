@@ -1,0 +1,584 @@
+# Invented cluster. Same shape as: kubectl get nodes,deploy,sts,ds,hpa,pdb,pc,ns -A -o yaml
+apiVersion: v1
+kind: Namespace
+metadata: {name: clinical, labels: {istio-injection: enabled}}
+---
+apiVersion: v1
+kind: Namespace
+metadata: {name: claims, labels: {istio-injection: enabled}}
+---
+apiVersion: scheduling.k8s.io/v1
+kind: PriorityClass
+metadata: {name: member-facing}
+value: 100000
+---
+apiVersion: apps/v1
+kind: DaemonSet
+metadata: {name: node-agent, namespace: platform}
+spec:
+  selector: {matchLabels: {app: node-agent}}
+  template:
+    metadata: {labels: {app: node-agent}}
+    spec:
+      tolerations: [{operator: Exists}]
+      containers:
+        - name: agent
+          image: registry.example.internal/node-agent:4.2
+          resources: {requests: {cpu: 770m, memory: 2Gi}, limits: {memory: 2Gi}}
+---
+apiVersion: v1
+kind: Node
+metadata:
+  name: phi-1a-1
+  labels:
+    topology.kubernetes.io/zone: us-east-1a
+    node.kubernetes.io/instance-type: r6i.16xlarge
+    karpenter.sh/capacity-type: on-demand
+    karpenter.sh/nodepool: phi
+    data-class: phi
+spec:
+  taints: [{key: data-class, value: phi, effect: NoSchedule}]
+status:
+  allocatable: {cpu: 63770m, memory: 496Gi, pods: "250"}
+---
+apiVersion: v1
+kind: Node
+metadata:
+  name: phi-1a-2
+  labels:
+    topology.kubernetes.io/zone: us-east-1a
+    node.kubernetes.io/instance-type: r6i.16xlarge
+    karpenter.sh/capacity-type: on-demand
+    karpenter.sh/nodepool: phi
+    data-class: phi
+spec:
+  taints: [{key: data-class, value: phi, effect: NoSchedule}]
+status:
+  allocatable: {cpu: 63770m, memory: 496Gi, pods: "250"}
+---
+apiVersion: v1
+kind: Node
+metadata:
+  name: phi-1a-3
+  labels:
+    topology.kubernetes.io/zone: us-east-1a
+    node.kubernetes.io/instance-type: r6i.16xlarge
+    karpenter.sh/capacity-type: on-demand
+    karpenter.sh/nodepool: phi
+    data-class: phi
+spec:
+  taints: [{key: data-class, value: phi, effect: NoSchedule}]
+status:
+  allocatable: {cpu: 63770m, memory: 496Gi, pods: "250"}
+---
+apiVersion: v1
+kind: Node
+metadata:
+  name: phi-1b-1
+  labels:
+    topology.kubernetes.io/zone: us-east-1b
+    node.kubernetes.io/instance-type: r6i.16xlarge
+    karpenter.sh/capacity-type: on-demand
+    karpenter.sh/nodepool: phi
+    data-class: phi
+spec:
+  taints: [{key: data-class, value: phi, effect: NoSchedule}]
+status:
+  allocatable: {cpu: 63770m, memory: 496Gi, pods: "250"}
+---
+apiVersion: v1
+kind: Node
+metadata:
+  name: phi-1b-2
+  labels:
+    topology.kubernetes.io/zone: us-east-1b
+    node.kubernetes.io/instance-type: r6i.16xlarge
+    karpenter.sh/capacity-type: on-demand
+    karpenter.sh/nodepool: phi
+    data-class: phi
+spec:
+  taints: [{key: data-class, value: phi, effect: NoSchedule}]
+status:
+  allocatable: {cpu: 63770m, memory: 496Gi, pods: "250"}
+---
+apiVersion: v1
+kind: Node
+metadata:
+  name: phi-1b-3
+  labels:
+    topology.kubernetes.io/zone: us-east-1b
+    node.kubernetes.io/instance-type: r6i.16xlarge
+    karpenter.sh/capacity-type: on-demand
+    karpenter.sh/nodepool: phi
+    data-class: phi
+spec:
+  taints: [{key: data-class, value: phi, effect: NoSchedule}]
+status:
+  allocatable: {cpu: 63770m, memory: 496Gi, pods: "250"}
+---
+apiVersion: v1
+kind: Node
+metadata:
+  name: phi-1c-1
+  labels:
+    topology.kubernetes.io/zone: us-east-1c
+    node.kubernetes.io/instance-type: r6i.16xlarge
+    karpenter.sh/capacity-type: on-demand
+    karpenter.sh/nodepool: phi
+    data-class: phi
+spec:
+  taints: [{key: data-class, value: phi, effect: NoSchedule}]
+status:
+  allocatable: {cpu: 63770m, memory: 496Gi, pods: "250"}
+---
+apiVersion: v1
+kind: Node
+metadata:
+  name: phi-1c-2
+  labels:
+    topology.kubernetes.io/zone: us-east-1c
+    node.kubernetes.io/instance-type: r6i.16xlarge
+    karpenter.sh/capacity-type: on-demand
+    karpenter.sh/nodepool: phi
+    data-class: phi
+spec:
+  taints: [{key: data-class, value: phi, effect: NoSchedule}]
+status:
+  allocatable: {cpu: 63770m, memory: 496Gi, pods: "250"}
+---
+apiVersion: v1
+kind: Node
+metadata:
+  name: phi-1c-3
+  labels:
+    topology.kubernetes.io/zone: us-east-1c
+    node.kubernetes.io/instance-type: r6i.16xlarge
+    karpenter.sh/capacity-type: on-demand
+    karpenter.sh/nodepool: phi
+    data-class: phi
+spec:
+  taints: [{key: data-class, value: phi, effect: NoSchedule}]
+status:
+  allocatable: {cpu: 63770m, memory: 496Gi, pods: "250"}
+---
+apiVersion: v1
+kind: Node
+metadata:
+  name: gen-1a-1
+  labels:
+    topology.kubernetes.io/zone: us-east-1a
+    node.kubernetes.io/instance-type: m6i.16xlarge
+    karpenter.sh/capacity-type: on-demand
+    karpenter.sh/nodepool: general
+status:
+  allocatable: {cpu: 63770m, memory: 242Gi, pods: "250"}
+---
+apiVersion: v1
+kind: Node
+metadata:
+  name: gen-1a-2
+  labels:
+    topology.kubernetes.io/zone: us-east-1a
+    node.kubernetes.io/instance-type: m6i.16xlarge
+    karpenter.sh/capacity-type: on-demand
+    karpenter.sh/nodepool: general
+status:
+  allocatable: {cpu: 63770m, memory: 242Gi, pods: "250"}
+---
+apiVersion: v1
+kind: Node
+metadata:
+  name: gen-1b-1
+  labels:
+    topology.kubernetes.io/zone: us-east-1b
+    node.kubernetes.io/instance-type: m6i.16xlarge
+    karpenter.sh/capacity-type: on-demand
+    karpenter.sh/nodepool: general
+status:
+  allocatable: {cpu: 63770m, memory: 242Gi, pods: "250"}
+---
+apiVersion: v1
+kind: Node
+metadata:
+  name: gen-1b-2
+  labels:
+    topology.kubernetes.io/zone: us-east-1b
+    node.kubernetes.io/instance-type: m6i.16xlarge
+    karpenter.sh/capacity-type: on-demand
+    karpenter.sh/nodepool: general
+status:
+  allocatable: {cpu: 63770m, memory: 242Gi, pods: "250"}
+---
+apiVersion: v1
+kind: Node
+metadata:
+  name: gen-1c-1
+  labels:
+    topology.kubernetes.io/zone: us-east-1c
+    node.kubernetes.io/instance-type: m6i.16xlarge
+    karpenter.sh/capacity-type: on-demand
+    karpenter.sh/nodepool: general
+status:
+  allocatable: {cpu: 63770m, memory: 242Gi, pods: "250"}
+---
+apiVersion: v1
+kind: Node
+metadata:
+  name: gen-1c-2
+  labels:
+    topology.kubernetes.io/zone: us-east-1c
+    node.kubernetes.io/instance-type: m6i.16xlarge
+    karpenter.sh/capacity-type: on-demand
+    karpenter.sh/nodepool: general
+status:
+  allocatable: {cpu: 63770m, memory: 242Gi, pods: "250"}
+---
+apiVersion: v1
+kind: Node
+metadata:
+  name: spot-1a-1
+  labels:
+    topology.kubernetes.io/zone: us-east-1a
+    node.kubernetes.io/instance-type: m6i.16xlarge
+    karpenter.sh/capacity-type: spot
+    karpenter.sh/nodepool: spot
+spec:
+  taints: [{key: spot, value: "true", effect: NoSchedule}]
+status:
+  allocatable: {cpu: 63770m, memory: 242Gi, pods: "250"}
+---
+apiVersion: v1
+kind: Node
+metadata:
+  name: spot-1b-1
+  labels:
+    topology.kubernetes.io/zone: us-east-1b
+    node.kubernetes.io/instance-type: m6i.16xlarge
+    karpenter.sh/capacity-type: spot
+    karpenter.sh/nodepool: spot
+spec:
+  taints: [{key: spot, value: "true", effect: NoSchedule}]
+status:
+  allocatable: {cpu: 63770m, memory: 242Gi, pods: "250"}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata: {name: eligibility-api, namespace: claims}
+spec:
+  replicas: 15
+  selector: {matchLabels: {app: eligibility-api}}
+  template:
+    metadata:
+      labels: {app: eligibility-api, tier: critical, data-class: phi}
+    spec:
+      priorityClassName: member-facing
+      nodeSelector: {data-class: phi}
+      tolerations: [{key: data-class, value: phi, effect: NoSchedule}]
+      topologySpreadConstraints:
+        - maxSkew: 1
+          topologyKey: topology.kubernetes.io/zone
+          whenUnsatisfiable: DoNotSchedule
+          labelSelector: {matchLabels: {app: eligibility-api}}
+      containers:
+        - name: eligibility-api
+          image: registry.example.internal/eligibility-api:2026.12
+          resources: {requests: {cpu: 7900m, memory: 16Gi}, limits: {memory: 16Gi}}
+---
+apiVersion: autoscaling/v2
+kind: HorizontalPodAutoscaler
+metadata: {name: eligibility-api, namespace: claims}
+spec:
+  scaleTargetRef: {apiVersion: apps/v1, kind: Deployment, name: eligibility-api}
+  minReplicas: 6
+  maxReplicas: 40
+  metrics:
+    - type: Resource
+      resource: {name: cpu, target: {type: Utilization, averageUtilization: 60}}
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata: {name: eligibility-api, namespace: claims}
+spec:
+  maxUnavailable: 25%
+  selector: {matchLabels: {app: eligibility-api}}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata: {name: fhir-gateway, namespace: clinical}
+spec:
+  replicas: 9
+  selector: {matchLabels: {app: fhir-gateway}}
+  template:
+    metadata:
+      labels: {app: fhir-gateway, tier: critical, data-class: phi}
+      annotations: {sidecar.istio.io/proxyCPU: 1000m}
+    spec:
+      priorityClassName: member-facing
+      nodeSelector: {data-class: phi}
+      tolerations: [{key: data-class, value: phi, effect: NoSchedule}]
+      topologySpreadConstraints:
+        - maxSkew: 1
+          topologyKey: topology.kubernetes.io/zone
+          whenUnsatisfiable: DoNotSchedule
+          labelSelector: {matchLabels: {app: fhir-gateway}}
+      containers:
+        - name: fhir-gateway
+          image: registry.example.internal/fhir-gateway:2026.12
+          resources: {requests: {cpu: 7000m, memory: 16Gi}, limits: {memory: 16Gi}}
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata: {name: fhir-gateway, namespace: clinical}
+spec:
+  maxUnavailable: 2
+  selector: {matchLabels: {app: fhir-gateway}}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata: {name: claims-ingest, namespace: claims}
+spec:
+  replicas: 6
+  selector: {matchLabels: {app: claims-ingest}}
+  template:
+    metadata:
+      labels: {app: claims-ingest, tier: critical, data-class: phi}
+    spec:
+      priorityClassName: member-facing
+      nodeSelector: {data-class: phi}
+      tolerations: [{key: data-class, value: phi, effect: NoSchedule}]
+      topologySpreadConstraints:
+        - maxSkew: 1
+          topologyKey: topology.kubernetes.io/zone
+          whenUnsatisfiable: DoNotSchedule
+          labelSelector: {matchLabels: {app: claims-ingest}}
+      containers:
+        - name: claims-ingest
+          image: registry.example.internal/claims-ingest:2026.12
+          resources: {requests: {cpu: 7900m, memory: 24Gi}, limits: {memory: 24Gi}}
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata: {name: claims-ingest, namespace: claims}
+spec:
+  maxUnavailable: 1
+  selector: {matchLabels: {app: claims-ingest}}
+---
+apiVersion: apps/v1
+kind: StatefulSet
+metadata: {name: care-notes-db, namespace: clinical}
+spec:
+  replicas: 3
+  selector: {matchLabels: {app: care-notes-db}}
+  serviceName: care-notes-db
+  volumeClaimTemplates:
+    - metadata: {name: data}
+      spec: {accessModes: [ReadWriteOnce], resources: {requests: {storage: 2Ti}}}
+  template:
+    metadata:
+      labels: {app: care-notes-db, tier: critical, data-class: phi}
+    spec:
+      priorityClassName: member-facing
+      nodeSelector: {data-class: phi}
+      tolerations: [{key: data-class, value: phi, effect: NoSchedule}]
+      containers:
+        - name: care-notes-db
+          image: registry.example.internal/care-notes-db:2026.12
+          resources: {requests: {cpu: 15900m, memory: 128Gi}, limits: {memory: 128Gi}}
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata: {name: care-notes-db, namespace: clinical}
+spec:
+  maxUnavailable: 1
+  selector: {matchLabels: {app: care-notes-db}}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata: {name: claims-batch, namespace: claims}
+spec:
+  replicas: 10
+  selector: {matchLabels: {app: claims-batch}}
+  template:
+    metadata:
+      labels: {app: claims-batch, data-class: phi}
+    spec:
+      nodeSelector: {data-class: phi}
+      tolerations: [{key: data-class, value: phi, effect: NoSchedule}]
+      containers:
+        - name: claims-batch
+          image: registry.example.internal/claims-batch:2026.12
+          resources: {requests: {cpu: 9900m, memory: 32Gi}, limits: {memory: 32Gi}}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata: {name: risk-scoring, namespace: clinical}
+spec:
+  replicas: 9
+  selector: {matchLabels: {app: risk-scoring}}
+  template:
+    metadata:
+      labels: {app: risk-scoring, data-class: phi}
+    spec:
+      nodeSelector: {data-class: phi}
+      tolerations: [{key: data-class, value: phi, effect: NoSchedule}]
+      containers:
+        - name: risk-scoring
+          image: registry.example.internal/risk-scoring:2026.12
+          resources: {requests: {cpu: 7900m, memory: 40Gi}, limits: {memory: 40Gi}}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata: {name: document-ocr, namespace: clinical}
+spec:
+  replicas: 4
+  selector: {matchLabels: {app: document-ocr}}
+  template:
+    metadata:
+      labels: {app: document-ocr, data-class: phi}
+    spec:
+      nodeSelector: {data-class: phi}
+      tolerations: [{key: data-class, value: phi, effect: NoSchedule}]
+      containers:
+        - name: document-ocr
+          image: registry.example.internal/document-ocr:2026.12
+          resources: {requests: {cpu: 3900m, memory: 16Gi}, limits: {memory: 16Gi}}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata: {name: member-portal, namespace: portal}
+spec:
+  replicas: 9
+  selector: {matchLabels: {app: member-portal}}
+  template:
+    metadata:
+      labels: {app: member-portal, tier: critical}
+    spec:
+      priorityClassName: member-facing
+      topologySpreadConstraints:
+        - maxSkew: 1
+          topologyKey: topology.kubernetes.io/zone
+          whenUnsatisfiable: DoNotSchedule
+          labelSelector: {matchLabels: {app: member-portal}}
+      containers:
+        - name: member-portal
+          image: registry.example.internal/member-portal:2026.12
+          resources: {requests: {cpu: 8000m, memory: 16Gi}, limits: {memory: 16Gi}}
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata: {name: member-portal, namespace: portal}
+spec:
+  maxUnavailable: 1
+  selector: {matchLabels: {app: member-portal}}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata: {name: scheduling-api, namespace: portal}
+spec:
+  replicas: 6
+  selector: {matchLabels: {app: scheduling-api}}
+  template:
+    metadata:
+      labels: {app: scheduling-api, tier: critical}
+    spec:
+      priorityClassName: member-facing
+      topologySpreadConstraints:
+        - maxSkew: 1
+          topologyKey: topology.kubernetes.io/zone
+          whenUnsatisfiable: DoNotSchedule
+          labelSelector: {matchLabels: {app: scheduling-api}}
+      containers:
+        - name: scheduling-api
+          image: registry.example.internal/scheduling-api:2026.12
+          resources: {requests: {cpu: 6000m, memory: 12Gi}, limits: {memory: 12Gi}}
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata: {name: scheduling-api, namespace: portal}
+spec:
+  maxUnavailable: 1
+  selector: {matchLabels: {app: scheduling-api}}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata: {name: report-builder, namespace: analytics}
+spec:
+  replicas: 10
+  selector: {matchLabels: {app: report-builder}}
+  template:
+    metadata:
+      labels: {app: report-builder}
+    spec:
+      containers:
+        - name: report-builder
+          image: registry.example.internal/report-builder:2026.12
+          resources: {requests: {cpu: 10000m, memory: 32Gi}, limits: {memory: 32Gi}}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata: {name: cohort-etl, namespace: analytics}
+spec:
+  replicas: 8
+  selector: {matchLabels: {app: cohort-etl}}
+  template:
+    metadata:
+      labels: {app: cohort-etl}
+    spec:
+      nodeSelector: {karpenter.sh/nodepool: spot}
+      tolerations: [{key: spot, value: "true", effect: NoSchedule}]
+      containers:
+        - name: cohort-etl
+          image: registry.example.internal/cohort-etl:2026.12
+          resources: {requests: {cpu: 8000m, memory: 24Gi}, limits: {memory: 24Gi}}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata: {name: ci-runners, namespace: platform}
+spec:
+  replicas: 8
+  selector: {matchLabels: {app: ci-runners}}
+  template:
+    metadata:
+      labels: {app: ci-runners}
+    spec:
+      containers:
+        - name: ci-runners
+          image: registry.example.internal/ci-runners:2026.12
+          resources: {requests: {cpu: 8000m, memory: 16Gi}, limits: {memory: 16Gi}}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata: {name: metrics-store, namespace: platform}
+spec:
+  replicas: 4
+  selector: {matchLabels: {app: metrics-store}}
+  template:
+    metadata:
+      labels: {app: metrics-store}
+    spec:
+      containers:
+        - name: metrics-store
+          image: registry.example.internal/metrics-store:2026.12
+          resources: {requests: {cpu: 12000m, memory: 48Gi}, limits: {memory: 48Gi}}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata: {name: document-converter, namespace: legacy}
+spec:
+  replicas: 6
+  selector: {matchLabels: {app: document-converter}}
+  template:
+    metadata:
+      labels: {app: document-converter}
+    spec:
+      containers:
+        - name: document-converter
+          image: registry.example.internal/document-converter:2026.12
+          resources: {requests: {cpu: 4000m, memory: 12Gi}, limits: {memory: 12Gi}}
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata: {name: document-converter, namespace: legacy}
+spec:
+  minAvailable: 6
+  selector: {matchLabels: {app: document-converter}}

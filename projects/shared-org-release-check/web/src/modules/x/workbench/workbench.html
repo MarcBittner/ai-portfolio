@@ -1,0 +1,40 @@
+<template>
+  <section class="card">
+    <h2>Check your own metadata</h2>
+    <p class="muted">Your files stay in this browser. They are not sent to the server, and a reload forgets them.</p>
+
+    <details>
+      <summary>Add a change set</summary>
+      <div class="row">
+        <label>Team <input value={team} data-name="team" oninput={typed} maxlength="40"></label>
+        <label>Object, for rules and fields <input value={object} data-name="object" oninput={typed}></label>
+        <label>Upload files <input type="file" multiple onchange={upload}></label>
+      </div>
+      <p class="muted">Reads .trigger, .cls, .flow-meta.xml, .validationRule-meta.xml, .permissionset-meta.xml, .field-meta.xml and their -meta.xml companions.</p>
+      <label>Or paste one file. Its name: <input value={fileName} data-name="fileName" oninput={typed} placeholder="MyTrigger.trigger"></label>
+      <textarea rows="6" lwc:spread={fileProps} data-name="fileText" oninput={typed} aria-label="File contents"></textarea>
+      <button class="primary" onclick={add}>Add and check</button>
+      <p lwc:if={error} class="error">{error}</p>
+    </details>
+
+    <details>
+      <summary>Read or edit any file in the release</summary>
+      <select onchange={pick} aria-label="File">
+        <template for:each={options} for:item="option">
+          <option key={option.key} value={option.key} selected={option.selected}>{option.label}</option>
+        </template>
+      </select>
+      <textarea rows="14" lwc:spread={sourceProps} oninput={edit} spellcheck="false" aria-label="Source"></textarea>
+      <button class="primary" onclick={saveFile}>Save and re-check</button>
+      <p lwc:if={fileError} class="error">{fileError}</p>
+    </details>
+
+    <details>
+      <summary>Edit the saves to check</summary>
+      <p class="muted">Owner is "production" or a change set id. "before" is null for a new record.</p>
+      <textarea rows="14" lwc:spread={savesProps} oninput={editSaves} spellcheck="false" aria-label="Saves as JSON"></textarea>
+      <button class="primary" onclick={saveSaves}>Re-check these saves</button>
+      <p lwc:if={savesError} class="error">{savesError}</p>
+    </details>
+  </section>
+</template>

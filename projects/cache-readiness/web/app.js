@@ -10,7 +10,12 @@ let liveReport = null, proofKind = 'failover', planName = '';
 async function api(path, opt) {
   const res = await fetch(path, opt);
   const body = await res.json().catch(() => ({}));
-  if (!res.ok) { const e = new Error(body.error || res.statusText); e.status = res.status; throw e; }
+  if (!res.ok) {
+    // A second press of the same button is refused because the first one is still running.
+    const own = body.run && body.run.by === state.you;
+    const e = new Error(own ? `"${body.run.title}" is already running.` : body.error || res.statusText);
+    e.status = res.status; throw e;
+  }
   return body;
 }
 function toast(text) {
@@ -108,6 +113,12 @@ async function review(open) {
   }
   $('#verdict').style.opacity = $('#report').style.opacity = 1;
   btn.disabled = false;
+}
+// On a phone the verdict is below the fold, so a press would seem to do nothing.
+async function reviewAndShow() {
+  await review();
+  const box = $('#verdict').getBoundingClientRect();
+  if (box.top < 0 || box.bottom > innerHeight) $('#verdict').scrollIntoView({block: 'start'});
 }
 async function loadLatest() {
   $('#verdict').innerHTML = '<p class="spin">Reading the cluster...</p>';
@@ -218,7 +229,7 @@ async function joinPlan(name) {
 
 // ---- proofs ----
 const PROOFS = {
-  failover: {tab: '1. A primary dies', seen: 'Measured on this lab, 22 December 2026, five runs (ten kills): suspected after 2.4 to 2.9 s, new primary after 3.2 to 4.7 s. With the default client about 2,400 to 2,500 caller errors; without WAIT 227 to 235 acknowledged writes gone, with WAIT 1 none of the confirmed ones.', q: 'A primary dies under load. How long until a replica takes over, what do callers see, and which acknowledged writes are lost?',
+  failover: {tab: '1. A primary dies', seen: 'Measured on this lab, 22 December 2026, five runs (ten kills): suspected after 2.4 to 2.9 s, new primary after 3.2 to 4.7 s. With the default client about 2,400 to 2,500 caller errors; without WAIT 227 to 235 acknowledged writes gone, with WAIT 1 none of the confirmed ones. Your run can fall a little outside these.', q: 'A primary dies under load. How long until a replica takes over, what do callers see, and which acknowledged writes are lost?',
     prod: 'Set client timeouts and a per-request budget, and refresh the topology on error. Decide per write whether losing it matters; where it does, use WAIT and treat a short answer as a failure. Plan maintenance as a planned failover.',
     aws: `You cannot kill a node. Run a real failover with <code>aws elasticache test-failover</code> (${link(AWS + 'AutoFailover.html', 'AWS: testing automatic failover')}). <code>CLUSTER FAILOVER</code> and <code>CONFIG</code> are not available (${link(AWS + 'SupportedCommands.html', 'AWS: restricted commands')}). ElastiCache does not list <code>cluster-node-timeout</code> as a ${link(AWS + 'ParameterGroups.Engine.html', 'parameter')}, so measure detection time rather than compute it.`},
   hotkey: {tab: '2. One hot shard', q: 'One customer makes one shard hot. Does adding a shard fix it?',
@@ -346,8 +357,8 @@ async function size() {
   const q = new URLSearchParams(new FormData($('#sizing')));
   try {
     const {result: r, node_source} = await api('/api/sizing?' + q);
-    $('#sizingout').innerHTML = `<div class="panel verdict"><strong>${count(r.shards, 'shard')}, ${r.nodes} nodes</strong><span>${r.replicas_per_shard} replica(s) each, bound by ${r.bound_by}</span></div>
-    <div class="panel"><div class="scroll"><table><thead><tr><th>step</th><th>formula</th><th>value</th></tr></thead><tbody>${r.steps.map(s => `<tr><td>${esc(s.name)}</td><td class="wrap">${esc(s.formula)}</td><td>${esc(s.value)}</td></tr>`).join('')}</tbody></table></div></div>
+    $('#sizingout').innerHTML = `<div class="panel verdict"><strong>${count(r.shards, 'shard')}, ${r.nodes} nodes</strong><span>${count(r.replicas_per_shard, 'replica')} each, bound by ${r.bound_by}</span></div>
+    <div class="panel"><div class="scroll"><table><thead><tr><th>step</th><th>value</th><th>formula</th></tr></thead><tbody>${r.steps.map(s => `<tr><td>${esc(s.name)}</td><td>${esc(s.value)}</td><td class="wrap">${esc(s.formula)}</td></tr>`).join('')}</tbody></table></div></div>
     <div class="grid2"><div class="panel"><h2>If one zone is lost</h2><ul>${r.zone_loss.map(z => `<li>${esc(z)}</li>`).join('')}</ul></div>
     <div class="panel"><h2>Other node types</h2><div class="scroll"><table><tr><th>node type</th><th>shards</th><th>nodes</th></tr>${r.options.map(o => `<tr><td>${esc(o.node_type)}</td><td>${o.shards}</td><td>${o.nodes}</td></tr>`).join('')}</table></div>
     <p class="note">Memory sizes from ${link(node_source, "AWS's supported node types")}, read 22 December 2026. Types that would need more than 500 nodes are left out.</p></div></div>`;
@@ -385,11 +396,11 @@ document.addEventListener('click', e => {
   const a = e.target.closest('[data-action]');
   if (a) act(a.dataset.action);
   const j = e.target.closest('[data-join]');
-  if (j) { $('#joinplan').value = j.dataset.join; location.hash = '#review'; review(); }
+  if (j) { $('#joinplan').value = j.dataset.join; location.hash = '#review'; reviewAndShow(); }
   const f = e.target.closest('[data-fool]');
   if (f) fool(f.dataset.fool);
   if (e.target.id === 'foolbtn') $('#fool').scrollIntoView({behavior: 'smooth', block: 'start'});
-  if (e.target.id === 'reviewagain') review();
+  if (e.target.id === 'reviewagain') reviewAndShow();
   if (e.target.id === 'stoprun') api('/api/stop', {method: 'POST'}).catch(err => toast(err.message));
 });
 function renderRun() {
@@ -430,7 +441,7 @@ const TOUR = [
   {t: 'Review the healthy cluster', x: 'The tool connects as a read-only user and checks what it can. Look at the verdict, and at what it says it could not check.', b: 'Review it', hash: '#review', run: async () => { $('#joinplan').value = ''; await review(); window.scrollTo(0, 0); }},
   {t: 'Make it risky', x: 'Real commands on the lab: a wrong eviction policy, a large customer under one hash tag, one replica killed.', b: 'Make it risky', hash: '#review', run: async () => { window.scrollTo(0, 0); await act('risky'); await done('risky'); }},
   {t: 'Review again', x: 'The tool was not told what changed. Expect "Not ready": a shard with no replica (FO1), identity keys that can be evicted (MEM3), one shard far above the rest (SK1).', b: 'Review again', hash: '#review', run: async () => { await review('MEM3'); }},
-  {t: 'Prove the eviction finding', x: 'The same request stream against five set-ups of real redis-server. Watch returning devices being treated as new.', b: 'Run the proof', hash: '#prove/eviction', run: async () => { await act('eviction'); await done('eviction'); $('#proofsummary').scrollIntoView(); }, note: 'This proof restores the lab when it ends, so the risky state is cleared for you.'},
+  {t: 'Prove the eviction finding', x: 'The same request stream against six set-ups of real redis-server. Watch returning devices being treated as new.', b: 'Run the proof', hash: '#prove/eviction', run: async () => { await act('eviction'); await done('eviction'); $('#proofsummary').scrollIntoView(); }, note: 'This proof restores the lab when it ends, so the risky state is cleared for you.'},
   {t: 'Make it risky again, then fix it', x: 'The fix sets the policy back, splits the big customer across 32 hash tags while serving, and restarts the replica.', b: 'Risky, then Fix it', hash: '#review', run: async () => { window.scrollTo(0, 0); await act('risky'); await done('risky'); await act('fix'); await done('fix'); }},
   {t: 'Review once more', x: 'The same checks on the repaired cluster. It first waits until the metrics window holds nothing from the risky state (up to a minute if keys were evicted). The rule is not relaxed.', b: 'Wait and review', hash: '#review', run: async () => { window.scrollTo(0, 0); waitClean = false; await clean(); await new Promise(r => setTimeout(r, 1200)); await review(); }},
   {t: 'Try to fool it', x: 'A primary is stopped with SIGSTOP: alive, holding connections, answering nothing. Most health checks of a list of nodes would not notice for a while.', b: 'Freeze a primary', hash: '#review', run: async () => { $('#fool').scrollIntoView(); await fool('freeze'); $('#foolresult').scrollIntoView({block: 'nearest'}); }},
@@ -497,7 +508,7 @@ async function init() {
   if (meta.plans.length) { const p = meta.plans.find(p => /risk/.test(p.name)) || meta.plans[0]; $('#sampleplan').href = `/api/plan/${encodeURIComponent(p.name)}?raw=1`; }
   if (meta.overhead) $('#overhead').textContent = meta.overhead;
   buildSizing();
-  $('#review').addEventListener('click', () => review());
+  $('#review').addEventListener('click', reviewAndShow);
   for (const id of ['#peak', '#joinplan']) $(id).addEventListener('change', () => { if (liveReport) review(); });
   window.addEventListener('hashchange', route);
   route();

@@ -1,0 +1,59 @@
+{
+  "id": "child-14",
+  "grade": 3,
+  "skill": "adding",
+  "blocks": [
+    {
+      "id": "b1",
+      "say": "A crate holds one hundred and forty-eight moon rocks. We put in one hundred and thirty-five more.",
+      "show": "148 + 135"
+    },
+    {
+      "id": "b2",
+      "say": "One hundred and forty-eight plus one hundred and thirty-five is two hundred and eighty-three.",
+      "show": "148 + 135 = 283"
+    },
+    {
+      "id": "b3",
+      "say": "Check it the other way round: two hundred and eighty-three take away one hundred and thirty-five is one hundred and forty-eight.",
+      "show": "283 − 135 = 148"
+    }
+  ],
+  "practice": [
+    {
+      "id": "p1",
+      "question": "There are 264 moon rocks in the red crate and 57 in the blue crate. How many moon rocks are there altogether?",
+      "choices": [
+        "321",
+        "311",
+        "322",
+        "212"
+      ],
+      "answer": "321",
+      "calculation": "264 + 57",
+      "hint": "Start at 264 and count on 57 moon rocks.",
+      "steps": [
+        "264 + 50 = 314",
+        "314 + 7 = 321"
+      ]
+    },
+    {
+      "id": "p2",
+      "question": "What is 385 + 46?",
+      "choices": [
+        "441",
+        "431",
+        "430"
+      ],
+      "answer": "431",
+      "calculation": "385 + 46",
+      "hint": "Begin with the 40 from 46.",
+      "steps": [
+        "385 + 40 = 425",
+        "425 + 6 = 431"
+      ]
+    }
+  ],
+  "child": 14,
+  "theme": "space"
+}

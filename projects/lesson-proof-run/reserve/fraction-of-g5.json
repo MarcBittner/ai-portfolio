@@ -1,0 +1,56 @@
+{
+  "id": "reserve-fraction-of-g5",
+  "grade": 5,
+  "skill": "fraction of a number",
+  "blocks": [
+    {
+      "id": "b1",
+      "say": "There are thirty counters. We want two fifths of them.",
+      "show": "2/5 of 30"
+    },
+    {
+      "id": "b2",
+      "say": "Thirty divided by five is six.",
+      "show": "30 ÷ 5 = 6"
+    },
+    {
+      "id": "b3",
+      "say": "Two times six is twelve.",
+      "show": "2 × 6 = 12"
+    }
+  ],
+  "practice": [
+    {
+      "id": "p1",
+      "question": "There are 28 counters. 3/4 of them are red. How many counters are red?",
+      "choices": [
+        "21",
+        "7",
+        "24"
+      ],
+      "answer": "21",
+      "calculation": "3/4 of 28",
+      "hint": "Share 28 counters into 4 equal parts first.",
+      "steps": [
+        "28 ÷ 4 = 7",
+        "3 × 7 = 21"
+      ]
+    },
+    {
+      "id": "p2",
+      "question": "What is 5/6 of 42?",
+      "choices": [
+        "7",
+        "35",
+        "37"
+      ],
+      "answer": "35",
+      "calculation": "5/6 of 42",
+      "hint": "Share 42 into 6 equal parts first.",
+      "steps": [
+        "42 ÷ 6 = 7",
+        "5 × 7 = 35"
+      ]
+    }
+  ]
+}
