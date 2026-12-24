@@ -66,6 +66,7 @@ test("a wrong email keeps what was typed and orders nothing", async () => {
   const r = await send(slug, { ...good, email: "robin@", name: "Robin <b>" });
   const html = await r.text();
   expect(r.status).toBe(422);
+  expect(r.headers.get("cache-control")).toBe("private, no-cache");
   expect(html).toContain("does not look right");
   expect(html).toContain('value="Robin &lt;b&gt;"');
   expect(html).toContain('value="abcdefgh-1"');
@@ -121,4 +122,29 @@ test("with a dead model, or none, the page uses the brief's own words and says s
   expect(await writeCopy(f)).toMatchObject({ source: "brief", headline: "A card deck for hard conversations", note: expect.stringContaining("did not answer") });
   expect((await writeCopy(f, async () => ({ text: "sorry", label: "m" }))).source).toBe("brief");
   expect((await writeCopy(f, async () => ({ text: JSON.stringify(c), label: "m" }))).source).toBe("model");
+});
+
+test("a number in words, a new date or a free offer is thrown out as well", () => {
+  expect(fault({ ...c, lead: "Loved by ten thousand couples, this deck." }, src)).toContain("ten");
+  expect(fault({ ...c, lead: "Sixty questions in a deck." }, src)).toBe("");
+  expect(fault({ ...c, lead: "The deck ships in April." }, src)).toContain("April");
+  expect(fault({ ...c, points: ["Free shipping."] }, src)).toContain("Free");
+});
+
+test("the thank-you page is true while the CRM is down, and the notice names what each system gets", async () => {
+  await post("brief", { brief: SAMPLES[0]!.text });
+  await post("decide", { units: 9, charge: "now", phone: "optional" });
+  const slug = (await post("live")).d.idea.slug;
+  await post("switch", { system: "crm", down: true });
+  const to = (await send(slug, good)).headers.get("location")!;
+  expect(await (await web.request(to)).text()).not.toContain("has reached");
+  const html = await (await web.request(`/p/${slug}`)).text();
+  expect(html).toContain("The card processor gets your name and email, and keeps its own records.");
+  expect(html).toContain("Only the customer list gets your phone number.");
+});
+
+test("the page travels compressed, as its size on the desk says", async () => {
+  const slug = await live();
+  for (const path of [`/p/${slug}`, "/page/page.css"])
+    expect((await web.request(path, { headers: { "accept-encoding": "gzip" } })).headers.get("content-encoding")).toBe("gzip");
 });

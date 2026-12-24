@@ -3,6 +3,7 @@ import sansUrl from "@fontsource-variable/instrument-sans/files/instrument-sans-
 import serifUrl from "@fontsource/instrument-serif/files/instrument-serif-latin-400-normal.woff2?inline";
 import { type Context, Hono } from "hono";
 import { bodyLimit } from "hono/body-limit";
+import { compress } from "hono/compress";
 import { z } from "zod";
 import { MAX_BRIEF, readBrief } from "../shared/brief";
 import { LOOKS, SYSTEMS } from "../shared/types";
@@ -38,6 +39,7 @@ export function weight(html: string): { files: number; bytes: number } {
 
 export function app(desk: Desk): Hono {
   const web = new Hono();
+  web.use("*", compress());
   web.use("*", bodyLimit({ maxSize: 20_000, onError: (c) => c.json({ detail: "That is too much text." }, 413) }));
   web.onError((e, c) => {
     if (e instanceof Refused) return c.json({ detail: e.message }, 409);
@@ -49,7 +51,9 @@ export function app(desk: Desk): Hono {
   web.get("/health", (c) => c.json({ status: "ok" }));
 
   // --- The public page: plain HTML, one form, no script ---
-  const page = (c: Context, html: string, status: 200 | 404 | 422 = 200) => c.html(html, status, PAGE_HEADERS);
+  const page = (c: Context, html: string, status: 200 | 404 | 422 = 200) =>
+    // The answer to a form with a mistake may stay in this browser, or its back button ends on an error of the browser.
+    c.html(html, status, status === 422 ? { ...PAGE_HEADERS, "Cache-Control": "private, no-cache" } : PAGE_HEADERS);
   web.get("/page/:file", (c) => {
     const f = Object.hasOwn(FILES, c.req.param("file")) ? FILES[c.req.param("file")] : undefined;
     if (!f) return c.notFound();

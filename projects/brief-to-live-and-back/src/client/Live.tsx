@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { cash } from "../shared/brief";
+import { MAX_ORDERS } from "../shared/types";
 import type { Act } from "./App";
 import type { Answer } from "./api";
 import { Orders, SystemCards } from "./Systems";
@@ -11,6 +12,7 @@ export function Live({ d, act, busy }: { d: Answer; act: Act; busy: string }) {
   const [note, setNote] = useState("");
   const [asking, setAsking] = useState(false);
   const { price, sign, bonus } = idea.facts;
+  const full = idea.sold >= MAX_ORDERS;
   const sells = price !== null;
   const wait = Object.values(d.systems).reduce((n, s) => n + s.waiting, 0);
   return (
@@ -23,10 +25,10 @@ export function Live({ d, act, busy }: { d: Answer; act: Act; busy: string }) {
         {bonus && <span><b>{idea.bonusLeft?.toLocaleString("en-US")}</b> left with {bonus.what}</span>}
       </p>
       <div className="answers">
-        <button className="main" disabled={!!busy || idea.left === 0} onClick={() => act("buyers")}>{busy === "buyers" ? "Sending..." : "Send 60 buyers"}</button>
+        <button className="main" disabled={!!busy || idea.left === 0 || full} onClick={() => act("buyers")}>{busy === "buyers" ? "Sending..." : "Send 60 buyers"}</button>
         <p className="fine" role="status">
-          {traffic ? `${traffic.people} people pressed the button ${traffic.presses} times: ${traffic.orders} ${sells ? "orders" : "signups"}, ${traffic.declined} cards declined${traffic.soldOut ? `, ${traffic.soldOut} came too late` : ""}. Pressing twice made no second order.`
-            : "Invented people use the page. Some press twice, some have a bad card. You can order on the page too."}
+          {full ? `This demo stops at ${MAX_ORDERS.toLocaleString("en-US")} orders a page.` : traffic ? `${traffic.people} people pressed the button ${traffic.presses} times: ${traffic.orders} ${sells ? "orders" : "signups"}${traffic.declined && sells ? `, ${traffic.declined} cards declined` : ""}${traffic.soldOut ? `, ${traffic.soldOut} came too late` : ""}. Pressing twice made no second order.`
+            : `Invented people use the page. Some press twice${sells ? ", some have a bad card" : ""}. You can order on the page too.`}
         </p>
       </div>
       <section>
@@ -46,11 +48,11 @@ export function Live({ d, act, busy }: { d: Answer; act: Act; busy: string }) {
           <>
             <ul className="plan">
               <li>The page closes at once and says why.</li>
-              {plan.refunds > 0 && <li><b>{cash(plan.refundTotal, sign)}</b> goes back in {plan.refunds} refunds. The card fees, <b>{cash(plan.feesLost, sign)}</b>, stay with the processor.</li>}
-              {plan.releases > 0 && <li><b>{plan.releases}</b> cards are let go. Nothing was charged, so there is nothing to refund.</li>}
-              {plan.unconfirmed > 0 && <li><b>{plan.unconfirmed}</b> {plan.unconfirmed === 1 ? "payment is" : "payments are"} not confirmed yet. {idea.settings.charge === "now" ? "Each goes back as soon as it is." : "Each card is let go as soon as it is."}</li>}
+              {plan.refunds > 0 && <li><b>{cash(plan.refundTotal, sign)}</b> goes back in {plan.refunds} {plan.refunds === 1 ? "refund" : "refunds"}. The card fees, <b>{cash(plan.feesLost, sign)}</b> at 2.9% and 30 cents an order, stay with the processor.</li>}
+              {plan.releases > 0 && <li><b>{plan.releases}</b> {plan.releases === 1 ? "card is" : "cards are"} let go. Nothing was charged, so there is nothing to refund.</li>}
+              {plan.unconfirmed > 0 && <li><b>{plan.unconfirmed}</b> {plan.unconfirmed === 1 ? "payment is" : "payments are"} not confirmed yet. {idea.settings.charge === "now" ? "The money goes back as soon as it is." : "The card is let go as soon as it is."}</li>}
               <li>Everyone who {sells ? "ordered" : "signed up"} gets one email about it.</li>
-              <li><b>{people(plan.stay)}</b> asked to hear about later projects and {plan.stay === 1 ? "stays" : "stay"} in the CRM. <b>{people(plan.erase)}</b> {plan.erase === 1 ? "is" : "are"} erased, after {sells ? "their money is back" : "the email has gone out"}.</li>
+              <li><b>{people(plan.stay)}</b> asked to hear about later projects and {plan.stay === 1 ? "stays" : "stay"} in the CRM. <b>{people(plan.erase)}</b> {plan.erase === 1 ? "is" : "are"} erased, after {idea.settings.charge === "now" ? "their money is back" : "the email has gone out"}.</li>
             </ul>
             <label>What the page and the email say
               <textarea rows={2} maxLength={300} value={note} onChange={(e) => setNote(e.target.value)} placeholder="We decided not to go ahead with this." />

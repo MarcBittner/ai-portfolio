@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { cash, type Decisions, feesLost, MAX_BRIEF, monthName, type Question, SAMPLES, type Use } from "../shared/brief";
+import { cash, type Decisions, feesLost, isPast, MAX_BRIEF, monthName, type Question, SAMPLES, type Use } from "../shared/brief";
 import type { Act } from "./App";
 import type { Answer } from "./api";
 
@@ -30,9 +30,12 @@ export function Draft({ d, act, busy }: { d: Answer; act: Act; busy: string }) {
   const ready = !open.length && !!facts.name && !pending;
   return (
     <>
-      <h1>Five lines from the founder. A page that takes orders tonight, and can be gone by Friday.</h1>
-      <p className="intro">Write the brief, answer what it leaves open, and put it live. If the idea does not land, take it down: every payment goes back once, and only people who asked to hear more stay on your list.</p>
-      <a className="jump" href="#page">See the page it makes</a>
+      <h1>Turn a founder's brief into a live order page, and take it down cleanly if it flops.</h1>
+      <p className="intro">For the engineer who builds a founder's ideas. Putting a page up is half the job. When an idea flops, buyers need their money back, a message, and their details erased. This tool does both halves.</p>
+      <p className="next">
+        <a href={facts.name ? "#open" : "#brief"}>{!facts.name ? "Start with a first line in the brief" : open.length ? `Answer ${open.length} ${open.length === 1 ? "question" : "questions"}, then put it live` : "Everything is answered. Put it live"}</a>
+        <a className="jump" href="#page">See the page it makes</a>
+      </p>
       <section>
         <div className="split">
           <h2><label htmlFor="brief">The brief</label></h2>
@@ -50,12 +53,12 @@ export function Draft({ d, act, busy }: { d: Answer; act: Act; busy: string }) {
         </div>
       </section>
       {asked.length > 0 && (
-        <section>
+        <section id={open.length ? "open" : undefined}>
           <h2>What the brief does not say</h2>
           {asked.map((q) => <Ask key={q} q={q} d={d} act={act} open={open.includes(q)} />)}
         </section>
       )}
-      <div className="launch">
+      <div className="launch" id={open.length ? undefined : "open"}>
         <button className="main" disabled={!ready || !!busy} onClick={() => act("live")}>Put it live</button>
         <p className="fine">
           {!facts.name ? "The first line of the brief becomes the headline." : open.length ? `${open.length === 1 ? "One answer is" : `${open.length} answers are`} still missing.` : "Everything it needs is there. The page gets its own address."}
@@ -69,8 +72,10 @@ function Ask({ q, d, act, open }: { q: Question; d: Answer; act: Act; open: bool
   const { facts, decisions, settings } = d.idea;
   const set = (x: Decisions) => act("decide", x);
   const [units, setUnits] = useState(String(decisions.units ?? ""));
+  const [ship, setShip] = useState(decisions.ship ?? "");
   const n = Number(units);
   const good = /^\d+$/.test(units.trim()) && n >= 1 && n <= 1_000_000;
+  const month = /^20\d\d-(0[1-9]|1[0-2])$/.test(ship) && !isPast(ship, new Date());
   const price = facts.price ?? 0;
   if (q === "units")
     return (
@@ -87,11 +92,15 @@ function Ask({ q, d, act, open }: { q: Question; d: Answer; act: Act; open: bool
     );
   if (q === "ship")
     return (
-      <div className={`ask ${open ? "" : "ok"}`}>
+      <form className={`ask ${open ? "" : "ok"}`} onSubmit={(e) => { e.preventDefault(); if (month) void set({ ship }); }}>
         <h3>When does it ship?</h3>
         <p>People who pay before they can have it need a date.</p>
-        <div className="answers"><input type="month" aria-label="Shipping month, year and month" placeholder="2027-03" min="2026-01" value={decisions.ship ?? ""} onChange={(e) => { if (/^20\d\d-\d\d$/.test(e.target.value)) void set({ ship: e.target.value }); }} /></div>
-      </div>
+        <div className="answers">
+          <input type="month" aria-label="Shipping month, year and month" placeholder="2027-03" value={ship} maxLength={7} onChange={(e) => setShip(e.target.value)} />
+          <button disabled={!month || ship === decisions.ship}>{decisions.ship ? (ship === decisions.ship ? "Set" : "Change it") : "Set the month"}</button>
+          {ship && !month && <span className="bad">This month or a later one, written like 2027-03.</span>}
+        </div>
+      </form>
     );
   if (q === "charge") {
     const many = settings.units ?? 100;
@@ -105,7 +114,7 @@ function Ask({ q, d, act, open }: { q: Question; d: Answer; act: Act; open: bool
           </button>
           <button aria-pressed={decisions.charge === "now"} onClick={() => set({ charge: "now" })}>
             <b>Today</b>
-            <span>The money pays for making it. If you drop it after {many.toLocaleString("en-US")} orders, you send back {cash(price * many, facts.sign)} and lose {cash(feesLost(price, many, "now"), facts.sign)} in card fees.</span>
+            <span>The money pays for making it. If you drop it after {many.toLocaleString("en-US")} orders, you send back {cash(price * many, facts.sign)} and lose {cash(feesLost(price, many, "now"), facts.sign)} in card fees, counted as 2.9% and 30 cents an order.</span>
           </button>
         </div>
       </div>

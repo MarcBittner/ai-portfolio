@@ -4,6 +4,7 @@ import { join } from "node:path";
 import { beforeEach, expect, test } from "vitest";
 import { Desk, type OrderInput } from "../src/server/engine";
 import { SAMPLES } from "../src/shared/brief";
+import { ROUTES, SYSTEMS } from "../src/shared/types";
 
 const WS = "11111111-1111-4111-8111-111111111111";
 let clock = Date.parse("2026-12-24T12:00:00Z");
@@ -236,4 +237,53 @@ test("visitors have their own desk", () => {
   desk.reset(WS);
   expect(desk.state(WS).idea.state).toBe("draft");
   expect(desk.order(slug, buyer()).outcome).toBe("closed");
+});
+
+test("one person with two orders is erased everywhere, whichever system answers last", () => {
+  for (const late of ["crm", "email", "warehouse"] as const) {
+    live();
+    const same = { email: "sam@example.com", name: "Sam" };
+    desk.order(slug, buyer(same));
+    desk.order(slug, buyer(same));
+    desk.setDown(WS, late, true);
+    desk.drop(WS, "");
+    desk.setDown(WS, late, false);
+    clock += 60_000;
+    desk.drain();
+    expect(desk.state(WS).idea.state).toBe("closed");
+    expect([late, held("crm").length, JSON.stringify(held("email")).includes("sam@")]).toEqual([late, 0, false]);
+  }
+});
+
+test("each system holds only fields from the routing table", () => {
+  desk.order(slug, buyer({ phone: "+1 555 0100", optIn: true }));
+  desk.drop(WS, "");
+  for (const s of SYSTEMS) for (const row of held(s)) for (const k of Object.keys(row)) expect(ROUTES[s], `${s}.${k}`).toContain(k);
+});
+
+test("the plan counts someone who asked to stay with an earlier idea as staying", () => {
+  desk.order(slug, buyer({ email: "sam@example.com", optIn: true }));
+  desk.drop(WS, "");
+  desk.next(WS);
+  desk.setBrief(WS, SAMPLES[2]!.text);
+  slug = desk.goLive(WS).slug;
+  desk.order(slug, buyer({ email: "sam@example.com" }));
+  expect(desk.state(WS).plan).toMatchObject({ stay: 1, erase: 0 });
+});
+
+test("a shipping month in the past is refused", () => {
+  const d = new Desk(":memory:", { now: () => clock });
+  d.open(WS);
+  expect(() => d.decide(WS, { ship: "2026-11" })).toThrow(/passed/);
+  d.decide(WS, { ship: "2026-12" });
+});
+
+test("a full page is taken down in one go, without holding up the other visitors for long", () => {
+  live("now", 5000);
+  for (let i = 0; i < 18; i++) desk.traffic(WS);
+  expect(desk.state(WS).idea.sold).toBe(1000);
+  const start = performance.now();
+  desk.drop(WS, "");
+  expect(performance.now() - start).toBeLessThan(5000);
+  expect(desk.state(WS).receipt).toMatchObject({ refunded: 999, personalLeft: 1 });
 });

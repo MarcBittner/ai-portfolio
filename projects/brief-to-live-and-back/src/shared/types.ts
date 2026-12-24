@@ -1,5 +1,7 @@
 import type { Decisions, Facts, Question, Settings } from "./brief";
 
+/** Where this demo stops taking orders for one page. */
+export const MAX_ORDERS = 1000;
 export type System = "payments" | "crm" | "email" | "warehouse";
 export const SYSTEMS: System[] = ["payments", "crm", "email", "warehouse"];
 
@@ -84,10 +86,10 @@ export interface Traffic {
   soldOut: number;
 }
 
-/** The only fields each system may be sent. Code picks by this table, and the page shows the same one. */
+/** The only fields each system may be sent. systems.ts drops every other field before it stores a record. */
 export const ROUTES: Record<System, readonly string[]> = {
-  payments: ["name", "email", "amount", "card"],
+  payments: ["kind", "name", "email", "amount", "card"],
   crm: ["name", "email", "phone", "optIn", "tags"],
-  email: ["email"],
+  email: ["to", "subject", "text"],
   warehouse: ["person", "event", "amount", "day"],
 };

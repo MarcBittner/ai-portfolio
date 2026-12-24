@@ -67,3 +67,14 @@ test("card fees by hand: 2.9% of $38.00 is $1.102, plus 30 cents, rounded", () =
   expect(feesLost(3800, 41, "now")).toBe(5740);
   expect(feesLost(3800, 41, "ship")).toBe(0);
 });
+
+test("the brief's own stock wins over an answer given for an earlier brief", () => {
+  const f = readBrief("A print. $65. Only 240. Ships in May.", today);
+  expect(settle(f, { units: 2000 }).units).toBe(240);
+});
+
+test("a shipping month that has passed is asked about, not printed", () => {
+  const f = readBrief("A print. $65. Only 240. Ships in May 2020.", today);
+  expect(f.ship).toBeNull();
+  expect(openQuestions(f, {})).toContain("ship");
+});

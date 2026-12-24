@@ -1,8 +1,8 @@
 import { createHmac, randomBytes, timingSafeEqual } from "node:crypto";
 import { DatabaseSync } from "node:sqlite";
-import { cash, type Decisions, type Facts, feesLost, monthName, openQuestions, readBrief, SAMPLES, type Settings, settle } from "../shared/brief";
+import { cash, type Decisions, type Facts, feesLost, isPast, monthName, openQuestions, readBrief, SAMPLES, type Settings, settle } from "../shared/brief";
 import type { Cell, Copy, DeskState, Look, OrderState, OrderView, Plan, Receipt, System, Traffic } from "../shared/types";
-import { SYSTEMS } from "../shared/types";
+import { MAX_ORDERS, SYSTEMS } from "../shared/types";
 import { person } from "./people";
 import { type Data, Down, Systems } from "./systems";
 
@@ -52,7 +52,6 @@ const TO: Record<Action, System> = {
   contact: "crm", leave: "crm", receipt: "email", closing: "email", forget: "email", sale: "warehouse", return: "warehouse", giveBack: "payments",
 };
 const MAX_DESKS = 80;
-const MAX_ORDERS = 3000;
 
 export interface PublicPage {
   live: boolean;
@@ -90,6 +89,7 @@ export class Desk {
         id INTEGER PRIMARY KEY AUTOINCREMENT, idea INTEGER NOT NULL REFERENCES idea(id) ON DELETE CASCADE, key TEXT NOT NULL,
         attempt INTEGER NOT NULL DEFAULT 1, state TEXT NOT NULL, name TEXT, email TEXT, phone TEXT, opt_in INTEGER NOT NULL,
         bonus INTEGER NOT NULL DEFAULT 0, charge TEXT NOT NULL, reference TEXT NOT NULL DEFAULT '', UNIQUE (idea, key));
+      CREATE INDEX IF NOT EXISTS orders_person ON orders (idea, email);
       CREATE TABLE IF NOT EXISTS event (
         id TEXT PRIMARY KEY, ws TEXT NOT NULL REFERENCES workspace(id) ON DELETE CASCADE, body TEXT NOT NULL,
         signature TEXT NOT NULL, sent INTEGER NOT NULL DEFAULT 0, seen INTEGER NOT NULL DEFAULT 0);
@@ -179,6 +179,7 @@ export class Desk {
   }
   decide(ws: string, d: Decisions): void {
     const i = this.draft(ws);
+    if (d.ship && isPast(d.ship, new Date(this.now()))) throw new Refused("That month has passed. Choose this month or a later one.");
     const all = Object.fromEntries(Object.entries({ ...i.decisions, ...d }).filter(([, v]) => v !== undefined && v !== null));
     this.db.prepare("UPDATE idea SET decisions = ? WHERE id = ?").run(JSON.stringify(all), i.id);
   }
@@ -351,7 +352,11 @@ export class Desk {
   private call(i: IdeaRow, o: OrderRow, a: Action): boolean {
     const { ws } = i;
     const email = o.email!;
-    const alone = !this.db.prepare("SELECT 1 FROM orders WHERE idea = ? AND email = ? AND id <> ? AND state NOT IN ('erased', 'declined')").get(o.idea, email, o.id);
+    // The last of a person's orders to reach this step does it. An order is passed once its own step is done, not once it
+    // is erased: that waits for the other systems too, and then each order would leave the step to the other.
+    const alone = () => !this.db.prepare(`
+      SELECT 1 FROM orders o WHERE idea = ? AND email = ? AND id <> ? AND state NOT IN ('erased', 'declined')
+        AND NOT EXISTS (SELECT 1 FROM task t WHERE t.orders = o.id AND t.action = ? AND t.done = 1)`).get(o.idea, email, o.id, a);
     const amount = o.charge === "now" ? i.facts.price! : 0;
     const row = (event: string, cents: number) =>
       this.sys.record(ws, `${event}-${o.id}`, {
@@ -364,8 +369,8 @@ export class Desk {
     if (a === "sale") row(o.charge === "none" ? "signup" : "order", amount);
     if (a === "return") row("closed", -amount);
     // Someone with a second order that is still open keeps their contact until that one is settled too.
-    if (a === "leave" && alone) this.sys.leave(ws, email, i.facts.name);
-    if (a === "forget" && alone) this.sys.forget(ws, email);
+    if (a === "leave" && alone()) this.sys.leave(ws, email, i.facts.name);
+    if (a === "forget" && alone()) this.sys.forget(ws, email);
     return true;
   }
 
@@ -482,8 +487,9 @@ export class Desk {
   private plan(i: IdeaRow, rows: OrderRow[]): Plan {
     const s = settle(i.facts, i.decisions);
     const open = rows.filter((o) => o.state === "done" || o.state === "waiting for payment");
+    const asked = new Set(this.sys.list(i.ws, "crm").filter((c) => c.optIn).map((c) => c.email));
     const people = new Map<string, boolean>();
-    for (const o of open) people.set(o.email!, !!o.opt_in || (people.get(o.email!) ?? false));
+    for (const o of open) people.set(o.email!, !!o.opt_in || asked.has(o.email) || (people.get(o.email!) ?? false));
     const stay = [...people.values()].filter(Boolean).length;
     const n = open.length;
     return {

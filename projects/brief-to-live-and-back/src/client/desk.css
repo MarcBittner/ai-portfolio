@@ -63,7 +63,7 @@ em.phone { background: var(--accent-soft); color: var(--accent); }
 .two button[aria-pressed="true"] span { color: #3d4f45; }
 .launch { display: flex; flex-wrap: wrap; gap: 10px 18px; align-items: center; border-top: 1px solid var(--line); padding-top: 20px; }
 
-aside { position: sticky; top: 20px; display: grid; gap: 12px; }
+aside { position: sticky; top: 20px; display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; }
 .bar { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; }
 .bar > div { display: flex; gap: 4px; }
 .bar button { min-height: 38px; padding: 4px 10px; border-color: transparent; font-weight: 500; font-size: .94rem; }
@@ -94,7 +94,9 @@ th, td { text-align: left; padding: 8px 10px 8px 0; border-bottom: 1px solid var
 th { font-size: .88rem; color: var(--soft); font-weight: 600; }
 td small { display: block; color: var(--soft); }
 td i { color: var(--soft); }
-td .answers { margin-top: 6px; }
+.owed { border-left: 4px solid var(--bad); padding: 2px 0 2px 16px; }
+.owed p { flex: 1 1 100%; }
+.owed input { width: 210px; }
 .c { text-align: center; }
 td.done { color: var(--ok); font-weight: 700; }
 td.waiting { color: var(--bad); font-weight: 700; }
@@ -106,10 +108,13 @@ td.waiting { color: var(--bad); font-weight: 700; }
 .receipt div { display: flex; justify-content: space-between; gap: 16px; border-bottom: 1px dotted #b9b2a7; padding: 7px 0; }
 .receipt dd { margin: 0; font-weight: 700; font-variant-numeric: tabular-nums; }
 
-.jump { display: none; color: var(--accent); font-weight: 600; }
+.next { display: flex; flex-wrap: wrap; gap: 4px 24px; }
+.next a { color: var(--accent); font-weight: 600; padding: 8px 0; }
+.next .jump { display: none; }
+aside a { color: var(--accent); font-weight: 600; }
 td:first-child { min-width: 128px; }
 @media (max-width: 960px) {
-  .jump { display: inline-block; }
+  .next .jump { display: inline-block; }
   main { grid-template-columns: minmax(0, 1fr); gap: 32px; padding: 22px 16px 32px; }
   aside { position: static; }
   header { padding: 12px 16px; }
@@ -117,6 +122,8 @@ td:first-child { min-width: 128px; }
   .problem { margin: 12px 16px 0; }
 }
 @media (max-width: 480px) {
-  th, td { padding-right: 7px; font-size: .88rem; }
+  th, td { padding-right: 6px; font-size: .88rem; }
+  th { font-size: .74rem; }
+  td:first-child { min-width: 96px; }
   td small { overflow-wrap: anywhere; }
 }

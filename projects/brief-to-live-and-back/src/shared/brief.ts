@@ -37,8 +37,8 @@ export const SAMPLES = [
     text: "A card deck for hard conversations.\n60 questions for couples who stopped asking.\n$38, and the first 500 get a signed box.\nShips in March.\nGet their phone numbers too.\nI want it up tonight, before the episode goes out.",
   },
   {
-    label: "Live evening",
-    text: "One night only: the show, live on stage.\nThree guests we have never said yes to before.\nQuestions come from the audience.\n$65 a seat. Only 240.\nDoors open and tickets go out in May.\nMy team will sort the door list.",
+    label: "Art print",
+    text: "The studio wall, as a print.\nEvery note from ten years of late nights.\nPrinted on heavy cotton paper.\n$65 each. Only 240.\nShips in May.\nMy team will pack them.",
   },
   {
     label: "Waiting list",
@@ -83,6 +83,8 @@ function price(text: string): { cents: number; sign: string } | null {
   return cents > 0 && cents <= 1_000_000 ? { cents, sign } : null;
 }
 
+export const isPast = (ship: string, today: Date): boolean => ship < today.toISOString().slice(0, 7);
+
 const cut = (s: string, n: number): string => (s.length <= n ? s : `${s.slice(0, n - 1).replace(/\s+\S*$/, "")}…`);
 
 export function sentences(text: string): string[] {
@@ -116,7 +118,8 @@ export function readBrief(text: string, today: Date): Facts {
       uses.push("units");
     }
     const m = shipMonth(s, today);
-    if (m && !f.ship) {
+    if (m && isPast(m, today)) uses.push("note");
+    else if (m && !f.ship) {
       f.ship = m;
       uses.push("ship");
     }
@@ -147,7 +150,7 @@ export function openQuestions(f: Facts, d: Decisions): Question[] {
 export function settle(f: Facts, d: Decisions): Settings {
   const sells = f.price !== null;
   return {
-    units: sells ? (d.units ?? f.units) : null,
+    units: sells ? (f.units ?? d.units ?? null) : null,
     ship: f.ship ?? d.ship ?? null,
     charge: sells ? (d.charge ?? "ship") : "none",
     phone: f.wantsPhone ? (d.phone ?? "no") : "no",

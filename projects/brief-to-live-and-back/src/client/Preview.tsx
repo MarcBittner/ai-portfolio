@@ -20,6 +20,14 @@ export function Preview({ d, act }: { d: Answer; act: Act }) {
     watch.observe(el);
     return () => watch.disconnect();
   }, []);
+  // New orders change what is left on the page. Reload it for that, but not under someone who is ordering in it.
+  const live = useRef<HTMLIFrameElement>(null);
+  useEffect(() => {
+    const win = live.current?.contentWindow;
+    if (draft || !win) return;
+    const typing = win.document.activeElement?.closest("form");
+    if (win.location.pathname === `/p/${idea.slug}` && !typing) win.location.reload();
+  }, [draft, idea.slug, idea.sold]);
   const scale = Math.min(1, room / width);
   return (
     <aside id="page" aria-label="The page">
@@ -37,8 +45,8 @@ export function Preview({ d, act }: { d: Answer; act: Act }) {
       <div ref={frame} className="space">
         <div className={`device ${wide ? "wide" : ""}`} style={{ width: width * scale, height: height * scale }}>
           {/* The frame shows what the server sends to visitors. It may post the form, but it may not run scripts. */}
-          <iframe title={draft ? "Preview of the page" : "The live page"} sandbox="allow-same-origin allow-forms" style={{ width, height, transform: `scale(${scale})` }}
-            {...(draft ? { srcDoc: page.html.replace('action="/p/', 'inert action="/p/') } : { src: `/p/${idea.slug}`, key: `${idea.state} ${idea.sold}` })} />
+          <iframe ref={live} title={draft ? "Preview of the page" : "The live page"} sandbox="allow-same-origin allow-forms" style={{ width, height, transform: `scale(${scale})` }}
+            {...(draft ? { srcDoc: page.html.replace('action="/p/', 'inert action="/p/') } : { src: `/p/${idea.slug}`, key: idea.state })} />
         </div>
       </div>
       <p className="fine">

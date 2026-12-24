@@ -40,7 +40,7 @@ export function SystemCards({ d, act }: { d: DeskState; act: Act }) {
   );
 }
 
-export function Orders({ d, children }: { d: Answer; children?: (o: OrderView) => React.ReactNode }) {
+export function Orders({ d }: { d: Answer }) {
   const [all, setAll] = useState(false);
   const paid = d.idea.settings.charge !== "none";
   const cols = SYSTEMS.filter((s) => paid || s !== "payments");
@@ -53,10 +53,10 @@ export function Orders({ d, children }: { d: Answer; children?: (o: OrderView) =
         <table>
           <thead><tr><th>Person</th><th>Order</th>{cols.map((s) => <th key={s} className="c">{TITLE[s][0]}</th>)}</tr></thead>
           <tbody>
-            {rows.slice(0, all ? 400 : 8).map((o) => (
+            {rows.slice(0, all ? rows.length : 8).map((o) => (
               <tr key={o.id}>
                 <td>{o.name ?? <i>{o.state === "declined" ? "not kept" : "erased"}</i>}{o.email && <small>{o.email}</small>}</td>
-                <td>{o.state === "done" ? (paid ? "ordered" : "signed up") : o.state}{o.bonus && o.name && <small>with {d.idea.facts.bonus?.what}</small>}{o.reference && <small>paid back by hand: {o.reference}</small>}{children?.(o)}</td>
+                <td>{o.state === "done" ? (paid ? "ordered" : "signed up") : o.state}{o.bonus && o.name && <small>with {d.idea.facts.bonus?.what}</small>}{o.reference && <small>paid back by hand: {o.reference}</small>}</td>
                 {cols.map((s) => <td key={s} className={`c ${o.cells[s]}`}><span aria-label={MARK[o.cells[s]][1]}>{MARK[o.cells[s]][0]}</span></td>)}
               </tr>
             ))}

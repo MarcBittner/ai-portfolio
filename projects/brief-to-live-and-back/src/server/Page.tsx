@@ -118,7 +118,7 @@ function Launch({ page, typed, problem }: { page: PublicPage; typed: Typed; prob
         </section>
       </main>
       <footer>
-        Your {settings.phone === "optional" ? "name, email and phone" : "name and email"} go to {sells ? "the card processor, " : ""}the customer list and the email sender. The statistics get a code, never your name. If this stops, your details are erased unless you asked to hear more.
+        {sells && "The card processor gets your name and email, and keeps its own records. "}The customer list gets your name and email. {settings.phone === "optional" && "Only the customer list gets your phone number. "}The email sender gets your address. The statistics get a code, not your name. If this stops, we erase your details unless you asked to hear more.
       </footer>
     </Shell>
   );
@@ -130,17 +130,17 @@ function Closed({ page }: { page: PublicPage }) {
       <main className="message">
         <h1>This one is not happening</h1>
         <p className="lead">{page.note || "We decided not to go ahead with this."}</p>
-        <p>{page.settings.charge === "now" ? "If you ordered, we send all your money back and email you." : page.settings.charge === "ship" ? "If you ordered, your card is not charged." : "If you were on the list, we remove you."} Your details are erased unless you asked to hear more.</p>
+        <p>{page.settings.charge === "now" ? "If you ordered, we send all your money back and email you." : page.settings.charge === "ship" ? "If you ordered, your card is not charged." : "If you were on the list, we remove you."} We erase your details unless you asked to hear more.{page.settings.charge !== "none" && " The card processor keeps its own records."}</p>
       </main>
     </Shell>
   );
 }
 
 const SAID: Record<Outcome, [string, string]> = {
-  done: ["You are in", "Check the desk: this order has reached the other systems."],
+  done: ["You are in", "Your place is taken. The desk shows what each system was sent."],
   waiting: ["Almost there", "The card processor has not confirmed yet. You get an email when it does. You do not have to order again."],
   declined: ["The card was declined", "Nothing was charged and your details were not kept."],
-  "sold out": ["Just sold out", "The last one went before your order. Your card was not touched."],
+  "sold out": ["Just sold out", "The page stopped taking orders before yours. Your card was not touched."],
   closed: ["This page is closed", "Your card was not touched."],
 };
 function Said({ page, outcome }: { page: PublicPage; outcome: Outcome }) {

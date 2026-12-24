@@ -21,6 +21,7 @@ export class Systems {
         key TEXT NOT NULL, data TEXT NOT NULL, UNIQUE (ws, system, key));
       CREATE TABLE IF NOT EXISTS down (
         ws TEXT NOT NULL REFERENCES workspace(id) ON DELETE CASCADE, system TEXT NOT NULL, PRIMARY KEY (ws, system));
+      CREATE INDEX IF NOT EXISTS received_to ON received (ws, json_extract(data, '$.to')) WHERE system = 'email';
     `);
   }
 
@@ -48,13 +49,13 @@ export class Systems {
   }
   private put(ws: string, system: System, key: string, data: Data): void {
     this.db.prepare("INSERT INTO received (ws, system, key, data) VALUES (?, ?, ?, ?) ON CONFLICT (ws, system, key) DO UPDATE SET data = excluded.data")
-      .run(ws, system, key, JSON.stringify(data));
+      .run(ws, system, key, JSON.stringify(only(system, data)));
   }
 
   /** The charge call itself answers even when confirmations are held back: that is how a card processor fails. */
   charge(ws: string, key: string, kind: "charge" | "hold", d: { name: string; email: string; amount: number; card: string }): boolean {
     if (d.card === "declined") return false;
-    if (!this.find(ws, "payments", key)) this.put(ws, "payments", key, { kind, ...only("payments", { ...d }) });
+    if (!this.find(ws, "payments", key)) this.put(ws, "payments", key, { kind, ...d });
     return true;
   }
   /** False when the bank sends the money back because the card is closed. */
@@ -73,7 +74,7 @@ export class Systems {
     const was = this.find(ws, "crm", d.email);
     const tags = [...new Set([...((was?.tags as string[] | undefined) ?? []), d.tag])];
     const now = { email: d.email, name: d.name, phone: d.phone || (was?.phone ?? ""), optIn: d.optIn || !!was?.optIn, tags };
-    this.put(ws, "crm", d.email, only("crm", now));
+    this.put(ws, "crm", d.email, now);
   }
   /** Takes the idea off a contact. Someone who never asked for more news is removed altogether. */
   leave(ws: string, email: string, tag: string): void {
@@ -95,6 +96,6 @@ export class Systems {
 
   record(ws: string, key: string, d: { person: string; event: string; amount: number; day: string }): void {
     this.answer(ws, "warehouse");
-    if (!this.find(ws, "warehouse", key)) this.put(ws, "warehouse", key, only("warehouse", d));
+    if (!this.find(ws, "warehouse", key)) this.put(ws, "warehouse", key, d);
   }
 }

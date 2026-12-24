@@ -8,9 +8,9 @@
 [![Node.js](https://img.shields.io/badge/Node.js-5FA04E?logo=nodedotjs&logoColor=white)](https://nodejs.org/)
 [![SQLite](https://img.shields.io/badge/SQLite-003B57?logo=sqlite&logoColor=white)](https://www.sqlite.org/)
 
-A founder has a new idea every week and wants it online tonight. This app turns a few lines into
-a live page that takes orders. When the idea does not land, it takes the page down, returns the
-money and erases the customers who did not ask to stay.
+For the engineer who builds a founder's ideas. This app turns a few lines into a live page that
+takes orders. When the idea does not land, it takes the page down, returns the money and erases
+the customers who did not ask to stay.
 
 **Live demo: [brief-to-live-and-back-demo.tanglement.dev](https://brief-to-live-and-back-demo.tanglement.dev)**
 
@@ -24,7 +24,7 @@ People, products, payments and the connected systems are invented.
 2. Answer **What the brief does not say**: type `2000` and press **Set the number**, choose **Today**, then **Leave it out**. Press **Put it live**. The page now has its own address.
 3. Press **Take the CRM down**, then **Send 60 buyers**. 56 orders go through, although some people press twice. The CRM has 0 records and 56 waiting. Press **Bring the CRM back**: it gets each one once.
 4. Press **Take this idea down**, read what will happen, and press **Take it down now**. 55 refunds go out. One bounces, because that card is closed.
-5. Type a reference in **Payment reference** and press **Paid another way**. Now the last person is told and erased, and the idea is closed.
+5. One person is still owed $38. Type a reference in **Payment reference** and press **Paid another way**. Now the last person is told and erased, and the idea is closed.
 
 ## What it does
 
@@ -36,12 +36,12 @@ People, products, payments and the connected systems are invented.
 
 ## How the AI is kept honest
 
-- **The AI writes words, not facts.** Price, stock and dates are read by fixed rules. Copy with a number that is not in the brief is thrown out.
-- **It does not see the founder's notes.** The model gets the lines meant for the page, the price, the extra and the date. Rules sort the lines, so an oddly worded note can still be taken for page text. The screen shows where each line went before the page goes live.
+- **The AI writes words, not facts.** Price, stock and dates are read by fixed rules. Copy with a number, month or weekday that is not in the brief is thrown out. A vague "soon" can pass.
+- **It does not see the founder's notes.** The model gets the lines meant for the page, the price, the extra and the date. An oddly worded note can still be taken for page text, so the screen shows where each line went.
 - **Claims are checked against a list.** Words such as "proven" or "best" are refused unless the brief has them. A claim in other words can pass, so a person reads the preview.
 - **The screen says whose words they are.** Without a model, or when its copy is refused, the page uses the brief's own words and gives the reason.
 
-![The four systems with the CRM down, 56 orders waiting for it, and the last record each one was sent](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/brief-to-live-and-back/docs/detail.png)
+![The idea taken down: one buyer is still owed $38, 55 refunds are sent and 55 orders are erased](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/brief-to-live-and-back/docs/detail.png)
 
 ## Architecture
 
@@ -85,9 +85,9 @@ Then open `http://localhost:8080`.
 - **Confirmations:** payment events are signed, can come twice and can come late. A payment confirmed after the idea was dropped goes straight back.
 - **Other systems:** each order leaves one task per system in the database. A failed task is asked again after 1, 2, 4 and then 8 seconds, in order, with the same key.
 - **Taking down:** money first, then the email, then the erasing. A refund that bounces stops the erasing for that person only. A restart goes on where it stopped, if the disk is kept.
-- **Privacy:** one table in `src/shared/types.ts` lists the fields each system may get. The warehouse gets a code made with a key per idea, and the key is destroyed at the end. The card processor keeps its own records.
-- **Page weight:** the desk measures the page, its styles and its two fonts, compressed.
+- **Privacy:** one table in `src/shared/types.ts` lists the fields each system may get, and other fields are dropped. The warehouse gets a code made with a key per idea, and the key is destroyed at the end. The card processor keeps its own records.
+- **Page weight:** the server compresses the page and its styles. The desk adds up those two and the two fonts.
 - **Settings:** `LLM_GATEWAY_URL` is an OpenAI-compatible address. `LLM_MODEL` and `LLM_API_KEY` are optional. `DATA_DIR` moves the database.
-- **Data:** each browser has its own desk, and the 80 latest are kept.
-- **Limits:** the four systems are stand-ins inside the server. Card fees are counted as 2.9% and 30 cents. The brief is read in English.
+- **Data:** each browser has its own desk, and the 80 latest are kept. A page takes at most 1,000 orders.
+- **Limits:** the four systems are stand-ins inside the server. Card fees are counted as 2.9% and 30 cents. The brief is read in English, and fits things that ship or a waiting list, not events.
 - **Not included:** sign-in, real card or email providers, shipping, tax and images.
