@@ -1,11 +1,10 @@
 """Plays the night again from its list of actions. Nothing is kept between two requests."""
-import re
 import shutil
 import sqlite3
 import tempfile
 from pathlib import Path
 
-from .checks import STEPS, check, clock, window
+from .checks import START_APP, STEPS, check, clock, created, way_back, window
 from .logs import read_log, redact
 from .samples import DUPLICATE, DUPLICATE_ROWS, build
 from .sql import Batch, Database, SqlError, batches, content, shape, translate
@@ -14,7 +13,6 @@ TEAMS = ("DBA", "Dev Support", "Networking", "EA")
 KEYS = [k for k, *_ in STEPS]
 MINUTES = {k: m for k, _, m in STEPS}
 TITLES = {k: t for k, t, _ in STEPS}
-START_APP = 5
 FIX = Batch(1, "", translate(f"UPDATE [dbo].[Loan] SET [LoanNumber] = N'{DUPLICATE}-T' WHERE [LoanId] = {DUPLICATE_ROWS[1]};"))
 
 
@@ -57,10 +55,11 @@ class Night:
         return KEYS[min(self.at, len(KEYS) - 1)]
 
     def changed(self) -> bool:
-        return self.ran["runonce"] > 0 or self.ran["script"] > 0
+        """A batch that failed half way counts too, so the data decides and not the number of batches."""
+        return any(self.ran.values()) or content(self.live) != content(self.start_copy)
 
     def turn_back(self) -> int:
-        return self.end - self.n["times"]["restore"] - self.n["times"]["recheck"]
+        return self.end - way_back(self.n)
 
     # steps
 
@@ -72,7 +71,7 @@ class Night:
             text = getattr(self, f"do_{key}")(resume)
         except SqlError as e:
             self.status, self.answer = "failed", None
-            self.failure = {"step": key, "log": redact(str(e))[0]}
+            self.failure = {"step": key, "log": redact(str(e))[0], "time": hhmm(self.now)}
             self.note(f"{TITLES[key]}: failed. {e}", "bad")
             return
         self.failure = self.answer = None
@@ -138,11 +137,11 @@ class Night:
              f"The database reports release {now['version'] or 'none'}, not {self.t['release']}")
         for table, count in before["rows"].items():
             left = now["rows"].get(table, 0)
-            if left < count:
+            if left < count and not (table not in now["rows"] and f"[dbo].[{table}]" in self.n["signoffs"]):
                 test(False, "", f"{table} has {left} rows, the backup has {count}")
         if not any(not c["ok"] and "backup has" in c["text"] for c in out):
-            test(True, "No table has fewer rows than in the backup", "")
-        for name in re.findall(r'Value="\[dbo\]\.(?:\[\w+\]\.)?\[(\w+)\]" Type="Sql(?:Index|Table)"', self.n["report"]):
+            test(True, "No table that stays has fewer rows than in the backup", "")
+        for name in sorted(created(self.n["report"])):
             test(name in now["indexes"] or name in now["rows"], f"{name} exists", f"{name} is missing")
         test(self.smoke(), "A test rate lock was saved and taken back", "A test rate lock could not be saved")
         bad = [c["text"] for c in out if not c["ok"]]
@@ -176,9 +175,14 @@ class Night:
             if self.status == "failed":
                 raise NotAllowed("A step failed. Decide what to do with it first.")
             if self.status == "ready":
-                n = sum(f["level"] == "block" for f in check(self.n))
+                checks = check(self.n)
+                n = sum(c["level"] == "block" for c in checks)
                 if n:
                     raise NotAllowed(f"{n} {'check still blocks' if n == 1 else 'checks still block'} the start.")
+                self.note(f"Compared before the start: ticket, variables, report and scripts. {len(checks)} checks, none blocks.")
+                for c in checks:
+                    if c["title"].startswith("Data loss"):
+                        self.note(f"{c['title']}: {c['text']}")
             self.go_on(do == "run")
         elif do in ("again", "resume", "escalate"):
             if self.status != "failed":
@@ -214,17 +218,20 @@ class Night:
         right = self.owner()
         solved, text = False, f"This is not ours. From the log it looks like {right}."
         if team == right:
-            text = "We cannot solve this tonight. It needs a new release. Turn back."
+            text = "We cannot solve this tonight. It needs a new release. Roll back."
             if self.failure["step"] == "admin" and not self.share_open:
                 self.share_open = solved = True
                 text = "A firewall rule for ctx-02 was missing. It is open now. Run the step again."
+            elif self.failure["step"] == "runonce" and "Msg 1222" in self.failure["log"]:
+                solved = True
+                text = "A report held the lock. It has finished. Run the step again."
             elif self.n["trouble"] == "duplicates" and self.failure["step"] == "script" and self.has_duplicate():
                 self.db.run(FIX)
                 solved = True
                 text = (f"Loan {DUPLICATE_ROWS[1]} is a training loan that was typed with the number of a real one. "
                         f"We renamed it to {DUPLICATE}-T. Go on from the failed batch, do not start the script over.")
         self.answer = {"team": team, "solved": solved, "text": text}
-        self.note(f"{team} answered: {text}", "answer")
+        self.note(f"{team} answered (stand-in): {text}", "answer")
 
     def has_duplicate(self) -> bool:
         try:
@@ -239,10 +246,11 @@ class Night:
             shutil.copyfile(self.backup, self.live)
             self.db.attach()
             self.ran = {"runonce": 0, "script": 0}
-            self.now += self.n["times"]["recheck"]
+            self.now += self.n["times"]["recheck"] + START_APP
             same = content(self.live) == content(self.start_copy)
             self.note("Backup restored and compared: " + ("the database is as it was at the start." if same else
                                                           "it differs from the start. Call the DBA."), "step" if same else "bad")
+            self.note("The old web containers and admin tool are in place and started (stand-in).")
         else:
             self.now += START_APP
             self.note("Nothing in the database had changed. The old version was started again.")
@@ -253,8 +261,7 @@ class Night:
     # what to do now
 
     def back_minutes(self) -> int:
-        times = self.n["times"]
-        return times["restore"] + times["recheck"] if self.changed() else START_APP
+        return way_back(self.n) if self.changed() else START_APP + MINUTES["handover"]
 
     def left(self) -> int:
         return sum(MINUTES[k] for k in KEYS[self.at:])
@@ -263,13 +270,16 @@ class Night:
         if self.status != "failed":
             return None
         log, last = read_log(self.failure["log"]), self.turn_back()
-        back = f"Turning back takes {self.back_minutes()} minutes."
+        back = f"Rolling back takes {self.back_minutes()} minutes."
         if self.answer and self.answer["solved"]:
-            do = "resume" if self.failure["step"] in self.ran else "again"
+            do = "resume" if self.ran.get(self.failure["step"]) else "again"
             done = self.now + self.left()
             if done <= self.end:
-                return {"do": do, "team": "", "why": f"The cause is gone. The rest takes {self.left()} minutes and ends at "
-                        f"{hhmm(done)}, inside the window."}
+                why = f"The cause is gone. The rest takes {self.left()} minutes and ends at {hhmm(done)}, inside the window."
+                if done - MINUTES["handover"] > last:
+                    why += (f" But the last checks end at {hhmm(done - MINUTES['handover'])}. After {hhmm(last)} there is no time "
+                            "left to roll back inside the window. Get the change manager's yes before you go on.")
+                return {"do": do, "team": "", "why": why}
             return {"do": "restore", "team": "", "why": f"The cause is gone, but the rest would end at {hhmm(done)}, after the "
                     f"window. {back}"}
         if log["again"] and self.runs[self.failure["step"]] < 2 and not self.changed():
@@ -279,15 +289,18 @@ class Night:
         reply = self.now + self.n["times"][team]
         if self.answer and self.answer["team"] == team:
             why = f"{team} cannot solve it tonight."
+        elif reply <= last and reply + self.left() > self.end:
+            why = (f"{team} would answer at {hhmm(reply)}. The rest takes {self.left()} minutes and would end after the "
+                   "window.")
         elif reply <= last:
             return {"do": "escalate", "team": team, "why": f"{team} should answer by {hhmm(reply)}. "
-                    + ("That is also the last minute to turn back." if reply == last else
-                       f"You have to turn back at {hhmm(last)}, so there is time to ask.")}
+                    + ("That is also the last minute to roll back." if reply == last else
+                       f"You have to roll back at {hhmm(last)} at the latest, so there is time to ask.")}
         else:
-            why = f"{team} would answer at {hhmm(reply)}. The last time to turn back is {hhmm(last)}."
+            why = f"{team} would answer at {hhmm(reply)}. The last time to roll back is {hhmm(last)}."
         end = self.now + self.back_minutes()
         if end > self.end:
-            why += f" Turning back now already ends at {hhmm(end)}, after the window. Tell the customer now."
+            why += f" Rolling back now already ends at {hhmm(end)}, after the window. Tell the customer now."
         return {"do": "restore", "team": "", "why": f"{why} {back}"}
 
     def options(self) -> list[dict]:
@@ -295,12 +308,13 @@ class Night:
             return []
         key = self.failure["step"]
         out = [{"do": "again", "label": "Run the step again", "ready": hhmm(self.now + MINUTES[key]),
-                "note": "Starts the saved script at its first batch." if key in self.ran else "Repeats the whole step."}]
-        if self.answer and self.answer["solved"] and key in self.ran:
+                "note": ("Starts the script at batch 1 again" + (f", although {self.ran[key]} have run." if self.ran[key] else "."))
+                if key in self.ran else "Repeats the whole step."}]
+        if self.answer and self.answer["solved"] and self.ran.get(key):
             out.insert(0, {"do": "resume", "label": f"Go on from batch {self.ran[key] + 1}",
                            "ready": hhmm(self.now + MINUTES[key]), "note": "Leaves out the batches that are done."})
-        back = "Restores the backup and compares it." if self.changed() else "Starts the old version again."
-        out.append({"do": "restore", "label": "Turn back", "ready": hhmm(self.now + self.back_minutes() + MINUTES["handover"]),
+        back = "Restores the backup, compares it and starts the old version." if self.changed() else "Nothing was changed. Starts the old version again."
+        out.append({"do": "restore", "label": "Roll back", "ready": hhmm(self.now + self.back_minutes()),
                     "note": back})
         return out
 
@@ -308,10 +322,10 @@ class Night:
         key, a = self.failure["step"], read_log(self.failure["log"])
         done = f"Batches done: {self.ran[key]} of {len(self.scripts[key])}. " if key in self.ran else ""
         text = (f"{self.t['number']}, {self.t['customer']}, {self.t['environment']}, database {self.t['database']}\n"
-                f"Step {KEYS.index(key) + 1} of {len(KEYS)} failed at {hhmm(self.now)}: {TITLES[key]}\n\n"
+                f"Step {KEYS.index(key) + 1} of {len(KEYS)} failed at {self.failure['time']}: {TITLES[key]}\n\n"
                 f"{self.failure['log']}\n\n{a['means']}\n{done}Tries: {self.runs[key]}. "
                 f"The database {'has changed since the backup' if self.changed() else 'has not changed'}.\n"
-                f"The application is stopped. We turn back at {hhmm(self.turn_back())} at the latest.\n"
+                f"The application is stopped. We roll back at {hhmm(self.turn_back())} at the latest.\n"
                 "What we need from you: the cause, and whether we can go on tonight.")
         return redact(text)[0]
 

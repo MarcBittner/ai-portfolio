@@ -7,7 +7,7 @@ import xml.etree.ElementTree as ET
 from pathlib import Path
 
 from .samples import build
-from .sql import batches, no_comments, setvars
+from .sql import batches, cannot_run, no_comments, setvars
 
 NS = "{http://schemas.microsoft.com/sqlserver/dac/DeployReport/2012/02}"
 # key, what happens, planned minutes
@@ -16,6 +16,8 @@ STEPS = [("tell", "Tell the customer and the bridge", 2), ("stop", "Stop the web
          ("script", "Run the database script", 8), ("web", "Deploy the web containers", 7),
          ("admin", "Copy the admin tool to the Citrix servers", 10), ("validate", "Check the deployment", 10),
          ("handover", "Hand over to the customer", 3)]
+
+START_APP = 5
 
 
 def clock(text: str) -> int:
@@ -29,28 +31,32 @@ def window(ticket: dict) -> tuple[int, int]:
     return start, end if end > start else end + 24 * 60
 
 
-def tenant_values(text: str) -> tuple[str, dict[str, dict[str, object]], dict[str, tuple[str, str]], set[str]]:
-    """Tenant name, values by environment name, where each name sits (environment id, template id), sensitive names."""
+def tenant_values(text: str) -> tuple[str, dict[str, dict[str, object]], set[str]]:
+    """Tenant name, values by environment name, names of the sensitive ones. A later project's name is added to a
+    variable that an earlier project has too."""
     d = json.loads(text)
     names = d.get("Environments", {})
-    values, places, sensitive = {}, {}, set()
+    values, sensitive, taken = {}, set(), set()
     for project in d["ProjectVariables"].values():
         label = {t["Id"]: t["Name"] for t in project["Templates"]}
-        sensitive |= {t["Name"] for t in project["Templates"]
+        label = {i: f"{x} of {project.get('ProjectName', 'another project')}" if x in taken else x for i, x in label.items()}
+        taken |= set(label.values())
+        sensitive |= {label[t["Id"]] for t in project["Templates"]
                       if t.get("DisplaySettings", {}).get("Octopus.ControlType") == "Sensitive"}
         for env, cells in project["Variables"].items():
             into = values.setdefault(names.get(env, env), {})
             for id_, name in label.items():
                 into[name] = cells.get(id_)
-                places[name] = (env, id_)
-    return d.get("TenantName", ""), values, places, sensitive
+    return d.get("TenantName", ""), values, sensitive
 
 
 def dropped(script: str) -> set[str]:
     out = set()
     for b in batches(script):
-        for table, column in re.findall(r"(?is)ALTER\s+TABLE\s+(?:\[?dbo\]?\.)?\[?(\w+)\]?\s+DROP\s+COLUMN\s+\[?(\w+)", b.text):
-            out.add(f"[dbo].[{table}].[{column}]")
+        for table, columns in re.findall(r"(?i)ALTER\s+TABLE\s+(?:\[?dbo\]?\.)?\[?(\w+)\]?\s+DROP\s+COLUMN\s+([^;]+)", b.text):
+            for column in columns.split(","):
+                if m := re.match(r"(?i)\s*(?:COLUMN\s+)?\[?(\w+)", column):
+                    out.add(f"[dbo].[{table}].[{m[1]}]")
         for table in re.findall(r"(?i)DROP\s+TABLE\s+(?:\[?dbo\]?\.)?\[?(\w+)", b.text):
             out.add(f"[dbo].[{table}]")
     return out
@@ -74,6 +80,21 @@ def rows_at_risk(items: set[str], duplicate: bool) -> dict[str, int | None]:
     return out
 
 
+def way_back(n: dict) -> int:
+    """Minutes from the decision to roll back until the customer has the old version again."""
+    return n["times"]["restore"] + n["times"]["recheck"] + START_APP + STEPS[-1][2]
+
+
+def created(report: str) -> set[str]:
+    """Tables and indexes that the deploy report creates or changes."""
+    out = set()
+    for op in ET.fromstring(report.strip().encode()).iter(f"{NS}Operation"):
+        for item in op.iter(f"{NS}Item"):
+            if op.get("Name") != "Drop" and item.get("Type") in ("SqlTable", "SqlIndex"):
+                out.add(re.findall(r"\w+", item.get("Value", "") or "?")[-1])
+    return out
+
+
 def check(n: dict) -> list[dict]:
     found = []
 
@@ -89,11 +110,11 @@ def check(n: dict) -> list[dict]:
 
     start, end = window(t)
     until_script = sum(m for k, _, m in STEPS[:5])
-    total, back = sum(m for *_, m in STEPS), n["times"]["restore"] + n["times"]["recheck"]
+    total, back = sum(m for *_, m in STEPS), way_back(n)
     fits = start + max(total, until_script + back) <= end
-    text = (f"The steps take {total} minutes. If the database script fails at its end, minute {until_script}, going back "
+    text = (f"The steps take {total} minutes. If the database script fails at its end, minute {until_script}, rolling back "
             f"takes {back} more. The window has {end - start}.")
-    add("window", "ok" if fits else "block", "There is time to go back" if fits else "There is no time to go back", text,
+    add("window", "ok" if fits else "block", "There is time to roll back" if fits else "There is no time to roll back", text,
         "Ticket", "" if fits else "Change manager")
 
     _variables(n, t, add)
@@ -106,11 +127,11 @@ def check(n: dict) -> list[dict]:
 def _variables(n, t, add):
     where = "Tenant variables"
     try:
-        tenant, values, _, sensitive = tenant_values(n["variables"])
+        tenant, values, sensitive = tenant_values(n["variables"])
         mine = values[t["environment"]]
     except KeyError as e:
         return add("variables", "block", "The variables cannot be read", f"{e} is missing in the tenant variables.", where, "You")
-    except (ValueError, AttributeError, TypeError):
+    except (ValueError, AttributeError, TypeError, RecursionError):
         return add("variables", "block", "The variables cannot be read", "This is not the JSON of a tenant's variables.",
                    where, "You")
     others = {e: v for e, v in values.items() if e != t["environment"]}
@@ -155,9 +176,16 @@ def _script(n, t, add):
     if v.get("ReleaseVersion") != t["release"]:
         add("release", "block", "The script is not the approved release", f"It carries {v.get('ReleaseVersion') or 'no version'}"
             f", the ticket approves {t['release']}.", where, "Dev Support")
-    wrong = [u for u in re.findall(r"(?im)^\s*USE\s+\[?([^\]\s;]+)", text) if u not in ("$(DatabaseName)", t["database"])]
-    if wrong:
-        add("use", "block", "The script changes to another database", f"It says USE {wrong[0]}.", where, "Dev Support")
+    wrong = ""
+    for key, name in (("script", where), ("runonce", "Run-once script")):
+        used = re.findall(r"(?im)^\s*USE\s+\[?([^\]\s;]+)", no_comments(n[key]))
+        other = next((u for u in used if u not in ("$(DatabaseName)", t["database"])), "")
+        if other:
+            add(f"use:{key}", "block", "The script changes to another database", f"It says USE {other}.", name, "Dev Support")
+        if found := cannot_run(n[key]):
+            add(f"cannot-run:{key}", "block", "This page cannot run the script", f"{found} That may be right for SQL Server. "
+                "Here only table, column, index and data changes run.", name, "You")
+        wrong = wrong or other
     if not re.search(r"(?im)^\s*:on error exit\s*$", text):
         add("on-error", "block", "The script would run on after an error", "The line :on error exit is missing.", where,
             "Dev Support")
@@ -180,11 +208,16 @@ def _report(n, add):
     for text in issues:
         m = re.search(r"\[dbo\]\.\[\w+\](?:\.\[\w+\])?", text)
         named[m[0] if m else text[:120]] = text
-    drops = dropped(n["script"])
+    by = {item: "database script" for item in dropped(n["script"])}
+    by |= {item: "run-once script" for item in dropped(n["runonce"])}
+    drops = set(by)
     rows = rows_at_risk({k for k in [*named, *drops] if k.startswith("[dbo]")}, n["trouble"] == "duplicates")
     for item, text in named.items():
         count = rows.get(item)
-        if count == 0:
+        if "being dropped" in text and item.startswith("[dbo]") and item not in drops:
+            add(f"not-in-script:{item}", "block", "The report names a drop that is not in the script",
+                f"{item} goes away in the report only. Report and script are not from the same build.", where, "Dev Support")
+        elif count == 0:
             add(f"loss:{item}", "ok", "A drop that loses nothing", f"{item} goes away. No row holds a value in it.", where)
         elif item in n["signoffs"]:
             add(f"loss:{item}", "ok", "Data loss, signed off by the DBA", f"{item} goes away. "
@@ -194,6 +227,6 @@ def _report(n, add):
             what = f"{item} goes away, and {count} rows hold a value in it." if count is not None else text
             add(f"loss:{item}", "block", "Data would be lost", f"{what} The DBA has to agree in the ticket.", where, "DBA")
     for item in sorted(drops - set(named)):
-        add(f"unreported:{item}", "block", "The script drops more than the report says",
-            f"{item} is dropped and the report does not mention it. Report and script are not from the same build.", where,
+        add(f"unreported:{item}", "block", "A script drops more than the report says",
+            f"The {by[item]} drops {item} and the report does not mention it. Nobody has reviewed this loss.", where,
             "Dev Support")

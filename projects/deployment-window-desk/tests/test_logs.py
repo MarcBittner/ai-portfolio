@@ -43,6 +43,8 @@ def test_unknown_is_said_and_not_guessed():
     ("amqp://app:t0psecret@queue:5672/vhost", "t0psecret"), ("X-Octopus-ApiKey: API-ABCDEFGHIJKLMNOP1234", "API-ABCD"),
     ("Authorization: Bearer eyJhbGciOi.J9.x", "eyJhbGciOi"), ("AccountKey=abcd==;EndpointSuffix=x", "abcd=="),
     ('"password": "hunter2"', "hunter2"), ("password is Summer2026!", "Summer2026!"), ("SqlPassword=Zx9!", "Zx9!"),
+    ("deploy.ps1 -Password Hx77k -Force", "Hx77k"), ("token=abc987xyz", "abc987xyz"), ("redis://:pw55@cache:6379", "pw55"),
+    ("https://x.example/a?sv=1&sig=Qm9%2B", "Qm9"), ("Authorization: Basic YWRtaW46eHg=", "YWRtaW46"),
 ])
 def test_credentials_are_taken_out(text, secret):
     out, n = redact(text)
@@ -51,3 +53,4 @@ def test_credentials_are_taken_out(text, secret):
 
 def test_ordinary_text_is_untouched():
     assert redact("Backup finished at 21:19, 400 rows") == ("Backup finished at 21:19, 400 rows", 0)
+    assert redact("Basic authentication failed") == ("Basic authentication failed", 0)

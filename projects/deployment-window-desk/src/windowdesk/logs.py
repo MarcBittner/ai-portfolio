@@ -2,11 +2,11 @@
 import re
 
 SECRET = re.compile(
-    r"(?P<lead>(?i:(?:[\w-]*(?:password|passwd|pwd|secret|accountkey|sharedaccesskey|api[-_ ]?key|access[-_ ]?token))"
-    r"\"?\s*(?:=|:|\bis\b)\s*))(?P<v>\"[^\"\n]+\"|'[^'\n]+'|[^;\n\",]+?(?=;|\s*$|[\",\n])|\S+)"
-    r"|(?P<lead2>(?i:bearer|basic)\s+)[\w.~+/=-]{8,}"
-    r"|(?P<lead3>(?<=\s)-P\s+)(?:\"[^\"\n]+\"|[^\s-]\S*(?=\s+-|\s*$))"
-    r"|(?P<lead4>\w+://[^\s:/@]+:)[^\s@]+(?=@)"
+    r"(?P<lead>(?i:(?:password|passwd|pwd|secret|accountkey|sharedaccesskey|api[-_ ]?key|token|\bsig|signature)"
+    r"\"?\s*(?:=|:|\bis\b)\s*))(?:\"[^\"\n]+\"|'[^'\n]+'|[^;\n\",]+|\S+)"
+    r"|(?P<lead2>(?i:bearer|authorization\"?\s*:\s*\"?basic)\s+)[\w.~+/=-]{8,}"
+    r"|(?P<lead3>(?<=\s)(?:-P|(?i:--?(?:password|token|api-?key)))\s+)(?:\"[^\"\n]+\"|[^\s-]\S*(?=\s+-|\s*$))"
+    r"|(?P<lead4>://[^\s:/@]{0,200}:)[^\s@]{1,200}(?=@)"
     r"|(?P<lead5>\b)API-[A-Z0-9]{12,}", re.MULTILINE)
 
 # pattern, team ("" = you), run it again, what it means
@@ -22,7 +22,7 @@ SIGNS = [
     (r"Msg (?:547|515)\b", "DBA", False, "The data breaks a rule of the table."),
     (r"\b18456\b|Login failed for user", "DBA", False,
      "The deployment account was refused. Do not try another account and do not ask for a password in chat."),
-    (r"Msg 9002\b|transaction log for database .* is full", "DBA", False, "The transaction log has no room."),
+    (r"Msg 9002\b|transaction log for database .{0,200} is full", "DBA", False, "The transaction log has no room."),
     (r"Msg (?:1105|1101)\b|Could not allocate space", "DBA", False, "The database file has no room."),
     (r"Msg (?:229|262)\b|permission was denied", "DBA", False, "The deployment account lacks a right."),
     (r"Msg (?:207|208|102|156|2812)\b|Invalid (?:column|object) name", "Dev Support", False,
@@ -38,7 +38,8 @@ SIGNS = [
     (r"Msg -2\b|Timeout expired|Execution Timeout", "DBA", False,
      "The statement ran out of time. Look at what it already changed before anything is run again."),
 ]
-UNKNOWN = "No known sign in this text. Do not guess: hand it over with the whole log."
+SIGNS = [(re.compile(f"(?i){rx}"), *rest) for rx, *rest in SIGNS]
+UNKNOWN = "No known sign in this text. Do not guess: escalate with the whole log."
 
 
 def redact(text: str) -> tuple[str, int]:
@@ -56,7 +57,7 @@ def read_log(text: str) -> dict:
     lines = text.split("\n")
     for n, line in enumerate(lines, 1):
         for rx, team, again, means in SIGNS:
-            if re.search(rf"(?i){rx}", line):
+            if rx.search(line):
                 return {"known": True, "team": team, "again": again, "means": means, "line": line.strip(), "at": n}
     first = next((x.strip() for x in lines if x.strip()), "")
     return {"known": False, "team": "Dev Support", "again": False, "means": UNKNOWN, "line": first, "at": 1}

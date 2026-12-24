@@ -1,4 +1,6 @@
 """Each case changes one thing in the sample, so the finding it must raise is known in advance."""
+import json
+
 import pytest
 
 from windowdesk.checks import check
@@ -44,8 +46,14 @@ def test_a_dropped_column_is_judged_by_the_rows_it_holds():
     ("script", ':setvar DatabaseName "Tidewell_Prod"', ':setvar DatabaseName "Tidewell_UAT"', "script-db"),
     ("script", ':setvar ReleaseVersion "24.6.2"', ':setvar ReleaseVersion "24.6.1"', "release"),
     ("script", ":on error exit\n", "", "on-error"),
-    ("script", "USE [$(DatabaseName)]", "USE [Oakmere_Prod]", "use"),
+    ("script", "USE [$(DatabaseName)]", "USE [Oakmere_Prod]", "use:script"),
     ("script", "DROP COLUMN [FaxNumber]", "DROP COLUMN [Status]", "unreported:[dbo].[Loan].[Status]"),
+    ("script", "ALTER TABLE [dbo].[Loan] DROP COLUMN [FaxNumber];", "", "not-in-script:[dbo].[Loan].[FaxNumber]"),
+    ("script", "DROP COLUMN [FaxNumber]", "DROP COLUMN [FaxNumber], [Rate]", "unreported:[dbo].[Loan].[Rate]"),
+    ("script", "PRINT N'Creating Table", "IF 1 = 1 SELECT 1;\nGO\nPRINT N'Creating Table", "cannot-run:script"),
+    ("runonce", "-- RunOnce", "USE [Oakmere_Prod];\nGO\n-- RunOnce", "use:runonce"),
+    ("runonce", "-- RunOnce", "ALTER TABLE [dbo].[Loan] DROP COLUMN [Rate];\nGO\n-- RunOnce",
+     "unreported:[dbo].[Loan].[Rate]"),
     ("variables", '"TenantId"', "TenantId", "variables"),
     ("report", "</Alerts>", "", "report"),
 ])
@@ -61,14 +69,24 @@ def test_ticket_state(night):
 
 
 def test_window_must_leave_room_to_turn_back(night):
-    # 60 minutes of steps from 21:00; restore 35 + check 10. The database script starts at 21:22 and needs 8.
-    # The last time to turn back is end - 45 and must not be before 21:30, so 22:15 is the earliest end.
-    night["ticket"]["end"] = "22:15"
+    # The database script ends at 21:30. Restore 35, compare 10, start the old version 5, tell the customer 3.
+    # 21:30 and 53 minutes make 22:23 the earliest end.
+    night["ticket"]["end"] = "22:23"
     assert "window" not in blocks(night)
-    night["ticket"]["end"] = "22:14"
+    night["ticket"]["end"] = "22:22"
     assert "window" in blocks(night)
 
 
 def test_xml_entities_are_refused(night):
     night["report"] = '<!DOCTYPE x [<!ENTITY a "aaaa">]><DeploymentReport>&a;</DeploymentReport>'
     assert "report" in blocks(night)
+
+
+def test_a_second_project_does_not_hide_the_first(night):
+    d = json.loads(night["variables"])
+    second = json.loads(json.dumps(d["ProjectVariables"]["Projects-7"]))
+    second["ProjectName"] = "Reports"
+    d["ProjectVariables"]["Projects-7"]["Variables"]["Environments-4"]["t-db"] = "Tidewell_UAT"
+    d["ProjectVariables"]["Projects-8"] = second
+    night["variables"] = json.dumps(d)
+    assert "database" in blocks(night)

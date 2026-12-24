@@ -10,6 +10,7 @@ VERBS = re.compile(r"(?i)^(ALTER\s+TABLE|CREATE\s+(TABLE|(UNIQUE\s+)?((NON)?CLUS
                    r"DROP\s+(TABLE|INDEX))\b")
 DENIED = {sqlite3.SQLITE_ATTACH, sqlite3.SQLITE_DETACH, sqlite3.SQLITE_PRAGMA}
 MAX_SECONDS = 0.4
+MAX_SECONDS_NIGHT = 3
 
 
 class SqlError(Exception):
@@ -59,20 +60,30 @@ def translate(sql: str) -> str:
 
 
 def statements(sql: str) -> list[str]:
-    out, part = [], ""
-    for piece in re.split(r"(;)", sql):
-        part += piece
-        if sqlite3.complete_statement(part):
-            out.append(part.strip())
-            part = ""
-    return [s for s in [*out, part.strip()] if s.strip(" ;\n")]
+    """Split at each semicolon that is not inside quotes or brackets."""
+    out, part = [], []
+    for piece in re.findall(r"""'[^']*(?:'|\Z)|"[^"]*(?:"|\Z)|\[[^\]]*(?:\]|\Z)|;|[^'"\[;]+""", sql):
+        part.append(piece)
+        if piece == ";":
+            out.append("".join(part).strip())
+            part = []
+    return [s for s in [*out, "".join(part).strip()] if s.strip(" ;\n")]
+
+
+def cannot_run(text: str) -> str:
+    """The first statement that this page cannot run, with its line, or nothing."""
+    for b in batches(text):
+        for one in statements(b.sql):
+            if not VERBS.match(one):
+                return f"The batch at line {b.line} has '{' '.join(one.split()[:2])[:60]}'."
+    return ""
 
 
 class Database:
     """One connection to the customer's file, attached as dbo so that [dbo].[Loan] works as written."""
 
     def __init__(self, path: Path):
-        self.path = path
+        self.path, self.spent = path, 0.0
         self.db = sqlite3.connect(":memory:", isolation_level=None, timeout=0)
         self.db.setlimit(sqlite3.SQLITE_LIMIT_LENGTH, 1_000_000)
         self.db.execute("PRAGMA temp_store=MEMORY")
@@ -100,7 +111,8 @@ class Database:
             if not VERBS.match(one):
                 raise SqlError(f"Msg 102, Level 15, State 1, Line {batch.line}\nThis copy does not run "
                                f"'{' '.join(one.split()[:2])[:60]}'. It runs tables, columns, indexes and data changes only.")
-            end = time.monotonic() + MAX_SECONDS
+            began = time.monotonic()
+            end = began + min(MAX_SECONDS, MAX_SECONDS_NIGHT - self.spent)
             self.db.set_progress_handler(lambda end=end: time.monotonic() > end, 5_000)
             try:
                 self.db.execute(one).fetchmany(1)
@@ -108,6 +120,7 @@ class Database:
                 raise SqlError(self.message(str(e), one, batch.line)) from None
             finally:
                 self.db.set_progress_handler(None, 0)
+                self.spent += time.monotonic() - began
 
     def message(self, error: str, sql: str, line: int) -> str:
         """The SQL Server wording and number for the same mistake, with the values from this database."""

@@ -1,3 +1,4 @@
+import time
 from concurrent.futures import ThreadPoolExecutor
 
 import pytest
@@ -34,7 +35,7 @@ def test_blocked_start_is_a_409(night):
 @pytest.mark.parametrize(("part", "key", "value"), [
     ("ticket", "start", "25:00"), ("ticket", "end", "late"), ("ticket", "database", ""), ("times", "restore", 0),
     ("times", "DBA", "soon"), (None, "trouble", "fire"), (None, "actions", [{"do": "fly"}]), (None, "extra", 1),
-    (None, "script", "x" * 60_001),
+    (None, "script", "x" * 60_001), (None, "script", "SELECT '\0';"),
 ])
 def test_wrong_input_is_a_422_in_words(night, part, key, value):
     (night[part] if part else night)[key] = value
@@ -43,7 +44,8 @@ def test_wrong_input_is_a_422_in_words(night, part, key, value):
 
 
 @pytest.mark.parametrize("junk", ["", "{", "[]", "null", "{}", '{"ProjectVariables": 3}',
-                                  '{"ProjectVariables": {"p": {"Templates": [], "Variables": {}}}}'])
+                                  '{"ProjectVariables": {"p": {"Templates": [], "Variables": {}}}}',
+                                  "[" * 50_000, "<a>" * 20_000, "['" * 30_000, "/*" * 30_000])
 def test_junk_papers_are_findings_not_errors(night, junk):
     for part in ("variables", "report", "script", "runonce"):
         r = client.post("/api/night", json={**night, part: junk})
@@ -65,3 +67,21 @@ def test_nights_at_the_same_time_do_not_touch_each_other(night):
     with ThreadPoolExecutor(8) as ex:
         out = list(ex.map(lambda i: client.post("/api/night", json=runs[i % 2]).json()["result"], range(16)))
     assert out == ["rolled back", "deployed"] * 8
+
+
+@pytest.mark.parametrize("text", ["a" * 199_000, "password=" + " " * 190_000 + "x", "x://a:" * 33_000, "a\n" * 99_000,
+                                  "transaction log for database " * 6_800])
+def test_a_very_long_log_is_read_quickly(text):
+    began = time.monotonic()
+    assert client.post("/api/log", json={"text": text}).status_code == 200
+    assert time.monotonic() - began < 4
+
+
+def test_unknown_address_leads_back_to_the_page():
+    r = client.get("/old/link")
+    assert r.status_code == 404 and 'href="/"' in r.text
+
+
+def test_too_many_decisions_is_said_in_words(night):
+    night["actions"] = [{"do": "run"}] * 41
+    assert "Start the night again" in client.post("/api/night", json=night).json()["detail"]

@@ -41,6 +41,7 @@ pre{margin:0;white-space:pre-wrap;overflow-wrap:anywhere}
 .find b{display:block}.find .row{margin-top:7px}
 .advice{background:var(--warn-bg);border:1px solid #f0c983;border-radius:6px;padding:12px 15px;margin:12px 0}
 .advice .big{font-size:18px;font-weight:700;margin-bottom:3px}
+p,code,.facts span,.find,.advice,.outcome,td b,td pre{overflow-wrap:anywhere}
 .log{background:#172033;color:#e8ecf6;border-radius:6px;padding:11px 13px;margin:8px 0}
 .opt{display:grid;grid-template-columns:200px minmax(0,1fr);gap:4px 14px;align-items:center;border-top:1px solid var(--line);padding:9px 0}
 .opt button{width:100%}

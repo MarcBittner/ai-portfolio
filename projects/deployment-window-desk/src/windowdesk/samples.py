@@ -16,7 +16,7 @@ def sample() -> dict:
                    "environment": "Production", "database": "Tidewell_Prod", "release": RELEASE,
                    "start": "21:00", "end": "23:00"},
         **read, "signoffs": [], "trouble": "duplicates", "actions": [],
-        "times": {"restore": 35, "recheck": 10, "DBA": 20, "Dev Support": 30, "Networking": 25, "EA": 30}}
+        "times": {"restore": 35, "recheck": 10, "DBA": 20, "Dev Support": 30, "Networking": 15, "EA": 30}}
 
 
 def build(path: Path, duplicate: bool) -> None:
