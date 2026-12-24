@@ -20,7 +20,7 @@ def store(n, kind, sku, value):
     return {"type": kind, "op_id": f"op-{n}", "sku": sku, "value": value}
 
 
-CUTOFF = {"type": "cutoff", "op_id": "cut"}
+CUTOFF = {"type": "cutoff", "op_id": "cut", "box": 1}
 
 
 def outcomes(ops):
@@ -32,7 +32,7 @@ def outcomes(ops):
 def test_quote_agrees_with_the_shared_cases(case):
     assert (FREE_FROM, FEE) == (CASES["free_from"], CASES["fee"])
     state = {"catalog": {s: {"price": p} for s, p in case["prices"].items()},
-             "lines": {s: {"qty": q, "price": p} for s, (q, p) in case["lines"].items()}}
+             "lines": {s: {"qty": q, "agreed": a, "price": p} for s, (q, a, p) in case["lines"].items()}}
     assert quote(state) == {k: case[k] for k in ("goods", "fee", "total", "to_free")}
 
 
@@ -82,7 +82,7 @@ def test_more_units_at_a_price_that_is_gone_are_asked_about_fewer_are_not():
     apply(state, rise)
     assert apply(state, edit(1, "detergent", 1, 2, seen=1395)) == {"kind": "price", "now": 1595}
     assert apply(state, edit(2, "detergent", 1, 2, seen=1595))["kind"] == "applied"
-    assert state["lines"]["detergent"] == {"qty": 2, "price": 1595, "swap": False}
+    assert state["lines"]["detergent"] == {"qty": 2, "price": 1595, "agreed": 1595, "swap": False}
     state = sample()
     apply(state, rise)
     assert apply(state, edit(3, "detergent", 1, 0, seen=1395))["kind"] == "applied"
@@ -156,6 +156,81 @@ def test_last_write_wins_on_the_same_evening():
     assert result["dearer"] == [{"sku": "detergent", "agreed": 1395, "charged": 1595}]
 
 
+def test_a_price_cut_stays_when_the_price_rises_again():
+    # The page showed 9.95 after the cut and says "at most", so a later rise to 12.00 is not charged.
+    state, _ = outcomes([store(1, "price", "detergent", 995), store(2, "price", "detergent", 1200)])
+    assert quote(state)["total"] == 4430 - 1395 + 995
+
+
+def test_a_price_cut_does_not_bring_the_shipping_fee():
+    # 13.95 + 8.95 + 15.90 = 38.80 is free. With detergent at 9.95 the goods are 34.80 and shipping stays free.
+    state, _ = outcomes([edit(1, "sponges", 1, 0), store(2, "price", "detergent", 995)])
+    assert quote(state) == {"goods": 3480, "fee": 0, "total": 3480, "to_free": 0}
+    assert apply(state, edit(3, "detergent", 1, 2, seen=995))["kind"] == "applied"
+    assert quote(state)["total"] == 3480 + 995
+
+
+def test_price_and_stock_moves_alone_do_not_raise_the_total():
+    rng = random.Random(3)
+    for _ in range(400):
+        state = sample()
+        total = quote(state)["total"]
+        for n in range(12):
+            kind = rng.choice(["price", "stock"])
+            apply(state, store(n, kind, rng.choice(list(state["catalog"])), rng.randint(1, 3000)))
+            assert quote(state)["total"] <= total
+            total = quote(state)["total"]
+
+
+def test_the_same_box_is_packed_once():
+    state, kinds = outcomes([CUTOFF, {**CUTOFF, "op_id": "cut-again"}])
+    assert kinds == ["packed", "moot"]
+    assert (state["box"], len(state["receipts"])) == (2, 1)
+
+
+def test_last_write_wins_puts_a_late_change_into_the_next_box_unasked():
+    ops = [CUTOFF, edit(1, "hand", 2, 5), {"type": "cutoff", "op_id": "cut2", "box": 2}]
+    second = last_write_wins(ops)[1]
+    assert second["late"] == [{"sku": "hand", "by": "phone", "value": 5, "box": 1}]
+    assert second["total"] == 4430 + 3 * 795
+
+
+def test_last_write_wins_compares_each_box_from_the_same_start():
+    # Box 1: the laptop's removal is overwritten. In box 2 nothing happens, so there is no difference left to explain.
+    ops = [edit(1, "detergent", 1, 0, "laptop"), edit(2, "detergent", 1, 2), CUTOFF, {"type": "cutoff", "op_id": "c2", "box": 2}]
+    receipt = fold(ops)["receipts"][1]
+    second = last_write_wins(ops)[1]
+    assert second["total"] == receipt["total"] and not second["overwritten"]
+
+
+def test_an_edit_made_with_the_other_value_in_view_is_not_called_overwritten():
+    # After the conflict the customer leaves detergent out, then the laptop adds one again.
+    ops = [edit(1, "detergent", 1, 0, "laptop"), edit(2, "detergent", 1, 2), edit(3, "detergent", 0, 1, "laptop"), CUTOFF]
+    assert last_write_wins(ops)[0]["overwritten"] == [{"sku": "detergent", "was": 0, "by": "phone", "value": 2}]
+
+
+def test_a_difference_to_last_write_wins_is_explained():
+    rng = random.Random(5)
+    for _ in range(400):
+        ops, state = [], sample()
+        for n in range(30):
+            sku, box = rng.choice(list(state["catalog"])), state["box"]
+            kind = rng.choice(["edit", "edit", "edit", "price", "stock", "cutoff"])
+            if kind == "edit":
+                now = state["lines"].get(sku, {"qty": 0})["qty"]
+                op = edit(n, sku, rng.choice([now, now, rng.randint(0, 4)]), rng.randint(0, 5),
+                          seen=state["catalog"][sku]["price"], box=max(1, box - rng.randint(0, 1)))
+            elif kind == "cutoff":
+                op = {"type": "cutoff", "op_id": f"op-{n}", "box": box}
+            else:
+                op = store(n, kind, sku, rng.randint(100, 3000) if kind == "price" else rng.randint(0, 6))
+            ops.append(op)
+            apply(state, op)
+        for ours, plain in zip(state["receipts"], last_write_wins(ops), strict=True):
+            told = plain["overwritten"] or plain["late"] or plain["missing"] or plain["dearer"] or plain["fee"] > ours["fee"]
+            assert told or plain["total"] == ours["total"]
+
+
 def test_nobody_is_charged_more_than_the_page_showed_whatever_happens():
     rng = random.Random(7)
     skus = list(sample()["catalog"])
@@ -177,7 +252,8 @@ def test_nobody_is_charged_more_than_the_page_showed_whatever_happens():
 
 
 def test_the_journal_alone_rebuilds_the_box():
-    ops = [edit(1, "hand", 2, 3), edit(2, "hand", 2, 9, "laptop"), store(3, "price", "hand", 900), CUTOFF, edit(4, "hand", 3, 1, box=2)]
+    ops = [edit(1, "hand", 2, 3), edit(2, "hand", 2, 9, "laptop"), store(3, "price", "hand", 900), CUTOFF,
+           edit(4, "hand", 3, 1, box=2)]
     state = sample()
     for op in ops:
         apply(state, op)

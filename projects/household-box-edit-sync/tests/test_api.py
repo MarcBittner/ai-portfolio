@@ -91,5 +91,21 @@ def test_the_oldest_box_makes_room(client, monkeypatch):
     assert client.get(f"/api/box/{'z' * 20}").status_code == 200
 
 
+def test_many_long_boxes_make_room_too(client, monkeypatch):
+    monkeypatch.setattr(main, "MAX_OPS_IN_ALL", 3)
+    other = "b" * 20
+    client.put(f"/api/box/{other}", json={"journal": []})
+    send(client, edit("op-1", 2, 3))
+    for n in range(3):
+        assert send(client, edit(f"op-{n}", 2 + n, 3 + n), other).status_code == 200
+    assert client.get(f"/api/box/{SID}").status_code == 404
+    assert client.get(f"/api/box/{other}").json()["seq"] == 3
+
+
+def test_answers_of_the_server_are_not_kept_by_a_cache(client):
+    for path in (f"/api/box/{SID}", "/api/box/unknown"):
+        assert client.get(path).headers["cache-control"] == "private, no-store"
+
+
 def test_health(client):
     assert client.get("/health").json() == {"status": "ok"}

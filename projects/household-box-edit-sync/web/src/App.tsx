@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { MAX_QTY, quote, unitPrice, type Question } from "./core/sync";
+import { FREE_FROM, MAX_QTY, quote, unitPrice, type Question } from "./core/sync";
 import type { BoxState, DeviceId, Naive, Receipt } from "./core/types";
 import { Runtime } from "./runtime";
 
@@ -9,13 +9,14 @@ const NAME: Record<DeviceId, string> = { phone: "Phone", laptop: "Laptop" };
 function Ask({ q, id, s, rt }: { q: Question; id: DeviceId; s: BoxState; rt: Runtime }) {
   const other = NAME[id === "phone" ? "laptop" : "phone"].toLowerCase();
   const now = q.field === "qty" ? s.lines[q.sku]?.qty ?? 0 : s.lines[q.sku]?.swap ?? false;
+  const today = s.catalog[q.sku].price; // the price the button buys at, also when it moved again since the question
   const say = (v: number | boolean) => (typeof v === "boolean" ? (v ? "swap if it runs out" : "leave it out if it runs out") : v === 0 ? "none" : String(v));
   const [text, yes, no] = q.kind === "conflict"
     ? [`You chose ${say(q.mine)} here. On your ${other} it was changed to ${say(q.theirs)} in the meantime.`, `Keep ${say(q.mine)}`, `Leave it at ${say(now)}`]
     : q.kind === "price"
-      ? [`This went from ${usd(q.was)} to ${usd(q.now!)} before your change arrived. All ${q.mine} would cost ${usd(q.now!)} each.`, `Take ${q.mine} at ${usd(q.now!)}`, `Leave it at ${say(now)}`]
-      : [`Box ${s.box - 1} had already left when this change arrived. You wanted ${say(q.mine)}.`, `Change box ${s.box} instead`, "Drop the change"];
-  return <div className="ask" role="group" aria-label={`Question about ${s.catalog[q.sku].name}`}><p><b>{s.catalog[q.sku].name}.</b> {text}</p>
+      ? [`This went from ${usd(q.was)} to ${usd(today)} before your change arrived. All ${q.mine} would cost ${usd(today)} each.`, `Take ${q.mine} at ${usd(today)}`, `Leave it at ${say(now)}`]
+      : [`Box ${q.box} had already left when this change arrived. You wanted ${say(q.mine)}.`, `Change box ${s.box} instead`, "Drop the change"];
+  return <div className="ask" id={`ask-${id}`} role="group" aria-label={`Question about ${s.catalog[q.sku].name}`}><p><b>{s.catalog[q.sku].name}.</b> {text}</p>
     <button className="primary" onClick={() => rt.answer(id, q.op_id, true)}>{yes}</button><button onClick={() => rt.answer(id, q.op_id, false)}>{no}</button></div>;
 }
 
@@ -24,7 +25,7 @@ function Pane({ id, rt }: { id: DeviceId; rt: Runtime }) {
   if (!s) return <section className="device"><h2>{NAME[id]}</h2><p className="soft">Loading the box.</p></section>;
   const q = quote(s), pending = new Set(d.queue.map((o) => o.sku));
   const rest = Object.entries(s.catalog).filter(([sku]) => !s.lines[sku]);
-  const status = !online ? (waiting ? `No signal. ${waiting} ${waiting === 1 ? "change waits" : "changes wait"} on this device.` : "No signal. You can still edit.") : rt.trouble[id] || (waiting ? "Saving." : d.questions.length ? "One change needs your answer." : "All changes saved.");
+  const status = !online ? (waiting ? `No signal. ${waiting} ${waiting === 1 ? "change waits" : "changes wait"} on this device.` : "No signal. You can still edit.") : rt.trouble[id] || (waiting ? "Saving." : d.questions.length ? (d.questions.length === 1 ? "One change needs your answer." : `${d.questions.length} changes need your answer.`) : "All changes saved.");
   return <section className={`device ${online ? "" : "off"}`} aria-label={NAME[id]}>
     <header><h2>{NAME[id]}</h2><button aria-pressed={!online} onClick={() => rt.signal(id, !online)}>{online ? "Cut the signal" : "Give it signal"}</button></header>
     <p className="status" role="status">{status}</p>
@@ -40,7 +41,7 @@ function Pane({ id, rt }: { id: DeviceId; rt: Runtime }) {
             <button aria-label={`One more ${p.name}`} disabled={l.qty >= MAX_QTY} onClick={() => set(l.qty + 1)}>+</button></span></div>
         {p.price > l.price && <p className="hint">Costs {usd(p.price)} now. This box keeps {usd(l.price)}, unless you add more.</p>}
         {before !== undefined && before < l.price && p.price >= l.price && <p className="hint">Was {usd(before)} in box {s.box - 1}. A new box starts at today's price.</p>}
-        {p.price < l.price && <p className="hint good">Down from {usd(l.price)}. You pay the lower price.</p>}
+        {p.price <= l.price && l.price < l.agreed && <p className="hint good">Down from {usd(l.agreed)}. You pay the lower price.</p>}
         {short > 0 && <p className="hint">{p.stock === 0 ? "Sold out." : `Only ${p.stock} left.`} {l.swap && other && other.stock > 0 ? `${other.name} goes instead, for ${usd(Math.min(unitPrice(s, sku), other.price))}.` : "What is missing is not charged."}</p>}
         {other && <label className="swap"><input type="checkbox" checked={l.swap} onChange={(e) => rt.edit(id, sku, "swap", e.target.checked)} />If it runs out, send {other.name.split(", ")[1] ?? other.name} instead</label>}
       </li>;
@@ -49,6 +50,7 @@ function Pane({ id, rt }: { id: DeviceId; rt: Runtime }) {
     {rest.length > 0 && <Add options={rest.map(([sku, p]) => [sku, `${p.name}, ${usd(p.price)}`])} onAdd={(sku) => rt.edit(id, sku, "qty", 1)} />}
     <dl><div><dt>Items</dt><dd>{usd(q.goods)}</dd></div><div><dt>Shipping</dt><dd>{q.goods === 0 ? "none" : q.fee ? usd(q.fee) : "free"}</dd></div>
       <div className="total"><dt>{waiting ? "At most, once saved" : online ? "You pay at most" : "Last known total"}</dt><dd>{usd(q.total)}</dd></div></dl>
+    {q.goods > 0 && q.goods < FREE_FROM && !q.fee && <p className="hint good">Shipping stays free, although the price cut took the items below {usd(FREE_FROM)}.</p>}
     {q.goods > 0 && q.toFree > 0 && <p className="hint">Add {usd(q.toFree)} more for free shipping.</p>}
   </section>;
 }
@@ -62,10 +64,10 @@ function Add({ options, onAdd }: { options: [string, string][]; onAdd: (sku: str
 function Cell({ label, value, money, onSave }: { label: string; value: number; money?: boolean; onSave: (v: number) => void }) {
   const text = money ? (value / 100).toFixed(2) : String(value);
   const [draft, setDraft] = useState<string | null>(null);
-  const parsed = draft === null || draft.trim() === "" ? NaN : Math.round(Number(draft) * (money ? 100 : 1));
-  const bad = draft !== null && !(parsed >= (money ? 1 : 0) && parsed <= (money ? 100_000 : 9_999));
-  const save = () => { if (draft !== null && !bad && parsed !== value) onSave(parsed); setDraft(null); };
-  return <input aria-label={label} aria-invalid={bad} title={bad ? (money ? "From 0.01 to 1000.00" : "From 0 to 9999") : undefined} inputMode="decimal" value={draft ?? text} onChange={(e) => setDraft(e.target.value.slice(0, 10))} onBlur={save} onKeyDown={(e) => { if (e.key === "Enter") save(); if (e.key === "Escape") setDraft(null); }} />;
+  const parsed = draft === null || draft.trim() === "" ? NaN : money ? Math.round(Number(draft) * 100) : Number(draft);
+  const bad = draft !== null && !(Number.isInteger(parsed) && parsed >= (money ? 1 : 0) && parsed <= (money ? 100_000 : 9_999));
+  const save = () => { if (bad && draft!.trim() !== "") return; if (draft !== null && !bad && parsed !== value) onSave(parsed); setDraft(null); };
+  return <><input aria-label={label} aria-invalid={bad} inputMode="decimal" value={draft ?? text} onChange={(e) => setDraft(e.target.value.slice(0, 10))} onBlur={save} onKeyDown={(e) => { if (e.key === "Enter") save(); if (e.key === "Escape") setDraft(null); }} />{bad && draft!.trim() !== "" && <span className="wrong" role="alert">Not saved. {money ? "0.01 to 1000" : "Whole number, 0 to 9999"}</span>}</>;
 }
 
 function Bill({ r, naive, rt }: { r: Receipt; naive?: Naive; rt: Runtime }) {
@@ -73,21 +75,21 @@ function Bill({ r, naive, rt }: { r: Receipt; naive?: Naive; rt: Runtime }) {
   const faults = naive ? [
     ...naive.overwritten.map((o) => `${n(o.sku)}: the ${o.was === 0 ? "removal" : `change to ${o.was}`} was overwritten with ${o.value} from the ${o.by}. Nobody was asked.`),
     ...naive.dearer.map((o) => `${n(o.sku)}: charged at ${usd(o.charged)}, the customer had seen ${usd(o.agreed)}.`),
-    ...naive.missing.map((o) => `${n(o.sku)}: ${o.units} missing from the box without a word.`)] : [];
+    ...naive.missing.map((o) => `${n(o.sku)}: ${o.units} missing from the box without a word.`),
+    ...naive.late.map((o) => `${n(o.sku)}: the change to ${o.value === 0 ? "none" : o.value} on the ${o.by} was meant for box ${o.box}. It changed this box, and nobody was asked.`),
+    ...(naive.fee > r.fee ? [`Shipping: ${usd(naive.fee)} charged, because the fee is worked out from what was sent.`] : [])] : [];
   return <section className="bill" id="bill"><h2>Box {r.box} is packed</h2><div className="two">
     <div><h3>Charged {usd(r.total)}</h3><p className="good">{r.total === r.shown ? "Exactly the total the server held at the cutoff." : r.total === 0 ? `Nothing could be sent, so nothing is charged. The total before was ${usd(r.shown)}.` : `Less than the ${usd(r.shown)} before the cutoff, because something could not be sent.`}</p>
-      <div className="scroll"><table><thead><tr><th>Item</th><th>Ordered</th><th>Sent</th><th>Each</th></tr></thead><tbody>
-        {r.lines.flatMap((l) => [<tr key={l.sku}><td>{n(l.sku)}</td><td>{l.ordered}</td><td>{l.sent}</td><td>{usd(l.unit)}</td></tr>,
-          ...(l.swap ? [<tr key={`${l.sku}-swap`}><td>Instead: {n(l.swap.sku)}</td><td /><td>{l.swap.sent}</td><td>{usd(l.swap.unit)}</td></tr>] : [])])}
-        <tr><td>Shipping</td><td /><td /><td>{r.fee ? usd(r.fee) : "free"}</td></tr></tbody></table></div></div>
-    {naive && <div className="naive"><h3>The same evening with "last write wins": {usd(naive.total)}</h3><p>The same operations, computed with the usual shortcut: the last save replaces the line, today's price is charged, shortages are dropped.</p>
-      {faults.length ? <ul>{faults.map((f) => <li key={f}>{f}</li>)}</ul> : <p>No difference this time. Try it with an offline edit, a price rise or a sold-out item.</p>}</div>}
+      <div className="scroll"><table><thead><tr><th>Item</th><th>Ordered</th><th>Sent</th><th>Each</th><th>Cost</th></tr></thead><tbody>
+        {r.lines.flatMap((l) => [<tr key={l.sku}><td>{n(l.sku)}</td><td>{l.ordered}</td><td>{l.sent}</td><td>{usd(l.unit)}</td><td>{usd(l.sent * l.unit)}</td></tr>,
+          ...(l.swap ? [<tr key={`${l.sku}-swap`}><td>Instead: {n(l.swap.sku)}</td><td /><td>{l.swap.sent}</td><td>{usd(l.swap.unit)}</td><td>{usd(l.swap.sent * l.swap.unit)}</td></tr>] : [])])}
+        <tr><td>Shipping</td><td /><td /><td /><td>{r.fee ? usd(r.fee) : r.total ? "free" : "none"}</td></tr></tbody></table></div></div>
+    {naive && <div className="naive"><h3>With a plain "last write wins" save: {usd(naive.total)}</h3><p>The same changes to this box, computed with the common shortcut. The last save replaces the line, today's price is charged, and what is out of stock is left out. {naive.total < r.total ? "The amount is lower because the contents differ." : ""}</p>
+      {faults.length ? <ul>{faults.map((f, i) => <li key={i}>{f}</li>)}</ul> : <p>No difference this time. Try it with an offline edit, a price rise or a sold-out item.</p>}</div>}
   </div></section>;
 }
 
 const STEPS = ["Phone loses signal, both devices edit", "Phone is back, first reply gets lost", "Price goes up, lemon soap sells out", "Cutoff: pack and charge"];
-const AFTER = ["The two devices show different boxes. The phone's changes wait on the phone.", "The sponges went through. The detergent was changed on both, so the phone asks. Press an answer there.",
-  "Both devices say what changed. The total does not go up.", "Compare the charge with what a simple save would have done."];
 
 export function App() {
   const [, draw] = useState(0);
@@ -96,28 +98,36 @@ export function App() {
   const rt = ref.current;
   useEffect(() => rt.begin(), [rt]);
   const state = rt.latest?.state, asks = rt.devices.phone.questions.length + rt.devices.laptop.questions.length;
-  const receipt = state?.receipts.at(-1), done = rt.step >= STEPS.length;
+  const receipt = state?.receipts.at(-1);
+  const totals = (["phone", "laptop"] as const).map((id) => rt.state(id)).map((s) => (s ? usd(quote(s).total) : ""));
   const settling = (["phone", "laptop"] as const).some((id) => rt.online[id] && rt.waiting(id) > 0);
   useEffect(() => { if (rt.step === STEPS.length && receipt) document.getElementById("bill")?.scrollIntoView({ behavior: "smooth", block: "nearest" }); }, [receipt?.box, rt.step]);
 
   return <main>
-    <header className="page"><div><p className="app">Household box edit sync</p><h1>The box they agreed to is the box they pay for</h1>
-      <p>A working "next box" page for a recurring order of household refills, open on two devices of one customer. Bad signal, a lost reply, a price rise and the packing cutoff all happen here, and no change gets lost without a word.</p></div>
-      <button onClick={() => rt.reset()}>Reset sample data</button></header>
+    <header className="page"><div><p className="app">Household box edit sync</p><h1>Two devices change one recurring box, and the bill still matches the page</h1>
+      <p>For the team behind a shop that sends household refills on repeat. This is its "next box" page, open on one customer's phone and laptop. Press step 1 to see how it copes with bad signal, a lost reply, a price rise and the packing cutoff.</p></div>
+      <button onClick={() => void rt.reset()}>Reset sample data</button></header>
     {rt.problem && <p className="problem" role="alert">{rt.problem}</p>}
-    <section className="evening"><h2>Play one evening</h2><ol>{STEPS.map((s, i) => <li key={s} className={i < rt.step ? "past" : ""}><button className={i === rt.step ? "primary" : ""} disabled={!rt.ready || i !== rt.step || (i > 1 && asks > 0) || settling} onClick={() => rt.play(i)}><i>{i + 1}</i>{s}</button></li>)}</ol>
-      <p role="status">{rt.step === 0 ? "Press the first step, or edit the box on either device yourself." : done && !asks ? <>{AFTER[3]} <a href="#bill">Go to the bill</a></> : AFTER[rt.step - 1]}{rt.step === 2 && !asks && !settling && " Answered. The devices agree again."}</p></section>
+    <section className="evening"><h2>Play one evening</h2><ol>{STEPS.map((s, i) => <li key={s} className={i < rt.step ? "past" : ""}><button className={i === rt.step ? "primary" : ""} disabled={!rt.ready || i !== rt.step || (i > 1 && asks > 0) || settling} onClick={() => void rt.play(i)}><i>{i + 1}</i>{s}</button></li>)}</ol>
+      <p role="status">{rt.step === 0 ? "Press step 1, which starts from the sample box. Or change the box on either device yourself."
+        : asks > 0 ? <>A change collided, so the page asks. <a href={rt.devices.phone.questions.length ? "#ask-phone" : "#ask-laptop"}>Go to the question</a></>
+        : settling ? "Sending the changes."
+        : rt.step === 1 ? (rt.online.phone ? "The phone has its signal back." : "The two devices now show different boxes. The phone's changes wait on the phone.")
+        : rt.step === 2 ? "No question is open. The devices agree again."
+        : rt.step === 3 ? "The devices say what changed. A price rise or a sell-out does not raise the total."
+        : <>Compare the charge with what a plain save would have done. <a href="#bill">Go to the bill</a>. To play it again, press Reset sample data.</>}</p>
+      {rt.step > 0 && totals[0] && <p className="totals">Box {state?.box} now: phone <b>{totals[0]}</b>, laptop <b>{totals[1]}</b></p>}</section>
     <div className="work"><Pane id="phone" rt={rt} /><Pane id="laptop" rt={rt} />
       <aside><section><h2>The store</h2>{state && <div className="scroll"><table className="store"><thead><tr><th>Item</th><th>Price $</th><th>Stock</th></tr></thead><tbody>{Object.entries(state.catalog).map(([sku, p]) => <tr key={sku}><td>{p.name}</td>
         <td><Cell money label={`Price of ${p.name}`} value={p.price} onSave={(v) => void rt.store("price", sku, v)} /></td><td><Cell label={`Stock of ${p.name}`} value={p.stock} onSave={(v) => void rt.store("stock", sku, v)} /></td></tr>)}</tbody></table></div>}
-        <p className="row"><button disabled={!rt.ready} onClick={() => void rt.store("cutoff")}>Pack the box now</button><button disabled={!rt.ready} aria-pressed={rt.loseReply.phone} onClick={() => rt.dropReply("phone")}>Lose the phone's next reply</button><button disabled={!rt.ready} onClick={() => void rt.forget()}>Restart the server</button></p></section>
-        <section><h2>What happened</h2>{rt.log.length ? <ol className="log">{rt.log.map((e) => <li key={e.id} className={e.tone ?? ""}><b>{e.who === "store" ? "Store" : e.who === "server" ? "Server" : NAME[e.who]}</b> {e.text}</li>)}</ol> : <p className="soft">Every change that reaches the server is listed here, with its answer.</p>}</section></aside></div>
+        <p className="row"><button disabled={!rt.ready || rt.packing} onClick={() => void rt.pack()}>Pack the box now</button><button disabled={!rt.ready} aria-pressed={rt.loseReply.phone} onClick={() => rt.dropReply("phone")}>Lose the phone's next reply</button><button disabled={!rt.ready} onClick={() => void rt.forget()}>Make the server forget the box</button></p></section>
+        <section><h2>What happened</h2>{rt.log.length ? <ol className="log">{rt.log.map((e) => <li key={e.id} className={e.tone ?? ""}><b>{e.who === "store" ? "Store" : e.who === "server" ? "Server" : NAME[e.who]}</b> {e.text}</li>)}</ol> : <p className="soft">Changes the server answers are listed here, the last 40 of them.</p>}</section></aside></div>
     {receipt && <Bill r={receipt} naive={rt.latest!.last_write_wins.find((x) => x.box === receipt.box)} rt={rt} />}
     <section className="rules"><h2>The rules behind it</h2><ul>
       <li>An edit carries the value it was made on. If the line has another value by then, the customer decides.</li>
       <li>An edit keeps its id until it is answered. Sent twice, it counts once.</li>
-      <li>A price rise after the customer agreed is not charged in this box. A price cut is passed on.</li>
-      <li>Free shipping depends on what was ordered, not on what the warehouse still had.</li></ul>
+      <li>A price rise is not charged in this box, unless the customer adds more of that item. A price cut is passed on.</li>
+      <li>Free shipping depends on what was ordered at the agreed prices. A shortage or a price cut does not bring the fee back.</li></ul>
       <p className="soft">Free shipping from $35.00, otherwise $4.99. The shop, its items, prices and stock are invented. No payment is made.</p></section>
   </main>;
 }

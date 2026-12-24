@@ -3,7 +3,7 @@ import shared from "../../../contract/cases.json";
 import { answered, adopt, change, answerQuestion, next, quote, shown, start, type Device } from "./sync";
 import type { Answer, BoxState, Edit, View } from "./types";
 
-const state = (lines: BoxState["lines"] = { a: { qty: 1, price: 1000, swap: false }, b: { qty: 2, price: 500, swap: true } }): BoxState => ({
+const state = (lines: BoxState["lines"] = { a: { qty: 1, price: 1000, agreed: 1000, swap: false }, b: { qty: 2, price: 500, agreed: 500, swap: true } }): BoxState => ({
   box: 1, receipts: [], lines, catalog: { a: { name: "A", price: 1000, stock: 9, swap: null }, b: { name: "B", price: 500, stock: 9, swap: "a" } },
 });
 const view = (seq: number, s = state(), epoch = "e1"): View => ({ epoch, seq, state: s, journal: [], answers: [], last_write_wins: [] });
@@ -15,7 +15,7 @@ const qty = (d: Device, sku: string) => shown(d)?.lines[sku]?.qty ?? 0;
 describe("totals agree with the server, by the shared hand-worked cases", () => {
   for (const c of shared.quotes) it(c.name, () => {
     const s = {
-      ...state(Object.fromEntries(Object.entries(c.lines).map(([k, v]) => [k, { qty: (v as number[])[0], price: (v as number[])[1], swap: false }]))),
+      ...state(Object.fromEntries(Object.entries(c.lines).map(([k, v]) => [k, { qty: (v as number[])[0], agreed: (v as number[])[1], price: (v as number[])[2], swap: false }]))),
       catalog: Object.fromEntries(Object.entries(c.prices).map(([k, price]) => [k, { name: k, price: price as number, stock: 1, swap: null }])),
     };
     expect(quote(s)).toEqual({ goods: c.goods, fee: c.fee, total: c.total, toFree: c.to_free });
@@ -54,7 +54,7 @@ describe("answers", () => {
   it("a conflict shows the other device's value and asks, and drops edits built on the lost one", () => {
     let d = next(change(fresh(), "a", "qty", 2, id())).device;
     d = change(change(d, "a", "qty", 3, id()), "b", "qty", 1, id());
-    const theirs = state({ b: { qty: 2, price: 500, swap: true } });
+    const theirs = state({ b: { qty: 2, price: 500, agreed: 500, swap: true } });
     d = send(d, { kind: "conflict", theirs: 0 }, view(1, theirs));
     expect(qty(d, "a")).toBe(0);
     expect(qty(d, "b")).toBe(1);
@@ -75,8 +75,13 @@ describe("answers", () => {
     let d = change(fresh(), "a", "qty", 2, id());
     const first = d.queue[0].op_id;
     d = send(d, { kind: "late" }, view(1, { ...state(), box: 2 }));
-    expect(d.questions[0].kind).toBe("late");
+    expect(d.questions[0]).toMatchObject({ kind: "late", box: 1 });
     expect(answerQuestion(d, first, true, id()).queue[0]).toMatchObject({ box: 2, base: 1, value: 2 });
+  });
+  it("a late question still names the box it missed after one more box has left", () => {
+    let d = change(fresh(), "a", "qty", 2, id());
+    d = send(d, { kind: "late" }, view(2, { ...state(), box: 3 }));
+    expect(d.questions[0].box).toBe(1);
   });
   it("a second edit that was already waiting for the packed box asks as one question", () => {
     let d = next(change(fresh(), "a", "qty", 2, id())).device;
@@ -87,7 +92,7 @@ describe("answers", () => {
   });
   it("touching the line again answers its question", () => {
     let d = change(fresh(), "a", "qty", 2, id());
-    d = send(d, { kind: "conflict", theirs: 5 }, view(1, state({ a: { qty: 5, price: 1000, swap: false } })));
+    d = send(d, { kind: "conflict", theirs: 5 }, view(1, state({ a: { qty: 5, price: 1000, agreed: 1000, swap: false } })));
     d = change(d, "a", "qty", 4, id());
     expect(d.questions).toEqual([]);
     expect(d.queue[0]).toMatchObject({ base: 5, value: 4 });
@@ -113,7 +118,7 @@ function server() {
     const a: Answer = now !== op.value && now !== op.base ? { kind: "conflict", theirs: now } : { kind: "applied" };
     if (a.kind === "applied" && now !== op.value) {
       writes.push(op.op_id);
-      if (op.value === 0) delete s.lines[op.sku]; else s.lines[op.sku] = { qty: op.value as number, price: 1000, swap: false };
+      if (op.value === 0) delete s.lines[op.sku]; else s.lines[op.sku] = { qty: op.value as number, price: 1000, agreed: 1000, swap: false };
     }
     seen.set(op.op_id, a); seq++;
     return a;

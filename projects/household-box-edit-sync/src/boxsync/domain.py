@@ -15,7 +15,8 @@ def sample() -> dict:
         return {"name": name, "price": price, "stock": stock, "swap": swap}
 
     def line(qty: int, price: int, swap: bool = False) -> dict:
-        return {"qty": qty, "price": price, "swap": swap}
+        # price is what is charged and only falls. agreed is the highest price the customer said yes to in this box.
+        return {"qty": qty, "price": price, "agreed": price, "swap": swap}
 
     return {
         "box": 1,
@@ -34,19 +35,16 @@ def sample() -> dict:
     }
 
 
-def unit_price(state: dict, sku: str) -> int:
-    """A price rise after the customer agreed is ours to carry in this box. A price cut is passed on."""
-    return min(state["lines"][sku]["price"], state["catalog"][sku]["price"])
-
-
 def shipping(goods: int) -> int:
     return 0 if goods == 0 or goods >= FREE_FROM else FEE
 
 
 def quote(state: dict) -> dict:
-    goods = sum(line["qty"] * unit_price(state, sku) for sku, line in state["lines"].items())
-    fee = shipping(goods)
-    return {"goods": goods, "fee": fee, "total": goods + fee, "to_free": max(0, FREE_FROM - goods)}
+    """Free shipping counts with the agreed prices, so that a price cut of ours never brings the fee back."""
+    lines = state["lines"].values()
+    goods, agreed = (sum(line["qty"] * line[k] for line in lines) for k in ("price", "agreed"))
+    fee = shipping(agreed)
+    return {"goods": goods, "fee": fee, "total": goods + fee, "to_free": max(0, FREE_FROM - agreed)}
 
 
 def apply(state: dict, op: dict) -> dict:
@@ -59,9 +57,12 @@ def apply(state: dict, op: dict) -> dict:
     if op["type"] == "edit":
         answer = _edit(state, op)
     elif op["type"] == "cutoff":
-        answer = _pack(state)
+        answer = _pack(state) if op["box"] == state["box"] else {"kind": "moot"}
     else:
         state["catalog"][op["sku"]][op["type"]] = op["value"]
+        if op["type"] == "price" and op["sku"] in state["lines"]:  # a cut is passed on, a rise is ours to carry
+            line = state["lines"][op["sku"]]
+            line["price"] = min(line["price"], op["value"])
         answer = {"kind": "applied"}
     state["answers"][op["op_id"]] = {"op": op, "answer": answer}
     return answer
@@ -93,7 +94,8 @@ def _edit(state: dict, op: dict) -> dict:
     if wanted > now:
         if op["price_seen"] < price:
             return {"kind": "price", "now": price}
-        lines[sku] = {"qty": wanted, "price": price, "swap": bool(line and line["swap"])}
+        lines[sku] = {"qty": wanted, "price": price, "agreed": max(price, line["agreed"] if line else 0),
+                      "swap": bool(line and line["swap"])}
     else:
         line["qty"] = wanted
     return {"kind": "applied"}
@@ -105,7 +107,7 @@ def _pack(state: dict) -> dict:
     for sku, line in state["lines"].items():
         sent = min(line["qty"], catalog[sku]["stock"])
         catalog[sku]["stock"] -= sent
-        out.append({"sku": sku, "ordered": line["qty"], "sent": sent, "unit": unit_price(state, sku),
+        out.append({"sku": sku, "ordered": line["qty"], "sent": sent, "unit": line["price"],
                     "missing": line["qty"] - sent, "swap": None})
     for entry in out:  # after all direct orders, so that a swap never takes a unit somebody asked for by name
         other = catalog[entry["sku"]]["swap"]
@@ -121,8 +123,8 @@ def _pack(state: dict) -> dict:
     state["receipts"].append(receipt)
     state["box"] += 1
     for sku, line in state["lines"].items():
-        line["price"] = catalog[sku]["price"]
-    return {"kind": "packed", "receipt": copy.deepcopy(receipt)}
+        line["price"] = line["agreed"] = catalog[sku]["price"]
+    return {"kind": "packed", "receipt": receipt}
 
 
 def fold(journal: list[dict]) -> dict:
@@ -133,39 +135,43 @@ def fold(journal: list[dict]) -> dict:
 
 
 def last_write_wins(journal: list[dict]) -> list[dict]:
-    """The same operations under the common shortcut: every save overwrites, today's price, fee on what was sent."""
-    state, results, seen = sample(), [], set()
-    catalog, lines = state["catalog"], state["lines"]
+    """The same operations under the common shortcut: every save overwrites, today's price, fee on what was sent.
+
+    Each box starts from the box the real rules left behind, so a difference belongs to that box alone.
+    """
+    real, results = sample(), []
+    catalog, lines = real["catalog"], copy.deepcopy(real["lines"])
     overwritten: list[dict] = []
+    late: list[dict] = []
     for op in journal:
-        if op["op_id"] in seen or op.get("answers"):  # nobody was asked, so there is no answer to replay
-            continue
-        seen.add(op["op_id"])
-        if op["type"] in ("price", "stock"):
-            catalog[op["sku"]][op["type"]] = op["value"]
-        elif op["type"] == "edit" and op["field"] == "qty":
-            sku, now = op["sku"], lines.get(op["sku"], {"qty": 0})["qty"]
-            if op["box"] != state["box"]:
-                continue
-            if now not in (op["base"], op["value"]):
-                overwritten.append({"sku": sku, "was": now, "by": op["device"], "value": op["value"]})
-            if op["value"] == 0:
-                lines.pop(sku, None)
-            else:
-                agreed = op["price_seen"] if op["value"] > now or sku not in lines else lines[sku]["price"]
-                lines[sku] = {"qty": op["value"], "price": agreed, "swap": False}
-        elif op["type"] == "cutoff":
-            sent = {sku: min(line["qty"], catalog[sku]["stock"]) for sku, line in lines.items()}
-            goods = sum(n * catalog[sku]["price"] for sku, n in sent.items())
+        sku = op.get("sku")
+        if op["type"] == "cutoff" and op["box"] == real["box"]:
+            sent = {s: min(line["qty"], catalog[s]["stock"]) for s, line in lines.items()}
+            goods = sum(n * catalog[s]["price"] for s, n in sent.items())
             results.append({
-                "box": state["box"], "total": goods + shipping(goods), "overwritten": overwritten,
+                "box": real["box"], "fee": shipping(goods), "total": goods + shipping(goods),
+                "overwritten": overwritten, "late": late,
                 "missing": [{"sku": s, "units": line["qty"] - sent[s]} for s, line in lines.items() if line["qty"] > sent[s]],
                 "dearer": [{"sku": s, "agreed": line["price"], "charged": catalog[s]["price"]}
                            for s, line in lines.items() if sent[s] and catalog[s]["price"] > line["price"]],
             })
-            overwritten = []
-            state["box"] += 1
-            for sku, n in sent.items():
-                catalog[sku]["stock"] -= n
-                lines[sku]["price"] = catalog[sku]["price"]
+            overwritten, late = [], []
+            apply(real, op)
+            lines = copy.deepcopy(real["lines"])
+            continue
+        answer = apply(real, op)
+        if op["type"] == "price" and sku in lines:
+            lines[sku]["price"] = min(lines[sku]["price"], op["value"])
+        elif op["type"] == "edit" and op["field"] == "qty":
+            now, value = lines[sku]["qty"] if sku in lines else 0, op["value"]
+            if now == value:
+                continue
+            if answer["kind"] == "conflict":
+                overwritten.append({"sku": sku, "was": now, "by": op["device"], "value": value})
+            elif answer["kind"] == "late":
+                late.append({"sku": sku, "by": op["device"], "value": value, "box": op["box"]})
+            if value == 0:
+                del lines[sku]
+            else:
+                lines[sku] = {"qty": value, "price": op["price_seen"] if value > now else lines[sku]["price"]}
     return results

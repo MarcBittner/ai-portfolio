@@ -17,6 +17,7 @@ from . import domain
 
 DIST = Path(os.environ.get("WEB_DIST") or Path(__file__).resolve().parents[2] / "web" / "dist")
 MAX_BOXES, MAX_OPS, MAX_BODY = 500, 400, 200_000
+MAX_OPS_IN_ALL = 20_000  # keeps a full server inside the 128 MB of oracle.conf
 SKUS = tuple(domain.sample()["catalog"])
 
 Sku = Literal[SKUS]
@@ -62,6 +63,7 @@ class Stock(Op):
 
 class Cutoff(Op):
     type: Literal["cutoff"]
+    box: Annotated[int, Field(ge=1, le=10_000)]
 
 
 AnyOp = TypeAdapter(Annotated[Edit | Price | Stock | Cutoff, Field(discriminator="type")])
@@ -121,6 +123,12 @@ async def body(request: Request) -> object:
         raise HTTPException(422, "The request is not valid JSON.") from None
 
 
+def make_room() -> None:
+    """Drops the boxes unused for longest. Their pages bring the journal back with the next request."""
+    while len(boxes) > MAX_BOXES or (len(boxes) > 1 and sum(len(b.journal) for b in boxes.values()) > MAX_OPS_IN_ALL):
+        boxes.popitem(last=False)
+
+
 def find(sid: str) -> Box:
     box = boxes.get(sid)
     if not box:
@@ -149,8 +157,7 @@ async def bring(sid: str, request: Request) -> dict:
     with lock:
         if sid not in boxes:
             boxes[sid] = Box([op.model_dump() for op in journal])
-            while len(boxes) > MAX_BOXES:
-                boxes.popitem(last=False)
+            make_room()
         return find(sid).view()
 
 
@@ -160,6 +167,7 @@ async def operate(sid: str, request: Request) -> dict:
     with lock:
         box = find(sid)
         outcome = box.add(op)
+        make_room()
         return {"outcome": outcome, "view": box.view()}
 
 
@@ -175,7 +183,8 @@ async def headers(request: Request, call_next):
     response = await call_next(request)
     path = request.url.path
     hashed = path.startswith("/assets/") and response.status_code == 200
-    response.headers["Cache-Control"] = "public, max-age=31536000, immutable" if hashed else "no-store" if path.startswith("/api/") else "no-cache"
+    response.headers["Cache-Control"] = ("public, max-age=31536000, immutable" if hashed
+                                         else "private, no-store" if path.startswith("/api/") else "no-cache")
     response.headers["X-Content-Type-Options"] = "nosniff"
     return response
 
