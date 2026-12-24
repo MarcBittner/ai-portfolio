@@ -1,0 +1,11 @@
+@import 'tailwindcss';
+
+@layer base {
+  body { @apply bg-stone-50 text-stone-900 antialiased; }
+  button { @apply cursor-pointer disabled:cursor-not-allowed disabled:opacity-50; }
+  :focus-visible { @apply outline-2 outline-offset-2 outline-sky-700; }
+  input, select, textarea { max-width: 100%; }
+}
+@utility panel { @apply rounded-xl border border-stone-200 bg-white p-4 sm:p-6; }
+@utility primary { @apply rounded-lg bg-stone-900 px-4 py-2.5 text-sm font-semibold text-white hover:bg-stone-700; }
+@utility secondary { @apply rounded-lg border border-stone-300 bg-white px-4 py-2.5 text-sm font-semibold hover:bg-stone-100; }

@@ -1,0 +1,127 @@
+generator client {
+  provider            = "prisma-client"
+  output              = "../src/generated"
+  moduleFormat        = "esm"
+  importFileExtension = "js"
+  compilerBuild       = "small"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+/// One visitor of the page. Nothing about the person is kept.
+model Browser {
+  id       String   @id @db.Uuid
+  lastSeen DateTime @map("last_seen") @db.Timestamptz(3)
+  runs     Run[]
+
+  @@index([lastSeen])
+  @@map("browsers")
+}
+
+/// One run of the flow. Every other row belongs to a run, and a run to at most one browser.
+model Run {
+  id        String     @id @db.Uuid
+  browserId String?    @map("browser_id") @db.Uuid
+  caseId    String     @map("case_id")
+  guards    Json
+  answers   Json       @default("[]")
+  createdAt DateTime   @default(now()) @map("created_at") @db.Timestamptz(3)
+  browser   Browser?   @relation(fields: [browserId], references: [id], onDelete: Cascade)
+  gifts     Gift[]
+  jobs      Job[]
+  entries   Entry[]
+  messages  Message[]
+  questions Question[]
+
+  @@index([browserId])
+  @@index([createdAt])
+  @@map("runs")
+}
+
+model Gift {
+  runId         String  @map("run_id") @db.Uuid
+  id            String
+  formKey       String? @map("form_key")
+  cents         Int
+  student       String
+  bornOn        String  @map("born_on")
+  timeZone      String  @map("time_zone")
+  finishedOn    String? @map("finished_on")
+  accountStatus String? @map("account_status")
+  run           Run     @relation(fields: [runId], references: [id], onDelete: Cascade)
+
+  @@id([runId, id])
+  @@unique([runId, formKey])
+  @@map("gifts")
+}
+
+/// One request to a company. `version` refuses the write of a worker whose turn is over.
+model Job {
+  seq          Int       @id @default(autoincrement())
+  runId        String    @map("run_id") @db.Uuid
+  giftId       String    @map("gift_id")
+  kind         String
+  state        String    @default("todo")
+  reference    String
+  formKey      String?   @map("form_key")
+  detail       String?
+  theirId      String?   @map("their_id")
+  dueAt        DateTime? @map("due_at") @db.Timestamptz(3)
+  leaseUntil   DateTime? @map("lease_until") @db.Timestamptz(3)
+  leaseBy      String?   @map("lease_by")
+  version      Int       @default(0)
+  failures     Int       @default(0)
+  silentChecks Int       @default(0) @map("silent_checks")
+  run          Run       @relation(fields: [runId], references: [id], onDelete: Cascade)
+
+  @@unique([runId, formKey])
+  @@index([runId, reference])
+  @@map("jobs")
+}
+
+/// Two lines for each movement of money. A trigger refuses every update.
+model Entry {
+  seq       Int      @id @default(autoincrement())
+  runId     String   @map("run_id") @db.Uuid
+  movement  String
+  account   String
+  cents     Int
+  reference String
+  reverses  String?
+  memo      String
+  at        DateTime @db.Timestamptz(3)
+  run       Run      @relation(fields: [runId], references: [id], onDelete: Cascade)
+
+  @@index([runId])
+  @@map("entries")
+}
+
+/// The id of every message that was used.
+model Message {
+  runId   String   @map("run_id") @db.Uuid
+  eventId String   @map("event_id")
+  type    String
+  at      DateTime @db.Timestamptz(3)
+  run     Run      @relation(fields: [runId], references: [id], onDelete: Cascade)
+
+  @@id([runId, eventId])
+  @@map("messages")
+}
+
+model Question {
+  runId   String   @map("run_id") @db.Uuid
+  key     String
+  jobSeq  Int      @map("job_seq")
+  who     String
+  title   String
+  facts   Json
+  actions Json
+  answer  String?
+  at      DateTime @db.Timestamptz(3)
+  run     Run      @relation(fields: [runId], references: [id], onDelete: Cascade)
+
+  @@id([runId, key])
+  @@map("questions")
+}
