@@ -24,7 +24,7 @@ All borrowers, lenders, loans and quotes are invented.
 2. Press **Load 2 March files**. The run is stopped: the lender file renamed a column, so nothing was loaded.
 3. Press **Map apr_pct to apr**, tick **Kill the worker mid-load** and press **Load 2 March files**. The run fails and is rolled back.
 4. Untick **Kill the worker mid-load** and load again. The banner turns green, 27 applications are added, and 2 bad rows appear under **Rows set aside**. Load once more: 0 applications are added.
-5. In **Borrower credit band**, choose **as it is now**. Three borrowers moved up a band, so their earlier applications move too.
+5. In **Borrower credit band**, choose **as it is now**. Three borrowers moved to a better band, so their earlier applications move too.
 
 **Start over** gives you yesterday's load again.
 

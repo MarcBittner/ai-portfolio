@@ -86,7 +86,7 @@ Then open http://localhost:8080. It runs without a model.
 
 - **Privacy:** there is no sign-in. When a model is used, the gateway receives the question, the cards and the visitor's network address.
 - **dbt:** the app reads the dbt files and runs the SQL and tests with its own small runner. The test suite also builds the project with dbt.
-- **Data:** six weeks of history, held in memory and shared by visitors. **Reset demo** starts again.
+- **Data:** six weeks of history, held in memory and shared by visitors. **Reset demo** starts again. The patient column in the sample night is only a name, with no values behind it.
 - **Limits:** referrals are counts from a vendor. They do not show that an ad caused a visit, and they cannot be split by channel.
 - **Tests:** cover the hold and release, the ratio, refusals, bound filter values and an invented metric name.
 - **Not included:** sign-in, real file feeds, a scheduler, alerts.

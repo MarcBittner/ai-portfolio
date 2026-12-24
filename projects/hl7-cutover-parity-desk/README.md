@@ -1,36 +1,91 @@
-# hl7-cutover-parity-desk
+# HL7 Cutover Parity Desk
 
-[![CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![Live demo](https://img.shields.io/badge/live-demo-2ea44f)](https://hl7-cutover-parity-desk-demo.tanglement.dev)
+[![projects CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![License: Proprietary](https://img.shields.io/badge/license-proprietary-red.svg)](https://github.com/MarcBittner/ai-portfolio/blob/main/LICENSE)
+[![Python 3.11](https://img.shields.io/badge/Python-3.11-3776AB?logo=python&logoColor=white)](https://www.python.org/)
+[![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
 
-Live: https://hl7-cutover-parity-desk-demo.tanglement.dev
+A hospital is replacing the engine that passes messages between its systems. If the new engine
+drops a lab note or a priority code, staff may not notice until a patient is affected. This app
+sends the same messages through the new mapping, shows each difference from the old output, and
+gives a go or no go.
 
-![replay differences for the admits and transfers feed](docs/screenshot.png)
+**Live demo: [hl7-cutover-parity-desk-demo.tanglement.dev](https://hl7-cutover-parity-desk-demo.tanglement.dev)**
 
-A hospital is replacing its old interface engine with InterSystems HealthConnect and has to know that nurses, the lab and radiology will still get what they rely on. This desk replays HL7 messages through the new mappings, compares each field with what the old engine sent, and allows go-live only when every difference is fixed or accepted and every feed is signed off. The hospital, patients and messages are invented.
+All patients, orders and results are invented.
+
+![The no go banner, the three feeds and the differences to settle](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/hl7-cutover-parity-desk/docs/main.webp)
 
 ## Try it
 
-1. On **Admits and transfers**, press **Apply mapping fix** on both cards, **PID-3** and **PV1-3**. Each card disappears as its rule is switched on.
-2. On the remaining **MSH-3** card, press **Accept as intended**. The feed now reads **Ready to sign** and **4 of 4 messages match**.
-3. Press **Sign off this feed**.
-4. Do the same for **Lab results** and **Imaging orders**. The verdict changes from **NO GO** to **GO**, and the **Cutover note for the hospital** lists every rule applied and every change accepted.
-5. Under **Try your own message**, press **Transform** to see what the new mapping sends. Press **Start over** to reset.
+1. Open the page. It says "NO GO", and **Admits and transfers** shows its differences, each with what it means for staff.
+2. Open **Show the ObjectScript rule** to read a mapping rule. Press **Apply mapping fix** on both faults.
+3. The last difference is the new sender name, which is intended. Keep or edit the reason and press **Accept as intended**. The feed shows 4 of 4 messages match. Press **Sign off this feed**.
+4. Do the same for **Lab results** and **Imaging orders**. The banner turns to "GO", and the cutover note lists each rule and accepted change.
+5. Under **Try your own message**, press **Transform** to see one message as the new engine would send it.
+
+**Start over** puts the faults back.
+
+## What it does
+
+| Part | What it does |
+|---|---|
+| Differences to settle | Old and new value of each changed field, its effect on staff, and the rule that fixes it |
+| Look at one message | The message as received, and as each engine sends it |
+| Cutover note for the hospital | The decision, the rules, the accepted changes and what is still open |
+| Try your own message | Runs a pasted message through a feed's mapping |
 
 ## Why it is built this way
 
-- The comparison is against what the old engine actually sent, field by field, so a mapping cannot pass just because its message is valid HL7.
-- A defect can only be fixed. Accepting with a reason is offered only for a change that is meant to happen, and the server enforces it.
-- Each difference is described by what it does to patient care, because the hospital has to decide, and a field number alone does not tell them.
-- The mappings are ObjectScript data transforms. The web app runs a small Python copy of them, and tests hold the copy to output recorded from InterSystems IRIS.
+- **Go needs three signed feeds.** A feed can be signed only when each difference is fixed or accepted. The decisions are kept in the open page, are lost on a reload, and are sent with each request, and there is no sign-in. One hand-written request with every decision filled in also gets a go.
+- **A mapping fault cannot be accepted away.** Only the sender name is on the list of intended changes, and it needs a written reason. An acceptance sent for a lost abnormal flag was ignored.
+- **The Python copy is held to output recorded from the real engine.** The rules are ObjectScript classes for HealthConnect. The page runs a Python copy, and a test compares it with 48 recorded results. If a class changes, a person must run `iris/verify.sh` to record again.
+- **Twelve sample messages find only what they contain.** They show six mapping faults. A ward code that is missing from the table passes through unchanged, with no warning.
+
+![A signed feed beside one with differences still open](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/hl7-cutover-parity-desk/docs/after.webp)
+
+## Architecture
+
+```mermaid
+flowchart LR
+  M[12 sample messages] --> P[Python copy of the rules]
+  M --> O[Old engine output]
+  P --> C[Compare field by field]
+  O --> C
+  C --> D[Fix, accept, sign] --> N[Decision and cutover note]
+  I[ObjectScript classes] -->|recorded output| T[Parity test]
+  P --> T
+```
+
+## Stack
+
+| Layer | Choice |
+|---|---|
+| App | Python 3.11, FastAPI, one HTML page |
+| Mapping rules | ObjectScript classes in `iris/Cutover`, with a Python copy in `hl7.py` |
+| Data | Sample messages in `data.py`, with no database |
+| Tests | pytest |
+
+## Run it
+
+Needs Python 3.11 or newer. Run this in `projects/hl7-cutover-parity-desk`.
+
+```bash
+python3 -m venv .venv
+. .venv/bin/activate
+pip install -e ".[dev]"
+pytest
+uvicorn paritydesk.app:app --port 8080
+```
+
+Then open http://localhost:8080.
 
 ## Technical details
 
-- InterSystems ObjectScript transforms (`Ens.DataTransform`) in `iris/Cutover`.
-- Python 3.11, FastAPI, one static HTML page. One Docker image. No database: your choices stay in the browser page and reloading clears them.
-- `iris/verify.sh` runs the transforms on InterSystems IRIS for Health Community in Docker and compares the output with `tests/iris_output.json`. It is run by hand, not in CI.
-- Tests: pytest, run in CI. They cover parity with the recorded IRIS output, the sign-off rules and bad input.
-- Not included: a live HealthConnect production, MLLP connections, routing rules, sign-in.
-
-```sh
-docker build -t hl7-cutover-parity-desk . && docker run -p 8080:8080 hl7-cutover-parity-desk
-```
+- **Privacy:** a pasted message goes to the server, is transformed and is not stored. Do not paste real patient data.
+- **Compare:** segments are matched by name and order, then field by field. A segment missing on one side counts as one difference.
+- **Limits:** a pasted message can hold 8,000 characters. One that does not start with a valid header, or lacks a segment the feed needs, is refused with a reason.
+- **Data:** the old engine's output is made up for the demo, as are the messages.
+- **Tests:** cover the six faults, sign-off rules, refused messages and the match with the recorded output.
+- **Not included:** sign-in, a live link to either engine, message volume or timing tests.

@@ -1,39 +1,87 @@
-# campaign-handoff-desk
+# Campaign Handoff Desk
 
-[![CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![Live demo](https://img.shields.io/badge/live-demo-2ea44f)](https://campaign-handoff-desk-demo.tanglement.dev)
+[![projects CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![License: Proprietary](https://img.shields.io/badge/license-proprietary-red.svg)](https://github.com/MarcBittner/ai-portfolio/blob/main/LICENSE)
+[![Python 3.12](https://img.shields.io/badge/Python-3.12-3776AB?logo=python&logoColor=white)](https://www.python.org/)
+[![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
 
-Live: https://campaign-handoff-desk-demo.tanglement.dev
+In a pharma media agency, a campaign passes through seven stages, and each handoff can lose days. A
+process engineer needs to know where work waits, who has too much of it, and which fix is worth
+making first. This app reads a work export, answers those three questions, and stops an incomplete
+piece before it goes to review.
 
-![the workstream screen with MLR review marked as the slowest handoff](docs/screenshot.png)
+**Live demo: [campaign-handoff-desk-demo.tanglement.dev](https://campaign-handoff-desk-demo.tanglement.dev)**
 
-A media agency that runs drug campaigns passes each one from team to team, and time is lost between them. This demo reads a task export, shows which handoff is slowest and who is overloaded next week, and puts a checklist in front of the slowest one: medical, legal and regulatory (MLR) review. All campaigns, people and numbers are invented.
+All campaigns, people and dates are invented.
+
+![The stage table, with medical, legal and regulatory review as the slowest](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/campaign-handoff-desk/docs/main.webp)
 
 ## Try it
 
-1. Open the page. Under **1. Where work waits**, **Slowest handoff** reads *MLR review*, and its row is shaded in the stage table.
-2. Press **2. Who is overloaded**, then **Recommend moves**. Two tasks move to people who have the skill and the hours, and one person is listed as **Escalate** because nobody else can take the work.
-3. Press **3. Fix the handoff**, then **Reset sample data**, then **Campaign 25: Physician email, wave 1**. **Send to MLR review** is disabled.
-4. Press **Mark fixed** on both failed items, then **Send to MLR review**. The piece reads *Sent to MLR review.*
-5. Press **Write the SOP** for the written steps and the two measures to watch afterwards.
+1. Open **1. Where work waits**. Medical, legal and regulatory (MLR) review is the slowest stage: 10.5 days a task, with 5.1 of them waiting.
+2. Open **2. Who is overloaded** and press **Recommend moves**. Two tasks move to people with the skill and the hours. One person is still 3 hours over, and the page says to escalate.
+3. Open **3. Fix the handoff** and choose the physician email for Campaign 25. **Send to MLR review** is disabled, because two items fail.
+4. Press **Mark fixed** on both items, then **Send to MLR review**. The piece is sent.
+5. Press **Write the SOP** to get the written steps for the teams.
 
-To use your own data, go back to **1. Where work waits**, press **Download sample CSV** to get the column layout, choose your file and press **Analyze export**.
+## Screens
+
+| Screen | What it does |
+|---|---|
+| Where work waits | Waiting days, working days, send-backs and hand work for each stage, and a box for your own CSV |
+| Who is overloaded | Planned hours against capacity for six people, with suggested moves |
+| Fix the handoff | A six-item checklist before review, its expected effect, and the written steps |
 
 ## Why it is built this way
 
-- Waiting and working are counted apart. A stage that is slow to start needs a different fix from one that is slow to finish.
-- Moves are whole tasks, only to someone with that skill and enough free hours. When there is no such person the screen says so instead of spreading the overload.
-- The server refuses to send a piece that fails a check. The disabled button is only a convenience.
-- The expected gain counts only past send-backs that a checklist item covers, and is labelled as an estimate.
+- **An incomplete piece is not sent.** The server checks the six items again when you press send, so a direct request for a failing piece is refused too. An item passes when a person presses **Mark fixed**. The app does not look at the piece itself.
+- **A move needs the skill and the spare hours.** Tasks move whole, largest first, to the person with the most room. When nobody fits, the page says to escalate. The planner does not split a task or free up a person by moving their work first.
+- **The expected effect is counted from past reviews.** Of 13 pieces sent back from review, 10 came back for a reason on the checklist. Without that rework, time in review drops from 5.5 to 3.4 days. This is an estimate, and assumes each caught item does not come back.
+- **A bad export is refused with a reason.** Missing columns are named, and a bad date or number is reported with its line. Your file changes the first screen only. The other two keep the sample data.
+
+![The checklist before review, with two items to fix](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/campaign-handoff-desk/docs/after.webp)
+
+## Architecture
+
+```mermaid
+flowchart LR
+  E[Work export, CSV] --> P[Row checks] --> A[Stage numbers]
+  W[Next week's tasks] --> M[Move planner]
+  H[Past send-backs] --> F[Checklist and expected effect]
+  A --> B[Browser page]
+  M --> B
+  F --> B
+```
+
+## Stack
+
+| Layer | Choice |
+|---|---|
+| App | Python 3.12, FastAPI, one HTML page |
+| Data | Sample rows in memory, made from a fixed seed |
+| Numbers | Python standard library |
+| Tests | pytest |
+
+## Run it
+
+Needs Python 3.11 or newer. Run this in `projects/campaign-handoff-desk`.
+
+```bash
+python3 -m venv .venv
+. .venv/bin/activate
+pip install -e ".[dev]"
+pytest
+uvicorn handoffdesk.app:app --port 8080
+```
+
+Then open http://localhost:8080.
 
 ## Technical details
 
-- Python 3.12 and FastAPI (`/docs`), one static page in plain JavaScript, no database.
-- The sample export is generated from a fixed seed. Uploaded CSV is limited to 1 MB and 5,000 rows, parsed in memory and not stored.
-- The checklist records which items are present. It does not read the creative itself.
-- Submissions are held in memory, shared by all visitors, and reset on restart.
-- Tests (pytest) cover the findings, CSV refusal, the move rules, the send block and the gain estimate.
-- Not included: sign-in, a connection to a work-management tool, a language model.
-
-```sh
-docker build -t campaign-handoff-desk . && docker run -p 8080:8080 campaign-handoff-desk
-```
+- **Privacy:** there is no sign-in. A pasted export goes to the server, is counted there and is not stored.
+- **Days:** calendar days, weekends included. Working time in a stage includes its rework.
+- **Limits:** an export can hold up to 5,000 rows and 1 MB of text.
+- **Data:** 168 tasks from 24 campaigns. The checklist state is shared by visitors. **Reset sample data** or a restart puts it back.
+- **Tests:** cover the slowest stage, the export and its errors, the moves, the blocked send and the expected effect.
+- **Not included:** sign-in, a link to a work management tool, a stored history of uploads.
