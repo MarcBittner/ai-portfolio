@@ -12,4 +12,4 @@
 - "The plan adds `--no-cache` only when that matters." | src/fixreach/engine.py:556 | pytest: of the five builds in the sample, only file-parser and report-builder carry the flag
 - "Only the final stage ships." | src/fixreach/dockerfile.py:84 | pytest with a build stage that must be ignored and a parent stage that must count
 - "Promotion moves one digest." | tests/test_engine.py:47 | pytest: the same digest in dev and customer
-- "**Limits:** 200 files, 2,000,000 characters, 100 services, 600 image records, no YAML aliases." | src/fixreach/main.py:16 | pytest for characters and services; 99 services with 600 records answered within 9 seconds in the container on half a CPU
+- "**Limits:** 200 files, 2,000,000 characters, 100 services, 600 image records, no YAML aliases." | src/fixreach/main.py:16 | pytest for characters and services; 99 services with 600 records and 402 advisories took 7.6 s to check and 10.8 s to plan in the container on half a CPU
