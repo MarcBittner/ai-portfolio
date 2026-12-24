@@ -1,6 +1,6 @@
 # Home Care Access Guard
 
-[![Live demo](https://img.shields.io/badge/live-demo-2ea44f)](https://home-care-access-guard.demo.tanglement.ai)
+[![Live demo](https://img.shields.io/badge/live-demo-2ea44f)](https://home-care-access-guard-demo.tanglement.dev)
 [![projects CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
 [![License: Proprietary](https://img.shields.io/badge/license-proprietary-red.svg)](https://github.com/MarcBittner/ai-portfolio/blob/main/LICENSE)
 [![TypeScript](https://img.shields.io/badge/TypeScript-3178C6?logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
@@ -10,7 +10,7 @@ A home care agency keeps door codes and care notes next to its visit schedule. I
 answers the agency's phone, a caller may try to talk it into reading them out. This app puts
 the access rules in code, outside the model, and checks new code for ways around them.
 
-**Live demo: [home-care-access-guard.demo.tanglement.ai](https://home-care-access-guard.demo.tanglement.ai)**
+**Live demo: [home-care-access-guard-demo.tanglement.dev](https://home-care-access-guard-demo.tanglement.dev)**
 
 All agencies, people, addresses and codes are invented.
 
