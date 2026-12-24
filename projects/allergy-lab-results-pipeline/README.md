@@ -1,35 +1,87 @@
-# allergy-lab-results-pipeline
+# Allergy Lab Results Pipeline
 
-[![CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![projects CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![License: Proprietary](https://img.shields.io/badge/license-proprietary-red.svg)](https://github.com/MarcBittner/ai-portfolio/blob/main/LICENSE)
+[![Python 3.11](https://img.shields.io/badge/Python-3.11-3776AB?logo=python&logoColor=white)](https://www.python.org/)
+[![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
 
-Live: https://allergy-lab-results-pipeline-demo.tanglement.dev
+An allergy clinic gets blood test results from labs in two formats. Each has to reach the right
+patient's chart once. This app files them, holds the ones that fail its checks and says why,
+and answers questions by quoting the record.
 
-![incoming lab messages, a patient chart and a cited answer](docs/screenshot.png)
+This demo has no live address now. Run it with the commands below.
 
-An allergy clinic gets blood test results from labs in two different formats. Someone has to get each one into the right patient's chart, once, without guessing. This demo files them automatically, holds anything doubtful and says why, and answers questions about a patient by quoting the record. All patients and results are invented.
+All patients and results are invented.
+
+![Incoming lab messages, two of them held, above a patient chart](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/allergy-lab-results-pipeline/docs/main.webp)
 
 ## Try it
-1. Press **Receive today's lab messages**. Six new messages arrive under two older ones: three are stored, one is a resend marked *duplicate*, and two are held as *dead-letter*.
-2. Read the two held rows. One uses a lab code the clinic has not confirmed. The other has a date of birth that does not match the chart.
-3. Press **Confirm f256 = Walnut and replay**. That message is filed and Walnut appears in Ava Reyes's chart. The date of birth mismatch stays held.
-4. Under **Ask this chart**, keep the question *Any reaction to peanut?* and press **Ask**. You see the clinic note and the lab result, each with its source.
-5. Ask `penicillin history?`. Nothing in the record mentions it, so no answer is given. **Reset sample data** starts over.
+
+1. Press **Receive today's lab messages**. Six new messages arrive under two older ones: three are stored, one resend is marked duplicate, and two are held as dead-letter.
+2. Read the held rows. One uses a lab code the clinic has not confirmed. The other has a date of birth that does not match the chart.
+3. Press the "Confirm f256 = Walnut and replay" button. That message is filed and Walnut appears in Ava Reyes's chart. The birth date mismatch stays held.
+4. Under **Ask this chart**, keep the question about peanut and press **Ask**. A clinic note and a lab result appear, each with its source.
+5. Ask about "penicillin history?". No matching text is found, so no answer is given. **Reset sample data** starts over.
+
+## What it does
+
+| Part | What it does |
+|---|---|
+| Incoming messages | Each message's outcome and reason, with format and record when the message parses |
+| Patient chart | Latest results with class, previous value and a review mark. Results on one date replace each other |
+| Ask this chart | Up to four matching latest results and clinic notes for one patient |
+| Clinic summary | SQL over the latest results for each patient and allergen |
 
 ## Why it is built this way
-- The queue carries only a storage key, never patient data. The raw message stays in one encrypted bucket.
-- A message is filed once. A conditional write on its message id turns a resend into *duplicate*.
-- A wrong patient is worse than a late result, so a date of birth mismatch is never filed and has no override.
-- Answers are quoted from that one patient's records. No matching text means no answer.
+
+- **The queue carries only a storage key.** The raw message is saved to one bucket with server-side encryption, and the queue message points to it.
+- **A filed message is not filed twice.** A conditional write on the message id marks a later copy duplicate. It also catches a different message that reuses a filed id and passes the other checks.
+- **A birth date mismatch is held.** It is not filed, and confirming a test code does not release it. The check uses record number and birth date; the name is not compared.
+- **Answers come from the record.** Clinic notes are quoted and lab lines are written from stored values. Text is found by shared words, so it may not answer the question.
+
+![The held birth date mismatch after the walnut code is confirmed](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/allergy-lab-results-pipeline/docs/after.webp)
+
+## Architecture
+
+```mermaid
+flowchart LR
+  B[Browser] --> A[FastAPI]
+  A --> I[ingest handler] --> S[(S3 raw message)]
+  I --> Q[SQS queue] --> W[worker handler]
+  W --> D[(DynamoDB chart)]
+  W -->|refused| X[Dead-letter queue]
+```
+
+In the demo these services are emulated in the app's own process by moto.
+
+## Stack
+
+| Layer | Choice |
+|---|---|
+| App | Python 3.11, FastAPI, Uvicorn |
+| Cloud code | Lambda style handlers with boto3; an AWS SAM template |
+| Data | DynamoDB, S3 and SQS, emulated by moto; SQLite for the summary |
+| Search | BM25 ranking written in the project |
+| Tests | pytest |
+
+## Run it
+
+Needs Python 3.11 or newer.
+
+```bash
+cd projects/allergy-lab-results-pipeline
+python3 -m venv .venv && source .venv/bin/activate
+pip install -e ".[dev]"
+pytest -q
+uvicorn allergy_pipeline.api:app     # http://127.0.0.1:8000
+```
 
 ## Technical details
-- Python 3.11. Lambda handlers for ingest and the SQS worker, using boto3 with S3, SQS (with a dead-letter queue) and DynamoDB. FastAPI REST API (`/docs`) calls the same handlers.
-- `template.yaml` (AWS SAM) declares the bucket, table, queues and functions with per-function IAM policies.
-- The running demo is one Docker container. AWS is emulated inside it by moto, so nothing touches a real AWS account and data resets on restart.
-- Parses HL7 v2 `ORU^R01` and FHIR R4 bundles. The clinic summary is SQL (SQLite) over the latest result per patient and allergen.
-- Retrieval is BM25 ranking over one patient's results and notes. No language model is called.
-- Tests (pytest): parsing, class boundaries, duplicate, hold and replay, cited and refused answers, and that the template matches the code.
-- Not included: sign-in on the demo, a real AWS deployment of the template, a full HL7 or FHIR validator, clinical decision support.
 
-```sh
-docker build -t allergy-lab-results-pipeline . && docker run -p 8080:8080 allergy-lab-results-pipeline
-```
+- **Formats:** HL7 v2 ORU^R01 and FHIR R4 bundles. This is a reader, not a full validator.
+- **Limits:** a message is at most 64000 bytes. Classes use fixed IgE bands, and class 3 or higher is marked for review. A value sent as below a limit is read as the limit itself.
+- **Data:** resets on restart, with the reset button and with each new batch, and is shared by all visitors. No real AWS account is touched.
+- **Model:** none is called.
+- **Known fault:** a bundle with an empty birth date field returns a server error instead of being held.
+- **Tests:** parsing, class edges, duplicates, hold and replay, quoted and refused answers, and that the template matches the code.
+- **Not included:** sign-in, a deployment of the template and any clinical advice.
