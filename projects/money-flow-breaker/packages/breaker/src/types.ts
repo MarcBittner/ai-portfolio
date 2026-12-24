@@ -94,11 +94,18 @@ export interface Flow {
 
 export const defineFlow = (flow: Flow): Flow => flow;
 
+// The command loads a flow file with its own copy of this package, so a plain instanceof in that flow would miss our error.
+const NO_ANSWER = Symbol.for('money-flow-breaker.no-answer');
+
 /** The other side did not answer in time. Whether it did the work is unknown. */
 export class NoAnswer extends Error {
+  readonly [NO_ANSWER] = true;
   constructor(name: string) {
     super(`no answer: ${name}`);
     this.name = 'NoAnswer';
+  }
+  static override [Symbol.hasInstance](value: unknown): boolean {
+    return typeof value === 'object' && value !== null && NO_ANSWER in value;
   }
 }
 

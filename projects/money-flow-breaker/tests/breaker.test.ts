@@ -3,11 +3,13 @@ import { promisify } from 'node:util';
 import { Client } from '@modelcontextprotocol/sdk/client/index.js';
 import { StdioClientTransport } from '@modelcontextprotocol/sdk/client/stdio.js';
 import { ALL_KINDS, caseId, explore, isWrong, parseCaseId, runCase } from 'money-flow-breaker';
+import { giftFlow, SAFE_VERSION } from 'gift-flow';
 import { describe, expect, test } from 'vitest';
 import refund from '../examples/refund.flow.js';
 import { transfer } from './fixtures/transfer.js';
 
 const run = promisify(execFile);
+const safe = giftFlow('safe', SAFE_VERSION);
 const cli = (...args: string[]) =>
   run('npx', ['breaker', ...args]).then(
     ({ stdout }) => ({ code: 0, stdout, stderr: '' }),
@@ -76,6 +78,13 @@ describe('the command', () => {
     expect(stdout).toContain('refund/send the money: crash after the call');
     expect(stdout).toMatch(/\*\* Worker 1 dies/);
     expect(stdout).toContain('their list shows 50.00, our records show 25.00');
+  });
+  test('sees the same steps as a run in this process, a lost reply included', async () => {
+    const id = 'charge/create the charge: reply lost [account]';
+    const [{ stdout }, here] = await Promise.all([cli('packages/flows/src/gift.safe.ts', '--case', id, '--json'), runCase(safe, parseCaseId(id))]);
+    const names = (r: Pick<typeof here, 'points'>) => r.points.map((p) => p.name);
+    expect(names(here)).toContain('charge/plan another try: charge');
+    expect(names(JSON.parse(stdout) as typeof here)).toEqual(names(here));
   });
   test('ends with 2 when there is no flow in the file', async () => {
     const { code, stderr } = await cli('tests/fixtures/transfer.ts');
