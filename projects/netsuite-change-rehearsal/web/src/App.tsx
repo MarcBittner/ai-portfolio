@@ -47,7 +47,7 @@ function FlowTable({ report, total }: { report: Report; total: number }) {
               <th>{name}</th>
               <td className="n" data-label="Arrive">{f.arrived}</td><td className="n" data-label="Enter NetSuite">{f.entered}</td><td className="n" data-label="Approved">{f.approved}</td>
               <td data-label="Reach the warehouse"><span className="bar"><i style={{ width: `${(100 * f.sent) / Math.max(1, f.arrived)}%` }} /></span> {f.sent}</td>
-              <td data-label="Stopped by mistake" className={f.stopped ? 'n bad' : 'n'}>{f.stopped ? <>{f.stopped}, worth <span>{money(f.stoppedValue)}</span></> : '0'}</td>
+              <td data-label="Stopped by mistake" className={f.stopped ? 'n bad' : 'n'}>{f.stopped ? `${f.stopped}, worth ${money(f.stoppedValue)}` : '0'}</td>
             </tr>
           ))}
         </tbody>
