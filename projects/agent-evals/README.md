@@ -1,104 +1,85 @@
-# agent-evals
+# Score how an agent got there, not only the answer
 
-Agent trajectory evaluation. Most agent demos show one good run; this bench scores
-**how** an agent got there, and whether it gets there **every time**. It ships 30 tasks
-for a small tool-using agent (a minimal ReAct loop over four deterministic tools),
-runs it under different configurations, and ranks them on a leaderboard with a
-per-task drill-down that diffs each trajectory against the gold path. Offline,
-deterministic for a given seed, no keys or paid account required.
+[![projects CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![License: Proprietary](https://img.shields.io/badge/license-proprietary-red.svg)](https://github.com/MarcBittner/ai-portfolio/blob/main/LICENSE)
+[![Python](https://img.shields.io/badge/Python-3776AB?logo=python&logoColor=white)](https://www.python.org/)
+[![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
 
-## What is scored
+An AI agent that answers correctly once may still wander on the way, or fail the next time. This
+app runs a small agent through 30 tasks in several setups and scores the steps it took, the
+estimated cost and whether it succeeds on each repeated run.
 
-| metric | definition |
+The tasks and facts are invented or simple arithmetic. There is no live demo, so run it on your own machine.
+
+![A leaderboard of twelve setups ranked by repeat success](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/agent-evals/docs/main.webp)
+
+## Try it
+
+1. Start the app with the commands under Run it and open the local page.
+2. Leave **k seeded runs** at 5 and press **Run the 12-config comparison**. The top row is llm|steps8|rich with pass^k 0.900.
+3. Click that row. A per-task table shows how many of the runs passed.
+4. Click a task. Its steps are shown next to the expected path.
+
+## What it does
+
+| Part | What it does |
 |---|---|
-| task success | a per-task checker on the final answer (numeric within tolerance, or substring) |
-| trajectory quality | failed calls, redundant calls (a repeat of an earlier call), extra calls (successful but not on the gold path), loops (3+ identical calls), steps vs gold, and **trajectory F1** (precision = matched/calls, recall = matched/gold steps) |
-| cost | estimated tokens (characters / 4, prompt rebuilt each step) and dollars at a $1 / $5 per M-token reference price |
-| latency | wall time per run on this machine (varies; everything else is deterministic) |
-| consistency | **pass^k**: per task, the chance that k runs all succeed (`C(c,k)/C(n,k)` with c successes in n runs); the leaderboard averages it over tasks |
+| Guided demo | Starts the comparison and shows recorded offline findings |
+| Leaderboard | Ranks the setups; columns can be sorted |
+| Reliability vs cost | Plots repeat success against estimated dollars per run |
+| Engine diagnostics | Shows the provider order, whether Ollama answers, and whether Anthropic and OpenRouter keys are set |
+| Per-task drill-down | Reruns a task without a live model and compares one run with the expected path |
 
-A call matches a gold step when it is the same tool with the same observation, in any
-order, so `0.15*240` and `15/100*240` both match. Failed calls never match.
+## Why it is built this way
 
-## Configs compared
+- **Repeat success is scored separately.** pass^k is the share of tasks solved on each of the k runs, so with 5 runs one lucky run does not count.
+- **The path is judged, not only the answer.** Calls are compared with an expected path by tool and result, giving failed, repeated and extra calls and an F1 score.
+- **Offline, the model is a seeded stand-in.** It follows the expected path and makes random mistakes, more with short tool descriptions. Its rows say nothing about a real model's ability.
+- **Live model use is capped.** With a model reachable when a request arrives, one needing more than 24 live runs is refused. The page's live option runs two setups on four tasks.
+- **Cost is an estimate.** Tokens are estimated from text length, about four characters each, at a fixed reference price.
 
-planner (`rule`, `llm`) x step budget (`2`, `4`, `8` tool calls) x tool descriptions
-(`terse`, `rich`) = 12 configs. Descriptions are part of the prompt, so rich ones cost
-more tokens.
+![One task's run compared with its expected steps](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/agent-evals/docs/after.webp)
 
-- `rule`: deterministic regex intents. It cannot solve every task by design.
-- `llm`: with a reachable provider and `use_llm: true`, a real model (capped at 24 live
-  runs per request). **Offline it is a seeded stand-in**: it follows the gold path and
-  makes random mistakes (wrong tool, bad arguments, repeated or looping calls, a wrong
-  final answer), more often with terse descriptions. It models model unreliability, not
-  intelligence. Results report `planner_used` so the two are never confused.
+## Architecture
 
-## Recorded offline results
+```mermaid
+flowchart LR
+  B[Browser page] --> A[FastAPI app]
+  A --> N[Bench]
+  N --> L[Agent loop]
+  L --> T[Four tools]
+  L --> P[Rule, stand-in or live model planner]
+  N --> M[Metrics]
+```
 
-k = 5 seeded runs, seed 7, `./run.sh demo` (latency omitted: machine-dependent).
+## Stack
 
-| # | config | pass^k | success | traj F1 | $/run |
-|---|---|---|---|---|---|
-| 1 | `llm|steps8|rich` | 0.900 | 0.973 | 0.968 | 0.00088 |
-| 2 | `llm|steps4|rich` | 0.833 | 0.967 | 0.952 | 0.00089 |
-| 3 | `rule|steps2|terse` | 0.800 | 0.800 | 0.817 | 0.00037 |
-| 4 | `rule|steps4|terse` | 0.800 | 0.800 | 0.817 | 0.00037 |
-| 5 | `rule|steps8|terse` | 0.800 | 0.800 | 0.817 | 0.00037 |
-| 6 | `rule|steps2|rich` | 0.800 | 0.800 | 0.817 | 0.00078 |
-| 7 | `rule|steps4|rich` | 0.800 | 0.800 | 0.817 | 0.00078 |
-| 8 | `rule|steps8|rich` | 0.800 | 0.800 | 0.817 | 0.00078 |
-| 9 | `llm|steps8|terse` | 0.667 | 0.927 | 0.925 | 0.00045 |
-| 10 | `llm|steps4|terse` | 0.667 | 0.933 | 0.893 | 0.00047 |
-| 11 | `llm|steps2|rich` | 0.567 | 0.860 | 0.942 | 0.00080 |
-| 12 | `llm|steps2|terse` | 0.367 | 0.760 | 0.856 | 0.00037 |
-
-Reading it:
-
-- pass^k is much harsher than success: `llm|steps4|terse` succeeds on 93% of runs but
-  only 67% of tasks pass all 5 runs.
-- Rich descriptions cost about 3x the prompt tokens (706 vs 250 per run at `steps8`) and buy reliability
-  (`llm|steps8` 0.667 -> 0.900 pass^k).
-- A small step budget hurts only when the agent makes a mistake: `rule` is unaffected by
-  the budget, `llm|steps2` loses recoveries.
-- The rule planner is cheap and repeatable (pass^k equals success) but is capped at
-  80%. Unsolved by `rule`:
-
-- `t10` How many ounces are in 2 pounds?
-- `t23` How many days between the founding of Quillon Labs and the launch of the Halden project?
-- `t25` How much do 8 standard parcels weigh in pounds?
-- `t28` Convert 72 fahrenheit to celsius and then to kelvin
-- `t29` What is 15% of 240, plus 8?
-- `t30` How many days between 2024-02-28 and 2024-03-01, times 3?
+| Layer | Choice |
+|---|---|
+| Server | Python 3.11, FastAPI, pydantic |
+| Page | One static HTML file |
+| AI | Seeded stand-in by default; a live model from Ollama, Anthropic, OpenRouter or a gateway on request |
+| Tests | pytest |
 
 ## Run it
 
+Needs Python 3.11 or newer.
+
+```bash
+cd projects/agent-evals
+./run.sh setup
+./run.sh test
+./run.sh demo
+./run.sh serve
 ```
-./run.sh setup && ./run.sh demo && ./run.sh test
-./run.sh serve        # http://127.0.0.1:8040
-./run.sh smoke        # live HTTP smoke/regression suite (or --url <deploy>)
-```
 
-Regenerate the recorded findings: `python -m agent_evals.prebake`.
+Then open http://127.0.0.1:8040 in a browser.
 
-## API
+## Technical details
 
-| route | |
-|---|---|
-| `GET /health`, `GET /providers` | liveness, provider order, limits, reference prices |
-| `GET /suite` | tools (both description styles) and the 30 tasks with gold paths and checkers |
-| `POST /run` | one config over all or selected tasks, k seeded runs, optional trajectory + gold diff |
-| `POST /compare` | many configs (default 12, max 24), leaderboard sorted by `pass_k`, `success_rate`, `traj_f1`, `cost` or `latency` |
-| `GET /findings`, `GET /default-configs` | recorded offline results, the default grid |
-
-## Safety
-
-Tools are pure and sandboxed (the calculator walks a whitelisted AST, never `eval`).
-Model output is never trusted: unparseable or hostile actions become failed tool calls
-and are scored as such. Request sizes, `k`, config count and live-model runs are capped;
-errors never echo keys or tracebacks.
-
-## Honest limits
-
-30 tasks over four tools is small and lexically easy; read rankings, not absolutes.
-The offline `llm` rows are a stand-in. Token counts are estimates. Real-model results
-appear only when a provider is reachable and are capped to a small subset.
+- **Tasks:** arithmetic, unit conversion, date differences and fact lookup, each with an expected path and an answer checker.
+- **Setups:** the default comparison crosses two planners, three step budgets (2, 4 or 8 tool calls) and two tool description styles.
+- **Rule planner:** fixed text patterns. In the recorded run it leaves six tasks unsolved.
+- **API:** `/suite`, `/run`, `/compare`, `/providers`, `/findings`, `/default-configs` and `/health`. A comparison takes up to 24 setups and up to 10 runs per task.
+- **Time:** latency depends on the machine; with the offline planners the other scores repeat for the same seed.
+- **Not included:** no real customer tasks and no database.
