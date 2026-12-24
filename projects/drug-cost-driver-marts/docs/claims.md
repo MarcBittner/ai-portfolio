@@ -8,7 +8,7 @@ Each line: the sentence, where the code is, what was run.
 - "Masking reads a tag on the column." | src/drugcost/governance.py:12 | read the page in all three roles; passed a column with no tag: masked for the analyst
 - "One Dostrel price is still about 31 times the last one, so publishing is blocked." | src/drugcost/pipeline.py:71 | browser walk: $19.40 to $608.19
 - "Spend is up $154,957: price $55,669, volume $79,817 and mix $19,471." | dbt/models/marts/mart_cost_drivers.sql:19 | browser walk
-- "Moving Arvelix pen to its lower-cost equivalent is worth $274,658 a quarter." | dbt/models/marts/mart_savings.sql:14 | browser walk
+- "Moving Arvelix pen to its lower-cost equivalent is worth $274,658 a quarter." | dbt/models/marts/mart_savings.sql:13 | browser walk
 - "**Data:** 10,700 claims and 26 price rows, generated in `data.py`." | src/drugcost/app.py:31 | browser walk: the summary line on the page
 
 ## Not run

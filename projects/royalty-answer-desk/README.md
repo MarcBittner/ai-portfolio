@@ -90,7 +90,7 @@ python -m royaltydesk   # http://localhost:8080
 ## Technical details
 
 - **Data:** five artists and three quarters of statements, loaded at start. Visitors share it, and anyone can press **Reset sample data**.
-- **Privacy:** questions go to the gateway with the visitor's network address as an id. The database keeps each question's outcome and time taken, not its text.
+- **Privacy:** a question goes to the gateway with the figures and clauses found for it, and the visitor's network address as an id. The database keeps each question's outcome and time taken, not its text.
 - **Planning:** rules sort the question first. The model is asked only when they find nothing. Clause search adds a short list of synonyms.
 - **Model:** `LLM_GATEWAY_URL` points at a chat completions gateway. The request sends no API key and no model name.
 - **Tests:** they cover the release check, advances carried across quarters, follow-up questions, the draft check and approvals.

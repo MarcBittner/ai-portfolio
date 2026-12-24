@@ -38,7 +38,7 @@ The orders, equipment and timings are invented and simulated.
 - **Cartons are released only when a lane has room.** Otherwise the belt fills with cartons that go round and delay the urgent wave. If a lane jams after the release, the cartons already on the belt still go round until it clears.
 - **A repeated scan message is ignored.** Equipment resends a message when a reply is slow, and one carton should not be diverted twice. A repeat is known by its scanner and sequence number. A resend under a new number is treated as a new carton.
 - **Finish times are predicted from simulated shifts, and the error is on the screen.** The model learned from 40 simulated shifts. On 12 it had not seen, it was off by 2.9 minutes on average. Dividing cartons by line speed was off by 10.3. Those shifts all released the earliest cutoff first, and none were real.
-- **The checkout tests the routing code the floor uses.** Both build the same `Router`. The checkout sends seven kinds of message, so it proves those seven, not the wiring or the machines.
+- **The checkout tests the routing code the floor uses.** Both build the same `Router`. The checkout runs seven checks. It proves those seven, not the wiring or the machines.
 
 ![The site checkout with two failed checks, showing the expected and actual commands](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/wave-sorter-control/docs/after.webp)
 

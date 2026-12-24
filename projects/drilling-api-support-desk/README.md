@@ -37,7 +37,7 @@ The API, the wells and the tickets are invented.
 ## Why it is built this way
 
 - **A fix is run before it is called checked.** The desk sends the corrected request to the API and looks at the rows. A 200 with no rows does not pass. If the developer only wants "some rows", one row is enough.
-- **The causes come from fixed rules, not a language model.** The same request gets the same answer. A mistake the rules do not know stays unsolved, and a misspelled name is matched to the closest real one, which can be the wrong guess.
+- **The causes come from fixed rules, not a language model.** The same request gets the same answer. A mistake the rules do not know is not reported, and a misspelled name is matched to the closest real one, which can be the wrong guess.
 - **The developer says what they want.** The choices are some rows, the newest reading, or the full set. The request alone cannot show that its first row is the oldest one. The desk trusts that choice.
 - **The code examples are run in the tests.** For each of the six tickets, both the Python and the JavaScript are executed against a running server. That covers these tickets, not each request you may type.
 
