@@ -38,7 +38,7 @@ All files, markings and rules here are invented.
 
 - **Checks stop at the first failure.** The order is size, type, structure, content, so a program labelled XML is held before the XML parser sees it. The type check only looks at how the text starts and at control characters. A harmful file written as plain text passes that stage.
 - **A rule that fails a scenario is refused.** The server runs nine scenarios on the draft, and seven of them are files that must stay held. The gate is only as good as those nine: a draft that drops CODEWORD is accepted, because no scenario covers that term.
-- **Editing the audit trail breaks its chain.** Each entry holds the hash of the one before, and the page says whether the chain is whole. Cutting off the newest entries is not noticed, because no copy of the last hash is kept elsewhere.
+- **Changing the text of an audit entry breaks the chain.** Each entry holds the hash of the one before, and the page says whether the chain is whole. The hashes use no key, so someone who edits an entry and works out the later hashes again is not noticed. Nor is cutting off the newest entries, because no copy of the last hash is kept elsewhere.
 - **An identical file is released once.** A second copy is marked as a duplicate, even under another file name. The match is on type, marking and exact text, so one extra space makes it a new file.
 - **Blocked terms are plain text matches.** Upper and lower case are treated the same. Writing S-O-U-R-C-E with dashes gets through.
 

@@ -32,17 +32,17 @@ All tenants, visitors and records are invented.
 | Agent tools | Seven tools with the permission each needs, and five agents |
 | Ask an agent | Turns a sentence into tool calls and shows each check |
 | Versions and rollback | Published settings, the draft, and what a visitor would get |
-| Claude Code guardrails | Sample team files, and a scan for keys, card numbers and emails |
+| Claude Code guardrails | Sample team files, and a scan for some keys, card numbers and emails |
 | Eval | Eight access decisions and ten scan inputs, with the two known misses |
 | Audit | Recent tool calls, allowed or denied |
 
 ## How the AI is kept honest
 
 - **The model proposes and code decides.** Each call passes the same five checks: tool, permission, tenant, human approval and rate limit. A test model that planned a delete for the read-only agent was refused. A bad plan within an agent's permissions still runs.
-- **A plan with a bad step is dropped whole.** Keyword rules take over, and the page says so. A plan counts as bad for an unknown tool or a badly formed value, not for a wrong reading of your request. A made-up region passes that check: its step fails, and later steps still run.
-- **The publish gate tests the opt-out signal in each region.** A draft that ignores the signal is refused, as is empty banner text or an opt-in region starting with advertising on. The gate does not judge other choices: a change of the EU from opt-in to notice is published.
+- **A plan with an unknown tool is dropped whole.** So is one with a badly formed draft value or visitor id. Keyword rules take over, and the page says so. A wrong reading of your request is not caught. Nor is a draft for a made-up region: that step fails, and later steps still run.
+- **The publish gate tests the opt-out signal in each region.** A draft that ignores the signal is refused. So are an empty banner text and an unknown mode, which the drafting tool already turns down. The choice of mode is not judged: a change of the EU from opt-in to notice is published.
 - **A delete needs human approval.** Over `POST /mcp` an agent has no way to give it, even with an extra field in the call. On the web page it is only a box that a visitor ticks.
-- **The scan stops card numbers and some keys.** It gets 8 of 10 test inputs right. Its one key format is the AWS access key id. Other secrets need a form like `password=` and 10 characters, so `password: hunter2`, prefixed names and lone tokens get through.
+- **The scan stops some keys and some card numbers.** It gets 8 of 10 test inputs right. The one key format it knows is the AWS access key id. Other secrets need a form like `password=` and 10 characters, so `password: hunter2`, `DB_PASSWORD=` and a lone token get through. So does a card number written with dots.
 
 ![The scan with a key, an email and a card number](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/consent-agent-gateway-desk/docs/after.webp)
 
@@ -89,6 +89,6 @@ Then open http://localhost:3000.
 - **Privacy:** visitors share the data and the audit log. The agent tokens are fixed demo values shown on the page. An email is masked unless the token may view personal data.
 - **Versions:** a rollback adds a new version that copies the one before. A discarded draft is deleted, and a reset starts again at version 1.
 - **Limits:** each agent gets 8 calls a minute, counted in the database.
-- **Hook:** `bin/guard` is the same scan as a Claude Code hook. It blocks card numbers and the keys the scan knows, and only prints a note for an email.
+- **Hook:** `bin/guard` is the same scan as a Claude Code hook. It blocks the keys and card numbers that the scan finds. An email alone only gets a note.
 - **Endpoint:** `/mcp` is a small part of the protocol: `initialize`, `tools/list` and `tools/call`.
 - **Not included:** sign-in, real approval tickets, and a banner on a real website.

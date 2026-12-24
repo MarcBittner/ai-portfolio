@@ -14,6 +14,8 @@ The server ran from `make run` and a browser script did the Try it steps. Extra 
 - "Click the row for V-017 and V-242." | src/world.hpp:41 | Clicked it: both routes were drawn, together from Day 3 01:00 to 01:57.
 - "**Limits:** Meetings are not worked out above 600,000 matching records, and the list shows the first 25 pairs." | src/main.cpp:17 | Asked for the whole area and week: 1,008,000 matches and no meetings.
 - "Runs the same search on all five layouts" | src/engine.hpp:355 | Counted five rows in the table.
+- "The page compares each one with a plain read of the records, and says whether the checksums match." | src/main.cpp:192 | Read in the code: yes or no comes from the checksum. Compared a small box and a box of one point with no records: yes on five rows.
+- "It shows the counts beside them." | src/main.cpp:191 | The counts were equal in both boxes, 296 and 0. The page does not compare them.
 
 ## Not run
 

@@ -39,7 +39,7 @@ All clients, cases and staff are invented.
 
 - **The service checks the stage rules, not the page.** A call that skips the page gets the same refusal, with each broken rule listed. The service believes the user who says that a form is signed. It does not see the form.
 - **A save from an old copy is refused.** Case edits and assignments name the version they started from; notes and calls do not. Of six saves sent at once from one version, one went through. The person refused must reload and redo the change by hand.
-- **A retried note or call is not added twice.** A note carries a key and a call carries its own number, so a retry gets the first answer back and only adds a "replayed" line to the audit trail. A second press of the note button makes a new key, and so a second note.
+- **A retried note or call is not added twice.** A note carries a key and a call carries its own number, so a retry gets the same activity number back. It adds only a "replayed" line to the audit trail. A second press of the note button makes a new key, and so a second note.
 - **An assignment and its message are saved together.** Both are in one database transaction. After four failed attempts the message waits for a manager to send it again. The provider here is simulated, and nothing leaves the app.
 - **Audit rows refuse edits and deletes.** Database triggers block both. Someone who can change the database itself can remove the triggers, and a demo reset clears the trail.
 
@@ -83,7 +83,7 @@ Then open http://127.0.0.1:8080.
 
 - **Privacy:** there is no real sign-in. The user is a name in the `X-User` header, so anyone can act as the manager. Visitors share the data.
 - **Roles:** agents open their own cases, a manager opens each case and assigns it, and an auditor reads without changing.
-- **Errors:** refused changes come with a code, a list of broken rules and a trace id. A malformed body or unknown address gets an empty reply with only a trace id header.
+- **Errors:** a refusal by the service's own checks has a code, a message and a trace id. A refused stage change also lists the broken rules. A malformed body or an unknown address gets an empty reply, with the trace id in a header.
 - **Old system down:** the case still opens after three tries, without the old system's data.
 - **Data:** the database file is made again at each start. When the audit trail passes 2,000 rows, the sample data is loaded afresh.
 - **Tests:** they cover the rules, old versions, parallel retries, repeated calls, roles, the old system and messages that give up.

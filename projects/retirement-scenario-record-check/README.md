@@ -36,9 +36,9 @@ All employees, records and pay figures are invented.
 ## Why it is built this way
 
 - **Each item to fix has a price.** The app works out the pension with and without the fix, both at age 62, so the items can be compared. At another retirement date the difference is not the same.
-- **The server refuses to prepare a filing while a blocking item is open.** Skipping the page and calling the API gets the same refusal. An item closes when the employee says they have the document. No one looks at the document itself.
+- **The server refuses to prepare a filing while a blocking item is open.** Skipping the page and calling the API gets the same refusal. Temporary time that does not count is listed, but does not block. A blocking item closes when the employee says they have the document. No one looks at the document itself.
 - **Each amount shows its steps.** Service time, average pay, the rate and the reductions are listed under the result. The rules are a simplified form of the published ones, and pay is assumed to stay the same until retirement.
-- **A bad line in the old record is refused.** The parser names the line number instead of guessing. It checks dates, numbers and some codes, not whether a correctly written value is true. The deposit code is not checked: anything but Y reads as not paid.
+- **A line with a bad date, number, plan code or service code is refused.** The parser names the line number instead of guessing. It does not check the deposit code: a letter other than a capital Y reads as not paid. Nor does it check whether a correctly written value is true.
 
 ![The record check with its two open items](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/retirement-scenario-record-check/docs/after.webp)
 

@@ -4,11 +4,12 @@ The app ran against PostgreSQL 16 with the built page. A browser script did the 
 
 - "Sending a record again adds no entry." | src/main/kotlin/books/Books.kt:70 | Sent the 36 records again five times, four of them at once: 37 entries before and after. The changed figures case is covered by a passing test.
 - "The database guards the ledger." | src/main/resources/schema.sql:63 | Ran UPDATE, DELETE, an unbalanced INSERT and an INSERT into a closed month: refused. Added two balanced lines to an entry in a closed month: accepted. TRUNCATE: accepted.
-- "Order of arrival can still change the result: a short match is taken at once and not looked at again." | src/main/kotlin/books/Books.kt:212 | Sent two payouts and a deposit in two orders: in one order the first payout was booked short.
 - "The model posts alone only where it proved itself." | src/main/kotlin/books/Categorizer.kt:45 | Read the Categories tab: four categories pass, repairs has 8 right of 11 and says a person decides.
 - "Repairs scored 8 of 11, so a person decides." | src/main/kotlin/books/Categorizer.kt:12 | Read in the Categories tab.
 - "All 36 records are received a second time, and no new ledger entry is made." | src/main/kotlin/books/Sample.kt:106 | Read in the page: 36 records received, 0 new ledger entries.
 - "A deposit counts as a match up to 3 days after the payout, and up to $100 short." | src/main/kotlin/books/Books.kt:20 | Read the two constants: 10,000 cents and 3 days.
+- "Unmatched payouts and deposits are tried again after each delivery." | src/main/kotlin/books/Books.kt:213 | Sent a deposit first and its payout after it: matched when the payout came.
+- "Order of arrival can still change the result: a short match is taken at once and not looked at again." | src/main/kotlin/books/Books.kt:224 | Sent payouts of $9,640.00 and $9,600.00 and a deposit of $9,600.00. Deposit last, first, or the three at once: exact match. Deposit between the payouts: the first is $40.00 short and the second stays open.
 
 ## Not run
 

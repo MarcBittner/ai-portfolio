@@ -37,7 +37,7 @@ All athletes and training records are invented.
 ## Why it is built this way
 
 - **A half-moved table still gives the right answer.** The new path uses the copied number where there is one, and reads the form where there is not. A form that cannot be read counts as no load on both paths, so agreement does not prove that the forms are complete.
-- **An edit on the old screen does not leave an old number behind.** A database trigger clears the copied number when a form changes. It does not watch the number itself: a wrong value written straight into that column stays. The comparison counts differences in the last 28 days and repairs nothing.
+- **An edit on the old screen does not leave an old number behind.** A database trigger clears the copied number when a form changes. It does not watch the number itself: a wrong value written straight into that column stays until that form changes. The comparison counts the athletes whose last 28 days differ, and repairs nothing.
 - **The queue lets the import answer first.** On our run the import took 124 ms with the calculation inside it and 8 ms with the queue. Until the workers finish, the stored result is out of date.
 - **A failing job stops after three attempts.** It is then set aside with its error, and a person must press retry. The other athletes are not held up.
 

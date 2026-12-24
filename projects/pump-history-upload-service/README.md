@@ -82,7 +82,7 @@ Then open http://127.0.0.1:8080. The service clears its tables at each start unl
 
 ## Technical details
 
-- **Privacy:** there is no sign-in and no record of who asked. The console log holds each request path, patient ID included. Visitors share the data, so use only the samples.
+- **Privacy:** there is no sign-in, and the service does not record who asked. Started as above, it writes the address of each request to its console log, with the patient ID if the address holds one. Visitors share the data, so use only the samples.
 - **Queue:** a table claimed with `FOR UPDATE SKIP LOCKED` stands in for a message bus. A pump's later upload waits while an earlier one is queued.
 - **Documents:** the event records are kept as sent, including fields the parser does not know. Unknown fields outside the records are dropped.
 - **Limits:** an upload holds 1 to 2,000 records, and the demo holds 100 uploads. A glucose reading outside 20 to 600 is treated as unreadable.

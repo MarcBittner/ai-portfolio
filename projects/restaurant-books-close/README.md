@@ -40,7 +40,7 @@ The restaurants, vendors and figures are invented.
 
 - **Sending a record again adds no entry.** Each record is kept under its source and number, with a hash of its contents. The same number with new figures is flagged, and the first version stays. A copy under a new number is caught only for bank charges with the same text and amount within two days.
 - **The database guards the ledger.** It refuses an entry that does not balance, a change or deletion of a posted row, and a new entry in a closed month. The guard has a gap: someone with direct database access can still add balanced lines to an old entry, or empty the tables.
-- **Open items are matched again after each delivery.** Order of arrival can still change the result: a short match is taken at once and not looked at again. A deposit counts as a match up to 3 days after the payout, and up to $100 short. A payout split over two deposits is not handled.
+- **Unmatched payouts and deposits are tried again after each delivery.** Order of arrival can still change the result: a short match is taken at once and not looked at again. A deposit counts as a match up to 3 days after the payout, and up to $100 short. A payout split over two deposits is not handled.
 - **The model posts alone only where it proved itself.** A category needs 95% right on test lines and at least 5 suggestions. Repairs scored 8 of 11, so a person decides. The test lines are generated and cleaner than real bank text, so the scores say little about real use.
 
 ![The categories and which ones a person decides](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/restaurant-books-close/docs/after.webp)

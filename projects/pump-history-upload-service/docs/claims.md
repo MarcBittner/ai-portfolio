@@ -11,6 +11,9 @@ The service ran against PostgreSQL 16. A browser script did the Try it steps, an
 - "The report warns that 60 records are missing." | src/PumpHistory.Api/SampleData.cs:16 | Read in the page: numbers 101 to 160.
 - "The row reads "Dead letter" and names record 147." | src/PumpHistory.Api/Domain.cs:32 | Read in the page.
 - "`docs/design.md` lists eight requirements." | docs/design.md:16 | Counted the rows.
+- "Started as above, it writes the address of each request to its console log, with the patient ID if the address holds one." | src/PumpHistory.Api/Program.cs:63 | Asked for the report of patient-101 and of PATIENT-101 (404): both addresses are in the log. Sent an upload for patient-777 in the request body: the address is logged, the ID is not.
+- "there is no sign-in, and the service does not record who asked." | src/PumpHistory.Api/Program.cs:45 | Sent a request with a user name in a header: the name is not in the log. The code stores no caller.
+- "Time in range, missing records, bolus insulin units and a chart of the last day" | src/PumpHistory.Api/wwwroot/app.js:33 | Read in the code: the report shows bolus units and no other insulin figure.
 
 ## Not run
 

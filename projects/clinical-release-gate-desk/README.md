@@ -38,7 +38,7 @@ All releases and facts are invented, and there is no patient information.
 
 - **Code decides the verdict.** The model is called afterwards, and only to explain a block or a review. A test reply that began with "PASS" left the verdict at BLOCK. The rules trust the facts typed in, and nothing checks that those are true.
 - **Missing facts stop the decision.** If a rule has no fact, the answer is needs info, even when another rule has failed. A wrong kind of value is caught only for rules that compare numbers. Text in a yes or no field counts as a failure.
-- **Model citations are checked.** A reply is marked "rejected" if it names no rule in square brackets, or brackets one that did not fail. The check covers bracketed rule numbers, not meaning: a wrong sentence with the right number is marked "verified". A rejected reply is still shown.
+- **Model citations are checked.** The check reads only rule numbers written like `[R11]`. A reply is marked "rejected" if it has none, or if one of them did not fail. A rule named in another way, such as R5 or `[R11, R5]`, is not read. Meaning is not checked either: a wrong sentence with the right number is marked "verified". A rejected reply is still shown.
 - **It works without a model.** Each result comes with a text written by code from the rules. The box that asks for a model explanation is switched off when no gateway is set.
 
 ![The labelled cases with the expected and actual verdicts](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/clinical-release-gate-desk/docs/after.webp)

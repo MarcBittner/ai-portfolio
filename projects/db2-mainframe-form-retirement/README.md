@@ -31,14 +31,14 @@ All vendors, tax IDs and vouchers are invented. No mainframe is connected.
 |---|---|
 | Readiness | One card for each check, and the items a developer must settle |
 | Data check | Compares the mainframe records with the new copy, with a likely cause for each difference |
-| DB2 queries | Rewrites a query for SQL Server and lists what it could not decide |
+| DB2 queries | Rewrites a query for SQL Server and lists some of what a developer must settle |
 | Voucher form | The old screen beside the new form, with the record each one writes |
 | Audit trail | The latest saves, approvals, refusals and reloads |
 
 ## Why it is built this way
 
 - **Four fields are compared, not only the totals.** Amount, fund, vendor and paid date are checked on each voucher. A lost leading zero leaves the total the same but still shows up here. Tax ID, service date and status are not compared, so a fault there would be missed.
-- **The converter lists what needs a person.** Reads of uncommitted data and speed hints are named for a developer. It is a set of text rules, not a SQL parser. A `MERGE` or a date sum it does not know comes back unchanged with nothing flagged.
+- **The converter lists some of what needs a person.** Reads of uncommitted data and speed hints are named for a developer. It is a set of text rules, not a SQL parser. It does not flag a `MERGE`. It does not flag `CURRENT DATE - 1 MONTH` either: it rewrites half of it, and the result is not valid T-SQL.
 - **The new form writes the old record.** Three captured entries give the same 83 characters as the mainframe wrote. Three samples do not cover each edit rule of the old screen.
 - **The person who enters a voucher does not approve it.** The clerk is refused, and so is a supervisor on their own entry. The user is picked from a list, so this shows the rule and is not security.
 
@@ -78,7 +78,7 @@ Then open http://localhost:8080. Set `PORT` to use another port.
 
 ## Technical details
 
-- **Privacy:** tax IDs are masked on the pages and in the audit trail. Anyone who can open the app sees the same data.
+- **Privacy:** tax IDs are masked on saved vouchers and in the audit trail. The entry form shows the full number, and opens with an invented one filled in. Anyone who can open the app sees the same data.
 - **Mainframe side:** there is no DB2 server. The records are written and read back in a fixed-width layout, with the sign held in the last character of the amount.
 - **SQL Server side:** the converted queries and the connection string are text only. They have not been run on SQL Server.
 - **First load:** its faults are planted in the code, so the check has something to find.
