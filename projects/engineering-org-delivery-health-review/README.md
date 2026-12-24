@@ -74,7 +74,7 @@ cd projects/engineering-org-delivery-health-review
 PYTHON=.venv/bin/python ./run.sh serve
 ```
 
-The page is then on port 8040, unless `PORT` is set. Set `LLM_GATEWAY_URL` to the base address of a chat completions service to enable the model checkbox.
+The page is then on port 8040, unless `PORT` is set. Set `LLM_GATEWAY_URL` to the base address of a chat completions gateway that needs no model name or API key to enable the model checkbox.
 
 ## Technical details
 

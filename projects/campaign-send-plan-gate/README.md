@@ -76,7 +76,7 @@ PYTHONPATH=src python -m gate.evaluate
 PYTHONPATH=src uvicorn gate.api:app --port 8080
 ```
 
-Set `LLM_GATEWAY_URL` to the base address of a chat completions service to turn on **Ask the model first**.
+Set `LLM_GATEWAY_URL` to the base address of a chat completions gateway that needs no model name or API key to turn on **Ask the model first**.
 
 ## Technical details
 
