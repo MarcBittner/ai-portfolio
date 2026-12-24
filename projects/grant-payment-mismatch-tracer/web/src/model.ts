@@ -19,6 +19,14 @@ export const HOPS = [
   { key: "reported", label: "Reported", service: "Reporting" },
 ] as const;
 
+const list = (names: string[]) => names.join(", ").replace(/, ([^,]+)$/, " and $1");
+
+export const ownCheckNote = (checks: Overview["ownChecks"]) => {
+  const has = checks.map((c) => c.service);
+  const none = HOPS.map((h) => h.service as string).filter((s) => !has.includes(s));
+  return `${list(has)} each ${checks.every((c) => c.passed) ? "pass" : "run"} their own check. ${list(none)} has none.`;
+};
+
 export const money = (cents: number) =>
   (cents / 100).toLocaleString("en-US", { style: "currency", currency: "USD" });
 
