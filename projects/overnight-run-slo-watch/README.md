@@ -1,33 +1,89 @@
-# overnight-run-slo-watch
+# Overnight run watch
 
-Overnight batch pipelines make a decision for every animal on every farm and must land those decisions in the farm's own software by a deadline. Nobody is awake to see a run that never started, went quiet, will finish at 05:40 or was refused by the farm's software. This page reads the run log and decides who should be woken, who gets a ticket and who is left alone. A second gate decides whether a staging run on replayed farm data may be promoted.
+[![Live demo](https://img.shields.io/badge/live-demo-2ea44f)](https://overnight-run-slo-watch.demo.tanglement.ai)
+[![projects CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![License: Proprietary](https://img.shields.io/badge/license-proprietary-red.svg)](https://github.com/MarcBittner/ai-portfolio/blob/main/LICENSE)
+[![Python](https://img.shields.io/badge/Python-3776AB?logo=python&logoColor=white)](https://www.python.org/)
+[![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
 
-**Live:** https://overnight-run-slo-watch.demo.tanglement.ai · all farms, herds and logs are made up; sending an alert is simulated.
+A nightly job makes a decision for each animal on a farm and has to deliver it by a morning
+deadline. When the job goes wrong at night, someone has to choose whether to wake a person.
+This app reads the run's log and answers: page, ticket, block the release, or stay quiet.
 
-## Try this (about three minutes)
+**Live demo: [overnight-run-slo-watch.demo.tanglement.ai](https://overnight-run-slo-watch.demo.tanglement.ai)**
 
-1. **The run never started.** The page opens here. Queued for 00:30, now 00:48, nothing running. Press **Run it**: page now, with the minutes late and the first thing to check. Press **Send alert (simulated)**.
-2. **A stage went quiet.** Scoring reported 34%, then nothing for an hour: page, citing the last heartbeat.
-3. **Running, but too slowly.** Nothing is wrong except the pace; the finish projects 68 minutes past 05:00. Page while there is time to act.
-4. **A stage failed.** The farm's upload lost a column. The page names the stage and the minutes left.
-5. **Decided, but not delivered.** The farm software refused all three attempts. The alert cites every attempt.
-6. **Landed, but late.** 05:42 against a 05:00 deadline: a ticket, not a page, because nobody can fix it tonight.
-7. **On track** and **Landed on time:** no alert. **Staging run changes too many decisions** (9.2% against a 2.0% tolerance) blocks promotion; **Staging run matches production** (0.4%) lets it through.
-8. **Bad alerts.** Nine wrong alerts: paging for a healthy run, paging for a late landing, calling a slow run stalled, the wrong number of minutes, a heartbeat that does not exist, one failed attempt out of three, the wrong stage, waving a regression through, blocking a clean commit. Each is rejected with the reason.
-9. **Ask the model first** has the shared small model propose the alert instead. The page shows which model answered, and falls back to the code's answer if the reply does not pass.
+The farms, herds and logs are invented, and sending an alert is simulated.
 
-## Why it is built this way
+![A run that never started, with the checks and the proposed page](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/overnight-run-slo-watch/docs/main.webp)
 
-- The pipeline is not a request-serving service. The question is not "was it fast" but "did the run start, finish and land by time T", so the alerts are about start, silence, projected finish and delivery.
-- A page should reach a person while there is still time to act. Projecting the finish from stage progress is what separates "slow but fine" from "will miss", and a late landing is a ticket because paging after the fact fixes nothing.
-- The alert is a claim about a log, so it is checked against the log: every cited event must exist, the numbers must match, and a missed delivery must cite every failed attempt.
-- Staging on every commit is only useful if a regression in the output, not only a failing test, stops the release.
+## Try it
+
+1. The page opens on **The run never started**. Press **Run it**. You see a page alert, 18 minutes late, with the checks and what to look at first.
+2. Press **Send alert (simulated)**. A row appears in the audit table, unless the server has handled 200 runs, when approvals can hit the wrong run.
+3. Press **Running, but too slowly**, then **Run it**. Nothing has failed, but the projected finish is 68 minutes past 05:00.
+4. Press **On track, nobody needs to know**, then **Run it**. The result says no change is proposed, and why.
+5. Under bad proposals, press **Says 5 minutes late; the log says 18**. It is marked rejected, with the reason.
+
+## What it does
+
+| Part | What it does |
+|---|---|
+| Cases | Ten prepared run logs, each with a short description |
+| Run log | Shows the stage events, heartbeats and deadline, with **Run it** and **Ask the model first** |
+| Result | For an alert: the proposal, the checks, next steps, approve or reject. For a quiet run: the reason |
+| Bad proposals | Hand-made wrong answers to send through the same checks |
+| Audit | The latest 50 approvals and rejections since the server started |
+| Eval (offline, reproducible) | Runs the prepared cases and bad proposals and shows what passed |
+
+## How the AI is kept honest
+
+- **Code works out the alert from the log.** It looks at the staging difference, delivery, stage failures, a missed start, silence and projected finish. The limit: the thresholds are fixed, and a run that stops between two stages raises no alert.
+- **A model alert must match on four fields.** Action, stage, number and cited events must equal what code derives. The limit: the model's summary sentence is only checked for length, and it is shown with the proposal.
+- **Quiet runs do not reach the model.** When code finds nothing to alert, the run returns before the model call. The limit: the model cannot catch a problem the rules miss.
+- **A failed check falls back to the code's answer.** So does a text reply with no JSON object, or no configured model. The limit: some malformed replies, such as cited objects instead of event ids, end in a server error.
+
+![A wrong proposal rejected with the reason](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/overnight-run-slo-watch/docs/after.webp)
+
+## Architecture
+
+```mermaid
+flowchart LR
+  B[Browser page] --> A[FastAPI app]
+  A --> E[Run engine]
+  E --> R[Rules and verifier]
+  E -.optional.-> G[Model gateway]
+  A --> M[(Runs and audit in memory)]
+```
+
+## Stack
+
+| Layer | Choice |
+|---|---|
+| Server | Python, FastAPI, Uvicorn, Pydantic |
+| Page | One static HTML file with an inline script |
+| Model | Optional, reached over HTTP through a gateway set by `LLM_GATEWAY_URL` |
+| State | In memory |
+| Tests | pytest, with a small fake gateway for the model path |
+
+## Run it
+
+Needs Python 3.11 or newer.
+
+```bash
+cd projects/overnight-run-slo-watch
+python3 -m venv .venv && source .venv/bin/activate
+pip install -e ".[dev]"
+pytest -q
+python -m gate.evaluate
+uvicorn gate.api:app --port 8080
+```
+
+Open port 8080. Without `LLM_GATEWAY_URL`, **Ask the model first** on a run with an alert says why and shows the code's answer.
 
 ## Technical details
 
-- **Rules** (`src/gate/domain.py`): staging flip rate against tolerance; then delivered on time or late; stage failure; failed delivery attempts; no start after 15 minutes of grace; no event from the current stage for 20 minutes; projected finish (stage start plus elapsed divided by progress, plus the typical time of the stages after it) against the deadline.
-- **Verifier:** events exist, alert type, stage, the number and the deciding events all equal what is re-derived from the log. A model proposal is shown only if it passes; otherwise the code's answer is shown with the reason.
-- **Eval:** `GET /api/eval` runs every case and every bad alert offline (19 checks) and exits non-zero on failure through `python -m gate.evaluate`. The rules and the verifier share one derivation, so the eval proves the checks reject the listed mistakes, and the model path is where a different answer can appear.
-- **Stack:** Python, FastAPI, one static page. Synthetic logs shaped like a staged batch workflow (scheduled, stage start, heartbeat, stage ok or fail, delivery attempt); no queue, database or farm system is called. State is in memory.
-- **Model:** through the shared gateway (`LLM_GATEWAY_URL`); the tier that answered is shown on the page.
-- **Run locally:** `pip install -e .[dev]`, `pytest -q`, `uvicorn gate.api:app --port 8080` with `PYTHONPATH=src`.
+- **Rules:** a staging run that changes more than 2.0% of decisions is blocked. A late delivery gets a ticket, not a page. A run with no stage 15 minutes after its scheduled time, or a current stage silent for 20 minutes, gets a page. The projection adds typical times for the stages still to come.
+- **Privacy:** there is no sign-in. Runs and the audit list are shared by all visitors and reset on restart. With a gateway set, **Ask the model first** on a run with an alert sends it the run log and the visitor's address.
+- **Eval:** `python -m gate.evaluate` exits with an error if a case alerts or stays quiet unexpectedly, or a bad proposal is accepted. The rules and the checks share one derivation, so it does not show that the rules are right.
+- **Data:** the logs are defined in `src/gate/domain.py`, where a helper fills in routine stage events.
+- **Not included:** no queue, database or farm system is called, and no message is sent.
