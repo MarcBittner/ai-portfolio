@@ -1,0 +1,100 @@
+{
+  "StackEvents": [
+    {
+      "StackId": "arn:aws:cloudformation:us-east-1:111122223333:stack/geo-workers-staging/8f9566d9-66d1-4d8a-a3ae-fadf7a749f9c",
+      "EventId": "70044f11-39f6-48c6-b200-7ec4ed8d1cac",
+      "StackName": "geo-workers-staging",
+      "LogicalResourceId": "geo-workers-staging",
+      "PhysicalResourceId": "arn:aws:cloudformation:us-east-1:111122223333:stack/geo-workers-staging/8f9566d9-66d1-4d8a-a3ae-fadf7a749f9c",
+      "ResourceType": "AWS::CloudFormation::Stack",
+      "Timestamp": "2026-11-17T15:36:14.913000+00:00",
+      "ResourceStatus": "UPDATE_ROLLBACK_FAILED",
+      "ResourceStatusReason": "The following resource(s) failed to update: [WorkerTemplate]. "
+    },
+    {
+      "StackId": "arn:aws:cloudformation:us-east-1:111122223333:stack/geo-workers-staging/8f9566d9-66d1-4d8a-a3ae-fadf7a749f9c",
+      "EventId": "WorkerTemplate-UPDATE_FAILED-3550fd47-2e96-4499-b667-7dd4290748a1",
+      "StackName": "geo-workers-staging",
+      "LogicalResourceId": "WorkerTemplate",
+      "PhysicalResourceId": "lt-0c9d8e7f6a5b43210",
+      "ResourceType": "AWS::EC2::LaunchTemplate",
+      "Timestamp": "2026-11-17T15:36:11.486000+00:00",
+      "ResourceStatus": "UPDATE_FAILED",
+      "ResourceStatusReason": "Resource handler returned message: \"The specified launch template, with template ID lt-0c9d8e7f6a5b43210, does not exist. (Service: Ec2, Status Code: 400, Request ID: 93e082e8-de12-4aa5-bbf7-149dfb6b7ca5)\" (RequestToken: d960bf15-7f36-4e9f-b50d-5b34ed6f4ec3, HandlerErrorCode: NotFound)"
+    },
+    {
+      "StackId": "arn:aws:cloudformation:us-east-1:111122223333:stack/geo-workers-staging/8f9566d9-66d1-4d8a-a3ae-fadf7a749f9c",
+      "EventId": "WorkerTemplate-UPDATE_IN_PROGRESS-34405595-f125-4ca4-8ad5-3b8071170441",
+      "StackName": "geo-workers-staging",
+      "LogicalResourceId": "WorkerTemplate",
+      "PhysicalResourceId": "lt-0c9d8e7f6a5b43210",
+      "ResourceType": "AWS::EC2::LaunchTemplate",
+      "Timestamp": "2026-11-17T15:36:09.227000+00:00",
+      "ResourceStatus": "UPDATE_IN_PROGRESS"
+    },
+    {
+      "StackId": "arn:aws:cloudformation:us-east-1:111122223333:stack/geo-workers-staging/8f9566d9-66d1-4d8a-a3ae-fadf7a749f9c",
+      "EventId": "cdd8809c-3ab4-4575-9c68-8f07efc852e6",
+      "StackName": "geo-workers-staging",
+      "LogicalResourceId": "geo-workers-staging",
+      "PhysicalResourceId": "arn:aws:cloudformation:us-east-1:111122223333:stack/geo-workers-staging/8f9566d9-66d1-4d8a-a3ae-fadf7a749f9c",
+      "ResourceType": "AWS::CloudFormation::Stack",
+      "Timestamp": "2026-11-17T15:36:05.546000+00:00",
+      "ResourceStatus": "UPDATE_ROLLBACK_IN_PROGRESS",
+      "ResourceStatusReason": "The following resource(s) failed to update: [WorkerGroup]. "
+    },
+    {
+      "StackId": "arn:aws:cloudformation:us-east-1:111122223333:stack/geo-workers-staging/8f9566d9-66d1-4d8a-a3ae-fadf7a749f9c",
+      "EventId": "WorkerGroup-UPDATE_FAILED-60292436-6269-4d8b-ac0f-ee7e48d71add",
+      "StackName": "geo-workers-staging",
+      "LogicalResourceId": "WorkerGroup",
+      "PhysicalResourceId": "geo-workers-staging-WorkerGroup-2PLX",
+      "ResourceType": "AWS::AutoScaling::AutoScalingGroup",
+      "Timestamp": "2026-11-17T15:36:02.707000+00:00",
+      "ResourceStatus": "UPDATE_FAILED",
+      "ResourceStatusReason": "Received 0 SUCCESS signal(s) out of 1.  Unable to satisfy 100% MinSuccessfulInstancesPercent requirement"
+    },
+    {
+      "StackId": "arn:aws:cloudformation:us-east-1:111122223333:stack/geo-workers-staging/8f9566d9-66d1-4d8a-a3ae-fadf7a749f9c",
+      "EventId": "WorkerGroup-UPDATE_IN_PROGRESS-e7d0451e-7152-4f35-9c3e-1619d4912127",
+      "StackName": "geo-workers-staging",
+      "LogicalResourceId": "WorkerGroup",
+      "PhysicalResourceId": "geo-workers-staging-WorkerGroup-2PLX",
+      "ResourceType": "AWS::AutoScaling::AutoScalingGroup",
+      "Timestamp": "2026-11-17T15:20:10.987000+00:00",
+      "ResourceStatus": "UPDATE_IN_PROGRESS",
+      "ResourceStatusReason": "Rolling update initiated. Terminating 2 obsolete instance(s) in batches of 1, while keeping at least 1 instance(s) in service. Waiting on resource signals with a timeout of PT15M when new instances are added to the autoscaling group."
+    },
+    {
+      "StackId": "arn:aws:cloudformation:us-east-1:111122223333:stack/geo-workers-staging/8f9566d9-66d1-4d8a-a3ae-fadf7a749f9c",
+      "EventId": "WorkerTemplate-UPDATE_COMPLETE-d2407fd0-be34-42fa-8804-91b09afaf1d0",
+      "StackName": "geo-workers-staging",
+      "LogicalResourceId": "WorkerTemplate",
+      "PhysicalResourceId": "lt-0c9d8e7f6a5b43210",
+      "ResourceType": "AWS::EC2::LaunchTemplate",
+      "Timestamp": "2026-11-17T15:20:07.872000+00:00",
+      "ResourceStatus": "UPDATE_COMPLETE"
+    },
+    {
+      "StackId": "arn:aws:cloudformation:us-east-1:111122223333:stack/geo-workers-staging/8f9566d9-66d1-4d8a-a3ae-fadf7a749f9c",
+      "EventId": "WorkerTemplate-UPDATE_IN_PROGRESS-6411aacb-f0ca-432e-ad3e-3d279005e7bd",
+      "StackName": "geo-workers-staging",
+      "LogicalResourceId": "WorkerTemplate",
+      "PhysicalResourceId": "lt-0c9d8e7f6a5b43210",
+      "ResourceType": "AWS::EC2::LaunchTemplate",
+      "Timestamp": "2026-11-17T15:20:04.735000+00:00",
+      "ResourceStatus": "UPDATE_IN_PROGRESS"
+    },
+    {
+      "StackId": "arn:aws:cloudformation:us-east-1:111122223333:stack/geo-workers-staging/8f9566d9-66d1-4d8a-a3ae-fadf7a749f9c",
+      "EventId": "ab5b30e6-f4ad-4ec1-b8cb-20af85463bf1",
+      "StackName": "geo-workers-staging",
+      "LogicalResourceId": "geo-workers-staging",
+      "PhysicalResourceId": "arn:aws:cloudformation:us-east-1:111122223333:stack/geo-workers-staging/8f9566d9-66d1-4d8a-a3ae-fadf7a749f9c",
+      "ResourceType": "AWS::CloudFormation::Stack",
+      "Timestamp": "2026-11-17T15:20:00.160000+00:00",
+      "ResourceStatus": "UPDATE_IN_PROGRESS",
+      "ResourceStatusReason": "User Initiated"
+    }
+  ]
+}
