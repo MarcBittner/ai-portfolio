@@ -62,7 +62,7 @@ flowchart LR
 | Layer | Choice |
 |---|---|
 | Server | TypeScript on Node 22, the built-in HTTP module |
-| Page | One HTML file with plain JavaScript |
+| Page | One HTML file with its own script |
 | Rules | Text patterns over the diff, checks over the run record |
 | Tests | Vitest |
 

@@ -1,36 +1,87 @@
-# agent-harness-design-studio
+# Agent harness design studio
 
-[![CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![Live demo](https://img.shields.io/badge/live-demo-2ea44f)](https://agent-harness-design-studio-demo.tanglement.dev)
+[![projects CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![License: Proprietary](https://img.shields.io/badge/license-proprietary-red.svg)](https://github.com/MarcBittner/ai-portfolio/blob/main/LICENSE)
+[![TypeScript](https://img.shields.io/badge/TypeScript-3178C6?logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
+[![React 18](https://img.shields.io/badge/React-18-61DAFB?logo=react&logoColor=black)](https://react.dev/)
+[![Express](https://img.shields.io/badge/Express-000000?logo=express&logoColor=white)](https://expressjs.com/)
 
-Live: https://agent-harness-design-studio-demo.tanglement.dev
+Teams that put an AI agent in front of customers need to decide when it acts alone and
+when a person steps in. This app lets you change those settings, see the flow redraw, score
+the result on sample conversations and check screens against a shared design library.
 
-![agent configuration screen with the flow and steering controls](docs/screenshot.png)
+**Live demo: [agent-harness-design-studio-demo.tanglement.dev](https://agent-harness-design-studio-demo.tanglement.dev)**
 
-Teams that run AI customer service agents need to change how the agent behaves, check that the change helped, and keep every screen consistent. This is a working design prototype of those tools: a steering screen, an evaluation review, a shared component library and a check for screens built without a designer. All conversations, customers and traces are invented.
+The customers, orders and screens are invented.
+
+![The agent flow and the steering controls](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/agent-harness-design-studio/docs/main.webp)
 
 ## Try it
 
-1. On **Configure & steer**, press **Raise to 72%** and then **Autonomous**. The flow redraws, a **Steering warning** names what is now unsafe, and **Pending change** shows a before and after diff. **Save version** adds it to **Version history**.
-2. Press **Reset to baseline**, open **Evaluate** and press **Run eval**. Six traces are scored on resolution, escalation, policy and tone: 19 of 24 checks pass.
-3. Press **Apply suggested steering change**. The next version is saved, the eval runs again and 24 of 24 checks pass. Press **Pass** or **Fail** on a trace and the reviewed count moves.
-4. Open **Prototype & review**, pick **Escalation review queue** and press **Build prototype**. You get a screen made only from library components.
-5. In the panel with the AI-built screen, press **Run library review**: 12 findings by named rule, 10 of 100 checks. Press **Fix with library components** and it reaches 100 of 100.
+1. On **Configure & steer**, press **Autonomous**. A warning appears in the flow, and the change is listed under **Pending change**. Press **Save version**.
+2. Open **Evaluate** and press **Run eval**. The score reads 17 of 24 checks, with a suggested change below.
+3. Press **Apply suggested steering change**. The score reads 24 of 24, and a new version is saved.
+4. Open **Prototype & review**. Press **Escalation review queue**, then **Build prototype**.
+5. Press **Run library review** on the sample screen, then **Fix with library components**. Compliance goes from 10 to 100.
+
+## Screens
+
+| Screen | What it does |
+|---|---|
+| Configure & steer | Autonomy, escalation line, tone, channels, tools and checks, with the flow and version history |
+| Evaluate | Scores sample conversations, suggests a change and records a person's pass or fail |
+| Design library | Color, spacing and type values, components and patterns |
+| Prototype & review | Builds a prototype outline from a brief and reviews a sample screen |
 
 ## Why it is built this way
 
-- Eval scoring, steering effects and screen review run in code, so every visitor sees the same result and a model never decides whether a check passed. The cost: these are explicit rules, not measured model behaviour.
-- Every change is a diff before it is a version, because a steering change is what customers receive.
-- The prototype builder can only use library components, so a prototype cannot drift from the design system.
-- Status is always shown as text and colour, never colour alone.
+- **Scoring is done by fixed rules, not a model.** Resolution, escalation, policy and tone are checked on six scripted conversations. Limit: their confidence numbers and replies are written in advance, so this tests the settings, not an agent.
+- **A suggested change is scored before you see it.** The projected count comes from the same checks. Limit: it only tries the changes the code knows about, so it may not reach a full score.
+- **The shipped server calls no model.** **Suggest copy with model** returns rule-written text. Limit: the code for a model call is there but the server does not connect it, although the page can say a model gateway is connected.
+- **Review findings name a rule and a fix.** The checks look for unknown components, off-palette colors, off-scale sizes, low contrast, missing focus rings, unlabelled status and missing screen states. Limit: the fix only marks loading, empty and error states as done. It does not build them.
+
+![The sample screen after its findings were fixed](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/agent-harness-design-studio/docs/after.webp)
+
+## Architecture
+
+```mermaid
+flowchart LR
+  B[React page] --> S[Express server]
+  S --> F[Flow and config rules]
+  S --> E[Eval rules]
+  S --> L[Design library and review]
+  S --> P[Prototype composer]
+```
+
+## Stack
+
+| Layer | Choice |
+|---|---|
+| Page | TypeScript, React 18, built with esbuild |
+| Server | Express |
+| Storage | None. Versions and reviewer marks live in the page |
+| Tests | Node's test runner through tsx, plus an eval script |
+
+## Run it
+
+Needs Node 20 or newer.
+
+```bash
+npm ci
+npm test
+npm run eval
+npm run build
+npm start
+```
+
+Then open http://localhost:8080.
 
 ## Technical details
 
-- TypeScript, Node.js with Express, React, built with esbuild into one container.
-- `src/harness.ts` steering and diffs, `src/evals.ts` traces and scoring, `src/library.ts` tokens, components and screen rules, `src/prototype.ts` the composer, `src/app.ts` the API, `web/` the single page app.
-- `npm test` covers flow rules, diffs, scoring, contrast, the screen rules and the composer. `npm run eval` checks the suggestion, the sample briefs and the screen fix. Both run without a model.
-- **Suggest copy with model** uses an OpenAI-compatible endpoint set in `LLM_GATEWAY_URL`. Without it, or when the reply fails the check, the rules write the copy and the screen says so.
-- Not included: sign-in, a database, real conversation data, keyboard and ARIA checks in the screen review.
-
-```sh
-docker build -t agent-harness-design-studio . && docker run -p 8080:8080 agent-harness-design-studio
-```
+- **Settings:** the server replaces unknown values with the defaults and keeps the escalation line between 40 and 90 percent.
+- **Versions:** reloading the page loses saved versions and reviewer marks.
+- **Privacy:** there is no sign-in, and the server keeps none of what you send.
+- **Review input:** the page reviews one built-in sample screen. The review endpoint also accepts a screen of your own.
+- **Tests:** they cover the flow rules, scoring, suggestions, the design library checks and the rule-written copy.
+- **Not included:** no live agent, no real customer channel and no saved data.
