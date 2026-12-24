@@ -1,0 +1,74 @@
+<%= turbo_stream_from @room %>
+<div class="title">
+  <div>
+    <h1><%= Practice::CAPTION %></h1>
+    <p>Deposition of <%= Practice::WITNESS %></p>
+  </div>
+  <p class="seat">You are the <strong><%= Room::ROLES[@seat] %></strong></p>
+</div>
+
+<% if @seat == "examiner" %>
+  <nav class="seats" data-controller="clipboard">
+    <% (Room::SEATS - [ @seat ]).each do |other| %>
+      <a href="<%= seat_path(@room.token_for(other)) %>" target="_blank">Open the <%= Room::ROLES[other].downcase %> seat</a>
+    <% end %>
+    <button type="button" data-action="clipboard#copy" data-clipboard-text-value="<%= seat_url(@room.witness_token) %>">Copy witness link</button>
+  </nav>
+<% end %>
+
+<div class="room">
+  <section class="tray" aria-label="Exhibits">
+    <h2><%= @seat == "witness" ? "Marked exhibits" : "Exhibit tray" %></h2>
+    <ol>
+      <% @exhibits.each do |exhibit| %>
+        <li id="exhibit-<%= exhibit.id %>" class="<%= "on" if exhibit == @presented %>">
+          <span class="sticker <%= "blank" unless exhibit.marked? %>"><%= exhibit.label %></span>
+          <strong><%= exhibit.title %></strong>
+          <small><%= exhibit.source %> · <%= pluralize exhibit.pages.size, "page" %></small>
+          <% if !exhibit.marked? && Room::MAY[@seat].include?(:mark) %>
+            <%= button_to "Mark", mark_path(params[:token], exhibit.id) %>
+          <% elsif exhibit.marked? && Room::MAY[@seat].include?(:present) && exhibit != @presented %>
+            <%= button_to "Put on screen", present_path(params[:token], exhibit.id) %>
+          <% end %>
+        </li>
+      <% end %>
+    </ol>
+    <% if @exhibits.empty? %><p>Nothing has been marked yet.</p><% end %>
+  </section>
+
+  <section class="stage" aria-label="Shared screen">
+    <h2>Shared screen</h2>
+    <% if @presented %>
+      <% page = @room.presented_page %>
+      <article>
+        <p><span class="sticker"><%= @presented.label %></span> <%= @presented.title %> · page <%= page %> of <%= @presented.pages.size %></p>
+        <pre><%= @presented.pages[page - 1] %></pre>
+      </article>
+      <% if Room::MAY[@seat].include?(:page) %>
+        <div class="controls" data-controller="pager">
+          <% if page > 1 %>
+            <%= button_to "Previous page", turn_page_path(params[:token]), params: { number: page - 1 }, form: { data: { pager_target: "previous" } } %>
+          <% end %>
+          <% if page < @presented.pages.size %>
+            <%= button_to "Next page", turn_page_path(params[:token]), params: { number: page + 1 }, form: { data: { pager_target: "next" } } %>
+          <% end %>
+          <%= button_to "Take off screen", withdraw_path(params[:token]) %>
+        </div>
+      <% end %>
+    <% else %>
+      <p class="empty">Nothing is on the screen.</p>
+    <% end %>
+  </section>
+
+  <section class="record" aria-label="Record">
+    <h2>Record</h2>
+    <ul>
+      <% @events.each do |event| %>
+        <li><time><%= event.created_at.utc.strftime("%H:%M:%S") %></time> <%= event.sentence %> <small><%= Room::ROLES[event.seat] %></small></li>
+      <% end %>
+    </ul>
+    <% if @seat != "witness" %>
+      <p><a href="<%= exhibit_index_path(params[:token]) %>">Index of exhibits</a></p>
+    <% end %>
+  </section>
+</div>

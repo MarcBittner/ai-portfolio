@@ -1,0 +1,28 @@
+<h1>Search the production</h1>
+<p><%= number_with_delimiter ProductionPage::PAGES %> invented pages, each with a production number.</p>
+<form action="<%= production_path %>" method="get" class="search">
+  <input type="search" name="q" value="<%= @query %>" aria-label="Words to find" placeholder="written notice of delay" maxlength="100">
+  <button type="submit" class="primary">Search</button>
+</form>
+<p class="examples">Try: <% SearchController::EXAMPLES.each do |example| %><a href="<%= production_path(q: example) %>"><%= example %></a> <% end %></p>
+
+<% if @result %>
+  <p class="timing">
+    <strong><%= number_with_delimiter @result.total %></strong> pages match.
+    Counting them took <strong><%= number_with_precision @result.index_ms, precision: 1 %> ms</strong> with the text index and
+    <strong><%= number_with_precision @result.scan_ms, precision: 1 %> ms</strong> reading every row, measured by PostgreSQL just now.
+  </p>
+  <% if @result.hits.any? %>
+    <div class="scroll">
+      <table>
+        <thead><tr><th>Page</th><th>Custodian</th><th>Passage</th></tr></thead>
+        <tbody>
+          <% @result.hits.each do |bates, custodian, passage| %>
+            <tr><td><%= bates %></td><td><%= custodian %></td><td><%= raw h(passage).gsub("[[", "<mark>").gsub("]]", "</mark>") %></td></tr>
+          <% end %>
+        </tbody>
+      </table>
+    </div>
+    <% if @result.total > 10 %><p>First 10 by production number.</p><% end %>
+  <% end %>
+<% end %>

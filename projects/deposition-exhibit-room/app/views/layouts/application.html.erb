@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Deposition exhibit room</title>
+  <%= csrf_meta_tags %>
+  <%= turbo_refreshes_with method: :morph, scroll: :preserve %>
+  <%= yield :head %>
+  <%= stylesheet_link_tag "application" %>
+  <%= javascript_importmap_tags %>
+</head>
+<body>
+  <header>
+    <a href="<%= root_path %>">Deposition exhibit room</a>
+    <a href="<%= production_path %>">Search the production</a>
+  </header>
+  <main>
+    <% if flash[:alert] %><p class="alert" role="alert"><%= flash[:alert] %></p><% end %>
+    <%= yield %>
+  </main>
+  <footer>Invented case, people and documents. This page used <%= @queries %> database queries before drawing.</footer>
+</body>
+</html>

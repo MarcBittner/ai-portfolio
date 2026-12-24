@@ -1,0 +1,21 @@
+<h1>Index of exhibits</h1>
+<p><%= Practice::CAPTION %> · Deposition of <%= Practice::WITNESS %></p>
+<div class="scroll">
+  <table>
+    <thead><tr><th>Exhibit</th><th>Description</th><th>Production numbers</th><th>Marked (UTC)</th><th>Pages shown</th></tr></thead>
+    <tbody>
+      <% @exhibits.each do |exhibit| %>
+        <tr>
+          <td><%= exhibit.number %></td>
+          <td><%= exhibit.title %></td>
+          <td><%= exhibit.source %></td>
+          <td><%= exhibit.marked_at.utc.strftime("%H:%M:%S") %></td>
+          <td><%= @shown[exhibit.id]&.join(", ") || "none" %> of <%= exhibit.pages.size %></td>
+        </tr>
+      <% end %>
+    </tbody>
+  </table>
+</div>
+<% if @exhibits.empty? %><p>Nothing has been marked yet.</p><% end %>
+<p><a href="<%= record_download_path(params[:token]) %>" data-turbo="false">Download the record (CSV)</a></p>
+<p><a href="<%= seat_path(params[:token]) %>">Back to the room</a></p>

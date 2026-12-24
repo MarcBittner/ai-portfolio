@@ -1,0 +1,10 @@
+<h1>Run the exhibits of a remote deposition</h1>
+<p class="lead">The examining attorney marks a document, puts it on every screen and turns the pages. The court reporter gets a numbered index. The witness sees only what has been marked.</p>
+<p><%= button_to "Open a practice deposition", rooms_path, class: "primary" %></p>
+<ul>
+  <li><strong><%= Practice::CAPTION %></strong></li>
+  <li>Witness: <%= Practice::WITNESS %></li>
+  <li><%= Practice::EXHIBITS.size %> documents waiting in the attorney's tray</li>
+</ul>
+<p>Each practice room is private to whoever holds its three seat links, and is cleared after <%= Room::LIFETIME.in_hours.to_i %> hours.</p>
+<p><a href="<%= production_path %>">Or search <%= number_with_delimiter ProductionPage::PAGES %> pages of the document production</a>.</p>
