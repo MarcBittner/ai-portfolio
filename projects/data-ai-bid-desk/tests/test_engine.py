@@ -87,6 +87,16 @@ def test_odds_by_hand():
     assert engine.weigh(bid(), engine.Plan.of(bid(), known={"sources": 1})).holds == 0
 
 
+def test_overrun_is_the_average_of_the_cases_that_cost_too_much():
+    # Allowed 30,000 x 0.8 = 24,000. The cases cost 25,000 and 35,000: 6,000 over on average.
+    b = bid("price: 50000", "price: 30000")
+    assert engine.weigh(b, engine.Plan.of(b)).overrun == pytest.approx(6000)
+    # Allowed 32,000: only the second case is over, by 3,000. The first must not water that down to 1,500.
+    b = bid("price: 50000", "price: 40000")
+    assert engine.weigh(b, engine.Plan.of(b)).overrun == pytest.approx(3000)
+    assert engine.weigh(bid(), engine.Plan.of(bid())).overrun == 0
+
+
 def test_cutting_an_optional_task_only():
     b = bid()
     o = outcome(b, 0, cut=["extra"])

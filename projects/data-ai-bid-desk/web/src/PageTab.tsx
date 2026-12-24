@@ -1,14 +1,20 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { call } from "./api";
 import type { Check, Lang, Page } from "./types";
 import { WORDS } from "./words";
 
-export function PageTab({ body, lang, model, explain }: { body: object; model: boolean; lang: Lang; explain: (e: unknown) => string[] }) {
+type Kept = { page: Page; text: string; checks: Check[]; stale: boolean };
+/** The page as last seen for each bid and language, so that looking at another screen does not lose the wording. */
+const kept = new Map<string, Kept>();
+
+export function PageTab({ body, lang, model, hopeless, explain }: { body: object; model: boolean; hopeless: boolean; lang: Lang; explain: (e: unknown) => string[] }) {
   const t = WORDS[lang];
-  const [page, setPage] = useState<Page | null>(null);
-  const [text, setText] = useState("");
-  const [checks, setChecks] = useState<Check[]>([]);
-  const [stale, setStale] = useState(false);
+  const key = JSON.stringify(body), was = kept.get(key);
+  const [page, setPage] = useState<Page | null>(was?.page ?? null);
+  const [text, setText] = useState(was?.text ?? "");
+  const [checks, setChecks] = useState<Check[]>(was?.checks ?? []);
+  const [stale, setStale] = useState(was?.stale ?? false);
+  useEffect(() => { if (page) kept.set(key, { page, text, checks, stale }); }, [key, page, text, checks, stale]);
   const [busy, setBusy] = useState(false);
   const [problems, setProblems] = useState<string[]>([]);
   const run = async (job: () => Promise<void>) => {
@@ -18,6 +24,7 @@ export function PageTab({ body, lang, model, explain }: { body: object; model: b
   };
   const write = () => run(async () => { const p = await call<Page>("/api/page", body); setPage(p); setText(p.text); setChecks(p.checks); });
   const check = () => run(async () => { setChecks((await call<{ checks: Check[] }>("/api/page/check", { ...body, text })).checks); });
+  if (hopeless) return <section><h2>{t.screen.page.name}</h2><p>{t.noPage}</p></section>;
   const failed = checks.filter((c) => !c.ok).length;
   return (
     <section>

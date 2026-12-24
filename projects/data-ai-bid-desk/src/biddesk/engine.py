@@ -75,7 +75,7 @@ class Weighed:
     on_time: float
     on_budget: float
     possible: float
-    overrun: float
+    overrun: float  # average over the cases that cost too much
     cases: int
     rows: list[tuple[float, Outcome, bool]] = field(repr=False, default_factory=list)
 
@@ -197,6 +197,8 @@ def weigh(bid: Bid, plan: Plan, cases: list[Outcome] | None = None) -> Weighed:
         w.possible += p * o.possible
         w.overrun += p * max(0.0, o.cost - plan.price * (1 - bid.least_margin / 100))
         w.rows.append((p, o, ok))
+    over = sum(p for p, o, _ in w.rows if not _fits(o, bid, plan)[1])
+    w.overrun = w.overrun / over if over else 0.0
     for k in ("holds", "on_time", "on_budget", "possible"):
         setattr(w, k, min(1.0, round(getattr(w, k), 12)))
     return w

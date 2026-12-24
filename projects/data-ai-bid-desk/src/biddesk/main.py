@@ -12,9 +12,39 @@ from pydantic import Field
 from . import engine, page
 from .bid import CLIENT, Bid, BidError, Strict, parse
 
+
+class BodyLimit:
+    """Stops reading a request once it is too large, so that one visitor cannot use up the memory of all."""
+
+    def __init__(self, inner):
+        self.inner = inner
+
+    async def __call__(self, scope, receive, send):
+        if scope["type"] != "http" or scope["method"] not in ("POST", "PUT", "PATCH"):
+            return await self.inner(scope, receive, send)
+        parts, size, more = [], 0, True
+        while more:
+            m = await receive()
+            if m["type"] == "http.disconnect":
+                return None
+            parts.append(m.get("body", b""))
+            size += len(parts[-1])
+            more = m.get("more_body", False)
+            if size > MAX_BODY:
+                r = JSONResponse({"problems": ["This is too much to read. A bid file may have 60,000 characters"]}, 413,
+                                 {"Cache-Control": "no-store", "Connection": "close"})
+                return await r(scope, receive, send)
+        whole = [{"type": "http.request", "body": b"".join(parts), "more_body": False}]
+
+        async def replay():
+            return whole.pop() if whole else await receive()
+        return await self.inner(scope, replay, send)
+
+
 app = FastAPI(title="Data and AI bid desk")
 SAMPLES = Path(__file__).parent / "samples"
 ORDER = ["claims", "forecast"]
+MAX_BODY = 500_000
 
 
 class PlanIn(Strict):
@@ -62,6 +92,9 @@ async def no_store(request: Request, call_next):
     if not request.url.path.startswith("/assets/"):
         r.headers["Cache-Control"] = "no-store"
     return r
+
+
+app.add_middleware(BodyLimit)
 
 
 def _open(body: BidIn) -> tuple[Bid, engine.Plan]:

@@ -24,7 +24,8 @@ All clients, people and figures are invented.
 2. Under **What would help**, press **Apply** beside the line that adds a data engineer. The bid now holds in 66% of cases, and the project gets cheaper, because the others spend fewer paid days waiting.
 3. Under **What we do not know yet**, press **4 to 7** source systems. The advice becomes **Sign it, with limits in the contract**, and names the limit on read access.
 4. Open **Team and schedule**. The striped parts are the waiting days we pay for.
-5. Open **Page for the client** and press **Write the page**, **Add a slip**, then **Check the wording**. The check stops the margin and the guarantee. **Français** shows it all in French.
+5. Open **Page for the client** and press **Write the page**, **Add a slip**, then **Check the wording**. The check stops the margin and the guarantee.
+   Press **Français**, then **Rédiger la page**, for the page in French.
 
 ## Screens
 
@@ -39,8 +40,8 @@ All clients, people and figures are invented.
 
 - **The odds are counted, not guessed by a model.** The desk schedules the project once for each combination of answers and adds up the chances. The chances themselves are the architect's judgement, and the desk cannot know if they are right.
 - **People are paid while they wait.** Cost runs from a person's first task to their last. This is why one more engineer can lower the cost. A team that can work elsewhere between tasks would cost less than shown.
-- **A limit counts only if the client is likely to keep it.** The desk looks for the limits least likely to be broken. If they would be broken in over 30% of cases, it advises paid discovery instead. It combines at most three excluded answers.
-- **A model may word the client's page, but code decides if it can be sent.** Code checks the numbers, the agreed terms, the language, and words about costs, odds or guarantees. A number written in letters gets past it.
+- **A limit counts only if the client is likely to keep it.** The desk looks for the limits least likely to be broken. If they would be broken in over 30% of cases, it advises paid discovery instead. It combines at most three excluded answers, or two when a bid has over 400 combinations.
+- **A model may word the client's page, but code decides if it can be sent.** Code checks the numbers, the agreed terms, the language, and words about costs, odds or guarantees. It reads words, not meaning: a number written in letters or a false promise in other words gets past it.
 - **It works without a model.** If none is connected, or its page is refused, a rule writes the page and the screen says so.
 
 ![The advice after two changes, with a limit for the contract](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/data-ai-bid-desk/docs/detail.png)
@@ -93,5 +94,5 @@ npm test
 - **Advice:** a fixed price needs 80% of cases to hold. Discovery questions are added until we would know the answer with 90% certainty, or no useful question is left.
 - **Privacy:** the bid lives in the visitor's browser and is sent with each request. The server keeps no copy. A connected model gets the terms and the questions, not our costs.
 - **Settings:** `LLM_GATEWAY_URL` connects a model. `LLM_MODEL` and `LLM_API_KEY` are optional.
-- **Limits:** up to 8 facts, 25 tasks and 500 combinations. Answers are treated as independent of each other. Surprises that nobody listed are covered only by the reserve.
-- **Not included:** sign-in, saved bids on the server, live prices of cloud platforms, and holidays.
+- **Limits:** up to 8 facts, 25 tasks, 500 combinations and 60,000 characters in a bid file. Answers are treated as independent of each other. Surprises that nobody listed are covered only by the reserve.
+- **Not included:** sign-in, saved bids on the server, cloud and model bills, and holidays.

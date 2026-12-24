@@ -121,6 +121,16 @@ def test_a_wrong_plan_is_answered_in_words(plan, says):
     assert any(says in p for p in post("/api/desk", 422, plan=plan)["problems"])
 
 
+def test_a_body_too_large_is_refused_before_it_is_read():
+    # 150 MB in one request used to end the container, for every visitor.
+    r = client.post("/api/desk", content=b"a" * 700_000)
+    assert r.status_code == 413 and r.json()["problems"] and r.headers["cache-control"] == "no-store"
+    # Sent in pieces, without a length up front.
+    assert client.post("/api/desk", content=(b"a" * 100_000 for _ in range(7))).status_code == 413
+    # The longest bid the desk takes still gets in, also when each sign needs six bytes.
+    assert "problems" in post("/api/desk", 422, file="\u00e9" * 60_000)
+
+
 @pytest.mark.parametrize("file", ["", "[]", "a: [", "title: 2026-13-45", "- - - -", "\x00", "a: &x 1", "? [a]\n: b", "[" * 5000])
 def test_a_broken_file_is_answered_in_words(file):
     assert post("/api/desk", 422, file=file)["problems"]

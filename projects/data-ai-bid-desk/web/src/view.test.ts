@@ -33,10 +33,11 @@ describe("chart", () => {
 describe("words", () => {
   it("writes money and percent the way each language does", () => {
     expect(money(293349, "en")).toBe("$293,300");
+    expect(money(7326, "en")).toBe("$7,300");
     expect(exact(390000, "fr").replace(/\s/g, " ")).toBe("390 000 $");
     expect(share(0.41, "fr").replace(/\s/g, " ")).toBe("41 %");
   });
-  it("never rounds a doubt away", () => { expect(pc(0.998)).toBe(99); expect(pc(0.001)).toBe(1); expect(pc(1)).toBe(100); });
+  it("never rounds a doubt away", () => { expect(pc(0.998)).toBe(99); expect(pc(0.001)).toBe(1); expect(pc(1)).toBe(100); expect(pc(0.797)).toBe(79); expect(pc(0.8)).toBe(80); });
   it("falls back to the only language the file has", () => expect(say({ label: "Load", label_fr: "" }, "label", "fr")).toBe("Load"));
   it("has the same words in both languages", () => {
     expect(Object.keys(WORDS.fr)).toEqual(Object.keys(WORDS.en));

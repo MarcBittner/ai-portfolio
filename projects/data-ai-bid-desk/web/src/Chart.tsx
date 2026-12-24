@@ -18,6 +18,7 @@ export function Chart({ desk, lang, onCase }: { desk: Desk; lang: Lang; onCase: 
   const y = (v: number) => h - B - ((v - f.y0) / (f.y1 - f.y0)) * (h - T - B);
   const dx = x(desk.plan.deadline_weeks), dy = y(desk.allowed_cost);
   const kilo = (n: number) => lang === "fr" ? `${num(n / 1000, lang, 0)} k$` : `$${num(n / 1000, lang, 0)}k`;
+  const colon = lang === "fr" ? " :" : ":";
   return (
     <div className="chart" ref={box}>
       <svg width={w} height={h} role="group" aria-label={t.chart}>
@@ -34,8 +35,8 @@ export function Chart({ desk, lang, onCase }: { desk: Desk; lang: Lang; onCase: 
             <title>{`${num(d.weeks, lang)} ${t.weeks}, ${money(d.cost, lang)}, ${t.chance} ${share(d.chance, lang)}`}</title>
           </circle>
         ))}
-        <text className="edgeText" x={dx - 5} y={T + 9} textAnchor="end">{t.date}: {num(desk.plan.deadline_weeks, lang)} {t.weeks}</text>
-        <text className="edgeText" x={w - R} y={dy - 6} textAnchor="end">{t.most}: {money(desk.allowed_cost, lang)}</text>
+        <text className="edgeText" x={dx - 5} y={T + 9} textAnchor="end">{t.date}{colon} {num(desk.plan.deadline_weeks, lang)} {t.weeks}</text>
+        <text className="edgeText" x={w - R} y={dy + 16} textAnchor="end">{t.most}{colon} {money(desk.allowed_cost, lang)}</text>
       </svg>
     </div>
   );

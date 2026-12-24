@@ -123,7 +123,7 @@ def ask_model(f: dict) -> str:
     headers = {"User-Agent": "data-ai-bid-desk"}
     if os.environ.get("LLM_API_KEY"):
         headers["Authorization"] = f"Bearer {os.environ['LLM_API_KEY']}"
-    r = httpx.post(os.environ["LLM_GATEWAY_URL"].rstrip("/") + "/v1/chat/completions", headers=headers, timeout=25, json={
+    r = httpx.post(os.environ["LLM_GATEWAY_URL"].rstrip("/") + "/v1/chat/completions", headers=headers, timeout=httpx.Timeout(25, connect=5), json={
         "model": os.environ.get("LLM_MODEL", "default"), "max_tokens": 500, "temperature": 0.2,
         "messages": [{"role": "system", "content": SYSTEM.format(lang=f["language"])},
                      {"role": "user", "content": json.dumps(f, ensure_ascii=False)}]})

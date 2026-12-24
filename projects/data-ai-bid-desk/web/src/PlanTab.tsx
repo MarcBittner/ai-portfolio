@@ -9,7 +9,7 @@ export function PlanTab({ desk, plan, lang, onPlan, onLikely }: Props) {
   const optional = Object.entries(bid.tasks).filter(([, x]) => x.optional);
   const end = Math.max(c.weeks * 5, desk.plan.deadline_weeks * 5, 1);
   const at = (d: number) => `${(d / end) * 100}%`;
-  const colon = lang === "fr" ? " :" : ":";
+  const colon = lang === "fr" ? " :" : ":";
   const people = (r: string, n: number) => onPlan({ ...plan, people: { ...plan.people, [r]: n } });
   const rows = [...(c.tasks.some((x) => x.role === desk.client) ? [desk.client] : []), ...Object.keys(bid.roles)];
 
@@ -45,6 +45,12 @@ export function PlanTab({ desk, plan, lang, onPlan, onLikely }: Props) {
             })}
           </div>
         </div>
+        <p className="small note">{t.ganttNote}</p>
+        <details><summary>{t.taskList}</summary>
+          <ul className="tasks">{rows.flatMap((r) => c.tasks.filter((x) => x.role === r)).map((x) => (
+            <li key={x.task}><b>{say(bid.tasks[x.task], "label", lang)}</b><br />
+              <small>{bid.roles[x.role] ? say(bid.roles[x.role], "label", lang) : t.clientRole} · {t.span(num(x.start / 5, lang), num(x.end / 5, lang))}</small></li>))}</ul>
+        </details>
       </section>
       <div className="split">
         <section>
