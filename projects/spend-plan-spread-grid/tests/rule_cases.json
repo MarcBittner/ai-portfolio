@@ -1,0 +1,35 @@
+{
+  "about": "Two lines in one office, 12 months. Oct is closed. Allotment is cumulative by quarter. Every other month is 0.",
+  "closed": 1,
+  "lines": [["North", "Roads", "Travel"], ["North", "Roads", "Equipment"]],
+  "allotments": {"North": [300, 500, 800, 900]},
+  "published": {"0,0": 100, "0,1": 100, "0,3": 100, "1,6": 200, "1,9": 200},
+  "held": {"0,0": 100, "0,1": 60, "1,6": 150},
+  "cases": [
+    {"name": "nothing changed", "set": {}, "breaks": []},
+    {"name": "down to exactly what is held", "set": {"0,1": 60}, "breaks": []},
+    {"name": "one dollar below what is held", "set": {"0,1": 59},
+     "breaks": [{"kind": "held", "line": 0, "month": 1, "amount": 1}]},
+    {"name": "a closed month moved", "set": {"0,0": 101},
+     "breaks": [{"kind": "closed", "line": 0, "month": 0, "amount": 1}]},
+    {"name": "up to exactly the first quarter line", "set": {"0,1": 200}, "breaks": []},
+    {"name": "money pulled forward over the second quarter line only",
+     "set": {"0,3": 301, "1,9": 0},
+     "breaks": [{"kind": "allotment", "office": "North", "quarter": 1, "amount": 1}]},
+    {"name": "early spending counts against every later quarter",
+     "set": {"0,1": 401},
+     "breaks": [{"kind": "allotment", "office": "North", "quarter": 0, "amount": 201},
+                {"kind": "allotment", "office": "North", "quarter": 1, "amount": 101},
+                {"kind": "allotment", "office": "North", "quarter": 2, "amount": 1},
+                {"kind": "allotment", "office": "North", "quarter": 3, "amount": 101}]}
+  ],
+  "already_over": {
+    "about": "Same plan, but the year allotment was cut to 650 while 700 is published. Making it smaller is allowed, making it larger is not.",
+    "allotments": {"North": [300, 500, 700, 650]},
+    "cases": [
+      {"name": "still over, but by less", "set": {"1,9": 170}, "breaks": []},
+      {"name": "further over", "set": {"1,9": 201},
+       "breaks": [{"kind": "allotment", "office": "North", "quarter": 3, "amount": 51}]}
+    ]
+  }
+}

@@ -1,0 +1,55 @@
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { margin: 0; font: 14px/1.45 "Segoe UI", system-ui, sans-serif; color: #1c2733; background: #f6f8f9; }
+header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px 20px; padding: 10px 20px; background: #fff; border-bottom: 1px solid #c9d3dc; }
+h1 { font-size: 17px; margin: 0; }
+h2 { font-size: 15px; margin: 0 0 6px; }
+#version { color: #44525f; }
+nav, .row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.row + .row, #errors + .row { margin-top: 10px; }
+main { padding: 14px 20px 20px; max-width: 1560px; margin: 0 auto; }
+#intro { max-width: 150ch; color: #44525f; margin: -8px 0 14px; }
+#jump { display: none; }
+#situation { font-size: 21px; line-height: 1.3; margin: 0 0 14px; max-width: 70ch; font-weight: 600; text-wrap: balance; }
+.desk { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 20px; align-items: start; }
+aside { display: grid; gap: 14px; min-width: 0; }
+aside section { background: #fff; border: 1px solid #c9d3dc; border-radius: 6px; padding: 12px 14px; min-width: 0; }
+p { margin: 0 0 10px; overflow-wrap: anywhere; }
+aside ol { margin: 0 0 10px; padding: 0; list-style: none; display: grid; gap: 8px; }
+aside li { border-top: 1px solid #e3e8ec; padding-top: 8px; overflow-wrap: anywhere; }
+aside li small { display: block; color: #44525f; font-size: 13px; }
+aside li.bad small, .bad { color: #a01c1c; }
+#history { max-height: 260px; overflow-y: auto; margin: 0; }
+#window { display: block; margin-top: 8px; padding: 4px 0; }
+#status { margin: 8px 0 0; }
+#status:empty { display: none; }
+button, input, select, textarea { font: inherit; max-width: 100%; }
+button { border: 1px solid #aab6c2; background: #fff; color: inherit; border-radius: 4px; padding: 6px 12px; min-height: 36px; cursor: pointer; }
+button:hover:not(:disabled) { border-color: #14507a; }
+button.main { background: #14507a; border-color: #14507a; color: #fff; }
+button:disabled { background: #e8ecef; border-color: #c9d3dc; color: #5b6874; cursor: not-allowed; }
+button.link { border: 0; background: none; color: #14507a; text-decoration: underline; padding: 2px 0; min-height: 28px; }
+a { color: #14507a; }
+:focus-visible { outline: 3px solid #e08a00; outline-offset: 1px; }
+#alert, #conflict { background: #fff; border: 2px solid #a01c1c; border-radius: 6px; padding: 14px 16px; margin-bottom: 16px; }
+#conflict { border-color: #b97500; }
+#conflict h2 { font-size: 18px; }
+#conflict p { max-width: 95ch; }
+.table { overflow-x: auto; }
+#conflict table { border-collapse: collapse; width: 100%; min-width: 720px; }
+#conflict th, #conflict td { text-align: left; vertical-align: top; padding: 9px 14px 9px 0; border-top: 1px solid #dde3e8; }
+#conflict thead th { border: 0; color: #44525f; font-weight: 600; padding-top: 0; }
+#conflict td.act { text-align: right; padding-right: 0; white-space: nowrap; }
+.good { color: #1c6b38; }
+dialog { width: min(760px, calc(100vw - 24px)); max-height: calc(100vh - 24px); overflow-y: auto; border: 1px solid #7d8c99; border-radius: 6px; padding: 18px; color: inherit; }
+dialog::backdrop { background: rgb(20 35 50 / 45%); }
+textarea { width: 100%; font: 12px/1.4 ui-monospace, Consolas, monospace; margin-bottom: 8px; }
+select, input { min-height: 36px; }
+#errors { color: #a01c1c; padding-left: 18px; margin: 10px 0; }
+#errors:empty { display: none; }
+footer { padding: 0 20px 24px; color: #44525f; max-width: 1560px; margin: 0 auto; }
+@media (max-width: 1080px) { .desk { grid-template-columns: minmax(0, 1fr); } #jump { display: inline-block; font-weight: 600; padding: 4px 0; } }
+@media (max-width: 640px) { header, main { padding-left: 12px; padding-right: 12px; } footer { padding: 0 12px 20px; } #situation { font-size: 18px; }
+  button, button.link, select, input { min-height: 44px; } #window { padding: 12px 0; }
+  #conflict table { min-width: 0; } #conflict table, #conflict tbody, #conflict tr, #conflict td { display: block; } #conflict thead { display: none; }
+  #conflict tr { border-top: 1px solid #dde3e8; padding: 10px 0; } #conflict td { border: 0; padding: 0 0 8px; } #conflict td.act { text-align: left; } }

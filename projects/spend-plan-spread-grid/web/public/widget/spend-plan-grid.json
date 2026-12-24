@@ -1,0 +1,44 @@
+{
+  "id": "demo.spendplan.grid",
+  "version": "1.0.0",
+  "name": "Spend plan grid",
+  "description": "Spreads a typed total over open months without going below held money or past a quarterly allotment.",
+  "newInstancePrefix": "SpendPlanGrid",
+  "icon": "",
+  "vendor": "",
+  "eula": "",
+  "license": "",
+  "webcomponents": [
+    { "kind": "main", "tag": "spend-plan-grid", "url": "__URL__", "integrity": "__INTEGRITY__", "ignoreIntegrity": false }
+  ],
+  "properties": {
+    "planJson": { "type": "string", "description": "Lines, amounts, held money and allotments", "default": "" },
+    "entriesJson": { "type": "string", "description": "The draft as a list of entries", "default": "[]" },
+    "readOnly": { "type": "boolean", "description": "Show the plan and refuse entries", "default": false },
+    "width": { "type": "integer", "default": 1000 },
+    "height": { "type": "integer", "default": 640 }
+  },
+  "methods": {
+    "selectCell": {
+      "description": "Select a row by its names, separated by |, and a period such as FY, Q3 or M5",
+      "parameters": [{ "name": "row", "type": "string" }, { "name": "period", "type": "string" }],
+      "body": "this.selectCell(row, period);"
+    },
+    "propose": {
+      "description": "Show what an entry would do, without applying it",
+      "parameters": [{ "name": "text", "type": "string" }],
+      "body": "this.propose(text);"
+    },
+    "applyEntry": { "description": "Apply the entry on show", "body": "this.applyEntry();" },
+    "undo": { "description": "Drop the last entry", "body": "this.undo();" },
+    "getChangesJson": {
+      "description": "Changed cells as [line, month, amount]",
+      "returnType": "string",
+      "body": "return this.getChangesJson();"
+    }
+  },
+  "events": {
+    "onDraftChange": { "description": "The list of entries changed" },
+    "onSelect": { "description": "Another cell was selected" }
+  }
+}
