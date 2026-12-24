@@ -1,0 +1,228 @@
+{
+ "format_version": "1.2",
+ "terraform_version": "1.9.8",
+ "variables": {
+  "names": {
+   "value": [
+    "database",
+    "queues"
+   ]
+  }
+ },
+ "resource_changes": [
+  {
+   "address": "aws_kms_key.this[\"database\"]",
+   "previous_address": "aws_kms_key.primary",
+   "mode": "managed",
+   "type": "aws_kms_key",
+   "name": "this",
+   "index": "database",
+   "provider_name": "registry.terraform.io/hashicorp/aws",
+   "change": {
+    "actions": [
+     "no-op"
+    ],
+    "before": {
+     "arn": "arn:aws:kms:us-east-1:123456789012:key/b8e4b305-5b42-45c2-b14d-bcffe37a0d3c",
+     "bypass_policy_lockout_safety_check": false,
+     "custom_key_store_id": "",
+     "customer_master_key_spec": "SYMMETRIC_DEFAULT",
+     "deletion_window_in_days": null,
+     "description": "Platform key",
+     "enable_key_rotation": true,
+     "id": "b8e4b305-5b42-45c2-b14d-bcffe37a0d3c",
+     "is_enabled": true,
+     "key_id": "b8e4b305-5b42-45c2-b14d-bcffe37a0d3c",
+     "key_usage": "ENCRYPT_DECRYPT",
+     "multi_region": false,
+     "policy": "{\"Id\":\"key-default-1\",\"Statement\":[{\"Action\":\"kms:*\",\"Effect\":\"Allow\",\"Principal\":{\"AWS\":\"arn:aws:iam::123456789012:root\"},\"Resource\":\"*\",\"Sid\":\"Enable IAM User Permissions\"}],\"Version\":\"2012-10-17\"}",
+     "rotation_period_in_days": 0,
+     "tags": {},
+     "tags_all": {},
+     "timeouts": null,
+     "xks_key_id": ""
+    },
+    "after": {
+     "arn": "arn:aws:kms:us-east-1:123456789012:key/b8e4b305-5b42-45c2-b14d-bcffe37a0d3c",
+     "bypass_policy_lockout_safety_check": false,
+     "custom_key_store_id": "",
+     "customer_master_key_spec": "SYMMETRIC_DEFAULT",
+     "deletion_window_in_days": null,
+     "description": "Platform key",
+     "enable_key_rotation": true,
+     "id": "b8e4b305-5b42-45c2-b14d-bcffe37a0d3c",
+     "is_enabled": true,
+     "key_id": "b8e4b305-5b42-45c2-b14d-bcffe37a0d3c",
+     "key_usage": "ENCRYPT_DECRYPT",
+     "multi_region": false,
+     "policy": "{\"Id\":\"key-default-1\",\"Statement\":[{\"Action\":\"kms:*\",\"Effect\":\"Allow\",\"Principal\":{\"AWS\":\"arn:aws:iam::123456789012:root\"},\"Resource\":\"*\",\"Sid\":\"Enable IAM User Permissions\"}],\"Version\":\"2012-10-17\"}",
+     "rotation_period_in_days": 0,
+     "tags": {},
+     "tags_all": {},
+     "timeouts": null,
+     "xks_key_id": ""
+    },
+    "after_unknown": {},
+    "before_sensitive": {
+     "tags": {},
+     "tags_all": {}
+    },
+    "after_sensitive": {
+     "tags": {},
+     "tags_all": {}
+    }
+   }
+  },
+  {
+   "address": "aws_kms_key.this[\"queues\"]",
+   "previous_address": "aws_kms_key.secondary",
+   "mode": "managed",
+   "type": "aws_kms_key",
+   "name": "this",
+   "index": "queues",
+   "provider_name": "registry.terraform.io/hashicorp/aws",
+   "change": {
+    "actions": [
+     "no-op"
+    ],
+    "before": {
+     "arn": "arn:aws:kms:us-east-1:123456789012:key/83b5d43f-ffd3-4626-977a-941e586fbbc9",
+     "bypass_policy_lockout_safety_check": false,
+     "custom_key_store_id": "",
+     "customer_master_key_spec": "SYMMETRIC_DEFAULT",
+     "deletion_window_in_days": null,
+     "description": "Platform key",
+     "enable_key_rotation": true,
+     "id": "83b5d43f-ffd3-4626-977a-941e586fbbc9",
+     "is_enabled": true,
+     "key_id": "83b5d43f-ffd3-4626-977a-941e586fbbc9",
+     "key_usage": "ENCRYPT_DECRYPT",
+     "multi_region": false,
+     "policy": "{\"Id\":\"key-default-1\",\"Statement\":[{\"Action\":\"kms:*\",\"Effect\":\"Allow\",\"Principal\":{\"AWS\":\"arn:aws:iam::123456789012:root\"},\"Resource\":\"*\",\"Sid\":\"Enable IAM User Permissions\"}],\"Version\":\"2012-10-17\"}",
+     "rotation_period_in_days": 0,
+     "tags": {},
+     "tags_all": {},
+     "timeouts": null,
+     "xks_key_id": ""
+    },
+    "after": {
+     "arn": "arn:aws:kms:us-east-1:123456789012:key/83b5d43f-ffd3-4626-977a-941e586fbbc9",
+     "bypass_policy_lockout_safety_check": false,
+     "custom_key_store_id": "",
+     "customer_master_key_spec": "SYMMETRIC_DEFAULT",
+     "deletion_window_in_days": null,
+     "description": "Platform key",
+     "enable_key_rotation": true,
+     "id": "83b5d43f-ffd3-4626-977a-941e586fbbc9",
+     "is_enabled": true,
+     "key_id": "83b5d43f-ffd3-4626-977a-941e586fbbc9",
+     "key_usage": "ENCRYPT_DECRYPT",
+     "multi_region": false,
+     "policy": "{\"Id\":\"key-default-1\",\"Statement\":[{\"Action\":\"kms:*\",\"Effect\":\"Allow\",\"Principal\":{\"AWS\":\"arn:aws:iam::123456789012:root\"},\"Resource\":\"*\",\"Sid\":\"Enable IAM User Permissions\"}],\"Version\":\"2012-10-17\"}",
+     "rotation_period_in_days": 0,
+     "tags": {},
+     "tags_all": {},
+     "timeouts": null,
+     "xks_key_id": ""
+    },
+    "after_unknown": {},
+    "before_sensitive": {
+     "tags": {},
+     "tags_all": {}
+    },
+    "after_sensitive": {
+     "tags": {},
+     "tags_all": {}
+    }
+   }
+  }
+ ],
+ "output_changes": {
+  "key_arns": {
+   "actions": [
+    "create"
+   ],
+   "before": null,
+   "after": {
+    "database": "arn:aws:kms:us-east-1:123456789012:key/b8e4b305-5b42-45c2-b14d-bcffe37a0d3c",
+    "queues": "arn:aws:kms:us-east-1:123456789012:key/83b5d43f-ffd3-4626-977a-941e586fbbc9"
+   },
+   "after_unknown": false,
+   "before_sensitive": false,
+   "after_sensitive": false
+  },
+  "primary_key_arn": {
+   "actions": [
+    "delete"
+   ],
+   "before": "arn:aws:kms:us-east-1:123456789012:key/b8e4b305-5b42-45c2-b14d-bcffe37a0d3c",
+   "after": null,
+   "after_unknown": false,
+   "before_sensitive": false,
+   "after_sensitive": false
+  },
+  "secondary_key_arn": {
+   "actions": [
+    "delete"
+   ],
+   "before": "arn:aws:kms:us-east-1:123456789012:key/83b5d43f-ffd3-4626-977a-941e586fbbc9",
+   "after": null,
+   "after_unknown": false,
+   "before_sensitive": false,
+   "after_sensitive": false
+  }
+ },
+ "configuration": {
+  "provider_config": {
+   "aws": {
+    "name": "aws",
+    "full_name": "registry.terraform.io/hashicorp/aws",
+    "version_constraint": "5.70.0",
+    "expressions": {
+     "region": {
+      "constant_value": "us-east-1"
+     }
+    }
+   }
+  },
+  "root_module": {
+   "outputs": {
+    "key_arns": {
+     "expression": {
+      "references": [
+       "aws_kms_key.this"
+      ]
+     }
+    }
+   },
+   "resources": [
+    {
+     "address": "aws_kms_key.this",
+     "mode": "managed",
+     "type": "aws_kms_key",
+     "name": "this",
+     "provider_config_key": "aws",
+     "expressions": {
+      "description": {
+       "constant_value": "Platform key"
+      },
+      "enable_key_rotation": {
+       "constant_value": true
+      }
+     },
+     "schema_version": 0,
+     "for_each_expression": {
+      "references": [
+       "var.names"
+      ]
+     }
+    }
+   ],
+   "variables": {
+    "names": {}
+   }
+  }
+ },
+ "errored": false,
+ "complete": true
+}
