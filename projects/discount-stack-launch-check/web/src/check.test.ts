@@ -2,6 +2,7 @@ import { beforeAll, describe, expect, it } from "vitest";
 import { check, compare, type Result } from "./check";
 import { REPAIRS, repair } from "./repairs";
 import { parseCarts } from "./carts";
+import { groups } from "./groups";
 import { price, toCents } from "./price";
 import { functionInput } from "./input";
 import { runAll, validate } from "./runner";
@@ -124,6 +125,7 @@ describe("the launch check on the sample", () => {
     const r = await after(["custom-product", "count-across"], { ...SETTINGS, combinesWith: { productDiscounts: true, orderDiscounts: false } });
     expect(r.below).toHaveLength(0);
     expect(r.missed).toHaveLength(0);
+    expect([r.today, r.launch, r.today - r.launch]).toEqual([2623519, 1879293, 744226]);
     expect(r.ready).toBe(true);
   });
   it("leaving subscribers out without changing the advert breaks the promise to them", async () => {
@@ -150,6 +152,41 @@ describe("the launch check on the sample", () => {
     const off = rows.find((r) => r.settings.percentage === 25 && r.settings.combinesWith.orderDiscounts && !r.settings.includeSubscriptions)!;
     expect(off.launch).toBe(same.launch);
   }, 60_000);
+});
+
+describe("what the advert says against what the code gives", () => {
+  const apart: Settings = { ...SETTINGS, combinesWith: { productDiscounts: true, orderDiscounts: false } };
+  const fix = (ids: string[]) => ids.reduce((c, id) => repair(c, REPAIRS.find((r) => r.id === id)!)!, DRAFT);
+  it("is not ready while the code still pays subscribers the advert leaves out", async () => {
+    const s = { ...apart, includeSubscriptions: false };
+    const r = check(carts, await runAll(fix(["custom-product", "count-across"]), carts, s), CODES, s);
+    // 36 + 22 + 40 subscription carts of three bags.
+    expect(r.extra).toHaveLength(98);
+    expect(r.ready).toBe(false);
+    expect(groups(r, CODES, s).filter((g) => g.fault === "extra").reduce((n, g) => n + g.count, 0)).toBe(98);
+  });
+  it("is not ready when the code gives the offer to a cart with one bag", async () => {
+    const s = apart;
+    const r = check(carts, await runAll(fix(["custom-product", "count-across"]).replace("count >= minQuantity", "count >= 1"), carts, s), CODES, s);
+    // 90 + 50 + 40 + 35 + 25 carts hold one or two bags.
+    expect(r.extra).toHaveLength(240);
+    expect(r.ready).toBe(false);
+  });
+  it("does not let another code hide a missed offer", () => {
+    const s = { ...SETTINGS, percentage: 15 };
+    const r = check([tripled], [none], CODES, s);
+    // 134.40 less 15% is 114.24, less 20% is 91.39. The code alone leaves 107.52.
+    expect(r.missed).toHaveLength(1);
+    expect([r.missed[0].promised, r.missed[0].got]).toEqual([4301, 2688]);
+  });
+  it("lists a cart that breaks the function even when the offer is not for it", () => {
+    const chews = find((c) => c.code === "CHEWS5");
+    const r = check([chews], [{ ok: false, error: "TypeError: x" }], CODES, SETTINGS);
+    expect(groups(r, CODES, SETTINGS)).toMatchObject([{ fault: "failed", count: 1 }]);
+  });
+  it("counts carts with a code it does not know", () => {
+    expect(check([{ ...tripled, code: "SUMMER" }, tripled], [none, none], CODES, SETTINGS).unknownCodes).toBe(1);
+  });
 });
 
 describe("pasted carts", () => {

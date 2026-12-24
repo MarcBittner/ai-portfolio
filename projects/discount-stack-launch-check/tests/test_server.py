@@ -23,4 +23,7 @@ def test_page_and_worker_may_not_contact_a_server(client):
 
 
 def test_unknown_address(client):
-    assert client.get("/no-such-page").status_code == 404
+    response = client.get("/no-such-page")
+    assert response.status_code == 404
+    assert response.headers["content-type"].startswith("text/html")
+    assert 'href="/"' in response.text
