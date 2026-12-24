@@ -1,6 +1,6 @@
 # Reliability paved road for Rails and Sidekiq teams
 
-[![Live demo](https://img.shields.io/badge/live-demo-2ea44f)](https://rails-reliability-paved-road.demo.tanglement.ai)
+[![Live demo](https://img.shields.io/badge/live-demo-2ea44f)](https://rails-reliability-paved-road-demo.tanglement.dev)
 [![projects CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
 [![License: Proprietary](https://img.shields.io/badge/license-proprietary-red.svg)](https://github.com/MarcBittner/ai-portfolio/blob/main/LICENSE)
 [![Ruby 3.3](https://img.shields.io/badge/Ruby-3.3-CC342D?logo=ruby&logoColor=white)](https://www.ruby-lang.org/)
@@ -12,7 +12,7 @@ A company with many product teams cannot put a reliability engineer beside each 
 gives every team the same short standard for service targets, and lists the slow problems to
 fix before someone is woken by them. The example is an accounting software product.
 
-**Live demo: [rails-reliability-paved-road.demo.tanglement.ai](https://rails-reliability-paved-road.demo.tanglement.ai)**
+**Live demo: [rails-reliability-paved-road-demo.tanglement.dev](https://rails-reliability-paved-road-demo.tanglement.dev)**
 
 All services, teams and traffic are invented.
 
