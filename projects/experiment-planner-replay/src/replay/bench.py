@@ -1,6 +1,7 @@
 """Replay a finished campaign with another planner in the team's chair."""
 
 from collections import defaultdict
+from math import comb
 
 import numpy as np
 
@@ -82,14 +83,16 @@ def refuted(c: Campaign) -> set[str]:
     return out
 
 
-def by_chance(c: Campaign, first: list[str], draws: int = 200) -> list[list[list[str]]]:
-    rng = np.random.default_rng(11)
-    rest = sorted(r.id for r in c.runs if r.id not in set(first))
-    out = []
-    for _ in range(draws):
-        order = [rest[i] for i in rng.permutation(len(rest))]
-        out.append([first, *(order[i:i + c.batch] for i in range(0, len(order), c.batch))])
-    return out
+def by_chance(c: Campaign, first: list[str]) -> float | None:
+    """Exact mean week in which a random order of the other runs reaches the target. None: no run reaches it."""
+    if any(c.objective.reached(c.by_id[i]) for i in first):
+        return 1.0
+    rest = [r for r in c.runs if r.id not in set(first)]
+    n, hits = len(rest), sum(c.objective.reached(r) for r in rest)
+    if not hits:
+        return None
+    # Week 1 and one more week for each time that all hits lie behind the first `gone` runs of the order.
+    return 1 + sum(comb(n - gone, hits) for gone in range(0, n, c.batch)) / comb(n, hits)
 
 
 def starts(c: Campaign, count: int) -> list[list[str]]:

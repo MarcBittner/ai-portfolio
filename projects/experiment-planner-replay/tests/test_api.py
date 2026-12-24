@@ -13,6 +13,7 @@ api = TestClient(main.app)
 @pytest.fixture(autouse=True)
 def no_model(monkeypatch):
     monkeypatch.delenv("LLM_GATEWAY_URL", raising=False)
+    monkeypatch.setattr(llm, "_quiet_until", 0.0)
 
 
 def post(path, **body):
@@ -33,8 +34,11 @@ def play(name, **more):
 
 def test_the_numbers_of_the_readme():
     front = post("open", campaign="front").json()
-    assert (front["team"]["reached"], front["optimizer"]["reached"], front["chance"], front["card"]["runs"]) == (11, 9, 5.4, 96)
+    assert (front["team"]["reached"], front["optimizer"]["reached"], front["chance"], front["card"]["runs"]) == (11, 9, 5.2, 96)
     assert play("front")[0] == 5
+    for name in samples():
+        o = post("open", campaign=name).json()
+        assert o["chance"] < o["team"]["reached"] and (o["card"]["runs"], o["card"]["batch"], o["card"]["open_slots"]) == (96, 6, 2)
     assert play("front", guard=False)[0] == 2
     means = {n: [sum(w) / len(w) for w in post("score", campaign=n).json()["weeks"].values()] for n in ("front", "buffer")}
     assert means == {"front": [3.5, 5.0], "buffer": [4.25, 3.25]}  # agents, optimizer alone
@@ -104,6 +108,17 @@ def test_a_bad_answer_falls_back_to_rules_and_says_so(monkeypatch, bad):
     monkeypatch.setattr(llm.httpx, "post", answer(bad)[0])
     plan = post("plan", campaign="front", weeks=samples()["front"].weeks[:1]).json()
     assert plan["who"]["proposer"] == "rules" and plan["who"]["trouble"] and len(plan["picks"]) == 6
+
+
+def test_a_dead_address_is_not_asked_each_week(monkeypatch):
+    monkeypatch.setenv("LLM_GATEWAY_URL", "http://model.test")
+    fake, calls = answer(httpx.ConnectTimeout("dead"), GOOD, "{}")
+    monkeypatch.setattr(llm.httpx, "post", fake)
+    weeks = samples()["front"].weeks[:1]
+    plans = [post("plan", campaign="front", weeks=weeks).json() for _ in range(3)]
+    assert len(calls) == 1 and all(p["who"]["proposer"] == "rules" and p["who"]["trouble"] for p in plans)
+    monkeypatch.setattr(llm, "_quiet_until", 0.0)
+    assert post("plan", campaign="front", weeks=weeks).json()["who"]["proposer"] == "model"
 
 
 def test_a_reviewer_that_fails_leaves_the_rules_in_charge(monkeypatch):

@@ -1,6 +1,6 @@
 export interface Card {
   id: string; title: string; factors: string[]; names: Record<string, string>; ranges: [number, number][]; target: number; kept: number | null;
-  has_kept: boolean; runs: number; batch: number; result_name: string; kept_name: string;
+  has_kept: boolean; runs: number; batch: number; open_slots: number; result_name: string; kept_name: string;
 }
 export interface Start { campaigns: Card[]; model: boolean; example: string }
 export interface Run {

@@ -1,4 +1,4 @@
-import type { Claim, Now, Opened, Plan, Score } from "./types";
+import type { Card, Claim, Now, Opened, Plan, Score } from "./types";
 
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 export const day = (d: string) => `${Number(d.slice(8))} ${MONTHS[Number(d.slice(5, 7)) - 1]} ${d.slice(0, 4)}`;
@@ -19,11 +19,28 @@ export function rangeText(names: Record<string, string>, c: Pick<Claim, "factor"
 export const planLabel = (week: number) => `Plan week ${week}`;
 export const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 
+/** Who made the plans of one replay: "rules", "model:<name>", and "you" once the visitor changed something. */
+export function madeBy(before: string[], plan: Plan): string[] {
+  const { who } = plan;
+  const now = [who.proposer === "model" ? `model:${who.model || "the model"}` : "rules", who.trouble ? "rules" : "",
+    plan.claims.some((c) => c.by === "you" && c.verdict === "keep") ? "you" : ""];
+  return [...new Set([...before, ...now.filter(Boolean)])];
+}
+export function player(by: string[], fair: boolean): string {
+  if (!fair) return "Agents that saw the final report";
+  const model = by.find((b) => b.startsWith("model:"))?.slice(6);
+  return `Agents, ${!model ? "by rule" : by.includes("rules") ? `partly with ${model}` : `with ${model}`}${by.includes("you") ? ", with your changes" : ""}`;
+}
+
+/** The second limit. The samples measure how many percent are left after heat, an own file may measure anything. */
+export const limitText = (c: Card) => (c.kept === null ? "" : c.id === "own" ? `, and kept of at least ${c.kept}` : `, and at least ${c.kept}% of it left after heat`);
+
 /** The sentence over the chart: what has just happened, and what it means. */
 export function headline(o: Opened, now: Now, plan: Plan | null, clean: boolean): string {
   const unit = o.card.result_name === "efficiency" ? "%" : "";
   const goal = `${o.card.target}${unit}`;
   if (o.team.reached === null) return `No run of this campaign reached ${goal}. Lower the target to replay it.`;
+  if (now.reached === 1) return `The team’s first week already reached ${goal}, so no planner has anything to do. Raise the target to replay it.`;
   if (now.reached !== null) {
     if (!clean) return `Week ${now.reached}, but this does not count. The agents had read the answer.`;
     const chance = o.chance ?? 0;
@@ -31,13 +48,13 @@ export function headline(o: Opened, now: Now, plan: Plan | null, clean: boolean)
   }
   if (now.left === 0) return "All runs are used up, and none reached the target.";
   if (plan) {
-    const steer = plan.claims.filter((c) => c.verdict === "keep").length, out = plan.claims.filter((c) => c.verdict === "drop").length;
+    const kept = plan.claims.filter((c) => c.verdict === "keep"), steer = kept.length, out = plan.claims.filter((c) => c.verdict === "drop").length;
     const refuted = plan.claims.filter((c) => c.code === "AGAINST_OUR_DATA").length;
     const why = refuted ? `Our own runs speak against ${refuted === 1 ? "a claim, so it is" : `${refuted} claims, so they are`} dropped. ` : out ? `${out === 1 ? "A claim is" : `${out} claims are`} dropped. ` : "";
-    return `${why}${steer ? `${steer === 1 ? "One claim steers" : `${steer} claims steer`} the ${plan.picks.length} runs of week ${plan.week}.` : `The optimizer picks week ${plan.week} alone.`}`;
+    return `${why}${steer ? `${steer === 1 ? "One claim steers" : `${steer} claims steer`} the ${plan.picks.length} runs of week ${plan.week}: ${list(kept.map((c) => rangeText(o.card.names, c)))}.` : `The optimizer picks week ${plan.week} alone.`}`;
   }
   const n = now.line.length;
-  if (n === 1) return `The team needed ${weeks(o.team.reached)} to reach ${goal}. Would AI agents have picked the runs better?`;
+  if (n === 1) return `The team needed ${weeks(o.team.reached)} to reach ${goal}. Would the agents have picked the runs better?`;
   const [before, best] = [now.line[n - 2], now.line[n - 1]];
   if (best === null) return `Week ${n} gave no run within the limits yet.`;
   return best === before ? `Week ${n} brought nothing better than ${best}${unit}.` : `Week ${n} raised the best result ${before === null ? "" : `from ${before}${unit} `}to ${best}${unit}. The target is ${goal}.`;

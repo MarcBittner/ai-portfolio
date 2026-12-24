@@ -68,7 +68,7 @@ def check(known: Known, c: Claim) -> Claim:
         if cite in late:
             return drop("FROM_THE_FUTURE", f"{cite} was published after the day of this decision.")
         if cite not in runs and cite not in notes:
-            return drop("NOT_KNOWN_YET", f"{cite} is not measured yet at this point of the replay, so nobody could know it.")
+            return drop("NOT_KNOWN_YET", f"{cite} is no run measured so far and no paper out by then, so it is no evidence.")
     at = known.factors.index(c.factor)
     inside = sum(c.low <= s[at] <= c.high for s in known.candidates)
     if not inside:

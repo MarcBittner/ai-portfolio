@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import type { Card, Now, Opened } from "./types";
 import { ticks } from "./view";
 
-const H = 300, L = 40, T = 22, B = 38;
+const H = 300, L = 40, T = 34, B = 38;
 
 /** Best allowed result so far, week by week. The agents' line grows as the replay goes on. */
 export function Race({ opened, now, leaked }: { opened: Opened; now: Now; leaked: boolean }) {
@@ -49,6 +49,7 @@ export function Race({ opened, now, leaked }: { opened: Opened; now: Now; leaked
       ))}
       {ticks(1, last, 8).filter(Number.isInteger).map((w) => <text key={w} x={x(w)} y={H - B + 20} textAnchor="middle">{w}</text>)}
       <text x={x(1)} y={H - 2}>Week</text>
+      <text x={0} y={12}>{`Best ${card.result_name} so far${card.kept === null ? "" : " within the limit"}`}</text>
       <line x1={L} x2={W - R} y1={y(card.target)} y2={y(card.target)} className="target" />
       <text x={L + 4} y={y(card.target) - 6} className="strong">Target {card.target}</text>
       {lines.map((l, i) => {

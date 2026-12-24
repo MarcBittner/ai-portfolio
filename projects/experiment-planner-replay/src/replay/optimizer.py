@@ -44,6 +44,11 @@ def expected_improvement(mean: np.ndarray, sd: np.ndarray, best: float) -> np.nd
     return (mean - best) * ndtr(z) + sd * np.exp(-0.5 * z * z) / np.sqrt(2 * np.pi)
 
 
+def open_slots(size: int) -> int:
+    """How many runs of a batch ignore the claims."""
+    return max(1, round(size * OPEN_SLOTS))
+
+
 def pick(x: np.ndarray, y: np.ndarray, kept: np.ndarray | None, limit: float | None, candidates: np.ndarray,
          size: int, weight: np.ndarray | None = None) -> list[dict]:
     """The next batch as rows of candidates. weight below 1 marks candidates outside the claims."""
@@ -54,7 +59,7 @@ def pick(x: np.ndarray, y: np.ndarray, kept: np.ndarray | None, limit: float | N
     limits = Surrogate(x, kept) if limit is not None and kept is not None else None
     fine = np.ones(len(y), bool) if limits is None else kept >= limit
     best = float(y[fine].max()) if fine.any() else None
-    free = size if weight is None else max(1, round(size * OPEN_SLOTS))
+    free = size if weight is None else open_slots(size)
     left, out = np.ones(len(candidates), bool), []
     for n in range(size):
         mean, sd = model.predict(candidates)

@@ -13,6 +13,7 @@ from . import bench, llm
 from .agents import Claim, as_dict, decide
 from .campaign import HERE, BadInput, Campaign, own, samples, with_objective
 from .known import look
+from .optimizer import open_slots
 
 WEB = Path(__file__).resolve().parents[2] / "web" / "dist"
 STARTS = 8
@@ -74,16 +75,13 @@ def _measured(c: Campaign, weeks: list[list[str]]) -> dict:
 
 def _card(c: Campaign) -> dict:
     return {"id": c.id, "title": c.title, "factors": c.factors, "names": {f: c.names.get(f, f) for f in c.factors}, "ranges": c.ranges,
-            "target": c.objective.target, "kept": c.objective.kept, "has_kept": c.has_kept, "runs": len(c.runs), "batch": c.batch,
+            "target": c.objective.target, "kept": c.objective.kept, "has_kept": c.has_kept, "runs": len(c.runs), "batch": c.batch, "open_slots": open_slots(c.batch),
             "result_name": c.result_name, "kept_name": c.kept_name}
 
 
 def _chance(c: Campaign, first: list[str]) -> float | None:
-    """Mean week of 200 random orders. None if the target is out of reach for any order."""
-    if not any(c.objective.reached(r) for r in c.runs):
-        return None
-    found = [bench.reached(c, w) for w in bench.by_chance(c, first)]
-    return round(sum(found) / len(found), 1)
+    mean = bench.by_chance(c, first)
+    return None if mean is None else round(mean, 1)
 
 
 @app.get("/health")

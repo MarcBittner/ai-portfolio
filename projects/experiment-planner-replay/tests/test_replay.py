@@ -116,7 +116,7 @@ def test_a_claim_steers_early_and_hardly_later():
     assert late.min() == pytest.approx(0.05 ** (4 / 9))
 
 
-def test_one_run_in_four_ignores_the_claims():
+def test_two_of_eight_runs_ignore_a_wrong_claim():
     c = samples()["buffer"]
     known = look(c, c.weeks[:5])
     wrong = Claim("growth_c", 110, 125, "w", ["P5"], "note", "keep")
@@ -154,6 +154,25 @@ def test_a_replay_uses_every_run_at_most_once_and_stops_at_the_target(name, agen
     weeks = bench.replay(c, c.weeks[0], agents)
     flat = [i for w in weeks for i in w]
     assert len(flat) == len(set(flat)) and bench.reached(c, weeks) == len(weeks)
+
+
+def test_chance_by_hand():
+    # Four open runs, two a week, one of them a hit: it comes in week 2 or 3, each with probability one half.
+    def camp(*rest):
+        runs = [Run(f"T{i}", i // 2 + 1, (float(i), 0.0), r) for i, r in enumerate([1, 1, *rest])]
+        return Campaign("t", "T", dt.date(2026, 1, 5), ("a", "b"), tuple(runs), Objective(30))
+    assert bench.by_chance(camp(1, 1, 31, 1), ["T0", "T1"]) == 2.5
+    # Two hits: only 1 of the 6 pairs of places leaves week 2 empty.
+    assert bench.by_chance(camp(31, 1, 31, 1), ["T0", "T1"]) == pytest.approx(2 + 1 / 6)
+    assert bench.by_chance(camp(1, 1, 1, 1), ["T0", "T1"]) is None
+    assert bench.by_chance(camp(1, 1, 31, 1), ["T4"]) == 1
+
+
+def test_two_of_six_runs_ignore_the_claims():
+    c = samples()["front"]
+    known = look(c, c.weeks[:1])
+    claims, _ = decide(known, set(), None, use_model=False)
+    assert [p["open"] for p in bench.choose(known, 6, claims)] == [False] * 4 + [True] * 2
 
 
 def test_a_failed_device_costs_a_slot_and_ends_nothing():
