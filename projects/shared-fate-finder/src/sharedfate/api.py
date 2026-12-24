@@ -25,6 +25,7 @@ log = logging.getLogger("sharedfate")
 MAX_BODY = 8_000_000
 READ_WITHIN = 14
 LAB_DB_LIMIT = 50
+READING = asyncio.Semaphore(1)
 
 
 def _plain_name(name: str) -> str:
@@ -59,7 +60,6 @@ class RushOrder(Order):
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     app.state.lab = lab = Lab(os.environ.get("DATABASE_URL", "postgresql://app@/postgres?host=/tmp"))
-    app.state.reading = asyncio.Semaphore(1)
     await lab.start()
     yield
     await lab.close()
@@ -183,7 +183,7 @@ async def read_code(request: Request):
         order = ScanOrder.model_validate_json(body)
     except ValueError as error:
         raise HTTPException(422, "The request does not have the expected form.") from error
-    async with request.app.state.reading:
+    async with READING:
         child = await asyncio.create_subprocess_exec(
             sys.executable, "-I", upload.__file__, stdin=asyncio.subprocess.PIPE, stdout=asyncio.subprocess.PIPE,
             stderr=asyncio.subprocess.DEVNULL, env={}, cwd="/")
