@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Position alarm gap finder</title>
+    <link rel="icon" href="data:,">
+  </head>
+  <body>
+    <header>
+      <p class="eyebrow">For the engineer who owns the localization requirements and their tests</p>
+      <h1>Your fault tests pass. Which fault between them puts the vehicle in the wrong place with no alarm?</h1>
+      <p class="lead">A simulated vehicle drives a 60 second trip on a guideway. A Kalman filter in C++ works out its position from UWB, lidar and wheel speed, and raises an alarm when it should not be trusted. The vehicle, the requirements and the numbers are invented.</p>
+    </header>
+    <main>
+      <p id="error" class="error" role="alert" hidden></p>
+      <section id="verdict" class="verdict" aria-live="polite">
+        <h2 id="headline">Loading the filter...</h2>
+        <p id="detail"></p>
+        <div class="row"><button id="next" type="button" hidden></button> <span id="progress" role="status"></span></div>
+      </section>
+      <section class="panel" id="sweepbox">
+        <h2>Between the tests</h2>
+        <div class="row">
+          <label>Fault <select id="fault"></select></label>
+          <button id="sweep" type="button" class="quiet">Look between the tests</button>
+        </div>
+        <p id="sweeptext" class="hint">Tries 25 sizes of the fault, 100 trips each, and marks the sizes where an alarm was missed.</p>
+        <div id="sweepchart"></div>
+        <details id="sweepnumbers" hidden><summary>Numbers behind the chart</summary><div class="scroll"><table id="sweeptable"></table></div></details>
+      </section>
+      <section class="panel">
+        <h2>Tests</h2>
+        <div class="row"><label>Trips for each test <select id="runs"><option>50</option><option selected>300</option><option>1000</option></select></label></div>
+        <div class="scroll"><table id="tests"></table></div>
+        <ul id="requirements" class="hint"></ul>
+        <p class="hint">"Could be" is the highest rate that still fits the count, with 95% confidence. It must be under 1% to pass, so 0 misses in 50 trips is not enough.</p>
+        <div id="casebox" hidden><h3>Test case text</h3><textarea id="case" rows="9" readonly aria-label="Test case text"></textarea><button id="copy" type="button" class="quiet">Copy the text</button> <span id="copied" role="status"></span></div>
+      </section>
+      <section class="panel" id="tracebox" hidden>
+        <h2 id="tracetitle"></h2>
+        <p id="tracetext"></p>
+        <div id="trace"></div>
+        <p class="hint"><span class="key k-error"></span> real position error <span class="key k-bound"></span> error the filter claims at most <span class="key k-gap"></span> no lidar <span class="key k-fault"></span> fault active</p>
+        <button id="download" type="button" class="quiet">Save this trip as a log</button>
+      </section>
+      <section class="panel">
+        <h2>Alarm settings</h2>
+        <p class="hint">A change runs the tests again.</p>
+        <div id="settings" class="settings"></div>
+        <div class="row">
+          <button id="find" type="button" class="quiet">Find settings that pass</button>
+          <button id="today" type="button" class="quiet">Back to today's settings</button>
+        </div>
+        <div id="gridbox" hidden>
+          <p id="gridtext"></p>
+          <div class="scroll"><table id="grid"></table></div>
+          <p class="hint">Each cell first gets 40 trips a test. Cells with no failure get 300. It covers the tests above and ten drift rates from 0.02 to 0.5 m/s. The search draws other random trips than the tests, so the tests are a fresh check of its answer.</p>
+        </div>
+      </section>
+      <section class="panel">
+        <h2>Judge your own log</h2>
+        <p class="hint">Lines of time, true position, estimated position, claimed bound and alarm (0 or 1). The log stays in your browser. It is judged up to the first alarm, with the alert limit and time to alarm set above.</p>
+        <textarea id="log" rows="7" spellcheck="false" aria-label="Log lines" placeholder="time_s,true_m,estimated_m,bound_m,alarm"></textarea>
+        <div class="row">
+          <button id="judge" type="button">Judge this log</button>
+          <label class="file">or open a file <input id="file" type="file" accept=".csv,.txt,.tsv"></label>
+        </div>
+        <p id="logerror" class="error" role="alert" hidden></p>
+      </section>
+      <p><button id="reset" type="button" class="quiet">Reset sample data</button></p>
+    </main>
+    <footer>This is a simulation. It does not show message delays, real reflections or how a real sensor fails. Those need hardware in the loop and track tests.</footer>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
