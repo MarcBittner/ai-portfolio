@@ -2,7 +2,9 @@ package preflight
 
 import (
 	"bytes"
+	"errors"
 	"fmt"
+	"io"
 	"strings"
 
 	"gopkg.in/yaml.v3"
@@ -32,16 +34,18 @@ type Gate struct {
 // ReleaseGate checks a service manifest for the things that only break in a customer's cluster.
 func ReleaseGate(text string) (Gate, error) {
 	if len(text) > MaxValues {
-		return Gate{}, fmt.Errorf("manifest is over %d bytes", MaxValues)
+		return Gate{}, tooLong("manifest")
 	}
 	var s Service
 	d := yaml.NewDecoder(bytes.NewReader([]byte(text)))
 	d.KnownFields(true)
-	if err := d.Decode(&s); err != nil {
-		return Gate{}, fmt.Errorf("manifest: %w", err)
+	if err := d.Decode(&s); errors.Is(err, io.EOF) {
+		return Gate{}, errors.New("The manifest is empty")
+	} else if err != nil {
+		return Gate{}, plainError(err, "manifest", "name: or images:")
 	}
 	if s.Name == "" || len(s.Images) == 0 {
-		return Gate{}, fmt.Errorf("manifest needs a name and at least one image")
+		return Gate{}, errors.New("The manifest needs a name and at least one image")
 	}
 	g := Gate{Service: s.Name, Pass: true}
 	add := func(code, name string, ok bool, good, bad string) {

@@ -1,0 +1,30 @@
+version: 2
+sources:
+  - name: raw
+    tables:
+      - name: patients
+      - name: visits
+      - name: batch_meta
+models:
+  - name: stg_patients
+    columns:
+      - name: patient_id
+        data_tests: [unique, not_null]
+      - name: member_id
+        data_tests: [not_null]
+  - name: stg_visits
+    columns:
+      - name: visit_id
+        data_tests: [unique, not_null]
+      - name: patient_id
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('stg_patients')
+                field: patient_id
+      - name: status
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: [completed, scheduled, cancelled]

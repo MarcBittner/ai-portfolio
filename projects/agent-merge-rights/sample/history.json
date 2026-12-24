@@ -1,0 +1,1770 @@
+{
+ "note": "Invented. Made by scripts/make-history.ts with seed 20261223. No real team worked like this.",
+ "requests": [
+  {
+   "id": "!1001",
+   "title": "Rework reports",
+   "author": "dev-05",
+   "files": [
+    "src/reports/weekly.test.ts",
+    "src/reports/weekly.ts"
+   ]
+  },
+  {
+   "id": "!1002",
+   "title": "Clean up hold queue",
+   "author": "dev-09",
+   "files": [
+    "src/hold-queue/queue.test.ts",
+    "src/hold-queue/queue.ts"
+   ]
+  },
+  {
+   "id": "!1003",
+   "title": "Simplify webhooks",
+   "author": "dev-06",
+   "files": [
+    "src/webhooks/delivery.test.ts",
+    "src/webhooks/delivery.ts"
+   ]
+  },
+  {
+   "id": "!1004",
+   "title": "Clean up project files",
+   "author": "dev-07",
+   "files": [
+    "package.json"
+   ]
+  },
+  {
+   "id": "!1005",
+   "title": "Simplify hold queue",
+   "author": "dev-09",
+   "files": [
+    "src/hold-queue/queue.test.ts",
+    "src/hold-queue/queue.ts"
+   ]
+  },
+  {
+   "id": "!1006",
+   "title": "Extend payment capture and reports",
+   "author": "dev-03",
+   "files": [
+    "src/payment-capture/capture.ts",
+    "src/reports/daily.ts"
+   ]
+  },
+  {
+   "id": "!1007",
+   "title": "Rework metrics",
+   "author": "dev-07",
+   "files": [
+    "src/metrics/percentile.test.ts",
+    "src/metrics/percentile.ts"
+   ]
+  },
+  {
+   "id": "!1008",
+   "title": "Extend project files",
+   "author": "dev-02",
+   "files": [
+    "charts/phone-agent/values.yaml"
+   ]
+  },
+  {
+   "id": "!1009",
+   "title": "Rework metrics",
+   "author": "dev-03",
+   "files": [
+    "src/metrics/service-level.test.ts",
+    "src/metrics/service-level.ts"
+   ]
+  },
+  {
+   "id": "!1010",
+   "title": "Adjust metrics and call transfer",
+   "author": "dev-07",
+   "files": [
+    "src/call-transfer/handover.test.ts",
+    "src/call-transfer/handover.ts",
+    "src/metrics/service-level.ts"
+   ]
+  },
+  {
+   "id": "!1011",
+   "title": "Fix call transfer",
+   "author": "dev-03",
+   "files": [
+    "src/call-transfer/targets.ts"
+   ]
+  },
+  {
+   "id": "!1012",
+   "title": "Simplify hold queue",
+   "author": "dev-06",
+   "files": [
+    "README.md",
+    "src/hold-queue/callback.test.ts",
+    "src/hold-queue/callback.ts"
+   ]
+  },
+  {
+   "id": "!1013",
+   "title": "Simplify hold queue",
+   "author": "dev-07",
+   "files": [
+    "README.md",
+    "src/hold-queue/queue.ts"
+   ]
+  },
+  {
+   "id": "!1014",
+   "title": "Rework call transfer",
+   "author": "dev-07",
+   "files": [
+    "src/call-transfer/transfer.ts"
+   ]
+  },
+  {
+   "id": "!1015",
+   "title": "Adjust hold queue",
+   "author": "dev-09",
+   "files": [
+    "src/hold-queue/callback.ts"
+   ]
+  },
+  {
+   "id": "!1016",
+   "title": "Extend metrics",
+   "author": "dev-09",
+   "files": [
+    "src/metrics/service-level.ts"
+   ]
+  },
+  {
+   "id": "!1017",
+   "title": "Simplify caller verification",
+   "author": "dev-06",
+   "files": [
+    "src/caller-verification/risk.test.ts",
+    "src/caller-verification/risk.ts"
+   ]
+  },
+  {
+   "id": "!1018",
+   "title": "Fix caller verification",
+   "author": "dev-09",
+   "files": [
+    "src/caller-verification/verification.ts"
+   ]
+  },
+  {
+   "id": "!1019",
+   "title": "Fix hold queue and metrics",
+   "author": "dev-06",
+   "files": [
+    "src/hold-queue/callback.ts",
+    "src/metrics/service-level.test.ts",
+    "src/metrics/service-level.ts"
+   ]
+  },
+  {
+   "id": "!1020",
+   "title": "Simplify call transfer",
+   "author": "dev-09",
+   "files": [
+    "src/call-transfer/handover.ts"
+   ]
+  },
+  {
+   "id": "!1021",
+   "title": "Extend metrics and call transfer",
+   "author": "dev-03",
+   "files": [
+    "src/call-transfer/targets.test.ts",
+    "src/call-transfer/targets.ts",
+    "src/metrics/percentile.test.ts",
+    "src/metrics/percentile.ts"
+   ]
+  },
+  {
+   "id": "!1022",
+   "title": "Simplify hold queue",
+   "author": "dev-06",
+   "files": [
+    "src/hold-queue/callback.test.ts",
+    "src/hold-queue/callback.ts"
+   ]
+  },
+  {
+   "id": "!1023",
+   "title": "Simplify payment capture",
+   "author": "dev-01",
+   "files": [
+    "src/payment-capture/capture.test.ts",
+    "src/payment-capture/capture.ts"
+   ]
+  },
+  {
+   "id": "!1024",
+   "title": "Rework reports and payment capture",
+   "author": "dev-02",
+   "files": [
+    "src/payment-capture/refund.test.ts",
+    "src/payment-capture/refund.ts",
+    "src/reports/daily.ts"
+   ]
+  },
+  {
+   "id": "!1025",
+   "title": "Adjust call transfer",
+   "author": "dev-03",
+   "files": [
+    "src/call-transfer/transfer.ts"
+   ]
+  },
+  {
+   "id": "!1026",
+   "title": "Fix call transfer",
+   "author": "dev-04",
+   "files": [
+    "src/call-transfer/transfer.ts"
+   ]
+  },
+  {
+   "id": "!1027",
+   "title": "Extend payment capture",
+   "author": "dev-07",
+   "files": [
+    "src/payment-capture/capture.test.ts",
+    "src/payment-capture/capture.ts"
+   ]
+  },
+  {
+   "id": "!1028",
+   "title": "Simplify hold queue and reports",
+   "author": "dev-06",
+   "files": [
+    "src/hold-queue/queue.ts",
+    "src/reports/weekly.test.ts",
+    "src/reports/weekly.ts"
+   ]
+  },
+  {
+   "id": "!1029",
+   "title": "Simplify reports",
+   "author": "coding-agent",
+   "files": [
+    "src/reports/daily.ts"
+   ]
+  },
+  {
+   "id": "!1030",
+   "title": "Clean up webhooks",
+   "author": "coding-agent",
+   "files": [
+    "src/webhooks/events.ts"
+   ]
+  },
+  {
+   "id": "!1031",
+   "title": "Adjust caller verification",
+   "author": "dev-08",
+   "files": [
+    "src/caller-verification/risk.ts"
+   ]
+  },
+  {
+   "id": "!1032",
+   "title": "Simplify call transfer",
+   "author": "dev-08",
+   "files": [
+    "src/call-transfer/targets.test.ts",
+    "src/call-transfer/targets.ts"
+   ]
+  },
+  {
+   "id": "!1033",
+   "title": "Extend metrics",
+   "author": "dev-04",
+   "files": [
+    "src/metrics/service-level.ts"
+   ]
+  },
+  {
+   "id": "!1034",
+   "title": "Rework metrics and reports",
+   "author": "dev-08",
+   "files": [
+    "src/metrics/service-level.test.ts",
+    "src/metrics/service-level.ts",
+    "src/reports/weekly.ts"
+   ]
+  },
+  {
+   "id": "!1035",
+   "title": "Simplify project files",
+   "author": "dev-01",
+   "files": [
+    "package.json"
+   ]
+  },
+  {
+   "id": "!1036",
+   "title": "Clean up call transfer",
+   "author": "dev-03",
+   "files": [
+    "package.json",
+    "src/call-transfer/transfer.ts"
+   ]
+  },
+  {
+   "id": "!1037",
+   "title": "Adjust call transfer",
+   "author": "dev-09",
+   "files": [
+    "src/call-transfer/handover.ts"
+   ]
+  },
+  {
+   "id": "!1038",
+   "title": "Fix payment capture",
+   "author": "dev-05",
+   "files": [
+    "src/payment-capture/refund.ts"
+   ]
+  },
+  {
+   "id": "!1039",
+   "title": "Simplify reports",
+   "author": "dev-07",
+   "files": [
+    "src/reports/daily.test.ts",
+    "src/reports/daily.ts"
+   ]
+  },
+  {
+   "id": "!1040",
+   "title": "Fix caller verification",
+   "author": "dev-09",
+   "files": [
+    "package.json",
+    "src/caller-verification/risk.test.ts",
+    "src/caller-verification/risk.ts"
+   ]
+  },
+  {
+   "id": "!1041",
+   "title": "Adjust reports",
+   "author": "dev-01",
+   "files": [
+    "src/reports/daily.ts"
+   ]
+  },
+  {
+   "id": "!1042",
+   "title": "Clean up hold queue",
+   "author": "dev-04",
+   "files": [
+    "src/hold-queue/callback.ts"
+   ]
+  },
+  {
+   "id": "!1043",
+   "title": "Clean up reports",
+   "author": "coding-agent",
+   "files": [
+    "src/reports/weekly.ts"
+   ]
+  },
+  {
+   "id": "!1044",
+   "title": "Clean up call transfer",
+   "author": "dev-09",
+   "files": [
+    "src/call-transfer/targets.ts"
+   ]
+  },
+  {
+   "id": "!1045",
+   "title": "Fix call transfer",
+   "author": "dev-07",
+   "files": [
+    "src/call-transfer/handover.ts"
+   ]
+  },
+  {
+   "id": "!1046",
+   "title": "Extend metrics",
+   "author": "dev-07",
+   "files": [
+    "src/metrics/percentile.ts"
+   ]
+  },
+  {
+   "id": "!1047",
+   "title": "Simplify hold queue",
+   "author": "dev-09",
+   "files": [
+    "src/hold-queue/queue.test.ts",
+    "src/hold-queue/queue.ts"
+   ]
+  },
+  {
+   "id": "!1048",
+   "title": "Extend reports",
+   "author": "dev-01",
+   "files": [
+    "src/reports/weekly.ts"
+   ]
+  },
+  {
+   "id": "!1049",
+   "title": "Clean up payment capture",
+   "author": "dev-03",
+   "files": [
+    "src/payment-capture/refund.ts"
+   ]
+  },
+  {
+   "id": "!1050",
+   "title": "Simplify metrics and payment capture",
+   "author": "dev-04",
+   "files": [
+    ".gitlab-ci.yml",
+    "src/metrics/service-level.test.ts",
+    "src/metrics/service-level.ts",
+    "src/payment-capture/capture.test.ts",
+    "src/payment-capture/capture.ts"
+   ]
+  },
+  {
+   "id": "!1051",
+   "title": "Rework payment capture",
+   "author": "dev-02",
+   "files": [
+    "src/payment-capture/capture.test.ts",
+    "src/payment-capture/capture.ts"
+   ]
+  },
+  {
+   "id": "!1052",
+   "title": "Rework project files",
+   "author": "dev-06",
+   "files": [
+    "package.json"
+   ]
+  },
+  {
+   "id": "!1053",
+   "title": "Adjust caller verification and payment capture",
+   "author": "dev-04",
+   "files": [
+    "src/caller-verification/verification.test.ts",
+    "src/caller-verification/verification.ts",
+    "src/payment-capture/refund.test.ts",
+    "src/payment-capture/refund.ts"
+   ]
+  },
+  {
+   "id": "!1054",
+   "title": "Rework call transfer",
+   "author": "dev-04",
+   "files": [
+    "src/call-transfer/transfer.test.ts",
+    "src/call-transfer/transfer.ts"
+   ]
+  },
+  {
+   "id": "!1055",
+   "title": "Fix payment capture",
+   "author": "coding-agent",
+   "files": [
+    "src/payment-capture/refund.ts"
+   ]
+  },
+  {
+   "id": "!1056",
+   "title": "Simplify metrics",
+   "author": "dev-07",
+   "files": [
+    "src/metrics/service-level.test.ts",
+    "src/metrics/service-level.ts"
+   ]
+  },
+  {
+   "id": "!1057",
+   "title": "Adjust call transfer and metrics",
+   "author": "dev-01",
+   "files": [
+    "src/call-transfer/targets.test.ts",
+    "src/call-transfer/targets.ts",
+    "src/metrics/service-level.ts"
+   ]
+  },
+  {
+   "id": "!1058",
+   "title": "Simplify project files",
+   "author": "dev-04",
+   "files": [
+    ".gitlab-ci.yml"
+   ]
+  },
+  {
+   "id": "!1059",
+   "title": "Rework reports",
+   "author": "dev-07",
+   "files": [
+    "src/reports/daily.test.ts",
+    "src/reports/daily.ts"
+   ]
+  },
+  {
+   "id": "!1060",
+   "title": "Clean up caller verification",
+   "author": "dev-06",
+   "files": [
+    "src/caller-verification/verification.ts"
+   ]
+  },
+  {
+   "id": "!1061",
+   "title": "Fix payment capture",
+   "author": "dev-08",
+   "files": [
+    "src/payment-capture/capture.test.ts",
+    "src/payment-capture/capture.ts"
+   ]
+  },
+  {
+   "id": "!1062",
+   "title": "Fix project files",
+   "author": "dev-05",
+   "files": [
+    ".gitlab-ci.yml"
+   ]
+  },
+  {
+   "id": "!1063",
+   "title": "Simplify call transfer",
+   "author": "dev-07",
+   "files": [
+    ".gitlab-ci.yml",
+    "src/call-transfer/handover.test.ts",
+    "src/call-transfer/handover.ts"
+   ]
+  },
+  {
+   "id": "!1064",
+   "title": "Rework reports",
+   "author": "dev-03",
+   "files": [
+    "src/reports/daily.test.ts",
+    "src/reports/daily.ts"
+   ]
+  },
+  {
+   "id": "!1065",
+   "title": "Extend metrics",
+   "author": "dev-04",
+   "files": [
+    "src/metrics/service-level.test.ts",
+    "src/metrics/service-level.ts"
+   ]
+  },
+  {
+   "id": "!1066",
+   "title": "Clean up hold queue",
+   "author": "dev-03",
+   "files": [
+    "src/hold-queue/callback.test.ts",
+    "src/hold-queue/callback.ts"
+   ]
+  },
+  {
+   "id": "!1067",
+   "title": "Extend payment capture",
+   "author": "dev-08",
+   "files": [
+    "src/payment-capture/capture.ts"
+   ]
+  },
+  {
+   "id": "!1068",
+   "title": "Fix caller verification",
+   "author": "coding-agent",
+   "files": [
+    "src/caller-verification/verification.ts"
+   ]
+  },
+  {
+   "id": "!1069",
+   "title": "Rework hold queue",
+   "author": "dev-03",
+   "files": [
+    "src/hold-queue/callback.test.ts",
+    "src/hold-queue/callback.ts"
+   ]
+  },
+  {
+   "id": "!1070",
+   "title": "Extend reports",
+   "author": "coding-agent",
+   "files": [
+    "src/reports/weekly.ts"
+   ]
+  },
+  {
+   "id": "!1071",
+   "title": "Rework hold queue and metrics",
+   "author": "dev-03",
+   "files": [
+    "src/hold-queue/queue.test.ts",
+    "src/hold-queue/queue.ts",
+    "src/metrics/service-level.ts"
+   ]
+  },
+  {
+   "id": "!1072",
+   "title": "Fix webhooks",
+   "author": "dev-09",
+   "files": [
+    "src/webhooks/signature.ts"
+   ]
+  },
+  {
+   "id": "!1073",
+   "title": "Clean up webhooks",
+   "author": "dev-03",
+   "files": [
+    "src/webhooks/events.test.ts",
+    "src/webhooks/events.ts"
+   ]
+  },
+  {
+   "id": "!1074",
+   "title": "Fix reports",
+   "author": "coding-agent",
+   "files": [
+    "src/reports/weekly.test.ts",
+    "src/reports/weekly.ts"
+   ]
+  },
+  {
+   "id": "!1075",
+   "title": "Rework project files",
+   "author": "dev-04",
+   "files": [
+    "charts/phone-agent/values.yaml"
+   ]
+  },
+  {
+   "id": "!1076",
+   "title": "Simplify project files",
+   "author": "dev-02",
+   "files": [
+    "charts/phone-agent/values.yaml"
+   ]
+  },
+  {
+   "id": "!1077",
+   "title": "Fix reports",
+   "author": "dev-08",
+   "files": [
+    "src/reports/daily.ts"
+   ]
+  },
+  {
+   "id": "!1078",
+   "title": "Extend project files",
+   "author": "dev-07",
+   "files": [
+    ".gitlab-ci.yml"
+   ]
+  },
+  {
+   "id": "!1079",
+   "title": "Adjust call transfer",
+   "author": "dev-09",
+   "files": [
+    "src/call-transfer/transfer.test.ts",
+    "src/call-transfer/transfer.ts"
+   ]
+  },
+  {
+   "id": "!1080",
+   "title": "Adjust payment capture",
+   "author": "dev-01",
+   "files": [
+    "src/payment-capture/refund.test.ts",
+    "src/payment-capture/refund.ts"
+   ]
+  },
+  {
+   "id": "!1081",
+   "title": "Rework project files",
+   "author": "dev-01",
+   "files": [
+    "package.json"
+   ]
+  },
+  {
+   "id": "!1082",
+   "title": "Rework call transfer and webhooks",
+   "author": "dev-02",
+   "files": [
+    "src/call-transfer/handover.test.ts",
+    "src/call-transfer/handover.ts",
+    "src/webhooks/delivery.test.ts",
+    "src/webhooks/delivery.ts"
+   ]
+  },
+  {
+   "id": "!1083",
+   "title": "Simplify hold queue and payment capture",
+   "author": "dev-08",
+   "files": [
+    "src/hold-queue/queue.ts",
+    "src/payment-capture/capture.test.ts",
+    "src/payment-capture/capture.ts"
+   ]
+  },
+  {
+   "id": "!1084",
+   "title": "Extend metrics and payment capture",
+   "author": "dev-02",
+   "files": [
+    "src/metrics/percentile.ts",
+    "src/payment-capture/refund.test.ts",
+    "src/payment-capture/refund.ts"
+   ]
+  },
+  {
+   "id": "!1085",
+   "title": "Clean up metrics",
+   "author": "dev-04",
+   "files": [
+    "src/metrics/percentile.ts"
+   ]
+  },
+  {
+   "id": "!1086",
+   "title": "Extend caller verification and payment capture",
+   "author": "dev-01",
+   "files": [
+    "src/caller-verification/verification.test.ts",
+    "src/caller-verification/verification.ts",
+    "src/payment-capture/capture.test.ts",
+    "src/payment-capture/capture.ts"
+   ]
+  },
+  {
+   "id": "!1087",
+   "title": "Fix call transfer",
+   "author": "dev-08",
+   "files": [
+    "src/call-transfer/handover.ts"
+   ]
+  },
+  {
+   "id": "!1088",
+   "title": "Fix hold queue",
+   "author": "dev-04",
+   "files": [
+    "src/hold-queue/callback.test.ts",
+    "src/hold-queue/callback.ts"
+   ]
+  },
+  {
+   "id": "!1089",
+   "title": "Simplify reports",
+   "author": "dev-04",
+   "files": [
+    "src/reports/weekly.test.ts",
+    "src/reports/weekly.ts"
+   ]
+  },
+  {
+   "id": "!1090",
+   "title": "Clean up metrics",
+   "author": "coding-agent",
+   "files": [
+    "src/metrics/percentile.test.ts",
+    "src/metrics/percentile.ts"
+   ]
+  },
+  {
+   "id": "!1091",
+   "title": "Extend hold queue and payment capture",
+   "author": "dev-05",
+   "files": [
+    "src/hold-queue/queue.test.ts",
+    "src/hold-queue/queue.ts",
+    "src/payment-capture/capture.test.ts",
+    "src/payment-capture/capture.ts"
+   ]
+  },
+  {
+   "id": "!1092",
+   "title": "Clean up reports",
+   "author": "dev-08",
+   "files": [
+    ".gitlab-ci.yml",
+    "src/reports/weekly.ts"
+   ]
+  },
+  {
+   "id": "!1093",
+   "title": "Extend metrics",
+   "author": "coding-agent",
+   "files": [
+    "src/metrics/percentile.ts"
+   ]
+  },
+  {
+   "id": "!1094",
+   "title": "Fix call transfer",
+   "author": "dev-03",
+   "files": [
+    "src/call-transfer/transfer.test.ts",
+    "src/call-transfer/transfer.ts"
+   ]
+  },
+  {
+   "id": "!1095",
+   "title": "Simplify call transfer",
+   "author": "dev-06",
+   "files": [
+    "src/call-transfer/targets.test.ts",
+    "src/call-transfer/targets.ts"
+   ]
+  },
+  {
+   "id": "!1096",
+   "title": "Simplify hold queue",
+   "author": "coding-agent",
+   "files": [
+    "src/hold-queue/queue.test.ts",
+    "src/hold-queue/queue.ts"
+   ]
+  },
+  {
+   "id": "!1097",
+   "title": "Rework reports",
+   "author": "dev-09",
+   "files": [
+    "src/reports/weekly.ts"
+   ]
+  },
+  {
+   "id": "!1098",
+   "title": "Clean up project files",
+   "author": "dev-03",
+   "files": [
+    ".gitlab-ci.yml"
+   ]
+  },
+  {
+   "id": "!1099",
+   "title": "Extend hold queue and call transfer",
+   "author": "dev-02",
+   "files": [
+    "src/call-transfer/handover.ts",
+    "src/hold-queue/queue.ts"
+   ]
+  },
+  {
+   "id": "!1100",
+   "title": "Adjust hold queue",
+   "author": "dev-05",
+   "files": [
+    "src/hold-queue/callback.test.ts",
+    "src/hold-queue/callback.ts"
+   ]
+  },
+  {
+   "id": "!1101",
+   "title": "Clean up call transfer",
+   "author": "dev-03",
+   "files": [
+    "src/call-transfer/targets.test.ts",
+    "src/call-transfer/targets.ts"
+   ]
+  },
+  {
+   "id": "!1102",
+   "title": "Extend call transfer",
+   "author": "dev-05",
+   "files": [
+    "src/call-transfer/handover.test.ts",
+    "src/call-transfer/handover.ts"
+   ]
+  },
+  {
+   "id": "!1103",
+   "title": "Adjust call transfer",
+   "author": "dev-01",
+   "files": [
+    "src/call-transfer/handover.test.ts",
+    "src/call-transfer/handover.ts"
+   ]
+  },
+  {
+   "id": "!1104",
+   "title": "Adjust call transfer",
+   "author": "dev-09",
+   "files": [
+    "src/call-transfer/targets.ts"
+   ]
+  },
+  {
+   "id": "!1105",
+   "title": "Rework project files",
+   "author": "coding-agent",
+   "files": [
+    ".gitlab-ci.yml"
+   ]
+  },
+  {
+   "id": "!1106",
+   "title": "Simplify metrics",
+   "author": "dev-06",
+   "files": [
+    "src/metrics/service-level.test.ts",
+    "src/metrics/service-level.ts"
+   ]
+  },
+  {
+   "id": "!1107",
+   "title": "Simplify hold queue",
+   "author": "dev-02",
+   "files": [
+    "src/hold-queue/callback.test.ts",
+    "src/hold-queue/callback.ts"
+   ]
+  },
+  {
+   "id": "!1108",
+   "title": "Clean up hold queue",
+   "author": "coding-agent",
+   "files": [
+    "src/hold-queue/queue.ts"
+   ]
+  },
+  {
+   "id": "!1109",
+   "title": "Fix project files",
+   "author": "dev-08",
+   "files": [
+    "charts/phone-agent/values.yaml"
+   ]
+  },
+  {
+   "id": "!1110",
+   "title": "Fix project files",
+   "author": "dev-06",
+   "files": [
+    ".gitlab-ci.yml"
+   ]
+  },
+  {
+   "id": "!1111",
+   "title": "Rework call transfer",
+   "author": "dev-03",
+   "files": [
+    "src/call-transfer/targets.test.ts",
+    "src/call-transfer/targets.ts"
+   ]
+  },
+  {
+   "id": "!1112",
+   "title": "Rework reports",
+   "author": "dev-08",
+   "files": [
+    "src/reports/daily.ts"
+   ]
+  },
+  {
+   "id": "!1113",
+   "title": "Clean up webhooks and reports",
+   "author": "dev-07",
+   "files": [
+    "src/reports/daily.ts",
+    "src/webhooks/events.ts"
+   ]
+  },
+  {
+   "id": "!1114",
+   "title": "Fix hold queue",
+   "author": "dev-08",
+   "files": [
+    "src/hold-queue/callback.test.ts",
+    "src/hold-queue/callback.ts"
+   ]
+  },
+  {
+   "id": "!1115",
+   "title": "Extend metrics",
+   "author": "dev-06",
+   "files": [
+    "src/metrics/percentile.test.ts",
+    "src/metrics/percentile.ts"
+   ]
+  },
+  {
+   "id": "!1116",
+   "title": "Extend call transfer",
+   "author": "dev-03",
+   "files": [
+    "src/call-transfer/transfer.test.ts",
+    "src/call-transfer/transfer.ts"
+   ]
+  },
+  {
+   "id": "!1117",
+   "title": "Adjust call transfer",
+   "author": "dev-02",
+   "files": [
+    "src/call-transfer/targets.test.ts",
+    "src/call-transfer/targets.ts"
+   ]
+  },
+  {
+   "id": "!1118",
+   "title": "Clean up caller verification and webhooks",
+   "author": "dev-07",
+   "files": [
+    "src/caller-verification/verification.ts",
+    "src/webhooks/events.ts"
+   ]
+  },
+  {
+   "id": "!1119",
+   "title": "Fix webhooks",
+   "author": "dev-02",
+   "files": [
+    "src/webhooks/signature.test.ts",
+    "src/webhooks/signature.ts"
+   ]
+  },
+  {
+   "id": "!1120",
+   "title": "Extend call transfer",
+   "author": "dev-01",
+   "files": [
+    "src/call-transfer/targets.ts"
+   ]
+  },
+  {
+   "id": "!1121",
+   "title": "Fix payment capture",
+   "author": "dev-03",
+   "files": [
+    "src/payment-capture/capture.ts"
+   ]
+  },
+  {
+   "id": "!1122",
+   "title": "Simplify reports",
+   "author": "dev-05",
+   "files": [
+    ".gitlab-ci.yml",
+    "src/reports/daily.test.ts",
+    "src/reports/daily.ts"
+   ]
+  },
+  {
+   "id": "!1123",
+   "title": "Clean up project files",
+   "author": "coding-agent",
+   "files": [
+    "package.json"
+   ]
+  },
+  {
+   "id": "!1124",
+   "title": "Simplify payment capture and call transfer",
+   "author": "dev-04",
+   "files": [
+    "src/call-transfer/transfer.ts",
+    "src/payment-capture/refund.ts"
+   ]
+  },
+  {
+   "id": "!1125",
+   "title": "Rework metrics",
+   "author": "dev-07",
+   "files": [
+    "src/metrics/percentile.test.ts",
+    "src/metrics/percentile.ts"
+   ]
+  },
+  {
+   "id": "!1126",
+   "title": "Adjust hold queue and reports",
+   "author": "dev-02",
+   "files": [
+    "src/hold-queue/queue.test.ts",
+    "src/hold-queue/queue.ts",
+    "src/reports/weekly.test.ts",
+    "src/reports/weekly.ts"
+   ]
+  },
+  {
+   "id": "!1127",
+   "title": "Adjust call transfer",
+   "author": "dev-07",
+   "files": [
+    "src/call-transfer/transfer.test.ts",
+    "src/call-transfer/transfer.ts"
+   ]
+  },
+  {
+   "id": "!1128",
+   "title": "Rework metrics and call transfer",
+   "author": "coding-agent",
+   "files": [
+    "src/call-transfer/handover.ts",
+    "src/metrics/service-level.test.ts",
+    "src/metrics/service-level.ts"
+   ]
+  },
+  {
+   "id": "!1129",
+   "title": "Adjust webhooks and metrics",
+   "author": "dev-07",
+   "files": [
+    "src/metrics/percentile.test.ts",
+    "src/metrics/percentile.ts",
+    "src/webhooks/delivery.test.ts",
+    "src/webhooks/delivery.ts"
+   ]
+  },
+  {
+   "id": "!1130",
+   "title": "Clean up project files",
+   "author": "dev-09",
+   "files": [
+    "package.json"
+   ]
+  },
+  {
+   "id": "!1131",
+   "title": "Simplify payment capture",
+   "author": "dev-05",
+   "files": [
+    "src/payment-capture/capture.ts"
+   ]
+  },
+  {
+   "id": "!1132",
+   "title": "Clean up hold queue",
+   "author": "dev-04",
+   "files": [
+    "src/hold-queue/queue.ts"
+   ]
+  },
+  {
+   "id": "!1133",
+   "title": "Extend hold queue",
+   "author": "dev-06",
+   "files": [
+    "src/hold-queue/queue.test.ts",
+    "src/hold-queue/queue.ts"
+   ]
+  },
+  {
+   "id": "!1134",
+   "title": "Fix project files",
+   "author": "dev-04",
+   "files": [
+    "README.md"
+   ]
+  },
+  {
+   "id": "!1135",
+   "title": "Clean up call transfer",
+   "author": "dev-02",
+   "files": [
+    ".gitlab-ci.yml",
+    "src/call-transfer/handover.test.ts",
+    "src/call-transfer/handover.ts"
+   ]
+  },
+  {
+   "id": "!1136",
+   "title": "Rework metrics",
+   "author": "dev-09",
+   "files": [
+    "src/metrics/service-level.test.ts",
+    "src/metrics/service-level.ts"
+   ]
+  },
+  {
+   "id": "!1137",
+   "title": "Adjust hold queue",
+   "author": "dev-06",
+   "files": [
+    "src/hold-queue/queue.test.ts",
+    "src/hold-queue/queue.ts"
+   ]
+  },
+  {
+   "id": "!1138",
+   "title": "Extend webhooks",
+   "author": "dev-04",
+   "files": [
+    "src/webhooks/signature.test.ts",
+    "src/webhooks/signature.ts"
+   ]
+  },
+  {
+   "id": "!1139",
+   "title": "Extend webhooks",
+   "author": "dev-05",
+   "files": [
+    "src/webhooks/events.test.ts",
+    "src/webhooks/events.ts"
+   ]
+  },
+  {
+   "id": "!1140",
+   "title": "Clean up call transfer",
+   "author": "dev-05",
+   "files": [
+    "src/call-transfer/handover.test.ts",
+    "src/call-transfer/handover.ts"
+   ]
+  },
+  {
+   "id": "!1141",
+   "title": "Clean up call transfer",
+   "author": "dev-06",
+   "files": [
+    "README.md",
+    "src/call-transfer/targets.test.ts",
+    "src/call-transfer/targets.ts"
+   ]
+  },
+  {
+   "id": "!1142",
+   "title": "Clean up caller verification",
+   "author": "dev-01",
+   "files": [
+    "src/caller-verification/verification.test.ts",
+    "src/caller-verification/verification.ts"
+   ]
+  },
+  {
+   "id": "!1143",
+   "title": "Clean up hold queue and metrics",
+   "author": "dev-05",
+   "files": [
+    "src/hold-queue/callback.ts",
+    "src/metrics/percentile.ts"
+   ]
+  },
+  {
+   "id": "!1144",
+   "title": "Clean up hold queue",
+   "author": "dev-07",
+   "files": [
+    "src/hold-queue/queue.ts"
+   ]
+  },
+  {
+   "id": "!1145",
+   "title": "Clean up metrics",
+   "author": "dev-08",
+   "files": [
+    "src/metrics/service-level.test.ts",
+    "src/metrics/service-level.ts"
+   ]
+  },
+  {
+   "id": "!1146",
+   "title": "Fix caller verification",
+   "author": "dev-02",
+   "files": [
+    "src/caller-verification/verification.test.ts",
+    "src/caller-verification/verification.ts"
+   ]
+  },
+  {
+   "id": "!1147",
+   "title": "Rework payment capture",
+   "author": "dev-02",
+   "files": [
+    "src/payment-capture/capture.ts"
+   ]
+  },
+  {
+   "id": "!1148",
+   "title": "Clean up caller verification and reports",
+   "author": "dev-08",
+   "files": [
+    "src/caller-verification/verification.ts",
+    "src/reports/daily.ts"
+   ]
+  },
+  {
+   "id": "!1149",
+   "title": "Adjust reports",
+   "author": "dev-02",
+   "files": [
+    "src/reports/daily.test.ts",
+    "src/reports/daily.ts"
+   ]
+  },
+  {
+   "id": "!1150",
+   "title": "Clean up call transfer and webhooks",
+   "author": "dev-03",
+   "files": [
+    "src/call-transfer/handover.ts",
+    "src/webhooks/delivery.ts"
+   ]
+  },
+  {
+   "id": "!1151",
+   "title": "Extend project files",
+   "author": "dev-02",
+   "files": [
+    "charts/phone-agent/values.yaml"
+   ]
+  },
+  {
+   "id": "!1152",
+   "title": "Extend caller verification",
+   "author": "dev-09",
+   "files": [
+    "src/caller-verification/verification.ts"
+   ]
+  },
+  {
+   "id": "!1153",
+   "title": "Clean up hold queue and call transfer",
+   "author": "dev-05",
+   "files": [
+    "src/call-transfer/transfer.ts",
+    "src/hold-queue/queue.ts"
+   ]
+  },
+  {
+   "id": "!1154",
+   "title": "Adjust project files",
+   "author": "dev-04",
+   "files": [
+    "README.md"
+   ]
+  },
+  {
+   "id": "!1155",
+   "title": "Extend metrics and hold queue",
+   "author": "dev-08",
+   "files": [
+    "src/hold-queue/queue.test.ts",
+    "src/hold-queue/queue.ts",
+    "src/metrics/service-level.ts"
+   ]
+  },
+  {
+   "id": "!1156",
+   "title": "Rework reports",
+   "author": "dev-02",
+   "files": [
+    "src/reports/daily.test.ts",
+    "src/reports/daily.ts"
+   ]
+  },
+  {
+   "id": "!1157",
+   "title": "Rework metrics",
+   "author": "coding-agent",
+   "files": [
+    "src/metrics/percentile.test.ts",
+    "src/metrics/percentile.ts"
+   ]
+  },
+  {
+   "id": "!1158",
+   "title": "Rework metrics",
+   "author": "dev-09",
+   "files": [
+    "src/metrics/percentile.test.ts",
+    "src/metrics/percentile.ts"
+   ]
+  },
+  {
+   "id": "!1159",
+   "title": "Adjust hold queue",
+   "author": "dev-03",
+   "files": [
+    "charts/phone-agent/values.yaml",
+    "src/hold-queue/queue.test.ts",
+    "src/hold-queue/queue.ts"
+   ]
+  },
+  {
+   "id": "!1160",
+   "title": "Fix reports",
+   "author": "dev-07",
+   "files": [
+    "src/reports/daily.test.ts",
+    "src/reports/daily.ts"
+   ]
+  },
+  {
+   "id": "!1161",
+   "title": "Clean up webhooks",
+   "author": "dev-02",
+   "files": [
+    "src/webhooks/signature.test.ts",
+    "src/webhooks/signature.ts"
+   ]
+  },
+  {
+   "id": "!1162",
+   "title": "Simplify metrics",
+   "author": "dev-09",
+   "files": [
+    "src/metrics/service-level.test.ts",
+    "src/metrics/service-level.ts"
+   ]
+  },
+  {
+   "id": "!1163",
+   "title": "Adjust payment capture",
+   "author": "dev-09",
+   "files": [
+    "src/payment-capture/refund.ts"
+   ]
+  },
+  {
+   "id": "!1164",
+   "title": "Simplify reports",
+   "author": "dev-08",
+   "files": [
+    "src/reports/weekly.ts"
+   ]
+  },
+  {
+   "id": "!1165",
+   "title": "Fix project files",
+   "author": "dev-07",
+   "files": [
+    "README.md"
+   ]
+  },
+  {
+   "id": "!1166",
+   "title": "Fix payment capture",
+   "author": "dev-03",
+   "files": [
+    "src/payment-capture/capture.test.ts",
+    "src/payment-capture/capture.ts"
+   ]
+  },
+  {
+   "id": "!1167",
+   "title": "Adjust hold queue and call transfer",
+   "author": "dev-04",
+   "files": [
+    "src/call-transfer/transfer.test.ts",
+    "src/call-transfer/transfer.ts",
+    "src/hold-queue/queue.test.ts",
+    "src/hold-queue/queue.ts"
+   ]
+  },
+  {
+   "id": "!1168",
+   "title": "Simplify metrics",
+   "author": "dev-07",
+   "files": [
+    "src/metrics/service-level.test.ts",
+    "src/metrics/service-level.ts"
+   ]
+  },
+  {
+   "id": "!1169",
+   "title": "Simplify metrics",
+   "author": "dev-06",
+   "files": [
+    "src/metrics/service-level.ts"
+   ]
+  },
+  {
+   "id": "!1170",
+   "title": "Adjust hold queue",
+   "author": "dev-01",
+   "files": [
+    "src/hold-queue/queue.ts"
+   ]
+  },
+  {
+   "id": "!1171",
+   "title": "Fix reports and call transfer",
+   "author": "dev-08",
+   "files": [
+    "src/call-transfer/transfer.ts",
+    "src/reports/weekly.ts"
+   ]
+  },
+  {
+   "id": "!1172",
+   "title": "Adjust call transfer and webhooks",
+   "author": "coding-agent",
+   "files": [
+    "src/call-transfer/targets.ts",
+    "src/webhooks/events.test.ts",
+    "src/webhooks/events.ts"
+   ]
+  },
+  {
+   "id": "!1173",
+   "title": "Simplify project files",
+   "author": "dev-02",
+   "files": [
+    "package.json"
+   ]
+  },
+  {
+   "id": "!1174",
+   "title": "Fix webhooks",
+   "author": "dev-07",
+   "files": [
+    "src/webhooks/delivery.test.ts",
+    "src/webhooks/delivery.ts"
+   ]
+  },
+  {
+   "id": "!1175",
+   "title": "Adjust webhooks",
+   "author": "dev-04",
+   "files": [
+    "src/webhooks/signature.ts"
+   ]
+  },
+  {
+   "id": "!1176",
+   "title": "Simplify reports",
+   "author": "dev-05",
+   "files": [
+    "src/reports/daily.test.ts",
+    "src/reports/daily.ts"
+   ]
+  },
+  {
+   "id": "!1177",
+   "title": "Simplify call transfer",
+   "author": "dev-06",
+   "files": [
+    "src/call-transfer/transfer.ts"
+   ]
+  },
+  {
+   "id": "!1178",
+   "title": "Extend metrics",
+   "author": "dev-05",
+   "files": [
+    ".gitlab-ci.yml",
+    "src/metrics/percentile.test.ts",
+    "src/metrics/percentile.ts"
+   ]
+  },
+  {
+   "id": "!1179",
+   "title": "Extend hold queue",
+   "author": "dev-08",
+   "files": [
+    "README.md",
+    "src/hold-queue/queue.test.ts",
+    "src/hold-queue/queue.ts"
+   ]
+  },
+  {
+   "id": "!1180",
+   "title": "Rework payment capture",
+   "author": "dev-07",
+   "files": [
+    "src/payment-capture/capture.test.ts",
+    "src/payment-capture/capture.ts"
+   ]
+  },
+  {
+   "id": "!1181",
+   "title": "Simplify webhooks",
+   "author": "coding-agent",
+   "files": [
+    "src/webhooks/signature.ts"
+   ]
+  },
+  {
+   "id": "!1182",
+   "title": "Extend payment capture",
+   "author": "dev-01",
+   "files": [
+    "src/payment-capture/refund.test.ts",
+    "src/payment-capture/refund.ts"
+   ]
+  },
+  {
+   "id": "!1183",
+   "title": "Extend payment capture",
+   "author": "dev-01",
+   "files": [
+    "src/payment-capture/refund.test.ts",
+    "src/payment-capture/refund.ts"
+   ]
+  },
+  {
+   "id": "!1184",
+   "title": "Rework hold queue",
+   "author": "dev-09",
+   "files": [
+    "src/hold-queue/callback.ts"
+   ]
+  },
+  {
+   "id": "!1185",
+   "title": "Rework metrics",
+   "author": "dev-09",
+   "files": [
+    "src/metrics/service-level.ts"
+   ]
+  },
+  {
+   "id": "!1186",
+   "title": "Adjust call transfer",
+   "author": "dev-04",
+   "files": [
+    "src/call-transfer/handover.test.ts",
+    "src/call-transfer/handover.ts"
+   ]
+  },
+  {
+   "id": "!1187",
+   "title": "Adjust metrics",
+   "author": "dev-07",
+   "files": [
+    "src/metrics/percentile.ts"
+   ]
+  },
+  {
+   "id": "!1188",
+   "title": "Clean up reports",
+   "author": "dev-07",
+   "files": [
+    "src/reports/weekly.test.ts",
+    "src/reports/weekly.ts"
+   ]
+  },
+  {
+   "id": "!1189",
+   "title": "Fix call transfer",
+   "author": "dev-09",
+   "files": [
+    "src/call-transfer/transfer.test.ts",
+    "src/call-transfer/transfer.ts"
+   ]
+  },
+  {
+   "id": "!1190",
+   "title": "Extend reports",
+   "author": "dev-09",
+   "files": [
+    "src/reports/daily.ts"
+   ]
+  },
+  {
+   "id": "!1191",
+   "title": "Adjust project files",
+   "author": "dev-09",
+   "files": [
+    "package.json"
+   ]
+  },
+  {
+   "id": "!1192",
+   "title": "Simplify metrics",
+   "author": "coding-agent",
+   "files": [
+    "src/metrics/percentile.test.ts",
+    "src/metrics/percentile.ts"
+   ]
+  },
+  {
+   "id": "!1193",
+   "title": "Fix hold queue",
+   "author": "dev-02",
+   "files": [
+    "src/hold-queue/callback.test.ts",
+    "src/hold-queue/callback.ts"
+   ]
+  },
+  {
+   "id": "!1194",
+   "title": "Simplify hold queue and call transfer",
+   "author": "dev-06",
+   "files": [
+    "package.json",
+    "src/call-transfer/targets.test.ts",
+    "src/call-transfer/targets.ts",
+    "src/hold-queue/queue.ts"
+   ]
+  },
+  {
+   "id": "!1195",
+   "title": "Adjust hold queue",
+   "author": "dev-02",
+   "files": [
+    "src/hold-queue/callback.test.ts",
+    "src/hold-queue/callback.ts"
+   ]
+  },
+  {
+   "id": "!1196",
+   "title": "Rework reports",
+   "author": "dev-09",
+   "files": [
+    "src/reports/weekly.ts"
+   ]
+  },
+  {
+   "id": "!1197",
+   "title": "Clean up call transfer",
+   "author": "dev-05",
+   "files": [
+    "src/call-transfer/targets.ts"
+   ]
+  },
+  {
+   "id": "!1198",
+   "title": "Rework webhooks",
+   "author": "coding-agent",
+   "files": [
+    "src/webhooks/signature.test.ts",
+    "src/webhooks/signature.ts"
+   ]
+  },
+  {
+   "id": "!1199",
+   "title": "Fix payment capture and reports",
+   "author": "dev-01",
+   "files": [
+    "src/payment-capture/refund.ts",
+    "src/reports/weekly.test.ts",
+    "src/reports/weekly.ts"
+   ]
+  },
+  {
+   "id": "!1200",
+   "title": "Fix metrics",
+   "author": "dev-06",
+   "files": [
+    "src/metrics/percentile.test.ts",
+    "src/metrics/percentile.ts"
+   ]
+  }
+ ]
+}

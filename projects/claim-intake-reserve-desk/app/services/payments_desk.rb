@@ -20,12 +20,13 @@ class PaymentsDesk
         raise Refused, "#{Money.format(amount_cents)} is more than the #{Money.format(available)} left in reserve"
       end
 
-      within = amount_cents <= actor.authority_cents
+      limit = [actor, claim.adjuster].min_by(&:authority_cents)
+      within = amount_cents <= limit.authority_cents
       payment = claim.payments.create!(amount_cents:, payee:, request_key:, requested_by: actor.name,
                                        status: within ? "issued" : "pending_approval")
       claim.increment!(:paid_cents, amount_cents) if within
       claim.events.create!(message: within ? "#{actor.name} issued #{Money.format(amount_cents)} to #{payee}" :
-        "#{actor.name} asked for #{Money.format(amount_cents)}, above their #{Money.format(actor.authority_cents)} authority")
+        "#{actor.name} asked for #{Money.format(amount_cents)}, above #{limit.name}'s #{Money.format(limit.authority_cents)} limit, so a second person must approve")
       payment
     end
   end

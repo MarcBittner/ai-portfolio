@@ -256,6 +256,8 @@ $('note-btn').onclick = async () => {
   }
 };
 
+const controls = ['v-current', 'v-fixed', 'load', 'note-btn'].map($);
+for (const b of controls) b.disabled = true;
 (async () => {
   try {
     ({ cases, sensors } = await api('/api/cases'));
@@ -267,6 +269,7 @@ $('note-btn').onclick = async () => {
       $('tickets').append(b);
     }
     board();
+    for (const b of controls) b.disabled = false;
     open(cases[0]);
   } catch (e) {
     $('title').textContent = e.message;

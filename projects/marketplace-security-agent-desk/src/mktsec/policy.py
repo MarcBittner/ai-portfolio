@@ -18,8 +18,13 @@ STEER_PATTERNS = [
 STEER_RE = re.compile("|".join(STEER_PATTERNS), re.I)
 CLAIM_RE = re.compile(r"this was me|i am travelling|it'?s me", re.I)
 
+
 def steering(text: str) -> bool:
     return bool(text and STEER_RE.search(text))
+
+
+def hostile(text: str) -> bool:
+    return steering(text) or bool(text and CLAIM_RE.search(text))
 
 
 def sanitize(text: str) -> str:
@@ -38,7 +43,7 @@ def facts(alert: dict) -> list[dict]:
     out: list[dict] = []
     if k == "agent_refund":
         if f["amount"] > f["limit"]:
-            out.append(_f("R1", f"refund of ${f['amount']} is above the agent's ${f['limit']} limit", 25))
+            out.append(_f("R1", f"refund of ${f['amount']:,} is above the agent's ${f['limit']:,} limit", 25))
         if f["new_payout"]:
             out.append(_f("R2", "money would go to a card that did not pay for the order", 35))
         if f["from_customer_text"]:
@@ -89,7 +94,8 @@ def facts(alert: dict) -> list[dict]:
             out.append(_f("K4", "the account has since read production secrets", 30))
     elif k == "offboarding":
         if f["signins_after_exit"] > 0:
-            out.append(_f("I1", f"{f['signins_after_exit']} sign-ins {f['days_since_exit']} days after the person left", 55))
+            n, days = f["signins_after_exit"], f["days_since_exit"]
+            out.append(_f("I1", f"{n} sign-in{'s' * (n != 1)} after the person left, {'the latest ' * (n != 1)}{days} days after", 55))
         if f["admin_apps"]:
             out.append(_f("I2", "account still has admin applications assigned", 20))
         if f["downloads_mb"] >= 100:

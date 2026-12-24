@@ -19,6 +19,8 @@ const POS_WORDS: [RegExp, string[], string?][] = [
   [/\btight ?ends?\b|\btes?\b/, ["TE"], "Football"],
   [/\bo-?line(?:men|man)?\b|\boffensive line(?:men|man)?\b|\bols?\b/, ["OL"], "Football"],
   [/\bd-?line(?:men|man)?\b|\bdefensive line(?:men|man)?\b|\bedge\b|\bdls?\b/, ["DL"], "Football"],
+  [/\bdefensive tackles?\b/, ["DL"], "Football"],
+  [/(?<!\bdefensive )(?:\b(?:left|right|offensive) )?\btackles?\b/, ["OL"], "Football"],
   [/\blinebackers?\b|\blbs?\b/, ["LB"], "Football"],
   [/\bcorner ?backs?\b|\bcorners?\b|\bcbs?\b/, ["CB"], "Football"],
   [/\bsafet(?:y|ies)\b/, ["S"], "Football"],
@@ -53,6 +55,7 @@ export function ruleParse(textIn: string): NlResult {
   };
   eat(/(?:taller than|over|at least|above)\s+(\d)\s*(?:'|’|-|ft\.?|feet)\s*(\d{1,2})?\s*"?/, (m) => { f.height_min = Number(m[1]) * 12 + Number(m[2] ?? 0); });
   eat(/(?:shorter than|under|at most|below)\s+(\d)\s*(?:'|’|-|ft\.?|feet)\s*(\d{1,2})?\s*"?/, (m) => { f.height_max = Number(m[1]) * 12 + Number(m[2] ?? 0); });
+  eat(/(?:over|above|at least|more than|heavier than)\s+(\d{3})\s*\+?\s*(?:pounds?|lbs?)\b|(\d{3})\s*(?:\+\s*(?:pounds?|lbs?)|(?:pounds?|lbs?)\s+(?:or more|and up|plus))\b/, (m) => { f.weight_min = Number(m[1] ?? m[2]); });
   eat(/(?:at least\s+)?(\d)\+?\s+(?:more\s+)?years?(?:\s+of)?(?:\s+eligibility)?(?:\s+left|\s+remaining)?/, (m) => { f.elig_min = Number(m[1]); });
   eat(/(?:with|has|have|having)\s+an?\s+agent|represented|with agents?/, () => { f.agent = "yes"; });
   eat(/(?:with no|without an?|no)\s+agent|unrepresented/, () => { f.agent = "no"; });
@@ -92,7 +95,7 @@ export function ruleParse(textIn: string): NlResult {
 const SYSTEM = `You turn a college athletic recruiter's request into search filters. Reply with JSON only, no prose.
 Allowed keys: sport (Football|Basketball|Baseball), position (list of QB RB WR TE OL DL LB CB S PG SG SF PF C RHP LHP IF OF), cls (list of FR SO JR SR GR),
 elig_min (0-4 years of eligibility left), conf (one of: ${CONFERENCES.map((c) => c.name).join("; ")}), state (list of two-letter codes), status (list of rostered|portal|committed; "uncommitted" means portal),
-height_min and height_max (inches), stat_min (number), agent (yes|no), q (name text), prod (list of Elite High Solid Developing).
+height_min and height_max (inches), weight_min (pounds, "over 300 pounds" is 300), stat_min (number), agent (yes|no), q (name text), prod (list of Elite High Solid Developing).
 Add "unknown_terms": a list of words in the request you could not map to any key. Never invent keys.`;
 
 const one = (v: readonly string[]) => orNull({ type: "string", enum: [...v] });
@@ -100,7 +103,7 @@ const many = (v: readonly string[]) => list({ type: "string", enum: [...v] });
 const num = orNull({ type: "integer" });
 const SCHEMA = obj({
   sport: one(SPORTS), position: many(ALL_POSITIONS), cls: many(CLASSES), elig_min: num, conf: one(CONFERENCES.map((c) => c.name)), school: one(SCHOOLS.map((s) => s.name)),
-  state: many(Object.keys(STATES)), status: many(STATUSES), height_min: num, height_max: num, agent: one(["yes", "no"]), prod: many(PRODS), q: orNull({ type: "string" }),
+  state: many(Object.keys(STATES)), status: many(STATUSES), height_min: num, height_max: num, weight_min: num, agent: one(["yes", "no"]), prod: many(PRODS), q: orNull({ type: "string" }),
   not_in_data: list({ type: "string" }),
 });
 const CLAUDE_SYSTEM = `You turn a college recruiting coach's request into search filters for a transfer portal database. Use null or an empty list for anything the coach did not ask for.
@@ -108,6 +111,7 @@ const CLAUDE_SYSTEM = `You turn a college recruiting coach's request into search
 - position: use the listed codes. Offensive tackles, guards and centers are all OL; edge rushers are DL; "big men" in basketball are PF and C; "guards" in basketball are PG and SG.
 - status: "portal" means in the portal and uncommitted. Use it for available, still open, uncommitted, or who can we get.
 - elig_min: years of eligibility left, at least. height_min and height_max are inches, inclusive; "taller than 6'3" is height_min 76.
+- weight_min is pounds, inclusive; "over 300 pounds" is weight_min 300. There is no maximum weight filter: leave a maximum to the second step.
 - prod is the production grade, best to worst: Elite, High, Solid, Developing. Use it only for a stated grade such as "elite" or "high production". For "best" or "top", leave it empty; the second step ranks.
 - q is only for a person's name in the request.
 - Schools and conferences are fictional. If the coach names a real one, leave conf and school null and list it in not_in_data.

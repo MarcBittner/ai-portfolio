@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SIEM ingest cut planner</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<header>
+  <div>
+    <h1>SIEM ingest cut planner</h1>
+    <p>For whoever owns the SIEM bill and the detections: see which alerts a log cut would switch off,
+      then find a cut that fits the contract and keeps them. Sample data, all invented.</p>
+  </div>
+  <button id="reset">Reset sample data</button>
+</header>
+<main>
+  <section class="controls">
+    <div>
+      <span class="label" id="renewal">Commit tier to sign at renewal (GB/day)</span>
+      <div id="tiers" class="row" role="group" aria-labelledby="renewal"></div>
+    </div>
+    <label><span class="label">Volume growth next year (%)</span>
+      <input id="growth" type="number" min="0" max="200" step="1"></label>
+  </section>
+
+  <p id="error" class="error" role="alert" hidden></p>
+
+  <section id="verdict" class="verdict" aria-live="polite">Replaying detections…</section>
+  <div class="row actions">
+    <button id="plan" class="primary">Find the cut that keeps detections</button>
+    <button id="table">Show the proposed cut</button>
+    <button id="write">Write the change record</button>
+  </div>
+  <section id="stats" class="stats"></section>
+
+  <div class="columns">
+    <section>
+      <h2>Detections under this cut</h2>
+      <p class="hint">Each rule's own test events, sent through the ticked filters. Open one to see why.</p>
+      <div id="rules"></div>
+    </section>
+    <section>
+      <h2>Filters</h2>
+      <p class="hint">Tick or untick any filter. Everything on this page is worked out again.</p>
+      <div class="scroll"><table>
+        <thead><tr><th>Filter</th><th class="num">GB/day saved on its own</th><th>Breaks on its own</th></tr></thead>
+        <tbody id="cuts"></tbody>
+      </table></div>
+      <h2>Volume by log source</h2>
+      <p class="hint">GB/day, projected from the sample events of each event type. Not measured on a live pipeline.</p>
+      <div class="scroll"><table>
+        <thead><tr><th>Source</th><th class="num">Today</th><th class="num">After</th></tr></thead>
+        <tbody id="sources"></tbody>
+      </table></div>
+    </section>
+  </div>
+
+  <section id="record" hidden>
+    <h2>Change record</h2>
+    <div class="row">
+      <button id="dl-record">Download change record (.md)</button>
+      <button id="dl-config">Download filter config (.yml)</button>
+    </div>
+    <div class="columns">
+      <pre id="record-text"></pre>
+      <pre id="config-text"></pre>
+    </div>
+  </section>
+
+  <details id="files">
+    <summary>Use your own rules, volumes and filters</summary>
+    <p class="hint">Rules are a subset of Sigma with a <code>tests</code> list. Sources carry GB/day and sample events.
+      Edit below or load a file, then replay. Nothing you send is written to disk.</p>
+    <div id="editors"></div>
+    <button id="replay" class="primary">Replay my files</button>
+  </details>
+</main>
+<script src="/static/app.js"></script>
+</body>
+</html>

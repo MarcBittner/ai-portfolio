@@ -26,7 +26,7 @@ with sync_playwright() as p:
     s0 = re.search(r'([\d,]+) athletes', (g.goto(U + '/?status=portal') and body(g))).group(1); q0 = None
     g.goto(U + '/review', wait_until='domcontentloaded'); q0 = g.locator('h2').first.inner_text(); a0 = g.locator('table tr').nth(1).inner_text().replace('\n', ' '); print('review before', q0, '|', a0)
     for _ in range(6):
-        g.click('text=Advance one day'); g.wait_for_function('document.querySelector(".clock button:not([disabled])")'); g.wait_for_timeout(700)
+        g.click('button:has-text("Advance one day")'); g.wait_for_function('document.querySelector(".clock button:not([disabled])")'); g.wait_for_timeout(700)
     print('clock after', g.locator('.clock span').first.inner_text()); print('review after', g.locator('h2').first.inner_text())
     g.goto(U + '/feed', wait_until='domcontentloaded'); print('feed rows after', g.locator('.feedrow').count(), 'top date', g.locator('.feedrow .d').first.inner_text())
     s1 = re.search(r'([\d,]+) athletes', (g.goto(U + '/?status=portal') and body(g))).group(1); print('portal count day1->day7', s0, s1)
@@ -39,14 +39,14 @@ with sync_playwright() as p:
         g.goto(U + '/?sport=Football&position=CB&cls=JR&status=portal', wait_until='domcontentloaded'); g.fill('input[placeholder="List name"]', 'JR portal CBs'); g.click('text=Save list'); g.wait_for_url('**/lists'); g.wait_for_load_state('networkidle')
         print('list created', g.locator('p:has-text("athletes now")').first.inner_text())
         for _ in range(8):
-            g.click('text=Advance one day'); g.wait_for_timeout(900)
+            g.click('button:has-text("Advance one day")'); g.wait_for_timeout(900)
         g.reload(); print('list after 8 days', g.locator('p:has-text("athletes now")').first.inner_text()); g.screenshot(path=O + '/lists.png')
         g.locator('select').first.select_option('evaluating'); g.locator('input[placeholder^="What do you"]').first.fill('Film this week'); g.locator('button:has-text("Save")').first.click(); g.wait_for_timeout(800)
         print('note saved', g.locator('.muted:has-text("Saved")').count())
     for extra, path in [('teams', '/teams'), ('insights', '/insights'), ('pipeline', '/pipeline')]:
         if extra in PAGES:
             g.goto(U + path, wait_until='domcontentloaded'); txt = body(g); print(extra, len(txt), 'undefined' in txt, 'NaN' in txt); g.screenshot(path=f'{O}/{extra}.png')
-    g.click('text=Reset'); g.wait_for_timeout(1200); print('after reset', g.locator('.clock span').first.inner_text())
+    g.click('button:has-text("Reset sample data")'); g.wait_for_timeout(1200); print('after reset', g.locator('.clock span').first.inner_text())
     mc = b.new_context(viewport={'width': 390, 'height': 800}); mc.route(re.compile('cloudflareinsights|beacon'), lambda r: r.abort()); m = mc.new_page(); hook(m)
     for path in ['/', '/feed', '/review', '/lists'] + [x for x in ['/teams', '/insights', '/pipeline'] if x[1:] in PAGES]:
         m.goto(U + path, wait_until='domcontentloaded'); print('390px', path, 'scrollWidth', m.evaluate('document.documentElement.scrollWidth'))

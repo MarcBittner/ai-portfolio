@@ -1,0 +1,14 @@
+--- a/ci.tf
++++ b/ci.tf
+@@ -26,6 +26,11 @@
+   policy = jsonencode({
+     Version = "2012-10-17"
+     Statement = [{
++      Sid      = "SignTheDeployNote"
++      Effect   = "Allow"
++      Action   = "kms:Sign"
++      Resource = "*"
++      }, {
+       Sid      = "ReadForPlans"
+       Effect   = "Allow"
+       Action   = ["kms:DescribeKey", "kms:ListAliases", "iam:Get*", "iam:List*", "ssm:GetParameter*"]

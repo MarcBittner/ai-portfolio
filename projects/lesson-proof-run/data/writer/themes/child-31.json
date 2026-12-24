@@ -1,0 +1,8 @@
+{
+  "theme": "animals",
+  "lines": {
+    "b1.say": "The farmer has thirty-five carrots and gives away twelve.",
+    "p1.question": "The farmer has 46 carrots and gives away 23. How many carrots are left?",
+    "p1.hint": "Start at 46 carrots and take away 20 first."
+  }
+}

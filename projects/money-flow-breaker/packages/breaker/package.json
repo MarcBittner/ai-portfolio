@@ -1,0 +1,20 @@
+{
+  "name": "money-flow-breaker",
+  "version": "1.0.0",
+  "description": "Breaks a money flow in every place it can break and says which breaks go wrong.",
+  "type": "module",
+  "license": "SEE LICENSE IN ../../LICENSE",
+  "bin": { "breaker": "bin/breaker.js" },
+  "files": ["bin", "dist"],
+  "exports": {
+    ".": { "types": "./dist/index.d.ts", "default": "./dist/index.js" },
+    "./compare": { "types": "./dist/compare.d.ts", "default": "./dist/compare.js" },
+    "./mcp": { "types": "./dist/mcp.d.ts", "default": "./dist/mcp.js" }
+  },
+  "scripts": { "build": "tsc -p tsconfig.json" },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.32.3",
+    "tsx": "^4.23.16",
+    "zod": "^4.6.7"
+  }
+}

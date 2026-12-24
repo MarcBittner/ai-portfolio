@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Thinning machine release desk</title>
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<header>
+  <h1>Thinning machine release desk</h1>
+  <p>Camera and edge-computer systems on forestry machines measure each tree as they cut. Before a new release goes to
+  the woods: is it right in dust, dusk, brush and on slopes, which machines can take it, and can the teams deliver this
+  season? Invented data.</p>
+  <nav>
+    <button data-tab="woods" class="on">In the woods</button>
+    <button data-tab="release">Release check</button>
+    <button data-tab="season">Season plan</button>
+    <button data-tab="note">Leadership note</button>
+  </nav>
+</header>
+<main>
+  <section id="woods">
+    <p id="woods-sum" class="sum">Loading the machines…</p>
+    <div class="scroll"><table id="machines"></table></div>
+    <h2 id="stem-title">One stem, as the camera saw it</h2>
+    <div class="row">
+      <label>Stem on the check plot <input id="stem-index" type="range" min="0" max="59" value="3"></label>
+      <label>Read with <select id="stem-release"><option value="3.0">release 3.0</option><option value="3.1">release 3.1</option><option value="3.2">release 3.2</option></select></label>
+    </div>
+    <div class="stem"><svg id="slice" viewBox="0 0 320 260" role="img" aria-label="Points measured on the stem and the fitted circle"></svg><div id="stem-facts"></div></div>
+  </section>
+
+  <section id="release" hidden>
+    <div class="row">
+      <label>Candidate <select id="candidate"></select></label>
+      <button id="run-check">Run field check</button>
+    </div>
+    <p id="decision" class="decision"></p>
+    <p id="rules" class="muted"></p>
+    <div class="scroll"><table id="check"></table></div>
+    <h2>Staged rollout</h2>
+    <div id="rollout"></div>
+  </section>
+
+  <section id="season" hidden>
+    <p id="season-sum" class="decision"></p>
+    <div class="row" id="hires"></div>
+    <div class="row">
+      <label>Held for long-term work <input id="invest" type="range" min="0" max="60" step="5" value="30"> <b id="invest-out">30%</b></label>
+    </div>
+    <div class="scroll"><table id="teams"></table></div>
+    <h2>Work this season</h2>
+    <div class="scroll"><table id="work"></table></div>
+  </section>
+
+  <section id="note" hidden>
+    <p>The note uses the release picked on <b>Release check</b> and the settings on <b>Season plan</b>.</p>
+    <p class="muted">Code writes the week's facts. A model writes the decision being asked for, and code checks it.</p>
+    <button id="write">Write the weekly note</button>
+    <div id="note-out"></div>
+  </section>
+</main>
+<script src="/static/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,19 @@
+version: 2
+sources:
+  - name: raw
+    description: Rows that passed their data contract, exactly as delivered.
+    tables:
+      - name: patients
+        description: Member roster from the eligibility file. Holds names and birth dates.
+      - name: requests
+        description: Care requests from the booking app (event stream).
+      - name: visits
+        description: Visit records from the clinical system (nested JSON flattened on arrival).
+      - name: claims
+        description: Claim lines from the claims vendor (nightly batch file).
+      - name: wearable
+        description: Readings from home devices (event stream).
+      - name: model_scores
+        description: Follow-up risk scores written back by the scoring model.
+      - name: rules
+        description: Pipeline rules switched on by an operator.

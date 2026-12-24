@@ -25,17 +25,19 @@ function allowed(visitor: string): boolean {
   return true;
 }
 
-export async function claudeJson(system: string, prompt: string, schema: Record<string, unknown>, visitor: string): Promise<Record<string, unknown> | null> {
+export async function claudeJson(system: string, prompt: string, schema: Record<string, unknown>, visitor: string, onText?: (soFar: string) => void): Promise<Record<string, unknown> | null> {
   if (!claudeConfigured() || Date.now() < downUntil || !allowed(visitor)) return null;
   client ??= new Anthropic({ timeout: 25000, maxRetries: 1 });
   try {
-    const r = await client.messages.create({
+    const stream = client.messages.stream({
       model: MODEL,
       max_tokens: 3000,
       system,
       output_config: { effort: "low", format: { type: "json_schema", schema } },
       messages: [{ role: "user", content: prompt }],
     });
+    if (onText) stream.on("text", (_delta, soFar) => onText(soFar));
+    const r = await stream.finalMessage();
     if (r.stop_reason !== "end_turn") return null;
     const text = r.content.flatMap((b) => (b.type === "text" ? [b.text] : [])).join("");
     const v = JSON.parse(text);

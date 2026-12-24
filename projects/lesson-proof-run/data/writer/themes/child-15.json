@@ -1,0 +1,7 @@
+{
+  "theme": "trains",
+  "lines": {
+    "b1.say": "At the station it is three degrees. Then it falls by eight degrees.",
+    "p1.question": "At noon the temperature at the station is 4 °C. It falls by 9 °C. What is the temperature now?"
+  }
+}

@@ -72,7 +72,8 @@ def test_files_that_cannot_be_read_say_why(changes, words):
 
 def test_requests_that_are_too_large_are_refused():
     assert post("/api/check", terraform="#" * 1_000_001).status_code == 413
-    assert post("/api/check", terraform="#" * 150_001).status_code == 422
+    long = post("/api/check", terraform="#" * 150_001)
+    assert (long.status_code, long.json()["detail"]) == (422, "main.tf: at most 150,000 characters")
 
 
 def test_files_with_windows_line_ends_are_read_the_same():

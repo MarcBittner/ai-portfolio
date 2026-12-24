@@ -40,7 +40,8 @@ func Cases() []Case {
 			Fail(in, "artifacts", "CrashLoopBackOff", "x509: certificate signed by unknown authority")
 			Fail(in, "dispatcher", "CrashLoopBackOff", "artifact service unavailable")
 		}},
-		{"wrong storage class", []string{"postgres/STORAGE_CLASS"}, "ready after values fix", func(in *Install) {
+		{"wrong storage class, first install", []string{"postgres/STORAGE_CLASS"}, "ready after values fix", func(in *Install) {
+			in.From = ""
 			setValues(in, "fast-ssd", "gp2")
 			Fail(in, "postgres", "Pending", "pod has unbound immediate PersistentVolumeClaims")
 			Fail(in, "migrator", "Pending", "waiting for postgres")
@@ -58,6 +59,7 @@ func Cases() []Case {
 			Fail(in, "otel-collector", "Running, not exporting", "otlp export: deadline exceeded")
 		}},
 		{"two independent faults", []string{"artifacts/PRIVATE_CA", "postgres/STORAGE_CLASS"}, "ready after values fix", func(in *Install) {
+			in.From = ""
 			setValues(in, "[corp-root-ca]", "[]")
 			setValues(in, "fast-ssd", "gp2")
 			Fail(in, "postgres", "Pending", "storageclass gp2 not found")
@@ -65,6 +67,7 @@ func Cases() []Case {
 			Fail(in, "api", "Init:0/1", "waiting for migration")
 		}},
 		{"own fault below another fault", []string{"dispatcher/IMAGE_MIRROR", "postgres/STORAGE_CLASS"}, "blocked", func(in *Install) {
+			in.From = ""
 			setValues(in, "fast-ssd", "gp2")
 			in.Cluster.MirrorImages = slices.DeleteFunc(in.Cluster.MirrorImages, func(s string) bool { return s == "dispatcher:4.8" })
 			Fail(in, "postgres", "Pending", "pod has unbound immediate PersistentVolumeClaims")
@@ -72,7 +75,7 @@ func Cases() []Case {
 			Fail(in, "dispatcher", "ImagePullBackOff", "failed to pull: manifest unknown")
 		}},
 		{"failure no check covers", []string{"scheduler/"}, "blocked", func(in *Install) {
-			Fail(in, "scheduler", "OOMKilled", "exceeded memory limit")
+			Fail(in, "scheduler", "CrashLoopBackOff", "exit code 139")
 		}},
 		{"misleading log, healthy cluster", []string{"artifacts/"}, "blocked", func(in *Install) {
 			Fail(in, "artifacts", "CrashLoopBackOff", "x509: certificate has expired")

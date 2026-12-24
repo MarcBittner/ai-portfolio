@@ -15,11 +15,11 @@ export default async function Page() {
       <h1>Insights</h1>
       <p className="lead">Everything here is a live query over the athletes visible on day {day} of {DAYS}. Advance the day and the numbers move. Athletes still in the portal count as departures from their school until they commit.</p>
       <div className="stats">
-        <div className="stat"><b>{t.entered}</b>entered the portal</div>
+        <div className="stat"><b>{t.entered}</b>entered the portal, including {t.withdrawn} who withdrew</div>
         <div className="stat"><b>{t.committed}</b>committed ({pct(t.committed, t.entered)})</div>
         <div className="stat"><b>{t.in_portal}</b>still uncommitted</div>
         <div className="stat"><b>{t.withdrawn}</b>withdrew</div>
-        <div className="stat"><b>{pct(t.with_agent, t.entered)}</b>have an agent ({t.with_agent})</div>
+        <div className="stat"><b>{pct(t.with_agent, t.active)}</b>of those who stayed in have an agent ({t.with_agent})</div>
         <div className="stat"><b>{d.ttc.median === null ? "n/a" : `${d.ttc.median} days`}</b>median from entry to commitment ({d.ttc.n} athletes)</div>
       </div>
       <div className="card">
@@ -40,7 +40,7 @@ export default async function Page() {
         </div>
         <div className="card scroll">
           <h3>Movement by position</h3>
-          <table><thead><tr><th>Sport</th><th>Pos.</th><th>Entered</th><th>Committed</th><th>In portal</th></tr></thead><tbody>
+          <table><thead><tr><th>Sport</th><th>Pos.</th><th>Entered and stayed</th><th>Committed</th><th>In portal</th></tr></thead><tbody>
             {d.pos.map((p) => <tr key={p.sport + p.position}><td>{p.sport}</td><td>{p.position}</td><td>{p.entered}</td><td>{p.committed}</td><td>{p.in_portal}</td></tr>)}
           </tbody></table>
         </div>

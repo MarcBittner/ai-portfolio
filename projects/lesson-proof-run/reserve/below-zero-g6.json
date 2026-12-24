@@ -1,0 +1,54 @@
+{
+  "id": "reserve-below-zero-g6",
+  "grade": 6,
+  "skill": "numbers below zero",
+  "blocks": [
+    {
+      "id": "b1",
+      "say": "At the school yard it is two degrees. Then it falls by six degrees.",
+      "show": "2 − 6"
+    },
+    {
+      "id": "b2",
+      "say": "Two minus six is minus four.",
+      "show": "2 − 6 = −4"
+    },
+    {
+      "id": "b3",
+      "say": "Go back up: minus four plus six is two.",
+      "show": "−4 + 6 = 2"
+    }
+  ],
+  "practice": [
+    {
+      "id": "p1",
+      "question": "At noon the temperature at the school yard is 5 °C. It falls by 11 °C. What is the temperature now?",
+      "choices": [
+        "6 °C",
+        "−6 °C",
+        "16 °C"
+      ],
+      "answer": "−6 °C",
+      "calculation": "5 − 11",
+      "hint": "Count back from 5. Keep going.",
+      "steps": [
+        "5 − 11 = −6"
+      ]
+    },
+    {
+      "id": "p2",
+      "question": "What is −9 + 4?",
+      "choices": [
+        "13",
+        "−5",
+        "−13"
+      ],
+      "answer": "−5",
+      "calculation": "−9 + 4",
+      "hint": "Start at −9 and count up.",
+      "steps": [
+        "−9 + 4 = −5"
+      ]
+    }
+  ]
+}

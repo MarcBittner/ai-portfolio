@@ -1,0 +1,7 @@
+caredata:
+  target: demo
+  outputs:
+    demo:
+      type: duckdb
+      path: ":memory:"
+      threads: 1

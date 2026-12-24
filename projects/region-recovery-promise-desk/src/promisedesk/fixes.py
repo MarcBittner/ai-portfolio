@@ -46,7 +46,7 @@ class Patch:
         self.inserts: list[tuple[int, str]] = []
         self.swaps: dict[int, str] = {}
         self.added: list[str] = []
-        self.names = {r.address for r in result.estate.resources}
+        self.names = set(result.estate.addresses)
         self.made: dict[str, str] = {}
 
     def before_end(self, line: int, text: str) -> None:
@@ -91,7 +91,7 @@ class Patch:
 
     def subnets(self) -> str:
         away = self.given.recovery_region
-        found = [r for r in self.tf.of("aws_subnet") if r.region == away]
+        found = [r for r in self.tf.of("aws_subnet") if r.region == away and r.sure]
         if found:
             many = [r for r in found if "count" in r.body]
             return f"{many[0].address}[*].id" if many else f"[{', '.join(f'{r.address}.id' for r in found)}]"
@@ -209,7 +209,7 @@ class _Maker:
                 else:
                     patch.swaps[line] = text
 
-            title = f"Tag {name}, so the nightly plan copies it out"
+            title = f"Tag {name}, so the backup plan copies it out"
             found.append(
                 self.fix(f"tag-{name}", "backup_tag", title, becomes("backup", loss), write_tag, copies, group)
             )
@@ -421,6 +421,7 @@ class _Maker:
         for fix in made:
             fix.id, fix.group, fix.effect = "state", "state", effect
             fix.title = f"Copy the Terraform state to {self.away}"
+            fix.by_hand = f"{fix.by_hand} On the night, point the backend at the copy.".strip()
         return made
 
     # ------------------------------------------------------------ secrets, images, manifests
@@ -430,7 +431,7 @@ class _Maker:
         found = [
             (self.tf.literal(r.body.get("name")), r)
             for r in self.tf.of("aws_secretsmanager_secret")
-            if self.tf.literal(r.body.get("name")) in lost and r.region == self.home and "replica" not in r.body
+            if self.tf.literal(r.body.get("name")) in lost and r.region == self.home and not {"replica", "dynamic"} & r.body.keys()
         ]
         if not found:
             return []

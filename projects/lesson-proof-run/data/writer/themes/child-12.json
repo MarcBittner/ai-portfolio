@@ -1,0 +1,7 @@
+{
+  "theme": "baking",
+  "lines": {
+    "b1.say": "The baker fills one quarter of a basket, then one eighth of it.",
+    "p2.question": "The red basket weighs 1/5 kg and the blue basket weighs 1/10 kg. What is the total weight?"
+  }
+}

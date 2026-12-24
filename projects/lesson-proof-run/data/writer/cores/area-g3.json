@@ -1,0 +1,56 @@
+{
+  "id": "area-g3",
+  "grade": 3,
+  "skill": "area of rectangles",
+  "blocks": [
+    {
+      "id": "b1",
+      "say": "The rectangle is seven metres long and five metres wide.",
+      "show": "7 m × 5 m"
+    },
+    {
+      "id": "b2",
+      "say": "Multiply the length by the width. Seven times five is thirty-five.",
+      "show": "7 × 5 = 35"
+    },
+    {
+      "id": "b3",
+      "say": "So the area of the rectangle is thirty-five square metres.",
+      "show": "7 m × 5 m = 35 m"
+    }
+  ],
+  "practice": [
+    {
+      "id": "p1",
+      "question": "A rectangle is 4 metres long and 9 metres wide. What is its area?",
+      "choices": [
+        "13 m²",
+        "36 m²",
+        "26 m²",
+        "40 m²"
+      ],
+      "answer": "36 m²",
+      "calculation": "4 m × 9 m",
+      "hint": "Think of 4 rows of 9 tiles.",
+      "steps": [
+        "4 × 9 = 36",
+        "4 m × 9 m = 36 m²"
+      ]
+    },
+    {
+      "id": "p2",
+      "question": "A rectangle is 6 metres long and 3 metres wide. What is its area?",
+      "choices": [
+        "18 m²",
+        "15 m²",
+        "9 m²"
+      ],
+      "answer": "18 m²",
+      "calculation": "6 m × 3 m",
+      "hint": "Think of 6 rows of 3 tiles.",
+      "steps": [
+        "6 m × 3 m = 18 m²"
+      ]
+    }
+  ]
+}

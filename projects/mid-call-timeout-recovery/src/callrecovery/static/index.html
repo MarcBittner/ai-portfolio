@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The refund timed out mid-call</title>
+<link rel="stylesheet" href="style.css">
+<link rel="icon" href="data:,">
+</head>
+<body>
+<header>
+  <h1>The refund timed out mid-call. Did it happen?</h1>
+  <p>For engineers who put voice agents on live calls. Pick what the agent does after a timeout and what breaks. The call replays, and the result is checked against the order system.</p>
+</header>
+<main>
+  <section class="controls">
+    <fieldset id="policy"><legend>Agent's rule after a timeout</legend></fieldset>
+    <p id="rule" class="small"></p>
+    <fieldset id="fault"><legend>What breaks</legend></fieldset>
+    <label>Which write breaks
+      <select id="step" autocomplete="off">
+        <option value="create_return_label">Create return label</option>
+        <option value="issue_refund" selected>Issue refund</option>
+        <option value="send_confirmation_text">Send confirmation text</option>
+      </select>
+    </label>
+  </section>
+  <p id="error" role="alert" hidden></p>
+  <div id="result">
+  <section id="verdict" aria-live="polite"></section>
+  <p id="next"></p>
+  <section id="handoff" hidden>
+    <h2>Waiting for a person: you</h2>
+    <p id="handoff-text"></p>
+    <div class="row">
+      <button type="button" id="try-now">Reconcile while it is still down</button>
+      <button type="button" id="back" class="primary">Bring it back, then reconcile</button>
+    </div>
+    <p id="handoff-note" role="status"></p>
+  </section>
+  <div class="columns">
+    <section>
+      <h2>The call</h2>
+      <p id="line" class="small"></p>
+      <ol id="events"></ol>
+      <p class="small">Time is simulated: 2 s for a timeout, 0.4 s for an answer. Speech is not timed.</p>
+    </section>
+    <section>
+      <h2>What the order system holds</h2>
+      <div class="scroll"><table id="ledger"></table></div>
+      <h2>Release check</h2>
+      <p class="small">Would you let this rule take live calls? Each rule gets one clean call, then each failure on each write. It can ship if no write was done twice and the caller was told nothing untrue.</p>
+      <button type="button" id="run-check" class="primary">Run release check</button>
+      <div id="check"></div>
+    </section>
+  </div>
+  </div>
+  <footer>
+    <p class="small">The caller, the order and the order system are invented. The third rule needs an order system that refuses a key it has already seen.</p>
+    <button id="reset" type="button">Reset sample data</button>
+  </footer>
+</main>
+<script src="app.js"></script>
+</body>
+</html>

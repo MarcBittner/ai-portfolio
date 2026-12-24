@@ -1,0 +1,29 @@
+{
+  "name": "takeover-review",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=22.18" },
+  "scripts": {
+    "dev": "node scripts/store-run.ts && vite",
+    "typecheck": "tsc --noEmit",
+    "build": "node scripts/store-run.ts && vite build && node scripts/zip-assets.ts",
+    "start": "node server.ts",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@electric-sql/pglite": "0.6.4",
+    "typescript": "6.0.3"
+  },
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "@types/react": "^19.3.0",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.4.0",
+    "fast-check": "^5.0.1",
+    "fflate": "^0.8.4",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "vite": "^8.4.5",
+    "vitest": "^5.1.2"
+  }
+}

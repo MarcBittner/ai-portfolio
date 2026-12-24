@@ -1,0 +1,163 @@
+{
+  "version": 4,
+  "terraform_version": "1.17.3",
+  "serial": 41,
+  "outputs": {},
+  "lineage": "5ee6b96dd1cff368ddcbd0eaab8b1115",
+  "resources": [
+    {
+      "module": "module.db",
+      "mode": "managed",
+      "type": "aws_db_instance",
+      "name": "this",
+      "provider": "provider[\"registry.terraform.io/hashicorp/aws\"]",
+      "instances": [
+        {
+          "schema_version": 2,
+          "attributes": {
+            "id": "db-89A8C98887C09D6E90F94F8A19",
+            "identifier": "partner-portal-dev",
+            "arn": "arn:aws:rds:eu-west-1:111122223333:db:partner-portal-dev",
+            "address": "partner-portal-dev.c58990a16ae4.eu-west-1.rds.amazonaws.com",
+            "endpoint": "partner-portal-dev.c58990a16ae4.eu-west-1.rds.amazonaws.com:5432",
+            "allocated_storage": 20,
+            "apply_immediately": false,
+            "auto_minor_version_upgrade": true,
+            "copy_tags_to_snapshot": false,
+            "db_subnet_group_name": "partner-portal-dev",
+            "dedicated_log_volume": false,
+            "delete_automated_backups": true,
+            "deletion_protection": false,
+            "engine": "postgres",
+            "engine_version": "16",
+            "engine_version_actual": "16.4",
+            "instance_class": "db.t4g.medium",
+            "max_allocated_storage": 0,
+            "monitoring_interval": 0,
+            "multi_az": false,
+            "performance_insights_enabled": false,
+            "port": 5432,
+            "publicly_accessible": false,
+            "region": "eu-west-1",
+            "skip_final_snapshot": true,
+            "storage_encrypted": true,
+            "storage_type": "gp3",
+            "username": "app",
+            "listener_endpoint": [],
+            "replicas": [],
+            "master_user_secret": [
+              {
+                "kms_key_id": "arn:aws:kms:eu-west-1:111122223333:key/4eab12fe2310bb202bea56920ff4eb0b",
+                "secret_arn": "arn:aws:secretsmanager:eu-west-1:111122223333:secret:rds!db-partner-portal-dev",
+                "secret_status": "active"
+              }
+            ],
+            "tags_all": {},
+            "vpc_security_group_ids": [
+              "sg-07539d92d32cddd2c"
+            ],
+            "availability_zone": "eu-west-1a",
+            "backup_retention_period": 7,
+            "replicate_source_db": "",
+            "final_snapshot_identifier": "partner-portal-dev-final",
+            "manage_master_user_password": true
+          },
+          "sensitive_attributes": [
+            [
+              {
+                "type": "get_attr",
+                "value": "password"
+              }
+            ],
+            [
+              {
+                "type": "get_attr",
+                "value": "password_wo"
+              }
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "module": "module.db",
+      "mode": "managed",
+      "type": "aws_db_subnet_group",
+      "name": "this",
+      "provider": "provider[\"registry.terraform.io/hashicorp/aws\"]",
+      "instances": [
+        {
+          "schema_version": 0,
+          "attributes": {
+            "id": "partner-portal-dev",
+            "name": "partner-portal-dev",
+            "arn": "arn:aws:rds:eu-west-1:111122223333:subgrp:partner-portal-dev",
+            "region": "eu-west-1",
+            "description": "Subnets for partner-portal-dev",
+            "subnet_ids": [
+              "subnet-076e80d92880281d9",
+              "subnet-05476914f1ebb64cd"
+            ],
+            "vpc_id": "vpc-089a8c98887c09d6e",
+            "supported_network_types": [
+              "IPV4"
+            ],
+            "tags_all": {}
+          },
+          "sensitive_attributes": []
+        }
+      ]
+    },
+    {
+      "module": "module.db",
+      "mode": "managed",
+      "type": "aws_security_group",
+      "name": "this",
+      "provider": "provider[\"registry.terraform.io/hashicorp/aws\"]",
+      "instances": [
+        {
+          "schema_version": 1,
+          "attributes": {
+            "id": "sg-07539d92d32cddd2c",
+            "name": "partner-portal-dev-db",
+            "description": "Postgres clients",
+            "vpc_id": "vpc-089a8c98887c09d6e",
+            "region": "eu-west-1",
+            "arn": "arn:aws:ec2:eu-west-1:111122223333:security-group/sg-07539d92d32cddd2c",
+            "revoke_rules_on_delete": false,
+            "ingress": [],
+            "egress": [],
+            "tags_all": {}
+          },
+          "sensitive_attributes": []
+        }
+      ]
+    },
+    {
+      "module": "module.db",
+      "mode": "managed",
+      "type": "aws_vpc_security_group_ingress_rule",
+      "name": "clients",
+      "provider": "provider[\"registry.terraform.io/hashicorp/aws\"]",
+      "instances": [
+        {
+          "index_key": "10.0.0.0/8",
+          "schema_version": 0,
+          "attributes": {
+            "id": "sgr-089a8c98887c09d6e",
+            "security_group_id": "sg-07539d92d32cddd2c",
+            "cidr_ipv4": "10.0.0.0/8",
+            "ip_protocol": "tcp",
+            "from_port": 5432,
+            "to_port": 5432,
+            "region": "eu-west-1",
+            "tags_all": {},
+            "arn": "arn:aws:ec2:eu-west-1:111122223333:security-group-rule/sgr-089a8c98887c09d6e",
+            "security_group_rule_id": "sgr-089a8c98887c09d6e"
+          },
+          "sensitive_attributes": []
+        }
+      ]
+    }
+  ]
+}

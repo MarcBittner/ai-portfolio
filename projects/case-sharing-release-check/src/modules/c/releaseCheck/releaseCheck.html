@@ -1,0 +1,56 @@
+<template>
+  <nav aria-label="Work items waiting for release">
+    <template for:each={items} for:item="item">
+      <button key={item.id} type="button" data-id={item.id} aria-pressed={item.pressed} onclick={pick}>{item.label}</button>
+    </template>
+  </nav>
+  <p class="ask"><strong>Request:</strong> {change.ask}</p>
+
+  <section aria-live="polite">
+    <p lwc:if={error} class="verdict block" role="alert">Not checked: {error}</p>
+    <template lwc:if={result}>
+      <h2 class={verdictClass}>{result.verdict}</h2>
+      <ul class="checks">
+        <template for:each={checks} for:item="check">
+          <li key={check.key}>
+            <span class={check.cls}>{check.mark}</span>
+            <span><strong>{check.control}</strong> {check.title}<span lwc:if={check.detail} class="detail">{check.detail}</span></span>
+          </li>
+        </template>
+      </ul>
+      <h2>Access that changes</h2>
+      <p class="count">{result.gained.length} gained, {result.lost.length} lost</p>
+      <div lwc:if={hasAccess} class="scroll">
+        <table>
+          <thead><tr><th scope="col">Change</th><th scope="col">Person</th><th scope="col">Case</th><th scope="col">Personal data</th><th scope="col">Why</th></tr></thead>
+          <tbody>
+            <template for:each={access} for:item="row">
+              <tr key={row.key}><td>{row.change}</td><td>{row.who}</td><td>{row.record}</td><td>{row.pii}</td><td>{row.why}</td></tr>
+            </template>
+          </tbody>
+        </table>
+      </div>
+      <p lwc:else>No one gains or loses a case.</p>
+      <button type="button" onclick={download}>Download release evidence</button>
+    </template>
+  </section>
+
+  <h2>Proposed source files</h2>
+  <p>Edit a file and run the check again. Nothing is saved.</p>
+  <template for:each={files} for:item="file">
+    <div key={file.path} class="file">
+      <label>{file.label}
+        <textarea data-path={file.path} oninput={edit} spellcheck="false" rows="14"></textarea>
+      </label>
+      <details>
+        <summary>Show the version in production now</summary>
+        <pre>{file.current}</pre>
+      </details>
+    </div>
+  </template>
+  <div class="actions">
+    <button type="button" class="primary" onclick={run} disabled={busy}>Run release check</button>
+    <button type="button" lwc:if={hasFix} onclick={useFix}>Try the narrower rule</button>
+    <button type="button" onclick={reset}>Reset files</button>
+  </div>
+</template>

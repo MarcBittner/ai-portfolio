@@ -1,0 +1,5 @@
+provider: generic
+url: https://updates.cuebird.example/win
+updaterCacheDirName: cuebird-updater
+publisherName:
+  - Cuebird Inc

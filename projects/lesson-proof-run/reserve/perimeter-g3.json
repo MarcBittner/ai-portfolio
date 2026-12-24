@@ -1,0 +1,57 @@
+{
+  "id": "reserve-perimeter-g3",
+  "grade": 3,
+  "skill": "perimeter",
+  "blocks": [
+    {
+      "id": "b1",
+      "say": "The rectangle is eight metres long and three metres wide. We walk all the way round it.",
+      "show": "2 × (8 m + 3 m)"
+    },
+    {
+      "id": "b2",
+      "say": "Add the length and the width: eight plus three is eleven.",
+      "show": "8 + 3 = 11"
+    },
+    {
+      "id": "b3",
+      "say": "Two times eleven is twenty-two. That is twenty-two metres round the rectangle.",
+      "show": "2 × 11 m = 22 m"
+    }
+  ],
+  "practice": [
+    {
+      "id": "p1",
+      "question": "A rectangle is 7 metres long and 6 metres wide. What is its perimeter?",
+      "choices": [
+        "13 m",
+        "42 m",
+        "26 m",
+        "20 m"
+      ],
+      "answer": "26 m",
+      "calculation": "2 × (7 m + 6 m)",
+      "hint": "Start with 7 + 6.",
+      "steps": [
+        "7 + 6 = 13",
+        "2 × 13 = 26"
+      ]
+    },
+    {
+      "id": "p2",
+      "question": "A rectangle is 11 metres long and 5 metres wide. What is its perimeter?",
+      "choices": [
+        "32 m",
+        "16 m",
+        "34 m"
+      ],
+      "answer": "32 m",
+      "calculation": "2 × (11 m + 5 m)",
+      "hint": "Start with 11 + 5.",
+      "steps": [
+        "11 + 5 = 16",
+        "2 × 16 = 32"
+      ]
+    }
+  ]
+}

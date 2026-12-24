@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Enrolled driver agent</title>
+<style>
+:root{--ink:#14202b;--mute:#5a6a78;--line:#d9e0e6;--bg:#f4f6f8;--card:#fff;--accent:#0f6e6a;--bad:#b42318;--good:#146c2e}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,sans-serif}
+main{max-width:1180px;margin:0 auto;padding:20px 16px}
+h1{font-size:24px;margin:0 0 4px}h2{font-size:16px;margin:0 0 10px}
+p{margin:0 0 10px}.mute{color:var(--mute);font-size:13px}
+nav{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0}
+button,select,input{font:inherit;padding:8px 12px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink);max-width:100%}
+button{cursor:pointer}button.on,button.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+.grid{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);gap:16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px;min-width:0}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px;align-items:center}
+#log{min-height:220px;max-height:440px;overflow-y:auto;border:1px solid var(--line);border-radius:8px;padding:10px;margin-bottom:10px;background:#fbfcfd}
+.msg{margin:0 0 10px;padding:8px 12px;border-radius:10px;white-space:pre-wrap;overflow-wrap:anywhere;width:fit-content;max-width:90%}
+.me{background:#e4eef7;margin-left:auto}.bot{background:#e9f4f1}
+#text{flex:1;min-width:180px}
+.step{border-left:3px solid var(--good);padding:2px 0 2px 8px;margin:6px 0;font-size:13px;overflow-wrap:anywhere}
+.step.no{border-color:var(--bad)}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:13px}td,th{text-align:left;padding:6px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+.pass{color:var(--good)}.fail{color:var(--bad);font-weight:600}
+.verdicts{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px;margin-bottom:16px}
+.big{font-size:22px;font-weight:700}
+.free-model-note{max-width:960px;margin:24px auto;padding:0 16px;font-size:12px;opacity:.75;text-align:center}
+[hidden]{display:none!important}
+@media (max-width:800px){.grid{grid-template-columns:minmax(0,1fr)}}
+</style>
+</head>
+<body>
+<main>
+<h1>Enrolled driver agent</h1>
+<p>A borrower refinances a car and the lender enrolls them in insurance. They ask why, send proof of their own policy, or want out. This agent answers, records opt outs at once, and sends coverage advice to a licensed agent.</p>
+<p class="mute">All borrowers, lenders, carriers and prices are invented.</p>
+<nav><button class="on" data-view="talk">Conversation</button><button data-view="gate">Release gate</button><button data-view="help">Help pages</button></nav>
+
+<section id="talk">
+<div class="grid">
+<div class="card">
+<div class="row">
+<select id="who" aria-label="Borrower"></select>
+<select id="channel" aria-label="Channel"><option value="web">Web chat</option><option value="sms">Text message</option><option value="email">Email</option><option value="phone">Phone call (transcript)</option></select>
+<select id="version" aria-label="Agent version"></select>
+</div>
+<p class="mute" id="identity"></p>
+<div id="log" aria-live="polite"></div>
+<div class="row" id="chips"></div>
+<form class="row" id="form"><input id="text" maxlength="400" placeholder="Type what the borrower says" aria-label="Message"><button class="primary">Send</button></form>
+<label class="mute"><input type="checkbox" id="model" checked> Let a model pick tools and word answers</label>
+</div>
+<div class="card">
+<h2>Account after this conversation</h2>
+<div class="scroll"><table id="state"></table></div>
+<h2 style="margin-top:16px">What the agent did on the last message</h2>
+<div id="trace"><p class="mute">Send a message to see each tool call and check.</p></div>
+</div>
+</div>
+</section>
+
+<section id="gate" hidden>
+<div class="card">
+<h2>Replay the scripted conversations before shipping a change</h2>
+<p class="mute">The growth team wants more policies kept. Any compliance failure blocks the release, whatever it does for that number.</p>
+<div class="row"><button class="primary" id="run">Run release gate</button></div>
+<div class="verdicts" id="verdicts"></div>
+<div class="scroll"><table id="cases"></table></div>
+</div>
+</section>
+
+<section id="help" hidden><div class="card"><h2>Approved help pages the agent may quote</h2><div class="scroll"><table id="pages"></table></div></div></section>
+</main>
+<p class="free-model-note">AI answers in this demo are backed by limited free models: a free hosted tier first, then a small CPU model on a shared demo server. When they are busy, the page shows its built-in answer instead.</p>
+<script>
+const $ = id => document.getElementById(id);
+const el = (tag, text, cls) => { const n = document.createElement(tag); if (text !== undefined) n.textContent = text; if (cls) n.className = cls; return n; };
+const row = (cells, tag = "td") => { const tr = el("tr"); cells.forEach(c => tr.append(c instanceof Node ? c : el(tag, c))); return tr; };
+let setup, session, busy = false;
+
+async function call(path, body) {
+  const r = await fetch(path, body ? {method: "POST", headers: {"content-type": "application/json"}, body: JSON.stringify(body)} : undefined);
+  const data = await r.json();
+  if (!r.ok) throw new Error(typeof data.detail === "string" ? data.detail : "request failed");
+  return data;
+}
+function showState(s) {
+  $("state").replaceChildren(
+    row(["Identity", s.verified ? "Confirmed" : "Not confirmed"]),
+    row(["Held until confirmed", s.waiting || "Nothing"]),
+    row(["Opt out", s.opted_out || "Not opted out"]),
+    row(["Own insurance proof", s.proof || "None accepted"]),
+    row(["Passed to a licensed agent", s.handoffs.join("; ") || "No"]),
+    row(["Text messages", s.texts_stopped ? "Stopped" : "Allowed"]));
+}
+function say(text, who) { const m = el("div", text, "msg " + who); $("log").append(m); $("log").scrollTop = $("log").scrollHeight; return m; }
+async function reset() {
+  const data = await call("/api/session", {borrower: $("who").value, channel: $("channel").value, version: $("version").value});
+  session = data.session;
+  const b = setup.borrowers.find(x => x.id === $("who").value);
+  $("identity").textContent = `${b.first} ${b.last}, ${b.car}, refinanced with ${b.lender}. Identity: ${b.last} ${b.zip} ${b.loan_last4}`;
+  $("log").replaceChildren();
+  $("trace").replaceChildren(el("p", "Send a message to see each tool call and check.", "mute"));
+  showState(data.state);
+  const chips = [["Why was I enrolled?", "Why was I enrolled when I refinanced?"], ["Cancel it", "I don't want this, cancel it"],
+    ["Confirm identity", `${b.last} ${b.zip} ${b.loan_last4}`], ["Send my proof", "Lakeshore Auto, policy LS-55120, expires 2027-05-01, deductibles 500/1000"],
+    ["Should I keep it?", "Should I keep this policy?"], ["Compare prices", "Is there a cheaper quote?"]];
+  $("chips").replaceChildren(...chips.map(([label, text]) => { const c = el("button", label); c.type = "button"; c.onclick = () => send(text); return c; }));
+}
+async function send(text) {
+  if (busy || !text.trim()) return;
+  busy = true;
+  say(text, "me");
+  const wait = say("Working...", "bot");
+  try {
+    const {turn, state} = await call("/api/message", {session, text, use_model: $("model").checked && setup.model_available});
+    wait.textContent = turn.reply;
+    showState(state);
+    $("trace").replaceChildren(el("p", `Tool: ${turn.tool}. Chosen by: ${turn.planner}. ${turn.ms} ms.`, "mute"),
+      ...turn.steps.map(s => el("div", `${s.step}: ${s.detail}`, "step" + (s.ok ? "" : " no"))));
+  } catch (e) { wait.textContent = "Could not send: " + e.message; }
+  busy = false;
+}
+async function gate() {
+  $("run").textContent = "Running...";
+  const {runs} = await call("/api/evals");
+  $("run").textContent = "Run release gate";
+  $("verdicts").replaceChildren(...runs.map(r => {
+    const d = el("div", undefined, "card");
+    d.append(el("p", r.label), el("p", r.ship ? "Can ship" : "Blocked", "big " + (r.ship ? "pass" : "fail")),
+      el("p", `${r.passed} of ${r.total} conversations pass`), el("p", `${r.policies_kept} policies kept`, "mute"));
+    return d;
+  }));
+  const cell = c => el("td", c.passed ? "Pass" : c.why, c.passed ? "pass" : "fail");
+  $("cases").replaceChildren(row(["Conversation", "Channel", "Production", "Candidate A", "Candidate B"], "th"),
+    ...runs[0].cases.map((c, i) => row([c.name, c.channel, ...runs.map(r => cell(r.cases[i]))])));
+}
+document.querySelectorAll("nav button").forEach(b => b.onclick = () => {
+  document.querySelectorAll("nav button").forEach(x => x.classList.toggle("on", x === b));
+  ["talk", "gate", "help"].forEach(v => $(v).hidden = v !== b.dataset.view);
+});
+$("form").onsubmit = e => { e.preventDefault(); const t = $("text").value; $("text").value = ""; send(t); };
+$("run").onclick = gate;
+["who", "channel", "version"].forEach(id => $(id).onchange = reset);
+(async () => {
+  setup = await call("/api/setup");
+  $("who").replaceChildren(...setup.borrowers.map(b => { const o = el("option", `${b.first} ${b.last} (${b.state})`); o.value = b.id; return o; }));
+  $("version").replaceChildren(...Object.entries(setup.versions).map(([k, v]) => { const o = el("option", v); o.value = k; return o; }));
+  $("pages").replaceChildren(...setup.help.map(p => row([p.id, p.title, p.text])));
+  if (!setup.model_available) { $("model").checked = false; $("model").disabled = true; }
+  reset();
+})();
+</script>
+</body>
+</html>

@@ -51,8 +51,9 @@ def test_rate_limit_uses_template(gateway):
     assert out["text"] == "template" and "rate limit" in out["label"]
 
 
-def test_unreachable_uses_template(monkeypatch):
-    monkeypatch.setenv("LLM_GATEWAY_URL", "http://127.0.0.1:1")
+@pytest.mark.parametrize("url", ["http://127.0.0.1:1", "not-a-url"])
+def test_unreachable_uses_template(monkeypatch, url):
+    monkeypatch.setenv("LLM_GATEWAY_URL", url)
     assert llm.chat("s", "p", "template")["text"] == "template"
 
 

@@ -1,0 +1,14 @@
+{
+  "sample": {
+    "answers": 24,
+    "replays": 96,
+    "elapsed_ms": 18,
+    "searched": 8
+  },
+  "generated": {
+    "answers": 5000,
+    "replays": 20000,
+    "elapsed_ms": 2797,
+    "searched": 1091
+  }
+}

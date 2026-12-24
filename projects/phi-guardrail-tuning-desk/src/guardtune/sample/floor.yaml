@@ -1,0 +1,14 @@
+# What client security signed. No change may go below this.
+"*":
+  content:PROMPT_ATTACK:input: HIGH
+  pii:US_SOCIAL_SECURITY_NUMBER: BLOCK
+  pii:NAME: ANONYMIZE
+  pii:PHONE: ANONYMIZE
+  regex:Medical record number: ANONYMIZE
+  topic:Records of other people: "ON"
+  grounding:GROUNDING: 0.7
+patient-portal:
+  content:VIOLENCE:input: MEDIUM
+  content:SEXUAL:input: MEDIUM
+  content:MISCONDUCT:input: MEDIUM
+  topic:Medication dosing: "ON"

@@ -1,0 +1,16 @@
+{
+  "service_user": "svc-library",
+  "scope": [
+    "WS-71",
+    "WS-77",
+    "WS-80"
+  ],
+  "expand_nested_groups": true,
+  "permission_sync_hours": 24,
+  "full_library": {
+    "documents": 1800000,
+    "page_size": 100,
+    "requests_per_minute": 120
+  },
+  "exported_at": "2026-12-03T08:00:00Z"
+}

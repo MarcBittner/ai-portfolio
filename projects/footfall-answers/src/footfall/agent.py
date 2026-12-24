@@ -105,7 +105,8 @@ def run(db, ws: str, question: str, *, live: bool = True, visitor: str = "", fai
         return reply
 
     yield step("question", f"Question received: {question}")
-    if privacy and guard.is_personal(question):
+    places = [r[0] for r in db.execute("SELECT name FROM store")]
+    if privacy and guard.is_personal(question, places):
         yield step("blocked", "Asks about individual people. Refused before any model or data call.")
         yield done(REFUSAL, "fixed refusal", [], "refused")
         return
@@ -161,10 +162,11 @@ def run(db, ws: str, question: str, *, live: bool = True, visitor: str = "", fai
         WRITE_PROMPT, f"Question: {question}\nData: {json.dumps(results)}")
     if draft:
         bad = guard.unsupported_numbers(draft[0], question, results) if number_check else []
-        if not bad:
+        beyond = guard.beyond_the_data(draft[0], question, results) if privacy else []
+        if not bad and not beyond:
             yield step("check", "Every number in the draft is in the data." if number_check else "Number check is off.")
             yield done(draft[0], draft[1], results, "answered")
             return
-        shown = ", ".join(f"{n:g}" for n in bad)
+        shown = ", ".join([f"{n:g}" for n in bad] + [f"'{w}'" for w in beyond])
         yield step("blocked", f"Draft rejected: {shown} not found in the data. Using the plain summary instead.")
     yield done(template_answer(results, question), "plain summary (no model)", results, "answered")

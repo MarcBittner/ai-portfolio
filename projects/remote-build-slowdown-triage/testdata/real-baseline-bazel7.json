@@ -1,0 +1,439 @@
+{
+  "commandArgs": ["/bin/bash", "-c", "source external/bazel_tools/tools/genrule/genrule-setup.sh; sleep 1; cat docs.txt \u003e bazel-out/k8-fastbuild/bin/docs.out"],
+  "environmentVariables": [{
+    "name": "PATH",
+    "value": "/bin:/usr/bin:/usr/local/bin"
+  }],
+  "platform": {
+    "properties": []
+  },
+  "inputs": [{
+    "path": "docs.txt",
+    "digest": {
+      "hash": "8d74beec1be996322ad76813bafb92d40839895d6dd7ee808b17ca201eac98be",
+      "sizeBytes": "2",
+      "hashFunctionName": "SHA-256"
+    },
+    "isTool": false,
+    "symlinkTargetPath": ""
+  }, {
+    "path": "external/bazel_tools/tools/genrule/genrule-setup.sh",
+    "digest": {
+      "hash": "bed43d0bb00449e82a04fbb6535f490fa5d7ed140b1c3ad2d463d5c295e9e836",
+      "sizeBytes": "858",
+      "hashFunctionName": "SHA-256"
+    },
+    "isTool": false,
+    "symlinkTargetPath": ""
+  }],
+  "listedOutputs": ["bazel-out/k8-fastbuild/bin/docs.out"],
+  "remotable": true,
+  "cacheable": true,
+  "timeoutMillis": "0",
+  "mnemonic": "Genrule",
+  "actualOutputs": [{
+    "path": "bazel-out/k8-fastbuild/bin/docs.out",
+    "digest": {
+      "hash": "8d74beec1be996322ad76813bafb92d40839895d6dd7ee808b17ca201eac98be",
+      "sizeBytes": "2",
+      "hashFunctionName": "SHA-256"
+    },
+    "isTool": false,
+    "symlinkTargetPath": ""
+  }],
+  "runner": "disk cache hit",
+  "cacheHit": true,
+  "status": "",
+  "exitCode": 0,
+  "remoteCacheable": true,
+  "targetLabel": "//:docs",
+  "digest": {
+    "hash": "74177495dc006c02e834e6e6aeb8e4336bd2b64265603f7e7760bde7a6670e26",
+    "sizeBytes": "148",
+    "hashFunctionName": "SHA256"
+  },
+  "metrics": {
+    "totalTime": "0.017s",
+    "fetchTime": "0.011s",
+    "inputBytes": "1364",
+    "inputFiles": "2",
+    "memoryEstimateBytes": "0",
+    "inputBytesLimit": "0",
+    "inputFilesLimit": "0",
+    "outputBytesLimit": "0",
+    "outputFilesLimit": "0",
+    "memoryBytesLimit": "0",
+    "startTime": "2026-12-24T10:36:24.385Z"
+  }
+}{
+  "commandArgs": ["/bin/bash", "-c", "source external/bazel_tools/tools/genrule/genrule-setup.sh; sleep 2; cat schema.txt \u003e bazel-out/k8-fastbuild/bin/schema.h"],
+  "environmentVariables": [{
+    "name": "PATH",
+    "value": "/bin:/usr/bin:/usr/local/bin"
+  }],
+  "platform": {
+    "properties": []
+  },
+  "inputs": [{
+    "path": "external/bazel_tools/tools/genrule/genrule-setup.sh",
+    "digest": {
+      "hash": "bed43d0bb00449e82a04fbb6535f490fa5d7ed140b1c3ad2d463d5c295e9e836",
+      "sizeBytes": "858",
+      "hashFunctionName": "SHA-256"
+    },
+    "isTool": false,
+    "symlinkTargetPath": ""
+  }, {
+    "path": "schema.txt",
+    "digest": {
+      "hash": "2d27fbdf4e8ca207afbfa388ca9172fbcc6c70e534af2476b3b704f87debadcf",
+      "sizeBytes": "3",
+      "hashFunctionName": "SHA-256"
+    },
+    "isTool": false,
+    "symlinkTargetPath": ""
+  }],
+  "listedOutputs": ["bazel-out/k8-fastbuild/bin/schema.h"],
+  "remotable": true,
+  "cacheable": true,
+  "timeoutMillis": "0",
+  "mnemonic": "Genrule",
+  "actualOutputs": [{
+    "path": "bazel-out/k8-fastbuild/bin/schema.h",
+    "digest": {
+      "hash": "2d27fbdf4e8ca207afbfa388ca9172fbcc6c70e534af2476b3b704f87debadcf",
+      "sizeBytes": "3",
+      "hashFunctionName": "SHA-256"
+    },
+    "isTool": false,
+    "symlinkTargetPath": ""
+  }],
+  "runner": "disk cache hit",
+  "cacheHit": true,
+  "status": "",
+  "exitCode": 0,
+  "remoteCacheable": true,
+  "targetLabel": "//:schema",
+  "digest": {
+    "hash": "a544e3bd8b6eaac54d71acfa837c7419ddc220bad8e3168ca0025cff504561c8",
+    "sizeBytes": "148",
+    "hashFunctionName": "SHA256"
+  },
+  "metrics": {
+    "totalTime": "0.015s",
+    "fetchTime": "0.009s",
+    "inputBytes": "1367",
+    "inputFiles": "2",
+    "memoryEstimateBytes": "0",
+    "inputBytesLimit": "0",
+    "inputFilesLimit": "0",
+    "outputBytesLimit": "0",
+    "outputFilesLimit": "0",
+    "memoryBytesLimit": "0",
+    "startTime": "2026-12-24T10:36:24.383Z"
+  }
+}{
+  "commandArgs": ["/bin/bash", "-c", "source external/bazel_tools/tools/genrule/genrule-setup.sh; sleep 2; cat bazel-out/k8-fastbuild/bin/schema.h s1.txt \u003e bazel-out/k8-fastbuild/bin/step1.out"],
+  "environmentVariables": [{
+    "name": "PATH",
+    "value": "/bin:/usr/bin:/usr/local/bin"
+  }],
+  "platform": {
+    "properties": []
+  },
+  "inputs": [{
+    "path": "bazel-out/k8-fastbuild/bin/schema.h",
+    "digest": {
+      "hash": "2d27fbdf4e8ca207afbfa388ca9172fbcc6c70e534af2476b3b704f87debadcf",
+      "sizeBytes": "3",
+      "hashFunctionName": "SHA-256"
+    },
+    "isTool": false,
+    "symlinkTargetPath": ""
+  }, {
+    "path": "external/bazel_tools/tools/genrule/genrule-setup.sh",
+    "digest": {
+      "hash": "bed43d0bb00449e82a04fbb6535f490fa5d7ed140b1c3ad2d463d5c295e9e836",
+      "sizeBytes": "858",
+      "hashFunctionName": "SHA-256"
+    },
+    "isTool": false,
+    "symlinkTargetPath": ""
+  }, {
+    "path": "s1.txt",
+    "digest": {
+      "hash": "4355a46b19d348dc2f57c046f8ef63d4538ebb936000f3c9ee954a27460dd865",
+      "sizeBytes": "2",
+      "hashFunctionName": "SHA-256"
+    },
+    "isTool": false,
+    "symlinkTargetPath": ""
+  }],
+  "listedOutputs": ["bazel-out/k8-fastbuild/bin/step1.out"],
+  "remotable": true,
+  "cacheable": true,
+  "timeoutMillis": "0",
+  "mnemonic": "Genrule",
+  "actualOutputs": [{
+    "path": "bazel-out/k8-fastbuild/bin/step1.out",
+    "digest": {
+      "hash": "e361109ed8fa453bdf17e22f08457a28d70796dd9ea4f7842ae7a852f2b3e4d7",
+      "sizeBytes": "5",
+      "hashFunctionName": "SHA-256"
+    },
+    "isTool": false,
+    "symlinkTargetPath": ""
+  }],
+  "runner": "disk cache hit",
+  "cacheHit": true,
+  "status": "",
+  "exitCode": 0,
+  "remoteCacheable": true,
+  "targetLabel": "//:step1",
+  "digest": {
+    "hash": "c5e867de34abda6807ee832199187c425a0ab7f86877f651021f046b2684aa15",
+    "sizeBytes": "148",
+    "hashFunctionName": "SHA256"
+  },
+  "metrics": {
+    "totalTime": "0.003s",
+    "fetchTime": "0.001s",
+    "inputBytes": "1695",
+    "inputFiles": "3",
+    "memoryEstimateBytes": "0",
+    "inputBytesLimit": "0",
+    "inputFilesLimit": "0",
+    "outputBytesLimit": "0",
+    "outputFilesLimit": "0",
+    "memoryBytesLimit": "0",
+    "startTime": "2026-12-24T10:36:26.416Z"
+  }
+}{
+  "commandArgs": ["/bin/bash", "-c", "source external/bazel_tools/tools/genrule/genrule-setup.sh; sleep 2; cat bazel-out/k8-fastbuild/bin/step1.out s2.txt \u003e bazel-out/k8-fastbuild/bin/step2.out"],
+  "environmentVariables": [{
+    "name": "PATH",
+    "value": "/bin:/usr/bin:/usr/local/bin"
+  }],
+  "platform": {
+    "properties": []
+  },
+  "inputs": [{
+    "path": "bazel-out/k8-fastbuild/bin/step1.out",
+    "digest": {
+      "hash": "e361109ed8fa453bdf17e22f08457a28d70796dd9ea4f7842ae7a852f2b3e4d7",
+      "sizeBytes": "5",
+      "hashFunctionName": "SHA-256"
+    },
+    "isTool": false,
+    "symlinkTargetPath": ""
+  }, {
+    "path": "external/bazel_tools/tools/genrule/genrule-setup.sh",
+    "digest": {
+      "hash": "bed43d0bb00449e82a04fbb6535f490fa5d7ed140b1c3ad2d463d5c295e9e836",
+      "sizeBytes": "858",
+      "hashFunctionName": "SHA-256"
+    },
+    "isTool": false,
+    "symlinkTargetPath": ""
+  }, {
+    "path": "s2.txt",
+    "digest": {
+      "hash": "53c234e5e8472b6ac51c1ae1cab3fe06fad053beb8ebfd8977b010655bfdd3c3",
+      "sizeBytes": "2",
+      "hashFunctionName": "SHA-256"
+    },
+    "isTool": false,
+    "symlinkTargetPath": ""
+  }],
+  "listedOutputs": ["bazel-out/k8-fastbuild/bin/step2.out"],
+  "remotable": true,
+  "cacheable": true,
+  "timeoutMillis": "0",
+  "mnemonic": "Genrule",
+  "actualOutputs": [{
+    "path": "bazel-out/k8-fastbuild/bin/step2.out",
+    "digest": {
+      "hash": "ae6676f55a8d59e05d6d03cddfce976bb83550e68d6ee9a4d690ae7c89dc6f6b",
+      "sizeBytes": "7",
+      "hashFunctionName": "SHA-256"
+    },
+    "isTool": false,
+    "symlinkTargetPath": ""
+  }],
+  "runner": "disk cache hit",
+  "cacheHit": true,
+  "status": "",
+  "exitCode": 0,
+  "remoteCacheable": true,
+  "targetLabel": "//:step2",
+  "digest": {
+    "hash": "d1a1b5f174e0a5dbe60ca3c5810f09cb72d86702a9ecd848d86717cc0fe6570b",
+    "sizeBytes": "148",
+    "hashFunctionName": "SHA256"
+  },
+  "metrics": {
+    "totalTime": "0.002s",
+    "fetchTime": "0.001s",
+    "inputBytes": "1698",
+    "inputFiles": "3",
+    "memoryEstimateBytes": "0",
+    "inputBytesLimit": "0",
+    "inputFilesLimit": "0",
+    "outputBytesLimit": "0",
+    "outputFilesLimit": "0",
+    "memoryBytesLimit": "0",
+    "startTime": "2026-12-24T10:36:28.443Z"
+  }
+}{
+  "commandArgs": ["/bin/bash", "-c", "source external/bazel_tools/tools/genrule/genrule-setup.sh; sleep 2; cat bazel-out/k8-fastbuild/bin/step2.out s3.txt \u003e bazel-out/k8-fastbuild/bin/step3.out"],
+  "environmentVariables": [{
+    "name": "PATH",
+    "value": "/bin:/usr/bin:/usr/local/bin"
+  }],
+  "platform": {
+    "properties": []
+  },
+  "inputs": [{
+    "path": "bazel-out/k8-fastbuild/bin/step2.out",
+    "digest": {
+      "hash": "ae6676f55a8d59e05d6d03cddfce976bb83550e68d6ee9a4d690ae7c89dc6f6b",
+      "sizeBytes": "7",
+      "hashFunctionName": "SHA-256"
+    },
+    "isTool": false,
+    "symlinkTargetPath": ""
+  }, {
+    "path": "external/bazel_tools/tools/genrule/genrule-setup.sh",
+    "digest": {
+      "hash": "bed43d0bb00449e82a04fbb6535f490fa5d7ed140b1c3ad2d463d5c295e9e836",
+      "sizeBytes": "858",
+      "hashFunctionName": "SHA-256"
+    },
+    "isTool": false,
+    "symlinkTargetPath": ""
+  }, {
+    "path": "s3.txt",
+    "digest": {
+      "hash": "1121cfccd5913f0a63fec40a6ffd44ea64f9dc135c66634ba001d10bcf4302a2",
+      "sizeBytes": "2",
+      "hashFunctionName": "SHA-256"
+    },
+    "isTool": false,
+    "symlinkTargetPath": ""
+  }],
+  "listedOutputs": ["bazel-out/k8-fastbuild/bin/step3.out"],
+  "remotable": true,
+  "cacheable": true,
+  "timeoutMillis": "0",
+  "mnemonic": "Genrule",
+  "actualOutputs": [{
+    "path": "bazel-out/k8-fastbuild/bin/step3.out",
+    "digest": {
+      "hash": "58da36b105632876077922e4db5d979e0a15dbe61eac7826ce3a6c3a4ccdc084",
+      "sizeBytes": "9",
+      "hashFunctionName": "SHA-256"
+    },
+    "isTool": false,
+    "symlinkTargetPath": ""
+  }],
+  "runner": "disk cache hit",
+  "cacheHit": true,
+  "status": "",
+  "exitCode": 0,
+  "remoteCacheable": true,
+  "targetLabel": "//:step3",
+  "digest": {
+    "hash": "7e5efc9512f63794eb1dfbdbbc529acd958f318daefd9073617f89d7b9a7e259",
+    "sizeBytes": "148",
+    "hashFunctionName": "SHA256"
+  },
+  "metrics": {
+    "totalTime": "0.002s",
+    "fetchTime": "0.001s",
+    "inputBytes": "1700",
+    "inputFiles": "3",
+    "memoryEstimateBytes": "0",
+    "inputBytesLimit": "0",
+    "inputFilesLimit": "0",
+    "outputBytesLimit": "0",
+    "outputFilesLimit": "0",
+    "memoryBytesLimit": "0",
+    "startTime": "2026-12-24T10:36:30.468Z"
+  }
+}{
+  "commandArgs": ["/bin/bash", "-c", "source external/bazel_tools/tools/genrule/genrule-setup.sh; sleep 2; cat bazel-out/k8-fastbuild/bin/step3.out s4.txt \u003e bazel-out/k8-fastbuild/bin/step4.out"],
+  "environmentVariables": [{
+    "name": "PATH",
+    "value": "/bin:/usr/bin:/usr/local/bin"
+  }],
+  "platform": {
+    "properties": []
+  },
+  "inputs": [{
+    "path": "bazel-out/k8-fastbuild/bin/step3.out",
+    "digest": {
+      "hash": "58da36b105632876077922e4db5d979e0a15dbe61eac7826ce3a6c3a4ccdc084",
+      "sizeBytes": "9",
+      "hashFunctionName": "SHA-256"
+    },
+    "isTool": false,
+    "symlinkTargetPath": ""
+  }, {
+    "path": "external/bazel_tools/tools/genrule/genrule-setup.sh",
+    "digest": {
+      "hash": "bed43d0bb00449e82a04fbb6535f490fa5d7ed140b1c3ad2d463d5c295e9e836",
+      "sizeBytes": "858",
+      "hashFunctionName": "SHA-256"
+    },
+    "isTool": false,
+    "symlinkTargetPath": ""
+  }, {
+    "path": "s4.txt",
+    "digest": {
+      "hash": "7de1555df0c2700329e815b93b32c571c3ea54dc967b89e81ab73b9972b72d1d",
+      "sizeBytes": "2",
+      "hashFunctionName": "SHA-256"
+    },
+    "isTool": false,
+    "symlinkTargetPath": ""
+  }],
+  "listedOutputs": ["bazel-out/k8-fastbuild/bin/step4.out"],
+  "remotable": true,
+  "cacheable": true,
+  "timeoutMillis": "0",
+  "mnemonic": "Genrule",
+  "actualOutputs": [{
+    "path": "bazel-out/k8-fastbuild/bin/step4.out",
+    "digest": {
+      "hash": "fd47e020ce33565ec6e533cea32adc1444bc710bf8fbffe4f11800f22e73d534",
+      "sizeBytes": "11",
+      "hashFunctionName": "SHA-256"
+    },
+    "isTool": false,
+    "symlinkTargetPath": ""
+  }],
+  "runner": "disk cache hit",
+  "cacheHit": true,
+  "status": "",
+  "exitCode": 0,
+  "remoteCacheable": true,
+  "targetLabel": "//:step4",
+  "digest": {
+    "hash": "2fddb5ede2051d25372e5b77a7e611b51a2ced4cd541c47da846d1a838055adb",
+    "sizeBytes": "148",
+    "hashFunctionName": "SHA256"
+  },
+  "metrics": {
+    "totalTime": "0.003s",
+    "fetchTime": "0.001s",
+    "inputBytes": "1702",
+    "inputFiles": "3",
+    "memoryEstimateBytes": "0",
+    "inputBytesLimit": "0",
+    "inputFilesLimit": "0",
+    "outputBytesLimit": "0",
+    "outputFilesLimit": "0",
+    "memoryBytesLimit": "0",
+    "startTime": "2026-12-24T10:36:32.494Z"
+  }
+}

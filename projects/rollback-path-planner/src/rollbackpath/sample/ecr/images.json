@@ -1,0 +1,8 @@
+{
+  "imageDetails": [
+    {"repositoryName": "feedback-api", "imageTags": ["2.41.0"], "imagePushedAt": "2026-11-12T14:11:09Z"},
+    {"repositoryName": "feedback-api", "imageTags": ["2.40.3"], "imagePushedAt": "2026-11-11T15:01:52Z"},
+    {"repositoryName": "digest-worker", "imageTags": ["2.41.0"], "imagePushedAt": "2026-11-12T14:12:40Z"},
+    {"repositoryName": "digest-worker", "imageTags": ["2.40.3"], "imagePushedAt": "2026-11-11T15:03:18Z"}
+  ]
+}

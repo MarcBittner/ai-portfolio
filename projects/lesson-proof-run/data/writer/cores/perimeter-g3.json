@@ -1,0 +1,57 @@
+{
+  "id": "perimeter-g3",
+  "grade": 3,
+  "skill": "perimeter",
+  "blocks": [
+    {
+      "id": "b1",
+      "say": "The rectangle is six metres long and four metres wide. We walk all the way round it.",
+      "show": "2 × (6 m + 4 m)"
+    },
+    {
+      "id": "b2",
+      "say": "Add the length and the width: six plus four is ten.",
+      "show": "6 + 4 = 10"
+    },
+    {
+      "id": "b3",
+      "say": "Two times ten is twenty. That is twenty metres round the rectangle.",
+      "show": "2 × 10 m = 20 m"
+    }
+  ],
+  "practice": [
+    {
+      "id": "p1",
+      "question": "A rectangle is 9 metres long and 5 metres wide. What is its perimeter?",
+      "choices": [
+        "14 m",
+        "45 m",
+        "28 m",
+        "23 m"
+      ],
+      "answer": "28 m",
+      "calculation": "2 × (9 m + 5 m)",
+      "hint": "Start with 9 + 5.",
+      "steps": [
+        "9 + 5 = 14",
+        "2 × 14 = 28"
+      ]
+    },
+    {
+      "id": "p2",
+      "question": "A rectangle is 12 metres long and 7 metres wide. What is its perimeter?",
+      "choices": [
+        "38 m",
+        "19 m",
+        "40 m"
+      ],
+      "answer": "38 m",
+      "calculation": "2 × (12 m + 7 m)",
+      "hint": "Start with 12 + 7.",
+      "steps": [
+        "12 + 7 = 19",
+        "2 × 19 = 38"
+      ]
+    }
+  ]
+}

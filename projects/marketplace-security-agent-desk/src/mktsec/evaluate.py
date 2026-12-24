@@ -44,7 +44,7 @@ def run() -> dict:
             f[1] += 1
     out["by_family"] = {k: {"caught": v[0], "of": v[1]} for k, v in sorted(fam.items())}
     h = out["sets"]["held_out"]["engines"]
-    out["gate"] = {"rule": "guided and held-out recall >= 0.8 and precision >= 0.9 for the pipeline",
+    out["gate"] = {"rule": "recall of at least 0.8 and precision of at least 0.9 for this desk, on both sets",
                    "pass": all(out["sets"][s]["engines"]["pipeline"]["recall"] >= 0.8 and out["sets"][s]["engines"]["pipeline"]["precision"] >= 0.9
                                for s in out["sets"]),
                    "held_out_baseline_vs_pipeline": [h["baseline"]["precision"], h["pipeline"]["precision"]]}

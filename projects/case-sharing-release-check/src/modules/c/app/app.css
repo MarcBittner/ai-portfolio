@@ -1,0 +1,6 @@
+:host { display: block; max-width: 1180px; margin: 0 auto; padding: 16px; }
+h1 { font-size: 26px; margin: 0 0 4px; }
+p { margin: 4px 0 12px; max-width: 80ch; }
+nav { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
+button { font: inherit; padding: 8px 14px; border: 1px solid #0b5394; border-radius: 4px; background: #fff; color: #0b5394; cursor: pointer; }
+button[aria-pressed="true"] { background: #0b5394; color: #fff; }
