@@ -13,9 +13,11 @@ from typing import Any
 
 from fastapi import FastAPI, Request
 from fastapi.exceptions import RequestValidationError
-from fastapi.responses import JSONResponse, Response
+from fastapi.responses import HTMLResponse, JSONResponse, Response
 from fastapi.staticfiles import StaticFiles
+from pydantic import ValidationError
 from starlette.concurrency import run_in_threadpool
+from starlette.exceptions import HTTPException
 
 from .gate import verdict
 from .landing import NAMES, Landed, land, make_manifest
@@ -53,6 +55,18 @@ async def invalid(_: Request, e: RequestValidationError) -> JSONResponse:
     first = e.errors()[0]
     where = " ".join(str(x) for x in first["loc"] if x != "body")
     return JSONResponse({"error": f"That can't be used: {where}: {first['msg']}."}, 422)
+
+
+@app.exception_handler(HTTPException)
+async def not_here(request: Request, e: HTTPException) -> Response:
+    if request.url.path.startswith("/api/"):
+        return JSONResponse({"error": "There is nothing at this address."}, e.status_code)
+    return HTMLResponse(
+        '<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width">'
+        "<title>No such page</title><body style='font:16px/1.5 system-ui;padding:24px'>"
+        '<h1>No such page</h1><p><a href="/">Open the tie-out</a></p></body></html>',
+        e.status_code,
+    )
 
 
 @app.middleware("http")
@@ -160,7 +174,10 @@ def land_file(req: LandRequest) -> dict:
 
 @app.post("/api/manifest")
 def manifest(req: ManifestRequest) -> dict:
-    return make_manifest(req.source, req.text, MASTERS).model_dump()
+    try:
+        return make_manifest(req.source, req.text, MASTERS).model_dump()
+    except ValidationError:
+        raise Refused(422, "The totals of this text are too large for a manifest.") from None
 
 
 @app.post("/api/publish")

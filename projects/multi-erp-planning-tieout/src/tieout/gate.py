@@ -40,7 +40,8 @@ def verdict(r: Result, tolerance: float) -> dict:
         )
     if pct > tolerance + 1e-9:
         blocks.append(
-            f"{pct:.2f}% of value is held, with credits counted at full size. The limit you set is {tolerance:g}%."
+            f"{pct:.2f}% of value is held, with credits counted at full size. "
+            f"The limit is {tolerance:g}%, set under Rules."
         )
     if not r.gold:
         blocks.append("The planning table is empty.")

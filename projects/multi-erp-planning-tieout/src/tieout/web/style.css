@@ -78,9 +78,10 @@ td .soft { display: block; font-weight: 400; }
 .tag.bad { background: var(--bad-bg); color: var(--bad); }
 .tag.hold { background: var(--hold-bg); color: var(--hold); }
 
-.grid td.n button { all: unset; cursor: pointer; color: var(--blue-2); text-decoration: underline; text-underline-offset: 3px; padding: 6px 0; }
+.grid td.n button { all: unset; cursor: pointer; color: var(--blue-2); text-decoration: underline; text-underline-offset: 3px; padding: 10px 0; }
 .grid td.n button:focus-visible { outline: 3px solid #e59a1c; }
 .grid td { vertical-align: middle; }
+.narrow { display: none; }
 .grid th[scope=row] { font-weight: 600; min-width: 170px; }
 tr.fam > * { background: var(--tint); font-weight: 700; color: var(--blue); }
 ol.rules { padding-left: 0; list-style: none; margin: 0; }
@@ -111,6 +112,10 @@ footer.wrap { padding-top: 26px; padding-bottom: 40px; color: var(--soft); font-
   .stack th { display: block; }
   .stack td::before { content: attr(data-l); color: var(--soft); font-size: .875rem; font-weight: 400; text-align: left; }
   .stack td > span { text-align: right; }
+  .narrow { display: block; }
+  .stack .gapcell { display: none; }
+  .stack tr.mine { background: #fff7e3; }
+  .grid tbody th { white-space: normal; font-size: .92rem; }
   .grid th[scope=row] { position: sticky; left: 0; background: var(--card); min-width: 132px; max-width: 140px; }
   .grid tr.fam th { background: var(--tint); }
   .grid tr.sum th { background: #fafbfc; }

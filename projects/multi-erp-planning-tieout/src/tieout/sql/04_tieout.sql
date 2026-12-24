@@ -22,6 +22,7 @@ WITH g AS (
 )
 SELECT source, file, currency, rate_e4,
        CAST(row_count AS BIGINT) AS control_rows, CAST(qty AS BIGINT) AS control_qty, CAST(amount AS BIGINT) AS control_amount,
+       to_usd(amount, rate_e4) AS control_usd,
        CAST(gq AS BIGINT) AS gold_qty, CAST(ga AS BIGINT) AS gold_amount,
        CAST(hq AS BIGINT) AS held_qty, CAST(ha AS BIGINT) AS held_amount,
        CAST(lq AS BIGINT) AS left_qty, CAST(la AS BIGINT) AS left_amount,

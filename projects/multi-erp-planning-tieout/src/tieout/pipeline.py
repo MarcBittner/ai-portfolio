@@ -75,6 +75,9 @@ def apply_rules(masters: dict, state: State) -> tuple[dict, dict[str, list[tuple
     families = {f["family"] for f in m["families"]}
     extra: dict[str, list[tuple]] = {"left_out": [], "pack_confirmed": [], "mix_basis": []}
     done: set[tuple] = set()
+    family_of = {p["sku"]: p["family"] for p in m["products"]}
+    family_name = {f["code"]: f["family"] for f in m["families"]}
+    history = {i["item"]: family_name.get(i["family_code"]) for i in m["item_master"] if i["source"] == "jde"}
 
     def once(*key: str) -> None:
         if key in done:
@@ -85,11 +88,22 @@ def apply_rules(masters: dict, state: State) -> tuple[dict, dict[str, list[tuple
         if isinstance(d, MapItem):
             if d.sku not in skus:
                 raise RuleError(f"{d.sku} is not an enterprise SKU.")
+            home = history.get(d.item) if d.source == "jde" else None
+            if home and family_of[d.sku] != home:
+                raise RuleError(
+                    f"{NAMES['jde']} counts {d.item} under {home}, and {d.sku} is {family_of[d.sku]}. "
+                    "That would move sales from one family to another."
+                )
             once("item", d.source, d.item)
             m["item_crosswalk"].append(
                 {"source": d.source, "item": d.item, "sku": d.sku, "valid_from": "2020-01-01", "valid_to": "9999-12-31"}
             )
         elif isinstance(d, LeaveOut):
+            if d.source == "jde":
+                raise RuleError(
+                    f"{d.item} is part of the history that splits the family totals. "
+                    "Left out, its share would land on the other SKUs. Map it to a SKU or keep it held."
+                )
             once("item", d.source, d.item)
             extra["left_out"].append((d.source, d.item, d.reason))
         elif isinstance(d, SetPack):

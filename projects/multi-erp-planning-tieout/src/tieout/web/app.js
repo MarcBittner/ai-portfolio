@@ -66,12 +66,12 @@ async function call(path, body) {
   return out;
 }
 
-function problem(e, again) {
+function problem(e, again, label = "Try again") {
   const box = $("problem");
   box.hidden = !e;
   if (!e) return box.replaceChildren();
   box.replaceChildren(h("p", {}, e.message || "Something went wrong."));
-  if (again) box.append(h("button", { onclick: again }, "Try again"));
+  if (again) box.append(h("button", { onclick: again }, label));
   box.scrollIntoView({ block: "nearest" });
 }
 
@@ -90,7 +90,8 @@ async function run(next, then) {
     problem(null);
     return true;
   } catch (e) {
-    problem(e, e.retry || !data ? () => (e.retry ? run(next, then) : reset()) : null);
+    if (e.retry) problem(e, () => run(next, then));
+    else problem(e, data ? null : reset, "Start again with the sample data");
     return false;
   } finally {
     busy = false;
@@ -100,7 +101,9 @@ async function run(next, then) {
   }
 }
 const edit = (change) => { const next = structuredClone(saved); change(next); return next; };
-const decide = (d) => run(edit((s) => { s.state.decisions.push(d); }), () => { ui.open = null; });
+const samePack = (a, b) => a.kind === "set_pack" && b.kind === "set_pack" && a.source === b.source && a.item === b.item && a.unit === b.unit;
+/** A second pack size for the same item and unit replaces the first. */
+const decide = (d) => run(edit((s) => { s.state.decisions = [...s.state.decisions.filter((x) => !samePack(x, d)), d]; }), () => { ui.open = null; });
 const undo = (i) => run(edit((s) => { s.state.decisions.splice(i, 1); }));
 function reset() {
   Object.assign(ui, { period: null, customer: "", open: null, file: "ibmi", drafts: {}, landing: null });
@@ -189,15 +192,15 @@ function viewTieout() {
     h("div", { class: "scroll" }, h("table", { class: "stack" },
       h("thead", {}, h("tr", {}, ["System and what it records", "Sender's total", "In the planning table", "Held for a decision", "Left out by rule", "Not accounted for"].map((x, i) => h("th", { class: i ? "n" : null, scope: "col" }, x)))),
       h("tbody", {}, data.tieout.map(tieRow),
-        h("tr", { class: "sum" }, h("th", { scope: "row" }, "All, in US dollars"),
-          h("td", { class: "n", "data-l": "Sender's total" }, h("span", {}, usd(sum(data.tieout, "gold_usd") + sum(data.tieout, "held_usd") + sum(data.tieout, "left_usd") - sum(data.tieout, "fx_rounding")))),
+        h("tr", { class: "sum" }, h("th", { scope: "row" }, "All, in US dollars", fx.length > 0 && h("span", { class: "soft small", style: "display:block;font-weight:400" }, "Currency rounding is named below")),
+          h("td", { class: "n", "data-l": "Sender's total" }, h("span", {}, usd(sum(data.tieout, "control_usd")))),
           h("td", { class: "n", "data-l": "In the planning table" }, h("span", {}, usd(sum(data.tieout, "gold_usd")))),
           h("td", { class: "n", "data-l": "Held for a decision" }, h("span", {}, usd(sum(data.tieout, "held_usd")))),
           h("td", { class: "n", "data-l": "Left out by rule" }, h("span", {}, usd(sum(data.tieout, "left_usd")))),
           h("td", { class: "n", "data-l": "Not accounted for" }, h("span", { class: off ? "off" : "zero" }, off ? "See above" : "$0.00")))))),
-    fx.map((t) => h("p", { class: "small soft", style: "margin-top:8px" }, `${t.name}: converting ${t.currency} to US dollars line by line at ${(t.rate_e4 / 10000).toFixed(4)} gives ${usd(t.fx_rounding)} compared with converting the total. That is rounding, and it is named here instead of hidden.`)),
+    fx.map((t) => h("p", { class: "small soft", style: "margin-top:8px" }, `${t.name}: converting ${t.currency} to US dollars line by line at ${(t.rate_e4 / 10000).toFixed(4)} gives ${usd(Math.abs(t.fx_rounding))} ${t.fx_rounding < 0 ? "less" : "more"} than converting its total. The last row differs by that rounding.`)),
     h("h2", {}, data.exceptions.length ? `Held for a decision: ${data.exceptions.length}` : "Held for a decision: none"),
-    h("p", { class: "soft" }, data.exceptions.length ? "Largest first. A held line is not in the planning table, and it is not forgotten either." : "Each line is in the planning table or left out by a rule you signed."),
+    h("p", { class: "soft" }, data.exceptions.length ? "Largest first. A held line stays out of the planning table until you decide." : "Each line is in the planning table or left out by a rule you signed."),
     data.exceptions.map(drawCase),
   ];
   if (v.left_usd) out.push(h("p", { class: "small soft", style: "margin-top:10px" }, "Lines left out by a rule still count in the tie-out above. Undo them under Rules."));
@@ -222,7 +225,7 @@ function drawCase(e, i) {
 
 function pickSku(e) {
   const id = `sku-${e.id}`;
-  const sel = h("select", { id }, ref.products.map((p) => h("option", { value: p.sku }, `${p.sku}, ${p.descr}`)));
+  const sel = h("select", { id }, ref.products.filter((p) => !e.history_family || p.family === e.history_family).map((p) => h("option", { value: p.sku }, `${p.sku}, ${p.descr}`)));
   return h("div", { class: "or row" }, h("div", { class: "field" }, h("label", { for: id }, "Another SKU"), sel),
     h("button", { onclick: () => decide({ kind: "map_item", source: e.source, item: e.item, sku: sel.value }) }, "Map to this SKU"));
 }
@@ -248,7 +251,7 @@ function bodyItem(e) {
       h("td", {}, h("button", { class: c === best && c.gtin_match ? "main" : "", onclick: () => decide({ kind: "map_item", source: e.source, item: e.item, sku: c.sku }) }, `Map to ${c.sku}`)))))));
   return [h("p", {}, why),
     h("p", {}, "The ERP calls it ", h("strong", {}, e.descr || "nothing (it is not in the item master)"), `. It sells at ${price}. Barcode ${e.gtin || "not recorded"}.`),
-    table || h("p", { class: "soft" }, "No SKU has a matching barcode or description."), pickSku(e), leaveOut(e)];
+    table || h("p", { class: "soft" }, "No SKU has a matching barcode or description."), pickSku(e), e.kind === "item" && leaveOut(e)];
 }
 function bodyPack(e) {
   const id = `pack-${e.id}`;
@@ -257,7 +260,7 @@ function bodyPack(e) {
   const own = h("div", { class: "or row" }, h("div", { class: "field" }, h("label", { for: id }, `Eaches in 1 ${unit(e.unit)}`), input),
     h("button", { onclick: () => { const n = Number(input.value); if (Number.isInteger(n) && n >= 1 && n <= 10000) set(n); else problem(new Error("Type a whole number from 1 to 10,000.")); } }, "Use this size"));
   if (e.eaches == null) return [h("p", {}, `The item master has no size for the unit ${unit(e.unit)} of ${e.sku}, ${e.descr}. How many eaches is one?`), own];
-  const redo = saved.state.decisions.findIndex((d) => (d.kind === "set_pack" || d.kind === "map_item") && d.source === e.source && d.item === e.item);
+  const redo = saved.state.decisions.findLastIndex((d) => (d.kind === "set_pack" || d.kind === "map_item") && d.source === e.source && d.item === e.item);
   const at = (n) => [int(e.src_qty * n), usd(Math.round(e.price_cents * e.eaches / n))];
   const rows = [...new Set([e.eaches, e.suggest])].map((n) => h("tr", {}, h("th", { scope: "row" }, `1 ${unit(e.unit)} = ${n} eaches`),
     h("td", { class: "n", "data-l": "Eaches shipped" }, h("span", {}, at(n)[0])), h("td", { class: "n", "data-l": "Price per each" }, h("span", {}, at(n)[1])),
@@ -289,7 +292,7 @@ function bodyMix(e) {
     h("p", {}, `West shipped ${int(e.src_qty)} eaches of ${e.family} to ${e.customer_name} as one total per period, and sent no item history for it. Choose what to split it by, or leave it held.`),
     e.options.length ? h("div", { class: "scroll" }, h("table", { class: "stack" },
       h("thead", {}, h("tr", {}, ["Split by", "Would divide into", ""].map((x) => h("th", { scope: "col" }, x)))),
-      h("tbody", {}, e.options.map((o, i) => h("tr", {}, h("th", { scope: "row" }, BASIS[o.basis], h("span", { class: "soft small", style: "display:block;font-weight:400" }, `${int(o.units)} eaches of evidence`)),
+      h("tbody", {}, e.options.map((o, i) => h("tr", {}, h("th", { scope: "row" }, BASIS[o.basis], h("span", { class: "soft small", style: "display:block;font-weight:400" }, `${int(o.units)} eaches${o.basis === "recorded" ? ", held lines not counted" : ""}`)),
         h("td", { "data-l": "Would divide into" }, h("span", {}, o.mix.map((m) => `${m.sku} ${pct(m.share)}`).join(", "))),
         h("td", {}, h("button", { class: i ? "" : "main", onclick: () => decide({ kind: "mix_basis", customer: e.customer, family: e.family, basis: o.basis }) }, "Split by this")))))))
       : h("p", { class: "soft" }, "No complete history exists for this family yet. Settle the items above first."),
@@ -321,6 +324,7 @@ function viewTable() {
       pick("period", "Period", data.periods.map((p) => [p.key, `${p.name}, ${day(p.from)} to ${day(p.to)}${p.complete ? "" : " (part)"}`]), ui.period, (v) => { ui.period = v; }),
       pick("customer", "Customer", [["", "All customers"], ...ref.customers.map((c) => [c.key, c.name])], ui.customer, (v) => { ui.customer = v; })),
     !period.complete && h("p", { class: "changed" }, `The files only cover ${day(period.from)} to ${day(period.to)}, so ${period.name} is not published.`),
+    h("p", { class: "soft narrow" }, "Swipe the table sideways for West, all eaches and net sales."),
     h("p", { class: "soft" }, "Press a number to see the file lines behind it. “Split by rule” is the share that came from a family total and not from a SKU line."),
     body.length ? h("div", { class: "scroll" }, h("table", { class: "grid" },
       h("thead", {}, h("tr", {}, ["SKU", "North, IBM i", "Canada, SAP", "West, JD Edwards", "All eaches", "Net sales", "Per each", "Split by rule"].map((x, i) => h("th", { class: i ? "n" : null, scope: "col" }, x)))),
@@ -359,13 +363,15 @@ function splitBlock(s, t, open) {
   const basis = { own: "this customer's own Period 4 to 6 history", ...Object.fromEntries(Object.entries(BASIS).map(([k, v]) => [k, v[0].toLowerCase() + v.slice(1)])) }[s.basis];
   const mark = (x) => x.sku === t.sku && x.period === t.period;
   const mine = s.shares.find(mark);
+  const cell = (l, v, note) => h("td", { class: "n", "data-l": l }, h("span", {}, v, note && h("span", { class: "soft small" }, note)));
   return h("details", { class: "case", open },
     h("summary", {}, h("h3", {}, customer(s.customer)), h("span", { class: "small" }, `${int(mine.units)} of ${int(s.line_units)} eaches`)),
     h("div", { class: "body" }, h("span", { class: "small" }, `${s.file}, line ${s.line_no}`), h("code", { class: "raw" }, s.raw), h("p", { class: "small", style: "margin-top:8px" }, `Split by ${basis}${many ? ", then by working days in each month" : ""}.`),
-      h("div", { class: "scroll" }, h("table", {}, h("thead", {}, h("tr", {}, ["SKU", many && "Month", many && "Working days", "History eaches", "Share", "Eaches", "History dollars", "Share", "Net sales"].filter(Boolean).map((x, i) => h("th", { class: i ? "n" : null, scope: "col" }, x)))),
-        h("tbody", {}, s.shares.map((x) => h("tr", { class: mark(x) ? "mine" : "" }, h("td", {}, x.sku), many && h("td", { class: "n" }, x.period), many && h("td", { class: "n" }, x.workdays), h("td", { class: "n" }, int(x.mix_units)), h("td", { class: "n" }, pct(x.share_units)),
-          h("td", { class: "n" }, int(x.units), x.extra_unit && h("span", { class: "soft small" }, "with 1 left over")), h("td", { class: "n" }, usd(x.mix_cents)), h("td", { class: "n" }, pct(x.share_cents)), h("td", { class: "n" }, usd(x.usd_cents), x.extra_cent && h("span", { class: "soft small" }, "with 1¢ left over")))),
-          h("tr", { class: "sum" }, h("td", {}, "Adds up to the file line"), many && h("td"), many && h("td"), h("td"), h("td"), h("td", { class: "n" }, int(sum(s.shares, "units"))), h("td"), h("td"), h("td", { class: "n" }, usd(sum(s.shares, "usd_cents")))))))));
+      h("div", { class: "scroll" }, h("table", { class: "stack" }, h("thead", {}, h("tr", {}, ["SKU", many && "Month", many && "Working days", "History eaches", "Share", "Eaches", "History dollars", "Share", "Net sales"].filter(Boolean).map((x, i) => h("th", { class: i ? "n" : null, scope: "col" }, x)))),
+        h("tbody", {}, s.shares.map((x) => h("tr", { class: mark(x) ? "mine" : "" }, h("th", { scope: "row" }, x.sku), many && cell("Month", x.period), many && cell("Working days", x.workdays),
+          cell("History eaches", int(x.mix_units)), cell("Share", pct(x.share_units)), cell("Eaches", int(x.units), x.extra_unit && "with 1 left over"),
+          cell("History dollars", usd(x.mix_cents)), cell("Share", pct(x.share_cents)), cell("Net sales", usd(x.usd_cents), x.extra_cent && "with 1¢ left over"))),
+          h("tr", { class: "sum" }, h("th", { scope: "row", colspan: many ? 5 : 3 }, "Adds up to the file line"), cell("Eaches", int(sum(s.shares, "units"))), h("td", { class: "gapcell", colspan: 2 }), cell("Net sales", usd(sum(s.shares, "usd_cents")))))))));
 }
 
 /* ---------- rules ---------- */
@@ -388,7 +394,7 @@ function viewRules() {
       : h("p", { class: "soft" }, "Each decision you take on the Tie-out screen appears here as a sentence a planner can read and sign."),
     h("h2", {}, "Rules built in"),
     h("ul", {}, [
-      "A family total is split only by a complete item history. One history item without a SKU holds the row.",
+      "A family total is split by West's item history, or by a basis you choose when there is none. One history item without a SKU holds the row. It can't be left out or mapped to another family.",
       "Eaches are split by history eaches, dollars by history dollars. Returns in the history count as zero.",
       "Shares are rounded down. What is left goes one by one to the largest remainders, so the parts add up to the line.",
       "A pack size is in doubt when the price per each is under 60% or over 167% of the list price.",
@@ -426,8 +432,8 @@ function viewFiles() {
       h("select", { id: "which", onchange: (e) => { ui.file = e.target.value; ui.landing = null; draw(); } }, Object.entries(ref.names).map(([v, t]) => h("option", { value: v, selected: v === k }, `${t}: ${ref.files[v].manifest.file}`)))),
       h("span", { class: `tag ${own ? "hold" : "ok"}` }, own ? "In use: your version" : "In use: sample")),
     h("div", { class: "row", style: "margin:14px 0 8px" },
-      h("button", { onclick: () => breakIt(() => { d.text = d.text.trimEnd().split("\n").slice(0, -12).join("\n") + "\n"; m.sha256 = ""; }) }, "Cut off the last 12 lines"),
-      h("button", { onclick: () => breakIt(() => { d.text = d.text.replace(/NETWR|EXT-AMT|AEXP/g, (x) => ({ NETWR: "NET_VALUE", "EXT-AMT": "NET-AMT", AEXP: "NET_AMT" })[x]); m.sha256 = ""; }) }, "Rename a column"),
+      h("button", { onclick: () => breakIt(() => { d.text = d.text.trimEnd().split("\n").slice(0, -12).join("\n") + "\n"; }) }, "Cut off the last 12 lines"),
+      h("button", { onclick: () => breakIt(() => { d.text = d.text.replace(/NETWR|EXT-AMT|AEXP/g, (x) => ({ NETWR: "NET_VALUE", "EXT-AMT": "NET-AMT", AEXP: "NET_AMT" })[x]); }) }, "Rename a column"),
       h("button", { onclick: () => { ui.drafts[k] = structuredClone(ref.files[k]); ui.landing = null; if (own) run(edit((s) => { delete s.state.files[k]; })); else draw(); } }, "Go back to the sample file")),
     h("div", { class: "field" }, h("label", { for: "filetext" }, "File text"), area),
     h("h3", { style: "margin-top:16px" }, "Manifest from the sender"),

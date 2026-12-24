@@ -84,6 +84,8 @@ def _item(con: duckdb.DuckDBPyConnection, masters: dict, e: dict) -> None:
         e["price_cents"] = round(got["a"] / got["u"]) if got["u"] else None
     out = []
     for p in masters["products"]:
+        if e["kind"] == "mix_item" and p["family"] != e["history_family"]:
+            continue
         same = bool(e["gtin"]) and p["gtin"] == e["gtin"]
         like = likeness(e["descr"], p["descr"])
         if same or like >= 0.3:

@@ -47,5 +47,4 @@ LEFT JOIN item_crosswalk x ON x.source = 'jde' AND x.item = b.item
      AND (SELECT min(day) FROM calendar WHERE fiscal IS NOT NULL) BETWEEN x.valid_from AND x.valid_to
 LEFT JOIN customer_crosswalk c ON c.source = 'jde' AND c.customer = b.customer
 LEFT JOIN customer cu ON cu.key = c.key
-LEFT JOIN left_out l ON l.source = 'jde' AND l.item = b.item
-WHERE b.source = 'jde_mix' AND l.item IS NULL;
+WHERE b.source = 'jde_mix';

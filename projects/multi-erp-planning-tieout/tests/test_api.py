@@ -163,3 +163,34 @@ def test_a_result_made_from_a_visitors_file_is_not_kept():
     assert run_id not in main._kept
     t = api.post("/api/trace", json={**sent, "sku": "SPR-LEM-750", "period": "P7", "source": "jde"}).json()
     assert t["run_id"] == run_id and t["split"][0]["raw"] == "26,7,SPR,40110,12,6000"
+
+
+def test_a_history_item_cannot_be_left_out_because_its_share_would_land_on_other_skus():
+    rule = {"kind": "leave_out", "source": "jde", "item": "W-FLR-09", "reason": "Not planned"}
+    res = api.post("/api/run", json=req([rule]))
+    assert res.status_code == 422 and "other SKUs" in res.json()["error"]
+
+
+def test_a_history_item_cannot_move_sales_into_another_family():
+    res = api.post("/api/run", json=req([{**THREE[0], "sku": "SPR-LEM-750"}]))
+    assert res.status_code == 422 and "Floor care" in res.json()["error"]
+    first = api.post("/api/run", json=req()).json()["exceptions"][0]
+    assert {c["sku"][:3] for c in first["candidates"]} == {"FLR"}
+
+
+def test_numbers_too_large_for_a_manifest_get_a_sentence():
+    text = "FY,PN,SRP1,AN8,SOQS,AEXP\n" + "26,7,SPR,40110,999999999999,999999999999\n" * 200
+    res = api.post("/api/manifest", json={"source": "jde", "text": text})
+    assert res.status_code == 422 and "too large" in res.json()["error"]
+
+
+def test_an_unknown_address_leads_back_to_the_page():
+    res = api.get("/nope", headers={"accept": "text/html"})
+    assert res.status_code == 404 and 'href="/"' in res.text
+    assert api.get("/api/nope").json()["error"]
+
+
+def test_the_all_systems_total_is_the_senders_and_not_a_sum_of_the_parts():
+    out = api.post("/api/run", json=req()).json()["tieout"]
+    assert sum(t["control_usd"] for t in out) == 228271277  # 1,085,767.26 + 687,704.91 + 697,589.86 x 0.73
+    assert sum(t["gold_usd"] + t["held_usd"] + t["left_usd"] for t in out) == 228271276  # one cent of rounding
