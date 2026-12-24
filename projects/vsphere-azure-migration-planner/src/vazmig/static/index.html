@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>vSphere to Azure migration planner</title>
+<link rel="stylesheet" href="/static/app.css">
+</head>
+<body>
+<header>
+  <h1>vSphere to Azure migration planner</h1>
+  <p>What moves to Azure, what stays on ESXi, in what order, and which connections cross ExpressRoute or the VPN after each wave. Sample data is invented.</p>
+</header>
+<main>
+  <form id="controls">
+    <label>Azure address space <input id="vnet" value="10.60.0.0/20" autocomplete="off"></label>
+    <label>Link to Azure
+      <select id="mbps"><option value="200">200 Mbps VPN</option><option value="1000" selected>1 Gbps ExpressRoute</option><option value="2000">2 Gbps ExpressRoute</option></select>
+    </label>
+    <label>Machines per wave <input id="wave_size" type="number" min="1" max="20" value="4"></label>
+    <button type="submit">Plan the migration</button>
+  </form>
+  <details>
+    <summary>Inventory (vCenter export, CSV)</summary>
+    <textarea id="csv" rows="10" spellcheck="false" aria-label="Inventory CSV"></textarea>
+    <button type="button" id="reset">Reset sample data</button>
+  </details>
+  <p id="error" role="alert"></p>
+  <section id="facts" class="facts" aria-live="polite"></section>
+  <nav id="tabs">
+    <button type="button" data-tab="machines" class="on">Machines</button>
+    <button type="button" data-tab="waves">Waves</button>
+    <button type="button" data-tab="network">Network</button>
+    <button type="button" data-tab="terraform">Terraform</button>
+  </nav>
+  <section id="machines" class="tab"></section>
+  <section id="waves" class="tab" hidden></section>
+  <section id="network" class="tab" hidden></section>
+  <section id="terraform" class="tab" hidden></section>
+</main>
+<script src="/static/app.js"></script>
+</body>
+</html>
