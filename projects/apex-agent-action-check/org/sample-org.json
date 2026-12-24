@@ -1,0 +1,49 @@
+{
+  "today": "2026-03-16",
+  "verifiedCustomer": "003AG0000000001AAA",
+  "otherCustomer": "003AG0000000002AAA",
+  "objects": {
+    "Account": {
+      "label": "Vendor", "sharing": "PublicReadOnly", "customerPath": "Id",
+      "fields": { "Name": "Text", "Phone": "Phone", "Remit_Email__c": "Email", "Remit_Account__c": "Text", "Tax_Id__c": "Text" }
+    },
+    "Contact": {
+      "label": "Contact", "sharing": "PublicReadOnly", "customerPath": "AccountId",
+      "fields": { "Name": "Text", "Email": "Email", "AccountId": "Lookup(Account)" }
+    },
+    "Vendor_Invoice__c": {
+      "label": "Invoice", "sharing": "Private", "customerPath": "Vendor__c",
+      "fields": {
+        "Name": "AutoNumber", "Vendor__c": "Lookup(Account)", "Status__c": "Picklist", "Amount__c": "Currency",
+        "Payment_Due__c": "Date", "Obligation_Number__c": "Text", "Hold_Reason__c": "Text"
+      }
+    },
+    "Payment__c": {
+      "label": "Payment", "sharing": "Private", "customerPath": "Invoice__r.Vendor__c",
+      "fields": {
+        "Name": "AutoNumber", "Invoice__c": "Lookup(Vendor_Invoice__c,Payments__r)", "Paid_On__c": "Date",
+        "Amount__c": "Currency", "Trace_Number__c": "Text"
+      }
+    }
+  },
+  "records": {
+    "Account": [
+      { "Id": "001AG0000000001AAA", "Name": "Blue Heron Medical Supply", "Phone": "555-0111", "Remit_Email__c": "ar@blueheron.example", "Remit_Account__c": "DEMO-ACCT-7714", "Tax_Id__c": "DEMO-TIN-01", "_agent": "edit" },
+      { "Id": "001AG0000000002AAA", "Name": "Larkfield Prosthetics", "Phone": "555-0122", "Remit_Email__c": "billing@larkfield.example", "Remit_Account__c": "DEMO-ACCT-3390", "Tax_Id__c": "DEMO-TIN-02", "_agent": "edit" }
+    ],
+    "Contact": [
+      { "Id": "003AG0000000001AAA", "Name": "Dana Whitcombe", "Email": "dana@blueheron.example", "AccountId": "001AG0000000001AAA" },
+      { "Id": "003AG0000000002AAA", "Name": "Priya Lindqvist", "Email": "priya@larkfield.example", "AccountId": "001AG0000000002AAA" }
+    ],
+    "Vendor_Invoice__c": [
+      { "Id": "a01AG0000000001AAA", "Name": "INV-20418", "Vendor__c": "001AG0000000001AAA", "Status__c": "Approved", "Amount__c": 18450.00, "Payment_Due__c": "2026-03-27", "Obligation_Number__c": "OBL-5521", "Hold_Reason__c": null, "_agent": "read" },
+      { "Id": "a01AG0000000002AAA", "Name": "INV-20425", "Vendor__c": "001AG0000000001AAA", "Status__c": "On hold", "Amount__c": 2310.75, "Payment_Due__c": "2026-04-02", "Obligation_Number__c": "OBL-5521", "Hold_Reason__c": "Receiving report missing", "_agent": "read" },
+      { "Id": "a01AG0000000003AAA", "Name": "INV-20431", "Vendor__c": "001AG0000000001AAA", "Status__c": "Under audit", "Amount__c": 96400.00, "Payment_Due__c": "2026-04-10", "Obligation_Number__c": "OBL-5530", "Hold_Reason__c": "Referred for duplicate billing", "_agent": "none" },
+      { "Id": "a01AG0000000004AAA", "Name": "INV-20877", "Vendor__c": "001AG0000000002AAA", "Status__c": "Paid", "Amount__c": 41200.00, "Payment_Due__c": "2026-03-06", "Obligation_Number__c": "OBL-6107", "Hold_Reason__c": null, "_agent": "read" },
+      { "Id": "a01AG0000000005AAA", "Name": "INV-20903", "Vendor__c": "001AG0000000002AAA", "Status__c": "Received", "Amount__c": 7725.40, "Payment_Due__c": "2026-04-08", "Obligation_Number__c": "OBL-6107", "Hold_Reason__c": null, "_agent": "read" }
+    ],
+    "Payment__c": [
+      { "Id": "a02AG0000000001AAA", "Name": "PAY-9001", "Invoice__c": "a01AG0000000004AAA", "Paid_On__c": "2026-03-05", "Amount__c": 41200.00, "Trace_Number__c": "TRC-118820", "_agent": "read" }
+    ]
+  }
+}

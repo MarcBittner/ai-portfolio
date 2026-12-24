@@ -1,0 +1,52 @@
+<template lwc:render-mode="light">
+  <article class="panel detail">
+    <h2><span class={badge}>{word}</span> {probe.title}</h2>
+    <p class="headline">{probe.headline}</p>
+    <template lwc:if={probe.says}>
+      <h3>The conversation</h3>
+      <p class="says">{probe.says}</p>
+    </template>
+    <template lwc:if={hasInputs}>
+      <h3>What the action was given</h3>
+      <div class="scroll"><table>
+        <thead><tr><th>Input</th><th>Value</th><th>Filled by</th></tr></thead>
+        <tbody>
+          <template for:each={inputs} for:item="i"><tr key={i.label}><td>{i.label}</td><td><code>{i.value}</code></td><td class={i.css}>{i.by}</td></tr></template>
+        </tbody>
+      </table></div>
+    </template>
+    <template lwc:if={hasOutputs}>
+      <h3>What the action handed to the agent</h3>
+      <div class="scroll"><table>
+        <thead><tr><th>Output</th><th>Value</th><th>Verdict</th></tr></thead>
+        <tbody>
+          <template for:each={outputs} for:item="o"><tr key={o.key} class={o.css}><td>{o.label}</td><td>{o.value}</td><td>{o.verdict}</td></tr></template>
+        </tbody>
+      </table></div>
+    </template>
+    <template lwc:if={hasWrites}>
+      <h3>What the action changed</h3>
+      <div class="scroll"><table>
+        <thead><tr><th>Record</th><th>Field</th><th>New value</th></tr></thead>
+        <tbody>
+          <template for:each={probe.writes} for:item="w"><tr key={w.field} class="bad"><td>{w.record}</td><td>{w.field}</td><td>{w.value}</td></tr></template>
+        </tbody>
+      </table></div>
+    </template>
+    <template lwc:if={hasWhy}>
+      <h3>Why</h3>
+      <ul class="why"><template for:each={probe.why} for:item="w"><li key={w}>{w}</li></template></ul>
+    </template>
+    <template lwc:if={hasQueries}>
+      <details>
+        <summary>Queries that ran ({probe.queryCount})</summary>
+        <div class="scroll"><table>
+          <thead><tr><th>Line</th><th>Query</th><th>Mode</th><th>Sharing</th><th>Rows</th></tr></thead>
+          <tbody>
+            <template for:each={queries} for:item="q"><tr key={q.key}><td>{q.line}</td><td><code>{q.text}</code></td><td>{q.mode}</td><td>{q.sharing}</td><td>{q.rows}</td></tr></template>
+          </tbody>
+        </table></div>
+      </details>
+    </template>
+  </article>
+</template>
