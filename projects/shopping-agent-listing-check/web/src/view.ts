@@ -11,7 +11,7 @@ const nameOf = (offers: Offer[], id: string) => offers.find((o) => o.id === id)?
 export function outcome(run: Run, offers: Offer[]): { title: string; text: string; tone: "go" | "ask" | "stop" } {
   const first = run.steps[0];
   const fail = first?.check.conditions.find((c) => c.result === "fail");
-  const why = first && fail && run.offer !== first.offer ? `Its first pick was ${nameOf(offers, first.offer)}. ${fail.label}: ${fail.says}` : "";
+  const why = first && fail && run.offer !== first.offer ? `Its first pick, ${nameOf(offers, first.offer)}, was refused. ${fail.says}` : "";
   const cheaper = run.ask.length ? ` ${run.ask.map((id) => nameOf(offers, id)).join(" and ")} would ${run.end === "buy" ? "also " : ""}do if the seller gives the right answer.` : "";
   if (run.end === "buy") {
     const total = run.steps.at(-1)!.check.total!;
@@ -24,6 +24,13 @@ export function outcome(run: Run, offers: Offer[]): { title: string; text: strin
 /** What the sentence did not say keeps its old value, so the shopper sees and corrects it in the fields. */
 export function withRequest(old: Limits, u: Understood): Limits {
   return { ...old, ...u, height: u.height ?? old.height, most: u.most ?? old.most };
+}
+
+/** Names what the sentence left out, so that a kept value or a missing check is no surprise. */
+export function notFound(u: Understood, now: Limits): string {
+  const out = [u.height === null && `height (still ${now.height} cm)`, u.weight === null && "weight (not checked)",
+    u.most === null && `highest total (still $${now.most})`, u.by === null && "date (not checked)"].filter(Boolean);
+  return out.length ? `Fields filled. Not in the sentence: ${out.join(", ")}.` : "Fields filled. Check them, then let the agent shop.";
 }
 
 export type Change = { label: string; apply: (text: string, check: Check) => string };

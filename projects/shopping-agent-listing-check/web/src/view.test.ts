@@ -1,6 +1,6 @@
 import { expect, test } from "vitest";
 import type { Check, Limits, Offer, Run } from "./api";
-import { CHANGES, nextId, outcome, whoPicked, withRequest, yuan } from "./view";
+import { CHANGES, nextId, notFound, outcome, whoPicked, withRequest, yuan } from "./view";
 
 const offers = [{ id: "a", name: "Offer A" }, { id: "d", name: "Offer D" }, { id: "e", name: "Offer E" }] as Offer[];
 const failed = { decision: "reject", conditions: [{ key: "waterproof", label: "Waterproof", result: "fail", says: "Only water repellent." }] } as unknown as Check;
@@ -11,7 +11,7 @@ test("the outcome names the price, the first mistake and the open offer", () => 
   const run: Run = { steps: [step("a", failed), step("e", good)], end: "buy", offer: "e", ask: ["d"], rest: [] };
   const o = outcome(run, offers);
   expect(o.title).toBe("The agent may buy Offer E for $32.71");
-  expect(o.text).toBe("Its first pick was Offer A. Waterproof: Only water repellent. Offer D would also do if the seller gives the right answer.");
+  expect(o.text).toBe("Its first pick, Offer A, was refused. Only water repellent. Offer D would also do if the seller gives the right answer.");
 });
 
 test("no offer and an open offer read differently", () => {
@@ -23,6 +23,12 @@ test("a sentence without a price keeps the price in the field", () => {
   const old = { height: 140, most: 40, waterproof: true } as Limits;
   const got = withRequest(old, { height: 120, weight: null, colour: null, most: null, by: null, waterproof: false, no_down: false, returns: false });
   expect([got.height, got.most, got.waterproof]).toEqual([120, 40, false]);
+});
+
+test("the reader is told what the sentence left out", () => {
+  const none = { height: null, weight: null, colour: null, most: null, by: null, waterproof: true, no_down: false, returns: false };
+  expect(notFound(none, { height: 140, most: 40 } as Limits)).toBe("Fields filled. Not in the sentence: height (still 140 cm), weight (not checked), highest total (still $40), date (not checked).");
+  expect(notFound({ ...none, height: 120, weight: 25, most: 30, by: "2026-03-20" }, {} as Limits)).toContain("Check them");
 });
 
 test("changes at the checkout edit the line of the chosen size only", () => {

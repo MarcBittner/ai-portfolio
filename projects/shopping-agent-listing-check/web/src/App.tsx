@@ -18,16 +18,27 @@ export function App() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [own, setOwn] = useState("");
+  const [resets, setResets] = useState(0);
   const latest = useRef(0);
+  const detail = useRef<HTMLDivElement>(null);
+  const top = useRef<HTMLDivElement>(null);
+  // After the new result is drawn, and only when it is out of sight.
+  const jump = (to: typeof top) => setTimeout(() => {
+    const y = to.current?.getBoundingClientRect().top ?? 0;
+    if (y < 0 || y > innerHeight * 0.6) to.current?.scrollIntoView({ block: "start" });
+  }, 50);
+  const show = (id: string) => { setOpen(id); jump(detail); };
 
-  const shop = async (l: Limits, list: Offer[], show?: string) => {
+  const shop = async (l: Limits, list: Offer[], pick?: string, opening = false) => {
     const mine = ++latest.current;
     setBusy(true); setError("");
     try {
-      const r = await call<Run>("run", { limits: l, offers: list.map(({ id, name, text }) => ({ id, name, text })) });
-      if (mine !== latest.current) return;
-      setRun(r); setRan(l); setOffers(list); setOpen(show ?? r.steps[0].offer);
-    } catch (e) { if (mine === latest.current) setError((e as Error).message); }
+      const r = await call<Run>("run", { limits: l, offers: list.map(({ id, name, text }) => ({ id, name, text })), opening });
+      if (mine !== latest.current) return false;
+      setRun(r); setRan(l); setOffers(list); setOpen(pick ?? r.steps[0].offer);
+      if (!opening) jump(top);
+      return true;
+    } catch (e) { if (mine === latest.current) { setError((e as Error).message); jump(top); } return false; }
     finally { if (mine === latest.current) setBusy(false); }
   };
   const start = async () => {
@@ -36,8 +47,8 @@ export function App() {
       const s = await call<Sample>("sample");
       const u = await call<Understood>("request", { text: s.request, today: s.today });
       const l = withRequest({ ...BLANK, height: 140, weight: null, colour: null, most: 40, by: null, today: s.today }, u);
-      setSample(s); setText(s.request); setLimits(l); setOwn("");
-      await shop(l, s.listings);
+      setSample(s); setText(s.request); setLimits(l); setOwn(""); setResets((n) => n + 1);
+      await shop(l, s.listings, undefined, true);
     } catch (e) { setError((e as Error).message); setBusy(false); }
   };
   useEffect(() => { start(); }, []);
@@ -48,44 +59,45 @@ export function App() {
   const shown = offers.find((o) => o.id === open);
   const bought = run?.end === "buy" ? offers.find((o) => o.id === run.offer) : undefined;
   const change = (id: string, next: string) => shop(limits, offers.map((o) => (o.id === id ? { ...o, text: next } : o)), id);
-  const add = () => {
-    if (!own.trim()) return setError("Paste a listing first.");
-    if (offers.length >= 8) return setError("Eight offers are the most. Reset the sample to start again.");
+  const add = async () => {
     const made = { ...nextId(offers), english: "Your listing", text: own.trim(), answer: "" };
-    setOwn(""); shop(limits, [...offers, made], made.id);
+    if (await shop(limits, [...offers, made], made.id)) setOwn("");
   };
   return (
     <main>
-      <header>
+      <header ref={top}>
         <div><h1>Shopping agent listing check</h1>
-          <p>An AI agent shops for an American customer on Chinese offers. Before it may pay, code holds each offer against the customer's conditions and shows the Chinese line that proves it.</p></div>
+          <p>An AI agent shops for a US customer on Chinese product pages. Before it may pay, code checks each offer against what the customer asked for and shows the Chinese line that decides it. The offers are invented.</p></div>
         <button onClick={start} disabled={busy}>Reset sample data</button>
       </header>
       {error && <p className="error" role="alert">{error}</p>}
-      {end && <section className={`end ${end.tone}`} aria-live="polite"><h2>{end.title}</h2><p>{end.text}</p></section>}
+      {end && <section className={`end ${end.tone}`} aria-live="polite"><h2>{end.title}</h2><p>{end.text}</p>
+        <div className="row">{run.steps[0].check.decision === "reject" && <button onClick={() => show(run.steps[0].offer)}>See the refused first pick</button>}
+          {run.ask.length > 0 && <button onClick={() => show(run.ask[0])}>See the question to the seller</button>}</div></section>}
 
-      <Request text={text} setText={setText} limits={limits} setLimits={setLimits} busy={busy} setError={setError} shop={(l) => shop(l, offers)}
+      <Request key={resets} text={text} setText={setText} limits={limits} setLimits={setLimits} busy={busy} setError={setError} shop={(l) => shop(l, offers)}
         stale={!!ran && JSON.stringify(ran) !== JSON.stringify(limits)} />
 
       {run && ran && <section className="panel"><h2>2. What the agent picked, in order</h2>
-        <p className="note">{whoPicked(run)} Each refusal goes back to the agent, then it picks again.</p>
+        <p className="note">{whoPicked(run)}{sample.model && run.steps[0].detail === "This is the opening example." ? " Press Let the agent shop to let the model pick." : ""} Each refusal goes back to the agent, then it picks again.</p>
         <ol className="steps">{run.steps.map((s) => { const o = offers.find((x) => x.id === s.offer)!; const bad = s.check.conditions.filter((c) => c.result === (s.check.decision === "ask" ? "open" : "fail")); return (
-          <li key={s.offer}><button className={`step ${s.check.decision}`} aria-pressed={open === s.offer} onClick={() => setOpen(s.offer)}>
+          <li key={s.offer}><button className={`step ${s.check.decision}`} aria-pressed={open === s.offer} onClick={() => show(s.offer)}>
             <b>{o.name}</b><span className="answer">{MARK[s.check.decision === "buy" ? "pass" : s.check.decision === "ask" ? "open" : "fail"]} {DECISION[s.check.decision]}</span>
             <small>{s.check.decision === "buy" ? `${money(s.check.total!.usd)} for everything` : bad.map((c) => c.label).join(", ")}</small></button></li>); })}
-          {run.rest.map((s) => <li key={s.offer}><button className="step" aria-pressed={open === s.offer} onClick={() => setOpen(s.offer)}>
+          {run.rest.map((s) => <li key={s.offer}><button className="step" aria-pressed={open === s.offer} onClick={() => show(s.offer)}>
             <b>{offers.find((x) => x.id === s.offer)!.name}</b><span className="answer">Not needed</span>
             <small>The agent stopped before it. Alone: {DECISION[s.check.decision].toLowerCase()}</small></button></li>)}</ol>
-        {step && shown && <OfferDetail key={shown.id + shown.text} offer={shown} step={step} busy={busy} change={(t) => change(shown.id, t)} />}
+        {step && shown && <div ref={detail}><OfferDetail key={shown.id + shown.text} offer={shown} step={step} rate={ran.rate} busy={busy} change={(t) => change(shown.id, t)} /></div>}
       </section>}
 
       {run && ran && bought && <Checkout key={bought.id + bought.text + JSON.stringify(ran)} offer={bought} check={run.steps.at(-1)!.check} limits={ran} busy={busy}
         goOn={(live) => shop(limits, offers.map((o) => (o.id === bought.id ? { ...o, text: live } : o)), bought.id)} />}
 
       <section className="panel"><h2>{bought ? "4" : "3"}. Add your own listing</h2>
-        <p>Paste the Chinese text of a product page, one fact per line. The size lines need a price, like <code lang="zh">140码：身高135-145cm，¥129</code>.</p>
+        <p>Paste the Chinese text of a product page, one fact per line, at most 4,000 characters. The size lines need a price, like <code lang="zh">140码：身高135-145cm，¥129</code>.</p>
         <textarea lang="zh" aria-label="Your listing" rows={5} maxLength={4000} value={own} onChange={(e) => setOwn(e.target.value)} />
-        <button onClick={add} disabled={busy}>Add it and shop again</button>
+        <div className="row"><button onClick={add} disabled={busy || !own.trim() || offers.length >= 8}>Add it and shop again</button>
+          {offers.length >= 8 && <span className="note">Eight offers are the most. Press Reset sample data to start again.</span>}</div>
       </section>
     </main>
   );

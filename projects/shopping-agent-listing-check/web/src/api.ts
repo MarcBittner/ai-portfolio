@@ -20,9 +20,9 @@ export type Understood = { height: number | null; weight: number | null; colour:
 export async function call<T>(path: string, body?: unknown): Promise<T> {
   let r: Response;
   try {
-    r = await fetch(`/api/${path}`, body === undefined ? undefined
-      : { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body), signal: AbortSignal.timeout(75_000) });
+    r = await fetch(`/api/${path}`, { signal: AbortSignal.timeout(75_000), ...(body !== undefined
+      && { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) }) });
   } catch { throw new Error("The server does not answer. Try again in a few seconds."); }
   if (!r.ok) throw new Error((await r.json().catch(() => null))?.detail ?? `The server answered with error ${r.status}. Try again.`);
-  return r.json() as Promise<T>;
+  try { return await r.json() as T; } catch { throw new Error("The server sent an answer this page cannot read. Try again."); }
 }

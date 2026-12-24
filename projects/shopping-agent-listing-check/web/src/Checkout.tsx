@@ -21,7 +21,7 @@ export function Checkout({ offer, check, limits, busy, goOn }: { offer: Offer; c
         <h3>{got.answer.decision === "pay" ? `Paid ${money(got.answer.check.total!.usd)}` : "Stopped. Nothing was paid."}</h3>
         {got.answer.changes.map((c) => <p key={c}>{c}</p>)}
         {got.answer.decision === "pay" ? <p>All conditions still hold. No real order was placed.</p>
-          : <button disabled={busy} onClick={() => goOn(got.live)}>Let the agent look on</button>}
+          : <button disabled={busy} onClick={() => goOn(got.live)}>Let the agent keep looking</button>}
       </div>}
     </section>
   );

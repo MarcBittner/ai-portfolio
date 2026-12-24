@@ -1,5 +1,4 @@
 import os
-from datetime import date
 from pathlib import Path
 from typing import Annotated
 
@@ -10,7 +9,7 @@ from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
 from . import agent
-from .check import Limits, at_checkout, check
+from .check import Day, Limits, at_checkout, check
 from .request import parse
 from .samples import SAMPLES
 
@@ -22,12 +21,13 @@ Text = Annotated[str, Field(min_length=1, max_length=4000)]
 
 class RequestText(BaseModel):
     text: str = Field(max_length=1000)
-    today: date
+    today: Day
 
 
 class Run(BaseModel):
     limits: Limits
     offers: list[agent.Offer] = Field(min_length=1, max_length=8)
+    opening: bool = False
 
 
 class One(BaseModel):
@@ -81,6 +81,8 @@ def request_text(r: RequestText) -> dict:
 async def run(r: Run) -> dict:
     if len({o.id for o in r.offers}) < len(r.offers):
         raise HTTPException(422, "Offers need different ids.")
+    if r.opening:  # the first screen is there at once and the same for everybody
+        return await agent.run(r.limits, r.offers, None, "This is the opening example.")
     return await agent.run(r.limits, r.offers, agent.connected())
 
 

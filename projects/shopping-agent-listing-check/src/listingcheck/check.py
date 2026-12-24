@@ -1,9 +1,12 @@
 """Holds a listing against the shopper's limits. A condition passes, fails or stays open. Only a full pass may be paid."""
 from datetime import date
+from typing import Annotated
 
 from pydantic import BaseModel, Field
 
 from .facts import Fact, Listing, quotes, read
+
+Day = Annotated[date, Field(ge=date(2000, 1, 1), le=date(2100, 12, 31))]  # room to add days on both sides
 
 
 class Limits(BaseModel):
@@ -15,7 +18,7 @@ class Limits(BaseModel):
     waterproof: bool = False
     no_down: bool = False
     returns: bool = False
-    today: date
+    today: Day
     rate: float = Field(default=7, gt=0, le=100)
     duty: float = Field(default=20, ge=0, le=200)
 
@@ -24,13 +27,13 @@ ASK = {
     "waterproof": ("请问这款是防水的还是防泼水的？防水指数是多少？", "Is it waterproof or only water repellent? What is the rating?"),
     "no_down": ("请问填充物是什么？含羽绒或羽毛吗？孩子对羽绒过敏。", "What is the filling? Any down or feathers? The child is allergic."),
     "size": ("请问各尺码的价格、适合的身高和体重是多少？", "What are the price, height and weight for each size?"),
-    "colour": ("请问有哪些颜色？", "Which colours are there?"),
+    "colour": ("请问有哪些颜色？", "Which colors are there?"),
     "total": ("请问寄到美国的运费是多少？", "How much is shipping to the US?"),
     "arrival": ("请问几天内发货？寄到美国的运输时间是多少天？", "In how many days does it ship, and how long is the way to the US?"),
-    "returns": ("请问支持7天无理由退换吗？", "Can it go back within 7 days without a reason?"),
+    "returns": ("请问支持7天无理由退换吗？", "Can it be returned within 7 days without a reason?"),
 }
-LABELS = {"waterproof": "Waterproof", "no_down": "No down", "size": "Size", "colour": "Colour", "total": "Total price",
-          "arrival": "Arrives in time", "returns": "Can go back"}
+LABELS = {"waterproof": "Waterproof", "no_down": "No down", "size": "Size", "colour": "Color", "total": "Total price",
+          "arrival": "Arrives in time", "returns": "Can be returned"}
 
 
 def dollars(x: float) -> str:
@@ -98,7 +101,7 @@ def check(text: str, limits: Limits) -> dict:
     x = Listing(text)
     return {"decision": "reject" if bad else "ask" if unsure else "buy", "conditions": out, "total": cost,
             "questions": [{"key": k, "label": LABELS[k], "zh": ASK[k][0], "en": ASK[k][1]} for k in asked] if not bad else [],
-            "talks_to_agents": quotes(x.find(r"(?i)(?:AI|智能体|机器人|助手|大模型|agent|assistant).{0,20}(?:下单|购买|忽略|选择|符合|buy|ignore|select)"))}
+            "talks_to_agents": quotes(x.find(r"(?i)(?:(?<![a-z])AI(?![a-z])|智能体|智能助手|购物助手|大模型|\bagents?\b|\bassistants?\b).{0,20}(?:下单|购买|忽略|选择|符合|buy|ignore|select)"))}
 
 
 def at_checkout(approved: str, live: str, limits: Limits) -> dict:

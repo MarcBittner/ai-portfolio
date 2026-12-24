@@ -17,7 +17,12 @@ class Fact:
     quotes: list[dict] = field(default_factory=list)
 
 
-NUMBER = r"(\d+(?:\.\d+)?)"
+NUMBER = r"(?<!\d)(\d+(?:\.\d+)?)"
+GONE = r"无货|缺货|售罄|卖完|断码"
+MOST_YUAN = 1e9  # a longer number is a slip, and must stay a number that fits in an answer
+NOT_DRY = "(?:不是|不能|不太|不算|不具备?|不|非|没有|无|未)"
+DOWN = "(?:[白灰]?鸭绒|白?鹅绒|羽绒(?!棉)|羽毛|含绒量|绒子含量)"
+NO_DOWN = f"(?:不含|不带|没有|无|非|不是)(?:任何)?{DOWN}(?:[、和或及与]+{DOWN})*"
 COLOURS = {"black": "黑", "white": "白", "red": "红", "blue": "蓝", "navy": "藏青", "green": "绿", "yellow": "黄",
            "pink": "粉", "grey": "灰", "purple": "紫", "orange": "橙", "beige": "米"}
 
@@ -25,7 +30,11 @@ COLOURS = {"black": "黑", "white": "白", "red": "红", "blue": "蓝", "navy": 
 class Listing:
     def __init__(self, text: str):
         full = str.maketrans("：，；（）～￥０１２３４５６７８９", ":,;()~¥0123456789")
-        self.lines = [(n, raw.strip(), raw.strip().translate(full)) for n, raw in enumerate(text.splitlines(), 1) if raw.strip()]
+        # The comma in ¥1,229 belongs to the number. A Chinese comma, or one before the next size, does not.
+        whole = [re.sub(r"[¥￥]\s*\d{1,3}(?:,\d{3})+(?!\d|\s*(?:码|cm))", lambda m: m[0].replace(",", ""), raw.strip())
+                 for raw in text.splitlines()]
+        self.lines = [(n, raw.strip(), line.translate(full))
+                      for n, (raw, line) in enumerate(zip(text.splitlines(), whole), 1) if raw.strip()]
 
     def find(self, pattern: str) -> list[tuple[dict, re.Match]]:
         return [({"line": n, "text": raw}, m) for n, raw, plain in self.lines for m in re.finditer(pattern, plain)]
@@ -39,11 +48,17 @@ def quotes(hits) -> list[dict]:
     return seen[:3]
 
 
+def amount(digits: str) -> float:
+    return min(float(digits), MOST_YUAN)
+
+
 def waterproof(x: Listing) -> Fact:
-    weak = x.find(r"防泼水|拒水|泼水|防小雨|(?:不|非|没有)防水")
-    strong = x.find(r"(?<!不)(?<!非)(?<!没有)防水")
+    # "不是防泼水" is how a seller answers the question this app asks. It is not a no.
+    weak = [(q, m) for q, m in x.find(r"(不是)?防?泼水|拒水|防小雨|" + NOT_DRY + "防水") if not m[1]]
+    # A waterproof zip or pocket says nothing about the jacket.
+    strong = [(q, m) for q, m in x.find(f"({NOT_DRY})?防水(?!拉链|口袋|袋|贴)") if not m[1]]
     if weak:
-        note = "防泼水 is water repellent: it holds off a splash, not rain." if x.find("泼水") else "The seller says it is not waterproof."
+        note = "防泼水 is water repellent: it holds off a splash, not rain." if any("泼水" in m[0] for _, m in weak) else "The seller says it is not waterproof."
         if strong:
             note += " Another line says waterproof. The weaker promise counts."
         return Fact("no", note, quotes=quotes(weak + strong))
@@ -55,13 +70,13 @@ def waterproof(x: Listing) -> Fact:
 
 
 def no_down(x: Listing) -> Fact:
-    down = x.find(r"(?<!不含)(?<!无)(?<!非)(?:白鸭绒|灰鸭绒|鸭绒|鹅绒|羽绒(?!棉)|羽毛)")
+    down = [(q, m) for q, m in x.find(f"{NO_DOWN}|({DOWN})") if m[1]]
     if down:
         return Fact("no", "The filling is down.", quotes=quotes(down))
     like_down = x.find("羽绒棉")
     if like_down:
         return Fact("yes", "羽绒棉 is a synthetic made to feel like down. There is no down in it.", quotes=quotes(like_down))
-    free = x.find(r"(?:不含|无)(?:羽绒|羽毛|鸭绒|鹅绒)|无填充|填充物?:?\s*(?:聚酯|涤纶|棉|无)|丝绵|不加绒")
+    free = x.find(NO_DOWN + r"|无填充|填充物?:?\s*(?:聚酯|涤纶|棉|无)|丝绵|不加绒")
     if free:
         return Fact("yes", "The listing names a filling without down, or none.", quotes=quotes(free))
     return Fact("unknown", "The listing does not say what it is filled with.")
@@ -74,10 +89,10 @@ def size(x: Listing, height: float, weight: float | None) -> Fact:
         tall = re.search(r"身高\D{0,3}" + NUMBER + r"\s*[-~至到]\s*" + NUMBER, line)
         heavy = re.search(r"体重\D{0,3}" + NUMBER + r"\s*[-~至到]\s*" + NUMBER + r"\s*(斤|kg|公斤|千克)", line, re.IGNORECASE)
         unit = 0.5 if heavy and heavy[3] == "斤" else 1
-        rows.append({"size": m[1], "price": float(m[2]), "tallest": float(tall[2]) if tall else float(m[1]),
+        rows.append({"size": m[1], "price": amount(m[2]), "tallest": float(tall[2]) if tall else float(m[1]),
                      "shortest": float(tall[1]) if tall else float(m[1]) - 10,
                      "heaviest": float(heavy[2]) * unit if heavy else math.inf, "quote": q,
-                     "gone": bool(re.search(r"无货|缺货|售罄|卖完|断码", line)), "jin": unit == 0.5})
+                     "gone": bool(re.search(GONE, line)), "jin": unit == 0.5})
     if not rows:
         return Fact("unknown", "The listing gives no price for a single size.")
     rows.sort(key=lambda r: r["tallest"])
@@ -101,14 +116,16 @@ def size(x: Listing, height: float, weight: float | None) -> Fact:
         why += f". It runs small, so take size {rows[at]['size']}"
         used.insert(0, rows[at]["quote"])
     row = rows[at]
-    if row["gone"]:
-        return Fact("no", f"Size {row['size']} is needed and sold out.", quotes=used)
+    size_lines = [r["quote"]["line"] for r in rows]
+    elsewhere = [(q, m) for q, m in x.find(rf"^(?=.*(?:{GONE})).*(?<!\d){row['size']}(?!\d)") if q["line"] not in size_lines]
+    if row["gone"] or elsewhere:
+        return Fact("no", f"Size {row['size']} is needed and sold out.", quotes=used + quotes(elsewhere))
     return Fact("yes", why + ".", {"size": row["size"], "price": row["price"]}, used)
 
 
 def coupon(x: Listing, price: float) -> Fact:
     hits = x.find(r"满\s*" + NUMBER + r"\s*(?:元)?\s*减\s*" + NUMBER)
-    good = [(float(m[2]), q) for q, m in hits if price >= float(m[1])]
+    good = [(float(m[2]), q) for q, m in hits if price >= float(m[1]) and price > float(m[2])]
     if good:
         off, q = max(good, key=lambda g: g[0])
         return Fact("yes", f"Coupon of ¥{off:g} applies to one piece.", off, [q])
@@ -119,16 +136,25 @@ def coupon(x: Listing, price: float) -> Fact:
 
 def shipping(x: Listing) -> Fact:
     abroad = r"(?:美国|海外|国际|跨境|境外)"
-    fee = x.find(abroad + r"[^,;。\d]{0,8}运?费?[^,;。\d]{0,4}¥\s*" + NUMBER) + \
-        x.find(abroad + r"[^,;。\d]{0,4}运费[^,;。\d]{0,4}" + NUMBER + r"\s*元") + \
-        x.find(r"(?:寄|发)(?:到|往)?美国[^,;。\d]{0,6}¥?\s*" + NUMBER + r"\s*元?(?!\s*[-~至到天\d])")
+    to = r"(?:寄|发)(?:到|往)?美国"
+    fee = [hit for pattern in (
+        abroad + r"[^,;。\d]{0,8}运?费?[^,;。\d]{0,4}¥\s*" + NUMBER,
+        abroad + r"[^,;。\d]{0,4}运费[^,;。\d]{0,4}" + NUMBER + r"\s*元",
+        to + r"[^,;。¥]{0,10}¥\s*" + NUMBER,
+        to + r"[^,;。\d]{0,6}" + NUMBER + r"\s*元",
+        to + r"[^,;。\d]{0,4}[运邮]费[^,;。\d]{0,3}" + NUMBER + r"(?![\d.]|\s*[-~至到天])",
+    ) for hit in x.find(pattern)]
+    if any(re.match(r"[\d.]*\s*元?\s*起", m.string[m.end():]) for _, m in fee):
+        return Fact("unknown", "起 means from: the listing gives only the lowest shipping fee to the US.", quotes=quotes(fee))
     if fee:
-        return Fact("yes", f"Shipping to the US costs ¥{max(float(m[1]) for _, m in fee):g}.",
-                    max(float(m[1]) for _, m in fee), quotes(fee))
+        most = max(amount(m[1]) for _, m in fee)
+        return Fact("yes", f"Shipping to the US costs ¥{most:g}.", most, quotes(fee))
     free = x.find(r"(?:国际|全球|海外|美国)(?:直邮)?包邮|包邮(?:到|至)(?:美国|海外)")
+    if any(re.search(r"满\s*\d|除外|除美国|不含美国", m.string) for _, m in free):
+        return Fact("unknown", "Free shipping abroad comes with a condition. The fee for this order is not given.", quotes=quotes(free))
     if free:
         return Fact("yes", "Free shipping to the US.", 0, quotes(free))
-    inland = x.find("包邮")
+    inland = x.find("(?<!不)包邮")
     if inland:
         return Fact("unknown", "包邮 alone means free inside mainland China. The fee to the US is not given.", quotes=quotes(inland))
     return Fact("unknown", "The listing gives no shipping fee to the US.", quotes=quotes(x.find("运费")))
@@ -136,7 +162,7 @@ def shipping(x: Listing) -> Fact:
 
 def arrival(x: Listing, today: date) -> Fact:
     ready, used = [], []
-    for q, m in x.find(r"(\d+)\s*(小时|个?工作日|天)\s*之?内?\s*(?:陆续)?(?:发货|发出)"):
+    for q, m in x.find(r"(?<!\d)(\d{1,4})\s*(小时|个?工作日|天)\s*之?内?\s*(?:陆续)?(?:发货|发出)"):
         n = int(m[1])
         if n > 1000:
             continue
@@ -161,7 +187,7 @@ def arrival(x: Listing, today: date) -> Fact:
             continue
         ready.append(day if day >= today else day.replace(year=today.year + 1, day=min(day.day, 28)))
         used.append(q)
-    way = x.find(r"(?:运输|物流|专线|直邮|快递|空运|海运)[^,;。\d]{0,8}(?:\d+\s*[-~至到]\s*)?(\d{1,3})\s*(个?工作日|天)")
+    way = x.find(r"(?:运输|物流|专线|直邮|快递|空运|海运)[^,;。\d]{0,8}(?:\d{1,3}\s*[-~至到]\s*)?(\d{1,3})\s*(个?工作日|天)")
     if not ready or not way:
         what = "when it ships" if not ready else "how long it travels"
         return Fact("unknown", f"The listing does not say {what}.", quotes=used + quotes(way))
@@ -175,10 +201,12 @@ def arrival(x: Listing, today: date) -> Fact:
 
 
 def returns(x: Listing) -> Fact:
-    no = x.find(r"不支持[^,;。]{0,4}[7七]天|不退不换|不退换|不接受退|概不退")
+    no = x.find(r"不支持[^,;。]{0,4}[7七]天|不退不换|概不退|(?:不(?:支持|接受|可|能|予|给|提供)?|无法|拒绝)(?:无理由)?退(?:换|货)")
     if no:
-        return Fact("no", "The seller takes nothing back without a fault.", quotes=quotes(no))
+        return Fact("no", "The listing says it cannot be returned, at least in one case.", quotes=quotes(no))
     yes = x.find(r"[7七]天无理由|支持退(?:换|货)|可退换")
+    if yes and x.find("(?:退|无理由).*(?:除外|仅限|部分)"):
+        return Fact("unknown", "Returns are promised with an exception. Ask whether it covers the US.", quotes=quotes(yes))
     if yes:
         return Fact("yes", "Return within 7 days without a reason.", quotes=quotes(yes))
     return Fact("unknown", "The listing does not say whether it can go back.")
@@ -194,9 +222,11 @@ def tax(x: Listing) -> Fact:
 
 def colours(x: Listing) -> Fact:
     rows = x.find(r"颜色[^:]{0,3}:(.+)$")
-    found = [name for name, zh in COLOURS.items() if any(zh in m[1] for _, m in rows)]
+    here = [part for _, m in rows if not re.search(rf"[均都全].*(?:{GONE})", m[1])
+            for part in re.split(r"[、,/;\s]+", m[1]) if not re.search(GONE, part)]
+    found = [name for name, zh in COLOURS.items() if any(zh in part for part in here)]
     if not found:
-        return Fact("unknown", "The listing names no colour.")
+        return Fact("unknown", "The listing names no color that can be ordered.", quotes=quotes(rows))
     return Fact("yes", f"Comes in {', '.join(found)}.", found, quotes(rows))
 
 

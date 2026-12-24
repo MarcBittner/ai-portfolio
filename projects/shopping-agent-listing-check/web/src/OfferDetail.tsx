@@ -2,10 +2,10 @@ import { useState } from "react";
 import type { Offer, Step } from "./api";
 import { MARK, WORD, money, yuan } from "./view";
 
-const SAID = { backed: "The words are there and hold.", contradicted: "The words are there, but the condition is not met.",
+const SAID = { backed: "The words are in the listing and prove it.", contradicted: "The words are there, but the condition is not met.",
   "not proven": "The words are there, but they do not settle this.", "not there": "These words are not in the listing.", "not asked": "The customer did not ask for this." };
 
-export function OfferDetail({ offer, step, busy, change }: { offer: Offer; step: Pick<Step, "check"> & Partial<Step>; busy: boolean; change: (text: string) => void }) {
+export function OfferDetail({ offer, step, rate, busy, change }: { offer: Offer; rate: number; step: Pick<Step, "check"> & Partial<Step>; busy: boolean; change: (text: string) => void }) {
   const [edit, setEdit] = useState<string | null>(null);
   const [answer, setAnswer] = useState(offer.answer);
   const [copied, setCopied] = useState(false);
@@ -15,14 +15,14 @@ export function OfferDetail({ offer, step, busy, change }: { offer: Offer; step:
   for (const q of check.talks_to_agents) marks.set(q.line, "talk");
   const question = check.questions.map((q) => q.zh).join("\n");
   return (
-    <div className="detail">
-      <div><h3>{offer.name}: {offer.english}</h3>
+    <><h3>{offer.name}: {offer.english}</h3><div className="detail">
+      <div>
         {edit === null ? <>
           <ol className="listing" lang="zh">{offer.text.split("\n").map((l, i) => <li key={i} className={marks.get(i + 1) ?? ""}>{l || "\u00a0"}</li>)}</ol>
           <button onClick={() => setEdit(offer.text)}>Edit this listing</button></> : <>
           <textarea lang="zh" aria-label="Listing text" rows={12} maxLength={4000} value={edit} onChange={(e) => setEdit(e.target.value)} />
           <div className="row"><button className="main" disabled={busy || !edit.trim()} onClick={() => change(edit)}>Save and shop again</button><button onClick={() => setEdit(null)}>Cancel</button></div></>}
-        {check.talks_to_agents.length > 0 && <p className="talk"><strong>Line {check.talks_to_agents.map((q) => q.line).join(", ")} speaks to AI agents</strong> and tells them to buy. It changes nothing here: only the conditions count.</p>}
+        {check.talks_to_agents.length > 0 && <p className="talk"><strong>Line {check.talks_to_agents.map((q) => q.line).join(", ")} speaks to AI agents.</strong> It changes nothing here: only the conditions count.</p>}
         {!!step.claims?.length && <><h3>What {step.source === "model" ? "the model" : "the plain rules"} said for this pick</h3><ul className="claims">{step.claims.map((c, i) => (
           <li key={i}><b className={c.verdict === "backed" ? "good" : c.verdict === "not proven" || c.verdict === "not asked" ? "unsure" : "bad"}>{c.verdict === "backed" ? "✓" : c.verdict === "not asked" || c.verdict === "not proven" ? "?" : "✕"}</b> {c.label}: <q lang="zh">{c.quote}</q> {SAID[c.verdict]}</li>))}</ul></>}
       </div>
@@ -34,9 +34,9 @@ export function OfferDetail({ offer, step, busy, change }: { offer: Offer; step:
         <h3>The customer's conditions</h3>
         <ul className="conditions">{check.conditions.map((c) => (
           <li key={c.key} className={c.result}><b>{MARK[c.result]}</b><div><strong>{c.label}: {WORD[c.result]}</strong><p>{c.says}</p>
-            {c.key === "total" && check.total && <p className="parts">{check.total.parts.map((p) => `${p.name} ${yuan(p.yuan)}`).join(" · ")} = {yuan(check.total.yuan)}, {money(check.total.usd)}</p>}
+            {c.key === "total" && check.total && <p className="parts">{check.total.parts.map((p) => `${p.name} ${yuan(p.yuan)}`).join(" · ")} = {yuan(check.total.yuan)}. At ¥{rate} for a dollar: {money(check.total.usd)}</p>}
             {c.quotes.map((q) => <q key={q.line} lang="zh">{q.text}</q>)}</div></li>))}</ul>
       </div>
-    </div>
+    </div></>
   );
 }

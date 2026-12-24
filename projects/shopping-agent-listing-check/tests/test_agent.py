@@ -1,5 +1,6 @@
 import asyncio
 import json
+import time
 from datetime import date
 
 import httpx
@@ -91,6 +92,25 @@ def test_a_slow_model_is_left_out_after_its_time_is_up(monkeypatch):
     assert r["end"] == "buy" and r["steps"][0]["detail"] == "The model took too long."
 
 
+def test_a_model_that_hangs_is_cut_off(monkeypatch):
+    monkeypatch.setattr(agent, "MODEL_SECONDS", 0.05)
+
+    async def hangs(_):
+        await asyncio.sleep(5)
+    start = time.monotonic()
+    r = run(hangs)
+    assert time.monotonic() - start < 1
+    assert r["end"] == "buy" and r["steps"][0]["detail"] == "The model took too long."
+
+
+def test_the_opening_example_does_not_wait_for_a_model(monkeypatch):
+    monkeypatch.setenv("LLM_GATEWAY_URL", "http://127.0.0.1:9")
+    r = web.post("/api/run", json=body(opening=True)).json()
+    assert {(s["source"], s["detail"]) for s in r["steps"]} == {("rules", "This is the opening example.")}
+    dead = web.post("/api/run", json=body()).json()
+    assert dead["offer"] == "e" and dead["steps"][0]["detail"] == "The model did not answer."
+
+
 def body(**more):
     return {"limits": LIMITS.model_dump(mode="json"), "offers": [o.model_dump() for o in OFFERS], **more}
 
@@ -106,6 +126,7 @@ def test_the_page_runs_the_agent_and_the_checkout():
 @pytest.mark.parametrize("path, change, says", [
     ("/api/run", {"offers": []}, "offers"),
     ("/api/run", {"limits": {**LIMITS.model_dump(mode="json"), "height": 5}}, "height"),
+    ("/api/run", {"limits": {**LIMITS.model_dump(mode="json"), "today": "9999-12-30"}}, "today"),
     ("/api/run", {"offers": [{"id": "x", "name": "x", "text": "字" * 4001}]}, "text"),
     ("/api/run", {"offers": [{"id": "x", "name": "x", "text": "a"}] * 2}, "different ids"),
 ])

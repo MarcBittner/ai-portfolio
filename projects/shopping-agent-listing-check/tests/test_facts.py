@@ -145,3 +145,50 @@ def test_a_size_that_starts_above_the_child_does_not_fit():
 def test_a_bare_size_number_covers_the_ten_centimetres_below_it():
     assert read("130码 ¥119", 110, None, date(2026, 3, 2))["size"].state == "no"
     assert read("130码 ¥119", 124, None, date(2026, 3, 2))["size"].state == "yes"
+
+
+@pytest.mark.parametrize("line, key, state", [
+    # Each of these holds the words of a promise and takes it back.
+    ("不支持退换", "returns", "no"),
+    ("不可退换", "returns", "no"),
+    ("跨境商品不支持退货", "returns", "no"),
+    ("不支持无理由退换", "returns", "no"),
+    ("支持7天无理由退换\n拆吊牌后不支持退换", "returns", "no"),
+    ("7天无理由退换（跨境订单除外）", "returns", "unknown"),
+    ("不满意可退换", "returns", "yes"),
+    ("不是防水面料", "waterproof", "no"),
+    ("不能防水", "waterproof", "no"),
+    ("无防水功能", "waterproof", "no"),
+    ("非常防水", "waterproof", "yes"),
+    ("卖家回复：是防水的，不是防泼水", "waterproof", "yes"),
+    ("防水拉链", "waterproof", "unknown"),
+    ("外层无填充\n内胆含绒量90%", "no_down", "no"),
+    ("不含羽绒和羽毛", "no_down", "yes"),
+    ("没有羽绒", "no_down", "yes"),
+    ("满299元国际包邮", "shipping", "unknown"),
+    ("国际包邮（美国除外）", "shipping", "unknown"),
+    ("美国运费¥30起", "shipping", "unknown"),
+    ("寄到美国2公斤内¥38", "shipping", "yes"),
+    ("寄到美国运费38", "shipping", "yes"),
+])
+def test_a_promise_taken_back_is_no_promise(line, key, state):
+    f = fact(line, key)
+    assert f.state == state
+    assert key != "shipping" or state != "yes" or f.value == 38
+
+
+def test_a_price_with_a_thousands_comma_is_read_whole():
+    assert fact("140码 ¥1,229", "size", weight=None).value["price"] == 1229
+    assert fact("美国运费¥1,038", "shipping").value == 1038
+    assert fact("140码 ¥149，150码 ¥159", "size", weight=None).value["price"] == 149
+
+
+def test_a_size_or_colour_sold_out_elsewhere_is_seen():
+    f = fact("140码 ¥229\n150码 ¥239\n140码黑色缺货", "size", weight=None)
+    assert f.state == "no" and len(f.quotes) == 2
+    assert fact("颜色：黑色（售罄）、红色", "colours").value == ["red"]
+    assert fact("颜色：黑色、红色均无货", "colours").state == "unknown"
+
+
+def test_a_coupon_above_the_price_is_not_believed():
+    assert fact("140码 ¥159\n满100减500", "coupon", weight=None).value == 0

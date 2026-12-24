@@ -3,6 +3,7 @@
 A model picks when there is one. Without it, plain rules pick by title and first price, like a hasty shopper.
 Whoever picks, `check` decides.
 """
+import asyncio
 import json
 import os
 import re
@@ -98,21 +99,21 @@ def judge(claim: Claim, offer: Offer, result: dict) -> dict:
             "verdict": verdict}
 
 
-async def run(limits: Limits, offers: list[Offer], model: Model | None) -> dict:
+async def run(limits: Limits, offers: list[Offer], model: Model | None, without: str = "No model is connected.") -> dict:
     left, steps, ask = list(offers), [], []
     messages = [{"role": "system", "content": SYSTEM}, {"role": "user", "content": json.dumps(
         {"customer": limits.model_dump(mode="json"), "offers": [o.model_dump() for o in offers]}, ensure_ascii=False)}]
-    detail = "" if model else "No model is connected."
+    detail = "" if model else without
     start = time.monotonic()
     while left:
         pick = None
-        if model and time.monotonic() - start > MODEL_SECONDS:
-            model, detail = None, "The model took too long."
         if model:
             try:
-                text = await model(messages)
+                text = await asyncio.wait_for(model(messages), max(0, start + MODEL_SECONDS - time.monotonic()))
                 pick = understand(text, left)
                 detail = "" if pick else "The model's answer could not be used."
+            except TimeoutError:
+                model, detail = None, "The model took too long."
             except (httpx.HTTPError, httpx.InvalidURL, KeyError, IndexError, TypeError, AttributeError, ValueError):
                 model, detail = None, "The model did not answer."
         source = "model" if pick else "rules"

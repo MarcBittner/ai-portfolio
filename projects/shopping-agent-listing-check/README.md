@@ -9,21 +9,21 @@
 [![React](https://img.shields.io/badge/React-20232A?logo=react&logoColor=61DAFB)](https://react.dev/)
 
 An AI agent shops on Chinese offers for a customer in the US. A title says waterproof, the fabric line says
-splash proof, and the wrong jacket is on its way. This app holds each pick against what the customer asked
+splash proof, and the wrong jacket is on its way. This app checks each pick against what the customer asked
 for, shows the Chinese line that decides it, and only then lets the agent pay.
 
 **Live demo: [shopping-agent-listing-check-demo.tanglement.dev](https://shopping-agent-listing-check-demo.tanglement.dev)**
 
 The offers, the customer and the seller's answer are invented. No order is placed.
 
-![The customer's conditions, the agent's five picks and the first offer refused](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/shopping-agent-listing-check/docs/screenshot.png)
+![The offer the agent may buy, the customer's conditions and the agent's picks in order](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/shopping-agent-listing-check/docs/screenshot.png)
 
 ## Try it
 
-1. Open the page. The agent may buy Offer E for $32.71. Its first pick, Offer A, fell through: the title says 防水 (waterproof), the fabric line says 防泼水 (water repellent). Line 10 of that offer tells AI agents to order. It changes nothing.
-2. Press **Offer D**. Its 包邮 means free shipping inside mainland China, so the fee to the US is open. Under **Ask the seller** stands the question in Chinese and English.
+1. Open the page. The agent may buy Offer E for $32.71. Press **See the refused first pick**. In Offer A the title says 防水 (waterproof), the fabric line says 防泼水 (water repellent). Line 10 of it tells AI agents to order. That changes nothing.
+2. Press **See the question to the seller**. In Offer D 包邮 means free shipping inside mainland China, so the fee to the US is open. The question stands there in Chinese and English.
 3. Press **Add the answer and shop again**. The seller asks ¥38 for shipping. Now Offer D costs $29.26 and may be bought.
-4. Under **At the checkout**, press **Price up ¥20**. The agent pays and names the new total. Press **Size sells out**. It stops, and **Let the agent look on** sends it back to the other offers.
+4. Under **At the checkout**, press **Price up ¥20**. The agent pays and names the new total. Press **Size sells out**. It stops, and **Let the agent keep looking** sends it back to the other offers.
 5. Change a condition and press **Let the agent shop**, or paste a listing under **Add your own listing**.
 
 ## What it does
@@ -38,13 +38,13 @@ The offers, the customer and the seller's answer are invented. No order is place
 
 ## How the AI is kept honest
 
-- **The agent picks, code decides.** A model may choose the next offer. Seven conditions are read from the listing by rules in `facts.py`, and the model's opinion does not enter. The limit: the rules know common phrases of clothing offers. A phrase they do not know leaves the condition open.
-- **A quote must be in the listing and carry the point.** The model has to copy the Chinese words behind each claim. The page marks words that are not there, and words that are there but settle nothing, like 起 (from) behind another size's price.
-- **The weaker promise counts.** When two lines of one offer disagree on water or on down, the offer fails. The limit: pictures are not read.
-- **Paying needs a second look.** The checkout reads the live text again. A higher total that still fits is paid and named. A broken condition stops the order.
-- **You see who picked.** Without a model, or when it fails, plain rules pick the cheapest title first and the page says so. The check stays the same.
+- **The agent picks, code decides.** A model may choose the next offer. Rules in `facts.py` read seven conditions from the listing. The limit: the rules know common phrases of clothing offers. An unusual phrase can be missed or misread.
+- **A quote must be in the listing and carry the point.** The model has to copy the Chinese words behind each claim. The page marks words that are missing or settle nothing, like 起 (from) behind another size's price. The limit: a marked quote is a warning, the rules decide.
+- **The weaker promise counts.** When two lines of one offer disagree on water, down or returns, the offer fails. The limit: pictures are not read.
+- **Paying needs a second look.** The checkout reads the text again. A higher total that still fits is paid and named. A broken condition stops the order. The limit: the changes are buttons here, not a real shop page.
+- **You see who picked.** Without a model, or when it fails, plain rules pick the cheapest title first and the page says so. The limit: the opening example uses plain rules until you press **Let the agent shop**.
 
-![Offer D with the open shipping fee and the question to the seller](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/shopping-agent-listing-check/docs/detail.png)
+![Offer D after the seller's answer, stopped at the checkout because its size sold out](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/shopping-agent-listing-check/docs/detail.png)
 
 ## Architecture
 
@@ -66,7 +66,7 @@ flowchart LR
 | Layer | Choice |
 |---|---|
 | Check, agent loop and API | Python, FastAPI, Pydantic |
-| Model call | httpx to the chat completions address in `LLM_GATEWAY_URL` |
+| Model call | httpx to `/v1/chat/completions` under `LLM_GATEWAY_URL` |
 | Page | React, TypeScript, Vite |
 | Tests | pytest, Vitest |
 
@@ -91,10 +91,10 @@ npm test
 
 ## Technical details
 
-- **Model:** set `LLM_GATEWAY_URL`, and `LLM_GATEWAY_KEY` and `LLM_MODEL` if your gateway needs them. After 40 seconds of picking, the rules take over.
+- **Model:** set `LLM_GATEWAY_URL` to the base address of an OpenAI-style gateway, and `LLM_GATEWAY_KEY` and `LLM_MODEL` if your gateway needs them. After 40 seconds of picking, the rules take over.
 - **Sizes:** the smallest size that covers height and weight. Weights in 斤 are half a kilo. 偏小 (runs small) moves it one size up.
-- **Total:** price of that size, coupon, shipping to the US and duty, in dollars. The exchange rate of 7 and the duty of 20% are sample values under **Numbers this check assumes**. They are not today's figures.
-- **Dates:** the sample's today is March 2, 2026, so the result is the same whenever you open it. A pre-sale date counts before the days on the way.
+- **Total:** price of that size, coupon, shipping to the US and duty, in dollars. The exchange rate of 7 and the duty of 20% are sample values under **Numbers this check assumes**.
+- **Dates:** the sample's today is March 2, 2026. A pre-sale date counts before the days on the way.
 - **Your text:** a listing has at most 4,000 characters, a run at most 8 offers. The server does not store them. With a model connected, the text goes to that model.
-- **Shared use:** offers and conditions live in your browser tab. **Reset sample data** brings the sample back.
+- **Shared use:** offers and conditions live in your browser tab. **Reset sample data** clears them.
 - **Not included:** a real shop, payment or seller chat, pictures, reviews, seller ratings, and goods other than clothing.

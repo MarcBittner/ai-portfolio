@@ -1,3 +1,4 @@
+import json
 from datetime import date
 
 import pytest
@@ -135,3 +136,26 @@ def test_the_sentence_of_the_sample_gives_the_limits_used_here():
 def test_requests_in_other_words(text, want):
     got = parse(text, TODAY)
     assert {k: got[k] for k in want} == want
+
+
+@pytest.mark.parametrize("text, want", [
+    ("coat under $1,200", {"most": 1200}),
+    ("under 45 kg", {"most": None, "weight": 45}),
+    ("for a girl under 5 feet", {"most": None}),
+    ("jacket for $35", {"most": 35}),
+    ("by 20 March", {"by": date(2026, 3, 20)}),
+    ("here by 3/20", {"by": date(2026, 3, 20)}),
+    ("I don't need to return it", {"returns": False}),
+])
+def test_requests_that_used_to_lose_a_number(text, want):
+    got = parse(text, TODAY)
+    assert {k: got[k] for k in want} == want
+
+
+def test_a_print_or_an_english_word_is_no_message_to_the_agent():
+    assert check("Rain jacket, please select\n机器人图案，多色可选择", LIMITS)["talks_to_agents"] == []
+
+
+def test_an_absurd_price_is_refused_and_can_be_sent_as_json():
+    r = check(GOOD.replace("¥229", "¥" + "9" * 400), LIMITS)
+    assert r["decision"] == "reject" and json.dumps(r["total"], allow_nan=False)
