@@ -1,0 +1,38 @@
+# One receipt that matches a brand's offer: the brand pays, the shopper gets points.
+workflow: Receipt reward
+one: receipt
+tries: 3
+unanswered_step: cancel
+after_live: undo
+
+steps:
+  - id: match
+    team: Matching
+    call: POST /v1/matches
+    decision: ["2 boxes matched", "3 boxes matched"]   # a new model version can answer differently
+    save_answer: yes
+
+  - id: charge
+    team: Budget
+    call: POST /v1/charges
+    makes: $3.00 brand charge
+    uses: match
+    idempotency_key: no
+    cancel: POST /v1/credits
+    cancel_by: amount
+
+  - id: points
+    team: Points
+    call: POST /v1/points
+    makes: 1,500 point credit
+    uses: match
+    idempotency_key: yes
+    public: yes
+    needs: [charge]
+
+  - id: attribute
+    team: Measurement
+    call: event receipt.rewarded
+    makes: attributed sale
+    uses: match
+    idempotency_key: no
