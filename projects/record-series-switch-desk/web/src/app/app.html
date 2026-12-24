@@ -1,0 +1,168 @@
+<a class="skip" href="#content" (click)="$event.preventDefault(); content.focus()">Skip to content</a>
+<header>
+  <div class="wrap top">
+    <div>
+      <h1>Record series switch desk</h1>
+      <p>For teams that replace an archive's records system while staff still use it. Check if a record series may move, switch it, or take it back without losing an edit. All records are invented.</p>
+    </div>
+    <button type="button" [disabled]="busy()" (click)="reset()">Reset sample data</button>
+  </div>
+  <nav class="wrap pages" aria-label="Pages">
+    <button type="button" [attr.aria-current]="page() === 'move' ? 'page' : null" (click)="go(series())">Move a series</button>
+    <button type="button" [attr.aria-current]="page() === 'own' ? 'page' : null" (click)="go('compare')">Compare your own exports</button>
+  </nav>
+</header>
+
+<main class="wrap" id="content" tabindex="-1" #content>
+  <div role="status">@if (notice()) { <p class="notice">{{ notice() }}</p> }</div>
+  @if (page() === 'own') {
+    <app-exports [series]="series()" />
+  } @else if (s(); as s) {
+    <nav class="series" aria-label="Record series">
+      @for (t of view()!.series; track t.code) {
+        <button type="button" [attr.aria-current]="t.code === s.code ? 'true' : null" [disabled]="busy()" (click)="go(t.code)">
+          <b>{{ t.name }}</b><span>{{ t.from }} to {{ t.to }}</span>
+          <span class="state" [class.go]="t.ready" [class.stop]="!t.ready">{{ t.status }}</span>
+        </button>
+      }
+    </nav>
+
+    <section class="answer" [class.go]="s.clear" [class.stop]="!s.clear" aria-labelledby="question">
+      <h2 id="question">{{ moved() ? 'Can this series still go back to the old system?' : 'May this series move to the new system today?' }}</h2>
+      <p class="verdict">{{ s.verdict }}</p>
+      <p>{{ s.detail }}</p>
+      <dl class="sum" aria-label="Every old record is counted once">
+        <div><dt>in the old system</dt><dd>{{ s.check.oldCount }}</dd></div>
+        <div class="eq"><dt>the same</dt><dd>{{ s.check.same }}</dd></div>
+        @if (s.check.accepted) { <div class="plus"><dt>accepted with damage</dt><dd>{{ s.check.accepted }}</dd></div> }
+        <div class="plus"><dt>edited since the copy</dt><dd>{{ s.check.editedSince }}</dd></div>
+        <div class="plus"><dt>different</dt><dd>{{ s.check.different }}</dd></div>
+        <div class="plus"><dt>missing</dt><dd>{{ s.check.missing }}</dd></div>
+      </dl>
+      <div class="actions">
+        @if (moved()) {
+          <button type="button" class="main" [disabled]="busy()" (click)="act({ type: 'GO_BACK' })">Go back to the old system</button>
+        } @else {
+          @if (harmless()) {
+            <button type="button" class="main" [disabled]="busy()" (click)="helpful()">Use every rule that breaks nothing</button>
+          }
+          <button type="button" [class.main]="s.ready" [disabled]="busy()" (click)="act({ type: 'SWITCH' })">Switch to the new system</button>
+        }
+        <p>Staff and readers get their answers from the <b>{{ moved() ? 'new' : 'old' }} system</b>.</p>
+      </div>
+    </section>
+
+    <div class="outcome" #outcomeBox tabindex="-1" role="status" [class.empty]="!outcome()" [class.refused]="outcome() && !outcome()!.done">
+      @if (outcome(); as o) {
+        <p><b>{{ o.headline }}</b></p>
+        @if (o.steps.length) { <ol>@for (step of o.steps; track $index) { <li>{{ step }}</li> }</ol> }
+      }
+    </div>
+
+    <div class="columns">
+      <div>
+        <section class="panel" aria-labelledby="way">
+          <h3 id="way">What is in the way</h3>
+          @if (s.groups.length) {
+            <p>Worst harm first. Each rule change was tried on all {{ s.check.oldCount }} records before it is offered here.</p>
+            <app-groups [groups]="s.groups" [editable]="!moved()" [busy]="busy()" [copyStopped]="s.copy.state === 'STOPPED'"
+              (rule)="useRule($event)" (decide)="decide($event)" (goOn)="copy()" (find)="findFromList($event)" />
+          } @else if (moved()) {
+            @if (s.waiting.length) {
+              <p>These edits are safe in the new system, but the old one does not have them yet.</p>
+              <ul class="waiting">
+                @for (w of s.waiting; track w.id) {
+                  <li><button type="button" class="link mono" (click)="findFromList(w.id)">{{ w.id }}</button> {{ w.reason }}</li>
+                }
+              </ul>
+            } @else { <p>Nothing. The old system has every edit.</p> }
+          } @else { <p>Nothing. No record gives another answer after the move.</p> }
+        </section>
+
+        <section class="panel" aria-labelledby="log">
+          <h3 id="log">What happened</h3>
+          <p><button type="button" [disabled]="busy()" (click)="report()">Download sign-off report</button></p>
+          <div class="log" tabindex="0" role="region" aria-label="Log, newest first">
+            <ol>@for (e of s.events; track $index) { <li><time [attr.datetime]="e.at">{{ when(e.at) }}</time> {{ e.text }}</li> }</ol>
+          </div>
+        </section>
+      </div>
+
+      <div>
+        <section class="panel" aria-labelledby="record" >
+          <h3 id="record" tabindex="-1">Staff keep working</h3>
+          <p>Look up a record and edit it as staff would. The edit goes to the system that answers now.</p>
+          <form class="find" (submit)="$event.preventDefault(); find()">
+            <div class="field">
+              <label for="rid">Record number</label>
+              <input id="rid" class="mono" autocomplete="off" maxlength="10" [value]="recordId()" (input)="recordId.set($any($event.target).value)">
+            </div>
+            <button type="submit" [disabled]="busy()">Look up</button>
+          </form>
+          <div role="alert">@if (recordProblem()) { <p class="problem">{{ recordProblem() }}</p> }</div>
+          @if (record(); as r) {
+            <div class="scroll" tabindex="0" role="region" aria-label="The record in both systems">
+              <table>
+                <caption>{{ r.answer.id }} in both systems</caption>
+                <thead><tr><td></td><th scope="col">Old</th><th scope="col">New</th></tr></thead>
+                <tbody>
+                  <tr><th scope="row">Title</th><td>{{ r.oldAnswer.title }}</td><td>{{ r.newAnswer?.title ?? 'missing' }}</td></tr>
+                  <tr><th scope="row">Date</th><td>{{ r.oldAnswer.date }}</td><td>{{ r.newAnswer?.date ?? 'missing' }}</td></tr>
+                  <tr><th scope="row">Readers get</th><td>{{ accessName(r.oldAnswer.access) }}</td><td>{{ r.newAnswer ? accessName(r.newAnswer.access) : 'missing' }}</td></tr>
+                </tbody>
+              </table>
+            </div>
+            @if (r.note) { <p class="notice">{{ r.note }}</p> }
+            <form (submit)="$event.preventDefault(); save()">
+              <div class="field"><label for="title">Title</label><input id="title" maxlength="400" [value]="title()" (input)="title.set($any($event.target).value)"></div>
+              <div class="field"><label for="date">Date</label><input id="date" class="mono" maxlength="11" [value]="date()" (input)="date.set($any($event.target).value)"></div>
+              <div class="field">
+                <label for="access">Access</label>
+                <select id="access" (change)="access.set($any($event.target).value)">
+                  @for (c of accessChoices(); track c.value) { <option [value]="c.value" [selected]="c.value === access()">{{ r.answeredBy === 'OLD' ? c.value + ': ' : '' }}{{ c.label }}</option> }
+                </select>
+              </div>
+              <button type="submit" [disabled]="busy()">@if (r.answeredBy === 'NEW') { Save edit in the new system } @else { Save edit in the old system }</button>
+            </form>
+          }
+          @if (moved() || !s.oldSystemTakesEdits) {
+            <label class="check break"><input type="checkbox" [checked]="!s.oldSystemTakesEdits" [disabled]="busy()" (change)="act({ type: 'OLD_SYSTEM', on: s.oldSystemTakesEdits ? false : true })">
+              Break it: the old system takes no edits</label>
+          }
+        </section>
+
+        <section class="panel" aria-labelledby="rules">
+          <h3 id="rules">Loading rules</h3>
+          @if (moved()) {
+            <p>Closed while the new system answers. A copy now would write over edits made there.</p>
+          } @else if (rules()) {
+            <form (submit)="$event.preventDefault(); saveRules()">
+              <div class="field"><label for="rtext">Titles are stored as</label>
+                <select id="rtext" (change)="setRule('text', $event)">@for (c of textChoices; track c[0]) { <option [value]="c[0]" [selected]="c[0] === rules()!.text">{{ c[1] }}</option> }</select></div>
+              <div class="field"><label for="ryear">Two-digit years</label>
+                <select id="ryear" (change)="setRule('year', $event)">@for (c of yearChoices; track c[0]) { <option [value]="c[0]" [selected]="c[0] === rules()!.year">{{ c[1] }}</option> }</select></div>
+              <div class="field"><label for="rfiles">Send files</label>
+                <select id="rfiles" (change)="setRule('files', $event)">@for (c of fileChoices; track c[0]) { <option [value]="c[0]" [selected]="c[0] === rules()!.files">{{ c[1] }}</option> }</select></div>
+              @for (code of s.codes; track code.value) {
+                <div class="field"><label [attr.for]="'code-' + code.value">Access code {{ code.value }}: {{ code.label }}</label>
+                  <select [id]="'code-' + code.value" (change)="setCode(code.value, $event)">
+                    <option value="" [selected]="!rules()!.codes[code.value]">not mapped (loads as open)</option>
+                    @for (c of s.newAccess; track c.value) { <option [value]="c.value" [selected]="c.value === rules()!.codes[code.value]">{{ c.label }}</option> }
+                  </select></div>
+              }
+              <label class="check break"><input type="checkbox" [checked]="breakCopy()" (change)="breakCopy.set($any($event.target).checked)"> Break it: stop the next copy halfway</label>
+              <div class="actions">
+                <button type="submit" [disabled]="busy()">Save rules and copy</button>
+                <button type="button" [disabled]="busy()" (click)="copy()">{{ s.copy.state === 'STOPPED' ? 'Continue the copy' : 'Copy again' }}</button>
+              </div>
+              @if (s.copy.state === 'STOPPED') { <p>The copy stopped. It goes on at <span class="mono">{{ s.copy.next }}</span>.</p> }
+            </form>
+          }
+        </section>
+      </div>
+    </div>
+  } @else if (outcome(); as o) {
+    <div role="alert"><p class="problem">{{ o.headline }}</p></div>
+    <button type="button" (click)="choose(series())">Try again</button>
+  } @else { <p role="status">Loading the sample records…</p> }
+</main>
