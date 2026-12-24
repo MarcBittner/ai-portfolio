@@ -1,0 +1,107 @@
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: intake
+---
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: doc-intake
+  namespace: intake
+  annotations:
+    eks.amazonaws.com/role-arn: arn:aws-us-gov:iam::123456789012:role/doc-intake-pod
+---
+apiVersion: secrets-store.csi.x-k8s.io/v1
+kind: SecretProviderClass
+metadata:
+  name: doc-intake-db
+  namespace: intake
+spec:
+  provider: aws
+  parameters:
+    objects: |
+      - objectName: "doc-intake/db"
+        objectType: "secretsmanager"
+        objectAlias: "url"
+  secretObjects:
+    - secretName: doc-intake-db
+      type: Opaque
+      data:
+        - objectName: url
+          key: url
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: doc-intake
+  namespace: intake
+spec:
+  replicas: 3
+  selector:
+    matchLabels:
+      app: doc-intake
+  template:
+    metadata:
+      labels:
+        app: doc-intake
+    spec:
+      serviceAccountName: doc-intake
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 10001
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: doc-intake
+          image: 123456789012.dkr.ecr.us-gov-west-1.amazonaws.com/doc-intake:2.14
+          ports:
+            - containerPort: 8080
+          env:
+            - name: AWS_REGION
+              value: us-gov-west-1
+            - name: INTAKE_BUCKET
+              value: doc-intake-raw
+            - name: DATABASE_URL
+              valueFrom:
+                secretKeyRef:
+                  name: doc-intake-db
+                  key: url
+          readinessProbe:
+            httpGet:
+              path: /healthz
+              port: 8080
+            periodSeconds: 10
+          securityContext:
+            readOnlyRootFilesystem: true
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop: ["ALL"]
+          volumeMounts:
+            - name: db-secret
+              mountPath: /mnt/secrets
+              readOnly: true
+      volumes:
+        - name: db-secret
+          csi:
+            driver: secrets-store.csi.k8s.io
+            readOnly: true
+            volumeAttributes:
+              secretProviderClass: doc-intake-db
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: doc-intake-ingress
+  namespace: intake
+spec:
+  podSelector:
+    matchLabels:
+      app: doc-intake
+  policyTypes: ["Ingress"]
+  ingress:
+    - from:
+        - ipBlock:
+            cidr: 10.20.10.0/24
+      ports:
+        - protocol: TCP
+          port: 8080
