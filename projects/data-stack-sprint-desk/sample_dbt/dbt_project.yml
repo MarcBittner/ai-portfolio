@@ -1,0 +1,15 @@
+name: northlane
+version: "1.0.0"
+config-version: 2
+profile: northlane
+model-paths: [models]
+flags:
+  send_anonymous_usage_stats: false
+models:
+  northlane:
+    staging:
+      +schema: staging
+      +materialized: incremental
+    marts:
+      +schema: marts
+      +materialized: table
