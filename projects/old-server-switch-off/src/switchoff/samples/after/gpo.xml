@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="utf-16"?>
+<GPOS>
+  <GPO xmlns="http://www.microsoft.com/GroupPolicy/Settings">
+    <Name>Drives - All Staff</Name>
+    <User>
+      <ExtensionData>
+        <Extension xmlns:q1="http://www.microsoft.com/GroupPolicy/Settings/DriveMaps">
+          <q1:DriveMapSettings>
+            <q1:Drive name="S:"><q1:Properties action="U" path="\\files\shared" letter="S" /></q1:Drive>
+            <q1:Drive name="P:"><q1:Properties action="U" path="\\dc03\projects" letter="P" /></q1:Drive>
+          </q1:DriveMapSettings>
+        </Extension>
+        <Name>Drive Maps</Name>
+      </ExtensionData>
+    </User>
+    <LinksTo><SOMName>Staff</SOMName><SOMPath>corp.example/Staff</SOMPath><Enabled>true</Enabled></LinksTo>
+  </GPO>
+  <GPO xmlns="http://www.microsoft.com/GroupPolicy/Settings">
+    <Name>Printers - Front Office</Name>
+    <User>
+      <ExtensionData>
+        <Extension xmlns:q1="http://www.microsoft.com/GroupPolicy/Settings/Printers">
+          <q1:Printers>
+            <q1:SharedPrinter name="Reception"><q1:Properties action="U" path="\\10.20.0.10\Reception" /></q1:SharedPrinter>
+          </q1:Printers>
+        </Extension>
+        <Name>Printers</Name>
+      </ExtensionData>
+    </User>
+    <LinksTo><SOMName>Front Office</SOMName><SOMPath>corp.example/Staff/Front Office</SOMPath><Enabled>true</Enabled></LinksTo>
+  </GPO>
+  <GPO xmlns="http://www.microsoft.com/GroupPolicy/Settings">
+    <Name>Updates - Workstations</Name>
+    <Computer>
+      <ExtensionData>
+        <Extension xmlns:q1="http://www.microsoft.com/GroupPolicy/Settings/Registry">
+          <q1:Policy>
+            <q1:Name>Specify intranet Microsoft update service location</q1:Name>
+            <q1:State>Enabled</q1:State>
+            <q1:EditText><q1:Name>Set the intranet update service</q1:Name><q1:Value>http://dc03.corp.example:8530</q1:Value></q1:EditText>
+          </q1:Policy>
+        </Extension>
+        <Name>Registry</Name>
+      </ExtensionData>
+    </Computer>
+    <LinksTo><SOMName>Workstations</SOMName><SOMPath>corp.example/Workstations</SOMPath><Enabled>true</Enabled></LinksTo>
+  </GPO>
+  <GPO xmlns="http://www.microsoft.com/GroupPolicy/Settings">
+    <Name>Old logon script</Name>
+    <User>
+      <ExtensionData>
+        <Extension xmlns:q1="http://www.microsoft.com/GroupPolicy/Settings/Scripts">
+          <q1:Script><q1:Command>\\dc01\netlogon\map.vbs</q1:Command><q1:Type>Logon</q1:Type></q1:Script>
+        </Extension>
+        <Name>Scripts</Name>
+      </ExtensionData>
+    </User>
+  </GPO>
+</GPOS>

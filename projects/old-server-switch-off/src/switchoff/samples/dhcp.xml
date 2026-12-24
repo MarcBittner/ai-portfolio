@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?>
+<DHCPServer>
+  <MajorVersion>6</MajorVersion>
+  <MinorVersion>3</MinorVersion>
+  <IPv4>
+    <OptionValues>
+      <OptionValue><OptionId>6</OptionId><Value>10.20.0.10</Value><VendorClass /><UserClass /></OptionValue>
+      <OptionValue><OptionId>15</OptionId><Value>corp.example</Value><VendorClass /><UserClass /></OptionValue>
+    </OptionValues>
+    <Scopes>
+      <Scope>
+        <ScopeId>10.20.10.0</ScopeId>
+        <Name>Office PCs</Name>
+        <SubnetMask>255.255.255.0</SubnetMask>
+        <State>Active</State>
+        <LeaseDuration>8.00:00:00</LeaseDuration>
+        <OptionValues>
+          <OptionValue><OptionId>3</OptionId><Value>10.20.10.1</Value></OptionValue>
+        </OptionValues>
+      </Scope>
+      <Scope>
+        <ScopeId>10.20.30.0</ScopeId>
+        <Name>Phones</Name>
+        <SubnetMask>255.255.255.0</SubnetMask>
+        <State>Active</State>
+        <LeaseDuration>1.00:00:00</LeaseDuration>
+        <OptionValues>
+          <OptionValue><OptionId>3</OptionId><Value>10.20.30.1</Value></OptionValue>
+          <OptionValue><OptionId>6</OptionId><Value>10.20.0.10</Value></OptionValue>
+        </OptionValues>
+      </Scope>
+      <Scope>
+        <ScopeId>10.20.90.0</ScopeId>
+        <Name>Guest Wi-Fi</Name>
+        <SubnetMask>255.255.255.0</SubnetMask>
+        <State>Active</State>
+        <LeaseDuration>02:00:00</LeaseDuration>
+        <OptionValues>
+          <OptionValue><OptionId>6</OptionId><Value>9.9.9.9</Value></OptionValue>
+        </OptionValues>
+      </Scope>
+    </Scopes>
+  </IPv4>
+</DHCPServer>

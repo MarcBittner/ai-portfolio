@@ -1,0 +1,6 @@
+Schema master               dc02.corp.example
+Domain naming master        dc02.corp.example
+PDC                         dc03.corp.example
+RID pool manager            dc02.corp.example
+Infrastructure master       dc02.corp.example
+The command completed successfully.

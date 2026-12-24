@@ -1,0 +1,7 @@
+name,ip,dns1,dns2,radius,notes
+AP-Floor1,10.20.1.21,10.20.0.11,,10.20.0.12,
+AP-Floor2,10.20.1.22,10.20.0.11,,10.20.0.12,
+Copier-1,10.20.1.40,10.20.0.12,,,Scans to \\scans\inbox
+Badge-Door,10.20.1.60,10.20.0.12,,,Fixed address. Vendor must change it
+NAS,10.20.0.100,10.20.0.11,10.20.0.12,,Backup target
+AP-Warehouse,10.20.1.23,10.20.0.11,,10.20.0.12,Found through the sign-in server
