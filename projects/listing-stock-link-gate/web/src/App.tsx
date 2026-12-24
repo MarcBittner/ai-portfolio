@@ -33,18 +33,25 @@ export function App() {
     return live[0]?.id;
   };
 
+  const startOver = () => {
+    if (saved.pasted.length && !confirm("This also removes the listings you pasted. Start over?")) return;
+    setSaved(FRESH);
+    setRound((r) => r + 1);
+    scrollTo(0, 0);
+  };
+
   return <>
     <header>
       <p className="for">For the product team that owns catalog and inventory</p>
       <h1>Which listings may link to stock without a person?</h1>
       <p className="lead">A merchant sells a 12 pack under the barcode of one bar. The barcode matches, so it links. Now each sale takes 1 off the count and 12 off the shelf.
         Choose the checks a listing must pass, see what they let through, and put the wrong links right.</p>
-      <button className="quiet" onClick={() => { setSaved(FRESH); setRound((r) => r + 1); }}>Reset sample data</button>
     </header>
     <main>
       <RulePanel key={`r${round}`} rule={saved.rule} team={saved.team} cases={listings} onRule={(rule) => set({ rule })} onTeam={(team) => set({ team })} />
       <Desk key={`d${round}`} rule={saved.rule} listings={listings} log={saved.log} onLog={(change) => setSaved((s) => ({ ...s, log: change(s.log) }))} onPaste={paste} />
     </main>
-    <footer>All merchants, listings and stock are invented. Your settings and pasted listings stay in this browser. Only Ask AI sends a title and weight to the server.</footer>
+    <footer>All merchants, listings and stock are invented. Your settings and pasted listings stay in this browser. Only Ask AI sends anything to the server: the title, the weight and the sample catalog.
+      <button className="quiet" onClick={startOver}>Start over</button></footer>
   </>;
 }

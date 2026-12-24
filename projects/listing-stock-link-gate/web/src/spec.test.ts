@@ -23,4 +23,16 @@ it("has a case for each listing with the result the rule really gives", () => {
   }
   expect(text).toContain("| person: weight, pack count in the title |");
   expect(text).toContain("Switch the rule off at 6 or more wrong.");
+  expect(text).toContain("Verdict: Switch this rule on.");
+});
+
+it("does not read like an order to ship when the rule fails", () => {
+  expect(write({ on: [], missing: "person" })).toContain("Verdict: Keep this rule switched off.");
+});
+
+it("holds the catalog, so that the cases can be run without a question", () => {
+  const text = write({ on: ["weight", "count"], missing: "person" });
+  for (const s of SKUS) expect(text).toContain(`| ${s.id} | ${s.name} | ${s.barcode} |`);
+  expect(text).toContain("30 Count");
+  expect(text).not.toMatch(/opened/);
 });

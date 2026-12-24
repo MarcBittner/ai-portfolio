@@ -74,12 +74,14 @@ export function killAt(n: number, limit: number): number {
   return k;
 }
 
-export const AUDIT_DAY_7 = 200;
-export type Advice = { code: "off" | "useless" | "unproven" | "overload" | "on"; rate: number; upper: number; reviews: number; hours: number; more: number; kill: number };
+/** Links to open once the rule is on. A slow merchant needs longer than a week to make them. */
+export const STOP_SAMPLE = 200;
+export type Advice = { code: "off" | "useless" | "unproven" | "overload" | "on"; rate: number; upper: number; reviews: number; hours: number; more: number; kill: number; day: number };
 
 export function advise(m: Measured, t: Team): Advice {
   const limit = t.limit / 100, rate = m.alone ? m.wrong / m.alone : 0, upper = upperBound(m.wrong, m.alone);
   const reviews = t.perDay * (1 - m.alone / m.total), hours = (reviews * t.minutes) / 60;
+  const day = Math.max(7, Math.ceil(STOP_SAMPLE / Math.max(1e-6, t.perDay - reviews)));
   let n = m.alone;
   if (upper > limit) {
     let enough = Math.max(1, n);
@@ -91,7 +93,7 @@ export function advise(m: Measured, t: Team): Advice {
     n = enough;
   }
   const code = !m.alone ? "useless" : rate > limit ? "off" : upper > limit ? "unproven" : hours > t.hours ? "overload" : "on";
-  return { code, rate, upper, reviews, hours, more: n - m.alone, kill: killAt(AUDIT_DAY_7, limit) };
+  return { code, rate, upper, reviews, hours, more: n - m.alone, kill: killAt(STOP_SAMPLE, limit), day };
 }
 
 /** What one check does, given the others: wrong links only it stops, and listings only it sends to a person. */

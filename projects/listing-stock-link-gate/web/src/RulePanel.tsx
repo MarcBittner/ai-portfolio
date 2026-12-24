@@ -1,15 +1,15 @@
 import { useMemo, useState } from "react";
 import { CHECKS, type CheckName, type Listing } from "./checks";
-import { advise, AUDIT_DAY_7, measure, worth, wrongLinks, type Advice, type Measured, type Rule, type Team } from "./rule";
+import { advise, measure, worth, wrongLinks, STOP_SAMPLE, type Advice, type Measured, type Rule, type Team } from "./rule";
 import { makeAudit, SKUS } from "./sample";
-import { pct, says, spec } from "./spec";
+import { pct, says, spec, VERDICT } from "./spec";
 
 const AUDIT = makeAudit();
 const TONE = { off: "stop", useless: "stop", unproven: "hold", overload: "hold", on: "go" };
 
 type Worth = Record<string, { stops: number; sends: number }>;
 
-function words(m: Measured, a: Advice, t: Team, rule: Rule, each: Worth): { title: string; reason: string; next: string } {
+function words(m: Measured, a: Advice, t: Team, rule: Rule, each: Worth): { reason: string; next: string } {
   const load = `It leaves ${Math.round(a.reviews)} of ${t.perDay} listings a day to people. That is ${a.hours.toFixed(1)} hours, and you have ${t.hours}.`;
   const sure = `${m.wrong} of the ${m.alone} links it makes itself are wrong (${pct(a.rate)})`;
   /* Best means most wrong links stopped for each listing it sends to a person. */
@@ -18,13 +18,13 @@ function words(m: Measured, a: Advice, t: Team, rule: Rule, each: Worth): { titl
   const idle = CHECKS.filter((c) => rule.on.includes(c.name) && !each[c.name].stops && each[c.name].sends).sort((x, y) => each[y.name].sends - each[x.name].sends)[0];
   const add = best && each[best.name].stops ? `Add ${best.label}. It stops ${each[best.name].stops} more wrong links for ${each[best.name].sends} more reviews.` : "";
   switch (a.code) {
-    case "useless": return { title: "This rule links nothing", reason: load, next: "Take a check out, or let missing data pass." };
-    case "off": return { title: "Keep this rule switched off", reason: `${sure}. Your limit is ${t.limit}%.`, next: add || "No other check here stops them. Leave these listings to people." };
-    case "unproven": return { title: "Not proven yet", reason: `${sure}. That is within ${t.limit}%, but from a sample this size the true rate can be as high as ${pct(a.upper)}.`,
+    case "useless": return { reason: load, next: "Take a check out, or let missing data pass." };
+    case "off": return { reason: `${sure}. Your limit is ${t.limit}%.`, next: add || "No other check here stops them. Leave these listings to people." };
+    case "unproven": return { reason: `${sure}. That is within ${t.limit}%, but from a sample this size the true rate can be as high as ${pct(a.upper)}.`,
       next: `${add} ${add ? "Or open" : "Open"} ${a.more} more links by hand and find no mistake.`.trim() };
-    case "overload": return { title: "Safe, but too much work for people", reason: `${sure}. ${load}`, next: idle ? `Take out ${idle.label}. It stops no wrong link that the others miss.` : "Plan more review hours, or accept fewer listings a day." };
-    case "on": return { title: "Switch this rule on", reason: `${sure}. The true rate is at most ${pct(a.upper)}, 95% sure. ${load}`,
-      next: `On day 7, open ${AUDIT_DAY_7} links it made. Switch it off at ${a.kill} or more wrong.` };
+    case "overload": return { reason: `${sure}. ${load}`, next: idle ? `Take out ${idle.label}. It stops no wrong link that the others miss.` : "Plan more review hours, or accept fewer listings a day." };
+    case "on": return { reason: `${sure}. On listings like these the true rate is at most ${pct(a.upper)}, with 95% confidence. ${load}`,
+      next: `On day ${a.day}, open ${STOP_SAMPLE} links it made. Switch it off at ${a.kill} or more wrong.` };
   }
 }
 
@@ -61,7 +61,10 @@ export function RulePanel({ rule, team, cases, onRule, onTeam }: Props) {
   };
 
   return <section className="panel rule" aria-labelledby="h-rule">
-    <div>
+    <div className={`verdict ${TONE[a.code]}`} aria-live="polite">
+      <h3>{VERDICT[a.code]}</h3><p>{text.reason}</p><p>Next: {text.next}</p>
+    </div>
+    <div className="choose">
       <h2 id="h-rule">The rule</h2>
       <p>Link a listing without a person when its barcode is in the catalog and these agree:</p>
       <ul className="checks">
@@ -85,10 +88,7 @@ export function RulePanel({ rule, team, cases, onRule, onTeam }: Props) {
         <NumberField label="Review hours a day" value={team.hours} min={0} max={1000} onChange={(hours) => onTeam({ ...team, hours })} />
       </div>
     </div>
-    <div aria-live="polite">
-      <div className={`verdict ${TONE[a.code]}`}>
-        <h3>{text.title}</h3><p>{text.reason}</p><p>Next: {text.next}</p>
-      </div>
+    <div>
       <dl className="figures">
         <div><dt>Linked by the rule</dt><dd>{m.alone}<small> of {m.total}</small></dd></div>
         <div><dt>Wrong links</dt><dd className={m.wrong ? "bad" : ""}>{m.wrong}</dd></div>
@@ -100,7 +100,7 @@ export function RulePanel({ rule, team, cases, onRule, onTeam }: Props) {
           <b>{w.listing.title}</b><span>Links {says(w.recipe, SKUS)}. The parcel holds {says(w.listing.truth!, SKUS)}. {w.units} units off.</span>
         </li>)}</ul>
       </>}
-      <p className="muted">Measured on {m.total} invented listings whose parcels were opened and counted.</p>
+      <p className="muted">Measured on {m.total} invented listings whose true content is known.</p>
       <button className="quiet" onClick={copy}>{copied ? "Copied" : "Copy build spec"}</button>
       {note && <label className="note">Copying is blocked in this browser. Select the spec here:<textarea readOnly rows={8} value={note} onFocus={(e) => e.target.select()} /></label>}
     </div>

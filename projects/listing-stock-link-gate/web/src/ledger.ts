@@ -1,4 +1,5 @@
 import type { Listing, Recipe, Sku } from "./checks";
+import { says } from "./spec";
 
 /** The log is only added to. A change of mind is a new entry that takes the old one back. */
 export type Entry = { listing: string; title: string; recipe: Recipe; delta: Record<string, number>; note: string; kind: "link" | "undo" };
@@ -32,6 +33,20 @@ export function undo(log: Entry[], listing: string): Entry[] {
   if (!now) return log;
   const back = Object.fromEntries(Object.entries(now.delta).map(([id, n]) => [id, -n]));
   return [...log, { ...now, delta: back, note: "", kind: "undo" }];
+}
+
+/** What a link does to the count, in a sentence. The count follows the link a person made, or else the live one. */
+export function onStock(log: Entry[], l: Listing, recipe: Recipe, skus: Sku[]): string {
+  const now = current(log, l.id), base = now?.recipe ?? l.linked;
+  const name = (id: string) => skus.find((s) => s.id === id)!.name;
+  if (now && sameRecipe(now.recipe, recipe)) {
+    const moved = Object.entries(now.delta).map(([id, n]) => `${Math.abs(n)} ${n > 0 ? "taken off" : "put back on"} the count of ${name(id)}.`);
+    return `Linked as ${says(recipe, skus)}. ${moved.join(" ") || "The count needed no correction."}`;
+  }
+  if (!l.sold) return "Not sold yet, so no correction is needed.";
+  if (!base) return `Not linked while ${l.sold} were sold, so none of them left the count.`;
+  const off = Object.entries(shortfall({ ...l, linked: base }, recipe)).map(([id, n]) => `the count of ${name(id)} is ${Math.abs(n)} too ${n > 0 ? "high" : "low"}`);
+  return `${now ? "Linked" : "Live"} as ${says(base, skus)} for ${l.sold} sales. ${off.length ? `If this link is right, ${off.join(" and ")}.` : "This link would not change the count."}`;
 }
 
 export function stock(skus: Sku[], log: Entry[]): Record<string, number> {
@@ -70,18 +85,18 @@ export function parsePaste(text: string): { rows: Listing[]; errors: string[] } 
   let seen = 0;
   for (let i = first + 1; i < lines.length; i++) {
     if (!lines[i].trim()) continue;
-    if (++seen > MAX_ROWS) { errors.push(`Only the first ${MAX_ROWS} lines were read.`); break; }
+    if (++seen > MAX_ROWS) { errors.push(`Paste at most ${MAX_ROWS} listings at a time.`); break; }
     const c = cells(lines[i], sep), get = (name: string) => c[head.indexOf(name)] ?? "";
     const at = `Line ${i + 1}`, numbers: Record<string, number | null> = {};
-    let bad = get("title") ? "" : `${at}: the title is empty.`;
+    let bad = !get("title") ? `${at}: the title is empty.` : get("title").length > 160 ? `${at}: the title is longer than 160 characters.` : "";
     for (const name of ["grams", "price", "sold"]) {
       const raw = get(name).replace(/^\$/, ""), n = raw === "" ? null : Number(raw);
       if (n !== null && !Number.isFinite(n)) bad ||= `${at}: ${name} must be a number, not "${raw.slice(0, 30)}".`;
-      else if (n !== null && (n < 0 || n > 1e7 || (name === "sold" && !Number.isInteger(n)))) bad ||= `${at}: ${name} must be a ${name === "sold" ? "whole " : ""}number of 0 or more.`;
+      else if (n !== null && (n < 0 || n >= 1e7 || (name === "sold" && !Number.isInteger(n)))) bad ||= `${at}: ${name} must be ${name === "sold" ? "a whole number " : ""}from 0 to 9,999,999.`;
       numbers[name] = n || (name === "sold" ? 0 : null);
     }
     if (bad) { errors.push(bad); continue; }
-    rows.push({ id: `P${i}`, channel: "Pasted", title: get("title").slice(0, 160), barcode: get("barcode").slice(0, 40), grams: numbers.grams, price: numbers.price, sold: numbers.sold ?? 0 });
+    rows.push({ id: `P${i}`, channel: "Pasted", title: get("title"), barcode: get("barcode").slice(0, 40), grams: numbers.grams, price: numbers.price, sold: numbers.sold ?? 0 });
   }
   return { rows, errors };
 }

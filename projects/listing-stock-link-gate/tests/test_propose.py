@@ -97,3 +97,21 @@ def test_a_bad_request_is_422_with_a_sentence(client, body):
 
 def test_health(client):
     assert client.get("/health").status_code == 200
+
+
+def test_a_huge_request_is_refused_before_it_is_read(client):
+    r = client.post("/api/propose", content=b"a" * 70_000)
+    assert r.status_code == 413
+    assert "too large" in r.json()["error"]
+    assert client.post("/api/propose", content=iter([b"{}"])).status_code == 411
+
+
+def test_broken_json_gets_a_sentence_without_a_position(client):
+    r = client.post("/api/propose", content=b"{x", headers={"Content-Type": "application/json"})
+    assert r.json()["error"] == "The request is not complete: check body."
+
+
+def test_an_unknown_address_leads_back_to_the_page(client):
+    r = client.get("/nope")
+    assert r.status_code == 404
+    assert '<a href="/">' in r.text

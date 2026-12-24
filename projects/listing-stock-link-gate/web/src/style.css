@@ -4,11 +4,12 @@ body { margin:0; background:var(--bg); color:var(--ink); font:16px/1.5 system-ui
 header, main, footer { max-width:1240px; margin:0 auto; padding:0 20px; }
 header { padding-top:26px; position:relative; }
 .for { margin:0; color:var(--blue); font-weight:600; font-size:14px; }
-h1 { margin:4px 0 8px; font-size:32px; line-height:1.15; letter-spacing:-.02em; padding-right:190px; }
+h1 { margin:4px 0 8px; font-size:32px; line-height:1.15; letter-spacing:-.02em; }
 .lead { max-width:92ch; margin:0 0 18px; color:var(--soft); }
-header .quiet { position:absolute; right:20px; top:30px; }
+footer .quiet { display:block; margin-top:12px; }
 .panel { background:#fff; border:1px solid var(--line); border-radius:6px; padding:18px 20px; margin-bottom:16px; }
-.rule { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1.1fr); gap:28px; }
+.rule { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1.1fr); grid-template-rows:auto 1fr; column-gap:28px; }
+.choose { grid-column:1; grid-row:1 / 3; } .rule > .verdict { grid-column:2; align-self:start; }
 h2 { font-size:18px; margin:0 0 6px; } h3 { font-size:19px; margin:18px 0 4px; } h4 { font-size:15px; margin:18px 0 6px; }
 p { margin:0 0 10px; }
 button, select, input, textarea { font:inherit; color:inherit; max-width:100%; }
@@ -59,6 +60,7 @@ table { border-collapse:collapse; width:100%; font-size:15px; font-variant-numer
 th, td { text-align:left; padding:7px 14px 7px 0; border-bottom:1px solid var(--line); vertical-align:top; } th { color:var(--soft); font-weight:500; font-size:14px; }
 footer { color:var(--soft); font-size:14px; padding-bottom:36px; }
 @media (max-width:860px) {
-  header { padding:18px 14px 0; } main { padding:0 10px; } h1 { font-size:26px; padding-right:0; } header .quiet { position:static; margin-bottom:14px; }
-  .panel { padding:15px 13px; } .rule, .desk { grid-template-columns:minmax(0,1fr); } .list { max-height:420px; }
+  header { padding:18px 14px 0; } main { padding:0 10px; } h1 { font-size:26px; }
+  .panel { padding:15px 13px; } .rule, .desk { grid-template-columns:minmax(0,1fr); }
+  .rule { grid-template-rows:none; } .choose, .rule > .verdict { grid-column:1; grid-row:auto; } .rule > .verdict { margin-bottom:18px; } .list { max-height:420px; }
 }

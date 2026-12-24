@@ -51,6 +51,11 @@ describe("the advice", () => {
     [{ ...m, alone: 0 }, team, "useless"],
   ])("%#", (measured, t, code) => expect(advise(measured, t).code).toBe(code));
   it("a quarter of 300 listings at 3 minutes is 3.75 hours", () => expect(advise(m, team).hours).toBeCloseTo(3.75));
+  it("asks for the 200 links on the day the rule has made them, not before", () => {
+    expect(advise(m, team).day).toBe(7);
+    /* 10 listings a day, 600 of 800 linked: 7.5 links a day, so 200 links take 26.7 days */
+    expect(advise(m, { ...team, perDay: 10 }).day).toBe(27);
+  });
   it("says how many more clean checks would prove it: 299 for 1%", () =>
     expect(advise({ ...m, alone: 200 }, team).more).toBe(99));
 });

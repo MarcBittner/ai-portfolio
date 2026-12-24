@@ -6,7 +6,7 @@ from pathlib import Path
 import httpx
 from fastapi import FastAPI, Request
 from fastapi.exceptions import RequestValidationError
-from fastapi.responses import FileResponse, JSONResponse
+from fastapi.responses import FileResponse, HTMLResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
@@ -14,6 +14,7 @@ from .propose import NoProposal, ask
 
 DIST = Path(os.environ.get("WEB_DIST") or Path(__file__).parents[2] / "web" / "dist")
 CALLS_PER_HOUR = 120
+MAX_BODY = 64_000  # bytes; forty items and a title take under 6,000
 
 
 @asynccontextmanager
@@ -38,9 +39,28 @@ class Ask(BaseModel):
     skus: list[Item] = Field(min_length=1, max_length=40)
 
 
+@app.middleware("http")
+async def limit_body(request: Request, call_next):
+    """Refuse a large body before it is read into memory."""
+    if request.method == "POST":
+        size = request.headers.get("content-length", "")
+        if not size.isdigit():
+            return JSONResponse({"error": "The request does not say how long it is."}, 411)
+        if int(size) > MAX_BODY:
+            return JSONResponse({"error": "The request is too large."}, 413)
+    return await call_next(request)
+
+
 @app.exception_handler(RequestValidationError)
 def bad_request(_: Request, e: RequestValidationError):
-    return JSONResponse({"error": f"The request is not complete: check {e.errors()[0]['loc'][-1]}."}, 422)
+    field = [x for x in e.errors()[0]["loc"] if isinstance(x, str)][-1]
+    return JSONResponse({"error": f"The request is not complete: check {field}."}, 422)
+
+
+@app.exception_handler(404)
+def not_found(_: Request, e: Exception):
+    return HTMLResponse('<!doctype html><title>Page not found</title><p>There is no page at this address. '
+                        '<a href="/">Open the listing stock link gate</a></p>', 404)
 
 
 @app.get("/health")

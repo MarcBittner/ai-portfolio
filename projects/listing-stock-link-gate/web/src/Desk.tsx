@@ -1,6 +1,6 @@
 import { useMemo, useRef, useState } from "react";
 import { check, fromBarcode, fromTitle, units, type Listing, type Recipe } from "./checks";
-import { current, link, parsePaste, sameRecipe, sellable, shortfall, stock, undo, type Entry } from "./ledger";
+import { current, link, onStock, parsePaste, sameRecipe, sellable, stock, undo, type Entry } from "./ledger";
 import { decide, type Rule } from "./rule";
 import { SKUS } from "./sample";
 import { LABEL, says } from "./spec";
@@ -25,13 +25,13 @@ export function Desk({ rule, listings, log, onLog, onPaste }: Props) {
     const now = current(log, l.id);
     if (now) return { tone: "go", text: "Linked by a person" };
     const d = decide(l, SKUS, rule);
-    return d.alone ? { tone: "", text: "Linked by the rule" } : { tone: "hold", text: `Person: ${d.because.map((b) => LABEL[b]).join(", ")}` };
+    return d.alone ? { tone: "", text: "The rule would link it" } : { tone: "hold", text: `Person: ${d.because.map((b) => LABEL[b]).join(", ")}` };
   };
   const waiting = listings.filter((l) => state(l).tone === "hold").length;
 
   return <section className="panel" aria-labelledby="h-desk">
     <h2 id="h-desk">New listings under this rule</h2>
-    <p>{waiting} of {listings.length} need a person. Open one to see what it would take from the shelf.</p>
+    <p>Where the barcode is known, these are already live on the barcode alone. With the rule above, {waiting} of {listings.length} would need a person. Open one to see what a sale takes from the shelf.</p>
     <div className="desk">
       <div>
         <ul className="list">{listings.map((l) => {
@@ -61,6 +61,7 @@ function Detail({ listing: l, log, onHand, onLog }: { listing: Listing; log: Ent
   const now = current(log, l.id), barcode = fromBarcode(l, SKUS), title = fromTitle(l, SKUS);
   const [rows, setRows] = useState<Row[]>(() => toRows(now?.recipe ?? barcode ?? title ?? {}));
   const [from, setFrom] = useState(now ? "The current link." : barcode ? "Read from the barcode." : title ? "Read from the title by rules." : "Nothing could be read. Add the items by hand.");
+  const edits = useRef(0);
   const [asking, setAsking] = useState(false), [note, setNote] = useState("");
 
   const bad = rows.some((r) => !/^\d{1,3}$/.test(r.units) || Number(r.units) < 1) || new Set(rows.map((r) => r.sku)).size !== rows.length;
@@ -68,20 +69,27 @@ function Detail({ listing: l, log, onHand, onLog }: { listing: Listing; log: Ent
   const ready = units(recipe) > 0;
   const checks = ready ? check(l, recipe, SKUS) : [], against = checks.filter((c) => c.state === "against");
   const done = Boolean(now && ready && sameRecipe(now.recipe, recipe));
-  const before = now?.recipe ?? l.linked, live = l.linked ? shortfall(l, recipe) : {};
+  const before = now?.recipe ?? l.linked;
   const after = ready ? stock(SKUS, link(log, l, recipe, "")) : onHand;
   const touched = [...new Set([...Object.keys(recipe), ...Object.keys(before ?? {})])];
 
-  const take = (r: Recipe, text: string) => { setRows(toRows(r)); setFrom(text); };
-  const change = (i: number, part: Partial<Row>) => { setRows(rows.map((r, j) => (i === j ? { ...r, ...part } : r))); setFrom("Changed by hand."); };
+  const put = (next: Row[], text: string) => { edits.current++; setRows(next); setFrom(text); };
+  const take = (r: Recipe, text: string) => put(toRows(r), text);
+  const change = (i: number, part: Partial<Row>) => put(rows.map((r, j) => (i === j ? { ...r, ...part } : r)), "Changed by hand.");
 
   const ask = async () => {
+    const asked = edits.current;
     setAsking(true);
     let reason = "The server did not answer.";
     try {
       const res = await fetch("/api/propose", { method: "POST", headers: { "Content-Type": "application/json" }, signal: AbortSignal.timeout(25000),
         body: JSON.stringify({ title: l.title, grams: l.grams, skus: SKUS.map(({ id, name, grams }) => ({ id, name, grams })) }) });
       const got = await res.json();
+      if (edits.current !== asked) {
+        setFrom("You changed the link while the AI was asked, so your link stays.");
+        setAsking(false);
+        return;
+      }
       if (got.link) {
         take(got.link, `Proposed by ${got.source}. The checks below are code.`);
         setAsking(false);
@@ -89,7 +97,8 @@ function Detail({ listing: l, log, onHand, onLog }: { listing: Listing; log: Ent
       }
       reason = got.reason ?? got.error ?? reason;
     } catch { /* the rules below take over */ }
-    if (title) take(title, `${reason} Read from the title and weight by rules instead.`);
+    if (edits.current !== asked) setFrom(`${reason} Your link stays.`);
+    else if (title) take(title, `${reason} Read from the title and weight by rules instead.`);
     else setFrom(`${reason} The rules cannot read this title either. Add the items by hand.`);
     setAsking(false);
   };
@@ -108,9 +117,9 @@ function Detail({ listing: l, log, onHand, onLog }: { listing: Listing; log: Ent
     {rows.map((r, i) => <div className="line" key={i}>
       <input aria-label="Units" inputMode="numeric" value={r.units} onChange={(e) => change(i, { units: e.target.value.trim() })} />
       <select aria-label="Item" value={r.sku} onChange={(e) => change(i, { sku: e.target.value })}>{SKUS.map((s) => <option key={s.id} value={s.id}>{s.name}</option>)}</select>
-      <button className="quiet" onClick={() => { setRows(rows.filter((_, j) => j !== i)); setFrom("Changed by hand."); }}>Remove</button>
+      <button className="quiet" onClick={() => put(rows.filter((_, j) => j !== i), "Changed by hand.")}>Remove</button>
     </div>)}
-    {rows.length < 6 && <button className="quiet" onClick={() => { setRows([...rows, { sku: SKUS.find((s) => !rows.some((r) => r.sku === s.id))!.id, units: "1" }]); setFrom("Changed by hand."); }}>Add item</button>}
+    {rows.length < 6 && <button className="quiet" onClick={() => put([...rows, { sku: SKUS.find((s) => !rows.some((r) => r.sku === s.id))!.id, units: "1" }], "Changed by hand.")}>Add item</button>}
     {bad && <p className="error" role="alert">Give each item once, with 1 to 999 units.</p>}
 
     {ready && <>
@@ -118,9 +127,7 @@ function Detail({ listing: l, log, onHand, onLog }: { listing: Listing; log: Ent
       <ul className="says">{checks.map((c) => <li key={c.name} className={c.state}><b>{STATES[c.state]}</b><span><b>{TITLES[c.name]}.</b> {c.says}</span></li>)}</ul>
 
       <h4>What it does to stock</h4>
-      <p>{l.linked && l.sold > 0
-        ? `Live as ${says(l.linked, SKUS)} for ${l.sold} sales. ${Object.keys(live).length === 0 ? "The count is right for this link." : `If this link is right, ${Object.entries(live).map(([id, n]) => `the count of ${NAMES[id]} is ${Math.abs(n)} too ${n > 0 ? "high" : "low"}`).join(" and ")}.`}`
-        : l.sold > 0 ? `Not linked while ${l.sold} were sold, so none of them left the count.` : "Not sold yet, so no correction is needed."}</p>
+      <p role="status">{onStock(log, l, recipe, SKUS)}</p>
       <div className="scroll"><table>
         <thead><tr><th>Item</th><th>Count now</th><th>With this link</th></tr></thead>
         <tbody>{touched.map((id) => <tr key={id}><td>{NAMES[id]}</td><td>{onHand[id].toLocaleString("en-US")}</td><td className={after[id] < 0 ? "bad" : ""}>{after[id].toLocaleString("en-US")}{after[id] < 0 && ", count the shelf first"}</td></tr>)}
@@ -130,14 +137,14 @@ function Detail({ listing: l, log, onHand, onLog }: { listing: Listing; log: Ent
         <input value={note} maxLength={120} onChange={(e) => setNote(e.target.value)} /></label>}
     </>}
     <div className="buttons">
-      <button className="main" disabled={!ready || done || (against.length > 0 && !note.trim())} onClick={() => onLog((old) => link(old, l, recipe, note.trim()))}>{done ? "Linked" : "Link and correct stock"}</button>
-      {now && <button onClick={() => onLog((old) => undo(old, l.id))}>Undo link</button>}
+      <button className="main" disabled={!ready || done || (against.length > 0 && !note.trim())} onClick={() => { edits.current++; onLog((old) => link(old, l, recipe, against.length ? note.trim() : "")); }}>Link and correct stock</button>
+      {now && <button onClick={() => { edits.current++; onLog((old) => undo(old, l.id)); setFrom("Link taken back. The count is as it was before."); }}>Undo link</button>}
     </div>
   </div>;
 }
 
 function Paste({ onPaste }: { onPaste: (rows: Listing[]) => void }) {
-  const [text, setText] = useState(""), [errors, setErrors] = useState<string[]>([]), [added, setAdded] = useState(0);
+  const [text, setText] = useState(""), [errors, setErrors] = useState<string[]>([]), [added, setAdded] = useState(0), [tried, setTried] = useState(false);
   return <details>
     <summary>Paste your own listings</summary>
     <p>Comma or tab separated. The first line names the columns: title, barcode, grams, price, sold. Only title is required.</p>
@@ -146,11 +153,14 @@ function Paste({ onPaste }: { onPaste: (rows: Listing[]) => void }) {
     <button onClick={() => {
       const { rows, errors } = parsePaste(text);
       setErrors(errors);
-      setAdded(rows.length);
-      if (rows.length) { onPaste(rows); setText(""); }
+      setTried(true);
+      setAdded(errors.length ? 0 : rows.length);
+      if (!errors.length && rows.length) { onPaste(rows); setText(""); }
     }}>Add listings</button>
     {added > 0 && <p role="status">{added} added at the top of the list.</p>}
+    {!errors.length && added === 0 && tried && <p className="error" role="alert">There is no listing under the first line.</p>}
+    {errors.length > 0 && <p role="status">Nothing was added yet. Correct this and press Add listings again:</p>}
     {errors.slice(0, 5).map((e) => <p className="error" role="alert" key={e}>{e}</p>)}
-    {errors.length > 5 && <p className="error">And {errors.length - 5} more lines with mistakes.</p>}
+    {errors.length > 5 && <p className="error">And {errors.length - 5} more {errors.length === 6 ? "line" : "lines"} with mistakes.</p>}
   </details>;
 }
