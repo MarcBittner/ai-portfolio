@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Diskless Commit Race Lab: find the order of events that breaks a Kafka log on object storage</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' rx='4' fill='%23243b6b'/%3E%3Cpath d='M3 5h6l4 6M3 11h4' stroke='white' stroke-width='2' fill='none'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="/app.css">
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <div class="titles">
+      <h1>Which order of events breaks the log?</h1>
+      <p>For engineers who build a Kafka log on object storage. Its engines keep no state, so two can race for the same offsets, and a cleaner can delete an upload that is still needed. This tool searches for the shortest order of events that loses a batch, stores it twice or breaks its order. Press the blue button to close one race after another.</p>
+    </div>
+    <button id="reset" class="quiet">Reset sample data</button>
+  </div>
+</header>
+<main class="wrap">
+  <nav id="tabs" aria-label="Screens"></nav>
+  <div id="problem" role="alert" hidden></div>
+  <div id="view"><p class="soft">Trying orders of events…</p></div>
+</main>
+<footer class="wrap">All traffic is invented. The object storage is a simulation with delays and lost answers. Your settings stay in this browser, and pasted bytes are not saved.</footer>
+<script type="module" src="/app.js"></script>
+</body>
+</html>
