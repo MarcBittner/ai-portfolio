@@ -18,7 +18,7 @@ All brands, ads, rules and past decisions are invented.
 
 ## Try it
 
-1. Press **Wellness drink: product page**. Three lines are flagged, and each shows a rule, a policy section and the closest earlier decision.
+1. Press **Wellness drink: product page**. Three lines are flagged, each with its rule and policy section. An earlier decision shows where one is close enough.
 2. On the flag for "Guaranteed delivery in two days.", press **Dismiss**. The release gate below now counts 1 case from your decisions.
 3. Press **Drop 'prevents' from the disease rule to cut false alarms**. The change is blocked, because the rule would now miss an ad about preventing colds.
 4. Press **Exempt shipping promises from the no-promises rule (from reviewer dismissals)**. It says Ship: the shipping line is no longer flagged.
@@ -29,14 +29,14 @@ All brands, ads, rules and past decisions are invented.
 | Part | What it does |
 |---|---|
 | Review an ad | Three sample ads, or your own text for one of three industries |
-| Flags and their trace | Which agents ran, then each flag with rule, version, source, matching pattern and earlier decision |
+| Flags and their trace | Which agents ran, then each flag with rule, version, source, the patterns of the rule and any close earlier decision |
 | Release gate | Scores a proposed rule change against labelled ads and your decisions |
 | Translate a written rule into logic | Turns a written rule into a pattern and tests it on two example ads |
 
 ## How the AI is kept honest
 
 - **The review itself uses no model.** Text patterns and a keyword router decide the flags. The limit: wording the patterns do not list gets through. "Approval is assured" is not flagged.
-- **A change that makes one rule worse is blocked.** The gate compares precision and recall rule by rule, so a gain on one rule does not hide a loss on another. The limit: it only knows the labelled ads and your decisions, and it reports a result without changing any rule.
+- **A drop in one rule's score blocks the change.** The gate compares precision and recall rule by rule, so a gain on one rule does not hide a lower score on another. The limit: it scores whole ads, so a lost flag goes unseen if the same rule still fires elsewhere in that ad. It reports a result and changes no rule.
 - **Words the model adds are dropped.** A term it returns is kept only if that text appears in the rule you typed. The limit: the match is on raw text, so a short term can match inside a longer word, and a wrong word taken from the rule stays.
 - **A translated rule is tested before it is accepted.** It has to flag one example ad and pass the other. The limit: two examples are a small test, and accepting a rule does not add it to the review.
 

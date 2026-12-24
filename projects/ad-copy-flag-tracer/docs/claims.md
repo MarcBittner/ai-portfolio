@@ -2,7 +2,7 @@
 
 - "The review itself uses no model." | src/adtrace/rules.py:101 | read rules.py, reviews.py and api.py: no model call on the review path
 - ""Approval is assured" is not flagged." | src/adtrace/rules.py:21 | local app, POST /api/reviews "Approval is assured for all applicants." gave no flags
-- "A change that makes one rule worse is blocked." | src/adtrace/evaluate.py:70 | live page, pressed the drop-prevents change: Blocked by CPG-HEALTH
+- "A drop in one rule's score blocks the change." | src/adtrace/evaluate.py:70 | live page, pressed the drop-prevents change: Blocked by CPG-HEALTH
 - "Words the model adds are dropped." | src/adtrace/llm.py:63 | llm.translate with a stubbed reply containing "zzz": listed under dropped
 - "A translated rule is tested before it is accepted." | src/adtrace/llm.py:80 | live page, both readers: two tests, then Accepted
 - "eight of them, run by four agents" | src/adtrace/rules.py:17 | counted RULES and AGENTS

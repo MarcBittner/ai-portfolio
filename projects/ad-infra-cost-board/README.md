@@ -32,7 +32,7 @@ The sample is shared by all visitors, so press **Reset sample data** first.
 | Screen | What it does |
 |---|---|
 | Cost visibility | Spend by team and by service, cost per million ad decisions, and untagged resources |
-| Savings tracker | Six findings, each moved from found to verified against a target |
+| Savings tracker | Six findings, each worked from found toward verified against a target |
 | Standards | Checks two saved Terraform plans and models a compute commitment |
 | Vendor reviews | Commitment used, availability, incidents and roadmap asks for four vendors |
 | Executive summary | Facts and recommendations built from the current numbers |
@@ -40,9 +40,9 @@ The sample is shared by all visitors, so press **Reset sample data** first.
 ## Why it is built this way
 
 - **A saving counts only when the meter confirms it.** It has to reach 75% of the estimate. The limit: the meter readings here are sample values written into the code, not a real bill.
-- **The module and the checker read one standards file.** The Terraform module refuses an unapproved instance family and a small production group, and the checker tests a finished plan, which also catches hand-written changes. The limit: the checker looks only at launch templates and autoscaling groups, so a plan with neither passes with no checks.
-- **The recommended commitment stays inside the coverage band.** It is the largest saving with 70 to 85% of usage covered, since covering the peaks means paying for idle hours at night. The limit: it rests on one modelled month and one flat discount of 28%.
-- **The numbers come from code, not a model.** Totals, stages and summary sentences are computed from the records, so a figure can be traced. The limit: the records are fixed, and the month names in the summary are written into the sentences.
+- **The module and the checker read one standards file.** The Terraform module refuses an unapproved instance family and a small production group, and the checker tests a finished plan, which also catches hand-written changes. The limit: the checker looks only at launch templates and autoscaling groups, so a plan with neither passes with no checks. Capacity and zones are checked only where the environment tag reads exactly prod.
+- **The recommended commitment stays inside the coverage band.** It is the largest saving with 70 to 85% of usage covered, since covering the peaks means paying for idle hours when traffic is low. The limit: it rests on one modelled month and one flat discount of 28%.
+- **The numbers come from code, not a model.** Totals, stages and summary sentences are computed from the records, so a figure can be traced. The limit: the dollar records are invented and fixed, and the month names in the summary are written into the sentences.
 
 ![The hand-written plan failing its standards checks](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/ad-infra-cost-board/docs/after.webp)
 
