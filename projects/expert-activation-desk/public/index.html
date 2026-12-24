@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Expert activation desk</title>
+<style>
+:root{--line:#dde3ec;--dim:#5d6a7e;--acc:#2f4bd6;--bad:#a8261b;--warn:#8a5b00;--ok:#17704a}
+*{box-sizing:border-box}
+body{margin:0;background:#f5f7fb;color:#172033;font:15px/1.45 system-ui,sans-serif}
+header{background:#111a33;color:#fff;padding:14px 20px}header b{font-size:18px}header span{display:block;color:#c3cbe0;font-size:13.5px}
+main{max-width:1160px;margin:0 auto;padding:14px 16px 50px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}main>.card.row{margin-bottom:10px}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:10px;margin:10px 0}
+.card{background:#fff;border:1px solid var(--line);border-radius:10px;padding:12px 14px;min-width:0}
+.bar{height:8px;border-radius:9px;background:#e8ecf4;overflow:hidden;display:flex;margin:8px 0 4px}.bar i{background:var(--ok)}
+.scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse;min-width:720px}th,td{text-align:left;padding:8px;border-bottom:1px solid var(--line);font-size:14px;vertical-align:top}th{font-size:12px;color:var(--dim)}
+tr.sel{background:#eef1ff}
+.pill{display:inline-block;padding:0 8px;border-radius:99px;font-size:12px;border:1px solid var(--line);white-space:nowrap}
+.failed{background:#fdeceb;color:var(--bad)}.review,.waiting{background:#fdf2dc;color:var(--warn)}.active{background:#e3f5ec;color:var(--ok)}
+button{border:1px solid var(--acc);background:var(--acc);color:#fff;border-radius:7px;padding:5px 11px;cursor:pointer;font:inherit}
+button.alt{background:#fff;color:var(--acc)}button:disabled{opacity:.5}
+input,textarea{font:inherit;padding:6px 8px;border:1px solid var(--line);border-radius:7px;width:100%;max-width:420px}
+label{display:block;font-size:13px;color:var(--dim);margin:8px 0 3px}
+.msg{padding:9px 12px;border-radius:8px;margin:10px 0}.msg.err{background:#fdeceb;color:var(--bad)}.msg.ok{background:#e3f5ec;color:var(--ok)}
+.dim{color:var(--dim);font-size:13px}ul{padding-left:18px;margin:6px 0}li{margin:3px 0;overflow-wrap:anywhere}
+h2{font-size:16px;margin:16px 0 6px}
+</style>
+</head>
+<body>
+<header><b>Expert activation desk</b><span>Who is stuck between the AI interview and paid project work, why, and the safe next action. All people and data are invented.</span></header>
+<main id="root">Loading…</main>
+<script src="/app.js"></script>
+</body>
+</html>
