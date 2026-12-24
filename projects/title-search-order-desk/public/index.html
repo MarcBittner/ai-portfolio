@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Title search order desk</title>
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <header>
+    <h1>Title search order desk</h1>
+    <p>Every title order waits on county, tax and court systems that are slow, repeat themselves or send bad data. Each order here is a Temporal workflow that sees it through to a commitment before closing. All properties and people are invented.</p>
+  </header>
+  <main>
+    <section class="panel">
+      <div class="row">
+        <label for="scenario">What goes wrong</label>
+        <select id="scenario"></select>
+        <button id="open">Open title order</button>
+        <button id="reset" class="quiet">Reset desk</button>
+      </div>
+      <p id="message" role="status"></p>
+      <div class="scroll"><table>
+        <thead><tr><th>File</th><th>Property</th><th>County</th><th>Closing</th><th>Commitment due (ET)</th><th>Status</th></tr></thead>
+        <tbody id="orders"><tr><td colspan="6">No orders yet. Press Open title order.</td></tr></tbody>
+      </table></div>
+    </section>
+
+    <section class="panel" id="detail" hidden>
+      <h2 id="title"></h2>
+      <p id="parties" class="dim"></p>
+      <div id="action"></div>
+      <ul id="exceptions"></ul>
+      <div class="cols">
+        <div><h3>Order log</h3><ol id="events" class="list"></ol></div>
+        <div><h3>Temporal history</h3><ol id="history" class="list mono"></ol></div>
+      </div>
+      <h3>Vendor records</h3>
+      <div id="vendors" class="cols three"></div>
+      <div class="cols">
+        <div>
+          <h3>Callback correlation table</h3>
+          <div class="scroll"><table><thead><tr><th>Ticket</th><th>Status</th><th>Repeats ignored</th></tr></thead><tbody id="correlations"></tbody></table></div>
+        </div>
+        <div>
+          <h3>Notifications</h3>
+          <div class="scroll"><table><thead><tr><th>Event</th><th>Channel</th><th>Result</th></tr></thead><tbody id="notices"></tbody></table></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="panel">
+      <h2>Search the records (PostgreSQL JSONB)</h2>
+      <div class="row">
+        <select id="q">
+          <option value="judgment">Files with a judgment lien</option>
+          <option value="creditor">Files with a lien held by Harbor Supply Co</option>
+          <option value="mortgage">Files with a Lakeshore Savings mortgage</option>
+        </select>
+        <button id="search">Run search</button>
+      </div>
+      <p id="found"></p>
+      <pre id="sql" hidden></pre>
+      <div class="scroll"><table><tbody id="results"></tbody></table></div>
+    </section>
+  </main>
+  <script src="/app.js"></script>
+</body>
+</html>
