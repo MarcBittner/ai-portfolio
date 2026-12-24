@@ -93,5 +93,5 @@ npm test
 - **Privacy:** no accounts. The page keeps a random id in the browser's local storage, and your decisions are stored under it.
 - **Limits:** a restart clears the decisions. The random numbers start from a fixed seed, so the same board gives the same odds.
 - **Likely done:** the week by which 85% of the trials have finished that promise.
-- **Tests:** 6 JUnit tests cover the gate, the refusals, the dependencies and the forecast. A Vitest test covers the labels.
+- **Tests:** 6 JUnit tests cover the gate, the refusals, the dependencies and the forecast. A Vitest test covers the wording of the odds.
 - **Not included:** sign-in, a link to a code host or issue tracker, editing teams or promises.
