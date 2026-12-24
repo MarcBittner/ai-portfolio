@@ -1,33 +1,92 @@
-# Cross-border order sync desk
+# Cross-Border Order Sync Desk
 
-An online store sends orders to a shipping platform, and the platform has to book each one with a carrier. Carriers time out, say "try later", book the parcel and then lose the reply, or reject a customs code. This app shows what a service must do so every order is booked once, nothing is lost, and the tracking page still tells the truth when updates arrive in the wrong order.
-**Live:** https://cross-border-order-sync-dlq-desk-demo.tanglement.ai (invented orders, no sign-in)
+[![Live demo](https://img.shields.io/badge/live-demo-2ea44f)](https://cross-border-order-sync-dlq-desk-demo.tanglement.ai)
+[![projects CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![License: Proprietary](https://img.shields.io/badge/license-proprietary-red.svg)](https://github.com/MarcBittner/ai-portfolio/blob/main/LICENSE)
+[![TypeScript](https://img.shields.io/badge/TypeScript-3178C6?logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
+[![Express](https://img.shields.io/badge/Express-000000?logo=express&logoColor=white)](https://expressjs.com/)
+[![React 18](https://img.shields.io/badge/React-18-20232A?logo=react&logoColor=61DAFB)](https://react.dev/)
+[![Vite](https://img.shields.io/badge/Vite-646CFF?logo=vite&logoColor=white)](https://vite.dev/)
 
+An online shop sends its orders to carriers in other countries. Carriers time out, say "try
+later", or book a parcel and then lose the reply. This app shows how to book each order once,
+keep the failed ones in view, and keep tracking right when updates arrive in the wrong order.
 
-## Try it (about three minutes)
+**Live demo: [cross-border-order-sync-dlq-desk-demo.tanglement.ai](https://cross-border-order-sync-dlq-desk-demo.tanglement.ai)**
 
-1. **Receive 5 orders.** Each arrives as a webhook with an `Idempotency-Key` and becomes one queued job.
-2. **Re-send SO-1001.** The same key is acknowledged and nothing is queued twice.
-3. **Run the worker.** Five carriers behave five ways; read the attempt log:
-   - one is overloaded twice, then books after 2 s and 4 s waits;
-   - one books the parcel and then times out, and the retry returns the same booking instead of making a second one;
-   - one never answers and goes to the dead-letter queue after five attempts;
-   - one rejects a customs code with a 422, which is not worth retrying, so it goes straight to the dead-letter queue.
-4. **Replay the rejected order** from the dead-letter queue with the corrected code `6109.10`; it books.
-5. **Send tracking events.** Four events arrive late, out of order and one twice. The shipment document ends at "delivered" with events in order, and the duplicate is dropped.
+All orders, carriers and tracking updates are invented.
+
+![Five orders after the worker ran: three booked and two in the dead-letter queue](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/cross-border-order-sync-dlq-desk/docs/main.webp)
+
+## Try it
+
+1. Press **1. Receive 5 orders**. Five jobs appear, each marked **pending**.
+2. Press **2. Re-send order SO-1001**. The page says nothing was queued twice, and **Duplicate webhooks absorbed** goes up by one.
+3. Press **3. Run the worker**. Three orders are booked. SO-1004 gives up after five attempts, and SO-1005 is refused at once for a bad customs code. **Attempt log** shows each try and wait.
+4. Under **Dead-letter queue**, leave **HS code for replay** at `6109.10` and press the replay button of SO-1005. It is booked. Replaying SO-1004 fails again, because its carrier stays down.
+5. Press **4. Send tracking events**. Updates arrive late, out of order and one twice. SO-1001 ends as **delivered**, with three events in order.
+
+## What it does
+
+| Part | What it does |
+|---|---|
+| Order queue | Each job with its state, number of attempts, and booking number or last error |
+| Dead-letter queue | Orders that failed for good, with the reason and a replay button |
+| Attempt log | Each call to a carrier, the time on a virtual clock, and what came back |
+| Tracking documents | Status and events of a shipment, in order |
+| Event rollup | How many events each carrier had for each status |
 
 ## Why it is built this way
 
-- Idempotency is a key checked before the job is created, so a retrying sender cannot create two jobs, and the same key goes to the carrier so a retry cannot create two bookings.
-- Retries use doubling delays and a hard attempt limit; errors that cannot succeed skip them.
-- A dead letter is kept with its reason and can be replayed after a fix.
-- Tracking is a document per shipment, ordered by the carrier's sequence number, and never moves backwards.
-- A virtual clock makes the retry timing visible and the tests instant.
+- **One key makes one job.** The sender puts an `Idempotency-Key` on each order, and the app looks it up before it creates a job. The limit: the key is trusted. The same order with a new key is booked again.
+- **A lost reply does not book twice.** The same key goes to the carrier on each retry, so the carrier returns the first booking. This holds only if the carrier honours the key, as the simulated ones do.
+- **Hopeless errors are not retried.** An overload or timeout is retried after 2, 4, 8 and 16 seconds. A bad customs code goes straight to the dead-letter queue. The carrier's reply decides which kind it is, so a wrong reply is treated wrongly.
+- **A late update does not turn the status back.** Events are sorted by the carrier's sequence number, and the highest one sets the status. If the carrier numbers its events wrongly, the status is wrong too.
+
+![The attempt log with waits that double, and the two failed orders waiting for a replay](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/cross-border-order-sync-dlq-desk/docs/after.webp)
+
+## Architecture
+
+```mermaid
+flowchart LR
+  B[React page] -->|orders with a key| A[Express API]
+  A --> Q[Job queue in memory]
+  Q --> W[Worker on a virtual clock]
+  W -->|same key on each try| C[Simulated carriers]
+  C -->|overload or timeout| Q
+  C -->|bad data or fifth failure| D[Dead-letter queue]
+  D -->|replay| Q
+  A --> T[Tracking documents]
+```
+
+## Stack
+
+| Layer | Choice |
+|---|---|
+| Server | TypeScript, Node 22, Express |
+| Screen | React 18, Vite 5 |
+| Data | In memory, one copy per page load |
+| Tests | The Node test runner |
+
+## Run it
+
+Needs Node 22.
+
+```bash
+npm ci
+npm test
+npm run build
+npm start   # http://localhost:8080
+```
 
 ## Technical details
 
-- Backend: Node.js 22, Express and TypeScript. Frontend: React and Vite, served by the same process. Tests: `node --test` on the engine and the HTTP routes.
-- Storage is in process memory, one isolated state per browser session. The roles map onto a real deployment as follows: the job and idempotency-key tables are PostgreSQL (unique index on the key), the tracking documents are Firestore documents, and the event rollup is the query a ClickHouse or BigQuery table would answer (`SELECT carrier, status, count() ... GROUP BY carrier, status`). No cloud service is called.
-- The carriers are simulated and deterministic. No model is involved.
-- Routes: `POST /api/webhooks/orders`, `POST /api/worker/drain`, `POST /api/dlq/:jobId/replay`, `POST /api/tracking/:shipmentId`, `GET /api/state`, `GET /health`.
-- Run: `npm ci && npm test && npm run build && npm start` (port 8080, or `PORT`).
+- **Virtual clock:** the worker jumps to the next due time, so 30 seconds of waiting pass at once. Attempts still run in time order.
+- **Data:** five sample orders in `src/engine.ts`. Each page load gets its own state, chosen by an `x-session` header. The server keeps 200 of these and drops the oldest. A restart clears them.
+- **Labels on the page:** headings such as "PostgreSQL role" say what a full system would use there. No database or cloud service is called.
+- **Duplicate events:** an event id is remembered for the whole session. The same id on another shipment is dropped too.
+- **Replay:** it resets the attempt count and can carry a corrected customs code. Only a dead job can be replayed.
+- **Customs check:** it looks only at the shape of the code, four digits, a dot and two digits.
+- **Privacy:** the sample orders hold no names or addresses. The session header is not a sign-in.
+- **Tests:** they cover repeated webhooks, retries, the lost reply, the attempt limit, replay and tracking order.
+- **Not included:** sign-in, webhook signatures, real carriers and a lasting store.
