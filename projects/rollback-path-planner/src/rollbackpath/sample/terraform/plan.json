@@ -1,0 +1,33 @@
+{
+  "format_version": "1.2",
+  "terraform_version": "1.9.8",
+  "resource_changes": [
+    {
+      "address": "aws_secretsmanager_secret.push_gateway_key",
+      "type": "aws_secretsmanager_secret",
+      "change": {
+        "actions": ["delete"],
+        "before": {
+          "arn": "arn:aws:secretsmanager:us-east-1:111122223333:secret:push-gateway-key-Xk2pQa",
+          "name": "push-gateway-key",
+          "recovery_window_in_days": 7
+        },
+        "after": null
+      }
+    },
+    {
+      "address": "aws_secretsmanager_secret.push_provider_token",
+      "type": "aws_secretsmanager_secret",
+      "change": {
+        "actions": ["create"],
+        "before": null,
+        "after": {"name": "push-provider-token", "recovery_window_in_days": 7}
+      }
+    },
+    {
+      "address": "aws_s3_bucket.feedback_media",
+      "type": "aws_s3_bucket",
+      "change": {"actions": ["create"], "before": null, "after": {"bucket": "feedback-media-production"}}
+    }
+  ]
+}

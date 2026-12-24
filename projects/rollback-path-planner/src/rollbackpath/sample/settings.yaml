@@ -1,0 +1,10 @@
+# Your own numbers. Every time estimate on the screen comes from here.
+failing: POST /v2/feedback        # the route or job that is throwing errors
+hotfix_minutes: 45                # time to a tested hotfix in production
+strict_sql: true                  # STRICT_TRANS_TABLES in the sql_mode of the app sessions
+rebuild_mb_per_minute: 2400       # how fast this cluster rebuilds a table
+flag_minutes: 1
+argo_rollout_minutes: 4
+ecs_rollout_minutes: 3
+image_build_minutes: 12
+small_step_minutes: 1
