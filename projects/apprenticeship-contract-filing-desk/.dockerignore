@@ -1,0 +1,6 @@
+node_modules
+dist
+web/out
+web/.next
+docs
+test-results
