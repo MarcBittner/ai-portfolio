@@ -1,0 +1,28 @@
+name: Router eval gate
+description: Fail the build when the local-or-hosted router stops meeting its pass rate or hosted-share limits.
+inputs:
+  threshold:
+    description: Complexity score at which a request goes to the hosted model
+    default: "20"
+  min-pass:
+    description: Lowest share of test tasks that must pass
+    default: "0.9"
+  max-hosted:
+    description: Highest share of test tasks that may go to the hosted model
+    default: "0.8"
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-python@v5
+      with:
+        python-version: "3.12"
+    - name: Install the router
+      shell: bash
+      run: pip install -q -e "$GITHUB_ACTION_PATH/../.."
+    - name: Run the gate
+      shell: bash
+      env:
+        THRESHOLD: ${{ inputs.threshold }}
+        MIN_PASS: ${{ inputs.min-pass }}
+        MAX_HOSTED: ${{ inputs.max-hosted }}
+      run: python -m routedesk.gate --threshold "$THRESHOLD" --min-pass "$MIN_PASS" --max-hosted "$MAX_HOSTED"

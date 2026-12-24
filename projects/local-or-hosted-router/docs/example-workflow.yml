@@ -1,0 +1,11 @@
+# A product team copies this into .github/workflows/. A Java or Maven repository needs nothing else.
+name: router gate
+on: [push]
+jobs:
+  gate:
+    runs-on: [self-hosted, linux]
+    steps:
+      - uses: MarcBittner/ai-portfolio/projects/local-or-hosted-router/actions/route-eval-gate@main
+        with:
+          min-pass: "0.9"
+          max-hosted: "0.8"

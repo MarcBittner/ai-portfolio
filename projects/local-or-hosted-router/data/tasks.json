@@ -1,0 +1,596 @@
+[
+ {
+  "id": "po-extract-1",
+  "kind": "po-extract",
+  "split": "dev",
+  "prompt": "Return only JSON with keys sku (string), qty (integer), uom (string: EA, BX or CS) for this purchase order note: \"Please ship 12 BX of item GLV-4410 to dock 3.\"",
+  "check": {
+   "type": "json",
+   "value": {
+    "sku": "GLV-4410",
+    "qty": 12,
+    "uom": "BX"
+   }
+  }
+ },
+ {
+  "id": "po-extract-2",
+  "kind": "po-extract",
+  "split": "test",
+  "prompt": "Return only JSON with keys sku (string), qty (integer), uom (string: EA, BX or CS) for this purchase order note: \"Need 4 cases, part no. SYR-0902, same address as last time.\"",
+  "check": {
+   "type": "json",
+   "value": {
+    "sku": "SYR-0902",
+    "qty": 4,
+    "uom": "CS"
+   }
+  }
+ },
+ {
+  "id": "po-extract-3",
+  "kind": "po-extract",
+  "split": "dev",
+  "prompt": "Return only JSON with keys sku (string), qty (integer), uom (string: EA, BX or CS) for this purchase order note: \"Reorder: qty 250 each, catalog CTH-7781. Ignore the old quote of 200.\"",
+  "check": {
+   "type": "json",
+   "value": {
+    "sku": "CTH-7781",
+    "qty": 250,
+    "uom": "EA"
+   }
+  }
+ },
+ {
+  "id": "po-extract-4",
+  "kind": "po-extract",
+  "split": "test",
+  "prompt": "Return only JSON with keys sku (string), qty (integer), uom (string: EA, BX or CS) for this purchase order note: \"We asked for 6 boxes of MSK-1200 but make it two more than that.\"",
+  "check": {
+   "type": "json",
+   "value": {
+    "sku": "MSK-1200",
+    "qty": 8,
+    "uom": "BX"
+   }
+  }
+ },
+ {
+  "id": "po-extract-5",
+  "kind": "po-extract",
+  "split": "dev",
+  "prompt": "Return only JSON with keys sku (string), qty (integer), uom (string: EA, BX or CS) for this purchase order note: \"DRP-3305: a dozen cases. PO ref 88-1002.\"",
+  "check": {
+   "type": "json",
+   "value": {
+    "sku": "DRP-3305",
+    "qty": 12,
+    "uom": "CS"
+   }
+  }
+ },
+ {
+  "id": "po-extract-6",
+  "kind": "po-extract",
+  "split": "test",
+  "prompt": "Return only JSON with keys sku (string), qty (integer), uom (string: EA, BX or CS) for this purchase order note: \"Cancel the 10 EA of SUT-5001 and send 3 BX of SUT-5002 instead.\"",
+  "check": {
+   "type": "json",
+   "value": {
+    "sku": "SUT-5002",
+    "qty": 3,
+    "uom": "BX"
+   }
+  }
+ },
+ {
+  "id": "ticket-triage-1",
+  "kind": "ticket-triage",
+  "split": "dev",
+  "prompt": "Answer with one word, either auth, data, timeout or config. Classify this integration ticket: \"401 Unauthorized since we rotated the API key.\"",
+  "check": {
+   "type": "label",
+   "ok": [
+    "auth"
+   ]
+  }
+ },
+ {
+  "id": "ticket-triage-2",
+  "kind": "ticket-triage",
+  "split": "test",
+  "prompt": "Answer with one word, either auth, data, timeout or config. Classify this integration ticket: \"The request to the item master hangs and fails after 30 seconds.\"",
+  "check": {
+   "type": "label",
+   "ok": [
+    "timeout"
+   ]
+  }
+ },
+ {
+  "id": "ticket-triage-3",
+  "kind": "ticket-triage",
+  "split": "dev",
+  "prompt": "Answer with one word, either auth, data, timeout or config. Classify this integration ticket: \"Unit of measure column has CS in rows where EA was ordered.\"",
+  "check": {
+   "type": "label",
+   "ok": [
+    "data"
+   ]
+  }
+ },
+ {
+  "id": "ticket-triage-4",
+  "kind": "ticket-triage",
+  "split": "test",
+  "prompt": "Answer with one word, either auth, data, timeout or config. Classify this integration ticket: \"Staging points at the production queue URL.\"",
+  "check": {
+   "type": "label",
+   "ok": [
+    "config"
+   ]
+  }
+ },
+ {
+  "id": "ticket-triage-5",
+  "kind": "ticket-triage",
+  "split": "dev",
+  "prompt": "Answer with one word, either auth, data, timeout or config. Classify this integration ticket: \"Calls succeed for admins but vendor users get 403.\"",
+  "check": {
+   "type": "label",
+   "ok": [
+    "auth"
+   ]
+  }
+ },
+ {
+  "id": "ticket-triage-6",
+  "kind": "ticket-triage",
+  "split": "test",
+  "prompt": "Answer with one word, either auth, data, timeout or config. Classify this integration ticket: \"The job only fails on nights when the supplier endpoint takes over a minute to answer; the client gives up.\"",
+  "check": {
+   "type": "label",
+   "ok": [
+    "timeout"
+   ]
+  }
+ },
+ {
+  "id": "uom-math-1",
+  "kind": "uom-math",
+  "split": "dev",
+  "prompt": "Answer with the number only. A case holds 10 boxes and a box holds 100 gloves. How many gloves are in 3 cases?",
+  "check": {
+   "type": "number",
+   "value": 3000
+  }
+ },
+ {
+  "id": "uom-math-2",
+  "kind": "uom-math",
+  "split": "test",
+  "prompt": "Answer with the number only. A box of syringes has 50 units and costs 12 dollars. What do 400 syringes cost in dollars?",
+  "check": {
+   "type": "number",
+   "value": 96
+  }
+ },
+ {
+  "id": "uom-math-3",
+  "kind": "uom-math",
+  "split": "dev",
+  "prompt": "Answer with the number only. A case is 12 boxes of 25. A ward uses 90 units a day. How many whole cases must be ordered to cover 14 days?",
+  "check": {
+   "type": "number",
+   "value": 5
+  }
+ },
+ {
+  "id": "uom-math-4",
+  "kind": "uom-math",
+  "split": "test",
+  "prompt": "Answer with the number only. A pallet is 48 cases, a case is 8 boxes, a box is 20 units. 2 pallets arrive and 3 cases are returned. How many units remain?",
+  "check": {
+   "type": "number",
+   "value": 14880
+  }
+ },
+ {
+  "id": "uom-math-5",
+  "kind": "uom-math",
+  "split": "dev",
+  "prompt": "Answer with the number only. Contract price is 80 dollars a case of 40. A 15 percent discount applies above 10 cases. What is the total in dollars for 12 cases?",
+  "check": {
+   "type": "number",
+   "value": 816
+  }
+ },
+ {
+  "id": "uom-math-6",
+  "kind": "uom-math",
+  "split": "test",
+  "prompt": "Answer with the number only. Stock is 1,150 units. Usage is 85 a day. Lead time is 9 days and safety stock is 3 days of usage. How many units above the reorder point is the stock?",
+  "check": {
+   "type": "number",
+   "value": 130
+  }
+ },
+ {
+  "id": "java-read-1",
+  "kind": "java-read",
+  "split": "dev",
+  "prompt": "Answer with what the Java code prints, nothing else.\n```java\nint q = 7 / 2 * 4;\nSystem.out.println(q);\n```",
+  "check": {
+   "type": "number",
+   "value": 12
+  }
+ },
+ {
+  "id": "java-read-2",
+  "kind": "java-read",
+  "split": "test",
+  "prompt": "Answer with what the Java code prints, nothing else.\n```java\nvar m = new java.util.HashMap<String,Integer>();\nm.merge(\"a\", 2, Integer::sum);\nm.merge(\"a\", 5, Integer::sum);\nSystem.out.println(m.get(\"a\"));\n```",
+  "check": {
+   "type": "number",
+   "value": 7
+  }
+ },
+ {
+  "id": "java-read-3",
+  "kind": "java-read",
+  "split": "dev",
+  "prompt": "Answer with what the Java code prints, nothing else.\n```java\nint t = 0;\nfor (int i = 1; i <= 6; i++) { if (i % 2 == 0) continue; t += i * i; }\nSystem.out.println(t);\n```",
+  "check": {
+   "type": "number",
+   "value": 35
+  }
+ },
+ {
+  "id": "java-read-4",
+  "kind": "java-read",
+  "split": "test",
+  "prompt": "Answer with what the Java code prints, nothing else.\n```java\nInteger a = 127, b = 127, c = 128, d = 128;\nSystem.out.println((a == b) + \",\" + (c == d));\n```",
+  "check": {
+   "type": "label",
+   "ok": [
+    "true,false"
+   ]
+  }
+ },
+ {
+  "id": "java-read-5",
+  "kind": "java-read",
+  "split": "dev",
+  "prompt": "Answer with what the Java code prints, nothing else.\n```java\nvar xs = java.util.List.of(5, 3, 9, 1);\nSystem.out.println(xs.stream().sorted().skip(1).limit(2).mapToInt(x -> x).sum());\n```",
+  "check": {
+   "type": "number",
+   "value": 8
+  }
+ },
+ {
+  "id": "java-read-6",
+  "kind": "java-read",
+  "split": "test",
+  "prompt": "Answer with what the Java code prints, nothing else.\n```java\nString s = \"PO-1\";\nString u = s;\ns += \"0\";\nSystem.out.println(u + \" \" + s);\n```",
+  "check": {
+   "type": "label",
+   "ok": [
+    "po-1 po-10"
+   ]
+  }
+ },
+ {
+  "id": "maven-resolve-1",
+  "kind": "maven-resolve",
+  "split": "dev",
+  "prompt": "Answer with the version number only. A pom.xml declares jackson-databind 2.15.2 directly and a dependency brings in 2.17.0 transitively. Which version does Maven use?",
+  "check": {
+   "type": "label",
+   "ok": [
+    "2.15.2"
+   ]
+  }
+ },
+ {
+  "id": "maven-resolve-2",
+  "kind": "maven-resolve",
+  "split": "test",
+  "prompt": "Answer with the version number only. Module dependencyManagement pins guava to 32.1.3-jre. A transitive dependency asks for 33.0.0-jre. Which version does Maven use?",
+  "check": {
+   "type": "label",
+   "ok": [
+    "32.1.3-jre"
+   ]
+  }
+ },
+ {
+  "id": "maven-resolve-3",
+  "kind": "maven-resolve",
+  "split": "dev",
+  "prompt": "Answer with the version number only. Two dependencies at the same depth bring slf4j-api: the first declared brings 1.7.36, the second brings 2.0.9. Which version does Maven use?",
+  "check": {
+   "type": "label",
+   "ok": [
+    "1.7.36"
+   ]
+  }
+ },
+ {
+  "id": "maven-resolve-4",
+  "kind": "maven-resolve",
+  "split": "test",
+  "prompt": "Answer with the version number only. commons-io 2.11.0 arrives at depth 3 and commons-io 2.8.0 arrives at depth 2. No dependencyManagement. Which version does Maven use?",
+  "check": {
+   "type": "label",
+   "ok": [
+    "2.8.0"
+   ]
+  }
+ },
+ {
+  "id": "maven-resolve-5",
+  "kind": "maven-resolve",
+  "split": "dev",
+  "prompt": "Answer with the version number only. A parent pom manages junit at 5.9.0, the child pom manages junit at 5.10.1, and the child declares junit without a version. Which version does Maven use?",
+  "check": {
+   "type": "label",
+   "ok": [
+    "5.10.1"
+   ]
+  }
+ },
+ {
+  "id": "maven-resolve-6",
+  "kind": "maven-resolve",
+  "split": "test",
+  "prompt": "Answer with the version number only. dependencyManagement imports BOM A (netty 4.1.90) and then BOM B (netty 4.1.100). Nothing else manages netty. Which version does Maven use?",
+  "check": {
+   "type": "label",
+   "ok": [
+    "4.1.90"
+   ]
+  }
+ },
+ {
+  "id": "sql-1",
+  "kind": "sql",
+  "split": "dev",
+  "prompt": "Table orders(id integer, vendor text, status text, total real, created text as YYYY-MM-DD). Write one SQLite query and return only the SQL. Count the orders with status 'open'.",
+  "check": {
+   "type": "sql",
+   "answer": "select count(*) from orders where status='open'"
+  }
+ },
+ {
+  "id": "sql-2",
+  "kind": "sql",
+  "split": "test",
+  "prompt": "Table orders(id integer, vendor text, status text, total real, created text as YYYY-MM-DD). Write one SQLite query and return only the SQL. Sum of total per vendor, highest first. Columns: vendor, sum.",
+  "check": {
+   "type": "sql",
+   "answer": "select vendor, sum(total) from orders group by vendor order by 2 desc"
+  }
+ },
+ {
+  "id": "sql-3",
+  "kind": "sql",
+  "split": "dev",
+  "prompt": "Table orders(id integer, vendor text, status text, total real, created text as YYYY-MM-DD). Write one SQLite query and return only the SQL. Vendors with more than 2 open orders. One column: vendor.",
+  "check": {
+   "type": "sql",
+   "answer": "select vendor from orders where status='open' group by vendor having count(*)>2"
+  }
+ },
+ {
+  "id": "sql-4",
+  "kind": "sql",
+  "split": "test",
+  "prompt": "Table orders(id integer, vendor text, status text, total real, created text as YYYY-MM-DD). Write one SQLite query and return only the SQL. The id of the largest order of each vendor. Columns: vendor, id. Order by vendor.",
+  "check": {
+   "type": "sql",
+   "answer": "select vendor, id from orders o where total=(select max(total) from orders where vendor=o.vendor) order by vendor"
+  }
+ },
+ {
+  "id": "sql-5",
+  "kind": "sql",
+  "split": "dev",
+  "prompt": "Table orders(id integer, vendor text, status text, total real, created text as YYYY-MM-DD). Write one SQLite query and return only the SQL. Vendors that have no cancelled order. One column, ordered by vendor.",
+  "check": {
+   "type": "sql",
+   "answer": "select distinct vendor from orders where vendor not in (select vendor from orders where status='cancelled') order by vendor"
+  }
+ },
+ {
+  "id": "sql-6",
+  "kind": "sql",
+  "split": "test",
+  "prompt": "Table orders(id integer, vendor text, status text, total real, created text as YYYY-MM-DD). Write one SQLite query and return only the SQL. For each month (YYYY-MM) the share of orders that are cancelled, from 0 to 1. Columns: month, share. Order by month.",
+  "check": {
+   "type": "sql",
+   "answer": "select substr(created,1,7), avg(status='cancelled') from orders group by 1 order by 1"
+  }
+ },
+ {
+  "id": "regex-1",
+  "kind": "regex",
+  "split": "dev",
+  "prompt": "Return only a Python regular expression, without quotes or slashes, that must match the whole string. A SKU: three capital letters, a hyphen, four digits.",
+  "check": {
+   "type": "regex",
+   "yes": [
+    "GLV-4410",
+    "SYR-0001"
+   ],
+   "no": [
+    "GL-4410",
+    "glv-4410",
+    "GLV-44101"
+   ]
+  }
+ },
+ {
+  "id": "regex-2",
+  "kind": "regex",
+  "split": "test",
+  "prompt": "Return only a Python regular expression, without quotes or slashes, that must match the whole string. A purchase order number: PO- then 6 digits.",
+  "check": {
+   "type": "regex",
+   "yes": [
+    "PO-000123"
+   ],
+   "no": [
+    "PO-12345",
+    "PO000123",
+    "po-000123"
+   ]
+  }
+ },
+ {
+  "id": "regex-3",
+  "kind": "regex",
+  "split": "dev",
+  "prompt": "Return only a Python regular expression, without quotes or slashes, that must match the whole string. A GTIN-14: exactly 14 digits, the first not zero.",
+  "check": {
+   "type": "regex",
+   "yes": [
+    "10012345678902"
+   ],
+   "no": [
+    "00012345678905",
+    "1001234567890",
+    "1001234567890a"
+   ]
+  }
+ },
+ {
+  "id": "regex-4",
+  "kind": "regex",
+  "split": "test",
+  "prompt": "Return only a Python regular expression, without quotes or slashes, that must match the whole string. A lot code: L, then a year from 2020 to 2029, then a hyphen, then 2 to 4 capital letters or digits.",
+  "check": {
+   "type": "regex",
+   "yes": [
+    "L2024-A1",
+    "L2029-ZZ99"
+   ],
+   "no": [
+    "L2030-A1",
+    "L2024-A",
+    "L2024-ABCDE",
+    "2024-A1"
+   ]
+  }
+ },
+ {
+  "id": "regex-5",
+  "kind": "regex",
+  "split": "dev",
+  "prompt": "Return only a Python regular expression, without quotes or slashes, that must match the whole string. A price with no leading zeros (except a single 0 before the point) and exactly two decimals.",
+  "check": {
+   "type": "regex",
+   "yes": [
+    "0.50",
+    "12.00",
+    "1200.99"
+   ],
+   "no": [
+    "012.00",
+    "12.0",
+    "12",
+    ".50"
+   ]
+  }
+ },
+ {
+  "id": "regex-6",
+  "kind": "regex",
+  "split": "test",
+  "prompt": "Return only a Python regular expression, without quotes or slashes, that must match the whole string. A vendor id: V followed by 5 digits, where the digits are not all the same.",
+  "check": {
+   "type": "regex",
+   "yes": [
+    "V12345",
+    "V11112"
+   ],
+   "no": [
+    "V11111",
+    "V00000",
+    "V1234",
+    "v12345"
+   ]
+  }
+ },
+ {
+  "id": "contract-rule-1",
+  "kind": "contract-rule",
+  "split": "dev",
+  "prompt": "Answer yes or no only. Rule: a substitute item is allowed if it is in the same category. The order line is category gloves and the substitute is category gloves. Allowed?",
+  "check": {
+   "type": "label",
+   "ok": [
+    "yes"
+   ]
+  }
+ },
+ {
+  "id": "contract-rule-2",
+  "kind": "contract-rule",
+  "split": "test",
+  "prompt": "Answer yes or no only. Rule: orders over 5000 dollars need a second approver unless the vendor is on contract. Order: 7200 dollars, vendor not on contract, one approver. May it be sent?",
+  "check": {
+   "type": "label",
+   "ok": [
+    "no"
+   ]
+  }
+ },
+ {
+  "id": "contract-rule-3",
+  "kind": "contract-rule",
+  "split": "dev",
+  "prompt": "Answer yes or no only. Rule: a recalled lot is blocked. An expired item is blocked unless it is for training. Item: not recalled, expired, for training. Blocked?",
+  "check": {
+   "type": "label",
+   "ok": [
+    "no"
+   ]
+  }
+ },
+ {
+  "id": "contract-rule-4",
+  "kind": "contract-rule",
+  "split": "test",
+  "prompt": "Answer yes or no only. Rule: a vendor rep may enter a site if credentials are current AND (the visit is scheduled OR a manager signs), but never with an expired TB test. Credentials current, not scheduled, manager signed, TB test expired yesterday. May enter?",
+  "check": {
+   "type": "label",
+   "ok": [
+    "no"
+   ]
+  }
+ },
+ {
+  "id": "contract-rule-5",
+  "kind": "contract-rule",
+  "split": "dev",
+  "prompt": "Answer yes or no only. Rule: rebate applies if quarterly spend is at least 20000 and returns are under 2 percent of spend. Spend 25000, returns 450. Does the rebate apply?",
+  "check": {
+   "type": "label",
+   "ok": [
+    "yes"
+   ]
+  }
+ },
+ {
+  "id": "contract-rule-6",
+  "kind": "contract-rule",
+  "split": "test",
+  "prompt": "Answer yes or no only. Rule: tier price applies from 100 cases per calendar quarter, counting only delivered and not returned cases; cancelled lines never count. Ordered 130, cancelled 20, delivered 110, returned 15. Does the tier price apply?",
+  "check": {
+   "type": "label",
+   "ok": [
+    "no"
+   ]
+  }
+ }
+]

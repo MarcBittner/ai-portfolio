@@ -1,0 +1,209 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Local or hosted router</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font:15px/1.45 system-ui,sans-serif;background:#f5f6f8;color:#17202a}
+main{max-width:1040px;margin:0 auto;padding:16px}
+h1{font-size:22px;margin:4px 0}h2{font-size:17px;margin:0 0 8px}h3{font-size:15px;margin:14px 0 4px}
+p{margin:6px 0}.muted{color:#5b6776;font-size:13px}
+nav{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0}
+button{font:inherit;padding:7px 12px;border:1px solid #c3cad4;border-radius:6px;background:#fff;cursor:pointer}
+button.on,button.go{background:#1f4fd1;border-color:#1f4fd1;color:#fff}
+section{background:#fff;border:1px solid #dde1e7;border-radius:8px;padding:14px;margin-bottom:12px}
+.cards{display:flex;flex-wrap:wrap;gap:8px}
+.card{flex:1 1 150px;border:1px solid #dde1e7;border-radius:8px;padding:8px 10px;background:#fff}
+.card b{display:block;font-size:24px}
+select,textarea,input{font:inherit;max-width:100%;border:1px solid #c3cad4;border-radius:6px;padding:6px;background:#fff}
+textarea{width:100%;min-height:150px}
+label{display:block;margin:8px 0 2px;font-weight:600}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:8px}
+.wrap{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:13px}
+th,td{border-bottom:1px solid #e6e9ee;text-align:left;padding:5px 8px;vertical-align:top}
+pre{background:#10161f;color:#e6edf5;padding:10px;border-radius:6px;overflow-x:auto;font-size:12px;white-space:pre-wrap;word-break:break-word}
+.tag{display:inline-block;padding:1px 8px;border-radius:10px;font-size:12px;font-weight:600}
+.local{background:#dcf5e3;color:#14663a}.hosted{background:#e6e3fb;color:#3d2fa0}
+.ok{color:#14663a}.bad{color:#b42318}
+</style>
+</head>
+<body>
+<main>
+<h1>Which of your engineers' requests can stay on the local model?</h1>
+<p>A router for a developer platform team that serves healthcare supply chain product teams. It decides local or hosted from a measured eval, serves that decision as an MCP server, and ships as a GitHub Action other repositories use.</p>
+<p class="muted">All teams, tickets and orders are invented. The model answers in the eval are real, recorded runs.</p>
+<div class="cards" id="top"></div>
+<nav id="nav">
+  <button data-t="route" class="on">Route a request</button>
+  <button data-t="eval">Measured eval</button>
+  <button data-t="mcp">MCP server</button>
+  <button data-t="teams">Team rollout</button>
+</nav>
+
+<section id="route">
+  <h2>Route a request</h2>
+  <label for="sample">Sample request from a product team</label>
+  <select id="sample"></select>
+  <label for="prompt">Request</label>
+  <textarea id="prompt" maxlength="4000"></textarea>
+  <label for="kind">Kind the calling tool declares</label>
+  <select id="kind"></select>
+  <div class="row"><button class="go" id="doRoute">Route it</button><button id="doRecorded">Show recorded answers</button><button id="doRun">Run it on the shared gateway</button></div>
+  <div id="decision"></div>
+  <div id="answers"></div>
+</section>
+
+<section id="eval" hidden>
+  <h2>Measured eval</h2>
+  <p class="muted" id="models"></p>
+  <label for="th">Send to hosted at a score of <span id="thv"></span> or more</label>
+  <input type="range" id="th" min="0" max="101" step="1">
+  <div class="row"><label for="split">Tasks</label><select id="split"><option value="test">test half (not used to build the score)</option><option value="dev">dev half (builds the score)</option><option value="all">all 48</option></select></div>
+  <div class="cards" id="evalCards"></div>
+  <h3>By kind of request</h3>
+  <div class="wrap"><table id="byKind"></table></div>
+  <h3>Requests the router gets wrong, or the local model gets wrong</h3>
+  <div class="wrap"><table id="fails"></table></div>
+</section>
+
+<section id="mcp" hidden>
+  <h2>MCP server</h2>
+  <p>Three tools over streamable HTTP at <code>/mcp</code> and over stdio. The team comes from the bearer token, never from a tool argument.</p>
+  <label for="token">Token</label>
+  <select id="token"></select>
+  <label for="tool">Tool</label>
+  <select id="tool"></select>
+  <p class="muted" id="toolDesc"></p>
+  <label for="args">Arguments (JSON)</label>
+  <textarea id="args"></textarea>
+  <div class="row"><button class="go" id="doCall">Call tool</button></div>
+  <div id="toolOut"></div>
+  <h3>Connect an agent over HTTP</h3><pre id="cfgHttp"></pre>
+  <h3>Or over stdio</h3><pre id="cfgStdio"></pre>
+  <h3>Tool schemas</h3><pre id="schemas"></pre>
+</section>
+
+<section id="teams" hidden>
+  <h2>Who uses it, and why the others do not</h2>
+  <p class="muted">Weekly calls and notes are invented. "Your calls" counts the calls you made with a team token on the MCP server tab.</p>
+  <div class="wrap"><table id="teamTable"></table></div>
+  <h3>The action a team adds</h3><pre id="workflow"></pre>
+  <h3>What it runs</h3><pre id="action"></pre>
+</section>
+</main>
+<script>
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;"}[c]));
+const tag = (r) => `<span class="tag ${r}">${r}</span>`;
+const mark = (ok) => ok ? '<span class="ok">pass</span>' : '<span class="bad">fail</span>';
+let S;
+
+async function api(path, body) {
+  const r = await fetch(path, body ? {method: "POST", headers: {"content-type": "application/json"}, body: JSON.stringify(body)} : {});
+  const d = await r.json().catch(() => ({detail: "The server did not answer."}));
+  if (!r.ok) throw new Error(typeof d.detail === "string" ? d.detail : "Request refused.");
+  return d;
+}
+const card = (label, value, note) => `<div class="card"><span class="muted">${label}</span><b>${value}</b><span class="muted">${note}</span></div>`;
+const sampleId = () => { const t = S.samples.find((s) => s.id === $("sample").value); return t && t.prompt === $("prompt").value ? t.id : null; };
+
+function pick() {
+  const t = S.samples.find((s) => s.id === $("sample").value);
+  $("prompt").value = t.prompt; $("kind").value = t.kind;
+  $("decision").innerHTML = ""; $("answers").innerHTML = "";
+}
+async function doRoute() {
+  const d = await api("/api/route", {prompt: $("prompt").value, kind: $("kind").value, threshold: Number($("th").value)});
+  $("decision").innerHTML = `<h3>Goes to ${tag(d.route)} with score ${d.score} (hosted at ${d.threshold} or more)</h3><ul>${d.reasons.map((r) => `<li>+${r.points}: ${esc(r.why)}</li>`).join("")}</ul>`;
+}
+async function doRecorded() {
+  const id = sampleId();
+  if (!id) { $("answers").innerHTML = "<p>Recorded answers exist only for an unchanged sample request.</p>"; return; }
+  const d = await api("/api/recorded/" + id);
+  $("answers").innerHTML = ["local", "hosted"].map((m) => `<h3>${tag(m)} ${esc(d[m].model)}: ${mark(d[m].passed)}</h3><pre>${esc(d[m].answer)}</pre>`).join("");
+}
+async function doRun() {
+  $("answers").innerHTML = "<p>Asking the gateway. A small model on a CPU can take 20 seconds.</p>";
+  const id = sampleId();
+  try {
+    const d = await api("/api/run", id ? {task_id: id} : {prompt: $("prompt").value});
+    $("answers").innerHTML = `<h3>Live answer${d.passed === undefined ? "" : ": " + mark(d.passed)}</h3><p class="muted">Answered by: ${esc(d.answered_by)}</p><pre>${esc(d.answer)}</pre>`;
+  } catch (e) { $("answers").innerHTML = `<p class="bad">${esc(e.message)}</p>`; }
+}
+async function loadEval() {
+  $("thv").textContent = $("th").value;
+  const d = await api(`/api/eval?threshold=${$("th").value}&split=${$("split").value}`);
+  const n = d.tasks;
+  $("models").textContent = `Local: ${d.models.local.model}. Hosted: ${d.models.hosted.model}. One run each, ${d.models.local.measured}.`;
+  $("evalCards").innerHTML = card("Everything local", `${d.all_local_pass}/${n}`, "tasks pass") + card("Everything hosted", `${d.all_hosted_pass}/${n}`, "tasks pass") +
+    card("With the router", `${d.routed_pass}/${n}`, "tasks pass") + card("Sent to hosted", `${d.sent_to_hosted}/${n}`, "by the router");
+  const kinds = {};
+  for (const r of d.rows) {
+    const k = kinds[r.kind] ||= {n: 0, local: 0, hosted: 0, routed: 0, sent: 0};
+    k.n++; k.local += r.local_ok; k.hosted += r.hosted_ok; k.routed += r.routed_ok; k.sent += r.route === "hosted";
+  }
+  $("byKind").innerHTML = "<tr><th>Kind</th><th>Local passes</th><th>Hosted passes</th><th>Router passes</th><th>Sent to hosted</th></tr>" +
+    Object.entries(kinds).map(([k, v]) => `<tr><td>${esc(S.kinds[k])}</td><td>${v.local}/${v.n}</td><td>${v.hosted}/${v.n}</td><td>${v.routed}/${v.n}</td><td>${v.sent}/${v.n}</td></tr>`).join("");
+  $("fails").innerHTML = "<tr><th>Request</th><th>Route</th><th>Local</th><th>Hosted</th><th>Local model said</th></tr>" +
+    d.rows.filter((r) => !r.local_ok || !r.routed_ok).map((r) => `<tr><td>${esc(r.prompt.slice(0, 140))}</td><td>${tag(r.route)} ${r.score}</td><td>${mark(r.local_ok)}</td><td>${mark(r.hosted_ok)}</td><td>${esc(r.local_answer.slice(0, 90))}</td></tr>`).join("");
+}
+function pickTool() {
+  const t = S.tools.find((x) => x.name === $("tool").value);
+  $("toolDesc").textContent = t.description;
+  const example = {route_request: {prompt: "Answer with what the Java code prints: System.out.println(7 / 2 * 4);", kind: "java-read"}, router_eval: {threshold: 25, split: "test"}, adoption_report: {}};
+  $("args").value = JSON.stringify(example[t.name], null, 1);
+}
+async function doCall() {
+  let args;
+  try { args = JSON.parse($("args").value || "{}"); } catch { $("toolOut").innerHTML = '<p class="bad">The arguments are not valid JSON.</p>'; return; }
+  try {
+    const d = await api("/api/tool", {token: $("token").value, name: $("tool").value, arguments: args});
+    $("toolOut").innerHTML = `<h3 class="${d.isError ? "bad" : "ok"}">${d.isError ? "Refused" : "Result"}</h3><pre>${esc(JSON.stringify(d.result, null, 1))}</pre>`;
+  } catch (e) { $("toolOut").innerHTML = `<p class="bad">${esc(e.message)}</p>`; }
+}
+async function loadTeams() {
+  const d = await api("/api/adoption");
+  $("teamTable").innerHTML = "<tr><th>Team</th><th>Stack</th><th>Gate in repo</th><th>Calls, last 6 weeks</th><th>Your calls</th><th>Why</th></tr>" +
+    d.teams.map((t) => `<tr><td>${esc(t.name)}</td><td>${esc(t.stack)}</td><td>${t.uses_gate ? '<span class="ok">yes</span>' : '<span class="bad">no</span>'}</td><td>${t.weekly_calls.join(", ")}</td><td>${t.your_calls}</td><td style="min-width:220px">${esc(t.note)}</td></tr>`).join("");
+}
+async function init() {
+  S = await api("/api/setup");
+  $("kind").innerHTML = Object.entries(S.kinds).map(([k, v]) => `<option value="${k}">${esc(v)}</option>`).join("");
+  $("sample").innerHTML = S.samples.map((s) => `<option value="${s.id}">${esc(S.kinds[s.kind])}: ${esc(s.id)}</option>`).join("");
+  $("sample").value = "java-read-2";
+  pick();
+  $("th").value = S.threshold;
+  $("token").innerHTML = Object.keys(S.tokens).map((t) => `<option value="${t}">${t}</option>`).join("") + '<option value="wrong">a wrong token</option>';
+  $("tool").innerHTML = S.tools.map((t) => `<option>${t.name}</option>`).join("");
+  pickTool();
+  $("cfgHttp").textContent = `claude mcp add --transport http router ${location.origin}/mcp --header "Authorization: Bearer demo-purchasing"`;
+  $("cfgStdio").textContent = "pip install -e projects/local-or-hosted-router\nclaude mcp add router --env ROUTER_TOKEN=demo-purchasing -- python -m routedesk.server";
+  $("schemas").textContent = JSON.stringify(S.tools, null, 1);
+  $("workflow").textContent = S.workflow; $("action").textContent = S.action;
+  const e = await api("/api/eval");
+  $("top").innerHTML = card("Local model alone", `${e.all_local_pass}/${e.tasks}`, "test requests pass") + card("Hosted model alone", `${e.all_hosted_pass}/${e.tasks}`, "test requests pass") +
+    card("With the router", `${e.routed_pass}/${e.tasks}`, `pass, ${e.tasks - e.sent_to_hosted} stay local`);
+  await loadEval();
+}
+$("sample").onchange = pick;
+$("doRoute").onclick = doRoute;
+$("doRecorded").onclick = doRecorded;
+$("doRun").onclick = doRun;
+$("th").oninput = loadEval;
+$("split").onchange = loadEval;
+$("tool").onchange = pickTool;
+$("doCall").onclick = doCall;
+$("nav").onclick = (ev) => {
+  const t = ev.target.dataset.t;
+  if (!t) return;
+  for (const b of $("nav").children) b.classList.toggle("on", b === ev.target);
+  for (const id of ["route", "eval", "mcp", "teams"]) $(id).hidden = id !== t;
+  if (t === "teams") loadTeams();
+};
+init();
+</script>
+</body>
+</html>
