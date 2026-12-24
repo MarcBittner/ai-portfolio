@@ -1,0 +1,234 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Timed-out transfer resolver</title>
+<link rel="icon" href="data:,">
+<style>
+  :root { font-family: system-ui, sans-serif; color: #1c2430; background: #f5f6f8; }
+  body { margin: 0; }
+  main { max-width: 1100px; margin: 0 auto; padding: 16px; }
+  header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: start; gap: 8px; }
+  h1 { margin: 0 0 4px; font-size: 1.5rem; } h2 { font-size: 1rem; }
+  p { margin: 4px 0; }
+  .eyebrow { margin: 0 0 6px; color: #5d6b7c; font-size: 0.9rem; font-weight: 600; }
+  #next { margin: 10px 0; padding-left: 10px; border-left: 4px solid #1f4f8b; }
+  .muted { color: #5d6b7c; font-size: 0.85rem; }
+  .totals { display: flex; flex-wrap: wrap; gap: 10px; margin: 14px 0; }
+  .totals div { flex: 1 1 140px; background: #fff; border: 1px solid #dde2e8; border-left: 6px solid #2f7d4f; border-radius: 8px; padding: 8px 12px; }
+  .totals div.unknown { border-left-color: #c77700; background: #fff6e5; }
+  .totals div.declined { border-left-color: #b3372f; }
+  .totals div.ready { border-left-color: #2463a8; }
+  .totals strong { display: block; font-size: 1.6rem; }
+  .actions { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; }
+  button { font: inherit; cursor: pointer; border: 1px solid #1f4f8b; background: #1f4f8b; color: #fff; border-radius: 6px; padding: 6px 12px; min-height: 40px; }
+  button.quiet { background: #fff; color: #1f4f8b; }
+  button:disabled { opacity: 0.6; cursor: wait; }
+  #message { white-space: pre-line; position: sticky; top: 0; z-index: 1; border-radius: 8px; padding: 10px 12px; margin-bottom: 10px; background: #e6f0fb; border: 1px solid #b7cde9; }
+  #message.stop { background: #ffe1de; border-color: #e7a39d; }
+  .box { overflow-x: auto; background: #fff; border: 1px solid #dde2e8; border-radius: 8px; }
+  table { border-collapse: collapse; width: 100%; font-size: 0.92rem; }
+  th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid #edf0f3; vertical-align: top; }
+  tr.unknown, tr.sending { background: #fff9ec; }
+  .badge { display: inline-block; border-radius: 10px; padding: 1px 8px; font-size: 0.8rem; white-space: nowrap; background: #dcefe3; }
+  .unknown .badge, .sending .badge { background: #ffe2a8; }
+  .declined .badge { background: #ffd2cc; }
+  .ready .badge { background: #d6e6fa; }
+  label { display: block; font-size: 0.85rem; }
+  input { display: block; font: inherit; width: 12em; max-width: 100%; min-height: 40px; box-sizing: border-box; padding: 5px; margin: 2px 0 6px; }
+  @media (max-width: 640px) {
+    button, input { min-height: 44px; }
+    input { font-size: 16px; }
+    thead { display: none; }
+    table, tbody { display: block; }
+    tr { display: grid; grid-template-columns: 1fr auto; padding: 8px 0; border-bottom: 1px solid #dde2e8; }
+    td { border: 0; padding: 3px 10px; }
+    td.what, td.action { grid-column: 1 / -1; }
+    td.action:empty { display: none; }
+  }
+  ol.log { list-style: none; padding: 0; font-size: 0.85rem; max-height: 220px; overflow-y: auto; }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <div>
+      <p class="eyebrow">Timed-out transfer resolver, for the team that pays households by mobile money</p>
+      <h1 id="headline">Did the money leave?</h1>
+      <p>Flood response, payment round 1: 12 households, KES 15,000 each, sent as one batch.</p>
+      <p>A transfer with no answer may have been paid. <b>Send it again without asking, and a household can be paid twice.</b></p>
+      <p class="muted">Invented data. The mobile money provider is simulated.</p>
+    </div>
+    <button class="quiet" id="reset">Reset sample data</button>
+  </header>
+  <div class="totals" id="totals"></div>
+  <p id="next"></p>
+  <div class="actions">
+    <button id="check">Check with provider</button>
+    <button class="quiet" id="match">Match with provider statement</button>
+  </div>
+  <div id="message" role="status" hidden></div>
+  <div class="box">
+    <table>
+      <thead><tr><th>Household</th><th>Status</th><th>What happened</th><th>Action</th></tr></thead>
+      <tbody id="rows"></tbody>
+    </table>
+  </div>
+  <h2>Activity log, newest first</h2>
+  <ol class="log" id="log"></ol>
+</main>
+<script>
+const $ = (id) => document.getElementById(id);
+const LABEL = { paid: "Paid", unknown: "No answer", sending: "Sending", declined: "Declined", ready: "Safe to send" };
+// Kept outside the table, so that a refused number is still there to correct.
+let typed = {};
+const kes = (n) => "KES " + n.toLocaleString("en-US");
+
+function el(tag, text, cls) {
+  const node = document.createElement(tag);
+  if (text !== undefined) node.textContent = text;
+  if (cls) node.className = cls;
+  return node;
+}
+
+function say(text, stop) {
+  const box = $("message");
+  box.hidden = !text;
+  box.textContent = text;
+  box.className = stop ? "stop" : "";
+  if (text) box.scrollIntoView({ block: "nearest" });
+}
+
+const count = (n, word) => `${n} ${word}${n === 1 ? "" : "s"}`;
+
+function next(s) {
+  const first = (state) => s.transfers.find((t) => t.state === state);
+  const asked = s.transfers.some((t) => t.state === "unknown" && (t.note || "").startsWith("Checked"));
+  if (first("ready")) return `press Send again on ${first("ready").household}. The provider has no record of it, so it is safe.`;
+  if (asked) return "press Match with provider statement. The statement lists every payment that left the account.";
+  if (s.totals.unknown.count) return "press Check with provider. It asks what became of each transfer with no answer.";
+  if (first("declined")) return `type the household's number for ${first("declined").household}, then press Save number and send.`;
+  return "press Match with provider statement to compare the ledger with what left the account, or Reset sample data to start again.";
+}
+
+function headline(s) {
+  const open = s.totals.unknown.count;
+  if (open) return `${count(open, "transfer")} got no answer. Did the money leave?`;
+  const unpaid = s.totals.declined.count + s.totals.ready.count;
+  return unpaid ? `Every transfer has an answer. ${count(unpaid, "household")} not paid yet.` : `All ${s.transfers.length} households are confirmed paid.`;
+}
+
+function render(s) {
+  $("headline").textContent = headline(s);
+  $("next").replaceChildren(el("b", "Next: "), next(s));
+  $("totals").replaceChildren(...[["paid", "Confirmed paid"], ["unknown", "No answer, locked"],
+    ["declined", "Declined"], ["ready", "Safe to send"]].map(([key, label]) => {
+    const card = el("div", undefined, key);
+    card.append(el("span", label), el("strong", String(s.totals[key].count)), el("span", kes(s.totals[key].amount), "muted"));
+    return card;
+  }));
+  $("rows").replaceChildren(...s.transfers.map((t) => {
+    const row = el("tr", undefined, t.state);
+    row.dataset.household = t.household;
+    const who = el("td");
+    who.append(el("b", t.household), el("div", `${kes(t.amount)} to ${t.phone}`, "muted"));
+    const status = el("td");
+    status.append(el("span", LABEL[t.state], "badge"));
+    const action = el("td", undefined, "action");
+    if (t.state === "unknown" || t.state === "ready") {
+      const button = el("button", "Send again", t.state === "ready" ? "" : "quiet");
+      button.onclick = () => act(`/api/transfers/${t.id}/send`, null, `${t.household} paid, reference ${t.reference}.`);
+      action.append(button);
+    } else if (t.state === "declined") {
+      const form = el("form");
+      const label = el("label", `New number for ${t.household}`);
+      const input = el("input");
+      input.type = "tel";
+      input.maxLength = 30;
+      input.value = typed[t.id] || "";
+      input.oninput = () => (typed[t.id] = input.value);
+      label.append(input);
+      form.append(label, el("button", "Save number and send"));
+      form.onsubmit = (event) => {
+        event.preventDefault();
+        act(`/api/transfers/${t.id}/number`, { phone: input.value.trim() },
+          `${t.household} paid on the corrected number, under a new reference.`);
+      };
+      action.append(form);
+    }
+    const what = el("td", undefined, "what");
+    what.append(el("div", t.note || ""), el("div", `Reference ${t.reference}`, "muted"));
+    if (t.state === "declined" && t.field_note) what.append(el("div", t.field_note));
+    row.append(who, status, what, action);
+    return row;
+  }));
+  $("log").replaceChildren(...s.log.map((e) =>
+    el("li", `${new Date(e.at).toLocaleString("en-GB", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })}, ${e.household}: ${e.text}`)));
+}
+
+function checked(r) {
+  const lines = [`Asked about ${count(r.checked, "transfer")}.`];
+  if (r.was_paid) lines.push(`${r.was_paid} had already been paid. Closed, not sent again.`);
+  if (r.never_arrived) lines.push(`${r.never_arrived} never arrived. Safe to send again.`);
+  if (r.still_open) lines.push(`${r.still_open} still open. Stays locked.`);
+  if (r.declined) lines.push(`${r.declined} had been declined.`);
+  if (r.no_reply) lines.push(`${r.no_reply} got no reply. Unchanged.`);
+  if (r.blind_retry_double_households) {
+    lines.push(`Sending ${r.checked === 1 ? "it" : `all ${r.checked}`} again without asking would have paid ` +
+      `${count(r.blind_retry_double_households, "household")} twice: ${kes(r.blind_retry_double_amount)}.`);
+  }
+  return lines.join("\n");
+}
+
+function matched(r) {
+  const lines = [`Provider statement: ${count(r.provider_payments, "payment")}. Our ledger: ${r.paid_here} paid.`];
+  if (r.closed_now) lines.push(`${count(r.closed_now, "open transfer")} found on the statement and closed as paid.`);
+  if (r.paid_twice.length) lines.push(`Paid twice: ${r.paid_twice.join(", ")}.`);
+  else if (!r.problems.length) lines.push("Nobody was paid twice.");
+  return lines.concat(r.problems).join("\n");
+}
+
+async function act(path, body, done) {
+  const buttons = document.querySelectorAll("button");
+  buttons.forEach((b) => (b.disabled = true));
+  try {
+    const response = await fetch(path, {
+      method: "POST",
+      signal: AbortSignal.timeout(20000),
+      headers: body ? { "Content-Type": "application/json" } : {},
+      body: body ? JSON.stringify(body) : undefined,
+    });
+    const data = await response.json();
+    if (!response.ok) {
+      await load();
+      say(typeof data.detail === "string" ? data.detail : "Not sent. Only sample numbers work here, written like +000 555 0199.", true);
+    } else if (data.report) {
+      render(data.state);
+      const isMatch = "provider_payments" in data.report;
+      say(isMatch ? matched(data.report) : checked(data.report),
+        isMatch && (data.report.paid_twice.length > 0 || data.report.problems.length > 0));
+    } else {
+      typed = {};
+      render(data);
+      const declined = data.transfers.some((t) => path.includes(`/${t.id}/`) && t.state === "declined");
+      say(declined ? "The provider declined it. No money moved." : done, declined);
+    }
+  } catch {
+    say("No answer from this app, so it is not known whether that went through. Reload the page and look at the status.", true);
+  } finally {
+    buttons.forEach((b) => (b.disabled = false));
+  }
+}
+
+async function load() {
+  render(await (await fetch("/api/state", { signal: AbortSignal.timeout(20000) })).json());
+}
+
+$("check").onclick = () => act("/api/check");
+$("match").onclick = () => act("/api/match");
+$("reset").onclick = () => act("/api/reset", null, "Sample data reset.");
+load().catch(() => say("The app did not answer. Reload the page to try again.", true));
+</script>
+</body>
+</html>
