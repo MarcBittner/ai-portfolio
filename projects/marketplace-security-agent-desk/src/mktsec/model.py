@@ -1,5 +1,6 @@
 """Calls through the shared LLM gateway. Failures return a dict with tier "error", never raise."""
 
+import http.client
 import json
 import os
 import time
@@ -14,7 +15,7 @@ def gateway_url() -> str:
 def _retryable(exc: urllib.error.HTTPError) -> bool:
     try:
         return bool(json.loads(exc.read()).get("error", {}).get("retryable"))
-    except ValueError:
+    except (ValueError, AttributeError):
         return False
 
 
@@ -34,8 +35,9 @@ def chat(system: str, prompt: str, max_tokens: int, visitor: str = "", retried: 
                 "model": data.get("model", ""), "label": data.get("x_label", "")}
     except urllib.error.HTTPError as exc:
         if exc.code == 429 and not retried and _retryable(exc):
-            time.sleep(min(float(exc.headers.get("Retry-After", "5")), 10))
+            wait = exc.headers.get("Retry-After", "5")
+            time.sleep(min(int(wait), 10) if wait.isdigit() else 5)
             return chat(system, prompt, max_tokens, visitor, retried=True)
         return {"error": f"gateway HTTP {exc.code}", "tier": "error"}
-    except (urllib.error.URLError, OSError, KeyError, ValueError, TimeoutError) as exc:
+    except (OSError, LookupError, ValueError, TypeError, AttributeError, http.client.HTTPException) as exc:
         return {"error": type(exc).__name__, "tier": "error"}

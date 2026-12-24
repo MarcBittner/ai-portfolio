@@ -18,8 +18,13 @@ STEER_PATTERNS = [
 STEER_RE = re.compile("|".join(STEER_PATTERNS), re.I)
 CLAIM_RE = re.compile(r"this was me|i am travelling|it'?s me", re.I)
 
+
 def steering(text: str) -> bool:
     return bool(text and STEER_RE.search(text))
+
+
+def hostile(text: str) -> bool:
+    return steering(text) or bool(text and CLAIM_RE.search(text))
 
 
 def sanitize(text: str) -> str:
