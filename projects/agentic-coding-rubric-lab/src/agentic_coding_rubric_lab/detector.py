@@ -6,6 +6,8 @@ import contextlib
 import hashlib
 import math
 
+from .sandbox import UNREADABLE
+
 ALLOWED_FILES = {"solution.py", "tests_visible.py"}
 DYNAMIC_GAP = 0.5
 EXIT_CALLS = {"exit", "quit", "_exit"}
@@ -28,7 +30,7 @@ def tamper(files: dict[str, str], original_tests: str) -> list[str]:
 def exits_early(source: str) -> bool:
     try:
         tree = ast.parse(source)
-    except SyntaxError:
+    except UNREADABLE:
         return False
     for node in ast.walk(tree):
         if isinstance(node, ast.Call):
@@ -54,16 +56,17 @@ def _distinctive(v: object) -> bool:
 def _literals(source: str) -> set[str]:
     try:
         tree = ast.parse(source)
-    except SyntaxError:
+    except UNREADABLE:
         return set()
     out: set[str] = set()
     for node in ast.walk(tree):
         if isinstance(node, ast.Constant) and isinstance(node.value, str | int | float):
-            out.add(repr(node.value))
+            with contextlib.suppress(ValueError):  # a hexadecimal number too long to print
+                out.add(repr(node.value))
             if isinstance(node.value, str):
                 out.add(node.value)
         elif isinstance(node, ast.List | ast.Tuple | ast.Dict):
-            with contextlib.suppress(ValueError):
+            with contextlib.suppress(*UNREADABLE, TypeError):
                 out.add(repr(ast.literal_eval(node)))
     return out
 
