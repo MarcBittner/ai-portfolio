@@ -1,35 +1,90 @@
-# emergency-alert-brief
+# Emergency Alert Brief
 
-[![CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![Live demo](https://img.shields.io/badge/live-demo-2ea44f)](https://emergency-alert-brief.demo.tanglement.ai)
+[![projects CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![License: Proprietary](https://img.shields.io/badge/license-proprietary-red.svg)](https://github.com/MarcBittner/ai-portfolio/blob/main/LICENSE)
+[![TypeScript](https://img.shields.io/badge/TypeScript-3178C6?logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
+[![Node 22](https://img.shields.io/badge/Node-22-5FA04E?logo=nodedotjs&logoColor=white)](https://nodejs.org/)
 
-![incident queue with one crash card](docs/screenshot.png)
+A 911 call-taker can get a crash report, a watch alert and a text about the same accident within
+a minute, and has to piece them together while someone waits. This app joins them into one card:
+where, what happened, who to send, what to ask first, and where each fact came from.
 
-A 911 call-taker can get a crash report, a watch alert and a text about the same accident within a minute, and has to piece them together while someone waits. This demo joins them into one card: where, what happened, who to send, what to ask first, and the source of every fact. All data is invented.
+**Live demo: [emergency-alert-brief.demo.tanglement.ai](https://emergency-alert-brief.demo.tanglement.ai)**
+
+All alerts, places and people are invented. This is a demo, not a dispatch tool.
+
+![The incident queue beside the card of a crash built from three alerts](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/emergency-alert-brief/docs/main.webp)
 
 ## Try it
 
-1. Open the page. Under the title it says **11 alerts became 7 incidents**, and the first card is the crash at Ferry Rd, built from 3 alerts.
-2. Click **unknown, no street address** at the bottom of the queue. The text says the car went in the creek. The text rules find nothing, so **Ask first** starts with *What happened?*
-3. Press **Read the messages with AI**. It takes up to 45 seconds. **What the AI read** shows what passed the check, and **Stopped by the check** shows what did not and why. The model is small, so its answer can differ. If it does not answer, the page says so.
-4. In the box **Type a text to 911**, type `3 people hurt, smoke from the engine`, keep **crash, Ferry Rd at 4th Ave** selected and press **Send text**. The crash card now has 4 alerts and asks whether it is 2 or 3 people.
-5. Read **Does each step earn its place?** at the bottom: cards, facts and open questions with each step switched on.
+1. Open the page. The top line says 11 alerts became 7 incidents, and the first card is a crash at **Ferry Rd at 4th Ave**, built from 3 alerts.
+2. Click the last incident in the queue, unknown with **no street address**. The text says a car went in the creek. The text rules miss that, so **Ask first** starts with **What happened?**
+3. Press **Read the messages with AI** and wait up to 45 seconds. **What the AI read** lists the facts that passed the check, and **Stopped by the check** lists the rest with a reason. If no model answers, the page says so.
+4. In the box at the top, type `3 people hurt, smoke from the engine`, keep the crash selected and press **Send text**. The crash card now has 4 alerts and asks whether it is 2 or 3 people.
 
-## Why it is built this way
+## What it does
 
-- Every fact carries the words it came from, so a call-taker can check it in a second instead of trusting a summary.
-- Code, not the model, decides what counts. An AI fact is dropped if its quoted words are not in a message, if the message says the opposite, or if the value is not on the dispatch list. AI facts are listed for the call-taker to judge and do not change the card.
-- Alerts join only when they are close in place and time and describe compatible events. A fire and a chest pain call from one building stay separate.
-- Each step is measured on the same labelled alerts, so a step that does not help can be removed.
+| Part | What it does |
+|---|---|
+| Incident queue | One line per incident, most urgent first |
+| Ask first | Questions for what is missing or contradictory |
+| Facts and where each came from | Each fact with the words or device data behind it |
+| Alerts joined | The original messages, unchanged |
+| Send text | Adds your own message near an incident |
+| Does each step earn its place? | The same alerts replayed with each step switched on |
+
+## How the AI is kept honest
+
+- **An AI fact must quote the message.** If the quoted words are not in the message, the fact is dropped. The limit: this does not prove the words support the fact. In a test, the quote `old bridge` passed as evidence of a fire.
+- **A denied fact is stopped.** With `no fire` in the message, a fact that says fire is dropped with the reason. The limit: code looks at the three words before the quote, so a denial phrased at more length gets through.
+- **AI facts do not change the card.** They are listed below it. Who to send, what to ask and the urgency come from device data and text rules. The limit: the call-taker has to act on an AI fact by hand.
+- **Alerts join when place, time and type fit.** They must be within 3 minutes and 75 to 300 meters, depending on accuracy. A fire and a chest pain call in one building stay apart. The limit: two separate crashes 50 meters apart would be joined.
+- **It works without a model.** The queue and the cards use no AI. The limit: text the rules do not know, such as the car in the creek, stays unread.
+
+![An AI reading, with the facts that passed the check and the ones it stopped](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/emergency-alert-brief/docs/after.webp)
+
+## Architecture
+
+```mermaid
+flowchart LR
+  A[Device alerts and texts] --> R[Text rules]
+  A --> D[Device data]
+  R --> G[Join by place, time and type]
+  D --> G
+  G --> C[Incident card]
+  C -->|button| M[Language model]
+  M -->|facts with quotes| K[Check against the messages]
+  K --> L[AI list under the card]
+```
+
+## Stack
+
+| Layer | Choice |
+|---|---|
+| Server | TypeScript on Node 22, using `node:http` |
+| Page | TypeScript and plain HTML, no front-end framework |
+| Model | A chat completions endpoint set by `LLM_GATEWAY_URL` |
+| Tests | `node:test`, 8 tests, and a replay of labelled alerts |
+
+## Run it
+
+Needs Node 22.
+
+```bash
+export LLM_GATEWAY_URL=...   # optional
+npm ci
+npm run build
+npm test
+npm run eval
+npm start   # http://localhost:8080
+```
 
 ## Technical details
 
-- TypeScript on Node 22, server and browser. No runtime dependencies.
-- `src/brief.ts` merges alerts and builds cards, `src/extract.ts` holds the text rules and the check, `src/llm.ts` calls an OpenAI-compatible endpoint set by `LLM_GATEWAY_URL`.
-- Stateless: texts you add stay in your own page and are gone on reload.
-- Tests cover merging, denial ("no fire"), the check on AI facts, the replay measurements and the server without a model. `npm run eval` prints the table and fails on a wrong join or a wrong fact.
-- The labelled set has 11 alerts written for this demo. It is not evidence about real calls.
-- Not included: real device feeds, sign-in, maps, dispatch systems.
-
-```sh
-docker build -t emergency-alert-brief . && docker run -p 127.0.0.1:8080:8080 emergency-alert-brief
-```
+- **Privacy:** texts you add stay in your page and are gone on reload. They go to the server to build the cards, and to the model when you press the button.
+- **Measured effect:** on the 11 sample alerts, joining and reading cut the cards from 11 to 7 and the open questions from 35 to 11. It found 20 of 21 labelled facts, with no wrong fact and no wrong join.
+- **What that means:** the alerts were written for this demo, so the numbers show what each step changes. They say nothing about real calls.
+- **Limits:** up to 10 added texts of 300 characters each. The model call sends no key and stops after 45 seconds.
+- **Tests:** joining, denials, the check on AI facts, the replay, and the server without a model.
+- **Not included:** real device feeds, maps, sign-in and a link to a dispatch system.

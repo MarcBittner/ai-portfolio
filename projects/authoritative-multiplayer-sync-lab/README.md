@@ -1,21 +1,87 @@
-# authoritative-multiplayer-sync-lab
+# Authoritative Multiplayer Sync Lab
 
-A multiplayer backend in TypeScript on Node: an authoritative server that ticks a shared world, clients that predict and reconcile over a lossy link, delta snapshots, reconnection with state recovery, and room placement onto a fleet of dedicated servers.
+[![Live demo](https://img.shields.io/badge/live-demo-2ea44f)](https://authoritative-multiplayer-sync-lab.demo.tanglement.ai)
+[![projects CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![License: Proprietary](https://img.shields.io/badge/license-proprietary-red.svg)](https://github.com/MarcBittner/ai-portfolio/blob/main/LICENSE)
+[![TypeScript](https://img.shields.io/badge/TypeScript-3178C6?logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
+[![Node 22](https://img.shields.io/badge/Node-22-5FA04E?logo=nodedotjs&logoColor=white)](https://nodejs.org/)
 
-**Live:** https://authoritative-multiplayer-sync-lab.demo.tanglement.ai. The network, the players and the fleet are simulated and seeded. No game engine and no cloud account is involved.
+In an online game, players on slow connections still expect their character to move at once, and
+they expect cheaters to be stopped. This lab simulates a game server, two clients and a bad
+network, so you can change the delay and loss and see what the player sees and what the server knows.
 
-## What it shows
+**Live demo: [authoritative-multiplayer-sync-lab.demo.tanglement.ai](https://authoritative-multiplayer-sync-lab.demo.tanglement.ai)**
 
-1. **Authoritative state sync.** The server steps every entity at 20 Hz and is the only source of truth. The client applies its own inputs at once (prediction), then on each snapshot rewinds to the server state and replays the inputs the server has not yet acknowledged (reconciliation). Pick a preset, change latency, jitter and loss, and watch the corrections and the path the player sees. A second client that sends 3x speed inputs is rejected when the server validates and runs across the map when it trusts the client.
-2. **Sessions, reconnection and recovery.** A drop inside the grace window keeps the session: the server resends a delta against the last snapshot the client acknowledged. A drop past the window expires the session, starts a new epoch and resets the client to spawn.
-3. **Delta snapshots.** Snapshots are real binary frames, sent as a delta against the last acknowledged tick or in full when no baseline exists. Every decoded snapshot is checksummed against what the server had at that tick; the page shows the mismatch count.
-4. **Dedicated-server fleet.** Rooms are packed onto servers by region and utilisation. Draining a server migrates its rooms by serialising each room's state, decoding it and comparing checksums, and says so when a room has nowhere to go. The page also prints the Agones `Fleet` manifest for the regions used.
-5. **Tick-cost benchmark.** Measures the world step plus delta encoding for 4 clients at 100 to 2000 entities on the machine serving the page, against the tick budget.
+The network, the players and the server fleet are invented and simulated.
+
+![Paths of the server, the player with and without prediction, and the other client](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/authoritative-multiplayer-sync-lab/docs/main.webp)
+
+## Try it
+
+1. Press **Good connection**. The table shows 0 **Prediction corrections**, and the green and blue paths match closely.
+2. Press **Cross-ocean with a speed hacker**. The server rejects more than 100 inputs, and **Other client travelled** stays at 0 cells.
+3. Untick **server validates inputs** and press **Run the simulation**. The same hacker now travels 47 cells.
+4. Press **Drop inside the grace window**, then **Drop past the grace window**. The first session is recovered. The second expires and starts again.
+5. Under **Scenario**, choose **Over capacity, drain with nowhere to go** and press **Place rooms and drain**. One room has nowhere to move, and one is queued.
+
+## What it does
+
+| Part | What it does |
+|---|---|
+| Authoritative state sync | Runs one simulated match and draws four paths on a map |
+| Latency, jitter, loss | Fields to set the network, the players, an outage and the grace window |
+| Dedicated-server fleet | Places rooms on servers by region and free slots, then empties one server |
+| Tick-cost benchmark | Times the world step on the machine it runs on |
+
+## Why it is built this way
+
+- **The server decides where players are.** With validation on, an input faster than the rules allow is refused and that player stands still. The limit: it checks the size of a move, and other kinds of cheating are not modelled.
+- **The player's guess ends where the server says.** The client moves at once, then replays its unconfirmed inputs on top of each server update. The limit: this is checked at the end of a run. During it, the player can see small jumps.
+- **Decoded updates match the server.** Updates hold only what changed since the last confirmed one, and each decoded update is compared by checksum. The limit: positions are rounded to 1/256 of a cell, and lost updates are skipped.
+- **A short drop keeps the session.** Within the grace window the client gets the changes since its last confirmed update. After it, the player starts again at the spawn point. The limit: one player drops at a time, and sessions are not stored.
+- **A room moves with its state, or the page says it cannot.** Emptying a server packs each room's state, unpacks it and compares the two. The limit: room states are generated for this check, not taken from a running match.
+
+![Rooms moved off a draining server, each with a state check](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/authoritative-multiplayer-sync-lab/docs/after.webp)
+
+## Architecture
+
+```mermaid
+flowchart LR
+  P[Page] -->|settings| S[Node.js server]
+  S --> W[World step, 20 times a second]
+  S --> N[Simulated network: delay, jitter, loss]
+  C[Client prediction] -->|inputs| N
+  N -->|inputs| W
+  W -->|changes only| N
+  N -->|updates| C
+  S --> F[Fleet placement and draining]
+  S --> B[Benchmark]
+```
+
+## Stack
+
+| Layer | Choice |
+|---|---|
+| Server and simulation | TypeScript on Node 22, using `node:http` |
+| Page | One HTML file with a canvas |
+| Wire format | A Node `Buffer`, 10 bytes for each entity |
+| Tests | `node:test`, 10 tests |
+
+## Run it
+
+Needs Node 22. The test command also builds the app.
+
+```bash
+npm ci
+npm test
+npm start   # http://localhost:8080
+```
 
 ## Technical details
 
-- TypeScript on Node 22, no framework and no runtime dependencies besides the compiler. `src/world.ts` is the world, the step rule, the checksum and the wire format; `src/sync.ts` the tick, link and client simulation; `src/fleet.ts` placement, migration, the manifest and the benchmark.
-- The link is a seeded queue with per-packet latency, jitter and loss in both directions; the same seed gives the same run.
-- Server input handling: out-of-order and duplicate inputs are dropped by sequence number, an input older than the last accepted is ignored, a missing input holds the last direction for two ticks and then stops the entity.
-- Not modelled: the real engine's replication layer, UDP, interest management and encryption.
-- `npm test` builds and runs `node --test` (10 tests): determinism, delta round-trip, no checksum mismatch in any preset, validation versus trust, prediction convergence, reconnect inside and past the grace window, drain with and without spare capacity, benchmark shape.
+- **Privacy:** the server keeps no visitor data. Each run is computed from the settings you send.
+- **Repeatable:** the network is random but seeded, so the same settings give the same run.
+- **Checked wider:** 180 extra runs with 60 seeds, up to 600 ms delay and 30% loss, gave no checksum mismatch, and the player's position matched the server at the end of each.
+- **Bytes saved:** in the cross-ocean preset, sending changes used 48.5% fewer bytes than sending full updates.
+- **Fleet file:** the page prints an Agones `Fleet` manifest for the regions in use. It is text only and is not applied to a cluster.
+- **Not included:** a game engine, real network traffic, encryption, and sending players only what is near them.

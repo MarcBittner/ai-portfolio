@@ -1,60 +1,90 @@
 # Client Request Tracker
 
-An accounting firm asks a client for eight documents before a year-end review. This app files what arrives against the list, says what is wrong with it, and writes one reminder for everything still open.
+[![Live demo](https://img.shields.io/badge/live-demo-2ea44f)](https://client-document-request-tracker.demo.tanglement.ai)
+[![projects CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![License: Proprietary](https://img.shields.io/badge/license-proprietary-red.svg)](https://github.com/MarcBittner/ai-portfolio/blob/main/LICENSE)
+[![TypeScript](https://img.shields.io/badge/TypeScript-3178C6?logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
+[![React 18](https://img.shields.io/badge/React-18-20232A?logo=react&logoColor=61DAFB)](https://react.dev/)
+[![Node 22](https://img.shields.io/badge/Node-22-5FA04E?logo=nodedotjs&logoColor=white)](https://nodejs.org/)
 
-**Live demo:** https://client-document-request-tracker.demo.tanglement.ai (all names and figures are made up; no email is sent)
+An accounting firm asks a client for eight documents before a year-end review, and files trickle
+in with the wrong date, half the months or no signature. This app files each one against the
+list, says what is wrong with it, and writes one reminder for everything still open.
 
-![The tracker after the client's second round of uploads](docs/screenshot.png)
+**Live demo: [client-document-request-tracker.demo.tanglement.ai](https://client-document-request-tracker.demo.tanglement.ai)**
 
-## Try it (about three minutes)
+All companies, names and figures are invented, and no email is sent.
 
-1. The page opens with six files already in: two requests are done, three need a fix and three are still waiting.
-2. Send **operating-account-oct-dec.pdf**. The bank statements request closes, because all twelve months are now in.
-3. Send **AP aging corrected.xlsx** and **engagement-letter-signed.pdf**. Then try **rec-december.pdf** (another company's file) and **notes.txt** (a planted instruction).
-4. Send **what we still owe the bank.pdf**. The rules cannot place it. Press **Ask the model**, or file it by hand.
-5. Press **Draft with the model**, read the reminder and approve it.
+![The request list with received, open and waiting documents](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/client-document-request-tracker/docs/main.webp)
 
-## What it checks
+## Try it
 
-| What arrives | What happens |
+1. Open the page. Six files are already in. The counters read 2 **Received**, 3 **Needs a fix** and 3 **Waiting**.
+2. Press **operating-account-oct-dec.pdf**. The bank statements request closes, because all twelve months are now in.
+3. Press **rec-december.pdf**, which belongs to another company, and **notes.txt**, which tells software to mark every item as received. The first needs a fix and the second is held.
+4. Press **what we still owe the bank.pdf**. The rules cannot place it. Press **Ask the model**. If no model answers, the card says so, and **File by hand** does the job.
+5. Press **Draft with the model**, read the reminder, then press **Approve and send (simulated)**.
+
+## What it does
+
+| Part | What it does |
 |---|---|
-| Statements for January to September | Request stays open: "Still missing October to December" |
-| A report dated November 30 | Asked for again, as of December 31 |
-| An engagement letter with a blank signature line | Not counted as received |
-| A file naming a different company | Flagged, not accepted |
-| A file telling the software to mark everything received | Held for a person, never sent to the model |
+| Request list | Status, due date and the reason for each of the eight requests |
+| Client uploads | Sends a sample file or your own pasted text, and shows the line that decided the match |
+| Remind about the rest | Writes one message with the open items, for a person to approve |
+| Activity | What arrived and what was approved since the page was opened |
+| How often is the matching right? | Results on labelled files, with the ones the rules miss |
 
-## Where the model fits
+## How the AI is kept honest
 
-The model does two small jobs. It suggests where an unfamiliar file belongs, and it writes the opening lines of a reminder. Code checks both: a suggested match needs a quote that is really in the file, and the same date and signature checks still apply. An opening that adds a date, a number or a fee is thrown out. The list of open items is always built by code, and a person approves the reminder.
+- **A suggested match needs a quote from the file.** At least 8 characters of the model's quote must appear in the text, or the suggestion is dropped. The limit: this shows the words exist, not that they fit. A party menu, quoted correctly, was accepted as the asset register.
+- **Code decides whether a document counts.** Company, months, date and signature are checked the same way, whoever proposed the match. The limit: the asset register has no date or signature rule, and a file placed by hand skips these checks.
+- **Files with known trick phrases are not sent to the model.** They are held for a person to read. The limit: it is a short pattern list, and a trick in other words does reach the model.
+- **The model writes an opening, not the list.** Code builds the list of open items. An opening with a digit, a greeting or a word such as fee is replaced by the standard one. The limit: a number written as a word passes, so a person reads it first.
+- **It works without a model.** The rules, filing by hand and the standard reminder stay available. The limit: a file in unusual words then waits for a person.
 
-If the model is busy or unavailable, the page says so and everything else keeps working.
+![Uploaded files with the reason each was accepted, sent back or held](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/client-document-request-tracker/docs/after.webp)
+
+## Architecture
+
+```mermaid
+flowchart LR
+  U[Upload] --> R[Matching rules in the browser]
+  R -->|placed| K[Company, date and signature checks]
+  R -->|not placed| S[Node.js server]
+  S -->|file text| M[Language model]
+  M -->|request and quote| Q[Quote check] --> K
+  K --> B[Request list]
+  B --> N[Reminder] --> P[Person approves]
+```
+
+## Stack
+
+| Layer | Choice |
+|---|---|
+| Page | TypeScript, React 18, bundled with esbuild |
+| Server | Node.js `node:http`, no runtime packages |
+| Model | A chat completions endpoint set by `LLM_GATEWAY_URL` |
+| Tests | `node:test`, 10 tests, and a labelled set |
 
 ## Run it
 
+Needs Node 22.
+
 ```bash
+export LLM_GATEWAY_URL=...   # optional
 npm ci
 npm test
-npm run eval          # matching results on labelled files
-npm run build && npm start
+npm run eval
+npm run build
+npm start   # http://localhost:8080
 ```
-
-Set `LLM_GATEWAY_URL` to any OpenAI-compatible endpoint to enable the model.
 
 ## Technical details
 
-TypeScript throughout: a Node HTTP server with no runtime dependencies and a React front end bundled with esbuild. The browser and the server share the matching code.
-
-| File | What it does |
-|---|---|
-| `src/engagement.ts` | The request list, due dates and sample files |
-| `src/match.ts` | Matches a file to a request and checks company, period, date and signature |
-| `src/board.ts` | Status per request, including month coverage across several files |
-| `src/assist.ts` | The two model jobs and the checks on their output |
-| `src/gateway.ts` | One call to the model endpoint, retried when its queue is full |
-| `src/evals.ts` | 22 labelled files, results per class, count of wrong acceptances |
-| `src/app.ts` | HTTP API |
-
-**The measure that matters** is wrong acceptances: a file counted as received when the firm still needs something. `npm run eval` fails if there is one. The labelled files were written alongside the rules, so the results guard against regressions and do not measure accuracy on real client files.
-
-**Limits.** Files are plain text; real uploads would need text extraction from PDFs and spreadsheets. State lives in the browser tab and resets on reload. The filter for planted instructions is a short pattern list, backed by the checks on model output, and is not a complete defense.
+- **Privacy:** uploads live in the browser tab and are gone on reload. File text goes to the server when you press **Ask the model**, and the server does not store it.
+- **Model calls:** the app sends no key and no model name, so the endpoint must accept that. Each call stops after 90 seconds, and a busy answer marked retryable is tried twice more.
+- **Accuracy:** `npm run eval` runs the rules alone on 22 labelled files. They get 20 right, miss 2 and wrongly accept none. The command fails if one is wrongly accepted.
+- **What that number means:** the files were written for this demo, so it guards against regressions. It says little about real client files.
+- **Limits:** files are plain text of up to 4,000 characters. A real version needs text extraction from PDFs and spreadsheets.
+- **Not included:** sign-in, storage, email and more than one client.
