@@ -1,0 +1,94 @@
+<% m = ->(c) { Money.format(c) } %>
+<h1>Remittance matching to ERP</h1>
+<p>A distributor's customers pay by ACH, wire and lockbox check, and the note with the money is messy. This matches each payment to open invoices, posts it once, and syncs the receipt to the ERP.</p>
+<p class="soft">Invented data. Your copy is private to this browser. For matching, a model only names invoices; code checks every amount.</p>
+<% if flash[:notice] %><p class="notice" role="status"><%= flash[:notice] %></p><% end %>
+
+<div class="row">
+  <%= button_to "Run the morning batch", batch_path %>
+  <%= form_with url: erp_path, class: "row" do %>
+    <label for="mode">ERP behaviour</label>
+    <%= select_tag :mode, options_for_select(Desk::ERP_MODES.map { |k, v| [v, k] }, @desk.erp_mode) %>
+    <button class="alt">Set</button>
+  <% end %>
+  <%= button_to "Reset sample data", reset_path, form: { class: "" }, class: "alt" %>
+</div>
+
+<h2>Payments received</h2>
+<% @payments.each do |p| %>
+  <% proposal = p.proposal %>
+  <section class="card" id="p<%= p.id %>">
+    <div class="row">
+      <strong><%= p.bank_trace %></strong>
+      <span><%= p.customer %></span>
+      <span class="soft"><%= p.channel %></span>
+      <strong><%= m.(p.amount_cents) %></strong>
+      <span class="tag <%= p.status %>"><%= { "new" => "not matched", "ready" => "ready to post", "review" => "needs a person", "posted" => "posted", "duplicate" => "duplicate, held" }[p.status] %></span>
+      <% if p.erp_sync %><span class="tag <%= p.erp_sync.state %>">ERP: <%= { "queued" => "queued", "retrying" => "retrying", "synced" => "synced #{p.erp_sync.erp_ref}", "dead" => "failed" }[p.erp_sync.state] %></span><% end %>
+    </div>
+    <p>Note: <code><%= p.remittance %></code></p>
+    <% if proposal %>
+      <% if proposal["how"] %><p class="soft">Matched by: <%= proposal["how"] %></p><% end %>
+      <% if proposal["lines"].any? %>
+        <ul>
+          <% proposal["lines"].each do |l| %>
+            <li>INV <%= l["number"] %> (<%= l["job"] %>): <%= m.(l["cash_cents"]) %><% if l["discount_cents"] > 0 %> plus <%= m.(l["discount_cents"]) %> discount<% end %></li>
+          <% end %>
+          <% if proposal["unapplied_cents"] > 0 %><li>Unapplied cash: <%= m.(proposal["unapplied_cents"]) %></li><% end %>
+        </ul>
+      <% end %>
+      <% proposal["flags"].each do |f| %><p class="review"><%= f %></p><% end %>
+    <% end %>
+    <% if p.erp_sync&.last_error %><p class="dead">ERP: <%= p.erp_sync.last_error %> (try <%= p.erp_sync.attempts %>)</p><% end %>
+    <% if p.note %><p class="soft"><%= p.note %></p><% end %>
+    <div class="row">
+      <% if %w[new ready review].include?(p.status) %><%= button_to "Match", match_path(p.id), class: (p.status == "new" ? nil : "alt") %><% end %>
+      <% if p.status == "ready" %>
+        <%= button_to "Post", approve_path(p.id) %>
+        <%= button_to "Post 5 times at once", race_path(p.id), class: "alt" %>
+      <% end %>
+      <% if p.status == "review" && proposal["lines"].any? %>
+        <%= form_with url: approve_path(p.id), class: "row" do %>
+          <input type="text" name="reason" placeholder="Reason for approving" aria-label="Reason for approving <%= p.bank_trace %>" maxlength="120">
+          <button>Approve and post</button>
+        <% end %>
+        <%= button_to "Draft note to customer", note_path(p.id), class: "alt" %>
+      <% end %>
+      <% if p.status == "posted" %><%= button_to "Send the same request again", resend_path(p.id), class: "alt" %><% end %>
+      <% if p.erp_sync&.state == "dead" %><%= button_to "Retry ERP sync", replay_path(p.id) %><% end %>
+    </div>
+  </section>
+<% end %>
+
+<h2>Books against ERP</h2>
+<div class="card">
+  <p>Cash posted in the ledger: <strong><%= m.(@books.cash_posted) %></strong>. Cash receipts in the ERP: <strong><%= m.(@books.cash_in_erp) %></strong>.
+     Debits equal credits: <strong><%= @books.balanced? ? "yes" : "NO" %></strong>.</p>
+  <% if @books.missing.any? %>
+    <p class="review">Posted here, not yet in the ERP: <%= @books.missing.map(&:bank_trace).join(", ") %></p>
+  <% else %>
+    <p class="posted">No differences.</p>
+  <% end %>
+</div>
+
+<h2>Open invoices</h2>
+<div class="scroll">
+  <table>
+    <tr><th>Invoice</th><th>Customer</th><th>Job</th><th>Issued</th><th class="num">Amount</th><th class="num">Open</th></tr>
+    <% @invoices.each do |i| %>
+      <tr><td><%= i.number %></td><td><%= i.customer %></td><td><%= i.job_name %></td><td><%= i.issued_on %></td><td class="num"><%= m.(i.amount_cents) %></td><td class="num"><%= m.(i.open_cents) %></td></tr>
+    <% end %>
+  </table>
+</div>
+
+<h2>Audit trail</h2>
+<div class="card">
+  <% if @events.empty? %><p class="soft">Nothing yet. Run the morning batch.</p><% end %>
+  <ul><% @events.each do |e| %><li><strong><%= e.actor %></strong> <%= e.message %></li><% end %></ul>
+</div>
+
+<h2>The same posting over the API</h2>
+<div class="card">
+  <p>Your token: <code><%= @desk.token %></code></p>
+  <p><code>POST /api/v1/payments/<%= @payments.first&.id %>/posting</code> with headers <code>X-Desk-Token</code> and <code>Idempotency-Key</code>. A repeat of the same request returns the stored reply with <code>Idempotent-Replayed: true</code>.</p>
+</div>

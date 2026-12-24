@@ -1,0 +1,15 @@
+source "https://rubygems.org"
+
+gem "railties", "~> 8.1.0"
+gem "activerecord", "~> 8.1.0"
+gem "actionpack", "~> 8.1.0"
+gem "actionview", "~> 8.1.0"
+gem "pg", "~> 1.5"
+gem "puma", "~> 6.4"
+gem "sidekiq", "~> 7.3"
+gem "connection_pool", "< 3"
+gem "rake"
+
+group :test do
+  gem "minitest", "~> 5.25"
+end

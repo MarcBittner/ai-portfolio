@@ -1,0 +1,8 @@
+default: &default
+  adapter: postgresql
+  url: <%= ENV.fetch("DATABASE_URL", "postgres://app@127.0.0.1:5432/app") %>
+  max_connections: 12
+
+development: *default
+test: *default
+production: *default
