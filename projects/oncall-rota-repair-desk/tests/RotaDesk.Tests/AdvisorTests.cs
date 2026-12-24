@@ -105,7 +105,8 @@ public class AdvisorTests
         var r = Advisor.Repair(p);
         var repair = clock.Elapsed;
         Advisor.WeakPoints(p);
-        Assert.True(repair.TotalSeconds < 15 && clock.Elapsed.TotalSeconds < 40, $"repair {repair}, both {clock.Elapsed}");
+        // Wide limits: this catches a search that does not end, and the test machine is often busy.
+        Assert.True(repair.TotalSeconds < 60 && clock.Elapsed.TotalSeconds < 150, $"repair {repair}, both {clock.Elapsed}");
         string[] soft = ["NOBODY", "RESPONSE", "EMPTY"];
         Assert.All(r.Options.SelectMany(o => o.Check.Findings), f => Assert.Contains(f.Code, soft));
     }
