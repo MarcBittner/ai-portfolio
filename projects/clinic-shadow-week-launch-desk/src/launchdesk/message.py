@@ -39,11 +39,19 @@ def template(c: dict, span: tuple[str, str]) -> str:
     return "\n".join([*out, "", "Thank you."])
 
 
+DAYS = "Monday|Tuesday|Wednesday|Thursday|Friday|Saturday|Sunday"
+SMALL = ("two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen seventeen eighteen nineteen").split()
+NUMBERS = {w: str(n) for n, w in enumerate(SMALL, 2)} | {
+    w: str(n) for n, w in zip(range(20, 100, 10), "twenty thirty forty fifty sixty seventy eighty ninety".split(), strict=True)} | {"hundred": "100"}
 MONTHS = "January|February|March|April|May|June|July|August|September|October|November|December"
 
 
 def _dates(text: str) -> set[str]:
     return {f"{m} {int(d)}" for m, d in re.findall(rf"\b({MONTHS}) (\d{{1,2}})\b", text)}
+
+
+def _weekdays(text: str) -> set[str]:
+    return {f"{w}, {m} {int(d)}" for w, m, d in re.findall(rf"\b({DAYS}),? ({MONTHS}) (\d{{1,2}})\b", text)}
 
 
 def _figures(text: str) -> set[str]:
@@ -64,10 +72,16 @@ def problem(text: str, c: dict, draft: str) -> str:
             name = "nurse" if q["kind"] == "nurse" else parts[2]
             if name.lower() not in low:
                 return f"The model's message left out the question about {name}."
+            if q["kind"] == "rule" and parts[3].lower() not in low:
+                return f"The model's message left out {parts[3]} in the question about {name}."
     if lost := _dates(draft) & {_day(x).split(", ")[1] for x in (c["go_live"], c["answer_by"]) if x} - _dates(text):
         return f"The model's message left out {sorted(lost)[0]}."
     if new := _dates(text) - _dates(draft):
         return f"The model's message named {sorted(new)[0]}, which is not in the plan."
+    if new := _weekdays(text) - _weekdays(draft):
+        return f"The model's message put a wrong weekday on a date: {sorted(new)[0]}."
+    if new := [w for w in re.findall(r"[a-z]+", low) if w in NUMBERS and NUMBERS[w] not in _figures(draft)]:
+        return f"The model's message had a number that is not in the replay: {new[0]}."
     if new := _figures(text) - _figures(draft):
         return f"The model's message had a number that is not in the replay: {sorted(new)[0]}."
     if c["decision"] == "Hold" and not re.search(r"\b(if|once|provided|as soon as|when)\b", low):

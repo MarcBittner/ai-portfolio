@@ -70,7 +70,7 @@ class Week:
 
 class Answer(BaseModel):
     who: str = Field(pattern="^(staff|sheet)$")
-    value: str = Field(default="", max_length=80)
+    value: str = Field(default="", max_length=200)
     sign_off: str = Field(default="", max_length=40)
 
 
@@ -91,7 +91,7 @@ def _rows(text: str, name: str, columns: list[str]) -> list[tuple[int, dict]]:
     reader = csv.DictReader(io.StringIO(text.strip().lstrip("\ufeff")))
     head = [h.strip().lower() for h in reader.fieldnames or []]
     if not head:
-        raise DataError(f"The {name.lower()} is empty.")
+        raise DataError(f"The {name.lower()} {'are' if name == 'Calls' else 'is'} empty.")
     if missing := [c for c in columns if c not in head]:
         raise DataError(f"{name}: the first line needs a column named {', '.join(missing)}.")
     reader.fieldnames = head
@@ -160,8 +160,18 @@ def read_week(rules_csv: str, terms_csv: str, calls_csv: str, phrases: list[str]
     return Week(rules, terms, calls, [p.strip().lower() for p in phrases if p.strip()], types)
 
 
-def _says(note: str, phrase: str) -> bool:
-    return re.search(rf"(?<!\w){re.escape(phrase.lower())}(?!\w)", note.lower()) is not None
+def _says(call: Call, phrases: str) -> bool:
+    """One of the phrases, separated by commas, is in the note or the reason."""
+    texts = call.note.lower(), call.reason.lower()
+    return any(p in t and re.search(rf"(?<!\w){re.escape(p)}(?!\w)", t) for p in _split(phrases) for t in texts)
+
+
+def _split(phrases: str) -> list[str]:
+    return list(dict.fromkeys(p for p in (" ".join(x.lower().split()) for x in phrases.split(",")) if p))
+
+
+def _payer(p: str) -> str:
+    return p or "self-pay"
 
 
 def _gaps(rule: Rule, call: Call) -> tuple[str, ...]:
@@ -207,13 +217,14 @@ def _apply(week: Week, qid: str, answer: Answer, calls: list[Call]) -> tuple[Wee
     if kind == "nurse":
         if answer.who != "staff":
             raise DataError("A call that staff sent to the nurse line cannot be waved through. Add a phrase.")
-        phrase = " ".join(answer.value.lower().split())
-        if len(phrase) < 3:
+        phrases = _split(answer.value)
+        if not phrases or min(map(len, phrases)) < 3:
             raise DataError("Choose or type the phrase that sends such a call to the nurse line.")
         if not answer.sign_off.strip():
             raise DataError("A nurse line phrase needs the clinical lead's sign-off. Type their initials.")
-        note = f'All clinics: "{phrase}" goes to the nurse line, signed off by {answer.sign_off.strip()}'
-        return replace(week, phrases=[*week.phrases, phrase]), note
+        names = _join(f'"{p}"' for p in phrases)
+        note = f"All clinics: {names} {'goes' if len(phrases) == 1 else 'go'} to the nurse line, signed off by {answer.sign_off.strip()}"
+        return replace(week, phrases=[*week.phrases, *phrases]), note
     if kind == "term":
         if answer.who == "sheet":
             return week, ""
@@ -224,14 +235,23 @@ def _apply(week: Week, qid: str, answer: Answer, calls: list[Call]) -> tuple[Wee
         return week, ""
     provider, visit, gaps = rest
     if gaps == "visit_type":
-        ages, seen, payers = [c.age for c in calls], {c.patient for c in calls}, sorted({c.payer for c in calls if c.payer})
+        ages, seen, payers = [c.age for c in calls], {c.patient for c in calls}, sorted({c.payer for c in calls})
         row = Rule(clinic, provider, visit, min(ages), max(ages), seen.pop() if len(seen) == 1 else "any", frozenset(payers))
-        text = f"new row, ages {row.min_age} to {row.max_age}, {row.patients} patients, {_join(payers) or 'any payer'}"
+        text = f"new row, ages {row.min_age} to {row.max_age}, {row.patients} patients, {_join(map(_payer, payers))}"
         return replace(week, rules=[*week.rules, row]), f"{provider}, {visit}: {text}"
-    want = tuple(gaps.split("+"))
-    rows = [i for i, r in enumerate(week.rules) if (r.clinic, r.provider, r.visit_type) == (clinic, provider, visit)]
-    at = next(i for i in rows if any(_gaps(week.rules[i], c) == want for c in calls))
-    old = week.rules[at]
+    want, rules, notes = tuple(gaps.split("+")), list(week.rules), []
+    for i, r in enumerate(week.rules):
+        if (r.clinic, r.provider, r.visit_type) == (clinic, provider, visit):
+            # A call that an earlier row now takes needs no second change.
+            mine = [c for c in calls if _gaps(r, c) == want and not any(
+                (x.clinic, x.provider, x.visit_type) == (clinic, provider, visit) and not _gaps(x, c) for x in rules)]
+            if mine:
+                rules[i], said = _widened(r, want, mine)
+                notes += [n for n in said if n not in notes]
+    return replace(week, rules=rules), f"{provider}, {visit}: {_join(notes)}"
+
+
+def _widened(old: Rule, want: tuple[str, ...], calls: list[Call]) -> tuple[Rule, list[str]]:
     new, notes = old, []
     if "min_age" in want:
         new = replace(new, min_age=min(c.age for c in calls))
@@ -245,8 +265,8 @@ def _apply(week: Week, qid: str, answer: Answer, calls: list[Call]) -> tuple[Wee
     if "payers" in want:
         more = {c.payer for c in calls}
         new = replace(new, payers=old.payers | more)
-        notes.append(f"also takes {_join(sorted(more))}")
-    return replace(week, rules=[*week.rules[:at], new, *week.rules[at + 1:]]), f"{provider}, {visit}: {_join(notes)}"
+        notes.append(f"also takes {_join(map(_payer, sorted(more)))}")
+    return new, notes
 
 
 def _outcome(week: Week, call: Call, sheet_holds: set[str]) -> str:
@@ -254,9 +274,9 @@ def _outcome(week: Week, call: Call, sheet_holds: set[str]) -> str:
     if call.booked in could:
         return "Agrees"
     if call.booked == NURSE:
-        return "Missed nurse line" if could else "To staff"
+        return "Missed nurse line" if could else "Left to staff"
     if not could or could == {NURSE}:
-        return "To staff"
+        return "Left to staff"
     return "Staff corrected" if _question_id(week, call) in sheet_holds else "Wrong provider"
 
 
@@ -267,7 +287,7 @@ def _groups(week: Week, sheet_holds: set[str]) -> dict[str, list[Call]]:
         result = _outcome(week, c, sheet_holds)
         if result in ("Agrees", "Staff corrected") or decide(week, c) == {NURSE}:
             continue
-        if result == "To staff" and c.booked == NURSE:
+        if result == "Left to staff" and c.booked == NURSE:
             continue
         out.setdefault(_question_id(week, c), []).append(c)
     return out
@@ -325,7 +345,7 @@ def _describe(qid: str, calls: list[Call], week: Week) -> dict:
             elif g == "patients":
                 parts.append(f"The sheet says {provider} takes only {row.patients} patients for {visit}")
             else:
-                parts.append(f"The sheet does not list {_join(sorted({c.payer or 'self-pay' for c in calls}))} for {provider} and {visit}")
+                parts.append(f"The sheet does not list {_join(sorted({_payer(c.payer) for c in calls}))} for {provider} and {visit}")
         who = f"{n} {'new ' if gaps == 'patients' and row.patients == 'established' else ''}patient{'s' * (n > 1)} {span}"
         text = f"{'. '.join(parts)}. Staff booked {who} there."
     return {"id": qid, "kind": kind, "text": text, "owner": owner, "wait": wait, "calls": [c.id for c in calls], "options": options}
@@ -336,11 +356,30 @@ def _phrases(week: Week, missed: list[Call]) -> list[dict]:
     dull = set("a an and the since for with has had is was on in of to at my her his after this last today morning night noon day days".split())
     found: Counter = Counter()
     for c in missed:
-        w = re.findall(r"[a-z']+", c.note.lower())
-        found.update({" ".join(w[i:i + n]) for n in (2, 3) for i in range(len(w) - n + 1) if not {w[i], w[i + n - 1]} & dull})
-    out = [{"value": p, "explains": sum(_says(c.note, p) for c in missed),
-            "extra": sum(_says(c.note, p) and c.booked != NURSE and decide(week, c) != {NURSE} for c in week.calls)} for p in found]
-    return sorted(out, key=lambda o: (-o["explains"], o["extra"], len(o["value"]), o["value"]))[:4]
+        for text in (c.note, c.reason):
+            w = re.findall(r"[a-z']+", text.lower())
+            found.update({" ".join(w[i:i + n]) for n in (2, 3) for i in range(len(w) - n + 1) if not {w[i], w[i + n - 1]} & dull})
+
+    # Most missed calls that carry the phrase, then the shortest. Only the best 200 are tried.
+    likely = sorted(found, key=lambda p: (-found[p], len(p), p))[:200]
+    hits = {p: {i for i, c in enumerate(missed) if _says(c, p)} for p in likely}
+    ordinary = [c for c in week.calls if c.booked != NURSE and decide(week, c) != {NURSE}]
+
+    def option(p: str, caught: set[int]) -> dict:
+        return {"value": p, "explains": len(caught), "extra": sum(_says(c, p) for c in ordinary)}
+
+    out = sorted((option(p, hits[p]) for p in likely), key=lambda o: (-o["explains"], o["extra"], len(o["value"]), o["value"]))
+    if out and out[0]["explains"] < len(missed):
+        # No single phrase catches them all: add the phrase that catches most of the rest, again and again.
+        chosen, caught = "", set()
+        while best := max((p for p in likely if hits[p] - caught), key=lambda p: len(hits[p] - caught), default=None):
+            longer = f"{chosen}, {best}" if chosen else best
+            if len(longer) > 200:
+                break
+            chosen, caught = longer, caught | hits[best]
+        if "," in chosen:
+            out.insert(0, option(chosen, caught))
+    return out[:4]
 
 
 def upper_bound(wrong: int, n: int) -> float:
@@ -390,11 +429,11 @@ class Calendar:
 def _measure(week: Week, holds: set[str], clinic: str, limits: Limits) -> dict:
     calls = [c for c in week.calls if c.clinic == clinic]
     out = Counter(_outcome(week, c, holds) for c in calls)
-    booked, wrong, missed, staff = len(calls) - out["To staff"], out["Wrong provider"], out["Missed nurse line"], out["To staff"]
+    booked, wrong, missed, staff = len(calls) - out["Left to staff"], out["Wrong provider"], out["Missed nurse line"], out["Left to staff"]
     failed = [k for k, bad in (("nurse", missed > 0), ("wrong", wrong * 100 > limits.wrong_pct * booked),
                                ("staff", staff * 100 > limits.staff_pct * len(calls)), ("calls", len(calls) < limits.min_calls)) if bad]
     return {"total": len(calls), "booked": booked, "wrong": wrong, "missed": missed, "to_staff": staff, "failed": failed,
-            "agrees": out["Agrees"] + out["Staff corrected"]}
+            "agrees": out["Agrees"], "corrected": out["Staff corrected"]}
 
 
 def _needed(week: Week, holds: set[str], clinic: str, open_questions: list[dict], limits: Limits) -> list[str] | None:
@@ -404,6 +443,8 @@ def _needed(week: Week, holds: set[str], clinic: str, open_questions: list[dict]
         return []
     week = replace(week, calls=[c for c in week.calls if c.clinic == clinic], rules=[r for r in week.rules if r.clinic == clinic])
     best = {q["id"]: Answer(who="staff", value=q["options"][0]["value"] if q["options"] else "", sign_off="x") for q in open_questions}
+    # A nurse line call without a note gives no phrase to try, so its question has no answer the app can test.
+    open_questions = [q for q in open_questions if q["options"] or q["kind"] == "rule"]
     # Every set of the six biggest questions, fewest first. If none is enough, the rest are added one by one, biggest first.
     front = open_questions[:6]
     sets = [s for n in range(1, len(front) + 1) for s in sorted(

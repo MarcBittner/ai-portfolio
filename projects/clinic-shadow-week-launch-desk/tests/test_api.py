@@ -104,3 +104,27 @@ def test_dead_model(body, monkeypatch):
 def test_health_and_data_is_packaged():
     assert client.get("/health").json() == {"status": "ok"}
     assert (Path(message.__file__).parent / "data" / "calls.csv").is_file()
+
+
+def test_a_go_live_day_off_is_refused(body):
+    for change in ({"go_live": "2027-03-14"}, {"holidays": ["2027-03-15"]}):
+        r = client.post("/api/board", json=body | {"settings": body["settings"] | change})
+        assert r.status_code == 422 and "not a working day" in r.json()["detail"]
+
+
+def test_a_request_far_too_large_is_refused_before_it_is_read():
+    r = client.post("/api/board", content=b"x" * 3_000_001)
+    assert r.status_code == 413 and "too large" in r.json()["detail"]
+    r = client.post("/api/board", content=iter([b"x" * 1000]))  # no length given
+    assert r.status_code == 411
+
+
+@pytest.mark.parametrize("old, new, fault", [
+    ("Thursday, March 11", "Tuesday, March 11", "Tuesday"),
+    ("5 patients", "fifty patients", "fifty"),
+    ("for well child visits", "", "Well child"),
+])
+def test_model_message_with_a_wrong_weekday_a_number_in_words_or_no_visit(body, old, new, fault):
+    c = clinic(client.post("/api/board", json=body).json(), "Harbor")
+    r = message.write(c, ("2027-03-01", "2027-03-05"), chat=lambda s, p: (GOOD.replace(old, new), "test model"))
+    assert r["written_by"] == "template" and fault in r["note"]

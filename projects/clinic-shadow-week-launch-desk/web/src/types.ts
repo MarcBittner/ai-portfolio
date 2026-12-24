@@ -4,7 +4,7 @@ export type Call = {
   id: string; day: string; reason: string; age: number; patient: string; payer: string; note: string; booked: string; assistant: string[]; outcome: string;
 };
 export type Clinic = {
-  clinic: string; decision: "Go" | "Hold"; total: number; booked: number; wrong: number; missed: number; to_staff: number; agrees: number;
+  clinic: string; decision: "Go" | "Hold"; total: number; booked: number; wrong: number; missed: number; to_staff: number; agrees: number; corrected: number;
   failed: ("nurse" | "wrong" | "staff" | "calls")[]; bound: number; questions: Question[]; needed: string[] | null; more_days: number;
   go_live: string | null; answer_by: string; planned_due: string; changes: string[]; calls: Call[];
   answered: { id: string; who: "staff" | "sheet"; note: string; calls: number }[];

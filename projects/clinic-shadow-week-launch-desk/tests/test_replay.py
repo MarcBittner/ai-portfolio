@@ -22,7 +22,7 @@ CALLS = """id,day,clinic,reason,age,patient,payer,note,booked
 2,2027-01-04,Elm,physical,16,new,Blue,school form,Dr. Ash
 3,2027-01-04,Elm,fu,50,new,Blue,moved here,Dr. Ash
 4,2027-01-05,Elm,wellness,50,new,Blue,yearly check,Dr. Ash
-5,2027-01-05,Elm,physical,60,new,Aetna,,Dr. Ash
+5,2027-01-05,Elm,physical,60,new,Crest,,Dr. Ash
 6,2027-01-05,Elm,fu,44,established,Blue,tight chest since noon,Nurse line
 7,2027-01-05,Oak,physical,30,new,Blue,chest pain last year,Dr. Cole
 8,2027-01-05,Oak,physical,30,new,Blue,,Dr. Cole
@@ -51,9 +51,9 @@ def test_each_call_has_one_outcome():
     assert outcomes(elm()) == {
         "1": "Agrees",
         "2": "Wrong provider",      # 16: only Dr. Birch fits, staff booked Dr. Ash
-        "3": "To staff",            # follow-up for a new patient: nobody fits
-        "4": "To staff",            # the word is not mapped
-        "5": "To staff",            # Dr. Ash does not take Aetna, Dr. Birch sees children
+        "3": "Left to staff",            # follow-up for a new patient: nobody fits
+        "4": "Left to staff",            # the word is not mapped
+        "5": "Left to staff",            # Dr. Ash does not take Crest, Dr. Birch sees children
         "6": "Missed nurse line",   # staff heard an emergency, the phrase list did not
     }
 
@@ -79,7 +79,7 @@ def test_sheet_right_keeps_the_rule_and_the_staff_booking_stops_counting():
     assert outcomes(c)["2"] == "Staff corrected" and c["changes"] == []
     # The assistant hands a call over when the sheet fits nobody, so that stays a handover.
     c = elm({"rule|Elm|Dr. Ash|Physical|payers": Answer(who="sheet")})
-    assert outcomes(c)["5"] == "To staff"
+    assert outcomes(c)["5"] == "Left to staff"
 
 
 def test_a_word_is_offered_with_how_many_bookings_each_type_explains():
@@ -87,7 +87,7 @@ def test_a_word_is_offered_with_how_many_bookings_each_type_explains():
     # A new patient of 50 with Blue fits Dr. Ash's physical, not a follow-up.
     assert [(o["value"], o["explains"]) for o in q["options"]] == [("Physical", 1), ("Follow-up", 0)]
     assert outcomes(elm({"term|Elm|wellness": Answer(who="staff", value="Physical")}))["4"] == "Agrees"
-    assert outcomes(elm({"term|Elm|wellness": Answer(who="staff", value="Follow-up")}))["4"] == "To staff"
+    assert outcomes(elm({"term|Elm|wellness": Answer(who="staff", value="Follow-up")}))["4"] == "Left to staff"
 
 
 def test_a_nurse_phrase_works_everywhere_and_shows_what_else_it_catches():
@@ -98,7 +98,7 @@ def test_a_nurse_phrase_works_everywhere_and_shows_what_else_it_catches():
     assert outcomes(done["clinics"][0])["6"] == "Agrees"
     b = board(week(), {"nurse|Elm": Answer(who="staff", value="chest", sign_off="CL")}, settings())
     # "chest pain last year" at Oak already went to the nurse. Staff booked it, so it is a handover, not a miss.
-    assert outcomes(b["clinics"][1])["7"] == "To staff"
+    assert outcomes(b["clinics"][1])["7"] == "Left to staff"
 
 
 def test_words_match_whole_words_only():
@@ -173,6 +173,7 @@ def test_provider_without_any_row_gets_one_from_the_bookings():
 
 @pytest.mark.parametrize("rules, terms, calls, message", [
     ("", TERMS, CALLS, "rule sheet is empty"),
+    (RULES, TERMS, "", "calls are empty"),
     (RULES.replace("min_age", "youngest"), TERMS, CALLS, "min_age"),
     (RULES.replace("18,120,any", "x,120,any"), TERMS, CALLS, "Rule sheet, line 2"),
     (RULES.replace("18,120,any", "19,18,any"), TERMS, CALLS, "line 2"),
@@ -189,7 +190,7 @@ def test_bad_data_names_the_line(rules, terms, calls, message):
 
 
 def test_billing_owns_a_question_that_also_names_a_payer():
-    c = elm(w=week(CALLS + "9,2027-01-05,Elm,physical,12,new,Aetna,,Dr. Ash\n"))
+    c = elm(w=week(CALLS + "9,2027-01-05,Elm,physical,12,new,Crest,,Dr. Ash\n"))
     q = next(q for q in c["questions"] if q["id"] == "rule|Elm|Dr. Ash|Physical|min_age+payers")
     assert (q["owner"], q["wait"]) == ("Billing lead", 2)
 
@@ -217,7 +218,7 @@ def test_sample_week():
 
 def test_a_big_week_with_many_questions_stays_quick_and_too_many_are_refused():
     def big(words):
-        rows = [f"{i},2027-03-0{1 + i % 5},Elm,odd{i % words},40,new,Aetna,,Dr. A" for i in range(2000)]
+        rows = [f"{i},2027-03-0{1 + i % 5},Elm,odd{i % words},40,new,Crest,,Dr. A" for i in range(2000)]
         return read_week("clinic,provider,visit_type,min_age,max_age,patients,payers\nElm,Dr. A,Physical,0,99,any,\nElm,Dr. B,Follow-up,0,99,any,\n",
                          "clinic,term,visit_type\nElm,physical,Physical\n",
                          "id,day,clinic,reason,age,patient,payer,note,booked\n" + "\n".join(rows), ["chest pain"])
@@ -229,3 +230,48 @@ def test_a_big_week_with_many_questions_stays_quick_and_too_many_are_refused():
     assert len(clinic["needed"]) == 80
     with pytest.raises(DataError, match="101 open questions"):
         board(big(MAX_QUESTIONS + 1), {}, settings)
+
+
+def test_a_nurse_call_without_a_note_does_not_break_the_week():
+    c = elm(w=week(CALLS.replace("tight chest since noon", "")))
+    q = next(q for q in c["questions"] if q["id"] == "nurse|Elm")
+    assert q["options"] == [] and c["needed"] is None and c["go_live"] is None
+
+
+def test_two_different_nurse_calls_can_be_caught_by_two_phrases():
+    w = week(CALLS + "9,2027-01-05,Elm,fu,44,established,Blue,numb left arm,Nurse line\n")
+    c = elm(w=w)
+    best = next(q for q in c["questions"] if q["id"] == "nurse|Elm")["options"][0]
+    assert best["explains"] == 2 and "nurse|Elm" in c["needed"]
+    after = elm({"nurse|Elm": Answer(who="staff", value="tight chest, numb left", sign_off="CL")}, w)
+    assert after["missed"] == 0 and after["changes"] == [
+        'All clinics: "tight chest" and "numb left" go to the nurse line, signed off by CL']
+
+
+def test_one_answer_changes_every_row_it_is_about():
+    rules = RULES + "Oak,Dr. Dale,Physical,0,120,new,Blue\nOak,Dr. Dale,Physical,0,120,established,Blue\n"
+    calls = CALLS + "9,2027-01-05,Oak,physical,70,new,Medicare,,Dr. Dale\n10,2027-01-05,Oak,physical,64,established,Medicare,,Dr. Dale\n"
+    a = {"rule|Oak|Dr. Dale|Physical|payers": Answer(who="staff")}
+    oak = board(week(calls, rules), a, settings())["clinics"][1]
+    assert outcomes(oak)["9"] == outcomes(oak)["10"] == "Agrees"
+
+
+def test_a_booking_to_correct_is_not_counted_as_agreement():
+    c = elm({"rule|Elm|Dr. Ash|Physical|min_age": Answer(who="sheet")})
+    assert (c["agrees"], c["corrected"]) == (1, 1)
+
+
+def test_a_patient_without_a_payer_is_named_self_pay():
+    a = {"rule|Oak|Dr. Dale|Physical|visit_type": Answer(who="staff")}
+    calls = CALLS + "9,2027-01-05,Oak,physical,70,new,,,Dr. Dale\n10,2027-01-05,Oak,physical,64,new,Blue,,Dr. Dale\n"
+    oak = board(week(calls), a, settings())["clinics"][1]
+    assert outcomes(oak)["9"] == outcomes(oak)["10"] == "Agrees" and "self-pay and Blue" in oak["changes"][0]
+
+
+def test_many_different_nurse_calls_stay_quick():
+    notes = [" ".join(f"{a}{(i * k) % 97}x" for k, a in enumerate("qwertyuiopasdfgh", 1)) for i in range(1500)]
+    calls = "id,day,clinic,reason,age,patient,payer,note,booked\n" + "\n".join(
+        f"{i},2027-01-05,Oak,physical,30,new,Blue,{n},Nurse line" for i, n in enumerate(notes))
+    start = process_time()
+    board(week(calls), {}, settings())
+    assert process_time() - start < 8

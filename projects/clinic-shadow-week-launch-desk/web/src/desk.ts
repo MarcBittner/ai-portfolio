@@ -23,6 +23,14 @@ export function stands(c: Clinic): string {
   ].filter(Boolean).join(", and ");
 }
 
+/** The first clinic on hold that an answer can move. */
+export const nextUp = (clinics: Clinic[]) => clinics.find((c) => c.decision === "Hold" && c.needed && c.needed.length > 0);
+
+/** A second phrase for the same clinic is added to the first, it does not replace it. */
+export function added(before: Answer | undefined, a: Answer): Answer {
+  return a.sign_off !== undefined && before?.value ? { ...a, value: `${before.value}, ${a.value}` } : a;
+}
+
 export type Saved = { answers: Record<string, Answer>; settings: Settings };
 
 export function load(raw: string | null): Saved | null {

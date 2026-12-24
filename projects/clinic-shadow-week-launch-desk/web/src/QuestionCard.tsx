@@ -2,14 +2,15 @@ import { useState } from "react";
 import { plural } from "./desk";
 import type { Answer, Call, Question } from "./types";
 
-export function QuestionCard({ q, must, busy, calls, onAnswer }: { q: Question; must: boolean; busy: boolean; calls: Call[]; onAnswer: (a: Answer) => void }) {
+export function QuestionCard({ q, must, stuck, busy, calls, onAnswer }: { q: Question; must: boolean; stuck: boolean; busy: boolean; calls: Call[]; onAnswer: (a: Answer) => void }) {
   const [value, setValue] = useState(q.options[0]?.value ?? "");
   const [sign, setSign] = useState("");
   const mine = calls.filter((c) => q.calls.includes(c.id));
+  const label = must ? "Needed to go live" : stuck ? "Over a limit even with this" : "Can wait";
   const id = q.id.replace(/\W+/g, "-");
   return (
     <li className={must ? "q must" : "q"}>
-      <p className="small"><b className={must ? "tag red" : "tag"}>{must ? "Needed to go live" : "Can wait"}</b> Ask the <b>{q.owner.toLowerCase()}</b>, who usually answers in {plural(q.wait, "working day")}.</p>
+      <p className="small"><b className={must || stuck ? "tag red" : "tag"}>{label}</b> Ask the <b>{q.owner.toLowerCase()}</b>. The plan allows {plural(q.wait, "working day")} for it.</p>
       <p className="ask">{q.text}</p>
       {q.kind === "rule" && (
         <div className="row">
@@ -33,8 +34,8 @@ export function QuestionCard({ q, must, busy, calls, onAnswer }: { q: Question; 
         <>
           <div className="fields">
             <div>
-              <label htmlFor={id}>Phrase that goes to the nurse line</label>
-              <input id={id} list={`${id}-l`} maxLength={80} value={value} onChange={(e) => setValue(e.target.value)} />
+              <label htmlFor={id}>Nurse line phrases, split by commas</label>
+              <input id={id} list={`${id}-l`} maxLength={200} value={value} onChange={(e) => setValue(e.target.value)} />
               <datalist id={`${id}-l`}>{q.options.map((o) => <option key={o.value} value={o.value} />)}</datalist>
             </div>
             <div>
@@ -42,10 +43,11 @@ export function QuestionCard({ q, must, busy, calls, onAnswer }: { q: Question; 
               <input id={`${id}-s`} maxLength={40} value={sign} onChange={(e) => setSign(e.target.value)} />
             </div>
           </div>
+          {q.options.length === 0 && <p className="small">These calls have no note to take a phrase from. Ask the clinical lead what the caller said.</p>}
           <ul className="small">
             {q.options.map((o) => <li key={o.value}>"{o.value}" catches {o.explains} of {q.calls.length}{o.extra ? ` and also stops ${plural(o.extra, "ordinary call")}` : " and no ordinary call"}</li>)}
           </ul>
-          <p className="small">The phrase works in all clinics. It also stops a caller who says "no {value || "such thing"}".</p>
+          <p className="small">A phrase works in all clinics. The match is on words only, so "no chest pain" would go to the nurse too.</p>
           <button disabled={busy} onClick={() => onAnswer({ who: "staff", value, sign_off: sign })}>Add the phrase</button>
         </>
       )}
