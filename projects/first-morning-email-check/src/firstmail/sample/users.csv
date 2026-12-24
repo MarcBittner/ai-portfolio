@@ -1,0 +1,10 @@
+user_id,name,email,active,market
+U1,Dana Whitlock,dana.whitlock@cresthillmedia.example,yes,Valley
+U2,Theo Brandt,theo.brandt@cresthillmedia.example,yes,Valley
+U3,Chris Lane,clane@valleyfm.example,yes,Valley
+U4,Christine Lane,christine.lane@cresthillmedia.example,yes,North Shore
+U5,Priya Nair,priya.nair@cresthillmedia.example,yes,North Shore
+U6,Owen Reed,owen.reed@cresthillmedia.example,yes,Harbor
+U7,Sofia Duarte,sofia.duarte@cresthillmedia.example,yes,Harbor
+U8,Lee Park,lee.park@cresthillmedia.example,no,Valley
+U9,Nina Costa,n.costa@cresthillmedia.example,yes,North Shore
