@@ -1,0 +1,5 @@
+name,zone,start,end,skills,donor_records,on_call
+Boston senior,America/New_York,09:00,17:00,device/access/app,yes,yes
+Boston specialist,America/New_York,09:00,17:00,device/access/app,yes,yes
+Portland specialist,America/Los_Angeles,09:00,17:00,device/access/app,yes,yes
+Portland junior,America/Los_Angeles,10:00,18:00,device/app,no,no
