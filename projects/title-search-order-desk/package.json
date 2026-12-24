@@ -2,7 +2,9 @@
   "name": "title-search-order-desk",
   "private": true,
   "type": "module",
-  "engines": { "node": ">=26" },
+  "engines": {
+    "node": ">=26"
+  },
   "scripts": {
     "start": "node src/server.ts",
     "test": "node --test --test-concurrency=1 test/*.test.ts",
@@ -23,5 +25,8 @@
     "@types/node": "26.6.12",
     "@types/pg": "8.23.1",
     "typescript": "6.0.3"
+  },
+  "overrides": {
+    "@swc/core": "1.15.47"
   }
 }
