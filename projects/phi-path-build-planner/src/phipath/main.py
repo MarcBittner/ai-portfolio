@@ -14,7 +14,7 @@ from .fixes import DEFAULT_COSTS, FIXES, FOR_RULE, HOME, OWN, SHARED, apply_fixe
 from .model import MAX_TEXT, Design, DesignError, parse_design
 from .plan import MAX_WEEKS, Project, make_plan
 from .sample import SAMPLE_WEEKS, sample_designs
-from .trace import RULES, Finding, Trace, check, unknown_fields
+from .trace import RULES, Finding, Trace, basis, check, unknown_fields
 
 MAX_PROJECTS = 12
 MAX_BODY = 1_000_000
@@ -73,9 +73,8 @@ async def plain_words(_, e: RequestValidationError):
     return JSONResponse({"detail": f"{place}: {message}" if place else message}, 422)
 
 
-def show_finding(f: Finding) -> dict:
-    title, basis = RULES[f.rule]
-    return {"rule": f.rule, "at": f.at, "title": title, "basis": basis, "text": f.text, "path": f.path,
+def show_finding(f: Finding, d: Design) -> dict:
+    return {"rule": f.rule, "at": f.at, "title": RULES[f.rule][0], "basis": basis(f.rule, d), "text": f.text, "path": f.path,
             "label_wrong": f.label_wrong}
 
 
@@ -86,7 +85,7 @@ def show(d: Design) -> dict:
         "components": [{**c.model_dump(), "holds_now": c.id in t.came_by} for c in d.components],
         "flows": [{**t.hop(f), "approval": f.approval, "smallest_group": f.smallest_group, "team_says": f.team_says}
                   for f in d.flows],
-        "findings": [show_finding(f) for f in check(d)], "unknown_fields": unknown_fields(d)}
+        "findings": [show_finding(f, d) for f in check(d)], "unknown_fields": unknown_fields(d)}
 
 
 def worth_trying(d: Design) -> list[str]:
@@ -146,9 +145,9 @@ def try_fixes(body: Try):
     changed = apply_fixes(d, set(body.fixes))
     before, after = check(d), check(changed)
     old, new = {f.key for f in before}, {f.key for f in after}
-    return {"design": show(changed), "closed": [show_finding(f) for f in before if f.key not in new],
-            "opened": [show_finding(f) for f in after if f.key not in old],
-            "left": [show_finding(f) for f in after if f.key in old]}
+    return {"design": show(changed), "closed": [show_finding(f, d) for f in before if f.key not in new],
+            "opened": [show_finding(f, d) for f in after if f.key not in old],
+            "left": [show_finding(f, d) for f in after if f.key in old]}
 
 
 @app.post("/api/note")

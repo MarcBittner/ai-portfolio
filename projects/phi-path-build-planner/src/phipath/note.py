@@ -20,7 +20,7 @@ WORDS = {w: n for n, w in enumerate(
     ["zero", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven", "twelve", "thirteen", "fourteen", "fifteen", "sixteen", "seventeen", "eighteen", "nineteen", "twenty"])} | {"thirty": 30, "forty": 40, "fifty": 50, "sixty": 60, "seventy": 70,
                                             "eighty": 80, "ninety": 90, "hundred": 100}
 PROMISE = re.compile(r"(?i)\b(compliant|compliance|guarantee\w*|certified|risk[- ]free|zero risk|fully safe)\b")
-SAYS_GO = re.compile(r"(?i)\b(goes live|go live now|is approved|can go live|is cleared|is ready|ready to go)\b")
+SAYS_GO = re.compile(r"(?i)\b(goes live|will go live|go live now|is approved|can go live|is cleared|is ready|ready to go)\b")
 SAYS_WAIT = re.compile(r"(?i)\b(waits?|waiting|on hold|not ready|blocked|cannot go|does not go|is delayed|postponed)\b")
 slots = threading.BoundedSemaphore(3)
 
@@ -85,6 +85,10 @@ def fault(n, plan: dict) -> str:
         extra = numbers(_strip(n[k], [*rows, *(v[0] for v in SHARED.values())])) - allowed(plan)
         if extra:
             return f"It used the number {min(extra):g}, which is not in the plan."
+        for part in re.split(r"(?<=[.!?;])\s+", n[k]):
+            for name, r in rows.items():
+                if name in part and (SAYS_GO if r["decision"] != "go" else SAYS_WAIT).search(_strip(part, list(rows))):
+                    return f"Its {k} contradicts the plan on {name}."
     for k, (name, _) in SHARED.items():
         if (k in plan["build"]) != (name.lower() in n["opening"].lower()):
             return f"Its opening {'left out' if k in plan['build'] else 'named'} {name}."

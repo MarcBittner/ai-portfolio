@@ -20,9 +20,7 @@ button.main { background: var(--deep); color: #fff; border-color: var(--deep); }
 button.main:hover:not(:disabled) { background: #1e4d57; }
 :focus-visible { outline: 3px solid #2b7de0; outline-offset: 2px; }
 select, input { min-height: 40px; border: 1px solid #8fa2a6; border-radius: 6px; background: var(--sheet); padding: 4px 8px; }
-header { display: flex; gap: 24px; justify-content: space-between; align-items: flex-start; }
-header p { color: var(--quiet); max-width: 80ch; }
-header button { flex: none; }
+header p { max-width: 125ch; text-wrap: pretty; }
 .quiet, footer { color: var(--quiet); font-size: .92rem; }
 .error { color: var(--hot); }
 .bar { padding: 10px 14px; background: var(--hot-soft); border-radius: 6px; }
@@ -33,6 +31,9 @@ header button { flex: none; }
 .decision .advice p { max-width: 85ch; }
 .decision .error { color: #ffc9c4; }
 .decision .changed { margin-top: 10px; padding-top: 10px; border-top: 1px solid #4c6d74; color: #ffe2a3; }
+.decision { flex-wrap: wrap; }
+.decision .advice { flex: 1; }
+.decision .slow { flex-basis: 100%; color: #ffe2a3; margin: 0; }
 .weeks { flex: none; }
 .weeks > span { display: block; font-size: .92rem; margin-bottom: 6px; }
 .weeks > div { display: flex; gap: 6px; align-items: flex-start; }
@@ -60,7 +61,7 @@ header button { flex: none; }
 .basis { color: var(--quiet); }
 .path { display: flex; flex-wrap: wrap; align-items: stretch; gap: 8px 4px; margin: 0 0 10px; }
 .leg { display: flex; gap: 4px; }
-.back { display: none; }
+.back, .below { display: none; }
 .node { border: 1.5px solid #8fa2a6; border-radius: 6px; padding: 6px 10px; background: var(--ground); display: grid; align-content: center; max-width: 132px; font-size: .92rem; line-height: 1.25; }
 .node b { font-weight: 600; }
 .node small { color: var(--quiet); }
@@ -105,11 +106,14 @@ td .number { max-width: 130px; }
 @media (max-width: 900px) {
   .back { display: inline-block; margin-bottom: 12px; }
   .two { grid-template-columns: minmax(0, 1fr); }
+  .below { display: grid; gap: 8px; justify-items: start; position: sticky; bottom: 0; margin-top: 12px; padding: 10px 14px; background: var(--deep); color: #fff; border-radius: 8px 8px 0 0; font-size: .92rem; }
+  .below p { margin: 0; }
+  .below button { color: var(--ink); }
 }
 @media (max-width: 640px) {
   main { padding: 14px 14px 40px; }
   h1 { font-size: 1.3rem; }
-  header, .decision { flex-direction: column; gap: 12px; }
+  .decision { flex-direction: column; gap: 12px; }
   .decision { padding: 16px; }
   .decision .lead { font-size: 1.12rem; }
   .projects li { flex-direction: column; gap: 0; padding: 4px 10px 10px 0; }
@@ -119,6 +123,13 @@ td .number { max-width: 130px; }
   .leg { flex-direction: column; align-items: flex-start; }
   .node, .arrow { max-width: 100%; width: auto; }
   table.controls { min-width: 0; }
+  table.hops thead { display: none; }
+  table.hops tr { display: block; padding: 10px 0; border-bottom: 1px solid var(--line); }
+  table.hops td { overflow-wrap: anywhere; display: block; border: 0; padding: 1px 0; }
+  table.hops td:nth-child(-n+2) { display: inline; font-weight: 600; }
+  table.hops td:nth-child(2)::before { content: "to "; font-weight: 400; }
+  table.hops td[data-label]::before { content: attr(data-label); color: var(--quiet); }
+  table.hops td:first-child::after { content: " "; }
   table.controls thead { display: none; }
   table.controls tr { display: block; padding: 10px 0; border-bottom: 1px solid var(--line); }
   table.controls td { display: block; border: 0; padding: 2px 0; }

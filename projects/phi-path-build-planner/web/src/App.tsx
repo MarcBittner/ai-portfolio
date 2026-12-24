@@ -53,6 +53,7 @@ export function App() {
   const [changed, setChanged] = useState("");
   const [error, setError] = useState("");
   const [again, setAgain] = useState(0);
+  const [slow, setSlow] = useState(false);
   const [picked, setPicked] = useState(location.hash.slice(1));
   const [fresh, setFresh] = useState("");
   const [note, setNote] = useState<Note | null>(null);
@@ -79,6 +80,7 @@ export function App() {
     setNoteState("");
     if (!state.projects.length) { setPlan(null); setDesigns([]); last.current = null; return; }
     const stop = new AbortController();
+    const long = setTimeout(() => setSlow(true), 900);
     const wait = setTimeout(() => {
       getPlan(state, stop.signal).then((r) => {
         setChanged(last.current && r.plan ? whatChanged(last.current, r.plan, sample.fixes) : "");
@@ -86,9 +88,10 @@ export function App() {
         setPlan(r.plan);
         setDesigns(r.designs);
         setError("");
-      }).catch((e) => { if (!stop.signal.aborted) setError(e.message); });
+      }).catch((e) => { if (!stop.signal.aborted) setError(e.message); })
+        .finally(() => { if (!stop.signal.aborted) { clearTimeout(long); setSlow(false); } });
     }, last.current ? 150 : 0);
-    return () => { clearTimeout(wait); stop.abort(); };
+    return () => { clearTimeout(wait); clearTimeout(long); setSlow(false); stop.abort(); };
   }, [state, sample, again]);
 
   const edit = useCallback((f: (s: State) => State) => setState((s) => (s ? f(s) : s)), []);
@@ -97,8 +100,12 @@ export function App() {
   const pick = (id: string) => {
     if (location.hash.slice(1) !== id) location.hash = id;
     setPicked(id);
-    if (matchMedia("(max-width: 900px)").matches)
-      setTimeout(() => document.getElementById("detail")?.scrollIntoView({ behavior: "smooth" }), 60);
+    // On a phone the detail is below the list. On a wide screen its top may have scrolled out of view.
+    setTimeout(() => {
+      const box = document.getElementById("detail");
+      if (box && (matchMedia("(max-width: 900px)").matches || box.getBoundingClientRect().top < 0))
+        box.scrollIntoView({ behavior: "smooth" });
+    }, 60);
   };
 
   if (!sample || !state)
@@ -121,7 +128,8 @@ export function App() {
     setChanged("");
     setFresh("");
     setState({ weeks: sample.weeks, costs: sample.costs, projects: sample.projects });
-    pick(sample.projects[0].id);
+    history.replaceState(null, "", " ");
+    setPicked("");
     scrollTo({ top: 0 });
   };
   const add = () => {
@@ -140,8 +148,8 @@ export function App() {
   const copy = () => {
     if (!note) return;
     const text = [note.opening, "", ...note.projects.map((p) => `${p.name}: ${DECISION[p.decision as Row["decision"]]}. ${p.line}`), "", note.ask].join("\n");
-    navigator.clipboard?.writeText(text).then(() => setNoteState("copied"), () => setNoteState("The browser did not allow copying."))
-      ?? setNoteState("The browser did not allow copying.");
+    navigator.clipboard?.writeText(text).then(() => setNoteState("copied"), () => setNoteState("The browser did not allow copying. Select the text and copy it."))
+      ?? setNoteState("The browser did not allow copying. Select the text and copy it.");
   };
 
   const at = state.projects.find((p) => p.id === picked) ?? state.projects[0];
@@ -155,11 +163,12 @@ export function App() {
         <div>
           <h1>Which AI projects may go live, and which safeguard do we build once?</h1>
           <p>
-            For the head of AI engineering at a company that runs health centers for employers. Every design is traced hop by
-            hop for patient data. Then the architect weeks go where they return the most.
+            For the head of AI engineering at a company that runs health centers for employers. The app follows patient data
+            through each project's design and shows what stops it from going live. Then it spends your architect weeks where
+            they return the most staff hours.
           </p>
+          <p><b>Start here:</b> press a project, or change the weeks. The projects and their numbers are invented.</p>
         </div>
-        <button onClick={reset}>Reset sample data</button>
       </header>
 
       {error && (
@@ -168,7 +177,7 @@ export function App() {
         </p>
       )}
 
-      <section className="decision" aria-label="The advice">
+      <section className="decision" id="advice" aria-label="The advice">
         <div className="weeks">
           <span>Architect weeks this quarter</span>
           <div>
@@ -209,7 +218,8 @@ export function App() {
             </p>
           </div>
         )}
-        {!plan && <div className="advice"><p>{state.projects.length ? "No design can be read yet." : "There is no project. Add one, or reset the sample."}</p></div>}
+        {slow && <p className="slow" role="status">Checking the designs again. This is still the earlier advice.</p>}
+        {!plan && !slow && <div className="advice"><p>{state.projects.length ? "No design can be read yet." : "There is no project. Add one, or reset the sample."}</p></div>}
       </section>
 
       <div className="two">
@@ -243,9 +253,24 @@ export function App() {
               );
             })}
           </ul>
-          <button disabled={state.projects.length >= MAX_PROJECTS} onClick={add}>
-            {state.projects.length >= MAX_PROJECTS ? `${MAX_PROJECTS} projects is the most` : "Add a project"}
-          </button>
+          <div className="buttons">
+            <button disabled={state.projects.length >= MAX_PROJECTS} onClick={add}>
+              {state.projects.length >= MAX_PROJECTS ? `${MAX_PROJECTS} projects is the most` : "Add a project"}
+            </button>
+            <button onClick={reset}>Reset sample data</button>
+          </div>
+          {plan?.feasible && changed && (
+            <div className="below">
+              <p>{changed}</p>
+              <button onClick={() => document.getElementById("advice")?.scrollIntoView({ behavior: "smooth" })}>See the advice</button>
+            </div>
+          )}
+          {plan && !plan.feasible && (
+            <div className="below">
+              <p>The projects marked must go live do not fit in {w(plan.weeks)}.</p>
+              <button onClick={() => document.getElementById("advice")?.scrollIntoView({ behavior: "smooth" })}>See the advice</button>
+            </div>
+          )}
         </section>
         {at && shown && (
           <Detail key={at.id} shown={shown} text={at.text} fixes={sample.fixes} costs={state.costs} startOpen={fresh === at.id}
@@ -299,7 +324,7 @@ export function App() {
             <article>
               <p className={`source ${note.source}`}>
                 {note.source === "model"
-                  ? `Worded by a model (${note.label}). Its decisions, names and numbers match the plan.`
+                  ? `Worded by a model (${note.label}). Its list of decisions and its figures were checked against the plan.`
                   : `Written by fixed rules, not by a model. ${note.reason}`}
               </p>
               <p>{note.opening}</p>

@@ -65,14 +65,14 @@ function Hops({ design }: { design: Design }) {
     <tr key={i}>
       <td>{name(h.from)}</td>
       <td>{name(h.to)}</td>
-      <td className={h.carries.length ? "hot" : ""}>{h.carries.length ? h.carries.join(", ") : "none"}</td>
-      <td>{h.team_says || "not stated"}</td>
-      <td>{SIGN_IN[h.auth]}</td>
+      <td data-label="Patient data, traced: " className={h.carries.length ? "hot" : ""}>{h.carries.length ? h.carries.join(", ") : "none"}</td>
+      <td data-label="The diagram says: ">{h.team_says || "not stated"}</td>
+      <td data-label="Signs in as: ">{SIGN_IN[h.auth]}</td>
     </tr>
   );
   return (
     <div className="scroll">
-      <table>
+      <table className="hops">
         <thead>
           <tr><th>From</th><th>To</th><th>Patient data, traced</th><th>The diagram says</th><th>Signs in as</th></tr>
         </thead>
@@ -115,7 +115,7 @@ export function Detail({ shown, text, fixes, costs, startOpen, onText, onRemove 
       <label htmlFor="design">What the parts are and what travels between them, as YAML</label>
       <textarea id="design" spellCheck={false} rows={16} value={draft} onChange={(e) => setDraft(e.target.value)} />
       <div className="buttons">
-        <button className="main" disabled={draft === text} onClick={() => onText(draft)}>Check this design</button>
+        <button className="main" disabled={draft === text} onClick={() => { setOn([]); onText(draft); }}>Check this design</button>
         <button disabled={draft === text} onClick={() => setDraft(text)}>Undo my changes</button>
         <button onClick={onRemove}>Remove project</button>
       </div>
@@ -166,7 +166,7 @@ export function Detail({ shown, text, fixes, costs, startOpen, onText, onRemove 
                 Closed {tried.closed.length}. Opened {tried.opened.length}. Still open {now.findings.length}.
               </b>{" "}
               {now.findings.length ? "This design may not go live yet." : "This design may go live."}{" "}
-              {w(own)} for this project{build ? `, plus ${w(build)} to build the shared part once` : ""}.
+              {w(own)} for this project{build ? `, plus ${w(build)} to build the shared part${on.filter((id) => costs[id].build).length > 1 ? "s" : ""} once` : ""}.
             </p>
           )}
         </div>

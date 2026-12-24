@@ -30,6 +30,19 @@ RULES = {
 }
 
 
+# HIPAA is United States law. Where the data must stay elsewhere, the same check stands as a house rule.
+ELSEWHERE = " HIPAA is US law, so look up the local privacy law."
+HOUSE = {
+    "no_agreement": "House rule: a written agreement with the supplier comes first." + ELSEWHERE,
+    "lost_identity": "House rule: the record knows which person asked." + ELSEWHERE,
+    "employer_sees": f"House rule: no group under {SMALLEST_GROUP}, and no person." + ELSEWHERE,
+}
+
+
+def basis(rule: str, d: Design) -> str:
+    return RULES[rule][1] if "us" in d.data_stays_in else HOUSE.get(rule, RULES[rule][1])
+
+
 @dataclass
 class Finding:
     rule: str

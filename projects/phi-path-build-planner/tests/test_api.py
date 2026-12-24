@@ -75,3 +75,16 @@ def test_note_without_a_model(state):
 def test_countries_are_written_out(state):
     text = client.post("/api/plan", json=state).json()["designs"][5]["findings"][1]["text"]
     assert "runs in the US" in text and "in Canada" in text
+
+
+def test_us_law_is_cited_only_where_the_data_must_stay_in_the_us(state):
+    r = client.post("/api/plan", json=state).json()["designs"]
+    basis = {d["name"]: d["findings"][0]["basis"] for d in r if d["findings"]}
+    assert basis["Visit note drafts"].startswith("HIPAA, 45 CFR 164.502(e)")
+    assert basis["Triage notes, Canada"].startswith("House rule") and "45 CFR" not in basis["Triage notes, Canada"]
+
+
+def test_a_broken_bracket_is_explained_without_parser_words(state):
+    state["projects"][0]["text"] = "name: [oops"
+    error = client.post("/api/plan", json=state).json()["designs"][0]["error"]
+    assert "near line 1." in error and "stream end" not in error

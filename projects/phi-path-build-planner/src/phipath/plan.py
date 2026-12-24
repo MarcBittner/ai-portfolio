@@ -171,11 +171,10 @@ def _control(pl: Planner, k: str, best: Best, cap: int, costs: dict) -> dict:
         if k not in s:
             continue
         users.append(p.design.name)
+        once += pl.adopt[k]
         other = pl.way(p, best.built, without=k)
         if other is None:
             only.append(p.design.name)
-            once += cost
         else:
-            alone += other[0] - sum(pl.adopt[f] for f in s if f != k)
-            once += pl.adopt[k]
+            alone += other[0] - (cost - pl.adopt[k])
     return row | {"users": users, "only_way_for": only, "weeks_once": once / 2, "weeks_alone": alone / 2}

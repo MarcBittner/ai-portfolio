@@ -3,7 +3,8 @@ from itertools import combinations
 import pytest
 from helpers import comp, design, flow, lines, sample
 
-from phipath.fixes import FIXES, apply_fixes, clearing_sets
+from phipath import fixes
+from phipath.fixes import FIXES, PAIRS_THAT_ADD_NOTHING, apply_fixes, clearing_sets
 from phipath.model import parse_design
 from phipath.sample import sample_designs
 from phipath.trace import check
@@ -49,6 +50,31 @@ def test_the_clearing_sets_are_all_the_smallest_ones(text):
     assert sorted(map(sorted, clearing_sets(d))) == sorted(map(sorted, brute))
 
 
+@pytest.mark.parametrize("text", sample_designs())
+def test_a_shared_part_leaves_nothing_for_the_teams_own_version_to_do(text):
+    # The search relies on this: it never tries such a pair.
+    d = parse_design(text)
+    for both in PAIRS_THAT_ADD_NOTHING:
+        assert apply_fixes(d, set(both)).model_dump() == apply_fixes(d, {both[0]}).model_dump()
+
+
+def test_the_search_stays_small_when_a_design_breaks_every_rule(monkeypatch):
+    d = design(lines(comp("ehr", "records", runs_in="ca", holds_patient_data=True), comp("p", "person", runs_in="ca"),
+                     comp("a", "agent", runs_in="ca"), comp("m", "model", run_by="supplier"), comp("ix", "index"),
+                     comp("boss", "employer", run_by="supplier"),
+                     # Held abroad by a supplier: no fix clears it, so every combination is tried.
+                     comp("old", "records", run_by="supplier", agreement=True, holds_patient_data=True)),
+               lines(flow("p", "a", "question"), flow("ehr", "a", "note_text", auth="none"), flow("a", "m", "prompt"),
+                     flow("m", "a", "completion"), flow("a", "ehr", "note_text", auth="none"),
+                     flow("a", "ix", "document"), flow("ix", "a", "document"), flow("a", "boss", "note_text")),
+               clients=3, stays="ca")
+    assert len({f.rule for f in check(d)}) == 6
+    tried = []
+    monkeypatch.setattr(fixes, "apply_fixes", lambda *a: tried.append(1) or apply_fixes(*a))
+    assert clearing_sets(d) == []
+    assert len(tried) <= 768
+
+
 def test_a_design_no_fix_can_clear_has_no_set():
     # Canadian data held by a supplier that runs in the US only: moving it is not ours to do.
     d = design(comp("ehr", "records", run_by="supplier", agreement=True, holds_patient_data=True) + "\n"
@@ -62,3 +88,9 @@ def test_shared_search_index_and_sign_off_queue_also_run_at_home_first():
                lines(flow("ehr", "ix", "document"), flow("ix", "b", "document")), clients=4, stays="ca")
     assert sorted({f.rule for f in check(apply_fixes(d, {"index"}))}) == ["left_country"]
     assert sorted(map(sorted, clearing_sets(d))) == [["index", "second_country"], ["own_index"]]
+
+
+def test_no_design_text_is_kept_between_requests():
+    clearing_sets(sample("Triage notes, Canada"))
+    assert fixes.known and all(isinstance(k, bytes) and len(k) == 32 for k in fixes.known)
+    assert "Triage" not in repr(fixes.known)

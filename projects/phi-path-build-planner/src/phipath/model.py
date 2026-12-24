@@ -97,8 +97,8 @@ def parse_design(text: str) -> Design:
         data = yaml.load(text, Loader)
     except yaml.YAMLError as e:
         mark = getattr(e, "problem_mark", None)
-        raise DesignError(f"Not readable as YAML{f' at line {mark.line + 1}' if mark else ''}: "
-                          f"{getattr(e, 'problem', None) or 'unexpected character'}.") from None
+        raise DesignError(f"Not readable as YAML{f' near line {mark.line + 1}' if mark else ''}. "
+                          "Look for a missing bracket, comma, colon or quote, or a wrong indent.") from None
     except RecursionError:
         raise DesignError("Not readable as YAML: nested too deeply.") from None
     except ValueError as e:

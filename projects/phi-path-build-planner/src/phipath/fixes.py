@@ -1,5 +1,5 @@
 """Safeguards as changes to a design. A fix counts only when the changed design passes the same check again."""
-from functools import lru_cache
+from hashlib import sha256
 from itertools import combinations, product
 
 from .model import IDENTIFIERS, Component, Design, Flow
@@ -11,7 +11,7 @@ SECOND = "ca"
 # Shared safeguards: built once by the architects, then adopted by each project.
 SHARED = {
     "gateway": ("Shared model gateway",
-                "Takes identifiers out before text goes to a supplier. Runs in the US."),
+                "Takes identifiers out of text for a supplier. The plan assumes that step is tested. Runs in the US."),
     "second_country": ("Second country for shared parts",
                        "Runs the shared parts in Canada as well as in the US."),
     "index": ("Shared search index",
@@ -32,6 +32,9 @@ OWN = {
     "own_country": ("Move our parts", "Move the parts we run into the country the contract names. Suppliers stay put."),
 }
 FIXES = [*SHARED, *OWN]
+# With the shared part in place, the team's own version changes nothing more.
+PAIRS_THAT_ADD_NOTHING = [("index", "own_index"), ("sign_in", "own_sign_in"), ("sign_off", "own_sign_off"),
+                          ("report_guard", "own_report_guard")]
 FOR_RULE = {
     "no_agreement": ("gateway", "own_agreement"),
     "mixed_clients": ("index", "own_index"),
@@ -62,7 +65,9 @@ def _flow(a: str, b: str, fields: list[str], auth: str = "workload", **more) -> 
 
 
 def apply_fixes(design: Design, fixes: set[str]) -> Design:
-    d = design.model_copy(deep=True)
+    # Lists inside a part or a hop are replaced below, never changed, so copying one level is enough.
+    d = design.model_copy(update={"components": [c.model_copy() for c in design.components],
+                                  "flows": [f.model_copy() for f in design.flows]})
     at = [HOME, SECOND] if "second_country" in fixes else [HOME]
     here = list(d.data_stays_in)
 
@@ -162,17 +167,27 @@ def _through_gateway(d: Design, at: list[str]):
 
 def clearing_sets(d: Design) -> list[frozenset[str]]:
     """Every smallest set of fixes after which the check finds nothing."""
-    return _clearing_sets(d.model_dump_json(exclude={"name", "hours_returned_per_week"}, by_alias=True))
+    # Only a fingerprint of the design is remembered, not its text.
+    key = sha256(d.model_dump_json(exclude={"name", "hours_returned_per_week"}).encode()).digest()
+    found = known.get(key)
+    if found is None:
+        found = _search(d)
+        if len(known) >= 256:
+            known.clear()
+        known[key] = found
+    return found
 
 
-@lru_cache(maxsize=256)
-def _clearing_sets(text: str) -> list[frozenset[str]]:
-    d = Design.model_validate_json('{"name": "x", "hours_returned_per_week": 1, ' + text[1:])
+known: dict[bytes, list[frozenset[str]]] = {}
+
+
+def _search(d: Design) -> list[frozenset[str]]:
     rules = {f.rule for f in check(d)}
     if not rules:
         return [frozenset()]
     # Each broken rule needs at least one of its own fixes; the country fixes may be needed on top of them.
-    choices = [[c for n in (1, 2) for c in combinations(FOR_RULE[r], n)] for r in FOR_RULE if r in rules]
+    choices = [[c for n in (1, 2) for c in combinations(FOR_RULE[r], n) if c not in PAIRS_THAT_ADD_NOTHING]
+               for r in FOR_RULE if r in rules]
     country = [()]
     if "left_country" in rules or d.data_stays_in != [HOME]:
         extra = ("own_country", "second_country", "gateway", "index")

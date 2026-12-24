@@ -51,6 +51,12 @@ def test_what_building_once_saves_is_shown_for_the_same_projects():
     assert g["weeks_alone"] == 3 + 3 and [u.split()[0] for u in g["only_way_for"]] == ["Triage"]
 
 
+def test_a_shared_part_is_charged_its_own_weeks_only():
+    # 1.5 to build and nothing per project. The half week Triage notes needs for the gateway belongs to the gateway.
+    c = next(b for b in make_plan(projects(), 14)["controls"] if b["id"] == "second_country")
+    assert c["built"] and c["weeks_once"] == 1.5
+
+
 def test_must_go_live_pushes_others_out_and_says_what_it_costs():
     p = make_plan(projects(Care="must"), 14)
     # Now the sign-in and sign-off parts are shared by two: 3 + 2.5 to build, Care 3 + 1, Referral 1, Visit 3 = 13.5.

@@ -40,6 +40,8 @@ def change(n, **kw):
     (lambda n: change(n, opening="We build the Shared model gateway."), "Second country"),
     (lambda n: change(n, opening=n["opening"] + " And the Shared search index."), "Shared search index"),
     (lambda n: change(n, ask="All of this is HIPAA compliant."), "promise"),
+    (lambda n: change(n, ask="Care gap outreach agent will go live too."), "Care gap outreach agent"),
+    (lambda n: change(n, opening=n["opening"] + " Visit note drafts is on hold."), "Visit note drafts"),
     (lambda n: change(n, ask=""), "ask"),
     (lambda n: change(n, ask=7), "ask"),
     (lambda n: change(n, projects="all"), "projects"),
