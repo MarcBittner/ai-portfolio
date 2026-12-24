@@ -1,37 +1,89 @@
-# db2-mainframe-form-retirement
+# DB2 Mainframe Form Retirement
 
-[![CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+![Live demo: not hosted yet](https://img.shields.io/badge/live_demo-not_hosted_yet-lightgrey)
+[![projects CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![License: Proprietary](https://img.shields.io/badge/license-proprietary-red.svg)](https://github.com/MarcBittner/ai-portfolio/blob/main/LICENSE)
+[![C#](https://img.shields.io/badge/C%23-512BD4)](https://learn.microsoft.com/dotnet/csharp/)
+[![ASP.NET Core on .NET 8](https://img.shields.io/badge/ASP.NET_Core-.NET_8-512BD4?logo=dotnet&logoColor=white)](https://dotnet.microsoft.com/apps/aspnet)
+[![SQLite](https://img.shields.io/badge/SQLite-003B57?logo=sqlite&logoColor=white)](https://www.sqlite.org/)
 
-![cutover readiness screen](docs/screenshot.png)
+An agency wants to switch off its mainframe voucher system. First someone must show that the
+data arrived intact, that the queries can move, and that the new form writes what the old
+screen wrote. This app puts those three checks on one page.
 
-An agency is moving its payment voucher system off a DB2 mainframe onto SQL Server and ASP.NET. Before anyone switches the old system off, someone has to show that the data arrived intact, the queries still work and the new screen writes what the old one wrote. This demo puts those three checks on one page. All the data is invented.
+**Live demo: [not hosted yet, run it locally](https://github.com/MarcBittner/ai-portfolio/tree/main/projects/db2-mainframe-form-retirement#run-it)**
+
+All vendors, tax IDs and vouchers are invented. No mainframe is connected.
+
+![The readiness page with the data check blocked](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/db2-mainframe-form-retirement/docs/main.webp)
 
 ## Try it
 
-1. Press **Reset sample data**. The top banner reads **Not yet** and card **1. Migrated data** reads **Blocked**.
-2. Open **Data check**. You see 8 differences, such as a credit loaded as a charge and a row that never arrived. Press **Reload with corrected mapping** and they drop to none.
-3. Open **DB2 queries** and press **Convert to T-SQL**. `FETCH FIRST 20 ROWS ONLY` becomes `TOP (20)`, and `WITH UR` is listed under **Needs a developer**.
-4. Open **Voucher form** and press **Save voucher**. The new voucher appears with the fixed-width record for the batch job. Press **Approve** while **Approve as** shows the clerk: it is refused.
-5. Change **Approve as** to **D. Okafor (supervisor)** and press **Approve**. Then open **Audit trail** to see the save, the refusal and the approval.
+1. Start the app as shown under Run it, and press **Reset sample data**. The page says "Not yet", and the first card, for migrated data, is blocked.
+2. Open **Data check**. It lists 8 differences, such as a credit loaded as a charge and a row that is missing. Press **Reload with corrected mapping** and the list is empty.
+3. Open **DB2 queries** and press **Convert to T-SQL**. `FETCH FIRST 20 ROWS ONLY` becomes TOP (20), and one item is left under **Needs a developer**.
+4. Open **Voucher form** and press **Save voucher**. Then press **Approve** as the clerk. It is refused.
+5. Choose the supervisor in **Approve as** and press **Approve**. Open **Audit trail** to see the save, the refusal and the approval.
+
+## Screens
+
+| Screen | What it does |
+|---|---|
+| Readiness | One card for each check, and the items a developer must settle |
+| Data check | Compares the mainframe records with the new copy, with a likely cause for each difference |
+| DB2 queries | Rewrites a query for SQL Server and lists what it could not decide |
+| Voucher form | The old screen beside the new form, with the record each one writes |
+| Audit trail | The latest saves, approvals, refusals and reloads |
 
 ## Why it is built this way
 
-- **Compare field by field, not just totals.** A lost leading zero or a garbled name leaves every total unchanged.
-- **The converter says what it could not do.** Isolation hints and access path hints need a person's decision, so they are listed instead of guessed.
-- **The new form writes the old record.** The batch job downstream does not have to change on the same day as the screen. Captured entries are replayed and compared character for character.
-- **Whoever enters a voucher cannot approve it,** and tax IDs are masked on screen and in the audit trail.
+- **Four fields are compared, not only the totals.** Amount, fund, vendor and paid date are checked on each voucher. A lost leading zero leaves the total the same but still shows up here. Tax ID, service date and status are not compared, so a fault there would be missed.
+- **The converter lists what needs a person.** Reads of uncommitted data and speed hints are named for a developer. It is a set of text rules, not a SQL parser. A `MERGE` or a date sum it does not know comes back unchanged with nothing flagged.
+- **The new form writes the old record.** Three captured entries give the same 83 characters as the mainframe wrote. Three samples do not cover each edit rule of the old screen.
+- **The person who enters a voucher does not approve it.** The clerk is refused, and so is a supervisor on their own entry. The user is picked from a list, so this shows the rule and is not security.
+
+![The voucher form with a refused approval](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/db2-mainframe-form-retirement/docs/after.webp)
+
+## Architecture
+
+```mermaid
+flowchart LR
+  B[Browser] --> C[MVC controller]
+  C --> D[Desk: load, compare, enter, approve]
+  C --> Q[Query converter]
+  U[Sample mainframe records] --> R[Fixed-width record reader and writer]
+  R --> D
+  D --> S[(SQLite in memory)]
+```
+
+## Stack
+
+| Layer | Choice |
+|---|---|
+| App | C#, ASP.NET Core MVC on .NET 8 |
+| Data | SQLite in memory, standing in for SQL Server |
+| Tests | xUnit |
+
+## Run it
+
+Needs the .NET 8 SDK.
+
+```bash
+cd projects/db2-mainframe-form-retirement
+dotnet test tests/CutoverDesk.Tests
+dotnet run --project src/CutoverDesk
+```
+
+Then open http://localhost:8080. Set `PORT` to use another port.
 
 ## Technical details
 
-- C# and ASP.NET Core 8 MVC with Razor views and antiforgery tokens. The SQL copy is an in-memory SQLite database, so the demo runs in one small container. The converter produces T-SQL and SQL Server connection strings as text; the demo does not run them against SQL Server.
-- There is no DB2 server. The DB2 side is a fixed-width unload with a trailing sign character on the amount, built from sample rows.
-- `Domain/Record.cs` reads and writes the record, `Domain/Db2Converter.cs` rewrites SQL, `Domain/Desk.cs` holds the load, comparison, entry rules and audit trail.
-- The converter covers the constructs in the sample programs and a few common ones. It is not a SQL parser.
-- Sign-in is a name picker, not real authentication. State is shared by all visitors and is lost on restart.
-- Tests cover the record format, the faulty and corrected loads, the converter, the connection string, the replayed entries, the approval rules and the pages.
-
-Run it:
-
-```sh
-docker build -t cutover . && docker run --rm -p 8080:8080 cutover
-```
+- **Privacy:** tax IDs are masked on the pages and in the audit trail. Anyone who can open the app sees the same data.
+- **Mainframe side:** there is no DB2 server. The records are written and read back in a fixed-width layout, with the sign held in the last character of the amount.
+- **SQL Server side:** the converted queries and the connection string are text only. They have not been run on SQL Server.
+- **First load:** its faults are planted in the code, so the check has something to find.
+- **Verdict:** the readiness page still says "Not yet" after the data is fixed, because two query items wait for a developer. There is no button to settle them.
+- **Limits:** the form takes amounts up to 999,999,999.99 and stops at 200 vouchers. The audit table keeps the last 500 entries, and the page shows 50.
+- **Data:** kept in memory and lost on restart.
+- **Tests:** they cover the record layout, both loads, the converter, the connection string, the replayed entries, approval and the pages.
+- **Not included:** sign-in, a real mainframe link, and the batch job that reads the records.
