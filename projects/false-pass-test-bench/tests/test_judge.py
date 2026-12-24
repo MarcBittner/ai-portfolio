@@ -6,6 +6,7 @@ from falsepass import sample
 from falsepass.assist import strengthen
 from falsepass.defect import report
 from falsepass.judge import judge
+from falsepass.workspace import load
 
 EXPECTED = {  # worked out by hand from the sample scripts: verdict, broken systems caught, broken systems tried
     "SYS-101": ("weak", 0, 3),
@@ -196,3 +197,40 @@ def test_written_checks_are_complete_at_the_ends_of_every_range(text):
     t = judge(ws)["tests"][0]
     assert all(c["result"] == "pass" for c in t["conforming"])
     assert all(b["caught"] for b in t["broken"]) and t["broken"]
+
+
+def test_arithmetic_on_a_takeover_that_never_came_is_a_failed_test():
+    ws = sample.workspace()
+    ws["tests"][5]["script"] = "bench.stop_heartbeat()\nbench.wait(400)\nassert bench.takeover_ms() - 250 <= 50"
+    t = judge(ws)["tests"][5]
+    assert next(b for b in t["broken"] if b["name"] == "Never takes control")["caught"]
+
+
+def test_strengthen_keeps_the_indentation_of_the_script():
+    for tid in ("TC-201", "TC-301"):
+        ws = sample.workspace()
+        t = next(t for t in ws["tests"] if t["id"] == tid)
+        t["script"] = t["script"].replace("    ", "\t")
+        put(ws, strengthen(ws, t["requirement"]))
+        assert verdicts(ws)[t["requirement"]] in ("good", "defect")
+
+
+def test_a_written_test_can_be_run_whatever_the_id_of_its_requirement():
+    ws = sample.workspace()
+    rid = "9" * 40
+    ws["requirements"].append({"id": rid, "text": "GPS data shall be marked INVALID when it is older than 10 ms."})
+    put(ws, strengthen(ws, rid))
+    assert row(judge(load(ws)), rid)["verdict"] == "not_in_build"
+
+
+def test_a_script_that_would_grow_too_long_is_not_changed():
+    ws = sample.workspace()
+    ws["tests"][3]["script"] += "#" * (7990 - len(ws["tests"][3]["script"]))
+    with pytest.raises(ValueError, match="8,000"):
+        strengthen(ws, "SYS-201")
+
+
+def test_a_script_error_keeps_its_capitals():
+    ws = sample.workspace()
+    ws["tests"][0]["script"] = "import os"
+    assert "supported. A script holds" in judge(ws)["tests"][0]["reason"]

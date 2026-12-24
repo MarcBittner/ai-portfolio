@@ -4,6 +4,8 @@ from pydantic import BaseModel, Field, ValidationError, model_validator
 
 from .systems import BUILDS
 
+MAX_SCRIPT = 8000
+
 Id = Annotated[str, Field(pattern=r"^[A-Za-z0-9][A-Za-z0-9._-]{0,39}$")]
 
 
@@ -17,7 +19,7 @@ class Test(BaseModel):
     id: Id
     requirement: Id
     title: str = Field(default="", max_length=120)
-    script: str = Field(max_length=8000)
+    script: str = Field(max_length=MAX_SCRIPT)
 
 
 class Workspace(BaseModel):
@@ -44,8 +46,19 @@ class Workspace(BaseModel):
 def plain(errors: list[dict]) -> str:
     first = errors[0]
     where = " ".join(str(p) for p in first["loc"] if p not in ("body", "workspace"))
-    message = first["msg"].removeprefix("Value error, ")
-    return f"{where}: {message}" if where else message
+    limit = first.get("ctx", {})
+    message = {
+        "missing": "is missing.",
+        "string_pattern_mismatch": "use up to 40 letters, digits, dots, dashes and underscores.",
+        "string_too_long": f"at most {limit.get('max_length')} characters.",
+        "too_long": f"at most {limit.get('max_length')} are allowed.",
+        "too_short": f"at least {limit.get('min_length')} is needed.",
+    }.get(first["type"])
+    if message:
+        return f"{where} {message}" if first["type"] == "missing" and where else f"{where}: {message}"
+    if first["type"] == "value_error":
+        return first["msg"].removeprefix("Value error, ")
+    return "This is not a workspace saved from this page." + (f" The fault is at: {where}." if where else "")
 
 
 def load(data) -> dict:

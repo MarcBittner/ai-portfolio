@@ -95,3 +95,21 @@ def test_command_line_turns_ci_red(ws, tmp_path):
     f.write_text("[]")
     assert subprocess.run([sys.executable, "-m", "falsepass", str(f)], env={"PYTHONPATH": "src"},
                           capture_output=True).returncode == 2
+
+
+@pytest.mark.parametrize(("body", "why"), [
+    ("null", "not a workspace"), ("[]", "not a workspace"), ("{", "not a workspace"), ("{}", "build is missing"),
+    ('{"build": "4.2.0", "requirements": [{"id": "a b", "text": "x"}], "tests": []}', "letters"),
+    ('{"build": "4.2.0", "requirements": [], "tests": []}', "at least 1"),
+])
+def test_a_wrong_file_is_answered_without_the_words_of_the_library(body, why):
+    r = c.post("/api/run", content=body, headers={"content-type": "application/json"})
+    assert r.status_code == 422 and why in r.json()["detail"] and "String" not in r.json()["detail"]
+
+
+def test_csv_says_what_each_test_catches_alone(ws):
+    ws["tests"].append({"id": "TC-9", "requirement": "SYS-103", "title": "",
+                        "script": "bench.restart('MAINT')\nassert bench.restarts('MAINT') == 1"})
+    rows = list(csv.DictReader(io.StringIO(c.post("/api/export/matrix.csv", json=ws).text)))
+    got = {r["Test"]: (r["Caught by this test"], r["Caught by all its tests"]) for r in rows}
+    assert got["TC-9"] == ("1 of 4", "4 of 4") and got["TC-103"] == ("4 of 4", "4 of 4")

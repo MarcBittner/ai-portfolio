@@ -3,20 +3,22 @@ import * as api from "./api";
 import { Detail } from "./Detail";
 import { load, save, saveFile } from "./keep";
 import type { Build, Ran, Row, Workspace } from "./types";
-import { headline, LABELS, nextStep, outOfDate, putTest, requirementProblem } from "./view";
+import { headline, LABELS, idInAddress, nextStep, outOfDate, putTest, requirementProblem, rowsOf } from "./view";
 
 export function App() {
   const [ws, setWs] = useState<Workspace | null>(null);
   const [ran, setRan] = useState<Ran | null>(null);
   const [builds, setBuilds] = useState<Build[]>([]);
-  const [open, setOpen] = useState<string | null>(null);
+  const [open, setOpenId] = useState<string | null>(() => idInAddress(window.location.hash));
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
+  const [note, setNote] = useState("");
   const latest = useRef(0);
 
   const attempt = useCallback(async (work: () => Promise<void>) => {
     setBusy(true);
     setError("");
+    setNote("");
     try {
       await work();
     } catch (e) {
@@ -24,6 +26,17 @@ export function App() {
     } finally {
       setBusy(false);
     }
+  }, []);
+
+  // The open requirement is in the address, so Back, Forward and reload keep the reader's place.
+  const setOpen = useCallback((id: string | null) => {
+    if (id !== idInAddress(window.location.hash)) window.history.pushState(null, "", id ? `#${id}` : window.location.pathname);
+    setOpenId(id);
+  }, []);
+  useEffect(() => {
+    const follow = () => { setOpenId(idInAddress(window.location.hash)); setError(""); setNote(""); };
+    window.addEventListener("popstate", follow);
+    return () => window.removeEventListener("popstate", follow);
   }, []);
 
   const run = useCallback((w: Workspace) => attempt(async () => {
@@ -38,7 +51,7 @@ export function App() {
     setOpen(null);
     setWs(s.workspace);
     await run(s.workspace);
-  }), [attempt, run]);
+  }), [attempt, run, setOpen]);
 
   useEffect(() => {
     const kept = load();
@@ -62,15 +75,21 @@ export function App() {
   const strengthenAll = () => attempt(async () => {
     let w = ws;
     const skipped: string[] = [];
+    const changed: string[] = [];
     for (const r of ws.requirements) {
       try {
-        w = putTest(w, (await api.strengthen(w, r.id)).test);
+        const c = await api.strengthen(w, r.id);
+        if (c.added.length + c.removed.length === 0) continue;
+        w = putTest(w, c.test);
+        changed.push(c.removed.length ? `${c.test.id} (wrong check removed)` : c.test.id);
       } catch (e) {
         skipped.push(`${r.id}: ${(e as Error).message}`);
       }
     }
     setWs(w);
     await run(w);
+    setNote(changed.length ? `Checks added to ${changed.join(", ")}, and all tests run again.` : "No check is missing.");
+    window.scrollTo(0, 0);
     if (skipped.length) setError(`Not changed. ${skipped.join(" ")}`);
   });
 
@@ -89,18 +108,18 @@ export function App() {
   });
 
   const head = headline(ws, ran);
-  const next = ran && !ws.requirements.some((r) => outOfDate(ws, ran, r.id)) ? nextStep(ran.result.requirements) : null;
+  const next = ran && !ws.requirements.some((r) => outOfDate(ws, ran, r.id)) ? nextStep(rowsOf(ws, ran)) : null;
   const row = (id: string): Row | undefined => ran?.result.requirements.find((r) => r.id === id);
 
   return <main>
     <header>
       <div>
         <h1>False pass test bench</h1>
-        <p className="quiet">A passing test proves a requirement only if it fails when the requirement is broken. This bench tries both.</p>
+        <p className="quiet">For system test engineers. A passing test is proof only if it fails when the software breaks the requirement. This bench runs each test on software broken on purpose.</p>
       </div>
       <div className="tools">
         <label>Build under test{" "}
-          <select value={ws.build} disabled={busy} onChange={(e) => setWs({ ...ws, build: e.target.value })}>
+          <select value={ws.build} disabled={busy} onChange={(e) => { setNote(""); setWs({ ...ws, build: e.target.value }); }}>
             {(builds.length ? builds.map((b) => b.id) : [ws.build]).map((b) => <option key={b}>{b}</option>)}
           </select>
         </label>
@@ -110,6 +129,7 @@ export function App() {
     </header>
     <p className="quiet">Build {ws.build}: {builds.find((b) => b.id === ws.build)?.note}</p>
     {error && <p className="error" role="alert">{error}</p>}
+    {note && <p className="note" role="status">{note}</p>}
 
     {open && ws.requirements.some((r) => r.id === open)
       ? <Detail key={open} id={open} ws={ws} ran={ran} busy={busy} setWs={setWs} run={() => run(ws)} attempt={attempt}
@@ -119,11 +139,11 @@ export function App() {
           <h2>{head.main}</h2>
           <p>{head.sub}</p>
           {next && <p className="next">Start with <b>{next.id}</b>: {next.why}.{" "}
-            <button className="main" onClick={() => setOpen(next.id)}>Open {next.id}</button></p>}
+            <button className="main" disabled={busy} onClick={() => setOpen(next.id)}>Open {next.id}</button></p>}
         </section>
 
         <div className="scroll">
-          <table>
+          <table className="matrix">
             <thead><tr><th>Requirement</th><th>Test on build {ws.build}</th><th>Broken systems caught</th><th>What the result is worth</th><th /></tr></thead>
             <tbody>{ws.requirements.map((r) => {
               const v = row(r.id);
@@ -131,15 +151,15 @@ export function App() {
               const tests = ws.tests.filter((t) => t.requirement === r.id);
               return <tr key={r.id} className={old ? "old" : ""}>
                 <td className="req"><b>{r.id}</b><br />{r.text}</td>
-                <td>{tests.length === 0 ? "none" : tests.map((t) => {
+                <td data-label={`Test on build ${ws.build}`}>{tests.length === 0 ? "none" : tests.map((t) => {
                   const b = ran?.result.tests.find((x) => x.id === t.id)?.build;
                   return <div key={t.id}>{t.id} {!old && <b className={b?.result === "pass" ? "pass" : "fail"}>
                     {b ? (b.result === "pass" ? "PASS" : b.result === "fail" ? "FAIL" : "NO RUN") : "NO RUN"}</b>}</div>;
                 })}</td>
-                <td>{!old && v && v.tried > 0 && <Strip caught={v.caught} tried={v.tried} />}</td>
-                <td>{old || !v ? <span className="tag stale">Run again</span>
+                <td data-label="Broken systems caught">{!old && v && v.tried > 0 && <Strip caught={v.caught} tried={v.tried} />}</td>
+                <td data-label="What the result is worth">{old || !v ? <span className="tag stale">Run again</span>
                   : <><span className={`tag ${v.verdict}`}>{LABELS[v.verdict]}</span><div className="why">{v.reason}</div></>}</td>
-                <td><button onClick={() => setOpen(r.id)} aria-label={`Open ${r.id}`}>Open</button></td>
+                <td><button disabled={busy} onClick={() => setOpen(r.id)} aria-label={`Open ${r.id}`}>Open</button></td>
               </tr>;
             })}</tbody>
           </table>
@@ -151,9 +171,9 @@ export function App() {
           <button disabled={busy} onClick={() => attempt(async () => saveFile("results.xml", await api.download("junit.xml", ws)))}>Results (JUnit XML)</button>
           <button onClick={() => saveFile("workspace.json", new Blob([JSON.stringify(ws, null, 2)], { type: "application/json" }))}>Save workspace</button>
           <label className="file">Open workspace{" "}
-            <input type="file" accept=".json,application/json" onChange={(e) => { openFile(e.target.files?.[0]); e.target.value = ""; }} /></label>
+            <input type="file" disabled={busy} accept=".json,application/json" onChange={(e) => { openFile(e.target.files?.[0]); e.target.value = ""; }} /></label>
         </div>
-        <NewRequirement ws={ws} add={(w, id) => { setWs(w); setOpen(id); run(w); }} />
+        <NewRequirement ws={ws} busy={busy} add={(w, id) => { setWs(w); setOpen(id); run(w); }} />
       </>}
     <footer className="quiet">All requirements, tests and builds are invented. The flight module is a simulator. The server keeps nothing you type: your work stays in this browser.</footer>
   </main>;
@@ -164,7 +184,7 @@ function Strip({ caught, tried }: { caught: number; tried: number }) {
     <span className="count">{caught} of {tried}</span></>;
 }
 
-function NewRequirement({ ws, add }: { ws: Workspace; add: (ws: Workspace, id: string) => void }) {
+function NewRequirement({ ws, busy, add }: { ws: Workspace; busy: boolean; add: (ws: Workspace, id: string) => void }) {
   const [id, setId] = useState("");
   const [text, setText] = useState("");
   const [problem, setProblem] = useState("");
@@ -177,11 +197,11 @@ function NewRequirement({ ws, add }: { ws: Workspace; add: (ws: Workspace, id: s
   };
   return <form className="card" onSubmit={submit}>
     <h3>Try your own requirement</h3>
-    <p className="quiet">The bench reads six kinds: window overrun, missed deadlines, restart time, message age, queue depth and standby takeover. If a text cannot be tested, it says what is missing.</p>
+    <p className="quiet">The bench reads six kinds: window overrun, missed deadlines, restart time, message age, queue depth and standby takeover. If a text cannot be tested, it says why. The builds have the ports ATTITUDE and AIRDATA and the queue COMMAND.</p>
     <label>Id<br /><input value={id} onChange={(e) => setId(e.target.value)} placeholder="SYS-400" maxLength={40} /></label>
     <label>Text<br /><textarea rows={2} value={text} onChange={(e) => setText(e.target.value)} maxLength={600}
-      placeholder="GPS data shall be marked INVALID when it is 250 ms old or older." /></label>
-    <button>Add requirement</button>
+      placeholder="AIRDATA data shall be marked INVALID when it is 30 ms old or older." /></label>
+    <button disabled={busy}>Add requirement</button>
     {problem && <p className="error" role="alert">{problem}</p>}
   </form>;
 }

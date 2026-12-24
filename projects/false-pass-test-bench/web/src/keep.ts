@@ -6,7 +6,10 @@ interface Kept { ws: Workspace; ran: Ran | null }
 export function load(): Kept | null {
   try {
     const k = JSON.parse(localStorage.getItem(KEY) ?? "null");
-    return Array.isArray(k?.ws?.requirements) && Array.isArray(k.ws.tests) && typeof k.ws.build === "string" ? k : null;
+    if (!Array.isArray(k?.ws?.requirements) || !Array.isArray(k.ws.tests) || typeof k.ws.build !== "string") return null;
+    const whole = Array.isArray(k.ran?.ws?.requirements) && Array.isArray(k.ran.ws.tests) && k.ran.result?.summary
+      && Array.isArray(k.ran.result.requirements) && Array.isArray(k.ran.result.tests);
+    return { ws: k.ws, ran: whole ? k.ran : null };
   } catch {
     return null;
   }

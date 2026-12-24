@@ -5,6 +5,10 @@ export const LABELS: Record<Verdict, string> = {
   no_test: "No test", unclear: "Requirement unclear", script_error: "Script error", not_in_build: "Not in this build",
 };
 
+/** The requirement id in an address such as #SYS-201, or null. */
+export const idInAddress = (hash: string): string | null =>
+  /^#[A-Za-z0-9][A-Za-z0-9._-]{0,39}$/.test(hash) ? hash.slice(1) : null;
+
 const testsOf = (ws: Workspace, id: string) =>
   ws.tests.filter((t) => t.requirement === id).map((t) => [t.id, t.script]);
 
@@ -16,25 +20,34 @@ export function outOfDate(ws: Workspace, ran: Ran | null, id: string): boolean {
     || JSON.stringify(testsOf(ws, id)) !== JSON.stringify(testsOf(ran.ws, id));
 }
 
+/** The results of the requirements that are still in the list. */
+export const rowsOf = (ws: Workspace, ran: Ran): Row[] =>
+  ran.result.requirements.filter((r) => ws.requirements.some((x) => x.id === r.id));
+
 export function headline(ws: Workspace, ran: Ran | null): { main: string; sub: string; ok: boolean } {
+  if (ws.requirements.length === 0)
+    return { main: "There is no requirement to test.", sub: "Add one below, or press Reset sample data.", ok: false };
   const stale = ws.requirements.filter((r) => outOfDate(ws, ran, r.id)).length;
   if (!ran || stale) {
     const s = stale === 1 ? "1 requirement has" : `${stale} requirements have`;
     return { main: `${s} no result for build ${ws.build} yet.`, ok: false,
       sub: "A result counts only for the exact requirement, script and build it was run with. Press Run all tests." };
   }
-  const s = ran.result.summary;
-  const pass = `${s.passing} of ${s.tests} tests pass on build ${ws.build}.`;
-  if (s.good === s.requirements)
+  const rows = rowsOf(ws, ran);
+  const tests = ran.result.tests.filter((t) => ws.tests.some((x) => x.id === t.id));
+  const passing = tests.filter((t) => t.build?.result === "pass").length;
+  const good = rows.filter((r) => r.verdict === "good").length;
+  const pass = `${passing} of ${tests.length} tests pass on build ${ws.build}.`;
+  if (good === rows.length)
     return { main: `${pass} Every requirement has good evidence.`, ok: true,
       sub: "Correct systems pass these tests, and every broken system tried fails them." };
-  const hidden = ran.result.requirements.filter((r) => r.verdict === "weak").map((r) => r.id);
-  const broken = ran.result.requirements.filter((r) => r.verdict === "defect").map((r) => r.id);
+  const hidden = rows.filter((r) => r.verdict === "weak").map((r) => r.id);
+  const broken = rows.filter((r) => r.verdict === "defect").map((r) => r.id);
   const parts = [];
   if (broken.length) parts.push(`The build breaks ${broken.join(", ")}.`);
   if (hidden.length) parts.push(`The tests for ${hidden.join(", ")} would also pass on software that breaks the requirement.`);
   if (!parts.length) parts.push("The rest is listed below with the reason.");
-  return { main: `${pass} Only ${s.good} of ${s.requirements} requirements ${s.good === 1 ? "has" : "have"} good evidence.`,
+  return { main: `${pass} Only ${good} of ${rows.length} requirements ${good === 1 ? "has" : "have"} good evidence.`,
     sub: parts.join(" "), ok: false };
 }
 

@@ -2,11 +2,12 @@
 import ast
 import re
 
-from .judge import judge_program, readings_of
+from .judge import judge_program, readings_of, sentence
 from .module import PARTITIONS, Budget
 from .requirements import Reading
 from .script import ScriptError, _statements, parse, run
 from .systems import broken, conforming
+from .workspace import MAX_SCRIPT
 
 
 def checks(r: Reading) -> list[list[str]]:
@@ -82,12 +83,19 @@ def strengthen(ws: dict, rid: str, tid: str | None = None, budget: Budget | None
         elsewhere = _caught_by_others([t for t in own if t["id"] != test["id"]], readings, rid, ws["build"], budget)
         source, added = _add_missing(source, readings, focus, elsewhere, budget)
     except ScriptError as e:
-        raise ValueError(f"Correct the script by hand first. {str(e).capitalize()}.") from None
+        raise ValueError(f"Correct the script by hand first. {sentence(e)}.") from None
+    if len(source) > MAX_SCRIPT:
+        raise ValueError(f"The script would grow past {MAX_SCRIPT:,} characters. "
+                         "Start a new test for the missing checks.")
     return {"test": {**test, "script": source}, "removed": removed, "added": added}
 
 
+def _indent(line: str) -> str:
+    return line[:len(line) - len(line.lstrip())]
+
+
 def _new_test(ws: dict, rid: str) -> dict:
-    digits = "".join(re.findall(r"\d+", rid)) or "1"
+    digits = "".join(re.findall(r"\d+", rid))[:30] or "1"
     taken = {t["id"] for t in ws["tests"]}
     tid = next(i for i in [f"TC-{digits}", *(f"TC-{digits}-{n}" for n in range(2, 99))] if i not in taken)
     name = re.sub(r"\W+", "_", rid.lower())
@@ -109,7 +117,7 @@ def _drop_wrong_asserts(source: str, readings, focus: Reading, budget: Budget) -
         lines = source.splitlines()
         text = " ".join(x.strip() for x in lines[statement.lineno - 1:statement.end_lineno])
         lines[statement.lineno - 1:statement.end_lineno] = [
-            " " * statement.col_offset + f"pass  # removed, it fails a correct system: {text}"]
+            _indent(lines[statement.lineno - 1]) + f"pass  # removed, it fails a correct system: {text}"]
         source = "\n".join(lines) + "\n"
         removed.append(text)
 
@@ -140,8 +148,8 @@ def _add_missing(source: str, readings, focus: Reading, caught: set[str], budget
     if not added:
         return source, []
     last = program.body[-1]
-    pad = " " * program.body[0].col_offset
     lines = source.splitlines()
+    pad = _indent(lines[program.body[0].lineno - 1])
     new = []
     for a in added:
         new += ["", *(f"{pad}# catches: {name}" for name in a["catches"]), f"{pad}bench.reset()"]

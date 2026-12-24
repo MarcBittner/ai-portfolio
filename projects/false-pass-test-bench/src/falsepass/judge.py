@@ -33,6 +33,11 @@ def evidence_id(text: str, script: str, build: str) -> str:
     return hashlib.sha256("\0".join((text, script, build)).encode()).hexdigest()[:10]
 
 
+def sentence(e: Exception) -> str:
+    text = str(e)
+    return text[:1].upper() + text[1:]
+
+
 def judge_program(program: Program, readings: dict[str, Reading], rid: str, build: str, budget: Budget) -> dict:
     """The verdict on one parsed test, with what happened on every system."""
     focus = readings[rid]
@@ -82,7 +87,7 @@ def judge(ws: dict, budget: Budget | None = None) -> dict:
         try:
             program = parse(t["script"])
         except ScriptError as e:
-            tests.append({**base, "verdict": "script_error", "reason": str(e).capitalize() + "."})
+            tests.append({**base, "verdict": "script_error", "reason": f"{sentence(e)}."})
             continue
         tests.append({**base, **judge_program(program, readings, rid, ws["build"], budget)})
     rows = [_requirement(r, readings.get(r["id"]), problems.get(r["id"]),
@@ -113,7 +118,7 @@ def _requirement(req: dict, reading: Reading | None, problem: str | None, tests:
     if missed:
         reason = tests[0]["reason"] if len(tests) == 1 else f"No test fails on: {', '.join(missed)}."
         return {**row, "verdict": "weak", "reason": reason}
-    away = next((t for t in tests if t["build"]["result"] == "not_in_build"), None)
+    away = next((t for t in tests if t["build"]["result"] in ("not_in_build", "error")), None)
     if away:
         return {**row, "verdict": "not_in_build", "reason": f"The test is good, but {away['build']['message']}."}
     return {**row, "verdict": "good",

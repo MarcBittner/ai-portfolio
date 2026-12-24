@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 import * as api from "./api";
 import { saveFile } from "./keep";
 import type { Change, Outcome, Ran, Report, System, Test, Workspace } from "./types";
@@ -32,6 +32,7 @@ export function Detail({ id, ws, ran, busy, setWs, run, back, attempt }: Props) 
   const [change, setChange] = useState<{ change: Change; before: Workspace } | null>(null);
   const [report, setReport] = useState<{ test: string; for: Ran | null; report: Report } | null>(null);
   const [copied, setCopied] = useState("");
+  const systems = useRef<HTMLDivElement>(null);
   const test = tests.find((t) => t.id === chosen) ?? tests[0];
   const req = ws.requirements.find((r) => r.id === id)!;
   const old = outOfDate(ws, ran, id);
@@ -45,6 +46,17 @@ export function Detail({ id, ws, ran, busy, setWs, run, back, attempt }: Props) 
     setWs(putTest(ws, c.test));
     setChosen(c.test.id);
   });
+  const weak = !old && row !== undefined && ["weak", "too_strict", "no_test"].includes(row.verdict);
+  const removeTest = (t: Test) => {
+    if (!window.confirm(`Delete ${t.id} and its script?`)) return;
+    setChange(null);
+    setWs({ ...ws, tests: ws.tests.filter((x) => x.id !== t.id) });
+  };
+  const removeRequirement = () => {
+    if (!window.confirm(tests.length ? `Delete ${id} and its tests (${tests.length})?` : `Delete ${id}?`)) return;
+    setWs({ ...ws, requirements: ws.requirements.filter((r) => r.id !== id), tests: ws.tests.filter((t) => t.requirement !== id) });
+    back();
+  };
   const blank = () => {
     const t = { id: freeTestId(ws, id), requirement: id, title: "New test", script: "def test_new(bench):\n    bench.reset()\n" };
     setWs(putTest(ws, t));
@@ -52,7 +64,7 @@ export function Detail({ id, ws, ran, busy, setWs, run, back, attempt }: Props) 
   };
 
   return <>
-    <button onClick={back}>Back to the matrix</button>
+    <button disabled={busy} onClick={back}>Back to the matrix</button>
     <section className="head">
       <h2>{id} <span className={`tag ${old || !row ? "stale" : row.verdict}`}>{old || !row ? "Run again" : LABELS[row.verdict]}</span></h2>
       <p>{old || !row ? "The requirement, a script or the build changed. The old result no longer counts." : row.reason}</p>
@@ -74,12 +86,14 @@ export function Detail({ id, ws, ran, busy, setWs, run, back, attempt }: Props) 
             mark={!old && result?.build?.result === "fail" ? result.build.line : null} />
         </> : <p>Nothing checks this requirement yet.</p>}
         <div className="tools left">
-          {test && <button className="main" disabled={busy} onClick={run}>Run on all systems</button>}
-          <button className={test ? "" : "main"} disabled={busy} onClick={strengthen}>Add the missing checks</button>
-          <button onClick={blank}>New test</button>
-          {test && <button onClick={() => { setChange(null); setWs({ ...ws, tests: ws.tests.filter((t) => t.id !== test.id) }); }}>Delete {test.id}</button>}
-          <button onClick={() => { setWs({ ...ws, requirements: ws.requirements.filter((r) => r.id !== id), tests: ws.tests.filter((t) => t.requirement !== id) }); back(); }}>Delete {id}</button>
+          {test && <button className={weak ? "" : "main"} disabled={busy} onClick={run}>Run on all systems</button>}
+          <button className={weak || !test ? "main" : ""} disabled={busy} onClick={strengthen}>Add the missing checks</button>
+          <button disabled={busy} onClick={blank}>New test</button>
+          {test && <button disabled={busy} onClick={() => removeTest(test)}>Delete {test.id}</button>}
+          <button disabled={busy} onClick={removeRequirement}>Delete {id}</button>
         </div>
+        {test && !old && row && <p className="phone" role="status">Result: <span className={`tag ${row.verdict}`}>{LABELS[row.verdict]}</span>{" "}
+          <a href="#systems" onClick={(e) => { e.preventDefault(); systems.current?.scrollIntoView(); }}>See every system</a></p>}
         {change && <div className="card" role="status">
           {change.change.added.length + change.change.removed.length === 0
             ? <p>Nothing to add. Every broken system is already caught.</p>
@@ -87,7 +101,7 @@ export function Detail({ id, ws, ran, busy, setWs, run, back, attempt }: Props) 
               {change.change.removed.map((r) => <p key={r}>Removed <code>{r}</code>, because a system that meets the requirement fails it.</p>)}
               {change.change.added.length > 0 && <p>Checks added at the end of the script: {change.change.added.length}. They catch:</p>}
               <ul>{change.change.added.flatMap((a) => a.catches).map((c) => <li key={c}>{c}</li>)}</ul>
-              <p>{old && <>Now press <b>Run on all systems</b>. </>}<button onClick={() => { setWs(change.before); setChange(null); }}>Undo</button></p>
+              <p>{old && <>Now press <b>Run on all systems</b>. </>}<button disabled={busy} onClick={() => { setWs(change.before); setChange(null); }}>Undo</button></p>
             </>}
         </div>}
         <details><summary>What a script can use</summary>
@@ -96,7 +110,7 @@ export function Detail({ id, ws, ran, busy, setWs, run, back, attempt }: Props) 
         </details>
       </div>
 
-      <div className={old ? "old" : ""}>
+      <div ref={systems} className={old ? "old" : ""}>
         {!result || !result.build ? <p>{result && !old ? result.reason : "Run the test to see it on every system."}</p> : <>
           <Systems title={`Build ${ran!.result.build}`} note="The software under test"
             systems={[{ ...result.build, name: `Build ${ran!.result.build}`, detail: "" }]} />
@@ -109,7 +123,7 @@ export function Detail({ id, ws, ran, busy, setWs, run, back, attempt }: Props) 
             <h3>Defect report</h3>
             <pre>{report.report.markdown}</pre>
             <div className="tools left">
-              <button onClick={() => navigator.clipboard.writeText(report.report.markdown).then(() => setCopied("Copied"), () => setCopied("Copying is blocked here. Use Download."))}>Copy</button>
+              <button onClick={() => copy(report.report.markdown).then(() => setCopied("Copied"), () => setCopied("Copying is blocked here. Use Download."))}>Copy</button>
               <button onClick={() => saveFile(`defect-${id}.md`, new Blob([report.report.markdown], { type: "text/markdown" }))}>Download</button>
               <span role="status">{copied}</span>
             </div>
@@ -121,6 +135,9 @@ export function Detail({ id, ws, ran, busy, setWs, run, back, attempt }: Props) 
     </div>
   </>;
 }
+
+// Async, so a page without a clipboard rejects instead of throwing.
+const copy = async (text: string) => navigator.clipboard.writeText(text);
 
 function Editor({ value, busy, onChange, mark }: { value: string; busy: boolean; onChange: (v: string) => void; mark: number | null }) {
   const lines = Math.max(value.split("\n").length, 6);

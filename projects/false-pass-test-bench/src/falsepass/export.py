@@ -13,13 +13,14 @@ def _cell(value) -> str:
 def matrix_csv(ws: dict, result: dict) -> str:
     out = io.StringIO()
     w = csv.writer(out)
-    w.writerow(["Requirement", "Requirement text", "Test", "Result on build", "Broken systems caught", "Verdict",
-                "Reason", "Build", "Evidence id"])
+    w.writerow(["Requirement", "Requirement text", "Test", "Result on build", "Caught by this test",
+                "Caught by all its tests", "Verdict", "Reason", "Build", "Evidence id"])
     texts = {r["id"]: r["text"] for r in ws["requirements"]}
     for r in result["requirements"]:
         for t in [t for t in result["tests"] if t["requirement"] == r["id"]] or [None]:
             on_build = t["build"]["result"] if t and t["build"] else "not run"
-            w.writerow(map(_cell, [r["id"], texts[r["id"]], t["id"] if t else "", on_build,
+            alone = f"{sum(b['caught'] for b in t['broken'])} of {len(t['broken'])}" if t and t["broken"] else ""
+            w.writerow(map(_cell, [r["id"], texts[r["id"]], t["id"] if t else "", on_build, alone,
                                    f"{r['caught']} of {r['tried']}", LABELS[r["verdict"]], r["reason"],
                                    result["build"], t["evidence"] if t else ""]))
     return out.getvalue()

@@ -261,6 +261,8 @@ class _Run:
 
     @staticmethod
     def number(v) -> int:
+        if v is None:  # what the bench answers when nothing happened; Python would stop the test here too
+            raise _Crash("there is no number here to count with, the bench answered None")
         if type(v) is not int:
             raise BenchError(f"arithmetic needs a whole number, not {show(v)}")
         if abs(v) > MAX_NUMBER:
