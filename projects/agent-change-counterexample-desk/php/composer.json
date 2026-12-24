@@ -1,0 +1,14 @@
+{
+  "name": "demo/agent-change-counterexample-desk",
+  "description": "The PHP side: runs one GraphQL change against small order databases",
+  "type": "project",
+  "license": "proprietary",
+  "require": {
+    "php": ">=8.3",
+    "ext-pdo_sqlite": "*",
+    "webonyx/graphql-php": "^15.20"
+  },
+  "require-dev": { "phpunit/phpunit": "^11.5" },
+  "autoload": { "psr-4": { "Desk\\": "src/" } },
+  "config": { "optimize-autoloader": true, "sort-packages": true, "platform": { "php": "8.3.0" } }
+}

@@ -1,0 +1,35 @@
+{
+  "name": "agent-change-counterexample-desk-web",
+  "private": true,
+  "scripts": {
+    "php": "composer install --working-dir=../php --no-interaction",
+    "test:php": "../php/vendor/bin/phpunit --configuration ../php/phpunit.xml",
+    "engine": "node scripts/build-engine.mjs",
+    "dev": "npm run engine && next dev",
+    "typecheck": "tsc --noEmit",
+    "build": "npm run engine && next build",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@codemirror/commands": "^6.7.0",
+    "@codemirror/lang-php": "^6.0.1",
+    "@codemirror/language": "^6.10.0",
+    "@codemirror/merge": "^6.8.0",
+    "@codemirror/state": "^6.5.0",
+    "@codemirror/view": "^6.36.0",
+    "@lezer/highlight": "^1.2.0",
+    "@php-wasm/universal": "3.1.54",
+    "@php-wasm/web-8-3": "3.1.54",
+    "next": "^15.5.0",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.0",
+    "@types/react": "^19.0.0",
+    "@types/react-dom": "^19.0.0",
+    "esbuild": "^0.25.0",
+    "typescript": "^5.7.0",
+    "vitest": "^3.0.0"
+  }
+}
