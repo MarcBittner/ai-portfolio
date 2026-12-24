@@ -38,19 +38,21 @@ textarea { display: block; width: 100%; }
 .answers li { display: grid; grid-template-columns: minmax(0, 1fr) 62px minmax(0, 1.5fr); gap: 12px; padding: 8px 0; border-top: 1px solid #ece4dc; align-items: start; } .answers li:first-child { border-top: 0; }
 .answers strong { text-align: center; border-radius: 4px; padding: 1px 0; } .yes { background: var(--good-back); color: var(--good); } .no { background: #ece6e0; } strong.unsure { background: var(--mark); }
 .good { color: var(--good); } .bad, .bad small, small.bad { color: var(--bad); } .verdict.bad { color: var(--ink); }
-.scroll { overflow-x: auto; }
-table { border-collapse: collapse; width: 100%; min-width: 760px; font-variant-numeric: tabular-nums; }
+table { border-collapse: collapse; width: 100%; font-variant-numeric: tabular-nums; }
 th, td { padding: 7px 14px 7px 0; text-align: left; vertical-align: top; border-bottom: 1px solid #ece4dc; font-size: 15px; } thead th { font-size: 14px; color: var(--dim); font-weight: 600; } tbody th { white-space: nowrap; }
 td:nth-child(3), td:nth-child(4) { white-space: nowrap; } td:nth-child(2) { min-width: 210px; }
 .actions { display: flex; flex-wrap: wrap; gap: 8px 12px; margin: 12px 0 4px; align-items: center; }
 .money { display: flex; flex-wrap: wrap; gap: 8px 36px; align-items: flex-start; margin: 18px 0; }
 .money div span { display: block; font-size: 14px; color: var(--dim); } .money b { font-size: 23px; font-variant-numeric: tabular-nums; }
 .money p { flex: 1 0 100%; margin: 0; } .size { display: flex; flex-wrap: wrap; gap: 8px 20px; align-self: center; } .size label { font-size: 14px; } .size input { width: 7em; min-height: 40px; margin-left: 6px; }
+details { flex: 1 0 100%; } summary { cursor: pointer; color: var(--act); font-weight: 600; padding: 9px 0; } details p { margin: 4px 0 8px; }
 .tabs { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0; } .tabs button { background: var(--paper); color: var(--ink); border-color: var(--rule); padding: 4px 11px; }
 .fields { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; font-size: 14px; } .fields.new { grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); } .fields input { display: block; width: 100%; min-height: 42px; } .fields textarea { margin-top: 2px; font-size: 15px; }
 @media (max-width: 760px) {
   main { padding: 12px 14px 40px; } h1 { font-size: 22px; }
   .two, .fields, .fields.new { grid-template-columns: minmax(0, 1fr); gap: 12px; } .call, .answers, .panel { padding: 12px; }
+  .link { min-height: 40px; min-width: 40px; }
+  .cards thead { display: none; } .cards tr { display: block; padding: 8px 0; border-bottom: 1px solid #ece4dc; } .cards th, .cards td { display: block; border: 0; padding: 1px 0; } .cards td::before { content: attr(data-label); color: var(--dim); }
   .answers { order: -1; } .strip { flex-wrap: nowrap; overflow-x: auto; padding-bottom: 4px; } .strip button { flex: 0 0 46px; }
   .answers li { grid-template-columns: minmax(0, 1fr) 62px; } .answers li > div:last-child { grid-column: 1 / -1; }
 }

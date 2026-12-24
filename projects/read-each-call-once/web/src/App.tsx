@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { post, save } from "./api";
+import { post, Refusal, save } from "./api";
 import CallView, { Own } from "./CallView";
 import { Desk, dollars, Draft, Feature, FRESH, inWords, list, nextStep, Read, restore, State } from "./lib";
 import Version from "./Version";
@@ -41,14 +41,16 @@ export default function App() {
     setBusy("");
   }, []);
   const show = useCallback(async (next: State) => { keep(next, await post<Desk>("/api/desk", next)); }, [keep]);
-  useEffect(() => {
+  /** Kept work is given up only when the server refuses it, not when the server is away. */
+  const load = useCallback(() => {
     let kept = FRESH;
     try { kept = restore(localStorage.getItem(KEY)); } catch { /* storage closed */ }
-    act("top", async () => { try { await show(kept); } catch (e) { if (kept === FRESH) throw e; await show(FRESH); } });
+    act("top", async () => { try { await show(kept); } catch (e) { if (kept === FRESH || !(e instanceof Refusal)) throw e; await show(FRESH); } });
   }, [act, show]);
+  useEffect(load, [load]);
 
   const title = "Five teams pay a model to read the same phone call. Did the caller book?";
-  if (!desk) return <main><h1>{title}</h1>{error ? <p className="error" role="alert">{error.text} <button className="link" onClick={() => act("top", () => show(FRESH))}>Try again</button></p> : <p className="dim">Loading the calls.</p>}</main>;
+  if (!desk) return <main><h1>{title}</h1>{error ? <p className="error" role="alert">{error.text} <button className="link" onClick={load}>Try again</button></p> : <p className="dim">Loading the calls.</p>}</main>;
 
   const view = desk.draft ?? desk.live;
   const step = nextStep(desk, state.on);
@@ -83,10 +85,13 @@ export default function App() {
       for (let id = left.shift(); id !== undefined; id = left.shift()) {
         const got = await post<Own>("/api/read", { facts: draft.facts, sample: id });
         if (got.read.by === "model") reads[id] = got.read; else missed += 1;
+        // A model that is gone would keep the reader waiting call after call.
+        if (missed && !Object.keys(reads).length) break;
       }
     }));
     await show({ ...state, draft: { ...draft, reads } });
-    setNote(missed ? `The model answered for ${24 - missed} of 24 calls. The listed phrases read the rest.` : "The connected model read all 24 calls.");
+    const read = Object.keys(reads).length;
+    setNote(read < desk.calls.length ? `The model answered for ${read} of 24 calls. The listed phrases read the rest.` : "The connected model read all 24 calls.");
   }, "The model is reading 24 calls.");
   const follow = () => {
     if (step.go === "read") attempt(desk.versions[1]);
@@ -111,27 +116,28 @@ export default function App() {
     <main>
       <p className="kicker">For the person who owns the AI platform that every product team builds on</p>
       <h1>{title}</h1>
-      <p className="lead">Each product team sends the whole call to a model with a prompt of its own. The company pays for five reads, and three teams report “booked” and do not agree. Here one shared read finds the facts, and each team keeps its own meaning as a short rule. All calls and teams are invented.</p>
+      <p className="lead">Each product team sends the whole call to a model with a prompt of its own. The company pays for five reads, and three teams report “booked” and do not agree. Here one shared read finds the facts, and each team keeps its own meaning as a short rule. Calls, teams, labels, prices and today’s answers are invented.</p>
 
       <div className="step" role="status">{busy ? <span>{busy}</span> : step.go ? <button onClick={follow}>{step.text}</button> : <b>{step.text}</b>}</div>
       {said("top")}
-      {held ? <p className="verdict bad"><b>{held.label}: held.</b> It breaks {list(held.broken)}. {lost.length} {lost.length === 1 ? "call that was" : "calls that were"} right would turn wrong: {lost.map((id) => <button key={id} className="link" onClick={() => setChosen(id)}>call {id}</button>)}</p>
-        : view && <p className="verdict"><b>{view.label}{desk.draft ? ", on trial" : ", in use"}:</b> on {meaning} of the {desk.apart.length} calls marked ≠ the teams mean different things by “booked”. That is fine, and it stays in their rules. On the other {misread} a prompt misread the call. One shared read can fix that for everyone.</p>}
+      {held ? <p className="verdict bad"><b>{held.label}: held.</b> It breaks {list(held.broken)}. {lost.length} {lost.length === 1 ? "call" : "calls"} would get worse: {lost.map((id) => <button key={id} className="link" onClick={() => setChosen(id)}>call {id}</button>)}</p>
+        : !desk.draft && desk.bill.live !== null && view ? <p className="verdict"><b>{view.label}, in use:</b> {state.on.length} of 5 teams share one read of each call. The model bill is {dollars(desk.bill.live)} a day. With five own reads it is {dollars(desk.bill.today)}.</p>
+        : view && <p className="verdict"><b>{view.label}, on trial:</b> on {meaning} of the {desk.apart.length} calls marked ≠ the teams mean different things by “booked”. That is fine, and it stays in their rules. On the other {misread} they differ only because a prompt misread the call.</p>}
 
       <CallView desk={desk} view={view} chosen={chosen} own={own} on={state.on} onChoose={setChosen} />
 
       {view && <section className="panel" id="teams">
         <h2>{desk.draft ? `Who can move to ${view.label.split(",")[0]}` : "Who is on the shared read"}</h2>
-        <p>Tested on {desk.calls.length} calls that people labelled. A team moves when it is right at least as often as with its own prompt. A team that already moved must not lose one call.</p>
-        <div className="scroll"><table><thead><tr><th>Team</th><th>Result</th><th>Its own prompt</th><th>Shared read</th><th>Its meaning, as a rule</th></tr></thead><tbody>
+        <p>Tested on {desk.calls.length} calls with known answers. A team moves when it is right at least as often as with its own prompt, and does nothing it must never do. A team that already moved must not lose one call.</p>
+        <table className="cards"><thead><tr><th>Team</th><th>Result</th><th>Its own prompt</th><th>Shared read</th><th>Its meaning, as a rule</th></tr></thead><tbody>
           {view.rows.map((r) => {
             const on = !desk.draft && (r.feature || state.on.includes(r.id));
             const waits = !desk.draft && !on;
             return <tr key={r.id}><th>{r.name}</th>
               <td className={r.verdict === "breaks" || r.verdict === "blocked" ? "bad" : ""}><b>{on ? "✓ on it" : waits && r.verdict === "ready" ? "– not moved" : MARK[r.verdict]}</b><small>{on && r.verdict === "keeps" ? "No call was lost" : r.why}</small></td>
-              <td>{r.own ? `${r.own.right} of 24` : "none"}</td><td>{r.shared.right} of 24{r.shared.unsure.length > 0 && <small>{r.shared.unsure.length} unsure</small>}</td><td>{inWords(r.rule)}</td></tr>;
+              <td data-label="Its own prompt: ">{r.own ? `${r.own.right} of 24` : "none"}</td><td data-label="Shared read: ">{r.shared.right} of 24{r.shared.unsure.length > 0 && <small>{r.shared.unsure.length} unsure</small>}</td><td data-label="Rule: ">{inWords(r.rule)}</td></tr>;
           })}
-        </tbody></table></div>
+        </tbody></table>
         <div className="actions">
           {desk.draft && !held && desk.draft.after.length > 0 && <button disabled={!!busy} onClick={release}>Release it</button>}
           {desk.draft && <button className="quiet" disabled={!!busy} onClick={() => act("top", () => show({ ...state, draft: null }))}>Drop this version</button>}
@@ -146,6 +152,12 @@ export default function App() {
         {desk.draft && !held && <div><span>After this release</span><b>{dollars(desk.draft.bill)}</b></div>}
         <div className="size"><label>Calls a day {field("calls_day", 1, 10_000_000)}</label><label>Tokens in a call {field("call_tokens", 50, 200_000)}</label></div>
         <p className="dim">Uses invented model prices. The sample calls are shorter than the call length set here.</p>
+        <details><summary>How the bill is worked out</summary>
+          <p>Each read costs (tokens in a call + prompt tokens) × price in, plus answer tokens × price out, times the calls a day. The bill adds the shared read, once a team uses it, and the own reads of the teams that have not moved.</p>
+          <table className="cards"><thead><tr><th>Read</th><th>Prompt tokens</th><th>Price in, per million</th><th>Answer tokens</th><th>Price out, per million</th><th>Cost a day</th></tr></thead><tbody>
+            {desk.bill.lines.map((b) => <tr key={b.id}><th>{b.name}</th><td data-label="Prompt tokens: ">{b.prompt.toLocaleString("en-US")}</td><td data-label="Price in, per million: ">${b.price_in.toFixed(2)}</td><td data-label="Answer tokens: ">{b.out}</td><td data-label="Price out, per million: ">${b.price_out.toFixed(2)}</td><td data-label="Cost a day: ">${b.day.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</td></tr>)}
+          </tbody></table>
+        </details>
         {said("bill")}
       </section>
 
@@ -173,7 +185,7 @@ export default function App() {
 
       <section className="panel">
         <h2>Read a call of your own</h2>
-        <p>Start each line with “Agent:” or “Caller:”. Card numbers are taken out before anything reads the call. The server keeps no copy.</p>
+        <p>Start each line with “Agent:” or “Caller:”. Card numbers are taken out before anything reads the call. The server keeps no copy.{desk.model && " The connected model gets the text, so leave out real people."}</p>
         <textarea aria-label="Your call" rows={6} value={text} onChange={(e) => setText(e.target.value)} />
         <div className="actions">
           <button disabled={!!busy || !text.trim()} onClick={() => act("own", async () => { setOwn(await post<Own>("/api/read", { facts: wording.facts, text, features: state.features })); setChosen("own"); window.scrollTo({ top: 0, behavior: "smooth" }); })}>Read my call</button>

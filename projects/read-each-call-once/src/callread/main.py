@@ -8,8 +8,8 @@ from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
 from . import desk, model
-from .reading import BadCall, Fact, by_phrases, lines_of, verified
-from .rules import BadRule, answer, parse
+from .reading import MAX_CHARS, BadCall, Fact, by_phrases, lines_of, verified
+from .rules import MAX_LENGTH, BadRule, answer, parse
 
 app = FastAPI(title="Read each call once", docs_url=None, redoc_url=None, openapi_url=None)
 cap = model.DayCap(int(os.environ.get("LLM_DAY_CAP", "300")))
@@ -18,7 +18,17 @@ MAX_BODY = 1_000_000
 
 @app.middleware("http")
 async def guard(request: Request, call_next):
-    if int(request.headers.get("content-length") or 0) > MAX_BODY:
+    size = 0
+    if "content-length" in request.headers:
+        size = int(request.headers["content-length"])
+    elif request.method == "POST":
+        body = bytearray()
+        async for part in request.stream():
+            body += part
+            if len(body) > MAX_BODY:
+                break
+        size, request._body = len(body), bytes(body)
+    if size > MAX_BODY:
         return JSONResponse({"detail": "That is over 1 MB. Send less text."}, 413)
     reply = await call_next(request)
     if request.url.path.startswith("/api/"):
@@ -37,11 +47,23 @@ async def refused(_, error):
     return JSONResponse({"detail": str(error)}, 409)
 
 
+# The innermost part of the request comes first, because an error inside a fact also names the version around it.
+PLAIN = [
+    ("says", "A fact needs 1 to 15 phrases that mean yes, one a line, each with 3 to 60 characters."),
+    ("unless", "A fact may have up to 15 exceptions, one a line, each with 3 to 60 characters."),
+    ("question", "What the model is asked needs 5 to 300 characters."),
+    ("rule", f"A rule may have {MAX_LENGTH} characters."),
+    ("name", "A feature needs a name with 1 to 40 characters."),
+    ("features", "The desk holds at most 6 new features. Remove one first."),
+    ("text", f"That call is over {MAX_CHARS:,} characters. Paste a shorter part of it."),
+]
+UNREADABLE = "The desk cannot read what this page sent. Press “Reset sample data” and try again."
+
+
 @app.exception_handler(RequestValidationError)
 async def bad_request(_, error: RequestValidationError):
-    first = error.errors()[0]
-    where = " › ".join(str(x) for x in first["loc"][1:])
-    return JSONResponse({"detail": f"{where or 'request'}: {first['msg']}."}, 422)
+    where = error.errors()[0]["loc"]
+    return JSONResponse({"detail": next((told for part, told in PLAIN if part in where), UNREADABLE)}, 422)
 
 
 @app.get("/health")

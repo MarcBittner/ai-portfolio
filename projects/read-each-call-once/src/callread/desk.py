@@ -121,16 +121,18 @@ def own(t: dict) -> dict:
     return {"answers": {i: w != (i in t["own_wrong"]) for i, w in want.items()}, "right": len(want) - len(t["own_wrong"]), "wrong": sorted(t["own_wrong"])}
 
 
+def bill_lines(state: State, facts: list[Fact]) -> list[dict]:
+    """What each read costs a day: the shared one first, then every team's own."""
+    prompt = round(len(model.prompt(facts)) / CHARS_PER_TOKEN)
+    reads = [("shared", f"Shared read, {len(facts)} facts", prompt, SHARED_PRICE_IN, OUT_TOKENS_PER_FACT * len(facts), SHARED_PRICE_OUT)]
+    reads += [(t["id"], t["name"], t["prompt_tokens"], t["price_in"], t["out_tokens"], t["price_out"]) for t in teams()]
+    return [{"id": i, "name": name, "prompt": asked, "price_in": low, "out": out, "price_out": high,
+             "day": ((state.call_tokens + asked) * low + out * high) * state.calls_day / 1e6} for i, name, asked, low, out, high in reads]
+
+
 def money(state: State, facts: list[Fact], on: list[str]) -> float:
     """The bill for one day: one shared read of each call, if anybody uses it, and the own reads of the teams still outside."""
-    total = 0.0
-    if on:
-        prompt = len(model.prompt(facts)) / CHARS_PER_TOKEN
-        total += (state.call_tokens + prompt) * SHARED_PRICE_IN + OUT_TOKENS_PER_FACT * len(facts) * SHARED_PRICE_OUT
-    for t in teams():
-        if t["id"] not in on:
-            total += (state.call_tokens + t["prompt_tokens"]) * t["price_in"] + t["out_tokens"] * t["price_out"]
-    return total * state.calls_day / 1e6
+    return sum(x["day"] for x in bill_lines(state, facts) if (on if x["id"] == "shared" else x["id"] not in on))
 
 
 def _calls(ids: list[int]) -> str:
@@ -150,11 +152,15 @@ def judge(state: State, draft: Draft) -> dict:
         if inside and before:
             old = score(t, before)
             row["was"] = old["right"]
-            lost = sorted(set(now["wrong"] + now["unsure"]) - set(old["wrong"] + old["unsure"]))
+            fell = set(now["wrong"] + now["unsure"]) - set(old["wrong"] + old["unsure"])
             worse = sorted(set(now["never"]) - set(old["never"]))
-            row |= {"lost": lost, "verdict": "breaks" if lost or worse else "keeps"}
-            row["why"] = f"Right before, not right now: {_calls(lost)}" if lost else "No call gets worse"
-            if lost or worse:
+            lost = sorted(fell | set(worse))
+            row |= {"lost": lost, "verdict": "breaks" if lost else "keeps", "why": "No call gets worse"}
+            if worse:
+                row["why"] = f"It {t['never_text']}: {_calls(worse)}"
+            elif lost:
+                row["why"] = f"Right before, not right now: {_calls(lost)}"
+            if lost:
                 broken.append(t["name"])
         elif inside:
             row |= {"lost": [], "verdict": "keeps", "why": "New feature, nothing to compare with yet"}
@@ -188,7 +194,8 @@ def desk(state: State) -> dict:
         "teams": [{**{k: t.get(k) for k in ("id", "name", "word", "asks", "rule", "yes", "no", "feature", "live")},
                    "own": None if t.get("feature") else own(t)} for t in everyone],
         "apart": apart, "meaning": meaning,
-        "draft": shown, "live": live, "bill": {"today": money(state, [], []), "live": money(state, state.live.facts, state.on) if state.live else None},
+        "draft": shown, "live": live, "bill": {"today": money(state, [], []), "live": money(state, state.live.facts, state.on) if state.live else None,
+                 "lines": bill_lines(state, (state.draft or state.live or version("1")).facts)},
         "versions": {n: version(n) for n in _versions()["names"]}, "model": model.configured(),
     }
 

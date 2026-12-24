@@ -1,3 +1,6 @@
+/** The server understood the request and said no. Sending the same again will not help. */
+export class Refusal extends Error {}
+
 async function ask(url: string, body?: unknown): Promise<Response> {
   let reply: Response;
   try {
@@ -7,7 +10,8 @@ async function ask(url: string, body?: unknown): Promise<Response> {
   }
   if (!reply.ok) {
     const got = await reply.json().catch(() => null);
-    throw new Error(typeof got?.detail === "string" ? got.detail : "The desk did not answer. Press again. Nothing is lost.");
+    if (typeof got?.detail === "string") throw new Refusal(got.detail);
+    throw new Error("The desk did not answer. Press again. Nothing is lost.");
   }
   return reply;
 }

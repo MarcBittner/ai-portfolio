@@ -52,7 +52,7 @@ export default function CallView({ desk, view, chosen, own, on, onChoose }: Prop
               <strong className={shown === null ? "unsure" : shown ? "yes" : "no"}>{sayAnswer(shown)}</strong>
               <div>{shown === null ? "A person decides" : shown ? t.yes : t.no}
                 {shared && <small>{inWords(t.rule)}</small>}
-                {bad && <small className="bad">✕ Wrong, people labelled it {sayAnswer(!now)}</small>}
+                {bad && <small className="bad">✕ Wrong, the known answer is {sayAnswer(!now)}</small>}
                 {apart && <small>{t.live ? "Its own prompt, during the call" : "Not moved yet, its own prompt"}{ownWrong && <span className="bad">, misread</span>}</small>}
                 {mine && t.live && <small>In use it reads during the call, with its own prompt</small>}
                 {shared && ownWrong && <small className={bad ? "bad" : "good"}>{bad ? "Its own prompt gets it wrong too" : `Its own prompt misread this as ${sayAnswer(today)}`}</small>}

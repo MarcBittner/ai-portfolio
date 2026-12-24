@@ -78,7 +78,3 @@ def answer(tree, values: dict[str, bool | None]) -> bool | None:
     if settles in got:
         return settles
     return None if None in got else not settles
-
-
-def used(tree) -> set[str]:
-    return {tree} if isinstance(tree, str) else set().union(*(used(p) for p in tree[1:]))

@@ -23,7 +23,7 @@ class Fact(BaseModel):
 
 class Line(BaseModel):
     who: Literal["agent", "caller"]
-    text: str = Field(max_length=2000)
+    text: str = Field(max_length=MAX_CHARS)
 
 
 class Found(BaseModel):
@@ -42,7 +42,7 @@ class BadCall(ValueError):
     pass
 
 
-CARD = re.compile(r"(?<!\d)(?:\d[ -]?){12,18}\d(?!\d)")
+DIGITS = re.compile(r"\d+(?:[ .–-]{1,3}\d+)*")
 
 
 def _luhn(digits: str) -> bool:
@@ -54,7 +54,23 @@ def _luhn(digits: str) -> bool:
 
 
 def hide_cards(text: str) -> str:
-    return CARD.sub(lambda m: "[card number removed]" if _luhn(re.sub(r"\D", "", m[0])) else m[0], text)
+    return DIGITS.sub(lambda m: _without_card(m[0]), text)
+
+
+def _without_card(run: str) -> str:
+    """Looks at each stretch of whole digit groups, so an expiry date behind the number does not hide it."""
+    groups = list(re.finditer(r"\d+", run))
+    for i, first in enumerate(groups):
+        digits, best = "", None
+        for last in groups[i:]:
+            digits += last[0]
+            if len(digits) > 19:
+                break
+            if len(digits) >= 13 and _luhn(digits):
+                best = last
+        if best:
+            return run[:first.start()] + "[card number removed]" + _without_card(run[best.end():])
+    return run
 
 
 def plain(text: str) -> str:
@@ -72,9 +88,9 @@ def lines_of(text: str) -> list[Line]:
             continue
         named = re.match(r"(?i)(agent|a|caller|customer|c)\s*:\s*(.*)$", raw)
         if named:
-            out.append(Line(who="agent" if named[1].lower() in ("agent", "a") else "caller", text=named[2][:2000]))
+            out.append(Line(who="agent" if named[1].lower() in ("agent", "a") else "caller", text=named[2]))
         elif out:
-            out[-1].text = f"{out[-1].text} {raw}"[:2000]
+            out[-1].text = f"{out[-1].text} {raw}"
         else:
             raise BadCall("Start each line with “Agent:” or “Caller:”.")
     if not out:

@@ -10,9 +10,10 @@ export type Score = { answers: Record<string, Answer>; right: number; wrong: num
 export type Row = { id: string; name: string; rule: string; feature: boolean; shared: Score; own: Score | null; was?: number; lost: number[]; verdict: "ready" | "blocked" | "outside" | "keeps" | "breaks"; why: string };
 export type Judged = { rows: Row[]; broken: string[]; joins: string[]; after: string[]; bill: number; reads: Record<string, Read>; by_model: number; label: string; facts: Fact[] };
 export type Team = { id: string; name: string; word: string; asks: string; rule: string; yes: string; no: string; feature?: boolean; live?: boolean; own: Score | null };
+export type BillLine = { id: string; name: string; prompt: number; price_in: number; out: number; price_out: number; day: number };
 export type Desk = {
   calls: { id: number; title: string; lines: Line[]; truth: Record<string, boolean> }[]; teams: Team[]; apart: number[]; meaning: number[];
-  draft: Judged | null; live: Judged | null; bill: { today: number; live: number | null }; versions: Record<string, Draft>; model: boolean;
+  draft: Judged | null; live: Judged | null; bill: { today: number; live: number | null; lines: BillLine[] }; versions: Record<string, Draft>; model: boolean;
 };
 
 export const FRESH: State = { live: null, draft: null, on: [], features: [], calls_day: 18000, call_tokens: 1900 };
@@ -37,15 +38,15 @@ export function restore(text: string | null): State {
   }
 }
 
-/** One cue phrase a line or between commas. */
-export const phrases = (typed: string) => [...new Set(typed.split(/[\n,]/).map((p) => p.trim()).filter(Boolean))];
+/** One phrase a line. */
+export const phrases = (typed: string) => [...new Set(typed.split("\n").map((p) => p.trim()).filter(Boolean))];
 
 export type Step = { text: string; go?: "read" | "release" | "second" | "third" | "feature" };
 /** The one next step. Every step is also a button further down the page. */
 export function nextStep(d: Desk, on: string[]): Step {
   const names = (ids: string[]) => list(d.teams.filter((t) => ids.includes(t.id)).map((t) => t.name));
   if (d.draft) {
-    if (d.draft.broken.length) return d.draft.label === d.versions[3].label
+    if (d.draft.broken.length) return d.draft.label !== d.versions[2].label
       ? { text: "This version is held. Change its wording below, or drop it." }
       : { text: `Next: narrow the wording, so ${list(d.draft.broken)} stay${d.draft.broken.length > 1 ? "" : "s"} right`, go: "third" };
     if (d.draft.after.length) return d.draft.joins.length

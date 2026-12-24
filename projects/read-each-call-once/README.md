@@ -94,7 +94,7 @@ Then open http://localhost:8080. `LLM_MODEL` and `LLM_API_KEY` are optional.
 
 - **Without a model:** the listed phrases read the calls, and the page says so. With a model, a button reads all 24 calls with it, and the same release check runs on those answers. If it fails on a call, the phrases take over for that call.
 - **Privacy:** card numbers written in digits are removed before anything reads the call. The server keeps no call. The browser holds the state, so a restart loses nothing.
-- **Bill:** tokens times price. Prices are fixed samples.
+- **Bill:** tokens times price. **How the bill is worked out** lists the sample prices.
 - **Live routing stays out:** it needs its answer during the call, and the shared read comes after it.
-- **Limits:** 24 labelled calls are few. A real check needs many more. The seven facts are fixed, because a new fact needs new labels. The teams' own answers are recorded samples, not live prompts. Card numbers spoken as words are not found.
+- **Limits:** 24 labelled calls are few. A real check needs more. The seven facts are fixed, because a new fact needs new labels. The teams' own answers are invented, not live prompts. Card numbers spoken as words are not found.
 - **Not included:** sign-in, live calls, writing to other systems. The version in use is a JSON download with its prompt, answer schema and rules.

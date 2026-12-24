@@ -1,3 +1,4 @@
+import asyncio
 import json
 
 import httpx
@@ -108,7 +109,33 @@ def test_wrong_input_gets_a_sentence(client, url, body, code):
     assert client.post(url, content="{").status_code == 422
 
 
+@pytest.mark.parametrize("body, part", [
+    ({"features": [{"name": f"f{i}", "rule": "emergency"} for i in range(7)]}, "at most 6 new features"),
+    ({"features": [{"name": "x", "rule": "a" * 2001}]}, "300 characters"),
+    ({"draft": {"facts": [{**FACTS[0], "says": []}, *FACTS[1:]]}}, "phrases that mean yes"),
+    ({"draft": {"facts": [{**FACTS[0], "says": ["no"]}, *FACTS[1:]]}}, "3 to 60 characters"),
+    ({"draft": {"facts": [{**FACTS[0], "question": ""}, *FACTS[1:]]}}, "5 to 300 characters"),
+    ({"calls_day": "x"}, "Reset sample data"),
+])
+def test_wrong_input_is_told_in_plain_words(client, body, part):
+    detail = client.post("/api/desk", json=body).json()["detail"]
+    assert part in detail and "›" not in detail
+
+
+def test_a_model_that_drips_is_given_up(client, monkeypatch):
+    async def slow(*_):
+        await asyncio.sleep(5)
+
+    monkeypatch.setenv("LLM_GATEWAY_URL", "http://gateway.test")
+    monkeypatch.setattr(model, "WAIT", 0.05)
+    monkeypatch.setattr(model.httpx.AsyncClient, "post", slow)
+    assert "did not answer" in client.post("/api/read", json={"facts": FACTS, "sample": 1}).json()["why"]
+
+
 def test_too_much_is_refused(client):
+    # Without a stated length too: the generator is sent in chunks.
+    assert client.post("/api/desk", content=(b"x" * 100_000 for _ in range(11))).status_code == 413
+    assert client.post("/api/desk", content=(c for c in (b"{", b"}")), headers={"content-type": "application/json"}).status_code == 200
     assert client.post("/api/desk", content="x" * 1_000_001).status_code == 413
 
 

@@ -1,3 +1,4 @@
+import asyncio
 import json
 import os
 import time
@@ -5,6 +6,8 @@ import time
 import httpx
 
 from .reading import Fact, Found, Line, Read
+
+WAIT = 20  # seconds for one whole answer
 
 
 class Unavailable(Exception):
@@ -51,11 +54,11 @@ async def ask(lines: list[Line], facts: list[Fact]) -> Read:
         headers["authorization"] = f"Bearer {os.environ['LLM_API_KEY']}"
     url = os.environ["LLM_GATEWAY_URL"].rstrip("/").removesuffix("/v1") + "/v1/chat/completions"
     try:
-        async with httpx.AsyncClient(timeout=20) as client:
+        async with asyncio.timeout(WAIT), httpx.AsyncClient(timeout=WAIT) as client:
             reply = await client.post(url, json=body, headers=headers)
             reply.raise_for_status()
             return understood(reply.json()["choices"][0]["message"]["content"], facts)
-    except (httpx.HTTPError, httpx.InvalidURL, ValueError, KeyError, IndexError, TypeError, AttributeError, RecursionError) as error:
+    except (TimeoutError, httpx.HTTPError, httpx.InvalidURL, ValueError, KeyError, IndexError, TypeError, AttributeError, RecursionError) as error:
         raise Unavailable from error
 
 
