@@ -4,6 +4,8 @@ from pathlib import Path
 from typing import Annotated
 
 from fastapi import FastAPI, HTTPException, Request
+from fastapi.exceptions import RequestValidationError
+from fastapi.responses import JSONResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
@@ -25,6 +27,12 @@ async def headers(request: Request, call_next):
     if not request.url.path.startswith("/assets/"):
         response.headers["Cache-Control"] = "no-store" if request.url.path.startswith("/api/") else "no-cache"
     return response
+
+
+@app.exception_handler(RequestValidationError)
+async def unreadable(request: Request, fault: RequestValidationError) -> JSONResponse:
+    """The standard answer repeats the whole input, and fails on broken characters."""
+    return JSONResponse({"detail": "The server could not read this input."}, 422)
 
 
 class Ask(BaseModel):
@@ -63,7 +71,7 @@ def plan(a: Ask) -> dict:
         raise HTTPException(422, f"There is no investment {unknown[0][:40]}")
     costs = {o: a.costs.get(o, x["weeks"]) for o, x in OPTIONS.items()}
     try:
-        return answer(SAMPLE if a.csv is None else a.csv, a.causes, a.budget, a.catch, costs, a.limits or (sample.LIMITS if a.csv is None else {}), a.mine)
+        return answer(SAMPLE if a.csv is None else a.csv, a.causes, a.budget, a.catch, costs, {**sample.LIMITS, **a.limits}, a.mine)
     except RecordError as e:
         raise HTTPException(422, str(e)) from None
 

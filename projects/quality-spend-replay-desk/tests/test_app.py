@@ -112,3 +112,21 @@ def test_without_a_model_the_answer_says_so():
 
 def test_health():
     assert client.get("/health").json() == {"status": "ok"}
+
+
+def test_planning_with_the_unchanged_records_keeps_the_limits():
+    assert plan(csv=build())["advised"] == plan()["advised"]
+    assert plan(limits={"Direct buying": 2})["limits"] == {**LIMITS, "Direct buying": 2}
+
+
+def test_an_open_defect_says_why_and_keeps_its_place_once_it_has_a_cause():
+    first, then = plan()["defects"], plan(causes=CAUSES)["defects"]
+    assert [d["id"] for d in first] == [d["id"] for d in then]
+    assert {d["id"]: d["why"] for d in first if d["why"]} == {
+        "IND-145": "The note fits 2 causes. Choose one.", "INV-145": "The note fits 2 causes. Choose one.",
+        "INV-117": "No known word in the note. Choose by hand.", "SUP-143": "No known word in the note. Choose by hand."}
+
+
+def test_broken_characters_are_a_plain_fault():
+    r = client.post("/api/plan", content=b'{"csv": "\\ud800"}', headers={"content-type": "application/json"})
+    assert r.status_code == 422 and r.json() == {"detail": "The server could not read this input."}

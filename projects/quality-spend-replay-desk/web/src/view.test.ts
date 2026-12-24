@@ -14,6 +14,10 @@ describe("sentences", () => {
   it("name the limit that is missed and what it would take", () => {
     expect(warnings(report())).toEqual(["Above the limit for major defects: Direct (3 expected, limit 1).", "Meeting all limits takes 19 engineer-weeks."]);
   });
+  it("say so when the limits are met", () => {
+    const met = { ...result, areas: [area({ over: 0 })], excess: 0 };
+    expect(warnings(report({ advised: { ...met, plan: {}, limits_met: true, weeks_needed: 0 } }))).toEqual(["Each area stays within its limit for major defects."]);
+  });
   it("blame unread notes when no budget helps", () => {
     const r = report({ advised: { ...result, plan: {}, limits_met: false, weeks_needed: null }, defects: [{ cause: "", found_by: "customer" }] });
     expect(warnings(r)[1]).toContain("1 customer defect has no known cause");

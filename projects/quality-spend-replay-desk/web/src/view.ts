@@ -21,6 +21,7 @@ export function warnings(r: Report): string[] {
   if (x.weeks > r.budget) out.push(`This plan costs ${plural(x.weeks - r.budget, "engineer-week")} more than the budget.`);
   const over = x.areas.filter((a) => a.over > 0).map((a) => `${a.area} (${num(a.then.major)} expected, limit ${num(a.limit)})`);
   if (over.length) out.push(`Above the limit for major defects: ${over.join(", ")}.`);
+  else out.push("Each area stays within its limit for major defects.");
   const open = unread(r);
   if (!r.advised.limits_met) out.push(r.advised.weeks_needed !== null ? `Meeting all limits takes ${plural(r.advised.weeks_needed, "engineer-week")}.`
     : `No budget meets all limits with these seven investments.${open ? ` ${plural(open, "customer defect")} ${open === 1 ? "has" : "have"} no known cause, so no test gets credit for ${open === 1 ? "it" : "them"}.` : ""}`);

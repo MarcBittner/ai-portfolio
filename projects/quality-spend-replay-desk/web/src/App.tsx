@@ -5,9 +5,10 @@ import type { Report, Sample, Settings } from "./types";
 import { memo } from "./view";
 
 const KEY = "quality-spend-replay-desk-1";
-const START: Settings = { csv: null, causes: {}, budget: 30, catch: 70, costs: {}, limits: {}, mine: null };
+const START: Settings = { csv: null, causes: {}, budget: 30, catch: 70, costs: {}, limits: {}, mine: null, quotes: {} };
 const TABS: ["plan" | "defects" | "memo" | "records", string][] = [["plan", "Plan"], ["defects", "Defect notes"], ["memo", "Memo"], ["records", "Records"]];
-export type Run = (next: Partial<Settings>, quiet?: boolean) => Promise<string>;
+type Change = Partial<Settings> | ((now: Settings) => Partial<Settings>);
+export type Run = (change: Change, quiet?: boolean) => Promise<string>;
 
 export async function post<T>(url: string, body: unknown): Promise<T> {
   let r: Response;
@@ -24,34 +25,36 @@ const route = () => TABS.find(([t]) => t === location.hash.replace(/^#\/?/, ""))
 export const go = (tab: string) => { location.hash = `#/${tab}`; };
 
 export function App() {
-  const settings = useRef(load());
+  const settings = useRef(load()), accepted = useRef(settings.current);
   const [report, setReport] = useState<Report | null>(null);
   const [sample, setSample] = useState<Sample | null>(null);
   const [error, setError] = useState("");
+  const [down, setDown] = useState(false);
   const [tab, setTab] = useState(route);
   const turn = useRef(0);
 
   useEffect(() => { const on = () => setTab(route()); addEventListener("hashchange", on); return () => removeEventListener("hashchange", on); }, []);
 
-  /** Changes build on the last accepted settings. The latest press wins. With quiet, the caller shows the fault. */
+  /** Quick presses build on each other. A fault goes back to the last settings the server accepted. With quiet, the caller shows it. */
   const run: Run = useCallback(async (change, quiet = false) => {
-    const mine = ++turn.current, before = settings.current, next = { ...before, ...change };
+    const mine = ++turn.current, now = settings.current, next = { ...now, ...(typeof change === "function" ? change(now) : change) };
     settings.current = next;
     try {
       const r = await post<Report>("/api/plan", next);
       if (mine !== turn.current) return "";
-      setReport(r); setError("");
+      accepted.current = next; setReport(r); setError("");
       try { sessionStorage.setItem(KEY, JSON.stringify(next)); } catch { /* a large file is simply not kept over a reload */ }
       return "";
     } catch (e) {
-      if (mine === turn.current) { settings.current = before; if (!quiet) setError((e as Error).message); }
+      if (mine === turn.current) { settings.current = accepted.current; if (!quiet) setError((e as Error).message); }
       return (e as Error).message;
     }
   }, []);
-  useEffect(() => {
-    run({});
-    fetch("/api/sample").then((r) => (r.ok ? r.json() : Promise.reject())).then(setSample).catch(() => setError("The server does not answer. Wait a moment, then reload the page."));
+  const start = useCallback(() => {
+    setDown(false); run({});
+    fetch("/api/sample", { signal: AbortSignal.timeout(20000) }).then((r) => (r.ok ? r.json() : Promise.reject())).then(setSample).catch(() => setDown(true));
   }, [run]);
+  useEffect(start, [start]);
 
   const ready = report && sample;
   return (
@@ -63,9 +66,10 @@ export function App() {
       </div></header>
       <main className="wrap">
         {error && <p className="error" role="alert">{error}</p>}
-        {!ready && !error && <p className="wait">Replaying the changes...</p>}
+        {!ready && (error || down) && <p>{!error && "The server does not answer. "}<button className="main" onClick={start}>Try again</button></p>}
+        {!ready && !error && !down && <p className="wait">Replaying the changes...</p>}
         {ready && tab === "plan" && <PlanView r={report} s={sample} run={run} />}
-        {ready && tab === "defects" && <Defects r={report} s={sample} run={run} chosen={settings.current.causes} />}
+        {ready && tab === "defects" && <Defects r={report} s={sample} run={run} quotes={settings.current.quotes} />}
         {ready && tab === "memo" && <Memo text={memo(report, sample)} />}
         {ready && tab === "records" && <Records s={sample} csv={settings.current.csv} run={run} />}
       </main>

@@ -1,7 +1,7 @@
 """Puts the pieces together for the page: causes, the advised plan, the reader's plan and the question of AI review."""
 from dataclasses import replace
 
-from .notes import by_rule
+from .notes import by_rule, rule_reading
 from .plan import evaluate, plan_report
 from .records import CAUSES, Change, RecordError, by_area, read_changes
 from .replay import CATCHES, OPTIONS, Rules, replay
@@ -63,7 +63,10 @@ def authors(areas: dict[str, list[Change]]) -> list[dict]:
 
 def answer(csv_text: str, chosen: dict[str, str], budget: int, catch: int, costs: dict[str, int], limits: dict[str, float],
            mine: dict[str, list[str]] | None) -> dict:
-    changes, source = place(read_changes(csv_text), chosen)
+    given = read_changes(csv_text)
+    # Notes that neither the file nor the rules place. They stay on top once they have a cause, so no row jumps away.
+    unclear = {c.id for c in given if c.defect != "none" and not (c.cause or by_rule(c.note))}
+    changes, source = place(given, chosen)
     areas = by_area(changes)
     limits = {a: limits.get(a, 1) for a in areas}
     rules = Rules(catch=catch / 100)
@@ -76,8 +79,9 @@ def answer(csv_text: str, chosen: dict[str, str], budget: int, catch: int, costs
         own = evaluate(areas, mine, costs, limits, rules)
     covered = set().union(*CATCHES.values())
     defects = [{"id": c.id, "area": c.area, "defect": c.defect, "found_by": c.found_by, "author": c.author, "risk": c.risk, "repair": c.repair, "note": c.note,
-                "cause": c.cause, "source": source[c.id], "testable": c.cause in covered, "line": c.line} for c in changes if c.defect != "none"]
-    defects.sort(key=lambda d: (d["found_by"] != "customer", bool(d["cause"]), d["defect"] != "major", -d["repair"]))
+                "cause": c.cause, "source": source[c.id],
+                "why": "" if c.cause else rule_reading({"id": c.id, "note": c.note})["why"], "testable": c.cause in covered, "line": c.line} for c in changes if c.defect != "none"]
+    defects.sort(key=lambda d: (d["found_by"] != "customer", d["id"] not in unclear, d["defect"] != "major", -d["repair"]))
     shown = mine if mine is not None else advised["plan"]
     return {"advised": advised, "mine": own, "defects": defects, "ai_review": ai_review_question(areas, rules, shown), "effects": effects(areas, rules, shown),
             "authors": authors(areas), "changes": len(changes), "budget": budget, "catch": catch, "costs": costs, "limits": limits}

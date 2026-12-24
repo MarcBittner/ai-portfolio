@@ -1,45 +1,48 @@
 import { useState } from "react";
 import { go, post, type Run } from "./App";
-import type { Reading, Readings, Report, Sample } from "./types";
+import type { Readings, Report, Sample } from "./types";
 import { num, plural } from "./view";
 
 const FOUND: Record<string, string> = { customer: "Customer", review: "Review", manual: "Manual test" };
 const FROM: Record<string, string> = { you: "chosen by you", file: "from the file", rules: "placed by a rule", model: "read by the model" };
 
-export function Defects({ r, s, run, chosen }: { r: Report; s: Sample; run: Run; chosen: Record<string, string> }) {
+export function Defects({ r, s, run, quotes }: { r: Report; s: Sample; run: Run; quotes: Record<string, string> }) {
   const [busy, setBusy] = useState(false);
   const [answer, setAnswer] = useState<Readings | null>(null);
   const [error, setError] = useState("");
   const open = r.defects.filter((d) => !d.cause), customer = open.filter((d) => d.found_by === "customer").length;
-  const reading = (id: string): Reading | undefined => answer?.readings.find((x) => x.id === id);
+  const why = (id: string) => answer?.readings.find((x) => x.id === id)?.why;
   async function read() {
     setBusy(true); setError("");
     try {
       const a = await post<Readings>("/api/read-notes", { notes: open.slice(0, 20).map(({ id, note }) => ({ id, note })) });
       setAnswer(a);
-      const placed = Object.fromEntries(a.readings.filter((x) => x.cause).map((x) => [x.id, x.cause]));
-      if (Object.keys(placed).length) setError(await run({ causes: { ...chosen, ...placed } }, true));
+      const placed = a.readings.filter((x) => x.cause);
+      const pick = (k: "cause" | "words") => Object.fromEntries(placed.map((x) => [x.id, x[k]]));
+      // What the reader chose while the model was reading stays.
+      if (placed.length) setError(await run((now) => ({ causes: { ...pick("cause"), ...now.causes }, quotes: { ...pick("words"), ...now.quotes } }), true));
     } catch (e) { setError((e as Error).message); }
     setBusy(false);
   }
-  const choose = async (id: string, cause: string) => setError(await run({ causes: { ...chosen, [id]: cause } }, true));
+  const choose = async (id: string, cause: string) => setError(await run((now) => ({ causes: { ...now.causes, [id]: cause }, quotes: { ...now.quotes, [id]: "" } }), true));
   return (
     <section>
       <h1>{open.length ? `${plural(open.length, "defect note")} without a cause` : "Each defect has a cause"}</h1>
-      <p>The cause decides which test could have caught a defect. Rules place a note only when one cause fits. {customer ? "Until the rest have a cause, no test gets credit for them." : ""}</p>
-      {open.length > 0 && <div className="row"><button className="main" onClick={read} disabled={busy}>{busy ? "Reading..." : "Read the open notes"}</button>
-        <span className="soft">{s.model ? "A language model suggests a cause. It counts only with a quote from the note." : "No model is connected, so only the rules read them. Choose the cause by hand."}</span></div>}
-      {answer && <p role="status"><b>{answer.source === "model" ? `Read by the model (${answer.label}).` : answer.why}</b> {plural(answer.readings.filter((x) => x.cause).length, "note")} placed, {answer.readings.filter((x) => !x.cause).length} left for you.</p>}
+      <p>The cause decides which test could have caught a defect. Rules place a note only when one cause fits. {customer ? "Until the others have a cause, no test gets credit for catching them." : ""}</p>
+      {open.length > 0 && !s.model && <p><b>Choose a cause in the list below.</b> No language model is connected to suggest one.</p>}
+      {open.length > 0 && s.model && <div className="row"><button className="main" onClick={read} disabled={busy}>{busy ? "Reading..." : "Read the open notes"}</button>
+        <span className="soft">Sends the notes to a language model, which suggests a cause. A suggestion counts only with a quote from the note. You can also choose by hand.</span></div>}
+      {answer && <p role="status"><b>{answer.source === "model" ? `Read by the model (${answer.label}).` : answer.why}</b> {plural(answer.readings.filter((x) => x.cause).length, "note")} placed. {open.length ? `${num(open.length)} still open.` : ""}</p>}
       {error && <p className="error" role="alert">{error}</p>}
       <p><button onClick={() => go("plan")}>Back to the plan</button></p>
-      <div className="scroll"><table className="notes">
+      <div className="scroll"><table className="notes cards">
         <thead><tr><th>Change</th><th>Note</th><th>Found by</th><th>Repair</th><th>Cause</th></tr></thead>
-        <tbody>{r.defects.map((d) => { const a = reading(d.id); return <tr key={d.id}>
+        <tbody>{r.defects.map((d) => <tr key={d.id}>
           <td><b>{d.id}</b><small>{d.area}</small></td>
           <td>{d.note || "No note"}<small>{d.defect}, {d.author === "ai" ? "written by AI" : "written by a person"}, {d.risk} risk, line {d.line}</small></td>
-          <td>{FOUND[d.found_by]}</td><td>{num(d.repair)} h</td>
+          <td data-label="Found by">{FOUND[d.found_by]}</td><td data-label="Repair">{num(d.repair)} h</td>
           <td><select aria-label={`Cause of ${d.id}`} value={d.cause} onChange={(e) => choose(d.id, e.target.value)}><option value="">Not known</option>{Object.entries(s.causes).map(([k, v]) => <option key={k} value={k}>{v}</option>)}</select>
-            <small>{d.cause ? `${a?.cause === d.cause && a.source === "model" ? `${FROM.model}: "${a.words}"` : FROM[d.source]}${d.testable ? "" : ", no investment here catches it"}` : a?.why}</small></td></tr>; })}</tbody>
+            <small>{d.cause ? `${d.source === "you" && quotes[d.id] ? `${FROM.model}: "${quotes[d.id]}"` : FROM[d.source]}${d.testable ? "" : ", no investment here catches it"}` : why(d.id) || d.why}</small></td></tr>)}</tbody>
       </table></div>
     </section>
   );
@@ -50,8 +53,9 @@ export function Records({ s, csv, run }: { s: Sample; csv: string | null; run: R
   const [said, setSaid] = useState("");
   const [busy, setBusy] = useState(false);
   async function use() {
+    if (new Blob([text]).size > 1_000_000) return setSaid("The records are larger than 1 MB. Use a shorter period.");
     setBusy(true);
-    const fault = await run({ csv: text, causes: {}, mine: null }, true);
+    const fault = await run({ csv: text, causes: {}, quotes: {}, mine: null }, true);
     setBusy(false);
     if (fault) setSaid(fault); else go("plan");
   }

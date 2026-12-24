@@ -57,7 +57,7 @@ async def read_notes(items: list[dict], visitor: str = "") -> dict:
     why = "No model is connected. Rules read the notes."
     if url:
         try:
-            async with httpx.AsyncClient(timeout=25) as c:
+            async with httpx.AsyncClient(timeout=httpx.Timeout(25, connect=5)) as c:
                 r = await c.post(f"{url}/v1/chat/completions", headers={"x-visitor-id": visitor}, json={
                     "messages": [{"role": "system", "content": SYSTEM}, {"role": "user", "content": json.dumps(items)}], "max_tokens": 900})
             r.raise_for_status()
