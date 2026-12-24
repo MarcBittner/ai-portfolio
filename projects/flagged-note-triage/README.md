@@ -19,7 +19,7 @@ All patients, physicians and visits are invented.
 
 ## Try it
 
-1. With the first note open, press **Diagnose**. The note says 500 mg, the physician ordered 1000 mg, and both lines are marked.
+1. Press **Reset sample data**. With the first note open, press **Diagnose**. The note says 500 mg, the physician ordered 1000 mg, and both lines are marked.
 2. Press **Replay evaluation set**. With the guards off, no error is caught.
 3. Press **Apply fix**. The sentence is corrected, the page says who wrote the correction, and the dose guard turns on. The replay now catches both dose errors.
 4. Press **Sign and send to EHR** twice. The first press files the note. The second says it is already filed.

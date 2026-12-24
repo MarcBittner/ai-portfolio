@@ -19,7 +19,7 @@ The clients, deals, spend and hours are invented.
 
 ## Try it
 
-1. Press **1. Load export 1**. The tables fill and the dashboard appears.
+1. Press **Reset**, then **1. Load export 1**. The tables fill and the dashboard appears.
 2. Press **2. Load export 2**. It overlaps the first: some deals are new, some changed, and one bad row is set aside.
 3. Press **3. Replay export 2**. The page reports 0 rows changed.
 4. Press **Reset**, set **Data path** to `live-shaped (NDJSON export round trip)` and load both exports again. The totals are the same.

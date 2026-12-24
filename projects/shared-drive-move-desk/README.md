@@ -18,7 +18,7 @@ The company, people, files and form answers are invented.
 
 ## Try it
 
-1. Open **2. Move and verify** and press **Run next batch**. It refuses, and names 3 folders that need a decision.
+1. Press **Reset sample data**. Open **2. Move and verify** and press **Run next batch**. It refuses, and names 3 folders that need a decision.
 2. Open **1. Permissions plan**. Choose `Move to its own shared drive` for `/Staff cases`, `Remove the guest` for `/Vendor contracts` and `Limited-access folder` for `/Settlement approvals`.
 3. Go back and press **Run next batch** three times. The items are done, and the **Cleanup list** shows 5 things to fix.
 4. On that list, press **Recopy** next to `claim-register.xlsx` and `leave-log.xlsx`. Both now match.

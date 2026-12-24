@@ -8,8 +8,8 @@
 [![Node 22](https://img.shields.io/badge/Node-22-5FA04E?logo=nodedotjs&logoColor=white)](https://nodejs.org/)
 
 One line in a setup file can put a patient database on the open internet, or delete it. This gate
-reads each planned change before it is applied, stops the dangerous ones, offers a fix where there
-is a safe one, and checks that fix before the change may go in.
+reads each planned change before it is applied, stops the ones that break its rules, offers a fix
+where there is a safe one, and checks that fix before the change may go in.
 
 **Live demo: [phi-database-terraform-gate-ts.demo.tanglement.ai](https://phi-database-terraform-gate-ts.demo.tanglement.ai)**
 
@@ -19,7 +19,7 @@ The changes, databases and names are invented, and no real cloud is touched.
 
 ## Try it
 
-1. Press **Run the gate on the queue**. One change is ready and four are ejected, each with the rules that fired.
+1. Press **Reset the queue**, then **Run the gate on the queue**. One change is ready and four are ejected, each with the rules that fired.
 2. On the first ejected change press **Amend from drafted fix**, then **Run the gate on the queue** again. It is now ready. Press **Approve and merge**.
 3. Press **Amend from drafted fix** on the change that renames the payments database. It refuses: the plan would delete the database, and that needs a person.
 4. Under **Or inspect one change**, press **Draft the fix** and read the difference. Then press **Try a bad fix**: it is rejected, because it switches off deletion protection.

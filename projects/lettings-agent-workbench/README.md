@@ -9,7 +9,7 @@
 
 A lettings office gets repair reports, rental offers and renewal replies as free text all day.
 This app reads each message, handles the plain ones, and holds the risky ones for a person. It
-also shows whether a new version of the agent is safe enough to use.
+also scores a new version of the agent on test messages before it is used.
 
 **Live demo: [lettings-agent-workbench-demo.tanglement.dev](https://lettings-agent-workbench-demo.tanglement.dev)**
 
