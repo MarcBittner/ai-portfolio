@@ -1,0 +1,68 @@
+Badge No.,Confirmation #,Name on Badge,Title,Company,Badge Type,Email
+001,R4161,Rosalind Achebe,Managing Director,Calder Bank,Attendee,r.achebe@calderbank.example
+002,R4244,Miriam Adler,Senior Analyst,Belmar Insurance Group,VIP,m.adler@belmarins.example
+003,R4116,Delphine Arnaud,Managing Director,Fenwick Capital,Attendee,d.arnaud@fenwickcap.example
+004,R4267,Theodore Banks,Portfolio Manager,Sable Point Ventures,VIP,t.banks@sablepoint.example
+005,R4234,Jerome Baptiste,Risk Manager,Fenwick Capital,Attendee,j.baptiste@fenwickcap.example
+006,R4151,Tom Becker,Principal,Quarry Hill Advisors,Attendee,t.becker@quarryhill.example
+007,R4157,Tom Becker,Principal,Quarry Hill Advisors,Attendee,t.becker@quarryhill.example
+008,R4225,Howard Benning,Analyst,Calder Bank,Attendee,h.benning@calderbank.example
+009,R4212,Esther Boateng,Director of Research,Belmar Insurance Group,Attendee,e.boateng@belmarins.example
+010,R4232,Lucas Brandt,Associate,Quarry Hill Advisors,Attendee,l.brandt@quarryhill.example
+011,R4242,Simone Carver,Risk Manager,Tamsin Pension Trust,Attendee,s.carver@tamsinpt.example
+012,R4148,Elena Costa,Head of Investor Relations,Sable Point Ventures,Attendee,elena@sablepoint.example
+013,R4179,Wesley Crane,Investment Officer,Belmar Insurance Group,Attendee,w.crane@belmarins.example
+014,R4114,Callum Dearden,Treasurer,Northlake Partners,Attendee,c.dearden@northlake.example
+015,R4186,Yusuf Demir,Managing Director,Orrin Asset Management,Attendee,y.demir@orrinam.example
+016,R4184,Xenia Doukas,Director of Research,Sable Point Ventures,Attendee,x.doukas@sablepoint.example
+017,R4229,Isla Drummond,Associate,Northlake Partners,Attendee,i.drummond@northlake.example
+018,R4245,Noah Eastwood,Chief Investment Officer,Sable Point Ventures,Attendee,n.eastwood@sablepoint.example
+019,R4172,Umar Farouk,Associate,Tamsin Pension Trust,Attendee,u.farouk@tamsinpt.example
+020,R4223,Giulia Ferraro,Principal,Orrin Asset Management,Attendee,g.ferraro@orrinam.example
+021,R4255,Renee Fontaine,Risk Manager,Northlake Partners,Attendee,r.fontaine@northlake.example
+022,R4181,Philip Garrow,Head of Risk,Orrin Asset Management,Speaker,p.garrow@orrinam.example
+023,R4258,Samir Haddad,Investment Officer,Fenwick Capital,Attendee,s.haddad@fenwickcap.example
+024,R4169,Robert Hale,Chief Economist,Fenwick Capital,Speaker,r.hale@fenwickcap.example
+025,R4190,Zoe Hartigan,Principal,Calder Bank,Attendee,z.hartigan@calderbank.example
+026,R4168,Tessa Holloway,Analyst,Fenwick Capital,Attendee,t.holloway@fenwickcap.example
+027,R4243,Nora Iverson,Associate,Sable Point Ventures,Attendee,n.iverson@sablepoint.example
+028,R4153,Paula Jimenez,Investment Officer,Sable Point Ventures,Attendee,p.jimenez@sablepoint.example
+029,R4261,Vikram Joshi,Senior Analyst,Quarry Hill Advisors,Attendee,v.joshi@quarryhill.example
+030,R4131,Daniel Kim,Partner,Northlake Partners,Attendee,d.kim@northlake.example
+031,R4263,Wanda Kowalczyk,Chief Investment Officer,Belmar Insurance Group,Attendee,w.kowalczyk@belmarins.example
+032,R4108,Bettina Kraus,Head of Credit,Calder Bank,Attendee,b.kraus@calderbank.example
+033,R4214,Fergus Laird,Senior Analyst,Sable Point Ventures,Attendee,f.laird@sablepoint.example
+034,R4207,David Lee,Analyst,Orrin Asset Management,Attendee,d.lee@orrinam.example
+035,R4165,Stefan Lindholm,Principal,Northlake Partners,Attendee,s.lindholm@northlake.example
+036,R4125,Hannah Loewe,Risk Manager,Sable Point Ventures,Attendee,h.loewe@sablepoint.example
+037,R4201,Bridget Malone,Associate,Fenwick Capital,Attendee,b.malone@fenwickcap.example
+038,R4156,Quentin Marsh,Treasurer,Orrin Asset Management,Attendee,q.marsh@orrinam.example
+039,R4194,LINDA MCALLISTER,Treasurer,Fenwick Capital,Attendee,l.mcallister@fenwickcap.example
+040,R4137,Kofi Mensah,Managing Director,Northlake Partners,Attendee,k.mensah@northlake.example
+041,R4260,Thandi Mokoena,Director of Research,Tamsin Pension Trust,Attendee,t.mokoena@tamsinpt.example
+042,R4220,Katherine Moss,Principal,Northlake Partners,Attendee,k.moss@northlake.example
+043,R4192,JosÃ© MuÃ±oz,Managing Director,Calder Bank,Attendee,j.munoz@calderbank.example
+044,R4175,Valerie Nguyen,Risk Manager,Quarry Hill Advisors,Attendee,v.nguyen@quarryhill.example
+045,R4251,Pavel Novak,Associate,Calder Bank,Attendee,p.novak@calderbank.example
+046,R4218,Howard Osei,Director,Fenwick Capital,Attendee,h.osei@fenwickcap.example
+047,R4112,Marcus Oyelaran,Chief Executive,Belmar Insurance Group,VIP,g.whitlock@belmarins.example
+048,R4123,Gordon Pell,Associate,Belmar Insurance Group,Attendee,g.pell@belmarins.example
+049,R4145,Nadia Petrov,Associate,Quarry Hill Advisors,Attendee,n.petrov@quarryhill.example
+050,R4135,Joanna Pike,Treasurer,Calder Bank,Attendee,j.pike@calderbank.example
+051,R4198,Arjun Pillai,Analyst,Northlake Partners,Attendee,a.pillai@northlake.example
+052,R4247,Olivia Prentice,Analyst,Orrin Asset Management,Attendee,o.prentice@orrinam.example
+053,R4133,Imran Qazi,Head of Credit,Orrin Asset Management,Attendee,i.qazi@orrinam.example
+054,R4141,Priya Raman,Vice President,Calder Bank,Attendee,p.raman@calderbank.example
+055,R4144,Mateus Rocha,Analyst,Tamsin Pension Trust,Attendee,m.rocha@tamsinpt.example
+056,R4209,Dominic Sayer,Investment Officer,Quarry Hill Advisors,Attendee,d.sayer@quarryhill.example
+057,R4121,Farah Siddiqui,Analyst,Quarry Hill Advisors,Attendee,f.siddiqui@quarryhill.example
+058,R4171,Ingrid Solberg,Head of Sustainability,Tamsin Pension Trust,Attendee,i.solberg@tamsinpt.example
+059,R4119,Helen Stroud,Chief Financial Officer,Belmar Insurance Group,VIP,g.whitlock@belmarins.example
+060,R4127,Victor Tallis,General Counsel,Belmar Insurance Group,Attendee,g.whitlock@belmarins.example
+061,R4235,Keiko Tanabe,Investment Officer,Tamsin Pension Trust,Attendee,k.tanabe@tamsinpt.example
+062,R4152,Owen Tranter,Risk Manager,Belmar Insurance Group,Attendee,o.tranter@belmarins.example
+063,R4118,Edwin Tsang,Principal,Tamsin Pension Trust,Attendee,e.tsang@tamsinpt.example
+064,R4204,Cyrus Vahidi,Risk Manager,Tamsin Pension Trust,Attendee,c.vahidi@tamsinpt.example
+065,R4142,Leona Vance,Principal,Fenwick Capital,Attendee,l.vance@fenwickcap.example
+066,R4239,Lorenzo Vitale,Director of Research,Quarry Hill Advisors,Attendee,l.vitale@quarryhill.example
+067,R4104,Aaron Whitfield,Portfolio Manager,Orrin Asset Management,Attendee,a.whitfield@orrinam.example

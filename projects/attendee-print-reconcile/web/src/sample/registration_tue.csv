@@ -1,0 +1,81 @@
+"Attendee report, run Tue 6 Oct 2026 06:30"
+Confirmation #,First Name,Last Name,Badge Name,Title,Company,Email Address,Registration Type,Registration Status,Registration Date,Last Modified Date
+R4104,Aaron,Whitfield,,Portfolio Manager,Orrin Asset Management,a.whitfield@orrinam.example,Attendee,Accepted,2026-09-14 12:15,2026-09-14 12:15
+R4108,Bettina,Kraus,,Head of Credit,Calder Bank,b.kraus@calderbank.example,Attendee,Accepted,2026-08-18 12:30,2026-08-18 12:30
+R4112,Marcus,Oyelaran,,Chief Executive,Belmar Insurance Group,g.whitlock@belmarins.example,Attendee,Accepted,2026-08-08 11:14,2026-08-08 11:14
+R4114,Callum,Dearden,,Treasurer,Northlake Partners,c.dearden@northlake.example,Attendee,Accepted,2026-09-01 12:26,2026-09-01 12:26
+R4116,Delphine,Arnaud,,Managing Director,Fenwick Capital,d.arnaud@fenwickcap.example,Attendee,Accepted,2026-09-04 14:12,2026-09-04 14:12
+R4118,Edwin,Tsang,,Principal,Tamsin Pension Trust,e.tsang@tamsinpt.example,Attendee,Accepted,2026-08-22 14:05,2026-08-22 14:05
+R4119,Helen,Stroud,,Chief Financial Officer,Belmar Insurance Group,g.whitlock@belmarins.example,Attendee,Accepted,2026-08-31 11:58,2026-08-31 11:58
+R4121,Farah,Siddiqui,,Analyst,Quarry Hill Advisors,f.siddiqui@quarryhill.example,Attendee,Accepted,2026-09-07 09:02,2026-09-07 09:02
+R4123,Gordon,Pell,,Associate,Belmar Insurance Group,g.pell@belmarins.example,Attendee,Accepted,2026-09-03 16:39,2026-09-03 16:39
+R4125,Hannah,Loewe,,Risk Manager,Sable Point Ventures,h.loewe@sablepoint.example,Attendee,Accepted,2026-08-08 14:05,2026-08-08 14:05
+R4127,Victor,Tallis,,General Counsel,Belmar Insurance Group,g.whitlock@belmarins.example,Attendee,Cancelled,2026-08-19 10:12,2026-10-03 11:40
+R4131,Daniel,Kim,,Partner,Northlake Partners,d.kim@northlake.example,Attendee,Accepted,2026-08-11 09:20,2026-08-11 09:20
+R4133,Imran,Qazi,,Head of Credit,Orrin Asset Management,i.qazi@orrinam.example,Attendee,Accepted,2026-08-07 17:08,2026-08-07 17:08
+R4135,Joanna,Pike,,Treasurer,Calder Bank,j.pike@calderbank.example,Attendee,Accepted,2026-09-17 15:49,2026-09-17 15:49
+R4137,Kofi,Mensah,,Managing Director,Northlake Partners,k.mensah@northlake.example,Attendee,Accepted,2026-09-14 09:56,2026-09-14 09:56
+R4141,Priya,Raman,,Vice President,Calder Bank,p.raman@calderbank.example,Attendee,Accepted,2026-08-20 14:02,2026-08-20 14:02
+R4142,Leona,Vance,,Principal,Fenwick Capital,l.vance@fenwickcap.example,Attendee,Accepted,2026-08-07 14:31,2026-08-07 14:31
+R4144,Mateus,Rocha,,Analyst,Tamsin Pension Trust,m.rocha@tamsinpt.example,Attendee,Accepted,2026-09-11 13:22,2026-09-11 13:22
+R4145,Nadia,Petrov,,Associate,Quarry Hill Advisors,n.petrov@quarryhill.example,Attendee,Accepted,2026-08-16 16:47,2026-08-16 16:47
+R4148,Elena,Costa,,Head of Investor Relations,Sable Point Ventures,elena@sablepoint.example,Attendee,Accepted,2026-08-25 08:45,2026-08-25 08:45
+R4151,Tom,Becker,,Principal,Quarry Hill Advisors,t.becker@quarryhill.example,Attendee,Cancelled,2026-08-13 16:30,2026-10-04 18:22
+R4152,Owen,Tranter,,Risk Manager,Belmar Insurance Group,o.tranter@belmarins.example,Attendee,Accepted,2026-08-30 11:11,2026-08-30 11:11
+R4153,Paula,Jimenez,,Investment Officer,Sable Point Ventures,p.jimenez@sablepoint.example,Attendee,Accepted,2026-08-03 12:45,2026-08-03 12:45
+R4156,Quentin,Marsh,,Treasurer,Orrin Asset Management,q.marsh@orrinam.example,Attendee,Accepted,2026-08-31 13:26,2026-08-31 13:26
+R4157,Tom,Becker,,Principal,Quarry Hill Advisors,t.becker@quarryhill.example,Attendee,Cancelled,2026-09-15 11:05,2026-10-05 22:40
+R4161,Rosalind,Achebe,,Managing Director,Calder Bank,r.achebe@calderbank.example,Attendee,Accepted,2026-08-16 15:00,2026-08-16 15:00
+R4165,Stefan,Lindholm,,Principal,Northlake Partners,s.lindholm@northlake.example,Attendee,Accepted,2026-08-14 16:22,2026-08-14 16:22
+R4168,Tessa,Holloway,,Analyst,Fenwick Capital,t.holloway@fenwickcap.example,Attendee,Accepted,2026-09-02 16:27,2026-09-02 16:27
+R4169,Robert,Hale,,Chief Economist,Fenwick Capital,r.hale@fenwickcap.example,Speaker,Cancelled,2026-08-07 10:00,2026-10-03 09:15
+R4171,Ingrid,Solberg,,Head of Sustainability,Tamsin Pension Trust,i.solberg@tamsinpt.example,Attendee,Accepted,2026-08-13 12:01,2026-08-13 12:01
+R4172,Umar,Farouk,,Associate,Tamsin Pension Trust,u.farouk@tamsinpt.example,Attendee,Accepted,2026-08-10 10:01,2026-08-10 10:01
+R4175,Valerie,Nguyen,,Risk Manager,Quarry Hill Advisors,v.nguyen@quarryhill.example,Attendee,Accepted,2026-08-05 09:58,2026-08-05 09:58
+R4179,Wesley,Crane,,Investment Officer,Belmar Insurance Group,w.crane@belmarins.example,Attendee,Accepted,2026-08-23 14:23,2026-08-23 14:23
+R4181,Philip,Garrow,,Chief Risk Officer,Orrin Asset Management,p.garrow@orrinam.example,Speaker,Accepted,2026-09-01 15:07,2026-09-01 15:07
+R4184,Xenia,Doukas,,Director of Research,Sable Point Ventures,x.doukas@sablepoint.example,Attendee,Accepted,2026-09-03 15:53,2026-09-03 15:53
+R4186,Yusuf,Demir,,Managing Director,Orrin Asset Management,y.demir@orrinam.example,Attendee,Accepted,2026-09-14 15:14,2026-09-14 15:14
+R4190,Zoe,Hartigan,,Principal,Calder Bank,z.hartigan@calderbank.example,Attendee,Accepted,2026-08-18 10:51,2026-08-18 10:51
+R4192,JosÃ©,MuÃ±oz,,Managing Director,Calder Bank,j.munoz@calderbank.example,Attendee,Accepted,2026-08-10 14:50,2026-08-10 14:50
+R4194,LINDA,MCALLISTER,,Treasurer,Fenwick Capital,l.mcallister@fenwickcap.example,Attendee,Accepted,2026-09-09 14:43,2026-09-09 14:43
+R4198,Arjun,Pillai,,Analyst,Northlake Partners,a.pillai@northlake.example,Attendee,Accepted,2026-08-13 12:31,2026-08-13 12:31
+R4201,Bridget,Malone,,Associate,Fenwick Capital,b.malone@fenwickcap.example,Attendee,Accepted,2026-08-03 09:48,2026-08-03 09:48
+R4204,Cyrus,Vahidi,,Risk Manager,Tamsin Pension Trust,c.vahidi@tamsinpt.example,Attendee,Accepted,2026-09-03 10:24,2026-09-03 10:24
+R4207,David,Lee,,Analyst,Orrin Asset Management,d.lee@orrinam.example,Attendee,Accepted,2026-09-02 14:05,2026-09-02 14:05
+R4209,Dominic,Sayer,,Investment Officer,Quarry Hill Advisors,d.sayer@quarryhill.example,Attendee,Accepted,2026-09-20 16:13,2026-09-20 16:13
+R4212,Esther,Boateng,,Director of Research,Belmar Insurance Group,e.boateng@belmarins.example,Attendee,Accepted,2026-09-07 09:50,2026-09-07 09:50
+R4214,Fergus,Laird,,Senior Analyst,Sable Point Ventures,f.laird@sablepoint.example,Attendee,Accepted,2026-09-10 11:35,2026-09-10 11:35
+R4218,Howard,Osei,,Director,"Fenwick Capital, LLC",h.osei@fenwickcap.example,Attendee,Accepted,2026-08-22 11:28,2026-08-22 11:28
+R4220,Katherine,Moss,Kate,Principal,Northlake Partners,k.moss@northlake.example,Attendee,Accepted,2026-09-09 12:46,2026-10-05 19:12
+R4223,Giulia,Ferraro,,Principal,Orrin Asset Management,g.ferraro@orrinam.example,Attendee,Accepted,2026-09-08 10:18,2026-09-08 10:18
+R4225,Howard,Benning,,Analyst,Calder Bank,h.benning@calderbank.example,Attendee,Accepted,2026-09-16 16:04,2026-09-16 16:04
+R4229,Isla,Drummond,,Associate,Northlake Partners,i.drummond@northlake.example,Attendee,Accepted,2026-09-11 14:04,2026-09-11 14:04
+R4232,Lucas,Brandt,,Associate,Quarry Hill Advisors,l.brandt@quarryhill.example,Attendee,Cancelled,2026-08-28 09:00,2026-10-05 08:31
+R4234,Jerome,Baptiste,,Risk Manager,Fenwick Capital,j.baptiste@fenwickcap.example,Attendee,Accepted,2026-09-15 17:02,2026-09-15 17:02
+R4235,Keiko,Tanabe,,Investment Officer,Tamsin Pension Trust,k.tanabe@tamsinpt.example,Attendee,Accepted,2026-08-22 10:54,2026-08-22 10:54
+R4239,Lorenzo,Vitale,,Director of Research,Quarry Hill Advisors,l.vitale@quarryhill.example,Attendee,Accepted,2026-08-05 12:43,2026-08-05 12:43
+R4242,Simone,Carver,,Risk Manager,Tamsin Pension Trust,s.carver@tamsinpt.example,Attendee,Cancelled,2026-09-01 15:10,2026-10-04 20:05
+R4243,Nora,Iverson,,Senior Associate,Sable Point Ventures,n.iverson@sablepoint.example,Attendee,Accepted,2026-09-03 12:00,2026-10-05 09:12
+R4244,Miriam,Adler,,Senior Analyst,Belmar Insurance Group,m.adler@belmarins.example,Attendee,Accepted,2026-08-13 17:05,2026-08-13 17:05
+R4245,Noah,Eastwood,,Chief Investment Officer,Sable Point Ventures,n.eastwood@sablepoint.example,Attendee,Accepted,2026-08-04 12:53,2026-08-04 12:53
+R4247,Olivia,Prentice,,Analyst,Orrin Asset Management,o.prentice@orrinam.example,Attendee,Accepted,2026-08-09 11:01,2026-08-09 11:01
+R4248,Peter,Galloway,,Analyst,Belmar Insurance Group,p.galloway@belmarins.example,Attendee,Cancelled,2026-08-15 12:00,2026-09-21 10:00
+R4251,Pavel,Novak,,Associate,Calder Bank,p.novak@calderbank.example,Attendee,Accepted,2026-08-11 14:48,2026-08-11 14:48
+R4255,Renee,Fontaine,,Risk Manager,Northlake Partners,r.fontaine@northlake.example,Attendee,Accepted,2026-08-12 14:27,2026-08-12 14:27
+R4258,Samir,Haddad,,Investment Officer,Fenwick Capital,s.haddad@fenwickcap.example,Attendee,Accepted,2026-08-23 11:45,2026-08-23 11:45
+R4260,Thandi,Mokoena,,Director of Research,Tamsin Pension Trust,t.mokoena@tamsinpt.example,Attendee,Accepted,2026-09-16 16:27,2026-09-16 16:27
+R4261,Vikram,Joshi,,Senior Analyst,Quarry Hill Advisors,v.joshi@quarryhill.example,Attendee,Accepted,2026-08-25 09:11,2026-08-25 09:11
+R4263,Wanda,Kowalczyk,,Chief Investment Officer,Belmar Insurance Group,w.kowalczyk@belmarins.example,Attendee,Accepted,2026-09-16 15:32,2026-09-16 15:32
+R4267,Theodore,Banks,,Portfolio Manager,Sable Point Ventures,t.banks@sablepoint.example,Attendee,Accepted,2026-09-09 10:48,2026-09-09 10:48
+R4270,Dan,Kim,,Partner,Northlake Partners,dankim.travel@mailbox.example,Attendee,Accepted,2026-10-03 08:14,2026-10-03 08:14
+R4272,Priya,Raman,,Director,Calder Bank,priya.raman@mailbox.example,Attendee,Accepted,2026-10-04 19:37,2026-10-04 19:37
+R4276,Elena,Marchetti,,Head of Investor Relations,Sable Point Ventures,elena@sablepoint.example,Attendee,Accepted,2026-10-04 21:03,2026-10-04 21:03
+R4277,David,Lee,,Counsel,Tamsin Pension Trust,david.lee@tamsinpt.example,Attendee,Accepted,2026-10-03 13:26,2026-10-03 13:26
+R4281,Anouk,Visser,,Portfolio Manager,Northlake Partners,a.visser@northlake.example,Attendee,Accepted,2026-10-02 17:48,2026-10-02 17:48
+R4284,Jamal,Whitaker,,Associate,Calder Bank,j.whitaker@calderbank.example,Attendee,Accepted,2026-10-05 10:02,2026-10-05 10:02
+R4287,Sofia,Lindgren,,Investment Officer,Belmar Insurance Group,s.lindgren@belmarins.example,Attendee,Accepted,2026-10-05 11:55,2026-10-05 11:55
+R4288,Conrad,Abel,,Analyst,Quarry Hill Advisors,c.abel@quarryhill.example,Attendee,Waitlisted,2026-10-05 14:21,2026-10-05 14:21
+R4290,Mei,Fong,,Senior Analyst,Orrin Asset Management,m.fong@orrinam.example,Attendee,Waitlisted,2026-10-05 15:40,2026-10-05 15:40
+R4990,Oscar,Lindqvist,,Director of Research,Tamsin Pension Trust,o.lindqvist@tamsinpt.example,Attendee,Accepted,2026-10-05 21:10,2026-10-05 21:10
+R4993,Robert,Hale,,Chief Economist,Fenwick Capital,r.hale@fenwickcap.example,Speaker,Accepted,2026-10-06 05:58,2026-10-06 05:58
