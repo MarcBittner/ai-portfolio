@@ -54,7 +54,7 @@ export function Import({ act, loaded, go }: Shared & { loaded: () => void }) {
   });
   const trySample = (kind?: string) => attempt(async () => {
     const [poles, plan, orders] = await Promise.all([
-      text(`/api/samples/poles.csv${kind ? `?problem=${kind}` : ""}`), text("/api/samples/plan.csv"), text("/api/samples/orders.csv")]);
+      text(`/api/samples/poles${kind ? `?problem=${kind}` : ""}`), text("/api/samples/plan"), text("/api/samples/orders")]);
     const all: Files = { poles: { name: "poles.csv", text: poles }, plan: { name: "plan.csv", text: plan }, orders: { name: "work_orders.csv", text: orders } };
     setFiles(all);
     setColumns(undefined);
@@ -77,7 +77,7 @@ export function Import({ act, loaded, go }: Shared & { loaded: () => void }) {
             <p className="quiet small">{what}</p>
             <input type="file" aria-label={`${title} file`} accept=".csv,.txt,text/csv" onChange={(e) => pick(kind, e.target.files?.[0])} />
             <textarea rows={3} aria-label={`${title}, pasted`} placeholder="or paste rows with their header" value={(files[kind]?.text.length ?? 0) > 20000 ? "" : files[kind]?.text ?? ""} onChange={(e) => put(kind, "pasted rows", e.target.value)} />
-            <p className="small">{files[kind]?.text ? `${files[kind]!.name}, ${count(files[kind]!.text.trimEnd().split("\n").length - 1)} rows` : "Nothing chosen yet"}. <button className="link" onClick={() => attempt(() => download(`/api/templates/${kind}.csv`, `template-${kind}.csv`))}>Download the template</button></p>
+            <p className="small">{files[kind]?.text ? `${files[kind]!.name}, ${count(files[kind]!.text.trimEnd().split("\n").length - 1)} rows` : "Nothing chosen yet"}. <button className="link" onClick={() => attempt(() => download(`/api/templates/${kind}`, `template-${kind}.csv`))}>Download the template</button></p>
           </fieldset>
         ))}
       </div>

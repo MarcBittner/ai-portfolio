@@ -76,7 +76,7 @@ export function Review(shared: Shared) {
           <button className="second" disabled={!valid}>Change the discount rate</button>
           {!valid && <span className="bad small" role="alert">Enter a rate from 0 to 50.</span>}
         </form>
-        <button onClick={() => act(() => download("/api/review.xlsx", "value-review.xlsx"), () => "Downloaded value-review.xlsx.")}>Download the review workbook</button>
+        <button onClick={() => act(() => download("/api/review", "value-review.xlsx"), () => "Downloaded value-review.xlsx.")}>Download the review workbook</button>
       </div>
       <p className="quiet small">Value of deferring = cost x (1 - ((1 + cost growth) / (1 + discount rate)) ^ years). Now {percent(Number(a.cost_growth))} growth and {String(a.deferral_years)} years. These are assumptions. <button className="link" onClick={() => go("assumptions")}>Change them</button></p>
 

@@ -45,7 +45,7 @@ The utility, its poles and its costs are invented.
 
 - **Value is split in four: agreed, proven, used, booked.** A pole is used only if it was in the plan, passed on a measured circumference and shell, and its order changed on or after the result date. It shows whether work changed, not why.
 - **Doubt is a decision of its own.** Each input that nobody measured gets a range. If the worst case passes, keep. If the best case fails, replace. Otherwise the card names the measurement and the value that decides. A range that is too narrow gives a wrong answer.
-- **Deferring is not saving.** The value is cost x (1 - ((1 + cost growth) / (1 + discount rate)) ^ years). The full cost stands beside it: the pole is paid for later. With the discount rate at or below cost growth, the value is zero.
+- **Deferring is not saving.** The value is cost x (1 - ((1 + cost growth) / (1 + discount rate)) ^ years). The full cost stands beside it. With the discount rate at or below cost growth, the value is zero.
 - **An engineering model comes first.** If the export has a safety factor, that factor decides and is shown as "from your model". The built-in check is for poles without one.
 
 No language model is called: a check and a money total must be repeatable.
@@ -88,7 +88,7 @@ docker run -p 8080:8080 pole-deferral-value-review
 
 - **One source for the totals:** the view in `src/polereview/ledger.sql` has one row for each planned pole. The bars, the lists and the workbook rows come from it. The workbook adds them up with its own formulas and stores the results, so a preview shows numbers.
 - **Strength rule:** [five hand-worked examples](https://github.com/MarcBittner/ai-portfolio/blob/main/projects/pole-deferral-value-review/docs/WORKED-EXAMPLES.md) with links to the rule. New pole sizes are typical class table values. Check both before real use.
-- **Privacy:** the first change copies the sample for your tab. Copies and your own files stay in memory, at most 8 MB and 12,000 rows a file. They go after an hour without use, or earlier when many people are here.
-- **Tests:** worst and best case against a grid for 200 random poles, joins against the known truth, two visitors at once, import errors, the workbook against the page.
+- **Privacy:** the first change copies the sample for your tab. Copies and your own files stay in memory, at most 8 MB and 12,000 rows a file. They go after an hour without use, or earlier when many people are here. Answers are marked as not to be cached.
+- **Tests:** worst and best case against a grid for 200 random poles, joins against the known truth, separate visitors, import errors, the workbook.
 - **Data:** written by `scripts/make_sample.py`.
 - **Not included:** a sealed design calculation, guy wires, soil, the lean of the pole under load, bending at the pole top, sag, trees, sign-in, crew scheduling, and signing a new quarter.

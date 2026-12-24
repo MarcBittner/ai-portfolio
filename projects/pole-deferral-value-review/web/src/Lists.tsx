@@ -123,7 +123,7 @@ export function MeasureList({ summary, act, go, version }: Shared) {
       {v.visits > 0
         ? <p><b>{count(v.visits_for_80)}</b> of {many(v.visits, "visit")} cover 80 % of the {money(v.open_amount)} still open. The pole with the most money waiting comes first. Where one value may not be enough, the card names the next.</p>
         : <p>Nothing is left to measure.</p>}
-      <div className="row"><button className="second" onClick={() => act(() => download("/api/crew-cards.csv", "crew-cards.csv"), () => "Downloaded crew-cards.csv.")}>Download the crew cards</button></div>
+      <div className="row"><button className="second" onClick={() => act(() => download("/api/crew-cards", "crew-cards.csv"), () => "Downloaded crew-cards.csv.")}>Download the crew cards</button></div>
       <ol className="cards">
         {rows.slice(0, shown).map((r) => (
           <li key={r.pole_id}>
@@ -193,7 +193,7 @@ export function OpenOrders({ summary, act, go, version }: Shared) {
           </table>
         </div>
         {!summary.sample && <p className="quiet">Stop the orders in your own work order system. Then load a new export in the value review.</p>}
-        <div className="row"><button className="second" onClick={() => act(() => download("/api/orders-to-stop.csv", "orders-to-stop.csv"), () => "Downloaded orders-to-stop.csv.")}>Download the orders to stop</button></div>
+        <div className="row"><button className="second" onClick={() => act(() => download("/api/orders-to-stop", "orders-to-stop.csv"), () => "Downloaded orders-to-stop.csv.")}>Download the orders to stop</button></div>
         <Circuits version={version} go={go} />
         {rows && <>
           <h3>The orders</h3>

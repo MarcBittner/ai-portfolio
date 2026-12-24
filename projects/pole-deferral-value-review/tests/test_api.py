@@ -35,7 +35,7 @@ def files(**changes):
 
 
 def broken(problem):
-    return client.get(f"/api/samples/poles.csv?problem={problem}").text
+    return client.get(f"/api/samples/poles?problem={problem}").text
 
 
 def stopped(body, status=422):
@@ -187,7 +187,7 @@ def test_own_files_give_the_sample_result_and_stay_private():
     late = {"name": "late.csv", "text": (DATA / "work_orders_late.csv").read_text()}
     assert len(client.post("/api/orders/late", json=late, headers=mine).json()["changed"]) == 40
     assert get("/api/summary")["late_loaded"] is False
-    book = client.get("/api/review.xlsx", headers=mine)
+    book = client.get("/api/review", headers=mine)
     assert book.status_code == 200 and book.content[:2] == b"PK"
     client.delete("/api/import", headers=mine)
     r = client.get("/api/summary", headers=mine)
@@ -284,12 +284,20 @@ def test_the_page_is_told_the_limits_of_every_number():
     assert shown["limits"]["discount_rate"] == [0, 0.5] and shown["limits"]["shell_assumed_min_in"] == [0.1, 10]
 
 
+def test_no_cache_may_keep_an_answer():
+    """A public cache keeps files by their extension and would hand one visitor's workbook to the next."""
+    paths = [r.path for r in app.routes if getattr(r, "methods", None) and "GET" in r.methods and r.path.startswith("/api/")]
+    assert len(paths) > 10 and not [p for p in paths if "." in p]
+    for path in ("/api/review", "/api/crew-cards", "/api/orders-to-stop", "/api/summary", "/api/samples/poles", "/api/lists/nope"):
+        assert client.get(path).headers["Cache-Control"] == "private, no-store", path
+
+
 def test_downloads():
-    cards = client.get("/api/crew-cards.csv").text.splitlines()
+    cards = client.get("/api/crew-cards").text.splitlines()
     assert len(cards) - 1 == get("/api/summary")["visits"]["visits"] and "1187" in cards[1]
     assert api._csv([{"a": "=1+1", "b": -2.5}]) == "a,b\n'=1+1,-2.5\n"
     for kind in intake.FILES:
-        table = intake.read(kind, "t", client.get(f"/api/templates/{kind}.csv").text)
+        table = intake.read(kind, "t", client.get(f"/api/templates/{kind}").text)
         assert len(table.rows) == 3
         assert {c.name for c in intake.FILES[kind]} == intake.suggest(table).keys()
-    assert io.BytesIO(client.get("/api/review.xlsx").content).read(2) == b"PK"
+    assert io.BytesIO(client.get("/api/review").content).read(2) == b"PK"

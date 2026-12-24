@@ -138,6 +138,15 @@ async def limit_body(request: Request, call_next):
     return await call_next(request)
 
 
+@app.middleware("http")
+async def never_stored(request: Request, call_next):
+    """A public cache in front of the app would give one visitor's answer to the next."""
+    answer = await call_next(request)
+    if request.url.path.startswith("/api/"):
+        answer.headers["Cache-Control"] = "private, no-store"
+    return answer
+
+
 @app.exception_handler(Refused)
 def refused(_: Request, error: Refused) -> JSONResponse:
     return JSONResponse({"detail": {"kind": "refused", "message": str(error)}}, 409)
@@ -337,7 +346,7 @@ def _download(content: bytes | str, name: str, kind: str) -> Response:
     return Response(content, media_type=kind, headers={"Content-Disposition": f'attachment; filename="{name}"'})
 
 
-@app.get("/api/review.xlsx")
+@app.get("/api/review")
 def review_workbook(token: Token = None) -> Response:
     with writing, review(token) as w:
         return _download(workbook.build(w), "value-review.xlsx",
@@ -357,7 +366,7 @@ def _csv(rows: list[dict]) -> str:
     return out.getvalue()
 
 
-@app.get("/api/crew-cards.csv")
+@app.get("/api/crew-cards")
 def crew_cards(token: Token = None) -> Response:
     with review(token) as w:
         rows = [{"pole_id": r["pole_id"], "district": r["district"], "circuit": r["circuit"],
@@ -368,7 +377,7 @@ def crew_cards(token: Token = None) -> Response:
     return _download(_csv(rows), "crew-cards.csv", "text/csv")
 
 
-@app.get("/api/orders-to-stop.csv")
+@app.get("/api/orders-to-stop")
 def orders_to_stop(token: Token = None) -> Response:
     with review(token) as w:
         rows = [{k: r[k] for k in ("order_id", "pole_id", "district", "planner", "due_date", "cost", "result_date")}
@@ -379,13 +388,13 @@ def orders_to_stop(token: Token = None) -> Response:
 Kind = Literal["poles", "plan", "orders"]
 
 
-@app.get("/api/templates/{kind}.csv")
+@app.get("/api/templates/{kind}")
 def template(kind: Kind) -> Response:
     lines = (DATA / intake.FILE_NAMES[kind]).read_text().split("\n")
     return _download("\n".join(lines[:4]) + "\n", f"template-{intake.FILE_NAMES[kind]}", "text/csv")
 
 
-@app.get("/api/samples/{kind}.csv")
+@app.get("/api/samples/{kind}")
 def sample_file(kind: Kind, problem: Literal["centimetres", "missing", "duplicates"] | None = None) -> Response:
     """The sample files, whole or with one mistake put in, to try the import with."""
     with (DATA / intake.FILE_NAMES[kind]).open() as f:
