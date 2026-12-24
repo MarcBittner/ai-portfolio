@@ -2,7 +2,7 @@
 
 [![CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
 
-Live: https://gpu-fabric-poc-bench-demo.tanglement.dev
+Live: https://gpu-fabric-poc-bench.demo.tanglement.ai
 
 ![proof of concept result for a 512 GPU customer](docs/screenshot.png)
 
