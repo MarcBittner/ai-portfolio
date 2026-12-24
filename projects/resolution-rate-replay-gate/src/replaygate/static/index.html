@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Refund agent go-live: replay past tickets</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main>
+<header>
+  <p class="kicker">AI support agent for one client: refunds and cancellations. <span id="version"></span></p>
+  <button id="reset" type="button">Reset sample data</button>
+</header>
+<h1 id="headline">Replaying past tickets…</h1>
+<div class="metrics">
+  <div><b id="closed"></b><span>closed without a person</span></div>
+  <div><b id="resolved"></b><span>closed correctly (target <span id="target"></span>)</span></div>
+  <div><b id="wrong"></b><span>refund money sent wrongly</span></div>
+</div>
+<div id="verdict" role="status"></div>
+
+<section>
+  <h2>Change the workflow</h2>
+  <div class="row presets">
+    <button id="shortcut" type="button">Try the shortcut: approve every refund</button>
+    <button id="causes" type="button">Fix the four causes</button>
+  </div>
+  <fieldset id="settings">
+    <label><input type="checkbox" name="approve_all"> Approve every refund request (no policy check)</label>
+    <label><input type="checkbox" name="policy_window"> Take the refund window from the client's help article (14 days, not the template's 30)</label>
+    <label><input type="checkbox" name="store_amounts"> Read the amount on app store orders too</label>
+    <label><input type="checkbox" name="cancel_article"> Connect the help article on cancelling</label>
+    <label><input type="checkbox" name="request_key"> Send a request key with each refund, so a retry cannot pay twice</label>
+  </fieldset>
+  <div class="row">
+    <button id="replay" type="button">Replay tickets</button>
+    <button id="publish" type="button" class="primary">Go live</button>
+  </div>
+  <div id="publish-result" role="status"></div>
+</section>
+
+<section>
+  <h2>Replayed tickets</h2>
+  <p class="hint">Each ticket has the outcome the support lead agreed is right. Press a ticket number to see what the agent did.</p>
+  <div class="scroll">
+    <table>
+      <thead><tr><th>Ticket</th><th>Result</th><th>Customer wrote</th><th>Right outcome</th><th>Agent did</th></tr></thead>
+      <tbody id="rows"></tbody>
+    </table>
+  </div>
+</section>
+
+<section id="detail" hidden>
+  <h2 id="detail-title"></h2>
+  <p id="detail-message"></p>
+  <ol id="steps"></ol>
+  <button id="draft" type="button">Draft customer reply</button>
+  <div id="reply" role="status"></div>
+</section>
+</main>
+<script src="app.js"></script>
+</body>
+</html>
