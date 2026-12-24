@@ -1,0 +1,32 @@
+table Renewals
+
+	measure 'Open premium' = CALCULATE(SUM(Renewals[Premium]), Renewals[Stage] IN {"In market", "Quoted"})
+		formatString: $#,0
+
+	measure 'Bound renewals' = CALCULATE(COUNTROWS(Renewals), Renewals[Stage] = "Bound")
+
+	column Name
+		dataType: string
+		sourceColumn: Name
+
+	column Stage
+		dataType: string
+		sourceColumn: Stage__c
+
+	column Premium
+		dataType: double
+		sourceColumn: Premium__c
+
+	column 'Broker code'
+		dataType: string
+		sourceColumn: Legacy_Broker_Code__c
+
+	partition Renewals = m
+		mode: import
+		source =
+			let
+				Source = Salesforce.Data(),
+				Renewal__c = Source{[Name="Renewal__c"]}[Data],
+				Kept = Table.SelectColumns(Renewal__c, {"Name", "Stage__c", "Premium__c", "Legacy_Broker_Code__c"})
+			in
+				Kept

@@ -1,0 +1,70 @@
+[
+  {
+    "id": "CR-101",
+    "title": "Rename the stage Quoted to Proposal sent",
+    "owner": "Ines",
+    "asked_by": "Sales operations",
+    "hours": 2,
+    "saves": 3,
+    "deletes": [],
+    "replaces": [
+      {
+        "field": "Stage__c",
+        "from": "Quoted",
+        "to": "Proposal sent"
+      }
+    ]
+  },
+  {
+    "id": "CR-102",
+    "title": "Bound needs a policy number",
+    "owner": "Tobias",
+    "asked_by": "Compliance",
+    "hours": 2,
+    "saves": 4,
+    "deletes": [],
+    "replaces": []
+  },
+  {
+    "id": "CR-103",
+    "title": "High priority from $40,000 instead of $50,000",
+    "owner": "Ines",
+    "asked_by": "Practice lead",
+    "hours": 1.5,
+    "saves": 2,
+    "deletes": [],
+    "replaces": []
+  },
+  {
+    "id": "CR-104",
+    "title": "Send construction renewals to their own team",
+    "owner": "Tobias",
+    "asked_by": "Service manager",
+    "hours": 2,
+    "saves": 3,
+    "deletes": [],
+    "replaces": []
+  },
+  {
+    "id": "CR-105",
+    "title": "Tell the practice lead about each renewal from $40,000",
+    "owner": "Tobias",
+    "asked_by": "Practice lead",
+    "hours": 2.5,
+    "saves": 5,
+    "deletes": [],
+    "replaces": []
+  },
+  {
+    "id": "CR-106",
+    "title": "Remove the unused legacy broker code",
+    "owner": "Ines",
+    "asked_by": "Admin backlog",
+    "hours": 0.5,
+    "saves": 1,
+    "deletes": [
+      "salesforce/objects/Renewal__c/fields/Legacy_Broker_Code__c.field-meta.xml"
+    ],
+    "replaces": []
+  }
+]

@@ -1,0 +1,97 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Flow xmlns="http://soap.sforce.com/2006/04/metadata">
+    <apiVersion>61.0</apiVersion>
+    <assignments>
+        <name>Set_High</name>
+        <label>Set High</label>
+        <assignmentItems>
+            <assignToReference>$Record.Priority__c</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <stringValue>High</stringValue>
+            </value>
+        </assignmentItems>
+        <connector>
+            <targetReference>Which_Team</targetReference>
+        </connector>
+    </assignments>
+    <assignments>
+        <name>Set_Normal</name>
+        <label>Set Normal</label>
+        <assignmentItems>
+            <assignToReference>$Record.Priority__c</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <stringValue>Normal</stringValue>
+            </value>
+        </assignmentItems>
+        <connector>
+            <targetReference>Which_Team</targetReference>
+        </connector>
+    </assignments>
+    <assignments>
+        <name>Set_Team</name>
+        <label>Set team</label>
+        <assignmentItems>
+            <assignToReference>$Record.Service_Team__c</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <stringValue>Construction</stringValue>
+            </value>
+        </assignmentItems>
+    </assignments>
+    <decisions>
+        <name>Large_Account</name>
+        <label>Large account</label>
+        <defaultConnector>
+            <targetReference>Set_Normal</targetReference>
+        </defaultConnector>
+        <defaultConnectorLabel>Smaller</defaultConnectorLabel>
+        <rules>
+            <name>Large</name>
+            <conditionLogic>and</conditionLogic>
+            <conditions>
+                <leftValueReference>$Record.Premium__c</leftValueReference>
+                <operator>GreaterThanOrEqualTo</operator>
+                <rightValue>
+                    <numberValue>50000.0</numberValue>
+                </rightValue>
+            </conditions>
+            <connector>
+                <targetReference>Set_High</targetReference>
+            </connector>
+            <label>Large</label>
+        </rules>
+    </decisions>
+    <decisions>
+        <name>Which_Team</name>
+        <label>Which team</label>
+        <defaultConnectorLabel>Other lines</defaultConnectorLabel>
+        <rules>
+            <name>Construction</name>
+            <conditionLogic>and</conditionLogic>
+            <conditions>
+                <leftValueReference>$Record.Line__c</leftValueReference>
+                <operator>EqualTo</operator>
+                <rightValue>
+                    <stringValue>Construction</stringValue>
+                </rightValue>
+            </conditions>
+            <connector>
+                <targetReference>Set_Team</targetReference>
+            </connector>
+            <label>Construction</label>
+        </rules>
+    </decisions>
+    <label>Renewal: set priority</label>
+    <processType>AutoLaunchedFlow</processType>
+    <start>
+        <connector>
+            <targetReference>Large_Account</targetReference>
+        </connector>
+        <object>Renewal__c</object>
+        <recordTriggerType>CreateAndUpdate</recordTriggerType>
+        <triggerType>RecordBeforeSave</triggerType>
+    </start>
+    <status>Active</status>
+</Flow>
