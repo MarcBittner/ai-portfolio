@@ -1,0 +1,34 @@
+version: 2
+sources:
+  - name: landing
+    schema: landing
+    tables:
+      - name: wear_sessions
+        description: One row per returned heart monitor patch, as the device cloud sends it.
+        loaded_at_field: upload_date
+        config: {meta: {keep_days: 21, key: session_id}}
+        columns:
+          - {name: session_id}
+          - {name: patch_id}
+          - {name: order_id}
+          - {name: clinic_id}
+          - {name: firmware}
+          - {name: upload_date}
+          - {name: worn_hours}
+          - {name: gap_minutes}
+      - name: orders
+        description: Monitor orders from clinics. A full copy arrives every night.
+        loaded_at_field: order_date
+        config: {meta: {key: order_id}}
+        columns:
+          - {name: order_id}
+          - {name: clinic_id}
+          - {name: payer}
+          - {name: order_date}
+      - name: clinics
+        description: Clinic reference list. A full copy arrives every night.
+        config: {meta: {key: clinic_id}}
+        columns:
+          - {name: clinic_id}
+          - {name: clinic_name}
+          - {name: region}
