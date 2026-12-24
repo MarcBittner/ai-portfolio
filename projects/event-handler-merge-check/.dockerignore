@@ -1,0 +1,7 @@
+build/
+.gradle/
+bin/
+web/node_modules/
+web/dist/
+docs/
+src/test/
