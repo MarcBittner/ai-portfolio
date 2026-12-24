@@ -1,42 +1,89 @@
-# agent-human-work-allocator
+# Who does the work: people, agents, or both
 
-An engineering head running a team that works with coding agents has one scarce resource, and it is not the agents: it is the hours of people who review and fix what the agents write. This demo is one four-week window for a made-up small-business liability insurer: six engineers, a pool of agent runs, fourteen competing work items across underwriting, claims, the broker portal and compliance evidence. Code decides who does each item, checks it against data-class controls and commits what fits. A language model sorts incoming requests and drafts a board note; code checks both.
+[![Live demo](https://img.shields.io/badge/live-demo-2ea44f)](https://agent-human-work-allocator.demo.tanglement.ai)
+[![projects CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![License: Proprietary](https://img.shields.io/badge/license-proprietary-red.svg)](https://github.com/MarcBittner/ai-portfolio/blob/main/LICENSE)
+[![Python](https://img.shields.io/badge/Python-3776AB?logo=python&logoColor=white)](https://www.python.org/)
+[![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
 
-Nothing here is real data.
+When a team works with coding agents, the scarce thing is often the hours of people who review
+and fix what the agents write. This app plans four weeks of work for a made-up insurer: who
+does each item, which data rules apply, and what fits in the hours.
 
-## Try it (about three minutes)
+**Live demo: [agent-human-work-allocator.demo.tanglement.ai](https://agent-human-work-allocator.demo.tanglement.ai)**
 
-1. **Allocation** opens on the base plan: 11 of 14 items committed, 268 of 270 engineer hours used. The limit is engineer hours (review and rework), not agent runs. Three items touch health data and are people-only, because no agent workspace is approved for it.
-2. Tick **Approve a PHI-safe agent workspace**. Those items move to agent drafts, 13 items fit, and the "hours saved net" figure rises. It is net: review and rework hours are already subtracted.
-3. Untick it, then press **Force agent** on a health-data row. The plan is blocked and the row names the control that fails (HIPAA access and audit).
-4. Tick **An engineer leaves**: the hour cap drops from 270 to 225, two fewer items fit, and a flag says the compliance-evidence work is now all agent-drafted with a single reviewer.
-5. Tick **SOC 2 audit window** (alone): agents come off the two high-blast items and more people-hours are needed.
-6. **Intake a request**, press **Sort it** on sample 1. A keyword baseline and the model each give initiative, data class and blast radius. If they differ, the more sensitive data class and the higher blast radius are applied, so a model cannot lower either. The page names the model and tier that answered.
-7. **Board note** drafts two sentences. It is rejected if it states a number the plan did not compute, omits the bottleneck, or claims "compliant".
-8. **Check the checks** shows the labelled rule cases, intake accuracy on a held-out set (separate from the set the keyword rules were written against) and the note guards run on scripted replies.
+The company, the work items and the numbers are invented.
 
-## Why it is built this way
+![The four-week plan with engineer hours and who does each item](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/agent-human-work-allocator/docs/main.webp)
 
-- **Code decides, the model words.** Who does what, hours, gates and the commit list are plain functions. The model sorts text and writes one note; a failed check leaves the plain result on screen, labelled.
-- **Review hours are the real cost.** An agent-drafted item costs 35% of its human time to review plus a rework share that grows as test coverage falls. Saving is reported net.
-- **Compliance is a gate in the plan, not a report after it.** PHI needs an approved workspace; an agent-merged change above low blast has no independent approver; each failure names the control (SOC 2 change management, HIPAA access and audit, state cybersecurity rule on nonpublic data).
-- **Coherence over speed.** When most of a team's work is agent-drafted and only one person reviews it, the plan flags it.
-- **Honest labels.** The hosted free model is small; the page says which tier answered and shows a rejected reply instead of hiding it. Works with no model at all.
-- **Small on purpose.** One container, no database, 192 MB.
+## Try it
 
-## Run locally
+1. On **Allocation**, read the base plan: 11 of 14 items committed and 268 of 270 engineer hours used.
+2. Tick **Approve a PHI-safe agent workspace**. Most health-data items move to agent drafts, and 13 items fit. Untick it.
+3. Press **Force agent** on a health-data row. The plan is blocked and the row names the failing control.
+4. Tick **An engineer leaves mid-quarter**. The hour cap drops to 225, 9 items fit and a single-reviewer flag appears.
+5. Open **Intake a request** and press **Sort it** on the first sample. Then open **Board note** and **Check the checks**.
 
+## Screens
+
+| Screen | What it does |
+|---|---|
+| Allocation | Scenarios, the hour count and each item with its mode and status |
+| Intake a request | Sorts a new request by team, data class and risk, then re-plans |
+| Board note | Drafts a short note from the plan's numbers |
+| Check the checks | Rule cases, intake accuracy on two labelled sets and the note checks |
+
+## How the AI is kept honest
+
+- **Code plans, the model words.** Modes, hours, controls and the committed list are plain functions. The model sorts request text and drafts the note.
+- **The merge leans cautious.** When the model's answer is used, the higher of its data class and risk and the keyword result applies. Where both miss a sensitive detail, it stays missed.
+- **The note is checked before it is accepted.** Code looks for listed words such as "compliant", for numbers outside a short list of the plan's figures and for the bottleneck. These are simple text checks, and a misleading note can pass them.
+- **The controls are a simplified model.** They name audit, health privacy and security rules to show a gate in planning. Passing them is not a compliance finding.
+
+![A sorted request showing the keyword result, the model result and what was applied](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/agent-human-work-allocator/docs/after.webp)
+
+## Architecture
+
+```mermaid
+flowchart LR
+  B[Browser page] --> A[FastAPI app]
+  A --> E[Planning rules]
+  L[Invented work items] --> E
+  A --> K[Keyword sorter]
+  A -->|text and note| G[Model gateway]
+  G --> V[Format and number checks]
 ```
+
+## Stack
+
+| Layer | Choice |
+|---|---|
+| Server | Python 3.11, FastAPI, pydantic |
+| Page | One static HTML file, no build step |
+| Data | In memory, listed in the source |
+| AI | A chat model gateway set with `LLM_GATEWAY_URL` |
+| Tests | pytest |
+
+## Run it
+
+Needs Python 3.11 or newer.
+
+```bash
+cd projects/agent-human-work-allocator
+python -m venv .venv
+. .venv/bin/activate
 pip install -e ".[dev]"
-LLM_GATEWAY_URL=https://llm-gateway.demo.tanglement.ai uvicorn ahwa.api:app --port 8080
-pytest -q && ruff check src tests
+pytest -q
+uvicorn ahwa.api:app --port 8080
 ```
+
+Then open http://127.0.0.1:8080 in a browser.
 
 ## Technical details
 
-- Python 3.11, FastAPI, one static page, no build step. `src/ahwa/engine.py` holds the rules (`choose_mode`, `cost`, `controls`, `plan`, `coherence`, `baseline`), `draft.py` the prompts and verifiers, `gateway.py` a stdlib client for the shared gateway (`LLM_GATEWAY_URL`, retries on retryable 429, reports tier and label).
-- Cost model: human `days*8`; drafted `days*8*(0.35 + 0.5*(1-coverage))`, 0.7x review for low-blast items with the reviewer-agent scenario; auto `days*8*0.1`. Mode rules are in `choose_mode`; constants in `library.py`.
-- Intake merge rule: applied class and blast radius are the more cautious of the model's and the baseline's; the initiative is the baseline's when a keyword matched, else the model's.
-- Eval: 12 tuned and 12 held-out request texts with labels. The keyword baseline scores per class and counts under-classified items; the held-out figures are the ones to read.
-- Endpoints: `GET /health`, `/api/state`, `POST /api/plan`, `/api/intake`, `/api/board`, `GET /api/job/{id}`, `/api/check`, `/api/metrics`.
-- Tests: `tests/test_engine.py` (rules, gates, eval), `tests/test_api.py` (endpoints with a faked gateway).
+- **Hours:** an item done by people costs eight hours a day of work. An agent draft costs 35 percent of that to review, plus rework that grows as test coverage falls. An agent merge costs 10 percent. The second-pass reviewer scenario lowers review on low-risk drafts.
+- **Saving:** reported after review and rework hours.
+- **Without a gateway:** planning works, and intake and the note show no model result.
+- **Request length:** 8 to 400 characters.
+- **State:** recent model jobs and running counters are kept in memory.
+- **Not included:** real staff data, a task tracker and sign-in.
