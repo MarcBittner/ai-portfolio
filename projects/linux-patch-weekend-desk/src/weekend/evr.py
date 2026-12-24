@@ -1,6 +1,6 @@
 """RPM version comparison, the same order rpm itself uses (rpmvercmp)."""
 import re
-from functools import cmp_to_key
+from functools import cmp_to_key, lru_cache
 
 _TOKEN = re.compile(r"\d+|[a-zA-Z]+|~|\^")
 
@@ -39,6 +39,7 @@ def split_evr(evr: str) -> tuple[str, str, str]:
     return epoch or "0", version, release
 
 
+@lru_cache(20_000)
 def cmp_evr(a: str, b: str) -> int:
     for p, q in zip(split_evr(a), split_evr(b), strict=True):
         c = vercmp(p, q)
@@ -50,6 +51,7 @@ def cmp_evr(a: str, b: str) -> int:
 evr_key = cmp_to_key(cmp_evr)
 
 
+@lru_cache(20_000)
 def dist(evr: str) -> str:
     """The minor release a build belongs to, for example el9_4."""
     m = re.search(r"\.(el\d+(?:_\d+)?)", evr)

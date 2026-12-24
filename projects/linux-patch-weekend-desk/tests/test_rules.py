@@ -1,5 +1,6 @@
 """Expected values here were worked out by hand from the sample files, not copied from a run."""
 import pathlib
+import re
 from datetime import datetime
 
 import pytest
@@ -95,7 +96,7 @@ def test_a_lower_build_of_another_release_does_not_count_as_the_fix():
                              "CVE-2099-1 Important/Sec. kernel-core-5.14.0-503.15.1.el9_5.x86_64\n")
     h = parse.bundles("### host a\n### uname -r\n5.14.0-503.11.1.el9_5.x86_64\n### rpm -qa\n"
                       "kernel-core 0:5.14.0-503.11.1.el9_5.x86_64\n")[0]
-    f = rules.findings(h, fixes, [])[0]
+    f = rules.findings(h, rules.Known(fixes, []))[0]
     assert f.state == "patch" and "503.15.1" in f.why
 
 
@@ -183,6 +184,9 @@ def test_the_weekend_ends_with_what_was_proved():
         "gpu-train-04", "gpu-infer-02", "db-01", "db-02", "login-01", "files-01", "build-01"]
     # Closed: train-04 1, infer-02 2, db-01 2, db-02 2, login-01 2, files-01 1, build-01 3.
     assert a["totals"]["closed"] == 13
+    assert "Still open for now: CVE-2099-1008." in h["gpu-train-04"]["reason"]
+    assert "Still open" not in h["db-01"]["reason"]
+    assert "gpu-train-02 (Sun 15 Nov 10:00)" in a["change"]
 
 
 def test_evidence_from_before_the_window_proves_nothing():
@@ -233,3 +237,110 @@ def test_a_driver_repaired_on_the_spot_opens_the_gate_again():
 
 def test_slurm_ranges():
     assert parse.nodelist("gpu-[01-03,07],login") == ["gpu-01", "gpu-02", "gpu-03", "gpu-07", "login"]
+
+
+def swap(text, host, old, new):
+    """Change the evidence of one host only."""
+    head, tail = text.split(f"### host {host}\n")
+    return f"{head}### host {host}\n" + tail.replace(old, new, 1)
+
+
+def test_unknown_failure_also_stops_like_hosts_planned_for_after_the_window():
+    text = desk.sample()["steps"][0]["text"]
+    unknown = text.replace("Key was rejected by service", "Exec format error")
+    for decisions in ({}, {"gpu-train-02": "after_job"}, {"gpu-train-02": "next"}):
+        _, h = _with(unknown, decisions)
+        assert (h["gpu-train-02"]["verdict"], h["gpu-train-02"]["gate"]) == ("hold", "held")
+        assert h["gpu-train-02"]["options"] == []
+    # A refused key does not touch it: Secure Boot is off there.
+    assert _with(text, {"gpu-train-02": "after_job"})[1]["gpu-train-02"]["verdict"] == "later"
+
+
+def _with(text, decisions):
+    q = {**desk.sample(), "after": [text], "decisions": decisions}
+    a = desk.answer(q)
+    return a, {h["name"]: h for h in a["hosts"]}
+
+
+def test_a_canary_that_kept_an_old_package_does_not_open_the_next_wave():
+    text = swap(desk.sample()["steps"][0]["text"], "build-01", "1:3.0.7-28.el9_4", "1:3.0.7-27.el9")
+    _, h = plan_after(text)
+    assert h["build-01"]["verdict"] == "failed" and "CVE-2099-3003" in h["build-01"]["reason"]
+    assert "Install" in h["build-01"]["unblock"]
+    assert states(h["build-01"])["1001"] == "closed" and states(h["build-01"])["3003"] == "patch"
+    assert {h[n]["verdict"] for n in ("db-01", "db-02", "login-01")} == {"hold"}
+
+
+def test_a_host_already_on_the_old_kernel_is_not_told_to_go_back_to_it():
+    _, h = plan_after(desk.sample()["steps"][1]["text"])
+    assert h["gpu-train-01"]["verdict"] == "failed"
+    assert "grubby" not in h["gpu-train-01"]["unblock"]
+
+
+def test_the_choices_for_a_busy_host_say_only_what_is_true():
+    jobs = desk.sample()["jobs"].replace("2026-11-15T09:00", "2026-11-14T21:00")
+    _, h = plan(jobs=jobs)
+    assert "still inside the window" in h["gpu-train-02"]["options"][0]["effect"]
+    _, h = plan(scan="")
+    assert "deadline" not in h["gpu-train-02"]["options"][0]["effect"].replace("has no deadline", "")
+    assert "deadline" not in h["gpu-train-02"]["options"][0]["why"]
+
+
+def test_silent_driver_is_named_from_its_package():
+    text = swap(desk.sample()["evidence"], "gpu-train-01", "### nvidia-smi\n550.90.07", "### nvidia-smi\nNVIDIA-SMI has failed")
+    a, h = plan(evidence=text)
+    assert "install kmod-nvidia-550.90.07-5.14.0-427.35.1 with it" in h["gpu-train-01"]["steps"]
+    assert "None" not in a["playbook"]
+
+
+def test_unknown_secure_boot_is_held_but_not_called_on():
+    q = desk.sample()
+    _, h = plan(evidence=swap(q["evidence"], "gpu-train-03", "SecureBoot enabled", ""), after=1)
+    assert h["gpu-train-03"]["verdict"] == "hold" and "did not report" in h["gpu-train-03"]["reason"]
+
+
+def test_one_cve_in_many_packages_is_one_finding():
+    adv = "".join(f"CVE-2098-1 Low/Sec. {p}-1.0-1.el9_4.x86_64\n" for p in ("bash", "sudo", "python3"))
+    a, _ = plan(advisories=adv, scan="host,cve,package,fixed_version,due\nweb-01,CVE-2098-1,bash,1,\n")
+    assert (a["totals"]["scan_rows"], a["totals"]["false_alarms"]) == (1, 1)
+
+
+def test_the_image_is_not_counted_as_a_host():
+    a, _ = plan(today="2026-11-16T09:00", start="2026-11-16T20:00")
+    assert (a["totals"]["hosts"], a["totals"]["unknown"]) == (12, 12)
+
+
+@pytest.mark.parametrize("change", [
+    {"start": "9999-12-31T20:00", "next": "9999-12-31T23:00"}, {"today": "0001-01-01T00:00"},
+    {"evidence": '### host we"b 01\n'}, {"evidence": "### host\n"}])
+def test_impossible_dates_and_names_are_named(change):
+    with pytest.raises(parse.InputError):
+        plan(**change)
+
+
+def test_evidence_newer_than_today_is_pointed_out():
+    a, _ = plan(today="2026-11-11T09:00")
+    assert any("newer than Today" in w for w in a["warnings"])
+
+
+def test_an_arm_host_gets_arm_kernel_names():
+    q = desk.sample()
+    a, _ = plan(evidence=q["evidence"].replace("x86_64", "aarch64"))
+    assert "x86_64" not in a["playbook"] + a["change"]
+
+
+def test_the_partner_of_a_failed_host_is_held_whatever_its_place_in_the_order():
+    q = desk.sample()
+    inventory = q["inventory"].replace("ha_pair=db", "").replace("gpu-train-01 gpus=8", "gpu-train-01 gpus=8 ha_pair=x")
+    for mate in ("db-01", "login-01", "files-01", "gpu-infer-02"):
+        _, h = _paired(inventory, mate)
+        assert (h[mate]["verdict"], h[mate]["gate"]) == ("hold", "held"), mate
+        assert "partner gpu-train-01 failed" in h[mate]["reason"]
+
+
+def _paired(inventory, mate):
+    q = desk.sample()
+    canary = q["steps"][0]["text"].split("### host gpu-infer-02")[0]
+    q.update(after=[canary], inventory=re.sub(rf"(?m)^{mate}", f"{mate} ha_pair=x", inventory))
+    a = desk.answer(q)
+    return a, {h["name"]: h for h in a["hosts"]}

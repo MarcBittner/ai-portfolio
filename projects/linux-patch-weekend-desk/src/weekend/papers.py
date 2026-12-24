@@ -14,7 +14,7 @@ def packages(p: Plan) -> list[str]:
         if p.host.dkms:
             out.append(f"kernel-devel-matched-{k}")
         elif p.host.kmods:
-            out.append(f"kmod-nvidia-{p.host.driver}-{kshort(p.target)}")
+            out.append(f"kmod-nvidia-{p.host.module_driver}-{kshort(p.target)}")
     return out + p.upgrade
 
 
@@ -42,8 +42,8 @@ def playbook(plans: list[Plan], waves: list[dict]) -> str:
                 "packages": packages(p),
                 "remove": [f"kernel-core-{plain(p.remove_kernel)}"] if p.remove_kernel else [],
                 "restart": p.restart,
-                "kernel": f"{plain(p.target)}.x86_64" if p.target else "",
-                "old_kernel": f"{p.host.running}.x86_64",
+                "kernel": f"{plain(p.target)}.{p.host.arch}" if p.target else "",
+                "old_kernel": f"{p.host.running}.{p.host.arch}",
                 "gpu": p.host.has_gpu,
             }
         plays.append({
@@ -113,13 +113,13 @@ def change_record(plans: list[Plan], waves: list[dict], exc: list[dict], s: Sett
         out.append("  No host goes in this window.")
     out += ["", "NOT IN THIS WINDOW"]
     rest = [p for p in plans if p.verdict in ("hold", "later", "decide", "unknown", "rebuild")]
-    out += [f"  - {p.host.name} ({'needs a decision' if p.verdict == 'decide' else p.verdict}): {p.reason}" for p in rest] or ["  Nothing."]
+    out += [f"  - {p.host.name} ({'needs a decision' if p.verdict == 'decide' else f'{day(p.later)} {p.later:%H:%M}' if p.later else p.verdict}): {p.reason}" for p in rest] or ["  Nothing."]
     out += ["", "TEST",
             "  Each group of like hosts sends one host first. The rest follow only after collect.sh shows the planned kernel",
             "  running, the GPU driver answering and no service on an old library.",
             "", "BACK-OUT"]
     back = [p for p in plans if p.target and p.wave]
-    out += [f"  - {p.host.name}: grubby --set-default /boot/vmlinuz-{p.host.running}.x86_64, then reboot" for p in back] or ["  No kernel changes."]
+    out += [f"  - {p.host.name}: grubby --set-default /boot/vmlinuz-{p.host.running}.{p.host.arch}, then reboot" for p in back] or ["  No kernel changes."]
     out += ["", "EXCEPTIONS TO SIGN"]
     out += [f"  - {e['host']} {e['cve']}, due {day(e['due'])}: {e['reason']} Next step: {e['milestone']} Compensating control: ______"
             for e in exc] or ["  None."]

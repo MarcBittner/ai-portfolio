@@ -19,11 +19,11 @@ The hosts, jobs and CVE numbers are invented.
 
 ## Try it
 
-1. Read the first line: 9 of 12 hosts can be patched. Press **Decide on** gpu-train-02. A training job runs past the window. Three choices show what each one costs. Press **Choose this** on the advised one.
-2. Press **Read the canary results**. `gpu-train-01` went first and lost its cards: Secure Boot refused the new driver module. `gpu-train-03` has the same setting and is stopped. `gpu-train-04` does not, and may go.
-3. Press **Read the rollback of gpu-train-01**. The host is back in service, its finding is open again, and **Exceptions to sign** now has three rows.
-4. Press **Read the results of the other waves**. 7 hosts are proved patched. Open **Change record** and **Ansible playbook**.
-5. Press **Reset sample data**, then set **Next window** to 18 November. The advice for `gpu-train-02` changes, because waiting now meets the deadline.
+1. Read the first line: 9 of 12 hosts can be patched. Press **Decide on** gpu-train-02. A training job runs past the window. Three choices show what each one costs. Press **Choose this** on the advised one, then **Back to the plan**.
+2. Press **Read the canary results**. `gpu-train-01` went first and lost its cards: Secure Boot refused the new driver module. `gpu-train-03` has the same setting and is stopped. `gpu-train-04` does not, and may go. Open **Ansible playbook**: the stopped host is no longer in it.
+3. Press **Read the rollback of gpu-train-01**. It is back in service, its finding is open again, and **Exceptions to sign** now has three rows.
+4. Press **Read the results of the other waves**. 7 hosts are proved patched. Open **Change record** for what was done and held.
+5. Press **Reset sample data** and set **Next window** to 18 November. The advice for `gpu-train-02` changes, because waiting now meets the deadline.
 
 ## What it does
 
@@ -42,7 +42,7 @@ The hosts, jobs and CVE numbers are invented.
 - **Running counts, not installed.** A fixed kernel on disk is still open until `uname -r` shows it. A fixed library is open until no service maps the deleted copy. Limit: it sees only what `collect.sh` prints.
 - **Vendor builds are compared the way rpm compares them.** So a fix put into an older version is recognised, and the scanner row is called a false alarm. Limit: the advisory list must be the right one for your release.
 - **The driver picks the kernel.** A GPU host gets the newest kernel that clears a CVE and has a module package for its driver, or the headers DKMS needs. Limit: a package that exists can still be refused at boot, which is why one host goes first.
-- **A failure stops the hosts that share its cause.** A refused signing key holds hosts with Secure Boot on. If the cause is not known, the whole group waits. Limit: the key is the one cause it can tell apart.
+- **A failure stops the hosts that share its cause.** A refused signing key holds hosts with Secure Boot on. If the cause is not known, the whole group waits, also a host planned for after the window. Limit: the key is the one cause it can tell apart.
 - **Evidence opens the next wave, not a tick box.** Output collected before the window is ignored. Limit: the desk trusts the text you paste.
 
 ![A failed first host, the host that was stopped, and the way back](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/linux-patch-weekend-desk/docs/detail.png)
@@ -85,5 +85,5 @@ python -m uvicorn weekend.main:app --port 8080
 - **State:** two visitors cannot disturb each other, and a restart loses nothing, because each request carries the whole question.
 - **Waves:** the first wave has 90 minutes, later ones 45, with up to four hosts. Two hosts with the same `ha_pair` go in different waves.
 - **Tests:** version ordering is checked against the output of rpm itself in `tests/rpm_vercmp.txt`. The plan for the sample fleet was worked out by hand. The playbook passes the syntax check of `ansible-playbook`, but it has not been run on real hosts.
-- **Limits:** 400 hosts and 6 MB per request. Evidence older than 72 hours is refused.
-- **Not included:** Windows hosts, the real-time kernel, AMD cards, live connections to hosts, sign-in, and a signature workflow.
+- **Limits:** 400 hosts, 6 MB of text and 30,000 findings per request. At 1,500 packages a host, 6 MB is about 90 hosts. Evidence older than 72 hours is refused.
+- **Not included:** Windows hosts, the real-time kernel, AMD cards, a play for a host patched outside the window, live connections, sign-in, and a signature workflow.

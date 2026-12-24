@@ -38,9 +38,9 @@ textarea{width:100%;font:13px/1.45 ui-monospace,Menlo,Consolas,monospace;resize:
 .box{overflow-x:auto;max-width:100%}
 table{border-collapse:collapse;width:100%;font-size:14.5px}th{text-align:left;color:var(--soft);font-weight:600}
 th,td{padding:7px 12px 7px 0;border-bottom:1px solid var(--line);vertical-align:top}
-.nowrap{white-space:nowrap}
+.nowrap{white-space:nowrap}td.text{min-width:230px}
 .opts{display:flex;flex-wrap:wrap;gap:10px;margin:8px 0}
-.opt{flex:1 1 250px;border:1px solid var(--line);border-radius:8px;padding:12px;min-width:0;display:flex;flex-direction:column;gap:6px;justify-content:space-between}
+.opt{flex:1 1 250px;border:1px solid var(--line);border-radius:8px;padding:12px;min-width:0;display:flex;flex-direction:column;gap:6px}.opt>div{margin-top:auto}
 .opt.best{border:2px solid var(--main)}.opt p{margin:0}.opt.on{background:var(--go-bg)}
 .tabs{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}.tabs button[aria-selected=true]{background:var(--main);color:#fff;border-color:var(--main)}
 pre{background:#13232b;color:#e5eef0;padding:14px;border-radius:6px;overflow:auto;max-height:460px;font:13px/1.5 ui-monospace,Menlo,Consolas,monospace;margin:0}
@@ -48,11 +48,12 @@ pre.wrap{white-space:pre-wrap;overflow-wrap:anywhere}
 code{font:13.5px ui-monospace,Menlo,Consolas,monospace;overflow-wrap:anywhere}
 #error{background:var(--stop-bg);color:var(--stop);border:1px solid var(--stop);border-radius:8px;padding:12px 16px;margin-top:16px;overflow-wrap:anywhere}
 .warn{background:var(--ask-bg);color:var(--ask);border-radius:6px;padding:8px 12px;margin:8px 0;overflow-wrap:anywhere}
-.input{margin:16px 0}.input label{color:var(--ink);font-weight:600;margin-bottom:4px}.input input[type=file]{border:0;padding:6px 0;font-size:14px}
+.input{margin:16px 0}.input label{color:var(--ink);font-weight:600;margin-bottom:4px}.input input[type=file]{border:0;padding:6px 0;font-size:14px;min-height:42px}.input input::file-selector-button{font:inherit;min-height:34px}
 footer{color:var(--soft);font-size:14px;padding-bottom:30px}
 @media(max-width:760px){
 header,main,footer{padding-left:12px;padding-right:12px}section{padding:14px}
 .lead{font-size:21px}.row{grid-template-columns:minmax(0,1fr) auto;padding:12px 2px}.row .why{grid-column:1/-1}.row .due{grid-column:1/-1}
 .fields label{flex:1 1 100%}.fields input{width:100%}.detail{margin-left:0;padding-left:10px}
-.next button{width:100%}}
-td.text{min-width:230px}
+.next button{width:100%}
+thead{display:none}table,tbody,tr,td{display:block}tr{border-bottom:1px solid var(--line);padding:8px 0}
+td,td.text{border:0;padding:2px 0;min-width:0;white-space:normal}td::before{content:attr(data-head) ": ";color:var(--soft)}}

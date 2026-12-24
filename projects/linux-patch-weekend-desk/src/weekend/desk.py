@@ -8,6 +8,7 @@ from .parse import Host, InputError
 
 SAMPLE = Path(__file__).parent / "sample"
 MAX_HOSTS = 400
+MAX_FINDINGS = 30_000
 
 
 def sample() -> dict:
@@ -35,9 +36,13 @@ def answer(q: dict) -> dict:
         raise InputError("The next window must start after this one ends.")
     s = rules.Settings(today, start, q["hours"], nxt)
 
+    fixes, scan = parse.updateinfo(q["advisories"]), parse.scan(q["scan"])
+    if not fixes:
+        raise InputError("The advisory list is empty. Without it, nothing can be judged. Run: dnf updateinfo list --with-cve --all")
+    keep = {f.package for f in fixes} | {r.package for r in scan} | {"kernel-core"}
     hosts = parse.inventory(q["inventory"])
     warnings = []
-    for b in parse.bundles(q["evidence"]):
+    for b in parse.bundles(q["evidence"], keep):
         known = hosts.get(b.name)
         if known is None:
             warnings.append(f"{b.name} is not in the inventory. It is planned without a pair or a GPU count.")
@@ -50,29 +55,35 @@ def answer(q: dict) -> dict:
         raise InputError("There is no host yet. Paste an inventory or the output of collect.sh.")
     if len(hosts) > MAX_HOSTS:
         raise InputError(f"This desk reads at most {MAX_HOSTS} hosts at a time.")
-    fixes, scan = parse.updateinfo(q["advisories"]), parse.scan(q["scan"])
-    if not fixes:
-        raise InputError("The advisory list is empty. Without it, nothing can be judged. Run: dnf updateinfo list --with-cve --all")
+    newer = sum(bool(h.collected and h.collected > today) for h in hosts.values())
+    if newer:
+        warnings.append(f"The evidence of {newer} host{'s is' if newer > 1 else ' is'} newer than Today. Set Today and the window to your own dates.")
     stray = sorted({r.host for r in scan} - set(hosts))
     if stray:
         warnings.append(f"The scan names hosts this desk does not know: {', '.join(stray[:8])}.")
     repo, jobs = parse.repo(q["repository"]), parse.squeue(q["jobs"])
 
-    plans = [rules.assess(h, fixes, repo, scan, jobs, s, q["decisions"].get(h.name)) for h in hosts.values()]
+    known, plans, size = rules.Known(fixes, scan), [], 0
+    for h in hosts.values():
+        plans.append(rules.assess(h, known, repo, jobs, s, q["decisions"].get(h.name)))
+        size += len(plans[-1].findings)
+        if size > MAX_FINDINGS:
+            raise InputError(f"These hosts have more than {MAX_FINDINGS:,} findings together. Split the fleet.")
     before = {(f.host, f.cve) for p in plans for f in p.findings if f.open}
-    first = [f for p in plans for f in p.findings]
-    after: list[Host] = [h for text in q["after"] for h in parse.bundles(text)]
-    waves, more = rules.schedule(plans, after, fixes, scan, s)
+    seen = {(f.host, f.cve): f for p in plans for f in p.findings if f.scanned}
+    missed = {(f.host, f.cve): f for p in plans for f in p.findings if f.open and not f.scanned and not p.host.image}
+    after: list[Host] = [h for text in q["after"] for h in parse.bundles(text, keep)]
+    waves, more = rules.schedule(plans, after, known, s)
     exc = rules.exceptions(plans, s)
     now_open = {(f.host, f.cve) for p in plans for f in p.findings if f.open}
-    count = lambda *v: sum(p.verdict in v for p in plans)
+    count = lambda v: sum(p.verdict == v and not p.host.image for p in plans)
     return {
         "totals": {
             "hosts": sum(not p.host.image for p in plans), "go": count("go"), "decide": count("decide"), "hold": count("hold"),
-            "later": count("later"), "none": count("none"), "unknown": count("unknown"), "rebuild": count("rebuild"),
+            "later": count("later"), "none": count("none"), "unknown": count("unknown"), "rebuild": sum(p.verdict == "rebuild" for p in plans),
             "done": count("done"), "failed": count("failed"), "rolled_back": count("rolled_back"),
-            "scan_rows": len(scan), "false_alarms": sum(f.scanned and not f.open for f in first),
-            "missed": sum(f.open and not f.scanned for f in first if not is_image(plans, f.host)),
+            "scan_rows": len({(r.host, r.cve) for r in scan}), "false_alarms": len(seen.keys() - before),
+            "missed": len(missed), "missed_running": sum(f.state in ("reboot", "restart") for f in missed.values()),
             "open_before": len(before), "open_now": len(now_open), "closed": len(before - now_open),
             "exceptions": len(exc),
         },
@@ -82,10 +93,6 @@ def answer(q: dict) -> dict:
         "waves": waves, "exceptions": exc, "warnings": warnings + more,
         "playbook": papers.playbook(plans, waves), "change": papers.change_record(plans, waves, exc, s),
     }
-
-
-def is_image(plans: list[rules.Plan], name: str) -> bool:
-    return any(p.host.image and p.host.name == name for p in plans)
 
 
 def host_json(p: rules.Plan, s: rules.Settings) -> dict:

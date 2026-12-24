@@ -9,6 +9,7 @@ from .evr import evr_key
 
 NEVRA = re.compile(r"^(?P<name>.+?)-(?P<evr>(?:\d+:)?[^-\s]+-[^-\s]+)\.(?P<arch>x86_64|aarch64|noarch|i686|ppc64le|s390x)$")
 KVER = re.compile(r"^(\d[^-\s]*-[^\s]+?)\.(x86_64|aarch64|ppc64le|s390x)$")
+NAME = re.compile(r"[A-Za-z0-9][\w.-]*")
 KMOD = re.compile(r"^kmod-nvidia-(?P<driver>\d+(?:\.\d+)+)-(?P<kernel>\d+\.\d+\.\d+-[\w.]+)$")
 
 
@@ -28,6 +29,8 @@ class Host:
     vars: dict = field(default_factory=dict)
     collected: datetime | None = None
     running: str | None = None
+    arch: str = "x86_64"
+    listed: bool = False  # it printed at least one package
     packages: dict[str, list[str]] = field(default_factory=dict)
     boot_free: int | None = None
     stale: list[tuple[str, str]] = field(default_factory=list)
@@ -60,10 +63,10 @@ class Host:
         """(driver, kernel version-release without dist) of each precompiled module package installed."""
         return {(m["driver"], m["kernel"]) for n in self.packages if (m := KMOD.match(n))}
 
-
-def strip_arch(k: str) -> str:
-    m = KVER.match(k.strip())
-    return m[1] if m else k.strip()
+    @property
+    def module_driver(self) -> str | None:
+        """The driver version, also when nvidia-smi is silent but its module package is there."""
+        return self.driver or (max(self.kmods)[0] if self.kmods else None)
 
 
 def kshort(evr: str) -> str:
@@ -86,14 +89,14 @@ def inventory(text: str) -> dict[str, Host]:
         if group.endswith((":vars", ":children")):
             continue
         name, *pairs = line.split()
-        if not re.fullmatch(r"[A-Za-z0-9][\w.-]*", name) or any("=" not in p for p in pairs):
+        if not NAME.fullmatch(name) or any("=" not in p for p in pairs):
             raise InputError(f"Inventory line {n} is not a host with key=value pairs: {raw.strip()[:80]}")
         hosts[name] = Host(name, group, dict(p.split("=", 1) for p in pairs))
     return hosts
 
 
-def bundles(text: str) -> list[Host]:
-    """Output of collect.sh, for any number of hosts one after the other."""
+def bundles(text: str, keep: set[str] | None = None) -> list[Host]:
+    """Output of collect.sh, for any number of hosts one after the other. Packages outside `keep` are read, not stored."""
     out: list[Host] = []
     h: Host | None = None
     section = ""
@@ -101,8 +104,11 @@ def bundles(text: str) -> list[Host]:
         line = raw.strip()
         if line.startswith("### "):
             section = line[4:].strip()
-            if section.startswith("host "):
-                h = Host(section[5:].strip())
+            if section == "host" or section.startswith("host "):
+                name = section[4:].strip()
+                if not NAME.fullmatch(name):
+                    raise InputError(f"Host evidence line {n} has no usable host name: {line[:80]}")
+                h = Host(name)
                 out.append(h)
             elif h is None:
                 raise InputError(f"Host evidence line {n} comes before any '### host' line. Paste the output of collect.sh.")
@@ -116,12 +122,15 @@ def bundles(text: str) -> list[Host]:
         if section == "collected":
             h.collected = when(line, f"Host evidence line {n}")
         elif section == "uname -r":
-            h.running = strip_arch(line)
+            m = KVER.match(line)
+            h.running, h.arch = (m[1], m[2]) if m else (line, h.arch)
         elif section == "rpm -qa":
             m = re.fullmatch(r"(\S+) (\d+:[^-\s]+-[^-\s]+)\.([a-z0-9_]+|\(none\))", line)
             if not m:
                 raise InputError(f"Host evidence line {n} is not a 'name epoch:version-release.arch' line: {line[:80]}")
-            h.packages.setdefault(m[1], []).append(m[2])
+            h.listed = True
+            if keep is None or m[1] in keep or m[1].startswith("kmod-nvidia-"):
+                h.packages.setdefault(m[1], []).append(m[2])
         elif section == "boot free MB" and line.isdigit():
             h.boot_free = int(line)
         elif section == "stale libraries" and "|" in line:
@@ -143,7 +152,10 @@ def bundles(text: str) -> list[Host]:
 
 def when(text: str, where: str) -> datetime:
     try:
-        return datetime.fromisoformat(text.strip()).replace(tzinfo=None)
+        d = datetime.fromisoformat(text.strip()).replace(tzinfo=None)
+        if not 2000 <= d.year < 2100:
+            raise ValueError
+        return d
     except ValueError:
         raise InputError(f"{where}: '{text[:40]}' is not a date like 2026-11-14T20:00") from None
 

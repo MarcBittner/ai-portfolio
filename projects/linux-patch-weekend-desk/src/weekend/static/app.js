@@ -4,7 +4,7 @@ const KEY = "patch-weekend-1";
 const INPUTS = [
   ["evidence", "Host evidence", "sh collect.sh, once per host, one output after the other", 9],
   ["inventory", "Ansible inventory (INI)", "Set ha_pair=NAME on both halves of a pair and gpus=N on GPU hosts. Put images in [golden_images].", 6],
-  ["advisories", "Advisories", "dnf updateinfo list --with-cve --all", 5],
+  ["advisories", "Advisories", "dnf updateinfo list --with-cve --all, once per kind of host: it lists only what that host has installed", 5],
   ["repository", "Kernels and driver modules you can install", "dnf --showduplicates list --available kernel-core kernel-devel-matched 'kmod-nvidia-*'", 5],
   ["scan", "Scan export (CSV)", "Columns: host, cve, package, fixed_version, due", 5],
   ["jobs", "Running jobs (optional)", "squeue -h -t R -o '%i|%j|%u|%S|%e|%N'", 3],
@@ -20,7 +20,7 @@ const STATE = {
 };
 const ORDER = ["failed", "rolled_back", "decide", "hold", "unknown", "rebuild", "later", "go", "done", "none"];
 
-let sample, q, plan, open = null, tab = "exceptions", run = 0;
+let sample, q, plan, open = null, tab = "exceptions", run = 0, refused = false, kept = true;
 
 const el = (tag, props = {}, ...kids) => {
   const e = document.createElement(tag);
@@ -49,7 +49,10 @@ function fault(text, retry) {
   if (text) e.scrollIntoView({ block: "nearest" });
 }
 function save() {
-  try { localStorage.setItem(KEY, JSON.stringify(q)); } catch { /* private window or full: the page still works */ }
+  try { localStorage.setItem(KEY, JSON.stringify(q)); kept = true; } catch {
+    kept = false;
+    try { localStorage.removeItem(KEY); } catch { /* no storage at all */ }
+  }
 }
 async function call(url, body) {
   const r = await fetch(url, body && { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
@@ -69,6 +72,7 @@ async function refresh(next) {
     return true;
   } catch (e) {
     if (mine !== run) return false;
+    refused = Boolean(e.said);
     fault(e.said ? e.message : "The server cannot be reached. Nothing you entered is lost.", e.said ? null : () => refresh(want));
     if (plan) fields();
     return false;
@@ -90,8 +94,12 @@ function summary() {
     if (t.unknown) bits.push(`${t.unknown} cannot be judged`);
     if (t.none) bits.push(`${n(t.none, "needs", "need")} nothing`);
     kids.push(el("p", { class: "lead" }, `${day(plan.start)}: ${t.go} of ${total} hosts can be patched. ${bits.join(", ")}${bits.length ? "." : ""}`));
-    if (t.scan_rows) kids.push(el("p", {}, `The scan lists ${n(t.scan_rows, "finding", "findings")}. ${n(t.false_alarms, "is a false alarm", "are false alarms")}, and it misses ${t.missed} that ${t.missed === 1 ? "is" : "are"} real: patched on disk, but the old kernel or library still runs.`));
-    if (t.rebuild) kids.push(el("p", {}, "The golden image still carries the old packages, so every new host would start unpatched."));
+    if (t.scan_rows) {
+      const why = t.missed_running === t.missed ? ": patched on disk, but the old kernel or library still runs" : "";
+      const missed = t.missed ? `It misses ${t.missed} that ${t.missed === 1 ? "is" : "are"} real${why}.` : "";
+      kids.push(el("p", {}, `The scan lists ${n(t.scan_rows, "finding", "findings")}. ${n(t.false_alarms, "is a false alarm", "are false alarms")}. ${missed}`));
+    }
+    if (t.rebuild) kids.push(el("p", {}, `${t.rebuild === 1 ? "A golden image still carries" : `${t.rebuild} golden images still carry`} old packages, so a new host built from it would start unpatched.`));
   } else {
     const bad = plan.hosts.filter((h) => ["failed", "rolled_back"].includes(h.verdict)).map((h) => h.name);
     let lead = `${n(t.done, "host", "hosts")} proved patched.`;
@@ -106,8 +114,8 @@ function summary() {
   if (ask) row.append(el("button", { class: "primary", type: "button", onclick: () => show(ask.name) }, `Decide on ${ask.name}`));
   if (s) row.append(el("button", { class: ask ? "" : "primary", type: "button", onclick: (e) => { e.target.disabled = true; change({ after: [...q.after, s.text] }); } }, s.label));
   if (s && !plan.read_after) row.append(el("span", { class: "hint" }, "Plays the sample evidence from the first wave."));
-  if (!s && !ask) row.append(el("button", { class: "primary", type: "button", onclick: () => { tab = "exceptions"; papers(); $("papers").scrollIntoView(); } }, "See what to sign"));
-  kids.push(row, ...plan.warnings.map((w) => el("div", { class: "warn" }, w)));
+  if (!s && !ask) row.append(el("button", { class: "primary", type: "button", onclick: () => { tab = t.exceptions ? "exceptions" : "change"; papers(); $("papers").scrollIntoView(); } }, t.exceptions ? "See what to sign" : "See the change record"));
+  kids.push(row, ...[...plan.warnings, ...(kept ? [] : ["Your browser cannot keep this text. After a reload you start with the sample."])].map((w) => el("div", { class: "warn" }, w)));
   box.replaceChildren(...kids);
 }
 
@@ -136,7 +144,7 @@ function hosts() {
   const list = [...plan.hosts].sort((a, b) => ORDER.indexOf(a.verdict) - ORDER.indexOf(b.verdict));
   $("hosts").replaceChildren(...list.map((h) => {
     const on = open === h.name;
-    const kernel = h.image ? "golden image" : h.target ? `${short(h.running)} → ${short(h.target)}` : h.running ? `runs ${short(h.running)}` : "no evidence";
+    const kernel = h.image ? "golden image" : h.verdict === "rolled_back" ? `runs ${short(h.running)}` : h.target ? `${short(h.running)} → ${short(h.target)}` : h.running ? `runs ${short(h.running)}` : "no evidence";
     const row = el("button", { class: "row", type: "button", "aria-expanded": on, onclick: () => { open = on ? null : h.name; hosts(); document.querySelector(`[id="h-${h.name}"] .row`).focus({ preventScroll: true }); } },
       el("span", {}, el("b", {}, h.name), el("small", {}, kernel)),
       el("span", {}, tag(VERDICT[h.verdict]), h.verdict === "later" && el("small", {}, `${day(h.later)}, ${time(h.later)}`), h.verdict === "go" && h.wave && el("small", {}, `wave ${h.wave}`)),
@@ -147,6 +155,13 @@ function hosts() {
 }
 const short = (k) => (k || "").replace(/^\d+\.\d+\.\d+-/, "").replace(/\.el\d+.*$/, "");
 
+const HEAD = {
+  findings: ["CVE", "Package", "Answer", "In the scan", "Deadline", "Evidence"],
+  exceptions: ["Host", "CVE", "Deadline", "Why it stays open", "Next step"],
+};
+// On a phone each row becomes a card, and the cell carries its own heading.
+const cells = (head, ...values) => values.map((v, i) => el("td", { "data-head": head[i], class: ["Evidence", "Why it stays open", "Next step"].includes(head[i]) ? "text" : "nowrap" }, v));
+
 function detail(h) {
   const d = el("div", { class: "detail" });
   if (h.options.length) {
@@ -154,15 +169,15 @@ function detail(h) {
       el("p", {}, el("b", {}, o.label)), el("p", {}, o.effect), o.best && el("p", {}, `Advised: ${o.why}.`),
       el("div", {}, h.decision === o.id ? el("button", { type: "button", onclick: () => decide(h.name, null) }, "Take back this choice")
         : el("button", { type: "button", class: o.best ? "primary" : "", onclick: () => decide(h.name, o.id) }, "Choose this"))))));
+    if (h.decision) d.append(el("p", {}, el("button", { type: "button", onclick: () => $("summary").scrollIntoView() }, "Back to the plan")));
   }
   if (h.unblock) d.append(el("h3", {}, "What gets it moving"), el("p", {}, h.unblock));
   if (h.steps.length) d.append(el("h3", {}, "Steps"), el("ul", {}, ...h.steps.map((s) => el("li", {}, s))));
   if (h.rejected.length) d.append(el("h3", {}, "Kernels turned down"), el("ul", {}, ...h.rejected.map((r) => el("li", {}, el("code", {}, r.kernel), `: ${r.why}`))));
   if (h.findings.length) {
     d.append(el("h3", {}, "Findings"), el("div", { class: "box", tabindex: 0 }, el("table", {},
-      el("thead", {}, el("tr", {}, ...["CVE", "Package", "Answer", "In the scan", "Deadline", "Evidence"].map((x) => el("th", {}, x)))),
-      el("tbody", {}, ...h.findings.map((f) => el("tr", {}, el("td", { class: "nowrap" }, f.cve), el("td", { class: "nowrap" }, f.package), el("td", {}, tag(STATE[f.state])),
-        el("td", {}, f.scanned ? "yes" : f.open ? "no, missed" : "no"), el("td", { class: "nowrap" }, f.due ? day(f.due) : "none"), el("td", { class: "text" }, f.why)))))));
+      el("thead", {}, el("tr", {}, ...HEAD.findings.map((x) => el("th", {}, x)))),
+      el("tbody", {}, ...h.findings.map((f) => el("tr", {}, ...cells(HEAD.findings, f.cve, f.package, tag(STATE[f.state]), f.scanned ? "yes" : f.open ? "no, missed" : "no", f.due ? day(f.due) : "none", f.why)))))));
   }
   const facts = [];
   if (h.installed.length) facts.push(`Kernels on disk: ${h.installed.join(", ")}`);
@@ -186,10 +201,10 @@ function papers() {
   if (tab === "exceptions") {
     const x = plan.exceptions;
     box.replaceChildren(x.length ? el("div", { class: "box", tabindex: 0 }, el("table", {},
-      el("thead", {}, el("tr", {}, ...["Host", "CVE", "Deadline", "Why it stays open", "Next step"].map((t) => el("th", {}, t)))),
-      el("tbody", {}, ...x.map((e) => el("tr", {}, el("td", { class: "nowrap" }, e.host), el("td", { class: "nowrap" }, e.cve), el("td", { class: "nowrap" }, day(e.due)), el("td", { class: "text" }, e.reason), el("td", { class: "text" }, e.milestone))))))
+      el("thead", {}, el("tr", {}, ...HEAD.exceptions.map((t) => el("th", {}, t)))),
+      el("tbody", {}, ...x.map((e) => el("tr", {}, ...cells(HEAD.exceptions, e.host, e.cve, day(e.due), e.reason, e.milestone))))))
       : el("p", {}, "Nothing misses its deadline as the plan stands."),
-    el("p", { class: "hint" }, `Listed when a finding would still be open after its deadline and before the next window on ${day(plan.next)}.`));
+    el("p", { class: "hint" }, `A finding is listed when its deadline passes before the plan closes it. The next window is ${day(plan.next)}.${plan.totals.decide ? " A host that needs your decision is counted as patched in this window." : ""}${plan.totals.unknown ? ` ${n(plan.totals.unknown, "host", "hosts")} cannot be judged and ${plan.totals.unknown === 1 ? "is" : "are"} not in this list.` : ""}`));
     return;
   }
   const text = plan[tab], file = tab === "change" ? "change-record.txt" : "patch.yml";
@@ -225,11 +240,12 @@ async function begin(fresh) {
     return;
   }
   const { steps, ...start } = sample;
-  let kept = null;
-  if (!fresh) { try { kept = JSON.parse(localStorage.getItem(KEY)); } catch { /* unreadable: start again */ } }
-  q = { ...start, ...kept };
+  let old = null;
+  if (!fresh) { try { old = JSON.parse(localStorage.getItem(KEY)); } catch { /* unreadable: start again */ } }
+  q = { ...start, ...old };
   open = null;
-  if (!await refresh() && kept && !plan) { q = { ...start }; await refresh(); }
+  // Only a refusal of the kept text brings the sample back; when the server is away the text stays.
+  if (!await refresh() && old && !plan && refused) { q = { ...start }; await refresh(); }
   inputs();
 }
 
@@ -247,7 +263,20 @@ $("read-after").onclick = async () => {
   if (await change({ after: [...q.after, t] })) { $("after-text").value = ""; $("summary").scrollIntoView(); }
 };
 $("undo-after").onclick = () => change({ after: q.after.slice(0, -1) });
-for (const f of ["today", "start", "next"]) $(f).onchange = (e) => (e.target.value ? change({ [f]: e.target.value }) : fields());
+// A typed date fires a change at every digit (year 0002, 0020, 0202), so it is read when the field is left or on Enter.
+// The calendar gives a whole date at once and never those years.
+for (const f of ["today", "start", "next"]) {
+  let typing = false;
+  const read = (e) => {
+    typing = false;
+    if (!e.target.value) fields();
+    else if (e.target.value !== q[f]) change({ [f]: e.target.value });
+  };
+  $(f).onkeydown = (e) => { if (e.key === "Enter") read(e); else typing = true; };
+  $(f).onpointerdown = () => { typing = false; };
+  $(f).onchange = (e) => { if (!typing) read(e); };
+  $(f).onblur = read;
+}
 $("hours").onchange = (e) => (Number(e.target.value) >= 1 && Number(e.target.value) <= 72 ? change({ hours: Number(e.target.value) }) : (fault("The window is between 1 and 72 hours."), fields()));
 document.querySelectorAll("[data-tab]").forEach((b) => { b.onclick = () => { tab = b.dataset.tab; papers(); }; });
 begin(false);

@@ -24,7 +24,11 @@ for m in /proc/[0-9]*/maps; do
   [ -z "$unit" ] && unit="process:$(cat "$p/comm" 2>/dev/null)"
   for l in $libs; do
     pkg=$(rpm -qf --qf '%{NAME}\n' "$l" 2>/dev/null | head -1)
-    case "$pkg" in "" | *" "*) pkg="?$l" ;; esac
+    case "$pkg" in "" | *" "*)
+      # The update changed the file name (libssl.so.3.0.7): ask who owns the library of that name now.
+      pkg=$(rpm -qf --qf '%{NAME}\n' "${l%%.so*}".so.* 2>/dev/null | grep -v ' ' | head -1)
+      [ -z "$pkg" ] && pkg="?$l" ;;
+    esac
     echo "$unit|$pkg"
   done
 done | sort -u

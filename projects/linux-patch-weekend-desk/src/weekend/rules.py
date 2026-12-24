@@ -29,35 +29,47 @@ class Finding:
         return self.state in ("patch", "reboot", "restart", "no_fix")
 
 
-def fix_for(fixes: list[Fix], installed: str) -> str:
-    """The build that fixes a CVE on this minor release. Another release's lower number proves nothing."""
-    same = [f.evr for f in fixes if dist(f.evr) == dist(installed)]
-    return min(same, key=evr_key) if same else max((f.evr for f in fixes), key=evr_key)
+class Known:
+    """The vendor's fixes and the scan, sorted once for all hosts."""
+
+    def __init__(self, fixes: list[Fix], scan: list[ScanRow]):
+        self.groups: dict[tuple[str, str], list[Fix]] = {}
+        for f in fixes:
+            self.groups.setdefault((f.cve, f.package), []).append(f)
+        self.cves = {f.cve for f in fixes}
+        self.rows: dict[str, dict[str, ScanRow]] = {}
+        self.due: dict[str, datetime] = {}
+        for r in scan:
+            self.rows.setdefault(r.host, {})[r.cve] = r
+            if r.due and (r.cve not in self.due or r.due < self.due[r.cve]):
+                self.due[r.cve] = r.due
+        self.builds: dict[tuple[str, str, str], str] = {}
+
+    def fix_for(self, cve: str, package: str, installed: str) -> str:
+        """The build that fixes a CVE on this minor release. Another release's lower number proves nothing."""
+        key = cve, package, dist(installed)
+        if key not in self.builds:
+            fixes = [f.evr for f in self.groups[cve, package]]
+            same = [e for e in fixes if dist(e) == key[2]]
+            self.builds[key] = min(same, key=evr_key) if same else max(fixes, key=evr_key)
+        return self.builds[key]
 
 
-def findings(h: Host, fixes: list[Fix], scan: list[ScanRow]) -> list[Finding]:
-    mine = {r.cve: r for r in scan if r.host == h.name}
-    due_by_cve: dict[str, datetime] = {}
-    for r in scan:
-        if r.due and (r.cve not in due_by_cve or r.due < due_by_cve[r.cve]):
-            due_by_cve[r.cve] = r.due
-    groups: dict[tuple[str, str], list[Fix]] = {}
-    for f in fixes:
-        groups.setdefault((f.cve, f.package), []).append(f)
-
+def findings(h: Host, known: Known) -> list[Finding]:
+    mine = known.rows.get(h.name, {})
     out, seen = [], set()
-    for (cve, pkg), fs in groups.items():
+    for (cve, pkg), fs in known.groups.items():
         have = h.packages.get(pkg)
         if not have:
             continue
         seen.add(cve)
         row = mine.get(cve)
-        due = (row.due if row else None) or due_by_cve.get(cve)
+        due = (row.due if row else None) or known.due.get(cve)
         units: list[str] = []
         if pkg == "kernel-core":
             newest = h.kernels[-1]
             running = newest if h.image else "0:" + (h.running or "")
-            fixed = fix_for(fs, running)
+            fixed = known.fix_for(cve, pkg, running)
             if cmp_evr(running, fixed) >= 0:
                 state, why = "fixed", f"{'has' if h.image else 'runs'} {plain(running)}, fixed since {plain(fixed)}"
             elif cmp_evr(newest, fixed) >= 0:
@@ -66,7 +78,7 @@ def findings(h: Host, fixes: list[Fix], scan: list[ScanRow]) -> list[Finding]:
                 state, why = "patch", f"{'has' if h.image else 'runs'} {plain(running)}, needs {plain(fixed)}"
         else:
             oldest = min(have, key=evr_key)
-            fixed = fix_for(fs, oldest)
+            fixed = known.fix_for(cve, pkg, oldest)
             units = sorted({u for u, p in h.stale if p == pkg})
             if cmp_evr(oldest, fixed) < 0:
                 state, why = "patch", f"has {plain(oldest)}, needs {plain(fixed)}"
@@ -79,11 +91,10 @@ def findings(h: Host, fixes: list[Fix], scan: list[ScanRow]) -> list[Finding]:
         if state == "fixed" and not row:
             continue
         out.append(Finding(h.name, cve, pkg, fs[0].severity, state, due, bool(row), why, fixed, units))
-    known = {f.cve for f in fixes}
     for cve, r in mine.items():
         if cve in seen:
             continue
-        if cve in known or (r.package and r.package not in h.packages):
+        if cve in known.cves or (r.package and r.package not in h.packages):
             out.append(Finding(h.name, cve, r.package, "", "absent", r.due, True, f"{r.package or 'the package'} is not installed"))
         else:
             out.append(Finding(h.name, cve, r.package, "", "no_fix", r.due, True, "the vendor list has no fix for this CVE yet"))
@@ -116,7 +127,7 @@ def choose_kernel(h: Host, repo: Repo, needs: list[str]) -> Choice:
         elif h.has_gpu and not h.kmods:
             why = "cannot tell how the driver module is delivered on this host"
         elif h.kmods:
-            driver = h.driver or max(h.kmods)[0]
+            driver = h.module_driver
             if (driver, kshort(k)) not in mods:
                 why = f"no kmod-nvidia package for driver {driver}"
         if why is None:
@@ -185,18 +196,23 @@ def day(d: datetime) -> str:
     return f"{d:%a} {d.day} {d:%b}"
 
 
+def some(names: list[str]) -> str:
+    """A list short enough for a sentence."""
+    return ", ".join(names[:3]) + (f" and {len(names) - 3} more" if len(names) > 3 else "")
+
+
 def by(d: datetime, due: datetime | None) -> bool:
     """A deadline is a day; anything on that day is in time."""
     return due is None or d.date() <= due.date()
 
 
-def assess(h: Host, fixes: list[Fix], repo: Repo, scan: list[ScanRow], jobs: list[Job], s: Settings,
+def assess(h: Host, known: Known, repo: Repo, jobs: list[Job], s: Settings,
            decision: str | None = None) -> Plan:
-    if not h.packages or h.collected is None or (not h.image and not h.running):
-        due = min((r.due for r in scan if r.host == h.name and r.due), default=None)
+    if not h.listed or h.collected is None or (not h.image and not h.running):
+        due = min((r.due for r in known.rows.get(h.name, {}).values() if r.due), default=None)
         lead = f" The scan has a deadline of {day(due)} for it." if due else ""
         return Plan(h, [], "unknown", "No usable evidence from this host. Run collect.sh on it." + lead)
-    found = findings(h, fixes, scan)
+    found = findings(h, known)
     p = Plan(h, found)
     age = (s.today - h.collected).total_seconds() / 3600
     if age > STALE_HOURS:
@@ -247,7 +263,7 @@ def assess(h: Host, fixes: list[Fix], repo: Repo, scan: list[ScanRow], jobs: lis
         fresh = p.target not in h.kernels
         p.steps.append(f"{'install' if fresh else 'nothing to install; reboot into'} kernel {plain(p.target)}")
         if h.kmods and fresh:
-            p.steps.append(f"install kmod-nvidia-{h.driver}-{kshort(p.target)} with it")
+            p.steps.append(f"install kmod-nvidia-{h.module_driver}-{kshort(p.target)} with it")
         elif h.dkms:
             p.steps.append(f"install kernel-devel-matched {plain(p.target)} so DKMS can build the driver")
     if p.upgrade:
@@ -266,9 +282,9 @@ def assess(h: Host, fixes: list[Fix], repo: Repo, scan: list[ScanRow], jobs: lis
     elif p.target in h.kernels:
         p.reason = "The fixed kernel is installed but not running. It only needs a reboot."
     elif p.rejected:
-        p.reason = f"Not the newest kernel: {p.rejected[0]['why']}. This one works and clears {', '.join(p.clears)}."
+        p.reason = f"Not the newest kernel: {p.rejected[0]['why']}. This one works and clears {some(p.clears)}."
         if p.leaves:
-            p.reason += f" {', '.join(p.leaves)} stays open for now."
+            p.reason += f" Still open for now: {some(p.leaves)}."
     else:
         p.reason = "Newest kernel, reboot."
     if p.target:
@@ -285,22 +301,24 @@ def conflicts(p: Plan, jobs: list[Job], s: Settings, decision: str | None) -> No
     names = ", ".join(f"{j.name} ({j.id})" for j in hit)
     hours = max(((s.start - j.start).total_seconds() / 3600 for j in hit if j.start and j.start < s.start), default=0)
     cost = f"{h.gpus * hours:.0f} GPU-hours ({h.gpus} cards for {hours:.0f} hours)" if h.gpus else f"{hours:.0f} hours of work"
-    due = p.due
+    due = min((f.due for f in p.findings if f.open and f.due and f.cve in p.clears), default=None)
     after = ends + timedelta(hours=1) if ends else None
     next_ok = by(s.next, due)
     opts = {}
     if after and after < s.next:
         late = "" if by(after, due) else f" That is after the deadline of {day(due)}, so it needs an exception."
         margin = f" That is {(due.date() - after.date()).days} days before the deadline." if due and by(after, due) else ""
+        slot = ("It is still inside the window, but after its wave: reboot it on its own." if after < s.end
+                else "It needs its own reboot slot outside the window.")
         opts["after_job"] = {"label": f"Patch it {day(after)} at {after:%H:%M}, after the job",
-                             "effect": f"Nothing is lost. It needs its own reboot slot outside the window.{margin}{late}"}
+                             "effect": f"Nothing is lost. {slot}{margin}{late}"}
     opts["stop"] = {"label": f"Stop the job and patch {day(s.start)}",
                     "effect": f"Loses up to {cost} since the job started, less whatever it has checkpointed."}
     opts["next"] = {"label": f"Leave it for the next window, {day(s.next)}",
-                    "effect": "No loss and still before the deadline." if next_ok
+                    "effect": "No loss. This host has no deadline." if due is None else "No loss and still before the deadline." if next_ok
                     else f"Misses the deadline of {day(due)}. Needs a signed exception."}
     if next_ok:
-        best, why = "next", "it costs nothing and still meets the deadline"
+        best, why = "next", "it costs nothing" + (" and still meets the deadline" if due else "")
     elif after and after < s.next and by(after, due):
         best, why = "after_job", "it keeps the work and still meets the deadline"
     else:
@@ -320,7 +338,7 @@ def conflicts(p: Plan, jobs: list[Job], s: Settings, decision: str | None) -> No
         p.reason += " You chose to wait for it." if p.decision == "after_job" else " You chose the next window."
 
 
-def check(before: Host, after: Host, plan: Plan) -> tuple[str, str]:
+def check(before: Host, after: Host, plan: Plan, known: Known) -> tuple[str, str]:
     """Read the evidence taken after the change. Returns (code, sentence); 'pass' only when nothing is wrong."""
     if plan.target:
         want = plan.target.removeprefix("0:")
@@ -335,10 +353,13 @@ def check(before: Host, after: Host, plan: Plan) -> tuple[str, str]:
     left = [u for u, pkg in after.stale if pkg in {f.package for f in plan.findings}]
     if left:
         return "stale", f"{', '.join(left)} still runs the old library."
+    missed = {f.cve for f in findings(after, known) if f.open and f.state != "no_fix"} & set(plan.clears)
+    if missed:
+        return "open", f"It came back, but {some(sorted(missed))} is still open."
     return "pass", ""
 
 
-def schedule(plans: list[Plan], after: list[Host], fixes: list[Fix], scan: list[ScanRow], s: Settings) -> tuple[list[dict], list[str]]:
+def schedule(plans: list[Plan], after: list[Host], known: Known, s: Settings) -> tuple[list[dict], list[str]]:
     """Put the hosts that go into waves, then let the evidence from each wave open or shut the next."""
     warnings: list[str] = []
     byname = {p.host.name: p for p in plans}
@@ -346,13 +367,13 @@ def schedule(plans: list[Plan], after: list[Host], fixes: list[Fix], scan: list[
     for a in after:
         p = byname.get(a.name)
         if p is None or p.verdict != "go":
-            warnings.append(f"Results for {a.name} were ignored: it is not part of this weekend's plan.")
+            warnings.append(f"Results for {a.name} were ignored: the plan gives it no place in this window.")
         elif a.collected is None or a.collected < s.start:
             warnings.append(f"Results for {a.name} were ignored: they were collected before the window opened, so they prove nothing.")
-        elif not a.packages or (p.target and not a.running):
+        elif not a.listed or (p.target and not a.running):
             warnings.append(f"Results for {a.name} were ignored: the output is incomplete.")
         else:
-            code, text = check(p.host, a, p)
+            code, text = check(p.host, a, p, known)
             if code == "old_kernel" and results.get(a.name) and results[a.name][-1][0] not in ("pass", "old_kernel"):
                 code = "rolled_back"
             results.setdefault(a.name, []).append((code, text, a))
@@ -369,12 +390,12 @@ def schedule(plans: list[Plan], after: list[Host], fixes: list[Fix], scan: list[
     lanes: dict[str, list[Plan]] = {}
     for p in going:
         if p.target:
-            how = f"GPU driver {p.host.driver}, {'DKMS' if p.host.dkms else 'packaged module'}" if p.host.has_gpu else "no GPU"
-            p.lane = f"{plain(p.target)}, {how}"
+            p.lane = lane(p)
             lanes.setdefault(p.lane, []).append(p)
         else:
             p.lane = "no reboot"
     slot: dict[str, int] = {}
+    faults: dict[str, list[tuple[str, str]]] = {}
 
     def run_lane(members: list[Plan], first: int) -> None:
         """One canary, then the rest. A canary that fails for a known reason stops only the hosts that share it."""
@@ -383,6 +404,8 @@ def schedule(plans: list[Plan], after: list[Host], fixes: list[Fix], scan: list[
         lead.canary = True
         slot[lead.host.name] = first
         fault = first_fault(lead.host.name)
+        if fault:
+            faults.setdefault(lead.lane, []).append((lead.host.name, fault))
         if passed(lead.host.name) and fault is None:
             for p in rest:
                 p.gate = "released"
@@ -391,19 +414,14 @@ def schedule(plans: list[Plan], after: list[Host], fixes: list[Fix], scan: list[
             safe = [p for p in rest if p.host.secure_boot is False]
             for p in rest:
                 if p not in safe:
-                    p.gate = "held"
-                    p.verdict = "hold"
-                    p.reason = f"Same driver module as {lead.host.name}, and Secure Boot is on here too. It would lose its cards the same way."
-                    p.unblock = key_fix(p)
+                    stop(p, lead.host.name, fault)
             if safe:
                 run_lane(safe, first + 1)
                 safe[0].gate = "released"
                 safe[0].reason += f" Secure Boot is off here, so the fault on {lead.host.name} does not apply. It goes next, alone, as the new canary."
         elif fault:
             for p in rest:
-                p.gate, p.verdict = "held", "hold"
-                p.reason = f"{lead.host.name} went first and failed. The cause is not one that spares this host, so it stays as it is."
-                p.unblock = f"Find out what happened on {lead.host.name}, then plan again."
+                stop(p, lead.host.name, fault)
         else:
             for p in rest:
                 p.gate = "waiting"
@@ -411,6 +429,13 @@ def schedule(plans: list[Plan], after: list[Host], fixes: list[Fix], scan: list[
 
     for members in lanes.values():
         run_lane(members, 1)
+    # A host with its own slot after the window, or none yet, takes the same change as its lane.
+    for p in plans:
+        if p.verdict in ("later", "decide") and p.target:
+            for name, fault in faults.get(lane(p), []):
+                if fault != "module_key" or p.host.secure_boot is not False:
+                    stop(p, name, fault)
+                    break
     last_first = 2 if lanes else 1
     for p in going:
         if not p.target:
@@ -427,12 +452,16 @@ def schedule(plans: list[Plan], after: list[Host], fixes: list[Fix], scan: list[
         group.sort(key=lambda p: (slot[p.host.name], p.host.name))
         for prev, p in itertools.pairwise(group):
             slot[p.host.name] = max(slot[p.host.name], slot[prev.host.name] + 1)
-            if first_fault(prev.host.name) and not passed(prev.host.name):
-                p.verdict, p.gate = "hold", "held"
-                p.reason = f"Its partner {prev.host.name} failed. This is the only healthy half of the pair."
-                p.unblock = f"Repair {prev.host.name} first."
-            elif not passed(prev.host.name) and p.gate == "released":
+            if not passed(prev.host.name) and p.gate == "released":
                 p.gate = "waiting"
+
+        for p in group:
+            bad = next((m.host.name for m in group if m is not p and m.host.name in results and not passed(m.host.name)), None)
+            if bad and p.host.name not in results:
+                p.verdict, p.gate = "hold", "held"
+                back = results[bad][-1][0] == "rolled_back"
+                p.reason = f"Its partner {bad} failed" + (" and went back to the old kernel." if back else ". This is the only healthy half of the pair.")
+                p.unblock = f"Repair {bad} first."
 
     order = sorted((p for p in going if p.verdict == "go"),
                    key=lambda p: (slot[p.host.name], p.due or datetime.max, p.host.name))
@@ -471,36 +500,55 @@ def schedule(plans: list[Plan], after: list[Host], fixes: list[Fix], scan: list[
         a.group, a.vars = p.host.group, p.host.vars
         p.latest = a
         was_open = {(f.cve, f.package) for f in p.findings if f.open}
-        seen = findings(a, fixes, scan)
+        seen = findings(a, known)
         for f in seen:
             if f.state == "fixed" and (f.cve, f.package) in was_open:
                 f.state = "closed"
         gone = was_open - {(f.cve, f.package) for f in seen}
         seen += [replace(f, state="closed", why="fixed, by the evidence taken after the change")
                  for f in p.findings if (f.cve, f.package) in gone]
-        if code in ("pass", "rolled_back"):
-            p.findings = seen
-        still = {f.cve for f in seen if f.state in ("patch", "reboot", "restart")}
+        if code not in ("module_key", "driver", "wrong_kernel"):
+            p.findings = seen  # those three go back to the old kernel, so nothing on them counts as closed
         if code == "pass":
-            missed = [c for c in p.clears if c in still]
-            if missed:
-                p.verdict, p.reason = "failed", f"It came back, but {', '.join(missed)} is still open."
-            else:
-                p.verdict, p.reason = "done", f"Proved by its own output at {a.collected:%H:%M}."
+            p.verdict, p.reason = "done", f"Proved by its own output at {a.collected:%H:%M}."
+            left = sorted({f.cve for f in seen if f.open})
+            if left:
+                p.reason += f" Still open for now: {some(left)}."
         elif code == "rolled_back":
             cause = next((r for r in rs if r[0] not in ("pass", "old_kernel", "rolled_back")), rs[0])
             p.verdict, p.reason = "rolled_back", f"Back in service on {a.running} at {a.collected:%H:%M}. Still open. {cause[1]}"
             p.unblock = key_fix(p) if cause[0] == "module_key" else "Find the cause before the next try."
         else:
             p.verdict, p.reason = "failed", text
-            if p.target:
-                p.unblock = f"Put it back on the old kernel now: {rollback(p)}"
+            p.unblock = {
+                "old_kernel": "Find out why the planned kernel did not start, then plan again.",
+                "stale": "Restart what still holds the old library, then collect again.",
+                "open": "Install the planned package builds, then collect again.",
+            }.get(code, f"Put it back on the old kernel now: {rollback(p)}")
         p.gate = ""
     return out, warnings
 
 
+def lane(p: Plan) -> str:
+    """Hosts that take the same change: the same kernel and the same way to get the GPU module."""
+    how = f"GPU driver {p.host.module_driver}, {'DKMS' if p.host.dkms else 'packaged module'}" if p.host.has_gpu else "no GPU"
+    return f"{plain(p.target)}, {how}"
+
+
+def stop(p: Plan, name: str, fault: str) -> None:
+    """Hold a host because another one failed in a way that may hit it too."""
+    p.gate, p.verdict, p.options, p.later = "held", "hold", [], None
+    if fault == "module_key":
+        boot = "Secure Boot is on here too" if p.host.secure_boot else "this host did not report whether Secure Boot is on"
+        p.reason = f"Same driver module as {name}, and {boot}. It could lose its cards the same way."
+        p.unblock = key_fix(p)
+    else:
+        p.reason = f"{name} went first and failed. The cause is not one that spares this host, so it stays as it is."
+        p.unblock = f"Find out what happened on {name}, then plan again."
+
+
 def rollback(p: Plan) -> str:
-    return f"grubby --set-default /boot/vmlinuz-{p.host.running}.x86_64 && systemctl reboot"
+    return f"grubby --set-default /boot/vmlinuz-{p.host.running}.{p.host.arch} && systemctl reboot"
 
 
 def key_fix(p: Plan) -> str:
