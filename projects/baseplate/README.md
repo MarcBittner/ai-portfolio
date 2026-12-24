@@ -1,56 +1,95 @@
-# baseplate
+# baseplate: deploy files from a plain description
 
-[![CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
-[![License: Proprietary](https://img.shields.io/badge/license-proprietary-red.svg)](LICENSE)
-[![Python 3.11+](https://img.shields.io/badge/python-3.11+-blue.svg)](https://www.python.org)
-[![Ruff](https://img.shields.io/badge/lint-ruff-261230.svg)](https://github.com/astral-sh/ruff)
+[![Live demo](https://img.shields.io/badge/live-demo-2ea44f)](https://baseplate.demo.tanglement.ai)
+[![projects CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![License: Proprietary](https://img.shields.io/badge/license-proprietary-red.svg)](https://github.com/MarcBittner/ai-portfolio/blob/main/LICENSE)
+[![Python 3.11](https://img.shields.io/badge/Python-3.11-3776AB?logo=python&logoColor=white)](https://www.python.org/)
+[![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
 
-![baseplate](docs/screenshot.png)
+Developers starting a new service have to write the same setup files again and again. Here
+you describe the service in a sentence, and the app writes a first set of those files for
+review.
 
-A platform-engineering paved road (Terraform modules, k8s base, GitOps, golden CI/CD, SLOs) plus a self-service scaffolder that turns a plain-English service description into a reviewable PR of production-ready files.
+**Live demo: [baseplate.demo.tanglement.ai](https://baseplate.demo.tanglement.ai)**
 
-**Live:** https://baseplate.demo.tanglement.ai. Synthetic sample data; also runs on your own data.
+All sample data is invented. The generated infrastructure files are illustrations.
 
-## Try this
+![A described service and its generated files](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/baseplate/docs/main.webp)
 
-1. Open the live demo and describe a service in plain English.
-2. Review the generated Terraform, k8s, GitOps and CI files.
-3. Open the SLO view: data-quality pass rate is an SLI beside availability and latency.
+## Try it
 
-## Why this fits a government-cloud platform team
+1. Press **Python API + Postgres**. The line under the form shows the service details that were read and the route that read them.
+2. Press the file tabs to read each file, then **Download all (.zip)**.
+3. Open **Service catalog**. With the **add it to the service catalog** box ticked, the new service is listed.
+4. Open **Service health** and press **Run the data-quality check**. Of the 8 sample price records, 5 pass, which is below the 98% target.
+5. Open **Diagnostics** and press **Compare modes** to run one description in five modes. The local mode needs Ollama on your own machine.
 
-- Repeatable, isolated environment provisioning: the Terraform `service` module and VPC/EKS/RDS foundation stand up the same stack every time, with encryption and logging defaults an assessor can read.
-- Promotion with gates: the pipeline moves an image dev -> staging -> prod with a scan gate and a recorded change before deploy.
-- Least privilege: IRSA per service, non-root pods, scoped permissions.
-- Auditability: every generated file lands as a reviewable PR, so each design decision is written down and diffable.
-- Operations: SLO view with burn-rate alerting as the basis for runbooks and incident triage.
+## Screens
 
-Stack: Terraform (AWS), Kubernetes, Argo CD, GitHub Actions, Docker, Python/FastAPI. The Terraform is illustrative and not applied to any account.
+The first tab, Scaffold a service, takes a description, shows the generated files and offers downloads. The other tabs are below.
+
+| Screen | What it does |
+|---|---|
+| Service catalog | Lists the services on record, including generated ones you add |
+| Service health | Shows four targets and checks a sample price file |
+| Diagnostics | Shows which route ran and compares the modes |
+| How it works | Explains the design in the app |
+
+A generated set holds a README, a Dockerfile, Kubernetes and Argo CD files, a Terraform module call, a CI workflow and a service health file.
+
+## How the AI is kept honest
+
+- **The model reads four details and code writes the files.** The details are name, language, database use and web access. The files come from fixed templates. The limit: the model can read a description wrongly, so review them.
+- **The name and language are cleaned.** The name is cut to 40 lower-case letters, digits and hyphens. The language ends up as `python`, `node` or `go`. The limit: in a model reply the two yes or no details are not type-checked, so the text "false" counts as yes.
+- **The same details give the same files.** The templates use no clock and no chance. The limit: with a server-side model the zip can differ from the screen.
+- **It works with no model.** With no key set, a word-matching parser reads the description. The limit: it can misread. "does not use any database" is read as needing one.
+
+![The generated files for one service](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/baseplate/docs/after.webp)
 
 ## Architecture
 
-- Reusable Terraform `service` module (ECR, IRSA, namespace, RDS) and VPC/EKS/RDS foundation (illustrative, not applied).
-- k8s base contract: non-root, probes, HPA, PodDisruptionBudget.
-- Argo CD ApplicationSet GitOps and an OIDC → build → test → scan → deploy → smoke → rollback pipeline.
-- **LLM proposes a `ServiceSpec`, code templates the files.**
-- Data-quality as a first-class SLO with burn-rate alerting.
-- FastAPI console; offline, no secrets.
+```mermaid
+flowchart LR
+  B[Browser page] --> A[FastAPI app]
+  B -->|local model if reachable| O[Ollama]
+  A --> R[Model router]
+  R --> M[Hosted model, gateway or Ollama]
+  R --> P[Word-matching parser]
+  A --> T[File templates]
+  A --> C[In-memory catalog]
+```
 
-## Run locally
+## Stack
+
+| Layer | Choice |
+|---|---|
+| App | Python 3.11, FastAPI, Pydantic, uvicorn |
+| Screen | One static HTML page with inline script |
+| AI | Anthropic, OpenAI, Ollama, OpenRouter or a shared gateway |
+| Reference files | Terraform, Kubernetes, Argo CD, GitHub Actions |
+| Tests | pytest |
+
+## Run it
+
+Needs bash and Python 3.11 or newer.
 
 ```bash
 cd projects/baseplate
 ./run.sh setup
-./run.sh serve   # http://127.0.0.1:8024
 ./run.sh test
+./run.sh demo
+./run.sh serve
 ```
 
-## Tests
+Then open http://127.0.0.1:8024. No key is needed.
 
-66 test functions (`tests/`); run on CI by [projects-ci](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml).
+## Technical details
 
-## More
-
-Full reference (API, data model, routing, evals, deploy, env): [docs/DETAILS.md](docs/DETAILS.md). Specs: [docs/spec](docs/spec/).
-
-Part of the [ai-portfolio](https://github.com/MarcBittner/ai-portfolio).
+- **Model routes:** in auto mode the browser first tries a local Ollama. Otherwise the server tries Anthropic, OpenAI, Ollama, OpenRouter and the gateway, skipping any not set up, then the parser. Hosted models need a key, the gateway needs `LLM_GATEWAY_URL`, and Ollama needs to be running with the model downloaded.
+- **Privacy:** a description goes to each model route that is tried. The catalog is shared by all visitors, and there is no sign-in, so anyone can reset it.
+- **Memory:** the catalog lives in the server process and a restart clears it.
+- **Health view:** only the data-quality target has a current value, taken from the sample file. The other three targets have none.
+- **Data check:** in the sample file it catches a missing payer, a rate that is not a number, a negative rate and an unknown code type. A rate of "nan" would pass.
+- **Generated files:** they are a starting point. The CI workflow calls deploy and rollback scripts that are not generated. A worker with no web access still gets a two-copy deployment.
+- **Known faults:** with a server-side model, a reply that is a non-empty JSON list ends in a server error.
+- **Not included:** applying any Terraform or running the Kubernetes files. Treat them as unchecked.
