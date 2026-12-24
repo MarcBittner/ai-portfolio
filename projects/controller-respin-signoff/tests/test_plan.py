@@ -1,7 +1,10 @@
 import pytest
+import yaml
 
 from respin import plan
-from respin.files import FileError, load
+from respin.files import FileError, add_results, load
+
+ALL = ["c3-heron", "c3-kite", "c2-kite", "ios26-kite", "ios18-kite", "pixel-kite"]
 
 
 def walk(files, *steps):
@@ -125,3 +128,68 @@ def test_a_wrong_file_is_explained(files, name, old, new, says):
     files[name] = files[name].replace(old, new, 1)
     with pytest.raises(FileError, match=says):
         plan.report(files)
+
+
+def signed(files):
+    return walk(files, "out:ch-228", "borrow:C2", "play", "step:C2:26.2:26.4")[0]
+
+
+def test_a_known_issue_does_not_excuse_a_fix_that_failed(files):
+    f = signed(files)
+    f["release"] = f["release"].replace("  RC5: [ch-219, ch-224, ch-231]", "  RC5: [ch-219, ch-224, ch-228, ch-231]")
+    rows = [(c, k, "RC5", "passed") for c, case in load(f).cases.items() for k in case.on]
+    f["results"] = add_results(f["results"], rows)
+    assert plan.report(f)["verdict"] == "sign"
+    f["results"] = add_results(f["results"], [("maps", "c3-kite", "RC5", "failed")])
+    r = plan.report(f)
+    assert r["verdict"] == "hold" and titles(r) == ["Offline maps failed on C3 with Kite"]
+    assert "ch-228, the fix for MOB-398, is in RC5" in r["problems"][0]["why"]
+
+
+@pytest.mark.parametrize("steps", ['["C2 26.2 through 26.4", "C2 26.4 through 26.2"]', '["C2 26.4 through 26.2"]'])
+def test_an_update_steps_only_through_a_newer_version(files, steps):
+    files["release"] = files["release"].replace("stepped_updates: []", f"stepped_updates: {steps}")
+    with pytest.raises(FileError, match="26.2 is not newer than 26.4"):
+        plan.report(files)
+
+
+def test_an_update_steps_only_through_a_version_tested_on_that_controller(files):
+    f = signed(files)
+    f["cases"] = f["cases"].replace('runs_on: [c3-heron, c2-kite], every_build: true, from: "26.4"', 'runs_on: [c3-heron], every_build: true, from: "26.4"')
+    with pytest.raises(FileError, match="no update test from 26.4 runs on c2-kite"):
+        plan.report(f)
+
+
+def test_a_config_without_any_test_holds_the_release(files):
+    f = signed(files)
+    f["release"] = f["release"].replace("  pixel-kite:", "  pixel-heron: {controller: Pixel, vehicle: Heron}\n  pixel-kite:")
+    cases = {k: {**v, "runs_on": list(v.get("runs_on", ALL)), "from": str(v.get("from", ""))} for k, v in yaml.safe_load(files["cases"]).items()}
+    f["cases"] = yaml.safe_dump(cases)
+    assert plan.report(files | {"cases": f["cases"]})["counts"] == 6
+    r = plan.report(f)
+    assert r["verdict"] == "hold" and "No test runs on Pixel with Heron" in titles(r)
+
+
+def test_a_version_such_as_26_10_keeps_its_zero(files):
+    f = {k: v.replace('"26.4"', "26.10").replace("RC4", "27.10").replace("RC3", "27.9") for k, v in files.items()}
+    rel = load(f)
+    assert rel.candidate == "27.10" and rel.cases["update-26.4"].from_version == "26.10"
+
+
+def test_change_names_that_yaml_reads_otherwise_survive_a_new_build(files):
+    f = {k: v.replace("ch-224", '"#224"' if k == "release" else "#224") for k, v in files.items()}
+    f, r = walk(f, "out:ch-228")
+    assert "#224" in load(f).builds["RC5"] and r["counts"] == 30
+
+
+def test_the_post_says_when_its_results_are_invented(files):
+    f = walk(files, "out:ch-228", "borrow:C2")[0]
+    assert "invented" not in plan.post(f)["text"]
+    assert "Do not send" in plan.post(walk(f, "play")[0])["text"]
+
+
+def test_a_failed_test_that_ships_as_a_known_issue_is_counted_apart(files):
+    r = plan.record(signed(files), "media", "ios18-kite", "failed")["report"]
+    assert (r["verdict"], r["counts"], r["excused"]) == ("sign", 65, 1)
+    text = plan.post(plan.record(signed(files), "media", "ios18-kite", "failed")["files"])["text"]
+    assert "65 of 66 results count" in text and "1 failed test ships as a known issue" in text

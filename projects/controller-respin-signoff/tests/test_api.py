@@ -1,6 +1,10 @@
+import time
+from concurrent.futures import ThreadPoolExecutor
+
 import pytest
 from fastapi.testclient import TestClient
 
+from respin import main, plan
 from respin.main import app
 
 client = TestClient(app, raise_server_exceptions=False)
@@ -41,3 +45,26 @@ def test_limits(files):
 def test_windows_line_ends(files):
     r = client.post("/api/check", json={k: v.replace("\n", "\r\n") for k, v in files.items()})
     assert r.json()["report"]["counts"] == 6
+
+
+def test_large_checks_wait_for_each_other(files, monkeypatch):
+    """Two very large releases at once once took more memory than the container has."""
+    running, most, real = [], [], plan.report
+
+    def slow(f):
+        running.append(1)
+        most.append(len(running))
+        time.sleep(0.05)
+        running.pop()
+        return real(f)
+
+    monkeypatch.setattr(plan, "report", slow)
+    with ThreadPoolExecutor(4) as pool:
+        codes = list(pool.map(lambda _: client.post("/api/check", json=files).status_code, range(4)))
+    assert codes == [200] * 4 and max(most) == 1
+
+
+def test_the_first_page_does_not_wait_for_a_large_check():
+    client.get("/api/sample")
+    with main.ONE_AT_A_TIME:
+        assert client.get("/api/sample").json()["report"]["candidate"] == "RC4"

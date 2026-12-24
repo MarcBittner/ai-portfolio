@@ -85,7 +85,7 @@ function drawVerdict() {
   const r = report, all = r.tracker.all, green = r.tracker.passed === all;
   const word = { hold: `Hold ${r.candidate}`, track: `${r.candidate} is on track, not signed yet`, sign: `${r.candidate} is ready to sign` }[r.verdict];
   const tracker = `The tracker shows ${r.tracker.passed} of ${all} passed`;
-  const say = r.verdict === "sign" ? `All ${r.counts} results count for ${r.candidate}${r.stepped ? `, ${many(r.stepped, "update")} ${r.stepped === 1 ? "goes" : "go"} through a newer version first` : ""}, and every open issue has a decision.`
+  const say = r.verdict === "sign" ? `${r.excused ? `${r.counts} of ${r.counts + r.excused} results count for ${r.candidate}, ${many(r.excused, "failed test")} ${r.excused === 1 ? "ships as a known issue" : "ship as known issues"}` : `All ${r.counts} results count for ${r.candidate}`}${r.stepped ? `, ${many(r.stepped, "update")} ${r.stepped === 1 ? "goes" : "go"} through a newer version first` : ""}, and every open issue has a decision.`
     : r.verdict === "track" ? `${r.counts} of ${all} results count. The other ${r.open} fit before the go/no-go, and the last one ends ${r.end}.`
     : r.open ? `${tracker}. Only ${r.counts} of them count for ${r.candidate}.`.replace("Only 0 of them count", "None of them counts") : `${r.counts} of ${all} results count for ${r.candidate}.`;
   const part = (word, on) => { const c = r.changed.filter((x) => x.in === on).map((x) => `${x.id} (${x.title})`); return c.length ? `${word} ${c.join(" and ")}` : ""; };
@@ -94,7 +94,7 @@ function drawVerdict() {
     el("button", { type: "button", className: r.verdict === "sign" ? "main" : "", onclick: post }, "Write the status post")];
   $("verdict").className = `verdict ${r.verdict}`;
   fill("verdict", el("p", { className: "call" }, word), el("p", { className: "say" }, say),
-    el("p", { className: "note" }, [`Release ${r.release}, now ${r.now}, go/no-go ${r.go}.`, diff, last && `Last change: ${last}.`].filter(Boolean).join(" ")),
+    el("p", { className: "note" }, [`Release ${r.release}, now ${r.now}, go/no-go ${r.go}.`, diff, last && `Last change: ${last}.`, r.invented && !last.includes("invented") && "The app filled in invented results."].filter(Boolean).join(" ")),
     r.problems.length ? el("ul", { className: "problems" }, ...r.problems.map((p) => el("li", {}, el("h3", {}, p.title), el("p", {}, p.why),
       el("div", { className: "line" }, ...p.fixes.map((f, i) => el("button", { type: "button", className: i ? "" : "main", onclick: () => change(f.id) }, f.label)))))) : null,
     el("div", { className: "line next" }, ...buttons.filter(Boolean)));
@@ -163,7 +163,7 @@ function drawChart() {
   units.forEach((u, i) => {
     const y = top + i * rowH;
     root.append(svg("rect", { x: label, y: y + (small ? 18 : 3), width: wide, height: 26, class: "row" }));
-    root.append(svg("text", { x: 0, y: y + (small ? 14 : 21), class: "strong" }, u));
+    root.append(svg("text", { x: 0, y: y + (small ? 14 : 21), class: "strong" }, small || u.length <= 17 ? u : `${u.slice(0, 9).trimEnd()}…${u.slice(-7)}`));
   });
   for (const x of parts) {
     if (x.shut) { root.append(svg("rect", { x: x.x, y: top, width: x.px, height: bottom - top, class: "night" })); continue; }

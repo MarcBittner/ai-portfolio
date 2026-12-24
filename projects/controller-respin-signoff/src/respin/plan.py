@@ -29,10 +29,6 @@ def listed(names):
     return names[0] if len(names) == 1 else ", ".join(names[:-1]) + " and " + names[-1] if names else ""
 
 
-def version(v):
-    return tuple(int(x) for x in re.findall(r"\d+", v))
-
-
 def config_name(rel, k):
     return f"{rel.configs[k]['controller']} with {rel.configs[k]['vehicle']}"
 
@@ -154,27 +150,37 @@ def _late(state, opts):
             "fixes": [{"id": o["fix"], "label": o["label"]} for o in ways]}
 
 
+def _excused(rel):
+    """Tests that may fail, because a known issue explains it. An issue whose fix is in the candidate explains nothing."""
+    now = rel.builds[rel.candidate]
+    return {(i["case"], i["config"]) for i in rel.issues if i["known"] and i["fixed_by"] not in now and not not_known(rel, i)}
+
+
 def _failed(state):
     rel, out = state.rel, []
     trials = {}
     for ch in rel.changes:
         if ch in rel.builds[rel.candidate] and not _change_block(rel, ch):
             trials[ch] = Judge(_rebuilt(rel, [x for x in rel.changes if x in rel.builds[rel.candidate] and x != ch]))
-    excused = {(i["case"], i["config"]) for i in rel.issues if i["known"] and not not_known(rel, i)}
+    excused = _excused(rel)
+    now = rel.builds[rel.candidate]
+    broken = {(i["case"], i["config"]): i for i in rel.issues if i["fixed_by"] in now}
     for c in state.cells:
         if c.state != "failed" or (c.case, c.config) in excused:
             continue
         case, controller, fixes = rel.cases[c.case], rel.configs[c.config]["controller"], []
         if case.from_version:
             good = [rel.cases[x.case].from_version for x in state.cells if x.config == c.config and x.state == "counts" and rel.cases[x.case].from_version]
-            newer = sorted((v for v in good if version(v) > version(case.from_version)), key=version)
+            newer = sorted((v for v in good if not f.not_a_step(rel.configs, rel.cases, controller, case.from_version, v)), key=f.version)
             if newer:
                 fixes.append({"id": f"step:{controller}:{case.from_version}:{newer[0]}",
                               "label": f"Send {controller} on {case.from_version} through {newer[0]} first"})
         fixes += [{"id": f"out:{ch}", "label": _left_out_label(rel, ch)} for ch, trial in trials.items() if trial.cell(case, c.config).state == "counts"]
         if len({rel.configs[k]["controller"] for k in state.ships}) > 1:
             fixes.append({"id": f"hold:{controller}", "label": f"Hold {controller} back"})
-        if case.area == "update":
+        if i := broken.get((c.case, c.config)):
+            rule = f"{i['fixed_by']}, the fix for {i['key']}, is in {rel.candidate}, so the fix did not work or something else is wrong."
+        elif case.area == "update":
             rule = "This can never be a known issue: a unit that fails its update may not start again."
         elif case.safety:
             rule = "This can never be a known issue: it touches flight safety."
@@ -220,6 +226,10 @@ def _work_out(rel):
                          "why": f"{rel.changes[ch]['title']} touches {listed(rel.changes[ch]['touches'])}, and no test on a shipping config covers that. "
                                 "Add a test in cases.yaml, or leave the change out.",
                          "fixes": [] if _change_block(rel, ch) else [{"id": f"out:{ch}", "label": _left_out_label(rel, ch)}]})
+    for k in state.ships:
+        if not any(k in c.on for c in rel.cases.values()):
+            problems.append({"id": f"empty:{k}", "title": f"No test runs on {config_name(rel, k)}",
+                             "why": "It would ship untested. Add it to runs_on of a test in cases.yaml, or take the config out of release.yaml.", "fixes": []})
     if not state.ships:
         problems.append({"id": "nothing", "title": "Every controller is held back", "why": "There is nothing left to ship.", "fixes": []})
     if state.left:
@@ -241,6 +251,11 @@ def _automate(state):
     return f"Automate next: {case.title}. It takes {hours(minutes)} by hand on {again}, more than any other test on the ground."
 
 
+def _known_failures(state):
+    ok = _excused(state.rel)
+    return sum(c.state == "failed" and (c.case, c.config) in ok for c in state.cells)
+
+
 def report(files):
     return _report(f.load(files))
 
@@ -256,6 +271,7 @@ def _report(rel):
         "previous": before, "changed": [{"id": c, "title": rel.changes[c]["title"], "in": c in now} for c in rel.changes if before and (c in now) != (c in rel.builds[before])],
         "tracker": {"passed": sum(c.tracker == "passed" for c in state.cells), "all": len(state.cells)},
         "counts": n["counts"], "stepped": n["stepped"], "open": len(state.open), "failed": n["failed"], "hours": hours(state.hands_on),
+        "excused": _known_failures(state), "invented": rel.invented,
         "end": when(state.end) if state.end else "", "problems": problems, "options": opts,
         "configs": [{"id": k, **c, "held": k not in state.ships} for k, c in rel.configs.items()],
         "cases": [{"id": c.id, "title": c.title, "area": c.area, "minutes": c.minutes, "safety": c.safety, "automated": c.automated} for c in rel.cases.values()],
@@ -275,11 +291,6 @@ def _set_build(files, rel, changes):
     return {**files, "release": f.set_key(text, "candidate_ready", f"{ready:%Y-%m-%d %H:%M}")}
 
 
-def _flow(items):
-    # Quoted, so that a name with a colon or a version such as 26.2 stays text.
-    return "[" + ", ".join('"' + i.replace("\\", "\\\\").replace('"', '\\"') + '"' for i in items) + "]"
-
-
 def change(files, fix):
     rel = f.load(files)
     offered = {x["id"]: x["label"] for x in _choices(rel)}
@@ -295,9 +306,9 @@ def change(files, fix):
     elif kind == "in":
         out = _set_build(files, rel, [c for c in rel.changes if c in now or c == rest])
     elif kind == "borrow":
-        out["release"] = f.set_key(files["release"], "borrowed", _flow([*rel.borrowed, rest]))
+        out["release"] = f.set_key(files["release"], "borrowed", f.flow([*rel.borrowed, rest]))
     elif kind == "hold":
-        out["release"] = f.set_key(files["release"], "held_back", _flow([*rel.held_back, rest]))
+        out["release"] = f.set_key(files["release"], "held_back", f.flow([*rel.held_back, rest]))
     elif kind == "day":
         out["release"] = f.set_key(files["release"], "go_no_go", f"{rel.go + timedelta(days=1):%Y-%m-%d %H:%M}")
     elif kind == "known":
@@ -305,7 +316,7 @@ def change(files, fix):
     elif kind == "step":
         controller, old, via = rest.rsplit(":", 2)
         steps = [f"{a} {b} through {c}" for a, b, c in rel.stepped]
-        out["release"] = f.set_key(files["release"], "stepped_updates", _flow([*steps, f"{controller} {old} through {via}"]))
+        out["release"] = f.set_key(files["release"], "stepped_updates", f.flow([*steps, f"{controller} {old} through {via}"]))
     return {"files": out, "applied": offered[fix], "report": report(out)}
 
 
@@ -334,11 +345,12 @@ def play(files):
         raise f.FileError("Sample results can only be filled in when a plan fits and tests are open.")
     updates = [j for j in state.jobs if rel.cases[j.case].from_version]
     place = list(rel.configs)
-    bad = min(updates, key=lambda j: (version(rel.cases[j.case].from_version), -place.index(j.config)), default=None)
+    bad = min(updates, key=lambda j: (f.version(rel.cases[j.case].from_version), -place.index(j.config)), default=None)
     rows = [(j.case, j.config, rel.candidate, "failed" if j is bad else "passed") for j in sorted(state.jobs, key=lambda j: j.end)]
     out = {**files, "results": f.add_results(files["results"], rows)}
     end = min(max(state.end, rel.ready), rel.go - timedelta(minutes=1))
     out["release"] = f.set_key(out["release"], "now", f"{end:%Y-%m-%d %H:%M}")
+    out["release"] = f.set_key(out["release"], "invented_results", f.flow([rel.candidate])[1:-1])
     return {"files": out, "applied": f"{count(len(rows), 'invented result')} filled in", "report": report(out)}
 
 
@@ -348,6 +360,8 @@ def post(files):
     now, n = rel.builds[rel.candidate], Counter(c.state for c in state.cells)
     call = "HOLD" if problems else "ON TRACK, not signed yet" if state.open else "READY TO SIGN"
     lines = [f"{rel.name} {rel.candidate}, controllers and app: {call}", f"Status at {when(rel.now)}. Go/no-go: {when(rel.go)}.", ""]
+    if rel.invented:
+        lines.insert(0, "SAMPLE. The app filled in invented results. Do not send this as a real status.")
     ships = dict.fromkeys(f"{rel.configs[k]['controller']}" for k in state.ships)
     lines.append(f"Ships to: {listed(ships) or 'nobody'}.")
     for c in rel.held_back:
@@ -357,6 +371,8 @@ def post(files):
     here = sum(c.state == "counts" and c.build == rel.candidate for c in state.cells)
     lines += ["", (f"Tests: {n['counts']} of {len(state.cells) - n['stepped']} results count for {rel.candidate}. {here} were run on it, "
                   f"{n['counts'] - here} carry over because nothing they use has changed.")]
+    if excused := _known_failures(state):
+        lines.append(f"{count(excused, 'failed test')} {'ships as a known issue' if excused == 1 else 'ship as known issues'}.")
     if state.open:
         lines.append(f"Still to run: {count(len(state.open), 'test')}, {hours(state.hands_on)} by hand."
                      + (f" {len(state.left)} of them do not fit in the time left." if state.left else f" The last one ends {when(state.end)}."))

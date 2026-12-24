@@ -1,4 +1,6 @@
+from functools import cache
 from pathlib import Path
+from threading import Lock
 
 from fastapi import FastAPI, Request
 from fastapi.exceptions import RequestValidationError
@@ -12,6 +14,8 @@ from .files import NAMES, FileError
 
 HERE = Path(__file__).parent
 MAX_BODY = 1_500_000
+# The largest release needs about 100 MB for a few seconds, so two at once would not fit in the container.
+ONE_AT_A_TIME = Lock()
 
 app = FastAPI(title="Controller respin sign-off", redoc_url=None)
 
@@ -86,6 +90,7 @@ def health():
 
 
 @app.get("/api/sample")
+@cache
 def sample():
     files = {k: (HERE / "sample" / n).read_text() for k, n in NAMES.items()}
     return {"files": files, "report": plan.report(files)}
@@ -94,27 +99,32 @@ def sample():
 @app.post("/api/check")
 def check(body: Files):
     files = body.files()
-    return {"files": files, "report": plan.report(files)}
+    with ONE_AT_A_TIME:
+        return {"files": files, "report": plan.report(files)}
 
 
 @app.post("/api/change")
 def change(body: Change):
-    return plan.change(body.files(), body.fix)
+    with ONE_AT_A_TIME:
+        return plan.change(body.files(), body.fix)
 
 
 @app.post("/api/record")
 def record(body: Result):
-    return plan.record(body.files(), body.case, body.config, body.status)
+    with ONE_AT_A_TIME:
+        return plan.record(body.files(), body.case, body.config, body.status)
 
 
 @app.post("/api/play")
 def play(body: Files):
-    return plan.play(body.files())
+    with ONE_AT_A_TIME:
+        return plan.play(body.files())
 
 
 @app.post("/api/post")
 def post(body: Files):
-    return plan.post(body.files())
+    with ONE_AT_A_TIME:
+        return plan.post(body.files())
 
 
 @app.get("/", include_in_schema=False)

@@ -19,6 +19,28 @@ class FileError(ValueError):
     pass
 
 
+class Loader(yaml.SafeLoader):
+    """Numbers remember how they were written, so that version 26.10 does not turn into 26.1."""
+
+
+def _written(kind, construct):
+    typed = type("Written", (kind,), {"__str__": lambda self: self.text})
+
+    def read(loader, node):
+        n = typed(construct(loader, node))
+        n.text = node.value
+        return n
+    return read
+
+
+Loader.add_constructor("tag:yaml.org,2002:int", _written(int, yaml.SafeLoader.construct_yaml_int))
+Loader.add_constructor("tag:yaml.org,2002:float", _written(float, yaml.SafeLoader.construct_yaml_float))
+
+
+def version(v):
+    return tuple(int(x) for x in re.findall(r"\d+", v))
+
+
 @dataclass(frozen=True)
 class Case:
     id: str
@@ -56,6 +78,7 @@ class Release:
     cases: dict
     results: tuple
     issues: tuple
+    invented: bool
     ways: dict = field(default_factory=dict)      # what each test reaches, worked out once
 
     @property
@@ -119,7 +142,7 @@ def read_yaml(text, name):
             raise FileError(f"{name} uses a YAML alias (*name). Write the value out.")
         node = yaml.compose(text, Loader=yaml.SafeLoader)
         _no_doubles(node, name)
-        data = yaml.safe_load(text)
+        data = Loader("").construct_document(node) if node else None
     except (yaml.YAMLError, RecursionError, ValueError) as e:
         if isinstance(e, FileError):
             raise
@@ -296,18 +319,33 @@ def load(files):
         name=str(raw["release"])[:30], now=now, go=go, work=_hours(raw["work_hours"], "work_hours"), fly=fly, build_minutes=build_minutes,
         crash_limit=_number(raw.get("crash_limit", 5), "crash_limit", 0, 1000, whole=False), builds=builds, changes=changes, modules=modules,
         configs=configs, people=people, units=units, can_borrow=borrow, borrowed=_names(raw.get("borrowed"), "borrowed", borrow, "unit under can_borrow"),
-        held_back=_names(raw.get("held_back"), "held_back", controllers, "controller"), stepped=_stepped(raw.get("stepped_updates"), controllers, cases),
+        held_back=_names(raw.get("held_back"), "held_back", controllers, "controller"), stepped=_stepped(raw.get("stepped_updates"), configs, cases),
+        invented=bool(raw.get("invented_results")),
         ready=max(ready, now), cases=cases, results=_results(files["results"], cases, configs, builds), issues=_issues(files["issues"], cases, configs, changes))
 
 
-def _stepped(value, controllers, cases):
+def not_a_step(configs, cases, controller, old, via):
+    """Why this controller cannot go from the old version through the other one. Empty when it can."""
+    if version(via) <= version(old):
+        return f"{via} is not newer than {old}"
+    on = {v: {k for c in cases.values() if c.from_version == v for k in c.on if configs[k]["controller"] == controller} for v in (old, via)}
+    gap = [k for k in configs if k in on[old] - on[via]]
+    if gap or not on[via]:
+        return f"no update test from {via} runs on {gap[0] if gap else controller}"
+    return ""
+
+
+def _stepped(value, configs, cases):
     """Each entry reads 'C2 26.2 through 26.4'."""
+    controllers = {c["controller"] for c in configs.values()}
     versions = {c.from_version for c in cases.values() if c.from_version}
     out = []
     for v in value or []:
         m = re.fullmatch(r"(.+) (\S+) through (\S+)", str(v))
         if not m or m[1] not in controllers or m[2] not in versions or m[3] not in versions or m[2] == m[3]:
             raise FileError(f"stepped_updates: {str(v)[:60]!r} must read like 'C2 26.2 through 26.4', with versions the update tests start from.")
+        if no := not_a_step(configs, cases, m[1], m[2], m[3]):
+            raise FileError(f"stepped_updates: {str(v)[:60]!r} is not possible, because {no}.")
         out.append((m[1], m[2], m[3]))
     return tuple(out)
 
@@ -328,6 +366,16 @@ def set_key(text, key, value):
     return "\n".join([*lines, line]) + "\n"
 
 
+def _item(name):
+    """A change name as YAML reads it back. Quoted unless it is plainly a word such as ch-231."""
+    return name if re.fullmatch(r"[A-Za-z]+-[\w-]+", name) else flow([name])[1:-1]
+
+
+def flow(items):
+    # Quoted, so that a name with a colon or a version such as 26.2 stays text.
+    return "[" + ", ".join('"' + i.replace("\\", "\\\\").replace('"', '\\"') + '"' for i in items) + "]"
+
+
 def add_build(text, name, changes):
     lines = text.split("\n")
     at = next((i for i, x in enumerate(lines) if re.fullmatch(r"builds:\s*(#.*)?", x)), None)
@@ -335,7 +383,7 @@ def add_build(text, name, changes):
         raise FileError("Write the builds in release.yaml one per line, so this page can add the next one.")
     first = next((x for x in lines[at + 1:] if x.strip() and not x.lstrip().startswith("#")), "  ")
     pad = first[:len(first) - len(first.lstrip())] or "  "
-    return "\n".join([*lines[:at + 1], f"{pad}{name}: [{', '.join(changes)}]", *lines[at + 1:]])
+    return "\n".join([*lines[:at + 1], f"{pad}{name}: [{', '.join(_item(c) for c in changes)}]", *lines[at + 1:]])
 
 
 def add_results(text, rows):

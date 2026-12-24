@@ -37,7 +37,7 @@ The drones, people, builds and test results are invented.
 - **A pass belongs to a build.** It moves to the next candidate only if no change between the two touches anything the test uses, directly or through another module.
 - **Taking a change out is a change too.** Results that were run with it stop counting. Older results from before it can count again.
 - **Update checks never carry over.** Updates, locked packs, factory checkout and the sanity run test the build itself, so every candidate needs them again.
-- **Some faults cannot be known issues.** The app refuses one that touches flight safety, breaks an update, has no workaround or crashes too often. For the same reason it will not leave out a safety fix to save time.
+- **Some faults cannot be known issues.** The app refuses one that touches flight safety, breaks an update, has no workaround or crashes too often. A known issue also excuses no failure once its fix is in the candidate. For the same reason it will not leave out a safety fix to save time.
 - **People are not always the limit.** Each option is planned in full, so the page can show that another person does not help when one controller is the bottleneck.
 
 ![RC5: the test plan by controller, and what each single step would change](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/controller-respin-signoff/docs/detail.png)
@@ -77,11 +77,11 @@ uvicorn respin.main:app --port 8080
 
 ## Technical details
 
-- **Your own release:** edit, paste or open the four files under **Use your own release**. Results and issues are CSV, so an export from a test or bug tool needs its columns renamed.
+- **Your own release:** edit, paste or open the four files under **Use your own release**. Results and issues are CSV, so an export from a test or bug tool needs its columns renamed. A later line in `results.csv` is the newer result.
 - **Privacy:** the server keeps no files. Your text stays in the browser tab and is sent with each check.
 - **The map decides:** the answer is only as good as the list of modules each test covers. A change that no test can notice is shown as a problem.
 - **Planning:** a test by hand needs one person and one controller. A flight also needs a pilot, a vehicle and flying hours. Automated tests run at night. The planner tries four orders and keeps the best, so a better plan may exist.
-- **Stepped updates:** the app assumes that the older step, such as 26.2 to 26.4, was proven when that version shipped.
-- **Limits:** 80 tests, 12 configs, 60 changes, 10 days, 200,000 characters per file.
+- **Stepped updates:** the app assumes that the older step, such as 26.2 to 26.4, was proven when that version shipped. The second step needs its own update test on the same controller.
+- **Limits:** 80 tests, 12 configs, 60 changes, 10 days, 200,000 characters per file. Large releases are checked one after another.
 - **Tests:** the carry-over rule and the planner are checked against small cases worked out by hand.
 - **Not included:** a connection to a test tracker, a bug tracker or devices, weather, travel time and sign-in.
