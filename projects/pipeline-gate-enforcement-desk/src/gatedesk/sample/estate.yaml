@@ -1,0 +1,62 @@
+# What the pipeline files cannot say. Change it to fit your own teams.
+
+team:
+  - who: Platform engineer
+    knows: [github, azure]
+    hours: 6
+  - who: Build engineer
+    knows: [jenkins, gitlab]
+    hours: 1       # on call this week
+  - who: Release engineer
+    knows: [github, gitlab]
+    hours: 3
+
+# Hours to get one change reviewed, merged and tried out
+hours:
+  edit: 1        # the tool writes the change
+  setting: 0.5   # a setting outside the file, such as a required reviewer
+  by_hand: 3     # somebody has to think
+  missing: 6     # the gate has to be built
+
+pipelines:
+  claims-api:
+    team: Claims
+    releases_a_week: 14
+    protected: [production]        # environments with a required approver
+    path: .github/workflows/release.yml
+  member-portal:
+    team: Member digital
+    releases_a_week: 11
+    path: .github/workflows/deploy.yml
+  eligibility-feed:
+    team: Enrollment
+    releases_a_week: 6
+    protected: [aks-production]
+    path: azure-pipelines.yml
+  provider-directory:
+    team: Provider network
+    releases_a_week: 4
+    path: azure-pipelines.yml
+  payment-runs:
+    team: Finance
+    releases_a_week: 3
+    path: Jenkinsfile
+  document-intake:
+    team: Claims
+    releases_a_week: 5
+    path: Jenkinsfile
+  quote-engine:
+    team: Sales
+    releases_a_week: 9
+    path: .gitlab-ci.yml
+  notification-hub:
+    team: Member digital
+    releases_a_week: 7
+    path: .gitlab-ci.yml
+
+# Scripts of your own that act as a gate and exit with an error
+commands:
+  tests: []
+  code: []
+  vulnerability: []
+  approval: []

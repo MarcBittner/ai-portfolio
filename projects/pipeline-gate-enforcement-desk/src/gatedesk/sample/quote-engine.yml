@@ -1,0 +1,41 @@
+# quote-engine/.gitlab-ci.yml
+stages: [build, test, approve, deploy]
+
+include:
+  - template: Jobs/SAST.gitlab-ci.yml
+
+variables:
+  IMAGE: registry.example.net/quote-engine:$CI_COMMIT_SHA
+
+build:
+  stage: build
+  script:
+    - docker build -t "$IMAGE" .
+    - docker push "$IMAGE"
+
+unit-tests:
+  stage: test
+  script:
+    - pip install -r requirements.txt
+    - pytest -q
+
+image-scan:
+  stage: test
+  script:
+    - trivy image --exit-code 1 --severity CRITICAL "$IMAGE" | tee trivy.txt
+  artifacts:
+    when: always
+    paths: [trivy.txt]
+
+approve-release:
+  stage: approve
+  script: echo "approved by $GITLAB_USER_LOGIN"
+  when: manual
+  only: [main]
+
+deploy-production:
+  stage: deploy
+  script:
+    - helm upgrade --install quote-engine ./chart --set image="$IMAGE"
+  environment: production
+  only: [main]
