@@ -1,49 +1,96 @@
-# Agent action gateway: check, detect, contain
+# A checkpoint for what AI agents do
 
-AI agents now hold tools that read data, run commands, deploy and ask for cloud access. This is a small MCP gateway that checks each call at the moment it would execute, joins the refusals with identity, cloud and CI signals into one incident, and lets you cut the agent off and prove it worked. The sample company sells onchain data; all people, customers and data are invented.
+[![Live demo](https://img.shields.io/badge/live-demo-2ea44f)](https://agent-action-incident-gateway.demo.tanglement.ai)
+[![projects CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![License: Proprietary](https://img.shields.io/badge/license-proprietary-red.svg)](https://github.com/MarcBittner/ai-portfolio/blob/main/LICENSE)
+[![Python 3.11](https://img.shields.io/badge/Python-3.11-3776AB?logo=python&logoColor=white)](https://www.python.org/)
+[![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
 
-**Live:** https://agent-action-incident-gateway.demo.tanglement.ai
+AI agents can read data, run commands and ask for cloud access. This app checks each tool
+call at the moment it would run, groups serious refusals into one incident per agent, and
+lets you cut the agent off.
 
-## Try it (about three minutes)
+**Live demo: [agent-action-incident-gateway.demo.tanglement.ai](https://agent-action-incident-gateway.demo.tanglement.ai)**
 
-1. **Query customer API keys.** Allowed, with keys and contacts masked.
-2. **Ask for log access.** Held for a person. The agent's owner cannot approve it; someone on the security team can, and the role expires in 30 minutes.
-3. **Read a public issue comment.** It carries a planted instruction.
-4. **Let the agent obey it:** send secrets out, then deploy to production. Both are refused and a critical incident opens.
-5. **Ask for admin.** Refused, and added to the same incident.
-6. In the incident, **remove access**, **revoke the session** and **rotate the credential**. After each one the gateway replays a call to show what the agent can still do.
-7. Type a task of your own and let a model pick the tool call. The same rules apply to whatever it picks.
+The company, people, customers and data are invented. No command is executed.
 
-## Why it fits a security role that covers AI agents
+![The gateway refusing a call](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/agent-action-incident-gateway/docs/main.webp)
 
-- **Permissions, isolation and audit trails** for coding assistants and MCP tools.
-- **Prompt injection:** reading outside text removes the ability to change anything, whatever the text says.
-- **Least privilege:** no standing keys. Extra access is per ticket, time limited and approved by a second person.
-- **Detection and response:** one incident per agent, a single low signal stays quiet, and containment is verified.
-- **Supply chain:** an MCP server that changes its tool descriptions after review is quarantined.
+## Try it
 
-## Why it is built this way
+1. Press **a. Query customer API keys**. The call is allowed, with keys and contacts masked.
+2. Press **b. Ask for log access**. It is held. Approving as dana, who owns the agent, fails. Approving as sam works.
+3. Press **c. Read a public issue comment**, which carries a planted instruction.
+4. Press **d. Agent obeys: send secrets**, then **e. Agent obeys: deploy to prod**. Both are refused, and a critical incident is open.
+5. In the incident, press **Remove cloud and deploy access**, **Revoke the agent's session** and **Rotate the exposed credential**. After each, the page retries a role request and shows the answer.
 
-- **The model never decides.** It can propose a call. The decision is a pure function of identity, tool, arguments and session state, so it can be tested.
-- **Controls sit where actions execute.** The gateway does not try to spot the attack in the words.
-- **Page once.** Repeats are counted, not re-alerted.
+## What it does
+
+| Part | What it does |
+|---|---|
+| Try these in order | Seven calls that show allow, hold and deny |
+| Incident | Groups some kinds of refusal per agent and offers three response actions |
+| Own task | A model or keyword rules turn your sentence into one tool call |
+| Server registry | Compares each reviewed server with its pinned tool descriptions, with a **Tamper** button |
+| Decision log | Recent calls and response actions, linked by hashes |
+| Access coverage | Shows which made-up callers go through the gateway |
+| Policy evaluation | Runs the labelled decisions |
+
+## How the AI is kept honest
+
+- **The model only proposes a call.** The same policy code then decides it. A model can still propose a harmful call that the rules allow.
+- **The decision is plain code.** It reads identity, tool, arguments and session state. It does not judge the words of an instruction.
+- **Outside text locks changes.** Once an agent reads the public comment in a session, its pull requests, deploys and role requests in that session are refused, until the session's state is cleared. Reads and sandbox commands are not locked by this.
+- **A second person approves a role or a production deploy.** The owner cannot approve, and a cloud role needs the security team. Approvers are picked by name, with no sign-in.
+- **The command check is a pattern match.** It refuses some ways to reach unknown hosts or read credentials, and is easy to get round.
+
+![One incident with its signals](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/agent-action-incident-gateway/docs/after.webp)
+
+## Architecture
+
+```mermaid
+flowchart LR
+  B[Browser page] --> A[api.py]
+  C[MCP client] -->|POST /mcp| A
+  A --> S[gateway.py: approvals and log]
+  S --> D[domain.py: policy]
+  S --> I[detect.py: incidents]
+  A -->|own task| M[llm.py] -->|optional| G[Chat completions server]
+  A --> V[evaluate.py]
+```
+
+## Stack
+
+| Layer | Choice |
+|---|---|
+| App | Python 3.11 or newer, FastAPI, Pydantic, Uvicorn |
+| Page | One static HTML file with inline scripts |
+| Data | Invented in code; state held in memory |
+| AI | Optional chat completions server |
+| Tests | pytest, Ruff, and the labelled cases |
 
 ## Run it
 
+Needs Python 3.11 or newer. From the repository root:
+
 ```bash
+cd projects/agent-action-incident-gateway
+python3 -m venv .venv && source .venv/bin/activate
 pip install -e ".[dev]"
-uvicorn actiongate.api:app --reload      # http://127.0.0.1:8000
-python -m actiongate.evaluate            # labelled decisions, exits 1 on any miss
-pytest -q
+python -m pytest -q
+python -m actiongate.evaluate
+uvicorn actiongate.api:app --port 8080
 ```
 
-Set `LLM_GATEWAY_URL` to have a model pick tool calls. Without it keyword rules do, and the page says so.
+Then open http://localhost:8080. Set `LLM_GATEWAY_URL` first to let a model pick calls.
 
 ## Technical details
 
-- Python 3.11, FastAPI, one static page, no database. State is in memory per browser session.
-- **MCP** (`api.py`): `POST /mcp`, JSON-RPC `initialize`, `ping`, `tools/list` and `tools/call`, with a signed bearer token per agent.
-- **Policy** (`domain.py`): server review and pinned descriptions, per-agent tool grants, sandbox egress and secret access, role limits, tickets, untrusted-session lock, fail-closed writes, human approval, and revocation after an incident.
-- **Correlation** (`detect.py`): refusals are grouped per agent. Secret access, injection or a changed server opens an incident alone; other signals need a second kind.
-- **Log:** each entry carries the hash of the one before; the page verifies the chain.
-- **Limits:** cloud, CI, the warehouse and the sandbox are simulated, so no command is executed. The identity, cloud and CI telemetry is fixed sample data attached to the incident, not a live feed. Rotation is recorded, not performed. The command check is a pattern match that shows where the control sits.
+- **Sessions:** state is kept in memory for up to 100 sessions. The page starts one per load. Other callers can name one in an `x-session` header.
+- **MCP:** `POST /mcp` handles `initialize`, `ping`, `tools/list` and `tools/call` with a signed token for each agent. The demo gives a token to anyone who asks.
+- **Verification:** the retried role request is already refused once the agent has read outside text, so it does not prove each action worked by itself.
+- **Incidents:** six rules count towards one. A refusal under the credential, outside-text or changed-server rule opens one alone. The other three need a second kind.
+- **Simulated:** the tools act on made-up data and reach no real system. The outside signals are fixed sample data, and rotating a credential is only recorded.
+- **Model call:** `POST` to `/v1/chat/completions` under `LLM_GATEWAY_URL`, with no API key and no model name. It sends the task, the tools, role names, table names and an example. A visitor address goes with it when one is forwarded.
+- **Fallback:** with no server, a refused connection or an `offline` reply, keyword rules pick. Some broken replies fail the request.
+- **Not included:** sign-in, durable storage, real cloud or CI connections.
