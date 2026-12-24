@@ -1,39 +1,86 @@
-# class-spot-booking-service
+# Class Spot Booking Service
 
-[![CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![Live demo](https://img.shields.io/badge/live-demo-2ea44f)](https://class-spot-booking-demo.tanglement.dev)
+[![projects CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![License: Proprietary](https://img.shields.io/badge/license-proprietary-red.svg)](https://github.com/MarcBittner/ai-portfolio/blob/main/LICENSE)
+[![Kotlin 1.9](https://img.shields.io/badge/Kotlin-1.9-7F52FF?logo=kotlin&logoColor=white)](https://kotlinlang.org/)
+[![JVM 21](https://img.shields.io/badge/JVM-21-E76F00)](https://openjdk.org/)
+[![Spring Boot 3.3](https://img.shields.io/badge/Spring_Boot-3.3-6DB33F?logo=springboot&logoColor=white)](https://spring.io/projects/spring-boot)
+[![H2](https://img.shields.io/badge/H2-in_memory_SQL-1021FF)](https://www.h2database.com/)
 
-Live: https://class-spot-booking-demo.tanglement.dev
+Selling spots in fitness classes goes wrong at busy moments: seven people want the last spot,
+a phone sends the same request twice, or the studio's own system stops answering. This booking
+service handles each of those, and one page lets you cause them yourself.
 
-![classes, waitlists and service health](docs/screenshot.png)
+**Live demo: [class-spot-booking-demo.tanglement.dev](https://class-spot-booking-demo.tanglement.dev)**
 
-A service that sells spots in fitness classes has to get small things right at busy moments: two people want the last spot, a phone retries a request, a class is cancelled late, or the studio's own system stops answering. This demo is a booking backend that handles each of these, on one page you can try. All members, studios and classes are invented.
+All members, studios and classes are invented.
+
+![Seven requests for one spot: one booked, six on the waitlist](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/class-spot-booking-service/docs/main.webp)
 
 ## Try it
 
-The first load after a quiet period can take a minute.
-
-1. Press **Reset sample data**. Reformer Pilates is full and Cho is waiting.
-2. Press **Cancel** next to Ava. Ava gets 8 credits back and Cho is booked from the waitlist.
+1. Press **Reset sample data**. Reformer Pilates is full, with one member waiting.
+2. Press the first **Cancel** on that class. The member gets 8 credits back, and the waiting member is booked in their place.
 3. Press **Retry a booking 3 times**. Three identical requests make one booking and one charge.
-4. Press **Rush for the last spot**. Seven members ask for one yoga spot at once: one is booked and six wait.
-5. Press **Take studio system down**, then **Cancel** next to Dev on Spin 45. It is a late cancel, so no credits come back. After a few seconds a red warning says the studio sync is behind. Press **Bring studio system back**: the warning clears and the studio receives the update.
+4. Press **Rush for the last spot**. Seven members ask for one yoga spot at the same moment. One is booked and six join the waitlist.
+5. Press **Take studio system down**, then **Cancel** the booking on Spin 45. It is a late cancel, so no credits come back. A few seconds later a warning says the studio sync is behind. Press **Bring studio system back**: the warning clears and the studio gets the update.
+
+## What it does
+
+| Part | What it does |
+|---|---|
+| Classes | Spots taken, who is booked or waiting, and buttons to book, join the waitlist or cancel |
+| Stress tests | The rush for one spot, and the same request sent three times |
+| Service health | Requests, refusals, errors, the 95th percentile time, and a warning when something is wrong |
+| Studio system sync | Whether the studio's system is up, and the updates it has received |
+| Member credits | What each member has left |
 
 ## Why it is built this way
 
-- Every change to a class first locks that class row, so capacity, the waitlist and credits are decided one request at a time. A database constraint also refuses to oversell.
-- A booking request may carry an `Idempotency-Key`. The key is saved in the same transaction as the booking, so a retry returns the first answer instead of charging again.
-- The update for the studio is written to an outbox table in the same transaction and sent afterwards with retries. A studio outage delays updates but never blocks or loses a booking.
-- A studio update can arrive twice if the service stops between sending and recording it, so a real receiver should ignore repeats.
+- **A class cannot be oversold.** Each change locks the class row first, so requests for one class are decided one at a time. A database rule also refuses more bookings than spots.
+- **A retry does not charge twice.** The request's `Idempotency-Key` is saved in the same transaction as the booking. A repeat gets the first answer back, and a key used for a different request is refused.
+- **Money and spots move together.** Credits, the spot and the waitlist change in one transaction. A waiting member who cannot pay is skipped, and the next one is booked.
+- **An outage delays updates, not bookings.** The update for the studio is stored with the booking and sent afterwards. If the studio is down, it is tried again until it arrives.
+
+![The studio system is down, one update is waiting, and the page warns about it](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/class-spot-booking-service/docs/after.webp)
+
+## Architecture
+
+```mermaid
+flowchart LR
+  B[Browser page] --> A[Spring Boot API]
+  A --> S[Booking service]
+  S -->|one transaction| D[(H2: classes, credits, keys, outbox)]
+  D --> O[Sender, twice a second]
+  O -->|retries until it works| P[Simulated studio system]
+  A --> M[Request times and errors] --> B
+```
+
+## Stack
+
+| Layer | Choice |
+|---|---|
+| Server | Kotlin 1.9 on JVM 21, Spring Boot 3.3 |
+| Data | H2 held in memory, with hand-written SQL through JdbcTemplate |
+| Page | One HTML file with its script inline |
+| Tests | JUnit, against the running service |
+
+## Run it
+
+Needs Java 21 and Gradle 8.10. Run from this folder.
+
+```bash
+gradle test
+gradle bootRun   # http://localhost:8080
+```
 
 ## Technical details
 
-- Kotlin 1.9, Java 21, Spring Boot 3.3. Hand-written SQL through JdbcTemplate on an H2 database in PostgreSQL mode, held in memory.
-- API: `GET /api/state`, `POST /api/bookings` (201 new, 200 replay, errors carry a `code`), `DELETE /api/bookings/{id}`, `GET /health`. Each booking write gets an `X-Request-Id`, a log line and a place in the health numbers.
-- Tests run in CI through the real service: a rush on one spot, the same key sent in parallel, refunds, waitlist promotion, late cancel, error codes and studio outage recovery.
-- Not included: sign-in, payments, a real studio system (it is simulated inside the same process) and durable storage. Data resets on restart, and visitors share it.
-
-Run it:
-
-```sh
-docker build -t class-spot . && docker run --rm -p 8080:8080 class-spot
-```
+- **API:** `POST /api/bookings` answers 201 for a new booking and 200 for a repeat. `DELETE /api/bookings/{id}` cancels. `GET /api/state` and `GET /health` read. Errors carry a stable `code`.
+- **Late cancels:** less than 12 hours before the class, no credits are returned.
+- **Retries to the studio:** the wait grows from 2 to 8 seconds. If the service stopped between sending an update and recording it, that update would be sent again, so a real receiver should ignore repeats.
+- **Tracing:** each booking request gets an `X-Request-Id` and a log line. The health numbers cover the last 200 of them.
+- **Data:** H2 runs in PostgreSQL mode. All visitors share the data, and **Reset sample data** or a restart brings it back. No personal data is asked for.
+- **Tests:** seven requests at once for one spot, one key sent five times in parallel, refunds, the waitlist, late cancels, error codes, and recovery after a studio outage.
+- **Not included:** sign-in, payments, a real studio system, and lasting storage.

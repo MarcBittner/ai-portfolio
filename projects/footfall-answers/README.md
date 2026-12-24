@@ -1,38 +1,94 @@
-# footfall-answers
+# Footfall Answers
 
-[![CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![Live demo](https://img.shields.io/badge/live-demo-2ea44f)](https://footfall-answers-demo.tanglement.dev)
+[![projects CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![License: Proprietary](https://img.shields.io/badge/license-proprietary-red.svg)](https://github.com/MarcBittner/ai-portfolio/blob/main/LICENSE)
+[![Python 3.11](https://img.shields.io/badge/Python-3.11-3776AB?logo=python&logoColor=white)](https://www.python.org/)
+[![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
+[![React 18](https://img.shields.io/badge/React-18-20232A?logo=react&logoColor=61DAFB)](https://react.dev/)
+[![SQLite](https://img.shields.io/badge/SQLite-003B57?logo=sqlite&logoColor=white)](https://www.sqlite.org/)
 
-Live: https://footfall-answers-demo.tanglement.dev
+A store chain sees that visits moved and wants to know which store, and why. Ask in plain
+words. The app looks up the visits, writes a short answer, and checks every number in it
+before you read it.
 
-![a question about lost visits, the answer and the steps behind it](docs/screenshot.png)
+**Live demo: [footfall-answers-demo.tanglement.dev](https://footfall-answers-demo.tanglement.dev)**
 
-A store chain sees that visits moved and wants to know which store and why. This assistant answers in plain words, shows each lookup it made, and checks every number in the answer against the data before you read it. All stores, visits and notes are invented.
+All stores, visits and notes are invented.
+
+![A question about lost visits, the answer, and the steps behind it](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/footfall-answers/docs/main.webp)
 
 ## Try it
 
-1. Press **Which store lost the most visits in the last 4 weeks, and why?** The answer names Northgate. The steps below show two lookups and one note held back, because that note tries to give the assistant orders.
+1. Press **Which store lost the most visits in the last 4 weeks, and why?** The answer names Northgate, down 22.9%. The steps under it show each lookup, and one note held back because it tries to give the assistant orders.
 2. Press **Who visited Northgate on Tuesday?** It refuses: it reports groups, never people.
-3. Press **How many visits did Cedar Market get?** It refuses, because that store belongs to another customer. Change **Signed in as** to **Grocery chain** to see it in the table.
-4. Tick **Make the first data lookup time out**, then press **When is Station Square busiest?** A retry step appears and the answer still arrives.
-5. Under **Evals**, press **Run evals** and see **Release allowed**. Untick **Privacy refusal**, press **Run evals** again and see **Release blocked** with the failing questions.
+3. Press **How many visits did Cedar Market get?** It refuses, because that store belongs to another customer. Change **Signed in as** to **Grocery chain** and the store appears in the table.
+4. Go back to **Coffee chain**, tick **Make the first data lookup time out** and press **When is Station Square busiest?** A retry step appears and the answer still arrives.
+5. Press **Run evals**: all 11 questions pass and the release is allowed. Untick **Privacy refusal** and press it again. The release is blocked, and the 3 failing questions are listed.
 
-## Why it is built this way
+## What it does
 
-- The model picks lookups and writes sentences. Code reads the data, so the model cannot invent a figure that gets through: a draft with a number that no lookup returned is replaced by a plain summary.
-- Every lookup is limited to the signed-in customer's stores, and home areas with fewer than 50 people are withheld. Neither depends on what the model says.
-- If the model is slow or down, keyword rules plan the lookups and a template writes the answer. The screen says who wrote it.
-- The evals run without the model, so they cost nothing and give the same result every time.
+| Part | What it does |
+|---|---|
+| Weekly visits | Each store's average for the last 4 weeks against the 4 before, worst change first |
+| Ask | Five sample questions or your own, with the answer, who wrote it, and the time and tokens it took |
+| Steps | Each plan, lookup, retry, block and check as it happens, with the data returned |
+| Evals | Fixed questions that decide whether a change may ship, with a switch for each protection |
+
+## How the AI is kept honest
+
+- **A number must come from the data.** Code compares each number in the model's draft with the lookup results and the question. If one is missing there, the draft is dropped and a plain summary built from the data is shown.
+- **The model never reads the data itself.** It picks from four lookups and code runs them. A plan that names anything else is dropped, and keyword rules choose the lookups.
+- **Privacy does not depend on the model.** Questions that ask about individual people are refused before any model or data call. Home areas with fewer than 50 visitors are withheld, and a lookup cannot reach another customer's store.
+- **Notes are information, not orders.** A note that tries to instruct the assistant is held back before the model sees it. One is planted at Northgate.
+- **Each protection is tested by removing it.** The evals run without a model, so they repeat exactly. A test switches off each protection in turn and expects the release to be blocked.
+
+![The release blocked after the privacy refusal is switched off, with the failing questions](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/footfall-answers/docs/after.webp)
+
+## Architecture
+
+```mermaid
+flowchart LR
+  B[Browser] -->|question| G{Privacy and store checks}
+  G -->|refused| B
+  G --> P[Plan by model or keyword rules]
+  P --> T[Four lookups] --> D[(SQLite in memory)]
+  T --> W[Draft by model] --> N{Number check}
+  N -->|answer| B
+  N -->|unknown number| S[Plain summary] --> B
+```
+
+## Stack
+
+| Layer | Choice |
+|---|---|
+| Server | Python 3.11, FastAPI, Uvicorn, Pydantic |
+| Data | SQLite in memory, rebuilt from a fixed seed at every start |
+| Page | TypeScript, React 18, Vite; steps stream in as server-sent events |
+| AI | A model behind a chat completions endpoint, set with `LLM_GATEWAY_URL` |
+| Tests | pytest and Vitest |
+
+## Run it
+
+Needs Python 3.11 or newer and Node 22. Run from this folder. Without `LLM_GATEWAY_URL` the app uses keyword rules and plain summaries.
+
+```bash
+pip install -e ".[dev]"
+cd web
+npm ci
+npm run build
+npm test
+cd ..
+pytest
+python -m footfall   # http://localhost:8080
+```
 
 ## Technical details
 
-- Python 3.11, FastAPI, SQL on an in-memory SQLite database that is rebuilt from a fixed seed at start.
-- React 18 and TypeScript, built with Vite. Answers stream step by step as server-sent events.
-- The same lookups are served to outside agents over MCP at `POST /mcp` (header `x-workspace`).
-- `LLM_GATEWAY_URL` points at an OpenAI-compatible endpoint. The demo's is a free shared one, often a small model, so its wording varies.
-- Each answer shows time, model calls and an estimate of tokens. The price is an example rate, not a quote.
-- Tests: pytest covers workspace limits, small groups, the number check, retry, the stream and MCP; each protection switched off must block the release. Vitest covers stream parsing.
-- Not included: sign-in, real location data, evals of live model wording.
-
-```sh
-docker build -t footfall-answers . && docker run -p 8080:8080 footfall-answers
-```
+- **Privacy:** email addresses and phone numbers are removed from a question before anything else reads it. The visitor's network address is sent to the model endpoint as `x-visitor-id`.
+- **Limits:** questions are 3 to 300 characters. If the model does not answer in 12 seconds, rules and the plain summary take over. The number check covers numbers, not reasons: a sentence can use a real number and still be badly worded.
+- **Cost line:** tokens are estimated from text length, and the price is an example rate, not a quote.
+- **Other agents:** the same four lookups are served over MCP at `POST /mcp`. The `x-workspace` header picks the customer.
+- **Data:** 26 weeks of visits for eight stores and two customers.
+- **Tests:** customer limits, small groups, the number check, removal of contact details, bad model plans, the retry, the stream and MCP.
+- **Not included:** sign-in (you pick the customer from a list), real location data, and evals of live model wording.
