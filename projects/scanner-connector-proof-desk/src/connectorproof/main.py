@@ -1,11 +1,14 @@
+import asyncio
 import json
 import os
+import threading
+import time
 from pathlib import Path
 
 from fastapi import FastAPI, Request
 from fastapi.concurrency import run_in_threadpool
 from fastapi.exceptions import RequestValidationError
-from fastapi.responses import FileResponse, JSONResponse, PlainTextResponse
+from fastapi.responses import FileResponse, JSONResponse, PlainTextResponse, RedirectResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
@@ -13,6 +16,12 @@ from . import engine, handover, prove, sample
 from .propose import propose
 
 MAX_BODY = 6_000_000
+# A parsed export needs many times its size. Beyond this many bytes at once, a request waits for its turn.
+ROOM = 8_000_000
+WAIT_SECONDS = 25
+# Small values cost the most memory for each byte, so they are counted before the file is read.
+MAX_VALUES = 300_000
+one_at_a_time = threading.Lock()
 NO_STORE = {"Cache-Control": "private, no-store"}
 
 
@@ -55,6 +64,8 @@ def fault(status: int, message: str) -> JSONResponse:
 
 
 def read(which: str, raw: str):
+    if sum(raw.count(c) for c in ("{", "[", ",", "\n")) > MAX_VALUES:
+        raise engine.BadInput(f"{which} export: it holds too many values. Cut both exports down to the same few targets.")
     try:
         return engine.read_export(raw)
     except engine.BadInput as e:
@@ -63,6 +74,7 @@ def read(which: str, raw: str):
 
 def create_app(dist: Path) -> FastAPI:
     app = FastAPI(docs_url=None, redoc_url=None, openapi_url=None)
+    in_work: list[int] = []
 
     @app.middleware("http")
     async def limit(request: Request, call_next):
@@ -71,7 +83,17 @@ def create_app(dist: Path) -> FastAPI:
             return fault(411, "The request does not say how large it is.")
         if size.isdecimal() and int(size) > MAX_BODY:
             return fault(413, "The two exports together are larger than 6 MB. Cut both down to the same few targets.")
-        response = await call_next(request)
+        load = int(size) if size.isdecimal() else 0
+        give_up = time.monotonic() + WAIT_SECONDS
+        while in_work and load and sum(in_work) + load > ROOM:
+            if time.monotonic() > give_up:
+                return fault(503, "The desk is busy with other large exports. Try again in a minute.")
+            await asyncio.sleep(0.05)
+        in_work.append(load)
+        try:
+            response = await call_next(request)
+        finally:
+            in_work.remove(load)
         if request.url.path.startswith("/api/"):
             response.headers["Cache-Control"] = "private, no-store"
         return response
@@ -97,21 +119,31 @@ def create_app(dist: Path) -> FastAPI:
 
     @app.post("/api/propose")
     async def post_propose(body: One):
-        return await run_in_threadpool(lambda: propose(read("First", body.first)))
+        def work():
+            with one_at_a_time:
+                doc = read("First", body.first)
+            return propose(doc)
+
+        return await run_in_threadpool(work)
 
     @app.post("/api/prove")
     async def post_prove(body: Case):
-        return await run_in_threadpool(lambda: prove.prove(read("First", body.first), read("Second", body.second), body.spec.checked()))
+        def work():
+            with one_at_a_time:
+                return prove.prove(read("First", body.first), read("Second", body.second), body.spec.checked())
+
+        return await run_in_threadpool(work)
 
     @app.post("/api/keys")
     async def post_keys(body: Case):
         def work():
             spec = body.spec.checked()
-            a = engine.records(read("First", body.first), spec)
-            b = engine.records(read("Second", body.second), spec)
-            if max(len(a), len(b)) > prove.MAX_FINDINGS:
-                raise engine.BadInput(f"The desk takes at most {prove.MAX_FINDINGS} findings in each export.")
-            return {"keys": prove.better_keys(a, b, spec)}
+            with one_at_a_time:
+                a = engine.records(read("First", body.first), spec)
+                b = engine.records(read("Second", body.second), spec)
+                if max(len(a), len(b)) > prove.MAX_FINDINGS:
+                    raise engine.BadInput(f"The desk takes at most {prove.MAX_FINDINGS} findings in each export.")
+                return {"keys": prove.better_keys(a, b, spec)}
 
         return await run_in_threadpool(work)
 
@@ -119,7 +151,8 @@ def create_app(dist: Path) -> FastAPI:
     async def post_handover(body: Case):
         def work():
             spec = body.spec.checked()
-            result = prove.prove(read("First", body.first), read("Second", body.second), spec)
+            with one_at_a_time:
+                result = prove.prove(read("First", body.first), read("Second", body.second), spec)
             return None if not result["ok"] else {"spec": json.dumps(spec, indent=1), "notes": handover.notes(spec, result)}
 
         done = await run_in_threadpool(work)
@@ -135,6 +168,11 @@ def create_app(dist: Path) -> FastAPI:
         return FileResponse(dist / "index.html", headers={"Cache-Control": "no-cache"})
 
     app.mount("/assets", StaticFiles(directory=dist / "assets", check_dir=False), name="assets")
+
+    @app.get("/{path:path}")
+    def elsewhere(path: str):
+        return fault(404, "There is nothing at this address.") if path.startswith(("api/", "assets/")) else RedirectResponse("/")
+
     return app
 
 

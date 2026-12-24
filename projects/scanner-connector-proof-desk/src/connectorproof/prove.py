@@ -3,7 +3,7 @@
 import itertools
 from collections import Counter, defaultdict
 
-from .engine import BadInput, OldExport, dig, key_of, plan, records, scanned_targets, secret_in, text, to_finding
+from .engine import BadInput, OldExport, dig, key_of, mask, plan, records, scanned_targets, secret_in, text, to_finding
 
 MAX_FINDINGS = 3000
 TWIN_SHARE = 0.7
@@ -13,12 +13,15 @@ MAX_KEY = 5
 
 def steady_fields(a: list[dict], b: list[dict]) -> list[str]:
     """Fields that can tell findings apart and whose values come back in the next run. Row ids and run times do not."""
-    out = []
+    out, constant = [], []
     for f in sorted({k for r in a + b for k in r}):
         in_a, in_b = {r.get(f, "") for r in a}, {r.get(f, "") for r in b}
         if (in_a & in_b) - {""} and len(in_a | in_b) > 1:
             out.append(f)
-    return out
+        elif in_a == in_b != {""}:
+            constant.append(f)
+    # With one and the same finding on both sides nothing differs, yet it is recognised by what it says.
+    return out or constant
 
 
 def twins(a: list[dict], b: list[dict], spec: dict) -> tuple[dict[int, int], int]:
@@ -90,6 +93,8 @@ def better_keys(a: list[dict], b: list[dict], spec: dict, limit: int = 4) -> lis
     base = [f for f in (spec["fields"].get("rule"), spec["fields"].get("asset")) if f]
     severity = spec["fields"].get("severity")
     pairs, _ = twins(a, b, spec)
+    if not pairs:
+        raise BadInput("No key can be tried, because no finding of the first export was recognised in the second.")
     # A key must not hold the severity: the same flaw can be graded anew.
     extra = [f for f in fields if f not in base and f != severity][:12]
     found = []
@@ -105,9 +110,14 @@ def better_keys(a: list[dict], b: list[dict], spec: dict, limit: int = 4) -> lis
     return found[:limit]
 
 
-def where(record: dict, spec: dict) -> str:
-    rule, asset, path, line = (record.get(spec["fields"].get(f) or "", "")[:80] for f in ("rule", "asset", "path", "line"))
-    return f"{rule or 'a finding'} in {path or asset or 'no place named'}" + (f":{line}" if line else "")
+def where(record: dict, spec: dict, line: bool = True) -> str:
+    rule, asset, path, at = (record.get(spec["fields"].get(f) or "", "")[:80] for f in ("rule", "asset", "path", "line"))
+    return f"{rule or 'a finding'} in {path or asset or 'no place named'}" + (f":{at}" if line and at else "")
+
+
+def changes(x: dict, y: dict, key: list[str]) -> str:
+    """Which part of the key is different in the next run."""
+    return ", ".join(f'{f} "{mask(x.get(f, ""))[:40]}" becomes "{mask(y.get(f, ""))[:40]}"' for f in key if x.get(f, "") != y.get(f, ""))
 
 
 def prove(doc_a, doc_b, spec: dict) -> dict:
@@ -151,11 +161,17 @@ def prove(doc_a, doc_b, spec: dict) -> dict:
     )
     moved = churn(a, b, pairs, spec["key"])
     blame = Counter(f for i, j in moved for f in spec["key"] if a[i].get(f, "") != b[j].get(f, ""))
+    if not pairs and not skipped:
+        says = "The two exports have no finding in common, so this cannot be judged. Use two runs over the same targets."
+    elif skipped:
+        says = f"{len(moved)} findings get a new key, and {skipped} were not compared: too many share one rule and target. Cut both exports down."
+    elif moved:
+        says = f"{len(moved)} findings that are still there get a new key. " + " ".join(f'"{f}" changed in {n} of them.' for f, n in blame.most_common(3))
+    else:
+        says = f"All {len(pairs)} findings that are in both exports keep their key."
     check(
-        "stable", "A finding keeps its key in the next run", len(moved),
-        (f"{len(moved)} findings that are still there get a new key. " + " ".join(f'"{f}" changed in {n} of them.' for f, n in blame.most_common(3)))
-        if moved else f"All {len(pairs)} findings that are in both exports keep their key.",
-        [f"{where(a[i], spec)} is {where(b[j], spec)} in the next run" for i, j in moved], blame=dict(blame),
+        "stable", "A finding keeps its key in the next run", len(moved) + skipped + (not pairs and not skipped), says,
+        [f"{where(a[i], spec, line=False)}: {changes(a[i], b[j], spec['key'])}" for i, j in moved], blame=dict(blame),
     )
 
     try:
@@ -181,6 +197,8 @@ def prove(doc_a, doc_b, spec: dict) -> dict:
     elif unseen:
         gone = sorted({a[i].get(asset, "") for i in unseen})
         says = f"{len(unseen)} findings would be closed as fixed in {', '.join(gone[:3])}, which the second run never finished."
+    elif spec["missing"] == "keep":
+        says = "Missing findings always stay open, the fixed ones too. Someone has to close them by hand."
     else:
         unscanned = sum(1 for x in second if x["do"] == "leave open")
         says = f"{unscanned} findings stay open because their target was not scanned." if unscanned else "Every closed finding belongs to a target that was scanned."
@@ -198,7 +216,7 @@ def prove(doc_a, doc_b, spec: dict) -> dict:
         masked = sum(1 for r in a + b if any(secret_in(v) for v in (to_finding(r, open_spec)[0] or {}).values()))
     check(
         "secrets", "No secret goes into a ticket", len(leaks),
-        f"{len(leaks)} tickets would show a secret in plain text." if leaks
+        f"{len(leaks)} rows would put a secret into a ticket in plain text." if leaks
         else (f"The secrets in {masked} rows are masked before they leave the connector." if masked else "None of the known secret patterns is in a field that is sent."),
         [f"{where(r, spec)}: {kind}" for r, kind in leaks],
     )

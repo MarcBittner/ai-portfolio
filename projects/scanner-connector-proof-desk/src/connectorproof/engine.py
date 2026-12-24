@@ -4,8 +4,9 @@ It needs only the Python standard library and runs by itself, so the file that w
 
     python connector.py spec.json export.json state.json
 
-It prints the actions as JSON and keeps what it knows about each finding in state.json.
-Exit codes: 0 done, 2 the export or spec cannot be used, 3 the export is older than the last one.
+It prints the actions as JSON, then saves what it knows about each finding in state.json.
+If the actions cannot be written out, the state stays as it was and the run can be repeated.
+Exit codes: 0 done, 2 a file cannot be read or written, 3 the export is older than the last one.
 """
 
 import csv
@@ -15,6 +16,7 @@ import json
 import os
 import re
 import sys
+from datetime import UTC, datetime
 
 SEVERITIES = ["critical", "high", "medium", "low", "info"]
 REQUIRED = ["title", "rule", "asset", "severity"]
@@ -26,7 +28,7 @@ SECRETS = [
     ("GitHub token", re.compile(r"\b(?:gh[pousr]_[A-Za-z0-9]{30,}|github_pat_[A-Za-z0-9_]{30,})")),
     ("private key", re.compile(r"-----BEGIN [A-Z ]{0,30}PRIVATE KEY-----[\s\S]*?(?:-----END [A-Z ]{0,30}PRIVATE KEY-----|\Z)")),
     ("web token", re.compile(r"\beyJ[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]*")),
-    ("password", re.compile(r"(?i)\b(?:password|passwd|secret|api_?key|token)\b['\"]?\s{0,3}[:=]\s{0,3}['\"][^'\"\s]{6,}['\"]")),
+    ("password", re.compile(r"(?i)(?:password|passwd|secret|api_?key|token)\b['\"]?\s{0,3}[:=]\s{0,3}['\"][^'\"\s]{6,}['\"]")),
 ]
 
 
@@ -66,7 +68,7 @@ def dig(doc, path: str):
     for part in path.split(".") if path else []:
         if isinstance(doc, dict) and part in doc:
             doc = doc[part]
-        elif isinstance(doc, list) and part.isdigit() and int(part) < len(doc):
+        elif isinstance(doc, list) and part.isdecimal() and int(part) < len(doc):
             doc = doc[int(part)]
         else:
             return None
@@ -81,7 +83,9 @@ def read_export(raw: str):
     if raw[0] in "{[":
         try:
             doc = json.loads(raw)
-        except (json.JSONDecodeError, RecursionError) as e:
+        except (ValueError, RecursionError) as e:
+            if isinstance(e, ValueError) and not isinstance(e, json.JSONDecodeError):
+                raise BadInput("The export holds a number that is too long to read.") from None
             where = f" at line {e.lineno}" if isinstance(e, json.JSONDecodeError) else ""
             raise BadInput(f"The export is not complete JSON{where}. It may be cut off.") from None
         return {"rows": doc} if isinstance(doc, list) else doc
@@ -98,7 +102,23 @@ def records(doc, spec: dict) -> list[dict[str, str]]:
     found = dig(doc, spec["findings_at"])
     if not isinstance(found, list) or any(not isinstance(r, dict) for r in found):
         raise BadInput(f'There is no list of findings at "{spec["findings_at"]}" in this export.')
+    more = unread(doc, spec["findings_at"])
+    if more:
+        raise BadInput(f'The export holds {more} more findings in lists beside "{spec["findings_at"]}", and they would be lost. Put all findings into one list.')
     return [flatten(r) for r in found]
+
+
+def unread(doc, path: str) -> int:
+    """Findings in sister lists: for runs.0.results also those of runs.1.results, and so on."""
+    parts, count = path.split("."), 0
+    for i, part in enumerate(parts):
+        outer = dig(doc, ".".join(parts[:i]))
+        if not part.isdecimal() or not isinstance(outer, list):
+            continue
+        for n, item in enumerate(outer):
+            rows = dig(item, ".".join(parts[i + 1:])) if n != int(part) else None
+            count += len(rows) if isinstance(rows, list) else 0
+    return count
 
 
 def scanned_targets(doc, spec: dict) -> set[str] | None:
@@ -146,21 +166,37 @@ def to_finding(record: dict[str, str], spec: dict) -> tuple[dict | None, str]:
     return out, ""
 
 
+def older(a: str, b: str) -> bool:
+    """Compares moments and not letters, since the offset of a clock changes twice a year."""
+    try:
+        x, y = (datetime.fromisoformat(v) for v in (a, b))
+        x, y = (v if v.tzinfo else v.replace(tzinfo=UTC) for v in (x, y))
+        return x < y
+    except ValueError:
+        return a < b
+
+
+def why_open(spec: dict, done: set[str] | None) -> str:
+    if spec["missing"] == "keep":
+        return "missing findings always stay open"
+    return "the export does not say what was scanned" if done is None else "its target was not scanned"
+
+
 def plan(state: dict, doc, spec: dict) -> tuple[list[dict], dict]:
     """Actions for one export and the state after it. The state that was passed in is left as it was."""
     known = {k: dict(v) for k, v in state.get("findings", {}).items()}
     when = text(dig(doc, spec["scanned_at"])) if spec.get("scanned_at") else ""
     last = state.get("last_export", "")
-    if when and last and when < last:
+    if when and last and older(when, last):
         raise OldExport(f"This export is from {when}, but one from {last} is already in. It would undo newer results.")
-    actions, seen = [], set()
+    actions, seen, held = [], set(), set()
     for i, record in enumerate(records(doc, spec)):
         finding, why = to_finding(record, spec)
         key = key_of(record, spec) if spec["key"] else ""
         if not finding:
             actions.append({"do": "hold", "row": i, "why": why})
             # Held is not gone: an open ticket for it must not be closed.
-            seen.add(key)
+            held.add(key)
             continue
         if key in seen:
             actions.append({"do": "merge", "row": i, "key": key})
@@ -174,19 +210,20 @@ def plan(state: dict, doc, spec: dict) -> tuple[list[dict], dict]:
             actions.append({"do": "reopen", "row": i, "key": key, "finding": finding})
             known[key] = {**old, "status": "open", "finding": finding}
         else:
-            actions.append({"do": "update" if old["finding"] != finding else "same", "row": i, "key": key})
+            changed = old["finding"] != finding
+            actions.append({"do": "update", "row": i, "key": key, "finding": finding} if changed else {"do": "same", "row": i, "key": key})
             known[key] = {**old, "finding": finding}
     done = scanned_targets(doc, spec)
     for key, old in known.items():
-        if key in seen or old["status"] == "closed":
+        if key in seen or key in held or old["status"] == "closed":
             continue
         policy = spec["missing"]
         if policy == "close" or (policy == "close_if_scanned" and done is not None and old["asset"] in done):
             actions.append({"do": "close", "key": key})
             known[key] = {**old, "status": "closed"}
         else:
-            actions.append({"do": "leave open", "key": key, "why": "its target was not scanned"})
-    return actions, {"findings": known, "last_export": max(when, last)}
+            actions.append({"do": "leave open", "key": key, "why": why_open(spec, done)})
+    return actions, {"findings": known, "last_export": when or last}
 
 
 def check_spec(spec) -> dict:
@@ -215,18 +252,17 @@ def main(argv: list[str]) -> int:
             with open(state_file, encoding="utf-8") as f:
                 state = json.load(f)
         actions, after = plan(state, doc, spec)
+        # Written beside the old state and swapped in last, so a crash leaves one whole file and no action unsaid.
+        with open(state_file + ".new", "w", encoding="utf-8") as f:
+            json.dump(after, f)
+        print(json.dumps(actions, indent=1), flush=True)
+        os.replace(state_file + ".new", state_file)
     except OldExport as e:
         print(e, file=sys.stderr)
         return 3
-    except (BadInput, OSError, json.JSONDecodeError) as e:
+    except (ValueError, OSError) as e:
         print(e, file=sys.stderr)
         return 2
-    # Written beside the old state and swapped in, so a crash leaves one whole file.
-    with open(state_file + ".new", "w", encoding="utf-8") as f:
-        json.dump(after, f)
-    os.replace(state_file + ".new", state_file)
-    json.dump(actions, sys.stdout, indent=1)
-    print()
     return 0
 
 

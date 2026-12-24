@@ -101,3 +101,15 @@ def test_the_key_goes_in_the_header_only_when_set(monkeypatch, docs):
     monkeypatch.setenv("LLM_API_KEY", "k")
     propose.propose(docs[0])
     assert [s[2] for s in sent] == [{}, {"Authorization": "Bearer k"}]
+
+
+def test_the_key_of_the_model_is_offered_and_not_put_in_use(monkeypatch, docs):
+    """The page opens on the same first guess with and without a model."""
+    by_rules = propose.propose(docs[0])
+    assert by_rules["model_key"] is None
+    key = ["check.id", "repo", "function", "evidence"]
+    model(monkeypatch, json.dumps({"key": key}))
+    p = propose.propose(docs[0])
+    assert (p["model_key"], p["spec"]["key"]) == (key, by_rules["spec"]["key"])
+    model(monkeypatch, json.dumps({"key": ["ghost"]}))
+    assert propose.propose(docs[0])["model_key"] is None

@@ -77,12 +77,14 @@ def by_rules(doc) -> dict:
         if fields[f]:
             taken.add(fields[f])
     fields["title"] = fields["title"] or fields["rule"]
+    # SARIF names no repository; the file is then the only target there is.
+    fields["asset"] = fields["asset"] or fields["path"]
     flat = [flatten(r) for r in rows]
     values = {r.get(fields["severity"] or "", "") for r in flat} - {""}
     levels = {v: next((k for k, hints in LEVELS.items() if v.lower() in hints), None) for v in sorted(values)[:50]}
     coverage = None
     for path, rows2 in lists:
-        if path == at or path.startswith(at + "."):
+        if path == at or path.startswith(at + ".") or at.startswith(path + "."):
             continue
         flat2 = [flatten(r) for r in rows2]
         names2 = sorted({k for r in flat2 for k in r})
@@ -98,7 +100,7 @@ def by_rules(doc) -> dict:
     return {
         "findings_at": at, "fields": {f: fields[f] for f in FIELDS}, "severity_map": {k: v for k, v in levels.items() if v},
         # The usual first guess, and the usual mistake: the line moves with each edit above it.
-        "key": [fields[f] for f in ("rule", "asset", "path", "line") if fields[f]],
+        "key": list(dict.fromkeys(fields[f] for f in ("rule", "asset", "path", "line") if fields[f])),
         "coverage": coverage, "missing": "close", "mask_secrets": False, "scanned_at": stamp,
     }
 
@@ -167,7 +169,7 @@ def ask_model(seen: dict) -> dict:
     return answer
 
 
-def merge(base: dict, answer: dict, seen: dict) -> tuple[dict, list[str]]:
+def merge(base: dict, answer: dict, seen: dict) -> tuple[dict, list[str] | None, list[str]]:
     """Takes from the model only what exists in the export. The rest stays as the rules had it, and is listed."""
     names = {f["field"] for f in seen["fields"]}
     spec, refused = json.loads(json.dumps(base)), []
@@ -185,18 +187,18 @@ def merge(base: dict, answer: dict, seen: dict) -> tuple[dict, list[str]]:
             spec["severity_map"][value] = level
         else:
             refused.append(f'severity "{str(value)[:30]}" to "{str(level)[:20]}"')
-    key = answer.get("key")
+    key, offered = answer.get("key"), None
     if isinstance(key, list) and 0 < len(key) <= 8 and all(isinstance(k, str) and k in names for k in key):
-        spec["key"] = list(dict.fromkeys(key))
+        offered = list(dict.fromkeys(key))
     elif key is not None:
         refused.append("a key with fields that are not in the export")
-    return spec, refused
+    return spec, offered, refused
 
 
 def propose(doc) -> dict:
     base = by_rules(doc)
     seen = outline(doc, base)
-    out = {"spec": base, "by": "rules", "note": "No model is set up, so the field names were matched by rules.", "refused": [], "outline": seen, "reason": ""}
+    out = {"spec": base, "by": "rules", "note": "No model is set up, so the field names were matched by rules.", "refused": [], "outline": seen, "reason": "", "model_key": None}
     if not os.environ.get("LLM_GATEWAY_URL"):
         return out
     if not budget.take():
@@ -205,6 +207,6 @@ def propose(doc) -> dict:
         answer = ask_model(seen)
     except (httpx.HTTPError, httpx.InvalidURL, ValueError, KeyError, IndexError, TypeError):
         return {**out, "note": "The model did not give a usable answer, so the field names were matched by rules."}
-    spec, refused = merge(base, answer, seen)
-    return {**out, "spec": spec, "by": "model", "note": "A model proposed this from field names and value shapes.", "refused": refused, "reason": str(answer.get("reason") or "")[:300]}
+    spec, key, refused = merge(base, answer, seen)
+    return {**out, "spec": spec, "by": "model", "note": "It chose the fields and severities from field names and value shapes. Its key is offered beside the first check.", "refused": refused, "reason": str(answer.get("reason") or "")[:300], "model_key": key}
 

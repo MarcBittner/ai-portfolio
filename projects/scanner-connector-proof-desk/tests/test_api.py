@@ -1,9 +1,10 @@
+import time
 from concurrent.futures import ThreadPoolExecutor
 
 import pytest
 from fastapi.testclient import TestClient
 
-from connectorproof import sample
+from connectorproof import main, sample
 from connectorproof.main import MAX_BODY, create_app
 
 
@@ -59,3 +60,43 @@ def test_two_visitors_do_not_meet(client, spec, good):
     with ThreadPoolExecutor(8) as pool:
         got = list(pool.map(lambda i: client.post("/api/prove", json=case(good if i % 2 else spec)).json()["failed"], range(16)))
     assert got == [4, 0] * 8
+
+
+def test_large_requests_take_turns(client, spec, monkeypatch):
+    """Together they would need more memory than the container has."""
+    now, most = [], []
+
+    def slow(*_):
+        now.append(1)
+        most.append(len(now))
+        time.sleep(0.1)
+        now.pop()
+        return {}
+
+    monkeypatch.setattr(main.prove, "prove", slow)
+    big = {**case(spec), "first": "[" + " " * (MAX_BODY * 2 // 3) + "]"}
+    with ThreadPoolExecutor(4) as pool:
+        assert [r.status_code for r in pool.map(lambda _: client.post("/api/prove", json=big), range(4))] == [200] * 4
+    assert max(most) == 1
+    monkeypatch.setattr(main, "WAIT_SECONDS", 0)
+    with ThreadPoolExecutor(4) as pool:
+        codes = [r.status_code for r in pool.map(lambda _: client.post("/api/prove", json=big), range(4))]
+    assert set(codes) == {200, 503}
+
+
+def test_a_wrong_address_leads_to_the_page(client):
+    r = client.get("/nothing", follow_redirects=False)
+    assert (r.status_code, r.headers["location"]) == (307, "/")
+    assert client.get("/api/nothing").status_code == 404
+
+
+def test_an_unreadable_number_is_said_in_words(client):
+    r = client.post("/api/propose", json={"first": '[{"rule": ' + "9" * 5000 + "}]"})
+    assert (r.status_code, "First export" in r.json()["error"]) == (422, True)
+
+
+@pytest.mark.parametrize("raw", ["[" + "[]," * 400_000 + "[]]", "a,b\n" + "1,\n" * 200_000])
+def test_a_file_of_countless_tiny_values_is_refused_before_it_is_read(client, monkeypatch, raw):
+    monkeypatch.setattr(main.engine, "read_export", lambda _: pytest.fail("was read"))
+    r = client.post("/api/propose", json={"first": raw})
+    assert (r.status_code, "too many" in r.json()["error"]) == (422, True)

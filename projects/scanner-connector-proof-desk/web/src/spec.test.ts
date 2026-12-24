@@ -10,7 +10,7 @@ describe('verdict', () => {
     expect(verdict(proof({ wrong: 1 }))).toBe('On the second run it would close 1 ticket nobody has shown to be fixed.');
   });
   it('does not call a failing check clean', () => expect(verdict(proof({}))).toContain('fails'));
-  it('says yes only when all checks pass', () => expect(verdict(proof({}, true))).toContain('only what really changed'));
+  it('says yes only when all checks pass', () => expect(verdict(proof({}, true))).toContain('Between these two runs'));
 });
 
 it('edits leave the old spec alone', () => {

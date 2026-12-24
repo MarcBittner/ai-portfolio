@@ -42,6 +42,7 @@ export interface Proposal {
   note: string;
   refused: string[];
   reason: string;
+  model_key: string[] | null;
   outline: { rows: number; fields: { field: string; different_values: number; example_shape: string }[]; severity_values: string[] };
 }
 
@@ -51,7 +52,7 @@ const s = (n: number, one: string, more = `${one}s`) => `${n} ${n === 1 ? one : 
 
 /** The verdict in the customer's terms: what the second run would do to their tickets. */
 export function verdict(p: Proof): string {
-  if (p.ok) return 'On the second run it opens and closes only what really changed.';
+  if (p.ok) return 'Between these two runs it opens and closes only what the scans show to have changed.';
   const harm = [
     p.replay.duplicates && `open ${s(p.replay.duplicates, 'duplicate ticket')}`,
     p.replay.wrong && `close ${s(p.replay.wrong, 'ticket')} nobody has shown to be fixed`,

@@ -127,3 +127,51 @@ def test_the_file_runs_by_itself(tmp_path):
     assert run(small([row()], at="2025-12-31")).returncode == 3
     assert (tmp_path / "state.json").read_text() == before
     assert did(json.loads(run(small([], at="2026-01-02")).stdout)) == ["close"]
+    # The scanner's clock was written with another offset: later in time, though smaller as text.
+    assert run(small([row()], at="2026-01-02T03:00:00+02:00")).returncode == 0
+    assert run(small([row()], at="2026-01-02T02:00:00+00:00")).returncode == 0
+    kept = (tmp_path / "state.json").read_text()
+    (tmp_path / "export.json").write_bytes(b'{"rows": "\xff"}')
+    broken = subprocess.run([sys.executable, "-I", str(script), "spec.json", "export.json", "state.json"], cwd=tmp_path, capture_output=True, text=True, check=False)
+    assert (broken.returncode, "Traceback" in broken.stderr) == (2, False)
+    # Nobody received the actions, so the state must not say that they are done.
+    (tmp_path / "export.json").write_text(json.dumps(small([row(), row(path="new.py")], at="2026-01-03")))
+    with open("/dev/full", "w") as full:
+        lost = subprocess.run([sys.executable, "-I", str(script), "spec.json", "export.json", "state.json"], cwd=tmp_path, stdout=full, stderr=subprocess.PIPE, check=False)
+    assert lost.returncode != 0
+    assert (tmp_path / "state.json").read_text() == kept
+
+
+def test_a_good_row_is_not_lost_behind_a_held_one_with_the_same_key():
+    assert did(plan({}, small([row(title=""), row()]), SMALL)[0]) == ["hold", "open"]
+    _, state = plan({}, small([row()]), SMALL)
+    assert did(plan(state, small([row(title=""), row()], at="2026-01-02"), SMALL)[0]) == ["hold", "same"]
+
+
+def test_an_update_carries_what_changed():
+    _, state = plan({}, small([row()]), SMALL)
+    action = plan(state, small([row(line=99)], at="2026-01-02"), SMALL)[0][0]
+    assert (action["do"], action["finding"]["line"]) == ("update", "99")
+
+
+def test_leaving_open_names_the_true_reason():
+    _, state = plan({}, small([row()]), SMALL)
+    assert "always stay open" in plan(state, small([], at="2026-01-02"), {**SMALL, "missing": "keep"})[0][0]["why"]
+    assert "does not say" in plan(state, small([], at="2026-01-02"), {**SMALL, "coverage": None})[0][0]["why"]
+
+
+def test_findings_in_a_second_run_of_the_file_are_not_dropped_in_silence():
+    doc = {"runs": [{"results": [row()]}, {"results": [row(), row()]}, {"results": []}]}
+    with pytest.raises(BadInput, match="2 more findings"):
+        engine.records(doc, {**SMALL, "findings_at": "runs.0.results"})
+    doc["runs"][1]["results"] = []
+    assert len(engine.records(doc, {**SMALL, "findings_at": "runs.0.results"})) == 1
+
+
+def test_a_number_too_long_to_read_is_said():
+    with pytest.raises(BadInput):
+        read_export('{"rows": [{"a": ' + "9" * 5000 + "}]}")
+
+
+def test_a_prefixed_password_name_is_a_secret():
+    assert engine.secret_in('DB_PASSWORD="hunter2222"')

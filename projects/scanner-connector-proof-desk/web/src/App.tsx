@@ -22,7 +22,7 @@ function save(name: string, body: string) {
   setTimeout(() => URL.revokeObjectURL(a.href), 1000);
 }
 
-function KeyControl({ spec, proof, data, change }: { spec: Spec; proof: Proof; data: Exports; change: (s: Spec) => void }) {
+function KeyControl({ spec, proof, data, offer, change }: { spec: Spec; proof: Proof; data: Exports; offer: string[] | null; change: (s: Spec) => void }) {
   const [options, setOptions] = useState<KeyOption[] | null>(null);
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState('');
@@ -43,6 +43,7 @@ function KeyControl({ spec, proof, data, change }: { spec: Spec; proof: Proof; d
       </fieldset>
       <button className={proof.checks.some((c) => (c.id === 'stable' || c.id === 'unique') && !c.ok) ? '' : 'second'} onClick={search} disabled={busy}>{busy ? 'Trying keys' : 'Find a key that holds'}</button>
       {err && <p className="err" role="alert">{err}</p>}
+      {offer && <p className="offer">The model suggests <code>{offer.join(' + ')}</code> {sameKey(offer, spec.key) ? <strong>In use</strong> : <button className="second" onClick={() => change({ ...spec, key: offer })}>Try the model's key</button>}</p>}
       {options && (
         <ul className="options">
           {options.map((o) => (
@@ -58,8 +59,8 @@ function KeyControl({ spec, proof, data, change }: { spec: Spec; proof: Proof; d
   );
 }
 
-function Control({ c, spec, proof, data, change }: { c: Check; spec: Spec; proof: Proof; data: Exports; change: (s: Spec) => void }) {
-  if (c.id === 'stable') return <KeyControl {...{ spec, proof, data, change }} />;
+function Control({ c, spec, proof, data, offer, change }: { c: Check; spec: Spec; proof: Proof; data: Exports; offer: string[] | null; change: (s: Spec) => void }) {
+  if (c.id === 'stable') return <KeyControl {...{ spec, proof, data, offer, change }} />;
   if (c.id === 'closing') {
     return (
       <div className="control">
@@ -139,6 +140,7 @@ export function App() {
   const [round, setRound] = useState(0);
   const [said, say] = useState('');
   const turn = useRef(0);
+  const opened = useRef(0);
 
   // Answers can overtake each other; only the one to the latest change may be shown.
   const run = useCallback(async (d: Exports, s: Spec) => {
@@ -159,12 +161,14 @@ export function App() {
   }, []);
 
   const open = useCallback(async (d: Exports): Promise<string> => {
-    const mine = ++turn.current;
+    const mine = ++opened.current;
     try {
       const p = await call<Proposal>('/api/propose', { first: d.first });
       const r = await call<Proof>('/api/prove', { ...d, spec: p.spec });
       const h = r.ok ? await call<Handover>('/api/handover', { ...d, spec: p.spec }) : null;
-      if (mine !== turn.current) return '';
+      if (mine !== opened.current) return '';
+      // From here on an answer to an earlier change belongs to the case that was left.
+      turn.current++;
       setData(d); setProposal(p); setSpec(p.spec); setProof(r); setHand(h); setErr(''); setBusy(false);
       setRound((x) => x + 1);
       window.scrollTo(0, 0);
@@ -174,9 +178,11 @@ export function App() {
     }
   }, []);
 
-  const sample = useCallback(async () => {
-    setErr('');
-    try { const d = await call<Exports>('/api/sample'); setErr(await open(d)); } catch (e) { setErr((e as Error).message); }
+  const sample = useCallback(async (): Promise<boolean> => {
+    let bad: string;
+    try { bad = await open(await call<Exports>('/api/sample')); } catch (e) { bad = (e as Error).message; }
+    setErr(bad);
+    return !bad;
   }, [open]);
   useEffect(() => { void sample(); }, [sample]);
   useEffect(() => { if (!said) return; const t = setTimeout(() => say(''), 5000); return () => clearTimeout(t); }, [said]);
@@ -189,10 +195,10 @@ export function App() {
   return (
     <>
       <header><div className="bar"><strong>Scanner connector proof desk</strong>
-        <button className="quiet" onClick={async () => { await sample(); say('The sample exports are back.'); }}>Reset sample data</button></div></header>
+        <button className="quiet" onClick={async () => { if (await sample()) say('The sample exports are back.'); }}>Reset sample data</button></div></header>
       <main>
         <h1>Will your custom connector survive the second scan?</h1>
-        <p className="lead">For the engineer who connects a customer's own scanner to the ticket platform. The first import always looks fine. This desk replays two runs in a row and shows what would go wrong before the customer sees it.</p>
+        <p className="lead">For the engineer who connects a customer's own scanner to the ticket platform. The first import usually looks fine. This desk replays two scans in a row and shows what would go wrong before the customer sees it.</p>
         {err && <div className="err box" role="alert"><p>{err}</p><button onClick={() => (data && spec ? run(data, spec) : sample())}>Try again</button></div>}
         {!proof && !err && <p>Replaying the sample exports.</p>}
         {proof && spec && data && proposal && r && (
@@ -200,11 +206,13 @@ export function App() {
             <section className={`verdict ${proof.ok ? 'pass' : 'fail'}`} aria-live="polite" aria-busy={busy}>
               <h2>{proof.ok ? 'Safe to hand over: all 6 checks pass' : `Do not switch it on: ${proof.failed} of 6 checks fail`}</h2>
               <p>{verdict(proof)}</p>
+              <button className="next" onClick={() => document.getElementById(proof.ok ? 'handover' : `check-${proof.checks.find((c) => !c.ok)!.id}`)?.scrollIntoView({ behavior: 'smooth' })}>
+                {proof.ok ? 'Go to the handover' : 'Go to the first failing check'}</button>
               <dl>
                 <div><dt>Run 1</dt><dd>{r.first_open} tickets opened</dd></div>
                 <div><dt>Run 2, opened</dt><dd>{r.open}{r.duplicates > 0 && <b>, {r.duplicates} of them duplicates</b>}</dd></div>
                 <div><dt>Run 2, closed</dt><dd>{r.close}{r.wrong > 0 && <b>, {r.wrong} of them wrongly</b>}</dd></div>
-                <div><dt>Run 2, held or left open</dt><dd>{r.held} held, {r.left_open} not scanned</dd></div>
+                <div><dt>Run 2, held or left open</dt><dd>{r.held} held, {r.left_open} left open</dd></div>
               </dl>
               {proof.not_judged > 0 && <p>{proof.not_judged} findings sit in groups too large to compare one by one, so duplicates among them are not counted.</p>}
             </section>
@@ -212,17 +220,17 @@ export function App() {
               {proposal.reason && ` Its reason: "${proposal.reason}"`}{proposal.refused.length > 0 && ` Refused from its answer: ${proposal.refused.slice(0, 4).join('; ')}.`}</p>
             <ol className="checks">
               {proof.checks.map((c) => (
-                <li key={c.id} className={c.ok ? 'ok' : 'bad'}>
+                <li key={c.id} id={`check-${c.id}`} className={c.ok ? 'ok' : 'bad'}>
                   <div className="what">
                     <h3><span className="mark">{c.ok ? 'Pass' : 'Fail'}</span> {c.title}</h3>
                     <p>{c.says}</p>
                     {c.examples.length > 0 && <ul>{c.examples.map((x, i) => <li key={i}>{x}</li>)}</ul>}
                   </div>
-                  <Control key={round} {...{ c, spec, proof, data, change }} />
+                  <Control key={round} {...{ c, spec, proof, data, change }} offer={proposal.model_key} />
                 </li>
               ))}
             </ol>
-            <section>
+            <section id="handover">
               <h2>Hand it over</h2>
               {hand ? (
                 <>

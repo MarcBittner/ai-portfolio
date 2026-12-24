@@ -1,6 +1,6 @@
 import pytest
 
-from connectorproof import engine, sample
+from connectorproof import engine, handover, propose, sample
 from connectorproof.engine import BadInput
 from connectorproof.prove import better_keys, prove, twins
 
@@ -89,3 +89,44 @@ def test_swapped_and_empty_exports_are_named(docs, spec):
         prove(small([row()]), small([]), SMALL)
     with pytest.raises(BadInput, match='no list of findings at "rows"'):
         prove(docs[0], docs[1], SMALL)
+
+
+def test_exports_with_nothing_in_common_prove_nothing():
+    r = prove(small([row()]), small([row(rule="R9", path="q.py")], at="2026-01-02"), SMALL)
+    assert not by_id(r)["stable"]["ok"]
+    assert "no finding in common" in by_id(r)["stable"]["says"]
+
+
+def test_a_single_unchanged_finding_is_recognised():
+    r = prove(small([row()]), small([row()], at="2026-01-02"), SMALL)
+    assert (r["still_there"], r["ok"]) == (1, True)
+
+
+def test_findings_that_were_not_compared_do_not_pass():
+    def many(shift):
+        return [row(path=f"p{i}", line=i + shift, title=f"t{i}") for i in range(201)]
+    r = prove(small(many(0)), small(many(1), at="2026-01-02"), SMALL)
+    assert r["not_judged"] == 201
+    assert not by_id(r)["stable"]["ok"] and not r["ok"]
+
+
+def test_leaving_everything_open_is_not_called_unscanned(docs, good):
+    kept = {**good, "missing": "keep"}
+    r = prove(*docs, kept)
+    assert r["replay"]["left_open"] == 26
+    assert "not scanned" not in by_id(r)["closing"]["says"]
+    assert "not scanned" not in handover.notes(kept, r)
+
+
+def test_a_sarif_file_can_be_repaired_until_it_passes():
+    def sarif(shift):
+        return {"runs": [{"results": [
+            {"ruleId": "R1", "level": "error", "message": {"text": f"m{i}"}, "locations": [{"physicalLocation": {"artifactLocation": {"uri": f"f{i % 3}.py"}, "region": {"startLine": i * 9 + shift}}}]}
+            for i in range(9)]}]}
+    a, b = sarif(1), sarif(4)
+    spec = propose.by_rules(a)
+    assert spec["coverage"] is None  # The findings themselves do not say what was scanned.
+    spec = {**spec, "missing": "close_if_scanned"}
+    assert by_id(prove(a, b, spec))["lands"]["ok"]
+    best = better_keys(engine.records(a, spec), engine.records(b, spec), spec)[0]["key"]
+    assert prove(a, b, {**spec, "key": best})["ok"]
