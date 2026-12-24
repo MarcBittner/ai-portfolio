@@ -1,6 +1,6 @@
 # Staff AI workflow studio
 
-[![Live demo](https://img.shields.io/badge/live-demo-2ea44f)](https://staff-ai-workflow-studio.demo.tanglement.ai)
+[![Live demo](https://img.shields.io/badge/live-demo-2ea44f)](https://staff-ai-workflow-studio-demo.tanglement.dev)
 [![projects CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
 [![License: Proprietary](https://img.shields.io/badge/license-proprietary-red.svg)](https://github.com/MarcBittner/ai-portfolio/blob/main/LICENSE)
 [![Python 3.11](https://img.shields.io/badge/Python-3.11-3776AB?logo=python&logoColor=white)](https://www.python.org/)
@@ -8,7 +8,7 @@
 
 For the person who helps a national office and its campus sites start using AI well. Take one team's everyday task, decide which steps AI may draft and which stay with people, try the drafting step safely, and answer a colleague who has doubts.
 
-**Live: [staff-ai-workflow-studio.demo.tanglement.ai](https://staff-ai-workflow-studio.demo.tanglement.ai)**
+**Live: [staff-ai-workflow-studio-demo.tanglement.dev](https://staff-ai-workflow-studio-demo.tanglement.dev)**
 
 All teams, people and figures are invented.
 
@@ -38,7 +38,7 @@ All teams, people and figures are invented.
 - **Written rules sort the steps, not the model.** The rules are a short function a team can read and argue with. They know only the data class and step type someone has labelled.
 - **Personal details are masked before the model is asked.** Emails, phone numbers and names after phrases such as "Coffee with" are replaced. A name written another way gets through, so a person still has to look.
 - **A sensitive note is held back.** A word list catches health, loss, conduct and confidence. It misses anything phrased without those words.
-- **A weak reply is replaced.** A model reply that dismisses the worry, makes a promise or leaves the colleague no say is swapped for a written one, and the page says so. The checks match words, not meaning.
+- **A weak answer is replaced.** A model reply that dismisses the worry, makes a promise or leaves the colleague no say is swapped for a written one, and so is a draft that does not greet the student and speak to them. The page says so. The checks match words, not meaning.
 - **The page says who answered.** Each draft is labelled with the model tier, or says that fixed text was used.
 
 ![The drafting step showing the masked note and the draft](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/staff-ai-workflow-studio/docs/drafting.webp)

@@ -1,0 +1,1 @@
+- "a drafted step keeps 30% of its minutes, an assisted step 60% and a template step 40%" | src/studio/engine.py:8 | read REMAINING; assumed figures, not measured

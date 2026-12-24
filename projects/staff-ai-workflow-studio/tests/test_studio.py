@@ -47,7 +47,7 @@ def test_model_sees_only_masked_notes(monkeypatch):
 
     def fake(system, prompt, *a, **k):
         seen.append(prompt)
-        return {"text": "Hi [student], write me at a@b.org", "tier": "free", "label": "free"}
+        return {"text": "Hi [student], you can write me at a@b.org", "tier": "free", "label": "free"}
 
     monkeypatch.setattr(llm, "chat", fake)
     r = client.post("/api/draft", json={"notes": SAMPLE_NOTES}).json()
@@ -71,3 +71,10 @@ def test_pages_and_errors():
     assert "Redesign a team" in client.get("/").text
     assert client.post("/api/redesign", json={"workflow": "nope"}).status_code == 404
     assert "## Steps" in client.post("/api/redesign", json={"workflow": "survey-themes"}).json()["playbook"]
+
+
+def test_a_note_said_again_is_not_passed_off_as_a_draft(monkeypatch):
+    echo = "Coffee with [student]. Enjoyed cooking, inquired about the dinner team."
+    monkeypatch.setattr(llm, "chat", lambda *a, **k: {"text": echo, "tier": "free", "label": "free"})
+    r = client.post("/api/draft", json={"notes": SAMPLE_NOTES}).json()
+    assert r["draft"].startswith("Hi [student]") and "not a message" in r["source"]

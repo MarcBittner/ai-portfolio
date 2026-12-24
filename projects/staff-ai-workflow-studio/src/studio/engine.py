@@ -98,6 +98,11 @@ def plain_follow_up(text: str) -> str:
     )
 
 
+def is_follow_up(draft: str) -> bool:
+    """A message to the student, not the note said again."""
+    return bool(re.match(r"(Hi|Hello|Hey|Dear)\b", draft) and re.search(r"\byou(r)?\b", draft, re.I))
+
+
 DISMISSIVE = re.compile(
     r"\b(don'?t worry|no need to worry|nothing to worry|you'?re wrong|that'?s not true|just a tool|get used to|inevitable|overreact\w*)\b", re.I
 )

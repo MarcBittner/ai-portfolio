@@ -12,7 +12,8 @@ app = FastAPI(title="Staff AI workflow studio", version=__version__)
 
 DRAFT_PROMPT = (
     "You draft a short follow-up message from a campus staff member to a student. Warm, plain, under 80 words. "
-    "Use [student] for the name. Use only facts in the notes. Invent no dates, prices or promises."
+    "Start with 'Hi [student],' and write to the student as 'you'. Do not repeat the notes back. "
+    "Use only facts in the notes. Invent no dates, prices or promises."
 )
 REPLY_PROMPT = (
     "A colleague hesitates about using AI. Reply in under 90 words as their AI enablement lead. Treat the concern as legitimate, "
@@ -68,9 +69,13 @@ def draft(n: Notes, request: Request) -> dict:
     try:
         out = llm.chat(DRAFT_PROMPT, seen["text"], _visitor(request), max_tokens=130, timeout=60)
         # a model can still echo a detail; the same masking runs on the way out
-        return {**seen, "draft": engine.redact(out["text"].strip())["text"], "source": f"Drafted by a model: {out['label'] or out['tier']}"}
+        drafted = engine.redact(out["text"].strip())["text"]
+        if engine.is_follow_up(drafted):
+            return {**seen, "draft": drafted, "source": f"Drafted by a model: {out['label'] or out['tier']}"}
+        source = "The model's answer was not a message to the student, so this is a fixed template."
     except llm.GatewayUnavailable:
-        return {**seen, "draft": engine.plain_follow_up(seen["text"]), "source": "No model answered, so this is a fixed template."}
+        source = "No model answered, so this is a fixed template."
+    return {**seen, "draft": engine.plain_follow_up(seen["text"]), "source": source}
 
 
 class Concern(Plan):
