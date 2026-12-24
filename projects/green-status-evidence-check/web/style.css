@@ -1,0 +1,28 @@
+:root { font-family: system-ui, sans-serif; color: #17202a; background: #f5f6f8; line-height: 1.45; }
+* { box-sizing: border-box; }
+body { margin: 0; }
+main { max-width: 68rem; margin: 0 auto; padding: 1rem; }
+header, .actions { display: flex; flex-wrap: wrap; gap: .6rem; align-items: center; justify-content: space-between; }
+.actions { justify-content: flex-start; margin: .8rem 0; }
+h1 { font-size: clamp(1.35rem, 4vw, 2rem); line-height: 1.2; margin: .5rem 0; }
+h2 { font-size: 1.2rem; margin-top: 2rem; }
+.eyebrow { font-size: .75rem; letter-spacing: .06em; text-transform: uppercase; color: #5b6673; margin: 0; }
+.muted { color: #5b6673; font-size: .85rem; }
+.quote { font-style: italic; }
+.scroll { overflow-x: auto; background: #fff; border: 1px solid #dde1e6; border-radius: 8px; }
+table { border-collapse: collapse; width: 100%; font-size: .9rem; }
+th, td { text-align: left; vertical-align: top; padding: .55rem .7rem; border-bottom: 1px solid #eceef1; }
+th { font-size: .75rem; color: #5b6673; }
+.wide { min-width: 14rem; }
+tr.current { background: #eef4ff; }
+button { font: inherit; font-size: .9rem; padding: .45rem .8rem; border-radius: 6px; border: 1px solid #1f4fbf; background: #1f4fbf; color: #fff; cursor: pointer; max-width: 100%; }
+button.quiet { background: #fff; color: #1f4fbf; }
+button:disabled { opacity: .55; cursor: default; }
+.tag { display: inline-block; padding: .1rem .5rem; border-radius: 99px; font-size: .78rem; font-weight: 600; text-transform: capitalize; white-space: nowrap; }
+.good { background: #dcf2e3; color: #14592c; }
+.warn { background: #fff0c7; color: #6b4a00; }
+.bad { background: #fbdcda; color: #8c1c13; }
+.verdict { margin-top: .8rem; padding: .8rem 1rem; border-radius: 8px; }
+.error { background: #fbdcda; color: #8c1c13; padding: .7rem 1rem; border-radius: 8px; position: fixed; left: 1rem; right: 1rem; bottom: .5rem; max-width: 66rem; margin: 0 auto; box-shadow: 0 2px 12px #0003; }
+article { background: #fff; border: 1px solid #dde1e6; border-radius: 8px; padding: .8rem 1rem; }
+pre { white-space: pre-wrap; overflow-wrap: anywhere; font: inherit; }
