@@ -86,7 +86,7 @@ Then open http://localhost:8080 in a browser. To use a model, set `LLM_GATEWAY_U
 
 ## Technical details
 
-- **Model call:** the case fields, the rules, the problems found and the visitor's address are sent to the gateway. The app asks at most twice, the second time after a blocked or unreadable answer. If the gateway does not answer, the rule planner does. Some malformed gateway replies make the request fail instead.
+- **Model call:** the case fields, the rules, the problems found and the visitor's address are sent to the gateway, plus a short note after a failed first answer. The app asks at most twice, the second time after a blocked or unreadable answer. If the gateway does not answer, the rule planner does. Some malformed gateway replies make the request fail instead.
 - **Privacy and limits:** there is no sign-in. Proposals (the last 200) and the audit list (the last 50) are held in memory, shared by all visitors and lost on restart.
 - **Required documents:** 2 for not medically necessary or out of network, 1 for duplicate charge or coding error.
 - **Evaluation:** it covers the analysis, the checks and the rule planner, not the live model. The cases were written for this project.
