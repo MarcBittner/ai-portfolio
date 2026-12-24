@@ -1,5 +1,6 @@
 # Research insight release desk
 
+[![Live demo](https://img.shields.io/badge/live-demo-2ea44f)](https://research-insight-release-desk-demo.tanglement.dev)
 [![projects CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
 [![License: Proprietary](https://img.shields.io/badge/license-proprietary-red.svg)](https://github.com/MarcBittner/ai-portfolio/blob/main/LICENSE)
 [![Python](https://img.shields.io/badge/Python-3776AB?logo=python&logoColor=white)](https://www.python.org/)
@@ -12,6 +13,8 @@
 A product team adds "ask your research" to its tool: type a question about a user study, get an answer
 that cites what participants said. This app is the check that runs before a new version of that
 feature ships, and the view of how it behaves afterwards.
+
+**Live demo: [research-insight-release-desk-demo.tanglement.dev](https://research-insight-release-desk-demo.tanglement.dev)**
 
 The study, the participants and the week of traffic are invented.
 
