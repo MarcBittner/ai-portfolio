@@ -1,0 +1,8 @@
+version: 1.8.6
+files:
+  - url: Cuebird-Setup-1.8.6.exe
+    sha512: dzMumfZAOW0JPtdh1ZBXSYqwKA0uGXDkjCHpYsuejdw/xmsD1LAOrShF6dmfdxoBtRrg4PKYq406OGiV28qLGg==
+    size: 103576
+path: Cuebird-Setup-1.8.6.exe
+sha512: dzMumfZAOW0JPtdh1ZBXSYqwKA0uGXDkjCHpYsuejdw/xmsD1LAOrShF6dmfdxoBtRrg4PKYq406OGiV28qLGg==
+releaseDate: '2026-01-20T09:01:00.000Z'
