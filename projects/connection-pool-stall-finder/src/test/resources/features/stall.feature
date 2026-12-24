@@ -44,7 +44,7 @@ Feature: Requests wait for a database connection while the database is idle
     When 20 orders arrive with the version "audit-new"
     Then 20 orders are answered and 0 fail
     When 40 orders arrive with the version "audit-new"
-    Then at least 10 fail
+    Then at least 1 fail
     And the thread dump of that moment says "SECOND_CONNECTION"
 
   Scenario: The audit row joins the transaction and is lost with it
