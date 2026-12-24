@@ -1,42 +1,94 @@
 # Roadside sensor gap watch
 
-A network of roadside cameras reads passing trucks, and customers rely on that stream. When one camera goes quiet, the team has to answer three questions before the customer notices: is it broken or is the road just empty, can it be fixed from the desk, and who needs to be told. This board ranks sites by the time left before a customer sees a hole in the data, lets a model propose the response, and checks that proposal against field rules before a work order exists. All sites and numbers are invented.
+[![Live demo](https://img.shields.io/badge/live-demo-2ea44f)](https://roadside-sensor-gap-watch.demo.tanglement.ai)
+[![projects CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![License: Proprietary](https://img.shields.io/badge/license-proprietary-red.svg)](https://github.com/MarcBittner/ai-portfolio/blob/main/LICENSE)
+[![Python 3.11](https://img.shields.io/badge/Python-3.11-3776AB?logo=python&logoColor=white)](https://www.python.org/)
+[![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
 
-Live: https://roadside-sensor-gap-watch.demo.tanglement.ai
+Roadside cameras read passing trucks, and customers rely on that data. When a camera goes
+quiet, this app helps work out whether it is broken or the road is empty, what to do, and
+whether to warn the customer.
 
-## Try it (about three minutes)
+**Live demo: [roadside-sensor-gap-watch.demo.tanglement.ai](https://roadside-sensor-gap-watch.demo.tanglement.ai)**
 
-1. The page opens on the board with the most urgent site selected: a camera with a nearly flat battery, 20 minutes before the customer sees a gap, and someone is only trying a remote reboot.
-2. Press "Ask the model" (or "Use the rule planner"). Each rule shows pass or fail, with the before and after. The page says which one answered.
-3. Press "Approve" on a passing response to get the work order, including the customer notice when one is needed.
-4. Press 'Try "just wait" by hand'. It is blocked, and Approve returns an error.
-5. Click "road closed, camera fine": the planned truck roll is flagged, because traffic vanished at the neighbouring sites too.
-6. Click "nobody acting": a silent camera with no response gets a remote reboot first, because its battery and reboot history allow it.
-7. Press "Run evaluation" for per-class scores of the offline paths.
+The sites and numbers are invented.
+
+![The board of camera sites with the most urgent one open](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/roadside-sensor-gap-watch/docs/main.webp)
+
+## Try it
+
+1. The page opens on **I-10 weigh station: battery nearly flat**, with a gap due in 20 minutes and only a remote reboot under way.
+2. Press **Ask the model** or **Use the rule planner**. The plan is marked passed or blocked, with each check.
+3. Press **Approve** on a passed plan to get the work order.
+4. Press **Try "just wait" by hand**, then **Approve**. It is blocked and approval is refused.
+5. Click **I-80 pass: road closed, camera fine**. Sending a technician is flagged there, because neighbouring traffic has dropped too.
+
+## What it does
+
+| Part | What it does |
+|---|---|
+| Sensor board | Lists sites with their state and the time until a customer sees a gap |
+| Site readings | Editable readings; **Re-check with these readings** runs the diagnosis again |
+| Diagnosis | Names the likely problem and what is wrong with the current response |
+| Proposed response | An action, a priority and whether to tell the customer |
+| Approved work order | The order text and the last approvals |
+| Evaluation | Scores the offline diagnosis, checks and rule planner |
+
+On the board, broken sites come first. Among them, those that other sites cover poorly rank above well covered ones, then by time left.
+
+## How the AI is kept honest
+
+- **Code checks what the model proposes.** The model gives an action, a priority and a notice choice, and field rules test them. The limit: the rules set floors, so a higher priority than needed passes.
+- **The server refuses to approve a blocked plan.** It decides the verdict itself. The limit: there is no sign-in, and approval only records the order in memory.
+- **A quiet road is told apart from a broken camera.** With a working heartbeat and neighbouring traffic under 20% of normal, the road is judged quiet. The limit: with the heartbeat lost, the diagnosis does not use traffic.
+- **Remote reboots have limits.** No reboot is accepted below 20% battery, or after two tries, or after one when the camera is online but reads nothing. The limit: these come from the readings shown, which nobody verifies.
+- **It works with no model.** With no gateway set, a rule planner answers and says so. Its plan goes through the same checks.
+
+![A plan to wait, blocked with each failed check](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/roadside-sensor-gap-watch/docs/after.webp)
+
+## Architecture
+
+```mermaid
+flowchart LR
+  B[Browser page] --> A[FastAPI app]
+  A --> D[Diagnosis and ranking]
+  A --> R[Rule planner]
+  A -->|optional| G[Model gateway]
+  R --> C[Field rule checks]
+  G --> C
+  C --> W[Work order text]
+```
+
+## Stack
+
+| Layer | Choice |
+|---|---|
+| App | Python 3.11, FastAPI, Pydantic, uvicorn |
+| Screen | One static HTML page with inline script |
+| AI | Optional chat gateway, set by `LLM_GATEWAY_URL` |
+| Storage | In memory, no database |
+| Tests | pytest and an offline evaluation |
 
 ## Run it
 
+Needs Python 3.11 or newer.
+
 ```bash
+cd projects/roadside-sensor-gap-watch
 pip install -e ".[dev]"
-uvicorn gapwatch.api:app --reload          # http://127.0.0.1:8000
-LLM_GATEWAY_URL=http://localhost:8080 uvicorn gapwatch.api:app   # with a model
-python -m gapwatch.evaluate                # per-class scores, exit 1 on regression
 pytest -q
+python -m gapwatch.evaluate
+uvicorn gapwatch.api:app --reload
 ```
 
-## Why it is built this way
-
-- **Rank by customer impact, not by alarm time.** A silent camera whose trucks are seen by the next site can wait; one with no overlap cannot.
-- **Silence is not failure.** The device heartbeat and the traffic at neighbouring sites separate a dead camera from a closed road, so nobody drives hours to a working one.
-- **The model never dispatches anyone.** It proposes three fields; code accepts or rejects them, and a person approves.
-- **Field results feed the rules.** Every work order asks for the cause found on site.
-- **Works with no model at all.** Every model step has a rule-based path, so tests and the evaluation give the same numbers every run.
+Then open http://127.0.0.1:8000. Set `LLM_GATEWAY_URL` before starting to use a model.
 
 ## Technical details
 
-- Python 3.11, FastAPI, one static page, no database. Proposals and the audit log live in memory.
-- **Diagnosis** (`domain.py`): heartbeat lost and battery under 20% = power failure; heartbeat lost otherwise = link or software hang; heartbeat fine with neighbour traffic under 20% of normal = quiet road; fewer than 5 expected reads missed = normal lull; otherwise online but blind.
-- **Rules:** a down camera needs an action; no reboot below 20% battery, after two reboots, or after one when the camera is online but blind; p1 when the customer gap is within 60 minutes and under 80% of trucks are seen elsewhere; the customer is told when the fix cannot land before the gap.
-- **Change checks:** priority on a down camera cannot be lowered and a sent customer notice cannot be withdrawn.
-- `kit.py`: the propose, verify, retry loop (two attempts, the second gets the rejection reasons), strict JSON parsing, and the gateway client (`LLM_GATEWAY_URL`). An unreachable gateway falls back to the rule planner and the page says so.
-- The evaluation scores the offline paths (diagnosis and rules, guard, rule planner). It does not score the live model.
+- **Diagnosis:** a lost heartbeat means power failure when the battery is under 20%, otherwise a link or software hang. A working heartbeat means a quiet road, a normal lull (fewer than 5 reads missed) or online but blind.
+- **Priority and notice:** a camera judged down needs p1 when its gap is within 60 minutes and under 80% of trucks are seen elsewhere. For a down camera covered that poorly, the customer is told when the fix cannot land in time.
+- **Privacy:** with a gateway set, **Ask the model** sends it a summary of the site readings and a visitor id from the network address or forwarding header.
+- **Memory:** the last 200 proposals and 50 approvals are kept until restart. After you approve, the page shows the last 5 approvals, including other visitors'.
+- **Model replies:** a plan that cannot be read gets a second try. A badly formed gateway response can end in a server error.
+- **Not included:** real cameras, a ticket system or customer messages. Nothing in the app feeds field findings back into the rules.
