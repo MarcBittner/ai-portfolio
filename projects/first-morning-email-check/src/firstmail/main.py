@@ -56,6 +56,11 @@ async def lost(request: Request, error: HTTPException):
     return JSONResponse({"error": "There is nothing at this address."}, error.status_code, error.headers)
 
 
+@app.exception_handler(Exception)
+async def fault(_: Request, __: Exception):
+    return JSONResponse({"error": "These files could not be checked. Your answers are kept; undo the last change and try again."}, 500)
+
+
 @app.middleware("http")
 async def guard(request: Request, call_next):
     if request.method == "POST":

@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { columns, isOpen, labelOf, notes, onlySome } from "./logic";
+import { columns, decode, isOpen, labelOf, notes, onlySome } from "./logic";
 import type { Answers, Email, Files, Point, Result, Seller, StageAnswer, Total } from "./types";
 
 type Work = { files: Files; today: string; answers: Answers; sample: "first" | "later" | "own" };
@@ -11,11 +11,14 @@ const ABOUT: Record<string, string> = {
   messages: "Sent mail: mailbox, contact_email, date", report: "The customer's own pipeline report: owner_id, open_deals, open_amount",
 };
 
+/** Refused means the server read the files and found a fault in them, so asking again does not help. */
+class Fault extends Error { constructor(text: string, readonly refused = false) { super(text); } }
+
 async function call<T>(path: string, body?: unknown): Promise<T> {
-  const answer = await fetch(path, body ? { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) } : undefined)
-    .catch(() => { throw new Error("The server cannot be reached. Your answers are kept in this tab; try again."); });
+  const answer = await fetch(path, { signal: AbortSignal.timeout(60_000), ...(body ? { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) } : {}) })
+    .catch(() => { throw new Fault("The server cannot be reached. Your answers are kept in this tab; try again."); });
   const data = await answer.json().catch(() => null);
-  if (!answer.ok || !data) throw new Error(data?.error ?? "The server gave no answer. Your answers are kept in this tab; try again.");
+  if (!answer.ok || !data) throw new Fault(data?.error ?? "The server gave no answer. Your answers are kept in this tab; try again.", answer.status === 422 || answer.status === 413);
   return data as T;
 }
 const check = (w: Work) => call<Result>("/api/check", { files: w.files, today: w.today, answers: w.answers });
@@ -39,6 +42,7 @@ export default function App() {
   const [error, setError] = useState("");
   const [ownError, setOwnError] = useState(false);
   const [said, setSaid] = useState("");
+  const [refused, setRefused] = useState(false);
   const main = useRef<HTMLDivElement>(null);
   const asked = useRef(0);
   const settledAt = useRef(0);
@@ -54,7 +58,7 @@ export default function App() {
       setWork(clean); keep(clean); setResult(r); setView(next(r)); setSaid(say(r)); setError("");
       return true;
     } catch (e) {
-      if (mine === asked.current) setError((e as Error).message);
+      if (mine === asked.current) { setError((e as Error).message); setRefused(e instanceof Fault && e.refused); }
       return false;
     } finally {
       if (mine === asked.current) setBusy(false);
@@ -71,14 +75,15 @@ export default function App() {
       await go({ ...s, answers, sample: later ? "later" : "first" }, (r) => later
         ? `The next day's export is in. ${count(Object.keys(answers).length - r.dropped.length, "answer")} still hold, ${count(r.points.filter(isOpen).length, "question")} new.`
         : "", first);
-    } catch (e) { setError((e as Error).message); }
+    } catch (e) { setOwnError(false); setError((e as Error).message); }
   }, [go]);
 
   useEffect(() => {
     const kept = load();
-    if (kept) go(kept, () => "", first).then((ok) => { if (!ok) sample(false); });
-    else sample(false);
+    if (kept) go(kept, () => "", first); else sample(false);
   }, [go, sample]);
+  // Kept work the server does not accept makes way for the sample. If the server is only away, the work stays.
+  useEffect(() => { if (refused && !result) { setRefused(false); sample(false); } }, [refused, result, sample]);
 
   if (!result || !work) return <main className="wait"><h1>First morning email check</h1><p role="status">{error || "Reading the exports."}</p>
     {error && <button className="main" onClick={() => location.reload()}>Try again</button>}</main>;
@@ -97,8 +102,14 @@ export default function App() {
       return `${value === null ? "Taken back" : `Saved: ${labelOf(p, value)}`}. ${who.length ? `${who.join(" and ")} can get the email now. ` : ""}`
         + (stuck.length ? `Held back: ${stuck.map((s) => s.name).join(", ")}. ${stuck[0].problem}` : `${now} of ${r.sellers.length} are ready.`);
     }, (r) => value === null || r.sellers.some((s) => s.problem) ? { point: p.id } : first(r))
-      .then((ok) => { settledAt.current = Date.now(); if (ok && main.current && main.current.getBoundingClientRect().top < 0) main.current.scrollIntoView(); });
+      .then(() => { settledAt.current = Date.now(); toTop(); });
   };
+  const toTop = () => requestAnimationFrame(() => {  // once the new text is on the page, or it would push itself out of view
+    if (main.current && main.current.getBoundingClientRect().top < 0) main.current.scrollIntoView();
+  });
+  const show = (next: { point?: string; seller?: string }) => { setView(next); setSaid(""); toTop(); };
+  const waiting = result.sellers.some((s) => s.waits_for.length);
+  const stuck = result.sellers.some((s) => s.problem);
   const point = result.points.find((p) => p.id === view.point);
   const seller = result.sellers.find((s) => s.id === view.seller);
 
@@ -109,30 +120,30 @@ export default function App() {
     </header>
     <main aria-busy={busy}>
       <h1>{ready} of {result.sellers.length} sellers can get their first morning email</h1>
-      <p className="lead">{open.length
-        ? <>The CRM and mail exports leave {count(open.length, "question")} open. Guess wrong and a seller reads a wrong amount, a wrong date or
-          somebody else's deals. Start with the question below: compare the emails, then pick the right one.</>
+      <p className="lead">{waiting
+        ? <>For the person who sets up a new customer. Each seller should get a morning email about their own deals, but the customer's
+          CRM and mail exports leave {count(open.length, "question")} open. Compare the emails below and pick the right answer.</>
+        : open.length && !stuck ? `${count(open.length, "question")} still open, but no answer changes an email.`
         : ready === result.sellers.length ? "Every question is answered and every pipeline matches the customer's own report."
-          : "Every question is answered, but something still does not fit. The sellers held back say what."}</p>
-      <p className="said" role="status">{said}</p>
-      {error && !ownError && <p className="error" role="alert">{error}</p>}
-
+          : "The answers are in, but something still does not fit. Open a seller who is held back to see what."}</p>
       <div className="desk">
         <div ref={main} className="sheet">
+          <p className={stuck ? "said stuck" : "said"} role="status">{said}</p>
+          {error && !ownError && <p className="error" role="alert">{error}</p>}
           {point && <Question key={point.id} p={point} work={work} busy={busy} answer={(v) => answer(point, v)} />}
-          {seller && <OneSeller s={seller} today={result.today} points={result.points} show={(id) => setView({ point: id })} />}
+          {seller && <OneSeller s={seller} today={result.today} points={result.points} show={(id) => show({ point: id })} />}
           {!open.length && work.sample === "first" && ready === result.sellers.length && <div className="next">
             <p>Tomorrow the customer sends some files again. Your answers should hold, and only what is new should come up.</p>
             <button className="main" onClick={() => sample(true, work.answers)}>Load the next day's export</button></div>}
         </div>
         <nav aria-label="Questions and sellers">
           <h2>Questions</h2>
-          <ol>{result.points.map((p) => <li key={p.id}><button className={`row ${view.point === p.id ? "on" : ""}`} onClick={() => setView({ point: p.id })}>
+          <ol>{result.points.map((p) => <li key={p.id}><button className={`row ${view.point === p.id ? "on" : ""}`} onClick={() => show({ point: p.id })}>
             <b>{p.title}</b>
             <small>{isOpen(p) ? p.sellers.length ? `Holds back ${count(p.sellers.length, "seller")}` : "Changes no email" : `Answered: ${labelOf(p, p.answer)}`}</small>
           </button></li>)}</ol>
           <h2>Sellers</h2>
-          <ul>{result.sellers.map((s) => <li key={s.id}><button className={`row ${view.seller === s.id ? "on" : ""} ${s.ready ? "ok" : ""}`} onClick={() => setView({ seller: s.id })}>
+          <ul>{result.sellers.map((s) => <li key={s.id}><button className={`row ${view.seller === s.id ? "on" : ""} ${s.ready ? "ok" : ""}`} onClick={() => show({ seller: s.id })}>
             <b>{s.name}</b> <small>{s.ready ? "Ready" : s.problem ? "Held back" : `Waits for ${count(s.waits_for.length, "answer")}`}</small>
           </button></li>)}</ul>
         </nav>
@@ -146,7 +157,7 @@ export default function App() {
       <Notes text={notes(result)} />
       <Own work={work} counts={result.counts} busy={busy} error={ownError ? error : ""} use={(w, what) => go({ ...w, sample: "own" },
         (r) => `${what} ${count(r.points.filter(isOpen).length, "question")} open.${r.dropped.length ? ` ${count(r.dropped.length, "answer")} no longer fit and were dropped.` : ""}`, first)} />
-      <footer>All companies, people and deals in the sample are invented. Files and answers stay in this browser tab. The server checks them and keeps nothing.</footer>
+      <footer>All companies, people and deals in the sample are invented. Files and answers stay in this browser tab. The server checks them and keeps nothing. Amounts are in dollars.</footer>
     </main>
   </>;
 }
@@ -233,29 +244,35 @@ function Notes({ text }: { text: string }) {
 
 function Own({ work, counts, busy, error, use }: { error: string; work: Work; counts: Record<string, number>; busy: boolean; use: (w: Work, what: string) => Promise<boolean> }) {
   const [kind, setKind] = useState("deals");
-  const [text, setText] = useState(work.files.deals);
+  const [draft, setDraft] = useState<Files>({});
   const [today, setToday] = useState(work.today);
   const [fault, setFault] = useState("");
-  useEffect(() => { setText(work.files[kind]); setToday(work.today); }, [work, kind]);
+  // Edits stay until files are taken over, so several files that belong together can be pasted one after the other.
+  useEffect(() => { setDraft({}); setToday(work.today); setFault(""); }, [work.files, work.today]);
+  const text = draft[kind] ?? work.files[kind];
+  const edited = Object.keys(draft).filter((k) => draft[k] !== work.files[k]);
+  const run = (files: Files, names: string[]) => use({ ...work, today, files }, names.length ? `Read ${names.join(", ")}.` : "Checked again.")
+    .then((ok) => { if (ok) scrollTo({ top: 0 }); });
   const several = async (list: FileList | null) => {
     if (!list?.length) return;
-    const files = { ...work.files };
+    const files = { ...work.files, ...draft };
     const used: string[] = [];
     for (const f of Array.from(list)) {
       const name = Object.keys(ABOUT).find((k) => f.name.toLowerCase().includes(k)) ?? (list.length === 1 ? kind : "");
       if (!name) { setFault(`${f.name}: put one of these words in the file name: ${Object.keys(ABOUT).join(", ")}.`); return; }
-      files[name] = await f.text(); used.push(name);
+      if (used.includes(name)) { setFault(`Two of these files were taken for ${name}. Rename one so that its name says what it holds.`); return; }
+      files[name] = decode(await f.arrayBuffer()); used.push(name);
     }
     setFault("");
-    use({ ...work, files }, `Read ${used.join(", ")}.`);
+    run(files, [...new Set([...edited, ...used])]);
   };
   return <section id="own"><h2>Use your own files</h2>
-    <p>Edit or paste any of the seven files, or choose CSV files. Common CRM column names are recognised. Ids have to match between the files, so replace those that belong together at once.</p>
-    <label>File <select value={kind} onChange={(e) => setKind(e.target.value)}>{Object.keys(ABOUT).map((k) => <option key={k} value={k}>{k} ({counts[k]} rows)</option>)}</select></label>{" "}
+    <p>Edit or paste any of the seven files, or choose CSV files. Common CRM column names are recognised. Ids have to match between the files, so change those that belong together before you press the button.</p>
+    <label>File <select value={kind} onChange={(e) => setKind(e.target.value)}>{Object.keys(ABOUT).map((k) => <option key={k} value={k}>{k} ({edited.includes(k) ? "edited" : `${counts[k]} rows`})</option>)}</select></label>{" "}
     <label>Morning of <input type="date" value={today} onChange={(e) => setToday(e.target.value)} /></label>
     <p className="about">{ABOUT[kind]}</p>
-    <textarea aria-label={`${kind} as CSV`} value={text} spellCheck={false} onChange={(e) => setText(e.target.value)} />
-    <div className="acts"><button className="main" disabled={busy || !today} onClick={() => use({ ...work, today, files: { ...work.files, [kind]: text } }, `Read ${kind}.`).then((ok) => { if (ok) scrollTo({ top: 0 }); })}>Check with this file</button>
+    <textarea aria-label={`${kind} as CSV`} value={text} spellCheck={false} onChange={(e) => setDraft({ ...draft, [kind]: e.target.value })} />
+    <div className="acts"><button className="main" disabled={busy || !today} onClick={() => { setFault(""); run({ ...work.files, ...draft }, edited); }}>Check these files</button>
       <label className="file">Choose CSV files <input type="file" multiple accept=".csv,.tsv,.txt" onChange={(e) => { several(e.target.files); e.target.value = ""; }} /></label></div>
     {(fault || error) && <p className="error" role="alert">{fault || `${error} The files used before are still in place.`}</p>}
   </section>;

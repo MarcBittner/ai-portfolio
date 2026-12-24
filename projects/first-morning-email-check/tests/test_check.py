@@ -114,6 +114,65 @@ def test_a_file_with_an_unreadable_amount_says_which_row():
     assert not dana["ready"] and "D01" in dana["problem"]
 
 
+def test_only_the_likely_answers_are_worked_out_so_many_mailboxes_stay_quick():
+    f = sample_files()
+    f["mailboxes"] += "".join(f"box{i}@cresthillmedia.example,Box {i},\n" for i in range(150))
+    desk_runs = []
+    whole = check.Desk._outcome
+    try:
+        check.Desk._outcome = lambda self, a: desk_runs.append(1) or whole(self, a)
+        r = check.run(check.load(f), {}, TODAY)
+        few = len(desk_runs)
+        r2 = check.run(check.load(f), {"mailbox:U3": "box7@cresthillmedia.example"}, TODAY)
+    finally:
+        check.Desk._outcome = whole
+    assert few < 80
+    assert len(next(p for p in r["points"] if p["id"] == "mailbox:U3")["options"]) > 150
+    # An unlikely answer that was chosen still shows its email.
+    chosen = next(o for p in r2["points"] if p["id"] == "mailbox:U3" for o in p["options"] if o["value"].startswith("box7@"))
+    assert chosen["email"]["to"] == "box7@cresthillmedia.example"
+
+
+def test_an_account_id_may_hold_a_plus_sign():
+    f = sample_files()
+    for kind in ("accounts", "contacts", "deals"):
+        f[kind] = f[kind].replace("A26", "A+26").replace("A01", "A+01")
+    r = check.run(check.load(f), {"same:A+01+A+26": "merge"}, TODAY)
+    assert next(p for p in r["points"] if p["id"] == "same:A+01+A+26")["answer"] == "merge"
+
+
+def lee(files, answers=None):
+    return next(p for p in check.run(check.load(files), answers or {}, TODAY)["points"] if p["id"] == "owner:U8")
+
+
+def test_who_wrote_last_is_named_with_the_right_date():
+    f = sample_files()
+    contact = next(x for x in f["contacts"].splitlines() if ",A10," in x).split(",")[3]
+    before = next(e for e in lee(f)["evidence"] if e.startswith("Lakeview"))
+    f["messages"] += f"traffic@cresthillmedia.example,{contact},2027-03-08\n"
+    # The traffic desk is nobody's mailbox, so the seller keeps the account and the seller's own date.
+    assert next(e for e in lee(f)["evidence"] if e.startswith("Lakeview")) == before
+
+
+def test_a_mailbox_that_is_still_a_question_is_not_passed_over():
+    f = sample_files()
+    contact = next(x for x in f["contacts"].splitlines() if ",A10," in x).split(",")[3]
+    f["messages"] += f"chris.lane@cresthillmedia.example,{contact},2027-03-08\n"
+    p = lee(f)
+    assert "Lakeview Homes: chris.lane@cresthillmedia.example wrote last, on 2027-03-08. Whose mailbox that is, is still a question." in p["evidence"]
+    assert p["suggestion"] is None
+    p = lee(f, {"mailbox:U3": "chris.lane@cresthillmedia.example"})
+    assert "Lakeview Homes: Chris Lane wrote last, on 2027-03-08." in p["evidence"] and p["suggestion"] == "by_mail"
+
+
+def test_a_fault_names_the_line_of_the_file_also_after_empty_lines():
+    f = sample_files()
+    f["deals"] = f["deals"].replace("D02,", "\n\nD02,").replace(",U5,", ",U99,")
+    line = next(n for n, x in enumerate(f["deals"].split("\n"), 1) if ",U99," in x)
+    with pytest.raises(files_error(), match=f"deals, line {line}:"):
+        check.load(f)
+
+
 def test_references_between_files():
     f = sample_files()
     f["deals"] = f["deals"].replace(",U5,", ",U99,")

@@ -23,8 +23,8 @@ The media company, its sellers and their deals are invented.
 1. Read the first line: 2 of 8 sellers can get the email. Under the question about Chris Lane's mailbox, press **Choose this** for christine.lane. Two people are held back at once, because that mailbox belongs to somebody else.
 2. Press **Use the suggestion** there, and again on each question that follows. The yellow lines are the ones your answer decides.
 3. At 8 of 8, press **Load the next day's export**. Seven answers still hold, and only one new stage needs a decision.
-4. Open the question about the stage "Pending traffic" in the list and press **Choose this** under **Still open**. Three totals no longer match the customer's report, and the sellers behind them are held back.
-5. Under **Use your own files**, change a line of a file and press **Check with this file**.
+4. Open the question about the stage "Pending traffic" in the list and press **Choose this** under **Still open**. Three more totals no longer match the customer's report, and the sellers behind them are held back.
+5. Under **Use your own files**, change a line of one or more files and press **Check these files**.
 
 ## What it does
 
@@ -38,13 +38,13 @@ The media company, its sellers and their deals are invented.
 
 ## Why it is built this way
 
-- **A question matters only if it changes an email.** The check works out all emails under each likely answer. A seller waits only for questions that change their own email or total, so two can start before anything is answered.
+- **A question matters only if it changes an email.** For each question the check works out all emails under each likely answer, with the other questions at the answer given or suggested. A seller waits only for questions that change their own email or total, so two can start before anything is answered.
 - **The customer's report decides where it can.** For amounts and stage names the check tries the combinations and suggests what makes every total match. When won and lost both fit, a short word list decides, and the reason says so.
 - **A doubtful email is held back.** If two sellers have the same mailbox, or a total does not match, the sellers wait and the screen says why.
-- **Nothing is dropped in silence.** A deal whose account is missing from the export is named in the seller's email.
+- **A missing account is named.** If the export lacks an account, the seller's email lists the open deals it could not cover.
 - **A model may only suggest.** With `LLM_GATEWAY_URL` set, a language model can explain an unknown stage name. It sees stage names and nothing else. If its answer would break the customer's report, the rules answer and the screen says why.
 
-![The amounts of one market, read both ways](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/first-morning-email-check/docs/detail.png)
+![A stage read the wrong way: the totals no longer match and three sellers are held back](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/first-morning-email-check/docs/detail.png)
 
 ## Architecture
 
@@ -94,10 +94,10 @@ Then open http://localhost:8080.
 
 ## Technical details
 
-- **Files:** users, mailboxes, accounts, contacts, deals, sent mail, and the customer's report. Common CRM column names are recognised. At most 3000 rows each and 2 MB together.
+- **Files:** users, mailboxes, accounts, contacts, deals, sent mail, and the customer's report. Common CRM column names are recognised. At most 3000 rows each and 2 MB together, and at most 40 open questions. Amounts in dollars only; others are reported as unreadable.
 - **Email rules:** open deals that close within 7 days without a next step, whose close date has passed, or whose account got no message for more than 14 days. At most five lines.
 - **Same account:** the same website in the same market is suggested as a duplicate. In two markets it stays two accounts.
-- **Deals of people who left:** they go to whoever wrote last to the account, within 45 days.
+- **Deals of people who left:** the suggestion is the seller who wrote last to the account, within 45 days.
 - **Privacy:** the server keeps nothing, so a restart loses nothing. The work stays in the browser tab.
 - **Model settings:** `LLM_GATEWAY_URL`, and if needed `LLM_MODEL`, `LLM_API_KEY` and `LLM_TIMEOUT`.
 - **Not included:** live links to a CRM or mail system, app consent and sign-on, sending the email, and writing back to the CRM.

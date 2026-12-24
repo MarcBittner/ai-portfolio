@@ -35,26 +35,30 @@ def _key(text: str) -> str:
 
 
 def read(kind: str, text: str) -> list[dict[str, str]]:
-    head_line = text.lstrip("\ufeff\r\n ").split("\n", 1)[0]
-    sep = max("\t;,", key=head_line.count)
+    text = text.lstrip("\ufeff")
+    sep = max("\t;,", key=text.lstrip().split("\n", 1)[0].count)
+    lines, start = [], 1  # each row with the line it starts on, as an editor counts them
     try:
-        lines = list(csv.reader(io.StringIO(text.lstrip("\ufeff\r\n ")), delimiter=sep, strict=True))
+        table = csv.reader(io.StringIO(text), delimiter=sep, strict=True)
+        for cells in table:
+            if any(c.strip() for c in cells):
+                lines.append((start, cells))
+            start = table.line_num + 1
     except csv.Error as e:
         raise FileError(f"{kind}: this is not readable CSV ({e}).") from e
     if not lines:
         raise FileError(f"{kind}: the file is empty.")
-    head = [_key(h) for h in lines[0]]
+    titles = lines[0][1]
+    head = [_key(h) for h in titles]
     at: dict[str, int] = {}
     for column, others in FILES[kind].items():
         found = [i for name in (_key(column), *others) for i, h in enumerate(head) if h == name]
         if found:
             at[column] = found[0]
     if lost := [c for c in FILES[kind] if c not in at]:
-        raise FileError(f"{kind}: no column for {', '.join(lost)}. The first line has: {', '.join(lines[0])[:200]}.")
+        raise FileError(f"{kind}: no column for {', '.join(lost)}. The first line has: {', '.join(titles)[:200]}.")
     rows, seen = [], {}
-    for n, cells in enumerate(lines[1:], 2):
-        if not any(c.strip() for c in cells):
-            continue
+    for n, cells in lines[1:]:
         if len(cells) != len(head):
             raise FileError(f"{kind}, line {n}: {len(cells)} values, but the first line names {len(head)} columns.")
         row = {c: cells[i].strip() for c, i in at.items()}
@@ -64,7 +68,7 @@ def read(kind: str, text: str) -> list[dict[str, str]]:
             if row[key].lower() in seen:
                 raise FileError(f"{kind}, line {n}: {key} {row[key]} is already on line {seen[row[key].lower()]}.")
             seen[row[key].lower()] = n
-        rows.append(row)
+        rows.append(row | {"line": str(n)})
     if not rows:
         raise FileError(f"{kind}: there is no row under the first line.")
     if len(rows) > MAX_ROWS:

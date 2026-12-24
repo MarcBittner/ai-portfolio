@@ -40,6 +40,24 @@ def test_bad_input_gets_a_sentence():
     assert web.get("/api/none").status_code == 404
 
 
+@pytest.mark.parametrize("change", [
+    {"today": "0001-01-01"}, {"today": "9999-12-31"},
+    {"files": sample_files() | {"report": "owner_id,open_deals,open_amount\nU1,\u00b2,5"}},
+    {"files": sample_files() | {"report": "owner_id,open_deals,open_amount\nU1," + "9" * 30 + ",5"}}])
+def test_odd_dates_and_numbers_get_a_sentence(change):
+    r = post(**change)
+    assert r.status_code == 422 and r.json()["error"].endswith(".")
+
+
+def test_a_fault_nobody_thought_of_gets_a_sentence_too(monkeypatch):
+    def broken(*_, **__):
+        raise RuntimeError("inside")
+    monkeypatch.setattr(check, "run", broken)
+    r = TestClient(app, raise_server_exceptions=False).post(
+        "/api/check", json={"files": sample_files(), "today": "2027-03-09", "answers": {}})
+    assert r.status_code == 500 and "inside" not in r.text and "could not be checked" in r.json()["error"]
+
+
 def say(value, why="Traffic follows the order."):
     return lambda system, prompt: json.dumps({"meaning": value, "why": why})
 

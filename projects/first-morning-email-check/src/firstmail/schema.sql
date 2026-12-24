@@ -12,6 +12,8 @@ CREATE TABLE report (owner_id TEXT PRIMARY KEY, open_deals INT, open_amount REAL
 CREATE INDEX contact_account ON contacts (account_id);
 CREATE INDEX message_contact ON messages (contact_email);
 
+CREATE TABLE contacted (account_id TEXT PRIMARY KEY, day TEXT);  -- last message to each account, made once
+
 CREATE TABLE date_style (market TEXT PRIMARY KEY, style TEXT);
 CREATE TABLE amount_style (market TEXT PRIMARY KEY, style TEXT);
 CREATE TABLE stage_meaning (stage TEXT PRIMARY KEY, meaning TEXT);
@@ -41,8 +43,8 @@ LEFT JOIN stage_meaning sm ON sm.stage = d.stage
 LEFT JOIN successor x ON x.user_id = d.owner_id AND x.account_id = d.account_id;
 
 CREATE VIEW last_contact AS
-SELECT a.main_id, max(m.date) AS day
-FROM account a JOIN contacts c USING (account_id) JOIN messages m ON m.contact_email = c.email
+SELECT a.main_id, max(c.day) AS day
+FROM account a JOIN contacted c USING (account_id)
 GROUP BY a.main_id;
 
 -- One row for each thing worth telling a seller about an open deal; the most pressing reason wins.

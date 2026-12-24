@@ -4,6 +4,11 @@ export type Column = { options: Option[]; email: Email | null };
 
 const same = (a: Email | null, b: Email | null) => JSON.stringify(a) === JSON.stringify(b);
 
+/** Spreadsheets on Windows often save CSV in an older encoding. Read as UTF-8, their accents would be lost. */
+export function decode(bytes: ArrayBuffer): string {
+  try { return new TextDecoder("utf-8", { fatal: true }).decode(bytes); } catch { return new TextDecoder("windows-1252").decode(bytes); }
+}
+
 /** One column for each different email. Options that lead to the same email share a column. */
 export function columns(point: Point): Column[] {
   const out: Column[] = [];

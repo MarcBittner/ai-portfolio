@@ -1,6 +1,7 @@
 """Finds what the exports leave open, and works out for each seller whether an open point could change the email."""
 import itertools
 import json
+import re
 import sqlite3
 from collections import Counter, defaultdict
 from datetime import date, timedelta
@@ -41,18 +42,18 @@ def load(texts: dict[str, str]) -> Data:
     data = {kind: files.read(kind, texts[kind]) for kind in files.FILES}
     users = {u["user_id"] for u in data["users"]}
     for kind in ("accounts", "deals", "report"):
-        for n, row in enumerate(data[kind], 2):
+        for row in data[kind]:
             if row["owner_id"] not in users:
-                raise FileError(f"{kind}, row {n}: owner {row['owner_id']} is not in the users file.")
+                raise FileError(f"{kind}, line {row['line']}: owner {row['owner_id']} is not in the users file.")
     markets = Counter(u["market"] for u in data["users"])
     if "" in markets:
         raise FileError("users: each user needs a market, because date and number styles are settled by market.")
-    for n, row in enumerate(data["report"], 2):
-        if not row["open_deals"].isdigit() or values.read_amount(row["open_amount"], "point") is None:
-            raise FileError(f"report, row {n}: open_deals and open_amount must be plain numbers such as 3 and 34100.50.")
-    for n, row in enumerate(data["messages"], 2):
+    for row in data["report"]:
+        if not re.fullmatch("[0-9]{1,9}", row["open_deals"]) or values.read_amount(row["open_amount"], "point") is None:
+            raise FileError(f"report, line {row['line']}: open_deals and open_amount must be plain numbers such as 3 and 34100.50.")
+    for row in data["messages"]:
         if values.read_date(row["date"], "mdy") is None or not row["date"][:4].isdigit():
-            raise FileError(f"messages, row {n}: the date must be written year first, such as 2027-03-09.")
+            raise FileError(f"messages, line {row['line']}: the date must be written year first, such as 2027-03-09.")
         row["date"] = row["date"][:10]
     return data
 
@@ -60,8 +61,11 @@ def load(texts: dict[str, str]) -> Data:
 class Desk:
     """The exports in an in-memory SQLite database, with one set of answers at a time."""
 
-    def __init__(self, data: Data, today: date):
+    def __init__(self, data: Data, today: date, answers: Answers | None = None):
+        if not 2000 <= today.year <= 2100:
+            raise FileError("The morning must be a date between the years 2000 and 2100.")
         self.data, self.today = data, today
+        self.chosen = answers or {}
         self.db = db = sqlite3.connect(":memory:")
         db.row_factory = sqlite3.Row
         db.executescript(SCHEMA)
@@ -83,11 +87,14 @@ class Desk:
         db.executemany("INSERT INTO messages VALUES (lower(:mailbox),lower(:contact_email),:date)", data["messages"])
         db.executemany("INSERT INTO report VALUES (?,?,?)", [
             (r["owner_id"], int(r["open_deals"]), values.read_amount(r["open_amount"], "point")) for r in data["report"]])
+        db.execute("INSERT INTO contacted SELECT c.account_id, max(m.date) FROM contacts c JOIN messages m "
+                   "ON m.contact_email = c.email GROUP BY 1")
         db.execute("INSERT INTO today VALUES (?)", (today.isoformat(),))
         self.mail = {r["address"]: r["name"] for r in self.rows("SELECT address, name FROM mailboxes")}
         self.settled: list[dict] = []
         self.fixed: Answers = {}
         self.points: list[dict] = []
+        self.pairs: dict[str, tuple[str, str]] = {}
         self._find()
         self._seen: dict[str, dict] = {}
 
@@ -203,7 +210,11 @@ class Desk:
         active = [u for u in self.data["users"] if u["active"].lower() in ("yes", "true", "1", "active")]
         since = (self.today - timedelta(days=RECENT_DAYS)).isoformat()
         self.writer: dict[tuple[str, str], str] = {}
-        by_mail = {self.fixed.get(f"mailbox:{u['user_id']}"): u["user_id"] for u in active}
+        mine_is = {u["user_id"]: self.fixed.get(id_ := f"mailbox:{u['user_id']}") or self.chosen.get(id_) for u in active}
+        by_mail = {box: user for user, box in mine_is.items() if box}
+        # Mailboxes that may still turn out to belong to a seller. Passing one over would name the wrong person.
+        asked = {o["value"] for p in self.points if p["id"].startswith("mailbox:") and p["id"] not in self.chosen
+                 for o in p["options"] if o["likely"]} - by_mail.keys()
         for u in self.data["users"]:
             mine = [d for d in self.data["deals"] if d["owner_id"] == u["user_id"]]
             if u in active or not mine:
@@ -213,12 +224,16 @@ class Desk:
                 got = self.rows("SELECT m.mailbox, count(*) AS n, max(m.date) AS last, a.name FROM messages m JOIN contacts c "
                                 "ON c.email = m.contact_email JOIN accounts a USING (account_id) WHERE account_id = ? AND m.date >= ? "
                                 "GROUP BY m.mailbox ORDER BY last DESC, n DESC", account, since)
-                heir = next((by_mail[r["mailbox"]] for r in got if r["mailbox"] in by_mail), None)
-                if heir:
+                last = next((r for r in got if r["mailbox"] in by_mail or r["mailbox"] in asked), None)
+                if last and last["mailbox"] in by_mail:
+                    heir = by_mail[last["mailbox"]]
                     self.writer[u["user_id"], account] = heir
-                    evidence.append(f"{got[0]['name']}: {self.user(heir)['name']} wrote last, on {got[0]['last']}.")
+                    evidence.append(f"{last['name']}: {self.user(heir)['name']} wrote last, on {last['last']}.")
+                elif last:
+                    evidence.append(f"{last['name']}: {last['mailbox']} wrote last, on {last['last']}. "
+                                    "Whose mailbox that is, is still a question.")
                 else:
-                    evidence.append(f"{account}: nobody wrote in the last {RECENT_DAYS} days.")
+                    evidence.append(f"{account}: no seller wrote in the last {RECENT_DAYS} days.")
             complete = all((u["user_id"], d["account_id"]) in self.writer for d in mine)
             self._point(f"owner:{u['user_id']}", f"Who takes over the deals of {u['name']}, who has left?",
                         f"{len(mine)} deal{'s belong' if len(mine) > 1 else ' belongs'} to a user who is not active. Nobody would hear about them.",
@@ -243,6 +258,7 @@ class Desk:
             for same in markets.values():
                 first = same[0]
                 for other in same[1:]:
+                    self.pairs[f"same:{first['account_id']}+{other['account_id']}"] = (other["account_id"], first["account_id"])
                     self._point(f"same:{first['account_id']}+{other['account_id']}",
                                 f"Are {first['name']} and {other['name']} the same account?",
                                 f"Both are in {first['market']} and both have the website {site}. "
@@ -271,16 +287,18 @@ class Desk:
     def outcome(self, answers: Answers) -> dict:
         """Emails and totals under these answers. An open point counts with what a plain import would do."""
         full = {p["id"]: p["default"] for p in self.points} | self.fixed | answers
-        key = json.dumps(full, sort_keys=True)
+        # A mailbox decides who gets an email, not what it says, so the database is asked once for all of them.
+        mail = {id_.partition(":")[2]: v for id_, v in full.items() if id_.startswith("mailbox:") and v != "none"}
+        rest = {id_: v for id_, v in full.items() if not id_.startswith("mailbox:")}
+        key = json.dumps(rest, sort_keys=True)
         if key not in self._seen:
-            self._seen[key] = self._outcome(full)
-        return self._seen[key]
+            self._seen[key] = self._outcome(rest)
+        return self._seen[key] | {"mail": mail}
 
     def _outcome(self, a: Answers) -> dict:
         db = self.db
         for t in ("date_style", "amount_style", "stage_meaning", "successor", "same_account"):
             db.execute(f"DELETE FROM {t}")
-        mail = {}
         for id_, v in a.items():
             kind, _, name = id_.partition(":")
             if kind == "date":
@@ -289,10 +307,8 @@ class Desk:
                 db.execute("INSERT INTO amount_style VALUES (?,?)", (name, v))
             elif kind == "stage":
                 db.execute("INSERT INTO stage_meaning VALUES (?,?)", (name, v))
-            elif kind == "mailbox" and v != "none":
-                mail[name] = v
             elif kind == "same" and v == "merge":
-                db.execute("INSERT INTO same_account VALUES (?,?)", tuple(reversed(name.split("+"))))
+                db.execute("INSERT INTO same_account VALUES (?,?)", self.pairs[id_])
             elif kind == "owner" and v != "none":
                 for d in {d["account_id"] for d in self.data["deals"] if d["owner_id"] == name}:
                     to = self.writer.get((name, d)) if v == "by_mail" else v
@@ -300,7 +316,7 @@ class Desk:
                         db.execute("INSERT INTO successor VALUES (?,?,?)", (name, d, to))
         lines, notes = defaultdict(list), defaultdict(list)
         for r in self.rows("SELECT * FROM email_line WHERE reason IS NOT NULL ORDER BY rank, amount DESC, deal_id"):
-            lines[r["seller_id"]].append({"deal": r["deal_id"], "text": self._say(r)})
+            lines[r["seller_id"]].append(r)
         gap = defaultdict(list)
         for r in self.rows("SELECT seller_id, name FROM deal WHERE main_id IS NULL AND meaning = 'open' AND seller_id IS NOT NULL"):
             gap[r["seller_id"]].append(r["name"])
@@ -324,8 +340,8 @@ class Desk:
         feeds = defaultdict(set)
         for r in self.rows("SELECT DISTINCT seller_id, owner_id FROM deal WHERE seller_id IS NOT NULL"):
             feeds[r["seller_id"]].add(r["owner_id"])
-        return {"lines": {k: v[:MAX_LINES] for k, v in lines.items()}, "notes": {k: [x for x in v if x] for k, v in notes.items()},
-                "gap": set(gap), "totals": totals, "mail": mail, "feeds": feeds}
+        return {"lines": {k: [{"deal": r["deal_id"], "text": self._say(r)} for r in v[:MAX_LINES]] for k, v in lines.items()}, "notes": {k: [x for x in v if x] for k, v in notes.items()},
+                "gap": set(gap), "totals": totals, "feeds": feeds}
 
     def _say(self, r: sqlite3.Row) -> str:
         money = f"${r['amount']:,.2f}".removesuffix(".00") if r["amount"] is not None else "amount not readable"
@@ -401,7 +417,7 @@ def _product(numbers) -> int:
 
 def run(data: Data, answers: Answers, today: date, *, strict: bool = True) -> dict:
     """With strict off, answers that no longer fit, for instance after a new export, are dropped and listed."""
-    desk = Desk(data, today)
+    desk = Desk(data, today, answers)
     known = {p["id"]: {o["value"] for o in p["options"]} for p in desk.points}
     dropped = [id_ for id_, v in answers.items() if v not in known.get(id_, ())]
     if not strict:
@@ -419,8 +435,10 @@ def run(data: Data, answers: Answers, today: date, *, strict: bool = True) -> di
         return (out["mail"].get(seller), [x["text"] for x in out["lines"].get(seller, [])], out["notes"].get(seller, []),
                 [(t["deals"], t["amount"]) for t in out["totals"] if t["owner_id"] == seller])
     for p in desk.points:
-        results = [desk.outcome(best | {p["id"]: o["value"]}) for o in p["options"]]
-        likely = [r for r, o in zip(results, p["options"], strict=True) if o["likely"]]
+        # There can be hundreds of unlikely answers, one for each mailbox. They are worked out only when chosen.
+        shown_options = [o for o in p["options"] if o["likely"] or o["value"] == answers.get(p["id"])]
+        results = [desk.outcome(best | {p["id"]: o["value"]}) for o in shown_options]
+        likely = [r for r, o in zip(results, shown_options, strict=True) if o["likely"]]
         touched = [u for u in active if any(face(r, u) != face(likely[0], u) for r in likely)]
         if p["id"] == "missing:accounts":
             touched = sorted(set(touched) | results[0]["gap"])
@@ -428,7 +446,9 @@ def run(data: Data, answers: Answers, today: date, *, strict: bool = True) -> di
         p["answer"] = answers.get(p["id"])
         # The seller whose email changes most shows best what is at stake.
         shown = max(touched, key=lambda u: len({str(face(r, u)[:3]) for r in results}), default=None)
-        for o, r in zip(p["options"], results, strict=True):
+        for o in p["options"]:
+            o |= {"email": None, "clash": None, "breaks": []}
+        for o, r in zip(shown_options, results, strict=True):
             o["email"] = shown and {"seller": desk.user(shown)["name"], "to": r["mail"].get(shown), "notes": r["notes"].get(shown, []),
                                     "lines": [x["text"] for x in r["lines"].get(shown, [])]}
             o["clash"] = next((desk.user(u)["name"] for u, m in r["mail"].items() if m == o["value"] and p["id"] != f"mailbox:{u}"), None)
@@ -465,7 +485,9 @@ def run(data: Data, answers: Answers, today: date, *, strict: bool = True) -> di
 
 def _off(t: dict) -> str:
     if t["unreadable"]:
-        return f"The amount of {t['unreadable']} cannot be read. Correct it in the deals file."
+        ids = t["unreadable"].split(", ")
+        names = ", ".join(ids[:5]) + (f" and {len(ids) - 5} more" if len(ids) > 5 else "")
+        return f"The amount of {names} cannot be read. Correct it in the deals file, in dollars."
     if t["report_amount"] is None:
         return f"The customer's report has no line for {t['name']}, so the total cannot be compared."
     return (f"The import has {t['deals']} open deals worth ${t['amount']:,.2f} for {t['name']}. "

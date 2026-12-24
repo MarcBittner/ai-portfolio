@@ -14,7 +14,8 @@ def test_dates(text, style, want):
 
 @pytest.mark.parametrize("text,style,want", [
     ("1.250", "point", 1.25), ("1.250", "comma", 1250), ("$12,500.00", "point", 12500), ("$12,500.00", "comma", None),
-    ("4.500,50", "comma", 4500.5), ("4.500,50", "point", None), ("900", "comma", 900), ("12k", "point", None)])
+    ("4.500,50", "comma", 4500.5), ("4.500,50", "point", None), ("900", "comma", 900), ("12k", "point", None),
+    ("USD 900", "point", 900), ("€1.200", "comma", None), ("9" * 400, "point", None)])
 def test_amounts(text, style, want):
     assert read_amount(text, style) == want
 

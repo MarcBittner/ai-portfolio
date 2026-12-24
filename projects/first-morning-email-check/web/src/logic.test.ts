@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { columns, isOpen, notes, onlySome } from "./logic";
+import { columns, decode, isOpen, notes, onlySome } from "./logic";
 import type { Option, Point, Result } from "./types";
 
 const mail = (...lines: string[]) => ({ seller: "Ann", to: "ann@x.example", lines, notes: [] });
@@ -40,4 +40,9 @@ it("notes list what was decided and what is left to ask", () => {
   expect(text).toContain("- What is X? WON. It fits.");
   expect(text).toMatch(/To ask the customer:\n- What is Y\?/);
   expect(text).toContain("- Ann: No mailbox.");
+});
+
+it("keeps accents of files saved by an older spreadsheet", () => {
+  expect(decode(new Uint8Array([0x4a, 0x6f, 0x73, 0xe9]).buffer)).toBe("José");
+  expect(decode(new TextEncoder().encode("José").buffer as ArrayBuffer)).toBe("José");
 });

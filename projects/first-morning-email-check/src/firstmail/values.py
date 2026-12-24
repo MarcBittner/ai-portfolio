@@ -29,10 +29,10 @@ def read_date(text: str | None, style: str) -> str | None:
 
 @lru_cache(20_000)
 def read_amount(text: str | None, style: str) -> float | None:
-    """style 'point' reads 1,234.56 and style 'comma' reads 1.234,56."""
-    if not text:
+    """style 'point' reads 1,234.56 and style 'comma' reads 1.234,56. Other currencies than dollars are not read."""
+    if not text or len(text) > 30:
         return None
-    bare = re.sub(r"[\s$€£]|USD|EUR", "", text)
+    bare = re.sub(r"[\s$]|USD", "", text)
     if style == "point":
         return float(bare.replace(",", "")) if _US.fullmatch(bare) else None
     return float(bare.replace(".", "").replace(",", ".")) if _EU.fullmatch(bare) else None
