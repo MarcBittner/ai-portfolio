@@ -7,7 +7,7 @@ installed and run in a local Oracle Database Free 23 container.
 - "5 rows are loaded and 4 rejected, each with its reason." | src/rar/local.py:66 | page: loaded 5, rejected 4, with four different reasons
 - "Under 2. Report, two parts are late, one of them by 82 days." | src/rar/local.py:104 | SN-1004 is 82 days over, SN-1001 is 59
 - "Each one is refused with its own code." | src/rar/local.py:87 | ILLEGAL_MOVE, OUT_OF_ORDER, UNKNOWN_SERIAL, BAD_DATE
-- "The audit trail lists only the two changes that went through." | src/rar/local.py:14 | two rows after steps 2 to 4
+- "It is applied, and the audit trail under 4. Assets and audit trail lists only the two changes that went through." | src/rar/local.py:14 | two rows after steps 2 to 4
 - "The status rule sits in the database." | db/03_extension.sql:3 | on Oracle: a hand-written UPDATE of SN-1004 to RETURNED answered ORA-20001; an INSERT with status RETURNED was accepted, and after an edit of allowed_moves the same UPDATE passed, which is the limit
 - "A rejected row keeps its reason." | db/04_package.sql:85 | 5 + 4 = 9 rows read on both databases; after Run conversion the audit trail was empty and the applied update was gone
 - "A repeated message is applied once." | db/04_package.sql:28 | Same message again: DUPLICATE; the same number with another serial: DUPLICATE too
