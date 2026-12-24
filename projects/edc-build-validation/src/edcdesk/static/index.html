@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Study database build and validation desk</title>
+<link rel="stylesheet" href="/static/app.css">
+<link rel="icon" href="data:,">
+</head>
+<body>
+<header>
+  <h1>Study database build and validation desk</h1>
+  <p id="study"></p>
+  <p class="note">Clinical data management for a cardiac ablation study: program edit checks from the written specification, validate them before go-live, manage queries, load the core lab file, take a protocol amendment and snapshot the data. All data is invented. Not a validated system.</p>
+  <div class="bar">
+    <label>Signed in as <select id="user"></select></label>
+    <span id="status" class="pill"></span>
+    <button id="reset" class="ghost">Start over</button>
+  </div>
+  <nav id="tabs"></nav>
+  <p id="msg" role="status"></p>
+</header>
+<main id="main">Loading</main>
+<script src="/static/app.js"></script>
+</body>
+</html>
