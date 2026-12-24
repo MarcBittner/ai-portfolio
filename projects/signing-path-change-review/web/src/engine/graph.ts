@@ -267,7 +267,7 @@ export function explorer(m: Model) {
     if (!found) {
       const unique = new Map<string, Edge>();
       const raw = edges(m, node);
-      work += perNode + raw.length;
+      work += perNode + raw.length * 10; // making an edge costs about ten times a look at one: without this a too large estate froze the page for 5 s
       for (const e of raw) {
         const key = `${edgeKey(e)}|${e.events[0].resource ?? ""}`;
         if (!unique.has(key)) unique.set(key, e);
