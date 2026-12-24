@@ -1,40 +1,94 @@
-# Consent agent gateway: letting AI agents reach a consent platform safely
+# Consent Agent Gateway Desk
 
-A consent banner decides what a visitor's browser may track. If an AI agent can edit it, one wrong call can switch off a legal opt-out signal for every visitor in California. This app shows how to expose a consent platform to agents (external ones like Claude, and internal ones) so that each call is authenticated, authorized, annotated, logged and reversible, and how a team keeps Claude Code itself from leaking customer data.
+[![Live demo](https://img.shields.io/badge/live-demo-2ea44f)](https://consent-agent-gateway-desk-demo.tanglement.ai)
+[![projects CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![License: Proprietary](https://img.shields.io/badge/license-proprietary-red.svg)](https://github.com/MarcBittner/ai-portfolio/blob/main/LICENSE)
+[![Ruby 3.3](https://img.shields.io/badge/Ruby-3.3-CC342D?logo=ruby&logoColor=white)](https://www.ruby-lang.org/)
+[![Rails 8.1](https://img.shields.io/badge/Rails-8.1-D30001?logo=rubyonrails&logoColor=white)](https://rubyonrails.org/)
+[![SQLite](https://img.shields.io/badge/SQLite-003B57?logo=sqlite&logoColor=white)](https://www.sqlite.org/)
 
-Live: https://consent-agent-gateway-desk-demo.tanglement.ai
+A consent banner sets what a website may track. If an AI agent can edit it, one wrong call can
+switch off a legal opt-out for many visitors. This app puts checks between the agents and the
+banner settings, and shows why each call was allowed or refused.
 
-Everything in it, tenants, visitors and records, is invented.
+**Live demo: [consent-agent-gateway-desk-demo.tanglement.ai](https://consent-agent-gateway-desk-demo.tanglement.ai)**
 
-## Try it (about three minutes)
+All tenants, visitors and records are invented.
 
-1. **Agent tools** lists the tools agents get, the scope each needs, and the safety hints (read-only, destructive, idempotent) plus how to undo each.
-2. **Ask an agent**: pick "Release agent" and press the sample *Turn off GPC for California and publish it*. The first call stages the change. The second is stopped by the publish gate, because a visitor sending the Global Privacy Control signal would still be tracked for advertising.
-3. Pick "External assistant" and ask *Export the records for sub_1042*: its token has no export scope, so the call is denied before anything runs. Then pick "Support agent": it can export, but the email address comes back masked. Only the privacy agent sees it.
-4. Ask *Delete subject sub_1042* as the privacy agent. It is refused until you tick the human approval box. An agent cannot tick it.
-5. **Versions and rollback** shows the draft, what a visitor would get under the live and the draft config, and a rollback button.
-6. **Claude Code guardrails** shows the context file, skill, MCP config and hook a team would share, and lets you scan a paste for keys, card numbers, SSNs and emails.
-7. **Eval** shows the authorization table and the guard's labelled cases, including two it gets wrong.
+![An agent's publish call stopped by the policy gate](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/consent-agent-gateway-desk/docs/main.webp)
 
-## Why it is built this way
+## Try it
 
-- **The model advises, code decides.** A model turns a sentence into tool calls. Calls to tools that do not exist are dropped, and each remaining call goes through the same authorizer as a direct API call. With no model the page says so and uses keyword rules.
-- **Authorization is a fixed order of checks**: the tool exists, the token has the scope, the token's tenant matches, destructive tools carry a human approval, the agent is under its rate limit. Each check is shown.
-- **Publishing is gated by the consent rules themselves.** The gate runs the visitor resolver with GPC on in every region and refuses a config where advertising can still be on.
-- **Rollback is a new version**, so history is never rewritten.
-- **The guard is a real hook** (`bin/guard`), the same code the page uses.
+1. Open **Audit** and press **Reset the demo data**. Then open **2. Ask an agent** and leave the release agent selected.
+2. Click the sample **Turn off GPC for California and publish it**, then press **Plan and run**. The change is saved as a draft. The publish call is stopped, because a visitor who sends the opt-out signal would still be tracked.
+3. Choose **External assistant (Claude, read only)** and run **Export the records for sub_1042**. It is denied, and nothing runs. The support agent can export, but sees a masked email address.
+4. Choose the privacy agent and run **Delete subject sub_1042**. It is denied until you tick the box for human approval and run it again.
+5. Open **4. Claude Code guardrails** and press **Scan**. The sample text holds a key and a card number, so the verdict is block.
+
+## What it does
+
+| Tab | What it is for |
+|---|---|
+| Agent tools | Seven tools with the permission each needs, and five agents |
+| Ask an agent | Turns a sentence into tool calls and shows each check |
+| Versions and rollback | Published settings, the draft, and what a visitor would get |
+| Claude Code guardrails | Sample team files, and a scan for keys, card numbers and emails |
+| Eval | Eight access decisions and ten scan inputs, with the two known misses |
+| Audit | Recent tool calls, allowed or denied |
+
+## How the AI is kept honest
+
+- **The model proposes and code decides.** Each call passes the same five checks: tool, permission, tenant, human approval and rate limit. A test model that planned a delete for the read-only agent was refused. A bad plan within an agent's permissions still runs.
+- **A plan with a bad step is dropped whole.** Keyword rules take over, and the page says so. A plan counts as bad for an unknown tool or a badly formed value, not for a wrong reading of your request.
+- **The publish gate tests the opt-out signal in each region.** A draft that ignores the signal is refused. The gate does not judge other choices: a change of the EU from opt-in to notice is published.
+- **A delete needs human approval.** Over `POST /mcp` an agent has no way to give it, even with an extra field in the call. On the web page it is only a box that a visitor ticks.
+- **The scan stops keys and card numbers.** It gets 8 of 10 test inputs right. It misses an email spelled out in words, and a password with no equals sign or colon.
+
+![The scan with a key, an email and a card number](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/consent-agent-gateway-desk/docs/after.webp)
+
+## Architecture
+
+```mermaid
+flowchart LR
+  P[Web page] --> L[Planner: model or keyword rules]
+  L --> E[Executor]
+  X[Outside agent] -->|POST /mcp, token| E
+  E --> Z[Five checks]
+  E -->|publish| G[Publish gate]
+  E --> D[(SQLite: versions, subjects, audit)]
+```
+
+## Stack
+
+| Layer | Choice |
+|---|---|
+| App | Ruby 3.3, Rails 8.1, Puma |
+| Page | Rails views with Turbo and Stimulus |
+| Data | SQLite |
+| Model | Used only when `LLM_GATEWAY_URL` names a gateway |
+| Tests | Minitest |
+
+## Run it
+
+Needs Ruby 3.3 and Bundler. No key is needed.
+
+```bash
+cd projects/consent-agent-gateway-desk
+bundle install
+mkdir -p storage
+bin/rails test
+bin/rails db:prepare eval
+bin/rails server
+```
+
+Then open http://localhost:3000.
 
 ## Technical details
 
-- Ruby 3.3, Rails 8.1, Hotwire, SQLite in `/tmp`. One container, non-root, `GET /health`.
-- `POST /mcp` speaks a minimal MCP-style JSON-RPC (`initialize`, `tools/list`, `tools/call`) with one bearer token per agent. `tools/list` returns only the tools the token's scopes allow, with `readOnlyHint`, `destructiveHint` and `idempotentHint` annotations. Destructive tools cannot be approved over this endpoint.
-- `app/services/authorizer.rb` (checks), `executor.rb` (tool bodies; personal data masked unless the token has `pii:view`), `consent_resolver.rb` and `publish_gate.rb` (opt-in, opt-out and notice regions, GPC), `planner.rb` (model call at 220 tokens, JSON validated).
-- `lib/sensitive_guard.rb`: regexes for AWS keys, secret assignments, SSNs and emails, and Luhn-validated card numbers; high severity blocks, email is redacted. `workflow/` holds the sample `CLAUDE.md`, `.claude/settings.json` hook, a skill and `.mcp.json`.
-- Limits: the guard misses obfuscated text ("ana at example dot com") and secrets with no `key=` shape; the rate limit counts calls in the demo database; tokens are fixed public demo values; the model call goes to `$LLM_GATEWAY_URL/v1/chat/completions`.
-
-```
-bundle install
-bin/rails test
-bin/rails db:prepare eval
-LLM_GATEWAY_URL=http://localhost:8080 bin/rails db:prepare server
-```
+- **Model:** the app posts to `v1/chat/completions` at the gateway address, with no key and no model name. Your request text and visitor address go with it.
+- **Privacy:** visitors share the data and the audit log. The agent tokens are fixed demo values shown on the page. An email is masked unless the token may view personal data.
+- **Versions:** a rollback adds a new version that copies the one before. A discarded draft is deleted, and a reset starts again at version 1.
+- **Limits:** each agent gets 8 calls a minute, counted in the database. Requests are cut at 300 characters.
+- **Hook:** `bin/guard` is the same scan as a Claude Code hook. It blocks keys and card numbers, and only prints a note for an email.
+- **Endpoint:** `/mcp` is a small part of the protocol: `initialize`, `tools/list` and `tools/call`.
+- **Not included:** sign-in, real approval tickets, and a banner on a real website.
