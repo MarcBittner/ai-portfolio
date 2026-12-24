@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI fabric blueprint: GPU network design to bring-up</title>
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<header>
+  <h1>AI fabric blueprint</h1>
+  <p>Design the GPU network for a new site, get its port map, parts list and switch config, then check the cabling on the floor.</p>
+</header>
+<main>
+<form id="spec">
+  <label>GPUs <input name="gpus" type="number" min="8" max="16384" step="8" value="1024"></label>
+  <label>Backend fabric <select name="platform"></select></label>
+  <label>Topology <select name="design"><option value="rail">Rail-optimized</option><option value="fat-tree">Fat-tree</option></select></label>
+  <label>Oversubscription <select name="oversub"><option value="1">1:1</option><option value="2">2:1</option><option value="3">3:1</option></select></label>
+  <label>Server to leaf (m) <input name="host_run_m" type="number" min="1" max="500" value="30"></label>
+  <label>Between switches (m) <input name="uplink_run_m" type="number" min="1" max="2000" value="100"></label>
+  <button type="submit">Design site</button>
+</form>
+<p id="error" role="alert"></p>
+<nav>
+  <button data-tab="design" class="on">1. Topology</button>
+  <button data-tab="blueprint">2. Blueprint</button>
+  <button data-tab="bringup">3. Bring-up check</button>
+</nav>
+
+<section id="design">
+  <div id="cards" class="cards"></div>
+  <ul id="reasons"></ul>
+  <h2>The same site built the other ways</h2>
+  <div class="scroll"><table id="compare"></table></div>
+  <h2>From one unit to many pods</h2>
+  <div class="scroll"><table id="growth"></table></div>
+</section>
+
+<section id="blueprint" hidden>
+  <h2>Bill of materials</h2>
+  <div class="scroll"><table id="bom"></table></div>
+  <h2>Addressing and routing</h2>
+  <h3>GPU backend</h3>
+  <div class="scroll"><table id="addr-back"></table></div>
+  <h3>GPU frontend</h3>
+  <div class="scroll"><table id="addr-front"></table></div>
+  <h2>Port map</h2>
+  <div class="row">
+    <label>Device <select id="device"></select></label>
+    <button type="button" id="show-config">Switch config</button>
+    <a id="dl-map" href="#">Download port map (CSV)</a>
+    <a id="dl-inv" href="#">Download Ansible inventory</a>
+  </div>
+  <pre id="config" hidden></pre>
+  <div class="scroll tall"><table id="ports"></table></div>
+</section>
+
+<section id="bringup" hidden>
+  <p>Paste what a switch reports, one port a line: <code>port neighbour neighbour_port rx_dbm</code>, or <code>port down</code>. It is compared with the port map.</p>
+  <div class="row">
+    <label>Switch <select id="walk-device"></select></label>
+    <label>Lowest receive power (dBm) <input id="min-rx" type="number" step="0.1" value="-6.0"></label>
+    <button type="button" id="load-sample">Load a first-day sample</button>
+    <button type="button" id="run-check">Check cabling</button>
+  </div>
+  <textarea id="walk" rows="12" spellcheck="false"></textarea>
+  <p id="verdict"></p>
+  <div class="scroll"><table id="findings"></table></div>
+</section>
+</main>
+<footer>All sites and readings are invented. Switch and NIC names are public product families; check port counts and optic limits against the vendor datasheet before ordering.</footer>
+<script src="/static/app.js"></script>
+</body>
+</html>
