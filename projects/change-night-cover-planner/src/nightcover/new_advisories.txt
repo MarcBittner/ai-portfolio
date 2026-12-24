@@ -1,0 +1,30 @@
+===============================================================================
+  Critical: libreswan security update
+===============================================================================
+  Update ID: RHSA-2026:5302
+       Type: security
+    Updated: 2026-06-12 05:10:09
+       CVEs: CVE-2026-41877
+Description: A remote user could pass the VPN login.
+   Severity: Critical
+
+===============================================================================
+  Important: openssl security update
+===============================================================================
+  Update ID: RHSA-2026:5288
+       Type: security
+    Updated: 2026-06-11 14:33:51
+       CVEs: CVE-2026-41650
+Description: A crafted certificate could crash a server.
+   Severity: Important
+
+===============================================================================
+  Low: cups security update
+===============================================================================
+  Update ID: RHSA-2026:4099
+       Type: security
+    Updated: 2026-05-02 08:00:00
+       CVEs: CVE-2026-29007
+Description: The print service could stop.
+   Severity: Low
+
