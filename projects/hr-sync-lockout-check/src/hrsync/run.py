@@ -179,10 +179,30 @@ def shared(missing: list, kept: list) -> str:
     return ""
 
 
+def settle(hr, directory, day, rules, decisions) -> tuple[dict, list[dict]]:
+    """The dry run of one night. Where the files contradict each other the account is held, because nobody is there to decide.
+    People whose row is gone are not held here: how many of those may close is the brake's question."""
+    asks = {}
+    for _ in range(5):
+        plan = check.evaluate(hr, directory, day, rules, decisions, strict=False)
+        missing = {c["account"] for c in plan["changes"] if c.get("reason") == "missing"}
+        fresh = [f for f in plan["findings"] if {"lockout", "mixed"} & set(f["harms"]) and f["target"] not in missing]
+        if not fresh:
+            break
+        asks |= {f["target"]: {"name": f["name"], "why": f["why"], "held": True} for f in fresh}
+        now = {f["target"] for f in fresh}
+        decisions = [d for d in decisions if d["target"] not in now] + [{"kind": "hold", "target": t} for t in sorted(now)]
+    noted = [{"name": f["name"], "why": f["why"], "held": False} for f in plan["findings"]
+             if f["cause"] in ("runs", "left_open") and f["target"] not in missing]
+    noted += [{"name": x["name"], "why": f"It stays open, but {x['owner']}, who answers for it, is gone from HR. Name another owner.",
+               "held": False} for x in plan["ownerless"]]
+    return plan, [*asks.values(), *noted]
+
+
 def night(hr, directory, day, rules, decisions, yesterday, brake, mode="check") -> dict:
     if mode not in MODES:
         raise InputError("Unknown mode")
-    plan = check.evaluate(hr, directory, day, rules, decisions, strict=False)
+    plan, asks = settle(hr, directory, day, rules, decisions)
     closures = [c for c in plan["changes"] if c["action"] == "close"]
     today = parse.read_date(day)
     new, old = parse.hr(hr), parse.hr(yesterday)
@@ -193,7 +213,7 @@ def night(hr, directory, day, rules, decisions, yesterday, brake, mode="check") 
     by_number = {r.number: r for r in gone}
     lost = [by_number[a.number] for e, a in accounts.items() if e in absent and a.number in by_number]
     held = {h["target"] for h in plan["held"]}
-    out = {"closures": closures, "shared": shared(lost, [r for r in new if r.works(today)]), "rows": len(new),
+    out = {"closures": closures, "asks": asks, "shared": shared(lost, [r for r in new if r.works(today)]), "rows": len(new),
            "rows_before": len(old), "brake": brake, "steps": [], "directory": directory, "status": "stopped",
            "missing_left_open": sum(a.active and a.number in by_number and e not in absent and e not in held
                                     for e, a in accounts.items())}

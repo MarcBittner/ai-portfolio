@@ -156,3 +156,46 @@ def test_number_is_not_written_when_an_old_row_would_use_it_to_close_the_account
     d = "Email,First Name,Last Name,State\nann@x.example,Ann,Lee,active\n"
     r = run.first(hr, d, DAY, RULES, [])
     assert run.night(hr, r["directory"], "2026-12-08", RULES, [], hr, 3)["closures"] == []
+
+
+TWO = ("Employee ID,First Name,Last Name,Work Email,Worker Status,Start Date,Last Day\n"
+       "2,Ann,Lee,ann@x.example,Active,2026-01-01,\n3,Bo,Ray,bo@x.example,Active,2026-01-01,\n")
+TWO_ACCOUNTS = ("Email,First Name,Last Name,Employee ID,State,Last Sign-in,Used By\n"
+                "ann@x.example,Ann,Lee,2,active,2026-12-06,\nbo@x.example,Bo,Ray,3,active,2026-12-06,Payroll job\n")
+
+
+@pytest.mark.parametrize("mode", run.MODES)
+def test_night_leaves_a_rehired_person_alone_when_the_old_row_would_close_the_account(mode):
+    hr = TWO + "2,Ann,Lee,ann@x.example,Terminated,2020-01-01,2024-01-01\n"
+    n = run.night(hr, TWO_ACCOUNTS, "2026-12-08", RULES, [], TWO, 3, mode)
+    assert state(n["directory"], "ann@") == "active" and n["closures"] == []
+    assert [(x["name"], x["held"]) for x in n["asks"]] == [("Ann Lee", True)]
+
+
+def test_night_names_a_new_hire_who_gets_no_account():
+    hr = TWO + "4,Ann,Leeds,ann@x.example,Active,2026-12-08,\n"
+    n = run.night(hr, TWO_ACCOUNTS, "2026-12-08", {"match": "number", "unknown": "suspend"}, [], TWO, 3)
+    assert ("Ann Leeds", True) in [(x["name"], x["held"]) for x in n["asks"]]
+    assert state(n["directory"], "ann@") == "active"
+
+
+def test_night_closes_a_leaver_and_names_what_stops_with_the_account():
+    hr = TWO.replace("bo@x.example,Active,2026-01-01,", "bo@x.example,Terminated,2026-01-01,2026-12-07")
+    n = run.night(hr, TWO_ACCOUNTS, "2026-12-08", RULES, [], TWO, 3)
+    assert state(n["directory"], "bo@") == "suspended"
+    assert [(x["name"], x["held"]) for x in n["asks"]] == [("Bo Ray", False)] and "Payroll job" in n["asks"][0]["why"]
+
+
+def test_sample_nights_leave_nothing_to_ask(night):
+    assert go(night, "normal")["asks"] == [] and go(night, "short")["asks"] == []
+
+
+@pytest.mark.parametrize("gone", ["3,Bo,Ray,bo@x.example,Terminated,2026-01-01,2026-12-07\n", ""])
+@pytest.mark.parametrize("decision", [{"kind": "service"}, {"kind": "contractor", "until": "2027-03-01"}])
+def test_kept_account_stays_open_when_its_owner_leaves(gone, decision):
+    accounts = TWO_ACCOUNTS + "rooms@x.example,Rooms,,,active,2026-12-07,\n"
+    kept = [decision | {"target": "rooms@x.example", "owner": "3"}]
+    hr = "".join(TWO.splitlines(True)[:2]) + gone
+    n = run.night(hr, accounts, "2026-12-08", RULES, kept, TWO, 3)
+    assert state(n["directory"], "rooms@") == "active" and state(n["directory"], "bo@") == "suspended"
+    assert "another owner" in next(x["why"] for x in n["asks"] if x["name"] == "Rooms")

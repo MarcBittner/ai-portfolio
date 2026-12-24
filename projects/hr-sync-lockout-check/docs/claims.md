@@ -6,8 +6,10 @@
 - "All 11 changes are read back." | tests/test_run.py:27 | pytest -q, and the browser walk, which shows the 11 rows
 - "The brake holds: 9 accounts would close, 8 of them only because the Support rows are gone." | tests/test_run.py:87 | pytest -q, and the browser walk
 - "A quote must be in the ticket, word for word." | tests/test_tickets.py:59 | pytest -q, and a stand-in gateway beside the container: one good answer used, one wrong date dropped
-- "Two namesakes are both shown." | tests/test_rules.py:117 | pytest -q
-- "On random companies, a run with all doubts held must finish, give the same result after a silence, and leave no change over." | tests/test_random.py:32 | pytest -q
+- "Namesakes are both shown." | tests/test_rules.py:117 | pytest -q
+- "On random companies, a run with all doubts held must finish, survive a silence, and leave no change over." | tests/test_random.py:32 | pytest -q
+- "An account that contradictory HR rows would close is left alone and named." | tests/test_run.py:168 | failed before the fix, then pytest -q, and an own HR file with an old row loaded in the browser
+- "So is a kept account whose owner has left." | tests/test_run.py:195 | failed before the fix, then pytest -q
 
 ## Two numbers worked out by hand
 

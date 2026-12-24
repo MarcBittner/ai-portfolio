@@ -40,6 +40,8 @@ def test_wrong_input_is_named_not_thrown(case):
         r = web.post("/api/check", json=case | change)
         assert r.status_code == 422 and word in r.json()["error"]
     assert web.post("/api/check", json=case | {"hr": "x" * 4_100_000}).status_code == 413
+    assert web.post("/api/check", json=case | {"hr": "x" * 2_100_000}).json() == {"error": "HR export: larger than 2 MB"}
+    assert web.post("/api/check", json=case | {"day": None}).json() == {"error": "Run date: this value does not fit"}
 
 
 def test_ticket_answer_without_a_model_says_rules(case, monkeypatch):

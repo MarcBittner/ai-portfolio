@@ -88,7 +88,7 @@ class Undo(BaseModel):
 
 class Question(Case):
     target: str = Field(max_length=300)
-    tickets: str = Field(default="", max_length=1_000_000)
+    tickets: str = Field(default="", max_length=2_000_000)
 
 
 FIELDS = {"hr": "HR export", "directory": "Directory export", "tickets": "Tickets", "yesterday": "HR export", "brake": "Brake",
@@ -104,7 +104,8 @@ async def refused(_: Request, e: InputError):
 async def not_valid(_: Request, e: RequestValidationError):
     first = e.errors()[0]
     where = next((FIELDS[str(p)] for p in first["loc"] if str(p) in FIELDS), "Request")
-    return JSONResponse({"error": f"{where}: {first['msg']}"}, 422)
+    what = "larger than 2 MB" if first["type"] == "string_too_long" and where not in ("Request", "Run date") else "this value does not fit"
+    return JSONResponse({"error": f"{where}: {what}"}, 422)
 
 
 @app.middleware("http")

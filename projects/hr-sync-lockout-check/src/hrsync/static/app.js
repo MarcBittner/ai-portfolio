@@ -1,4 +1,4 @@
-const KEY = "hr-sync-lockout-check-1";
+const KEY = "hr-sync-lockout-check-2";
 const MATCH = { email: "Work email", number: "Employee number", number_email: "Employee number, then work email" };
 const UNKNOWN = { suspend: "Close it", leave: "Leave it open" };
 const HARM = { lockout: "Locked out", mixed: "Second or wrong account", open: "Stays open", stops: "Something stops" };
@@ -13,7 +13,7 @@ const SHOWN = 200;
 const main = document.getElementById("main");
 const errorBox = document.getElementById("error");
 let state = null, result = null, busy = 0;
-let open = null, answers = {}, limit = {};
+let open = null, answers = {}, limit = {}, kept = true;
 
 function h(tag, props = {}, ...kids) {
   const e = document.createElement(tag);
@@ -29,6 +29,11 @@ function h(tag, props = {}, ...kids) {
 }
 const button = (text, act, kind = "") => h("button", { type: "button", class: kind, on: { click: act } }, text);
 const count = (n, one, many = one + "s") => `${n} ${n === 1 ? one : many}`;
+/** A table that a phone shows as one block per row, each cell under its own label. */
+function grid(heads, rows, kind = "") {
+  rows.forEach((x) => [...x.cells].forEach((c, i) => { c.dataset.label = heads[i]; }));
+  return h("table", { class: kind }, h("thead", {}, h("tr", {}, heads.map((x, i) => h("th", { class: rows[0] ? rows[0].cells[i].className : "" }, x)))), h("tbody", {}, rows));
+}
 const nextDay = (d) => new Date(Date.parse(d + "T00:00:00Z") + 864e5).toISOString().slice(0, 10);
 const longDay = (d) => { const t = new Date(d + "T00:00:00Z"); return isNaN(t) ? d : t.toLocaleDateString("en-US", { weekday: "long", month: "long", day: "numeric", year: "numeric", timeZone: "UTC" }); };
 
@@ -43,7 +48,7 @@ async function send(path, body) {
   try {
     r = await fetch(path, body === undefined ? {} : { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body), signal: AbortSignal.timeout(30000) });
   } catch {
-    throw new Error("The server did not answer. Your work is kept in this tab. Try again in a few seconds.");
+    throw Object.assign(new Error("The server did not answer. Your work is kept in this tab. Try again in a few seconds."), { silent: true });
   }
   if (r.ok) return r;
   let text = "";
@@ -65,7 +70,7 @@ async function act(work) {
 
 const kase = () => ({ hr: state.hr, directory: state.directory, day: state.day, rules: state.rules, decisions: state.decisions });
 function save() {
-  try { sessionStorage.setItem(KEY, JSON.stringify(state)); } catch { /* files too large to keep over a reload */ }
+  try { sessionStorage.setItem(KEY, JSON.stringify(state)); kept = true; } catch { sessionStorage.removeItem(KEY); kept = false; }
 }
 
 /** Tries a changed state on the server and keeps the old one if it is refused. */
@@ -112,9 +117,14 @@ function advice() {
       h("div", { class: "row" }, button("Hold all that are left", holdRest, "quiet"))];
   }
   const closes = result.changes.filter((c) => c.action === "close").length;
-  const heldOpen = result.held.filter((x) => x.open).length;
-  return [h("p", {}, `It closes ${count(closes, "account")}. ${result.held.length ? `${result.held.length} held: ${heldOpen} of them stay open, and nobody closes them until you decide.` : "Nothing is held back."}`),
+  return [h("p", {}, `It closes ${count(closes, "account")}. ${result.held.length ? `${result.held.length} held. ${heldText()}` : "Nothing is held back."}`),
     h("div", { class: "row" }, h("button", { type: "button", on: { click: () => { location.hash = "run"; } } }, "Go to the first sync"))];
+}
+/** What holding costs: open doors, and new people who cannot start. */
+function heldText() {
+  const stay = result.held.filter((x) => x.open).length, hires = result.held.filter((x) => x.target.startsWith("new:")).map((x) => x.name);
+  return [stay && `${count(stay, "account")} ${stay === 1 ? "stays" : "stay"} open until you decide.`,
+    hires.length && `${names(hires)} ${hires.length === 1 ? "works" : "work"} here and ${hires.length === 1 ? "gets" : "get"} no account until you decide.`].filter(Boolean).join(" ");
 }
 const holdRest = () => decideAll(result.findings.map((f) => ({ kind: "hold", target: f.target })));
 
@@ -133,10 +143,9 @@ function rules() {
     ["lockout", "mixed", "open", "stops"].map((k) => h("td", { class: "num" }, String(c[k]))));
   return h("section", {}, h("h2", {}, "The rules of the sync"), h("div", { class: "panel rules" },
     h("div", {}, pick("match", "Match an HR row to an account by", MATCH), pick("unknown", "Account with no HR row", UNKNOWN)),
-    h("div", {}, h("p", { class: "small" }, "All six rule sets on your files, with your decisions so far. One account can go wrong in two ways."),
-      h("div", { class: "scroll" }, h("table", {}, h("thead", {}, h("tr", {}, h("th", {}, "Match by"), h("th", {}, "No HR row"),
-        ["Accounts that go wrong", "Locked out", "Second or wrong", "Stays open", "Something stops"].map((x) => h("th", { class: "num" }, x)))),
-      h("tbody", {}, result.compare.map(row)))))));
+    h("div", {}, h("p", { class: "small" }, "All six rule sets on these files, with your decisions so far. One account can go wrong in two ways."),
+      h("div", { class: "scroll" }, grid(["Match by", "No HR row", "Accounts that go wrong", "Locked out", "Second or wrong", "Stays open", "Something stops"],
+        result.compare.map(row), "compare")))));
 }
 
 function facts(title, list) {
@@ -216,8 +225,7 @@ function decided() {
   const [rows, rest] = more("decided", state.decisions, (d) => h("tr", {}, h("td", {}, d.target.replace(/^new:/, "New hire ")), h("td", {}, DECIDED[d.kind]),
     h("td", {}, [d.worker && `HR number ${d.worker}`, d.email, d.owner && `${owner(d.owner)} answers for it`, d.until && `until ${d.until}`].filter(Boolean).join(", ")),
     h("td", {}, button("Take back", () => change({ decisions: state.decisions.filter((x) => x !== d) }), "link"))));
-  return h("section", {}, h("h2", {}, `Decided (${state.decisions.length})`), h("div", { class: "panel scroll" }, h("table", {},
-    h("thead", {}, h("tr", {}, ["Account", "Decision", "Details", ""].map((x) => h("th", {}, x)))), h("tbody", {}, rows))),
+  return h("section", {}, h("h2", {}, `Decided (${state.decisions.length})`), h("div", { class: "panel scroll" }, grid(["Account", "Decision", "Details", ""], rows)),
   rest ? button(`Show more (${rest} left)`, rest.act, "link") : null,
   result.hr_corrections.length ? h("p", { class: "small" }, `HR has to correct ${count(result.hr_corrections.length, "work email", "work emails")}. The list is in the record below.`) : null);
 }
@@ -226,7 +234,7 @@ function plan() {
   const [rows, rest] = more("plan", result.changes, (c) => h("tr", {}, h("td", {}, ACTION[c.action]), h("td", {}, h("b", {}, c.name), h("br"), c.account), h("td", {}, c.why)));
   return h("section", {}, h("h2", {}, "Everything the first sync would change"), h("div", { class: "panel" },
     h("details", { open: limit.planOpen, on: { toggle: (e) => { limit.planOpen = e.target.open; } } }, h("summary", {}, `${count(result.changes.length, "change")} on ${count(result.accounts, "account")}`),
-      result.changes.length ? h("div", { class: "scroll" }, h("table", {}, h("thead", {}, h("tr", {}, ["Change", "Account", "Because"].map((x) => h("th", {}, x)))), h("tbody", {}, rows))) : null,
+      result.changes.length ? h("div", { class: "scroll" }, grid(["Change", "Account", "Because"], rows)) : null,
       rest ? button(`Show more (${rest.rest} left)`, rest.act, "link") : null),
     h("div", { class: "row" }, button("Download the record (CSV)", record, "quiet"))));
 }
@@ -241,7 +249,7 @@ const record = () => act(async () => {
 function dry() {
   const [kind, text] = headline();
   return [h("section", { class: `verdict ${kind}` }, h("strong", {}, text),
-    h("p", {}, `${count(result.open_accounts, "open account")} and ${count(result.hr_rows, "HR row")}, on ${longDay(state.day)}. ${result.counts.wrong ? `${count(result.counts.wrong, "account goes", "accounts go")} wrong.` : ""}`),
+    h("p", {}, `${state.own ? "Your files" : "A sample company"}: ${count(result.open_accounts, "open account")} and ${count(result.hr_rows, "HR row")}, on ${longDay(state.day)}. ${result.counts.wrong ? `${count(result.counts.wrong, "account goes", "accounts go")} wrong.` : ""}`),
     advice()), tiles(), problems(), decided(), rules(), plan()];
 }
 
@@ -250,7 +258,7 @@ function steps(list) {
   const mark = { done: "good", found: "good", refused: "lockout", unknown: "" };
   const [rows, rest] = more("steps", list, (s) => h("tr", {}, h("td", {}, ACTION[s.action]), h("td", {}, h("b", {}, s.name), s.name ? h("br") : null, s.account),
     h("td", {}, h("span", { class: `tag ${mark[s.status] ?? "plain"}` }, STATUS[s.status])), h("td", { class: "small" }, s.call ? `${s.call} ${s.answer}` : "")));
-  return [h("div", { class: "panel scroll" }, h("table", {}, h("thead", {}, h("tr", {}, ["Change", "Account", "State", "SCIM call and answer"].map((x) => h("th", {}, x)))), h("tbody", {}, rows))),
+  return [h("div", { class: "panel scroll" }, grid(["Change", "Account", "State", "SCIM call"], rows)),
     rest ? button(`Show more (${rest.rest} left)`, rest.act, "link") : null];
 }
 
@@ -286,7 +294,7 @@ function first() {
   }
   const found = n("found");
   return [h("section", { class: r.status === "done" ? "verdict go" : "verdict bad" }, h("strong", {}, r.status === "done" ? `First sync is done. All ${r.steps.length} changes were read back.` : `${n("refused")} of ${r.steps.length} changes were refused.`),
-    h("p", {}, `${found ? `${found} had already happened before the silence, so ${found === 1 ? "it was" : "they were"} not sent again. ` : ""}${result.held.length ? `${result.held.length} accounts are still held. Decide them this week: until then nobody closes them.` : ""}`),
+    h("p", {}, `${found ? `${found} had already happened before the silence, so ${found === 1 ? "it was" : "they were"} not sent again. ` : ""}${result.held.length ? `${result.held.length} still held. ${heldText()}` : ""}`),
     h("div", { class: "row" }, h("button", { type: "button", on: { click: () => { location.hash = "nights"; } } }, "Go to the nights after"),
       button("Start over from the dry run", () => { state.run = state.night = null; save(); location.hash = "dry"; draw(); }, "quiet"))), steps(r.steps)];
 }
@@ -296,6 +304,7 @@ const nightCase = (hr, mode) => ({ ...kase(), hr, yesterday: state.hr, directory
 const runNight = (hr, mode = "check") => async () => {
   const before = state.night;
   const r = await post("/api/night", nightCase(hr, mode));
+  look = true;
   state.night = { ...r, hr, mode, undone: null, kept: mode === "left_only" && before ? before.closures.filter((c) => c.reason === "missing").length : 0 };
   save();
 };
@@ -318,7 +327,7 @@ function nights() {
   return [h("section", { class: "panel" }, h("h3", {}, "From now on it runs every night, and nobody looks at it"),
     h("p", {}, "The brake is what stands between a broken HR file and a locked-out department."),
     h("div", { class: "row end" }, h("label", { class: "field" }, "Stop when more than this many accounts would close", brake)),
-    h("p", { class: "small" }, `The busiest day in your HR file in the last year had ${count(result.busiest_day, "leaver")}. A lower brake stops normal nights, a higher one lets more damage through. Each night below starts from the directory after the first sync.`),
+    h("p", { class: "small" }, `The busiest day in the HR file in the last year had ${count(result.busiest_day, "leaver")}. A lower brake stops normal nights, a higher one lets more damage through. Each night below starts from the directory after the first sync.`),
     h("div", { class: "row" }, button("HR file arrives cut off", () => made("short")), button("Normal night, two leavers", () => made("normal"), "quiet"),
       button("Load tomorrow's HR file", () => file.click(), "quiet"), file)), state.night ? nightResult(state.night) : null];
 }
@@ -326,24 +335,30 @@ function nights() {
 function nightResult(n) {
   const missing = n.closures.filter((c) => c.reason === "missing"), left = n.closures.filter((c) => c.reason === "left");
   const file = h("p", { class: "small" }, `HR rows yesterday: ${n.rows_before}. Tonight: ${n.rows}.`);
-  const table = n.closures.length ? h("div", { class: "panel scroll" }, h("table", {}, h("thead", {}, h("tr", {}, ["Would close", "Because"].map((x) => h("th", {}, x)))),
-    h("tbody", {}, n.closures.slice(0, SHOWN).map((c) => h("tr", {}, h("td", {}, h("b", {}, c.name), h("br"), c.account), h("td", {}, c.reason === "missing" ? "The row is gone from the HR file" : c.why)))))) : null;
+  const table = n.closures.length ? h("div", { class: "panel scroll" }, grid(["Would close", "Because"],
+    n.closures.slice(0, SHOWN).map((c) => h("tr", {}, h("td", {}, h("b", {}, c.name), h("br"), c.account), h("td", {}, c.reason === "missing" ? "The row is gone from the HR file" : c.why)))),
+  n.closures.length > SHOWN ? h("p", { class: "small" }, `And ${n.closures.length - SHOWN} more.`) : null) : null;
+  const held = n.asks.filter((x) => x.held), noted = n.asks.filter((x) => !x.held);
+  const list = (title, all) => all.length ? h("section", { class: "panel" }, h("h3", {}, title), all.slice(0, SHOWN).map((x) => h("p", {}, h("b", {}, x.name), ". ", x.why)),
+    all.length > SHOWN ? h("p", { class: "small" }, `And ${all.length - SHOWN} more.`) : null) : null;
+  const asks = [list(`Left alone tonight, ${held.length} to decide. This is what the sync would do without you:`, held), list("Also look at", noted)];
   if (n.status === "stopped" && !n.steps.length) {
     return [h("section", { class: "verdict stop" }, h("strong", {}, `The brake held. ${n.closures.length} accounts would close, the limit is ${n.brake}. Nothing was changed.`), file,
       missing.length ? h("p", {}, `${missing.length} would close only because their row is gone. ${n.shared}`) : h("p", {}, "HR marks all of them as left. The brake is too low for a night like this."),
       h("div", { class: "row" }, missing.length && left.length ? button("Close only those HR marks as left", () => act(runNight(n.hr, "left_only"))) : null,
-        button(`Let all ${n.closures.length} through`, () => act(runNight(n.hr, "anyway")), "danger"))), table];
+        button(`Let all ${n.closures.length} through`, () => act(runNight(n.hr, "anyway")), "danger"))), asks, table];
   }
-  if (n.undone) return [h("section", { class: "verdict go" }, h("strong", {}, `${count(n.undone.steps.length, "account")} reopened and read back.`), h("p", {}, left.length ? `${left.map((c) => c.name).join(", ")} stays closed, because HR says so. Now lower the brake.` : "Now lower the brake.")), steps(n.undone.steps)];
+  if (n.undone) return [h("section", { class: "verdict go" }, h("strong", {}, `${count(n.undone.steps.length, "account")} reopened and read back.`), h("p", {}, left.length ? `${names(left.map((c) => c.name))} ${left.length === 1 ? "stays" : "stay"} closed, because HR says so. ` : "", n.mode === "check" ? "Now lower the brake." : "Now ask HR for a complete file.")), steps(n.undone.steps)];
+  if (n.status === "refused") return [h("section", { class: "verdict bad" }, h("strong", {}, `${n.steps.filter((s) => s.status === "refused").length} of ${n.steps.length} changes were refused.`), file), asks, steps(n.steps)];
   if (missing.length && n.mode !== "left_only") {
     return [h("section", { class: "verdict bad" }, h("strong", {}, `${count(missing.length, "person", "people")} without a row in tonight's file ${missing.length === 1 ? "is" : "are"} locked out.`), file,
       h("p", {}, `${n.mode === "check" ? `The brake of ${n.brake} let it through. ` : ""}${n.shared}`),
-      h("div", { class: "row" }, button(`Reopen the ${missing.length} without a row`, () => act(async () => { state.night = { ...n, undone: await post("/api/undo", { directory: n.directory, accounts: missing.map((c) => c.account) }) }; save(); })))), steps(n.steps)];
+      h("div", { class: "row" }, button(`Reopen the ${missing.length} without a row`, () => act(async () => { state.night = { ...n, undone: await post("/api/undo", { directory: n.directory, accounts: missing.map((c) => c.account) }) }; look = true; save(); })))), asks, steps(n.steps)];
   }
   const open1 = n.missing_left_open;
   return [h("section", { class: open1 ? "verdict stop" : "verdict go" }, h("strong", {}, left.length ? `${count(left.length, "leaver")} closed, nobody locked out.` : "Nobody closed tonight."), file,
     n.kept ? h("p", {}, `${count(n.kept, "account")} without a row ${n.kept === 1 ? "was" : "were"} left alone. Ask HR for a complete file before the next night.`) : null,
-    open1 ? h("p", {}, `${open1} more ${open1 === 1 ? "person has" : "people have"} no row any more. Your rule leaves them open. If one of them has really left, nothing here will tell you.`) : null), n.steps.length ? steps(n.steps) : null];
+    open1 ? h("p", {}, `${open1} more ${open1 === 1 ? "person has" : "people have"} no row any more. Your rule leaves them open. If one of them has really left, nothing here will tell you.`) : null), asks, n.steps.length ? steps(n.steps) : null];
 }
 
 /* Files */
@@ -370,7 +385,7 @@ function files() {
       answers = {}; open = null; limit = {}; keep = null; save(); location.hash = "dry";
     }))), h("p", { class: "small" }, "Decisions start empty for new files."), a, b, c];
 }
-let keep = null;
+let keep = null, look = false;
 
 function draw() {
   if (!state || !result) return;
@@ -382,7 +397,8 @@ function draw() {
     ["hr", "directory", "tickets"].forEach((k, i) => { document.getElementById(`text-${k}`).value = keep[i]; });
     main.querySelector("input[type=date]").value = keep[3];
   }
-  document.getElementById("foot").textContent = `${state.own ? "Your files." : "The sample company, its people and tickets are invented."} Nothing here connects to a real HR system or directory.`;
+  if (look) { look = false; const v = main.querySelector(".verdict"); if (v) v.scrollIntoView({ block: "nearest" }); }
+  document.getElementById("foot").textContent = `${state.own ? "Your files." : "The sample company, its people and tickets are invented."} Nothing here connects to a real HR system or directory.${kept ? "" : " These files are too large for this tab to keep over a reload."}`;
 }
 
 window.addEventListener("hashchange", () => { fail(""); keep = null; draw(); window.scrollTo(0, 0); });
@@ -396,9 +412,13 @@ document.getElementById("reset").addEventListener("click", () => act(async () =>
 
 (async () => {
   try {
-    const kept = JSON.parse(sessionStorage.getItem(KEY) || "null");
-    if (kept && kept.hr) { state = kept; result = await post("/api/check", kase()); }
-  } catch { state = null; }
+    const old = JSON.parse(sessionStorage.getItem(KEY) || "null");
+    if (old && old.hr) { state = old; result = await post("/api/check", kase()); }
+  } catch (e) {
+    state = null;
+    // No answer is no reason to put the sample over the reader's work.
+    if (e.silent) { fail(e.message); main.replaceChildren(button("Try again", () => location.reload())); return; }
+  }
   try {
     if (!result) { state = await fresh(); result = await post("/api/check", kase()); }
     draw();

@@ -38,6 +38,7 @@ class Decided:
     skip: set[int] = field(default_factory=set)  # HR lines the sync does not get
     handed: set[str] = field(default_factory=set)
     corrected: dict[int, Row] = field(default_factory=dict)
+    ownerless: dict[str, str] = field(default_factory=dict)  # kept account -> who answered for it and is gone
 
 
 @dataclass
@@ -71,6 +72,14 @@ def decide(rows, accounts, people, owner, decisions, day, strict) -> Decided:
         if d.owner.get(target) and d.owner[target].person is p:
             raise InputError(f"{target}: the owner must be another person")
         return p.current(day).name
+
+    def answers(number, target):
+        """The owner of a kept account. If the owner leaves later, the account stays and somebody has to name another."""
+        p = who.get(number)
+        if strict or (p and p.works(day)):
+            return works_here(number, target)
+        d.ownerless[target] = p.current(day).name if p else f"employee number {number}"
+        return d.ownerless[target]
 
     def apply(x):
         kind, target = x.get("kind"), str(x.get("target", ""))
@@ -119,7 +128,7 @@ def decide(rows, accounts, people, owner, decisions, day, strict) -> Decided:
             d.accounts[target] = replace(a, number=row.number)
             d.owner[target] = Owner(p, "certain", same=["your decision"])
         elif kind == "contractor":
-            name = works_here(str(x.get("owner", "")), target)
+            name = answers(str(x.get("owner", "")), target)
             if own.person and own.grade == "certain" and own.person.works(day):
                 raise InputError(f"{target}: HR says this person works here")
             until = parse.read_date(str(x.get("until", "")))
@@ -131,7 +140,7 @@ def decide(rows, accounts, people, owner, decisions, day, strict) -> Decided:
             if own.person:
                 d.skip.update(r.n for r in own.person.rows)
         elif kind == "service":
-            name = works_here(str(x.get("owner", "")), target)
+            name = answers(str(x.get("owner", "")), target)
             d.direct[target] = (a.active, f"kept out of the sync, {name} answers for it")
         elif kind == "left":
             if own.person and own.grade == "certain" and own.person.expected(day) and not is_extra(target, own, d.owner):
@@ -514,6 +523,7 @@ def evaluate(hr: str, directory: str, day: str, rules: dict, decisions: list[dic
         "findings": findings, "changes": moves, "held": d.held,
         "workers": [{"number": p.current(when).number, "name": p.current(when).name,
                      "department": p.current(when).department} for p in people if p.works(when)],
+        "ownerless": [{"name": d.accounts[e].name, "owner": n} for e, n in d.ownerless.items() if e in d.direct and d.direct[e][0]],
         "busiest_day": busiest_day(rows, when),
         "hr_corrections": [{"line": n, "name": r.name, "number": r.number, "email": r.email}
                            for n, r in sorted(d.corrected.items())
