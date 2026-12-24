@@ -1,0 +1,94 @@
+{
+  "Comment": "Agent loop: plans a step, uses a tool, asks an editor, writes, waits for the embargo",
+  "StartAt": "PlanStep",
+  "TimeoutSeconds": 864000,
+  "States": {
+    "PlanStep": {
+      "Type": "Task",
+      "Resource": "${lambda}:plan-step:live",
+      "Parameters": {
+        "job.$": "$.job",
+        "notes.$": "$.notes"
+      },
+      "ResultPath": "$.step",
+      "Next": "NextStep"
+    },
+    "NextStep": {
+      "Type": "Choice",
+      "Choices": [
+        {
+          "Variable": "$.step.tool",
+          "StringEquals": "search",
+          "Next": "SearchAbstracts"
+        },
+        {
+          "Variable": "$.step.tool",
+          "StringEquals": "ask_editor",
+          "Next": "AskEditor"
+        },
+        {
+          "Variable": "$.step.tool",
+          "StringEquals": "write",
+          "Next": "WriteSummary"
+        }
+      ],
+      "Default": "PlannerConfused"
+    },
+    "SearchAbstracts": {
+      "Type": "Task",
+      "Resource": "${lambda}:search-abstracts:live",
+      "Parameters": {
+        "job.$": "$.job",
+        "query.$": "$.step.query"
+      },
+      "ResultPath": "$.notes",
+      "Next": "PlanStep"
+    },
+    "AskEditor": {
+      "Type": "Task",
+      "Resource": "arn:aws:states:::lambda:invoke.waitForTaskToken",
+      "Parameters": {
+        "FunctionName": "${lambda}:request-approval:live",
+        "Payload": {
+          "token.$": "$$.Task.Token",
+          "job.$": "$.job",
+          "ask": "editor question"
+        }
+      },
+      "ResultPath": "$.notes",
+      "Next": "PlanStep"
+    },
+    "WriteSummary": {
+      "Type": "Task",
+      "Resource": "${lambda}:write-summary:live",
+      "Parameters": {
+        "job.$": "$.job",
+        "notes.$": "$.notes"
+      },
+      "ResultPath": "$.summary",
+      "Next": "WaitForEmbargo"
+    },
+    "WaitForEmbargo": {
+      "Type": "Wait",
+      "TimestampPath": "$.embargo",
+      "Next": "PublishSummary"
+    },
+    "PublishSummary": {
+      "Type": "Task",
+      "Resource": "${lambda}:publish-summary:live",
+      "Parameters": {
+        "job.$": "$.job",
+        "summary.$": "$.summary.summary_key"
+      },
+      "ResultPath": "$.published",
+      "Next": "Published"
+    },
+    "Published": {
+      "Type": "Succeed"
+    },
+    "PlannerConfused": {
+      "Type": "Fail",
+      "Error": "UnknownStep"
+    }
+  }
+}

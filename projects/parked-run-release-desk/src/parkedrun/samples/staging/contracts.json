@@ -1,0 +1,291 @@
+{
+ "code": {
+  "draft-writer:2026.47": {
+   "accepts": {
+    "type": "object",
+    "required": [
+     "job",
+     "brief_key"
+    ],
+    "properties": {
+     "job": {
+      "type": "string"
+     },
+     "brief_key": {
+      "type": "string"
+     }
+    }
+   },
+   "returns": {
+    "text_key": "drafts/x.md"
+   }
+  },
+  "cite-check:2026.47": {
+   "accepts": {
+    "type": "object",
+    "required": [
+     "job",
+     "draft"
+    ],
+    "properties": {
+     "job": {
+      "type": "string"
+     },
+     "draft": {
+      "type": "string"
+     }
+    }
+   },
+   "returns": {
+    "list_key": "citations/x.json",
+    "unmatched": 0
+   }
+  },
+  "request-approval:2026.47": {
+   "accepts": {
+    "type": "object",
+    "required": [
+     "job",
+     "ask"
+    ],
+    "properties": {
+     "job": {
+      "type": "string"
+     },
+     "ask": {
+      "type": "string"
+     }
+    }
+   },
+   "returns": {}
+  },
+  "format-refs:2026.38": {
+   "accepts": {
+    "type": "object",
+    "required": [
+     "job",
+     "citations"
+    ],
+    "properties": {
+     "job": {
+      "type": "string"
+     },
+     "citations": {
+      "type": "string"
+     }
+    }
+   },
+   "returns": {
+    "references_key": "refs/x.json"
+   }
+  },
+  "render-package:2026.50": {
+   "accepts": {
+    "type": "object",
+    "required": [
+     "job"
+    ],
+    "properties": {
+     "job": {
+      "type": "string"
+     }
+    }
+   },
+   "returns": {
+    "file_key": "packages/x.zip"
+   }
+  },
+  "render-package:2026.51": {
+   "accepts": {
+    "type": "object",
+    "required": [
+     "job",
+     "market"
+    ],
+    "properties": {
+     "job": {
+      "type": "string"
+     },
+     "market": {
+      "type": "string"
+     }
+    }
+   },
+   "returns": {
+    "file_key": "packages/x.zip",
+    "manifest_key": "packages/x.json"
+   }
+  },
+  "read-report:2026.47": {
+   "accepts": {
+    "type": "object",
+    "required": [
+     "job",
+     "source"
+    ],
+    "properties": {
+     "job": {
+      "type": "string"
+     },
+     "source": {
+      "type": "string"
+     }
+    }
+   },
+   "returns": {
+    "report_key": "reports/x.json"
+   }
+  },
+  "file-case:2026.44": {
+   "accepts": {
+    "type": "object",
+    "required": [
+     "job",
+     "report",
+     "officer"
+    ],
+    "properties": {
+     "job": {
+      "type": "string"
+     },
+     "report": {
+      "type": "string"
+     },
+     "officer": {
+      "type": "string"
+     }
+    }
+   },
+   "returns": {
+    "case_id": "C-1"
+   }
+  },
+  "plan-step:2026.50": {
+   "accepts": {
+    "type": "object",
+    "required": [
+     "job",
+     "notes"
+    ],
+    "properties": {
+     "job": {
+      "type": "string"
+     },
+     "notes": {
+      "type": "string"
+     }
+    }
+   },
+   "returns": {
+    "tool": "search",
+    "query": "x"
+   }
+  },
+  "plan-step:2026.51": {
+   "accepts": {
+    "type": "object",
+    "required": [
+     "job",
+     "notes"
+    ],
+    "properties": {
+     "job": {
+      "type": "string"
+     },
+     "notes": {
+      "type": "string"
+     }
+    }
+   },
+   "returns": {
+    "action": "search",
+    "query": "x"
+   }
+  },
+  "search-abstracts:2026.47": {
+   "accepts": {
+    "type": "object",
+    "required": [
+     "job",
+     "query"
+    ],
+    "properties": {
+     "job": {
+      "type": "string"
+     },
+     "query": {
+      "type": "string"
+     }
+    }
+   },
+   "returns": "notes/x.md"
+  },
+  "write-summary:2026.47": {
+   "accepts": {
+    "type": "object",
+    "required": [
+     "job",
+     "notes"
+    ],
+    "properties": {
+     "job": {
+      "type": "string"
+     },
+     "notes": {
+      "type": "string"
+     }
+    }
+   },
+   "returns": {
+    "summary_key": "summaries/x.md"
+   }
+  },
+  "publish-summary:2026.47": {
+   "accepts": {
+    "type": "object",
+    "required": [
+     "job",
+     "summary"
+    ],
+    "properties": {
+     "job": {
+      "type": "string"
+     },
+     "summary": {
+      "type": "string"
+     }
+    }
+   },
+   "returns": {
+    "url": "https://example.org/x"
+   }
+  }
+ },
+ "callbacks": {
+  "MedicalReview": {
+   "decision": "approved",
+   "reviewer": "M-07"
+  },
+  "SafetyReview": {
+   "reportable": true,
+   "officer": "S-02"
+  },
+  "AskEditor": "notes/x.md"
+ },
+ "starts": {
+  "content-review": {
+   "job": "new-run",
+   "brief_key": "briefs/x.md",
+   "market": "GB"
+  },
+  "safety-intake": {
+   "job": "new-run",
+   "source": "mailbox"
+  },
+  "congress-summary": {
+   "job": "new-run",
+   "notes": "",
+   "embargo": "2026-12-28T07:00:00Z"
+  }
+ }
+}
