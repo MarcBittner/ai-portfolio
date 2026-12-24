@@ -1,0 +1,42 @@
+=== chase.py
+import requests
+from flask import Flask, redirect, render_template_string, request, session
+
+from store import db
+
+app = Flask(__name__)
+PAGE = "<h1>Late invoices</h1>{% for r in rows %}<p>{{ r.supplier }} {{ r.amount }}</p>{% endfor %}"
+
+
+@app.before_request
+def require_login():
+    if request.path != "/login" and not session.get("user"):
+        return redirect("/login")
+
+
+@app.get("/late")
+def late():
+    order = request.args.get("sort", "due")
+    rows = db.execute("SELECT id, supplier, amount FROM invoices WHERE paid = 0 ORDER BY " + order).fetchall()
+    return render_template_string(PAGE, rows=rows)
+
+
+@app.post("/late/<int:invoice>/remind")
+def remind(invoice):
+    db.execute("UPDATE invoices SET reminded = 1 WHERE id = ?", (invoice,))
+    requests.post("https://chat.internal.example/hooks/finance", json={"text": f"Invoice {invoice} was chased"})
+    return redirect("/late")
+=== store.py
+import sqlite3
+
+db = sqlite3.connect("invoices.db", check_same_thread=False)
+=== tests/test_chase.py
+from chase import app
+
+
+def test_late_needs_sign_in():
+    answer = app.test_client().get("/late")
+    assert answer.status_code == 302
+=== requirements.txt
+flask==3.1.0
+requests==2.32.3
