@@ -1,39 +1,92 @@
-# agent-media-deal-gateway
+# Media deal gateway
 
-[![CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![Live demo](https://img.shields.io/badge/live-demo-2ea44f)](https://agent-media-deal-gateway.demo.tanglement.ai)
+[![projects CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![License: Proprietary](https://img.shields.io/badge/license-proprietary-red.svg)](https://github.com/MarcBittner/ai-portfolio/blob/main/LICENSE)
+[![TypeScript](https://img.shields.io/badge/TypeScript-3178C6?logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
 
-A small backend where ad inventory can be bought by a person or by an AI agent, and a booking is safe either way. The same transaction core sits behind a versioned REST API (v1 and v2), an MCP server and an A2A endpoint, with scoped keys, rate limits and a live event stream. Written in TypeScript on Node with no runtime dependencies.
+People and buying agents both purchase advertising space. If each gets its own system, the
+same space can be sold twice. This app sends a web API and two agent protocols through one
+booking core with one stock count.
 
-**Live:** https://agent-media-deal-gateway.demo.tanglement.ai. Every publisher, placement, price and key is synthetic.
+**Live demo: [agent-media-deal-gateway.demo.tanglement.ai](https://agent-media-deal-gateway.demo.tanglement.ai)**
 
-## Try it in three minutes
+The publishers, prices, stock and keys are invented.
 
-1. **See the inventory.** Press *GET /v2/placements*, then the v1 button: same data, older shape, with `Deprecation`, `Sunset` and `Api-Version` headers telling a client to move.
-2. **Book a deal, then book it again.** The second identical request returns the first deal (`Idempotent-Replay: true`) and books nothing. The same key with a different quantity is refused with 422. A bid below the floor is refused with 409.
-3. **Act as an agent over MCP.** List the tools, search under a price cap, book. Then try the read-only key: search works, booking is refused.
-4. **Negotiate over A2A.** Read the agent card, bid at the floor (accepted), 7% under (counter-offer), 50% under (rejected), then book the counter-offer.
-5. **Burst it.** 5,000 booking requests through the same path in one Node thread; the result shows deals per second and that inventory never went negative. The event stream beside it shows each booking as it happens and resumes from the last id if the connection drops.
+![A repeated booking answered with the first deal](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/agent-media-deal-gateway/docs/main.webp)
+
+## Try it
+
+The demo's stock is shared by all visitors, so start by pressing **Reset demo data** near the bottom. It clears everyone's deals.
+
+1. Press **GET /v2/placements** to list the ad space, then **Book 10,000 impressions**. The reply is a new deal with status 201.
+2. Press **Send the identical request again**. You get the same deal back. Then press **Same key, different quantity** to see it refused.
+3. Press **create_deal as agent**, then **create_deal with read-only key**. The second is refused for lack of permission.
+4. Press **Bid 7% under**. The other side answers with a counter-offer at the floor price.
+5. Press **Burst 5,000 requests**. It books until the placement runs out and refuses the rest, and the event stream fills.
+
+## What it does
+
+| Part | What it does |
+|---|---|
+| `/v2` routes | Lists placements, books deals, reads one deal and runs the burst |
+| `/v1` routes | Placements and deals in an older shape, with retirement headers on successful replies |
+| Agent tools (MCP) | Search stock, book a deal and fetch a deal |
+| Agent to agent (A2A) | Publishes a card, answers a bid with accept, counter or reject, and books |
+| Event stream | Sends deals made, bookings refused for a low bid or no stock, and low stock |
+| Keys and limits | Three demo keys with read or booking rights, and a request limit for each |
 
 ## Why it is built this way
 
-- One core, three doors. REST, MCP and A2A call the same `createDeal`, so a retry by a person and a retry by an agent hit the same idempotency ledger and cannot book twice.
-- Agents are first-class callers: each key has an identity, a kind (human or agent) and scopes. A read-only agent can look but not book.
-- Versions are explicit. v1 keeps working and says it is deprecated; v2 uses money objects in micros instead of floats.
-- Money is integer micros. Inventory is decremented in the same step that checks it, so concurrent requests cannot oversell.
-- Failure is part of the contract: 401, 403, 409, 422 and 429 (with `Retry-After`) each have a stable error code.
+- **One core books each deal.** All three front doors book through the same function, with the same price floor and stock checks. Limit: stock is held by one process, so a second server would keep its own count.
+- **A retried booking does not buy twice.** After a deal is booked, its idempotency key with the same placement, quantity and price returns that deal. Limit: keys are kept per caller and are lost on restart or reset, and the burst call ignores them.
+- **Stock does not go below zero.** A booking larger than what is left is refused. Limit: this holds because one Node thread checks and subtracts in one step, not because of a database.
+- **Booking needs booking rights.** A read-only key can search but not book. Limit: the demo keys are public, and the reset button needs no key.
+- **A client can catch up.** Events carry numbers, and a client asks for those after the last one it saw. Limit: only the latest 500 are kept, and a reset starts the numbers again and leaves streams already open without new events.
+
+![A burst of bookings with the live event stream](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/agent-media-deal-gateway/docs/after.webp)
+
+## Architecture
+
+```mermaid
+flowchart LR
+  P[Browser page] --> R[Web API v1 and v2]
+  A[Agents] --> M[MCP endpoint]
+  A --> T[A2A endpoint]
+  R --> C[Booking core]
+  M --> C
+  T --> C
+  C --> S[In-memory stock, deals and events]
+  S --> E[Event stream]
+```
+
+## Stack
+
+| Layer | Choice |
+|---|---|
+| Server | TypeScript on Node's built-in HTTP module |
+| Page | One HTML file with its own script |
+| Storage | In memory |
+| Tests | Node's built-in test runner |
 
 ## Run it
 
+Needs Node 22.
+
 ```bash
-cd projects/agent-media-deal-gateway
-npm ci && npm test && npm start   # PORT defaults to 8080
+npm install
+npm test
+npm start
 ```
+
+Then open http://localhost:8080.
 
 ## Technical details
 
-- `src/core.ts`: inventory, idempotency ledger (fingerprint of the request per principal and key), token-bucket rate limiter, event ring buffer with sequence numbers, negotiation and burst runner.
-- `src/app.ts`: REST routing for v1 and v2, MCP JSON-RPC (`initialize`, `tools/list`, `tools/call`) and A2A JSON-RPC (`message/send`, `tasks/get`, agent card at `/.well-known/agent.json`).
-- `src/server.ts`: `node:http` server, SSE at `/v2/events` honouring `Last-Event-ID`, `/health`, static page.
-- State is in memory and resets on restart or with *Reset demo data*; a production system would put the ledger and inventory in PostgreSQL and fan events out through a broker.
-- The burst runs in-process, so it measures the core, not network throughput.
-- Tests (`node --test`): idempotent replay, key reuse refusal, no oversell under a burst, floor and scope checks, rate limit and recovery, v1/v2 shapes, shared ledger across MCP and A2A, event resume.
+- **Money:** the core holds prices as whole millionths of a dollar for each thousand impressions.
+- **Negotiation:** when there is enough stock, a bid at or above the floor is accepted. A bid within 10 percent below gets a counter at the floor. Lower bids are rejected. It is a fixed rule with no model.
+- **Request limit:** each key has 100 booking or lookup calls in hand, refilled at 50 a second. The burst button is one call that books inside the server, so it is not slowed by this.
+- **Low stock:** an event is sent when a booking leaves a placement under 100,000 impressions.
+- **Privacy:** there is no sign-in. Other visitors using the same keys can see your deals.
+- **Tests:** they cover replay, reuse of a key, overselling, price floors, rights, the request limit, both API versions, the agent paths and event resume.
+- **Not included:** no database, no payment, no real ad marketplace and no full protocol implementation.
