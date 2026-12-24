@@ -73,14 +73,22 @@ class Plan(unittest.TestCase):
         self.assertEqual(jobs, [])
         self.assertEqual(len(notes), 2)
 
+    def test_parts_cover_every_project_once(self):
+        names = [f"p{i}" for i in range(700)]
+        parts = [plan.part_of(names, f"{i}/7") for i in range(7)]
+        self.assertEqual(sorted(p for part in parts for p in part), sorted(names))
+        self.assertEqual(plan.part_of(names, "0/1"), names)
+        self.assertEqual(plan.part_of(names, "8/7"), parts[1])
+
     def test_deleted_project_is_skipped(self):
         self.assertEqual(self.build({"a": {"pyproject.toml": ""}}, ["a", "gone"])[0][0]["projects"], "a")
 
     def test_large_sets_are_grouped_and_complete(self):
-        files = {f"p{i}": {"pyproject.toml": ""} for i in range(1000)}
-        jobs, _ = self.build(files)
-        self.assertLess(len(jobs), 256)
-        self.assertEqual({p for j in jobs for p in j["projects"].split()}, set(files))
+        for n in (1000, 2000, 10000):
+            files = {f"p{i}": {"pyproject.toml": ""} if i % 3 else {"package.json": "{}"} for i in range(n)}
+            jobs, _ = self.build(files)
+            self.assertLessEqual(len(jobs), 200)
+            self.assertEqual(sorted(p for j in jobs for p in j["projects"].split()), sorted(files))
 
 class Workspace(unittest.TestCase):
     def test_sparse_checkout_does_not_outlive_its_job(self):

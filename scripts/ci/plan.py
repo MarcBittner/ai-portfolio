@@ -3,7 +3,8 @@
 
   plan.py --before SHA --after SHA     projects changed between two commits
   plan.py --projects "a b"             these projects
-  plan.py --all                        every project
+  plan.py --all                        every project (about 10 hours for 1,950 of them)
+  plan.py --all --part 3/7             the fourth of seven parts; a project stays in its part
 
 One job per project, or groups sharing a toolchain when there are more than GROUP_OVER.
 """
@@ -13,9 +14,11 @@ import os
 import re
 import subprocess
 import sys
+import zlib
 
 GROUP_OVER = 40
-GROUP_SIZE = 8
+GROUP_SIZE = 8  # grows by itself when the groups would pass MAX_JOBS
+MAX_JOBS = 200  # GitHub's matrix cap is 256
 WEB_DIRS = ("web", "frontend", "ui")
 
 
@@ -98,16 +101,24 @@ def build(projects, files, own, read_file):
     groups = {}
     for p, t in jobs:
         groups.setdefault(json.dumps(t, sort_keys=True), []).append(p)
+    size = GROUP_SIZE
+    while size < len(jobs) and sum(-(-len(ps) // size) for ps in groups.values()) > MAX_JOBS:
+        size += 1
     out = []
     for key, ps in sorted(groups.items()):
-        for i in range(0, len(ps), GROUP_SIZE):
-            out.append(entry(f"group-{len(out) + 1}", ps[i:i + GROUP_SIZE], json.loads(key)))
+        for i in range(0, len(ps), size):
+            out.append(entry(f"group-{len(out) + 1}", ps[i:i + size], json.loads(key)))
     return out, notes
 
 
 def entry(name, projects, t):
     sparse = "\n".join(["scripts/ci"] + [f"projects/{p}" for p in projects])
     return {"name": name, "projects": " ".join(projects), "sparse": sparse, **t}
+
+
+def part_of(projects, part):
+    n, of = map(int, part.split("/"))
+    return [p for p in projects if zlib.crc32(p.encode()) % of == n % of]
 
 
 def own_workflows(directory=".github/workflows"):
@@ -120,10 +131,11 @@ def main():
     ap.add_argument("--after")
     ap.add_argument("--projects")
     ap.add_argument("--all", action="store_true")
+    ap.add_argument("--part", default="0/1")
     a = ap.parse_args()
     files = tree()
     if a.all:
-        projects = sorted(files)
+        projects = part_of(sorted(files), a.part)
     elif a.projects:
         projects = a.projects.split()
         unknown = [p for p in projects if p not in files]
@@ -133,7 +145,7 @@ def main():
         projects = changed(a.before, a.after)
     jobs, notes = build(projects, files, own_workflows(), read)
     if len(jobs) > 256:
-        sys.exit(f"{len(jobs)} jobs: over GitHub's 256-job matrix cap; raise GROUP_SIZE")
+        sys.exit(f"{len(jobs)} jobs: over GitHub's 256-job matrix cap; too many different toolchains")
     for n in notes:
         print(f"::warning::{n}" if "NOT TESTED" in n else n)
     print(f"{len(projects)} projects, {len(jobs)} jobs")

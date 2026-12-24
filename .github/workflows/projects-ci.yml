@@ -1,4 +1,5 @@
 # Tests the projects a push changed, one job each, on our own PARADOX runners.
+# Every day a seventh of all projects is tested as well, so each comes up once a week.
 # Adding a demo needs no edit here: scripts/ci/run-project.sh picks the steps from the
 # project's manifest, and projects/<p>/ci.sh holds anything a project needs beyond that.
 name: projects-ci
@@ -8,12 +9,15 @@ on:
     # A push that changes only READMEs and pictures has nothing to test.
     paths: ["projects/**", "!projects/*/README.md", "!projects/*/docs/**"]
   schedule:
-    - cron: "23 9 * * *"
+    - cron: "23 3 * * *"  # GitHub starts it 7 to 10 hours late: about 03:00 to 05:00 in California
   workflow_dispatch:
     inputs:
       projects:
-        description: projects to test, space separated (empty = all of them)
+        description: projects to test, space separated (empty = the part below)
         default: ""
+      part:
+        description: which part of all projects, 0/7 to 6/7 (0/1 = all, about 10 hours)
+        default: "0/7"
 
 permissions:
   contents: read
@@ -41,11 +45,12 @@ jobs:
         working-directory: p
         env:
           PROJECTS: ${{ inputs.projects }}
+          PART: ${{ inputs.part }}
           BEFORE: ${{ github.event.before }}
           EVENT: ${{ github.event_name }}
         run: |
           if [ "$EVENT" != push ]; then
-            if [ -n "$PROJECTS" ]; then python3 scripts/ci/plan.py --projects "$PROJECTS"; else python3 scripts/ci/plan.py --all; fi
+            if [ -n "$PROJECTS" ]; then python3 scripts/ci/plan.py --projects "$PROJECTS"; else python3 scripts/ci/plan.py --all --part "${PART:-$(date -u +%u)/7}"; fi
             exit
           fi
           git fetch -q --depth=1 --filter=blob:none origin "$BEFORE" || { git fetch -q --deepen=1 origin "$GITHUB_SHA"; BEFORE=$(git rev-parse HEAD^); }
