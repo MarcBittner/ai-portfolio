@@ -31,7 +31,9 @@ class Refused extends Error {}
 async function call(path, body) {
   let res
   try {
-    res = await fetch('/api/' + path, body === undefined ? {} : {
+    const signal = AbortSignal.timeout(30000)
+    res = await fetch('/api/' + path, body === undefined ? { signal } : {
+      signal,
       method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ log, ...body }),
     })
   } catch {
@@ -83,15 +85,16 @@ async function nightScreen() {
   const done = !open.length
   return [
     notice,
-    h('h1', {}, done ? 'Every cause from last night is dealt with'
+    h('h1', {}, !n.stopped ? 'All integrations from last night are running'
+      : done ? `${some(n.stopped, 'integration')} still stopped, waiting for an answer from the source`
       : n.releases.length ? `${num(n.stopped)} of ${num(n.integrations)} integrations are still stopped, for ${some(n.causes.length, 'reason')}`
         : `${num(n.stopped)} of ${num(n.integrations)} integrations stopped last night, for ${some(n.causes.length, 'reason')}`),
-    h('p', {}, 'For the data platform engineer on call. Fix each reason once, in the right layer of configuration. See what the edit does to every client that inherits it, before it is released. Then reload the waiting files.'),
+    h('p', {}, 'For the data platform engineer on call. When a source changes its file, all its clients can stop at once. Fix it once, in the right layer of configuration. See which clients the edit would harm before you release it. Then load the waiting files.'),
     top ? h('div', { class: 'row' }, button('Start with the largest reason', async () => go(top.id)),
       h('span', { class: 'soft' }, `${top.where}: ${some(top.stopped, 'integration')} stopped${top.of > 1 ? ` out of ${num(top.of)}` : ''}`)) : null,
     n.releases.map(receipt),
     h('section', {}, h('h2', {}, 'Why they stopped'),
-      n.causes.length ? table(['Reason', 'Where', { t: 'Stopped', n: 1 }, { t: 'People waiting', n: 1 }, ''], n.causes.map((c) => ({ cells: [
+      n.causes.length ? table(['Reason', 'Where', { t: 'Stopped', n: 1 }, { t: 'People in the files', n: 1 }, ''], n.causes.map((c) => ({ cells: [
         [h('strong', {}, c.headline), h('div', { class: 'soft small' }, c.asked ? 'Asked the source, waiting for an answer'
           : [c.unreadable && `${num(c.unreadable)} could not be read`, c.held && `${num(c.held)} read, then held by a safety check`].filter(Boolean).join('. '))],
         [c.where, ' ', h('span', { class: 'tag' }, LAYER[c.layer])],
@@ -100,7 +103,7 @@ async function nightScreen() {
         button(c.asked ? 'See the message' : c.config ? 'Find the fix' : 'Look at the file', async () => go(c.id), 'second'),
       ] }))) : h('p', {}, 'Nothing is stopped.')),
     h('section', {}, h('h2', {}, `The ${n.sources} sources`),
-      h('p', { class: 'soft small' }, `${some(n.clients, 'client')}. One integration is one client with one source. Sources that share an export system share its settings. ${some(n.overrides, 'integration')} ${n.overrides === 1 ? 'has a setting of its own' : 'have settings of their own'}.`),
+      h('p', { class: 'soft small' }, `Sample night of ${n.night}. ${some(n.clients, 'client')}. One integration is one client with one source. Sources that share an export system share its settings. ${some(n.overrides, 'integration')} ${n.overrides === 1 ? 'has a setting of its own' : 'have settings of their own'}.`),
       table(['Source', 'Export system', { t: 'Stopped', n: 1 }, 'Share'], n.sources_view.map((s) => ({ cells: [
         s.name, s.system, `${num(s.stopped)} of ${num(s.total)}`,
         h('span', { class: 'bar', title: `${Math.round(100 * s.stopped / s.total)}% stopped` }, bar(s.stopped / s.total)),
@@ -121,7 +124,7 @@ function receipt(r, k) {
   return h('section', {},
     h('h2', {}, `Released: ${r.where}`),
     h('p', {}, `${some(r.recovered, 'integration')} running again.`,
-      r.repaired ? ` ${some(r.repaired, 'integration')} had loaded wrong values without an error and ${r.repaired === 1 ? 'is' : 'are'} corrected.` : '',
+      r.repaired ? ` ${some(r.repaired, 'integration')} had loaded without an error but with values further from those on file. ${r.repaired === 1 ? 'It was' : 'They were'} loaded again.` : '',
       r.pinned ? ` ${some(r.pinned, 'client')} pinned to the old setting.` : '',
       r.cleared ? ` ${some(r.cleared, 'old override')} removed.` : ''),
     h('p', {}, `${some(r.files, 'file')} loaded, oldest first. ${some(r.written, 'coverage row')} changed.`,
@@ -136,7 +139,7 @@ function receipt(r, k) {
 
 const VERDICT = {
   broken: ['Would stop', 'bad'], changed: ['Would load other values', 'bad'], hidden: ['Not reached: own override', 'warn'],
-  stopped: ['Still stopped', 'warn'], repaired: ['Was wrong, now right', 'good'], recovered: ['Runs again', 'good'], same: ['Same rows', ''],
+  stopped: ['Still stopped', 'warn'], repaired: ['Loaded wrong, corrected', 'good'], recovered: ['Runs again', 'good'], same: ['Same rows', ''],
 }
 const ACTION = { pin: 'Pinned to the old setting', clear: 'Old override removed' }
 
@@ -144,7 +147,7 @@ async function causeScreen(id) {
   const c = await call('cause', { cause: id })
   const back = h('p', {}, h('a', { href: '#/' }, 'Back to last night'))
   const head = [back, h('h1', {}, c.headline),
-    h('p', {}, h('strong', {}, c.where), `. ${c.of > 1 ? `${num(c.stopped)} of ${num(c.of)} integrations stopped` : 'One integration stopped'}, ${some(c.members, 'person', 'people')} waiting.`)]
+    h('p', {}, h('strong', {}, c.where), `. ${c.of > 1 ? `${num(c.stopped)} of ${num(c.of)} integrations stopped` : 'One integration stopped'}, ${some(c.members, 'person', 'people')} in the files.`)]
   const seen = h('section', {}, h('h2', {}, c.config ? '1. What the files show' : 'What the file shows'), c.samples.map((s) => h('div', { class: 'sample' },
     h('span', { class: 'tag ' + (s.status === 'held' ? 'warn' : 'bad') }, s.status === 'held' ? 'Held by a check' : 'Could not be read'), ' ', s.who,
     h('div', {}, s.message + '.'), s.raw ? h('pre', {}, `line ${s.line}  ${s.raw}`) : null)))
@@ -158,16 +161,27 @@ async function causeScreen(id) {
   let pick = c.options.find((o) => o.best) || null
   const edit = h('textarea', { rows: 4, id: 'edit', spellcheck: 'false', maxlength: 4000 })
   edit.value = c.patch || ''
-  edit.addEventListener('input', () => proof.replaceChildren())
+  const compared = h('div', {})
+  // Results belong to one text of the edit. A change clears them, also those still on their way.
+  let turn = 0
+  const stale = () => { turn++; proof.replaceChildren() }
+  edit.addEventListener('input', () => {
+    stale()
+    compared.replaceChildren(h('p', { class: 'soft' }, 'The edit has changed. Press Compare the layers to see what it does.'))
+  })
 
   const compare = async (text) => {
-    proof.replaceChildren()
-    shown = await call('cause', { cause: id, patch: text })
+    if (!text.trim()) throw new Refused('The edit is empty. Write at least one setting.')
+    stale()
+    const mine = turn
+    const next = await call('cause', { cause: id, patch: text })
+    if (mine !== turn) return
+    shown = next
     pick = shown.options.find((o) => o.best) || null
     edit.value = shown.patch
     drawWhere()
   }
-  const layerSelect = h('select', { id: 'layer', on: { change: () => proof.replaceChildren() } })
+  const layerSelect = h('select', { id: 'layer', on: { change: stale } })
 
   function drawWhere() {
     const choices = c.suggestion.choices
@@ -177,19 +191,20 @@ async function causeScreen(id) {
           button(`Use ${x.tier}`, () => compare(x.patch), 'second')] })))] : []),
       h('label', { for: 'edit' }, 'The edit, in YAML. Change it if you like'), edit,
       h('div', { class: 'row' }, button('Compare the layers', () => compare(edit.value), 'second')),
-      ...(shown.options.length ? layers() : [h('p', { class: 'soft' }, 'The comparison of the layers appears here once there is an edit.')]))
+      compared)
+    compared.replaceChildren(...(shown.options.length ? layers() : [h('p', { class: 'soft' }, 'The comparison of the layers appears here once there is an edit.')]))
   }
 
   function layers() {
     const usable = shown.options.filter((o) => o.layer === 'client' || o.target)
     layerSelect.replaceChildren(...usable.map((o) => h('option', { value: o.layer, selected: o === pick }, `${LAYER[o.layer]}: ${o.name}`)))
     return [
-      shown.settings.map((s) => table([`${s.setting}, today`, 'Layer', 'Value'], s.rows.map((r) => ({ cells: [r.name, LAYER[r.layer],
-        r.value ? h('code', {}, r.value) : h('span', { class: 'soft' }, r.layer === 'platform' ? 'not set' : 'not set, uses the layer above')] })))),
-      h('p', {}, 'The same edit, tried at each layer on the files of last night. A pin keeps one client on the old setting. A removed override lets the fix through. The advice is the layer that gets most running with the fewest changes. On a tie, the lower layer.'),
-      table(['Write it in', { t: 'Edits', n: 1 }, { t: 'Pins', n: 1 }, { t: 'Overrides removed', n: 1 }, { t: 'All changes', n: 1 }, { t: 'Running again', n: 1 }, { t: 'Wrong rows corrected', n: 1 }],
+      shown.settings.map((s) => [h('h3', { class: 'small' }, `Where ${s.setting} is set today`), table(['Set in', 'Layer', 'Value'], s.rows.map((r) => ({ cells: [r.name, LAYER[r.layer],
+        r.value ? h('code', {}, r.value) : h('span', { class: 'soft' }, r.layer === 'platform' ? 'not set' : 'not set, uses the layer above')] })))]),
+      h('p', {}, 'The same edit, tried at each layer on the files of last night. A pin keeps one client on the old setting. A removed override lets the fix through. The advice goes to the layer that gets most running, then corrects most wrong loads, then needs the fewest changes. On a tie, the lower layer.'),
+      table(['Write it in', { t: 'Edits', n: 1 }, { t: 'Pins', n: 1 }, { t: 'Overrides removed', n: 1 }, { t: 'All changes', n: 1 }, { t: 'Running again', n: 1 }, { t: 'Wrong loads corrected', n: 1 }],
         shown.options.map((o) => ({ best: o.best, cells: [[h('strong', {}, LAYER[o.layer]), o.layer === 'platform' ? ' defaults ' : ` ${o.name} `, o.best ? h('span', { class: 'tag good' }, 'Advised') : null],
-          num(o.edits), num(o.pins), num(o.clears), h('strong', {}, num(o.changes)), `${num(o.recovered)} of ${num(c.stopped)}`, o.repaired ? some(o.repaired, 'integration') : '0'] }))),
+          num(o.edits), num(o.pins), num(o.clears), h('strong', {}, num(o.changes)), `${num(o.recovered)} of ${num(c.stopped)}`, num(o.repaired)] }))),
       pick ? null : h('div', { class: 'note warn' }, 'At no layer does this edit get anything running. Change it and compare again.'),
       h('label', { for: 'layer' }, 'Write the edit in'), h('div', { class: 'row' }, layerSelect,
         button('Prove it on every client that inherits it', () => runProof(false))),
@@ -203,7 +218,9 @@ async function causeScreen(id) {
 
   async function runProof(settle) {
     const item = step(settle)
+    const mine = turn
     const p = await call('prove', { step: item })
+    if (mine !== turn) return
     proof.replaceChildren(proofPanel(p, item, () => runProof(true)))
     proof.scrollIntoView({ behavior: 'smooth', block: 'start' })
   }
@@ -230,9 +247,9 @@ function proofPanel(p, item, settle) {
     h('p', {}, `The edit was run on the files of ${some(p.in_scope, 'integration')} and compared with what loaded and with the last accepted rows.`),
     h('div', { class: 'counts' }, tile(k.broken, 'loaded last night and would now stop', 'bad'), tile(k.changed, 'would load different values, no closer to those on file', 'bad'),
       tile(k.hidden, 'stay stopped: an old override hides the edit', 'warn'), tile(k.stopped, 'still stopped', 'warn'),
-      tile(k.recovered, 'run again', 'good'), tile(k.repaired, 'loaded wrong values last night without an error, now right', 'good'),
+      tile(k.recovered, 'run again', 'good'), tile(k.repaired, 'loaded without an error last night, but the edit brings their values closer to those on file', 'good'),
       tile(k.same, 'give the same rows as before', 'tag-none'), tile(k.untouched, 'have a value of their own, not touched', 'tag-none')),
-    p.differs.length ? h('p', { class: 'small' }, 'In the files that run again, these values differ from the last accepted ones: ', p.differs.map((d) => `${d.field} ${num(d.count)}`).join(', '), '. Check that you expect them.') : null,
+    p.differs.length ? h('p', { class: 'small' }, `The files to be loaded hold ${num(p.compared)} rows of known people. Against the last accepted rows they change: `, p.differs.map((d) => `${d.field} in ${num(d.count)}`).join(', '), '. Check that you expect this.') : null,
     p.blind.length ? h('div', { class: 'note warn' }, `Not proved for ${some(p.blind.length, 'client')}: their dates read the same in both formats, so the files cannot show which one they send. Ask before their next file: ${p.blind.map((x) => x.split(' / ')[0]).join(', ')}.`) : null,
     p.pinned || p.cleared ? h('div', { class: 'note good' }, `Exceptions written: ${some(p.pinned, 'client')} pinned, ${some(p.cleared, 'old override')} removed.`) : null,
     p.blockers.length ? h('div', { class: 'note bad' }, h('strong', {}, 'This may not be released'), h('ul', {}, p.blockers.map((b) => h('li', {}, b)))) : null,
@@ -273,6 +290,7 @@ async function tryScreen() {
     h('section', {}, h('label', { for: 'source' }, 'Source'), pick,
       h('div', { class: 'two' }, h('div', {}, h('label', { for: 'file' }, 'File'), text), h('div', {}, h('label', { for: 'own' }, 'Settings for this client only (YAML, may be empty)'), patch)),
       h('div', { class: 'row' }, button('Run the file', async () => {
+        out.replaceChildren()
         out.replaceChildren(tryResult(await call('try', { source: pick.value, patch: patch.value, text: text.value })))
       }))), out]
 }
@@ -309,11 +327,17 @@ async function show() {
   } catch (e) {
     if (mine !== visit) return
     if (!(e instanceof Refused)) console.error(e)
-    app.replaceChildren(h('div', { class: 'note bad', role: 'alert' }, e.message), h('div', { class: 'row' }, button('Try again', show), h('a', { href: '#/' }, 'Back to last night')))
+    app.replaceChildren(h('div', { class: 'note bad', role: 'alert' }, e instanceof Refused ? e.message : 'Something went wrong on this page.'), h('div', { class: 'row' }, button('Try again', show), h('a', { href: '#/' }, 'Back to last night')))
   }
   window.scrollTo(0, 0)
 }
 
+// Another tab released something: show the same night here, not an older one.
+window.addEventListener('storage', (e) => {
+  if (e.key !== KEY && e.key !== null) return
+  try { log = JSON.parse(e.newValue) || [] } catch { log = [] }
+  show()
+})
 window.addEventListener('hashchange', show)
 document.getElementById('reset').addEventListener('click', () => {
   save([])

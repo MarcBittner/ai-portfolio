@@ -97,6 +97,8 @@ def columns(cfg: dict, header: list[str]) -> dict[str, int]:
 
 
 def read(cfg: dict, file: File) -> Result:
+    if not file.text.strip():
+        return Result("failed", problem=Problem("empty", None, "The file is empty"))
     header, records, promised = split(cfg, file.text)
     try:
         at = columns(cfg, header)

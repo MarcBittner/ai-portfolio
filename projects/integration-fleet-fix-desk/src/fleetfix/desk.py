@@ -404,6 +404,20 @@ def check_format(cfg: dict) -> None:
         raise ConfigError("format: fixed also needs positions for every field")
 
 
+def differences(p: Proof) -> tuple[Counter, int]:
+    """Per field, how many values about to be loaded differ from the last accepted ones, and out of how many known rows."""
+    differs, total = Counter(), 0
+    for c in p.changes:
+        if c.verdict not in ("recovered", "repaired"):
+            continue
+        known = world_of(c.integration).known
+        for r in c.new:
+            for m in r.rows.keys() & known.keys():
+                total += 1
+                differs.update(f for f in FIELDS[1:] if getattr(r.rows[m], f) != getattr(known[m], f))
+    return differs, total
+
+
 def blockers(p: Proof) -> list[str]:
     out = []
     if p.weakened:
@@ -412,6 +426,12 @@ def blockers(p: Proof) -> list[str]:
         out.append(f"{n} integrations that loaded last night would stop." if n > 1 else "1 integration that loaded last night would stop.")
     if n := p.count("changed"):
         out.append(f"{n} integration{'s' if n > 1 else ''} would load different values, no closer to what is on file.")
+    differs, total = differences(p)
+    limit = world.PLATFORM["checks"]["max_moved_share"]
+    for f in FIELDS[1:]:
+        if differs[f] > limit * total:
+            out.append(f"{differs[f]:,} of {total:,} rows of known people would get a different {WORDS[f]} than the one on file. "
+                       f"More than {limit:.0%} looks like a wrong setting.")
     if not p.count("recovered") + p.count("repaired"):
         out.append("It helps no integration.")
     return out
@@ -422,19 +442,14 @@ def proof_view(p: Proof) -> dict:
     listed = [c for c in p.changes if c.verdict in order]
     listed.sort(key=lambda c: (c.action is None, order.index(c.verdict), c.integration))
     blind = [c for c in listed if c.verdict == "same" and c.action is None and same_either_way(c)]
-    differs = Counter()
-    for c in listed:
-        if c.verdict == "recovered":
-            known = world_of(c.integration).known
-            for r in c.new:
-                for m, row in r.rows.items():
-                    differs.update(f for f in FIELDS[1:] if m in known and getattr(row, f) != getattr(known[m], f))
+    differs, compared = differences(p)
     return {
         "in_scope": p.in_scope, "blockers": p.blockers, "may_release": not p.blockers, "to_settle": p.settle,
         "pinned": sum(c.action == "pin" for c in p.changes), "cleared": sum(c.action == "clear" for c in p.changes),
         "counts": {v: p.count(v) for v in (*order, "untouched")},
         "blind": [layer_name("client", c.integration) for c in blind],
         "differs": [{"field": WORDS[f], "count": differs[f]} for f in FIELDS[1:] if differs[f]],
+        "compared": compared,
         "rows": [row_view(c) for c in listed],
     }
 

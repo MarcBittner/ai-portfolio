@@ -131,6 +131,8 @@ def clean(raw: dict) -> dict:
         where = ".".join(str(x) for x in first["loc"] if not str(x).startswith(("list[", "str")))
         if first["type"] == "extra_forbidden":
             raise ConfigError(f'"{where}" is not a setting this platform knows') from None
+        if first["loc"][-1] == "[key]":
+            raise ConfigError(f"{first['loc'][0]}: put quotes around {first['loc'][1]}, codes are text") from None
         message = first["msg"].removeprefix("Value error, ")
         raise ConfigError(f"{where}: {message}") from None
 
@@ -177,6 +179,8 @@ def weakened(old: dict, new: dict) -> list[str]:
     """Safety checks that the new configuration loosens."""
     a, b = old["checks"], new["checks"]
     out = ["trailer_count"] if a["trailer_count"] and not b["trailer_count"] else []
+    if old["mode"] == "full" and new["mode"] == "changes":
+        out.append("mode: changes switches off the check for missing people")
     return out + [k for k in ("max_missing_share", "max_moved_share") if b[k] > a[k]]
 
 

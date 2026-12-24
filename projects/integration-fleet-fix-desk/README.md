@@ -8,8 +8,9 @@
 [![SQLite](https://img.shields.io/badge/SQLite-003B57?logo=sqlite&logoColor=white)](https://www.sqlite.org/)
 
 A benefits data platform reads thousands of enrollment files a night. When one carrier changes its
-file, a hundred clients stop at once. This app groups them by reason, finds the one place where a
-single edit is enough, and shows which clients that edit would harm before it is released.
+file, a hundred clients can stop at once. This app is for the engineer on call. It groups the stopped
+clients by reason, finds the layer of settings where the fewest changes fix them, and shows which
+clients an edit would harm before it is released.
 
 **Live demo: [integration-fleet-fix-desk-demo.tanglement.dev](https://integration-fleet-fix-desk-demo.tanglement.dev)**
 
@@ -19,7 +20,7 @@ All clients, carriers, people and files are invented.
 
 ## Try it
 
-1. Press **Start with the largest reason**. It is the carrier Harborline Dental, which switched to day-first dates. Some files could not be read. Others were read with wrong dates and held by a check. The table shows which date format agrees with the dates on file.
+1. Press **Start with the largest reason**. The carrier Harborline Dental switched to day-first dates. Some files could not be read. A check held others, read with wrong dates. A table shows which format agrees with the dates on file.
 2. The same edit is compared at each layer of configuration. Press **Prove it on every client that inherits it**. The edit is blocked: 7 clients still send the old format, and 4 old overrides hide the fix. It also finds 3 clients whose wrong dates had loaded without an error.
 3. Press **Write the exceptions**. The 7 clients are pinned to the old format, the 4 overrides are removed, and the proof passes.
 4. Press **Release and load the files**. The first screen shows that 106 files were loaded and how many rows changed.
@@ -35,9 +36,9 @@ All clients, carriers, people and files are invented.
 
 ## Why it is built this way
 
-- **Configuration has four layers, and the advice counts the cost of each.** Platform, export system, source and client settings are merged in that order. The app runs the edit at each layer and adds up edits, pins and removed overrides. It counts changes only. It does not know how long one takes.
+- **Configuration has four layers, and the advice counts the cost of each.** Platform, export system, source and client settings are merged in that order. The app runs the edit at each layer and adds up edits, pins and removed overrides. It does not estimate time.
 - **A file that reads without an error can still be wrong.** Cover mostly starts on the first of a month, so swapped day and month still make a valid date. Each file is compared with the last accepted rows. Up to 20% moved start dates pass this check, which is how 3 files loaded wrong. The proof finds them, because the edit brings them closer to the rows on file.
-- **An edit is released only after a run on last night's files.** It is blocked when a client that loaded would stop or drift from its rows on file, or when it loosens a safety check. Where dates read the same in both formats, the proof says it cannot tell and names those clients.
+- **An edit is released only after a run on last night's files.** It is blocked when a client that loaded would stop or drift from its rows on file, when it loosens a safety check, or when over 20% of the known rows it loads would get another value in one field. A smaller share is shown, not blocked. Where dates read the same in both formats, the proof says it cannot tell and names those clients.
 - **Loading twice is safe.** A file loaded with the same settings is skipped. A row from a newer file is kept when an older file arrives late. This is SQL with tests, for one table.
 - **Some reasons get no suggestion.** What a new coverage code means is a benefits decision, so a person picks it. A file cut short gets a message to the sender, not an edit.
 
@@ -78,8 +79,8 @@ uvicorn fleetfix.main:app --port 8080
 
 ## Technical details
 
-- **Privacy:** the server stores nothing about a visitor. Your steps live in your browser and are sent with each request. The server works out the night again from them, so a restart loses nothing and visitors do not see each other.
-- **Data:** a fixed seed makes 2,400 integrations from 16 sources, with 8 to 14 people per client. Real files are far larger.
+- **Privacy:** your steps are saved in your browser and sent with each request. The server works out the night from them, so they survive a restart and visitors do not see each other. It writes no steps or files to disk. Up to 64 recent results stay in its memory.
+- **Data:** a fixed seed makes 2,400 integrations from 16 sources, with 8 to 14 people per client. Real files are far larger. The nightly run is one process: reading and checking the 2,518 files took 0.4 seconds in the container with half a CPU, measured on 24 December 2026.
 - **Limits:** 20 steps per visit, 60,000 characters per pasted file, 4,000 per edit.
-- **Tests:** small cases worked out by hand for reading, checks and loading. The whole path is tested too, against the true dates.
-- **Not included:** a scheduler, file transfer, sign-in, approval by a second person, and a stored history of configuration. A message to a sender is shown, not sent.
+- **Tests:** small cases worked out by hand for reading, checks and loading. The whole path is tested against the true dates.
+- **Not included:** a scheduler, file transfer, sign-in, approval by a second person, undoing one release (only a full reset), and a stored history of configuration. A message to a sender is shown, not sent.

@@ -47,6 +47,7 @@ label { font-weight: 600; display: block; margin: 12px 0 5px; }
 .bar i { display: block; height: 100%; background: var(--bad); }
 tr.best td { background: var(--good-bg); }
 tr.best td:first-child { padding-left: 10px; }
+main a { color: var(--brand); }
 .sample { border-left: 3px solid var(--line); padding-left: 12px; margin: 12px 0; }
 .counts { display: grid; grid-template-columns: repeat(auto-fit, minmax(165px, 1fr)); gap: 10px; margin: 14px 0; }
 .counts div { border-radius: 6px; padding: 10px 12px; font-size: 14px; line-height: 1.35; }
@@ -58,7 +59,9 @@ tr.best td:first-child { padding-left: 10px; }
   section { padding: 14px; }
   .stack thead { display: none; }
   .stack tr { display: block; padding: 12px 0; border-bottom: 1px solid var(--line); }
-  .stack tr.best { padding: 12px; }
+  .stack tr.best { padding: 12px 10px; margin: 0 -10px; background: var(--good-bg); }
+  nav { gap: 0 16px; }
+  button.quiet { padding: 8px 10px; }
   .stack td, .stack tr.best td:first-child { display: block; border: 0; padding: 2px 0; text-align: left; }
   .stack td.n { white-space: normal; padding-right: 0; }
   .stack td[data-l]::before { content: attr(data-l) ": "; color: var(--soft); font-size: 14px; }

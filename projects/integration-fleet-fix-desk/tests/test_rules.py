@@ -43,7 +43,7 @@ def test_trailer_must_match_and_must_exist():
     assert engine.read(CSV, file("A1,CORE,EE,03/01/2026,,21.40", count=9)).problem.kind == "trailer"
     cut = File("f", "2026-12-22", HEAD + "A1,CORE,EE,03/01/2026,,21.40\n")
     assert engine.read(CSV, cut).problem.kind == "trailer"
-    assert engine.read(CSV, File("f", "2026-12-22", "")).status == "failed"
+    assert engine.read(CSV, File("f", "2026-12-22", " \n")).problem.message == "The file is empty"
 
 
 def test_swapped_dates_that_still_parse_are_held():
@@ -92,6 +92,7 @@ def test_layers_maps_merge_and_lists_replace():
     ("tiers: {DP: spouse}", "tiers.DP"),
     ("checks: {max_moved_share: 3}", "max_moved_share"),
     ("tiers: {A: family, A: employee_only}", "twice"),
+    ("tiers: {1: family}", "quotes around 1"),
     ("tiers: &a {A: family}\ncolumns: *a", "aliases"),
     ("[" * 3000, "nested"),
     ("x" * 5000, "4,000"),

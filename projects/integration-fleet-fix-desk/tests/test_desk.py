@@ -154,3 +154,21 @@ def test_a_file_in_doubt_can_only_be_asked_about():
 def test_the_night_is_the_same_on_every_start():
     again = world.build(lambda source, override: desk.resolve({}, source, override))
     assert again == desk.the_world()
+
+
+@pytest.mark.parametrize(("extra", "says"), [
+    ({"columns": {"end_date": "EFF_DT"}}, "a different end date"),
+    ({"columns": {"plan": "PREM_AMT"}}, "a different plan"),
+    ({"tiers": {"FAM": "employee_only"}}, "a different coverage tier"),
+    ({"mode": "changes"}, "loosens a safety check"),
+])
+def test_a_right_date_format_does_not_carry_a_harmful_setting_through(extra, says):
+    s = desk.after([])
+    p = desk.prove(s, "source", "harborline-dental", {"date_format": "DD/MM/YYYY", **extra}, True)
+    assert p.count("recovered") > 0 and any(says in b for b in p.blockers)
+
+
+@pytest.mark.parametrize("tier", ["employee_partner", "employee_spouse", "employee_only"])
+def test_each_meaning_of_the_new_code_can_be_released(tier):
+    s = desk.after([])
+    assert not desk.prove(s, "source", "cascadia-vision", {"tiers": {"DP": tier}}, True).blockers
