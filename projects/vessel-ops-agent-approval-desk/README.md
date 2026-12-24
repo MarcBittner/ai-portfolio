@@ -1,28 +1,76 @@
-# vessel-ops-agent-approval-desk
+# A ship maintenance assistant that asks before it changes anything
 
-[![CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/vessel-ops-agent-approval-desk-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/vessel-ops-agent-approval-desk-ci.yml)
-[![.NET 8](https://img.shields.io/badge/.NET-8.0-512bd4.svg)](https://dotnet.microsoft.com)
-[![Vue 3](https://img.shields.io/badge/Vue-3-42b883.svg)](https://vuejs.org)
+[![projects CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![License: Proprietary](https://img.shields.io/badge/license-proprietary-red.svg)](https://github.com/MarcBittner/ai-portfolio/blob/main/LICENSE)
+[![C#](https://img.shields.io/badge/C%23-512BD4?logo=dotnet&logoColor=white)](https://learn.microsoft.com/dotnet/csharp/)
+[![ASP.NET Core](https://img.shields.io/badge/ASP.NET-Core-512BD4?logo=dotnet&logoColor=white)](https://dotnet.microsoft.com/apps/aspnet)
 
-A working version of an AI assistant for a fleet-maintenance product. Crews and shore teams ask in plain words for a record, a report or a change to a maintenance job. The assistant works only inside the signed-in person's permissions, and it never writes anything itself: a change goes into an approval queue and only a person with write rights can accept it. The same tools are also served over MCP, so a customer's own AI assistant can use them with the same checks.
+Crews and shore teams want to ask for a record or a job change in plain words. This app answers
+within each person's permissions, and a change waits until someone allowed to approve it does.
 
-The page has a second half for the people who ship it: product and UX requests broken into estimable tickets, the critical path to a general-availability date, a "what if this ticket slips" control, and a release gate that stays closed unless the evaluation suite passes.
+This demo is not hosted. Run it locally with the commands below. All data is invented.
 
-All data is invented. No language model is called: the planner is rule-based, and the page says so. Token counts use 4 characters per token and the prices are illustrative.
+![An answer with its tool call and the approval queue](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/vessel-ops-agent-approval-desk/docs/main.webp)
 
-## Try this (about 3 minutes)
+## Try it
 
-1. Sign in as **Ben** (deckhand) and press *Which work orders are overdue*. The tool call is refused and the trace says why.
-2. Switch to **Ana** (chief engineer), ask the same, then press *Complete WO-1003*. Nothing changes yet. Approve it in the queue and the work order and the audit trail change.
-3. Ask the same overdue question twice: the second answer comes from the cache at zero cost. Tick the offline box and the route changes to the vessel-local model.
-4. In the release board, slip ticket T8 by 10 business days. The plan ends after the target and the gate closes.
+1. Leave **Signed in as** on Ben, the deckhand, and press **Which work orders are overdue**. The tool call is denied.
+2. Switch to Ana, the chief engineer, and press it again. She gets the list. Press it once more and the answer comes from the cache.
+3. Press **Complete WO-1003**. The job stays open. Press the approve button in the queue, and the job and the audit trail change.
+4. In the release board choose ticket T8, enter 10 business days and press **Recalculate**. The plan ends after the target and the gate closes.
+
+## What it does
+
+| Part | What it does |
+|---|---|
+| Ask the agent | Plans tool calls for a plain request and shows each with its result |
+| Approval queue | Approve or reject proposed changes, with an audit trail |
+| Same tools over MCP | Runs the same tools for another assistant at `/mcp` |
+| Release board | Ticket plan, critical path, a slip test and the evaluation cases |
+
+## Why it is built this way
+
+- **The agent proposes, a person approves.** The change tool adds an item to the queue. A person with write permission accepts or rejects it, and may be the one who asked.
+- **Permission is checked where tools run.** The chat and the MCP route call the same function. The caller names the person, since there is no sign in. Without a name, the MCP route acts as Ben.
+- **The planner is rules.** No language model is called. Model names, token counts and prices on screen are illustrations.
+- **The release gate runs the evaluation cases.** It stays closed if the evaluation pass rate is under 90 percent or the plan ends after the target.
+
+![The release board with the gate closed](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/vessel-ops-agent-approval-desk/docs/after.webp)
+
+## Architecture
+
+```mermaid
+flowchart LR
+  P[Browser page] --> A[Rule planner]
+  M[MCP client] --> T[Permission check and tools]
+  A --> T
+  T --> S[(In-memory records)]
+  T --> Q[Approval queue]
+  Q -->|approved| S
+```
+
+## Stack
+
+| Layer | Choice |
+|---|---|
+| Service | C# and ASP.NET Core minimal API |
+| Page | One HTML file, with its script library kept in the repository and no build step |
+| Data | In memory |
+| Tests | xUnit, plus ten evaluation cases |
+
+## Run it
+
+Needs the .NET 8 SDK.
+
+```bash
+cd projects/vessel-ops-agent-approval-desk
+dotnet test tests/VesselDesk.Tests
+dotnet run --project src/VesselDesk.Api   # http://localhost:5000
+```
 
 ## Technical details
 
-- `src/VesselDesk.Api`: C# / ASP.NET Core 8 minimal API. `Tools.cs` is the tool framework (scope check before every call), `Agent.cs` the loop, router and cache, `Store.cs` the approval queue and audit trail, `Mcp.cs` a JSON-RPC MCP endpoint (`initialize`, `tools/list`, `tools/call`) at `/mcp`.
-- `Release.cs`: ticket graph, longest-path critical path, business-day dates, slip what-if. `Evals.cs`: ten cases run live; the gate needs 90 percent.
-- Token cost: the router picks small, large or vessel-local model by plan size and offline flag; the prompt carries only the tools a plan uses (the page shows both counts); read-only answers are cached and the cache is dropped when an approval changes data.
-- `wwwroot/index.html`: Vue 3 (vendored build, no build step), plain JavaScript.
-- Storage is in memory; there is no PostgreSQL in this demo.
-- `tests/VesselDesk.Tests`: xunit; run `dotnet test tests/VesselDesk.Tests`.
-- Docker: listens on `$PORT`, `GET /health`.
+- **Tools:** search records, run an overdue or expiring certificates report, and propose completing or deferring a job.
+- **Cache:** read-only answers are kept by person, offline choice, wording and data version.
+- **Clock:** the app uses a fixed date, so lateness does not move.
+- **Not included:** a database, sign in, a real language model. Data is lost on restart.

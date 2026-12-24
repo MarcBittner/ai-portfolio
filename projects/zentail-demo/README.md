@@ -1,57 +1,90 @@
-# zentail-demo: a channel publish pipeline
+# One product edit, sent to four marketplaces
 
-One product edit fans out through a queue to four invented marketplaces, each with its own field mapping, validation rules and rate limit, while a guarded stock update keeps every channel from overselling. All data is synthetic: 20 invented products, 4 invented marketplaces, invented orders and prices. The marketplace adapters are written in Go, the control plane in Python and FastAPI on PostgreSQL, the front end in React and TypeScript.
+[![projects CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![License: Proprietary](https://img.shields.io/badge/license-proprietary-red.svg)](https://github.com/MarcBittner/ai-portfolio/blob/main/LICENSE)
+[![Go](https://img.shields.io/badge/Go-00ADD8?logo=go&logoColor=white)](https://go.dev/)
+[![Python](https://img.shields.io/badge/Python-3776AB?logo=python&logoColor=white)](https://www.python.org/)
+[![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
+[![React 18](https://img.shields.io/badge/React-18-61DAFB?logo=react&logoColor=black)](https://react.dev/)
+[![PostgreSQL](https://img.shields.io/badge/PostgreSQL-4169E1?logo=postgresql&logoColor=white)](https://www.postgresql.org/)
 
-Independent portfolio demo built for Zentail; not affiliated with Zentail and not their product.
+A seller lists products on several marketplaces, and each has its own fields, rules and speed
+limit. This app sends one catalog to four of them, explains failures and guards the stock count.
 
-## Try this (about 3 minutes)
+This demo is not hosted. Run it locally with the commands below. All products, orders and marketplaces are invented.
 
-1. **Catalog to channels.** Open the red Tallowpost cell on "Ceramic Table Lamp" (a missing shipping weight). Press **Suggest fix**: the rules engine (no model) proposes a weight and the channel's own rules check it. Press **Apply and retry**; the listing goes live on all four channels.
-2. Open the long-titled dish towel set and press **Submit a bad fix**: the channel refuses it and says why.
-3. Press **Publish whole catalog**. Four queues fill and each marketplace's rate limit slows only its own lane.
-4. **Inventory and orders.** Press **Run order burst**: 21 units are ordered from two channels against 10 in stock. Stock stops at 0, the excess orders are rejected, and no channel is left listing more than the platform has.
-5. Send a signed order, send the same event again (a duplicate, no change), then send one with a bad signature (refused with 401). Press **Repair drift** to re-publish the three listings that no longer match the platform.
-6. **Platform.** Read the generated Terraform, Kubernetes and CI files for the channel-worker service, and the publish-latency SLO with its error budget.
+![The catalog with each marketplace's listing status](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/zentail-demo/docs/main.webp)
 
-## Where AI is used, and where tested code decides
+## Try it
 
-AI is used in one place: proposing a fix for a failed listing, and only when a model gateway is configured and you tick "Ask a model instead". The guided path needs no model call; its suggestions come from a rules engine, labelled "Rules engine (no model)". Whoever proposes a fix, the channel's validation rules decide whether it is accepted. Fan-out, field mapping, validation, rate limits, the oversell guard, drift repair, webhook signatures, idempotency and the generated platform files are all tested code.
+1. Press **Publish whole catalog**. The queue drains, and each marketplace's rate limit slows its own lane.
+2. Open the failed Tallowpost cell for Ceramic Table Lamp, press **Suggest fix**, then **Apply and retry**. The listing goes live.
+3. Open the failed Meridian Market cell for the dish towel set and press **Submit a bad fix**. It is refused with the reason.
+4. Open **Inventory and orders** and press **Run order burst**. Orders for 21 units meet 10 in stock, and stock stops at 0.
+5. Press **Send signed order**, **Send the same event again** and **Send with bad signature**. The second is a duplicate and the third is refused. Press **Simulate a channel-side sale**, then **Repair drift** to send mismatched listings again.
 
-## Why this fits Zentail
+## Screens
 
-Zentail sells one promise: set up a product once and publish it to every marketplace in that marketplace's format, keep inventory in sync, route orders, and suggest fixes for listing errors. The posting is for a small team with a wide surface that builds and evolves critical infrastructure and backend features, in Go, Python, SQL, React, Docker, Terraform and Kubernetes. This demo is that promise as a working system, built with that stack:
+| Screen | What it does |
+|---|---|
+| Catalog to channels | Products, listing status per marketplace, fixes and recent jobs |
+| Inventory and orders | Order burst, signed webhook, drift repair and audit trail |
+| Platform | Generated deployment files, publish latency and an error budget |
 
-- **Different formats and rate limits per channel.** Four Go adapters map one product to four payload shapes, enforce different required fields and title limits, and throttle with a token bucket each.
-- **No oversell.** Orders from two channels decrement one inventory with a single guarded statement, and a database check constraint backs it up. A burst of concurrent orders cannot take stock below zero.
-- **Drift is detected and repaired,** and a signed order webhook is verified with an HMAC and processed once per event, and once per order.
-- **Errors come with a fix.** A failed listing shows the channel's own error, a proposed fix, and a check of that fix against the channel's rules before anything is applied.
-- **The platform story.** The channel-worker service comes with Terraform, Kubernetes manifests, an Argo CD application and a CI pipeline generated by the template engine from the baseplate project, plus queue depth, publish latency and an SLO with an error budget.
+## How the AI is kept honest
 
-What this does not claim: no real marketplace is contacted, and none of these marketplaces exists. The author wrote the Go adapters for this build; there is no claim of production Go experience here, the build is the proof. The numbers are a model with stated constants, not measurements of any real system.
+- **The marketplace rules decide.** A fix is checked by that marketplace's adapter before it is applied, whether rules or a model proposed it.
+- **A model is opt-in.** It is asked when a server is set up and you tick **Ask a model instead**.
+- **Stock is guarded in the database.** A burst order reduces stock in one conditional update, and a check keeps the count at zero or above.
+
+![A listing error with a proposed fix](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/zentail-demo/docs/after.webp)
+
+## Architecture
+
+```mermaid
+flowchart LR
+  W[React page] --> A[FastAPI]
+  A --> D[(PostgreSQL data and job queue)]
+  D --> K[Worker]
+  K --> G[Go adapters for four marketplaces]
+  A --> G
+  A -.optional.-> M[Model server]
+```
+
+## Stack
+
+| Layer | Choice |
+|---|---|
+| Control plane | Python and FastAPI |
+| Adapters | Go, standard library only |
+| Data | PostgreSQL |
+| Page | React and TypeScript built with Vite |
+| Tests | pytest, Go tests and Vitest |
+
+## Run it
+
+Needs Go 1.22 or newer, Python 3.11 or newer, Node and an empty PostgreSQL database. Run the adapters in one terminal and the rest in another. The app clears its visitor data when it starts.
+
+```bash
+cd projects/zentail-demo/adapters
+go run ./cmd/adapterd
+```
+
+```bash
+cd projects/zentail-demo
+export DATABASE_URL=postgresql://user:password@localhost:5432/channels
+pip install -e ".[dev]"
+cd web
+npm ci && npm run build
+cd ..
+pytest -q
+uvicorn channelhub.api:app --port 8080
+```
 
 ## Technical details
 
-- **Control plane** (`src/channelhub`): FastAPI. Per-visitor state: each browser gets a session cookie and its own seeded catalog in PostgreSQL (rows keyed by session, reaped after 90 minutes, **Reset demo** reseeds). `jobs.py` is a PostgreSQL-backed queue (`FOR UPDATE SKIP LOCKED`); repeated edits to the same listing coalesce; a rate-limited publish goes back on the queue with a not-before time and is counted as a rate-limit wait; adapter outages retry three times and then fail the job.
-- **Go adapters** (`adapters/`): standard library only, one HTTP service with `publish`, `validate` and `validate-batch` per channel, a token-bucket `Limiter` with an injectable clock, and table-driven tests for mapping, required fields, title limits and rate limits (`go test -race`).
-- **Oversell guard and orders** (`orders.py`): `UPDATE products SET qty = qty - n WHERE qty >= n`, a unique key on (channel, order id), a webhook event table keyed by event id, and `hmac.compare_digest` on the raw body.
-- **Fixes** (`fixes.py`): the rules engine proposes per error code (median weight of the category, a title cut at a word boundary, a colour found in the title, a UPC check digit). A model proposal goes through the same path. Only whitelisted fields are applied, and only after the adapter validates the corrected product.
-- **SLO** (`metrics.py`): 99% of publishes complete within 15 seconds. Slow or failed publishes are bad events and consume the error budget; listings rejected for bad data are shown separately. The first 150 events are seeded history.
-- **Platform files** (`platform_gen.py`, `templates.py`): deterministic templates ported from the baseplate project; the same spec yields the same bytes.
-- **Front end** (`web/`): React 18, TypeScript strict, Vite, Vitest. First response is a small HTML page plus one gzip-compressed script bundle; no remote fonts or images.
-- **Deploy**: one container (arm64, non-root, `$PORT`, `GET /health`). PostgreSQL runs inside it and is rebuilt on every start (`bin/start.sh`); the Go adapter binary runs beside it on the loopback address. See `oracle.conf` and the repository's `DEPLOY.md`.
-
-## Run and test
-
-```bash
-docker build -t zentail-demo . && docker run --rm -p 8080:8080 zentail-demo
-```
-
-Tests need Go, PostgreSQL and Node (the `ci-services` file lists the database):
-
-```bash
-(cd adapters && go test -race ./...)
-DATABASE_URL=postgresql://postgres@localhost/postgres pip install -e ".[dev]" && pytest -q
-(cd web && npm ci && npm run lint && npm test)
-```
-
-`LLM_GATEWAY_URL` is optional and only used for the model proposal. `ADAPTER_RATE_SCALE` multiplies the adapters' rate limits (the Python tests use it so they run fast).
+- **Visitors:** data is seeded per session, with 20 products. Old sessions are removed, and **Reset demo** makes a new one.
+- **Queue:** jobs are claimed with `FOR UPDATE SKIP LOCKED`. A rate-limited publish goes back to wait.
+- **Error budget:** the target is 99 percent of publishes within 15 seconds. The first 150 events are seeded history.
+- **Platform files:** made from templates, shown and not applied to any account.
+- **Not included:** real marketplaces, sign in. The limits and timings are a model, not measurements of a real system.
