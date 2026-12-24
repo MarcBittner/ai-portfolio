@@ -4,7 +4,7 @@ import json
 import shlex
 from dataclasses import dataclass
 
-from .asa import Asa
+from .asa import Asa, same
 from .estate import load
 from .net import ADDED, WAVE, InputError
 
@@ -19,18 +19,29 @@ class Entry:
 def merged(old: list, new: list, wave: int) -> list[Entry]:
     """Both versions of a list in one order. Lines another wave adds or removes are left to that wave."""
     out = []
+    # A line that a wave moves is added there with that wave's mark. It leaves its old place in the same wave, with its remark.
+    added = {same(text): number for text, _, number in new if number and " remark " not in text}
+    kept = {x[0] for x in new}
+    leaves = {}
+    for k, (text, _, number) in enumerate(old):
+        if not number and " remark " not in text and same(text) in added:
+            leaves[k] = added[same(text)]
+            if k and " remark " in old[k - 1][0] and old[k - 1][0] not in kept:
+                leaves[k - 1] = leaves[k]
 
-    def put(items, was: bool, will: bool):
-        for text, gone_in, added_in in items:
+    def put(items, was: bool, will: bool, start: int = 0):
+        for k, (text, gone_in, added_in) in enumerate(items, start):
             here = was or 0 < added_in < wave
             stays = will and not added_in > wave
+            if was and not will and k in leaves:
+                here, stays = wave <= leaves[k], wave < leaves[k]
             out.append(Entry(text, here and not 0 < gone_in < wave, stays and not 0 < gone_in <= wave))
-    m = difflib.SequenceMatcher(a=[x[0] for x in old], b=[x[0] for x in new], autojunk=False)
+    m = difflib.SequenceMatcher(a=[(x[0], x[2]) for x in old], b=[(x[0], x[2]) for x in new], autojunk=False)
     for tag, a, b, c, d in m.get_opcodes():
         if tag == "equal":
             put(new[c:d], True, True)
         else:
-            put(old[a:b], True, False)
+            put(old[a:b], True, False, a)
             put(new[c:d], False, True)
     return [x for x in out if x.before or x.after]
 
@@ -42,13 +53,13 @@ def turn(entries: list[Entry]) -> list[Entry]:
 def access_list(entries: list[Entry]) -> list[str]:
     """New lines first, then the removals, so there is no moment without a rule for a service that stays."""
     commands, gone = [], set()
-    leaving = {x.text for x in entries if x.before and not x.after and " remark " not in x.text}
+    leaving = {same(x.text): x.text for x in entries if x.before and not x.after and " remark " not in x.text}
     for k, x in enumerate(entries):
         if x.after and not x.before:
-            if x.text in leaving:
+            if " remark " not in x.text and (twin := leaving.get(same(x.text))):
                 # The ASA refuses a second copy of a line, so a line that only moves is taken out first.
-                commands.append("no " + x.text)
-                gone.add(x.text)
+                commands.append("no " + twin)
+                gone.add(twin)
             at = 1 + sum(1 for y in entries[:k] if (y.before and y.text not in gone) or y.after)
             _, name, rest = x.text.split(" ", 2)
             commands.append(f"access-list {name} line {at} {rest}")
@@ -66,6 +77,8 @@ def play(lines: list[str], commands: list[str]) -> list[str]:
             lines.remove(c[3:])
         else:
             _, name, _, at, rest = c.split(" ", 4)
+            if not rest.startswith("remark ") and same(f"access-list {name} {rest}") in {same(x) for x in lines}:
+                raise InputError(f"{name} already has this line, and an ASA refuses a second copy: {rest}")
             lines.insert(int(at) - 1, f"access-list {name} {rest}")
     return lines
 
@@ -121,6 +134,18 @@ def ours(about: str, wave: int, was: bool, will: bool) -> tuple[bool, bool]:
     return here and not 0 < gone < wave, will and not added > wave and not 0 < gone <= wave
 
 
+def rest(data: dict) -> dict:
+    """The file without the rules a script is written for."""
+    if "SecurityGroups" not in data:
+        return data | {"networkSecurityGroups": [{k: v for k, v in g.items() if k != "securityRules"} for g in data["networkSecurityGroups"]]}
+    groups = []
+    for g in data["SecurityGroups"]:
+        others = [{k: v for k, v in p.items() if k != "IpRanges"} for p in g["IpPermissions"]
+                  if any(v for k, v in p.items() if k not in ("IpProtocol", "FromPort", "ToPort", "IpRanges"))]
+        groups.append(g | {"IpPermissions": others})
+    return data | {"SecurityGroups": groups}
+
+
 def cloud(name: str, was: str, now: str, wave: int) -> dict | None:
     old, new = json.loads(was), json.loads(now)
     adds, removes = [], []  # (command that adds, command that removes)
@@ -164,10 +189,13 @@ def cloud(name: str, was: str, now: str, wave: int) -> dict | None:
             adds.append(pair(key, about))
         elif before and not after:
             removes.append(pair(key, about))
-    if not adds and not removes:
+    notes = []
+    if rest(old) != rest(new):
+        notes.append("Something other than an address rule differs from the running file. It is not in this script.")
+    if not adds and not removes and not notes:
         return None
     return {"device": name, "kind": kind, "forward": [x[0] for x in adds] + [x[1] for x in removes],
-            "back": [x[0] for x in removes] + [x[1] for x in adds], "notes": []}
+            "back": [x[0] for x in removes] + [x[1] for x in adds], "notes": notes}
 
 
 def script(running: dict[str, str], draft: dict[str, str], wave: int) -> dict:

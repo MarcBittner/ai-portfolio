@@ -1,6 +1,6 @@
 import { expect, test } from "vitest";
 import type { Row, Wave } from "./types";
-import { changed, day, firstOpen, headline, stoppedAt } from "./view";
+import { changed, day, firstOpen, headline, scriptWarning, stoppedAt, writtenTitle } from "./view";
 
 const wave = (over: Partial<Wave>): Wave => ({
   number: 2, name: "Staff", date: "2027-01-16", verdict: "GO", reasons: [], stops: [], strays: [], works: [], checks: [], rules_left: 0,
@@ -13,6 +13,18 @@ test("the headline follows the verdict", () => {
   expect(headline(wave({ verdict: "HOLD" }))).toBe("Wave 2 is not ready.");
   expect(headline(wave({ verdict: "DECIDE", strays: [row] }))).toContain("1 connection still needs your decision");
   expect(headline(wave({}))).toBe("Wave 2 can go. No listed service stops.");
+});
+
+test("the script of a wave that cannot go says so", () => {
+  expect(scriptWarning(wave({}))).toBe("");
+  expect(scriptWarning(wave({ verdict: "HOLD", stops: [row] }))).toBe("Do not run this yet: wave 2 would stop 1 service.");
+  expect(scriptWarning(wave({ verdict: "WAITS", reasons: ["wave 1 has to go first"] }))).toContain("wave 1 has to go first");
+});
+
+test("moved rules are not called written", () => {
+  expect(writtenTitle([{ moved: false }, { moved: false }, { moved: true }], 2)).toBe("2 rules written and 1 rule moved in the draft for wave 2");
+  expect(writtenTitle([{ moved: true }], 2)).toBe("1 rule moved in the draft for wave 2");
+  expect(writtenTitle([], 3)).toBe("No rule to write for wave 3");
 });
 
 test("a date is the same day in every time zone", () => expect(day("2027-01-16")).toBe("Sat, Jan 16"));

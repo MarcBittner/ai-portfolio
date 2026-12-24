@@ -5,7 +5,7 @@ waves:
   - {number: 1, name: Building devices, date: 2027-01-09}
   - {number: 2, name: Staff and desk phones, date: 2027-01-16}
   - {number: 3, name: Acquired office, date: 2027-01-23}
-  - {number: 4, name: Data centre servers, date: 2027-01-30}
+  - {number: 4, name: Data center servers, date: 2027-01-30}
 
 # A login in the first group is also in the groups behind it.
 memberships:
@@ -43,7 +43,7 @@ services:
     to: 10.30.10.20
     ports: [tcp/5061, udp/16384-32767]
     every: day
-    owner: Contact centre
+    owner: Contact center
     if_cut: Desk phones cannot make or take calls
   - name: Calls from home
     from: Home workers
@@ -51,7 +51,7 @@ services:
     to: 10.30.10.20
     ports: [tcp/5061, udp/16384-32767]
     every: day
-    owner: Contact centre
+    owner: Contact center
     if_cut: Home workers cannot take calls
   - name: Care plan service
     from: [Campus staff, Home workers]
@@ -67,7 +67,7 @@ services:
     to: 10.40.8.15
     ports: tcp/443
     every: day
-    owner: Contact centre
+    owner: Contact center
     if_cut: Supervisors cannot review calls
   - name: Month-end employer billing file
     from: Campus staff

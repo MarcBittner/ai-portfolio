@@ -25,6 +25,6 @@ export interface Result {
   log: { from: string; to: string; days: number; lines: number; names: string[] };
   waves: Wave[]; doors: Doors; down: { name: string; trace: Trace }[]; skipped: string[];
 }
-export interface Written { files: Files; added: { file: string; key: string; note: string }[]; left: { key: string; why: string }[] }
+export interface Written { files: Files; added: { file: string; key: string; note: string; moved: boolean }[]; left: { key: string; why: string }[] }
 export interface Part { device: string; kind: string; forward: string[]; back: string[]; notes: string[] }
 export interface Script { wave: number; parts: Part[] }

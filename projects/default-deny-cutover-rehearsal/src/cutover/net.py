@@ -1,6 +1,8 @@
 """Addresses, ports and packets as plain integers and ranges."""
 import ipaddress
 import re
+import threading
+import time
 from dataclasses import dataclass, replace
 
 ALL_PORTS = ((0, 65535),)
@@ -9,8 +11,24 @@ WAVE = re.compile(r"cutover wave (\d+)", re.I)
 ADDED = re.compile(r"added for wave (\d+)", re.I)
 
 
+SECONDS = 5  # processor time for one request
+MAX_RULES, MAX_ADDRESSES = 3000, 100_000  # in one file, after its groups are filled in
+_work = threading.local()
+
+
 class InputError(ValueError):
     """The visitor's file cannot be used; the text says where and why."""
+
+
+def start_clock() -> None:
+    _work.since = time.thread_time()
+
+
+def check_clock() -> None:
+    """Stops a request that would keep the server from everybody else. Without a started clock there is no limit."""
+    since = getattr(_work, "since", None)
+    if since is not None and time.thread_time() - since > SECONDS:
+        raise InputError("This takes too long for the demo. Use fewer rules, services or log lines")
 
 
 def ip(text: str) -> int:

@@ -12,6 +12,20 @@ export function headline(w: Wave): string {
   return `Wave ${w.number} can go. No listed service stops.`;
 }
 
+/** What the button did to the draft: a rule that stood too low is moved, not written again. */
+export function writtenTitle(added: { moved: boolean }[], wave: number): string {
+  const moved = added.filter((a) => a.moved).length;
+  const done = [added.length - moved ? `${plural(added.length - moved, "rule")} written` : "", moved ? `${plural(moved, "rule")} moved` : ""].filter(Boolean);
+  return done.length ? `${done.join(" and ")} in the draft for wave ${wave}` : `No rule to write for wave ${wave}`;
+}
+
+/** Said above a script that nobody should run yet. */
+export function scriptWarning(w: Wave): string {
+  if (w.stops.length) return `Do not run this yet: wave ${w.number} would stop ${plural(w.stops.length, "service")}.`;
+  if (w.verdict === "GO") return "";
+  return `Do not run this yet: ${w.reasons.join("; ")}.`;
+}
+
 export function day(iso: string): string {
   return new Date(`${iso}T12:00:00Z`).toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric", timeZone: "UTC" });
 }

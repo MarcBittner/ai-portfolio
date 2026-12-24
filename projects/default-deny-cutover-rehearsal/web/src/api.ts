@@ -3,7 +3,7 @@ import type { Decisions, Files, Result, Script, Written } from "./types";
 async function call<T>(path: string, body?: unknown): Promise<T> {
   let r: Response;
   try {
-    r = await fetch(path, body === undefined ? undefined : {
+    r = await fetch(path, body === undefined ? { signal: AbortSignal.timeout(30000) } : {
       method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body), signal: AbortSignal.timeout(30000),
     });
   } catch {

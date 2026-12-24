@@ -1,4 +1,5 @@
 """The sample estate, wave by wave, against what a person reads out of the files."""
+import json
 import re
 
 import pytest
@@ -231,5 +232,59 @@ def test_a_change_outside_the_lists_is_said_and_not_scripted(files):
 def test_input_that_cannot_be_used_says_where(files, file, old, new, why):
     assert old in files[file]
     files[file] = files[file].replace(old, new, 1)
+    with pytest.raises(InputError, match=re.escape(why)):
+        run(files)
+
+
+def test_a_right_permit_below_a_deny_is_moved_and_not_written_twice(files):
+    """An ASA refuses a second copy of a line, so a copy would leave the service without a rule on the night."""
+    got = fix.write_rules(files, 2, {})
+    lines = [x for x in acl_text(got["files"]["fw-campus.cfg"]) if "call-supervisors" in x]
+    assert len(lines) == 1
+    assert [a["key"] for a in got["added"] if a["moved"]] == ["Call recordings"]
+    assert "line 42 moves above the deny on line 40" in next(a["note"] for a in got["added"] if a["moved"])
+    assert "remark supervisors review calls" not in got["files"]["fw-campus.cfg"]
+
+
+def test_the_move_is_in_the_script_of_its_own_wave_only(files):
+    draft = all_rules(files)
+    for wave in (1, 2, 3, 4):
+        parts = [p for p in change.script(files, draft, wave)["parts"] if p["device"] == "fw-campus"]
+        for side in ("forward", "back"):
+            about = [c for p in parts for c in p[side] if "call-supervisors" in c]
+            assert [c.startswith("no ") for c in about] == ([True, False] if wave == 2 else [])
+
+
+def test_a_second_copy_of_a_line_is_refused_as_the_asa_does():
+    have = ["access-list A extended permit tcp any any eq https log"]
+    with pytest.raises(InputError, match="second copy"):
+        change.play(have, ["access-list A line 1 extended permit tcp any any eq 443"])
+
+
+def test_a_change_to_a_group_reference_in_aws_is_said_and_not_scripted(files):
+    data = json.loads(files["aws.json"])
+    data["SecurityGroups"][0]["IpPermissions"].append(
+        {"IpProtocol": "tcp", "FromPort": 22, "ToPort": 22, "UserIdGroupPairs": [{"GroupId": "sg-backup"}]})
+    part = next(p for p in change.script(files, files | {"aws.json": json.dumps(data)}, 1)["parts"] if p["device"] == "aws")
+    assert part["forward"] == [] and "not in this script" in part["notes"][0]
+
+
+def test_the_answer_for_staff_is_checked_at_their_first_firewall(files):
+    check = next(c for c in run(files)["waves"][1]["checks"] if c["name"] == "Verified")
+    assert check["ok"] and "first firewall" in check["text"]
+
+
+@pytest.mark.parametrize(("file", "change_to", "why"), [
+    ("plan.yaml", lambda t: "x: &x [1]\ny: *x\n" + t, "aliases"),
+    ("plan.yaml", lambda t: "[" * 3000, "nested"),
+    ("plan.yaml", lambda t: t.replace("number: 1", "number: .inf"), "plan.yaml"),
+    ("aws.json", lambda t: "[" * 100000, "nested"),
+    ("fw-campus.cfg", lambda t: "object-group network Z\n network-object host 1.1.1.1\n" + " group-object Z\n" * 3 + t, "contains itself"),
+    ("fw-campus.cfg", lambda t: "object-group network Z0\n network-object host 1.1.1.1\n" + "".join(
+        f"object-group network Z{i + 1}\n" + f" group-object Z{i}\n" * 9 for i in range(8)) + t, "more than"),
+    ("fw-campus.cfg", lambda t: t + "access-list X extended permit ip any any\n" * 3001, "at most 3000"),
+])
+def test_input_that_grows_without_end_is_refused(files, file, change_to, why):
+    files[file] = change_to(files[file])
     with pytest.raises(InputError, match=re.escape(why)):
         run(files)

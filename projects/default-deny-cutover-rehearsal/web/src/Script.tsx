@@ -1,6 +1,6 @@
 import { useState } from "react";
-import type { Script } from "./types";
-import { asText } from "./view";
+import type { Script, Wave } from "./types";
+import { asText, scriptWarning } from "./view";
 
 function Block({ title, lines }: { title: string; lines: string[] }) {
   const [said, setSaid] = useState("");
@@ -13,10 +13,11 @@ function Block({ title, lines }: { title: string; lines: string[] }) {
   );
 }
 
-export function ScriptView({ script }: { script: Script }) {
+export function ScriptView({ script, wave }: { script: Script; wave: Wave }) {
   return (
     <section id="script" aria-label="Change script">
       <h2>Change script for wave {script.wave}</h2>
+      {scriptWarning(wave) && <p className="error">{scriptWarning(wave)}</p>}
       <p>New rules go in first, the old broad permits come out last. The way back puts the broad permits in again first. Any device may go first.</p>
       {!script.parts.length && <p>This wave changes nothing.</p>}
       {script.parts.map((p) => (

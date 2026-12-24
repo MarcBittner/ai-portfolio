@@ -1,5 +1,6 @@
 from fastapi.testclient import TestClient
 
+from cutover import net, rehearse
 from cutover.main import MAX_BODY, app
 
 client = TestClient(app)
@@ -38,3 +39,15 @@ def test_too_much_is_refused():
 
 def test_health():
     assert client.get("/health").json() == {"status": "ok"}
+
+
+def test_work_without_end_is_stopped_with_a_sentence(monkeypatch):
+    monkeypatch.setattr(net, "SECONDS", 0)
+    r = client.post("/api/rehearse", json={"files": sample()})
+    assert r.status_code == 422 and "takes too long" in r.json()["detail"]
+
+
+def test_a_fault_of_the_server_is_a_sentence_too(monkeypatch):
+    monkeypatch.setattr(rehearse, "rehearse", lambda *_: 1 / 0)
+    r = TestClient(app, raise_server_exceptions=False).post("/api/rehearse", json={"files": sample()})
+    assert r.status_code == 500 and "could not be calculated" in r.json()["detail"]

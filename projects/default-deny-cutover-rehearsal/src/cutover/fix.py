@@ -27,9 +27,11 @@ def cidr_of(r: tuple) -> str:
     return text if "/" in text else f"{text}/32"
 
 
-def write_asa(e: Estate, d: Asa, c: Case, hop, text: str, about: str, until: str) -> tuple[str, str]:
+def write_asa(e: Estate, d: Asa, c: Case, hop, text: str, about: str, until: str) -> tuple[str, str, bool]:
     if hop.came not in d.bound:
         raise Unfixable(f"{hop.came} on {hop.device} has no access list; bind one with access-group first")
+    if not hop.rule and not hop.note.startswith("end of "):
+        raise Unfixable(hop.note)
     name = d.bound[hop.came]
     staff_here = c.staff and c.at == f"{hop.device}/{hop.came}"
     if staff_here and not c.group:
@@ -47,15 +49,24 @@ def write_asa(e: Estate, d: Asa, c: Case, hop, text: str, about: str, until: str
         while k and entries[k - 1].rule is None:
             k -= 1
         at = entries[k].row - 1
+        # The ASA refuses a second copy of a line. The right permit that stands too low is moved, with its remark.
+        low = next((k for k, a in enumerate(entries) if a.rule and a.row > hop.rule.line and asa.same(a.text) == asa.same(rule)), None)
     else:
-        at = entries[-1].row
+        at, low = entries[-1].row, None
+    if low is not None:
+        first = low - (entries[low - 1].rule is None and (low + 1 == len(entries) or entries[low + 1].rule is None))
+        del lines[entries[low].row - 1]
+        if first < low:
+            del lines[entries[first].row - 1]
     lines[at:at] = [f"access-list {name} remark {about}", rule]
     if span and span not in d.ends:
         day = dt.date.fromisoformat(until)
         top = next(k for k, line in enumerate(lines) if line.startswith("access-list "))
         lines[top:top] = [f"time-range {span}", f" absolute end 23:59 {day.day:02d} {MONTHS[day.month - 1].capitalize()} {day.year}", "!"]
-    where = f"above line {hop.rule.line}" if hop.rule else "at the end"
-    return "\n".join(lines) + "\n", f"{hop.device}, {name}, {where}: {rule}"
+    where = "above the deny" if hop.rule else "at the end"
+    if low is not None:
+        where = f"line {entries[low].row} moves above the deny on line {hop.rule.line}"
+    return "\n".join(lines) + "\n", f"{hop.device}, {name}, {where}: {rule}", low is not None
 
 
 def write_cloud(d: Cloud, c: Case, hop, text: str, about: str) -> tuple[str, str]:
@@ -106,8 +117,9 @@ def write_rules(files: dict[str, str], wave: int, decisions: dict[str, str]) -> 
                         raise Unfixable(t.note)
                     hop, d = t.hops[-1], e.devices[t.hops[-1].device]
                     file = hop.device + (".cfg" if isinstance(d, Asa) else ".json")
+                    moved = False
                     if isinstance(d, Asa):
-                        text, note = write_asa(e, d, c, hop, files[file], about, "" if want.service else until)
+                        text, note, moved = write_asa(e, d, c, hop, files[file], about, "" if want.service else until)
                     else:
                         text, note = write_cloud(d, c, hop, files[file], about)
                     if any(a["file"] == file and a["note"] == note for a in added):
@@ -116,7 +128,7 @@ def write_rules(files: dict[str, str], wave: int, decisions: dict[str, str]) -> 
                     left.append({"key": want.key, "why": str(why)})
                     break
                 files[file] = text
-                added.append({"file": file, "key": want.key, "note": note})
+                added.append({"file": file, "key": want.key, "note": note, "moved": moved})
                 e = load(files)
     seen, unique = set(), []
     for row in left:

@@ -2,7 +2,7 @@
 import json
 from dataclasses import dataclass, field
 
-from .net import ADDED, ALL_PORTS, ANY, WAVE, InputError, Packet, Rule, cidr, first_match, ip, show, show_range
+from .net import ADDED, ALL_PORTS, ANY, MAX_ADDRESSES, MAX_RULES, WAVE, InputError, Packet, Rule, cidr, first_match, ip, show, show_range
 
 
 @dataclass
@@ -44,11 +44,18 @@ def number(tag, text: str) -> int:
     return int(found[1]) if found else 0
 
 
+def limit(rules: int, addresses: int, file: str) -> None:
+    if rules > MAX_RULES or addresses > MAX_ADDRESSES:
+        raise InputError(f"{file}: at most {MAX_RULES} rules and {MAX_ADDRESSES} addresses in one file in this demo")
+
+
 def read(text: str, file: str) -> Cloud:
     try:
         data = json.loads(text)
     except json.JSONDecodeError as e:
         raise InputError(f"{file} line {e.lineno}: not JSON: {e.msg}") from None
+    except RecursionError:
+        raise InputError(f"{file}: nested too deep") from None
     try:
         if "SecurityGroups" in data:
             return aws(data, file)
@@ -56,7 +63,7 @@ def read(text: str, file: str) -> Cloud:
             return azure(data, file)
     except KeyError as e:
         raise InputError(f"{file}: the field {e} is missing") from None
-    except (TypeError, AttributeError, ValueError) as e:
+    except (TypeError, AttributeError, ValueError, OverflowError) as e:
         raise InputError(f"{file}: {e}") from None
     raise InputError(f"{file}: expected SecurityGroups (AWS) or networkSecurityGroups (Azure)")
 
@@ -66,6 +73,7 @@ def aws(data: dict, file: str) -> Cloud:
     c = Cloud(file, "AWS security group", (cidr(vpc["CidrBlock"]),), ip(vpc["Attachment"]), ip(vpc["Gateway"]))
     for i in data["Instances"]:
         c.hosts[ip(i["PrivateIpAddress"])] = (i["Name"], list(i["SecurityGroups"]))
+    total = 0
     for g in data["SecurityGroups"]:
         rules = c.groups[g["GroupId"]] = []
         for n, p in enumerate(g["IpPermissions"], 1):
@@ -74,6 +82,9 @@ def aws(data: dict, file: str) -> Cloud:
             sources = [(cidr(r["CidrIp"]), r.get("Description", "")) for r in p.get("IpRanges", [])]
             for pair in p.get("UserIdGroupPairs", []):
                 sources += [((a, a), pair.get("Description", "")) for a, (_, held) in c.hosts.items() if pair["GroupId"] in held]
+                limit(total + len(sources), 0, file)
+            total += len(sources)
+            limit(total, 0, file)
             for src, about in sources:
                 span = "all ports" if proto == "ip" else f"{proto} {ports[0][0]}" + (f"-{ports[0][1]}" if ports[0][0] != ports[0][1] else "")
                 rules.append(Rule(True, proto, (src,), ANY, ports, wave=number(WAVE, about), added=number(ADDED, about), line=n,
@@ -106,6 +117,7 @@ def azure(data: dict, file: str) -> Cloud:
             out += ANY if w in ("*", "0.0.0.0/0") else tag if w == "VirtualNetwork" else [cidr(w if "/" in str(w) else f"{w}/32")]
         return tuple(out)
 
+    total = size = 0
     for g in data["networkSecurityGroups"]:
         rules, seen = [], {}
         for r in g["securityRules"]:
@@ -128,11 +140,14 @@ def azure(data: dict, file: str) -> Cloud:
             about = r.get("description", "")
             # With protocol * Azure still honours the ports, so tcp and udp become two rules.
             for one in ("tcp", "udp") if proto == "ip" and tuple(ports) != ALL_PORTS else (proto,):
+                total += 1
+                limit(total, size, file)
                 rules.append(Rule(
                     r["access"] == "Allow", one, places(several(r, "sourceAddressPrefix", "sourceAddressPrefixes")),
                     places(several(r, "destinationAddressPrefix", "destinationAddressPrefixes")), tuple(ports),
                     wave=number(WAVE, about), added=number(ADDED, about), line=order, owner=g["name"],
                     text=f"{g['name']}: priority {order} {r['name']}, {r['access'].lower()}"))
+                size += len(rules[-1].src) + len(rules[-1].dst) + len(ports)
         rules.append(Rule(True, "ip", tag, tag, line=65000, owner=g["name"],
                           text=f"{g['name']}: priority 65000 AllowVnetInBound, Azure's own default"))
         rules.append(Rule(False, "ip", ANY, ANY, line=65500, owner=g["name"],
@@ -140,5 +155,3 @@ def azure(data: dict, file: str) -> Cloud:
         c.groups[g["name"]] = sorted(rules, key=lambda r: r.line)
         c.subnets += [(cidr(s), g["name"]) for s in g["subnets"]]
     return c
-
-

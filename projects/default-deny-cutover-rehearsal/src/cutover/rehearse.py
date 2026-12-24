@@ -6,10 +6,11 @@ from dataclasses import asdict, dataclass
 from .asa import Asa
 from .cloud import Cloud
 from .estate import EVERY, Estate, Flow, Hop, Service, Trace, slices
-from .net import ALL_PORTS, Packet, covers, show, show_range
+from .net import ALL_PORTS, InputError, Packet, covers, show, show_range
 
 RISKY = {22: "SSH", 443: "HTTPS", 445: "file shares", 1433: "SQL Server", 3389: "remote desktop"}
 KEEP_DAYS = 30
+MAX_CASES = 20_000
 
 
 @dataclass
@@ -55,6 +56,9 @@ def cases_of(e: Estate, s: Service, points: list, ports: list, seen: list[Flow])
                     for dst in slices(s.to, points):
                         for proto, wide in s.ports:
                             for cut in slices(wide, ports):
+                                if len(out) >= MAX_CASES:
+                                    raise InputError(f"{s.name}: more than {MAX_CASES} different cases to try. "
+                                                     "Use fewer rules, or narrower addresses and ports")
                                 here = next((a for a in sorted(used) if src[0] <= a <= src[1]), inner(src))
                                 p = e.packet(here, dst[0] if dst[0] == dst[1] else inner(dst), proto, cut[0], group)
                                 out.append(Case(seg.at, p, group, seg.kind == "staff", span, s.to, proto, wide, seg.name))
@@ -83,11 +87,15 @@ def items_of(e: Estate) -> list[Item]:
         else:
             strays[(f.at, f.src, f.dst, f.proto, f.port, f.group)].append(f)
     out = [Item(s.name, s, cases_of(e, s, points, ports, seen[s.name]), seen[s.name]) for s in e.services]
+    if sum(len(i.cases) for i in out) > MAX_CASES:
+        raise InputError(f"More than {MAX_CASES} different cases to try. Use fewer rules or services")
+    taken = {i.key for i in out}
     for (at, src, dst, proto, port, group), flows in strays.items():
         seg = next((g for g in e.segments if g.at == at and g.net[0] <= src <= g.net[1]), None)
         key = f"{show(src)} to {show(dst)} {proto}/{port}" + (f" as {group}" if group else "")
-        if at in e.devices or any(k.key == key for k in out):
+        if at in e.devices or key in taken:
             key += f" from {at}"
+        taken.add(key)
         out.append(Item(key, None, [Case(at, e.packet(src, dst, proto, port, group), group, bool(seg and seg.kind == "staff"),
                                          (src, src), (dst, dst), proto, (port, port), seg.name if seg else at)], flows))
     return out
@@ -123,6 +131,8 @@ def explain(e: Estate, c: Case, t: Trace, day: str, wave: int) -> str:
         return t.note
     hop, d = t.hops[-1], e.devices[t.hops[-1].device]
     rules = d.rules(hop.came) if isinstance(d, Asa) else d.rules_for(hop.dst)
+    if not hop.rule and hop.note and not hop.note.startswith(("end of ", "no rule ")):
+        return f"{hop.note[0].upper()}{hop.note[1:]}."
     p = c.packet.moved(src=hop.src, dst=hop.dst)
     live = [r for r in rules if r.permit and r.line < 65000 and not 0 < r.wave <= wave]
     place = "priority" if isinstance(d, Cloud) and d.kind.startswith("Azure") else "line"
@@ -211,7 +221,8 @@ def rule_checks(e: Estate, wave: int, day: str) -> list[dict]:
                     narrow.append(f"{name}, {label}: no deny above Azure's default AllowVnetInBound, so every connected network stays allowed")
     return [
         {"name": "Marked", "ok": marked > 0, "found": [], "text": f"{marked} old permits carry the remark for this wave"},
-        {"name": "Verified", "ok": not verified, "found": verified, "text": "rules for staff ask for a login group, not only an address"},
+        {"name": "Verified", "ok": not verified, "found": verified, 
+         "text": "at their first firewall, rules for staff ask for a login group, not only an address"},
         {"name": "Segmented", "ok": not narrow, "found": narrow, "text": "each rule names its ports and at most a /24 as destination"},
         {"name": "Logged", "ok": not logged, "found": logged, "text": "each firewall rule that stays has the log keyword"},
     ], count

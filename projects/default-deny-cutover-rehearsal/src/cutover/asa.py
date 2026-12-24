@@ -1,8 +1,10 @@
 """Cisco ASA running-config: interfaces, routes, static NAT, objects, time ranges and extended access lists."""
 import datetime as dt
+import functools
+import re
 from dataclasses import dataclass, field
 
-from .net import ADDED, ALL_PORTS, ANY, WAVE, InputError, Packet, Rule, first_match, ip, masked, show_range
+from .net import ADDED, ALL_PORTS, ANY, MAX_ADDRESSES, MAX_RULES, WAVE, InputError, Packet, Rule, first_match, ip, masked, show_range
 
 PORTS = {"domain": 53, "https": 443, "www": 80, "http": 80, "ssh": 22, "sip": 5060, "ldap": 389, "ldaps": 636, "kerberos": 88,
          "smtp": 25, "ntp": 123, "ftp": 21, "telnet": 23, "snmp": 161, "syslog": 514, "sqlnet": 1521}
@@ -38,6 +40,7 @@ class Asa:
     ends: dict = field(default_factory=dict)  # time range -> ISO date
     skipped: list = field(default_factory=list)
     hairpin: bool = False
+    peers: bool = False  # interfaces of one security level may talk to each other
 
     kind = "Cisco ASA"
 
@@ -56,8 +59,11 @@ class Asa:
         return self.interfaces[best[0]], best[2]
 
     def decide(self, p: Packet, came: str, leaves: Interface, day: str, wave: int) -> tuple[bool, Rule | None, str]:
+        if self.interfaces[came].level == leaves.level and leaves.name != came and not self.peers:
+            return False, None, (f"{came} and {leaves.name} both have security level {leaves.level}, and the file has no "
+                                 "'same-security-traffic permit inter-interface'")
         if came not in self.bound:
-            ok = self.interfaces[came].level > leaves.level
+            ok = self.interfaces[came].level >= leaves.level
             return ok, None, f"no access list on {came}; security level {self.interfaces[came].level} to {leaves.level}"
         rule = first_match(self.rules(came), p, day, wave)
         if rule:
@@ -87,7 +93,9 @@ class Reader:
         self.block = ("", "")
         self.wave = self.added = 0
         self.iface: Interface | None = None
+        self.table: dict | None = None
         self.groups_used: list = []
+        self.rules = self.size = 0
 
     def fail(self, row: int, why: str):
         raise InputError(f"{self.file} line {row}: {why}")
@@ -127,10 +135,17 @@ class Reader:
     def named(self, table: dict, name: str, row: int) -> list:
         if name not in table:
             self.fail(row, f"{name[:60]!r} is not defined above this line")
+        if name == self.block[1] and table is self.table:
+            self.fail(row, f"{name[:60]!r} contains itself")
         return table[name]
 
+    def grow(self, more: int, row: int):
+        self.size += more
+        if self.size > MAX_ADDRESSES:
+            self.fail(row, f"the groups of this file hold more than {MAX_ADDRESSES} addresses, too many for this demo")
+
     def top(self, row: int, w: list, line: str):
-        self.block, self.iface = ("", ""), None
+        self.block, self.iface, self.table = ("", ""), None, None
         head = w[0]
         if head == "hostname":
             self.fw.name = w[1]
@@ -140,6 +155,7 @@ class Reader:
         elif head in ("object", "object-group") and w[1] in ("network", "service"):
             table = self.nets if w[1] == "network" else self.services
             table[w[2]] = []
+            self.table = table
             self.block = (w[1], w[2])
         elif head == "time-range":
             self.block = ("time-range", w[1])
@@ -160,6 +176,8 @@ class Reader:
             self.ace(row, w, line)
         elif line == "same-security-traffic permit intra-interface":
             self.fw.hairpin = True
+        elif line == "same-security-traffic permit inter-interface":
+            self.fw.peers = True
         else:
             self.fw.skipped.append(f"{self.file} line {row}: {line[:60]}")
 
@@ -182,10 +200,10 @@ class Reader:
                 self.nets[name].append(masked(w[1], w[2]))
             elif w[0] == "range":
                 self.nets[name].append((ip(w[1]), ip(w[2])))
-            elif w[0] == "network-object":
-                self.nets[name] += self.address(iter(w[1:]), row)
-            elif w[0] == "group-object":
-                self.nets[name] += self.named(self.nets, w[1], row)
+            elif w[0] in ("network-object", "group-object"):
+                more = self.address(iter(w[1:]), row) if w[0] == "network-object" else self.named(self.nets, w[1], row)
+                self.grow(len(more), row)
+                self.nets[name] += more
             elif w[0] != "description":
                 self.fail(row, f"{w[0]!r} inside an object is not read")
         elif kind == "service":
@@ -193,7 +211,9 @@ class Reader:
                 rest = w[1:] if w[0] == "port-object" else w[3:]
                 self.services[name].append(self.port(rest))
             elif w[0] == "group-object":
-                self.services[name] += self.named(self.services, w[1], row)
+                more = self.named(self.services, w[1], row)
+                self.grow(len(more), row)
+                self.services[name] += more
             elif w[0] != "description":
                 self.fail(row, f"{w[0]!r} inside a service group is not read")
         elif kind == "time-range":
@@ -263,6 +283,10 @@ class Reader:
             ports, rest = tuple(self.named(self.services, rest[1], row)), rest[2:]
         if ports != ALL_PORTS and proto not in ("tcp", "udp"):
             self.fail(row, f"ports need tcp or udp, not {proto}")
+        self.rules += 1
+        if self.rules > MAX_RULES:
+            self.fail(row, f"at most {MAX_RULES} rules in one file in this demo")
+        self.grow(len(src) + len(dst) + len(ports), row)
         log, until, active = False, "", True
         while rest:
             word = rest.pop(0)
@@ -286,6 +310,16 @@ class Reader:
 
 def read(text: str, file: str) -> Asa:
     return Reader(text, file).read()
+
+
+@functools.lru_cache(maxsize=8192)
+def same(line: str) -> str:
+    """What the ASA compares to refuse a second copy: named ports are numbers, and the log option does not count."""
+    w = line.split()
+    for k, word in enumerate(w):
+        if w[k - 1] in ("eq", "range") or k > 1 and w[k - 2] == "range":
+            w[k] = str(PORTS.get(word, word))
+    return re.sub(r" log\b.*?(?= time-range | inactive$|$)", "", " ".join(w)).replace(" any4", " any")
 
 
 def side(r: tuple[int, int]) -> str:

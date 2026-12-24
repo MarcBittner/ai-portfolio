@@ -80,7 +80,7 @@
           "protocol": "Tcp",
           "sourceAddressPrefix": "10.30.10.53/32",
           "destinationAddressPrefix": "10.40.4.10/32",
-          "description": "domain controller in the data centre",
+          "description": "domain controller in the data center",
           "destinationPortRanges": [
             "88",
             "135",

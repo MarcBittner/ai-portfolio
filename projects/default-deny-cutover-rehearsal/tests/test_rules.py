@@ -129,7 +129,7 @@ def test_aws_allows_when_one_group_allows_and_follows_a_group_reference():
     assert "no instance" in c.decide(p.moved(dst=ip("10.50.0.9")), "2027-01-01", 0)[2]
 
 
-def test_the_acquired_office_is_translated_before_the_data_centre_sees_it(files):
+def test_the_acquired_office_is_translated_before_the_data_center_sees_it(files):
     e = estate.load(files)
     p = e.packet(ip("10.40.17.22"), ip("10.30.10.10"), "tcp", 443, r"ACQ\care-team")
     t = e.trace(p, "fw-acquired/office", "2027-01-23", 2)
@@ -146,3 +146,11 @@ def test_traffic_to_the_acquired_office_uses_the_translated_address(files):
 
 def test_the_log_is_the_one_the_generator_writes(files):
     assert files["flows.csv"] == make_flows.lines()
+
+
+def test_two_interfaces_of_one_level_need_the_same_security_command():
+    base = BASE.replace("security-level 0", "security-level 100") + "access-list A permit ip any any\naccess-group A in interface inside\n"
+    p = Packet(ip("10.1.0.5"), ip("10.2.0.5"), "tcp", 443)
+    for extra, ok in (("", False), ("same-security-traffic permit inter-interface\n", True)):
+        fw = asa.read(base + extra, "f.cfg")
+        assert fw.decide(p, "inside", fw.interfaces["outside"], "2027-01-01", 0)[0] is ok

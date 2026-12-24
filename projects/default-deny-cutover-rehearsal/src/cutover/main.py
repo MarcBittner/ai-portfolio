@@ -9,7 +9,7 @@ from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
 from . import change, estate, fix, rehearse
-from .net import InputError
+from .net import InputError, start_clock
 
 app = FastAPI(title="Default-deny cutover rehearsal")
 WEB = Path(os.environ.get("WEB_DIST", Path(__file__).parents[2] / "web" / "dist"))
@@ -59,6 +59,11 @@ async def unusable(_: Request, e: InputError):
     return JSONResponse({"detail": str(e)}, 422)
 
 
+@app.exception_handler(Exception)
+async def fault(_: Request, __: Exception):
+    return JSONResponse({"detail": "This could not be calculated. Undo your last change to the files and try again."}, 500)
+
+
 @app.get("/health")
 def health() -> dict:
     return {"status": "ok"}
@@ -71,16 +76,19 @@ def sample() -> dict:
 
 @app.post("/api/rehearse")
 def run(body: Rehearsal) -> dict:
+    start_clock()
     return rehearse.rehearse(estate.load(body.files), body.decisions)
 
 
 @app.post("/api/rules")
 def rules(body: Wave) -> dict:
+    start_clock()
     return fix.write_rules(body.files, body.wave, body.decisions)
 
 
 @app.post("/api/script")
 def script(body: Script) -> dict:
+    start_clock()
     return change.script(body.running, body.files, body.wave)
 
 

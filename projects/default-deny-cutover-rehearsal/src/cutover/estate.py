@@ -10,7 +10,7 @@ import yaml
 from . import asa, cloud
 from .asa import Asa
 from .cloud import Cloud
-from .net import InputError, Packet, Rule, cidr, ip, show
+from .net import InputError, Packet, Rule, check_clock, cidr, ip, show
 
 EVERY = {"day": 1, "week": 7, "month": 31, "quarter": 92, "year": 366}
 PORT = re.compile(r"(tcp|udp)/(\d+)(?:-(\d+))?$")
@@ -96,6 +96,7 @@ class Estate:
         return Packet(src, dst, proto, port, frozenset([group, *self.members.get(group, [])]) if group else frozenset())
 
     def trace(self, p: Packet, at: str, day: str, wave: int) -> Trace:
+        check_clock()
         name, _, came = at.partition("/")
         hops: list[Hop] = []
         for step in range(9):
@@ -200,9 +201,22 @@ def words(value) -> list[str]:
     return [] if value is None else [str(v) for v in value] if isinstance(value, list) else [str(value)]
 
 
+class NoAliases(yaml.SafeLoader):
+    """A few aliases of aliases can grow into gigabytes, and a plan needs none."""
+
+    def compose_node(self, parent, index):
+        if self.check_event(yaml.AliasEvent):
+            raise InputError(f"plan.yaml line {self.peek_event().start_mark.line + 1}: aliases like *name are not read")
+        return super().compose_node(parent, index)
+
+
 def read_plan(text: str, e: Estate) -> None:
     try:
-        data = yaml.safe_load(text)
+        data = yaml.load(text, NoAliases)
+    except InputError:
+        raise
+    except RecursionError:
+        raise InputError("plan.yaml: nested too deep") from None
     except (yaml.YAMLError, ValueError) as err:
         mark = getattr(err, "problem_mark", None)
         raise InputError(f"plan.yaml{f' line {mark.line + 1}' if mark else ''}: cannot be read as YAML") from None
@@ -251,7 +265,7 @@ def read_plan(text: str, e: Estate) -> None:
                                       words(s.get("group")), every, str(s.get("owner", "")), str(s.get("if_cut", ""))))
     except KeyError as err:
         raise InputError(f"plan.yaml: an entry has no {err}") from None
-    except (TypeError, ValueError) as err:
+    except (TypeError, ValueError, OverflowError) as err:
         raise err if isinstance(err, InputError) else InputError(f"plan.yaml: {err}") from None
     names = [s.name for s in e.services]
     if len(names) > MAX_SERVICES:

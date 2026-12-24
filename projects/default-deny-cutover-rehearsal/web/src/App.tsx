@@ -4,7 +4,7 @@ import { FilesView } from "./FilesView";
 import { Path } from "./Path";
 import { ScriptView } from "./Script";
 import type { Decisions, Files, Result, Row, Script, Wave } from "./types";
-import { SAY, day, firstOpen, headline, stoppedAt } from "./view";
+import { SAY, day, firstOpen, headline, stoppedAt, writtenTitle } from "./view";
 
 const KEY = "cutover-rehearsal-1";
 interface Saved { files: Files; running: Files; decisions: Decisions; wave: number }
@@ -107,7 +107,7 @@ export function App() {
       setResult(r); setStale(false); setScript(null);
       keep({ ...s, files: got.files });
       setSaid({
-        title: got.added.length ? `${got.added.length} rule${got.added.length === 1 ? "" : "s"} written into the draft for wave ${wave.number}` : `No rule to write for wave ${wave.number}`,
+        title: writtenTitle(got.added, wave.number),
         lines: [...got.added.map((a) => `${a.key}. ${a.note}`), ...got.left.map((l) => `Not written for ${l.key}: ${l.why}.`)],
       });
     });
@@ -150,7 +150,7 @@ export function App() {
             <h2>{headline(wave)}</h2>
             {wave.reasons.length > 0 && <ul>{wave.reasons.map((r) => <li key={r}>{r}</li>)}</ul>}
             <p>
-              A device nobody logged in to could open {result.doors.open} of {result.doors.tried} server ports today, and {wave.doors.open} after this wave.
+              Without a login, {result.doors.open} of {result.doors.tried} test connections to servers get through today, and {wave.doors.open} after this wave.
             </p>
             <div className="row">
               <button className="main" disabled={busy || stale || !missing} onClick={write}>Write the missing rules</button>
@@ -185,14 +185,14 @@ export function App() {
               ))}
             </section>
           )}
-          {script && <ScriptView script={script} />}
+          {script && <ScriptView script={script} wave={wave} />}
           <section aria-label="Rules that stay">
             <h2>Rules that stay in the lists of this wave</h2>
             <ul className="checks">
               {wave.checks.map((c) => <li key={c.name} className={c.ok ? "ok" : "bad"}><b>{c.name}: {c.ok ? "yes" : "no"}</b><span>{c.text}</span>{c.found.map((f) => <code key={f}>{f}</code>)}</li>)}
             </ul>
             <details>
-              <summary>{wave.doors.open} server port{wave.doors.open === 1 ? "" : "s"} still open to a device nobody logged in to</summary>
+              <summary>{wave.doors.open} of {wave.doors.tried} test connections get through without a login</summary>
               <p className="note">Tried from the last address of each staff and device segment, without a login, to each server in the plan, on SSH, HTTPS, file shares, SQL Server and remote desktop.</p>
               <ul className="plain">{wave.doors.list.map((d) => <li key={d}>{d}</li>)}</ul>
             </details>
