@@ -1,0 +1,107 @@
+{
+ "known": [
+  {
+   "id": "CH-02",
+   "name": "Millrace Senior Living",
+   "people": 88,
+   "lon": -122.23473,
+   "lat": 40.1673
+  },
+  {
+   "id": "CH-05",
+   "name": "Granite Lane Care Home",
+   "people": 57,
+   "lon": -122.38915,
+   "lat": 40.58366
+  },
+  {
+   "id": "CH-08",
+   "name": "Old Ferry Care Home",
+   "people": 49,
+   "lon": -122.20585,
+   "lat": 40.24922
+  },
+  {
+   "id": "CL-01",
+   "name": "Westbank Dialysis",
+   "people": 38,
+   "lon": -122.20874,
+   "lat": 40.21522
+  },
+  {
+   "id": "CL-02",
+   "name": "Canal Street Clinic",
+   "people": 25,
+   "lon": -122.34464,
+   "lat": 40.59494
+  },
+  {
+   "id": "CL-07",
+   "name": "Juniper Family Clinic",
+   "people": 16,
+   "lon": -122.22335,
+   "lat": 40.16287
+  },
+  {
+   "id": "CL-08",
+   "name": "Prairie Star Clinic",
+   "people": 19,
+   "lon": -122.22318,
+   "lat": 40.28034
+  },
+  {
+   "id": "SH-01",
+   "name": "Fairground Shelter",
+   "people": 220,
+   "lon": -122.25675,
+   "lat": 40.16711
+  },
+  {
+   "id": "SH-02",
+   "name": "Grange Hall Shelter",
+   "people": 90,
+   "lon": -122.35055,
+   "lat": 40.54004
+  },
+  {
+   "id": "SH-05",
+   "name": "Harvest Church Shelter",
+   "people": 110,
+   "lon": -122.22371,
+   "lat": 40.31581
+  },
+  {
+   "id": "SH-07",
+   "name": "Union Hall Shelter",
+   "people": 130,
+   "lon": -122.14402,
+   "lat": 40.35522
+  },
+  {
+   "id": "HO-01",
+   "name": "Mercy Bend Hospital",
+   "people": 210,
+   "lon": -122.28616,
+   "lat": 40.45631
+  },
+  {
+   "id": "HO-02",
+   "name": "Valley Oak Hospital",
+   "people": 145,
+   "lon": -122.28054,
+   "lat": 40.4657
+  },
+  {
+   "id": "HO-03",
+   "name": "Red Barn Rehabilitation",
+   "people": 80,
+   "lon": -122.39132,
+   "lat": 40.57368
+  }
+ ],
+ "care": "{\n \"geometryType\": \"esriGeometryPoint\",\n \"spatialReference\": {\n  \"wkid\": 4326\n },\n \"features\": [\n  {\n   \"attributes\": {\n    \"FACILITY_ID\": \"CH-01\",\n    \"NAME\": \"Quail Hollow Care Home\",\n    \"PEOPLE\": 64\n   },\n   \"geometry\": {\n    \"x\": 6507657.0,\n    \"y\": 1977735.0\n   }\n  },\n  {\n   \"attributes\": {\n    \"FACILITY_ID\": \"CH-02\",\n    \"NAME\": \"Millrace Senior Living\",\n    \"PEOPLE\": 88\n   },\n   \"geometry\": {\n    \"x\": 6496059.0,\n    \"y\": 1944322.9\n   }\n  },\n  {\n   \"attributes\": {\n    \"FACILITY_ID\": \"CH-03\",\n    \"NAME\": \"Larkspur House\",\n    \"PEOPLE\": 22\n   },\n   \"geometry\": {\n    \"x\": 6446274.3,\n    \"y\": 2095551.7\n   }\n  },\n  {\n   \"attributes\": {\n    \"FACILITY_ID\": \"CH-04\",\n    \"NAME\": \"Two Oaks Residence\",\n    \"PEOPLE\": 41\n   },\n   \"geometry\": {\n    \"x\": 6503310.7,\n    \"y\": 1958782.5\n   }\n  },\n  {\n   \"attributes\": {\n    \"FACILITY_ID\": \"CH-05\",\n    \"NAME\": \"Granite Lane Care Home\",\n    \"PEOPLE\": 57\n   },\n   \"geometry\": {\n    \"x\": 6453585.2,\n    \"y\": 2096143.4\n   }\n  },\n  {\n   \"attributes\": {\n    \"FACILITY_ID\": \"CH-06\",\n    \"NAME\": \"Fern Terrace\",\n    \"PEOPLE\": 36\n   },\n   \"geometry\": {\n    \"x\": 6507239.0,\n    \"y\": 1691986.2\n   }\n  },\n  {\n   \"attributes\": {\n    \"FACILITY_ID\": \"CH-07\",\n    \"NAME\": \"Sundial Assisted Living\",\n    \"PEOPLE\": 73\n   },\n   \"geometry\": {\n    \"x\": 6487425.6,\n    \"y\": 2047525.9\n   }\n  },\n  {\n   \"attributes\": {\n    \"FACILITY_ID\": \"CH-08\",\n    \"NAME\": \"Old Ferry Care Home\",\n    \"PEOPLE\": 49\n   },\n   \"geometry\": {\n    \"x\": 6504207.9,\n    \"y\": 1974137.7\n   }\n  },\n  {\n   \"attributes\": {\n    \"FACILITY_ID\": \"CH-09\",\n    \"NAME\": \"Blue Heron Residence\",\n    \"PEOPLE\": 30\n   },\n   \"geometry\": {\n    \"x\": 6494501.4,\n    \"y\": 1950291.4\n   }\n  }\n ]\n}",
+ "clinics": "id,name,people,latitude,longitude\nCL-01,Westbank Dialysis,38,40.215376,-122.207588\nCL-02,Canal Street Clinic,25,40.595030,-122.343564\nCL-03,Eastfield Dialysis,44,40.189761,-122.215827\nCL-04,Orchard Road Clinic,18,40.380400,-122.186258\nCL-05,Hilltop Infusion Center,27,40.412795,-122.197009\nCL-06,Stonebridge Clinic,21,40.485404,-122.292181\nCL-07,Juniper Family Clinic,16,40.162992,-122.222240\nCL-08,Prairie Star Clinic,19,40.280479,-122.222068\nCL-09,Riverbend Urgent Care,32,40.544915,-122.360380\nCL-10,Copperline Clinic,14,40.554074,-122.388869\n",
+ "shelters": "id,name,people,longitude,latitude\nSH-01,Fairground Shelter,220,-122.25107,40.16531\nSH-02,Grange Hall Shelter,90,-122.35196,40.54233\nSH-03,Lincoln Gym Shelter,160,-122.21488,40.30549\nSH-04,Depot Shelter,75,-122.35701,40.52406\nSH-05,Harvest Church Shelter,110,-122.23252,40.31729\nSH-06,Tannery Shelter,60,-122.19504,40.36182\nSH-07,Union Hall Shelter,130,-122.14295,40.36150\nSH-08,Mesa School Shelter,185,-122.21973,40.46795\n",
+ "sheltersResent": "id,name,people,longitude,latitude\nSH-01,Fairground Shelter,220,-122.256729,40.167108\nSH-02,Grange Hall Shelter,90,-122.350566,40.540028\nSH-03,Lincoln Gym Shelter,160,-122.212437,40.311415\nSH-04,Depot Shelter,75,-122.363463,40.521190\nSH-05,Harvest Church Shelter,110,-122.223656,40.315794\nSH-06,Tannery Shelter,60,-122.200048,40.367249\nSH-07,Union Hall Shelter,130,-122.144052,40.355200\nSH-08,Mesa School Shelter,185,-122.215935,40.470403\n",
+ "water": "id,name,people,longitude,latitude\nWS-01,Well 3 pump house,0,122.208780,40.343610\nWS-02,North intake,0,122.225410,40.197230\nWS-03,Chlorine building,4,122.166290,40.352750\nWS-04,Booster station A,0,122.355270,40.482240\nWS-05,Booster station B,0,122.339180,40.511480\nWS-06,South treatment plant,11,122.203160,40.387800\nWS-07,Ridge tank,0,122.374740,40.488620\n"
+}
