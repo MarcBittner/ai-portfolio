@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block main %}
+<section class="{% if batch.status == 'published' %}ok{% else %}alert{% endif %}">
+<h2>Load {{ batch.id }}: {{ batch.file_name }} <span class="tag {{ batch.status }}">{{ batch.status }}</span></h2>
+{% if batch.status == "published" %}<p>{{ batch.rows_new }} new rows added and {{ batch.rows_duplicate }} repeats skipped. Care lists are updated.</p>
+{% elif batch.status == "held" %}<p>Nothing from this file reached a care list.</p>
+{% if batch.wrongly_listed %}<p><strong>{{ batch.wrongly_listed }} patients would have stayed on the call list for an A1c test this file shows they may have had.</strong></p>{% endif %}
+{% else %}<p>{{ batch.note }}</p>{% endif %}
+</section>
+{% if batch.checks %}
+<section><h2>Checks</h2><div class="scroll"><table><tr><th>Check</th><th>This file</th><th>Allowed</th><th>Result</th></tr>
+{% for c in batch.checks %}<tr><td class="wrap">{{ c.label }}</td><td>{{ c.value }}</td><td>{{ c.limit }}</td><td><span class="tag {% if c.passed %}published{% else %}fail{% endif %}">{% if c.passed %}pass{% else %}fail{% endif %}</span></td></tr>{% endfor %}
+</table></div></section>
+{% else %}<section><p>Sample history from before the demo.</p></section>{% endif %}
+{% if batch.status == "held" %}
+<section><h2>Does this need new code?</h2>
+{% for t in batch.triage %}
+<p><span class="tag waiting">{{ t.kind }}</span><br>{{ t.why }}</p>
+<form method="post" action="{% url 'resolve' batch.id %}" class="row">{% csrf_token %}<input type="hidden" name="action" value="{{ t.action }}">
+{% if t.action == "map" %}<input type="hidden" name="code" value="{{ t.code }}"><button>Map {{ t.code }} to A1c test and replay</button>
+{% elif t.action == "resend" %}<button>Reject file and request a resend</button>
+{% else %}<button>Open a ticket and keep file aside</button>{% endif %}</form>
+{% endfor %}
+</section>
+{% endif %}
+<p><a href="/">Back to all loads</a></p>
+{% endblock %}

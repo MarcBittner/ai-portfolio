@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Care list load gate</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font:15px/1.5 system-ui,sans-serif;background:#f4f6f5;color:#1d2a26}
+header{background:#12463b;color:#fff;padding:18px 16px}
+header a{color:#fff;text-decoration:none}
+header h1{margin:0;font-size:20px}
+header p{margin:4px 0 0;color:#cfe3dd;max-width:70ch}
+main{max-width:980px;margin:0 auto;padding:16px}
+section{background:#fff;border:1px solid #dde4e1;border-radius:10px;padding:14px 16px;margin-bottom:14px}
+h2{font-size:16px;margin:0 0 8px}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%}
+th,td{text-align:left;padding:6px 10px;border-bottom:1px solid #e8edeb;white-space:nowrap}
+td.wrap{white-space:normal}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+select,button{font:inherit;padding:7px 12px;border-radius:7px;border:1px solid #9fb4ad;background:#fff;max-width:100%}
+button{background:#12463b;border-color:#12463b;color:#fff;cursor:pointer}
+button.quiet{background:#fff;color:#12463b}
+.alert{background:#fdecea;border-color:#e6a59c}
+.ok{background:#e9f5ee;border-color:#a9d3ba}
+.tag{display:inline-block;padding:1px 9px;border-radius:99px;font-size:12px;background:#e8edeb}
+.published{background:#d8efe0}.held,.fail{background:#f9d5d0}.waiting,.rejected{background:#fbeccb}
+.bars{display:flex;align-items:flex-end;gap:4px;height:90px}
+.bars a{flex:1;background:#8fbbae;border-radius:3px 3px 0 0}
+.bars a.held,.bars a.rejected,.bars a.waiting{background:#d9685a}
+.muted{color:#5d6f69;font-size:13px}
+</style>
+</head>
+<body>
+<header><h1><a href="/">Care list load gate</a></h1>
+<p>Practices call patients from last night's claim file. A bad file is held here before it changes a care list. All data is invented.</p></header>
+<main>{% block main %}{% endblock %}</main>
+</body>
+</html>

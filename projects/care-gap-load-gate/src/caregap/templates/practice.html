@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% block main %}
+<section><h2>{{ practice.name }}, {{ practice.town }}</h2>
+<p>{{ total }} open items, from load {{ live.id }}. The first 40 are shown.</p>
+<div class="scroll"><table><tr><th>Patient</th><th>Member</th><th>Due for</th><th>Last done</th></tr>
+{% for gap, label in rows %}<tr><td>{{ gap.patient.name }}</td><td>{{ gap.patient.member_id }}</td><td>{{ label }}</td><td>{{ gap.last_done|date:"M j, Y"|default:"no record" }}</td></tr>{% endfor %}
+</table></div></section>
+<p><a href="/">Back to all loads</a></p>
+{% endblock %}

@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block main %}
+{% if held %}
+<section class="alert"><h2>Alert: a claim file is held</h2>
+<p>{{ held.file_name }} failed its checks. Practices still see the care lists from load {{ live.id }}.</p>
+<a href="{% url 'batch' held.id %}">Open load {{ held.id }} and fix it</a></section>
+{% else %}
+<section class="ok"><h2>Care lists are current</h2><p>Practices see the lists from load {{ live.id }}. No file is waiting on anyone.</p></section>
+{% endif %}
+<section><h2>Receive tonight's claim file</h2>
+<form method="post" action="{% url 'load' %}" class="row">{% csrf_token %}
+<select name="scenario" aria-label="Which file arrives">{% for key, label in scenarios %}<option value="{{ key }}">{{ label }}</option>{% endfor %}</select>
+<button>Run the load</button></form></section>
+<section><h2>Rows per load, last 14</h2>
+<div class="bars">{% for bar in bars %}<a class="{{ bar.batch.status }}" style="height:{{ bar.height }}%" href="{% url 'batch' bar.batch.id %}" title="Load {{ bar.batch.id }}: {{ bar.batch.rows_received }} rows, {{ bar.batch.status }}"></a>{% endfor %}</div>
+<div class="scroll"><table><tr><th>Load</th><th>File</th><th>Status</th><th>Rows</th><th>New</th><th>Repeat</th><th>Time</th></tr>
+{% for b in latest %}<tr><td><a href="{% url 'batch' b.id %}">{{ b.id }}</a></td><td>{{ b.file_name }}</td><td><span class="tag {{ b.status }}">{{ b.status }}</span></td>
+<td>{{ b.rows_received }}</td><td>{{ b.rows_new }}</td><td>{{ b.rows_duplicate }}</td><td>{% if b.sample_history %}sample{% else %}{{ b.duration_ms }} ms{% endif %}</td></tr>{% endfor %}
+</table></div></section>
+<section><h2>Patients to call, by practice</h2>
+<div class="scroll"><table><tr><th>Practice</th>{% for m in measures %}<th>{{ m }}</th>{% endfor %}</tr>
+{% for row in practices %}<tr><td><a href="{% url 'practice' row.practice.id %}">{{ row.practice.name }}</a></td>{% for n in row.counts %}<td>{{ n }}</td>{% endfor %}</tr>{% endfor %}
+</table></div></section>
+<section><h2>Is the faster rebuild still correct?</h2>
+<p>A nightly load rebuilds only the patients in the file. This runs that and a full rebuild, then compares every row.</p>
+<form method="post" action="{% url 'speed' %}">{% csrf_token %}<button class="quiet">Compare rebuilds</button></form></section>
+<section><h2>Who did what</h2>
+{% for a in audit %}<div class="muted">{{ a.at|date:"H:i:s" }} UTC, {{ a.text }}</div>{% empty %}<div class="muted">Nothing yet.</div>{% endfor %}
+<p class="muted">Visitors share this copy. <a href="/metrics">Metrics</a></p>
+<form method="post" action="{% url 'reset' %}">{% csrf_token %}<button class="quiet">Reset sample data</button></form></section>
+{% endblock %}

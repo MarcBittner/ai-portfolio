@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block main %}
+<section class="{% if differences == 0 %}ok{% else %}alert{% endif %}"><h2>{{ differences }} rows differ</h2>
+<div class="scroll"><table>
+<tr><td>Claim rows searched</td><td>{{ claim_lines }}</td></tr>
+<tr><td>Full rebuild of every patient</td><td>{{ full_ms }} ms</td></tr>
+<tr><td>Rebuild of {{ patients }} patients only</td><td>{{ incremental_ms }} ms</td></tr>
+</table></div></section>
+<p><a href="/">Back to all loads</a></p>
+{% endblock %}
