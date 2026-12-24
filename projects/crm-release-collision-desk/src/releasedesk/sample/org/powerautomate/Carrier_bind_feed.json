@@ -1,0 +1,31 @@
+{
+  "properties": {
+    "displayName": "Carrier bind feed",
+    "definition": {
+      "triggers": {
+        "manual": {
+          "type": "Request",
+          "kind": "Http"
+        }
+      },
+      "actions": {
+        "Set_bound": {
+          "type": "OpenApiConnection",
+          "runAfter": {},
+          "inputs": {
+            "host": {
+              "connectionName": "shared_salesforce",
+              "operationId": "PatchItem"
+            },
+            "parameters": {
+              "table": "Renewal__c",
+              "id": "@triggerBody()?['renewal']",
+              "item/Stage__c": "Bound",
+              "item/Bound_On__c": "@triggerBody()?['bound_on']"
+            }
+          }
+        }
+      }
+    }
+  }
+}

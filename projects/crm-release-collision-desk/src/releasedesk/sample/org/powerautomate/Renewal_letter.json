@@ -1,0 +1,68 @@
+{
+  "properties": {
+    "displayName": "Renewal letter to client",
+    "definition": {
+      "triggers": {
+        "When_a_record_is_modified": {
+          "type": "OpenApiConnection",
+          "recurrence": {
+            "frequency": "Minute",
+            "interval": 3
+          },
+          "conditions": [
+            {
+              "expression": "@equals(triggerOutputs()?['body/Stage__c'], 'Quoted')"
+            },
+            {
+              "expression": "@equals(triggerOutputs()?['body/Letter_Sent__c'], false)"
+            }
+          ],
+          "inputs": {
+            "host": {
+              "connectionName": "shared_salesforce",
+              "operationId": "GetOnUpdatedItems"
+            },
+            "parameters": {
+              "table": "Renewal__c"
+            }
+          }
+        }
+      },
+      "actions": {
+        "Send_letter": {
+          "type": "OpenApiConnection",
+          "runAfter": {},
+          "inputs": {
+            "host": {
+              "connectionName": "shared_office365",
+              "operationId": "SendEmailV2"
+            },
+            "parameters": {
+              "emailMessage/To": "@triggerOutputs()?['body/Client_Email__c']",
+              "emailMessage/Subject": "Your renewal terms for @{triggerOutputs()?['body/Name']}"
+            }
+          }
+        },
+        "Mark_letter_sent": {
+          "type": "OpenApiConnection",
+          "runAfter": {
+            "Send_letter": [
+              "Succeeded"
+            ]
+          },
+          "inputs": {
+            "host": {
+              "connectionName": "shared_salesforce",
+              "operationId": "PatchItem"
+            },
+            "parameters": {
+              "table": "Renewal__c",
+              "id": "@triggerOutputs()?['body/Id']",
+              "item/Letter_Sent__c": true
+            }
+          }
+        }
+      }
+    }
+  }
+}

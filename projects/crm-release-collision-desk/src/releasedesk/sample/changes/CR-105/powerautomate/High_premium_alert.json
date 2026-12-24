@@ -1,0 +1,116 @@
+{
+  "properties": {
+    "displayName": "High premium alert",
+    "definition": {
+      "triggers": {
+        "When_a_record_is_modified": {
+          "type": "OpenApiConnection",
+          "recurrence": {
+            "frequency": "Minute",
+            "interval": 3
+          },
+          "conditions": [
+            {
+              "expression": "@greaterOrEquals(triggerOutputs()?['body/Premium__c'], 40000)"
+            }
+          ],
+          "inputs": {
+            "host": {
+              "connectionName": "shared_salesforce",
+              "operationId": "GetOnUpdatedItems"
+            },
+            "parameters": {
+              "table": "Renewal__c"
+            }
+          }
+        }
+      },
+      "actions": {
+        "If_not_high": {
+          "type": "If",
+          "runAfter": {},
+          "expression": {
+            "not": {
+              "equals": [
+                "@triggerOutputs()?['body/Priority__c']",
+                "High"
+              ]
+            }
+          },
+          "actions": {
+            "Raise_priority": {
+              "type": "OpenApiConnection",
+              "runAfter": {},
+              "inputs": {
+                "host": {
+                  "connectionName": "shared_salesforce",
+                  "operationId": "PatchItem"
+                },
+                "parameters": {
+                  "table": "Renewal__c",
+                  "id": "@triggerOutputs()?['body/Id']",
+                  "item/Priority__c": "High"
+                }
+              }
+            }
+          },
+          "else": {
+            "actions": {}
+          }
+        },
+        "If_lead_not_told": {
+          "type": "If",
+          "runAfter": {
+            "If_not_high": [
+              "Succeeded"
+            ]
+          },
+          "expression": {
+            "equals": [
+              "@triggerOutputs()?['body/Alert_Sent__c']",
+              false
+            ]
+          },
+          "actions": {
+            "Tell_practice_lead": {
+              "type": "OpenApiConnection",
+              "runAfter": {},
+              "inputs": {
+                "host": {
+                  "connectionName": "shared_office365",
+                  "operationId": "SendEmailV2"
+                },
+                "parameters": {
+                  "emailMessage/To": "practice.lead@brokerage.example",
+                  "emailMessage/Subject": "High premium renewal: @{triggerOutputs()?['body/Name']}"
+                }
+              }
+            },
+            "Mark_alert_sent": {
+              "type": "OpenApiConnection",
+              "runAfter": {
+                "Tell_practice_lead": [
+                  "Succeeded"
+                ]
+              },
+              "inputs": {
+                "host": {
+                  "connectionName": "shared_salesforce",
+                  "operationId": "PatchItem"
+                },
+                "parameters": {
+                  "table": "Renewal__c",
+                  "id": "@triggerOutputs()?['body/Id']",
+                  "item/Alert_Sent__c": true
+                }
+              }
+            }
+          },
+          "else": {
+            "actions": {}
+          }
+        }
+      }
+    }
+  }
+}
