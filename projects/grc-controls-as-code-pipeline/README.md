@@ -1,30 +1,93 @@
-# Controls-as-code pipeline
+# Compliance checks that run like tests
 
-Compliance checks that run like tests. Each release's infrastructure and pipeline settings are checked by code against a library of control tests. Every test is mapped to SOC 2, ISO 27001, PCI DSS, HIPAA and NIST 800-53 (with a FedRAMP Moderate view). Failures block the release the way a failing unit test would, unless a named reviewer waives that one item with an expiry date.
+[![Live demo](https://img.shields.io/badge/live-demo-2ea44f)](https://grc-controls-as-code-pipeline.demo.tanglement.ai)
+[![projects CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![License: Proprietary](https://img.shields.io/badge/license-proprietary-red.svg)](https://github.com/MarcBittner/ai-portfolio/blob/main/LICENSE)
+[![Python](https://img.shields.io/badge/Python-3776AB?logo=python&logoColor=white)](https://www.python.org/)
+[![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
 
-Live demo: https://grc-controls-as-code-pipeline.demo.tanglement.ai
+A team has to show auditors and customers that its systems are set up safely. This app tests
+the settings of a release with code, blocks the release when serious tests fail, and drafts
+wording from the results.
 
-Everything is synthetic: the resources, the results and the controls. The control mapping is a short paraphrase made for the demo, not an official crosswalk, and nothing here is a certification.
+**Live demo: [grc-controls-as-code-pipeline.demo.tanglement.ai](https://grc-controls-as-code-pipeline.demo.tanglement.ai)**
 
-## Try it (about 3 minutes)
+All systems, results and controls are invented. Nothing here is a certification.
 
-1. Pick **Payments API release 4.18** and press **Run the pipeline gate**. The black panel is what a CI step would print, ending with exit code 1.
-2. Click a failing check, for example **T05** (SSH open to the internet). You see the frameworks that one fix helps, the owner and the due date. Press **Draft fix note with model**. The note is accepted only if it names the resource, mentions no other test and uses no figure that is not in the finding.
-3. Press **Waive for 30 days** on one failure. The gate re-runs: that item shows as waived with an expiry, the others still block. **Audit log** keeps the waiver.
-4. Open **Customer questionnaire** and choose **Do you encrypt customer data at rest?**. The answer is built from the live test results, failures included, then the model rewords it. Try **Are you FedRAMP authorized?**: the demo declines to claim an authorization and says who must answer.
-5. Open **Frameworks** for coverage per framework and per NIST family, including the requirements no test can cover. Open **Test the tests** to see each control test proven on a compliant and a non-compliant fixture. Switch to **Federal enclave candidate** to see the federal profile add FIPS-validated cryptography.
+![The output of a blocked release and its failing checks](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/grc-controls-as-code-pipeline/docs/main.webp)
 
-## Why it is built this way
+## Try it
 
-- Compliance evidence that is collected by hand goes stale. Tests that run on every release produce evidence that is current by construction.
-- The model never decides a result. Code runs the tests and the gate. The model only phrases a fix note or a questionnaire answer, and code rejects the draft if it names an unknown test, invents a number, drops a failure, contradicts the verdict code computed, or says "all" or "every" when something fails. Whichever tier answered is shown; when no model answered, the plain text from the results stands.
-- Honest boundaries: requirements with no automated test are listed as "manual only", authorization questions are never answered by the model, and waivers expire.
+1. Press **Payments API release 4.18**, then **Run the pipeline gate**. The log shows 10 failed checks and ends with exit code 1.
+2. Press the row for T05, then **Draft fix note with model**. When a model answers, you see its note with the check result, or why it was rejected.
+3. Press **Waive for 30 days**. That failure shows as waived, and 9 still block.
+4. Open **Customer questionnaire** and press **Do you encrypt customer data at rest?**. The answer lists test results, including a failure.
+5. Open **Test the tests** to see each test run against a good and a bad example.
+
+## Screens
+
+| Screen | What it does |
+|---|---|
+| Pipeline gate | Runs the tests on a sample release, shows the log, takes waivers |
+| Customer questionnaire | Answers a security question from the test results |
+| Frameworks | Counts requirements per framework by status, with a NIST family view |
+| Test the tests | Runs each test against made-up good, bad and incomplete examples |
+| Audit log | Lists recent waivers |
+
+Three sample releases are written in the code, and one uses a federal profile that also requires FIPS-validated cryptography. Tests are mapped to SOC 2, ISO 27001, PCI DSS, HIPAA and NIST 800-53. The mapping is a short paraphrase, not an official crosswalk.
+
+## How the AI is kept honest
+
+- **Code decides what passes.** The gate comes from test results and waivers, and the yes, no or partly verdict from test results. The model writes wording only.
+- **A fix note is checked, narrowly.** Its text must contain the resource's name. Another test id written like T04 is rejected. A wrong reason or owner can still get through.
+- **An answer is screened for overstatement.** One that uses the words all, every, fully or always is rejected, and so is one that opens with the plain word yes, no or partly when that differs from the verdict. Other overstatements can get through.
+- **A missing setting fails its test.** A resource that is left out of the list is not tested at all.
+
+![A drafted fix note and the check on it](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/grc-controls-as-code-pipeline/docs/after.webp)
+
+## Architecture
+
+```mermaid
+flowchart LR
+  U[Web page] --> A[FastAPI service]
+  A --> T[Control tests in code]
+  T --> G[Gate and requirement status]
+  T --> F[Facts for a note or answer]
+  F -.optional.-> M[Model gateway]
+  M --> C[Text checks]
+  A --> W[Waiver log in memory]
+  W --> G
+```
+
+## Stack
+
+| Layer | Choice |
+|---|---|
+| Language | Python 3.11 or newer |
+| Service | FastAPI, served by Uvicorn |
+| Page | One static HTML file with an inline script |
+| Model | A chat completions gateway at `LLM_GATEWAY_URL`, called with no key and no model name |
+| Tests | pytest |
+
+## Run it
+
+Needs Python 3.11 or newer.
+
+```bash
+cd projects/grc-controls-as-code-pipeline
+python3 -m venv .venv && . .venv/bin/activate
+pip install -e ".[dev]"
+pytest -q
+uvicorn gct.api:app --port 8080
+```
+
+Then open http://localhost:8080 in a browser. Set `LLM_GATEWAY_URL` to add model wording. Without it the plain text from the test results is shown.
 
 ## Technical details
 
-- Python 3.11, FastAPI, one static page. No database: runs, waivers and the audit log live in memory (bounded) and the container is stateless.
-- `library.py`: 17 declarative control tests (resource type, field, operator, threshold, severity, owner, framework references) and three synthetic snapshots. `engine.py`: test evaluation (a missing field fails, it is never skipped), the CI gate (high and medium failures block; a waiver covers one test on one resource until its expiry date, at most 90 days), requirement status per framework, the FedRAMP family view, and the fixture self-test.
-- `draft.py`: keyword retrieval from a question to tests, the plain answer, the prompts and the verifiers. `gateway.py`: one call to the shared LLM gateway (`LLM_GATEWAY_URL`), reporting the tier, model and latency that answered. Model calls run as background jobs so a slow CPU model does not hold a request.
-- API: `POST /api/run`, `POST /api/run/{id}/waive`, `POST /api/run/{id}/draft/{test}/{resource}`, `POST /api/run/{id}/ask`, `GET /api/job/{id}`, `GET /api/selftest`, `GET /api/audit`, `GET /health`.
-- Tests: `pytest -q` (engine, gate and waivers, verifiers, API with a fake gateway). Lint: `ruff check src tests`.
-- Deploy: Dockerfile listens on `$PORT`, `/health` returns 200, 256 MB (`oracle.conf`).
+- **Tests:** 17 control tests, each a resource type, a field and an operator, some with a value. High and medium failures block unless waived. A waiver covers one test on one resource.
+- **Dates:** waivers and due dates count from a fixed date, 2026-12-08, so a waiver, at most 90 days long, does not lapse while the app runs.
+- **Questions:** at most four tests are picked for a question. An accepted question that picks none gets a reply saying to ask a person, and no model call.
+- **Model call:** the finding or the question with its test facts, the instructions and the visitor's address are sent to the gateway.
+- **Privacy and limits:** there is no sign-in, so anyone can waive a failure and type no name. The audit log is shared by all visitors. It and the runs are held in memory, capped and lost on restart.
+- **Not included:** reading real cloud accounts or pipelines, and saving anything to disk.
