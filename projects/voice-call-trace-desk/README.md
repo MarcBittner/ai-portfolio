@@ -1,38 +1,86 @@
-# voice-call-trace-desk
+# Why could the caller not hear the agent?
 
-[![CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![Live demo](https://img.shields.io/badge/live-demo-2ea44f)](https://voice-call-trace-desk-demo.tanglement.dev)
+[![projects CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![License: Proprietary](https://img.shields.io/badge/license-proprietary-red.svg)](https://github.com/MarcBittner/ai-portfolio/blob/main/LICENSE)
+[![Java 21](https://img.shields.io/badge/Java-21-ED8B00?logo=openjdk&logoColor=white)](https://openjdk.org/)
+[![Spring Boot 3](https://img.shields.io/badge/Spring_Boot-3-6DB33F?logo=springboot&logoColor=white)](https://spring.io/projects/spring-boot)
+[![PostgreSQL](https://img.shields.io/badge/PostgreSQL-4169E1?logo=postgresql&logoColor=white)](https://www.postgresql.org/)
 
-Live: https://voice-call-trace-desk-demo.tanglement.dev
+A caller in a contact center says "I can't hear the agent", and an engineer has to find out why.
+This app places test calls inside one program and shows the setup messages and the audio counts.
 
-![a call with one-way audio: the finding, the audio numbers per direction and the SIP messages](docs/screenshot.png)
+**Live demo: [voice-call-trace-desk-demo.tanglement.dev](https://voice-call-trace-desk-demo.tanglement.dev)**
 
-A caller in a contact center says "I can't hear the agent", and the engineer on duty has to work out why. This desk places real internet phone calls inside one program, sends some to agents over a faulty network, and shows for each call what was said to set it up, how much audio arrived in each direction and the likely cause. All callers and agents are invented.
+All callers and agents are invented. The audio is silence.
+
+![A call with one-way audio: finding, audio numbers and messages](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/voice-call-trace-desk/docs/main.webp)
 
 ## Try it
 
-1. Press **Call with one-way audio**. In a few seconds **Call trace** shows the finding: the agent heard the caller, but 0 of 100 audio packets reached the caller.
-2. Under **SIP ladder**, open **INVITE**. The line starting `c=IN IP4` asks for audio at `10.20.30.40`, a private address the platform cannot reach.
+The demo is shared by all visitors. A call takes a few seconds.
+
+1. Press **Call with one-way audio**. **Call trace** shows that the agent heard the caller and the caller heard nothing.
+2. Under **SIP ladder**, open the **INVITE** line. Its `c=IN IP4` line asks for audio at a private address.
 3. Tick **Symmetric RTP fix** and press **Call with one-way audio** again. Audio now arrives both ways.
-4. Untick it and press **Call on a bad network**. Setup succeeds, but the caller-to-agent row shows lost packets, high jitter and a low quality score (MOS).
-5. Press **12 callers, 3 agents**. **Calls** shows three billing calls answered and nine rejected, and **Queue report** counts them. Open **The SQL behind this table**.
+4. Untick it and press **Call on a bad network**. The caller-to-agent row shows lost packets, jitter and a lower MOS score.
+5. Press **12 callers, 3 agents**. In that burst, three billing calls are answered and nine are rejected. Open **The SQL behind this table**.
+
+## What it does
+
+| Part | What it does |
+|---|---|
+| Buttons | Place single calls or a burst, switch the fix on and clear the calls |
+| Calls | Recent calls with skill, agent, state and worst score |
+| Queue report | Counts per skill, with the SQL shown |
+| Call trace | The finding, setup messages and, for calls with audio, numbers for each direction |
 
 ## Why it is built this way
 
-- Calls are real SIP and RTP datagrams over the loopback network, not rows typed into a table, so the loss and jitter figures are measured by the receiver.
-- The database picks the agent, in one stored function using `FOR UPDATE SKIP LOCKED`, so calls arriving together take different agents without waiting on each other.
-- The function checks a `busy` flag on the agent row itself. Checking the calls table instead let two calls pick the same agent under PostgreSQL's default isolation; a unique index stays as the backstop.
-- The finding is plain rules over the measured numbers, so the same call always gets the same answer.
+- **Single calls send real packets.** SIP and RTP datagrams cross the loopback network, and the receiver counts loss and jitter. The burst sends no audio.
+- **The database picks the agent.** One stored function uses `SKIP LOCKED`, so calls arriving together take different agents.
+- **The busy flag sits on the agent row.** The row is checked again when locked. A subquery on the calls table would not be.
+- **The finding is rules, not a model.** It reads which direction got audio, then loss and jitter. For a call with audio it names one-way audio, choppy audio from the caller or a healthy call.
+
+![A burst of twelve calls against three agents](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/voice-call-trace-desk/docs/after.webp)
+
+## Architecture
+
+```mermaid
+flowchart LR
+  P[Page] --> A[Spring REST API]
+  A --> C[Caller simulator]
+  C -->|SIP and RTP over UDP| S[SIP desk]
+  C --> D
+  S --> D[(PostgreSQL)]
+  D -->|route_call| S
+  A --> D
+```
+
+## Stack
+
+| Layer | Choice |
+|---|---|
+| App | Java 21, Spring Boot 3 with JDBC |
+| Data | PostgreSQL, with a stored function and a trigger |
+| Page | One plain HTML page with its own script |
+| Tests | JUnit, with call tests on real sockets and a database |
+
+## Run it
+
+Needs Java 21, Gradle and PostgreSQL.
+
+```bash
+cd projects/voice-call-trace-desk
+export DATABASE_URL=postgres://user:password@localhost:5432/calls
+gradle test
+gradle bootRun   # http://localhost:8080
+```
 
 ## Technical details
 
-- Java 21, Spring Boot 3, JDBC, PostgreSQL 16. The page is plain HTML and JavaScript.
-- SIP: INVITE, 100, 180, 200, ACK, BYE and 480 over UDP, with SDP offer and answer. This is the subset the demo needs, not a full SIP stack: no retransmission timers, registration or authentication.
-- RTP: G.711 packet headers, 20 ms spacing, loss and jitter as in RFC 3550. MOS is an estimate from a reduced ITU-T G.107 E-model. The audio is silence.
-- The network faults are injected by the simulated caller. The private address is modelled by dropping packets sent to it.
-- One Docker image with its own PostgreSQL, or set `DATABASE_URL` (`postgres://user:password@host:port/db`). Data resets on restart, and visitors share it.
-- Tests (`gradle test`, needs PostgreSQL): SIP parsing, loss and jitter, one-way audio and its fix on real sockets, and twenty rounds of simultaneous calls with no agent shared.
-- Not included: connectors to commercial contact center platforms, call recording, transcoding, TLS and SRTP.
-
-```sh
-docker build -t voice-call-trace-desk . && docker run -p 8080:8080 voice-call-trace-desk
-```
+- **SIP:** INVITE, 100, 180, 200, ACK, BYE, 480 and error replies, with an SDP offer and answer. This is a subset, with no retransmission, registration or authentication.
+- **RTP:** a single call has 100 slots of 20 ms each way in G.711, and injected faults withhold some packets. Loss is counted against the simulator's sent total, and jitter follows RFC 3550. MOS is an estimate from a reduced E-model.
+- **Private address:** the fault is modelled by not delivering packets sent to it.
+- **Data:** old calls are trimmed, and the tests clear the call tables.
+- **Not included:** contact center platform connectors, recording, transcoding, TLS or SRTP.
