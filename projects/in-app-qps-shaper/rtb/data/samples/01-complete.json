@@ -1,0 +1,66 @@
+{
+  "title": "iOS rewarded video, complete",
+  "request": {
+    "id": "8f2c-01",
+    "at": 1,
+    "tmax": 250,
+    "imp": [
+      {
+        "id": "1",
+        "tagid": "lum-rw-1",
+        "instl": 1,
+        "rwdd": 1,
+        "bidfloor": 4.0,
+        "bidfloorcur": "USD",
+        "displaymanager": "exchange-sdk",
+        "displaymanagerver": "8.4.0",
+        "video": {
+          "mimes": ["video/mp4"],
+          "protocols": [3, 7],
+          "minduration": 5,
+          "maxduration": 30,
+          "w": 390,
+          "h": 844,
+          "plcmt": 3
+        },
+        "ext": {
+          "skadn": {
+            "versions": ["4.0"],
+            "sourceapp": "1480000101",
+            "skadnetids": ["flint7k2q9.skadnetwork"]
+          }
+        }
+      }
+    ],
+    "app": {
+      "name": "Lumen Towers",
+      "bundle": "1480000101",
+      "storeurl": "https://apps.apple.com/app/id1480000101",
+      "publisher": {"id": "p-1001"}
+    },
+    "device": {
+      "os": "iOS",
+      "osv": "18.2",
+      "model": "iPhone15,3",
+      "connectiontype": 6,
+      "lmt": 1,
+      "ip": "203.0.113.77",
+      "geo": {"country": "USA", "utcoffset": -300},
+      "ext": {"atts": 2}
+    },
+    "regs": {"us_privacy": "1YNN"},
+    "source": {
+      "schain": {
+        "ver": "1.0",
+        "complete": 1,
+        "nodes": [
+          {
+            "asi": "exchange.example",
+            "sid": "p-1001",
+            "hp": 1
+          }
+        ]
+      }
+    }
+  }
+}

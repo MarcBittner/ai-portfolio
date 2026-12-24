@@ -1,0 +1,4 @@
+# app-ads.txt of lumenforge.example
+OWNERDOMAIN=lumenforge.example
+exchange.example, p-1001, DIRECT, 7f3a90c1
+otherexchange.example, 88120, RESELLER

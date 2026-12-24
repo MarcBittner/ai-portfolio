@@ -1,0 +1,10 @@
+{
+  "version": "1.0",
+  "contact_email": "adops@exchange.example",
+  "sellers": [
+    {"seller_id": "p-1001", "name": "Lumenforge", "domain": "lumenforge.example", "seller_type": "PUBLISHER"},
+    {"seller_id": "p-1002", "name": "Tidepool", "domain": "tidepool.example", "seller_type": "PUBLISHER"},
+    {"seller_id": "p-1003", "name": "Quarryworks", "domain": "quarryworks.example", "seller_type": "PUBLISHER"},
+    {"seller_id": "p-2001", "name": "Northgate Mediation", "domain": "northgate.example", "seller_type": "INTERMEDIARY"}
+  ]
+}
