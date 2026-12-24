@@ -1,0 +1,56 @@
+# What the plant needs from the network, invented.
+# survives: hours the line keeps running after the connection is gone.
+# workaround: what somebody can do by hand, the minutes it takes, and how many hours it lasts (left out: until the end).
+systems:
+  - {name: office-pcs, ip: 10.20.10.0/24, zone: it, what: 140 office PCs}
+  - {name: dc2, ip: 10.20.20.10, zone: it, what: "Active Directory, DNS, time"}
+  - {name: files2, ip: 10.20.20.20, zone: it, what: file server with the machine programs}
+  - {name: mes2, ip: 10.20.20.30, zone: it, what: production orders and batch records}
+  - {name: lic2, ip: 10.20.20.40, zone: it, what: license server for measuring software}
+  - {name: jump2, ip: 10.20.30.10, zone: it, what: jump host for engineers}
+  - {name: dnc, ip: 10.20.50.10, zone: ot, what: program loader for the CNC machines}
+  - {name: cnc-panels, ip: 10.20.50.20-10.20.50.39, zone: ot, what: 12 CNC operator panels}
+  - {name: cmm, ip: 10.20.50.60, zone: ot, what: measuring machine}
+  - {name: oven-ctl, ip: 10.20.60.10, zone: ot, what: heat treat oven controller}
+  - {name: pack-line, ip: 10.20.60.40, zone: ot, what: label printers and packing panel}
+lines:
+  - {name: Machining, cost_per_hour: 4200, rebuild_hours: 72, systems: [dnc, cnc-panels]}
+  - {name: Inspection, cost_per_hour: 1100, rebuild_hours: 48, systems: [cmm]}
+  - {name: Heat treat, cost_per_hour: 6500, rebuild_hours: 96, systems: [oven-ctl]}
+  - {name: Packing, cost_per_hour: 1900, rebuild_hours: 24, systems: [pack-line]}
+needs:
+  - name: Program push to the machines
+    line: Machining
+    from: files2
+    to: dnc
+    port: tcp/445
+    survives: 6
+    workaround: {do: Load the next jobs on the program loader from the offline copy, minutes: 90}
+  - name: Operator sign-in at shift change
+    line: Machining
+    from: cnc-panels
+    to: dc2
+    port: tcp/88
+    survives: 4
+    workaround: {do: Hand out the sealed local accounts for the 12 panels, minutes: 60}
+  - name: License heartbeat
+    line: Inspection
+    from: cmm
+    to: lic2
+    port: tcp/27000
+    survives: 0.5
+    workaround: {do: Plug in the spare license dongle, minutes: 20}
+  - name: Batch record
+    line: Heat treat
+    from: oven-ctl
+    to: mes2
+    port: tcp/8443
+    survives: 1
+    workaround: {do: Start paper batch records with quality, minutes: 45, lasts: 16}
+  - name: Labels
+    line: Packing
+    from: mes2
+    to: pack-line
+    port: tcp/9100
+    survives: 0
+    workaround: {do: Print the next orders from the packing panel, minutes: 60, lasts: 12}
