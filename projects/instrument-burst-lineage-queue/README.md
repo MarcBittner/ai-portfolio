@@ -87,7 +87,7 @@ Then open http://localhost:8080. Set `LLM_GATEWAY_URL` first for model wording.
 - **What is simulated:** time, crashes, resends and database errors, from a fixed seed. The stored rows and the unique index are real SQLite.
 - **Retries:** with bad files set aside, a database error or bad file is retried with a growing delay, and set aside if it fails on the fifth try or later. With that switch off, the delay is one second. With acknowledge after the write on, a crashed try comes back after 20 seconds.
 - **User lane:** two consumers take user requests only when the separate lane is on.
-- **Audit log:** held in memory and shared by all visitors. The page shows at most eight of them. Someone who can recompute the hashes is not caught.
+- **Audit log:** held in memory and shared by all visitors. The page shows at most eight entries. Someone who can recompute the hashes is not caught.
 - **Model call:** `POST` to `/v1/chat/completions` under `LLM_GATEWAY_URL`, with no API key and no model name. The request includes the records or findings and any question. The first `X-Forwarded-For` value goes in `x-visitor-id`.
 - **Fallback:** with no server set, an HTTP error status, a refused connection or an `offline` reply, the text written by code is shown. Some broken replies, such as null content, are not handled and the request fails.
 - **Not included:** a real message broker, sign-in, durable storage.
