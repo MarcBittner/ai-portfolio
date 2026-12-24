@@ -12,15 +12,17 @@
   <div class="wrap bar">
     <strong>Region recovery promise desk</strong>
     <span class="quiet">Container trucking platform, invented data</span>
-    <button id="reset" class="plain">Reset sample data</button>
+    <button id="reset" class="plain" type="button">Reset sample data</button>
   </div>
 </header>
 <main class="wrap">
   <p id="error" class="error" role="alert" hidden></p>
 
   <section id="verdict" aria-live="polite">
+    <p class="intro">For whoever answers for uptime and disaster recovery. This page reads Terraform and Kubernetes files, works out what would come back after the loss of a cloud region, and says which fixes to pay for first.</p>
     <h1 id="headline">Reading the Terraform and the manifests…</h1>
     <p id="sub" class="lead"></p>
+    <p class="row go"><a class="button" href="#fund">See what to fund first</a> <a class="button plain" href="#files">Use your own files</a></p>
   </section>
 
   <section>
@@ -28,19 +30,18 @@
       <table id="promises">
         <thead><tr>
           <th>Promise in the contracts</th>
-          <th>Time until it is back, bar of 24 h <span class="key"><i class="mark"></i> promised</span></th>
-          <th>Data lost</th>
+          <th>Time until it is back (RTO), bar of 24 h <span class="key"><i class="mark"></i> promised</span></th>
+          <th>Data lost (RPO)</th>
           <th>Verdict</th>
           <th class="num">Contracts a year</th>
         </tr></thead>
         <tbody></tbody>
       </table>
     </div>
-    <div id="why" class="panel" hidden></div>
     <div id="notes" class="notes" hidden></div>
   </section>
 
-  <section>
+  <section id="fund">
     <h2>What to fund first</h2>
     <p class="quiet">Set what the team can spare. The plan is the best use of it: first the data that would be gone for good, then the contract value that holds.</p>
     <form id="budget" class="row">
@@ -55,16 +56,16 @@
 
   <section>
     <h2>The night itself</h2>
-    <p class="quiet">Every step in the order it can start. The dark part needs a person, the light part runs by itself. Times count from the moment the region is lost.</p>
-    <div class="scroll"><table id="night">
+    <p class="quiet">The recovery with the files as they are now, step by step. The dark part needs a person, the light part runs by itself. Times count from the moment the region is lost.</p>
+    <div class="scroll"><table id="night" class="cards">
       <thead><tr><th>Starts</th><th>Step</th><th>Who</th><th>Done</th><th class="lane">First 8 hours</th></tr></thead>
       <tbody></tbody>
     </table></div>
   </section>
 
-  <section>
+  <section id="files">
     <h2>The files behind it</h2>
-    <p class="quiet">Edit them, paste your own or open them from your disk. They are sent for reading and not kept.</p>
+    <p class="quiet">Edit them, paste your own or open them from your disk, then press Read the files again. The server reads them and does not keep them. The promises, the measured times and the prices are in recovery.yaml.</p>
     <div class="row tabs" role="tablist">
       <button role="tab" data-file="terraform" aria-selected="true">main.tf</button>
       <button role="tab" data-file="manifests" aria-selected="false">manifests.yaml</button>
