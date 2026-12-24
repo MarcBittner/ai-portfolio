@@ -1,0 +1,11 @@
+"Attendee report, run Mon 5 Oct 2026 16:00, filter: registered since 1 Oct"
+Confirmation #,First Name,Last Name,Badge Name,Title,Company,Email Address,Registration Type,Registration Status,Registration Date,Last Modified Date
+R4270,Dan,Kim,,Partner,Northlake Partners,dankim.travel@mailbox.example,Attendee,Accepted,2026-10-03 08:14,2026-10-03 08:14
+R4272,Priya,Raman,,Director,Calder Bank,priya.raman@mailbox.example,Attendee,Accepted,2026-10-04 19:37,2026-10-04 19:37
+R4276,Elena,Marchetti,,Head of Investor Relations,Sable Point Ventures,elena@sablepoint.example,Attendee,Accepted,2026-10-04 21:03,2026-10-04 21:03
+R4277,David,Lee,,Counsel,Tamsin Pension Trust,david.lee@tamsinpt.example,Attendee,Accepted,2026-10-03 13:26,2026-10-03 13:26
+R4281,Anouk,Visser,,Portfolio Manager,Northlake Partners,a.visser@northlake.example,Attendee,Accepted,2026-10-02 17:48,2026-10-02 17:48
+R4284,Jamal,Whitaker,,Associate,Calder Bank,j.whitaker@calderbank.example,Attendee,Accepted,2026-10-05 10:02,2026-10-05 10:02
+R4287,Sofia,Lindgren,,Investment Officer,Belmar Insurance Group,s.lindgren@belmarins.example,Attendee,Accepted,2026-10-05 11:55,2026-10-05 11:55
+R4288,Conrad,Abel,,Analyst,Quarry Hill Advisors,c.abel@quarryhill.example,Attendee,Waitlisted,2026-10-05 14:21,2026-10-05 14:21
+R4290,Mei,Fong,,Senior Analyst,Orrin Asset Management,m.fong@orrinam.example,Attendee,Waitlisted,2026-10-05 15:40,2026-10-05 15:40
