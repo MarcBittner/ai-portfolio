@@ -1,0 +1,225 @@
+{
+  "properties": {
+    "definition": {
+      "$schema": "https://schema.management.azure.com/providers/Microsoft.Logic/schemas/2016-06-01/workflowdefinition.json#",
+      "contentVersion": "1.0.0.0",
+      "triggers": {
+        "When_a_request_is_submitted": {
+          "type": "OpenApiConnectionWebhook",
+          "inputs": {
+            "host": {
+              "connectionName": "shared_commondataserviceforapps",
+              "operationId": "SubscribeWebhookTrigger",
+              "apiId": "/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps"
+            },
+            "parameters": {
+              "subscriptionRequest/entityname": "cr1_purchaserequests",
+              "subscriptionRequest/filterexpression": "cr1_status eq 2"
+            }
+          }
+        }
+      },
+      "actions": {
+        "Get_supervisor": {
+          "type": "OpenApiConnection",
+          "inputs": {
+            "host": {
+              "connectionName": "shared_office365users",
+              "operationId": "Manager_V2",
+              "apiId": "/providers/Microsoft.PowerApps/apis/shared_office365users"
+            },
+            "parameters": {
+              "id": "@triggerOutputs()?['body/_ownerid_value']"
+            }
+          },
+          "runAfter": {}
+        },
+        "Supervisor_approval": {
+          "type": "OpenApiConnectionWebhook",
+          "inputs": {
+            "host": {
+              "connectionName": "shared_approvals",
+              "operationId": "StartAndWaitForAnApproval",
+              "apiId": "/providers/Microsoft.PowerApps/apis/shared_approvals"
+            },
+            "parameters": {
+              "approvalType": "Basic",
+              "WebhookApprovalCreationInput/title": "Purchase request",
+              "WebhookApprovalCreationInput/assignedTo": "@outputs('Get_supervisor')?['body/mail']"
+            }
+          },
+          "limit": {
+            "timeout": "P3D"
+          },
+          "runAfter": {
+            "Get_supervisor": [
+              "Succeeded"
+            ]
+          }
+        },
+        "Remind_supervisor": {
+          "type": "OpenApiConnection",
+          "inputs": {
+            "host": {
+              "connectionName": "shared_office365",
+              "operationId": "SendEmailV2",
+              "apiId": "/providers/Microsoft.PowerApps/apis/shared_office365"
+            },
+            "parameters": {
+              "emailMessage/To": "@outputs('Get_supervisor')?['body/mail']",
+              "emailMessage/Subject": "A purchase request is waiting"
+            }
+          },
+          "runAfter": {
+            "Supervisor_approval": [
+              "TimedOut"
+            ]
+          }
+        },
+        "Check_supervisor_answer": {
+          "type": "If",
+          "expression": {
+            "and": [
+              {
+                "equals": [
+                  "@outputs('Supervisor_approval')?['body/outcome']",
+                  "Approve"
+                ]
+              }
+            ]
+          },
+          "actions": {
+            "Funds_review": {
+              "type": "OpenApiConnectionWebhook",
+              "inputs": {
+                "host": {
+                  "connectionName": "shared_approvals",
+                  "operationId": "StartAndWaitForAnApproval",
+                  "apiId": "/providers/Microsoft.PowerApps/apis/shared_approvals"
+                },
+                "parameters": {
+                  "approvalType": "Basic",
+                  "WebhookApprovalCreationInput/title": "Confirm funds",
+                  "WebhookApprovalCreationInput/assignedTo": "funds.certifying.officer@agency.example"
+                }
+              },
+              "limit": {
+                "timeout": "P3D"
+              },
+              "runAfter": {}
+            },
+            "Check_if_contracting_officer_is_needed": {
+              "type": "If",
+              "expression": {
+                "and": [
+                  {
+                    "greater": [
+                      "@triggerOutputs()?['body/cr1_totalamount']",
+                      15000
+                    ]
+                  }
+                ]
+              },
+              "actions": {
+                "Contracting_Officer_approval": {
+                  "type": "OpenApiConnectionWebhook",
+                  "inputs": {
+                    "host": {
+                      "connectionName": "shared_approvals",
+                      "operationId": "StartAndWaitForAnApproval",
+                      "apiId": "/providers/Microsoft.PowerApps/apis/shared_approvals"
+                    },
+                    "parameters": {
+                      "approvalType": "Basic",
+                      "WebhookApprovalCreationInput/title": "Contracting review",
+                      "WebhookApprovalCreationInput/assignedTo": "contracting.officer@agency.example"
+                    }
+                  },
+                  "limit": {
+                    "timeout": "P10D"
+                  },
+                  "runAfter": {}
+                },
+                "Check_if_director_is_needed": {
+                  "type": "If",
+                  "expression": {
+                    "and": [
+                      {
+                        "greaterOrEquals": [
+                          "@triggerOutputs()?['body/cr1_totalamount']",
+                          100000
+                        ]
+                      }
+                    ]
+                  },
+                  "actions": {
+                    "Procurement_Director_approval": {
+                      "type": "OpenApiConnectionWebhook",
+                      "inputs": {
+                        "host": {
+                          "connectionName": "shared_approvals",
+                          "operationId": "StartAndWaitForAnApproval",
+                          "apiId": "/providers/Microsoft.PowerApps/apis/shared_approvals"
+                        },
+                        "parameters": {
+                          "approvalType": "Basic",
+                          "WebhookApprovalCreationInput/title": "Large purchase",
+                          "WebhookApprovalCreationInput/assignedTo": "procurement.director@agency.example"
+                        }
+                      },
+                      "limit": {
+                        "timeout": "P10D"
+                      },
+                      "runAfter": {}
+                    }
+                  },
+                  "else": {
+                    "actions": {}
+                  },
+                  "runAfter": {
+                    "Contracting_Officer_approval": [
+                      "Succeeded"
+                    ]
+                  }
+                }
+              },
+              "else": {
+                "actions": {}
+              },
+              "runAfter": {
+                "Funds_review": [
+                  "Succeeded"
+                ]
+              }
+            }
+          },
+          "else": {
+            "actions": {
+              "Tell_requester_no": {
+                "type": "OpenApiConnection",
+                "inputs": {
+                  "host": {
+                    "connectionName": "shared_office365",
+                    "operationId": "SendEmailV2",
+                    "apiId": "/providers/Microsoft.PowerApps/apis/shared_office365"
+                  },
+                  "parameters": {
+                    "emailMessage/To": "@triggerOutputs()?['body/cr1_requesteremail']",
+                    "emailMessage/Subject": "Your purchase request was not approved"
+                  }
+                },
+                "runAfter": {}
+              }
+            }
+          },
+          "runAfter": {
+            "Supervisor_approval": [
+              "Succeeded"
+            ]
+          }
+        }
+      }
+    }
+  },
+  "schemaVersion": "1.0.0.0"
+}

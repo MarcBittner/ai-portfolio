@@ -1,0 +1,2 @@
+Release 1.8.1 change notice
+- Corrects the $15,000 banner on the New Request screen.

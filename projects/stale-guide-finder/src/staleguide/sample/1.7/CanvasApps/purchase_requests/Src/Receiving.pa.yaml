@@ -1,0 +1,30 @@
+Screens:
+  Receiving:
+    Children:
+      - OrdersGallery:
+          Control: Gallery@2.15.0
+          Variant: Vertical
+          Properties:
+            Items: =Filter('Purchase Requests', Status = "Ordered")
+      - ReceiptForm:
+          Control: Form@2.4.2
+          Properties:
+            DataSource: =Receipts
+          Children:
+            - QuantityCard:
+                Control: TypedDataCard@1.0.7
+                Properties:
+                  DataField: ="cr1_quantity"
+                  DisplayName: ="Quantity received"
+                  Required: =true
+            - NotesCard:
+                Control: TypedDataCard@1.0.7
+                Properties:
+                  DataField: ="cr1_notes"
+                  DisplayName: ="Notes"
+                  Required: =false
+      - ReceiptSubmitButton:
+          Control: Classic/Button@2.2.0
+          Properties:
+            OnSelect: =SubmitForm(ReceiptForm)
+            Text: ="Submit"

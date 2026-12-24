@@ -1,0 +1,18 @@
+Screens:
+  My Requests:
+    Children:
+      - RequestsGallery:
+          Control: Gallery@2.15.0
+          Variant: Vertical
+          Properties:
+            Items: =Filter('Purchase Requests', Owner.Email = User().Email && 'Created On' >= DateAdd(Today(), -1, TimeUnit.Years))
+      - EditButton:
+          Control: Classic/Button@2.2.0
+          Properties:
+            OnSelect: =EditForm(RequestForm); Navigate('New Request')
+            Text: ="Edit"
+      - StatusButton:
+          Control: Classic/Button@2.2.0
+          Properties:
+            OnSelect: =Set(varShowHistory, true)
+            Text: ="Approval history"
