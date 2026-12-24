@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pipeline gate enforcement desk</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' rx='2' fill='%23202a25'/%3E%3Cpath d='M2 11h5M9 4v9' stroke='%23fff' stroke-width='2'/%3E%3Cpath d='M9 5l5 3' stroke='%23e2573b' stroke-width='2'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <strong>Pipeline gate enforcement desk</strong>
+  <span>Sample: the pipelines of a health insurer, all invented</span>
+  <button id="reset" type="button">Reset sample data</button>
+</header>
+<main>
+  <p id="error" class="error" role="alert" hidden></p>
+  <h1 id="headline" aria-live="polite">Reading the pipelines…</h1>
+  <p class="lead">For a DevOps lead with pipelines on GitHub Actions, Azure DevOps, Jenkins and GitLab CI. The drill reads each pipeline file,
+    assumes that a gate fails, and follows the red result to production. Nothing in the files is run.</p>
+  <p class="next"><b>Press a red cell</b> to see the line that lets the release out. Then <a href="#week">plan which gate to require this week</a>,
+    or <a href="#files">check a file of your own</a>.</p>
+
+  <div id="desk">
+    <section id="board" aria-label="Pipelines and gates">
+      <div class="scroll"><table>
+        <thead><tr id="heads"></tr></thead>
+        <tbody id="rows"></tbody>
+      </table></div>
+      <p class="legend"><span class="holds">Stops it</span> <span class="leaks">Lets it through</span>
+        <span class="skipped">Skippable</span> <span class="unknown">Cannot be told</span> <span class="missing">Not there</span></p>
+    </section>
+    <section id="detail" aria-live="polite" tabindex="-1"></section>
+  </div>
+
+  <section id="week">
+    <h2>Which gate can you require this week?</h2>
+    <p>A required gate refuses every pipeline that does not stop on it. Set the hours your people have, and the advice changes.</p>
+    <p class="small">The hours cover the pipeline change. The old findings a scan will then stop on are extra work, and no pipeline file shows them.</p>
+    <form id="people" class="row"></form>
+    <div class="scroll"><table id="advice">
+      <thead><tr><th>Gate</th><th>Advice</th><th>Why</th><th>If you required it today</th></tr></thead>
+      <tbody></tbody>
+    </table></div>
+    <div id="work"></div>
+    <details id="noteBox"><summary>Note for the teams</summary>
+      <textarea id="note" readonly rows="16" aria-label="Note for the teams"></textarea>
+      <button id="copy" type="button">Copy the note</button>
+    </details>
+  </section>
+
+  <section id="files">
+    <h2>The files behind it</h2>
+    <p>Change a line and press Drill again, or add your own file below: a GitHub workflow, an Azure pipeline, a declarative Jenkinsfile or a GitLab CI file. The server keeps no file.</p>
+    <p class="small">What the drill does not see: scripts that a pipeline calls, such as <code>./release.sh</code>, and two switches of a manual run set together.</p>
+    <div class="row">
+      <label>File <select id="which"></select></label>
+      <button id="again" type="button">Drill again</button>
+      <button id="download" type="button" class="plain" hidden>Download the patch</button>
+      <button id="remove" type="button" class="plain">Remove this pipeline</button>
+      <span id="state" role="status"></span>
+    </div>
+    <textarea id="editor" spellcheck="false" wrap="off" aria-label="File text"></textarea>
+    <form id="add" class="row">
+      <label>New pipeline <input id="name" maxlength="60" placeholder="my-service" required pattern="[A-Za-z0-9_][A-Za-z0-9_. \-]*"></label>
+      <label>Its file <input id="open" type="file"></label>
+      <button type="submit" class="plain">Add a pipeline</button>
+    </form>
+  </section>
+</main>
+<script type="module" src="app.js"></script>
+</body>
+</html>

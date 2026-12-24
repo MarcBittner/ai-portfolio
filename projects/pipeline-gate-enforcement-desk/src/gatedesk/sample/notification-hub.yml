@@ -1,0 +1,33 @@
+# notification-hub/.gitlab-ci.yml
+stages: [build, test, deploy]
+
+variables:
+  IMAGE: registry.example.net/notification-hub:$CI_COMMIT_SHA
+
+build:
+  stage: build
+  script:
+    - docker build -t "$IMAGE" .
+    - docker push "$IMAGE"
+
+unit-tests:
+  stage: test
+  script: [npm ci, npm test]
+
+code-scan:
+  stage: test
+  script: [semgrep scan --config auto --error]
+
+image-scan:
+  stage: test
+  script: [grype "$IMAGE" --fail-on critical]
+  allow_failure: true
+
+deploy-production:
+  stage: deploy
+  needs: [build, code-scan, image-scan]   # do not wait for the slow tests
+  script: [kubectl set image deployment/notification-hub app="$IMAGE"]
+  environment: production
+  rules:
+    - if: $CI_COMMIT_BRANCH == "main"
+      when: manual
