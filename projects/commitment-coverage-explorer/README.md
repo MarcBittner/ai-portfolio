@@ -1,30 +1,88 @@
 # Commitment coverage explorer
 
-A small product surface for people who buy cloud commitments. It shows how much of last month's bill a commitment covered, what it saved, what a new commitment would save, and what happens if usage falls. Every number opens to the formula and the inputs that produced it, and a language model can explain any number in plain English, but only with figures the math produced.
+[![Live demo](https://img.shields.io/badge/live-demo-2ea44f)](https://commitment-coverage-explorer.demo.tanglement.ai)
+[![projects CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![License: Proprietary](https://img.shields.io/badge/license-proprietary-red.svg)](https://github.com/MarcBittner/ai-portfolio/blob/main/LICENSE)
+[![Python](https://img.shields.io/badge/Python-3776AB?logo=python&logoColor=white)](https://www.python.org/)
+[![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
 
-Live demo: https://commitment-coverage-explorer.demo.tanglement.ai
+People who buy cloud commitments pay for them whether they use them or not. This app shows
+how much of the eligible spend in 30 days of usage a commitment covered, what it saved, and
+what happens if usage falls. Each card's main figure opens to its formula and inputs.
 
-## Try it (3 minutes)
+**Live demo: [commitment-coverage-explorer.demo.tanglement.ai](https://commitment-coverage-explorer.demo.tanglement.ai)**
 
-1. **Coverage today.** A one-year commitment of $26.00 an hour against 30 days of synthetic usage. Press "Show math" on Coverage to see covered spend over eligible spend. Press "Explain": the model writes one or two sentences, code checks that every dollar and percent figure in them came from the math, and the page shows which model tier answered or why the built-in sentence was used instead.
-2. **Accuracy checks.** Under the table, five invariants run on every load (covered plus uncovered equals eligible spend, coverage and utilization stay between 0% and 100%, and so on).
-3. **Plan a commitment.** Pick 30 days, 1 year or 3 years. The page searches commitment levels against the last 30 days and recommends the one with the highest net savings, with a savings curve. Move "usage drop" to 30% on the 3-year term and savings shrink; at 50% utilization falls below break-even and the page warns that the commitment would now lose money against on-demand.
-4. **Flag and experiment.** The break-even hint sits behind a flag with three modes: off, on, and a stable 50/50 experiment. The experiment has a written hypothesis, a primary metric (accept rate) and a guardrail (share who checked the downside). Press "Accept recommendation" on the plan tab and the counts move.
+All usage, prices and discounts are invented.
 
-"Reset" in the footer restores the start. All data is synthetic.
+![Coverage today with the commitment metrics and the cost table by service](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/commitment-coverage-explorer/docs/main.webp)
 
-## Why it is built this way
+## Try it
 
-- People commit real money on these numbers, so the numbers come from plain Python over integer cents, and each one carries its own formula and inputs. The model never computes a figure.
-- A model sentence that states a figure the math did not produce is rejected and the rejected draft is shown, so the failure is visible rather than hidden.
-- Changes to what users see ship behind a flag, and the experiment says up front what result would count as success and what must not get worse.
+1. On **1. Coverage today**, press **Show math** on the first card to see covered spend over eligible spend.
+2. Press **Explain**. You get a short text, its source and three checks. With no model configured, it is a built-in sentence and the card says so.
+3. Open **2. Plan a commitment** and choose **3 years**. Drag **Usage drop to test** to 30% and read the card for net savings after the drop.
+4. Drag it to 50%. The page warns that the commitment now loses money against on-demand.
+5. Press **Accept recommendation**, then open **3. Flag and experiment** to see the counts. **Reset** in the footer clears the clicks; reopen a tab to see its counts afresh.
+
+## Screens
+
+| Screen | What it does |
+|---|---|
+| Coverage today | Coverage, share of the commitment used, net savings and savings rate for the current commitment, a cost table by service, and arithmetic checks |
+| Plan a commitment | A recommended hourly amount for a 30-day, 1-year or 3-year term, a savings curve and a usage-drop slider |
+| Flag and experiment | A switch for the break-even hint, the hypothesis, the counts per group and the verdict |
+
+## How the AI is kept honest
+
+- **Python works out the figures, not the model.** The model is asked only to put one card's numbers into words. The limit: its sentence can still describe a right number wrongly.
+- **A draft's amounts are compared with the card's.** The check reads digits right after `$` or right before `%` and rounds them to two places. Spaces, stray commas or words such as "million" can get a wrong amount past it.
+- **A card shows its own working.** **Show math** lists the formula and the inputs. The service table and the experiment counts have no such button.
+- **It explains without a model.** With no gateway set, or an address where nothing listens, a sentence built from the formula is shown and labelled. A broken reply or a badly written address can still fail the request.
+- **The verdict follows a fixed rule.** It needs 100 views per group, a z score of 1.96 or more on acceptance, and no significant fall in downside checks. The counts start from invented history, and in experiment mode repeat clicks each count.
+
+![The plan screen with a large usage drop and the loss warning](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/commitment-coverage-explorer/docs/after.webp)
+
+## Architecture
+
+```mermaid
+flowchart LR
+  B[Browser page] --> A[FastAPI app]
+  A --> D[domain.py: seeded usage and commitment math]
+  A --> E[experiment.py: flag and counts in memory]
+  A --> X[explain.py: figure checks]
+  X -->|optional| G[Model gateway]
+```
+
+## Stack
+
+| Layer | Choice |
+|---|---|
+| App | Python, FastAPI, Uvicorn |
+| Page | One HTML file with its own browser script and an inline SVG chart |
+| AI | An optional model gateway with a chat completions endpoint |
+| Data | Seeded in code, held in memory |
+| Tests | pytest |
+
+## Run it
+
+Needs Python 3.11 or newer. No database and no key.
+
+```bash
+cd projects/commitment-coverage-explorer
+python3 -m venv .venv && source .venv/bin/activate
+pip install -e ".[dev]"
+pytest -q
+uvicorn cce.api:app --port 8080
+```
+
+Open http://localhost:8080. To use a model, set `LLM_GATEWAY_URL` before the last command.
 
 ## Technical details
 
-- Python 3.11, FastAPI, one static page with plain JavaScript and an inline SVG chart; in-memory state.
-- `src/cce/domain.py`: seeded hourly usage for five services over 30 days (three commitment-eligible), a first-week batch job that inflates a naive average, and `simulate()`: a commitment of C per hour covers usage up to C / (1 - discount) each hour; unused commitment is still paid. Coverage, utilization, net savings, effective savings rate, break-even utilization (1 - discount), stress test and full-term exposure.
-- `recommend()`: grid search in $0.50 steps over commitment levels; the pick maximises net savings on the observed hours, then is re-priced with usage scaled down by the chosen drop.
-- `src/cce/explain.py`: OpenAI-compatible call to a shared gateway (`LLM_GATEWAY_URL`); the reply's tier and label are shown. Checks: the draft states the number being explained, every `$` or `%` figure is one of the metric's own figures, under 70 words. Otherwise the built-in sentence is used and labelled.
-- `src/cce/experiment.py`: flag modes off / on / experiment, arm = SHA-256 of a browser cookie id, events exposed / accepted / stress_viewed, two-proportion z-tests for the primary metric and the guardrail, a minimum of 100 exposures per arm before any verdict. Counts start from seeded synthetic history.
-- Tests: `pip install -e .[dev] && ruff check src tests && pytest -q`.
-- Run: `docker build -t commitment-coverage-explorer . && docker run -p 8080:8080 commitment-coverage-explorer`. `GET /health` returns `{"ok": true}`.
+- **The model:** the app posts to `/v1/chat/completions` on the gateway, with no key and no model name. The gateway chooses both.
+- **Checks on a draft:** it must state the number being explained, pass the amount comparison and stay under 70 words. A minus sign is not compared, and a `$` amount can match a percent with the same digits.
+- **Math:** a commitment of C per hour covers usage up to C / (1 - discount) in each hour, and the unused part is still paid. The recommendation tries levels in $0.50 steps and keeps the one with the highest net savings.
+- **Data:** hourly usage for five services over 30 days, from a fixed seed. Three can be committed against. A first-week batch job inflates the average.
+- **Privacy:** a cookie holds a random visitor id. In experiment mode it picks the group. With a gateway set, **Explain** sends that id to it.
+- **Shared state:** the flag, the counts and **Reset** are shared by all visitors. There is no login, and a restart clears the clicks.
+- **Limits:** one cloud-neutral price model. It reads no real bills and buys nothing.
