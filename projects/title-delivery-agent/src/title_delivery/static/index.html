@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Title delivery agent</title>
+<style>
+:root{--ink:#17202e;--mute:#5b6577;--line:#dde1e8;--bg:#f5f6f9;--blue:#1f4fd8;--red:#b3261e;--green:#146c3a;--amber:#8a5300}
+*{box-sizing:border-box}
+body{margin:0;font:15px/1.45 system-ui,sans-serif;color:var(--ink);background:var(--bg)}
+header{background:#101828;color:#fff;padding:14px 20px}
+header h1{margin:0;font-size:20px}header p{margin:4px 0 0;color:#c7cedb}
+main{max-width:1180px;margin:0 auto;padding:16px}
+section{background:#fff;border:1px solid var(--line);border-radius:8px;padding:14px;margin-bottom:14px}
+h2{margin:0 0 8px;font-size:16px}
+.scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse}
+th,td{text-align:left;padding:7px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:12px;color:var(--mute);text-transform:uppercase}
+button{font:inherit;padding:7px 12px;border-radius:6px;border:1px solid var(--blue);background:var(--blue);color:#fff;cursor:pointer}
+button.alt{background:#fff;color:var(--blue)}
+.bar{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+.tiles{display:flex;gap:10px;flex-wrap:wrap}
+.tile{border:1px solid var(--line);border-radius:8px;padding:8px 14px;background:#fff;min-width:130px;flex:1}
+.tile b{display:block;font-size:22px}.tile span{color:var(--mute);font-size:12px}
+.bad{color:var(--red)}.ok{color:var(--green)}.wait{color:var(--amber);font-weight:600}
+.run{border:1px solid var(--line);border-radius:8px;padding:10px;margin-bottom:10px}
+.run p{margin:4px 0}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;margin:4px 0;font-size:12px;background:var(--bg);padding:6px;border-radius:4px}
+#error{color:var(--red)}
+</style>
+</head>
+<body>
+<header>
+<h1>Title delivery agent</h1>
+<p>A delivery fails hours before a premiere. The agent finds why, proposes one fix, and asks a person before anything risky.</p>
+</header>
+<main>
+<div class="tiles" id="tiles"></div>
+<p id="error" role="alert"></p>
+<section>
+<h2>Launch board</h2>
+<div class="bar">
+<button id="stream">Replay delivery events</button>
+<button class="alt" id="dup">Send first event again</button>
+<button class="alt" id="reset">Reset</button>
+</div>
+<div class="scroll"><table><thead><tr><th>Title</th><th>Platform</th><th>Premieres in</th><th>Open problems</th></tr></thead><tbody id="titles"></tbody></table></div>
+</section>
+<section>
+<h2>Agent runs</h2>
+<div id="runs"></div>
+</section>
+<section>
+<h2>Evaluation before release</h2>
+<p>Eight labelled cases. A planner ships only if it picks the right fix and hits the right gate in every one.</p>
+<div class="bar">
+<button id="evalCareful">Evaluate current planner</button>
+<button class="alt" id="evalEager">Evaluate eager planner</button>
+</div>
+<p id="verdict"></p>
+<div class="scroll"><table id="evalTable"></table></div>
+</section>
+</main>
+<script>
+const $ = id => document.getElementById(id);
+const esc = v => String(v).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let data;
+async function call(url, body, method) {
+  const res = await fetch(url, {method: method || (body ? 'POST' : 'GET'),
+    headers: {'content-type': 'application/json'}, body: body ? JSON.stringify(body) : undefined});
+  const out = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error(typeof out.detail === 'string' ? out.detail : 'Request failed: ' + res.status);
+  return out;
+}
+const guard = fn => async (...a) => {
+  $('error').textContent = '';
+  try { await fn(...a); } catch (e) { $('error').textContent = e.message; }
+};
+async function refresh() {
+  data = await call('/api/board');
+  const m = data.metrics;
+  $('tiles').innerHTML = [['Events handled', m.events], ['Waiting for you', m.waiting], ['Fixed', m.fixed],
+    ['Escalated', m.escalated], ['Duplicates ignored', m.duplicates_ignored],
+    ['p95 step time', m.p95_step_ms === null ? '-' : m.p95_step_ms + ' ms']]
+    .map(([k, v]) => `<div class="tile"><b>${v}</b><span>${k}</span></div>`).join('');
+  $('titles').innerHTML = data.titles.map(t => `<tr><td>${esc(t.name)}</td><td>${esc(t.platform)}</td>
+    <td>${t.premiere_in_h} h</td><td class="${t.problems.length ? 'bad' : 'ok'}">${esc(t.problems.join(', ') || 'Ready')}</td></tr>`).join('');
+  const open = new Set([...document.querySelectorAll('details[open]')].map(d => d.dataset.id));
+  const runs = [...data.runs].sort((a, b) => (b.status === 'waiting for approval') - (a.status === 'waiting for approval'));
+  $('runs').innerHTML = runs.map(r => `<div class="run">
+    <p><b>${esc(r.title)}</b>: ${esc(r.event.detail)} (${esc(r.event.event_id)})</p>
+    <p>Proposed fix: <b>${esc(r.action)}</b>. ${esc(r.why)} ${esc(r.runbook)}</p>
+    <p>Policy: ${esc(r.policy)}</p>
+    <p class="${r.status === 'fixed' ? 'ok' : r.status === 'escalated' ? 'bad' : 'wait'}">Status: ${esc(r.status)}</p>
+    ${r.status === 'waiting for approval' ? `<div class="bar"><button data-run="${esc(r.event.event_id)}" data-answer="approve">Approve</button>
+      <button class="alt" data-run="${esc(r.event.event_id)}" data-answer="reject">Reject</button></div>` : ''}
+    <details data-id="${esc(r.event.event_id)}" ${open.has(r.event.event_id) ? 'open' : ''}><summary>Trace (${r.spans.length} steps)</summary>
+    ${r.spans.map(s => `<p><b>${esc(s.node)}</b> ${s.ms} ms</p><pre>${esc(JSON.stringify(s.output))}</pre>`).join('')}</details>
+  </div>`).join('') || '<p>No events yet. Press <b>Replay delivery events</b>.</p>';
+}
+$('runs').addEventListener('click', guard(async e => {
+  const b = e.target.closest('button[data-run]');
+  if (!b) return;
+  await call(`/api/runs/${encodeURIComponent(b.dataset.run)}/decision`, {answer: b.dataset.answer});
+  await refresh();
+}));
+$('stream').onclick = guard(async () => {
+  for (const ev of data.events) { await call('/api/events', ev); await refresh(); }
+});
+$('dup').onclick = guard(async () => { await call('/api/events', data.events[0]); await refresh(); });
+$('reset').onclick = guard(async () => {
+  await call('/api/reset', null, 'POST'); $('verdict').textContent = ''; $('evalTable').innerHTML = ''; await refresh();
+});
+const evaluate = planner => guard(async () => {
+  const r = await call('/api/evaluate/' + planner);
+  $('verdict').innerHTML = `<b class="${r.release === 'pass' ? 'ok' : 'bad'}">${r.passed} of ${r.total} passed. Release ${r.release}.</b>`;
+  $('evalTable').innerHTML = '<thead><tr><th>Case</th><th>Expected</th><th>Got</th><th>Result</th></tr></thead><tbody>' +
+    r.cases.map(c => `<tr><td>${esc(c.case)}</td><td>${esc(c.expected)}</td><td>${esc(c.got)}</td>
+      <td class="${c.passed ? 'ok' : 'bad'}">${c.passed ? 'pass' : 'fail'}</td></tr>`).join('') + '</tbody>';
+});
+$('evalCareful').onclick = evaluate('careful');
+$('evalEager').onclick = evaluate('eager');
+guard(refresh)();
+</script>
+</body>
+</html>
