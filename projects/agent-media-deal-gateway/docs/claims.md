@@ -9,7 +9,6 @@
 - "A client can catch up." | src/server.ts:25 | read; test "events can be resumed after a sequence number" passes
 - "Three demo keys with read or booking rights, and a request limit for each" | src/core.ts:11 | probe: 100 calls then 429
 - "Each key has 100 booking or lookup calls in hand, refilled at 50 a second." | src/core.ts:46 | probe stopped at 100 with 429
-- "Only the latest 500 are kept, and one burst passes that." | src/core.ts:78 | probe: 600 bookings left 500 events
 - "A bid within 10 percent below gets a counter at the floor." | src/core.ts:128 | live demo Bid 7% under returned counter at 26000000
 
 ## Not run

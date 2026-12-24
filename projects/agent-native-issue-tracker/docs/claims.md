@@ -7,7 +7,6 @@
 - "Rule versions are scored against a gate." | src/eval.ts:74 | npm run eval: v0 and v2 BLOCKED, v1 PASS
 - "Scores three rule versions on 30 labelled reports" | src/eval.ts:74 | npm run eval output x/30
 - "Only the production version passes." | src/eval.ts:74 | local run, Check gate on each row
-- "A tracker is dropped after 30 minutes idle." | src/server.ts:16 | read
 
 ## Not run
 

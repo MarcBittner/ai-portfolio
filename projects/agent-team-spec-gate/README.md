@@ -17,7 +17,7 @@ The storefront, tickets and agents are invented. The agents are scripted, with p
 
 ## Try it
 
-1. Choose "Subscription checkout endpoint" and press **Send it to the agent team**. In round 1 some claims turn out false. In round 2 they hold, and the run reports the work as merged.
+1. Choose "Subscription checkout endpoint" and press **Send it to the agent team**. In round 1 some claims turn out false. In round 2 they hold.
 2. Choose "Experiment assignment endpoint" and send it. One agent still fails after round 2, so its work is held back.
 3. Choose "Make checkout fast and user-friendly" and press **Check the ticket**. It is not executable, and the failed rules are listed.
 4. Press **Run the experiment** to see the two arms, the split check and a verdict.
