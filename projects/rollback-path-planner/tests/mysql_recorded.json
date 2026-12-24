@@ -1,0 +1,764 @@
+{
+ "server": "8.0.46-0ubuntu0.24.04.6",
+ "statements": [
+  {
+   "sql": "INSERT INTO feedback (staff_id, message) VALUES (1, 'thanks')",
+   "code": 1364,
+   "message": "Field 'channel' doesn't have a default value"
+  },
+  {
+   "sql": "INSERT INTO feedback (staff_id, message, channel) VALUES (1, 'thanks', 'app')",
+   "code": 0,
+   "message": ""
+  },
+  {
+   "sql": "INSERT INTO feedback (staff_id, message, channel) VALUES (1, NULL, 'app')",
+   "code": 1048,
+   "message": "Column 'message' cannot be null"
+  },
+  {
+   "sql": "INSERT INTO feedback (staff_id, message, channel, status) VALUES (1, 'x', 'app', 'held')",
+   "code": 1265,
+   "message": "Data truncated for column 'status' at row 1"
+  },
+  {
+   "sql": "INSERT INTO feedback (staff_id, message, channel, status) VALUES (1, 'x', 'app', 'SHARED ')",
+   "code": 0,
+   "message": ""
+  },
+  {
+   "sql": "INSERT INTO feedback (staff_id, message, channel) VALUES (1, 'x', 'a very long channel name')",
+   "code": 1406,
+   "message": "Data too long for column 'channel' at row 1"
+  },
+  {
+   "sql": "INSERT INTO feedback VALUES (1, 2, 'x')",
+   "code": 1136,
+   "message": "Column count doesn't match value count at row 1"
+  },
+  {
+   "sql": "INSERT INTO feedback (staff_id, message, channel) VALUES (1, 'x')",
+   "code": 1136,
+   "message": "Column count doesn't match value count at row 1"
+  },
+  {
+   "sql": "INSERT INTO feedback (staff_id, message, chanel) VALUES (1, 'x', 'app')",
+   "code": 1054,
+   "message": "Unknown column 'chanel' in 'field list'"
+  },
+  {
+   "sql": "INSERT INTO feedback (staff_id, staff_id, message, channel) VALUES (1, 1, 'x', 'app')",
+   "code": 1110,
+   "message": "Column 'staff_id' specified twice"
+  },
+  {
+   "sql": "INSERT INTO staff (name, unit_name) VALUES ('p', 'q')",
+   "code": 3105,
+   "message": "The value specified for generated column 'unit_name' in table 'staff' is not allowed."
+  },
+  {
+   "sql": "INSERT INTO staff (name, unit_name) VALUES ('p2', DEFAULT)",
+   "code": 0,
+   "message": ""
+  },
+  {
+   "sql": "INSERT INTO staff SET name = 'p3', channel = 'app'",
+   "code": 0,
+   "message": ""
+  },
+  {
+   "sql": "INSERT INTO feedback SET staff_id = 1, message = 'x'",
+   "code": 1364,
+   "message": "Field 'channel' doesn't have a default value"
+  },
+  {
+   "sql": "INSERT INTO feedback (staff_id, message) SELECT id, name FROM staff",
+   "code": 1364,
+   "message": "Field 'channel' doesn't have a default value"
+  },
+  {
+   "sql": "INSERT INTO feedback (staff_id, message, channel) SELECT id, title, 'app' FROM staff",
+   "code": 1054,
+   "message": "Unknown column 'title' in 'field list'"
+  },
+  {
+   "sql": "INSERT INTO staff (name, channel) VALUES ('p4', 'app') AS n ON DUPLICATE KEY UPDATE channel = n.channel",
+   "code": 0,
+   "message": ""
+  },
+  {
+   "sql": "INSERT INTO staff (name) VALUES ('p5') ON DUPLICATE KEY UPDATE channel = VALUES(channel)",
+   "code": 0,
+   "message": ""
+  },
+  {
+   "sql": "INSERT INTO staff (name) VALUES ('p6') ON DUPLICATE KEY UPDATE chan = 'x'",
+   "code": 1054,
+   "message": "Unknown column 'chan' in 'field list'"
+  },
+  {
+   "sql": "REPLACE INTO feedback (id, staff_id) VALUES (1, 2)",
+   "code": 1364,
+   "message": "Field 'message' doesn't have a default value"
+  },
+  {
+   "sql": "SELECT id FROM nowhere",
+   "code": 1146,
+   "message": "Table 'nowhere' doesn't exist"
+  },
+  {
+   "sql": "SELECT s.name, s.unit_name, COUNT(*) AS n FROM staff s LEFT JOIN feedback f ON f.staff_id = s.id GROUP BY s.id ORDER BY n DESC LIMIT 5",
+   "code": 0,
+   "message": ""
+  },
+  {
+   "sql": "SELECT s.name, s.unit FROM staff s",
+   "code": 1054,
+   "message": "Unknown column 's.unit' in 'field list'"
+  },
+  {
+   "sql": "SELECT staff.name FROM staff s",
+   "code": 1054,
+   "message": "Unknown column 'staff.name' in 'field list'"
+  },
+  {
+   "sql": "SELECT name, channel FROM staff JOIN feedback ON feedback.staff_id = staff.id",
+   "code": 1052,
+   "message": "Column 'channel' in field list is ambiguous"
+  },
+  {
+   "sql": "SELECT name FROM staff JOIN feedback ON feedback.staff_id = staff.id WHERE channel = 'app'",
+   "code": 1052,
+   "message": "Column 'channel' in where clause is ambiguous"
+  },
+  {
+   "sql": "SELECT staff.channel FROM staff JOIN feedback ON feedback.staff_id = staff.id ORDER BY channel",
+   "code": 0,
+   "message": ""
+  },
+  {
+   "sql": "SELECT id FROM staff JOIN feedback USING (id)",
+   "code": 0,
+   "message": ""
+  },
+  {
+   "sql": "SELECT unit_label AS u FROM staff WHERE u = 'x'",
+   "code": 1054,
+   "message": "Unknown column 'u' in 'where clause'"
+  },
+  {
+   "sql": "SELECT unit_label u, COUNT(*) c FROM staff GROUP BY u HAVING c > 0 ORDER BY u",
+   "code": 0,
+   "message": ""
+  },
+  {
+   "sql": "SELECT name FROM staff ORDER BY rank_no",
+   "code": 1054,
+   "message": "Unknown column 'rank_no' in 'order clause'"
+  },
+  {
+   "sql": "SELECT COUNT(*) FROM feedback WHERE created_at > DATE_SUB(NOW(), INTERVAL 7 DAY)",
+   "code": 0,
+   "message": ""
+  },
+  {
+   "sql": "SELECT CAST(id AS CHAR), EXTRACT(DAY FROM created_at), TIMESTAMPDIFF(HOUR, created_at, NOW()) FROM feedback",
+   "code": 0,
+   "message": ""
+  },
+  {
+   "sql": "SELECT EXTRACT(DAY FROM sent_at) FROM feedback",
+   "code": 1054,
+   "message": "Unknown column 'sent_at' in 'field list'"
+  },
+  {
+   "sql": "SELECT GROUP_CONCAT(name ORDER BY name SEPARATOR ', ') FROM staff",
+   "code": 0,
+   "message": ""
+  },
+  {
+   "sql": "SELECT name FROM staff s WHERE EXISTS (SELECT 1 FROM feedback f WHERE f.staff_id = s.id AND f.status = 'new')",
+   "code": 0,
+   "message": ""
+  },
+  {
+   "sql": "SELECT name FROM staff s WHERE EXISTS (SELECT 1 FROM feedback f WHERE f.staff_id = s.uid)",
+   "code": 1054,
+   "message": "Unknown column 's.uid' in 'where clause'"
+  },
+  {
+   "sql": "SELECT t.n FROM (SELECT staff_id, COUNT(*) AS n FROM feedback GROUP BY staff_id) t WHERE t.staff_id = 1",
+   "code": 0,
+   "message": ""
+  },
+  {
+   "sql": "SELECT t.total FROM (SELECT staff_id, COUNT(*) AS n FROM feedback GROUP BY staff_id) t",
+   "code": 1054,
+   "message": "Unknown column 't.total' in 'field list'"
+  },
+  {
+   "sql": "SELECT id FROM staff UNION ALL SELECT id FROM feedback",
+   "code": 0,
+   "message": ""
+  },
+  {
+   "sql": "SELECT id FROM staff UNION ALL SELECT uid FROM feedback",
+   "code": 1054,
+   "message": "Unknown column 'uid' in 'field list'"
+  },
+  {
+   "sql": "SELECT CASE WHEN status = 'new' THEN 1 ELSE 0 END AS is_new FROM feedback FOR UPDATE",
+   "code": 0,
+   "message": ""
+  },
+  {
+   "sql": "SELECT name, ROW_NUMBER() OVER (PARTITION BY channel ORDER BY id) AS rn FROM staff",
+   "code": 0,
+   "message": ""
+  },
+  {
+   "sql": "SELECT name, ROW_NUMBER() OVER (PARTITION BY area ORDER BY id) AS rn FROM staff",
+   "code": 1054,
+   "message": "Unknown column 'area' in 'window partition by'"
+  },
+  {
+   "sql": "UPDATE staff SET name = NULL WHERE channel = 'app'",
+   "code": 1048,
+   "message": "Column 'name' cannot be null"
+  },
+  {
+   "sql": "UPDATE feedback SET status = 'held'",
+   "code": 1265,
+   "message": "Data truncated for column 'status' at row 1"
+  },
+  {
+   "sql": "UPDATE staff SET unit_name = 'x'",
+   "code": 3105,
+   "message": "The value specified for generated column 'unit_name' in table 'staff' is not allowed."
+  },
+  {
+   "sql": "UPDATE staff SET unit = 'x'",
+   "code": 1054,
+   "message": "Unknown column 'unit' in 'field list'"
+  },
+  {
+   "sql": "UPDATE staff s JOIN feedback f ON f.staff_id = s.id SET f.status = 'shared' WHERE s.id = 1",
+   "code": 0,
+   "message": ""
+  },
+  {
+   "sql": "UPDATE staff s JOIN feedback f ON f.staff_id = s.id SET channel = 'x'",
+   "code": 1052,
+   "message": "Column 'channel' in field list is ambiguous"
+  },
+  {
+   "sql": "DELETE FROM feedback WHERE id = 99999 LIMIT 1",
+   "code": 0,
+   "message": ""
+  },
+  {
+   "sql": "DELETE FROM feedback WHERE unit_id = 1",
+   "code": 1054,
+   "message": "Unknown column 'unit_id' in 'where clause'"
+  },
+  {
+   "sql": "DELETE f FROM feedback f JOIN staff s ON s.id = f.staff_id WHERE s.id = 99999",
+   "code": 0,
+   "message": ""
+  },
+  {
+   "sql": "INSERT INTO feedback (staff_id, message) VALUES (1, 'thanks')",
+   "code": 0,
+   "message": ""
+  },
+  {
+   "sql": "INSERT INTO feedback (staff_id, message, channel) VALUES (1, NULL, 'app')",
+   "code": 1048,
+   "message": "Column 'message' cannot be null"
+  },
+  {
+   "sql": "UPDATE feedback SET status = 'held'",
+   "code": 0,
+   "message": ""
+  },
+  {
+   "sql": "SELECT nope FROM feedback",
+   "code": 1054,
+   "message": "Unknown column 'nope' in 'field list'"
+  }
+ ],
+ "changes": [
+  {
+   "sql": "ALTER TABLE feedback ALTER COLUMN channel SET DEFAULT 'unknown'",
+   "result": "INSTANT",
+   "message": ""
+  },
+  {
+   "sql": "ALTER TABLE feedback ADD COLUMN unit VARCHAR(80) GENERATED ALWAYS AS (note) VIRTUAL",
+   "result": "INSTANT",
+   "message": ""
+  },
+  {
+   "sql": "ALTER TABLE feedback ADD COLUMN unit VARCHAR(80) GENERATED ALWAYS AS (note) STORED",
+   "result": "COPY",
+   "message": ""
+  },
+  {
+   "sql": "ALTER TABLE feedback ADD COLUMN extra INT NOT NULL AFTER staff_id",
+   "result": "INSTANT",
+   "message": ""
+  },
+  {
+   "sql": "ALTER TABLE feedback DROP COLUMN note",
+   "result": "INSTANT",
+   "message": ""
+  },
+  {
+   "sql": "ALTER TABLE feedback DROP COLUMN staff_id",
+   "result": "INPLACE",
+   "message": ""
+  },
+  {
+   "sql": "ALTER TABLE feedback RENAME COLUMN note TO remark",
+   "result": "INSTANT",
+   "message": ""
+  },
+  {
+   "sql": "ALTER TABLE feedback RENAME COLUMN note TO remark, ADD COLUMN extra INT NULL",
+   "result": "INSTANT",
+   "message": ""
+  },
+  {
+   "sql": "ALTER TABLE feedback MODIFY COLUMN status ENUM('new','shared','held') NOT NULL DEFAULT 'new'",
+   "result": "INSTANT",
+   "message": ""
+  },
+  {
+   "sql": "ALTER TABLE feedback MODIFY COLUMN status ENUM('held','new','shared') NOT NULL DEFAULT 'new'",
+   "result": "COPY",
+   "message": ""
+  },
+  {
+   "sql": "ALTER TABLE feedback MODIFY COLUMN status ENUM('new') NOT NULL DEFAULT 'new'",
+   "result": "COPY",
+   "message": ""
+  },
+  {
+   "sql": "ALTER TABLE feedback MODIFY COLUMN channel VARCHAR(20) NULL",
+   "result": "INPLACE",
+   "message": ""
+  },
+  {
+   "sql": "ALTER TABLE feedback MODIFY COLUMN note VARCHAR(60) NULL",
+   "result": "INPLACE",
+   "message": ""
+  },
+  {
+   "sql": "ALTER TABLE feedback MODIFY COLUMN note VARCHAR(200) NULL",
+   "result": "COPY",
+   "message": ""
+  },
+  {
+   "sql": "ALTER TABLE feedback MODIFY COLUMN staff_id INT UNSIGNED NOT NULL",
+   "result": "COPY",
+   "message": ""
+  },
+  {
+   "sql": "ALTER TABLE feedback CHANGE COLUMN note remark VARCHAR(20) NULL",
+   "result": "INSTANT",
+   "message": ""
+  },
+  {
+   "sql": "ALTER TABLE feedback ADD INDEX idx_kind (kind)",
+   "result": "INPLACE",
+   "message": ""
+  },
+  {
+   "sql": "ALTER TABLE staff DROP INDEX uq_name",
+   "result": "INPLACE",
+   "message": ""
+  },
+  {
+   "sql": "ALTER TABLE feedback ADD CONSTRAINT fk_s FOREIGN KEY (staff_id) REFERENCES staff (id)",
+   "result": "COPY",
+   "message": ""
+  },
+  {
+   "sql": "ALTER TABLE staff DROP COLUMN unit_label",
+   "result": 3108,
+   "message": "Column 'unit_label' has a generated column dependency."
+  },
+  {
+   "sql": "ALTER TABLE staff RENAME COLUMN unit_label TO unit",
+   "result": 3108,
+   "message": "Column 'unit_label' has a generated column dependency."
+  },
+  {
+   "sql": "ALTER TABLE staff ADD COLUMN name INT",
+   "result": 1060,
+   "message": "Duplicate column name 'name'"
+  },
+  {
+   "sql": "ALTER TABLE staff RENAME COLUMN channel TO name",
+   "result": 1060,
+   "message": "Duplicate column name 'name'"
+  },
+  {
+   "sql": "ALTER TABLE staff DROP COLUMN nope",
+   "result": 1091,
+   "message": "Can't DROP 'nope'; check that column/key exists"
+  },
+  {
+   "sql": "ALTER TABLE staff DROP INDEX nope",
+   "result": 1091,
+   "message": "Can't DROP 'nope'; check that column/key exists"
+  },
+  {
+   "sql": "ALTER TABLE staff MODIFY COLUMN nope INT",
+   "result": 1054,
+   "message": "Unknown column 'nope' in 'staff'"
+  },
+  {
+   "sql": "ALTER TABLE staff RENAME COLUMN nope TO n2",
+   "result": 1054,
+   "message": "Unknown column 'nope' in 'staff'"
+  },
+  {
+   "sql": "ALTER TABLE staff ALTER COLUMN nope SET DEFAULT 'x'",
+   "result": 1054,
+   "message": "Unknown column 'nope' in 'staff'"
+  },
+  {
+   "sql": "ALTER TABLE staff ADD COLUMN g INT GENERATED ALWAYS AS (nope) VIRTUAL",
+   "result": 1054,
+   "message": "Unknown column 'nope' in 'generated column function'"
+  },
+  {
+   "sql": "ALTER TABLE staff ADD INDEX idx_x (nope)",
+   "result": 1072,
+   "message": "Key column 'nope' doesn't exist in table"
+  },
+  {
+   "sql": "ALTER TABLE feedback ALTER COLUMN message SET DEFAULT 'x'",
+   "result": 1101,
+   "message": "BLOB, TEXT, GEOMETRY or JSON column 'message' can't have a default value"
+  },
+  {
+   "sql": "ALTER TABLE feedback ALTER COLUMN channel SET DEFAULT 'a very long channel name'",
+   "result": 1067,
+   "message": "Invalid default value for 'channel'"
+  },
+  {
+   "sql": "ALTER TABLE feedback ALTER COLUMN status SET DEFAULT 'held'",
+   "result": 1067,
+   "message": "Invalid default value for 'status'"
+  },
+  {
+   "sql": "ALTER TABLE nowhere ADD COLUMN a INT",
+   "result": 1146,
+   "message": "Table 'nowhere' doesn't exist"
+  }
+ ],
+ "release": {
+  "before": {
+   "previous": [
+    [
+     0,
+     ""
+    ],
+    [
+     0,
+     ""
+    ],
+    [
+     0,
+     ""
+    ],
+    [
+     0,
+     ""
+    ],
+    [
+     0,
+     ""
+    ],
+    [
+     0,
+     ""
+    ],
+    [
+     0,
+     ""
+    ]
+   ],
+   "current": [
+    [
+     1054,
+     "Unknown column 'channel' in 'field list'"
+    ],
+    [
+     1054,
+     "Unknown column 'channel' in 'field list'"
+    ],
+    [
+     1265,
+     "Data truncated for column 'status' at row 1"
+    ],
+    [
+     1054,
+     "Unknown column 'f.channel' in 'field list'"
+    ],
+    [
+     1054,
+     "Unknown column 'unit_label' in 'field list'"
+    ],
+    [
+     1054,
+     "Unknown column 'unit_label' in 'field list'"
+    ],
+    [
+     0,
+     ""
+    ],
+    [
+     1146,
+     "Table 'feedback_media' doesn't exist"
+    ],
+    [
+     0,
+     ""
+    ],
+    [
+     0,
+     ""
+    ]
+   ]
+  },
+  "migrated": {
+   "previous": [
+    [
+     1364,
+     "Field 'channel' doesn't have a default value"
+    ],
+    [
+     0,
+     ""
+    ],
+    [
+     1054,
+     "Unknown column 'unit_name' in 'field list'"
+    ],
+    [
+     0,
+     ""
+    ],
+    [
+     1054,
+     "Unknown column 's.unit_name' in 'field list'"
+    ],
+    [
+     0,
+     ""
+    ],
+    [
+     0,
+     ""
+    ]
+   ],
+   "current": [
+    [
+     0,
+     ""
+    ],
+    [
+     0,
+     ""
+    ],
+    [
+     0,
+     ""
+    ],
+    [
+     0,
+     ""
+    ],
+    [
+     0,
+     ""
+    ],
+    [
+     0,
+     ""
+    ],
+    [
+     0,
+     ""
+    ],
+    [
+     0,
+     ""
+    ],
+    [
+     0,
+     ""
+    ],
+    [
+     0,
+     ""
+    ]
+   ]
+  },
+  "repaired": {
+   "previous": [
+    [
+     0,
+     ""
+    ],
+    [
+     0,
+     ""
+    ],
+    [
+     0,
+     ""
+    ],
+    [
+     0,
+     ""
+    ],
+    [
+     0,
+     ""
+    ],
+    [
+     0,
+     ""
+    ],
+    [
+     0,
+     ""
+    ]
+   ],
+   "current": [
+    [
+     0,
+     ""
+    ],
+    [
+     0,
+     ""
+    ],
+    [
+     0,
+     ""
+    ],
+    [
+     0,
+     ""
+    ],
+    [
+     0,
+     ""
+    ],
+    [
+     0,
+     ""
+    ],
+    [
+     0,
+     ""
+    ],
+    [
+     0,
+     ""
+    ],
+    [
+     0,
+     ""
+    ],
+    [
+     0,
+     ""
+    ]
+   ]
+  },
+  "down": {
+   "previous": [
+    [
+     0,
+     ""
+    ],
+    [
+     0,
+     ""
+    ],
+    [
+     0,
+     ""
+    ],
+    [
+     0,
+     ""
+    ],
+    [
+     0,
+     ""
+    ],
+    [
+     0,
+     ""
+    ],
+    [
+     0,
+     ""
+    ]
+   ],
+   "current": [
+    [
+     1054,
+     "Unknown column 'channel' in 'field list'"
+    ],
+    [
+     1054,
+     "Unknown column 'channel' in 'field list'"
+    ],
+    [
+     1265,
+     "Data truncated for column 'status' at row 1"
+    ],
+    [
+     1054,
+     "Unknown column 'f.channel' in 'field list'"
+    ],
+    [
+     1054,
+     "Unknown column 'unit_label' in 'field list'"
+    ],
+    [
+     1054,
+     "Unknown column 'unit_label' in 'field list'"
+    ],
+    [
+     0,
+     ""
+    ],
+    [
+     1146,
+     "Table 'feedback_media' doesn't exist"
+    ],
+    [
+     0,
+     ""
+    ],
+    [
+     0,
+     ""
+    ]
+   ]
+  },
+  "down with an in_review row": [
+   1265,
+   "Data truncated for column 'status' at row 2"
+  ]
+ }
+}

@@ -1,0 +1,7 @@
+app_version,route,calls_24h
+5.3.0,POST /v2/feedback/batch,20400
+5.3.0,GET /v2/feedback,31200
+5.3.0,GET /v2/staff/{staffId},18800
+5.2.4,POST /v2/feedback,24600
+5.2.4,GET /v2/feedback,68000
+5.2.4,GET /v2/staff/{staffId},41000

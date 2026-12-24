@@ -1,0 +1,6 @@
+{
+  "flags": [
+    {"key": "offline_batch", "on": true, "read_by": ["api", "mobile"]},
+    {"key": "manager_review", "on": true, "read_by": ["api"]}
+  ]
+}
