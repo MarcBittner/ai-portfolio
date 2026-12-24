@@ -1,48 +1,89 @@
-# ai-release-engineer-agent
+# AI release engineer agent
 
-A release-engineering agent for reproducible builds. It reads a service's dependency manifest, its software bill of materials (SBOM), its recorded lockfile and an advisory feed, then says which packages are vulnerable, floating, unsigned or recorded inconsistently, and proposes the smallest set of pin and upgrade changes that clears them. Each change shows its lockfile diff, the provenance of the new version and how many packages would rebuild. Nothing is applied until someone approves it.
+[![Live demo](https://img.shields.io/badge/live-demo-2ea44f)](https://ai-release-engineer-agent.demo.tanglement.ai)
+[![projects CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![License: Proprietary](https://img.shields.io/badge/license-proprietary-red.svg)](https://github.com/MarcBittner/ai-portfolio/blob/main/LICENSE)
+[![Python](https://img.shields.io/badge/Python-3776AB?logo=python&logoColor=white)](https://www.python.org/)
+[![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
 
-**Live:** https://ai-release-engineer-agent.demo.tanglement.ai (a synthetic service with 14 packages, nothing real)
+A team that ships software depends on many outside packages, and some are flawed, unpinned or of
+unknown origin. This app finds them in one sample service, proposes fixes, and waits
+for a person to approve before applying one.
 
-## Try it in three minutes
+**Live demo: [ai-release-engineer-agent.demo.tanglement.ai](https://ai-release-engineer-agent.demo.tanglement.ai)**
 
-1. Open the page. The environment is preloaded: 14 packages across Cargo, Nix, PyPI, npm and Terraform. The top row counts five problems, the worst a CVSS 9.1 flaw in a direct dependency. The **Inputs** tab shows the manifest, SBOM and lockfile the agent reads.
-2. Press **Analyze**. Five findings appear with the numbers behind them, and five changes are proposed: upgrade a vulnerable direct dependency, upgrade a vulnerable transitive one (6 packages rebuild), pin a floating spec, re-record a lockfile hash that disagrees with the SBOM, and re-fetch an unsigned package from the signed cache.
-3. Read a change: the lockfile diff, the lockfile check (version in the registry, signed attestation, reproducible hash) and the blast radius.
-4. Press **Apply** on a change straight away. It is refused: nothing is applied without approval. Press **Approve**, then **Apply**. The audit log records both, and the finding disappears.
-5. Press **Try upgrade-everything**. It moves every package to its newest version. The gate blocks it: too many packages, major version bumps, and one newest version has no signed attestation. Approve is refused.
-6. Open **Release note** and draft it. The table and numbers come from code. A model writes the rationale and risks, and the page says which model answered. A plain template is shown instead if the model's text cites a number, advisory or package the code did not compute.
-7. Open **Eval** to see the agent scored against a hand-labelled answer key, with a floor on every row.
+All packages, advisories and hashes are invented. Applying a change is simulated.
 
-## Why it is built this way
+![Summary counts and the package table](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/ai-release-engineer-agent/docs/main.webp)
 
-- Code decides, the model narrates. Findings, rebuild counts, hashes and the gate are arithmetic and set logic, tested to the digit. The model only drafts prose, and its text is checked before it is shown.
-- A change is a proposal. It has a lockfile diff, a provenance check, a blast-radius check, an approval step and an audit entry. The apply step is a simulation.
-- Rebuild cost follows how Nix-style builds work: changing a package rebuilds everything that depends on it, directly or not. A pin that changes no content rebuilds nothing.
-- The answer key is written by hand from the seeded problems, and it also lists packages that must not be flagged: one already patched, one exactly at the fixed version, one with an advisory for a later release line. Three mutated environments are scored too, so the detectors are tested on more than the one sample.
-- The command line is first-class: `python -m releng` prints the same findings and plan for any folder of these documents, and exits 1 when there are findings.
+## Try it
+
+1. Press **Analyze** on a fresh page. Five findings appear, each with its evidence, then five proposed changes with a lockfile diff, a lockfile check and the number of packages that would rebuild.
+2. On the first change press **Apply (simulated)**. It is refused because nothing approved it. Press **Approve**, then **Apply (simulated)** again. The **Audit log** tab records the approval and the apply.
+3. Press **Try upgrade-everything (all 14 packages to the newest version)**. It proposes moving the 5 packages that have a newer version. The gate blocks it, and pressing its **Approve** button is refused.
+4. Open **Release note** and press **Draft the release note**. With the draft, the page says where the prose came from.
+5. Open **Eval** to see the planner scored against a hand-labelled answer key.
+
+## Screens
+
+| Screen | What it does |
+|---|---|
+| Packages | The locked packages with spec, hashes, source and signed flag |
+| Findings and changes | Findings, proposed changes, the gate result, Approve and Apply |
+| Inputs | The manifest, SBOM and lockfile, three of the files the planner reads |
+| Release note | A table of changes from code, with rationale and risks as prose |
+| Eval | Scores against the answer key, and pass or fail checks |
+| Audit log | The analyze, propose, approve and apply actions of your session |
+
+## How the AI is kept honest
+
+- **Code decides what is wrong and what to change.** Five kinds of finding and the rebuild counts come from rules over the input files. The model only writes the prose of the release note. The limit: the rules read five prepared JSON files, not a real build.
+- **Approval comes before apply.** Apply is refused for a change that is not approved, and Approve is refused for a change the gate blocks. The gate limits packages per change, the share of the closure disturbed and major version bumps.
+- **Model text passes a simple filter.** A draft the filter rejects is replaced by a template. The limit: it is a few text rules that miss many cases and do not judge meaning, so a wrong sentence can get through.
+- **The answer key lists traps.** It names packages that must not be flagged, and the detectors are also scored on changed copies of the sample. The limit: the same author wrote the data and the key.
+
+![A release note with the change table and the prose source](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/ai-release-engineer-agent/docs/after.webp)
+
+## Architecture
+
+```mermaid
+flowchart LR
+  B[Browser page] --> A[FastAPI app]
+  F[(Manifest, SBOM, lockfile, catalog, advisories)] --> D[Detectors]
+  A --> D --> P[Planner and gate]
+  P --> S[Approval, simulated apply, audit log]
+  A -.optional prose.-> G[Model gateway] --> C[Text filter]
+```
+
+## Stack
+
+| Layer | Choice |
+|---|---|
+| App | Python, FastAPI, Uvicorn, one static HTML page |
+| Data | JSON files; session state in memory |
+| Model | Optional chat completions gateway set by `LLM_GATEWAY_URL` |
+| Tests | pytest and an offline eval |
 
 ## Run it
 
-```
+Needs Python 3.11 or newer. From the project folder:
+
+```bash
 pip install -e ".[dev]"
 pytest -q
-python -m releng                       # findings and plan for the bundled sample
-python -m releng.evalrun               # offline eval, exits 1 below the floors
+python -m releng
+python -m releng.evalrun
 uvicorn releng.api:app --port 8080
 ```
 
-Set `LLM_GATEWAY_URL` to use a model. Without it the release note uses its deterministic template.
+`python -m releng` prints the findings and plan and exits with a failing status when there are findings, so run the lines one at a time.
 
 ## Technical details
 
-- Python 3.11, FastAPI, a single static page. State is per browser session, in memory, and capped at 200 sessions.
-- Inputs are five JSON files in `src/releng/env/`: `manifest.json` (direct dependencies and their specs), `sbom.json` (a CycloneDX-style list with purls, SHA-256 hashes and the dependency graph), `lock.json` (the recorded lockfile: version, hash, source, whether the source is attested), `catalog.json` (versions the registry offers, with source and attestation) and `advisories.json` (synthetic ids, introduced and fixed versions, CVSS).
-- Spec forms understood: `=`, `>=`, `^`, `~` and `*`. Anything but `=` is reported as floating, with the version a fresh resolve would pick.
-- Detectors (`detect.py`): vulnerable direct dependency, vulnerable transitive dependency, floating spec, lockfile and SBOM hash disagreement, unsigned source. An advisory applies when `introduced <= version < fixed`.
-- Fix choice (`planner.py`): the lowest attested version at or above the fixed version; the same package's findings share one change. A hash disagreement is repaired to the reproducible hash, which in this sample is SHA-256 of `name@version`, standing in for a rebuild from source.
-- Gate: at most 3 packages changed, at most 60% of the closure disturbed (changed plus rebuilt dependents), no major version bump. The lockfile check separately requires the target version to be in the catalog, attested, and its lock and SBOM hashes to equal the reproducible hash.
-- Grounding check (`note.py`): every number in the model's text must appear in the facts given to it, any hyphenated name that starts like a package must be a real package, and "no risk" claims are rejected.
-- LLM: the shared gateway's `/v1/chat/completions`, with the visitor's address passed through. Tiers other than a hosted free model are labelled in the page. The gateway's offline tier is treated as no answer.
-- Container: non-root, listens on `$PORT`, `GET /health`, 256 MB.
-- The package names, advisories and hashes are synthetic. Real use means replacing the five files with a lockfile export, an SBOM from your build and an advisory feed.
+- **Advisories:** each one names an introduced and a fixed version.
+- **Fix choice:** for a flaw, the lowest signed version at or above the fix, and no change when there is none. Findings on one package share one change.
+- **Lockfile check:** when a change is proposed, the target version must be in the catalog, marked signed, with hashes that agree. It is not repeated at apply time. The hash is SHA-256 of the name and version, a stand-in for a rebuild from source.
+- **Signed flag:** a field in the data. No signature is verified.
+- **Privacy:** state is kept in memory per session id sent by the page, with a cap on sessions. The visitor address is passed to the gateway as a visitor id.
+- **Command line:** `python -m releng --dir` reads another folder with the same five files.
+- **Not included:** real registries, real builds, real advisory feeds and sign-in.
