@@ -1,37 +1,95 @@
-# club-platform-change-review
+# Cost and database review for one platform change
 
-A review desk for one change to a multi-tenant tee-sheet and membership platform written in PHP on Symfony components, with MySQL and AWS underneath. Pick a planned change, see what it does to the monthly AWS bill and to the database, and get an architecture decision record (ADR) the engineering team can act on.
+[![Live demo: none](https://img.shields.io/badge/live_demo-none-lightgrey)](https://github.com/MarcBittner/ai-portfolio/tree/main/projects/club-platform-change-review#run-it)
+[![projects CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![License: Proprietary](https://img.shields.io/badge/license-proprietary-red.svg)](https://github.com/MarcBittner/ai-portfolio/blob/main/LICENSE)
+[![PHP](https://img.shields.io/badge/PHP-777BB4?logo=php&logoColor=white)](https://www.php.net/)
+[![Symfony](https://img.shields.io/badge/Symfony-000000?logo=symfony&logoColor=white)](https://symfony.com/)
 
-All numbers come from a fixed sample scenario; nothing here is a quote.
+A golf club booking platform plans a change, such as opening all tee times at 7:00 am. Someone
+has to say what it does to the monthly cloud bill and whether the database will cope. This page
+estimates the bill, reviews the SQL behind the change, and writes the decision down.
 
-## Try this (about three minutes)
+**Live demo: [none, run it on your own machine](https://github.com/MarcBittner/ai-portfolio/tree/main/projects/club-platform-change-review#run-it)**
 
-1. **Pick the change.** "Tee-time release at 7:00 am" is selected: five times the peak traffic in the first 90 seconds. Press "Estimate cost". The table shows each AWS line today and with the change, and the monthly delta.
-2. **Add the levers.** Tick "Redis read-through cache" and "1-year compute savings plan", estimate again. The database drops two instance sizes and the delta falls; the page also shows the delta without the levers.
-3. **Review the SQL.** The default query is the open-slots lookup on the 18-million-row tee-time table. Press "Review query": it names the missing composite index, in the right column order, with an online `ALTER TABLE`.
-4. **Other queries.** Pick the member bookings query (a function on the date column), the front-desk name search (leading wildcard and a deep `OFFSET`) and the notification worker query.
-5. **Write the ADR.** Press the button: context, decision, database consequences and the cost, as markdown.
+The platform, its traffic and its tables are invented. Prices are approximate list prices, not a quote.
+
+![Change review page with the monthly cost before and after](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/club-platform-change-review/docs/main.webp)
+
+## Try it
+
+Start it as shown under [Run it](#run-it) and open http://localhost:8080.
+
+1. The change "Tee-time release at 7:00 am" is already selected. Press **Estimate cost**. The table compares today with the change, and ends with a delta of +$2,788.22 per month.
+2. Tick **add a Redis read-through cache** and **1-year compute savings plan**, then press **Estimate cost** again. The delta falls to +$497.12, because the database needs a class two sizes smaller.
+3. Under **2. Review the SQL the change leans on**, press **Review query**. The verdict is **change before launch**. It names the missing index and prints an `ALTER TABLE` line for it.
+4. Pick **Front-desk member search by name** and press **Review query**. It flags a leading wildcard and a deep `OFFSET`.
+5. Press **Write the ADR for this change**. The record holds the context, decision, database findings and cost.
+
+## What it does
+
+| Part | What it does |
+|---|---|
+| Pick the change | Three planned changes, with a cache and a savings plan as options |
+| Monthly total | Today and after the change, line by line |
+| Review query | Findings by severity, a verdict and an index suggestion |
+| Architecture decision record | A markdown text to hand to the engineering team |
 
 ## Why it is built this way
 
-- An architect's cost estimate has to be explainable line by line, so the estimator is plain code over a price table, not a model.
-- Database load drives the instance size: peak requests times queries per request, minus what a cache absorbs, picks the smallest MySQL class that fits.
-- Index advice follows one rule a reviewer can check: equality columns first, then one range column, then the sort column.
-- The query review reads SQL text against a fixed sample schema. It does not run `EXPLAIN` on a live MySQL, and the page says so.
+- **The bill is arithmetic you can check.** Each line is a quantity times a price from one table in `Pricing.php`. No language model is involved. The prices are typed in and approximate, so they go stale when the cloud provider changes them.
+- **The database size follows the load.** Peak requests times queries per request, less what the cache takes, picks the smallest class that fits. The cache is assumed to take 80%. Above the largest class in the table, the page still picks that class and gives no warning.
+- **Index advice follows one order.** Columns compared with `=` come first, then one range column, then the sort column. This holds for one table with conditions joined by AND. It reads a `BETWEEN` range but misses most ranges written with > or <. Queries with OR or a JOIN are not understood and can come back as **acceptable**.
+- **The decision record names what blocks the change.** It counts the queries that must change before launch and prints the suggested index for each. It reviews the four sample queries, not the text you typed.
 
-## Run it locally
+![Query review with the missing index and the suggested statement](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/club-platform-change-review/docs/after.webp)
 
-```bash
-cd projects/club-platform-change-review
-composer install
-php -S 127.0.0.1:8080 -t public public/index.php
-vendor/bin/phpunit
+## Architecture
+
+```mermaid
+flowchart LR
+  P[Page] -->|/api/estimate| C[CostEstimator]
+  P -->|/api/query-review| Q[QueryReviewer]
+  P -->|/api/adr| W[AdrWriter]
+  S[Scenarios] --> C
+  T[Pricing] --> C
+  D[Schema: tables and sample queries] --> Q
+  C --> W
+  Q --> W
+```
+
+`App.php` maps the routes to these classes. Each request is worked out from scratch, and nothing is stored.
+
+## Stack
+
+| Layer | Choice |
+|---|---|
+| Server | PHP with the Symfony HttpFoundation and Routing components |
+| Screen | One page, served from `Page.php` |
+| Database | None. The review reads SQL text against a fixed table list |
+| Tests | PHPUnit |
+
+## Run it
+
+Needs Docker. Run from this folder.
+
+```sh
+docker build -t club-review .
+docker run -p 8080:8080 club-review
+```
+
+The tests:
+
+```sh
+docker run --rm -v "$PWD:/app" composer:2 install --ignore-platform-reqs
+docker run --rm -v "$PWD:/app" -w /app php:8.3-cli vendor/bin/phpunit
 ```
 
 ## Technical details
 
-- **Stack:** PHP 8.3, Symfony HttpFoundation and Routing components, PHPUnit 11. No database, no framework bundle; state is the request.
-- **Routes:** `GET /`, `GET /health`, `GET /api/scenarios`, `GET /api/estimate?scenario=&cache=&savings_plan=`, `POST /api/query-review` (`{"sql": "..."}`), `GET /api/adr?scenario=&cache=&savings_plan=`.
-- **Cost model** (`CostEstimator`, `Pricing`): ECS Fargate tasks at 40 requests per second each plus one spare, application load balancer, RDS MySQL Multi-AZ by sustained queries per second, gp3 storage, optional two-node Redis, NAT gateway, internet transfer. A savings plan discounts tasks and database by 30%.
-- **Query review** (`QueryReviewer`): flags functions on columns, leading wildcards, deep offsets, `SELECT *`, missing `LIMIT`, and suggests a composite index.
-- **Container:** multi-stage Dockerfile (composer, then `php:8.3-cli-alpine`), non-root, `$PORT`, 192 MB.
+- **Privacy:** no accounts, no stored input, and no calls to outside services.
+- **Limits:** SQL of up to 2000 characters, `SELECT` only, on four known tables. Other statements and unknown tables get an error message. Nothing is run on a real MySQL.
+- **Cost model:** one application task per 40 requests per second plus a spare. A savings plan takes 30% off tasks and database. The second region is priced as a full copy of the first.
+- **Data:** three changes in `Scenarios.php`, tables and sample queries in `Schema.php`.
+- **Tests:** 12 tests cover the estimate, the query review and the routes.
+- **Not included:** live prices, `EXPLAIN`, a real cloud account, sign-in.
