@@ -1,0 +1,205 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Client books assistant for commercial bankers</title>
+<style>
+:root{--ink:#14213d;--mute:#5b6478;--line:#dde1ea;--bg:#f5f6f9;--accent:#1f5fbf;--ok:#1b7f4b;--bad:#b3261e;--warn:#8a5a00}
+*{box-sizing:border-box}
+body{margin:0;font:15px/1.5 system-ui,sans-serif;color:var(--ink);background:var(--bg)}
+header{background:var(--ink);color:#fff;padding:14px 20px}
+header h1{margin:0;font-size:19px}header p{margin:2px 0 0;color:#c6cde0}
+nav{display:flex;gap:4px;flex-wrap:wrap;padding:10px 20px 0}
+nav button{border:1px solid var(--line);background:#fff;border-radius:6px;padding:7px 14px;cursor:pointer;font:inherit}
+nav button.on{background:var(--accent);color:#fff;border-color:var(--accent)}
+main{max-width:1320px;margin:0 auto;padding:14px 20px 40px}
+.cols{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:14px}
+@media(max-width:900px){.cols{grid-template-columns:minmax(0,1fr)}}
+.card{background:#fff;border:1px solid var(--line);border-radius:8px;padding:14px;margin-bottom:12px;min-width:0}
+h2{font-size:15px;margin:0 0 8px}
+.sig{border-left:4px solid var(--warn);padding:6px 10px;margin-bottom:8px;background:#fffaf0}
+.sig.s3{border-color:var(--bad);background:#fff5f4}
+.sig b{display:block}.sig span{color:var(--mute);display:block}
+button.link{background:none;border:0;color:var(--accent);padding:0;cursor:pointer;font:inherit;text-align:left;text-decoration:underline}
+button.go{background:var(--accent);color:#fff;border:0;border-radius:6px;padding:8px 16px;font:inherit;cursor:pointer}
+button.plain,.chips button{background:#fff;border:1px solid var(--line);border-radius:14px;padding:4px 10px;cursor:pointer;font:inherit;font-size:13px}
+input,select{font:inherit;padding:7px;border:1px solid var(--line);border-radius:6px;max-width:100%;background:#fff}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:8px}
+#q{flex:1;min-width:200px}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.tag{display:inline-block;border-radius:4px;padding:1px 7px;font-size:12px;font-weight:600;color:#fff;background:var(--ok)}
+.tag.bad{background:var(--bad)}.tag.mid{background:var(--warn)}
+.fig{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;border-top:1px solid var(--line);padding:8px 0}
+.fig strong{font-size:18px}
+.small{font-size:13px;color:var(--mute)}
+.scroll{overflow-x:auto;max-width:100%}
+table{border-collapse:collapse;width:100%;font-size:13px}
+th,td{border-bottom:1px solid var(--line);padding:5px 8px;text-align:left;white-space:nowrap}
+td.wrap{white-space:normal;min-width:220px}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;background:var(--bg);padding:8px;border-radius:6px;font-size:12px}
+.big{font-size:24px;font-weight:700;text-transform:capitalize}
+[hidden]{display:none}
+</style>
+</head>
+<body>
+<header>
+<h1>Client books assistant for commercial bankers</h1>
+<p>Ask about a client. Every number comes from their books, and it says when it does not know. All clients and figures are invented. Books as of 30 November 2026.</p>
+</header>
+<nav>
+<button class="on" data-tab="desk">Client desk</button>
+<button data-tab="evals">Evals</button>
+<button data-tab="cost">Models and cost</button>
+<button data-tab="tools">Definitions and MCP</button>
+</nav>
+<main>
+<section id="desk" class="cols">
+<div class="card">
+<h2>What changed for your clients</h2>
+<div id="signals">Loading…</div>
+</div>
+<div>
+<div class="card">
+<h2>Ask about a client</h2>
+<div class="row"><select id="client" aria-label="Client"></select><select id="version" aria-label="Assistant version"></select></div>
+<form class="row" id="form"><input id="q" aria-label="Question" maxlength="300" value="Can they take on a bigger credit line?"><button class="go">Ask</button></form>
+<label class="small"><input type="checkbox" id="live"> Also use the live small model (slower; its numbers are checked)</label>
+<div class="chips" id="chips"></div>
+</div>
+<div class="card" id="answer" hidden></div>
+</div>
+</section>
+<section id="evals" hidden>
+<div class="card">
+<h2>Did the change make it better, or just different?</h2>
+<div class="row"><span>Compare</span><select id="va" aria-label="Before"></select><span>with</span><select id="vb" aria-label="After"></select><button class="go" id="run">Run the eval set</button></div>
+<div id="result" class="small">Hand-labelled questions, run through both versions. A correction made on the desk joins the set.</div>
+</div>
+</section>
+<section id="cost" hidden>
+<div class="card">
+<h2>Which model handles which job, and what an answer costs</h2>
+<div class="row"><label>Answers a month <input id="volume" type="number" value="10000" min="0" style="width:120px"></label><label><input type="checkbox" id="cache" checked> Cache the fixed prefix</label></div>
+<div id="costs"></div>
+</div>
+<div class="card">
+<h2>Can the small model do the planning job?</h2>
+<p class="small">Sends 10 eval questions to the live small model, one at a time, and grades its choice of metrics beside the rules.</p>
+<button class="go" id="score">Score the live model</button>
+<div id="scores"></div>
+</div>
+</section>
+<section id="tools" hidden>
+<div class="card"><h2>The only figures the assistant may state</h2><div class="scroll"><table id="defs"></table></div></div>
+<div class="card"><h2>MCP server</h2><p class="small">The same tools are served at <code>/mcp</code>.</p><button class="go" id="mcpgo">Call get_figure over MCP</button><pre id="mcpout" hidden></pre></div>
+</section>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const money=c=>(c<0?"-$":"$")+(Math.abs(c)/100).toLocaleString("en-US",{minimumFractionDigits:2,maximumFractionDigits:2});
+const post=async(url,body)=>{const r=await fetch(url,{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify(body)});if(!r.ok)throw new Error("request failed ("+r.status+")");return r.json()};
+let start,last,corrections=[];
+try{corrections=JSON.parse(sessionStorage.getItem("corrections")||"[]")}catch{}
+
+document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>{
+  document.querySelectorAll("nav button").forEach(x=>x.classList.toggle("on",x===b));
+  ["desk","evals","cost","tools"].forEach(t=>$(t).hidden=t!==b.dataset.tab);
+  if(b.dataset.tab==="cost")costs();
+});
+
+const CHIPS=["Who owes them money and is late?","Why did cash change last month?","What is their EBITDA margin?","What will revenue be next quarter?"];
+
+async function ask(){
+  const box=$("answer");box.hidden=false;box.textContent="Working…";
+  try{last=await post("/api/ask",{question:$("q").value,client:$("client").value,version:$("version").value,live:$("live").checked})}
+  catch(e){box.textContent=e.message;return}
+  $("client").value=last.client;
+  const a=last;
+  box.innerHTML=`<div class="row"><span class="tag ${a.status==="answered"?"":"mid"}">${a.status==="answered"?"Answered from the books":"Does not know"}</span><b>${esc(a.client_name)}</b></div>`
+   +a.warnings.map(w=>`<p class="sig s3">${esc(w)}</p>`).join("")
+   +(a.figures.length?(a.answer.includes("does not make it")?`<p>These are the facts for the decision. The assistant does not make it.</p>`:""):`<p>${esc(a.answer)}</p>`)
+   +(a.summary?`<p>${esc(a.summary)}<br><span class="small">Wording by the ${esc(a.model_label)}</span></p>`:"")
+   +(a.rejected?`<p class="sig">${esc(a.rejected)}</p>`:"")
+   +a.figures.map((f,i)=>`<div class="fig"><div><span class="small">[${i+1}] ${esc(f.label)}</span><br><strong>${esc(f.shown)}</strong></div><button class="link" data-fig="${i}">${f.row_count} source row${f.row_count===1?"":"s"}</button></div>`).join("")
+   +`<div id="rows"></div>
+   <details><summary>What the assistant did</summary><div class="scroll"><table><tr><th>Step</th><th>Detail</th><th>ms</th></tr>${a.trace.map(t=>`<tr><td>${esc(t.step)}</td><td class="wrap">${esc(t.detail)}</td><td>${t.ms}</td></tr>`).join("")}</table></div></details>
+   <details><summary>What went into the model's context (about ${a.context_tokens} tokens)</summary><pre>${esc(a.context)}</pre></details>
+   <details id="wrong"><summary>This answer is wrong</summary><p class="small">Say what a right answer uses. It becomes a new test case.</p>
+   <div class="chips">${start.definitions.map(([k,d])=>`<label class="small"><input type="checkbox" value="${k}"> ${esc(d)}</label>`).join("")}</div>
+   <p class="small">Leave all unticked if it should have said it does not know.</p><button class="go" id="save">Save as a test case</button> <span id="saved"></span></details>`;
+  box.querySelectorAll("[data-fig]").forEach(b=>b.onclick=()=>rows(a.figures[b.dataset.fig]));
+  $("save").onclick=()=>{
+    corrections=corrections.filter(c=>c.question!==a.question||c.client!==a.client).slice(-19);
+    corrections.push({question:a.question,client:a.client,metrics:[...$("wrong").querySelectorAll("input:checked")].map(i=>i.value)});
+    sessionStorage.setItem("corrections",JSON.stringify(corrections));
+    $("saved").textContent=`Saved. ${corrections.length} correction(s) will run with the eval set.`;
+  };
+}
+function rows(f){
+  $("rows").innerHTML=`<p class="small">${esc(f.definition)}${f.opening?` Opening balance ${money(f.opening)}.`:""}</p><pre>${esc(f.sql)}</pre><div class="scroll" style="max-height:280px;overflow:auto"><table><tr><th>Row</th><th>Who</th><th>Date</th><th>Amount</th></tr>${f.rows.map(r=>`<tr><td>${esc(r.id)}</td><td>${esc(r.who)}</td><td>${esc(r.day)}</td><td>${money(r.cents)}</td></tr>`).join("")}</table></div>`;
+}
+
+async function run(){
+  const out=$("result");out.textContent="Running…";
+  let r;try{r=await post("/api/evals",{a:$("va").value,b:$("vb").value,corrections})}catch(e){out.textContent=e.message;return}
+  const pct=x=>x.toFixed(0)+"%";
+  const flips=r.cases.filter(c=>c.a_ok!==c.ok), wrong=r.cases.filter(c=>!c.ok&&!c.a_ok);
+  const list=cs=>`<div class="scroll"><table><tr><th>Question</th><th>${r.a}</th><th>${r.b}</th><th>Expected</th></tr>${cs.map(c=>`<tr><td class="wrap">${esc(c.question)}<br><span class="small">${esc(c.client)} · ${esc(c.category)}</span></td><td><span class="tag ${c.a_ok?"":"bad"}">${c.a_ok?"right":"wrong"}</span></td><td><span class="tag ${c.ok?"":"bad"}">${c.ok?"right":"wrong"}</span></td><td class="wrap">${esc(c.expected.join(", ")||"say it does not know")}</td></tr>`).join("")}</table></div>`;
+  out.innerHTML=`<p class="big">${r.verdict}</p>
+  <p>${r.fixed} questions fixed, ${r.broke} broken. Exact sign test on the changed questions: p = ${r.p<0.001?"under 0.001":r.p.toFixed(3)}. Under 0.05 counts as a real change.</p>
+  <div class="scroll"><table><tr><th>Kind of question</th><th>Count</th><th>${r.a}</th><th>${r.b}</th></tr>${r.categories.map(c=>`<tr><td>${esc(c.category)}</td><td>${c.n}</td><td>${c.a} of ${c.n}</td><td>${c.b} of ${c.n}</td></tr>`).join("")}
+  <tr><th>All questions</th><th>${r.score_a.n}</th><th>${pct(r.score_a.by_case)}</th><th>${pct(r.score_b.by_case)}</th></tr>
+  <tr><th>Each kind weighted equally</th><th></th><th>${pct(r.score_a.by_category)}</th><th>${pct(r.score_b.by_category)}</th></tr></table></div>
+  <h2 style="margin-top:14px">Questions that changed</h2>${flips.length?list(flips):"<p>None.</p>"}
+  <h2 style="margin-top:14px">Wrong in both</h2>${wrong.length?list(wrong):"<p>None.</p>"}`;
+}
+
+async function costs(){
+  const r=await(await fetch(`/api/cost?per_month=${Math.max(0,parseInt($("volume").value)||0)}&cache=${$("cache").checked}`)).json();
+  $("costs").innerHTML=`<div class="scroll"><table><tr><th>Policy</th><th>Cost per answer</th><th>Cost a month</th><th>Answers worded by the strongest model</th></tr>${r.rows.map(x=>`<tr><td>${esc(x.policy)}</td><td>$${x.per_answer.toFixed(6)}</td><td>$${x.per_month.toFixed(2)}</td><td>${x.strong_answers} of ${r.questions}</td></tr>`).join("")}</table></div>
+  <p class="small">Routed: rules plan when they match, the small model plans otherwise, the strongest model words only multi-step judgement questions. Averaged over the ${r.questions} eval questions. Assumed prices per million tokens (input, output): small $${r.prices.small.join(", $")}; strong $${r.prices.strong.join(", $")}. Cached input assumed at ${r.cached_input*100}% of price. Tokens estimated at four characters each. The fixed prefix is ${r.prefix_tokens} tokens; some providers only cache longer ones. The strong model is priced here, not run, so its quality is not measured.</p>`;
+}
+$("volume").onchange=costs;$("cache").onchange=costs;
+
+$("score").onclick=async()=>{
+  const b=$("score"),out=$("scores");b.disabled=true;
+  const picks=[0,12,13,14,15,23,29,31,36,21];let m=0,rl=0,n=0,html="";
+  for(const i of picks){
+    out.innerHTML=html+`<p class="small">Asking the model, question ${n+1} of ${picks.length}…</p>`;
+    let c;try{c=await post("/api/model-case",{index:i})}catch{c=null}
+    if(!c||!c.answered){out.innerHTML=html+"<p>The shared model did not answer. Try again shortly.</p>";break}
+    n++;m+=c.ok;rl+=c.rules_ok;
+    html+=`<div class="fig"><div>${esc(c.question)}<br><span class="small">model chose: ${esc((c.got||["unreadable reply"]).join(", ")||"does not know")} · expected: ${esc(c.expected.join(", ")||"does not know")}</span></div><div><span class="tag ${c.ok?"":"bad"}">model ${c.ok?"right":"wrong"}</span> <span class="tag ${c.rules_ok?"":"bad"}">rules ${c.rules_ok?"right":"wrong"}</span></div></div>`;
+    out.innerHTML=html+`<p><b>Model ${m} of ${n}, rules ${rl} of ${n}.</b></p>`;
+  }
+  b.disabled=false;
+};
+
+$("mcpgo").onclick=async()=>{
+  const req={jsonrpc:"2.0",id:1,method:"tools/call",params:{name:"get_figure",arguments:{client:"harbor",metric:"overdue"}}};
+  const r=await post("/mcp",req), f=JSON.parse(r.result.content[0].text);
+  f.rows=f.rows.slice(0,3);
+  $("mcpout").hidden=false;$("mcpout").textContent="request\n"+JSON.stringify(req)+"\n\nreply (first 3 rows shown)\n"+JSON.stringify(f,null,1);
+};
+
+(async()=>{
+  start=await(await fetch("/api/start")).json();
+  $("client").innerHTML=start.clients.map(c=>`<option value="${c.id}">${esc(c.name)}</option>`).join("");
+  $("client").value="harbor";
+  const opts=Object.entries(start.versions).map(([k,v])=>`<option value="${k}">${k}: ${esc(v)}</option>`).join("");
+  ["version","va","vb"].forEach(id=>$(id).innerHTML=opts);
+  $("version").value="v2";$("va").value="v1";$("vb").value="v2";
+  $("signals").innerHTML=start.signals.map((s,i)=>`<div class="sig s${s.severity}"><b>${esc(s.name)}</b>${esc(s.text)}<span>${esc(s.action)}</span><button class="link" data-s="${i}">Ask: ${esc(s.ask)}</button></div>`).join("");
+  $("signals").querySelectorAll("[data-s]").forEach(b=>b.onclick=()=>{const s=start.signals[b.dataset.s];$("client").value=s.client;$("q").value=s.ask;ask();$("answer").scrollIntoView({behavior:"smooth",block:"nearest"})});
+  $("chips").innerHTML=CHIPS.map(c=>`<button type="button">${esc(c)}</button>`).join("");
+  $("chips").querySelectorAll("button").forEach(b=>b.onclick=()=>{$("q").value=b.textContent;ask()});
+  $("defs").innerHTML="<tr><th>Metric</th><th>Meaning</th></tr>"+start.definitions.map(([k,d])=>`<tr><td>${k}</td><td class="wrap">${esc(d)}</td></tr>`).join("");
+  $("form").onsubmit=e=>{e.preventDefault();ask()};
+  $("run").onclick=run;
+  ask();
+})();
+</script>
+</body>
+</html>
