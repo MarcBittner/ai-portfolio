@@ -1,35 +1,75 @@
-# ai-pilot-roadmap-board
+# AI pilot roadmap board
 
-Departments each run their own AI pilots. This board turns them into one company roadmap: which pilots pass the approval gates, which are blocked and on what, what fits the budget, how far each is toward its success metric, and which teams need training first.
+[![projects CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![License: Proprietary](https://img.shields.io/badge/license-proprietary-red.svg)](https://github.com/MarcBittner/ai-portfolio/blob/main/LICENSE)
+[![Python](https://img.shields.io/badge/Python-3776AB?logo=python&logoColor=white)](https://www.python.org/)
+[![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
 
-All data is made up: a fictional education software company.
+Departments each run their own AI pilots, and a leadership team has to decide which to fund and in
+what order. This board shows what each pilot still lacks, what fits the budget and who needs training.
 
-## Try it in three minutes
+This demo is not hosted; run it on your own machine. The company, its pilots and its numbers are invented.
 
-1. **Approval gates.** Seven pilots from six departments. Three are blocked because data is not classified, the owner is missing or the success metric is missing.
-2. **Fix the gaps** for *Renewal risk summaries*. Its data is classified and personal data reviewed, and it enters the roadmap.
-3. **Change the budget.** Lower-scoring pilots move to deferred, with the reason.
-4. **Enablement.** Training goes first where pilots are running and skills are low.
+![Success metrics and the gate table](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/ai-pilot-roadmap-board/docs/main.webp)
+
+## Try it
+
+1. Open the page. Seven pilots are listed with a gate verdict and a next step.
+2. Press **Fix the gaps for Renewal risk summaries**. Its data is marked classified and reviewed, and it enters the roadmap.
+3. Set the budget box to 100 and press **Update**. Pilots that no longer fit move to the deferred list with the reason.
+4. Scroll to the enablement plan to see which departments are to be taught first.
+
+## What it does
+
+| Part | What it does |
+|---|---|
+| Company success metrics | Pilot count, average progress of measured pilots, and value |
+| Approval gates and next step per pilot | Verdict, missing items, progress and next step |
+| Prioritized roadmap | Quarters under the budget, and deferred pilots with the reason |
+| Enablement plan | Departments ordered by training priority |
 
 ## Why it is built this way
 
-- **Gates ask for evidence, not opinion.** An owner, a success metric with baseline and target, and classified data are required; personal-data review and human review of outputs are conditions.
-- **Pilot to production is a written rule.** Progress to target of 80% or more moves a pilot to production; under 40% stops or redesigns it.
-- **One score, shown.** (value - cost) / effort, ordered under a budget, three pilots per quarter.
-- **No model decides.** Every figure and verdict is computed by code a reader can follow.
+- **Gates ask for evidence.** A named owner, a success metric and classified data are required for a cleared verdict. The limit: each gate is a yes or no typed into the sample data.
+- **Personal data and human review are conditions.** Missing only these gives a conditional verdict. The limit: a conditional pilot can still be told to move to production.
+- **The order is a written rule.** The roadmap considers cleared pilots first, then ranks by a score: value minus cost, then divided by effort. The limit: value, cost and effort are estimates given as input.
+- **No model is used.** Verdicts, scores and quarters are computed by code.
+
+![The roadmap after the gaps are fixed](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/ai-pilot-roadmap-board/docs/after.webp)
+
+## Architecture
+
+```mermaid
+flowchart LR
+  B[Browser page] --> A[FastAPI app]
+  D[(Sample pilots in code)] --> E[Gate, stage and roadmap rules]
+  A --> E
+```
+
+## Stack
+
+| Layer | Choice |
+|---|---|
+| App | Python, FastAPI, Uvicorn, one static HTML page |
+| Data | Sample data in code, no database |
+| Model | None |
+| Tests | pytest |
 
 ## Run it
 
+Needs Python 3.11 or newer. From the project folder:
+
 ```bash
-cd projects/ai-pilot-roadmap-board
 pip install -e ".[dev]"
-uvicorn roadmap.api:app --port 8080
 pytest -q
+uvicorn roadmap.api:app --port 8080
 ```
 
 ## Technical details
 
-- Python 3.11, FastAPI, one static page, no database, no external calls. `GET /health`, `GET /api/board?budget_k=`, `POST /api/what-if`.
-- Gate verdicts: **Needs data** if owner, metric or data classification is missing; **Conditional** if only personal-data or human review is missing; else **Cleared**.
-- Stage rules (`engine.py`): idea -> start pilot only if Cleared; pilot -> production at progress >= 0.8, keep piloting >= 0.4, else stop or redesign; production -> scale at progress >= 1.0.
-- Limits: pilots, results and literacy levels are fixed sample data; the what-if is recomputed on a copy and not stored.
+- **Stage rule:** progress to target is rounded to two places. A running pilot that passes the hard gates moves to production from 0.8, keeps piloting from 0.4, and otherwise stops or is redesigned. One that fails a hard gate is paused. A live system scales from 1.0.
+- **Roadmap:** at most three pilots per quarter. A pilot not yet in production is deferred when it needs data, is over the budget or is stopped by the stage rule.
+- **Budget:** the default is 900 thousand dollars. The server keeps a whole number between 0 and 5000 thousand.
+- **What-if:** the fix button recomputes on a copy and saves nothing.
+- **API:** the page uses `GET /api/board` and `POST /api/what-if`.
+- **Not included:** adding or editing pilots, sign-in and storage.
