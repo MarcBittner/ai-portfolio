@@ -5,7 +5,7 @@ const HOW = { narrow: "Cut", approve: "On approval", split: "Own account" };
 const EFFECT = { stops: ["Stops", "bad"], unknown: ["Not allowed today", "warn"], approval: ["Needs approval", "warn"], works: ["Works", "ok"] };
 const ORDER = Object.keys(EFFECT);
 const MOST = 100;
-let input = null, plan = null, asked = 0;
+let input = null, plan = null, asked = 0, loading = false;
 
 function el(tag, attrs, ...kids) {
   const node = document.createElement(tag);
@@ -68,10 +68,10 @@ function drawTop() {
   const today = `To ${risk.length} of ${count(total, "crown jewel")}.`;
   $("answer").textContent = !agents.length ? "Choose at least one agent below."
     : !risk.length ? `To none of the ${count(total, "crown jewel")}.`
-    : !plan.changes.length ? `${today} Nothing that fits these limits closes a way.`
-    : `${today} ${count(plan.changes.length, "change")} in ${count(plan.days, "day")} ${open.length ? `leave ${open.length} open` : "close every way"}, ${stopped.length ? `but would stop ${stopped.length > 3 ? count(stopped.length, "workload") : names(stopped)}` : "and nothing in the log stops"}.`;
+    : !plan.changes.length ? `${today} Nothing that fits these limits closes a path.`
+    : `${today} ${count(plan.changes.length, "change")} in ${count(plan.days, "day")} ${open.length ? `leave ${open.length} open` : "close every path"}, ${stopped.length ? `but would stop ${stopped.length > 3 ? count(stopped.length, "workload") : names(stopped)}` : "and nothing in the log stops"}.`;
   const t = plan.tidy;
-  $("compare").textContent = t && plan.changes.length ? `The usual clean-up, all ${t.permissions} permissions cut to what was used, takes ${count(t.days, "day")} and ${t.open.length ? `still leaves ${t.open.length} open` : "closes them too"}.` : "";
+  $("compare").textContent = t && plan.changes.length ? `The usual least-privilege clean-up, all ${t.permissions} permissions cut to what was used, takes ${count(t.days, "day")} and ${t.open.length ? `still leaves ${t.open.length} open` : "closes them too"}.` : "";
 }
 
 function drawNext() {
@@ -79,16 +79,16 @@ function drawNext() {
   const say = (text, name, go) => { box.hidden = false; box.replaceChildren(el("b", {}, "Next step"), el("span", {}, text), button(name, go)); };
   if (plan.stopped.length && input.window < log) {
     const s = plan.stopped[0];
-    say(`${short(s.workload)} last ran ${count(s.days_ago, "day")} ago. ${count(input.window, "day")} of log cannot see it, the log has ${log}.`, "Use the whole log", () => replan({ ...input, window: log }));
+    say(`${short(s.workload)} last ran ${count(s.days_ago, "day")} ago. ${count(input.window, "day")} of log cannot show that. The log has ${log}.`, "Use the whole log", () => replan({ ...input, window: log }));
   } else if (all && all.days > input.days) {
-    say(`${count(all.days, "day")} would close every way${all.stops_nothing ? " and stop nothing in the log" : ""}.`, "Plan with these days", () => replan({ ...input, days: all.days }));
+    say(`${count(all.days, "day")} would close every path${all.stops_nothing ? " and stop nothing in the log" : ""}.`, "Plan with these days", () => replan({ ...input, days: all.days }));
   } else if (plan.needs_approvals) {
-    say(`People use a permission on the way to ${names(open.map((j) => j.name))}. Closing it takes ${count(plan.needs_approvals, "approval")} a week.`, "Allow these approvals", () => replan({ ...input, approvals: plan.needs_approvals }));
+    say(`People use a permission on the path to ${names(open.map((j) => j.name))}. Closing it takes ${count(plan.needs_approvals, "approval")} a week.`, "Allow these approvals", () => replan({ ...input, approvals: plan.needs_approvals }));
   } else if (open.some((j) => j.needed_by_stolen.length)) {
     const j = open.find((x) => x.needed_by_stolen.length);
     say(`${names(j.needed_by_stolen.map(short))} needs ${j.name} for its own work. No permission change can close that. The work itself has to move.`, "Show who uses what", () => $("replay").scrollIntoView());
   } else if (plan.changes.length && !open.length) {
-    say("Every way is closed. Give each owner their part.", "Download the handover", download);
+    say("Every path in these files is closed. Give each owner their part.", "Download the handover", download);
   } else box.hidden = true;
 }
 
@@ -103,13 +103,13 @@ function drawWho() {
 }
 
 function drawJewels() {
-  const way = (steps, struck) => el("ol", { class: "way" }, steps.map((s) => el("li", {}, struck && s.cut ? [el("s", {}, s.says), el("b", {}, ` cut at ${s.cut}`)] : s.says)));
-  table("jewels", ["Crown jewel", "After the plan", "The way there today"], plan.jewels.map((j) => {
-    const state = !j.before.length ? chip("Out of reach today", "ok") : j.after.length ? chip("Still reachable", "bad") : chip("Closed", "ok");
+  const way = (steps, struck) => el("ol", { class: "way" }, steps.map((s) => el("li", {}, struck && s.cut ? [el("s", {}, s.says), el("b", {}, ` cut in ${s.cut}`)] : s.says)));
+  table("jewels", ["Crown jewel", "After the plan", "The path there today"], plan.jewels.map((j) => {
+    const state = !plan.stolen.length ? chip("No agent chosen", "warn") : !j.before.length ? chip("Out of reach today", "ok") : j.after.length ? chip("Still reachable", "bad") : chip("Closed", "ok");
     const other = j.after.length > 0 && j.before.some((s) => s.cut);
     return el("tr", {}, td("Jewel", "name", el("div", {}, el("b", {}, j.name), el("small", {}, `Weight ${j.weight} of 10`))),
       td("After", "", el("div", {}, state, j.needed_by_stolen.length > 0 && el("small", {}, `${names(j.needed_by_stolen.map(short))} uses it itself`))),
-      td("Way", "", j.before.length ? el("div", {}, way(j.before, true), other && [el("small", {}, "This way stays open:"), way(j.after, false)]) : "No way found"));
+      td("Path", "", j.before.length ? el("div", {}, way(j.before, true), other && [el("small", {}, "This path stays open:"), way(j.after, false)]) : "No path found"));
   }));
 }
 
@@ -119,7 +119,7 @@ function drawChanges() {
     : `${!plan.approvals ? "No approvals" : plan.approvals < 1 ? "Less than one approval a week" : `About ${count(Math.round(plan.approvals * 10) / 10, "approval")} a week`} in this plan. The days are standard estimates: 1 to cut a permission, 0.5 if nobody used it, 2 more for an approval role${jobs ? ", 3 more to give a job its own account" : ""}.`;
   table("changes", ["Owner", "Permission", "What to do", "Evidence in the log", "Days"], plan.changes.map((c) => el("tr", {},
     td("Owner", "owner", c.owner), td("Permission", "name", el("div", {}, el("b", {}, c.name), el("small", {}, c.text))),
-    td("Do", "", el("div", {}, c.how.map((h) => chip(HOW[h], "ok")), " ", c.what)), td("Evidence", "", c.evidence), td("Days", "n", String(c.days)))));
+    td("Do", "", el("div", {}, c.how.map((h) => chip(HOW[h], "ok")), " ", c.what, c.without.length > 0 && el("small", {}, `Without it the attacker still reaches: ${names(c.without)}`))), td("Evidence", "", c.evidence), td("Days", "n", String(c.days)))));
   $("download").disabled = $("showfiles").disabled = !plan.changes.length;
   $("diffs").hidden = true; $("showfiles").textContent = "Show the changed files";
 }
@@ -128,7 +128,7 @@ function drawReplay() {
   const by = new Map();
   for (const r of plan.replay) by.set(r.workload, [...(by.get(r.workload) || []), r]);
   const rows = [...by].map(([name, list]) => ({ name, list, worst: Math.min(...list.map((r) => ORDER.indexOf(r.effect))) })).sort((a, b) => a.worst - b.worst || a.name.localeCompare(b.name));
-  $("replaynote").textContent = `All ${plan.log.days} days of the log, ${plan.log.first} to ${plan.log.last}, are played against the changed files. A job that runs less often than the log is long cannot be seen here. Ask its owner.${rows.length > MOST ? ` The first ${MOST} of ${rows.length} are shown.` : ""}`;
+  $("replaynote").textContent = `All ${plan.log.days} days of the log, ${plan.log.first} to ${plan.log.last}, are replayed against the changed files. A job that runs less often than the log is long cannot be seen here. Ask its owner.${rows.length > MOST ? ` The first ${MOST} of ${rows.length} are shown.` : ""}`;
   table("replay", ["Afterwards", "Who", "What they used", "Last used"], rows.slice(0, MOST).map(({ name, list, worst }) => {
     const [text, cls] = EFFECT[ORDER[worst]], hit = list.filter((r) => ORDER.indexOf(r.effect) === worst), now = [...new Set(hit.filter((r) => r.now !== r.identity).map((r) => r.now))];
     const last = hit.reduce((a, r) => Math.min(a, r.days_ago), Infinity);
@@ -142,9 +142,11 @@ function draw() {
   for (const k of NUMBERS) $(k).value = input[k];
   for (const k of TEXTS) if (document.activeElement !== $(k)) $(k).value = input[k];
   drawTop(); drawNext(); drawWho(); drawJewels(); drawChanges(); drawReplay();
-  if (plan.warnings.length || !plan.exact) {
-    errors($("errors"), [...(plan.exact ? [] : ["These files are too large to try every combination. A cheaper plan may exist."]), ...plan.warnings.slice(0, 6), ...(plan.warnings.length > 6 ? [`${plan.warnings.length - 6} more like these.`] : [])]);
-  }
+  drawWarnings();
+}
+
+function drawWarnings() {
+  errors($("errors"), [...(plan.exact ? [] : ["These files are too large to try every combination. A cheaper plan may exist."]), ...plan.warnings.slice(0, 6), ...(plan.warnings.length > 6 ? [`${plan.warnings.length - 6} more like these.`] : [])]);
 }
 
 $("showfiles").onclick = () => {
@@ -155,22 +157,24 @@ $("showfiles").onclick = () => {
 };
 
 async function download() {
+  if (loading) return;
+  loading = true;
   try {
     const url = URL.createObjectURL(await (await call("handover", input)).blob());
     el("a", { href: url, download: "access-handover.zip" }).click();
     setTimeout(() => URL.revokeObjectURL(url), 5000);
-    errors($("errors"), []);
-  } catch (e) { if (!(e instanceof Refused)) throw e; errors($("errors"), e.list); }
+    drawWarnings();
+  } catch (e) { if (!(e instanceof Refused)) throw e; errors($("errors"), e.list); } finally { loading = false; }
 }
 $("download").onclick = download;
 
 for (const k of NUMBERS) $(k).onchange = () => $(k).reportValidity() && replan({ ...input, [k]: Number($(k).value) });
 $("limits").onsubmit = (e) => e.preventDefault();
 $("own").onclick = async () => {
-  $("own").disabled = true;
+  $("own").disabled = true; $("own").textContent = "Checking…";
   const ok = await replan({ ...input, ...Object.fromEntries(TEXTS.map((k) => [k, $(k).value])), stolen: null }, $("ownerrors"));
-  $("own").disabled = false;
-  if (ok) scrollTo(0, 0);
+  $("own").disabled = false; $("own").textContent = "Check these files";
+  if (ok) { if (!plan.stolen.length) $("who").open = true; scrollTo(0, 0); }
 };
 
 async function fresh() {

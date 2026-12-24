@@ -114,6 +114,8 @@ def rbac(world: World):
         for s in b["subjects"]:
             if s.get("kind") == "ServiceAccount":
                 holders.add(f"sa/{s.get('namespace') or ns}/{s.get('name')}")
+            elif s.get("kind") == "User" and str(s.get("name")).startswith("system:serviceaccount:"):
+                holders.add("sa/" + s["name"].split(":", 2)[2].replace(":", "/"))
             elif s.get("kind") == "Group" and s.get("name") in ("system:serviceaccounts", "system:authenticated"):
                 holders |= {f"sa/{a}" for a in world.accounts}
             elif s.get("kind") == "Group" and str(s.get("name")).startswith("system:serviceaccounts:"):

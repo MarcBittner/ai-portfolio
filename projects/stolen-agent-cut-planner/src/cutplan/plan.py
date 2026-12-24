@@ -193,9 +193,14 @@ def plan(world: World, ask: Ask) -> dict:
                          and u.action in jewel["actions"]})
         jewels.append({"name": j, "weight": weight[j], "before": _steps(s, path, ops), "needed_by_stolen": needed,
                        "after": _steps(s, route(after_edges, s.starts, {f"jewel:{j}"}), {})})
+    closed = [j["name"] for j in jewels if j["before"] and not j["after"]]
+
+    def without(gid):
+        rest = s.gone({g: h for g, h in ops.items() if g != gid})
+        return [j for j in closed if route(s.edges, s.starts, {f"jewel:{j}"}, rest)]
     changes = [{"name": s.grants[g].name, "owner": s.grants[g].owner, "how": sorted({m.split()[0] for m in h}) or ["narrow"],
                 "text": s.grants[g].text,
-                "what": _what(s, g, h), "evidence": _evidence(s, g),
+                "what": _what(s, g, h), "evidence": _evidence(s, g), "without": without(g),
                 "days": s.cost({g: h})[0]} for g, h in ops.items()]
     changes.sort(key=lambda c: (c["owner"], -c["days"]))
     return {

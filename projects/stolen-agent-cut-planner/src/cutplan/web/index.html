@@ -13,13 +13,15 @@
 <button type="button" id="reset">Reset sample data</button></header>
 <main>
 <section>
+  <p class="note" id="about">For the lead who secures cloud and cluster access. This page finds the few permission changes that keep a
+  hijacked AI agent away from your crown jewels, and shows which jobs those changes would stop.</p>
   <h1 id="question">Suppose an AI agent is hijacked tonight. How far does it get?</h1>
-  <p id="answer" aria-live="polite">Following every permission from the agents…</p>
+  <p id="answer" aria-live="polite">Following the permissions from the agents…</p>
   <p id="compare"></p>
   <ul id="errors" class="errors" role="alert" hidden></ul>
   <div class="next" id="next" hidden></div>
   <form id="limits">
-    <label>Days of log to go by <input type="number" id="window" min="1" max="1100" step="1" required></label>
+    <label>Days of log to plan from <input type="number" id="window" min="1" max="1100" step="1" required></label>
     <label>Engineer days this sprint <input type="number" id="days" min="0" max="1000" step="0.5" required></label>
     <label>Approvals a week people will accept <input type="number" id="approvals" min="0" max="1000" step="0.5" required></label>
   </form>
@@ -28,7 +30,9 @@
 
 <section>
   <h2>Crown jewels</h2>
-  <p class="note">The shortest way from a stolen agent to each one. A struck step is one the plan takes away.</p>
+  <p class="note">The shortest path from a stolen agent to each one. A struck step is one the plan takes away. Longer
+  paths are followed too. “Closed” means closed in these files. Not checked: policies on keys and buckets, network rules, limits
+  set for the whole organisation, and secrets kept in the cluster.</p>
   <div class="scroll"><table id="jewels" class="cards"></table></div>
 </section>
 
@@ -53,7 +57,7 @@
   real account numbers and names first if they are secret.</p>
   <div class="two">
     <label>IAM roles, JSON from <code>aws iam get-account-authorization-details --filter Role</code><textarea id="iam" rows="13" spellcheck="false"></textarea></label>
-    <label>Cluster files, YAML: workloads, accounts, roles, bindings<textarea id="cluster" rows="13" spellcheck="false"></textarea></label>
+    <label>Cluster files, YAML: workloads, accounts, roles, bindings. Mark each agent with <code>security.example/reads-untrusted-text</code><textarea id="cluster" rows="13" spellcheck="false"></textarea></label>
     <label>Access log, CSV: one row for each day and use<textarea id="log" rows="13" spellcheck="false"></textarea></label>
     <label>Inventory, YAML: crown jewels, and secrets that open a role<textarea id="inventory" rows="13" spellcheck="false"></textarea></label>
   </div>

@@ -8,10 +8,12 @@ from .load import World
 
 ORDER = """## Order of work
 
-1. Apply the new roles, accounts and namespaces. Nothing changes for anybody yet.
-2. Move the jobs and let each run once. Send people to the approval role once.
-3. Only then cut the old permissions.
-4. To go back, apply the files in `before/`.
+1. Add only what is new in `after/`: roles, accounts, namespaces, and each new name in the trust of an existing role.
+   Take nothing away yet.
+2. Create each moved job in its new namespace, with the secrets and settings it reads. Pause the old job.
+   Then start each once by hand. Have one person use the approval role.
+3. Only then cut the old permissions and the old names in the trusts, and delete the old jobs.
+4. To go back, apply the files in `before/` and delete the moved jobs.
 """
 
 
@@ -31,6 +33,8 @@ def files(world: World, got: dict, ask: dict, stamp: str) -> dict[str, str]:
         for c in (c for c in got["changes"] if c["owner"] == owner):
             lines += [f"## {c['name']} ({c['days']:g} days)", "",
                       f"Today: {c['text']}", "", c["what"], "", f"Evidence: {c['evidence']}", ""]
+            if c["without"]:
+                lines += [f"Without this change an attacker still reaches: {', '.join(c['without'])}.", ""]
             if "approve" in c["how"] and " / rule " in c["name"]:
                 lines += ["No file is written for the approval part.",
                           "Let your approval tool create a binding that ends by itself.", ""]

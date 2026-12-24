@@ -116,3 +116,16 @@ def test_role_given_outside_the_files_is_a_warning():
     w = edited(lambda r: r["ci"]["AssumeRolePolicyDocument"]["Statement"].append(
         {"Effect": "Allow", "Principal": {"Service": "pods.eks.amazonaws.com"}, "Action": "sts:AssumeRole"}))
     assert "may be larger" in w.warnings[0]
+
+
+def test_account_bound_under_its_user_name_counts():
+    cluster = (SAMPLE / "cluster.yaml").read_text().replace(
+        "subjects: [{kind: ServiceAccount, name: support-agent, namespace: agents}]",
+        "subjects: [{kind: User, name: 'system:serviceaccount:agents:code-review'}]")
+    assert reach(read(cluster=cluster), "agents/code-review", "Customer records")
+
+
+@pytest.mark.parametrize("principal", ["*", {"AWS": "*"}, {"AWS": ["arn:aws:iam::000000000000:role/ci", "*"]}])
+def test_trust_in_everybody_is_refused(principal):
+    with pytest.raises(BadInput, match="deployer.*trusts everybody"):
+        edited(lambda r: r["deployer"]["AssumeRolePolicyDocument"]["Statement"][0].update(Principal=principal))

@@ -50,6 +50,9 @@ def test_handover_is_the_plan_and_holds_when_read_back(sample):
     assert got.headers["cache-control"] == "private, no-store" and got.headers["content-type"] == "application/zip"
     z = zipfile.ZipFile(io.BytesIO(got.content))
     assert {"handover/platform.md", "handover/support-tools.md", "handover/developer-tools.md"} <= set(z.namelist())
+    # The moved release job can only take the release role once that role trusts its new name, so that comes first.
+    order = z.read("handover/developer-tools.md").decode().split("## Order of work")[1]
+    assert order.index("trust of an existing role") < order.index("start each once by hand") < order.index("cut the old")
     after = read(iam=z.read("after/iam-roles.json").decode(), cluster=z.read("after/cluster.yaml").decode())
     assert route(build(after), {f"wl:{a}" for a in AGENTS}, {f"jewel:{j}" for j in after.jewels}) is None
     before = read(iam=z.read("before/iam-roles.json").decode(), cluster=z.read("before/cluster.yaml").decode())

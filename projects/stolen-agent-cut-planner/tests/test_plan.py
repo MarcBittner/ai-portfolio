@@ -104,3 +104,16 @@ def test_jewel_the_agent_itself_uses_cannot_be_closed_by_permissions():
 def test_nothing_stolen_nothing_to_do(world):
     got = plan(world, ask(stolen=set()))
     assert got["changes"] == [] and all(j["before"] == [] for j in got["jewels"])
+
+
+def test_each_change_says_what_stays_open_without_it(world):
+    got = plan(world, ask())
+    # Traced by hand: agent-ops may become the admin, who reads all four. Passing the billing role reads the password.
+    assert {c["name"]: c["without"] for c in got["changes"]} == {
+        "support-agent / ReadSecrets": ["Customer data key", "Production database password"],
+        "agent-ops / BecomeAdmin": [
+            "Customer data key", "Release signing key", "Production database password", "Customer records"],
+        "agent-ops / ReadExports": ["Customer records"],
+        "agent-ops / PassAnyRole": ["Production database password"],
+        "code-review / StartRelease": ["Release signing key"],
+    }

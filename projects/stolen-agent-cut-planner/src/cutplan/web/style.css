@@ -10,6 +10,7 @@ h1{font-size:18px;font-weight:600;color:var(--mute);margin:0}
 h2{font-size:21px;margin:0 0 4px}
 #answer{font-size:clamp(23px,3vw,33px);font-weight:700;line-height:1.2;margin:3px 0 8px;max-width:33em;letter-spacing:-.012em}
 #compare{font-size:18px;margin:0 0 12px;max-width:62em}
+#about{margin:0 0 14px}
 .note{max-width:86ch;color:var(--mute);margin:0 0 8px}
 .next{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;background:var(--ink);color:#fff;border-radius:5px;padding:10px 14px;margin:0 0 14px}
 .next[hidden]{display:none}
@@ -25,9 +26,9 @@ button.main:hover{background:#003f36}
 button:disabled{opacity:.45;cursor:not-allowed}
 :focus-visible{outline:3px solid #e39b1d;outline-offset:2px}
 details{margin:10px 0 0}
-summary{cursor:pointer;min-height:32px;overflow-wrap:anywhere}
+summary{cursor:pointer;padding:7px 0;overflow-wrap:anywhere}
 #agents{max-height:290px;overflow:auto;padding:4px 0 4px 4px}
-#agents label{display:block;padding:5px 0;overflow-wrap:anywhere}
+#agents label{display:block;padding:8px 0;overflow-wrap:anywhere}
 #agents small{color:var(--mute)}
 .scroll{overflow-x:auto}
 table{width:100%;border-collapse:collapse;font-size:15px}

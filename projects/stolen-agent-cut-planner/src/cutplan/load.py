@@ -135,6 +135,11 @@ def _iam(text: str, warnings: list[str]) -> dict[str, dict]:
             raise BadInput(f"IAM role {name} has attached managed policies. Their text is not in this file, so the answer would "
                            "look too good. Put them inline first.")
         r["AssumeRolePolicyDocument"] = _policy(r.get("AssumeRolePolicyDocument"), f"IAM role {name}, trust", True, warnings)
+        for st in r["AssumeRolePolicyDocument"]["Statement"]:
+            principal = st["Principal"]
+            if st["Effect"] == "Allow" and "*" in (many(principal.get("AWS")) if isinstance(principal, dict) else [principal]):
+                raise BadInput(f"IAM role {name} trusts everybody (*), so every role here could become it. "
+                               "Name who may use it first.")
         r["RolePolicyList"] = many(r.get("RolePolicyList"))
         for p in r["RolePolicyList"]:
             if not isinstance(p, dict):
