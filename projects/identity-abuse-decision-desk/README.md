@@ -21,8 +21,8 @@ The requests, accounts and fraud cases are invented.
 ## Try it
 
 1. Under **Abuse type**, keep **SMS pumping**. The line above the table advises the supervised model, and the table shows what each method catches and costs.
-2. Set **Cost of blocking a good customer ($)** to 20 and press **Compare methods**. The advice changes to rules.
-3. In section 2, look at **Offline against live**. A report made with hindsight says 55.4% of the fraud is caught. The same model, seeing only what was known at the time, catches 12.2%.
+2. With the cost still at 0.5, look at **Offline against live** in section 2. A report made with hindsight says 55.4% of the fraud is caught. The same model, seeing only what was known at the time, catches 12.2%.
+3. Set **Cost of blocking a good customer ($)** to 20 and press **Compare methods**. The advice changes to rules.
 4. In section 3, press **Open** beside **A customer's own AI agent opens an account for them**. The human-or-bot check blocks it, and this desk allows it. Press **Investigate with agent** to see the lookups.
 5. Type a **Reason**, press **Record decision**, then **Verify log**. The page confirms that the chain is intact.
 

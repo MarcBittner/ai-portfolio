@@ -7,7 +7,8 @@ The app was run locally from this folder with uvicorn and driven with Chromium.
 - "Westfield says Watch, and its pressure is marked as old." | src/cityfeeds/platform.py:156 | second delivery: 10 rows held, missing psi, new pressure_kpa; Westfield Watch, 09:00 (old)
 - "The held readings are converted and loaded, and Westfield changes to Send a crew." | src/cityfeeds/platform.py:103 | after approval: 27.5 psi, Send a crew
 - "The Access log lists both views." | src/cityfeeds/platform.py:192 | two rows, masked and shown
-- "A batch with changed columns is held whole." | src/cityfeeds/platform.py:75 | the renamed batch loaded no row; kPa values under the name psi were loaded and Westfield read 189.6 psi and stayed Watch, which is the limit; the check reads the first row of a batch
+- "A batch with changed columns is held whole." | src/cityfeeds/platform.py:75 | the renamed batch loaded no row; a batch with the column named PSI was held too; the check reads the first row of a batch
+- "Of 10 kPa values sent as `psi`, three reached the board." | src/cityfeeds/dbt/models/staging/checked_pressure.sql:5 | sent the 10:00 batch that way: 7 of 10 rows in quarantine as outside 0 to 200 psi; one Harbour East and two Westfield rows counted, and Westfield showed 189.6 psi
 - "Bad rows are set aside with a reason." | src/cityfeeds/dbt/models/staging/checked_pressure.sql:6 | the call T-1005 for "Harbor E." is quarantined as "zone not in asset register" and Harbour East counts 2 calls, not 3
 - "The board changes only when the dbt tests pass." | src/cityfeeds/platform.py:134 | test_failed_dbt_test_keeps_the_last_published_board: a zone without readings fails the build and the board stays
 - "Lineage comes from dbt itself." | src/cityfeeds/platform.py:168 | Show lineage lists zone_status and quarantine down to the raw tables; test_lineage_reaches_the_raw_feeds

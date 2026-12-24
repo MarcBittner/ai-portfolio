@@ -11,7 +11,8 @@ The app was run locally from this folder with uvicorn and driven with Chromium.
 - "Inputs recorded on the road are refused." | src/promodesk/desk.py:28 | leaky recipe blocked at week 14; the check compares column names only, which is the limit
 - "It stops the best-looking model in the demo." | src/promodesk/desk.py:24 | at week 14 the scan delay model found 54%, the hub model 46%, the refit 34%
 - "The test week is held back from training." | src/promodesk/desk.py:165 | the registry showed weeks 10 to 13 for models trained at week 14; training again at the same week worked, which is the limit
-- "The score counts what dispatchers can act on." | src/promodesk/desk.py:19 | read caught(): the top 20% by risk, late ones divided by all late ones
+- "The score counts what dispatchers can act on." | src/promodesk/desk.py:19 | read caught(): it scores the 20% that can be called
+- "It is the share of all late parcels that fall in the riskiest 20%, not a general accuracy figure." | src/promodesk/desk.py:51 | ran caught() on 100 made-up parcels, 40 late, 10 of them in the top 20: 0.25
 - "Undoing a release is one step." | src/promodesk/desk.py:221 | Roll back restored version 1, then the button was disabled
 - "Limits: in week 11 even the recipe with hub features fails, because it has not seen the hub yet." | src/promodesk/desk.py:179 | trained the recent recipe in each week from 11 to 18: week 11 failed (41% against 42%), weeks 12 to 18 passed
 

@@ -41,7 +41,7 @@ Visitors share one copy of the data, so press **Reset data** first.
 
 ## Why it is built this way
 
-- **A batch with changed columns is held whole.** `platform.py` compares the column names with the agreed list before it loads a row, so half a delivery does not slip in. Limit: it checks names, not meaning. We sent kPa values under the old name `psi`, and they were loaded.
+- **A batch with changed columns is held whole.** `platform.py` compares the column names with the agreed list before it loads a row, so half a delivery does not slip in. Limit: it checks names, not meaning. Of 10 kPa values sent as `psi`, three reached the board.
 - **Bad rows are set aside with a reason.** The dbt models mark duplicates, impossible pressures, unknown zones and unreadable dates, so the agency can be told what to fix. Limit: rows are not repaired. A real leak call for "Harbor E." is set aside for its spelling and does not count for Harbour East.
 - **The board changes only when the dbt tests pass.** If one fails, the last good board stays, and the page names the failed test. Limit: the tests look for missing, repeated and unknown values. A wrong but believable number passes.
 - **Lineage comes from dbt itself.** The page reads the manifest file written by the last build. Limit: the trail ends at the raw tables.

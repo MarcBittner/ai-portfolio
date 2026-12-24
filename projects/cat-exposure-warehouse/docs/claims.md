@@ -13,6 +13,8 @@ The app was run locally from this folder with uvicorn and driven with Chromium. 
 - "Held rows come with a reason." | src/catwarehouse/dbt/models/intermediate/int_rejected_rows.sql:15 | five rows, five reasons on the page
 - "An unknown peril code blocks the load but is not on that list, so holding does not help." | src/catwarehouse/dbt/models/schema.yml:29 | set one cover code to XX and loaded with hold on: blocked by "Every peril is one we write", no row listed
 - "A sender's odd format stays in one model." | src/catwarehouse/dbt/models/staging/stg_partner_bordereau.sql:15 | read the models; int_policies.sql and int_rejected_rows.sql each name both feeds, which is the limit
+- "The last 12 runs, with the checks passed and whether each was published" | src/catwarehouse/pipeline.py:108 | loaded May repeatedly in a script: 12 runs kept after 12 loads, run 1 gone after 13, runs 1 and 2 gone after 14
+- "Live demo: no public address is given here, run it on your own machine" | README.md:16 | searched the repository: it gives no address for this app; whether the app is hosted could not be checked
 - "Size: 10 models, one seed with the treaty terms and 10 checks." | src/catwarehouse/pipeline.py:16 | a green run showed 10 models built and 10 checks passed
 - "A delivery holds 390 to 420 policies from the insurer and up to 261 rows from the partner." | src/catwarehouse/feeds.py:44 | read: 232 or 260 partner rows, one more in June because it is sent twice, 180 in the cut-off file
 - "The app clears its data there at each start." | src/catwarehouse/app.py:41 | read: start-up calls reset, which deletes the feeds, the state and the published file
@@ -21,14 +23,14 @@ pytest: 6 passed.
 
 ## Not run
 
-- There is no live address. Commit ea24d246 removed the old link because it did not resolve and the demo is not hosted yet, so the badge and the bold line say so and link to Run it.
+- A live address: the repository gives none, so the badge and the bold line link to Run it.
 - The badge addresses: this network refuses them.
 - The Docker image was not built.
 
 ## Pictures
 
-Pending. They have to come from a local run while there is no live address. Suggested: main.webp is the page after opening; after.webp is the page after step 2.
+Pending. They have to come from a local run. Suggested: main.webp is the page after opening; after.webp is the page after step 2.
 
 ## Unsure
 
-None. If the demo has been hosted since commit ea24d246, change the badge and the bold line.
+- Whether the app is hosted anywhere. If it is, put the address in the badge and the bold line.

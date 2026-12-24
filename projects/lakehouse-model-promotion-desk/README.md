@@ -45,7 +45,7 @@ Visitors share one registry, so press **Reset** first.
 - **A new model goes live only after four gates pass.** The server refuses a promotion when a gate failed or when the gates ran in an earlier week. Limit: the pass marks are fixed numbers in `desk.py`, and a rollback does not run the gates.
 - **Inputs recorded on the road are refused.** A gate compares the model's columns with the list `KNOWN_AT_DISPATCH`. It stops the best-looking model in the demo. Limit: a person keeps that list, and the gate trusts it.
 - **The test week is held back from training.** A challenger learns from earlier weeks and is judged on the latest one. Limit: it is one week of 700 parcels, and you may try again on the same week as often as you like.
-- **The score counts what dispatchers can act on.** It is the share of late parcels among the riskiest 20%, not a general accuracy figure. Limit: if the carrier could make more or fewer calls, `CALL_SHARE` must change and the models must be judged again.
+- **The score counts what dispatchers can act on.** It is the share of all late parcels that fall in the riskiest 20%, not a general accuracy figure. Limit: if the carrier could make more or fewer calls, `CALL_SHARE` must change and the models must be judged again.
 - **Undoing a release is one step.** Going live moves the `champion` label, and the old version stays registered. Limit: it goes back one release, not further.
 
 ![Four release gates for the model with the scan delay, one of them failed](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/lakehouse-model-promotion-desk/docs/after.webp)

@@ -26,14 +26,14 @@ Each visitor gets a fresh copy of the data.
 2. Press **Good update**. The answer is APPLIED. Press **Same message again**, and the answer is DUPLICATE.
 3. Press **Skips a step**, **Older than current**, **Unknown serial** and **Bad date**. Each one is refused with its own code.
 4. Press **Close out a part**. It is applied, and the audit trail under **4. Assets and audit trail** lists only the two changes that went through.
-5. Press **Trigger: extension** under **5. The PL/SQL** to read the database rule that refused the skipped step.
+5. Press **Trigger: extension** under **5. The PL/SQL** to read the Oracle version of the rule that refused the skipped step.
 
 ## What it does
 
 | Part | What it does |
 |---|---|
 | Conversion | Loads the old file, cleans serial numbers, and keeps rejected rows with a reason |
-| Report | Parts out for longer than the vendor's contract allows, latest first |
+| Report | Parts out for longer than the vendor's contract allows, most days late first |
 | Interface | Reads one vendor message per line and answers with a result code |
 | Extension | A trigger that allows only listed status changes and writes the audit trail |
 | Assets and audit trail | Current status of each part, and the changes that were applied |
@@ -45,7 +45,7 @@ Each visitor gets a fresh copy of the data.
 - **A rejected row keeps its reason.** The conversion puts it in an error table, so loaded plus rejected equals the rows read. Limit: a row gets one reason, the first that applies. Running the conversion again also clears the audit trail and the applied updates.
 - **A repeated message is applied once.** The interface looks up the message number in its log. Limit: it compares the number alone. A second part sent under a used number is answered DUPLICATE and skipped.
 - **Two updates for one part wait for each other.** The package locks the part's row, so the second update sees the result of the first. Limit: the lock covers one part. Two sessions that send one message number for two parts at the same moment can both be applied.
-- **The page runs a copy that is tested against Oracle.** The page uses SQLite, because the demo host does not run Oracle. The same scenario runs on both, and the results must match. Limit: the match is proven for that scenario of ten messages, not for other input.
+- **The page runs a copy that is tested against Oracle.** The page uses SQLite, so it runs without Oracle. The same scenario runs on both, and the results must match. Limit: the match is proven for that scenario of ten messages, not for other input.
 
 ![Answers to the vendor messages, with refused ones by code and the audit trail below](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/reparable-asset-rice/docs/after.webp)
 

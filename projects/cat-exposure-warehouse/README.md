@@ -1,6 +1,6 @@
 # Catastrophe Exposure Warehouse
 
-[![Live demo: not hosted yet](https://img.shields.io/badge/live_demo-not_hosted_yet-lightgrey)](https://github.com/MarcBittner/ai-portfolio/tree/main/projects/cat-exposure-warehouse#run-it)
+[![Live demo: run it on your own machine](https://img.shields.io/badge/live_demo-run_it_locally-lightgrey)](https://github.com/MarcBittner/ai-portfolio/tree/main/projects/cat-exposure-warehouse#run-it)
 [![projects CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
 [![License: Proprietary](https://img.shields.io/badge/license-proprietary-red.svg)](https://github.com/MarcBittner/ai-portfolio/blob/main/LICENSE)
 [![Python](https://img.shields.io/badge/Python-3776AB?logo=python&logoColor=white)](https://www.python.org/)
@@ -13,7 +13,7 @@ how much of one event it would pay itself. That answer comes from files sent by 
 one bad file can quietly change it. This app loads the files, checks them, and changes the published
 numbers only when the checks pass.
 
-**Live demo: [not hosted yet, run it on your own machine](https://github.com/MarcBittner/ai-portfolio/tree/main/projects/cat-exposure-warehouse#run-it)**
+**Live demo: [no public address is given here, run it on your own machine](https://github.com/MarcBittner/ai-portfolio/tree/main/projects/cat-exposure-warehouse#run-it)**
 
 The policies, claims, partners and amounts are invented.
 
@@ -36,7 +36,7 @@ A load runs a real build and takes some seconds.
 | Accumulation by catastrophe zone | Insured value, scenario loss, and the split between reinsurers and the insurer |
 | Premium and losses by peril | Written and earned premium, incurred loss and loss ratio |
 | Rows that break a rule | The held or faulty records, with sender and reason |
-| Load history | Each run, with the checks passed and whether it was published |
+| Load history | The last 12 runs, with the checks passed and whether each was published |
 | Data model and lineage | The models with their descriptions, inputs and SQL |
 
 ## Why it is built this way

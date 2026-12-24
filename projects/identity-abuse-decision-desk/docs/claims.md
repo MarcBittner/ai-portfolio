@@ -5,7 +5,8 @@ replaced by a small local gateway that returned prepared answers.
 
 - "The line above the table advises the supervised model, and the table shows what each method catches and costs." | src/abusedesk/models.py:152 | "Use: Supervised model." $659 against $1,088 for rules
 - "The advice changes to rules." | src/abusedesk/models.py:150 | cost 20: "Use: Rules.", $1,088 against $1,014
-- "A report made with hindsight says 55.4% of the fraud is caught." | src/abusedesk/models.py:175 | read in the table for SMS pumping at the default cost
+- "With the cost still at 0.5, look at **Offline against live** in section 2." | src/abusedesk/models.py:170 | the cost also sets the block line of this table: 55.4% and 12.2% at 0.5, 49.9% and 8.1% after Compare methods at 20
+- "A report made with hindsight says 55.4% of the fraud is caught." | src/abusedesk/models.py:175 | read in the table for SMS pumping on opening, cost 0.5
 - "The same model, seeing only what was known at the time, catches 12.2%." | src/abusedesk/models.py:176 | read in the same table; test_offline_report_overstates_what_the_same_model_catches_live
 - "The human-or-bot check blocks it, and this desk allows it." | src/abusedesk/app.py:62 | the row shows block and allow; test_delegated_agent_is_allowed_where_the_bot_check_blocks_it
 - "The page confirms that the chain is intact." | src/abusedesk/audit.py:28 | without a reason: "Write a reason first."; with one: "Recorded as entry 1.", then "Chain intact."

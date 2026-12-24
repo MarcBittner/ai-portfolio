@@ -11,7 +11,10 @@ The app was run locally from this folder with uvicorn and driven with Chromium.
 - "Old access is looked for as well." | src/enablement/queries.sql:9 | three grants listed, two outside the matrix and one unused for more than 90 days; Remove access logged a REVOKE statement
 - "Cost without an owner stays visible." | src/enablement/queries.sql:19 | the table shows Unattributed with 515 of 5120 credits; test_cost_attribution_adds_up_and_flags
 - "A runbook decides whether a restart is safe." | src/enablement/core.py:133 | INC-504: refused without a runbook, then drafted RB-04 and refused again; coverage stayed at 75%
+- "Looks for a runbook for each failed job, with buttons to restart, escalate, or draft a runbook where none matches" | src/enablement/queries.sql:52 | read on the page: INC-501 to INC-503 have a runbook, INC-504 has none and is the only one with Draft runbook
 - "Statements are written, not run." | src/enablement/core.py:42 | the only connection opened is the DuckDB database in memory
+- "**Limits:** a rise of 25% or more between October and November, after rounding to a whole percent, is marked as a spike for a team." | src/enablement/core.py:98 | page: Data Science +144% is a spike; in a script, 24.6% was marked and 24.4% was not
+- "Cost without an owner is marked as needing one instead." | src/enablement/core.py:97 | page: Unattributed +61% says needs an owner, not spike; in a script it said the same after a fall of 10%
 - "Known gap: the note on a declined request says that the role is not listed, even when it is." | src/enablement/core.py:68 | declined REQ-101, which the matrix allows: the note says the role is not listed
 
 pytest: 5 passed.

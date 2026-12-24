@@ -33,7 +33,7 @@ Visitors share one copy of the data, so press **Reset sample data** first.
 |---|---|
 | Access requests | Checks each request against the matrix, lists old or unlisted grants, and logs each change |
 | Cost and licenses | Credits by team, sudden rises, unused seats, and a note for team leads |
-| Overnight failures | Matches each failed job to a runbook, then restarts, escalates or drafts a new one |
+| Overnight failures | Looks for a runbook for each failed job, with buttons to restart, escalate, or draft a runbook where none matches |
 | Adoption report | Weekly users, what people search for, and which guides are missing |
 
 ## Why it is built this way
@@ -84,7 +84,7 @@ uvicorn enablement.api:app --port 8080   # then open http://localhost:8080
 ## Technical details
 
 - **Privacy:** there are no accounts. Visitors see each other's changes, and a restart of the server clears them.
-- **Limits:** a rise of 25% or more between October and November is marked as a spike. A credit is priced at $3.
+- **Limits:** a rise of 25% or more between October and November, after rounding to a whole percent, is marked as a spike for a team. Cost without an owner is marked as needing one instead. A credit is priced at $3.
 - **Known gap:** the note on a declined request says that the role is not listed, even when it is.
 - **Data:** eight people, 17 matrix rules, nine requests, seven tools and four failed jobs. The date in the sample is 1 December 2026.
 - **Tests:** the matrix, the access review, the cost totals, the restart rules and the page.

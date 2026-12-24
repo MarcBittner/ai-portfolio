@@ -7,7 +7,7 @@
 [![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
 
 A cloud cost team gets new billing rows each day and has to act on them. This desk shows which team
-is heading over budget, what caused a sudden spike, which savings are confirmed, and what a proposed
+is heading over budget, what caused a sudden spike, which savings are marked verified, and what a proposed
 code change will cost.
 
 **Live demo: [finops-action-lake-desk-demo.tanglement.dev](https://finops-action-lake-desk-demo.tanglement.dev)**
@@ -23,7 +23,7 @@ Visitors share the data, so press **Reset demo data** at the bottom first.
 1. Press **engineer**, then **Raise budget 10%** on the first team. It is refused (403). Press **finance** and raise it again: the budget goes to $66,000.
 2. Under **Anomaly follow-up**, on the first spike press **Assign to**, then **Explain**. The text names the driver and says whether a model or a rule wrote it.
 3. Press **Agent: propose action**, then **Approve**. Accepted savings go from $0 to $9,800. In the savings table, press "Mark implemented" and "Mark verified" on R1. Captured savings show $8,330.
-4. Under **Pull request cost review**, press **Review the diff**. Eight added GPUs would cost $23,944 a month and are blocked. Choose **web-services**, replace the text with `+ sku=cpu-general-hour quantity=` and a 1, and review again. It passes.
+4. Under **Pull request cost review**, press **Review the diff**. Eight added GPUs cost $23,944 a month and are blocked. Choose **web-services** and review only `+ sku=cpu-general-hour quantity=1`: it passes.
 5. Press **Send with X-API-Key**. One row is accepted and two are rejected with a reason, and the completeness target turns to **missed**. **Send with a wrong key** gets a 401.
 
 ## What it does
@@ -40,7 +40,7 @@ Visitors share the data, so press **Reset demo data** at the bottom first.
 
 ## How the AI is kept honest
 
-- **Code does the money math.** Budgets, forecasts, spike sizes and savings come from `engine.py`, and the model receives finished figures. Limit: the forecast repeats the last 7 days, so a spike that is already fixed still pushes it up.
+- **Code does the money math.** `engine.py` computes forecasts, spike sizes and savings totals. The model receives finished figures. Limit: the page records 85% of estimates as captured, so $8,330 is unmeasured. The forecast repeats the last 7 days, so a fixed spike still raises it.
 - **Dollar amounts in model text are checked.** If one is more than about 1 percent off the data, a rule-based text replaces the model's, and the page says so. Limit: percentages, amounts without a dollar sign and the reason given with a proposal are not checked.
 - **The agent has three actions to choose from.** `check_proposal` rejects another tool, a saving of another team, and an owner who does not hold the cost. A rule then makes the proposal instead. Limit: approving `tighten_alert` only writes a line under Activity.
 - **A person approves before a saving moves.** A proposal waits until someone signed in decides. Limit: the demo sign-in has no password, and both roles may approve.
@@ -57,6 +57,7 @@ flowchart LR
   A --> E[engine.py: forecast, spikes, savings] --> S
   A --> D[devflow.py] --> E
   A --> M[ai.py: prompt and checks] -->|optional| G[Model gateway]
+  D-->|optional|G
   M --> H[Person approves] --> S
 ```
 

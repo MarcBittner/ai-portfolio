@@ -41,7 +41,7 @@ Visitors share one copy of the data, so press **Reset sample data** first.
 
 - **Bills at risk come first.** A burn rate does not tell anyone what a customer will lose, so the page starts with stuck bills, their sum and the sites that could be shut off. Limit: it counts bills due within 48 hours. In the sample, a stuck bill with a shutoff notice due in 50 hours is not in that count.
 - **An alert needs two time windows.** `slo.py` raises one only when a long and a short window both burn too fast, so the page alert ends soon after the fix. Limit: the data is hourly, so windows under an hour read the latest hour.
-- **The fix waits for a named commander.** The server refuses the runbook until someone has taken command. Limit: there is no sign-in, so anyone can pick any name on the team.
+- **The fix waits for a named commander.** The server refuses the runbook until someone has taken command. Limit: there is no sign-in, so anyone can pick any name in the list.
 - **An incident closes with a cause, an action, an owner and a date.** The server names the missing fields. Limit: it checks that they are filled, not that they make sense.
 - **Tired engineers do not get the night shift.** The handover refuses an engineer with four or more night pages this week. Limit: it does not take someone off a shift by itself. The overloaded engineer stays on call until you press a button.
 
