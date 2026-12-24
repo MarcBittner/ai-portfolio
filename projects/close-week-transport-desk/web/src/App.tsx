@@ -4,10 +4,10 @@ import { Detail } from "./Detail";
 import { List, Own } from "./Extras";
 import { changes } from "./logic";
 import type { Desk, Move, Review } from "./types";
-import { Week } from "./Week";
+import { type Commit, Week } from "./Week";
 
 const KEY = "close-week-transport-desk-1";
-interface Change { what: string; items: string[]; before: Desk }
+interface Change { what: string; items: string[]; before: Desk; at: string }
 
 function load(): Desk | null {
   try {
@@ -35,9 +35,9 @@ export function App() {
   const [failed, setFailed] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
-  const turn = useRef(0);
   const latest = useRef(state);
-  latest.current = state;
+  const line = useRef<Promise<unknown>>(Promise.resolve());
+  const waiting = useRef(0);
 
   const start = useCallback(async () => {
     setFailed(null);
@@ -53,37 +53,44 @@ export function App() {
         desk = await call<Desk>("/api/sample");
         review = await call<Review>("/api/review", desk);
       }
-      setState({ desk, review });
+      setState((latest.current = { desk, review }));
     } catch (e) { setFailed((e as Error).message); }
   }, []);
   useEffect(() => { void start(); }, [start]);
   useEffect(() => { if (state) store(state.desk); }, [state]);
 
-  /** Resolves to a message when the server refuses the change; the week then stays as it was. */
-  const commit = useCallback(async (desk: Desk, what: string): Promise<string | null> => {
-    const mine = ++turn.current;
-    setBusy(true); setNotice(null);
-    try {
-      const review = await call<Review>("/api/review", desk);
-      if (mine !== turn.current) return null;
-      const old = latest.current;
-      if (old) setChange({ what, before: old.desk, items: changes(old.review, review, desk) });
-      setState({ desk, review });
-      return null;
-    } catch (e) {
-      return (e as Error).message;
-    } finally { if (mine === turn.current) setBusy(false); }
-  }, []);
-  const act = async (desk: Desk | Promise<Desk>, what: string) => {
+  /** Changes wait in line, and each starts from the week the one before it left, so quick edits do not undo each other.
+   *  Resolves to a message when the server refuses the change; the week then stays as it was. */
+  const commit = useCallback<Commit>((edit, what) => {
+    waiting.current++;
     setBusy(true);
-    try { setNotice(await commit(await desk, what)); } catch (e) { setNotice((e as Error).message); setBusy(false); }
+    const done = line.current.then(async () => {
+      setNotice(null);
+      try {
+        const old = latest.current!;
+        const desk = await edit(old.desk);
+        const review = await call<Review>("/api/review", desk);
+        setChange({ what, before: old.desk, items: changes(old.review, review, desk), at: location.hash });
+        setState((latest.current = { desk, review }));
+        return null;
+      } catch (e) {
+        return (e as Error).message;
+      } finally { if (--waiting.current === 0) setBusy(false); }
+    });
+    line.current = done;
+    return done;
+  }, []);
+  /** For buttons: the answer appears at the top of the page, so go there. */
+  const act = async (edit: Parameters<Commit>[0], what: string) => {
+    setNotice(await commit(edit, what));
+    window.scrollTo(0, 0);
   };
 
   if (failed) return <main><h1>Close Week Transport Desk</h1><p className="error" role="alert">{failed}</p><button onClick={start}>Try again</button></main>;
   if (!state) return <main><h1>Close Week Transport Desk</h1><p>Planning the imports…</p></main>;
 
   const { desk, review } = state;
-  const run = ({ kind, id, relief, text }: Move) => void act(call<Desk>("/api/move", { desk, move: { kind, id, relief } }), text);
+  const run = ({ kind, id, relief, text }: Move) => void act((now) => call<Desk>("/api/move", { desk: now, move: { kind, id, relief } }), text);
   const props = { desk, review, busy, commit, run };
   const id = hash.match(/^#\/t\/(.+)$/)?.[1];
   const tabs = [["#/", "This week"], ["#/list", "Import list"], ["#/own", "Your own queue"]];
@@ -101,18 +108,18 @@ export function App() {
       <nav>
         <a className="brand" href="#/">Close Week Transport Desk</a>
         {tabs.map(([to, text]) => <a key={to} href={to} aria-current={(hash || "#/") === to ? "page" : undefined}>{text}</a>)}
-        <button disabled={busy} onClick={() => void act(call<Desk>("/api/sample"), "Sample data reset")}>Reset sample data</button>
+        <button disabled={busy} onClick={() => void act(() => call<Desk>("/api/sample"), "Sample data reset")}>Reset sample data</button>
       </nav>
       <main>
         {notice && <p className="error" role="alert">{notice}</p>}
-        {change && <div className="change" role="status">
+        {change && (!["#/list", "#/own"].includes(hash) || change.at === hash) && <div className="change" role="status">
           <div><b>{change.what}.</b> {change.items.length ? <ul>{change.items.map((t) => <li key={t}>{t}</li>)}</ul> : "No decision changed."}</div>
-          <button disabled={busy} onClick={() => void act(change.before, "Undone")}>{change.what === "Undone" ? "Redo" : "Undo"}</button>
+          <button disabled={busy} onClick={() => void act(() => change.before, "Undone")}>{change.what === "Undone" ? "Redo" : "Undo"}</button>
           <button aria-label="Close this message" onClick={() => setChange(null)}>✕</button>
         </div>}
         {page}
       </main>
-      <footer>The health plan, its team, transports and costs are invented. Your changes stay in this browser.</footer>
+      <footer>The sample health plan, its team, transports and costs are invented. Your changes are saved in this browser only.</footer>
     </>
   );
 }

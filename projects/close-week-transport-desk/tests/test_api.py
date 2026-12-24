@@ -66,3 +66,11 @@ def test_the_tables_go_out_and_come_back(desk):
     assert post("/api/from-text", {"calendar": desk["calendar"], **text}) == desk
     text["queue"] = text["queue"].replace("passed", "perhaps", 1)
     assert "line 3: test must be passed, open or failed" in post("/api/from-text", {"calendar": desk["calendar"], **text}, 422)["error"]
+
+
+def test_a_mistyped_address_leads_back_to_the_page():
+    for path in ("/week", "/docs", "/list/x"):
+        r = client.get(path, follow_redirects=False)
+        assert (r.status_code, r.headers["location"]) == (307, "/")
+    r = client.get("/api/nope")
+    assert (r.status_code, r.json()) == (404, {"error": "There is nothing at this address."})

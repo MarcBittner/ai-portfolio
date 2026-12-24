@@ -5,6 +5,7 @@ import time
 import pytest
 
 from cases import SECOND, desk, prod, random_desk, tr
+from transportdesk.advice import review
 from transportdesk.engine import AFTER, FIRST, SECOND_W, best_plan, blockers, simulate, total_cost
 from transportdesk.sample import sample
 
@@ -169,3 +170,10 @@ def test_the_sample_traps(anyway, kind, change):
     t = next(t for t in d.queue if t.id.endswith(anyway))
     windows = {**best_plan(d).windows, t.id: FIRST}
     assert [(p.kind, p.change[-3:]) for p in simulate(d, windows).problems] == [(kind, change)]
+
+
+def test_a_long_chain_on_one_object_is_explained_quickly():
+    start = time.perf_counter()
+    r = review(desk(*[tr(f"T{i}", 1 + i, "X", watch_hours=0) for i in range(14)]))
+    assert all(t["window"] == FIRST for t in r["transports"])
+    assert time.perf_counter() - start < 1.0

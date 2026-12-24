@@ -4,9 +4,10 @@ from typing import Annotated, Literal
 
 from fastapi import FastAPI, Request
 from fastapi.exceptions import RequestValidationError
-from fastapi.responses import JSONResponse
+from fastapi.responses import JSONResponse, RedirectResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import Field
+from starlette.exceptions import HTTPException
 
 from .advice import apply_move, review
 from .models import Calendar, Desk, Strict
@@ -16,7 +17,7 @@ from .table import BadTable, from_text, plain, to_text
 MAX_BODY = 200_000
 WEB = Path(os.environ.get("WEB_DIST", Path(__file__).parents[2] / "web" / "dist"))
 
-app = FastAPI(title="Close Week Transport Desk")
+app = FastAPI(title="Close Week Transport Desk", docs_url=None, redoc_url=None, openapi_url=None)
 
 Text = Annotated[str, Field(max_length=60_000)]
 
@@ -59,6 +60,14 @@ async def invalid(_: Request, exc: RequestValidationError):
 @app.exception_handler(BadTable)
 async def bad_table(_: Request, exc: BadTable):
     return refuse(str(exc))
+
+
+@app.exception_handler(HTTPException)
+async def nothing_here(request: Request, exc: HTTPException):
+    path = request.url.path
+    if exc.status_code == 404 and request.method == "GET" and path != "/" and not path.startswith(("/api/", "/assets/")):
+        return RedirectResponse("/")
+    return refuse("There is nothing at this address." if exc.status_code == 404 else "The request could not be read.", exc.status_code)
 
 
 @app.middleware("http")

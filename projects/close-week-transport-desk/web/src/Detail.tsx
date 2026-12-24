@@ -12,7 +12,7 @@ export function Detail({ id, desk, review, busy, commit, run }: PageProps & { id
   const title = (x: string) => titles.get(x) ?? x;
   const own = review.moves.filter((m) => m.into.includes(id));
   const save = (patch: Partial<Transport>, what: string) =>
-    commit({ ...desk, queue: desk.queue.map((x) => (x.id === id ? { ...x, ...patch } : x)) }, `${t.title}: ${what}`);
+    commit((now) => ({ ...now, queue: now.queue.map((x) => (x.id === id ? { ...x, ...patch } : x)) }), `${t.title}: ${what}`);
   const a = row.production, waits = row.window === 3;
 
   return (
@@ -26,7 +26,7 @@ export function Detail({ id, desk, review, busy, commit, run }: PageProps & { id
         <section className="card">
           <h2>{waits ? "If you import it anyway on" : "What production holds after"} {nightOf(desk.calendar, a.window)}</h2>
           {a.problems.length ? <ul className="harms">{a.problems.map((p, i) => <li key={i}>{harm(p, title)}</li>)}</ul>
-            : <p>{waits ? "No object would hold a wrong version. It waits for the reason above." : "No unready change comes along, and no live change is lost."}</p>}
+            : <p>{waits ? "No object would hold a wrong version. It waits for the reason above." : "No change that waits comes along, and no live change is lost."}</p>}
           <div className="scroll"><table className="objects">
             <thead><tr><th>Object</th><th>In production now</th><th>After that import</th></tr></thead>
             <tbody>{a.objects.map((o) => (

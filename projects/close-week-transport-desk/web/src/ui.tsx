@@ -3,9 +3,9 @@ import { nightOf } from "./logic";
 import type { Calendar, Row } from "./types";
 
 export function Badge({ row, calendar }: { row: Row; calendar: Calendar }) {
-  const kind = row.window === 3 ? "wait" : row.if_tested.length ? "if" : "go";
+  const kind = row.window === 3 ? "wait" : row.needs.length ? "if" : "go";
   const sign = { wait: "✕", if: "?", go: "✓" }[kind];
-  const text = row.window === 3 ? "After the close" : nightOf(calendar, row.window) + (kind === "if" ? ", if tested" : "");
+  const text = row.window === 3 ? "After the close" : nightOf(calendar, row.window) + (kind === "if" ? `, if ${row.needs.join(" and ")}` : "");
   return <span className={`badge ${kind}`}><i aria-hidden>{sign}</i>{text}</span>;
 }
 

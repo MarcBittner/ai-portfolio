@@ -32,7 +32,7 @@ export function changes(before: Review, after: Review, desk: Desk): string[] {
 
 /** One sentence for one thing an import would break. */
 export function harm(p: Problem, title: (id: string) => string): string {
-  if (p.kind === "carried") return `${p.object} would go live with ${p.change} inside it (${title(p.change)}). Nobody released that for production.`;
+  if (p.kind === "carried") return `${p.object} also holds ${p.change} (${title(p.change)}). That change is not in the plan, and it would go live too.`;
   if (p.kind === "undone") return `${p.object} would lose ${p.change} (${title(p.change)}). That change is live today or goes in first, and this version is older.`;
   if (p.kind === "missing") return `${p.object} would not exist in production. It comes with ${p.change}. The program would stop with a short dump.`;
   return `${p.object} would be an older version than the one this was tested with. The newer one comes with ${p.change}.`;

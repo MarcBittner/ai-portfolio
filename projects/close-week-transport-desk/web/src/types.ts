@@ -12,7 +12,7 @@ export interface Desk {
 export interface Problem { kind: "carried" | "undone" | "missing" | "untested pair"; object: string; change: string; by: string }
 export interface Content { object: string; used_only: boolean; now: string[]; then: { id: string; state: "live" | "new" | "carried" | "undone" }[] }
 export interface Row {
-  id: string; window: 1 | 2 | 3; why: string; cost: number; if_tested: string[]; release_again: string[];
+  id: string; window: 1 | 2 | 3; why: string; cost: number; needs: string[]; release_again: string[];
   production: { window: 1 | 2; problems: Problem[]; objects: Content[] };
 }
 export interface Move { kind: string; id: string; relief: Record<string, number>; text: string; saves: number; hours: number; who: string; into: string[]; out: string[] }

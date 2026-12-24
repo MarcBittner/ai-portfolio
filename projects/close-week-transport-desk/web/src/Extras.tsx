@@ -37,7 +37,7 @@ export function Own({ desk, busy, commit }: { desk: Desk; busy: boolean; commit:
     if (!text) return;
     setReading(true); setProblem(null);
     try {
-      const failed = await commit(await call<Desk>("/api/from-text", { calendar: desk.calendar, ...text }), "Your queue is planned");
+      const failed = await commit((now) => call<Desk>("/api/from-text", { calendar: now.calendar, ...text }), "Your queue is planned");
       if (failed) setProblem(failed); else location.hash = "#/";
     } catch (e) { setProblem((e as Error).message); } finally { setReading(false); }
   };

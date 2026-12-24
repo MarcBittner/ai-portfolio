@@ -1,8 +1,8 @@
-import { day, money, nightOf } from "./logic";
+import { day, harm, money, nightOf } from "./logic";
 import type { Desk, Move, Review } from "./types";
 import { Badge, Field } from "./ui";
 
-export type Commit = (desk: Desk, what: string) => Promise<string | null>;
+export type Commit = (edit: (now: Desk) => Desk | Promise<Desk>, what: string) => Promise<string | null>;
 export interface PageProps { desk: Desk; review: Review; busy: boolean; commit: Commit; run: (m: Move) => void }
 
 export function Moves({ desk, list, busy, run }: { desk: Desk; list: Move[]; busy: boolean; run: (m: Move) => void }) {
@@ -17,7 +17,7 @@ export function Moves({ desk, list, busy, run }: { desk: Desk; list: Move[]; bus
             {m.out.length > 0 && <strong className="push">Pushes out: {m.out.map(title).join("; ")}.</strong>}</p>
         </div>
         <span className="saves">saves {money(m.saves)}</span>
-        <button className={i ? "" : "primary"} disabled={busy} onClick={() => run(m)}>Do this</button>
+        <button className={i ? "" : "primary"} disabled={busy} onClick={() => run(m)}>Add to plan</button>
       </li>
     ))}</ol>
   );
@@ -25,22 +25,24 @@ export function Moves({ desk, list, busy, run }: { desk: Desk; list: Move[]; bus
 
 export function Week({ desk, review, busy, commit, run }: PageProps) {
   const byId = new Map(desk.queue.map((t) => [t.id, t]));
+  const titles = new Map([...desk.production, ...desk.queue].map((t) => [t.id, t.title]));
   const c = desk.calendar;
   const going = review.transports.filter((t) => t.window < 3).length;
   const waiting = review.transports.filter((t) => t.window === 3);
   const worst = [...waiting].sort((a, b) => b.cost - a.cost).find((t) => t.production.problems.length);
   const setDate = (key: keyof typeof c, label: string) => (v: string) =>
-    commit({ ...desk, calendar: { ...c, [key]: key === "nights" ? Number(v) : v } }, `${label} changed`);
+    commit((now) => ({ ...now, calendar: { ...now.calendar, [key]: key === "nights" ? Number(v) : v } }), `${label} changed`);
 
   return (
     <>
       <h1>Which transports go to production before the books close?</h1>
-      <p className="lead">For the manager of an SAP finance team. The freeze starts {day(c.freeze)}. Of {desk.queue.length} transports, <b>{going} can go</b> and <b>{waiting.length} wait</b>.
-        Waiting costs <b>{money(review.cost)}</b>.</p>
+      <p className="lead">For the manager of an SAP finance team. The freeze starts {day(c.freeze)}. Of {desk.queue.length} transports, <b>{going} can go</b> and <b>{waiting.length} {waiting.length === 1 ? "waits" : "wait"}</b>.
+        Waiting costs <b>{money(review.cost)}</b>, added up from the estimates on each transport.</p>
 
       {worst && (
         <section className="card trap">
-          <div><h2>The costliest trap: {byId.get(worst.id)!.title}</h2><p>{worst.why}</p></div>
+          <div><small>The costliest trap</small><h2>{byId.get(worst.id)!.title}</h2>
+            <p>{harm(worst.production.problems.find((p) => p.by === worst.id) ?? worst.production.problems[0], (x) => titles.get(x) ?? x)}</p></div>
           <a className="button next" href={`#/t/${encodeURIComponent(worst.id)}`}>See what it would break</a>
         </section>
       )}
@@ -72,7 +74,7 @@ export function Week({ desk, review, busy, commit, run }: PageProps) {
               </section>
             );
           })}
-          <p className="muted">{review.problems === 0 && going > 0 && "Checked by replaying the imports: no untested change goes along, no live change is lost. "}
+          <p className="muted">{review.problems === 0 && going > 0 && "Checked by replaying the imports: no change that waits goes along, no live change is lost. "}
             {!review.exact && "This queue is too tangled to try every combination, so a cheaper plan may exist."}</p>
         </div>
         <aside className="card">
@@ -84,7 +86,7 @@ export function Week({ desk, review, busy, commit, run }: PageProps) {
                 <div className="line"><b>{p.name}</b><span>{p.used} of {p.free} h</span></div>
                 <div className={`meter ${p.used >= p.free && p.used ? "full" : ""}`}><i style={{ width: `${p.free ? Math.min(100, (100 * p.used) / p.free) : 0}%` }} /></div>
                 <Field label={`${person.hours} h, less ${person.close_hours} h close work, less incidents`} type="number" min={0} max={200} value={person.incident_hours}
-                  onSave={(v) => commit({ ...desk, team: desk.team.map((x) => (x.name === p.name ? { ...x, incident_hours: Number(v) } : x)) }, `${p.name}: incident hours changed to ${v}`)} />
+                  onSave={(v) => commit((now) => ({ ...now, team: now.team.map((x) => (x.name === p.name ? { ...x, incident_hours: Number(v) } : x)) }), `${p.name}: incident hours changed to ${v}`)} />
               </div>
             );
           })}

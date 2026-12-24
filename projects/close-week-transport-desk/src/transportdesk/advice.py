@@ -18,7 +18,7 @@ from .engine import (
 )
 from .models import Desk, Transport
 
-STAND_IN = "Second approver"
+STAND_IN = "Second approver, to be named"
 
 
 def day(d) -> str:
@@ -98,27 +98,41 @@ def built_on(desk: Desk, plan: Plan, t: Transport) -> list[Transport]:
     return [s for s in desk.queue if s.id != t.id and s.released < t.released and plan.windows[s.id] != AFTER and needs & set(s.objects)]
 
 
-def open_tests(desk: Desk, plan: Plan, t: Transport) -> list[str]:
-    """Tests still open on this transport or on anything it is built on."""
-    found = {t.id} if t.test == "open" else set()
-    for s in built_on(desk, plan, t):
-        found |= set(open_tests(desk, plan, s))
-    return sorted(found)
+def still_to_do(desk: Desk, plan: Plan, t: Transport) -> dict[str, list[str]]:
+    """Tests, approvals and new releases the plan counts on, for this transport and all it is built on."""
+    found: dict[str, set[str]] = {"tested": set(), "approved": set(), "released again": set()}
+    look, seen = [t], {t.id}
+    while look:
+        x = look.pop()
+        if x.test == "open":
+            found["tested"].add(x.id)
+        if x.approver == STAND_IN:
+            found["approved"].add(x.id)
+        if x.clean:
+            found["released again"].add(x.id)
+        below = [s for s in built_on(desk, plan, x) if s.id not in seen]
+        seen |= {s.id for s in below}
+        look += below
+    return {what: sorted(ids) for what, ids in found.items() if ids}
 
 
 def condition(desk: Desk, plan: Plan, t: Transport) -> str:
-    tests = open_tests(desk, plan, t)
-    if not tests:
-        return ""
-    what = "its test passes" if tests == [t.id] else f"the test of {names(tests)} passes" if len(tests) == 1 else f"the tests of {names(tests)} pass"
-    return f"Only if {what} by {day(window_date(desk, plan.windows[t.id]))}."
+    todo, parts = still_to_do(desk, plan, t), []
+    if tests := todo.get("tested"):
+        what = "its test passes" if tests == [t.id] else f"the test of {names(tests)} passes" if len(tests) == 1 else f"the tests of {names(tests)} pass"
+        parts.append(f"Only if {what} by {day(window_date(desk, plan.windows[t.id]))}.")
+    developer = {x.id: x.developer for x in desk.queue}
+    parts += [f"Only once someone other than {developer[i]} approves {'it' if i == t.id else i}." for i in todo.get("approved", [])]
+    if others := [i for i in todo.get("released again", []) if i != t.id]:
+        parts.append(f"Only once the new release of {names(others)} is ready.")
+    return " ".join(parts)
 
 
 def going_reason(desk: Desk, plan: Plan, t: Transport) -> str:
     window = plan.windows[t.id]
     parts = []
     if t.clean:
-        parts.append(f"{t.developer} releases it again and has it retested, {t.rework_hours} h, built on what production holds after the first night.")
+        parts.append(f"{t.developer} releases it again and has it retested and approved, {t.rework_hours} h, built on what production holds after the first night.")
     if below := built_on(desk, plan, t):
         parts.append(f"Goes after {names([x.id for x in below])}, which it is built on.")
     if text := condition(desk, plan, t):
@@ -242,7 +256,7 @@ def memo(desk: Desk, plan: Plan, rows: dict[str, dict]) -> str:
         going = import_order(desk, plan.windows, window)
         lines += ["", f"{day(date)}, in this order:" if going else f"{day(date)}: no import."]
         for n, t in enumerate(going, 1):
-            extra = [f"{t.developer} releases it again and has it retested first, {t.rework_hours} h."] if t.clean else []
+            extra = [f"{t.developer} releases it again and has it retested and approved first, {t.rework_hours} h."] if t.clean else []
             extra += [condition(desk, plan, t)]
             lines.append(" ".join(x for x in (f"{n}. {t.id} {t.title}.", *extra, f"{t.watcher} watches it, {t.watch_hours} h.") if x))
     waiting = [t for t in desk.queue if plan.windows[t.id] == AFTER]
@@ -264,7 +278,7 @@ def review(desk: Desk) -> dict:
         rows.append({
             "id": t.id, "window": w, "why": waiting_reason(desk, plan, t) if waits else going_reason(desk, plan, t),
             "cost": (window_date(desk, w) - desk.calendar.first).days * t.day_cost + (t.miss_cost if waits else 0),
-            "if_tested": [] if waits else open_tests(desk, plan, t),
+            "needs": [] if waits else list(still_to_do(desk, plan, t)),
             "release_again": release_again(desk, plan, t), "production": production_with(desk, plan, t),
         })
     used = used_hours(desk, plan.windows)

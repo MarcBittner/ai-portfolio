@@ -27,11 +27,34 @@ def test_the_reason_names_the_fix_that_would_be_undone():
 
 def test_a_plan_that_waits_for_a_test_says_so():
     r = review(sample())
-    assert row(r, "416")["if_tested"] == ["FDVK900416"]
+    assert row(r, "416")["needs"] == ["tested"]
     # 420 is tested itself, but uses the class of 416.
     assert row(r, "420")["window"] == SECOND_W
-    assert row(r, "420")["if_tested"] == ["FDVK900416"]
+    assert row(r, "420")["needs"] == ["tested"]
     assert "Only if the test of FDVK900416 passes by Tue 29 Sep" in row(r, "420")["why"]
+
+
+def test_a_planned_approval_is_not_reported_as_given():
+    d = apply_move(desk(tr("A", 10, "X", approver="Dev"), tr("B", 12, "Y", uses=["X"])), "approval", "A")
+    r = review(d)
+    assert row(r, "A")["window"] == FIRST
+    assert row(r, "A")["needs"] == ["approved"]
+    assert "Only once someone other than Dev approves it." in row(r, "A")["why"]
+    assert "Tested, approved" not in row(r, "A")["why"]
+    # B is approved itself, but uses the object of A.
+    assert row(r, "B")["needs"] == ["approved"]
+    assert "Only once someone other than Dev approves it." in r["memo"]
+
+
+def test_a_planned_new_release_is_not_reported_as_done():
+    r = review(apply_move(sample(), "clean", "FDVK900409"))
+    assert row(r, "409")["needs"] == ["released again"]
+    assert "retested and approved" in row(r, "409")["why"]
+    assert "retested and approved" in r["memo"]
+    # What is built on a new release waits for it too.
+    r = review(desk(tr("A", 10, "X", clean=True), tr("B", 12, "Y", uses=["X"])))
+    assert row(r, "B")["needs"] == ["released again"]
+    assert "Only once the new release of A is ready." in row(r, "B")["why"]
 
 
 def test_out_of_hours_is_a_reason_of_its_own():
