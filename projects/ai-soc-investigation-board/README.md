@@ -1,41 +1,83 @@
 # AI-SOC investigation board
 
-![Investigation queue, agent steps and evaluation](docs/screenshot.png)
+[![Live demo](https://img.shields.io/badge/live-demo-2ea44f)](https://ai-soc-investigation-board-demo.tanglement.ai)
+[![projects CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![License: Proprietary](https://img.shields.io/badge/license-proprietary-red.svg)](https://github.com/MarcBittner/ai-portfolio/blob/main/LICENSE)
+[![Python](https://img.shields.io/badge/Python-3776AB?logo=python&logoColor=white)](https://www.python.org/)
+[![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
 
-An agent that investigates security alerts on its own, hands the uncertain ones to a person, and a board that shows whether the platform is fit to run in production. Everything is synthetic: 33 alerts built from 11 kinds of incident, each with a known right answer.
+A security team that lets software investigate alerts has to know what it closes wrongly, how fast
+it is and what each case costs. This app has a sample alert queue, a simulated speed drill and a
+cost estimate, and lets a person record a different verdict.
 
-It answers three questions an engineering leader running a managed-detection platform has to answer:
+**Live demo: [ai-soc-investigation-board-demo.tanglement.ai](https://ai-soc-investigation-board-demo.tanglement.ai)**
 
-1. **Can the agent investigate, and can a person overrule it?** Each alert gets six tool calls (asset, sign-in log, process tree, network flows, threat intel, change calendar), a score, a verdict and a confidence. Below the review threshold it goes to an analyst, who confirms or overrides it. Every override is stored as a new evaluation case.
-2. **Is it ready to run in production?** An incident drill shows the error budget burning when the model provider is slow or the queue backs up, which alert pages the on-call, the runbook, and which mitigation actually stops the burn. A readiness gate is computed live from the same numbers.
-3. **What does one investigation cost?** Model tokens by tier plus infrastructure, per investigation, per day and per month, with and without routing easy alerts to a small model.
+All alerts, prices and timings are invented.
 
-## Try it (about three minutes)
+![Alert queue with verdicts and the evaluation table](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/ai-soc-investigation-board/docs/main.webp)
 
-1. **Investigate** tab: click the alert "Valid session token replayed from a new network". The agent finds nothing and calls it benign at low confidence, so it goes to an analyst. Ask for the model second opinion, then sign it as a threat.
-2. Drag the review threshold down to 0.40. The evaluation table now shows three threats closed wrongly. At 0.60 it shows none, and the cost is more alerts for analysts.
-3. **Production readiness** tab: run "Model provider is slow" with no mitigation (page), then with "Add investigation workers" (still burning), then "Fail over to the small model" (recovered). The readiness gate fails at threshold 0.40 and passes at 0.60.
-4. **Cost** tab: change alerts per day and switch routing off.
+## Try it
 
-## Why it is built this way
+1. On **1 · Investigate**, click a row titled "Valid session token replayed from a new network". The tools find nothing, so it reads benign with low confidence and goes to an analyst.
+2. Press **Ask the model for a second opinion**, type a name in the analyst box and press **Confirm threat**.
+3. Drag **Review threshold** down to 0.40. The evaluation table shows three threats closed wrongly at that level, and none at 0.60.
+4. Open **2 · Production readiness**. Pick "Model provider is slow" and press **Run**, then try "Add investigation workers", then "Fail over to the small model". Only the last one recovers.
+5. Open **3 · Cost per investigation**, untick "route easy alerts to the small model" and press **Update**.
 
-- **Code decides, a model comments.** The verdict comes from the tool evidence. The model gives a second opinion; if it disagrees, the alert goes to a person. It never closes anything.
-- **The evaluation can fail.** Labels come from the scenario that generated each alert, not from the agent, and one incident type has no visible signal, so the agent misses it at a low threshold. That is the point of the threshold table.
-- **Readiness is computed, not asserted.** A check passes or fails from the live evaluation, drill and cost numbers.
+## Screens
+
+| Screen | What it does |
+|---|---|
+| 1 · Investigate | The queue, the steps for one alert, an analyst sign-off and the threshold table |
+| 2 · Production readiness | A simulated incident drill and a readiness gate |
+| 3 · Cost per investigation | Cost of one case, of a month, and what routing saves |
+
+## How the AI is kept honest
+
+- **Code gives the verdict.** A weighted score over fixed tool results decides malicious or benign. The model only gives a second reading. The limit: a disagreement is shown in a note, and the queue does not move the alert.
+- **The evaluation can fail.** Each label comes from the scenario that made the alert, and one kind of incident has no visible signal. The limit: the same data set defines both the signals and the labels.
+- **A sign-off needs a name.** A determination with an empty name is refused. The limit: there is no login, so the name is not checked.
+- **The gate shows its parts.** Missed threats, mitigations, runbooks and cost are computed from the current data. The limit: the checks for the objective, the burn alerts and analyst feedback are fixed as passing.
+
+![The evaluation table and readiness results after the steps](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/ai-soc-investigation-board/docs/after.webp)
+
+## Architecture
+
+```mermaid
+flowchart LR
+  B[Browser page] --> A[FastAPI app]
+  A --> I[Agent: six tool reads and a score]
+  A --> E[Evaluation over labelled alerts]
+  A --> R[Drill, gate and cost model]
+  A --> L[(Analyst log in memory)]
+  A -.second reading.-> G[Model gateway]
+```
+
+## Stack
+
+| Layer | Choice |
+|---|---|
+| App | Python, FastAPI, Uvicorn, one static HTML page |
+| Data | Alerts built in code; analyst log in memory |
+| Model | Optional chat completions gateway set by `LLM_GATEWAY_URL` |
+| Tests | pytest and a browser walk script |
 
 ## Run it
 
+Needs Python 3.11 or newer. From the project folder:
+
 ```bash
-pip install -e '.[dev]'
+pip install -e ".[dev]"
 pytest -q
 uvicorn socboard.api:app --port 8080
 ```
 
 ## Technical details
 
-- Python 3.11, FastAPI, one static page. No external service is required. `GET /health` for the container probe.
-- `agent.py`: fixed tool order, weighted signal score, malicious at 1.5 points or more, confidence is distance from that line scaled to 0..1. `evaluate.py` sweeps review thresholds and counts automatic decisions that disagree with the label, separately counting threats closed as benign.
-- `reliability.py`: SLO of 95% of investigations determined within 120 s, burn rate against that budget, page at 14.4x and ticket at 6x. Stage latencies are fixed with a repeatable spread, so results repeat; it is a model, not a benchmark. The kubectl and paging steps are described, not executed.
-- `cost.py`: prices per million tokens, worker-second and per-query cost are assumptions at the top of the file. Tool calls are code and use no tokens; planning and summaries use the small model, the final write-up uses the large model only for alerts sent to analysts.
-- `review.py` keeps the last 200 analyst determinations in memory. They reset when the container restarts.
-- The model is reached through an OpenAI-style gateway set by `LLM_GATEWAY_URL`. Without it the page says no model answered and everything else works.
+- **Alerts:** 33 alerts from 11 kinds of incident, three of each, most of them alike.
+- **Score:** signals add or subtract points, and a score of 1.5 or more is malicious. Confidence is the distance from that line, scaled to at most 1.
+- **Drill:** the objective is 95% of investigations within 120 seconds. Burn alerts page at 14.4 times and ticket at 6 times. Stage times are fixed with a repeatable spread, so this is a model, not a benchmark. No infrastructure is changed.
+- **Cost:** token prices, worker time and query cost are assumptions written in `cost.py`.
+- **Analyst log:** the last 200 determinations, shared by all visitors and lost on restart. Overrides among the stored ones are counted and are not fed into the evaluation, although the page says they become evaluation cases.
+- **Model:** the request carries no key and no model name. Without a gateway the page says no model answered.
+- **Not included:** real alert sources, sign-in and saved data.
