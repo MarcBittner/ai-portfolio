@@ -1,36 +1,92 @@
-# major-account-adoption-desk
+# Major Account Adoption Desk
 
-[![CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![Live demo](https://img.shields.io/badge/live-demo-2ea44f)](https://major-account-adoption-desk-demo.tanglement.dev)
+[![projects CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![License: Proprietary](https://img.shields.io/badge/license-proprietary-red.svg)](https://github.com/MarcBittner/ai-portfolio/blob/main/LICENSE)
+[![TypeScript](https://img.shields.io/badge/TypeScript-3178C6?logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
+[![React 18](https://img.shields.io/badge/React-18-61DAFB?logo=react&logoColor=black)](https://react.dev/)
+[![Hono](https://img.shields.io/badge/Hono-E36002?logo=hono&logoColor=white)](https://hono.dev/)
+[![Node 22](https://img.shields.io/badge/Node-22-5FA04E?logo=nodedotjs&logoColor=white)](https://nodejs.org/)
 
-Live: https://major-account-adoption-desk-demo.tanglement.dev
+A software vendor has a few very large customers whose teams adopt its developer platform one workload at a
+time. This app is for the people who look after them. It shows which account is at risk, what
+blocks the next workload, and how large a commitment the usage can carry.
 
-![portfolio scorecard of five major accounts](docs/screenshot.png)
+**Live demo: [major-account-adoption-desk-demo.tanglement.dev](https://major-account-adoption-desk-demo.tanglement.dev)**
 
-The person who leads go-to-market for a developer platform's largest accounts has to know which account is slipping, what is stopping each workload from reaching production, and what multi-year commit is safe to sign. This desk answers those on one page, from usage and blockers, and collects what Product needs to hear. All accounts, people, figures and prices are invented.
+The accounts, people, usage and prices are invented.
+
+![The portfolio scorecard above one account plan](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/major-account-adoption-desk/docs/main.webp)
 
 ## Try it
 
-1. Read the **Portfolio scorecard**, then press **Atlas Cloudworks**. Its plan lists each target workload, what it competes with, and the blocker on it.
-2. On the row **Per-tenant customer code**, press **Mark cleared**. The blocker leaves the next best actions, and **yearly potential blocked** at the top goes down.
-3. Under **Structure the commit**, type `5000000` into **Average yearly commit ($)**. The deal reads **Over-committed** and lists who must approve it.
-4. Press **Use suggested commit** to get a commit the forecast covers.
-5. Press **Draft opening with AI** for the first paragraph of an executive business review. The line under it says where the text came from. **Reset** restores the sample data.
+1. In **Portfolio scorecard**, open the enterprise software account, the last row. Its largest workload is waiting on a legal review.
+2. Press **Mark cleared** on that workload. Yearly spend that is blocked falls from $5.58M to $3.66M, and moving the workload to production becomes a next action.
+3. Under **Structure the commit**, set **Average yearly commit ($)** to 5,000,000. The deal turns to "Over-committed", with the gap per year and who must approve.
+4. Press **Use suggested commit**. The figure becomes 1,050,000 and the deal fits the forecast.
+5. Under **Executive business review**, press **Draft opening with AI**. You get one paragraph, and the line below it says who wrote it and what was checked.
 
-## Why it is built this way
+## What it does
 
-- Health, next actions and the forecast are calculated from monthly usage, pipeline stage and blockers. Nobody types a status in, so the scorecard cannot disagree with the account.
-- The forecast counts an early workload at a fraction of its full spend, and a blocked one at less again. A commit is then tested year by year against it.
-- A language model may word the review opening, and code checks it: every figure must appear in the account facts, the account must be named, and no promises. A draft that fails, or a model that is down, gives a standard opening and the reason.
-- The server keeps no state. Your browser sends the blockers you have cleared, so visitors never see each other's changes.
+| Part | What it does |
+|---|---|
+| Portfolio scorecard | Health, run rate, growth, commitment pace, blocked spend and first action per account |
+| Account plan | The workloads of one account with stage, yearly value and blocker |
+| Next best actions | Ranks falling usage first, then blockers, commercial steps and expansion |
+| Structure the commit | Sets forecast against commitment per year and names the approvals |
+| Executive business review | Drafts the opening paragraph for the meeting |
+| Signals for Product | Requests from blocked workloads, ranked by the spend that waits on them |
+
+## How the AI is kept honest
+
+- **The model writes one paragraph.** Health, actions, forecast and deal checks are arithmetic in `src/rules.ts`. The model gets a short list of facts and returns the opening text. A person should still read it before a customer does.
+- **A figure outside the facts is thrown out.** Each figure in the draft must appear in the facts it was given. It is a match on digits. "Forty percent" in words passes, and so does a real figure used in the wrong place.
+- **Common promises are blocked.** A draft with "guarantee", "we promise" or "free of charge" is dropped, as is one that does not name the account. Other wording passes, such as "has our word".
+- **It works without a model.** If a draft is refused or no model answers, a standard opening built from the same facts appears, with the reason. It is plain text put together by code.
+
+![The drafted opening with its source and the check result](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/major-account-adoption-desk/docs/after.webp)
+
+## Architecture
+
+```mermaid
+flowchart LR
+  B[Browser: React] -->|cleared blockers, terms| S[Hono on Node]
+  D[Sample accounts] --> R[Rules: health, actions, forecast, deal]
+  S --> R --> B
+  R -->|facts| M[Model gateway, optional]
+  M --> C[Figures, name and promise check]
+  C --> B
+  T[Standard opening] --> B
+```
+
+## Stack
+
+| Layer | Choice |
+|---|---|
+| Page | TypeScript, React 18, Vite |
+| Server | Hono on Node 22, bundled with esbuild |
+| Data | Sample accounts in `src/data.ts`, no database |
+| AI | A chat-completions gateway set with `LLM_GATEWAY_URL`, optional |
+| Tests | Vitest |
+
+## Run it
+
+Needs Node 22.
+
+```bash
+cd projects/major-account-adoption-desk
+npm install
+npm run build
+npm test
+export LLM_GATEWAY_URL=...   # optional, a chat-completions gateway
+npm start   # http://localhost:8080
+```
 
 ## Technical details
 
-- TypeScript throughout. A [Hono](https://hono.dev) API on Node 22, React 18 front end built with Vite.
-- `src/rules.ts` holds scorecard, actions, forecast, deal and product-signal logic. `src/brief.ts` holds the model call and its checks.
-- Tests (Vitest) cover those rules, the draft check, the fallback and the API. CI type-checks, tests and builds.
-- `LLM_GATEWAY_URL` points at an OpenAI-compatible endpoint. Without it the standard opening is used.
-- Not included: sign-in, saved edits, CRM or billing data feeds, real price lists.
-
-```sh
-docker build -t major-account-adoption-desk . && docker run -p 8080:8080 major-account-adoption-desk
-```
+- **Privacy:** the server keeps no state. Cleared blockers and deal terms live in the page and go away on reload. When a gateway is set, it receives the account facts and the visitor's IP address.
+- **Forecast:** today's usage plus the room left in each workload, weighted by stage and cut to 0.4 of that while a blocker is open. New use ramps up over 18 months.
+- **Commit:** the suggestion is 90% of the average yearly forecast, rounded down to $50,000. It assumes 3 years, 15% discount and a ramp. Change those and it may no longer fit.
+- **Approvals:** over 15% discount goes to the deal desk, over 25% also to finance. Multi-year or ramped terms go to legal. A gap to the forecast goes to finance.
+- **Limits:** stage weights are set by hand, not learned from past deals.
+- **Not included:** sign-in, saved plans, or a link to a CRM or billing system.
