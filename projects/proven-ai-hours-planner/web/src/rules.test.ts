@@ -146,3 +146,8 @@ describe("dates and totals", () => {
     expect(t.bridge.slice(0, -1).reduce((a, s) => a + s.hours, 0)).toBe(10);
   });
 });
+
+it("shows no step for work claimed twice when there is one claim", () => {
+  const one = analyse([{ task: "A", team: "T", claim: "C", hours: 35, start: 3, connector: "none" }], [], { share: 25, weeks: 3 });
+  expect(one[0].bridge.map((b) => b.hours)).toEqual([35, -35, 0]);
+});

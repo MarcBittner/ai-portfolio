@@ -42,7 +42,7 @@ A claim opens a page with the people, the averages and the sum behind its result
 - **A saving is a difference between two groups.** Regular users are compared with colleagues on the same work who have not used AI, before and after the start. This does not remove the effect of who chose to use AI.
 - **Work that comes back counts against the claim.** Time is divided by finished items, so quick drafts that are sent back can end up as a cost. This relies on the log recording what was returned.
 - **Weak proof counts as zero.** The 90% range must leave out zero, and each group needs 5 people. A real but small saving can be missed this way.
-- **The model writes sentences, code writes the figures.** The model puts marks where numbers belong. A draft with a number of its own, a missing task or a saving without proof is replaced by a fixed text, and the page says so. The check reads words, not meaning, so read the note before you send it.
+- **The model writes sentences, code writes the figures.** The model puts marks where numbers belong. A draft with a digit or a number word of its own, a missing task or a saving without proof is replaced by a fixed text, and the page says so. The check reads words, not meaning, so read the note before you send it.
 - **A connector in review blocks training.** Even "Do it anyway" does not lift it. The three checks are your word; the app does not inspect the connector.
 
 ![The check behind one claim: both groups got faster](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/proven-ai-hours-planner/docs/detail.png)
@@ -81,7 +81,7 @@ Then open port 8080. To connect a model, pass `LLM_GATEWAY_URL` to the container
 
 ## Technical details
 
-- **Privacy:** the work log stays in the browser tab. The note sends totals, averages, and the names of work and teams. The server stores nothing.
+- **Privacy:** the work log stays in the browser tab. The note sends totals, averages, and the names of work and teams to the server, and to the model if one is connected. The server does not store them.
 - **The range:** a 90% interval for the difference of two averages with unequal spread (Welch), one value per person.
 - **The plan:** it compares the mixes that fit your hours and keeps the highest total. Gains use the cautious end of each range.
 - **Assumptions:** the share that returns after a clinic is your guess. New users are assumed to save as much as today's regular users.

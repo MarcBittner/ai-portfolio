@@ -42,7 +42,8 @@ function Compare({ f, users, others }: { f: Finding; users: GroupMeans; others: 
       <p>
         A finished item is one that nobody sent back. Regular users got {moved(users)} per finished item, colleagues
         without AI {moved(others)}. The difference is <b>{exact(f.perItem)} minutes</b> (90% range {exact(f.perItemLow)} to {exact(f.perItemHigh)}).
-        Figures are rounded here, not in the calculation. People who tried it and stopped are in neither group.
+        Figures are rounded here, not in the calculation. People who tried it and are not regular now are in neither group.
+        Nobody was assigned to a group, so part of the difference can come from who chose to use AI.
       </p>
       <p className="sum">
         {exact(f.perItem)} minutes × {num(f.goodItems)} finished items in the last four weeks ÷ 60 = <b>{hoursWord(Math.round((f.perItem * f.goodItems) / 60) + 0)}</b>

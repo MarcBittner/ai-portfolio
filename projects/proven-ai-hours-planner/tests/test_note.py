@@ -27,6 +27,10 @@ def test_a_good_draft_passes_and_code_fills_in_the_numbers():
 @pytest.mark.parametrize("change, word", [
     (lambda d: d.update(opening="Teams claim {claimed} and 300 hours hold: {holds}."), "number"),
     (lambda d: d.update(opening="Teams claim {claimed}. Twenty hours more are close to {holds}."), "number"),
+    (lambda d: d["works"][0].update(text="Summaries free {holds}, or four hours a person."), "number"),
+    (lambda d: d["works"][0].update(text="Summaries free {holds}, about one hour a person."), "number"),
+    (lambda d: d["works"][0].update(text="Summaries free {holds}, a gain of four weeks a year."), "number"),
+    (lambda d: d["works"][0].update(text="Summaries free {holds}, or ½ of the claim."), "number"),
     (lambda d: d.update(opening="We can stand behind {holds}."), "claimed"),
     (lambda d: d["works"].append(d["not_yet"].pop()), "Contract clause search"),
     (lambda d: d["not_yet"].pop(), "Contract clause search"),
@@ -78,3 +82,8 @@ def test_a_name_with_braces_cannot_reach_the_filler():
     raw["tasks"][0]["task"] = "{holds}{0}"
     f = Facts(**raw)
     assert note.fill(note.plain(f), f)["text"].count("(holds)(0)") >= 1
+
+
+def test_the_name_of_the_period_is_not_a_made_up_number():
+    text = "Over the next four weeks I put in {plan_hours} and expect {plan_gain} every four weeks."
+    assert problem(lambda d: d.update(next=text)) == ""

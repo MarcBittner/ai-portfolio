@@ -118,6 +118,7 @@ function analyseTask(claims: Claim[], rows: Row[], last: number, s: Standard): F
     return {
       ...base, verdict: "unjudged", reason: why, holds: 0, low: 0, high: 0, perItem: 0, perItemLow: 0, perItemHigh: 0,
       bridge: steps([[STEP_LABELS.claimed, claimed], [STEP_LABELS.twice, largest], [STEP_LABELS.unsure, 0]])
+        .filter((b) => b.hours !== 0 || b.label !== STEP_LABELS.twice)
         .concat({ label: STEP_LABELS.holds, hours: 0 }),
     };
   }

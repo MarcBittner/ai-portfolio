@@ -46,7 +46,8 @@ async def guard(request: Request, call_next):
         if int(size) > MAX_BODY:
             return JSONResponse({"detail": "Too much data for a note"}, 413)
     response = await call_next(request)
-    if not request.url.path.startswith("/assets/"):
+    # A missing asset must not be kept either, or a new version could stay broken for a while.
+    if not request.url.path.startswith("/assets/") or response.status_code >= 400:
         response.headers["cache-control"] = "no-cache" if request.method == "GET" else "no-store"
     return response
 

@@ -14,6 +14,7 @@ function Review({ f, gain, approve }: { f: Finding; gain: number; approve: () =>
       <h3>{f.task}: connector still in review</h3>
       <p>{gain > 0 ? <>The pilot holds up at {hoursWord(f.holds)}. Finishing this review would add <b>{hoursWord(gain)}</b> to the plan below.</>
         : "Finishing this review would not change the plan below."}</p>
+      <p className="note">Tick what you have checked yourself. This app does not look at the connector.</p>
       {CHECKS.map((c) => (
         <label key={c} className="check"><input type="checkbox" checked={ticked.includes(c)}
           onChange={() => setTicked((t) => (t.includes(c) ? t.filter((x) => x !== c) : [...t, c]))} /> {c}</label>

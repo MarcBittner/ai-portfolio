@@ -1,8 +1,10 @@
 import asyncio
 import json
+from pathlib import Path
 
 import httpx
 import pytest
+from fastapi.staticfiles import StaticFiles
 from fastapi.testclient import TestClient
 
 from provenhours import main, note
@@ -84,6 +86,25 @@ def test_wrong_and_oversized_bodies_are_refused(client):
     assert client.post("/api/note", json=facts(claimed="many")).status_code == 422
     assert client.post("/api/note", content=b"x" * 200_000).status_code == 413
     assert client.post("/api/note", content=iter([b"x"])).status_code == 411
+
+
+def test_the_largest_tables_the_page_accepts_still_get_a_note(client):
+    # 20,000 lines of 9,999,999 items and 1,000,000 minutes are within the limits of the page.
+    big = 3 * 10**15
+    assert client.post("/api/note", json=facts(claimed=big, holds=-big, low=-big, high=big)).status_code == 200
+
+
+def test_a_wrong_address_shows_a_page_with_a_way_back():
+    # The build copies web/public as it is, so this needs no built page.
+    public = Path(__file__).parents[1] / "web" / "public"
+    r = TestClient(StaticFiles(directory=public, html=True)).get("/nowhere")
+    assert r.status_code == 404
+    assert 'href="/"' in r.text
+
+
+def test_a_missing_file_is_not_cached(client):
+    r = client.get("/assets/old.js")
+    assert (r.status_code, r.headers["cache-control"]) == (404, "no-cache")
 
 
 def test_the_page_is_not_cached_and_unknown_paths_are_404(client, tmp_path):

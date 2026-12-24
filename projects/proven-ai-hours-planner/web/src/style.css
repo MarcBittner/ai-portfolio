@@ -14,18 +14,18 @@ h3 { font-size: 1rem; margin: 0 0 .3rem; }
 small, .note { color: var(--soft); font-size: .875rem; }
 .note { margin: .7rem 0 0; }
 header { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem 1.4rem; padding: .7rem max(1rem, calc((100vw - 1120px) / 2)); background: var(--card); border-bottom: 1px solid var(--line); }
-.brand { font-weight: 700; color: var(--ink); text-decoration: none; }
+.brand { padding: .5rem 0; font-weight: 700; color: var(--ink); text-decoration: none; }
 nav { display: flex; flex-wrap: wrap; gap: .1rem .3rem; flex: 1; }
 nav a { padding: .55rem .7rem; border-radius: 6px; text-decoration: none; color: var(--soft); }
 nav a:hover { background: var(--ground); }
 nav a[aria-current] { color: var(--blue); font-weight: 600; background: #e9f0fa; }
-main { max-width: 1152px; margin: 0 auto; padding: 1rem 1rem 4rem; }
+main { overflow-wrap: break-word; max-width: 1152px; margin: 0 auto; padding: 1rem 1rem 4rem; }
 section, .bar, .review, .paper, details { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 1.1rem; margin: 1rem 0; }
 details summary { cursor: pointer; font-weight: 600; min-height: 1.8rem; }
 .lead { max-width: 46em; margin: 0 0 1rem; font-size: 1.05rem; }
 .data-note { color: var(--soft); font-size: .875rem; margin: 0 0 1rem; }
 .actions { display: flex; flex-wrap: wrap; gap: .6rem; align-items: center; margin: 1rem 0; }
-button, .button { font: inherit; font-weight: 600; display: inline-block; min-height: 44px; padding: .55rem 1rem; border-radius: 8px; border: 1px solid var(--blue); background: var(--blue); color: #fff; text-decoration: none; cursor: pointer; text-align: left; }
+button, .button { font: inherit; font-weight: 600; display: inline-block; min-height: 44px; padding: .55rem 1rem; border-radius: 8px; border: 1px solid var(--blue); background: var(--blue); color: #fff; text-decoration: none; cursor: pointer; text-align: left; max-width: 100%; overflow-wrap: anywhere; }
 button.second, .button.second { background: var(--card); color: var(--blue); }
 button:disabled { background: #e6e9ed; border-color: #e6e9ed; color: #5d6673; cursor: default; }
 button.link { background: none; border: 0; color: var(--blue); text-decoration: underline; padding: .3rem; }
@@ -111,10 +111,12 @@ figcaption { font-size: .875rem; color: var(--soft); margin-bottom: .5rem; }
   .stack, .stack tbody { display: block; }
   .stack tr { display: flex; flex-wrap: wrap; gap: .3rem 1.4rem; padding: .9rem 0; border-bottom: 1px solid var(--line); }
   .stack td { display: block; border: 0; padding: 0; text-align: left; max-width: 100%; }
+  .stack td a { display: inline-block; padding: .6rem 0; }
   .stack td.wide { flex-basis: 100%; }
   .stack td[data-label]::before { content: attr(data-label); display: block; font-size: .8125rem; color: var(--soft); font-weight: 400; }
   section, .bar, .review, .paper, details { padding: .9rem; }
-  header { justify-content: space-between; }
+  header { justify-content: space-between; gap: .4rem .6rem; }
+  header button { font-size: .875rem; padding: .4rem .6rem; }
   nav { order: 3; flex-basis: 100%; display: grid; grid-template-columns: 1fr 1fr; }
   nav a { padding: .6rem .5rem; }
   .tight th, .tight td { padding: .5rem .3rem; font-size: .875rem; }

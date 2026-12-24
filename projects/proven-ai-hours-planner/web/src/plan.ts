@@ -76,7 +76,9 @@ export function makePlan(findings: Finding[], s: PlanSettings): Plan {
   const gain = picked.reduce((sum, p) => sum + (p.gain ?? 0), 0);
 
   const left = actions.filter((a) => !picked.some((p) => p.action.id === a.id)).map((action) => {
-    let why = `Would bring ${action.gains?.[0]} hours for ${action.cost} of yours. Other work brings more for the hours you have.`;
+    const reason = musts.length ? "Your own choices and the work above take up the hours."
+      : picked.length ? "Other work brings more for the hours you have." : "That is more hours than you have.";
+    let why = `Would bring ${action.gains?.[0]} hours for ${action.cost} of yours. ${reason}`;
     if (action.blocked) why = "Its connector is still in review. No training on it until the review is done.";
     else if (wish(action) === "skip") why = "You left it out.";
     else if (!action.gains) {

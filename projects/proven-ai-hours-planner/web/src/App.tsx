@@ -72,7 +72,7 @@ export function App() {
       <header>
         <a className="brand" href="#/claims">Proven AI Hours Planner</a>
         <nav aria-label="Pages">{TABS.map(([id, label]) => <a key={id} href={`#/${id}`} aria-current={tab === id ? "page" : undefined}>{label}</a>)}</nav>
-        <button className="second" onClick={reset}>Reset sample data</button>
+        <button className="second" onClick={reset}>{state.own ? "Back to the sample" : "Reset sample data"}</button>
       </header>
       <main key={version}>
         <p className="data-note">{state.own ? "You are looking at your own tables. They stay in this browser tab."

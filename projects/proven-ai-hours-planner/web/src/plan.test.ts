@@ -78,6 +78,14 @@ describe("the plan", () => {
     expect(overrideCost([a, b, c, u], s)).toBe(20);
   });
 
+  it("does not say other work brings more when the reader's own choice took the hours", () => {
+    const u = finding({ task: "U", verdict: "unproven", holds: 0 });
+    const forced = makePlan([a, u], { ...S, hours: 4, overrides: { "U|rework": "must" } });
+    expect(forced.left[0].why).toContain("Your own choices");
+    expect(makePlan([a], { ...S, hours: 0 }).left[0].why).toContain("more hours than you have");
+    expect(makePlan([a, b, c], S).left[0].why).toContain("Other work brings more");
+  });
+
   it("reports musts that do not fit", () => {
     const u = finding({ task: "U", verdict: "unproven", holds: 0 });
     const p = makePlan([a, u], { ...S, hours: 3, overrides: { "U|rework": "must" } });

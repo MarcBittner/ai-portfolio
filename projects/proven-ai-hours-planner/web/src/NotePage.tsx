@@ -52,7 +52,7 @@ export function NotePage({ state, findings, set, note, setNote }: {
       </fieldset>
       <p className="actions">
         <button onClick={write} disabled={busy || plan.overspend > 0}>{busy ? "Writing…" : note ? "Write it again" : "Write the note"}</button>
-        <small>Sends totals, averages and the names of work and teams to this app’s server. The work log stays in your browser.</small>
+        <small>Sends totals, averages and the names of work and teams to this app’s server, and to the model if one is connected. The work log stays in your browser.</small>
       </p>
       {plan.overspend > 0 && <p className="warn">Your plan needs more hours than you have. <a href="#/plan">Correct the plan</a> first.</p>}
       <div aria-live="polite">
