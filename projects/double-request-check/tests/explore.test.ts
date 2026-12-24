@@ -1,4 +1,5 @@
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import pg from "pg";
 import { Engine, verdictOf } from "../src/engine/engine.js";
 import type { Job } from "../src/engine/types.js";
 
@@ -140,6 +141,10 @@ describe("what visitors can send", () => {
     [{ code: "export async function handle() { while (true) {} }" }, /too long/i],
     [{ code: "export async function handle() { await new Promise(() => {}) }" }, /never answers/i],
     [{ code: "export async function handle(db) { for (;;) await db.query('SELECT 1') }" }, /more than 40/i],
+    [{ code: "export async function handle() { return { status: 99999999999 } }" }, /status must be a whole number from 100 to 599/i],
+    [{ code: "export async function handle() { return { status: 200, text: '\\u0000' } }" }, /answer cannot be stored/i],
+    [{ code: "export async function handle() { return { text: 'x'.repeat(20000) } }" }, /answer is longer than 10,000/i],
+    [{ setup: "CREATE TABLE counter (id int, n int, old int); INSERT INTO counter VALUES (1, 0, 0); ALTER TABLE counter DROP COLUMN old" }, /Tables and rows: .*INSERT/i],
   ])("refuses %o with a plain reason", async (change, reason) => {
     expect(await refuse(change)).toMatch(reason);
   });
@@ -156,6 +161,47 @@ describe("what visitors can send", () => {
   it("runs two checks at the same time without mixing them", async () => {
     const [x, y] = await Promise.all([engine.check(counter(READ)), engine.check(counter(`${READ} FOR UPDATE`))]);
     expect([x.modes.together.broken, y.modes.together.broken]).toEqual([12, 0]);
+  });
+
+  // Ten million rows: the first 200 are enough to refuse, so the server never holds the rest.
+  const ROWS = "SELECT 1 AS n FROM " + "abcdefg".split("").map((t) => `(VALUES (1),(2),(3),(4),(5),(6),(7),(8),(9),(10)) ${t}(x)`).join(", ");
+  it("stops a query of the handler that returns too much, and the lane goes on", async () => {
+    const started = Date.now();
+    expect(await refuse({ code: `export async function handle(db) { return db.query("${ROWS}") }` })).toMatch(/more than 200 rows/);
+    expect(Date.now() - started).toBeLessThan(2500);
+    expect((await engine.check(counter(READ))).modes.together.broken).toBe(12);
+  });
+
+  it("reads only the first rows a rule returns", async () => {
+    const r = await engine.check({ ...job, rules: `-- too many\n${ROWS}` });
+    expect(r.modes.alone.example!.broken).toMatchObject([{ rule: "too many", rows: [{ n: 1 }, { n: 1 }, { n: 1 }] }]);
+  });
+
+  it("tells the caller when an answer cannot be written as JSON", async () => {
+    const r = await engine.check({ ...job, code: "export async function handle() { return { n: 5n } }" });
+    expect(r.modes.alone.example!.answers[0]).toMatchObject({ status: 500, body: { message: expect.stringMatching(/BigInt/i) } });
+  });
+
+  // One lane, so that a connection left dead by one visitor would be the next visitor's.
+  it("gives the next visitor right numbers after forty refused handlers", async () => {
+    const one = await Engine.start(process.env.DATABASE_URL!, 1);
+    const bad = `export async function handle(db) { await db.query("SELECT 1 AS n"); return db.query("${ROWS}") }`;
+    for (let i = 0; i < 40; i++) {
+      await one.check({ ...job, code: i % 2 ? bad : "export async function handle(db) { await db.query('SELECT 1'); while (true) {} }" }, ["alone"]).catch(() => {});
+      expect((await one.check(counter(READ))).modes.together).toMatchObject({ orders: 14, broken: 12, errors: 0 });
+    }
+    await one.stop();
+  });
+
+  it("connects again after the database has dropped its connections", async () => {
+    const one = await Engine.start(process.env.DATABASE_URL!, 1);
+    const admin = new pg.Client(process.env.DATABASE_URL);
+    await admin.connect();
+    await admin.query("SELECT pg_terminate_backend(pid) FROM pg_stat_activity WHERE usename = $1", [(one as any).lanes[0].name]);
+    await admin.end();
+    await new Promise((ok) => setTimeout(ok, 200));
+    expect((await one.check(counter(READ))).modes.together).toMatchObject({ orders: 14, broken: 12, errors: 0 });
+    await one.stop();
   });
 
   it("goes on after a refused handler", async () => {

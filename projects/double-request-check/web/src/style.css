@@ -40,7 +40,7 @@ textarea.tall { height: 370px; display: block; }
 code { font: 12.5px/1.45 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; overflow-wrap: anywhere; }
 .migration { margin-top: 8px; background: var(--amber-bg); border-left: 4px solid #d79a16; padding: 8px 10px; font-size: 13.5px; }
 .migration code { display: block; white-space: pre-wrap; }
-.actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+.actions { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0 6px; }
 .verdict { border-left: 5px solid; padding: 10px 14px; border-radius: 4px; }
 .verdict h2 { font-size: 21px; }
 .verdict.bad { background: var(--red-bg); border-color: var(--red); } .verdict.bad h2 { color: var(--red); }
@@ -105,4 +105,8 @@ footer { margin-top: 14px; color: var(--dim); font-size: 13px; }
   .timeline li.b { margin-left: 12%; }
   .timeline li.wide { width: 100%; }
   .situations th, .situations td { padding: 6px 5px; }
+  .compare table { font-size: 13px; }
+  .compare th { font-size: 11.5px; }
+  .compare th, .compare td { padding: 6px 3px; }
+  .tabs button { padding: 6px 8px; }
 }

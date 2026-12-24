@@ -133,7 +133,7 @@ SELECT request FROM answers JOIN booking ON member_id = (input->>'memberId')::in
 const refund: Case = {
   id: "refund",
   name: "Refund to a card",
-  story: "Two support agents open the same complaint. Both press Refund.",
+  story: "Two support agents both press Refund.",
   setup: `CREATE TABLE payment (id int PRIMARY KEY, amount int NOT NULL);
 CREATE TABLE refund (id serial PRIMARY KEY, payment_id int NOT NULL, amount int NOT NULL);
 INSERT INTO payment VALUES (900, 45);`,
@@ -245,7 +245,7 @@ const dutyCode = (level: string, select: string, count: string) => `export async
 const duty: Case = {
   id: "duty",
   name: "Someone stays on duty",
-  story: "Two pharmacists are in the shop. Both press Go home.",
+  story: "Two pharmacists both press Go home.",
   setup: `CREATE TABLE duty (person text PRIMARY KEY, present boolean NOT NULL);
 INSERT INTO duty VALUES ('Ines', true), ('Tom', true);`,
   rules: `-- At least one pharmacist is on duty

@@ -18,10 +18,12 @@ export function headline(r: CheckResult): { tone: "bad" | "warn" | "good" | "pla
   if (orders === 1 && r.verdict === "holds")
     return { tone: "plain", title: "One request alone: the rules hold", text: "This is all the agent's test looked at. Press Check every order to see what two requests do." };
   if (r.verdict === "broken") return { tone: "bad", title: "Do not approve", text: `${broken} of ${orders} orders break a rule.` };
-  if (r.verdict === "errors")
-    return { tone: "warn", title: "Not yet: some callers get an error", text: `The rules hold in ${orders} orders, but in ${errors} of them a caller gets a 500. The handler has to try again.` };
+  if (r.verdict === "errors") {
+    const retry = all.flatMap((m) => m.errorCodes).every((c) => c === "40001" || c === "40P01");
+    return { tone: "warn", title: "Not yet: some callers get an error", text: `The rules hold in ${orders} orders, but in ${errors} of them a caller gets a 500. ${retry ? "PostgreSQL stopped one request so that the other could finish. The handler has to try again." : "The steps below show the error."}` };
+  }
   if (r.verdict === "incomplete")
-    return { tone: "warn", title: "No failure found, but not proven", text: `${orders} orders were tried and more are possible. Make the handler shorter to try them all.` };
+    return { tone: "warn", title: "No failure found, but not proven", text: `${orders} orders were tried and more are possible. The check stops at 400 orders a situation or 25 seconds. A shorter handler has fewer orders.` };
   return { tone: "good", title: "Holds in every order", text: `${orders} orders tried, none breaks a rule. This covers two requests and these rows, not more.` };
 }
 
@@ -60,8 +62,8 @@ const row = (r: Record<string, unknown>) => Object.entries(r).map(([k, v]) => `$
 
 export function Timeline({ mode, example }: { mode: Mode; example: Example }) {
   const name = SITUATIONS.find((s) => s.mode === mode)!.name;
-  const second = mode === "resent" ? "A, sent again" : mode === "twice" ? "A, second tap" : "Request B";
-  const intro = example.broken.length ? "The shortest story that breaks a rule" : "One of the orders that hold";
+  const second = mode === "resent" ? "A, sent again" : mode === "twice" ? "Request B, the same as A" : "Request B";
+  const intro = example.broken.length ? "The simplest order that breaks a rule" : "One of the orders that hold";
   return (
     <section className="timeline" aria-label="One order, step by step">
       <h3>{intro} <span className="dim">· {name}</span></h3>

@@ -60,6 +60,7 @@ describe("the API", () => {
   it.each([
     [{}, 400, /Handler: text is missing/],
     [{ ...body(), a: "x" }, 400, /Request A must be a JSON object/],
+    [{ ...body(), b: [1] }, 400, /Request B must be a JSON object/],
     [{ ...body(), code: "export async function handle(db) { return db.query('DROP TABLE class') }" }, 422, /DROP is not allowed/],
   ])("answers wrong input with a sentence", async (data, status, message) => {
     const r = await post("/api/check", data);
@@ -112,7 +113,7 @@ describe("a suggested fix", () => {
 
   it("goes on when the address is dead", async () => {
     process.env.LLM_GATEWAY_URL = "http://127.0.0.1:9";
-    expect((await post("/api/fix", body(refund))).body).toMatchObject({ by: "rules", check: { verdict: "holds" } });
+    expect((await post("/api/fix", body(refund))).body).toMatchObject({ by: "rules", check: { verdict: "holds" }, why: expect.stringMatching(/address cannot be reached/) });
   });
 
   it("has nothing to do for a handler that holds", async () => {

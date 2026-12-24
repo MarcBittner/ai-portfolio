@@ -109,21 +109,27 @@ export function App() {
     return <main><p className="notice" role="status">{error || "Loading the sample endpoints."}</p>{error && <button className="primary" onClick={load}>Try again</button>}</main>;
   }
 
+  /** On a phone the result is below the editor, and so are its errors. */
+  const goToResult = () => { if (window.innerWidth < 960) requestAnimationFrame(() => resultBox.current?.scrollIntoView({ behavior: "smooth" })); };
+
   const check = () => act("check", async (mine) => {
+    goToResult();
     setFix(undefined);
     const r = await runCheck(jobOf(draft));
     if (!mine()) return;
     show(r);
-    if (window.innerWidth < 960) requestAnimationFrame(() => resultBox.current?.scrollIntoView({ behavior: "smooth" }));
+    goToResult();
   });
 
   const suggest = () => act("fix", async (mine) => {
+    goToResult();
     const f = await runFix(jobOf(draft));
     if (!mine()) return;
     setFix({ ...f, before: draft.code });
     setDraft({ ...draft, versionId: "own", code: f.code, migration: [draft.migration, f.migration].filter(Boolean).join("\n") });
     setTab("code");
     show(f.check);
+    goToResult();
   });
 
   const compare = () => act("compare", async (mine) => {
@@ -131,7 +137,10 @@ export function App() {
     if (draft.versionId === "own") list.push({ name: "Your version", code: draft.code, migration: draft.migration });
     setRows([]);
     for (const v of list) {
-      const r = await runCheck(jobOf(draft, v.code, v.migration));
+      const r = await runCheck(jobOf(draft, v.code, v.migration)).catch((e) => {
+        if (mine()) goToResult();
+        throw new Error(`${v.name}: ${e.message}`);
+      });
       if (!mine()) return;
       setRows((old) => [...old, { name: v.name, needsMigration: Boolean(v.migration), result: r }]);
     }
@@ -141,14 +150,14 @@ export function App() {
   const head = result && headline(result);
   const versions = current.versions.length + (draft.versionId === "own" ? 1 : 0);
   const advice = rows.length === versions && busy !== "compare" ? advise(rows, noMigration) : undefined;
-  const canFix = result && result.verdict !== "holds" && result.modes.together.orders > 0;
+  const canFix = result && (result.verdict === "broken" || result.verdict === "errors") && result.modes.together.orders > 0;
 
   return (
     <main>
       <header>
         <p className="brand"><i className="a" /><i className="b" />Double Request Check</p>
         <h1>The agent's test sends one request. Production sends two.</h1>
-        <p className="lead">For the engineer who approves backend code written by an AI agent. This runs the handler twice on a real PostgreSQL, in each order the database steps can take, and shows you the order that breaks.</p>
+        <p className="lead">For engineers who approve backend code written by an AI agent. This runs the code twice on a real PostgreSQL, in each order the two requests can take, and shows the order that breaks.</p>
       </header>
 
       <div className="pickers">
@@ -169,6 +178,10 @@ export function App() {
             {draft.versionId === "own" && <span className="chip own">Your version</span>}
           </div>
           <p className="idea">{version?.idea ?? (fix ? "The suggested fix is in the editor. Change it as you like and check again." : "Edited text. Press Check every order to run it.")}</p>
+          <div className="actions">
+            <button className="primary" disabled={!!busy && busy !== "alone"} onClick={check}>{busy === "check" ? "Running the orders..." : "Check every order"}</button>
+            <button onClick={() => open(draftOf(current))}>Reset sample data</button>
+          </div>
           <div className="tabs" role="tablist">
             {TABS.map(([id, name]) => <button key={id} role="tab" aria-selected={tab === id} onClick={() => setTab(id)}>{name}</button>)}
           </div>
@@ -184,10 +197,6 @@ export function App() {
           </div>}
           {tab === "code" && draft.migration && <div className="migration"><b>Database change this version needs first</b><code>{draft.migration}</code></div>}
           {tab === "code" && <p className="hint">Paste your own: export one <code>handle(db, input, outside)</code>. <code>db.query</code> and <code>db.transaction</code> answer like TypeORM does. No imports.</p>}
-          <div className="actions">
-            <button className="primary" disabled={!!busy && busy !== "alone"} onClick={check}>{busy === "check" ? "Running the orders..." : "Check every order"}</button>
-            <button onClick={() => open(draftOf(current))}>Reset sample data</button>
-          </div>
         </section>
 
       <section className="compare" aria-label="Compare the versions">
@@ -198,16 +207,15 @@ export function App() {
           </div>
           {advice && <p className={`advice ${advice.pick ? "good" : "bad"}`} role="status"><b>{advice.pick ? `Approve: ${advice.pick}` : "Approve none"}</b> {advice.reason}</p>}
           {rows.length > 0 && <div className="scroll"><table>
-            <thead><tr><th>Version</th><th className="num">Orders tried</th><th className="num">Break a rule</th><th className="num">Someone waits</th><th className="num">Caller gets an error</th><th className="num">Database steps</th><th>Database change</th></tr></thead>
+            <thead><tr><th>Version</th><th className="num">Orders tried</th><th className="num">Break a rule</th><th className="num">Someone waits</th><th className="num">Caller gets an error</th><th className="num">Steps</th></tr></thead>
             <tbody>{rows.map((r) => (
               <tr key={r.name} className={advice?.pick === r.name ? "on" : ""}>
-                <td><b>{r.name}</b></td>
+                <td><b>{r.name}</b>{r.needsMigration && <small>needs a database change first</small>}</td>
                 <td className="num">{total(r.result, "orders")}</td>
                 <td className={`num ${total(r.result, "broken") ? "red" : ""}`}>{total(r.result, "broken")}</td>
                 <td className="num">{total(r.result, "waits")}</td>
                 <td className={`num ${total(r.result, "errors") ? "amber" : ""}`}>{total(r.result, "errors")}</td>
                 <td className="num">{r.result.steps}</td>
-                <td>{r.needsMigration ? "needed first" : "none"}</td>
               </tr>
             ))}</tbody>
           </table></div>}
@@ -215,8 +223,8 @@ export function App() {
 
         <section className="result" ref={resultBox} aria-live="polite" aria-label="Result">
           {error && <p className="notice error" role="alert">{error}</p>}
-          {busy === "check" && <p className="notice" role="status">Two connections are taking turns on PostgreSQL. A long handler has some hundred orders and takes a few seconds.</p>}
-          {busy === "fix" && <p className="notice" role="status">Writing a fix and running it through the same orders. This can take half a minute.</p>}
+          {busy === "check" && <p className="notice" role="status">Two connections are taking turns on PostgreSQL. Most handlers take a few seconds. One with hundreds of orders can take half a minute.</p>}
+          {busy === "fix" && <p className="notice" role="status">Writing a fix and running it through the same orders. This can take a minute.</p>}
           {result && head && busy !== "check" && busy !== "fix" && <>
             <div className={`verdict ${head.tone}`}><h2>{head.title}</h2><p>{head.text}</p></div>
             {fix && <div className="fix">
@@ -227,14 +235,14 @@ export function App() {
               </details>
             </div>}
             <Situations result={result} shown={shown} onShow={setShown} />
-            {canFix && <p className="suggest"><button disabled={!!busy} onClick={suggest}>Suggest a fix</button> <span className="hint">{model ? "A model writes it. The same check decides if it is shown." : "No model is connected: plain rules write it, the same check tests it."}</span></p>}
+            {canFix && <p className="suggest"><button disabled={!!busy} onClick={suggest}>Suggest a fix</button> <span className="hint">{model ? "Your text goes to a model, which writes it. The same check decides if it is shown." : "No model is connected: plain rules write it, the same check tests it."}</span></p>}
             {result.modes[shown].example && <Timeline mode={shown} example={result.modes[shown].example} />}
           </>}
           {!result && !busy && !error && <p className="notice">The text has changed. Press <b>Check every order</b> to run it.</p>}
         </section>
       </div>
 
-      <footer>The endpoints, members and payments are invented. Your text is run and then forgotten; only this browser tab keeps it.</footer>
+      <footer>The endpoints, members and payments are invented. Your text is run and then forgotten. Only this browser tab keeps it.</footer>
     </main>
   );
 }

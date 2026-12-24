@@ -1,8 +1,8 @@
-import { getQuickJS, type QuickJSContext, type QuickJSDeferredPromise, type QuickJSHandle, type QuickJSRuntime } from "quickjs-emscripten";
+import { newQuickJSWASMModule, type QuickJSContext, type QuickJSDeferredPromise, type QuickJSHandle, type QuickJSRuntime } from "quickjs-emscripten";
 import { transform } from "sucrase";
 import { InputError } from "./types.js";
 
-const quickjs = await getQuickJS();
+let quickjs = await newQuickJSWASMModule();
 const CPU_MS = 250;
 
 export type OpKind = "begin" | "query" | "commit" | "rollback" | "outside";
@@ -42,10 +42,8 @@ const db = {
 const outside = { call: (name, body) => op("outside", { name, body }) };
 globalThis.console = { log() {}, warn() {}, error() {} };
 globalThis.__run = (handle, input) => {
-  Promise.resolve().then(() => handle(db, JSON.parse(input), outside)).then(
-    (v) => __done(JSON.stringify(v ?? null)),
-    (e) => __fail(JSON.stringify({ message: String(e?.message ?? e), code: e?.code })),
-  );
+  Promise.resolve().then(() => handle(db, JSON.parse(input), outside)).then((v) => __done(JSON.stringify(v ?? null)))
+    .catch((e) => __fail(JSON.stringify({ message: String(e?.message ?? e), code: e?.code == null ? undefined : String(e.code) })));
 };`;
 
 export function compile(code: string): string {
@@ -146,8 +144,13 @@ export class HandlerRun {
   }
 
   dispose(): void {
-    for (const p of this.promises) p.dispose();
-    this.vm.dispose();
-    this.runtime.dispose();
+    try {
+      for (const p of this.promises) p.dispose();
+      this.vm.dispose();
+      this.runtime.dispose();
+    } catch {
+      // QuickJS can abort here after it was interrupted in the middle of a big string. The next requests get a new engine.
+      void newQuickJSWASMModule().then((fresh) => { quickjs = fresh; });
+    }
   }
 }

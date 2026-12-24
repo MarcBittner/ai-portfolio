@@ -22,27 +22,27 @@ The endpoints, members and payments are invented.
 ## Try it
 
 1. Open **Last seat in a class** and press **Check every order**. The page says **Do not approve**: 74 of 80 orders break a rule. The two columns show how both members get the one seat.
-2. Press **Lock the class row**, the usual review comment, then **Check every order**. Two different members are now safe. The same member who taps twice is told "Class is full" while holding the seat.
-3. Press **Compare all versions**. The page recommends **Unique index and one UPDATE**. Tick **No database change in this release** and it recommends **Lock and know the repeat** instead, and says why.
-4. Open **Refund to a card**, press **Check every order**, then **Suggest a fix**. The fix arrives with its own check and a list of what was tried before it.
-5. Open **Tables and rows**, change the class to two seats, or paste your own handler. **Reset sample data** brings the sample back.
+2. Press **Lock the class row**, then **Check every order**. Two members are now safe. One who taps twice is told "Class is full" while holding the seat.
+3. Press **Compare all versions**. The page recommends **Unique index and one UPDATE**. Tick **No database change in this release** and it recommends **Lock and know the repeat** instead.
+4. Open **Refund to a card**, press **Check every order**, then **Suggest a fix**. The fix arrives with its own check and what was tried before it.
+5. Open **Tables and rows**, change the class to two seats, or paste your own handler. **Reset sample data** undoes it.
 
 ## What it does
 
 | Part | What it does |
 |---|---|
-| Handler | The code under review, in a ready version or your own |
+| Handler | A ready version, or your own code |
 | Tables and rows | The SQL that builds the starting state |
 | Rules | Queries that return the rows that must not exist |
 | Requests | The two JSON inputs, A and B |
-| Situation | Orders tried, rules broken, waits and errors for each situation, with one order shown step by step |
+| Situation | Orders tried, rules broken, waits and errors, with one order step by step |
 | Compare all versions | One line for each version and a recommendation |
 
 ## How the AI is kept honest
 
-- **The model's code gets the same check as yours.** A suggested handler is shown as the model's only when no order breaks a rule. The check covers two requests and your rows. It says nothing about three requests or other data.
-- **Plain rules step in, and the page says so.** Without a model, or when its code fails, the app tries row locks, then serializable isolation with a retry, then a table that remembers each request. The first that holds is shown. If none holds, you see the best one with its failures.
-- **The orders are run, not guessed.** Each step waits for its turn on a real PostgreSQL connection. The app asks the database who is blocked. Locks, deadlocks and serialization errors are PostgreSQL's own.
+- **The model's code gets the same check as yours.** A suggested handler is shown as the model's only when no order breaks a rule. The check covers two requests and your rows.
+- **Plain rules step in, and the page says so.** Without a model, or when its code fails, the app tries row locks, then serializable isolation with a retry, then a table that remembers each request. The first that holds is shown. No new rule starts after 30 seconds. If none holds, you see the best one with its failures.
+- **The orders are run, not guessed.** Each step waits for its turn on a real PostgreSQL connection. Locks, deadlocks and serialization errors are PostgreSQL's own. The outside call is a stand-in, not a real provider.
 - **An incomplete search is not called safe.** Each situation stops at 400 orders, and a check starts no new order after 25 seconds. A handler that hits a limit without a failure gets "No failure found, but not proven".
 
 ![Version comparison with a recommendation, next to a double tap that fails](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/double-request-check/docs/detail.png)
@@ -88,11 +88,11 @@ npm test
 
 ## Technical details
 
-- **Privacy:** the server keeps no text you send. The browser tab keeps your draft until you close it.
-- **Limits on visitor code:** the handler has no network, files or modules, 8 MB of memory and 40 database steps. SQL is parsed first, and only listed statements and functions pass. Each of the three lanes has its own database and role.
-- **What counts as a step:** each query, each outside call, COMMIT and ROLLBACK. BEGIN runs together with the step after it, because PostgreSQL takes no snapshot or lock before that.
-- **Equal requests:** for a double tap only the orders that A starts are run. The others are mirror images.
-- **Outside calls:** `outside.call` stands in for a payment provider. A rollback does not undo it, and a repeated key is executed once.
+- **Privacy:** the server keeps no text you send, and the database log leaves it out. If a model is connected, **Suggest a fix** sends your text to it. The browser tab keeps your draft.
+- **Limits on visitor code:** the handler has no network, files or modules, 8 MB of memory and 40 steps. A query that returns more than 200 rows is cut off, and one that needs too much memory gets an error. SQL is parsed first, and only listed statements and functions pass. Each of the three lanes has its own database and role.
+- **What counts as a step:** each query, each outside call, COMMIT and ROLLBACK. BEGIN runs with the step after it, because it takes no snapshot or lock.
+- **Equal requests:** for a double tap only the orders that A starts are run. The rest mirror them.
+- **Outside calls:** `outside.call` stands in for a payment provider. A rollback does not undo it. A repeated key runs once.
 - **Model:** `LLM_GATEWAY_URL` points at an OpenAI-compatible address. `LLM_API_KEY` and `LLM_MODEL` are optional.
-- **Tests:** the order counts for the small handlers were worked out by hand first.
-- **Not included:** more than two requests, calls between services, MongoDB, sign-in.
+- **Tests:** the order counts for the small handlers are worked out by hand in the comments.
+- **Not included:** more than two requests, a different request after the server dies, calls between services, MongoDB, sign-in.

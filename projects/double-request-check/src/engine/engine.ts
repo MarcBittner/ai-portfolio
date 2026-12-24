@@ -4,7 +4,7 @@ import { Lane } from "./lane.js";
 import { playOrder, type Plan, type Played } from "./order.js";
 import { compile } from "./sandbox.js";
 import { parseRules, parseSetup } from "./sql-guard.js";
-import type { CheckResult, Job, Mode, ModeResult, OrderResult, Verdict, Who } from "./types.js";
+import { InputError, type CheckResult, type Job, type Mode, type ModeResult, type OrderResult, type Verdict, type Who } from "./types.js";
 
 export const MAX_ORDERS = 400;
 const MAX_MS = 25_000;
@@ -105,6 +105,7 @@ export class Engine {
     const want = (m: Mode) => !only || only.includes(m);
     const none = summarise([], true);
     const [solo] = await playAll([{ inputs: { A: job.a }, picks: [] }]);
+    if (!solo) throw new InputError("Many checks are running. Try again in a moment.");
     const modes = { alone: summarise([solo.result], true), together: none, twice: none, resent: none };
     const steps = solo.result.steps;
     if (want("together")) modes.together = await explore(job.a, job.b, [["A"], ["B"]]);

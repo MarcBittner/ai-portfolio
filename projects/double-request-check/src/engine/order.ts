@@ -5,6 +5,7 @@ import { checkHandlerSql, type Rule } from "./sql-guard.js";
 import { InputError, type Answer, type LogLine, type OrderResult, type Who } from "./types.js";
 
 const MAX_STEPS = 40;
+const MAX_TEXT = 10_000;
 const ABORTS_AT_ONCE = new Set(["40001", "40P01"]);
 
 /** `picks` says who goes first at each point where both could go; after it ends, the current request carries on. */
@@ -83,8 +84,10 @@ export async function playOrder(lane: Lane, plan: Plan): Promise<Played> {
       errorCodes.push(r.vm.result.error.code ?? "500");
     } else {
       const { status: given, ...rest } = Object(r.vm.result.value);
-      status = Number.isInteger(given) ? given : 200;
+      if (given !== undefined && !(Number.isInteger(given) && given >= 100 && given <= 599)) throw new InputError("Handler: status must be a whole number from 100 to 599.");
+      status = given ?? 200;
       body = given === undefined ? r.vm.result.value : rest;
+      if ((JSON.stringify(body) ?? "").length > MAX_TEXT) throw new InputError("Handler: the answer is longer than 10,000 characters.");
     }
     answers.push({ request: r.label, status, body });
     log.push({ who: r.who, kind: "answer", text: `Answer ${status}`, detail: body && Object.keys(Object(body)).length ? short("error" in r.vm.result ? (body as HandlerError).message : body) : "" });
@@ -111,7 +114,6 @@ export async function playOrder(lane: Lane, plan: Plan): Promise<Played> {
     r.flying = { op, back: new Promise((ok) => (landed = ok)) };
     lane.run(r.who, op.kind, op.payload).then(
       (value) => {
-        if (op.kind === "query" && Array.isArray(value) && value.length > 200) throw new InputError("Handler: a query returned more than 200 rows.");
         return { value, told: outcome(op, value) };
       },
     ).then(
@@ -216,8 +218,9 @@ export async function playOrder(lane: Lane, plan: Plan): Promise<Played> {
     }
     const broken: OrderResult["broken"] = [];
     for (const rule of plan.rules) {
-      const rows = await lane.read(rule.sql).catch((e) => { throw new InputError(`Rule "${rule.name}": ${e.message}`); });
-      if (rows.length) broken.push({ rule: rule.name, rows: rows.slice(0, 3) });
+      const rows = await lane.read(`SELECT * FROM (${rule.sql}\n) AS found LIMIT 3`).catch((e) => { throw new InputError(`Rule "${rule.name}": ${e.message}`); });
+      if (JSON.stringify(rows).length > MAX_TEXT) throw new InputError(`Rule "${rule.name}": the rows it returns are too long to show.`);
+      if (rows.length) broken.push({ rule: rule.name, rows });
     }
     return {
       choices,

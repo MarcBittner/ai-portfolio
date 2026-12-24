@@ -13,7 +13,7 @@ function readJob(body: any): Job {
     if (typeof body?.[field] !== "string") throw new BadRequestException(`${label}: text is missing.`);
   }
   for (const side of ["a", "b"] as const) {
-    if (!body[side] || typeof body[side] !== "object") throw new BadRequestException(`Request ${side.toUpperCase()} must be a JSON object.`);
+    if (!body[side] || typeof body[side] !== "object" || Array.isArray(body[side])) throw new BadRequestException(`Request ${side.toUpperCase()} must be a JSON object.`);
     if (JSON.stringify(body[side]).length > 4000) throw new BadRequestException(`Request ${side.toUpperCase()} is longer than 4,000 characters.`);
   }
   return { code: body.code, setup: body.setup, rules: body.rules, a: body.a, b: body.b };

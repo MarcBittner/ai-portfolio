@@ -20,6 +20,7 @@ async function call<T>(path: string, body?: unknown): Promise<T> {
     throw new Error("The server does not answer. Your text is still here. Try again in a moment.");
   }
   const data = await res.json().catch(() => null);
+  if (res.status === 413) throw new Error("The text is too long. The handler, the tables and the rules may have 20,000 characters each.");
   if (!res.ok) throw new Error((typeof data?.message === "string" && res.status < 500 && data.message) || "The server could not finish this. Your text is still here. Try again.");
   return data as T;
 }

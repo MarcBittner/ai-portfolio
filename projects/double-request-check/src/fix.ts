@@ -21,6 +21,8 @@ const MODES: [Mode, string][] = [
   ["resent", "the server dies half way and the request is sent again"],
 ];
 
+const MAX_RULES_MS = 30_000;
+
 export const failures = (r: CheckResult): number => Object.values(r.modes).reduce((n, m) => n + m.broken, 0);
 
 function outcome(r: CheckResult): string {
@@ -82,7 +84,7 @@ export async function suggestFix(engine: Engine, job: Job): Promise<Fix> {
     try {
       code = await askModel(job, before);
     } catch (e) {
-      const reason = (e as Error).name === "TimeoutError" ? "it took too long" : (e as Error).message;
+      const reason = (e as Error).name === "TimeoutError" ? "it took too long" : e instanceof TypeError ? "its address cannot be reached" : (e as Error).message;
       why = `The model did not answer (${reason}), so plain rules wrote this.`;
     }
     if (code) {
@@ -100,8 +102,14 @@ export async function suggestFix(engine: Engine, job: Job): Promise<Fix> {
       }
     }
   }
+  const started = Date.now();
   let best: Omit<Fix, "tried" | "why"> | undefined;
   for (const c of candidates(job)) {
+    // A reader, and the proxy in front of this server, wait only so long.
+    if (best && Date.now() - started > MAX_RULES_MS) {
+      tried.push({ name: c.name, by: "rules", outcome: "not tried, there was no time left" });
+      continue;
+    }
     let check: CheckResult;
     try {
       check = await engine.check(c.job);
