@@ -1,0 +1,23 @@
+spec:
+  containers:
+    - name: web
+      image: /price_approval/app/images/price-approval:latest
+      env:
+        WAREHOUSE: snowflake
+        SNOWFLAKE_WAREHOUSE: PRICE_APPROVAL_WH
+        SNOWFLAKE_DATABASE: PRICE_APPROVAL
+        SNOWFLAKE_SCHEMA: APP
+      readinessProbe:
+        port: 8080
+        path: /health
+      resources:
+        requests:
+          cpu: 250m
+          memory: 512Mi
+        limits:
+          cpu: "1"
+          memory: 1Gi
+  endpoints:
+    - name: app
+      port: 8080
+      public: true

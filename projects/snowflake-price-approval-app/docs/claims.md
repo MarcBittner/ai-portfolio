@@ -1,0 +1,4 @@
+- "The approver is worked out in SQL." | sql/02_views.sql required_role | tests/app.test.ts "the views set the approver"
+- "The approval is one `UPDATE` with its own permission check." | sql/decide.sql | tests "refuses a user below", "decided once"
+- "Region scope lives in one view." | sql/02_views.sql v_request_access | tests "a user sees only their region"
+- "Behind the service, the user comes from Snowflake." | lib/identity.ts | tests "behind SPCS"
