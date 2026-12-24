@@ -1,0 +1,44 @@
+{
+ "people": 3000,
+ "pins": 5000,
+ "slots": 20,
+ "explore": 0.05,
+ "log_days": 28,
+ "train_days": 30,
+ "train_saves": 32122,
+ "torch": "2.16.0",
+ "runs": [
+  {
+   "key": "a",
+   "name": "Run A",
+   "title": "In-batch negatives, no correction",
+   "first_loss": 4.6628,
+   "last_loss": 3.9382,
+   "epochs": 12
+  },
+  {
+   "key": "b",
+   "name": "Run B",
+   "title": "Mixed negatives, logQ, loss weighted up to 200",
+   "first_loss": 6.4111,
+   "last_loss": 5.6258,
+   "epochs": 12
+  },
+  {
+   "key": "c",
+   "name": "Run C",
+   "title": "Uniform negatives, pin ID embedding",
+   "first_loss": 3.7285,
+   "last_loss": 2.1935,
+   "epochs": 12
+  },
+  {
+   "key": "d",
+   "name": "Run D",
+   "title": "Mixed negatives, logQ, loss weighted up to 20, pin popularity as input",
+   "first_loss": 5.5822,
+   "last_loss": 3.8238,
+   "epochs": 12
+  }
+ ]
+}
