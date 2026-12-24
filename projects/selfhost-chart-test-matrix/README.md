@@ -1,49 +1,91 @@
-# selfhost-chart-test-matrix
+# Self-host Helm chart test matrix
 
-[![CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![Live demo](https://img.shields.io/badge/live-demo-2ea44f)](https://selfhost-chart-test-matrix.demo.tanglement.ai)
+[![projects CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![License: Proprietary](https://img.shields.io/badge/license-proprietary-red.svg)](https://github.com/MarcBittner/ai-portfolio/blob/main/LICENSE)
+[![Python](https://img.shields.io/badge/Python-3776AB?logo=python&logoColor=white)](https://www.python.org/)
+[![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
+[![Helm](https://img.shields.io/badge/Helm-0F1689?logo=helm&logoColor=white)](https://helm.sh/)
 
-When customers install your password vault on their own Kubernetes, the first time you hear about their cluster is the support ticket. This renders a sample Helm chart with the real `helm template` for six kinds of customer cluster (AKS, EKS, GKE Autopilot, OpenShift, air-gapped, and a single ARM box running k3s) and reports what would break on each. It suggests a values file per cluster, then renders again to prove the file works. It also gates a community pull request and triages community issues.
+A company sells a password vault that customers install on their own servers. Each customer's setup differs, so the company often learns of a problem only from a support ticket. This app renders the install package (a Helm chart) for six kinds of customer cluster and reports what would break on each.
 
-**Live:** https://selfhost-chart-test-matrix.demo.tanglement.ai. The chart, clusters and issues are invented; nothing is deployed to a cluster.
+**Live demo: [selfhost-chart-test-matrix.demo.tanglement.ai](https://selfhost-chart-test-matrix.demo.tanglement.ai)**
 
-## Try it in three minutes
+The chart, clusters and issues are invented. Nothing is deployed to a cluster.
 
-1. The page opens on the default values: no cluster installs. Click any red cell to see which object breaks and why (an API that no longer exists, an ingress class nobody handles, a volume two replicas cannot share, an x86-only database image on ARM).
-2. Press **Apply suggested values and re-render**. All six install. Each gets its own short values file, and workarounds that really need a chart change are listed as still owed.
-3. Press **Test the pull request**. A contributed log shipper renders cleanly and still breaks several cluster types.
-4. Press **Triage this issue**. A model picks which found breakage explains the report and drafts a reply with the fix.
-5. Paste a values file of your own under **Try a customer's values file**.
+![The test matrix showing which checks break on each kind of cluster](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/selfhost-chart-test-matrix/docs/main.webp)
 
-## Why it is built this way
+## Try it
 
-- A chart that renders is not a chart that installs. The checks run on the rendered manifests against what each cluster actually offers.
-- A suggested fix counts only after a second render passes.
-- A workaround is not a fix: where the template itself is wrong, the report says so.
-- Code decides, the model narrates. The model can only pick from failures the matrix found, and a reply that states a number not in those facts is replaced by a template. With no model the demo still works and says which path answered.
+1. The page opens on the default values, and none of the six clusters install. Click a cell marked "breaks" to see which object fails and why.
+2. Press **Apply suggested values and re-render**. All six install. Each gets a short values file, and chart changes still owed are listed.
+3. Press **Test the pull request**. A contributed log shipper adds 7 new problems on 3 cluster types.
+4. Press **Triage this issue**. You see the likely cause, a draft reply, and whether a model or keyword matching picked it.
+5. Under **Try a customer's values file**, edit the text and press **Render and check**.
+
+## What it does
+
+| Part | What it does |
+|---|---|
+| Test the released chart | Nine checks across six clusters, before and after suggested values |
+| Gate a community pull request | Compares the problems with and without the contributed template |
+| Triage a community issue | Picks one found breakage for a sample report, or one you type (10 to 1,200 characters), and drafts a reply |
+| Try a customer's values file | Renders your values for one cluster and lists the failures |
+
+## How the AI is kept honest
+
+- **The Apply button checks its fix with another render.** The app merges the suggested values, renders the chart and repeats the checks. A pass means these nine checks found nothing. Triage shows suggested values without that second render.
+- **The checks are narrower than a cluster.** They follow invented profiles. For example, the memory check counts only requests written in Gi or Mi, so a request of 100G is not flagged.
+- **Chart changes still owed are listed.** After Apply, notes from the first run appear under each cluster. Only some failures carry such a note, and the triage reply offers values without it.
+- **The model picks from found failures.** It chooses among up to four candidates from the matrix. It can still pick the wrong one of the four.
+- **Numbers in a reply are checked.** A reply is replaced by a template if it is empty, over 700 characters, or has a run of digits found in neither the issue nor each candidate's cluster name and reason. A figure pieced together from digits found there, such as 30.26, gets through, as do numbers spelled as words.
+
+![A contributed pull request that renders cleanly and still breaks three cluster types](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/selfhost-chart-test-matrix/docs/after.webp)
+
+## Architecture
+
+```mermaid
+flowchart LR
+  B[Browser page] --> A[FastAPI app]
+  A --> E[engine.py: fix and compare]
+  P[profiles.py] --> E
+  E --> R[render.py]
+  R --> H[helm template]
+  E --> C[checks.py]
+  A --> L[llm.py: triage]
+  E --> L
+  L -->|if configured| G[Model gateway]
+```
+
+## Stack
+
+| Layer | Choice |
+|---|---|
+| Server | Python, FastAPI, Pydantic, Uvicorn |
+| Rendering | the `helm` command line, PyYAML for the output |
+| Page | one static HTML file with inline script |
+| Model | optional chat completions gateway, set by `LLM_GATEWAY_URL` |
+| Storage | none; renders are cached in memory |
+| Tests | pytest and ruff |
 
 ## Run it
 
-Needs Python 3.11+ and `helm` on the path.
+Needs Python 3.11 or later and `helm` 3 on the path. The page is then at http://127.0.0.1:8000.
 
 ```bash
 cd projects/selfhost-chart-test-matrix
+python3 -m venv .venv && . .venv/bin/activate
 pip install -e ".[dev]"
-uvicorn chartmatrix.api:app --port 8000      # open http://127.0.0.1:8000
-pytest -q
+python -m ruff check src tests && pytest -q
+uvicorn chartmatrix.api:app --port 8000
 ```
-
-Set `LLM_GATEWAY_URL` to an OpenAI-compatible endpoint to turn the model on.
 
 ## Technical details
 
-| Part | File |
-| --- | --- |
-| Sample chart (web, API, identity, SQL database, migration job, ingress, autoscaler) | `src/chartmatrix/chart/` |
-| The pull request under test | `src/chartmatrix/pr/` |
-| Cluster profiles | `src/chartmatrix/profiles.py` |
-| `helm template` runner | `src/chartmatrix/render.py` |
-| Nine checks on the rendered manifests | `src/chartmatrix/checks.py` |
-| Fix, re-render, pull request comparison | `src/chartmatrix/engine.py` |
-| Issue triage and its guards | `src/chartmatrix/llm.py` |
-
-Limits: the profiles model each platform's documented defaults and are not live clusters. A fuller version would run the same matrix as a CI job against real throwaway clusters (kind, plus one managed cluster per cloud) after the render checks pass.
+- **Clusters:** Azure AKS, AWS EKS, GKE Autopilot, OpenShift, an air-gapped restricted cluster, and k3s on one ARM box.
+- **Checks:** API versions, ingress class, TLS certificate, storage binding, pod security, image pulls, CPU type, resource requests and node memory.
+- **Custom values:** up to 3,000 characters. YAML aliases, unknown top-level keys and a section that is not a mapping are refused. A misspelled key inside a section passes silently.
+- **Privacy:** with a gateway set, triage sends the issue text, the candidate failures and the visitor's address to it.
+- **Model failures:** an unreachable gateway or an error status gives the template. A response with null content makes the triage request fail.
+- **Tests:** the pytest files cover the matrix, the second render, the pull request, refused values and the reply guards. Most of them need `helm`.
+- **Not included:** live clusters, a CI job against throwaway clusters, posting replies.

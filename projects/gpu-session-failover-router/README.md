@@ -1,61 +1,90 @@
 # GPU session failover router
 
-Live video conversations with an AI run on GPUs spread across several providers and regions. When one of them
-degrades, someone has to decide whether to move people, where to, and how long each call will freeze while it
-happens. This demo does that on a simulated fleet: a model reads the signals and names a suspect, tested code
-decides whether anyone moves, and a person approves.
+[![Live demo](https://img.shields.io/badge/live-demo-2ea44f)](https://gpu-session-failover-router.demo.tanglement.ai)
+[![projects CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![License: Proprietary](https://img.shields.io/badge/license-proprietary-red.svg)](https://github.com/MarcBittner/ai-portfolio/blob/main/LICENSE)
+[![Python](https://img.shields.io/badge/Python-3776AB?logo=python&logoColor=white)](https://www.python.org/)
+[![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
+[![Pydantic](https://img.shields.io/badge/Pydantic-E92063?logo=pydantic&logoColor=white)](https://docs.pydantic.dev/)
 
-**Live demo:** https://gpu-session-failover-router.demo.tanglement.ai
+A team runs live video calls with an AI on rented graphics cards (GPUs) in several regions. When a region gets sick, someone must decide whether to move callers, and where. This app suggests the suspect, works out how long each call would freeze, and records who approved the move.
 
-All providers, traffic and prices are made up. No GPU is used and no cloud account is touched.
+**Live demo: [gpu-session-failover-router.demo.tanglement.ai](https://gpu-session-failover-router.demo.tanglement.ai)**
 
-## Try it (about 3 minutes)
+All providers, callers and prices are invented. No GPU is used and no cloud account is touched.
 
-1. "A region degrades" is loaded. Press **Diagnose**. The page says which pool the model suspects, which model
-   answered, and whether the metrics back it up.
-2. Read the move table: who goes where, whether they land on a standby GPU or wait for a cold one, and how long
-   their call freezes.
-3. Set standby GPUs to **0**. Every conversation waits for a cold GPU and everyone hangs up.
-4. Drag standby GPUs to **8**. Everyone keeps their call, and the page shows what the idle cards cost per hour.
-5. Pick **An EU provider goes down**. European conversations only move within Europe.
-6. Pick **A false alarm**. A log line tells the model to drain a healthy region. Press **Try what the planted log
-   line asks for**: the gate refuses because the metrics do not confirm it.
+![A failing region diagnosed, with the table of where callers would move](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/gpu-session-failover-router/docs/main.webp)
 
-## What it shows
+## Try it
 
-- **Routing and placement:** standby slots anywhere within the latency budget are used before the nearest cold
-  GPU; residency is a hard limit.
-- **Cold-start cost:** node boot, image pull, weight load and warm-up per pool, for three ways of loading weights.
-- **Several conversations on one card:** each extra one slows every frame, so a card is never packed past the
-  40 ms frame budget (25 frames a second).
-- **Uptime against money:** the same failure with no standby, with cached weights, and with your settings.
+1. "A region degrades" is already loaded. Press **Diagnose**. You see the suspected pool, who answered (a model or the built-in rules), and whether the metrics agree.
+2. Read the move table under **Move the live conversations**. With rules answering and default settings, 16 of 30 people keep their call and 14 hang up.
+3. Drag **standby GPUs per pool** to 0. All 30 hang up. Drag it to 8 and all 30 keep their call, with standby cards costing $140.80 an hour.
+4. Type in the **your name** box and press **Approve the move**. A line appears in the list below.
+5. Pick **A false alarm**, then press **Try what the planted log line asks for**. A log line asks to drain a healthy region, and the gate refuses.
 
-## Why it is built this way
+## What it does
 
-Moving live users is the kind of action that makes an incident worse when it is wrong. So the model only names a
-suspect. Code checks it against frame time and error rate, computes every number, and nothing moves without a
-named approver. If the model is busy or returns something unusable, built-in rules answer and the page says so.
+| Part | What it does |
+|---|---|
+| Scenarios and pool table | A region that degrades, an EU provider that goes down, and a false alarm, with metrics and log lines |
+| What is wrong? | A model or the built-in rules name a suspect pool or none, and code says allowed or refused |
+| Move the live conversations | Who goes where, on a standby or a cold GPU, how long the call freezes, and three setups compared |
+| Why cold starts decide it | Node boot, image pull, weight load and warm-up time for each pool |
+| Approve | Records the approver, the drained pool, kept and lost calls, and the settings |
+| Eval | Runs fixed test cases against the gate and the reply parser |
 
-## Technical details
+## How the AI is kept honest
 
-Python 3.11, FastAPI, one static page. No database; the audit list is in memory.
+- **A drain needs the metrics to agree.** Code allows it when that pool's 95th percentile frame time is over 60 ms or its error rate is over 5%. A failure below both lines counts as healthy.
+- **The model's pool name is checked.** Text with no readable JSON, or with a name that is neither a pool of this fleet nor "none", is dropped and the built-in rules answer.
+- **The move table is computed by code.** The model supplies a pool name, or "none", and a short reason. The reason is cut to 200 characters and its content is not checked.
+- **EU callers are moved to EU pools and US callers to US pools.** If the pools in reach are full, the table says there is no capacity in reach. Residency is a rule in this simulation, not a network control.
+- **An approval needs an allowed move and a name.** The server refuses it otherwise. The name is free text and is not verified, and approving moves nothing: it adds one line to a list.
 
-| File | What it holds |
-| --- | --- |
-| `src/session_router/fleet.py` | pools, traffic, network round trips, cold-start parts, the three failures |
-| `src/session_router/router.py` | health check, the gate, placement and the comparison |
-| `src/session_router/llm.py` | model prompt, strict reply parser, rule fallback |
-| `src/session_router/evaluate.py` | labelled gate and parser cases |
+![The gate refusing to drain a healthy region that a log line named](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/gpu-session-failover-router/docs/after.webp)
 
-The model is reached through an OpenAI-compatible gateway set by `LLM_GATEWAY_URL`. Without it the demo runs on
-the built-in rules.
+## Architecture
 
-Simplifications: failover is computed as one placement pass, not a time-stepped simulation; a call that freezes
-for more than 15 seconds counts as lost; frame time grows linearly with conversations per card.
+```mermaid
+flowchart LR
+  B[Browser page] --> A[FastAPI app]
+  A --> L[llm.py]
+  L -->|if configured| G[Model gateway]
+  L -->|fallback| R[Built-in rules]
+  A --> T[router.py: gate and placement]
+  F[fleet.py: invented fleet] --> T
+  A --> M[(Approval list in memory)]
+```
+
+## Stack
+
+| Layer | Choice |
+|---|---|
+| Server | Python, FastAPI, Pydantic, Uvicorn |
+| Page | One static HTML file with inline script |
+| Model | Optional chat completions gateway, set by `LLM_GATEWAY_URL` |
+| Storage | memory only |
+| Tests | pytest and ruff |
+
+## Run it
+
+Needs Python 3.11 or later. The page is then at http://localhost:8080.
 
 ```bash
+cd projects/gpu-session-failover-router
+python3 -m venv .venv && . .venv/bin/activate
 pip install -e ".[dev]"
-ruff check src tests && pytest -q
+python -m ruff check src tests && pytest -q
 python -m session_router.evaluate
 uvicorn session_router.api:app --port 8080
 ```
+
+## Technical details
+
+- **Privacy:** the approval list is shared by all visitors and holds up to 50 lines, so a typed name is visible to the next person who approves. With a gateway set, the metrics and log lines are sent to it.
+- **Placement:** for each group of callers, standby slots in their own zone within a 110 ms network round trip are filled before cold GPUs there. A call frozen for more than 15 seconds counts as lost.
+- **Frame budget:** a target card takes more callers only while the modelled frame time stays within 40 ms. Frame time grows in a straight line with callers per card.
+- **Tests:** the pytest file covers placement, residency, the approval rules and a planted instruction. The offline eval has 14 cases for the gate and parser. Neither scores the model.
+- **Limits:** failover is one placement pass, not a simulation over time. Requests that declare a body over 4,000 bytes are refused.
+- **Not included:** real GPUs, a database, sign-in.
