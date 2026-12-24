@@ -1,0 +1,116 @@
+# A bid file. Days are working days for one person. "by" multiplies the days by one factor per answer, in the
+# order the answers are listed. People are paid from their first task to their last.
+title: "Insurer: read claim documents with AI"
+title_fr: "Assureur : lire les documents de sinistre avec l'IA"
+about: "Claim handlers open every document by hand. Each one will be read, sorted and checked before a person sees it."
+about_fr: "Les gestionnaires ouvrent chaque document à la main. Chacun sera lu, classé et vérifié avant qu'une personne le voie."
+price: 390000
+deadline_weeks: 18
+least_margin: 25
+reserve: 10
+
+roles:
+  architect: {label: Solutions architect, label_fr: Architecte de solutions, people: 1, day_cost: 940, whole_project: true}
+  data: {label: Data engineer, label_fr: Ingénieur de données, people: 1, day_cost: 740}
+  science: {label: Data scientist, label_fr: Scientifique de données, people: 1, day_cost: 780}
+  ml: {label: ML engineer, label_fr: Ingénieur ML, people: 1, day_cost: 820}
+  app: {label: Application developer, label_fr: Développeur d'applications, people: 1, day_cost: 680}
+
+facts:
+  sources:
+    label: Source systems
+    label_fr: Systèmes sources
+    question: How many systems hold claim documents today?
+    question_fr: Combien de systèmes contiennent des documents de sinistre aujourd'hui ?
+    ask_days: 3
+    answers:
+      - {label: 3 or fewer, label_fr: 3 ou moins, chance: 35}
+      - {label: 4 to 7, label_fr: 4 à 7, chance: 45}
+      - {label: 8 or more, label_fr: 8 ou plus, chance: 20}
+  access:
+    label: Read access
+    label_fr: Accès en lecture
+    question: How long does your security team take to grant read access?
+    question_fr: Combien de temps faut-il à votre équipe de sécurité pour donner l'accès en lecture ?
+    ask_days: 1
+    answers:
+      - {label: 1 week, label_fr: 1 semaine, chance: 25}
+      - {label: 3 weeks, label_fr: 3 semaines, chance: 50}
+      - {label: 6 weeks, label_fr: 6 semaines, chance: 25}
+  labels:
+    label: Past decisions
+    label_fr: Décisions passées
+    question: Is the right answer recorded for past documents, so that we can test against it?
+    question_fr: La bonne réponse est-elle enregistrée pour les documents passés, pour que nous puissions tester ?
+    ask_days: 3
+    answers:
+      - {label: "Yes, per document", label_fr: "Oui, par document", chance: 30}
+      - {label: "Only per claim", label_fr: "Seulement par sinistre", chance: 45}
+      - {label: "No", label_fr: "Non", chance: 25}
+  scans:
+    label: Scanned paper
+    label_fr: Papier numérisé
+    question: What share of the documents are scans or photos?
+    question_fr: Quelle part des documents sont des numérisations ou des photos ?
+    ask_days: 2
+    answers:
+      - {label: Under a quarter, label_fr: Moins du quart, chance: 40}
+      - {label: About half, label_fr: Environ la moitié, chance: 40}
+      - {label: Most of them, label_fr: La plupart, chance: 20}
+  residency:
+    label: Where data may go
+    label_fr: Où vont les données
+    question: May document text leave your own cloud account?
+    question_fr: Le texte des documents peut-il quitter votre propre compte infonuagique ?
+    ask_days: 1
+    answers:
+      - {label: It may leave, label_fr: Il peut sortir, chance: 55}
+      - {label: It must stay, label_fr: Il doit rester, chance: 45}
+
+designs:
+  managed:
+    label: Model service inside the client's cloud
+    label_fr: Service de modèles dans le nuage du client
+    about: Lakehouse tables plus a managed model service in the same account (for example Databricks with AWS Bedrock).
+    about_fr: Tables lakehouse et service de modèles géré dans le même compte (par exemple Databricks avec AWS Bedrock).
+  outside:
+    label: Outside document reading service
+    label_fr: Service externe de lecture de documents
+    about: The least to build, but document text leaves the client's account.
+    about_fr: Le moins de travail, mais le texte des documents quitte le compte du client.
+    not_if: {residency: [1]}
+  own:
+    label: Open model we run on Kubernetes
+    label_fr: Modèle ouvert que nous exploitons sur Kubernetes
+    about: Full control and no fee per document. More to build, release and watch.
+    about_fr: Contrôle total et aucun coût par document. Plus à construire, à livrer et à surveiller.
+
+tasks:
+  access:
+    {label: Client grants read access, label_fr: Le client donne l'accès, role: client, days: 15, by: {access: [0.34, 1, 2]}}
+  platform:
+    {label: Set up tables and pipelines, label_fr: Préparer tables et pipelines, role: data, days: 10, days_in: {outside: 7, own: 16}}
+  rules:
+    {label: Agree what a right answer is, label_fr: Définir une bonne réponse, role: science, days: 6}
+  load:
+    {label: Load documents from each system, label_fr: Charger les documents de chaque système, role: data, days: 26,
+     after: [access, platform], by: {sources: [0.6, 1, 1.8]}}
+  model:
+    {label: Build reading and sorting, label_fr: Construire lecture et classement, role: ml, days: 24, after: [platform],
+     days_in: {outside: 14, own: 38}, by: {scans: [0.8, 1, 1.4]}}
+  labels:
+    {label: Label a test set, label_fr: Étiqueter un jeu de test, role: science, days: 18, after: [load, rules], by: {labels: [0.3, 1, 1.8]}}
+  evaluate:
+    {label: Measure quality and fix, label_fr: Mesurer la qualité et corriger, role: science, days: 14, after: [labels, model], by: {scans: [0.8, 1, 1.4]}}
+  screen:
+    {label: Review screen for handlers, label_fr: Écran de révision, role: app, days: 22, after: [rules]}
+  connect:
+    {label: Write results back to claims, label_fr: Renvoyer les résultats au système de sinistres, role: app, days: 10, after: [screen, model]}
+  release:
+    {label: Release and monitor the model, label_fr: Livrer et surveiller le modèle, role: ml, days: 12, after: [evaluate], days_in: {outside: 8, own: 20}}
+  volumes:
+    {label: Report on volumes and backlog, label_fr: Rapport sur les volumes et l'arriéré, role: data, days: 9, after: [load],
+     optional: true, loses: Managers keep counting the backlog by hand., loses_fr: Les gestionnaires continuent de compter l'arriéré à la main.}
+  letters:
+    {label: Draft letters to customers, label_fr: Rédiger les lettres aux clients, role: ml, days: 13, after: [model],
+     optional: true, loses: Handlers keep writing the letters asking for missing papers., loses_fr: Les gestionnaires rédigent encore les lettres pour les pièces manquantes.}

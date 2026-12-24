@@ -1,0 +1,96 @@
+title: "Grocer: forecast fresh food orders every hour"
+title_fr: "Épicier : prévoir les commandes de produits frais chaque heure"
+about: "Stores throw away fresh food or run out of it. They will get a sales forecast per store and product that updates during the day."
+about_fr: "Les magasins jettent des produits frais ou en manquent. Ils auront une prévision par magasin et par produit, mise à jour durant la journée."
+price: 620000
+deadline_weeks: 26
+least_margin: 25
+reserve: 10
+
+roles:
+  architect: {label: Solutions architect, label_fr: Architecte de solutions, people: 1, day_cost: 940, whole_project: true}
+  data: {label: Data engineer, label_fr: Ingénieur de données, people: 2, day_cost: 740}
+  science: {label: Data scientist, label_fr: Scientifique de données, people: 1, day_cost: 780}
+  ml: {label: ML engineer, label_fr: Ingénieur ML, people: 1, day_cost: 820}
+  analyst: {label: Analytics engineer, label_fr: Ingénieur analytique, people: 1, day_cost: 690}
+
+facts:
+  tills:
+    label: Till data
+    label_fr: Données de caisse
+    question: How do sales leave the tills today?
+    question_fr: Comment les ventes sortent-elles des caisses aujourd'hui ?
+    ask_days: 2
+    answers:
+      - {label: As a live stream, label_fr: En flux continu, chance: 25}
+      - {label: As files each hour, label_fr: En fichiers chaque heure, chance: 40}
+      - {label: As one nightly file, label_fr: En un fichier chaque nuit, chance: 35}
+  history:
+    label: Sales history
+    label_fr: Historique des ventes
+    question: How many years of sales and stock are kept per store and product?
+    question_fr: Combien d'années de ventes et de stocks sont gardées par magasin et produit ?
+    ask_days: 2
+    answers:
+      - {label: 3 years or more, label_fr: 3 ans ou plus, chance: 45}
+      - {label: 1 to 2 years, label_fr: 1 à 2 ans, chance: 35}
+      - {label: "Sales only, no stock", label_fr: "Ventes seules, sans stock", chance: 20}
+  products:
+    label: Product codes
+    label_fr: Codes de produits
+    question: Do all stores use the same product codes?
+    question_fr: Tous les magasins utilisent-ils les mêmes codes de produits ?
+    ask_days: 2
+    answers:
+      - {label: One shared list, label_fr: Une liste commune, chance: 40}
+      - {label: One list per region, label_fr: Une liste par région, chance: 40}
+      - {label: Each store has its own, label_fr: Chacun a la sienne, chance: 20}
+  orders:
+    label: Use of the forecast
+    label_fr: Usage de la prévision
+    question: Does a person approve each order, or does the forecast place it?
+    question_fr: Une personne approuve-t-elle chaque commande, ou la prévision la passe-t-elle ?
+    ask_days: 1
+    answers:
+      - {label: A person approves, label_fr: Une personne approuve, chance: 65}
+      - {label: It places orders, label_fr: Elle passe les commandes, chance: 35}
+
+designs:
+  stream:
+    label: Lakehouse with streaming tables
+    label_fr: Lakehouse avec tables en flux
+    about: New sales arrive within minutes, one place for data and models (for example Databricks).
+    about_fr: Les ventes arrivent en quelques minutes, données et modèles au même endroit (par exemple Databricks).
+  hourly:
+    label: Warehouse with hourly loads
+    label_fr: Entrepôt avec chargement horaire
+    about: Less to run, and enough while forecasts change once an hour (for example Snowflake).
+    about_fr: Moins à exploiter, et suffisant tant que la prévision change une fois l'heure (par exemple Snowflake).
+    not_if: {orders: [1]}
+
+tasks:
+  export:
+    {label: Client opens the till exports, label_fr: Le client ouvre les exports de caisse, role: client, days: 15, by: {tills: [0.7, 1, 2.4]}}
+  platform:
+    {label: Set up the platform, label_fr: Préparer la plateforme, role: data, days: 16, days_in: {hourly: 9}}
+  codes:
+    {label: Match product codes, label_fr: Rapprocher les codes de produits, role: analyst, days: 18, by: {products: [0.3, 1, 2.3]}}
+  sales:
+    {label: Load sales and stock, label_fr: Charger ventes et stocks, role: data, days: 34, after: [export, platform],
+     days_in: {hourly: 24}, by: {tills: [0.9, 1, 1.4]}}
+  baseline:
+    {label: Measure today's ordering, label_fr: Mesurer les commandes actuelles, role: science, days: 8, after: [codes]}
+  model:
+    {label: Build and test the forecast, label_fr: Construire et tester la prévision, role: science, days: 32, after: [sales, baseline], by: {history: [1, 1.2, 1.7]}}
+  features:
+    {label: Weather and promotion data, label_fr: Données météo et promotions, role: analyst, days: 12, after: [codes, platform],
+     optional: true, loses: The forecast misses promotion days until a later phase., loses_fr: La prévision manque les jours de promotion jusqu'à une phase ultérieure.}
+  serve:
+    {label: Serve forecasts each hour, label_fr: Servir la prévision chaque heure, role: ml, days: 22, after: [sales], days_in: {hourly: 15}, by: {orders: [1, 1.5]}}
+  watch:
+    {label: "Release, monitor and retrain", label_fr: "Livrer, surveiller et réentraîner", role: ml, days: 18, after: [serve, model], by: {orders: [1, 1.4]}}
+  pilot:
+    {label: Pilot in ten stores, label_fr: Pilote dans dix magasins, role: science, days: 15, after: [watch]}
+  waste:
+    {label: Food waste report, label_fr: Rapport sur le gaspillage, role: analyst, days: 11, after: [sales, codes],
+     optional: true, loses: Waste is counted after the project instead., loses_fr: Le gaspillage est compté après le projet.}
