@@ -1,0 +1,213 @@
+{
+  "UserDetailList": [
+    {
+      "UserName": "ci-deploy",
+      "Arn": "arn:aws:iam::111122223333:user/ci-deploy",
+      "UserPolicyList": [
+        {
+          "PolicyName": "deploy",
+          "PolicyDocument": {
+            "Version": "2012-10-17",
+            "Statement": [
+              {
+                "Effect": "Allow",
+                "Action": "sts:AssumeRole",
+                "Resource": "arn:aws:iam::111122223333:role/release-deployer"
+              },
+              {
+                "Effect": "Allow",
+                "Action": [
+                  "s3:GetObject",
+                  "s3:PutObject"
+                ],
+                "Resource": "arn:aws:s3:::parcel-builds/*"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "UserName": "nightly-report",
+      "Arn": "arn:aws:iam::111122223333:user/nightly-report",
+      "UserPolicyList": [
+        {
+          "PolicyName": "read-reports",
+          "PolicyDocument": {
+            "Version": "2012-10-17",
+            "Statement": [
+              {
+                "Effect": "Allow",
+                "Action": [
+                  "s3:GetObject",
+                  "s3:ListBucket"
+                ],
+                "Resource": [
+                  "arn:aws:s3:::parcel-reports",
+                  "arn:aws:s3:::parcel-reports/*"
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ],
+  "RoleDetailList": [
+    {
+      "RoleName": "release-deployer",
+      "Arn": "arn:aws:iam::111122223333:role/release-deployer",
+      "AssumeRolePolicyDocument": {
+        "Version": "2012-10-17",
+        "Statement": [
+          {
+            "Effect": "Allow",
+            "Principal": {
+              "AWS": "arn:aws:iam::111122223333:user/ci-deploy"
+            },
+            "Action": "sts:AssumeRole"
+          },
+          {
+            "Effect": "Allow",
+            "Principal": {
+              "Federated": "arn:aws:iam::111122223333:oidc-provider/token.actions.githubusercontent.com"
+            },
+            "Action": "sts:AssumeRoleWithWebIdentity",
+            "Condition": {
+              "StringLike": {
+                "token.actions.githubusercontent.com:sub": "repo:parcel-works/shop:*"
+              }
+            }
+          }
+        ]
+      },
+      "RolePolicyList": [
+        {
+          "PolicyName": "release",
+          "PolicyDocument": {
+            "Version": "2012-10-17",
+            "Statement": [
+              {
+                "Effect": "Allow",
+                "Action": [
+                  "ecs:*",
+                  "ecr:*",
+                  "ssm:StartSession"
+                ],
+                "Resource": "*"
+              },
+              {
+                "Effect": "Allow",
+                "Action": "secretsmanager:GetSecretValue",
+                "Resource": "arn:aws:secretsmanager:eu-west-1:111122223333:secret:prod/*"
+              },
+              {
+                "Effect": "Allow",
+                "Action": [
+                  "iam:CreateAccessKey",
+                  "iam:UpdateAssumeRolePolicy",
+                  "iam:PassRole"
+                ],
+                "Resource": "*"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "RoleName": "support-access",
+      "Arn": "arn:aws:iam::111122223333:role/support-access",
+      "AssumeRolePolicyDocument": {
+        "Version": "2012-10-17",
+        "Statement": [
+          {
+            "Effect": "Allow",
+            "Principal": {
+              "AWS": [
+                "arn:aws:iam::444455556666:root",
+                "arn:aws:iam::999988887777:root"
+              ]
+            },
+            "Action": "sts:AssumeRole"
+          }
+        ]
+      },
+      "RolePolicyList": [
+        {
+          "PolicyName": "support",
+          "PolicyDocument": {
+            "Version": "2012-10-17",
+            "Statement": [
+              {
+                "Effect": "Allow",
+                "Action": [
+                  "ec2:Describe*",
+                  "logs:Get*",
+                  "secretsmanager:GetSecretValue"
+                ],
+                "Resource": "*"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "RoleName": "web-host",
+      "Arn": "arn:aws:iam::111122223333:role/web-host",
+      "AssumeRolePolicyDocument": {
+        "Version": "2012-10-17",
+        "Statement": [
+          {
+            "Effect": "Allow",
+            "Principal": {
+              "Service": "ec2.amazonaws.com"
+            },
+            "Action": "sts:AssumeRole"
+          }
+        ]
+      },
+      "RolePolicyList": [
+        {
+          "PolicyName": "web",
+          "PolicyDocument": {
+            "Version": "2012-10-17",
+            "Statement": [
+              {
+                "Effect": "Allow",
+                "Action": "secretsmanager:GetSecretValue",
+                "Resource": "arn:aws:secretsmanager:eu-west-1:111122223333:secret:prod/orders-db*"
+              },
+              {
+                "Effect": "Allow",
+                "Action": "logs:PutLogEvents",
+                "Resource": "*"
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ],
+  "AccessKeys": [
+    {
+      "UserName": "ci-deploy",
+      "AccessKeyId": "AKIAEXAMPLECIDEPLOY1",
+      "Status": "Active",
+      "CreateDate": "2025-02-11T09:12:00Z"
+    },
+    {
+      "UserName": "nightly-report",
+      "AccessKeyId": "AKIAEXAMPLEREPORT001",
+      "Status": "Active",
+      "CreateDate": "2024-10-03T08:00:00Z"
+    },
+    {
+      "UserName": "nightly-report",
+      "AccessKeyId": "AKIAEXAMPLEREPORT002",
+      "Status": "Active",
+      "CreateDate": "2026-06-12T13:21:40Z"
+    }
+  ]
+}
