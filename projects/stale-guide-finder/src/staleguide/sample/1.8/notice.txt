@@ -1,0 +1,5 @@
+Release 1.8 change notice
+- New Funding source field on the New Request screen.
+- The Submit button now reads Send for approval.
+- The contracting officer limit moves from $10,000 to $15,000.
+- The Funds Certifying Officer takes over the funds review from the Budget Analyst.
