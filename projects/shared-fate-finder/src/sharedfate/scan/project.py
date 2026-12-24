@@ -1,6 +1,7 @@
 """Files to modules, and names to what they stand for. Nothing is imported: only parsed."""
 
 import ast
+import sys
 import warnings
 
 from .known import JUDGED
@@ -67,19 +68,27 @@ class Project:
 
     def find(self, name: str, near: Module) -> Module | None:
         """The module an absolute import means, for whichever folder the project is started from."""
-        best, score = None, -1
+        best, score = None, -1000
+        first, _, rest = name.partition(".")
+        a_library = first in JUDGED | sys.stdlib_module_names
         for module in self.by_tail.get(name, []):
             root = module.name.removesuffix(name).rstrip(".")
-            if root in self.packages or (root and name.split(".")[0] in JUDGED):
+            if root and a_library:
                 continue
-            common = 0
+            common = -100 if root in self.packages else 0
             for a, b in zip(module.name.split("."), near.name.split("."), strict=False):
                 if a != b:
                     break
                 common += 1
             if common > score:
                 best, score = module, common
+        if best is None and rest and not a_library and not self._has_folder(first):
+            # The inside of the package was sent without its folder: `app.deps` is then `deps`.
+            return self.modules.get(rest)
         return best
+
+    def _has_folder(self, name: str) -> bool:
+        return any(name in module.name.split(".") for module in self.modules.values())
 
     def import_target(self, module: Module, node: ast.Import | ast.ImportFrom, alias: ast.alias):
         if isinstance(node, ast.Import):
