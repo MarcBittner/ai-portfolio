@@ -1,0 +1,19 @@
+--- a/variables.tf
++++ b/variables.tf
+@@ -14,7 +14,6 @@
+   default = {
+     mint       = "mint-service"
+     redeem     = "payout-service"
+-    allowlist  = "compliance"
+     price      = "price-service"
+     operations = "operations-on-duty"
+     treasury   = "treasury"
+@@ -30,7 +29,7 @@
+   default = {
+     mint             = "mint"
+     redeem           = "redeem"
+-    allowlist        = "allowlist"
++    allowlist        = "mint"
+     price            = "price"
+     operations       = "operations"
+     second-signature = "treasury"

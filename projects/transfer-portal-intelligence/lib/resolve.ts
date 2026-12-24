@@ -58,6 +58,9 @@ const classOk = (a?: string | null, b?: string | null) => {
   return d === 0 || d === 1;
 };
 
+// A near miss is shown as one: it raises the score, and it is not agreement.
+export const isClose = (reason: string) => reason.includes("(") || reason === "first initial only";
+
 export function sameSchool(a: string | null | undefined, b: string | null | undefined): boolean {
   if (!a || !b) return false;
   const x = norm(a);
@@ -102,13 +105,13 @@ export function score(rec: Listing, c: Candidate): Scored {
   if (!classOk(c.class, rec.class)) block("class does not fit");
   else if (rec.class && c.class) {
     s += 0.05;
-    reasons.push("class");
+    reasons.push(rec.class === c.class ? "class" : "class (one year on)");
   }
   if (rec.height && c.height) {
     const d = Math.abs(rec.height - c.height);
     if (d <= 1) {
       s += 0.1;
-      reasons.push("height");
+      reasons.push(d ? "height (1 in off)" : "height");
     } else if (d <= 2) {
       s += 0.04;
       reasons.push("height (2 in off)");

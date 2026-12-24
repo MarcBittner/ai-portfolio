@@ -7,6 +7,8 @@ import { NICK_OF, resolve, type Candidate, type Scored } from "./resolve";
 import { FEEDS, validateRow, type Feed, type RawRow } from "./pipeline";
 
 export const SEED = 20261221;
+// Hash of the generated world. The test prints the new value when the data changes; a database holding another version is filled again.
+export const WORLD_VERSION = "152a904ef524";
 
 const FIRSTS = [
   "Christopher", "Matthew", "Joshua", "Nicholas", "Cameron", "Zachary", "Benjamin", "Samuel", "Jacob", "Dominic", "Elijah", "Alexander",
@@ -14,7 +16,7 @@ const FIRSTS = [
   "Xavier", "Kofi", "Landon", "Hunter", "Brady", "Colby", "Darnell", "Emmett", "Gavin", "Jordan", "Kendrick", "Layton", "Micah", "Nolan",
   "Orlando", "Preston", "Quentin", "Rashad", "Silas", "Terrance", "Vince", "Wesley", "Zane", "Tobias", "Reggie", "Declan", "Camden", "Devin",
 ];
-const SYL_A = ["Hal", "Brin", "Cass", "Dow", "Er", "Fen", "Gar", "Hol", "Ing", "Jor", "Kel", "Lund", "Mar", "Nor", "Oak", "Pet", "Quin", "Ras", "San", "Thor", "Und", "Vas", "Whit", "Yar", "Zel", "Bax", "Cor", "Dun", "Esk", "Fal"];
+const SYL_A = ["Hal", "Brin", "Cas", "Dow", "Er", "Fen", "Gar", "Hol", "Ing", "Jor", "Kel", "Lund", "Mar", "Nor", "Oak", "Pet", "Quin", "Ras", "San", "Thor", "Und", "Vas", "Whit", "Yar", "Zel", "Bax", "Cor", "Dun", "Esk", "Fal"];
 const SYL_B = ["ner", "by", "ton", "worth", "dell", "sen", "ford", "man", "stad", "well", "ley", "wick", "ard", "gren", "low", "hart", "mont", "sley", "vik", "more"];
 
 const BASE: Record<string, [number, number]> = {
@@ -48,7 +50,7 @@ const schoolName = (id: string) => SCHOOLS.find((s) => s.id === id)!.name;
 interface RawItem { feed: Feed; day: number; row: RawRow; athlete_id: string | null; truth: string | null; trap: string | null; kind: "base" | "arrival" | "bad" | "prospect" }
 
 export function generate(seed = SEED): World {
-  const r = new Rng(seed);
+  let r = new Rng(seed);
   const athletes: AthleteRow[] = [];
   const events: EventRow[] = [];
   const stats: StatRow[] = [];
@@ -145,8 +147,15 @@ export function generate(seed = SEED): World {
     home_town: a.home_town, home_state: a.home_state, previous_school: a.school_id ? schoolName(a.school_id) : a.juco_school, ...extra,
   });
 
+  // The athlete row holds what the source rule picks before any transfer: the roster row, or the JUCO row for a player with no roster.
+  const useFeedValues = (a: AthleteRow) => {
+    const row = raw[raw.length - 1].row;
+    a.height = row.height!;
+    a.weight = row.weight!;
+  };
   for (const a of college) {
-    raw.push({ feed: "roster", day: 0, athlete_id: a.id, truth: a.id, trap: null, kind: "base", row: fields(a, { school: schoolName(a.school_id!), school_id: a.school_id, height: a.height + (r.chance(0.25) ? r.pick([-1, 1]) : 0), previous_school: null }) });
+    raw.push({ feed: "roster", day: -10, athlete_id: a.id, truth: a.id, trap: null, kind: "base", row: fields(a, { school: schoolName(a.school_id!), school_id: a.school_id, height: a.height + (r.chance(0.25) ? r.pick([-1, 1]) : 0), previous_school: null }) });
+    useFeedValues(a);
     if (r.chance(0.5)) {
       const alt = COMPAT.find(([x, y]) => x === a.position || y === a.position);
       raw.push({ feed: "hs", day: 0, athlete_id: a.id, truth: a.id, trap: null, kind: "base", row: fields(a, { class: "HS", height: a.height - r.int(0, 2), weight: a.weight - r.int(5, 25), position: r.chance(0.2) && alt ? (alt[0] === a.position ? alt[1] : alt[0]) : a.position, previous_school: a.hs_school, hs_school: a.hs_school }) });
@@ -170,6 +179,7 @@ export function generate(seed = SEED): World {
     const feed: Feed = a.school_id ? "portal" : "juco";
     const rd = e.day;
     raw.push({ feed, day: rd, athlete_id: a.id, truth: a.id, trap: null, kind: "base", row: fields(a, { agent: a.agent_base, listed_day: Math.max(rd, 0), height: a.height + (r.chance(0.4) ? r.pick([-2, -1, 1]) : 0), weight: a.weight + (r.chance(0.3) ? r.pick([-5, 5, 10]) : 0) }) });
+    if (feed === "juco") useFeedValues(a);
   }
 
   const arrivals: { plan: Plan; trap: string | null; hard: boolean }[] = [];
@@ -269,6 +279,51 @@ export function generate(seed = SEED): World {
         groups.get(k)!.push(item);
       }
     }
+
+  // Listings the rules cannot settle and a person can get wrong. The class and the exact height tell them apart.
+  // They draw from their own random stream, so the rest of the world does not depend on them.
+  const main = r;
+  r = new Rng(seed + 1);
+  const add = (it: RawItem) => {
+    raw.push(it);
+    const k = groupKey(it);
+    if (!groups.has(k)) groups.set(k, []);
+    groups.get(k)!.push(it);
+  };
+  const brothers: { day: number; sport: Sport; pos: string; cls: [string, string]; first: [string, string]; rightFirst: boolean }[] = [
+    { day: 1, sport: "Football", pos: "LB", cls: ["JR", "SO"], first: ["Marcus", "Malik"], rightFirst: false },
+    { day: 5, sport: "Basketball", pos: "SF", cls: ["SO", "FR"], first: ["Caleb", "Colby"], rightFirst: true },
+    { day: 11, sport: "Baseball", pos: "OF", cls: ["JR", "SO"], first: ["Devin", "Darnell"], rightFirst: false },
+    { day: 22, sport: "Football", pos: "WR", cls: ["SO", "FR"], first: ["Trey", "Terrance"], rightFirst: true },
+  ];
+  for (const b of brothers) {
+    let last = "";
+    do last = r.pick(SYL_A) + r.pick(SYL_B); while (b.first.some((f) => used.has(`${f} ${last}`.toLowerCase())));
+    const school = r.pick(SCHOOLS);
+    const state = r.pick(Object.keys(STATES));
+    const home = { town: r.pick(TOWNS[state]), state };
+    const [right, other] = b.first.map((first, i) => makeAthlete({ sport: b.sport, position: b.pos, schoolId: school.id, cls: b.cls[i], first, last, home }));
+    other.height = right.height - 1;
+    for (const a of [right, other]) a.elig_left = Math.max(1, a.elig_left);
+    for (const a of b.rightFirst ? [right, other] : [other, right]) {
+      events.push({ athlete_id: a.id, day: b.day - 3, type: "entered", agent: null, detail: "" });
+      add({ feed: "portal", day: b.day - 3, athlete_id: a.id, truth: a.id, trap: null, kind: "base", row: fields(a, { agent: a.agent_base, listed_day: Math.max(b.day - 3, 0) }) });
+    }
+    const dest = commitDest(right);
+    add({ feed: "roster", day: b.day, athlete_id: null, truth: right.id, trap: "brother_initial", kind: "arrival", row: fields(right, { first: `${right.first[0]}.`, home_town: null, weight: null, agent: null, school: dest.name, school_id: dest.id }) });
+  }
+  const shared = new Map<string, number>();
+  for (const a of athletes) shared.set(`${a.first} ${a.last}`, (shared.get(`${a.first} ${a.last}`) ?? 0) + 1);
+  const left = new Set(events.filter((e) => e.type === "withdrew").map((e) => e.athlete_id));
+  const waiting = plans.filter((p) => p.commit === null && p.a.school_id && !left.has(p.a.id) && !planted.has(p.a.id) && ["FR", "SO", "JR"].includes(p.a.cls) && shared.get(`${p.a.first} ${p.a.last}`) === 1);
+  const taken = new Set<string>();
+  for (const day of [1, 8, 17, 30]) {
+    const a = r.pick(waiting.filter((p) => p.entry < day && !taken.has(p.a.id))).a;
+    taken.add(a.id);
+    const dest = commitDest(a);
+    add({ feed: "roster", day, athlete_id: null, truth: null, trap: "newcomer", kind: "arrival", row: fields(a, { class: CLASSES[CLASSES.indexOf(a.cls as never) + 1], height: a.height + 3, home_town: null, home_state: null, weight: null, previous_school: null, school: dest.name, school_id: dest.id }) });
+  }
+  r = main;
 
   const records: RecordRow[] = [];
   const truth: TruthRow[] = [];

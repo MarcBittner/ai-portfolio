@@ -99,7 +99,15 @@ function App() {
 
       {detail && (
         <ClaimPanel key={detail.id} claim={detail} busy={busy}
-          act={(path, body) => run(async () => { setDetail(await call<Detail>(path, "POST", body)); await load(); })}
+          act={(path, body) => run(async () => {
+            try {
+              setDetail(await call<Detail>(path, "POST", body));
+            } catch (e) {
+              setDetail(await call<Detail>(`claims/${detail.id}`));
+              throw e;
+            }
+            await load();
+          })}
           error={error} />
       )}
     </main>

@@ -17,7 +17,8 @@ module SampleData
     ["Noor Haddad", "TX,OH,GA", 10_000, false],
     ["Ben Castellano", "OH,FL,NC", 7_500, false],
     ["Tess Lindqvist", "TX,FL,GA,NC", 15_000, false],
-    ["Ray Obuya (supervisor)", "TX,OH,FL,GA,NC", 100_000, true]
+    ["Ray Obuya (supervisor)", "TX,OH,FL,GA,NC", 100_000, true],
+    ["Mei Alvarez (supervisor)", "TX,OH,FL,GA,NC", 100_000, true]
   ].freeze
 
   # [channel, policy, days before today, cause, estimate]

@@ -1,0 +1,10 @@
+[promise]
+hours = 6
+keys_needed = 2
+[keys]
+maker = { holder = "a", may = ["mint"] }
+approver = { holder = "b", may = ["approve"] }
+[limits]
+mint = { cap = 10, hours = 1 }
+[alarms]
+compare = { every_minutes = 60 }
