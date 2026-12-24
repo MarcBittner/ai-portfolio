@@ -1,5 +1,5 @@
 module.exports = {
   testEnvironment: "node",
-  transform: { "^.+\\.tsx?$": ["@swc/jest", { jsc: { parser: { syntax: "typescript", tsx: true }, transform: { react: { runtime: "automatic" } } } }] },
+  transform: { "^.+\\.tsx?$": "<rootDir>/jest.transform.js" },
   testMatch: ["<rootDir>/tests/**/*.test.ts?(x)"],
 };
