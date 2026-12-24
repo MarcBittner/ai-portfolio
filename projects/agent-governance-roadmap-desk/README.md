@@ -1,27 +1,85 @@
-# Agent governance roadmap desk
+# Agent Governance Roadmap Desk
 
-A working model of how a product manager runs an agent governance product: which customer asks come first, what each one is measured by, which integrations to build, and what the control that enforces a policy actually looks like.
+[![Live demo](https://img.shields.io/badge/live-demo-2ea44f)](https://agent-governance-roadmap-desk-demo.tanglement.ai)
+[![projects CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![License: Proprietary](https://img.shields.io/badge/license-proprietary-red.svg)](https://github.com/MarcBittner/ai-portfolio/blob/main/LICENSE)
+[![Python 3.11](https://img.shields.io/badge/Python-3.11-3776AB?logo=python&logoColor=white)](https://www.python.org/)
+[![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
+[![Pydantic](https://img.shields.io/badge/Pydantic-E92063?logo=pydantic&logoColor=white)](https://docs.pydantic.dev/)
 
-Live demo: https://agent-governance-roadmap-desk-demo.tanglement.ai
+Companies want to know which AI agents they run, set rules for them, and prove the rules hold.
+A product manager has to choose which of those requests to build first. This desk ranks the
+requests, plans six months of work, and shows which integration can block an agent and which can
+only report on it.
 
-Customers want to know which agents they have, set a rule for each, make the rule hold where the agent runs, and prove it to an auditor. Everything here is synthetic.
+**Live demo: [agent-governance-roadmap-desk-demo.tanglement.ai](https://agent-governance-roadmap-desk-demo.tanglement.ai)**
 
-## Try it (about 3 minutes)
+All customer requests, quotes, figures and agents are invented.
 
-1. **Roadmap.** Eight design-partner asks are ranked from four weights: customer demand, revenue at stake, impact on the product measure, and ease. Move a slider and the order and the Jan to Jun plan change. Lower "Weeks per month" and the large items fall out into "Deferred".
-2. Press **+1 partner asked** on the MCP approval list. Customer feedback moves it up the list and into an earlier month.
-3. **Success measures.** Each ask is tied to one measure with a baseline and a target. The size of the gap feeds the ask's impact score.
-4. **Integrations.** Coding agents, MCP servers, identity, device management and cloud logs ranked by value unlocked per engineer-week. Integrations that can only report, not block, are marked.
-5. **Policy to control.** Pick a policy and an integration. The desk produces the control, where it is enforced, and the evidence it writes. Choose an integration that cannot provide the control and it says so and names one that can. Then run agent calls: three are denied for a different policy each (tool not allowed, scope outside the declaration, no owner), and every call lands in the audit record.
+![The roadmap tab with ranked customer asks and the plan from January to June](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/agent-governance-roadmap-desk/docs/main.webp)
+
+## Try it
+
+1. On **Roadmap**, set **Weeks per month** to 3. The line under the plan now starts with "Deferred" and lists four asks that no longer fit. Set it back to 6 and everything fits.
+2. In the row about the MCP server approval list, press **+1 partner asked** twice. The ask climbs from sixth place to third, and moves from April to March. On the live page the counts are shared, so another visitor may have moved it already.
+3. Open **Integrations**. The list is sorted by value per engineer-week, and the last column says which ones block and which only report.
+4. Open **Policy to control**. Under **Integration** choose **Chat notifications** and press **Translate**. The page answers "Not supported" and names two integrations that can do it.
+5. Press **Run 4 sample calls**. One is allowed. Three are denied, each for a different reason, and all four land in the **Audit record**.
+
+## Screens
+
+| Screen | What it does |
+|---|---|
+| Roadmap | Eight asks in order, with sliders for what matters most, and the plan from January to June |
+| Success measures | Six product measures with today's value, the target and the asks tied to each |
+| Integrations | Six integrations, the asks each one serves, and whether it can block an action |
+| Policy to control | Turns a policy into a control, then tests agent calls against it |
 
 ## Why it is built this way
 
-- **Priority is arithmetic you can see.** Weights, scores and capacity are plain code with tests; changing a weight changes the plan for a stated reason.
-- **A policy is only done when something enforces it.** The translator refuses to claim a control from an integration that cannot provide it.
-- **Reporting is not enforcing.** Integrations are marked by whether they can block an action where the agent runs.
+- **The order comes from a formula with four sliders.** Demand, revenue, impact and ease each give a part between 0 and 1. The sliders weigh the parts, and a confidence figure scales the result. Limit: impact, effort and confidence are ratings typed into the data, and demand stops counting once an ask reaches seven partners.
+- **The plan does not overbook a month.** Asks are placed in rank order, each in the first month with enough free weeks. The rest are listed as deferred. Limit: an ask has to fit inside one month. At four weeks a month, a five-week ask is deferred even though June is empty.
+- **An integration that lacks the control is turned down.** The desk compares what the policy needs with what the integration offers, and names the ones that would work. Limit: an integration that can only report is still accepted when the policy needs no more than that. The page then says "reporting only" and states the gap.
+- **An agent call has to pass four tests.** The agent is known, has an owner, may use the tool, and stays in its scope. If one fails, the call is denied. Limit: the scope is compared as plain text. A path that starts inside the scope and climbs out with two dots is still allowed.
 
-What it does not do: discover real agents, connect to an identity provider, or store anything beyond the session's counters.
+![A policy turned into a control, and four agent calls in the audit record](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/agent-governance-roadmap-desk/docs/after.webp)
+
+## Architecture
+
+```mermaid
+flowchart LR
+  B[Page in the browser] -->|JSON| A[FastAPI app]
+  A --> C[core.py: rank, plan, translate, check a call]
+  C --> D[data.py: asks, measures, integrations, policies, agents]
+  A --> M[Memory: partner counts and audit record]
+```
+
+## Stack
+
+| Layer | Choice |
+|---|---|
+| App | Python 3.11, FastAPI, Pydantic, served by Uvicorn |
+| Page | One HTML file with its script inside, no build step |
+| Data | Python lists and dictionaries in `data.py`, no database |
+| Tests | pytest with the FastAPI test client |
+
+## Run it
+
+Needs Python 3.11 or newer. Start in the repository root, then open <http://localhost:8080>.
+
+```bash
+cd projects/agent-governance-roadmap-desk
+python3 -m venv .venv && . .venv/bin/activate
+pip install -e ".[dev]"
+pytest -q
+uvicorn agrd.api:app --port 8080
+```
 
 ## Technical details
 
-Python 3.11, FastAPI, a single static page. `src/agrd/core.py` holds scoring, capacity planning, integration ranking, the policy translator and the runtime check; `data.py` the synthetic asks. Run `pip install -e .[dev] && pytest` from this folder, `uvicorn agrd.api:app` to serve.
+- **Privacy:** there is no sign-in. Partner counts and the audit record are held in memory and shared by everyone who has the page open. A restart clears them, and so does `POST /api/signal/reset`, which has no button.
+- **Audit record:** the server keeps the newest 500 calls and the page shows the last 50.
+- **Integration ranking:** the scores of the asks an integration serves, scaled by market size, divided by the engineer-weeks those asks need.
+- **Input checks:** weights run from 0 to 10, and the page asks for at least one above zero. Unknown asks, policies and integrations get a 404.
+- **Tests:** the default order, the effect of weights and partner counts, monthly capacity, both translator outcomes, six agent calls, and the API.
+- **Not included:** finding real agents, connecting to an identity provider, sending a control to a real agent, and saved history. No language model is called.
