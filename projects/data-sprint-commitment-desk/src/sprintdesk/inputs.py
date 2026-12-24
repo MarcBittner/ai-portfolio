@@ -182,7 +182,7 @@ def parse_closed(text: str) -> dict[str, list[float]]:
         est = _value(float, r["estimate_hours"], what, n, "estimate_hours")
         if est == 0:
             raise InputError(f"{what}, line {n}: estimate_hours is 0.")
-        ratios[r["skill"]].append(_value(float, r["actual_hours"], what, n, "actual_hours") / est)
+        ratios[r["skill"].casefold()].append(_value(float, r["actual_hours"], what, n, "actual_hours") / est)
     return dict(ratios)
 
 

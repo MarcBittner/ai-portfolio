@@ -103,7 +103,7 @@ def check(s: Sprint) -> None:
 
 
 def bad_sprint(found: tracing.Findings) -> float | None:
-    """Repair hours in the worst past fortnight, over the average one."""
+    """Repair hours in the worst past two weeks, over the average two weeks."""
     blocks = ((found.last - found.first).days + 1) // 14
     if blocks < 2:
         return None
@@ -125,10 +125,10 @@ def build_problem(s: Sprint, graph, found, closed) -> planner.Problem:
     if found.unexplained or found.unexplained_late:
         repairs.append(planner.Repair(OTHER, {w: h * per_sprint for w, h in found.unexplained.items()},
                                       sum(n * price[d] for d, n in found.unexplained_late.items()) * per_sprint))
-    items = [planner.Item(w.id, w.kind, w.skill, w.hours * inputs.overrun(closed, w.skill), w.cost, w.due,
+    items = [planner.Item(w.id, w.kind, w.skill.casefold(), w.hours * inputs.overrun(closed, w.skill.casefold()), w.cost, w.due,
                           (graph.match(w.cause) or w.cause) if w.cause else None, w.removes, tuple(w.needs),
                           w.pin, w.owner) for w in s.work]
-    people = [planner.Person(p.name, p.hours, set(p.skills), set(p.off), p.lead) for p in s.team]
+    people = [planner.Person(p.name, p.hours, {k.casefold() for k in p.skills}, set(p.off), p.lead) for p in s.team]
     return planner.Problem(s.start, people, items, repairs, s.ahead, s.hour_cost)
 
 
@@ -188,7 +188,7 @@ def compute(req: Request) -> dict:
             row["next_date"] = offered[w.id].isoformat() if w.id in offered else None
             row["reason"] = why_out(p, plan, item, titles, compare, versus)
             if w.kind == "promise" and p.matters(item):
-                row["message"] = message(s, p, plan, w, item, row, offered.get(w.id))
+                row["message"] = message(s, p, plan, w, item, row, offered.get(w.id), bad)
         if w.kind == "fix":
             cause = next((r for r in p.repairs if r.cause == item.cause), None)
             row |= {"cause": item.cause, "saves_hours": round(sum(cause.hours.values()) * w.removes, 1) if cause else 0,
@@ -223,7 +223,9 @@ def compute(req: Request) -> dict:
                               "kept": sum(i.id in nothing_fixed.finish for i in promised)},
         },
         "history": {"first": found.first.isoformat(), "last": found.last.isoformat(), "rows": len(runs.tries),
-                    "ignored": runs.ignored,
+                    "ignored": runs.ignored, "outside_hours": round(found.outside, 1),
+                    "log_starts_late": found.log_first.isoformat()
+                    if found.log_first and (found.log_first - found.first).days >= 14 else None,
                     "nights": (found.last - found.first).days + 1, "logged_hours": round(sum(c.hours for c in found.causes.values())
                                                                    + sum(found.unexplained.values()), 1),
                     "unexplained_hours": round(sum(found.unexplained.values()), 1)},
@@ -231,10 +233,14 @@ def compute(req: Request) -> dict:
     }
 
 
-def message(s: Sprint, p, plan, w: WorkIn, item, row: dict, offered: date | None) -> str:
+def long_day(d: date) -> str:
+    return f"{d:%A}, {d:%B} {d.day}"
+
+
+def message(s: Sprint, p, plan, w: WorkIn, item, row: dict, offered: date | None, bad: float | None) -> str:
     """What to tell the person whose work moves. It never names an engineer."""
     by_id = {x.id: x for x in s.work}
-    was = f"on {w.due:%A} {w.due.day} {w.due:%B}" if w.due else "in this sprint"
+    was = f"on {long_day(w.due)}" if w.due else "in this sprint"
     team, repair = sum(map(sum, p.build.values())), sum(sum(r.hours.values()) for r in p.repairs)
     fixes = [by_id[i].title for i in plan.finish if by_id[i].kind == "fix"]
     lines = [f"Hi {w.promised_to or 'all'},", f"\"{w.title}\" will not be ready {was}.",
@@ -244,15 +250,15 @@ def message(s: Sprint, p, plan, w: WorkIn, item, row: dict, offered: date | None
         lines.append(f"We are fixing the causes first: {'; '.join(fixes)}.")
     kept = [by_id[i] for i in row["reason"].get("out", []) if by_id[i].kind == "promise"]
     if kept:
-        names = "; ".join(f"\"{k.title}\"" + (f" ({k.promised_to})" if k.promised_to else "") for k in kept)
-        lines.append(f"Keeping your date would have moved {names}, which would cost more to miss.")
+        names = " and ".join(f"\"{k.title}\"" + (f" ({k.promised_to})" if k.promised_to else "") for k in kept)
+        lines.append(f"Keeping your date would have moved {names}" +
+                     (", which would cost more to miss." if row["reason"]["extra"] > 0 else "."))
     if offered:
-        lines.append(f"The new date is {offered:%A} {offered.day} {offered:%B}. "
-                     "It still holds if repairs take as long as in our worst recent fortnight.")
+        lines.append(f"The new date is {long_day(offered)}." +
+                     (" It still holds if repairs take as long as in our worst recent two weeks." if bad else ""))
     else:
         lines.append("I do not have a date I would stand behind yet. You will have one from me on "
-                     f"{(s.start + timedelta(days=14)):%A} {(s.start + timedelta(days=14)).day} "
-                     f"{(s.start + timedelta(days=14)):%B}.")
+                     f"{long_day(s.start + timedelta(days=14))}.")
     lines.append("If this breaks something on your side, tell me today and we will look at the trade again.")
     return "\n\n".join(lines)
 
@@ -283,7 +289,9 @@ def why_out(p: planner.Problem, plan: planner.Plan, item: planner.Item, titles: 
         if date_text is None:
             return {"kind": "past", "text": "Its date is before the sprint starts."}
         return {"kind": "impossible", "text": f"Needs {item.hours:.0f} h. Nobody with the skill {item.skill} has that "
-                                              f"free by {date_text:%d %b}, with the other must-do work kept."}
+                                              f"free by {date_text:%b} {date_text.day}, with the other must-do work kept."}
+    if broken := [titles[i] for i in forced.unmet if i not in plan.unmet]:
+        return {"kind": "must", "text": f"Fits only if your must-do \"{broken[0]}\" moves."}
     return {"kind": "trade", "text": ""} | versus(forced)
 
 
@@ -312,7 +320,8 @@ def describe_night(graph, found, root: str, i: tracing.Incident) -> dict:
                      and any(t == s or t in graph.ancestors(s) for s in shown if s)}
     chain = sorted((night[t] for t in line if t in night),
                    key=lambda r: (len(graph.ancestors(r["task"])), r["ended"] is None, r["task"]))
-    return {"night": i.night.isoformat(), "how": i.how, "late": i.late,
+    return {"night": i.night.isoformat(), "how": i.how,
+            "late": [{"label": d.label, "due": d.deadline.strftime("%H:%M")} for d in graph.deliveries if d.label in i.late],
             "logged": [{"task": e["task"], "engineer": e["engineer"], "hours": round(e["hours"], 2)} for e in i.logged],
             "chain": [{"task": r["task"], "started": r["started"].strftime("%H:%M") if r["started"] else None,
                        "ended": r["ended"].strftime("%H:%M") if r["ended"] else None, "failures": r["failures"],

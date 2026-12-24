@@ -1,6 +1,7 @@
 import copy
 import json
 from concurrent.futures import ThreadPoolExecutor
+from pathlib import Path
 
 import pytest
 from fastapi.testclient import TestClient
@@ -57,7 +58,7 @@ def test_nobody_works_more_hours_than_they_have():
 
 def test_message_gives_a_date_and_names_no_engineer():
     text = by_id(ask())["P4"]["message"]
-    assert "Friday 16 October" in text and "The new date is" in text
+    assert "Friday, October 16" in text and "The new date is" in text
     assert not any(p["name"] in text for p in SAMPLE["sprint"]["team"] if p["name"] != "You")
 
 
@@ -87,10 +88,13 @@ def test_two_visitors_do_not_see_each_other():
 @pytest.mark.parametrize("change, says", [
     (lambda s: s.update(start="2026-10-06"), "Monday"),
     (lambda s: s["team"].append(s["team"][0]), "Two people"),
-    (lambda s: s["work"][0].update(hours=0), "greater than 0"),
+    (lambda s: s["work"][0].update(hours=0), "P1 estimate: must be more than 0"),
     (lambda s: s["work"][0].update(owner="Nobody"), "not on the team"),
     (lambda s: s["work"][0].update(needs=["P99"]), "not in the list"),
-    (lambda s: s["work"].clear(), "at least 1"),
+    (lambda s: s["team"][0].update(hours=99), "Imani build hours a day: can be at most 12"),
+    (lambda s: s["team"][0].update(name=" "), "Person 1 name: cannot be empty"),
+    (lambda s: s["work"].extend({**s["work"][0], "id": f"X{n}"} for n in range(4)), "at most 14"),
+    (lambda s: s["work"].clear(), "the work list: needs at least 1"),
 ])
 def test_a_wrong_sprint_is_refused_with_the_reason(change, says):
     assert says in ask(change, status=422)["detail"]
@@ -120,3 +124,68 @@ def test_everyone_away_and_an_empty_log_still_give_an_answer():
     assert a["summary"]["kept"] == 0 and a["summary"]["team_hours"] == 0
     quiet = ask(files=SAMPLE["files"] | {"oncall_log.csv": "run_date,task,engineer,hours\n"})
     assert quiet["summary"]["repair_hours"] == 0 and quiet["causes"]
+
+
+def only_nights_from(first):
+    head, *rows = SAMPLE["files"]["task_instances.csv"].splitlines()
+    return SAMPLE["files"] | {"task_instances.csv": "\n".join([head] + [r for r in rows if r.split(",")[2] >= first])}
+
+
+def test_logged_hours_outside_the_run_history_do_not_swell_the_repair_load():
+    # The log covers six weeks, the runs only the last two: 7+9+8+8.5+9+7+6+4+1 = 59.5 h on those 14 nights.
+    a = ask(files=only_nights_from("2026-09-21"))
+    assert a["history"]["logged_hours"] == 59.5 and a["history"]["outside_hours"] == 83.5
+    assert 59 <= a["summary"]["repair_hours"] <= 60
+    assert ask()["history"]["outside_hours"] == 0
+
+
+def test_a_message_claims_a_bad_sprint_test_only_when_there_was_one():
+    def dates(a):
+        return [w["message"] for w in a["work"] if w.get("next_date") and w.get("message")]
+    short = ask(files=only_nights_from("2026-09-21"))
+    assert short["summary"]["bad_sprint"] is None
+    assert dates(short) and not any("worst" in m for m in dates(short))
+    assert dates(ask()) and all("worst" in m for m in dates(ask()))
+
+
+def test_work_that_only_fits_by_breaking_a_must_do_says_so():
+    def all_but_one(s):
+        for w in s["work"]:
+            w["pin"] = "out" if w["kind"] == "fix" else "in"
+        s["team"] = [p for p in s["team"] if p["name"] in ("Ruth", "Sanjay")]
+        s["work"] = [w for w in s["work"] if w["id"] in ("P1", "P7", "P3")]
+        next(w for w in s["work"] if w["id"] == "P1").update(pin="auto", hours=16)
+    w = by_id(ask(all_but_one))["P1"]
+    assert w["reason"]["kind"] == "must" and "Self-serve lead report" in w["reason"]["text"]
+    assert "cost more to miss" not in w["message"]
+
+
+def test_skills_match_whatever_the_capitals():
+    def shout(s):
+        for p in s["team"]:
+            p["skills"] = [k.upper() for k in p["skills"]]
+    assert ask(shout)["summary"]["cost"] == ask()["summary"]["cost"]
+
+
+def test_a_log_that_starts_long_after_the_runs_is_pointed_out():
+    head, *rows = SAMPLE["files"]["oncall_log.csv"].splitlines()
+    late = SAMPLE["files"] | {"oncall_log.csv": "\n".join([head] + [r for r in rows if r >= "2026-09-21"])}
+    assert ask(files=late)["history"]["log_starts_late"] == "2026-09-22"
+    assert ask()["history"]["log_starts_late"] is None
+
+
+def test_only_the_untouched_sample_is_remembered(monkeypatch):
+    seen = []
+    compute = service.compute
+    monkeypatch.setattr(service, "compute", lambda req: seen.append(req.sprint.work[0].title) or compute(req))
+    for _ in range(2):
+        ask()
+        ask(lambda s: s["work"][0].update(title="A visitor's own title"))
+    assert seen.count("A visitor's own title") == 2
+
+
+def test_the_server_makes_no_file_that_a_shared_cache_would_keep():
+    kinds = (".csv", ".xlsx", ".pdf", ".zip", ".png")
+    static = Path(service.__file__).with_name("static")
+    assert not [r.path for r in app.routes if r.path.endswith(kinds)]
+    assert not [f.name for f in static.iterdir() if f.suffix in kinds]

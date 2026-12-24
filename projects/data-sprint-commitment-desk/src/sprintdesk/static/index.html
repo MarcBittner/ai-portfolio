@@ -9,9 +9,10 @@
 </head>
 <body>
 <header>
-  <div>
+  <div class="what">
     <p class="kicker" id="when">Sprint planning</p>
     <h1>What can the data team promise this sprint?</h1>
+    <p class="intro">For the manager of a data engineering team that keeps losing build days to broken pipelines. This desk finds the task each bad night started at, then shows what still fits, what has to move and whom to tell.</p>
   </div>
   <div class="actions">
     <button id="own">Use your own files</button>
@@ -19,10 +20,15 @@
   </div>
 </header>
 <main>
-  <p id="status" role="status" aria-live="polite">Reading six weeks of nightly runs and working out the plan…</p>
+  <div id="notes">
+    <p id="status" role="status" aria-live="polite">Reading six weeks of nightly runs and working out the plan…</p>
+    <div id="changed" hidden><p id="changedText" role="status" aria-live="polite"></p><button id="closeNote">Close</button></div>
+  </div>
   <div id="page" hidden>
-    <section id="verdict"></section>
-    <p id="changed" role="status" aria-live="polite" hidden></p>
+    <section class="first">
+      <div id="verdict"></div>
+      <p class="row start"><button id="worst" class="main">Show what keeps breaking</button><span>or change <b>Your call</b> on a line below and see what moves.</span></p>
+    </section>
     <section>
       <h2>The plan</h2>
       <div class="scroll"><table id="plan"></table></div>
@@ -43,10 +49,11 @@
     <section>
       <h2>What the plan assumes</h2>
       <div class="settings">
-        <label>Look ahead <select id="ahead"></select></label>
+        <label>Count a fix's savings for <select id="ahead"></select></label>
         <label>Cost of an engineer hour ($) <input id="hourCost" type="number" min="0" max="1000" step="5"></label>
         <label>Sprint starts (a Monday) <input id="start" type="date"></label>
       </div>
+      <p class="lead">What a missed date costs is your own figure: click the title of a promise to change it. What a late delivery costs comes from the dbt manifest.</p>
       <div class="scroll"><table id="team"></table></div>
       <p class="under"><button id="addPerson">Add a person</button></p>
     </section>
@@ -66,7 +73,7 @@
     <div class="fields">
       <label>Kind <select name="kind"><option value="promise">Promise</option><option value="fix">Fix</option></select></label>
       <label class="wide">Title <input name="title" required maxlength="80"></label>
-      <label>Skill <input name="skill" required maxlength="80" list="skills"></label>
+      <label>Skill <input name="skill" required maxlength="80" list="skills" autocapitalize="none"></label>
       <label>Estimate (hours) <input name="hours" type="number" min="0.5" max="400" step="0.5" required></label>
       <label data-for="promise">Promised to <input name="promised_to" maxlength="80"></label>
       <label data-for="promise">Date <input name="due" type="date"></label>
@@ -76,6 +83,7 @@
       <label>Needs first <select name="needs"></select></label>
     </div>
     <datalist id="skills"></datalist><datalist id="tasks"></datalist>
+    <p id="workError" class="error" role="alert"></p>
     <div class="row"><button class="main">Save</button><button type="button" id="removeWork">Remove</button><button type="button" id="cancelWork">Cancel</button></div>
   </form>
 </dialog>
@@ -85,10 +93,10 @@
     <h2>Use your own files</h2>
     <p>Four files your team already has. The page takes only names, links and deadlines from the manifest. Nothing is kept on the server.</p>
     <div class="fields one">
-      <label>dbt manifest.json, with <code>meta.deadline</code> and <code>meta.late_cost</code> on exposures <input type="file" name="manifest.json" accept=".json"></label>
-      <label>Airflow task instances: <code>logical_date, task_id, try_number, max_tries, state, start_date, end_date</code> <input type="file" name="task_instances.csv" accept=".csv"></label>
-      <label>On-call log: <code>run_date, task, engineer, hours</code> <input type="file" name="oncall_log.csv" accept=".csv"></label>
-      <label>Closed tickets: <code>skill, estimate_hours, actual_hours</code> <input type="file" name="closed_tickets.csv" accept=".csv"></label>
+      <label><span>dbt manifest.json, with <code>meta.deadline</code> and <code>meta.late_cost</code> on exposures</span> <input type="file" name="manifest.json" accept=".json"></label>
+      <label><span>Airflow task instances: <code>logical_date, task_id, try_number, max_tries, state, start_date, end_date</code></span> <input type="file" name="task_instances.csv" accept=".csv"></label>
+      <label><span>On-call log: <code>run_date, task, engineer, hours</code></span> <input type="file" name="oncall_log.csv" accept=".csv"></label>
+      <label><span>Closed tickets: <code>skill, estimate_hours, actual_hours</code></span> <input type="file" name="closed_tickets.csv" accept=".csv"></label>
     </div>
     <p>A file you leave empty keeps the one in use. See the format: <span id="samples"></span></p>
     <p id="filesError" class="error" role="alert"></p>

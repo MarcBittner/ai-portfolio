@@ -45,6 +45,8 @@ class Findings:
     first: date
     last: date
     nights: dict[date, dict[str, dict]]
+    log_first: date | None = None
+    outside: float = 0  # hours logged before the first or after the last night of the run history
 
 
 def summarise(runs: Runs) -> dict[date, dict[str, dict]]:
@@ -104,6 +106,10 @@ def find_causes(graph: Graph, runs: Runs, oncall: list[dict]) -> Findings:
         return incidents[task, night]
 
     for entry in oncall:
+        if not found.first <= entry["night"] <= found.last:
+            found.outside += entry["hours"]
+            continue
+        found.log_first = min(found.log_first or entry["night"], entry["night"])
         name = graph.match(entry["task"])
         roots, how = trace(graph, nights.get(entry["night"], {}), name) if name else ([], "")
         if not roots:

@@ -1,5 +1,5 @@
 import threading
-from collections import OrderedDict
+from functools import lru_cache
 from pathlib import Path
 
 from fastapi import FastAPI, HTTPException
@@ -11,10 +11,9 @@ from . import service
 from .inputs import InputError
 
 MAX_BODY = 4_000_000
-KEEP = 64
 
 app = FastAPI(title="Data sprint commitment desk")
-_plans: OrderedDict[str, dict] = OrderedDict()
+_untouched = service.Request(sprint=service.sample()["sprint"])
 _one_at_a_time = threading.Lock()  # one plan at a time keeps memory flat on a small machine
 
 
@@ -50,13 +49,34 @@ def refused(_, e: InputError):
 
 @app.exception_handler(RequestValidationError)
 def not_valid(_, e: RequestValidationError):
-    first = e.errors()[0]
-    where = " ".join(str(x) for x in first["loc"] if x not in ("body", "sprint"))
-    return JSONResponse({"detail": f"{where}: {first['msg']}".lstrip(": ")}, 422)
+    return JSONResponse({"detail": in_words(e.errors()[0], e.body)}, 422)
+
+
+FIELDS = {"hour_cost": "Cost of an engineer hour", "start": "Sprint start", "ahead": "Look ahead",
+          "team": "the team", "work": "the work list"}
+LIMITS = {"greater_than": "must be more than {gt:g}", "less_than_equal": "can be at most {le:g}",
+          "greater_than_equal": "must be at least {ge:g}", "string_too_short": "cannot be empty",
+          "string_too_long": "can be at most {max_length} characters", "too_long": "can have at most {max_length} entries",
+          "too_short": "needs at least {min_length}"}
+
+
+def in_words(error: dict, body) -> str:
+    """Names the person or the piece of work, the field and the limit, as the page does."""
+    loc = [x for x in error["loc"] if x not in ("body", "sprint")]
+    where = FIELDS.get(str(loc[0]), str(loc[0])) if loc else "The request"
+    if len(loc) > 2 and loc[0] in ("team", "work"):
+        row = body["sprint"][loc[0]][loc[1]]
+        if loc[0] == "team":
+            name, field = str(row.get("name", "")).strip()[:40], {"hours": "build hours a day"}.get(loc[2], loc[2])
+            where = f"{name or f'Person {loc[1] + 1}'} {field}"
+        else:
+            where = f"{str(row.get('id', ''))[:20]} {({'hours': 'estimate', 'due': 'date'}).get(loc[2], loc[2])}"
+    says = LIMITS.get(error["type"], "cannot be read")
+    return f"{where}: {says.format(**error.get('ctx', {}))}."
 
 
 @app.get("/health")
-def health() -> dict:
+async def health() -> dict:
     return {"status": "ok"}
 
 
@@ -67,18 +87,14 @@ def sample() -> dict:
 
 @app.post("/api/plan")
 def plan(req: service.Request) -> dict:
-    """Nothing a visitor sends is kept. Plans on the sample files are remembered in memory to save time."""
-    key = req.model_dump_json() if req.files is None else None
+    """Nothing a visitor sends is kept. Only the plan for the untouched sample is remembered."""
     with _one_at_a_time:
-        if key in _plans:
-            _plans.move_to_end(key)
-            return _plans[key]
-        result = service.compute(req)
-        if key:
-            _plans[key] = result
-            while len(_plans) > KEEP:
-                _plans.popitem(last=False)
-        return result
+        return first_plan() if req == _untouched else service.compute(req)
+
+
+@lru_cache(maxsize=1)
+def first_plan() -> dict:
+    return service.compute(_untouched)
 
 
 app.mount("/", StaticFiles(directory=Path(__file__).with_name("static"), html=True))
