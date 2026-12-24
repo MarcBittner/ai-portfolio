@@ -13,6 +13,12 @@ def test_health_page_and_sample():
     assert r.headers["cache-control"] == "no-store" and len(r.json()["report"]["problems"]) == 3
 
 
+def test_unknown_page_leads_home():
+    r = client.get("/nothing-here", follow_redirects=False)
+    assert r.status_code == 307 and r.headers["location"] == "/"
+    assert client.get("/api/nothing").status_code == 404
+
+
 def test_visitors_share_nothing(files):
     assert client.post("/api/change", json={**files, "fix": "retire"}).status_code == 200
     assert client.get("/api/sample").json()["files"] == files

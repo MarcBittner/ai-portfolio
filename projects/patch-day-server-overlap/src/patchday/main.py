@@ -1,7 +1,7 @@
 from pathlib import Path
 
 from fastapi import FastAPI, Request
-from fastapi.responses import FileResponse, JSONResponse
+from fastapi.responses import FileResponse, JSONResponse, RedirectResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
@@ -57,6 +57,13 @@ def explained(_, e):
 def odd_shape(_, e):
     return JSONResponse({"error": "One of the files has a field in a shape that is not expected here. Compare it with the sample, "
                                   "or press Reset sample data."}, 422)
+
+
+@app.exception_handler(404)
+def not_found(request, _):
+    if request.method == "GET" and not request.url.path.startswith(("/api/", "/static/")):
+        return RedirectResponse("/")
+    return JSONResponse({"error": "There is nothing at this address."}, 404)
 
 
 @app.get("/health")

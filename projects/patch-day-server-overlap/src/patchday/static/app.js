@@ -32,13 +32,16 @@ async function call(path, body) {
   if (busy) return null;
   busy = true; lock();
   try {
-    const r = await fetch(path, body && { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+    const r = await fetch(path, { signal: AbortSignal.timeout(20000), ...(body && { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) }) });
     const data = await r.json().catch(() => null);
     if (!r.ok || !data) throw new Error(data?.error || "The server could not answer. Your files are still here. Try again.");
     fail("");
     return data;
   } catch (e) {
-    fail(e instanceof TypeError ? "The server did not answer. Your files are still here. Try again." : e.message);
+    const gone = e instanceof TypeError || e.name === "TimeoutError" || e.name === "AbortError";
+    if (!report) $("verdict").textContent = "Nothing to show yet.";
+    fail(!report ? "The page could not load its sample. Press Reset sample data to try again."
+      : gone ? "The server did not answer. Your files are still here. Try again." : e.message);
     return null;
   } finally { busy = false; lock(); }
 }
@@ -82,7 +85,9 @@ function drawVerdict() {
   const both = report.compatible ? "Both builds speak the same protocol, so any server can take any player."
     : `Old and new servers run side by side for ${Math.round(s.both_minutes / 60)} hours. The peak needs ${s.peak_nodes} of ${s.nodes_max} nodes.`;
   const thin = report.go && report.thin_minutes ? ` For ${report.thin_minutes} minutes fewer than 20 spare servers are ready, so watch the peak.` : "";
-  const text = report.go ? `Every player finds a server and no match is cut short. ${both}${thin}` : `${n} problem${n === 1 ? "" : "s"} to solve first. Each button changes the files and works the day out again.`;
+  const r = report.rush, ready = r ? `No match is cut short and every player finds a server, on one condition: start ${fmt(r.need - r.ready)} more new servers before ${clock(r.at, true)}. That minute needs ${fmt(r.need)} at once and only ${fmt(r.ready)} stand ready. The run sheet has the command.`
+    : "Every player finds a server and no match is cut short.";
+  const text = report.go ? `${ready} ${both}${thin}` : `${n} problem${n === 1 ? "" : "s"} to solve first. Press a blue button: it changes the files and works the day out again.`;
   $("verdict").className = `verdict ${report.go ? "go" : ""}`;
   $("verdict").replaceChildren(head, el("p", {}, text),
     n ? el("ul", { className: "problems" }, ...report.problems.map((p) => el("li", {}, el("h3", {}, p.title), el("p", {}, p.why),
@@ -125,7 +130,7 @@ function drawChart() {
       const gone = report.retire_at ?? report.minutes;
       bar(i, 0, gone, "oldfill");
       if (!report.compatible && gone < report.safe_retire) bar(i, gone, report.safe_retire, "lostfill");
-    } else report.maintenance.forEach(([a, b]) => bar(i, a, b, `updates ${report.problems.some((p) => /^(evicted|stalled)/.test(p.id) && p.to === b) ? "bad" : ""}`));
+    } else report.maintenance.forEach(([a, b]) => bar(i, a, b, `updates ${report.problems.some((p) => /^(evicted|stalled|overrun|no-surge)/.test(p.id) && p.to === b) ? "bad" : ""}`));
   });
   root.append(svg("text", { x: 0, y: plotTop - 18, class: "strong" }, "Match servers in use"));
   for (let v = 0; v <= maxY; v += stepY) {

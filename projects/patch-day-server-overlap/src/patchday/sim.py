@@ -11,6 +11,11 @@ RESERVED_CPU = ((1, 60), (2, 100), (4, 140), (8, 180), (16, 260), (32, 420), (64
 SIDECAR_CPU = 30
 
 
+def whole(x):
+    """Round up, but not for the tiny remainder that decimal shares leave behind."""
+    return math.ceil(round(x, 6))
+
+
 def servers_per_node(plan):
     """How many match servers fit on one node after AKS has taken its share. Returns the count and what limits it."""
     reserved = next((m for c, m in reversed(RESERVED_CPU) if plan.cores >= c), 60)
@@ -46,7 +51,7 @@ def on_new(platform, minute):
 def replicas(fleet, busy):
     """What the buffer autoscaler asks for. A percentage buffer is a share of all replicas."""
     if isinstance(fleet.buffer, str):
-        want = math.ceil(busy / (1 - float(fleet.buffer[:-1]) / 100))
+        want = whole(busy / (1 - float(fleet.buffer[:-1]) / 100))
     else:
         want = busy + fleet.buffer
     return max(fleet.low, min(fleet.high, want))
@@ -94,10 +99,10 @@ def simulate(plan):
                 new, old = new + old, 0.0
             else:
                 locked, old = old, 0.0
-        old_need, new_need = math.ceil(old / plan.match_players), math.ceil(new / plan.match_players)
+        old_need, new_need = whole(old / plan.match_players), whole(new / plan.match_players)
         # The last matches on the old build may have started one full match length ago.
         started = [history[k][0] for k in range(m, m - tail, -STEP) if not retired(k)]
-        old_busy = max([old_need, *(math.ceil(x / plan.match_players) for x in started)]) if not (
+        old_busy = max([old_need, *(whole(x / plan.match_players) for x in started)]) if not (
             retired(m) and plan.retire_how == "delete") else 0
         old_want = max(old_busy, 0 if retired(m) else replicas(plan.old, old_busy))
         new_want = replicas(plan.new, new_need)
@@ -109,20 +114,16 @@ def simulate(plan):
         want = old_want + new_want
         rows.append({
             "t": m, "old": old_busy - old_short, "new": new_need - new_short, "spare": max(0, min(want, slots) - busy),
-            "want": want, "nodes": min(nodes_max, max(plan.min_nodes, math.ceil(want / per_node))) if per_node else 0,
+            "want": want, "new_ready": min(new_want, new_need + max(0, slots - busy)), "nodes": min(nodes_max, max(plan.min_nodes, math.ceil(want / per_node))) if per_node else 0,
             "locked": round(locked), "waiting": min(round(old + new), waiting),
             "playing": round(old + new),
         })
-    cut = _cut_matches(plan, rows, history, retired)
+    cut = _cut_matches(plan, rows, history, by_quota)
     return {"rows": rows, "per_node": per_node, "limited_by": limited_by, "slots": slots, "nodes_max": nodes_max,
             "by_quota": by_quota, "cut": cut}
 
 
-def _at(rows, minute):
-    return rows[max(0, min(len(rows) - 1, minute // STEP))]
-
-
-def _cut_matches(plan, rows, history, retired):
+def _cut_matches(plan, rows, history, by_quota):
     """Matches that end early, and node updates that cannot finish."""
     out = []
     if plan.retire_at is not None and plan.retire_how == "delete" and 0 <= plan.retire_at <= plan.minutes:
@@ -134,15 +135,36 @@ def _cut_matches(plan, rows, history, retired):
     for a, b in plan.maintenance:
         at = max(0, a)
         fleets = [f for f in (plan.old, plan.new) if f.evictable and f.grace_minutes < plan.match_minutes]
-        row = _at(rows, at)
-        players = sum((row["old"] if f is plan.old else row["new"]) * plan.match_players for f in fleets)
-        players = min(players, row["playing"])
+        during = [r for r in rows if at <= r["t"] < b]
+        players = max(min(r["playing"], sum((r["old"] if f is plan.old else r["new"]) * plan.match_players for f in fleets))
+                      for r in during)
         if players:
             out.append({"kind": "evicted", "at": at, "until": b, "players": players})
         guarded = [f for f in (plan.old, plan.new) if not f.evictable or f.grace_minutes >= plan.match_minutes]
-        if guarded and plan.drain_minutes < plan.match_minutes and row["playing"]:
-            out.append({"kind": "stalled", "at": at, "until": b, "players": 0})
+        if not guarded or not any(r["playing"] for r in during):
+            continue
+        # A protected node is emptied by waiting for its matches. Azure replaces the pool in rounds of `surge` extra nodes.
+        nodes = during[0]["nodes"]
+        surge = whole(nodes * int(plan.surge[:-1]) / 100) if plan.surge.endswith("%") else int(plan.surge)
+        minutes = math.ceil(nodes / max(1, surge)) * plan.match_minutes
+        found = {"at": at, "until": b, "players": 0, "nodes": nodes, "surge": surge, "minutes": minutes}
+        if plan.drain_minutes < plan.match_minutes:
+            out.append({"kind": "stalled", **found})
+        elif nodes + surge > by_quota:
+            out.append({"kind": "no-surge", **found})
+        elif minutes > b - a:
+            out.append({"kind": "overrun", **found})
     return out
+
+
+def rush(plan, result):
+    """The step at which the new build needs the most servers beyond those that stood ready five minutes before."""
+    found = None
+    for before, now in zip(result["rows"], result["rows"][1:], strict=False):
+        missing = now["new"] - before["new_ready"]
+        if missing > 0 and not now["waiting"] and (found is None or missing > found["need"] - found["ready"]):
+            found = {"at": now["t"], "need": now["new"], "ready": before["new_ready"], "old": now["old"]}
+    return found
 
 
 def nodes_needed(plan, result):

@@ -68,9 +68,11 @@ class Plan:
     min_nodes: int = 0
     max_pods: int = 0
     drain_minutes: int = 30
+    surge: str = "10%"  # extra nodes of an update, a count or a share of the pool
     pool: str = ""
     cluster: str = ""
     group: str = ""
+    terraform: dict = field(default_factory=dict, repr=False)
     maintenance: list = field(default_factory=list)  # (start, end) minutes, only those inside the window
 
     def clock(self, minute):
@@ -256,14 +258,19 @@ def _first(v):
     return v[0] if isinstance(v, list) and v else (v if isinstance(v, dict) else None)
 
 
-def _cluster(plan, text):
+def _terraform(text):
     name = "cluster.tf"
     _text(text, "cluster")
     try:
-        raw = hcl2.loads(text + "\n")
+        return hcl2.loads(text + "\n")
     except Exception as e:
         line = getattr(e, "line", None)
         raise PlanError(f"{name}{f', line {line}' if isinstance(line, int) and line > 0 else ''}: this is not valid Terraform.") from e
+
+
+def _cluster(plan, raw):
+    name = "cluster.tf"
+    plan.terraform = raw
     res = [(t, n, b) for r in raw.get("resource", []) for t, named in r.items() for n, b in named.items()]
     pools = [(n, b) for t, n, b in res if t == "azurerm_kubernetes_cluster_node_pool"]
     if not pools:
@@ -283,6 +290,9 @@ def _cluster(plan, text):
     up = _first(pool.get("upgrade_settings")) or {}
     # Azure's own default is 30 minutes.
     plan.drain_minutes = _num(up.get("drain_timeout_in_minutes", 30), "drain_timeout_in_minutes", name, 5, 1440, True)
+    plan.surge = str(up.get("max_surge", "10%"))
+    share = plan.surge.endswith("%")
+    _num(plan.surge.removesuffix("%"), "max_surge", name, 1, 100 if share else 1000, True)
     cluster = next((b for t, _, b in res if t == "azurerm_kubernetes_cluster"), None)
     if cluster:
         plan.cluster, plan.group = str(cluster.get("name", "")), str(cluster.get("resource_group_name", ""))
@@ -321,8 +331,9 @@ def _maintenance(plan, w):
     return out
 
 
-def load(files):
+def load(files, terraform=None):
+    """`terraform` is the parsed cluster file, when it is known. Parsing it is the slow part."""
     plan = _release(files["release"])
     _fleets(plan, files["fleets"])
-    _cluster(plan, files["cluster"])
+    _cluster(plan, terraform or _terraform(files["cluster"]))
     return plan

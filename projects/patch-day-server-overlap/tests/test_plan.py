@@ -28,8 +28,11 @@ def test_the_way_to_go(files):
     assert "Wed 06:00" in two["applied"] and "waiting" not in ids(two["report"])
     three = walk(two["files"], "evict")
     assert ids(three["report"]) == {"stalled"}
-    four = walk(three["files"], "drain")
-    assert four["report"]["go"]
+    # Waiting longer only moves the failure, so it is not offered here.
+    assert [f["id"] for p in three["report"]["problems"] for f in p["fixes"]] == ["pause"]
+    assert ids(walk(three["files"], "drain")["report"]) == {"no"}  # 48 nodes + 5 extra, 50 allowed
+    four = walk(three["files"], "pause")
+    assert four["report"]["go"] and four["report"]["rush"]["need"] == 453
 
 
 def test_more_nodes_stop_at_the_quota(files):
@@ -91,8 +94,22 @@ def test_twice_is_refused(files):
 
 def test_run_sheet_removes_the_autoscaler_first(files):
     assert plan.run_sheet(files)["go"] is False
-    done = walk(files, "retire", "move", "evict", "drain")["files"]
+    done = walk(files, "retire", "move", "evict", "pause")["files"]
     text = plan.run_sheet(done)["text"]
     line = next(x for x in text.split("\n") if "--replicas=0" in x)
     assert line.index("delete fleetautoscaler match-4-1-3") < line.index("scale fleet match-4-1-3")
     assert "Wed 15:45" in text and "Decision: GO" in text
+
+
+def test_run_sheet_without_autoscalers(files):
+    docs = [d.replace("replicas: 700", "replicas: 1000") for d in files["fleets"].split("---\n") if "FleetAutoscaler" not in d]
+    text = plan.run_sheet({**files, "fleets": "---\n".join(docs)})["text"]
+    assert "fleetautoscaler" not in text and "kubectl scale fleet match-4-1-3 -n game --replicas=0" in text
+
+
+def test_run_sheet_starts_the_servers_for_the_first_rush(files):
+    text = plan.run_sheet(walk(files, "retire", "move", "evict", "pause")["files"])["text"]
+    line = next(x for x in text.split("\n") if '"minReplicas":453' in x)
+    assert "Tue 16:00" in line and "fleetautoscaler match-4-2-0" in line
+    # 909 old matches + 453 new servers leave 30 of 1,392 places for spare old servers.
+    assert '"bufferSize":30' in next(x for x in text.split("\n") if "patch fleetautoscaler match-4-1-3" in x)

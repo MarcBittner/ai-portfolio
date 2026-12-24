@@ -39,12 +39,12 @@ def test_players_without_a_server(files):
 def test_overlap_at_the_evening_peak(files):
     plan = load(files)
     row = at(plan, sim.simulate(plan), "10 23:00")
-    # New: 24,000 x (45% + 45%) x 1.1 = 23,760 players = 1,188 matches (one more for a rounding remainder at most).
-    assert row["new"] in (1188, 1189)
+    # New: 24,000 x (45% + 45%) x 1.1 = 23,760 players = 1,188 matches.
+    assert row["new"] == 1188
     # Old: the longest match still running began at 22:20, when a third of the consoles had switched:
-    # 23,600 x (0.45 x 1.1 x 2/3 + 0.10) = 10,148 players = 508 matches.
-    assert 500 <= row["old"] <= 520
-    assert row["waiting"] == (row["old"] + row["new"] - 1392) * 20
+    # 24,000 x (0.45 x 1.1 x 2/3 + 0.10) = 10,320 players = 516 matches.
+    assert row["old"] == 516
+    assert row["waiting"] == (516 + 1188 - 1392) * 20 == 6240
 
 
 def test_same_protocol_needs_no_overlap(edit):
@@ -66,11 +66,32 @@ def test_eviction_and_drain(files, edit):
     safe = edit(fleets=("safe: Always", "safe: Never"))
     assert [c["kind"] for c in sim.simulate(load(safe))["cut"]] == ["stalled"]
     patient = {**safe, "cluster": safe["cluster"].replace("drain_timeout_in_minutes = 30", "drain_timeout_in_minutes = 60")}
-    assert sim.simulate(load(patient))["cut"] == []
+    # 39 nodes, 4 at a time, are 10 rounds. With 45 minutes each that is 7.5 hours in a window of 4.
+    late = sim.simulate(load(patient))["cut"]
+    assert [(c["kind"], c["nodes"], c["surge"], c["minutes"]) for c in late] == [("overrun", 39, 4, 450)]
+    # Half of the pool at a time is quick enough, but 20 extra nodes need room in the Azure limit.
+    half = {**patient, "cluster": patient["cluster"].replace('"10%"', '"50%"')}
+    assert [(c["kind"], c["minutes"]) for c in sim.simulate(load(half))["cut"]] == [("no-surge", 90)]
+    half["release"] = half["release"].replace("vcpuLimit: 864", "vcpuLimit: 2000")
+    assert sim.simulate(load(half))["cut"] == []
     # A server that gets as long as a match takes is not cut off either.
-    long = edit(fleets=("terminationGracePeriodSeconds: 60", "terminationGracePeriodSeconds: 2700"),
-                cluster=("drain_timeout_in_minutes = 30", "drain_timeout_in_minutes = 60"))
+    long = {**half, "fleets": files["fleets"].replace("terminationGracePeriodSeconds: 60", "terminationGracePeriodSeconds: 2700")}
     assert sim.simulate(load(long))["cut"] == []
+
+
+def test_evictions_count_the_fullest_minute_of_the_window(edit):
+    p = load(edit(cluster=('"02:00"', '"16:00"')))
+    r = sim.simulate(p)
+    cut = r["cut"][0]
+    assert cut["players"] == max(min(x["new"] * 20, x["playing"]) for x in r["rows"] if cut["at"] <= x["t"] < cut["until"])
+    assert cut["players"] > r["rows"][cut["at"] // 5]["playing"]
+
+
+def test_a_store_release_needs_more_servers_than_stand_ready(files):
+    p = load(files)
+    x = sim.rush(p, sim.simulate(p))
+    # PC at 17:00: 18,300 x 45% x 1.1 / 20 = 452.9 servers at once. The new fleet keeps 150 ready.
+    assert (p.clock(x["at"]).strftime("%H:%M"), x["need"], x["ready"]) == ("17:00", 453, 150)
 
 
 @pytest.mark.parametrize("offset,day,expected", [("+00:00", "Wednesday", (840, 1080)), ("-05:00", "Wednesday", (1140, 1380)),

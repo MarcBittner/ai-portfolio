@@ -51,7 +51,7 @@ i.limit { height:0 !important; border-top:2px dashed var(--limit); vertical-alig
 .tip span { display:flex; justify-content:space-between; gap:10px; }
 .tip em { font-style:normal; font-variant-numeric:tabular-nums; }
 details { margin-top:8px; }
-summary { cursor:pointer; min-height:32px; color:var(--soft); }
+summary { cursor:pointer; padding:10px 0; color:var(--soft); }
 .scroll { overflow-x:auto; }
 table { border-collapse:collapse; width:100%; }
 th, td { text-align:left; padding:9px 12px 9px 0; border-bottom:1px solid var(--line); vertical-align:middle; }

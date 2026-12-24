@@ -17,10 +17,10 @@ The game, its players, its cluster and its prices are invented.
 ## Try it
 
 1. The page opens on **Hold the patch** with 3 problems. In the timeline, the red part of **Old servers** is the time when Switch players have nowhere to play. Press **Keep the old servers until** Wed 15:00.
-2. In **Ways out of the shortage**, compare the rows. Raising the node limit to 50 still leaves 5,120 players waiting. Moving the console release costs no extra Azure limit. Press **Use this** on that row.
+2. In **Ways out of the shortage**, compare the rows. Raising the node limit to 50 still leaves 5,100 players waiting. Moving the console release costs no extra Azure limit. Press **Use this** on that row.
 3. Press **Protect running matches from eviction**. That solves one problem and makes another: **The node update stops half way**.
-4. Press **Wait** 60 **minutes for matches to end**. The verdict turns to **Go**.
-5. Press **Write the run sheet** for the order of the day with its commands.
+4. Press **Pause node updates for this window**. The verdict turns to **Go**, on one condition: 303 more new servers must start before the PC release.
+5. Press **Write the run sheet** for the order of the day, with the commands for those servers.
 
 ## What it does
 
@@ -37,6 +37,7 @@ The game, its players, its cluster and its prices are invented.
 - **The last store decides, not the first.** Old servers may go when the last old client is refused. If both builds speak the same protocol, no overlap is needed and the app says so.
 - **Running matches count too.** After a switch, old servers stay busy for up to one full match. The app assumes the longest match, so the peak is a cautious number.
 - **A node is not empty space.** Servers per node are counted after what AKS reserves, daemonsets and the Agones sidecar. CPU, memory or the pod limit decides, whichever runs out first.
+- **A node update needs time and room.** The app checks the drain wait, the extra nodes of `max_surge` and the length of the update window. Changing only the wait can move the failure, so the app offers that button only if the update then fits.
 - **Terraform is not the only limit.** The pool can grow to `max_count` or to the Azure vCPU limit, whichever is lower. Raising one alone may not help.
 
 ![After three changes: the matches are protected, but the node update would stop half way](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/patch-day-server-overlap/docs/detail.png)
@@ -77,7 +78,7 @@ uvicorn patchday.main:app --port 8080
 
 - **Privacy:** the server keeps no files. Your text stays in the browser tab and is sent with each check.
 - **Model:** players follow the hourly curve in the plan. Old clients update at an even pace until they are refused. Matches are full. One region, one node pool.
-- **Not modelled:** the minutes a new node takes to start, the extra nodes of an update, separate queues for each platform.
+- **Not modelled:** the minutes a new node takes to start (the app names the largest sudden jump instead), node start times inside an update, separate queues for each platform.
 - **Sources of the rules:** AKS documentation for reserved CPU and memory and for the 30-minute drain default, Agones documentation for buffers and eviction. The sidecar's 30m CPU is taken from the Agones Helm default.
 - **Read from Terraform:** the first node pool and the weekly or daily node update window. D, E and F sizes. Variables and modules are not followed.
 - **Limits:** 60,000 characters per file, 8 platforms, a window of up to 96 hours.

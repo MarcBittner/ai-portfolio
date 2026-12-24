@@ -229,7 +229,7 @@ def _try(plan, files, fix):
         out = FIXES[fix](plan, files)
         if out == files:
             return None
-        after = load(out)
+        after = load(out, plan.terraform if out["cluster"] == files["cluster"] else None)
         return out, after, _label(plan, fix, after)
     except PlanError:
         return None
@@ -284,11 +284,21 @@ def _problems(plan, s, result):
                         "why": f"Node updates start at {_day(plan, c['at'])}. The fleets allow eviction and give a server "
                                f"{_grace(plan)} to stop, but a match lasts up to {plan.match_minutes} minutes.",
                         "from": c["at"], "to": c["until"], "fixes": ["evict", "pause"]})
+        elif c["kind"] == "no-surge":
+            out.append({"id": f"no-surge-{c['at']}", "players": 0, "title": "The node update has no room for its extra nodes",
+                        "why": f"Azure adds {c['surge']} new nodes before it empties old ones. At {_day(plan, c['at'])} {c['nodes']} nodes "
+                               f"run, and the vCPU limit allows {result['by_quota']}.",
+                        "from": c["at"], "to": c["until"], "fixes": ["pause"]})
+        elif c["kind"] == "overrun":
+            out.append({"id": f"overrun-{c['at']}", "players": 0, "title": "The node update does not fit into its window",
+                        "why": f"Azure replaces {c['nodes']} nodes {c['surge']} at a time and waits up to {plan.match_minutes} minutes for "
+                               f"matches each time. That is up to {c['minutes'] / 60:g} hours. The window ends at {_day(plan, c['until'])}.",
+                        "from": c["at"], "to": c["until"], "fixes": ["pause"]})
         else:
             out.append({"id": f"stalled-{c['at']}", "players": 0, "title": "The node update stops half way",
                         "why": f"Matches are protected, so a node is only free after up to {plan.match_minutes} minutes. Azure gives up "
                                f"after {plan.drain_minutes}. The update then fails and leaves two node images in the pool.",
-                        "from": c["at"], "to": c["until"], "fixes": ["drain", "pause"]})
+                        "from": c["at"], "to": c["until"], "fixes": ["pause", "drain"]})
     return out
 
 
@@ -333,7 +343,9 @@ def report(files):
         return tried[fix]
 
     for p in problems:
-        p["fixes"] = [{"id": f, "label": attempt(f)[2]} for f in p["fixes"] if attempt(f)]
+        # A longer wait is only offered where the update then fits into its window.
+        p["fixes"] = [{"id": f, "label": attempt(f)[2]} for f in p["fixes"]
+                      if attempt(f) and not (f == "drain" and sim.simulate(attempt(f)[1])["cut"])]
     thin = [r for r in result["rows"] if r["spare"] < 20 and not r["waiting"]]
     return {
         "patch": plan.patch, "start": plan.start.isoformat() + "Z", "minutes": plan.minutes, "step": STEP,
@@ -341,7 +353,7 @@ def report(files):
         "platforms": [{"name": p.name, "live": p.live, "done": p.live + p.within} for p in plan.platforms],
         "retire_at": plan.retire_at, "safe_retire": sim.earliest_retirement(plan), "maintenance": plan.maintenance,
         "rows": result["rows"], "summary": s, "problems": problems, "options": _options(s, attempt),
-        "thin_minutes": len(thin) * STEP, "go": not problems,
+        "thin_minutes": len(thin) * STEP, "rush": sim.rush(plan, result), "go": not problems,
     }
 
 
@@ -371,17 +383,20 @@ def run_sheet(files):
     lines += ["Before the first store goes live",
               f"  1. Check the vCPU limit is {plan.vcpu_limit} or more:  az vm list-usage --location <region> -o table",
               "  2. Apply cluster.tf and fleets.yaml from this plan:  terraform apply && kubectl apply -f fleets.yaml",
-              f"  3. The fleets may ask for {need} nodes at the peak. The pool may grow to {result['nodes_max']}.",
+              f"  3. With all their spare servers the fleets ask for {need} nodes at the peak. The pool may grow to {result['nodes_max']}."
+              + (" Some spare servers will stay Pending." if need > result["nodes_max"] else ""),
               f"  4. New servers are ready:  kubectl get fleet {new.name} -n {ns}", "", "Timeline"]
     events = [(p.live, f"{p.name} store goes live. Old clients are refused from {_day(plan, p.live + p.within)}.") for p in plan.platforms]
     events += [(a, f"Node image updates may start and run until {_day(plan, b)}.") for a, b in plan.maintenance]
     events.append((first - 30, f"Last check: {new.name} shows Ready servers, dashboards open, support told."))
+    events += _warm_up(plan, files, result)
     if plan.retire_at is not None:
         # The autoscaler would bring the fleet back to minReplicas, so it goes first.
         if plan.retire_how == "delete":
             events.append((plan.retire_at, f"Remove the old build:  kubectl delete fleet {old.name} -n {ns}"))
         else:
-            stop = (f"kubectl delete fleetautoscaler {_scaler(files, old)} -n {ns} && "
+            scaler = _scaler(files, old)
+            stop = ((f"kubectl delete fleetautoscaler {scaler} -n {ns} && " if scaler else "") +
                     f"kubectl scale fleet {old.name} -n {ns} --replicas=0")
             events.append((plan.retire_at, f"Stop new matches on the old build:  {stop}"))
             look = f"kubectl get gs -n {ns} -l agones.dev/fleet={old.name}"
@@ -395,8 +410,28 @@ def run_sheet(files):
     return {"text": "\n".join(lines) + "\n", "go": not problems}
 
 
+def _warm_up(plan, files, result):
+    """Start the servers for the largest jump an hour early, because new nodes take minutes to start."""
+    x = sim.rush(plan, result)
+    if not x:
+        return []
+
+    def patch(fleet, key, value):
+        return (f"kubectl patch fleetautoscaler {_scaler(files, fleet)} -n {fleet.namespace} --type merge "
+                f"-p '{{\"spec\":{{\"policy\":{{\"buffer\":{{\"{key}\":{value}}}}}}}}}'")
+
+    out, room = [], result["slots"] - x["old"] - x["need"]
+    if _scaler(files, plan.old) and isinstance(plan.old.buffer, int) and 1 <= room < plan.old.buffer:
+        out.append((x["at"] - 60, f"1. Cut the spare old servers to make room:  {patch(plan.old, 'bufferSize', room)}"))
+    how = patch(plan.new, "minReplicas", x["need"]) if _scaler(files, plan.new) else (
+        f"kubectl scale fleet {plan.new.name} -n {plan.new.namespace} --replicas={x['need']}")
+    text = f"{len(out) + 1}. Have {x['need']:,} new servers ready by {_day(plan, x['at'])}, not {x['ready']:,}:  {how}"
+    out.append((x["at"] - 60, text))
+    return out
+
+
 def _scaler(files, fleet):
     for d in yaml.load_all(files["fleets"], Loader=yaml.BaseLoader):
         if isinstance(d, dict) and d.get("kind") == "FleetAutoscaler" and d["spec"].get("fleetName") == fleet.name:
             return d["metadata"]["name"]
-    return fleet.name
+    return None
