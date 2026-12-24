@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Settlement Report Desk</title>
+<style>
+:root{--ink:#14213d;--mute:#5c677d;--line:#dde2ea;--bad:#b00020;--ok:#1b7f3b;--accent:#1d4ed8;--bg:#f6f7fa}
+*{box-sizing:border-box}
+body{margin:0;font:15px/1.45 system-ui,sans-serif;color:var(--ink);background:var(--bg)}
+header{background:var(--ink);color:#fff;padding:16px 20px}
+header h1{margin:0;font-size:20px}header p{margin:4px 0 0;color:#c9d2e3}
+nav{display:flex;flex-wrap:wrap;gap:6px;padding:12px 20px 0}
+nav button{border:1px solid var(--line);background:#fff;padding:8px 14px;border-radius:6px;cursor:pointer;color:var(--ink);font:inherit}
+nav button[aria-current=true]{background:var(--accent);border-color:var(--accent);color:#fff}
+main{padding:16px 20px;max-width:1360px;margin:auto}
+section{display:none}section.on{display:block}
+h2{font-size:17px;margin:4px 0 8px}h3{font-size:15px;margin:16px 0 6px}
+.note{color:var(--mute);margin:0 0 12px}
+.kpis{display:flex;flex-wrap:wrap;gap:10px;margin:12px 0}
+.kpi{background:#fff;border:1px solid var(--line);border-radius:8px;padding:10px 16px;min-width:150px}
+.kpi b{display:block;font-size:24px}
+.scroll{overflow-x:auto;background:#fff;border:1px solid var(--line);border-radius:8px;max-height:430px;overflow-y:auto}
+table{border-collapse:collapse;width:100%}
+th,td{padding:7px 10px;border-bottom:1px solid var(--line);text-align:left;white-space:nowrap}
+th{background:#eef1f6;position:sticky;top:0}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
+tr.pick{cursor:pointer}tr.pick:hover,tr.sel{background:#e8eefc}
+.chip{display:inline-block;border-radius:10px;background:#fde8ea;color:var(--bad);padding:1px 8px;margin-right:4px;font-size:13px}
+.pass{color:var(--ok);font-weight:600}.fail{color:var(--bad);font-weight:600}
+.go{background:var(--accent);color:#fff;border:0;border-radius:6px;padding:9px 16px;font:inherit;cursor:pointer}
+.go:disabled{opacity:.6}
+select{font:inherit;padding:7px;max-width:100%}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(420px,100%),1fr));gap:14px}
+.cols>div{min-width:0}
+@media (min-width:960px){#tie .cols{grid-template-columns:minmax(0,3fr) minmax(0,2fr)}}
+#tie td,#tie th{padding:7px 8px}
+pre{background:#0f172a;color:#dbe4f5;padding:12px;border-radius:8px;overflow-x:auto;font-size:12px}
+.card{background:#fff;border:1px solid var(--line);border-radius:8px;padding:12px 16px}
+</style>
+</head>
+<body>
+<header>
+  <h1>Settlement Report Desk</h1>
+  <p>Does the card program report tie to the processor file? If not, which lines explain it? Invented data, SQL run live on PostgreSQL.</p>
+</header>
+<nav>
+  <button data-tab="tie" aria-current="true">Settlement tie-out</button>
+  <button data-tab="tune">Report tune-up</button>
+  <button data-tab="change">Change request</button>
+  <button data-tab="model">Data model</button>
+</nav>
+<main>
+<section id="tie" class="on">
+  <label>Date a transaction belongs to
+    <select id="basis"><option value="posted">Posted date (report today)</option><option value="authorized">Authorised date (change request)</option></select>
+  </label>
+  <div class="kpis" id="kpis">Loading the report…</div>
+  <div class="cols">
+    <div><h3>Program-days that do not tie</h3><div class="scroll"><table id="breaks"></table></div></div>
+    <div><h3 id="lineTitle">Lines behind a break</h3><div class="scroll"><table id="lines"><tr><td>Press a row on the left.</td></tr></table></div></div>
+  </div>
+</section>
+<section id="tune">
+  <h2>A slow report, rewritten</h2>
+  <p class="note">Daily net by program for 1 to 14 October. The inherited view runs two subqueries for each program-day and casts the date, so the index can narrow by program but not by day. The new view groups once.</p>
+  <button class="go" id="runTune">Run both</button>
+  <div id="tuneOut"></div>
+  <h2 style="margin-top:28px">A search that leaks other partners' totals</h2>
+  <p class="note">The inherited function glues the program name into the SQL text. Pick an input and run both functions.</p>
+  <select id="probe"><option value="name">A normal program name</option><option value="always-true">Input: ' OR '1'='1</option><option value="other-partner">Input that reaches another partner</option></select>
+  <button class="go" id="runProbe">Run search</button>
+  <div id="probeOut"></div>
+</section>
+<section id="change">
+  <h2>Request: count late postings on the day they were authorised</h2>
+  <div class="card">
+    <p><b>User story.</b> As a settlement analyst, I want the report dated like the processor file, so that a late posting job does not show up as two broken days.</p>
+    <p><b>Asked before building.</b> Which date does the processor settle on? (Authorised date.) Should the posted date still be kept? (Yes, as a second view.) Should duplicate loads stay visible? (Yes.)</p>
+    <p><b>Change note.</b> The tie-out takes a date basis. Posted stays the default until finance signs off. To roll back, select Posted date; no rows are changed.</p>
+  </div>
+  <h3>Acceptance checks, run against the data</h3>
+  <div class="scroll"><table id="checks"><tr><td>Running…</td></tr></table></div>
+</section>
+<section id="model">
+  <h2>Star schema behind the report</h2>
+  <div class="scroll"><table id="tables"></table></div>
+  <h3>Measures</h3>
+  <p class="note">The value comes from the SQL. The DAX is written for the same tables for a Power BI model and is not run here.</p>
+  <div class="scroll"><table id="measures"></table></div>
+</section>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const money=c=>(c<0?'-':'')+'$'+(Math.abs(c)/100).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
+const table=(el,head,rows)=>{el.innerHTML='<tr>'+head.map(h=>`<th class="${h[1]||''}">${h[0]}</th>`).join('')+'</tr>'+rows.join('')};
+async function api(url,opts){const r=await fetch(url,opts);if(!r.ok)throw new Error('The request failed ('+r.status+'). Try again in a moment.');return r.json()}
+let seq=0;
+async function loadTie(){
+  const basis=$('basis').value,mine=++seq;
+  $('kpis').textContent='Loading the report…';
+  const s=await api('/api/summary?basis='+basis);
+  if(mine!==seq)return;
+  $('kpis').innerHTML=[['Program-days',s.program_days],['Tie to the file',s.tied],['Do not tie',s.breaks.length],['Total difference',money(s.gross_diff_cents)],['Unexplained',money(s.unexplained_cents)]]
+    .map(k=>`<div class="kpi">${k[0]}<b>${k[1]}</b></div>`).join('');
+  table($('breaks'),[['Day'],['Program'],['Ledger minus file','n'],['Why']],s.breaks.map(b=>
+    `<tr class="pick" tabindex="0" data-p="${b.program_key}" data-d="${b.settle_date}" data-n="${esc(b.program_name)}"><td>${b.settle_date}</td><td>${esc(b.program_name)}</td><td class="n">${money(b.diff_cents)}</td><td>${b.reasons.map(r=>`<span class="chip">${esc(r.reason)} (${r.lines})</span>`).join('')}</td></tr>`));
+  $('lineTitle').textContent='Lines behind a break';
+  $('lines').innerHTML='<tr><td>Press a row on the left.</td></tr>';
+}
+async function pick(tr){
+  document.querySelectorAll('#breaks tr.sel').forEach(r=>r.classList.remove('sel'));tr.classList.add('sel');
+  const rows=await api(`/api/lines?basis=${$('basis').value}&program_key=${tr.dataset.p}&day=${tr.dataset.d}`);
+  $('lineTitle').textContent=`${tr.dataset.n}, ${tr.dataset.d}: ${rows.length} lines, ${money(rows.reduce((a,r)=>a+r.effect_cents,0))}`;
+  table($('lines'),[['Processor reference'],['Reason'],['Effect','n']],rows.map(r=>`<tr><td>${esc(r.processor_ref)}</td><td>${esc(r.reason)}</td><td class="n">${money(r.effect_cents)}</td></tr>`));
+}
+$('breaks').addEventListener('click',e=>{const tr=e.target.closest('tr.pick');if(tr)pick(tr)});
+$('breaks').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.matches('tr.pick'))pick(e.target)});
+$('basis').addEventListener('change',loadTie);
+async function busy(btn,out,fn){btn.disabled=true;out.innerHTML='<p>Running…</p>';try{await fn()}catch(e){out.innerHTML='<p class="fail">'+esc(e.message)+'</p>'}btn.disabled=false}
+$('runTune').addEventListener('click',()=>busy($('runTune'),$('tuneOut'),async()=>{
+  const t=await api('/api/tune',{method:'POST'});
+  $('tuneOut').innerHTML=`<div class="kpis"><div class="kpi">Before<b>${t.before.ms.toFixed(1)} ms</b></div><div class="kpi">After<b>${t.after.ms.toFixed(1)} ms</b></div><div class="kpi">Same ${t.after.rows} rows?<b class="${t.same_result?'pass':'fail'}">${t.same_result?'Yes':'No'}</b></div></div>
+  <div class="cols"><div><h3>Inherited plan</h3><pre>${esc(t.before.plan.join('\n'))}</pre></div><div><h3>New plan</h3><pre>${esc(t.after.plan.join('\n'))}</pre></div></div>`;
+}));
+$('runProbe').addEventListener('click',()=>busy($('runProbe'),$('probeOut'),async()=>{
+  const p=await api('/api/probe/'+$('probe').value,{method:'POST'});
+  const side=(title,rows)=>`<div><h3>${title}: ${rows.length} program${rows.length===1?'':'s'} returned</h3><div class="scroll"><table><tr><th>Program</th><th class="n">Transactions</th><th class="n">Net</th></tr>${rows.map(r=>`<tr><td>${esc(r.program_name)}</td><td class="n">${r.txns}</td><td class="n">${money(Number(r.net_cents))}</td></tr>`).join('')}</table></div></div>`;
+  $('probeOut').innerHTML=`<p>Input sent: <code>${esc(p.input)}</code></p><div class="cols">${side('Inherited function',p.before)}${side('Parameterised function',p.after)}</div>`;
+}));
+async function loadChange(){
+  const c=await api('/api/change');
+  table($('checks'),[['Check'],['Observed'],['Result']],c.checks.map(x=>`<tr><td>${esc(x.check)}</td><td>${esc(x.observed)}</td><td class="${x.passed?'pass':'fail'}">${x.passed?'Passed':'Failed'}</td></tr>`));
+}
+async function loadModel(){
+  const m=await api('/api/model');
+  table($('tables'),[['Table'],['Grain'],['Rows','n']],m.tables.map(t=>`<tr><td>bi.${t.table}</td><td>${t.grain}</td><td class="n">${t.rows.toLocaleString('en-US')}</td></tr>`));
+  table($('measures'),[['Measure'],['Value','n'],['DAX']],m.measures.map(x=>`<tr><td>${x.name}</td><td class="n">${x.kind==='money'?money(Math.round(x.value*100)):x.value.toFixed(2)+'%'}</td><td><code>${esc(x.dax)}</code></td></tr>`));
+}
+const loaders={change:loadChange,model:loadModel},done={};
+document.querySelector('nav').addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b)return;
+  document.querySelectorAll('nav button').forEach(x=>x.setAttribute('aria-current',x===b));
+  document.querySelectorAll('section').forEach(s=>s.classList.toggle('on',s.id===b.dataset.tab));
+  const load=loaders[b.dataset.tab];if(load&&!done[b.dataset.tab]){done[b.dataset.tab]=true;load().catch(err=>{done[b.dataset.tab]=false;alert(err.message)})}
+});
+loadTie().catch(e=>{$('kpis').textContent=e.message});
+</script>
+</body>
+</html>
