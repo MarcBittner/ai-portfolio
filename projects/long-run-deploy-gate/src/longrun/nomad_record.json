@@ -1,0 +1,742 @@
+{
+ "nomad": "2.1.1",
+ "before": "\njob \"plan-base\" {\n  datacenters = [\"shop\"]\n  type        = \"service\"\n  priority    = 50\n  meta { owner = \"sim\" }\n  update {\n    max_parallel     = 1\n    min_healthy_time = \"1s\"\n    health_check     = \"task_states\"\n  }\n  group \"solve\" {\n    count = 2\n    meta { line = \"a\" }\n    restart {\n      attempts = 0\n      mode     = \"fail\"\n    }\n    ephemeral_disk { size = 300 }\n    network {\n      port \"http\" {}\n    }\n    service {\n      name     = \"solver\"\n      provider = \"nomad\"\n      port     = \"http\"\n      tags     = [\"v1\"]\n    }\n    task \"solver\" {\n      driver       = \"raw_exec\"\n      kill_timeout = \"1s\"\n      config {\n        command = \"/bin/sleep\"\n        args    = [\"3600\"]\n      }\n      env { THREADS = \"8\" }\n      meta { solver = \"7\" }\n      template {\n        data        = \"mesh=fine\"\n        destination = \"local/solver.conf\"\n      }\n      logs {\n        max_files     = 3\n        max_file_size = 5\n      }\n      resources {\n        cpu    = 100\n        memory = 64\n      }\n    }\n  }\n}\n",
+ "plans": [
+  {
+   "title": "Nothing changed",
+   "after": "\njob \"plan-base\" {\n  datacenters = [\"shop\"]\n  type        = \"service\"\n  priority    = 50\n  meta { owner = \"sim\" }\n  update {\n    max_parallel     = 1\n    min_healthy_time = \"1s\"\n    health_check     = \"task_states\"\n  }\n  group \"solve\" {\n    count = 2\n    meta { line = \"a\" }\n    restart {\n      attempts = 0\n      mode     = \"fail\"\n    }\n    ephemeral_disk { size = 300 }\n    network {\n      port \"http\" {}\n    }\n    service {\n      name     = \"solver\"\n      provider = \"nomad\"\n      port     = \"http\"\n      tags     = [\"v1\"]\n    }\n    task \"solver\" {\n      driver       = \"raw_exec\"\n      kill_timeout = \"1s\"\n      config {\n        command = \"/bin/sleep\"\n        args    = [\"3600\"]\n      }\n      env { THREADS = \"8\" }\n      meta { solver = \"7\" }\n      template {\n        data        = \"mesh=fine\"\n        destination = \"local/solver.conf\"\n      }\n      logs {\n        max_files     = 3\n        max_file_size = 5\n      }\n      resources {\n        cpu    = 100\n        memory = 64\n      }\n    }\n  }\n}\n",
+   "nomad": {
+    "solve": {
+     "ignore": 2,
+     "in_place": 0,
+     "destroy": 0,
+     "place": 0,
+     "stop": 0,
+     "canary": 0
+    }
+   }
+  },
+  {
+   "title": "Task arguments (an image tag is the same field)",
+   "after": "\njob \"plan-base\" {\n  datacenters = [\"shop\"]\n  type        = \"service\"\n  priority    = 50\n  meta { owner = \"sim\" }\n  update {\n    max_parallel     = 1\n    min_healthy_time = \"1s\"\n    health_check     = \"task_states\"\n  }\n  group \"solve\" {\n    count = 2\n    meta { line = \"a\" }\n    restart {\n      attempts = 0\n      mode     = \"fail\"\n    }\n    ephemeral_disk { size = 300 }\n    network {\n      port \"http\" {}\n    }\n    service {\n      name     = \"solver\"\n      provider = \"nomad\"\n      port     = \"http\"\n      tags     = [\"v1\"]\n    }\n    task \"solver\" {\n      driver       = \"raw_exec\"\n      kill_timeout = \"1s\"\n      config {\n        command = \"/bin/sleep\"\n        args    = [\"3601\"]\n      }\n      env { THREADS = \"8\" }\n      meta { solver = \"7\" }\n      template {\n        data        = \"mesh=fine\"\n        destination = \"local/solver.conf\"\n      }\n      logs {\n        max_files     = 3\n        max_file_size = 5\n      }\n      resources {\n        cpu    = 100\n        memory = 64\n      }\n    }\n  }\n}\n",
+   "nomad": {
+    "solve": {
+     "ignore": 1,
+     "in_place": 0,
+     "destroy": 1,
+     "place": 0,
+     "stop": 0,
+     "canary": 0
+    }
+   }
+  },
+  {
+   "title": "Environment variable",
+   "after": "\njob \"plan-base\" {\n  datacenters = [\"shop\"]\n  type        = \"service\"\n  priority    = 50\n  meta { owner = \"sim\" }\n  update {\n    max_parallel     = 1\n    min_healthy_time = \"1s\"\n    health_check     = \"task_states\"\n  }\n  group \"solve\" {\n    count = 2\n    meta { line = \"a\" }\n    restart {\n      attempts = 0\n      mode     = \"fail\"\n    }\n    ephemeral_disk { size = 300 }\n    network {\n      port \"http\" {}\n    }\n    service {\n      name     = \"solver\"\n      provider = \"nomad\"\n      port     = \"http\"\n      tags     = [\"v1\"]\n    }\n    task \"solver\" {\n      driver       = \"raw_exec\"\n      kill_timeout = \"1s\"\n      config {\n        command = \"/bin/sleep\"\n        args    = [\"3600\"]\n      }\n      env { THREADS = \"16\" }\n      meta { solver = \"7\" }\n      template {\n        data        = \"mesh=fine\"\n        destination = \"local/solver.conf\"\n      }\n      logs {\n        max_files     = 3\n        max_file_size = 5\n      }\n      resources {\n        cpu    = 100\n        memory = 64\n      }\n    }\n  }\n}\n",
+   "nomad": {
+    "solve": {
+     "ignore": 1,
+     "in_place": 0,
+     "destroy": 1,
+     "place": 0,
+     "stop": 0,
+     "canary": 0
+    }
+   }
+  },
+  {
+   "title": "Task meta",
+   "after": "\njob \"plan-base\" {\n  datacenters = [\"shop\"]\n  type        = \"service\"\n  priority    = 50\n  meta { owner = \"sim\" }\n  update {\n    max_parallel     = 1\n    min_healthy_time = \"1s\"\n    health_check     = \"task_states\"\n  }\n  group \"solve\" {\n    count = 2\n    meta { line = \"a\" }\n    restart {\n      attempts = 0\n      mode     = \"fail\"\n    }\n    ephemeral_disk { size = 300 }\n    network {\n      port \"http\" {}\n    }\n    service {\n      name     = \"solver\"\n      provider = \"nomad\"\n      port     = \"http\"\n      tags     = [\"v1\"]\n    }\n    task \"solver\" {\n      driver       = \"raw_exec\"\n      kill_timeout = \"1s\"\n      config {\n        command = \"/bin/sleep\"\n        args    = [\"3600\"]\n      }\n      env { THREADS = \"8\" }\n      meta { solver = \"8\" }\n      template {\n        data        = \"mesh=fine\"\n        destination = \"local/solver.conf\"\n      }\n      logs {\n        max_files     = 3\n        max_file_size = 5\n      }\n      resources {\n        cpu    = 100\n        memory = 64\n      }\n    }\n  }\n}\n",
+   "nomad": {
+    "solve": {
+     "ignore": 1,
+     "in_place": 0,
+     "destroy": 1,
+     "place": 0,
+     "stop": 0,
+     "canary": 0
+    }
+   }
+  },
+  {
+   "title": "Group meta",
+   "after": "\njob \"plan-base\" {\n  datacenters = [\"shop\"]\n  type        = \"service\"\n  priority    = 50\n  meta { owner = \"sim\" }\n  update {\n    max_parallel     = 1\n    min_healthy_time = \"1s\"\n    health_check     = \"task_states\"\n  }\n  group \"solve\" {\n    count = 2\n    meta { line = \"b\" }\n    restart {\n      attempts = 0\n      mode     = \"fail\"\n    }\n    ephemeral_disk { size = 300 }\n    network {\n      port \"http\" {}\n    }\n    service {\n      name     = \"solver\"\n      provider = \"nomad\"\n      port     = \"http\"\n      tags     = [\"v1\"]\n    }\n    task \"solver\" {\n      driver       = \"raw_exec\"\n      kill_timeout = \"1s\"\n      config {\n        command = \"/bin/sleep\"\n        args    = [\"3600\"]\n      }\n      env { THREADS = \"8\" }\n      meta { solver = \"7\" }\n      template {\n        data        = \"mesh=fine\"\n        destination = \"local/solver.conf\"\n      }\n      logs {\n        max_files     = 3\n        max_file_size = 5\n      }\n      resources {\n        cpu    = 100\n        memory = 64\n      }\n    }\n  }\n}\n",
+   "nomad": {
+    "solve": {
+     "ignore": 1,
+     "in_place": 0,
+     "destroy": 1,
+     "place": 0,
+     "stop": 0,
+     "canary": 0
+    }
+   }
+  },
+  {
+   "title": "Job meta",
+   "after": "\njob \"plan-base\" {\n  datacenters = [\"shop\"]\n  type        = \"service\"\n  priority    = 50\n  meta { owner = \"cam\" }\n  update {\n    max_parallel     = 1\n    min_healthy_time = \"1s\"\n    health_check     = \"task_states\"\n  }\n  group \"solve\" {\n    count = 2\n    meta { line = \"a\" }\n    restart {\n      attempts = 0\n      mode     = \"fail\"\n    }\n    ephemeral_disk { size = 300 }\n    network {\n      port \"http\" {}\n    }\n    service {\n      name     = \"solver\"\n      provider = \"nomad\"\n      port     = \"http\"\n      tags     = [\"v1\"]\n    }\n    task \"solver\" {\n      driver       = \"raw_exec\"\n      kill_timeout = \"1s\"\n      config {\n        command = \"/bin/sleep\"\n        args    = [\"3600\"]\n      }\n      env { THREADS = \"8\" }\n      meta { solver = \"7\" }\n      template {\n        data        = \"mesh=fine\"\n        destination = \"local/solver.conf\"\n      }\n      logs {\n        max_files     = 3\n        max_file_size = 5\n      }\n      resources {\n        cpu    = 100\n        memory = 64\n      }\n    }\n  }\n}\n",
+   "nomad": {
+    "solve": {
+     "ignore": 1,
+     "in_place": 0,
+     "destroy": 1,
+     "place": 0,
+     "stop": 0,
+     "canary": 0
+    }
+   }
+  },
+  {
+   "title": "CPU",
+   "after": "\njob \"plan-base\" {\n  datacenters = [\"shop\"]\n  type        = \"service\"\n  priority    = 50\n  meta { owner = \"sim\" }\n  update {\n    max_parallel     = 1\n    min_healthy_time = \"1s\"\n    health_check     = \"task_states\"\n  }\n  group \"solve\" {\n    count = 2\n    meta { line = \"a\" }\n    restart {\n      attempts = 0\n      mode     = \"fail\"\n    }\n    ephemeral_disk { size = 300 }\n    network {\n      port \"http\" {}\n    }\n    service {\n      name     = \"solver\"\n      provider = \"nomad\"\n      port     = \"http\"\n      tags     = [\"v1\"]\n    }\n    task \"solver\" {\n      driver       = \"raw_exec\"\n      kill_timeout = \"1s\"\n      config {\n        command = \"/bin/sleep\"\n        args    = [\"3600\"]\n      }\n      env { THREADS = \"8\" }\n      meta { solver = \"7\" }\n      template {\n        data        = \"mesh=fine\"\n        destination = \"local/solver.conf\"\n      }\n      logs {\n        max_files     = 3\n        max_file_size = 5\n      }\n      resources {\n        cpu    = 120\n        memory = 64\n      }\n    }\n  }\n}\n",
+   "nomad": {
+    "solve": {
+     "ignore": 1,
+     "in_place": 0,
+     "destroy": 1,
+     "place": 0,
+     "stop": 0,
+     "canary": 0
+    }
+   }
+  },
+  {
+   "title": "Memory",
+   "after": "\njob \"plan-base\" {\n  datacenters = [\"shop\"]\n  type        = \"service\"\n  priority    = 50\n  meta { owner = \"sim\" }\n  update {\n    max_parallel     = 1\n    min_healthy_time = \"1s\"\n    health_check     = \"task_states\"\n  }\n  group \"solve\" {\n    count = 2\n    meta { line = \"a\" }\n    restart {\n      attempts = 0\n      mode     = \"fail\"\n    }\n    ephemeral_disk { size = 300 }\n    network {\n      port \"http\" {}\n    }\n    service {\n      name     = \"solver\"\n      provider = \"nomad\"\n      port     = \"http\"\n      tags     = [\"v1\"]\n    }\n    task \"solver\" {\n      driver       = \"raw_exec\"\n      kill_timeout = \"1s\"\n      config {\n        command = \"/bin/sleep\"\n        args    = [\"3600\"]\n      }\n      env { THREADS = \"8\" }\n      meta { solver = \"7\" }\n      template {\n        data        = \"mesh=fine\"\n        destination = \"local/solver.conf\"\n      }\n      logs {\n        max_files     = 3\n        max_file_size = 5\n      }\n      resources {\n        cpu    = 100\n        memory = 80\n      }\n    }\n  }\n}\n",
+   "nomad": {
+    "solve": {
+     "ignore": 1,
+     "in_place": 0,
+     "destroy": 1,
+     "place": 0,
+     "stop": 0,
+     "canary": 0
+    }
+   }
+  },
+  {
+   "title": "memory_max added",
+   "after": "\njob \"plan-base\" {\n  datacenters = [\"shop\"]\n  type        = \"service\"\n  priority    = 50\n  meta { owner = \"sim\" }\n  update {\n    max_parallel     = 1\n    min_healthy_time = \"1s\"\n    health_check     = \"task_states\"\n  }\n  group \"solve\" {\n    count = 2\n    meta { line = \"a\" }\n    restart {\n      attempts = 0\n      mode     = \"fail\"\n    }\n    ephemeral_disk { size = 300 }\n    network {\n      port \"http\" {}\n    }\n    service {\n      name     = \"solver\"\n      provider = \"nomad\"\n      port     = \"http\"\n      tags     = [\"v1\"]\n    }\n    task \"solver\" {\n      driver       = \"raw_exec\"\n      kill_timeout = \"1s\"\n      config {\n        command = \"/bin/sleep\"\n        args    = [\"3600\"]\n      }\n      env { THREADS = \"8\" }\n      meta { solver = \"7\" }\n      template {\n        data        = \"mesh=fine\"\n        destination = \"local/solver.conf\"\n      }\n      logs {\n        max_files     = 3\n        max_file_size = 5\n      }\n      resources {\n        cpu    = 100\n        memory = 64\n        memory_max = 90\n      }\n    }\n  }\n}\n",
+   "nomad": {
+    "solve": {
+     "ignore": 1,
+     "in_place": 0,
+     "destroy": 1,
+     "place": 0,
+     "stop": 0,
+     "canary": 0
+    }
+   }
+  },
+  {
+   "title": "Template content",
+   "after": "\njob \"plan-base\" {\n  datacenters = [\"shop\"]\n  type        = \"service\"\n  priority    = 50\n  meta { owner = \"sim\" }\n  update {\n    max_parallel     = 1\n    min_healthy_time = \"1s\"\n    health_check     = \"task_states\"\n  }\n  group \"solve\" {\n    count = 2\n    meta { line = \"a\" }\n    restart {\n      attempts = 0\n      mode     = \"fail\"\n    }\n    ephemeral_disk { size = 300 }\n    network {\n      port \"http\" {}\n    }\n    service {\n      name     = \"solver\"\n      provider = \"nomad\"\n      port     = \"http\"\n      tags     = [\"v1\"]\n    }\n    task \"solver\" {\n      driver       = \"raw_exec\"\n      kill_timeout = \"1s\"\n      config {\n        command = \"/bin/sleep\"\n        args    = [\"3600\"]\n      }\n      env { THREADS = \"8\" }\n      meta { solver = \"7\" }\n      template {\n        data        = \"mesh=coarse\"\n        destination = \"local/solver.conf\"\n      }\n      logs {\n        max_files     = 3\n        max_file_size = 5\n      }\n      resources {\n        cpu    = 100\n        memory = 64\n      }\n    }\n  }\n}\n",
+   "nomad": {
+    "solve": {
+     "ignore": 1,
+     "in_place": 0,
+     "destroy": 1,
+     "place": 0,
+     "stop": 0,
+     "canary": 0
+    }
+   }
+  },
+  {
+   "title": "Template change_mode",
+   "after": "\njob \"plan-base\" {\n  datacenters = [\"shop\"]\n  type        = \"service\"\n  priority    = 50\n  meta { owner = \"sim\" }\n  update {\n    max_parallel     = 1\n    min_healthy_time = \"1s\"\n    health_check     = \"task_states\"\n  }\n  group \"solve\" {\n    count = 2\n    meta { line = \"a\" }\n    restart {\n      attempts = 0\n      mode     = \"fail\"\n    }\n    ephemeral_disk { size = 300 }\n    network {\n      port \"http\" {}\n    }\n    service {\n      name     = \"solver\"\n      provider = \"nomad\"\n      port     = \"http\"\n      tags     = [\"v1\"]\n    }\n    task \"solver\" {\n      driver       = \"raw_exec\"\n      kill_timeout = \"1s\"\n      config {\n        command = \"/bin/sleep\"\n        args    = [\"3600\"]\n      }\n      env { THREADS = \"8\" }\n      meta { solver = \"7\" }\n      template {\n        data        = \"mesh=fine\"\n        destination = \"local/solver.conf\"\n        change_mode = \"noop\"\n      }\n      logs {\n        max_files     = 3\n        max_file_size = 5\n      }\n      resources {\n        cpu    = 100\n        memory = 64\n      }\n    }\n  }\n}\n",
+   "nomad": {
+    "solve": {
+     "ignore": 1,
+     "in_place": 0,
+     "destroy": 1,
+     "place": 0,
+     "stop": 0,
+     "canary": 0
+    }
+   }
+  },
+  {
+   "title": "Log rotation",
+   "after": "\njob \"plan-base\" {\n  datacenters = [\"shop\"]\n  type        = \"service\"\n  priority    = 50\n  meta { owner = \"sim\" }\n  update {\n    max_parallel     = 1\n    min_healthy_time = \"1s\"\n    health_check     = \"task_states\"\n  }\n  group \"solve\" {\n    count = 2\n    meta { line = \"a\" }\n    restart {\n      attempts = 0\n      mode     = \"fail\"\n    }\n    ephemeral_disk { size = 300 }\n    network {\n      port \"http\" {}\n    }\n    service {\n      name     = \"solver\"\n      provider = \"nomad\"\n      port     = \"http\"\n      tags     = [\"v1\"]\n    }\n    task \"solver\" {\n      driver       = \"raw_exec\"\n      kill_timeout = \"1s\"\n      config {\n        command = \"/bin/sleep\"\n        args    = [\"3600\"]\n      }\n      env { THREADS = \"8\" }\n      meta { solver = \"7\" }\n      template {\n        data        = \"mesh=fine\"\n        destination = \"local/solver.conf\"\n      }\n      logs {\n        max_files     = 4\n        max_file_size = 5\n      }\n      resources {\n        cpu    = 100\n        memory = 64\n      }\n    }\n  }\n}\n",
+   "nomad": {
+    "solve": {
+     "ignore": 0,
+     "in_place": 2,
+     "destroy": 0,
+     "place": 0,
+     "stop": 0,
+     "canary": 0
+    }
+   }
+  },
+  {
+   "title": "Artifact added",
+   "after": "\njob \"plan-base\" {\n  datacenters = [\"shop\"]\n  type        = \"service\"\n  priority    = 50\n  meta { owner = \"sim\" }\n  update {\n    max_parallel     = 1\n    min_healthy_time = \"1s\"\n    health_check     = \"task_states\"\n  }\n  group \"solve\" {\n    count = 2\n    meta { line = \"a\" }\n    restart {\n      attempts = 0\n      mode     = \"fail\"\n    }\n    ephemeral_disk { size = 300 }\n    network {\n      port \"http\" {}\n    }\n    service {\n      name     = \"solver\"\n      provider = \"nomad\"\n      port     = \"http\"\n      tags     = [\"v1\"]\n    }\n    task \"solver\" {\n      driver       = \"raw_exec\"\n      kill_timeout = \"1s\"\n      artifact { source = \"http://127.0.0.1/x.tgz\" }\n      config {\n        command = \"/bin/sleep\"\n        args    = [\"3600\"]\n      }\n      env { THREADS = \"8\" }\n      meta { solver = \"7\" }\n      template {\n        data        = \"mesh=fine\"\n        destination = \"local/solver.conf\"\n      }\n      logs {\n        max_files     = 3\n        max_file_size = 5\n      }\n      resources {\n        cpu    = 100\n        memory = 64\n      }\n    }\n  }\n}\n",
+   "nomad": {
+    "solve": {
+     "ignore": 1,
+     "in_place": 0,
+     "destroy": 1,
+     "place": 0,
+     "stop": 0,
+     "canary": 0
+    }
+   }
+  },
+  {
+   "title": "Task user",
+   "after": "\njob \"plan-base\" {\n  datacenters = [\"shop\"]\n  type        = \"service\"\n  priority    = 50\n  meta { owner = \"sim\" }\n  update {\n    max_parallel     = 1\n    min_healthy_time = \"1s\"\n    health_check     = \"task_states\"\n  }\n  group \"solve\" {\n    count = 2\n    meta { line = \"a\" }\n    restart {\n      attempts = 0\n      mode     = \"fail\"\n    }\n    ephemeral_disk { size = 300 }\n    network {\n      port \"http\" {}\n    }\n    service {\n      name     = \"solver\"\n      provider = \"nomad\"\n      port     = \"http\"\n      tags     = [\"v1\"]\n    }\n    task \"solver\" {\n      driver       = \"raw_exec\"\n      kill_timeout = \"1s\"\n      user = \"nobody\"\n      config {\n        command = \"/bin/sleep\"\n        args    = [\"3600\"]\n      }\n      env { THREADS = \"8\" }\n      meta { solver = \"7\" }\n      template {\n        data        = \"mesh=fine\"\n        destination = \"local/solver.conf\"\n      }\n      logs {\n        max_files     = 3\n        max_file_size = 5\n      }\n      resources {\n        cpu    = 100\n        memory = 64\n      }\n    }\n  }\n}\n",
+   "nomad": {
+    "solve": {
+     "ignore": 1,
+     "in_place": 0,
+     "destroy": 1,
+     "place": 0,
+     "stop": 0,
+     "canary": 0
+    }
+   }
+  },
+  {
+   "title": "Driver",
+   "after": "\njob \"plan-base\" {\n  datacenters = [\"shop\"]\n  type        = \"service\"\n  priority    = 50\n  meta { owner = \"sim\" }\n  update {\n    max_parallel     = 1\n    min_healthy_time = \"1s\"\n    health_check     = \"task_states\"\n  }\n  group \"solve\" {\n    count = 2\n    meta { line = \"a\" }\n    restart {\n      attempts = 0\n      mode     = \"fail\"\n    }\n    ephemeral_disk { size = 300 }\n    network {\n      port \"http\" {}\n    }\n    service {\n      name     = \"solver\"\n      provider = \"nomad\"\n      port     = \"http\"\n      tags     = [\"v1\"]\n    }\n    task \"solver\" {\n      driver       = \"exec\"\n      kill_timeout = \"1s\"\n      config {\n        command = \"/bin/sleep\"\n        args    = [\"3600\"]\n      }\n      env { THREADS = \"8\" }\n      meta { solver = \"7\" }\n      template {\n        data        = \"mesh=fine\"\n        destination = \"local/solver.conf\"\n      }\n      logs {\n        max_files     = 3\n        max_file_size = 5\n      }\n      resources {\n        cpu    = 100\n        memory = 64\n      }\n    }\n  }\n}\n",
+   "nomad": {
+    "solve": {
+     "ignore": 1,
+     "in_place": 0,
+     "destroy": 1,
+     "place": 0,
+     "stop": 0,
+     "canary": 0
+    }
+   }
+  },
+  {
+   "title": "kill_timeout",
+   "after": "\njob \"plan-base\" {\n  datacenters = [\"shop\"]\n  type        = \"service\"\n  priority    = 50\n  meta { owner = \"sim\" }\n  update {\n    max_parallel     = 1\n    min_healthy_time = \"1s\"\n    health_check     = \"task_states\"\n  }\n  group \"solve\" {\n    count = 2\n    meta { line = \"a\" }\n    restart {\n      attempts = 0\n      mode     = \"fail\"\n    }\n    ephemeral_disk { size = 300 }\n    network {\n      port \"http\" {}\n    }\n    service {\n      name     = \"solver\"\n      provider = \"nomad\"\n      port     = \"http\"\n      tags     = [\"v1\"]\n    }\n    task \"solver\" {\n      driver       = \"raw_exec\"\n      kill_timeout = \"3s\"\n      config {\n        command = \"/bin/sleep\"\n        args    = [\"3600\"]\n      }\n      env { THREADS = \"8\" }\n      meta { solver = \"7\" }\n      template {\n        data        = \"mesh=fine\"\n        destination = \"local/solver.conf\"\n      }\n      logs {\n        max_files     = 3\n        max_file_size = 5\n      }\n      resources {\n        cpu    = 100\n        memory = 64\n      }\n    }\n  }\n}\n",
+   "nomad": {
+    "solve": {
+     "ignore": 0,
+     "in_place": 2,
+     "destroy": 0,
+     "place": 0,
+     "stop": 0,
+     "canary": 0
+    }
+   }
+  },
+  {
+   "title": "kill_signal",
+   "after": "\njob \"plan-base\" {\n  datacenters = [\"shop\"]\n  type        = \"service\"\n  priority    = 50\n  meta { owner = \"sim\" }\n  update {\n    max_parallel     = 1\n    min_healthy_time = \"1s\"\n    health_check     = \"task_states\"\n  }\n  group \"solve\" {\n    count = 2\n    meta { line = \"a\" }\n    restart {\n      attempts = 0\n      mode     = \"fail\"\n    }\n    ephemeral_disk { size = 300 }\n    network {\n      port \"http\" {}\n    }\n    service {\n      name     = \"solver\"\n      provider = \"nomad\"\n      port     = \"http\"\n      tags     = [\"v1\"]\n    }\n    task \"solver\" {\n      driver       = \"raw_exec\"\n      kill_timeout = \"1s\"\n      kill_signal = \"SIGTERM\"\n      config {\n        command = \"/bin/sleep\"\n        args    = [\"3600\"]\n      }\n      env { THREADS = \"8\" }\n      meta { solver = \"7\" }\n      template {\n        data        = \"mesh=fine\"\n        destination = \"local/solver.conf\"\n      }\n      logs {\n        max_files     = 3\n        max_file_size = 5\n      }\n      resources {\n        cpu    = 100\n        memory = 64\n      }\n    }\n  }\n}\n",
+   "nomad": {
+    "solve": {
+     "ignore": 0,
+     "in_place": 2,
+     "destroy": 0,
+     "place": 0,
+     "stop": 0,
+     "canary": 0
+    }
+   }
+  },
+  {
+   "title": "shutdown_delay",
+   "after": "\njob \"plan-base\" {\n  datacenters = [\"shop\"]\n  type        = \"service\"\n  priority    = 50\n  meta { owner = \"sim\" }\n  update {\n    max_parallel     = 1\n    min_healthy_time = \"1s\"\n    health_check     = \"task_states\"\n  }\n  group \"solve\" {\n    count = 2\n    meta { line = \"a\" }\n    restart {\n      attempts = 0\n      mode     = \"fail\"\n    }\n    ephemeral_disk { size = 300 }\n    network {\n      port \"http\" {}\n    }\n    service {\n      name     = \"solver\"\n      provider = \"nomad\"\n      port     = \"http\"\n      tags     = [\"v1\"]\n    }\n    task \"solver\" {\n      driver       = \"raw_exec\"\n      kill_timeout = \"1s\"\n      shutdown_delay = \"2s\"\n      config {\n        command = \"/bin/sleep\"\n        args    = [\"3600\"]\n      }\n      env { THREADS = \"8\" }\n      meta { solver = \"7\" }\n      template {\n        data        = \"mesh=fine\"\n        destination = \"local/solver.conf\"\n      }\n      logs {\n        max_files     = 3\n        max_file_size = 5\n      }\n      resources {\n        cpu    = 100\n        memory = 64\n      }\n    }\n  }\n}\n",
+   "nomad": {
+    "solve": {
+     "ignore": 0,
+     "in_place": 2,
+     "destroy": 0,
+     "place": 0,
+     "stop": 0,
+     "canary": 0
+    }
+   }
+  },
+  {
+   "title": "Task leader",
+   "after": "\njob \"plan-base\" {\n  datacenters = [\"shop\"]\n  type        = \"service\"\n  priority    = 50\n  meta { owner = \"sim\" }\n  update {\n    max_parallel     = 1\n    min_healthy_time = \"1s\"\n    health_check     = \"task_states\"\n  }\n  group \"solve\" {\n    count = 2\n    meta { line = \"a\" }\n    restart {\n      attempts = 0\n      mode     = \"fail\"\n    }\n    ephemeral_disk { size = 300 }\n    network {\n      port \"http\" {}\n    }\n    service {\n      name     = \"solver\"\n      provider = \"nomad\"\n      port     = \"http\"\n      tags     = [\"v1\"]\n    }\n    task \"solver\" {\n      driver       = \"raw_exec\"\n      kill_timeout = \"1s\"\n      leader = true\n      config {\n        command = \"/bin/sleep\"\n        args    = [\"3600\"]\n      }\n      env { THREADS = \"8\" }\n      meta { solver = \"7\" }\n      template {\n        data        = \"mesh=fine\"\n        destination = \"local/solver.conf\"\n      }\n      logs {\n        max_files     = 3\n        max_file_size = 5\n      }\n      resources {\n        cpu    = 100\n        memory = 64\n      }\n    }\n  }\n}\n",
+   "nomad": {
+    "solve": {
+     "ignore": 0,
+     "in_place": 2,
+     "destroy": 0,
+     "place": 0,
+     "stop": 0,
+     "canary": 0
+    }
+   }
+  },
+  {
+   "title": "Restart policy",
+   "after": "\njob \"plan-base\" {\n  datacenters = [\"shop\"]\n  type        = \"service\"\n  priority    = 50\n  meta { owner = \"sim\" }\n  update {\n    max_parallel     = 1\n    min_healthy_time = \"1s\"\n    health_check     = \"task_states\"\n  }\n  group \"solve\" {\n    count = 2\n    meta { line = \"a\" }\n    restart {\n      attempts = 1\n      mode     = \"fail\"\n    }\n    ephemeral_disk { size = 300 }\n    network {\n      port \"http\" {}\n    }\n    service {\n      name     = \"solver\"\n      provider = \"nomad\"\n      port     = \"http\"\n      tags     = [\"v1\"]\n    }\n    task \"solver\" {\n      driver       = \"raw_exec\"\n      kill_timeout = \"1s\"\n      config {\n        command = \"/bin/sleep\"\n        args    = [\"3600\"]\n      }\n      env { THREADS = \"8\" }\n      meta { solver = \"7\" }\n      template {\n        data        = \"mesh=fine\"\n        destination = \"local/solver.conf\"\n      }\n      logs {\n        max_files     = 3\n        max_file_size = 5\n      }\n      resources {\n        cpu    = 100\n        memory = 64\n      }\n    }\n  }\n}\n",
+   "nomad": {
+    "solve": {
+     "ignore": 0,
+     "in_place": 2,
+     "destroy": 0,
+     "place": 0,
+     "stop": 0,
+     "canary": 0
+    }
+   }
+  },
+  {
+   "title": "Update strategy",
+   "after": "\njob \"plan-base\" {\n  datacenters = [\"shop\"]\n  type        = \"service\"\n  priority    = 50\n  meta { owner = \"sim\" }\n  update {\n    max_parallel     = 2\n    min_healthy_time = \"1s\"\n    health_check     = \"task_states\"\n  }\n  group \"solve\" {\n    count = 2\n    meta { line = \"a\" }\n    restart {\n      attempts = 0\n      mode     = \"fail\"\n    }\n    ephemeral_disk { size = 300 }\n    network {\n      port \"http\" {}\n    }\n    service {\n      name     = \"solver\"\n      provider = \"nomad\"\n      port     = \"http\"\n      tags     = [\"v1\"]\n    }\n    task \"solver\" {\n      driver       = \"raw_exec\"\n      kill_timeout = \"1s\"\n      config {\n        command = \"/bin/sleep\"\n        args    = [\"3600\"]\n      }\n      env { THREADS = \"8\" }\n      meta { solver = \"7\" }\n      template {\n        data        = \"mesh=fine\"\n        destination = \"local/solver.conf\"\n      }\n      logs {\n        max_files     = 3\n        max_file_size = 5\n      }\n      resources {\n        cpu    = 100\n        memory = 64\n      }\n    }\n  }\n}\n",
+   "nomad": {
+    "solve": {
+     "ignore": 0,
+     "in_place": 2,
+     "destroy": 0,
+     "place": 0,
+     "stop": 0,
+     "canary": 0
+    }
+   }
+  },
+  {
+   "title": "Priority",
+   "after": "\njob \"plan-base\" {\n  datacenters = [\"shop\"]\n  type        = \"service\"\n  priority    = 60\n  meta { owner = \"sim\" }\n  update {\n    max_parallel     = 1\n    min_healthy_time = \"1s\"\n    health_check     = \"task_states\"\n  }\n  group \"solve\" {\n    count = 2\n    meta { line = \"a\" }\n    restart {\n      attempts = 0\n      mode     = \"fail\"\n    }\n    ephemeral_disk { size = 300 }\n    network {\n      port \"http\" {}\n    }\n    service {\n      name     = \"solver\"\n      provider = \"nomad\"\n      port     = \"http\"\n      tags     = [\"v1\"]\n    }\n    task \"solver\" {\n      driver       = \"raw_exec\"\n      kill_timeout = \"1s\"\n      config {\n        command = \"/bin/sleep\"\n        args    = [\"3600\"]\n      }\n      env { THREADS = \"8\" }\n      meta { solver = \"7\" }\n      template {\n        data        = \"mesh=fine\"\n        destination = \"local/solver.conf\"\n      }\n      logs {\n        max_files     = 3\n        max_file_size = 5\n      }\n      resources {\n        cpu    = 100\n        memory = 64\n      }\n    }\n  }\n}\n",
+   "nomad": {
+    "solve": {
+     "ignore": 0,
+     "in_place": 2,
+     "destroy": 0,
+     "place": 0,
+     "stop": 0,
+     "canary": 0
+    }
+   }
+  },
+  {
+   "title": "Service tag",
+   "after": "\njob \"plan-base\" {\n  datacenters = [\"shop\"]\n  type        = \"service\"\n  priority    = 50\n  meta { owner = \"sim\" }\n  update {\n    max_parallel     = 1\n    min_healthy_time = \"1s\"\n    health_check     = \"task_states\"\n  }\n  group \"solve\" {\n    count = 2\n    meta { line = \"a\" }\n    restart {\n      attempts = 0\n      mode     = \"fail\"\n    }\n    ephemeral_disk { size = 300 }\n    network {\n      port \"http\" {}\n    }\n    service {\n      name     = \"solver\"\n      provider = \"nomad\"\n      port     = \"http\"\n      tags     = [\"v2\"]\n    }\n    task \"solver\" {\n      driver       = \"raw_exec\"\n      kill_timeout = \"1s\"\n      config {\n        command = \"/bin/sleep\"\n        args    = [\"3600\"]\n      }\n      env { THREADS = \"8\" }\n      meta { solver = \"7\" }\n      template {\n        data        = \"mesh=fine\"\n        destination = \"local/solver.conf\"\n      }\n      logs {\n        max_files     = 3\n        max_file_size = 5\n      }\n      resources {\n        cpu    = 100\n        memory = 64\n      }\n    }\n  }\n}\n",
+   "nomad": {
+    "solve": {
+     "ignore": 0,
+     "in_place": 2,
+     "destroy": 0,
+     "place": 0,
+     "stop": 0,
+     "canary": 0
+    }
+   }
+  },
+  {
+   "title": "Service name",
+   "after": "\njob \"plan-base\" {\n  datacenters = [\"shop\"]\n  type        = \"service\"\n  priority    = 50\n  meta { owner = \"sim\" }\n  update {\n    max_parallel     = 1\n    min_healthy_time = \"1s\"\n    health_check     = \"task_states\"\n  }\n  group \"solve\" {\n    count = 2\n    meta { line = \"a\" }\n    restart {\n      attempts = 0\n      mode     = \"fail\"\n    }\n    ephemeral_disk { size = 300 }\n    network {\n      port \"http\" {}\n    }\n    service {\n      name     = \"solver-b\"\n      provider = \"nomad\"\n      port     = \"http\"\n      tags     = [\"v1\"]\n    }\n    task \"solver\" {\n      driver       = \"raw_exec\"\n      kill_timeout = \"1s\"\n      config {\n        command = \"/bin/sleep\"\n        args    = [\"3600\"]\n      }\n      env { THREADS = \"8\" }\n      meta { solver = \"7\" }\n      template {\n        data        = \"mesh=fine\"\n        destination = \"local/solver.conf\"\n      }\n      logs {\n        max_files     = 3\n        max_file_size = 5\n      }\n      resources {\n        cpu    = 100\n        memory = 64\n      }\n    }\n  }\n}\n",
+   "nomad": {
+    "solve": {
+     "ignore": 0,
+     "in_place": 2,
+     "destroy": 0,
+     "place": 0,
+     "stop": 0,
+     "canary": 0
+    }
+   }
+  },
+  {
+   "title": "Ephemeral disk size",
+   "after": "\njob \"plan-base\" {\n  datacenters = [\"shop\"]\n  type        = \"service\"\n  priority    = 50\n  meta { owner = \"sim\" }\n  update {\n    max_parallel     = 1\n    min_healthy_time = \"1s\"\n    health_check     = \"task_states\"\n  }\n  group \"solve\" {\n    count = 2\n    meta { line = \"a\" }\n    restart {\n      attempts = 0\n      mode     = \"fail\"\n    }\n    ephemeral_disk { size = 320 }\n    network {\n      port \"http\" {}\n    }\n    service {\n      name     = \"solver\"\n      provider = \"nomad\"\n      port     = \"http\"\n      tags     = [\"v1\"]\n    }\n    task \"solver\" {\n      driver       = \"raw_exec\"\n      kill_timeout = \"1s\"\n      config {\n        command = \"/bin/sleep\"\n        args    = [\"3600\"]\n      }\n      env { THREADS = \"8\" }\n      meta { solver = \"7\" }\n      template {\n        data        = \"mesh=fine\"\n        destination = \"local/solver.conf\"\n      }\n      logs {\n        max_files     = 3\n        max_file_size = 5\n      }\n      resources {\n        cpu    = 100\n        memory = 64\n      }\n    }\n  }\n}\n",
+   "nomad": {
+    "solve": {
+     "ignore": 1,
+     "in_place": 0,
+     "destroy": 1,
+     "place": 0,
+     "stop": 0,
+     "canary": 0
+    }
+   }
+  },
+  {
+   "title": "Network port added",
+   "after": "\njob \"plan-base\" {\n  datacenters = [\"shop\"]\n  type        = \"service\"\n  priority    = 50\n  meta { owner = \"sim\" }\n  update {\n    max_parallel     = 1\n    min_healthy_time = \"1s\"\n    health_check     = \"task_states\"\n  }\n  group \"solve\" {\n    count = 2\n    meta { line = \"a\" }\n    restart {\n      attempts = 0\n      mode     = \"fail\"\n    }\n    ephemeral_disk { size = 300 }\n    network {\n      port \"http\" {}\n      port \"metrics\" {}\n    }\n    service {\n      name     = \"solver\"\n      provider = \"nomad\"\n      port     = \"http\"\n      tags     = [\"v1\"]\n    }\n    task \"solver\" {\n      driver       = \"raw_exec\"\n      kill_timeout = \"1s\"\n      config {\n        command = \"/bin/sleep\"\n        args    = [\"3600\"]\n      }\n      env { THREADS = \"8\" }\n      meta { solver = \"7\" }\n      template {\n        data        = \"mesh=fine\"\n        destination = \"local/solver.conf\"\n      }\n      logs {\n        max_files     = 3\n        max_file_size = 5\n      }\n      resources {\n        cpu    = 100\n        memory = 64\n      }\n    }\n  }\n}\n",
+   "nomad": {
+    "solve": {
+     "ignore": 1,
+     "in_place": 0,
+     "destroy": 1,
+     "place": 0,
+     "stop": 0,
+     "canary": 0
+    }
+   }
+  },
+  {
+   "title": "Constraint the node meets",
+   "after": "\njob \"plan-base\" {\n  datacenters = [\"shop\"]\n  type        = \"service\"\n  priority    = 50\n  meta { owner = \"sim\" }\n  update {\n    max_parallel     = 1\n    min_healthy_time = \"1s\"\n    health_check     = \"task_states\"\n  }\n  group \"solve\" {\n    count = 2\n    constraint {\n      attribute = \"${meta.site}\"\n      value     = \"onprem\"\n    }\n    meta { line = \"a\" }\n    restart {\n      attempts = 0\n      mode     = \"fail\"\n    }\n    ephemeral_disk { size = 300 }\n    network {\n      port \"http\" {}\n    }\n    service {\n      name     = \"solver\"\n      provider = \"nomad\"\n      port     = \"http\"\n      tags     = [\"v1\"]\n    }\n    task \"solver\" {\n      driver       = \"raw_exec\"\n      kill_timeout = \"1s\"\n      config {\n        command = \"/bin/sleep\"\n        args    = [\"3600\"]\n      }\n      env { THREADS = \"8\" }\n      meta { solver = \"7\" }\n      template {\n        data        = \"mesh=fine\"\n        destination = \"local/solver.conf\"\n      }\n      logs {\n        max_files     = 3\n        max_file_size = 5\n      }\n      resources {\n        cpu    = 100\n        memory = 64\n      }\n    }\n  }\n}\n",
+   "nomad": {
+    "solve": {
+     "ignore": 0,
+     "in_place": 2,
+     "destroy": 0,
+     "place": 0,
+     "stop": 0,
+     "canary": 0
+    }
+   }
+  },
+  {
+   "title": "Constraint the node does not meet",
+   "after": "\njob \"plan-base\" {\n  datacenters = [\"shop\"]\n  type        = \"service\"\n  priority    = 50\n  meta { owner = \"sim\" }\n  update {\n    max_parallel     = 1\n    min_healthy_time = \"1s\"\n    health_check     = \"task_states\"\n  }\n  group \"solve\" {\n    count = 2\n    constraint {\n      attribute = \"${meta.site}\"\n      value     = \"cloud\"\n    }\n    meta { line = \"a\" }\n    restart {\n      attempts = 0\n      mode     = \"fail\"\n    }\n    ephemeral_disk { size = 300 }\n    network {\n      port \"http\" {}\n    }\n    service {\n      name     = \"solver\"\n      provider = \"nomad\"\n      port     = \"http\"\n      tags     = [\"v1\"]\n    }\n    task \"solver\" {\n      driver       = \"raw_exec\"\n      kill_timeout = \"1s\"\n      config {\n        command = \"/bin/sleep\"\n        args    = [\"3600\"]\n      }\n      env { THREADS = \"8\" }\n      meta { solver = \"7\" }\n      template {\n        data        = \"mesh=fine\"\n        destination = \"local/solver.conf\"\n      }\n      logs {\n        max_files     = 3\n        max_file_size = 5\n      }\n      resources {\n        cpu    = 100\n        memory = 64\n      }\n    }\n  }\n}\n",
+   "nomad": {
+    "solve": {
+     "ignore": 1,
+     "in_place": 0,
+     "destroy": 1,
+     "place": 0,
+     "stop": 0,
+     "canary": 0
+    }
+   }
+  },
+  {
+   "title": "Affinity added",
+   "after": "\njob \"plan-base\" {\n  datacenters = [\"shop\"]\n  type        = \"service\"\n  priority    = 50\n  meta { owner = \"sim\" }\n  update {\n    max_parallel     = 1\n    min_healthy_time = \"1s\"\n    health_check     = \"task_states\"\n  }\n  group \"solve\" {\n    count = 2\n    affinity {\n      attribute = \"${meta.site}\"\n      value     = \"onprem\"\n    }\n    meta { line = \"a\" }\n    restart {\n      attempts = 0\n      mode     = \"fail\"\n    }\n    ephemeral_disk { size = 300 }\n    network {\n      port \"http\" {}\n    }\n    service {\n      name     = \"solver\"\n      provider = \"nomad\"\n      port     = \"http\"\n      tags     = [\"v1\"]\n    }\n    task \"solver\" {\n      driver       = \"raw_exec\"\n      kill_timeout = \"1s\"\n      config {\n        command = \"/bin/sleep\"\n        args    = [\"3600\"]\n      }\n      env { THREADS = \"8\" }\n      meta { solver = \"7\" }\n      template {\n        data        = \"mesh=fine\"\n        destination = \"local/solver.conf\"\n      }\n      logs {\n        max_files     = 3\n        max_file_size = 5\n      }\n      resources {\n        cpu    = 100\n        memory = 64\n      }\n    }\n  }\n}\n",
+   "nomad": {
+    "solve": {
+     "ignore": 0,
+     "in_place": 2,
+     "destroy": 0,
+     "place": 0,
+     "stop": 0,
+     "canary": 0
+    }
+   }
+  },
+  {
+   "title": "Spread added",
+   "after": "\njob \"plan-base\" {\n  datacenters = [\"shop\"]\n  type        = \"service\"\n  priority    = 50\n  meta { owner = \"sim\" }\n  update {\n    max_parallel     = 1\n    min_healthy_time = \"1s\"\n    health_check     = \"task_states\"\n  }\n  group \"solve\" {\n    count = 2\n    spread { attribute = \"${node.datacenter}\" }\n    meta { line = \"a\" }\n    restart {\n      attempts = 0\n      mode     = \"fail\"\n    }\n    ephemeral_disk { size = 300 }\n    network {\n      port \"http\" {}\n    }\n    service {\n      name     = \"solver\"\n      provider = \"nomad\"\n      port     = \"http\"\n      tags     = [\"v1\"]\n    }\n    task \"solver\" {\n      driver       = \"raw_exec\"\n      kill_timeout = \"1s\"\n      config {\n        command = \"/bin/sleep\"\n        args    = [\"3600\"]\n      }\n      env { THREADS = \"8\" }\n      meta { solver = \"7\" }\n      template {\n        data        = \"mesh=fine\"\n        destination = \"local/solver.conf\"\n      }\n      logs {\n        max_files     = 3\n        max_file_size = 5\n      }\n      resources {\n        cpu    = 100\n        memory = 64\n      }\n    }\n  }\n}\n",
+   "nomad": {
+    "solve": {
+     "ignore": 0,
+     "in_place": 2,
+     "destroy": 0,
+     "place": 0,
+     "stop": 0,
+     "canary": 0
+    }
+   }
+  },
+  {
+   "title": "Datacenter added",
+   "after": "\njob \"plan-base\" {\n  datacenters = [\"shop\", \"cloud\"]\n  type        = \"service\"\n  priority    = 50\n  meta { owner = \"sim\" }\n  update {\n    max_parallel     = 1\n    min_healthy_time = \"1s\"\n    health_check     = \"task_states\"\n  }\n  group \"solve\" {\n    count = 2\n    meta { line = \"a\" }\n    restart {\n      attempts = 0\n      mode     = \"fail\"\n    }\n    ephemeral_disk { size = 300 }\n    network {\n      port \"http\" {}\n    }\n    service {\n      name     = \"solver\"\n      provider = \"nomad\"\n      port     = \"http\"\n      tags     = [\"v1\"]\n    }\n    task \"solver\" {\n      driver       = \"raw_exec\"\n      kill_timeout = \"1s\"\n      config {\n        command = \"/bin/sleep\"\n        args    = [\"3600\"]\n      }\n      env { THREADS = \"8\" }\n      meta { solver = \"7\" }\n      template {\n        data        = \"mesh=fine\"\n        destination = \"local/solver.conf\"\n      }\n      logs {\n        max_files     = 3\n        max_file_size = 5\n      }\n      resources {\n        cpu    = 100\n        memory = 64\n      }\n    }\n  }\n}\n",
+   "nomad": {
+    "solve": {
+     "ignore": 0,
+     "in_place": 2,
+     "destroy": 0,
+     "place": 0,
+     "stop": 0,
+     "canary": 0
+    }
+   }
+  },
+  {
+   "title": "Datacenter of the node removed",
+   "after": "\njob \"plan-base\" {\n  datacenters = [\"cloud\"]\n  type        = \"service\"\n  priority    = 50\n  meta { owner = \"sim\" }\n  update {\n    max_parallel     = 1\n    min_healthy_time = \"1s\"\n    health_check     = \"task_states\"\n  }\n  group \"solve\" {\n    count = 2\n    meta { line = \"a\" }\n    restart {\n      attempts = 0\n      mode     = \"fail\"\n    }\n    ephemeral_disk { size = 300 }\n    network {\n      port \"http\" {}\n    }\n    service {\n      name     = \"solver\"\n      provider = \"nomad\"\n      port     = \"http\"\n      tags     = [\"v1\"]\n    }\n    task \"solver\" {\n      driver       = \"raw_exec\"\n      kill_timeout = \"1s\"\n      config {\n        command = \"/bin/sleep\"\n        args    = [\"3600\"]\n      }\n      env { THREADS = \"8\" }\n      meta { solver = \"7\" }\n      template {\n        data        = \"mesh=fine\"\n        destination = \"local/solver.conf\"\n      }\n      logs {\n        max_files     = 3\n        max_file_size = 5\n      }\n      resources {\n        cpu    = 100\n        memory = 64\n      }\n    }\n  }\n}\n",
+   "nomad": {
+    "solve": {
+     "ignore": 1,
+     "in_place": 0,
+     "destroy": 1,
+     "place": 0,
+     "stop": 0,
+     "canary": 0
+    }
+   }
+  },
+  {
+   "title": "GPU asked for",
+   "after": "\njob \"plan-base\" {\n  datacenters = [\"shop\"]\n  type        = \"service\"\n  priority    = 50\n  meta { owner = \"sim\" }\n  update {\n    max_parallel     = 1\n    min_healthy_time = \"1s\"\n    health_check     = \"task_states\"\n  }\n  group \"solve\" {\n    count = 2\n    meta { line = \"a\" }\n    restart {\n      attempts = 0\n      mode     = \"fail\"\n    }\n    ephemeral_disk { size = 300 }\n    network {\n      port \"http\" {}\n    }\n    service {\n      name     = \"solver\"\n      provider = \"nomad\"\n      port     = \"http\"\n      tags     = [\"v1\"]\n    }\n    task \"solver\" {\n      driver       = \"raw_exec\"\n      kill_timeout = \"1s\"\n      config {\n        command = \"/bin/sleep\"\n        args    = [\"3600\"]\n      }\n      env { THREADS = \"8\" }\n      meta { solver = \"7\" }\n      template {\n        data        = \"mesh=fine\"\n        destination = \"local/solver.conf\"\n      }\n      logs {\n        max_files     = 3\n        max_file_size = 5\n      }\n      resources {\n        cpu    = 100\n        memory = 64\n        device \"nvidia/gpu\" {}\n      }\n    }\n  }\n}\n",
+   "nomad": {
+    "solve": {
+     "ignore": 1,
+     "in_place": 0,
+     "destroy": 1,
+     "place": 0,
+     "stop": 0,
+     "canary": 0
+    }
+   }
+  },
+  {
+   "title": "Count up",
+   "after": "\njob \"plan-base\" {\n  datacenters = [\"shop\"]\n  type        = \"service\"\n  priority    = 50\n  meta { owner = \"sim\" }\n  update {\n    max_parallel     = 1\n    min_healthy_time = \"1s\"\n    health_check     = \"task_states\"\n  }\n  group \"solve\" {\n    count = 3\n    meta { line = \"a\" }\n    restart {\n      attempts = 0\n      mode     = \"fail\"\n    }\n    ephemeral_disk { size = 300 }\n    network {\n      port \"http\" {}\n    }\n    service {\n      name     = \"solver\"\n      provider = \"nomad\"\n      port     = \"http\"\n      tags     = [\"v1\"]\n    }\n    task \"solver\" {\n      driver       = \"raw_exec\"\n      kill_timeout = \"1s\"\n      config {\n        command = \"/bin/sleep\"\n        args    = [\"3600\"]\n      }\n      env { THREADS = \"8\" }\n      meta { solver = \"7\" }\n      template {\n        data        = \"mesh=fine\"\n        destination = \"local/solver.conf\"\n      }\n      logs {\n        max_files     = 3\n        max_file_size = 5\n      }\n      resources {\n        cpu    = 100\n        memory = 64\n      }\n    }\n  }\n}\n",
+   "nomad": {
+    "solve": {
+     "ignore": 0,
+     "in_place": 2,
+     "destroy": 0,
+     "place": 1,
+     "stop": 0,
+     "canary": 0
+    }
+   }
+  },
+  {
+   "title": "Count down",
+   "after": "\njob \"plan-base\" {\n  datacenters = [\"shop\"]\n  type        = \"service\"\n  priority    = 50\n  meta { owner = \"sim\" }\n  update {\n    max_parallel     = 1\n    min_healthy_time = \"1s\"\n    health_check     = \"task_states\"\n  }\n  group \"solve\" {\n    count = 1\n    meta { line = \"a\" }\n    restart {\n      attempts = 0\n      mode     = \"fail\"\n    }\n    ephemeral_disk { size = 300 }\n    network {\n      port \"http\" {}\n    }\n    service {\n      name     = \"solver\"\n      provider = \"nomad\"\n      port     = \"http\"\n      tags     = [\"v1\"]\n    }\n    task \"solver\" {\n      driver       = \"raw_exec\"\n      kill_timeout = \"1s\"\n      config {\n        command = \"/bin/sleep\"\n        args    = [\"3600\"]\n      }\n      env { THREADS = \"8\" }\n      meta { solver = \"7\" }\n      template {\n        data        = \"mesh=fine\"\n        destination = \"local/solver.conf\"\n      }\n      logs {\n        max_files     = 3\n        max_file_size = 5\n      }\n      resources {\n        cpu    = 100\n        memory = 64\n      }\n    }\n  }\n}\n",
+   "nomad": {
+    "solve": {
+     "ignore": 0,
+     "in_place": 1,
+     "destroy": 0,
+     "place": 0,
+     "stop": 1,
+     "canary": 0
+    }
+   }
+  },
+  {
+   "title": "Count down and a new environment variable",
+   "after": "\njob \"plan-base\" {\n  datacenters = [\"shop\"]\n  type        = \"service\"\n  priority    = 50\n  meta { owner = \"sim\" }\n  update {\n    max_parallel     = 1\n    min_healthy_time = \"1s\"\n    health_check     = \"task_states\"\n  }\n  group \"solve\" {\n    count = 1\n    meta { line = \"a\" }\n    restart {\n      attempts = 0\n      mode     = \"fail\"\n    }\n    ephemeral_disk { size = 300 }\n    network {\n      port \"http\" {}\n    }\n    service {\n      name     = \"solver\"\n      provider = \"nomad\"\n      port     = \"http\"\n      tags     = [\"v1\"]\n    }\n    task \"solver\" {\n      driver       = \"raw_exec\"\n      kill_timeout = \"1s\"\n      config {\n        command = \"/bin/sleep\"\n        args    = [\"3600\"]\n      }\n      env { THREADS = \"16\" }\n      meta { solver = \"7\" }\n      template {\n        data        = \"mesh=fine\"\n        destination = \"local/solver.conf\"\n      }\n      logs {\n        max_files     = 3\n        max_file_size = 5\n      }\n      resources {\n        cpu    = 100\n        memory = 64\n      }\n    }\n  }\n}\n",
+   "nomad": {
+    "solve": {
+     "ignore": 0,
+     "in_place": 0,
+     "destroy": 1,
+     "place": 0,
+     "stop": 1,
+     "canary": 0
+    }
+   }
+  },
+  {
+   "title": "Reschedule policy",
+   "after": "\njob \"plan-base\" {\n  datacenters = [\"shop\"]\n  type        = \"service\"\n  priority    = 50\n  meta { owner = \"sim\" }\n  update {\n    max_parallel     = 1\n    min_healthy_time = \"1s\"\n    health_check     = \"task_states\"\n  }\n  group \"solve\" {\n    count = 2\n    reschedule {\n      delay = \"45s\"\n    }\n    meta { line = \"a\" }\n    restart {\n      attempts = 0\n      mode     = \"fail\"\n    }\n    ephemeral_disk { size = 300 }\n    network {\n      port \"http\" {}\n    }\n    service {\n      name     = \"solver\"\n      provider = \"nomad\"\n      port     = \"http\"\n      tags     = [\"v1\"]\n    }\n    task \"solver\" {\n      driver       = \"raw_exec\"\n      kill_timeout = \"1s\"\n      config {\n        command = \"/bin/sleep\"\n        args    = [\"3600\"]\n      }\n      env { THREADS = \"8\" }\n      meta { solver = \"7\" }\n      template {\n        data        = \"mesh=fine\"\n        destination = \"local/solver.conf\"\n      }\n      logs {\n        max_files     = 3\n        max_file_size = 5\n      }\n      resources {\n        cpu    = 100\n        memory = 64\n      }\n    }\n  }\n}\n",
+   "nomad": {
+    "solve": {
+     "ignore": 0,
+     "in_place": 2,
+     "destroy": 0,
+     "place": 0,
+     "stop": 0,
+     "canary": 0
+    }
+   }
+  },
+  {
+   "title": "Migrate policy",
+   "after": "\njob \"plan-base\" {\n  datacenters = [\"shop\"]\n  type        = \"service\"\n  priority    = 50\n  meta { owner = \"sim\" }\n  update {\n    max_parallel     = 1\n    min_healthy_time = \"1s\"\n    health_check     = \"task_states\"\n  }\n  group \"solve\" {\n    count = 2\n    migrate { max_parallel = 2 }\n    meta { line = \"a\" }\n    restart {\n      attempts = 0\n      mode     = \"fail\"\n    }\n    ephemeral_disk { size = 300 }\n    network {\n      port \"http\" {}\n    }\n    service {\n      name     = \"solver\"\n      provider = \"nomad\"\n      port     = \"http\"\n      tags     = [\"v1\"]\n    }\n    task \"solver\" {\n      driver       = \"raw_exec\"\n      kill_timeout = \"1s\"\n      config {\n        command = \"/bin/sleep\"\n        args    = [\"3600\"]\n      }\n      env { THREADS = \"8\" }\n      meta { solver = \"7\" }\n      template {\n        data        = \"mesh=fine\"\n        destination = \"local/solver.conf\"\n      }\n      logs {\n        max_files     = 3\n        max_file_size = 5\n      }\n      resources {\n        cpu    = 100\n        memory = 64\n      }\n    }\n  }\n}\n",
+   "nomad": {
+    "solve": {
+     "ignore": 0,
+     "in_place": 2,
+     "destroy": 0,
+     "place": 0,
+     "stop": 0,
+     "canary": 0
+    }
+   }
+  },
+  {
+   "title": "Disconnect policy",
+   "after": "\njob \"plan-base\" {\n  datacenters = [\"shop\"]\n  type        = \"service\"\n  priority    = 50\n  meta { owner = \"sim\" }\n  update {\n    max_parallel     = 1\n    min_healthy_time = \"1s\"\n    health_check     = \"task_states\"\n  }\n  group \"solve\" {\n    count = 2\n    disconnect { lost_after = \"6h\" }\n    meta { line = \"a\" }\n    restart {\n      attempts = 0\n      mode     = \"fail\"\n    }\n    ephemeral_disk { size = 300 }\n    network {\n      port \"http\" {}\n    }\n    service {\n      name     = \"solver\"\n      provider = \"nomad\"\n      port     = \"http\"\n      tags     = [\"v1\"]\n    }\n    task \"solver\" {\n      driver       = \"raw_exec\"\n      kill_timeout = \"1s\"\n      config {\n        command = \"/bin/sleep\"\n        args    = [\"3600\"]\n      }\n      env { THREADS = \"8\" }\n      meta { solver = \"7\" }\n      template {\n        data        = \"mesh=fine\"\n        destination = \"local/solver.conf\"\n      }\n      logs {\n        max_files     = 3\n        max_file_size = 5\n      }\n      resources {\n        cpu    = 100\n        memory = 64\n      }\n    }\n  }\n}\n",
+   "nomad": {
+    "solve": {
+     "ignore": 0,
+     "in_place": 2,
+     "destroy": 0,
+     "place": 0,
+     "stop": 0,
+     "canary": 0
+    }
+   }
+  },
+  {
+   "title": "Scaling policy",
+   "after": "\njob \"plan-base\" {\n  datacenters = [\"shop\"]\n  type        = \"service\"\n  priority    = 50\n  meta { owner = \"sim\" }\n  update {\n    max_parallel     = 1\n    min_healthy_time = \"1s\"\n    health_check     = \"task_states\"\n  }\n  group \"solve\" {\n    count = 2\n    scaling {\n      min = 1\n      max = 4\n    }\n    meta { line = \"a\" }\n    restart {\n      attempts = 0\n      mode     = \"fail\"\n    }\n    ephemeral_disk { size = 300 }\n    network {\n      port \"http\" {}\n    }\n    service {\n      name     = \"solver\"\n      provider = \"nomad\"\n      port     = \"http\"\n      tags     = [\"v1\"]\n    }\n    task \"solver\" {\n      driver       = \"raw_exec\"\n      kill_timeout = \"1s\"\n      config {\n        command = \"/bin/sleep\"\n        args    = [\"3600\"]\n      }\n      env { THREADS = \"8\" }\n      meta { solver = \"7\" }\n      template {\n        data        = \"mesh=fine\"\n        destination = \"local/solver.conf\"\n      }\n      logs {\n        max_files     = 3\n        max_file_size = 5\n      }\n      resources {\n        cpu    = 100\n        memory = 64\n      }\n    }\n  }\n}\n",
+   "nomad": {
+    "solve": {
+     "ignore": 0,
+     "in_place": 2,
+     "destroy": 0,
+     "place": 0,
+     "stop": 0,
+     "canary": 0
+    }
+   }
+  },
+  {
+   "title": "Service check added",
+   "after": "\njob \"plan-base\" {\n  datacenters = [\"shop\"]\n  type        = \"service\"\n  priority    = 50\n  meta { owner = \"sim\" }\n  update {\n    max_parallel     = 1\n    min_healthy_time = \"1s\"\n    health_check     = \"task_states\"\n  }\n  group \"solve\" {\n    count = 2\n    meta { line = \"a\" }\n    restart {\n      attempts = 0\n      mode     = \"fail\"\n    }\n    ephemeral_disk { size = 300 }\n    network {\n      port \"http\" {}\n    }\n    service {\n      name     = \"solver\"\n      provider = \"nomad\"\n      port     = \"http\"\n      tags     = [\"v1\"]\n      check {\n        type     = \"tcp\"\n        interval = \"10s\"\n        timeout  = \"2s\"\n      }\n    }\n    task \"solver\" {\n      driver       = \"raw_exec\"\n      kill_timeout = \"1s\"\n      config {\n        command = \"/bin/sleep\"\n        args    = [\"3600\"]\n      }\n      env { THREADS = \"8\" }\n      meta { solver = \"7\" }\n      template {\n        data        = \"mesh=fine\"\n        destination = \"local/solver.conf\"\n      }\n      logs {\n        max_files     = 3\n        max_file_size = 5\n      }\n      resources {\n        cpu    = 100\n        memory = 64\n      }\n    }\n  }\n}\n",
+   "nomad": {
+    "solve": {
+     "ignore": 0,
+     "in_place": 2,
+     "destroy": 0,
+     "place": 0,
+     "stop": 0,
+     "canary": 0
+    }
+   }
+  },
+  {
+   "title": "CPU cores reserved",
+   "after": "\njob \"plan-base\" {\n  datacenters = [\"shop\"]\n  type        = \"service\"\n  priority    = 50\n  meta { owner = \"sim\" }\n  update {\n    max_parallel     = 1\n    min_healthy_time = \"1s\"\n    health_check     = \"task_states\"\n  }\n  group \"solve\" {\n    count = 2\n    meta { line = \"a\" }\n    restart {\n      attempts = 0\n      mode     = \"fail\"\n    }\n    ephemeral_disk { size = 300 }\n    network {\n      port \"http\" {}\n    }\n    service {\n      name     = \"solver\"\n      provider = \"nomad\"\n      port     = \"http\"\n      tags     = [\"v1\"]\n    }\n    task \"solver\" {\n      driver       = \"raw_exec\"\n      kill_timeout = \"1s\"\n      config {\n        command = \"/bin/sleep\"\n        args    = [\"3600\"]\n      }\n      env { THREADS = \"8\" }\n      meta { solver = \"7\" }\n      template {\n        data        = \"mesh=fine\"\n        destination = \"local/solver.conf\"\n      }\n      logs {\n        max_files     = 3\n        max_file_size = 5\n      }\n      resources {\n        cores  = 1\n        memory = 64\n      }\n    }\n  }\n}\n",
+   "nomad": {
+    "solve": {
+     "ignore": 1,
+     "in_place": 0,
+     "destroy": 1,
+     "place": 0,
+     "stop": 0,
+     "canary": 0
+    }
+   }
+  },
+  {
+   "title": "Workload identity",
+   "after": "\njob \"plan-base\" {\n  datacenters = [\"shop\"]\n  type        = \"service\"\n  priority    = 50\n  meta { owner = \"sim\" }\n  update {\n    max_parallel     = 1\n    min_healthy_time = \"1s\"\n    health_check     = \"task_states\"\n  }\n  group \"solve\" {\n    count = 2\n    meta { line = \"a\" }\n    restart {\n      attempts = 0\n      mode     = \"fail\"\n    }\n    ephemeral_disk { size = 300 }\n    network {\n      port \"http\" {}\n    }\n    service {\n      name     = \"solver\"\n      provider = \"nomad\"\n      port     = \"http\"\n      tags     = [\"v1\"]\n    }\n    task \"solver\" {\n      driver       = \"raw_exec\"\n      kill_timeout = \"1s\"\n      identity { env = true }\n      config {\n        command = \"/bin/sleep\"\n        args    = [\"3600\"]\n      }\n      env { THREADS = \"8\" }\n      meta { solver = \"7\" }\n      template {\n        data        = \"mesh=fine\"\n        destination = \"local/solver.conf\"\n      }\n      logs {\n        max_files     = 3\n        max_file_size = 5\n      }\n      resources {\n        cpu    = 100\n        memory = 64\n      }\n    }\n  }\n}\n",
+   "nomad": {
+    "solve": {
+     "ignore": 1,
+     "in_place": 0,
+     "destroy": 1,
+     "place": 0,
+     "stop": 0,
+     "canary": 0
+    }
+   }
+  },
+  {
+   "title": "Second task in the group",
+   "after": "\njob \"plan-base\" {\n  datacenters = [\"shop\"]\n  type        = \"service\"\n  priority    = 50\n  meta { owner = \"sim\" }\n  update {\n    max_parallel     = 1\n    min_healthy_time = \"1s\"\n    health_check     = \"task_states\"\n  }\n  group \"solve\" {\n    count = 2\n    meta { line = \"a\" }\n    restart {\n      attempts = 0\n      mode     = \"fail\"\n    }\n    ephemeral_disk { size = 300 }\n    network {\n      port \"http\" {}\n    }\n    service {\n      name     = \"solver\"\n      provider = \"nomad\"\n      port     = \"http\"\n      tags     = [\"v1\"]\n    }\n    task \"side\" {\n      driver = \"raw_exec\"\n      config { command = \"/bin/true\" }\n    }\n    task \"solver\" {\n      driver       = \"raw_exec\"\n      kill_timeout = \"1s\"\n      config {\n        command = \"/bin/sleep\"\n        args    = [\"3600\"]\n      }\n      env { THREADS = \"8\" }\n      meta { solver = \"7\" }\n      template {\n        data        = \"mesh=fine\"\n        destination = \"local/solver.conf\"\n      }\n      logs {\n        max_files     = 3\n        max_file_size = 5\n      }\n      resources {\n        cpu    = 100\n        memory = 64\n      }\n    }\n  }\n}\n",
+   "nomad": {
+    "solve": {
+     "ignore": 1,
+     "in_place": 0,
+     "destroy": 1,
+     "place": 0,
+     "stop": 0,
+     "canary": 0
+    }
+   }
+  },
+  {
+   "title": "Group renamed",
+   "after": "\njob \"plan-base\" {\n  datacenters = [\"shop\"]\n  type        = \"service\"\n  priority    = 50\n  meta { owner = \"sim\" }\n  update {\n    max_parallel     = 1\n    min_healthy_time = \"1s\"\n    health_check     = \"task_states\"\n  }\n  group \"solve-b\" {\n    count = 2\n    meta { line = \"a\" }\n    restart {\n      attempts = 0\n      mode     = \"fail\"\n    }\n    ephemeral_disk { size = 300 }\n    network {\n      port \"http\" {}\n    }\n    service {\n      name     = \"solver\"\n      provider = \"nomad\"\n      port     = \"http\"\n      tags     = [\"v1\"]\n    }\n    task \"solver\" {\n      driver       = \"raw_exec\"\n      kill_timeout = \"1s\"\n      config {\n        command = \"/bin/sleep\"\n        args    = [\"3600\"]\n      }\n      env { THREADS = \"8\" }\n      meta { solver = \"7\" }\n      template {\n        data        = \"mesh=fine\"\n        destination = \"local/solver.conf\"\n      }\n      logs {\n        max_files     = 3\n        max_file_size = 5\n      }\n      resources {\n        cpu    = 100\n        memory = 64\n      }\n    }\n  }\n}\n",
+   "nomad": {
+    "solve": {
+     "ignore": 0,
+     "in_place": 0,
+     "destroy": 0,
+     "place": 0,
+     "stop": 2,
+     "canary": 0
+    },
+    "solve-b": {
+     "ignore": 0,
+     "in_place": 0,
+     "destroy": 0,
+     "place": 2,
+     "stop": 0,
+     "canary": 0
+    }
+   }
+  },
+  {
+   "title": "Canary with a new environment variable",
+   "after": "\njob \"plan-base\" {\n  datacenters = [\"shop\"]\n  type        = \"service\"\n  priority    = 50\n  meta { owner = \"sim\" }\n  update {\n    canary = 2\n    max_parallel     = 1\n    min_healthy_time = \"1s\"\n    health_check     = \"task_states\"\n  }\n  group \"solve\" {\n    count = 2\n    meta { line = \"a\" }\n    restart {\n      attempts = 0\n      mode     = \"fail\"\n    }\n    ephemeral_disk { size = 300 }\n    network {\n      port \"http\" {}\n    }\n    service {\n      name     = \"solver\"\n      provider = \"nomad\"\n      port     = \"http\"\n      tags     = [\"v1\"]\n    }\n    task \"solver\" {\n      driver       = \"raw_exec\"\n      kill_timeout = \"1s\"\n      config {\n        command = \"/bin/sleep\"\n        args    = [\"3600\"]\n      }\n      env { THREADS = \"16\" }\n      meta { solver = \"7\" }\n      template {\n        data        = \"mesh=fine\"\n        destination = \"local/solver.conf\"\n      }\n      logs {\n        max_files     = 3\n        max_file_size = 5\n      }\n      resources {\n        cpu    = 100\n        memory = 64\n      }\n    }\n  }\n}\n",
+   "nomad": {
+    "solve": {
+     "ignore": 2,
+     "in_place": 0,
+     "destroy": 0,
+     "place": 0,
+     "stop": 0,
+     "canary": 2
+    }
+   }
+  }
+ ],
+ "stops": {
+  "clamped": {
+   "signal": "SIGINT",
+   "seconds": 3.9
+  },
+  "short": {
+   "signal": "SIGINT",
+   "seconds": 0.9
+  },
+  "same-merge": {
+   "signal": "SIGINT",
+   "seconds": 1.0
+  },
+  "in-place-first": {
+   "signal": "SIGINT",
+   "seconds": 0.9
+  },
+  "default-signal": {
+   "signal": "SIGINT",
+   "seconds": 0.9
+  },
+  "named-signal": {
+   "signal": "SIGTERM",
+   "seconds": 1.0
+  },
+  "docker-signal": {
+   "signal": "SIGTERM",
+   "seconds": 1.0
+  },
+  "docker-clamped": {
+   "signal": "SIGTERM",
+   "seconds": 4.0
+  },
+  "rolling-order": {
+   "stopped": [
+    0,
+    1,
+    2,
+    3
+   ]
+  },
+  "count-down": {
+   "stopped": [
+    2,
+    3
+   ]
+  },
+  "canary": {
+   "old_run_alive": true
+  },
+  "no-room": {
+   "old_run_alive": true
+  },
+  "no-room-batch": {
+   "old_run_alive": true
+  },
+  "batch-update-block": {
+   "refused": true
+  },
+  "dispatched-child": {
+   "old_run_alive": true,
+   "job": "dispatch"
+  },
+  "restart-timeout": {
+   "signal": "SIGINT",
+   "seconds": 2.9,
+   "survived_client_restart": true
+  },
+  "restart-clamp": {
+   "signal": "SIGINT",
+   "seconds": 6.9,
+   "survived_client_restart": true
+  },
+  "restart-signal": {
+   "signal": "SIGTERM",
+   "seconds": 0.9,
+   "survived_client_restart": true
+  },
+  "restart-docker": {
+   "signal": "SIGTERM",
+   "seconds": 5.0,
+   "survived_client_restart": true
+  }
+ }
+}
