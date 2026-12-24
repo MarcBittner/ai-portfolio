@@ -75,7 +75,7 @@ The server, load generator, lookup API and stand-in database are one process.
 | App | Go 1.24, one binary for the page and the command line |
 | Page | Plain JavaScript with its own SVG charts |
 | Redis | `redis-server` 7.4.6 and go-redis v9 |
-| Monitoring | Prometheus 3.5, redis_exporter 1.74, Grafana 11.6, OpenTelemetry Go SDK |
+| Monitoring | Prometheus, redis_exporter 1.74, Grafana 11.6, OpenTelemetry Go SDK |
 | Infrastructure | Terraform module and Kubernetes manifests in [`infra/`](infra/) |
 
 ## Run it
@@ -87,7 +87,7 @@ docker build -t cache-readiness .
 docker run -p 8080:8080 cache-readiness
 ```
 
-Open `http://localhost:8080`. Set `PORT` to listen on another port.
+Open http://localhost:8080. Set `PORT` to listen on another port.
 
 ## Technical details
 
