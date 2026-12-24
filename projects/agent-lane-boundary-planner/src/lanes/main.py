@@ -1,9 +1,9 @@
 import os
 from pathlib import Path
 
-from fastapi import FastAPI
+from fastapi import FastAPI, Request
 from fastapi.exceptions import RequestValidationError
-from fastapi.responses import JSONResponse
+from fastapi.responses import HTMLResponse, JSONResponse, Response
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
@@ -20,6 +20,15 @@ class Diff(BaseModel):
 @app.exception_handler(RequestValidationError)
 async def plain_error(_, e: RequestValidationError) -> JSONResponse:
     return JSONResponse({"detail": "Paste a diff of at most 60,000 characters."}, 422)
+
+
+@app.exception_handler(404)
+async def not_found(request: Request, _) -> Response:
+    if "text/html" not in request.headers.get("accept", ""):
+        return JSONResponse({"detail": "There is nothing at this address."}, 404)
+    return HTMLResponse('<!doctype html><meta name="viewport" content="width=device-width"><title>Page not found</title>'
+                        '<body style="font:18px/1.5 system-ui;padding:24px"><h1>There is no page here</h1>'
+                        '<p><a href="/">Open the boundary planner</a></p>', 404)
 
 
 @app.get("/health")

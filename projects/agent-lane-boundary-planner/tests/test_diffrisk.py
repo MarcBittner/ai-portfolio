@@ -43,6 +43,14 @@ def diff(path, *lines):
     (diff("a.sql", "+ALTER TABLE t DROP COLUMN note;"), "Data deleted"),
     (diff(".github/workflows/ci.yml", "+    continue-on-error: true"), "Pipeline changed"),
     (diff("package.json", '+    "left-pad": "^1.0.0",'), "New dependency"),
+    # A check that is commented out is gone.
+    (diff("a.test.ts", "-  expect(a).toBe(1);", "+  // expect(a).toBe(1);"), "Test check removed"),
+    (diff("test_a.py", "-    assert a == 1", "+    # assert a == 1"), "Test check removed"),
+    (diff("a.ts", "-  if (!can(user, 'edit')) return;", "+  // if (!can(user, 'edit')) return;"), "Permission check removed"),
+    # A diff without git's own header still has two files.
+    ("--- a/x.ts\n+++ b/x.ts\n@@ -1 +1 @@\n-a\n+b\n--- a/x.test.ts\n+++ b/x.test.ts\n@@ -1 +0,0 @@\n-expect(a).toBe(1);\n",
+     "Test check removed"),
+    ('diff --git "a/\\303.test.ts" "b/\\303.test.ts"\n@@ -1 +0,0 @@\n-expect(a).toBe(1);\n', "Test check removed"),
 ])
 def test_rule(text, kind):
     assert [r["kind"] for r in rules(text)] == [kind]
@@ -80,8 +88,9 @@ def test_unreadable_model(text):
     assert r["read_by"] is None and r["note"] and len(r["risks"]) == 1
 
 
-def test_dead_model(monkeypatch):
-    monkeypatch.setenv("LLM_GATEWAY_URL", "http://127.0.0.1:9")
+@pytest.mark.parametrize("address", ["http://127.0.0.1:9", "not an address", "http://[::"])
+def test_dead_model(monkeypatch, address):
+    monkeypatch.setenv("LLM_GATEWAY_URL", address)
     r = TestClient(app).post("/api/diff-risk", json={"diff": DIFF})
     assert r.status_code == 200 and "did not answer" in r.json()["note"]
 
@@ -91,3 +100,8 @@ def test_api():
     assert c.get("/health").json() == {"status": "ok"}
     r = c.post("/api/diff-risk", json={"diff": "x" * 60_001})
     assert r.status_code == 422 and "60,000" in r.json()["detail"]
+
+
+def test_a_wrong_address_leads_back():
+    r = TestClient(app).get("/nothing-here", headers={"accept": "text/html"})
+    assert r.status_code == 404 and 'href="/"' in r.text

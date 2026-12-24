@@ -14,6 +14,7 @@ SYSTEM = ("You review a diff written by a coding agent. Name changes in behaviou
 TEST = re.compile(r"\.(test|spec)\.|(^|/)(__tests__|tests?)/|(^|/)test_|_test\.")
 CHECK = re.compile(r"\b(expect|assert\w*)\b\s*[(. ]")
 GUARD = re.compile(r"\b(can|authorize\w*|require(Auth|Role|User|Permission)\w*|hasPermission|isAdmin|assertOwner)\s*\(")
+COMMENT = re.compile(r"\s*(//|#|/?\*)")
 ADDED = [
     ("Test switched off", TEST, re.compile(r"\.(skip|only|todo)\s*\(|\b(xit|xtest|xdescribe|fit)\s*\(|pytest\.mark\.skip"),
      "A test no longer runs, or it keeps others from running."),
@@ -30,8 +31,9 @@ DEPENDENCY = re.compile(r'^\s*"([@\w./-]+)":\s*"(?:[\^~]?\d|workspace:|npm:|git|
 
 def files(diff: str) -> Iterator[tuple[str, list[str], list[str]]]:
     """Path, removed lines and added lines of each file."""
-    for part in re.split(r"^(?=diff --git )", diff, flags=re.M):
-        head = re.match(r"diff --git a/.+? b/(.+)", part) or re.search(r"^\+\+\+ (?:b/)?(\S+)", part, re.M)
+    start = r"^(?=diff --git )" if re.search(r"^diff --git ", diff, re.M) else r"^(?=--- .*\n\+\+\+ )"
+    for part in re.split(start, diff, flags=re.M):
+        head = re.match(r'diff --git "?a/.+? "?b/([^"\n]+)', part) or re.search(r"^\+\+\+ (?:b/)?(\S+)", part, re.M)
         if not head:
             continue
         body = part.split("\n@@", 1)[1].split("\n")[1:] if "\n@@" in part else []
@@ -41,17 +43,21 @@ def files(diff: str) -> Iterator[tuple[str, list[str], list[str]]]:
 def rules(diff: str) -> list[dict]:
     out = []
 
+    def having(what: re.Pattern, lines: list[str]) -> list[str]:
+        """Lines that do something: a check that is commented out counts as gone."""
+        return [x for x in lines if what.search(x) and not COMMENT.match(x)]
+
     def risk(kind: str, path: str, line: str, why: str) -> None:
         out.append({"kind": kind, "path": path, "line": line.strip()[:200], "why": why})
 
     for path, removed, added in files(diff):
         if TEST.search(path):
-            gone, new = [x for x in removed if CHECK.search(x)], [x for x in added if CHECK.search(x)]
+            gone, new = having(CHECK, removed), having(CHECK, added)
             if len(gone) > len(new):
                 kept = {x.strip() for x in new}
                 risk("Test check removed", path, next((x for x in gone if x.strip() not in kept), gone[0]),
                      f"Checks in this diff: {len(gone)} removed, {len(new)} added.")
-        gone, new = [x for x in removed if GUARD.search(x)], [x for x in added if GUARD.search(x)]
+        gone, new = having(GUARD, removed), having(GUARD, added)
         if len(gone) > len(new):
             risk("Permission check removed", path, gone[0], "Someone may now do what they could not do before.")
         for kind, where, what, why in ADDED:
@@ -92,8 +98,8 @@ def inspect(diff: str, chat=None) -> dict:
         found = json.loads(m[0])["risks"] if m else None
         if not isinstance(found, list) or not all(isinstance(x, dict) for x in found):
             raise ValueError
-    except (httpx.HTTPError, RuntimeError, OSError):
-        return out | {"note": "The model did not answer in time. Fixed rules read this diff."}
+    except (httpx.HTTPError, httpx.InvalidURL, RuntimeError, OSError):
+        return out | {"note": "The model did not answer. Fixed rules read this diff."}
     except (ValueError, KeyError, TypeError, IndexError, AttributeError):
         return out | {"note": "The model's reply could not be read. Fixed rules read this diff."}
     for x in found:

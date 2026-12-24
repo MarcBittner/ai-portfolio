@@ -3,6 +3,8 @@ import type { Change, Fix, Package, Policy, Reason, Repo, SourceFile, Verdict } 
 type Edge = { to: string; names: string[] | null };
 export type Graph = {
   files: Map<string, SourceFile>; packages: Map<string, Package>; home: Map<string, string>; owner: (path: string, pkg: string) => string;
+  /** What each file offers on behalf of others, by name. */
+  offers: Map<string, Record<string, string>>;
   out: Map<string, Edge[]>; into: Map<string, Set<string>>; open: Set<string>; dirs: [string, string][];
 };
 
@@ -74,7 +76,7 @@ export function build(repo: Repo, fixes: Fix[]): Graph {
   }
   const into = new Map<string, Set<string>>();
   for (const [from, edges] of out) for (const e of edges) (into.get(e.to) ?? into.set(e.to, new Set()).get(e.to)!).add(from);
-  return { files, packages, home, out, into, open, dirs, owner: (path, pkg) => moved.get(path) ?? repo.owners[path] ?? packages.get(pkg)!.owner };
+  return { files, packages, home, out, into, open, dirs, offers: names, owner: (path, pkg) => moved.get(path) ?? repo.owners[path] ?? packages.get(pkg)!.owner };
 }
 
 export function walk(start: string[], next: (f: string) => Iterable<string>): Set<string> {
@@ -82,6 +84,8 @@ export function walk(start: string[], next: (f: string) => Iterable<string>): Se
   for (let f = queue.pop(); f !== undefined; f = queue.pop()) for (const n of next(f)) if (!seen.has(n)) { seen.add(n); queue.push(n); }
   return seen;
 }
+
+export const isTest = (path: string) => /\.(test|spec)\.|(^|\/)(__tests__|tests?)\//.test(path);
 
 const patterns = new Map<string, RegExp>();
 export function matches(pattern: string, path: string): boolean {
@@ -98,7 +102,8 @@ export function judge(g: Graph, change: Change, policy: Policy): Verdict {
   const touched = [...new Set(homes.flatMap(([, p]) => (p ? [p] : [])))].sort();
   const outside = homes.filter(([, p]) => !p).map(([f]) => f);
   // A new, deleted or non-code file could matter to anyone who uses the package, so it counts as its entry.
-  const roots = [...new Set(homes.flatMap(([f, p]) => (g.files.has(f) ? [f] : p && g.packages.get(p)!.entry ? [g.packages.get(p)!.entry!] : [])))];
+  // A test file that is not in the snapshot is used by nobody. Its owner and its path still count below.
+  const roots = [...new Set(homes.flatMap(([f, p]) => (g.files.has(f) ? [f] : p && !isTest(f) && g.packages.get(p)!.entry ? [g.packages.get(p)!.entry!] : [])))];
 
   const context = new Set(roots);
   for (const f of roots) for (const e of g.out.get(f) ?? []) {

@@ -1,11 +1,10 @@
-import { build, judge, round, type Graph } from "./graph";
+import { build, isTest, judge, round, type Graph } from "./graph";
 import type { Change, Fix, Policy, Repo, Verdict } from "./types";
 
 export type Result = { net: number; freed: string[]; lost: string[]; free: number };
 export type Plan = Result & { fixes: Fix[]; days: number };
 
 const half = (n: number) => Math.max(0.5, Math.round(n * 2) / 2);
-const isTest = (path: string) => /\.(test|spec)\.|(^|\/)(__tests__|tests?)\//.test(path);
 
 /** Refactors the graph itself suggests. Days are a starting guess from the number of imports to rewrite. */
 export function candidates(repo: Repo): Fix[] {
@@ -59,7 +58,25 @@ export function freed(repo: Repo, changes: Change[], fixes: Fix[], policy: Polic
 }
 
 /** How many fixes are combined. Each one more doubles the work, so a larger repository gets fewer. */
-export const depth = (repo: Repo) => (repo.files.length <= 200 ? 11 : repo.files.length <= 1000 ? 9 : repo.files.length <= 3000 ? 7 : 5);
+export const depth = (repo: Repo) => (repo.files.length <= 200 ? 11 : repo.files.length <= 600 ? 8 : repo.files.length <= 1500 ? 7 : 6);
+
+/** The refactors worth trying one by one. Up to 200 files that is all of them. Each try replays every change, so a larger
+    repository gets those whose packages the most blocked changes touch. */
+export function shortlist(repo: Repo, changes: Change[], fixes: Fix[], policy: Policy): Fix[] {
+  const most = repo.files.length <= 200 ? Infinity : Math.max(20, Math.round(60_000 / repo.files.length));
+  if (fixes.length <= most) return fixes;
+  const g = build(repo, []), blocked = changes.map((c) => judge(g, c, policy)).filter((v) => v.reasons.length);
+  const touches = (f: Fix, v: Verdict) =>
+    f.kind === "move" ? v.change.files.includes(f.file) : v.touched.includes(f.kind === "close" ? f.consumer : f.provider);
+  return fixes.map((f) => [f, blocked.filter((v) => touches(f, v)).length] as const).sort((a, b) => b[1] - a[1] || b[0].imports - a[0].imports).slice(0, most).map(([f]) => f);
+}
+
+/** What each refactor adds on its own and within a selection. */
+export function effects(repo: Repo, changes: Change[], fixes: Fix[], policy: Policy, chosen: string[]): { alone: number; here: number }[] {
+  const before = lanes(build(repo, []), changes, policy), net = (set: Fix[]) => freed(repo, changes, set, policy, before).net;
+  const set = fixes.filter((f) => chosen.includes(f.id)), now = net(set);
+  return fixes.map((f) => ({ alone: net([f]), here: set.includes(f) ? now - net(set.filter((x) => x !== f)) : net([...set, f]) - now }));
+}
 
 /** The fixes that ease at least one blocked change, most first. A fix counts if it helps on its own, or still helps when all
     others are done: some only matter once another one has opened the way. */

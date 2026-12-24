@@ -12,6 +12,19 @@ export function fileMoves(repo: Repo, fixes: Fix[]): { from: string; to: string 
   });
 }
 
+/** What the entries must offer or stop offering, so that the rewritten imports resolve. */
+export function entryEdits(repo: Repo, fixes: Fix[]): string[] {
+  const a = build(repo, []), b = build(repo, fixes);
+  return [...b.packages.values()].flatMap(({ name, entry }) => {
+    if (!entry) return [];
+    const before = a.offers.get(entry)!, byFile = new Map<string, string[]>();
+    for (const [n, file] of Object.entries(b.offers.get(entry)!)) if (!(n in before) || b.home.get(file) !== a.home.get(file)) byFile.set(file, [...(byFile.get(file) ?? []), n]);
+    return [...byFile].map(([file, ns]) => b.home.get(file) === name
+      ? `${entry}: also export { ${ns.join(", ")} } from ${file}`
+      : `${entry}: stop exporting { ${ns.join(", ")} }, it moves to ${b.home.get(file)}`);
+  });
+}
+
 /** Every import statement that differs between today's graph and the one after the fixes. */
 export function rewrites(repo: Repo, fixes: Fix[]): Rewrite[] {
   const a = build(repo, []), b = build(repo, fixes), out: Rewrite[] = [];
@@ -47,7 +60,7 @@ export function agentsFile(repo: Repo, fixes: Fix[], name: string, policy: Polic
   const size = (f: string) => `${f} (${g.files.get(f)?.lines ?? 0} lines)`;
   const contracts = [...direct].filter((f) => g.open.has(f)).sort();
   const deep = [...walk([...direct].filter((f) => !g.open.has(f)), (f) => (g.out.get(f) ?? []).map((e) => e.to).filter((x) => g.home.get(x) === g.home.get(f)))].sort();
-  const v = p.entry ? judge(g, { id: "", title: "", files: [p.entry] }, policy) : null;
+  const v = own.length ? judge(g, { id: "", title: "", files: own }, policy) : null;
   const list = (xs: string[]) => (xs.length ? xs.map((x) => `- ${x}`).join("\n") : "- nothing");
   const foreign = fileMoves(repo, fixes).filter((m) => own.includes(m.from));
   return `# ${name}
@@ -72,7 +85,7 @@ ${p.tested ? "" : "- This package has no tests. Add one for what you change, and
 }
 
 export function pathsIn(text: string): string[] {
-  const diff = [...text.matchAll(/^diff --git a\/(.+?) b\/(.+)$/gm)].flatMap((m) => [m[1], m[2]]);
+  const diff = [...text.matchAll(/^diff --git "?a\/(.+?)"? "?b\/([^"\n]+)"?$/gm)].flatMap((m) => [m[1], m[2]]);
   const plus = diff.length ? diff : [...text.matchAll(/^(?:---|\+\+\+) (?:[ab]\/)?(\S+)/gm)].map((m) => m[1]).filter((p) => p !== "/dev/null");
   return [...new Set(plus.length ? plus : text.split("\n").map((l) => l.trim()).filter(Boolean))];
 }

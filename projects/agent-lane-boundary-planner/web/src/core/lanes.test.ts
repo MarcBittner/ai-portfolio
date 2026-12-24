@@ -1,6 +1,6 @@
 import { expect, test } from "vitest";
 import { build, judge } from "./graph";
-import { bestPlan, candidates, freed, usualPlan } from "./plan";
+import { bestPlan, candidates, freed, shortlist, usualPlan } from "./plan";
 import { DEFAULT_POLICY, sample } from "./sample";
 import type { Change, Fix, Import, Package, Policy, Repo, SourceFile } from "./types";
 
@@ -136,6 +136,9 @@ test("the sample: the usual order spends more days and frees fewer changes", () 
   expect([s.changes.length, people(0), people(2), people(5)]).toEqual([48, 28, 15, 11]); // the figures the README gives
   const best = bestPlan(s.repo, s.changes, fixes, DEFAULT_POLICY, 5), usual = usualPlan(s.repo, s.changes, fixes, DEFAULT_POLICY, 5);
   expect([best.net, best.days, best.fixes.length, usual.net]).toEqual([17, 3.5, 4, 3]);
+  // Splitting the entry of forms on top of the best plan sends one change back to a person.
+  const worse = freed(s.repo, s.changes, [...best.fixes, fixes.find((f) => f.id === "split forms")!], DEFAULT_POLICY);
+  expect(s.changes.length - worse.free).toBe(12);
   // 440 to 443 touch migrations or auth, so no refactor may free them.
   for (const id of ["#440", "#441", "#442", "#443"]) expect(best.freed).not.toContain(id);
 });
@@ -143,4 +146,22 @@ test("the sample: the usual order spends more days and frees fewer changes", () 
 test("fixes are found in the graph", () => {
   const found = candidates(repo);
   expect(found.map((f) => f.id).sort()).toEqual(["close docs > forms", "move shared/a.ts > forms", "move shared/b.ts > docs", "split shared", "tests billing"]);
+});
+
+test("a test file the snapshot does not list widens no reach, but keeps its owner and its protection", () => {
+  // y alone reaches docs only. A new test beside it must not count as a change to docs' entry.
+  expect(run(c("docs/y.ts", "docs/y.test.ts"))).toMatchObject({ lines: 960, minutes: 8, reasons: [] });
+  expect(kinds(run(c("docs/y.ts", "forms/new.test.ts")))).toEqual(["owners"]);
+  expect(kinds(run(c("docs/y.ts", "docs/migrations/a.test.ts")))).toEqual(["protected"]);
+  expect(kinds(run(c("docs/y.ts", "e2e/a.test.ts")))).toEqual(["outside"]);
+});
+
+test("a large repository gets a short list: the refactors that touch the most blocked changes", () => {
+  const all = candidates(repo), many = [c("shared/a.ts"), c("docs/y.ts", "shared/b.ts"), c("billing/index.ts")];
+  expect(shortlist(repo, many, all, policy)).toEqual(all); // small enough to look at each one
+  const padded = { ...repo, files: [...repo.files, ...Array.from({ length: 3000 }, (_, i) => file(`forms/pad${i}.ts`, 1))] };
+  const far = Array.from({ length: 40 }, (_, i): Fix => ({ kind: "tests", id: `far${i}`, provider: "nowhere", imports: 0, days: 1 }));
+  const list = shortlist(padded, many, [...far, ...all], policy).map((f) => f.id);
+  expect(list).toHaveLength(20);
+  for (const id of ["split shared", "tests billing", "move shared/b.ts > docs"]) expect(list).toContain(id);
 });

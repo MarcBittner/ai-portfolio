@@ -3,7 +3,7 @@ import { parseLog, readRepo, wanted } from "./core/read";
 import type { Change, Repo } from "./core/types";
 
 const COMMAND = "git log --no-merges -n 200 --name-only --format='commit %h %s'";
-const MOST = 6000;
+const MOST = 3000;
 
 export function OwnRepo({ onLoad }: { onLoad: (repo: Repo, changes: Change[], name: string) => void }) {
   const [log, setLog] = useState("");
@@ -26,7 +26,7 @@ export function OwnRepo({ onLoad }: { onLoad: (repo: Repo, changes: Change[], na
   };
   return (
     <section className="wide" aria-labelledby="h-own">
-      <h2 id="h-own">7. Use your own repository</h2>
+      <h2 id="h-own">Use your own repository</h2>
       <p>For TypeScript and JavaScript monorepos. The folder is read in this browser and is not uploaded. It needs a desktop browser.</p>
       <div className="fields">
         <div>
@@ -42,7 +42,7 @@ export function OwnRepo({ onLoad }: { onLoad: (repo: Repo, changes: Change[], na
       </div>
       <button disabled={busy} onClick={() => void load()}>{busy ? "Reading…" : "Replay my changes"}</button>
       {error && <p className="error" role="alert">{error}</p>}
-      <p className="small">Test minutes are not in a repository. They are guessed as 1 minute per package plus half a minute for each test file. A package counts as tested when it has a test file.</p>
+      <p className="small">Test minutes are not in a repository. They are guessed as 1 minute per package plus half a minute for each test file. A package counts as tested when it has a test file. Without a CODEOWNERS file each package counts as its own owner. A changed file that is no longer there, or is not code, counts as a change to the entry of its package.</p>
     </section>
   );
 }
