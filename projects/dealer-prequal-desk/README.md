@@ -17,7 +17,7 @@ documents, and pays the dealer once, even when a button is pressed twice.
 
 The dealers, buyers, brands and lending rules are invented. No credit is pulled.
 
-![A deal with offers from three lending programs](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/dealer-prequal-desk/docs/main.webp)
+![A deal with the answers of three lending programs](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/dealer-prequal-desk/docs/main.webp)
 
 ## Try it
 

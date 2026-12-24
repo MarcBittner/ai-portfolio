@@ -38,7 +38,7 @@ The clinic network and its accounts are invented.
 
 - **A rule that would refuse an account is not enforced.** The gate compares it with how each account usually signs in, and one refused person or job is enough to block it. It knows one usual sign-in per account, so an unusual one on a new device is not foreseen.
 - **An unknown device counts as not compliant.** A gap in the records blocks the device rule instead of passing it. The other two rules do not look at devices.
-- **Enforcement follows a report-only run of the same rule.** Changing the ring or an exclusion makes it a new rule that must run again. A second name must approve, but the names are chosen on screen and the server does not verify them.
+- **Enforcement follows a report-only run of the same rule.** Changing the ring or an exclusion makes it a new rule that must run again. A second name must approve. On the page the first name is fixed as eng01 and the approver is picked from a list, and the server verifies neither.
 - **A leaver is locked out before the group cleanup.** Sign-in is disabled and sessions are ended first, so the failed call in the demo leaves only group names behind. That failure is planted at the third call. If the first call failed, the account would still be open.
 
 ![A leaver whose sign-in is disabled while one call waits to be repeated](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/conditional-access-change-gate/docs/after.webp)
@@ -54,7 +54,7 @@ flowchart LR
   S --> W
   S --> L[Hash-chained log in memory]
   W --> G[Gate verdict]
-  A --> R[Terraform and Graph request as text]
+  S --> R[Terraform and Graph request as text]
 ```
 
 ## Stack
@@ -82,7 +82,7 @@ uvicorn access_gate.app:app --port 8080   # http://localhost:8080
 
 ## Technical details
 
-- **Rules as code:** `src/access_gate/policy.py` writes each rule as Terraform and as a Microsoft Graph request. `terraform/policies.tf` holds the three rules in report-only state, and a test fails if it differs from that output.
+- **Rules as code:** `src/access_gate/policy.py` writes each rule as Terraform and as a Microsoft Graph request. `terraform/policies.tf` holds the three rules in report-only state, and a test fails if the text of one of them is missing or changed. Text added around the rules is not noticed.
 - **Roles:** each role has its own longest time, from 2 to 8 hours. A request needs a listed engineer, a different listed approver and a reason of at least 10 characters.
 - **Log:** each entry carries the hash of the one before it, so an edited entry is reported. Rewriting the full chain is not detected.
 - **Privacy:** the Graph calls are shown and not sent. Visitors share one state, which resets on restart.

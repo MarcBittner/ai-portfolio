@@ -22,7 +22,7 @@ The radars, requirements and flights are invented.
 2. Read the table under **3. Flight test of Radar A: does it do what the paper says?**. The open field is verified. The treeline and crossing flights failed, and **Findings for engineering** names who should act.
 3. Set **Warning time (s)** to 180 and press **Update requirements**. No candidate meets all five now.
 4. Set **Warning time (s)** back to 60 and press **Update requirements**. In **Flight log**, change `open,3000,60,57` to `open,3000,5,5` and press **Analyse flights**. Five hits out of five is not enough data to pass.
-5. Press **Restore sample log**, then open **Model export (SysML v2 style text)** to see the requirements and the flights that test them.
+5. Press **Restore sample log**, then open **Model export (SysML v2 style text)** to see the requirements and the flights that test the first one.
 
 ## What it does
 
@@ -36,7 +36,7 @@ The radars, requirements and flights are invented.
 
 ## Why it is built this way
 
-- **The required range follows from the operator's needs.** It is drone speed times warning time, plus the keep-out distance. One changed input moves the comparison and the flight verdicts together. It assumes a drone that flies straight in at constant speed.
+- **The required range follows from the operator's needs.** It is drone speed times warning time, plus the keep-out distance. Drone speed, warning time and keep-out distance set the range that both the comparison and the flight verdicts are judged against. The other four inputs do not change the verdicts. It assumes a drone that flies straight in at constant speed.
 - **A few lucky passes do not close a requirement.** A result is verified only when the low end of its 90% interval reaches 80% detection. This is judged on one log row, so weak results further out do not change it.
 - **A pass is not guessed from shorter flights.** With 100 hits out of 100 at 1000 m and nothing flown at the required range, the result is "Not enough data". A fail can be called from closer in, because more distance does not help a radar.
 - **Flights measure the real signal loss.** The desk finds the extra loss that best explains the hits and misses, which came to 15 dB behind the treeline against 6 dB planned. The fit is only as good as the radar formula, and it is skipped when the drone is too slow to be seen.

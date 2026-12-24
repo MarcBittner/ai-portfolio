@@ -8,6 +8,7 @@ Run on a local copy with PostgreSQL 16: 13 Python tests and 3 Vitest tests passe
 - "A decline can come with a way to yes." | src/desk/credit.py:49 | Score 640: Flex Recreation answers "It would approve with $3,400 down", the two programs with a score problem give no amount. The test shows that $100 less is refused
 - "All three programs decline and give a reason, and one names the down payment that would get a yes." | src/desk/credit.py:30 | Seen on the page with score 640
 - "Set **Credit score** to 640 and press **Get offers**." | web/src/App.tsx:10 | An input to type. Declined, as described
+- "A deal with the answers of three lending programs" | src/desk/credit.py:75 | Ran the rules on the seeded deals: Casey Holloway gets three offers. The deal in Try it gets two offers and one refusal. The words fit both, so either can be the picture
 
 ## Not run
 

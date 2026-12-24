@@ -34,7 +34,7 @@ All teams, people, prices and usage are invented.
 | Ask for budget | A request from the risk team lead, with an amount and a reason |
 | Approve | The same request seen by Finance, Procurement and a read-only agent |
 | Audit log | The last eight entries and a check of the chain |
-| MCP traffic | The raw request and response behind the last click |
+| MCP traffic | The last MCP call the page made, with its response. After an approval this is the budget refresh |
 
 ## Why it is built this way
 
@@ -42,7 +42,7 @@ All teams, people, prices and usage are invented.
 - **Above $2,500, one approval leaves the budget unchanged.** Finance and Procurement must both approve before the amount is added. The limit applies to each request alone, so several smaller requests need Finance only.
 - **A read-only agent does not get the approval tool.** The tool is left out of its `tools/list`, and a direct call is denied by scope. This stops being true if the agent is given another token.
 - **Changing a logged entry breaks the chain.** Each entry carries a SHA-256 hash of its content and of the entry before it. Removing the newest entry, or rebuilding the whole chain, is not detected.
-- **A reason with an email address or a card number is refused.** Card numbers are confirmed with the Luhn check, so an ordinary order number passes. Names are not caught, nor is a card number written with dots.
+- **A plain email address or card number in the reason is refused.** A card number means 13 to 19 digits that pass the Luhn check, in one run or split by single spaces or dashes. Names, an email address with a space in it, and a card number with dots, double spaces or more digits beside it can get through.
 
 ![A budget request that needs two approvals, and the audit log](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/agent-token-spend-chargeback-mcp/docs/after.webp)
 
@@ -88,6 +88,6 @@ To use it from an agent, send `POST /mcp` with a bearer token from the table in 
 - **Forecast:** the average of the last 7 days, carried to month end with a trend capped at 5% a day. The low and high values come from the spread of those 7 days.
 - **Data:** 75 days of usage for four teams and three model price levels, from a fixed seed. "Today" is fixed at 17 December 2026.
 - **Privacy:** the demo tokens are public, and visitors share one state. `/api/reset` clears it, and so does a restart.
-- **Logging limit:** permission and filter refusals are logged. A request with an unknown team or an amount out of range is refused without an entry.
+- **Logging limit:** tool calls refused by a permission check or the filter are logged. A refused `tools/list` is not, nor is a call with an unknown tool, team or request, an amount out of range, or an already approved request.
 - **Tests:** the approval rules, the filter, the chain, the shared-pool split and the MCP calls.
 - **Not included:** sign-in, a real billing feed, and saved data.

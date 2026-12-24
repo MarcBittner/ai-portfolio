@@ -6,7 +6,9 @@ Run on a local copy with the printed commands (17 tests passed) and a Chromium w
 - "A release that passed test can still be rolled back in production." | src/releasegate/engine.py:22 | 4.8.0 passed test, then "Rolled back in minute 4: Failed requests reached 2.47%, limit 2%". With Quiet morning it stayed in production
 - "The board and the Terraform file share one list of services and limits." | src/releasegate/emit.py:3 | Changed one limit in the list: the test on the committed file failed. Restored it: the generator output equals the file, 36 monitors
 - "A generator writes the 36 monitors, and a test fails when the committed file is out of date." | tests/test_api_and_files.py:25 | `grep -c '^resource' terraform/monitors.tf` gives 36: four services, three stages, three monitors
-- "Production asks for more than a passed test." | src/releasegate/engine.py:89 | Empty approver: refused. call-routing at 47 days: refused. The approver "x" was accepted, so the README names that limit
+- "Production asks for more than a passed test." | src/releasegate/engine.py:89 | Refused for an empty name and for a name of three spaces. The approver "x" was accepted, so the README names that limit
+- "It needs an approver's name. Where a restore test is on record, that test must also be no more than 30 days old." | src/releasegate/engine.py:92 | call-routing with a name: refused at 47 and at 31 days, accepted at 30 and at 0
+- "Only call-routing has one here, so the other three services skip that check." | src/releasegate/engine.py:42 | Read the start values: 47 for call-routing, empty for the other three. account-web went to production with a name alone
 
 ## Not run
 

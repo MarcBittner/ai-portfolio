@@ -8,6 +8,7 @@ Run on a local copy with the printed commands (7 tests passed) and a Chromium wa
 - "A challenger has to beat the serving model." | src/claimdrift/store.py:142 | Page: 0.81 against 0.599 on 2,000 held-out claims. With the challenger's score forced down, approval was refused
 - "Better is not the same as good: after the October fix, recall is still below the release limit, and the page says so." | src/claimdrift/store.py:96 | Page after approval: recall 0.603 against 0.735, "Still below the release limit after the fix"
 - "September is selected and reads **Broken data feed**: `prior_auth` is empty on 79% of claims." | src/claimdrift/store.py:80 | Page: "prior_auth is empty on 79% of claims"
+- "Accepted months, repairs, rollbacks, trainings and approvals, with name and time. Of the refusals, only the wrong fix and a trainer approving their own model" | src/claimdrift/store.py:112 | One new entry each: accept, repair, rollback, train, approve, the wrong fix on September, and approval as " A " after "a" trained. No entry: a name of two spaces, an empty name at approval, a closed month, no challenger, a challenger that is not better
 
 ## Not run
 

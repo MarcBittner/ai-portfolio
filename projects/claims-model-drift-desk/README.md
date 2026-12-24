@@ -33,7 +33,7 @@ All claims are invented.
 | Months | Five months with model version, two scores, input shift, finding and status |
 | Finding for one month | The evidence in words, and each input field against its training values |
 | Challenger | The new model beside the serving one, on claims that neither trained on |
-| Audit log | Each action and most refusals, with name and time |
+| Audit log | Accepted months, repairs, rollbacks, trainings and approvals, with name and time. Of the refusals, only the wrong fix and a trainer approving their own model |
 | Evidence pack | A Markdown file that keeps the finding as it was before the fix |
 
 ## How the AI is kept honest

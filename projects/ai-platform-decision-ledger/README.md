@@ -8,7 +8,7 @@
 
 Some choices shape an AI platform for years: how products reach a model, how documents reach a
 search index, where models run. This tool scores the options on speed now and on long-term fit,
-recommends one with a reason, and writes the decision down so others can check it later.
+recommends one with a reason, and writes it up as text to copy.
 
 **Live demo: [ai-platform-decision-ledger-demo.tanglement.ai](https://ai-platform-decision-ledger-demo.tanglement.ai)**
 
@@ -32,14 +32,14 @@ The decisions, options and scores are invented.
 | Weigh the horizon | A weight from 0 to 1, and five scores plus reversibility that you can edit |
 | Capacity and reliability | Load, replica speed, replica availability, target and growth |
 | Recommendation | The pick, the reason, the blended scores and the weakest areas to watch |
-| Decision record | The same result as text to copy |
+| Decision record | The scores, the pick, the reason and the replica counts as text to copy |
 
 ## Why it is built this way
 
 - **A fast option that is hard to undo has to win on the blended score.** Speed and long-term fit are scored apart, then mixed by your weight. At a low weight the hard-to-undo option can win. The reason line then still calls it hard to undo, so read the scores too.
 - **A fast option that is easy to undo goes first.** It needs a reversibility of at least 4 out of 5 and a long-term gap of no more than 2 points. The weight has no effect on this rule, and the scores are opinions that someone typed in.
 - **Spare replicas are added until the target is met.** The tool computes the chance that enough replicas are up. It assumes they fail independently, which a shared outage breaks, and it stops at 40 spares.
-- **The record repeats the numbers on the screen.** Both come from one result, so they agree for that press of the button. The record leaves out the weight and the five raw scores.
+- **The record repeats the scores, the replica counts and the error budget from the screen.** Both come from one result, so they agree for that press of the button. It leaves out the weight, the five raw scores, the load, the target, the growth table and whether the target is met. When 40 spares are not enough, the screen says "target NOT met" while the record still says "to hold the SLO".
 
 ![Replica sizing and the written decision record](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/ai-platform-decision-ledger/docs/after.webp)
 

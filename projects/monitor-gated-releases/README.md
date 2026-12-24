@@ -39,7 +39,7 @@ The four services are invented, and the measurements are simulated.
 - **Missing data fails a stage.** A dead monitoring agent looks like a quiet, healthy service, so both the board and `scripts/gate.py` treat silence as a failure. The script judges the monitors it finds: if one was deleted and the rest are fine, it passes.
 - **A release that passed test can still be rolled back in production.** The faulty build has a connection pool that is too small, which shows only under heavy traffic. This depends on the hour: choose **Quiet morning** after a reset and the bad release gets through.
 - **The board and the Terraform file share one list of services and limits.** A generator writes the 36 monitors, and a test fails when the committed file is out of date. It guards the file, not a live account where someone edits a monitor by hand.
-- **Production asks for more than a passed test.** It needs an approver's name and a database restore test from the last 30 days. The name is free text on the board, so it is a record and not a proof of identity.
+- **Production asks for more than a passed test.** It needs an approver's name. Where a restore test is on record, that test must also be no more than 30 days old. Only call-routing has one here, so the other three services skip that check. The name is free text on the board, so it is a record and not a proof of identity.
 
 ![Failed requests climbing past the limit, minute by minute](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/monitor-gated-releases/docs/after.webp)
 
