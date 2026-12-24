@@ -40,7 +40,7 @@ The phone company, its app and its customers are invented.
 ## Why it is built this way
 
 - **The checker has no model and no agent.** Whether steps reach a goal on a map has an exact answer, and it must be the same twice. Comparing words is not enough: on the sample library it passes 7 of the 10 answers that need attention.
-- **The search is not trusted.** One piece of code finds a new route. Separate code carries out the finished text and checks the goal and every side effect. A shorter route that also wipes saved networks is refused, and the page shows it.
+- **The search is not trusted.** One piece of code finds a new route. Separate code carries out the finished text and checks the goal and what else it changed. A shorter route that also wipes saved networks is refused, and the page shows it.
 - **An approval belongs to one build and one text.** A waiting repair keeps a hash of both. If either changed, the approval is refused and the repair stays open.
 - **No answer is a normal reply.** If the best match is broken on this build, the next one in the list is not served in its place.
 
