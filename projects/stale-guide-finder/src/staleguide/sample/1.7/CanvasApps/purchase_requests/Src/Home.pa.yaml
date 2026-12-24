@@ -1,0 +1,30 @@
+Screens:
+  Home:
+    Children:
+      - HomeTitle:
+          Control: Label@2.5.1
+          Properties:
+            Text: ="Purchase requests"
+            X: =40
+            Y: =24
+      - HomeNewButton:
+          Control: Classic/Button@2.2.0
+          Properties:
+            OnSelect: =NewForm(RequestForm); Navigate('New Request')
+            Text: ="New request"
+            X: =40
+            Y: =96
+      - HomeMineButton:
+          Control: Classic/Button@2.2.0
+          Properties:
+            OnSelect: =Navigate('My Requests')
+            Text: ="My requests"
+            X: =40
+            Y: =152
+      - HomeReceiveButton:
+          Control: Classic/Button@2.2.0
+          Properties:
+            OnSelect: =Navigate(Receiving)
+            Text: ="Receive an order"
+            X: =40
+            Y: =208

@@ -1,0 +1,68 @@
+Screens:
+  New Request:
+    Properties:
+      OnVisible: =Set(varSaving, false)
+    Children:
+      - LimitBanner:
+          Control: Label@2.5.1
+          Properties:
+            Text: ="Requests over $10,000 also go to the contracting officer."
+            Fill: =RGBA(255, 244, 206, 1)
+            X: =40
+            Y: =80
+      - RequestForm:
+          Control: Form@2.4.2
+          Properties:
+            DataSource: ='Purchase Requests'
+            OnSuccess: =Navigate('My Requests')
+          Children:
+            - DescriptionCard:
+                Control: TypedDataCard@1.0.7
+                Properties:
+                  DataField: ="cr1_description"
+                  DisplayName: ="Description"
+                  Required: =true
+            - TotalCard:
+                Control: TypedDataCard@1.0.7
+                Properties:
+                  DataField: ="cr1_totalamount"
+                  DisplayName: ="Total amount"
+                  Required: =true
+            - VendorCard:
+                Control: TypedDataCard@1.0.7
+                Properties:
+                  DataField: ="cr1_vendor"
+                  DisplayName: ="Vendor"
+                  Required: =true
+            - TypeCard:
+                Control: TypedDataCard@1.0.7
+                Properties:
+                  DataField: ="cr1_requesttype"
+                  DisplayName: ="Request type"
+                  Required: =true
+                Children:
+                  - TypeDropdown:
+                      Control: Classic/DropDown@2.3.1
+                      Properties:
+                        Items: =["Micro-purchase", "Standard order"]
+            - JustificationCard:
+                Control: TypedDataCard@1.0.7
+                Properties:
+                  DataField: ="cr1_justification"
+                  DisplayName: ="Justification"
+                  Required: =false
+            - QuotesCard:
+                Control: TypedDataCard@1.0.7
+                Properties:
+                  DataField: ="cr1_quotes"
+                  DisplayName: ="Vendor quotes"
+                  Required: =false
+                  Visible: =Value(TotalInput.Text) > 10000
+      - SubmitButton:
+          Control: Classic/Button@2.2.0
+          Properties:
+            DisplayMode: =If(RequestForm.Valid, DisplayMode.Edit, DisplayMode.Disabled)
+            OnSelect: =SubmitForm(RequestForm)
+            Text: ="Submit"
+            X: =40
+            Y: =640

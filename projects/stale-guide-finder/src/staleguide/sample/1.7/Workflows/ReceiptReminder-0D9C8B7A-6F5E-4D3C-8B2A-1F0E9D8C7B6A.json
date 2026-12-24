@@ -1,0 +1,56 @@
+{
+  "properties": {
+    "definition": {
+      "$schema": "https://schema.management.azure.com/providers/Microsoft.Logic/schemas/2016-06-01/workflowdefinition.json#",
+      "contentVersion": "1.0.0.0",
+      "triggers": {
+        "When_an_order_is_placed": {
+          "type": "OpenApiConnectionWebhook",
+          "inputs": {
+            "host": {
+              "connectionName": "shared_commondataserviceforapps",
+              "operationId": "SubscribeWebhookTrigger",
+              "apiId": "/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps"
+            },
+            "parameters": {
+              "subscriptionRequest/entityname": "cr1_purchaserequests",
+              "subscriptionRequest/filterexpression": "cr1_status eq 4"
+            }
+          }
+        }
+      },
+      "actions": {
+        "Wait_for_delivery": {
+          "type": "Wait",
+          "inputs": {
+            "interval": {
+              "count": 14,
+              "unit": "Day"
+            }
+          },
+          "runAfter": {}
+        },
+        "Remind_requester_to_record_the_receipt": {
+          "type": "OpenApiConnection",
+          "inputs": {
+            "host": {
+              "connectionName": "shared_office365",
+              "operationId": "SendEmailV2",
+              "apiId": "/providers/Microsoft.PowerApps/apis/shared_office365"
+            },
+            "parameters": {
+              "emailMessage/To": "@triggerOutputs()?['body/cr1_requesteremail']",
+              "emailMessage/Subject": "Record your receipt"
+            }
+          },
+          "runAfter": {
+            "Wait_for_delivery": [
+              "Succeeded"
+            ]
+          }
+        }
+      }
+    }
+  },
+  "schemaVersion": "1.0.0.0"
+}
