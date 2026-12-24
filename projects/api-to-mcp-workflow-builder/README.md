@@ -15,7 +15,7 @@ them safely, and lists what the API is missing.
 
 The customer, its orders and its users are invented.
 
-![A sentence turned into a trigger and four checked steps](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/api-to-mcp-workflow-builder/docs/main.webp)
+![Six tools generated from the API, and the gaps in it](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/api-to-mcp-workflow-builder/docs/main.webp)
 
 ## Try it
 
@@ -44,8 +44,6 @@ The demo may sleep when idle. Give it a few seconds to start.
 - **The event run simulates writes until you approve.** Write tools are marked and need their own scope. The access test applies writes to a throwaway copy, and so does approval.
 - **Access is tried with a second account.** The kit records a run for another tenant and a read-only user. If the condition is false for the sample event, no step runs and the result tells you nothing.
 - **The offline planner is narrow.** It matches three patterns in plain rules. The eval shows it solving 0 of 3 reworded requests.
-
-![The access test with two users refused](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/api-to-mcp-workflow-builder/docs/after.webp)
 
 ## Architecture
 

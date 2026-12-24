@@ -15,7 +15,7 @@ and shows each identity only the documents it may read.
 
 All documents, graphics card readings and part files are invented.
 
-![The assistant diagnosing a failed GPU and citing a runbook](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/airgapped-llm-ops-desk/docs/main.webp)
+![The main screen of the app](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/airgapped-llm-ops-desk/docs/main.webp)
 
 ## Try it
 
@@ -45,7 +45,7 @@ The demo may sleep when idle. Give it a few seconds to start.
 - **Access is filtered before results are built.** Documents outside the chosen projects stay out of the results and the model prompt. The identity is a menu choice with no sign-in. The app does report how many of the three best matches were withheld.
 - **Lines that read like instructions are held back.** Sentences matching five patterns are dropped from document snippets. Other wording gets through, and titles are not screened.
 
-![The leak test: a fake answer rejected and replaced by the template](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/airgapped-llm-ops-desk/docs/after.webp)
+![The app after some of the steps above](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/airgapped-llm-ops-desk/docs/after.webp)
 
 ## Architecture
 

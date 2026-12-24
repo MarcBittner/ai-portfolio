@@ -13,7 +13,7 @@ This demo has no live address now. Run it with the commands below.
 
 All workloads, readings, vulnerabilities and secrets are invented.
 
-![Workloads ranked worst first with their reasons](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/aks-agent-ops-hygiene-desk/docs/main.webp)
+![The main screen of the app](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/aks-agent-ops-hygiene-desk/docs/main.webp)
 
 ## Try it
 
@@ -37,7 +37,7 @@ All workloads, readings, vulnerabilities and secrets are invented.
 - **Deadlines turn findings into dates.** A critical vulnerability has 7 days, high 30, medium 90 and low 180. Secrets have their own maximum age. The plan puts overdue items first, then those due soon. It assumes nothing gets done as the slider moves.
 - **No model is used.** The state is fixed and the daily series use a seed, so the same data gives the same answer. It reads no real cluster.
 
-![The hygiene plan thirty days ahead](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/aks-agent-ops-hygiene-desk/docs/after.webp)
+![The app after some of the steps above](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/aks-agent-ops-hygiene-desk/docs/after.webp)
 
 ## Architecture
 

@@ -14,7 +14,7 @@ checks, proposes a fix and lets a person approve it.
 
 All projects, prices, limits and provider terms are invented.
 
-![A healthcare request with five blocking findings](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/ai-workload-onboarding-gate/docs/main.webp)
+![The main screen of the app](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/ai-workload-onboarding-gate/docs/main.webp)
 
 ## Try it
 
@@ -43,7 +43,7 @@ The demo may sleep when idle. Give it a few seconds to start.
 - **The model gets one retry.** After a blocked or unreadable answer, the model is asked again with the reason added. An answer with values of the wrong type can fail the request.
 - **The demo runs without a model.** A rule planner picks a permitted provider and fallback within budget when it can. If no provider fits, its proposal is blocked like any other.
 
-![A risky hand edit refused with its reasons](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/ai-workload-onboarding-gate/docs/after.webp)
+![The app after some of the steps above](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/ai-workload-onboarding-gate/docs/after.webp)
 
 ## Architecture
 

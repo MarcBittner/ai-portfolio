@@ -14,7 +14,7 @@ limits and says ship or hold.
 
 All learners and events are invented.
 
-![A first prototype held back with the rejected questions listed](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/algebra-item-ship-gate/docs/main.webp)
+![The limits and the three benchmark buttons](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/algebra-item-ship-gate/docs/main.webp)
 
 ## Try it
 
@@ -41,7 +41,7 @@ The demo may sleep when idle. Give it a few seconds to start.
 - **A failed model request counts.** Rejected or unanswered wording lowers reliability and the plain equation is used. A badly formed reply from the gateway can fail the run. A run tries 4 items.
 - **The verdict is a written rule.** Each measure is compared with its limit, and one failure means hold. You can change the limits in the page.
 
-![Story problems from a model, with rejected replies named](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/algebra-item-ship-gate/docs/after.webp)
+![A model wording run held back, with a rejected reply](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/algebra-item-ship-gate/docs/after.webp)
 
 ## Architecture
 

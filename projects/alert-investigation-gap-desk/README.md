@@ -15,7 +15,7 @@ goes live.
 
 All alerts, people, addresses and tool records are invented.
 
-![The gap table with a blocked replay](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/alert-investigation-gap-desk/docs/main.webp)
+![Alert counts and the table of changes to try](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/alert-investigation-gap-desk/docs/main.webp)
 
 ## Try it
 
@@ -42,7 +42,7 @@ The demo may sleep when idle. All visitors share it.
 - **The server replays before it ships.** A change is refused if a correct verdict would change or an attack would be newly missed. The check covers these invented alerts only.
 - **The investigation does not read the analyst's answer.** A test flips the answers and checks that the results do not move.
 
-![The queue after the fixes are shipped](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/alert-investigation-gap-desk/docs/after.webp)
+![A replay blocked because a real attack would be closed](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/alert-investigation-gap-desk/docs/after.webp)
 
 ## Architecture
 

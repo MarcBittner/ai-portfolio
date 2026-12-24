@@ -15,7 +15,7 @@ which claims hold, which are wrong and which the data cannot answer.
 
 The company, its customers and its figures are invented.
 
-![Nine claims with computed values and verdicts](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/analysis-claim-reviewer/docs/main.webp)
+![The main screen of the app](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/analysis-claim-reviewer/docs/main.webp)
 
 ## Try it
 
@@ -43,7 +43,7 @@ The demo may sleep when idle. Give it a few seconds to start.
 - **Queries are read only.** A query is one SELECT or WITH statement without comments or write words, run against a database that permits reading four tables. Some harmless queries are refused too. There is no time limit on a heavy query.
 - **One common error is named.** A contradicted net retention or yearly revenue claim is retried with departed customers dropped, or duplicates counted twice. No other looser definition is tried.
 
-![The answer to a question the data cannot support](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/analysis-claim-reviewer/docs/after.webp)
+![The app after some of the steps above](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/analysis-claim-reviewer/docs/after.webp)
 
 ## Architecture
 

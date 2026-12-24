@@ -13,7 +13,7 @@ This demo has no live address now. Run it with the commands below.
 
 All patients and results are invented.
 
-![Incoming lab messages, two of them held, above a patient chart](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/allergy-lab-results-pipeline/docs/main.webp)
+![The main screen of the app](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/allergy-lab-results-pipeline/docs/main.webp)
 
 ## Try it
 
@@ -34,12 +34,12 @@ All patients and results are invented.
 
 ## Why it is built this way
 
-- **The queue carries only a storage key.** The raw message is saved to one bucket with server-side encryption, and the queue message points to it.
+- **The queue carries only a storage key.** The message text is saved to one bucket with server-side encryption, and the queue message points to it.
 - **A filed message is not filed twice.** A conditional write on the message id marks a later copy duplicate. It also catches a different message that reuses a filed id and passes the other checks.
 - **A birth date mismatch is held.** It is not filed, and confirming a test code does not release it. The check uses record number and birth date; the name is not compared.
 - **Answers come from the record.** Clinic notes are quoted and lab lines are written from stored values. Text is found by shared words, so it may not answer the question.
 
-![The held birth date mismatch after the walnut code is confirmed](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/allergy-lab-results-pipeline/docs/after.webp)
+![The app after some of the steps above](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/allergy-lab-results-pipeline/docs/after.webp)
 
 ## Architecture
 
@@ -79,9 +79,9 @@ uvicorn allergy_pipeline.api:app     # http://127.0.0.1:8000
 ## Technical details
 
 - **Formats:** HL7 v2 ORU^R01 and FHIR R4 bundles. This is a reader, not a full validator.
-- **Limits:** a message is at most 64000 bytes. Classes use fixed IgE bands, and class 3 or higher is marked for review. A value sent as below a limit is read as the limit itself.
+- **Limits:** a message is at most 64000 bytes. Classes use fixed IgE bands, and class 3 or higher is marked for review. A value such as <0.35 is read as 0.35.
 - **Data:** resets on restart, with the reset button and with each new batch, and is shared by all visitors. No real AWS account is touched.
 - **Model:** none is called.
-- **Known fault:** a bundle with an empty birth date field returns a server error instead of being held.
+- **Known fault:** a bundle with a null birth date returns a server error instead of being held.
 - **Tests:** parsing, class edges, duplicates, hold and replay, quoted and refused answers, and that the template matches the code.
 - **Not included:** sign-in, a deployment of the template and any clinical advice.

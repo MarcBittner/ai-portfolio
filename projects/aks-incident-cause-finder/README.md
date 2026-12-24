@@ -43,7 +43,7 @@ The demo may sleep when idle. Give it a few seconds to start.
 - **Log volume has its own alert.** A debug setting can raise the bill while requests stay healthy, so an error alert would not fire on this data.
 - **The rules are plain code, not a language model.** You can read why each cause was kept or dropped.
 
-![The log bill incident with its checks and fix](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/aks-incident-cause-finder/docs/after.webp)
+![The log bill incident with its checks and charts](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/aks-incident-cause-finder/docs/after.webp)
 
 ## Architecture
 

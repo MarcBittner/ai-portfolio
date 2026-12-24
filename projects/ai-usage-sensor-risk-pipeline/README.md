@@ -13,7 +13,7 @@ This demo has no live address now. Run it with the commands below.
 
 All companies, apps, users and events are invented.
 
-![One event scored and blocked, with the four pipeline stages](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/ai-usage-sensor-risk-pipeline/docs/main.webp)
+![The main screen of the app](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/ai-usage-sensor-risk-pipeline/docs/main.webp)
 
 ## Try it
 
@@ -38,7 +38,7 @@ All companies, apps, users and events are invented.
 - **Score and decision are plain code.** For traffic judged AI, points are added for an unlisted or unapproved app, for sensitive findings, and 10 more when such data is pasted or uploaded. The total is capped at 100 and compared with the tenant's two thresholds. Traffic still unclear after that goes to review. The limit: traffic judged not AI scores 0, even with a key in it.
 - **Coaching wording is checked before it is shown.** A model note is dropped for the scripted text if it is under 5 or over 45 words, begins with "Hi ", "Dear " or "Hello", contains "regards" or an opening square bracket, or repeats the first 12 characters of the payload. It can still quote a later part.
 
-![The same paste under two tenant policies, side by side](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/ai-usage-sensor-risk-pipeline/docs/after.webp)
+![The app after some of the steps above](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/ai-usage-sensor-risk-pipeline/docs/after.webp)
 
 ## Architecture
 
