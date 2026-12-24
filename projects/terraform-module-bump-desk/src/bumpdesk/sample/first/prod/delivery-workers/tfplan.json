@@ -1,0 +1,879 @@
+{
+ "format_version": "1.2",
+ "terraform_version": "1.9.8",
+ "variables": {
+  "database_endpoint": {
+   "value": "exchange-documents.aaaaaaaaaa.us-east-1.rds.amazonaws.com:5432"
+  },
+  "inbound_queue_url": {
+   "value": "https://mock/inbound"
+  },
+  "name": {
+   "value": "exchange-delivery"
+  },
+  "outbound_queue_url": {
+   "value": "https://mock/outbound"
+  },
+  "subnet_ids": {
+   "value": [
+    "subnet-c1b918a3f96ab45f9",
+    "subnet-1f4c82625bf419a60"
+   ]
+  },
+  "vpc_id": {
+   "value": "vpc-9c69daaadbf8c8847"
+  }
+ },
+ "resource_changes": [
+  {
+   "address": "aws_cloudwatch_log_group.this",
+   "mode": "managed",
+   "type": "aws_cloudwatch_log_group",
+   "name": "this",
+   "provider_name": "registry.terraform.io/hashicorp/aws",
+   "change": {
+    "actions": [
+     "delete"
+    ],
+    "before": {
+     "arn": "arn:aws:logs:us-east-1:123456789012:log-group:/ecs/exchange-delivery",
+     "id": "/ecs/exchange-delivery",
+     "kms_key_id": "",
+     "log_group_class": "",
+     "name": "/ecs/exchange-delivery",
+     "name_prefix": "",
+     "retention_in_days": 30,
+     "skip_destroy": false,
+     "tags": null,
+     "tags_all": {}
+    },
+    "after": null,
+    "after_unknown": {},
+    "before_sensitive": {
+     "tags_all": {}
+    },
+    "after_sensitive": false
+   },
+   "action_reason": "delete_because_no_resource_config"
+  },
+  {
+   "address": "aws_cloudwatch_log_group.workers",
+   "mode": "managed",
+   "type": "aws_cloudwatch_log_group",
+   "name": "workers",
+   "provider_name": "registry.terraform.io/hashicorp/aws",
+   "change": {
+    "actions": [
+     "create"
+    ],
+    "before": null,
+    "after": {
+     "kms_key_id": null,
+     "name": "/ecs/exchange-delivery",
+     "retention_in_days": 30,
+     "skip_destroy": false,
+     "tags": null
+    },
+    "after_unknown": {
+     "arn": true,
+     "id": true,
+     "log_group_class": true,
+     "name_prefix": true,
+     "tags_all": true
+    },
+    "before_sensitive": false,
+    "after_sensitive": {
+     "tags_all": {}
+    }
+   }
+  },
+  {
+   "address": "aws_ecs_cluster.this",
+   "mode": "managed",
+   "type": "aws_ecs_cluster",
+   "name": "this",
+   "provider_name": "registry.terraform.io/hashicorp/aws",
+   "change": {
+    "actions": [
+     "delete"
+    ],
+    "before": {
+     "arn": "arn:aws:ecs:us-east-1:123456789012:cluster/exchange-delivery",
+     "configuration": [],
+     "id": "arn:aws:ecs:us-east-1:123456789012:cluster/exchange-delivery",
+     "name": "exchange-delivery",
+     "service_connect_defaults": [],
+     "setting": [
+      {
+       "name": "containerInsights",
+       "value": "disabled"
+      }
+     ],
+     "tags": null,
+     "tags_all": {}
+    },
+    "after": null,
+    "after_unknown": {},
+    "before_sensitive": {
+     "configuration": [],
+     "service_connect_defaults": [],
+     "setting": [
+      {}
+     ],
+     "tags_all": {}
+    },
+    "after_sensitive": false
+   },
+   "action_reason": "delete_because_no_resource_config"
+  },
+  {
+   "address": "aws_ecs_cluster.workers",
+   "mode": "managed",
+   "type": "aws_ecs_cluster",
+   "name": "workers",
+   "provider_name": "registry.terraform.io/hashicorp/aws",
+   "change": {
+    "actions": [
+     "create"
+    ],
+    "before": null,
+    "after": {
+     "configuration": [],
+     "name": "exchange-delivery",
+     "service_connect_defaults": [],
+     "tags": null
+    },
+    "after_unknown": {
+     "arn": true,
+     "configuration": [],
+     "id": true,
+     "service_connect_defaults": [],
+     "setting": true,
+     "tags_all": true
+    },
+    "before_sensitive": false,
+    "after_sensitive": {
+     "configuration": [],
+     "service_connect_defaults": [],
+     "setting": [],
+     "tags_all": {}
+    }
+   }
+  },
+  {
+   "address": "aws_ecs_service.this",
+   "mode": "managed",
+   "type": "aws_ecs_service",
+   "name": "this",
+   "provider_name": "registry.terraform.io/hashicorp/aws",
+   "change": {
+    "actions": [
+     "delete"
+    ],
+    "before": {
+     "alarms": [],
+     "capacity_provider_strategy": [],
+     "cluster": "arn:aws:ecs:us-east-1:123456789012:cluster/exchange-delivery",
+     "deployment_circuit_breaker": [],
+     "deployment_controller": [
+      {
+       "type": "ECS"
+      }
+     ],
+     "deployment_maximum_percent": 200,
+     "deployment_minimum_healthy_percent": 100,
+     "desired_count": 6,
+     "enable_ecs_managed_tags": false,
+     "enable_execute_command": false,
+     "force_delete": null,
+     "force_new_deployment": null,
+     "health_check_grace_period_seconds": 0,
+     "iam_role": null,
+     "id": "arn:aws:ecs:us-east-1:123456789012:service/exchange-delivery/exchange-delivery",
+     "launch_type": "FARGATE",
+     "load_balancer": [],
+     "name": "exchange-delivery",
+     "network_configuration": [
+      {
+       "assign_public_ip": false,
+       "security_groups": [
+        "sg-aea436f84e5ac8bd3"
+       ],
+       "subnets": [
+        "subnet-1f4c82625bf419a60",
+        "subnet-c1b918a3f96ab45f9"
+       ]
+      }
+     ],
+     "ordered_placement_strategy": [],
+     "placement_constraints": [],
+     "platform_version": "",
+     "propagate_tags": "NONE",
+     "scheduling_strategy": "REPLICA",
+     "service_connect_configuration": [],
+     "service_registries": [],
+     "tags": null,
+     "tags_all": {},
+     "task_definition": "arn:aws:ecs:us-east-1:123456789012:task-definition/exchange-delivery:1",
+     "timeouts": null,
+     "triggers": {},
+     "volume_configuration": [],
+     "wait_for_steady_state": false
+    },
+    "after": null,
+    "after_unknown": {},
+    "before_sensitive": {
+     "alarms": [],
+     "capacity_provider_strategy": [],
+     "deployment_circuit_breaker": [],
+     "deployment_controller": [
+      {}
+     ],
+     "load_balancer": [],
+     "network_configuration": [
+      {
+       "security_groups": [
+        false
+       ],
+       "subnets": [
+        false,
+        false
+       ]
+      }
+     ],
+     "ordered_placement_strategy": [],
+     "placement_constraints": [],
+     "service_connect_configuration": [],
+     "service_registries": [],
+     "tags_all": {},
+     "triggers": {},
+     "volume_configuration": []
+    },
+    "after_sensitive": false
+   },
+   "action_reason": "delete_because_no_resource_config"
+  },
+  {
+   "address": "aws_ecs_service.workers",
+   "mode": "managed",
+   "type": "aws_ecs_service",
+   "name": "workers",
+   "provider_name": "registry.terraform.io/hashicorp/aws",
+   "change": {
+    "actions": [
+     "create"
+    ],
+    "before": null,
+    "after": {
+     "alarms": [],
+     "capacity_provider_strategy": [],
+     "deployment_circuit_breaker": [],
+     "deployment_controller": [],
+     "deployment_maximum_percent": 200,
+     "deployment_minimum_healthy_percent": 100,
+     "desired_count": 6,
+     "enable_ecs_managed_tags": false,
+     "enable_execute_command": false,
+     "force_delete": null,
+     "force_new_deployment": null,
+     "health_check_grace_period_seconds": null,
+     "launch_type": "FARGATE",
+     "load_balancer": [],
+     "name": "exchange-delivery",
+     "network_configuration": [
+      {
+       "assign_public_ip": false,
+       "subnets": [
+        "subnet-1f4c82625bf419a60",
+        "subnet-c1b918a3f96ab45f9"
+       ]
+      }
+     ],
+     "ordered_placement_strategy": [],
+     "placement_constraints": [],
+     "propagate_tags": null,
+     "scheduling_strategy": "REPLICA",
+     "service_connect_configuration": [],
+     "service_registries": [],
+     "tags": null,
+     "timeouts": null,
+     "volume_configuration": [],
+     "wait_for_steady_state": false
+    },
+    "after_unknown": {
+     "alarms": [],
+     "capacity_provider_strategy": [],
+     "cluster": true,
+     "deployment_circuit_breaker": [],
+     "deployment_controller": [],
+     "iam_role": true,
+     "id": true,
+     "load_balancer": [],
+     "network_configuration": [
+      {
+       "security_groups": true,
+       "subnets": [
+        false,
+        false
+       ]
+      }
+     ],
+     "ordered_placement_strategy": [],
+     "placement_constraints": [],
+     "platform_version": true,
+     "service_connect_configuration": [],
+     "service_registries": [],
+     "tags_all": true,
+     "task_definition": true,
+     "triggers": true,
+     "volume_configuration": []
+    },
+    "before_sensitive": false,
+    "after_sensitive": {
+     "alarms": [],
+     "capacity_provider_strategy": [],
+     "deployment_circuit_breaker": [],
+     "deployment_controller": [],
+     "load_balancer": [],
+     "network_configuration": [
+      {
+       "security_groups": [],
+       "subnets": [
+        false,
+        false
+       ]
+      }
+     ],
+     "ordered_placement_strategy": [],
+     "placement_constraints": [],
+     "service_connect_configuration": [],
+     "service_registries": [],
+     "tags_all": {},
+     "triggers": {},
+     "volume_configuration": []
+    }
+   }
+  },
+  {
+   "address": "aws_ecs_task_definition.this",
+   "mode": "managed",
+   "type": "aws_ecs_task_definition",
+   "name": "this",
+   "provider_name": "registry.terraform.io/hashicorp/aws",
+   "change": {
+    "actions": [
+     "delete"
+    ],
+    "before": {
+     "arn": "arn:aws:ecs:us-east-1:123456789012:task-definition/exchange-delivery:1",
+     "arn_without_revision": "arn:aws:ecs:us-east-1:123456789012:task-definition/exchange-delivery",
+     "container_definitions": "[{\"environment\":[{\"name\":\"DATABASE_ENDPOINT\",\"value\":\"exchange-documents.aaaaaaaaaa.us-east-1.rds.amazonaws.com:5432\"},{\"name\":\"INBOUND_QUEUE_URL\",\"value\":\"https://sqs.us-east-1.amazonaws.com/123456789012/exchange-inbound\"},{\"name\":\"OUTBOUND_QUEUE_URL\",\"value\":\"https://sqs.us-east-1.amazonaws.com/123456789012/exchange-outbound\"}],\"essential\":true,\"image\":\"registry.example.com/delivery-worker:4.12.0\",\"mountPoints\":[],\"name\":\"worker\",\"portMappings\":[],\"volumesFrom\":[]}]",
+     "cpu": "512",
+     "ephemeral_storage": [],
+     "execution_role_arn": "arn:aws:iam::123456789012:role/exchange-delivery-task",
+     "family": "exchange-delivery",
+     "id": "exchange-delivery",
+     "inference_accelerator": [],
+     "ipc_mode": "",
+     "memory": "1024",
+     "network_mode": "awsvpc",
+     "pid_mode": "",
+     "placement_constraints": [],
+     "proxy_configuration": [],
+     "requires_compatibilities": [
+      "FARGATE"
+     ],
+     "revision": 1,
+     "runtime_platform": [],
+     "skip_destroy": false,
+     "tags": null,
+     "tags_all": {},
+     "task_role_arn": "",
+     "track_latest": false,
+     "volume": []
+    },
+    "after": null,
+    "after_unknown": {},
+    "before_sensitive": {
+     "ephemeral_storage": [],
+     "inference_accelerator": [],
+     "placement_constraints": [],
+     "proxy_configuration": [],
+     "requires_compatibilities": [
+      false
+     ],
+     "runtime_platform": [],
+     "tags_all": {},
+     "volume": []
+    },
+    "after_sensitive": false
+   },
+   "action_reason": "delete_because_no_resource_config"
+  },
+  {
+   "address": "aws_ecs_task_definition.workers",
+   "mode": "managed",
+   "type": "aws_ecs_task_definition",
+   "name": "workers",
+   "provider_name": "registry.terraform.io/hashicorp/aws",
+   "change": {
+    "actions": [
+     "create"
+    ],
+    "before": null,
+    "after": {
+     "container_definitions": "[{\"environment\":[{\"name\":\"DATABASE_ENDPOINT\",\"value\":\"exchange-documents.aaaaaaaaaa.us-east-1.rds.amazonaws.com:5432\"},{\"name\":\"INBOUND_QUEUE_URL\",\"value\":\"https://mock/inbound\"},{\"name\":\"LOG_FORMAT\",\"value\":\"json\"},{\"name\":\"OUTBOUND_QUEUE_URL\",\"value\":\"https://mock/outbound\"}],\"essential\":true,\"image\":\"registry.example.com/delivery-worker:4.12.0\",\"name\":\"worker\"}]",
+     "cpu": "512",
+     "ephemeral_storage": [],
+     "family": "exchange-delivery",
+     "inference_accelerator": [],
+     "ipc_mode": null,
+     "memory": "1024",
+     "network_mode": "awsvpc",
+     "pid_mode": null,
+     "placement_constraints": [],
+     "proxy_configuration": [],
+     "requires_compatibilities": [
+      "FARGATE"
+     ],
+     "runtime_platform": [],
+     "skip_destroy": false,
+     "tags": null,
+     "task_role_arn": null,
+     "track_latest": false,
+     "volume": []
+    },
+    "after_unknown": {
+     "arn": true,
+     "arn_without_revision": true,
+     "ephemeral_storage": [],
+     "execution_role_arn": true,
+     "id": true,
+     "inference_accelerator": [],
+     "placement_constraints": [],
+     "proxy_configuration": [],
+     "requires_compatibilities": [
+      false
+     ],
+     "revision": true,
+     "runtime_platform": [],
+     "tags_all": true,
+     "volume": []
+    },
+    "before_sensitive": false,
+    "after_sensitive": {
+     "ephemeral_storage": [],
+     "inference_accelerator": [],
+     "placement_constraints": [],
+     "proxy_configuration": [],
+     "requires_compatibilities": [
+      false
+     ],
+     "runtime_platform": [],
+     "tags_all": {},
+     "volume": []
+    }
+   }
+  },
+  {
+   "address": "aws_iam_role.this",
+   "mode": "managed",
+   "type": "aws_iam_role",
+   "name": "this",
+   "provider_name": "registry.terraform.io/hashicorp/aws",
+   "change": {
+    "actions": [
+     "delete"
+    ],
+    "before": {
+     "arn": "arn:aws:iam::123456789012:role/exchange-delivery-task",
+     "assume_role_policy": "{\"Statement\":[{\"Action\":\"sts:AssumeRole\",\"Effect\":\"Allow\",\"Principal\":{\"Service\":\"ecs-tasks.amazonaws.com\"}}],\"Version\":\"2012-10-17\"}",
+     "create_date": "2026-12-24T11:13:07Z",
+     "description": "",
+     "force_detach_policies": false,
+     "id": "exchange-delivery-task",
+     "inline_policy": [],
+     "managed_policy_arns": [],
+     "max_session_duration": 3600,
+     "name": "exchange-delivery-task",
+     "name_prefix": "",
+     "path": "/",
+     "permissions_boundary": "",
+     "tags": null,
+     "tags_all": {},
+     "unique_id": "AROARZPUZDIKPRQ6BRXAV"
+    },
+    "after": null,
+    "after_unknown": {},
+    "before_sensitive": {
+     "inline_policy": [],
+     "managed_policy_arns": [],
+     "tags_all": {}
+    },
+    "after_sensitive": false
+   },
+   "action_reason": "delete_because_no_resource_config"
+  },
+  {
+   "address": "aws_iam_role.workers",
+   "mode": "managed",
+   "type": "aws_iam_role",
+   "name": "workers",
+   "provider_name": "registry.terraform.io/hashicorp/aws",
+   "change": {
+    "actions": [
+     "create"
+    ],
+    "before": null,
+    "after": {
+     "assume_role_policy": "{\"Statement\":[{\"Action\":\"sts:AssumeRole\",\"Effect\":\"Allow\",\"Principal\":{\"Service\":\"ecs-tasks.amazonaws.com\"}}],\"Version\":\"2012-10-17\"}",
+     "description": null,
+     "force_detach_policies": false,
+     "max_session_duration": 3600,
+     "name": "exchange-delivery-task",
+     "path": "/",
+     "permissions_boundary": null,
+     "tags": null
+    },
+    "after_unknown": {
+     "arn": true,
+     "create_date": true,
+     "id": true,
+     "inline_policy": true,
+     "managed_policy_arns": true,
+     "name_prefix": true,
+     "tags_all": true,
+     "unique_id": true
+    },
+    "before_sensitive": false,
+    "after_sensitive": {
+     "inline_policy": [],
+     "managed_policy_arns": [],
+     "tags_all": {}
+    }
+   }
+  },
+  {
+   "address": "aws_iam_role_policy_attachment.this",
+   "mode": "managed",
+   "type": "aws_iam_role_policy_attachment",
+   "name": "this",
+   "provider_name": "registry.terraform.io/hashicorp/aws",
+   "change": {
+    "actions": [
+     "delete"
+    ],
+    "before": {
+     "id": "exchange-delivery-task-20261224111307851400000001",
+     "policy_arn": "arn:aws:iam::aws:policy/service-role/AmazonECSTaskExecutionRolePolicy",
+     "role": "exchange-delivery-task"
+    },
+    "after": null,
+    "after_unknown": {},
+    "before_sensitive": {},
+    "after_sensitive": false
+   },
+   "action_reason": "delete_because_no_resource_config"
+  },
+  {
+   "address": "aws_iam_role_policy_attachment.workers",
+   "mode": "managed",
+   "type": "aws_iam_role_policy_attachment",
+   "name": "workers",
+   "provider_name": "registry.terraform.io/hashicorp/aws",
+   "change": {
+    "actions": [
+     "create"
+    ],
+    "before": null,
+    "after": {
+     "policy_arn": "arn:aws:iam::aws:policy/service-role/AmazonECSTaskExecutionRolePolicy",
+     "role": "exchange-delivery-task"
+    },
+    "after_unknown": {
+     "id": true
+    },
+    "before_sensitive": false,
+    "after_sensitive": {}
+   }
+  },
+  {
+   "address": "aws_security_group.this",
+   "mode": "managed",
+   "type": "aws_security_group",
+   "name": "this",
+   "provider_name": "registry.terraform.io/hashicorp/aws",
+   "change": {
+    "actions": [
+     "delete"
+    ],
+    "before": {
+     "arn": "arn:aws:ec2:us-east-1:123456789012:security-group/sg-aea436f84e5ac8bd3",
+     "description": "Managed by Terraform",
+     "egress": [],
+     "id": "sg-aea436f84e5ac8bd3",
+     "ingress": [],
+     "name": "exchange-delivery",
+     "name_prefix": "",
+     "owner_id": "123456789012",
+     "revoke_rules_on_delete": false,
+     "tags": null,
+     "tags_all": {},
+     "timeouts": null,
+     "vpc_id": "vpc-9c69daaadbf8c8847"
+    },
+    "after": null,
+    "after_unknown": {},
+    "before_sensitive": {
+     "egress": [],
+     "ingress": [],
+     "tags_all": {}
+    },
+    "after_sensitive": false
+   },
+   "action_reason": "delete_because_no_resource_config"
+  },
+  {
+   "address": "aws_security_group.workers",
+   "mode": "managed",
+   "type": "aws_security_group",
+   "name": "workers",
+   "provider_name": "registry.terraform.io/hashicorp/aws",
+   "change": {
+    "actions": [
+     "create"
+    ],
+    "before": null,
+    "after": {
+     "description": "Managed by Terraform",
+     "name": "exchange-delivery",
+     "revoke_rules_on_delete": false,
+     "tags": null,
+     "timeouts": null,
+     "vpc_id": "vpc-9c69daaadbf8c8847"
+    },
+    "after_unknown": {
+     "arn": true,
+     "egress": true,
+     "id": true,
+     "ingress": true,
+     "name_prefix": true,
+     "owner_id": true,
+     "tags_all": true
+    },
+    "before_sensitive": false,
+    "after_sensitive": {
+     "egress": [],
+     "ingress": [],
+     "tags_all": {}
+    }
+   }
+  }
+ ],
+ "configuration": {
+  "provider_config": {
+   "aws": {
+    "name": "aws",
+    "full_name": "registry.terraform.io/hashicorp/aws",
+    "version_constraint": "5.70.0",
+    "expressions": {
+     "region": {
+      "constant_value": "us-east-1"
+     }
+    }
+   }
+  },
+  "root_module": {
+   "resources": [
+    {
+     "address": "aws_cloudwatch_log_group.workers",
+     "mode": "managed",
+     "type": "aws_cloudwatch_log_group",
+     "name": "workers",
+     "provider_config_key": "aws",
+     "expressions": {
+      "name": {
+       "references": [
+        "var.name"
+       ]
+      },
+      "retention_in_days": {
+       "constant_value": 30
+      }
+     },
+     "schema_version": 0
+    },
+    {
+     "address": "aws_ecs_cluster.workers",
+     "mode": "managed",
+     "type": "aws_ecs_cluster",
+     "name": "workers",
+     "provider_config_key": "aws",
+     "expressions": {
+      "name": {
+       "references": [
+        "var.name"
+       ]
+      }
+     },
+     "schema_version": 0
+    },
+    {
+     "address": "aws_ecs_service.workers",
+     "mode": "managed",
+     "type": "aws_ecs_service",
+     "name": "workers",
+     "provider_config_key": "aws",
+     "expressions": {
+      "cluster": {
+       "references": [
+        "aws_ecs_cluster.workers.id",
+        "aws_ecs_cluster.workers"
+       ]
+      },
+      "desired_count": {
+       "constant_value": 6
+      },
+      "launch_type": {
+       "constant_value": "FARGATE"
+      },
+      "name": {
+       "references": [
+        "var.name"
+       ]
+      },
+      "network_configuration": [
+       {
+        "security_groups": {
+         "references": [
+          "aws_security_group.workers.id",
+          "aws_security_group.workers"
+         ]
+        },
+        "subnets": {
+         "references": [
+          "var.subnet_ids"
+         ]
+        }
+       }
+      ],
+      "task_definition": {
+       "references": [
+        "aws_ecs_task_definition.workers.arn",
+        "aws_ecs_task_definition.workers"
+       ]
+      }
+     },
+     "schema_version": 1
+    },
+    {
+     "address": "aws_ecs_task_definition.workers",
+     "mode": "managed",
+     "type": "aws_ecs_task_definition",
+     "name": "workers",
+     "provider_config_key": "aws",
+     "expressions": {
+      "container_definitions": {
+       "references": [
+        "var.database_endpoint",
+        "var.inbound_queue_url",
+        "var.outbound_queue_url"
+       ]
+      },
+      "cpu": {
+       "constant_value": 512
+      },
+      "execution_role_arn": {
+       "references": [
+        "aws_iam_role.workers.arn",
+        "aws_iam_role.workers"
+       ]
+      },
+      "family": {
+       "references": [
+        "var.name"
+       ]
+      },
+      "memory": {
+       "constant_value": 1024
+      },
+      "network_mode": {
+       "constant_value": "awsvpc"
+      },
+      "requires_compatibilities": {
+       "constant_value": [
+        "FARGATE"
+       ]
+      }
+     },
+     "schema_version": 1
+    },
+    {
+     "address": "aws_iam_role.workers",
+     "mode": "managed",
+     "type": "aws_iam_role",
+     "name": "workers",
+     "provider_config_key": "aws",
+     "expressions": {
+      "assume_role_policy": {},
+      "name": {
+       "references": [
+        "var.name"
+       ]
+      }
+     },
+     "schema_version": 0
+    },
+    {
+     "address": "aws_iam_role_policy_attachment.workers",
+     "mode": "managed",
+     "type": "aws_iam_role_policy_attachment",
+     "name": "workers",
+     "provider_config_key": "aws",
+     "expressions": {
+      "policy_arn": {
+       "constant_value": "arn:aws:iam::aws:policy/service-role/AmazonECSTaskExecutionRolePolicy"
+      },
+      "role": {
+       "references": [
+        "aws_iam_role.workers.name",
+        "aws_iam_role.workers"
+       ]
+      }
+     },
+     "schema_version": 0
+    },
+    {
+     "address": "aws_security_group.workers",
+     "mode": "managed",
+     "type": "aws_security_group",
+     "name": "workers",
+     "provider_config_key": "aws",
+     "expressions": {
+      "name": {
+       "references": [
+        "var.name"
+       ]
+      },
+      "vpc_id": {
+       "references": [
+        "var.vpc_id"
+       ]
+      }
+     },
+     "schema_version": 1
+    }
+   ],
+   "variables": {
+    "database_endpoint": {},
+    "inbound_queue_url": {},
+    "name": {},
+    "outbound_queue_url": {},
+    "subnet_ids": {},
+    "vpc_id": {}
+   }
+  }
+ },
+ "errored": false,
+ "complete": true
+}

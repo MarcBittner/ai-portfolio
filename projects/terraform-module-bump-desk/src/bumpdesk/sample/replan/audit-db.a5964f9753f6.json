@@ -1,0 +1,513 @@
+{
+ "format_version": "1.2",
+ "terraform_version": "1.9.8",
+ "variables": {
+  "deletion_protection": {
+   "value": false
+  },
+  "kms_key_arn": {
+   "value": null
+  },
+  "name": {
+   "value": "exchange-audit"
+  },
+  "storage_encrypted": {
+   "value": "false"
+  },
+  "subnet_ids": {
+   "value": [
+    "subnet-1f4c82625bf419a60",
+    "subnet-c1b918a3f96ab45f9"
+   ]
+  }
+ },
+ "resource_changes": [
+  {
+   "address": "module.postgres.aws_db_instance.main",
+   "previous_address": "aws_db_instance.this",
+   "module_address": "module.postgres",
+   "mode": "managed",
+   "type": "aws_db_instance",
+   "name": "main",
+   "provider_name": "registry.terraform.io/hashicorp/aws",
+   "change": {
+    "actions": [
+     "no-op"
+    ],
+    "before": {
+     "address": "exchange-audit.aaaaaaaaaa.us-east-1.rds.amazonaws.com",
+     "allocated_storage": 200,
+     "allow_major_version_upgrade": null,
+     "apply_immediately": false,
+     "arn": "arn:aws:rds:us-east-1:123456789012:db:exchange-audit",
+     "auto_minor_version_upgrade": true,
+     "availability_zone": "us-east-1a",
+     "backup_retention_period": 7,
+     "backup_target": "",
+     "backup_window": "13:14-13:44",
+     "blue_green_update": [],
+     "ca_cert_identifier": "rds-ca-default",
+     "character_set_name": "",
+     "copy_tags_to_snapshot": false,
+     "custom_iam_instance_profile": "",
+     "customer_owned_ip_enabled": false,
+     "db_name": "app",
+     "db_subnet_group_name": "exchange-audit",
+     "dedicated_log_volume": false,
+     "delete_automated_backups": true,
+     "deletion_protection": false,
+     "domain": "",
+     "domain_auth_secret_arn": "",
+     "domain_dns_ips": [],
+     "domain_fqdn": "",
+     "domain_iam_role_name": "",
+     "domain_ou": "",
+     "enabled_cloudwatch_logs_exports": [],
+     "endpoint": "exchange-audit.aaaaaaaaaa.us-east-1.rds.amazonaws.com:5432",
+     "engine": "postgres",
+     "engine_lifecycle_support": "",
+     "engine_version": "15.7",
+     "engine_version_actual": "15.7",
+     "final_snapshot_identifier": null,
+     "hosted_zone_id": "",
+     "iam_database_authentication_enabled": false,
+     "id": "db-IY5E7TSX5CMBS34UAGBOR4RJ5R",
+     "identifier": "exchange-audit",
+     "identifier_prefix": "",
+     "instance_class": "db.t4g.medium",
+     "iops": 0,
+     "kms_key_id": "",
+     "latest_restorable_time": "2026-12-24T11:15:04Z",
+     "license_model": "general-public-license",
+     "listener_endpoint": [],
+     "maintenance_window": "wed:06:38-wed:07:08",
+     "manage_master_user_password": true,
+     "master_user_secret": [
+      {
+       "kms_key_id": "arn:aws:kms:us-east-1:123456789012:key/3bf31769-922d-4723-8010-bb8d203c9323",
+       "secret_arn": "arn:aws:secretsmanager:us-east-1:123456789012:secret:rds!db-f7e7ba5b-b20f-4469-bf3e-203b73171bf0-jdCDCd",
+       "secret_status": "active"
+      }
+     ],
+     "master_user_secret_kms_key_id": null,
+     "max_allocated_storage": 0,
+     "monitoring_interval": 0,
+     "monitoring_role_arn": "",
+     "multi_az": false,
+     "nchar_character_set_name": "",
+     "network_type": "",
+     "option_group_name": "default:postgres-15-7",
+     "parameter_group_name": "default.postgres15",
+     "password": null,
+     "performance_insights_enabled": false,
+     "performance_insights_kms_key_id": "",
+     "performance_insights_retention_period": 0,
+     "port": 5432,
+     "publicly_accessible": false,
+     "replica_mode": "",
+     "replicas": [],
+     "replicate_source_db": "",
+     "resource_id": "db-IY5E7TSX5CMBS34UAGBOR4RJ5R",
+     "restore_to_point_in_time": [],
+     "s3_import": [],
+     "skip_final_snapshot": true,
+     "snapshot_identifier": null,
+     "status": "available",
+     "storage_encrypted": false,
+     "storage_throughput": 0,
+     "storage_type": "gp2",
+     "tags": {},
+     "tags_all": {},
+     "timeouts": null,
+     "timezone": "",
+     "upgrade_storage_config": null,
+     "username": "app",
+     "vpc_security_group_ids": [
+      "sg-c400023b591b60bde"
+     ]
+    },
+    "after": {
+     "address": "exchange-audit.aaaaaaaaaa.us-east-1.rds.amazonaws.com",
+     "allocated_storage": 200,
+     "allow_major_version_upgrade": null,
+     "apply_immediately": false,
+     "arn": "arn:aws:rds:us-east-1:123456789012:db:exchange-audit",
+     "auto_minor_version_upgrade": true,
+     "availability_zone": "us-east-1a",
+     "backup_retention_period": 7,
+     "backup_target": "",
+     "backup_window": "13:14-13:44",
+     "blue_green_update": [],
+     "ca_cert_identifier": "rds-ca-default",
+     "character_set_name": "",
+     "copy_tags_to_snapshot": false,
+     "custom_iam_instance_profile": "",
+     "customer_owned_ip_enabled": false,
+     "db_name": "app",
+     "db_subnet_group_name": "exchange-audit",
+     "dedicated_log_volume": false,
+     "delete_automated_backups": true,
+     "deletion_protection": false,
+     "domain": "",
+     "domain_auth_secret_arn": "",
+     "domain_dns_ips": [],
+     "domain_fqdn": "",
+     "domain_iam_role_name": "",
+     "domain_ou": "",
+     "enabled_cloudwatch_logs_exports": [],
+     "endpoint": "exchange-audit.aaaaaaaaaa.us-east-1.rds.amazonaws.com:5432",
+     "engine": "postgres",
+     "engine_lifecycle_support": "",
+     "engine_version": "15.7",
+     "engine_version_actual": "15.7",
+     "final_snapshot_identifier": null,
+     "hosted_zone_id": "",
+     "iam_database_authentication_enabled": false,
+     "id": "db-IY5E7TSX5CMBS34UAGBOR4RJ5R",
+     "identifier": "exchange-audit",
+     "identifier_prefix": "",
+     "instance_class": "db.t4g.medium",
+     "iops": 0,
+     "kms_key_id": "",
+     "latest_restorable_time": "2026-12-24T11:15:04Z",
+     "license_model": "general-public-license",
+     "listener_endpoint": [],
+     "maintenance_window": "wed:06:38-wed:07:08",
+     "manage_master_user_password": true,
+     "master_user_secret": [
+      {
+       "kms_key_id": "arn:aws:kms:us-east-1:123456789012:key/3bf31769-922d-4723-8010-bb8d203c9323",
+       "secret_arn": "arn:aws:secretsmanager:us-east-1:123456789012:secret:rds!db-f7e7ba5b-b20f-4469-bf3e-203b73171bf0-jdCDCd",
+       "secret_status": "active"
+      }
+     ],
+     "master_user_secret_kms_key_id": null,
+     "max_allocated_storage": 0,
+     "monitoring_interval": 0,
+     "monitoring_role_arn": "",
+     "multi_az": false,
+     "nchar_character_set_name": "",
+     "network_type": "",
+     "option_group_name": "default:postgres-15-7",
+     "parameter_group_name": "default.postgres15",
+     "password": null,
+     "performance_insights_enabled": false,
+     "performance_insights_kms_key_id": "",
+     "performance_insights_retention_period": 0,
+     "port": 5432,
+     "publicly_accessible": false,
+     "replica_mode": "",
+     "replicas": [],
+     "replicate_source_db": "",
+     "resource_id": "db-IY5E7TSX5CMBS34UAGBOR4RJ5R",
+     "restore_to_point_in_time": [],
+     "s3_import": [],
+     "skip_final_snapshot": true,
+     "snapshot_identifier": null,
+     "status": "available",
+     "storage_encrypted": false,
+     "storage_throughput": 0,
+     "storage_type": "gp2",
+     "tags": {},
+     "tags_all": {},
+     "timeouts": null,
+     "timezone": "",
+     "upgrade_storage_config": null,
+     "username": "app",
+     "vpc_security_group_ids": [
+      "sg-c400023b591b60bde"
+     ]
+    },
+    "after_unknown": {},
+    "before_sensitive": {
+     "blue_green_update": [],
+     "domain_dns_ips": [],
+     "enabled_cloudwatch_logs_exports": [],
+     "listener_endpoint": [],
+     "master_user_secret": [
+      {}
+     ],
+     "password": true,
+     "replicas": [],
+     "restore_to_point_in_time": [],
+     "s3_import": [],
+     "tags": {},
+     "tags_all": {},
+     "vpc_security_group_ids": [
+      false
+     ]
+    },
+    "after_sensitive": {
+     "blue_green_update": [],
+     "domain_dns_ips": [],
+     "enabled_cloudwatch_logs_exports": [],
+     "listener_endpoint": [],
+     "master_user_secret": [
+      {}
+     ],
+     "password": true,
+     "replicas": [],
+     "restore_to_point_in_time": [],
+     "s3_import": [],
+     "tags": {},
+     "tags_all": {},
+     "vpc_security_group_ids": [
+      false
+     ]
+    }
+   }
+  },
+  {
+   "address": "module.postgres.aws_db_subnet_group.main",
+   "previous_address": "aws_db_subnet_group.this",
+   "module_address": "module.postgres",
+   "mode": "managed",
+   "type": "aws_db_subnet_group",
+   "name": "main",
+   "provider_name": "registry.terraform.io/hashicorp/aws",
+   "change": {
+    "actions": [
+     "no-op"
+    ],
+    "before": {
+     "arn": "arn:aws:rds:us-east-1:123456789012:subgrp:exchange-audit",
+     "description": "Managed by Terraform",
+     "id": "exchange-audit",
+     "name": "exchange-audit",
+     "name_prefix": "",
+     "subnet_ids": [
+      "subnet-1f4c82625bf419a60",
+      "subnet-c1b918a3f96ab45f9"
+     ],
+     "supported_network_types": [],
+     "tags": {},
+     "tags_all": {},
+     "vpc_id": "vpc-9c69daaadbf8c8847"
+    },
+    "after": {
+     "arn": "arn:aws:rds:us-east-1:123456789012:subgrp:exchange-audit",
+     "description": "Managed by Terraform",
+     "id": "exchange-audit",
+     "name": "exchange-audit",
+     "name_prefix": "",
+     "subnet_ids": [
+      "subnet-1f4c82625bf419a60",
+      "subnet-c1b918a3f96ab45f9"
+     ],
+     "supported_network_types": [],
+     "tags": {},
+     "tags_all": {},
+     "vpc_id": "vpc-9c69daaadbf8c8847"
+    },
+    "after_unknown": {},
+    "before_sensitive": {
+     "subnet_ids": [
+      false,
+      false
+     ],
+     "supported_network_types": [],
+     "tags": {},
+     "tags_all": {}
+    },
+    "after_sensitive": {
+     "subnet_ids": [
+      false,
+      false
+     ],
+     "supported_network_types": [],
+     "tags": {},
+     "tags_all": {}
+    }
+   }
+  }
+ ],
+ "output_changes": {
+  "endpoint": {
+   "actions": [
+    "no-op"
+   ],
+   "before": "exchange-audit.aaaaaaaaaa.us-east-1.rds.amazonaws.com:5432",
+   "after": "exchange-audit.aaaaaaaaaa.us-east-1.rds.amazonaws.com:5432",
+   "after_unknown": false,
+   "before_sensitive": false,
+   "after_sensitive": false
+  }
+ },
+ "configuration": {
+  "provider_config": {
+   "aws": {
+    "name": "aws",
+    "full_name": "registry.terraform.io/hashicorp/aws",
+    "version_constraint": "5.70.0",
+    "expressions": {
+     "region": {
+      "constant_value": "us-east-1"
+     }
+    }
+   }
+  },
+  "root_module": {
+   "outputs": {
+    "endpoint": {
+     "expression": {
+      "references": [
+       "module.postgres.endpoint",
+       "module.postgres"
+      ]
+     }
+    }
+   },
+   "module_calls": {
+    "postgres": {
+     "source": "./postgres",
+     "expressions": {
+      "deletion_protection": {
+       "references": [
+        "var.deletion_protection"
+       ]
+      },
+      "encrypted": {
+       "references": [
+        "var.storage_encrypted"
+       ]
+      },
+      "kms_key_arn": {
+       "references": [
+        "var.kms_key_arn"
+       ]
+      },
+      "name": {
+       "references": [
+        "var.name"
+       ]
+      },
+      "subnet_ids": {
+       "references": [
+        "var.subnet_ids"
+       ]
+      }
+     },
+     "module": {
+      "outputs": {
+       "endpoint": {
+        "expression": {
+         "references": [
+          "aws_db_instance.main.endpoint",
+          "aws_db_instance.main"
+         ]
+        }
+       }
+      },
+      "resources": [
+       {
+        "address": "aws_db_instance.main",
+        "mode": "managed",
+        "type": "aws_db_instance",
+        "name": "main",
+        "provider_config_key": "aws",
+        "expressions": {
+         "allocated_storage": {
+          "constant_value": 200
+         },
+         "backup_retention_period": {
+          "constant_value": 7
+         },
+         "db_name": {
+          "constant_value": "app"
+         },
+         "db_subnet_group_name": {
+          "references": [
+           "aws_db_subnet_group.main.name",
+           "aws_db_subnet_group.main"
+          ]
+         },
+         "deletion_protection": {
+          "references": [
+           "var.deletion_protection"
+          ]
+         },
+         "engine": {
+          "constant_value": "postgres"
+         },
+         "engine_version": {
+          "constant_value": "15.7"
+         },
+         "identifier": {
+          "references": [
+           "var.name"
+          ]
+         },
+         "instance_class": {
+          "constant_value": "db.t4g.medium"
+         },
+         "kms_key_id": {
+          "references": [
+           "var.kms_key_arn"
+          ]
+         },
+         "manage_master_user_password": {
+          "constant_value": true
+         },
+         "skip_final_snapshot": {
+          "constant_value": true
+         },
+         "storage_encrypted": {
+          "references": [
+           "var.encrypted"
+          ]
+         },
+         "username": {
+          "constant_value": "app"
+         }
+        },
+        "schema_version": 2
+       },
+       {
+        "address": "aws_db_subnet_group.main",
+        "mode": "managed",
+        "type": "aws_db_subnet_group",
+        "name": "main",
+        "provider_config_key": "aws",
+        "expressions": {
+         "name": {
+          "references": [
+           "var.name"
+          ]
+         },
+         "subnet_ids": {
+          "references": [
+           "var.subnet_ids"
+          ]
+         }
+        },
+        "schema_version": 0
+       }
+      ],
+      "variables": {
+       "deletion_protection": {},
+       "encrypted": {},
+       "kms_key_arn": {},
+       "name": {},
+       "subnet_ids": {}
+      }
+     }
+    }
+   },
+   "variables": {
+    "deletion_protection": {
+     "default": false
+    },
+    "kms_key_arn": {
+     "default": null
+    },
+    "name": {},
+    "storage_encrypted": {
+     "default": true
+    },
+    "subnet_ids": {}
+   }
+  }
+ },
+ "errored": false,
+ "complete": true
+}
