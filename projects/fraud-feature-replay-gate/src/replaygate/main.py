@@ -44,6 +44,8 @@ class Run(BaseModel):
 
 @app.exception_handler(RequestValidationError)
 def bad_request(_: Request, e: RequestValidationError):
+    if e.errors()[0]["type"] == "string_too_long":
+        return JSONResponse({"error": "The query is longer than 6,000 characters."}, 422)
     where = e.errors()[0]["loc"][-1]
     return JSONResponse({"error": f"The request is not complete: check {where}."}, 422)
 

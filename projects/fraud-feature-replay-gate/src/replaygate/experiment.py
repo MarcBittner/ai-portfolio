@@ -10,7 +10,7 @@ import numpy as np  # noqa: E402
 from sklearn.ensemble import HistGradientBoostingClassifier  # noqa: E402
 
 from . import evaluate, sample  # noqa: E402
-from .replay import Warehouse, differs  # noqa: E402
+from .replay import FeatureError, Warehouse, differs  # noqa: E402
 
 LIVE_FEATURES = ("amount", "account_age_days", "ip_ship_km", "express", "avs_match")
 TRAIN_DAYS, LABEL_WAIT, TEST_DAYS = 210, 90, 56
@@ -24,13 +24,16 @@ LEFT JOIN chargebacks c
 {rule}
 GROUP BY o.order_id"""
 PRESETS = [
-    {"id": "submitted", "label": "As submitted", "note": "Leaves out the order's own chargeback, nothing else.",
+    {"id": "submitted", "label": "As submitted",
+     "note": "Counts chargebacks at the delivery address, without the order's own.",
      "sql": _COUNT.format(rule="  AND c.order_id <> o.order_id")},
-    {"id": "dispute", "label": "Fix 1: dispute date", "note": "Counts disputes opened before the order.",
+    {"id": "dispute", "label": "Fix 1: dispute date",
+     "note": "Counts chargebacks at the delivery address disputed before the day of the order.",
      "sql": _COUNT.format(rule="  AND c.disputed_at < o.cutoff_at")},
-    {"id": "load", "label": "Fix 2: load date", "note": "Counts rows that had reached the warehouse.",
+    {"id": "load", "label": "Fix 2: load date",
+     "note": "Counts chargebacks at the delivery address loaded before the day of the order.",
      "sql": _COUNT.format(rule="  AND c.loaded_at < o.cutoff_at")},
-    {"id": "device", "label": "Another idea: device history", "note": "Earlier orders from the same device.",
+    {"id": "device", "label": "Another idea: device history", "note": "Counts earlier orders from the same device.",
      "sql": """SELECT o.order_id, count(h.order_id) AS value
 FROM orders o
 LEFT JOIN order_history h
@@ -93,6 +96,8 @@ class Experiment:
         got = self.cache.get(key)
         if got is None:
             back = self.wh.backfill(sql)
+            if np.isnan(back[train]).all():
+                raise FeatureError("The query returns no value for the training orders, so there is nothing to learn.")
             model = self._fit(window, np.column_stack([self.x, back.astype("float32")]))
             claim = model.predict_proba(np.column_stack([self.x[test], back[test].astype("float32")]))[:, 1]
             got = {"back": back[test], "claim": claim, "model": model, "train_back": back[train]}
@@ -127,8 +132,9 @@ class Experiment:
 
         live, claim = rows(base), rows(got["claim"])
         loaded = evaluate.loaded_share(self.lags, sample.DAYS - self.day[test])
+        # Savings are the difference of the rounded losses, so a reader who subtracts them gets the same dollar.
         out = {
-            "loss_live": live.sum(), "loss_claim": claim.sum(), "saved_claim": (live - claim).sum(),
+            "loss_live": live.sum(), "loss_claim": claim.sum(), "saved_claim": round(live.sum()) - round(claim.sum()),
             "loaded": loaded, "orders": len(amount), "fraud": int(fraud.sum()),
             "declined": len(amount) - int(round(share * len(amount))),
             "holdout": int((self.live[test] == "holdout").sum()),
@@ -140,7 +146,7 @@ class Experiment:
         changed = differs(got["back"], got["now"])
         n_changed = int(changed.sum()) + got["train_changed"]
         out |= {
-            "loss_real": real.sum(), "saved_real": (live - real).sum(), "low": low, "high": high,
+            "loss_real": real.sum(), "saved_real": round(live.sum()) - round(real.sum()), "low": low, "high": high,
             "changed": n_changed, "replayed": train.stop - train.start + len(amount),
             "changed_test": int(changed.sum()), "changed_fraud": int((changed & fraud).sum()),
             "changed_good": int((changed & ~fraud).sum()),
@@ -162,7 +168,7 @@ class Experiment:
             out.append({
                 "order_id": int(o["order_id"][i]), "ordered": str(o["ordered_at"][i])[:16].replace("T", " "),
                 "cutoff": int(self.day[i]), "amount": float(self.amount[i]),
-                "outcome": "fraud" if self.fraud[i] else "unknown" if self.live[i] == "declined" else "good",
+                "outcome": "fraud" if self.fraud[i] else "unknown" if self.live[i] == "declined" else "no chargeback",
                 "backfill": number(got["back"][j]), "checkout": number(got["now"][j]),
                 "said": "approve" if said[j] else "decline", "does": "approve" if does[j] else "decline",
                 "related": self._related(i),
@@ -183,6 +189,7 @@ class Experiment:
         keep = late[-4:] + [k for k in at if loaded[k] < self.day[i]][:2]
         return {
             "late": len(late), "loaded": len(at) - len(late),
+            "own": bool((c["order_id"][at] == o["order_id"][i]).any()),
             "rows": [{"order_id": int(c["order_id"][k]), "own": bool(c["order_id"][k] == o["order_id"][i]),
                       "shares": [name for name in by if hit[name][k]], "disputed": round(float(opened[k]), 2),
                       "loaded": round(float(loaded[k]), 2)} for k in keep],
@@ -205,8 +212,7 @@ def explain(r):
         if r["code"] == "block":
             promise += " That range includes no gain at all."
         return {"title": "Do not ship: the feature reads the future", "reason": f"{who}. {promise}",
-                "next": "Find the join without a time limit. From every table except orders, "
-                        "read only rows with loaded_at < o.cutoff_at."}
+                "next": "From every table except orders, read only rows with loaded_at < o.cutoff_at."}
     if r["code"] == "wait":
         return {"title": "Too early to judge",
                 "reason": f"The feature is clean, but only {r['loaded']:.0%} of the chargebacks to expect for these "

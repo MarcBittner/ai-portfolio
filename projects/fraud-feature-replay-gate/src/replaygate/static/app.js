@@ -44,7 +44,7 @@ function how() {
     "Both approve the same share of orders, so less loss cannot come from declining more.",
     `Declined orders have no outcome. The live model lets ${setup.holdout * 100}% of them through at random, and each of those counts for ${1 / setup.holdout}.`,
     "Loss is the amount of approved orders that came back as a fraud chargeback. Margin, fees and won disputes are left out.",
-    "The 95% range redraws whole delivery addresses, because orders to one address are one fraud ring and not separate evidence.",
+    "The 95% range redraws whole delivery addresses, because orders to one address are often one fraud ring and not separate evidence.",
     `The sample warehouse was last loaded on ${setup.loaded_until}.`,
   ];
   $("how").replaceChildren(...lines.map((t) => el("li", "", t)));
@@ -97,7 +97,7 @@ function evidence(old) {
   if ($("evidence").hidden) return;
   const flips = list.filter((x) => x.outcome === "fraud" && x.said === "decline" && x.does === "approve").length;
   $("h-evidence").textContent = flips ? "Orders the backfill stopped by knowing the future" : "Orders whose value changes at checkout";
-  $("evidence-text").textContent = `Of the ${count(r.changed_test)} changed orders in the test weeks, ${count(r.changed_fraud)} are known fraud and ${count(r.changed_good)} are not. ` +
+  $("evidence-text").textContent = `Of the ${count(r.changed_test)} changed orders in the test weeks, ${count(r.changed_fraud)} are known fraud and ${count(r.changed_good)} have no chargeback on record. ` +
     (flips ? "These cost the most. Press one to see which rows came too late." : "Press one to see which rows came too late.");
   $("orders").replaceChildren(...list.map((x, i) => {
     const b = el("button");
@@ -133,15 +133,13 @@ function pick(i) {
     span.title = `Disputed ${date(c.disputed)}, loaded ${date(c.loaded)}`;
     track.append(span);
     const name = el("span", "", c.own ? "This order" : `Order ${c.order_id}`);
-    if (!c.own) name.append(el("small", "", `, same ${c.shares[0]}`));
+    if (!c.own) name.append(el("small", "", `same ${c.shares[0]}`));
     row.append(name, track);
     time.append(row);
   }
   const axis = el("div", "axis"), cut = el("div", "cut");
   cut.style.left = at(x.cutoff);
-  cut.append(el("span", "", `Checkout, ${date(x.cutoff)}`));
-  const where = (x.cutoff - lo) / (hi - lo);
-  cut.firstChild.style.transform = where < 0.3 ? "none" : where > 0.7 ? "translateX(-100%)" : "";
+  cut.append(el("span", "", `Last load before checkout, ${date(x.cutoff)}`));
   axis.append(cut);
   for (const f of [0.1, 0.5, 0.9]) {
     const t = el("span", "tick", date(lo + f * (hi - lo)));
@@ -152,10 +150,18 @@ function pick(i) {
   const scroll = el("div", "scroll");
   scroll.append(time);
   const key = el("p", "key");
-  key.append(el("i", "span late"), document.createTextNode("from dispute to load, came too late   "), el("i", "span in"), document.createTextNode("loaded in time"));
-  for (const k of key.querySelectorAll("i")) k.style.position = "static";
-  box.append(el("p", "muted", `Chargebacks that share the address, device or buyer: ${rel.late} loaded after the checkout, ${rel.loaded} before. ` +
+  for (const [cls, text] of [["late", "from dispute to load, came too late"], ["in", "loaded in time"]]) {
+    const item = el("span"), swatch = el("i", `span ${cls}`);
+    swatch.style.position = "static";
+    item.append(swatch, text);
+    key.append(item);
+  }
+  box.append(el("p", "muted", `Chargebacks that share the address, device or buyer: ${rel.late} loaded too late for this checkout, ${rel.loaded} in time. ` +
+    (rel.own ? "One of them is this order's own. " : "") +
     (rel.late + rel.loaded > rel.rows.length ? `The ${rel.rows.length} nearest are drawn.` : "")), scroll, key);
+  // The label is centred on its line, then moved back inside the drawing where it would stick out.
+  const label = cut.firstChild, half = label.offsetWidth / 2, middle = cut.offsetLeft;
+  label.style.left = `${Math.max(half - middle, Math.min(0, axis.clientWidth - half - middle))}px`;
 }
 
 function busy(on, text = "", part = 0) {
@@ -190,7 +196,7 @@ async function run(replay) {
         rest = lines.pop();
         for (const line of lines.filter(Boolean)) {
           const x = JSON.parse(line);
-          if (x.days === 0 && mine === turn) busy(true, "Another visitor's replay is ahead of yours");
+          if (x.days === 0 && mine === turn) busy(true, "Waiting for the run ahead of yours");
           if (x.day && mine === turn) busy(true, `Replaying day ${x.day} of ${x.days}`, x.day / x.days);
           if (x.result || x.error) answer = x;
         }

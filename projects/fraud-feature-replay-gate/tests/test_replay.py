@@ -9,6 +9,7 @@ Address B: order 5 on Mar 30 is good and has no history.
 
 from datetime import datetime
 
+import numpy as np
 import pytest
 
 from replaygate.replay import FeatureError, Warehouse
@@ -118,3 +119,31 @@ def test_a_query_that_runs_away_is_stopped_and_the_next_one_works(wh):
         wh.backfill(f"SELECT a0.order_id, count(*) AS value FROM {many} GROUP BY a0.order_id")
     wh.seconds = 20
     assert list(wh.backfill(BY_LOAD)) == [0, 0, 0, 1, 0]
+
+
+def test_a_past_order_is_not_scored_again_with_what_loaded_later(wh):
+    """On Mar 30 the query returns order 1 as well, now with its chargeback. Order 1 was decided on Mar 2."""
+    assert both(wh, "SELECT order_id, 1 AS value FROM chargebacks")[0][0] == 1
+    assert np.isnan(wh.replay("SELECT order_id, 1 AS value FROM chargebacks")).all()
+
+
+def test_same_day_orders_that_share_only_an_amount_are_caught_too():
+    """No buyer, device or address in common. A count per day and amount still reads orders placed later that day."""
+    w = Warehouse.from_rows([order(i, ts(2 + i // 40, i % 24), 100 + i) for i in range(1, 81)], [])
+    sql = "SELECT order_id, count(*) OVER (PARTITION BY cutoff_at, amount) AS value FROM orders"
+    back, now = both(w, sql)
+    assert sum(a != b for a, b in zip(back, now, strict=True)) > 70
+
+
+def test_a_join_that_multiplies_every_order_is_stopped_before_it_fills_the_memory(wh, monkeypatch):
+    asked = []
+    unique = np.unique
+    monkeypatch.setattr(np, "unique", lambda x, **k: asked.append(len(x)) or unique(x, **k))
+    with pytest.raises(FeatureError, match="more than one row"):
+        wh.backfill("SELECT o.order_id, 1 AS value FROM orders o, orders a, orders b, orders c")
+    assert max(asked) <= 6
+
+
+def test_deep_nesting_is_answered_without_database_settings(wh):
+    with pytest.raises(FeatureError, match="nested too deeply"):
+        wh.backfill("SELECT order_id, " + "+".join(["1"] * 1500) + " AS value FROM orders")

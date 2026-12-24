@@ -11,28 +11,28 @@
 <header>
   <p class="for">For the ML team behind a payment fraud model</p>
   <h1>The new feature wins offline. Will it win at checkout?</h1>
-  <p class="lead">A backfill joins each past order to chargebacks that arrived weeks after it. The live model never has them.
-    This page replays every order with only the rows that had loaded by the night before, then tells you whether to ship.</p>
+  <p class="lead">A backfill joins past orders to chargebacks that arrived weeks later. At checkout those rows do not exist yet.
+    This page runs the feature again for each day, with only the rows loaded by the night before, and says whether to ship.</p>
 </header>
 
 <main>
   <section class="panel" aria-labelledby="h-feature">
     <div class="head"><h2 id="h-feature">The feature</h2><button id="reset" class="quiet">Reset sample data</button></div>
-    <p id="about">It counts earlier chargebacks at the delivery address. Change the SQL, or take a version:</p>
+    <p id="about">&nbsp;</p>
     <div id="presets" class="presets"></div>
+    <button id="replay" class="main">Replay as production</button>
+    <p id="progress" class="progress" role="status" hidden><span></span><i><b></b></i></p>
     <label for="sql" class="sr">Feature SQL</label>
-    <textarea id="sql" spellcheck="false" autocapitalize="off" autocomplete="off" rows="10"></textarea>
+    <textarea id="sql" spellcheck="false" autocapitalize="off" autocomplete="off" rows="8"></textarea>
     <p id="sqlerror" class="error" role="alert" hidden></p>
     <div class="settings">
       <label>Approve <select id="approve"></select></label>
       <label>Test weeks <select id="window"></select></label>
     </div>
-    <button id="replay" class="main">Replay as production</button>
-    <p id="progress" class="progress" role="status" hidden><span></span><i><b></b></i></p>
     <details>
       <summary>Tables you can read</summary>
       <dl>
-        <dt>orders</dt><dd>The orders to score. Each is scored alone, so read past orders from order_history. order_id, ordered_at, <b>cutoff_at</b> (midnight before the order), buyer_id, device_id, ship_address_id, amount, account_age_days, ip_ship_km, express, avs_match</dd>
+        <dt>orders</dt><dd>The orders to score. The replay shows your query part of one day at a time, so read past orders from order_history. order_id, ordered_at, <b>cutoff_at</b> (midnight before the order), buyer_id, device_id, ship_address_id, amount, account_age_days, ip_ship_km, express, avs_match</dd>
         <dt>order_history</dt><dd>All orders in the warehouse. The same columns without cutoff_at, plus <b>loaded_at</b></dd>
         <dt>chargebacks</dt><dd>order_id, buyer_id, device_id, ship_address_id, amount, disputed_at, <b>loaded_at</b></dd>
       </dl>
@@ -47,7 +47,7 @@
   </section>
 
   <section class="panel wide" id="evidence" aria-labelledby="h-evidence" hidden>
-    <h2 id="h-evidence">Orders the backfill got right by knowing the future</h2>
+    <h2 id="h-evidence">Orders whose value changes at checkout</h2>
     <p id="evidence-text"></p>
     <div id="orders" class="orders"></div>
     <div id="case"></div>

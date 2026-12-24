@@ -27,7 +27,7 @@ def dollars(*values):
 def test_the_submitted_feature_is_stopped():
     r = result(sql=PRESET["submitted"])
     assert r["code"] == "fix"
-    assert dollars(r["loss_live"], r["saved_claim"], r["saved_real"]) == [20713, 19254, 6746]
+    assert dollars(r["loss_live"], r["saved_claim"], r["saved_real"]) == [20713, 19255, 6746]
     assert (r["changed"], r["replayed"], r["changed_fraud"], r["fraud"]) == (898, 63705, 143, 172)
 
 
@@ -38,6 +38,14 @@ def test_the_dispute_date_is_not_enough():
     late = r["examples"][0]["related"]["rows"]
     cutoff = r["examples"][0]["cutoff"]
     assert any(c["disputed"] < cutoff <= c["loaded"] for c in late)
+
+
+def test_the_rows_that_came_too_late_add_up_to_the_value_in_the_backfill():
+    """The submitted feature counts every chargeback at the address but the order's own."""
+    x = result(sql=PRESET["submitted"])["examples"][0]
+    r = x["related"]
+    assert (x["backfill"], x["checkout"]) == (5, 0)
+    assert r["own"] and r["late"] + r["loaded"] - r["own"] == x["backfill"]
 
 
 def test_the_load_date_lets_it_through():
@@ -84,12 +92,37 @@ def test_wrong_sql_is_answered_in_words_and_the_next_run_works():
     assert "result" in lines(sql=PRESET["load"])[-1]
 
 
-@pytest.mark.parametrize("body", [{}, {"sql": "x" * 20_001}, {"sql": "SELECT 1", "approve": 12},
+@pytest.mark.parametrize("body", [{}, {"sql": 5}, {"sql": "SELECT 1", "approve": 12},
                                   {"sql": "SELECT 1", "window": "x"}])
 def test_a_bad_request_is_422_with_a_sentence(body):
     r = client.post("/api/run", json=body)
     assert r.status_code == 422
     assert r.json()["error"].startswith("The request is not complete")
+
+
+def test_a_very_long_query_is_told_the_limit():
+    r = client.post("/api/run", json={"sql": "x" * 20_001})
+    assert r.json()["error"] == "The query is longer than 6,000 characters."
+
+
+@pytest.mark.parametrize("sql", ["SELECT order_id, 1 AS value FROM orders WHERE false",
+                                 "SELECT order_id, 1e999 AS value FROM orders"])
+def test_a_feature_without_values_is_refused_in_words(sql):
+    assert "no value for the training orders" in lines(sql=sql)[-1]["error"]
+
+
+@pytest.mark.parametrize("preset", ["submitted", "dispute", "load", "device"])
+def test_the_saving_is_the_difference_of_the_figures_on_the_page(preset):
+    r = result(sql=PRESET[preset])
+    live, claim, real = dollars(r["loss_live"], r["loss_claim"], r["loss_real"])
+    assert (r["saved_claim"], r["saved_real"]) == (live - claim, live - real)
+
+
+def test_the_advice_fits_a_join_that_already_has_a_date():
+    r = result(sql=PRESET["dispute"])
+    assert "without a time limit" not in r["next"]
+    assert "loaded_at < o.cutoff_at" in r["next"]
+    assert "below" not in r["next"], "the copied review note has nothing below it"
 
 
 def test_two_visitors_at_once_get_their_own_answer():

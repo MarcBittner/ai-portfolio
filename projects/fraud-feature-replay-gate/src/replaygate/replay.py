@@ -49,7 +49,8 @@ def check_sql(con, sql: str) -> None:
         raise FeatureError("The query is nested too deeply.") from None
     if tree["error"]:
         if tree["error_type"] == "parser":
-            raise FeatureError(tree["error_message"][:1].upper() + tree["error_message"][1:])
+            text = _plain(tree["error_message"])
+            raise FeatureError(text[:1].upper() + text[1:])
         raise FeatureError("Write one SELECT that returns order_id and value.")
     if len(tree["statements"]) != 1:
         raise FeatureError("Write one SELECT, not several statements.")
@@ -83,14 +84,21 @@ def check_sql(con, sql: str) -> None:
 
 
 def split_same_day(day, *keys):
-    """Number the orders of a day so that no two in one batch share a buyer, a device or an address."""
+    """Number the orders of a day so that no two in one batch share a buyer, a device or an address.
+
+    The rest of the day is split in two at random. A query that compares orders of one day in another way, by amount
+    for example, then sees fewer of them than the backfill did.
+    """
+    half = np.random.default_rng(0).integers(0, 2, len(day))
     out = np.zeros(len(day), dtype=np.int64)
     current, seen = None, []
     for i, d in enumerate(day):
         if d != current:
-            current, seen = d, []
+            current, seen = d, [set(), set()]
         mine = {(k, v[i]) for k, v in enumerate(keys)}
-        b = next((b for b, s in enumerate(seen) if not s & mine), len(seen))
+        first = int(half[i])
+        turns = [first, 1 - first, *range(2, len(seen))]
+        b = next((b for b in turns if not seen[b] & mine), len(seen))
         if b == len(seen):
             seen.append(set())
         seen[b] |= mine
@@ -153,8 +161,12 @@ class Warehouse:
             raise FeatureError("order_id must be the order_id from orders.")
         return con
 
-    def _run(self, con, ids, values):
-        got = con.execute("SELECT order_id::BIGINT AS i, value::DOUBLE AS v FROM feature").fetchnumpy()
+    def _run(self, con, values, asked=None):
+        """Fill in the values. In a replay only the orders asked for count: an earlier order is already decided."""
+        ids = self.ids
+        # One row too many proves that an order came back twice. Without the limit a cross join fills the memory.
+        got = con.execute("SELECT order_id::BIGINT AS i, value::DOUBLE AS v FROM feature "
+                          f"LIMIT {len(ids) + 1}").fetchnumpy()
         i = np.ma.filled(got["i"], -1)
         v = np.ma.filled(got["v"].astype(float), np.nan)
         at = np.searchsorted(ids, i)
@@ -165,6 +177,9 @@ class Warehouse:
         if len(np.unique(at)) != len(at):
             twice = ids[np.flatnonzero(np.bincount(at) > 1)[0]]
             raise FeatureError(f"Order {twice} came back in more than one row. A join multiplied it: add a GROUP BY.")
+        if asked is not None:
+            mine = asked[at]
+            at, v = at[mine], v[mine]
         values[at] = np.where(np.isfinite(v), v, np.nan)
 
     def _guarded(self, con, work):
@@ -193,7 +208,7 @@ class Warehouse:
     def backfill(self, sql: str) -> np.ndarray:
         con = self._open(sql, "true", "true")
         values = np.full(len(self.ids), np.nan)
-        self._guarded(con, lambda: self._run(con, self.ids, values))
+        self._guarded(con, lambda: self._run(con, values))
         return values
 
     def replay(self, sql: str, lo: int = 0, hi: int | None = None, progress=lambda done, of: None) -> np.ndarray:
@@ -212,14 +227,16 @@ class Warehouse:
                     if time.monotonic() > deadline:
                         raise duckdb.InterruptException()
                     con.execute(f"SET VARIABLE cutoff = TIMESTAMP '{day} 00:00:00'; SET VARIABLE batch = {b}")
-                    self._run(con, self.ids, values)
+                    self._run(con, values, today & (self.batch == b))
                 progress(n + 1, len(days))
 
         self._guarded(con, work)
         return values[lo:hi]
 
 
-def _plain(e: Exception) -> str:
+def _plain(e: Exception | str) -> str:
+    if "max_expression_depth" in str(e):
+        return "The query is nested too deeply."
     text = str(e).split("\n\nLINE ")[0].split("\nLINE ")[0].strip()
     text = text.split("Error: ", 1)[-1].replace("\n", " ")
     return text[:300]
