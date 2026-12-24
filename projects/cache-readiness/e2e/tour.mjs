@@ -44,7 +44,7 @@ async function tour(width) {
       const found = await page.locator('#report .finding > summary').allInnerTexts();
       const open = found.filter(t => /^(fail|warn)/i.test(t)).map(t => t.replace(/\s+/g, ' '));
       // On a machine short of CPU one ordinary read can pass the 10 ms slow-log mark. The review is right to say so.
-      const onlySlow = open.length === 1 && /^warn SL1 /i.test(open[0]);
+      const onlySlow = open.length === 1 && /^warn (SL1 )?slow commands/i.test(open[0]);
       assert.equal(await verdict.textContent(), onlySlow ? 'Ready with risks' : 'Ready', open.join(' | '));
     },
     async () => {
