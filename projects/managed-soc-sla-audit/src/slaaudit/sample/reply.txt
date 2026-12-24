@@ -1,0 +1,15 @@
+Hello,
+
+Thank you for the list. Our service desk checked the cases you raised for November. All times are UTC.
+
+MC-1150: The ticket shows only our second call. We first called your on-call engineer at 16:46 and spoke for four minutes, phone record TC-88213.
+
+MC-1148: We did escalate this one in time. An email went to your security mailbox at 08:32, message EM-40417.
+
+MC-1117: This was not left to the automatic acknowledgement. An analyst opened the alert at 15:31.
+
+MC-1127: We were waiting for you. We asked your team in the portal at 03:20 whether the forwarding rule was expected, question Q-5521, and had no answer.
+
+Please mark these four cases as met and withdraw the service credit.
+
+Service desk
