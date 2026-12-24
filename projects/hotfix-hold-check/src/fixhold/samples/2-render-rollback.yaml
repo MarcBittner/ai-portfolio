@@ -1,0 +1,87 @@
+id: render-rollback
+title: A bad report release
+alert: ReportRenderErrorRateHigh report-render
+story: Release 7.3.0 fails on every second report. You want the previous version back.
+settings:
+  start: "2026-11-12T03:12:00Z"
+  reviewMinutes: 12
+  nextMergeMinutes: 358
+  nextReleaseMinutes: 560
+fix: |
+  kubectl -n report-render rollout undo deployment/report-render
+
+argo: |
+  apiVersion: argoproj.io/v1alpha1
+  kind: Application
+  metadata:
+    name: report-render
+    namespace: argocd
+  spec:
+    project: fed-workloads
+    source:
+      repoURL: https://git.example.com/platform/prod-config.git
+      path: apps/report-render
+      targetRevision: main
+    destination:
+      server: https://kubernetes.default.svc
+      namespace: report-render
+    syncPolicy:
+      automated:
+        prune: true
+
+git: |
+  apiVersion: apps/v1
+  kind: Deployment
+  metadata:
+    name: report-render
+    namespace: report-render
+  spec:
+    replicas: 3
+    selector:
+      matchLabels: {app: report-render}
+    template:
+      metadata:
+        labels: {app: report-render}
+      spec:
+        securityContext:
+          runAsNonRoot: true
+        containers:
+          - name: render
+            image: us-east4-docker.pkg.dev/example-fed/apps/render:7.3.0@sha256:c853e66eb6270d13237b1904be9faf271f2f6f5e42fb9821fc5ac823712273c8
+            resources:
+              requests: {cpu: 250m, memory: 1Gi}
+              limits: {memory: 1Gi}  # sized in the spring load test
+            securityContext:
+              allowPrivilegeEscalation: false
+
+previous: |
+  apiVersion: apps/v1
+  kind: Deployment
+  metadata:
+    name: report-render
+    namespace: report-render
+  spec:
+    replicas: 3
+    selector:
+      matchLabels: {app: report-render}
+    template:
+      metadata:
+        labels: {app: report-render}
+      spec:
+        securityContext:
+          runAsNonRoot: true
+        containers:
+          - name: render
+            image: us-east4-docker.pkg.dev/example-fed/apps/render:7.2.4@sha256:2c511c5f30f17c31d1ae6b2d68a7743e31747179133b9990e3acd50b71069c21
+            resources:
+              requests: {cpu: 250m, memory: 1Gi}
+              limits: {memory: 1Gi}  # sized in the spring load test
+            securityContext:
+              allowPrivilegeEscalation: false
+
+live: ""
+policy: |
+  # Checked against every change the fix makes.
+  authorizedRegistries:
+    - us-east4-docker.pkg.dev/example-fed/
+  requireDigest: true
