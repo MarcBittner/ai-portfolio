@@ -93,6 +93,19 @@ func TestReviewQueueIsBounded(t *testing.T) {
 	done()
 }
 
+// The proxy in front of the app replaces 502, 503 and 504 with its own page.
+func TestAnotherSystemDownIsNotAGatewayError(t *testing.T) {
+	h := (&Server{Lab: lab.New(lab.Config{Dir: t.TempDir()}), GrafanaURL: "http://127.0.0.1:1", PrometheusURL: "http://127.0.0.1:1"}).Handler()
+	for req, want := range map[string]int{"GET /api/alerts": 424, "GET /grafana/d/cache": 424, "GET /api/snapshot.json": 424, "GET /api/report.md": 424} {
+		method, path, _ := strings.Cut(req, " ")
+		rec := httptest.NewRecorder()
+		h.ServeHTTP(rec, httptest.NewRequest(method, path, nil))
+		if rec.Code != want {
+			t.Errorf("%s = %d, want %d: %s", req, rec.Code, want, rec.Body)
+		}
+	}
+}
+
 func TestSamplePlansLoad(t *testing.T) {
 	cases := planCases()
 	if len(cases) != 5 {

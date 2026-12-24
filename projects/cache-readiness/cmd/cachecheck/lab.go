@@ -1,6 +1,7 @@
 package main
 
 import (
+	"bytes"
 	"context"
 	"crypto/rand"
 	"encoding/hex"
@@ -8,6 +9,7 @@ import (
 	"flag"
 	"fmt"
 	"log"
+	"net"
 	"net/http"
 	"os"
 	"os/exec"
@@ -20,6 +22,18 @@ import (
 	"github.com/MarcBittner/ai-portfolio/projects/cache-readiness/internal/web"
 )
 
+// startHelper starts a process that the kernel should end first if memory runs out:
+// a helper comes back by itself, while the main process takes the cluster with it.
+func startHelper(cmd *exec.Cmd) error {
+	if err := cmd.Start(); err != nil {
+		return err
+	}
+	if err := os.WriteFile(fmt.Sprintf("/proc/%d/oom_score_adj", cmd.Process.Pid), []byte("500"), 0o644); err != nil {
+		log.Printf("%s: %v", cmd.Path, err)
+	}
+	return nil
+}
+
 // keep restarts a helper process for as long as the lab runs.
 func keep(ctx context.Context, name string, mk func() *exec.Cmd) {
 	go func() {
@@ -27,7 +41,7 @@ func keep(ctx context.Context, name string, mk func() *exec.Cmd) {
 			cmd := mk()
 			cmd.Stderr = os.Stderr
 			start := time.Now()
-			if err := cmd.Start(); err != nil {
+			if err := startHelper(cmd); err != nil {
 				log.Printf("%s: %v", name, err)
 				return
 			}
@@ -46,8 +60,40 @@ func keep(ctx context.Context, name string, mk func() *exec.Cmd) {
 	}()
 }
 
-// helpers starts Prometheus, redis_exporter and Grafana when the image has them.
-func helpers(ctx context.Context, l *lab.Lab, deploy, data string) (prom, graf string, err error) {
+func defaultListen() string {
+	if p := os.Getenv("PORT"); p != "" {
+		return ":" + p
+	}
+	return ":8080"
+}
+
+// prometheusConfig copies the config and its rules, with the scrape target on the port in use.
+func prometheusConfig(deploy, data, listen string) (string, error) {
+	_, port, err := net.SplitHostPort(listen)
+	if err != nil {
+		return "", err
+	}
+	dir := filepath.Join(data, "prom-config")
+	if err := os.MkdirAll(dir, 0o700); err != nil {
+		return "", err
+	}
+	for _, name := range []string{"prometheus.yml", "rules.yml"} {
+		b, err := os.ReadFile(filepath.Join(deploy, name))
+		if err != nil {
+			return "", err
+		}
+		b = bytes.ReplaceAll(b, []byte("127.0.0.1:8080"), []byte("127.0.0.1:"+port))
+		if err := os.WriteFile(filepath.Join(dir, name), b, 0o600); err != nil {
+			return "", err
+		}
+	}
+	return filepath.Join(dir, "prometheus.yml"), nil
+}
+
+const grafanaURL = "http://127.0.0.1:3000"
+
+// helpers starts Prometheus and redis_exporter when the image has them, and readies Grafana.
+func helpers(ctx context.Context, l *lab.Lab, deploy, data, listen string) (prom string, graf *onDemand, err error) {
 	have := func(bin string) (string, bool) { p, err := exec.LookPath(bin); return p, err == nil }
 	if bin, ok := have("redis_exporter"); ok {
 		keep(ctx, "redis_exporter", func() *exec.Cmd {
@@ -58,18 +104,21 @@ func helpers(ctx context.Context, l *lab.Lab, deploy, data string) (prom, graf s
 	}
 	if bin, ok := have("prometheus"); ok {
 		prom = "http://127.0.0.1:9090"
+		config, err := prometheusConfig(deploy, data, listen)
+		if err != nil {
+			return "", nil, err
+		}
 		keep(ctx, "prometheus", func() *exec.Cmd {
-			return exec.Command(bin, "--config.file="+filepath.Join(deploy, "prometheus.yml"), "--storage.tsdb.path="+filepath.Join(data, "prom"),
+			return exec.Command(bin, "--config.file="+config, "--storage.tsdb.path="+filepath.Join(data, "prom"),
 				"--storage.tsdb.retention.time=6h", "--storage.tsdb.retention.size=200MB", "--web.listen-address=127.0.0.1:9090", "--log.level=warn", "--query.timeout=10s", "--query.max-samples=5000000", "--query.max-concurrency=4")
 		})
 	}
 	if bin, ok := have("grafana"); ok {
 		home := os.Getenv("GRAFANA_HOME")
-		graf = "http://127.0.0.1:3000"
 		provisioning := filepath.Join(deploy, "grafana", "provisioning")
 		gdata := filepath.Join(data, "grafana")
 		if err := os.MkdirAll(gdata, 0o700); err != nil {
-			return "", "", err
+			return "", nil, err
 		}
 		env := os.Environ()
 		for _, kv := range []string{"GF_PATHS_DATA=" + gdata, "GF_PATHS_LOGS=" + gdata + "/logs", "GF_PATHS_PLUGINS=" + gdata + "/plugins",
@@ -78,18 +127,24 @@ func helpers(ctx context.Context, l *lab.Lab, deploy, data string) (prom, graf s
 			"GF_SECURITY_ADMIN_PASSWORD=" + randomPassword()} {
 			env = append(env, kv)
 		}
-		keep(ctx, "grafana", func() *exec.Cmd {
-			c := exec.Command(bin, "server", "--homepath="+home, "--config="+filepath.Join(deploy, "grafana", "grafana.ini"))
-			c.Env = env
-			return c
-		})
+		graf = &onDemand{name: "grafana", ready: grafanaURL + "/grafana/api/health", idle: 10 * time.Minute,
+			mk: func() *exec.Cmd {
+				c := exec.Command(bin, "server", "--homepath="+home, "--config="+filepath.Join(deploy, "grafana", "grafana.ini"))
+				c.Env = env
+				return c
+			},
+			paused: func() bool {
+				run := l.State(1 << 62).Run
+				return run != nil && run.State == "running"
+			}}
+		go graf.watch(ctx, 300*time.Millisecond)
 	}
 	return prom, graf, nil
 }
 
 func serveLab(ctx context.Context, args []string) error {
 	f := flag.NewFlagSet("serve-lab", flag.ContinueOnError)
-	listen := f.String("listen", ":8080", "address of the page")
+	listen := f.String("listen", defaultListen(), "address of the page; the default port is $PORT, or 8080")
 	data := f.String("data", filepath.Join(os.TempDir(), "cachecheck-lab"), "working directory, wiped at start")
 	deploy := f.String("deploy", "deploy", "directory with prometheus.yml and grafana/")
 	redisBin := f.String("redis-server", "redis-server", "redis-server binary")
@@ -118,11 +173,14 @@ func serveLab(ctx context.Context, args []string) error {
 	if err := l.Start(ctx); err != nil {
 		return fmt.Errorf("start the lab cluster: %w", err)
 	}
-	prom, graf, err := helpers(ctx, l, abs, *data)
+	prom, graf, err := helpers(ctx, l, abs, *data, *listen)
 	if err != nil {
 		return err
 	}
-	s := &web.Server{Lab: l, PrometheusURL: prom, GrafanaURL: graf}
+	s := &web.Server{Lab: l, PrometheusURL: prom}
+	if graf != nil {
+		s.GrafanaURL, s.WakeGrafana = grafanaURL, graf.Wake
+	}
 	srv := &http.Server{Addr: *listen, Handler: s.Handler(), ReadHeaderTimeout: 5 * time.Second, ReadTimeout: 30 * time.Second, IdleTimeout: 2 * time.Minute}
 	go func() {
 		<-ctx.Done()

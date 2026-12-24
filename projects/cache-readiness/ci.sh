@@ -14,7 +14,7 @@ tests=$!
 docker build -q -t "$tag" . >/dev/null
 ci_container 8080 "cachecheck help >/dev/null" --cpus 3 --memory 4g --cap-drop ALL "$tag"
 for _ in $(seq 1 90); do curl -sf "http://127.0.0.1:$CI_PORT/health" >/dev/null && break; sleep 1; done
-(cd e2e && npm ci --no-audit --no-fund && npx playwright install chromium && BASE="http://127.0.0.1:$CI_PORT" node tour.mjs)
+(cd e2e && npm ci --no-audit --no-fund && npx playwright install chromium && export BASE="http://127.0.0.1:$CI_PORT" && node tour.mjs && node verdicts.mjs)
 
 bash infra/check.sh
 

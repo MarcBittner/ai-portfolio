@@ -38,7 +38,7 @@ Measured on 2026-12-22 on the lab cluster (Redis 7.4.6, 40,000 to 60,000 keys a 
 - One review: 25,900 to 26,600 commands, 2.5 s of wall time (2 s of it is waiting between the two `INFO` samples).
 - Command time on a sampled replica (integration test run): 14 to 19 ms in total. On a primary: under 1 ms.
 - Service p99 under load (1200 lookups a second), three pairs of 20 s windows: 23.4 to 24.1 ms without a review,
-  23.7 to 24.1 ms with reviews back to back. No difference seen.
+  23.7 to 24.1 ms with reviews back to back. No difference seen. The load generator sent in 5 ms steps then; it now uses 1 ms, so today's figures are a little lower.
 - One test run with Go's race detector on, on a busy host, showed 102 ms with reviews and 25 ms without. There the
   tool, the service and the load generator share one slowed process, so measure on your own system.
 

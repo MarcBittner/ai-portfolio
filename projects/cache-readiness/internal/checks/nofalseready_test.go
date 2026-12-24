@@ -4,6 +4,7 @@ import (
 	"bytes"
 	"encoding/json"
 	"os"
+	"strings"
 	"testing"
 	"time"
 
@@ -54,6 +55,13 @@ func encryptionOff(t *testing.T) *plan.Declared {
 		t.Fatal(err)
 	}
 	return d
+}
+
+func TestEncryptionOffIsNamed(t *testing.T) {
+	r := Review(Input{Snap: healthy(), Peak: 1.5, Plan: encryptionOff(t)})
+	if f := find(t, r, "TF1"); r.Overall != NotReady || !strings.Contains(f.Summary, "encryption in transit off") {
+		t.Fatalf("%s: %s", r.Overall, f.Summary)
+	}
 }
 
 // A missing, stale or unread input is never a pass.

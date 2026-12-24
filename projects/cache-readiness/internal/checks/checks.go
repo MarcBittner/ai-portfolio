@@ -1278,13 +1278,13 @@ func sl1(in Input, f *Finding) {
 }
 
 func tf1(in Input, f *Finding) {
-	f.Threshold = "fail if the replication group is destroyed and recreated; warn on node type, engine version, shard count, fewer replicas or parameter changes"
+	f.Threshold = "fail if the replication group is destroyed and recreated or encryption in transit is turned off; warn on node type, engine version, shard count, fewer replicas or parameter changes"
 	f.Sources = []Source{src("Terraform plan actions", "https://developer.hashicorp.com/terraform/internals/json-format"), ours("which changes need a test failover first")}
 	if in.Plan == nil || in.Plan.Kind != "plan" {
 		skip(f, "needs a plan file (terraform show -json of a saved plan)")
 		return
 	}
-	replaced := false
+	replaced, plaintext, grown := false, false, false
 	var flagged, absent []string
 	destroyed := []string{}
 	for _, o := range in.Plan.Other {
@@ -1322,9 +1322,11 @@ func tf1(in Input, f *Finding) {
 			switch {
 			// Adding replicas moves no slot and takes no node away.
 			case c.Name == "replicas_per_node_group" && more(c.From, c.To):
+				grown = true
 				f.Evidence = append(f.Evidence, fmt.Sprintf("replicas per shard: %s -> %s, added alongside", c.From, c.To))
 			case c.Name == "tags" || c.Name == "tags_all" || c.Name == "description":
 			default:
+				plaintext = plaintext || c.Name == "transit_encryption_enabled" && c.From == "true" && (c.To == "false" || c.To == "(unset)")
 				flagged = append(flagged, fmt.Sprintf("%s: %s -> %s", c.Name, c.From, c.To))
 			}
 		}
@@ -1343,10 +1345,17 @@ func tf1(in Input, f *Finding) {
 		set(f, Fail, "Applying this plan destroys the replication group. Everything held only in it is lost.")
 		f.Measured = "replacement"
 		f.Fix = "Stop. Find the attribute that forces replacement. If it must change, make a new group, copy or warm it, then switch clients.\nlifecycle {\n  prevent_destroy = true\n}"
+	case plaintext:
+		set(f, Fail, "This plan turns encryption in transit off. Passwords and data would cross the network in the clear.")
+		f.Measured = fmt.Sprintf("%d change(s) to review", len(flagged))
+		f.Fix = "Keep transit_encryption_enabled = true. If a client cannot use TLS yet, fix that client first."
 	case len(flagged) > 0:
 		set(f, Warn, "The plan changes a running cluster. Test failover and client behaviour first, then apply in a quiet window.")
 		f.Measured = fmt.Sprintf("%d change(s) to review", len(flagged))
 		f.Fix = "Apply to a staging group first. aws elasticache test-failover before and after."
+	case grown:
+		set(f, Pass, "The plan adds replicas alongside the running nodes. It replaces nothing and moves no slot.")
+		f.Measured = "no risky action"
 	default:
 		set(f, Pass, "Nothing in the plan replaces or changes the cluster, tags and description aside.")
 		f.Measured = "no risky action"
@@ -1426,9 +1435,12 @@ func tf2(in Input, f *Finding) {
 	}
 	worse(f, Pass)
 	f.Measured = fmt.Sprintf("%d setting(s) compared", compared)
-	if f.Verdict == Pass {
+	switch {
+	case f.Verdict == Pass && in.Plan.Kind == "plan":
+		f.Summary = "The cluster is what the file expects before this change."
+	case f.Verdict == Pass:
 		f.Summary = "What is declared is what runs."
-	} else {
+	default:
 		f.Summary = "The cluster is not what the file says it is."
 	}
 }

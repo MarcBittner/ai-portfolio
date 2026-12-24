@@ -43,6 +43,8 @@ type Server struct {
 	Lab           *lab.Lab
 	PrometheusURL string
 	GrafanaURL    string
+	// WakeGrafana returns once Grafana answers; it runs only while it is used.
+	WakeGrafana func(context.Context) error
 
 	reviewMu sync.Mutex
 	queue    chan struct{}
@@ -171,10 +173,11 @@ type reviewResponse struct {
 	Snapshot *snapshot.Snapshot `json:"snapshot,omitempty"`
 	Plan     *plan.Declared     `json:"plan,omitempty"`
 	Notes    []string           `json:"notes,omitempty"`
-	At       int64              `json:"at,omitempty"`
-	AgeMS    int64              `json:"age_ms"`
-	By       string             `json:"by,omitempty"`
-	run      int
+	// At is when the review began: a change after it is not in the report.
+	At    int64  `json:"at,omitempty"`
+	AgeMS int64  `json:"age_ms"`
+	By    string `json:"by,omitempty"`
+	run   int
 }
 
 func clampPeak(p float64) float64 {
@@ -192,7 +195,7 @@ func (s *Server) review(ctx context.Context, q reviewRequest) (*reviewResponse, 
 	defer done()
 	ctx, cancel := context.WithTimeout(ctx, 20*time.Second)
 	defer cancel()
-	out := &reviewResponse{}
+	out := &reviewResponse{At: time.Now().UnixMilli()}
 	snap, err := s.Collect(ctx)
 	if err != nil {
 		return nil, err
@@ -324,7 +327,7 @@ func (s *Server) grafana() http.Handler {
 	target, err := url.Parse(s.GrafanaURL)
 	if err != nil || s.GrafanaURL == "" {
 		return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-			fail(w, http.StatusServiceUnavailable, errors.New("Grafana is not running here"))
+			fail(w, http.StatusConflict, errors.New("Grafana is not running here"))
 		})
 	}
 	p := &httputil.ReverseProxy{Rewrite: func(pr *httputil.ProxyRequest) {
@@ -334,7 +337,7 @@ func (s *Server) grafana() http.Handler {
 		pr.Out.Header.Del("Cookie")
 	}, ModifyResponse: func(res *http.Response) error { res.Header.Del("Set-Cookie"); return nil },
 		ErrorHandler: func(w http.ResponseWriter, r *http.Request, err error) {
-			fail(w, http.StatusServiceUnavailable, errors.New("Grafana is starting"))
+			fail(w, http.StatusFailedDependency, errors.New("Grafana is starting"))
 		}}
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		clean := path.Clean(r.URL.Path)
@@ -351,6 +354,12 @@ func (s *Server) grafana() http.Handler {
 		if r.Method == http.MethodPost {
 			r.Body = http.MaxBytesReader(w, r.Body, 64<<10)
 		}
+		if s.WakeGrafana != nil {
+			if err := s.WakeGrafana(r.Context()); err != nil {
+				fail(w, http.StatusConflict, err)
+				return
+			}
+		}
 		p.ServeHTTP(w, r)
 	})
 }
@@ -360,12 +369,12 @@ func (s *Server) alerts(w http.ResponseWriter, r *http.Request) {
 	defer cancel()
 	req, err := http.NewRequestWithContext(ctx, "GET", s.PrometheusURL+"/api/v1/rules?type=alert", nil)
 	if err != nil || s.PrometheusURL == "" {
-		fail(w, http.StatusServiceUnavailable, errors.New("Prometheus is not running here"))
+		fail(w, http.StatusConflict, errors.New("Prometheus is not running here"))
 		return
 	}
 	res, err := http.DefaultClient.Do(req)
 	if err != nil {
-		fail(w, http.StatusServiceUnavailable, errors.New("Prometheus is starting"))
+		fail(w, http.StatusFailedDependency, errors.New("Prometheus is starting"))
 		return
 	}
 	defer res.Body.Close()
@@ -421,7 +430,7 @@ func (s *Server) Handler() http.Handler {
 		s.Lab.Watch()
 		out, err := s.review(r.Context(), q)
 		if err != nil {
-			fail(w, http.StatusServiceUnavailable, err)
+			fail(w, http.StatusFailedDependency, err)
 			return
 		}
 		out.By = visitor(w, r)
@@ -442,7 +451,7 @@ func (s *Server) Handler() http.Handler {
 		peak, _ := strconv.ParseFloat(r.URL.Query().Get("peak"), 64)
 		out, err := s.review(r.Context(), reviewRequest{Peak: peak, Plan: r.URL.Query().Get("plan")})
 		if err != nil {
-			fail(w, http.StatusServiceUnavailable, err)
+			fail(w, http.StatusFailedDependency, err)
 			return
 		}
 		w.Header().Set("Content-Type", "text/markdown; charset=utf-8")
@@ -458,7 +467,7 @@ func (s *Server) Handler() http.Handler {
 		defer done()
 		snap, err := s.Collect(r.Context())
 		if err != nil {
-			fail(w, http.StatusServiceUnavailable, err)
+			fail(w, http.StatusFailedDependency, err)
 			return
 		}
 		w.Header().Set("Content-Disposition", `attachment; filename="snapshot.json"`)
@@ -506,7 +515,7 @@ func (s *Server) Handler() http.Handler {
 		s.Lab.Watch()
 		t, err := s.Lab.TraceOne(r.Context())
 		if err != nil {
-			fail(w, http.StatusServiceUnavailable, err)
+			fail(w, http.StatusFailedDependency, err)
 			return
 		}
 		reply(w, 200, t)

@@ -135,3 +135,6 @@ td.wrap{white-space:normal;min-width:220px}
 .showed{border-left:6px solid var(--accent)}
 h2.section{margin:22px 0 10px}
 @media (max-width:600px){.strip div{flex-basis:45%}.hero .note{display:none}}
+#stale[hidden]{display:none}
+.stale{filter:grayscale(1);opacity:.55}
+.stale .verdict,.stale .verdict strong{color:var(--soft);border-left-color:var(--nc)}

@@ -10,6 +10,9 @@ import (
 
 const NodeSource = "https://docs.aws.amazon.com/AmazonElastiCache/latest/dg/CacheNodes.SupportedTypes.html"
 
+// MaxNodes is the most nodes one ElastiCache cluster can have, after a quota increase.
+const MaxNodes = 500
+
 // Nodes are memory sizes from AWS's list of supported node types, read 2026-12-22.
 var Nodes = []Node{{"cache.m7g.large", 6.38}, {"cache.r7g.large", 13.07}, {"cache.r7g.xlarge", 26.32}, {"cache.r7g.2xlarge", 52.82}, {"cache.r7g.4xlarge", 105.81}}
 
@@ -85,6 +88,9 @@ func Compute(in Input) (Result, error) {
 	ops := in.PeakRPS * in.CmdsPerReq
 	byOps := int(math.Ceil(ops / (in.ShardOps * in.Headroom / 100)))
 	need := func(n Node) int { return max(1, byOps, int(math.Ceil(gib(data)/perShard(n)))) }
+	if n := math.Max(math.Ceil(ops/(in.ShardOps*in.Headroom/100)), math.Ceil(gib(data)/perShard(node))) * float64(1+in.Replicas); n > MaxNodes {
+		return r, fmt.Errorf("that needs %.0f nodes, and one ElastiCache cluster can have at most %d nodes: choose a larger node type, or split the workload over several clusters", n, MaxNodes)
+	}
 	byMem := int(math.Ceil(gib(data) / perShard(node)))
 	r.Shards, r.Replicas = need(node), in.Replicas
 	r.Nodes = r.Shards * (1 + in.Replicas)
@@ -117,8 +123,9 @@ func Compute(in Input) (Result, error) {
 		}
 	}
 	for _, n := range Nodes {
-		s := need(n)
-		r.Options = append(r.Options, Option{n.Name, s, s * (1 + in.Replicas)})
+		if s := need(n); s*(1+in.Replicas) <= MaxNodes {
+			r.Options = append(r.Options, Option{n.Name, s, s * (1 + in.Replicas)})
+		}
 	}
 	return r, nil
 }

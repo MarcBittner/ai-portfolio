@@ -19,7 +19,6 @@ import (
 const latestFor = 2 * time.Minute
 
 func (s *Server) keep(out *reviewResponse) {
-	out.At = time.Now().UnixMilli()
 	if run := s.Lab.State(1 << 62).Run; run != nil {
 		out.run = run.ID
 	}
@@ -39,14 +38,12 @@ func (s *Server) latestReview(w http.ResponseWriter, r *http.Request) {
 	if stale {
 		out, err := s.review(r.Context(), reviewRequest{Peak: 1.5})
 		if err != nil {
-			fail(w, http.StatusServiceUnavailable, err)
+			fail(w, http.StatusFailedDependency, err)
 			return
 		}
 		out.By = me
 		if len(out.Notes) == 0 {
 			s.keep(out)
-		} else {
-			out.At = time.Now().UnixMilli()
 		}
 		last = out
 	}
@@ -103,7 +100,7 @@ func (s *Server) fool(w http.ResponseWriter, r *http.Request) {
 	defer cancel()
 	snap, err := s.Collect(ctx)
 	if err != nil {
-		fail(w, http.StatusServiceUnavailable, err)
+		fail(w, http.StatusFailedDependency, err)
 		return
 	}
 	out := foolResult{Case: kind}

@@ -16,11 +16,15 @@ import (
 const (
 	Devices = 40000
 	// newKept bounds the new devices held, so the lab does not fill over days.
-	newKept     = 4000
-	maxInFlight = 4000
+	newKept = 4000
+	// maxInFlight is above one second of full load, the longest a lookup waits on the store.
+	maxInFlight = 1600
+	// frozenInFlight is the limit while a node hangs: every lookup for it waits for
+	// seconds and holds about 60 KiB, which the container does not have.
+	frozenInFlight = 300
 )
 
-// DeviceID is the fingerprint of the nth seeded device.
+// DeviceID is the id of the nth seeded device.
 func DeviceID(n int) string {
 	return fmt.Sprintf("%016x", uint64(n+1)*0x9e3779b97f4a7c15)
 }
@@ -43,6 +47,7 @@ type Load struct {
 	freshAt   int
 	retired   []string
 	inflight  atomic.Int64
+	limit     atomic.Int64
 	Dropped   atomic.Int64
 	Sent      atomic.Int64
 	mu        sync.Mutex
@@ -70,8 +75,9 @@ type Stamped struct {
 func NewLoad(base string) *Load {
 	rng := rand.New(rand.NewPCG(uint64(time.Now().UnixNano()), 7))
 	l := &Load{url: base, listeners: map[*listener]bool{}, rng: rng, zipf: rand.NewZipf(rng, 1.07, 30, Devices-1),
-		http: &http.Client{Timeout: 8 * time.Second, Transport: &http.Transport{MaxIdleConns: 512, MaxIdleConnsPerHost: 512}}}
+		http: &http.Client{Timeout: 8 * time.Second, Transport: &http.Transport{MaxIdleConns: 512, MaxIdleConnsPerHost: 512, IdleConnTimeout: 10 * time.Second}}}
 	l.NewPct.Store(2)
+	l.limit.Store(maxInFlight)
 	return l
 }
 
@@ -94,7 +100,7 @@ func (l *Load) pick() (fp, customer string) {
 }
 
 func (l *Load) Run(ctx context.Context) {
-	tick := time.NewTicker(5 * time.Millisecond)
+	tick := time.NewTicker(time.Millisecond)
 	defer tick.Stop()
 	next := time.Now()
 	for {
@@ -122,7 +128,7 @@ func (l *Load) Run(ctx context.Context) {
 				next = now
 			}
 			for ; next.Before(now); next = next.Add(gap) {
-				if l.inflight.Load() >= maxInFlight {
+				if l.inflight.Load() >= l.limit.Load() {
 					l.Dropped.Add(1)
 					l.record(next, false, false)
 					continue
