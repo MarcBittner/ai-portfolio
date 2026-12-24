@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Reliability paved road for Rails and Sidekiq teams</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 15px/1.5 system-ui, sans-serif; color: #17202a; background: #f6f7f9; }
+  header { background: #102a2e; color: #fff; padding: 14px 20px; }
+  header a { color: #fff; margin-right: 16px; }
+  header h1 { font-size: 19px; margin: 0 0 4px; }
+  header p { margin: 0 0 6px; color: #c9dcdf; }
+  main { max-width: 1120px; margin: 0 auto; padding: 16px; }
+  section { background: #fff; border: 1px solid #dde1e6; border-radius: 8px; padding: 14px 16px; margin-bottom: 16px; }
+  h2 { font-size: 16px; margin: 0 0 8px; }
+  .scroll { overflow-x: auto; }
+  table { border-collapse: collapse; width: 100%; }
+  th, td { text-align: left; padding: 6px 10px; border-bottom: 1px solid #eceef1; vertical-align: top; }
+  th { font-size: 12px; text-transform: uppercase; color: #5b6670; }
+  .bad { color: #b42318; font-weight: 600; }
+  .ok { color: #067647; font-weight: 600; }
+  .muted { color: #5b6670; }
+  .tag { display: inline-block; border-radius: 10px; padding: 0 8px; background: #fdf0d5; font-size: 12px; white-space: nowrap; }
+  .row { display: flex; flex-wrap: wrap; gap: 12px; align-items: end; }
+  .stat { border: 1px solid #dde1e6; border-radius: 6px; padding: 8px 12px; min-width: 150px; }
+  .stat b { display: block; font-size: 22px; }
+  select, button { font: inherit; max-width: 100%; padding: 4px 8px; }
+  pre { overflow-x: auto; background: #0f1b1e; color: #d8eef0; padding: 12px; border-radius: 6px; font-size: 12px; }
+  svg { max-width: 100%; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Reliability paved road for Rails and Sidekiq teams</h1>
+  <p>One SLO standard for every product team, and the risks to fix before anyone is paged. Invented data.</p>
+  <%= link_to "Review", root_path %><%= link_to "The standard", standard_path %>
+</header>
+<main><%= yield %></main>
+</body>
+</html>

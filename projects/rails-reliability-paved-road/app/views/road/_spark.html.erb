@@ -1,0 +1,4 @@
+<% top = values.max.to_f; low = values.min.to_f; span = [top - low, 0.0001].max %>
+<svg width="120" height="28" viewBox="0 0 120 28" role="img" aria-label="six week trend">
+  <polyline fill="none" stroke="#b54708" stroke-width="2" points="<%= values.each_with_index.map { |v, i| "#{(i * 118.0 / (values.size - 1) + 1).round(1)},#{(25 - (v - low) / span * 22).round(1)}" }.join(" ") %>"/>
+</svg>

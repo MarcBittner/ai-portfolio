@@ -1,0 +1,42 @@
+<section>
+  <%= form_with url: root_path, method: :get, class: "row" do %>
+    <label>Product team <%= select_tag :team, options_for_select([["All teams", ""]] + PavedRoad::Catalog.teams.map { |t| [t, t] }, @team) %></label>
+    <%= submit_tag "Show", name: nil %>
+  <% end %>
+</section>
+
+<section id="opportunities">
+  <h2>Fix before it pages: <%= @findings.size %> opportunities</h2>
+  <p class="muted">Found from trends and queue arithmetic. None of these has to be an incident first.</p>
+  <div class="scroll"><table>
+    <tr><th>Bites in</th><th>Service</th><th>What was found</th><th>Next step</th><th>Six weeks</th></tr>
+    <% @findings.each do |f| %>
+      <tr>
+        <td class="<%= "bad" if f.days && f.days <= 30 %>"><%= f.days ? (f.days.zero? ? "now" : "#{f.days} days") : "cost" %></td>
+        <td><%= link_to f.service.name, service_path(f.service.id) %><br><span class="muted"><%= f.service.team %></span></td>
+        <td style="min-width:240px"><span class="tag"><%= f.kind %></span> <b><%= f.title %></b><br><%= f.evidence %></td>
+        <td style="min-width:200px"><%= f.action %></td>
+        <td><%= render "spark", values: f.trend if f.trend %></td>
+      </tr>
+    <% end %>
+  </table></div>
+</section>
+
+<section id="services">
+  <h2>Services and their 30-day error budget</h2>
+  <div class="scroll"><table>
+    <tr><th>Service</th><th>Team</th><th>Tier</th><th>SLO</th><th>Actual</th><th>Budget left</th><th>Standard</th></tr>
+    <% @services.each do |s| %>
+      <% st = PavedRoad::Slo.status(PavedRoad::Telemetry.for(s), s.target) %>
+      <tr>
+        <td><%= link_to s.name, service_path(s.id) %><br><span class="muted"><%= s.does %></span></td>
+        <td><%= s.team %></td>
+        <td><%= s.tier %></td>
+        <td><%= s.target %>%</td>
+        <td><%= "%.3f" % st.sli %>%</td>
+        <td class="<%= st.budget_left < 0 ? "bad" : "ok" %>"><%= st.budget_left.round %>%</td>
+        <td><%= PavedRoad::Standard.score(s) %> of <%= PavedRoad::Standard::ITEMS.size %></td>
+      </tr>
+    <% end %>
+  </table></div>
+</section>

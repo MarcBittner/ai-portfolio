@@ -1,0 +1,59 @@
+<section>
+  <h2><%= @service.name %> <span class="muted">· <%= @service.team %> · <%= @service.tier_info.label %></span></h2>
+  <p><%= @service.does %>. In one sentence: <b><%= @objective %>% of requests succeed over 30 days</b>, p95 under <%= @service.tier_info.latency_ms %> ms<%= ", and jobs on #{@service.queue} start within #{@service.tier_info.queue_latency_s} s" if @service.jobs? %>.</p>
+  <%= form_with url: service_path(@service.id), method: :get, class: "row" do %>
+    <label>SLO target <%= select_tag :objective, options_for_select(RoadController::OBJECTIVES.map { |o| ["#{o}%", o.to_s] }, @objective.to_s) %></label>
+    <label>Old threshold alert <%= select_tag :threshold, options_for_select(RoadController::THRESHOLDS.map { |t| ["errors over #{t}%", t.to_s] }, @threshold.to_s) %></label>
+    <%= submit_tag "Replay 30 days", name: nil %>
+  <% end %>
+</section>
+
+<section>
+  <h2>Error budget</h2>
+  <div class="row">
+    <div class="stat">Actual success<b><%= "%.3f" % @status.sli %>%</b></div>
+    <div class="stat">Budget left<b class="<%= @status.budget_left < 0 ? "bad" : "ok" %>"><%= @status.budget_left.round %>%</b></div>
+    <div class="stat">Burn rate<b><%= @status.burn.round(2) %></b></div>
+    <div class="stat">p95, last week<b><%= @p95.last %> ms</b></div>
+  </div>
+  <p class="muted">Failed requests per day, last 30 days.</p>
+  <% top = [@daily.max, 0.001].max %>
+  <svg width="600" height="70" viewBox="0 0 600 70" role="img" aria-label="daily error share">
+    <% @daily.each_with_index do |v, i| %>
+      <rect x="<%= i * 20 %>" y="<%= (70 - v / top * 68).round(1) %>" width="16" height="<%= (v / top * 68).round(1) %>" fill="<%= v / 100 > PavedRoad::Slo.budget_ratio(@objective) ? "#b42318" : "#3b7d86" %>"><title>day <%= i - 29 %>: <%= v.round(3) %>%</title></rect>
+    <% end %>
+  </svg>
+</section>
+
+<section id="alerting">
+  <h2>Alerting strategy, replayed on the same 30 days</h2>
+  <div class="scroll"><table>
+    <tr><th>Rule</th><th>Alerts raised</th><th>Outages caught</th><th>Alerts with no outage</th></tr>
+    <% [["Old: errors over #{@threshold}% in 5 minutes (page)", @static], ["Standard: fast burn (page)", @page]].each do |label, r| %>
+      <tr><td><%= label %></td><td><%= r.episodes.size %></td><td><%= r.caught %> of <%= r.incidents %></td><td class="<%= r.false_alarms.zero? ? "ok" : "bad" %>"><%= r.false_alarms %></td></tr>
+    <% end %>
+    <tr><td>Standard: slow burn (ticket)</td><td><%= @ticket.episodes.size %></td><td class="muted">not its job</td>
+      <td class="muted"><%= @ticket.episodes.empty? ? "0" : (@status.burn > 1 ? "#{@ticket.false_alarms}: a real slow leak" : @ticket.false_alarms) %></td></tr>
+  </table></div>
+  <p class="muted">An outage is one planted in the invented data, next to short one-off spikes that heal by themselves.</p>
+  <p><%= link_to "Download Prometheus rules", rules_path(@service.id, objective: @objective) %></p>
+  <pre><%= PavedRoad::Rules.for(@service, @objective) %></pre>
+</section>
+
+<section>
+  <h2>Standard checklist: <%= PavedRoad::Standard.score(@service) %> of <%= PavedRoad::Standard::ITEMS.size %></h2>
+  <div class="scroll"><table>
+    <% PavedRoad::Standard.results(@service).each do |item, ok| %>
+      <tr><td class="<%= ok ? "ok" : "bad" %>"><%= ok ? "done" : "open" %></td><td><%= item.label %></td><td><%= item.fix unless ok %></td></tr>
+    <% end %>
+  </table></div>
+</section>
+
+<% if @findings.any? %>
+<section>
+  <h2>Opportunities on this service</h2>
+  <% @findings.each do |f| %>
+    <p><span class="tag"><%= f.kind %></span> <b><%= f.title %></b><br><%= f.evidence %> <%= f.action %></p>
+  <% end %>
+</section>
+<% end %>

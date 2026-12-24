@@ -1,0 +1,32 @@
+<section>
+  <h2>Three tiers, so a team picks one word instead of designing targets</h2>
+  <div class="scroll"><table>
+    <tr><th>Tier</th><th>Success SLO</th><th>p95 latency</th><th>Job start</th></tr>
+    <% PavedRoad::Catalog::TIERS.each_value do |t| %>
+      <tr><td><%= t.label %></td><td><%= t.objective %>%</td><td><%= t.latency_ms %> ms</td><td><%= t.queue_latency_s %> s</td></tr>
+    <% end %>
+  </table></div>
+</section>
+
+<section id="adoption">
+  <h2>Adoption by product team</h2>
+  <div class="scroll"><table>
+    <tr><th>Team</th><th>Services</th><% PavedRoad::Standard::ITEMS.each do |i| %><th><%= i.label %></th><% end %></tr>
+    <% @adoption.each do |team, services, counts| %>
+      <tr><td><%= link_to team, root_path(team: team) %></td><td><%= services.size %></td>
+        <% counts.each do |c| %><td class="<%= c == services.size ? "ok" : "bad" %>"><%= c %>/<%= services.size %></td><% end %></tr>
+    <% end %>
+  </table></div>
+</section>
+
+<section>
+  <h2>What a team adds to join</h2>
+<pre># config/application.rb
+config.middleware.use PavedRoad::RackMetrics, PavedRoad.registry, service: "ledger-api"
+
+# config/initializers/sidekiq.rb
+Sidekiq.configure_server do |config|
+  config.server_middleware { |chain| chain.add PavedRoad::SidekiqMiddleware }
+end</pre>
+  <p>This app runs the first line itself: <%= link_to "see its own metrics", metrics_path %>.</p>
+</section>
