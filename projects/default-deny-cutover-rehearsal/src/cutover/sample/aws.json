@@ -1,0 +1,78 @@
+{
+  "Vpc": {
+    "VpcId": "vpc-0a51",
+    "CidrBlock": "10.50.0.0/16",
+    "Attachment": "10.255.1.2",
+    "Gateway": "10.255.1.1"
+  },
+  "Instances": [
+    {
+      "Name": "care-plan",
+      "PrivateIpAddress": "10.50.12.20",
+      "SecurityGroups": [
+        "sg-careplan"
+      ]
+    },
+    {
+      "Name": "backup-store",
+      "PrivateIpAddress": "10.50.30.5",
+      "SecurityGroups": [
+        "sg-backup"
+      ]
+    }
+  ],
+  "SecurityGroups": [
+    {
+      "GroupId": "sg-careplan",
+      "GroupName": "care-plan",
+      "IpPermissions": [
+        {
+          "IpProtocol": "-1",
+          "IpRanges": [
+            {
+              "CidrIp": "10.0.0.0/8",
+              "Description": "cutover wave 2: everything internal"
+            }
+          ]
+        },
+        {
+          "IpProtocol": "tcp",
+          "FromPort": 443,
+          "ToPort": 443,
+          "IpRanges": [
+            {
+              "CidrIp": "10.21.0.0/18",
+              "Description": "nurses at home"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "GroupId": "sg-backup",
+      "GroupName": "backup-store",
+      "IpPermissions": [
+        {
+          "IpProtocol": "-1",
+          "IpRanges": [
+            {
+              "CidrIp": "10.0.0.0/8",
+              "Description": "cutover wave 2: everything internal"
+            }
+          ]
+        },
+        {
+          "IpProtocol": "tcp",
+          "FromPort": 443,
+          "ToPort": 443,
+          "IpRanges": [
+            {
+              "CidrIp": "10.30.20.15/32",
+              "Description": "nightly database backup"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

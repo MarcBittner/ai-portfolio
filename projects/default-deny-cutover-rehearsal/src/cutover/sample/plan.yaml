@@ -1,0 +1,196 @@
+# What the network is for: the waves, the segments and the services that must keep working.
+log: {from: 2026-12-01, to: 2026-12-21}
+
+waves:
+  - {number: 1, name: Building devices, date: 2027-01-09}
+  - {number: 2, name: Staff and desk phones, date: 2027-01-16}
+  - {number: 3, name: Acquired office, date: 2027-01-23}
+  - {number: 4, name: Data centre servers, date: 2027-01-30}
+
+# A login in the first group is also in the groups behind it.
+memberships:
+  CORP\care-coordinators: [CORP\all-staff]
+  CORP\nurse-clinicians: [CORP\all-staff]
+  CORP\call-supervisors: [CORP\all-staff]
+  CORP\finance-ops: [CORP\all-staff]
+  ACQ\care-team: [ACQ\everyone]
+
+# at: device/interface where the segment enters the network.
+segments:
+  - {name: Campus staff, at: fw-campus/staff, cidr: 10.20.0.0/20, kind: staff}
+  - {name: Desk phones, at: fw-campus/voice, cidr: 10.20.32.0/22, kind: devices}
+  - {name: Building devices, at: fw-campus/building, cidr: 10.20.48.0/22, kind: devices}
+  - {name: Home workers, at: fw-colo/remote, cidr: 10.21.0.0/18, kind: staff}
+  - {name: Acquired office staff, at: fw-acquired/office, cidr: 10.40.16.0/20, kind: staff}
+  - {name: Acquired servers, at: fw-acquired/servers, cidr: 10.40.200.0/24, kind: servers}
+  - {name: App servers, at: fw-colo/apps, cidr: 10.30.10.0/24, kind: servers}
+  - {name: Member data, at: fw-colo/data, cidr: 10.30.20.0/24, kind: servers}
+  - {name: File exchange, at: fw-colo/exchange, cidr: 10.30.90.0/24, kind: servers}
+  - {name: AWS, at: aws, cidr: 10.50.0.0/16, kind: servers}
+  - {name: Partner line, at: fw-colo/partners, cidr: 172.20.0.0/16, kind: partner}
+
+services:
+  - name: Member record app
+    from: [Campus staff, Home workers]
+    group: [CORP\care-coordinators, CORP\nurse-clinicians]
+    to: 10.30.10.10
+    ports: tcp/443
+    every: day
+    owner: Care applications
+    if_cut: Coordinators cannot open a member's record during a call
+  - name: Calls on desk phones
+    from: Desk phones
+    to: 10.30.10.20
+    ports: [tcp/5061, udp/16384-32767]
+    every: day
+    owner: Contact centre
+    if_cut: Desk phones cannot make or take calls
+  - name: Calls from home
+    from: Home workers
+    group: CORP\care-coordinators
+    to: 10.30.10.20
+    ports: [tcp/5061, udp/16384-32767]
+    every: day
+    owner: Contact centre
+    if_cut: Home workers cannot take calls
+  - name: Care plan service
+    from: [Campus staff, Home workers]
+    group: CORP\nurse-clinicians
+    to: 10.50.12.20
+    ports: tcp/443
+    every: day
+    owner: Clinical systems
+    if_cut: Nurses cannot read or change a care plan
+  - name: Call recordings
+    from: Campus staff
+    group: CORP\call-supervisors
+    to: 10.40.8.15
+    ports: tcp/443
+    every: day
+    owner: Contact centre
+    if_cut: Supervisors cannot review calls
+  - name: Month-end employer billing file
+    from: Campus staff
+    group: CORP\finance-ops
+    to: 10.30.90.10
+    ports: tcp/22
+    every: month
+    owner: Finance operations
+    if_cut: Employers get no invoice file on the last business day
+  - name: Name lookup, staff
+    from: [Campus staff, Home workers]
+    group: CORP\all-staff
+    to: 10.30.10.53
+    ports: udp/53
+    every: day
+    owner: Network engineering
+    if_cut: Nothing opens by name
+  - name: Name lookup, phones and building devices
+    from: [Desk phones, Building devices]
+    to: 10.30.10.53
+    ports: udp/53
+    every: day
+    owner: Network engineering
+    if_cut: Phones and door readers cannot find their servers
+  - name: Camera recording
+    from: Building devices
+    to: 10.30.10.62
+    ports: tcp/554
+    every: day
+    owner: Facilities
+    if_cut: Cameras stop recording
+  - name: Door readers
+    from: Building devices
+    to: 10.30.10.61
+    ports: tcp/443
+    every: day
+    owner: Facilities
+    if_cut: New badges do not work and door events are lost
+  - name: Record app, acquired office
+    from: Acquired office staff
+    group: ACQ\care-team
+    to: 10.30.10.10
+    ports: tcp/443
+    every: day
+    owner: Care applications
+    if_cut: The acquired team cannot open a member's record
+  - name: Name lookup, acquired office
+    from: Acquired office staff
+    group: ACQ\everyone
+    to: 10.30.10.53
+    ports: udp/53
+    every: day
+    owner: Network engineering
+    if_cut: Nothing opens by name in the acquired office
+  - name: Acquired claims feed
+    from: Acquired servers
+    hosts: 10.40.200.12
+    to: 10.30.90.10
+    ports: tcp/22
+    every: day
+    owner: Data integration
+    if_cut: Claims from the acquired plans do not arrive
+  - name: Record app to member database
+    from: App servers
+    hosts: 10.30.10.10
+    to: 10.30.20.15
+    ports: tcp/1433
+    every: day
+    owner: Care applications
+    if_cut: The record app is down for everybody
+  - name: Care plan service to member database
+    from: AWS
+    hosts: 10.50.12.20
+    to: 10.30.20.15
+    ports: tcp/1433
+    every: day
+    owner: Clinical systems
+    if_cut: Care plans show old member data
+  - name: Printing
+    from: App servers
+    hosts: 10.30.10.60
+    to: 10.20.51.0/24
+    ports: tcp/9100
+    every: day
+    owner: Workplace IT
+    if_cut: Printers stop
+  - name: Directory sync to Azure
+    from: App servers
+    hosts: 10.30.10.53
+    to: 10.40.4.10
+    ports: [tcp/88, tcp/135, tcp/389, tcp/445, tcp/49152-65535]
+    every: day
+    owner: Identity team
+    if_cut: Password changes and leavers do not reach Azure
+  - name: Nightly database backup
+    from: Member data
+    hosts: 10.30.20.15
+    to: 10.50.30.5
+    ports: tcp/443
+    every: day
+    owner: Database team
+    if_cut: There is no restore point off site
+  - name: Quarterly eligibility reload
+    from: File exchange
+    hosts: 10.30.90.10
+    to: 10.30.20.15
+    ports: tcp/1433
+    every: quarter
+    owner: Data integration
+    if_cut: New members of employer plans are unknown at the start of the quarter
+  - name: Health plan files in
+    from: Partner line
+    hosts: 172.20.5.10
+    to: 10.30.90.10
+    ports: tcp/22
+    every: day
+    owner: Data integration
+    if_cut: Claims and eligibility files do not arrive
+  - name: Health plan files out
+    from: File exchange
+    hosts: 10.30.90.10
+    to: 172.20.5.10
+    ports: tcp/22
+    every: week
+    owner: Data integration
+    if_cut: Health plans do not get our weekly report
