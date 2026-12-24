@@ -1,0 +1,138 @@
+Address,DisplayName,Type,Department,SizeGB,LargestItemMB,Wave
+ada.dorsey@aerofab.example,Ada Dorsey,UserMailbox,IT,15.9,4,1
+ben.kerr@aerofab.example,Ben Kerr,UserMailbox,IT,47.8,7,1
+cleo.stroud@aerofab.example,Cleo Stroud,UserMailbox,IT,35.1,6,1
+dan.bright@aerofab.example,Dan Bright,UserMailbox,IT,3.2,7,1
+esra.ivers@aerofab.example,Esra Ivers,UserMailbox,IT,16.5,46,1
+finn.pryor@aerofab.example,Finn Pryor,UserMailbox,IT,15.4,4,1
+gita.yates@aerofab.example,Gita Yates,UserMailbox,IT,32.5,58,1
+hugo.grady@aerofab.example,Hugo Grady,UserMailbox,IT,38.3,16,1
+iris.nolan@aerofab.example,Iris Nolan,UserMailbox,HR,3.2,28,1
+jon.vance@aerofab.example,Jon Vance,UserMailbox,HR,22.0,54,1
+kaya.egan@aerofab.example,Kaya Egan,UserMailbox,HR,27.8,33,1
+leo.lowell@aerofab.example,Leo Lowell,UserMailbox,HR,35.0,42,1
+mina.tilley@aerofab.example,Mina Tilley,UserMailbox,HR,34.7,20,1
+noah.calder@aerofab.example,Noah Calder,UserMailbox,HR,36.3,21,1
+orla.joyce@aerofab.example,Orla Joyce,UserMailbox,Executive,22.8,8,1
+paz.reyes@aerofab.example,Paz Reyes,UserMailbox,Executive,9.7,55,1
+quin.abbot@aerofab.example,Quin Abbot,UserMailbox,Executive,32.8,53,1
+rosa.hale@aerofab.example,Rosa Hale,UserMailbox,Executive,40.3,29,1
+sami.ortega@aerofab.example,Sami Ortega,UserMailbox,Executive,2.1,6,1
+tess.weller@aerofab.example,Tess Weller,UserMailbox,Contracts,2.6,12,2
+uma.farrow@aerofab.example,Uma Farrow,UserMailbox,Contracts,10.2,49,2
+vic.marsh@aerofab.example,Vic Marsh,UserMailbox,Contracts,7.4,17,2
+wren.usher@aerofab.example,Wren Usher,UserMailbox,Contracts,8.1,32,2
+yara.dorsey@aerofab.example,Yara Dorsey,UserMailbox,Contracts,20.0,33,2
+zane.kerr@aerofab.example,Zane Kerr,UserMailbox,Contracts,5.2,18,2
+ada.stroud@aerofab.example,Ada Stroud,UserMailbox,Contracts,27.7,25,2
+ben.bright@aerofab.example,Ben Bright,UserMailbox,Contracts,30.4,28,2
+cleo.ivers@aerofab.example,Cleo Ivers,UserMailbox,Contracts,38.5,49,2
+dan.pryor@aerofab.example,Dan Pryor,UserMailbox,Contracts,20.4,22,2
+esra.yates@aerofab.example,Esra Yates,UserMailbox,Contracts,7.7,6,2
+finn.grady@aerofab.example,Finn Grady,UserMailbox,Contracts,16.3,58,2
+gita.nolan@aerofab.example,Gita Nolan,UserMailbox,Finance,44.7,8,2
+hugo.vance@aerofab.example,Hugo Vance,UserMailbox,Finance,41.5,46,2
+iris.egan@aerofab.example,Iris Egan,UserMailbox,Finance,27.2,27,2
+jon.lowell@aerofab.example,Jon Lowell,UserMailbox,Finance,10.4,49,2
+kaya.tilley@aerofab.example,Kaya Tilley,UserMailbox,Finance,28.8,19,2
+leo.calder@aerofab.example,Leo Calder,UserMailbox,Finance,47.0,56,2
+mina.joyce@aerofab.example,Mina Joyce,UserMailbox,Finance,24.1,47,2
+noah.reyes@aerofab.example,Noah Reyes,UserMailbox,Finance,29.5,54,2
+orla.abbot@aerofab.example,Orla Abbot,UserMailbox,Finance,21.6,59,2
+paz.hale@aerofab.example,Paz Hale,UserMailbox,Finance,12.8,36,2
+quin.ortega@aerofab.example,Quin Ortega,UserMailbox,Finance,20.7,25,2
+rosa.weller@aerofab.example,Rosa Weller,UserMailbox,Finance,24.3,10,2
+sami.farrow@aerofab.example,Sami Farrow,UserMailbox,Programs,15.2,54,3
+tess.marsh@aerofab.example,Tess Marsh,UserMailbox,Programs,45.9,60,3
+uma.usher@aerofab.example,Uma Usher,UserMailbox,Programs,24.9,30,3
+vic.dorsey@aerofab.example,Vic Dorsey,UserMailbox,Programs,2.3,45,3
+wren.kerr@aerofab.example,Wren Kerr,UserMailbox,Programs,37.1,39,3
+yara.stroud@aerofab.example,Yara Stroud,UserMailbox,Programs,24.6,11,3
+zane.bright@aerofab.example,Zane Bright,UserMailbox,Programs,23.6,30,3
+ada.ivers@aerofab.example,Ada Ivers,UserMailbox,Programs,21.0,15,3
+ben.pryor@aerofab.example,Ben Pryor,UserMailbox,Programs,19.3,60,3
+cleo.yates@aerofab.example,Cleo Yates,UserMailbox,Programs,2.4,8,3
+dan.grady@aerofab.example,Dan Grady,UserMailbox,Programs,9.0,8,3
+esra.nolan@aerofab.example,Esra Nolan,UserMailbox,Programs,30.2,7,3
+finn.vance@aerofab.example,Finn Vance,UserMailbox,Programs,17.4,26,3
+gita.egan@aerofab.example,Gita Egan,UserMailbox,Programs,5.1,53,3
+hugo.lowell@aerofab.example,Hugo Lowell,UserMailbox,Quality,23.0,50,3
+iris.tilley@aerofab.example,Iris Tilley,UserMailbox,Quality,15.3,29,3
+jon.calder@aerofab.example,Jon Calder,UserMailbox,Quality,38.1,27,3
+kaya.joyce@aerofab.example,Kaya Joyce,UserMailbox,Quality,43.9,59,3
+leo.reyes@aerofab.example,Leo Reyes,UserMailbox,Quality,35.2,34,3
+mina.abbot@aerofab.example,Mina Abbot,UserMailbox,Quality,42.5,25,3
+noah.hale@aerofab.example,Noah Hale,UserMailbox,Quality,34.1,35,3
+orla.ortega@aerofab.example,Orla Ortega,UserMailbox,Quality,40.3,24,3
+paz.weller@aerofab.example,Paz Weller,UserMailbox,Quality,31.9,53,3
+quin.farrow@aerofab.example,Quin Farrow,UserMailbox,Quality,27.1,50,3
+rosa.marsh@aerofab.example,Rosa Marsh,UserMailbox,Quality,20.7,58,3
+sami.usher@aerofab.example,Sami Usher,UserMailbox,Quality,10.2,4,3
+tess.dorsey@aerofab.example,Tess Dorsey,UserMailbox,Quality,23.6,33,3
+uma.kerr@aerofab.example,Uma Kerr,UserMailbox,Supply Chain,47.5,21,4
+vic.stroud@aerofab.example,Vic Stroud,UserMailbox,Supply Chain,44.6,60,4
+wren.bright@aerofab.example,Wren Bright,UserMailbox,Supply Chain,30.0,13,4
+yara.ivers@aerofab.example,Yara Ivers,UserMailbox,Supply Chain,18.6,25,4
+zane.pryor@aerofab.example,Zane Pryor,UserMailbox,Supply Chain,7.5,25,4
+ada.yates@aerofab.example,Ada Yates,UserMailbox,Supply Chain,40.6,34,4
+ben.grady@aerofab.example,Ben Grady,UserMailbox,Supply Chain,43.3,9,4
+cleo.nolan@aerofab.example,Cleo Nolan,UserMailbox,Supply Chain,26.9,27,4
+dan.vance@aerofab.example,Dan Vance,UserMailbox,Supply Chain,31.1,60,4
+esra.egan@aerofab.example,Esra Egan,UserMailbox,Supply Chain,10.0,34,4
+finn.lowell@aerofab.example,Finn Lowell,UserMailbox,Supply Chain,38.8,29,4
+gita.tilley@aerofab.example,Gita Tilley,UserMailbox,Supply Chain,40.5,50,4
+hugo.calder@aerofab.example,Hugo Calder,UserMailbox,Supply Chain,39.2,24,4
+iris.joyce@aerofab.example,Iris Joyce,UserMailbox,Supply Chain,28.9,47,4
+jon.reyes@aerofab.example,Jon Reyes,UserMailbox,Engineering,11.3,53,4
+kaya.abbot@aerofab.example,Kaya Abbot,UserMailbox,Engineering,26.9,49,4
+leo.hale@aerofab.example,Leo Hale,UserMailbox,Engineering,21.6,22,4
+mina.ortega@aerofab.example,Mina Ortega,UserMailbox,Engineering,43.0,51,4
+noah.weller@aerofab.example,Noah Weller,UserMailbox,Engineering,38.2,22,4
+orla.farrow@aerofab.example,Orla Farrow,UserMailbox,Engineering,16.8,9,4
+paz.marsh@aerofab.example,Paz Marsh,UserMailbox,Engineering,29.6,8,4
+quin.usher@aerofab.example,Quin Usher,UserMailbox,Engineering,15.9,38,4
+rosa.dorsey@aerofab.example,Rosa Dorsey,UserMailbox,Engineering,9.1,51,4
+sami.kerr@aerofab.example,Sami Kerr,UserMailbox,Engineering,8.4,57,4
+tess.stroud@aerofab.example,Tess Stroud,UserMailbox,Engineering,42.4,28,4
+uma.bright@aerofab.example,Uma Bright,UserMailbox,Engineering,39.8,21,4
+vic.ivers@aerofab.example,Vic Ivers,UserMailbox,Engineering,24.3,42,5
+wren.pryor@aerofab.example,Wren Pryor,UserMailbox,Engineering,12.8,4,5
+yara.yates@aerofab.example,Yara Yates,UserMailbox,Engineering,17.6,46,5
+zane.grady@aerofab.example,Zane Grady,UserMailbox,Engineering,21.2,60,5
+ada.nolan@aerofab.example,Ada Nolan,UserMailbox,Engineering,46.5,41,5
+ben.vance@aerofab.example,Ben Vance,UserMailbox,Engineering,44.6,5,5
+cleo.egan@aerofab.example,Cleo Egan,UserMailbox,Engineering,27.6,44,5
+dan.lowell@aerofab.example,Dan Lowell,UserMailbox,Engineering,6.2,27,5
+esra.tilley@aerofab.example,Esra Tilley,UserMailbox,Engineering,11.7,41,5
+finn.calder@aerofab.example,Finn Calder,UserMailbox,Engineering,16.8,11,5
+gita.joyce@aerofab.example,Gita Joyce,UserMailbox,Engineering,38.9,54,5
+hugo.reyes@aerofab.example,Hugo Reyes,UserMailbox,Engineering,2.3,13,5
+iris.abbot@aerofab.example,Iris Abbot,UserMailbox,Engineering,40.2,29,5
+jon.hale@aerofab.example,Jon Hale,UserMailbox,Engineering,46.7,34,5
+kaya.ortega@aerofab.example,Kaya Ortega,UserMailbox,Engineering,15.6,46,5
+leo.weller@aerofab.example,Leo Weller,UserMailbox,Engineering,14.8,56,5
+mina.farrow@aerofab.example,Mina Farrow,UserMailbox,Engineering,16.2,48,5
+noah.marsh@aerofab.example,Noah Marsh,UserMailbox,Engineering,23.5,46,5
+orla.usher@aerofab.example,Orla Usher,UserMailbox,Engineering,16.7,21,5
+paz.dorsey@aerofab.example,Paz Dorsey,UserMailbox,Engineering,2.3,55,5
+quin.kerr@aerofab.example,Quin Kerr,UserMailbox,Engineering,30.8,31,5
+rosa.stroud@aerofab.example,Rosa Stroud,UserMailbox,Engineering,38.3,21,5
+program-kestrel@aerofab.example,Program Kestrel,SharedMailbox,Programs,6.6,26,3
+kestrel-drawings@aerofab.example,Kestrel drawing release,SharedMailbox,Engineering,21.7,66,5
+program-osprey@aerofab.example,Program Osprey,SharedMailbox,Programs,38.6,73,3
+osprey-drawings@aerofab.example,Osprey drawing release,SharedMailbox,Engineering,26.0,76,5
+program-merlin@aerofab.example,Program Merlin,SharedMailbox,Programs,8.6,90,3
+merlin-drawings@aerofab.example,Merlin drawing release,SharedMailbox,Engineering,11.2,187,5
+proposals@aerofab.example,Proposals,SharedMailbox,Contracts,4.5,10,2
+rfq@aerofab.example,Supplier quotes,SharedMailbox,Supply Chain,61.4,76,4
+ap-invoices@aerofab.example,Supplier invoices,SharedMailbox,Finance,27.4,84,2
+billing@aerofab.example,Customer billing,SharedMailbox,Finance,19.8,76,2
+payroll@aerofab.example,Payroll,SharedMailbox,Finance,26.9,51,2
+careers@aerofab.example,Careers,SharedMailbox,HR,5.0,29,1
+helpdesk@aerofab.example,Helpdesk,SharedMailbox,IT,6.3,212,1
+export-control@aerofab.example,Export control requests,SharedMailbox,Contracts,33.8,86,2
+customer-audits@aerofab.example,Customer audits,SharedMailbox,Quality,40.2,18,3
+front-desk@aerofab.example,Front desk,SharedMailbox,HR,39.1,14,1
+room-hangar@aerofab.example,Hangar conference room,RoomMailbox,Executive,0.2,1,1
+room-east@aerofab.example,East meeting room,RoomMailbox,Executive,0.2,1,1
+svc-journal@aerofab.example,Journal archive service,UserMailbox,IT,0.4,2,1
