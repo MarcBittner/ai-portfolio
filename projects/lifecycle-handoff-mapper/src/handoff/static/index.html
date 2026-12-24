@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Lifecycle handoff mapper</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font:15px/1.45 system-ui,sans-serif;background:#f6f7f9;color:#1b2330}
+header,main{max-width:1100px;margin:0 auto;padding:14px}
+h1{font-size:22px;margin:0 0 4px}h2{font-size:17px;margin:14px 0 8px}
+nav{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+button,select,textarea{font:inherit;max-width:100%;border:1px solid #c3cad6;border-radius:6px;background:#fff;padding:7px 12px}
+button{cursor:pointer}button.on,button.go{background:#1f4fd1;color:#fff;border-color:#1f4fd1}
+textarea{width:100%;min-height:130px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:8px 0}
+.card{background:#fff;border:1px solid #dde2ea;border-radius:8px;padding:10px 12px;margin:8px 0;border-left:5px solid #c3cad6}
+.agent{border-left-color:#1d8a4e}.draft{border-left-color:#c58a00}.person{border-left-color:#b3372f}
+.tag{display:inline-block;border-radius:10px;padding:1px 9px;font-size:12px;font-weight:600;background:#eef0f4}
+.tag.agent{background:#dcf2e5}.tag.draft{background:#fdf0cc}.tag.person{background:#f9dedc}
+.muted{color:#5d6777;font-size:13px}
+.scroll{overflow-x:auto}table{border-collapse:collapse;width:100%;background:#fff}td,th{border:1px solid #dde2ea;padding:6px 9px;text-align:left;vertical-align:top}
+pre{background:#10182a;color:#dbe4f5;padding:10px;border-radius:8px;overflow-x:auto;font-size:12px}
+section{display:none}section.on{display:block}
+</style></head><body>
+<header><h1>Lifecycle handoff mapper</h1>
+<div>Onboarding, background checks and leave: which steps can an AI agent take, which need a person, and where work gets lost between systems. All people and data are invented.</div>
+<nav><button data-t="map" class="on">1. Workflow map</button><button data-t="run">2. Run a case</button><button data-t="rank">3. What to build first</button><button data-t="read">4. Map your own process</button></nav></header>
+<main>
+<section id="map" class="on"><div class="row" id="wfbtns"></div><div class="row" id="counts"></div><h2>Where work gets lost</h2><div id="gaps" class="scroll"></div><h2>Steps</h2><div id="steps"></div></section>
+<section id="run"><div class="row"><label>Case <select id="case"></select></label><button class="go" id="start">Start the case</button></div>
+<div id="wait"></div>
+<div class="row" id="probes" style="display:none"><span class="muted">Test the permissions:</span><button data-f="salary">Agent asks for salary</button><button data-f="medical_note">Agent asks for medical note</button></div>
+<div id="log" class="scroll"></div></section>
+<section id="rank"><p>Hours returned each month, weighted by how much of the workflow an agent can touch, whether its data comes from a system, and how much sensitive data it holds.</p><div id="ranktable" class="scroll"></div><h2>The query</h2><pre id="sql"></pre></section>
+<section id="read"><p>Describe how a People task is done today, one step per line.</p>
+<textarea id="text">A manager sends a promotion request by email.
+People Ops copies the new title into the HRIS.
+Total Rewards sets the new salary band.
+The partner team decides what to do about any exceptions.
+People Ops sends the employee a confirmation letter.</textarea>
+<div class="row"><button class="go" id="extract">Map these steps</button><span id="reader" class="muted"></span></div><div id="found"></div></section>
+</main>
+<script>
+const $=s=>document.querySelector(s), esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+let flows=[],cur='onboarding',run=null;
+async function call(url,body){const r=await fetch(url,body?{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(body)}:{});const d=await r.json();if(!r.ok)throw new Error(typeof d.detail==='string'?d.detail:'That input is not accepted.');return d}
+const table=(head,rows)=>`<table><tr>${head.map(h=>`<th>${h}</th>`).join('')}</tr>${rows.map(r=>`<tr>${r.map(c=>`<td>${c}</td>`).join('')}</tr>`).join('')}</table>`;
+const card=(s,extra)=>`<div class="card ${s.verdict}"><b>${esc(s.name)}</b> <span class="tag ${s.verdict}">${s.label}</span><div class="muted">${extra}</div><div>${esc(s.why.join(' '))}</div></div>`;
+function draw(){const w=flows.find(f=>f.key===cur);
+ $('#wfbtns').innerHTML=flows.map(f=>`<button data-w="${f.key}" class="${f.key===cur?'on':''}">${f.title}</button>`).join('');
+ const n=v=>w.steps.filter(s=>s.verdict===v).length;
+ $('#counts').innerHTML=`<span class="tag agent">${n('agent')} agent does it</span><span class="tag draft">${n('draft')} agent drafts, person approves</span><span class="tag person">${n('person')} person only</span><span class="muted">${w.runs_per_month} runs a month</span>`;
+ $('#gaps').innerHTML=table(['Gap','What happens'],w.gaps.map(g=>[g.kind,esc(g.detail)]));
+ $('#steps').innerHTML=w.steps.map(s=>card(s,`${s.owner} · ${s.system} · reads ${s.reads.join(', ')}${s.writes.length?' · writes '+s.writes.join(', '):''}${s.sensitive.length?' · sensitive: '+s.sensitive.join(', '):''}`)).join('');
+ $('#case').innerHTML=w.cases.map(c=>`<option value="${c.id}">${esc(c.label)}</option>`).join('');}
+function showRun(){const r=run;const w=r.waiting;
+ $('#wait').innerHTML=w?`<div class="card ${w.kind==='draft'?'draft':'person'}"><b>Waiting for ${esc(w.owner)}: ${esc(w.name)}</b><div>${esc(w.why)}</div><div class="row">${w.kind==='missing'?'':`<button class="go" id="ok">${w.kind==='draft'?'Approve the draft':'Done by '+esc(w.owner)}</button>`}<button id="no">Stop the case</button></div><div class="muted">The agent may read now: ${r.scope.join(', ')}</div></div>`:`<div class="card agent"><b>${r.finished?'Case closed':'Running'}</b></div>`;
+ $('#wait').insertAdjacentHTML('beforeend',`<p>${r.done.length} steps done, ${r.done.filter(d=>d.by==='agent').length} by the agent, ${r.agent_minutes} minutes of manual work avoided.</p>`);
+ $('#log').innerHTML=table(['#','Step','Event','Detail'],r.log.map(l=>[l.n,l.step,l.what,esc(l.detail)]));
+ $('#probes').style.display='flex';}
+async function act(path,body){try{run=await call(path,body);showRun()}catch(e){$('#wait').innerHTML=`<div class="card person">${esc(e.message)}</div>`}}
+document.addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;
+ if(b.dataset.t){document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('on',x===b));document.querySelectorAll('section').forEach(x=>x.classList.toggle('on',x.id===b.dataset.t))}
+ else if(b.dataset.w){cur=b.dataset.w;draw();run=null;$('#wait').innerHTML=$('#log').innerHTML='';$('#probes').style.display='none'}
+ else if(b.id==='start')act('/api/runs',{workflow:cur,case_id:$('#case').value});
+ else if(b.id==='ok'||b.id==='no')act(`/api/runs/${run.id}/decide`,{approve:b.id==='ok'});
+ else if(b.dataset.f)act(`/api/runs/${run.id}/probe`,{field:b.dataset.f});
+ else if(b.id==='extract'){b.disabled=true;$('#reader').textContent='Reading… this can take up to a minute.';$('#found').innerHTML='';
+  try{const d=await call('/api/extract',{text:$('#text').value});$('#reader').textContent='Read by: '+d.reader;$('#found').innerHTML=d.steps.map(s=>card(s,esc(s.system)+' · input from '+esc(s.source)+(s.added_by_model&&s.added_by_model.length?' · flag added by the model only: check it':''))).join('')}
+  catch(err){$('#reader').textContent=err.message}b.disabled=false}});
+(async()=>{flows=await call('/api/workflows');draw();const k=await call('/api/ranking');$('#sql').textContent=k.sql;
+ $('#ranktable').innerHTML=table(['Workflow','Score','Hours back a month','Steps an agent can touch','Data from a system','Steps with sensitive data'],k.rows.map(r=>[r.title,r.score,r.hours_back_per_month,r.feasible_pct+'%',r.data_ready_pct+'%',r.sensitive_pct+'%']))})();
+</script></body></html>
