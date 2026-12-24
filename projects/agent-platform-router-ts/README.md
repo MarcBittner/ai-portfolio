@@ -1,42 +1,88 @@
-# agent-platform-router-ts
+# Agent platform router
 
-One front door for every model call a company's AI features make. A request comes in, a guardrail check runs before any provider is touched, the router ranks the available models for that kind of task and goal, tries the best one, falls back to the next if it fails, and records what it cost and how long it took. The same tools are exposed over the Model Context Protocol so an agent can use the platform without a custom client.
+[![projects CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![License: Proprietary](https://img.shields.io/badge/license-proprietary-red.svg)](https://github.com/MarcBittner/ai-portfolio/blob/main/LICENSE)
+[![TypeScript](https://img.shields.io/badge/TypeScript-3178C6?logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
 
-## Try it (about 3 minutes)
+Apps that call AI models need to keep sensitive text out, pick a model for each request and
+cope when one fails. This service puts those jobs behind one front door and counts what
+happens.
 
-1. Open the live page and press **Send through router** with the sample ticket. The result lists the ranking of every model, each attempt, the answer, its cost and its latency.
-2. Choose **Break the top-ranked model** and send again. The first attempt shows an injected failure and the router answers from the next model; the metrics count one fallback.
-3. Press **Sample: card number** and send. The request is blocked before any provider is called, with the rule that fired. Try **Sample: injection** too.
-4. Press **Run evals**. Eight fixed prompts check that the routing picks the expected model class for the task and objective, and that the three guardrail cases are blocked. **Run live** repeats it with real provider calls.
-5. Open `/metrics` for Prometheus text, or the Observability panel for cost, p50 and p95 latency and per-model calls.
-6. Press **Call list_models over MCP**, or point any MCP client at `/mcp`.
+There is no hosted demo at present, so run it on your own machine. The sample requests are invented.
 
-## What is real and what is simulated
+![A routed request with its model ranking and attempts](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/agent-platform-router-ts/docs/main.webp)
 
-- Real: the TypeScript service, the Vercel AI SDK calls (`generateText` through an OpenAI-compatible provider to the shared free LLM gateway), the AWS Bedrock provider adapter, the MCP server, the guardrails, the ranking and fallback logic, the eval runner and the metrics.
-- Model profiles: `small-fast`, `mid-balanced` and `large-quality` all reach the shared free gateway, which answers from a cache, a free hosted model or a small CPU model. They differ in how much output the router allows (50, 120 or 160 tokens). The prices and quality scores in `src/models.ts` are a fixed profile table, so the cost column is a worked example, not a bill.
-- Bedrock is behind a provider flag. With `PROVIDER=bedrock` and AWS credentials in the environment the `bedrock-claude` profile joins the ranking. The live demo runs without it: no AWS key is configured on the demo host, so that profile is shown as disabled in `/v1/models`.
-- Spend cap: at most 300 upstream calls per process and 20 per visitor; an exhausted cap makes the router fall through to the offline template.
+## Try it
+
+Start it as shown under Run it, with no real model behind it, and open the page.
+
+1. Press **Send through router**. You see the model ranking, each failed attempt, and then an answer from the offline template.
+2. Press **Sample: card number**, then **Send through router**. The request is blocked before any model is tried. **Sample: injection** works the same way.
+3. Choose **Break the top-ranked model** and **Optimize for quality**, type an ordinary question and send. The first attempt shows an injected failure.
+4. Press **Run evals (routing and guardrails, no model spend)**. All 8 cases pass.
+5. Look under Observability for the counts, then press **Call list_models over MCP**.
+
+## What it does
+
+| Part | What it does |
+|---|---|
+| Guardrails | Refuses card numbers, dashed social security numbers, some keys, override phrases and long prompts |
+| Ranking | Scores model profiles for cost, speed or quality |
+| Fallback | Tries the next profile when one fails, with the offline template last |
+| Spend cap | Limits model calls in total and per caller name |
+| Observability | Counts requests, blocks, failures, cost and latency, also as Prometheus text |
+| MCP server | Offers routing, model list, guardrail check, metrics and evals as tools |
 
 ## Why it is built this way
 
-- Guardrails run first and are pure functions of the prompt (Luhn-checked card numbers, SSNs, cloud keys, instruction-override phrases, length), so a blocked request costs nothing and cannot reach a provider.
-- Routing is a pure function of task class, objective and token estimate. The eval set pins that behaviour, so changing a price or a quality score shows up as a failing eval rather than a surprise.
-- The MCP server is stateless streamable HTTP, built per request, so it scales out without sticky sessions.
-- Providers sit behind one `Completer` interface; the tests use fakes, so the whole router is tested without the network.
+- **Checks run before routing.** A blocked prompt reaches no model. Limit: these are text patterns, so a card number typed with dots gets through.
+- **Ranking is plain arithmetic.** The score uses the model profile, the task, the goal and the prompt length, so it can be tested. Limit: prices, speeds and quality scores are figures written in the code, not measurements.
+- **A failed call is not the end.** The router moves down the ranking. Limit: the three gateway profiles ask the same gateway for the same model name, and if the template is broken too, the request fails.
+- **Spend is capped.** By default the service allows 300 model attempts, and 20 per caller name. Limit: counts reset on restart, web callers are named by a header they can set, and MCP calls and live evals use shared names.
 
-## Run locally
+![The eval table after a run without model calls](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/agent-platform-router-ts/docs/after.webp)
+
+## Architecture
+
+```mermaid
+flowchart LR
+  C[Page, API or MCP client] --> S[Node server]
+  S --> G[Guardrails]
+  G --> R[Ranking]
+  R --> M[Gateway models]
+  R --> B[Bedrock, optional]
+  R --> O[Offline template]
+  S --> X[Metrics]
+```
+
+## Stack
+
+| Layer | Choice |
+|---|---|
+| Server | TypeScript run directly by Node 22 |
+| Model calls | AI SDK with its compatible and Bedrock providers |
+| Tools protocol | Model Context Protocol SDK, with zod for inputs |
+| Storage | In memory |
+| Tests | Node's built-in test runner with fake models |
+
+## Run it
+
+Needs Node 22.18 or newer.
 
 ```bash
-cd projects/agent-platform-router-ts
 npm install
 npm test
-LLM_GATEWAY_URL=http://localhost:8080 npm start   # without it only the offline template answers
+LLM_GATEWAY_URL=http://localhost:9 npm start
 ```
+
+Then open http://localhost:8080. The address above points at nothing, so the calls fail over to the template. Point it at a real gateway to get model answers.
 
 ## Technical details
 
-- Node 22.18+ runs the TypeScript sources directly (type stripping); `npm run typecheck` is the compiler gate and the Dockerfile runs it with the tests before the runtime image is built.
-- Endpoints: `GET /`, `GET /health`, `POST /v1/complete` (`prompt`, `task`, `objective`, `maxTokens`, `breakModels`, `dryRun`), `GET /v1/models`, `GET /eval[?live=1]`, `GET /metrics`, `GET /api/metrics`, `POST /mcp`.
-- MCP tools: `route_completion`, `list_models`, `check_guardrails`, `get_metrics`, `run_evals`.
-- Environment: `LLM_GATEWAY_URL`, `PROVIDER` (`bedrock` to enable the adapter), `AWS_REGION`, `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY`, `BEDROCK_MODEL_ID`, `UPSTREAM_BUDGET`, `MAX_TOKENS_CAP`.
+- **Models:** the gateway serves the small, mid and large profiles. Bedrock is added when `PROVIDER` is `bedrock` and AWS credentials and a region are set.
+- **Without a gateway:** if `LLM_GATEWAY_URL` is unset and Bedrock is off, only the offline template is enabled, and the routing eval cases fail.
+- **Settings:** `UPSTREAM_BUDGET` sets the total cap.
+- **Guardrail scope:** only the prompt is checked, not the answer.
+- **Privacy:** there is no sign-in. `/api/metrics` shows recent results to anyone who can reach the server, including answer text.
+- **Tests:** they cover the guardrails, ranking, fallback, evals and the spend cap, with no network.
+- **Not included:** no authentication, no stored history and no streaming of answers.
