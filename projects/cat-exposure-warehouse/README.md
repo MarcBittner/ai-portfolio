@@ -1,35 +1,93 @@
-# cat-exposure-warehouse
+# Catastrophe Exposure Warehouse
 
-[![CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![Live demo](https://img.shields.io/badge/live-demo-2ea44f)](https://cat-exposure-warehouse-demo.tanglement.dev)
+[![projects CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![License: Proprietary](https://img.shields.io/badge/license-proprietary-red.svg)](https://github.com/MarcBittner/ai-portfolio/blob/main/LICENSE)
+[![Python](https://img.shields.io/badge/Python-3776AB?logo=python&logoColor=white)](https://www.python.org/)
+[![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
+[![dbt](https://img.shields.io/badge/dbt-FF694B?logo=dbt&logoColor=white)](https://docs.getdbt.com/)
+[![DuckDB](https://img.shields.io/badge/DuckDB-FFF000?logo=duckdb&logoColor=black)](https://duckdb.org/)
 
-![warehouse screen after the June delivery, with five rows held](docs/screenshot.png)
+A property insurer must know how much it has insured in each earthquake, hurricane and flood zone, and
+how much of one event it would pay itself. That answer comes from files sent by different systems, and
+one bad file can quietly change it. This app loads the files, checks them, and changes the published
+numbers only when the checks pass.
 
-A specialty property insurer has to know how much it has insured in each earthquake, hurricane and flood zone, and how much of one event it would pay itself. That answer is built from files sent by different systems and partners, and one bad file can quietly change it. This demo loads those files, checks them, and changes the published numbers only when every check passes. The data is invented.
+**Live demo: [cat-exposure-warehouse-demo.tanglement.dev](https://cat-exposure-warehouse-demo.tanglement.dev)**
+
+The policies, claims, partners and amounts are invented.
+
+![Insured value and scenario loss by catastrophe zone for the May month end](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/cat-exposure-warehouse/docs/main.webp)
 
 ## Try it
 
-1. Open the page. It reads **Published numbers: May month end**, with **Zones above treaty limit** under it.
-2. Press **Load June delivery** and wait about 15 seconds. The run reads **Blocked: published numbers unchanged**, lists each failed check with the failing rows, and shows **Rows that break a rule (5)**.
-3. Press **Hold bad rows and re-run**. The run reads **Published**, the five rows are listed with a reason, and **Insured value in force** moves to the June figure.
-4. Press **Load June resend (partner file cut off)**. It is blocked by **Premium ties to each sender's control total**, which shows the declared and received premium.
-5. Open **Data model and lineage** to see each model, what it reads and its SQL. **Reset to May** starts over.
+A load runs a real build and takes some seconds.
+
+1. Open the page. It shows the published May numbers, with $858,200,000 as **Insured value in force** and 2 **Zones above treaty limit**.
+2. Press **Load June delivery**. The run is marked **Blocked: published numbers unchanged**. It lists five failed checks with the rows behind them, and five rows under **Rows that break a rule**.
+3. Press **Hold bad rows and re-run**. The run is marked **Published**, the same five rows are listed as held, and the insured value moves to $929,839,000.
+4. Press **Load June resend (partner file cut off)**. It is blocked by one check, **Premium ties to each sender's control total**, which shows the declared and the received premium.
+5. Open **Data model and lineage** to read what each model does, what it reads, and its **SQL**. **Reset to May** starts over.
+
+## What it does
+
+| Part | What it does |
+|---|---|
+| Accumulation by catastrophe zone | Insured value, scenario loss, and the split between reinsurers and the insurer |
+| Premium and losses by peril | Written and earned premium, incurred loss and loss ratio |
+| Rows that break a rule | The held or faulty records, with sender and reason |
+| Load history | The last 12 runs, with the checks passed and whether each was published |
+| Data model and lineage | The models with their descriptions, inputs and SQL |
 
 ## Why it is built this way
 
-- The checks are dbt tests inside `dbt build`, so a failed check skips every model that depends on it. Publishing is a file swap that happens only after a fully green run.
-- Bad rows are held and listed, never dropped silently. Each has a reason someone can send back to the sender.
-- Premium is compared with the total each sender declares. A short file has no bad rows in it, so row checks alone would pass it.
-- Each sender has its own staging model. A new partner is a new model, and the reporting tables do not change.
+- **A blocked load leaves the published numbers alone.** Each delivery is built in a separate database file, which replaces the published one only when the models and checks are green. Limit: a check finds what it was written for. A wrong insured value on a row with the right premium still gets published.
+- **A short file is caught by its total.** A row that was cut away cannot fail a check of its own, so the premium total is compared too. The premium received is compared with the total each sender declares. Limit: only the total counts. A lost row passes if another row carries its premium.
+- **Held rows come with a reason.** `int_rejected_rows.sql` names it, for example "sent twice" or "no matching policy". Limit: it knows a fixed list of faults. An unknown peril code blocks the load but is not on that list, so holding does not help.
+- **A sender's odd format stays in one model.** The partner sends cents, full state names and its own peril codes, and `stg_partner_bordereau.sql` turns them into the common shape. Limit: a new sender must still be added to the models that combine the feeds.
+
+![The blocked June load, with its failed checks and the rows that break a rule](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/cat-exposure-warehouse/docs/after.webp)
+
+## Architecture
+
+```mermaid
+flowchart LR
+  P[Policy export CSV] --> S[Staging models]
+  R[Partner file CSV] --> S
+  C[Claims JSON Lines] --> S
+  S --> I[Combined policies and claims, rejected rows] --> M[Reports by zone and peril]
+  I --> T{dbt tests}
+  T -->|green| D[(Published DuckDB file)]
+  T -->|failed| K[Published file stays]
+  M --> D --> A[FastAPI] --> B[Browser page]
+```
+
+## Stack
+
+| Layer | Choice |
+|---|---|
+| Models and checks | dbt Core with the DuckDB adapter, SQL |
+| Database | DuckDB, one file per build |
+| App | Python, FastAPI, Uvicorn, one static HTML page |
+| Tests | pytest, running the real dbt build |
+
+## Run it
+
+Needs Python 3.11 or later. Start in the root of the repository. The app loads May when it starts, which takes some seconds.
+
+```bash
+cd projects/cat-exposure-warehouse
+python3 -m venv .venv && . .venv/bin/activate
+pip install -e ".[dev]"
+pytest
+uvicorn catwarehouse.app:app --port 8080   # then open http://localhost:8080
+```
 
 ## Technical details
 
-- SQL and Python 3.12. dbt Core with the DuckDB adapter: 10 models, 1 seed, 10 tests.
-- Three staging models (a CSV policy export, a CSV partner bordereau in cents and its own codes, JSON Lines claims), a rejected rows model, a policy dimension, a claim fact and two reports.
-- FastAPI serves the page and the REST API (`/docs`). One Docker image that runs in 256 MB.
-- The event scenario is deliberately simple: a flat damage ratio per peril applied to the insured value in a zone, then one excess of loss treaty. It is not a catastrophe model.
-- Tests: pytest loads all three deliveries through dbt and checks the blocking, the holding, the control totals and the reinsurance split.
-- Not included: a cloud warehouse (DuckDB stands in), a scheduler, sign-in. Visitors share one copy of the data.
-
-```sh
-docker build -t cat-exposure-warehouse . && docker run -p 8080:8080 cat-exposure-warehouse
-```
+- **Privacy:** there is no sign-in. Visitors share one copy of the data.
+- **Storage:** set `WAREHOUSE_HOME` to choose the folder. The app clears its data there at each start.
+- **Size:** 10 models, one seed with the treaty terms and 10 checks. A delivery holds 390 to 420 policies from the insurer and up to 261 rows from the partner.
+- **Model limits:** the event scenario is one flat damage ratio per peril and one layer of reinsurance. It is not a catastrophe model. Both months are valued as of 30 June 2026.
+- **Tests:** the blocked load, held rows, the cut-off file, the reinsurance split and the lineage.
+- **Not included:** a cloud warehouse, a scheduler, and corrected files sent back by a partner.
