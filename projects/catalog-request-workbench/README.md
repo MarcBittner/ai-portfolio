@@ -59,7 +59,7 @@ flowchart LR
 | Layer | Choice |
 |---|---|
 | Language | JavaScript on Node 22, with no packages to install |
-| Scripts | ServiceNow-style scripts in `app/`, run through `node:vm` |
+| Scripts | Service desk scripts in `app/`, run through `node:vm` |
 | Platform | A small stand-in for `GlideRecord` and `GlideAggregate` in `src/platform.js` |
 | Data | Tables in memory |
 | Tests | The test runner built into Node |
@@ -80,4 +80,4 @@ npm start   # http://localhost:8080
 - **Limits:** the past-date check runs only in the browser, so a direct call to the server can send an old end date. The standards check scans text. It misses a loop written without braces or with `forEach`.
 - **Data:** the slow report builds its own table of 2,000 or 20,000 rows for each run.
 - **Tests:** 7 tests cover approvals, the outage and retry, read access, both releases, the report and the standards check.
-- **Not included:** a real ServiceNow instance, a real identity service, sign-in and stored data.
+- **Not included:** a real service desk platform, a real identity service, sign-in and stored data.
