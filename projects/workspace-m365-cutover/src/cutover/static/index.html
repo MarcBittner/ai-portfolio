@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Google Workspace to Microsoft 365 cutover desk</title>
+<style>
+:root{--ink:#16202b;--soft:#5b6875;--line:#dbe1e8;--bg:#f4f6f9;--card:#fff;--blue:#0b5cab;--red:#a8261b;--amber:#8a5a00;--green:#17663a}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,sans-serif}
+header,main{max-width:1100px;margin:auto;padding:16px}
+h1{font-size:24px;margin:4px 0}h2{font-size:17px;margin:0 0 8px}
+p{margin:4px 0;color:var(--soft)}
+.stats{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:8px 14px;min-width:140px}
+.stat b{display:block;font-size:22px}
+nav{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
+button,select,input{font:inherit;max-width:100%}
+button{border:1px solid var(--blue);background:#fff;color:var(--blue);border-radius:6px;padding:5px 12px;cursor:pointer}
+button.on,button.primary{background:var(--blue);color:#fff}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px;margin-bottom:12px}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%}
+th,td{text-align:left;padding:7px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:12px;color:var(--soft);text-transform:uppercase}
+td.d{max-width:340px;overflow-wrap:anywhere}
+.blocks,.bad{color:var(--red);font-weight:600}.check{color:var(--amber);font-weight:600}.ok{color:var(--green);font-weight:600}
+tr.done td{opacity:.5}
+.row{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-bottom:8px}
+input[type=number]{width:90px}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;background:var(--bg);padding:12px;border-radius:8px;font:14px/1.5 system-ui,sans-serif}
+</style>
+</head>
+<body>
+<header>
+<h1>Google Workspace to Microsoft 365 cutover desk</h1>
+<p>Who can move, what breaks if they move today, which night each person goes, whether their mail, calendars and files arrived, and whose access must not be copied across. Invented company, invented data.</p>
+<div class="stats" id="stats"></div>
+</header>
+<main>
+<nav id="tabs"></nav>
+<div id="view">Loading…</div>
+</main>
+<script>
+const TABS = ["Readiness", "Move waves", "After the move", "Access by role"];
+const choice = {fixed: [], size: 8, night_gb: 600, delta: [], applied: []};
+let tab = TABS[0], data, note = null, picked = "";
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s).replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
+const table = (head, rows) => `<div class="scroll"><table><tr>${head.map((h) => `<th>${h}</th>`).join("")}</tr>${rows.join("")}</table></div>`;
+
+async function post(path, body) {
+  const res = await fetch(path, {method: "POST", headers: {"content-type": "application/json"}, body: JSON.stringify(body)});
+  if (!res.ok) throw new Error(`the server answered ${res.status}`);
+  return res.json();
+}
+async function load() {
+  try { data = await post("api/state", choice); draw(); }
+  catch (e) { $("view").textContent = `Could not load: ${e.message}. Reload the page.`; }
+}
+function draw() {
+  const s = data.summary;
+  $("stats").innerHTML = [[`${s.ready} of ${s.people}`, "people ready to move"], [s.blockers, "open blockers"], [s.nights, "move nights"], [`${s.gb} GB`, "mail and files"], [s.access, "access changes due"]]
+    .map(([v, l]) => `<div class="stat"><b>${v}</b>${l}</div>`).join("");
+  $("tabs").innerHTML = TABS.map((t) => `<button data-tab="${t}" class="${t === tab ? "on" : ""}">${t}</button>`).join("");
+  $("view").innerHTML = VIEWS[TABS.indexOf(tab)]();
+}
+const VIEWS = [
+  () => `<div class="card"><h2>What would break if everyone moved tonight</h2>
+    <div class="row"><button class="primary" data-act="fixall">Mark all blockers fixed</button><button data-act="reset">Reset</button></div>
+    ${table(["Level", "Person", "Problem", "Item", "What to do", ""], data.findings.map((f) =>
+      `<tr class="${f.fixed ? "done" : ""}"><td class="${f.level}">${f.level === "blocks" ? "Blocks" : "Check"}</td><td>${esc(f.person)}</td><td>${esc(f.problem)}</td><td class="d">${esc(f.detail)}</td><td>${esc(f.fix)}</td><td><button data-fix="${f.id}">${f.fixed ? "Undo" : "Mark fixed"}</button></td></tr>`))}</div>`,
+  () => `<div class="card"><h2>Move waves</h2>
+    <p>IT goes first as the pilot. A delegate moves the same night as the calendar they manage. Anyone with an open blocker is held.</p>
+    <div class="row"><label>People per night <input type="number" id="size" min="2" max="30" value="${choice.size}"></label>
+    <label>GB per night <input type="number" id="night_gb" min="100" max="3000" step="100" value="${choice.night_gb}"></label>
+    <button class="primary" data-act="replan">Re-plan</button></div>
+    ${table(["Wave", "Night", "People", "GB"], data.plan.waves.map((w) =>
+      `<tr><td>${w.name}</td><td>${w.night}</td><td>${w.people.map((p) => esc(p.name)).join(", ")}</td><td class="${w.over ? "bad" : ""}">${w.gb}${w.over ? " over the limit" : ""}</td></tr>`))}
+    <p><b>Held:</b> ${data.plan.held.map((p) => esc(p.name)).join(", ") || "nobody"}</p></div>
+    <div class="card"><h2>Notice to one person</h2><div class="row"><select id="who">${[...data.plan.waves.flatMap((w) => w.people), ...data.plan.held].map((p) => `<option value="${p.id}" ${p.id === picked ? "selected" : ""}>${esc(p.name)}</option>`).join("")}</select>
+    <button class="primary" data-act="notice">Draft notice</button></div>${note ? `<p>${esc(note.note)}</p><pre>${esc(note.text)}</pre>` : ""}</div>`,
+  () => `<div class="card"><h2>Pilot night: source against target</h2>
+    <p>Each cell reads copied / original. A person is signed off only when all four match.</p>
+    ${table(["Person", "Mail", "Calendar events", "Files", "Shares", "Next step"], data.reconcile.map((r) =>
+      `<tr><td>${esc(r.name)}</td>${["mail", "events", "files", "shares"].map((k) => `<td class="${r.counts[k][0] === r.counts[k][1] ? "" : "bad"}">${r.counts[k][1]} / ${r.counts[k][0]}</td>`).join("")}<td class="${r.clean ? "ok" : "check"}">${r.next}${r.next === "Run a second copy pass" ? ` <button data-delta="${r.id}">Run it</button>` : ""}</td></tr>`))}</div>`,
+  () => `<div class="card"><h2>Fix access before it is copied to the new directory</h2>
+    <p>Each person's groups are compared with the groups their role should have.</p>
+    <div class="row"><button class="primary" data-act="applyall">Mark all done</button><button data-act="csv">Download change list</button></div>
+    ${table(["Person", "Change", "Group or account", "Why", ""], data.access.map((c) =>
+      `<tr class="${c.done ? "done" : ""}"><td>${esc(c.person)}</td><td class="${c.verb === "add" ? "ok" : "bad"}">${c.verb}</td><td>${esc(c.what)}</td><td>${esc(c.why)}</td><td><button data-apply="${c.id}">${c.done ? "Undo" : "Mark done"}</button></td></tr>`))}</div>`,
+];
+const toggle = (list, id) => (list.includes(id) ? list.filter((x) => x !== id) : [...list, id]);
+function download() {
+  const rows = [["person", "change", "item", "why", "done"], ...data.access.map((c) => [c.person, c.verb, c.what, c.why, c.done ? "yes" : "no"])];
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([rows.map((r) => r.map((v) => `"${v}"`).join(",")).join("\n")], {type: "text/csv"}));
+  a.download = "access-changes.csv";
+  a.click();
+}
+document.addEventListener("click", async (ev) => {
+  const b = ev.target.closest("button");
+  if (!b) return;
+  const d = b.dataset;
+  if (d.tab) { tab = d.tab; return draw(); }
+  if (d.fix) choice.fixed = toggle(choice.fixed, d.fix);
+  else if (d.delta) choice.delta = [...choice.delta, d.delta];
+  else if (d.apply) choice.applied = toggle(choice.applied, d.apply);
+  else if (d.act === "fixall") choice.fixed = data.findings.filter((f) => f.level === "blocks").map((f) => f.id);
+  else if (d.act === "reset") Object.assign(choice, {fixed: [], size: 8, night_gb: 600, delta: [], applied: []});
+  else if (d.act === "applyall") choice.applied = data.access.map((c) => c.id);
+  else if (d.act === "csv") return download();
+  else if (d.act === "replan") {
+    const clamp = (id, lo, hi) => Math.min(hi, Math.max(lo, Math.round(+$(id).value) || lo));
+    Object.assign(choice, {size: clamp("size", 2, 30), night_gb: clamp("night_gb", 100, 3000)});
+  } else if (d.act === "notice") {
+    picked = $("who").value;
+    b.disabled = true; b.textContent = "Drafting…";
+    try { note = await post("api/notice", {...choice, user: picked}); }
+    catch (e) { note = {note: `Could not draft: ${e.message}.`, text: ""}; }
+    return draw();
+  }
+  note = null;
+  load();
+});
+load();
+</script>
+</body>
+</html>
