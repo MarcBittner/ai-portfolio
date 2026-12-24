@@ -14,7 +14,7 @@ Use the file quillmarkpets_stores.xlsx: store, sales, rent, payroll, margin.
 
 ## Steps
 1. Mark a store as weak when its margin is below 18.2%.
-2. Compare its rent with $1.14m a year, the average.
+2. Compare its rent with $214k a year, the average.
 3. Say why customers leave. Known reason: shoppers switch to the big box chain once it opens within three miles.
 4. For each weak store choose fix, move or close, with one reason from the file.
 5. Check that at least 90% of stores have a choice before you write the page.
@@ -28,7 +28,7 @@ person: Odile Marrant
 fact: revenue = $412.6m
 fact: revenue last year = $381.3m
 fact: EBITDA = $75.1m
-fact: average rent = $1.14m
+fact: average rent = $214,000
 fact: stores = 143
 source: shoppers switch to the big box chain once it opens within three miles, mostly for food and litter
 terms: ask
@@ -83,8 +83,8 @@ terms: never
 WORKFLOWS = [
     {"id": "stores", "title": "Store turnaround screen", "rebuilt": 5, "hours": 24,
      "text": STORES, "sheet": STORES_SHEET,
-     "next": {"client_name": "Umber Outfitters", "project_name": "Project Slate", "contact_name": "the store director",
-              "revenue": "$238m", "revenue_last_year": "$251m", "average_rent": "$0.62m",
+     "next": {"client_name": "Zennor Pet Supply", "project_name": "Project Slate", "contact_name": "the store director",
+              "revenue": "$238m", "revenue_last_year": "$251m", "average_rent": "$165,000",
               "ebitda_to_revenue": "9.5%", "own_research": "online rivals deliver the next day"}},
     {"id": "interviews", "title": "Member interview summary", "rebuilt": 7, "hours": 10, "text": INTERVIEWS,
      "sheet": INTERVIEWS_SHEET, "next": {"client_name": "a regional bank"}},

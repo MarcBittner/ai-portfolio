@@ -90,3 +90,11 @@ def test_filling_in_warns_when_the_description_still_points_at_one_company():
     text = "For {{client_name}}, a family-owned pet retailer in the Pacific Northwest with about 140 stores."
     assert fill(text, {}, FREE, MARKET)["few"] == 1
     assert fill(widen(text, FREE, MARKET), {}, FREE, MARKET)["few"] is None
+
+
+def test_the_verdict_says_what_was_kept_and_what_was_not_counted():
+    s = scan("revenue near $410m", FREE, MARKET)
+    v = judge(s, FREE, {"number:$410m": "public"}, "", "x", True)
+    assert "1 doubtful mark was kept" in v.reason
+    assert "description was not counted" in v.reason
+    assert "may lead back" in judge(s, FREE, {}, "", "x", True).reason

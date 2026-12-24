@@ -4,6 +4,8 @@ The client: revenue $412.6m, EBITDA $75.1m, last year's revenue $381.3m, 143 sto
 75.1 / 412.6 = 18.202%.  412.6 / 381.3 - 1 = 8.209%.  412.6 - 381.3 = 31.3.  412.6 / 143 = 2.885 per store.
 """
 
+import time
+
 import pytest
 
 from reusegate.market import Company, fits, smallest_change
@@ -143,3 +145,60 @@ def test_the_sheet_says_which_line_is_wrong():
         parse("fact: revenue = $3m")
     with pytest.raises(SheetError, match="Line 2.*terms"):
         parse("client: A Company\nterms: maybe")
+
+
+@pytest.mark.parametrize("sheet, text, hit", [
+    ("client: L'Oriole", "Built for L\u2019Oriole", "L\u2019Oriole"),
+    ("client: L'Orlé", "Built for l'orle", "l'orle"),
+    ("client: Müller Foods", "Built for Müller", "Müller"),
+    ("client: A. B. Hollin", "Built for A.B. Hollin", "A.B. Hollin"),
+    ("client: X Co\nperson: Ann O'Brien", "ask Mr O'Brien", "O'Brien"),
+])
+def test_names_with_accents_and_marks_are_found_whole(sheet, text, hit):
+    assert [(f.kind, f.text) for f in scan(text, parse(sheet), []).findings] == [("name", hit)]
+
+
+def test_a_half_is_rounded_up_as_people_do():
+    """382.5 is written 383, although the computer's own rounding gives 382."""
+    f, = scan("revenue is $383m", parse("client: X Co\nfact: revenue = $382.5m"), []).findings
+    assert f.sure
+
+
+def test_a_round_figure_that_is_exactly_the_clients_is_a_question():
+    client = parse("client: X Co\nfact: revenue = $400m\nfact: regions = 3")
+    f, = scan("revenue is $400m, in 3 steps", client, []).findings
+    assert (f.text, f.sure) == ("$400m", False)
+
+
+def test_a_curly_apostrophe_does_not_hide_a_copy():
+    client = parse("client: X Co\nsource: we don't like the way the new app looks today")
+    f, = scan("we don\u2019t like the way the new app looks today", client, []).findings
+    assert f.text.startswith("we don")
+
+
+def test_a_number_of_sites_alone_describes_nobody():
+    s = scan("Pick 10 sites to visit", CLIENT, MARKET)
+    assert (s.fits, s.findings) == (None, [])
+
+
+def test_a_hint_stays_when_it_holds_an_input_or_a_figure_that_was_kept():
+    hint = [("the only chain near {{client_name}}", "unique")]
+    assert "hint" in {f.kind for f in scan("It is the only chain near {{client_name}}.", CLIENT, [], hint).findings}
+    text = "the only chain with $410m"
+    kinds = [f.kind for f in scan(text, CLIENT, [], [(text, "x")]).findings]
+    assert sorted(kinds) == ["hint", "number"]
+
+
+def test_a_very_common_name_in_a_long_text_is_read_quickly():
+    start = time.monotonic()
+    assert len(scan("a " * 10_000, parse("client: A"), []).findings) == 10_000
+    assert time.monotonic() - start < 1.5
+
+
+def test_the_sheet_refuses_what_could_not_be_found():
+    with pytest.raises(SheetError, match="Line 2.*8 words"):
+        parse("client: A Company\nsource: our churn doubled in spring")
+    with pytest.raises(SheetError, match="Line 2.*fact"):
+        parse("client: A Company\nfact: % = $3m")
+    with pytest.raises(SheetError, match="name of the client"):
+        parse("client:\nterms: ask")

@@ -44,8 +44,7 @@ def by_rules(text: str) -> list[dict]:
     out = []
     for pattern, why in TELLTALE:
         for m in re.finditer(pattern, text, re.I):
-            if not INPUT.search(m[0]):
-                out.append({"text": m[0].rstrip(), "why": why})
+            out.append({"text": m[0].rstrip()[:200], "why": why})
     return out[:MAX_PHRASES]
 
 
@@ -57,7 +56,7 @@ def trusted(answer: str, sent: str) -> list[dict]:
         out = []
         for p in phrases:
             text, why = p["text"].strip(), " ".join(str(p["why"]).split())[:120]
-            if 8 <= len(text) <= 200 and text in sent and not INPUT.search(text) and "\n" not in text:
+            if 8 <= len(text) <= 200 and text in sent and "\n" not in text and len(INPUT.sub("", text)) >= 8:
                 out.append({"text": text, "why": why or "The model marked this."})
         return out[:MAX_PHRASES]
     except (TypeError, KeyError, AttributeError) as e:

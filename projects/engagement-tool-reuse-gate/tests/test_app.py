@@ -65,7 +65,7 @@ def test_the_guided_path_from_blocked_to_ready(client, stores):
 
     other = post(client, "fill", text=text, sheet=sheet, values=stores["next"])
     assert (other["missing"], other["leaks"]) == ([], [])
-    assert "Umber Outfitters" in other["text"]
+    assert "Zennor Pet Supply" in other["text"]
 
 
 def test_the_contract_beats_the_cleaning(client):
@@ -97,7 +97,7 @@ def test_the_model_never_sees_a_name_a_figure_or_a_source(client, monkeypatch, s
     got = post(client, "look", text=stores["text"], sheet=stores["sheet"])
     assert got["source"] == "test-model"
     assert got["sent"] == sent[0]
-    for secret in ("Quillmark", "quillmark", "Lantern", "Marrant", "412.6", "381", "18.2", "1.14", "big box chain"):
+    for secret in ("Quillmark", "quillmark", "Lantern", "Marrant", "412.6", "381", "18.2", "214k", "big box chain"):
         assert secret not in sent[0]
 
 
@@ -145,3 +145,15 @@ def test_wrong_input_is_422_with_a_sentence(client, body, says):
 
 def test_health(client):
     assert client.get("/health").status_code == 200
+
+
+def test_a_body_that_would_fill_the_memory_is_refused(client):
+    r = client.post("/api/scan", json={"text": "x" * 500_000, "sheet": "client: A Co"})
+    assert r.status_code == 413
+    assert "20,000" in r.json()["error"]
+
+
+def test_the_sample_for_another_client_fits_the_description(client, stores):
+    """The text still says pet retailer in the Pacific Northwest, so the next client has to be one."""
+    company = next(c for c in client.get("/api/setup").json()["market"] if c["name"] == stores["next"]["client_name"])
+    assert (company["sector"], company["region"]) == ("pet retail", "Pacific Northwest")

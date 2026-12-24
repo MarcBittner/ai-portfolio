@@ -5,7 +5,7 @@ from dataclasses import dataclass
 
 UNITS = {"k": 1e3, "thousand": 1e3, "m": 1e6, "mm": 1e6, "mn": 1e6, "million": 1e6, "bn": 1e9, "billion": 1e9}
 FIGURE = re.compile(
-    r"(?<![\w.,{])(?P<cur>\$ ?)?(?P<num>\d{1,3}(?:,\d{3})+(?:\.\d+)?|\d+(?:\.\d+)?)"
+    r"(?<![\w.,{])(?P<cur>[$€£] ?)?(?P<num>\d{1,3}(?:,\d{3})+(?:\.\d+)?|\d+(?:\.\d+)?)"
     r"(?: ?(?P<pct>%|percent\b)| ?(?P<unit>thousand|million|billion|mm|mn|bn|k|m)\b)?(?![\w]|\.\d|,\d)", re.I)
 
 
@@ -37,10 +37,11 @@ def read(text: str) -> list[Figure]:
 
 
 def rounds_to(exact: float, seen: Figure) -> bool:
-    """True when the exact figure, rounded to as many digits as were written, is the figure written."""
+    """True when the exact figure, rounded to as many digits as were written, is the figure written. A half fits."""
     if not exact or not seen.digits:
         return False
-    return abs(float(f"{exact:.{seen.digits - 1}e}") - seen.value) <= abs(seen.value) * 1e-9
+    place = 10.0 ** (int(f"{seen.value:e}".split("e")[1]) - seen.digits + 1)
+    return abs(exact - seen.value) <= place / 2 * (1 + 1e-9)
 
 
 def same_kind(a: str, b: str) -> bool:

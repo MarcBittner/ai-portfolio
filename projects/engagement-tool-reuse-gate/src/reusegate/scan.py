@@ -5,9 +5,8 @@ from dataclasses import dataclass
 
 from . import numbers
 from .market import ENOUGH, Company, clues, fits, smallest_change
-from .sheet import Client
+from .sheet import RUN, Client, fold, words
 
-RUN = 8  # words in a row that count as a copy of a source
 INPUT = re.compile(r"\{\{\s*([\w ]{1,60}?)\s*\}\}")
 INPUTS_HEAD = re.compile(r"^## Inputs[ \t]*$", re.M)
 # Words that also stand in many other names; alone they point at nobody.
@@ -55,20 +54,26 @@ def _name_patterns(client: Client):
               (client.people, "contact_name", "who receives the result")]
     for names, becomes, about in groups:
         for name in names:
-            words = re.findall(r"[A-Za-z0-9&]+", name)
-            yield r"[\s_-]*".join(map(re.escape, words)), becomes, about
-            if len(words) > 1:
-                for w in words:
-                    if len(w) >= 4 and w.lower() not in COMMON:
-                        yield re.escape(w), becomes, about
+            yield _loose(name), becomes, about
+            parts = re.split(r"[\s_-]+", name)
+            for w in parts if len(parts) > 1 else ():
+                letters = re.sub(r"[\W_]", "", w)
+                if len(letters) >= 4 and letters.lower() not in COMMON:
+                    yield _loose(w), becomes, about
+
+
+def _loose(name: str) -> str:
+    """The name with any few marks or spaces between its words: Quillmark-Pets, A.B. Hollin, O'Brien."""
+    return r"[\W_]{0,3}".join(re.escape(w) for w in re.findall(r"[^\W_]+|&", fold(name)))
 
 
 def _names(text: str, client: Client) -> list[Finding]:
-    out = []
+    out, plain = [], fold(text)
     for pattern, becomes, about in _name_patterns(client):
         if pattern:
-            for m in re.finditer(rf"(?<![A-Za-z0-9])(?:{pattern})(?![A-Za-z0-9])", text, re.I):
-                out.append(Finding("name", m[0], m.start(), f"This names {about}.", True, becomes, about))
+            for m in re.finditer(rf"(?<![^\W_])(?:{pattern})(?![^\W_])", plain, re.I):
+                as_written = text[m.start():m.end()]
+                out.append(Finding("name", as_written, m.start(), f"This names {about}.", True, becomes, about))
     return out
 
 
@@ -77,11 +82,13 @@ def _figures(text: str, client: Client) -> list[Finding]:
     derived = numbers.worked_out(client.facts)
     for f in numbers.read(text):
         fact = next(((n, x) for n, x in client.facts
-                     if numbers.same_kind(f.kind, x.kind) and numbers.rounds_to(x.value, f)), None)
-        if fact and f.digits >= 2:
+                     if numbers.same_kind(f.kind, x.kind) and numbers.rounds_to(x.value, f)
+                     and (f.digits >= 2 or x.value == f.value and (f.kind != "plain" or f.value >= 100))), None)
+        if fact:
             sure = f.digits >= 3
+            rounded = "" if fact[1].value == f.value else ", rounded"
             why = f"This is the client's {fact[0]}, {fact[1].text}." if sure else \
-                f"This could be the client's {fact[0]}, {fact[1].text}, rounded."
+                f"This could be the client's {fact[0]}, {fact[1].text}{rounded}."
             out.append(Finding("number", f.text, f.start, why, sure, numbers.slug(fact[0]), fact[0]))
             continue
         # Two digits fit too many pairs by chance.
@@ -94,19 +101,19 @@ def _figures(text: str, client: Client) -> list[Finding]:
 
 
 def _copies(text: str, client: Client) -> list[Finding]:
-    words = [(m[0].lower(), m.start(), m.end()) for m in re.finditer(r"[A-Za-z0-9']+", text)]
+    seen = [(m[0].lower(), m.start(), m.end()) for m in words(fold(text))]
     out = []
     for n, source in enumerate(client.sources, 1):
-        s = [w.lower() for w in re.findall(r"[A-Za-z0-9']+", source)]
+        s = [m[0].lower() for m in words(fold(source))]
         runs = {tuple(s[i:i + RUN]) for i in range(len(s) - RUN + 1)}
         i = 0
-        while i + RUN <= len(words):
+        while i + RUN <= len(seen):
             j = i
-            while j + RUN <= len(words) and tuple(w[0] for w in words[j:j + RUN]) in runs:
+            while j + RUN <= len(seen) and tuple(w[0] for w in seen[j:j + RUN]) in runs:
                 j += 1
             if j > i:
                 last = j + RUN - 2
-                start, end = words[i][1], words[last][2]
+                start, end = seen[i][1], seen[last][2]
                 out.append(Finding("source", text[start:end], start,
                                    f"{last - i + 1} words in a row come from a restricted source.", True,
                                    f"own_research_{n}" if n > 1 else "own_research",
@@ -129,12 +136,21 @@ def _inputs(text: str) -> list[Finding]:
     return out
 
 
-def _apart(findings: list[Finding]) -> list[Finding]:
-    """Of findings that overlap, keep the longest of the earliest kind."""
-    out: list[Finding] = []
+def _taken(findings: list[Finding], length: int) -> bytearray:
+    """One byte for each character of the text, set where a finding stands."""
+    out = bytearray(length)
+    for f in findings:
+        out[f.start:f.end] = b"\x01" * len(f.text)
+    return out
+
+
+def _apart(findings: list[Finding], length: int) -> list[Finding]:
+    """Of findings that overlap, keep the longest."""
+    out, taken = [], bytearray(length)
     for f in sorted(findings, key=lambda f: -len(f.text)):
-        if all(f.end <= o.start or f.start >= o.end for o in out):
+        if not any(taken[f.start:f.end]):
             out.append(f)
+            taken[f.start:f.end] = b"\x01" * len(f.text)
     return out
 
 
@@ -143,21 +159,24 @@ def scan(text: str, client: Client, market: list[Company], hints: list[tuple[str
     # An input is safe whatever its name; blank it out but keep every position.
     seen = INPUT.sub(lambda m: "\x00" * len(m[0]), text)
     copies = _copies(seen, client)
-    names = _apart(_names(seen, client))
+    names = _apart(_names(seen, client), len(text))
     figures = _figures(seen, client)
 
-    def free(start, end, others):
-        return all(end <= o.start or start >= o.end for o in others)
+    def apart_from(others, items):
+        taken = _taken(others, len(text))
+        return [f for f in items if not any(taken[f.start:f.start + len(f.text)])]
 
-    figures = [f for f in figures if free(f.start, f.end, names)]
+    figures = apart_from(names, figures)
     sure = [f for f in figures if f.sure]
-    marks = [c for c in clues(seen) if free(c.start, c.start + len(c.text), [*names, *sure, *copies])]
+    marks = apart_from([*names, *sure, *copies], clues(seen))
+    if all(c.what == "size" for c in marks):
+        marks = []  # "pick 10 sites" is a step of the work, not a description
     # A rounded size is judged by how many companies it fits, not on its own.
     sizes = [Finding("", c.text, c.start, "") for c in marks if c.what == "size"]
-    figures = sure + [f for f in figures if not f.sure and free(f.start, f.end, sizes)]
+    figures = sure + apart_from(sizes, [f for f in figures if not f.sure])
 
     described = {c.what: c.value for c in reversed(marks)}
-    found = [*names, *[f for f in figures if free(f.start, f.end, copies)], *copies, *_inputs(text)]
+    found = [*names, *apart_from(copies, figures), *copies, *_inputs(text)]
     n, change, after, who = None, set(), 0, []
     if described and market:
         who = fits(described, market)
@@ -166,8 +185,8 @@ def scan(text: str, client: Client, market: list[Company], hints: list[tuple[str
             change, after = smallest_change(described, market, enough)
             label = "No company fits" if not n else "1 company fits" if n == 1 else f"{n} companies fit"
             found += [Finding("profile", c.text, c.start, f"{label} all these words together.") for c in marks]
-    for phrase, why in hints:
-        at = seen.find(phrase)
-        if phrase and at >= 0 and free(at, at + len(phrase), found):
-            found.append(Finding("hint", phrase, at, why, False))
+    # A doubtful figure or an input inside the phrase does not settle the hint.
+    asked = [Finding("hint", phrase, text.find(phrase), why, False)
+             for phrase, why in hints if phrase and phrase in text]
+    found += apart_from([f for f in found if f.sure and f.kind not in ("undeclared", "unused")], asked)
     return Scan(sorted(found, key=lambda f: f.start), n, described, [c.name for c in who[:8]], change, after)
