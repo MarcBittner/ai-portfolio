@@ -1,35 +1,86 @@
-# agent-run-engine
+# Keeping AI agent jobs correct when the worker running them fails
 
-![A run that survived losing its worker](docs/screenshot.png)
+[![projects CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![License: Proprietary](https://img.shields.io/badge/license-proprietary-red.svg)](https://github.com/MarcBittner/ai-portfolio/blob/main/LICENSE)
+[![Python](https://img.shields.io/badge/Python-3776AB?logo=python&logoColor=white)](https://www.python.org/)
+[![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
+[![MongoDB](https://img.shields.io/badge/MongoDB-47A248?logo=mongodb&logoColor=white)](https://www.mongodb.com/)
 
-A small distributed engine for running AI agents, built on MongoDB. Each agent run is one document. Workers take runs from the queue, save every step into the document, and can die, freeze or race each other without losing work or doing anything twice. The page runs against a real MongoDB server. All data is synthetic.
+A program running an AI agent can crash or stall halfway through a job. This demo shows another
+one picking the job up from its saved steps, without opening the same ticket twice.
 
-## Try it (about three minutes)
+The hosted demo is switched off. Run it on your own machine with the commands under Run it.
 
-1. Press **Run agent**. The model turns your question into a database query, MongoDB runs it, the agent opens a ticket and reports.
-2. Press **Kill the worker mid-run**. The worker dies after writing the ticket and before saving that step. Another worker takes the run over, reuses the saved steps without calling the model again, and there is still one ticket.
-3. Press **Freeze the worker**. A second worker takes over while the first is stuck. When the first wakes up and tries to save, its write is rejected.
-4. Under **What the model is allowed to ask**, try the hostile filters.
-5. **Run the race**, **Measure it** and **Compare policies** to see double claims, the cost of a missing index, and what one busy customer does to a quiet one.
+All data is invented.
 
-## Why it is built this way
+![A run resumed by a second worker](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/agent-run-engine/docs/main.webp)
 
-- **One document per run.** Ownership, saved steps and history change atomically without a transaction or a separate lock service.
-- **A lease says who is working, a fence number says who may write.** A lease alone cannot stop a frozen worker that wakes up late. The fence can.
-- **Side effects carry a key made from the run and the step.** A unique key turns a retry into a no-op.
-- **The model proposes the query, code decides.** Only listed fields and operators reach the database, and the customer's tenant is added after validation. If the model is unavailable or its answer is refused, plain rules write the query and the page says so.
-- **The claim query is treated as the hot path.** It is measured on the page with and without its index.
+## Try it
+
+1. Open the local page and press **Run agent**. With the sample question, a query is written and run, a ticket is opened and a report appears.
+2. Press **Kill the worker mid-run**. The worker dies after opening the ticket. The run resumes from the saved steps and there is still one ticket.
+3. Press **Freeze the worker (zombie)**. If another worker is free it takes over, and when the first wakes up its write is rejected.
+4. Press **Read another tenant**. The filter is refused.
+5. Press **Run the race**, **Measure it** and **Compare policies**.
+
+## What it does
+
+| Part | What it does |
+|---|---|
+| Run an agent, then break the worker under it | Four saved steps, shared by three workers |
+| What the model is allowed to ask the database | Checks a query filter against listed fields and operators |
+| 16 workers race for 300 runs | Compares a find-then-update claim with one atomic claim |
+| The claim query after 20,000 finished runs | Measures it with and without the index |
+| One tenant floods the queue | Compares oldest-first with a per-tenant cap |
+
+## How the AI is kept honest
+
+- **The model proposes a query, code checks it.** Only listed fields and operators pass, and the engine adds the tenant afterwards. The limit: a permitted value that answers the wrong question passes.
+- **A lease names the worker, a fence number guards writes.** A save lands only with the newest fence number. The limit: the ticket is written before the save, so the fence does not protect it.
+- **A retry does not open a second ticket.** The ticket's key is built from the run and the step. The limit: this works because the ticket is a record in the same database.
+
+![A frozen worker's write rejected](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/agent-run-engine/docs/after.webp)
+
+## Architecture
+
+```mermaid
+flowchart LR
+  P[Web page] --> A[FastAPI app]
+  A --> Q[(MongoDB: runs)]
+  W[Three worker threads] --> Q
+  W -->|question| M[Model gateway, optional]
+  W --> V[Filter check]
+  V --> D[(MongoDB: records and tickets)]
+```
+
+## Stack
+
+| Layer | Choice |
+|---|---|
+| Language | Python 3.11 or later |
+| Web framework | FastAPI, served by uvicorn |
+| Database | MongoDB, through PyMongo |
+| Page | One static HTML file |
+| Model | Optional, through a gateway address you set |
+
+## Run it
+
+You need Python 3.11 or later and a MongoDB server on `127.0.0.1:27017`, or set `MONGO_URL`.
+
+```bash
+pip install -e ".[dev]"
+uvicorn agentengine.api:app     # http://127.0.0.1:8000
+pytest -q                       # in-memory database, one test skipped
+```
+
+Set `LLM_GATEWAY_URL` to let a model write the filter.
 
 ## Technical details
 
-- Python 3, FastAPI, PyMongo, MongoDB 8.0. `engine.py` is the claim, lease, fence and checkpoint logic; `query.py` validates model output; `bench.py` holds the three measurements.
-- Claim: `findOneAndUpdate` on runs that are queued or whose lease has expired, oldest first, incrementing `fence`. Every later write filters on that `fence`.
-- Index: `{status: 1, created_at: 1}`.
-- The model call goes to a shared gateway (`LLM_GATEWAY_URL`); unset means rules only.
-- Limits of the demo: the workers are threads in one process and the database is a single node, so there is no replica set failover or sharding. In production the shard key would start with the tenant.
-
-```bash
-docker build -t agent-run-engine . && docker run -p 8080:8080 agent-run-engine
-pip install -e ".[dev]" && ruff check src tests && pytest -q          # in-memory database
-MONGO_URL=mongodb://127.0.0.1:27017 pytest -q                          # against a real server
-```
+- **Claim:** one `findOneAndUpdate` takes the oldest queued run, or one whose lease has expired, and raises its fence number.
+- **Index:** status and creation time. A heartbeat renews the lease while a step runs.
+- **Limits:** the workers are threads in one process and the database is a single node, with no failover or sharding. About 12 unfinished runs are accepted at a time.
+- **Startup:** the app drops the run and ticket collections of its database when it starts.
+- **Privacy:** with the model on, your question is sent to the gateway.
+- **Data:** generated records for two sample tenants.
+- **Tests:** they cover claims, crash recovery, the fence, filter checks and the fair policy. Set `MONGO_URL` to run them against a real server.

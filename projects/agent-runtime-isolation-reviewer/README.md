@@ -1,47 +1,88 @@
-# agent-runtime-isolation-reviewer
+# Reviewing whether AI agent code runs safely on a hosting platform
 
-![review screen](docs/screenshot.png)
+[![projects CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![License: Proprietary](https://img.shields.io/badge/license-proprietary-red.svg)](https://github.com/MarcBittner/ai-portfolio/blob/main/LICENSE)
+[![Python](https://img.shields.io/badge/Python-3776AB?logo=python&logoColor=white)](https://www.python.org/)
+[![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
 
-A reviewer for the compute layer of a platform that hosts and deploys AI agents. It reads one row per compute pool and checks what an infrastructure engineer owns: is untrusted agent code isolated in a microVM instead of a shared-kernel container, is its network egress limited, do cold starts meet their target, does the pool run in more than one region, are image builds cached, and are deployments durable workflows that survive a crash. A language model explains each problem in plain words; it never decides whether something is a problem, and nothing changes until a person approves it.
+A company that runs other people's AI agents must keep one from reaching another, and keep them
+fast to start. This demo reviews a list of compute pools, finds the problems, and has a person
+approve each fix.
 
-All data is synthetic (made-up compute pools).
+The hosted demo is switched off. Run it on your own machine with the commands under Run it.
 
-## Try it in three minutes
+All pools are invented.
 
-1. Press **Analyze the sample**. Six pools load and nine problems appear, ranked by a computed priority. Press **Explain** on any card: the label says which model wrote the sentence.
-1. Find **Untrusted code in a shared-kernel container** on internal-tools. Type a name, press **Approve**, then **Apply (simulated)**. The finding disappears and the Audit tab shows two hash-chained entries. Press Apply before Approve on another card: it is refused.
-2. Open the same finding on agents-sandbox. A microVM adds 150 ms to every start, which would push its 120 ms cold start past the 250 ms target, so approval is blocked and the reason is shown.
-3. Pick the **edge cases** sample: a pool at exactly 100 ms can move to microVMs (it lands exactly on the target), a cold start of 251 ms against 250 is a finding, and exactly 20 image layers is allowed.
-5. Open the **Eval** tab: per-rule precision and recall against hand-written answer keys, and whether every proposed fix really clears its finding without creating a new one.
-6. Or paste your own list as JSON on **Bring your data**.
+![Findings ranked by priority](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/agent-runtime-isolation-reviewer/docs/main.webp)
 
-## Why it is built this way
+## Try it
 
-- Code decides, the model narrates. Rules, priorities and gates are plain tested functions. The model's reply is shown only if every number in it appears in the facts; otherwise a template is shown and the label says so.
-- Isolation, start-up time and egress are measured properties checked by plain rules, not opinions from a model.
-- Fixes interact: a safer isolation level costs start-up time, so the gate refuses the change that would break another target.
-- A fix is only offered if it verifies: the patched list is re-run through the same rules and must clear its finding without creating a new one.
-- The demo runs with no model at all. The eval and the tests never call one.
+1. Open the local page and press **Analyze the sample**. Six pools load and nine findings appear.
+2. Press **Explain** on a finding. A short explanation appears with a label.
+3. On the internal-tools container finding type your name, press **Approve**, then **Apply (simulated)**. The finding goes and the **Audit** tab shows two entries.
+4. Look at the same finding for agents-sandbox. It is blocked, because a small virtual machine would make it start too slowly.
+5. Open the **Eval** tab to see each rule scored against hand-written answers.
+
+## What it does
+
+| Part | What it does |
+|---|---|
+| Findings | Problems ranked by priority, each with a fix |
+| Data | The pools under review |
+| Audit | Approvals, rejections and simulated applies |
+| Eval | Precision and recall by rule, and fixes checked again |
+| Bring your data | Reviews a JSON list that you paste |
+
+## How the AI is kept honest
+
+- **Rules find the problems, the model only explains.** Findings and priorities come from plain functions. The limit: the rules check values in the list, not a running platform.
+- **A fix is checked before it is applied.** The changed list is reviewed again, and it must clear the finding without creating a new one. The limit: nothing outside the list is changed.
+- **A fix that breaks the start target is blocked.** Moving to a microVM adds 150 ms, so approval is refused if that passes the target. The limit: 150 ms is a fixed assumption.
+
+![A blocked move to a microVM](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/agent-runtime-isolation-reviewer/docs/after.webp)
+
+## Architecture
+
+```mermaid
+flowchart LR
+  P[Web page] --> A[FastAPI app]
+  A --> R[Rules]
+  A -->|explain| M[Model gateway, optional]
+  M --> G[Number check]
+  A --> S[Session: approve and apply]
+  S --> L[Hash-chained audit]
+  A --> E[Eval]
+```
+
+## Stack
+
+| Layer | Choice |
+|---|---|
+| Language | Python 3.11 or later |
+| Web framework | FastAPI, served by uvicorn |
+| Page | One static HTML file |
+| State | In memory, one review per page session |
+| Model | Optional, through a gateway address you set |
 
 ## Run it
 
+You need Python 3.11 or later.
+
 ```bash
-cd projects/agent-runtime-isolation-reviewer
 pip install -e ".[dev]"
-uvicorn runtimegate.api:app --port 8030      # open http://127.0.0.1:8030
+uvicorn runtimegate.api:app --port 8030     # http://127.0.0.1:8030
 pytest -q
-python -m runtimegate.evaluate               # rewrites eval-report.md, exit 1 below the floors
+python -m runtimegate.evaluate              # rewrites eval-report.md
 ```
 
-Set `LLM_GATEWAY_URL` to an OpenAI-compatible gateway to get model explanations.
+Set `LLM_GATEWAY_URL` to have a model write the explanations.
 
 ## Technical details
 
-- **Input.** A JSON list of pools: `name`, `isolation` (container, gvisor or firecracker), `runs_untrusted`, `cold_start_ms`, `cold_start_slo_ms`, `egress_policy` (open, allowlist or none), `regions`, `image_layers`, `build_cache`, `durable_deploys`.
-- **Rules** (`engine.py`): `RT-ISO-001` untrusted code in a container, `RT-NET-001` untrusted with open egress, `RT-COLD-001` cold start above target, `RT-REG-001` single region, `RT-BLD-001` more than 20 layers without a build cache, `RT-ORCH-001` deployments not durable. Priority is severity times 10.
-- **Gate.** Moving a pool to microVMs cannot be approved if the extra 150 ms start time would break the pool's cold-start target.
-- **Model path.** One call per finding to `{LLM_GATEWAY_URL}/v1/chat/completions`, `max_tokens` 60, visitor id forwarded. On a gateway error, an offline tier, or an ungrounded reply, the template is used.
-- **Session state** is in memory (200 sessions, least recently used evicted). The audit log is a SHA-256 chain per session. Uploads are capped at 200 KB and 500 rows; the UI renders text with `textContent` only.
-- **Eval** (`evaluate.py`, report in `eval-report.md`): three lists (main, clean, hold-out with exact limits); per-rule precision, recall and F1; fix re-verification. Floors: F1 0.95, fixes 100 percent. The tests also break a rule on purpose to prove the eval fails.
-- **Limits.** Pool properties are inputs, not measured from a running cluster. No Firecracker, Kubernetes or Temporal is run. Fixes are simulated changes to the list.
-- **Stack.** Python 3.11, FastAPI, a single static page. One container, `$PORT`, `GET /health`, 192 MB.
+- **Rules:** untrusted code in a container, untrusted workload with open egress, cold start above target, a single region, more than 20 image layers with no build cache, and deployments that are not durable.
+- **Input:** a JSON list of pools with name, isolation, trust, start times, egress, regions, layers, cache and durable deploys. Values are not checked against an allowed list.
+- **Limits:** a pasted list is limited to 500 pools, each analysis allows 30 explanations and 200 sessions are kept.
+- **Audit:** each entry hashes the one before. The app does not verify the chain on screen, and approver names are not authenticated.
+- **Privacy:** with the model on, the finding, including the pool name, is sent to the gateway with your network address.
+- **Tests:** they call no model.
+- **Not included:** any change to real infrastructure.
