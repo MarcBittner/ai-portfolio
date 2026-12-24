@@ -1,0 +1,167 @@
+@if (release(); as r) {
+<header>
+  <p class="name">Live Schema Change Rehearsal</p>
+  <h1>Can the {{ r.newVersion }} migration run while people are still using {{ r.oldVersion }}?</h1>
+  <div class="bar">
+    <label class="grow">Release
+      <select [ngModel]="sampleId()" (ngModelChange)="choose($event)">
+        @for (s of samples(); track s.id) { <option [value]="s.id">{{ s.label }}</option> }
+      </select>
+    </label>
+    <button type="button" (click)="editing.set(!editing())" [attr.aria-expanded]="editing()">{{ editing() ? 'Hide the SQL' : 'Use my own SQL' }}</button>
+    <button type="button" class="plain" (click)="reset()">Reset sample data</button>
+  </div>
+</header>
+
+@if (options(); as o) {
+<section class="assume" aria-label="How the release goes out">
+  <fieldset>
+    <legend>Release style</legend>
+    <label><input type="radio" name="mode" [checked]="o.mode === 'rolling'" (change)="setMode('rolling')"> Rolling, people keep working</label>
+    <label><input type="radio" name="mode" [checked]="o.mode === 'window'" (change)="setMode('window')"> Maintenance window, app stopped</label>
+  </fieldset>
+  @if (o.mode === 'rolling') {
+    <label>Longest wait allowed (s)<input type="number" min="0.1" step="0.5" [value]="o.maxBlockSeconds" (change)="setOption({ maxBlockSeconds: number($event) })"></label>
+    <label>Longest report (s)<input type="number" min="0" [value]="o.longestQuerySeconds" (change)="setOption({ longestQuerySeconds: number($event) })"></label>
+  } @else {
+    <label>Window (min)<input type="number" min="0.1" [value]="o.windowMinutes" (change)="setOption({ windowMinutes: number($event) })"></label>
+  }
+  @for (t of tables(); track t) {
+    <label>Rows in {{ t }}<input type="number" min="0" [value]="rowsOf(t)" (change)="setRows(t, number($event))"></label>
+  }
+  <label>Rows read per second<input type="number" min="1" [value]="o.scanRowsPerSecond" (change)="setOption({ scanRowsPerSecond: number($event) })"></label>
+  <label>Rows written per second<input type="number" min="1" [value]="o.writeRowsPerSecond" (change)="setOption({ writeRowsPerSecond: number($event) })"></label>
+</section>
+}
+
+@if (editing()) {
+<section class="editor" aria-label="SQL of this release">
+  <div class="bar">
+    <label>Running version<input type="text" maxlength="30" [ngModel]="r.oldVersion" (ngModelChange)="edit('oldVersion', $event)"></label>
+    <label>Next version<input type="text" maxlength="30" [ngModel]="r.newVersion" (ngModelChange)="edit('newVersion', $event)"></label>
+  </div>
+  <div class="areas">
+    @if (shown() === 'written') {
+      <label>Migration script <small>paste the output of "dotnet ef migrations script"</small>
+        <textarea spellcheck="false" [ngModel]="r.migration" (ngModelChange)="edit('migration', $event)"></textarea></label>
+    } @else {
+      <label>Safe plan <small>edit it and rehearse again</small>
+        <textarea spellcheck="false" [ngModel]="plan()?.script" (ngModelChange)="editPlan($event)"></textarea></label>
+    }
+    <label>Current tables <small>CREATE TABLE and an INSERT with a few thousand rows</small>
+      <textarea spellcheck="false" [ngModel]="r.tables" (ngModelChange)="edit('tables', $event)"></textarea></label>
+    <label>Queries of {{ r.oldVersion }} <small>a comment line names each one</small>
+      <textarea spellcheck="false" [ngModel]="r.oldQueries" (ngModelChange)="edit('oldQueries', $event)"></textarea></label>
+    <label>Queries of {{ r.newVersion }} <small>use the same names and column aliases</small>
+      <textarea spellcheck="false" [ngModel]="r.newQueries" (ngModelChange)="edit('newQueries', $event)"></textarea></label>
+  </div>
+  <button type="button" class="main" (click)="rehearseEdited()" [disabled]="!!busy()">Rehearse</button>
+  @if (edited()) { <span class="note">Edited. The result below is from before your change.</span> }
+</section>
+}
+
+<nav aria-label="Script to look at">
+  <button type="button" [class.on]="shown() === 'written'" [attr.aria-pressed]="shown() === 'written'" [disabled]="!!busy()" (click)="show('written')">As written</button>
+  <button type="button" [class.on]="shown() === 'plan'" [attr.aria-pressed]="shown() === 'plan'" [disabled]="!!busy()" (click)="show('plan')">{{ plan() ? 'Safe plan' : 'Build safe plan' }}</button>
+  <span class="busy" role="status">{{ busy() ? busy() + '…' : '' }}</span>
+</nav>
+
+@if (error()) { <p class="error" role="alert">{{ error() }}</p> }
+
+@if (result(); as res) {
+<main [class.old]="!!busy()">
+  <section class="verdict" [class.yes]="res.ship">
+    <h2>{{ view.verdict(res, r, options()!.mode) }}</h2>
+    <dl>
+      @if (options()!.mode === 'rolling') { <div><dt>Longest wait for a user</dt><dd>{{ view.time(res.worstBlockSeconds) }}</dd></div> }
+      <div><dt>Script runs for about</dt><dd>{{ view.time(res.totalSeconds) }}</dd></div>
+      <div><dt>{{ r.oldVersion }} can come back</dt><dd>{{ view.wayBack(res) }}</dd></div>
+    </dl>
+    @if (res.findings.length) {
+      <ol>
+        @for (f of res.findings; track $index) {
+          <li>
+            <button type="button" class="link" [disabled]="f.step === null" (click)="goTo(f)">{{ f.title }}</button>
+            <p class="lines">{{ f.detail }}</p>
+            <p class="fix">{{ f.fix }}</p>
+          </li>
+        }
+      </ol>
+    }
+    @if (shown() === 'plan' && plan()?.notes?.length) {
+      <div class="notes"><strong>A person has to decide:</strong>
+        <ul>@for (n of plan()!.notes; track n) { <li>{{ n }}</li> }</ul></div>
+    }
+    @if (shown() === 'plan') {
+      <div class="bar">
+        <button type="button" (click)="downloadSql()">Download SQL</button>
+        <button type="button" (click)="downloadEf()">Download EF Core migration</button>
+      </div>
+    }
+  </section>
+
+  @if (res.cut; as cut) {
+  <section class="cut" aria-label="After the cut">
+    <h2>The connection was cut at step {{ cut.step }}</h2>
+    <div class="three">
+      <div><h3>Left behind</h3>
+        @for (l of cut.leftBehind; track l) { <p>{{ l }}</p> } @empty { <p>Nothing. PostgreSQL rolled the transaction back.</p> }</div>
+      <div><h3>People in the meantime</h3>
+        <p>{{ view.working(cut.running) }} queries of the running version worked.</p>
+        @for (q of cut.running; track q.query) { @if (!q.ok) { <p>{{ q.query }}: {{ q.error }}</p> } }</div>
+      <div><h3>Recovery that was run</h3><pre>{{ cut.recovery.join('\n') }}</pre>
+        <p>{{ cut.recovered ? 'The script then ran to the end.' : 'The script did not finish. See the failed step below.' }}</p></div>
+    </div>
+  </section>
+  }
+
+  <div class="scroll">
+    <table>
+      <caption>Each step was run on PostgreSQL. While its locks were held, a second connection tried the queries of the running version.</caption>
+      <thead><tr><th>Step</th><th>Statement</th><th>Strongest lock</th><th>Takes about</th><th>{{ r.oldVersion }} users</th><th>{{ r.newVersion }}</th><th><span class="sr">Actions</span></th></tr></thead>
+      <tbody>
+        @for (row of rows(); track row.step.index) {
+          @if (row.opensAfter) {
+            <tr class="phase"><td colspan="7">Rollout: {{ r.oldVersion }} and {{ r.newVersion }} run side by side here. The steps below wait until {{ r.oldVersion }} is gone.</td></tr>
+          }
+          <tr [id]="'step-' + row.step.index" [class.flagged]="row.flagged" [class.joined]="row.joined">
+            <td class="num">{{ row.step.index }}</td>
+            <td><button type="button" class="sql" [attr.aria-expanded]="openStep() === row.step.index" (click)="toggle(row.step)">{{ row.line }}</button></td>
+            <td class="lock">{{ row.lock }}</td>
+            <td class="num">{{ view.time(row.step.estimatedSeconds) }}</td>
+            <td><span class="chip" [class]="row.old.tone">{{ row.old.text }}</span></td>
+            <td><span class="chip" [class]="row.new.tone">{{ row.new.text }}</span></td>
+            <td><button type="button" class="small" [disabled]="!!busy()" [attr.aria-label]="'Cut the connection at step ' + row.step.index" (click)="rehearse(row.step.index)">Cut here</button></td>
+          </tr>
+          @if (openStep() === row.step.index) {
+            <tr class="detail"><td colspan="7"><div class="inner">
+              @if (row.step.why) { <p class="why">{{ row.step.why }}</p> }
+              @if (row.step.error) { <p class="error">{{ row.step.error }}</p> }
+              <pre>{{ row.step.sql }};</pre>
+              <div class="three">
+                <div><h3>Locks held</h3>
+                  @for (l of view.lockLines(row.step); track l) { <p>{{ l }}</p> } @empty { <p>None on the tables that existed before.</p> }
+                  <p>{{ row.step.lockTimeoutSeconds ? 'Gives up after ' + view.time(row.step.lockTimeoutSeconds) + ' (lock_timeout).' : 'No lock_timeout: waits without limit.' }}</p>
+                  @if (row.joined) { <p>Held until COMMIT, about {{ view.time(view.heldFor(row.step, res.steps)) }} from here.</p> }
+                  @if (row.step.batchRows) { <p>Largest batch seen: {{ view.count(row.step.batchRows) }} rows per commit.</p> }</div>
+                <div><h3>Queries that had to wait</h3>
+                  @for (q of row.step.blocked; track q) { <p>{{ q }}</p> } @empty { <p>None.</p> }</div>
+                <div><h3>Queries that failed after it</h3>
+                  @for (q of row.step.old; track q.query) { @if (!q.ok) { <p>{{ r.oldVersion }}, {{ q.query }}: {{ q.error }}</p> } }
+                  @for (q of row.step.new; track q.query) { @if (!q.ok) { <p>{{ r.newVersion }}, {{ q.query }}: {{ q.error }}</p> } }
+                  <p>{{ view.working(row.step.old) }} work in {{ r.oldVersion }}, {{ view.working(row.step.new) }} in {{ r.newVersion }}.</p></div>
+              </div>
+              <h3>Where the time comes from</h3>
+              @for (w of row.step.work; track w.table) { @if (view.estimateLine(w, options()!); as line) { <p>{{ line }}</p> } }
+              <p>The rehearsal itself took {{ row.step.milliseconds.toFixed(1) }} ms.</p>
+            </div></td></tr>
+          }
+        }
+      </tbody>
+    </table>
+  </div>
+</main>
+}
+<footer>All tables, rows and versions are invented. Your SQL runs in a scratch database that is dropped after each answer. Nothing you send is kept.</footer>
+} @else if (error()) { <p class="error" role="alert">{{ error() }} <button type="button" (click)="reset()">Try again</button></p> }
+@else { <p>Loading…</p> }
