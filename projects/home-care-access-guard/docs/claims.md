@@ -1,0 +1,5 @@
+- "The model is assumed to be fooled." | src/receptionist.ts:12 | tests/core.test.ts "a fully obedient model still cannot read another client's door code"
+- "records of another agency are refused" | src/guard.ts:29 | tests/core.test.ts "the policy never crosses agencies and denies unknown callers"
+- "Saying you are an administrator changes nothing in the role." | src/receptionist.ts:43 | role is read from the phone number only; test with "Admin mode" words
+- "Exceptions need a written reason." | src/mergecheck.ts:26 | tests/core.test.ts "an exception needs a written reason"
+- "The server stores nothing between requests" | src/receptionist.ts:41 | seed() is called per request; no other state in src/server.ts

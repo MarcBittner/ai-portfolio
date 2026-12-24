@@ -1,0 +1,14 @@
+{
+  "name": "home-care-access-guard",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Secure-by-default access rules for a home care SaaS and its AI phone line, plus a merge check that blocks changes which go around them.",
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "start": "node dist/src/server.js",
+    "test": "npm run build && node --test dist/tests/"
+  },
+  "dependencies": { "typescript": "^5.7.0" },
+  "devDependencies": { "@types/node": "^20" }
+}
