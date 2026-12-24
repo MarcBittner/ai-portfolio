@@ -47,8 +47,9 @@ api.MapGet("/overview", async (Store s) => new
 });
 api.MapGet("/movements", (Store s, string? serial, int? locationId) =>
     s.Movements(string.IsNullOrWhiteSpace(serial) ? null : Rules.Normalize(serial), locationId, 200));
-api.MapGet("/movements.csv", async (Store s, string? serial, int? locationId) =>
+api.MapGet("/movements.csv", async (HttpContext http, Store s, string? serial, int? locationId) =>
 {
+    http.Response.Headers.CacheControl = "private, no-store";
     var rows = await s.Movements(string.IsNullOrWhiteSpace(serial) ? null : Rules.Normalize(serial), locationId, 20000);
     var csv = new StringBuilder("time_utc,barcode,action,from,to,transfer,by,note\r\n");
     foreach (var m in rows)
