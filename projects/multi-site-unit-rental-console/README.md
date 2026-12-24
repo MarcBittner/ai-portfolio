@@ -38,7 +38,7 @@ All sites, renters, leases and payments are invented.
 
 - **One unit gets one active lease.** Renting changes the unit only if it is still free, inside a transaction. A unique index on active leases backs that up in the database. The limit: it covers this one database, and the app has no step to end a lease.
 - **The report repair changes speed, not the answer.** Both versions of the report are kept, and a test compares their counts and first eight rows. The limit: the times are measured inside one process, and the network figure on the page is an estimate of 1 ms per query.
-- **The query plan on the page is the database's own.** The server asks the database to explain the query it just ran and prints the reply. It also shows the weak spot: a search over all sites still sorts the free units before it takes a page.
+- **The query plan on the page is the database's own.** The server has the database explain the query and prints the reply. A search over all sites sorts the free units first. The limit: for one query per lease, only the payment lookup is explained.
 - **The patch review is a fixed list of rules.** Six rules look at the added lines and at whether a test file changed. The limit: they match text. SQL split into pieces, or a query hidden in another function, passes.
 
 ![The slow report and the repaired one listed side by side with the same number of leases](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/multi-site-unit-rental-console/docs/after.webp)
@@ -85,6 +85,6 @@ npm start           # http://localhost:8080
 - **Late rent:** an active lease is late when its last payment is more than 30 days old.
 - **Forecast:** points done per day so far, carried on to day 10. The board stays on day 5.
 - **Privacy:** there is no login. Visitors share one set of data, including the index and the sprint board, and it resets when the server restarts.
-- **Limits:** request bodies over 32 KB are refused, and values out of range get an error with a code.
-- **Tests:** seven tests run against a smaller data set. They cover each part and bad input.
+- **Limits:** request bodies over 32 KB are refused, and search numbers outside their range get an error code. An unknown site can give an empty list, and an unknown climate is ignored.
+- **Tests:** seven tests run against a smaller data set. None covers the occupancy table.
 - **Not included:** payments, move-out, user roles, and running the patches shown on the review screen.

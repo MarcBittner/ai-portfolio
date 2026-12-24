@@ -23,7 +23,7 @@ All people, units, quotes and figures are invented.
 2. Set **Capacity, points a week** to 4. Both promised dates turn to "at risk".
 3. Under **Stage gate: concept to iteration**, press the "Move to demo" button. The item is held, because an evaluation run with the network off is missing.
 4. Type a result into the **Evidence** box and press the button again. The item moves to demo.
-5. Press **Show BACKLOG.md** to see the same list as a file a team can share.
+5. Press **Show BACKLOG.md** to see the same list as Markdown text, ready to copy.
 
 ## What it does
 
@@ -33,7 +33,7 @@ All people, units, quotes and figures are invented.
 | Who said this? | Guesses which of four roles a quote comes from, and lets you correct it |
 | Backlog | Orders the items, gives each its weeks and the reason for its place, and checks two promised dates |
 | Stage gate | Moves an item one stage at a time, from concept to iteration, and names what is missing |
-| Shared view | Writes the backlog as a Markdown file |
+| Shared view | Shows the backlog as Markdown text on the page |
 
 ## Why it is built this way
 
@@ -51,8 +51,9 @@ flowchart LR
   P[React page, holds the board] -->|board| H[Node HTTP server, keeps no state]
   H --> S[Ordering and dates]
   H --> G[Stage gate]
-  H --> B[BACKLOG.md writer]
-  P -->|quote| R[Role guess by rules]
+  H --> B[Backlog as Markdown text]
+  P -->|quote| H
+  H --> R[Role guess by rules]
   R -.->|only if set| L[Local model]
 ```
 

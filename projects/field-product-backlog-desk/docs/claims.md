@@ -9,6 +9,9 @@ Runs were made on a local copy with the commands under Run it. A Chromium browse
 - "The quote joins a step of the shift, and "Tech order page lookup by job card" moves from fifth to third place." | web/main.tsx:58, src/plan.ts:62 | Page run: 4.4 value per point before, 15.6 after; place 5, then place 3.
 - "**Tests:** 12 tests cover the order, the dates, the gates, the role guess, the fallback and bad input." | tests/core.test.ts:11, tests/server.test.ts:16 | `node --test dist/tests/*`: 12 tests, 12 pass, on Node 22.24 and Node 20.20.
 - "The tests are started directly because `npm test` hands Node a folder, which current Node 22 refuses." | package.json:11 | `npm test` on Node 22.24: "Cannot find module .../dist/tests", 1 fail.
+- "Shows the backlog as Markdown text on the page" | web/main.tsx:189, src/server.ts:58 | Page run: **Show BACKLOG.md** sent `POST /api/backlog` and showed the text on the page; no download started.
+- "Press **Show BACKLOG.md** to see the same list as Markdown text, ready to copy." | web/main.tsx:190 | Same page run: six items in the order of the backlog.
+- "P -->|quote| H" | web/main.tsx:56, src/server.ts:48 | Page run: **Who said this?** sent `POST /api/classify`, and the server's answer said `by: rules`.
 
 ## Not run
 

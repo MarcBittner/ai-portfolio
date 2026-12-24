@@ -37,7 +37,7 @@ All members, therapists, insurers and plans are invented.
 - **A license is a condition, not a bonus point.** Therapists without a license for the state are taken out before ranking, and the server checks again at booking. The limit: the app believes the state the member picks.
 - **An insurer outage does not stop a booking.** The check tries three times with a one second limit each, then marks the coverage as pending and lets the person go on. The limit: nobody is told the price until a person presses the re-check button.
 - **The same request twice makes one booking.** Each booking carries a key. A repeat with the same key gets the first booking back, and the same key with another time is refused. The limit: the server remembers about 500 keys, and forgets them on a restart.
-- **The insurer's format stays in one file.** `server/eligibility.js` turns its codes into verified, not covered or pending. The rest of the app does not see them. The limit: it knows one format, that of the stand-in insurer.
+- **The insurer's format stays in one file.** `server/eligibility.js` turns the answer into verified, not covered or unknown member, and three failed tries into pending. Apart from the stand-in insurer, the rest of the app does not read its field names. The limit: it knows one format, that of the stand-in insurer.
 
 ![The care team view with a pending booking and three failed insurer calls](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/therapy-match-booking/docs/after.webp)
 
@@ -77,13 +77,13 @@ The tests are started directly because `npm test` hands Node a folder. That work
 
 ## Technical details
 
-- **Ranking:** ten points for each shared topic, five if the preferred time is free, minus the days until the first opening. Language is a condition, like the license.
+- **Ranking:** ten points for each shared topic, five if the preferred time is free or no time is preferred, minus the days until the therapist's first working day, even when that day is fully booked. Language is a condition, like the license.
 - **Insurer errors:** timeouts and server errors are tried again. "No such member" is a definite answer and is not.
 - **A taken time:** the server answers 409, and the time leaves the list.
 - **API:** described at `/api/openapi.json`. Input errors name the field.
 - **Privacy:** there is no login, and visitors share the bookings. The care team view is open to them too, so do not enter a real member number. **Reset demo data** clears it for everyone.
 - **Times:** shown in Eastern time for each therapist, including those in Texas and California.
-- **Tests:** ten tests cover licensing, ranking, the insurer's format, retries, timeouts, repeated requests, taken times and input errors.
+- **Tests:** ten tests cover licensing, language, the times shown, the insurer's format, retries, timeouts, repeated requests, taken times and input errors. The order of the ranking is not tested.
 - **Not included:** a database, sign-in, payment, video, a way to cancel, and a real insurer.
 
 The reasons behind the design, with the cost of each, are in `docs/design.md`.

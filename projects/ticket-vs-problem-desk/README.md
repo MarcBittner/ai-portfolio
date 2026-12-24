@@ -30,7 +30,7 @@ The company, the people and the numbers are invented.
 | Part | What it does |
 |---|---|
 | What the interviews cost | Four problems with counts and minutes you can change, ranked by hours a week |
-| Interview notes | Six invented quotes, plus the ones you add |
+| Interview notes | Six invented quotes, plus the notes of yours that match a problem |
 | Options | Six ways to act, each marked **No AI**, **AI helps** or **AI is the product**, with build time and payback |
 | The page for the executive | A memo that follows your numbers and the option you pick |
 | Prototype | An order screen to test, with the bar for release set before testing |

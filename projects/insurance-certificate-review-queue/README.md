@@ -40,8 +40,8 @@ All customers, vendors, brokers and certificates are invented.
 
 - **The checks are fixed rules.** The rules compare the holder's name, each limit and end date, and two endorsements. The same result fills the table and the correction request. The limit: names must match letter for letter, so a harmless spelling difference fails too.
 - **An exception needs a written reason.** The server refuses to approve a failing certificate without one, and stores the reason in the history. The limit: it checks for ten characters, not for a good reason.
-- **Two reviewers do not overwrite each other.** A decision names the version the reviewer saw. The first one is saved, and the second is told that someone else already decided. The limit: a decision is final in the app. Only the reset button takes it back, for everyone.
-- **Loading time follows the queue, not the archive.** An index leads the database to the waiting certificates, and their vendors load in one query. The limit: a list shows at most 50 certificates.
+- **Two reviewers do not overwrite each other.** A decision names the version the reviewer saw. The first one is saved, and the second is told that someone else already decided. The limit: a decision is final in the app. The reset button takes it back for everyone, and so does a restart.
+- **The waiting list does not read the archive.** An index leads the database to the waiting certificates, and their vendors load in one query. The limit: the filter `Decided by you` does read all past certificates of the customer. A list shows at most 50.
 
 ![A returned certificate with the numbered correction request and its history](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/insurance-certificate-review-queue/docs/after.webp)
 
@@ -86,9 +86,9 @@ Set `MONGO_URL` to use another database server.
 ## Technical details
 
 - **Data:** 6,000 past certificates and 48 waiting ones, from a fixed seed, with dates set around today. They are loaded again at each start.
-- **Privacy:** there is no login, and visitors share the data. A reason you write can be read by others until the next reset. "Decided by you" shows the decisions of all visitors.
+- **Privacy:** there is no login, and visitors share the data. A reason you write can be read by others until the next reset or restart. "Decided by you" shows the decisions of all visitors.
 - **Customers kept apart:** a certificate is looked up by its id and its customer together, so asking for it under the other customer finds nothing. This is not access control, since a visitor can pick either customer.
-- **Limits:** a request can hold at most 16,000 characters and three top-level fields, so one call cannot repeat the reset many times.
+- **Limits:** a request can hold at most 16,000 characters. More than three top-level fields are refused, but fields inside a GraphQL fragment are not counted, so one call can still repeat the reset many times.
 - **Dates:** a policy that ends on the start date passes. The check looks at the first day of work, not the whole job.
 - **Tests:** 13 tests cover the rules at their edges, both customers, exception reasons, two reviewers at once, the index and the request limit.
 - **Not included:** sign-in, reading certificate files, and sending email.

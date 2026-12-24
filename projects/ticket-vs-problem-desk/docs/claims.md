@@ -9,6 +9,7 @@ Runs were made on a local copy with the commands under Run it, with and without 
 - "Status calls cost 4.0 hours a week, 12% of the lost time." | src/discovery.ts:87, src/discovery.ts:35 | Page run, first lines.
 - "The largest problem costs 14.6 hours." | src/discovery.ts:37 | Page run, first lines.
 - "**Tests:** nine tests cover the ranking, the recommendation, the memo, the release bar, the checks on model answers and the server." | tests/discovery.test.ts:5, tests/server.test.ts:11 | `npm test`: 9 tests, 9 pass.
+- "Six invented quotes, plus the notes of yours that match a problem" | web/main.tsx:35 | Page run: the list went from 6 to 7 with the filter note from Try it, stayed at 7 after "hello there" (no match), and went to 8 with the filter note again, spaces around it.
 
 ## Not run
 

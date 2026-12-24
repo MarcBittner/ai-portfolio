@@ -85,7 +85,7 @@ npm start       # http://localhost:8080
 - **Stop rules:** fewer than 99.5% of sessions free of crashes, or a flow at least 1 point under the last release.
 - **Wait rules:** a flow at least 0.3 points under, a flow over its time budget, a check that did not pass, a library with a pending security fix, no tested rollback, or too few sessions.
 - **Sizes:** a rollout goes from 1% to 10%, 25%, 50% and 100% of users.
-- **API:** `GET /api/releases` returns the sample releases with their verdicts. `POST /api/gate` answers 400 for text that is not JSON or is over 20 KB, and 422 for a record with missing fields.
+- **API:** `GET /api/releases` returns the sample releases with their verdicts. `POST /api/gate` answers 400 for text that is not JSON or is over 20 KB. A record gets 422 when a required field is missing. The name of a check or a library is not required.
 - **Privacy:** what you do stays in the page. Actions are not sent to the server, and a reload brings the sample back.
 - **Tests:** ten tests cover the three starting verdicts, the block on widening a stopped release, the wait after widening, the fixes, the rollback rule and the API's handling of bad input.
 - **Not included:** real crash or speed feeds, links to app stores or rollout tools, sign-in, or saved state. The fix buttons change sample numbers only.

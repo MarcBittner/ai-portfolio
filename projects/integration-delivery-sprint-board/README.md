@@ -36,7 +36,7 @@ The teams, owners and cards are invented.
 
 ## Why it is built this way
 
-- **Missing facts are not guessed.** An owner or contract that is not recorded gives "needs-info", which ranks above "block". An owner recorded as empty gives "block". The limit: the check only knows the plan it is given, so an empty plan passes.
+- **A missing owner or contract is not guessed.** One that is not recorded gives "needs-info", which ranks above "block". An owner recorded as empty gives "block". The limit: blocked days that are missing, or written as text, count as not blocked. An owner entered as a single space counts as an owner, and an empty plan passes.
 - **A gate names the gaps it finds.** A move to the next stage lists each missing piece of evidence for that stage at once. The limit: evidence is a tick box. The app does not look at a real test run, alert or contract.
 - **The server owns the rules.** The page asks for a move and shows the answer. A direct request that skips a stage is refused too. The limit: a gate looks only at its own evidence, so a contract unticked after the build stage does not stop the card later.
 - **Review notes explain the damage.** Each note has the line, what goes wrong, and a fix, with the serious ones first. The limit: the rules match text line by line. A `fetch` that handles its errors is still flagged, and a problem outside the six rules is missed.

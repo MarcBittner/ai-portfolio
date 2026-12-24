@@ -40,7 +40,7 @@ The warehouse and its records are invented. The source systems, the scheduler an
 - **Code finds the fault, not the model.** Fixed rules compare last night with the nights before: row count, column names and share of blanks. A lineage walk lists what is downstream. The limit: a wrong value that changes none of these three is missed.
 - **A model plan has to keep the checks.** With the box for model planning ticked, the model may reorder the steps. A plan that leaves one out is replaced by the rule plan. The limit: the model's short summary is shown without a check against the findings.
 - **Drafted SQL passes a guard and a dry run.** The guard wants a single SELECT on known tables, without personal-data columns. If the draft is refused, a ready-made template is shown with the reason. The limit: the guard reads text and is not a full SQL parser, so a crafted query can get a personal-data column past it. It also does not judge whether the SQL answers the request.
-- **The sync stays shut while the data is bad.** Approving the resume runs the checks again and is refused if one fails. Each action also needs a high enough role. The limit: you pick the role on the page, and there is no sign-in.
+- **A resume is refused while a check fails.** Each action also needs a high enough role, which you pick yourself. The limit: the sync starts open, and bad data does not pause it. A person has to approve the pause.
 
 ![The trace of an incident with a refused resume, the repair, and the checks passing](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/data-engineer-agent/docs/after.webp)
 
@@ -52,7 +52,8 @@ flowchart LR
   S --> D[Checks and lineage walk]
   D --> W[(SQLite in memory)]
   S -->|plan, summary, SQL draft| M[Model gateway]
-  M --> G[Plan check and SQL guard]
+  M -->|plan, SQL draft| G[Plan check and SQL guard]
+  M -->|summary, unchecked| P
   G -->|passes| A[Proposed actions]
   G -->|refused| T[Rule plan or template]
   T --> A
