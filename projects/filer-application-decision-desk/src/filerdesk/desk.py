@@ -3,6 +3,7 @@ tied to one form and one version of the document."""
 
 import json
 import secrets
+import threading
 import time
 from datetime import UTC, date, datetime
 from pathlib import Path
@@ -42,10 +43,16 @@ class Desk:
         self.store = Store(path)
         self.machine = Machine(json.loads((INFRA / "state-machine.asl.json").read_text()))
         self.policies = Policies(INFRA / "template.yaml")
+        self.filling = threading.RLock()
 
     # Rooms
 
     def enter(self, room: str):
+        """A second request of a new room waits here until all samples are in it."""
+        with self.filling:
+            self._enter(room)
+
+    def _enter(self, room: str):
         with self.store.write() as db:
             if db.execute("update rooms set last_seen = ? where id = ?", (time.time(), room)).rowcount:
                 return
@@ -55,9 +62,10 @@ class Desk:
         self._fill(room)
 
     def reset(self, room: str):
-        with self.store.write() as db:
-            db.execute("delete from rooms where id = ?", (room,))
-        self.enter(room)
+        with self.filling:
+            with self.store.write() as db:
+                db.execute("delete from rooms where id = ?", (room,))
+            self.enter(room)
 
     def _fill(self, room: str):
         day = date.fromisoformat(today())
@@ -250,9 +258,11 @@ class Desk:
             return Problem(
                 409, f"{app['number']} was already {verb} by {samples.PEOPLE[last['examiner']]}. Your decision was not recorded."
             )
+        if run["state"] == "FAILED":
+            return Problem(409, f"Nothing was decided. {app['number']} is held for support.")
         return Problem(
             409,
-            f"Nothing was decided. What you had open has been replaced: {app['number']} now stands on document"
+            f"Nothing was decided. What you had open is out of date: {app['number']} now stands on document"
             f" version {run['version']}, and that has to be read first.",
             version=run["version"],
         )
@@ -350,6 +360,9 @@ class Desk:
     def _document(db, room, number, version) -> str:
         sql = "select body from objects where room = ? and key = ? and version = ?"
         return db.execute(sql, (room, f"documents/{number}.txt", version)).fetchone()["body"]
+
+    def version(self, room, number) -> int:
+        return self._current(room, number)["version"]
 
     def _current(self, room, number):
         with self.store.read() as db:

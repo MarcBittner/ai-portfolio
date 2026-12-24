@@ -4,12 +4,12 @@ import re
 from datetime import date, datetime
 
 DATE = r"([A-Z][a-z]+ \d{1,2}, \d{4}|\d{4}-\d{2}-\d{2}|\d{1,2}/\d{1,2}/\d{4})"
-NAME = r"([A-Z][\w.'’-]*(?: [A-Z][\w.'’-]*){1,4})"
+NAME = r"([^\W\d_][^\n]{1,118}?)"
 
 PATTERNS = {
     "signer": rf"\bI, {NAME}, am\b",
-    "title": r"\bam (?:the |an? )?([A-Z][\w ]{2,40}?) of\b",
-    "entity": r"\bof (?:the )?([A-Z0-9][^\n]{2,118}?)\.?\s*$",
+    "title": r"\bam (?:the |an? )?([^\W\d_][\w ]{2,40}?) of\b",
+    "entity": r"\bof (?:the )?([^\W_][^\n]{1,118}?)\.?\s*$",
     "tax_number": r"[Tt]ax number(?: on file)?:?\s*(\d{2}-?\d{7})\b",
     "signature": rf"^\s*Signed(?: by)?:\s*{NAME}\s*$",
     "signed_on": rf"^\s*Date signed:\s*{DATE}",

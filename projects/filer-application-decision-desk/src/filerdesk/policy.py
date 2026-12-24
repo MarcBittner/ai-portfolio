@@ -41,6 +41,9 @@ class Policies:
                 continue
             self.handlers[name] = resource["Properties"]["Handler"]
             self.statements[name] = [s for p in resource["Properties"]["Policies"] for s in _list(p["Statement"])]
+            for statement in self.statements[name]:
+                if extra := set(statement) - {"Effect", "Action", "Resource"}:
+                    raise ValueError(f"{name}: this desk cannot hold a step to {sorted(extra)}")
 
     def allows(self, function: str, action: str, resource: str) -> bool:
         allowed = False

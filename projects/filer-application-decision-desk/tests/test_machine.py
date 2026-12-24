@@ -76,3 +76,27 @@ def test_policies_come_from_the_template():
     assert set(p.handlers.values()) == set(FUNCTIONS)
     used = {Machine(DEFINITION).function(n) for n, s in DEFINITION["States"].items() if s["Type"] == "Task"}
     assert used == set(p.handlers)
+
+
+@pytest.mark.parametrize(
+    "change",
+    [
+        lambda d: d["States"]["ReadDocument"]["Retry"][0].update(MaxDelaySeconds=5),
+        lambda d: d["States"]["ReadDocument"]["Catch"][0].update(Comment="x"),
+        lambda d: d["States"]["RouteDecision"]["Choices"][0].update(IsPresent=True),
+        lambda d: d.update(TimeoutSeconds=60),
+    ],
+)
+def test_unknown_fields_deeper_in_the_file_are_refused_too(change):
+    changed = copy.deepcopy(DEFINITION)
+    change(changed)
+    with pytest.raises(ValueError, match="does not carry out"):
+        Machine(changed)
+
+
+def test_a_policy_with_a_condition_is_refused_not_ignored(tmp_path):
+    text = (INFRA / "template.yaml").read_text()
+    copy_ = tmp_path / "t.yaml"
+    copy_.write_text(text.replace("Action: s3:GetObjectVersion", "Condition: {}\n              Action: s3:GetObjectVersion"))
+    with pytest.raises(ValueError, match="Condition"):
+        Policies(copy_)

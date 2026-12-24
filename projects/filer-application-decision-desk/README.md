@@ -19,7 +19,7 @@ The filers, the notaries and the house rules are invented.
 
 ## Try it
 
-1. On Harbor Point, press **The filer sends a new document now**. Your page still shows version 1. Press **Approve**. The desk answers "Nothing was decided", because version 2 has not been read. Look at version 2: somebody else signed it.
+1. On Harbor Point, press **The filer sends a new document now**. Your page still shows version 1. Press **Approve**. The desk answers "Nothing was decided", because version 2 has not been read. Open version 2 with the button under that message: somebody else signed it.
 2. Open Larkspur. Press **Lose the answer after the access number is saved**, then **Approve**. The step runs two times, and there is one access number.
 3. Open Bluestem, which is held. Press **Run again from the failed step**. An examiner's token is refused. Press the offered button to go on as Support, and the run finishes.
 4. Press **Rewrite an audit row**, then **Verify the whole trail**. The desk names the row that was changed.
@@ -30,16 +30,16 @@ The filers, the notaries and the house rules are invented.
 | Part | What it does |
 |---|---|
 | What was checked | Eight checks, each with the form, the document line it used, and the reason |
-| Decide on document version | Approve or return. An open point needs a written reason and a second examiner |
+| Decide on document version | Approve or return. An open point needs a written reason and a second examiner. After a return, the filer can send a corrected document |
 | Break it on purpose | A new document, a lost answer, storage that is down, a step that oversteps |
 | How it ran | Each step and try, with the error and the wait before the next one |
 | Audit trail | Who did what, with a fingerprint of the form and document |
 
 ## Why it is built this way
 
-- **A decision carries a token that belongs to one document version.** A new document stops the old run, and its token stops working. Decision and replacement take turns in the database, so one of them is refused. This ties the decision to the document on file, not to what the examiner read.
+- **A decision carries a token that belongs to one document version.** A new document stops the old run, and its token stops working. The two take turns in the database, so an approval and a replacement cannot both win. This ties the decision to the document on file, not to what the examiner read.
 - **A repeated step finds its earlier work.** The access number is stored under the application, and a second try reads it back. This covers the steps in this demo. A step that sent mail would need its own guard.
-- **The state machine file is what runs.** A small runner carries out `infra/state-machine.asl.json`, with its retries and error paths. A field it does not know stops the start. It is not the AWS service, and waits are written down instead of slept.
+- **The state machine file is what runs.** A small runner carries out `infra/state-machine.asl.json`, with its retries and error paths. A field it does not know stops the start. It is not the AWS service: waits are written down instead of slept, and time limits are not enforced.
 - **Each step is held to its policy.** Before a step touches the bucket or the database, the desk looks up the action in `infra/template.yaml`. Here Python does the refusing, where AWS would use IAM.
 - **The audit trail shows a rewrite.** Rows are chained by hash, and the documents behind decisions are hashed again. Somebody who recomputes the whole chain, or cuts off its last rows, is not caught. That needs a copy kept elsewhere.
 

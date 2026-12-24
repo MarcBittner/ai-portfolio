@@ -161,3 +161,43 @@ def test_rooms_are_separate_and_a_reset_starts_over(desk):
     desk.reset(ROOM)
     assert desk.detail(ROOM, "FA-1001", True)["status"] == "READY"
     assert desk.verify(ROOM)["problems"] == []
+
+
+def test_a_late_decision_on_a_held_application_says_it_is_held(desk):
+    old = token(desk, "FA-1001")
+    desk.break_it(ROOM, "FA-1001", "storage_down")
+    with pytest.raises(Problem, match="Nothing was decided. FA-1001 is held for support") as e:
+        desk.decide(ROOM, "examiner-a", "FA-1001", old, "APPROVE", "")
+    assert e.value.status == 409
+
+
+def test_an_approval_and_a_new_document_at_once_cannot_both_win(desk):
+    for number in ("FA-1001", "FA-1002"):
+        t, text = token(desk, number), desk.detail(ROOM, number, True)["document"]
+
+        def approve(number=number, t=t):
+            desk.decide(ROOM, "examiner-a", number, t, "APPROVE", "")
+
+        def send(number=number, text=text):
+            desk.replace(ROOM, "filer", number, None, text)
+
+        def won(f):
+            try:
+                f()
+                return 1
+            except Problem as e:
+                assert e.status == 409
+                return 0
+
+        with ThreadPoolExecutor(2) as pool:
+            assert sum(pool.map(won, (approve, send))) == 1
+
+
+def test_a_returned_application_takes_a_corrected_document(desk):
+    good = desk.detail(ROOM, "FA-1004", True)["document"]
+    desk.decide(ROOM, "examiner-a", "FA-1004", token(desk, "FA-1004"), "RETURN", "")
+    fixed = "\n".join(line if "commission" not in line else "commission expires: 2099-01-01" for line in good.splitlines())
+    desk.replace(ROOM, "filer", "FA-1004", None, fixed)
+    d = desk.detail(ROOM, "FA-1004", True)
+    assert (d["status"], d["version"]) == ("READY", 2)
+    assert desk.verify(ROOM)["problems"] == []

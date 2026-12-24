@@ -17,7 +17,7 @@ from .auth import Tokens
 from .desk import INFRA, Desk, Problem
 
 MAX_BODY = 64 * 1024
-Name = Annotated[str, StringConstraints(strip_whitespace=True, min_length=2, max_length=120)]
+Name = Annotated[str, StringConstraints(strip_whitespace=True, min_length=2, max_length=120, pattern=r"[^\W_]")]
 Text = Annotated[str, StringConstraints(min_length=1, max_length=20_000)]
 
 
@@ -112,8 +112,18 @@ async def invalid(_: Request, e: RequestValidationError):
     }
     said = []
     for error in e.errors():
-        name = names.get(str(error["loc"][-1]), "The request")
-        said.append(error["msg"].removeprefix("Value error, ") if error["type"] == "value_error" else f"{name}: {error['msg']}.")
+        name, limits = names.get(str(error["loc"][-1]), "The request"), error.get("ctx", {})
+        plain = {
+            "value_error": error["msg"].removeprefix("Value error, "),
+            "missing": f"{name} is missing a part." if name == "The request" else f"{name} is missing.",
+            "json_invalid": "The request is not valid JSON.",
+            "string_pattern_mismatch": "The room is not valid."
+            if name == "The request"
+            else f"{name} needs at least one letter or digit.",
+            "string_too_long": f"{name} can have at most {limits.get('max_length')} characters.",
+            "string_too_short": f"{name} is empty." if name == "Document" else f"{name} needs at least 2 characters.",
+        }
+        said.append(plain.get(error["type"], f"{name}: {error['msg']}."))
     return JSONResponse({"detail": " ".join(said)}, 422)
 
 
@@ -219,7 +229,8 @@ def pipeline(d: DeskDep):
 
 @app.post("/v1/demo/applications/{number}/break")
 def break_it(number: str, body: Break, who: Reader, d: DeskDep):
-    return {"number": d.break_it(who.room, number, body.kind)}
+    d.break_it(who.room, number, body.kind)
+    return {"number": number, "version": d.version(who.room, number)}
 
 
 @app.post("/v1/demo/tamper")

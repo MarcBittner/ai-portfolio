@@ -86,7 +86,9 @@ def run(form: dict, reading: dict, submitted_on: str, already: str | None) -> li
             return FAIL, f"Signed on {show(value)}, after it was submitted on {show(submitted_on)}."
         if age > SIGNATURE_DAYS:
             return FAIL, f"Signed {age} days before it was submitted. The limit is {SIGNATURE_DAYS}."
-        return PASS, f"Signed {age} days before it was submitted."
+        if age == 0:
+            return PASS, "Signed on the day it was submitted."
+        return PASS, f"Signed {age} day{'' if age == 1 else 's'} before it was submitted."
 
     def sworn(signed, before_notary):
         if before_notary == signed:
@@ -97,7 +99,7 @@ def run(form: dict, reading: dict, submitted_on: str, already: str | None) -> li
 
     def commission(before_notary, expires):
         if expires >= before_notary:
-            return PASS, f"The commission ran until {show(expires)}."
+            return PASS, f"The commission was good until {show(expires)}."
         return FAIL, f"The commission ended on {show(expires)}, before the statement was sworn on {show(before_notary)}."
 
     def once(value):

@@ -80,3 +80,18 @@ def test_a_second_application_of_a_filer_with_access_fails():
 @pytest.mark.parametrize("text", ["", "\x00\ufffd" * 50, "I, " * 6000, "of " * 6000, "A" * 20000, "I, A B, am " + "a " * 9000])
 def test_nonsense_fails_the_checks_quickly(text):
     assert {c["result"] for c in results(text).values()} == {"FAIL"}
+
+
+@pytest.mark.parametrize("name", ["Maria de la Cruz", "Élodie Moreau", "noor aziz", "Sam Ortiz, Jr."])
+def test_names_are_read_as_people_write_them(name):
+    text = TEXT.replace("Dana Whitfield", name).replace("Managing Member", "managing member")
+    found = results(text, {**FORM, "signer": name})
+    assert {c["result"] for c in found.values()} == {"PASS"}, found
+
+
+@pytest.mark.parametrize(
+    ("submitted", "said"),
+    [("2026-11-18", "Signed on the day it was submitted."), ("2026-11-19", "Signed 1 day before it was submitted.")],
+)
+def test_days_are_counted_in_plain_words(submitted, said):
+    assert results(submitted=submitted)["fresh"]["detail"] == said

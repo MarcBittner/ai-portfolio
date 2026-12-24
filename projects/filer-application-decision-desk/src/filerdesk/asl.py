@@ -1,7 +1,8 @@
 """Runs the state machine file itself, for the part of Amazon States Language that file uses.
 
-A field this runner does not carry out is refused when the file is loaded, so the file cannot
-promise something that does not happen here. Waits between tries are recorded, not slept.
+A field this runner does not know is refused when the file is loaded. Two known things are done
+in a simpler way: waits between tries are recorded, not slept, and TimeoutSeconds is not enforced,
+because the steps run in this process.
 """
 
 from collections.abc import Callable
@@ -12,6 +13,11 @@ KNOWN = {
     "Choice": {"Type", "Choices", "Default"},
     "Succeed": {"Type"},
     "Fail": {"Type", "Error", "Cause"},
+}
+PARTS = {
+    "Retry": {"ErrorEquals", "IntervalSeconds", "MaxAttempts", "BackoffRate"},
+    "Catch": {"ErrorEquals", "ResultPath", "Next"},
+    "Choices": {"Variable", "StringEquals", "Next"},
 }
 WAIT_FOR_TOKEN = "arn:aws:states:::lambda:invoke.waitForTaskToken"
 
@@ -41,17 +47,26 @@ def _path(data: dict, path: str):
 
 class Machine:
     def __init__(self, definition: dict):
+        self._refuse("the file", "field", set(definition) - {"Comment", "StartAt", "States"})
         self.states = definition["States"]
         self.start = definition["StartAt"]
         for name, state in self.states.items():
             extra = set(state) - KNOWN.get(state["Type"], set())
             if extra or state["Type"] not in KNOWN:
                 raise ValueError(f"{name}: this runner does not carry out {state['Type']} {sorted(extra)}")
+            for part, known in PARTS.items():
+                for rule in state.get(part, []):
+                    self._refuse(name, part, set(rule) - known)
             targets = [state.get("Next"), state.get("Default")]
             targets += [c["Next"] for c in state.get("Choices", []) + state.get("Catch", [])]
             for target in filter(None, targets):
                 if target not in self.states:
                     raise ValueError(f"{name} leads to {target}, which does not exist")
+
+    @staticmethod
+    def _refuse(where: str, part: str, extra: set):
+        if extra:
+            raise ValueError(f"{where}: this runner does not carry out {part} {sorted(extra)}")
 
     def function(self, name: str) -> str:
         state = self.states[name]
