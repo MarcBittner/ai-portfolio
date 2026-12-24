@@ -1,0 +1,47 @@
+:root { font-family: system-ui, sans-serif; color: #17202a; background: #f6f7f9; line-height: 1.45; }
+* { box-sizing: border-box; }
+body { margin: 0; }
+main { max-width: 960px; margin: 0 auto; padding: 16px; }
+header, .actions { display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: center; }
+header { justify-content: space-between; font-size: 0.9rem; color: #55606e; }
+header p { margin: 0; flex: 1 1 260px; max-width: 620px; }
+header b { color: #17202a; }
+h1 { font-size: clamp(1.4rem, 4vw, 2rem); line-height: 1.2; margin: 20px 0 8px; }
+h2 { font-size: 1.05rem; margin: 24px 0 8px; }
+.lead { margin: 0 0 16px; font-size: 1.05rem; }
+button { font: inherit; font-weight: 600; padding: 10px 16px; border-radius: 8px; border: 1px solid #1d4ed8; background: #1d4ed8; color: #fff; cursor: pointer; }
+button.quiet { background: #fff; color: #1d4ed8; }
+button:disabled { opacity: 0.6; cursor: wait; }
+.note { padding: 10px 12px; border-radius: 8px; background: #e8eefc; }
+.note:empty { display: none; }
+.note.warn, .tag.warn { background: #fff1cc; color: #6b4a00; }
+.note.stop, .tag.stop { background: #fde4e1; color: #8f1d12; }
+.tag.ok { background: #ddf3e2; color: #14532d; }
+.tag { display: inline-block; padding: 1px 8px; border-radius: 999px; background: #e6e9ee; font-size: 0.8rem; font-weight: 600; white-space: nowrap; }
+blockquote { margin: 0; padding: 10px 14px; max-width: 420px; background: #fff; border: 1px solid #d9dee5; border-radius: 16px 16px 16px 4px; overflow-wrap: anywhere; }
+.events { padding: 0; margin: 0; list-style: none; }
+.events li { display: flex; gap: 12px; }
+.events time { flex: none; width: 6em; color: #55606e; }
+.scroll { overflow-x: auto; background: #fff; border: 1px solid #d9dee5; border-radius: 8px; }
+table { border-collapse: collapse; width: 100%; font-size: 0.9rem; }
+th, td { padding: 8px 10px; border-bottom: 1px solid #eceff3; text-align: left; vertical-align: top; }
+td { white-space: nowrap; }
+td.why { white-space: normal; min-width: 180px; }
+.changed { background: #fff1cc; font-weight: 600; padding: 2px 4px; }
+a { display: inline-block; padding: 10px 0; }
+small { color: #55606e; }
+dl { display: flex; flex-wrap: wrap; gap: 8px; margin: 0; }
+dl div { background: #fff; border: 1px solid #d9dee5; border-radius: 8px; padding: 6px 12px; }
+dt { font-size: 0.8rem; color: #55606e; }
+dd { margin: 0; font-size: 1.2rem; font-weight: 700; }
+
+/* On a phone each member is a card, so the amounts and the reason are not hidden behind a sideways scroll. */
+@media (max-width: 640px) {
+  thead { display: none; }
+  table, tbody { display: block; }
+  tr { display: flex; flex-wrap: wrap; gap: 2px 14px; padding: 10px 12px; border-bottom: 1px solid #d9dee5; }
+  td { padding: 0; border: 0; white-space: normal; }
+  td.why { flex: 1 0 100%; }
+  td[data-label] { font-size: 0.85rem; }
+  td[data-label]::before { content: attr(data-label) ": "; color: #55606e; }
+}
