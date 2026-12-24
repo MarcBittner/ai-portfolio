@@ -1,0 +1,146 @@
+ticket,opened,priority,requester,summary,reported_response,reported_resolution
+4101,2026-10-29 08:30,P2,sales.14@example.com,CRM plug-in missing in Outlook,met,met
+4102,2026-11-02 10:30,P4,sales.14@example.com,Laptop refresh booking,met,met
+4103,2026-11-02 11:07,P3,sales.12@example.com,Install a PDF editor,met,met
+4104,2026-11-02 15:52,P4,finance.14@example.com,Move a phone number,met,met
+4105,2026-11-02 16:03,P2,sales.39@example.com,Cannot reach the file share,met,met
+4106,2026-11-02 16:20,P3,sales.44@example.com,Printer queue is stuck,met,met
+4107,2026-11-03 08:23,P3,ops.16@example.com,Company Portal app will not install,met,met
+4108,2026-11-03 09:05,P3,ops.03@example.com,Install a PDF editor,met,met
+4109,2026-11-03 09:37,P3,sales.02@example.com,Second monitor is not detected,met,met
+4110,2026-11-03 13:00,P2,finance.04@example.com,Conditional Access pilot blocks the payroll app,met,met
+4111,2026-11-03 13:06,P3,people.08@example.com,BitLocker asks for a recovery key,met,met
+4112,2026-11-04 08:10,P2,finance.01@example.com,Finance lead locked out during month end,met,met
+4113,2026-11-04 08:12,P4,ops.05@example.com,Order a headset,met,met
+4114,2026-11-04 09:05,P3,ops.23@example.com,Install a PDF editor,met,met
+4115,2026-11-04 10:03,P4,finance.16@example.com,Set up a new starter,met,met
+4116,2026-11-04 11:14,P4,ops.30@example.com,Move a phone number,met,met
+4117,2026-11-04 11:47,P3,ops.31@example.com,Access to a shared mailbox,met,met
+4118,2026-11-04 12:33,P3,sales.05@example.com,Second monitor is not detected,met,met
+4119,2026-11-04 12:38,P4,sales.40@example.com,Set up a new starter,met,met
+4120,2026-11-04 12:56,P4,legal.03@example.com,Change a mailing list,met,met
+4121,2026-11-04 16:14,P3,design.14@example.com,Jamf Self Service is empty,met,met
+4122,2026-11-05 08:15,P2,sales.03@example.com,Okta sign-in loop after the Entra ID move,met,met
+4123,2026-11-05 10:03,P3,ops.29@example.com,Mailbox is full,met,met
+4124,2026-11-05 11:01,P4,sales.43@example.com,Laptop refresh booking,met,met
+4125,2026-11-05 15:00,P4,finance.02@example.com,Change a mailing list,met,met
+4126,2026-11-05 15:29,P4,legal.04@example.com,Move a phone number,met,met
+4127,2026-11-05 15:42,P3,ops.27@example.com,Second monitor is not detected,met,met
+4128,2026-11-05 15:46,P4,people.04@example.com,Change a mailing list,met,met
+4129,2026-11-05 15:54,P4,ops.07@example.com,Laptop refresh booking,met,met
+4130,2026-11-05 16:53,P4,sales.13@example.com,Laptop refresh booking,met,met
+4131,2026-11-06 08:48,P3,legal.03@example.com,BitLocker asks for a recovery key,met,met
+4132,2026-11-06 09:00,P2,ops.03@example.com,Badge printer offline,met,met
+4133,2026-11-06 09:18,P4,ops.22@example.com,Laptop refresh booking,met,met
+4134,2026-11-06 09:34,P3,ops.13@example.com,Access to a shared mailbox,met,met
+4135,2026-11-06 12:42,P3,design.04@example.com,Mailbox is full,met,met
+4136,2026-11-06 13:42,P4,finance.10@example.com,Laptop refresh booking,met,met
+4137,2026-11-06 15:51,P4,sales.36@example.com,Move a phone number,met,met
+4138,2026-11-06 15:56,P2,ops.28@example.com,Locked out after a phone change,met,met
+4139,2026-11-06 16:33,P3,finance.18@example.com,Jamf Self Service is empty,met,met
+4140,2026-11-06 16:47,P3,ops.17@example.com,Access to a shared mailbox,met,met
+4141,2026-11-09 08:19,P4,sales.46@example.com,Set up a new starter,met,met
+4142,2026-11-09 08:49,P4,sales.27@example.com,Order a headset,met,met
+4143,2026-11-09 09:13,P3,sales.43@example.com,Printer queue is stuck,met,met
+4144,2026-11-09 09:19,P2,design.09@example.com,Cannot reach the file share,met,met
+4145,2026-11-09 09:20,P4,finance.13@example.com,Move a phone number,met,met
+4146,2026-11-09 09:21,P4,people.10@example.com,Change a mailing list,met,met
+4147,2026-11-09 09:27,P2,sales.13@example.com,Locked out after a phone change,met,met
+4148,2026-11-09 09:36,P2,sales.36@example.com,Laptop will not start,met,met
+4149,2026-11-09 09:49,P4,finance.13@example.com,Set up a new starter,met,met
+4150,2026-11-09 10:00,P3,design.11@example.com,Install a PDF editor,met,met
+4151,2026-11-09 10:40,P4,ops.32@example.com,Laptop refresh booking,met,met
+4152,2026-11-09 11:00,P2,office.01@example.com,Boardroom display has no signal,met,met
+4153,2026-11-09 11:04,P3,ops.32@example.com,BitLocker asks for a recovery key,met,met
+4154,2026-11-09 11:38,P3,sales.42@example.com,Second monitor is not detected,met,met
+4155,2026-11-09 11:53,P4,sales.29@example.com,Order a headset,met,met
+4156,2026-11-09 11:57,P2,office.04@example.com,Laptop will not start,met,met
+4157,2026-11-09 12:09,P4,ops.15@example.com,Laptop refresh booking,met,met
+4158,2026-11-09 12:45,P4,ops.10@example.com,Change a mailing list,met,met
+4159,2026-11-09 12:51,P4,sales.16@example.com,Change a mailing list,met,met
+4160,2026-11-09 12:55,P4,design.10@example.com,Move a phone number,met,met
+4161,2026-11-09 13:15,P4,design.16@example.com,Order a headset,met,met
+4162,2026-11-09 13:29,P4,finance.15@example.com,Set up a new starter,met,met
+4163,2026-11-09 13:47,P2,finance.13@example.com,Cannot reach the file share,met,met
+4164,2026-11-09 14:14,P3,sales.32@example.com,Second monitor is not detected,met,met
+4165,2026-11-09 14:20,P4,design.16@example.com,Order a headset,met,met
+4166,2026-11-09 14:35,P3,sales.42@example.com,Docking station fails,met,met
+4167,2026-11-09 14:36,P4,ops.02@example.com,Move a phone number,met,met
+4168,2026-11-09 15:12,P4,sales.37@example.com,Order a headset,met,met
+4169,2026-11-09 15:18,P3,ops.05@example.com,Printer queue is stuck,met,met
+4170,2026-11-09 15:27,P4,people.08@example.com,Set up a new starter,met,met
+4171,2026-11-09 15:30,P3,sales.31@example.com,Access to a shared mailbox,met,met
+4172,2026-11-09 16:17,P3,design.14@example.com,Mailbox is full,met,met
+4173,2026-11-09 16:32,P4,sales.15@example.com,Move a phone number,met,met
+4174,2026-11-09 16:58,P3,legal.03@example.com,Second monitor is not detected,met,met
+4175,2026-11-10 08:01,P4,sales.07@example.com,Set up a new starter,met,met
+4176,2026-11-10 09:05,P2,board.02@example.com,Board pack will not open on a board member's iPad,met,met
+4177,2026-11-10 09:10,P3,sales.34@example.com,Mailbox is full,met,met
+4178,2026-11-10 10:14,P4,sales.43@example.com,Laptop refresh booking,met,met
+4179,2026-11-10 12:42,P3,sales.20@example.com,Access to a shared mailbox,met,missed
+4180,2026-11-10 15:30,P4,ops.23@example.com,Set up a new starter,met,met
+4181,2026-11-10 15:42,P4,ops.27@example.com,Set up a new starter,met,met
+4182,2026-11-10 15:49,P3,sales.18@example.com,Second monitor is not detected,met,met
+4183,2026-11-10 16:46,P4,ops.18@example.com,Laptop refresh booking,met,met
+4184,2026-11-11 09:33,P2,sales.07@example.com,Laptop will not start,met,met
+4185,2026-11-11 10:30,P3,sales.45@example.com,Install a PDF editor,met,met
+4186,2026-11-11 11:10,P2,design.08@example.com,Teams call quality is poor,met,met
+4187,2026-11-11 11:12,P3,people.05@example.com,Mailbox is full,met,met
+4188,2026-11-11 12:20,P3,design.07@example.com,Docking station fails,met,met
+4189,2026-11-11 13:30,P3,design.02@example.com,Teams room camera freezes in calls,excluded,excluded
+4190,2026-11-11 13:48,P4,design.07@example.com,Change a mailing list,met,met
+4191,2026-11-11 15:07,P4,legal.06@example.com,Laptop refresh booking,met,met
+4192,2026-11-11 15:45,P3,design.11@example.com,Jamf Self Service is empty,met,met
+4193,2026-11-11 16:31,P3,ops.04@example.com,Printer queue is stuck,met,met
+4194,2026-11-11 16:55,P3,sales.23@example.com,Install a PDF editor,met,met
+4195,2026-11-12 09:30,P3,people.02@example.com,New hire's laptop is not enrolled in Intune,met,met
+4196,2026-11-12 09:54,P3,sales.11@example.com,Mailbox is full,met,met
+4197,2026-11-12 11:39,P3,design.03@example.com,Access to a shared mailbox,met,met
+4198,2026-11-12 14:06,P4,design.04@example.com,Change a mailing list,met,met
+4199,2026-11-12 15:01,P4,sales.40@example.com,Move a phone number,met,met
+4200,2026-11-13 08:20,P3,design.05@example.com,"Mac stuck on an old macOS, Jamf update policy fails",met,met
+4201,2026-11-13 08:50,P3,sales.11@example.com,Printer queue is stuck,met,met
+4202,2026-11-13 10:52,P2,ops.31@example.com,Locked out after a phone change,met,met
+4203,2026-11-13 11:53,P3,ops.24@example.com,Install a PDF editor,met,met
+4204,2026-11-13 12:23,P3,sales.30@example.com,Company Portal app will not install,met,met
+4205,2026-11-13 14:00,P3,design.09@example.com,Company Portal app will not install,met,met
+4206,2026-11-13 14:29,P4,people.01@example.com,Order a headset,met,met
+4207,2026-11-13 15:08,P3,sales.13@example.com,Access to a shared mailbox,met,met
+4208,2026-11-13 15:50,P4,legal.03@example.com,Laptop refresh booking,met,met
+4209,2026-11-13 16:19,P4,legal.06@example.com,Change a mailing list,met,met
+4210,2026-11-16 08:30,P3,sales.11@example.com,Outlook keeps asking for a password,met,met
+4211,2026-11-16 08:54,P3,ops.26@example.com,BitLocker asks for a recovery key,met,met
+4212,2026-11-16 10:33,P2,design.11@example.com,Laptop will not start,met,met
+4213,2026-11-16 11:21,P2,finance.02@example.com,Teams call quality is poor,met,met
+4214,2026-11-16 11:32,P2,people.02@example.com,Locked out after a phone change,met,met
+4215,2026-11-16 12:33,P3,people.02@example.com,Second monitor is not detected,met,met
+4216,2026-11-16 14:17,P3,ops.18@example.com,Docking station fails,met,met
+4217,2026-11-16 14:33,P3,sales.12@example.com,Company Portal app will not install,met,met
+4218,2026-11-16 14:38,P3,finance.07@example.com,Mailbox is full,met,met
+4219,2026-11-16 16:13,P2,finance.16@example.com,Teams call quality is poor,met,met
+4220,2026-11-16 16:45,P2,design.03@example.com,Cannot reach the file share,met,met
+4221,2026-11-17 08:26,P3,legal.01@example.com,Second monitor is not detected,met,met
+4222,2026-11-17 08:50,P3,sales.03@example.com,Company Portal app will not install,met,met
+4223,2026-11-17 09:00,P2,ops.07@example.com,Meraki access point offline on the third floor,met,met
+4224,2026-11-17 10:08,P3,ops.03@example.com,Docking station fails,met,met
+4225,2026-11-17 13:58,P3,ops.02@example.com,Access to a shared mailbox,met,met
+4226,2026-11-17 14:35,P3,sales.16@example.com,Jamf Self Service is empty,met,met
+4227,2026-11-17 14:55,P2,sales.25@example.com,Teams call quality is poor,met,met
+4228,2026-11-17 15:13,P3,ops.16@example.com,Docking station fails,met,met
+4229,2026-11-18 09:49,P3,finance.09@example.com,Mailbox is full,met,met
+4230,2026-11-18 10:00,P2,legal.01@example.com,Shared drive missing after the laptop swap,met,met
+4231,2026-11-18 12:40,P3,design.04@example.com,Docking station fails,met,met
+4232,2026-11-18 12:57,P3,finance.13@example.com,Docking station fails,met,met
+4233,2026-11-18 14:46,P3,sales.38@example.com,Printer queue is stuck,met,met
+4234,2026-11-19 14:00,P2,sales.08@example.com,VPN drops every ten minutes,met,
+4235,2026-11-19 16:09,P2,sales.13@example.com,Laptop will not start,met,met
+4236,2026-11-19 16:12,P3,finance.09@example.com,Access to a shared mailbox,met,met
+4237,2026-11-20 10:30,P3,people.05@example.com,Leaver's laptop not wiped,met,
+4238,2026-11-20 13:48,P2,ops.08@example.com,Teams call quality is poor,met,met
+4239,2026-11-23 08:17,P2,design.06@example.com,Cannot reach the file share,met,met
+4240,2026-11-23 08:38,P2,sales.31@example.com,Cannot reach the file share,met,missed
+4241,2026-11-23 08:45,P2,finance.06@example.com,Phishing mail reported by a user,met,met
+4242,2026-11-23 12:55,P2,design.06@example.com,Cannot reach the file share,met,met
+4243,2026-11-23 13:02,P2,finance.02@example.com,Locked out after a phone change,met,met
+4244,2026-11-23 13:39,P2,ops.21@example.com,Locked out after a phone change,met,met
+4245,2026-11-25 13:00,P2,legal.03@example.com,Scanner to email stopped,met,missed
