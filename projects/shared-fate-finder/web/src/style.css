@@ -33,7 +33,7 @@ button.pointed { box-shadow: 0 0 0 4px #ffd166; }
 .lead { font-size: 17px; }
 .scroll { overflow-x: auto; max-width: 100%; }
 table { border-collapse: separate; }
-.grid { width: 100%; min-width: 640px; border-spacing: 2px; }
+.grid { width: 100%; min-width: 660px; table-layout: fixed; border-spacing: 2px; }
 .grid th { font-size: 13.5px; font-weight: 600; text-align: center; padding: 4px; vertical-align: bottom; }
 .grid .corner, .grid th[scope="row"], .predicted th:first-child { text-align: left; width: 132px; vertical-align: middle; }
 .grid .over { font-weight: 400; color: var(--soft); }
@@ -65,7 +65,7 @@ table { border-collapse: separate; }
 .meter i.full u { background: #c0392b; }
 .num { text-align: right; font-variant-numeric: tabular-nums; }
 .source { background: #1f2733; color: #dfe6ee; border-radius: 7px; padding: 10px 0; margin: 0 0 10px; overflow-x: auto; font: 13px/1.55 ui-monospace, Menlo, Consolas, monospace; max-width: 100%; }
-.source span { display: inline-block; min-width: 100%; padding: 0 12px; }
+.source span { display: block; width: max-content; min-width: 100%; padding: 0 12px; }
 .source:not(:has(span)) { padding: 10px 12px; }
 .source em { display: inline-block; width: 30px; color: #8c9aab; font-style: normal; }
 .source .hit { background: #5a2f2b; }

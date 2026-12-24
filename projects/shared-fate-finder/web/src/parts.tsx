@@ -118,7 +118,7 @@ export function Source({ text, line }: { text: string; line: number }) {
   return (
     <pre className="source">
       {lines.slice(from, line + 2).map((l, i) => (
-        <span key={i} className={from + i + 1 === line ? "hit" : ""}><em>{from + i + 1}</em>{l || " "}{"\n"}</span>
+        <span key={i} className={from + i + 1 === line ? "hit" : ""}><em>{from + i + 1}</em>{l || " "}</span>
       ))}
     </pre>
   );
