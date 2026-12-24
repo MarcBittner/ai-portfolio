@@ -1,62 +1,85 @@
-# ad-copy-flag-tracer
+# Ad copy review where each flag shows its rule
 
-A compliance flag on an ad is only useful if the reviewer can see where it came from and trust that the same ad gets
-the same answer next week. This app reviews ad copy for a card issuer, an airline and a wellness brand with a router
-and specialist agents. Every flag shows the rule and its version, the policy section behind it, the logic that fired,
-and the closest decision a reviewer made before. Reviewer decisions become eval cases, and a release gate blocks any
-rule change that makes one rule worse.
+[![Live demo](https://img.shields.io/badge/live-demo-2ea44f)](https://ad-copy-flag-tracer-demo.tanglement.dev)
+[![projects CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![License: Proprietary](https://img.shields.io/badge/license-proprietary-red.svg)](https://github.com/MarcBittner/ai-portfolio/blob/main/LICENSE)
+[![Python](https://img.shields.io/badge/Python-3.11-3776AB?logo=python&logoColor=white)](https://www.python.org/)
+[![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
 
-All brands, ads and rules are fictional.
+Marketing teams write ads, and reviewers have to say which lines break a rule and why.
+This app reviews an ad, marks the risky lines and shows the rule behind each mark.
+It also tests whether a proposed change to a rule would make the review worse.
 
-![A credit card ad with four traced flags](docs/screenshot.png)
+**Live demo: [ad-copy-flag-tracer-demo.tanglement.dev](https://ad-copy-flag-tracer-demo.tanglement.dev)**
 
-## Try it (about three minutes)
+All brands, ads, rules and past decisions are invented.
 
-1. **The page opens on a credit card ad** with four flags. Each one highlights the words that fired, names the rule
-   (for example `FIN-APR v2`), its policy section, what the ad is missing, and the closest prior reviewer decision.
-2. **See the routing.** The comparison and health agents were skipped, and the page says why.
-3. **Open the wellness drink ad.** "Guaranteed delivery" is flagged, and the closest prior decision on that rule was
-   *dismissed*: a shipping promise is not a promised result. Dismiss it too.
-4. **Release gate.** "Drop 'prevents'" cuts false alarms but now misses a disease claim: blocked. "Roll the rate rule
-   back to v1" is blocked the same way. "Exempt shipping promises" fixes the false alarm you just dismissed: ship.
-   Uphold the delivery flag instead and the same change is blocked by your own decision.
-5. **Translate a written rule.** Sample 1 is read by code from its quoted terms. Sample 2 has no quotes, so ask the
-   model. Either way the result is tested on one ad that must be flagged and one that must pass before it can be used.
+![A reviewed ad with its flags and the rule behind each one](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/ad-copy-flag-tracer/docs/main.webp)
 
-## Why it is built this way
+## Try it
 
-- **Code decides, the model translates.** Flags come from compiled rules that give the same answer every time. The
-  model only turns a written rule into trigger and required words, and words not in the rule text are dropped.
-- **A flag is traceable to three things:** the rule version, the policy section it was written from, and a prior
-  example with its verdict.
-- **Rules are logic paths a person can read:** "if a sentence says X and the ad lacks Y, flag it". A new rule is
-  accepted only when it behaves correctly on its own examples.
-- **Agents are routed, and skips are shown.** A skipped agent is a place a miss can hide, so the reason is on screen.
-- **The gate is per rule.** A change that helps on average can still stop catching one kind of claim.
-- **Reviewer feedback is the training signal.** Each upheld or dismissed flag becomes a labelled case and a precedent
-  for the next similar sentence.
+1. Press **Wellness drink: product page**. Three lines are flagged, and each shows a rule, a policy section and the closest earlier decision.
+2. On the flag for "Guaranteed delivery in two days.", press **Dismiss**. The release gate below now counts 1 case from your decisions.
+3. Press **Drop 'prevents' from the disease rule to cut false alarms**. The change is blocked, because the rule would now miss an ad about preventing colds.
+4. Press **Exempt shipping promises from the no-promises rule (from reviewer dismissals)**. It says Ship: the shipping line is no longer flagged.
+5. Under Translate a written rule into logic, press **Read with code (quoted terms)**. The logic appears, both example ads pass their test, and the rule is accepted.
+
+## What it does
+
+| Part | What it does |
+|---|---|
+| Review an ad | Three sample ads, or your own text for one of three industries |
+| Flags and their trace | Which agents ran, then each flag with rule, version, source, matching pattern and earlier decision |
+| Release gate | Scores a proposed rule change against labelled ads and your decisions |
+| Translate a written rule into logic | Turns a written rule into a pattern and tests it on two example ads |
+
+## How the AI is kept honest
+
+- **The review itself uses no model.** Text patterns and a keyword router decide the flags. The limit: wording the patterns do not list gets through. "Approval is assured" is not flagged.
+- **A change that makes one rule worse is blocked.** The gate compares precision and recall rule by rule, so a gain on one rule does not hide a loss on another. The limit: it only knows the labelled ads and your decisions, and it reports a result without changing any rule.
+- **Words the model adds are dropped.** A term it returns is kept only if that text appears in the rule you typed. The limit: the match is on raw text, so a short term can match inside a longer word, and a wrong word taken from the rule stays.
+- **A translated rule is tested before it is accepted.** It has to flag one example ad and pass the other. The limit: two examples are a small test, and accepting a rule does not add it to the review.
+
+![The release gate after a reviewer decision](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/ad-copy-flag-tracer/docs/after.webp)
+
+## Architecture
+
+```mermaid
+flowchart LR
+  B[Browser page] --> A[FastAPI app]
+  A --> R[Keyword router] --> C[Pattern rules] --> F[Flags and earlier decisions]
+  F -->|reviewer decision| G[Release gate]
+  A -->|quoted terms| O[Code reader] --> T[Two example tests]
+  A -->|Ask the model| M[Model gateway] --> W[Word filter] --> T
+```
+
+## Stack
+
+| Layer | Choice |
+|---|---|
+| App | Python, FastAPI, Uvicorn, Pydantic |
+| Page | One static HTML file with its own script |
+| Model | Optional, only to translate a written rule, through a chat completions gateway set by `LLM_GATEWAY_URL` |
+| Tests | pytest |
+
+## Run it
+
+Needs Python 3.11 or newer. Run these from the project folder, then open http://localhost:8080.
+
+```bash
+python -m venv .venv && . .venv/bin/activate
+pip install -e ".[dev]"
+pytest -q
+python -m adtrace.evaluate
+uvicorn adtrace.api:app --port 8080
+```
 
 ## Technical details
 
-Python, FastAPI, one static page. Reviews and feedback are held in memory per browser and reset on restart.
-
-| File | What it does |
-|---|---|
-| `rules.py` | Eight compiled rules across three industries, the router and the agents |
-| `reviews.py` | Reviews with the trace for each flag, nearest-precedent lookup, reviewer feedback |
-| `evaluate.py` | 28 labelled ads scored per rule, three proposed changes, the release gate |
-| `llm.py` | Rule translation: quoted-term reader, or the shared model gateway; both tested on examples |
-| `data.py` | Sample ads, prior decisions, labelled cases |
-
-The model call goes to the shared free model gateway (`LLM_GATEWAY_URL`); the page shows which tier answered.
-
-Limits: the rules are patterns, so paraphrases get through. The labelled ads were written alongside the rules, so the
-eval guards against regressions and does not measure accuracy on unseen copy. Precedent matching is word overlap, not
-embeddings. The policies are invented and are not legal advice.
-
-```bash
-pip install -e ".[dev]"
-pytest -q
-PYTHONPATH=src python -m adtrace.evaluate
-PYTHONPATH=src uvicorn adtrace.api:app --port 8080   # set LLM_GATEWAY_URL for the model
-```
+- **Rules:** eight of them, run by four agents: claims, disclosure, health and comparison. The claims agent runs for each ad; the others run when the industry has rules for them and the ad holds their keywords.
+- **Earlier decisions:** the closest one is picked by shared words with the same rule, not by meaning. Below a 15% overlap none is shown.
+- **Scoring:** the labelled set has 28 ads, written by hand in `src/adtrace/data.py`. Production rules score below full precision on two rules, and the page lists those false alarms.
+- **Privacy:** your ad text and decisions go to the server and stay in memory until a restart or until newer ones push them out. The browser keeps a random workspace id that separates your decisions from other visitors'. **Ask the model** sends the rule text and your network address to the model gateway.
+- **Limits:** your own ad can be at most 2,000 characters. The policy names are labels only; no policy documents sit behind them.
+- **Without a model:** the review and the gate work the same, and the model button says no gateway is configured.
+- **Not included:** sign-in, a database, publishing or editing of rules, image or video ads.
