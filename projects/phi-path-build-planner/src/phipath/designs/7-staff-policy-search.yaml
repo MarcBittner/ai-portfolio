@@ -1,0 +1,16 @@
+name: Staff policy search
+hours_returned_per_week: 30
+clients: 1
+data_stays_in: [us]
+components:
+  - {id: staff, name: Clinic staff, kind: person, run_by: us, runs_in: [us]}
+  - {id: search, name: Policy search, kind: app, run_by: us, runs_in: [us]}
+  - {id: index, name: Policy index, kind: index, run_by: us, runs_in: [us], split_by_client: none}
+  - {id: model, name: Cloud model service, kind: model, run_by: supplier, agreement: true, runs_in: [us]}
+  - {id: trace, name: Prompt trace log, kind: log, run_by: supplier, agreement: false, runs_in: [us]}
+flows:
+  - {from: staff, to: search, fields: [question], auth: person}
+  - {from: index, to: search, fields: [document], auth: workload}
+  - {from: search, to: model, fields: [prompt], auth: workload}
+  - {from: model, to: search, fields: [completion], auth: workload}
+  - {from: search, to: trace, fields: [prompt, completion, tokens], auth: workload, team_says: no patient data}
