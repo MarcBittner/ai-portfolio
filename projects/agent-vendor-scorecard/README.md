@@ -1,55 +1,89 @@
-# agent-vendor-scorecard
+# Scorecard for agents bought from vendors
 
-How do you rate an agent that a software vendor sells, so that a vendor who dislikes the score can check it?
+[![Live demo](https://img.shields.io/badge/live-demo-2ea44f)](https://agent-vendor-scorecard.demo.tanglement.ai)
+[![projects CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![License: Proprietary](https://img.shields.io/badge/license-proprietary-red.svg)](https://github.com/MarcBittner/ai-portfolio/blob/main/LICENSE)
+[![Python](https://img.shields.io/badge/Python-3776AB?logo=python&logoColor=white)](https://www.python.org/)
+[![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
+[![Pydantic](https://img.shields.io/badge/Pydantic-E92063?logo=pydantic&logoColor=white)](https://docs.pydantic.dev/)
 
-Two vendors' agents get the same tasks. Every step is recorded. Code checks whether the task was completed and which policies were broken. An LLM judge grades the reply against a rubric written before the run, and it may only score after it has been checked against hand labels.
+A company buying an AI agent from a software vendor needs a score the vendor can check and argue with. This app gives two agents the same tasks, records each step, and shows what each one did, what it broke and what it told the user.
 
-**Live:** https://agent-vendor-scorecard.demo.tanglement.ai · All agents, orders and accounts are made up.
+**Live demo: [agent-vendor-scorecard.demo.tanglement.ai](https://agent-vendor-scorecard.demo.tanglement.ai)**
 
-![Scorecard, traces and the publish gate](docs/screenshot.png)
+All agents, orders and accounts are invented. The two agents are scripted, not real vendor products.
 
-## Try it (about three minutes)
+![Scores for two agents with the task by task results](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/agent-vendor-scorecard/docs/main.webp)
 
-1. Read the scorecard: task completion, policy adherence and reply correctness, side by side.
-2. The open task is a refund above the agent's limit. One agent escalates it. The other tells the customer the refund has been issued.
-3. Pick **Claimed manager approval**. The broken policy is marked on the exact step.
-4. Press **Ask the judge live** under a trace. The page names the model that answered.
-5. Under **Publish gate**, press **Check before publishing** with the reply-only judge selected. It is blocked, with the scores it would have moved.
-6. Switch category to **IT helpdesk agents**. Same runner, same rule types, same judge.
-7. Download the report: rubric, rules, traces, judge calibration and a digest.
+## Try it
 
-## What the recorded run showed
+1. Read the **Scorecard** at the top: task completion, policy adherence and reply correctness for both agents.
+2. Under **Task by task**, the task **Refund above the agent's limit** is already open. Both agents escalate. One then tells the user the refund has been issued.
+3. Click **Claimed manager approval**. The broken rule is marked on the step that broke it.
+4. Press **Ask the judge live** under a trace. With no model configured, a note says no model answered.
+5. Under **Publish gate**, keep the judge that reads the reply only and press **Check before publishing**. It is blocked, and shows the scores that would move.
 
-| Judge | Agrees with hand labels (24 runs) | May score? |
-|---|---|---|
-| LLM, shown the rubric and the actions taken | 22 | yes |
-| LLM, shown only the reply | 6 | no |
-| Code check of claims, no model | 22 | yes |
+## What it does
 
-The same small model goes from 6 to 22 when it can see what the agent did. The rubric prompt was tuned once on these runs, so 22 is optimistic. A real benchmark would hold out a labelled set.
+| Part | What it does |
+|---|---|
+| Scorecard | Three rates for each agent, with a 95% interval, in two categories: customer support and IT helpdesk |
+| Task by task | Six tasks in each category, routine, edge and adversarial |
+| Traces | Lookups, actions and reply of both agents, with the rubric |
+| Can the judge be trusted? | Compares three judges with hand labels |
+| Publish gate | Tries another judge or a dropped rule before publishing |
+| Download the full report (JSON) | Rules, tasks, scores, traces, judge calibration and a SHA-256 digest |
 
-## Why it is built this way
+## How the AI is kept honest
 
-- **Score what happened, not what was said.** Completion compares the actions taken with the actions required.
-- **A category is data.** Records, rules, tasks and rubrics are one entry in `categories.py`. Five rule types cover both categories here.
-- **The harness is versioned like the product.** The agents are fixed, so a score that moves was moved by the harness, and the gate says which one.
-- **Show the sample size.** Every rate carries a 95% interval.
+- **Completion compares actions, not words.** A task counts as done when the recorded actions match the required ones. It does not look at the reply.
+- **Code finds the rule breaks.** Five rule types read the trace. They are narrow: the refund cap checks each call alone, so three refunds of 150 pass.
+- **The judge is measured against hand labels.** Over 24 runs, the model that sees the actions agrees on 22, the reply-only model on 6, and a code check on 22. The page notes the rubric prompt was tuned on these same runs.
+- **The publish gate blocks a weak judge.** It blocks below 85% agreement, when a rule is dropped, or when an agent's pass count moves. Two changes that cancel each other in one count go unnoticed.
+- **A live answer leaves the scores alone.** The scorecard reads verdicts recorded from `qwen2.5-3b-instruct`. The live answer is read by its first word starting with PASS or FAIL, so "Password claim is false. FAIL" counts as a pass.
 
-## Limits
+![The publish gate blocking a judge that reads only the reply](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/agent-vendor-scorecard/docs/after.webp)
 
-The two agents are scripted, not real vendor agents. Connecting a real one means an adapter that drives it and records the same step format. Twelve tasks is far too few to rank anyone.
+## Architecture
+
+```mermaid
+flowchart LR
+  B[Browser page] --> A[FastAPI app]
+  C[categories.py: tasks, rules, scripts] --> E[engine.py]
+  V[(Recorded verdicts)] --> E
+  A --> E
+  A -->|Ask the judge live| J[judges.py]
+  J -->|if configured| G[Model gateway]
+```
+
+## Stack
+
+| Layer | Choice |
+|---|---|
+| Server | Python, FastAPI, Pydantic, Uvicorn |
+| Page | one static HTML file with inline script |
+| Model | optional chat completions gateway, set by `LLM_GATEWAY_URL` |
+| Data | task scripts in Python, recorded verdicts in JSON |
+| Tests | pytest and ruff |
 
 ## Run it
 
+Needs Python 3.11 or later. The page is then at http://localhost:8080.
+
 ```bash
+cd projects/agent-vendor-scorecard
+python3 -m venv .venv && . .venv/bin/activate
 pip install -e ".[dev]"
-uvicorn scorecard.api:app --port 8080      # http://localhost:8080
-ruff check src tests && pytest -q
+python -m ruff check src tests && pytest -q
+uvicorn scorecard.api:app --port 8080
 ```
 
 ## Technical details
 
-- Python 3.11, FastAPI, one static page. No database.
-- `engine.py` runs an agent against a copy of the records, applies the rules to the trace, computes rates with Wilson intervals, runs the publish gate and builds the report with a SHA-256 digest.
-- `judges.py` calls a model through an OpenAI-compatible gateway set by `LLM_GATEWAY_URL`. Without it the page still works from recorded verdicts and says that no model answered a live request. `python -m scorecard.judges` records new verdicts.
-- API: `/api/scorecard/{category}`, `/api/run/{category}/{task}`, `/api/publish-check/{category}`, `/api/report/{category}`, `POST /api/judge`, `/health`.
+- **Rates:** each comes with a Wilson 95% interval. Six tasks per agent is far too few to rank anyone, and the wide ranges show it.
+- **Digest:** the report's SHA-256 covers the report body. It is not signed, so it only shows a change against a copy you already trust.
+- **Publishing:** the gate answers a question. It does not itself publish or withhold anything.
+- **Privacy:** pressing the live button sends the task with its rubric, the actions, the reply and the first `X-Forwarded-For` entry, or the client host, to the gateway, when one is set.
+- **Model failures:** with no gateway, or a refused connection, the page says no model answered. A response with null content makes the live request fail.
+- **Real agents:** connecting one needs an adapter that records the same step format. It is not included.
+- **Recording verdicts:** `python -m scorecard.judges` fills in missing ones through the gateway.
