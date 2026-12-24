@@ -1,0 +1,5 @@
+Returns service: split one refund over the order lines
+1. Split the refund in proportion to the price of each line. All amounts are whole cents.
+2. Round every share down. Cents left over go one by one to the first lines.
+3. The shares always add up to the refund.
+4. A refund of less than 0 or more than the order total is refused with IllegalArgumentException.

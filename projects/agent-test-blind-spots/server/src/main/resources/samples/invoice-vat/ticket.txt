@@ -1,0 +1,5 @@
+Invoice service: VAT on one invoice line
+1. Net is the unit price times the quantity.
+2. From 10 pieces on, the net is reduced by 5 percent before VAT.
+3. VAT is rounded half up to 2 decimals.
+4. A quantity below 1 is refused with IllegalArgumentException.
