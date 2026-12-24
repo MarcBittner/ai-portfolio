@@ -7,7 +7,10 @@ Run on 24 December 2026 against `dotnet run --project src/Planner` with a real M
 - "**Each option is worked out by running the plan again.**" | src/Planner/Domain/Planning.cs:78 | applied the Integrations hire: the item changed to "At risk", and the counts matched the option
 - "**The report uses the same forecast as the screen.**" | src/Planner/Domain/StatusReport.cs:14 | saved a report, deferred an item, and the draft listed the two changed statuses that the table showed
 - "The item **Two-way ERP sync for purchase orders** is due Apr 9, 2027 and forecast for May 7, 2027, held up by Integrations." | src/Planner/Domain/Forecaster.cs:11 | read in the page and in GET /api/board after a reset
-- "**Known fault:** the plan breaks at six open hires." | src/Planner/Domain/Planning.cs:28 | posted six hires: five answered 200, the sixth 500, then GET /api/board answered 500 and the page showed "The server answered 500." until a reset
+- "**Known fault:** while an item is late or at risk, a sixth open hire gives a server error." | src/Planner/Domain/Planning.cs:28 | posted six hires for each of the five streams: five answered 200, the sixth 500, then GET /api/board answered 500. On the page: "The server answered 500." Odd input: with all seven items deferred, the sixth hire answered 200
+- "Cancelling a hire or **Reset sample data** clears it." | web/src/main.tsx:122 | in Chromium, on the page still open after the error: cancelling one hire cleared the message, and so did the reset button in a second try
+- "If you reload first, the page has no buttons." | web/src/main.tsx:31 | reloaded after the sixth hire: the text was "The server answered 500." and the page had 0 buttons
+- "Late promised items come first, then other late ones, then those at risk" | src/Planner/Domain/Planning.cs:57 | after a reset, row 2 is at risk, but the options are for row 4, which is promised and late. 720 random plans through the API: the pick followed this order each time, 33 of them with an at risk item above the late one
 - "Five hires work." | src/Planner/Domain/Planning.cs:28 | the first five of those posts answered 200 with a full board
 - "ten engineers, seven roadmap items and two-week sprints from January 2027." | src/Planner/Data/schema.sql:14 | counted in GET /api/board after a reset
 

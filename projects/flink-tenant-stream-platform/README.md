@@ -19,13 +19,13 @@ The teams, shows, bids and orders are invented.
 
 ## Try it
 
-1. Press **Run failure drill**. Two Flink jobs run, one clean and one with a failure. The page says "Same result as a run with no failure." and shows where the task failed, where it was restored and how many events were read again.
+1. Press **Run failure drill**. The app runs the default drill when it starts, with one clean Flink job and one that fails. With the settings unchanged, the press usually shows that saved result. The page says "Same result as a run with no failure." and shows where the task failed, where it was restored and how many events were read again.
 2. Set **Watermark bound (s)** to 1 and run the drill again. More events count as late, and completeness changes to **PAGE**. Set it to 40: no event is late, but freshness changes to **PAGE**.
 3. Under **2. Onboard a team**, press **Review request**. The verdict is "blocked", with three reasons: too many slots, slow checkpoints and state that does not expire.
 4. Set **Parallelism** to 4, **Checkpoint (s)** to 60 and **State TTL (h)** to 24, then press **Review request**. The verdict is "approved" and the Terraform appears.
 5. Untick **keeps state across events**, set **Freshness target (s)** to 3600 and press the button again. The verdict is "not Flink", with advice to use a scheduled query.
 
-A new drill setting can take a minute or two on the small demo server. A repeated setting returns the saved result.
+A new drill setting can take a minute or two on the small demo server. A repeated setting usually returns the saved result.
 
 ## What it does
 
@@ -39,7 +39,7 @@ A new drill setting can take a minute or two on the small demo server. A repeate
 
 - **The failure and the restore are real Flink.** The job throws an error after a checkpoint, and Flink restarts it from that checkpoint. This is one failed task inside one process. A crash of the process itself would lose the log and the checkpoints.
 - **The drill checks the answer, not only the restart.** It compares each window's count, total and top bid, and the set of late events, with the clean run. The log has 3000 events, so this proves the mechanism and says nothing about load.
-- **Replayed windows overwrite their row.** The key is the show plus the end of the window. A default drill wrote 52 times into 48 rows. The rows live in memory here. A store without this kind of write would count twice.
+- **Replayed windows overwrite their row.** The key is the show plus the end of the window. In six default drills the job wrote 48 to 50 times into 48 rows. The rows live in memory here. A store without this kind of write could count twice.
 - **Waiting longer has a visible price.** A wider watermark bound loses fewer late events and makes results older. With a bound of 1 second, completeness was 92.47%. The page shows both sides. Late events are counted but not added back to their windows.
 - **A request is checked before it gets Terraform.** The checks are fixed rules for slots, checkpoints and state expiry. They do not measure whether the job will fit, and the app does not apply the Terraform.
 

@@ -31,7 +31,7 @@ The team, customers and roadmap are invented.
 | Part of the page | What it does |
 |---|---|
 | Roadmap, in priority order | Due date, forecast, status and the stream that holds each item up |
-| Trade-offs | Up to four single changes that help the first late or risky item, with gains and costs |
+| Trade-offs | Up to four single changes that help one item. Late promised items come first, then other late ones, then those at risk |
 | Status report for leadership | A draft written from the forecast, compared with the last saved one |
 | Team capacity and velocity | Points wanted against points possible for each stream, with hires and moves |
 
@@ -83,7 +83,7 @@ Then open port 8080 on your machine. Set `PORT` to use another one.
 
 ## Technical details
 
-- **Known fault:** the plan breaks at six open hires. While an item is still late or at risk, the page then shows a server error until you press **Reset sample data**. Five hires work.
+- **Known fault:** while an item is late or at risk, a sixth open hire gives a server error. Cancelling a hire or **Reset sample data** clears it. If you reload first, the page has no buttons. Five hires work.
 - **Data:** ten engineers, seven roadmap items and two-week sprints from January 2027. Visitors to the live demo share one plan.
 - **Limits:** forecasts look 40 sprints ahead, and hires can start in sprint 4 to 12. Items are worked in strict priority order inside each stream. Dependencies between items are not modelled.
 - **Saving:** changes are made one at a time, and a refused change returns its reason.
