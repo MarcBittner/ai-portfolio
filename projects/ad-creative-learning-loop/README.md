@@ -1,61 +1,97 @@
 # Ad creative learning loop
 
-An agent that gets better at writing ads by reading its own results. It writes three ads for a brand, the ads run, it works out what won and why, and proposes lessons. A person approves the lessons it may keep, and the next batch is written from them. You can see every step.
+[![Live demo](https://img.shields.io/badge/live-demo-2ea44f)](https://ad-creative-learning-loop.demo.tanglement.ai)
+[![projects CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![License: Proprietary](https://img.shields.io/badge/license-proprietary-red.svg)](https://github.com/MarcBittner/ai-portfolio/blob/main/LICENSE)
+[![TypeScript](https://img.shields.io/badge/TypeScript-3178C6?logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
+[![React 18](https://img.shields.io/badge/React-18-61DAFB?logo=react&logoColor=black)](https://react.dev/)
+[![Express](https://img.shields.io/badge/Express-000000?logo=express&logoColor=white)](https://expressjs.com/)
 
-**Live demo:** https://ad-creative-learning-loop.demo.tanglement.ai
+A small team writes ads, runs them, and then forgets what it learned. This app writes three
+ads at a time for a brand, scores them against simulated results, and proposes lessons. A
+person approves the lessons it may use for the next batch.
 
-The brand is made up: a mineral sunscreen stick. The performance numbers come from a hidden simulator, so the loop has something real to learn from without a live ad account.
+**Live demo: [ad-creative-learning-loop.demo.tanglement.ai](https://ad-creative-learning-loop.demo.tanglement.ai)**
 
-## Try it (about 3 minutes)
+The brand, its reviews and the performance numbers are all invented.
 
-1. **Write a batch.** On *Paid social feed*, press *Write batch 1*. The plan (which kinds of hook to test) comes from code; the words come from the language model. Every line is checked against the brand facts on the left. A line with a made-up number, a banned claim, an exclamation mark or too many characters is rejected, and the card says why.
-2. **Run it.** Press *Run it for a week*. Each ad gets impressions, purchases and cost per purchase.
-3. **Learn.** Press *Fast: 3 rounds, approve all* to move on quickly. Lessons appear ("Use more: Proof hooks got 2x the purchase rate…"), each with how many ads it rests on. The chart shows the batch average climbing.
-4. **Decide what it remembers.** Write another batch with lessons waiting, then approve one and reject another. Open the *Agent log* entry for the write step to see the exact prompt: only approved lessons are in it.
-5. **Change channel.** *Short video* and *Email subject line* have different length limits and reward different hooks. The same loop learns a different playbook for each.
+![A batch of three ads with their simulated results and the lessons waiting for review](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/ad-creative-learning-loop/docs/main.webp)
 
-## Why it is built this way
+## Try it
 
-| Choice | Why | What it costs |
-|---|---|---|
-| Code decides what to test; the model writes the words | Choosing the next test is a numbers problem a model can get wrong quietly; writing a good line is the part a model is good at | The plan is only as clever as the rule that makes it |
-| Two slots exploit, one keeps exploring | An agent that only repeats its winner stops finding new winners | One ad in three is a deliberate long shot |
-| A lesson needs 2+ ads on each side, a 1.2x lift, and every ad in the group on the same side of the median | One lucky ad should not become strategy | Early batches produce few lessons |
-| Ads, not impressions, are the unit | Ads differ from each other much more than impressions within one ad; counting impressions makes everything look certain | Slower to reach a lesson |
-| A person approves each lesson before it reaches the prompt | What an agent remembers shapes everything it writes later; a wrong lesson compounds | One click per lesson |
-| Every line is checked against the brand facts before it runs | An ad with an invented rating or a banned claim is a real cost, not a style problem | Some good model lines are thrown away and replaced with a template line, labelled as such |
-| Per-channel limits, metrics and lessons | A subject line, a video caption and a feed ad are different jobs | Three playbooks to watch instead of one |
+1. On the **Paid social feed** tab, press the **Write batch** button, numbered 1. Three cards appear, each with a hook type, a line and the footage it runs over. A card says whether the model or the template writer wrote it.
+2. Press **2 · Run it for a week (simulated)**. Each card gets impressions, purchases, a purchase rate and a cost per purchase.
+3. Write and run a second batch. When the results clear the bar, lessons appear under "Lessons the agent may remember". Press **Approve** on one and **Reject** on another.
+4. Press **Fast: 3 rounds, approve all**. It goes through three rounds, using the template writer for each new batch, and approves the waiting lessons on this tab. The chart shows each batch's average and best ad.
+5. In the **Agent log**, open a step that begins "Model wrote the lines" to read the prompt and the reply. Then try the **Short video (organic)** and **Email subject line** tabs.
 
-## What I would change next
+## What it does
 
-- Read real ad account data and the creative itself (first frames, captions), and score image and video as well as text.
-- Store lessons in Postgres with who approved them and when, and let a lesson expire when newer data stops agreeing with it.
-- Generate the visual too, from the same brand context, and test the pair.
-- Run batches as background jobs so a long model call never blocks the page.
+| Part | What it does |
+|---|---|
+| Brand context | Lists facts, voice, customer quotes, footage and banned phrases |
+| Channel tabs | Keep separate batches and lessons, with their own length limit and score |
+| Batch cards | Show the hook, why it was chosen, the line, who wrote it and the results |
+| Lessons | Proposed by code, then approved or rejected by a person |
+| Agent log | Recent plan, write, check, run, learn and review steps |
+| Start over | Clears your batches, lessons and log |
+
+## How the AI is kept honest
+
+- **Code picks what to test, the model only writes the words.** A planner chooses the hook types and footage. Once a hook lesson in favour is approved, two ads use what worked. Limit: the plan is only as good as that rule.
+- **Model lines are checked before they run.** The check looks at numbers against the brand facts and quotes, a list of banned phrases, exclamation marks, length and some signs of copied instructions. A line that fails gives way to a template line. Limit: these are simple text tests, so some bad lines get through.
+- **One lucky ad does not become a lesson.** A lesson needs two ads on each side, a gap of 1.2 times either way, and each ad in the group on the same side of the others' median. Limit: with so few ads these are early reads, not statistics.
+- **A person decides what is remembered.** The prompt's list of lessons and the planner take approved lessons only. Limit: the prompt also repeats the two best earlier lines, approved or not.
+- **It still works without a model.** If no model answers, a template writer makes the batch and the log says so. Limit: its lines come from a short fixed list, sometimes with the rating added.
+
+![The agent log with a prompt and the model's reply](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/ad-creative-learning-loop/docs/after.webp)
+
+## Architecture
+
+```mermaid
+flowchart LR
+  B[React page] --> S[Express server]
+  S --> P[Planner]
+  P --> M[Model]
+  M --> C[Brand check]
+  C --> R[Hidden simulator]
+  C -->|fails| T[Template writer]
+  P -->|no model| T
+  T --> R
+  R --> L[Lesson finder]
+  L --> H[Person approves]
+  H --> P
+```
+
+## Stack
+
+| Layer | Choice |
+|---|---|
+| Page | TypeScript, React 18, built with esbuild |
+| Server | Node 22, Express |
+| Model | A chat completions endpoint set with `LLM_GATEWAY_URL`, sent no key |
+| Storage | In memory |
+| Tests | Node's test runner through tsx |
 
 ## Run it
 
+Needs Node 22.
+
 ```bash
 npm ci
-npm run build && npm start   # http://localhost:8080
 npm test
-npm run eval                 # batch 1 vs batch 5, with and without lessons, per channel
+npm run eval
+npm run build
+npm start
 ```
 
-Set `LLM_GATEWAY_URL` to any OpenAI-compatible endpoint to switch the model on. Without it the template writer runs and the page says so.
+Then open http://localhost:8080. Set `LLM_GATEWAY_URL` to have a model write the lines.
 
 ## Technical details
 
-TypeScript, Node.js with Express, React, built with esbuild into one container.
-
-| File | What it does |
-|---|---|
-| `src/brand.ts` | Brand context: facts, voice, quotes, banned claims, footage; channel limits |
-| `src/variant.ts` | The check every line passes before it runs |
-| `src/planner.ts` | Picks the hooks and footage for the next batch from approved lessons (exploit 2, explore 1); template writer used when the model is off or its line fails |
-| `src/agent.ts` | The loop: plan, prompt, parse, check, run, learn, review; keeps the agent log |
-| `src/learn.ts` | Turns results into lessons with their sample sizes; keeps a person's decision when the numbers refresh |
-| `src/simulate.ts` | Hidden, seeded response model (hook, footage, citing the rating, length). The agent never reads it |
-| `src/eval.ts` | Runs the loop five rounds per channel and compares batch 1 with batch 5 |
-
-The simulator was written by the same person as the planner, so the eval proves the loop uses its lessons, not that the lessons would hold on real ads. Sessions are kept in memory per browser.
+- **Privacy:** the page makes a random id, keeps it in the browser and sends it with each call. The server holds that visitor's work in memory, and a restart clears it. With a model set, the server also sends the visitor's address to the model endpoint.
+- **The simulator:** a hidden rate for each channel depends on the hook type and, on some channels, the footage or the text, with seeded noise. The planner and lesson code do not import those rates.
+- **Data:** the same line with the same hook and footage, in the same round and channel, gets the same results.
+- **Eval:** `npm run eval` compares five template batches per channel with and without approval.
+- **Tests:** they cover the brand check, the lesson rules, the planner and the fallback to templates.
+- **Not included:** no live ad account, no image or video scoring, no sign-in, no saved history.
