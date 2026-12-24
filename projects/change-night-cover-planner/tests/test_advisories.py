@@ -1,3 +1,4 @@
+import time
 from datetime import date
 
 from nightcover.advisories import merge, read
@@ -57,6 +58,21 @@ def test_two_advisories_for_one_system_make_one_change_with_the_earlier_date():
     after, _ = merge(w, read(TEXT + second))
     assert len(after.changes) == 1 and after.changes[0].due == date(2026, 6, 19)
     assert "RHSA-2026:4417" in after.changes[0].why and "RHSA-2026:4500" in after.changes[0].why
+
+
+def test_long_useless_text_is_read_quickly():
+    start = time.monotonic()
+    for text in ((" " * 3000 + "\n") * 60, "a" * 200_000, "x x " * 50_000 + "\n=\n", "===\nType: a\n" * 14_000, "\n" * 200_000):
+        assert read(text) == []
+    assert time.monotonic() - start < 2
+
+
+def test_no_advisory_is_dropped_without_a_word():
+    w = sample_week()
+    w.changes = []
+    many = "".join(TEXT.replace("4417", str(5000 + i)) for i in range(60))
+    after, rest = merge(w, read(many))
+    assert len(rest) + sum(f"RHSA-2026:{5000 + i}" in after.changes[0].why for i in range(60)) == 60 and rest
 
 
 def test_garbage_gives_nothing():

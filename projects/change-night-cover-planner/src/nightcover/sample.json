@@ -220,7 +220,7 @@
    "title": "Patch Virtual machine hosts",
    "system": "virt",
    "hours": 4,
-   "due": "2026-06-22",
+   "due": "2026-06-26",
    "why": "RHSA-2026:4603, important, kernel",
    "after": null,
    "pin": null

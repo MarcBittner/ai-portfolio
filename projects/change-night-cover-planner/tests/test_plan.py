@@ -4,7 +4,7 @@ from datetime import date, timedelta
 import pytest
 
 from nightcover.models import Change, Drill, OnCall, Person, System, Week
-from nightcover.planner import make_plan, suggest
+from nightcover.planner import make_plan, message, suggest
 
 MON = date(2026, 6, 15)
 RECENT, OLD = MON - timedelta(days=30), MON - timedelta(days=200)
@@ -131,6 +131,48 @@ def test_a_drill_needs_a_teacher_who_can_do_it():
     assert make_plan(w).drills[0].problem
     assert nights(make_plan(week([system()], [change("a")], [("cy", "bob")] * 7,
                                  drills=[Drill(system="db", learner="cy", teacher="bob")]))) == {"a": None}
+
+
+def test_a_change_with_no_open_night_left_before_its_deadline_counts_as_due_this_week():
+    # Due next Tuesday (day 8). Open on Tuesday: it can wait. Open on Wednesday only: this week is the last chance.
+    late = make_plan(week([system(nights=[2])], [change("a", due=8, pin=-1)]))
+    assert late.missed == ["a"] and late.changes["a"].due_this_week
+    assert make_plan(week([system(nights=[1])], [change("a", due=8, pin=-1)])).missed == []
+    # Two changes for one night: the one that has its last chance goes
+    s = [system(nights=[2]), system("web", nights=[1, 2])]
+    p = make_plan(week(s, [change("web", "web", due=8), change("db", due=8)], frozen=[1]))
+    assert nights(p) == {"web": None, "db": 2} and p.missed == []
+
+
+def test_two_changes_pinned_on_one_night_both_name_the_rule():
+    p = make_plan(week([system(), system("web")], [change("a", pin=1), change("b", "web", pin=1)]))
+    assert "already touches customers" in " ".join(p.changes["a"].broken)
+    assert "already touches customers" in " ".join(p.changes["b"].broken)
+    assert "already works" in " ".join(p.changes["a"].broken)
+
+
+def test_hours_in_a_reason_are_never_below_zero():
+    people = [Person(id="ann", name="Ann", hours=2), Person(id="bob", name="Bob", hours=20)]
+    p = make_plan(week([system()], [change("a", pin=1), change("b")], people=people))
+    assert "Ann has 0 of the 4 hours" in reasons(p, "b", 4)
+
+
+def test_a_reason_for_waiting_names_the_night():
+    p = make_plan(week([system(nights=[1]), system("web", nights=[1])], [change("a", due=3), change("b", "web")]))
+    assert p.changes["b"].short.startswith("Tuesday was closest: \"a\" already")
+
+
+def test_the_message_names_the_broken_rules():
+    w = week([system()], [change("a", pin=1)], [("bob", "cy")] * 7)
+    assert "Against the rules: Bob and Cy are on call" in message(w, make_plan(w))
+
+
+def test_the_other_teacher_is_tried_when_the_first_is_away():
+    # Ann has most hours but is away on Monday and Tuesday; Dan can lead the drill
+    people = [Person(id="ann", name="Ann", hours=40, off=[0, 1]), Person(id="dan", name="Dan", hours=20),
+              Person(id="bob", name="Bob", hours=20), Person(id="cy", name="Cy", hours=20)]
+    best = suggest(week([system(skills={"ann": 2, "dan": 2})], [change("a", due=5)], [("bob", "cy")] * 7, people))[0]
+    assert (best.kind, best.teacher, best.gains) == ("drill", "dan", ["a"])
 
 
 def test_single_person_risk():

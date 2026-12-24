@@ -65,6 +65,7 @@ class Move(BaseModel):
     kind: str
     gains: list[str] = []
     loses: list[str] = []
+    misses: list[str] = []
     points: float = 0
     system: str = ""
     learner: str = ""
@@ -89,8 +90,8 @@ class State:
     """What the changes placed so far use up."""
     placed: dict[str, Slot] = field(default_factory=dict)
     left: dict[str, int] = field(default_factory=dict)
-    works: dict[str, set[int]] = field(default_factory=dict)
-    busy: dict[int, str] = field(default_factory=dict)
+    works: dict[str, list[int]] = field(default_factory=dict)
+    busy: dict[int, list[str]] = field(default_factory=dict)
 
 
 class Planner:
@@ -183,8 +184,8 @@ class Planner:
 
     def clash(self, c: Change, night: int, st: State) -> str:
         s = self.systems[c.system]
-        if s.customers and night in st.busy:
-            return f"\"{self.changes[st.busy[night]].title}\" already touches customers that night. One a night, so the cause is clear."
+        if s.customers and st.busy.get(night):
+            return f"\"{self.changes[st.busy[night][0]].title}\" already touches customers that night. Only one a night, so that a fault has one cause."
         if c.after:
             before = st.placed.get(c.after)
             title = self.changes[c.after].title
@@ -196,8 +197,8 @@ class Planner:
 
     def blocked(self, c: Change, pid: str, night: int, st: State) -> str:
         if st.left[pid] < c.hours:
-            return f"{self.name(pid)} has {st.left[pid]} of the {c.hours} hours it takes"
-        if st.works[pid] & {night - 1, night, night + 1}:
+            return f"{self.name(pid)} has {max(0, st.left[pid])} of the {c.hours} hours it takes"
+        if any(abs(n - night) < 2 for n in st.works[pid]):
             return f"{self.name(pid)} already works that night or the one next to it"
         return ""
 
@@ -205,12 +206,18 @@ class Planner:
         s = self.systems[c.system]
         return [p for p in self.people if s.skills.get(p, 0) == 2 and night not in self.people[p].off]
 
+    def urgent(self, c: Change) -> bool:
+        """Due this week, or due next week before the system has another open night."""
+        if c.due is None or c.due > self.day(13):
+            return False
+        return c.due <= self.day(6) or not any(self.day(7 + n) <= c.due for n in self.systems[c.system].nights)
+
     def points(self, c: Change, night: int) -> float:
         if c.due is None:
             base = LATER
         elif c.due < self.day(night):
             base = TOO_LATE
-        elif c.due <= self.day(6):
+        elif self.urgent(c):
             base = THIS_WEEK
         else:
             base = NEXT_WEEK if c.due <= self.day(13) else LATER
@@ -238,20 +245,20 @@ class Planner:
         st.placed[c.id] = slot
         if slot.doer:
             st.left[slot.doer] -= c.hours
-            st.works[slot.doer].add(slot.night)
+            st.works[slot.doer].append(slot.night)
         if self.systems[c.system].customers:
-            st.busy.setdefault(slot.night, c.id)
+            st.busy.setdefault(slot.night, []).append(c.id)
 
     def take(self, st: State, c: Change):
         slot = st.placed.pop(c.id)
         if slot.doer:
             st.left[slot.doer] += c.hours
-            st.works[slot.doer].discard(slot.night)
-        if st.busy.get(slot.night) == c.id:
-            del st.busy[slot.night]
+            st.works[slot.doer].remove(slot.night)
+        if self.systems[c.system].customers:
+            st.busy[slot.night].remove(c.id)
 
     def solve(self) -> tuple[State, bool]:
-        st = State(left=dict(self.left), works={p: set() for p in self.people})
+        st = State(left=dict(self.left), works={p: [] for p in self.people})
         for c in self.w.changes:
             if c.pin is not None and c.pin >= 0:
                 able = sorted(self.doers(c, c.pin), key=lambda p: (bool(self.blocked(c, p, c.pin, st)), -st.left[p]))
@@ -285,7 +292,7 @@ class Planner:
                 visit(i + 1, got)
 
         visit(0, 0)
-        done = State(left=dict(self.left), works={p: set() for p in self.people})
+        done = State(left=dict(self.left), works={p: [] for p in self.people})
         for cid, slot in best.items():
             self.put(done, self.changes[cid], slot)
         return done, tried <= self.effort
@@ -306,7 +313,6 @@ class Planner:
     def view(self) -> Plan:
         st, complete = self.solve()
         out = {}
-        sunday = self.day(6)
         for c in self.w.changes:
             slot = st.placed.get(c.id)
             if slot:
@@ -314,7 +320,7 @@ class Planner:
             nights = [NightView(night=n, undo=self.cover[c.system][n], against=self.reasons(c, n, st)) for n in range(7)]
             if slot:
                 self.put(st, c, slot)
-            v = ChangeView(nights=nights, due_this_week=c.due is not None and c.due <= sunday)
+            v = ChangeView(nights=nights, due_this_week=self.urgent(c))
             if slot:
                 v.night, v.doer, v.undo = slot.night, slot.doer or None, self.cover[c.system][slot.night]
                 v.late = max(0, (self.day(slot.night) - c.due).days) if c.due else 0
@@ -326,7 +332,7 @@ class Planner:
             out[c.id] = v
         return Plan(
             changes=out, cover=self.cover, complete=complete, drills=self.drills,
-            people=[PersonView(id=p.id, used=p.hours - st.left[p.id], hours=p.hours, works=sorted(st.works[p.id]),
+            people=[PersonView(id=p.id, used=p.hours - st.left[p.id], hours=p.hours, works=sorted(set(st.works[p.id])),
                                on_call=[n for n in range(7) if p.id in self.on_call(n)]) for p in self.w.people],
             alone=self.alone(),
             away=[[n, p] for n in range(7) for p in dict.fromkeys((self.w.oncall[n].first, self.w.oncall[n].second))
@@ -342,7 +348,10 @@ class Planner:
         if not fewest:
             return "Other changes use the nights and hours it needs."
         near = [w for n in nights if len(n.against) == fewest for w in n.against]
-        return Counter(near).most_common(1)[0][0]
+        why = Counter(near).most_common(1)[0][0]
+        if all(why in n.against for n in nights) and "that night" not in why:
+            return why
+        return f"{next(DAYS[n.night] for n in nights if len(n.against) == fewest and why in n.against)} was closest: {why}"
 
     def alone(self) -> list[Alone]:
         out = []
@@ -370,11 +379,10 @@ def suggest(w: Week) -> list[Move]:
 
     def try_it(changed: Week, move: Move):
         p = make_plan(changed, QUICK_SEARCH)
-        if move.kind == "drill" and p.drills[-1].problem:
-            return
         move.points = round(p.points - base.points, 2)
         was, now = in_time(base), in_time(p)
         move.gains, move.loses = sorted(now - was), sorted(was - now)
+        move.misses = [i for i in move.loses if i in p.missed]
         if move.points > 1 or move.kind == "drill" and any(a.system == move.system for a in base.alone) and move.points > -1:
             moves.append(move)
 
@@ -383,10 +391,15 @@ def suggest(w: Week) -> list[Move]:
             continue
         teachers = sorted((p for p, level in s.skills.items() if level == 2 and p in people), key=lambda p: -left[p])
         for learner in people:
-            teacher = next((t for t in teachers if t != learner), None)
-            if teacher and s.skills.get(learner, 0) < 2:
+            if s.skills.get(learner, 0) == 2:
+                continue
+            # The teacher with most hours left who can be there
+            for teacher in teachers:
                 d = Drill(system=s.id, learner=learner, teacher=teacher)
-                try_it(w.model_copy(update={"drills": [*w.drills, d]}), Move(kind="drill", **d.model_dump()))
+                tried = w.model_copy(update={"drills": [*w.drills, d]})
+                if not Planner(tried).drills[-1].problem:
+                    try_it(tried, Move(kind="drill", **d.model_dump()))
+                    break
     for a in range(7):
         for b in range(a + 1, 7):
             x, y = w.oncall[a], w.oncall[b]
@@ -418,6 +431,7 @@ def message(w: Week, p: Plan) -> str:
     for c in go:
         v = p.changes[c.id]
         line = f"{DAYS[v.night]}: {c.title}. Does it: {who.get(v.doer, 'nobody yet')}. Can undo it: {names([who[x] for x in v.undo])}."
+        line += f" Against the rules: {' '.join(v.broken)}" if v.broken else ""
         lines.append(line + (f" {v.late} {'day' if v.late == 1 else 'days'} after its deadline." if v.late else ""))
     waits = [c for c in w.changes if p.changes[c.id].night is None]
     if waits:
@@ -428,7 +442,7 @@ def message(w: Week, p: Plan) -> str:
         lines += ["", "Recovery drills, Monday or Tuesday:"]
         lines += [f"- {system[d.system]}: {who[d.learner]} with the runbook, {who[d.teacher]} watches." for d in drills]
     if p.alone:
-        lines += ["", "Hangs on one person:"]
+        lines += ["", "Depends on one person:"]
         lines += [f"- {system[a.system]}: {who.get(a.person, 'nobody can bring it back')}." for a in p.alone]
     return "\n".join(lines)
 
@@ -437,13 +451,15 @@ def explain(w: Week, m: Move) -> Move:
     title = {c.id: c.title for c in w.changes}
     who = {p.id: p.name for p in w.people}
     gain = f"{names([title[i] for i in m.gains])} can then go in time." if m.gains else ""
-    if m.loses:
-        gain += f" {names([title[i] for i in m.loses])} would have to wait."
+    if m.misses:
+        gain += f" {names([title[i] for i in m.misses])} would miss {'its' if len(m.misses) == 1 else 'their'} deadline."
+    if waits := [title[i] for i in m.loses if i not in m.misses]:
+        gain += f" {names(waits)} would wait for a later week; the deadline allows it."
     if m.kind == "drill":
         s = next(s for s in w.systems if s.id == m.system)
-        m.why = (f"{who[m.learner]} brings {s.name} back from a backup with the runbook on Monday or Tuesday, "
-                 f"{who[m.teacher]} watches. {DRILL_HOURS} hours each. " + (gain or "No change goes earlier this week, but the "
-                 "system no longer hangs on one person."))
+        m.why = (f"{who[m.learner]} restores a test copy of {s.name} with the runbook on Monday or Tuesday, "
+                 f"and {who[m.teacher]} watches. {DRILL_HOURS} hours each. " + (gain or "No change goes earlier this week, but the "
+                 "system no longer depends on one person."))
     else:
         a, b = m.nights
         m.why = (f"{who[w.oncall[a].first]} takes {DAYS[b]} and {who[w.oncall[b].first]} takes {DAYS[a]}. "

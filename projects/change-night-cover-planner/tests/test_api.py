@@ -48,7 +48,7 @@ def test_losing_a_person_changes_the_plan(week):
 def test_message_names_doer_and_undo(week):
     text = plan(week)["message"]
     assert "Tuesday: Patch Web portal. Does it: Sam. Can undo it: Sam and Dana." in text
-    assert "Does not go this week:" in text and "Hangs on one person:" in text
+    assert "Does not go this week:" in text and "Depends on one person:" in text
 
 
 @pytest.mark.parametrize(("path", "value"), [
@@ -89,6 +89,16 @@ def test_pasted_advisories_become_work(week):
     # Critical: 15 days after 12 June
     assert new["patch-vpn"]["due"] == str(date(2026, 6, 27))
     assert client.post("/api/advisories", json={"week": week, "text": "hello"}).status_code == 422
+
+
+def test_the_patch_that_has_to_wait_still_has_a_night_before_its_deadline(week):
+    move = plan(week)["moves"][0]
+    assert move["loses"] == ["patch-virt"] and move["misses"] == [] and "the deadline allows it" in move["why"]
+
+
+def test_unknown_address_leads_back_to_the_page():
+    assert "<title>" in client.get("/nowhere").text
+    assert client.get("/api/nowhere").status_code == 404
 
 
 def test_answers_are_not_cached():

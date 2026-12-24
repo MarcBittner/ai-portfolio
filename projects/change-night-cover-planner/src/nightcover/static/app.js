@@ -16,6 +16,9 @@ function h(tag, attrs, ...kids) {
   el.append(...kids.flat(3).filter(k => k != null && k !== false && k !== ""));
   return el;
 }
+// A second quick press of these would do the next thing in the same place
+let pressed = 0;
+const once = f => () => { if (Date.now() - pressed < 700) return; pressed = Date.now(); f(); };
 const button = (label, onclick, cls = "", more = {}) => h("button", { type: "button", class: cls, onclick, ...more }, label);
 const clone = x => JSON.parse(JSON.stringify(x));
 const person = id => week.people.find(p => p.id === id)?.name || "nobody";
@@ -33,34 +36,38 @@ async function api(path, body) {
     r = await fetch(path, body === undefined ? {} : { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) });
   } catch { throw new Error("The server did not answer. Your week is kept in this browser. Try again in a moment."); }
   const d = await r.json().catch(() => null);
-  if (!r.ok || !d) throw new Error(typeof d?.detail === "string" ? d.detail : "The server could not do that. Try again in a moment.");
+  if (!r.ok || !d) throw new Error(typeof d?.detail === "string" ? d.detail : "The server could not do that. Try again in a moment.", { cause: r.status });
   return d;
 }
 async function work(job) {
   if (busy) return;
   busy = true;
+  const slow = setTimeout(() => root.classList.add("planning"), 300);
   try { await job(); } catch (e) { note = { err: true, lines: [e.message] }; }
+  clearTimeout(slow); root.classList.remove("planning");
   busy = false;
   render();
 }
 const where = v => v.night == null ? "waits" : `${DAYS[v.night]}${v.late ? ", late" : ""}`;
 async function take(next, lead, remember = true) {
-  const res = await api("/api/plan", next), before = out?.plan.changes || {};
+  const res = await api("/api/plan", next), before = out?.plan.changes || {}, awayBefore = (out?.plan.away || []).map(String);
   if (remember && week) history = [...history, clone(week)].slice(-30);
   week = next; out = res;
   if (!change(selected)) selected = out.plan.missed[0] || week.changes[0]?.id || "";
   const moved = week.changes.map(c => [c, before[c.id] ? where(before[c.id]) : "new", where(out.plan.changes[c.id])])
     .filter(([, a, b]) => a !== b).map(([c, a, b]) => `${c.title}: ${a} → ${b}.`);
-  note = lead ? { lines: [lead, ...(moved.length ? moved : ["The plan stays as it was."])] } : null;
+  const gap = out.plan.away.filter(a => !awayBefore.includes(String(a))).map(([n, id]) => `${person(id)} is on call that ${DAYS[n]}. Choose somebody else in the table.`);
+  note = lead ? { lines: [lead, ...(moved.length ? moved : ["No change moves."]), ...gap] } : null;
   try { localStorage.setItem(KEY, JSON.stringify(week)); } catch { /* private window: the page still works */ }
 }
 const edit = (lead, f) => work(async () => { const n = clone(week); f(n); await take(n, lead); });
-const undo = () => work(async () => { const back = history.pop(); if (back) await take(back, "The last step is undone.", false); });
+const undo = () => work(async () => { const back = history.at(-1); if (back) { await take(back, "The last step is undone.", false); history.pop(); } });
 const reset = () => work(async () => {
   const s = await api("/api/sample");
-  out = null; selected = ""; tab = 0; paste = ""; rest = null; sampleText = s.advisories;
-  await take(s.week, "", false);
-  history = []; note = { lines: ["The sample week is back as it was."] };
+  sampleText = s.advisories;
+  await take(s.week, "");
+  selected = out.plan.missed[0]; tab = 0; paste = ""; rest = null;
+  note = { lines: ["The sample week is back. Undo returns to the week you had."] };
 });
 const apply = m => edit(m.kind === "drill" ? `Drill planned: ${person(m.learner)} on ${system(m.system).name}.` : `Swapped: ${DAYS[m.nights[0]]} and ${DAYS[m.nights[1]]}.`, w => {
   if (m.kind === "drill") w.drills.push({ system: m.system, learner: m.learner, teacher: m.teacher });
@@ -69,20 +76,21 @@ const apply = m => edit(m.kind === "drill" ? `Drill planned: ${person(m.learner)
 const pick = id => { selected = id; tab = 0; render(); document.getElementById("tabs").scrollIntoView(); };
 
 function verdict() {
-  const p = out.plan, all = week.changes, go = all.filter(c => p.changes[c.id].night != null);
+  const p = out.plan, all = week.changes, forced = all.filter(c => p.changes[c.id].broken.length), go = all.filter(c => p.changes[c.id].night != null && !forced.includes(c));
   const best = out.moves[0], more = out.moves.slice(1);
   const alone = {};
   for (const a of p.alone) (alone[a.person] ||= []).push(system(a.system).name);
-  const box = (m, other) => h("div", { class: `move${other ? " other" : ""}` }, h("div", {}, h("b", {}, other ? "Or: " : m.gains.length ? "What helps most this week: " : "What makes the team safer: "), m.why), button("Do this", () => apply(m), other ? "" : "main"));
+  const box = (m, other) => h("div", { class: `move${other ? " other" : ""}` }, h("div", {}, h("b", {}, other ? "Or: " : m.gains.length ? "What helps most this week: " : "What makes the team safer: "), m.why), button("Do this", once(() => apply(m)), other ? "" : "main"));
   return h("section", { class: "card" },
     h("p", { class: "verdict" }, all.length ? `${go.length} of ${all.length} changes can go this week. ` : "No changes are planned. ",
       p.missed.length ? h("span", { class: "bad" }, `${p.missed.length} ${p.missed.length === 1 ? "misses its" : "miss their"} deadline: ${list(p.missed.map(i => `${change(i).title}, due ${due(change(i))}`))}.`) : all.length ? "No deadline of this week is missed." : ""),
+    forced.length ? h("p", {}, h("b", { style: "color:var(--bad)" }, `Against the rules, because you put ${forced.length === 1 ? "it" : "them"} there: ${list(forced.map(c => c.title))}.`)) : "",
     p.uncovered.length ? h("p", {}, h("b", { style: "color:var(--bad)" }, `${list(p.uncovered.map(i => change(i).title))} would go out with nobody on call who can undo it.`)) : "",
     Object.entries(alone).map(([id, s]) => h("p", {}, id ? [h("b", {}, `Only ${person(id)} can bring back: `), `${list(s)}.`] : [h("b", {}, "Nobody can bring back: "), `${list(s)}.`])),
     p.away.map(([n, id]) => h("p", { class: "small" }, `${person(id)} is on call on ${DAYS[n]} and away that day.`)),
     best ? box(best) : h("p", { class: "soft" }, "No drill and no swap of the first on call would improve this week."),
     more.length ? h("details", {}, h("summary", { class: "small", style: "padding:9px 0 0;cursor:pointer" }, more.length === 1 ? "Another way" : "Other ways"), more.map(m => box(m, true))) : "",
-    week.drills.map((d, k) => h("div", { class: "row small", style: "margin-top:9px" }, h("span", {}, h("b", {}, "Drill planned: "), `${person(d.learner)} brings ${system(d.system).name} back, ${person(d.teacher)} watches. `, p.drills[k].problem ? h("b", { style: "color:var(--bad)" }, `It does not count: ${p.drills[k].problem}`) : "It counts from Wednesday."), button("Take it out", () => edit("The drill is taken out.", w => { w.drills.splice(k, 1); })))),
+    week.drills.map((d, k) => h("div", { class: "row small", style: "margin-top:9px" }, h("span", {}, h("b", {}, "Drill planned: "), `${person(d.learner)} restores a test copy of ${system(d.system).name}, ${person(d.teacher)} watches. `, p.drills[k].problem ? h("b", { style: "color:var(--bad)" }, `It does not count: ${p.drills[k].problem}`) : "It counts from Wednesday."), button("Take it out", once(() => edit("The drill is taken out.", w => { w.drills.splice(k, 1); }))))),
     p.complete ? "" : h("p", { class: "small" }, "There are very many ways to plan this week. The search stopped early, and this is the best one it found."));
 }
 
@@ -116,7 +124,7 @@ function changesTab() {
     v.broken.length ? h("div", { class: "note err", style: "position:static" }, h("div", {}, h("b", {}, "You put it there against these rules:"), v.broken.map(b => h("p", {}, b)))) : "",
     h("div", { class: "row" }, h("label", { class: "row" }, "Your call", h("select", { id: "pin", onchange: e => { const x = e.target.value; edit(x === "" ? `${c.title} follows the plan again.` : x === "-1" ? `${c.title} does not go this week.` : `${c.title} goes on ${DAYS[x]}, whatever the rules say.`, w => { w.changes.find(y => y.id === c.id).pin = x === "" ? null : Number(x); }); } },
       [["", "Follow the plan"], ["-1", "Not this week"], ...DAYS.map((d, n) => [String(n), `${d}, whatever the rules say`])].map(([k, t]) => h("option", { value: k, selected: k === (c.pin == null ? "" : String(c.pin)) }, t)))),
-      button("Remove this change", () => edit(`${c.title} is removed.`, w => { w.changes = w.changes.filter(y => y.id !== c.id); w.changes.forEach(y => { if (y.after === c.id) y.after = null; }); }))),
+      button("Remove this change", once(() => edit(`${c.title} is removed.`, w => { w.changes = w.changes.filter(y => y.id !== c.id); w.changes.forEach(y => { if (y.after === c.id) y.after = null; }); })))),
     h("h3", {}, "Each night, and what stands against it"), h("ul", { class: "nights" }, v.nights.map(n => h("li", {}, h("b", {}, DAYS[n.night]), n.night === v.night && !n.against.length ? h("span", { class: "yes" }, "Goes here.") : n.against.length ? h("span", {}, (/^(Outside|Change freeze)/.test(n.against[0]) ? n.against.slice(0, 1) : n.against).join(" ")) : h("span", { class: "yes" }, "Possible."))))) : h("section", { class: "card" }, "No change to show."));
 }
 
@@ -125,14 +133,16 @@ function addForm() {
   return h("details", { open: Boolean(f.open), ontoggle: e => { f.open = e.target.open; } }, h("summary", { style: "cursor:pointer;padding:12px 8px 6px;font-weight:700" }, "Add a change"),
     h("div", { class: "form", style: "padding:0 8px" }, h("label", {}, "What", h("input", { id: "n-title", maxlength: 80, value: f.title || "", oninput: set("title") })),
       h("label", {}, "System", h("select", { id: "n-system", onchange: set("system") }, week.systems.map(s => h("option", { value: s.id, selected: s.id === f.system }, s.name)))),
-      h("label", {}, "Hours", h("input", { id: "n-hours", type: "number", min: 1, max: 60, value: f.hours || 2, oninput: set("hours") })),
+      h("label", {}, "Hours", h("input", { id: "n-hours", type: "number", min: 1, max: 60, value: f.hours ?? 2, oninput: set("hours") })),
       h("label", {}, "Due", h("input", { id: "n-due", type: "date", value: f.due || "", oninput: set("due") }))),
-    h("div", { style: "padding:10px 8px" }, button("Add it to the week", () => {
+    h("div", { style: "padding:10px 8px" }, button("Add it to the week", once(() => {
       if (!(f.title || "").trim()) { note = { err: true, lines: ["Give the change a name first."] }; return render(); }
+      const hours = Number(f.hours ?? 2);
+      if (!Number.isInteger(hours) || hours < 1 || hours > 60) { note = { err: true, lines: ["Give the hours as a whole number from 1 to 60."] }; return render(); }
       if (week.changes.length >= 14) { note = { err: true, lines: ["The week is full: 14 changes at most. Remove one first."] }; return render(); }
       const id = `c-${Date.now().toString(36)}`, title = f.title.trim();
-      work(async () => { const n = clone(week); n.changes.push({ id, title, system: f.system || week.systems[0].id, hours: Number(f.hours || 2), due: f.due || null, why: "" }); await take(n, `${title} is added.`); selected = id; fresh = {}; });
-    })));
+      work(async () => { const n = clone(week); n.changes.push({ id, title, system: system(f.system) ? f.system : week.systems[0].id, hours, due: f.due || null, why: "" }); await take(n, `${title} is added.`); selected = id; fresh = {}; });
+    }))));
 }
 
 const nameField = (x, kind, k) => h("input", { id: `name-${x.id}`, maxlength: 80, value: x.name, "aria-label": "Name", style: "width:160px;font-weight:700", onchange: e => { const v = e.target.value.trim(); if (!v) { note = { err: true, lines: ["A name cannot be empty."] }; return render(); } edit(`${x.name} is now called ${v}.`, w => { w[kind][k].name = v; }); } });
@@ -156,11 +166,11 @@ function removeSystem(s) {
 }
 
 function teamTab() {
-  return h("section", { class: "card" }, h("h2", {}, "The team this week"), h("p", { class: "soft" }, "Press a day to mark someone as away. The plan is made again."),
+  return h("section", { class: "card" }, h("h2", {}, "The team this week"), h("p", { class: "soft" }, "Press a day to mark someone as away. The plan is made again."), h("p", { class: "small soft phone" }, "Swipe the table sideways to reach the days."),
     h("div", { class: "row", style: "margin-bottom:8px" }, h("label", { class: "row" }, "The week starts on Monday", h("input", { id: "monday", type: "date", value: week.monday, onchange: e => { const v = e.target.value; if (v) edit("The week has changed.", w => { w.monday = v; }); } })), button("Add a person", addPerson)),
     h("div", { class: "scroll" }, h("table", { class: "plain" }, h("tr", {}, ["Name", "Hours for planned work", "Used", "First or second on call", "Night work", "Away on", ""].map(t => h("th", {}, t))),
       out.plan.people.map((v, k) => { const p = week.people[k]; return h("tr", {}, h("td", {}, nameField(p, "people", k)),
-        h("td", {}, h("input", { id: `h-${p.id}`, type: "number", min: 0, max: 60, value: p.hours, "aria-label": `Hours of ${p.name}`, onchange: e => { const x = Number(e.target.value); edit(`${p.name} has ${x} hours.`, w => { w.people[k].hours = x; }); } })),
+        h("td", {}, h("input", { id: `h-${p.id}`, type: "number", min: 0, max: 60, value: p.hours, "aria-label": `Hours of ${p.name}`, onchange: e => { const x = Number(e.target.value); if (!e.target.value.trim() || !Number.isInteger(x) || x < 0 || x > 60) return stop("Give the hours as a whole number from 0 to 60."); edit(`${p.name} has ${x} hours.`, w => { w.people[k].hours = x; }); } })),
         h("td", {}, h("div", { class: "row" }, h("div", { class: "bar" }, h("i", { style: `width:${v.hours ? Math.min(100, 100 * v.used / v.hours) : 0}%` })), `${v.used} h`)),
         h("td", {}, `${v.on_call.length} ${v.on_call.length === 1 ? "night" : "nights"}`), h("td", {}, v.works.map(n => DAYS[n]).join(", ") || "none"),
         h("td", {}, h("div", { class: "row", style: "gap:4px;flex-wrap:nowrap" }, DAYS.map((d, n) => button(d.slice(0, 3), () => edit(`${p.name} is ${p.off.includes(n) ? "back" : "away"} on ${d}.`, w => { const o = w.people[k].off; w.people[k].off = o.includes(n) ? o.filter(x => x !== n) : [...o, n]; }), `day${p.off.includes(n) ? " away" : ""}`, { "aria-pressed": String(p.off.includes(n)) })))),
@@ -169,7 +179,7 @@ function teamTab() {
 
 function systemsTab() {
   const date = (s, k, label) => h("input", { id: `${k}-${s.id}`, type: "date", value: s[k] || "", "aria-label": `${label}, ${s.name}`, onchange: e => { const v = e.target.value || null; edit(`${s.name}: ${label.toLowerCase()} changed.`, w => { w.systems.find(x => x.id === s.id)[k] = v; }); } });
-  return h("section", { class: "card" }, h("h2", {}, "Systems and who can bring them back"), h("p", { class: "soft" }, "A restore test counts for 90 days. A runbook counts for 180 days after somebody last worked through it."),
+  return h("section", { class: "card" }, h("h2", {}, "Systems and who can bring them back"), h("p", { class: "soft" }, "A restore test counts for 90 days. A runbook counts for 180 days after somebody last worked through it."), h("p", { class: "small soft phone" }, "Swipe the tables sideways to see everything."),
     h("div", { class: "scroll" }, h("table", { class: "plain" }, h("tr", {}, ["System", "Restore last tested", "Runbook last tried", ...week.people.map(p => p.name)].map(t => h("th", {}, t))),
       week.systems.map((s, k) => h("tr", {}, h("td", {}, nameField(s, "systems", k), h("label", { class: "small soft", style: "display:block;margin-top:3px" }, h("input", { id: `cust-${s.id}`, type: "checkbox", style: "min-height:0;margin-right:6px", checked: s.customers, onchange: e => { const v = e.target.checked; edit(`${s.name}: ${v ? "customers use it" : "internal"}.`, w => { w.systems[k].customers = v; }); } }), "customers use it")), h("td", {}, date(s, "restore_tested", "Restore test")), h("td", {}, date(s, "runbook_tested", "Runbook try")),
         week.people.map(p => h("td", {}, h("select", { id: `s-${s.id}-${p.id}`, "aria-label": `${p.name} and ${s.name}`, onchange: e => { const v = Number(e.target.value); edit(`${p.name} ${v ? "brings back" : "cannot bring back"} ${s.name}${v ? ` ${SKILLS[v]}` : ""}.`, w => { w.systems[k].skills[p.id] = v; }); } }, SKILLS.map((t, i) => h("option", { value: i, selected: i === (s.skills[p.id] || 0) }, t))))))))),
@@ -184,7 +194,7 @@ function advisoriesTab() {
     h("textarea", { id: "paste", rows: 13, "aria-label": "Advisories", spellcheck: "false", value: paste, oninput: e => { paste = e.target.value; } }),
     h("div", { class: "row", style: "margin:10px 0" }, button("Use the sample text", async () => { if (!sampleText) await work(async () => { sampleText = (await api("/api/sample")).advisories; }); paste = sampleText; render(); }),
       button("Add them to the week", () => work(async () => { const r = await api("/api/advisories", { week, text: paste }); rest = r.rest; if (r.changed) await take(r.week, `${r.found} ${r.found === 1 ? "advisory" : "advisories"} read.`); else note = { lines: [`${r.found} ${r.found === 1 ? "advisory" : "advisories"} read. Nothing new for the week.`] }; }), "main")),
-    rest?.length ? [h("h3", {}, "Not added: no system here runs the package, or the week is full"), h("ul", {}, rest.map(a => h("li", {}, `${a.id}: ${a.package}, ${a.severity.toLowerCase()}, due ${a.due}`)))] : "");
+    rest?.length ? [h("h3", {}, "Not added: no system here runs the package, or the week is full"), h("ul", {}, rest.map(a => h("li", {}, `${a.id}: ${a.package}, ${a.severity.toLowerCase()}, due ${say(new Date(`${a.due}T12:00:00Z`))}`)))] : "");
 }
 
 const messageTab = () => h("section", { class: "card" }, h("h2", {}, "Message for the team and for your own management"), h("pre", {}, out.message), button("Copy the message", () => work(async () => {
@@ -193,16 +203,17 @@ const messageTab = () => h("section", { class: "card" }, h("h2", {}, "Message fo
 }), "main"));
 
 function render() {
-  const focus = document.activeElement?.id, y = scrollY, x = document.querySelector(".scroll")?.scrollLeft || 0;
+  const focus = document.activeElement?.id, y = scrollY, was = root.dataset.tab, x = [...document.querySelectorAll(".scroll")].map(s => s.scrollLeft);
+  root.dataset.tab = tab;
   root.replaceChildren(
-    h("header", {}, h("div", {}, h("h1", {}, "Who can bring it back at 2 a.m.?"), h("p", {}, "For whoever leads IT operations. It plans this week's production changes so that somebody on call can undo each one, and shows which one step in the team would let more go. The company and its people are invented.")),
+    h("header", {}, h("div", {}, h("h1", {}, "Who can bring it back at 2 a.m.?"), h("p", {}, "For whoever leads IT operations. It plans this week's production changes so that somebody on call can undo each one, and finds the one step in the team that lets more urgent work go. Press Do this to see the plan change. The company and its people are invented.")),
       h("div", { class: "row" }, button("Undo", undo, "", { disabled: !history.length }), button("Reset sample data", reset))),
-    h("div", { "aria-live": "polite" }, note ? h("div", { class: `note${note.err ? " err" : ""}` }, h("div", {}, note.lines.map((l, k) => h("p", {}, k ? l : h("b", {}, l)))), button("Close", () => { note = null; render(); })) : ""),
+    h("div", { class: "notes", "aria-live": "polite" }, note ? h("div", { class: `note${note.err ? " err" : ""}` }, h("div", {}, note.lines.map((l, k) => h("p", {}, k ? l : h("b", {}, l)))), button("Close", () => { note = null; render(); })) : ""),
     verdict(), grid(),
     h("nav", { class: "tabs", id: "tabs", "aria-label": "Details" }, TABS.map((t, i) => button(t, () => { tab = i; render(); }, i === tab ? "on" : "", { "aria-pressed": String(i === tab) }))),
     [changesTab, teamTab, systemsTab, advisoriesTab, messageTab][tab]());
   if (focus) document.getElementById(focus)?.focus({ preventScroll: true });
-  const g = document.querySelector(".scroll"); if (g) g.scrollLeft = x;
+  document.querySelectorAll(".scroll").forEach((s, i) => { if (!i || was === String(tab)) s.scrollLeft = x[i] || 0; });
   scrollTo(0, y);
 }
 
@@ -210,7 +221,7 @@ async function start() {
   let kept = null;
   try { kept = JSON.parse(localStorage.getItem(KEY)); } catch { /* unreadable: start from the sample */ }
   try {
-    if (kept) { try { await take(kept, "", false); } catch { kept = null; } }
+    if (kept) { try { await take(kept, "", false); } catch (e) { if (!(e.cause < 500)) throw e; kept = null; } }
     if (!kept) { const s = await api("/api/sample"); sampleText = s.advisories; await take(s.week, "", false); }
     render();
   } catch (e) { root.replaceChildren(h("p", { class: "loading" }, e.message), button("Try again", start, "main")); }

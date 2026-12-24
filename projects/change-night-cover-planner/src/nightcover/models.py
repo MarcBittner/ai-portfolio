@@ -6,6 +6,7 @@ from pydantic import BaseModel, ConfigDict, Field, model_validator
 Id = Annotated[str, Field(min_length=1, max_length=60)]
 Name = Annotated[str, Field(min_length=1, max_length=80)]
 Night = Annotated[int, Field(ge=0, le=6)]
+WHY = 2000
 Hours = Annotated[int, Field(ge=0, le=60)]
 
 
@@ -38,7 +39,7 @@ class Change(Model):
     system: Id
     hours: Annotated[int, Field(ge=1, le=60)]
     due: date | None = None
-    why: Annotated[str, Field(max_length=300)] = ""
+    why: Annotated[str, Field(max_length=WHY)] = ""
     after: Id | None = None
     # None: the planner decides. -1: not this week. 0 to 6: that night, whatever the rules say.
     pin: Annotated[int, Field(ge=-1, le=6)] | None = None

@@ -4,7 +4,7 @@ from datetime import date, timedelta
 
 from pydantic import BaseModel
 
-from .models import Change, Week
+from .models import WHY, Change, Week
 
 DUE_DAYS = {"Critical": 15, "Important": 30, "Moderate": 90, "Low": 180}
 PATCH_HOURS = 4
@@ -23,23 +23,30 @@ class Advisory(BaseModel):
 
 def read(text: str) -> list[Advisory]:
     out = {}
-    for m in re.finditer(r"(?m)^[ \t]*(?:\w+: )?(?P<title>[^\n=]+?)[ \t]*\n=+[ \t]*\n(?P<body>.*?)(?=^=+[ \t]*$|\Z)", text, re.DOTALL):
-        body = m["body"]
-
-        def get(key, body=body):
-            found = re.search(rf"(?m)^\s*{key}\s*: (.+?)\s*$", body)
-            return found[1] if found else ""
-        id_, severity, day = get("Update ID"), get("Severity"), get("Updated")[:10]
-        if get("Type") != "security" or severity not in DUE_DAYS or not id_:
+    # A title stands between two lines of "=", the fields of the advisory follow
+    blocks, title, last = [], "", ""
+    for line in (x.strip() for x in text.splitlines()):
+        if line and not line.strip("="):
+            if last:
+                blocks.append((last, {}, []))
+        elif blocks:
+            key, _, value = line.partition(":")
+            blocks[-1][1].setdefault(key.strip(), value.strip())
+            blocks[-1][2].append(line)
+        last = "" if line and not line.strip("=") else line or last
+    for title, fields, lines in blocks:
+        id_, severity, day = (fields.get(k, "") for k in ("Update ID", "Severity", "Updated"))
+        day = day[:10]
+        if fields.get("Type") != "security" or severity not in DUE_DAYS or not id_:
             continue
         try:
             updated = date.fromisoformat(day)
         except ValueError:
             continue
-        title = m["title"].strip()
+        title = re.sub(r"^\w+: ", "", title)
         out[id_[:40]] = Advisory(id=id_[:40], severity=severity, title=title[:80], package=re.split(r"[ ,:]", title)[0][:60],
                                  updated=updated, due=updated + timedelta(days=DUE_DAYS[severity]),
-                                 cves=re.findall(r"CVE-\d{4}-\d+", body)[:20])
+                                 cves=re.findall(r"CVE-\d{4}-\d+", "\n".join(lines))[:20])
     return list(out.values())
 
 
@@ -56,9 +63,11 @@ def merge(w: Week, found: list[Advisory]) -> tuple[Week, list[Advisory]]:
             note = f"{a.id}, {a.severity.lower()}, {a.package}"
             own = next((c for c in w.changes if c.id == f"patch-{s.id}"), None)
             if own:
-                own.due = min(own.due or a.due, a.due)
-                if len(own.why) + len(note) < 290:
+                if len(own.why) + len(note) + 2 <= WHY:
                     own.why += f"; {note}"
+                    own.due = min(own.due or a.due, a.due)
+                elif a not in rest:
+                    rest.append(a)
             elif len(w.changes) < MAX_CHANGES:
                 w.changes.append(Change(id=f"patch-{s.id}", title=f"Patch {s.name}"[:80], system=s.id, hours=PATCH_HOURS,
                                         due=a.due, why=note))

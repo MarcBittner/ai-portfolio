@@ -24,7 +24,7 @@ Description: Request smuggling through a crafted header.
 ===============================================================================
   Update ID: RHSA-2026:4603
        Type: security
-    Updated: 2026-05-23 09:02:30
+    Updated: 2026-05-27 09:02:30
        CVEs: CVE-2026-33871
 Description: A local user could gain root rights.
    Severity: Important

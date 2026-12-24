@@ -20,22 +20,22 @@ The hosting company, its team, its systems and the advisories are invented.
 ## Try it
 
 1. Press **Reset sample data**. Five of 8 changes can go. The critical database patch misses its deadline, because only Ilya can bring that database back and others are on call on its nights.
-2. Press **Do this** beside "What helps most this week". Noor practises the restore while Ilya watches. The database patch now goes on Thursday, and the virtual machine hosts have to wait.
+2. Press **Do this** beside "What helps most this week". Noor practises the restore while Ilya watches. The database patch now goes on Thursday, and the virtual machine hosts wait for a later week, which their deadline allows.
 3. Open **Patch Customer database** and set **Your call** to Saturday, "whatever the rules say". The page lists the rules it breaks. Press **Undo**.
-4. Open **Team** and press **Sat** for Noor, who is now away. See what the plan says, then press **Undo**.
+4. Open **Team** and press **Sat** for Noor, who is now away. The page says that Noor is on call that Saturday and that somebody else is needed. Press **Undo**.
 5. Open **Security advisories**, press **Use the sample text** and **Add them to the week**. A new VPN patch gets a due date and a night.
 
 ## What it does
 
 | Part | What it does |
 |---|---|
-| What helps most this week | Tries each possible recovery drill and swap of the first on call, and shows what each gains and costs |
+| What helps most this week | Tries recovery drills and swaps of the first on call, and shows the best ones with what they gain and cost |
 | Night by night | Who on call could bring back each system, and which change goes when |
 | Changes | Who does it, who can undo it, and what stands against each other night |
 | Team | Hours, on-call nights, night work and days away |
 | Systems and skills | Restore tests, runbooks, change windows and who can do what |
 | Security advisories | Turns pasted `dnf updateinfo info --security` output into work with a due date |
-| Message | The week in plain words, for the team and for management |
+| Message | The week in plain words, for the team and for management, with the rules you overruled |
 
 ## Why it is built this way
 
@@ -78,7 +78,7 @@ uvicorn nightcover.main:app --port 8080
 ## Technical details
 
 - **Rules for a night:** open change window, no freeze, tested restore, somebody on call who can undo it, a person with the skill and the hours, one customer-facing change a night, and nobody working two nights in a row.
-- **What counts as urgent:** a change due this week is worth 100 points, a late one 50, one due next week 30, the rest 10. The planner looks for the most points.
+- **What counts as urgent:** a change due this week, or before its system is next open, is worth 100 points, a late one 50, another one due next week 30, the rest 10. The planner looks for the most points.
 - **Due dates of patches:** critical 15 days after the advisory, important 30, moderate 90, low 180. They are fixed in `advisories.py`.
 - **State:** the browser keeps the week and sends it with each request. The server stores nothing, so a restart loses nothing and visitors do not meet.
 - **Limits:** 10 people, 12 systems, 14 changes and one week.

@@ -5,9 +5,10 @@ from typing import Annotated
 
 from fastapi import FastAPI, Request
 from fastapi.exceptions import RequestValidationError
-from fastapi.responses import FileResponse, JSONResponse
+from fastapi.responses import FileResponse, JSONResponse, RedirectResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
+from starlette.exceptions import HTTPException
 
 from .advisories import merge, read
 from .models import Week
@@ -50,6 +51,13 @@ async def unreadable(_, exc: RequestValidationError):
     e = exc.errors()[0]
     where = [str(x).replace("_", " ") for x in e["loc"] if isinstance(x, str) and x not in ("body", "week")]
     return JSONResponse({"detail": f"Check {where[-1] if where else 'the input'}: {e['msg'].removeprefix('Value error, ')}."}, 422)
+
+
+@app.exception_handler(HTTPException)
+async def nothing_here(request: Request, exc: HTTPException):
+    if exc.status_code == 404 and request.method == "GET" and not request.url.path.startswith("/api/"):
+        return RedirectResponse("/")
+    return JSONResponse({"detail": str(exc.detail)}, exc.status_code)
 
 
 @app.get("/health")
