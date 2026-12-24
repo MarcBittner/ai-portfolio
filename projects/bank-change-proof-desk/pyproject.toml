@@ -1,0 +1,27 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "bank-change-proof-desk"
+version = "0.1.0"
+requires-python = ">=3.11"
+dependencies = ["django>=5.2,<5.3", "psycopg[binary]>=3.2", "gunicorn>=23", "whitenoise>=6.7"]
+
+[project.optional-dependencies]
+dev = ["pytest>=8", "pytest-django>=4.9", "ruff>=0.6"]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.ruff]
+line-length = 120
+
+[tool.pytest.ini_options]
+pythonpath = ["src"]
+testpaths = ["tests"]
+DJANGO_SETTINGS_MODULE = "proofdesk.settings"
+
+[tool.ruff.lint]
+# Django reads these class attributes; annotating them as ClassVar adds nothing.
+ignore = ["RUF012"]
