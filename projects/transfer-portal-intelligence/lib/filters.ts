@@ -1,4 +1,4 @@
-import { ALL_POSITIONS, CLASSES, CONFERENCES, SCHOOLS, SPORTS, STATES, STATUSES } from "./domain";
+import { ALL_POSITIONS, CLASSES, CONFERENCES, SCHOOLS, SPORTS, SPORT_OF_POS, STATES, STATUSES, type Sport } from "./domain";
 
 export interface Filters {
   sport?: string;
@@ -10,13 +10,14 @@ export interface Filters {
   status?: string[];
   height_min?: number;
   height_max?: number;
+  weight_min?: number;
   stat_min?: number;
   agent?: "yes" | "no";
   q?: string;
   school?: string;
   prod?: string[];
 }
-export const FILTER_KEYS = ["sport", "position", "cls", "elig_min", "conf", "state", "status", "height_min", "height_max", "stat_min", "agent", "q", "school", "prod"] as const;
+export const FILTER_KEYS = ["sport", "position", "cls", "elig_min", "conf", "state", "status", "height_min", "height_max", "weight_min", "stat_min", "agent", "q", "school", "prod"] as const;
 export const PRODS = ["Elite", "High", "Solid", "Developing"];
 
 const asList = (v: unknown): string[] =>
@@ -75,9 +76,9 @@ export function validateFilters(raw: Record<string, unknown>): Validated {
         else rejected.push(`school: "${show(val)}" is not an allowed value`);
         break;
       }
-      case "elig_min": case "height_min": case "height_max": case "stat_min": {
+      case "elig_min": case "height_min": case "height_max": case "weight_min": case "stat_min": {
         const n = asInt(val);
-        const [lo, hi] = key === "elig_min" ? [0, 4] : key === "stat_min" ? [0, 10000] : [60, 90];
+        const [lo, hi] = key === "elig_min" ? [0, 4] : key === "stat_min" ? [0, 10000] : key === "weight_min" ? [100, 400] : [60, 90];
         if (n !== null && n >= lo && n <= hi) f[key] = n;
         else rejected.push(`${key}: "${show(val)}" must be a whole number from ${lo} to ${hi}`);
         break;
@@ -100,29 +101,9 @@ export function validateFilters(raw: Record<string, unknown>): Validated {
   return { filters: f, rejected };
 }
 
-export function buildWhere(f: Filters, start = 3): { sql: string; params: unknown[] } {
-  const w: string[] = [];
-  const params: unknown[] = [];
-  const p = (v: unknown) => {
-    params.push(v);
-    return `$${start + params.length - 1}`;
-  };
-  if (f.sport) w.push(`p.sport = ${p(f.sport)}`);
-  if (f.position?.length) w.push(`p.position = ANY(${p(f.position)}::text[])`);
-  if (f.cls?.length) w.push(`p.cls = ANY(${p(f.cls)}::text[])`);
-  if (f.elig_min !== undefined) w.push(`p.elig_left >= ${p(f.elig_min)}::int`);
-  if (f.conf) w.push(`p.conf_id = ${p(f.conf)}`);
-  if (f.state?.length) w.push(`p.home_state = ANY(${p(f.state)}::text[])`);
-  if (f.status?.length) w.push(`p.status = ANY(${p(f.status)}::text[])`);
-  if (f.height_min !== undefined) w.push(`p.height >= ${p(f.height_min)}::int`);
-  if (f.height_max !== undefined) w.push(`p.height <= ${p(f.height_max)}::int`);
-  if (f.stat_min !== undefined) w.push(`p.stat_value >= ${p(f.stat_min)}::int`);
-  if (f.agent === "yes") w.push(`p.agent IS NOT NULL`);
-  if (f.agent === "no") w.push(`p.agent IS NULL`);
-  if (f.q) w.push(`(p.first || ' ' || p.last) ILIKE ${p("%" + f.q.replace(/[%_\\]/g, "") + "%")}`);
-  if (f.school) w.push(`(p.cur_school_id = ${p(f.school)} OR p.school_id = $${start + params.length - 1})`);
-  if (f.prod?.length) w.push(`p.prod = ANY(${p(f.prod)}::text[])`);
-  return { sql: w.length ? w.join(" AND ") : "true", params };
+export function impossiblePosition(f: Filters): string | null {
+  if (!f.sport || !f.position?.length || f.position.some((p) => SPORT_OF_POS(p).includes(f.sport as Sport))) return null;
+  return `${f.sport} has no ${f.position.join(" or ")} position. Change the sport or the position.`;
 }
 
 export function filtersToQuery(f: Filters): string {
@@ -148,6 +129,7 @@ export function describeFilters(f: Filters): string[] {
   if (f.status) out.push(`status ${f.status.join("/")}`);
   if (f.height_min !== undefined) out.push(`height at least ${Math.floor(f.height_min / 12)}'${f.height_min % 12}"`);
   if (f.height_max !== undefined) out.push(`height at most ${Math.floor(f.height_max / 12)}'${f.height_max % 12}"`);
+  if (f.weight_min !== undefined) out.push(`${f.weight_min} lb or more`);
   if (f.stat_min !== undefined) out.push(`key stat at least ${f.stat_min}`);
   if (f.agent) out.push(f.agent === "yes" ? "has an agent" : "no agent");
   if (f.prod) out.push(`production ${f.prod.join("/")}`);

@@ -1,9 +1,9 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { CLASSES, CONFERENCES, SCHOOLS, SPORTS, STATES, STATUSES, ALL_POSITIONS } from "@/lib/domain";
-import { describeFilters, filtersToQuery, PRODS } from "@/lib/filters";
+import { describeFilters, filtersToQuery, impossiblePosition, PRODS } from "@/lib/filters";
 import { parseQuery } from "@/lib/nl";
-import { PAGE, filtersFromParams, searchAthletes } from "@/lib/queries";
+import { PAGE, countAthletes, filtersFromParams, pageOf, searchAthletes } from "@/lib/queries";
 import { view } from "@/lib/view";
 import { AthleteRow } from "@/components/format";
 import { SaveList } from "@/components/SaveList";
@@ -28,8 +28,9 @@ export default async function Page({ searchParams }: { searchParams: Promise<SP>
     redirect(`/?${u.toString()}`);
   }
   const { filters: f, rejected } = filtersFromParams(sp);
-  const page = Math.max(1, Number(one(sp.page)) || 1);
-  const { rows, total } = await searchAthletes(vid, day, f, page);
+  const total = await countAthletes(vid, day, f);
+  const page = pageOf(one(sp.page), total);
+  const { rows } = await searchAthletes(vid, day, f, page);
   const chips = describeFilters(f);
   const q = filtersToQuery(f);
   const asked = one(sp.asked);
@@ -39,7 +40,8 @@ export default async function Page({ searchParams }: { searchParams: Promise<SP>
   return (
     <>
       <h1>Search</h1>
-      <p className="lead">Find athletes by sport, position, class, eligibility, conference, home state, status, height and production. Or ask in your own words: Claude sets the filters, reads the matches and names the best fits.</p>
+      <p className="intro">For college coaches: find replacements when players transfer.</p>
+      <p className="lead">Start by pressing one of the questions under Ask AI. It sets the filters, reads the matches and names the best fits. Then press <b>Advance one day</b> at the top to see new entries, commitments and roster listings arrive. All athletes and schools are invented.</p>
       <form className="card" method="get">
         <div className="row">
           <label style={{ flex: "1 1 320px" }}>Ask AI
@@ -74,6 +76,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<SP>
           <label>Status<select name="status" defaultValue={sel("status") as string ?? ""}><option value="">Any</option>{STATUSES.map((s) => <option key={s} value={s}>{s === "portal" ? "In portal (uncommitted)" : s}</option>)}</select></label>
           <label>Height min<select name="height_min" defaultValue={f.height_min ?? ""}><option value="">Any</option>{HEIGHTS.map((h) => <option key={h} value={h}>{Math.floor(h / 12)}&apos;{h % 12}&quot;</option>)}</select></label>
           <label>Height max<select name="height_max" defaultValue={f.height_max ?? ""}><option value="">Any</option>{HEIGHTS.map((h) => <option key={h} value={h}>{Math.floor(h / 12)}&apos;{h % 12}&quot;</option>)}</select></label>
+          <label>Weight min (lb)<input name="weight_min" type="number" min={100} max={400} defaultValue={f.weight_min ?? ""} style={{ width: 100 }} /></label>
           <label>Key stat min<input name="stat_min" type="number" min={0} max={10000} defaultValue={f.stat_min ?? ""} style={{ width: 100 }} /></label>
           <label>Production<select name="prod" defaultValue={sel("prod") as string ?? ""}><option value="">Any</option>{PRODS.map((s) => <option key={s}>{s}</option>)}</select></label>
           <label>Agent<select name="agent" defaultValue={f.agent ?? ""}><option value="">Any</option><option value="yes">Has an agent</option><option value="no">No agent</option></select></label>
@@ -84,8 +87,8 @@ export default async function Page({ searchParams }: { searchParams: Promise<SP>
       </form>
       {chips.length ? <div className="card"><SaveList filters={f as Record<string, unknown>} /></div> : null}
       <div className="card">
-        <div className="muted" style={{ marginBottom: 6 }}>{total.toLocaleString()} athletes match · showing {rows.length ? (page - 1) * PAGE + 1 : 0}–{(page - 1) * PAGE + rows.length}</div>
-        {rows.length ? rows.map((a) => <AthleteRow key={a.id} a={a} />) : <p>No athletes match these filters on this day. Advance the day or clear a filter.</p>}
+        <div className="muted" style={{ marginBottom: 6 }}>{total.toLocaleString()} athletes match · {rows.length ? `showing ${(page - 1) * PAGE + 1}–${(page - 1) * PAGE + rows.length}` : "none to show"}</div>
+        {rows.length ? rows.map((a) => <AthleteRow key={a.id} a={a} />) : <p>{impossiblePosition(f) ?? "No athletes match these filters on this day. Advance the day or clear a filter."}</p>}
         <div className="pager">
           {page > 1 ? <Link href={`/?${q}${q ? "&" : ""}page=${page - 1}`}>← Previous</Link> : null}
           {page * PAGE < total ? <Link href={`/?${q}${q ? "&" : ""}page=${page + 1}`}>Next →</Link> : null}

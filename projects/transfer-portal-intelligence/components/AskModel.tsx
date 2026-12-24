@@ -21,7 +21,7 @@ export function AskModel({ recordId, names }: { recordId: string; names: Record<
           <b>{s.verdict === "merge" ? `Suggests ${s.candidate_id ? names[s.candidate_id] ?? s.candidate_id : "a match"}` : s.verdict === "no_merge" ? "Suggests no match" : "Unsure"}</b>
           <div>{s.reason}</div>
           {s.against ? <div className="muted">Check first: {s.against}</div> : null}
-          {s.fields.length ? <div className="muted">Cites: {s.fields.join(", ")}</div> : null}
+          {s.fields.length ? <div className="muted">Cites: {s.fields.join(", ").replaceAll("_", " ")}</div> : null}
           <div className="muted">Answered by: {s.tierNote}</div>
         </div>
       ) : null}

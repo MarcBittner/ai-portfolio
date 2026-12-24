@@ -1,4 +1,5 @@
-import { type AthleteCard, inches, searchAthletes } from "./queries";
+import { type AthleteCard, inches, searchAthletes, withNames } from "./queries";
+import { statText } from "./domain";
 import { type Filters, describeFilters, filtersToQuery } from "./filters";
 import { MODEL_LABEL, claudeJson, list, obj } from "./claude";
 
@@ -16,13 +17,13 @@ You get the coach's question, the filters already applied, and the athletes that
 - picks: up to 5 athletes, best first, that fit what was asked. Leave it empty when the question is not about finding athletes.
 - why: one short sentence using facts from that athlete's row. Prefer what separates them from the others: production, key stat, size, eligibility left, status.
 - caveat: one short sentence if part of the question is not in the data (for example film grades, GPA, speed, three-point shooting), or if you only saw part of the matches. Otherwise an empty string.
-Key stats are only comparable within one position. A stat labelled "x10" is ten times the per-game figure: 184 means 18.4 a game; write the per-game figure.
+Key stats are only comparable within one position.
 Status "portal" means uncommitted and available; "committed" and "rostered" athletes are not available, so say so if you pick one.
-Write plainly for a coach. Never invent a fact, a school or an athlete.`;
+Write plainly for a coach. Write names, never ids. Never invent a fact, a school or an athlete.`;
 
 const cell = (a: AthleteCard) => ({
   id: a.id, name: `${a.first} ${a.last}`, sport: a.sport, position: a.position, class: a.cls, years_left: a.elig_left, height: inches(a.height), weight_lb: a.weight,
-  home: a.home_town, status: a.status, from: a.origin_name ?? a.juco_school, now_at: a.status === "portal" ? null : a.cur_name, agent: a.agent, stat: `${a.stat_value} ${a.stat_label}`, production: a.prod,
+  home: a.home_town, status: a.status, from: a.origin_name ?? a.juco_school, now_at: a.status === "portal" ? null : a.cur_name, agent: a.agent, stat: statText(a.stat_value, a.stat_label), production: a.prod,
 });
 
 // A pick is shown only if the athlete was in the rows and every number in the sentence appears in that athlete's row.
@@ -32,17 +33,23 @@ export function checkPicks(raw: unknown, rows: AthleteCard[]): Pick[] {
   for (const p of Array.isArray(raw) ? raw : []) {
     const a = by.get(String(p?.id));
     if (!a || out.some((x) => x.id === a.id) || out.length === 5) continue;
-    const known = new Set<string>([...(JSON.stringify(cell(a)).match(/\d+(?:\.\d+)?/g) ?? []), (a.stat_value / 10).toFixed(1), String(a.stat_value / 10)]);
+    const known = new Set<string>([...(JSON.stringify(cell(a)).match(/\d+(?:\.\d+)?/g) ?? []), statText(a.stat_value, a.stat_label).split(" ")[0].replace(/\.0$/, "")]);
     const why = String(p.why ?? "").slice(0, 260);
     const grounded = (why.replace(/(\d),(\d)/g, "$1$2").match(/\d+(?:\.\d+)?/g) ?? []).every((n) => known.has(n));
-    out.push({ id: a.id, name: `${a.first} ${a.last}`, why: grounded && why ? why : `${a.position}, ${a.cls}, ${inches(a.height)}, ${a.weight} lb, ${a.stat_value} ${a.stat_label}, ${a.prod.toLowerCase()} production.` });
+    out.push({ id: a.id, name: `${a.first} ${a.last}`, why: grounded && why ? why : `${a.position}, ${a.cls}, ${inches(a.height)}, ${a.weight} lb, ${statText(a.stat_value, a.stat_label)}, ${a.prod.toLowerCase()} production.` });
   }
   return out;
 }
 
+// The summary is the first field of the reply, so it can be shown before the rest has arrived.
+export function partialAnswer(json: string): string {
+  const m = json.match(/^\s*\{\s*"answer"\s*:\s*"((?:[^"\\]|\\(?:u[0-9a-fA-F]{4}|[^u]))*)/);
+  return m ? JSON.parse(`"${m[1]}"`) : "";
+}
+
 const cache = new Map<string, Answer>();
 
-export async function answer(question: string, f: Filters, vid: string, day: number): Promise<Answer | null> {
+export async function answer(question: string, f: Filters, vid: string, day: number, onPartial: (text: string) => void = () => {}): Promise<Answer | null> {
   const q = question.trim().slice(0, 300);
   if (!q) return null;
   const key = `${vid}|${day}|${filtersToQuery(f)}|${q.toLowerCase()}`;
@@ -55,9 +62,9 @@ export async function answer(question: string, f: Filters, vid: string, day: num
 Filters applied: ${describeFilters(f).join("; ") || "none"}
 Matches: ${total} in total, ${rows.length} shown below.
 ${rows.map((r) => JSON.stringify(cell(r))).join("\n")}`;
-  const j = await claudeJson(SYSTEM, prompt, SCHEMA, vid);
+  const j = await claudeJson(SYSTEM, prompt, SCHEMA, vid, (json) => onPartial(withNames(partialAnswer(json), rows).slice(0, 500)));
   if (!j || typeof j.answer !== "string" || !j.answer) return null;
-  const out: Answer = { answer: j.answer.slice(0, 500), picks: checkPicks(j.picks, rows), caveat: String(j.caveat ?? "").slice(0, 300), read: rows.length, total, by: MODEL_LABEL };
+  const out: Answer = { answer: withNames(j.answer, rows).slice(0, 500), picks: checkPicks(j.picks, rows), caveat: String(j.caveat ?? "").slice(0, 300), read: rows.length, total, by: MODEL_LABEL };
   if (cache.size > 500) cache.clear();
   cache.set(key, out);
   return out;
