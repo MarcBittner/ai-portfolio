@@ -96,7 +96,7 @@ def trace(state, site, client, dest, port):
 
     p = policy_for(s, vlan, target, port)
     ok = bool(p) and p["action"] == "accept"
-    detail = (f"Policy {p['id']} {p['name']} {p['action']}s {VLANS[vlan]} to {target}:{port}" if p
+    detail = (f"Policy {p['id']} {p['name']} {'accepts' if p['action'] == 'accept' else 'denies'} {VLANS[vlan]} to {target}:{port}" if p
               else f"No firewall policy lets {VLANS[vlan]} reach {target}:{port}; the implicit deny drops it")
     if not add("Firewall", ok, detail,
                _fix(f"policy:{site}:{vlan}:{target}:{port}", f"Allow {VLANS[vlan]} to {target} on TCP {port} only",
