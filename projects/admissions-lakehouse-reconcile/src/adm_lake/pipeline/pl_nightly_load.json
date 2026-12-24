@@ -1,0 +1,15 @@
+{
+  "name": "pl_nightly_load",
+  "properties": {
+    "parameters": {"run_date": {"type": "String"}},
+    "activities": [
+      {"name": "Copy_Tickets", "type": "Copy", "dependsOn": [], "policy": {"retry": 2}, "typeProperties": {"source": "ticket"}},
+      {"name": "Copy_PointOfSale", "type": "Copy", "dependsOn": [], "policy": {"retry": 2}, "typeProperties": {"source": "pos_sale"}},
+      {"name": "Merge_Tickets", "type": "Script", "dependsOn": [{"activity": "Copy_Tickets"}], "typeProperties": {"script": "merge_ticket.sql"}},
+      {"name": "Merge_PointOfSale", "type": "Script", "dependsOn": [{"activity": "Copy_PointOfSale"}], "typeProperties": {"script": "merge_pos_sale.sql"}},
+      {"name": "Check_Day_Arrived", "type": "Validation", "dependsOn": [{"activity": "Merge_Tickets"}, {"activity": "Merge_PointOfSale"}], "typeProperties": {"sources": ["ticket", "pos_sale"]}},
+      {"name": "Build_Gold", "type": "Script", "dependsOn": [{"activity": "Check_Day_Arrived"}], "typeProperties": {"script": "gold.sql"}},
+      {"name": "Advance_Watermark", "type": "Script", "dependsOn": [{"activity": "Build_Gold"}], "typeProperties": {}}
+    ]
+  }
+}

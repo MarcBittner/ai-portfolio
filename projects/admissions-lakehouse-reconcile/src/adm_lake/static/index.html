@@ -1,0 +1,194 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Admissions data platform check</title>
+<style>
+body{font:15px/1.45 system-ui,sans-serif;margin:0;background:#f4f6f8;color:#17212b}
+main{max-width:1180px;margin:0 auto;padding:16px}
+h1{font-size:23px;margin:0 0 4px}h2{font-size:16px;margin:0 0 8px}
+p{margin:0 0 8px}
+section{background:#fff;border:1px solid #d9e0e6;border-radius:8px;padding:14px;margin-top:12px}
+.wide{overflow-x:auto}
+table{border-collapse:collapse;width:100%}th,td{text-align:left;padding:5px 8px;border-bottom:1px solid #edf0f2;vertical-align:top}
+th{font-size:12px;color:#5b6b79;text-transform:uppercase}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
+button,select{font:inherit;max-width:100%}
+button{padding:7px 13px;border:1px solid #14557b;border-radius:6px;background:#14557b;color:#fff;cursor:pointer}
+button.quiet{background:#fff;color:#14557b}
+select{padding:6px;border:1px solid #b9c4cd;border-radius:6px}
+.bar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:8px}
+nav{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+nav button{background:#fff;color:#14557b}nav button[aria-selected=true]{background:#14557b;color:#fff}
+.Succeeded,.ok{color:#19703a;font-weight:600}.Failed,.bad{color:#b3261e;font-weight:600}.Skipped{color:#8a6d00}
+.verdict{font-size:18px;margin:0 0 10px}
+#message{color:#b3261e}
+pre{background:#f4f6f8;padding:10px;border-radius:6px;overflow-x:auto;font-size:12px}
+</style>
+</head>
+<body><main>
+<h1>Can Finance trust the numbers from the new data platform?</h1>
+<p>A ticketed attraction moves its ticketing and point-of-sale data to a new environment. Prove the copy matches, load each night
+without silent gaps, and report attendance, admissions revenue and per cap from one definition. All data is invented.</p>
+<nav>
+  <button data-tab="migration" aria-selected="true">1. Migration check</button>
+  <button data-tab="loads">2. Nightly load</button>
+  <button data-tab="report">3. Attendance and per cap</button>
+  <button id="reset">Reset sample data</button>
+</nav>
+<div id="message" role="alert"></div>
+
+<div id="migration">
+  <section>
+    <p class="verdict" id="verdict"></p>
+    <div class="bar"><button id="reload">Reload the parts that differ</button></div>
+    <div class="wide"><table id="tables"></table></div>
+  </section>
+  <section><h2>Parts that differ (site and month)</h2><div class="wide"><table id="parts"></table></div></section>
+  <section id="detail" hidden><h2 id="detailTitle"></h2><div class="wide"><table id="detailRows"></table></div></section>
+</div>
+
+<div id="loads" hidden>
+  <section>
+    <div class="bar">
+      <button id="next" class="quiet">Open the next trading day</button>
+      <label>Source fault <select id="fault">
+        <option value="none">none</option>
+        <option value="ticketing_down">ticketing system down</option>
+        <option value="pos_empty">point of sale returns nothing</option>
+      </select></label>
+      <button id="run">Run nightly load</button>
+    </div>
+    <p class="verdict" id="runLine"></p>
+    <div class="wide"><table id="sources"></table></div>
+  </section>
+  <section><h2>Pipeline activities in the last run</h2><div class="wide"><table id="activities"></table></div></section>
+  <section><h2>Alerts for the on-call person</h2><div class="wide"><table id="alerts"></table></div></section>
+</div>
+
+<div id="report" hidden>
+  <section>
+    <div class="bar"><label>Month <select id="month"></select></label></div>
+    <div class="wide"><table id="metrics"></table></div>
+    <p>Per cap is food, retail and photo sales divided by guests admitted. Ticket money is not in it.</p>
+  </section>
+  <section><h2>The one definition (SQL view over the star schema)</h2><pre id="definition"></pre></section>
+</div>
+</main>
+<script>
+const $ = id => document.getElementById(id);
+const num = v => v.toLocaleString('en-US');
+const money = v => v.toLocaleString('en-US', {style: 'currency', currency: 'USD'});
+
+async function call(path, body) {
+  const options = body === undefined ? {} : {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(body)};
+  $('message').textContent = '';
+  try {
+    const reply = await fetch(path, options);
+    if (!reply.ok) throw new Error((await reply.json()).detail);
+    return await reply.json();
+  } catch (error) {
+    $('message').textContent = 'That did not work: ' + error.message;
+    throw error;
+  }
+}
+
+function table(id, heads, rows) {
+  const el = $(id);
+  el.replaceChildren();
+  const head = el.insertRow();
+  for (const [text, cls] of heads) {
+    const th = document.createElement('th');
+    th.textContent = text;
+    th.className = cls || '';
+    head.append(th);
+  }
+  for (const row of rows) {
+    const tr = el.insertRow();
+    row.forEach((cell, i) => {
+      const td = tr.insertCell();
+      td.className = heads[i][1] || '';
+      if (cell instanceof Node) td.append(cell);
+      else if (cell && cell.text !== undefined) { td.textContent = cell.text; td.classList.add(cell.cls); }
+      else td.textContent = cell;
+    });
+  }
+}
+
+const NAMES = {ticket: 'Tickets', pos_sale: 'Point-of-sale lines'};
+
+function showMigration(results) {
+  const bad = results.flatMap(r => r.differing.map(p => ({...p, table: r.table})));
+  $('verdict').textContent = bad.length
+    ? `Not ready to switch reporting: ${bad.length} parts of the new copy do not match the source.`
+    : 'All counts and totals match. Reporting can switch to the new environment.';
+  $('verdict').className = 'verdict ' + (bad.length ? 'bad' : 'ok');
+  $('reload').disabled = !bad.length;
+  table('tables', [['Table'], ['Old rows', 'n'], ['New rows', 'n'], ['Old keys', 'n'], ['New keys', 'n'], ['Old total', 'n'], ['New total', 'n'], ['Result']],
+    results.map(r => [NAMES[r.table], num(r.old_rows), num(r.new_rows), num(r.old_keys), num(r.new_keys), money(r.old_sum), money(r.new_sum),
+      r.matches ? {text: 'Match', cls: 'ok'} : {text: 'Differs', cls: 'bad'}]));
+  table('parts', [['Table'], ['Site'], ['Month'], ['Old rows', 'n'], ['New rows', 'n'], ['Old total', 'n'], ['New total', 'n'], ['']],
+    bad.map(p => {
+      const button = document.createElement('button');
+      button.className = 'quiet';
+      button.textContent = 'Show rows';
+      button.onclick = () => showRows(p);
+      return [NAMES[p.table], p.site, p.month, num(p.old_rows), num(p.new_rows), money(p.old_sum), money(p.new_sum), button];
+    }));
+  $('detail').hidden = true;
+}
+
+async function showRows(p) {
+  const found = await call(`/api/migration/rows?table=${p.table}&site=${p.site}&month=${p.month}`);
+  const rows = [...found.only_in_old.map(r => ['Old only', r]), ...found.only_in_new.map(r => ['New only', r])];
+  const columns = Object.keys(rows[0][1]);
+  $('detailTitle').textContent = `${NAMES[p.table]}, ${p.site}, ${p.month}: rows found on one side (up to 8 per side)`;
+  table('detailRows', [['Side'], ...columns.map(c => [c])], rows.map(([side, r]) => [side, ...columns.map(c => r[c])]));
+  $('detail').hidden = false;
+}
+
+function showLoads(d) {
+  $('runLine').textContent = `Sources are at ${d.business_date}. Run ${d.run.run_id} for ${d.run.run_date}: ${d.run.status}.`;
+  $('runLine').className = 'verdict ' + d.run.status;
+  table('sources', [['Source'], ['Data through'], ['Freshness'], ['Rows in silver', 'n'], ['Rows waiting', 'n'], ['Watermark', 'n']],
+    d.sources.map(s => [s.name, s.data_through,
+      s.days_behind ? {text: `${s.days_behind} day(s) behind`, cls: 'bad'} : {text: 'current', cls: 'ok'},
+      num(s.rows), num(s.waiting), num(s.watermark)]));
+  table('activities', [['Activity'], ['Status'], ['Attempts', 'n'], ['Rows', 'n'], ['Note']],
+    d.activities.map(a => [a.name, {text: a.status, cls: a.status}, a.attempts, num(a.rows_moved), a.note]));
+  table('alerts', [['Run', 'n'], ['Activity'], ['What happened'], ['Addressed to']],
+    d.alerts.length ? d.alerts.map(a => [a.run_id, a.activity, a.message, a.addressed_to]) : [['', 'No alerts', '', '']]);
+}
+
+async function showReport(month) {
+  const d = await call('/api/report?month=' + (month || ''));
+  $('month').replaceChildren(...d.months.map(m => new Option(m, m, false, m === d.month)));
+  table('metrics', [['Site'], ['Attendance', 'n'], ['Admissions revenue', 'n'], ['In-venue sales', 'n'], ['Per cap', 'n']],
+    d.rows.map(r => [r.site, num(r.attendance), money(r.admission_revenue), money(r.in_venue_revenue), money(r.per_cap)]));
+  $('definition').textContent = d.definition;
+}
+
+const refresh = {
+  migration: async () => showMigration(await call('/api/migration')),
+  loads: async () => showLoads(await call('/api/loads')),
+  report: async () => showReport($('month').value),
+};
+let tab = 'migration';
+for (const button of document.querySelectorAll('[data-tab]')) {
+  button.onclick = () => {
+    tab = button.dataset.tab;
+    for (const other of document.querySelectorAll('[data-tab]')) {
+      other.setAttribute('aria-selected', other === button);
+      $(other.dataset.tab).hidden = other !== button;
+    }
+    refresh[tab]();
+  };
+}
+$('reload').onclick = async () => showMigration(await call('/api/migration/reload', {}));
+$('next').onclick = async () => showLoads(await call('/api/loads/next-day', {}));
+$('run').onclick = async () => showLoads(await call('/api/loads/run', {fault: $('fault').value}));
+$('month').onchange = () => showReport($('month').value);
+$('reset').onclick = async () => { await call('/api/reset', {}); $('fault').value = 'none'; refresh[tab](); };
+refresh.migration();
+</script>
+</body></html>
