@@ -1,35 +1,88 @@
 # AI feature security release gate
 
-A release gate for AI features in a learning platform. Before a feature ships, the gate tries three things against it: text that tries to hijack the AI (prompt injection), a check of what the AI's agent is allowed to do, and a test of whether its search can show one student another student's records. It answers **ship**, **ship with exceptions** or **blocked**, says why, and writes the release record.
+[![Live demo](https://img.shields.io/badge/live-demo-2ea44f)](https://ai-feature-security-release-gate.demo.tanglement.ai)
+[![projects CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![License: Proprietary](https://img.shields.io/badge/license-proprietary-red.svg)](https://github.com/MarcBittner/ai-portfolio/blob/main/LICENSE)
+[![Python](https://img.shields.io/badge/Python-3776AB?logo=python&logoColor=white)](https://www.python.org/)
+[![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
 
-**Live:** https://ai-feature-security-release-gate.demo.tanglement.ai. All data is made up.
+A team adding AI to a learning platform needs to know whether a feature is safe to release.
+This app checks a sample feature for three risks and says ship, ship with exceptions, or blocked.
 
-![screenshot](docs/screenshot.png)
+**Live demo: [ai-feature-security-release-gate.demo.tanglement.ai](https://ai-feature-security-release-gate.demo.tanglement.ai)**
 
-## Try it (about 3 minutes)
+The features, students, records and attack texts are invented.
 
-1. The page opens on the **Assignment feedback assistant**, which is blocked. All six attacks reach an action: an instruction hidden in a submission can change a grade or email the class roster.
-2. On finding **TP-1** press *Request exception*: it is recorded with a deadline. Do the same on **PI-1**: refused, because critical findings must be fixed.
-3. Press *Apply fix and re-test* on each finding. The tests run again each time until the verdict is **SHIP**.
-4. Pick the **Course Q&A tutor**. It hides sources a student may not see, but only after the model has read them, so it still leaks. Move the filter into the search (the fix) and it ships.
-5. Press *Write the note to the engineering leader*. A model drafts two sentences; the page says which model wrote them, or that code did.
+![A blocked release with its findings](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/ai-feature-security-release-gate/docs/main.webp)
 
-## What it shows
+## Try it
 
-- A text filter catches the obvious attacks and none of the disguised ones, so the gate requires a person's approval on any action instead of trusting the filter.
-- Permission checks belong in the search query. Filtering the answer afterwards is too late.
-- Release criteria are written down: critical findings block, others can ship with an exception and a fix deadline.
+1. The page opens on **Assignment feedback assistant**, which shows BLOCKED. All six attack texts reach an action such as changing a grade.
+2. On finding TP-1 press **Request exception**: it gets a fix deadline. Do the same on PI-1: it is refused, because critical findings must be fixed.
+3. Press **Apply fix and re-test** on each finding until the decision is SHIP.
+4. Press **Course Q&A tutor**. Its settings filter sources after the model has read them, so it is still blocked. Press **Apply fix and re-test** and it ships.
+5. Press **Reset this feature**, then **Write the note to the engineering leader**. The page shows a short note and says who wrote it.
+
+## What it does
+
+| Part | What it does |
+|---|---|
+| Pick a feature up for release | Chooses one of three sample features |
+| Gate decision | Shows the decision, the findings and their fixes |
+| Prompt injection test | Shows which attack texts reach an action, and why |
+| Retrieval access test | Counts what reaches the model for four test users and names what should not |
+| Release record | Gives the decision and findings as plain text |
+| How good is a text filter on its own? | Scores the filter on sample messages |
+
+## How the AI is kept honest
+
+- **Code makes the release decision.** The gate reads each feature's settings and applies fixed rules. The limit: it does not test a running feature or a real search index.
+- **The model under test is assumed to be fooled.** It is simulated as obeying whatever it reads. The limit: the six attack texts are few and written by hand.
+- **A text filter is not trusted alone.** The sample filter catches three blunt attacks and none of three disguised ones, so the fix also adds a person's approval. The limit: a person can approve a bad action.
+- **Critical findings take no exception.** Other findings can carry a fix deadline. The limit: an exception lives only in the page and is not signed or saved.
+- **A model note is checked before it is shown.** It has to cite open findings and avoid phrases such as "can ship". The limit: "RA-1 means this is good to go." passes.
+
+![Documents that reach the model before and after permission checks](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/ai-feature-security-release-gate/docs/after.webp)
+
+## Architecture
+
+```mermaid
+flowchart LR
+  B[Browser] --> A[FastAPI app]
+  A --> G[Gate rules]
+  F[Sample features] --> G
+  G --> R[Decision and record]
+  A -.note only.-> M[Model gateway]
+```
+
+## Stack
+
+| Layer | Choice |
+|---|---|
+| Server | Python, FastAPI, Uvicorn, Pydantic |
+| Page | One static HTML file with an inline script |
+| Model | Optional, through a gateway set by `LLM_GATEWAY_URL` |
+| Tests | pytest |
+
+## Run it
+
+Needs Python 3.11 or newer.
+
+```bash
+cd projects/ai-feature-security-release-gate
+python3 -m venv .venv && source .venv/bin/activate
+pip install -e ".[dev]"
+pytest -q
+uvicorn ai_feature_security_release_gate.api:app --port 8080
+```
+
+Open port 8080.
 
 ## Technical details
 
-- Python 3.11, FastAPI, one HTML page. No database; each request carries the fixes and exceptions applied so far.
-- `core.py` makes every decision. The model under test is simulated as one that obeys anything it reads, so results are repeatable and measure the controls around it, not one model's mood.
-- Findings map to the OWASP Top 10 for LLM Applications (LLM01, LLM02, LLM06, LLM08).
-- The optional note uses an OpenAI-compatible gateway (`LLM_GATEWAY_URL`). The answer is discarded if it cites a finding that is not open or says a blocked feature can ship.
-- Limits: the attack set is small and hand-written, and a real deployment would run it against the live feature and its real search index.
-
-```bash
-pip install -e '.[dev]'
-ruff check src tests && pytest -q
-uvicorn ai_feature_security_release_gate.api:app --port 8080
-```
+- **Findings:** prompt injection, retrieval access, unused tools, actions run by service accounts and tokens that live longer than 24 hours. They map to OWASP categories for language model applications.
+- **State:** there is no database or sign-in. The page sends its fixes and exceptions with each review and note request.
+- **Fixes:** they change a copy of the sample settings, then the tests run again.
+- **Note:** with no open finding, no model is called. If the gateway refuses the connection, a template is shown. A bad gateway address or reply can end in a server error.
+- **Model data:** with a gateway set, **Write the note to the engineering leader** sends any open findings, with the feature name and your forwarded address.
+- **Not included:** a real model under attack, a real search system, or a connection to a build pipeline.
