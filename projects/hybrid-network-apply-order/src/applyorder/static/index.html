@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hybrid network apply order</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><path d='M2 4h9M2 8h12M2 12h6' stroke='%23123a5a' stroke-width='2'/></svg>">
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<header>
+  <p class="kicker" id="title">Loading the change</p>
+  <button id="reset" class="plain">Reset sample data</button>
+</header>
+<main>
+  <div id="error" role="alert" hidden></div>
+  <section id="answer" aria-live="polite"></section>
+  <div class="columns">
+    <section class="sheet">
+      <div class="tabs" role="group" aria-label="Which order to show" id="tabs"></div>
+      <div id="runbar"></div>
+      <div class="scroll" tabindex="0" aria-label="Steps against traffic"><table id="grid"></table></div>
+      <p class="hint" id="legend"></p>
+      <form id="addflow">
+        <strong>Protect more traffic</strong>
+        <label>Name <input name="name" required maxlength="60" value="Finance to SQL"></label>
+        <label>From <input name="from" required value="10.10.8.40" size="12"></label>
+        <label>To <input name="to" required value="10.20.2.20" size="12"></label>
+        <label>Port <input name="port" required type="number" min="1" max="65535" value="1433"></label>
+        <label>Protocol <select name="proto"><option>tcp</option><option>udp</option></select></label>
+        <label>Minutes allowed <input name="allowed" required type="number" min="0" max="1440" value="5"></label>
+        <button>Add traffic</button>
+      </form>
+    </section>
+    <aside>
+      <section id="live" hidden></section>
+      <section id="path"></section>
+      <section id="edits"></section>
+    </aside>
+  </div>
+  <section class="own">
+    <h2>Use your own plans</h2>
+    <p>Make each file with <code>terraform show -json plan.out</code>. Values Terraform marks as sensitive, variable defaults and most constants are removed in your browser before anything is sent. Names, addresses and other settings are sent. The server keeps nothing.</p>
+    <div class="ownrow">
+      <div>
+        <h3>Plans, one per workspace</h3>
+        <ul id="plans"></ul>
+        <label>Workspace name <input id="planname" value="aws" maxlength="40"></label>
+        <label>Plan file <input id="planfile" type="file" accept=".json,application/json"></label>
+        <label>or paste it <textarea id="plantext" rows="4" spellcheck="false"></textarea></label>
+        <button id="addplan">Add plan</button>
+      </div>
+      <div>
+        <h3>Site, tunnels, traffic and timing</h3>
+        <label class="wide">site.yaml <textarea id="site" rows="18" spellcheck="false"></textarea></label>
+        <button id="work">Work it out</button>
+      </div>
+    </div>
+    <div id="blind"></div>
+  </section>
+</main>
+<script type="module" src="/static/app.js"></script>
+</body>
+</html>
