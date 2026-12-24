@@ -1,0 +1,12 @@
+__pycache__
+*.egg-info
+.pytest_cache
+.ruff_cache
+.phpunit.cache
+php/vendor
+web/node_modules
+web/.next
+web/out
+web/public/engine
+*.tsbuildinfo
+web/next-env.d.ts
