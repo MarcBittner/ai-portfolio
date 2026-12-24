@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Offboarding close-out: what still works after sign-on is off</title>
+<link rel="icon" href="data:,">
+<style>
+  :root { --ink:#17202a; --mute:#5b6673; --line:#d9dee5; --bg:#f5f6f8; --bad:#a4261d; --warn:#8a5300; --good:#1d6b3c; }
+  * { box-sizing:border-box; }
+  body { margin:0; font:15px/1.45 system-ui,sans-serif; color:var(--ink); background:var(--bg); }
+  main { max-width:1080px; margin:0 auto; padding:20px 16px 110px; }
+  h1 { font-size:26px; line-height:1.2; margin:4px 0 8px; }
+  h2 { font-size:17px; margin:26px 0 8px; }
+  p { margin:6px 0; }
+  .mute { color:var(--mute); font-size:13px; }
+  .alert { border-left:4px solid var(--bad); background:#fdeeec; padding:8px 12px; }
+  .row { display:flex; flex-wrap:wrap; gap:8px; align-items:center; margin:12px 0; }
+  .box { overflow-x:auto; background:#fff; border:1px solid var(--line); border-radius:8px; }
+  table { border-collapse:collapse; width:100%; min-width:620px; }
+  th,td { text-align:left; vertical-align:top; padding:8px 10px; border-bottom:1px solid var(--line); }
+  th { font-size:12px; color:var(--mute); text-transform:uppercase; }
+  button, select, input { font:inherit; max-width:100%; padding:7px 12px; border-radius:6px; border:1px solid #9aa4b1; background:#fff; color:var(--ink); }
+  button { cursor:pointer; }
+  button.main { background:#14467a; border-color:#14467a; color:#fff; }
+  .tag { display:inline-block; padding:1px 8px; border-radius:10px; font-size:12px; font-weight:600; white-space:nowrap; }
+  .verified,.rotated { background:#e3f3e9; color:var(--good); }
+  .open,.failed { background:#fdeeec; color:var(--bad); }
+  .unknown,.refused { background:#fdf1dc; color:var(--warn); }
+  #msg { position:fixed; left:8px; right:8px; bottom:8px; margin:0 auto; max-width:760px; max-height:40vh; overflow-y:auto; padding:10px 14px; border-radius:8px; background:#17202a; color:#fff; overflow-wrap:anywhere; }
+  #msg.no { background:var(--bad); }
+  @media (max-width:640px) {
+    table.stack { min-width:0; }
+    .stack thead { display:none; }
+    .stack tr { display:block; padding:8px 0; border-bottom:1px solid var(--line); }
+    .stack td { display:block; border:0; padding:3px 10px; }
+    .stack td[data-label]:not(:empty)::before { content:attr(data-label) ": "; color:var(--mute); }
+  }
+</style>
+</head>
+<body>
+<main>
+  <p class="mute" id="who"></p>
+  <h1 id="headline">Loading the ticket…</h1>
+  <p class="alert" id="late"></p>
+  <div class="row">
+    <button class="main" id="run">Run offboarding</button>
+    <button id="close">Close ticket</button>
+    <button id="reset">Reset sample data</button>
+  </div>
+  <p class="mute">Invented data. The apps are stand-ins that keep their own state, so each removal is checked by reading it back.</p>
+
+  <h2>Accounts</h2>
+  <div class="box"><table class="stack"><thead><tr><th>App</th><th>Still works</th><th>Status</th><th>Action</th></tr></thead><tbody id="accounts"></tbody></table></div>
+
+  <h2>Shared secrets they could read</h2>
+  <div class="box"><table><thead><tr><th>Secret</th><th>Status</th></tr></thead><tbody id="secrets"></tbody></table></div>
+  <div class="row"><button id="rotate">Rotate 3 shared secrets</button></div>
+
+  <h2>Laptop</h2>
+  <p id="laptop"></p>
+  <div class="row">
+    <label for="tag">Asset tag on the return slip</label>
+    <input id="tag" maxlength="20" placeholder="LT-0000" size="10">
+    <button id="receive">Check in laptop</button>
+  </div>
+
+  <h2>Open follow-ups</h2>
+  <ul id="followups"></ul>
+
+  <h2>Audit evidence</h2>
+  <div class="row"><a href="/api/evidence.csv" download>Download evidence CSV</a></div>
+  <div class="box"><table><thead><tr><th>Time (UTC)</th><th>Item</th><th>Result</th><th>Proof</th></tr></thead><tbody id="evidence"></tbody></table></div>
+</main>
+<div id="msg" role="status" hidden></div>
+<script>
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const label = {open:"Open", verified:"Verified removed", unknown:"Timed out", refused:"Needs new owner", failed:"Still listed"};
+
+function say(text, bad) {
+  $("msg").textContent = text;
+  $("msg").className = bad ? "no" : "";
+  $("msg").hidden = false;
+}
+
+function action(a, c) {
+  if (a.status === "verified" || c.closed) return "";
+  if (a.status === "refused") {
+    const options = c.owners.map(o => `<option value="${o.id}">${o.id}, ${esc(o.role)}</option>`).join("");
+    return `<div class="row" style="margin:0"><select aria-label="New owner">${options}</select>
+      <button class="main" data-transfer="${a.key}">Transfer and remove</button></div>`;
+  }
+  const text = a.status === "unknown" ? "Retry and read back" : "Remove and verify";
+  return `<button data-remove="${a.key}">${text}</button>`;
+}
+
+function headline(c) {
+  if (!c.ways_in) return c.closed ? "Access closed out and ticket closed." : "Access closed out. Ready to close the ticket.";
+  const count = (n, word) => n ? [`${n} ${word}${n === 1 ? "" : "s"}`] : [];
+  const parts = [...count(c.open_accounts, "account"), ...count(c.open_secrets, "shared secret")];
+  return `Sign-on is off. ${parts.join(" and ")} ${c.ways_in === 1 ? "is" : "are"} still open.`;
+}
+
+function draw(c) {
+  $("who").textContent = `Offboarding ticket ${c.ticket} · ${c.person.id}, ${c.person.role} · last day ${c.person.last_day}`;
+  $("headline").textContent = headline(c);
+  $("late").textContent = `${c.late_use} Single sign-on was disabled ${c.sso_disabled}.`;
+  $("accounts").innerHTML = c.accounts.map(a => `<tr><td><b>${esc(a.name)}</b><div class="mute">${esc(a.why)}</div></td>
+    <td data-label="Still works">${a.status === "unknown" ? "Unknown, treat as open" : esc(a.open.join(", ") || "Nothing")}</td>
+    <td><span class="tag ${a.status}">${label[a.status]}</span></td><td>${action(a, c)}</td></tr>`).join("");
+  $("secrets").innerHTML = c.secrets.map(s => `<tr><td>${esc(s.name)}</td>
+    <td><span class="tag ${s.rotated ? "rotated" : "open"}">${s.rotated ? "Rotated" : "They still know it"}</span></td></tr>`).join("");
+  $("laptop").textContent = `${c.laptop.asset_tag}: ${c.laptop.returned ? "checked in." : c.laptop.locked ? "lock sent, not yet back." : "not locked, not yet back."} The return slip reads ${c.laptop.asset_tag}.`;
+  const open = c.follow_ups.filter(f => f.open);
+  $("followups").innerHTML = open.map(f => `<li>${esc(f.text)} <b>Due ${esc(f.due)}.</b></li>`).join("")
+    || `<li class="mute">None yet. They are opened when the ticket closes.</li>`;
+  $("evidence").innerHTML = c.evidence.map(e => `<tr><td>${esc(e.time.slice(11))}</td><td>${esc(e.item)}</td>
+    <td>${esc(e.result)}</td><td>${esc(e.proof)}</td></tr>`).join("");
+}
+
+async function load() { draw(await (await fetch("/api/case")).json()); }
+
+async function post(url, body) {
+  try {
+    const r = await fetch(url, {method:"POST", headers:{"content-type":"application/json"}, body: body && JSON.stringify(body)});
+    const data = await r.json();
+    if (r.ok) { say(data.message); draw(data); return; }
+    say(typeof data.detail === "string" ? data.detail : "That input was not accepted.", true);
+    await load();
+  } catch {
+    say("The server did not answer. Try again.", true);
+  }
+}
+
+$("run").onclick = () => post("/api/run");
+$("close").onclick = () => post("/api/close");
+$("reset").onclick = () => { $("tag").value = ""; post("/api/reset"); };
+$("rotate").onclick = () => post("/api/secrets/rotate");
+$("receive").onclick = () => post("/api/device/receive", {asset_tag: $("tag").value});
+$("accounts").onclick = e => {
+  const b = e.target.closest("button");
+  if (!b) return;
+  if (b.dataset.remove) post(`/api/accounts/${b.dataset.remove}/remove`);
+  if (b.dataset.transfer) post(`/api/accounts/${b.dataset.transfer}/transfer`, {new_owner: b.parentElement.querySelector("select").value});
+};
+load().catch(() => say("Could not load the ticket. Reload the page.", true));
+</script>
+</body>
+</html>
