@@ -8,7 +8,7 @@ let shipped, state, run, turn = 0;
 async function call(path, body) {
   let r;
   try {
-    r = await fetch(path, body ? {method: "POST", headers: {"content-type": "application/json"}, body: JSON.stringify(body)} : {});
+    r = await fetch(path, body ? {method: "POST", headers: {"content-type": "application/json"}, body: JSON.stringify(body), signal: AbortSignal.timeout(30000)} : {signal: AbortSignal.timeout(30000)});
   } catch {
     throw new Error("The server did not answer. Your guide is kept in this browser. Try again in a few seconds.");
   }
@@ -50,51 +50,56 @@ function draw() {
 
 function place(f) {
   if (!f) return "gets to the end";
-  if (f.kind === "restart") return "gets through, but a restart wipes the work out";
+  if (f.kind === "restart") return "gets through, but a restart loses settings";
   return `is ${f.kind === "lockout" ? "locked out" : "stuck"} at step ${f.step}`;
 }
 
 function drawVerdict() {
   const f = run.finding, a = run.author.finding;
-  let head, text = "The guide was followed word for word on two machines: the one it was written on, and a fresh one.";
+  let head, text = "This page types a setup guide word for word on two model machines, the author's and a fresh one, and finds the line where a reader gets stuck." +
+    (run.fixes.length ? " Press the blue button to correct the guide." : "");
+  const unsure = [...run.reader.steps, ...run.author.steps].some((s) => s.state === "not judged");
   if (!run.reader.steps.length) { head = "No steps found in this guide."; text = "Write steps as numbered headings, such as \"## 1. Set the address\"."; }
   else if (!run.reader.steps.some((s) => s.commands.length)) { head = "No commands found in this guide."; text = "Put commands in a code block marked bash."; }
-  else if (!f && !a) { head = run.reader.steps.some((s) => s.state === "not judged") ? "No stop found, but not every step could be judged." : "The guide works on both machines, and survives a restart."; text = state.done.length ? `It took ${state.done.length} change${state.done.length === 1 ? "" : "s"} to the text. They are listed below the guide.` : ""; }
-  else if (!f || f.kind === "restart") head = (!a || a.kind === "restart") ? `Every step works. ${f ? "A restart wipes it all out." : ""}` : `The reader ${place(f)}. The author ${place(a)}.`;
+  else if (!f && !a) { head = unsure ? "No stop found, but not every step could be judged." : "The guide works on both machines, and survives a restart."; text = state.done.length ? `It took ${state.done.length} change${state.done.length === 1 ? "" : "s"} to the text. They are listed below the guide.` : ""; }
+  else if (!f || f.kind === "restart") head = (!a || a.kind === "restart") ? unsure ? "No stop found before a restart, but not every step could be judged." : `Every step works until ${f ? "the reader's machine" : "the author's machine"} restarts.` : `The reader ${place(f)}. The author ${place(a)}.`;
   else head = `${a && a.kind !== "restart" ? `The author ${place(a)}` : "The guide works for its author"}. The reader ${place(f)}.`;
-  $("verdict").innerHTML = `<h1 class="${f || !run.reader.steps.length ? "stop" : "ok"}">${esc(head)}</h1>${text ? `<p>${esc(text)}</p>` : ""}`;
+  const empty = !run.reader.steps.some((s) => s.commands.length);
+  $("verdict").innerHTML = `<h1 class="${f || a || empty ? "stop" : unsure ? "note" : "ok"}">${esc(head)}</h1>${text ? `<p>${esc(text)}</p>` : ""}`;
 }
 
-const CELL = {ok: ["s-ok", "works"], stuck: ["s-stop", "stuck"], "locked out": ["s-stop", "locked out"], "not judged": ["s-note", "not judged"], "not reached": ["", "not reached"], lost: ["s-lost", "lost"]};
+// class, word, and the mark that stands for the word on a phone
+const CELL = {ok: ["s-ok", "works", "✓"], stuck: ["s-stop", "stuck", "✕"], "locked out": ["s-stop", "locked out", "✕"], "not judged": ["s-note", "not judged", "?"], "not reached": ["", "not reached", "–"], lost: ["s-lost", "lost", "✕"]};
 function drawLanes() {
   const steps = run.reader.steps;
   if (!steps.length) { $("lanes").innerHTML = ""; return; }
-  const lane = (who, m, r) => `<tr><th class="who" scope="row">${who}<small>${esc(m.uplink)}, ${esc(m.private)}, ${m.console ? "at the console" : "over SSH"}</small></th>` +
-    [...r.steps.map((s) => s.state), r.restart].map((s) => `<td class="${CELL[s][0]}">${CELL[s][1]}</td>`).join("") + "</tr>";
-  $("lanes").innerHTML = `<table class="lanes"><tr><th></th>${steps.map((s) => `<th scope="col">${s.number}. ${esc(s.title)}</th>`).join("")}<th scope="col">After a restart</th></tr>
+  const lane = (who, m, r) => `<tr><th class="who" scope="row">${who}<small>${esc(m.uplink)}, ${esc(m.private)}, ${m.console ? "console" : "SSH"}</small></th>` +
+    [...r.steps.map((s) => s.state), r.restart].map((s) => `<td class="${CELL[s][0]}"><span class="word">${CELL[s][1]}</span><span class="mark" role="img" aria-label="${CELL[s][1]}">${CELL[s][2]}</span></td>`).join("") + "</tr>";
+  $("lanes").innerHTML = `<table class="lanes"><tr><th><span class="mark">Step</span></th>${steps.map((s) => `<th scope="col">${s.number}<span class="word">. ${esc(s.title)}</span></th>`).join("")}<th scope="col"><span class="word">After a restart</span><span class="mark">Restart</span></th></tr>
     ${lane("Author", state.author, run.author)}${lane("Reader", state.reader, run.reader)}</table>`;
   const box = $("lanes"), hit = box.querySelector(".s-stop") || box.querySelector("tr:last-child .s-lost");
-  if (hit) box.scrollLeft = Math.max(0, hit.offsetLeft - 130);
+  if (hit) box.scrollLeft = Math.max(0, hit.offsetLeft + hit.offsetWidth - box.clientWidth + 90);
 }
 
 function drawStop() {
   const f = run.finding;
   const back = state.done.length ? `<button data-undo>Undo last change</button>` : "";
   if (!f) {
-    $("stop").innerHTML = run.reader.steps.length ? `<div class="done"><h2>Nothing stops the reader</h2><p>${run.author.finding ? "The author's machine has a problem now. Compare the two rows above." : "Copy the guide, or change a machine below and see whether it still works."}</p></div>
+    const open = run.reader.steps.flatMap((s) => s.commands.filter((c) => c.state === "not judged").map((c) => `<li>Step ${s.number}: <code>${esc(c.typed.split("\n")[0])}</code><br>${esc(c.output)}</li>`));
+    $("stop").innerHTML = run.reader.steps.some((s) => s.commands.length) ? `<div class="done${open.length ? " unsure" : ""}"><h2>${open.length ? "Check these commands yourself" : "No stop found"}</h2>${open.length ? `<ul class="lost">${open.join("")}</ul>` : ""}<p>${run.author.finding ? "The author's machine has a problem now. Compare the two rows above." : "Copy the guide, or change a machine below and see whether it still works."}</p></div>
       <div class="row"><button class="main" data-copy>Copy the guide</button>${back}</div>` : "";
     return;
   }
   const step = run.reader.steps.find((s) => s.number === f.step);
   const row = step?.commands.find((c) => c.line === f.line);
-  const screen = row ? `<div class="term mono"><b># ${esc(row.typed || row.raw)}</b>${row.output ? `\n${esc(row.output)}` : ""}${f.kind === "lockout" ? "\n<i>The session stops here. A new SSH login gets no answer.</i>" : ""}</div>` : "";
+  const screen = row ? `<div class="term mono"><b># ${esc(row.typed || row.raw)}</b>${row.output ? `\n${esc(row.output)}` : ""}${f.kind === "lockout" ? `\n<i>${f.session ? "A new SSH login does not get in. The session that is open now may stay up until it is closed." : "The session stops here. A new SSH login does not get in."}</i>` : ""}</div>` : "";
   const hops = f.hops?.length > 1 ? `<h3>${f.kind === "lockout" ? "Where the reader's packet goes" : "Where the test packet goes"}</h3><ul class="hops">${f.hops.map((h) => `<li class="${h.ok ? "" : "bad"}">${esc(h.text)}</li>`).join("")}</ul>` : "";
   const fixes = run.fixes.map((x, n) => `<div class="fix"><button ${n ? "" : 'class="main"'} data-fix="${n}">${esc(x.label)}</button><p>${esc(x.about)} ${esc(x.reaches)}</p></div>`).join("");
   $("stop").innerHTML = `<p class="crumb">${step ? `Step ${step.number}: ${esc(step.title)}` : "After the last step"}</p>
     <h2 class="stop">${esc(f.title)}</h2>${screen}<p>${esc(f.why)}</p>
     ${f.lost ? `<p>Gone after a restart:</p><ul class="lost">${f.lost.map((x) => `<li>${esc(x)}</li>`).join("")}</ul>` : hops}
     <h3>${run.fixes.length ? "Change the guide" : "No repair found"}</h3>
-    ${fixes || "<p>No single edit gets the reader further. Edit the text yourself with \"Use your own guide\".</p>"}
+    ${fixes || "<p>No single edit gets the reader further. Press \"Use your own guide\" to edit the text yourself.</p>"}
     ${run.tried.length ? `<h3>Tried, and no help</h3><ul class="tried">${run.tried.map((t) => `<li><strong>${esc(t.label)}.</strong> ${esc(t.result)}</li>`).join("")}</ul>` : ""}
     ${back}`;
 }
@@ -117,8 +122,9 @@ function drawGuide() {
     }
     if (open) {
       const r = rows.get(n), here = f && f.line !== undefined && n >= f.line && n <= f.last;
-      const mark = open === "text" || !r?.first ? "" : here ? "✕" : r.state === "ok" ? "✓" : r.state === "not judged" ? "?" : "✕";
-      html += `<div class="${here ? "here" : r?.state === "ok" ? "ran" : ""}${here ? "" : fresh}"><span class="g">${mark}</span><span>${esc(line) || " "}</span></div>`;
+      const cause = f && n === f.from_line;
+      const mark = cause ? "!" : open === "text" || !r?.first ? "" : here ? "✕" : r.state === "ok" ? "✓" : r.state === "not judged" ? "?" : "✕";
+      html += `<div class="${here ? "here" : cause ? "cause" : r?.state === "ok" ? "ran" : ""}${here || cause ? "" : fresh}"><span class="g">${mark}</span><span>${esc(line) || " "}</span></div>`;
       return;
     }
     const head = line.match(/^(#{1,4})\s+(.*)/);
@@ -143,11 +149,11 @@ function drawMachines() {
     <div>Gateway<small class="mono">${esc(r.uplink)} 198.51.100.10</small><small class="mono">${esc(r.private)} set up by the guide</small></div><span>private<br>network</span>
     <div>App server<small class="mono">10.30.0.10</small></div>`;
   const line = (who, k, m) => `<tr><th scope="row">${who}</th>
-    <td><input type="text" value="${esc(m.uplink)}" data-m="${k}.uplink" aria-label="${who}, name of the internet interface" maxlength="15" autocapitalize="off"></td>
-    <td><input type="text" value="${esc(m.private)}" data-m="${k}.private" aria-label="${who}, name of the private interface" maxlength="15" autocapitalize="off"></td>
-    <td><select data-m="${k}.private_up" aria-label="${who}, private interface at the start"><option value="">switched off</option><option value="1"${m.private_up ? " selected" : ""}>switched on</option></select></td>
-    <td><select data-m="${k}.console" aria-label="${who}, works"><option value="">over SSH</option><option value="1"${m.console ? " selected" : ""}>at the console</option></select></td></tr>`;
-  $("machines").innerHTML = `<table class="machines"><tr><th></th><th>Internet interface</th><th>Private interface</th><th>Private at the start</th><th>Works</th></tr>
+    <td data-label="Internet interface"><input type="text" value="${esc(m.uplink)}" data-m="${k}.uplink" aria-label="${who}, name of the internet interface" maxlength="15" autocapitalize="off"></td>
+    <td data-label="Private interface"><input type="text" value="${esc(m.private)}" data-m="${k}.private" aria-label="${who}, name of the private interface" maxlength="15" autocapitalize="off"></td>
+    <td data-label="Private at the start"><select data-m="${k}.private_up" aria-label="${who}, private interface at the start"><option value="">switched off</option><option value="1"${m.private_up ? " selected" : ""}>switched on</option></select></td>
+    <td data-label="Connected"><select data-m="${k}.console" aria-label="${who}, connected"><option value="">over SSH</option><option value="1"${m.console ? " selected" : ""}>at the console</option></select></td></tr>`;
+  $("machines").innerHTML = `<table class="machines"><tr><th></th><th>Internet interface</th><th>Private interface</th><th>Private at the start</th><th>Connected</th></tr>
     ${line("Author", "author", state.author)}${line("Reader", "reader", state.reader)}</table>`;
 }
 
@@ -168,6 +174,7 @@ document.addEventListener("click", async (e) => {
   if (!b || !run) return;
   const d = b.dataset;
   if (d.fix) {
+    if (e.detail > 1) return; // the second half of a double click would press the next repair unread
     const x = run.fixes[Number(d.fix)];
     b.disabled = true;
     await change({...state, guide: x.guide, done: [...state.done, {label: x.label, before: state.guide}]});
@@ -182,7 +189,9 @@ document.addEventListener("click", async (e) => {
   else if (b.id === "use") {
     const text = $("text").value;
     if (text === state.guide) { $("edit").close(); return; }
+    b.disabled = true;
     const wrong = text.trim() ? await change({...state, sample: "own", original: text, guide: text, done: []}) : "The guide is empty. Paste some text first.";
+    b.disabled = false;
     if (wrong) { $("edit-error").textContent = wrong; $("edit-error").hidden = false; } else { $("edit").close(); scrollTo({top: 0}); }
   }
 });

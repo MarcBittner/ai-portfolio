@@ -28,7 +28,7 @@ class Refused(Exception):
 
 SERVICES = ("nftables", "systemd-networkd", "NetworkManager")
 HARMLESS = {"apt", "apt-get", "dnf", "yum", "true", "clear", "whoami", "id", "uname", "hostname", "ls", "ss", "which", "mkdir",
-            "chmod", "cd", "sleep", "exit", "logout"}
+            "chmod", "cd", "dig", "nslookup", "traceroute", "tracepath", "mtr", "tcpdump", "journalctl", "sleep", "exit", "logout"}
 
 
 class Host:

@@ -30,13 +30,13 @@
   <section class="plain">
     <h2>The two machines</h2>
     <p>Change a machine and the guide is followed again.</p>
-    <div class="scroll"><div class="wire" id="wire"></div></div>
-    <div class="scroll" id="machines"></div>
+    <div class="wire" id="wire"></div>
+    <div id="machines"></div>
   </section>
   <section class="plain">
     <h2>What is checked, and what is not</h2>
-    <p>The commands do not run on a server. They run on a model of one Linux gateway: links, IPv4 addresses, routes, forwarding, nftables, netplan and the files a guide writes. The model gave the same results as a real Linux kernel in all recorded test cases, and the recordings are in the repository. A command the model does not know is marked "not judged" and changes nothing.</p>
-    <p>Write steps as numbered headings, commands in <code>bash</code> blocks and the output you expect in a <code>text</code> block right after them. Mark a block <code>bash app</code> when it is typed on the app server. Explain names such as <code>&lt;lan&gt;</code> under "Before you start".</p>
+    <p>The commands do not run on a server. They run on a model of one Linux gateway: links, IPv4 addresses, routes, forwarding, nftables, netplan and the files a guide writes. To test the model, 23 lists of commands (108 commands) were run on a real Linux 6.18 kernel in December 2026. On each command the model agrees with the kernel: accepted or refused, ping answered or not, SSH login open or closed. The recording is in the repository. A command the model does not know is marked "not judged" and changes nothing. Whether the prose reads well is not checked.</p>
+    <p>Write steps as numbered headings, commands in <code>bash</code> blocks and the output you expect in a <code>text</code> block right after them. Only the facts are compared, such as addresses, UP or DOWN and answered pings, not times or MAC addresses. Mark a block <code>bash app</code> when it is typed on the app server. Explain names such as <code>&lt;lan&gt;</code> under "Before you start".</p>
   </section>
 </main>
 <dialog id="edit"><form method="dialog">

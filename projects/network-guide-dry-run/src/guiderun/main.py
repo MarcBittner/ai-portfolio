@@ -4,7 +4,7 @@ from pathlib import Path
 
 from fastapi import FastAPI, Request
 from fastapi.exceptions import RequestValidationError
-from fastapi.responses import FileResponse, JSONResponse
+from fastapi.responses import FileResponse, HTMLResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field, field_validator, model_validator
 
@@ -69,6 +69,15 @@ async def bad_request(_, e):
     else:
         text = f"Something is missing or not readable here: {'.'.join(str(x) for x in first['loc'][1:]) or 'the request'}."
     return JSONResponse({"error": text}, 422)
+
+
+@app.exception_handler(404)
+async def not_found(request: Request, _):
+    if "text/html" not in request.headers.get("accept", ""):
+        return JSONResponse({"error": "There is nothing at this address."}, 404)
+    return HTMLResponse("<!doctype html><html lang=en><meta name=viewport content='width=device-width'><title>Page not found</title>"
+                        "<link rel=stylesheet href=/static/style.css><main><h1>There is no page at this address</h1>"
+                        "<p><a href=\"/\">Open the network guide dry run</a></p></main></html>", 404)
 
 
 @app.get("/health")

@@ -53,3 +53,8 @@ def test_the_longest_guide_still_answers_in_seconds(body):
     r = client.post("/api/run", json={**body, "guide": text, "original": ""})
     assert r.json()["finding"]["kind"] == "lockout"
     assert time.monotonic() - start < 8
+
+
+def test_a_wrong_address_shows_a_way_back():
+    r = client.get("/nothing-here", headers={"accept": "text/html"})
+    assert r.status_code == 404 and 'href="/"' in r.text

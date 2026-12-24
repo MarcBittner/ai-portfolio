@@ -56,6 +56,17 @@ def ssh_login(host, port=22):
     return t
 
 
+def open_session(host, port=22):
+    """Does the SSH session that is already open still get its packets both ways?"""
+    route = host.route_to(LAPTOP)
+    if not host.links[host.uplink]["up"] or not host.has_address(host.uplink_address, host.uplink) or not route \
+            or route["dev"] != host.uplink or route.get("via") not in (None, host.uplink_router):
+        return False
+    there = {"in": host.uplink, "saddr": LAPTOP, "daddr": host.uplink_address, "proto": "tcp", "dport": port, "ct": "established"}
+    back = {"out": host.uplink, "saddr": host.uplink_address, "daddr": LAPTOP, "proto": "tcp", "dport": 50000, "ct": "established"}
+    return host.nft.verdict("input", there).ok and host.nft.verdict("output", back).ok
+
+
 def _next_hop_ok(t, host, dst, route, label):
     """Is there something at the other end? The model knows two networks and what is on them."""
     dev, via = route["dev"], route.get("via")

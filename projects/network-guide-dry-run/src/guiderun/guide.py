@@ -58,7 +58,9 @@ def parse(text):
             continue
         step = re.match(r"^(?:step\s+)?(\d+)\s*[.:)]?\s+(.*)$", head[2], re.IGNORECASE)
         if step:
-            g.steps.append(Step(len(g.steps) + 1, step[2], n))
+            last = g.steps[-1].number if g.steps else -1
+            number = int(step[1]) if len(step[1]) < 5 else 0
+            g.steps.append(Step(number if number > last else last + 1, step[2], n))
             section = "step"
         elif not g.steps and re.search(r"\b(before|prerequisit|requirement|you need|assum)", head[2], re.IGNORECASE):
             section, g.before = "before", (n, n)
