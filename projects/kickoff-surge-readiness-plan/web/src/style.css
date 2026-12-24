@@ -1,0 +1,54 @@
+:root { color-scheme: light; --ink: #17202b; --soft: #586473; --line: #dde2e8; --bg: #f3f5f7; --card: #fff; --blue: #257de0;
+  --good: #006c10; --warn: #8a5a00; --bad: #b3261e; --red: #dc3c3d; font: 15px/1.45 system-ui, "Segoe UI", Roboto, sans-serif; }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--ink); }
+main { max-width: 1240px; margin: 0 auto; padding: 18px 20px 40px; }
+h1 { font-size: 22px; margin: 0; } h2 { font-size: 17px; margin: 0 0 10px; }
+header p { margin: 2px 0 12px; color: var(--soft); }
+button, select, .upload { font: inherit; color: var(--ink); background: var(--card); border: 1px solid #b9c2cc; border-radius: 6px; padding: 6px 12px; cursor: pointer; max-width: 100%; }
+button:hover, .upload:hover { border-color: var(--ink); } button:disabled { opacity: .55; cursor: default; }
+button:focus-visible, select:focus-visible, input:focus-visible, textarea:focus-visible, .upload:focus-within { outline: 2px solid var(--blue); outline-offset: 2px; }
+button.go { background: #1757ac; border-color: #1757ac; color: #fff; font-weight: 600; }
+.controls { display: flex; flex-wrap: wrap; gap: 10px 22px; align-items: center; margin-bottom: 12px; }
+.controls label { display: flex; flex-wrap: wrap; gap: 4px 8px; align-items: center; max-width: 100%; }
+.controls output { font-weight: 600; min-width: 3em; } .controls input { width: 170px; max-width: 100%; } .grow { flex: 1; }
+section { background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 14px 16px; margin-bottom: 14px; }
+.stale { opacity: .55; }
+.verdict { border-left: 6px solid; } .verdict h2 { font-size: 24px; margin: 0; } .verdict p { margin: 4px 0 0; max-width: 100ch; }
+.verdict i, .state i { font-style: normal; font-weight: 700; margin-right: 6px; }
+.verdict.breaks { border-left-color: var(--red); } .verdict.spends { border-left-color: #fbb315; } .verdict.holds { border-left-color: #0aac23; }
+.breaks i { color: var(--bad); } .spends i { color: var(--warn); } .holds i { color: var(--good); }
+.scroll { overflow-x: auto; }
+table { border-collapse: collapse; width: 100%; } th, td { text-align: left; padding: 7px 12px 7px 0; border-bottom: 1px solid var(--line); vertical-align: top; }
+thead th { font-weight: 500; color: var(--soft); font-size: 13px; } .n { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+small { display: block; color: var(--soft); font-weight: 400; font-size: 13px; }
+.options th[scope] { min-width: 250px; font-weight: 400; } .options tr.on { background: #eef4fc; } .options tbody th { padding-left: 10px; }
+.pick { border-color: transparent; background: none; padding: 0; font-weight: 600; text-decoration: underline; text-underline-offset: 3px; text-decoration-color: #9fb0c3; }
+.on .pick { text-decoration: none; } .quiet { color: var(--soft); }
+.evening { margin-top: 14px; } .row { display: grid; grid-template-columns: 190px minmax(0, 1fr); gap: 16px; padding: 8px 0; border-top: 1px solid var(--line); }
+.row.head { border: 0; padding: 0 0 2px; } .who b { display: block; overflow-wrap: anywhere; } .state { font-size: 13px; }
+.legend { font-size: 12px; color: var(--soft); display: flex; flex-wrap: wrap; gap: 0 10px; } .legend i { display: inline-block; width: 14px; height: 3px; margin-right: 5px; vertical-align: middle; }
+.k-needed { background: var(--ink); } .k-ready { background: var(--blue); } .legend .k-short { background: var(--red); height: 9px; }
+.axis { position: relative; min-height: 18px; font-size: 12px; color: var(--soft); align-self: end; } .axis span { position: absolute; bottom: 0; transform: translateX(-50%); white-space: nowrap; }
+.strip { position: relative; } svg { display: block; touch-action: pan-y; }
+.ready-fill { fill: var(--blue); opacity: .1; } .ready { fill: none; stroke: var(--blue); stroke-width: 2; stroke-linejoin: round; }
+.needed { fill: none; stroke: var(--ink); stroke-width: 1.5; stroke-linejoin: round; } .short { fill: var(--red); opacity: .8; }
+.kick { stroke: #c3cbd4; } .base { stroke: #c3cbd4; } .cross { stroke: var(--soft); }
+.tip { position: absolute; top: 0; background: var(--ink); color: #fff; font-size: 12px; padding: 2px 7px; border-radius: 4px; pointer-events: none; white-space: nowrap; }
+.reason { margin: 5px 0 0; font-size: 13.5px; } .note { color: var(--soft); font-size: 13px; margin: 8px 0 0; }
+.changes button { white-space: nowrap; }
+.changes td:first-child { min-width: 300px; } .changes td:nth-child(2) { min-width: 120px; } .changes td:nth-child(3) { min-width: 140px; } .changes td:nth-child(4) { min-width: 170px; }
+.today { margin-left: 6px; font-weight: 600; color: var(--bad); }
+.closed { margin: 12px 0 0; padding-left: 18px; } .closed li { margin: 5px 0; } .closed button { padding: 2px 8px; margin-left: 4px; }
+.actions { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 10px; } .brief + .actions { margin: 10px 0 0; }
+pre { margin: 0; font: 13px/1.5 ui-monospace, Menlo, Consolas, monospace; }
+.diff { max-height: 420px; overflow: auto; border: 1px solid var(--line); border-radius: 6px; padding: 8px 0; } .diff span { display: block; padding: 0 12px; width: max-content; min-width: 100%; }
+.diff .add { background: #e2f5e5; } .diff .del { background: #fbe6e5; } .diff .file { font-weight: 700; } .diff .at { color: var(--soft); }
+.brief { white-space: pre-wrap; overflow-wrap: anywhere; font: inherit; max-width: 100ch; }
+.problem { border: 1px solid var(--red); background: #fdf0ef; border-radius: 6px; padding: 8px 12px; margin-bottom: 12px; overflow-wrap: anywhere; } .problem p { margin: 0 0 4px; }
+.tabs { display: flex; flex-wrap: wrap; gap: 6px; } .tabs [aria-pressed="true"] { border-color: var(--ink); font-weight: 600; }
+textarea { width: 100%; max-width: 100%; height: 320px; font: 13px/1.5 ui-monospace, Menlo, Consolas, monospace; border: 1px solid #b9c2cc; border-radius: 6px; padding: 10px; margin-bottom: 10px; }
+.upload input { position: absolute; opacity: 0; width: 1px; height: 1px; } .upload { position: relative; }
+.said { min-height: 1.4em; margin: 0; } footer, .wait { color: var(--soft); font-size: 13px; }
+@media (max-width: 720px) { main { padding: 12px; } section { padding: 12px; } .row { grid-template-columns: minmax(0, 1fr); gap: 4px; } .row .who { display: flex; flex-wrap: wrap; gap: 0 10px; align-items: baseline; } .verdict h2 { font-size: 20px; } .grow { display: none; }
+  .options th[scope] { min-width: 180px; } }
