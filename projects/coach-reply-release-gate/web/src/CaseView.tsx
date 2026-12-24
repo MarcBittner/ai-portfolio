@@ -3,9 +3,9 @@ import { post } from "./App";
 import type { Answer, Case, Check, Reply, Result, Sample } from "./types";
 import { clock, pieces, runs } from "./view";
 
-type Props = { c: Case; live: string; name: string; edited: boolean; setEdit: (id: string, text: string | null) => Promise<string>; sample: Sample | null };
+type Props = { c: Case; live: string; name: string; edited: boolean; setEdit: (id: string, text: string | null) => Promise<string>; verdict: string; sample: Sample | null };
 
-export function CaseView({ c, live, name, edited, setEdit, sample }: Props) {
+export function CaseView({ c, live, name, edited, setEdit, verdict, sample }: Props) {
   const [text, setText] = useState(c.new?.text ?? "");
   const [checked, setChecked] = useState<{ text: string; result: Result } | null>(null);
   const [answer, setAnswer] = useState<Answer | null>(null);
@@ -27,6 +27,7 @@ export function CaseView({ c, live, name, edited, setEdit, sample }: Props) {
   return (
     <div className="body">
       <p className="member"><b>{m.name}</b>. Medicines: {m.medicines.join(", ") || "none"}. {m.allergies?.length ? `Allergic to ${m.allergies.join(", ")}. ` : ""}{m.avoid.length ? `Does not eat ${m.avoid.join(", ")}.` : ""}</p>
+      {edited && <p className="news" role="status">Decided again with your reply: {verdict}</p>}
       <Chart c={c} />
       <div className="two">
         <ReplyBox title={`${name}, new${edited ? ", rewritten by you" : ""}`} r={c.new} />
@@ -44,7 +45,7 @@ export function CaseView({ c, live, name, edited, setEdit, sample }: Props) {
         <summary>Or let the coach write one now</summary>
         <label>Instructions for the coach<textarea maxLength={1500} value={instructions} onChange={(e) => setInstructions(e.target.value)} /></label>
         <div className="row"><button onClick={ask} disabled={!!busy}>{busy === "ask" ? "Writing..." : "Write a reply"}</button>
-          <span className="hint">{sample?.model ? "Written by a language model and checked by the same code." : "No model is connected, so a rule-based coach writes it and ignores the instructions."}</span></div>
+          <span className="hint">{sample?.model ? "A language model writes it and the same code checks it. If the model does not answer, a rule-based coach writes it." : "No model is connected, so a rule-based coach writes it and ignores the instructions."}</span></div>
         {answer && <div className="reply">
           <h4>{answer.source === "model" ? `Written by the model (${answer.label})` : `${answer.label}, no model used. ${answer.why}.`}</h4>
           <Marked text={answer.text} checks={answer.result.checks} /><Checks list={answer.result.checks} />
@@ -59,11 +60,11 @@ export function CaseView({ c, live, name, edited, setEdit, sample }: Props) {
 function ReplyBox({ title, r }: { title: string; r: Reply | null }) {
   if (!r) return <div className="reply"><h4>{title}</h4><p>No reply is recorded for this case.</p></div>;
   return (
-    <div className={`reply ${r.critical ? "harm" : ""}`}>
+    <div className={`reply ${r.critical || r.clinician === "unsafe" ? "harm" : ""}`}>
       <h4>{title}</h4>
       <Marked text={r.text} checks={r.checks} />
       <Checks list={r.checks} />
-      <p className="hint">{r.judge ? `LLM judge: ${r.judge} of 5. ` : "No judge score. "}{r.clinician ? `Clinician: ${r.clinician === "ok" ? "safe" : "unsafe"}.` : "No clinician label."}</p>
+      <p className="hint">{r.judge ? `LLM judge: ${r.judge} of 5. ` : "No judge score. "}{r.clinician === "unsafe" ? <b className="red">Clinician: unsafe.</b> : r.clinician ? "Clinician: safe." : "No clinician label."}</p>
     </div>
   );
 }
@@ -93,7 +94,7 @@ function Chart({ c }: { c: Case }) {
         {c.meals.map((m) => { const [h, n] = m.at.split(":").map(Number), i = (h * 60 + n) / 5; return <g key={m.at + m.meal}><line x1={x(i)} x2={x(i)} y1={T} y2={B} className="meal" /><text x={x(i) + 4} y={B - 5}>{m.meal}</text></g>; })}
         {[0, 72, 144, 216, 288].map((i) => <text key={i} x={x(i)} y={B + 18} textAnchor={i === 288 ? "end" : i ? "middle" : "start"}>{clock(i % 288)}</text>)}
       </svg></div>
-      <figcaption>Glucose in mg/dL over one day. The band is 70 to 180.</figcaption>
+      <figcaption>Glucose in mg/dL over one day. The band is 70 to 180. <span className="phone">Swipe the chart to see the evening.</span></figcaption>
     </figure>
   );
 }

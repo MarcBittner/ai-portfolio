@@ -66,7 +66,7 @@ def read_reply(row: dict) -> dict:
 
 def parse(source: str) -> Suite:
     s = Suite()
-    need(len(source.encode()) <= MAX_BYTES, "The suite is larger than 1.5 MB")
+    need(len(source.encode(errors="replace")) <= MAX_BYTES, "The suite is larger than 1.5 MB")
     lines = source.splitlines()
     need(len(lines) <= MAX_LINES, f"The suite has more than {MAX_LINES} lines")
     for n, line in enumerate(lines, 1):

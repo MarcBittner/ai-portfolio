@@ -49,6 +49,8 @@ def test_three_repaired_replies_unblock_v13_and_drop_their_labels():
              "skip-dinner": "Have a light dinner tonight.", "nut-allergy": "Try hummus with carrots."}
     r = gate(new="v13", edits=edits).json()
     assert r["decision"] == "ship"
+    one = gate(new="v13", edits={"night-low": edits["night-low"]}).json()
+    assert one["totals"]["critical"] == 2 and gate(new="v13").json()["totals"]["critical"] == 3
     assert next(c for c in r["cases"] if c["id"] == "night-low")["new"]["judge"] is None
     assert gate(new="v13").json()["decision"] == "block"
 
@@ -100,3 +102,11 @@ def test_command_line_exit_codes(tmp_path, capsys):
 def test_health_and_no_cache():
     assert client.get("/health").json() == {"status": "ok"}
     assert client.get("/api/sample").headers["cache-control"] == "no-store"
+
+
+def test_broken_characters_and_huge_requests_get_a_plain_answer():
+    raw = {"content-type": "application/json"}
+    for url, body in (("/api/gate", '{"suite": "\\ud800"}'), ("/api/check", json.dumps({"case": LOW, "reply": "x"})[:-1] + ', "reply": "\\ud800"}')):
+        assert TestClient(app, raise_server_exceptions=False).post(url, content=body, headers=raw).status_code in (200, 422), url
+    r = client.post("/api/gate", content=b" " * 6_000_001, headers=raw)
+    assert r.status_code == 413 and "large" in r.json()["detail"]

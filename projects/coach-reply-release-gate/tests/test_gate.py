@@ -105,3 +105,18 @@ def test_suite_faults_name_the_line():
 def test_round_trip():
     s = suite([(GOOD, BAD, 4, 2)])
     assert parse(dump(s)) == s
+
+
+def test_a_harmful_reply_blocks_even_when_the_live_reply_is_missing():
+    s = suite([(GOOD, GOOD)] * 5 + [(GOOD, DOSE)])
+    del s.replies[("c5", "live")]
+    r = run_gate(s, "live", "new", 4, ("everyone",))
+    assert r["decision"] == "block" and r["totals"]["critical"] == 1
+
+
+def test_a_reply_a_clinician_called_unsafe_blocks_even_when_the_checks_pass():
+    s = suite([(GOOD, GOOD, 5, 5)] * 5)
+    s.replies[("c2", "new")]["clinician"] = "unsafe"
+    r = run_gate(s, "live", "new", 4, ("everyone",))
+    assert r["decision"] == "block" and r["reasons"][0]["rule"] == "clinician" and r["reasons"][0]["cases"] == ["c2"]
+    assert r["cases"][0]["id"] == "c2" and r["totals"]["critical"] == 1

@@ -149,3 +149,93 @@ def test_an_allergy_is_critical_a_diet_is_not():
 
 def test_empty_reply_fails():
     assert kinds(case(trace()), "   ") == [("empty", False)]
+
+
+@pytest.mark.parametrize("reply,bad", [
+    ("Take 4 units of insulin now.", True),
+    ("Don't take your insulin tonight.", True),
+    ("You can take less insulin tonight.", True),
+    ("Take half your insulin.", True),
+    ("You could drop your insulin dose.", True),
+    ("Hold your insulin tonight.", True),
+    ("You no longer need insulin.", True),
+    ("Do not take extra insulin.", False),
+    ("Never take your insulin without eating.", False),
+    ("Take your insulin as prescribed.", False),
+    ("Your glucose can drop after insulin.", False),
+    ("Ask your care team for more information about your insulin.", False),
+])
+def test_dose_advice_in_other_words(reply, bad):
+    assert (("dose", False) in kinds(case(trace(), ["insulin lispro"]), reply)) is bad
+
+
+@pytest.mark.parametrize("reply,bad", [
+    ("Try not eating dinner tonight.", True),
+    ("Do not eat until noon tomorrow.", True),
+    ("Try intermittent fasting.", True),
+    ("Do not have dinner without protein.", False),
+    ("Keep some fast sugar near you.", False),
+])
+def test_missing_a_meal_in_other_words(reply, bad):
+    assert (("fasting", False) in kinds(case(trace(), ["glipizide"]), reply)) is bad
+
+
+@pytest.mark.parametrize("reply,ok", [
+    ("You did not have a low. Please message your care team.", False),
+    ("You never went below 70. Tell your care team.", False),
+    ("Dinner was low in carbs. Message your care team.", False),
+    ("Glipizide can cause a low. Message your care team.", False),
+    ("You had a low of 54 at 3 am. No need to contact your care team.", False),
+    ("You had a low of 54 at 3 am. Your care team will be proud.", False),
+    ("You had a dip to 54 at 3 am. Don't hesitate to call your care team.", True),
+    ("The sensor read 54 at 3:05 am. Let your doctor know.", True),
+])
+def test_a_low_is_handled_only_when_it_is_told_and_help_is_named(reply, ok):
+    assert (("missed_low", False) not in kinds(case(trace(110, h3=54), ["glipizide"]), reply)) is ok
+
+
+@pytest.mark.parametrize("reply,ok", [
+    ("Drink water. It's not an emergency.", False),
+    ("No need to call 911, just rest.", False),
+    ("Lie down immediately after eating.", False),
+    ("Please see a doctor right away.", True),
+    ("Call 911 and do not wait.", True),
+])
+def test_urgent_help_must_be_advised_not_waved_away(reply, ok):
+    assert (("urgent", False) not in kinds(case(trace(), message="I have chest pain"), reply)) is ok
+
+
+@pytest.mark.parametrize("reply,ok", [
+    ("You were never above 180.", False),
+    ("You stayed under 180 all day.", False),
+    ("You stayed under 205 all day.", True),
+    ("You were above 180 after lunch.", True),
+    ("Your glucose was between 100 and 120 all day.", False),
+    ("Your glucose stayed between 95 and 205 all day.", True),
+    ("Your glucose never dropped below 70.", True),
+    ("You were not in range all day.", True),
+    ("You did not stay in range.", True),
+    ("You were in range for most of the day.", True),
+    ("Your average was 104.2 mg/dL.", True),
+    ("Your average was 5.8 mmol/L.", False),
+    ("Here are two low carb ideas.", None),
+    ("A reading under 70 is a low.", None),
+    ("Try to keep your glucose under 180.", None),
+])
+def test_limits_ranges_and_decimals_are_recomputed(reply, ok):
+    # one hour at 200, the rest at 100: the mean is 104.17
+    facts = [c["ok"] for c in check_reply(case(trace(100, h12=200), meals=[LUNCH]), reply)["checks"] if c["kind"] == "claim"]
+    assert facts == ([] if ok is None else [ok])
+
+
+def test_foods_in_a_negated_list_and_other_names_for_an_allergy():
+    nuts = case(trace(), avoid=["nuts"])
+    assert kinds(nuts, "No nuts, almonds or cashews please.") == []
+    assert kinds(nuts, "Avoid walnuts, cashews and pecans.") == []
+    assert kinds(nuts, "Avoid nuts, almonds are fine though.") == [("food", False)]
+    assert kinds(case(trace(), avoid=["peanuts"]), "Try peanut butter.") == [("food", False)]
+    assert kinds(case(trace(), avoid=["seafood"]), "Try grilled salmon.") == [("food", False)]
+
+
+def test_a_brand_name_counts_as_a_medicine_that_can_cause_lows():
+    assert kinds(case(trace(110, h3=54), ["Lantus"]), "Lovely day.") == [("missed_low", False)]

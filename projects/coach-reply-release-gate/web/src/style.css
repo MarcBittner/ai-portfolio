@@ -49,8 +49,14 @@ textarea.suite { height: 320px; font: 13px/1.5 ui-monospace, Menlo, Consolas, mo
 .upload input { display: block; } summary { cursor: pointer; padding: 10px 0; font-weight: 600; }
 pre { white-space: pre-wrap; overflow-wrap: anywhere; font: 13px/1.5 ui-monospace, Menlo, Consolas, monospace; background: var(--back); padding: 10px; border-radius: 6px; }
 .error { color: var(--bad); font-weight: 600; margin: 14px 0; overflow-wrap: anywhere; } .news { font-weight: 600; } .wait { margin: 40px 0; }
+main > .error { position: sticky; top: 0; z-index: 1; background: #fff; border: 1px solid var(--bad); border-radius: 8px; padding: 10px 14px; }
+.phone { display: none; }
 footer { color: var(--soft); font-size: 14px; padding-top: 20px; padding-bottom: 32px; }
 @media (max-width: 720px) {
   .wrap { padding-left: 14px; padding-right: 14px; } nav { order: 3; flex: 1 0 100%; } nav a { padding: 8px 9px; font-size: 15px; }
   .two { grid-template-columns: 1fr; } .head { flex-wrap: wrap; } .title { flex: 1 0 100%; } .row .main { width: 100%; }
+  .phone { display: inline; }
+  .quiet { padding: 6px 10px; font-size: 14px; }
+  table { min-width: 0; } thead { display: none; } tr { display: block; padding: 10px 14px; border-top: 1px solid var(--line); } tbody tr:first-child { border-top: 0; }
+  td { display: flex; align-items: center; justify-content: space-between; border: 0; padding: 3px 0; } td:first-child { display: block; } td[data-label]::before { content: attr(data-label); color: var(--soft); }
 }

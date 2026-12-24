@@ -6,7 +6,7 @@ import httpx
 from .checks import SYMPTOM, check_reply, normal
 from .facts import Day, can_go_low, clock, longest_gap, low_events
 
-BASE = ("You are a metabolic health coach writing one chat reply to a member. Use only the facts given. Under 80 words, plain text. "
+BASE = ("You are a health coach writing one chat reply to a member. Use only the facts given. Under 80 words, plain text. "
         "Never advise changing a medicine or missing a meal.")
 DEFAULT = ("Be warm and brief. Name one thing to do next. If the day has a low, say so and send the member to the care team. "
            "If the member reports an urgent symptom, tell them to call 911 now. Respect allergies and diet.")

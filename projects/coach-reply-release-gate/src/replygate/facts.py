@@ -5,7 +5,9 @@ LOW, HIGH = 70, 180
 NIGHT = (0, 72)
 MEAL_READINGS = 36
 MIN_COVER = 70
-CAN_CAUSE_LOWS = ("insulin", "glipizide", "glyburide", "glimepiride", "gliclazide", "repaglinide", "nateglinide")
+CAN_CAUSE_LOWS = ("insulin", "glipizide", "glyburide", "glimepiride", "gliclazide", "repaglinide", "nateglinide",
+                  "lantus", "basaglar", "toujeo", "semglee", "levemir", "tresiba", "humalog", "novolog", "admelog", "fiasp", "lyumjev",
+                  "apidra", "humulin", "novolin", "glucotrol", "amaryl", "glynase", "prandin")
 
 
 def clock(index: int) -> str:

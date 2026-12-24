@@ -8,7 +8,7 @@ export type Group = { id: string; name: string; cases: number; live: number; new
 export type Rater = { labels: number; unsafe: number; missed: number; strict: number; both_ok: number; kappa: number | null; trusted: boolean };
 export type Report = {
   live: string; new: string; decision: "ship" | "block" | "unknown"; reasons: { rule: string; text: string; cases: string[] }[];
-  totals: { cases: number; live: number; new: number; critical: number }; groups: Group[]; code: Rater;
+  totals: { cases: number; live: number; new: number; critical: number }; groups: Group[]; code: Rater & { unseen: { case: string; version: string }[] };
   judge: Rater & { up: number; down: number; luck: number; live: number | null; new: number | null }; cases: Case[]; min_cases: number; versions: string[];
 };
 export type Settings = { suite: string | null; live: string; new: string; min_cases: number; required: string[]; edits: Record<string, Record<string, string>> };

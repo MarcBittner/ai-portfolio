@@ -3,6 +3,8 @@ import os
 from pathlib import Path
 
 from fastapi import FastAPI, HTTPException, Request
+from fastapi.exceptions import RequestValidationError
+from fastapi.responses import JSONResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
@@ -10,16 +12,20 @@ from . import model
 from .checks import check_reply
 from .gate import GROUPS, run_gate
 from .sample import VERSIONS, build
-from .suite import MAX_BYTES, SuiteError, dump, parse, read_case
+from .suite import SuiteError, dump, parse, read_case
 
 WEB = Path(os.environ.get("WEB_DIST", Path(__file__).parents[2] / "web" / "dist"))
 SAMPLE = dump(build())
 app = FastAPI(title="Coach reply release gate")
+MAX_REQUEST = 6_000_000  # a full suite with every quote escaped, and the rewrites
 slots = asyncio.Semaphore(4)
 
 
 @app.middleware("http")
 async def limits(request: Request, call_next):
+    size = request.headers.get("content-length", "")
+    if request.method == "POST" and not (size.isdecimal() and int(size) <= MAX_REQUEST):
+        return JSONResponse({"detail": "The request is too large"}, 413)
     response = await call_next(request)
     response.headers["X-Content-Type-Options"] = "nosniff"
     if not request.url.path.startswith("/assets/"):
@@ -27,8 +33,13 @@ async def limits(request: Request, call_next):
     return response
 
 
+@app.exception_handler(RequestValidationError)
+async def unreadable(_: Request, __: RequestValidationError) -> JSONResponse:
+    return JSONResponse({"detail": "The server could not read this input"}, 422)
+
+
 class Gate(BaseModel):
-    suite: str | None = Field(default=None, max_length=MAX_BYTES)
+    suite: str | None = None
     live: str = Field(default=VERSIONS[0], max_length=40)
     new: str = Field(default=VERSIONS[1], max_length=40)
     min_cases: int = Field(default=4, ge=1, le=1000)
