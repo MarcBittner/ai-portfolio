@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Site network triage desk</title>
+<style>
+:root{--ink:#17212b;--mut:#5b6875;--line:#d9e0e7;--bg:#f4f6f8;--card:#fff;--ok:#146c43;--bad:#b02a37;--act:#1257a6}
+*{box-sizing:border-box}
+body{margin:0;font:15px/1.45 system-ui,sans-serif;color:var(--ink);background:var(--bg)}
+header,main{max-width:1280px;margin:0 auto;padding:14px 18px}
+h1{font-size:22px;margin:0 0 4px}h2{font-size:17px;margin:0 0 8px}h3{font-size:14px;margin:12px 0 4px}
+p{margin:4px 0}.mut{color:var(--mut)}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px;min-width:0}
+.sites{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.cols{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:12px;margin-top:12px}
+button,select{font:inherit;padding:6px 12px;border-radius:7px;border:1px solid var(--line);background:#fff;color:inherit;cursor:pointer;max-width:100%}
+button.go{background:var(--act);border-color:var(--act);color:#fff}
+button.on{border-color:var(--act);box-shadow:0 0 0 2px var(--act) inset}
+.tk{display:block;width:100%;text-align:left;margin-bottom:8px}
+.ok{color:var(--ok);font-weight:600}.bad{color:var(--bad);font-weight:600}
+ol.path{list-style:none;padding:0;margin:8px 0}
+ol.path li{border-left:4px solid var(--ok);padding:4px 10px;margin-bottom:4px;background:#f7faf8}
+ol.path li.f{border-color:var(--bad);background:#fdf3f4}
+pre{background:#10202f;color:#e6eef6;padding:10px;border-radius:8px;overflow-x:auto;font-size:13px;white-space:pre-wrap;overflow-wrap:anywhere}
+.tbl{overflow-x:auto;max-width:100%}table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+@media(max-width:860px){.cols{grid-template-columns:minmax(0,1fr)}.sites{grid-template-columns:repeat(2,1fr)}}
+</style>
+<header>
+  <h1>Site network triage desk</h1>
+  <p>A scanner, printer or laptop at a warehouse cannot reach what it needs. Open the ticket to see where the path stops (Wi-Fi, switch, DHCP, DNS, firewall or VPN), then approve the exact change and test again.</p>
+  <p class="mut">Meraki and UniFi sites behind FortiGate firewalls. All sites, people and tickets are invented; changes run against a model of the network.</p>
+  <div class="row"><button id="reset">Reset the network</button><span id="msg" class="bad"></span></div>
+</header>
+<main>
+  <div class="sites" id="sites"></div>
+  <div class="cols">
+    <section class="card"><h2>Tickets</h2><div id="tickets"></div></section>
+    <section class="card" id="detail"></section>
+  </div>
+  <section class="card" style="margin-top:12px">
+    <h2>Site standard</h2>
+    <div class="tbl"><table><thead><tr><th>Site</th><th>Rule</th><th>Evidence</th><th>Result</th></tr></thead><tbody id="audit"></tbody></table></div>
+    <div id="auditfix"></div>
+  </section>
+  <section class="card" style="margin-top:12px">
+    <h2>Test a path</h2>
+    <div class="row"><select id="tsite" aria-label="Site"></select><select id="tclient" aria-label="Device"></select><select id="tdest" aria-label="Destination"></select><button id="run" class="go">Run test</button></div>
+    <div id="tout"></div>
+  </section>
+  <section class="card" style="margin-top:12px"><h2>Change log</h2><div id="log"></div></section>
+</main>
+<script>
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+let applied = [], data, open = 'INC-2041', auditFix = null;
+async function post(url, body) {
+  const r = await fetch(url, {method:'POST', headers:{'content-type':'application/json'}, body:JSON.stringify(body)});
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(j.detail || 'The request failed (' + r.status + ')');
+  return j;
+}
+const path = r => '<ol class="path">' + r.checks.map(c => `<li class="${c.ok ? '' : 'f'}"><b>${esc(c.step)}</b> <span class="${c.ok ? 'ok' : 'bad'}">${c.ok ? 'pass' : 'fail'}</span><br>${esc(c.detail)}</li>`).join('') + '</ol>';
+const change = f => `<h3>Proposed change: ${esc(f.title)}</h3><pre>${esc(f.change)}</pre><p class="mut">Rollback</p><pre>${esc(f.rollback)}</pre><button class="go" data-fix="${esc(f.id)}">Approve and apply</button>`;
+function render() {
+  $('sites').innerHTML = data.sites.map(s => `<div class="card"><b>${esc(s.name)}</b><p class="mut">${esc(s.gear)}</p><p class="${s.open ? 'bad' : 'ok'}">${s.open} open ticket${s.open === 1 ? '' : 's'}</p><p class="${s.findings ? 'bad' : 'ok'}">${s.findings} standard finding${s.findings === 1 ? '' : 's'}</p></div>`).join('');
+  $('tickets').innerHTML = data.tickets.map(t => `<button class="tk ${t.id === open ? 'on' : ''}" data-ticket="${t.id}"><b>${t.id}</b> ${t.priority} · ${t.site} <span class="${t.result.ok ? 'ok' : 'bad'}">${t.result.ok ? 'resolved' : 'open'}</span><br>${esc(t.title)}</button>`).join('');
+  const t = data.tickets.find(x => x.id === open);
+  $('detail').innerHTML = `<h2>${t.id}: ${esc(t.title)}</h2><p>${esc(t.report)}</p><p class="mut">Reported by: ${esc(t.who)}. Testing ${esc(t.client.replace('ssid:', 'Wi-Fi ').replace('port:', 'wired ').replace('vpn:', 'VPN user '))} to ${esc(t.dest)}:${t.port}</p>${path(t.result)}${t.result.fix ? change(t.result.fix) : t.result.ok ? '<p class="ok">Path passes end to end.</p>' : ''}<h3>Reply and ticket note</h3><pre>${esc(t.note)}</pre>`;
+  $('audit').innerHTML = data.audit.map(a => `<tr><td>${a.site}</td><td>${a.code} ${esc(a.rule)}</td><td>${esc(a.evidence)}</td><td>${a.ok ? '<span class="ok">pass</span>' : `<button data-show="${a.fix.id}"><span class="bad">fail</span> · see change</button>`}</td></tr>`).join('');
+  const f = data.audit.find(a => a.fix && a.fix.id === auditFix);
+  $('auditfix').innerHTML = f ? change(f.fix) : '';
+  $('log').innerHTML = data.log.length ? '<ol>' + data.log.map(f => `<li>${esc(f.title)} <span class="mut">(${esc(f.id.split(':')[1])})</span></li>`).join('') + '</ol>' : '<p class="mut">No changes approved yet.</p>';
+}
+function options(el, list) { if (!el.options.length) el.innerHTML = list.map(([v, l]) => `<option value="${esc(v)}">${esc(l)}</option>`).join(''); }
+async function load() {
+  data = await post('/api/desk', {applied});
+  options($('tsite'), data.sites.map(s => [s.id, s.name]));
+  options($('tclient'), data.clients.map(c => [c, c.replace('ssid:', 'Wi-Fi ').replace('port:', 'Wired ')]));
+  options($('tdest'), data.dests.map(d => [d, d]));
+  render();
+}
+document.addEventListener('click', async e => {
+  const b = e.target.closest('button');
+  if (!b) return;
+  $('msg').textContent = '';
+  try {
+    if (b.dataset.ticket) { open = b.dataset.ticket; render(); }
+    else if (b.dataset.show) { auditFix = b.dataset.show; render(); $('auditfix').scrollIntoView({block:'nearest'}); }
+    else if (b.dataset.fix) { b.disabled = true; applied.push(b.dataset.fix); try { await load(); } catch (err) { applied.pop(); throw err; } $('tout').innerHTML = ''; }
+    else if (b.id === 'reset') { applied = []; auditFix = null; open = 'INC-2041'; $('tout').innerHTML = ''; await load(); }
+    else if (b.id === 'run') {
+      const r = await post('/api/test', {applied, site:$('tsite').value, client:$('tclient').value, dest:$('tdest').value});
+      $('tout').innerHTML = `<p class="${r.ok ? 'ok' : 'bad'}">${r.ok ? 'Reaches the destination.' : 'Blocked.'}</p>` + path(r);
+    }
+  } catch (err) { $('msg').textContent = err.message; }
+});
+load().catch(err => $('msg').textContent = err.message);
+</script>
+</html>
