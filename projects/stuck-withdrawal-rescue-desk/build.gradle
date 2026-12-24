@@ -1,0 +1,38 @@
+plugins {
+    id 'java'
+    id 'org.springframework.boot' version '3.5.9'
+    id 'io.spring.dependency-management' version '1.1.7'
+}
+
+repositories { mavenCentral() }
+
+dependencies {
+    implementation 'org.springframework.boot:spring-boot-starter-web'
+    implementation 'org.springframework.boot:spring-boot-starter-jdbc'
+    implementation('org.web3j:core:4.14.0') {
+        exclude group: 'software.amazon.awssdk'
+        exclude group: 'com.github.jnr'
+        exclude group: 'org.java-websocket'
+    }
+    implementation 'org.apache.kafka:kafka-clients'
+    implementation 'io.opentelemetry:opentelemetry-sdk'
+    implementation('io.opentelemetry:opentelemetry-exporter-otlp') {
+        exclude group: 'io.opentelemetry', module: 'opentelemetry-exporter-sender-okhttp'
+    }
+    implementation 'io.opentelemetry:opentelemetry-exporter-sender-jdk'
+    runtimeOnly 'org.postgresql:postgresql'
+    testImplementation 'org.springframework.boot:spring-boot-starter-test'
+    testImplementation 'org.springframework.kafka:spring-kafka-test'
+    testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+}
+
+java { toolchain { languageVersion = JavaLanguageVersion.of(21) } }
+
+dependencyLocking { lockAllConfigurations() }
+
+tasks.test {
+    useJUnitPlatform()
+    testLogging { exceptionFormat = 'full'; showCauses = true }
+}
+
+tasks.bootJar { archiveFileName = 'app.jar' }

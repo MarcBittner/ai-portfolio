@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Stuck withdrawal rescue desk</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><rect width='16' height='16' rx='3' fill='%23123b4a'/><path d='M3 8h6M9 4v8M12 4v8' stroke='%23ffb454' stroke-width='2'/></svg>">
+</head>
+<body>
+<header>
+  <div>
+    <h1>Stuck withdrawal rescue desk</h1>
+    <p>A customer's crypto withdrawal has not arrived. Sending it again can pay it twice. This desk shows what blocks the hot wallet, refuses the unsafe move and signs the safe one.</p>
+  </div>
+  <button id="reset" class="quiet">Reset sample data</button>
+</header>
+<main>
+  <section id="alarm" aria-live="polite"><p>Loading the desk.</p></section>
+  <section>
+    <h2>The hot wallet's queue</h2>
+    <p class="hint">The chain takes nonces strictly in order. One that is stuck holds up every one after it. Press a withdrawal to open it.</p>
+    <div id="queue"></div>
+  </section>
+  <div class="columns">
+    <section id="case"></section>
+    <div class="side">
+      <section id="books"></section>
+      <section id="chain"></section>
+    </div>
+  </div>
+  <section id="create">
+    <h2>New withdrawal</h2>
+    <form id="create-form">
+      <label>Payee address <input name="payee" autocomplete="off" spellcheck="false" maxlength="100" value="0x4A9f3C5e1B7d20861F3a5C9e2D4b6078a1C3e5f7"></label>
+      <label>Amount in DUSD <input name="amount" inputmode="decimal" autocomplete="off" maxlength="40" value="250.75"></label>
+      <label>What goes wrong
+        <select name="fault">
+          <option value="NONE">Nothing</option>
+          <option value="ANSWER_LOST">The node takes it, but its answer is lost</option>
+          <option value="WORKER_STOPS">The worker stops after signing, before sending</option>
+        </select>
+      </label>
+      <button>Request withdrawal</button>
+    </form>
+    <p id="create-note" class="note" role="status"></p>
+  </section>
+  <section id="check">
+    <h2>Check your own queue</h2>
+    <p class="hint">Paste one line per signature: withdrawal, nonce, pay or cancel, max fee, tip, where it is (pool, missing, mined, failed), blocks deep if mined. Fees in gwei. The same rules judge it. Nothing is stored.</p>
+    <form id="check-form">
+      <label class="wide">Signatures
+        <textarea name="text" rows="6" spellcheck="false" maxlength="20000"># A-17 was sent again on a new nonce before anyone looked
+A-17, 212, pay, 14, 1, missing
+A-18, 213, pay, 80, 2, pool
+A-19, 214, pay, 80, 2, pool
+A-17, 215, pay, 80, 2, pool</textarea>
+      </label>
+      <label>Next nonce the chain expects <input name="nextNonce" inputmode="numeric" value="212"></label>
+      <label>Base fee, gwei <input name="baseFeeGwei" inputmode="decimal" value="31"></label>
+      <label>Fee ceiling, gwei <input name="ceilingGwei" inputmode="decimal" value="100"></label>
+      <label>Blocks until final <input name="confirmations" inputmode="numeric" value="12"></label>
+      <button>Check this queue</button>
+    </form>
+    <div id="check-result" role="status"></div>
+  </section>
+  <section id="events"></section>
+</main>
+<footer>
+  <p>All customers, amounts and the DUSD token are invented. The chain is a private Ethereum node inside this app, shared by everyone who has the page open. <a href="/openapi.yaml">API description</a></p>
+</footer>
+<script type="module" src="/src/main.ts"></script>
+</body>
+</html>
