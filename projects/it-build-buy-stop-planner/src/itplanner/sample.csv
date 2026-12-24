@@ -1,0 +1,25 @@
+request,asked by,due month,needs,agreement month,option,work months,once,per month,hours back,health data,systems,support,security,data,upkeep systems,upkeep support,upkeep security,upkeep data
+Close leavers' accounts on the same day,Security duty,3,,,build,2,0,0,0,no,150,0,50,0,8,0,2,0
+Close leavers' accounts on the same day,Security duty,3,,,buy,1,8000,1400,0,no,60,10,30,0,4,0,2,0
+Collect evidence for the security audit,Audit duty,5,,,build,3,0,0,0,no,60,0,180,0,0,0,24,0
+Collect evidence for the security audit,Audit duty,5,,,buy,2,6000,1500,0,no,30,0,110,0,0,0,8,0
+Replace laptops that get no more updates,Security duty,7,,,buy,3,42000,0,0,no,45,75,10,0,0,0,0,0
+AI summary of medical records,Claim preparation,,Link the client system to billing,,buy,2,10000,5000,420,yes,30,0,24,70,0,0,2,12
+AI summary of medical records,Claim preparation,,Link the client system to billing,,build,4,6000,1500,380,no,60,0,40,520,4,0,4,55
+AI notes from client calls,Intake,,,1,buy,1,2000,3600,300,yes,30,8,12,30,0,2,1,6
+AI notes from client calls,Intake,,,1,build,3,3000,900,260,no,40,0,20,330,4,2,2,45
+Link the client system to billing,Finance,,,,build,2,0,0,140,no,40,0,8,170,0,0,0,14
+Link the client system to billing,Finance,,,,buy,1,3000,1300,110,no,25,0,8,45,0,0,0,5
+Shared reports for every department,Operations,,Link the client system to billing,,build,3,0,800,190,no,20,0,8,250,0,0,0,22
+Client portal,Client care,,,,build,5,0,300,130,no,430,0,60,90,45,6,5,8
+Client portal,Client care,,,,buy,2,15000,3500,120,no,120,10,30,20,8,6,2,2
+Assistant that sorts IT tickets,IT support,,,,buy,1,1000,900,45,no,20,24,6,0,2,-34,0,0
+One phone and meeting vendor,Operations,,,,today,,,4200,0,,,,,,16,14,0,0
+One phone and meeting vendor,Operations,,,,buy,2,9000,2500,20,no,110,50,10,0,8,6,0,0
+Old reporting database,Finance,,,,today,,,1900,35,,,,,,6,0,2,34
+Old reporting database,Finance,,,,stop,1,0,0,0,no,6,0,2,24,0,0,0,0
+Second ticket tool from the merger,IT support,,,,today,,,1100,10,,,,,,6,22,0,0
+Second ticket tool from the merger,IT support,,,,stop,1,0,0,0,no,10,28,0,0,0,0,0,0
+Home-made letter builder,Claim preparation,,,,today,,,0,150,,,,,,30,4,2,0
+Home-made letter builder,Claim preparation,,,,buy,1,4000,1200,170,no,50,10,8,0,4,2,0,0
+Home-made letter builder,Claim preparation,,,,stop,1,0,0,0,no,8,0,0,0,0,0,0,0
