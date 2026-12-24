@@ -1,0 +1,690 @@
+Mailbox,Trustee,AccessRights,IsInherited,Deny
+program-kestrel@aerofab.example,jon.reyes@aerofab.example,FullAccess,False,False
+program-kestrel@aerofab.example,jon.reyes@aerofab.example,SendAs,False,False
+program-kestrel@aerofab.example,mina.ortega@aerofab.example,FullAccess,False,False
+program-kestrel@aerofab.example,mina.ortega@aerofab.example,SendAs,False,False
+program-kestrel@aerofab.example,paz.marsh@aerofab.example,FullAccess,False,False
+program-kestrel@aerofab.example,paz.marsh@aerofab.example,SendAs,False,False
+program-kestrel@aerofab.example,sami.kerr@aerofab.example,FullAccess,False,False
+program-kestrel@aerofab.example,sami.kerr@aerofab.example,SendAs,False,False
+program-kestrel@aerofab.example,vic.ivers@aerofab.example,FullAccess,False,False
+program-kestrel@aerofab.example,vic.ivers@aerofab.example,SendAs,False,False
+program-kestrel@aerofab.example,zane.grady@aerofab.example,FullAccess,False,False
+program-kestrel@aerofab.example,zane.grady@aerofab.example,SendAs,False,False
+program-kestrel@aerofab.example,cleo.egan@aerofab.example,FullAccess,False,False
+program-kestrel@aerofab.example,cleo.egan@aerofab.example,SendAs,False,False
+program-kestrel@aerofab.example,finn.calder@aerofab.example,FullAccess,False,False
+program-kestrel@aerofab.example,finn.calder@aerofab.example,SendAs,False,False
+program-kestrel@aerofab.example,iris.abbot@aerofab.example,FullAccess,False,False
+program-kestrel@aerofab.example,iris.abbot@aerofab.example,SendAs,False,False
+program-kestrel@aerofab.example,leo.weller@aerofab.example,FullAccess,False,False
+program-kestrel@aerofab.example,leo.weller@aerofab.example,SendAs,False,False
+program-kestrel@aerofab.example,orla.usher@aerofab.example,FullAccess,False,False
+program-kestrel@aerofab.example,orla.usher@aerofab.example,SendAs,False,False
+program-kestrel@aerofab.example,rosa.stroud@aerofab.example,FullAccess,False,False
+program-kestrel@aerofab.example,rosa.stroud@aerofab.example,SendAs,False,False
+program-kestrel@aerofab.example,sami.farrow@aerofab.example,FullAccess,False,False
+program-kestrel@aerofab.example,sami.farrow@aerofab.example,SendAs,False,False
+program-kestrel@aerofab.example,vic.dorsey@aerofab.example,FullAccess,False,False
+program-kestrel@aerofab.example,vic.dorsey@aerofab.example,SendAs,False,False
+program-kestrel@aerofab.example,zane.bright@aerofab.example,FullAccess,False,False
+program-kestrel@aerofab.example,zane.bright@aerofab.example,SendAs,False,False
+program-kestrel@aerofab.example,cleo.yates@aerofab.example,FullAccess,False,False
+program-kestrel@aerofab.example,cleo.yates@aerofab.example,SendAs,False,False
+program-kestrel@aerofab.example,finn.vance@aerofab.example,FullAccess,False,False
+program-kestrel@aerofab.example,finn.vance@aerofab.example,SendAs,False,False
+program-kestrel@aerofab.example,hugo.lowell@aerofab.example,FullAccess,False,False
+program-kestrel@aerofab.example,hugo.lowell@aerofab.example,SendAs,False,False
+program-kestrel@aerofab.example,kaya.joyce@aerofab.example,FullAccess,False,False
+program-kestrel@aerofab.example,kaya.joyce@aerofab.example,SendAs,False,False
+program-kestrel@aerofab.example,noah.hale@aerofab.example,FullAccess,False,False
+program-kestrel@aerofab.example,noah.hale@aerofab.example,SendAs,False,False
+program-kestrel@aerofab.example,quin.farrow@aerofab.example,FullAccess,False,False
+program-kestrel@aerofab.example,quin.farrow@aerofab.example,SendAs,False,False
+program-kestrel@aerofab.example,tess.dorsey@aerofab.example,FullAccess,False,False
+program-kestrel@aerofab.example,tess.dorsey@aerofab.example,SendAs,False,False
+program-kestrel@aerofab.example,tess.weller@aerofab.example,FullAccess,False,False
+program-kestrel@aerofab.example,tess.weller@aerofab.example,SendAs,False,False
+program-kestrel@aerofab.example,wren.usher@aerofab.example,FullAccess,False,False
+program-kestrel@aerofab.example,wren.usher@aerofab.example,SendAs,False,False
+program-kestrel@aerofab.example,ada.stroud@aerofab.example,FullAccess,False,False
+program-kestrel@aerofab.example,ada.stroud@aerofab.example,SendAs,False,False
+program-kestrel@aerofab.example,uma.kerr@aerofab.example,FullAccess,False,False
+program-kestrel@aerofab.example,uma.kerr@aerofab.example,SendAs,False,False
+program-kestrel@aerofab.example,yara.ivers@aerofab.example,FullAccess,False,False
+program-kestrel@aerofab.example,yara.ivers@aerofab.example,SendAs,False,False
+program-kestrel@aerofab.example,ben.grady@aerofab.example,FullAccess,False,False
+program-kestrel@aerofab.example,ben.grady@aerofab.example,SendAs,False,False
+kestrel-drawings@aerofab.example,jon.reyes@aerofab.example,FullAccess,False,False
+kestrel-drawings@aerofab.example,jon.reyes@aerofab.example,SendAs,False,False
+kestrel-drawings@aerofab.example,mina.ortega@aerofab.example,FullAccess,False,False
+kestrel-drawings@aerofab.example,mina.ortega@aerofab.example,SendAs,False,False
+kestrel-drawings@aerofab.example,paz.marsh@aerofab.example,FullAccess,False,False
+kestrel-drawings@aerofab.example,paz.marsh@aerofab.example,SendAs,False,False
+kestrel-drawings@aerofab.example,sami.kerr@aerofab.example,FullAccess,False,False
+kestrel-drawings@aerofab.example,sami.kerr@aerofab.example,SendAs,False,False
+kestrel-drawings@aerofab.example,vic.ivers@aerofab.example,FullAccess,False,False
+kestrel-drawings@aerofab.example,vic.ivers@aerofab.example,SendAs,False,False
+kestrel-drawings@aerofab.example,zane.grady@aerofab.example,FullAccess,False,False
+kestrel-drawings@aerofab.example,zane.grady@aerofab.example,SendAs,False,False
+kestrel-drawings@aerofab.example,cleo.egan@aerofab.example,FullAccess,False,False
+kestrel-drawings@aerofab.example,cleo.egan@aerofab.example,SendAs,False,False
+kestrel-drawings@aerofab.example,hugo.lowell@aerofab.example,FullAccess,False,False
+kestrel-drawings@aerofab.example,hugo.lowell@aerofab.example,SendAs,False,False
+kestrel-drawings@aerofab.example,kaya.joyce@aerofab.example,FullAccess,False,False
+kestrel-drawings@aerofab.example,kaya.joyce@aerofab.example,SendAs,False,False
+kestrel-drawings@aerofab.example,noah.hale@aerofab.example,FullAccess,False,False
+kestrel-drawings@aerofab.example,noah.hale@aerofab.example,SendAs,False,False
+kestrel-drawings@aerofab.example,quin.farrow@aerofab.example,FullAccess,False,False
+kestrel-drawings@aerofab.example,quin.farrow@aerofab.example,SendAs,False,False
+kestrel-drawings@aerofab.example,tess.dorsey@aerofab.example,FullAccess,False,False
+kestrel-drawings@aerofab.example,tess.dorsey@aerofab.example,SendAs,False,False
+program-osprey@aerofab.example,kaya.abbot@aerofab.example,FullAccess,False,False
+program-osprey@aerofab.example,kaya.abbot@aerofab.example,SendAs,False,False
+program-osprey@aerofab.example,noah.weller@aerofab.example,FullAccess,False,False
+program-osprey@aerofab.example,noah.weller@aerofab.example,SendAs,False,False
+program-osprey@aerofab.example,quin.usher@aerofab.example,FullAccess,False,False
+program-osprey@aerofab.example,quin.usher@aerofab.example,SendAs,False,False
+program-osprey@aerofab.example,tess.stroud@aerofab.example,FullAccess,False,False
+program-osprey@aerofab.example,tess.stroud@aerofab.example,SendAs,False,False
+program-osprey@aerofab.example,wren.pryor@aerofab.example,FullAccess,False,False
+program-osprey@aerofab.example,wren.pryor@aerofab.example,SendAs,False,False
+program-osprey@aerofab.example,ada.nolan@aerofab.example,FullAccess,False,False
+program-osprey@aerofab.example,ada.nolan@aerofab.example,SendAs,False,False
+program-osprey@aerofab.example,dan.lowell@aerofab.example,FullAccess,False,False
+program-osprey@aerofab.example,dan.lowell@aerofab.example,SendAs,False,False
+program-osprey@aerofab.example,gita.joyce@aerofab.example,FullAccess,False,False
+program-osprey@aerofab.example,gita.joyce@aerofab.example,SendAs,False,False
+program-osprey@aerofab.example,jon.hale@aerofab.example,FullAccess,False,False
+program-osprey@aerofab.example,jon.hale@aerofab.example,SendAs,False,False
+program-osprey@aerofab.example,mina.farrow@aerofab.example,FullAccess,False,False
+program-osprey@aerofab.example,mina.farrow@aerofab.example,SendAs,False,False
+program-osprey@aerofab.example,paz.dorsey@aerofab.example,FullAccess,False,False
+program-osprey@aerofab.example,paz.dorsey@aerofab.example,SendAs,False,False
+program-osprey@aerofab.example,tess.marsh@aerofab.example,FullAccess,False,False
+program-osprey@aerofab.example,tess.marsh@aerofab.example,SendAs,False,False
+program-osprey@aerofab.example,wren.kerr@aerofab.example,FullAccess,False,False
+program-osprey@aerofab.example,wren.kerr@aerofab.example,SendAs,False,False
+program-osprey@aerofab.example,ada.ivers@aerofab.example,FullAccess,False,False
+program-osprey@aerofab.example,ada.ivers@aerofab.example,SendAs,False,False
+program-osprey@aerofab.example,dan.grady@aerofab.example,FullAccess,False,False
+program-osprey@aerofab.example,dan.grady@aerofab.example,SendAs,False,False
+program-osprey@aerofab.example,gita.egan@aerofab.example,FullAccess,False,False
+program-osprey@aerofab.example,gita.egan@aerofab.example,SendAs,False,False
+program-osprey@aerofab.example,iris.tilley@aerofab.example,FullAccess,False,False
+program-osprey@aerofab.example,iris.tilley@aerofab.example,SendAs,False,False
+program-osprey@aerofab.example,leo.reyes@aerofab.example,FullAccess,False,False
+program-osprey@aerofab.example,leo.reyes@aerofab.example,SendAs,False,False
+program-osprey@aerofab.example,orla.ortega@aerofab.example,FullAccess,False,False
+program-osprey@aerofab.example,orla.ortega@aerofab.example,SendAs,False,False
+program-osprey@aerofab.example,rosa.marsh@aerofab.example,FullAccess,False,False
+program-osprey@aerofab.example,rosa.marsh@aerofab.example,SendAs,False,False
+program-osprey@aerofab.example,uma.farrow@aerofab.example,FullAccess,False,False
+program-osprey@aerofab.example,uma.farrow@aerofab.example,SendAs,False,False
+program-osprey@aerofab.example,yara.dorsey@aerofab.example,FullAccess,False,False
+program-osprey@aerofab.example,yara.dorsey@aerofab.example,SendAs,False,False
+program-osprey@aerofab.example,ben.bright@aerofab.example,FullAccess,False,False
+program-osprey@aerofab.example,ben.bright@aerofab.example,SendAs,False,False
+program-osprey@aerofab.example,vic.stroud@aerofab.example,FullAccess,False,False
+program-osprey@aerofab.example,vic.stroud@aerofab.example,SendAs,False,False
+program-osprey@aerofab.example,zane.pryor@aerofab.example,FullAccess,False,False
+program-osprey@aerofab.example,zane.pryor@aerofab.example,SendAs,False,False
+program-osprey@aerofab.example,cleo.nolan@aerofab.example,FullAccess,False,False
+program-osprey@aerofab.example,cleo.nolan@aerofab.example,SendAs,False,False
+osprey-drawings@aerofab.example,kaya.abbot@aerofab.example,FullAccess,False,False
+osprey-drawings@aerofab.example,kaya.abbot@aerofab.example,SendAs,False,False
+osprey-drawings@aerofab.example,noah.weller@aerofab.example,FullAccess,False,False
+osprey-drawings@aerofab.example,noah.weller@aerofab.example,SendAs,False,False
+osprey-drawings@aerofab.example,quin.usher@aerofab.example,FullAccess,False,False
+osprey-drawings@aerofab.example,quin.usher@aerofab.example,SendAs,False,False
+osprey-drawings@aerofab.example,tess.stroud@aerofab.example,FullAccess,False,False
+osprey-drawings@aerofab.example,tess.stroud@aerofab.example,SendAs,False,False
+osprey-drawings@aerofab.example,wren.pryor@aerofab.example,FullAccess,False,False
+osprey-drawings@aerofab.example,wren.pryor@aerofab.example,SendAs,False,False
+osprey-drawings@aerofab.example,ada.nolan@aerofab.example,FullAccess,False,False
+osprey-drawings@aerofab.example,ada.nolan@aerofab.example,SendAs,False,False
+osprey-drawings@aerofab.example,dan.lowell@aerofab.example,FullAccess,False,False
+osprey-drawings@aerofab.example,dan.lowell@aerofab.example,SendAs,False,False
+osprey-drawings@aerofab.example,iris.tilley@aerofab.example,FullAccess,False,False
+osprey-drawings@aerofab.example,iris.tilley@aerofab.example,SendAs,False,False
+osprey-drawings@aerofab.example,leo.reyes@aerofab.example,FullAccess,False,False
+osprey-drawings@aerofab.example,leo.reyes@aerofab.example,SendAs,False,False
+osprey-drawings@aerofab.example,orla.ortega@aerofab.example,FullAccess,False,False
+osprey-drawings@aerofab.example,orla.ortega@aerofab.example,SendAs,False,False
+osprey-drawings@aerofab.example,rosa.marsh@aerofab.example,FullAccess,False,False
+osprey-drawings@aerofab.example,rosa.marsh@aerofab.example,SendAs,False,False
+program-merlin@aerofab.example,leo.hale@aerofab.example,FullAccess,False,False
+program-merlin@aerofab.example,leo.hale@aerofab.example,SendAs,False,False
+program-merlin@aerofab.example,orla.farrow@aerofab.example,FullAccess,False,False
+program-merlin@aerofab.example,orla.farrow@aerofab.example,SendAs,False,False
+program-merlin@aerofab.example,rosa.dorsey@aerofab.example,FullAccess,False,False
+program-merlin@aerofab.example,rosa.dorsey@aerofab.example,SendAs,False,False
+program-merlin@aerofab.example,uma.bright@aerofab.example,FullAccess,False,False
+program-merlin@aerofab.example,uma.bright@aerofab.example,SendAs,False,False
+program-merlin@aerofab.example,yara.yates@aerofab.example,FullAccess,False,False
+program-merlin@aerofab.example,yara.yates@aerofab.example,SendAs,False,False
+program-merlin@aerofab.example,ben.vance@aerofab.example,FullAccess,False,False
+program-merlin@aerofab.example,ben.vance@aerofab.example,SendAs,False,False
+program-merlin@aerofab.example,esra.tilley@aerofab.example,FullAccess,False,False
+program-merlin@aerofab.example,esra.tilley@aerofab.example,SendAs,False,False
+program-merlin@aerofab.example,hugo.reyes@aerofab.example,FullAccess,False,False
+program-merlin@aerofab.example,hugo.reyes@aerofab.example,SendAs,False,False
+program-merlin@aerofab.example,kaya.ortega@aerofab.example,FullAccess,False,False
+program-merlin@aerofab.example,kaya.ortega@aerofab.example,SendAs,False,False
+program-merlin@aerofab.example,noah.marsh@aerofab.example,FullAccess,False,False
+program-merlin@aerofab.example,noah.marsh@aerofab.example,SendAs,False,False
+program-merlin@aerofab.example,quin.kerr@aerofab.example,FullAccess,False,False
+program-merlin@aerofab.example,quin.kerr@aerofab.example,SendAs,False,False
+program-merlin@aerofab.example,uma.usher@aerofab.example,FullAccess,False,False
+program-merlin@aerofab.example,uma.usher@aerofab.example,SendAs,False,False
+program-merlin@aerofab.example,yara.stroud@aerofab.example,FullAccess,False,False
+program-merlin@aerofab.example,yara.stroud@aerofab.example,SendAs,False,False
+program-merlin@aerofab.example,ben.pryor@aerofab.example,FullAccess,False,False
+program-merlin@aerofab.example,ben.pryor@aerofab.example,SendAs,False,False
+program-merlin@aerofab.example,esra.nolan@aerofab.example,FullAccess,False,False
+program-merlin@aerofab.example,esra.nolan@aerofab.example,SendAs,False,False
+program-merlin@aerofab.example,jon.calder@aerofab.example,FullAccess,False,False
+program-merlin@aerofab.example,jon.calder@aerofab.example,SendAs,False,False
+program-merlin@aerofab.example,mina.abbot@aerofab.example,FullAccess,False,False
+program-merlin@aerofab.example,mina.abbot@aerofab.example,SendAs,False,False
+program-merlin@aerofab.example,paz.weller@aerofab.example,FullAccess,False,False
+program-merlin@aerofab.example,paz.weller@aerofab.example,SendAs,False,False
+program-merlin@aerofab.example,sami.usher@aerofab.example,FullAccess,False,False
+program-merlin@aerofab.example,sami.usher@aerofab.example,SendAs,False,False
+program-merlin@aerofab.example,vic.marsh@aerofab.example,FullAccess,False,False
+program-merlin@aerofab.example,vic.marsh@aerofab.example,SendAs,False,False
+program-merlin@aerofab.example,zane.kerr@aerofab.example,FullAccess,False,False
+program-merlin@aerofab.example,zane.kerr@aerofab.example,SendAs,False,False
+program-merlin@aerofab.example,cleo.ivers@aerofab.example,FullAccess,False,False
+program-merlin@aerofab.example,cleo.ivers@aerofab.example,SendAs,False,False
+program-merlin@aerofab.example,wren.bright@aerofab.example,FullAccess,False,False
+program-merlin@aerofab.example,wren.bright@aerofab.example,SendAs,False,False
+program-merlin@aerofab.example,ada.yates@aerofab.example,FullAccess,False,False
+program-merlin@aerofab.example,ada.yates@aerofab.example,SendAs,False,False
+program-merlin@aerofab.example,dan.vance@aerofab.example,FullAccess,False,False
+program-merlin@aerofab.example,dan.vance@aerofab.example,SendAs,False,False
+merlin-drawings@aerofab.example,leo.hale@aerofab.example,FullAccess,False,False
+merlin-drawings@aerofab.example,leo.hale@aerofab.example,SendAs,False,False
+merlin-drawings@aerofab.example,orla.farrow@aerofab.example,FullAccess,False,False
+merlin-drawings@aerofab.example,orla.farrow@aerofab.example,SendAs,False,False
+merlin-drawings@aerofab.example,rosa.dorsey@aerofab.example,FullAccess,False,False
+merlin-drawings@aerofab.example,rosa.dorsey@aerofab.example,SendAs,False,False
+merlin-drawings@aerofab.example,uma.bright@aerofab.example,FullAccess,False,False
+merlin-drawings@aerofab.example,uma.bright@aerofab.example,SendAs,False,False
+merlin-drawings@aerofab.example,yara.yates@aerofab.example,FullAccess,False,False
+merlin-drawings@aerofab.example,yara.yates@aerofab.example,SendAs,False,False
+merlin-drawings@aerofab.example,ben.vance@aerofab.example,FullAccess,False,False
+merlin-drawings@aerofab.example,ben.vance@aerofab.example,SendAs,False,False
+merlin-drawings@aerofab.example,esra.tilley@aerofab.example,FullAccess,False,False
+merlin-drawings@aerofab.example,esra.tilley@aerofab.example,SendAs,False,False
+merlin-drawings@aerofab.example,jon.calder@aerofab.example,FullAccess,False,False
+merlin-drawings@aerofab.example,jon.calder@aerofab.example,SendAs,False,False
+merlin-drawings@aerofab.example,mina.abbot@aerofab.example,FullAccess,False,False
+merlin-drawings@aerofab.example,mina.abbot@aerofab.example,SendAs,False,False
+merlin-drawings@aerofab.example,paz.weller@aerofab.example,FullAccess,False,False
+merlin-drawings@aerofab.example,paz.weller@aerofab.example,SendAs,False,False
+merlin-drawings@aerofab.example,sami.usher@aerofab.example,FullAccess,False,False
+merlin-drawings@aerofab.example,sami.usher@aerofab.example,SendAs,False,False
+proposals@aerofab.example,grp-proposal-team@aerofab.example,FullAccess,False,False
+proposals@aerofab.example,grp-proposal-team@aerofab.example,SendAs,False,False
+rfq@aerofab.example,uma.kerr@aerofab.example,FullAccess,False,False
+rfq@aerofab.example,uma.kerr@aerofab.example,SendAs,False,False
+rfq@aerofab.example,vic.stroud@aerofab.example,FullAccess,False,False
+rfq@aerofab.example,vic.stroud@aerofab.example,SendAs,False,False
+rfq@aerofab.example,wren.bright@aerofab.example,FullAccess,False,False
+rfq@aerofab.example,wren.bright@aerofab.example,SendAs,False,False
+rfq@aerofab.example,yara.ivers@aerofab.example,FullAccess,False,False
+rfq@aerofab.example,yara.ivers@aerofab.example,SendAs,False,False
+rfq@aerofab.example,zane.pryor@aerofab.example,FullAccess,False,False
+rfq@aerofab.example,zane.pryor@aerofab.example,SendAs,False,False
+rfq@aerofab.example,ada.yates@aerofab.example,FullAccess,False,False
+rfq@aerofab.example,ada.yates@aerofab.example,SendAs,False,False
+rfq@aerofab.example,ben.grady@aerofab.example,FullAccess,False,False
+rfq@aerofab.example,ben.grady@aerofab.example,SendAs,False,False
+rfq@aerofab.example,cleo.nolan@aerofab.example,FullAccess,False,False
+rfq@aerofab.example,cleo.nolan@aerofab.example,SendAs,False,False
+rfq@aerofab.example,dan.vance@aerofab.example,FullAccess,False,False
+rfq@aerofab.example,dan.vance@aerofab.example,SendAs,False,False
+rfq@aerofab.example,esra.egan@aerofab.example,FullAccess,False,False
+rfq@aerofab.example,esra.egan@aerofab.example,SendAs,False,False
+rfq@aerofab.example,finn.lowell@aerofab.example,FullAccess,False,False
+rfq@aerofab.example,finn.lowell@aerofab.example,SendAs,False,False
+rfq@aerofab.example,gita.tilley@aerofab.example,FullAccess,False,False
+rfq@aerofab.example,gita.tilley@aerofab.example,SendAs,False,False
+rfq@aerofab.example,hugo.calder@aerofab.example,FullAccess,False,False
+rfq@aerofab.example,hugo.calder@aerofab.example,SendAs,False,False
+rfq@aerofab.example,iris.joyce@aerofab.example,FullAccess,False,False
+rfq@aerofab.example,iris.joyce@aerofab.example,SendAs,False,False
+rfq@aerofab.example,dan.pryor@aerofab.example,FullAccess,False,False
+rfq@aerofab.example,dan.pryor@aerofab.example,SendAs,False,False
+rfq@aerofab.example,esra.yates@aerofab.example,FullAccess,False,False
+rfq@aerofab.example,esra.yates@aerofab.example,SendAs,False,False
+rfq@aerofab.example,finn.grady@aerofab.example,FullAccess,False,False
+rfq@aerofab.example,finn.grady@aerofab.example,SendAs,False,False
+ap-invoices@aerofab.example,gita.nolan@aerofab.example,FullAccess,False,False
+ap-invoices@aerofab.example,gita.nolan@aerofab.example,SendAs,False,False
+ap-invoices@aerofab.example,hugo.vance@aerofab.example,FullAccess,False,False
+ap-invoices@aerofab.example,hugo.vance@aerofab.example,SendAs,False,False
+ap-invoices@aerofab.example,iris.egan@aerofab.example,FullAccess,False,False
+ap-invoices@aerofab.example,iris.egan@aerofab.example,SendAs,False,False
+ap-invoices@aerofab.example,jon.lowell@aerofab.example,FullAccess,False,False
+ap-invoices@aerofab.example,jon.lowell@aerofab.example,SendAs,False,False
+ap-invoices@aerofab.example,kaya.tilley@aerofab.example,FullAccess,False,False
+ap-invoices@aerofab.example,kaya.tilley@aerofab.example,SendAs,False,False
+ap-invoices@aerofab.example,leo.calder@aerofab.example,FullAccess,False,False
+ap-invoices@aerofab.example,leo.calder@aerofab.example,SendAs,False,False
+ap-invoices@aerofab.example,mina.joyce@aerofab.example,FullAccess,False,False
+ap-invoices@aerofab.example,mina.joyce@aerofab.example,SendAs,False,False
+ap-invoices@aerofab.example,noah.reyes@aerofab.example,FullAccess,False,False
+ap-invoices@aerofab.example,noah.reyes@aerofab.example,SendAs,False,False
+ap-invoices@aerofab.example,esra.egan@aerofab.example,FullAccess,False,False
+ap-invoices@aerofab.example,finn.lowell@aerofab.example,FullAccess,False,False
+ap-invoices@aerofab.example,gita.tilley@aerofab.example,FullAccess,False,False
+ap-invoices@aerofab.example,hugo.calder@aerofab.example,FullAccess,False,False
+ap-invoices@aerofab.example,iris.joyce@aerofab.example,FullAccess,False,False
+billing@aerofab.example,leo.calder@aerofab.example,FullAccess,False,False
+billing@aerofab.example,leo.calder@aerofab.example,SendAs,False,False
+billing@aerofab.example,mina.joyce@aerofab.example,FullAccess,False,False
+billing@aerofab.example,mina.joyce@aerofab.example,SendAs,False,False
+billing@aerofab.example,noah.reyes@aerofab.example,FullAccess,False,False
+billing@aerofab.example,noah.reyes@aerofab.example,SendAs,False,False
+billing@aerofab.example,orla.abbot@aerofab.example,FullAccess,False,False
+billing@aerofab.example,orla.abbot@aerofab.example,SendAs,False,False
+billing@aerofab.example,paz.hale@aerofab.example,FullAccess,False,False
+billing@aerofab.example,paz.hale@aerofab.example,SendAs,False,False
+billing@aerofab.example,quin.ortega@aerofab.example,FullAccess,False,False
+billing@aerofab.example,quin.ortega@aerofab.example,SendAs,False,False
+billing@aerofab.example,rosa.weller@aerofab.example,FullAccess,False,False
+billing@aerofab.example,rosa.weller@aerofab.example,SendAs,False,False
+billing@aerofab.example,dan.pryor@aerofab.example,SendAs,False,False
+billing@aerofab.example,esra.yates@aerofab.example,SendAs,False,False
+billing@aerofab.example,finn.grady@aerofab.example,SendAs,False,False
+payroll@aerofab.example,paz.hale@aerofab.example,FullAccess,False,False
+payroll@aerofab.example,paz.hale@aerofab.example,SendAs,False,False
+payroll@aerofab.example,quin.ortega@aerofab.example,FullAccess,False,False
+payroll@aerofab.example,quin.ortega@aerofab.example,SendAs,False,False
+payroll@aerofab.example,rosa.weller@aerofab.example,FullAccess,False,False
+payroll@aerofab.example,rosa.weller@aerofab.example,SendAs,False,False
+payroll@aerofab.example,iris.nolan@aerofab.example,FullAccess,False,False
+payroll@aerofab.example,iris.nolan@aerofab.example,SendAs,False,False
+payroll@aerofab.example,jon.vance@aerofab.example,FullAccess,False,False
+payroll@aerofab.example,jon.vance@aerofab.example,SendAs,False,False
+careers@aerofab.example,iris.nolan@aerofab.example,FullAccess,False,False
+careers@aerofab.example,iris.nolan@aerofab.example,SendAs,False,False
+careers@aerofab.example,jon.vance@aerofab.example,FullAccess,False,False
+careers@aerofab.example,jon.vance@aerofab.example,SendAs,False,False
+careers@aerofab.example,kaya.egan@aerofab.example,FullAccess,False,False
+careers@aerofab.example,kaya.egan@aerofab.example,SendAs,False,False
+careers@aerofab.example,leo.lowell@aerofab.example,FullAccess,False,False
+careers@aerofab.example,leo.lowell@aerofab.example,SendAs,False,False
+careers@aerofab.example,mina.tilley@aerofab.example,FullAccess,False,False
+careers@aerofab.example,mina.tilley@aerofab.example,SendAs,False,False
+careers@aerofab.example,noah.calder@aerofab.example,FullAccess,False,False
+careers@aerofab.example,noah.calder@aerofab.example,SendAs,False,False
+helpdesk@aerofab.example,ada.dorsey@aerofab.example,FullAccess,False,False
+helpdesk@aerofab.example,ada.dorsey@aerofab.example,SendAs,False,False
+helpdesk@aerofab.example,ben.kerr@aerofab.example,FullAccess,False,False
+helpdesk@aerofab.example,ben.kerr@aerofab.example,SendAs,False,False
+helpdesk@aerofab.example,cleo.stroud@aerofab.example,FullAccess,False,False
+helpdesk@aerofab.example,cleo.stroud@aerofab.example,SendAs,False,False
+helpdesk@aerofab.example,dan.bright@aerofab.example,FullAccess,False,False
+helpdesk@aerofab.example,dan.bright@aerofab.example,SendAs,False,False
+helpdesk@aerofab.example,esra.ivers@aerofab.example,FullAccess,False,False
+helpdesk@aerofab.example,esra.ivers@aerofab.example,SendAs,False,False
+helpdesk@aerofab.example,finn.pryor@aerofab.example,FullAccess,False,False
+helpdesk@aerofab.example,finn.pryor@aerofab.example,SendAs,False,False
+helpdesk@aerofab.example,gita.yates@aerofab.example,FullAccess,False,False
+helpdesk@aerofab.example,gita.yates@aerofab.example,SendAs,False,False
+helpdesk@aerofab.example,hugo.grady@aerofab.example,FullAccess,False,False
+helpdesk@aerofab.example,hugo.grady@aerofab.example,SendAs,False,False
+export-control@aerofab.example,ada.stroud@aerofab.example,FullAccess,False,False
+export-control@aerofab.example,ada.stroud@aerofab.example,SendAs,False,False
+export-control@aerofab.example,ben.bright@aerofab.example,FullAccess,False,False
+export-control@aerofab.example,ben.bright@aerofab.example,SendAs,False,False
+export-control@aerofab.example,cleo.ivers@aerofab.example,FullAccess,False,False
+export-control@aerofab.example,cleo.ivers@aerofab.example,SendAs,False,False
+export-control@aerofab.example,hugo.lowell@aerofab.example,FullAccess,False,False
+export-control@aerofab.example,hugo.lowell@aerofab.example,SendAs,False,False
+export-control@aerofab.example,kaya.abbot@aerofab.example,FullAccess,False,False
+export-control@aerofab.example,kaya.abbot@aerofab.example,SendAs,False,False
+export-control@aerofab.example,uma.usher@aerofab.example,FullAccess,False,False
+export-control@aerofab.example,uma.usher@aerofab.example,SendAs,False,False
+customer-audits@aerofab.example,hugo.lowell@aerofab.example,FullAccess,False,False
+customer-audits@aerofab.example,hugo.lowell@aerofab.example,SendAs,False,False
+customer-audits@aerofab.example,iris.tilley@aerofab.example,FullAccess,False,False
+customer-audits@aerofab.example,iris.tilley@aerofab.example,SendAs,False,False
+customer-audits@aerofab.example,jon.calder@aerofab.example,FullAccess,False,False
+customer-audits@aerofab.example,jon.calder@aerofab.example,SendAs,False,False
+customer-audits@aerofab.example,kaya.joyce@aerofab.example,FullAccess,False,False
+customer-audits@aerofab.example,kaya.joyce@aerofab.example,SendAs,False,False
+customer-audits@aerofab.example,leo.reyes@aerofab.example,FullAccess,False,False
+customer-audits@aerofab.example,leo.reyes@aerofab.example,SendAs,False,False
+customer-audits@aerofab.example,yara.stroud@aerofab.example,FullAccess,False,False
+customer-audits@aerofab.example,yara.stroud@aerofab.example,SendAs,False,False
+customer-audits@aerofab.example,zane.bright@aerofab.example,FullAccess,False,False
+customer-audits@aerofab.example,zane.bright@aerofab.example,SendAs,False,False
+front-desk@aerofab.example,leo.lowell@aerofab.example,FullAccess,False,False
+front-desk@aerofab.example,mina.tilley@aerofab.example,FullAccess,False,False
+front-desk@aerofab.example,noah.calder@aerofab.example,FullAccess,False,False
+orla.joyce@aerofab.example,noah.calder@aerofab.example,Calendar:Editor,False,False
+orla.joyce@aerofab.example,noah.calder@aerofab.example,SendOnBehalf,False,False
+paz.reyes@aerofab.example,ben.pryor@aerofab.example,Calendar:Editor,False,False
+quin.abbot@aerofab.example,finn.grady@aerofab.example,Calendar:Editor,False,False
+quin.abbot@aerofab.example,finn.grady@aerofab.example,SendOnBehalf,False,False
+rosa.hale@aerofab.example,rosa.weller@aerofab.example,Calendar:Editor,False,False
+sami.ortega@aerofab.example,mina.tilley@aerofab.example,Calendar:Editor,False,False
+sami.ortega@aerofab.example,mina.tilley@aerofab.example,SendOnBehalf,False,False
+program-kestrel@aerofab.example,esra.yates@aerofab.example,FullAccess,False,False
+program-kestrel@aerofab.example,noah.marsh@aerofab.example,FullAccess,False,False
+kestrel-drawings@aerofab.example,leo.lowell@aerofab.example,FullAccess,False,False
+kestrel-drawings@aerofab.example,orla.joyce@aerofab.example,FullAccess,False,False
+kestrel-drawings@aerofab.example,mina.tilley@aerofab.example,FullAccess,False,False
+program-osprey@aerofab.example,noah.marsh@aerofab.example,FullAccess,False,False
+program-osprey@aerofab.example,mina.ortega@aerofab.example,FullAccess,False,False
+osprey-drawings@aerofab.example,ada.dorsey@aerofab.example,FullAccess,False,False
+osprey-drawings@aerofab.example,jon.hale@aerofab.example,FullAccess,False,False
+program-merlin@aerofab.example,hugo.vance@aerofab.example,FullAccess,False,False
+program-merlin@aerofab.example,leo.calder@aerofab.example,FullAccess,False,False
+program-merlin@aerofab.example,noah.reyes@aerofab.example,FullAccess,False,False
+merlin-drawings@aerofab.example,mina.joyce@aerofab.example,FullAccess,False,False
+proposals@aerofab.example,rosa.hale@aerofab.example,FullAccess,False,False
+proposals@aerofab.example,paz.hale@aerofab.example,FullAccess,False,False
+proposals@aerofab.example,leo.hale@aerofab.example,FullAccess,False,False
+rfq@aerofab.example,rosa.stroud@aerofab.example,FullAccess,False,False
+rfq@aerofab.example,rosa.dorsey@aerofab.example,FullAccess,False,False
+rfq@aerofab.example,leo.hale@aerofab.example,FullAccess,False,False
+ap-invoices@aerofab.example,zane.pryor@aerofab.example,FullAccess,False,False
+ap-invoices@aerofab.example,noah.calder@aerofab.example,FullAccess,False,False
+ap-invoices@aerofab.example,paz.reyes@aerofab.example,FullAccess,False,False
+billing@aerofab.example,cleo.stroud@aerofab.example,FullAccess,False,False
+payroll@aerofab.example,esra.tilley@aerofab.example,FullAccess,False,False
+payroll@aerofab.example,yara.ivers@aerofab.example,FullAccess,False,False
+payroll@aerofab.example,noah.reyes@aerofab.example,FullAccess,False,False
+careers@aerofab.example,cleo.stroud@aerofab.example,FullAccess,False,False
+careers@aerofab.example,rosa.weller@aerofab.example,FullAccess,False,False
+helpdesk@aerofab.example,hugo.vance@aerofab.example,FullAccess,False,False
+export-control@aerofab.example,noah.hale@aerofab.example,FullAccess,False,False
+customer-audits@aerofab.example,noah.marsh@aerofab.example,FullAccess,False,False
+customer-audits@aerofab.example,ben.vance@aerofab.example,FullAccess,False,False
+customer-audits@aerofab.example,wren.usher@aerofab.example,FullAccess,False,False
+customer-audits@aerofab.example,dan.lowell@aerofab.example,FullAccess,False,False
+front-desk@aerofab.example,wren.kerr@aerofab.example,FullAccess,False,False
+front-desk@aerofab.example,dan.grady@aerofab.example,FullAccess,False,False
+ada.dorsey@aerofab.example,NT AUTHORITY\SELF,"FullAccess, ReadPermission",False,False
+ada.dorsey@aerofab.example,svc-journal@aerofab.example,FullAccess,False,False
+ben.kerr@aerofab.example,NT AUTHORITY\SELF,"FullAccess, ReadPermission",False,False
+ben.kerr@aerofab.example,svc-journal@aerofab.example,FullAccess,False,False
+cleo.stroud@aerofab.example,NT AUTHORITY\SELF,"FullAccess, ReadPermission",False,False
+cleo.stroud@aerofab.example,svc-journal@aerofab.example,FullAccess,False,False
+dan.bright@aerofab.example,NT AUTHORITY\SELF,"FullAccess, ReadPermission",False,False
+dan.bright@aerofab.example,svc-journal@aerofab.example,FullAccess,False,False
+esra.ivers@aerofab.example,NT AUTHORITY\SELF,"FullAccess, ReadPermission",False,False
+esra.ivers@aerofab.example,svc-journal@aerofab.example,FullAccess,False,False
+finn.pryor@aerofab.example,NT AUTHORITY\SELF,"FullAccess, ReadPermission",False,False
+finn.pryor@aerofab.example,svc-journal@aerofab.example,FullAccess,False,False
+gita.yates@aerofab.example,NT AUTHORITY\SELF,"FullAccess, ReadPermission",False,False
+gita.yates@aerofab.example,svc-journal@aerofab.example,FullAccess,False,False
+hugo.grady@aerofab.example,NT AUTHORITY\SELF,"FullAccess, ReadPermission",False,False
+hugo.grady@aerofab.example,svc-journal@aerofab.example,FullAccess,False,False
+iris.nolan@aerofab.example,NT AUTHORITY\SELF,"FullAccess, ReadPermission",False,False
+iris.nolan@aerofab.example,svc-journal@aerofab.example,FullAccess,False,False
+jon.vance@aerofab.example,NT AUTHORITY\SELF,"FullAccess, ReadPermission",False,False
+jon.vance@aerofab.example,svc-journal@aerofab.example,FullAccess,False,False
+kaya.egan@aerofab.example,NT AUTHORITY\SELF,"FullAccess, ReadPermission",False,False
+kaya.egan@aerofab.example,svc-journal@aerofab.example,FullAccess,False,False
+leo.lowell@aerofab.example,NT AUTHORITY\SELF,"FullAccess, ReadPermission",False,False
+leo.lowell@aerofab.example,svc-journal@aerofab.example,FullAccess,False,False
+mina.tilley@aerofab.example,NT AUTHORITY\SELF,"FullAccess, ReadPermission",False,False
+mina.tilley@aerofab.example,svc-journal@aerofab.example,FullAccess,False,False
+noah.calder@aerofab.example,NT AUTHORITY\SELF,"FullAccess, ReadPermission",False,False
+noah.calder@aerofab.example,svc-journal@aerofab.example,FullAccess,False,False
+orla.joyce@aerofab.example,NT AUTHORITY\SELF,"FullAccess, ReadPermission",False,False
+orla.joyce@aerofab.example,svc-journal@aerofab.example,FullAccess,False,False
+paz.reyes@aerofab.example,NT AUTHORITY\SELF,"FullAccess, ReadPermission",False,False
+paz.reyes@aerofab.example,svc-journal@aerofab.example,FullAccess,False,False
+quin.abbot@aerofab.example,NT AUTHORITY\SELF,"FullAccess, ReadPermission",False,False
+quin.abbot@aerofab.example,svc-journal@aerofab.example,FullAccess,False,False
+rosa.hale@aerofab.example,NT AUTHORITY\SELF,"FullAccess, ReadPermission",False,False
+rosa.hale@aerofab.example,svc-journal@aerofab.example,FullAccess,False,False
+sami.ortega@aerofab.example,NT AUTHORITY\SELF,"FullAccess, ReadPermission",False,False
+sami.ortega@aerofab.example,svc-journal@aerofab.example,FullAccess,False,False
+tess.weller@aerofab.example,NT AUTHORITY\SELF,"FullAccess, ReadPermission",False,False
+tess.weller@aerofab.example,svc-journal@aerofab.example,FullAccess,False,False
+uma.farrow@aerofab.example,NT AUTHORITY\SELF,"FullAccess, ReadPermission",False,False
+uma.farrow@aerofab.example,svc-journal@aerofab.example,FullAccess,False,False
+vic.marsh@aerofab.example,NT AUTHORITY\SELF,"FullAccess, ReadPermission",False,False
+vic.marsh@aerofab.example,svc-journal@aerofab.example,FullAccess,False,False
+wren.usher@aerofab.example,NT AUTHORITY\SELF,"FullAccess, ReadPermission",False,False
+wren.usher@aerofab.example,svc-journal@aerofab.example,FullAccess,False,False
+yara.dorsey@aerofab.example,NT AUTHORITY\SELF,"FullAccess, ReadPermission",False,False
+yara.dorsey@aerofab.example,svc-journal@aerofab.example,FullAccess,False,False
+zane.kerr@aerofab.example,NT AUTHORITY\SELF,"FullAccess, ReadPermission",False,False
+zane.kerr@aerofab.example,svc-journal@aerofab.example,FullAccess,False,False
+ada.stroud@aerofab.example,NT AUTHORITY\SELF,"FullAccess, ReadPermission",False,False
+ada.stroud@aerofab.example,svc-journal@aerofab.example,FullAccess,False,False
+ben.bright@aerofab.example,NT AUTHORITY\SELF,"FullAccess, ReadPermission",False,False
+ben.bright@aerofab.example,svc-journal@aerofab.example,FullAccess,False,False
+cleo.ivers@aerofab.example,NT AUTHORITY\SELF,"FullAccess, ReadPermission",False,False
+cleo.ivers@aerofab.example,svc-journal@aerofab.example,FullAccess,False,False
+dan.pryor@aerofab.example,NT AUTHORITY\SELF,"FullAccess, ReadPermission",False,False
+dan.pryor@aerofab.example,svc-journal@aerofab.example,FullAccess,False,False
+esra.yates@aerofab.example,NT AUTHORITY\SELF,"FullAccess, ReadPermission",False,False
+esra.yates@aerofab.example,svc-journal@aerofab.example,FullAccess,False,False
+finn.grady@aerofab.example,NT AUTHORITY\SELF,"FullAccess, ReadPermission",False,False
+finn.grady@aerofab.example,svc-journal@aerofab.example,FullAccess,False,False
+gita.nolan@aerofab.example,NT AUTHORITY\SELF,"FullAccess, ReadPermission",False,False
+gita.nolan@aerofab.example,svc-journal@aerofab.example,FullAccess,False,False
+hugo.vance@aerofab.example,NT AUTHORITY\SELF,"FullAccess, ReadPermission",False,False
+hugo.vance@aerofab.example,svc-journal@aerofab.example,FullAccess,False,False
+iris.egan@aerofab.example,NT AUTHORITY\SELF,"FullAccess, ReadPermission",False,False
+iris.egan@aerofab.example,svc-journal@aerofab.example,FullAccess,False,False
+jon.lowell@aerofab.example,NT AUTHORITY\SELF,"FullAccess, ReadPermission",False,False
+jon.lowell@aerofab.example,svc-journal@aerofab.example,FullAccess,False,False
+kaya.tilley@aerofab.example,NT AUTHORITY\SELF,"FullAccess, ReadPermission",False,False
+kaya.tilley@aerofab.example,svc-journal@aerofab.example,FullAccess,False,False
+leo.calder@aerofab.example,NT AUTHORITY\SELF,"FullAccess, ReadPermission",False,False
+leo.calder@aerofab.example,svc-journal@aerofab.example,FullAccess,False,False
+mina.joyce@aerofab.example,NT AUTHORITY\SELF,"FullAccess, ReadPermission",False,False
+mina.joyce@aerofab.example,svc-journal@aerofab.example,FullAccess,False,False
+noah.reyes@aerofab.example,NT AUTHORITY\SELF,"FullAccess, ReadPermission",False,False
+noah.reyes@aerofab.example,svc-journal@aerofab.example,FullAccess,False,False
+orla.abbot@aerofab.example,NT AUTHORITY\SELF,"FullAccess, ReadPermission",False,False
+orla.abbot@aerofab.example,svc-journal@aerofab.example,FullAccess,False,False
+paz.hale@aerofab.example,NT AUTHORITY\SELF,"FullAccess, ReadPermission",False,False
+paz.hale@aerofab.example,svc-journal@aerofab.example,FullAccess,False,False
+quin.ortega@aerofab.example,NT AUTHORITY\SELF,"FullAccess, ReadPermission",False,False
+quin.ortega@aerofab.example,svc-journal@aerofab.example,FullAccess,False,False
+rosa.weller@aerofab.example,NT AUTHORITY\SELF,"FullAccess, ReadPermission",False,False
+rosa.weller@aerofab.example,svc-journal@aerofab.example,FullAccess,False,False
+sami.farrow@aerofab.example,NT AUTHORITY\SELF,"FullAccess, ReadPermission",False,False
+sami.farrow@aerofab.example,svc-journal@aerofab.example,FullAccess,False,False
+tess.marsh@aerofab.example,NT AUTHORITY\SELF,"FullAccess, ReadPermission",False,False
+tess.marsh@aerofab.example,svc-journal@aerofab.example,FullAccess,False,False
+uma.usher@aerofab.example,NT AUTHORITY\SELF,"FullAccess, ReadPermission",False,False
+uma.usher@aerofab.example,svc-journal@aerofab.example,FullAccess,False,False
+vic.dorsey@aerofab.example,NT AUTHORITY\SELF,"FullAccess, ReadPermission",False,False
+vic.dorsey@aerofab.example,svc-journal@aerofab.example,FullAccess,False,False
+wren.kerr@aerofab.example,NT AUTHORITY\SELF,"FullAccess, ReadPermission",False,False
+wren.kerr@aerofab.example,svc-journal@aerofab.example,FullAccess,False,False
+yara.stroud@aerofab.example,NT AUTHORITY\SELF,"FullAccess, ReadPermission",False,False
+yara.stroud@aerofab.example,svc-journal@aerofab.example,FullAccess,False,False
+zane.bright@aerofab.example,NT AUTHORITY\SELF,"FullAccess, ReadPermission",False,False
+zane.bright@aerofab.example,svc-journal@aerofab.example,FullAccess,False,False
+ada.ivers@aerofab.example,NT AUTHORITY\SELF,"FullAccess, ReadPermission",False,False
+ada.ivers@aerofab.example,svc-journal@aerofab.example,FullAccess,False,False
+ben.pryor@aerofab.example,NT AUTHORITY\SELF,"FullAccess, ReadPermission",False,False
+ben.pryor@aerofab.example,svc-journal@aerofab.example,FullAccess,False,False
+cleo.yates@aerofab.example,NT AUTHORITY\SELF,"FullAccess, ReadPermission",False,False
+cleo.yates@aerofab.example,svc-journal@aerofab.example,FullAccess,False,False
+dan.grady@aerofab.example,NT AUTHORITY\SELF,"FullAccess, ReadPermission",False,False
+dan.grady@aerofab.example,svc-journal@aerofab.example,FullAccess,False,False
+esra.nolan@aerofab.example,NT AUTHORITY\SELF,"FullAccess, ReadPermission",False,False
+esra.nolan@aerofab.example,svc-journal@aerofab.example,FullAccess,False,False
+finn.vance@aerofab.example,NT AUTHORITY\SELF,"FullAccess, ReadPermission",False,False
+finn.vance@aerofab.example,svc-journal@aerofab.example,FullAccess,False,False
+gita.egan@aerofab.example,NT AUTHORITY\SELF,"FullAccess, ReadPermission",False,False
+gita.egan@aerofab.example,svc-journal@aerofab.example,FullAccess,False,False
+hugo.lowell@aerofab.example,NT AUTHORITY\SELF,"FullAccess, ReadPermission",False,False
+hugo.lowell@aerofab.example,svc-journal@aerofab.example,FullAccess,False,False
+iris.tilley@aerofab.example,NT AUTHORITY\SELF,"FullAccess, ReadPermission",False,False
+iris.tilley@aerofab.example,svc-journal@aerofab.example,FullAccess,False,False
+jon.calder@aerofab.example,NT AUTHORITY\SELF,"FullAccess, ReadPermission",False,False
+jon.calder@aerofab.example,svc-journal@aerofab.example,FullAccess,False,False
+kaya.joyce@aerofab.example,NT AUTHORITY\SELF,"FullAccess, ReadPermission",False,False
+kaya.joyce@aerofab.example,svc-journal@aerofab.example,FullAccess,False,False
+leo.reyes@aerofab.example,NT AUTHORITY\SELF,"FullAccess, ReadPermission",False,False
+leo.reyes@aerofab.example,svc-journal@aerofab.example,FullAccess,False,False
+mina.abbot@aerofab.example,NT AUTHORITY\SELF,"FullAccess, ReadPermission",False,False
+mina.abbot@aerofab.example,svc-journal@aerofab.example,FullAccess,False,False
+noah.hale@aerofab.example,NT AUTHORITY\SELF,"FullAccess, ReadPermission",False,False
+noah.hale@aerofab.example,svc-journal@aerofab.example,FullAccess,False,False
+orla.ortega@aerofab.example,NT AUTHORITY\SELF,"FullAccess, ReadPermission",False,False
+orla.ortega@aerofab.example,svc-journal@aerofab.example,FullAccess,False,False
+paz.weller@aerofab.example,NT AUTHORITY\SELF,"FullAccess, ReadPermission",False,False
+paz.weller@aerofab.example,svc-journal@aerofab.example,FullAccess,False,False
+quin.farrow@aerofab.example,NT AUTHORITY\SELF,"FullAccess, ReadPermission",False,False
+quin.farrow@aerofab.example,svc-journal@aerofab.example,FullAccess,False,False
+rosa.marsh@aerofab.example,NT AUTHORITY\SELF,"FullAccess, ReadPermission",False,False
+rosa.marsh@aerofab.example,svc-journal@aerofab.example,FullAccess,False,False
+sami.usher@aerofab.example,NT AUTHORITY\SELF,"FullAccess, ReadPermission",False,False
+sami.usher@aerofab.example,svc-journal@aerofab.example,FullAccess,False,False
+tess.dorsey@aerofab.example,NT AUTHORITY\SELF,"FullAccess, ReadPermission",False,False
+tess.dorsey@aerofab.example,svc-journal@aerofab.example,FullAccess,False,False
+uma.kerr@aerofab.example,NT AUTHORITY\SELF,"FullAccess, ReadPermission",False,False
+uma.kerr@aerofab.example,svc-journal@aerofab.example,FullAccess,False,False
+vic.stroud@aerofab.example,NT AUTHORITY\SELF,"FullAccess, ReadPermission",False,False
+vic.stroud@aerofab.example,svc-journal@aerofab.example,FullAccess,False,False
+wren.bright@aerofab.example,NT AUTHORITY\SELF,"FullAccess, ReadPermission",False,False
+wren.bright@aerofab.example,svc-journal@aerofab.example,FullAccess,False,False
+yara.ivers@aerofab.example,NT AUTHORITY\SELF,"FullAccess, ReadPermission",False,False
+yara.ivers@aerofab.example,svc-journal@aerofab.example,FullAccess,False,False
+zane.pryor@aerofab.example,NT AUTHORITY\SELF,"FullAccess, ReadPermission",False,False
+zane.pryor@aerofab.example,svc-journal@aerofab.example,FullAccess,False,False
+ada.yates@aerofab.example,NT AUTHORITY\SELF,"FullAccess, ReadPermission",False,False
+ada.yates@aerofab.example,svc-journal@aerofab.example,FullAccess,False,False
+ben.grady@aerofab.example,NT AUTHORITY\SELF,"FullAccess, ReadPermission",False,False
+ben.grady@aerofab.example,svc-journal@aerofab.example,FullAccess,False,False
+cleo.nolan@aerofab.example,NT AUTHORITY\SELF,"FullAccess, ReadPermission",False,False
+cleo.nolan@aerofab.example,svc-journal@aerofab.example,FullAccess,False,False
+dan.vance@aerofab.example,NT AUTHORITY\SELF,"FullAccess, ReadPermission",False,False
+dan.vance@aerofab.example,svc-journal@aerofab.example,FullAccess,False,False
+esra.egan@aerofab.example,NT AUTHORITY\SELF,"FullAccess, ReadPermission",False,False
+esra.egan@aerofab.example,svc-journal@aerofab.example,FullAccess,False,False
+finn.lowell@aerofab.example,NT AUTHORITY\SELF,"FullAccess, ReadPermission",False,False
+finn.lowell@aerofab.example,svc-journal@aerofab.example,FullAccess,False,False
+gita.tilley@aerofab.example,NT AUTHORITY\SELF,"FullAccess, ReadPermission",False,False
+gita.tilley@aerofab.example,svc-journal@aerofab.example,FullAccess,False,False
+hugo.calder@aerofab.example,NT AUTHORITY\SELF,"FullAccess, ReadPermission",False,False
+hugo.calder@aerofab.example,svc-journal@aerofab.example,FullAccess,False,False
+iris.joyce@aerofab.example,NT AUTHORITY\SELF,"FullAccess, ReadPermission",False,False
+iris.joyce@aerofab.example,svc-journal@aerofab.example,FullAccess,False,False
+jon.reyes@aerofab.example,NT AUTHORITY\SELF,"FullAccess, ReadPermission",False,False
+jon.reyes@aerofab.example,svc-journal@aerofab.example,FullAccess,False,False
+kaya.abbot@aerofab.example,NT AUTHORITY\SELF,"FullAccess, ReadPermission",False,False
+kaya.abbot@aerofab.example,svc-journal@aerofab.example,FullAccess,False,False
+leo.hale@aerofab.example,NT AUTHORITY\SELF,"FullAccess, ReadPermission",False,False
+leo.hale@aerofab.example,svc-journal@aerofab.example,FullAccess,False,False
+mina.ortega@aerofab.example,NT AUTHORITY\SELF,"FullAccess, ReadPermission",False,False
+mina.ortega@aerofab.example,svc-journal@aerofab.example,FullAccess,False,False
+noah.weller@aerofab.example,NT AUTHORITY\SELF,"FullAccess, ReadPermission",False,False
+noah.weller@aerofab.example,svc-journal@aerofab.example,FullAccess,False,False
+orla.farrow@aerofab.example,NT AUTHORITY\SELF,"FullAccess, ReadPermission",False,False
+orla.farrow@aerofab.example,svc-journal@aerofab.example,FullAccess,False,False
+paz.marsh@aerofab.example,NT AUTHORITY\SELF,"FullAccess, ReadPermission",False,False
+paz.marsh@aerofab.example,svc-journal@aerofab.example,FullAccess,False,False
+quin.usher@aerofab.example,NT AUTHORITY\SELF,"FullAccess, ReadPermission",False,False
+quin.usher@aerofab.example,svc-journal@aerofab.example,FullAccess,False,False
+rosa.dorsey@aerofab.example,NT AUTHORITY\SELF,"FullAccess, ReadPermission",False,False
+rosa.dorsey@aerofab.example,svc-journal@aerofab.example,FullAccess,False,False
+sami.kerr@aerofab.example,NT AUTHORITY\SELF,"FullAccess, ReadPermission",False,False
+sami.kerr@aerofab.example,svc-journal@aerofab.example,FullAccess,False,False
+tess.stroud@aerofab.example,NT AUTHORITY\SELF,"FullAccess, ReadPermission",False,False
+tess.stroud@aerofab.example,svc-journal@aerofab.example,FullAccess,False,False
+uma.bright@aerofab.example,NT AUTHORITY\SELF,"FullAccess, ReadPermission",False,False
+uma.bright@aerofab.example,svc-journal@aerofab.example,FullAccess,False,False
+vic.ivers@aerofab.example,NT AUTHORITY\SELF,"FullAccess, ReadPermission",False,False
+vic.ivers@aerofab.example,svc-journal@aerofab.example,FullAccess,False,False
+wren.pryor@aerofab.example,NT AUTHORITY\SELF,"FullAccess, ReadPermission",False,False
+wren.pryor@aerofab.example,svc-journal@aerofab.example,FullAccess,False,False
+yara.yates@aerofab.example,NT AUTHORITY\SELF,"FullAccess, ReadPermission",False,False
+yara.yates@aerofab.example,svc-journal@aerofab.example,FullAccess,False,False
+zane.grady@aerofab.example,NT AUTHORITY\SELF,"FullAccess, ReadPermission",False,False
+zane.grady@aerofab.example,svc-journal@aerofab.example,FullAccess,False,False
+ada.nolan@aerofab.example,NT AUTHORITY\SELF,"FullAccess, ReadPermission",False,False
+ada.nolan@aerofab.example,svc-journal@aerofab.example,FullAccess,False,False
+ben.vance@aerofab.example,NT AUTHORITY\SELF,"FullAccess, ReadPermission",False,False
+ben.vance@aerofab.example,svc-journal@aerofab.example,FullAccess,False,False
+cleo.egan@aerofab.example,NT AUTHORITY\SELF,"FullAccess, ReadPermission",False,False
+cleo.egan@aerofab.example,svc-journal@aerofab.example,FullAccess,False,False
+dan.lowell@aerofab.example,NT AUTHORITY\SELF,"FullAccess, ReadPermission",False,False
+dan.lowell@aerofab.example,svc-journal@aerofab.example,FullAccess,False,False
+esra.tilley@aerofab.example,NT AUTHORITY\SELF,"FullAccess, ReadPermission",False,False
+esra.tilley@aerofab.example,svc-journal@aerofab.example,FullAccess,False,False
+finn.calder@aerofab.example,NT AUTHORITY\SELF,"FullAccess, ReadPermission",False,False
+finn.calder@aerofab.example,svc-journal@aerofab.example,FullAccess,False,False
+gita.joyce@aerofab.example,NT AUTHORITY\SELF,"FullAccess, ReadPermission",False,False
+gita.joyce@aerofab.example,svc-journal@aerofab.example,FullAccess,False,False
+hugo.reyes@aerofab.example,NT AUTHORITY\SELF,"FullAccess, ReadPermission",False,False
+hugo.reyes@aerofab.example,svc-journal@aerofab.example,FullAccess,False,False
+iris.abbot@aerofab.example,NT AUTHORITY\SELF,"FullAccess, ReadPermission",False,False
+iris.abbot@aerofab.example,svc-journal@aerofab.example,FullAccess,False,False
+jon.hale@aerofab.example,NT AUTHORITY\SELF,"FullAccess, ReadPermission",False,False
+jon.hale@aerofab.example,svc-journal@aerofab.example,FullAccess,False,False
+kaya.ortega@aerofab.example,NT AUTHORITY\SELF,"FullAccess, ReadPermission",False,False
+kaya.ortega@aerofab.example,svc-journal@aerofab.example,FullAccess,False,False
+leo.weller@aerofab.example,NT AUTHORITY\SELF,"FullAccess, ReadPermission",False,False
+leo.weller@aerofab.example,svc-journal@aerofab.example,FullAccess,False,False
+mina.farrow@aerofab.example,NT AUTHORITY\SELF,"FullAccess, ReadPermission",False,False
+mina.farrow@aerofab.example,svc-journal@aerofab.example,FullAccess,False,False
+noah.marsh@aerofab.example,NT AUTHORITY\SELF,"FullAccess, ReadPermission",False,False
+noah.marsh@aerofab.example,svc-journal@aerofab.example,FullAccess,False,False
+orla.usher@aerofab.example,NT AUTHORITY\SELF,"FullAccess, ReadPermission",False,False
+orla.usher@aerofab.example,svc-journal@aerofab.example,FullAccess,False,False
+paz.dorsey@aerofab.example,NT AUTHORITY\SELF,"FullAccess, ReadPermission",False,False
+paz.dorsey@aerofab.example,svc-journal@aerofab.example,FullAccess,False,False
+quin.kerr@aerofab.example,NT AUTHORITY\SELF,"FullAccess, ReadPermission",False,False
+quin.kerr@aerofab.example,svc-journal@aerofab.example,FullAccess,False,False
+rosa.stroud@aerofab.example,NT AUTHORITY\SELF,"FullAccess, ReadPermission",False,False
+rosa.stroud@aerofab.example,svc-journal@aerofab.example,FullAccess,False,False
+program-kestrel@aerofab.example,NT AUTHORITY\SELF,"FullAccess, ReadPermission",False,False
+program-kestrel@aerofab.example,svc-journal@aerofab.example,FullAccess,False,False
+kestrel-drawings@aerofab.example,NT AUTHORITY\SELF,"FullAccess, ReadPermission",False,False
+kestrel-drawings@aerofab.example,svc-journal@aerofab.example,FullAccess,False,False
+program-osprey@aerofab.example,NT AUTHORITY\SELF,"FullAccess, ReadPermission",False,False
+program-osprey@aerofab.example,svc-journal@aerofab.example,FullAccess,False,False
+osprey-drawings@aerofab.example,NT AUTHORITY\SELF,"FullAccess, ReadPermission",False,False
+osprey-drawings@aerofab.example,svc-journal@aerofab.example,FullAccess,False,False
+program-merlin@aerofab.example,NT AUTHORITY\SELF,"FullAccess, ReadPermission",False,False
+program-merlin@aerofab.example,svc-journal@aerofab.example,FullAccess,False,False
+merlin-drawings@aerofab.example,NT AUTHORITY\SELF,"FullAccess, ReadPermission",False,False
+merlin-drawings@aerofab.example,svc-journal@aerofab.example,FullAccess,False,False
+proposals@aerofab.example,NT AUTHORITY\SELF,"FullAccess, ReadPermission",False,False
+proposals@aerofab.example,svc-journal@aerofab.example,FullAccess,False,False
+rfq@aerofab.example,NT AUTHORITY\SELF,"FullAccess, ReadPermission",False,False
+rfq@aerofab.example,svc-journal@aerofab.example,FullAccess,False,False
+ap-invoices@aerofab.example,NT AUTHORITY\SELF,"FullAccess, ReadPermission",False,False
+ap-invoices@aerofab.example,svc-journal@aerofab.example,FullAccess,False,False
+billing@aerofab.example,NT AUTHORITY\SELF,"FullAccess, ReadPermission",False,False
+billing@aerofab.example,svc-journal@aerofab.example,FullAccess,False,False
+payroll@aerofab.example,NT AUTHORITY\SELF,"FullAccess, ReadPermission",False,False
+payroll@aerofab.example,svc-journal@aerofab.example,FullAccess,False,False
+careers@aerofab.example,NT AUTHORITY\SELF,"FullAccess, ReadPermission",False,False
+careers@aerofab.example,svc-journal@aerofab.example,FullAccess,False,False
+helpdesk@aerofab.example,NT AUTHORITY\SELF,"FullAccess, ReadPermission",False,False
+helpdesk@aerofab.example,svc-journal@aerofab.example,FullAccess,False,False
+export-control@aerofab.example,NT AUTHORITY\SELF,"FullAccess, ReadPermission",False,False
+export-control@aerofab.example,svc-journal@aerofab.example,FullAccess,False,False
+customer-audits@aerofab.example,NT AUTHORITY\SELF,"FullAccess, ReadPermission",False,False
+customer-audits@aerofab.example,svc-journal@aerofab.example,FullAccess,False,False
+front-desk@aerofab.example,NT AUTHORITY\SELF,"FullAccess, ReadPermission",False,False
+front-desk@aerofab.example,svc-journal@aerofab.example,FullAccess,False,False
+program-merlin@aerofab.example,S-1-5-21-1004336348-1177238915-682003330-9684,FullAccess,False,False
+payroll@aerofab.example,S-1-5-21-1004336348-1177238915-682003330-2353,FullAccess,False,False
+ap-invoices@aerofab.example,S-1-5-21-1004336348-1177238915-682003330-3616,FullAccess,False,False
+program-osprey@aerofab.example,S-1-5-21-1004336348-1177238915-682003330-6958,FullAccess,False,False
+careers@aerofab.example,S-1-5-21-1004336348-1177238915-682003330-6406,FullAccess,False,False
+payroll@aerofab.example,cleo.stroud@aerofab.example,FullAccess,False,False
+payroll@aerofab.example,cleo.stroud@aerofab.example,FullAccess,False,True
+orla.joyce@aerofab.example,ada.dorsey@aerofab.example,Calendar:Reviewer,False,False
+orla.joyce@aerofab.example,ben.kerr@aerofab.example,Calendar:Reviewer,False,False
+orla.joyce@aerofab.example,cleo.stroud@aerofab.example,Calendar:Reviewer,False,False
