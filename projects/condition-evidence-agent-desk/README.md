@@ -34,13 +34,13 @@ All patients and records are invented. Nothing here is medical advice.
 | Today's visits | The patients of the chosen practice, with their problem lists |
 | Find missing conditions | Runs the review and shows suggestions with their evidence |
 | Tool calls | Each step of the run, its arguments, and whether it was refused |
-| What the planner could see | The chart lines that were read, after names and numbers were removed |
+| What the planner could see | The chart lines that were read, minus the details listed under Privacy |
 | Release check | Compares the fixed rules with the labelled answers, including your decisions |
 | Audit log | The latest runs, decisions and refusals |
 
 ## How the AI is kept honest
 
-- **By default no model runs.** Fixed rules choose the steps. With a gateway set, **Let a live model choose the calls** hands that choice to a model. If the model fails or its reply cannot be read, the rules start over and a note says so.
+- **By default no model runs.** Fixed rules choose the steps. **Let a live model choose the calls** needs a gateway. If the gateway fails or the model's text is not a tool call, the rules start over, with a note. A reply with `null` text or no choices gives an error.
 - **A run is bound to one patient.** Both the patient and the practice are fixed before the first call, so a call that names another patient is refused. The **Signed in as** menu is only a stand-in: there is no real sign-in.
 - **A suggestion needs lines the run has read, and they must meet a rule.** Kidney disease needs two low results at least 90 days apart. The rule does not grade severity: it says "stage 3" for lower values too.
 - **Relatives and denials are filtered by a word list.** "Sister", "denies" and "rule out" are on it. "Aunt with heart failure" and "heart failure unlikely" are not caught, so a doctor still has to read the line.

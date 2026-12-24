@@ -7,7 +7,7 @@ The commands under Run it were run as printed in a fresh copy (Python 3.13), wit
 - "Harbor Community College is "Blocked", and its engineer has 66 hours due with 60 available." | src/campusdesk/db.py:13 | Read from the page after Reset sample data: 66 (over), 60
 - "Under Engineer, choose the person with 72 hours available." | src/campusdesk/db.py:12 | 36 hours a week times 2. Chose that person: 66 of 72, no overload left
 - "The checks pass, and 33 rows stay rejected." | src/campusdesk/api.py:71 | Done in the browser: the link reads Download rejected rows (33), 7 students and 26 enrollments
-- "Six checks on the last load, each with the numbers behind it" | src/campusdesk/rules.py:48 | Counted the rows on the page: 6
+- "Six checks on the last load: five show their numbers, one lists the fields that are not mapped" | src/campusdesk/rules.py:51 | Called `gate` with a full mapping and with two fields missing: the first check reads "All mapped" and "Not mapped: email, gpa", the other five show counts or hours
 - "Rows are accounted for." | src/campusdesk/rules.py:57 | First load: 1686 = 830 + 856 and 2740 + 2839 = 5579 hours. After the fixes: 1686 = 1660 + 26 and 5492 + 87 = 5579
 - "In the sample, that total is worked out from the same file." | src/campusdesk/extracts.py:87 | Read
 - "A second load does not double the data." | src/campusdesk/schema.sql:25 | Loaded twice and counted desk.enrollment for the campus: 1660 both times

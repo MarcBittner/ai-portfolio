@@ -15,11 +15,13 @@ The commands under Run it were run as printed in a fresh copy (Python 3.13): the
 - "The fixes are checked against CDK." | tests/test_gate.py:41 | pytest with Node 22: base, 13 single fixes and the full set compared
 - "The evidence points at one exact template." | src/stackgate/app.py:52 | CSV with no fix twice: same hash. CSV with fix gp3: another hash
 - "The access rule reads separate policies, not ones written inside a role." | src/stackgate/rules.py:70 | Pasted a role with an inline policy allowing * on *: not flagged. The same statement in an AWS::IAM::Policy: flagged
+- "The page runs without Node." | src/stackgate/app.py:28 | Started uvicorn with no Node on the path: the page answered with 200
+- "The test that runs CDK is skipped without it, and `infra/synth.py` stops." | tests/test_gate.py:42 | With no Node on the path: 26 passed, 1 skipped, "CDK synthesis needs Node"; `python infra/synth.py` ends in an error
+- "To rebuild the templates after a change to the stack, run `python infra/synth.py`, which needs Node." | infra/synth.py:18 | Run with Node 22 on the unchanged stack: exit 0, the templates came out the same
 
 ## Not run
 
 - The live address: this session's network refuses it. The same steps were done on a local copy.
-- `python infra/synth.py`: not run by hand; its render function runs inside the CDK test.
 
 ## Pictures
 

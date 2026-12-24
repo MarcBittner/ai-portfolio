@@ -88,5 +88,5 @@ Then open http://localhost:8080. `python -m booking.prepare` creates the tables 
 - **Cancelling:** anyone who opens the page can cancel a booking.
 - **Two versions in one app:** each class is stored once per version, and a release value picks the rules. This is for the demo; the old path would be deleted after a real rollout.
 - **Data:** four sample classes. `src/booking/prepare.py` resets them each time it runs.
-- **Tests:** they cover both versions, the waitlist order, 16 bookings sent at once, the migration and the API. Vitest covers the seat summary text.
+- **Tests:** they cover both versions, the waitlist order, 16 bookings sent by eight workers in parallel, the migration and the API. Vitest covers the seat summary text.
 - **Not included:** sign-in, payments, and messages to people who move up from the waitlist.

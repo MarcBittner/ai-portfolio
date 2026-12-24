@@ -33,7 +33,7 @@ The campuses, people and data are invented.
 |---|---|
 | Implementations | Shows each campus with its days to go-live, engineer and status |
 | Team capacity | Compares hours due in the next two weeks with the hours each engineer has |
-| Go-live check | Six checks on the last load, each with the numbers behind it |
+| Go-live check | Six checks on the last load: five show their numbers, one lists the fields that are not mapped |
 | Field mapping | Links the campus's own column names to the platform's fields |
 | Term codes | Links the campus's term codes to the platform's terms |
 | Rejected rows by reason | Counts the rejects, with a CSV file for the campus to fix at source |

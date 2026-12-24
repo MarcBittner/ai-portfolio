@@ -38,7 +38,7 @@ All requests and employees are invented.
 ## How the AI is kept honest
 
 - **An answer is checked before it becomes a ticket.** Code checks the category, the priority and that the employee is in the directory. It does not notice a wrong answer that looks valid, such as another real employee. The `naive` pipeline skips these checks to show the difference.
-- **A rejected answer is retried with the reason.** The next call to the same model is a repair prompt. After three failed calls the `fallback` model gets two. If those fail too, there is no ticket.
+- **In `resilient`, a rejected answer is retried.** The next call to the same model carries a repair flag, but not the reason. The stand-in is written to halve its fault rate on that flag, so the gain is assumed. After three failed calls the `fallback` model gets two. If those fail too, there is no ticket.
 - **An outage does not stop the tickets.** With the primary model down, `resilient` still gives 24 valid tickets of 24, but 67% are fully correct, against 96% normally: the `fallback` model is worse at priorities.
 - **After three failed requests in a row, the primary model is skipped for four.** This cuts the calls per request in the outage test from 4.04 to 2.54. It works in the 24-request runs only, not when you send a single request.
 - **A prompt change has to pass a gate.** It blocks low accuracy, a collapsed category, invalid tickets, slow answers and high cost. It knows only its 24 requests, and it runs on stand-in models.
@@ -87,9 +87,9 @@ Then open http://localhost:8080. `plrl-gate v3` prints why that prompt is blocke
 
 ## Technical details
 
-- **Stand-in models:** they are plain code, not language models. Their faults depend on the request and the attempt, so a run repeats exactly. The primary one reads its keywords from the prompt, which is why an edit changes the result. Times and costs are simulated.
+- **Stand-in models:** they are plain code, not language models. Their faults depend on the request and the attempt, so a run repeats exactly. Both read their keywords from the prompt, so an edit can change the result. Times and costs are simulated.
 - **Privacy:** nothing you type is stored. With `LLM_GATEWAY_URL` set, the spot check sends the text and the visitor's network address to that gateway.
-- **Spot check:** its answer passes the same checks but is never part of the gate. Without a gateway the page says so. The request carries no key and no model name, so the gateway must supply both.
+- **Spot check:** its answer goes through the same checks and can be rejected. It is not part of the gate. Without a gateway the page says so. The request carries no key and no model name, so the gateway must supply both.
 - **Limits:** a request can hold 600 characters and a prompt 3000. After **Edit a copy**, the gate uses the text box, not the menu, until you reload.
 - **Tests:** they cover the checks, retries, the fallback, the gate, its exit codes and the page's API.
 - **Not included:** sign-in, a ticket system, stored traces and automatic prompt rollout.

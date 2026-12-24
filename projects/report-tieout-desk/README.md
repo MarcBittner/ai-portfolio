@@ -37,8 +37,8 @@ All accounts and figures are invented.
 ## How the AI is kept honest
 
 - **The numbers do not come from the model.** SQL works out both totals and plain code sorts the difference into reasons before a model is asked. The model only words the note.
-- **Dollar figures in a draft are checked.** A draft with a dollar figure that is not on the screen is thrown away, and so is one that leaves out the difference. The check reads amounts with a dollar sign. It misses other numbers and wrong wording.
-- **The page says who wrote the note.** If no model answers or the draft fails the check, a plain template is shown with the reason. This label tells you the source, not whether the text reads well.
+- **Dollar figures in a draft get a simple check.** Code reads the digits right after each dollar sign. A draft is thrown away if they are not a figure from the tie-out, or if the difference is missing. The check ignores cents and words after the number: "$50,850.99" and "$394,750 million" passed. It also misses numbers without a dollar sign and wrong wording.
+- **The page says who wrote the note.** If the gateway is missing or answers with an error, or the draft fails the check, a plain template is shown with the reason. A gateway reply with `null` as its text is not handled: the request ends in an error and no template appears. This label tells you the source, not whether the text reads well.
 - **The verdict comes from rules.** With this data, only one of the 16 rule choices gives "Ready to publish": the one with all four rules ticked. The verdict is a message. The app has no publish button and changes nothing in a real report.
 - **The difference is fully accounted for.** A test tries each rule choice and finds zero cents unexplained. A reason can still be too broad: an order with no matching deal is filed under the month difference, whatever caused it.
 

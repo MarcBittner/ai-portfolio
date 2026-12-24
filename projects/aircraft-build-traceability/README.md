@@ -22,7 +22,7 @@ All data is invented.
 
 ## Try it
 
-1. Press **Reset sample data**. Module BM-0103 cannot be released: a torque of 11.2 is outside 8.5 to 9.5, so quality report NCR-1 holds step 2. Press **Draft write-up with AI** for a description that code has checked.
+1. Press **Reset sample data**. Module BM-0103 cannot be released: a torque of 11.2 is outside 8.5 to 9.5, so quality report NCR-1 holds step 2. Press **Draft write-up with AI** for a short description. Without a model it is a fixed template.
 2. Press **BM-0104**, type `TB-5541` in **Scan lot number** and press **Install part**. It is refused, because the lot has no certificate.
 3. Open **Supplier feed** and press **Receive next message** four times. You see a timeout, an old version ignored and a junk message set aside. Press **Retry failed**, go back to **Build records** and install `TB-5541` again. It is accepted.
 4. Set **Signing as** to the inspector, `QA-03`. Open **Trace a lot**, keep lot `CG-7731` and press **Quarantine lot**. The module that was already released now reads **Released, needs action**.
@@ -39,9 +39,9 @@ All data is invented.
 
 ## How the AI is kept honest
 
-- **The model only words a report.** It gets the serial number, the measured value and the limits, and returns text. It has no way to sign, release or close anything.
-- **Its draft is checked against the record.** Code rejects a draft that leaves out the serial number or one of the three numbers, or that uses words such as rework or scrap. It does not catch added claims: a draft that also said "57 cells were damaged" passed, so a person has to read it.
-- **Without a model, a template takes over.** The page names the source under the text and gives the reason.
+- **The model only words a report.** It gets the serial number, the step, the measured value, the limits and the badge of the person who recorded it, and returns text. It has no way to sign, release or close anything.
+- **Its draft gets a simple text check.** Code looks for the characters of the serial number and three numbers, and refuses words such as rework or scrap. It can miss a wrong number: for 11.2, a draft with 111.2 passed. It does not catch added claims: a draft that also said "57 cells were damaged" passed, so a person has to read it.
+- **Without a model, a template takes over.** It also covers gateway errors and rejected drafts. The page names the source under the text and gives the reason. A gateway reply with `null` as its text is not handled: you get an error, no template.
 - **Release is worked out from the records.** A missing part, an unsigned step, an open report, a bad lot or an outdated part version blocks it. Outdated versions are not checked again after release.
 - **An edited history record shows.** Each record carries a fingerprint of the one before it. This covers the history, not the other tables: a torque value changed directly in the steps table went unnoticed.
 

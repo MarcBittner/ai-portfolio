@@ -38,7 +38,7 @@ All notes, prices and volumes are invented, and the large model is a stand-in.
 
 ## How the AI is kept honest
 
-- **Test notes are kept out of training.** The 96 test notes use other phrasings than the training notes, and exact copies are removed. A copy with one letter changed would not be caught.
+- **Exact copies of the test notes are kept out of training.** At the start, the 96 test notes also use other phrasings than the training notes. The buttons can change that: 14 of the 60 notes in **Run a normal day** use test phrasings, and **Add reviewed notes to training data** puts the ones under review into the next training. A copy with one letter changed is not caught.
 - **Hard cases have their own checks.** Negation, driver shorthand and two problems in one note must each reach 80%. Each group has only six notes, and the reviewed notes contain similar cases.
 - **Safety words send a note to a person.** A word list decides this before the model's answer counts. The list is short: "pitbull charged at me" slipped past it, and only low confidence held that note back.
 - **Doubtful notes are not guessed.** Below 0.45 confidence, a note goes to the large model. If more than 30% go there in a day, the alarm shows. A confident wrong answer passes this check.

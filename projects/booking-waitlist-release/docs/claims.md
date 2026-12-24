@@ -8,6 +8,7 @@ The commands under Run it were run as printed in a fresh copy (Python 3.13 and N
 - "Two people do not get the same last seat." | src/booking/settings.py:24 | 16 requests at once with curl for a class with 7 free seats: 7 booked, 9 waitlisted, 10 of 10 seats
 - "A freed seat goes to the first party that fits." | src/booking/services.py:60 | pytest: party of two waits first, one person second, one seat freed: the single person moves up
 - "Existing bookings survive the change." | src/booking/migrations/0002_waitlist_drop_promo.py:12 | pytest: a booking made on the old tables is kept with status booked
+- "Tests: they cover both versions, the waitlist order, 16 bookings sent by eight workers in parallel, the migration and the API." | tests/test_booking.py:81 | Read: a pool of 8 workers takes 16 bookings, so at most 8 are under way together. pytest: 9 passed
 
 ## Not run
 

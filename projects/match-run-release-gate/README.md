@@ -31,7 +31,7 @@ All records are invented.
 
 | Screen | What it does |
 |---|---|
-| Release gate | Five checks against production, the publish and rollback buttons, and the publication history |
+| Release gate | Five checks, three of them against production, the publish and rollback buttons, and the publication history |
 | Matching quality | Precision and recall per segment, the effect of other thresholds, and examples of wrong and missed links |
 | Review queue | Pairs close to the threshold, where a person marks **Same** or **Different** |
 | Golden records | Search for a profile, and the source, trust and age behind each value |
@@ -40,7 +40,7 @@ All records are invented.
 
 - **A failed check stops the publish.** The server runs the checks again when you press the button, so a stale page does not get past them. The checks are only as good as the labelled answers behind precision and recall, which real data often lacks.
 - **Recall is compared on the records production already had.** Adding a source therefore does not hide that old links broke. A fall of up to half a percentage point is let through.
-- **A shared web domain is not enough to merge two companies.** In Run B the names must match too. Two companies with different phones and different cities stay apart, until a reviewer marks them **Same**.
+- **In Run B, a shared web domain alone does not merge two companies.** The domain rule also asks for similar names. The total score can still link them: "Ironvale Capital" and "Ironvale" are linked that way, and two made-up companies with different names but the same domain, phone, city and industry just reached the limit. Two companies with different phones and different cities stay apart, until a reviewer marks them **Same**.
 - **The same ranking runs on two SQL engines.** DuckDB and SQLite sort missing values differently, so a ranking that leaves the order open gives different profiles. The check sees only differences that this data brings out.
 - **A rollback moves back to the earlier snapshot.** Each publish is an Apache Iceberg snapshot, and nothing is calculated again. The history is lost when the server restarts.
 
@@ -87,7 +87,7 @@ Then open http://localhost:8080.
 ## Technical details
 
 - **Matching:** records are first grouped by name, web domain, email or phone. Pairs in a group are linked by a rule or by a weighted score per field. The weights are set by hand, not learned.
-- **Picking values:** one SQL statement ranks the sources by trust, then by age, and keeps the first value for each field.
+- **Picking values:** one SQL statement ranks the values and keeps the first for each field. Production and Run B rank by the trust in the source, then by age. Run A ranks by age first.
 - **Profile IDs:** published IDs are kept. When two profiles merge, the older ID stays and the other one points to it.
 - **State:** visitors share one state. **Reset demo** clears it, and so does a restart.
 - **Data:** 320 records from four sources, generated from a fixed seed. This shows the checks, not their cost on large data.

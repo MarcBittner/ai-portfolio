@@ -6,7 +6,9 @@ The commands under Run it were run as printed in a fresh copy (Python 3.13 and N
 
 - "Five of its thirty calls are refused, each with the reason." | src/conddesk/agent.py:163 | Pressed on the fourth patient card: 30 calls, 5 refused, stopped at the 30 call limit
 - "By default no model runs." | src/conddesk/agent.py:253 | Find missing conditions: planner reads Fixed rules, no model
-- "If the model fails or its reply cannot be read, the rules start over and a note says so." | src/conddesk/agent.py:250 | No gateway set: the note appears and the fixed rules ran. pytest: an unreadable reply falls back the same way
+- "The chart lines that were read, minus the details listed under Privacy" | src/conddesk/index.py:68 | pytest looks for the five values of the first patient and finds none. The panel still holds "A1C 5.4 %", "amlodipine 5 mg daily" and dates
+- "If the gateway fails or the model's text is not a tool call, the rules start over, with a note." | src/conddesk/agent.py:249 | Stand-in calls: connection error, timeout, HTTP 500, "hello", an empty text, broken JSON: the note appears and the fixed rules ran each time
+- "A reply with `null` text or no choices gives an error." | src/conddesk/agent.py:204 | Stand-in gateway replying with `content: null` and with an empty `choices` list, posted to /api/run: HTTP 500 both times
 - "A run is bound to one patient." | src/conddesk/agent.py:54 | Stand-in model sent an extra patient argument: refused. The careless agent does the same: refused
 - "A suggestion needs lines the run has read, and they must meet a rule." | src/conddesk/agent.py:88 | Careless agent cites a line it did not read: refused. It cites a line about a relative: refused
 - "The rule does not grade severity: it says "stage 3" for lower values too." | src/conddesk/conditions.py:4 | Changed both first-patient results to 20 in a scratch run: still suggests stage 3

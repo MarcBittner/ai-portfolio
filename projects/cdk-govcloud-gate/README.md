@@ -69,7 +69,7 @@ flowchart LR
 
 ## Run it
 
-Needs Python 3.11 or newer. Node is needed only for the test that runs CDK. Start in this project's folder.
+Needs Python 3.11 or newer. The page runs without Node. The test that runs CDK is skipped without it, and `infra/synth.py` stops. Start in this project's folder.
 
 ```bash
 python3 -m venv .venv && . .venv/bin/activate
@@ -79,7 +79,7 @@ python -m stackgate src/stackgate/templates/base.json   # lists the findings, ex
 uvicorn stackgate.app:app --port 8080
 ```
 
-Then open http://localhost:8080. To rebuild the templates after a change to the stack, run `infra/synth.py`.
+Then open http://localhost:8080. To rebuild the templates after a change to the stack, run `python infra/synth.py`, which needs Node.
 
 ## Technical details
 
