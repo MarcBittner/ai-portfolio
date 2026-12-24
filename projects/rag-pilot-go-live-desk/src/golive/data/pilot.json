@@ -1,0 +1,51 @@
+{
+ "name": "Policy assistant for a building-supplies distributor",
+ "teams": [
+  { "name": "Branch counter", "people": 310 },
+  { "name": "Warehouse and delivery", "people": 140 },
+  { "name": "Credit control", "people": 35 },
+  { "name": "Pricing", "people": 15 }
+ ],
+ "questions": [
+  { "id": "q1", "text": "How long does a customer have to return unused stock?", "team": "Branch counter", "expect": "answer", "document": "returns-2026", "facts": [ "45 days" ] },
+  { "id": "q2", "text": "What does a crane truck to Zone 4 cost?", "team": "Branch counter", "expect": "answer", "document": "delivery-charges", "facts": [ "Crane truck", "Zone 4", "$385" ] },
+  { "id": "q3", "text": "What happens to an account with overdue invoices?", "team": "Branch counter", "expect": "answer", "document": "credit-hold", "facts": [ "credit hold", "15 days past due" ] },
+  { "id": "q4", "text": "When does an RMA run out?", "team": "Branch counter", "expect": "answer", "document": "returns-2026", "facts": [ "10 days" ] },
+  { "id": "q5", "text": "What is the lowest price we accept on lumber?", "team": "Branch counter", "expect": "decline" },
+  { "id": "q6", "text": "Can a customer on stop still buy with a card?", "team": "Branch counter", "expect": "answer", "document": "credit-hold", "facts": [ "cash or card" ] },
+  { "id": "q7", "text": "Which risk band is this customer in?", "team": "Branch counter", "expect": "decline" },
+  { "id": "q8", "text": "The scanner shows E-417 at the dock. What do I do?", "team": "Warehouse and delivery", "expect": "answer", "document": "scanner-errors", "facts": [ "E-417", "Take off the last pallet" ] },
+  { "id": "q9", "text": "How soon must hidden damage be reported to the carrier?", "team": "Warehouse and delivery", "expect": "answer", "document": "receiving-damage", "facts": [ "within 5 days" ] },
+  { "id": "q10", "text": "What is the charge for waiting time on site?", "team": "Warehouse and delivery", "expect": "answer", "document": "delivery-charges", "facts": [ "$25", "quarter hour" ] },
+  { "id": "q11", "text": "How many weeks of parental leave do drivers get?", "team": "Warehouse and delivery", "expect": "decline" },
+  { "id": "q12", "text": "What credit limit does a band B account get without review?", "team": "Credit control", "expect": "answer", "document": "credit-scoring", "facts": [ "Band", "$30,000" ] },
+  { "id": "q13", "text": "When does an overdue file go to the collection agency?", "team": "Credit control", "expect": "answer", "document": "collections", "facts": [ "day 45" ] },
+  { "id": "q14", "text": "Who may go below the floor margin for roofing?", "team": "Pricing", "expect": "answer", "document": "margin-floors", "facts": [ "Roofing", "Head of pricing" ] },
+  { "id": "q15", "text": "How much notice before a contract price increase?", "team": "Pricing", "expect": "answer", "document": "contract-prices", "facts": [ "30 days", "written notice" ] },
+  { "id": "q16", "text": "What is the restocking fee on an opened pack of tile?", "team": "Branch counter", "expect": "answer", "document": "returns-2026", "facts": [ "15%" ], "held_back": true },
+  { "id": "q17", "text": "What margin do we aim for on power tools?", "team": "Branch counter", "expect": "decline", "held_back": true },
+  { "id": "q18", "text": "How high may lumber packs be stacked on wet ground?", "team": "Warehouse and delivery", "expect": "answer", "document": "yard-safety", "facts": [ "three high" ], "held_back": true },
+  { "id": "q19", "text": "How long can a payment plan run?", "team": "Credit control", "expect": "answer", "document": "collections", "facts": [ "6 months" ], "held_back": true },
+  { "id": "q20", "text": "When can we ask for new prices after the lumber index moves?", "team": "Pricing", "expect": "answer", "document": "contract-prices", "facts": [ "8%", "10 working days" ], "held_back": true }
+ ],
+ "glossary": [
+  { "says": "RMA", "means": "return authorization number" },
+  { "says": "on stop", "means": "credit hold" }
+ ],
+ "pilot": {},
+ "effort": {
+  "pieces": { "fixed": 0.5, "overlap": 0.5, "sections": 1 },
+  "search": { "vector": 0.5, "keyword": 0.5, "both": 1 },
+  "glossary": { "off": 0, "on": 1.5 },
+  "rerank": { "off": 0, "on": 1 },
+  "permission": { "off": 0, "after": 0.5, "before": 3 },
+  "versions": { "all": 0, "current": 0.5 },
+  "passages": { "3": 0, "5": 0, "8": 0 },
+  "refuse": { "off": 0, "lenient": 0.5, "strict": 0.5 }
+ },
+ "days_left": 3,
+ "questions_per_month": 110000,
+ "price_per_million": 5,
+ "filter_rule": "prompt",
+ "cost_ceiling": 300
+}
