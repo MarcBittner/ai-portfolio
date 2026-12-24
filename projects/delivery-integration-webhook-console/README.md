@@ -1,50 +1,88 @@
-# delivery-integration-webhook-console
+# Delivery API and webhook integration console
 
-[![CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
-![TypeScript](https://img.shields.io/badge/TypeScript-5.7-3178c6)
-![Node](https://img.shields.io/badge/Node-22-339933)
-![React](https://img.shields.io/badge/React-18-61dafb)
+[![Live demo](https://img.shields.io/badge/live-demo-2ea44f)](https://delivery-integration-webhook-console-demo.tanglement.ai)
+[![projects CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![License: Proprietary](https://img.shields.io/badge/license-proprietary-red.svg)](https://github.com/MarcBittner/ai-portfolio/blob/main/LICENSE)
+[![TypeScript](https://img.shields.io/badge/TypeScript-3178C6?logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
+[![React 18](https://img.shields.io/badge/React-18-61DAFB?logo=react&logoColor=black)](https://react.dev/)
+[![Node 22](https://img.shields.io/badge/Node-22-5FA04E?logo=nodedotjs&logoColor=white)](https://nodejs.org/)
 
-An integration console for a delivery platform that enterprise retailers call from their own systems. The retailer creates deliveries through a REST API, receives signed webhooks, and has to keep working when the customer's endpoint is down or a request is retried. This demo shows the API, the webhook contract, the retry and dead-letter path, and the go-live checklist that the integration lead runs with Product, Customer Success, and customer engineering.
+When a shop connects its orders to a delivery service, the trouble starts with repeated requests,
+lost messages and fake ones. This console lets both sides try those cases by hand before launch,
+and keeps a checklist of what has to be signed off first.
 
-**Live:** https://delivery-integration-webhook-console-demo.tanglement.ai (made-up data, no sign-in; the customer endpoint is simulated inside the service).
+**Live demo: [delivery-integration-webhook-console-demo.tanglement.ai](https://delivery-integration-webhook-console-demo.tanglement.ai)**
 
-## Try it (about four minutes)
+The shops, orders, addresses and API keys are invented.
 
-1. **Subscribe the customer endpoint.** Press **Create endpoint**. The signing secret is shown once, then only a masked preview. Both event types, `delivery.created` and `delivery.status_changed`, are subscribed.
-2. **Create a delivery twice.** Press **Create delivery** (HTTP 201), then **Send the same request again**. The second call is HTTP 200 with `replayed: true` and the same delivery id; the deliveries stored count stays at one. Press **Same key, different body**: HTTP 409 `idempotency_key_reuse`.
-3. **Verify the webhook signature.** The event from step 2 was sent with `X-Delivery-Signature: t=<unix seconds>,v1=<hex>`. Press **Verify genuine signature**: valid. Press **Verify a tampered body**: rejected with `signature_mismatch`. Press **Advance 10m**, then verify again: rejected with `timestamp_out_of_tolerance` (the tolerance is 300 seconds).
-4. **Break the customer endpoint.** Press **Take customer endpoint down (503)**, then **Create delivery**. The event fails its first attempt and waits 30 seconds. Press **Advance 30s**: second attempt fails, next wait is 120 seconds. Press **Advance 2m**: third attempt fails and the event moves to `dead_letter`. Bring the endpoint back up and press **Replay from dead-letter**: it delivers on attempt 4. Press **Resend (dedupe check)**: the receiver answers 200 and marks it a duplicate, because the event id is unchanged.
-5. **Move a delivery through its statuses.** Press **accepted**, **en_route**, **delivered**; each emits a `delivery.status_changed` webhook. Press **try skipping to delivered (409)** on a new delivery to see an invalid transition refused.
-6. **Run the go-live board.** Sign off the ten scoping, build, and launch items. The gate stays **BLOCKED** until every owner has signed, then reports **READY FOR GO-LIVE**.
-7. **Read the contract.** The API reference lists every route from the OpenAPI 3.1 document at `/openapi.json`, including the signature header, retry schedule, and error shape.
+![A delivery's signed webhook message and what the customer side received](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/delivery-integration-webhook-console/docs/main.webp)
+
+## Try it
+
+1. Press **Create endpoint**, then **Create delivery**. A delivery is made, and a message with a signature that proves its sender reaches the customer side.
+2. Press **Send the same request again**: the first delivery comes back and no second one is made. Press **Same key, different body**: it is refused.
+3. Press **Verify a tampered body**: the signature does not match. Press **Advance 10m**, then **Verify genuine signature**: the message is now too old.
+4. Press **Take customer endpoint down (503)**, change **Idempotency-Key** to a new value and press **Create delivery**. Press **Advance 30s**, then **Advance 2m**. After three failed attempts the event is set aside.
+5. Press **Bring customer endpoint up (200)**, then **Replay from dead-letter**: it is accepted. Press **Resend (dedupe check)**: the customer side spots the duplicate.
+
+## What it does
+
+| Part | What it does |
+|---|---|
+| Subscribe webhook endpoint | Registers where events go and which kinds are wanted |
+| Create a delivery | Sends an order with a key that marks repeats |
+| Verify the signature | Checks a genuine message, a changed one and an old one |
+| Dead-letter queue | Shows failed attempts, their next try, and the events set aside |
+| Move a delivery through its statuses | Steps from requested to delivered, and refuses a skipped step |
+| Go-live readiness board | Ten items to sign off before launch |
+| API reference | The routes, also served at `/openapi.json` |
 
 ## Why it is built this way
 
-- **Tenants come from the API key and nowhere else.** Deliveries, endpoints, and webhook events are filtered by the tenant of the verified key. A delivery owned by another tenant answers 404, not 403; a read-only key cannot create deliveries.
-- **Idempotency is stored, not guessed.** The key is scoped per tenant and paired with a hash of the validated body. The same key and body return the stored original response; the same key with a different body is a 409.
-- **Webhooks are signed over the exact bytes sent.** The HMAC-SHA256 covers `<timestamp>.<raw body>`, the comparison is constant-time, and old timestamps are rejected so a captured request cannot be replayed later.
-- **Failures are a schedule, not an exception.** A non-2xx answer or an unreachable endpoint schedules the next attempt from the backoff table. After the last attempt the event lands in the dead-letter queue and waits for a person to replay it.
-- **Consumers get one event id across retries.** `X-Delivery-Event-Id` does not change between attempts, so the retailer can de-duplicate; the demo receiver shows that happening.
-- **Go-live is a gate.** Scoping, build, and launch items have owners in Product, Customer Success, and customer engineering, and the launch state is all-or-nothing.
+- **A repeated request makes one delivery.** The server keeps a key for each request and a hash of its body, so a repeat gets the first answer back and a changed body is refused. A sender that makes a new key for a retry still creates a second delivery.
+- **A changed or old message fails the check.** The signature covers the body and the time, and is good for 300 seconds. A genuine message sent twice inside that window passes twice, so the receiver also has to remember event ids.
+- **A failed event is kept, not dropped.** It is tried three times, with waits of 30 and 120 seconds, then set aside for a person to send again. Events live in memory, so a restart loses them.
+- **A customer's key reads only that customer's deliveries.** A key also carries a list of what it may do, and a read-only key cannot create. The screen itself is not covered: the demo routes under `/api/` have no sign-in and show the data and keys of all sample customers.
+
+![An event set aside after three failed attempts, with the button to replay it](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/delivery-integration-webhook-console/docs/after.webp)
+
+## Architecture
+
+```mermaid
+flowchart LR
+  S[Shop system or console page] -->|key and order| A[Delivery API]
+  A --> D[Deliveries and request keys]
+  A --> E[Signed events]
+  E -->|try, wait, try again| R[Simulated customer endpoint]
+  E -->|three failures| Q[Dead-letter queue]
+  Q -->|replay| R
+```
+
+## Stack
+
+| Layer | Choice |
+|---|---|
+| API | TypeScript on the Node 22 `http` module, no runtime packages |
+| Screen | React 18, bundled with `esbuild` |
+| Signing | HMAC from `node:crypto` |
+| Tests | `node --test` |
 
 ## Run it
 
+Needs Node 22. No database and no key. The page opens on port 8080.
+
 ```bash
 npm ci
-npm run build && npm start      # http://localhost:8080
 npm test
+npm run build
+npm start
 ```
 
 ## Technical details
 
-TypeScript on Node 22, a React page bundled by esbuild, and no runtime dependencies. State is in memory, with a logical clock so retry and signature-expiry steps can be shown without waiting.
-
-| File | What it holds |
-|---|---|
-| `src/integration.ts` | tenants and scopes, deliveries and status rules, idempotency store, webhook signing and verification, retry scheduler, dead-letter queue, simulated receiver, go-live board |
-| `src/app.ts` | HTTP routes under `/v1`, `/api`, `/health` and `/openapi.json` |
-| `src/openapi.ts` | the OpenAPI 3.1 contract and webhook description |
-| `web/main.tsx` | the guided console |
-
-Limits: one process, in-memory state, a simulated customer endpoint, and fixed demo API keys. A production deployment would add PostgreSQL, a queue, key storage, and real outbound HTTP with per-endpoint circuit breaking.
+- **Privacy:** the only data is what visitors type into the demo. It is held in memory, shared by visitors and gone after a restart.
+- **Simulated parts:** no message leaves the server. The customer endpoint is a stand-in inside the app, and time moves when a button is pressed.
+- **Secrets:** reading the endpoint list shows a shortened secret, but changing an endpoint returns the full one. A real service should not do that.
+- **Limits:** a repeat returns the delivery as it was first stored, even if its status has moved on. One person can sign the whole go-live board.
+- **Tests:** 10 tests cover keys, repeats, signatures, retries, replay, statuses and the board.
+- **Not included:** real HTTP calls to a customer, a database, key rotation, and rate limits.

@@ -1,36 +1,84 @@
-# shared-drive-move-desk
+# Shared drive move desk
 
-[![CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![Live demo](https://img.shields.io/badge/live-demo-2ea44f)](https://shared-drive-move-desk-demo.tanglement.dev)
+[![projects CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![License: Proprietary](https://img.shields.io/badge/license-proprietary-red.svg)](https://github.com/MarcBittner/ai-portfolio/blob/main/LICENSE)
+[![JavaScript](https://img.shields.io/badge/JavaScript-F7DF1E?logo=javascript&logoColor=black)](https://developer.mozilla.org/docs/Web/JavaScript)
+[![Node 20](https://img.shields.io/badge/Node-20-5FA04E?logo=nodedotjs&logoColor=white)](https://nodejs.org/)
 
-Live: https://shared-drive-move-desk-demo.tanglement.dev
+Moving a team's files from SharePoint to a shared drive can show private folders to people who
+could not open them before. This desk finds those folders first, makes a person decide, moves the
+files in batches, then checks what arrived. It also rebuilds an old request form.
 
-![permissions plan screen](docs/screenshot.png)
+**Live demo: [shared-drive-move-desk-demo.tanglement.dev](https://shared-drive-move-desk-demo.tanglement.dev)**
 
-A company is leaving SharePoint and Power Apps for Google Shared Drives and Apps Script. Two things go wrong in a move like that: a private folder quietly opens up to the whole team, and files are reported as moved when they are not. This desk makes someone decide about every private folder first, moves the files, checks Drive against SharePoint, and lists what is left to fix by hand. All names and data are invented.
+The company, people, files and form answers are invented.
+
+![The permissions plan, with folders that need a decision](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/shared-drive-move-desk/docs/main.webp)
 
 ## Try it
 
-1. Press **Reset sample data**. On **1. Permissions plan**, three folders are outlined and nothing can move yet.
-2. Under **/Staff cases** choose **Move to its own shared drive**, under **/Vendor contracts** choose **Remove the guest**, and under **/Settlement approvals** choose **Limited-access folder**. The line at the top reads "Every folder has a decision."
-3. Open **2. Move and verify** and press **Run next batch** three times. The count reaches 18 of 18. The run log shows a retry, a saved checkpoint and a file that was not copied twice. The cleanup list has five items.
-4. Press **Recopy** on **claim-register.xlsx** and on **leave-log.xlsx** (standing in for "it has been checked in"). Both leave the list and every copied file now matches.
-5. Open **3. Power Apps to Apps Script** and press **Submit request**. It is refused for lack of a reason. Type one in **Business reason** and submit again to see the sheet row and the email. Below, each old formula sits beside the function that replaced it.
+1. Press **Reset sample data**. Open **2. Move and verify** and press **Run next batch**. It refuses, and names 3 folders that need a decision.
+2. Open **1. Permissions plan**. Choose `Move to its own shared drive` for `/Staff cases`, `Remove the guest` for `/Vendor contracts` and `Limited-access folder` for `/Settlement approvals`.
+3. Go back and press **Run next batch** three times. The items are done, and the **Cleanup list** shows 5 things to fix.
+4. On that list, press **Recopy** next to `claim-register.xlsx` and `leave-log.xlsx`. Both now match.
+5. Open **3. Power Apps to Apps Script** and press **Submit request**. It asks for a reason. Fill in **Business reason** and submit again: it goes to the finance director.
+
+## Screens
+
+| Screen | What it does |
+|---|---|
+| Permissions plan | The site and each folder with its own access list: old and new access, and a choice where people would gain access |
+| Move and verify | Runs the move in batches, lists what is missing or wrong, and shows the log |
+| Power Apps to Apps Script | The rebuilt purchase form, and its answers next to those of the old one |
 
 ## Why it is built this way
 
-- A shared drive gives its members every folder in it, so a folder that had fewer people in SharePoint cannot simply be copied. The script refuses to start until each one has a decision.
-- Verification reads Drive again and does not trust the run log. A file that changed during the copy shows up as a size difference.
-- Apps Script stops a run after 6 minutes. The move saves a checkpoint and stores the SharePoint id on each Drive file, so running it again cannot make a second copy.
-- The `.gs` files the screens show are the ones that run. Small stand-ins replace Drive, Sheets, Mail and SharePoint so anyone can try it without an account.
+- **A folder that would open up blocks the move.** The script compares the folder with the site and looks for outside guests. It looks at folders, not at access set on single files, and a folder that is both narrower and shared with a guest is only asked the first question.
+- **A batch can stop and carry on.** It saves its place after each item, and the copy carries the id of the original, so a second try skips it. This was run against a stand-in for the drive, not a real account.
+- **The check reads the drive, not the log.** It compares size, checksum and access with the inventory, and lists what differs. A file changed at the source after the inventory was taken is missed until the inventory is taken again, and an item marked as done by hand is not checked.
+- **The new form answers as the old one did.** Recorded answers of the old form are run through the new rules on the page. It proves the 7 recorded cases, and a rule that none of them touches could still differ.
+
+![The move after three batches, with the cleanup list](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/shared-drive-move-desk/docs/after.webp)
+
+## Architecture
+
+```mermaid
+flowchart LR
+  I[SharePoint inventory] --> P[Permissions plan]
+  P -->|undecided folder| H[Person decides]
+  H --> P
+  P --> M[Batch copy with a saved place]
+  M --> D[Shared drive stand-in]
+  D --> V[Check against the inventory]
+  I --> V
+  V --> C[Cleanup list]
+```
+
+## Stack
+
+| Layer | Choice |
+|---|---|
+| Move and form | JavaScript for Apps Script, in the `.gs` files under `apps-script` |
+| Server | Node 20 with no packages. It loads the same `.gs` files into a sandbox |
+| Screen | HTML, CSS and JavaScript, no framework |
+| Tests | `node --test` |
+
+## Run it
+
+Needs Node 18 or later. Nothing to install. The page opens on port 8080.
+
+```bash
+npm test
+npm start
+```
 
 ## Technical details
 
-- Google Apps Script (`apps-script/`): Drive API v3 advanced service, Microsoft Graph downloads, script lock, properties checkpoint, retry with backoff, time-driven trigger.
-- Node 20 server with no dependencies. It loads the `.gs` files into a sandbox (`server/google.js`). The page is plain HTML and JavaScript.
-- Tests (`node:test`): blocked and allowed plans, batching, retry, no duplicates, verification findings, access by decision, seven recorded form cases, the HTTP routes.
-- Data is held in memory, resets on restart, and visitors share it.
-- Not included: a run against a real Google Workspace or Microsoft 365 tenant, reading the inventory from SharePoint, version history, and refreshing the Graph token.
-
-```sh
-docker build -t shared-drive-move-desk . && docker run -p 8080:8080 shared-drive-move-desk
-```
+- **Privacy:** no sign-in and no real account. Visitors share one copy of the sample move.
+- **Batches:** the script stops itself after 5 minutes, because the platform ends a run at 6. Time is simulated here.
+- **Retries:** busy or failing answers are tried up to 5 times, with a longer wait each time.
+- **Pages without an equivalent:** site pages and notebooks are listed for a person to rebuild.
+- **Form:** a text that starts like a formula is stored as text in the sheet.
+- **Tests:** 9 tests cover the plan, the batches, the check, the access choices and the form.
+- **Not included:** a run on a real account, setup of access rights for the script, and a test of the time triggers in `Triggers.gs`.
