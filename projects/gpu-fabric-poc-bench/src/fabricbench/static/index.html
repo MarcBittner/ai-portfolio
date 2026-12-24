@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GPU fabric proof of concept bench</title>
+<style>
+:root{--ink:#14202b;--mute:#5a6b7b;--line:#d8e0e8;--bg:#f4f6f9;--ok:#14713d;--bad:#b3261e;--accent:#1557a6}
+*{box-sizing:border-box}body{margin:0;font:15px/1.45 system-ui,sans-serif;color:var(--ink);background:var(--bg)}
+main{max-width:1100px;margin:0 auto;padding:16px}h1{margin:4px 0;font-size:24px}h2{font-size:17px;margin:0 0 8px}
+p{margin:6px 0}.mute{color:var(--mute)}.card{background:#fff;border:1px solid var(--line);border-radius:8px;padding:14px;margin-top:12px;min-width:0}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:end}label{display:flex;flex-direction:column;font-size:12px;color:var(--mute);gap:2px}
+input,select{font:inherit;padding:6px;border:1px solid var(--line);border-radius:6px;width:110px;max-width:100%}
+button{font:inherit;padding:8px 14px;border-radius:6px;border:1px solid var(--accent);background:#fff;color:var(--accent);cursor:pointer}
+button.primary,button[aria-pressed=true]{background:var(--accent);color:#fff}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:12px}
+.scroll{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:14px}th,td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--line)}
+.PASS{color:var(--ok);font-weight:700}.FAIL{color:var(--bad);font-weight:700}
+.banner{font-size:18px;font-weight:700}.tiles{display:flex;flex-wrap:wrap;gap:8px}.tile{border:1px solid var(--line);border-radius:8px;padding:8px 14px}
+.tile b{display:block;font-size:22px}svg{width:100%;height:90px;background:#f8fafc;border-radius:6px}
+pre{overflow:auto;max-height:320px;background:#0f1b27;color:#dbe7f3;padding:10px;border-radius:6px;font-size:12px}
+ul{padding-left:18px;margin:6px 0}
+</style>
+</head>
+<body>
+<main>
+<h1>Will this GPU fabric hold up? Plan and run the proof of concept</h1>
+<p class="mute">For the architect who has to show a customer that Ethernet can carry their AI training traffic: agree the success criteria, size the leaf and spine fabric, compare two ways of running it, and hand over a readout. Customers and traffic are invented.</p>
+
+<section class="card">
+  <h2>1. Customer</h2>
+  <div class="row" id="scenarios"></div>
+  <p id="ask" class="mute"></p>
+  <div class="row">
+    <label>GPUs<input id="gpus" type="number"></label>
+    <label>NIC Gb/s<input id="nic_gbps" type="number"></label>
+    <label>Switch ports<input id="radix" type="number"></label>
+    <label>Oversubscription (n:1)<input id="oversubscription" type="number" step="0.5"></label>
+    <label>Cable metres<input id="cable_m" type="number"></label>
+    <label>Switch buffer MB<input id="buffer_mb" type="number"></label>
+  </div>
+</section>
+
+<section class="card">
+  <h2>2. Success criteria, agreed before testing</h2>
+  <div class="row">
+    <label>All-reduce at least %<input id="allreduce_min" type="number" value="90"></label>
+    <label>All-to-all at least %<input id="alltoall_min" type="number" value="80"></label>
+    <label>One link down at least %<input id="failure_min" type="number" value="85"></label>
+    <label>Drops at most MB<input id="drops_max_mb" type="number" value="0"></label>
+    <label>Paused at most %<input id="pause_max_pct" type="number" value="40"></label>
+    <button class="primary" id="run">Run proof of concept</button>
+  </div>
+  <p id="error" class="FAIL" role="alert"></p>
+</section>
+
+<div id="out" hidden>
+  <section class="card"><p class="banner" id="banner"></p><div class="tiles" id="tiles"></div></section>
+  <div class="two" id="profiles"></div>
+  <div class="two">
+    <section class="card"><h2>For the CTO</h2><ul id="executive"></ul></section>
+    <section class="card"><h2>For the network architects</h2><ul id="engineering"></ul></section>
+  </div>
+  <section class="card"><h2>Open items for product and engineering</h2><ul id="open"></ul>
+    <div class="row"><button id="report">Download PoC report</button><button id="config">Show leaf switch config</button></div>
+    <pre id="cfg" hidden></pre></section>
+</div>
+</main>
+<script>
+const $ = id => document.getElementById(id);
+const FIELDS = ["gpus","nic_gbps","radix","oversubscription","cable_m","buffer_mb"];
+let scenarios = {};
+const el = (tag, text, cls) => { const n = document.createElement(tag); if (text !== undefined) n.textContent = text; if (cls) n.className = cls; return n; };
+const body = () => {
+  const b = Object.fromEntries(FIELDS.map(f => [f, Number($(f).value)]));
+  b.criteria = {allreduce_min: $("allreduce_min").value/100, alltoall_min: $("alltoall_min").value/100,
+    failure_min: $("failure_min").value/100, drops_max_mb: Number($("drops_max_mb").value), pause_max_pct: Number($("pause_max_pct").value)};
+  return b;
+};
+async function post(path) {
+  const r = await fetch(path, {method: "POST", headers: {"content-type": "application/json"}, body: JSON.stringify(body())});
+  if (!r.ok) {
+    const e = await r.json().catch(() => ({}));
+    throw new Error(typeof e.detail === "string" ? e.detail : Array.isArray(e.detail) ? e.detail.map(d => d.loc.at(-1) + ": " + d.msg).join("; ") : "The service did not answer. Try again.");
+  }
+  return r;
+}
+function list(id, items) { $(id).replaceChildren(...items.map(t => el("li", t))); }
+function chart(values) {
+  const max = Math.max(1, ...values);
+  const pts = values.map((v,i) => (i*(300/(values.length-1))).toFixed(1) + "," + (86 - 80*v/max).toFixed(1)).join(" ");
+  const d = document.createElement("div");
+  d.innerHTML = '<svg viewBox="0 0 300 90" preserveAspectRatio="none" role="img" aria-label="incast queue depth"><polyline fill="none" stroke="#1557a6" stroke-width="1.5" points="' + pts + '"/></svg>';
+  d.append(el("p", "Queue depth during 16-to-1 incast, peak " + Math.round(max) + " KB", "mute"));
+  return d;
+}
+function profileCard(p, recommended) {
+  const card = el("section", undefined, "card");
+  card.append(el("h2", p.name + (recommended ? " (recommended)" : "")), el("p", p.passed + " of " + p.total + " criteria passed"));
+  const table = el("table");
+  const head = table.insertRow(); ["Criterion","Target","Measured","Verdict"].forEach(h => head.append(el("th", h)));
+  for (const v of p.criteria) {
+    const tr = table.insertRow();
+    [v.label, v.target + " " + v.unit, v.measured + " " + v.unit].forEach(t => tr.insertCell().textContent = t);
+    const c = tr.insertCell(); c.textContent = v.pass ? "PASS" : "FAIL"; c.className = c.textContent;
+  }
+  const wrap = el("div", undefined, "scroll"); wrap.append(table);
+  card.append(wrap, chart(p.results.incast.queue_kb),
+    el("p", "Busiest uplink carries " + p.results.alltoall.max_flows_on_uplink + " line-rate flows; 1.0 is full.", "mute"));
+  return card;
+}
+function render(o) {
+  const r = o.readout, d = o.design;
+  $("banner").textContent = r.executive[0];
+  $("banner").className = "banner " + (r.sign_off ? "PASS" : "FAIL");
+  $("tiles").replaceChildren(...[["GPUs", d.gpus], ["Leaf switches", d.leaves], ["Spine switches", d.spines],
+    ["Transceivers", d.transceivers.toLocaleString("en-US")], ["Oversubscription", d.effective_oversubscription + ":1"]]
+    .map(([k,v]) => { const t = el("div", k, "tile"); t.append(el("b", String(v))); return t; }));
+  $("profiles").replaceChildren(...Object.entries(o.profiles).map(([k,p]) => profileCard(p, k === r.recommended)));
+  list("executive", r.executive.slice(1)); list("engineering", r.engineering);
+  list("open", r.open_items.length ? r.open_items : ["None. All agreed criteria are met."]);
+  $("cfg").hidden = true; $("out").hidden = false;
+}
+async function run() {
+  $("error").textContent = ""; $("run").disabled = true; $("run").textContent = "Running...";
+  try { render(await (await post("/api/run")).json()); }
+  catch (e) { $("error").textContent = e.message; $("out").hidden = true; }
+  finally { $("run").disabled = false; $("run").textContent = "Run proof of concept"; }
+}
+function pick(key) {
+  const s = scenarios[key];
+  FIELDS.forEach(f => $(f).value = s.requirement[f]);
+  $("ask").textContent = "Customer asks: " + s.ask;
+  [...$("scenarios").children].forEach(b => b.setAttribute("aria-pressed", b.dataset.key === key));
+  $("out").hidden = true;
+}
+$("run").onclick = run;
+$("report").onclick = async () => {
+  try {
+    const a = el("a"); a.href = URL.createObjectURL(new Blob([await (await post("/api/report")).text()], {type: "text/markdown"}));
+    a.download = "fabric-poc-report.md"; a.click();
+  } catch (e) { $("error").textContent = e.message; }
+};
+$("config").onclick = async () => {
+  try { $("cfg").textContent = JSON.stringify(await (await post("/api/config")).json(), null, 2); $("cfg").hidden = false; }
+  catch (e) { $("error").textContent = e.message; }
+};
+fetch("/api/scenarios").then(r => r.json()).then(s => {
+  scenarios = s;
+  $("scenarios").replaceChildren(...Object.entries(s).map(([k,v]) => { const b = el("button", v.name); b.dataset.key = k; b.onclick = () => pick(k); return b; }));
+  pick("neocloud");
+});
+</script>
+</body>
+</html>
