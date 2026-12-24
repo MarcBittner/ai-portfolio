@@ -2,7 +2,7 @@
 
 [![CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
 
-Live: https://claim-origination-matching-desk-demo.tanglement.dev
+Live: https://claim-origination-matching-desk.demo.tanglement.ai
 
 ![claim desk screen with a referred data-breach case](docs/screenshot.png)
 
