@@ -1,0 +1,43 @@
+Document: Quarry Lane Schools plan document 2025
+Group: Quarry Lane Schools
+Kind: plan document
+Options: PPO, EPO
+Adopted: 2025-05-12
+Effective: 2025-07-01
+
+## 1.1 Deductible and out-of-pocket maximum, in-network
+| Item | PPO | EPO |
+| Deductible, one person | $500 | $250 |
+| Deductible, family | $1,000 | $500 |
+| Out-of-pocket maximum, one person | $3,000 | $2,500 |
+
+## 2.1 Schedule of benefits, in-network
+| Service | PPO | EPO |
+| Primary care visit | $20 copay | $15 copay |
+| Specialist visit | $40 copay | $30 copay |
+| Telehealth visit | $10 copay | $0 copay |
+| Urgent care visit | $50 copay | $40 copay |
+| Emergency room visit | $200 copay, waived if admitted | $150 copay, waived if admitted |
+| MRI or CT scan | $100 copay | $75 copay |
+| Generic drug, 30-day supply | $10 copay | $5 copay |
+
+## 3.1 Physical and occupational therapy
+The plan covers up to 60 visits per plan year for physical and occupational therapy combined. A referral is not needed. Prior authorization is required after visit 20.
+
+## 3.2 Chiropractic care
+The plan covers up to 20 chiropractic visits per plan year. X-rays taken by a chiropractor are not covered.
+
+## 3.4 Care outside the network
+The PPO pays 60% of the allowed amount outside the network. The EPO pays nothing outside the network, except for emergency care.
+
+## 4.1 Prior authorization for a hospital stay
+A planned inpatient hospital stay needs prior authorization. Without it the plan reduces its payment by $250. An emergency admission must be reported within 48 hours.
+
+## 5.1 Time limit to file a claim
+A claim must be received within 365 days of the date of service. A claim received later is denied.
+
+## 5.2 Appeal of a denied claim
+A first appeal must be filed within 180 days of the denial notice. It must be in writing.
+
+## 6.1 What the plan does not cover
+The plan does not cover cosmetic surgery or hearing aids. Reconstructive surgery after an injury is covered.

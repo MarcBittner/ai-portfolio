@@ -1,0 +1,10 @@
+Document: Larkspur Foods Amendment 3
+Group: Larkspur Foods
+Kind: amendment
+Options: HDHP
+Adopted: 2026-08-05
+Effective: 2026-09-01
+
+## 2.1 Schedule of benefits, in-network
+| Service | HDHP |
+| Insulin, 30-day supply | $35 copay, the deductible does not apply |
