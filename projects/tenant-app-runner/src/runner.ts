@@ -6,7 +6,7 @@ export type Outcome = "ok" | "error" | "timeout" | "crashed" | "rate_limited" | 
 
 const WORKER = fileURLToPath(new URL("./worker.mjs", import.meta.url));
 /** heap for the one process every app shares when limits are off */
-const SHARED_HEAP_MB = 160;
+const SHARED_HEAP_MB = 128;
 const CLIENT_TIMEOUT_MS = 2000;
 
 interface Job {
@@ -19,6 +19,7 @@ interface Job {
 /** One worker process. With limits: heap cap, run timeout, concurrency, rate limit and a pause after repeated kills. */
 export class Sandbox {
   restarts = 0;
+  timeStops = 0;
   private child!: ChildProcess;
   private ready!: Promise<void>;
   private running = new Map<number, Job>();
@@ -119,6 +120,7 @@ export class Sandbox {
           this.finish(job, "timeout");
           this.child = undefined as unknown as ChildProcess;
           child.kill("SIGKILL");
+          this.timeStops++;
           this.replace("crashed");
         }, this.limits.timeoutMs);
       }
