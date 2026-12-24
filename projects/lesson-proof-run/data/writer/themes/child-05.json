@@ -1,0 +1,10 @@
+{
+  "theme": "baking",
+  "lines": {
+    "b1.say": "Look at four baskets with seven buns in each. Four times seven is twenty-eight.",
+    "p1.question": "There are 6 baskets with 8 buns in each. How many buns are there altogether?",
+    "p1.hint": "Think of 6 rows of 8 buns.",
+    "p2.question": "There are 2 baskets with 14 buns in each. How many buns are there in total?",
+    "p2.hint": "Think of 2 rows of 14 buns."
+  }
+}

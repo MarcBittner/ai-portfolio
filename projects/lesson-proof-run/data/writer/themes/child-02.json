@@ -1,0 +1,8 @@
+{
+  "theme": "sea",
+  "lines": {
+    "b1.say": "The sailor has one hundred and fifty-two shells and gives away thirty-four.",
+    "p1.question": "The sailor has 183 shells and gives away 47. How many shells are left?",
+    "p1.hint": "Start at 183 shells and take away 40 first."
+  }
+}

@@ -1,0 +1,11 @@
+order_no,line,party_no,agreement_no,agreement_line,item,uom,price,ordered,received,billed
+71002,1,V-1010,50090,1,Flame resistant coat,EA,125.00,100,60,60
+71010,1,V-1001,50101,1,Bearing kit,EA,12.40,1000,0,0
+71011,1,V-1001,50101,2,Hydraulic hose,EA,36.00,500,200,200
+71015,1,V-1002,50130,1,Sodium hypochlorite,DR,210.00,60,20,20
+71020,1,V-1003,50150,1,Corrugated case,BX,8.25,2000,0,0
+71025,1,V-1004,50188,,Annual calibration visit,EA,4500.00,10,4,4
+71030,1,V-1008,50199,,Monthly cleaning,MO,8000.00,12,9,8
+71033,1,V-2417,50217,1,Pallet zone A,PL,95.00,400,250,200
+71040,1,V-1011,,,Racking installation,LOT,86000.00,1,0,0
+71050,1,V-1009,50230,1,Handheld scanner,EA,450.00,40,0,0

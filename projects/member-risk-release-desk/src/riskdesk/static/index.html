@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Member risk release desk</title>
+<style>
+:root{--ink:#172033;--mute:#5b6579;--line:#d9dee8;--bg:#f5f7fb;--card:#fff;--blue:#1f4fd1;--ok:#0f7a43;--bad:#b3261e}
+*{box-sizing:border-box}
+body{margin:0;font:15px/1.45 system-ui,sans-serif;color:var(--ink);background:var(--bg)}
+header,main{max-width:1180px;margin:0 auto;padding:16px}
+h1{margin:0 0 4px;font-size:24px}h2{font-size:18px;margin:0 0 8px}h3{font-size:15px;margin:14px 0 6px}
+p{margin:4px 0 8px}.mute{color:var(--mute)}
+nav{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+button,select,input{font:inherit;padding:7px 12px;border:1px solid var(--line);border-radius:7px;background:#fff;color:var(--ink);max-width:100%}
+button{cursor:pointer}button.go{background:var(--blue);border-color:var(--blue);color:#fff}
+nav button[aria-current=page]{background:var(--ink);color:#fff}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px;margin-bottom:14px}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%}th,td{text-align:left;padding:7px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:12px;color:var(--mute);text-transform:uppercase}
+.ok{color:var(--ok);font-weight:600}.bad{color:var(--bad);font-weight:600}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0}
+pre{background:#111827;color:#e5e7eb;padding:12px;border-radius:8px;overflow-x:auto;font-size:12.5px}
+#msg{border-left:4px solid var(--bad);display:none}
+</style>
+</head>
+<body>
+<header>
+<h1>Member risk release desk</h1>
+<p>Which member outreach models can go to production, and which are slipping? For a health plan's machine learning team.
+<span class="mute">All members and claims are invented.</span></p>
+<nav id="nav"></nav>
+</header>
+<main>
+<div class="card" id="msg" role="alert"></div>
+<div id="view"></div>
+</main>
+<script>
+const $=s=>document.querySelector(s)
+const esc=v=>String(v).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))
+const TABS=['Models','Dataset','Release','Monitor','Audit log']
+let tab='Models',key='readmit',leaky=false,algo='logistic',cohort='0'
+async function api(path,body){
+  const r=await fetch('/api/'+path,body?{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)}:undefined)
+  const data=await r.json().catch(()=>({detail:'The server did not answer. Try again.'}))
+  if(!r.ok)throw new Error(typeof data.detail==='string'?data.detail:'Check the values and try again')
+  return data
+}
+function say(text){const m=$('#msg');m.textContent=text;m.style.display=text?'block':'none';if(text)m.scrollIntoView({block:'nearest'})}
+const table=(head,rows)=>`<div class="scroll"><table><thead><tr>${head.map(h=>`<th>${h}</th>`).join('')}</tr></thead><tbody>${rows.map(r=>`<tr>${r.map(c=>`<td>${c}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`
+const mark=(ok,yes,no)=>`<span class="${ok?'ok':'bad'}">${ok?yes:no}</span>`
+const opts=(list,chosen)=>list.map(([v,n])=>`<option value="${v}"${v===chosen?' selected':''}>${n}</option>`).join('')
+const picker=names=>`<label>Model <select id="pick">${names.map(([k,n])=>`<option value="${k}"${k===key?' selected':''}>${n}</option>`).join('')}</select></label>`
+const NAMES=[['readmit','Hospital admission risk'],['er','Repeat emergency room use'],['caregap','Missed follow-up care']]
+
+const views={
+ async Models(){
+  const b=await api('board')
+  return `<section class="card"><h2>Models in production</h2>
+  <p class="mute">Latest month with complete outcomes, 2026-05. Built from ${b.rows.claims.toLocaleString()} claim rows for ${b.rows.members.toLocaleString()} member records.</p>
+  ${table(['Model','Predicts','Outreach','Version','AUC / floor','Drift (PSI)','Scores ready','Status'],b.models.map(m=>[
+   `<button data-open="${m.key}">${esc(m.name)}</button>`,esc(m.predicts),esc(m.outreach),m.version,`${m.auc.toFixed(3)} / ${m.floor.toFixed(2)}`,
+   m.psi.toFixed(3),m.job_done,mark(m.status==='Within service levels',m.status,m.status)]))}
+  <div class="row"><button id="reset">Reset sample data</button></div></section>
+  <section class="card"><h2>Team work: what is blocking us</h2>
+  ${table(['Model','Item','Owner','Next step'],b.work.map(w=>[esc(w.model),esc(w.item),w.owner,w.next]))}</section>`
+ },
+ async Dataset(){
+  const d=await api('dataset?leaky='+leaky)
+  return `<section class="card"><h2>Training dataset, built in DuckDB</h2>
+  <p>${d.training_rows.toLocaleString()} members, ${d.columns.length} features from ${d.rows.claims.toLocaleString()} claim rows. Day 365 is the scoring date.</p>
+  <div class="row"><label><input type="checkbox" id="leaky"${leaky?' checked':''}> Add the "visits around the scoring date" feature</label></div>
+  <p>Leak check: ${d.leaking.length?mark(false,'','Uses claims from after the scoring date: '+d.leaking.join(', ')):mark(true,'No column changes when later claims are removed','')}</p>
+  <pre>${esc(d.sql)}</pre>
+  <h3>First rows</h3>${table(d.columns,d.sample.map(r=>d.columns.map(c=>r[c])))}</section>`
+ },
+ async Release(){
+  const d=await api('models/'+key),c=d.candidate,s=d.serving.metrics
+  const metrics=(v,on,m)=>[v,on,m.auc.toFixed(3),m.calibration_error.toFixed(3),Math.round(m.precision_at_capacity*100)+'%',Math.round(m.rate*100)+'%',
+    Object.entries(m.recall_by_group).map(([g,x])=>`${g} ${Math.round(x*100)}%`).join(', ')]
+  let out=`<section class="card"><h2>${esc(d.name)}: train a candidate</h2><p class="mute">Predicts ${esc(d.predicts)}. Outreach: ${esc(d.outreach)} for the top ${Math.round(d.capacity*100)}% of members.</p>
+  <div class="row">${picker(NAMES)}
+  <label>Method <select id="algo">${opts([['logistic','Logistic regression'],['boosted','Gradient-boosted trees']],algo)}</select></label>
+  <label>Data <select id="cohort">${opts([['0','Training population'],['6','May 2026 members']],cohort)}</select></label>
+  <label><input type="checkbox" id="leaky"${leaky?' checked':''}> Include the leaky feature</label>
+  <button class="go" id="train">Train candidate</button></div></section>`
+  out+=`<section class="card"><h2>Held-out results</h2>${table(['Version','Tested on','AUC','Calibration error','Right among contacted','Base rate','Reached, by group'],
+    [metrics(`Serving ${d.serving.version}`,d.serving.tested_on,s),...(c?[metrics(`Candidate ${c.version}`,c.tested_on,c.metrics)]:[])])}</section>`
+  if(c){out+=`<section class="card"><h2>Release gates for ${c.version}</h2>${table(['Check','Result','Measured'],c.gates.map(g=>[esc(g.label),mark(g.pass,'Pass','Fail'),esc(g.detail)]))}
+  <h3>Sign-offs</h3><div class="row"><label>Your name <input id="who" value="Team manager" maxlength="40"></label></div>
+  <div class="row">${d.signoffs.map(r=>c.signed[r]?`<span class="ok">${r}: signed by ${esc(c.signed[r])}</span>`:`<button data-sign="${r}">Sign as ${r}</button>`).join('')}</div>
+  <div class="row"><button class="go" id="release">Release ${c.version}</button></div></section>`}
+  out+=`<section class="card"><h2>Leadership memo</h2><p>One page in plain words: what the model does, where it is weakest and what to decide.</p>
+  <pre id="memo">${esc(await (await fetch(`/api/models/${key}/memo`)).text())}</pre><a href="/api/models/${key}/memo" download>Download memo</a></section>`
+  return out
+ },
+ async Monitor(){
+  const d=await api('models/'+key)
+  return `<section class="card"><h2>${esc(d.name)}: service levels by month</h2><div class="row">${picker(NAMES)}</div>
+  <p class="mute">Serving ${d.serving.version}, ${d.serving.algorithm}.${d.retired?' Retired.':''} Scores are due by 06:00. Drift counts from a PSI of 0.20.</p>
+  ${table(['Month','AUC','Floor','Largest drift (PSI)','Scores ready','Finding'],d.months.map(m=>[m.month,m.auc.toFixed(3),m.floor.toFixed(2),
+   `${m.psi.toFixed(3)} ${m.psi_feature}`,m.job_done,m.problems.length?mark(false,'',m.problems.join('; ')):mark(true,'Within limits','')]))}
+  <div class="row"><button class="go" id="retrain">Retrain on May members</button><button id="rollback">Roll back one version</button><button id="retire">Retire model</button></div></section>`
+ },
+ async 'Audit log'(){
+  const l=await api('log')
+  return `<section class="card"><h2>Audit log</h2><p class="mute">Each entry carries a hash of the one before it.</p>
+  ${table(['#','Who','Action','Detail','Hash'],l.map(e=>[e.n,esc(e.who),esc(e.action),esc(e.detail),e.hash]))}</section>`
+ }
+}
+async function render(keep){
+  if(!keep)say('')
+  $('#nav').innerHTML=TABS.map(t=>`<button data-tab="${t}"${t===tab?' aria-current="page"':''}>${t}</button>`).join('')
+  try{$('#view').innerHTML=await views[tab]()}catch(e){say(e.message)}
+}
+async function act(fn){
+  say('')
+  try{await fn();await render()}catch(e){await render();say(e.message)}
+}
+document.addEventListener('click',e=>{
+  const t=e.target.closest('button');if(!t)return
+  const who=$('#who')?.value||'Team manager'
+  if(t.dataset.tab){tab=t.dataset.tab;render()}
+  else if(t.dataset.open){key=t.dataset.open;tab='Monitor';render()}
+  else if(t.dataset.sign)act(()=>api(`models/${key}/sign`,{role:t.dataset.sign,who}))
+  else if(t.id==='reset')act(()=>api('reset',{}))
+  else if(t.id==='release')act(()=>api(`models/${key}/release`,{who}))
+  else if(t.id==='train'){const body={algorithm:$('#algo').value,cohort:+$('#cohort').value,leaky:$('#leaky').checked};t.disabled=true;t.textContent='Training…';act(()=>api(`models/${key}/train`,body))}
+  else if(t.id==='retrain')act(async()=>{await api(`models/${key}/train`,{algorithm:'logistic',cohort:6});tab='Release'})
+  else if(t.id==='rollback')act(()=>api(`models/${key}/rollback`,{who}))
+  else if(t.id==='retire')act(()=>api(`models/${key}/retire`,{who}))
+})
+document.addEventListener('change',e=>{
+  if(e.target.id==='algo')algo=e.target.value
+  if(e.target.id==='cohort')cohort=e.target.value
+  if(e.target.id==='pick'){key=e.target.value;render()}
+  if(e.target.id==='leaky'){leaky=e.target.checked;if(tab==='Dataset')render()}
+})
+render()
+</script>
+</body>
+</html>

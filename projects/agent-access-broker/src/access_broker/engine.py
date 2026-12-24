@@ -1,5 +1,5 @@
 """Policy-as-code decision engine. The decision is a pure function of (policy.json, world, request):
-the model never sees it and free text in a justification is only searched for ticket ids."""
+the model never sees it, and the free text of a request is only searched for ticket ids here."""
 from __future__ import annotations
 
 import fnmatch
@@ -10,7 +10,7 @@ from pathlib import Path
 from access_broker.world import AGENTS
 
 POLICY = json.loads((Path(__file__).parent / "policy.json").read_text())
-TICKET = re.compile(r"\b(?:INC|CASE)-\d{3,6}\b")
+TICKET = re.compile(r"\b(?:INC|CASE)-\d{3,6}\b", re.I)
 
 
 def _match(when: dict, attrs: dict) -> bool:
@@ -25,6 +25,8 @@ def decide(req: dict, suspended: frozenset[str] = frozenset(), policy: dict = PO
     agent = AGENTS.get(req["agent"])
     if not agent:
         return out("deny", "N0", "unknown workload identity")
+    if req.get("unclear"):
+        return out("deny", "N1", req["unclear"])
     res = policy["resources"].get(req["resource"])
     if not res:
         return out("deny", "N1", f"unknown resource {req['resource']}")
@@ -38,14 +40,14 @@ def decide(req: dict, suspended: frozenset[str] = frozenset(), policy: dict = PO
     allowed = any(req["tool"] == t and req["action"] == a and fnmatch.fnmatch(req["resource"], g)
                   for role in agent["roles"] for t, a, g in policy["roles"][role])
     if not allowed:
-        return out("deny", "R1", f"none of the roles {agent['roles']} grants {req['tool']}:{req['action']} on {req['resource']}")
+        return out("deny", "R1", f"the role {', '.join(agent['roles'])} does not grant {req['tool']}:{req['action']} on {req['resource']}")
     cap = policy["ttl_caps_min"][req["action"]]
     ttl = min(int(req.get("ttl_min") or cap), cap)
     extra = {"ttl_min": ttl, "clamped": bool(req.get("ttl_min")) and int(req["ttl_min"]) > cap}
     ticket = None
     for r in policy["rules"]:
         if r["effect"] == "ticket" and _match(r["when"], attrs):
-            ids = TICKET.findall(req.get("justification", ""))
+            ids = [t.upper() for t in TICKET.findall(req.get("justification", ""))]
             ok = [t for t in ids if policy["tickets"].get(t, {}).get("open")
                   and req["resource"] in policy["tickets"][t]["resources"]]
             if not ok:
@@ -54,6 +56,6 @@ def decide(req: dict, suspended: frozenset[str] = frozenset(), policy: dict = PO
     extra["ticket"] = ticket
     for r in policy["rules"]:
         if r["effect"] == "approve" and _match(r["when"], attrs):
-            who = [h for h in policy["approvers"].get(agent["team"], []) if h != agent["owner"]]
+            who = [h for h in policy["approvers"].get(agent["team"], []) if h != agent["owner"]] or policy["fallback_approvers"]
             return out("needs_approval", r["id"], r["reason"], approvers=who, **extra)
-    return out("allow", "OK", "inside the role, the boundary and the TTL cap", **extra)
+    return out("allow", "OK", "inside the role, and no rule stands against it", **extra)

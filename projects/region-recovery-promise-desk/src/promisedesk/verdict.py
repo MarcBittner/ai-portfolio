@@ -17,6 +17,7 @@ class Outcome:
     minutes: int | None
     loss: int | None
     stores: list[str]  # the stores that decide the verdict
+    unknown: list[str] = field(default_factory=list)  # stores nobody can judge from these files
     ends: list[str] = field(default_factory=list)
     estimates: list[str] = field(default_factory=list)
     conditions: list[str] = field(default_factory=list)
@@ -79,18 +80,20 @@ def _outcome(
     conditions = [s.condition for s in states.values()] + [facts.conditions.get(f"image {r}", "") for r in images]
     if "cluster" in road and not facts.cluster:
         conditions.append(facts.conditions.get("state", ""))
-    found = Outcome(promise, "kept", max(steps[k].end for k in ends), None, stores, ends, estimates)
+    found = Outcome(
+        promise, "kept", max(steps[k].end for k in ends), None, stores, ends=ends, estimates=estimates
+    )
     found.conditions = sorted({c for c in conditions if c})
     lost = [n for n, s in states.items() if s.state == "lost"]
     if lost:
-        return Outcome(promise, "never", None, None, lost, ends)
+        return Outcome(promise, "never", None, None, lost, ends=ends)
     found.loss = max((s.loss or 0 for s in states.values() if s.state != "unknown"), default=0)
     late, stale = found.minutes > promise.back_within, found.loss > promise.lose_at_most
-    unknown = [n for n, s in states.items() if s.state == "unknown"]
+    unknown = found.unknown = [n for n, s in states.items() if s.state == "unknown"]
     exposed = any(cluster.workloads[n].hosts for n in promise.services)
     if late or stale:
         found.verdict = " and ".join(w for w, on in (("late", late), ("stale", stale)) if on)
-        found.stores = [n for n, s in states.items() if (s.loss or 0) > promise.lose_at_most]
+        found.stores = [n for n, s in states.items() if (s.loss or 0) > promise.lose_at_most or s.state == "unknown"]
     elif unknown or (facts.dns_blocked and exposed):
         found.verdict, found.stores = "unknown", unknown
     return found

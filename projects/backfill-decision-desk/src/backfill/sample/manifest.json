@@ -1,0 +1,544 @@
+{
+ "metadata": {
+  "dbt_schema_version": "https://schemas.getdbt.com/dbt/manifest/v12.json",
+  "dbt_version": "1.12.8",
+  "project_name": "monitor_platform",
+  "adapter_type": "duckdb"
+ },
+ "nodes": {
+  "model.monitor_platform.payer_claim_file": {
+   "unique_id": "model.monitor_platform.payer_claim_file",
+   "name": "payer_claim_file",
+   "resource_type": "model",
+   "relation_name": "\"analytics\".\"core\".\"payer_claim_file\"",
+   "compiled_code": "\nselect session_id, payer, upload_date, wear_class\nfrom \"analytics\".\"core\".\"billable_sessions\"",
+   "config": {
+    "meta": {
+     "partition_by": "upload_date",
+     "released": true,
+     "minutes": {
+      "fixed": 4,
+      "per_day": 3
+     }
+    },
+    "materialized": "incremental",
+    "incremental_strategy": "append",
+    "unique_key": "session_id"
+   },
+   "depends_on": {
+    "nodes": [
+     "model.monitor_platform.billable_sessions"
+    ]
+   }
+  },
+  "model.monitor_platform.dim_clinics": {
+   "unique_id": "model.monitor_platform.dim_clinics",
+   "name": "dim_clinics",
+   "resource_type": "model",
+   "relation_name": "\"analytics\".\"core\".\"dim_clinics\"",
+   "compiled_code": "\nselect clinic_id, clinic_name, region from \"analytics\".\"landing\".\"clinics\"",
+   "config": {
+    "meta": {
+     "minutes": {
+      "fixed": 3,
+      "per_day": 0
+     }
+    },
+    "materialized": "table"
+   },
+   "depends_on": {
+    "nodes": [
+     "source.monitor_platform.landing.clinics"
+    ]
+   }
+  },
+  "model.monitor_platform.stg_wear_sessions": {
+   "unique_id": "model.monitor_platform.stg_wear_sessions",
+   "name": "stg_wear_sessions",
+   "resource_type": "model",
+   "relation_name": "\"analytics\".\"core\".\"stg_wear_sessions\"",
+   "compiled_code": "\nselect\n    session_id, patch_id, order_id, clinic_id, firmware,\n    cast(upload_date as date) as upload_date,\n    worn_hours, gap_minutes\nfrom \"analytics\".\"landing\".\"wear_sessions\"",
+   "config": {
+    "materialized": "view"
+   },
+   "depends_on": {
+    "nodes": [
+     "source.monitor_platform.landing.wear_sessions"
+    ]
+   }
+  },
+  "model.monitor_platform.order_to_upload_days": {
+   "unique_id": "model.monitor_platform.order_to_upload_days",
+   "name": "order_to_upload_days",
+   "resource_type": "model",
+   "relation_name": "\"analytics\".\"core\".\"order_to_upload_days\"",
+   "compiled_code": "\nselect w.session_id, o.payer, w.upload_date, date_diff('day', o.order_date, w.upload_date) as days_to_upload\nfrom \"analytics\".\"core\".\"fct_wear_sessions\" w\njoin \"analytics\".\"core\".\"stg_orders\" o on o.order_id = w.order_id",
+   "config": {
+    "meta": {
+     "partition_by": "upload_date",
+     "minutes": {
+      "fixed": 5,
+      "per_day": 8
+     }
+    },
+    "materialized": "incremental",
+    "incremental_strategy": "merge",
+    "unique_key": "session_id"
+   },
+   "depends_on": {
+    "nodes": [
+     "model.monitor_platform.fct_wear_sessions",
+     "model.monitor_platform.stg_orders"
+    ]
+   }
+  },
+  "model.monitor_platform.clinic_scorecard_monthly": {
+   "unique_id": "model.monitor_platform.clinic_scorecard_monthly",
+   "name": "clinic_scorecard_monthly",
+   "resource_type": "model",
+   "relation_name": "\"analytics\".\"core\".\"clinic_scorecard_monthly\"",
+   "compiled_code": "\nselect\n    d.clinic_id, c.region,\n    cast(date_trunc('month', d.upload_date) as date) as month_start,\n    sum(d.sessions) as sessions,\n    round(sum(d.worn_hours) / sum(d.sessions) / 24, 2) as avg_worn_days\nfrom \"analytics\".\"core\".\"clinic_wear_daily\" d\njoin \"analytics\".\"core\".\"dim_clinics\" c on c.clinic_id = d.clinic_id\ngroup by all",
+   "config": {
+    "meta": {
+     "partition_by": "month_start",
+     "minutes": {
+      "fixed": 4,
+      "per_day": 4
+     }
+    },
+    "materialized": "incremental",
+    "incremental_strategy": "merge",
+    "unique_key": [
+     "clinic_id",
+     "month_start"
+    ]
+   },
+   "depends_on": {
+    "nodes": [
+     "model.monitor_platform.clinic_wear_daily",
+     "model.monitor_platform.dim_clinics"
+    ]
+   }
+  },
+  "model.monitor_platform.fct_wear_sessions": {
+   "unique_id": "model.monitor_platform.fct_wear_sessions",
+   "name": "fct_wear_sessions",
+   "resource_type": "model",
+   "relation_name": "\"analytics\".\"core\".\"fct_wear_sessions\"",
+   "compiled_code": "\nselect\n    session_id, patch_id, order_id, clinic_id, firmware, upload_date,\n    worn_hours, round(worn_hours / 24, 2) as worn_days, gap_minutes\nfrom \"analytics\".\"core\".\"stg_wear_sessions\"\n",
+   "config": {
+    "meta": {
+     "partition_by": "upload_date",
+     "minutes": {
+      "fixed": 6,
+      "per_day": 27
+     }
+    },
+    "materialized": "incremental",
+    "incremental_strategy": "merge",
+    "unique_key": "session_id"
+   },
+   "depends_on": {
+    "nodes": [
+     "model.monitor_platform.stg_wear_sessions"
+    ]
+   }
+  },
+  "model.monitor_platform.firmware_rollout_daily": {
+   "unique_id": "model.monitor_platform.firmware_rollout_daily",
+   "name": "firmware_rollout_daily",
+   "resource_type": "model",
+   "relation_name": "\"analytics\".\"core\".\"firmware_rollout_daily\"",
+   "compiled_code": "\nselect firmware, upload_date, count(*) as sessions, sum(gap_minutes) as gap_minutes\nfrom \"analytics\".\"core\".\"fct_wear_sessions\"\ngroup by firmware, upload_date",
+   "config": {
+    "meta": {
+     "partition_by": "upload_date",
+     "minutes": {
+      "fixed": 4,
+      "per_day": 6
+     }
+    },
+    "materialized": "incremental",
+    "incremental_strategy": "delete+insert",
+    "unique_key": [
+     "firmware",
+     "upload_date"
+    ]
+   },
+   "depends_on": {
+    "nodes": [
+     "model.monitor_platform.fct_wear_sessions"
+    ]
+   }
+  },
+  "model.monitor_platform.billable_sessions": {
+   "unique_id": "model.monitor_platform.billable_sessions",
+   "name": "billable_sessions",
+   "resource_type": "model",
+   "relation_name": "\"analytics\".\"core\".\"billable_sessions\"",
+   "compiled_code": "\nselect\n    w.session_id, w.clinic_id, o.payer, w.upload_date,\n    case when w.worn_hours > 168 then 'over 7 days' else '2 to 7 days' end as wear_class\nfrom \"analytics\".\"core\".\"fct_wear_sessions\" w\njoin \"analytics\".\"core\".\"stg_orders\" o on o.order_id = w.order_id\nwhere w.worn_hours >= 48",
+   "config": {
+    "meta": {
+     "partition_by": "upload_date",
+     "minutes": {
+      "fixed": 5,
+      "per_day": 15
+     }
+    },
+    "materialized": "incremental",
+    "incremental_strategy": "merge",
+    "unique_key": "session_id"
+   },
+   "depends_on": {
+    "nodes": [
+     "model.monitor_platform.fct_wear_sessions",
+     "model.monitor_platform.stg_orders"
+    ]
+   }
+  },
+  "model.monitor_platform.clinic_wear_28d": {
+   "unique_id": "model.monitor_platform.clinic_wear_28d",
+   "name": "clinic_wear_28d",
+   "resource_type": "model",
+   "relation_name": "\"analytics\".\"core\".\"clinic_wear_28d\"",
+   "compiled_code": "\nwith rolling as (\n    select\n        clinic_id, upload_date,\n        sum(sessions) over last_28d as sessions_28d,\n        sum(worn_hours) over last_28d as worn_hours_28d\n    from \"analytics\".\"core\".\"clinic_wear_daily\"\n    window last_28d as (\n        partition by clinic_id order by upload_date\n        range between interval 27 day preceding and current row\n    )\n)\nselect\n    clinic_id, upload_date, sessions_28d,\n    round(worn_hours_28d / sessions_28d / 24, 2) as avg_worn_days_28d\nfrom rolling",
+   "config": {
+    "meta": {
+     "partition_by": "upload_date",
+     "minutes": {
+      "fixed": 5,
+      "per_day": 9
+     }
+    },
+    "materialized": "incremental",
+    "incremental_strategy": "delete+insert",
+    "unique_key": [
+     "clinic_id",
+     "upload_date"
+    ]
+   },
+   "depends_on": {
+    "nodes": [
+     "model.monitor_platform.clinic_wear_daily"
+    ]
+   }
+  },
+  "model.monitor_platform.assistant_clinic_facts": {
+   "unique_id": "model.monitor_platform.assistant_clinic_facts",
+   "name": "assistant_clinic_facts",
+   "resource_type": "model",
+   "relation_name": "\"analytics\".\"core\".\"assistant_clinic_facts\"",
+   "compiled_code": "\nselect\n    clinic_id, upload_date,\n    'Clinic ' || clinic_id || ' averaged ' || avg_worn_days_28d || ' days of wear over the 28 days to '\n        || upload_date || ', from ' || sessions_28d || ' returned monitors.' as fact\nfrom \"analytics\".\"core\".\"clinic_wear_28d\"",
+   "config": {
+    "meta": {
+     "partition_by": "upload_date",
+     "minutes": {
+      "fixed": 10,
+      "per_day": 18
+     }
+    },
+    "materialized": "incremental",
+    "incremental_strategy": "merge",
+    "unique_key": [
+     "clinic_id",
+     "upload_date"
+    ]
+   },
+   "depends_on": {
+    "nodes": [
+     "model.monitor_platform.clinic_wear_28d"
+    ]
+   }
+  },
+  "model.monitor_platform.clinic_wear_daily": {
+   "unique_id": "model.monitor_platform.clinic_wear_daily",
+   "name": "clinic_wear_daily",
+   "resource_type": "model",
+   "relation_name": "\"analytics\".\"core\".\"clinic_wear_daily\"",
+   "compiled_code": "\nselect\n    clinic_id, upload_date,\n    count(*) as sessions,\n    sum(worn_hours) as worn_hours\nfrom \"analytics\".\"core\".\"fct_wear_sessions\"\n\ngroup by clinic_id, upload_date",
+   "config": {
+    "meta": {
+     "partition_by": "upload_date",
+     "minutes": {
+      "fixed": 4,
+      "per_day": 7
+     }
+    },
+    "materialized": "incremental",
+    "incremental_strategy": "append",
+    "unique_key": [
+     "clinic_id",
+     "upload_date"
+    ]
+   },
+   "depends_on": {
+    "nodes": [
+     "model.monitor_platform.fct_wear_sessions"
+    ]
+   }
+  },
+  "model.monitor_platform.short_wear_calls": {
+   "unique_id": "model.monitor_platform.short_wear_calls",
+   "name": "short_wear_calls",
+   "resource_type": "model",
+   "relation_name": "\"analytics\".\"core\".\"short_wear_calls\"",
+   "compiled_code": "\nselect session_id, patch_id, clinic_id, upload_date, worn_hours\nfrom \"analytics\".\"core\".\"fct_wear_sessions\"\nwhere worn_hours < 48",
+   "config": {
+    "meta": {
+     "partition_by": "upload_date",
+     "minutes": {
+      "fixed": 3,
+      "per_day": 5
+     }
+    },
+    "materialized": "incremental",
+    "incremental_strategy": "merge",
+    "unique_key": "session_id"
+   },
+   "depends_on": {
+    "nodes": [
+     "model.monitor_platform.fct_wear_sessions"
+    ]
+   }
+  },
+  "model.monitor_platform.stg_orders": {
+   "unique_id": "model.monitor_platform.stg_orders",
+   "name": "stg_orders",
+   "resource_type": "model",
+   "relation_name": "\"analytics\".\"core\".\"stg_orders\"",
+   "compiled_code": "\nselect order_id, clinic_id, upper(payer) as payer, cast(order_date as date) as order_date\nfrom \"analytics\".\"landing\".\"orders\"",
+   "config": {
+    "materialized": "view"
+   },
+   "depends_on": {
+    "nodes": [
+     "source.monitor_platform.landing.orders"
+    ]
+   }
+  }
+ },
+ "sources": {
+  "source.monitor_platform.landing.wear_sessions": {
+   "unique_id": "source.monitor_platform.landing.wear_sessions",
+   "name": "wear_sessions",
+   "source_name": "landing",
+   "identifier": "wear_sessions",
+   "relation_name": "\"analytics\".\"landing\".\"wear_sessions\"",
+   "loaded_at_field": "upload_date",
+   "description": "One row per returned heart monitor patch, as the device cloud sends it.",
+   "config": {
+    "meta": {
+     "keep_days": 21,
+     "key": "session_id"
+    }
+   },
+   "columns": {
+    "session_id": {
+     "name": "session_id"
+    },
+    "patch_id": {
+     "name": "patch_id"
+    },
+    "order_id": {
+     "name": "order_id"
+    },
+    "clinic_id": {
+     "name": "clinic_id"
+    },
+    "firmware": {
+     "name": "firmware"
+    },
+    "upload_date": {
+     "name": "upload_date"
+    },
+    "worn_hours": {
+     "name": "worn_hours"
+    },
+    "gap_minutes": {
+     "name": "gap_minutes"
+    }
+   }
+  },
+  "source.monitor_platform.landing.orders": {
+   "unique_id": "source.monitor_platform.landing.orders",
+   "name": "orders",
+   "source_name": "landing",
+   "identifier": "orders",
+   "relation_name": "\"analytics\".\"landing\".\"orders\"",
+   "loaded_at_field": "order_date",
+   "description": "Monitor orders from clinics. A full copy arrives every night.",
+   "config": {
+    "meta": {
+     "key": "order_id"
+    }
+   },
+   "columns": {
+    "order_id": {
+     "name": "order_id"
+    },
+    "clinic_id": {
+     "name": "clinic_id"
+    },
+    "payer": {
+     "name": "payer"
+    },
+    "order_date": {
+     "name": "order_date"
+    }
+   }
+  },
+  "source.monitor_platform.landing.clinics": {
+   "unique_id": "source.monitor_platform.landing.clinics",
+   "name": "clinics",
+   "source_name": "landing",
+   "identifier": "clinics",
+   "relation_name": "\"analytics\".\"landing\".\"clinics\"",
+   "loaded_at_field": null,
+   "description": "Clinic reference list. A full copy arrives every night.",
+   "config": {
+    "meta": {
+     "key": "clinic_id"
+    }
+   },
+   "columns": {
+    "clinic_id": {
+     "name": "clinic_id"
+    },
+    "clinic_name": {
+     "name": "clinic_name"
+    },
+    "region": {
+     "name": "region"
+    }
+   }
+  }
+ },
+ "exposures": {
+  "exposure.monitor_platform.revenue_pack": {
+   "unique_id": "exposure.monitor_platform.revenue_pack",
+   "name": "revenue_pack",
+   "label": "Weekly revenue pack",
+   "type": "dashboard",
+   "owner": {
+    "email": "finance@example.com",
+    "name": "Finance"
+   },
+   "depends_on": {
+    "nodes": [
+     "model.monitor_platform.billable_sessions"
+    ]
+   },
+   "config": {
+    "meta": {
+     "due": "2026-11-17T07:00",
+     "tier": 1
+    }
+   }
+  },
+  "exposure.monitor_platform.nurse_call_list": {
+   "unique_id": "exposure.monitor_platform.nurse_call_list",
+   "name": "nurse_call_list",
+   "label": "Short-wear call list for nurses",
+   "type": "application",
+   "owner": {
+    "email": "clinical-ops@example.com",
+    "name": "Clinical operations"
+   },
+   "depends_on": {
+    "nodes": [
+     "model.monitor_platform.short_wear_calls"
+    ]
+   },
+   "config": {
+    "meta": {
+     "due": "2026-11-17T08:00",
+     "tier": 1
+    }
+   }
+  },
+  "exposure.monitor_platform.clinic_scorecard": {
+   "unique_id": "exposure.monitor_platform.clinic_scorecard",
+   "name": "clinic_scorecard",
+   "label": "Clinic quality scorecard",
+   "type": "dashboard",
+   "owner": {
+    "email": "quality@example.com",
+    "name": "Quality"
+   },
+   "depends_on": {
+    "nodes": [
+     "model.monitor_platform.clinic_scorecard_monthly",
+     "model.monitor_platform.clinic_wear_28d"
+    ]
+   },
+   "config": {
+    "meta": {
+     "due": "2026-11-17T17:00",
+     "tier": 2
+    }
+   }
+  },
+  "exposure.monitor_platform.payer_claims": {
+   "unique_id": "exposure.monitor_platform.payer_claims",
+   "name": "payer_claims",
+   "label": "Claim file sent to payers",
+   "type": "application",
+   "owner": {
+    "email": "billing@example.com",
+    "name": "Billing"
+   },
+   "depends_on": {
+    "nodes": [
+     "model.monitor_platform.payer_claim_file"
+    ]
+   },
+   "config": {
+    "meta": {
+     "due": "2026-11-18T12:00",
+     "tier": 1
+    }
+   }
+  },
+  "exposure.monitor_platform.clinic_assistant": {
+   "unique_id": "exposure.monitor_platform.clinic_assistant",
+   "name": "clinic_assistant",
+   "label": "AI assistant for clinic managers",
+   "type": "ml",
+   "owner": {
+    "email": "ai-products@example.com",
+    "name": "AI products"
+   },
+   "depends_on": {
+    "nodes": [
+     "model.monitor_platform.assistant_clinic_facts"
+    ]
+   },
+   "config": {
+    "meta": {
+     "tier": 2
+    }
+   }
+  },
+  "exposure.monitor_platform.firmware_watch": {
+   "unique_id": "exposure.monitor_platform.firmware_watch",
+   "name": "firmware_watch",
+   "label": "Firmware rollout watch",
+   "type": "dashboard",
+   "owner": {
+    "email": "device@example.com",
+    "name": "Device engineering"
+   },
+   "depends_on": {
+    "nodes": [
+     "model.monitor_platform.firmware_rollout_daily"
+    ]
+   },
+   "config": {
+    "meta": {
+     "due": "2026-11-17T09:00",
+     "tier": 2
+    }
+   }
+  }
+ }
+}

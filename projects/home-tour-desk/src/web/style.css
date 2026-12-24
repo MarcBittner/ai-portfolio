@@ -1,0 +1,31 @@
+* { box-sizing: border-box; }
+body { margin: 0; font: 15px/1.45 system-ui, sans-serif; color: #17222d; background: #f4f6f8; }
+header { background: #10324a; color: #fff; padding: 18px 20px; }
+header h1 { margin: 0 0 4px; font-size: 22px; }
+header p { margin: 0; color: #c9dbe8; max-width: 70ch; }
+main { max-width: 1180px; margin: 0 auto; padding: 14px; }
+nav { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+button, input, select { font: inherit; max-width: 100%; }
+button { border: 1px solid #b7c3ce; background: #fff; border-radius: 6px; padding: 7px 12px; cursor: pointer; color: inherit; }
+button.on, button.primary { background: #0b6bcb; border-color: #0b6bcb; color: #fff; }
+input, select { border: 1px solid #b7c3ce; border-radius: 6px; padding: 7px 8px; background: #fff; }
+.card { background: #fff; border: 1px solid #dbe2e8; border-radius: 10px; padding: 14px; margin-bottom: 12px; min-width: 0; }
+.row { display: flex; flex-wrap: wrap; gap: 8px; align-items: end; }
+.row label { display: flex; flex-direction: column; font-size: 12px; color: #52616f; gap: 2px; }
+.row label.check { flex-direction: row; align-items: center; gap: 4px; padding-bottom: 8px; }
+.grow { flex: 1 1 220px; }
+.split { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: 12px; align-items: start; }
+@media (max-width: 800px) { .split { grid-template-columns: minmax(0, 1fr); } }
+.scroll { overflow-x: auto; }
+table { border-collapse: collapse; width: 100%; }
+th, td { text-align: left; padding: 7px 8px; border-bottom: 1px solid #e6ebf0; white-space: nowrap; }
+th { font-size: 12px; color: #52616f; }
+tr.pick { background: #e8f2fd; }
+.note { color: #52616f; font-size: 13px; }
+.error { background: #fdecec; border: 1px solid #e8a3a3; border-radius: 8px; padding: 10px; margin: 8px 0; }
+.ok { background: #e7f5ea; border: 1px solid #9fd0ab; border-radius: 8px; padding: 10px; margin: 8px 0; }
+.alert { background: #fff4df; border: 1px solid #e6bd66; border-radius: 8px; padding: 10px; margin-bottom: 8px; }
+.tag { border-radius: 99px; padding: 2px 8px; font-size: 12px; background: #e7f5ea; white-space: nowrap; }
+.tag.wait { background: #fff4df; }
+.log { font: 12px/1.5 ui-monospace, monospace; }
+h2 { font-size: 16px; margin: 0 0 8px; }

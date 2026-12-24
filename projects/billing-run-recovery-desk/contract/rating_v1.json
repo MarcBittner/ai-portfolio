@@ -1,0 +1,25 @@
+{
+  "request": {
+    "invoices": [
+      {"invoice_id": "INV-1", "currency": "USD", "plan": "growth", "orders": 1730, "service_days": 31, "period_days": 31, "credit_minor": 2000, "tax_bps": 825},
+      {"invoice_id": "INV-2", "currency": "USD", "plan": "gold", "orders": 0, "service_days": 31, "period_days": 31, "credit_minor": 0, "tax_bps": 0}
+    ]
+  },
+  "response": {
+    "version": "v1",
+    "results": [
+      {
+        "invoice_id": "INV-1",
+        "due_minor": 10176,
+        "credit_left_minor": 0,
+        "lines": [
+          {"label": "growth plan", "minor": 10500},
+          {"label": "3 x 100 orders over 1500", "minor": 900},
+          {"label": "credit", "minor": -2000},
+          {"label": "tax 8.25%", "minor": 776}
+        ]
+      },
+      {"invoice_id": "INV-2", "error": "plan \"gold\" is not in the price book"}
+    ]
+  }
+}

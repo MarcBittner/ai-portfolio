@@ -1,0 +1,10 @@
+{
+  "theme": "sea",
+  "lines": {
+    "b1.say": "Look at four nets with seven shells in each. Four times seven is twenty-eight.",
+    "p1.question": "There are 6 nets with 8 shells in each. How many shells are there altogether?",
+    "p1.hint": "Think of 6 rows of 8 shells.",
+    "p2.question": "There are 2 nets with 14 shells in each. How many shells are there in total?",
+    "p2.hint": "Think of 2 rows of 14 shells."
+  }
+}

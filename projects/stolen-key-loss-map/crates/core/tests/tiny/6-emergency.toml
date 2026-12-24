@@ -1,0 +1,14 @@
+[promise]
+hours = 5
+keys_needed = 2
+[keys]
+emergency = { holder = "a", may = ["emergency-price-1", "emergency-price-2"] }
+stopper = { holder = "b", may = ["stop", "start"] }
+quoter = { holder = "c", may = ["swap"] }
+[limits]
+window = { cap = 100, hours = 2 }
+swap = { cap = 50, hours = 10, below_percent = 20 }
+price = { step_percent = 10, every_hours = 1, waits_hours = 1, max_age_hours = 2 }
+emergency_price = { signatures = 2, lowest_percent = 10 }
+[alarms]
+compare = { every_minutes = 120 }

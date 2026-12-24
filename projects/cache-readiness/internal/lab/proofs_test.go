@@ -46,3 +46,25 @@ func TestScalingSummaryQuotesTheRun(t *testing.T) {
 		t.Errorf("a steady run: %s", got)
 	}
 }
+
+// The whole-lookup p99 is mostly the stand-in database, so the run must say what Redis did.
+func TestScalingSummaryLeadsWithRedisTime(t *testing.T) {
+	t0 := time.Now()
+	ph := []phaseRun{
+		{name: "before, 3 shards", redisP99: 1.2, stamps: []Stamped{{Intended: t0, OK: true, MS: 22}}},
+		{name: "scale out to 4", slots: 4095, redisP99: 3.4, stamps: []Stamped{{Intended: t0.Add(time.Second), OK: true, MS: 22}}},
+	}
+	got := scalingSummary(t0, ph)[0]
+	for _, want := range []string{"Redis", "before, 3 shards 1.2 ms", "scale out to 4 3.4 ms"} {
+		if !strings.Contains(got, want) {
+			t.Errorf("no %q in the first sentence: %s", want, got)
+		}
+	}
+}
+
+func TestWorstRedisP99(t *testing.T) {
+	pts := []Point{{T: 100, RedisP99: 9}, {T: 1000, RedisP99: 2}, {T: 1500, RedisP99: 4}, {T: 9000, RedisP99: 7}}
+	if got := worstRedisP99(pts, time.UnixMilli(500), time.UnixMilli(2000)); got != 4 {
+		t.Errorf("worst between 500 and 2000 = %v, want 4", got)
+	}
+}

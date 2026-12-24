@@ -1,0 +1,71 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Workflow
+metadata:
+  name: checkout-api
+  annotations:
+    ci.dev/about: Service pipeline every checkout change ships through. Slow, but safe.
+spec:
+  entrypoint: ship
+  templates:
+    - name: ship
+      dag:
+        tasks:
+          - {name: checkout, template: checkout}
+          - {name: build, template: build, dependencies: [checkout]}
+          - {name: unit-tests, template: unit-tests, dependencies: [build]}
+          - {name: integration-tests, template: integration-tests, dependencies: [build]}
+          - {name: security-scan, template: security-scan, dependencies: [integration-tests]}
+          - {name: publish-image, template: publish-image, dependencies: [unit-tests, integration-tests, security-scan]}
+          - {name: deploy-staging, template: deploy-staging, dependencies: [publish-image]}
+          - {name: approve-production, template: approval, dependencies: [deploy-staging]}
+          - {name: deploy-production, template: deploy-production, dependencies: [approve-production]}
+    - name: checkout
+      activeDeadlineSeconds: 120
+      container: {image: "alpine/git:2.45.2"}
+      metadata: {annotations: {ci.dev/seconds: "25"}}
+    - name: build
+      activeDeadlineSeconds: 900
+      container: {image: "golang:1.24.0"}
+      metadata:
+        annotations:
+          ci.dev/seconds: "380"
+          ci.dev/fix: Restore the Go module and build cache
+          ci.dev/fix-seconds: "110"
+    - name: unit-tests
+      activeDeadlineSeconds: 900
+      retryStrategy: {limit: "2"}
+      container: {image: "golang:1.24.0"}
+      metadata:
+        annotations:
+          ci.dev/seconds: "260"
+          ci.dev/fix: Split unit tests into 4 shards
+          ci.dev/fix-seconds: "80"
+    - name: integration-tests
+      activeDeadlineSeconds: 1200
+      retryStrategy: {limit: "2"}
+      container: {image: "golang:1.24.0"}
+      metadata: {annotations: {ci.dev/seconds: "410"}}
+    - name: security-scan
+      activeDeadlineSeconds: 600
+      container: {image: "aquasec/trivy:0.56.2"}
+      metadata:
+        annotations:
+          ci.dev/seconds: "190"
+          ci.dev/fix: Scan beside the tests, not after them
+          ci.dev/fix-drop: integration-tests
+          ci.dev/fix-add: build
+    - name: publish-image
+      activeDeadlineSeconds: 300
+      retryStrategy: {limit: "3"}
+      container: {image: "gcr.io/kaniko-project/executor:v1.23.2"}
+      metadata: {annotations: {ci.dev/seconds: "70"}}
+    - name: deploy-staging
+      activeDeadlineSeconds: 600
+      container: {image: "quay.io/argoproj/argocd:v2.13.1"}
+      metadata: {annotations: {ci.dev/seconds: "140"}}
+    - name: approval
+      suspend: {}
+    - name: deploy-production
+      activeDeadlineSeconds: 900
+      container: {image: "quay.io/argoproj/argocd:v2.13.1"}
+      metadata: {annotations: {ci.dev/seconds: "210"}}

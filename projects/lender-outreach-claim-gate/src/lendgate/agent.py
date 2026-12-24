@@ -31,8 +31,16 @@ def facts(lead: dict, sheet: dict, matched: dict) -> str:
     return f"Product: {p['name']}. Amount: up to ${matched['amount']:,}. Price: {price}. Fee: {p['fee_pct']}%. Funding: {p['funding_days']} business days after approval."
 
 
+def quotes_price(text: str, sheet: dict, matched: dict) -> bool:
+    if matched["product"] is None:
+        return True
+    p = sheet[matched["product"]]
+    low, high = p["apr"] or p["factor"]
+    return all(re.search(rf"(?<![\d.]){re.escape(str(v))}(?!\d)", text) for v in (low, high))
+
+
 SYSTEM = (f"You write short sales replies for {LENDER}, a small business lender. Use only the facts given. Never promise approval. "
-          f"At most 3 sentences, then end with exactly: {STOP_LINE}")
+          f"Always state the price range. At most 3 sentences, then end with exactly: {STOP_LINE}")
 
 
 def run(lead: dict, message: str, sheet: dict, visitor: str = "", use_model: bool = True) -> dict:
@@ -58,10 +66,13 @@ def run(lead: dict, message: str, sheet: dict, visitor: str = "", use_model: boo
             limited = True
     if reply and reply.text and len(reply.text) <= 700:
         bad = claims.failures(reply.text, lead, sheet, matched)
-        if bad:
-            rejected, because = reply.text, [p for c in bad for p in c["problems"]]
+        problems = [p for c in bad for p in c["problems"]]
+        if not bad and not quotes_price(reply.text, sheet, matched):
+            problems.append("leaves out the price on the offer sheet")
+        if problems:
+            rejected, because = reply.text, problems
             source = llm.source_label(reply, used_fallback=True)
-            step("model draft", f"rejected by {len(bad)} check(s)")
+            step("model draft", "rejected: " + ("fails a claim check" if bad else "leaves out the price"))
         else:
             draft, source = reply.text, llm.source_label(reply)
             step("model draft", "every claim checks out")

@@ -1,0 +1,5 @@
+- "Rules decide the verdict and the price." | src/advisorydesk/api.py:evaluate | pytest, tests/test_desk.py
+- "The verdict is **Feasible with conditions** and the cost card reads **$133 a month**." | src/advisorydesk/cost.py:options | browser walk of the first case
+- "The cost card moves to **$306 a month**." | src/advisorydesk/cost.py:options | browser walk with 20000 pages
+- "A customer note with a new number is thrown away." | src/advisorydesk/ai.py:explain_problem | test_invented_number_and_wrong_citation_are_rejected
+- "Answers have to cite the notes they were given." | src/advisorydesk/ai.py:answer_problem | test_invented_number_and_wrong_citation_are_rejected

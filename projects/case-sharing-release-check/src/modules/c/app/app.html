@@ -1,0 +1,16 @@
+<template>
+  <header>
+    <h1>Who will see these cases after the release?</h1>
+    <p>A pre-release check for Salesforce case management. It reads role, permission set, sharing rule and Apex
+      source files and lists who gains or loses each case. The agency, people and cases are invented.</p>
+    <nav aria-label="Views">
+      <button type="button" onclick={showRelease} aria-pressed={releasePressed}>Release check</button>
+      <button type="button" onclick={showAccess} aria-pressed={accessPressed}>Who can see a case</button>
+    </nav>
+  </header>
+  <p lwc:if={error} role="alert">{error}</p>
+  <template lwc:if={org}>
+    <c-release-check lwc:if={isRelease} org={org}></c-release-check>
+    <c-access-grid lwc:if={isAccess} org={org}></c-access-grid>
+  </template>
+</template>

@@ -1,0 +1,16 @@
+name: Deal curator
+goal: Matches a buyer's brief to a publisher's inventory and sends a private deal
+asks: publisher
+data_region: us
+runs_per_day: 150
+value_per_month: 110000
+steps:
+  - {id: request, read: user_request}
+  - {id: brief, read: buyer_brief}
+  - {id: terms, read: deal_terms, must_have: true}
+  - {id: past_deals, read: deal_history}
+  - {id: match, model: large-global, from: [request, brief, terms, past_deals], tokens: [7000, 900]}
+  - {id: offer, act: send_deal, from: [match], share: 0.8}
+  - {id: summary, reply: caller, from: [match]}
+limits: {p95_ms: 5000, monthly_usd: 8000, reviewer_hours_per_day: 4}
+controls: []

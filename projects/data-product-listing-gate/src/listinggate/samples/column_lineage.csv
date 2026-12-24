@@ -1,0 +1,6 @@
+source_table_full_name,source_column_name,target_table_full_name,target_column_name
+ops_prod.silver.personnel,person_id,ops_prod.gold.unit_readiness,person_id
+ops_prod.silver.personnel,full_name,ops_prod.gold.unit_readiness,full_name
+ops_prod.silver.medical,profile_code,ops_prod.gold.unit_readiness,limiting_condition
+ops_prod.silver.medical,profile_code,ops_prod.gold.unit_readiness,deployable
+ops_prod.silver.personnel,full_name,ops_prod.gold.duty_roster,full_name

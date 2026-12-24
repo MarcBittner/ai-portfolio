@@ -1,0 +1,8 @@
+{
+  "theme": "music",
+  "lines": {
+    "b1.say": "There are twenty drumsticks. We want three quarters of them.",
+    "p1.question": "There are 24 drumsticks. 2/3 of them are red. How many drumsticks are red?",
+    "p1.hint": "Share 24 drumsticks into 3 equal parts first."
+  }
+}

@@ -1,0 +1,14 @@
+AWSTemplateFormatVersion: "2010-09-09"
+Description: Parcel map, production. Parent stack.
+Resources:
+  DataStack:
+    Type: AWS::CloudFormation::Stack
+    Properties:
+      TemplateURL: https://parcel-map-templates.s3.amazonaws.com/2026.10.2/data.yaml
+  TilesStack:
+    Type: AWS::CloudFormation::Stack
+    Properties:
+      TemplateURL: https://parcel-map-templates.s3.amazonaws.com/2026.10.2/tiles.yaml
+      Parameters:
+        DatabaseHost: !GetAtt DataStack.Outputs.DatabaseHost
+        ExportBucketName: !GetAtt DataStack.Outputs.ExportBucketName

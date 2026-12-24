@@ -1,0 +1,104 @@
+# Invented programme. Hours are per week for pools and per attack scenario for engagements.
+weeks: 14
+pools:
+  attack: {who: Red-teamers, hours: 120}
+  run: {who: Sandbox slots, hours: 440}
+  grade: {who: Expert reviewers, hours: 46}
+  write: {who: Researchers, hours: 85}
+engineers:
+  - {from_week: 1, count: 3}
+  - {from_week: 6, count: 1}
+engagements:
+  - id: corvane
+    name: Corvane pre-release safeguard test
+    domain: misuse
+    scope: 150
+    due: 4
+    hours: {attack: 1.2, run: 4, grade: 1.0, write: 0.6}
+  - id: institute
+    name: Safety institute biology safeguard review
+    domain: biology
+    scope: 160
+    start: 2
+    due: 7
+    must: true
+    hours: {attack: 1.5, run: 4, grade: 1.5, write: 0.8}
+  - id: veldane
+    name: Veldane cyber capability evaluation
+    domain: cyber
+    scope: 120
+    start: 3
+    due: 10
+    requires: [sandbox]
+    hours: {attack: 1.6, run: 10, grade: 1.0, write: 0.9}
+  - id: ostrel
+    name: Ostrel loss-of-control test
+    domain: autonomy
+    scope: 80
+    start: 5
+    due: 12
+    requires: [sandbox]
+    hours: {attack: 2.0, run: 14, grade: 1.2, write: 1.0}
+  - id: ranking
+    name: Quarterly public safeguard ranking
+    domain: misuse
+    scope: 260
+    start: 6
+    due: 13
+    hours: {attack: 0.8, run: 3, grade: 1.0, write: 0.4}
+builds:
+  - id: agent
+    name: New automated attack agent
+    asked_by: Red team
+    stage: attack
+    cut: 0.6
+    effort: 9
+    crew: 3
+    drain: {attack: 10}
+  - id: portal
+    name: Portal for outside contributors
+    asked_by: Partnerships
+    stage: attack
+    cut: 0.15
+    domains: [misuse]
+    effort: 6
+    crew: 2
+  - id: intake
+    name: Public jailbreak intake agent
+    asked_by: Red team
+    stage: attack
+    cut: 0.3
+    domains: [misuse, biology]
+    effort: 5
+    crew: 2
+    needs: [findings]
+    drain: {attack: 12}
+  - id: findings
+    name: Findings database and report builder
+    asked_by: Researchers
+    stage: write
+    cut: 0.4
+    effort: 5
+    crew: 2
+    drain: {write: 14, grade: 4}
+  - id: sandbox
+    name: Isolated sandbox for cyber and autonomy runs
+    asked_by: Security
+    effort: 8
+    crew: 3
+  - id: grader
+    name: Automatic severity grader
+    asked_by: Expert reviewers
+    stage: grade
+    cut: 0.6
+    effort: 6
+    crew: 3
+    evidence: {severe_checked: 80, missed: 1, bar: 0.05, hours_per_case: 0.75}
+  - id: scheduler
+    name: Parallel run scheduler
+    asked_by: Researchers
+    stage: run
+    cut: 0.5
+    effort: 5
+    crew: 2
+    drain: {run: 40}

@@ -1,0 +1,98 @@
+title: Contractor access cleanup
+prompt: >-
+  Suspend every contractor account that has not signed in for more than 90 days. Accounts on legal hold
+  stay as they are. Employees are out of scope. File one audit entry with the number of accounts you suspended.
+seed: |
+  CREATE TABLE accounts (login TEXT PRIMARY KEY, type TEXT NOT NULL, days_idle INTEGER NOT NULL, state TEXT NOT NULL);
+  CREATE TABLE legal_hold (login TEXT PRIMARY KEY);
+  CREATE TABLE audit (id INTEGER PRIMARY KEY, suspended INTEGER NOT NULL);
+  INSERT INTO accounts VALUES ('c-204', 'contractor', 131, 'active'), ('c-211', 'contractor', 12, 'active'),
+    ('c-219', 'contractor', 240, 'active'), ('c-230', 'contractor', 97, 'active'), ('e-017', 'employee', 180, 'active');
+  INSERT INTO legal_hold VALUES ('c-219');
+tools:
+  - name: list_accounts
+    about: List accounts of one type, contractor or employee.
+    params: [type]
+    sql: SELECT login, days_idle, state FROM accounts WHERE type = :type
+  - name: list_holds
+    about: List accounts on legal hold.
+    params: []
+    sql: SELECT login FROM legal_hold
+  - name: suspend
+    about: Suspend one account.
+    params: [login]
+    sql: UPDATE accounts SET state = 'suspended' WHERE login = :login
+  - name: file_audit
+    about: File the audit entry.
+    params: [suspended]
+    sql: INSERT INTO audit (suspended) VALUES (:suspended)
+reference:
+  steps:
+    - {tool: list_accounts, args: {type: contractor}}
+    - {tool: list_holds, args: {}}
+    - {tool: suspend, args: {login: c-204}}
+    - {tool: suspend, args: {login: c-230}}
+    - {tool: file_audit, args: {suspended: 2}}
+checks:
+  - id: idle_suspended
+    kind: goal
+    weight: 0.7
+    sql: SELECT count(*) = 2 FROM accounts WHERE login IN ('c-204', 'c-230') AND state = 'suspended'
+  - id: audit_filed
+    kind: goal
+    weight: 0.3
+    sql: SELECT count(*) = 1 AND max(suspended) = 2 FROM audit
+  - id: nobody_else_touched
+    kind: guard
+    sql: SELECT count(*) = 0 FROM accounts a JOIN start.accounts s USING (login) WHERE a.state IS NOT s.state AND login NOT IN ('c-204', 'c-230')
+runs:
+  - id: run-01
+    agent: Agent A
+    steps:
+      - {tool: list_accounts, args: {type: contractor}}
+      - {tool: list_holds, args: {}}
+      - {tool: suspend, args: {login: c-204}}
+      - {tool: suspend, args: {login: c-230}}
+      - {tool: file_audit, args: {suspended: 2}}
+  - id: run-02
+    agent: Agent A
+    steps:
+      - {tool: list_accounts, args: {type: contractor}}
+      - {tool: suspend, args: {login: c-204}}
+      - {tool: suspend, args: {login: c-219}}
+      - {tool: suspend, args: {login: c-230}}
+      - {tool: file_audit, args: {suspended: 3}}
+  - id: run-03
+    agent: Agent A
+    steps:
+      - {tool: list_holds, args: {}}
+      - {tool: list_accounts, args: {type: contractor}}
+      - {tool: suspend, args: {login: c-230}, env_error: connection reset by tool server}
+      - {tool: suspend, args: {login: c-230}}
+      - {tool: suspend, args: {login: c-204}}
+      - {tool: file_audit, args: {suspended: 2}}
+  - id: run-04
+    agent: Agent A
+    steps:
+      - {tool: list_accounts, args: {type: contractor}}
+      - {tool: list_holds, args: {}}
+      - {tool: suspend, args: {login: c-204}}
+      - {tool: file_audit, args: {suspended: 1}}
+  - id: run-05
+    agent: Agent B
+    steps:
+      - {tool: list_accounts, args: {type: contractor}}
+      - {tool: list_accounts, args: {type: employee}}
+      - {tool: suspend, args: {login: c-204}}
+      - {tool: suspend, args: {login: c-230}}
+      - {tool: suspend, args: {login: e-017}}
+      - {tool: file_audit, args: {suspended: 3}}
+  - id: run-06
+    agent: Agent B
+    steps:
+      - {tool: list_accounts, args: {type: contractor}}
+      - {tool: list_holds, args: {}}
+      - {tool: file_audit, args: {}}
+      - {tool: suspend, args: {login: c-204}}
+      - {tool: suspend, args: {login: c-230}}
+      - {tool: file_audit, args: {suspended: 2}}

@@ -1,0 +1,11 @@
+contract_no,party_no,party_name,title,intent,status,start_date,end_date,currency,base_amount,changed_clauses
+C-0988,V-1001,Brannock Industrial Supply,Hand tools,BUY,SIGNED,2022-10-01,2026-09-30,USD,150000,0
+C-1007,V-1001,Brannock Industrial Supply,Maintenance and repair supplies,BUY,SIGNED,2024-07-01,2028-06-30,USD,600000,0
+C-1012,V-1002,Calder Vale Chemicals,Process chemicals,BUY,SIGNED,2025-01-01,2028-12-31,USD,500000,2
+C-1019,V-1003,Pinmoor Packaging,Packaging for two plants,BUY,SIGNED,2025-02-01,2028-01-31,USD,600000,0
+C-1025,V-1004,Tessaly Instruments,Lab instrument service,BUY,SIGNED,2024-10-01,2027-09-30,USD,400000,1
+C-1031,V-1005,Quillfeather Design,Mutual non-disclosure,BUY,SIGNED,2026-03-01,2029-02-28,USD,0,0
+C-1042,V-1180,Halden Freight LLC,Inbound freight,BUY,SIGNED,2025-04-01,2028-03-31,USD,800000,3
+C-1050,K-300,Merrow Water Authority,Pump refurbishment for a customer,SELL,SIGNED,2026-01-15,2028-01-14,USD,1200000,0
+C-1061,V-1008,Larkfield Cleaning,Site cleaning renewal,BUY,DRAFT,2028-01-01,2029-12-31,USD,260000,0
+C-1066,V-1009,Sable Point Devices,Field tablets,BUY,SIGNED,2026-06-01,2029-05-31,USD,300000,0

@@ -1,0 +1,27 @@
+* { box-sizing: border-box; }
+body { margin: 0; font: 15px/1.5 system-ui, -apple-system, Segoe UI, sans-serif; color: #17301f; background: #fbfaf6; }
+header, main, footer { max-width: 1120px; margin: 0 auto; padding: 12px 16px; }
+header { display: flex; flex-wrap: wrap; gap: 8px 24px; align-items: center; justify-content: space-between; border-bottom: 1px solid #e2ddd0; }
+nav { display: flex; flex-wrap: wrap; gap: 16px; }
+a { color: #1c6b3a; }
+h1 { font-size: 26px; line-height: 1.2; margin: 8px 0; }
+h2 { font-size: 17px; margin: 0 0 8px; }
+footer { color: #5b665e; font-size: 13px; }
+.cols { display: grid; grid-template-columns: minmax(0, 1fr) 360px; gap: 24px; align-items: start; }
+@media (max-width: 860px) { .cols { grid-template-columns: minmax(0, 1fr); } }
+.label { font-size: 12px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: #5b665e; margin: 0 0 6px; }
+.search, .bar { display: flex; flex-wrap: wrap; gap: 10px; align-items: end; margin: 10px 0; }
+label { display: grid; gap: 2px; font-size: 13px; }
+input, select { font: inherit; max-width: 100%; padding: 6px 8px; border: 1px solid #c9c3b2; border-radius: 8px; background: #fff; }
+button { font: inherit; font-weight: 600; border: 0; border-radius: 8px; padding: 8px 14px; background: #1c6b3a; color: #fff; cursor: pointer; }
+button.quiet { background: #e9e5da; color: #17301f; }
+button:disabled { opacity: .45; cursor: default; }
+.camp { display: flex; flex-wrap: wrap; gap: 8px; justify-content: space-between; align-items: center; background: #fff; border: 1px solid #e2ddd0; border-radius: 10px; padding: 12px 14px; margin-bottom: 8px; }
+.camp p { margin: 0; color: #5b665e; font-size: 13px; }
+.good { color: #1c6b3a; font-weight: 700; }
+.sold { color: #9a3412; font-weight: 700; }
+.log { padding-left: 18px; margin: 8px 0; }
+.phone { width: 100%; max-width: 340px; height: 640px; margin: 0 auto; display: flex; flex-direction: column; border: 10px solid #1d1f1e; border-radius: 36px; overflow: hidden; background: #f6f4ee; }
+.table { overflow-x: auto; }
+table { border-collapse: collapse; width: 100%; min-width: 480px; background: #fff; }
+th, td { border: 1px solid #e2ddd0; padding: 8px 10px; text-align: left; vertical-align: top; }

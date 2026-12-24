@@ -1,0 +1,342 @@
+note_id,mrn,note_type,department,note_date,text
+N1000,40021837,progress,Oncology,2024-09-27,"Mr. Abernall seen in clinic on 09/27/2024. Appetite fair, weight stable. ECOG 1."
+N1001,40021844,progress,Oncology,2024-10-12,"Ms. Kettlewell here for follow-up. Appetite fair, weight stable. ECOG performance status of 2."
+N1002,40021851,progress,Oncology,2024-04-20,"Pt Birkenshaw, Hester seen in clinic on 04/20/2024. Tolerating treatment planning visits. ECOG PS: 1. CT chest April 12, 2024 reviewed."
+N5002,40021851,pathology,Pathology,2024-04-12,"Specimen received 04/12/2024. Adenocarcinoma, TTF-1 positive. Margins free."
+N1003,40021858,progress,Oncology,2025-02-04,"Mr. Underhill seen in clinic on 02/04/2025. Appetite fair, weight stable. ECOG PS: 0."
+N1004,40021865,progress,Oncology,2024-06-24,Nerys Eastlake seen in clinic on 06/24/2024. Tolerating treatment planning visits. ECOG 2.
+N5004,40021865,pathology,Pathology,2024-06-19,"Specimen received 06/19/2024. Adenocarcinoma, TTF-1 positive. Margins free."
+N1005,40021872,progress,Oncology,2024-03-02,"Pt Vanterpool, Tamsin seen in clinic on 03/02/2024. Cough stable, no hemoptysis. ECOG 1."
+N1006,40021879,progress,Oncology,2025-01-02,Xenia Quillfeather here for follow-up. Imaging reviewed with the patient. ECOG PS: 2.
+N5006,40021879,pathology,Pathology,2024-12-27,"Specimen received 12/27/2024. Adenocarcinoma, TTF-1 positive. Margins free."
+N1007,40021886,progress,Oncology,2024-08-07,[scanned] Underh1ll seen in clinic. Cough stable. ECOG 1.
+N1008,40021893,progress,Oncology,2024-06-04,[scanned] Chart 4002 1893. Weight stable. ECOG 1.
+N1009,40021900,progress,Oncology,2024-11-04,Jolanta Netherby seen in clinic on 11/04/2024. Tolerating treatment planning visits. Performance status not documented today.
+N1010,40021907,progress,Oncology,2024-12-20,Nerys Cobbledick here for follow-up. Imaging reviewed with the patient. ECOG PS: 1. Call back at 312-555-0137.
+N1011,40021914,progress,Oncology,2024-10-26,"Ms. Cobbledick here for follow-up. Appetite fair, weight stable. Performance status not documented today. Daughter Verity present."
+N1012,40021921,progress,Oncology,2025-03-01,"Pt Entwhistle, Yorick seen in clinic on 03/01/2025. Tolerating treatment planning visits. ECOG PS: 1."
+N1013,40021928,progress,Oncology,2024-02-29,"Pt Brackwater, Ambrose seen in clinic on 02/29/2024. Tolerating treatment planning visits. Performance status not documented today. MRN 40021928 verified."
+N1014,40021935,progress,Oncology,2024-09-30,"Tamsin Underhill seen in clinic on 09/30/2024. Imaging reviewed with the patient. ECOG PS: 2. CT chest September 25, 2024 reviewed."
+N1015,40021942,progress,Oncology,2024-12-18,Ms. Jessamy here for follow-up. Tolerating treatment planning visits. Performance status not documented today.
+N1016,40021949,progress,Oncology,2024-07-12,"Pt Tattersby, Ambrose seen in clinic on 07/12/2024. Cough stable, no hemoptysis. ECOG performance status of 0."
+N1017,40021956,progress,Oncology,2024-05-17,Ivo Penhallow seen in clinic on 05/17/2024. Imaging reviewed with the patient. ECOG performance status of 2.
+N5017,40021956,pathology,Pathology,2024-05-11,"Specimen received 05/11/2024. Adenocarcinoma, TTF-1 positive. Margins free."
+N1018,40021963,progress,Oncology,2024-09-14,"Mr. Ravenscar here for follow-up. Cough stable, no hemoptysis. ECOG 1."
+N1019,40021970,progress,Oncology,2024-03-05,"Cedric Tattersby seen in clinic on 03/05/2024. Cough stable, no hemoptysis. ECOG performance status of 2. Daughter Leonie present."
+N1020,40021977,progress,Oncology,2024-05-11,"Adela Silverthorne here for follow-up. Appetite fair, weight stable. ECOG performance status of 0."
+N1021,40021984,progress,Oncology,2024-10-12,Orson Entwhistle seen in clinic on 10/12/2024. Tolerating treatment planning visits. ECOG PS: 3.
+N1022,40021991,progress,Oncology,2024-03-21,Farida Inglethorp here for follow-up. Imaging reviewed with the patient. ECOG PS: 1. MRN 40021991 verified.
+N1023,40021998,progress,Oncology,2024-09-06,"Pt Dunmorrow, Farida seen in clinic on 09/06/2024. Tolerating treatment planning visits. Performance status not documented today."
+N1024,40022005,progress,Oncology,2024-12-30,"Pt Underhill, Yorick seen in clinic on 12/30/2024. Appetite fair, weight stable. ECOG performance status of 0."
+N1025,40022012,progress,Oncology,2024-08-19,Kester Birkenshaw seen in clinic on 08/19/2024. Tolerating treatment planning visits. ECOG PS: 1.
+N5025,40022012,pathology,Pathology,2024-08-10,"Specimen received 08/10/2024. Adenocarcinoma, TTF-1 positive. Margins free."
+N1026,40022019,progress,Oncology,2024-01-24,"Pt Vanterpool, Farida seen in clinic on 01/24/2024. Cough stable, no hemoptysis. ECOG performance status of 3."
+N1027,40022026,progress,Oncology,2024-09-06,Ivo Yellowlees seen in clinic on 09/06/2024. Tolerating treatment planning visits. ECOG 3.
+N1028,40022033,progress,Oncology,2024-10-20,Wendell Kettlewell seen in clinic on 10/20/2024. Tolerating treatment planning visits. Performance status not documented today.
+N1029,40022040,progress,Oncology,2024-08-03,Ms. Ravenscar here for follow-up. Imaging reviewed with the patient. ECOG 3. Daughter Jolanta present.
+N1030,40022047,progress,Oncology,2024-03-09,Ms. Fennimore seen in clinic on 03/09/2024. Tolerating treatment planning visits. ECOG 1.
+N5030,40022047,pathology,Pathology,2024-03-02,"Specimen received 03/02/2024. Adenocarcinoma, TTF-1 positive. Margins free."
+N1031,40022054,progress,Oncology,2025-02-21,"Pt Cholmley, Tamsin seen in clinic on 02/21/2025. Appetite fair, weight stable. Performance status not documented today."
+N1032,40022061,progress,Oncology,2024-05-12,"Corin Abernall here for follow-up. Appetite fair, weight stable. ECOG PS: 2. MRN 40022061 verified."
+N5032,40022061,pathology,Pathology,2024-05-07,"Specimen received 05/07/2024. Adenocarcinoma, TTF-1 positive. Margins free."
+N1033,40022068,progress,Oncology,2024-01-24,"Pt Cobbledick, Edmund here for follow-up. Imaging reviewed with the patient. ECOG performance status of 1."
+N1034,40022075,progress,Oncology,2024-08-30,Ambrose Yellowlees seen in clinic on 08/30/2024. Imaging reviewed with the patient. ECOG PS: 1.
+N1035,40022082,progress,Oncology,2024-05-24,"Ms. Brackwater here for follow-up. Appetite fair, weight stable. ECOG 1."
+N5035,40022082,pathology,Pathology,2024-05-19,"Specimen received 05/19/2024. Adenocarcinoma, TTF-1 positive. Margins free."
+N1036,40022089,progress,Oncology,2024-06-20,"Pt Dunmorrow, Bertil here for follow-up. Appetite fair, weight stable. ECOG performance status of 2."
+N1037,40022096,progress,Oncology,2024-11-23,"Pt Whitlocke, Orson seen in clinic on 11/23/2024. Appetite fair, weight stable. ECOG 1."
+N1038,40022103,progress,Oncology,2024-10-03,"Jolanta Silverthorne here for follow-up. Cough stable, no hemoptysis. ECOG 1. CT chest September 27, 2024 reviewed."
+N5038,40022103,pathology,Pathology,2024-09-27,"Specimen received 09/27/2024. Adenocarcinoma, TTF-1 positive. Margins free."
+N1039,40022110,progress,Oncology,2025-02-07,"Zelda Cobbledick here for follow-up. Cough stable, no hemoptysis. Performance status not documented today."
+N5039,40022110,pathology,Pathology,2025-02-02,"Specimen received 02/02/2025. Adenocarcinoma, TTF-1 positive. Margins free."
+N1040,40022117,progress,Oncology,2024-08-03,Ms. Lovelock seen in clinic on 08/03/2024. Imaging reviewed with the patient. ECOG 0.
+N5040,40022117,pathology,Pathology,2024-07-29,"Specimen received 07/29/2024. Adenocarcinoma, TTF-1 positive. Margins free."
+N1041,40022124,progress,Oncology,2025-01-11,Mr. Oakenfull here for follow-up. Tolerating treatment planning visits. ECOG 2.
+N5041,40022124,pathology,Pathology,2025-01-04,"Specimen received 01/04/2025. Adenocarcinoma, TTF-1 positive. Margins free."
+N1042,40022131,progress,Oncology,2024-06-15,"Pt Yellowlees, Yorick here for follow-up. Imaging reviewed with the patient. ECOG performance status of 1. Call back at 312-555-0179."
+N1043,40022138,progress,Oncology,2024-03-08,Ms. Inglethorp seen in clinic on 03/08/2024. Tolerating treatment planning visits. ECOG performance status of 1.
+N5043,40022138,pathology,Pathology,2024-03-03,"Specimen received 03/03/2024. Adenocarcinoma, TTF-1 positive. Margins free."
+N1044,40022145,progress,Oncology,2024-03-29,"Dorothea Ravenscar seen in clinic on 03/29/2024. Cough stable, no hemoptysis. ECOG PS: 0."
+N1045,40022152,progress,Oncology,2024-12-14,"Pt Garrowby, Quentin here for follow-up. Cough stable, no hemoptysis. ECOG PS: 1. CT chest December 9, 2024 reviewed."
+N1046,40022159,progress,Oncology,2024-11-10,"Edmund Inglethorp seen in clinic on 11/10/2024. Appetite fair, weight stable. ECOG 1."
+N1047,40022166,progress,Oncology,2024-06-15,"Stellan Drinkwater seen in clinic on 06/15/2024. Appetite fair, weight stable. ECOG performance status of 1."
+N1048,40022173,progress,Oncology,2024-07-27,"Pt Birkenshaw, Wendell here for follow-up. Imaging reviewed with the patient. ECOG performance status of 1."
+N1049,40022180,progress,Oncology,2024-11-19,"Pt Jessamy, Dorothea seen in clinic on 11/19/2024. Tolerating treatment planning visits. ECOG PS: 1."
+N1050,40022187,progress,Oncology,2024-05-17,Edmund Garrowby here for follow-up. Tolerating treatment planning visits. ECOG performance status of 1.
+N1051,40022194,progress,Oncology,2025-02-25,"Pt Lovelock, Dalia seen in clinic on 02/25/2025. Cough stable, no hemoptysis. ECOG performance status of 1."
+N1052,40022201,progress,Oncology,2024-03-23,"Mr. Cholmley seen in clinic on 03/23/2024. Cough stable, no hemoptysis. ECOG PS: 1. Call back at 312-555-0187."
+N5052,40022201,pathology,Pathology,2024-03-14,"Specimen received 03/14/2024. Adenocarcinoma, TTF-1 positive. Margins free."
+N1053,40022208,progress,Oncology,2024-03-29,"Xenia Penhallow seen in clinic on 03/29/2024. Appetite fair, weight stable. Performance status not documented today. Call back at 312-555-0182."
+N1054,40022215,progress,Oncology,2024-07-29,"Ms. Cobbledick here for follow-up. Tolerating treatment planning visits. ECOG PS: 3. CT chest July 22, 2024 reviewed."
+N1055,40022222,progress,Oncology,2025-01-17,"Pt Zimmerlin, Bertil here for follow-up. Cough stable, no hemoptysis. ECOG PS: 2."
+N1056,40022229,progress,Oncology,2025-02-20,"Pt Cobbledick, Jolanta here for follow-up. Imaging reviewed with the patient. ECOG performance status of 1. CT chest February 12, 2025 reviewed."
+N5056,40022229,pathology,Pathology,2025-02-12,"Specimen received 02/12/2025. Adenocarcinoma, TTF-1 positive. Margins free."
+N1057,40022236,progress,Oncology,2025-02-21,Ms. Applegarth seen in clinic on 02/21/2025. Tolerating treatment planning visits. ECOG PS: 1.
+N5057,40022236,pathology,Pathology,2025-02-14,"Specimen received 02/14/2025. Adenocarcinoma, TTF-1 positive. Margins free."
+N1058,40022243,progress,Oncology,2024-04-17,"Ms. Underhill seen in clinic on 04/17/2024. Appetite fair, weight stable. ECOG 1."
+N1059,40022250,progress,Oncology,2024-11-17,"Verity Eastlake here for follow-up. Cough stable, no hemoptysis. Performance status not documented today."
+N5059,40022250,pathology,Pathology,2024-11-12,"Specimen received 11/12/2024. Adenocarcinoma, TTF-1 positive. Margins free."
+N1060,40022257,progress,Oncology,2024-05-26,"Pt Birkenshaw, Adela here for follow-up. Cough stable, no hemoptysis. ECOG performance status of 2."
+N5060,40022257,pathology,Pathology,2024-05-18,"Specimen received 05/18/2024. Adenocarcinoma, TTF-1 positive. Margins free."
+N1061,40022264,progress,Oncology,2024-12-11,Mr. Whitlocke seen in clinic on 12/11/2024. Imaging reviewed with the patient. Performance status not documented today.
+N5061,40022264,pathology,Pathology,2024-12-05,"Specimen received 12/05/2024. Adenocarcinoma, TTF-1 positive. Margins free."
+N1062,40022271,progress,Oncology,2024-06-19,"Mr. Zimmerlin seen in clinic on 06/19/2024. Cough stable, no hemoptysis. ECOG PS: 0."
+N1063,40022278,progress,Oncology,2025-02-03,"Pt Garrowby, Gideon here for follow-up. Appetite fair, weight stable. ECOG 0."
+N1064,40022285,progress,Oncology,2024-08-29,"Ms. Applegarth here for follow-up. Cough stable, no hemoptysis. Performance status not documented today. Daughter Ivo present."
+N1065,40022292,progress,Oncology,2024-10-14,Ms. Fennimore seen in clinic on 10/14/2024. Tolerating treatment planning visits. Performance status not documented today. MRN 40022292 verified.
+N5065,40022292,pathology,Pathology,2024-10-07,"Specimen received 10/07/2024. Adenocarcinoma, TTF-1 positive. Margins free."
+N1066,40022299,progress,Oncology,2024-02-11,"Bertil Drinkwater seen in clinic on 02/11/2024. Appetite fair, weight stable. ECOG 3. MRN 40022299 verified."
+N1067,40022306,progress,Oncology,2024-11-23,"Pt Inglethorp, Kester seen in clinic on 11/23/2024. Tolerating treatment planning visits. ECOG 3."
+N1068,40022313,progress,Oncology,2024-10-12,"Pt Tattersby, Nerys seen in clinic on 10/12/2024. Tolerating treatment planning visits. Performance status not documented today. CT chest October 4, 2024 reviewed."
+N1069,40022320,progress,Oncology,2024-04-25,"Pt Entwhistle, Edmund seen in clinic on 04/25/2024. Imaging reviewed with the patient. ECOG PS: 2."
+N5069,40022320,pathology,Pathology,2024-04-16,"Specimen received 04/16/2024. Adenocarcinoma, TTF-1 positive. Margins free."
+N1070,40022327,progress,Oncology,2025-02-04,Mr. Tattersby seen in clinic on 02/04/2025. Imaging reviewed with the patient. Performance status not documented today. MRN 40022327 verified.
+N5070,40022327,pathology,Pathology,2025-01-27,"Specimen received 01/27/2025. Adenocarcinoma, TTF-1 positive. Margins free."
+N1071,40022334,progress,Oncology,2025-02-04,"Ms. Yellowlees seen in clinic on 02/04/2025. Appetite fair, weight stable. ECOG performance status of 2."
+N1072,40022341,progress,Oncology,2024-12-01,"Pt Fennimore, Dalia seen in clinic on 12/01/2024. Appetite fair, weight stable. ECOG 1."
+N5072,40022341,pathology,Pathology,2024-11-22,"Specimen received 11/22/2024. Adenocarcinoma, TTF-1 positive. Margins free."
+N1073,40022348,progress,Oncology,2024-06-11,"Mr. Birkenshaw seen in clinic on 06/11/2024. Cough stable, no hemoptysis. ECOG performance status of 1."
+N1074,40022355,progress,Oncology,2024-06-30,Adela Whitlocke seen in clinic on 06/30/2024. Tolerating treatment planning visits. ECOG 1. MRN 40022355 verified.
+N1075,40022362,progress,Oncology,2024-08-19,"Pt Tattersby, Wendell here for follow-up. Cough stable, no hemoptysis. ECOG PS: 0."
+N1076,40022369,progress,Oncology,2024-08-30,"Pt Marchbank, Wendell here for follow-up. Imaging reviewed with the patient. ECOG performance status of 2."
+N5076,40022369,pathology,Pathology,2024-08-25,"Specimen received 08/25/2024. Adenocarcinoma, TTF-1 positive. Margins free."
+N1077,40022376,progress,Oncology,2024-04-09,Mr. Applegarth seen in clinic on 04/09/2024. Imaging reviewed with the patient. ECOG performance status of 1.
+N1078,40022383,progress,Oncology,2024-08-25,Ms. Oakenfull seen in clinic on 08/25/2024. Tolerating treatment planning visits. ECOG 0.
+N1079,40022390,progress,Oncology,2025-02-15,"Ms. Applegarth here for follow-up. Appetite fair, weight stable. ECOG 1."
+N1080,40022397,progress,Oncology,2024-03-12,"Ms. Penhallow seen in clinic on 03/12/2024. Cough stable, no hemoptysis. ECOG performance status of 2."
+N1081,40022404,progress,Oncology,2024-05-19,"Mr. Cholmley here for follow-up. Cough stable, no hemoptysis. ECOG performance status of 1. CT chest May 14, 2024 reviewed."
+N1082,40022411,progress,Oncology,2024-05-26,"Edmund Silverthorne seen in clinic on 05/26/2024. Cough stable, no hemoptysis. ECOG performance status of 0. MRN 40022411 verified."
+N5082,40022411,pathology,Pathology,2024-05-21,"Specimen received 05/21/2024. Adenocarcinoma, TTF-1 positive. Margins free."
+N1083,40022418,progress,Oncology,2024-05-21,Corin Tattersby here for follow-up. Tolerating treatment planning visits. ECOG performance status of 2.
+N1084,40022425,progress,Oncology,2024-05-31,Petra Tattersby here for follow-up. Tolerating treatment planning visits. Performance status not documented today.
+N1085,40022432,progress,Oncology,2024-09-22,"Pt Applegarth, Yorick here for follow-up. Imaging reviewed with the patient. ECOG PS: 1. CT chest September 15, 2024 reviewed."
+N5085,40022432,pathology,Pathology,2024-09-15,"Specimen received 09/15/2024. Adenocarcinoma, TTF-1 positive. Margins free."
+N1086,40022439,progress,Oncology,2024-04-30,Nerys Vanterpool here for follow-up. Imaging reviewed with the patient. Performance status not documented today.
+N1087,40022446,progress,Oncology,2024-12-23,"Orson Penhallow seen in clinic on 12/23/2024. Cough stable, no hemoptysis. Performance status not documented today."
+N1088,40022453,progress,Oncology,2025-02-11,Ms. Fennimore here for follow-up. Imaging reviewed with the patient. ECOG PS: 1.
+N5088,40022453,pathology,Pathology,2025-02-02,"Specimen received 02/02/2025. Adenocarcinoma, TTF-1 positive. Margins free."
+N1089,40022460,progress,Oncology,2024-11-22,Zelda Marchbank here for follow-up. Tolerating treatment planning visits. ECOG PS: 1.
+N1090,40022467,progress,Oncology,2024-04-11,"Mr. Quillfeather seen in clinic on 04/11/2024. Cough stable, no hemoptysis. ECOG 2."
+N5090,40022467,pathology,Pathology,2024-04-05,"Specimen received 04/05/2024. Adenocarcinoma, TTF-1 positive. Margins free."
+N1091,40022474,progress,Oncology,2024-11-18,"Pt Marchbank, Stellan seen in clinic on 11/18/2024. Appetite fair, weight stable. ECOG 3."
+N1092,40022481,progress,Oncology,2024-09-23,Mr. Drinkwater here for follow-up. Imaging reviewed with the patient. ECOG 1.
+N5092,40022481,pathology,Pathology,2024-09-17,"Specimen received 09/17/2024. Adenocarcinoma, TTF-1 positive. Margins free."
+N1093,40022488,progress,Oncology,2024-07-22,"Ms. Oakenfull seen in clinic on 07/22/2024. Tolerating treatment planning visits. ECOG performance status of 1. CT chest July 17, 2024 reviewed."
+N1094,40022495,progress,Oncology,2025-02-26,Dorothea Brackwater seen in clinic on 02/26/2025. Imaging reviewed with the patient. ECOG 0.
+N1095,40022502,progress,Oncology,2024-11-08,"Petra Zimmerlin here for follow-up. Appetite fair, weight stable. ECOG 3."
+N1096,40022509,progress,Oncology,2024-07-22,"Pt Entwhistle, Kester seen in clinic on 07/22/2024. Tolerating treatment planning visits. ECOG performance status of 1. Call back at 312-555-0180."
+N5096,40022509,pathology,Pathology,2024-07-16,"Specimen received 07/16/2024. Adenocarcinoma, TTF-1 positive. Margins free."
+N1097,40022516,progress,Oncology,2024-08-08,"Gideon Abernall here for follow-up. Cough stable, no hemoptysis. ECOG 2."
+N5097,40022516,pathology,Pathology,2024-08-02,"Specimen received 08/02/2024. Adenocarcinoma, TTF-1 positive. Margins free."
+N1098,40022523,progress,Oncology,2024-02-02,"Pt Whitlocke, Edmund seen in clinic on 02/02/2024. Cough stable, no hemoptysis. ECOG PS: 0."
+N1099,40022530,progress,Oncology,2024-07-06,"Pt Hollinshed, Corin here for follow-up. Appetite fair, weight stable. ECOG PS: 1."
+N1100,40022537,progress,Oncology,2024-03-29,"Pt Netherby, Yorick here for follow-up. Tolerating treatment planning visits. ECOG performance status of 1. MRN 40022537 verified."
+N1101,40022544,progress,Oncology,2024-06-24,"Pt Kettlewell, Bertil here for follow-up. Cough stable, no hemoptysis. Performance status not documented today."
+N1102,40022551,progress,Oncology,2024-12-11,"Pt Ravenscar, Yorick seen in clinic on 12/11/2024. Imaging reviewed with the patient. ECOG performance status of 0."
+N5102,40022551,pathology,Pathology,2024-12-06,"Specimen received 12/06/2024. Adenocarcinoma, TTF-1 positive. Margins free."
+N1103,40022558,progress,Oncology,2025-01-09,Mr. Inglethorp here for follow-up. Tolerating treatment planning visits. ECOG PS: 3.
+N5103,40022558,pathology,Pathology,2025-01-02,"Specimen received 01/02/2025. Adenocarcinoma, TTF-1 positive. Margins free."
+N1104,40022565,progress,Oncology,2025-01-19,"Zelda Tattersby seen in clinic on 01/19/2025. Appetite fair, weight stable. ECOG performance status of 3."
+N5104,40022565,pathology,Pathology,2025-01-13,"Specimen received 01/13/2025. Adenocarcinoma, TTF-1 positive. Margins free."
+N1105,40022572,progress,Oncology,2024-03-11,"Ms. Vanterpool seen in clinic on 03/11/2024. Cough stable, no hemoptysis. ECOG 0."
+N1106,40022579,progress,Oncology,2025-01-01,"Pt Quillfeather, Wendell here for follow-up. Appetite fair, weight stable. ECOG 1. MRN 40022579 verified."
+N1107,40022586,progress,Oncology,2024-08-17,"Pt Cobbledick, Yorick seen in clinic on 08/17/2024. Tolerating treatment planning visits. ECOG performance status of 2."
+N1108,40022593,progress,Oncology,2024-06-28,Mr. Kettlewell seen in clinic on 06/28/2024. Tolerating treatment planning visits. ECOG performance status of 1. MRN 40022593 verified.
+N1109,40022600,progress,Oncology,2024-10-25,"Ms. Dunmorrow seen in clinic on 10/25/2024. Cough stable, no hemoptysis. ECOG PS: 0."
+N1110,40022607,progress,Oncology,2024-03-26,"Ms. Lovelock seen in clinic on 03/26/2024. Appetite fair, weight stable. ECOG 1. CT chest March 20, 2024 reviewed."
+N1111,40022614,progress,Oncology,2024-12-17,"Ms. Garrowby seen in clinic on 12/17/2024. Appetite fair, weight stable. ECOG PS: 2. MRN 40022614 verified."
+N1112,40022621,progress,Oncology,2024-12-23,"Zelda Ravenscar seen in clinic on 12/23/2024. Appetite fair, weight stable. ECOG performance status of 0."
+N5112,40022621,pathology,Pathology,2024-12-16,"Specimen received 12/16/2024. Adenocarcinoma, TTF-1 positive. Margins free."
+N1113,40022628,progress,Oncology,2025-03-08,"Beatrix Inglethorp here for follow-up. Appetite fair, weight stable. ECOG PS: 0."
+N1114,40022635,progress,Oncology,2024-07-31,Mr. Yellowlees seen in clinic on 07/31/2024. Tolerating treatment planning visits. ECOG 2.
+N1115,40022642,progress,Oncology,2024-02-27,Stellan Brackwater seen in clinic on 02/27/2024. Imaging reviewed with the patient. ECOG 1.
+N1116,40022649,progress,Oncology,2024-12-15,Ms. Inglethorp here for follow-up. Imaging reviewed with the patient. ECOG PS: 0.
+N1117,40022656,progress,Oncology,2024-12-30,"Ulrich Penhallow seen in clinic on 12/30/2024. Appetite fair, weight stable. ECOG performance status of 1."
+N1118,40022663,progress,Oncology,2024-07-02,Cedric Inglethorp here for follow-up. Imaging reviewed with the patient. ECOG 1.
+N1119,40022670,progress,Oncology,2024-09-11,"Pt Hollinshed, Ivo seen in clinic on 09/11/2024. Appetite fair, weight stable. ECOG performance status of 1."
+N5119,40022670,pathology,Pathology,2024-09-03,"Specimen received 09/03/2024. Adenocarcinoma, TTF-1 positive. Margins free."
+N1120,40022677,progress,Oncology,2024-12-05,Hester Penhallow seen in clinic on 12/05/2024. Imaging reviewed with the patient. ECOG 1. Daughter Verity present.
+N5120,40022677,pathology,Pathology,2024-11-30,"Specimen received 11/30/2024. Adenocarcinoma, TTF-1 positive. Margins free."
+N1121,40022684,progress,Oncology,2024-05-07,"Pt Cholmley, Orson here for follow-up. Cough stable, no hemoptysis. ECOG performance status of 1."
+N1122,40022691,progress,Oncology,2024-04-01,"Marek Lovelock seen in clinic on 04/01/2024. Cough stable, no hemoptysis. ECOG performance status of 2."
+N5122,40022691,pathology,Pathology,2024-03-24,"Specimen received 03/24/2024. Adenocarcinoma, TTF-1 positive. Margins free."
+N1123,40022698,progress,Oncology,2024-08-18,"Pt Brackwater, Zelda here for follow-up. Cough stable, no hemoptysis. ECOG PS: 2. Daughter Bertil present."
+N5123,40022698,pathology,Pathology,2024-08-10,"Specimen received 08/10/2024. Adenocarcinoma, TTF-1 positive. Margins free."
+N1124,40022705,progress,Oncology,2024-02-27,Ms. Underhill here for follow-up. Tolerating treatment planning visits. ECOG PS: 1.
+N5124,40022705,pathology,Pathology,2024-02-19,"Specimen received 02/19/2024. Adenocarcinoma, TTF-1 positive. Margins free."
+N1125,40022712,progress,Oncology,2024-03-11,"Mr. Garrowby here for follow-up. Cough stable, no hemoptysis. Performance status not documented today."
+N5125,40022712,pathology,Pathology,2024-03-03,"Specimen received 03/03/2024. Adenocarcinoma, TTF-1 positive. Margins free."
+N1126,40022719,progress,Oncology,2024-04-28,"Yorick Tattersby here for follow-up. Cough stable, no hemoptysis. ECOG PS: 1."
+N1127,40022726,progress,Oncology,2024-04-12,"Orson Abernall here for follow-up. Cough stable, no hemoptysis. ECOG 1. MRN 40022726 verified."
+N1128,40022733,progress,Oncology,2024-03-15,"Petra Kettlewell here for follow-up. Cough stable, no hemoptysis. ECOG performance status of 1. Daughter Petra present."
+N1129,40022740,progress,Oncology,2024-03-22,"Mr. Zimmerlin here for follow-up. Appetite fair, weight stable. ECOG 2. CT chest March 15, 2024 reviewed."
+N1130,40022747,progress,Oncology,2024-09-13,"Mr. Zimmerlin here for follow-up. Appetite fair, weight stable. ECOG 1."
+N5130,40022747,pathology,Pathology,2024-09-06,"Specimen received 09/06/2024. Adenocarcinoma, TTF-1 positive. Margins free."
+N1131,40022754,progress,Oncology,2024-08-12,"Jolanta Marchbank here for follow-up. Cough stable, no hemoptysis. Performance status not documented today."
+N1132,40022761,progress,Oncology,2024-06-27,"Stellan Penhallow here for follow-up. Appetite fair, weight stable. ECOG 1."
+N1133,40022768,progress,Oncology,2024-08-18,Mr. Garrowby seen in clinic on 08/18/2024. Tolerating treatment planning visits. ECOG performance status of 1.
+N1134,40022775,progress,Oncology,2024-09-29,"Xenia Marchbank seen in clinic on 09/29/2024. Cough stable, no hemoptysis. ECOG PS: 2. MRN 40022775 verified."
+N5134,40022775,pathology,Pathology,2024-09-24,"Specimen received 09/24/2024. Adenocarcinoma, TTF-1 positive. Margins free."
+N1135,40022782,progress,Oncology,2024-10-06,Ivo Oakenfull seen in clinic on 10/06/2024. Imaging reviewed with the patient. ECOG 2.
+N5135,40022782,pathology,Pathology,2024-09-29,"Specimen received 09/29/2024. Adenocarcinoma, TTF-1 positive. Margins free."
+N1136,40022789,progress,Oncology,2024-11-07,"Dorothea Underhill here for follow-up. Imaging reviewed with the patient. Performance status not documented today. CT chest November 1, 2024 reviewed."
+N5136,40022789,pathology,Pathology,2024-11-01,"Specimen received 11/01/2024. Adenocarcinoma, TTF-1 positive. Margins free."
+N1137,40022796,progress,Oncology,2024-09-29,"Pt Birkenshaw, Marek seen in clinic on 09/29/2024. Tolerating treatment planning visits. ECOG 1."
+N1138,40022803,progress,Oncology,2024-04-29,Yorick Abernall seen in clinic on 04/29/2024. Imaging reviewed with the patient. Performance status not documented today. Daughter Edmund present.
+N1139,40022810,progress,Oncology,2024-06-20,Ms. Dunmorrow seen in clinic on 06/20/2024. Imaging reviewed with the patient. ECOG performance status of 1.
+N1140,40022817,progress,Oncology,2024-04-24,"Mr. Hollinshed here for follow-up. Appetite fair, weight stable. ECOG PS: 1."
+N1141,40022824,progress,Oncology,2025-01-17,"Pt Drinkwater, Marek here for follow-up. Tolerating treatment planning visits. ECOG PS: 1. MRN 40022824 verified."
+N5141,40022824,pathology,Pathology,2025-01-12,"Specimen received 01/12/2025. Adenocarcinoma, TTF-1 positive. Margins free."
+N1142,40022831,progress,Oncology,2024-10-24,"Kester Brackwater here for follow-up. Appetite fair, weight stable. ECOG PS: 1."
+N5142,40022831,pathology,Pathology,2024-10-15,"Specimen received 10/15/2024. Adenocarcinoma, TTF-1 positive. Margins free."
+N1143,40022838,progress,Oncology,2025-01-10,"Pt Brackwater, Petra seen in clinic on 01/10/2025. Cough stable, no hemoptysis. Performance status not documented today."
+N1144,40022845,progress,Oncology,2025-02-21,"Mr. Penhallow here for follow-up. Cough stable, no hemoptysis. ECOG PS: 3. MRN 40022845 verified."
+N5144,40022845,pathology,Pathology,2025-02-15,"Specimen received 02/15/2025. Adenocarcinoma, TTF-1 positive. Margins free."
+N1145,40022852,progress,Oncology,2024-01-28,"Pt Whitlocke, Corin here for follow-up. Cough stable, no hemoptysis. ECOG PS: 2."
+N1146,40022859,progress,Oncology,2024-08-05,"Hester Jessamy seen in clinic on 08/05/2024. Imaging reviewed with the patient. ECOG 2. CT chest July 31, 2024 reviewed."
+N1147,40022866,progress,Oncology,2024-06-30,"Stellan Applegarth here for follow-up. Cough stable, no hemoptysis. ECOG PS: 3. Daughter Cedric present."
+N5147,40022866,pathology,Pathology,2024-06-21,"Specimen received 06/21/2024. Adenocarcinoma, TTF-1 positive. Margins free."
+N1148,40022873,progress,Oncology,2024-07-14,"Pt Silverthorne, Farida seen in clinic on 07/14/2024. Imaging reviewed with the patient. ECOG performance status of 1. CT chest July 7, 2024 reviewed."
+N1149,40022880,progress,Oncology,2024-09-20,"Mr. Inglethorp here for follow-up. Appetite fair, weight stable. ECOG performance status of 0."
+N5149,40022880,pathology,Pathology,2024-09-13,"Specimen received 09/13/2024. Adenocarcinoma, TTF-1 positive. Margins free."
+N1150,40022887,progress,Oncology,2025-02-22,"Ms. Brackwater here for follow-up. Cough stable, no hemoptysis. ECOG performance status of 3."
+N1151,40022894,progress,Oncology,2024-11-10,Cedric Brackwater seen in clinic on 11/10/2024. Imaging reviewed with the patient. ECOG 0.
+N1152,40022901,progress,Oncology,2024-02-29,"Pt Eastlake, Gideon seen in clinic on 02/29/2024. Tolerating treatment planning visits. ECOG PS: 0."
+N1153,40022908,progress,Oncology,2024-04-12,Quentin Abernall seen in clinic on 04/12/2024. Imaging reviewed with the patient. ECOG 1.
+N5153,40022908,pathology,Pathology,2024-04-04,"Specimen received 04/04/2024. Adenocarcinoma, TTF-1 positive. Margins free."
+N1154,40022915,progress,Oncology,2024-06-09,"Wendell Whitlocke seen in clinic on 06/09/2024. Cough stable, no hemoptysis. ECOG PS: 3."
+N1155,40022922,progress,Oncology,2024-10-02,Mr. Garrowby here for follow-up. Tolerating treatment planning visits. ECOG performance status of 3.
+N5155,40022922,pathology,Pathology,2024-09-24,"Specimen received 09/24/2024. Adenocarcinoma, TTF-1 positive. Margins free."
+N1156,40022929,progress,Oncology,2024-08-30,"Ms. Fennimore here for follow-up. Appetite fair, weight stable. ECOG performance status of 1."
+N5156,40022929,pathology,Pathology,2024-08-25,"Specimen received 08/25/2024. Adenocarcinoma, TTF-1 positive. Margins free."
+N1157,40022936,progress,Oncology,2024-09-02,"Pt Cobbledick, Ivo here for follow-up. Tolerating treatment planning visits. ECOG PS: 1."
+N1158,40022943,progress,Oncology,2024-12-06,"Pt Underhill, Stellan here for follow-up. Appetite fair, weight stable. ECOG performance status of 0."
+N5158,40022943,pathology,Pathology,2024-11-27,"Specimen received 11/27/2024. Adenocarcinoma, TTF-1 positive. Margins free."
+N1159,40022950,progress,Oncology,2024-04-12,"Mr. Kettlewell seen in clinic on 04/12/2024. Cough stable, no hemoptysis. Performance status not documented today. MRN 40022950 verified."
+N1160,40022957,progress,Oncology,2024-03-18,Zelda Jessamy seen in clinic on 03/18/2024. Imaging reviewed with the patient. ECOG performance status of 1.
+N1161,40022964,progress,Oncology,2024-08-04,Dorothea Hollinshed here for follow-up. Tolerating treatment planning visits. ECOG 2.
+N5161,40022964,pathology,Pathology,2024-07-30,"Specimen received 07/30/2024. Adenocarcinoma, TTF-1 positive. Margins free."
+N1162,40022971,progress,Oncology,2024-03-15,"Pt Zimmerlin, Quentin here for follow-up. Tolerating treatment planning visits. ECOG performance status of 2."
+N1163,40022978,progress,Oncology,2024-10-20,"Mr. Garrowby seen in clinic on 10/20/2024. Cough stable, no hemoptysis. Performance status not documented today."
+N5163,40022978,pathology,Pathology,2024-10-15,"Specimen received 10/15/2024. Adenocarcinoma, TTF-1 positive. Margins free."
+N1164,40022985,progress,Oncology,2025-01-17,"Pt Eastlake, Edmund here for follow-up. Tolerating treatment planning visits. ECOG performance status of 0."
+N5164,40022985,pathology,Pathology,2025-01-11,"Specimen received 01/11/2025. Adenocarcinoma, TTF-1 positive. Margins free."
+N1165,40022992,progress,Oncology,2024-03-20,"Hester Yellowlees seen in clinic on 03/20/2024. Cough stable, no hemoptysis. ECOG performance status of 3."
+N1166,40022999,progress,Oncology,2024-04-01,"Nerys Dunmorrow here for follow-up. Cough stable, no hemoptysis. ECOG 3."
+N1167,40023006,progress,Oncology,2025-01-14,Mr. Cobbledick seen in clinic on 01/14/2025. Imaging reviewed with the patient. ECOG performance status of 2.
+N1168,40023013,progress,Oncology,2024-03-19,Edmund Brackwater here for follow-up. Tolerating treatment planning visits. ECOG 2.
+N5168,40023013,pathology,Pathology,2024-03-10,"Specimen received 03/10/2024. Adenocarcinoma, TTF-1 positive. Margins free."
+N1169,40023020,progress,Oncology,2024-05-20,"Pt Hollinshed, Petra seen in clinic on 05/20/2024. Imaging reviewed with the patient. ECOG 0."
+N5169,40023020,pathology,Pathology,2024-05-14,"Specimen received 05/14/2024. Adenocarcinoma, TTF-1 positive. Margins free."
+N1170,40023027,progress,Oncology,2025-02-12,Ulrich Netherby seen in clinic on 02/12/2025. Tolerating treatment planning visits. ECOG PS: 3.
+N1171,40023034,progress,Oncology,2024-09-04,"Pt Ravenscar, Gideon seen in clinic on 09/04/2024. Tolerating treatment planning visits. ECOG 1."
+N1172,40023041,progress,Oncology,2024-11-16,Ms. Underhill seen in clinic on 11/16/2024. Tolerating treatment planning visits. ECOG PS: 1. Daughter Edmund present.
+N1173,40023048,progress,Oncology,2024-07-06,Quentin Entwhistle seen in clinic on 07/06/2024. Tolerating treatment planning visits. ECOG performance status of 1. MRN 40023048 verified.
+N1174,40023055,progress,Oncology,2025-02-20,"Nerys Marchbank here for follow-up. Appetite fair, weight stable. ECOG PS: 1. Call back at 312-555-0144."
+N1175,40023062,progress,Oncology,2024-10-03,"Pt Fennimore, Marek seen in clinic on 10/03/2024. Cough stable, no hemoptysis. ECOG 2. CT chest September 25, 2024 reviewed."
+N1176,40023069,progress,Oncology,2024-03-03,Ms. Hollinshed seen in clinic on 03/03/2024. Imaging reviewed with the patient. ECOG PS: 1.
+N5176,40023069,pathology,Pathology,2024-02-23,"Specimen received 02/23/2024. Adenocarcinoma, TTF-1 positive. Margins free."
+N1177,40023076,progress,Oncology,2024-05-12,Mr. Cobbledick here for follow-up. Tolerating treatment planning visits. ECOG PS: 1.
+N5177,40023076,pathology,Pathology,2024-05-04,"Specimen received 05/04/2024. Adenocarcinoma, TTF-1 positive. Margins free."
+N1178,40023083,progress,Oncology,2024-10-12,Bertil Abernall seen in clinic on 10/12/2024. Imaging reviewed with the patient. ECOG 2.
+N1179,40023090,progress,Oncology,2024-03-05,"Pt Fennimore, Cedric here for follow-up. Tolerating treatment planning visits. ECOG PS: 1."
+N1180,40023097,progress,Oncology,2024-03-17,"Pt Dunmorrow, Ulrich seen in clinic on 03/17/2024. Cough stable, no hemoptysis. ECOG performance status of 1."
+N1181,40023104,progress,Oncology,2024-10-11,Ms. Hollinshed seen in clinic on 10/11/2024. Imaging reviewed with the patient. ECOG performance status of 1.
+N1182,40023111,progress,Oncology,2025-01-15,Ms. Yellowlees seen in clinic on 01/15/2025. Imaging reviewed with the patient. ECOG PS: 2.
+N1183,40023118,progress,Oncology,2024-07-06,Farida Garrowby seen in clinic on 07/06/2024. Tolerating treatment planning visits. ECOG 2.
+N1184,40023125,progress,Oncology,2025-01-21,Rosalind Penhallow seen in clinic on 01/21/2025. Tolerating treatment planning visits. ECOG PS: 1. MRN 40023125 verified.
+N1185,40023132,progress,Oncology,2024-11-23,"Rosalind Underhill here for follow-up. Cough stable, no hemoptysis. ECOG PS: 1. MRN 40023132 verified."
+N5185,40023132,pathology,Pathology,2024-11-14,"Specimen received 11/14/2024. Adenocarcinoma, TTF-1 positive. Margins free."
+N1186,40023139,progress,Oncology,2024-09-15,"Mr. Fennimore here for follow-up. Cough stable, no hemoptysis. ECOG PS: 1."
+N1187,40023146,progress,Oncology,2024-10-30,"Gideon Brackwater seen in clinic on 10/30/2024. Appetite fair, weight stable. ECOG 1."
+N1188,40023153,progress,Oncology,2025-01-26,Ms. Brackwater here for follow-up. Imaging reviewed with the patient. ECOG performance status of 1. Call back at 312-555-0183.
+N1189,40023160,progress,Oncology,2024-02-21,"Pt Netherby, Corin seen in clinic on 02/21/2024. Tolerating treatment planning visits. ECOG performance status of 2."
+N1190,40023167,progress,Oncology,2024-07-23,Bertil Marchbank seen in clinic on 07/23/2024. Imaging reviewed with the patient. ECOG 2.
+N1191,40023174,progress,Oncology,2024-04-10,Mr. Marchbank here for follow-up. Tolerating treatment planning visits. ECOG PS: 0. Daughter Zelda present.
+N5191,40023174,pathology,Pathology,2024-04-02,"Specimen received 04/02/2024. Adenocarcinoma, TTF-1 positive. Margins free."
+N1192,40023181,progress,Oncology,2024-04-20,"Mr. Eastlake seen in clinic on 04/20/2024. Appetite fair, weight stable. ECOG performance status of 2."
+N1193,40023188,progress,Oncology,2024-04-18,"Ms. Jessamy here for follow-up. Cough stable, no hemoptysis. Performance status not documented today."
+N5193,40023188,pathology,Pathology,2024-04-11,"Specimen received 04/11/2024. Adenocarcinoma, TTF-1 positive. Margins free."
+N1194,40023195,progress,Oncology,2024-10-20,"Pt Abernall, Marek seen in clinic on 10/20/2024. Appetite fair, weight stable. ECOG PS: 1."
+N1195,40023202,progress,Oncology,2025-03-02,Mr. Dunmorrow here for follow-up. Tolerating treatment planning visits. ECOG PS: 2.
+N5195,40023202,pathology,Pathology,2025-02-24,"Specimen received 02/24/2025. Adenocarcinoma, TTF-1 positive. Margins free."
+N1196,40023209,progress,Oncology,2024-08-13,"Ambrose Quillfeather seen in clinic on 08/13/2024. Appetite fair, weight stable. ECOG PS: 1."
+N5196,40023209,pathology,Pathology,2024-08-05,"Specimen received 08/05/2024. Adenocarcinoma, TTF-1 positive. Margins free."
+N1197,40023216,progress,Oncology,2024-08-30,"Ms. Silverthorne seen in clinic on 08/30/2024. Cough stable, no hemoptysis. ECOG performance status of 2."
+N5197,40023216,pathology,Pathology,2024-08-21,"Specimen received 08/21/2024. Adenocarcinoma, TTF-1 positive. Margins free."
+N1198,40023223,progress,Oncology,2024-08-26,Ms. Penhallow seen in clinic on 08/26/2024. Imaging reviewed with the patient. ECOG PS: 1.
+N1199,40023230,progress,Oncology,2025-02-20,"Pt Whitlocke, Dorothea seen in clinic on 02/20/2025. Cough stable, no hemoptysis. ECOG 0. CT chest February 11, 2025 reviewed."
+N1200,40023237,progress,Oncology,2025-01-11,"Farida Fennimore here for follow-up. Appetite fair, weight stable. ECOG 2."
+N1201,40023244,progress,Oncology,2024-08-31,"Ms. Applegarth here for follow-up. Tolerating treatment planning visits. ECOG performance status of 1. CT chest August 26, 2024 reviewed."
+N1202,40023251,progress,Oncology,2025-01-27,"Mr. Inglethorp here for follow-up. Cough stable, no hemoptysis. ECOG performance status of 2. Daughter Adela present."
+N1203,40023258,progress,Oncology,2025-01-17,"Ulrich Birkenshaw here for follow-up. Tolerating treatment planning visits. ECOG 2. CT chest January 11, 2025 reviewed."
+N1204,40023265,progress,Oncology,2024-02-01,"Pt Cholmley, Dorothea seen in clinic on 02/01/2024. Imaging reviewed with the patient. ECOG 0."
+N1205,40023272,progress,Oncology,2024-11-24,Ms. Fennimore seen in clinic on 11/24/2024. Tolerating treatment planning visits. ECOG PS: 1.
+N5205,40023272,pathology,Pathology,2024-11-16,"Specimen received 11/16/2024. Adenocarcinoma, TTF-1 positive. Margins free."
+N1206,40023279,progress,Oncology,2024-03-22,"Ambrose Entwhistle here for follow-up. Tolerating treatment planning visits. ECOG 0. CT chest March 17, 2024 reviewed."
+N1207,40023286,progress,Oncology,2024-04-27,Mr. Garrowby seen in clinic on 04/27/2024. Imaging reviewed with the patient. ECOG performance status of 1. MRN 40023286 verified.
+N1208,40023293,progress,Oncology,2024-06-18,"Cedric Zimmerlin here for follow-up. Appetite fair, weight stable. ECOG performance status of 3."
+N5208,40023293,pathology,Pathology,2024-06-11,"Specimen received 06/11/2024. Adenocarcinoma, TTF-1 positive. Margins free."
+N1209,40023300,progress,Oncology,2024-06-14,"Orson Garrowby here for follow-up. Appetite fair, weight stable. ECOG 1."
+N1210,40023307,progress,Oncology,2024-06-08,Kester Kettlewell seen in clinic on 06/08/2024. Tolerating treatment planning visits. ECOG 2. MRN 40023307 verified.
+N1211,40023314,progress,Oncology,2024-09-05,"Pt Whitlocke, Nerys seen in clinic on 09/05/2024. Tolerating treatment planning visits. ECOG PS: 2. CT chest August 27, 2024 reviewed."
+N5211,40023314,pathology,Pathology,2024-08-27,"Specimen received 08/27/2024. Adenocarcinoma, TTF-1 positive. Margins free."
+N1212,40023321,progress,Oncology,2024-11-10,"Quentin Yellowlees here for follow-up. Cough stable, no hemoptysis. ECOG 1."
+N1213,40023328,progress,Oncology,2024-08-25,"Pt Eastlake, Ivo seen in clinic on 08/25/2024. Appetite fair, weight stable. ECOG 1."
+N1214,40023335,progress,Oncology,2024-03-03,Dalia Jessamy here for follow-up. Imaging reviewed with the patient. ECOG 1.
+N1215,40023342,progress,Oncology,2024-04-23,"Pt Cobbledick, Rosalind seen in clinic on 04/23/2024. Tolerating treatment planning visits. ECOG 1. MRN 40023342 verified."
+N1216,40023349,progress,Oncology,2024-08-05,"Ms. Brackwater here for follow-up. Cough stable, no hemoptysis. ECOG performance status of 2. Call back at 312-555-0148."
+N5216,40023349,pathology,Pathology,2024-07-28,"Specimen received 07/28/2024. Adenocarcinoma, TTF-1 positive. Margins free."
+N1217,40023356,progress,Oncology,2024-08-25,Ms. Inglethorp seen in clinic on 08/25/2024. Tolerating treatment planning visits. ECOG 1.
+N1218,40023363,progress,Oncology,2024-11-02,Ms. Garrowby here for follow-up. Tolerating treatment planning visits. ECOG 0.
+N1219,40023370,progress,Oncology,2025-01-26,"Hester Drinkwater here for follow-up. Cough stable, no hemoptysis. ECOG 1."
+N1220,40023377,progress,Oncology,2024-09-20,"Pt Penhallow, Quentin here for follow-up. Tolerating treatment planning visits. ECOG PS: 1."
+N1221,40023384,progress,Oncology,2024-04-23,"Pt Birkenshaw, Beatrix here for follow-up. Tolerating treatment planning visits. ECOG PS: 0."
+N5221,40023384,pathology,Pathology,2024-04-17,"Specimen received 04/17/2024. Adenocarcinoma, TTF-1 positive. Margins free."
+N1222,40023391,progress,Oncology,2024-05-23,"Ms. Fennimore seen in clinic on 05/23/2024. Appetite fair, weight stable. ECOG performance status of 1. CT chest May 16, 2024 reviewed."
+N1223,40023398,progress,Oncology,2025-01-01,Jolanta Drinkwater seen in clinic on 01/01/2025. Tolerating treatment planning visits. ECOG 1.
+N1224,40023405,progress,Oncology,2024-07-21,"Xenia Underhill seen in clinic on 07/21/2024. Appetite fair, weight stable. ECOG PS: 1."
+N1225,40023412,progress,Oncology,2024-03-01,"Ivo Marchbank here for follow-up. Cough stable, no hemoptysis. ECOG performance status of 1."
+N5225,40023412,pathology,Pathology,2024-02-24,"Specimen received 02/24/2024. Adenocarcinoma, TTF-1 positive. Margins free."
+N1226,40023419,progress,Oncology,2024-12-01,Quentin Cholmley seen in clinic on 12/01/2024. Imaging reviewed with the patient. Performance status not documented today.
+N1227,40023426,progress,Oncology,2024-06-25,"Pt Cobbledick, Quentin here for follow-up. Appetite fair, weight stable. ECOG 1."
+N1228,40023433,progress,Oncology,2024-12-19,"Pt Marchbank, Tamsin seen in clinic on 12/19/2024. Appetite fair, weight stable. ECOG performance status of 0."
+N1229,40023440,progress,Oncology,2025-02-23,Ms. Zimmerlin here for follow-up. Tolerating treatment planning visits. ECOG PS: 2. Daughter Tamsin present.
+N5229,40023440,pathology,Pathology,2025-02-17,"Specimen received 02/17/2025. Adenocarcinoma, TTF-1 positive. Margins free."
+N1230,40023447,progress,Oncology,2025-01-29,Bertil Applegarth seen in clinic on 01/29/2025. Imaging reviewed with the patient. ECOG PS: 1.
+N1231,40023454,progress,Oncology,2025-02-10,"Ulrich Applegarth seen in clinic on 02/10/2025. Appetite fair, weight stable. ECOG performance status of 1."
+N5231,40023454,pathology,Pathology,2025-02-02,"Specimen received 02/02/2025. Adenocarcinoma, TTF-1 positive. Margins free."
+N1232,40023461,progress,Oncology,2024-04-14,"Stellan Hollinshed seen in clinic on 04/14/2024. Appetite fair, weight stable. ECOG PS: 1. CT chest April 6, 2024 reviewed."
+N1233,40023468,progress,Oncology,2024-09-28,"Ms. Cholmley here for follow-up. Cough stable, no hemoptysis. Performance status not documented today."
+N5233,40023468,pathology,Pathology,2024-09-22,"Specimen received 09/22/2024. Adenocarcinoma, TTF-1 positive. Margins free."
+N1234,40023475,progress,Oncology,2024-10-16,Ms. Penhallow here for follow-up. Tolerating treatment planning visits. ECOG 3. Call back at 312-555-0181.
+N5234,40023475,pathology,Pathology,2024-10-11,"Specimen received 10/11/2024. Adenocarcinoma, TTF-1 positive. Margins free."
+N1235,40023482,progress,Oncology,2024-11-02,"Ms. Underhill here for follow-up. Cough stable, no hemoptysis. ECOG 2."
+N8000,40022257,psychotherapy,Behavioral Health,2024-05-22,Session note.
+N8001,40022278,psychotherapy,Behavioral Health,2025-01-30,Session note.
+N8002,40022299,psychotherapy,Behavioral Health,2024-02-08,Session note.
+N8003,40022320,psychotherapy,Behavioral Health,2024-04-20,Session note.
+N8004,40022341,progress,Harbor Recovery Program,2024-11-26,Session note.
+N8005,40022362,progress,Harbor Recovery Program,2024-08-14,Session note.
+N8006,40022383,progress,Harbor Recovery Program,2024-08-21,Session note.
+N8007,40022404,progress,Harbor Recovery Program,2024-05-18,Session note.
+N8008,40022425,progress,Harbor Recovery Program,2024-05-27,Session note.
+N8009,40022446,progress,Harbor Recovery Program,2024-12-19,Session note.
+N8010,40022467,progress,Harbor Recovery Program,2024-04-09,Session note.
+N8011,40022488,progress,Harbor Recovery Program,2024-07-21,Session note.
+N8012,40022509,progress,Harbor Recovery Program,2024-07-20,Session note.
+N8013,40022530,nursing,Oncology,2024-07-04,Vitals taken. Resting.
+N8014,40022551,nursing,Oncology,2024-12-10,Vitals taken. Resting.
+N8015,40022572,nursing,Oncology,2024-03-07,Vitals taken. Resting.
+N8016,40022593,nursing,Oncology,2024-06-25,Vitals taken. Resting.
+N8017,40022614,nursing,Oncology,2024-12-12,Vitals taken. Resting.
+N8018,40022635,nursing,Oncology,2024-07-30,Vitals taken. Resting.
+N8019,40022656,nursing,Oncology,2024-12-28,Vitals taken. Resting.
+N8020,40022677,nursing,Oncology,2024-12-04,Vitals taken. Resting.
+N8021,40022698,nursing,Oncology,2024-08-14,Vitals taken. Resting.
+N8022,40022719,nursing,Oncology,2024-04-23,Vitals taken. Resting.
+N8023,40022740,nursing,Oncology,2024-03-19,Vitals taken. Resting.
+N8024,40022761,nursing,Oncology,2024-06-22,Vitals taken. Resting.
+N9000,77000000,progress,Oncology,2025-02-03,ECOG 1. Stable.
+N9001,77000001,progress,Oncology,2025-02-03,ECOG 1. Stable.
+N9002,77000002,progress,Oncology,2025-02-03,ECOG 1. Stable.

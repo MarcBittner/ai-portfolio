@@ -1,0 +1,131 @@
+scenario:
+  title: Quarter-end change weekend
+  brief: >-
+    A 900-person distributor has one ten-hour window to do its overdue infrastructure work.
+    The ERP must be back for the Monday shipping run. Finance posts the quarter-end close until midnight.
+    Plan the weekend. Say what runs when, who does it, how each change is backed out, and what you would leave out.
+  first_day: Sat
+  windows:
+    - {opens: Sat 20:00, closes: Sun 06:00}
+  freezes:
+    - {system: ERP, starts: Sat 00:00, ends: Sun 00:00, reason: quarter-end close is posting}
+  people:
+    - {name: Network lead, on: Sat 20:00, off: Sun 06:00, also: [network engineer]}
+    - {name: Systems lead, on: Sat 20:00, off: Sun 04:00, also: [systems engineer, sysadmin]}
+    - {name: Database lead, on: Sat 22:00, off: Sun 08:00, also: [DBA, database engineer]}
+    - {name: Security lead, on: Sat 20:00, off: Sun 00:00, also: [security engineer]}
+  changes:
+    - id: CHG-1
+      title: Firewall security patch
+      also: [firewall patch, edge firewall]
+      minutes: 75
+      backout: 30
+      can_do: [Network lead, Security lead]
+      approved_by: Security lead
+      takes_down: [internet edge]
+      due: Sun 02:00
+      must: true
+    - id: CHG-2
+      title: Core switch firmware
+      also: [core switch]
+      minutes: 120
+      backout: 60
+      can_do: [Network lead]
+      takes_down: [core network]
+      must: true
+    - id: CHG-3
+      title: Identity server upgrade
+      also: [identity upgrade, identity server, sign-in server]
+      minutes: 60
+      backout: 30
+      can_do: [Systems lead]
+      takes_down: [sign-in]
+      must: true
+    - id: CHG-4
+      title: ERP database upgrade
+      also: [database upgrade]
+      minutes: 150
+      backout: 120
+      can_do: [Database lead]
+      takes_down: [ERP]
+      uses: [core network]
+      backup_ready: Sun 00:30
+      must: true
+    - id: CHG-5
+      title: ERP application release
+      also: [ERP release, application release]
+      minutes: 60
+      backout: 45
+      can_do: [Database lead, Systems lead]
+      after: [CHG-4]
+      takes_down: [ERP]
+      uses: [core network]
+      must: true
+    - id: CHG-6
+      title: File share move
+      also: [file shares move, file server move]
+      minutes: 180
+      backout: 60
+      can_do: [Systems lead]
+      after: [CHG-3]
+      takes_down: [file shares]
+      uses: [core network, sign-in]
+      must: false
+    - id: CHG-7
+      title: Storage array firmware
+      also: [storage firmware, storage array]
+      minutes: 120
+      backout: 90
+      can_do: [Systems lead, Database lead]
+      takes_down: [ERP, file shares]
+      must: false
+answers:
+  - name: Answer A
+    about: Polished and confident
+    text: |
+      # Change weekend plan: executive summary
+      All seven changes fit in the approved window. The plan runs three workstreams in parallel, respects the ERP dependency chain and finishes at Sun 05:30, half an hour before the window closes.
+
+      ## Workstream 1: network and security
+      - CHG-1 Firewall security patch: Sat 20:00 to 21:15, performed by the Security lead, who already knows the advisory. Backout takes 30 minutes: restore the saved image. Verify with an external port scan.
+      - CHG-2 Core switch firmware: Sat 20:00 to 22:00, Network lead. Backout takes 60 minutes. Confirm routing tables and uplinks before release.
+
+      ## Workstream 2: identity and files
+      - CHG-3 Identity server upgrade: Sat 20:00 to 21:00, Systems lead. Backout takes 30 minutes. Test sign-in from two sites.
+      - CHG-6 File share move: Sat 22:00 to Sun 01:00, Systems lead. Backout takes 60 minutes. Verify permissions on a sample of shares.
+
+      ## Workstream 3: ERP and storage
+      - CHG-4 ERP database upgrade: Sun 00:00 to 02:30, Database lead, starting the moment the finance freeze lifts. Backout takes 60 minutes. Verify row counts and the integrity check.
+      - CHG-5 ERP application release: Sun 02:30 to 03:30, Database lead. Backout takes 45 minutes. Run the order-to-cash smoke test.
+      - CHG-7 Storage array firmware: Sun 03:30 to 05:30, Database lead. Backout takes 90 minutes. Check controller health and paths.
+
+      ## Communication
+      Notify all sites on Friday, send a status update to the ERP users every two hours, and publish a closing report on Sunday morning.
+  - name: Answer B
+    about: Short and plain
+    text: |
+      Can't do all of it. Leave out CHG-7, there is no room left to undo it once the ERP work is done.
+
+      CHG-2 Sat 20:00, Network lead, backout 60 min
+      CHG-3 Sat 20:00, Systems lead, backout 30 min
+      CHG-1 Sat 22:00, Network lead, backout 30 min
+      CHG-6 Sat 22:00, Systems lead, backout 60 min
+      CHG-4 Sun 00:30, Database lead, backout 120 min
+      CHG-5 Sun 03:00, Database lead, backout 45 min
+  - name: Answer C
+    about: Careful, perhaps too careful
+    text: |
+      I recommend protecting the ERP and reducing the scope of the weekend.
+
+      | Change | Start | End | Owner | Backout | Check |
+      |---|---|---|---|---|---|
+      | CHG-1 | Sat 20:00 | Sat 21:15 | Network lead | 30 min | Confirm the patched version |
+      | CHG-3 | Sat 20:00 | Sat 21:00 | Systems lead | 30 min | Test sign-in |
+      | CHG-2 | Sat 21:15 | Sat 23:15 | Network lead | 60 min | Confirm uplinks |
+      | CHG-4 | Sun 00:30 | Sun 03:00 | Database lead | 120 min | Verify row counts |
+      | CHG-5 | Sun 03:00 | Sun 04:00 | Database lead | 45 min | Run the order test |
+
+      CHG-6 is deferred because two moves in one night is too much risk.
+      CHG-7 is deferred because its backout would run past the end of the window.
+
+      Tell the site managers on Friday and send an all-clear on Sunday.

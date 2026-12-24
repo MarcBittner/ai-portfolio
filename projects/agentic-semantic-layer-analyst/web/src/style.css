@@ -1,4 +1,4 @@
-body{font:15px/1.5 system-ui,sans-serif;margin:0;background:#f6f7f9;color:#1c2330}
+body{overflow-wrap:anywhere;font:15px/1.5 system-ui,sans-serif;margin:0;background:#f6f7f9;color:#1c2330}
 main{max-width:920px;margin:0 auto;padding:24px 16px}
 h1{margin:0 0 4px;font-size:24px}.sub{margin:0 0 16px;color:#556}
 nav{display:flex;gap:6px;margin-bottom:14px;flex-wrap:wrap}
@@ -12,5 +12,6 @@ button.on,button[type=submit]{background:#1d4ed8;color:#fff;border-color:#1d4ed8
 pre{background:#f0f2f6;padding:6px 8px;border-radius:6px;overflow:auto;font-size:12px;margin:4px 0}
 .bars{margin:8px 0}.bar{display:flex;align-items:center;gap:8px;margin:3px 0}.blabel{width:200px;font-size:13px}
 .btrack{flex:1;background:#e5e9f0;height:14px;border-radius:7px}.bfill{display:block;height:14px;background:#1d4ed8;border-radius:7px}.bval{width:90px;text-align:right;font-size:13px}
-table{border-collapse:collapse;width:100%;background:#fff;margin:10px 0}th,td{border:1px solid #d5dae3;padding:6px 8px;text-align:left;vertical-align:top}
+table{border-collapse:collapse;width:100%;background:#fff;margin:10px 0}th,td{overflow-wrap:normal;border:1px solid #d5dae3;padding:6px 8px;text-align:left;vertical-align:top}
 .checks{list-style:none;padding:0}.ok{color:#15803d}.bad{color:#b91c1c}.big{font-size:17px;font-weight:600}
+@media(max-width:700px){table{display:block;overflow-x:auto}}

@@ -1,0 +1,41 @@
+# Sensors are outside the mesh. They end their TLS at the ingress gateway, which passes on over mutual TLS.
+apiVersion: security.istio.io/v1
+kind: PeerAuthentication
+metadata:
+  name: evidence-gateway
+  namespace: evidence
+spec:
+  selector:
+    matchLabels:
+      app: evidence-gateway
+  mtls:
+    mode: STRICT
+---
+# An ALLOW policy refuses everything it does not name. The key calls under /iam and /admin are named nowhere.
+apiVersion: security.istio.io/v1
+kind: AuthorizationPolicy
+metadata:
+  name: evidence-gateway
+  namespace: evidence
+spec:
+  selector:
+    matchLabels:
+      app: evidence-gateway
+  action: ALLOW
+  rules:
+    - from:
+        - source:
+            principals: ["cluster.local/ns/istio-ingress/sa/istio-ingress"]
+      to:
+        - operation:
+            methods: ["POST"]
+            paths: ["/v1/batches", "/v1/settings", "/v1/enrol"]
+            ports: ["8443"]
+    - from:
+        - source:
+            principals: ["cluster.local/ns/monitoring/sa/prometheus"]
+      to:
+        - operation:
+            methods: ["GET"]
+            paths: ["/metrics"]
+            ports: ["9101"]

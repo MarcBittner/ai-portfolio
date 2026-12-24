@@ -1,0 +1,27 @@
+# kubectl -n argocd get application feedback-api -o yaml
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: feedback-api
+  namespace: argocd
+spec:
+  project: production
+  source:
+    repoURL: https://git.example.test/platform/gitops.git
+    path: apps/feedback-api/production
+    targetRevision: main
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: feedback
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
+status:
+  sync:
+    status: Synced
+    revision: 9c41d7e
+  history:
+    - {id: 212, revision: 51be0a2, deployedAt: "2026-11-10T14:02:11Z"}
+    - {id: 213, revision: e07f3c8, deployedAt: "2026-11-11T15:20:47Z"}
+    - {id: 214, revision: 9c41d7e, deployedAt: "2026-11-12T14:31:05Z"}

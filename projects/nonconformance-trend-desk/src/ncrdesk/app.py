@@ -50,7 +50,8 @@ def similar(finding: Finding):
 @app.get("/api/export.csv")
 def export():
     return PlainTextResponse(desk.export_csv(), media_type="text/csv",
-                             headers={"Content-Disposition": "attachment; filename=nonconformances.csv"})
+                             headers={"Content-Disposition": "attachment; filename=nonconformances.csv",
+                                      "Cache-Control": "private, no-store"})
 
 
 @app.get("/")

@@ -215,6 +215,7 @@ func (s *Server) Handler() http.Handler {
 		}
 		w.Header().Set("Content-Type", "text/csv")
 		w.Header().Set("Content-Disposition", `attachment; filename="tests.csv"`)
+		w.Header().Set("Cache-Control", "private, no-store")
 		out := csv.NewWriter(w)
 		_ = out.Write([]string{"service", "suite", "test", "verdict", "pass_rate_pct", "commits", "owner"})
 		for _, t := range o.Tests {

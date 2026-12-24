@@ -1,0 +1,63 @@
+{
+ "exportedAt": "2026-12-17T09:00:00Z",
+ "definitions": {
+  "57fe3f50ca0f": "{\n  \"Comment\": \"Drafts promotional copy, checks citations, waits for medical review, builds the package\",\n  \"StartAt\": \"Draft\",\n  \"TimeoutSeconds\": 1209600,\n  \"States\": {\n    \"Draft\": {\n      \"Type\": \"Task\",\n      \"Resource\": \"arn:aws:lambda:eu-west-1:222222222222:function:draft-writer:live\",\n      \"ResultPath\": \"$.draft\",\n      \"Next\": \"CheckCitations\",\n      \"Retry\": [\n        {\n          \"ErrorEquals\": [\n            \"Lambda.ServiceException\",\n            \"Lambda.TooManyRequestsException\"\n          ],\n          \"IntervalSeconds\": 2,\n          \"MaxAttempts\": 4,\n          \"BackoffRate\": 2\n        }\n      ]\n    },\n    \"CheckCitations\": {\n      \"Type\": \"Task\",\n      \"Resource\": \"arn:aws:lambda:eu-west-1:222222222222:function:cite-check:live\",\n      \"Parameters\": {\n        \"job.$\": \"$.job\",\n        \"draft.$\": \"$.draft.text_key\"\n      },\n      \"ResultPath\": \"$.citations\",\n      \"Next\": \"MedicalReview\"\n    },\n    \"MedicalReview\": {\n      \"Type\": \"Task\",\n      \"Resource\": \"arn:aws:states:::lambda:invoke.waitForTaskToken\",\n      \"Parameters\": {\n        \"FunctionName\": \"arn:aws:lambda:eu-west-1:222222222222:function:request-approval:live\",\n        \"Payload\": {\n          \"token.$\": \"$$.Task.Token\",\n          \"job.$\": \"$.job\",\n          \"ask\": \"medical review\"\n        }\n      },\n      \"ResultPath\": \"$.review\",\n      \"Next\": \"ReviewDecision\"\n    },\n    \"ReviewDecision\": {\n      \"Type\": \"Choice\",\n      \"Choices\": [\n        {\n          \"Variable\": \"$.review.decision\",\n          \"StringEquals\": \"approved\",\n          \"Next\": \"BuildPackage\"\n        }\n      ],\n      \"Default\": \"Draft\"\n    },\n    \"BuildPackage\": {\n      \"Type\": \"Task\",\n      \"Resource\": \"arn:aws:lambda:eu-west-1:222222222222:function:render-package\",\n      \"ResultPath\": \"$.package\",\n      \"Next\": \"Archive\"\n    },\n    \"Archive\": {\n      \"Type\": \"Task\",\n      \"Resource\": \"arn:aws:states:::dynamodb:putItem\",\n      \"Parameters\": {\n        \"TableName\": \"review-packages\",\n        \"Item\": {\n          \"job\": {\n            \"S.$\": \"$.job\"\n          },\n          \"file\": {\n            \"S.$\": \"$.package.file_key\"\n          }\n        }\n      },\n      \"End\": true\n    }\n  }\n}\n",
+  "7aa2dfc1e54c": "{\n  \"Comment\": \"Agent loop: plans a step, uses a tool, asks an editor, writes, waits for the embargo\",\n  \"StartAt\": \"PlanStep\",\n  \"TimeoutSeconds\": 864000,\n  \"States\": {\n    \"PlanStep\": {\n      \"Type\": \"Task\",\n      \"Resource\": \"arn:aws:lambda:eu-west-1:222222222222:function:plan-step:live\",\n      \"Parameters\": {\n        \"job.$\": \"$.job\",\n        \"notes.$\": \"$.notes\"\n      },\n      \"ResultPath\": \"$.step\",\n      \"Next\": \"NextStep\"\n    },\n    \"NextStep\": {\n      \"Type\": \"Choice\",\n      \"Choices\": [\n        {\n          \"Variable\": \"$.step.tool\",\n          \"StringEquals\": \"search\",\n          \"Next\": \"SearchAbstracts\"\n        },\n        {\n          \"Variable\": \"$.step.tool\",\n          \"StringEquals\": \"ask_editor\",\n          \"Next\": \"AskEditor\"\n        },\n        {\n          \"Variable\": \"$.step.tool\",\n          \"StringEquals\": \"write\",\n          \"Next\": \"WriteSummary\"\n        }\n      ],\n      \"Default\": \"PlannerConfused\"\n    },\n    \"SearchAbstracts\": {\n      \"Type\": \"Task\",\n      \"Resource\": \"arn:aws:lambda:eu-west-1:222222222222:function:search-abstracts:live\",\n      \"Parameters\": {\n        \"job.$\": \"$.job\",\n        \"query.$\": \"$.step.query\"\n      },\n      \"ResultPath\": \"$.notes\",\n      \"Next\": \"PlanStep\"\n    },\n    \"AskEditor\": {\n      \"Type\": \"Task\",\n      \"Resource\": \"arn:aws:states:::lambda:invoke.waitForTaskToken\",\n      \"Parameters\": {\n        \"FunctionName\": \"arn:aws:lambda:eu-west-1:222222222222:function:request-approval:live\",\n        \"Payload\": {\n          \"token.$\": \"$$.Task.Token\",\n          \"job.$\": \"$.job\",\n          \"ask\": \"editor question\"\n        }\n      },\n      \"ResultPath\": \"$.notes\",\n      \"Next\": \"PlanStep\"\n    },\n    \"WriteSummary\": {\n      \"Type\": \"Task\",\n      \"Resource\": \"arn:aws:lambda:eu-west-1:222222222222:function:write-summary:live\",\n      \"Parameters\": {\n        \"job.$\": \"$.job\",\n        \"notes.$\": \"$.notes\"\n      },\n      \"ResultPath\": \"$.summary\",\n      \"Next\": \"WaitForEmbargo\"\n    },\n    \"WaitForEmbargo\": {\n      \"Type\": \"Wait\",\n      \"TimestampPath\": \"$.embargo\",\n      \"Next\": \"PublishSummary\"\n    },\n    \"PublishSummary\": {\n      \"Type\": \"Task\",\n      \"Resource\": \"arn:aws:lambda:eu-west-1:222222222222:function:publish-summary:live\",\n      \"Parameters\": {\n        \"job.$\": \"$.job\",\n        \"summary.$\": \"$.summary.summary_key\"\n      },\n      \"ResultPath\": \"$.published\",\n      \"Next\": \"Published\"\n    },\n    \"Published\": {\n      \"Type\": \"Succeed\"\n    },\n    \"PlannerConfused\": {\n      \"Type\": \"Fail\",\n      \"Error\": \"UnknownStep\"\n    }\n  }\n}\n"
+ },
+ "executions": [
+  {
+   "executionArn": "arn:aws:states:eu-west-1:222222222222:execution:content-review:cr-test-801",
+   "stateMachineArn": "arn:aws:states:eu-west-1:222222222222:stateMachine:content-review",
+   "name": "cr-test-801",
+   "status": "RUNNING",
+   "startDate": "2026-12-17T08:40:00Z",
+   "definitionKey": "57fe3f50ca0f",
+   "events": [
+    {
+     "id": 1,
+     "type": "ExecutionStarted",
+     "timestamp": "2026-12-17T08:40:00Z",
+     "executionStartedEventDetails": {
+      "input": "{\"job\": \"cr-test-801\", \"brief_key\": \"briefs/cr-test-801.md\", \"market\": \"GB\"}"
+     }
+    },
+    {
+     "id": 9,
+     "type": "TaskStateEntered",
+     "timestamp": "2026-12-17T08:42:00Z",
+     "stateEnteredEventDetails": {
+      "name": "MedicalReview",
+      "input": "{\"job\": \"cr-test-801\", \"brief_key\": \"briefs/cr-test-801.md\", \"market\": \"GB\", \"draft\": {\"text_key\": \"drafts/cr-test-801.md\"}, \"citations\": {\"list_key\": \"citations/cr-test-801.json\", \"unmatched\": 0}}"
+     }
+    }
+   ]
+  },
+  {
+   "executionArn": "arn:aws:states:eu-west-1:222222222222:execution:congress-summary:cs-test-44",
+   "stateMachineArn": "arn:aws:states:eu-west-1:222222222222:stateMachine:congress-summary",
+   "name": "cs-test-44",
+   "status": "RUNNING",
+   "startDate": "2026-12-17T08:45:00Z",
+   "definitionKey": "7aa2dfc1e54c",
+   "events": [
+    {
+     "id": 1,
+     "type": "ExecutionStarted",
+     "timestamp": "2026-12-17T08:45:00Z",
+     "executionStartedEventDetails": {
+      "input": "{\"job\": \"cs-test-44\", \"notes\": \"\", \"embargo\": \"2026-12-21T07:00:00Z\"}"
+     }
+    },
+    {
+     "id": 9,
+     "type": "WaitStateEntered",
+     "timestamp": "2026-12-17T08:47:00Z",
+     "stateEnteredEventDetails": {
+      "name": "WaitForEmbargo",
+      "input": "{\"job\": \"cs-test-44\", \"notes\": \"notes/cs-test-44.md\", \"embargo\": \"2026-12-21T07:00:00Z\", \"step\": {\"tool\": \"write\"}, \"summary\": {\"summary_key\": \"summaries/cs-test-44.md\"}}"
+     }
+    }
+   ]
+  }
+ ]
+}

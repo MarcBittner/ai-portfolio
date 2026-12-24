@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cross-domain platform: change review</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font:15px/1.5 system-ui,sans-serif;background:#f4f5f7;color:#1b1f27}
+header{background:#14213d;color:#fff;padding:14px 20px}
+header h1{margin:0;font-size:20px}
+header p{margin:4px 0 0;color:#cdd5e4;max-width:90ch}
+main{max-width:1240px;margin:0 auto;padding:16px;display:grid;gap:14px;grid-template-columns:320px minmax(0,1fr)}
+@media(max-width:800px){main{grid-template-columns:minmax(0,1fr)}}
+main>div{min-width:0}
+section{background:#fff;border:1px solid #dde1e8;border-radius:8px;padding:14px;margin-bottom:14px}
+h2{font-size:15px;margin:0 0 8px}
+button,select,textarea{font:inherit;max-width:100%}
+button{border:1px solid #b9c0cc;background:#fff;border-radius:6px;padding:6px 12px;cursor:pointer}
+button.primary{background:#14213d;border-color:#14213d;color:#fff}
+button:disabled{opacity:.45;cursor:not-allowed}
+.mr{display:block;width:100%;text-align:left;margin-bottom:8px}
+.mr.on{border-color:#14213d;box-shadow:inset 4px 0 0 #fca311}
+.mr small{display:block;color:#5a6271}
+label{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;padding:4px 0}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:8px}
+.stage{border-radius:6px;padding:4px 10px;background:#e6f4ea;border:1px solid #9bcfaa;font-size:13px}
+.stage.bad{background:#fdecea;border-color:#f0a39c}
+.stage.wait{background:#eef0f4;border-color:#cfd4dd}
+.finding{border-left:4px solid #c0392b;padding:6px 12px;margin:10px 0;background:#fdf6f5}
+.finding h3{margin:0;font-size:15px}
+.finding p{margin:5px 0}
+code,pre{font-family:ui-monospace,monospace;font-size:12.5px;overflow-wrap:anywhere}
+pre{background:#f1f3f6;padding:8px;border-radius:6px;white-space:pre-wrap;margin:8px 0 0}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%}
+td,th{text-align:left;padding:5px 8px;border-bottom:1px solid #e6e9ee;vertical-align:top}
+textarea{width:100%;min-height:190px;padding:8px;border:1px solid #cfd4dd;border-radius:6px}
+.bad-text{color:#a5281b;font-weight:600}
+.ok-text{color:#1e6b39;font-weight:600}
+.muted{color:#5a6271;font-size:13px}
+#result,#note{overflow-wrap:anywhere}
+</style>
+</head>
+<body>
+<header>
+<h1>Cross-domain platform: change review</h1>
+<p>A lead engineer's desk for Terraform changes to an AWS platform that moves files from a low side to a high side. Pick a change, see what the pipeline stops, and send the author a review they can learn from. All names and data are invented.</p>
+</header>
+<main>
+<div>
+<section><h2>Changes waiting for review</h2><div id="changes"></div></section>
+<section>
+<h2>What this change sets</h2>
+<label>Reporting sync, low to high <select id="reporting_sync"><option value="false">off</option><option value="true">on</option></select></label>
+<label>Guard copies <select id="guard_copies"><option>2</option><option>1</option></select></label>
+<label>Database standby <select id="db_standby"><option value="true">on</option><option value="false">off</option></select></label>
+<label>Backup days <select id="backup_days"><option>14</option><option>30</option><option>1</option></select></label>
+<label>Guard image <select id="image_pinned"><option value="true">pinned digest</option><option value="false">:latest</option></select></label>
+<label>Guard task role <select id="broad_access"><option value="false">queue messages only</option><option value="true">all S3 and SQS</option></select></label>
+<div class="row"><button class="primary" id="run">Run pipeline</button></div>
+<pre id="tfvars"></pre>
+</section>
+</div>
+<div>
+<section>
+<h2 id="title">Pipeline</h2>
+<p id="note" class="muted"></p>
+<div class="row" id="stages" aria-live="polite"></div>
+<div id="result"></div>
+</section>
+<section><h2>If one availability zone fails now</h2><div class="scroll"><table id="drill"></table></div></section>
+<section>
+<h2>Review to the author</h2>
+<textarea id="review" aria-label="Review to the author"></textarea>
+<div class="row"><button class="primary" id="approve">Approve</button><button id="back">Send back</button><span id="decision" aria-live="polite"></span></div>
+</section>
+<section>
+<h2>Check your own plan</h2>
+<p class="muted">Paste the output of <code>terraform show -json</code>. The same rules check it and it is not stored. The network rule treats 10.10.0.0/16 as the low side.</p>
+<textarea id="own" aria-label="Your plan JSON" spellcheck="false" style="min-height:90px"></textarea>
+<div class="row"><button id="check">Check plan</button><span id="ownError" class="bad-text"></span></div>
+</section>
+</div>
+</main>
+<script>
+const $=id=>document.getElementById(id), FIELDS=["reporting_sync","guard_copies","db_standby","backup_days","image_pinned","broad_access"];
+let current=null;
+const el=(tag,text,cls)=>{const n=document.createElement(tag);if(text!==undefined)n.textContent=text;if(cls)n.className=cls;return n};
+function pick(c){
+  current=c;
+  document.querySelectorAll(".mr").forEach(b=>b.classList.toggle("on",b.dataset.id===c.id));
+  FIELDS.forEach(f=>$(f).value=String(c.settings[f]));
+  run();
+}
+async function run(){
+  const c=current;
+  const r=await fetch("/api/run?"+new URLSearchParams(FIELDS.map(f=>[f,$(f).value])));
+  if(c!==current)return;
+  if(!r.ok){$("result").replaceChildren(el("p","The check did not run. Try again.","bad-text"));return}
+  $("title").textContent="!"+c.id+" "+c.title;
+  $("note").textContent=c.author+": "+c.note;
+  show(await r.json(),false);
+}
+function show(data,own){
+  if(own){$("title").textContent="Your pasted plan";$("note").textContent=""}
+  $("tfvars").textContent=own?"":Object.entries(data.tfvars).map(([k,v])=>k+" = "+JSON.stringify(v)).join("\n");
+  const stages=own?[["plan read","ok"]]:[["fmt and validate","ok"],["terraform plan","ok"]];
+  stages.push(["policy gate",data.blocked?"bad":"ok"],["lead review","wait"]);
+  $("stages").replaceChildren(...stages.map(([n,s])=>el("span",n+(s==="bad"?": failed":s==="wait"?": waiting":": passed"),"stage"+(s==="ok"?"":" "+s))));
+  const out=[el("p",data.blocked?"Blocked: "+data.findings.length+" of 8 rules failed over "+data.resources+" planned resources.":"All "+data.passed.length+" rules passed over "+data.resources+" planned resources.",data.blocked?"bad-text":"ok-text")];
+  for(const f of data.findings){
+    const box=el("div",undefined,"finding");
+    box.append(el("h3","Failed: "+f.title));
+    for(const h of f.hits){const p=el("p");p.append(el("code",h.address),document.createTextNode(" "+h.what));box.append(p)}
+    box.append(el("p","Why it matters here: "+f.why),el("p","Try this: "+f.fix));
+    out.push(box);
+  }
+  if(data.passed.length){const d=el("details");d.append(el("summary",data.passed.length+" rules passed"));const u=el("ul");data.passed.forEach(p=>u.append(el("li",p)));d.append(u);out.push(d)}
+  $("result").replaceChildren(...out);
+  const head=el("tr");head.append(el("th","Part"),el("th","What happens"));
+  $("drill").replaceChildren(head,...data.drill.map(row=>{const tr=el("tr");tr.append(el("td",row.part),el("td",row.what,row.ok?"ok-text":"bad-text"));return tr}));
+  const lines=["Hi "+(own?"there":current.author.split(",")[0])+",",""];
+  if(data.blocked){
+    lines.push("Thanks for this. It cannot go in as it is. Here is what I would change and why.");
+    data.findings.forEach((f,i)=>lines.push("",(i+1)+". "+f.title+". "+f.hits.map(h=>h.address+" "+h.what).join("; ")+".","   Why: "+f.why,"   Try: "+f.fix));
+    lines.push("","Happy to pair on it for half an hour if that helps.");
+  }else lines.push("This passes every rule. "+(data.drill.length&&data.drill.every(r=>r.ok)?"The services and the database ride out a zone failure. ":"")+"Approved, with thanks.");
+  $("review").value=lines.join("\n");
+  $("approve").disabled=data.blocked;
+  $("decision").textContent=data.blocked?"Approve is off while a rule fails.":"";
+}
+$("run").onclick=run;
+$("approve").onclick=()=>$("decision").textContent="Approved. In the pipeline the saved plan would now be applied.";
+$("back").onclick=()=>$("decision").textContent="Sent back with the review above. Demo only: nothing leaves your browser.";
+$("check").onclick=async()=>{
+  $("ownError").textContent="";
+  const r=await fetch("/api/check",{method:"POST",body:$("own").value});
+  const body=await r.json().catch(()=>({}));
+  if(!r.ok){$("ownError").textContent=body.detail||"The check did not run.";return}
+  show(body,true);
+  $("title").scrollIntoView();
+};
+fetch("/api/changes").then(r=>r.json()).then(d=>{
+  $("changes").replaceChildren(...d.changes.map(c=>{const b=el("button",undefined,"mr");b.dataset.id=c.id;b.append(document.createTextNode("!"+c.id+" "+c.title),el("small",c.author));b.onclick=()=>pick(c);return b}));
+  pick(d.changes[0]);
+});
+</script>
+</body>
+</html>

@@ -13,7 +13,7 @@ concurrency:
 
 jobs:
   repo-checks:
-    runs-on: [self-hosted, paradox]
+    runs-on: [self-hosted, "${{ vars.PROJECTS_RUNNER || 'paradox' }}"]
     timeout-minutes: 5
     steps:
       # projects-ci shares this workspace; checkout@v4 cannot undo its non-cone sparse checkout.

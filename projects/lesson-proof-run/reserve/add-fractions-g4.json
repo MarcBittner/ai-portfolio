@@ -1,0 +1,55 @@
+{
+  "id": "reserve-add-fractions-g4",
+  "grade": 4,
+  "skill": "adding fractions",
+  "blocks": [
+    {
+      "id": "b1",
+      "say": "The teacher fills two sixths of a box, then three sixths of it.",
+      "show": "2/6 + 3/6"
+    },
+    {
+      "id": "b2",
+      "say": "Two sixths plus three sixths is five sixths.",
+      "show": "2/6 + 3/6 = 5/6"
+    },
+    {
+      "id": "b3",
+      "say": "The parts stay the same size. Only the number of parts grows.",
+      "show": "2 + 3 = 5"
+    }
+  ],
+  "practice": [
+    {
+      "id": "p1",
+      "question": "The red box weighs 1/6 kg and the blue box weighs 4/6 kg. What is the total weight?",
+      "choices": [
+        "5/6 kg",
+        "5/12 kg",
+        "4/6 kg"
+      ],
+      "answer": "5/6 kg",
+      "calculation": "1/6 kg + 4/6 kg",
+      "hint": "The parts are the same size, so add 1 and 4.",
+      "steps": [
+        "1 + 4 = 5",
+        "1/6 + 4/6 = 5/6"
+      ]
+    },
+    {
+      "id": "p2",
+      "question": "What is 1/6 + 3/6?",
+      "choices": [
+        "5/6",
+        "4/6",
+        "4/12"
+      ],
+      "answer": "4/6",
+      "calculation": "1/6 + 3/6",
+      "hint": "The parts are the same size, so add 1 and 3.",
+      "steps": [
+        "1/6 + 3/6 = 4/6"
+      ]
+    }
+  ]
+}

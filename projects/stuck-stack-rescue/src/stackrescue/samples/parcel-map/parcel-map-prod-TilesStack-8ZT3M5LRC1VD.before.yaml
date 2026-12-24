@@ -1,0 +1,79 @@
+AWSTemplateFormatVersion: "2010-09-09"
+Description: Parcel map, production. Tile rendering and export.
+Parameters:
+  DatabaseHost:
+    Type: String
+  ExportBucketName:
+    Type: String
+Resources:
+  TileQueue:
+    Type: AWS::SQS::Queue
+    Properties:
+      VisibilityTimeout: 60
+
+  TileIndexer:
+    Type: AWS::Lambda::Function
+    Properties:
+      Runtime: python3.7
+      Handler: indexer.handler
+      MemorySize: 1024
+      Role: arn:aws:iam::111122223333:role/parcel-tile-worker
+      Code:
+        S3Bucket: parcel-map-builds
+        S3Key: indexer/2026.10.2.zip
+      Environment:
+        Variables:
+          DATABASE_HOST: !Ref DatabaseHost
+          QUEUE_URL: !Ref TileQueue
+
+  TileExporter:
+    Type: AWS::Lambda::Function
+    Properties:
+      Runtime: python3.12
+      Handler: exporter.handler
+      MemorySize: 2048
+      Role: arn:aws:iam::111122223333:role/parcel-tile-worker
+      Code:
+        S3Bucket: parcel-map-builds
+        S3Key: exporter/2026.10.2.zip
+      Environment:
+        Variables:
+          DATABASE_HOST: !Ref DatabaseHost
+          EXPORT_BUCKET: !Ref ExportBucketName
+
+  TileExporterAlarm:
+    Type: AWS::CloudWatch::Alarm
+    Properties:
+      Namespace: AWS/Lambda
+      MetricName: Errors
+      Dimensions:
+        - Name: FunctionName
+          Value: !Ref TileExporter
+      Statistic: Sum
+      Period: 300
+      EvaluationPeriods: 1
+      Threshold: 5
+      ComparisonOperator: GreaterThanThreshold
+
+  TileTask:
+    Type: AWS::ECS::TaskDefinition
+    Properties:
+      Family: parcel-tiles
+      ContainerDefinitions:
+        - Name: tiles
+          Image: 111122223333.dkr.ecr.us-east-1.amazonaws.com/parcel-tiles:2026.10.2
+          Memory: 1024
+          Environment:
+            - Name: DATABASE_HOST
+              Value: !Ref DatabaseHost
+
+  TileService:
+    Type: AWS::ECS::Service
+    Properties:
+      Cluster: maps-prod
+      DesiredCount: 4
+      TaskDefinition: !Ref TileTask
+      DeploymentConfiguration:
+        DeploymentCircuitBreaker:
+          Enable: true
+          Rollback: false

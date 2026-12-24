@@ -1,0 +1,9 @@
+{
+  "theme": "trains",
+  "lines": {
+    "b1.say": "A wagon holds seventeen parcels. We put in nineteen more.",
+    "p1.question": "There are 34 parcels in the red wagon and 28 in the blue wagon. How many parcels are there altogether?",
+    "p1.hint": "Start at 34 and count on 28 parcels.",
+    "b2.say": "Seventeen plus nineteen is sixty-three."
+  }
+}
