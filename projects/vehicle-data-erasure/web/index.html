@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Vehicle data erasure</title>
+<link rel="icon" href="data:,">
+<style>
+:root{--ink:#17212b;--mute:#5b6875;--line:#d9e0e7;--bg:#f4f6f8;--ok:#0d6b45;--bad:#a4262c;--warn:#8a5a00;--go:#14508f}
+*{box-sizing:border-box}
+body{margin:0;font:14px/1.45 system-ui,sans-serif;color:var(--ink);background:var(--bg)}
+main{max-width:1100px;margin:0 auto;padding:16px}
+h1{font-size:22px;margin:0 0 4px}h2{font-size:16px;margin:0 0 8px}
+p{margin:0 0 8px;color:var(--mute)}
+section{background:#fff;border:1px solid var(--line);border-radius:8px;padding:14px;margin-top:14px;min-width:0}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+button,select,textarea{font:inherit;max-width:100%;border:1px solid var(--line);border-radius:6px;padding:6px 10px;background:#fff;color:var(--ink)}
+button{cursor:pointer}button.primary{background:var(--go);border-color:var(--go);color:#fff}
+textarea{width:100%;font:12px/1.4 ui-monospace,monospace}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%}
+th,td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:12px;color:var(--mute);font-weight:600}
+.verified,.complete,.pass{color:var(--ok);font-weight:600}
+.failed{color:var(--bad);font-weight:600}
+.held,.waiting,.pending{color:var(--warn);font-weight:600}
+small{color:var(--mute)}
+code{font-size:12px;overflow-wrap:anywhere}
+.msg{color:var(--bad);min-height:1.4em}
+.log{max-height:160px;overflow:auto;font:12px/1.5 ui-monospace,monospace;overflow-wrap:anywhere}
+</style>
+</head>
+<body>
+<main>
+<h1>Vehicle data erasure</h1>
+<p>A car is sold, or an owner asks for their data to be deleted. This service erases it from every store, re-reads each store to prove it, and only then issues a receipt. All people, vehicles and data are invented.</p>
+
+<section>
+<h2>New privacy request</h2>
+<div class="row">
+<label>Owner <select id="owner"></select></label>
+<label>Request <select id="type">
+<option value="sale">Vehicle sold: erase previous owner</option>
+<option value="delete">Delete all my data</option>
+<option value="copy">Send me a copy of my data</option>
+</select></label>
+<button class="primary" id="run">Run request</button>
+<button id="reset">Reset sample data</button>
+</div>
+<div class="msg" id="msg" role="alert"></div>
+<div id="requests"></div>
+</section>
+
+<section>
+<h2>Data stores</h2>
+<p>Records each owner's data can still be read from. Dana sold VIN-DEMO-4471 to Sam. Change <b>Behaviour</b> to make a store fail.</p>
+<div class="scroll"><table id="stores"></table></div>
+</section>
+
+<section>
+<h2>Design review for a new data store</h2>
+<p>Check a proposed store against the privacy standard before it is built. P1 every field classified. P2 location and sensitive data encrypted per owner. P3 retention limited. P4 an erasure action exists. P5 a written reason for anything kept.</p>
+<textarea id="spec" rows="11" spellcheck="false" aria-label="Store design"></textarea>
+<div class="row">
+<button class="primary" id="review">Review design</button>
+<button id="proposed">Load proposed design</button>
+<button id="fixed">Load corrected design</button>
+</div>
+<div id="findings"></div>
+</section>
+
+<section>
+<h2>Audit log</h2>
+<div class="log" id="audit"></div>
+</section>
+</main>
+<script>
+const $ = id => document.getElementById(id);
+const esc = v => String(v).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let state;
+const proposed = {name:"cabin-camera-clips",fields:[{name:"vin",class:"personal"},{name:"video",class:"sensitive"},{name:"seat",class:""}],encrypted_per_owner:false,retention_days:900,on_erase:""};
+const fixed = {name:"cabin-camera-clips",fields:[{name:"vin",class:"personal"},{name:"video",class:"sensitive"},{name:"seat",class:"public"}],encrypted_per_owner:true,retention_days:30,on_erase:"delete"};
+const load = d => { $('spec').value = JSON.stringify(d, null, 1); $('findings').innerHTML = ''; };
+
+async function call(path, body) {
+  const res = await fetch(path, body === undefined ? {} : {method:'POST', body: JSON.stringify(body)});
+  const data = await res.json().catch(() => ({error: 'The service did not answer. Try again.'}));
+  if (!res.ok) throw new Error(data.error);
+  return data;
+}
+
+const nameOf = id => state.owners.find(o => o.id === id).name;
+const titles = {sale:'Vehicle sold', delete:'Delete all data', copy:'Copy of data'};
+
+function draw() {
+  if (!$('owner').options.length)
+    $('owner').innerHTML = state.owners.map(o => `<option value="${o.id}">${esc(o.name)} (${state.vehicles[o.id][0]})</option>`).join('');
+  $('requests').innerHTML = state.requests.map((r, i) => {
+    const head = `<b>Request ${r.id}: ${titles[r.type]}, ${esc(nameOf(r.owner))}</b> <span class="${r.status}">${r.status === 'waiting' ? 'waiting: not complete' : 'complete'}</span>`;
+    const rows = r.steps.map(s => `<tr><td>${s.store}</td><td>${s.action}</td><td class="${s.state}">${s.state}</td><td>${esc(s.detail)}</td></tr>`).join('');
+    const copy = r.export ? `<div class="scroll"><table><tr><th>Store</th><th>Your data</th></tr>${Object.entries(r.export).map(([k, v]) => `<tr><td>${k}</td><td>${v.map(esc).join('<br>')}</td></tr>`).join('') || '<tr><td colspan="2">Nothing is held about you.</td></tr>'}</table></div>` : '';
+    return `<details ${i === 0 ? 'open' : ''}><summary>${head}</summary>
+      <div class="scroll"><table><tr><th>Store</th><th>Action</th><th>Result</th><th>Evidence</th></tr>${rows}</table></div>${copy}
+      ${r.receipt ? `<p>Receipt (SHA-256): <code>${r.receipt}</code></p>` : `<p>No receipt until every store is verified. <button data-retry="${r.id}">Retry request ${r.id}</button></p>`}</details>`;
+  }).join('');
+  $('stores').innerHTML = `<tr><th>Store</th>${state.owners.map(o => `<th>${esc(o.name)}</th>`).join('')}<th>Keeps</th><th>Standard</th><th>Behaviour</th></tr>` +
+    state.stores.map(s => `<tr><td><b>${s.name}</b><br><small>${esc(s.purpose)}<br>${s.fields.map(f => f.class).filter((c, i, a) => a.indexOf(c) === i).join(', ')}${s.encrypted_per_owner ? ' · encrypted' : ''}</small></td>
+      ${state.owners.map(o => `<td>${s.readable[o.id]}</td>`).join('')}
+      <td>${s.retention_days} days</td>
+      <td class="${s.findings.length ? 'failed' : 'pass'}">${s.findings.length ? 'fails' : 'passes'}</td>
+      <td><select data-store="${s.name}" aria-label="Behaviour of ${s.name}">${[['online','works'],['offline','offline'],['keeps-data','says done, keeps data']].map(([v, t]) => `<option value="${v}" ${s.fault === v ? 'selected' : ''}>${t}</option>`).join('')}</select></td></tr>`).join('');
+  $('audit').innerHTML = (state.audit || []).slice().reverse().map(l => `<div>${esc(l)}</div>`).join('') || 'Nothing yet.';
+}
+
+async function act(fn) {
+  $('msg').textContent = '';
+  try { await fn(); } catch (e) { $('msg').textContent = e.message; }
+  try { state = await call('/api/state'); draw(); } catch (e) { $('msg').textContent = e.message; }
+}
+
+$('run').onclick = () => act(() => call('/api/requests', {type: $('type').value, owner: $('owner').value, vin: state.vehicles[$('owner').value][0]}));
+$('reset').onclick = () => act(() => call('/api/reset', {}));
+$('requests').onclick = e => { const id = e.target.dataset.retry; if (id) act(() => call(`/api/requests/${id}/retry`, {})); };
+$('stores').onchange = e => { const n = e.target.dataset.store; if (n) act(() => call(`/api/stores/${n}/fault`, {mode: e.target.value})); };
+$('proposed').onclick = () => load(proposed);
+$('fixed').onclick = () => load(fixed);
+$('review').onclick = async () => {
+  try {
+    let design;
+    try { design = JSON.parse($('spec').value); } catch { throw new Error('The design is not valid JSON.'); }
+    const r = await call('/api/review', design);
+    $('findings').innerHTML = r.passed ? '<p class="pass">Passes all five rules.</p>'
+      : `<p class="failed">${r.findings.length} problems</p><div class="scroll"><table><tr><th>Rule</th><th>Problem</th></tr>${r.findings.map(f => `<tr><td>${esc(f.rule)}</td><td>${esc(f.problem)}</td></tr>`).join('')}</table></div>`;
+  } catch (e) { $('findings').innerHTML = `<p class="failed">${esc(e.message)}</p>`; }
+};
+load(proposed);
+act(async () => {});
+</script>
+</body>
+</html>
