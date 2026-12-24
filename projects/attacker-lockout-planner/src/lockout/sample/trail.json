@@ -1,0 +1,152 @@
+{
+  "Records": [
+    {
+      "eventTime": "2026-06-12T13:02:10Z",
+      "eventSource": "sts.amazonaws.com",
+      "eventName": "GetCallerIdentity",
+      "sourceIPAddress": "203.0.113.77",
+      "userIdentity": {
+        "type": "IAMUser",
+        "userName": "ci-deploy",
+        "accessKeyId": "AKIAEXAMPLECIDEPLOY1"
+      },
+      "requestParameters": {},
+      "responseElements": null
+    },
+    {
+      "eventTime": "2026-06-12T13:03:55Z",
+      "eventSource": "s3.amazonaws.com",
+      "eventName": "ListBuckets",
+      "sourceIPAddress": "203.0.113.77",
+      "userIdentity": {
+        "type": "IAMUser",
+        "userName": "ci-deploy",
+        "accessKeyId": "AKIAEXAMPLECIDEPLOY1"
+      },
+      "requestParameters": {},
+      "responseElements": null,
+      "errorCode": "AccessDenied"
+    },
+    {
+      "eventTime": "2026-06-12T13:05:30Z",
+      "eventSource": "sts.amazonaws.com",
+      "eventName": "AssumeRole",
+      "sourceIPAddress": "203.0.113.77",
+      "userIdentity": {
+        "type": "IAMUser",
+        "userName": "ci-deploy",
+        "accessKeyId": "AKIAEXAMPLECIDEPLOY1"
+      },
+      "requestParameters": {
+        "roleArn": "arn:aws:iam::111122223333:role/release-deployer",
+        "roleSessionName": "build-7781",
+        "durationSeconds": 7200
+      },
+      "responseElements": {
+        "credentials": {
+          "accessKeyId": "ASIAEXAMPLEDEPLOYER1",
+          "expiration": "Jun 12, 2026, 3:05:30 PM"
+        }
+      }
+    },
+    {
+      "eventTime": "2026-06-12T13:12:18Z",
+      "eventSource": "secretsmanager.amazonaws.com",
+      "eventName": "GetSecretValue",
+      "sourceIPAddress": "203.0.113.77",
+      "userIdentity": {
+        "type": "AssumedRole",
+        "arn": "arn:aws:sts::111122223333:assumed-role/release-deployer/build-7781",
+        "accessKeyId": "ASIAEXAMPLEDEPLOYER1"
+      },
+      "requestParameters": {
+        "secretId": "prod/azure-backup"
+      },
+      "responseElements": null
+    },
+    {
+      "eventTime": "2026-06-12T13:12:41Z",
+      "eventSource": "secretsmanager.amazonaws.com",
+      "eventName": "GetSecretValue",
+      "sourceIPAddress": "203.0.113.77",
+      "userIdentity": {
+        "type": "AssumedRole",
+        "arn": "arn:aws:sts::111122223333:assumed-role/release-deployer/build-7781",
+        "accessKeyId": "ASIAEXAMPLEDEPLOYER1"
+      },
+      "requestParameters": {
+        "secretId": "prod/github-bot"
+      },
+      "responseElements": null
+    },
+    {
+      "eventTime": "2026-06-12T13:21:40Z",
+      "eventSource": "iam.amazonaws.com",
+      "eventName": "CreateAccessKey",
+      "sourceIPAddress": "203.0.113.77",
+      "userIdentity": {
+        "type": "AssumedRole",
+        "arn": "arn:aws:sts::111122223333:assumed-role/release-deployer/build-7781",
+        "accessKeyId": "ASIAEXAMPLEDEPLOYER1"
+      },
+      "requestParameters": {
+        "userName": "nightly-report"
+      },
+      "responseElements": {
+        "accessKey": {
+          "accessKeyId": "AKIAEXAMPLEREPORT002",
+          "userName": "nightly-report",
+          "status": "Active"
+        }
+      }
+    },
+    {
+      "eventTime": "2026-06-12T13:26:02Z",
+      "eventSource": "iam.amazonaws.com",
+      "eventName": "UpdateAssumeRolePolicy",
+      "sourceIPAddress": "203.0.113.77",
+      "userIdentity": {
+        "type": "AssumedRole",
+        "arn": "arn:aws:sts::111122223333:assumed-role/release-deployer/build-7781",
+        "accessKeyId": "ASIAEXAMPLEDEPLOYER1"
+      },
+      "requestParameters": {
+        "roleName": "support-access",
+        "policyDocument": "{\"Version\": \"2012-10-17\", \"Statement\": [{\"Effect\": \"Allow\", \"Principal\": {\"AWS\": [\"arn:aws:iam::444455556666:root\", \"arn:aws:iam::999988887777:root\"]}, \"Action\": \"sts:AssumeRole\"}]}"
+      },
+      "responseElements": null
+    },
+    {
+      "eventTime": "2026-06-12T13:34:27Z",
+      "eventSource": "ssm.amazonaws.com",
+      "eventName": "StartSession",
+      "sourceIPAddress": "203.0.113.77",
+      "userIdentity": {
+        "type": "AssumedRole",
+        "arn": "arn:aws:sts::111122223333:assumed-role/release-deployer/build-7781",
+        "accessKeyId": "ASIAEXAMPLEDEPLOYER1"
+      },
+      "requestParameters": {
+        "target": "i-0a1b2c3d4e5f60718"
+      },
+      "responseElements": {
+        "sessionId": "build-7781-0f3a"
+      }
+    },
+    {
+      "eventTime": "2026-06-12T13:40:00Z",
+      "eventSource": "s3.amazonaws.com",
+      "eventName": "GetObject",
+      "sourceIPAddress": "198.51.100.14",
+      "userIdentity": {
+        "type": "IAMUser",
+        "userName": "nightly-report",
+        "accessKeyId": "AKIAEXAMPLEREPORT001"
+      },
+      "requestParameters": {
+        "bucketName": "parcel-reports"
+      },
+      "responseElements": null
+    }
+  ]
+}
