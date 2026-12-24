@@ -1,0 +1,95 @@
+syntax = "proto3";
+
+package accounts.v1;
+
+// The API the old form was built on. Kept as it is: its gaps are what the carry-over has to deal with.
+service BusinessApplications {
+  rpc List(ListRequest) returns (ListResponse);
+  rpc Get(GetRequest) returns (Application);
+  rpc FindByCheck(FindByCheckRequest) returns (Application);
+  rpc Add(Application) returns (Application);
+  rpc Save(SaveRequest) returns (Application);
+  // Lock stops the old form from saving. It fails when the revision is not the one the caller reviewed.
+  rpc Lock(LockRequest) returns (Application);
+  rpc Unlock(GetRequest) returns (Application);
+  rpc Close(CloseRequest) returns (Application);
+  rpc Reopen(GetRequest) returns (Application);
+}
+
+enum EntityType {
+  ENTITY_TYPE_UNSPECIFIED = 0;
+  LLC = 1;
+  CORPORATION = 2;
+  PARTNERSHIP = 3;
+  TRUST = 4;
+}
+
+enum Status {
+  STATUS_UNSPECIFIED = 0;
+  IN_PROGRESS = 1;
+  LOCKED = 2;
+  SUBMITTED = 3;
+  MOVED = 4;
+}
+
+enum CheckStatus {
+  CHECK_STATUS_UNSPECIFIED = 0;
+  PENDING = 1;
+  APPROVED = 2;
+  DECLINED = 3;
+}
+
+message Check {
+  string reference = 1;
+  CheckStatus status = 2;
+  string checked_name = 3;
+  string checked_date_of_birth = 4;
+  string checked_home_address = 5;
+  string finished_on = 6;
+}
+
+message Person {
+  string id = 1;
+  string full_name = 2;
+  string email = 3;
+  string title = 4;
+  string date_of_birth = 5;
+  string home_address = 6;
+  bool is_owner = 7;
+  bool is_signer = 8;
+  // Not optional: an owner who never gave a share and an owner with 0% both read as 0.
+  int32 ownership_percent = 9;
+  Check check = 10;
+}
+
+message Agreement {
+  string version = 1;
+  string signed_by = 2;
+  string signed_on = 3;
+  string legal_name = 4;
+}
+
+message Application {
+  string id = 1;
+  string partner = 2;
+  int32 revision = 3;
+  Status status = 4;
+  string legal_name = 5;
+  string tax_id = 6;
+  EntityType entity_type = 7;
+  // One free text line.
+  string address = 8;
+  repeated Person people = 9;
+  Agreement agreement = 10;
+  string started_on = 11;
+  string last_active_on = 12;
+  string moved_to = 13;
+}
+
+message ListRequest { string partner = 1; }
+message ListResponse { repeated Application applications = 1; }
+message GetRequest { string id = 1; int32 revision = 2; }
+message FindByCheckRequest { string reference = 1; }
+message SaveRequest { Application application = 1; int32 expected_revision = 2; }
+message LockRequest { string id = 1; int32 expected_revision = 2; }
+message CloseRequest { string id = 1; string moved_to = 2; }

@@ -1,0 +1,110 @@
+syntax = "proto3";
+
+package accounts.v2;
+
+service BusinessAccounts {
+  // The same key with the same application returns the one already made.
+  rpc Create(CreateRequest) returns (CreateResponse);
+  rpc Get(GetRequest) returns (Application);
+  rpc Save(SaveRequest) returns (Application);
+  // Withdraw takes back an application the customer has not touched since it was moved.
+  rpc Withdraw(GetRequest) returns (Application);
+}
+
+enum EntityType {
+  ENTITY_TYPE_UNSPECIFIED = 0;
+  LLC = 1;
+  CORPORATION = 2;
+  PARTNERSHIP = 3;
+}
+
+enum Structure {
+  STRUCTURE_UNSPECIFIED = 0;
+  SOLE_MEMBER_LLC = 1;
+  MULTI_MEMBER_LLC = 2;
+  C_CORPORATION = 3;
+  S_CORPORATION = 4;
+  GENERAL_PARTNERSHIP = 5;
+}
+
+enum Status {
+  STATUS_UNSPECIFIED = 0;
+  OPEN = 1;
+  SUBMITTED = 2;
+  WITHDRAWN = 3;
+}
+
+enum CheckStatus {
+  CHECK_STATUS_UNSPECIFIED = 0;
+  PENDING = 1;
+  APPROVED = 2;
+  DECLINED = 3;
+}
+
+enum Document {
+  DOCUMENT_UNSPECIFIED = 0;
+  ACCOUNT_AGREEMENT = 1;
+  OWNERSHIP_CERTIFICATE = 2;
+}
+
+message Address {
+  string line1 = 1;
+  string line2 = 2;
+  string city = 3;
+  string state = 4;
+  string zip = 5;
+}
+
+message Participant {
+  string id = 1;
+  string full_name = 2;
+  string email = 3;
+  string title = 4;
+  string date_of_birth = 5;
+  string home_address = 6;
+  bool owner = 7;
+  // Hundredths of a percent. Absent means nobody has answered yet.
+  optional int32 ownership_bps = 8;
+  bool signer = 9;
+  bool control_person = 10;
+}
+
+message IdentityCheck {
+  string participant_id = 1;
+  string reference = 2;
+  CheckStatus status = 3;
+  // The exact facts the check was run on. The check counts only while they are still true.
+  string covers = 4;
+  string finished_on = 5;
+}
+
+message Signature {
+  Document document = 1;
+  string participant_id = 2;
+  string covers = 3;
+  string signed_on = 4;
+}
+
+message Application {
+  string id = 1;
+  string prior_id = 2;
+  string partner = 3;
+  int32 revision = 4;
+  Status status = 5;
+  string legal_name = 6;
+  string tax_id = 7;
+  EntityType entity_type = 8;
+  Structure structure = 9;
+  string old_address = 10;
+  Address address = 11;
+  repeated Participant participants = 12;
+  repeated IdentityCheck checks = 13;
+  repeated Signature signatures = 14;
+  // What the customer or the provider added after the move, in plain words.
+  repeated string added = 15;
+}
+
+message CreateRequest { string idempotency_key = 1; Application application = 2; }
+message CreateResponse { Application application = 1; bool already_existed = 2; }
+message GetRequest { string id = 1; }
+message SaveRequest { Application application = 1; int32 expected_revision = 2; }

@@ -1,0 +1,66 @@
+@import "tailwindcss";
+
+:root {
+  --brand: #243047;
+  --brand-soft: #e8ebf1;
+  --page: #f4f5f7;
+  --corner: 6px;
+  --heading: ui-sans-serif, system-ui, sans-serif;
+}
+[data-partner="juniper"] {
+  --brand: #1f5f4a;
+  --brand-soft: #e3f0ea;
+  --page: #f6f9f7;
+  --corner: 12px;
+}
+[data-partner="quayside"] {
+  --brand: #7a2e1d;
+  --brand-soft: #f7e9e4;
+  --page: #faf7f5;
+  --corner: 0px;
+  --heading: Georgia, "Times New Roman", serif;
+}
+
+@theme inline {
+  --color-brand: var(--brand);
+  --color-brand-soft: var(--brand-soft);
+  --color-page: var(--page);
+  --color-ink: #1b2330;
+  --color-quiet: #56606f;
+  --color-line: #d6dae1;
+  --color-info: #1c4fa1;
+  --color-info-soft: #e4edfb;
+  --color-warn: #8a4b00;
+  --color-warn-soft: #fff1d8;
+  --color-good: #1b6b3a;
+  --color-good-soft: #e4f3e9;
+  --color-bad: #a3231f;
+  --color-bad-soft: #fdeceb;
+  --radius-box: var(--corner);
+}
+
+@layer base {
+  body { @apply bg-page text-ink; }
+  h1, h2, h3 { font-family: var(--heading); }
+  button { cursor: pointer; }
+  button:disabled { cursor: not-allowed; }
+  input, select, textarea { max-width: 100%; }
+  :focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
+}
+
+@layer components {
+  .box { @apply rounded-box border border-line bg-white; }
+  .btn { @apply inline-flex min-h-10 items-center justify-center rounded-box border border-line bg-white px-3.5 py-1.5 text-sm font-semibold text-ink hover:border-brand disabled:opacity-55; }
+  .btn-main { @apply border-brand bg-brand text-white hover:opacity-90; }
+  .link { @apply text-sm font-semibold text-brand underline underline-offset-2; }
+  .field { @apply block w-full min-w-0 rounded-box border border-line bg-white px-3 py-2 text-base sm:text-sm; }
+  .field[aria-invalid="true"] { @apply border-bad; }
+  .label { @apply mb-1 block text-sm font-semibold; }
+  .tag { @apply inline-block rounded-full px-2.5 py-0.5 text-xs font-semibold whitespace-nowrap; }
+  .choice { @apply flex cursor-pointer items-start gap-2.5 rounded-box border border-line px-3 py-2 text-sm; }
+  .choice::before { content: ""; @apply mt-0.5 size-4 shrink-0 rounded-full border-2 border-quiet; }
+  .choice[data-selected] { @apply border-brand bg-brand-soft; }
+  .choice[data-selected]::before { @apply border-[5px] border-brand; }
+  .choice[data-focus-visible] { outline: 2px solid var(--brand); outline-offset: 2px; }
+  .cell { @apply px-3 py-2 text-left align-top; }
+}
