@@ -79,7 +79,7 @@ docker run -p 8080:8080 journey-latency-budget-desk
 # open http://localhost:8080
 ```
 
-For a model, pass `LLM_GATEWAY_URL`, and if needed `LLM_MODEL` and `LLM_API_KEY`, as environment variables.
+For a model, set `LLM_GATEWAY_URL`, and if needed `LLM_MODEL` and `LLM_API_KEY`.
 
 ## Technical details
 
@@ -87,8 +87,8 @@ For a model, pass `LLM_GATEWAY_URL`, and if needed `LLM_MODEL` and `LLM_API_KEY`
 - **Budgets:** steps share one rank of their waits, the highest whose sum fits the promise. Retries count.
 - **Caution:** a good call cut by a new timeout has no recorded retry, so its request counts as handed to a person.
 - **Limits of the method:** steps are assumed to run as fast side by side as in turn. A failed call stays failed under another model.
-- **Input:** up to 5 MB, 20,000 spans and 600 calls per request. Broken requests are left out, with the reason.
+- **Input:** up to 5 MB, 20,000 spans and 600 calls per request. Broken requests are left out, reason shown.
 - **Privacy:** the server keeps no plan and no trace. A connected model gets figures, step and team names, and the visitor address the proxy reports. Plan and standards stay in the browser; own traces go with a reload.
 - **Search:** single changes, pairs, then threes if nothing holds. It stops after 160 plans or 15 seconds, and says so.
 - **Tests:** hand-worked cases, broken trace files, a missing or wrong model, two visitors at once.
-- **Not included:** sign-in, a live tracing link, applying the changes.
+- **Not included:** sign-in, live tracing, applying changes.
