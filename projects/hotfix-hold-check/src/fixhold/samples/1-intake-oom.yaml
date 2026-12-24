@@ -1,0 +1,95 @@
+id: intake-oom
+title: Evidence intake is out of memory
+alert: KubeContainerOOMKilled evidence-intake
+story: Uploads of large disk images kill the intake pods. You want to raise the memory limit.
+settings:
+  start: "2026-11-12T03:12:00Z"
+  reviewMinutes: 12
+  nextMergeMinutes: 358
+  nextReleaseMinutes: 560
+fix: |
+  kubectl -n evidence-intake set resources deployment/evidence-intake -c intake --limits=memory=2Gi --requests=memory=2Gi
+
+argo: |
+  apiVersion: argoproj.io/v1alpha1
+  kind: Application
+  metadata:
+    name: evidence-intake
+    namespace: argocd
+    annotations:
+      argocd.argoproj.io/tracking-id: prod-root:argoproj.io/Application:argocd/evidence-intake
+  spec:
+    project: fed-workloads
+    source:
+      repoURL: https://git.example.com/platform/prod-config.git
+      path: apps/evidence-intake
+      targetRevision: main
+    destination:
+      server: https://kubernetes.default.svc
+      namespace: evidence-intake
+    syncPolicy:
+      automated:
+        prune: true
+        selfHeal: true
+  ---
+  apiVersion: argoproj.io/v1alpha1
+  kind: Application
+  metadata:
+    name: prod-root
+    namespace: argocd
+  spec:
+    project: platform
+    source:
+      repoURL: https://git.example.com/platform/prod-config.git
+      path: root
+      targetRevision: main
+    destination:
+      server: https://kubernetes.default.svc
+      namespace: argocd
+    syncPolicy:
+      automated:
+        prune: true
+        selfHeal: true
+  status:
+    resources:
+      - {group: argoproj.io, kind: Application, name: evidence-intake}
+      - {group: argoproj.io, kind: Application, name: report-render}
+      - {group: argoproj.io, kind: Application, name: triage-worker}
+      - {group: argoproj.io, kind: Application, name: case-api}
+      - {group: argoproj.io, kind: Application, name: collector-gateway}
+      - {group: argoproj.io, kind: Application, name: ingress}
+      - {group: argoproj.io, kind: Application, name: telemetry}
+      - {group: argoproj.io, kind: Application, name: backup-agent}
+
+git: |
+  apiVersion: apps/v1
+  kind: Deployment
+  metadata:
+    name: evidence-intake
+    namespace: evidence-intake
+  spec:
+    replicas: 3
+    selector:
+      matchLabels: {app: evidence-intake}
+    template:
+      metadata:
+        labels: {app: evidence-intake}
+      spec:
+        securityContext:
+          runAsNonRoot: true
+        containers:
+          - name: intake
+            image: us-east4-docker.pkg.dev/example-fed/apps/intake:4.18.2@sha256:1ce53181c5c00ced328eda27b91338cff2fdce25be9e883f07d7dcd68104514a
+            resources:
+              requests: {cpu: 250m, memory: 512Mi}
+              limits: {memory: 512Mi}  # sized in the spring load test
+            securityContext:
+              allowPrivilegeEscalation: false
+
+previous: ""
+live: ""
+policy: |
+  # Checked against every change the fix makes.
+  authorizedRegistries:
+    - us-east4-docker.pkg.dev/example-fed/
+  requireDigest: true
