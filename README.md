@@ -6,7 +6,7 @@
 [![Python 3.11+](https://img.shields.io/badge/python-3.11%2B-blue)](https://www.python.org/)
 [![Ruff](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/astral-sh/ruff/main/assets/badge/v2.json)](https://github.com/astral-sh/ruff)
 [![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
-[![Projects: 1770](https://img.shields.io/badge/projects-1770-blueviolet)](#live-demos)
+[![Projects: 1781](https://img.shields.io/badge/projects-1781-blueviolet)](#live-demos)
 
 Production-grade AI engineering projects. Each project is self-contained and
 source-available (proprietary). 906 demos run as **[live demos](#live-demos)**;
@@ -177,7 +177,7 @@ Every live demo is in the [table below](#live-demos).
 
 ## Live demos
 
-All 1664 demos run as live demos. Two run on Render (#2 tanglement-showcase, a
+All 1672 demos run as live demos. Two run on Render (#2 tanglement-showcase, a
 Next.js marketing teaser, and cycleledger); a free Render instance sleeps when idle, so
 its first load can be slow. The rest are served at `https://<name>.demo.tanglement.ai`.
 Model-backed demos send their calls through one shared gateway: a cached answer first,
@@ -1850,6 +1850,14 @@ account is needed, except #20 (trueline), a Next.js + Convex + Clerk app you sig
 | 1654 | **tax-release-readiness-desk** | A software quality leader for government tax billing has to say whether a release can ship, and show why. | FastAPI · UI | [open ↗](https://tax-release-readiness-desk.demo.tanglement.ai) | [README](projects/tax-release-readiness-desk/README.md) |
 | 1655 | **tenant-sales-pipeline** | A company that runs shopping malls in Chile, Peru and Colombia bills part of each store's rent as a share of its sales. | FastAPI · UI | [open ↗](https://tenant-sales-pipeline.demo.tanglement.ai) | [README](projects/tenant-sales-pipeline/README.md) |
 | 1656 | **work-order-cloud-usage** | A cloud engineer on a government program has to show each month what every Work Order used in AWS and Azure, how much prepaid capacity went unused, what is not tagged, and which workloads sit at the wrong impact level (IL2, IL4, IL5). | FastAPI · UI | [open ↗](https://work-order-cloud-usage.demo.tanglement.ai) | [README](projects/work-order-cloud-usage/README.md) |
+| 1657 | **care-gap-load-gate** | Primary care practices phone patients who are due for a test or a visit, and they work from a list built each night out of health plan claim files. | Python · UI | [open ↗](https://care-gap-load-gate.demo.tanglement.ai) | [README](projects/care-gap-load-gate/README.md) |
+| 1658 | **cdk-govcloud-gate** | A team that runs its systems on AWS has to move them into GovCloud, the restricted part of AWS used for defense work, and show an assessor that data is protected. | FastAPI · UI | [open ↗](https://cdk-govcloud-gate.demo.tanglement.ai) | [README](projects/cdk-govcloud-gate/README.md) |
+| 1659 | **event-lexicon-launch-marts** | A mental health benefit adds group sessions, and Product wants to know how the launch went. | FastAPI · UI | [open ↗](https://event-lexicon-launch-marts.demo.tanglement.ai) | [README](projects/event-lexicon-launch-marts/README.md) |
+| 1660 | **funding-docket-desk** | Before a homeowner can be funded, someone has to open the mortgage payoff letter, the insurance policy and the tax bill, compare each with the file, and chase what is wrong. | FastAPI · UI · LLM | [open ↗](https://funding-docket-desk.demo.tanglement.ai) | [README](projects/funding-docket-desk/README.md) |
+| 1661 | **instant-pay-ledger** | An hourly worker finishes a shift and wants the money on their pay card now. The bank or card partner may time out after it has already paid, send the same notice twice, or never send it. | FastAPI · UI | [open ↗](https://instant-pay-ledger.demo.tanglement.ai) | [README](projects/instant-pay-ledger/README.md) |
+| 1662 | **partner-parity-rails** | A fashion retailer's online store depends on three other companies' systems: one holds the product catalogue, one runs the warehouse, one is a marketplace that also sells the goods. | Ruby on Rails | [open ↗](https://partner-parity-rails.demo.tanglement.ai) | [README](projects/partner-parity-rails/README.md) |
+| 1663 | **repayment-run-desk** | A money app lends members small cash advances and collects them on payday. Pulling the money at the wrong moment can overdraw a member, and pulling it twice is worse. | Python · UI | [open ↗](https://repayment-run-desk.demo.tanglement.ai) | [README](projects/repayment-run-desk/README.md) |
+| 1664 | **title-delivery-agent** | A media operations team has to get every show to every platform before it premieres. A missing audio track, drifting captions or a territory without rights can stop it hours before launch. | FastAPI · UI | [open ↗](https://title-delivery-agent.demo.tanglement.ai) | [README](projects/title-delivery-agent/README.md) |
 
 > Verify a deployment's contract any time with the smoke suite:
 > `cd projects/<name> && ./run.sh smoke --url <live-url>` (see [CONV-5](docs/spec/spec.md)).

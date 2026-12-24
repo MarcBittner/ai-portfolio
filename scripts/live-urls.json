@@ -1441,5 +1441,13 @@
  "student-loan-program-desk": "https://student-loan-program-desk.demo.tanglement.ai",
  "tax-release-readiness-desk": "https://tax-release-readiness-desk.demo.tanglement.ai",
  "tenant-sales-pipeline": "https://tenant-sales-pipeline.demo.tanglement.ai",
- "work-order-cloud-usage": "https://work-order-cloud-usage.demo.tanglement.ai"
+ "work-order-cloud-usage": "https://work-order-cloud-usage.demo.tanglement.ai",
+ "care-gap-load-gate": "https://care-gap-load-gate.demo.tanglement.ai",
+ "cdk-govcloud-gate": "https://cdk-govcloud-gate.demo.tanglement.ai",
+ "event-lexicon-launch-marts": "https://event-lexicon-launch-marts.demo.tanglement.ai",
+ "funding-docket-desk": "https://funding-docket-desk.demo.tanglement.ai",
+ "instant-pay-ledger": "https://instant-pay-ledger.demo.tanglement.ai",
+ "partner-parity-rails": "https://partner-parity-rails.demo.tanglement.ai",
+ "repayment-run-desk": "https://repayment-run-desk.demo.tanglement.ai",
+ "title-delivery-agent": "https://title-delivery-agent.demo.tanglement.ai"
 }

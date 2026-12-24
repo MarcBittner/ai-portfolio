@@ -8353,5 +8353,45 @@
     "name": "work-order-cloud-usage",
     "tag": "A cloud engineer on a government program has to show each month what every Work Order used in AWS and Azure, how much prepaid capacity went unused, what is not tagged, and which workloads sit at the wrong impact level (IL2, IL4, IL5).",
     "url": "https://work-order-cloud-usage.demo.tanglement.ai"
+  },
+  {
+    "name": "care-gap-load-gate",
+    "tag": "Primary care practices phone patients who are due for a test or a visit, and they work from a list built each night out of health plan claim files.",
+    "url": "https://care-gap-load-gate.demo.tanglement.ai"
+  },
+  {
+    "name": "cdk-govcloud-gate",
+    "tag": "A team that runs its systems on AWS has to move them into GovCloud, the restricted part of AWS used for defense work, and show an assessor that data is protected.",
+    "url": "https://cdk-govcloud-gate.demo.tanglement.ai"
+  },
+  {
+    "name": "event-lexicon-launch-marts",
+    "tag": "A mental health benefit adds group sessions, and Product wants to know how the launch went.",
+    "url": "https://event-lexicon-launch-marts.demo.tanglement.ai"
+  },
+  {
+    "name": "funding-docket-desk",
+    "tag": "Before a homeowner can be funded, someone has to open the mortgage payoff letter, the insurance policy and the tax bill, compare each with the file, and chase what is wrong.",
+    "url": "https://funding-docket-desk.demo.tanglement.ai"
+  },
+  {
+    "name": "instant-pay-ledger",
+    "tag": "An hourly worker finishes a shift and wants the money on their pay card now. The bank or card partner may time out after it has already paid, send the same notice twice, or never send it.",
+    "url": "https://instant-pay-ledger.demo.tanglement.ai"
+  },
+  {
+    "name": "partner-parity-rails",
+    "tag": "A fashion retailer's online store depends on three other companies' systems: one holds the product catalogue, one runs the warehouse, one is a marketplace that also sells the goods.",
+    "url": "https://partner-parity-rails.demo.tanglement.ai"
+  },
+  {
+    "name": "repayment-run-desk",
+    "tag": "A money app lends members small cash advances and collects them on payday. Pulling the money at the wrong moment can overdraw a member, and pulling it twice is worse.",
+    "url": "https://repayment-run-desk.demo.tanglement.ai"
+  },
+  {
+    "name": "title-delivery-agent",
+    "tag": "A media operations team has to get every show to every platform before it premieres. A missing audio track, drifting captions or a territory without rights can stop it hours before launch.",
+    "url": "https://title-delivery-agent.demo.tanglement.ai"
   }
 ]
