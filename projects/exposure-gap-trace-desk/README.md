@@ -83,7 +83,7 @@ gradle bootRun
 ## Technical details
 
 - **Bad input:** a file that cannot be read is refused with its name, and with the line where that is known. A refused ID is not repeated in the message. XML with a DOCTYPE is refused.
-- **Refused replay:** the server answers 409, also if someone calls the address without the page.
+- **Refused replay:** the server answers 409, also without the page.
 - **Area samples:** a sample has a site and no person. It belongs to everyone whose stay covers that day.
 - **Limits:** 1.5 MB for all files, 3,000 samples and results, 600 stays, 40 sites, 20,000 links between people and samples under any rule.
 - **Accessibility:** states differ by shape as well as colour, the choices are native radio buttons, and a table holds what the chart shows. It had no formal accessibility test.
