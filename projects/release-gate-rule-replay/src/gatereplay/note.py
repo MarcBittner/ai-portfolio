@@ -25,6 +25,10 @@ def rule_text(rule: Rule) -> str:
     return f"Hold a release when, on {where}, " + ", or ".join(parts) + "."
 
 
+def _good(n: int) -> str:
+    return f"{n} good release" + ("" if n == 1 else "s")
+
+
 def monday_note(out: dict, plan: dict, rule: Rule) -> str:
     t = out["totals"]
     lines = [f"Release gate, replayed over {t['releases']} shipped releases and {t['escapes']} escaped defects",
@@ -38,10 +42,10 @@ def monday_note(out: dict, plan: dict, rule: Rule) -> str:
     lines += ["", "By team, with the gate on:"]
     for x in out["teams"]:
         lines.append(f"- {x['team']}: " + {
-            "on": f"switch it on. Stops {x['stopped']} of {x['escapes']}, holds {x['good_held']} good releases.",
+            "on": f"switch it on. Stops {x['stopped']} of {x['escapes']}, holds {_good(x['good_held'])}.",
             "repair": f"not yet. Stops {x['stopped']} of {x['escapes']}, but {x['holds']} holds cost at least what that saves.",
-            "blind": f"this rule stops none of its {x['escapes']} escaped defects.",
-            "off": f"leave it off. No escaped defect, {x['good_held']} good releases held."}[x["advice"]])
+            "blind": f"this rule stops none of its escaped defects ({x['escapes']}).",
+            "off": f"leave it off. No escaped defect, {_good(x['good_held'])} held."}[x["advice"]])
     if out["waiting"]:
         lines += ["", "Waiting this week:"]
         for w in out["waiting"]:
@@ -54,5 +58,6 @@ def monday_note(out: dict, plan: dict, rule: Rule) -> str:
         lines += ["", f"Repairs for {plan['days_used']:g} engineer days:"]
         lines += [f"- {repair_text(c)} ({c['days']:g} days, about {c['gain']:g} hours)" for c in plan["chosen"]]
         lines.append(f"After that the gate pays off for: {', '.join(plan['teams_on'])}.")
-    lines += ["", "This is a look back at a few releases, not a forecast. Held means somebody would have looked."]
+    lines += ["", ("This is a look back at a few releases, not a forecast. Held means somebody would have looked, "
+                   "not that they would have found the defect.")]
     return "\n".join(lines)

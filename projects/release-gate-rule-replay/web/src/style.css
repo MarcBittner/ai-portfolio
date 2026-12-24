@@ -73,4 +73,26 @@ textarea { width: 100%; font: 13px/1.45 ui-monospace, Menlo, Consolas, monospace
 .errors { background: #fdeceb; border: 1px solid var(--bad); border-radius: 6px; padding: 10px 12px; margin-bottom: 14px; }
 .errors p { margin: 0; }
 footer { color: var(--soft); font-size: 13px; }
-@media (max-width: 640px) { header { flex-direction: column; } h1 { font-size: 22px; } .answer h2 { font-size: 19px; } section { padding: 12px; } }
+main > .errors { position: sticky; top: 0; z-index: 2; max-height: 40vh; overflow: auto; }
+/* On a phone a table row becomes a block, so no column is out of sight. */
+@media (max-width: 640px) {
+  header { flex-direction: column; } h1 { font-size: 22px; } .answer h2 { font-size: 19px; } section { padding: 12px; }
+  input, select, textarea { font-size: 16px; }
+  input[type="checkbox"] { width: 22px; height: 22px; margin-top: 0; }
+  button, summary { min-height: 40px; }
+  summary { padding: 8px 0; }
+  .answer a { display: inline-block; padding: 9px 0; }
+  .number input { min-height: 40px; }
+  .stack, .stack tbody, .stack tr, .stack td, .timeline, .timeline tbody { display: block; }
+  .stack thead, .timeline thead { display: none; }
+  .stack tr { border-bottom: 1px solid var(--line); padding: 8px 0; }
+  .stack td { border: 0; padding: 2px 0; }
+  .stack td[data-label]::before { content: attr(data-label) ": "; color: var(--soft); }
+  .timeline tr { display: flex; flex-wrap: wrap; align-items: center; border-bottom: 1px solid var(--line); padding: 8px 0; }
+  .timeline td, .timeline tbody th { border: 0; padding: 0; }
+  .timeline th[scope="row"] { position: static; flex: 1 1 60%; }
+  .timeline td:nth-child(2) { flex: 0 0 70px; }
+  .timeline .week { min-width: 0; } .timeline .week:empty { display: none; }
+  .timeline .mark { width: 40px; margin: 4px 6px 4px 0; }
+  .timeline .advice { flex: 1 1 100%; min-width: 0; }
+}

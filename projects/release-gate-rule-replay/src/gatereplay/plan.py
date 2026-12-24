@@ -1,5 +1,8 @@
 """Which test repairs a number of engineer days should buy, and which rule fits best."""
 
+from dataclasses import replace
+from datetime import date
+
 import numpy as np
 from pydantic import BaseModel, Field
 
@@ -129,6 +132,12 @@ def _pick(data: Data, rule: Rule) -> tuple[Rule, dict]:
     return best[1], best[2]
 
 
+def _known_before(rel: Release, day: date) -> Release:
+    """The release without the defects nobody had found yet on that day."""
+    known = {f: [e for e in es if e.found < day] for f, es in rel.escapes.items()}
+    return replace(rel, escapes={f: es for f, es in known.items() if es})
+
+
 def best_rule(data: Data, rule: Rule) -> dict:
     """The best setting in hindsight, and how a setting chosen on the first two thirds did on the last third."""
     shipped = [r for r in data.releases if not r.waiting]
@@ -136,7 +145,7 @@ def best_rule(data: Data, rule: Rule) -> dict:
     out = {"rule": picked.model_dump(), "best": totals, "check": None}
     cut = len(shipped) * 2 // 3
     if cut:
-        learned, _ = _pick(Data(shipped[:cut], data.tested_flows), rule)
+        learned, _ = _pick(Data([_known_before(r, shipped[cut].day) for r in shipped[:cut]], data.tested_flows), rule)
         late = team_table(Data(shipped[cut:], data.tested_flows), learned)
         t = add_up([x for x in late if x["on"]])
         out["check"] = {"learned_on": cut, "checked_on": len(shipped) - cut, "from": shipped[cut].day.isoformat(),

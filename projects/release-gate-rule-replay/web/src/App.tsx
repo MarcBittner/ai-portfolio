@@ -23,6 +23,8 @@ export function App() {
   // The newest work asked for. A second quick change builds on it, not on the last answer.
   const newest = useRef<Work | null>(null);
   const accepted = useRef<Work | null>(null);
+  // The server gave no answer, which says nothing about the data.
+  const down = useRef(false);
   const detail = useRef<HTMLDivElement>(null);
 
   /** Work is taken over only when the server could read it, and only if nothing newer was asked since. */
@@ -44,6 +46,7 @@ export function App() {
       } catch { /* private window or full storage: the page works, it only forgets */ }
       return [];
     } catch (e) {
+      down.current = e instanceof Refused && e.down;
       if (mine === asked.current) {
         newest.current = before;
         setErrors(said(e));
@@ -66,14 +69,15 @@ export function App() {
     }
   }, [run]);
 
-  useEffect(() => {
+  const start = useCallback(() => {
     let saved: Work | null = null;
     try {
       saved = readSaved(localStorage.getItem(KEY));
     } catch { /* storage is closed to this page */ }
-    if (saved) void run(saved).then((e) => { if (e.length) void reset(); });
+    if (saved) void run(saved).then((e) => { if (e.length && !down.current) void reset(); });
     else void reset();
   }, [run, reset]);
+  useEffect(start, [start]);
 
   const show = (release: string) => {
     setOpen(release);
@@ -82,19 +86,29 @@ export function App() {
 
   if (!work || !answer) {
     return <main><h1>Release gate rule replay</h1><Errors list={errors} />
-      {errors.length ? <button onClick={() => void reset()}>Reset sample data</button> : <p>Replaying last quarter…</p>}</main>;
+      {errors.length ? <button onClick={start}>Try again</button> : <p>Replaying last quarter…</p>}</main>;
   }
 
   const { rule } = work;
   const t = answer.totals;
   const latest = () => newest.current ?? work;
-  const setRule = (change: Partial<Rule>) => run({ ...latest(), rule: { ...latest().rule, ...change } });
+  const setRule = (change: Partial<Rule>) => {
+    const hours = { ...latest().rule, ...change };
+    if (best && (hours.hold_hours !== best.rule.hold_hours || hours.sev1_hours !== best.rule.sev1_hours)) {
+      setBest(null); // it was the best for other hours
+    }
+    return run({ ...latest(), rule: { ...latest().rule, ...change } });
+  };
+  const off = answer.teams.filter((x) => !x.on).map((x) => x.team);
   const selected = [...answer.releases, ...answer.waiting].find((r) => r.release === open);
   const askBest = async () => {
     const mine = asked.current;
     try {
       const b = await findBest(work);
-      if (mine === asked.current) setBest(b);
+      if (mine === asked.current) {
+        setBest(b);
+        setErrors([]);
+      }
     } catch (e) {
       setErrors(said(e));
     }
@@ -105,9 +119,9 @@ export function App() {
       <header>
         <div>
           <h1>Which release gate would have stopped last quarter's escaped defects?</h1>
-          <p className="lead">For the person who answers for quality across several product teams. Pick a gate rule. It is
-            replayed over every release that already went out, before any team has to live with it.
-            Try the three rules, then press a red mark to see what the tests knew that day.</p>
+          <p className="lead">For the person who answers for quality across several product teams. A gate rule says which
+            test results hold a release. Press one of the three rules below to replay it over last quarter, then press
+            a red mark to see what the tests knew that day. The data is invented; you can paste your own.</p>
         </div>
         <button onClick={() => void reset()}>Reset sample data</button>
       </header>
@@ -118,11 +132,17 @@ export function App() {
         <h2>{headline(t)}</h2>
         <p>
           Sev 1, where a patient can be harmed: <b>{t.sev1_stopped} of {t.sev1}</b> stopped.
-          {" "}Hours, with {rule.sev1_hours} extra for each Sev 1: {t.saved} saved, {t.cost} spent on {plural(t.holds, "hold")}, <b>{signed(t.net)}</b> in all.
+          {" "}Clean-up saved: {t.saved} hours, counting {rule.sev1_hours} extra for each Sev 1.
+          {" "}Spent on {plural(t.holds, "hold")}: {t.cost} hours. In all <b>{signed(t.net)} hours</b>.
         </p>
         {answer.plan.chosen.length > 0 && (
-          <p>With {plural(answer.plan.days_used, "engineer day")} on the right tests it could be <b>{signed(answer.plan.value)}</b>.{" "}
+          <p>With {plural(answer.plan.days_used, rule.done.length ? "more engineer day" : "engineer day")} on the right tests, and the gate on only where it pays, it could
+            be <b>{signed(answer.plan.value)} hours</b> at best.{" "}
             <a href="#days">See which tests</a></p>
+        )}
+        {off.length > 0 && (
+          <p className="asif">The gate is off for {off.join(", ")}.{" "}
+            <button className="link" onClick={() => void setRule({ teams_off: [] })}>Switch it on for all teams</button></p>
         )}
         {rule.done.length > 0 && (
           <p className="asif">Replayed as if {plural(rule.done.length, "repair")} had been in place all quarter.{" "}
@@ -157,7 +177,7 @@ export function App() {
       <section>
         <h2>How each defect got past us</h2>
         <div className="wide">
-          <table>
+          <table className="stack">
             <thead><tr><th>Sev</th><th>What members and clinics saw</th><th>Release</th><th>Got past because</th><th>With this rule</th></tr></thead>
             <tbody>
               {answer.escapes.map((e) => (
@@ -165,8 +185,8 @@ export function App() {
                   <td><span className={`sev s${e.severity}`}>{e.severity}</span></td>
                   <td>{e.what}<small>{e.id}, {e.flow}, {e.hours} hours to put right</small></td>
                   <td><button className="link" onClick={() => show(e.release)}>{e.release}</button><small>{e.team}</small></td>
-                  <td>{PATHS[e.path]}</td>
-                  <td><b className={e.stopped ? "ok" : "bad"}>{e.stopped ? "Held" : "Missed"}</b><small>{e.why}</small></td>
+                  <td data-label="Got past because">{PATHS[e.path]}</td>
+                  <td data-label="With this rule"><b className={e.stopped ? "ok" : "bad"}>{e.stopped ? "Held" : "Missed"}</b><small>{e.why}</small></td>
                 </tr>
               ))}
               {answer.escapes.length === 0 && <tr><td colSpan={5}>No escaped defect in these exports.</td></tr>}
@@ -195,7 +215,9 @@ export function App() {
 
       <DataBox key={`data-${version}`} tables={work.tables} onApply={async (tables) => {
         const e = await run({ ...latest(), tables, rule: { ...latest().rule, done: [], teams_off: [] } });
-        if (!e.length) {
+        if (e.length) {
+          setErrors([]); // the box says it, next to the button
+        } else {
           setBest(null);
           setOpen(null);
           window.scrollTo({ top: 0, behavior: "smooth" });

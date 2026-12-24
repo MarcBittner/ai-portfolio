@@ -31,7 +31,7 @@ export function PlanBox({ plan, costs, onCosts, onReplay }: Props) {
           </ol>
           <p>{plural(plan.days_used, "day")} used. From {plan.base} hours for the rule alone to <b>{plan.value} hours</b> with the repairs.
             Gate on for {plan.teams_on.join(", ") || "no team"}.</p>
-          <p><button className="main" onClick={onReplay}>Replay with these repairs</button></p>
+          <p><button className="main" onClick={(e) => { if (e.detail < 2) onReplay(); /* a double click buys once */ }}>Replay with these repairs</button></p>
         </>
       ) : <p><b>{plan.left.some((l) => l.gain > 0) ? "No repair that would help fits in these days." : "No repair in the records would make this rule worth more."}</b></p>}
       {step && <p>{plural(step.extra_days, "more day")} would add: {step.adds.map(name).join("; ")}

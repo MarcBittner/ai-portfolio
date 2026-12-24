@@ -20,7 +20,7 @@ class Rule(BaseModel):
     teams_off: list[Text] = Field(default=[], max_length=400)
     hold_hours: float = Field(ge=0, le=1000, allow_inf_nan=False)
     sev1_hours: float = Field(ge=0, le=10_000, allow_inf_nan=False)
-    done: list[Text] = Field(default=[], max_length=50)
+    done: list[Text] = Field(default=[], max_length=1000)
 
 
 def excused(row: Row, rule: Rule) -> bool:

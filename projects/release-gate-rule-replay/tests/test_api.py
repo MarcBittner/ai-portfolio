@@ -133,3 +133,18 @@ def test_full_size_exports_answer_in_time():
     assert client.post("/api/best", json={"tables": tables, "rule": work["rule"]}).status_code == 200
     print(middle - start, time.perf_counter() - middle)
     assert middle - start < 10 and time.perf_counter() - middle < 20
+
+
+def test_a_name_too_long_to_switch_is_refused_with_its_line(work):
+    work["tables"]["releases"] = work["tables"]["releases"].replace("Care gaps", "x" * 201)
+    r = client.post("/api/replay", json=work)
+    assert r.status_code == 422 and "team is longer than 200 characters" in r.json()["errors"][0]
+
+
+def test_repairs_can_be_added_many_times(work):
+    assert replayed(work, done=[f"steady_test:{i}" for i in range(80)])["totals"]["stopped"] == 4
+
+
+def test_the_note_counts_one_defect_as_one(work):
+    note = replayed(work)["note"]
+    assert "Clinician charting: this rule stops none of its escaped defects (1)" in note

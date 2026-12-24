@@ -67,3 +67,13 @@ def test_best_rule_is_checked_on_weeks_it_has_not_seen():
     assert out["best"]["net"] >= replay(d, rule())["totals"]["net"]
     assert out["check"]["learned_on"] == 8 and out["check"]["checked_on"] == 4
     assert out["check"]["escapes"] == 1 and out["check"]["stopped"] == 0
+
+
+def test_the_early_weeks_do_not_know_a_defect_found_later():
+    # R6 is among the 8 early releases. The 4 later ones start on 9 October.
+    rel, res = history(reruns=(6, 9), n=12)
+    esc = "E1,R6,Book,2,50,2026-10-{},a\nE2,R9,Book,2,30,2026-10-20,b\n"
+    known = best_rule(data(rel, res, esc.format("07")), rule())
+    assert known["check"]["stopped"] == 1  # 50 h saved for one hold: the gate is on, and it stops R9 too
+    late = best_rule(data(rel, res, esc.format("20")), rule())
+    assert late["check"]["stopped"] == 0  # on 9 October nobody knew of E1, so there was no reason for a gate

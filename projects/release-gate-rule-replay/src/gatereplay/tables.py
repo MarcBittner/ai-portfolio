@@ -11,6 +11,7 @@ COLUMNS = {
     "escapes": ["escape", "release", "flow", "severity", "hours", "found", "what"],
 }
 MAX_ROWS = {"releases": 400, "results": 8000, "escapes": 200}
+MAX_NAME = 200
 RESULTS = {
     "passed": "passed", "pass": "passed",
     "failed": "failed", "fail": "failed",
@@ -83,6 +84,10 @@ def _rows(table: str, text: str, errors: list[str]) -> list[tuple[int, dict[str,
                 errors.append(f"{table} line {reader.line_num}: {len(cells)} values for {len(names)} columns")
                 continue
             row = {n: c.strip() for n, c in zip(names, cells, strict=True)}
+            long = [c for c in COLUMNS[table] if c not in ("flows", "what") and len(row[c]) > MAX_NAME]
+            if long:
+                errors.append(f"{table} line {reader.line_num}: {long[0]} is longer than {MAX_NAME} characters")
+                continue
             out.append((reader.line_num, {c: row[c] for c in COLUMNS[table]}))
             if len(out) > MAX_ROWS[table]:
                 errors.append(f"{table}: more than {MAX_ROWS[table]} rows")
