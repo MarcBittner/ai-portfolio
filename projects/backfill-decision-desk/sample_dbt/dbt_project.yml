@@ -1,0 +1,4 @@
+name: monitor_platform
+version: "1.0"
+profile: monitor_platform
+model-paths: ["models"]
