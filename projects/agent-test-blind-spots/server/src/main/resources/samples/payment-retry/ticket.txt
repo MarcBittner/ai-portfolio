@@ -1,0 +1,6 @@
+Order service: when to call the payment partner again
+1. Make at most 4 calls for one payment, the first call included.
+2. Call again only after a timeout or when the partner answers 429 or 503. Every other answer is final.
+3. After a timeout, repeat a POST only if it has an idempotency key. The partner may already have taken the money.
+4. Wait 200 ms before the second call and double the wait each time, but never wait more than 500 ms.
+5. If the partner sends Retry-After, wait that many seconds instead. If it asks for more than 30 seconds, stop.

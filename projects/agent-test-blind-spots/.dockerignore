@@ -1,0 +1,6 @@
+**/build
+.gradle
+web/node_modules
+web/dist
+docs
+README.md
