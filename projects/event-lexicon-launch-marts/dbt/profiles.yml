@@ -1,0 +1,6 @@
+launch_marts:
+  target: local
+  outputs:
+    local:
+      type: duckdb
+      path: "{{ env_var('LAUNCH_DB', 'launch.duckdb') }}"

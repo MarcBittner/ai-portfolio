@@ -1,0 +1,5 @@
+dbt/target/
+dbt/logs/
+*.duckdb
+__pycache__/
+*.egg-info/

@@ -1,0 +1,34 @@
+version: 2
+models:
+  - name: stg_mixpanel__events
+    description: One row per Mixpanel event, retries removed by insert_id.
+    columns:
+      - name: insert_id
+        description: Mixpanel deduplication key.
+        data_tests: [unique, not_null]
+      - name: event_name
+        description: Name as the app sent it.
+        data_tests: [not_null]
+      - name: session_id
+        description: Group session the event is about.
+        data_tests: [not_null]
+  - name: stg_iterable__sends
+    description: Launch email sends, one per member.
+    columns:
+      - name: member_id
+        description: Member who got the email.
+        data_tests: [unique, not_null]
+  - name: stg_bookings__seats
+    description: Confirmed seats from the booking service.
+    columns:
+      - name: booking_id
+        description: Booking service key.
+        data_tests: [unique, not_null]
+  - name: stg_benefits__members
+    description: Members with the benefit and their employer.
+    columns:
+      - name: member_id
+        description: Member key.
+        data_tests: [unique, not_null]
+      - name: employer
+        description: Employer that provides the benefit.

@@ -1,0 +1,4 @@
+event_name,surface,owner,fires_when,required_properties
+group_session_viewed,Group sessions,Product: Care,A member opens a session page,session_id|platform
+group_session_signed_up,Group sessions,Product: Care,The booking service confirms a seat,session_id|platform|booking_id
+group_session_attended,Group sessions,Engineering: Video,A member joins the live room,session_id|platform|booking_id

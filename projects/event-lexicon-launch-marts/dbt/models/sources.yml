@@ -1,0 +1,15 @@
+version: 2
+sources:
+  - name: raw
+    schema: main
+    tables:
+      - name: mixpanel_events
+        description: Mixpanel export, one row per delivery, retries included.
+      - name: iterable_sends
+        description: Iterable launch email sends and clicks.
+      - name: bookings
+        description: Seats confirmed by the new booking service. The count of record.
+      - name: members
+        description: Member to employer mapping. No health fields.
+      - name: old_signup_report
+        description: Daily totals written by the old booking service until cutover.

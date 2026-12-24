@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Launch measurement desk: event lexicon, dbt tests, launch report</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font:15px/1.45 system-ui,sans-serif;background:#f6f7f9;color:#17202a}
+main{max-width:1000px;margin:0 auto;padding:16px}
+h1{font-size:21px;margin:0 0 4px}h2{font-size:17px;margin:0 0 8px}
+p{margin:6px 0}.muted{color:#5b6775}
+section{background:#fff;border:1px solid #dde2e8;border-radius:8px;padding:14px;margin-top:12px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+button,input,textarea{font:inherit;max-width:100%}
+button{padding:7px 12px;border-radius:6px;border:1px solid #9aa5b1;background:#fff;cursor:pointer}
+button.on,button.go{background:#1d4ed8;border-color:#1d4ed8;color:#fff}
+input,textarea{padding:7px;border:1px solid #9aa5b1;border-radius:6px}
+label{display:flex;flex-direction:column;font-size:13px;flex:1 1 200px;min-width:0}
+textarea{width:100%;min-height:90px;font-family:ui-monospace,monospace;font-size:13px}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:13.5px}
+th,td{text-align:left;padding:5px 8px;border-bottom:1px solid #e5e9ee;vertical-align:top}
+.bad{color:#b42318;font-weight:600}.good{color:#067647;font-weight:600}
+.banner{padding:10px 12px;border-radius:6px;font-weight:600;margin:8px 0}
+.banner.bad{background:#fdecea}.banner.good{background:#e7f6ee}
+</style>
+</head>
+<body>
+<main>
+<h1>Can we report this launch? Group therapy sessions</h1>
+<p class="muted">A mental health benefit added group sessions. The report is only as good as the Mixpanel events and the dbt models under it. All data is invented.</p>
+<section>
+  <h2>1. Check what shipped</h2>
+  <div class="row">
+    <button id="r1" class="on">Release 1 (as shipped)</button>
+    <button id="r2">Release 2 (tracking fixed)</button>
+  </div>
+  <div id="verdict" class="banner">Loading…</div>
+  <div class="scroll"><table id="findings"></table></div>
+</section>
+<section>
+  <h2>2. Launch report from the governed mart</h2>
+  <div id="report"></div>
+</section>
+<section>
+  <h2>3. dbt tests behind it</h2>
+  <div class="scroll"><table id="tests"></table></div>
+</section>
+<section>
+  <h2>4. Event lexicon and tracking requirements</h2>
+  <div class="scroll"><table id="lexicon"></table></div>
+  <p>Write the requirement for a new event before it is built.</p>
+  <div class="row">
+    <label>Event name<input id="ename" value="Session Rating"></label>
+    <label>Properties (comma separated)<input id="eprops" value="session_id, platform, support_reason"></label>
+    <label>Fires when<input id="ewhen" value="A member rates a session"></label>
+  </div>
+  <div class="row" style="margin-top:8px"><button class="go" id="add">Add requirement</button><button id="reset">Reset</button></div>
+  <div id="addmsg"></div>
+</section>
+<section>
+  <h2>5. Model review and legacy tables</h2>
+  <div class="scroll"><table id="models"></table></div>
+  <p>Review a model change against the team's conventions.</p>
+  <textarea id="sql" aria-label="Model SQL">select *
+from {{ source('raw', 'bookings') }}
+join analytics.legacy_signups using (day)</textarea>
+  <div class="row" style="margin-top:8px"><button class="go" id="rev">Review model</button></div>
+  <ul id="notes"></ul>
+  <h2>Retiring the old sign-up table</h2>
+  <p id="retire" class="muted"></p>
+  <div class="scroll"><table id="cutover"></table></div>
+  <p><a href="/api/context">Certified definitions for people and AI tools</a> · <a href="/docs">API</a></p>
+</section>
+</main>
+<script>
+const $ = id => document.getElementById(id);
+const esc = v => String(v).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const table = (el, head, rows) => $(el).innerHTML =
+  '<thead><tr>' + head.map(h => '<th>' + h + '</th>').join('') + '</tr></thead><tbody>' +
+  rows.map(r => '<tr>' + r.map(c => '<td>' + c + '</td>').join('') + '</tr>').join('') + '</tbody>';
+async function api(path, body) {
+  const r = await fetch(path, body === undefined ? {} : {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(body)});
+  const data = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error([].concat(data.detail || 'The server did not answer. Try again.').join('|'));
+  return data;
+}
+let release = 1;
+async function show(n) {
+  release = n;
+  $('r1').className = n === 1 ? 'on' : ''; $('r2').className = n === 2 ? 'on' : '';
+  const d = await api('/api/release/' + n);
+  const ok = !d.failed;
+  $('verdict').className = 'banner ' + (ok ? 'good' : 'bad');
+  $('verdict').textContent = ok
+    ? `Safe to report. ${d.signup_events} sign-up events match ${d.seats} booked seats.`
+    : `Do not report yet. ${d.failed} dbt tests fail. Mixpanel shows ${d.signup_events} sign-ups, the booking service has ${d.seats} seats.`;
+  if (d.findings.length) table('findings', ['Problem', 'Event', 'Platform', 'Events', 'What Engineering changes'],
+    d.findings.map(f => [esc(f.problem), esc(f.event), esc(f.platform), f.events, esc(f.fix)]));
+  else $('findings').innerHTML = '<tbody><tr><td>Every shipped event matches the lexicon.</td></tr></tbody>';
+  if (d.report) {
+    const v = x => x === null ? '<span class="muted">withheld</span>' : x;
+    $('report').innerHTML = '<div class="scroll"><table id="rep"></table></div><p class="muted">Counts for groups under 11 sign-ups are withheld so no member can be picked out.</p>';
+    table('rep', ['Employer', 'Eligible', 'Viewed', 'Signed up', 'Attended', 'Signed up after launch email'],
+      d.report.map(r => [esc(r.employer), r.eligible, r.viewed, v(r.signed_up), v(r.attended), v(r.signed_up_after_email)]));
+  } else $('report').innerHTML = '<div class="banner bad">Held. The report is not published while a test fails. Choose Release 2.</div>';
+  table('tests', ['Test', 'Failing rows', 'Result'], d.tests.slice().sort((a, b) => a.passed - b.passed).map(t =>
+    [esc(t.test), t.failing_rows, t.passed ? '<span class="good">pass</span>' : '<span class="bad">fail</span>']));
+}
+function lexicon(rows) {
+  table('lexicon', ['Event', 'Surface', 'Owner', 'Fires when', 'Required properties'], rows.map(e =>
+    [esc(e.event_name), esc(e.surface), esc(e.owner), esc(e.fires_when), esc(e.required_properties.replaceAll('|', ', '))]));
+}
+async function models() {
+  const d = await api('/api/models');
+  table('models', ['Model', 'Reads', 'Verdict', 'Open items'], d.models.map(m =>
+    [esc(m.model), esc(m.reads.join(', ')), '<span class="' + (m.verdict === 'Meets conventions' ? 'good' : 'bad') + '">' + m.verdict + '</span>', esc(m.failed.join('; ') || 'none')]));
+  const off = d.cutover.filter(r => r.old_table !== r.booking_service);
+  $('retire').textContent = `The old table disagrees with the booking service on ${off.length} of ${d.cutover.length} days, all after cutover. Reporting moves to the mart, then the table is dropped.`;
+  table('cutover', ['Day', 'Old table', 'Booking service'], d.cutover.map(r =>
+    [r.day, r.old_table === r.booking_service ? r.old_table : '<span class="bad">' + r.old_table + '</span>', r.booking_service]));
+}
+$('r1').onclick = () => show(1);
+$('r2').onclick = () => show(2);
+$('add').onclick = async () => {
+  try {
+    lexicon(await api('/api/lexicon', {event_name: $('ename').value, properties: $('eprops').value, fires_when: $('ewhen').value}));
+    $('addmsg').innerHTML = '<div class="banner good">Added. Engineering can build against it.</div>';
+    await show(release);
+  } catch (e) {
+    $('addmsg').innerHTML = '<div class="banner bad">Sent back:<ul>' + e.message.split('|').map(m => '<li>' + esc(m) + '</li>').join('') + '</ul></div>';
+  }
+};
+$('reset').onclick = async () => { lexicon(await api('/api/reset', {})); $('addmsg').innerHTML = ''; await show(1); };
+$('rev').onclick = async () => { const d = await api('/api/review', {sql: $('sql').value}); $('notes').innerHTML = d.notes.map(n => '<li>' + esc(n) + '</li>').join(''); };
+api('/api/lexicon').then(lexicon);
+show(1); models();
+</script>
+</body>
+</html>

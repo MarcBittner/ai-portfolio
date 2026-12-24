@@ -1,0 +1,38 @@
+version: 2
+models:
+  - name: fct_group_session_funnel
+    description: One row per eligible member with the furthest steps reached. Certified.
+    columns:
+      - name: member_id
+        description: Member key.
+        data_tests:
+          - unique
+          - not_null
+      - name: employer
+        description: Employer that provides the benefit.
+        data_tests: [not_null]
+      - name: viewed
+        description: Opened a group session page.
+      - name: signed_up
+        description: Has a sign-up event.
+      - name: attended
+        description: Joined the live room.
+      - name: clicked_launch_email
+        description: Clicked the Iterable launch email.
+  - name: mart_group_launch_by_employer
+    description: Launch report by employer. Feeds the Looker Explore and the client report. Certified.
+    columns:
+      - name: employer
+        description: Employer name.
+        data_tests: [unique, not_null]
+      - name: eligible
+        description: Members who have the benefit.
+        data_tests: [not_null]
+      - name: viewed
+        description: Members who opened a session page.
+      - name: signed_up
+        description: Members who took a seat. Empty when under 11.
+      - name: attended
+        description: Members who joined. Empty when sign-ups are under 11.
+      - name: signed_up_after_email
+        description: Sign-ups who had clicked the launch email.

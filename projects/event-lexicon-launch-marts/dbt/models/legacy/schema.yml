@@ -1,0 +1,7 @@
+version: 2
+models:
+  - name: legacy_signups
+    description: Old daily sign-up totals. To be removed once it matches the booking service for every day.
+    columns:
+      - name: day
+        data_tests: [unique, not_null]
