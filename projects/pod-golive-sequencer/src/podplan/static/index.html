@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pod go-live sequencer</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><rect width='16' height='16' rx='3' fill='%23123c3a'/><path d='M3 5h6M6 8h7M3 11h4' stroke='%23fff' stroke-width='2'/></svg>">
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<header>
+  <div>
+    <strong>Pod go-live sequencer</strong>
+    <span>For the technical lead of implementations that share engineers. Sample data is invented.</span>
+  </div>
+  <div class="row">
+    <button id="open-text">Use your own plan</button>
+    <button id="reset">Reset sample data</button>
+  </div>
+</header>
+<main>
+  <div id="error" class="error" role="alert" hidden></div>
+  <section id="verdict" aria-live="polite"><h1>Working out the plan</h1></section>
+  <div class="two">
+    <section id="chain" class="panel"></section>
+    <section id="advice" class="panel strong"></section>
+  </div>
+  <section class="panel">
+    <h2>Partner files</h2>
+    <p class="hint">Change a date and the whole plan is worked out again.</p>
+    <div class="scroll" id="feeds"></div>
+  </section>
+  <section class="panel" id="file" hidden></section>
+  <section class="panel">
+    <h2>Who works on what</h2>
+    <p class="hint" id="legend"></p>
+    <div class="scroll" id="board" tabindex="0" aria-label="Calendar by person"></div>
+  </section>
+  <div class="two">
+    <section class="panel">
+      <h2>Team hours a day</h2>
+      <p class="hint">Focus hours for these implementations, not the full working day.</p>
+      <div class="scroll" id="people"></div>
+    </section>
+    <section class="panel">
+      <h2>Note to the Delivery Director</h2>
+      <pre id="note"></pre>
+      <div class="row"><button id="copy">Copy note</button><span id="copied" role="status"></span></div>
+    </section>
+  </div>
+  <section class="panel">
+    <h2>Rules used</h2>
+    <ul class="rules">
+      <li>The order of the task list is the priority. One person works on one task a day.</li>
+      <li>A task starts after the tasks it follows, and the working day after its file arrives.</li>
+      <li>Go-live is on a Tuesday, Wednesday or Thursday, after the last task has ended.</li>
+      <li>Handing a task over adds 4 hours. A retest on the real file adds a quarter of the task's hours.</li>
+      <li>A move that keeps every date inside scope and SOW hours comes first. Then one that needs a change request. Then the least late.</li>
+    </ul>
+  </section>
+</main>
+<dialog id="text">
+  <form method="dialog">
+    <h2>Use your own plan</h2>
+    <p class="hint">Edit the tables or paste your own, as comma-separated text. The order of the tasks is their priority. Nothing is stored on the server.</p>
+    <div class="row fields">
+      <label>Today <input name="today" size="12"></label>
+      <label>Holidays, split by ; <input name="holidays" size="24"></label>
+    </div>
+    <label>Implementations <textarea name="implementations" rows="4" spellcheck="false"></textarea></label>
+    <label>People <textarea name="people" rows="6" spellcheck="false"></textarea></label>
+    <label>Partner files <textarea name="feeds" rows="7" spellcheck="false"></textarea></label>
+    <label>Tasks <textarea name="tasks" rows="14" spellcheck="false"></textarea></label>
+    <div class="error" id="text-error" role="alert" hidden></div>
+    <div class="row"><button id="use-text" class="main" type="button">Plan with this</button><button value="cancel">Close</button></div>
+  </form>
+</dialog>
+<script src="/static/app.js"></script>
+</body>
+</html>
