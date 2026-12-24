@@ -2,6 +2,7 @@ import { useState } from "react";
 import { WEEKS, type Grid, type Item, type Option } from "./engine";
 import { count, kept, list, num, wayOut } from "./words";
 
+const average = (a: number[]) => a.reduce((x, y) => x + y, 0) / a.length;
 const weeks = Array.from({ length: WEEKS }, (_, i) => i);
 
 export function Plan({ option: o, items, musts, actual, reserve, next }: {
@@ -24,11 +25,12 @@ export function Plan({ option: o, items, musts, actual, reserve, next }: {
       <button aria-pressed={replay} onClick={() => setReplay(true)}>Replay of last quarter</button>
     </p>
     <h3>Hours for each skill and week</h3>
+    <p className="tiny phone">Swipe a table sideways to see all 13 weeks.</p>
     <p className="legend"><i className="run" /> Run <i className="change" /> Change <i className="idle" /> Not used <i className="short" /> Run work without a person</p>
     <div className="scroll"><table className="weeks">
       <thead><tr><th>Skill</th>{weeks.map((w) => <th key={w}>{w + 1}</th>)}</tr></thead>
       <tbody>{Object.keys(o.cap).map((skill) => <tr key={skill}>
-        <th scope="row">{skill}<small>{replay ? `${num(actual[skill].reduce((a, b) => a + b, 0) / actual[skill].length)} run hours in an average week` : `${num(reserve[skill])} run hours a week`}</small></th>
+        <th scope="row">{skill}<small>{replay ? `${num(average(actual[skill].slice(-WEEKS)))} run hours in an average week` : `${num(reserve[skill])} run hours a week`}</small></th>
         {weeks.map((w) => {
           const cap = o.cap[skill][w];
           const run = cap - free[skill][w];

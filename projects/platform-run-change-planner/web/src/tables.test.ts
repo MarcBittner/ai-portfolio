@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { cells, readAll, toCsv } from "./tables";
+import { cells, readAll, toCsv, withValue } from "./tables";
 
 const people = "Person,Skill,Hours a week,Kind,Rate,Last week\nAnn,Dev,32,employee,95,\nBo,Dev,20,contractor,$150,6\n";
 const work = [
@@ -73,4 +73,16 @@ it("is not confused by names that every object has", () => {
 
 it("writes cells that a spreadsheet cannot run as a formula", () => {
   expect(toCsv([["a", 'say "x", y'], ["=1+1", -2]])).toBe('a,"say ""x"", y"\r\n\'=1+1,-2\r\n');
+});
+
+it("changes one value and leaves the rest of the table readable", () => {
+  const next = withValue(work.replace("shipped,4", "shipped,-3"), "E2", 750);
+  const { data, errors } = read(undefined, next);
+  expect(errors).toEqual([]);
+  expect(data!.items.map((i) => i.value)).toEqual([0, 1200, 750]);
+  expect(data!.items[0].live).toBe(-3);
+});
+
+it("refuses a log that does not start in week 1, because the empty weeks would count as quiet ones", () => {
+  expect(read(undefined, undefined, log.replace("1,Ann", "14,Ann").replace("2,Bo", "15,Bo")).errors.join()).toMatch(/Time log: the first week is 14/);
 });

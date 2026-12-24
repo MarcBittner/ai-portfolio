@@ -38,7 +38,7 @@ it("keeps its promises for 150 made-up teams", () => {
         const said = `${reason(i, p, e.musts.has(i.code))} ${trade(i.code, o, instead(data, set, o, i.code))}`;
         expect(said).not.toMatch(/undefined|null|NaN|but :/);
       }
-      expect(note(items, set, e, o)).not.toMatch(/undefined|null|NaN/);
+      expect(note(data, set, e, o)).not.toMatch(/undefined|null|NaN/);
     }
     if (e.recommended) expect([e.recommended.faults, e.recommended.spend.total <= set.cap]).toEqual([[], true]);
     expect(advice(e, set).text).not.toMatch(/undefined|null|NaN/);

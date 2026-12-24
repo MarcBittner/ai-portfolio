@@ -109,6 +109,19 @@ it("carries run work that did not fit into the next week", () => {
   expect(r.backlog.Dev.slice(0, 5)).toEqual([5, 0, 0, 5, 0]);
 });
 
+it("replays the last 13 weeks of a longer log", () => {
+  const past = [...Array<number>(13).fill(9), ...Array<number>(13).fill(2)];
+  expect(replayFree({ Dev: past }, { Dev: flat(10) }).free.Dev).toEqual(flat(8));
+});
+
+it("tries only so many orders, so that a large plan does not hold up the page", () => {
+  const d = Array.from({ length: 40 }, (_, i) => item(`I${i}`, 20 + ((i * 31) % 60), { value: (i * 7919) % 97 }));
+  let reads = 0;
+  const watched = d.map((i) => new Proxy(i, { get: (t, k) => { if (k === "minWeeks") reads++; return Reflect.get(t, k); } }));
+  expect(optimise([], watched, { Dev: flat(60) }, [], 50)).toHaveLength(40);
+  expect(reads).toBeLessThanOrEqual(51 * 40 * 2);
+});
+
 it("charges bought hours to run first, as far as run work was short", () => {
   // Weeks 7 to 13: 10 hours at 100. Run needs 12, the team has 10, so 2 hours a week are run.
   const base = { Dev: flat(10) };
@@ -213,4 +226,10 @@ it("does not take a type or a skill for something built into the language", () =
   const e = evaluate(data, settings());
   expect(e.sorted[0].unsorted).toBe(true);
   expect(e.recommended!.plan.A.land).toBe(1);
+});
+
+it("leaves out an item without hours that waits for one landing in the last week", () => {
+  const p = place([item("A", 130), item("B", 0, { after: "A" })], { Dev: flat(10) }, [], true);
+  expect(p.A.land).toBe(13);
+  expect(p.B).toMatchObject({ land: null, why: "duration" });
 });

@@ -3,7 +3,7 @@ import { START } from "./defaults";
 import { evaluate, forecast, instead, type Settings } from "./engine";
 import { SAMPLE } from "./sample";
 import { readAll } from "./tables";
-import { advice, dates, differences, freezeWeeks, holding, kept, money, movedHours, note, open, trade } from "./words";
+import { advice, dates, differences, freezeWeeks, holding, kept, money, movedHours, movedTypes, note, open, trade } from "./words";
 
 const data = readAll(SAMPLE).data!;
 const run = (more: Partial<Settings> = {}) => evaluate(data, { ...START, ...more });
@@ -64,13 +64,14 @@ it("says what a late item would cost if it went first", () => {
 it("writes a note that names the money, the dates, what stops and the risk", () => {
   const set = { ...START, cap: 39600 };
   const r = evaluate(data, set);
-  const text = note(data.items, set, r, r.recommended!);
+  const text = note(data, set, r, r.recommended!);
   // Run is short 8 hours a week in weeks 7 to 13: 56 hours at $150.
-  expect(text).toContain("$39,600 more this quarter: $8,400 from the run budget and $31,200 from the change budget.");
+  expect(text).toContain("$39,600 more this quarter: $8,400 for run work and $31,200 for enhancements.");
   expect(text).toContain("P-21 Visit verification file in the new state format: week 6 (announced: week 7), must land");
   expect(text).toMatch(/NOT THIS QUARTER\nP-28 Branch margin report: /);
+  expect(text).toContain("Run cost $192,348 last quarter by its tickets, $77,348 over its budget of $115,000. Enhancements cost $249,028, $80,972 under their budget of $330,000.");
   expect(text).toContain("all 7 new dates hold");
-  const bad = note(data.items, START, e, e.options[1]);
+  const bad = note(data, START, e, e.options[1]);
   expect(bad).toContain("P-21 must land by week 7 and does not land this quarter.");
 });
 
@@ -82,3 +83,15 @@ it("reads freeze weeks and refuses others", () => {
 });
 
 it("writes money below zero with the sign in front", () => expect(money(-1234.4)).toBe("-$1,234"));
+
+it("does not explain a gap that is not there", () => {
+  const clean = { ...data, log: data.log.map((l) => ({ ...l, charged: l.type === "build" && l.charged !== "RUN" ? l.charged : "RUN", type: l.type === "build" && l.charged !== "RUN" ? "build" : "incident" })) };
+  const r = evaluate(clean, START);
+  const text = note(clean, START, r, r.options[1]);
+  expect(text).toContain("The books said the same.");
+  expect(text).not.toContain("0 hours of run work");
+});
+
+it("names the ticket types that were charged to enhancements, whatever they are called", () => {
+  expect(movedTypes(e.sorted)).toBe("incident, security fix, vendor update, defect and service request");
+});

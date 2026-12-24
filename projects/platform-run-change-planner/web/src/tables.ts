@@ -160,13 +160,26 @@ export function readAll(texts: Texts): { data: Data | null; errors: string[] } {
     return { week: r.num("Week", 1, 26, true), person, charged, ticket: r.text("Ticket"), type: r.text("Type").toLowerCase(), about, hours: r.num("Hours", 0, 80, false) };
   });
 
+  const first = Math.min(...log.map((x) => x.week));
+  if (log.length && first > 1) errors.push(`Time log: the first week is ${first}. Number the weeks of the log from 1.`);
+
   if (errors.length > SHOWN) return { data: null, errors: [...errors.slice(0, SHOWN), `And ${errors.length - SHOWN} more.`] };
   return { data: errors.length ? null : { people, items, log }, errors };
 }
 
-export function toCsv(rows: (string | number)[][]): string {
+/** Rewrites one value in the pasted table, so that the text and the plan stay the same thing. */
+export function withValue(work: string, code: string, value: number): string {
+  const rows = cells(work).map(([, c]) => [...c]);
+  const at = rows[0].findIndex((h) => key(h) === "valueaweek");
+  const codeAt = rows[0].findIndex((h) => key(h) === "code");
+  for (const r of rows.slice(1)) if (r[codeAt]?.toUpperCase() === code) { while (r.length <= at) r.push(""); r[at] = String(value); }
+  return toCsv(rows, false).replace(/\r\n/g, "\n");
+}
+
+/** `guard` puts a quote mark before text that a spreadsheet would run as a formula. */
+export function toCsv(rows: (string | number)[][], guard = true): string {
   const cell = (c: string | number) => {
-    const s = typeof c === "string" && /^[=+\-@\t]/.test(c) ? `'${c}` : String(c);
+    const s = guard && typeof c === "string" && /^[=+\-@\t]/.test(c) ? `'${c}` : String(c);
     return /[",\r\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
   };
   return rows.map((r) => r.map(cell).join(",") + "\r\n").join("");

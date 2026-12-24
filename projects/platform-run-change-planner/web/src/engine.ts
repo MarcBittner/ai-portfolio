@@ -6,6 +6,8 @@ export const NEW_HELP_HOURS = [8, 16, 24, 32];
 export const CLEARLY = 0.05;
 const YEAR = 52;
 const FULL_SEARCH = 7;
+/** Orders the swap search may try for all ways out together, so that 40 items do not hold up the page. */
+const TRIES = 8000;
 const EPS = 1e-6;
 
 export type Book = "run" | "change";
@@ -142,6 +144,7 @@ function placeOne(item: Item, left: Grid, freeze: number[], refund: boolean, out
     for (const s of Object.keys(used)) delete used[s];
   }
   if (worked) return give({ land: null, start, why: "freeze" });
+  if (!rem.length) return give({ land: null, start, why: "duration" });
   const [skill, short] = rem.reduce((a, b) => (b[1] > a[1] ? b : a));
   const need = item.needs[skill];
   const tooLong = first + Math.ceil(need / Math.ceil(need / item.minWeeks)) - 1 > WEEKS;
@@ -150,8 +153,8 @@ function placeOne(item: Item, left: Grid, freeze: number[], refund: boolean, out
 
 const worth = (items: Item[], p: Placement) => sum(items.map((i) => (p[i.code]?.land ? i.value * (YEAR - p[i.code].land!) : 0)));
 
-/** The order of the free items that brings the most value: every order up to seven items, a swap search above that. */
-export function optimise(fixed: Item[], loose: Item[], free: Grid, freeze: number[]): Item[] {
+/** The order of the free items that brings the most value: every order up to seven items, a swap search of at most `tries` orders above that. */
+export function optimise(fixed: Item[], loose: Item[], free: Grid, freeze: number[], tries = Infinity): Item[] {
   const left = mapGrid(free, (_, r) => [...r]);
   const base: Placement = {};
   for (const i of fixed) placeOne(i, left, freeze, true, base);
@@ -183,10 +186,10 @@ export function optimise(fixed: Item[], loose: Item[], free: Grid, freeze: numbe
     return worth(o, p);
   };
   let best = score(order);
-  for (let better = true; better; ) {
+  for (let better = true; better && tries > 0; ) {
     better = false;
     for (let a = 0; a < order.length; a++)
-      for (let b = a + 1; b < order.length; b++) {
+      for (let b = a + 1; b < order.length && tries-- > 0; b++) {
         const next = [...order];
         [next[a], next[b]] = [next[b], next[a]];
         const v = score(next);
@@ -196,11 +199,11 @@ export function optimise(fixed: Item[], loose: Item[], free: Grid, freeze: numbe
   return order;
 }
 
-/** The same weeks again: run work first, what does not fit waits for the next week, the rest is free for change. */
+/** The last 13 weeks of the log again: run work first, what does not fit waits for the next week, the rest is free for change. */
 export function replayFree(past: Grid, cap: Grid): { free: Grid; backlog: Grid } {
   const backlog: Grid = {};
   const free = mapGrid(cap, (s, row) => {
-    const weeks = past[s] ?? [0];
+    const weeks = (past[s] ?? [0]).slice(-WEEKS);
     let waiting = 0;
     backlog[s] = [];
     return row.map((hours, i) => {
@@ -281,6 +284,8 @@ export function evaluate(data: Data, set: Settings): Evaluation {
   const byCode = new Map(open.map((i) => [i.code, i]));
   const base = capacity(data.people, [], skills);
 
+  const tries = Math.ceil(TRIES / (skills.length * NEW_HELP_HOURS.length + 5));
+
   const judge = (id: string, kind: Option["kind"], buys: Purchase[]): Option => {
     const cap = capacity(data.people, buys, skills);
     const free = mapGrid(cap, (s, r) => r.map((h) => Math.max(0, h - need[s])));
@@ -292,7 +297,7 @@ export function evaluate(data: Data, set: Settings): Evaluation {
       order = publishedOrder(open, mustDue);
       plan = Object.fromEntries(open.map((i) => [i.code, { land: i.due, start: null, why: "", used: {} } as Placed]));
     } else {
-      order = [...fixed, ...optimise(fixed, loose, free, set.freeze)];
+      order = [...fixed, ...optimise(fixed, loose, free, set.freeze, tries)];
       plan = place(order, free, set.freeze, true);
       for (const i of stopped) plan[i.code] = { land: null, start: null, why: "stopped", used: {} };
     }
@@ -311,7 +316,7 @@ export function evaluate(data: Data, set: Settings): Evaluation {
     if (kind !== "published" && uncovered.length) {
       const u = uncovered[0];
       const most = Math.max(...uncovered.filter((x) => x.skill === u.skill).map((x) => x.hours));
-      faults.push(`From week ${u.week} on, ${u.skill} is short of up to ${Math.round(most * 10) / 10} h a week for run work alone.`);
+      faults.push(`From week ${u.week} on, ${u.skill} is short of up to ${Math.round(most * 10) / 10} hours a week for run work alone.`);
     }
     if (kind === "published") {
       const broken = open.filter((i) => { const l = replay[i.code].land; return l === null || l > i.due; }).length;

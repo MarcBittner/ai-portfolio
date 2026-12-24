@@ -5,13 +5,13 @@ import { evaluate, forecast, instead, type Rule, type Settings } from "./engine"
 import { Plan } from "./Plan";
 import { SAMPLE } from "./sample";
 import { fresh, load, save, TABS, type State, type Tab } from "./store";
-import { cells, readAll, toCsv, type Texts } from "./tables";
+import { readAll, toCsv, withValue, type Texts } from "./tables";
 import {
-  advice, count, coverText, dates, differences, freezeWeeks, holding, holds, kept, list, money, movedHours, note, num, open, reason, trade, wayOut, week,
+  advice, count, coverText, dates, differences, freezeWeeks, holding, holds, kept, list, money, movedHours, movedTypes, note, num, open, reason, trade, wayOut, week, type Dates,
 } from "./words";
 
 const store = (() => { try { return window.localStorage; } catch { return undefined; } })();
-const tabFromHash = (): Tab => { const h = window.location.hash.slice(1); return h in TABS ? (h as Tab) : "promises"; };
+const tabFromHash = (): Tab => { const h = window.location.hash.slice(1); return Object.hasOwn(TABS, h) ? (h as Tab) : "promises"; };
 
 function download(name: string, rows: (string | number)[][]) {
   const url = URL.createObjectURL(new Blob([toCsv(rows)], { type: "text/csv" }));
@@ -107,8 +107,11 @@ export function App() {
     return own.options.find((o) => o.id === chosen.id) ?? null;
   }, [data, set, chosen.id]);
 
+  /** Where the plan stood when the reader began to type, so that a change is compared with that and not with the last key. */
+  const before = useRef<{ dates: Dates; option: string } | null>(null);
+  const now = () => ({ dates: dates(chosen.plan), option: wayOut(chosen) });
   const change = (cause: string, more: Partial<Settings>, option: string | null = s.option) =>
-    setS((p) => ({ ...p, set: { ...p.set, ...more }, option, change: { cause, dates: dates(chosen.plan), option: wayOut(chosen) } }));
+    setS((p) => ({ ...p, set: { ...p.set, ...more }, option, change: { cause, ...(before.current ?? now()) } }));
   const choose = (code: string, v: string) => {
     const choice = { ...set.choice };
     if (v === "keep" || v === "stop") choice[code] = v; else delete choice[code];
@@ -116,9 +119,12 @@ export function App() {
   };
   const setValue = (code: string, value: number) => {
     const texts = { ...s.texts, work: withValue(s.texts.work, code, value) };
-    setS((p) => ({ ...p, texts, own: true, change: { cause: `${code} is now worth ${money(value)} a week.`, dates: dates(chosen.plan), option: wayOut(chosen) } }));
+    setS((p) => ({ ...p, texts, own: true, change: { cause: `${code} is now worth ${money(value)} a week.`, ...(before.current ?? now()) } }));
   };
-  const reset = () => { setS(fresh()); go("promises"); setNotice("The sample data is back."); };
+  const reset = () => {
+    if ((s.signed || (s.own && s.texts.log !== SAMPLE.log)) && !window.confirm(`This removes ${s.own ? "your tables and changes" : "your changes"}${s.signed ? " and the signed note" : ""}. Go back to the sample?`)) return;
+    setS(fresh()); go("promises"); setNotice("The sample data is back.");
+  };
 
   const what = s.change && (
     <p className="changed" role="status">
@@ -141,18 +147,18 @@ export function App() {
       <nav aria-label="Screens">
         {(Object.keys(TABS) as Tab[]).map((t) => <button key={t} aria-current={t === tab ? "page" : undefined} onClick={() => go(t)}>{TABS[t]}</button>)}
       </nav>
-      <main ref={top} tabIndex={-1}>
+      <main ref={top} tabIndex={-1} onFocusCapture={(x) => { before.current = x.target instanceof HTMLInputElement ? now() : null; }} onBlurCapture={() => { before.current = null; }}>
         <p className="tiny">{!s.own ? "Sample: an invented home care provider" : s.texts.log === SAMPLE.log ? "The invented sample with your changes" : "Your own tables"}, {count(data.people.length, "person", "people")}, a quarter of 13 weeks. {saved ? "Your changes stay in this browser." : "This browser does not keep your changes."}</p>
         {notice && <p className="changed" role="status">{notice}</p>}
-        {since.length > 0 && tab !== "data" && <p className="warn" role="status"><b>Since you signed, the plan has changed.</b> {since.join(" ")}</p>}
+        {since.length > 0 && <p className="warn" role="status"><b>Since you signed, the plan has changed.</b> {since.join(" ")}</p>}
 
         {tab === "promises" && <>
           {!s.sorted ? <>
             <h2>On paper, {holding(items, paper).length} of {items.length} dates hold.{m.toRun > 0 && " The tickets tell another story."}</h2>
-            <p>{m.toRun ? `But ${num(m.toRun)} of the ${num(m.chargedChange)} hours charged to enhancements last quarter went to incidents, requests, updates and late fixes. The plan counts those hours as free.` : "No run work was charged to enhancements last quarter."}</p>
+            <p>{m.toRun ? `But ${num(m.toRun)} of the ${num(m.chargedChange)} hours charged to enhancements last quarter were run work by their tickets: ${movedTypes(e.sorted)}. The plan counts those hours as free.` : "No run work was charged to enhancements last quarter."}</p>
           </> : !s.replayed ? <>
             <h2>With the hours sorted, {holding(items, sortedPlan).length} of {items.length} dates hold.</h2>
-            <p>Keeping the platform running took {pct(m.runTrue)}% of the team, not the {pct(m.runCharged)}% in the books. What is left after an average week does not carry the plan.</p>
+            <p>Keeping the platform running took {pct(m.runTrue)}% of the team, {pct(m.runCharged) === pct(m.runTrue) ? "as the books say" : `not the ${pct(m.runCharged)}% in the books`}. {holding(items, sortedPlan).length < items.length ? "What is left after an average week is too little for all the announced dates." : "What is left after an average week is enough for all the announced dates."}</p>
           </> : <>
             <h2>If this quarter runs like the last one, {holding(items, published.replay).length} of {items.length} dates hold.</h2>
             <p>{published.faults.find((f) => f.includes("must land")) ?? "The items that must land are on time."} The replay takes last quarter's run work week by week, first, and gives the rest to the announced plan.</p>
@@ -248,23 +254,13 @@ export function App() {
 
         {tab === "plan" && <Plan option={chosen} items={items} musts={e.musts} actual={e.actual} reserve={e.reserve} next={() => go("note")} />}
 
-        {tab === "note" && <Note text={note(data.items, set, e, chosen)} s={s} sign={(text) => setS((p) => ({ ...p, signed: { at: new Date().toLocaleString("en-US", { dateStyle: "medium", timeStyle: "short" }), text, dates: dates(chosen.plan) } }))}
+        {tab === "note" && <Note text={note(data, set, e, chosen)} s={s} sign={(text) => setS((p) => ({ ...p, signed: { at: new Date().toLocaleString("en-US", { dateStyle: "medium", timeStyle: "short" }), text, dates: dates(chosen.plan) } }))}
           ok={!chosen.faults.length && !chosen.overCap} csv={() => download("new-dates.csv", [["Code", "Item", "Must land", "Announced week", "New week", "Replay week", "Reason"], ...items.map((i) => [i.code, i.name, e.musts.has(i.code) ? "yes" : "no", i.due, chosen.plan[i.code].land ?? "", chosen.replay[i.code].land ?? "", reason(i, chosen.plan[i.code], e.musts.has(i.code))])])} />}
 
         {tab === "data" && <Own s={s} use={(texts) => { setS({ ...fresh(), set: { ...fresh().set, rules: s.set.rules, runBudget: set.runBudget, changeBudget: set.changeBudget }, texts, own: true }); go("promises"); setNotice("Your tables are in use."); }} />}
       </main>
     </>
   );
-}
-
-/** Rewrites one value in the pasted table, so that the text and the plan stay the same thing. */
-function withValue(work: string, code: string, value: number): string {
-  const rows = cells(work).map(([, c]) => [...c]);
-  const key = (h: string) => h.toLowerCase().replace(/[^a-z0-9]/g, "");
-  const at = rows[0].findIndex((h) => key(h) === "valueaweek");
-  const codeAt = rows[0].findIndex((h) => key(h) === "code");
-  for (const r of rows.slice(1)) if (r[codeAt]?.toUpperCase() === code) { while (r.length <= at) r.push(""); r[at] = String(value); }
-  return toCsv(rows).replace(/\r\n/g, "\n");
 }
 
 function Books({ s, e, rows, set, change, next }: {
@@ -282,13 +278,13 @@ function Books({ s, e, rows, set, change, next }: {
     <h2>{m.toRun ? `${num(m.toRun)} hours were in the wrong book.` : "No run work was charged to enhancements."}</h2>
     <p>{m.toRun > 0 && "They were charged to enhancements, but their tickets kept the platform running. "}{m.toChange > 0 && `The other way round, ${num(m.toChange)} hours charged to run built something new.`}</p>
     {unsorted.length > 0 && <p className="warn">{count(unsorted.length, "line")} with {num(unsorted.reduce((a, l) => a + l.hours, 0))} hours have a ticket type without a rule. They stay where they were charged. Choose a rule for them below.</p>}
-    <div className="scroll"><table>
-      <thead><tr><th>Book</th><th className="r">Budget for the quarter</th><th className="r">Cost as charged</th><th className="r">Cost as the tickets say</th><th className="r">Against the budget</th></tr></thead>
+    <div className="scroll"><table className="stack">
+      <thead><tr><th>Book</th><th className="r">Budget last quarter</th><th className="r">Cost as charged</th><th className="r">Cost as the tickets say</th><th className="r">Against the budget</th></tr></thead>
       <tbody>{totals.map((t) => <tr key={t.book}>
         <th scope="row"><i className={`dot ${t.book}`} />{t.book === "run" ? "Run" : "Change"}</th>
-        <td className="r"><Amount label={`${t.book} budget`} prefix="$" value={t.budget} max={50000000} onChange={(n) => change(`The ${t.book} budget is now ${money(n)}.`, t.book === "run" ? { runBudget: n } : { changeBudget: n })} /></td>
-        <td className="r">{money(t.charged)}</td><td className="r"><b>{money(t.sorted)}</b></td>
-        <td className="r">{t.gap > 0 ? <span className="badtext">{money(t.gap)} over</span> : `${money(-t.gap)} under`}</td></tr>)}</tbody>
+        <td className="r" data-label="Budget last quarter"><Amount label={`${t.book} budget`} prefix="$" value={t.budget} max={50000000} onChange={(n) => change(`The ${t.book} budget is now ${money(n)}.`, t.book === "run" ? { runBudget: n } : { changeBudget: n })} /></td>
+        <td className="r" data-label="As charged">{money(t.charged)}</td><td className="r" data-label="As the tickets say"><b>{money(t.sorted)}</b></td>
+        <td className="r" data-label="Against the budget">{t.gap > 0 ? <span className="badtext">{money(t.gap)} over</span> : `${money(-t.gap)} under`}</td></tr>)}</tbody>
     </table></div>
     <h3>Hours for each charge code</h3>
     <div className="scroll"><table>
@@ -309,9 +305,9 @@ function Books({ s, e, rows, set, change, next }: {
       <label>Charged to<select aria-label="Charged to" value={code} onChange={(x) => { setCode(x.target.value); setAll(false); }}><option value="">all codes</option>{[...new Set(e.sorted.filter((l) => l.moved).map((l) => l.charged))].sort().map((c) => <option key={c}>{c}</option>)}</select></label>
       <button disabled={!moved.length} onClick={() => download("moved-hours.csv", [["Week", "Person", "Ticket", "Type", "Hours", "Charged to", "Belongs to", "Reason"], ...moved.map((l) => [l.week, l.person, l.ticket, l.type, l.hours, l.charged, l.to, l.reason])])}>Download these lines for finance</button>
     </div>
-    <div className="scroll"><table>
+    <div className="scroll"><table className="stack">
       <thead><tr><th>Week</th><th>Person</th><th>Ticket</th><th className="r">Hours</th><th>Charged to</th><th>Belongs to</th><th className="wide">Why</th></tr></thead>
-      <tbody>{shown.map((l, n) => <tr key={n}><td>{l.week}</td><td>{l.person}</td><td>{l.ticket} {l.type}</td><td className="r">{num(l.hours)}</td><td>{l.charged}</td><td>{l.to === "RUN" ? "Run" : l.to === "NONE" ? "No approved item" : l.to}</td><td>{l.reason}</td></tr>)}
+      <tbody>{shown.map((l, n) => <tr key={n}><td data-label="Week">{l.week}</td><td data-label="Person">{l.person}</td><td data-label="Ticket">{l.ticket} {l.type}</td><td className="r" data-label="Hours">{num(l.hours)}</td><td data-label="Charged to">{l.charged}</td><td data-label="Belongs to">{l.to === "RUN" ? "Run" : l.to === "NONE" ? "No approved item" : l.to}</td><td data-label="Why">{l.reason}</td></tr>)}
         {!moved.length && <tr><td colSpan={7}>No line moved.</td></tr>}</tbody>
     </table></div>
     <p className="next">{moved.length > shown.length && <button onClick={() => setAll(true)}>Show all {moved.length} lines</button>}{s.sorted && <button className="main" onClick={next}>Find a way out</button>}</p>
@@ -327,7 +323,7 @@ function Note({ text, s, sign, ok, csv }: { text: string; s: State; sign: (t: st
   };
   const same = s.signed?.text === text;
   return <>
-    <h2>{same ? "Signed. This is what the executive team gets." : "The note for the executive team"}</h2>
+    <h2>{same ? "Signed. Copy the text for the executive team." : "The note for the executive team"}</h2>
     <p>{same ? `Signed on ${s.signed!.at}. If a later change moves a date, every screen says so.` : ok ? "The text is put together from the plan. Sign it to keep these dates; later changes are then compared with them." : "This way out has open faults or is above your limit. You can still sign it. The note names them."}</p>
     <article className="note">{shown.map((part, n) => { const [head, ...lines] = part.split("\n"); return <section key={n}><h3>{head[0] + head.slice(1).toLowerCase()}</h3>{lines.length > 1 ? <ul>{lines.map((l) => <li key={l}>{l}</li>)}</ul> : <p>{lines[0]}</p>}</section>; })}</article>
     <p className="next">
@@ -343,6 +339,8 @@ function Own({ s, use }: { s: State; use: (t: Texts) => void }) {
   const [texts, setTexts] = useState<Texts>(s.texts);
   const [errors, setErrors] = useState<string[]>([]);
   useEffect(() => { setTexts(s.texts); setErrors([]); }, [s.texts]);
+  const problem = useRef<HTMLDivElement>(null);
+  useEffect(() => { problem.current?.scrollIntoView({ block: "center" }); }, [errors]);
   const load = async (k: keyof Texts, f: File | undefined) => {
     if (!f) return;
     if (f.size > 1_000_000) return setErrors([`${f.name} is larger than 1 MB. Export one quarter only.`]);
@@ -360,7 +358,7 @@ function Own({ s, use }: { s: State; use: (t: Texts) => void }) {
   return <>
     <h2>Use your own tables</h2>
     <p>Paste from a spreadsheet or open a CSV file. The tables stay in this browser; nothing is sent to the server. The first line names the columns.</p>
-    {errors.length > 0 && <div className="warn" role="alert"><b>Nothing was changed. Please correct this first:</b><ul>{errors.map((x) => <li key={x}>{x}</li>)}</ul></div>}
+    {errors.length > 0 && <div ref={problem} className="warn" role="alert"><b>Nothing was changed. Please correct this first:</b><ul>{errors.map((x) => <li key={x}>{x}</li>)}</ul></div>}
     {parts.map(([k, name, help]) => <div key={k} className="own">
       <h3>{name}</h3><p className="tiny">{help}</p>
       <textarea aria-label={name} spellCheck={false} rows={k === "log" ? 10 : 8} value={texts[k]} onChange={(x) => setTexts({ ...texts, [k]: x.target.value })} />

@@ -1,4 +1,5 @@
-import { FIRST_WEEK_OF_NEW_HELP, WEEKS, type Evaluation, type Item, type Option, type Placed, type Placement, type Settings, type Sorted } from "./engine";
+import { bookTotals, ledger } from "./books";
+import { FIRST_WEEK_OF_NEW_HELP, WEEKS, type Data, type Evaluation, type Item, type Option, type Placed, type Placement, type Settings, type Sorted } from "./engine";
 
 export const money = (n: number) => (n < 0 ? "-$" : "$") + Math.abs(Math.round(n)).toLocaleString("en-US");
 export const num = (n: number) => (Math.round(n * 10) / 10).toLocaleString("en-US");
@@ -67,7 +68,7 @@ export function advice(e: Evaluation, set: Settings): Advice {
     const more = top.overCap && top.net > best.net;
     if (more) parts.push(`Above your limit there is more: ${quote(top)} and brings ${money(top.net - best.net)} more in 12 months after its cost.`);
     const { broken } = kept(best);
-    if (broken.length) parts.push(`In the replay ${list(broken)} would miss the new date. Set aside more run hours to promise a safer one.`);
+    if (broken.length) parts.push(`In the replay ${list(broken)} would miss the new date. Set aside more run hours to get a safer date.`);
     return { ok: true, title: `Advice: ${wayOut(best)}.`, text: parts.join(" "), raise: more ? [top.spend.total] : [] };
   }
   const c = e.cheapest;
@@ -105,10 +106,25 @@ export function movedHours(lines: Sorted[]): { toRun: number; toChange: number; 
   };
 }
 
-export function note(items: Item[], set: Settings, e: Evaluation, o: Option): string {
+/** The ticket types behind the run hours charged to enhancements, the one with the most hours first. */
+export function movedTypes(lines: Sorted[]): string {
+  const hours = new Map<string, number>();
+  for (const l of lines) if (l.moved && l.book === "run") hours.set(l.type, (hours.get(l.type) ?? 0) + l.hours);
+  const types = [...hours].sort((a, b) => b[1] - a[1]).map(([t]) => t);
+  return list(types.length > 5 ? [...types.slice(0, 5), "others"] : types);
+}
+
+/** What each book cost last quarter by the tickets, against its budget. */
+function against(data: Data, set: Settings, lines: Sorted[]): string {
+  const [run, change] = bookTotals(ledger(data, lines), set);
+  const gap = (t: { gap: number; budget: number }, whose: string) => (Math.round(t.gap) === 0 ? `the same as ${whose} budget` : `${money(Math.abs(t.gap))} ${t.gap > 0 ? "over" : "under"} ${whose} budget of ${money(t.budget)}`);
+  return `Run cost ${money(run.sorted)} last quarter by its tickets, ${gap(run, "its")}. Enhancements cost ${money(change.sorted)}, ${gap(change, "their")}.`;
+}
+
+export function note(data: Data, set: Settings, e: Evaluation, o: Option): string {
   const m = movedHours(e.sorted);
   const pct = (n: number) => (m.total ? Math.round((100 * n) / m.total) : 0);
-  const all = open(items);
+  const all = open(data.items);
   const landing = o.order.map((c) => all.find((i) => i.code === c)!).filter((i) => o.plan[i.code].land !== null).sort((a, b) => o.plan[a.code].land! - o.plan[b.code].land!);
   const out = all.filter((i) => o.plan[i.code].land === null);
   const k = kept(o);
@@ -123,10 +139,11 @@ export function note(items: Item[], set: Settings, e: Evaluation, o: Option): st
   const lines = [
     "DECISION", `${wayOut(o)}.`, "",
     "WHY",
-    `Running the platform took ${pct(m.runTrue)}% of the team's hours last quarter. The books said ${pct(m.runCharged)}%, because ${num(m.toRun)} hours of run work were charged to enhancements.`,
+    `Running the platform took ${pct(m.runTrue)}% of the team's hours last quarter. ${pct(m.runCharged) === pct(m.runTrue) ? "The books said the same." : `The books said ${pct(m.runCharged)}%.`}${m.toRun > 0 ? ` ${num(m.toRun)} hours of run work were charged to enhancements.` : ""}`,
     `From now on run hours are set aside first, enough for ${coverText(set.cover, weeks)}: ${list(Object.entries(e.reserve).map(([s, h]) => `${num(h)} a week for ${s}`))}.`, "",
     "MONEY",
-    o.spend.total ? `${money(o.spend.total)} more this quarter: ${money(o.spend.run)} from the run budget and ${money(o.spend.change)} from the change budget.` : "No extra money this quarter.", "",
+    against(data, set, e.sorted),
+    o.spend.total ? `${money(o.spend.total)} more this quarter: ${money(o.spend.run)} for run work and ${money(o.spend.change)} for enhancements.` : "No extra money this quarter.", "",
     "DATES TO PROMISE",
     ...landing.map((i) => `${i.code} ${i.name}: week ${o.plan[i.code].land}${o.plan[i.code].land === i.due ? "" : ` (announced: week ${i.due})`}${e.musts.has(i.code) ? ", must land" : ""}`),
     ...(landing.length ? [] : ["None."]), "",
