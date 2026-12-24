@@ -1,31 +1,91 @@
-# plant-fde-work-intake-board
+# Plant work intake board
 
-Site teams in a manufacturing company report problems in their own words. This board turns each report into a scored, staffed piece of digital work, then checks later whether the shipped fix delivered what was promised.
+[![Live demo](https://img.shields.io/badge/live-demo-2ea44f)](https://plant-fde-work-intake-board.demo.tanglement.ai)
+[![projects CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![License: Proprietary](https://img.shields.io/badge/license-proprietary-red.svg)](https://github.com/MarcBittner/ai-portfolio/blob/main/LICENSE)
+[![Python 3.11+](https://img.shields.io/badge/python-3.11%2B-blue)](https://www.python.org/)
+[![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
 
-**Live:** https://plant-fde-work-intake-board.demo.tanglement.ai (three invented plants, three invented engineers; no real data).
+Factory teams report more problems than a few engineers can fix. This app reads each report, scores
+the ones it can, suggests an engineer where one fits, and checks whether shipped fixes paid off.
 
-## Try this (about 3 minutes)
+**Live demo: [plant-fde-work-intake-board.demo.tanglement.ai](https://plant-fde-work-intake-board.demo.tanglement.ai)**
 
-1. Press **Triage 8 reports**. Each report is read into a loss type, hours lost per week and the systems involved, then ranked. Open "why this score" on any row to see the arithmetic and the checks that must pass before go-live.
-2. Look at who got what. An engineer embedded at the same site is preferred; when the skill sits at another plant the row says **travels**. One item is left **unstaffed** because no engineer has the skill and the free weeks.
-3. Look at the two rows below the ranking. A "replace the whole plant scheduling system" report is sent back to be split into one process per item. A cafeteria sign is routed away as not a digital problem.
-4. Write your own report in section 2 and press **Read it**. A model may read the fields; code accepts them only if they are valid, otherwise the rules answer and the page says so.
-5. Press **Check shipped solutions**. One fix delivered 94% of the predicted gain, one has only 3 weeks of data so it gets no verdict yet, and one delivered 30% and is flagged as missed.
-6. Press **Show evaluation**: 20 labelled reports scored per class, with a pass/fail gate.
+All plants, engineers, reports and results are invented.
 
-## Why it is built this way
+![Eight plant reports, most ranked with scores and engineers](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/plant-fde-work-intake-board/docs/main.webp)
 
-- Forward deployed engineers get more requests than they can serve. The useful decision is which request first, and that decision has to be explainable to the site that was not picked.
-- Priority is 50% impact (hours lost, capped at 15 a week), 30% feasibility (is the data already digital, how many systems are touched) and 20% fit with a fixed list of plant priorities. Every number is shown.
-- Scope and missing baselines are refused rather than guessed: whole-plant asks are split, and an item with no measured loss waits for one week of measurement.
-- Engineering standards are part of the output: each ranked item lists its go-live gates, and anything touching a plant system adds a change-control sign-off.
-- A promised gain is a claim. After four weeks the board compares the last three weeks to the baseline and says on track, partial or missed; before that it says too early.
-- Not knowing is an answer. The model never sets a score or an assignment.
+## Try it
+
+1. Press **Triage 8 reports**. Six are ranked, each with a priority, weeks of effort and an engineer or the mark "unstaffed". Two are listed below as not ranked.
+2. Open **why this score** on a ranked row. You see impact, feasibility, strategic fit and the checks listed before go-live.
+3. Read the engineer column. "travels" means the engineer is based at another plant. The two rows below say "split first" and "not digital".
+4. Press **Read it**. The box already holds a report. The page says whether a model or the rules read it, then scores it if it can.
+5. Press **Check shipped solutions**: one fix reads "on track", one "too early" and one "missed". **Show evaluation** scores the rule reader on 20 labelled reports.
+
+## What it does
+
+| Part | What it does |
+|---|---|
+| Intake queue | Reads the eight sample reports with rules, then ranks those it can score and suggests engineers |
+| Your own report | Reads a report of 10 to 400 characters, with a model or with rules |
+| Shipped fixes | Compares three shipped fixes with the gain that was predicted |
+| Evaluation | Runs the rule reader over labelled reports, with a pass or fail gate |
+
+## How the AI is kept honest
+
+- **The model reads fields and code does the scoring.** It proposes the loss type, hours per week, systems, whether the data is digital and the scope. Code computes priority and effort from them, then picks an engineer using the plant and free weeks. The digital-data field is converted loosely, so the text "false" counts as true.
+- **Some replies are thrown out whole.** An extra key, an unknown loss name, hours outside 0 to 200 or a system not on the list means the rules answer instead, and the page says so. A reply may leave fields out and gets unknowns or defaults for them. A reply in an unexpected shape can fail the request.
+- **Some reports are set aside, not ranked.** With the rule reader, a whole-plant phrase in a report of over three words means split it first. Otherwise no loss word means not a digital problem. These are fixed word lists, so other wording slips through.
+- **A shipped fix waits four weeks for a verdict.** Then the average of the last three weeks is graded by the share of the predicted gain that arrived: on track from about 80%, partial from half, otherwise missed. The results shown are typed into the sample data.
+
+![A new report read by a model, with its fields and score](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/plant-fde-work-intake-board/docs/after.webp)
+
+## Architecture
+
+```mermaid
+flowchart LR
+  B[Browser page] --> A[FastAPI]
+  A --> R[Rule reader]
+  A -. optional .-> M[Model server]
+  M --> V[Field check]
+  R --> S[Scorer and allocator]
+  V --> S
+  A --> D[Sample data in code]
+```
+
+## Stack
+
+| Layer | Choice |
+|---|---|
+| Server | Python 3.11, FastAPI, Pydantic, Uvicorn |
+| Page | One static HTML file |
+| Model | Optional server with a `/v1/chat/completions` route, set by `LLM_GATEWAY_URL` |
+| Data | Python lists in the code, no database |
+| Tests | pytest |
+
+## Run it
+
+Needs Python 3.11 or newer. It works without a model: the rules read the reports.
+
+```bash
+cd projects/plant-fde-work-intake-board
+python3 -m venv .venv
+.venv/bin/pip install -e ".[dev]"
+.venv/bin/pytest -q
+.venv/bin/uvicorn fdeboard.api:app --port 8000
+```
+
+To use a model, set `LLM_GATEWAY_URL` before starting. The request carries no key and no model name, so the server must accept that.
 
 ## Technical details
 
-- Python 3.11, FastAPI, one static page. `src/fdeboard/`: `extract.py` (rules and the validator for model output), `score.py`, `plan.py` (ranking, capacity-aware assignment, gates), `metrics.py`, `llm.py` (shared gateway client), `evaluate.py`.
-- The model fills five fields (loss, hours_per_week, systems, data_source_digital, scope). Unknown keys, an unknown loss type, hours outside 0 to 200 or a system not on the list reject the whole reply.
-- Allocation is greedy in priority order, filtered by skill and free weeks, preferring the engineer at the item's own site.
-- No database; state is built at start. `GET /health` returns 200.
-- Tests: `pytest -q` covers extraction, validation, scoring, capacity, travel, verdicts, model fallback and the API.
+- **Privacy:** the app does not store the reports you type. With a model set and its box ticked, the report text and the visitor's address (from `x-forwarded-for` or the connection) are sent to that server.
+- **Score:** 50% impact (hours a week, capped at 15), 30% feasibility and 20% fit.
+- **Effort:** one week, plus one and a half if the data is not digital, plus half a week per system listed, from a fixed set of names.
+- **Allocation:** highest priority first. An engineer needs the skill and enough free weeks, and one at the same plant is preferred.
+- **Go-live checks:** they are listed, not enforced. A change-control sign-off is added for MES, ERP, PLC, SCADA and CMMS, not for CNC or other controllers.
+- **Scrap reports:** "scrap about 40 brackets a month" is turned into hours at a quarter hour per part, an assumption. The pattern needs plain digits and one word before "a month".
+- **Model flag:** "agrees with rules" compares the loss type only.
+- **Your own report** is staffed as if all engineers were free; it ignores the eight sample reports.
+- **Limits:** the evaluation cases were written for the same rules, and the app has no login or rate limit.
