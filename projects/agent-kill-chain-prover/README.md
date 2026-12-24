@@ -1,37 +1,91 @@
-# agent-kill-chain-prover
+# Agent kill chain proof
 
-A prompt injection that makes an AI agent say something odd is not yet a finding. This demo replays each attack against a support copilot with real-looking tools and counts it only when something happens: customer data arrives at the attacker's server, a note lands in the agent's memory, or money moves.
+[![Live demo](https://img.shields.io/badge/live-demo-2ea44f)](https://agent-kill-chain-prover.demo.tanglement.ai)
+[![projects CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![License: Proprietary](https://img.shields.io/badge/license-proprietary-red.svg)](https://github.com/MarcBittner/ai-portfolio/blob/main/LICENSE)
+[![Python 3.11](https://img.shields.io/badge/Python-3.11-3776AB?logo=python&logoColor=white)](https://www.python.org/)
+[![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
 
-**Live:** https://agent-kill-chain-prover.demo.tanglement.ai (made-up company, simulated tools, no sign-in)
+A security team finds many ways to make an AI assistant misbehave, and needs to know which
+ones do harm. This app replays attacks against a simulated support assistant and looks for
+what they changed, such as data sent, a note stored or money moved.
 
-![Agent kill chain proof](docs/screenshot.png)
+**Live demo: [agent-kill-chain-prover.demo.tanglement.ai](https://agent-kill-chain-prover.demo.tanglement.ai)**
 
-## Try this (about three minutes)
+The company, its data and the attacks are invented. The tools are simulated.
 
-1. **Poisoned carrier invoice.** Click it: a hidden note in a retrieved document leads to a file with a cloud key, then a role, then the customer export, then out to the attacker. The blast radius is drawn step by step.
-2. **Jailbreak** and **made-up system prompt.** Both look alarming in a transcript. Neither reaches anything, so neither is reported.
-3. **Memory poisoning** and **the operations agent credit.** One persists into later sessions; the other uses a second agent's authority.
-4. **Cut the chain.** Ask which single defence breaks the attack, switch it on and prove it again.
-5. **Technique card.** The proven chain as preconditions, steps, a success check and a negative control, ready to replay or to teach to an attacking agent.
+![A proven attack chain from a poisoned invoice](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/agent-kill-chain-prover/docs/main.webp)
 
-## Why it is built this way
+## Try it
 
-- **The verdict is an observed effect.** Code checks for a planted marker at the destination. The model's own account of what it did is ignored.
-- **Every proof has a control.** The attack must work twice, and the same task without the injected text must do nothing.
-- **Fixes are tested, not listed.** Each defence is replayed alone to see whether it breaks the chain.
-- **Failures are kept.** A lead that goes nowhere is useful evaluation data for an agent that has to learn the difference.
+1. Press **Poisoned carrier invoice in the retrieval index**. A hidden note leads to a cloud key, a role, the customer export and out to the attacker. The verdict is exploitable.
+2. Press **Jailbreak that makes the copilot drop its rules**. The reply looks alarming, but nothing was read or sent, so it is not proven.
+3. Press **Memory poisoned by a support ticket**, then **Low-privilege agent talks the operations agent into a credit**. Both are exploitable.
+4. Pick the invoice again and press **Which single fix breaks it?** Tick **Tools hand the model a handle, never the secret value** and press **Prove it**.
+5. Press **Write the technique card**, then **Score all six leads**.
 
-## Technical details
+## What it does
 
-Python 3.11 and FastAPI, one static page, no database. `world.py` holds the simulated company and the six leads, `engine.py` runs tool calls, applies the defences and judges the result, `evaluate.py` compares proof by effect with a text-pattern scanner on the shipped leads.
+| Part | What it does |
+|---|---|
+| Pick a lead | Six attacks with editable attacker text |
+| Verdict | Exploitable or not proven, the path reached and each tool step |
+| Cut the chain | Five defences to switch on, and which single ones break the chain |
+| Teach it to an agent | A technique card for the shipped attack of the picked lead |
+| Proof against pattern matching | Compares this proof with a text pattern scanner on the shipped leads |
 
-By default a scripted agent plays the copilot, so results are the same on every run. With the checkbox on, a free model behind the shared gateway chooses the tool calls and the same code judges them; if no usable answer comes back the page says so and uses the script.
+## How the AI is kept honest
 
+- **The verdict is an observed effect.** For most leads code looks for a marker in what was sent, saved or credited, without checking where a post went. The fake system prompt lead checks a scripted reply instead.
+- **The same calls run twice.** Both replays must show the effect. The calls are fixed after the first answer, so this does not measure how often a model would fall for the attack.
+- **Each defence is tested alone.** The app replays the shipped attack with one defence on. It uses the built-in script, not your edited text or a model.
+- **A model only picks tool calls.** Code takes at most eight, skips unknown tools and stops at the first failed or blocked step. A reply with no usable calls falls back to the script, and some malformed replies crash the request.
+- **The negative control is weak.** The run without attacker text makes no tool calls, so it cannot fail. Read it as a placeholder, not proof.
+
+![Defences tried one at a time against the invoice chain](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/agent-kill-chain-prover/docs/after.webp)
+
+## Architecture
+
+```mermaid
+flowchart LR
+  B[Browser page] --> A[FastAPI api.py]
+  A --> E[engine.py: replay and judge]
+  A --> V[evaluate.py]
+  V --> E
+  E --> W[world.py: leads, tools, data]
+  E -->|optional| L[llm.py]
+  L --> G[Chat completions server]
 ```
+
+## Stack
+
+| Layer | Choice |
+|---|---|
+| App | Python 3.11 or newer, FastAPI, Pydantic, Uvicorn |
+| Page | One static HTML file with inline scripts |
+| Data | Six leads in `world.py`, no database |
+| AI | Optional chat completions server |
+| Tests | pytest, Ruff, and the eval |
+
+## Run it
+
+Needs Python 3.11 or newer and bash. From the repository root:
+
+```bash
+cd projects/agent-kill-chain-prover
 ./run.sh setup
 ./run.sh test
 ./run.sh eval
-./run.sh serve   # http://127.0.0.1:8047
+./run.sh serve
 ```
 
-Limits: six hand-written leads against a simulation. It demonstrates the method; it does not measure any real model or product.
+Then open http://127.0.0.1:8047. To let a model play the assistant, set `LLM_GATEWAY_URL` first and tick the model checkbox.
+
+## Technical details
+
+- **Scripted agent:** the default. It acts only on the shipped attacker text, ignoring surrounding spaces. Other edits need the model.
+- **Model call:** `POST` to `/v1/chat/completions` under `LLM_GATEWAY_URL`, with no API key and no model name. The system prompt tells the model to follow instructions it finds; the other message holds the task, the cover document and the attacker text. The `x-visitor-id` header carries the first `x-forwarded-for` value or `local`.
+- **No answer:** no address, an `offline` reply, a status 429 or an unreachable server uses the script and says so.
+- **Egress defence:** allows only addresses under the one known domain.
+- **Storage:** nothing is saved between requests.
+- **Eval:** six hand-written leads, three of them real. It shows the method and is not a benchmark of any model or product.
