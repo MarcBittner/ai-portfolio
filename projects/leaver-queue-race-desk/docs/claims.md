@@ -1,0 +1,23 @@
+# Where each claim is checked
+
+- "One tenant asked for 1,200,000 accounts to be read again, and 36 of 44 leavers kept access past the target." | engine/engine_test.go:196 | go test ./engine -run TestTheSampleMorning; the 1,200,000 is line 11 of web/sample.csv. By hand: 1,200,000 / 500 = 2,400 pages, on 24 workers 100 rounds of 90 s = 2 h 30 min, as the page shows
+- "36 of 44 leavers kept access past the target while one tenant filled the queue" | engine/engine_test.go:196 | go test ./engine -run TestTheSampleMorning
+- "No leaver is late now." | engine/engine_test.go:196 | go test ./engine -run TestTheSampleMorning
+- "But 26 changes did not last, 10 more than today." | engine/engine_test.go:196 | go test ./engine -run TestTheSampleMorning: 26 with leavers first, 16 today
+- "Pages with older data were written after them, so the platform's record shows 18 leavers as active again." | engine/engine_test.go:196 | go test ./engine -run TestTheSampleMorning. By hand: account 74,770 is on page 150, the 7th round of 24 workers, written at 09:00:00 + 7 x 90 s = 09:10:30, after the change at 09:01:34
+- "The guard refuses the 26 old values, and the table shows 0 changes written over." | main_test.go:32 | go test . -run TestTheGuidedPath, and the guided path in Chromium
+- "Shipping the queue change first stops at its second stage." | engine/engine_test.go:234 | go test ./engine -run TestRolloutOrder
+- "Shipping the guard first gets through." | engine/engine_test.go:234 | go test ./engine -run TestRolloutOrder
+- "It replays 96 combinations of settings." | engine/engine_test.go:196 | go test ./engine -run TestTheSampleMorning; 2 x 2 x 2 switches x 3 limits x 4 reserves = 96
+- "It also says how many workers the old queue would need before no leaver is late: 224 in place of 24, tried in steps of 8." | engine/engine_test.go:196 | go test ./engine -run TestTheSampleMorning; 216 workers still leave a leaver late
+- "Every request, from asked to done" | web/app.js:168 | the sample in Chromium: 60 leavers and joiners and 11 aggregations in the log, the same number drawn
+- "An aggregation reads its accounts when it is asked for and writes them page by page." | engine/engine.go:173 | go test ./engine -run TestLeaversFirstOpensTheRace
+- "A page may not overwrite an account that changed after the page's data was read." | engine/engine_test.go:122 | go test ./engine -run TestAnyLogFinishesAndTheGuardHolds: 400 random logs, no overwritten change; with the guard on part of the workers it does happen, TestGuardOnHalfTheWorkersIsNotEnough
+- "It does not make anything faster." | engine/engine.go:373 | the guard is read only when a page is written; replay with and without it gives the same times in the table
+- "The first stage goes to the quietest tenant, where no change races older data." | engine/engine_test.go:234 | go test ./engine -run TestRolloutOrder: the verdict of that stage is no evidence on the sample
+- "Its stop rule looks at late leavers and overwritten changes, not at aggregation time." | engine/judge.go:228 | read the rule; go test ./engine -run TestRolloutOrder
+- "Ask for one minute and it adds reserved workers, because a running page takes 90 seconds and is not interrupted." | engine/engine_test.go:216 | go test ./engine -run TestAdviceChangesWithTheTargets
+- "It tries a fixed set of limits, not every number." | engine/judge.go:93 | read the lists: a quarter and half of the workers, 1, 2 or 4 reserved
+- "A restart of the server loses nothing." | web/app.js:80 | stopped and started the container with a page open, then pressed the next button and got the answer; a reload keeps log and settings; in a private window the log lasts until reload
+- "a search or rollout plan is stopped after 20 seconds with a message." | main.go:49 | go test . -run TestALongSearchStops; 1,000 aggregations and 1,000 leavers on half a processor stopped after 20.2 s
+- "small logs worked out by hand, and 400 random logs that check order, completion and the guard." | engine/engine_test.go:124 | go test ./engine
