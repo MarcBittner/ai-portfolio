@@ -67,7 +67,7 @@ export function say(e: Event): string {
     case "cancel": return `Asks to cancel${m}`;
     case "cancel answer": return e.state === "cancelled" ? `Cancelled${m}` : `Too late to cancel:${m} is ${e.state}`;
     case "no fallback": return "Sends no SMS: the provider says it was delivered";
-    case "arrived": return `Shows the ${e.channel === "rich" ? "rich message" : "SMS"}${m}`;
+    case "arrived": return `Shows the ${e.channel === "rich" ? "rich message" : "SMS"}${m}${e.held ? `. Until now it ${e.held === "off" ? "was off" : "had no data"}` : ""}`;
     default: return e.what;
   }
 }
@@ -76,13 +76,14 @@ export function say(e: Event): string {
 export function handoff(r: Rehearsal): string {
   const on = SAFEGUARDS.filter((s) => r.options[s.id]), off = SAFEGUARDS.filter((s) => !r.options[s.id]);
   const label = { twice: "Got it twice", nothing: "Got nothing, but could have", late: `Got it after more than ${r.deadline} s` };
+  const lost = r.causes.filter((c) => c.outcome === "unreachable").flatMap((c) => c.refs);
   const usual = (r.fallbacks * 100) / r.orders;
   return [
     r.go ? "SIGNED OFF IN REHEARSAL" : "NOT READY TO GO LIVE",
     "",
-    `Rehearsed with ${r.orders} customers.`,
+    `Rehearsed with ${r.orders} invented customers and simulated faults. Other customers would give somewhat other counts.`,
     ...r.checks.map((c) => `${c.ok ? "PASS" : "FAIL"}  ${label[c.id]}: ${c.count} (${c.share}%), limit ${c.limit}%`),
-    `      Cannot be reached on either channel: ${r.count.unreachable}. Send this list to the shop.`,
+    `      Cannot be reached on either channel: ${r.count.unreachable}${lost.length ? `. Ask the shop to check ${lost.join(", ")}` : ""}.`,
     "",
     "SETTINGS",
     `Fallback to SMS after ${r.options.fallback_after} s without a delivery receipt`,
@@ -90,7 +91,7 @@ export function handoff(r: Rehearsal): string {
     ...off.map((s) => `OFF   ${s.name}`),
     "",
     "WHAT TO WATCH AFTER GO-LIVE",
-    `Share of customers who get the SMS: ${usual.toFixed(1)}% in this rehearsal. Ask why when it doubles.`,
+    `Share of customers who get the SMS: ${usual.toFixed(1)}% in this rehearsal. Measure it live in the first days, and look into a sudden rise.`,
     "Orders with two message ids that were both delivered. Each one is a customer who got it twice.",
     "Callbacks answered 401 or 404. A few 404 are normal after timeouts. A 401 is a wrong secret or a stranger.",
     ...(r.causes.length ? ["", "WHAT IS LEFT", ...r.causes.map((c) => `${c.refs.length} ${OUTCOME[c.outcome]}: ${c.text} Example: ${c.refs[0]}`)] : []),

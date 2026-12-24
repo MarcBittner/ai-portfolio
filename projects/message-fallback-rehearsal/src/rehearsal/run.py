@@ -13,22 +13,23 @@ TARGETS = {"twice": 1.5, "nothing": 0.0, "late": 1.5}  # the most that sign-off 
 
 CAUSES = {
     "retry": ("The request timed out, but the provider had taken it. The retry made a second message.", "same_key"),
-    "repeat": ("The same \"failed\" callback came twice, and each one sent an SMS.", "once_forward"),
+    "repeat": ("A \"failed\" callback came again, or came after the SMS had gone out. It sent a second SMS.", "once_forward"),
     "backwards": ("An old \"sent\" callback overwrote \"delivered\", so the SMS went out as well.", "once_forward"),
     "receipt": ("The message had arrived, but its receipt was late or lost, so the SMS went out as well.", "cancel_first"),
-    "crossed": ("The rich message was still waiting for the phone. It arrived besides the SMS.", "cancel_first"),
+    "crossed": ("The rich message was only slow. It arrived as well as the SMS.", "cancel_first"),
+    "last try": ("The last try timed out, but the provider had taken it. The app sent an SMS as well.", "honour_wait"),
     "cancel failed": ("The message was cancelled and arrived all the same. Some do.", "fallback_after"),
     "gave up": ("The provider said \"too many requests\", and the app gave up after four quick tries.", "honour_wait"),
     "forged": ("A forged callback said \"delivered\", so no SMS was sent.", "signed_only"),
     "unreachable": ("The number takes neither message. The provider said so.", None),
     "phone off": ("The phone was switched off. Nothing gets there sooner.", None),
-    "waited": ("The SMS went out only after the fallback wait.", "fallback_after"),
+    "waited": ("The app waited so long before the SMS that nothing came in the first two minutes.", "fallback_after"),
     "queue": ("The provider was busy, and the notice waited its turn.", None),
     "other": ("No single event explains this one. Read the trace.", None),
 }
 
 
-def simulate(options: Options, faults: Faults, orders: int = ORDERS) -> dict[str, list[dict]]:
+def simulate(options: Options, faults: Faults, orders: int = ORDERS, first: int = 1000) -> dict[str, list[dict]]:
     loop, log = Loop(), defaultdict(list)
 
     def write(ref: str, who: str, what: str, **more) -> None:
@@ -37,7 +38,7 @@ def simulate(options: Options, faults: Faults, orders: int = ORDERS) -> dict[str
     provider = Provider(faults, loop, write, SECRET)
     relay = Relay(options, loop, provider, write, SECRET)
     provider.webhook = relay.callback
-    refs = [f"D-{1000 + i}" for i in range(orders)]
+    refs = [f"D-{first + i}" for i in range(orders)]
     for i, ref in enumerate(refs):
         loop.after(i / BURST, lambda r=ref: relay.submit(r))
     targets = [r for r in refs if provider.phone(r)["kind"] == "no rich"][:FORGED]
@@ -64,10 +65,12 @@ def judge(events: list[dict]) -> dict:
         rich = next((e for e in arrived if e["channel"] == "rich"), None)
         if len(set(channels)) < len(channels):
             cause = "repeat" if sum(e["what"] == "fallback" for e in events) > 1 else "retry"
-        elif any(e["what"] == "status" and e["status"] in ("delivered", "read") and e["at"] <= fallback["at"] for e in events):
+        elif any(e["what"] == "status" and e["status"] in ("delivered", "read") for e in events[:events.index(fallback)]):
             cause = "backwards"
         elif any(e["what"] == "cancel answer" and e["state"] == "cancelled" for e in events):
             cause = "cancel failed"
+        elif fallback["why"] == "every try failed":
+            cause = "last try"
         else:
             cause = "receipt" if rich["at"] <= fallback["at"] else "crossed"
         return {"outcome": "twice", "cause": cause, "after": round(arrived[0]["at"] - start, 1), "copies": len(arrived)}
@@ -83,9 +86,14 @@ def judge(events: list[dict]) -> dict:
     after = round(arrived[0]["at"] - start, 1)
     if after <= DEADLINE:
         return {"outcome": "ok", "cause": None, "after": after, "copies": 1}
+    first = next(e for e in events if e["what"] == "accepted")
     accepted = next(e for e in events if e["what"] == "accepted" and e["message"] == arrived[0]["message"])
-    travel = arrived[0]["at"] - accepted["at"]
-    cause = "phone off" if travel > 60 else "waited" if fallback and fallback["why"] == "no delivery receipt" else "queue"
+    if arrived[0].get("held") == "off":
+        cause = "phone off"
+    elif arrived[0].get("held") or accepted["at"] - first["at"] > first["at"] - start:
+        cause = "waited"  # more time went by after the provider took the first message than before
+    else:
+        cause = "queue"
     return {"outcome": "late", "cause": cause, "after": after, "copies": 1}
 
 

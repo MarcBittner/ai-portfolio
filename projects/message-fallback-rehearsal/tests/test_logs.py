@@ -34,9 +34,22 @@ def test_the_hand_worked_log():
     assert [(w["wait"], w["after"]) for w in r["waits"]] == [(30, 2), (60, 1), (300, 0)]
 
 
+def test_a_log_with_the_newest_line_first_gives_the_same_report():
+    head, *lines = HAND.strip().split("\n")
+    lines.sort(key=lambda x: x.split(",")[0])
+    reports = []
+    for order in (lines, lines[::-1]):
+        data = logs.rows("\n".join([head, *order]))
+        reports.append(logs.audit(data, logs.guess(data), 120, (30, 60, 300)))
+    for r in reports:
+        r.pop("cases")
+    assert reports[0] == reports[1] and reports[0]["backwards"] == 1
+
+
 @pytest.mark.parametrize("text, words", [
     ("", "empty"), ("just words", "name the columns"), ("a,b,c\n1,2\n", "Line 2 has 2 values"), ('{"a":1}\n{"a":', "Line 2 is not valid JSON"),
     ("[1,2]", "Entry 1 is not an object"), ("a,b,c\n1,2,3", "two entries"), ("x" * 3_000_001, "3,000,000"), ("[" * 100_000, "not valid JSON"),
+    (",,,\n,,", "name the columns"), ('[{"a":' + "9" * 5000 + '},{"a":1}]', "not valid JSON"),
     ("a,a,b\n1,2,3\n1,2,3", "each once"),
 ])
 def test_a_bad_log_is_refused_in_plain_words(text, words):

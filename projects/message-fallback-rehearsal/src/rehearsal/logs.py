@@ -51,13 +51,13 @@ def rows(text: str) -> list[dict[str, str]]:
         try:
             whole = json.loads(text)
             items = whole if isinstance(whole, list) else [whole]
-        except (json.JSONDecodeError, RecursionError):
+        except (ValueError, RecursionError):
             items = []
             for n, line in enumerate(text.splitlines(), 1):
                 if line.strip():
                     try:
                         items.append(json.loads(line))
-                    except (json.JSONDecodeError, RecursionError):
+                    except (ValueError, RecursionError):
                         raise LogError(f"Line {n} is not valid JSON.") from None
         for n, item in enumerate(items, 1):
             if not isinstance(item, dict):
@@ -72,7 +72,7 @@ def rows(text: str) -> list[dict[str, str]]:
             table = [r for r in reader if any(c.strip() for c in r)]
         except csv.Error as e:
             raise LogError(f"Line {reader.line_num}: {e}.") from None
-        head = [h.strip() for h in table[0]]
+        head = [h.strip() for h in table[0]] if table else []
         if len(head) < 3 or len(set(head)) < len(head) or "" in head:
             raise LogError("The first line must name the columns, each once, separated by commas.")
         for n, r in enumerate(table[1:], 2):
@@ -179,6 +179,8 @@ def problems(data: list[dict[str, str]], m: dict) -> list[str]:
 
 def audit(data: list[dict[str, str]], m: dict, deadline: int, waits: tuple[int, ...]) -> dict:
     """Who got two messages, none, or a late one, as far as the receipts in the log show it."""
+    if when(data[0][m["time"]]) > when(data[-1][m["time"]]):
+        data = data[::-1]  # an export with the newest line first
     orders = defaultdict(list)
     for n, r in enumerate(data):
         status = m["statuses"][r[m["status"]]]

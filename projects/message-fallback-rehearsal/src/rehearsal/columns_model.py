@@ -1,4 +1,4 @@
-"""Asks a language model which column is what. It sees names, shapes and status words, never the values."""
+"""Asks a language model which column is what. It sees names, shapes and short repeated words, not the rows."""
 import json
 import os
 import re
@@ -20,7 +20,7 @@ _calls: list[float] = []
 
 
 def shape(value: str) -> str:
-    return re.sub(r"[a-z]", "a", re.sub(r"[A-Z]", "A", re.sub(r"\d", "9", value[:40])))
+    return "".join("9" if c.isnumeric() else "A" if c.isupper() else "a" if c.isalpha() else c for c in value[:40])
 
 
 def describe(data: list[dict[str, str]]) -> list[dict]:

@@ -33,7 +33,10 @@ def phone(at, message):
     ([RICH[0], ev(4, "you", "gave up", code=429)], "nothing", "gave up"),
     ([*RICH, ev(5, "stranger", "forged callback", status="delivered")], "nothing", "forged"),
     ([*RICH, ev(5, "provider", "callback", status="failed", message="R-1"), *SMS, ev(40, "provider", "callback", status="failed", message="S-2")], "unreachable", "unreachable"),
-    ([*RICH, *SMS, phone(121, "S-2")], "late", "phone off"),
+    ([*RICH, *SMS, {**phone(121, "S-2"), "held": "off"}], "late", "phone off"),
+    ([*RICH, {**phone(130, "R-1"), "held": "no data"}], "late", "waited"),
+    ([RICH[0], {**RICH[1], "at": 121}, phone(125, "R-1")], "late", "queue"),
+    ([*RICH, {**SMS[0], "why": "every try failed"}, SMS[1], phone(35, "S-2"), phone(80, "R-1")], "twice", "last try"),
     ([*RICH, {**SMS[0], "at": 118}, {**SMS[1], "at": 118}, phone(123, "S-2")], "late", "waited"),
     ([*RICH, phone(120, "R-1")], "ok", None),
 ])
@@ -81,9 +84,35 @@ def test_every_customer_is_in_exactly_one_group_and_no_case_is_unexplained():
             assert "other" not in {c["cause"] for c in run.rehearse(options, f)["causes"]}
 
 
+@pytest.mark.parametrize("wait", [5, 30, 180])
+@pytest.mark.parametrize("faults", [Faults(), Faults(20, 40, 40, 30, 40, 20)])
+def test_no_cause_contradicts_the_phone_or_blames_a_fix_that_is_on(wait, faults):
+    for n in range(32):
+        on = [bool(n >> i & 1) for i in range(5)]
+        r = run.rehearse(Options(*on, wait), faults)
+        kind = {ref: run.Provider(faults, None, None, "").phone(ref)["kind"] for ref in r["cases"]}
+        for c in r["causes"]:
+            assert c["cause"] != "other"
+            if c["cause"] == "phone off":
+                assert {kind[ref] for ref in c["refs"]} == {"off"}
+            if c["fix"] in ("same_key", "once_forward", "cancel_first", "signed_only"):
+                assert not r["options"][c["fix"]], (c["cause"], c["refs"][0])
+
+
 def test_the_limits_decide():
     strict = run.rehearse(replace(ALL, fallback_after=90), Faults(), {"twice": 0, "nothing": 0, "late": 1.5})
     assert not strict["go"] and [c["id"] for c in strict["checks"] if not c["ok"]] == ["twice"]
+
+
+def test_seven_other_sets_of_customers_with_every_fix_and_90_s():
+    late = []
+    for first in range(2000, 9000, 1000):
+        logs = run.simulate(replace(ALL, fallback_after=90), Faults(), first=first)
+        s = run.score({ref: run.judge(e) for ref, e in logs.items()}, run.TARGETS)
+        assert s["count"]["twice"] <= 6 and s["count"]["nothing"] == 0
+        late.append(s["count"]["late"])
+        assert s["go"] == (late[-1] <= 6)
+    assert sorted(late) == [5, 5, 5, 6, 6, 6, 7]
 
 
 def test_the_guided_path():

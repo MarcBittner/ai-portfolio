@@ -1,3 +1,4 @@
+import asyncio
 import json
 import os
 from dataclasses import replace
@@ -19,6 +20,9 @@ from .relay import Options
 
 app = FastAPI(title="Message fallback rehearsal", docs_url=None, redoc_url=None)
 app.add_middleware(GZipMiddleware, minimum_size=2000)
+MAX_BYTES = 7_000_000  # a log of 3,000,000 characters fits, and the server's memory holds it
+LARGE = 300_000  # logs above this many bytes are read one at a time, for the same reason
+one_large = asyncio.Semaphore(1)
 WEB = Path(os.environ.get("WEB_DIST", Path(__file__).parents[2] / "web" / "dist"))
 Percent = Annotated[float, Field(ge=0, le=60)]
 
@@ -57,6 +61,26 @@ class LogIn(BaseModel):
     text: str
     columns: dict | None = None
     deadline: int = Field(default=run.DEADLINE, ge=5, le=86_400)
+
+
+@app.middleware("http")
+async def small_enough(request: Request, go_on):
+    if request.method == "POST":
+        size = request.headers.get("content-length", "")
+        if not size.isdigit():
+            return JSONResponse({"detail": "The request does not say how long it is."}, status_code=411)
+        if int(size) > MAX_BYTES:
+            return JSONResponse({"detail": "The log is too large. Paste one hour or one day of it."}, status_code=413)
+        if int(size) > LARGE:
+            try:
+                await asyncio.wait_for(one_large.acquire(), 45)
+            except TimeoutError:
+                return JSONResponse({"detail": "Other large logs are being read. Try again in a minute."}, status_code=503)
+            try:
+                return await go_on(request)
+            finally:
+                one_large.release()
+    return await go_on(request)
 
 
 @app.exception_handler(RequestValidationError)

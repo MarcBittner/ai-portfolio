@@ -61,6 +61,14 @@ def test_a_repeated_failed_callback_sends_one_sms_or_two(once, count):
     assert len(sms(p)) == count
 
 
+@pytest.mark.parametrize("once, count", [(False, 2), (True, 1)])
+def test_a_failed_callback_after_the_sms_went_out_sends_a_second_one_or_not(once, count):
+    loop, p, relay = start(Options(once_forward=once, fallback_after=5), R1, S1, S2)
+    loop.after(8, lambda: tell(relay, "failed"))
+    loop.run()
+    assert len(sms(p)) == count
+
+
 @pytest.mark.parametrize("forward, count", [(False, 1), (True, 0)])
 def test_an_old_sent_after_delivered(forward, count):
     loop, p, relay = start(Options(once_forward=forward), R1, S1)
@@ -86,6 +94,9 @@ def test_cancel_first_sends_no_sms_when_the_provider_already_delivered():
     loop, p, _ = start(Options(cancel_first=True), R1, S1, cancel="cancelled")
     loop.run()
     assert (p.cancelled, len(sms(p))) == (["R1"], 1)
+    loop, p, _ = start(Options(cancel_first=False), R1, S1, cancel="delivered")
+    loop.run()
+    assert (p.cancelled, len(sms(p))) == ([], 1)
 
 
 def test_busy_provider_quick_tries_give_up_and_waiting_gets_through():
@@ -96,6 +107,17 @@ def test_busy_provider_quick_tries_give_up_and_waiting_gets_through():
     loop, p, _ = start(Options(honour_wait=True, fallback_after=600), *[busy] * 5, R1, S1)
     loop.run()
     assert [s[0] for s in p.sent][:6] == [0, 7, 14, 21, 28, 35]
+
+
+def test_the_first_sent_of_the_sms_is_news_although_the_rich_message_was_sent_too():
+    lines = []
+    loop = Loop()
+    relay = Relay(Options(once_forward=True, fallback_after=5), loop, Script(loop, [R1, S1]), lambda ref, who, what, **k: lines.append((what, k.get("message"), k.get("was"))), "s")
+    relay.submit("D-1")
+    for at, status, message in ((1, "sent", "R1"), (8, "sent", "S1"), (9, "delivered", "S1"), (10, "delivered", "R1")):
+        loop.after(at, lambda s=status, m=message: tell(relay, s, m))
+    loop.run()
+    assert [x for x in lines if x[1]] == [("status", "R1", "new"), ("status", "S1", "new"), ("status", "S1", "sent"), ("status", "R1", "sent")]
 
 
 def test_a_receipt_for_a_message_not_known_yet_is_answered_404_so_that_it_is_sent_again():

@@ -29,6 +29,7 @@ class Order:
     status: str = "new"
     message: str = ""
     seen: set = field(default_factory=set)
+    states: dict = field(default_factory=dict)  # the last status of each message
 
 
 def sign(secret: str, body: str) -> str:
@@ -74,13 +75,14 @@ class Relay:
         if self.o.signed_only and not hmac.compare_digest(signature, sign(self.secret, event["id"] + event["message"] + event["status"])):
             self.log(order.ref, "you", "refused callback", status=event["status"], message=event["message"])
             return 401
-        current = event["message"] == order.message
-        if self.o.once_forward and (event["id"] in order.seen or (current and RANK[event["status"]] <= RANK.get(order.status, -1))):
+        was = order.states.get(event["message"], "new")
+        too_late = event["status"] == "failed" and order.channel == "sms" and self.provider.channel_of(event["message"]) == "rich"
+        if self.o.once_forward and (event["id"] in order.seen or too_late or RANK[event["status"]] <= RANK.get(was, -1)):
             self.log(order.ref, "you", "ignored callback", status=event["status"], message=event["message"])
             return 200
         order.seen.add(event["id"])
-        self.log(order.ref, "you", "status", status=event["status"], message=event["message"], was=order.status)
-        order.status = event["status"]
+        self.log(order.ref, "you", "status", status=event["status"], message=event["message"], was=was)
+        order.status = order.states[event["message"]] = event["status"]
         if event["status"] == "failed" and self.provider.channel_of(event["message"]) == "rich":
             self._fall_back(order, "failed callback")
         return 200

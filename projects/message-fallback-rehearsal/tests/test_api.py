@@ -1,5 +1,6 @@
 import json
 import threading
+import time
 from concurrent.futures import ThreadPoolExecutor
 from http.server import BaseHTTPRequestHandler, HTTPServer
 
@@ -90,6 +91,46 @@ def test_a_wrong_or_broken_model_answer_is_replaced_by_the_rules(model, reply, s
     model.update(reply=reply, status=status)
     r = client.post("/api/read-log", json={"text": sample()}).json()
     assert (r["by"], r["columns"]) == ("rules", RIGHT) and reason in r["reason"]
+
+
+def test_names_in_any_alphabet_are_masked_before_the_model_sees_them(model):
+    model["reply"] = json.dumps(RIGHT)
+    lines = [json.loads(x) for x in sample().splitlines()]
+    for i, x in enumerate(lines):
+        x["shop"]["name"] = f"Zoë Иванова {i}"
+    client.post("/api/read-log", json={"text": "\n".join(map(json.dumps, lines))})
+    seen = json.loads(json.loads(model["sent"])["messages"][1]["content"])
+    assert next(c for c in seen if c["name"] == "shop.name")["shapes"][0] == "Aaa Aaaaaaa 9"
+
+
+def test_a_request_that_is_far_too_large_is_refused_before_it_is_read():
+    r = client.post("/api/read-log", content=b"x" * 7_000_001, headers={"content-type": "application/json"})
+    assert r.status_code == 413 and "too large" in r.json()["detail"]
+    r = client.post("/api/read-log", content=iter([b"x"]), headers={"content-type": "application/json"})
+    assert r.status_code == 411
+
+
+def test_large_logs_are_read_one_at_a_time(monkeypatch):
+    monkeypatch.setattr(main, "LARGE", 10)
+    now, most = [], []
+
+    def slow(text):
+        now.append(1)
+        most.append(len(now))
+        time.sleep(0.1)
+        now.pop()
+        raise main.logs.LogError("done")
+    monkeypatch.setattr(main.logs, "rows", slow)
+    with TestClient(main.app) as one_loop, ThreadPoolExecutor(4) as pool:
+        codes = list(pool.map(lambda _: one_loop.post("/api/read-log", json={"text": "x" * 20}).status_code, range(4)))
+    assert codes == [422] * 4 and max(most) == 1
+
+
+def test_the_hourly_limit_for_model_calls(model, monkeypatch):
+    monkeypatch.setattr(columns_model, "HOURLY_CALLS", 1)
+    model["reply"] = json.dumps(RIGHT)
+    text = sample()
+    assert [client.post("/api/read-log", json={"text": text}).json()["by"] for _ in range(3)] == ["model", "rules", "rules"] and model["calls"] == 1
 
 
 def test_a_dead_model_address(monkeypatch):

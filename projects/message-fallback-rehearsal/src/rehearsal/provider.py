@@ -87,7 +87,7 @@ class Provider:
             return
         message = f"{'R' if channel == 'rich' else 'S'}-{len(self.messages) + 1:04d}"
         self.keys[key] = message
-        self.messages[message] = {"ref": ref, "channel": channel, "state": "accepted", "cancelled": False}
+        self.messages[message] = {"ref": ref, "channel": channel, "state": "accepted", "cancelled": False, "held": ""}
         self.taken_from[(ref, channel)] = nth = self.taken_from.get((ref, channel), 0) + 1
         d = self._dice(ref, channel, "taken", nth)
         slow = self._dice(ref, channel, "timeout", nth).random() * 100 < self.f.timeouts
@@ -111,8 +111,9 @@ class Provider:
             self._call(message, "sent", 1, fate)
             self.loop.after(4 + travel, lambda: self._fail(message, fate))
             return
-        if phone["kind"] == "off" or (rich and phone["kind"] == "no data"):
-            travel += max(0, phone["until"] - self.loop.now)
+        if (phone["kind"] == "off" or (rich and phone["kind"] == "no data")) and phone["until"] > self.loop.now:
+            travel += phone["until"] - self.loop.now
+            m["held"] = phone["kind"]
         self._call(message, "sent", travel + 3 + fate.random() * 4 if late else min(1, travel / 2), fate)
         self.loop.after(travel, lambda: self._arrive(message, fate))
 
@@ -121,7 +122,7 @@ class Provider:
         if m["cancelled"] and fate.random() >= CANCEL_FAILS:
             return
         m["state"] = "delivered"
-        self.log(m["ref"], "phone", "arrived", message=message, channel=m["channel"])
+        self.log(m["ref"], "phone", "arrived", message=message, channel=m["channel"], held=m["held"])
         if fate.random() * 100 >= self.f.lost:
             self._call(message, "delivered", 0.5 + fate.expovariate(0.4), fate)
 

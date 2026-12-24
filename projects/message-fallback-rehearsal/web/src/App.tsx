@@ -4,6 +4,7 @@ import { FAULTS, OUTCOME, post, SAFEGUARDS, say, START, handoff, type Case, type
 
 type Tab = "rehearsal" | "log" | "handoff";
 const TABS: { id: Tab; label: string }[] = [{ id: "rehearsal", label: "Rehearsal" }, { id: "log", label: "Your own log" }, { id: "handoff", label: "Handoff sheet" }];
+const here = (): Tab => TABS.find((t) => `#${t.id}` === location.hash)?.id ?? "rehearsal";
 const KEY = "message-fallback-rehearsal/1";
 function load(): Setup {
   try {
@@ -19,7 +20,7 @@ export function App() {
   const [waits, setWaits] = useState<Wait[] | null>(null);
   const [error, setError] = useState("");
   const [picked, setPicked] = useState<string | null>(null);
-  const [tab, setTab] = useState<Tab>("rehearsal");
+  const [tab, setTab] = useState<Tab>(here);
   const [again, setAgain] = useState(0);
   const [busy, setBusy] = useState(false);
   const last = useRef<Rehearsal | null>(null);
@@ -39,12 +40,16 @@ export function App() {
   }, [setup, again]);
 
   useEffect(() => setWaits(null), [setup]);
+  // Each view has an address, so that back and reload keep the reader's place.
+  useEffect(() => { const moved = () => setTab(here()); window.addEventListener("popstate", moved); return () => window.removeEventListener("popstate", moved); }, []);
+  const open = (id: Tab) => { if (id !== tab) history.pushState(null, "", `#${id}`); setTab(id); window.scrollTo(0, 0); };
 
   const option = (part: Partial<Setup["options"]>) => { setPicked(null); setSetup((s) => ({ ...s, options: { ...s.options, ...part } })); };
-  const reset = () => { last.current = null; setBefore(null); setPicked(null); setSetup({ ...START }); setTab("rehearsal"); };
+  const reset = () => { last.current = null; setBefore(null); setPicked(null); setSetup({ ...START }); open("rehearsal"); };
   const firstOpen = run?.causes.find((c) => c.fix);
   const ref = picked && run?.cases[picked] ? picked : firstOpen?.refs[0] ?? run?.causes[0]?.refs[0] ?? (run ? Object.keys(run.cases)[0] : null);
   const allOn = SAFEGUARDS.every((s) => setup.options[s.id]);
+  const toWaits = () => document.getElementById("waits")?.scrollIntoView({ behavior: "smooth" });
   const show = (r: string) => {
     setPicked(r);
     if (window.innerWidth < 1000) requestAnimationFrame(() => document.getElementById("trace")?.scrollIntoView({ behavior: "smooth" }));
@@ -55,7 +60,7 @@ export function App() {
       <header>
         <div><h1>Message fallback rehearsal</h1><p>For the engineer who takes a messaging integration live</p></div>
         <nav aria-label="Views">
-          {TABS.map(({ id, label }) => <button key={id} aria-current={tab === id ? "page" : undefined} onClick={() => { setTab(id); window.scrollTo(0, 0); }}>{label}</button>)}
+          {TABS.map(({ id, label }) => <button key={id} aria-current={tab === id ? "page" : undefined} onClick={() => open(id)}>{label}</button>)}
           <button className="reset" onClick={reset}>Reset sample data</button>
         </nav>
       </header>
@@ -64,10 +69,9 @@ export function App() {
         {!run && !error && <p className="wait">Running 400 customers through the integration...</p>}
         {run && tab === "rehearsal" && (
           <div aria-busy={busy} className={busy ? "busy" : ""}>
-            <Verdict r={run} before={before} picked={ref} onPick={show} targets={setup.targets} onTarget={(t) => setSetup((s) => ({ ...s, targets: { ...s.targets, ...t } }))} />
+            <Verdict r={run} before={before} picked={ref} onPick={show} allOn={allOn} onAll={() => option(Object.fromEntries(SAFEGUARDS.map((s) => [s.id, true])))} onWaits={toWaits} onSheet={() => open("handoff")} targets={setup.targets} onTarget={(t) => setSetup((s) => ({ ...s, targets: { ...s.targets, ...t } }))} />
             <div className="two">
-              <Causes r={run} picked={ref} onPick={show} allOn={allOn} onFix={(fix) => (fix === "fallback_after" ? document.getElementById("waits")?.scrollIntoView({ behavior: "smooth" }) : option({ [fix]: true }))}
-                onAll={() => option(Object.fromEntries(SAFEGUARDS.map((s) => [s.id, true])))} />
+              <Causes r={run} picked={ref} onPick={show} onFix={(fix) => (fix === "fallback_after" ? toWaits() : option({ [fix]: true }))} />
               {ref && <Trace id={ref} c={run.cases[ref]} text={run.causes.find((c) => c.cause === run.cases[ref].cause && c.outcome === run.cases[ref].outcome)} />}
             </div>
             <div className="two even">
@@ -88,10 +92,10 @@ export function App() {
             </details>
           </div>
         )}
-        {tab === "log" && <LogView />}
+        <div hidden={tab !== "log"}><LogView /></div>
         {run && tab === "handoff" && <Handoff r={run} />}
       </main>
-      <footer>The shop, its customers and the provider are invented. Each customer meets the same faults in every run, so a change in the result comes from the integration.</footer>
+      <footer>The shop, its customers and the provider are invented. The same settings give the same result, so what changes comes from the setting you changed.</footer>
     </>
   );
 }
@@ -105,12 +109,16 @@ export function Num({ value, min, max, label, whole, onChange }: { value: number
 }
 
 const NAME: Record<keyof Targets, string> = { twice: "got it twice", nothing: "got nothing, but could have", late: "got it late, after 2 minutes" };
-function Verdict({ r, before, picked, onPick, targets, onTarget }: { r: Rehearsal; before: Rehearsal | null; picked: string | null; onPick: (ref: string) => void; targets: Targets; onTarget: (t: Partial<Targets>) => void }) {
+function Verdict({ r, allOn, onAll, onWaits, onSheet, before, picked, onPick, targets, onTarget }: { r: Rehearsal; allOn: boolean; onAll: () => void; onWaits: () => void; onSheet: () => void; before: Rehearsal | null; picked: string | null; onPick: (ref: string) => void; targets: Targets; onTarget: (t: Partial<Targets>) => void }) {
   const o = r.options, failed = r.checks.filter((c) => !c.ok).length;
   return (
     <section className="verdict">
-      <p className="scene">A shop tells 400 customers that their parcel comes today. The integration sends a rich message, and an SMS if no delivery receipt comes within {o.fallback_after} seconds. This run adds the faults a live provider has.</p>
+      <p className="scene">A shop tells 400 customers that their parcel comes today. The integration sends a rich message (RCS), and an SMS if no delivery receipt comes within {o.fallback_after} seconds. This simulated run adds faults that live providers have.</p>
       <h2 className={r.go ? "go" : "no"}>{r.go ? "Ready to go live." : "Do not go live yet."} <span>{r.go ? "All three sign-off limits are met." : `${failed} of 3 sign-off limits ${failed === 1 ? "is" : "are"} broken.`}</span></h2>
+      <div className="guide">
+        <p>{r.go ? "Give the settings, the results and what to watch to the customer's team." : allOn ? "All five fixes are on. What is left depends on how long the app waits before the SMS." : "See below why it goes wrong. Then switch on the fixes, and the same customers run again."}</p>
+        {r.go ? <button className="fix" onClick={onSheet}>Open the handoff sheet</button> : allOn ? <button className="fix" onClick={onWaits}>Compare waiting times</button> : <button className="fix" onClick={onAll}>Switch on all five fixes</button>}
+      </div>
       <div className="split">
         <ul className="checks">{r.checks.map((c) => {
           const was = before?.checks.find((b) => b.id === c.id)?.count;
@@ -131,17 +139,16 @@ function Dots({ r, picked, onPick }: { r: Rehearsal; picked: string | null; onPi
       <div className="dots" ref={box} onClick={hit} role="img" aria-label={`400 customers: ${(Object.keys(OUTCOME) as Outcome[]).map((k) => `${r.count[k]} ${OUTCOME[k]}`).join(", ")}`}>
         {refs.map((id) => <i key={id} data-ref={id} title={`${id}: ${OUTCOME[r.cases[id].outcome]}`} className={`${r.cases[id].outcome}${id === picked ? " on" : ""}`} />)}
       </div>
+      <p className="hint">Each square is one customer. Press one to see what happened.</p>
       <p className="legend">{(["ok", "twice", "nothing", "late", "unreachable"] as Outcome[]).filter((k) => r.count[k]).map((k) => <span key={k}><i className={k} />{r.count[k]} {OUTCOME[k]}</span>)}</p>
     </div>
   );
 }
 
-function Causes({ r, picked, onPick, onFix, onAll, allOn }: { r: Rehearsal; picked: string | null; onPick: (ref: string) => void; onFix: (f: NonNullable<Cause["fix"]>) => void; onAll: () => void; allOn: boolean }) {
+function Causes({ r, picked, onPick, onFix }: { r: Rehearsal; picked: string | null; onPick: (ref: string) => void; onFix: (f: NonNullable<Cause["fix"]>) => void }) {
   const [at, setAt] = useState(0);
-  const guide = r.go ? "This passes. Open the Handoff sheet for the customer's team." : allOn ? "The switches are all on. What is left depends on the wait: use a row that passes, further down." : "Start with the largest group. See one customer, then switch on the fix.";
   return (
-    <section className="causes"><h2>Why it goes wrong</h2>
-      <div className="guide"><p>{guide}</p>{!allOn && !r.go && <button onClick={onAll}>Switch on all five fixes</button>}</div>
+    <section className="causes"><h2>{r.go ? "What is left" : "Why it goes wrong"}</h2>
       {!r.causes.length && <p>Every customer got one message in time.</p>}
       <ol>{r.causes.map((c) => {
         const here = picked !== null && c.refs.includes(picked);
@@ -205,7 +212,7 @@ function Handoff({ r }: { r: Rehearsal }) {
   };
   return (
     <section className="handoff"><h2>What the customer's team gets</h2>
-      <p>Made from the rehearsal as it stands now. It says what was agreed, how the integration is set, and what to watch.</p>
+      <p>Made from the rehearsal as it stands now. It says what was tested, how the integration is set, and what to watch.</p>
       <div className="row"><button className="fix" onClick={copy}>Copy the handoff sheet</button><span role="status">{said}</span></div>
       <pre>{text}</pre>
     </section>
