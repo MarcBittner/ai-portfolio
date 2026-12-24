@@ -4,14 +4,43 @@ import threading
 from contextlib import asynccontextmanager
 from pathlib import Path
 
-from fastapi import FastAPI, HTTPException
-from fastapi.responses import FileResponse, PlainTextResponse
+from fastapi import FastAPI, HTTPException, Request
+from fastapi.responses import FileResponse, JSONResponse, PlainTextResponse
 from pydantic import BaseModel, Field
 
 from dataset_builder import __version__, dataset, engine, llm_client
 from dataset_builder.tasks import BY_ID, FAMILIES, PROFILE_NOTE, PROFILES, TASKS
 
 STATIC = Path(__file__).parent / "static"
+MAX_BODY = 64 * 1024
+
+
+class BodyLimit:
+    """Reads the body before the app does and answers 413 as soon as more than MAX_BODY bytes have arrived."""
+
+    def __init__(self, app):
+        self.app = app
+
+    async def __call__(self, scope, receive, send):
+        if scope["type"] != "http":
+            return await self.app(scope, receive, send)
+        body, more = b"", True
+        while more:
+            message = await receive()
+            if message["type"] != "http.request":
+                return None
+            body += message.get("body", b"")
+            more = message.get("more_body", False)
+            if len(body) > MAX_BODY:
+                answer = JSONResponse({"detail": f"request larger than {MAX_BODY // 1024} KB"}, 413,
+                                      {"connection": "close"})
+                return await answer(scope, receive, send)
+        first = [{"type": "http.request", "body": body, "more_body": False}]
+
+        async def replay():
+            return first.pop() if first else await receive()
+
+        return await self.app(scope, replay, send)
 
 
 @asynccontextmanager
@@ -21,6 +50,13 @@ async def lifespan(_: FastAPI):
 
 
 app = FastAPI(title="code-evaluation-dataset-builder", version=__version__, lifespan=lifespan)
+app.add_middleware(BodyLimit)
+
+
+@app.exception_handler(engine.Busy)
+def busy(_: Request, __: engine.Busy) -> JSONResponse:
+    return JSONResponse({"detail": "busy: the grader is working for other visitors, try again in a moment"}, 503,
+                        {"retry-after": "3"})
 
 
 class AttemptReq(BaseModel):
