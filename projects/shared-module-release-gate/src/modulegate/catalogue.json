@@ -1,0 +1,155 @@
+{
+ "provider": "hashicorp/aws 6.75.0",
+ "types": {
+  "aws_cloudwatch_log_group": {
+   "kms_key_id": {"change": "update", "unset": "update", "default": null},
+   "name": {"change": "replace", "unset": "keep"},
+   "retention_in_days": {"change": "update", "unset": "update", "default": 0},
+   "skip_destroy": {"change": "update", "unset": "update", "default": false},
+   "tags": {"change": "update", "unset": "update", "default": {}}
+  },
+  "aws_db_instance": {
+   "allocated_storage": {"change": "update"},
+   "apply_immediately": {"change": "update", "unset": "update", "default": false},
+   "auto_minor_version_upgrade": {"change": "update", "unset": "update", "default": true},
+   "availability_zone": {"change": "replace", "unset": "keep"},
+   "backup_retention_period": {"change": "update", "unset": "keep"},
+   "ca_cert_identifier": {"change": "update", "unset": "keep"},
+   "copy_tags_to_snapshot": {"change": "update", "unset": "update", "default": false},
+   "db_name": {"change": "replace", "unset": "keep"},
+   "db_subnet_group_name": {"change": "update", "unset": "keep"},
+   "deletion_protection": {"change": "update", "unset": "update", "default": null},
+   "engine": {"change": "replace"},
+   "engine_version": {"change": "update", "unset": "keep"},
+   "final_snapshot_identifier": {"change": "update", "unset": "update", "default": null},
+   "identifier": {"change": "update", "unset": "keep"},
+   "instance_class": {"change": "update"},
+   "kms_key_id": {"change": "replace", "unset": "keep"},
+   "manage_master_user_password": {"unset": "update", "default": null},
+   "max_allocated_storage": {"change": "update", "unset": "update", "default": null},
+   "multi_az": {"change": "update", "unset": "keep"},
+   "parameter_group_name": {"change": "update", "unset": "keep"},
+   "performance_insights_enabled": {"change": "update", "unset": "update", "default": false},
+   "port": {"change": "update", "unset": "keep"},
+   "publicly_accessible": {"change": "update", "unset": "update", "default": false},
+   "replicate_source_db": {"change": "update", "unset": "update", "default": null},
+   "skip_final_snapshot": {"change": "update", "unset": "update", "default": false},
+   "snapshot_identifier": {"change": "replace", "unset": "keep"},
+   "storage_encrypted": {"change": "replace", "unset": "replace", "default": null},
+   "storage_type": {"change": "update", "unset": "keep"},
+   "tags": {"change": "update", "unset": "update", "default": {}},
+   "username": {"change": "replace", "unset": "keep"},
+   "vpc_security_group_ids": {"change": "update", "unset": "keep"}
+  },
+  "aws_db_parameter_group": {
+   "description": {"change": "replace", "unset": "replace", "default": "Managed by Terraform"},
+   "family": {"change": "replace"},
+   "name": {"change": "replace", "unset": "keep"},
+   "tags": {"change": "update", "unset": "update", "default": {}}
+  },
+  "aws_db_subnet_group": {
+   "description": {"change": "update", "unset": "update", "default": "Managed by Terraform"},
+   "name": {"change": "replace", "unset": "keep"},
+   "subnet_ids": {"change": "update"},
+   "tags": {"change": "update", "unset": "update", "default": {}}
+  },
+  "aws_ebs_volume": {
+   "availability_zone": {"change": "replace"},
+   "encrypted": {"change": "replace", "unset": "keep"},
+   "final_snapshot": {"change": "update", "unset": "update", "default": false},
+   "kms_key_id": {"change": "replace", "unset": "keep"},
+   "size": {"change": "update"},
+   "snapshot_id": {"change": "replace", "unset": "keep"},
+   "tags": {"change": "update", "unset": "update", "default": {}},
+   "type": {"change": "update", "unset": "keep"}
+  },
+  "aws_ecr_repository": {
+   "force_delete": {"change": "update", "unset": "update", "default": null},
+   "image_tag_mutability": {"change": "update", "unset": "update", "default": "MUTABLE"},
+   "name": {"change": "replace"},
+   "tags": {"change": "update", "unset": "update", "default": {}}
+  },
+  "aws_efs_file_system": {
+   "availability_zone_name": {"change": "replace", "unset": "keep"},
+   "creation_token": {"change": "replace", "unset": "keep"},
+   "encrypted": {"change": "replace", "unset": "keep"},
+   "kms_key_id": {"change": "replace", "unset": "keep"},
+   "performance_mode": {"change": "replace", "unset": "keep"},
+   "tags": {"change": "update", "unset": "update", "default": {}},
+   "throughput_mode": {"change": "update", "unset": "update", "default": "bursting"}
+  },
+  "aws_iam_role": {
+   "description": {"change": "update", "unset": "update", "default": null},
+   "max_session_duration": {"change": "update", "unset": "update", "default": 3600},
+   "name": {"change": "replace", "unset": "keep"},
+   "path": {"change": "replace", "unset": "replace", "default": "/"},
+   "tags": {"change": "update", "unset": "update", "default": {}}
+  },
+  "aws_kms_alias": {
+   "name": {"change": "replace"},
+   "target_key_id": {"change": "update"}
+  },
+  "aws_kms_key": {
+   "customer_master_key_spec": {"change": "replace", "unset": "replace", "default": "SYMMETRIC_DEFAULT"},
+   "deletion_window_in_days": {"change": "update", "unset": "update", "default": null},
+   "description": {"change": "update", "unset": "keep"},
+   "enable_key_rotation": {"change": "update", "unset": "update", "default": false},
+   "key_usage": {"change": "replace", "unset": "replace", "default": "ENCRYPT_DECRYPT"},
+   "multi_region": {"change": "replace", "unset": "keep"},
+   "tags": {"change": "update", "unset": "update", "default": {}}
+  },
+  "aws_rds_cluster": {
+   "availability_zones": {"change": "replace", "unset": "keep"},
+   "backup_retention_period": {"change": "update", "unset": "keep"},
+   "cluster_identifier": {"change": "replace", "unset": "keep"},
+   "database_name": {"change": "replace", "unset": "keep"},
+   "db_subnet_group_name": {"change": "replace", "unset": "keep"},
+   "deletion_protection": {"change": "update", "unset": "update", "default": null},
+   "engine_version": {"change": "update", "unset": "keep"},
+   "kms_key_id": {"change": "replace", "unset": "keep"},
+   "master_username": {"change": "replace", "unset": "keep"},
+   "port": {"change": "update", "unset": "keep"},
+   "skip_final_snapshot": {"change": "update", "unset": "update", "default": false},
+   "storage_encrypted": {"change": "replace", "unset": "keep"},
+   "tags": {"change": "update", "unset": "update", "default": {}},
+   "vpc_security_group_ids": {"change": "update", "unset": "keep"}
+  },
+  "aws_s3_bucket": {
+   "bucket": {"change": "replace", "unset": "keep"},
+   "force_destroy": {"change": "update", "unset": "update", "default": false},
+   "object_lock_enabled": {"change": "replace", "unset": "keep"},
+   "tags": {"change": "update", "unset": "update", "default": {}}
+  },
+  "aws_secretsmanager_secret": {
+   "description": {"change": "update", "unset": "update", "default": null},
+   "kms_key_id": {"change": "update", "unset": "update", "default": null},
+   "name": {"change": "replace", "unset": "keep"},
+   "recovery_window_in_days": {"change": "update", "unset": "update", "default": 30},
+   "tags": {"change": "update", "unset": "update", "default": {}}
+  },
+  "aws_security_group": {
+   "description": {"change": "replace", "unset": "replace", "default": "Managed by Terraform"},
+   "egress": {"change": "update", "unset": "keep"},
+   "ingress": {"change": "update", "unset": "keep"},
+   "name": {"change": "replace", "unset": "keep"},
+   "revoke_rules_on_delete": {"change": "update", "unset": "update", "default": false},
+   "tags": {"change": "update", "unset": "update", "default": {}},
+   "vpc_id": {"change": "replace", "unset": "keep"}
+  },
+  "aws_sqs_queue": {
+   "fifo_queue": {"change": "replace", "unset": "replace", "default": false},
+   "message_retention_seconds": {"change": "update", "unset": "update", "default": 345600},
+   "name": {"change": "replace", "unset": "keep"},
+   "tags": {"change": "update", "unset": "update", "default": {}},
+   "visibility_timeout_seconds": {"change": "update", "unset": "update", "default": 30}
+  },
+  "aws_vpc_security_group_ingress_rule": {
+   "cidr_ipv4": {"change": "update"},
+   "description": {"change": "update", "unset": "update", "default": null},
+   "from_port": {"change": "update"},
+   "ip_protocol": {"change": "update"},
+   "security_group_id": {"change": "replace"},
+   "to_port": {"change": "update"}
+  }
+ }
+}
