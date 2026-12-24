@@ -5,7 +5,7 @@ Run on a local copy with `uvicorn scanops.api:app`, a stand-in model gateway and
 - "tests six possible causes." | src/scanops/agent.py:12 | read HYPOTHESES; the page showed six scores
 - "The load needs 119 workers, the database connection budget allows 80, so the source is also throttled." | src/scanops/tools.py:85 | investigated the first alert, variant 0
 - "A simulated effect appears, and the audit trail records the decision." | src/scanops/api.py:123 | pressed Approve on a local copy
-- "Seven generated incident types, with a choice of variants" | src/scanops/sim.py:25 | listed the alerts in the page
+- "Seven generated incident types, with a choice of variants" | src/scanops/sim.py:26 | listed the alerts in the page
 - "The model does not pick the cause or the fix." | src/scanops/agent.py:105 | read agent.py; model call is only in narrate.py
 - "Region names in a note are partly checked." | src/scanops/narrate.py:36 | called valid() with eu-west1 (dropped), us-east-1 and a made-up source (passed)
 - "A large worker change is turned down in code." | src/scanops/tools.py:128 | tests/test_agent.py rejects 120 workers
