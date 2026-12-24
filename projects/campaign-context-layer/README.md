@@ -33,7 +33,7 @@ All clients, campaigns and numbers are invented.
 |---|---|
 | Ask about campaign results | Answers with a metric from the list, or refuses with a reason |
 | Data quality tests | Seven tests on the cleaned tables, with failing rows counted |
-| Pipeline layers | Row counts for raw, cleaned and published tables. Rows set aside show under **Data quality tests** |
+| Pipeline layers | Row counts for raw, cleaned and published tables. The rows set aside are listed under **Data quality tests** |
 | Knowledge cards the agent reads | Meaning, joins, limits and metrics of the two published tables |
 | Monday client note for the account team | A short weekly note, filled in by code |
 
@@ -42,7 +42,7 @@ All clients, campaigns and numbers are invented.
 - **The model picks from a list and does not write SQL.** Word rules try to match the question first. If they find no metric, a model may name one, and code checks the name against `metrics.yml` before it builds the query. The model can still pick the wrong metric from the list.
 - **A failed test holds the new week back.** The published tables are replaced only when all seven tests pass. The tests look for missing, repeated and unknown values, not for odd amounts. A night with spend 100 times too high was published.
 - **Patient columns stop at the first layer.** The cleaned tables name the columns they take, so a patient column added to the raw files did not reach them. Questions about patients are refused by word patterns, which can miss. A question with a patient's name in it got the overall total.
-- **Each answer shows how it was made.** The page gives the definition, the SQL, the limits, and whether word rules or a model chose the metric. A client name the app does not know is ignored, and you get the total for all clients. A name holding "hospital", "client" or "health system" splits the answer by known client instead.
+- **Each answer shows how it was made.** The page gives the definition, the SQL, the limits, and whether word rules or a model chose the metric. The app does not say when it does not know a client name. "Spend for Acme Medical" gave the total for all clients, and "spend for Acme Hospital" gave one row for each known client.
 
 ![Tonight's files on hold, with two failing tests](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/campaign-context-layer/docs/after.webp)
 

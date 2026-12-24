@@ -13,6 +13,10 @@ Runs were local: the app from the Run it block, driven with a headless Chromium,
 - "Twelve sample messages find only what they contain." | src/paritydesk/data.py:66 | counted: 12 messages in three feeds
 - "They show six mapping faults." | src/paritydesk/data.py:123 | counted: 6 fixes; `test_draft_mapping_shows_each_planted_fault`
 - "A ward code that is missing from the table passes through unchanged, with no warning." | src/paritydesk/hl7.py:68 | transformed a message with ward 5N and the ward fix on: 5N came out
+- "The message as the old engine sent it and as the new one sends it" | src/paritydesk/static/index.html:117 | app: two texts, "Old engine sent" and "HealthConnect sends"
+- "One that does not start with `MSH|^~\&|`, apart from spaces before it, is refused with a reason." | src/paritydesk/hl7.py:35 | API, on the three feeds: an empty text, `msh` in small letters and PID before MSH got a 422 with the reason; a header after spaces and a blank line was read
+- "An admit message also needs a PID segment, and an imaging order needs ORC and OBR." | src/paritydesk/hl7.py:48 | API: each one missing got a 422 that names it, also `pid` in small letters; an empty PID segment was accepted
+- "An admit message without PV1 is accepted until the ward fix is applied, and a lab message with only a header is accepted." | src/paritydesk/hl7.py:65 | app: header and PID went through, then "This feed needs a PV1 segment" once both fixes were applied; API: a lone header on the lab feed returned 200
 
 ## Not run
 
@@ -22,7 +26,8 @@ Runs were local: the app from the Run it block, driven with a headless Chromium,
 
 ## Pictures
 
-Pending: `docs/main.webp` (first load) and `docs/after.webp` (Admits and transfers signed, Lab results open).
+- `docs/main.webp`, "The no go banner, the three feeds and the differences to settle": opened the file, it shows all three.
+- `docs/after.webp`, "One message as each engine sends it, above the cutover note": opened the file, it shows ADT0001 twice and the note below.
 
 ## Unsure
 

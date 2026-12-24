@@ -85,7 +85,7 @@ Then open http://localhost:8080.
 
 - **Privacy:** a pasted message goes to the server, is transformed and is not stored. Do not paste real patient data.
 - **Compare:** segments are matched by name and order, then field by field. A segment missing on one side counts as one difference.
-- **Limits:** a pasted message can hold 8,000 characters. One that does not start with a valid header, or lacks a segment the code checks for, is refused with a reason. The check is partial: a lab message with only a header is accepted.
+- **Limits:** a pasted message can hold 8,000 characters. One that does not start with `MSH|^~\&|`, apart from spaces before it, is refused with a reason. An admit message also needs a PID segment, and an imaging order needs ORC and OBR. An admit message without PV1 is accepted until the ward fix is applied, and a lab message with only a header is accepted.
 - **Data:** the old engine's output is made up for the demo, as are the messages.
 - **Tests:** cover the six faults, sign-off rules, refused messages and the match with the recorded output.
 - **Not included:** sign-in, a live link to either engine, message volume or timing tests.

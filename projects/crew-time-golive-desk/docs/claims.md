@@ -12,6 +12,9 @@ Runs were local: the app from the Run it block, driven with a headless Chromium,
 - "The app records the choice and does not recalculate the export." | src/golive/api.py:136 | API: evidence of T-1041 is the same before and after the fix
 - "Automated help says when it has no answer." | src/golive/core.py:72 | app: "No article matched" before publishing; API: "password" alone and a question about pizza get no article
 - "Two words can match by chance: "Does the crew app cost anything per code?" got the article on adding a cost code." | src/golive/core.py:70 | API: that question returned "Add a new cost code"
+- "The bad cells in the sample come with a suggested value." | src/golive/core.py:26 | app: five problems, five "Change to" buttons. In other data the value can be useless: a rate of "abc" got an empty one and "1.2.3" got itself
+- "A missing or doubled column does not." | src/golive/core.py:15 | app: with Phase not mapped, and with Trade and Site both mapped to Job, one problem was listed and no button
+- "In memory, with the samples in `data.py` and `tickets.py`" | src/golive/tickets.py:15 | read both files: the crew sheet, hours and articles are in data.py, the three tickets in tickets.py
 
 ## Not run
 
@@ -20,7 +23,8 @@ Runs were local: the app from the Run it block, driven with a headless Chromium,
 
 ## Pictures
 
-Pending: `docs/main.webp` (setup with five problems) and `docs/after.webp` (ticket T-1041).
+- `docs/main.webp`, "New client setup with the import problems marked in the spreadsheet": opened the file, it shows five problems and five marked cells.
+- `docs/after.webp`, "A ticket with its evidence and two ways to fix it": opened the file, T-1042 shows both.
 
 ## Unsure
 

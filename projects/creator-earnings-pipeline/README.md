@@ -15,7 +15,7 @@ clicks, orders and returns, credits orders to creators, checks the result, and a
 
 All creators, brands, shoppers and orders are invented.
 
-![Publishing blocked because one brand sent its prices in cents](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/creator-earnings-pipeline/docs/main.webp)
+![Day 1 is safe to publish, with four checks passed and the earnings of each creator below](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/creator-earnings-pipeline/docs/main.webp)
 
 ## Try it
 

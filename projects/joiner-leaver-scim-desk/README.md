@@ -8,7 +8,7 @@
 
 When someone joins, leaves or changes team, a small IT team has to change several apps and a
 Mac, then prove to an auditor that no access was missed. This desk does it from one HR event,
-finishes what it can when an app is down, and lists what still does not match.
+finishes what it can when an app is down, and lists five kinds of mismatch that remain.
 
 **Live demo: [joiner-leaver-scim-desk-demo.tanglement.dev](https://joiner-leaver-scim-desk-demo.tanglement.dev)**
 
@@ -39,7 +39,7 @@ All people and accounts are invented, and the apps are simulated in code.
 - **The model only words the note.** Code plans and applies the changes first. The model then gets the name, the event, the number of changes applied and the systems that failed. Retries and review fixes use no model and get no note.
 - **A note that leaves out a failure is thrown away.** The text must contain the employee's first name and the name of each failed system, or a template is used. The check looks for names, not meaning: "Jira is finished" got through.
 - **It works without a model.** With no gateway set, or one that does not answer, a template writes the note, and the line under it says so. The template is plain: it gives a count and the failed systems, not each change.
-- **The plan comes from what the apps hold now.** For a leaver it closes accounts and locks the Mac. For an active person it compares groups and Mac setup only. A repeated event sends only what is left. The limit: a rehire does not reactivate accounts or lift the Mac lock.
+- **The plan comes from what the apps hold now.** A repeated event sends only what is left. For an active person, the plan does not check whether an account is closed or the Mac is locked. So a rehire gets groups back, but the accounts stay closed and the Mac stays locked. The access review does not list this.
 
 ![The note for People Ops, with the changes that were not finished](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/joiner-leaver-scim-desk/docs/after.webp)
 

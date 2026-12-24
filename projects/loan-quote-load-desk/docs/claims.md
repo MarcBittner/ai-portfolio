@@ -12,6 +12,7 @@ Runs were local: the app from the Run it block, driven with a headless Chromium,
 - "A bad row is set aside, and the rest loads." | src/loadq/sql/quality.sql:12 | app: EV-0040-X and OF-0041-X listed with their rules, 27 applications added
 - "Other mistakes get through: insurance premiums 100 times too high still gave a trusted report." | src/loadq/pipeline.py:102 | multiplied the premiums of the 2 March quotes by 100 and loaded: trusted is true
 - "The report can show borrowers as they were." | src/loadq/sql/fact_application.sql:24 | app: A 740+ has 23 applications as applied and 26 as it is now; `test_history_keeps_the_band_at_application_time`
+- "Runs the load and lists the last 8 runs with their results" | src/loadq/pipeline.py:138 | app: 11 runs made, runs 11 to 4 listed
 
 ## Not run
 
@@ -20,7 +21,8 @@ Runs were local: the app from the Run it block, driven with a headless Chromium,
 
 ## Pictures
 
-Pending: `docs/main.webp` (after step 4) and `docs/after.webp` (rows set aside, borrower history, SQL).
+- `docs/main.webp`, "The load desk after the 2 March files, with the report trusted": opened the file, it shows "Trusted" and 27 applications added.
+- `docs/after.webp`, "Rows set aside, borrower history and the SQL that ran": opened the file, it shows all three.
 
 ## Unsure
 

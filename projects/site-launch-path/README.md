@@ -34,8 +34,9 @@ All sites, teams, dates and updates are invented.
 | Forecast live | The earliest launch date for each site, and the days early or late |
 | Holding the date | The task to act on first, and its team |
 | Update from an outside system | Sends a permit or factory message: delayed, approved or rejected |
-| Stage | The site's current stage. Below the site, a board of 12 tasks marks those that set the date |
-| History | The last 20 entries of who did what on the site, each with a hash |
+| Stage | The stage of the site's first open task |
+| Task board, shown after you pick a site | 12 tasks in six stages, with those that set the date marked |
+| History | The last 20 entries for the site: who, what happened and a hash |
 
 ## Why it is built this way
 

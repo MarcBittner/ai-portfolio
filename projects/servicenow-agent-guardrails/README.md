@@ -42,7 +42,7 @@ These steps use the rules planner, a fixed stand-in for Claude that runs when no
 - **A fooled model still meets the policy.** The check looks at the tool call, not at the model's reasons, so a reset for someone other than the caller is refused. A pattern search also flags instructions in the text. It knows a few phrases, and a reworded one was not flagged.
 - **An article the caller may not read stays out of the search.** The role filter runs before ranking, so the model does not receive it. This relies on each article having the right role label.
 - **Citations must come from the search.** Code drops a cited article that was not found with a high enough score. It does not check that the summary matches the article. A made-up summary with no citation was accepted.
-- **The run has an end.** Planning stops after eight turns with no valid outcome. The incident is marked escalated, for a person to take, or awaiting approval if an action is held.
+- **The run has an end.** Planning stops after eight turns at most. If there is no valid outcome by then, the incident is marked escalated, for a person to take, or awaiting approval if an action is held.
 
 ![A fooled run, with one call refused and one held for approval](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/servicenow-agent-guardrails/docs/after.webp)
 

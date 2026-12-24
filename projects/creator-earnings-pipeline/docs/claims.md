@@ -19,7 +19,8 @@ Runs were local: the app from the Run it block, driven with a headless Chromium,
 
 ## Pictures
 
-Pending: `docs/main.webp` (day 3, publishing blocked) and `docs/after.webp` (day 4 with the corrected file).
+- `docs/main.webp`, "Day 1 is safe to publish, with four checks passed and the earnings of each creator below": opened the file, it shows "Day 1 of 5", "Yes. Safe to publish.", four times PASS and the top of the creator table. The old caption named day 3, which is not in the picture.
+- `docs/after.webp`, "The checks and the day that changed after late orders arrived": opened the file, it shows day 4, four checks and the new commission for 2026-03-03.
 
 ## Unsure
 

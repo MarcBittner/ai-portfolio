@@ -22,7 +22,8 @@ Runs were local: the app from the Run it block, driven with a headless Chromium.
 
 ## Pictures
 
-Pending: `docs/main.webp` (cell table and fade chart) and `docs/after.webp` (B-02 cycle 212 with Every Nth sample).
+- `docs/main.webp`, "Eight cells on test, with the capacity fade chart below": opened the file, it shows eight rows and the chart.
+- `docs/after.webp`, "Capacity fade of four cells, with the knee and the voltage dropouts listed above": opened the file, it shows four lines and both columns. It is the same picture as `docs/main.webp`.
 
 ## Unsure
 

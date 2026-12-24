@@ -29,9 +29,9 @@ All campaigns, people and dates are invented.
 
 | Screen | What it does |
 |---|---|
-| Where work waits | Waiting days, working days, send-backs and hand work for each stage, and a box for your own CSV |
+| Where work waits | Total days, send-backs and hand work for each stage, a bar that splits the days into waiting and working, and a box for your own CSV |
 | Who is overloaded | Planned hours against capacity for six people, with suggested moves |
-| Fix the handoff | A six-item checklist before review, its expected effect, and the written steps |
+| Fix the handoff | A check of six items before review that lists the ones that fail, its expected effect, and the written steps with all six |
 
 ## Why it is built this way
 

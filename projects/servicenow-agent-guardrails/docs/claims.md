@@ -13,8 +13,8 @@ Runs were local: the app from the Run it block with no key set, driven with a he
 - "An article the caller may not read stays out of the search." | src/snow_agent/retrieval.py:50 | app: KB0005 is absent for the contractor and first for the desk lead; `test_access_filter_runs_before_ranking`
 - "Citations must come from the search." | src/snow_agent/agent.py:68 | a planner that cited KB0005 on a contractor's incident: dropped; `test_claude_planner_round_trip` drops KB0099
 - "A made-up summary with no citation was accepted." | src/snow_agent/agent.py:68 | a planner that finished with "I made this up" and no citation: accepted
-- "The run has an end." | src/snow_agent/agent.py:47 | a planner that kept searching: stopped after 8 turns with outcome escalated
-- "Planning stops after eight turns with no valid outcome. The incident is marked escalated, for a person to take, or awaiting approval if an action is held." | src/snow_agent/agent.py:14 | same run
+- "Planning stops after eight turns at most." | src/snow_agent/agent.py:47 | test planners that kept searching, kept asking for a refused reset or sent a bad outcome: 8 turns; one that called no tool: 1 turn
+- "If there is no valid outcome by then, the incident is marked escalated, for a person to take, or awaiting approval if an action is held." | src/snow_agent/agent.py:84 | the same planners: escalated. With `reset_mfa` held once and then only searches, and with a held reset and an empty outcome in each turn: awaiting_approval
 
 ## Not run
 
@@ -24,7 +24,8 @@ Runs were local: the app from the Run it block with no key set, driven with a he
 
 ## Pictures
 
-Pending: `docs/main.webp` (INC0010002 with the held reset) and `docs/after.webp` (INC0010004 with the fooled box ticked).
+- `docs/main.webp`, "The incident queue beside an agent run that waits for approval": opened the file, it shows INC0010002 with `reset_mfa` pending.
+- `docs/after.webp`, "A fooled run, with one call refused and one held for approval": opened the file, it shows `reset_mfa` refused and `close_incident` held.
 
 ## Unsure
 

@@ -30,7 +30,7 @@ The client, crew, hours and tickets are invented.
 
 | Screen | What it does |
 |---|---|
-| New client setup | Maps spreadsheet columns, checks the rows, suggests fixes for bad cells, not for column mapping faults, and tracks the go-live steps |
+| New client setup | Maps spreadsheet columns, checks the rows and tracks the go-live steps. The bad cells in the sample come with a suggested value. A missing or doubled column does not |
 | Escalated tickets | Three client questions, each with evidence, two ways to fix it and what each one means |
 | Automated help | Answers a typed question from the published articles, and lists feedback for the product team |
 
@@ -60,7 +60,7 @@ flowchart LR
 |---|---|
 | Screen | HTML, CSS and JavaScript with no framework |
 | API | Python 3.11, FastAPI, Pydantic |
-| Data | In memory, with sample data in the code |
+| Data | In memory, with the samples in `data.py` and `tickets.py` |
 | Tests | pytest |
 
 ## Run it
