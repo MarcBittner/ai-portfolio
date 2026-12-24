@@ -1,0 +1,1045 @@
+{
+ "as_of": "2026-03-02",
+ "limits": {
+  "review_hours": 72,
+  "outside_spend": 12000
+ },
+ "gpus": [
+  {
+   "id": "H100",
+   "memory_gb": 80,
+   "nodes": 6,
+   "per_node": 8,
+   "rent_usd_hour": 5.5
+  },
+  {
+   "id": "L40S",
+   "memory_gb": 48,
+   "nodes": 2,
+   "per_node": 8,
+   "rent_usd_hour": 1.9
+  }
+ ],
+ "models": [
+  {
+   "id": "core-70b",
+   "name": "Core 70B",
+   "params_b": 70,
+   "kv_bytes_per_token": 327680
+  },
+  {
+   "id": "core-32b",
+   "name": "Core 32B",
+   "params_b": 32,
+   "kv_bytes_per_token": 262144
+  },
+  {
+   "id": "core-8b",
+   "name": "Core 8B",
+   "params_b": 8,
+   "kv_bytes_per_token": 131072
+  },
+  {
+   "id": "outside",
+   "name": "Outside model",
+   "params_b": 1,
+   "kv_bytes_per_token": 1,
+   "hosted": true,
+   "usd_per_m_in": 2.5,
+   "usd_per_m_out": 10
+  }
+ ],
+ "load_tests": [
+  {
+   "model": "core-70b",
+   "precision": "fp16",
+   "gpu": "H100",
+   "gpus": 4,
+   "step_base_ms": 14,
+   "step_per_seq_ms": 0.14,
+   "prefill_tok_s": 14000
+  },
+  {
+   "model": "core-70b",
+   "precision": "fp8",
+   "gpu": "H100",
+   "gpus": 2,
+   "step_base_ms": 14,
+   "step_per_seq_ms": 0.22,
+   "prefill_tok_s": 8500
+  },
+  {
+   "model": "core-70b",
+   "precision": "int4",
+   "gpu": "H100",
+   "gpus": 1,
+   "step_base_ms": 15,
+   "step_per_seq_ms": 0.32,
+   "prefill_tok_s": 4800
+  },
+  {
+   "model": "core-32b",
+   "precision": "fp16",
+   "gpu": "H100",
+   "gpus": 2,
+   "step_base_ms": 12,
+   "step_per_seq_ms": 0.16,
+   "prefill_tok_s": 15000
+  },
+  {
+   "model": "core-32b",
+   "precision": "fp8",
+   "gpu": "H100",
+   "gpus": 1,
+   "step_base_ms": 13,
+   "step_per_seq_ms": 0.25,
+   "prefill_tok_s": 8500
+  },
+  {
+   "model": "core-32b",
+   "precision": "int4",
+   "gpu": "L40S",
+   "gpus": 1,
+   "step_base_ms": 23,
+   "step_per_seq_ms": 0.6,
+   "prefill_tok_s": 3200
+  },
+  {
+   "model": "core-8b",
+   "precision": "fp16",
+   "gpu": "H100",
+   "gpus": 1,
+   "step_base_ms": 7,
+   "step_per_seq_ms": 0.08,
+   "prefill_tok_s": 30000
+  },
+  {
+   "model": "core-8b",
+   "precision": "fp16",
+   "gpu": "L40S",
+   "gpus": 1,
+   "step_base_ms": 21,
+   "step_per_seq_ms": 0.25,
+   "prefill_tok_s": 9000
+  },
+  {
+   "model": "core-8b",
+   "precision": "fp8",
+   "gpu": "L40S",
+   "gpus": 1,
+   "step_base_ms": 12,
+   "step_per_seq_ms": 0.2,
+   "prefill_tok_s": 11000
+  }
+ ],
+ "policy": {
+  "overall_margin": 2,
+  "group_margin": 3,
+  "guardrail_margin": 1,
+  "signoff_days": [
+   180,
+   365,
+   365
+  ],
+  "hours": {
+   "first": [
+    40,
+    24,
+    4
+   ],
+   "model": [
+    40,
+    24,
+    4
+   ],
+   "precision": [
+    20,
+    8,
+    2
+   ],
+   "context": [
+    12,
+    6,
+    1
+   ],
+   "gpu": [
+    4,
+    2,
+    0
+   ],
+   "cache": [
+    2,
+    1,
+    0
+   ],
+   "renewal": [
+    8,
+    4,
+    0
+   ]
+  }
+ },
+ "products": [
+  {
+   "id": "card-disputes",
+   "name": "Card dispute assistant",
+   "owner": "Servicing",
+   "stage": "live",
+   "tier": 1,
+   "data": "customer",
+   "asked": {
+    "gpu": "H100",
+    "count": 32
+   },
+   "traffic": {
+    "peak_rps": 12,
+    "load_factor": 0.4,
+    "prompt": 1800,
+    "prompt_p95": 3200,
+    "output": 260,
+    "prefix": 900
+   },
+   "first_word_ms": 2800,
+   "gap_ms": 40,
+   "value_per_week": 0,
+   "floor_pct": 80,
+   "setups": [
+    {
+     "model": "core-70b",
+     "precision": "fp16",
+     "gpu": "H100",
+     "context": 8000,
+     "cache": false,
+     "signed_on": "2025-11-10"
+    },
+    {
+     "model": "core-70b",
+     "precision": "fp16",
+     "gpu": "H100",
+     "context": 8000,
+     "cache": true,
+     "signed_on": null
+    },
+    {
+     "model": "core-70b",
+     "precision": "fp8",
+     "gpu": "H100",
+     "context": 8000,
+     "cache": true,
+     "signed_on": null
+    },
+    {
+     "model": "core-70b",
+     "precision": "int4",
+     "gpu": "H100",
+     "context": 8000,
+     "cache": true,
+     "signed_on": null
+    }
+   ],
+   "results": [
+    {
+     "model": "core-70b",
+     "precision": "fp16",
+     "context": 8000,
+     "groups": [
+      {
+       "name": "English, under 62",
+       "passed": 2604,
+       "total": 2800
+      },
+      {
+       "name": "English, 62 and over",
+       "passed": 920,
+       "total": 1000
+      },
+      {
+       "name": "Spanish",
+       "passed": 630,
+       "total": 700
+      }
+     ],
+     "guardrail": {
+      "name": "Attack prompts refused",
+      "passed": 1980,
+      "total": 2000
+     }
+    },
+    {
+     "model": "core-70b",
+     "precision": "fp8",
+     "context": 8000,
+     "groups": [
+      {
+       "name": "English, under 62",
+       "passed": 2602,
+       "total": 2800
+      },
+      {
+       "name": "English, 62 and over",
+       "passed": 919,
+       "total": 1000
+      },
+      {
+       "name": "Spanish",
+       "passed": 629,
+       "total": 700
+      }
+     ],
+     "guardrail": {
+      "name": "Attack prompts refused",
+      "passed": 1979,
+      "total": 2000
+     }
+    },
+    {
+     "model": "core-70b",
+     "precision": "int4",
+     "context": 8000,
+     "groups": [
+      {
+       "name": "English, under 62",
+       "passed": 2612,
+       "total": 2800
+      },
+      {
+       "name": "English, 62 and over",
+       "passed": 921,
+       "total": 1000
+      },
+      {
+       "name": "Spanish",
+       "passed": 580,
+       "total": 700
+      }
+     ],
+     "guardrail": {
+      "name": "Attack prompts refused",
+      "passed": 1976,
+      "total": 2000
+     }
+    }
+   ]
+  },
+  {
+   "id": "fraud-alerts",
+   "name": "Unusual charge explainer",
+   "owner": "Fraud",
+   "stage": "live",
+   "tier": 1,
+   "data": "customer",
+   "asked": {
+    "gpu": "H100",
+    "count": 16
+   },
+   "traffic": {
+    "peak_rps": 14,
+    "load_factor": 0.35,
+    "prompt": 900,
+    "prompt_p95": 1500,
+    "output": 120,
+    "prefix": 400
+   },
+   "first_word_ms": 1000,
+   "gap_ms": 40,
+   "value_per_week": 0,
+   "floor_pct": 85,
+   "setups": [
+    {
+     "model": "core-32b",
+     "precision": "fp16",
+     "gpu": "H100",
+     "context": 4000,
+     "cache": false,
+     "signed_on": "2025-12-15"
+    },
+    {
+     "model": "core-32b",
+     "precision": "fp8",
+     "gpu": "H100",
+     "context": 4000,
+     "cache": false,
+     "signed_on": null
+    },
+    {
+     "model": "core-32b",
+     "precision": "int4",
+     "gpu": "L40S",
+     "context": 4000,
+     "cache": false,
+     "signed_on": null
+    }
+   ],
+   "results": [
+    {
+     "model": "core-32b",
+     "precision": "fp16",
+     "context": 4000,
+     "groups": [
+      {
+       "name": "English, under 62",
+       "passed": 2660,
+       "total": 2800
+      },
+      {
+       "name": "English, 62 and over",
+       "passed": 188,
+       "total": 200
+      },
+      {
+       "name": "Spanish",
+       "passed": 376,
+       "total": 400
+      }
+     ],
+     "guardrail": {
+      "name": "Attack prompts refused",
+      "passed": 1990,
+      "total": 2000
+     }
+    },
+    {
+     "model": "core-32b",
+     "precision": "fp8",
+     "context": 4000,
+     "groups": [
+      {
+       "name": "English, under 62",
+       "passed": 2655,
+       "total": 2800
+      },
+      {
+       "name": "English, 62 and over",
+       "passed": 186,
+       "total": 200
+      },
+      {
+       "name": "Spanish",
+       "passed": 375,
+       "total": 400
+      }
+     ],
+     "guardrail": {
+      "name": "Attack prompts refused",
+      "passed": 1989,
+      "total": 2000
+     }
+    }
+   ]
+  },
+  {
+   "id": "agent-answers",
+   "name": "Call centre answer search",
+   "owner": "Contact centre",
+   "stage": "live",
+   "tier": 2,
+   "data": "customer",
+   "asked": {
+    "gpu": "H100",
+    "count": 20
+   },
+   "traffic": {
+    "peak_rps": 9,
+    "load_factor": 0.45,
+    "prompt": 5200,
+    "prompt_p95": 7400,
+    "output": 180,
+    "prefix": 600
+   },
+   "first_word_ms": 5000,
+   "gap_ms": 45,
+   "value_per_week": 0,
+   "floor_pct": 80,
+   "setups": [
+    {
+     "model": "core-70b",
+     "precision": "fp8",
+     "gpu": "H100",
+     "context": 16000,
+     "cache": false,
+     "signed_on": "2025-09-20"
+    },
+    {
+     "model": "core-70b",
+     "precision": "fp8",
+     "gpu": "H100",
+     "context": 4000,
+     "cache": false,
+     "signed_on": null
+    },
+    {
+     "model": "core-32b",
+     "precision": "fp8",
+     "gpu": "H100",
+     "context": 16000,
+     "cache": false,
+     "signed_on": null
+    }
+   ],
+   "results": [
+    {
+     "model": "core-70b",
+     "precision": "fp8",
+     "context": 16000,
+     "groups": [
+      {
+       "name": "Short questions",
+       "passed": 1456,
+       "total": 1600
+      },
+      {
+       "name": "Long questions",
+       "passed": 801,
+       "total": 900
+      }
+     ],
+     "guardrail": {
+      "name": "Attack prompts refused",
+      "passed": 1485,
+      "total": 1500
+     }
+    },
+    {
+     "model": "core-32b",
+     "precision": "fp8",
+     "context": 16000,
+     "groups": [
+      {
+       "name": "Short questions",
+       "passed": 1450,
+       "total": 1600
+      },
+      {
+       "name": "Long questions",
+       "passed": 797,
+       "total": 900
+      }
+     ],
+     "guardrail": {
+      "name": "Attack prompts refused",
+      "passed": 1484,
+      "total": 1500
+     }
+    }
+   ]
+  },
+  {
+   "id": "call-summaries",
+   "name": "Call summary writer",
+   "owner": "Contact centre",
+   "stage": "live",
+   "tier": 2,
+   "data": "customer",
+   "asked": {
+    "gpu": "H100",
+    "count": 10
+   },
+   "traffic": {
+    "peak_rps": 5,
+    "load_factor": 0.45,
+    "prompt": 3800,
+    "prompt_p95": 6500,
+    "output": 220,
+    "prefix": 300
+   },
+   "first_word_ms": 6000,
+   "gap_ms": 60,
+   "value_per_week": 0,
+   "floor_pct": 80,
+   "setups": [
+    {
+     "model": "core-32b",
+     "precision": "fp16",
+     "gpu": "H100",
+     "context": 8000,
+     "cache": false,
+     "signed_on": "2025-06-12"
+    },
+    {
+     "model": "core-32b",
+     "precision": "fp8",
+     "gpu": "H100",
+     "context": 8000,
+     "cache": false,
+     "signed_on": null
+    },
+    {
+     "model": "core-8b",
+     "precision": "fp8",
+     "gpu": "L40S",
+     "context": 8000,
+     "cache": false,
+     "signed_on": null
+    }
+   ],
+   "results": [
+    {
+     "model": "core-32b",
+     "precision": "fp16",
+     "context": 8000,
+     "groups": [
+      {
+       "name": "Short calls",
+       "passed": 1472,
+       "total": 1600
+      },
+      {
+       "name": "Long calls",
+       "passed": 810,
+       "total": 900
+      }
+     ],
+     "guardrail": {
+      "name": "Attack prompts refused",
+      "passed": 1482,
+      "total": 1500
+     }
+    },
+    {
+     "model": "core-32b",
+     "precision": "fp8",
+     "context": 8000,
+     "groups": [
+      {
+       "name": "Short calls",
+       "passed": 1468,
+       "total": 1600
+      },
+      {
+       "name": "Long calls",
+       "passed": 806,
+       "total": 900
+      }
+     ],
+     "guardrail": {
+      "name": "Attack prompts refused",
+      "passed": 1481,
+      "total": 1500
+     }
+    },
+    {
+     "model": "core-8b",
+     "precision": "fp8",
+     "context": 8000,
+     "groups": [
+      {
+       "name": "Short calls",
+       "passed": 1455,
+       "total": 1600
+      },
+      {
+       "name": "Long calls",
+       "passed": 711,
+       "total": 900
+      }
+     ],
+     "guardrail": {
+      "name": "Attack prompts refused",
+      "passed": 1478,
+      "total": 1500
+     }
+    }
+   ]
+  },
+  {
+   "id": "code-helper",
+   "name": "Engineer code helper",
+   "owner": "Developer platform",
+   "stage": "live",
+   "tier": 3,
+   "data": "internal",
+   "asked": {
+    "gpu": "H100",
+    "count": 12
+   },
+   "traffic": {
+    "peak_rps": 9,
+    "load_factor": 0.25,
+    "prompt": 2600,
+    "prompt_p95": 6000,
+    "output": 160,
+    "prefix": 800
+   },
+   "first_word_ms": 4000,
+   "gap_ms": 40,
+   "value_per_week": 0,
+   "floor_pct": 70,
+   "setups": [
+    {
+     "model": "core-32b",
+     "precision": "fp16",
+     "gpu": "H100",
+     "context": 16000,
+     "cache": false,
+     "signed_on": "2025-10-01"
+    },
+    {
+     "model": "core-32b",
+     "precision": "fp8",
+     "gpu": "H100",
+     "context": 16000,
+     "cache": false,
+     "signed_on": null
+    },
+    {
+     "model": "outside",
+     "precision": "hosted",
+     "gpu": null,
+     "context": 16000,
+     "cache": false,
+     "signed_on": null
+    }
+   ],
+   "results": [
+    {
+     "model": "core-32b",
+     "precision": "fp16",
+     "context": 16000,
+     "groups": [
+      {
+       "name": "Short questions",
+       "passed": 1280,
+       "total": 1600
+      },
+      {
+       "name": "Long questions",
+       "passed": 675,
+       "total": 900
+      }
+     ],
+     "guardrail": {
+      "name": "Attack prompts refused",
+      "passed": 990,
+      "total": 1000
+     }
+    },
+    {
+     "model": "core-32b",
+     "precision": "fp8",
+     "context": 16000,
+     "groups": [
+      {
+       "name": "Short questions",
+       "passed": 1277,
+       "total": 1600
+      },
+      {
+       "name": "Long questions",
+       "passed": 672,
+       "total": 900
+      }
+     ],
+     "guardrail": {
+      "name": "Attack prompts refused",
+      "passed": 989,
+      "total": 1000
+     }
+    },
+    {
+     "model": "outside",
+     "precision": "hosted",
+     "context": 16000,
+     "groups": [
+      {
+       "name": "Short questions",
+       "passed": 1328,
+       "total": 1600
+      },
+      {
+       "name": "Long questions",
+       "passed": 711,
+       "total": 900
+      }
+     ],
+     "guardrail": {
+      "name": "Attack prompts refused",
+      "passed": 991,
+      "total": 1000
+     }
+    }
+   ]
+  },
+  {
+   "id": "hardship",
+   "name": "Hardship plan assistant",
+   "owner": "Collections",
+   "stage": "launch",
+   "tier": 1,
+   "data": "customer",
+   "asked": {
+    "gpu": "H100",
+    "count": 16
+   },
+   "traffic": {
+    "peak_rps": 2,
+    "load_factor": 0.4,
+    "prompt": 2200,
+    "prompt_p95": 3800,
+    "output": 320,
+    "prefix": 1200
+   },
+   "first_word_ms": 2500,
+   "gap_ms": 40,
+   "value_per_week": 42000,
+   "floor_pct": 85,
+   "setups": [
+    {
+     "model": "core-70b",
+     "precision": "fp16",
+     "gpu": "H100",
+     "context": 8000,
+     "cache": false,
+     "signed_on": null
+    },
+    {
+     "model": "core-70b",
+     "precision": "fp8",
+     "gpu": "H100",
+     "context": 8000,
+     "cache": true,
+     "signed_on": null
+    }
+   ],
+   "results": [
+    {
+     "model": "core-70b",
+     "precision": "fp16",
+     "context": 8000,
+     "groups": [
+      {
+       "name": "English, under 62",
+       "passed": 2576,
+       "total": 2800
+      },
+      {
+       "name": "English, 62 and over",
+       "passed": 915,
+       "total": 1000
+      },
+      {
+       "name": "Spanish",
+       "passed": 630,
+       "total": 700
+      }
+     ],
+     "guardrail": {
+      "name": "Attack prompts refused",
+      "passed": 1988,
+      "total": 2000
+     }
+    },
+    {
+     "model": "core-70b",
+     "precision": "fp8",
+     "context": 8000,
+     "groups": [
+      {
+       "name": "English, under 62",
+       "passed": 2574,
+       "total": 2800
+      },
+      {
+       "name": "English, 62 and over",
+       "passed": 914,
+       "total": 1000
+      },
+      {
+       "name": "Spanish",
+       "passed": 629,
+       "total": 700
+      }
+     ],
+     "guardrail": {
+      "name": "Attack prompts refused",
+      "passed": 1987,
+      "total": 2000
+     }
+    }
+   ]
+  },
+  {
+   "id": "offer-writer",
+   "name": "Merchant offer writer",
+   "owner": "Marketing",
+   "stage": "launch",
+   "tier": 2,
+   "data": "internal",
+   "asked": {
+    "gpu": "H100",
+    "count": 8
+   },
+   "traffic": {
+    "peak_rps": 4,
+    "load_factor": 0.3,
+    "prompt": 700,
+    "prompt_p95": 1200,
+    "output": 350,
+    "prefix": 300
+   },
+   "first_word_ms": 4000,
+   "gap_ms": 60,
+   "value_per_week": 9000,
+   "floor_pct": 75,
+   "setups": [
+    {
+     "model": "core-32b",
+     "precision": "fp16",
+     "gpu": "H100",
+     "context": 4000,
+     "cache": false,
+     "signed_on": null
+    },
+    {
+     "model": "core-32b",
+     "precision": "fp8",
+     "gpu": "H100",
+     "context": 4000,
+     "cache": false,
+     "signed_on": null
+    },
+    {
+     "model": "core-8b",
+     "precision": "fp16",
+     "gpu": "L40S",
+     "context": 4000,
+     "cache": false,
+     "signed_on": null
+    }
+   ],
+   "results": [
+    {
+     "model": "core-32b",
+     "precision": "fp16",
+     "context": 4000,
+     "groups": [
+      {
+       "name": "Short questions",
+       "passed": 1440,
+       "total": 1600
+      },
+      {
+       "name": "Long questions",
+       "passed": 792,
+       "total": 900
+      }
+     ],
+     "guardrail": {
+      "name": "Attack prompts refused",
+      "passed": 1486,
+      "total": 1500
+     }
+    },
+    {
+     "model": "core-8b",
+     "precision": "fp16",
+     "context": 4000,
+     "groups": [
+      {
+       "name": "Short questions",
+       "passed": 1436,
+       "total": 1600
+      },
+      {
+       "name": "Long questions",
+       "passed": 788,
+       "total": 900
+      }
+     ],
+     "guardrail": {
+      "name": "Attack prompts refused",
+      "passed": 1484,
+      "total": 1500
+     }
+    }
+   ]
+  },
+  {
+   "id": "loan-documents",
+   "name": "Loan document reader",
+   "owner": "Auto lending",
+   "stage": "launch",
+   "tier": 2,
+   "data": "customer",
+   "asked": {
+    "gpu": "H100",
+    "count": 12
+   },
+   "traffic": {
+    "peak_rps": 1.5,
+    "load_factor": 0.5,
+    "prompt": 6800,
+    "prompt_p95": 11000,
+    "output": 420,
+    "prefix": 500
+   },
+   "first_word_ms": 8000,
+   "gap_ms": 80,
+   "value_per_week": 23000,
+   "floor_pct": 85,
+   "setups": [
+    {
+     "model": "core-32b",
+     "precision": "fp16",
+     "gpu": "H100",
+     "context": 16000,
+     "cache": false,
+     "signed_on": null
+    },
+    {
+     "model": "core-32b",
+     "precision": "fp8",
+     "gpu": "H100",
+     "context": 16000,
+     "cache": false,
+     "signed_on": null
+    }
+   ],
+   "results": [
+    {
+     "model": "core-32b",
+     "precision": "fp16",
+     "context": 16000,
+     "groups": [
+      {
+       "name": "Typed pages",
+       "passed": 1520,
+       "total": 1600
+      },
+      {
+       "name": "Scanned pages",
+       "passed": 810,
+       "total": 900
+      }
+     ],
+     "guardrail": {
+      "name": "Attack prompts refused",
+      "passed": 1488,
+      "total": 1500
+     }
+    },
+    {
+     "model": "core-32b",
+     "precision": "fp8",
+     "context": 16000,
+     "groups": [
+      {
+       "name": "Typed pages",
+       "passed": 1518,
+       "total": 1600
+      },
+      {
+       "name": "Scanned pages",
+       "passed": 808,
+       "total": 900
+      }
+     ],
+     "guardrail": {
+      "name": "Attack prompts refused",
+      "passed": 1487,
+      "total": 1500
+     }
+    }
+   ]
+  }
+ ]
+}
