@@ -1,0 +1,23 @@
+type Query {
+  "Orders of the signed-in buyer's company, newest first."
+  orders(first: Int!, after: String): OrderPage!
+  "One order, or null when the buyer may not see it."
+  order(id: Int!): Order
+}
+
+type OrderPage {
+  nodes: [Order!]!
+  pageInfo: PageInfo!
+}
+
+type PageInfo {
+  endCursor: String
+  hasNextPage: Boolean!
+}
+
+type Order {
+  id: Int!
+  placedAt: String!
+  totalCents: Int!
+  invoiceNumber: String
+}

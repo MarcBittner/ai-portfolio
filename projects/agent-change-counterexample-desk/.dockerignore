@@ -1,0 +1,10 @@
+**/node_modules
+**/.next
+**/__pycache__
+**/*.tsbuildinfo
+web/out
+web/public/engine
+php/vendor
+docs
+.pytest_cache
+.ruff_cache
