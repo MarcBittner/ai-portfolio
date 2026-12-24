@@ -1,0 +1,120 @@
+<template>
+  <header>
+    <div>
+      <h1>Release check for a shared Salesforce org</h1>
+      <p class="muted">Several teams, one production org. Every save is run through all their changes in order of execution. Invented data.</p>
+    </div>
+    <button onclick={reset}>Reset sample data</button>
+  </header>
+  <main>
+    <p lwc:if={problem} class="error">{problem}</p>
+    <section class={banner.style} aria-live="polite">
+      <strong>{banner.title}</strong>
+      <span>{banner.text}</span>
+    </section>
+    <p lwc:if={applied} class="applied" aria-live="polite">{applied}</p>
+
+    <div class="columns">
+      <div class="column">
+        <section class="card">
+          <h2>Release queue</h2>
+          <div class="scroll">
+            <table>
+              <thead><tr><th>In</th><th>Change set</th><th>Own test, alone</th><th>Must ship</th></tr></thead>
+              <tbody>
+                <template for:each={queue} for:item="set">
+                  <tr key={set.id}>
+                    <td><input type="checkbox" data-id={set.id} checked={set.included} onchange={include} aria-label={set.includeLabel}></td>
+                    <td><strong>{set.team}</strong><div class="muted">{set.summary}</div></td>
+                    <td><span class={set.aloneStyle}>{set.alone}</span></td>
+                    <td><input type="checkbox" data-id={set.id} checked={set.mustShip} onchange={mustShip} aria-label={set.mustLabel}></td>
+                  </tr>
+                </template>
+              </tbody>
+            </table>
+          </div>
+          <div lwc:if={recommendation} class="recommend">
+            <div class="row">
+              <strong>{recommendation.text}</strong>
+              <button lwc:if={recommendation.usable} class="primary" onclick={useRecommended}>Use this set</button>
+            </div>
+            <ul>
+              <template for:each={recommendation.leftOut} for:item="out">
+                <li key={out.id}><strong>{out.team}</strong> waits. {out.reason}</li>
+              </template>
+            </ul>
+          </div>
+        </section>
+
+        <section class="card">
+          <h2>Saves that have to behave</h2>
+          <div class="scroll">
+            <table>
+              <thead><tr><th>Save on a Case record</th><th>Today</th><th>This release</th><th>Needs</th></tr></thead>
+              <tbody>
+                <template for:each={saves} for:item="save">
+                  <tr key={save.id} class={save.rowStyle}>
+                    <td><button class="link" data-id={save.id} onclick={choose}>{save.name}</button><div class="muted">{save.owner}</div></td>
+                    <td><span class={save.todayStyle}>{save.today}</span></td>
+                    <td><span class={save.nowStyle}>{save.now}</span></td>
+                    <td>{save.cause}</td>
+                  </tr>
+                </template>
+              </tbody>
+            </table>
+          </div>
+        </section>
+      </div>
+
+      <div class="column">
+        <x-save-trace lwc:if={detail} detail={detail} onapplyfix={applyFromTrace}></x-save-trace>
+      </div>
+    </div>
+
+    <section class="card">
+      <h2>Platform standards on what this release brings</h2>
+      <p lwc:if={noFindings}>No findings.</p>
+      <div class="scroll">
+        <table>
+          <tbody>
+            <template for:each={findings} for:item="finding">
+              <tr key={finding.id}>
+                <td><span class={finding.style}>{finding.label}</span></td>
+                <td><strong>{finding.team}</strong></td>
+                <td>{finding.message}</td>
+                <td><button lwc:if={finding.fix} data-id={finding.id} onclick={applyFromFinding} title={finding.fix.consequence}>Apply fix</button></td>
+              </tr>
+            </template>
+          </tbody>
+        </table>
+      </div>
+      <details>
+        <summary>Set how strict each standard is</summary>
+        <div class="standards">
+          <template for:each={standards} for:item="standard">
+            <label key={standard.id}>
+              <select data-id={standard.id} onchange={severity}>
+                <template for:each={standard.options} for:item="option">
+                  <option key={option.id} value={option.id} selected={option.selected}>{option.label}</option>
+                </template>
+              </select>
+              <span>{standard.title}</span>
+            </label>
+          </template>
+        </div>
+      </details>
+    </section>
+
+    <section class="card">
+      <h2>Release decision</h2>
+      <div class="row">
+        <button class="primary" onclick={write}>Write release decision</button>
+        <button lwc:if={record} onclick={download}>Download</button>
+        <a class="download" download="release-decision.md" hidden>download</a>
+      </div>
+      <pre lwc:if={record}>{record}</pre>
+    </section>
+
+    <x-workbench release={release} onchanged={changed}></x-workbench>
+  </main>
+</template>
