@@ -6,7 +6,7 @@
 - "Quoted words that are not in the notes are rejected, as is a whole number whose digits are not in its quote." | src/heatquote/extract.py:26 | same test
 - "The limit: a quote of punctuation, a decimal number or unrelated words can pass." | src/heatquote/extract.py:32 | _supported("ducts","good","Visited",...) returned True
 - "A missing area, panel size or ductwork stops the quote." | src/heatquote/facts.py:19 | incomplete note: Build quote disabled; REQUIRED are the three with no default
-- "The limit: the reader assumes values for other facts it does not find, and takes \"ducts are not good\" as good." | src/heatquote/facts.py:37 | read_offline("Ducts are not good.") gave good
+- "The limit: the reader assumes values for other facts it does not find, and takes "ducts are not good" as good." | src/heatquote/facts.py:37 | read_offline("Ducts are not good.") gave good
 - "Booking prices the job again." | src/heatquote/views.py:96 | tests/test_api.py sends total 1 and the board shows the real total
 - "The limit: the facts themselves come from the browser." | src/heatquote/views.py:97 | read book()
 - "The slot says why." | src/heatquote/schedule.py:32 | app showed the utility sign-off as the longest wait

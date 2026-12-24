@@ -7,7 +7,7 @@
 - "No model writes these replies." | src/labelgate/assistant.py:60 | the page showed "fixed approved wording (no model)"
 - "The limit: a question can be misrouted, and nothing is sent to a liaison or safety team." | src/labelgate/assistant.py:60 | the branch only returns text
 - "Some safety reports are caught by a rule." | src/labelgate/router.py:72 | "My patient got a rash" routed by safety rule
-- "A listed event word together with a phrase such as \"my patient\" or \"she\" routes to drug safety." | src/labelgate/router.py:77 | route() on "My patient got a rash" and "The patient had a seizure"
+- "A listed event word together with a phrase such as "my patient" or "she" routes to drug safety." | src/labelgate/router.py:77 | route() on "My patient got a rash" and "The patient had a seizure"
 - "Some identifiers are removed before routing." | src/labelgate/assistant.py:56 | side-effect sample showed the phone removed
 - "Patterns cover email, phone, record number and date of birth." | src/labelgate/assistant.py:37 | redact() on a test line
 - "The limit: names and other formats pass." | src/labelgate/assistant.py:37 | redact() kept "John Smith", "3-4-1960" and "(555)"

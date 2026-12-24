@@ -5,7 +5,7 @@
 - "The limit: this shows the words exist, not that they answer your question." | src/regreview/agents.py:189 | read the check: only text containment
 - "Thin evidence gets no answer." | src/regreview/agents.py:170 | pediatric dose abstained at 37.9% in the app
 - "The best passage must reach a score of about 75% on matched key words." | src/regreview/agents.py:170 | read the threshold; same run
-- "The limit: some words are left out of the score, a model may cite another passage, and a wrong answer can pass, as when \"maximum daily dose before Amendment 2\" returns the newer 150 mg." | src/regreview/agents.py:189 | ran the pipeline on that question; the second reader cited a low-coverage passage with a stub
+- "The limit: some words are left out of the score, a model may cite another passage, and a wrong answer can pass, as when "maximum daily dose before Amendment 2" returns the newer 150 mg." | src/regreview/agents.py:189 | ran the pipeline on that question; the second reader cited a low-coverage passage with a stub
 - "Newer versions can outrank older ones." | src/regreview/agents.py:146 | sample size answered 180 with 150 and 120 listed
 - "For a question read as asking for a number or date, matching documents of one family are compared and the newest is cited." | src/regreview/agents.py:146 | same run
 - "The limit: other wording, or a model's choice, can still cite an older one." | src/regreview/agents.py:146 | second reader: "planned size of the sample" returned 120
@@ -17,9 +17,9 @@
 - "The limit: equal overall scores can pass, and after expert cases exist the baseline is rerun from the current setup." | src/regreview/evaluate.py:115 | bm25-only tied and passed; read the extra-cases branch
 - "Nine of ten terms fill in, and the pediatric dose goes to the expert." | src/regreview/cases.py:70 | pressed Extract in the app
 - "Scores appear for the current setup and five changed ones." | src/regreview/evaluate.py:14 | the eval tab listed six rows
-- "Fills ten key terms, each with its source" | src/regreview/cases.py:70 | pressed Extract
+- "Looks for ten key terms and shows a source for each one found" | src/regreview/cases.py:70 | pressed Extract
 - "Alongside the four tabs, a source viewer highlights the cited span, and a list shows the nine documents with their scan repairs and redactions." | src/regreview/corpus.py:24 | /health reported 9 documents
-- "The review queue holds 300 items." | src/regreview/store.py:10 | read the cap
+- "Limits: the review queue holds 300 items." | src/regreview/store.py:10 | read the cap
 - "When the evidence passes the threshold, the model engine sends the question, a few passages and the visitor's address to the gateway." | src/regreview/agents.py:152 | read the request; gateway.py:25 sets x-visitor-id
 
 ## Not run

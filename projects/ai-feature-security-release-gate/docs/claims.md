@@ -13,8 +13,8 @@
 - "Other findings can carry a fix deadline." | src/ai_feature_security_release_gate/core.py:141 | pressed it on TP-1: due in 14 days
 - "The limit: an exception lives only in the page and is not signed or saved." | src/ai_feature_security_release_gate/static/index.html:44 | Reset cleared it; no storage in api.py
 - "A model note is checked before it is shown." | src/ai_feature_security_release_gate/api.py:58 | pytest discarded two bad notes
-- "It has to cite open findings and avoid phrases such as \"can ship\"." | src/ai_feature_security_release_gate/api.py:58 | pytest; called note_is_faithful
-- "The limit: \"RA-1 means this is good to go.\" passes." | src/ai_feature_security_release_gate/api.py:58 | note_is_faithful returned True
+- "It has to cite open findings and avoid phrases such as "can ship"." | src/ai_feature_security_release_gate/api.py:58 | pytest; called note_is_faithful
+- "The limit: "RA-1 means this is good to go." passes." | src/ai_feature_security_release_gate/api.py:58 | note_is_faithful returned True
 - "Findings: prompt injection, retrieval access, unused tools, actions run by service accounts and tokens that live longer than 24 hours." | src/ai_feature_security_release_gate/core.py:74 | first feature showed all five
 
 ## Not run
