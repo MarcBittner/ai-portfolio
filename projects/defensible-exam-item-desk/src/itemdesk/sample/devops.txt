@@ -1,0 +1,87 @@
+Item: DO-01
+Domain: Reliability
+Level: Apply
+Syllabus: 4.2
+Stem: A service has an availability target of 99.9% a month. How large is its error budget in minutes?
+A) 4.3
+B) 40.3
+C) 43.2
+D) 432.0
+Key: C
+
+Item: DO-02
+Domain: Feedback
+Level: Apply
+Syllabus: 3.3
+Stem: A team made 80 deployments last month, and 12 of them led to a rollback or a hotfix. What is the change failure rate?
+A) 12.0%
+B) 15.0%
+C) 17.6%
+D) 85.0%
+Key: B
+
+Item: DO-03
+Domain: Flow
+Level: Apply
+Syllabus: 2.4
+Stem: The last five changes took 2, 30, 4, 3 and 6 hours from commit to production. What is the lead time for changes in hours?
+A) 4
+B) 9
+C) 30
+D) 45
+Key: B
+
+Item: DO-04
+Domain: Flow
+Level: Apply
+Syllabus: 2.2
+Stem: A team has 18 tickets in progress and finishes 6 tickets a week. How long does a new ticket take on average?
+A) 3 weeks
+B) 12 weeks
+C) 18 weeks
+D) 108 weeks
+Key: A
+
+Item: DO-05
+Domain: Culture
+Level: Understand
+Syllabus: 5.1
+Stem: What is the purpose of a blameless post-mortem?
+A) To learn how the system let the failure happen
+B) To find the engineer who caused the outage
+C) To prove that the target was met
+D) To decide on the next release date
+Key: A
+
+Item: DO-06
+Domain: Feedback
+Level: Understand
+Syllabus: 3.1
+Stem: Why does a team put its tests into the delivery pipeline?
+A) It always removes the need for monitoring
+B) It never lets a defect reach production
+C) It shows a fault soon after the change
+D) It replaces all manual work
+Key: C
+
+Item: DO-07
+Domain: Reliability
+Level: Understand
+Syllabus: 4.1
+Stem: A team has spent its error budget for the period. What does the usual policy ask it to do?
+A) Hold back new features and work on stability
+B) Raise the target for the next period
+C) Turn off the alerts until the period ends
+D) Release more often in smaller steps at night
+Key: A
+
+Item: DO-08
+Domain: Reliability
+Level: Apply
+Syllabus: 4.2
+Stem: A service has an availability target of 99.5% over a window of 28 days. How many minutes of downtime does the error budget allow?
+A) 20.2
+B) 201.6
+C) 216.0
+D) 2016.0
+Key: B
