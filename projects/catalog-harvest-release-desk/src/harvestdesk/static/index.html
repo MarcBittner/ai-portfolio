@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Catalog harvest release desk</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 8'><path fill='%23143d59' d='M0 0h3v3H0zM5 0h3v3H5zM0 5h3v3H0z'/><path fill='%23c2410c' d='M5 5h3v3H5z'/></svg>">
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<header>
+  <div>
+    <h1>Catalog harvest release desk</h1>
+    <p>For whoever runs the nightly harvest into a public data catalog: check what would be deleted or opened up,
+      then publish only what the evidence supports.</p>
+    <p id="night"></p>
+  </div>
+  <nav>
+    <button id="tab-desk" class="tab" aria-pressed="true">Tonight's harvest</button>
+    <button id="tab-own" class="tab" aria-pressed="false">Check your own file</button>
+    <button id="reset" class="quiet">Reset sample data</button>
+  </nav>
+</header>
+<div id="message" role="status" hidden><span id="message-text"></span><button id="close" class="quiet">Close</button></div>
+<main>
+  <section id="desk">
+    <div class="box"><table id="sources"></table></div>
+    <article id="detail" aria-live="polite"><p>Loading the harvest.</p></article>
+    <div class="columns">
+      <section>
+        <h2>Rules for removals</h2>
+        <form id="policy">
+          <label>Nights a record must be missing <input name="nights" type="number" min="1" max="7" required></label>
+          <label>Ask when more than this % would go <input name="limit_percent" type="number" min="0" max="100" step="0.5" required></label>
+          <button>Apply rules</button>
+        </form>
+        <h2>Find a dataset by any identifier</h2>
+        <form id="resolve">
+          <label>Identifier, old or new, or DOI <input name="id" required maxlength="200" value="urn:planetary:0001"></label>
+          <button>Find</button>
+        </form>
+        <div id="resolved" aria-live="polite"></div>
+        <p><a href="/data.json" target="_blank" rel="noopener">Open the public data.json</a></p>
+      </section>
+      <section>
+        <h2>Releases</h2>
+        <div class="box"><table id="releases"></table></div>
+      </section>
+    </div>
+  </section>
+  <section id="own" hidden>
+    <h2>Check your own file</h2>
+    <p>Paste two <code>data.json</code> files (DCAT-US 1.1): what is live now, and what tonight's harvest returned.
+      The same rules run on them. Nothing is stored.</p>
+    <div class="row">
+      <label>Start from a sample
+        <select id="sample"><option value="earth">Earth observation archive</option>
+          <option value="planetary">Planetary science archive</option>
+          <option value="challenges">Public challenge projects</option></select></label>
+      <button id="load" type="button" class="quiet">Load into both boxes</button>
+    </div>
+    <form id="check">
+      <div class="columns">
+        <label>Live now <textarea name="before" rows="12" spellcheck="false" required></textarea></label>
+        <label>New harvest <textarea name="after" rows="12" spellcheck="false" required></textarea></label>
+      </div>
+      <div class="row">
+        <label>Records the source says it holds <input name="declared" type="number" min="0" placeholder="unknown"></label>
+        <label>Nights a record must be missing <input name="nights" type="number" min="1" max="7" value="2" required></label>
+        <label>Nights already missed <input name="missed" type="number" min="0" max="30" value="0" required></label>
+        <label>Ask when more than this % would go <input name="limit_percent" type="number" min="0" max="100" step="0.5" value="10" required></label>
+        <button>Check this harvest</button>
+      </div>
+    </form>
+    <article id="own-result" aria-live="polite"></article>
+  </section>
+</main>
+<script type="module" src="/static/app.js"></script>
+</body>
+</html>
