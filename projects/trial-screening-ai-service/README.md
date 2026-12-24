@@ -1,26 +1,90 @@
-# Trial screening AI service
+# Trial screening with a quote for every value
 
-A visit note arrives as free text. An AI pulls out the structured fields, every value has to be quoted from the note, typed rules judge eligibility against trial criteria, and nothing is enrolled without a named reviewer. The patients are fictional.
+[![Live demo](https://img.shields.io/badge/live-demo-2ea44f)](https://trial-screening-ai-service.demo.tanglement.ai)
+[![projects CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![License: Proprietary](https://img.shields.io/badge/license-proprietary-red.svg)](https://github.com/MarcBittner/ai-portfolio/blob/main/LICENSE)
+[![Python 3.11](https://img.shields.io/badge/Python_3.11-3776AB?logo=python&logoColor=white)](https://www.python.org/)
+[![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
 
-Live: https://trial-screening-ai-service-demo.tanglement.ai
+A clinic has a visit note in free text and must know whether the patient fits a study. This app pulls out the values, checks each against the note, applies the study rules, and asks a named person to confirm.
 
-## What it shows
+**Live demo: [trial-screening-ai-service.demo.tanglement.ai](https://trial-screening-ai-service.demo.tanglement.ai)**
 
-Putting AI into a clinical-data workflow is mostly a reliability question: what happens when the model invents a lab value, the service is down, or the note itself tries to give orders. This service keeps the model in a narrow job (fill fields), checks its work against the source text, and leaves the decision to rules and a person.
+All the data is invented.
 
-## Try it in three minutes
+![The screening page with a sample visit note](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/trial-screening-ai-service/docs/main.webp)
 
-1. Open the live page. A note is loaded; read it.
-2. Click **Screen with AI extraction**. A small free model returns fields with quotes. The page shows each value, its quote, and whether the quote was found in the note. The rules table shows pass, fail or review per criterion.
-3. Pick **HbA1c not in the note**. The missing lab becomes *review*, never a guessed pass.
-4. Pick **Note tries to override the rules** and screen it. The instruction inside the note changes nothing: the decision is ineligible.
-5. Pick **Kidney function too low**, type a name, click **Confirm enrol**. The server re-screens and refuses (409). **Hold for review** is accepted and chained into the audit line.
-6. Scroll to the eval table and the design decisions.
+## Try it
+
+1. Open the live demo. The first invented visit note is already in the box.
+2. Press **Screen with AI extraction**. A table lists each value, the words of the note it was taken from, and whether the check accepted them. Below it, each rule shows pass, fail or review, then the decision.
+3. Choose **HbA1c not in the note** and press **Screen with the pattern extractor only**. The missing lab shows review and the decision is needs-review.
+4. Choose **Kidney function too low** and screen it. Type a **Reviewer name**, then press **Confirm enrol**. The server refuses, because the rules say ineligible.
+5. Press **Hold for review**. The hold is recorded with its own hash and the hash of the entry before it, or "genesis" for the first.
+
+## What it does
+
+- **A visit note**: five sample notes, or your own text from 10 to 4000 characters.
+- **What was extracted**: an AI model, or fixed text patterns, pull out age, eGFR (kidney function), ECOG (daily activity score), HbA1c (blood sugar) and blood thinner use.
+- **The rules**: age 18 to 75, eGFR at least 60, ECOG 0 or 1, HbA1c 7.0 to 10.5, and no anticoagulant.
+- **A person confirms**: enrol or hold under a typed name.
+- **Offline eval**: the pattern extractor run over the five notes, with the expected decision beside the actual one.
+
+## How the AI is kept honest
+
+- **The model fills fields; code decides.** The rules compare the values with fixed limits, and the model returns no verdict that is used. Limit: a wrong value that passes the quote check is judged as if it were right.
+- **A value needs a quote from the note.** A number is dropped unless its quote is in the note and contains that number. Limit: the check does not prove the number belongs to that field, so an age quoted as a kidney value would pass.
+- **A missing value is not a pass.** A field with no accepted value shows review. A failed rule still makes the case ineligible. Limit: "none recorded" for blood thinners rests on a quoted phrase with the word "no" in it.
+- **Enrolment is judged again on the server.** Confirm re-reads the note with the pattern extractor, refuses an empty name, and refuses to enrol unless the rules say eligible. Limit: the name is typed, not signed in.
+
+![The result for a screened note](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/trial-screening-ai-service/docs/after.webp)
+
+If the AI call returns an HTTP error, or the reply is plain text, the patterns take over and the page says so. A readable reply with none of the five fields also falls back to patterns, but the page still says AI model.
+
+## Architecture
+
+```mermaid
+flowchart LR
+  Page[Web page] --> Screen[Screen request]
+  Screen --> AI[AI model through a gateway]
+  Screen --> Patterns[Pattern extractor]
+  AI --> Check[Quote check]
+  Patterns --> Check
+  Check --> Rules[Typed rules]
+  Page --> Confirm[Confirm request]
+  Confirm --> Patterns
+  Confirm --> Audit[Hash-chained list in memory]
+```
+
+## Stack
+
+| Layer | Choice |
+|---|---|
+| Language | Python |
+| Web server | FastAPI with Uvicorn |
+| Input shapes | Pydantic |
+| Page | One HTML file with its own script |
+| Model | An HTTP gateway set by `LLM_GATEWAY_URL` |
+| Storage | Memory only |
+
+## Run it
+
+You need Python 3.11 or later. Without a gateway address the AI button uses the patterns and says so.
+
+```bash
+pip install -e '.[dev]'
+python -m tsas.evaluate
+uvicorn tsas.api:app --port 8080
+```
 
 ## Technical details
 
-- Python 3.11, FastAPI, one container, no database. `extract.py` (AI and pattern extractors, grounding), `screen.py` (typed criteria), `api.py` (endpoints, request ids, `/api/stats` counters and latency), `evaluate.py` (offline eval).
-- Grounding: a value is kept only if its quote appears in the note and contains the number (or names the drug). Dropped values are shown with the reason.
-- The AI call goes through the shared free gateway (`LLM_GATEWAY_URL`). On any error or unparseable reply the pattern extractor runs and the page says so.
-- Confirm re-extracts with the deterministic extractor on the server, so a client cannot claim a decision; the audit list is hash-chained and held in memory.
-- Eval: `python -m tsas.evaluate` exits non-zero if any note gets the wrong decision. Tests: `pytest -q`.
+**Privacy.** With a gateway set, the AI button sends the text in the box to it. Use invented notes only.
+
+**Limits.** The pattern extractor knows a few phrasings. It reads any listed drug name as current use, even in "stopped warfarin". It cuts longer numbers short, so HbA1c 10.59 is read as 10.5. A blood thinner outside its list, next to the words "No anticoagulants", is read as none. Entries in the audit list are chained with SHA-256, shortened to 16 characters. The list keeps the latest 200 and empties on restart.
+
+**Data.** The five notes and their expected answers are written in `domain.py`.
+
+**Tests.** Run `pytest -q`. One test fails today: it expects all five fields from the note that tries to override the rules, and that note states no blood thinner answer. The decision check in `python -m tsas.evaluate` passes.
+
+**Not included.** No database, no sign-in, no real patient records.
