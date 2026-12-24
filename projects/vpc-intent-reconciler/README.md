@@ -1,47 +1,85 @@
-# vpc-intent-reconciler
+# Cloud network changes, checked before they are applied
 
-![the reconciliation plan, with one blocked peering](docs/screenshot.png)
+[![Live demo](https://img.shields.io/badge/live-demo-2ea44f)](https://vpc-intent-reconciler.demo.tanglement.ai)
+[![projects CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![License: Proprietary](https://img.shields.io/badge/license-proprietary-red.svg)](https://github.com/MarcBittner/ai-portfolio/blob/main/LICENSE)
+[![Go 1.22](https://img.shields.io/badge/Go-1.22-00ADD8?logo=go&logoColor=white)](https://go.dev/)
 
-A small multi-tenant cloud-networking control plane. You describe the network you want (VPCs, subnets, security-group rules, VPC peerings, BGP sessions). The reconciler compares it with what the network actually looks like, lists the drift, applies the safe fixes and refuses the unsafe ones. A model turns plain-English change requests into one checked change line, and a validator, not the model, decides whether it is allowed.
+A shared cloud network drifts from its plan: someone adds a rule by hand, and a route leaks
+between customers. This app lists the differences, applies fixes and holds back actions that its checks flag.
 
-**Live:** https://vpc-intent-reconciler.demo.tanglement.ai · all data is generated and fictional.
+**Live demo: [vpc-intent-reconciler.demo.tanglement.ai](https://vpc-intent-reconciler.demo.tanglement.ai)**
 
-## Try this (about three minutes)
+All networks and companies are invented. The network is simulated.
 
-1. **Plan.** Press "Plan reconciliation". Seven actions appear: a rule someone added by hand is deleted, an orphan subnet is deleted, a missing subnet, rule and peering are created, a BGP session that leaks another tenant's prefix is corrected. One action is blocked: a peering between two tenants that only one of them approved.
-2. **Apply.** Press "Apply unblocked actions". Six are applied and the re-plan shows zero applicable and the one blocked item. The reachability table shows who can talk to whom before and after. Peering is not transitive, and the blocked peering stays closed.
-3. **Change requests.** Press "Open SSH on the bastion to everyone". The model writes `ALLOW bastion-sg tcp 22 FROM 0.0.0.0/0`, and the validator blocks it as an admin port open to the internet. Press "Expose http on the web group to the internet": approved. Accept it, press Plan, and the new rule appears as a create.
-4. **Other refusals.** "Peer our dev vpc with globex" is blocked because the other tenant has not approved. "Advertise 10.9.0.0/16 over the edge session" is blocked because acme does not own that prefix.
-5. **Explain.** Ask the model to explain the plan. The page says which model answered and that its text is narration only.
-6. **Eval.** Press "Run the eval" for the per-class score table.
+![The reconciliation plan with one blocked peering](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/vpc-intent-reconciler/docs/main.webp)
 
-## Why it is built this way
+## Try it
 
-- Code decides, the model translates. Diff, ordering, invariants and reachability are plain Go with tests. The model's only job is one line in a five-verb grammar.
-- A model line is used only if it parses, names resources that exist, and its verb agrees with the keyword reading of the request. Otherwise the offline rule parser is used and the page says so. The shared fallback model is small (about 1.5B parameters), so this check is real: it is shown on the page, not hidden.
-- Desired state is declarative and the fabric is simulated in memory, so a plan can be computed and applied again and again to the same result. The second apply is a no-op.
-- Unsafe items are blocked, not silently dropped: the plan still lists them with the reason.
-- The Go standard library only: no framework, no database, a 64 MB container.
+1. Press **1 · Plan reconciliation**. The sample shows seven actions, including a hand-added rule to delete and one blocked peering between two companies.
+2. Press **2 · Apply unblocked actions**. Six are applied, the blocked one remains, and a table shows which networks can reach each other.
+3. Press **Open SSH on the bastion to everyone**. The expected line is blocked as an admin port open to the internet.
+4. Press **Expose http on the web group to the internet**. If approved, press **Accept into the intent**, then plan again to see the new rule.
+5. Press **Peer our dev vpc with globex** or **Advertise 10.9.0.0/16 over the edge session** to see other refusals. Then press **Run the eval**.
 
-## Run it locally
+## What it does
+
+| Part | What it does |
+|---|---|
+| Plan and apply | Compares the intent with the simulated network and applies unblocked actions |
+| Change request | Turns plain English into one change line and checks it |
+| Intent and Fabric | The wanted and the current resources side by side |
+| Eval | Scores the validator and the text parser on labelled cases |
+| Explain | Asks a model to describe the plan, when a model is set up |
+
+## How the AI is kept honest
+
+- **The model writes one line.** A usable line is `ALLOW`, `REVOKE`, `PEER` or `ADVERTISE`, and points at groups, networks or sessions that exist.
+- **Code gives the verdict.** New findings on the changed intent block it. A second fault of a kind the resource already has is missed.
+- **A wrong verb is set aside.** Where the keyword parser can read the request, a model line with a different verb is dropped and the parser's line is used. A wrong target with the right verb gets through.
+- **The explanation is narration.** The page labels it so. The plan table comes from code, and the model's text changes nothing.
+
+![A change request blocked by the validator](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/vpc-intent-reconciler/docs/after.webp)
+
+## Architecture
+
+```mermaid
+flowchart LR
+  P[Page holds the state] --> A[Go JSON API]
+  A --> D[Diff and apply]
+  A --> C[Change request]
+  C --> M[Model, or keyword parser]
+  M --> V[Validator]
+  V --> P
+  D --> P
+```
+
+## Stack
+
+| Layer | Choice |
+|---|---|
+| Service | Go 1.22, standard library only |
+| Page | One HTML file embedded in the binary |
+| Data | In memory in the browser, sent with plan, apply, change and explain calls |
+| AI | A model endpoint set by `LLM_GATEWAY_URL`, with a keyword parser as fallback |
+| Tests | Go tests for the diff, the checks and the API |
+
+## Run it
+
+Needs Go 1.22 or newer.
 
 ```bash
 cd projects/vpc-intent-reconciler
-go run ./cmd/vpcd            # http://127.0.0.1:8080
-go run ./cmd/vpcd eval       # score table, exit 1 if a case fails
 go test ./...
+go run ./cmd/vpcd eval   # score table
+go run ./cmd/vpcd        # http://localhost:8080
 ```
 
-Set `LLM_GATEWAY_URL` to turn on the model. Without it the rule parser does the translation and the explain button is hidden.
+Set `LLM_GATEWAY_URL` to the base address of a chat completions server that needs no model name or key. Without it the parser translates and the explain button is hidden.
 
 ## Technical details
 
-- **State model.** Every resource is `{kind, id, attrs}` with string attributes, keyed `kind/id`. Kinds: `vpc`, `subnet`, `peering`, `rule`, `bgp`. One diff, one patch language and one UI table serve all of them.
-- **Diff.** Deletes of resources not in the intent (reverse dependency order), then creates and updates (VPC, subnet, peering, rule, BGP). An update lists the changed attributes.
-- **Invariants** (`internal/core/invariants.go`): `CIDR_OVERLAP` inside a routing domain, `SUBNET_OUTSIDE_VPC`, `SUBNET_OVERLAP`, `OPEN_ADMIN_PORT` (22, 3389, 5432, 3306, 6379, 27017 from `/0`), `OPEN_ANY`, `PEER_UNAPPROVED` (cross-tenant needs both tenants), `PEER_OVERLAP`, `BAD_ASN` (private ranges only), `PREFIX_LIMIT`, `PREFIX_NOT_OWNED` (a session may only advertise prefixes inside its own tenant's VPC space), `UNKNOWN_VPC`, `BAD_CIDR`. A create or update that violates one is blocked.
-- **Change language.** `ALLOW|REVOKE <sg> tcp <port> FROM <cidr>`, `PEER <vpc> <vpc>`, `ADVERTISE <bgp> <cidr>`, `NONE`. A change is judged against a copy of the intent and only the violations it introduces count, so old problems are not blamed on a new request.
-- **Model path.** `POST {LLM_GATEWAY_URL}/v1/chat/completions` with the visitor address as `x-visitor-id`, `max_tokens` 40 for the translation and 60 for the explanation. The tier and label returned by the gateway are shown. A 429 is reported, not retried.
-- **API.** `GET /health`, `GET /api/seed`, `GET /api/eval`, `POST /api/plan|apply|change|explain`. The browser holds the state and sends it with each call; the server keeps nothing.
-- **Eval.** 14 hand-labelled change lines (verdict and violation code) and 8 phrases for the rule parser. It scores the code paths only; the model translation is not in the score.
-- **Limits.** The fabric is a simulation: there is no real data plane, no VXLAN/EVPN, no route computation beyond peering reachability. Request bodies are capped at 128 KB and 200 resources.
-- **Deploy.** Multi-stage Dockerfile to a distroless static image, listens on `$PORT`, read-only root filesystem, `oracle.conf` sets 64 MB.
+- **Deletes:** resources missing from the intent are removed, and the checks do not block a delete.
+- **Model call:** a change request sends its text with the names of rule groups, networks and sessions, and the visitor's address as `x-visitor-id`.
+- **Limits:** a request value over 128 KB, or with more than 200 resources in a list, is refused. There is no real data plane.
+- **Eval:** hand-labelled change lines and phrases. The model's translation is not scored.
