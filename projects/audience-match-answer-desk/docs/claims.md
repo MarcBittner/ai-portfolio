@@ -1,0 +1,2 @@
+- "**matches to decide** drops from 3 to 2 and **known customers** from 43 to 42." | src/audiencedesk/identity.py:45 | browser walk of the running app, 2026-12-24
+- "The new file has 3 rows set aside with a reason and 7 replayed rows that were ignored." | tests/test_desk.py:33 | pytest, test_second_load_accounts_for_every_hit

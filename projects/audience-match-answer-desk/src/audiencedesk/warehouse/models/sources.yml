@@ -1,0 +1,7 @@
+version: 2
+sources:
+  - name: raw
+    tables:
+      - name: salesforce_contacts
+      - name: hubspot_contacts
+      - name: adobe_hits

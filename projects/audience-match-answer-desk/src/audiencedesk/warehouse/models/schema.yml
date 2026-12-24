@@ -1,0 +1,16 @@
+version: 2
+models:
+  - name: stg_salesforce_contacts
+    columns:
+      - name: sf_id
+        tests: [unique, not_null]
+  - name: stg_hubspot_contacts
+    columns:
+      - name: hs_id
+        tests: [unique, not_null]
+  - name: stg_adobe_hits
+    columns:
+      - name: hit_id
+        tests: [unique, not_null]
+      - name: visitor_id
+        tests: [not_null]

@@ -1,0 +1,7 @@
+audiencedesk:
+  target: dev
+  outputs:
+    dev:
+      type: duckdb
+      path: "{{ env_var('DESK_DB', 'warehouse.duckdb') }}"
+      threads: 1

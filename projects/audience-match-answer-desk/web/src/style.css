@@ -1,0 +1,29 @@
+*, *::before, *::after { box-sizing: border-box; }
+body { margin: 0; font: 15px/1.45 system-ui, sans-serif; color: #1c2430; background: #f6f7f4; }
+main { max-width: 1100px; margin: 0 auto; padding: 16px; }
+h1 { font-size: 1.5rem; margin: 0 0 4px; }
+h2 { font-size: 1.1rem; margin: 22px 0 8px; }
+h3 { margin: 0 0 8px; font-size: 1rem; }
+.bar, nav { display: flex; flex-wrap: wrap; gap: 8px; align-items: end; margin: 10px 0; }
+label { display: flex; flex-direction: column; font-size: .8rem; color: #56616f; max-width: 100%; }
+label.wide { flex: 1 1 260px; }
+input, select { font: inherit; padding: 6px 8px; border: 1px solid #b9c0b4; border-radius: 6px; max-width: 100%; background: #fff; }
+button { font: inherit; padding: 7px 12px; border: 1px solid #b9c0b4; border-radius: 6px; background: #fff; cursor: pointer; }
+button.primary, button.on, nav button.on { background: #24603f; border-color: #24603f; color: #fff; }
+button:disabled { opacity: .5; cursor: default; }
+button.link { border: 0; padding: 0; background: none; color: #1d5fa8; text-decoration: underline; text-align: left; }
+nav { border-bottom: 1px solid #d5dacf; padding-bottom: 8px; }
+.cards { display: flex; flex-wrap: wrap; gap: 8px; }
+.cards div { flex: 1 1 150px; background: #fff; border: 1px solid #d5dacf; border-radius: 8px; padding: 10px; }
+.cards b { display: block; font-size: 1.6rem; }
+.cards .warn { background: #fff3d6; border-color: #d9a520; }
+.review, .detail { background: #fff; border: 1px solid #d5dacf; border-radius: 8px; padding: 10px 12px; margin: 8px 0; overflow-wrap: anywhere; }
+.review p { margin: 2px 0; }
+.scroll { overflow-x: auto; background: #fff; border: 1px solid #d5dacf; border-radius: 8px; }
+.scroll.tall { max-height: 460px; overflow-y: auto; }
+table { border-collapse: collapse; width: 100%; }
+th, td { text-align: left; padding: 6px 10px; border-bottom: 1px solid #e6e9e2; white-space: nowrap; }
+tr.picked { background: #e5f0e8; }
+.ok { color: #24603f; } .bad { color: #a4501a; font-weight: 600; }
+.muted { color: #56616f; font-size: .85rem; }
+.alert { background: #fff3d6; border: 1px solid #d9a520; border-radius: 8px; padding: 8px 12px; }
