@@ -1,0 +1,16 @@
+ticket,skill,estimate_hours,actual_hours
+DE-401,dbt,12,14
+DE-402,dbt,8,10
+DE-403,dbt,20,25
+DE-404,dbt,6,6
+DE-405,dbt,16,21
+DE-406,dbt,10,12.5
+DE-407,dbt,5,7
+DE-408,ingestion,10,15
+DE-409,ingestion,16,22
+DE-410,ingestion,8,12
+DE-411,ingestion,12,20
+DE-412,ingestion,6,8
+DE-413,streaming,14,17
+DE-414,streaming,20,24
+DE-415,streaming,10,13
