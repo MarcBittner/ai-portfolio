@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>GPU scheduler for battery-backed sites</title>
+<style>
+:root{--bg:#0f1419;--card:#1a2129;--line:#2c3641;--fg:#e6edf3;--dim:#93a1b0;--ok:#3fb950;--warn:#d29922;--bad:#f85149;--blue:#58a6ff}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:14px/1.45 system-ui,sans-serif}
+main{max-width:1180px;margin:0 auto;padding:16px}
+h1{font-size:20px;margin:0 0 4px}h2{font-size:15px;margin:22px 0 8px}
+p{margin:4px 0;color:var(--dim)}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:10px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:12px;min-width:0}
+button,select,input{background:#222c36;color:var(--fg);border:1px solid var(--line);border-radius:6px;padding:6px 10px;font:inherit;max-width:100%}
+button{cursor:pointer}button:hover{border-color:var(--blue)}button.go{background:#1f6feb;border-color:#1f6feb}button.on{background:#5a2a27;border-color:var(--bad)}
+input{width:76px}
+.bar{position:relative;height:14px;background:#0b0f13;border-radius:4px;display:flex;margin:6px 0}
+.bar i{display:block;height:100%}
+.bar b{position:absolute;top:-3px;bottom:-3px;width:2px;background:var(--bad)}
+svg{width:100%;height:60px;display:block}
+.tw{overflow-x:auto;background:var(--card);border:1px solid var(--line);border-radius:8px}
+table{border-collapse:collapse;width:100%}
+td,th{text-align:left;padding:6px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{color:var(--dim);font-weight:500}
+.ok{color:var(--ok)}.warn{color:var(--warn)}.bad{color:var(--bad)}.dim{color:var(--dim)}
+.steps span{display:inline-block;width:18px;height:8px;border-radius:2px;background:#303b47;margin-right:2px}
+.steps span.d{background:var(--ok)}.steps span.x{background:var(--bad)}
+#msg{min-height:20px;color:var(--warn)}
+.key i{display:inline-block;width:10px;height:10px;margin:0 4px 0 10px}
+code{overflow-wrap:anywhere}
+a{color:var(--blue)}
+</style>
+</head>
+<body>
+<main>
+<h1>GPU scheduler for battery-backed sites</h1>
+<p>Each site runs GPUs inside the power a business already has. A job is placed only where the building, compute and cooling stay under the service limit for its whole run, with the battery covering the peaks. Sites and readings are simulated.</p>
+<div class="row" style="margin-top:10px">
+  <strong id="clock"></strong>
+  <button class="go" data-a="advance">Advance one hour</button>
+  <button data-a="reset">Reset</button>
+</div>
+
+<h2>Place a job</h2>
+<form id="job" class="row">
+  <label>Tenant <select name="tenant"><option>acre</option><option>lumen</option><option>northwind</option></select></label>
+  <label>Priority <select name="priority"><option>batch</option><option>serving</option></select></label>
+  <label>GPUs <input name="gpus" type="number" min="1" max="64" value="16"></label>
+  <label>Hours <input name="hours" type="number" min="1" max="24" value="6"></label>
+  <button class="go">Place job</button>
+</form>
+<div id="msg" role="status"></div>
+<div id="plan"></div>
+
+<h2>Sites</h2>
+<p class="key"><i style="background:#6e7681;margin-left:0"></i>building <i style="background:#58a6ff"></i>compute <i style="background:#39c5cf"></i>cooling <i style="background:#f85149"></i>service limit. The line chart is total draw over the next 12 hours.</p>
+<div class="grid" id="sites"></div>
+
+<h2>Alerts</h2>
+<div class="tw"><table id="alerts"></table></div>
+
+<h2>Jobs</h2>
+<div class="tw"><table id="jobs"></table></div>
+
+<h2>Bring a new node into service</h2>
+<p>A node takes customer work only after all five gates. A failed gate quarantines it.</p>
+<div class="row" style="margin:8px 0"><button class="go" data-a="bringup" data-site="storage">Bring up Self-storage lot</button></div>
+<div class="tw"><table id="nodes"></table></div>
+
+<h2>Audit trail</h2>
+<div class="row"><button id="verify">Verify chain</button><button id="tamper">Verify an edited copy</button><span id="chain"></span></div>
+<div class="tw" style="margin-top:8px"><table id="audit"></table></div>
+<p>Readings for monitoring: <a href="metrics">Prometheus metrics</a> and the matching <a href="prometheus-rules">alert rules</a>.</p>
+</main>
+<script>
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const hh = h => String(h % 24).padStart(2,'0') + ':00';
+const total = h => h.buildingKW + h.computeKW + h.coolingKW;
+let plan = null;
+
+async function call(path, body) {
+  $('#msg').textContent = '';
+  try {
+    const r = await fetch(path, body ? {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(body)} : {});
+    const d = await r.json();
+    if (!r.ok) { $('#msg').textContent = d.error; return; }
+    return d;
+  } catch { $('#msg').textContent = 'The server did not answer. Try again.'; }
+}
+
+function chart(f, limit) {
+  const top = Math.max(limit, ...f.map(total)) * 1.08, y = v => 60 - v / top * 60;
+  const pts = f.map((h,i) => (i / (f.length-1) * 300).toFixed(1) + ',' + y(total(h)).toFixed(1)).join(' ');
+  return `<svg viewBox="0 0 300 60" preserveAspectRatio="none" role="img" aria-label="12 hour power forecast"><line x1="0" x2="300" y1="${y(limit)}" y2="${y(limit)}" stroke="#f85149" stroke-dasharray="4 3"/><polyline points="${pts}" fill="none" stroke="#58a6ff" stroke-width="2"/></svg>`;
+}
+
+function render(s) {
+  $('#clock').textContent = 'Site time ' + hh(s.hour);
+  if (s.plan) plan = s.plan;
+  const names = Object.fromEntries(s.sites.map(x => [x.id, x.name]));
+  $('#plan').innerHTML = !plan ? '' : `<p>${plan.chosen ? `<span class="ok">Placed at <b>${esc(names[plan.chosen])}</b>.</span>` : '<span class="warn">Queued: no site can carry it.</span>'}
+    ${plan.countOnlyShort ? ` <span class="bad">A scheduler that only counts free GPUs would pick ${esc(names[plan.countOnly])}: ${esc(plan.countOnlyShort)}.</span>` : ''}</p>
+    <div class="tw"><table><tr><th>Site</th><th>Free GPUs</th><th>Verdict</th></tr>${plan.verdicts.map(v =>
+      `<tr><td>${esc(v.name)}</td><td>${v.freeGPUs}</td><td class="${v.fits?'ok':'dim'}">${v.site===plan.chosen?'<b>chosen</b>: ':v.fits?'fits: ':'no: '}${esc(v.reason)}</td></tr>`).join('')}</table></div>`;
+  $('#sites').innerHTML = s.sites.map(x => {
+    const now = s.forecasts[x.id][0], lim = s.limits[x.id], scale = Math.max(x.serviceKW, total(now));
+    const w = v => (v / scale * 100).toFixed(1) + '%';
+    const btn = (k, label, on) => `<button class="${on?'on':''}" data-a="inject" data-site="${x.id}" data-kind="${k}" aria-pressed="${on}">${label}</button>`;
+    return `<div class="card"><strong>${esc(x.name)}</strong>${x.unreachable?' <span class="bad">link down</span>':''}
+      <div class="bar"><i style="width:${w(now.buildingKW)};background:#6e7681"></i><i style="width:${w(now.computeKW)};background:#58a6ff"></i><i style="width:${w(now.coolingKW)};background:#39c5cf"></i><b style="left:${w(lim)}" title="limit"></b></div>
+      <div>${total(now).toFixed(0)} of ${lim.toFixed(0)} kW (service ${x.serviceKW} kW)</div>
+      <div class="dim">battery ${x.socKWh.toFixed(0)} of ${x.batteryKWh} kWh${now.batteryKW>0.05?`, <span class="warn">discharging ${now.batteryKW.toFixed(0)} kW</span>`:now.batteryKW<-0.05?', charging':''}</div>
+      ${chart(s.forecasts[x.id], lim)}
+      <div class="row">${btn('heat','Heat wave',x.heatWave)}${btn('surge','Building surge',x.surge)}${btn('pump','Pump fault',x.pumpFault)}${btn('link','Cut link',x.unreachable)}</div></div>`;
+  }).join('');
+  $('#alerts').innerHTML = s.alerts.length ? '<tr><th>Alert</th><th>Where</th><th>What</th><th>Do</th></tr>' + s.alerts.map(a =>
+    `<tr><td class="${a.severity==='page'?'bad':'warn'}">${esc(a.severity)}: ${esc(a.name)}</td><td>${esc(names[a.site])}</td><td>${esc(a.detail)}</td><td>${esc(a.action)}</td></tr>`).join('') : '<tr><td class="ok">No alerts.</td></tr>';
+  $('#jobs').innerHTML = '<tr><th>Job</th><th>Tenant</th><th>GPUs</th><th>Hours left</th><th>State</th><th>Site</th><th>Note</th></tr>' + [...s.jobs].reverse().map(j =>
+    `<tr><td>${j.id}</td><td>${esc(j.tenant)} (${j.priority})</td><td>${j.gpus}</td><td>${j.left}</td><td class="${j.state==='queued'?'warn':j.state==='running'?'ok':'dim'}">${j.state}</td><td>${esc(names[j.site]||'')}</td><td>${esc(j.note)}</td></tr>`).join('');
+  const nodes = s.nodes.filter(n => n.site === 'storage' || n.stage < s.gates.length || n.quarantined);
+  $('#nodes').innerHTML = '<tr><th>Node</th><th>Gates</th><th>Status</th><th>Action</th></tr>' + nodes.map(n => {
+    const done = n.stage >= s.gates.length, g = s.gates[n.stage];
+    const bar = s.gates.map((x,i) => `<span class="${i<n.stage?'d':i===n.stage&&n.quarantined?'x':''}" title="${x.name}: ${x.check}"></span>`).join('');
+    const status = n.quarantined ? `<span class="bad">quarantined. ${esc(n.fault)}</span>` : done ? `<span class="ok">serving${n.job?' '+n.job:''}</span>` : `next: ${g.name}, ${g.check}`;
+    const action = n.quarantined ? `<button data-a="repair" data-node="${n.id}">Repair</button>` : done ? '' : `<button data-a="provision" data-node="${n.id}">Run ${g.name}</button>`;
+    return `<tr><td>${n.id}</td><td class="steps" style="white-space:nowrap">${bar}</td><td>${status}</td><td>${action}</td></tr>`;
+  }).join('');
+  $('#audit').innerHTML = '<tr><th>#</th><th>Time</th><th>Who</th><th>What</th><th>Detail</th><th>Hash</th></tr>' + s.audit.slice(-8).reverse().map(e =>
+    `<tr><td>${e.seq}</td><td>${hh(e.hour)}</td><td>${esc(e.actor)}</td><td>${esc(e.action)}</td><td>${esc(e.detail)}</td><td><code>${e.hash.slice(0,10)}</code></td></tr>`).join('');
+  $('#chain').textContent = '';
+}
+
+document.addEventListener('click', async e => {
+  const b = e.target.closest('button[data-a]');
+  if (!b) return;
+  const {a, ...body} = b.dataset;
+  if (a === 'reset') plan = null;
+  const d = await call('api/' + a, body);
+  if (d) render(d);
+});
+$('#job').addEventListener('submit', async e => {
+  e.preventDefault();
+  const f = Object.fromEntries(new FormData(e.target));
+  const d = await call('api/jobs', {...f, gpus:+f.gpus, hours:+f.hours});
+  if (d) render(d);
+});
+async function verify(t) {
+  const d = await call('api/audit/verify' + (t ? '?tamper=1' : ''));
+  if (d) $('#chain').innerHTML = d.brokenAt ? `<span class="bad">chain breaks at entry ${d.brokenAt}</span>` : `<span class="ok">${d.entries} entries, chain intact</span>`;
+}
+$('#verify').onclick = () => verify(false);
+$('#tamper').onclick = () => verify(true);
+call('api/state').then(d => d && render(d));
+</script>
+</body>
+</html>
