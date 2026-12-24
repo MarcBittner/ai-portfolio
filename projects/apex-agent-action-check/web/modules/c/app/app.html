@@ -1,0 +1,130 @@
+<template lwc:render-mode="light">
+  <header>
+    <div>
+      <h1>Apex agent action check</h1>
+      <p>For Salesforce developers: before an Agentforce service agent may call your Apex, try it here. The class runs through eight awkward conversations, and you see which ones hand over another customer's record.</p>
+    </div>
+    <button class="quiet" onclick={reset}>Reset sample data</button>
+  </header>
+
+  <section class="bar">
+    <label>Agent action
+      <select data-id="sample" onchange={pickSample}>
+        <template for:each={sampleOptions} for:item="s"><option key={s.value} value={s.value} selected={s.selected}>{s.label}</option></template>
+      </select>
+    </label>
+    <label>API version
+      <select data-id="api" onchange={pickApi}>
+        <template for:each={apiOptions} for:item="v"><option key={v.value} value={v.value} selected={v.selected}>{v.label}</option></template>
+      </select>
+    </label>
+    <button class="quiet" onclick={undo} disabled={cannotUndo}>Undo</button>
+    <button class="quiet" onclick={writeNote} disabled={dirty}>Review note</button>
+  </section>
+
+  <section class={verdictCss} role="status">
+    <strong>{verdictTitle}</strong>
+    <span>{verdictText}</span>
+    <template lwc:if={dirty}><button onclick={runAndShow}>Run the check</button></template>
+    <template lwc:if={next}><span class="next">Next step: <button data-id={next.id} onclick={fix}>{next.title}</button></span></template>
+    <template lwc:if={todo.length}>
+      <ul><template for:each={todo} for:item="t"><li key={t}>{t}</li></template></ul>
+    </template>
+  </section>
+
+  <template lwc:if={note}>
+    <section class="panel">
+      <h2>Review note</h2>
+      <p>{noteState}</p>
+      <pre class="note">{note}</pre>
+      <button class="quiet" onclick={closeNote}>Close</button>
+    </section>
+  </template>
+
+  <template lwc:if={hasProbes}>
+    <div class={checkedCss}>
+      <nav class="panel probes" aria-label="Conversations">
+        <h2>Conversations tried on the class</h2>
+        <template for:each={probes} for:item="p">
+          <button key={p.id} data-id={p.id} class={p.css} aria-pressed={p.pressed} onclick={pickProbe}>
+            <span class={p.badge}>{p.word}</span><span>{p.title}</span>
+          </button>
+        </template>
+      </nav>
+      <c-conversation probe={selected}></c-conversation>
+    </div>
+  </template>
+
+  <div class="two even">
+    <div>
+      <section class="panel">
+        <h2>Fix it</h2>
+        <template lwc:if={fixes.length}>
+          <p>Each step changes the class and tries every conversation again.</p>
+          <template for:each={fixes} for:item="f">
+            <div key={f.id} class="fix">
+              <button data-id={f.id} onclick={fix} disabled={f.waits}>{f.title}</button>
+              <span>{f.detail}</span>
+              <template lwc:if={f.waits}><span class="waits">Possible once the class is tied to the verified customer.</span></template>
+            </div>
+          </template>
+        </template>
+        <template lwc:else><p>{noFix}</p></template>
+        <template lwc:if={canDraft}>
+          <div class="fix">
+            <button class="ai" onclick={draft} disabled={busy}>{draftLabel}</button>
+            <span>A language model rewrites the class. Its draft counts only if it holds in every conversation. This sends the class, the failures with the record names in them, and the field names to the model.</span>
+          </div>
+        </template>
+      </section>
+
+      <template lwc:if={candidate}>
+        <section class="panel candidate">
+          <h2>{candidate.title}</h2>
+          <ul class="why"><template for:each={candidate.log} for:item="l"><li key={l.key}>{l.text}</li></template></ul>
+          <template lwc:if={candidate.changed}>
+            <div class="scroll diff"><template for:each={candidate.diff} for:item="d"><div key={d.key} class={d.kind}>{d.text}</div></template></div>
+            <button onclick={useCandidate}>Use this class</button>
+          </template>
+          <button class="quiet" onclick={dropCandidate}>Discard</button>
+        </section>
+      </template>
+
+      <section class="panel">
+        <h2>How the agent fills the action</h2>
+        <template lwc:if={wires.length}>
+          <div class="scroll"><table class="wires">
+            <thead><tr><th>Input</th><th>Filled by</th><th>Holds</th></tr></thead>
+            <tbody>
+              <template for:each={wires} for:item="w">
+                <tr key={w.name}>
+                  <td>{w.label}</td>
+                  <td><select data-id={w.name} aria-label={w.byLabel} onchange={pickBinding} disabled={w.locked}>
+                    <template for:each={w.by} for:item="o"><option key={o.value} value={o.value} selected={o.selected}>{o.label}</option></template>
+                  </select></td>
+                  <td><select data-id={w.name} aria-label={w.kindLabel} onchange={pickKind}>
+                    <template for:each={w.kinds} for:item="o"><option key={o.value} value={o.value} selected={o.selected}>{o.label}</option></template>
+                  </select></td>
+                </tr>
+              </template>
+            </tbody>
+          </table></div>
+        </template>
+        <label class="check"><input type="checkbox" checked={verifiedOnly} onchange={pickFilter}> The action has a filter: only when IsVerified is true</label>
+      </section>
+    </div>
+
+    <section class="panel">
+      <div class="tabs">
+        <template for:each={tabs} for:item="t"><button key={t.id} data-id={t.id} class={t.css} aria-pressed={t.pressed} onclick={pickTab}>{t.label}</button></template>
+      </div>
+      <p class="hint">{tabHint}</p>
+      <c-code-editor label={tabLabel} field-id="editor" value={tabText} hot={hot} onedit={edit}></c-code-editor>
+      <div class="actions"><button onclick={runAndShow} disabled={clean}>Run the check</button></div>
+    </section>
+  </div>
+
+  <footer>
+    All vendors, people, invoices and account numbers are invented. The class runs in your browser, in a small Apex interpreter. It is not a compiler and not an org: run your Apex tests before you deploy.
+  </footer>
+</template>
