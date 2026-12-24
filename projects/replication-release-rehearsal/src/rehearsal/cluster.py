@@ -126,7 +126,9 @@ def pair() -> Iterator[tuple[str, str, str]]:
                 for attempt in range(5):
                     try:
                         c.execute(
-                            sql.SQL("CREATE DATABASE {} TEMPLATE {} STRATEGY file_copy").format(sql.Identifier(name), sql.Identifier(template))
+                            sql.SQL("CREATE DATABASE {} TEMPLATE {} STRATEGY file_copy").format(
+                                sql.Identifier(name), sql.Identifier(template)
+                            )
                         )
                         break
                     except psycopg.errors.ObjectInUse:
