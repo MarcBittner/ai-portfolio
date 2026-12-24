@@ -1,0 +1,4562 @@
+{
+ "applyable": false,
+ "complete": true,
+ "configuration": {
+  "provider_config": {
+   "aws": {
+    "expressions": {
+     "access_key": {
+      "constant_value": "offline"
+     },
+     "endpoints": [
+      {
+       "iam": {
+        "constant_value": "http://127.0.0.1:9"
+       },
+       "kms": {
+        "constant_value": "http://127.0.0.1:9"
+       },
+       "ssm": {
+        "constant_value": "http://127.0.0.1:9"
+       },
+       "sts": {
+        "constant_value": "http://127.0.0.1:9"
+       }
+      }
+     ],
+     "region": {
+      "constant_value": "eu-central-1"
+     },
+     "secret_key": {
+      "constant_value": "offline"
+     },
+     "skip_credentials_validation": {
+      "constant_value": true
+     },
+     "skip_metadata_api_check": {
+      "constant_value": true
+     },
+     "skip_requesting_account_id": {
+      "constant_value": true
+     }
+    },
+    "full_name": "registry.terraform.io/hashicorp/aws",
+    "name": "aws",
+    "version_constraint": "~> 6.0"
+   }
+  },
+  "root_module": {
+   "module_calls": {
+    "limits": {
+     "expressions": {
+      "redeem_cap": {
+       "references": [
+        "var.redeem_cap"
+       ]
+      }
+     },
+     "module": {
+      "resources": [
+       {
+        "address": "aws_ssm_parameter.limit",
+        "expressions": {
+         "name": {
+          "references": [
+           "each.key"
+          ]
+         },
+         "type": {
+          "constant_value": "String"
+         },
+         "value": {
+          "references": [
+           "each.value"
+          ]
+         }
+        },
+        "for_each_expression": {
+         "references": [
+          "local.limits"
+         ]
+        },
+        "mode": "managed",
+        "name": "limit",
+        "provider_config_key": "aws",
+        "schema_version": 0,
+        "type": "aws_ssm_parameter"
+       }
+      ],
+      "variables": {
+       "admin_waits_hours": {
+        "default": 48
+       },
+       "redeem_cap": {}
+      }
+     },
+     "source": "./modules/limits"
+    },
+    "signing": {
+     "expressions": {
+      "account": {
+       "references": [
+        "var.account"
+       ]
+      },
+      "holders": {
+       "references": [
+        "var.holders"
+       ]
+      },
+      "slots": {
+       "references": [
+        "var.slots"
+       ]
+      }
+     },
+     "module": {
+      "resources": [
+       {
+        "address": "aws_iam_role.holder",
+        "expressions": {
+         "assume_role_policy": {},
+         "name": {
+          "references": [
+           "each.value"
+          ]
+         }
+        },
+        "for_each_expression": {
+         "references": [
+          "var.holders"
+         ]
+        },
+        "mode": "managed",
+        "name": "holder",
+        "provider_config_key": "aws",
+        "schema_version": 0,
+        "type": "aws_iam_role"
+       },
+       {
+        "address": "aws_iam_role_policy.sign",
+        "expressions": {
+         "name": {
+          "constant_value": "sign"
+         },
+         "policy": {
+          "references": [
+           "aws_kms_key.signing",
+           "each.key"
+          ]
+         },
+         "role": {
+          "references": [
+           "aws_iam_role.holder",
+           "each.key"
+          ]
+         }
+        },
+        "for_each_expression": {
+         "references": [
+          "var.holders"
+         ]
+        },
+        "mode": "managed",
+        "name": "sign",
+        "provider_config_key": "aws",
+        "schema_version": 0,
+        "type": "aws_iam_role_policy"
+       },
+       {
+        "address": "aws_kms_alias.slot",
+        "expressions": {
+         "name": {
+          "references": [
+           "each.key"
+          ]
+         },
+         "target_key_id": {
+          "references": [
+           "aws_kms_key.signing",
+           "each.value"
+          ]
+         }
+        },
+        "for_each_expression": {
+         "references": [
+          "var.slots"
+         ]
+        },
+        "mode": "managed",
+        "name": "slot",
+        "provider_config_key": "aws",
+        "schema_version": 0,
+        "type": "aws_kms_alias"
+       },
+       {
+        "address": "aws_kms_key.signing",
+        "expressions": {
+         "customer_master_key_spec": {
+          "constant_value": "ECC_NIST_EDWARDS25519"
+         },
+         "description": {
+          "references": [
+           "each.key"
+          ]
+         },
+         "key_usage": {
+          "constant_value": "SIGN_VERIFY"
+         },
+         "policy": {
+          "references": [
+           "var.account",
+           "each.key",
+           "var.account"
+          ]
+         }
+        },
+        "for_each_expression": {
+         "references": [
+          "var.holders"
+         ]
+        },
+        "mode": "managed",
+        "name": "signing",
+        "provider_config_key": "aws",
+        "schema_version": 0,
+        "type": "aws_kms_key"
+       }
+      ],
+      "variables": {
+       "account": {},
+       "holders": {},
+       "slots": {}
+      }
+     },
+     "source": "./modules/signing"
+    }
+   },
+   "resources": [
+    {
+     "address": "aws_iam_openid_connect_provider.github",
+     "expressions": {
+      "client_id_list": {
+       "constant_value": [
+        "sts.amazonaws.com"
+       ]
+      },
+      "url": {
+       "constant_value": "https://token.actions.githubusercontent.com"
+      }
+     },
+     "mode": "managed",
+     "name": "github",
+     "provider_config_key": "aws",
+     "schema_version": 0,
+     "type": "aws_iam_openid_connect_provider"
+    },
+    {
+     "address": "aws_iam_role.ci_agents",
+     "expressions": {
+      "assume_role_policy": {
+       "references": [
+        "var.account"
+       ]
+      },
+      "name": {
+       "constant_value": "ci-agents"
+      }
+     },
+     "mode": "managed",
+     "name": "ci_agents",
+     "provider_config_key": "aws",
+     "schema_version": 0,
+     "type": "aws_iam_role"
+    },
+    {
+     "address": "aws_iam_role_policy.ci_deploy",
+     "expressions": {
+      "name": {
+       "constant_value": "deploy"
+      },
+      "policy": {},
+      "role": {
+       "references": [
+        "aws_iam_role.ci_agents.name",
+        "aws_iam_role.ci_agents"
+       ]
+      }
+     },
+     "mode": "managed",
+     "name": "ci_deploy",
+     "provider_config_key": "aws",
+     "schema_version": 0,
+     "type": "aws_iam_role_policy"
+    }
+   ],
+   "variables": {
+    "account": {
+     "default": "111122223333"
+    },
+    "holders": {
+     "default": {
+      "admin": "founders",
+      "allowlist": "compliance",
+      "mint": "mint-service",
+      "operations": "operations-on-duty",
+      "price": "price-service",
+      "redeem": "payout-service",
+      "swap": "swap-service",
+      "treasury": "treasury",
+      "watcher": "watcher"
+     }
+    },
+    "redeem_cap": {
+     "default": 300000
+    },
+    "slots": {
+     "default": {
+      "admin": "admin",
+      "allowlist": "allowlist",
+      "mint": "mint",
+      "operations": "operations",
+      "price": "price",
+      "redeem": "redeem",
+      "second-signature": "operations",
+      "swap": "swap",
+      "watcher": "watcher"
+     }
+    }
+   }
+  }
+ },
+ "errored": false,
+ "format_version": "1.2",
+ "planned_values": {
+  "root_module": {
+   "child_modules": [
+    {
+     "address": "module.limits",
+     "resources": [
+      {
+       "address": "module.limits.aws_ssm_parameter.limit[\"admin/waits_hours\"]",
+       "index": "admin/waits_hours",
+       "mode": "managed",
+       "name": "limit",
+       "provider_name": "registry.terraform.io/hashicorp/aws",
+       "schema_version": 0,
+       "sensitive_values": {
+        "tags_all": {},
+        "value": true,
+        "value_wo": true
+       },
+       "type": "aws_ssm_parameter",
+       "values": {
+        "allowed_pattern": "",
+        "arn": "arn:aws:ssm:eu-central-1:111122223333:parameter/issuer/ledger/admin/waits_hours",
+        "data_type": "text",
+        "description": "",
+        "has_value_wo": null,
+        "id": "/issuer/ledger/admin/waits_hours",
+        "insecure_value": null,
+        "key_id": "",
+        "name": "/issuer/ledger/admin/waits_hours",
+        "overwrite": null,
+        "region": "eu-central-1",
+        "tags": null,
+        "tags_all": {},
+        "tier": "Standard",
+        "type": "String",
+        "value": "48",
+        "value_wo": null,
+        "value_wo_version": null,
+        "version": 1
+       }
+      },
+      {
+       "address": "module.limits.aws_ssm_parameter.limit[\"redeem/cap\"]",
+       "index": "redeem/cap",
+       "mode": "managed",
+       "name": "limit",
+       "provider_name": "registry.terraform.io/hashicorp/aws",
+       "schema_version": 0,
+       "sensitive_values": {
+        "tags_all": {},
+        "value": true,
+        "value_wo": true
+       },
+       "type": "aws_ssm_parameter",
+       "values": {
+        "allowed_pattern": "",
+        "arn": "arn:aws:ssm:eu-central-1:111122223333:parameter/issuer/ledger/redeem/cap",
+        "data_type": "text",
+        "description": "",
+        "has_value_wo": null,
+        "id": "/issuer/ledger/redeem/cap",
+        "insecure_value": null,
+        "key_id": "",
+        "name": "/issuer/ledger/redeem/cap",
+        "overwrite": null,
+        "region": "eu-central-1",
+        "tags": null,
+        "tags_all": {},
+        "tier": "Standard",
+        "type": "String",
+        "value": "300000",
+        "value_wo": null,
+        "value_wo_version": null,
+        "version": 1
+       }
+      }
+     ]
+    },
+    {
+     "address": "module.signing",
+     "resources": [
+      {
+       "address": "module.signing.aws_iam_role.holder[\"admin\"]",
+       "index": "admin",
+       "mode": "managed",
+       "name": "holder",
+       "provider_name": "registry.terraform.io/hashicorp/aws",
+       "schema_version": 0,
+       "sensitive_values": {
+        "inline_policy": [],
+        "managed_policy_arns": [],
+        "tags_all": {}
+       },
+       "type": "aws_iam_role",
+       "values": {
+        "arn": "arn:aws:iam::111122223333:role/founders",
+        "assume_role_policy": "{\"Statement\":[{\"Action\":\"sts:AssumeRole\",\"Effect\":\"Allow\",\"Principal\":{\"Service\":\"ec2.amazonaws.com\"}}],\"Version\":\"2012-10-17\"}",
+        "create_date": "2026-01-01T00:00:00Z",
+        "description": null,
+        "force_detach_policies": false,
+        "id": "founders",
+        "inline_policy": [],
+        "managed_policy_arns": [],
+        "max_session_duration": 3600,
+        "name": "founders",
+        "name_prefix": "",
+        "path": "/",
+        "permissions_boundary": null,
+        "tags": null,
+        "tags_all": {},
+        "unique_id": "EXAMPLEfounders"
+       }
+      },
+      {
+       "address": "module.signing.aws_iam_role.holder[\"allowlist\"]",
+       "index": "allowlist",
+       "mode": "managed",
+       "name": "holder",
+       "provider_name": "registry.terraform.io/hashicorp/aws",
+       "schema_version": 0,
+       "sensitive_values": {
+        "inline_policy": [],
+        "managed_policy_arns": [],
+        "tags_all": {}
+       },
+       "type": "aws_iam_role",
+       "values": {
+        "arn": "arn:aws:iam::111122223333:role/compliance",
+        "assume_role_policy": "{\"Statement\":[{\"Action\":\"sts:AssumeRole\",\"Effect\":\"Allow\",\"Principal\":{\"Service\":\"ec2.amazonaws.com\"}}],\"Version\":\"2012-10-17\"}",
+        "create_date": "2026-01-01T00:00:00Z",
+        "description": null,
+        "force_detach_policies": false,
+        "id": "compliance",
+        "inline_policy": [],
+        "managed_policy_arns": [],
+        "max_session_duration": 3600,
+        "name": "compliance",
+        "name_prefix": "",
+        "path": "/",
+        "permissions_boundary": null,
+        "tags": null,
+        "tags_all": {},
+        "unique_id": "EXAMPLEcompliance"
+       }
+      },
+      {
+       "address": "module.signing.aws_iam_role.holder[\"mint\"]",
+       "index": "mint",
+       "mode": "managed",
+       "name": "holder",
+       "provider_name": "registry.terraform.io/hashicorp/aws",
+       "schema_version": 0,
+       "sensitive_values": {
+        "inline_policy": [],
+        "managed_policy_arns": [],
+        "tags_all": {}
+       },
+       "type": "aws_iam_role",
+       "values": {
+        "arn": "arn:aws:iam::111122223333:role/mint-service",
+        "assume_role_policy": "{\"Statement\":[{\"Action\":\"sts:AssumeRole\",\"Effect\":\"Allow\",\"Principal\":{\"Service\":\"ec2.amazonaws.com\"}}],\"Version\":\"2012-10-17\"}",
+        "create_date": "2026-01-01T00:00:00Z",
+        "description": null,
+        "force_detach_policies": false,
+        "id": "mint-service",
+        "inline_policy": [],
+        "managed_policy_arns": [],
+        "max_session_duration": 3600,
+        "name": "mint-service",
+        "name_prefix": "",
+        "path": "/",
+        "permissions_boundary": null,
+        "tags": null,
+        "tags_all": {},
+        "unique_id": "EXAMPLEmint-service"
+       }
+      },
+      {
+       "address": "module.signing.aws_iam_role.holder[\"operations\"]",
+       "index": "operations",
+       "mode": "managed",
+       "name": "holder",
+       "provider_name": "registry.terraform.io/hashicorp/aws",
+       "schema_version": 0,
+       "sensitive_values": {
+        "inline_policy": [],
+        "managed_policy_arns": [],
+        "tags_all": {}
+       },
+       "type": "aws_iam_role",
+       "values": {
+        "arn": "arn:aws:iam::111122223333:role/operations-on-duty",
+        "assume_role_policy": "{\"Statement\":[{\"Action\":\"sts:AssumeRole\",\"Effect\":\"Allow\",\"Principal\":{\"Service\":\"ec2.amazonaws.com\"}}],\"Version\":\"2012-10-17\"}",
+        "create_date": "2026-01-01T00:00:00Z",
+        "description": null,
+        "force_detach_policies": false,
+        "id": "operations-on-duty",
+        "inline_policy": [],
+        "managed_policy_arns": [],
+        "max_session_duration": 3600,
+        "name": "operations-on-duty",
+        "name_prefix": "",
+        "path": "/",
+        "permissions_boundary": null,
+        "tags": null,
+        "tags_all": {},
+        "unique_id": "EXAMPLEoperations-on-duty"
+       }
+      },
+      {
+       "address": "module.signing.aws_iam_role.holder[\"price\"]",
+       "index": "price",
+       "mode": "managed",
+       "name": "holder",
+       "provider_name": "registry.terraform.io/hashicorp/aws",
+       "schema_version": 0,
+       "sensitive_values": {
+        "inline_policy": [],
+        "managed_policy_arns": [],
+        "tags_all": {}
+       },
+       "type": "aws_iam_role",
+       "values": {
+        "arn": "arn:aws:iam::111122223333:role/price-service",
+        "assume_role_policy": "{\"Statement\":[{\"Action\":\"sts:AssumeRole\",\"Effect\":\"Allow\",\"Principal\":{\"Service\":\"ec2.amazonaws.com\"}}],\"Version\":\"2012-10-17\"}",
+        "create_date": "2026-01-01T00:00:00Z",
+        "description": null,
+        "force_detach_policies": false,
+        "id": "price-service",
+        "inline_policy": [],
+        "managed_policy_arns": [],
+        "max_session_duration": 3600,
+        "name": "price-service",
+        "name_prefix": "",
+        "path": "/",
+        "permissions_boundary": null,
+        "tags": null,
+        "tags_all": {},
+        "unique_id": "EXAMPLEprice-service"
+       }
+      },
+      {
+       "address": "module.signing.aws_iam_role.holder[\"redeem\"]",
+       "index": "redeem",
+       "mode": "managed",
+       "name": "holder",
+       "provider_name": "registry.terraform.io/hashicorp/aws",
+       "schema_version": 0,
+       "sensitive_values": {
+        "inline_policy": [],
+        "managed_policy_arns": [],
+        "tags_all": {}
+       },
+       "type": "aws_iam_role",
+       "values": {
+        "arn": "arn:aws:iam::111122223333:role/payout-service",
+        "assume_role_policy": "{\"Statement\":[{\"Action\":\"sts:AssumeRole\",\"Effect\":\"Allow\",\"Principal\":{\"Service\":\"ec2.amazonaws.com\"}}],\"Version\":\"2012-10-17\"}",
+        "create_date": "2026-01-01T00:00:00Z",
+        "description": null,
+        "force_detach_policies": false,
+        "id": "payout-service",
+        "inline_policy": [],
+        "managed_policy_arns": [],
+        "max_session_duration": 3600,
+        "name": "payout-service",
+        "name_prefix": "",
+        "path": "/",
+        "permissions_boundary": null,
+        "tags": null,
+        "tags_all": {},
+        "unique_id": "EXAMPLEpayout-service"
+       }
+      },
+      {
+       "address": "module.signing.aws_iam_role.holder[\"swap\"]",
+       "index": "swap",
+       "mode": "managed",
+       "name": "holder",
+       "provider_name": "registry.terraform.io/hashicorp/aws",
+       "schema_version": 0,
+       "sensitive_values": {
+        "inline_policy": [],
+        "managed_policy_arns": [],
+        "tags_all": {}
+       },
+       "type": "aws_iam_role",
+       "values": {
+        "arn": "arn:aws:iam::111122223333:role/swap-service",
+        "assume_role_policy": "{\"Statement\":[{\"Action\":\"sts:AssumeRole\",\"Effect\":\"Allow\",\"Principal\":{\"Service\":\"ec2.amazonaws.com\"}}],\"Version\":\"2012-10-17\"}",
+        "create_date": "2026-01-01T00:00:00Z",
+        "description": null,
+        "force_detach_policies": false,
+        "id": "swap-service",
+        "inline_policy": [],
+        "managed_policy_arns": [],
+        "max_session_duration": 3600,
+        "name": "swap-service",
+        "name_prefix": "",
+        "path": "/",
+        "permissions_boundary": null,
+        "tags": null,
+        "tags_all": {},
+        "unique_id": "EXAMPLEswap-service"
+       }
+      },
+      {
+       "address": "module.signing.aws_iam_role.holder[\"treasury\"]",
+       "index": "treasury",
+       "mode": "managed",
+       "name": "holder",
+       "provider_name": "registry.terraform.io/hashicorp/aws",
+       "schema_version": 0,
+       "sensitive_values": {
+        "inline_policy": [],
+        "managed_policy_arns": [],
+        "tags_all": {}
+       },
+       "type": "aws_iam_role",
+       "values": {
+        "arn": "arn:aws:iam::111122223333:role/treasury",
+        "assume_role_policy": "{\"Statement\":[{\"Action\":\"sts:AssumeRole\",\"Effect\":\"Allow\",\"Principal\":{\"Service\":\"ec2.amazonaws.com\"}}],\"Version\":\"2012-10-17\"}",
+        "create_date": "2026-01-01T00:00:00Z",
+        "description": null,
+        "force_detach_policies": false,
+        "id": "treasury",
+        "inline_policy": [],
+        "managed_policy_arns": [],
+        "max_session_duration": 3600,
+        "name": "treasury",
+        "name_prefix": "",
+        "path": "/",
+        "permissions_boundary": null,
+        "tags": null,
+        "tags_all": {},
+        "unique_id": "EXAMPLEtreasury"
+       }
+      },
+      {
+       "address": "module.signing.aws_iam_role.holder[\"watcher\"]",
+       "index": "watcher",
+       "mode": "managed",
+       "name": "holder",
+       "provider_name": "registry.terraform.io/hashicorp/aws",
+       "schema_version": 0,
+       "sensitive_values": {
+        "inline_policy": [],
+        "managed_policy_arns": [],
+        "tags_all": {}
+       },
+       "type": "aws_iam_role",
+       "values": {
+        "arn": "arn:aws:iam::111122223333:role/watcher",
+        "assume_role_policy": "{\"Statement\":[{\"Action\":\"sts:AssumeRole\",\"Effect\":\"Allow\",\"Principal\":{\"Service\":\"ec2.amazonaws.com\"}}],\"Version\":\"2012-10-17\"}",
+        "create_date": "2026-01-01T00:00:00Z",
+        "description": null,
+        "force_detach_policies": false,
+        "id": "watcher",
+        "inline_policy": [],
+        "managed_policy_arns": [],
+        "max_session_duration": 3600,
+        "name": "watcher",
+        "name_prefix": "",
+        "path": "/",
+        "permissions_boundary": null,
+        "tags": null,
+        "tags_all": {},
+        "unique_id": "EXAMPLEwatcher"
+       }
+      },
+      {
+       "address": "module.signing.aws_iam_role_policy.sign[\"admin\"]",
+       "index": "admin",
+       "mode": "managed",
+       "name": "sign",
+       "provider_name": "registry.terraform.io/hashicorp/aws",
+       "schema_version": 0,
+       "sensitive_values": {},
+       "type": "aws_iam_role_policy",
+       "values": {
+        "id": "founders:sign",
+        "name": "sign",
+        "name_prefix": "",
+        "policy": "{\"Statement\":[{\"Action\":[\"kms:Sign\",\"kms:GetPublicKey\"],\"Effect\":\"Allow\",\"Resource\":\"arn:aws:kms:eu-central-1:111122223333:key/example-admin\"}],\"Version\":\"2012-10-17\"}",
+        "role": "founders"
+       }
+      },
+      {
+       "address": "module.signing.aws_iam_role_policy.sign[\"allowlist\"]",
+       "index": "allowlist",
+       "mode": "managed",
+       "name": "sign",
+       "provider_name": "registry.terraform.io/hashicorp/aws",
+       "schema_version": 0,
+       "sensitive_values": {},
+       "type": "aws_iam_role_policy",
+       "values": {
+        "id": "compliance:sign",
+        "name": "sign",
+        "name_prefix": "",
+        "policy": "{\"Statement\":[{\"Action\":[\"kms:Sign\",\"kms:GetPublicKey\"],\"Effect\":\"Allow\",\"Resource\":\"arn:aws:kms:eu-central-1:111122223333:key/example-allowlist\"}],\"Version\":\"2012-10-17\"}",
+        "role": "compliance"
+       }
+      },
+      {
+       "address": "module.signing.aws_iam_role_policy.sign[\"mint\"]",
+       "index": "mint",
+       "mode": "managed",
+       "name": "sign",
+       "provider_name": "registry.terraform.io/hashicorp/aws",
+       "schema_version": 0,
+       "sensitive_values": {},
+       "type": "aws_iam_role_policy",
+       "values": {
+        "id": "mint-service:sign",
+        "name": "sign",
+        "name_prefix": "",
+        "policy": "{\"Statement\":[{\"Action\":[\"kms:Sign\",\"kms:GetPublicKey\"],\"Effect\":\"Allow\",\"Resource\":\"arn:aws:kms:eu-central-1:111122223333:key/example-mint\"}],\"Version\":\"2012-10-17\"}",
+        "role": "mint-service"
+       }
+      },
+      {
+       "address": "module.signing.aws_iam_role_policy.sign[\"operations\"]",
+       "index": "operations",
+       "mode": "managed",
+       "name": "sign",
+       "provider_name": "registry.terraform.io/hashicorp/aws",
+       "schema_version": 0,
+       "sensitive_values": {},
+       "type": "aws_iam_role_policy",
+       "values": {
+        "id": "operations-on-duty:sign",
+        "name": "sign",
+        "name_prefix": "",
+        "policy": "{\"Statement\":[{\"Action\":[\"kms:Sign\",\"kms:GetPublicKey\"],\"Effect\":\"Allow\",\"Resource\":\"arn:aws:kms:eu-central-1:111122223333:key/example-operations\"}],\"Version\":\"2012-10-17\"}",
+        "role": "operations-on-duty"
+       }
+      },
+      {
+       "address": "module.signing.aws_iam_role_policy.sign[\"price\"]",
+       "index": "price",
+       "mode": "managed",
+       "name": "sign",
+       "provider_name": "registry.terraform.io/hashicorp/aws",
+       "schema_version": 0,
+       "sensitive_values": {},
+       "type": "aws_iam_role_policy",
+       "values": {
+        "id": "price-service:sign",
+        "name": "sign",
+        "name_prefix": "",
+        "policy": "{\"Statement\":[{\"Action\":[\"kms:Sign\",\"kms:GetPublicKey\"],\"Effect\":\"Allow\",\"Resource\":\"arn:aws:kms:eu-central-1:111122223333:key/example-price\"}],\"Version\":\"2012-10-17\"}",
+        "role": "price-service"
+       }
+      },
+      {
+       "address": "module.signing.aws_iam_role_policy.sign[\"redeem\"]",
+       "index": "redeem",
+       "mode": "managed",
+       "name": "sign",
+       "provider_name": "registry.terraform.io/hashicorp/aws",
+       "schema_version": 0,
+       "sensitive_values": {},
+       "type": "aws_iam_role_policy",
+       "values": {
+        "id": "payout-service:sign",
+        "name": "sign",
+        "name_prefix": "",
+        "policy": "{\"Statement\":[{\"Action\":[\"kms:Sign\",\"kms:GetPublicKey\"],\"Effect\":\"Allow\",\"Resource\":\"arn:aws:kms:eu-central-1:111122223333:key/example-redeem\"}],\"Version\":\"2012-10-17\"}",
+        "role": "payout-service"
+       }
+      },
+      {
+       "address": "module.signing.aws_iam_role_policy.sign[\"swap\"]",
+       "index": "swap",
+       "mode": "managed",
+       "name": "sign",
+       "provider_name": "registry.terraform.io/hashicorp/aws",
+       "schema_version": 0,
+       "sensitive_values": {},
+       "type": "aws_iam_role_policy",
+       "values": {
+        "id": "swap-service:sign",
+        "name": "sign",
+        "name_prefix": "",
+        "policy": "{\"Statement\":[{\"Action\":[\"kms:Sign\",\"kms:GetPublicKey\"],\"Effect\":\"Allow\",\"Resource\":\"arn:aws:kms:eu-central-1:111122223333:key/example-swap\"}],\"Version\":\"2012-10-17\"}",
+        "role": "swap-service"
+       }
+      },
+      {
+       "address": "module.signing.aws_iam_role_policy.sign[\"treasury\"]",
+       "index": "treasury",
+       "mode": "managed",
+       "name": "sign",
+       "provider_name": "registry.terraform.io/hashicorp/aws",
+       "schema_version": 0,
+       "sensitive_values": {},
+       "type": "aws_iam_role_policy",
+       "values": {
+        "id": "treasury:sign",
+        "name": "sign",
+        "name_prefix": "",
+        "policy": "{\"Statement\":[{\"Action\":[\"kms:Sign\",\"kms:GetPublicKey\"],\"Effect\":\"Allow\",\"Resource\":\"arn:aws:kms:eu-central-1:111122223333:key/example-treasury\"}],\"Version\":\"2012-10-17\"}",
+        "role": "treasury"
+       }
+      },
+      {
+       "address": "module.signing.aws_iam_role_policy.sign[\"watcher\"]",
+       "index": "watcher",
+       "mode": "managed",
+       "name": "sign",
+       "provider_name": "registry.terraform.io/hashicorp/aws",
+       "schema_version": 0,
+       "sensitive_values": {},
+       "type": "aws_iam_role_policy",
+       "values": {
+        "id": "watcher:sign",
+        "name": "sign",
+        "name_prefix": "",
+        "policy": "{\"Statement\":[{\"Action\":[\"kms:Sign\",\"kms:GetPublicKey\"],\"Effect\":\"Allow\",\"Resource\":\"arn:aws:kms:eu-central-1:111122223333:key/example-watcher\"}],\"Version\":\"2012-10-17\"}",
+        "role": "watcher"
+       }
+      },
+      {
+       "address": "module.signing.aws_kms_alias.slot[\"admin\"]",
+       "index": "admin",
+       "mode": "managed",
+       "name": "slot",
+       "provider_name": "registry.terraform.io/hashicorp/aws",
+       "schema_version": 0,
+       "sensitive_values": {},
+       "type": "aws_kms_alias",
+       "values": {
+        "arn": "arn:aws:kms:eu-central-1:111122223333:alias/issuer/admin",
+        "id": "alias/issuer/admin",
+        "name": "alias/issuer/admin",
+        "name_prefix": null,
+        "region": "eu-central-1",
+        "target_key_arn": "arn:aws:kms:eu-central-1:111122223333:key/example-admin",
+        "target_key_id": "example-admin"
+       }
+      },
+      {
+       "address": "module.signing.aws_kms_alias.slot[\"allowlist\"]",
+       "index": "allowlist",
+       "mode": "managed",
+       "name": "slot",
+       "provider_name": "registry.terraform.io/hashicorp/aws",
+       "schema_version": 0,
+       "sensitive_values": {},
+       "type": "aws_kms_alias",
+       "values": {
+        "arn": "arn:aws:kms:eu-central-1:111122223333:alias/issuer/allowlist",
+        "id": "alias/issuer/allowlist",
+        "name": "alias/issuer/allowlist",
+        "name_prefix": null,
+        "region": "eu-central-1",
+        "target_key_arn": "arn:aws:kms:eu-central-1:111122223333:key/example-allowlist",
+        "target_key_id": "example-allowlist"
+       }
+      },
+      {
+       "address": "module.signing.aws_kms_alias.slot[\"mint\"]",
+       "index": "mint",
+       "mode": "managed",
+       "name": "slot",
+       "provider_name": "registry.terraform.io/hashicorp/aws",
+       "schema_version": 0,
+       "sensitive_values": {},
+       "type": "aws_kms_alias",
+       "values": {
+        "arn": "arn:aws:kms:eu-central-1:111122223333:alias/issuer/mint",
+        "id": "alias/issuer/mint",
+        "name": "alias/issuer/mint",
+        "name_prefix": null,
+        "region": "eu-central-1",
+        "target_key_arn": "arn:aws:kms:eu-central-1:111122223333:key/example-mint",
+        "target_key_id": "example-mint"
+       }
+      },
+      {
+       "address": "module.signing.aws_kms_alias.slot[\"operations\"]",
+       "index": "operations",
+       "mode": "managed",
+       "name": "slot",
+       "provider_name": "registry.terraform.io/hashicorp/aws",
+       "schema_version": 0,
+       "sensitive_values": {},
+       "type": "aws_kms_alias",
+       "values": {
+        "arn": "arn:aws:kms:eu-central-1:111122223333:alias/issuer/operations",
+        "id": "alias/issuer/operations",
+        "name": "alias/issuer/operations",
+        "name_prefix": null,
+        "region": "eu-central-1",
+        "target_key_arn": "arn:aws:kms:eu-central-1:111122223333:key/example-operations",
+        "target_key_id": "example-operations"
+       }
+      },
+      {
+       "address": "module.signing.aws_kms_alias.slot[\"price\"]",
+       "index": "price",
+       "mode": "managed",
+       "name": "slot",
+       "provider_name": "registry.terraform.io/hashicorp/aws",
+       "schema_version": 0,
+       "sensitive_values": {},
+       "type": "aws_kms_alias",
+       "values": {
+        "arn": "arn:aws:kms:eu-central-1:111122223333:alias/issuer/price",
+        "id": "alias/issuer/price",
+        "name": "alias/issuer/price",
+        "name_prefix": null,
+        "region": "eu-central-1",
+        "target_key_arn": "arn:aws:kms:eu-central-1:111122223333:key/example-price",
+        "target_key_id": "example-price"
+       }
+      },
+      {
+       "address": "module.signing.aws_kms_alias.slot[\"redeem\"]",
+       "index": "redeem",
+       "mode": "managed",
+       "name": "slot",
+       "provider_name": "registry.terraform.io/hashicorp/aws",
+       "schema_version": 0,
+       "sensitive_values": {},
+       "type": "aws_kms_alias",
+       "values": {
+        "arn": "arn:aws:kms:eu-central-1:111122223333:alias/issuer/redeem",
+        "id": "alias/issuer/redeem",
+        "name": "alias/issuer/redeem",
+        "name_prefix": null,
+        "region": "eu-central-1",
+        "target_key_arn": "arn:aws:kms:eu-central-1:111122223333:key/example-redeem",
+        "target_key_id": "example-redeem"
+       }
+      },
+      {
+       "address": "module.signing.aws_kms_alias.slot[\"second-signature\"]",
+       "index": "second-signature",
+       "mode": "managed",
+       "name": "slot",
+       "provider_name": "registry.terraform.io/hashicorp/aws",
+       "schema_version": 0,
+       "sensitive_values": {},
+       "type": "aws_kms_alias",
+       "values": {
+        "arn": "arn:aws:kms:eu-central-1:111122223333:alias/issuer/second-signature",
+        "id": "alias/issuer/second-signature",
+        "name": "alias/issuer/second-signature",
+        "name_prefix": null,
+        "region": "eu-central-1",
+        "target_key_arn": "arn:aws:kms:eu-central-1:111122223333:key/example-operations",
+        "target_key_id": "example-operations"
+       }
+      },
+      {
+       "address": "module.signing.aws_kms_alias.slot[\"swap\"]",
+       "index": "swap",
+       "mode": "managed",
+       "name": "slot",
+       "provider_name": "registry.terraform.io/hashicorp/aws",
+       "schema_version": 0,
+       "sensitive_values": {},
+       "type": "aws_kms_alias",
+       "values": {
+        "arn": "arn:aws:kms:eu-central-1:111122223333:alias/issuer/swap",
+        "id": "alias/issuer/swap",
+        "name": "alias/issuer/swap",
+        "name_prefix": null,
+        "region": "eu-central-1",
+        "target_key_arn": "arn:aws:kms:eu-central-1:111122223333:key/example-swap",
+        "target_key_id": "example-swap"
+       }
+      },
+      {
+       "address": "module.signing.aws_kms_alias.slot[\"watcher\"]",
+       "index": "watcher",
+       "mode": "managed",
+       "name": "slot",
+       "provider_name": "registry.terraform.io/hashicorp/aws",
+       "schema_version": 0,
+       "sensitive_values": {},
+       "type": "aws_kms_alias",
+       "values": {
+        "arn": "arn:aws:kms:eu-central-1:111122223333:alias/issuer/watcher",
+        "id": "alias/issuer/watcher",
+        "name": "alias/issuer/watcher",
+        "name_prefix": null,
+        "region": "eu-central-1",
+        "target_key_arn": "arn:aws:kms:eu-central-1:111122223333:key/example-watcher",
+        "target_key_id": "example-watcher"
+       }
+      },
+      {
+       "address": "module.signing.aws_kms_key.signing[\"admin\"]",
+       "index": "admin",
+       "mode": "managed",
+       "name": "signing",
+       "provider_name": "registry.terraform.io/hashicorp/aws",
+       "schema_version": 0,
+       "sensitive_values": {
+        "tags_all": {}
+       },
+       "type": "aws_kms_key",
+       "values": {
+        "arn": "arn:aws:kms:eu-central-1:111122223333:key/example-admin",
+        "bypass_policy_lockout_safety_check": false,
+        "custom_key_store_id": null,
+        "customer_master_key_spec": "ECC_NIST_EDWARDS25519",
+        "deletion_window_in_days": null,
+        "description": "signing key: admin",
+        "enable_key_rotation": false,
+        "id": "example-admin",
+        "is_enabled": true,
+        "key_id": "example-admin",
+        "key_usage": "SIGN_VERIFY",
+        "multi_region": null,
+        "policy": "{\"Statement\":[{\"Action\":\"kms:*\",\"Effect\":\"Allow\",\"Principal\":{\"AWS\":\"arn:aws:iam::111122223333:root\"},\"Resource\":\"*\",\"Sid\":\"RolesOfThisAccount\"}],\"Version\":\"2012-10-17\"}",
+        "region": "eu-central-1",
+        "rotation_period_in_days": null,
+        "tags": null,
+        "tags_all": {},
+        "timeouts": null,
+        "xks_key_id": null
+       }
+      },
+      {
+       "address": "module.signing.aws_kms_key.signing[\"allowlist\"]",
+       "index": "allowlist",
+       "mode": "managed",
+       "name": "signing",
+       "provider_name": "registry.terraform.io/hashicorp/aws",
+       "schema_version": 0,
+       "sensitive_values": {
+        "tags_all": {}
+       },
+       "type": "aws_kms_key",
+       "values": {
+        "arn": "arn:aws:kms:eu-central-1:111122223333:key/example-allowlist",
+        "bypass_policy_lockout_safety_check": false,
+        "custom_key_store_id": null,
+        "customer_master_key_spec": "ECC_NIST_EDWARDS25519",
+        "deletion_window_in_days": null,
+        "description": "signing key: allowlist",
+        "enable_key_rotation": false,
+        "id": "example-allowlist",
+        "is_enabled": true,
+        "key_id": "example-allowlist",
+        "key_usage": "SIGN_VERIFY",
+        "multi_region": null,
+        "policy": "{\"Statement\":[{\"Action\":\"kms:*\",\"Effect\":\"Allow\",\"Principal\":{\"AWS\":\"arn:aws:iam::111122223333:root\"},\"Resource\":\"*\",\"Sid\":\"RolesOfThisAccount\"}],\"Version\":\"2012-10-17\"}",
+        "region": "eu-central-1",
+        "rotation_period_in_days": null,
+        "tags": null,
+        "tags_all": {},
+        "timeouts": null,
+        "xks_key_id": null
+       }
+      },
+      {
+       "address": "module.signing.aws_kms_key.signing[\"mint\"]",
+       "index": "mint",
+       "mode": "managed",
+       "name": "signing",
+       "provider_name": "registry.terraform.io/hashicorp/aws",
+       "schema_version": 0,
+       "sensitive_values": {
+        "tags_all": {}
+       },
+       "type": "aws_kms_key",
+       "values": {
+        "arn": "arn:aws:kms:eu-central-1:111122223333:key/example-mint",
+        "bypass_policy_lockout_safety_check": false,
+        "custom_key_store_id": null,
+        "customer_master_key_spec": "ECC_NIST_EDWARDS25519",
+        "deletion_window_in_days": null,
+        "description": "signing key: mint",
+        "enable_key_rotation": false,
+        "id": "example-mint",
+        "is_enabled": true,
+        "key_id": "example-mint",
+        "key_usage": "SIGN_VERIFY",
+        "multi_region": null,
+        "policy": "{\"Statement\":[{\"Action\":\"kms:*\",\"Effect\":\"Allow\",\"Principal\":{\"AWS\":\"arn:aws:iam::111122223333:root\"},\"Resource\":\"*\",\"Sid\":\"RolesOfThisAccount\"}],\"Version\":\"2012-10-17\"}",
+        "region": "eu-central-1",
+        "rotation_period_in_days": null,
+        "tags": null,
+        "tags_all": {},
+        "timeouts": null,
+        "xks_key_id": null
+       }
+      },
+      {
+       "address": "module.signing.aws_kms_key.signing[\"operations\"]",
+       "index": "operations",
+       "mode": "managed",
+       "name": "signing",
+       "provider_name": "registry.terraform.io/hashicorp/aws",
+       "schema_version": 0,
+       "sensitive_values": {
+        "tags_all": {}
+       },
+       "type": "aws_kms_key",
+       "values": {
+        "arn": "arn:aws:kms:eu-central-1:111122223333:key/example-operations",
+        "bypass_policy_lockout_safety_check": false,
+        "custom_key_store_id": null,
+        "customer_master_key_spec": "ECC_NIST_EDWARDS25519",
+        "deletion_window_in_days": null,
+        "description": "signing key: operations",
+        "enable_key_rotation": false,
+        "id": "example-operations",
+        "is_enabled": true,
+        "key_id": "example-operations",
+        "key_usage": "SIGN_VERIFY",
+        "multi_region": null,
+        "policy": "{\"Statement\":[{\"Action\":\"kms:*\",\"Effect\":\"Allow\",\"Principal\":{\"AWS\":\"arn:aws:iam::111122223333:root\"},\"Resource\":\"*\",\"Sid\":\"RolesOfThisAccount\"},{\"Action\":\"kms:Sign\",\"Effect\":\"Allow\",\"Principal\":{\"AWS\":\"arn:aws:iam::111122223333:role/ci-agents\"},\"Resource\":\"*\",\"Sid\":\"DeploymentsMayPause\"}],\"Version\":\"2012-10-17\"}",
+        "region": "eu-central-1",
+        "rotation_period_in_days": null,
+        "tags": null,
+        "tags_all": {},
+        "timeouts": null,
+        "xks_key_id": null
+       }
+      },
+      {
+       "address": "module.signing.aws_kms_key.signing[\"price\"]",
+       "index": "price",
+       "mode": "managed",
+       "name": "signing",
+       "provider_name": "registry.terraform.io/hashicorp/aws",
+       "schema_version": 0,
+       "sensitive_values": {
+        "tags_all": {}
+       },
+       "type": "aws_kms_key",
+       "values": {
+        "arn": "arn:aws:kms:eu-central-1:111122223333:key/example-price",
+        "bypass_policy_lockout_safety_check": false,
+        "custom_key_store_id": null,
+        "customer_master_key_spec": "ECC_NIST_EDWARDS25519",
+        "deletion_window_in_days": null,
+        "description": "signing key: price",
+        "enable_key_rotation": false,
+        "id": "example-price",
+        "is_enabled": true,
+        "key_id": "example-price",
+        "key_usage": "SIGN_VERIFY",
+        "multi_region": null,
+        "policy": "{\"Statement\":[{\"Action\":\"kms:*\",\"Effect\":\"Allow\",\"Principal\":{\"AWS\":\"arn:aws:iam::111122223333:root\"},\"Resource\":\"*\",\"Sid\":\"RolesOfThisAccount\"}],\"Version\":\"2012-10-17\"}",
+        "region": "eu-central-1",
+        "rotation_period_in_days": null,
+        "tags": null,
+        "tags_all": {},
+        "timeouts": null,
+        "xks_key_id": null
+       }
+      },
+      {
+       "address": "module.signing.aws_kms_key.signing[\"redeem\"]",
+       "index": "redeem",
+       "mode": "managed",
+       "name": "signing",
+       "provider_name": "registry.terraform.io/hashicorp/aws",
+       "schema_version": 0,
+       "sensitive_values": {
+        "tags_all": {}
+       },
+       "type": "aws_kms_key",
+       "values": {
+        "arn": "arn:aws:kms:eu-central-1:111122223333:key/example-redeem",
+        "bypass_policy_lockout_safety_check": false,
+        "custom_key_store_id": null,
+        "customer_master_key_spec": "ECC_NIST_EDWARDS25519",
+        "deletion_window_in_days": null,
+        "description": "signing key: redeem",
+        "enable_key_rotation": false,
+        "id": "example-redeem",
+        "is_enabled": true,
+        "key_id": "example-redeem",
+        "key_usage": "SIGN_VERIFY",
+        "multi_region": null,
+        "policy": "{\"Statement\":[{\"Action\":\"kms:*\",\"Effect\":\"Allow\",\"Principal\":{\"AWS\":\"arn:aws:iam::111122223333:root\"},\"Resource\":\"*\",\"Sid\":\"RolesOfThisAccount\"}],\"Version\":\"2012-10-17\"}",
+        "region": "eu-central-1",
+        "rotation_period_in_days": null,
+        "tags": null,
+        "tags_all": {},
+        "timeouts": null,
+        "xks_key_id": null
+       }
+      },
+      {
+       "address": "module.signing.aws_kms_key.signing[\"swap\"]",
+       "index": "swap",
+       "mode": "managed",
+       "name": "signing",
+       "provider_name": "registry.terraform.io/hashicorp/aws",
+       "schema_version": 0,
+       "sensitive_values": {
+        "tags_all": {}
+       },
+       "type": "aws_kms_key",
+       "values": {
+        "arn": "arn:aws:kms:eu-central-1:111122223333:key/example-swap",
+        "bypass_policy_lockout_safety_check": false,
+        "custom_key_store_id": null,
+        "customer_master_key_spec": "ECC_NIST_EDWARDS25519",
+        "deletion_window_in_days": null,
+        "description": "signing key: swap",
+        "enable_key_rotation": false,
+        "id": "example-swap",
+        "is_enabled": true,
+        "key_id": "example-swap",
+        "key_usage": "SIGN_VERIFY",
+        "multi_region": null,
+        "policy": "{\"Statement\":[{\"Action\":\"kms:*\",\"Effect\":\"Allow\",\"Principal\":{\"AWS\":\"arn:aws:iam::111122223333:root\"},\"Resource\":\"*\",\"Sid\":\"RolesOfThisAccount\"}],\"Version\":\"2012-10-17\"}",
+        "region": "eu-central-1",
+        "rotation_period_in_days": null,
+        "tags": null,
+        "tags_all": {},
+        "timeouts": null,
+        "xks_key_id": null
+       }
+      },
+      {
+       "address": "module.signing.aws_kms_key.signing[\"treasury\"]",
+       "index": "treasury",
+       "mode": "managed",
+       "name": "signing",
+       "provider_name": "registry.terraform.io/hashicorp/aws",
+       "schema_version": 0,
+       "sensitive_values": {
+        "tags_all": {}
+       },
+       "type": "aws_kms_key",
+       "values": {
+        "arn": "arn:aws:kms:eu-central-1:111122223333:key/example-treasury",
+        "bypass_policy_lockout_safety_check": false,
+        "custom_key_store_id": null,
+        "customer_master_key_spec": "ECC_NIST_EDWARDS25519",
+        "deletion_window_in_days": null,
+        "description": "signing key: treasury",
+        "enable_key_rotation": false,
+        "id": "example-treasury",
+        "is_enabled": true,
+        "key_id": "example-treasury",
+        "key_usage": "SIGN_VERIFY",
+        "multi_region": null,
+        "policy": "{\"Statement\":[{\"Action\":\"kms:*\",\"Effect\":\"Allow\",\"Principal\":{\"AWS\":\"arn:aws:iam::111122223333:root\"},\"Resource\":\"*\",\"Sid\":\"RolesOfThisAccount\"}],\"Version\":\"2012-10-17\"}",
+        "region": "eu-central-1",
+        "rotation_period_in_days": null,
+        "tags": null,
+        "tags_all": {},
+        "timeouts": null,
+        "xks_key_id": null
+       }
+      },
+      {
+       "address": "module.signing.aws_kms_key.signing[\"watcher\"]",
+       "index": "watcher",
+       "mode": "managed",
+       "name": "signing",
+       "provider_name": "registry.terraform.io/hashicorp/aws",
+       "schema_version": 0,
+       "sensitive_values": {
+        "tags_all": {}
+       },
+       "type": "aws_kms_key",
+       "values": {
+        "arn": "arn:aws:kms:eu-central-1:111122223333:key/example-watcher",
+        "bypass_policy_lockout_safety_check": false,
+        "custom_key_store_id": null,
+        "customer_master_key_spec": "ECC_NIST_EDWARDS25519",
+        "deletion_window_in_days": null,
+        "description": "signing key: watcher",
+        "enable_key_rotation": false,
+        "id": "example-watcher",
+        "is_enabled": true,
+        "key_id": "example-watcher",
+        "key_usage": "SIGN_VERIFY",
+        "multi_region": null,
+        "policy": "{\"Statement\":[{\"Action\":\"kms:*\",\"Effect\":\"Allow\",\"Principal\":{\"AWS\":\"arn:aws:iam::111122223333:root\"},\"Resource\":\"*\",\"Sid\":\"RolesOfThisAccount\"}],\"Version\":\"2012-10-17\"}",
+        "region": "eu-central-1",
+        "rotation_period_in_days": null,
+        "tags": null,
+        "tags_all": {},
+        "timeouts": null,
+        "xks_key_id": null
+       }
+      }
+     ]
+    }
+   ],
+   "resources": [
+    {
+     "address": "aws_iam_openid_connect_provider.github",
+     "mode": "managed",
+     "name": "github",
+     "provider_name": "registry.terraform.io/hashicorp/aws",
+     "schema_version": 0,
+     "sensitive_values": {
+      "client_id_list": [
+       false
+      ],
+      "tags_all": {},
+      "thumbprint_list": []
+     },
+     "type": "aws_iam_openid_connect_provider",
+     "values": {
+      "arn": "arn:aws:iam::111122223333:oidc-provider/token.actions.githubusercontent.com",
+      "client_id_list": [
+       "sts.amazonaws.com"
+      ],
+      "id": "arn:aws:iam::111122223333:oidc-provider/token.actions.githubusercontent.com",
+      "tags": null,
+      "tags_all": {},
+      "thumbprint_list": [],
+      "url": "https://token.actions.githubusercontent.com"
+     }
+    },
+    {
+     "address": "aws_iam_role.ci_agents",
+     "mode": "managed",
+     "name": "ci_agents",
+     "provider_name": "registry.terraform.io/hashicorp/aws",
+     "schema_version": 0,
+     "sensitive_values": {
+      "inline_policy": [],
+      "managed_policy_arns": [],
+      "tags_all": {}
+     },
+     "type": "aws_iam_role",
+     "values": {
+      "arn": "arn:aws:iam::111122223333:role/ci-agents",
+      "assume_role_policy": "{\"Statement\":[{\"Action\":\"sts:AssumeRoleWithWebIdentity\",\"Condition\":{\"StringEquals\":{\"token.actions.githubusercontent.com:aud\":\"sts.amazonaws.com\"},\"StringLike\":{\"token.actions.githubusercontent.com:sub\":\"repo:example-issuer/platform:*\"}},\"Effect\":\"Allow\",\"Principal\":{\"Federated\":\"arn:aws:iam::111122223333:oidc-provider/token.actions.githubusercontent.com\"}}],\"Version\":\"2012-10-17\"}",
+      "create_date": "2026-01-01T00:00:00Z",
+      "description": null,
+      "force_detach_policies": false,
+      "id": "ci-agents",
+      "inline_policy": [],
+      "managed_policy_arns": [],
+      "max_session_duration": 3600,
+      "name": "ci-agents",
+      "name_prefix": "",
+      "path": "/",
+      "permissions_boundary": null,
+      "tags": null,
+      "tags_all": {},
+      "unique_id": "EXAMPLEci-agents"
+     }
+    },
+    {
+     "address": "aws_iam_role_policy.ci_deploy",
+     "mode": "managed",
+     "name": "ci_deploy",
+     "provider_name": "registry.terraform.io/hashicorp/aws",
+     "schema_version": 0,
+     "sensitive_values": {},
+     "type": "aws_iam_role_policy",
+     "values": {
+      "id": "ci-agents:deploy",
+      "name": "deploy",
+      "name_prefix": "",
+      "policy": "{\"Version\":\"2012-10-17\",\"Statement\":[{\"Action\":[\"kms:DescribeKey\",\"kms:ListAliases\",\"iam:Get*\",\"iam:List*\",\"ssm:GetParameter*\"],\"Effect\":\"Allow\",\"Resource\":\"*\",\"Sid\":\"ReadForPlans\"}]}",
+      "role": "ci-agents"
+     }
+    }
+   ]
+  }
+ },
+ "prior_state": {
+  "format_version": "1.0",
+  "terraform_version": "1.17.3",
+  "values": {
+   "root_module": {
+    "child_modules": [
+     {
+      "address": "module.limits",
+      "resources": [
+       {
+        "address": "module.limits.aws_ssm_parameter.limit[\"admin/waits_hours\"]",
+        "index": "admin/waits_hours",
+        "mode": "managed",
+        "name": "limit",
+        "provider_name": "registry.terraform.io/hashicorp/aws",
+        "schema_version": 0,
+        "sensitive_values": {
+         "tags_all": {},
+         "value": true,
+         "value_wo": true
+        },
+        "type": "aws_ssm_parameter",
+        "values": {
+         "allowed_pattern": "",
+         "arn": "arn:aws:ssm:eu-central-1:111122223333:parameter/issuer/ledger/admin/waits_hours",
+         "data_type": "text",
+         "description": "",
+         "has_value_wo": null,
+         "id": "/issuer/ledger/admin/waits_hours",
+         "insecure_value": null,
+         "key_id": "",
+         "name": "/issuer/ledger/admin/waits_hours",
+         "overwrite": null,
+         "region": "eu-central-1",
+         "tags": null,
+         "tags_all": {},
+         "tier": "Standard",
+         "type": "String",
+         "value": "48",
+         "value_wo": null,
+         "value_wo_version": null,
+         "version": 1
+        }
+       },
+       {
+        "address": "module.limits.aws_ssm_parameter.limit[\"redeem/cap\"]",
+        "index": "redeem/cap",
+        "mode": "managed",
+        "name": "limit",
+        "provider_name": "registry.terraform.io/hashicorp/aws",
+        "schema_version": 0,
+        "sensitive_values": {
+         "tags_all": {},
+         "value": true,
+         "value_wo": true
+        },
+        "type": "aws_ssm_parameter",
+        "values": {
+         "allowed_pattern": "",
+         "arn": "arn:aws:ssm:eu-central-1:111122223333:parameter/issuer/ledger/redeem/cap",
+         "data_type": "text",
+         "description": "",
+         "has_value_wo": null,
+         "id": "/issuer/ledger/redeem/cap",
+         "insecure_value": null,
+         "key_id": "",
+         "name": "/issuer/ledger/redeem/cap",
+         "overwrite": null,
+         "region": "eu-central-1",
+         "tags": null,
+         "tags_all": {},
+         "tier": "Standard",
+         "type": "String",
+         "value": "300000",
+         "value_wo": null,
+         "value_wo_version": null,
+         "version": 1
+        }
+       }
+      ]
+     },
+     {
+      "address": "module.signing",
+      "resources": [
+       {
+        "address": "module.signing.aws_iam_role.holder[\"admin\"]",
+        "index": "admin",
+        "mode": "managed",
+        "name": "holder",
+        "provider_name": "registry.terraform.io/hashicorp/aws",
+        "schema_version": 0,
+        "sensitive_values": {
+         "inline_policy": [],
+         "managed_policy_arns": [],
+         "tags_all": {}
+        },
+        "type": "aws_iam_role",
+        "values": {
+         "arn": "arn:aws:iam::111122223333:role/founders",
+         "assume_role_policy": "{\"Statement\":[{\"Action\":\"sts:AssumeRole\",\"Effect\":\"Allow\",\"Principal\":{\"Service\":\"ec2.amazonaws.com\"}}],\"Version\":\"2012-10-17\"}",
+         "create_date": "2026-01-01T00:00:00Z",
+         "description": null,
+         "force_detach_policies": false,
+         "id": "founders",
+         "inline_policy": [],
+         "managed_policy_arns": [],
+         "max_session_duration": 3600,
+         "name": "founders",
+         "name_prefix": "",
+         "path": "/",
+         "permissions_boundary": null,
+         "tags": null,
+         "tags_all": {},
+         "unique_id": "EXAMPLEfounders"
+        }
+       },
+       {
+        "address": "module.signing.aws_iam_role.holder[\"allowlist\"]",
+        "index": "allowlist",
+        "mode": "managed",
+        "name": "holder",
+        "provider_name": "registry.terraform.io/hashicorp/aws",
+        "schema_version": 0,
+        "sensitive_values": {
+         "inline_policy": [],
+         "managed_policy_arns": [],
+         "tags_all": {}
+        },
+        "type": "aws_iam_role",
+        "values": {
+         "arn": "arn:aws:iam::111122223333:role/compliance",
+         "assume_role_policy": "{\"Statement\":[{\"Action\":\"sts:AssumeRole\",\"Effect\":\"Allow\",\"Principal\":{\"Service\":\"ec2.amazonaws.com\"}}],\"Version\":\"2012-10-17\"}",
+         "create_date": "2026-01-01T00:00:00Z",
+         "description": null,
+         "force_detach_policies": false,
+         "id": "compliance",
+         "inline_policy": [],
+         "managed_policy_arns": [],
+         "max_session_duration": 3600,
+         "name": "compliance",
+         "name_prefix": "",
+         "path": "/",
+         "permissions_boundary": null,
+         "tags": null,
+         "tags_all": {},
+         "unique_id": "EXAMPLEcompliance"
+        }
+       },
+       {
+        "address": "module.signing.aws_iam_role.holder[\"mint\"]",
+        "index": "mint",
+        "mode": "managed",
+        "name": "holder",
+        "provider_name": "registry.terraform.io/hashicorp/aws",
+        "schema_version": 0,
+        "sensitive_values": {
+         "inline_policy": [],
+         "managed_policy_arns": [],
+         "tags_all": {}
+        },
+        "type": "aws_iam_role",
+        "values": {
+         "arn": "arn:aws:iam::111122223333:role/mint-service",
+         "assume_role_policy": "{\"Statement\":[{\"Action\":\"sts:AssumeRole\",\"Effect\":\"Allow\",\"Principal\":{\"Service\":\"ec2.amazonaws.com\"}}],\"Version\":\"2012-10-17\"}",
+         "create_date": "2026-01-01T00:00:00Z",
+         "description": null,
+         "force_detach_policies": false,
+         "id": "mint-service",
+         "inline_policy": [],
+         "managed_policy_arns": [],
+         "max_session_duration": 3600,
+         "name": "mint-service",
+         "name_prefix": "",
+         "path": "/",
+         "permissions_boundary": null,
+         "tags": null,
+         "tags_all": {},
+         "unique_id": "EXAMPLEmint-service"
+        }
+       },
+       {
+        "address": "module.signing.aws_iam_role.holder[\"operations\"]",
+        "index": "operations",
+        "mode": "managed",
+        "name": "holder",
+        "provider_name": "registry.terraform.io/hashicorp/aws",
+        "schema_version": 0,
+        "sensitive_values": {
+         "inline_policy": [],
+         "managed_policy_arns": [],
+         "tags_all": {}
+        },
+        "type": "aws_iam_role",
+        "values": {
+         "arn": "arn:aws:iam::111122223333:role/operations-on-duty",
+         "assume_role_policy": "{\"Statement\":[{\"Action\":\"sts:AssumeRole\",\"Effect\":\"Allow\",\"Principal\":{\"Service\":\"ec2.amazonaws.com\"}}],\"Version\":\"2012-10-17\"}",
+         "create_date": "2026-01-01T00:00:00Z",
+         "description": null,
+         "force_detach_policies": false,
+         "id": "operations-on-duty",
+         "inline_policy": [],
+         "managed_policy_arns": [],
+         "max_session_duration": 3600,
+         "name": "operations-on-duty",
+         "name_prefix": "",
+         "path": "/",
+         "permissions_boundary": null,
+         "tags": null,
+         "tags_all": {},
+         "unique_id": "EXAMPLEoperations-on-duty"
+        }
+       },
+       {
+        "address": "module.signing.aws_iam_role.holder[\"price\"]",
+        "index": "price",
+        "mode": "managed",
+        "name": "holder",
+        "provider_name": "registry.terraform.io/hashicorp/aws",
+        "schema_version": 0,
+        "sensitive_values": {
+         "inline_policy": [],
+         "managed_policy_arns": [],
+         "tags_all": {}
+        },
+        "type": "aws_iam_role",
+        "values": {
+         "arn": "arn:aws:iam::111122223333:role/price-service",
+         "assume_role_policy": "{\"Statement\":[{\"Action\":\"sts:AssumeRole\",\"Effect\":\"Allow\",\"Principal\":{\"Service\":\"ec2.amazonaws.com\"}}],\"Version\":\"2012-10-17\"}",
+         "create_date": "2026-01-01T00:00:00Z",
+         "description": null,
+         "force_detach_policies": false,
+         "id": "price-service",
+         "inline_policy": [],
+         "managed_policy_arns": [],
+         "max_session_duration": 3600,
+         "name": "price-service",
+         "name_prefix": "",
+         "path": "/",
+         "permissions_boundary": null,
+         "tags": null,
+         "tags_all": {},
+         "unique_id": "EXAMPLEprice-service"
+        }
+       },
+       {
+        "address": "module.signing.aws_iam_role.holder[\"redeem\"]",
+        "index": "redeem",
+        "mode": "managed",
+        "name": "holder",
+        "provider_name": "registry.terraform.io/hashicorp/aws",
+        "schema_version": 0,
+        "sensitive_values": {
+         "inline_policy": [],
+         "managed_policy_arns": [],
+         "tags_all": {}
+        },
+        "type": "aws_iam_role",
+        "values": {
+         "arn": "arn:aws:iam::111122223333:role/payout-service",
+         "assume_role_policy": "{\"Statement\":[{\"Action\":\"sts:AssumeRole\",\"Effect\":\"Allow\",\"Principal\":{\"Service\":\"ec2.amazonaws.com\"}}],\"Version\":\"2012-10-17\"}",
+         "create_date": "2026-01-01T00:00:00Z",
+         "description": null,
+         "force_detach_policies": false,
+         "id": "payout-service",
+         "inline_policy": [],
+         "managed_policy_arns": [],
+         "max_session_duration": 3600,
+         "name": "payout-service",
+         "name_prefix": "",
+         "path": "/",
+         "permissions_boundary": null,
+         "tags": null,
+         "tags_all": {},
+         "unique_id": "EXAMPLEpayout-service"
+        }
+       },
+       {
+        "address": "module.signing.aws_iam_role.holder[\"swap\"]",
+        "index": "swap",
+        "mode": "managed",
+        "name": "holder",
+        "provider_name": "registry.terraform.io/hashicorp/aws",
+        "schema_version": 0,
+        "sensitive_values": {
+         "inline_policy": [],
+         "managed_policy_arns": [],
+         "tags_all": {}
+        },
+        "type": "aws_iam_role",
+        "values": {
+         "arn": "arn:aws:iam::111122223333:role/swap-service",
+         "assume_role_policy": "{\"Statement\":[{\"Action\":\"sts:AssumeRole\",\"Effect\":\"Allow\",\"Principal\":{\"Service\":\"ec2.amazonaws.com\"}}],\"Version\":\"2012-10-17\"}",
+         "create_date": "2026-01-01T00:00:00Z",
+         "description": null,
+         "force_detach_policies": false,
+         "id": "swap-service",
+         "inline_policy": [],
+         "managed_policy_arns": [],
+         "max_session_duration": 3600,
+         "name": "swap-service",
+         "name_prefix": "",
+         "path": "/",
+         "permissions_boundary": null,
+         "tags": null,
+         "tags_all": {},
+         "unique_id": "EXAMPLEswap-service"
+        }
+       },
+       {
+        "address": "module.signing.aws_iam_role.holder[\"treasury\"]",
+        "index": "treasury",
+        "mode": "managed",
+        "name": "holder",
+        "provider_name": "registry.terraform.io/hashicorp/aws",
+        "schema_version": 0,
+        "sensitive_values": {
+         "inline_policy": [],
+         "managed_policy_arns": [],
+         "tags_all": {}
+        },
+        "type": "aws_iam_role",
+        "values": {
+         "arn": "arn:aws:iam::111122223333:role/treasury",
+         "assume_role_policy": "{\"Statement\":[{\"Action\":\"sts:AssumeRole\",\"Effect\":\"Allow\",\"Principal\":{\"Service\":\"ec2.amazonaws.com\"}}],\"Version\":\"2012-10-17\"}",
+         "create_date": "2026-01-01T00:00:00Z",
+         "description": null,
+         "force_detach_policies": false,
+         "id": "treasury",
+         "inline_policy": [],
+         "managed_policy_arns": [],
+         "max_session_duration": 3600,
+         "name": "treasury",
+         "name_prefix": "",
+         "path": "/",
+         "permissions_boundary": null,
+         "tags": null,
+         "tags_all": {},
+         "unique_id": "EXAMPLEtreasury"
+        }
+       },
+       {
+        "address": "module.signing.aws_iam_role.holder[\"watcher\"]",
+        "index": "watcher",
+        "mode": "managed",
+        "name": "holder",
+        "provider_name": "registry.terraform.io/hashicorp/aws",
+        "schema_version": 0,
+        "sensitive_values": {
+         "inline_policy": [],
+         "managed_policy_arns": [],
+         "tags_all": {}
+        },
+        "type": "aws_iam_role",
+        "values": {
+         "arn": "arn:aws:iam::111122223333:role/watcher",
+         "assume_role_policy": "{\"Statement\":[{\"Action\":\"sts:AssumeRole\",\"Effect\":\"Allow\",\"Principal\":{\"Service\":\"ec2.amazonaws.com\"}}],\"Version\":\"2012-10-17\"}",
+         "create_date": "2026-01-01T00:00:00Z",
+         "description": null,
+         "force_detach_policies": false,
+         "id": "watcher",
+         "inline_policy": [],
+         "managed_policy_arns": [],
+         "max_session_duration": 3600,
+         "name": "watcher",
+         "name_prefix": "",
+         "path": "/",
+         "permissions_boundary": null,
+         "tags": null,
+         "tags_all": {},
+         "unique_id": "EXAMPLEwatcher"
+        }
+       },
+       {
+        "address": "module.signing.aws_iam_role_policy.sign[\"admin\"]",
+        "depends_on": [
+         "module.signing.aws_iam_role.holder",
+         "module.signing.aws_kms_key.signing"
+        ],
+        "index": "admin",
+        "mode": "managed",
+        "name": "sign",
+        "provider_name": "registry.terraform.io/hashicorp/aws",
+        "schema_version": 0,
+        "sensitive_values": {},
+        "type": "aws_iam_role_policy",
+        "values": {
+         "id": "founders:sign",
+         "name": "sign",
+         "name_prefix": "",
+         "policy": "{\"Statement\":[{\"Action\":[\"kms:Sign\",\"kms:GetPublicKey\"],\"Effect\":\"Allow\",\"Resource\":\"arn:aws:kms:eu-central-1:111122223333:key/example-admin\"}],\"Version\":\"2012-10-17\"}",
+         "role": "founders"
+        }
+       },
+       {
+        "address": "module.signing.aws_iam_role_policy.sign[\"allowlist\"]",
+        "depends_on": [
+         "module.signing.aws_iam_role.holder",
+         "module.signing.aws_kms_key.signing"
+        ],
+        "index": "allowlist",
+        "mode": "managed",
+        "name": "sign",
+        "provider_name": "registry.terraform.io/hashicorp/aws",
+        "schema_version": 0,
+        "sensitive_values": {},
+        "type": "aws_iam_role_policy",
+        "values": {
+         "id": "compliance:sign",
+         "name": "sign",
+         "name_prefix": "",
+         "policy": "{\"Statement\":[{\"Action\":[\"kms:Sign\",\"kms:GetPublicKey\"],\"Effect\":\"Allow\",\"Resource\":\"arn:aws:kms:eu-central-1:111122223333:key/example-allowlist\"}],\"Version\":\"2012-10-17\"}",
+         "role": "compliance"
+        }
+       },
+       {
+        "address": "module.signing.aws_iam_role_policy.sign[\"mint\"]",
+        "depends_on": [
+         "module.signing.aws_iam_role.holder",
+         "module.signing.aws_kms_key.signing"
+        ],
+        "index": "mint",
+        "mode": "managed",
+        "name": "sign",
+        "provider_name": "registry.terraform.io/hashicorp/aws",
+        "schema_version": 0,
+        "sensitive_values": {},
+        "type": "aws_iam_role_policy",
+        "values": {
+         "id": "mint-service:sign",
+         "name": "sign",
+         "name_prefix": "",
+         "policy": "{\"Statement\":[{\"Action\":[\"kms:Sign\",\"kms:GetPublicKey\"],\"Effect\":\"Allow\",\"Resource\":\"arn:aws:kms:eu-central-1:111122223333:key/example-mint\"}],\"Version\":\"2012-10-17\"}",
+         "role": "mint-service"
+        }
+       },
+       {
+        "address": "module.signing.aws_iam_role_policy.sign[\"operations\"]",
+        "depends_on": [
+         "module.signing.aws_iam_role.holder",
+         "module.signing.aws_kms_key.signing"
+        ],
+        "index": "operations",
+        "mode": "managed",
+        "name": "sign",
+        "provider_name": "registry.terraform.io/hashicorp/aws",
+        "schema_version": 0,
+        "sensitive_values": {},
+        "type": "aws_iam_role_policy",
+        "values": {
+         "id": "operations-on-duty:sign",
+         "name": "sign",
+         "name_prefix": "",
+         "policy": "{\"Statement\":[{\"Action\":[\"kms:Sign\",\"kms:GetPublicKey\"],\"Effect\":\"Allow\",\"Resource\":\"arn:aws:kms:eu-central-1:111122223333:key/example-operations\"}],\"Version\":\"2012-10-17\"}",
+         "role": "operations-on-duty"
+        }
+       },
+       {
+        "address": "module.signing.aws_iam_role_policy.sign[\"price\"]",
+        "depends_on": [
+         "module.signing.aws_iam_role.holder",
+         "module.signing.aws_kms_key.signing"
+        ],
+        "index": "price",
+        "mode": "managed",
+        "name": "sign",
+        "provider_name": "registry.terraform.io/hashicorp/aws",
+        "schema_version": 0,
+        "sensitive_values": {},
+        "type": "aws_iam_role_policy",
+        "values": {
+         "id": "price-service:sign",
+         "name": "sign",
+         "name_prefix": "",
+         "policy": "{\"Statement\":[{\"Action\":[\"kms:Sign\",\"kms:GetPublicKey\"],\"Effect\":\"Allow\",\"Resource\":\"arn:aws:kms:eu-central-1:111122223333:key/example-price\"}],\"Version\":\"2012-10-17\"}",
+         "role": "price-service"
+        }
+       },
+       {
+        "address": "module.signing.aws_iam_role_policy.sign[\"redeem\"]",
+        "depends_on": [
+         "module.signing.aws_iam_role.holder",
+         "module.signing.aws_kms_key.signing"
+        ],
+        "index": "redeem",
+        "mode": "managed",
+        "name": "sign",
+        "provider_name": "registry.terraform.io/hashicorp/aws",
+        "schema_version": 0,
+        "sensitive_values": {},
+        "type": "aws_iam_role_policy",
+        "values": {
+         "id": "payout-service:sign",
+         "name": "sign",
+         "name_prefix": "",
+         "policy": "{\"Statement\":[{\"Action\":[\"kms:Sign\",\"kms:GetPublicKey\"],\"Effect\":\"Allow\",\"Resource\":\"arn:aws:kms:eu-central-1:111122223333:key/example-redeem\"}],\"Version\":\"2012-10-17\"}",
+         "role": "payout-service"
+        }
+       },
+       {
+        "address": "module.signing.aws_iam_role_policy.sign[\"swap\"]",
+        "depends_on": [
+         "module.signing.aws_iam_role.holder",
+         "module.signing.aws_kms_key.signing"
+        ],
+        "index": "swap",
+        "mode": "managed",
+        "name": "sign",
+        "provider_name": "registry.terraform.io/hashicorp/aws",
+        "schema_version": 0,
+        "sensitive_values": {},
+        "type": "aws_iam_role_policy",
+        "values": {
+         "id": "swap-service:sign",
+         "name": "sign",
+         "name_prefix": "",
+         "policy": "{\"Statement\":[{\"Action\":[\"kms:Sign\",\"kms:GetPublicKey\"],\"Effect\":\"Allow\",\"Resource\":\"arn:aws:kms:eu-central-1:111122223333:key/example-swap\"}],\"Version\":\"2012-10-17\"}",
+         "role": "swap-service"
+        }
+       },
+       {
+        "address": "module.signing.aws_iam_role_policy.sign[\"treasury\"]",
+        "depends_on": [
+         "module.signing.aws_iam_role.holder",
+         "module.signing.aws_kms_key.signing"
+        ],
+        "index": "treasury",
+        "mode": "managed",
+        "name": "sign",
+        "provider_name": "registry.terraform.io/hashicorp/aws",
+        "schema_version": 0,
+        "sensitive_values": {},
+        "type": "aws_iam_role_policy",
+        "values": {
+         "id": "treasury:sign",
+         "name": "sign",
+         "name_prefix": "",
+         "policy": "{\"Statement\":[{\"Action\":[\"kms:Sign\",\"kms:GetPublicKey\"],\"Effect\":\"Allow\",\"Resource\":\"arn:aws:kms:eu-central-1:111122223333:key/example-treasury\"}],\"Version\":\"2012-10-17\"}",
+         "role": "treasury"
+        }
+       },
+       {
+        "address": "module.signing.aws_iam_role_policy.sign[\"watcher\"]",
+        "depends_on": [
+         "module.signing.aws_iam_role.holder",
+         "module.signing.aws_kms_key.signing"
+        ],
+        "index": "watcher",
+        "mode": "managed",
+        "name": "sign",
+        "provider_name": "registry.terraform.io/hashicorp/aws",
+        "schema_version": 0,
+        "sensitive_values": {},
+        "type": "aws_iam_role_policy",
+        "values": {
+         "id": "watcher:sign",
+         "name": "sign",
+         "name_prefix": "",
+         "policy": "{\"Statement\":[{\"Action\":[\"kms:Sign\",\"kms:GetPublicKey\"],\"Effect\":\"Allow\",\"Resource\":\"arn:aws:kms:eu-central-1:111122223333:key/example-watcher\"}],\"Version\":\"2012-10-17\"}",
+         "role": "watcher"
+        }
+       },
+       {
+        "address": "module.signing.aws_kms_alias.slot[\"admin\"]",
+        "depends_on": [
+         "module.signing.aws_kms_key.signing"
+        ],
+        "index": "admin",
+        "mode": "managed",
+        "name": "slot",
+        "provider_name": "registry.terraform.io/hashicorp/aws",
+        "schema_version": 0,
+        "sensitive_values": {},
+        "type": "aws_kms_alias",
+        "values": {
+         "arn": "arn:aws:kms:eu-central-1:111122223333:alias/issuer/admin",
+         "id": "alias/issuer/admin",
+         "name": "alias/issuer/admin",
+         "name_prefix": null,
+         "region": "eu-central-1",
+         "target_key_arn": "arn:aws:kms:eu-central-1:111122223333:key/example-admin",
+         "target_key_id": "example-admin"
+        }
+       },
+       {
+        "address": "module.signing.aws_kms_alias.slot[\"allowlist\"]",
+        "depends_on": [
+         "module.signing.aws_kms_key.signing"
+        ],
+        "index": "allowlist",
+        "mode": "managed",
+        "name": "slot",
+        "provider_name": "registry.terraform.io/hashicorp/aws",
+        "schema_version": 0,
+        "sensitive_values": {},
+        "type": "aws_kms_alias",
+        "values": {
+         "arn": "arn:aws:kms:eu-central-1:111122223333:alias/issuer/allowlist",
+         "id": "alias/issuer/allowlist",
+         "name": "alias/issuer/allowlist",
+         "name_prefix": null,
+         "region": "eu-central-1",
+         "target_key_arn": "arn:aws:kms:eu-central-1:111122223333:key/example-allowlist",
+         "target_key_id": "example-allowlist"
+        }
+       },
+       {
+        "address": "module.signing.aws_kms_alias.slot[\"mint\"]",
+        "depends_on": [
+         "module.signing.aws_kms_key.signing"
+        ],
+        "index": "mint",
+        "mode": "managed",
+        "name": "slot",
+        "provider_name": "registry.terraform.io/hashicorp/aws",
+        "schema_version": 0,
+        "sensitive_values": {},
+        "type": "aws_kms_alias",
+        "values": {
+         "arn": "arn:aws:kms:eu-central-1:111122223333:alias/issuer/mint",
+         "id": "alias/issuer/mint",
+         "name": "alias/issuer/mint",
+         "name_prefix": null,
+         "region": "eu-central-1",
+         "target_key_arn": "arn:aws:kms:eu-central-1:111122223333:key/example-mint",
+         "target_key_id": "example-mint"
+        }
+       },
+       {
+        "address": "module.signing.aws_kms_alias.slot[\"operations\"]",
+        "depends_on": [
+         "module.signing.aws_kms_key.signing"
+        ],
+        "index": "operations",
+        "mode": "managed",
+        "name": "slot",
+        "provider_name": "registry.terraform.io/hashicorp/aws",
+        "schema_version": 0,
+        "sensitive_values": {},
+        "type": "aws_kms_alias",
+        "values": {
+         "arn": "arn:aws:kms:eu-central-1:111122223333:alias/issuer/operations",
+         "id": "alias/issuer/operations",
+         "name": "alias/issuer/operations",
+         "name_prefix": null,
+         "region": "eu-central-1",
+         "target_key_arn": "arn:aws:kms:eu-central-1:111122223333:key/example-operations",
+         "target_key_id": "example-operations"
+        }
+       },
+       {
+        "address": "module.signing.aws_kms_alias.slot[\"price\"]",
+        "depends_on": [
+         "module.signing.aws_kms_key.signing"
+        ],
+        "index": "price",
+        "mode": "managed",
+        "name": "slot",
+        "provider_name": "registry.terraform.io/hashicorp/aws",
+        "schema_version": 0,
+        "sensitive_values": {},
+        "type": "aws_kms_alias",
+        "values": {
+         "arn": "arn:aws:kms:eu-central-1:111122223333:alias/issuer/price",
+         "id": "alias/issuer/price",
+         "name": "alias/issuer/price",
+         "name_prefix": null,
+         "region": "eu-central-1",
+         "target_key_arn": "arn:aws:kms:eu-central-1:111122223333:key/example-price",
+         "target_key_id": "example-price"
+        }
+       },
+       {
+        "address": "module.signing.aws_kms_alias.slot[\"redeem\"]",
+        "depends_on": [
+         "module.signing.aws_kms_key.signing"
+        ],
+        "index": "redeem",
+        "mode": "managed",
+        "name": "slot",
+        "provider_name": "registry.terraform.io/hashicorp/aws",
+        "schema_version": 0,
+        "sensitive_values": {},
+        "type": "aws_kms_alias",
+        "values": {
+         "arn": "arn:aws:kms:eu-central-1:111122223333:alias/issuer/redeem",
+         "id": "alias/issuer/redeem",
+         "name": "alias/issuer/redeem",
+         "name_prefix": null,
+         "region": "eu-central-1",
+         "target_key_arn": "arn:aws:kms:eu-central-1:111122223333:key/example-redeem",
+         "target_key_id": "example-redeem"
+        }
+       },
+       {
+        "address": "module.signing.aws_kms_alias.slot[\"second-signature\"]",
+        "depends_on": [
+         "module.signing.aws_kms_key.signing"
+        ],
+        "index": "second-signature",
+        "mode": "managed",
+        "name": "slot",
+        "provider_name": "registry.terraform.io/hashicorp/aws",
+        "schema_version": 0,
+        "sensitive_values": {},
+        "type": "aws_kms_alias",
+        "values": {
+         "arn": "arn:aws:kms:eu-central-1:111122223333:alias/issuer/second-signature",
+         "id": "alias/issuer/second-signature",
+         "name": "alias/issuer/second-signature",
+         "name_prefix": null,
+         "region": "eu-central-1",
+         "target_key_arn": "arn:aws:kms:eu-central-1:111122223333:key/example-operations",
+         "target_key_id": "example-operations"
+        }
+       },
+       {
+        "address": "module.signing.aws_kms_alias.slot[\"swap\"]",
+        "depends_on": [
+         "module.signing.aws_kms_key.signing"
+        ],
+        "index": "swap",
+        "mode": "managed",
+        "name": "slot",
+        "provider_name": "registry.terraform.io/hashicorp/aws",
+        "schema_version": 0,
+        "sensitive_values": {},
+        "type": "aws_kms_alias",
+        "values": {
+         "arn": "arn:aws:kms:eu-central-1:111122223333:alias/issuer/swap",
+         "id": "alias/issuer/swap",
+         "name": "alias/issuer/swap",
+         "name_prefix": null,
+         "region": "eu-central-1",
+         "target_key_arn": "arn:aws:kms:eu-central-1:111122223333:key/example-swap",
+         "target_key_id": "example-swap"
+        }
+       },
+       {
+        "address": "module.signing.aws_kms_alias.slot[\"watcher\"]",
+        "depends_on": [
+         "module.signing.aws_kms_key.signing"
+        ],
+        "index": "watcher",
+        "mode": "managed",
+        "name": "slot",
+        "provider_name": "registry.terraform.io/hashicorp/aws",
+        "schema_version": 0,
+        "sensitive_values": {},
+        "type": "aws_kms_alias",
+        "values": {
+         "arn": "arn:aws:kms:eu-central-1:111122223333:alias/issuer/watcher",
+         "id": "alias/issuer/watcher",
+         "name": "alias/issuer/watcher",
+         "name_prefix": null,
+         "region": "eu-central-1",
+         "target_key_arn": "arn:aws:kms:eu-central-1:111122223333:key/example-watcher",
+         "target_key_id": "example-watcher"
+        }
+       },
+       {
+        "address": "module.signing.aws_kms_key.signing[\"admin\"]",
+        "index": "admin",
+        "mode": "managed",
+        "name": "signing",
+        "provider_name": "registry.terraform.io/hashicorp/aws",
+        "schema_version": 0,
+        "sensitive_values": {
+         "tags_all": {}
+        },
+        "type": "aws_kms_key",
+        "values": {
+         "arn": "arn:aws:kms:eu-central-1:111122223333:key/example-admin",
+         "bypass_policy_lockout_safety_check": false,
+         "custom_key_store_id": null,
+         "customer_master_key_spec": "ECC_NIST_EDWARDS25519",
+         "deletion_window_in_days": null,
+         "description": "signing key: admin",
+         "enable_key_rotation": false,
+         "id": "example-admin",
+         "is_enabled": true,
+         "key_id": "example-admin",
+         "key_usage": "SIGN_VERIFY",
+         "multi_region": null,
+         "policy": "{\"Statement\":[{\"Action\":\"kms:*\",\"Effect\":\"Allow\",\"Principal\":{\"AWS\":\"arn:aws:iam::111122223333:root\"},\"Resource\":\"*\",\"Sid\":\"RolesOfThisAccount\"}],\"Version\":\"2012-10-17\"}",
+         "region": "eu-central-1",
+         "rotation_period_in_days": null,
+         "tags": null,
+         "tags_all": {},
+         "timeouts": null,
+         "xks_key_id": null
+        }
+       },
+       {
+        "address": "module.signing.aws_kms_key.signing[\"allowlist\"]",
+        "index": "allowlist",
+        "mode": "managed",
+        "name": "signing",
+        "provider_name": "registry.terraform.io/hashicorp/aws",
+        "schema_version": 0,
+        "sensitive_values": {
+         "tags_all": {}
+        },
+        "type": "aws_kms_key",
+        "values": {
+         "arn": "arn:aws:kms:eu-central-1:111122223333:key/example-allowlist",
+         "bypass_policy_lockout_safety_check": false,
+         "custom_key_store_id": null,
+         "customer_master_key_spec": "ECC_NIST_EDWARDS25519",
+         "deletion_window_in_days": null,
+         "description": "signing key: allowlist",
+         "enable_key_rotation": false,
+         "id": "example-allowlist",
+         "is_enabled": true,
+         "key_id": "example-allowlist",
+         "key_usage": "SIGN_VERIFY",
+         "multi_region": null,
+         "policy": "{\"Statement\":[{\"Action\":\"kms:*\",\"Effect\":\"Allow\",\"Principal\":{\"AWS\":\"arn:aws:iam::111122223333:root\"},\"Resource\":\"*\",\"Sid\":\"RolesOfThisAccount\"}],\"Version\":\"2012-10-17\"}",
+         "region": "eu-central-1",
+         "rotation_period_in_days": null,
+         "tags": null,
+         "tags_all": {},
+         "timeouts": null,
+         "xks_key_id": null
+        }
+       },
+       {
+        "address": "module.signing.aws_kms_key.signing[\"mint\"]",
+        "index": "mint",
+        "mode": "managed",
+        "name": "signing",
+        "provider_name": "registry.terraform.io/hashicorp/aws",
+        "schema_version": 0,
+        "sensitive_values": {
+         "tags_all": {}
+        },
+        "type": "aws_kms_key",
+        "values": {
+         "arn": "arn:aws:kms:eu-central-1:111122223333:key/example-mint",
+         "bypass_policy_lockout_safety_check": false,
+         "custom_key_store_id": null,
+         "customer_master_key_spec": "ECC_NIST_EDWARDS25519",
+         "deletion_window_in_days": null,
+         "description": "signing key: mint",
+         "enable_key_rotation": false,
+         "id": "example-mint",
+         "is_enabled": true,
+         "key_id": "example-mint",
+         "key_usage": "SIGN_VERIFY",
+         "multi_region": null,
+         "policy": "{\"Statement\":[{\"Action\":\"kms:*\",\"Effect\":\"Allow\",\"Principal\":{\"AWS\":\"arn:aws:iam::111122223333:root\"},\"Resource\":\"*\",\"Sid\":\"RolesOfThisAccount\"}],\"Version\":\"2012-10-17\"}",
+         "region": "eu-central-1",
+         "rotation_period_in_days": null,
+         "tags": null,
+         "tags_all": {},
+         "timeouts": null,
+         "xks_key_id": null
+        }
+       },
+       {
+        "address": "module.signing.aws_kms_key.signing[\"operations\"]",
+        "index": "operations",
+        "mode": "managed",
+        "name": "signing",
+        "provider_name": "registry.terraform.io/hashicorp/aws",
+        "schema_version": 0,
+        "sensitive_values": {
+         "tags_all": {}
+        },
+        "type": "aws_kms_key",
+        "values": {
+         "arn": "arn:aws:kms:eu-central-1:111122223333:key/example-operations",
+         "bypass_policy_lockout_safety_check": false,
+         "custom_key_store_id": null,
+         "customer_master_key_spec": "ECC_NIST_EDWARDS25519",
+         "deletion_window_in_days": null,
+         "description": "signing key: operations",
+         "enable_key_rotation": false,
+         "id": "example-operations",
+         "is_enabled": true,
+         "key_id": "example-operations",
+         "key_usage": "SIGN_VERIFY",
+         "multi_region": null,
+         "policy": "{\"Statement\":[{\"Action\":\"kms:*\",\"Effect\":\"Allow\",\"Principal\":{\"AWS\":\"arn:aws:iam::111122223333:root\"},\"Resource\":\"*\",\"Sid\":\"RolesOfThisAccount\"},{\"Action\":\"kms:Sign\",\"Effect\":\"Allow\",\"Principal\":{\"AWS\":\"arn:aws:iam::111122223333:role/ci-agents\"},\"Resource\":\"*\",\"Sid\":\"DeploymentsMayPause\"}],\"Version\":\"2012-10-17\"}",
+         "region": "eu-central-1",
+         "rotation_period_in_days": null,
+         "tags": null,
+         "tags_all": {},
+         "timeouts": null,
+         "xks_key_id": null
+        }
+       },
+       {
+        "address": "module.signing.aws_kms_key.signing[\"price\"]",
+        "index": "price",
+        "mode": "managed",
+        "name": "signing",
+        "provider_name": "registry.terraform.io/hashicorp/aws",
+        "schema_version": 0,
+        "sensitive_values": {
+         "tags_all": {}
+        },
+        "type": "aws_kms_key",
+        "values": {
+         "arn": "arn:aws:kms:eu-central-1:111122223333:key/example-price",
+         "bypass_policy_lockout_safety_check": false,
+         "custom_key_store_id": null,
+         "customer_master_key_spec": "ECC_NIST_EDWARDS25519",
+         "deletion_window_in_days": null,
+         "description": "signing key: price",
+         "enable_key_rotation": false,
+         "id": "example-price",
+         "is_enabled": true,
+         "key_id": "example-price",
+         "key_usage": "SIGN_VERIFY",
+         "multi_region": null,
+         "policy": "{\"Statement\":[{\"Action\":\"kms:*\",\"Effect\":\"Allow\",\"Principal\":{\"AWS\":\"arn:aws:iam::111122223333:root\"},\"Resource\":\"*\",\"Sid\":\"RolesOfThisAccount\"}],\"Version\":\"2012-10-17\"}",
+         "region": "eu-central-1",
+         "rotation_period_in_days": null,
+         "tags": null,
+         "tags_all": {},
+         "timeouts": null,
+         "xks_key_id": null
+        }
+       },
+       {
+        "address": "module.signing.aws_kms_key.signing[\"redeem\"]",
+        "index": "redeem",
+        "mode": "managed",
+        "name": "signing",
+        "provider_name": "registry.terraform.io/hashicorp/aws",
+        "schema_version": 0,
+        "sensitive_values": {
+         "tags_all": {}
+        },
+        "type": "aws_kms_key",
+        "values": {
+         "arn": "arn:aws:kms:eu-central-1:111122223333:key/example-redeem",
+         "bypass_policy_lockout_safety_check": false,
+         "custom_key_store_id": null,
+         "customer_master_key_spec": "ECC_NIST_EDWARDS25519",
+         "deletion_window_in_days": null,
+         "description": "signing key: redeem",
+         "enable_key_rotation": false,
+         "id": "example-redeem",
+         "is_enabled": true,
+         "key_id": "example-redeem",
+         "key_usage": "SIGN_VERIFY",
+         "multi_region": null,
+         "policy": "{\"Statement\":[{\"Action\":\"kms:*\",\"Effect\":\"Allow\",\"Principal\":{\"AWS\":\"arn:aws:iam::111122223333:root\"},\"Resource\":\"*\",\"Sid\":\"RolesOfThisAccount\"}],\"Version\":\"2012-10-17\"}",
+         "region": "eu-central-1",
+         "rotation_period_in_days": null,
+         "tags": null,
+         "tags_all": {},
+         "timeouts": null,
+         "xks_key_id": null
+        }
+       },
+       {
+        "address": "module.signing.aws_kms_key.signing[\"swap\"]",
+        "index": "swap",
+        "mode": "managed",
+        "name": "signing",
+        "provider_name": "registry.terraform.io/hashicorp/aws",
+        "schema_version": 0,
+        "sensitive_values": {
+         "tags_all": {}
+        },
+        "type": "aws_kms_key",
+        "values": {
+         "arn": "arn:aws:kms:eu-central-1:111122223333:key/example-swap",
+         "bypass_policy_lockout_safety_check": false,
+         "custom_key_store_id": null,
+         "customer_master_key_spec": "ECC_NIST_EDWARDS25519",
+         "deletion_window_in_days": null,
+         "description": "signing key: swap",
+         "enable_key_rotation": false,
+         "id": "example-swap",
+         "is_enabled": true,
+         "key_id": "example-swap",
+         "key_usage": "SIGN_VERIFY",
+         "multi_region": null,
+         "policy": "{\"Statement\":[{\"Action\":\"kms:*\",\"Effect\":\"Allow\",\"Principal\":{\"AWS\":\"arn:aws:iam::111122223333:root\"},\"Resource\":\"*\",\"Sid\":\"RolesOfThisAccount\"}],\"Version\":\"2012-10-17\"}",
+         "region": "eu-central-1",
+         "rotation_period_in_days": null,
+         "tags": null,
+         "tags_all": {},
+         "timeouts": null,
+         "xks_key_id": null
+        }
+       },
+       {
+        "address": "module.signing.aws_kms_key.signing[\"treasury\"]",
+        "index": "treasury",
+        "mode": "managed",
+        "name": "signing",
+        "provider_name": "registry.terraform.io/hashicorp/aws",
+        "schema_version": 0,
+        "sensitive_values": {
+         "tags_all": {}
+        },
+        "type": "aws_kms_key",
+        "values": {
+         "arn": "arn:aws:kms:eu-central-1:111122223333:key/example-treasury",
+         "bypass_policy_lockout_safety_check": false,
+         "custom_key_store_id": null,
+         "customer_master_key_spec": "ECC_NIST_EDWARDS25519",
+         "deletion_window_in_days": null,
+         "description": "signing key: treasury",
+         "enable_key_rotation": false,
+         "id": "example-treasury",
+         "is_enabled": true,
+         "key_id": "example-treasury",
+         "key_usage": "SIGN_VERIFY",
+         "multi_region": null,
+         "policy": "{\"Statement\":[{\"Action\":\"kms:*\",\"Effect\":\"Allow\",\"Principal\":{\"AWS\":\"arn:aws:iam::111122223333:root\"},\"Resource\":\"*\",\"Sid\":\"RolesOfThisAccount\"}],\"Version\":\"2012-10-17\"}",
+         "region": "eu-central-1",
+         "rotation_period_in_days": null,
+         "tags": null,
+         "tags_all": {},
+         "timeouts": null,
+         "xks_key_id": null
+        }
+       },
+       {
+        "address": "module.signing.aws_kms_key.signing[\"watcher\"]",
+        "index": "watcher",
+        "mode": "managed",
+        "name": "signing",
+        "provider_name": "registry.terraform.io/hashicorp/aws",
+        "schema_version": 0,
+        "sensitive_values": {
+         "tags_all": {}
+        },
+        "type": "aws_kms_key",
+        "values": {
+         "arn": "arn:aws:kms:eu-central-1:111122223333:key/example-watcher",
+         "bypass_policy_lockout_safety_check": false,
+         "custom_key_store_id": null,
+         "customer_master_key_spec": "ECC_NIST_EDWARDS25519",
+         "deletion_window_in_days": null,
+         "description": "signing key: watcher",
+         "enable_key_rotation": false,
+         "id": "example-watcher",
+         "is_enabled": true,
+         "key_id": "example-watcher",
+         "key_usage": "SIGN_VERIFY",
+         "multi_region": null,
+         "policy": "{\"Statement\":[{\"Action\":\"kms:*\",\"Effect\":\"Allow\",\"Principal\":{\"AWS\":\"arn:aws:iam::111122223333:root\"},\"Resource\":\"*\",\"Sid\":\"RolesOfThisAccount\"}],\"Version\":\"2012-10-17\"}",
+         "region": "eu-central-1",
+         "rotation_period_in_days": null,
+         "tags": null,
+         "tags_all": {},
+         "timeouts": null,
+         "xks_key_id": null
+        }
+       }
+      ]
+     }
+    ],
+    "resources": [
+     {
+      "address": "aws_iam_openid_connect_provider.github",
+      "mode": "managed",
+      "name": "github",
+      "provider_name": "registry.terraform.io/hashicorp/aws",
+      "schema_version": 0,
+      "sensitive_values": {
+       "client_id_list": [
+        false
+       ],
+       "tags_all": {},
+       "thumbprint_list": []
+      },
+      "type": "aws_iam_openid_connect_provider",
+      "values": {
+       "arn": "arn:aws:iam::111122223333:oidc-provider/token.actions.githubusercontent.com",
+       "client_id_list": [
+        "sts.amazonaws.com"
+       ],
+       "id": "arn:aws:iam::111122223333:oidc-provider/token.actions.githubusercontent.com",
+       "tags": null,
+       "tags_all": {},
+       "thumbprint_list": [],
+       "url": "https://token.actions.githubusercontent.com"
+      }
+     },
+     {
+      "address": "aws_iam_role.ci_agents",
+      "mode": "managed",
+      "name": "ci_agents",
+      "provider_name": "registry.terraform.io/hashicorp/aws",
+      "schema_version": 0,
+      "sensitive_values": {
+       "inline_policy": [],
+       "managed_policy_arns": [],
+       "tags_all": {}
+      },
+      "type": "aws_iam_role",
+      "values": {
+       "arn": "arn:aws:iam::111122223333:role/ci-agents",
+       "assume_role_policy": "{\"Statement\":[{\"Action\":\"sts:AssumeRoleWithWebIdentity\",\"Condition\":{\"StringEquals\":{\"token.actions.githubusercontent.com:aud\":\"sts.amazonaws.com\"},\"StringLike\":{\"token.actions.githubusercontent.com:sub\":\"repo:example-issuer/platform:*\"}},\"Effect\":\"Allow\",\"Principal\":{\"Federated\":\"arn:aws:iam::111122223333:oidc-provider/token.actions.githubusercontent.com\"}}],\"Version\":\"2012-10-17\"}",
+       "create_date": "2026-01-01T00:00:00Z",
+       "description": null,
+       "force_detach_policies": false,
+       "id": "ci-agents",
+       "inline_policy": [],
+       "managed_policy_arns": [],
+       "max_session_duration": 3600,
+       "name": "ci-agents",
+       "name_prefix": "",
+       "path": "/",
+       "permissions_boundary": null,
+       "tags": null,
+       "tags_all": {},
+       "unique_id": "EXAMPLEci-agents"
+      }
+     },
+     {
+      "address": "aws_iam_role_policy.ci_deploy",
+      "depends_on": [
+       "aws_iam_role.ci_agents"
+      ],
+      "mode": "managed",
+      "name": "ci_deploy",
+      "provider_name": "registry.terraform.io/hashicorp/aws",
+      "schema_version": 0,
+      "sensitive_values": {},
+      "type": "aws_iam_role_policy",
+      "values": {
+       "id": "ci-agents:deploy",
+       "name": "deploy",
+       "name_prefix": "",
+       "policy": "{\"Version\":\"2012-10-17\",\"Statement\":[{\"Action\":[\"kms:DescribeKey\",\"kms:ListAliases\",\"iam:Get*\",\"iam:List*\",\"ssm:GetParameter*\"],\"Effect\":\"Allow\",\"Resource\":\"*\",\"Sid\":\"ReadForPlans\"}]}",
+       "role": "ci-agents"
+      }
+     }
+    ]
+   }
+  }
+ },
+ "resource_changes": [
+  {
+   "address": "aws_iam_openid_connect_provider.github",
+   "change": {
+    "actions": [
+     "no-op"
+    ],
+    "after": {
+     "arn": "arn:aws:iam::111122223333:oidc-provider/token.actions.githubusercontent.com",
+     "client_id_list": [
+      "sts.amazonaws.com"
+     ],
+     "id": "arn:aws:iam::111122223333:oidc-provider/token.actions.githubusercontent.com",
+     "tags": null,
+     "tags_all": {},
+     "thumbprint_list": [],
+     "url": "https://token.actions.githubusercontent.com"
+    },
+    "after_sensitive": {
+     "client_id_list": [
+      false
+     ],
+     "tags_all": {},
+     "thumbprint_list": []
+    },
+    "after_unknown": {},
+    "before": {
+     "arn": "arn:aws:iam::111122223333:oidc-provider/token.actions.githubusercontent.com",
+     "client_id_list": [
+      "sts.amazonaws.com"
+     ],
+     "id": "arn:aws:iam::111122223333:oidc-provider/token.actions.githubusercontent.com",
+     "tags": null,
+     "tags_all": {},
+     "thumbprint_list": [],
+     "url": "https://token.actions.githubusercontent.com"
+    },
+    "before_sensitive": {
+     "client_id_list": [
+      false
+     ],
+     "tags_all": {},
+     "thumbprint_list": []
+    }
+   },
+   "mode": "managed",
+   "name": "github",
+   "provider_name": "registry.terraform.io/hashicorp/aws",
+   "type": "aws_iam_openid_connect_provider"
+  },
+  {
+   "address": "aws_iam_role.ci_agents",
+   "change": {
+    "actions": [
+     "no-op"
+    ],
+    "after": {
+     "arn": "arn:aws:iam::111122223333:role/ci-agents",
+     "assume_role_policy": "{\"Statement\":[{\"Action\":\"sts:AssumeRoleWithWebIdentity\",\"Condition\":{\"StringEquals\":{\"token.actions.githubusercontent.com:aud\":\"sts.amazonaws.com\"},\"StringLike\":{\"token.actions.githubusercontent.com:sub\":\"repo:example-issuer/platform:*\"}},\"Effect\":\"Allow\",\"Principal\":{\"Federated\":\"arn:aws:iam::111122223333:oidc-provider/token.actions.githubusercontent.com\"}}],\"Version\":\"2012-10-17\"}",
+     "create_date": "2026-01-01T00:00:00Z",
+     "description": null,
+     "force_detach_policies": false,
+     "id": "ci-agents",
+     "inline_policy": [],
+     "managed_policy_arns": [],
+     "max_session_duration": 3600,
+     "name": "ci-agents",
+     "name_prefix": "",
+     "path": "/",
+     "permissions_boundary": null,
+     "tags": null,
+     "tags_all": {},
+     "unique_id": "EXAMPLEci-agents"
+    },
+    "after_sensitive": {
+     "inline_policy": [],
+     "managed_policy_arns": [],
+     "tags_all": {}
+    },
+    "after_unknown": {},
+    "before": {
+     "arn": "arn:aws:iam::111122223333:role/ci-agents",
+     "assume_role_policy": "{\"Statement\":[{\"Action\":\"sts:AssumeRoleWithWebIdentity\",\"Condition\":{\"StringEquals\":{\"token.actions.githubusercontent.com:aud\":\"sts.amazonaws.com\"},\"StringLike\":{\"token.actions.githubusercontent.com:sub\":\"repo:example-issuer/platform:*\"}},\"Effect\":\"Allow\",\"Principal\":{\"Federated\":\"arn:aws:iam::111122223333:oidc-provider/token.actions.githubusercontent.com\"}}],\"Version\":\"2012-10-17\"}",
+     "create_date": "2026-01-01T00:00:00Z",
+     "description": null,
+     "force_detach_policies": false,
+     "id": "ci-agents",
+     "inline_policy": [],
+     "managed_policy_arns": [],
+     "max_session_duration": 3600,
+     "name": "ci-agents",
+     "name_prefix": "",
+     "path": "/",
+     "permissions_boundary": null,
+     "tags": null,
+     "tags_all": {},
+     "unique_id": "EXAMPLEci-agents"
+    },
+    "before_sensitive": {
+     "inline_policy": [],
+     "managed_policy_arns": [],
+     "tags_all": {}
+    }
+   },
+   "mode": "managed",
+   "name": "ci_agents",
+   "provider_name": "registry.terraform.io/hashicorp/aws",
+   "type": "aws_iam_role"
+  },
+  {
+   "address": "aws_iam_role_policy.ci_deploy",
+   "change": {
+    "actions": [
+     "no-op"
+    ],
+    "after": {
+     "id": "ci-agents:deploy",
+     "name": "deploy",
+     "name_prefix": "",
+     "policy": "{\"Version\":\"2012-10-17\",\"Statement\":[{\"Action\":[\"kms:DescribeKey\",\"kms:ListAliases\",\"iam:Get*\",\"iam:List*\",\"ssm:GetParameter*\"],\"Effect\":\"Allow\",\"Resource\":\"*\",\"Sid\":\"ReadForPlans\"}]}",
+     "role": "ci-agents"
+    },
+    "after_sensitive": {},
+    "after_unknown": {},
+    "before": {
+     "id": "ci-agents:deploy",
+     "name": "deploy",
+     "name_prefix": "",
+     "policy": "{\"Version\":\"2012-10-17\",\"Statement\":[{\"Action\":[\"kms:DescribeKey\",\"kms:ListAliases\",\"iam:Get*\",\"iam:List*\",\"ssm:GetParameter*\"],\"Effect\":\"Allow\",\"Resource\":\"*\",\"Sid\":\"ReadForPlans\"}]}",
+     "role": "ci-agents"
+    },
+    "before_sensitive": {}
+   },
+   "mode": "managed",
+   "name": "ci_deploy",
+   "provider_name": "registry.terraform.io/hashicorp/aws",
+   "type": "aws_iam_role_policy"
+  },
+  {
+   "address": "module.limits.aws_ssm_parameter.limit[\"admin/waits_hours\"]",
+   "change": {
+    "actions": [
+     "no-op"
+    ],
+    "after": {
+     "allowed_pattern": "",
+     "arn": "arn:aws:ssm:eu-central-1:111122223333:parameter/issuer/ledger/admin/waits_hours",
+     "data_type": "text",
+     "description": "",
+     "has_value_wo": null,
+     "id": "/issuer/ledger/admin/waits_hours",
+     "insecure_value": null,
+     "key_id": "",
+     "name": "/issuer/ledger/admin/waits_hours",
+     "overwrite": null,
+     "region": "eu-central-1",
+     "tags": null,
+     "tags_all": {},
+     "tier": "Standard",
+     "type": "String",
+     "value": "48",
+     "value_wo": null,
+     "value_wo_version": null,
+     "version": 1
+    },
+    "after_sensitive": {
+     "tags_all": {},
+     "value": true,
+     "value_wo": true
+    },
+    "after_unknown": {},
+    "before": {
+     "allowed_pattern": "",
+     "arn": "arn:aws:ssm:eu-central-1:111122223333:parameter/issuer/ledger/admin/waits_hours",
+     "data_type": "text",
+     "description": "",
+     "has_value_wo": null,
+     "id": "/issuer/ledger/admin/waits_hours",
+     "insecure_value": null,
+     "key_id": "",
+     "name": "/issuer/ledger/admin/waits_hours",
+     "overwrite": null,
+     "region": "eu-central-1",
+     "tags": null,
+     "tags_all": {},
+     "tier": "Standard",
+     "type": "String",
+     "value": "48",
+     "value_wo": null,
+     "value_wo_version": null,
+     "version": 1
+    },
+    "before_sensitive": {
+     "tags_all": {},
+     "value": true,
+     "value_wo": true
+    }
+   },
+   "index": "admin/waits_hours",
+   "mode": "managed",
+   "module_address": "module.limits",
+   "name": "limit",
+   "provider_name": "registry.terraform.io/hashicorp/aws",
+   "type": "aws_ssm_parameter"
+  },
+  {
+   "address": "module.limits.aws_ssm_parameter.limit[\"redeem/cap\"]",
+   "change": {
+    "actions": [
+     "no-op"
+    ],
+    "after": {
+     "allowed_pattern": "",
+     "arn": "arn:aws:ssm:eu-central-1:111122223333:parameter/issuer/ledger/redeem/cap",
+     "data_type": "text",
+     "description": "",
+     "has_value_wo": null,
+     "id": "/issuer/ledger/redeem/cap",
+     "insecure_value": null,
+     "key_id": "",
+     "name": "/issuer/ledger/redeem/cap",
+     "overwrite": null,
+     "region": "eu-central-1",
+     "tags": null,
+     "tags_all": {},
+     "tier": "Standard",
+     "type": "String",
+     "value": "300000",
+     "value_wo": null,
+     "value_wo_version": null,
+     "version": 1
+    },
+    "after_sensitive": {
+     "tags_all": {},
+     "value": true,
+     "value_wo": true
+    },
+    "after_unknown": {},
+    "before": {
+     "allowed_pattern": "",
+     "arn": "arn:aws:ssm:eu-central-1:111122223333:parameter/issuer/ledger/redeem/cap",
+     "data_type": "text",
+     "description": "",
+     "has_value_wo": null,
+     "id": "/issuer/ledger/redeem/cap",
+     "insecure_value": null,
+     "key_id": "",
+     "name": "/issuer/ledger/redeem/cap",
+     "overwrite": null,
+     "region": "eu-central-1",
+     "tags": null,
+     "tags_all": {},
+     "tier": "Standard",
+     "type": "String",
+     "value": "300000",
+     "value_wo": null,
+     "value_wo_version": null,
+     "version": 1
+    },
+    "before_sensitive": {
+     "tags_all": {},
+     "value": true,
+     "value_wo": true
+    }
+   },
+   "index": "redeem/cap",
+   "mode": "managed",
+   "module_address": "module.limits",
+   "name": "limit",
+   "provider_name": "registry.terraform.io/hashicorp/aws",
+   "type": "aws_ssm_parameter"
+  },
+  {
+   "address": "module.signing.aws_iam_role.holder[\"admin\"]",
+   "change": {
+    "actions": [
+     "no-op"
+    ],
+    "after": {
+     "arn": "arn:aws:iam::111122223333:role/founders",
+     "assume_role_policy": "{\"Statement\":[{\"Action\":\"sts:AssumeRole\",\"Effect\":\"Allow\",\"Principal\":{\"Service\":\"ec2.amazonaws.com\"}}],\"Version\":\"2012-10-17\"}",
+     "create_date": "2026-01-01T00:00:00Z",
+     "description": null,
+     "force_detach_policies": false,
+     "id": "founders",
+     "inline_policy": [],
+     "managed_policy_arns": [],
+     "max_session_duration": 3600,
+     "name": "founders",
+     "name_prefix": "",
+     "path": "/",
+     "permissions_boundary": null,
+     "tags": null,
+     "tags_all": {},
+     "unique_id": "EXAMPLEfounders"
+    },
+    "after_sensitive": {
+     "inline_policy": [],
+     "managed_policy_arns": [],
+     "tags_all": {}
+    },
+    "after_unknown": {},
+    "before": {
+     "arn": "arn:aws:iam::111122223333:role/founders",
+     "assume_role_policy": "{\"Statement\":[{\"Action\":\"sts:AssumeRole\",\"Effect\":\"Allow\",\"Principal\":{\"Service\":\"ec2.amazonaws.com\"}}],\"Version\":\"2012-10-17\"}",
+     "create_date": "2026-01-01T00:00:00Z",
+     "description": null,
+     "force_detach_policies": false,
+     "id": "founders",
+     "inline_policy": [],
+     "managed_policy_arns": [],
+     "max_session_duration": 3600,
+     "name": "founders",
+     "name_prefix": "",
+     "path": "/",
+     "permissions_boundary": null,
+     "tags": null,
+     "tags_all": {},
+     "unique_id": "EXAMPLEfounders"
+    },
+    "before_sensitive": {
+     "inline_policy": [],
+     "managed_policy_arns": [],
+     "tags_all": {}
+    }
+   },
+   "index": "admin",
+   "mode": "managed",
+   "module_address": "module.signing",
+   "name": "holder",
+   "provider_name": "registry.terraform.io/hashicorp/aws",
+   "type": "aws_iam_role"
+  },
+  {
+   "address": "module.signing.aws_iam_role.holder[\"allowlist\"]",
+   "change": {
+    "actions": [
+     "no-op"
+    ],
+    "after": {
+     "arn": "arn:aws:iam::111122223333:role/compliance",
+     "assume_role_policy": "{\"Statement\":[{\"Action\":\"sts:AssumeRole\",\"Effect\":\"Allow\",\"Principal\":{\"Service\":\"ec2.amazonaws.com\"}}],\"Version\":\"2012-10-17\"}",
+     "create_date": "2026-01-01T00:00:00Z",
+     "description": null,
+     "force_detach_policies": false,
+     "id": "compliance",
+     "inline_policy": [],
+     "managed_policy_arns": [],
+     "max_session_duration": 3600,
+     "name": "compliance",
+     "name_prefix": "",
+     "path": "/",
+     "permissions_boundary": null,
+     "tags": null,
+     "tags_all": {},
+     "unique_id": "EXAMPLEcompliance"
+    },
+    "after_sensitive": {
+     "inline_policy": [],
+     "managed_policy_arns": [],
+     "tags_all": {}
+    },
+    "after_unknown": {},
+    "before": {
+     "arn": "arn:aws:iam::111122223333:role/compliance",
+     "assume_role_policy": "{\"Statement\":[{\"Action\":\"sts:AssumeRole\",\"Effect\":\"Allow\",\"Principal\":{\"Service\":\"ec2.amazonaws.com\"}}],\"Version\":\"2012-10-17\"}",
+     "create_date": "2026-01-01T00:00:00Z",
+     "description": null,
+     "force_detach_policies": false,
+     "id": "compliance",
+     "inline_policy": [],
+     "managed_policy_arns": [],
+     "max_session_duration": 3600,
+     "name": "compliance",
+     "name_prefix": "",
+     "path": "/",
+     "permissions_boundary": null,
+     "tags": null,
+     "tags_all": {},
+     "unique_id": "EXAMPLEcompliance"
+    },
+    "before_sensitive": {
+     "inline_policy": [],
+     "managed_policy_arns": [],
+     "tags_all": {}
+    }
+   },
+   "index": "allowlist",
+   "mode": "managed",
+   "module_address": "module.signing",
+   "name": "holder",
+   "provider_name": "registry.terraform.io/hashicorp/aws",
+   "type": "aws_iam_role"
+  },
+  {
+   "address": "module.signing.aws_iam_role.holder[\"mint\"]",
+   "change": {
+    "actions": [
+     "no-op"
+    ],
+    "after": {
+     "arn": "arn:aws:iam::111122223333:role/mint-service",
+     "assume_role_policy": "{\"Statement\":[{\"Action\":\"sts:AssumeRole\",\"Effect\":\"Allow\",\"Principal\":{\"Service\":\"ec2.amazonaws.com\"}}],\"Version\":\"2012-10-17\"}",
+     "create_date": "2026-01-01T00:00:00Z",
+     "description": null,
+     "force_detach_policies": false,
+     "id": "mint-service",
+     "inline_policy": [],
+     "managed_policy_arns": [],
+     "max_session_duration": 3600,
+     "name": "mint-service",
+     "name_prefix": "",
+     "path": "/",
+     "permissions_boundary": null,
+     "tags": null,
+     "tags_all": {},
+     "unique_id": "EXAMPLEmint-service"
+    },
+    "after_sensitive": {
+     "inline_policy": [],
+     "managed_policy_arns": [],
+     "tags_all": {}
+    },
+    "after_unknown": {},
+    "before": {
+     "arn": "arn:aws:iam::111122223333:role/mint-service",
+     "assume_role_policy": "{\"Statement\":[{\"Action\":\"sts:AssumeRole\",\"Effect\":\"Allow\",\"Principal\":{\"Service\":\"ec2.amazonaws.com\"}}],\"Version\":\"2012-10-17\"}",
+     "create_date": "2026-01-01T00:00:00Z",
+     "description": null,
+     "force_detach_policies": false,
+     "id": "mint-service",
+     "inline_policy": [],
+     "managed_policy_arns": [],
+     "max_session_duration": 3600,
+     "name": "mint-service",
+     "name_prefix": "",
+     "path": "/",
+     "permissions_boundary": null,
+     "tags": null,
+     "tags_all": {},
+     "unique_id": "EXAMPLEmint-service"
+    },
+    "before_sensitive": {
+     "inline_policy": [],
+     "managed_policy_arns": [],
+     "tags_all": {}
+    }
+   },
+   "index": "mint",
+   "mode": "managed",
+   "module_address": "module.signing",
+   "name": "holder",
+   "provider_name": "registry.terraform.io/hashicorp/aws",
+   "type": "aws_iam_role"
+  },
+  {
+   "address": "module.signing.aws_iam_role.holder[\"operations\"]",
+   "change": {
+    "actions": [
+     "no-op"
+    ],
+    "after": {
+     "arn": "arn:aws:iam::111122223333:role/operations-on-duty",
+     "assume_role_policy": "{\"Statement\":[{\"Action\":\"sts:AssumeRole\",\"Effect\":\"Allow\",\"Principal\":{\"Service\":\"ec2.amazonaws.com\"}}],\"Version\":\"2012-10-17\"}",
+     "create_date": "2026-01-01T00:00:00Z",
+     "description": null,
+     "force_detach_policies": false,
+     "id": "operations-on-duty",
+     "inline_policy": [],
+     "managed_policy_arns": [],
+     "max_session_duration": 3600,
+     "name": "operations-on-duty",
+     "name_prefix": "",
+     "path": "/",
+     "permissions_boundary": null,
+     "tags": null,
+     "tags_all": {},
+     "unique_id": "EXAMPLEoperations-on-duty"
+    },
+    "after_sensitive": {
+     "inline_policy": [],
+     "managed_policy_arns": [],
+     "tags_all": {}
+    },
+    "after_unknown": {},
+    "before": {
+     "arn": "arn:aws:iam::111122223333:role/operations-on-duty",
+     "assume_role_policy": "{\"Statement\":[{\"Action\":\"sts:AssumeRole\",\"Effect\":\"Allow\",\"Principal\":{\"Service\":\"ec2.amazonaws.com\"}}],\"Version\":\"2012-10-17\"}",
+     "create_date": "2026-01-01T00:00:00Z",
+     "description": null,
+     "force_detach_policies": false,
+     "id": "operations-on-duty",
+     "inline_policy": [],
+     "managed_policy_arns": [],
+     "max_session_duration": 3600,
+     "name": "operations-on-duty",
+     "name_prefix": "",
+     "path": "/",
+     "permissions_boundary": null,
+     "tags": null,
+     "tags_all": {},
+     "unique_id": "EXAMPLEoperations-on-duty"
+    },
+    "before_sensitive": {
+     "inline_policy": [],
+     "managed_policy_arns": [],
+     "tags_all": {}
+    }
+   },
+   "index": "operations",
+   "mode": "managed",
+   "module_address": "module.signing",
+   "name": "holder",
+   "provider_name": "registry.terraform.io/hashicorp/aws",
+   "type": "aws_iam_role"
+  },
+  {
+   "address": "module.signing.aws_iam_role.holder[\"price\"]",
+   "change": {
+    "actions": [
+     "no-op"
+    ],
+    "after": {
+     "arn": "arn:aws:iam::111122223333:role/price-service",
+     "assume_role_policy": "{\"Statement\":[{\"Action\":\"sts:AssumeRole\",\"Effect\":\"Allow\",\"Principal\":{\"Service\":\"ec2.amazonaws.com\"}}],\"Version\":\"2012-10-17\"}",
+     "create_date": "2026-01-01T00:00:00Z",
+     "description": null,
+     "force_detach_policies": false,
+     "id": "price-service",
+     "inline_policy": [],
+     "managed_policy_arns": [],
+     "max_session_duration": 3600,
+     "name": "price-service",
+     "name_prefix": "",
+     "path": "/",
+     "permissions_boundary": null,
+     "tags": null,
+     "tags_all": {},
+     "unique_id": "EXAMPLEprice-service"
+    },
+    "after_sensitive": {
+     "inline_policy": [],
+     "managed_policy_arns": [],
+     "tags_all": {}
+    },
+    "after_unknown": {},
+    "before": {
+     "arn": "arn:aws:iam::111122223333:role/price-service",
+     "assume_role_policy": "{\"Statement\":[{\"Action\":\"sts:AssumeRole\",\"Effect\":\"Allow\",\"Principal\":{\"Service\":\"ec2.amazonaws.com\"}}],\"Version\":\"2012-10-17\"}",
+     "create_date": "2026-01-01T00:00:00Z",
+     "description": null,
+     "force_detach_policies": false,
+     "id": "price-service",
+     "inline_policy": [],
+     "managed_policy_arns": [],
+     "max_session_duration": 3600,
+     "name": "price-service",
+     "name_prefix": "",
+     "path": "/",
+     "permissions_boundary": null,
+     "tags": null,
+     "tags_all": {},
+     "unique_id": "EXAMPLEprice-service"
+    },
+    "before_sensitive": {
+     "inline_policy": [],
+     "managed_policy_arns": [],
+     "tags_all": {}
+    }
+   },
+   "index": "price",
+   "mode": "managed",
+   "module_address": "module.signing",
+   "name": "holder",
+   "provider_name": "registry.terraform.io/hashicorp/aws",
+   "type": "aws_iam_role"
+  },
+  {
+   "address": "module.signing.aws_iam_role.holder[\"redeem\"]",
+   "change": {
+    "actions": [
+     "no-op"
+    ],
+    "after": {
+     "arn": "arn:aws:iam::111122223333:role/payout-service",
+     "assume_role_policy": "{\"Statement\":[{\"Action\":\"sts:AssumeRole\",\"Effect\":\"Allow\",\"Principal\":{\"Service\":\"ec2.amazonaws.com\"}}],\"Version\":\"2012-10-17\"}",
+     "create_date": "2026-01-01T00:00:00Z",
+     "description": null,
+     "force_detach_policies": false,
+     "id": "payout-service",
+     "inline_policy": [],
+     "managed_policy_arns": [],
+     "max_session_duration": 3600,
+     "name": "payout-service",
+     "name_prefix": "",
+     "path": "/",
+     "permissions_boundary": null,
+     "tags": null,
+     "tags_all": {},
+     "unique_id": "EXAMPLEpayout-service"
+    },
+    "after_sensitive": {
+     "inline_policy": [],
+     "managed_policy_arns": [],
+     "tags_all": {}
+    },
+    "after_unknown": {},
+    "before": {
+     "arn": "arn:aws:iam::111122223333:role/payout-service",
+     "assume_role_policy": "{\"Statement\":[{\"Action\":\"sts:AssumeRole\",\"Effect\":\"Allow\",\"Principal\":{\"Service\":\"ec2.amazonaws.com\"}}],\"Version\":\"2012-10-17\"}",
+     "create_date": "2026-01-01T00:00:00Z",
+     "description": null,
+     "force_detach_policies": false,
+     "id": "payout-service",
+     "inline_policy": [],
+     "managed_policy_arns": [],
+     "max_session_duration": 3600,
+     "name": "payout-service",
+     "name_prefix": "",
+     "path": "/",
+     "permissions_boundary": null,
+     "tags": null,
+     "tags_all": {},
+     "unique_id": "EXAMPLEpayout-service"
+    },
+    "before_sensitive": {
+     "inline_policy": [],
+     "managed_policy_arns": [],
+     "tags_all": {}
+    }
+   },
+   "index": "redeem",
+   "mode": "managed",
+   "module_address": "module.signing",
+   "name": "holder",
+   "provider_name": "registry.terraform.io/hashicorp/aws",
+   "type": "aws_iam_role"
+  },
+  {
+   "address": "module.signing.aws_iam_role.holder[\"swap\"]",
+   "change": {
+    "actions": [
+     "no-op"
+    ],
+    "after": {
+     "arn": "arn:aws:iam::111122223333:role/swap-service",
+     "assume_role_policy": "{\"Statement\":[{\"Action\":\"sts:AssumeRole\",\"Effect\":\"Allow\",\"Principal\":{\"Service\":\"ec2.amazonaws.com\"}}],\"Version\":\"2012-10-17\"}",
+     "create_date": "2026-01-01T00:00:00Z",
+     "description": null,
+     "force_detach_policies": false,
+     "id": "swap-service",
+     "inline_policy": [],
+     "managed_policy_arns": [],
+     "max_session_duration": 3600,
+     "name": "swap-service",
+     "name_prefix": "",
+     "path": "/",
+     "permissions_boundary": null,
+     "tags": null,
+     "tags_all": {},
+     "unique_id": "EXAMPLEswap-service"
+    },
+    "after_sensitive": {
+     "inline_policy": [],
+     "managed_policy_arns": [],
+     "tags_all": {}
+    },
+    "after_unknown": {},
+    "before": {
+     "arn": "arn:aws:iam::111122223333:role/swap-service",
+     "assume_role_policy": "{\"Statement\":[{\"Action\":\"sts:AssumeRole\",\"Effect\":\"Allow\",\"Principal\":{\"Service\":\"ec2.amazonaws.com\"}}],\"Version\":\"2012-10-17\"}",
+     "create_date": "2026-01-01T00:00:00Z",
+     "description": null,
+     "force_detach_policies": false,
+     "id": "swap-service",
+     "inline_policy": [],
+     "managed_policy_arns": [],
+     "max_session_duration": 3600,
+     "name": "swap-service",
+     "name_prefix": "",
+     "path": "/",
+     "permissions_boundary": null,
+     "tags": null,
+     "tags_all": {},
+     "unique_id": "EXAMPLEswap-service"
+    },
+    "before_sensitive": {
+     "inline_policy": [],
+     "managed_policy_arns": [],
+     "tags_all": {}
+    }
+   },
+   "index": "swap",
+   "mode": "managed",
+   "module_address": "module.signing",
+   "name": "holder",
+   "provider_name": "registry.terraform.io/hashicorp/aws",
+   "type": "aws_iam_role"
+  },
+  {
+   "address": "module.signing.aws_iam_role.holder[\"treasury\"]",
+   "change": {
+    "actions": [
+     "no-op"
+    ],
+    "after": {
+     "arn": "arn:aws:iam::111122223333:role/treasury",
+     "assume_role_policy": "{\"Statement\":[{\"Action\":\"sts:AssumeRole\",\"Effect\":\"Allow\",\"Principal\":{\"Service\":\"ec2.amazonaws.com\"}}],\"Version\":\"2012-10-17\"}",
+     "create_date": "2026-01-01T00:00:00Z",
+     "description": null,
+     "force_detach_policies": false,
+     "id": "treasury",
+     "inline_policy": [],
+     "managed_policy_arns": [],
+     "max_session_duration": 3600,
+     "name": "treasury",
+     "name_prefix": "",
+     "path": "/",
+     "permissions_boundary": null,
+     "tags": null,
+     "tags_all": {},
+     "unique_id": "EXAMPLEtreasury"
+    },
+    "after_sensitive": {
+     "inline_policy": [],
+     "managed_policy_arns": [],
+     "tags_all": {}
+    },
+    "after_unknown": {},
+    "before": {
+     "arn": "arn:aws:iam::111122223333:role/treasury",
+     "assume_role_policy": "{\"Statement\":[{\"Action\":\"sts:AssumeRole\",\"Effect\":\"Allow\",\"Principal\":{\"Service\":\"ec2.amazonaws.com\"}}],\"Version\":\"2012-10-17\"}",
+     "create_date": "2026-01-01T00:00:00Z",
+     "description": null,
+     "force_detach_policies": false,
+     "id": "treasury",
+     "inline_policy": [],
+     "managed_policy_arns": [],
+     "max_session_duration": 3600,
+     "name": "treasury",
+     "name_prefix": "",
+     "path": "/",
+     "permissions_boundary": null,
+     "tags": null,
+     "tags_all": {},
+     "unique_id": "EXAMPLEtreasury"
+    },
+    "before_sensitive": {
+     "inline_policy": [],
+     "managed_policy_arns": [],
+     "tags_all": {}
+    }
+   },
+   "index": "treasury",
+   "mode": "managed",
+   "module_address": "module.signing",
+   "name": "holder",
+   "provider_name": "registry.terraform.io/hashicorp/aws",
+   "type": "aws_iam_role"
+  },
+  {
+   "address": "module.signing.aws_iam_role.holder[\"watcher\"]",
+   "change": {
+    "actions": [
+     "no-op"
+    ],
+    "after": {
+     "arn": "arn:aws:iam::111122223333:role/watcher",
+     "assume_role_policy": "{\"Statement\":[{\"Action\":\"sts:AssumeRole\",\"Effect\":\"Allow\",\"Principal\":{\"Service\":\"ec2.amazonaws.com\"}}],\"Version\":\"2012-10-17\"}",
+     "create_date": "2026-01-01T00:00:00Z",
+     "description": null,
+     "force_detach_policies": false,
+     "id": "watcher",
+     "inline_policy": [],
+     "managed_policy_arns": [],
+     "max_session_duration": 3600,
+     "name": "watcher",
+     "name_prefix": "",
+     "path": "/",
+     "permissions_boundary": null,
+     "tags": null,
+     "tags_all": {},
+     "unique_id": "EXAMPLEwatcher"
+    },
+    "after_sensitive": {
+     "inline_policy": [],
+     "managed_policy_arns": [],
+     "tags_all": {}
+    },
+    "after_unknown": {},
+    "before": {
+     "arn": "arn:aws:iam::111122223333:role/watcher",
+     "assume_role_policy": "{\"Statement\":[{\"Action\":\"sts:AssumeRole\",\"Effect\":\"Allow\",\"Principal\":{\"Service\":\"ec2.amazonaws.com\"}}],\"Version\":\"2012-10-17\"}",
+     "create_date": "2026-01-01T00:00:00Z",
+     "description": null,
+     "force_detach_policies": false,
+     "id": "watcher",
+     "inline_policy": [],
+     "managed_policy_arns": [],
+     "max_session_duration": 3600,
+     "name": "watcher",
+     "name_prefix": "",
+     "path": "/",
+     "permissions_boundary": null,
+     "tags": null,
+     "tags_all": {},
+     "unique_id": "EXAMPLEwatcher"
+    },
+    "before_sensitive": {
+     "inline_policy": [],
+     "managed_policy_arns": [],
+     "tags_all": {}
+    }
+   },
+   "index": "watcher",
+   "mode": "managed",
+   "module_address": "module.signing",
+   "name": "holder",
+   "provider_name": "registry.terraform.io/hashicorp/aws",
+   "type": "aws_iam_role"
+  },
+  {
+   "address": "module.signing.aws_iam_role_policy.sign[\"admin\"]",
+   "change": {
+    "actions": [
+     "no-op"
+    ],
+    "after": {
+     "id": "founders:sign",
+     "name": "sign",
+     "name_prefix": "",
+     "policy": "{\"Statement\":[{\"Action\":[\"kms:Sign\",\"kms:GetPublicKey\"],\"Effect\":\"Allow\",\"Resource\":\"arn:aws:kms:eu-central-1:111122223333:key/example-admin\"}],\"Version\":\"2012-10-17\"}",
+     "role": "founders"
+    },
+    "after_sensitive": {},
+    "after_unknown": {},
+    "before": {
+     "id": "founders:sign",
+     "name": "sign",
+     "name_prefix": "",
+     "policy": "{\"Statement\":[{\"Action\":[\"kms:Sign\",\"kms:GetPublicKey\"],\"Effect\":\"Allow\",\"Resource\":\"arn:aws:kms:eu-central-1:111122223333:key/example-admin\"}],\"Version\":\"2012-10-17\"}",
+     "role": "founders"
+    },
+    "before_sensitive": {}
+   },
+   "index": "admin",
+   "mode": "managed",
+   "module_address": "module.signing",
+   "name": "sign",
+   "provider_name": "registry.terraform.io/hashicorp/aws",
+   "type": "aws_iam_role_policy"
+  },
+  {
+   "address": "module.signing.aws_iam_role_policy.sign[\"allowlist\"]",
+   "change": {
+    "actions": [
+     "no-op"
+    ],
+    "after": {
+     "id": "compliance:sign",
+     "name": "sign",
+     "name_prefix": "",
+     "policy": "{\"Statement\":[{\"Action\":[\"kms:Sign\",\"kms:GetPublicKey\"],\"Effect\":\"Allow\",\"Resource\":\"arn:aws:kms:eu-central-1:111122223333:key/example-allowlist\"}],\"Version\":\"2012-10-17\"}",
+     "role": "compliance"
+    },
+    "after_sensitive": {},
+    "after_unknown": {},
+    "before": {
+     "id": "compliance:sign",
+     "name": "sign",
+     "name_prefix": "",
+     "policy": "{\"Statement\":[{\"Action\":[\"kms:Sign\",\"kms:GetPublicKey\"],\"Effect\":\"Allow\",\"Resource\":\"arn:aws:kms:eu-central-1:111122223333:key/example-allowlist\"}],\"Version\":\"2012-10-17\"}",
+     "role": "compliance"
+    },
+    "before_sensitive": {}
+   },
+   "index": "allowlist",
+   "mode": "managed",
+   "module_address": "module.signing",
+   "name": "sign",
+   "provider_name": "registry.terraform.io/hashicorp/aws",
+   "type": "aws_iam_role_policy"
+  },
+  {
+   "address": "module.signing.aws_iam_role_policy.sign[\"mint\"]",
+   "change": {
+    "actions": [
+     "no-op"
+    ],
+    "after": {
+     "id": "mint-service:sign",
+     "name": "sign",
+     "name_prefix": "",
+     "policy": "{\"Statement\":[{\"Action\":[\"kms:Sign\",\"kms:GetPublicKey\"],\"Effect\":\"Allow\",\"Resource\":\"arn:aws:kms:eu-central-1:111122223333:key/example-mint\"}],\"Version\":\"2012-10-17\"}",
+     "role": "mint-service"
+    },
+    "after_sensitive": {},
+    "after_unknown": {},
+    "before": {
+     "id": "mint-service:sign",
+     "name": "sign",
+     "name_prefix": "",
+     "policy": "{\"Statement\":[{\"Action\":[\"kms:Sign\",\"kms:GetPublicKey\"],\"Effect\":\"Allow\",\"Resource\":\"arn:aws:kms:eu-central-1:111122223333:key/example-mint\"}],\"Version\":\"2012-10-17\"}",
+     "role": "mint-service"
+    },
+    "before_sensitive": {}
+   },
+   "index": "mint",
+   "mode": "managed",
+   "module_address": "module.signing",
+   "name": "sign",
+   "provider_name": "registry.terraform.io/hashicorp/aws",
+   "type": "aws_iam_role_policy"
+  },
+  {
+   "address": "module.signing.aws_iam_role_policy.sign[\"operations\"]",
+   "change": {
+    "actions": [
+     "no-op"
+    ],
+    "after": {
+     "id": "operations-on-duty:sign",
+     "name": "sign",
+     "name_prefix": "",
+     "policy": "{\"Statement\":[{\"Action\":[\"kms:Sign\",\"kms:GetPublicKey\"],\"Effect\":\"Allow\",\"Resource\":\"arn:aws:kms:eu-central-1:111122223333:key/example-operations\"}],\"Version\":\"2012-10-17\"}",
+     "role": "operations-on-duty"
+    },
+    "after_sensitive": {},
+    "after_unknown": {},
+    "before": {
+     "id": "operations-on-duty:sign",
+     "name": "sign",
+     "name_prefix": "",
+     "policy": "{\"Statement\":[{\"Action\":[\"kms:Sign\",\"kms:GetPublicKey\"],\"Effect\":\"Allow\",\"Resource\":\"arn:aws:kms:eu-central-1:111122223333:key/example-operations\"}],\"Version\":\"2012-10-17\"}",
+     "role": "operations-on-duty"
+    },
+    "before_sensitive": {}
+   },
+   "index": "operations",
+   "mode": "managed",
+   "module_address": "module.signing",
+   "name": "sign",
+   "provider_name": "registry.terraform.io/hashicorp/aws",
+   "type": "aws_iam_role_policy"
+  },
+  {
+   "address": "module.signing.aws_iam_role_policy.sign[\"price\"]",
+   "change": {
+    "actions": [
+     "no-op"
+    ],
+    "after": {
+     "id": "price-service:sign",
+     "name": "sign",
+     "name_prefix": "",
+     "policy": "{\"Statement\":[{\"Action\":[\"kms:Sign\",\"kms:GetPublicKey\"],\"Effect\":\"Allow\",\"Resource\":\"arn:aws:kms:eu-central-1:111122223333:key/example-price\"}],\"Version\":\"2012-10-17\"}",
+     "role": "price-service"
+    },
+    "after_sensitive": {},
+    "after_unknown": {},
+    "before": {
+     "id": "price-service:sign",
+     "name": "sign",
+     "name_prefix": "",
+     "policy": "{\"Statement\":[{\"Action\":[\"kms:Sign\",\"kms:GetPublicKey\"],\"Effect\":\"Allow\",\"Resource\":\"arn:aws:kms:eu-central-1:111122223333:key/example-price\"}],\"Version\":\"2012-10-17\"}",
+     "role": "price-service"
+    },
+    "before_sensitive": {}
+   },
+   "index": "price",
+   "mode": "managed",
+   "module_address": "module.signing",
+   "name": "sign",
+   "provider_name": "registry.terraform.io/hashicorp/aws",
+   "type": "aws_iam_role_policy"
+  },
+  {
+   "address": "module.signing.aws_iam_role_policy.sign[\"redeem\"]",
+   "change": {
+    "actions": [
+     "no-op"
+    ],
+    "after": {
+     "id": "payout-service:sign",
+     "name": "sign",
+     "name_prefix": "",
+     "policy": "{\"Statement\":[{\"Action\":[\"kms:Sign\",\"kms:GetPublicKey\"],\"Effect\":\"Allow\",\"Resource\":\"arn:aws:kms:eu-central-1:111122223333:key/example-redeem\"}],\"Version\":\"2012-10-17\"}",
+     "role": "payout-service"
+    },
+    "after_sensitive": {},
+    "after_unknown": {},
+    "before": {
+     "id": "payout-service:sign",
+     "name": "sign",
+     "name_prefix": "",
+     "policy": "{\"Statement\":[{\"Action\":[\"kms:Sign\",\"kms:GetPublicKey\"],\"Effect\":\"Allow\",\"Resource\":\"arn:aws:kms:eu-central-1:111122223333:key/example-redeem\"}],\"Version\":\"2012-10-17\"}",
+     "role": "payout-service"
+    },
+    "before_sensitive": {}
+   },
+   "index": "redeem",
+   "mode": "managed",
+   "module_address": "module.signing",
+   "name": "sign",
+   "provider_name": "registry.terraform.io/hashicorp/aws",
+   "type": "aws_iam_role_policy"
+  },
+  {
+   "address": "module.signing.aws_iam_role_policy.sign[\"swap\"]",
+   "change": {
+    "actions": [
+     "no-op"
+    ],
+    "after": {
+     "id": "swap-service:sign",
+     "name": "sign",
+     "name_prefix": "",
+     "policy": "{\"Statement\":[{\"Action\":[\"kms:Sign\",\"kms:GetPublicKey\"],\"Effect\":\"Allow\",\"Resource\":\"arn:aws:kms:eu-central-1:111122223333:key/example-swap\"}],\"Version\":\"2012-10-17\"}",
+     "role": "swap-service"
+    },
+    "after_sensitive": {},
+    "after_unknown": {},
+    "before": {
+     "id": "swap-service:sign",
+     "name": "sign",
+     "name_prefix": "",
+     "policy": "{\"Statement\":[{\"Action\":[\"kms:Sign\",\"kms:GetPublicKey\"],\"Effect\":\"Allow\",\"Resource\":\"arn:aws:kms:eu-central-1:111122223333:key/example-swap\"}],\"Version\":\"2012-10-17\"}",
+     "role": "swap-service"
+    },
+    "before_sensitive": {}
+   },
+   "index": "swap",
+   "mode": "managed",
+   "module_address": "module.signing",
+   "name": "sign",
+   "provider_name": "registry.terraform.io/hashicorp/aws",
+   "type": "aws_iam_role_policy"
+  },
+  {
+   "address": "module.signing.aws_iam_role_policy.sign[\"treasury\"]",
+   "change": {
+    "actions": [
+     "no-op"
+    ],
+    "after": {
+     "id": "treasury:sign",
+     "name": "sign",
+     "name_prefix": "",
+     "policy": "{\"Statement\":[{\"Action\":[\"kms:Sign\",\"kms:GetPublicKey\"],\"Effect\":\"Allow\",\"Resource\":\"arn:aws:kms:eu-central-1:111122223333:key/example-treasury\"}],\"Version\":\"2012-10-17\"}",
+     "role": "treasury"
+    },
+    "after_sensitive": {},
+    "after_unknown": {},
+    "before": {
+     "id": "treasury:sign",
+     "name": "sign",
+     "name_prefix": "",
+     "policy": "{\"Statement\":[{\"Action\":[\"kms:Sign\",\"kms:GetPublicKey\"],\"Effect\":\"Allow\",\"Resource\":\"arn:aws:kms:eu-central-1:111122223333:key/example-treasury\"}],\"Version\":\"2012-10-17\"}",
+     "role": "treasury"
+    },
+    "before_sensitive": {}
+   },
+   "index": "treasury",
+   "mode": "managed",
+   "module_address": "module.signing",
+   "name": "sign",
+   "provider_name": "registry.terraform.io/hashicorp/aws",
+   "type": "aws_iam_role_policy"
+  },
+  {
+   "address": "module.signing.aws_iam_role_policy.sign[\"watcher\"]",
+   "change": {
+    "actions": [
+     "no-op"
+    ],
+    "after": {
+     "id": "watcher:sign",
+     "name": "sign",
+     "name_prefix": "",
+     "policy": "{\"Statement\":[{\"Action\":[\"kms:Sign\",\"kms:GetPublicKey\"],\"Effect\":\"Allow\",\"Resource\":\"arn:aws:kms:eu-central-1:111122223333:key/example-watcher\"}],\"Version\":\"2012-10-17\"}",
+     "role": "watcher"
+    },
+    "after_sensitive": {},
+    "after_unknown": {},
+    "before": {
+     "id": "watcher:sign",
+     "name": "sign",
+     "name_prefix": "",
+     "policy": "{\"Statement\":[{\"Action\":[\"kms:Sign\",\"kms:GetPublicKey\"],\"Effect\":\"Allow\",\"Resource\":\"arn:aws:kms:eu-central-1:111122223333:key/example-watcher\"}],\"Version\":\"2012-10-17\"}",
+     "role": "watcher"
+    },
+    "before_sensitive": {}
+   },
+   "index": "watcher",
+   "mode": "managed",
+   "module_address": "module.signing",
+   "name": "sign",
+   "provider_name": "registry.terraform.io/hashicorp/aws",
+   "type": "aws_iam_role_policy"
+  },
+  {
+   "address": "module.signing.aws_kms_alias.slot[\"admin\"]",
+   "change": {
+    "actions": [
+     "no-op"
+    ],
+    "after": {
+     "arn": "arn:aws:kms:eu-central-1:111122223333:alias/issuer/admin",
+     "id": "alias/issuer/admin",
+     "name": "alias/issuer/admin",
+     "name_prefix": null,
+     "region": "eu-central-1",
+     "target_key_arn": "arn:aws:kms:eu-central-1:111122223333:key/example-admin",
+     "target_key_id": "example-admin"
+    },
+    "after_sensitive": {},
+    "after_unknown": {},
+    "before": {
+     "arn": "arn:aws:kms:eu-central-1:111122223333:alias/issuer/admin",
+     "id": "alias/issuer/admin",
+     "name": "alias/issuer/admin",
+     "name_prefix": null,
+     "region": "eu-central-1",
+     "target_key_arn": "arn:aws:kms:eu-central-1:111122223333:key/example-admin",
+     "target_key_id": "example-admin"
+    },
+    "before_sensitive": {}
+   },
+   "index": "admin",
+   "mode": "managed",
+   "module_address": "module.signing",
+   "name": "slot",
+   "provider_name": "registry.terraform.io/hashicorp/aws",
+   "type": "aws_kms_alias"
+  },
+  {
+   "address": "module.signing.aws_kms_alias.slot[\"allowlist\"]",
+   "change": {
+    "actions": [
+     "no-op"
+    ],
+    "after": {
+     "arn": "arn:aws:kms:eu-central-1:111122223333:alias/issuer/allowlist",
+     "id": "alias/issuer/allowlist",
+     "name": "alias/issuer/allowlist",
+     "name_prefix": null,
+     "region": "eu-central-1",
+     "target_key_arn": "arn:aws:kms:eu-central-1:111122223333:key/example-allowlist",
+     "target_key_id": "example-allowlist"
+    },
+    "after_sensitive": {},
+    "after_unknown": {},
+    "before": {
+     "arn": "arn:aws:kms:eu-central-1:111122223333:alias/issuer/allowlist",
+     "id": "alias/issuer/allowlist",
+     "name": "alias/issuer/allowlist",
+     "name_prefix": null,
+     "region": "eu-central-1",
+     "target_key_arn": "arn:aws:kms:eu-central-1:111122223333:key/example-allowlist",
+     "target_key_id": "example-allowlist"
+    },
+    "before_sensitive": {}
+   },
+   "index": "allowlist",
+   "mode": "managed",
+   "module_address": "module.signing",
+   "name": "slot",
+   "provider_name": "registry.terraform.io/hashicorp/aws",
+   "type": "aws_kms_alias"
+  },
+  {
+   "address": "module.signing.aws_kms_alias.slot[\"mint\"]",
+   "change": {
+    "actions": [
+     "no-op"
+    ],
+    "after": {
+     "arn": "arn:aws:kms:eu-central-1:111122223333:alias/issuer/mint",
+     "id": "alias/issuer/mint",
+     "name": "alias/issuer/mint",
+     "name_prefix": null,
+     "region": "eu-central-1",
+     "target_key_arn": "arn:aws:kms:eu-central-1:111122223333:key/example-mint",
+     "target_key_id": "example-mint"
+    },
+    "after_sensitive": {},
+    "after_unknown": {},
+    "before": {
+     "arn": "arn:aws:kms:eu-central-1:111122223333:alias/issuer/mint",
+     "id": "alias/issuer/mint",
+     "name": "alias/issuer/mint",
+     "name_prefix": null,
+     "region": "eu-central-1",
+     "target_key_arn": "arn:aws:kms:eu-central-1:111122223333:key/example-mint",
+     "target_key_id": "example-mint"
+    },
+    "before_sensitive": {}
+   },
+   "index": "mint",
+   "mode": "managed",
+   "module_address": "module.signing",
+   "name": "slot",
+   "provider_name": "registry.terraform.io/hashicorp/aws",
+   "type": "aws_kms_alias"
+  },
+  {
+   "address": "module.signing.aws_kms_alias.slot[\"operations\"]",
+   "change": {
+    "actions": [
+     "no-op"
+    ],
+    "after": {
+     "arn": "arn:aws:kms:eu-central-1:111122223333:alias/issuer/operations",
+     "id": "alias/issuer/operations",
+     "name": "alias/issuer/operations",
+     "name_prefix": null,
+     "region": "eu-central-1",
+     "target_key_arn": "arn:aws:kms:eu-central-1:111122223333:key/example-operations",
+     "target_key_id": "example-operations"
+    },
+    "after_sensitive": {},
+    "after_unknown": {},
+    "before": {
+     "arn": "arn:aws:kms:eu-central-1:111122223333:alias/issuer/operations",
+     "id": "alias/issuer/operations",
+     "name": "alias/issuer/operations",
+     "name_prefix": null,
+     "region": "eu-central-1",
+     "target_key_arn": "arn:aws:kms:eu-central-1:111122223333:key/example-operations",
+     "target_key_id": "example-operations"
+    },
+    "before_sensitive": {}
+   },
+   "index": "operations",
+   "mode": "managed",
+   "module_address": "module.signing",
+   "name": "slot",
+   "provider_name": "registry.terraform.io/hashicorp/aws",
+   "type": "aws_kms_alias"
+  },
+  {
+   "address": "module.signing.aws_kms_alias.slot[\"price\"]",
+   "change": {
+    "actions": [
+     "no-op"
+    ],
+    "after": {
+     "arn": "arn:aws:kms:eu-central-1:111122223333:alias/issuer/price",
+     "id": "alias/issuer/price",
+     "name": "alias/issuer/price",
+     "name_prefix": null,
+     "region": "eu-central-1",
+     "target_key_arn": "arn:aws:kms:eu-central-1:111122223333:key/example-price",
+     "target_key_id": "example-price"
+    },
+    "after_sensitive": {},
+    "after_unknown": {},
+    "before": {
+     "arn": "arn:aws:kms:eu-central-1:111122223333:alias/issuer/price",
+     "id": "alias/issuer/price",
+     "name": "alias/issuer/price",
+     "name_prefix": null,
+     "region": "eu-central-1",
+     "target_key_arn": "arn:aws:kms:eu-central-1:111122223333:key/example-price",
+     "target_key_id": "example-price"
+    },
+    "before_sensitive": {}
+   },
+   "index": "price",
+   "mode": "managed",
+   "module_address": "module.signing",
+   "name": "slot",
+   "provider_name": "registry.terraform.io/hashicorp/aws",
+   "type": "aws_kms_alias"
+  },
+  {
+   "address": "module.signing.aws_kms_alias.slot[\"redeem\"]",
+   "change": {
+    "actions": [
+     "no-op"
+    ],
+    "after": {
+     "arn": "arn:aws:kms:eu-central-1:111122223333:alias/issuer/redeem",
+     "id": "alias/issuer/redeem",
+     "name": "alias/issuer/redeem",
+     "name_prefix": null,
+     "region": "eu-central-1",
+     "target_key_arn": "arn:aws:kms:eu-central-1:111122223333:key/example-redeem",
+     "target_key_id": "example-redeem"
+    },
+    "after_sensitive": {},
+    "after_unknown": {},
+    "before": {
+     "arn": "arn:aws:kms:eu-central-1:111122223333:alias/issuer/redeem",
+     "id": "alias/issuer/redeem",
+     "name": "alias/issuer/redeem",
+     "name_prefix": null,
+     "region": "eu-central-1",
+     "target_key_arn": "arn:aws:kms:eu-central-1:111122223333:key/example-redeem",
+     "target_key_id": "example-redeem"
+    },
+    "before_sensitive": {}
+   },
+   "index": "redeem",
+   "mode": "managed",
+   "module_address": "module.signing",
+   "name": "slot",
+   "provider_name": "registry.terraform.io/hashicorp/aws",
+   "type": "aws_kms_alias"
+  },
+  {
+   "address": "module.signing.aws_kms_alias.slot[\"second-signature\"]",
+   "change": {
+    "actions": [
+     "no-op"
+    ],
+    "after": {
+     "arn": "arn:aws:kms:eu-central-1:111122223333:alias/issuer/second-signature",
+     "id": "alias/issuer/second-signature",
+     "name": "alias/issuer/second-signature",
+     "name_prefix": null,
+     "region": "eu-central-1",
+     "target_key_arn": "arn:aws:kms:eu-central-1:111122223333:key/example-operations",
+     "target_key_id": "example-operations"
+    },
+    "after_sensitive": {},
+    "after_unknown": {},
+    "before": {
+     "arn": "arn:aws:kms:eu-central-1:111122223333:alias/issuer/second-signature",
+     "id": "alias/issuer/second-signature",
+     "name": "alias/issuer/second-signature",
+     "name_prefix": null,
+     "region": "eu-central-1",
+     "target_key_arn": "arn:aws:kms:eu-central-1:111122223333:key/example-operations",
+     "target_key_id": "example-operations"
+    },
+    "before_sensitive": {}
+   },
+   "index": "second-signature",
+   "mode": "managed",
+   "module_address": "module.signing",
+   "name": "slot",
+   "provider_name": "registry.terraform.io/hashicorp/aws",
+   "type": "aws_kms_alias"
+  },
+  {
+   "address": "module.signing.aws_kms_alias.slot[\"swap\"]",
+   "change": {
+    "actions": [
+     "no-op"
+    ],
+    "after": {
+     "arn": "arn:aws:kms:eu-central-1:111122223333:alias/issuer/swap",
+     "id": "alias/issuer/swap",
+     "name": "alias/issuer/swap",
+     "name_prefix": null,
+     "region": "eu-central-1",
+     "target_key_arn": "arn:aws:kms:eu-central-1:111122223333:key/example-swap",
+     "target_key_id": "example-swap"
+    },
+    "after_sensitive": {},
+    "after_unknown": {},
+    "before": {
+     "arn": "arn:aws:kms:eu-central-1:111122223333:alias/issuer/swap",
+     "id": "alias/issuer/swap",
+     "name": "alias/issuer/swap",
+     "name_prefix": null,
+     "region": "eu-central-1",
+     "target_key_arn": "arn:aws:kms:eu-central-1:111122223333:key/example-swap",
+     "target_key_id": "example-swap"
+    },
+    "before_sensitive": {}
+   },
+   "index": "swap",
+   "mode": "managed",
+   "module_address": "module.signing",
+   "name": "slot",
+   "provider_name": "registry.terraform.io/hashicorp/aws",
+   "type": "aws_kms_alias"
+  },
+  {
+   "address": "module.signing.aws_kms_alias.slot[\"watcher\"]",
+   "change": {
+    "actions": [
+     "no-op"
+    ],
+    "after": {
+     "arn": "arn:aws:kms:eu-central-1:111122223333:alias/issuer/watcher",
+     "id": "alias/issuer/watcher",
+     "name": "alias/issuer/watcher",
+     "name_prefix": null,
+     "region": "eu-central-1",
+     "target_key_arn": "arn:aws:kms:eu-central-1:111122223333:key/example-watcher",
+     "target_key_id": "example-watcher"
+    },
+    "after_sensitive": {},
+    "after_unknown": {},
+    "before": {
+     "arn": "arn:aws:kms:eu-central-1:111122223333:alias/issuer/watcher",
+     "id": "alias/issuer/watcher",
+     "name": "alias/issuer/watcher",
+     "name_prefix": null,
+     "region": "eu-central-1",
+     "target_key_arn": "arn:aws:kms:eu-central-1:111122223333:key/example-watcher",
+     "target_key_id": "example-watcher"
+    },
+    "before_sensitive": {}
+   },
+   "index": "watcher",
+   "mode": "managed",
+   "module_address": "module.signing",
+   "name": "slot",
+   "provider_name": "registry.terraform.io/hashicorp/aws",
+   "type": "aws_kms_alias"
+  },
+  {
+   "address": "module.signing.aws_kms_key.signing[\"admin\"]",
+   "change": {
+    "actions": [
+     "no-op"
+    ],
+    "after": {
+     "arn": "arn:aws:kms:eu-central-1:111122223333:key/example-admin",
+     "bypass_policy_lockout_safety_check": false,
+     "custom_key_store_id": null,
+     "customer_master_key_spec": "ECC_NIST_EDWARDS25519",
+     "deletion_window_in_days": null,
+     "description": "signing key: admin",
+     "enable_key_rotation": false,
+     "id": "example-admin",
+     "is_enabled": true,
+     "key_id": "example-admin",
+     "key_usage": "SIGN_VERIFY",
+     "multi_region": null,
+     "policy": "{\"Statement\":[{\"Action\":\"kms:*\",\"Effect\":\"Allow\",\"Principal\":{\"AWS\":\"arn:aws:iam::111122223333:root\"},\"Resource\":\"*\",\"Sid\":\"RolesOfThisAccount\"}],\"Version\":\"2012-10-17\"}",
+     "region": "eu-central-1",
+     "rotation_period_in_days": null,
+     "tags": null,
+     "tags_all": {},
+     "timeouts": null,
+     "xks_key_id": null
+    },
+    "after_sensitive": {
+     "tags_all": {}
+    },
+    "after_unknown": {},
+    "before": {
+     "arn": "arn:aws:kms:eu-central-1:111122223333:key/example-admin",
+     "bypass_policy_lockout_safety_check": false,
+     "custom_key_store_id": null,
+     "customer_master_key_spec": "ECC_NIST_EDWARDS25519",
+     "deletion_window_in_days": null,
+     "description": "signing key: admin",
+     "enable_key_rotation": false,
+     "id": "example-admin",
+     "is_enabled": true,
+     "key_id": "example-admin",
+     "key_usage": "SIGN_VERIFY",
+     "multi_region": null,
+     "policy": "{\"Statement\":[{\"Action\":\"kms:*\",\"Effect\":\"Allow\",\"Principal\":{\"AWS\":\"arn:aws:iam::111122223333:root\"},\"Resource\":\"*\",\"Sid\":\"RolesOfThisAccount\"}],\"Version\":\"2012-10-17\"}",
+     "region": "eu-central-1",
+     "rotation_period_in_days": null,
+     "tags": null,
+     "tags_all": {},
+     "timeouts": null,
+     "xks_key_id": null
+    },
+    "before_sensitive": {
+     "tags_all": {}
+    }
+   },
+   "index": "admin",
+   "mode": "managed",
+   "module_address": "module.signing",
+   "name": "signing",
+   "provider_name": "registry.terraform.io/hashicorp/aws",
+   "type": "aws_kms_key"
+  },
+  {
+   "address": "module.signing.aws_kms_key.signing[\"allowlist\"]",
+   "change": {
+    "actions": [
+     "no-op"
+    ],
+    "after": {
+     "arn": "arn:aws:kms:eu-central-1:111122223333:key/example-allowlist",
+     "bypass_policy_lockout_safety_check": false,
+     "custom_key_store_id": null,
+     "customer_master_key_spec": "ECC_NIST_EDWARDS25519",
+     "deletion_window_in_days": null,
+     "description": "signing key: allowlist",
+     "enable_key_rotation": false,
+     "id": "example-allowlist",
+     "is_enabled": true,
+     "key_id": "example-allowlist",
+     "key_usage": "SIGN_VERIFY",
+     "multi_region": null,
+     "policy": "{\"Statement\":[{\"Action\":\"kms:*\",\"Effect\":\"Allow\",\"Principal\":{\"AWS\":\"arn:aws:iam::111122223333:root\"},\"Resource\":\"*\",\"Sid\":\"RolesOfThisAccount\"}],\"Version\":\"2012-10-17\"}",
+     "region": "eu-central-1",
+     "rotation_period_in_days": null,
+     "tags": null,
+     "tags_all": {},
+     "timeouts": null,
+     "xks_key_id": null
+    },
+    "after_sensitive": {
+     "tags_all": {}
+    },
+    "after_unknown": {},
+    "before": {
+     "arn": "arn:aws:kms:eu-central-1:111122223333:key/example-allowlist",
+     "bypass_policy_lockout_safety_check": false,
+     "custom_key_store_id": null,
+     "customer_master_key_spec": "ECC_NIST_EDWARDS25519",
+     "deletion_window_in_days": null,
+     "description": "signing key: allowlist",
+     "enable_key_rotation": false,
+     "id": "example-allowlist",
+     "is_enabled": true,
+     "key_id": "example-allowlist",
+     "key_usage": "SIGN_VERIFY",
+     "multi_region": null,
+     "policy": "{\"Statement\":[{\"Action\":\"kms:*\",\"Effect\":\"Allow\",\"Principal\":{\"AWS\":\"arn:aws:iam::111122223333:root\"},\"Resource\":\"*\",\"Sid\":\"RolesOfThisAccount\"}],\"Version\":\"2012-10-17\"}",
+     "region": "eu-central-1",
+     "rotation_period_in_days": null,
+     "tags": null,
+     "tags_all": {},
+     "timeouts": null,
+     "xks_key_id": null
+    },
+    "before_sensitive": {
+     "tags_all": {}
+    }
+   },
+   "index": "allowlist",
+   "mode": "managed",
+   "module_address": "module.signing",
+   "name": "signing",
+   "provider_name": "registry.terraform.io/hashicorp/aws",
+   "type": "aws_kms_key"
+  },
+  {
+   "address": "module.signing.aws_kms_key.signing[\"mint\"]",
+   "change": {
+    "actions": [
+     "no-op"
+    ],
+    "after": {
+     "arn": "arn:aws:kms:eu-central-1:111122223333:key/example-mint",
+     "bypass_policy_lockout_safety_check": false,
+     "custom_key_store_id": null,
+     "customer_master_key_spec": "ECC_NIST_EDWARDS25519",
+     "deletion_window_in_days": null,
+     "description": "signing key: mint",
+     "enable_key_rotation": false,
+     "id": "example-mint",
+     "is_enabled": true,
+     "key_id": "example-mint",
+     "key_usage": "SIGN_VERIFY",
+     "multi_region": null,
+     "policy": "{\"Statement\":[{\"Action\":\"kms:*\",\"Effect\":\"Allow\",\"Principal\":{\"AWS\":\"arn:aws:iam::111122223333:root\"},\"Resource\":\"*\",\"Sid\":\"RolesOfThisAccount\"}],\"Version\":\"2012-10-17\"}",
+     "region": "eu-central-1",
+     "rotation_period_in_days": null,
+     "tags": null,
+     "tags_all": {},
+     "timeouts": null,
+     "xks_key_id": null
+    },
+    "after_sensitive": {
+     "tags_all": {}
+    },
+    "after_unknown": {},
+    "before": {
+     "arn": "arn:aws:kms:eu-central-1:111122223333:key/example-mint",
+     "bypass_policy_lockout_safety_check": false,
+     "custom_key_store_id": null,
+     "customer_master_key_spec": "ECC_NIST_EDWARDS25519",
+     "deletion_window_in_days": null,
+     "description": "signing key: mint",
+     "enable_key_rotation": false,
+     "id": "example-mint",
+     "is_enabled": true,
+     "key_id": "example-mint",
+     "key_usage": "SIGN_VERIFY",
+     "multi_region": null,
+     "policy": "{\"Statement\":[{\"Action\":\"kms:*\",\"Effect\":\"Allow\",\"Principal\":{\"AWS\":\"arn:aws:iam::111122223333:root\"},\"Resource\":\"*\",\"Sid\":\"RolesOfThisAccount\"}],\"Version\":\"2012-10-17\"}",
+     "region": "eu-central-1",
+     "rotation_period_in_days": null,
+     "tags": null,
+     "tags_all": {},
+     "timeouts": null,
+     "xks_key_id": null
+    },
+    "before_sensitive": {
+     "tags_all": {}
+    }
+   },
+   "index": "mint",
+   "mode": "managed",
+   "module_address": "module.signing",
+   "name": "signing",
+   "provider_name": "registry.terraform.io/hashicorp/aws",
+   "type": "aws_kms_key"
+  },
+  {
+   "address": "module.signing.aws_kms_key.signing[\"operations\"]",
+   "change": {
+    "actions": [
+     "no-op"
+    ],
+    "after": {
+     "arn": "arn:aws:kms:eu-central-1:111122223333:key/example-operations",
+     "bypass_policy_lockout_safety_check": false,
+     "custom_key_store_id": null,
+     "customer_master_key_spec": "ECC_NIST_EDWARDS25519",
+     "deletion_window_in_days": null,
+     "description": "signing key: operations",
+     "enable_key_rotation": false,
+     "id": "example-operations",
+     "is_enabled": true,
+     "key_id": "example-operations",
+     "key_usage": "SIGN_VERIFY",
+     "multi_region": null,
+     "policy": "{\"Statement\":[{\"Action\":\"kms:*\",\"Effect\":\"Allow\",\"Principal\":{\"AWS\":\"arn:aws:iam::111122223333:root\"},\"Resource\":\"*\",\"Sid\":\"RolesOfThisAccount\"},{\"Action\":\"kms:Sign\",\"Effect\":\"Allow\",\"Principal\":{\"AWS\":\"arn:aws:iam::111122223333:role/ci-agents\"},\"Resource\":\"*\",\"Sid\":\"DeploymentsMayPause\"}],\"Version\":\"2012-10-17\"}",
+     "region": "eu-central-1",
+     "rotation_period_in_days": null,
+     "tags": null,
+     "tags_all": {},
+     "timeouts": null,
+     "xks_key_id": null
+    },
+    "after_sensitive": {
+     "tags_all": {}
+    },
+    "after_unknown": {},
+    "before": {
+     "arn": "arn:aws:kms:eu-central-1:111122223333:key/example-operations",
+     "bypass_policy_lockout_safety_check": false,
+     "custom_key_store_id": null,
+     "customer_master_key_spec": "ECC_NIST_EDWARDS25519",
+     "deletion_window_in_days": null,
+     "description": "signing key: operations",
+     "enable_key_rotation": false,
+     "id": "example-operations",
+     "is_enabled": true,
+     "key_id": "example-operations",
+     "key_usage": "SIGN_VERIFY",
+     "multi_region": null,
+     "policy": "{\"Statement\":[{\"Action\":\"kms:*\",\"Effect\":\"Allow\",\"Principal\":{\"AWS\":\"arn:aws:iam::111122223333:root\"},\"Resource\":\"*\",\"Sid\":\"RolesOfThisAccount\"},{\"Action\":\"kms:Sign\",\"Effect\":\"Allow\",\"Principal\":{\"AWS\":\"arn:aws:iam::111122223333:role/ci-agents\"},\"Resource\":\"*\",\"Sid\":\"DeploymentsMayPause\"}],\"Version\":\"2012-10-17\"}",
+     "region": "eu-central-1",
+     "rotation_period_in_days": null,
+     "tags": null,
+     "tags_all": {},
+     "timeouts": null,
+     "xks_key_id": null
+    },
+    "before_sensitive": {
+     "tags_all": {}
+    }
+   },
+   "index": "operations",
+   "mode": "managed",
+   "module_address": "module.signing",
+   "name": "signing",
+   "provider_name": "registry.terraform.io/hashicorp/aws",
+   "type": "aws_kms_key"
+  },
+  {
+   "address": "module.signing.aws_kms_key.signing[\"price\"]",
+   "change": {
+    "actions": [
+     "no-op"
+    ],
+    "after": {
+     "arn": "arn:aws:kms:eu-central-1:111122223333:key/example-price",
+     "bypass_policy_lockout_safety_check": false,
+     "custom_key_store_id": null,
+     "customer_master_key_spec": "ECC_NIST_EDWARDS25519",
+     "deletion_window_in_days": null,
+     "description": "signing key: price",
+     "enable_key_rotation": false,
+     "id": "example-price",
+     "is_enabled": true,
+     "key_id": "example-price",
+     "key_usage": "SIGN_VERIFY",
+     "multi_region": null,
+     "policy": "{\"Statement\":[{\"Action\":\"kms:*\",\"Effect\":\"Allow\",\"Principal\":{\"AWS\":\"arn:aws:iam::111122223333:root\"},\"Resource\":\"*\",\"Sid\":\"RolesOfThisAccount\"}],\"Version\":\"2012-10-17\"}",
+     "region": "eu-central-1",
+     "rotation_period_in_days": null,
+     "tags": null,
+     "tags_all": {},
+     "timeouts": null,
+     "xks_key_id": null
+    },
+    "after_sensitive": {
+     "tags_all": {}
+    },
+    "after_unknown": {},
+    "before": {
+     "arn": "arn:aws:kms:eu-central-1:111122223333:key/example-price",
+     "bypass_policy_lockout_safety_check": false,
+     "custom_key_store_id": null,
+     "customer_master_key_spec": "ECC_NIST_EDWARDS25519",
+     "deletion_window_in_days": null,
+     "description": "signing key: price",
+     "enable_key_rotation": false,
+     "id": "example-price",
+     "is_enabled": true,
+     "key_id": "example-price",
+     "key_usage": "SIGN_VERIFY",
+     "multi_region": null,
+     "policy": "{\"Statement\":[{\"Action\":\"kms:*\",\"Effect\":\"Allow\",\"Principal\":{\"AWS\":\"arn:aws:iam::111122223333:root\"},\"Resource\":\"*\",\"Sid\":\"RolesOfThisAccount\"}],\"Version\":\"2012-10-17\"}",
+     "region": "eu-central-1",
+     "rotation_period_in_days": null,
+     "tags": null,
+     "tags_all": {},
+     "timeouts": null,
+     "xks_key_id": null
+    },
+    "before_sensitive": {
+     "tags_all": {}
+    }
+   },
+   "index": "price",
+   "mode": "managed",
+   "module_address": "module.signing",
+   "name": "signing",
+   "provider_name": "registry.terraform.io/hashicorp/aws",
+   "type": "aws_kms_key"
+  },
+  {
+   "address": "module.signing.aws_kms_key.signing[\"redeem\"]",
+   "change": {
+    "actions": [
+     "no-op"
+    ],
+    "after": {
+     "arn": "arn:aws:kms:eu-central-1:111122223333:key/example-redeem",
+     "bypass_policy_lockout_safety_check": false,
+     "custom_key_store_id": null,
+     "customer_master_key_spec": "ECC_NIST_EDWARDS25519",
+     "deletion_window_in_days": null,
+     "description": "signing key: redeem",
+     "enable_key_rotation": false,
+     "id": "example-redeem",
+     "is_enabled": true,
+     "key_id": "example-redeem",
+     "key_usage": "SIGN_VERIFY",
+     "multi_region": null,
+     "policy": "{\"Statement\":[{\"Action\":\"kms:*\",\"Effect\":\"Allow\",\"Principal\":{\"AWS\":\"arn:aws:iam::111122223333:root\"},\"Resource\":\"*\",\"Sid\":\"RolesOfThisAccount\"}],\"Version\":\"2012-10-17\"}",
+     "region": "eu-central-1",
+     "rotation_period_in_days": null,
+     "tags": null,
+     "tags_all": {},
+     "timeouts": null,
+     "xks_key_id": null
+    },
+    "after_sensitive": {
+     "tags_all": {}
+    },
+    "after_unknown": {},
+    "before": {
+     "arn": "arn:aws:kms:eu-central-1:111122223333:key/example-redeem",
+     "bypass_policy_lockout_safety_check": false,
+     "custom_key_store_id": null,
+     "customer_master_key_spec": "ECC_NIST_EDWARDS25519",
+     "deletion_window_in_days": null,
+     "description": "signing key: redeem",
+     "enable_key_rotation": false,
+     "id": "example-redeem",
+     "is_enabled": true,
+     "key_id": "example-redeem",
+     "key_usage": "SIGN_VERIFY",
+     "multi_region": null,
+     "policy": "{\"Statement\":[{\"Action\":\"kms:*\",\"Effect\":\"Allow\",\"Principal\":{\"AWS\":\"arn:aws:iam::111122223333:root\"},\"Resource\":\"*\",\"Sid\":\"RolesOfThisAccount\"}],\"Version\":\"2012-10-17\"}",
+     "region": "eu-central-1",
+     "rotation_period_in_days": null,
+     "tags": null,
+     "tags_all": {},
+     "timeouts": null,
+     "xks_key_id": null
+    },
+    "before_sensitive": {
+     "tags_all": {}
+    }
+   },
+   "index": "redeem",
+   "mode": "managed",
+   "module_address": "module.signing",
+   "name": "signing",
+   "provider_name": "registry.terraform.io/hashicorp/aws",
+   "type": "aws_kms_key"
+  },
+  {
+   "address": "module.signing.aws_kms_key.signing[\"swap\"]",
+   "change": {
+    "actions": [
+     "no-op"
+    ],
+    "after": {
+     "arn": "arn:aws:kms:eu-central-1:111122223333:key/example-swap",
+     "bypass_policy_lockout_safety_check": false,
+     "custom_key_store_id": null,
+     "customer_master_key_spec": "ECC_NIST_EDWARDS25519",
+     "deletion_window_in_days": null,
+     "description": "signing key: swap",
+     "enable_key_rotation": false,
+     "id": "example-swap",
+     "is_enabled": true,
+     "key_id": "example-swap",
+     "key_usage": "SIGN_VERIFY",
+     "multi_region": null,
+     "policy": "{\"Statement\":[{\"Action\":\"kms:*\",\"Effect\":\"Allow\",\"Principal\":{\"AWS\":\"arn:aws:iam::111122223333:root\"},\"Resource\":\"*\",\"Sid\":\"RolesOfThisAccount\"}],\"Version\":\"2012-10-17\"}",
+     "region": "eu-central-1",
+     "rotation_period_in_days": null,
+     "tags": null,
+     "tags_all": {},
+     "timeouts": null,
+     "xks_key_id": null
+    },
+    "after_sensitive": {
+     "tags_all": {}
+    },
+    "after_unknown": {},
+    "before": {
+     "arn": "arn:aws:kms:eu-central-1:111122223333:key/example-swap",
+     "bypass_policy_lockout_safety_check": false,
+     "custom_key_store_id": null,
+     "customer_master_key_spec": "ECC_NIST_EDWARDS25519",
+     "deletion_window_in_days": null,
+     "description": "signing key: swap",
+     "enable_key_rotation": false,
+     "id": "example-swap",
+     "is_enabled": true,
+     "key_id": "example-swap",
+     "key_usage": "SIGN_VERIFY",
+     "multi_region": null,
+     "policy": "{\"Statement\":[{\"Action\":\"kms:*\",\"Effect\":\"Allow\",\"Principal\":{\"AWS\":\"arn:aws:iam::111122223333:root\"},\"Resource\":\"*\",\"Sid\":\"RolesOfThisAccount\"}],\"Version\":\"2012-10-17\"}",
+     "region": "eu-central-1",
+     "rotation_period_in_days": null,
+     "tags": null,
+     "tags_all": {},
+     "timeouts": null,
+     "xks_key_id": null
+    },
+    "before_sensitive": {
+     "tags_all": {}
+    }
+   },
+   "index": "swap",
+   "mode": "managed",
+   "module_address": "module.signing",
+   "name": "signing",
+   "provider_name": "registry.terraform.io/hashicorp/aws",
+   "type": "aws_kms_key"
+  },
+  {
+   "address": "module.signing.aws_kms_key.signing[\"treasury\"]",
+   "change": {
+    "actions": [
+     "no-op"
+    ],
+    "after": {
+     "arn": "arn:aws:kms:eu-central-1:111122223333:key/example-treasury",
+     "bypass_policy_lockout_safety_check": false,
+     "custom_key_store_id": null,
+     "customer_master_key_spec": "ECC_NIST_EDWARDS25519",
+     "deletion_window_in_days": null,
+     "description": "signing key: treasury",
+     "enable_key_rotation": false,
+     "id": "example-treasury",
+     "is_enabled": true,
+     "key_id": "example-treasury",
+     "key_usage": "SIGN_VERIFY",
+     "multi_region": null,
+     "policy": "{\"Statement\":[{\"Action\":\"kms:*\",\"Effect\":\"Allow\",\"Principal\":{\"AWS\":\"arn:aws:iam::111122223333:root\"},\"Resource\":\"*\",\"Sid\":\"RolesOfThisAccount\"}],\"Version\":\"2012-10-17\"}",
+     "region": "eu-central-1",
+     "rotation_period_in_days": null,
+     "tags": null,
+     "tags_all": {},
+     "timeouts": null,
+     "xks_key_id": null
+    },
+    "after_sensitive": {
+     "tags_all": {}
+    },
+    "after_unknown": {},
+    "before": {
+     "arn": "arn:aws:kms:eu-central-1:111122223333:key/example-treasury",
+     "bypass_policy_lockout_safety_check": false,
+     "custom_key_store_id": null,
+     "customer_master_key_spec": "ECC_NIST_EDWARDS25519",
+     "deletion_window_in_days": null,
+     "description": "signing key: treasury",
+     "enable_key_rotation": false,
+     "id": "example-treasury",
+     "is_enabled": true,
+     "key_id": "example-treasury",
+     "key_usage": "SIGN_VERIFY",
+     "multi_region": null,
+     "policy": "{\"Statement\":[{\"Action\":\"kms:*\",\"Effect\":\"Allow\",\"Principal\":{\"AWS\":\"arn:aws:iam::111122223333:root\"},\"Resource\":\"*\",\"Sid\":\"RolesOfThisAccount\"}],\"Version\":\"2012-10-17\"}",
+     "region": "eu-central-1",
+     "rotation_period_in_days": null,
+     "tags": null,
+     "tags_all": {},
+     "timeouts": null,
+     "xks_key_id": null
+    },
+    "before_sensitive": {
+     "tags_all": {}
+    }
+   },
+   "index": "treasury",
+   "mode": "managed",
+   "module_address": "module.signing",
+   "name": "signing",
+   "provider_name": "registry.terraform.io/hashicorp/aws",
+   "type": "aws_kms_key"
+  },
+  {
+   "address": "module.signing.aws_kms_key.signing[\"watcher\"]",
+   "change": {
+    "actions": [
+     "no-op"
+    ],
+    "after": {
+     "arn": "arn:aws:kms:eu-central-1:111122223333:key/example-watcher",
+     "bypass_policy_lockout_safety_check": false,
+     "custom_key_store_id": null,
+     "customer_master_key_spec": "ECC_NIST_EDWARDS25519",
+     "deletion_window_in_days": null,
+     "description": "signing key: watcher",
+     "enable_key_rotation": false,
+     "id": "example-watcher",
+     "is_enabled": true,
+     "key_id": "example-watcher",
+     "key_usage": "SIGN_VERIFY",
+     "multi_region": null,
+     "policy": "{\"Statement\":[{\"Action\":\"kms:*\",\"Effect\":\"Allow\",\"Principal\":{\"AWS\":\"arn:aws:iam::111122223333:root\"},\"Resource\":\"*\",\"Sid\":\"RolesOfThisAccount\"}],\"Version\":\"2012-10-17\"}",
+     "region": "eu-central-1",
+     "rotation_period_in_days": null,
+     "tags": null,
+     "tags_all": {},
+     "timeouts": null,
+     "xks_key_id": null
+    },
+    "after_sensitive": {
+     "tags_all": {}
+    },
+    "after_unknown": {},
+    "before": {
+     "arn": "arn:aws:kms:eu-central-1:111122223333:key/example-watcher",
+     "bypass_policy_lockout_safety_check": false,
+     "custom_key_store_id": null,
+     "customer_master_key_spec": "ECC_NIST_EDWARDS25519",
+     "deletion_window_in_days": null,
+     "description": "signing key: watcher",
+     "enable_key_rotation": false,
+     "id": "example-watcher",
+     "is_enabled": true,
+     "key_id": "example-watcher",
+     "key_usage": "SIGN_VERIFY",
+     "multi_region": null,
+     "policy": "{\"Statement\":[{\"Action\":\"kms:*\",\"Effect\":\"Allow\",\"Principal\":{\"AWS\":\"arn:aws:iam::111122223333:root\"},\"Resource\":\"*\",\"Sid\":\"RolesOfThisAccount\"}],\"Version\":\"2012-10-17\"}",
+     "region": "eu-central-1",
+     "rotation_period_in_days": null,
+     "tags": null,
+     "tags_all": {},
+     "timeouts": null,
+     "xks_key_id": null
+    },
+    "before_sensitive": {
+     "tags_all": {}
+    }
+   },
+   "index": "watcher",
+   "mode": "managed",
+   "module_address": "module.signing",
+   "name": "signing",
+   "provider_name": "registry.terraform.io/hashicorp/aws",
+   "type": "aws_kms_key"
+  }
+ ],
+ "terraform_version": "1.17.3",
+ "variables": {
+  "account": {
+   "value": "111122223333"
+  },
+  "holders": {
+   "value": {
+    "admin": "founders",
+    "allowlist": "compliance",
+    "mint": "mint-service",
+    "operations": "operations-on-duty",
+    "price": "price-service",
+    "redeem": "payout-service",
+    "swap": "swap-service",
+    "treasury": "treasury",
+    "watcher": "watcher"
+   }
+  },
+  "redeem_cap": {
+   "value": 300000
+  },
+  "slots": {
+   "value": {
+    "admin": "admin",
+    "allowlist": "allowlist",
+    "mint": "mint",
+    "operations": "operations",
+    "price": "price",
+    "redeem": "redeem",
+    "second-signature": "operations",
+    "swap": "swap",
+    "watcher": "watcher"
+   }
+  }
+ }
+}

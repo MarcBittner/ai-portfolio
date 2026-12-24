@@ -1,0 +1,55 @@
+{
+  "id": "reserve-compare-g4",
+  "grade": 4,
+  "skill": "comparing fractions",
+  "blocks": [
+    {
+      "id": "b1",
+      "say": "Cut the rectangle into equal parts. Two thirds is four sixths.",
+      "show": "2/3 = 4/6"
+    },
+    {
+      "id": "b2",
+      "say": "One half is three sixths.",
+      "show": "1/2 = 3/6"
+    },
+    {
+      "id": "b3",
+      "say": "So two thirds is greater than one half.",
+      "show": "2/3 > 1/2"
+    }
+  ],
+  "practice": [
+    {
+      "id": "p1",
+      "question": "Which is greater, 1/2 or 2/3?",
+      "choices": [
+        "1/2",
+        "2/3"
+      ],
+      "answer": "2/3",
+      "calculation": "2/3 > 1/2",
+      "hint": "Cut the rectangle into equal parts first: 2/3 = 4/6.",
+      "steps": [
+        "2/3 = 4/6",
+        "1/2 = 3/6",
+        "4/6 > 3/6"
+      ]
+    },
+    {
+      "id": "p2",
+      "question": "Which is greater, 3/4 or 5/8?",
+      "choices": [
+        "3/4",
+        "5/8"
+      ],
+      "answer": "3/4",
+      "calculation": "3/4 > 5/8",
+      "hint": "Cut the rectangle into equal parts first: 5/8 = 5/8.",
+      "steps": [
+        "3/4 = 6/8",
+        "5/8 = 5/8"
+      ]
+    }
+  ]
+}

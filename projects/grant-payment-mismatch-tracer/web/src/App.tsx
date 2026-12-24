@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { differs, HOPS, money, totals, type Overview, type Stress, type Trace } from "./model";
+import { differs, HOPS, money, ownCheckNote, totals, type Overview, type Stress, type Trace } from "./model";
 
 async function get<T>(url: string): Promise<T> {
   const r = await fetch(url);
@@ -44,7 +44,7 @@ export default function App() {
         <h1>Why don't the grant payments add up?</h1>
         <p>
           A foundation's FY{books.fiscalYear} grants pass through four services: awards, payment schedules, finance and
-          board reporting. Each one passes its own check. This traces every grant across them and names the boundary
+          board reporting. {ownCheckNote(books.ownChecks)} This traces every grant across them and names the boundary
           where the money changed. All data is invented.
         </p>
       </header>
@@ -137,7 +137,7 @@ export default function App() {
       </section>
 
       <section>
-        <h2>What each service checks on its own</h2>
+        <h2>What three services check on their own</h2>
         <ul className="checks">
           {books.ownChecks.map((c) => (
             <li key={c.service}><b>{c.service}: {c.passed ? "passes" : "fails"}</b> {c.rule}</li>

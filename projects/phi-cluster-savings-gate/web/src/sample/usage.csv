@@ -1,0 +1,15 @@
+namespace,workload,busy_cpu,peak_memory
+claims,eligibility-api,72,11Gi
+clinical,fhir-gateway,46,12Gi
+claims,claims-ingest,33,18Gi
+clinical,care-notes-db,30,104Gi
+claims,claims-batch,41,22Gi
+clinical,risk-scoring,27,29Gi
+clinical,document-ocr,11,13Gi
+portal,member-portal,42,11Gi
+portal,scheduling-api,24,9Gi
+analytics,report-builder,71,25Gi
+analytics,cohort-etl,49,19Gi
+platform,ci-runners,44,12Gi
+platform,metrics-store,33,41Gi
+legacy,document-converter,9,8Gi

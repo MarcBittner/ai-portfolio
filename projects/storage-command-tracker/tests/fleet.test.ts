@@ -139,4 +139,22 @@ describe("site note", () => {
     expect((await explain(c, model("Unit: BAT-1\nStatus: waiting"))).checked).toContain("repeated the log");
     expect((await explain(c, null)).source).toContain("template");
   });
+
+  it("drops any note that states an effect for an unconfirmed command", async () => {
+    const f = seed();
+    const c = cmd(f, "FW-1", "discharge", 150);
+    for (const text of [
+      "FW-1 is currently running at 150 kW.",
+      "FW-1 now delivers 150 kW.",
+      "FW-1 has started discharging.",
+      "FW-1 was asked to discharge at 150 kW and is doing so.",
+      "FW-1 has not replied yet. Output stands at 150 kW.",
+    ]) {
+      const note = await explain(c, model(text));
+      expect(note.source, text).toContain("template");
+      expect(note.checked, text).toContain("not confirmed");
+    }
+    const ok = "FW-1 was asked to discharge at 150 kW (CMD-1). The unit has not replied yet.";
+    expect((await explain(c, model(ok))).source).toBe("test model");
+  });
 });

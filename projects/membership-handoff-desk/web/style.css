@@ -1,0 +1,37 @@
+:root { font-family: system-ui, sans-serif; color: #17222b; background: #f4f6f7; }
+* { box-sizing: border-box; }
+body { margin: 0; }
+main { max-width: 1120px; margin: 0 auto; padding: 20px 16px 48px; }
+h1 { margin: 0 0 6px; font-size: 1.6rem; }
+h2 { font-size: 1.1rem; margin: 0 0 8px; }
+h3 { font-size: 1rem; margin: 0 0 4px; }
+header p { margin: 4px 0; max-width: 70ch; }
+.invented, .empty { color: #5b6b76; font-size: .9rem; }
+.stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; background: none; border: 0; padding: 0; }
+.stats div { background: #fff; border: 1px solid #d8e0e4; border-radius: 8px; padding: 10px 12px; font-size: .9rem; }
+.stats b { display: block; font-size: 1.6rem; }
+.stats .bad { border-color: #c0392b; background: #fdf0ee; }
+.stats .warn { border-color: #b7791f; background: #fdf7e8; }
+section { background: #fff; border: 1px solid #d8e0e4; border-radius: 8px; padding: 14px; margin-top: 14px; min-width: 0; }
+nav, .row, .faults { display: flex; flex-wrap: wrap; gap: 8px; }
+nav { margin-top: 14px; }
+.row { margin-top: 10px; }
+.faults label { display: flex; flex-direction: column; font-size: .85rem; gap: 2px; max-width: 100%; }
+button, select, textarea { font: inherit; border: 1px solid #b9c6cd; border-radius: 6px; padding: 7px 12px; background: #fff; max-width: 100%; }
+button { cursor: pointer; }
+button:disabled { opacity: .45; cursor: default; }
+button.primary, nav button.on { background: #0b5c73; border-color: #0b5c73; color: #fff; }
+nav .reset { margin-left: auto; }
+textarea { width: 100%; margin-bottom: 8px; }
+.scroll { overflow-x: auto; margin-bottom: 10px; }
+table { border-collapse: collapse; width: 100%; font-size: .9rem; }
+th, td { text-align: left; padding: 6px 10px; border-bottom: 1px solid #e6ecef; vertical-align: top; }
+th { color: #5b6b76; font-weight: 600; }
+td { white-space: nowrap; }
+.tag { padding: 1px 8px; border-radius: 10px; background: #e8eef1; font-size: .82rem; }
+.tag.accepted, .tag.active, .tag.released { background: #e2f3e6; }
+.tag.rejected, .tag.lapsed { background: #fbe1de; }
+.tag.held, .tag.question, .tag.in-grace { background: #fbeecb; }
+.warnline { background: #fdf7e8; border-left: 3px solid #b7791f; padding: 6px 10px; }
+.error { color: #a12b1f; }
+article { border-top: 1px solid #e6ecef; padding: 12px 0; }

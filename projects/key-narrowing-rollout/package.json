@@ -1,0 +1,45 @@
+{
+  "name": "key-narrowing-rollout",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "license": "SEE LICENSE IN LICENSE",
+  "description": "Move API keys that can do everything to permissions that cover only what they do, and know before the switch",
+  "engines": {
+    "node": ">=22"
+  },
+  "bin": {
+    "narrow": "dist/narrow.js"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "build": "node build.mjs && vite build",
+    "test": "vitest run",
+    "start": "sh start.sh"
+  },
+  "dependencies": {
+    "@opentelemetry/api": "^1.9.0",
+    "@opentelemetry/sdk-trace-base": "^2.12.0",
+    "@prometheus-io/client": "^0.16.1",
+    "fastify": "^5.12.10",
+    "graphql": "^17.1.0",
+    "jose": "^6.3.1",
+    "oidc-provider": "^9.16.3",
+    "pg": "^8.23.1",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  },
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "@types/oidc-provider": "^9.16.1",
+    "@types/pg": "^8.0.0",
+    "@types/react": "^19.0.0",
+    "@types/react-dom": "^19.0.0",
+    "@vitejs/plugin-react": "^6.4.0",
+    "esbuild": "^0.28.2",
+    "fast-check": "^5.0.1",
+    "typescript": "^7.1.2",
+    "vite": "^8.4.5",
+    "vitest": "^5.1.2"
+  }
+}

@@ -20,11 +20,18 @@
   pre { background:#12141a; color:#e6e8ee; padding:12px; border-radius:8px; overflow-x:auto; font-size:13px; }
   .limits { display:flex; flex-wrap:wrap; gap:12px; margin:10px 0; }
   .limits label { font-size:13px; color:var(--mute); }
-  .limits input { display:block; width:120px; font:inherit; padding:6px 8px; border:1px solid var(--line); border-radius:6px; }
+  .limits input { display:block; width:120px; max-width:100%; font:inherit; padding:6px 8px; border:1px solid var(--line); border-radius:6px; }
   table { width:100%; border-collapse:collapse; font-variant-numeric:tabular-nums; }
   th, td { text-align:left; padding:7px 8px; border-bottom:1px solid var(--line); vertical-align:top; }
   .bad { color:var(--bad); font-weight:600; } .good { color:var(--good); font-weight:600; }
   .refused { border-color:var(--bad); }
+  .start { border-left:3px solid var(--accent); padding-left:10px; }
+  .verdict { font-size:18px; font-weight:600; }
+  .shop { margin:8px 0; } .bar { display:flex; height:14px; background:var(--line); border-radius:4px; overflow:hidden; }
+  .bar .served { background:var(--good); } .bar .failed { background:var(--bad); }
+  details { background:var(--card); border:1px solid var(--line); border-radius:10px; padding:12px 16px; margin-top:16px; }
+  summary { cursor:pointer; font-weight:600; }
+  .scroll table { min-width:320px; } #results table { min-width:640px; }
   .scroll { overflow-x:auto; }
 </style>
 </head>

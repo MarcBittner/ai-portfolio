@@ -1,0 +1,211 @@
+{
+  "charges": [
+    {
+      "charge_id": "ch_42590",
+      "created_at": "2026-12-01T03:00:11Z",
+      "idempotency_key": "bill:INV-12-0336:2026-12:a1",
+      "invoice_id": "INV-12-0336",
+      "amount_minor": 11940,
+      "currency": "GBP",
+      "status": "succeeded",
+      "refunded_minor": 0
+    },
+    {
+      "charge_id": "ch_42597",
+      "created_at": "2026-12-01T03:00:35Z",
+      "idempotency_key": "bill:INV-12-0337:2026-12:a1",
+      "invoice_id": "INV-12-0337",
+      "amount_minor": 10500,
+      "currency": "USD",
+      "status": "succeeded",
+      "refunded_minor": 0
+    },
+    {
+      "charge_id": "ch_42604",
+      "created_at": "2026-12-01T03:00:59Z",
+      "idempotency_key": "bill:INV-12-0338:2026-12:a1",
+      "invoice_id": "INV-12-0338",
+      "amount_minor": 12240,
+      "currency": "GBP",
+      "status": "succeeded",
+      "refunded_minor": 0
+    },
+    {
+      "charge_id": "ch_42611",
+      "created_at": "2026-12-01T03:01:23Z",
+      "idempotency_key": "bill:INV-12-0339:2026-12:a1",
+      "invoice_id": "INV-12-0339",
+      "amount_minor": 3900,
+      "currency": "USD",
+      "status": "succeeded",
+      "refunded_minor": 0
+    },
+    {
+      "charge_id": "ch_42618",
+      "created_at": "2026-12-01T03:02:11Z",
+      "idempotency_key": "bill:INV-12-0341:2026-12:a1",
+      "invoice_id": "INV-12-0341",
+      "amount_minor": 6490,
+      "currency": "AUD",
+      "status": "succeeded",
+      "refunded_minor": 0
+    },
+    {
+      "charge_id": "ch_42625",
+      "created_at": "2026-12-01T03:02:35Z",
+      "idempotency_key": "bill:INV-12-0342:2026-12:a1",
+      "invoice_id": "INV-12-0342",
+      "amount_minor": 10500,
+      "currency": "USD",
+      "status": "succeeded",
+      "refunded_minor": 0
+    },
+    {
+      "charge_id": "ch_42632",
+      "created_at": "2026-12-01T03:02:59Z",
+      "idempotency_key": "bill:INV-12-0343:2026-12:a1",
+      "invoice_id": "INV-12-0343",
+      "amount_minor": 5419,
+      "currency": "USD",
+      "status": "succeeded",
+      "refunded_minor": 0
+    },
+    {
+      "charge_id": "ch_42646",
+      "created_at": "2026-12-01T03:03:47Z",
+      "idempotency_key": "bill:INV-12-0345:2026-12:a1",
+      "invoice_id": "INV-12-0345",
+      "amount_minor": 4222,
+      "currency": "USD",
+      "status": "succeeded",
+      "refunded_minor": 0
+    },
+    {
+      "charge_id": "ch_42653",
+      "created_at": "2026-12-01T03:04:02Z",
+      "idempotency_key": "bill:INV-12-0345:2026-12:a2",
+      "invoice_id": "INV-12-0345",
+      "amount_minor": 4222,
+      "currency": "USD",
+      "status": "succeeded",
+      "refunded_minor": 0
+    },
+    {
+      "charge_id": "ch_42660",
+      "created_at": "2026-12-01T03:04:59Z",
+      "idempotency_key": "bill:INV-12-0348:2026-12:a1",
+      "invoice_id": "INV-12-0348",
+      "amount_minor": 11100,
+      "currency": "USD",
+      "status": "succeeded",
+      "refunded_minor": 0
+    },
+    {
+      "charge_id": "ch_42674",
+      "created_at": "2026-12-01T03:05:38Z",
+      "idempotency_key": "bill:INV-12-0349:2026-12:a2",
+      "invoice_id": "INV-12-0349",
+      "amount_minor": 10500,
+      "currency": "USD",
+      "status": "succeeded",
+      "refunded_minor": 0
+    },
+    {
+      "charge_id": "ch_42681",
+      "created_at": "2026-12-01T03:06:11Z",
+      "idempotency_key": "bill:INV-12-0351:2026-12:a1",
+      "invoice_id": "INV-12-0351",
+      "amount_minor": 11979,
+      "currency": "EUR",
+      "status": "succeeded",
+      "refunded_minor": 0
+    },
+    {
+      "charge_id": "ch_42688",
+      "created_at": "2026-12-01T03:06:35Z",
+      "idempotency_key": "bill:INV-12-0352:2026-12:a1",
+      "invoice_id": "INV-12-0352",
+      "amount_minor": 6387,
+      "currency": "USD",
+      "status": "succeeded",
+      "refunded_minor": 0
+    },
+    {
+      "charge_id": "ch_42702",
+      "created_at": "2026-12-01T03:07:23Z",
+      "idempotency_key": "bill:INV-12-0354:2026-12:a1",
+      "invoice_id": "INV-12-0354",
+      "amount_minor": 12900,
+      "currency": "USD",
+      "status": "succeeded",
+      "refunded_minor": 0
+    },
+    {
+      "charge_id": "ch_42709",
+      "created_at": "2026-12-01T03:07:47Z",
+      "idempotency_key": "bill:INV-12-0355:2026-12:a1",
+      "invoice_id": "INV-12-0355",
+      "amount_minor": 40800,
+      "currency": "USD",
+      "status": "succeeded",
+      "refunded_minor": 0
+    },
+    {
+      "charge_id": "ch_42716",
+      "created_at": "2026-12-01T03:08:35Z",
+      "idempotency_key": "bill:INV-12-0357:2026-12:a1",
+      "invoice_id": "INV-12-0357",
+      "amount_minor": 41900,
+      "currency": "USD",
+      "status": "succeeded",
+      "refunded_minor": 0
+    },
+    {
+      "charge_id": "ch_42723",
+      "created_at": "2026-12-01T03:09:23Z",
+      "idempotency_key": "bill:INV-12-0359:2026-12:a1",
+      "invoice_id": "INV-12-0359",
+      "amount_minor": 17490,
+      "currency": "AUD",
+      "status": "succeeded",
+      "refunded_minor": 0
+    },
+    {
+      "charge_id": "ch_42737",
+      "created_at": "2026-12-01T03:10:11Z",
+      "idempotency_key": "bill:INV-12-0361:2026-12:a1",
+      "invoice_id": "INV-12-0361",
+      "amount_minor": 11366,
+      "currency": "USD",
+      "status": "succeeded",
+      "refunded_minor": 0
+    },
+    {
+      "charge_id": "ch_42744",
+      "created_at": "2026-12-01T03:10:59Z",
+      "idempotency_key": "bill:INV-12-0363:2026-12:a1",
+      "invoice_id": "INV-12-0363",
+      "amount_minor": 4222,
+      "currency": "USD",
+      "status": "succeeded",
+      "refunded_minor": 0
+    },
+    {
+      "charge_id": "ch_42751",
+      "created_at": "2026-12-01T03:11:14Z",
+      "idempotency_key": "bill:INV-12-0363:2026-12:a2",
+      "invoice_id": "INV-12-0363",
+      "amount_minor": 4222,
+      "currency": "USD",
+      "status": "succeeded",
+      "refunded_minor": 0
+    }
+  ],
+  "refunds": {
+    "ch_42436": 4477
+  },
+  "declining": [
+    "INV-12-0375",
+    "INV-12-0394"
+  ]
+}

@@ -1,0 +1,10 @@
+{
+  "theme": "trains",
+  "lines": {
+    "b1.say": "Look at seven wagons with twelve parcels in each. Seven times twelve is eighty-four.",
+    "p1.question": "There are 8 wagons with 15 parcels in each. How many parcels are there altogether?",
+    "p1.hint": "Think of 8 rows of 15 parcels.",
+    "p2.question": "There are 6 wagons with 24 parcels in each. How many parcels are there in total?",
+    "p2.hint": "Think of 6 rows of 24 parcels."
+  }
+}

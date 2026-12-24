@@ -10,7 +10,7 @@
 body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,sans-serif}
 header{padding:14px 22px;background:var(--card);border-bottom:1px solid var(--line)}
 header h1{margin:0;font-size:19px}header p{margin:2px 0 0;color:var(--dim)}
-nav{display:flex;gap:4px;padding:10px 22px 0}
+nav{display:flex;flex-wrap:wrap;gap:4px;padding:10px 22px 0}
 nav button{border:1px solid var(--line);border-bottom:none;border-radius:8px 8px 0 0;background:#e6e9ee;padding:8px 14px;cursor:pointer;font:inherit}
 nav button[aria-selected=true]{background:var(--card);font-weight:600}
 main{background:var(--card);margin:0 22px 22px;border:1px solid var(--line);padding:18px;border-radius:0 8px 8px 8px}
@@ -28,6 +28,7 @@ table{border-collapse:collapse;width:100%;font-size:14px}th,td{border-bottom:1px
 td.n,th.n{text-align:right}
 pre{white-space:pre-wrap;background:#eef1f5;padding:10px;border-radius:6px;font-size:13px;margin:6px 0}
 .grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}@media(max-width:800px){.grid{grid-template-columns:1fr}}
+.grid>*{min-width:0}#btout,#tnout,#covinner,#evalinner,#opsinner,#opsinner .grid>*{overflow-x:auto}td{overflow-wrap:break-word}select{max-width:100%}
 .hide{display:none}
 .x{display:grid;grid-template-columns:repeat(8,1fr);gap:3px;margin:3px 0 8px}
 .y{height:22px;border-radius:3px;font-size:10px;color:#fff;text-align:center;line-height:22px}

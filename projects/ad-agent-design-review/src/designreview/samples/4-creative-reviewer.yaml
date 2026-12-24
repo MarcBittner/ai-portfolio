@@ -1,0 +1,14 @@
+name: Creative reviewer
+goal: Reads a new ad and its landing page and clears it for brand safety
+asks: staff
+data_region: us
+runs_per_day: 2500
+value_per_month: 40000
+steps:
+  - {id: creative, read: creative_text}
+  - {id: landing_page, read: web_page}
+  - {id: transcript, read: video_transcript}
+  - {id: judge, model: small-us, from: [creative, landing_page, transcript], tokens: [5000, 200]}
+  - {id: status, act: clear_creative, from: [judge], share: 1.0}
+limits: {p95_ms: 5000, monthly_usd: 4000, reviewer_hours_per_day: 12}
+controls: []

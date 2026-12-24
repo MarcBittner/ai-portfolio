@@ -1,0 +1,4 @@
+monitor_platform:
+  target: prod
+  outputs:
+    prod: {type: duckdb, path: /tmp/analytics.duckdb, schema: core, database: analytics}

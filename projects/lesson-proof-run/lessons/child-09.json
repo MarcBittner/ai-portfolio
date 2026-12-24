@@ -1,0 +1,61 @@
+{
+  "id": "child-09",
+  "grade": 4,
+  "skill": "division with a remainder",
+  "blocks": [
+    {
+      "id": "b1",
+      "say": "The sailor has twenty-nine shells. A full net holds four.",
+      "show": "29 ÷ 4"
+    },
+    {
+      "id": "b2",
+      "say": "Twenty-nine divided by four is seven remainder one.",
+      "show": "29 ÷ 4 = 7 r 1"
+    },
+    {
+      "id": "b3",
+      "say": "Check it: four times seven is twenty-eight. Then twenty-eight plus one is twenty-nine.",
+      "show": "4 × 7 + 1 = 29"
+    }
+  ],
+  "practice": [
+    {
+      "id": "p1",
+      "question": "What is 38 ÷ 5? Write the remainder too.",
+      "choices": [
+        "7 r 3",
+        "8 r 3",
+        "7 r 4",
+        "6 r 3"
+      ],
+      "answer": "7 r 3",
+      "calculation": "38 ÷ 5",
+      "hint": "Pack 38 shells in groups of 5. What is left over?",
+      "steps": [
+        "5 × 7 = 35",
+        "38 − 35 = 3",
+        "38 ÷ 5 = 7 r 3"
+      ]
+    },
+    {
+      "id": "p2",
+      "question": "What is 47 ÷ 6? Write the remainder too.",
+      "choices": [
+        "6 r 5",
+        "7 r 5",
+        "8 r 5"
+      ],
+      "answer": "7 r 5",
+      "calculation": "47 ÷ 6",
+      "hint": "Pack 47 shells in groups of 6. What is left over?",
+      "steps": [
+        "6 × 7 = 42",
+        "47 − 42 = 5",
+        "47 ÷ 6 = 7 r 5"
+      ]
+    }
+  ],
+  "child": 9,
+  "theme": "sea"
+}

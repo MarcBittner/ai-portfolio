@@ -1,0 +1,8 @@
+{
+  "theme": "football",
+  "lines": {
+    "b1.say": "The coach has twenty-nine football cards. A full pack holds four.",
+    "p1.hint": "Pack 38 football cards in groups of 5. What is left over?",
+    "p2.hint": "Pack 47 football cards in groups of 6. What is left over?"
+  }
+}

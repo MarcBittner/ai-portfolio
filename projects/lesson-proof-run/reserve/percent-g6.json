@@ -1,0 +1,57 @@
+{
+  "id": "reserve-percent-g6",
+  "grade": 6,
+  "skill": "percent of a number",
+  "blocks": [
+    {
+      "id": "b1",
+      "say": "There are forty counters. Ten percent of forty is four.",
+      "show": "10% of 40 = 4"
+    },
+    {
+      "id": "b2",
+      "say": "Five percent of forty is two.",
+      "show": "5% of 40 = 2"
+    },
+    {
+      "id": "b3",
+      "say": "Fifteen percent is the first amount and the second amount together: four plus two is six.",
+      "show": "15% of 40 = 4 + 2 = 6"
+    }
+  ],
+  "practice": [
+    {
+      "id": "p1",
+      "question": "There are 120 counters. 15% of them are red. How many counters are red?",
+      "choices": [
+        "18",
+        "12",
+        "20",
+        "15"
+      ],
+      "answer": "18",
+      "calculation": "15% of 120",
+      "hint": "Find 10% of 120 first.",
+      "steps": [
+        "10% of 120 = 12",
+        "5% of 120 = 6",
+        "12 + 6 = 18"
+      ]
+    },
+    {
+      "id": "p2",
+      "question": "What is 25% of 64?",
+      "choices": [
+        "12.8",
+        "16",
+        "39"
+      ],
+      "answer": "16",
+      "calculation": "25% of 64",
+      "hint": "25% = 1/4",
+      "steps": [
+        "25% of 64 = 64 ÷ 4 = 16"
+      ]
+    }
+  ]
+}

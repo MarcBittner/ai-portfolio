@@ -1,0 +1,57 @@
+{
+  "id": "child-39",
+  "grade": 4,
+  "skill": "adding fractions",
+  "blocks": [
+    {
+      "id": "b1",
+      "say": "The band leader fills one fifth of a case, then two fifths of it.",
+      "show": "1/5 + 2/5"
+    },
+    {
+      "id": "b2",
+      "say": "One fifth plus two fifths is three fifths.",
+      "show": "1/5 + 2/5 = 3/5"
+    },
+    {
+      "id": "b3",
+      "say": "The parts stay the same size. Only the number of parts grows.",
+      "show": "1 + 2 = 3"
+    }
+  ],
+  "practice": [
+    {
+      "id": "p1",
+      "question": "The red case weighs 2/5 kg and the blue case weighs 2/5 kg. What is the total weight?",
+      "choices": [
+        "4/5 kg",
+        "4/10 kg",
+        "3/5 kg"
+      ],
+      "answer": "4/5 kg",
+      "calculation": "2/5 kg + 2/5 kg",
+      "hint": "The parts are the same size, so add 2 and 2.",
+      "steps": [
+        "2 + 2 = 4",
+        "2/5 + 2/5 = 4/5"
+      ]
+    },
+    {
+      "id": "p2",
+      "question": "What is 1/5 + 2/5?",
+      "choices": [
+        "4/5",
+        "3/5",
+        "3/10"
+      ],
+      "answer": "3/5",
+      "calculation": "1/5 + 2/5",
+      "hint": "The parts are the same size, so add 1 and 2.",
+      "steps": [
+        "1/5 + 2/5 = 3/5"
+      ]
+    }
+  ],
+  "child": 39,
+  "theme": "music"
+}

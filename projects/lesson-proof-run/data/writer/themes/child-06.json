@@ -1,0 +1,8 @@
+{
+  "theme": "animals",
+  "lines": {
+    "b1.say": "Cut the goat pen into equal parts. Three quarters is nine twelfths.",
+    "p1.hint": "Cut the goat pen into equal parts first: 3/4 = 9/12.",
+    "p2.hint": "Cut the goat pen into equal parts first: 3/4 = 9/12."
+  }
+}

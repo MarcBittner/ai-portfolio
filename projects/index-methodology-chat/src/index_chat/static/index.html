@@ -12,7 +12,9 @@
   h1 { margin:0 0 4px; font-size:22px; }
   header p { margin:2px 0; color:var(--mute); max-width:980px; }
   main { display:grid; grid-template-columns: 380px 1fr; gap:18px; padding:18px 24px; }
-  @media (max-width: 900px) { main { grid-template-columns: 1fr; } }
+  main > section { min-width:0; }
+  .scroll { overflow-x:auto; }
+  @media (max-width: 900px) { main { grid-template-columns: minmax(0, 1fr); padding:14px 12px; } }
   .card { background:#fff; border:1px solid var(--line); border-radius:8px; padding:14px 16px; margin-bottom:16px; }
   h2 { font-size:16px; margin:0 0 8px; }
   textarea { width:100%; min-height:90px; font:inherit; padding:8px; border:1px solid var(--line); border-radius:6px; }
@@ -77,15 +79,15 @@
       <h2>Backtest <span id="btv" class="muted"></span></h2>
       <div class="legend"><span><i class="sw" style="background:#1f6feb"></i>this version</span><span><i class="sw" style="background:#f59e0b"></i>previous version</span><span><i class="sw" style="background:#98a2b3"></i>equal weight, all invented companies</span></div>
       <svg id="chart" viewBox="0 0 760 240" width="100%" height="240" role="img" aria-label="index level over time"></svg>
-      <table id="metrics"></table>
+      <div class="scroll"><table id="metrics"></table></div>
     </div>
     <div class="card">
       <h2>Constituents at the latest rebalance</h2>
-      <table id="holdings"></table>
+      <div class="scroll"><table id="holdings"></table></div>
     </div>
     <div class="card">
       <h2>Versions</h2>
-      <table id="versions"></table>
+      <div class="scroll"><table id="versions"></table></div>
     </div>
   </section>
 </main>

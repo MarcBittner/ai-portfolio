@@ -35,7 +35,8 @@ table{border-collapse:collapse;width:100%;font-size:12px}th,td{border-bottom:1px
 .good{color:var(--ok)}.warn{color:var(--accent)}.badc{color:var(--bad)}.hidden{display:none}
 details summary{cursor:pointer;color:var(--dim);font-size:12px}
 .note{border-left:4px solid var(--blue);padding:8px 12px;background:#16202c;border-radius:4px}
-@media(max-width:860px){main{grid-template-columns:1fr}.kpis{grid-template-columns:1fr 1fr}}
+main>*{min-width:0}pre{overflow-wrap:anywhere}
+@media(max-width:860px){main{grid-template-columns:minmax(0,1fr)}.kpis{grid-template-columns:1fr 1fr}table{display:block;overflow-x:auto}header{flex-wrap:wrap}}
 </style>
 </head>
 <body>

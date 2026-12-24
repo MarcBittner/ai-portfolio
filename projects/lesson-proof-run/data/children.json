@@ -1,0 +1,402 @@
+[
+  {
+    "child": 1,
+    "id": "child-01",
+    "core": "add-g2",
+    "grade": 2,
+    "skill": "adding",
+    "theme": "horses",
+    "tz": "America/Chicago",
+    "start": "07:30"
+  },
+  {
+    "child": 2,
+    "id": "child-02",
+    "core": "subtract-g3",
+    "grade": 3,
+    "skill": "subtracting",
+    "theme": "sea",
+    "tz": "America/New_York",
+    "start": "08:00"
+  },
+  {
+    "child": 3,
+    "id": "child-03",
+    "core": "area-g4",
+    "grade": 4,
+    "skill": "area of rectangles",
+    "theme": "space",
+    "tz": "America/Denver",
+    "start": "07:00"
+  },
+  {
+    "child": 4,
+    "id": "child-04",
+    "core": "add-g2",
+    "grade": 2,
+    "skill": "adding",
+    "theme": "trains",
+    "tz": "America/New_York",
+    "start": "07:30"
+  },
+  {
+    "child": 5,
+    "id": "child-05",
+    "core": "multiply-g3",
+    "grade": 3,
+    "skill": "multiplying",
+    "theme": "baking",
+    "tz": "America/New_York",
+    "start": "09:00"
+  },
+  {
+    "child": 6,
+    "id": "child-06",
+    "core": "compare-g4",
+    "grade": 4,
+    "skill": "comparing fractions",
+    "theme": "animals",
+    "tz": "America/Chicago",
+    "start": "08:00"
+  },
+  {
+    "child": 7,
+    "id": "child-07",
+    "core": "area-g4",
+    "grade": 4,
+    "skill": "area of rectangles",
+    "theme": "horses",
+    "tz": "America/New_York",
+    "start": "07:00"
+  },
+  {
+    "child": 8,
+    "id": "child-08",
+    "core": "decimals-g5",
+    "grade": 5,
+    "skill": "adding decimals",
+    "theme": "football",
+    "tz": "America/Los_Angeles",
+    "start": "07:00"
+  },
+  {
+    "child": 9,
+    "id": "child-09",
+    "core": "remainder-g4",
+    "grade": 4,
+    "skill": "division with a remainder",
+    "theme": "sea",
+    "tz": "America/New_York",
+    "start": "07:00"
+  },
+  {
+    "child": 10,
+    "id": "child-10",
+    "core": "fraction-of-g5",
+    "grade": 5,
+    "skill": "fraction of a number",
+    "theme": "music",
+    "tz": "America/Chicago",
+    "start": "07:00"
+  },
+  {
+    "child": 11,
+    "id": "child-11",
+    "core": "sharing-g3",
+    "grade": 3,
+    "skill": "sharing equally",
+    "theme": "animals",
+    "tz": "America/New_York",
+    "start": "08:30"
+  },
+  {
+    "child": 12,
+    "id": "child-12",
+    "core": "add-fractions-g5",
+    "grade": 5,
+    "skill": "adding fractions",
+    "theme": "baking",
+    "tz": "America/New_York",
+    "start": "07:00"
+  },
+  {
+    "child": 13,
+    "id": "child-13",
+    "core": "perimeter-g3",
+    "grade": 3,
+    "skill": "perimeter",
+    "theme": "horses",
+    "tz": "America/Denver",
+    "start": "07:30"
+  },
+  {
+    "child": 14,
+    "id": "child-14",
+    "core": "add-g3",
+    "grade": 3,
+    "skill": "adding",
+    "theme": "space",
+    "tz": "America/New_York",
+    "start": "07:30"
+  },
+  {
+    "child": 15,
+    "id": "child-15",
+    "core": "below-zero-g6",
+    "grade": 6,
+    "skill": "numbers below zero",
+    "theme": "trains",
+    "tz": "America/Chicago",
+    "start": "07:30"
+  },
+  {
+    "child": 16,
+    "id": "child-16",
+    "core": "two-step-g3",
+    "grade": 3,
+    "skill": "two-step stories",
+    "theme": "music",
+    "tz": "America/New_York",
+    "start": "08:00"
+  },
+  {
+    "child": 17,
+    "id": "child-17",
+    "core": "add-fractions-g4",
+    "grade": 4,
+    "skill": "adding fractions",
+    "theme": "football",
+    "tz": "America/New_York",
+    "start": "10:00"
+  },
+  {
+    "child": 18,
+    "id": "child-18",
+    "core": "multiply-g3",
+    "grade": 3,
+    "skill": "multiplying",
+    "theme": "sea",
+    "tz": "America/Los_Angeles",
+    "start": "07:30"
+  },
+  {
+    "child": 19,
+    "id": "child-19",
+    "core": "two-step-g4",
+    "grade": 4,
+    "skill": "two-step stories",
+    "theme": "space",
+    "tz": "America/New_York",
+    "start": "07:00"
+  },
+  {
+    "child": 20,
+    "id": "child-20",
+    "core": "remainder-g4",
+    "grade": 4,
+    "skill": "division with a remainder",
+    "theme": "trains",
+    "tz": "America/Chicago",
+    "start": "07:00"
+  },
+  {
+    "child": 21,
+    "id": "child-21",
+    "core": "decimals-g5",
+    "grade": 5,
+    "skill": "adding decimals",
+    "theme": "baking",
+    "tz": "America/New_York",
+    "start": "07:30"
+  },
+  {
+    "child": 22,
+    "id": "child-22",
+    "core": "area-g3",
+    "grade": 3,
+    "skill": "area of rectangles",
+    "theme": "animals",
+    "tz": "America/Chicago",
+    "start": "08:30"
+  },
+  {
+    "child": 23,
+    "id": "child-23",
+    "core": "sharing-g3",
+    "grade": 3,
+    "skill": "sharing equally",
+    "theme": "football",
+    "tz": "America/New_York",
+    "start": "07:30"
+  },
+  {
+    "child": 24,
+    "id": "child-24",
+    "core": "compare-g4",
+    "grade": 4,
+    "skill": "comparing fractions",
+    "theme": "music",
+    "tz": "America/New_York",
+    "start": "08:30"
+  },
+  {
+    "child": 25,
+    "id": "child-25",
+    "core": "subtract-g3",
+    "grade": 3,
+    "skill": "subtracting",
+    "theme": "horses",
+    "tz": "America/Denver",
+    "start": "08:00"
+  },
+  {
+    "child": 26,
+    "id": "child-26",
+    "core": "add-g2",
+    "grade": 2,
+    "skill": "adding",
+    "theme": "sea",
+    "tz": "America/New_York",
+    "start": "09:30"
+  },
+  {
+    "child": 27,
+    "id": "child-27",
+    "core": "multiply-g4",
+    "grade": 4,
+    "skill": "multiplying",
+    "theme": "trains",
+    "tz": "America/Chicago",
+    "start": "07:00"
+  },
+  {
+    "child": 28,
+    "id": "child-28",
+    "core": "fraction-of-g5",
+    "grade": 5,
+    "skill": "fraction of a number",
+    "theme": "space",
+    "tz": "America/New_York",
+    "start": "08:00"
+  },
+  {
+    "child": 29,
+    "id": "child-29",
+    "core": "add-fractions-g4",
+    "grade": 4,
+    "skill": "adding fractions",
+    "theme": "animals",
+    "tz": "America/Chicago",
+    "start": "09:00"
+  },
+  {
+    "child": 30,
+    "id": "child-30",
+    "core": "perimeter-g3",
+    "grade": 3,
+    "skill": "perimeter",
+    "theme": "football",
+    "tz": "America/New_York",
+    "start": "07:00"
+  },
+  {
+    "child": 31,
+    "id": "child-31",
+    "core": "subtract-g2",
+    "grade": 2,
+    "skill": "subtracting",
+    "theme": "animals",
+    "tz": "America/New_York",
+    "start": "08:00"
+  },
+  {
+    "child": 32,
+    "id": "child-32",
+    "core": "below-zero-g6",
+    "grade": 6,
+    "skill": "numbers below zero",
+    "theme": "space",
+    "tz": "America/Denver",
+    "start": "07:00"
+  },
+  {
+    "child": 33,
+    "id": "child-33",
+    "core": "area-g4",
+    "grade": 4,
+    "skill": "area of rectangles",
+    "theme": "music",
+    "tz": "America/New_York",
+    "start": "09:00"
+  },
+  {
+    "child": 34,
+    "id": "child-34",
+    "core": "two-step-g3",
+    "grade": 3,
+    "skill": "two-step stories",
+    "theme": "baking",
+    "tz": "America/Chicago",
+    "start": "08:00"
+  },
+  {
+    "child": 35,
+    "id": "child-35",
+    "core": "multiply-g3",
+    "grade": 3,
+    "skill": "multiplying",
+    "theme": "horses",
+    "tz": "America/New_York",
+    "start": "08:30"
+  },
+  {
+    "child": 36,
+    "id": "child-36",
+    "core": "sharing-g3",
+    "grade": 3,
+    "skill": "sharing equally",
+    "theme": "trains",
+    "tz": "America/Los_Angeles",
+    "start": "07:00"
+  },
+  {
+    "child": 37,
+    "id": "child-37",
+    "core": "remainder-g4",
+    "grade": 4,
+    "skill": "division with a remainder",
+    "theme": "football",
+    "tz": "America/Denver",
+    "start": "09:00"
+  },
+  {
+    "child": 38,
+    "id": "child-38",
+    "core": "percent-g6",
+    "grade": 6,
+    "skill": "percent of a number",
+    "theme": "sea",
+    "tz": "America/New_York",
+    "start": "08:00"
+  },
+  {
+    "child": 39,
+    "id": "child-39",
+    "core": "add-fractions-g4",
+    "grade": 4,
+    "skill": "adding fractions",
+    "theme": "music",
+    "tz": "America/New_York",
+    "start": "07:30"
+  },
+  {
+    "child": 40,
+    "id": "child-40",
+    "core": "decimals-g5",
+    "grade": 5,
+    "skill": "adding decimals",
+    "theme": "horses",
+    "tz": "America/Chicago",
+    "start": "08:30"
+  }
+]

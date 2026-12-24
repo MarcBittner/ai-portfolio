@@ -1,0 +1,57 @@
+{
+  "id": "reserve-two-step-g4",
+  "grade": 4,
+  "skill": "two-step stories",
+  "blocks": [
+    {
+      "id": "b1",
+      "say": "There are seven boxes with eight counters in each. Seven times eight is fifty-six.",
+      "show": "7 × 8 = 56"
+    },
+    {
+      "id": "b2",
+      "say": "Then nine more counters arrive. Fifty-six plus nine is sixty-five.",
+      "show": "56 + 9 = 65"
+    },
+    {
+      "id": "b3",
+      "say": "Write a new line for each step. Never put a second sum behind the first answer.",
+      "show": "7 × 8 + 9 = 65"
+    }
+  ],
+  "practice": [
+    {
+      "id": "p1",
+      "question": "There are 7 boxes with 8 counters in each. Then 9 more counters arrive. How many counters are there now?",
+      "choices": [
+        "65",
+        "56",
+        "24",
+        "47"
+      ],
+      "answer": "65",
+      "calculation": "7 × 8 + 9",
+      "hint": "Find 7 × 8 = 56 first.",
+      "steps": [
+        "7 × 8 = 56",
+        "56 + 9 = 65"
+      ]
+    },
+    {
+      "id": "p2",
+      "question": "There are 8 boxes with 6 counters in each. 12 counters are lost. How many counters are left?",
+      "choices": [
+        "48",
+        "36",
+        "60"
+      ],
+      "answer": "36",
+      "calculation": "8 × 6 − 12",
+      "hint": "Find 8 × 6 = 48 first.",
+      "steps": [
+        "8 × 6 = 48",
+        "48 − 12 = 36"
+      ]
+    }
+  ]
+}

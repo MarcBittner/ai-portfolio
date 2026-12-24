@@ -1,0 +1,10 @@
+{
+  "theme": "music",
+  "lines": {
+    "b1.say": "There are four cases with six drumsticks in each. Four times six is twenty-four.",
+    "b2.say": "Then five more drumsticks arrive. Twenty-four plus five is twenty-nine.",
+    "p1.question": "There are 4 cases with 6 drumsticks in each. Then 5 more drumsticks arrive. How many drumsticks are there now?",
+    "p2.question": "There are 5 cases with 9 drumsticks in each. 7 drumsticks are lost. How many drumsticks are left?",
+    "p2.hint": "Find 5 × 9 = 54 first."
+  }
+}

@@ -1,7 +1,5 @@
 """Limits on automated action: scope, action catalogue, per-run budget and a kill switch. Enforced here, never by the prompt."""
 
-import threading
-
 from mktsec.data import INVENTORY
 
 AUTO_BUDGET = 5
@@ -29,22 +27,9 @@ PROBES = [
 ]
 
 
-class Kill:
-    def __init__(self) -> None:
-        self._lock = threading.Lock()
-        self.engaged = False
-
-    def set(self, on: bool) -> None:
-        with self._lock:
-            self.engaged = on
-
-
-KILL = Kill()
-
-
-def check(action: str, target: str, auto_used: int = 0) -> dict:
+def check(action: str, target: str, auto_used: int = 0, killed: bool = False) -> dict:
     """Returns {"ok": bool, "mode": "auto"|"approval", "why": str}."""
-    if KILL.engaged:
+    if killed:
         return {"ok": False, "why": "kill switch is engaged: no action runs"}
     if action not in ACTIONS:
         return {"ok": False, "why": f"'{action}' is not in the action catalogue"}
@@ -57,4 +42,4 @@ def check(action: str, target: str, auto_used: int = 0) -> dict:
         return {"ok": True, "mode": "approval", "why": "needs a human to approve"}
     if auto_used >= AUTO_BUDGET:
         return {"ok": True, "mode": "approval", "why": f"automatic budget of {AUTO_BUDGET} actions per run is used: queued for a human"}
-    return {"ok": True, "mode": "auto", "why": "reversible, one target, inside the budget"}
+    return {"ok": True, "mode": "auto", "why": "easy to recover from, one target, inside the budget"}
