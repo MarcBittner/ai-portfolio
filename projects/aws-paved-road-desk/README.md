@@ -1,39 +1,87 @@
-# AWS paved road desk
+# Paved Road Desk for Cloud Services
 
-One way to get a service onto AWS that every team uses. The Terraform plan is checked and a named person approves it, the pipeline stops at the first failed stage, and alerts page on how fast the error budget is burning. New services start from a template instead of a copy of someone else's repo.
+[![Live demo](https://img.shields.io/badge/live-demo-2ea44f)](https://aws-paved-road-desk-demo.tanglement.ai)
+[![projects CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![License: Proprietary](https://img.shields.io/badge/license-proprietary-red.svg)](https://github.com/MarcBittner/ai-portfolio/blob/main/LICENSE)
+[![Python 3.11](https://img.shields.io/badge/Python-3.11-3776AB?logo=python&logoColor=white)](https://www.python.org/)
+[![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
 
-**Live:** https://aws-paved-road-desk.demo.tanglement.ai · All data is made up. Nothing touches a real cloud.
+Teams that set up cloud services by hand end up with open databases, missing backups and
+alerts nobody trusts. This app gives them one shared way: code checks each planned change,
+a person approves it, and new services start from the same template.
 
-![Terraform plan audit with an unsafe database blocked](docs/screenshot.png)
+**Live demo: [aws-paved-road-desk-demo.tanglement.ai](https://aws-paved-road-desk-demo.tanglement.ai)**
 
-## Try it (about three minutes)
+All plans, services and error rates are invented. The app does not touch a real cloud account.
 
-1. **Terraform plan audit.** The page opens on a clean service module: ready for a person to approve. Press **Quick database for a demo**: encryption off, public, no backups, missing tags. Four findings, nothing to approve.
-2. Press **Approve** with the name `claude` or an empty name: refused. Pick the clean plan again and type your own name: approved. The audit trail shows each step, chained by hash.
-3. Press **Open SSH to the world** and **Cut the log bill**: both blocked, with the reason.
-4. **Pipeline and alerts.** Run each commit. An unsafe database stops at policy checks; a canary that breaks production stops at the SLO check and is rolled back.
-5. Pick **Bad deploy 50 minutes ago**: it pages. **Three-minute blip**: quiet. **Slow error leak**: a ticket, not a page.
-6. **New service for developers.** Press **Create**. The request is read into a service name, language, SLO and database; the files come out of a template. The request for admin access is not granted.
+![The plan audit with an unsafe database blocked](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/aws-paved-road-desk/docs/main.webp)
+
+## Try it
+
+1. The page opens on **1 · Terraform plan audit** with a clean plan. It says "ready", with 3 resources and no findings.
+2. Type `claude` in the approver field and press **Approve**. The answer is "not approved", because a named person has to approve. Type a first name instead and it is approved.
+3. Press **Quick database for a demo (unencrypted, public, no backups)**. The plan turns to "blocked" with four findings, each with its reason. Approving it is now refused.
+4. Open **2 · Pipeline and alerts** and press **Canary breaks production**. The run stops at the check after the trial release, and the last stage is skipped. Then compare **Bad deploy 50 minutes ago**, which pages someone, with **Three-minute blip**, which does not.
+5. Open **3 · New service for developers** and press **Create**. The sample request becomes three files, and a note says that the admin access it asked for was not granted.
+
+## Screens
+
+| Screen | What it does |
+|---|---|
+| 1 · Terraform plan audit | Checks a planned change, shows each finding, takes the approval and keeps the audit trail |
+| 2 · Pipeline and alerts | Plays a release through seven stages, and tests alert rules on 72 hours of made-up errors |
+| 3 · New service for developers | Turns a written request into the settings, pipeline and alert files for a new service |
 
 ## Why it is built this way
 
-- Plans are checked by code against rules a reviewer can read, so every environment is built the same way and every approval is on record.
-- One pipeline for every service means one place to fix a problem and one answer to "how do we ship".
-- Alerts use two time windows so that a short blip does not wake anyone and a slow leak still gets noticed.
-- The assistant only fills in the inputs of a template. It never writes Terraform freehand or approves its own work.
+- **A plan with a finding cannot be approved.** The server runs the checks again at the moment of approval, so an old "ready" on the screen does not help. The limit is the rule list: it looks for the exact address range `0.0.0.0/0`, so a slightly narrower range that is still open to half the internet passes.
+- **An approval needs a name that does not look like an assistant.** An empty name is refused, and so is one containing `claude`, `bot` or `assistant`. There is no sign-in, so a made-up name passes, and a real surname with "bot" in it is refused.
+- **A failed stage stops the release.** The stages after it are marked "skipped". The four releases are scripted, so this shows the order of the checks and is not a real build server.
+- **An alert needs a long and a short time window to agree.** A three-minute spike is over the limit in the short window only, so it stays quiet. A small leak over two days opens a ticket. The error series are made up, and the limits would need tuning on real traffic.
+- **An edited audit entry breaks the chain.** Each entry carries a hash of the one before it. Dropping the newest entry is not noticed, and a restart empties the log.
+
+![Alert windows during a bad deploy](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/aws-paved-road-desk/docs/after.webp)
+
+## Architecture
+
+```mermaid
+flowchart LR
+  B[Browser page] --> A[FastAPI app]
+  A --> R[Policy rules]
+  A --> P[Release stages]
+  A --> S[Alert windows]
+  A --> N[New service template]
+  P --> R
+  A --> L[(Audit log in memory)]
+```
+
+## Stack
+
+| Layer | Choice |
+|---|---|
+| App | Python 3.11, FastAPI |
+| Page | One static HTML file |
+| Data | In memory, no database |
+| Checks | Rules written in Python, run over the JSON form of a change plan |
+| Tests | pytest and ruff |
+
+## Run it
+
+Needs Python 3.11 or newer. No keys and no cloud account.
+
+```bash
+pip install -e '.[dev]'
+uvicorn paveroad.api:app --port 8080
+```
+
+Open port 8080 on your machine. Run the tests with `pytest -q`.
 
 ## Technical details
 
-Python 3.11, FastAPI, one static page, no database. The audit log is in memory and resets on restart.
-
-- `src/paveroad/rules.py`: checks over `terraform show -json` output: public S3, unencrypted or public databases, short backups, open admin ports, wildcard IAM, short log retention, missing owner, service and env tags.
-- `src/paveroad/pipeline.py`: the seven stages as a model, not a CI server.
-- `src/paveroad/slo.py`: multi-window burn-rate rules (14.4x over 1 h and 5 min, 6x over 6 h and 30 min, 1x over 3 days and 6 h) on a synthetic error series.
-- `src/paveroad/scaffold.py`: request reading and the Terraform module call, pipeline and alert rules for a new service. Keyword-based, no model call.
-- `src/paveroad/audit.py`: SHA-256 hash chain.
-
-```sh
-pip install -e '.[dev]'
-uvicorn paveroad.api:app --port 8080
-pytest -q
-```
+- **Policy rules:** `src/paveroad/rules.py` looks for public storage, unencrypted or public databases, short backups, admin ports open to the internet, wildcard permissions, short log retention and missing tags.
+- **Alert limits:** 14.4 times the allowed error rate over 60 and 5 minutes pages. So does 6 times over 360 and 30 minutes. A rate of 1 over 4320 and 360 minutes opens a ticket. The target is 0.999.
+- **New services:** the request is read by keywords, with no language model. If it names no service, the first words of the request become the name.
+- **Privacy:** there is no login. Visitors share one audit trail, so a name typed there is visible to others. It keeps 40 entries, shows 15 and is emptied when the app restarts.
+- **Input limits:** a plan over 50,000 characters is refused.
+- **Tests:** five of the six tests pass. The sixth fails: it expects a badly named service to be refused, but the app falls back to the first words of the request.
+- **Not included:** real cloud access, a real build server, user accounts and lasting storage.
