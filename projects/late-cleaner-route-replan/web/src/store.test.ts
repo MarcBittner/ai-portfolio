@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { ApiError, type Night } from "./api";
-import { customerMessage, headline, late, NightStore } from "./store";
+import { ApiError, type Night, type Option } from "./api";
+import { customerMessage, headline, late, NightStore, readVan, why } from "./store";
 
 function disk(start: string | null = null) {
   let v = start;
@@ -57,4 +57,24 @@ it("puts the problem in one sentence", () => {
 
 it("tells the customer what comes tonight and what follows", () => {
   expect(customerMessage(night, "1")).toBe("We come tonight at about 18:20. Still at the cleaner: coat. That follows tomorrow.");
+});
+
+it("does not blame the cleaner when an on-time customer is moved", () => {
+  const moved = (isLate: boolean) => ({ ...night, orders: [{ code: "1", late: isLate, evening: "tomorrow", moved_by: "dispatch", from: "18:00", to: "19:00", delivered_at: null, bags: [] }] }) as unknown as Night;
+  expect(customerMessage(moved(false), "1")).toBe("Sorry. Our vans run late tonight and cannot reach you by 19:00. We come tomorrow between 18:00 and 19:00.");
+  expect(customerMessage(moved(true), "1")).toContain("not all back from the cleaner in time");
+});
+
+it("says that a van drives back only when one does", () => {
+  const o = (loads: number[]) => ({ key: "return", moved: ["9"], partial: [], complete: true, vans: { V: loads.map((at) => ({ kind: "load", at })) } }) as unknown as Option;
+  const all = [o([1050]), o([1050])];
+  expect(why(o([1050, 1125]), all, 1050)).toContain("drives back once");
+  expect(why(o([1050]), all, 1050)).toContain("No van can fetch the late bags");
+});
+
+it("keeps the scans of a van without signal through a reload, and ignores broken ones", () => {
+  const off = { van: "V", steps: [], queue: [{ id: "a", position: 0, at: 1050 }] };
+  expect(readVan({ getItem: () => JSON.stringify(off) })).toEqual(off);
+  expect(readVan({ getItem: () => "{oops" })).toBeNull();
+  expect(readVan({ getItem: () => '{"van":1}' })).toBeNull();
 });

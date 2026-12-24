@@ -62,7 +62,11 @@ def place(text: str) -> tuple[float, float]:
 
 
 def parse(text: str) -> list[dict]:
-    rows = list(csv.DictReader(io.StringIO(text.replace("\x00", "").strip()), skipinitialspace=True))
+    lines = "\n".join(text.strip().splitlines())
+    try:
+        rows = list(csv.DictReader(io.StringIO(lines), skipinitialspace=True))
+    except csv.Error:
+        raise Refused(422, "These orders could not be read. Write one order on each line.") from None
     want = sample.HEADER.split(",")
     if not rows or [h.strip() for h in rows[0] if h is not None][:len(want)] != want:
         raise Refused(422, f"The first line must be: {sample.HEADER}")
@@ -141,7 +145,7 @@ def fill(night: Night, text: str, hub: tuple[float, float] = sample.HUB) -> None
 
 
 def say(night: Night, who: str, text: str) -> None:
-    Entry.objects.create(night=night, at=night.clock, who=who[:20], text=text)
+    Entry.objects.create(night=night, at=night.clock, who=who[:40], text=text)
 
 
 def locked(night_id) -> Night:
@@ -184,12 +188,13 @@ def work_out(night_id) -> None:
         p = plan(jobs, vans, lambda a, b: dist[a, b], key, STOP, LOAD)
         options.append({
             "key": key, "title": OPTIONS[key] if any_late else "Leave on time, no bags are late",
-            "kept": len(jobs) - len(p.moved) - len(p.partial), "of": len(jobs), "partial": p.partial, "moved": p.moved,
+            "kept": len(jobs) - len(p.moved) - len(p.partial), "of": len(jobs),
+            "on_time": sum(j.ready is None and j.order not in p.moved for j in jobs), "partial": p.partial, "moved": p.moved,
             "back": clock(min(max(p.finish.values(), default=night.leaves), 1439)), "complete": p.complete,
             "vans": {v: [vars(s) | {"clock": clock(s.at)} for s in steps] for v, steps in p.vans.items()}})
-    # The plan that comes back counts only when it is better: coming back costs driving.
+    # On-time customers come first. The plan that comes back counts only when it is better: coming back costs driving.
     order = {"go": 2, "return": 1, "hold": 0}
-    best = max(options, key=lambda o: (o["kept"], len(o["partial"]), order[o["key"]]))["key"]
+    best = max(options, key=lambda o: (o["on_time"], o["kept"], len(o["partial"]), order[o["key"]]))["key"]
     with transaction.atomic():
         night = locked(night_id)
         _not_started(night)
@@ -201,7 +206,7 @@ def work_out(night_id) -> None:
 
 
 def _not_started(night: Night) -> None:
-    if night.steps.filter(state="done", kind="load").exists():
+    if night.scans.exists():
         raise Refused(409, "A van has already loaded. Tonight's routes can no longer change.")
 
 
@@ -289,11 +294,12 @@ def customer(night_id, code: str, wish: str) -> None:
         text = "Not home tonight, bring it tomorrow"
     elif wish in ("tonight", "part"):
         if night.applied:
-            raise Refused(409, "Tonight's routes are already with the vans. Ask dispatch to plan again.")
+            raise Refused(409, "Tonight's routes are already with the vans, so this can no longer change.")
         if wish == "tonight":
             o.evening, o.moved_by, text = "tonight", "", "Tonight is fine again"
         else:
-            o.part_ok, text = True, "Bring what is ready tonight, the rest tomorrow"
+            o.evening, o.moved_by, o.part_ok = "tonight", "", True
+            text = "Bring what is ready tonight, the rest tomorrow"
     else:
         raise Refused(422, "The customer can choose tonight, tomorrow or part.")
     o.version += 1
@@ -305,18 +311,20 @@ def customer(night_id, code: str, wish: str) -> None:
 def scans(night_id, van: str, items: list[dict]) -> list[dict]:
     """Takes what a phone collected, oldest first. A bag that was handed over stays handed over."""
     night = locked(night_id)
+    if not night.applied:
+        return [{"id": str(i["id"]), "result": "refused", "text": "No route was sent to the vans yet."} for i in items]
     results = []
     for it in sorted(items, key=lambda i: (i["at"], i["position"])):
-        step = night.steps.filter(van=van, position=it["position"]).select_related("order").first()
-        if not step:
+        step, order = _meant(night, van, it)
+        if not step and not order and it.get("orders") is None:
             results.append({"id": str(it["id"]), "result": "refused", "text": "This step is not on the van's route."})
             continue
         _, new = Scan.objects.get_or_create(id=it["id"], defaults={
             "night": night, "van": van, "position": it["position"], "taken_at": it["at"]})
-        if not new or step.state == "done":
+        if not new or (step and step.state == "done") or (order and order.delivered_at is not None):
             results.append({"id": str(it["id"]), "result": "repeat", "text": "Already recorded, not counted twice."})
             continue
-        text, result = _load(night, step, it.get("orders")) if step.kind == "load" else _deliver(night, step, it["at"])
+        text, result = _deliver(step, order, it["at"]) if order else _load(night, van, step, it)
         if result == "refused":
             Scan.objects.filter(id=it["id"]).delete()
         results.append({"id": str(it["id"]), "result": result, "text": text})
@@ -326,49 +334,69 @@ def scans(night_id, van: str, items: list[dict]) -> list[dict]:
     return results
 
 
-def _bags(step: RouteStep, night: Night) -> list[Bag]:
-    bags = list(step.order.bags.select_related("partner"))
-    return [b for b in bags if b.partner.ready <= night.leaves] if step.part else bags
+def _meant(night: Night, van: str, it: dict) -> tuple[RouteStep | None, Order | None]:
+    """The step and the order a scan is about. A phone without signal may still follow a route that was replaced."""
+    steps = night.steps.select_related("order")
+    step = steps.filter(van=van, position=it["position"]).first()
+    if it.get("orders") is not None and (not step or step.kind != "load"):
+        return steps.filter(van=van, kind="load", state="open").first(), None
+    if it.get("order") and (not step or not step.order or step.order.code != it["order"]):
+        return steps.filter(order__code=it["order"]).first(), night.orders.filter(code=it["order"]).first()
+    return step, step.order if step else None
 
 
-def _load(night: Night, step: RouteStep, loaded: list[str] | None) -> tuple[str, str]:
+def _bags(order: Order, step: RouteStep | None, night: Night, at: int) -> list[Bag]:
+    """The bags a van has for an order. Off its route, that is every bag that had reached the hub by then."""
+    by = 1440 if step and not step.part else night.leaves if step else at
+    return [b for b in order.bags.select_related("partner") if b.partner.ready <= by]
+
+
+def _load(night: Night, van: str, step: RouteStep | None, it: dict) -> tuple[str, str]:
     """The phone says which orders it loaded: without signal it may have taken one the customer had just postponed."""
-    n = 0
-    for s in night.steps.filter(van=step.van, position__gt=step.position).select_related("order"):
+    loaded, trip = it.get("orders"), {}
+    for s in night.steps.filter(van=van, position__gt=step.position).select_related("order") if step else ():
         if s.kind == "load":
             break
-        if s.order.code not in loaded if loaded is not None else s.state == "skipped":
-            continue
-        for b in _bags(s, night):
+        trip[s.order.code] = s
+    if loaded is None:
+        loaded = [c for c, s in trip.items() if s.state != "skipped"]
+    n = 0
+    for o in night.orders.filter(code__in=loaded, delivered_at=None):
+        for b in _bags(o, trip.get(o.code), night, it["at"]):
             b.place, n = "van", n + 1
             b.save()
-    step.state = "done"
-    step.save()
-    return f"Loaded {n} {'bag' if n == 1 else 'bags'} at the hub", "ok"
+    text = f"Loaded {n} {'bag' if n == 1 else 'bags'} at the hub"
+    missing = [c for c, s in trip.items() if s.state == "open" and c not in loaded]
+    if missing:
+        return text + f". The route changed while there was no signal: load {', '.join(missing)} at the hub too", "conflict"
+    if step:
+        step.state = "done"
+        step.save()
+    return text, "ok"
 
 
-def _deliver(night: Night, step: RouteStep, at: int) -> tuple[str, str]:
-    o = step.order
+def _deliver(step: RouteStep | None, o: Order, at: int) -> tuple[str, str]:
     o.refresh_from_db()
-    bags = [b for b in _bags(step, night) if b.place == "van"]
+    bags = [b for b in o.bags.all() if b.place == "van"]
     if not bags:
         return f"Order {o.code} is not on this van yet. Load at the hub first.", "refused"
     for b in bags:
         b.place = "customer"
         b.save()
-    skipped = step.state == "skipped"
-    step.state = "done"
-    step.save()
-    o.delivered_at = at
+    if step:
+        step.state = "done"
+        step.save()
+    postponed = o.moved_by
+    o.delivered_at, o.evening, o.moved_by = at, "tonight", ""
     left = o.bags.exclude(place="customer").count()
     text = f"Order {o.code} delivered to {o.customer} at {clock(at)}"
-    if skipped:
-        o.evening, o.moved_by = "tonight", ""
-        text += ". The customer had asked for tomorrow, but the bags are already there. Tomorrow's visit is cancelled"
+    if postponed:
+        who = "The customer had asked for" if postponed == "customer" else "Dispatch had moved it to"
+        text += f". {who} tomorrow, but the bags are already there" + ("" if left else ". Tomorrow's visit is cancelled")
     if left:
         text += f". {left} {'bag follows' if left == 1 else 'bags follow'} tomorrow"
     o.save()
-    return text, "conflict" if skipped else "ok"
+    return text, "conflict" if postponed else "ok"
 
 
 # ---------- what the page shows
@@ -377,10 +405,19 @@ def state(night: Night) -> dict:
     orders = list(night.orders.prefetch_related("bags__partner"))
     p = night.plans.order_by("-number").first()
     partners = list(night.partners.prefetch_related("bags"))
+    steps = list(night.steps.select_related("order"))
+    with_vans: dict[str, list] = {}
+    for s in steps:
+        with_vans.setdefault(s.van, []).append((s.kind, s.at, s.order.code if s.order else "", s.part))
+
+    def sent(option: dict) -> bool:
+        return bool(steps) and with_vans == {
+            v: [(x["kind"], x["at"], x["order"], x["part"]) for x in route] for v, route in option["vans"].items()}
+
     return {
         "id": str(night.id), "clock": clock(night.clock), "leaves": clock(night.leaves), "ends": clock(night.ends),
         "applied": night.applied,
-        "started": any(s.state == "done" for s in night.steps.all()),
+        "started": night.scans.exists(),
         "partners": [{"name": x.name, "promised": clock(x.promised), "ready": clock(x.ready), "late": x.ready > night.leaves,
                       "bags": len(x.bags.all()), "orders": len({b.order_id for b in x.bags.all()})} for x in partners],
         "orders": [{
@@ -390,10 +427,10 @@ def state(night: Night) -> dict:
             "late": any(b.partner.ready > night.leaves for b in o.bags.all()),
             "bags": [{"what": b.what, "partner": b.partner.name, "place": b.place,
                       "late": b.partner.ready > night.leaves} for b in o.bags.all()]} for o in orders],
-        "plan": {"number": p.number, "made_at": clock(p.made_at), "options": p.options, "best": p.best,
+        "plan": {"number": p.number, "made_at": clock(p.made_at), "options": [o | {"sent": sent(o)} for o in p.options], "best": p.best,
                  "changed": [] if night.applied else differences(night, p)} if p else None,
         "steps": [{"van": s.van, "position": s.position, "kind": s.kind, "order": s.order.code if s.order else "",
                    "at": s.at, "clock": clock(s.at), "part": s.part, "state": s.state}
-                  for s in night.steps.select_related("order")],
+                  for s in steps],
         "log": [{"at": clock(e.at), "who": e.who, "text": e.text} for e in night.log.order_by("-id")[:40]],
     }

@@ -6,7 +6,7 @@ Keeping an on-time customer always counts more than rescuing any number of late 
 from collections.abc import Callable
 from dataclasses import dataclass, field
 
-HUB = "hub"
+HUB = ""  # no order can have an empty name
 KEEP, RESCUE, PART = 10_000, 100, 40
 WIDTH = 1500  # routes kept for each number of stops; a night within this is searched completely
 ENDS = 400

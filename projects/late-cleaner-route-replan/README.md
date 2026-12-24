@@ -10,8 +10,8 @@
 
 A laundry delivery service promises each customer an evening window. When a partner cleaner is
 two hours late, the dispatcher must choose: leave without the bags, wait, or come back for them.
-This page works out all three, sends one to the vans, and keeps the night right while customers,
-the cleaner and the vans go on changing it.
+This page works out all three, sends one to the vans, and catches what customers, the cleaner and
+a van without signal change afterwards.
 
 **Live demo: [late-cleaner-route-replan-demo.tanglement.dev](https://late-cleaner-route-replan-demo.tanglement.dev)**
 
@@ -39,10 +39,10 @@ The town, customers and cleaners are invented.
 
 ## Why it is built this way
 
-- **An on-time customer is not dropped to rescue a late order.** The search scores a kept window far above a rescued one, so with up to 24 orders the late ones cannot outweigh it.
-- **A route is checked again when it is sent.** Options store the version of each order and the cleaner's time they were made from. Sending locks the night in PostgreSQL and compares. If something differs, nothing is written.
-- **What happened at the door wins.** A delivery scanned without signal beats a later wish from the customer. The phone gives each scan an id, so a batch that arrives twice counts once.
-- **The search takes no lock.** Customers can still change orders while routes are worked out. The check at sending catches it.
+- **The advice puts on-time customers before late orders.** One kept window counts more than 23 rescued orders, the most one night can hold beside it. Holding the vans can still move an on-time customer; the table shows who.
+- **A route is checked again when it is sent, until the first van loads.** Options store the version of each order and the cleaner's time they were made from. Sending locks the night in PostgreSQL and compares. If something differs, nothing is written.
+- **What happened at the door wins over a later wish.** A delivery scanned without signal stands, also when dispatch has replaced the route meanwhile: the scan names the order, not only its place on the route. Each scan has an id, so a batch that arrives twice counts once. It relies on the driver's tap.
+- **The search takes no lock.** Customers can change orders while routes are worked out. The check at sending catches it, so the dispatcher may have to work it out twice.
 
 ![A delivery made without signal, after the customer had asked for tomorrow](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/late-cleaner-route-replan/docs/detail.png)
 
@@ -81,8 +81,8 @@ Then open `http://localhost:8080`. The image starts its own PostgreSQL. Set `DAT
 
 - **Search:** each van's stops are tried in the orders that keep the windows, with one return to the hub at any point. The sample night is searched completely. A test compares 60 small nights with trying everything. Larger nights keep the 1,500 best routes at each length, and the page says so.
 - **Travel time:** straight-line distance times 1.3 at 24 km/h, 4 minutes a stop, 5 to load. There is no street map and no traffic.
-- **Privacy:** each visitor has a night of their own, without a sign-in. Nights unused for 3 hours are deleted when a new one starts. Use invented names.
-- **Restart:** the server forgets nights when it restarts. The browser keeps the list of actions and repeats them on a new night, up to 80.
+- **Privacy:** each visitor has a night of their own, without a sign-in. Nights unchanged for 3 hours, or beyond the newest 400, are deleted when a new one starts. Use invented names.
+- **Restart:** the server forgets nights when it restarts. The browser keeps the list of actions and repeats them on a new night, up to 80. After more than that, the sample starts again. Scans waiting on a van's phone survive a reload.
 - **Limits:** 24 orders, 3 vans, one return for each van. Routes are fixed once a van has loaded. With more than 8 late orders, each stays on its own van.
 - **Tests:** routes were worked out by hand first. One test sends routes and a customer's change at the same moment.
 - **Not included:** pickups, prices, real text messages, a native phone app and sign-in. Both phones are parts of the page.

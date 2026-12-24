@@ -1,17 +1,17 @@
 import { useState } from "react";
-import type { Night, QueuedScan, RouteStep, ScanResult } from "./api";
+import type { Night, Offline, QueuedScan, ScanResult } from "./api";
+import { keepVan, readVan } from "./store";
 
 const newId = () => ("randomUUID" in crypto ? crypto.randomUUID()
   : "10000000-1000-4000-8000-100000000000".replace(/[018]/g, (c) => (+c ^ (crypto.getRandomValues(new Uint8Array(1))[0] & (15 >> (+c / 4)))).toString(16)));
-
-interface Offline { van: string; steps: RouteStep[]; queue: QueuedScan[] }
 
 export function VanPhone({ night, busy, onScans }: {
   night: Night; busy: boolean; onScans: (van: string, scans: QueuedScan[]) => Promise<ScanResult[] | null>;
 }) {
   const vans = [...new Set(night.steps.map((s) => s.van))];
   const [picked, setPicked] = useState("");
-  const [off, setOff] = useState<Offline | null>(null);
+  const [off, setKept] = useState<Offline | null>(() => readVan(localStorage));
+  const setOff = (o: Offline | null) => { setKept(o); keepVan(localStorage, o); };
   const [last, setLast] = useState<{ van: string; scans: QueuedScan[] } | null>(null);
   const [results, setResults] = useState<ScanResult[]>([]);
   const van = off?.van ?? (vans.includes(picked) ? picked : vans[0]);
@@ -32,7 +32,8 @@ export function VanPhone({ night, busy, onScans }: {
   const tap = async () => {
     if (!next) return;
     const scan: QueuedScan = { id: newId(), position: next.position, at: next.at };
-    if (next.kind === "load") {
+    if (next.kind === "stop") scan.order = next.order;
+    else {
       const after = steps.filter((s) => s.position > next.position);
       const until = after.findIndex((s) => s.kind === "load");
       scan.orders = (until < 0 ? after : after.slice(0, until)).filter((s) => s.state === "open").map((s) => s.order);

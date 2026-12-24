@@ -18,7 +18,7 @@ def answers(fn):
             if request.method == "POST":
                 try:
                     body = json.loads(request.body or b"{}")
-                except (ValueError, RequestDataTooBig):
+                except (ValueError, RecursionError, RequestDataTooBig):
                     raise Refused(422, "The request could not be read.") from None
                 if not isinstance(body, dict):
                     raise Refused(422, "The request could not be read.")
@@ -32,8 +32,15 @@ def answers(fn):
 
 def text(body: dict, key: str, limit: int = 60) -> str:
     v = body.get(key)
-    if not isinstance(v, str) or not v.strip() or len(v) > limit or "\x00" in v:
+    if not isinstance(v, str) or not v.strip() or len(v) > limit:
         raise Refused(422, f"\"{key}\" is missing or too long.")
+    return clean(v, key)
+
+
+def clean(v: str, key: str) -> str:
+    """PostgreSQL stores neither a zero byte nor half of a character pair."""
+    if "\x00" in v or any("\ud800" <= c <= "\udfff" for c in v):
+        raise Refused(422, f"\"{key}\" holds a character that cannot be stored.")
     return v.strip()
 
 
@@ -106,7 +113,8 @@ def _scans(body: dict) -> list[dict]:
             orders = i.get("orders")
             if orders is not None and not (isinstance(orders, list) and all(isinstance(o, str) for o in orders)):
                 raise Refused(422, "The orders of a scan must be a list.")
-            out.append({"orders": orders, "id": uuid.UUID(str(i.get("id"))), "position": whole(i, "position", 100),
+            order = text(i, "order") if i.get("order") else ""
+            out.append({"orders": orders, "order": order, "id": uuid.UUID(str(i.get("id"))), "position": whole(i, "position", 100),
                         "at": whole(i, "at", 1439)})
         except ValueError:
             raise Refused(422, "A scan has no valid id.") from None

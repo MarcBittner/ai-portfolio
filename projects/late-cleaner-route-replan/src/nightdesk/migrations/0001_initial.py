@@ -44,7 +44,7 @@ class Migration(migrations.Migration):
                     ),
                 ),
                 ("at", models.PositiveSmallIntegerField()),
-                ("who", models.CharField(max_length=20)),
+                ("who", models.CharField(max_length=40)),
                 ("text", models.TextField()),
                 (
                     "night",

@@ -96,7 +96,7 @@ class Scan(models.Model):
 class Entry(models.Model):
     night = models.ForeignKey(Night, models.CASCADE, related_name="log")
     at = models.PositiveSmallIntegerField()
-    who = models.CharField(max_length=20)
+    who = models.CharField(max_length=40)
     text = models.TextField()
 
     class Meta:

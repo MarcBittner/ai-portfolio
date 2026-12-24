@@ -1,7 +1,7 @@
 export interface Step { kind: "load" | "stop"; at: number; clock: string; order: string; part: boolean }
 export interface RouteStep extends Step { van: string; position: number; state: "open" | "done" | "skipped" }
 export interface Option {
-  key: string; title: string; kept: number; of: number; partial: string[]; moved: string[]; back: string; complete: boolean;
+  key: string; title: string; kept: number; of: number; partial: string[]; moved: string[]; back: string; complete: boolean; sent: boolean;
   vans: Record<string, Step[]>;
 }
 export interface Order {
@@ -16,7 +16,8 @@ export interface Night {
   steps: RouteStep[]; log: { at: string; who: string; text: string }[]; sample?: string; results?: ScanResult[];
 }
 export interface ScanResult { id: string; result: "ok" | "conflict" | "repeat" | "refused"; text: string }
-export interface QueuedScan { id: string; position: number; at: number; orders?: string[] }
+export interface QueuedScan { id: string; position: number; at: number; order?: string; orders?: string[] }
+export interface Offline { van: string; steps: RouteStep[]; queue: QueuedScan[] }
 export interface Action { what: string; body: Record<string, unknown> }
 
 export class ApiError extends Error {

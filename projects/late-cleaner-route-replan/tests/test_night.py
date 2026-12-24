@@ -1,4 +1,5 @@
 """The night on a real PostgreSQL: a stale plan, a customer's change, a phone without signal."""
+import json
 import threading
 import uuid
 
@@ -36,7 +37,7 @@ class Desk:
     def scan(self, *steps, ids=None, loaded=None):
         ids = ids or [str(uuid.uuid4()) for _ in steps]
         return self.do("scans", van=steps[0]["van"], scans=[
-            {"id": i, "position": s["position"], "at": s["at"]} | ({"orders": loaded} if loaded and s["kind"] == "load" else {})
+            {"id": i, "position": s["position"], "at": s["at"], "order": s["order"]} | ({"orders": loaded} if loaded and s["kind"] == "load" else {})
             for i, s in zip(ids, steps, strict=True)])["results"]
 
 
@@ -184,6 +185,7 @@ def test_own_orders(desk):
     desk.do("orders", csv=OWN)
     assert [o["customer"] for o in desk.s["orders"]] == ["Ann"] and desk.s["plan"]["options"][0]["kept"] == 1
     desk.do("partner", partner="Quick Clean", ready="18:20")
+    assert desk.s["log"][0]["who"] == "Quick Clean"
     desk.do("options")
     assert desk.s["plan"]["best"] == "hold" or desk.option("return")["kept"] == 1
 
@@ -265,3 +267,71 @@ def test_own_hub(desk):
     desk.do("orders", csv=far, hub="52.52, 13.40")
     assert desk.s["plan"]["options"][0]["kept"] == 1
     assert "hub" in desk.do("orders", 422, csv=far, hub="somewhere")["detail"]
+
+
+def test_the_advice_does_not_drop_an_on_time_customer_for_more_late_orders(desk):
+    # Ann lives 36 minutes out and is due by 18:10. Waiting until 18:25 saves Lee and Mo but loses her.
+    desk.do("orders", csv=sample.HEADER + """
+A,Ann,40.1,-100,18:00,18:10,V,no,X@Fine
+L,Lee,39.985,-100,18:00,18:45,V,no,Y@Late
+M,Mo,39.983,-100,18:00,18:45,V,no,Y@Late""")
+    desk.do("partner", partner="Late", ready="18:20")
+    desk.do("options")
+    assert (desk.option("hold")["kept"], desk.option("hold")["moved"]) == (2, ["A"])
+    assert desk.s["plan"]["best"] == "go"
+
+
+def test_new_routes_of_the_same_kind_can_be_sent_after_the_first_ones(desk):
+    desk.send()
+    assert [o["key"] for o in desk.s["plan"]["options"] if o["sent"]] == ["return"]
+    desk.do("partner", partner="Northside Cleaners", ready="19:10")
+    desk.do("options")
+    assert not any(o["sent"] for o in desk.s["plan"]["options"])
+    desk.send()
+    assert desk.option("return")["sent"]
+    assert min(s["clock"] for s in desk.s["steps"] if s["kind"] == "load" and s["position"]) == "19:15"
+
+
+def test_scans_of_a_replaced_route_count_for_the_customer_who_got_the_bags(desk):
+    desk.send()
+    old = [desk.step("Van 2"), desk.step("Van 2", "201")]
+    desk.do("customer", order="201", wish="tomorrow")
+    desk.do("partner", partner="Northside Cleaners", ready="20:30")
+    desk.do("options")
+    desk.send("go")  # the phone in the van has no signal and still shows the old route
+    assert desk.step("Van 2", "202")["position"] == 1
+    results = desk.scan(*old, loaded=["201"])
+    assert [r["result"] for r in results] == ["conflict", "conflict"]
+    assert "load 202, 204, 206 at the hub too" in results[0]["text"]
+    assert desk.order("201")["delivered_at"] == "18:00" and desk.order("202")["delivered_at"] is None
+    assert "already loaded" in desk.do("options", 409)["detail"]
+    # The bags of the new route are still at the hub, so its load stays open.
+    assert desk.step("Van 2")["state"] == "open"
+    assert desk.scan(desk.step("Van 2"), desk.step("Van 2", "202"), loaded=["202", "204", "206"])[1]["result"] == "ok"
+    assert desk.scan(old[1])[0]["result"] == "repeat"
+
+
+def test_a_scan_before_any_route_was_sent_is_refused(desk):
+    r = desk.do("scans", van="Van 1", scans=[{"id": str(uuid.uuid4()), "position": 0, "at": 1050, "orders": ["101"]}])
+    assert r["results"][0]["result"] == "refused"
+
+
+def test_part_first_also_takes_back_tomorrow(desk):
+    desk.do("customer", order="205", wish="tomorrow")
+    desk.do("customer", order="205", wish="part")
+    assert (desk.order("205")["evening"], desk.order("205")["part_ok"]) == ("tonight", True)
+
+
+def test_an_order_called_hub_keeps_its_own_place(desk):
+    far = OWN.replace("1,Ann,40.01", "hub,Ann,52.01")
+    desk.do("orders", csv=far)
+    assert desk.s["plan"]["options"][0]["moved"] == ["hub"]
+
+
+@pytest.mark.parametrize("what, raw", [
+    ("orders", json.dumps({"csv": OWN.replace("Ann", "A\rnn")})), ("orders", json.dumps({"csv": OWN.replace("Ann", "\ud800")})),
+    ("orders", json.dumps({"csv": OWN, "hub": 5})), ("customer", '{"order": "\\ud800", "wish": "tomorrow"}'), ("customer", "[" * 50_000),
+    ("scans", json.dumps({"van": "Van 1", "scans": [{"id": str(uuid.uuid4()), "position": 0, "at": 1, "order": "\ud800"}]}))])
+def test_broken_text_gets_a_readable_answer(desk, what, raw):
+    r = desk.client.post(f"/api/nights/{desk.s['id']}/{what}", raw, content_type="application/json")
+    assert r.status_code == 422 and r.json()["detail"]
