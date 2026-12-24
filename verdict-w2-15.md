@@ -62,4 +62,4 @@ Read: branch `claude/readme-batch-w2-15-jc67nt` at 2509f663d8ab0d180c6ffa9c01964
 - A rule stated for all items while the data gives the field to one of them: ask for a run on each item (false line 9).
 - A claim about refused input: ask for at least three refused and three near-miss inputs (false line 2).
 
-Minutes spent: about 9.
+Minutes spent: about 7.
