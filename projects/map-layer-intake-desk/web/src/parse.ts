@@ -6,6 +6,8 @@ export interface Row {
   people: number | null
   x: number
   y: number
+  /** The file gave no ID, so `id` only says where the row stands. */
+  noId?: true
 }
 export interface Parsed {
   format: string
@@ -82,9 +84,10 @@ function collect(items: { bag: Bag; x: unknown; y: unknown; at: string; bad?: st
       skipped.push(`${at}: ${bad ?? 'no usable coordinates'}`)
       continue
     }
-    const id = String(pick('id') ?? '').trim() || at
+    const given = String(pick('id') ?? '').trim()
+    const id = given || at
     const people = number(pick('people'))
-    rows.push({ id, name: String(pick('name') ?? '').trim() || id, people: Number.isFinite(people) ? people : null, ...point })
+    rows.push({ id, name: String(pick('name') ?? '').trim() || id, people: Number.isFinite(people) ? people : null, ...point, ...(given ? {} : { noId: true as const }) })
   }
   return { rows, skipped }
 }

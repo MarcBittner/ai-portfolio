@@ -22,6 +22,8 @@ interface Props {
   sent: (LonLat | null)[]
   names: string[]
   area: Shape
+  /** A visitor's own file: the outline of its county is drawn, because the base map has none there. */
+  own: boolean
   view: View
   focus: Focus | null
   label: string
@@ -55,7 +57,7 @@ function mark(kind: string, title: string, at: LonLat, label?: string): L.Marker
   })
 }
 
-export function MapView({ study, known, placed, sent, names, area, view, focus, label }: Props) {
+export function MapView({ study, known, placed, sent, names, area, own, view, focus, label }: Props) {
   const box = useRef<HTMLDivElement>(null)
   const map = useRef<L.Map | null>(null)
   const dots = useRef<L.LayerGroup | null>(null)
@@ -76,7 +78,7 @@ export function MapView({ study, known, placed, sent, names, area, view, focus, 
     m.fitBounds(L.polygon(poly(study.zone)).getBounds(), { animate: false })
     m.attributionControl.setPrefix('<a href="https://leafletjs.com">Leaflet</a>')
     m.attributionControl.addAttribution('Roads, river, counties: US Census Bureau. Zone and facilities: invented')
-    L.control.scale({ imperial: true, metric: true }).addTo(m)
+    L.control.scale({ position: 'topright', imperial: true, metric: true }).addTo(m)
     const quiet = { interactive: false }
     const world = feature(land as unknown as Topology<{ land: GeometryCollection }>, (land as unknown as Topology<{ land: GeometryCollection }>).objects.land)
     const rings = world.features.flatMap((f) => (f.geometry as GeoJSON.MultiPolygon).coordinates) as Shape
@@ -115,6 +117,7 @@ export function MapView({ study, known, placed, sent, names, area, view, focus, 
     const m = map.current!
     const group = dots.current!
     group.clearLayers()
+    if (own) group.addLayer(L.polygon(poly(area), { interactive: false, color: '#7d8b8e', weight: 1.5, dashArray: '6 3', fillColor: '#fdfdfa', fillOpacity: 1 }))
     for (const k of known) group.addLayer(mark('known', `${k.name} (already on the map)`, k.at))
     const many = placed.length + sent.length > MANY
     const draw = (kind: string, title: string, at: LonLat) =>
@@ -153,10 +156,10 @@ export function MapView({ study, known, placed, sent, names, area, view, focus, 
     // Outlines belong in the frame, so that dots in the wrong place are seen to be far from it.
     const frame = L.latLngBounds(area.flat(2).length > 0 && view === 'sent' && shown.some((p) => farDistance(p, area[0][0][0]) > 500_000) ? area.flat(2).map(flip) : [])
     const all = L.latLngBounds(shown.map(flip))
-    if (frame.isValid()) all.extend(frame)
+    if (frame.isValid() || (own && view === 'read')) all.extend(L.latLngBounds(area.flat(2).map(flip)))
     if (all.isValid()) m.fitBounds(all.pad(0.06), { animate: false, maxZoom: 14 })
     else m.fitBounds(L.polygon(poly(study.zone)).getBounds(), { animate: false })
-  }, [study, known, placed, sent, names, area, view, focus])
+  }, [study, known, placed, sent, names, area, own, view, focus])
 
   return <div ref={box} className="map" role="region" aria-label={label} />
 }

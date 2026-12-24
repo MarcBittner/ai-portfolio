@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { cleanup, render, screen, within } from '@testing-library/react'
+import { cleanup, render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import axe from 'axe-core'
 import { afterEach, beforeAll, beforeEach, expect, it, vi } from 'vitest'
@@ -42,6 +42,15 @@ it('keeps the work over a reload, and Reset clears it', async () => {
   expect(counts()).toContain('17 not on the list yet')
   await press('Reset sample data')
   expect(counts()).toContain('23 not on the list yet')
+})
+
+it('leaves the keyboard on the open file after a decision', async () => {
+  render(<Desk study={study} />)
+  await press(/^Correct and add/)
+  await waitFor(() => expect(document.activeElement?.id).toBe('verdict-title'))
+  await press('Next file: Clinics')
+  await press(/^Correct and add/)
+  await waitFor(() => expect(document.activeElement?.id).toBe('verdict-title'))
 })
 
 it('refuses a margin that is no number and keeps the last good one', async () => {

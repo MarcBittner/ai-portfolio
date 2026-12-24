@@ -1,6 +1,6 @@
 import { edgeDistance, farDistance, inside, type LonLat, median, offset, type Shape } from './geo'
 import type { Parsed, Row } from './parse'
-import { type Reading, readingsFor } from './readings'
+import { type Reading, readingsFor, systemReading } from './readings'
 
 export interface Known {
   id: string
@@ -61,8 +61,6 @@ export interface Check {
   tried: Score[]
 }
 
-
-
 function inArea(p: LonLat, area: Shape): boolean {
   return inside(p, area) || edgeDistance(p, area) <= LIMITS.areaSlack
 }
@@ -104,9 +102,12 @@ export const measured = (s: Score): boolean => s.compared >= LIMITS.controls
 export function check(layer: Layer): Check {
   const controls = new Map(layer.controls.map((k) => [k.id.trim().toLowerCase(), k.at]))
   const readings = readingsFor(layer.rows, layer.area)
+  const label = layer.label.key
+  // A label can name a system of another state, or a projected one for numbers in degrees. A map would still follow it.
+  if (label && /^\d+$/.test(label) && !readings.some((r) => r.key === label)) readings.push(systemReading(label))
   const tried = readings.map((r) => score(layer, r, controls))
   // Without a usable label a map takes degrees as they stand; feet and metres it cannot place at all.
-  const asSent = tried.find((s) => s.reading.key === (layer.label.key ?? 'NAD83')) ?? null
+  const asSent = tried.find((s) => s.reading.key === (label ?? 'NAD83')) ?? null
   const order = (s: Score) => (s === asSent ? -1 : measured(s) ? s.shift : 0)
   const candidates = tried.filter((s) => s.fits).sort((a, b) => order(a) - order(b))
   const fits: Score[] = []
@@ -117,8 +118,8 @@ export function check(layer: Layer): Check {
   let kind: Kind
   if (!best) kind = !nearest ? 'nowhere' : nearest.scatter <= LIMITS.match ? 'shifted' : 'scattered'
   else if (fits.length > 1) kind = 'unsettled'
-  else if (best === asSent && layer.label.key) kind = 'as-labelled'
-  else kind = layer.label.key ? 'mislabelled' : 'identified'
+  else if (best === asSent && label) kind = 'as-labelled'
+  else kind = label ? 'mislabelled' : 'identified'
   return { kind, asSent, fits, best, nearest, tried }
 }
 
@@ -175,7 +176,7 @@ export function settle(layer: Layer, c: Check, zone: Shape, margin: number, key?
     if (count.get(id)! > 1) return { ...base, status: 'held', why: `The ID ${row.id} is in this file ${count.get(id)} times.` }
     if (knownIds.has(id)) {
       const far = main.off.get(i)
-      return { ...base, status: 'known', why: far === undefined ? 'Already on the map.' : `Already on the map, ${m(far)} from here.` }
+      return { ...base, status: 'known', why: far === undefined ? 'Not placed in this reading.' : `${m(far)} from its known position.` }
     }
     if (!at) return { ...base, status: 'held', why: 'These numbers are no place on Earth in this reading.' }
     if (!inArea(at, layer.area)) {

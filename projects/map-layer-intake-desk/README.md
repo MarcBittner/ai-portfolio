@@ -23,8 +23,8 @@ Facilities, numbers and flood zone are invented. Roads, river and counties are p
 1. **Care homes** is open. Its label says degrees, but the numbers are State Plane feet, so nothing can be drawn. Press **Correct and add 5 sites, hold 1**. The held site has two digits swapped.
 2. Press **Next file: Clinics**. The points look right but sit 95 m off, because they are in NAD27. The map shows Eastfield Dialysis move into the zone. Press **Correct and add 6 sites**.
 3. Press **Next file: Shelters**. These errors point in different directions, so there is no button to correct them. Press **Mark as returned to sender**, **Load the corrected file**, then **Accept and add 4 sites**.
-4. Press **Next file: Water sites**. Two readings fit. Press **Correct and add 6 sites, hold 1**: only the site whose answer depends on the choice waits. Press **It is NAD27 longitude and latitude** to settle it.
-5. Press **Check your own file**, then **Fill in an example from Texas** and **Check this file**, or paste your own.
+4. Press **Next file: Water sites**. Two readings fit. Press **Correct and add 6 sites, hold 1**: only the site whose answer depends on the choice waits. Press **It is NAD27 longitude and latitude**.
+5. Press **Check your own file**, then **Fill in an example from Texas** and **Check this file**.
 
 ## What it does
 
@@ -41,8 +41,8 @@ Facilities, numbers and flood zone are invented. Roads, river and counties are p
 - **The label is a claim, not proof.** The app tries longitude and latitude in NAD83 and NAD27 with common slips, Web Mercator, and the State Plane, UTM and statewide systems that touch the county. A reading fits when 80% of the points land in the area and the sites already on the map agree within 15 m. With fewer than three such sites, only the area is tested.
 - **One shift can be corrected, scatter is sent back.** A wrong coordinate system moves points together. The app takes the median offset from known sites and the scatter around it. Large scatter gets no correction.
 - **Doubt holds a point only when it matters.** If two readings fit, each point is decided under both. The same answer twice goes on the list; the rest wait for a person.
-- **The edge has a width.** Uncertainty comes from the scatter measured in that file, at least 5 m, or 15 m when nothing can be measured. A point inside that band is marked too close to call.
-- **The map has a text twin.** Results on the map are also in tables that work with a keyboard, and each result has a shape as well as a color. Automated axe checks cover this; nobody has tested it with a screen reader.
+- **The edge has a width.** Uncertainty comes from the scatter measured in that file, at least 5 m, or 15 m with fewer than three known sites. A point inside that band is marked too close to call.
+- **The map has a text twin.** Results on the map are also in tables that work with a keyboard, and each result has a shape as well as a color. Automated axe checks cover the four sample files, without contrast. Not tested with a screen reader.
 
 ![A clinic that moves across the zone edge once NAD27 is recognised](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/map-layer-intake-desk/docs/detail.png)
 
@@ -87,5 +87,5 @@ uvicorn intakedesk.main:app --port 8080
 - **Privacy:** checks run in the browser. A file you open stays in that tab's session storage and is not sent to the server.
 - **Second opinion:** `tools/make_samples.py` makes the sample files and the expected answers with PROJ and shapely, apart from the app. The tests compare NAD27 shifts, 367 projected systems and the final list with those answers.
 - **Limits of the reading:** points only, lower 48 states, 5,000 points or 2 MB for a file. WGS 84 and NAD83 count as one, about 2 m apart. Readings within 5 m of each other also count as one.
-- **Known gaps:** the zone is fixed, so your own file is checked for its coordinate system but only the exercise area has a zone. County outlines are simplified, so 2 km of slack is allowed.
+- **Known gaps:** the zone is fixed. A file of yours more than 5 km from it stays off the list; download its corrected points instead. County outlines are simplified, so 2 km of slack is allowed.
 - **Not included:** sign-in, shared work, lines, polygons, heights, sending the note.

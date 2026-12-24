@@ -28,12 +28,13 @@ export function listCsv(rows: ListRow[], margin: number): string {
 }
 
 /** The points of one file in degrees, as RFC 7946 asks. Held points are left out and named in `left_out`. */
-export function pointsGeoJson(placed: Placed[], score: Score): string {
+export function pointsGeoJson(placed: Placed[], score: Score, fits: Score[] = []): string {
   const good = placed.filter((p) => p.at && p.status !== 'held')
   return JSON.stringify(
     {
       type: 'FeatureCollection',
       read_as: readingText(score.reading),
+      also_fits: fits.filter((s) => s !== score).map((s) => readingText(s.reading)),
       left_out: placed.filter((p) => p.status === 'held').map((p) => ({ id: p.row.id, why: p.why })),
       features: good.map((p) => ({
         type: 'Feature',

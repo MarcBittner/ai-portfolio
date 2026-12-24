@@ -1,4 +1,4 @@
-import { type FormEvent, useEffect, useRef, useState } from 'react'
+import { type ClipboardEvent, type FormEvent, useEffect, useRef, useState } from 'react'
 import { feature } from 'topojson-client'
 import type { GeometryCollection, Topology } from 'topojson-specification'
 import states from 'us-atlas/states-10m.json'
@@ -62,6 +62,14 @@ export function OwnFileDialog({ onAdd, onClose }: { onAdd(o: OwnFile): void; onC
     setTitle((t) => t || file.name.replace(/\.\w+$/, ''))
     setError('')
   }
+  // Browsers take most of a minute to insert thousands of pasted lines one by one; setting the text at once does not.
+  const paste = (e: ClipboardEvent<HTMLTextAreaElement>) => {
+    const pasted = e.clipboardData.getData('text/plain')
+    if (pasted.length < 10_000) return
+    e.preventDefault()
+    const { selectionStart, selectionEnd } = e.currentTarget
+    setText(text.slice(0, selectionStart) + pasted + text.slice(selectionEnd))
+  }
   const submit = (e: FormEvent) => {
     e.preventDefault()
     const c = counties?.find((x) => x.id === county)
@@ -85,7 +93,7 @@ export function OwnFileDialog({ onAdd, onClose }: { onAdd(o: OwnFile): void; onC
     <dialog ref={dialog} aria-labelledby="own-title" onClose={onClose}>
       <form onSubmit={submit}>
         <h2 id="own-title">Check your own file</h2>
-        <p>CSV, GeoJSON or ArcGIS JSON with points in the lower 48 states. It stays in this browser tab and is not sent anywhere.</p>
+        <p>CSV, GeoJSON or ArcGIS JSON with points in the lower 48 states. It stays in this browser tab and is not sent anywhere. The desk keeps your last five files.</p>
         <button
           type="button"
           onClick={() => {
@@ -104,7 +112,7 @@ export function OwnFileDialog({ onAdd, onClose }: { onAdd(o: OwnFile): void; onC
         </label>
         <label>
           Or paste its content
-          <textarea rows={6} value={text} onChange={(e) => setText(e.target.value)} spellCheck={false} />
+          <textarea rows={6} value={text} onChange={(e) => setText(e.target.value)} onPaste={paste} spellCheck={false} />
         </label>
         <label>
           Name

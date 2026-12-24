@@ -16,7 +16,7 @@ interface Props {
 }
 
 const TONE = { 'as-labelled': 'good', identified: 'warn', mislabelled: 'warn', unsettled: 'warn', shifted: 'bad', scattered: 'bad', nowhere: 'bad' }
-const POINT = { ...STATUS, known: 'Already on the map' }
+const POINT = { ...STATUS, known: 'Known site' }
 const SHOWN = 60
 
 export function Verdict({ file: f, next, onDecide, onResend, onRemove, onOpen, onShow }: Props) {
@@ -27,9 +27,24 @@ export function Verdict({ file: f, next, onDecide, onResend, onRemove, onOpen, o
   const held = fresh.filter((p) => p.status === 'held')
   const adds = fresh.length - held.length
   const used = f.decision?.confirmed ? c.fits.find((s) => s.reading.key === f.decision!.confirmed)! : c.best
+  const nowhere = c.tried.filter((s) => s.inArea === 0 && s !== c.asSent).length
   const rank = { held: 0, close: 1, inside: 2, outside: 3, known: 4 }
   const points = [...f.placed].sort((a, b) => rank[a.status] - rank[b.status])
   const [narrow] = useState(() => window.matchMedia?.('(max-width: 760px)').matches ?? false)
+  const save = used && (
+    <button
+      className={f.far !== null ? 'primary' : ''}
+      onClick={() =>
+        download(
+          `${f.title.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'points'}.geojson`,
+          'application/geo+json',
+          pointsGeoJson(f.placed, used, f.decision?.confirmed ? [] : c.fits),
+        )
+      }
+    >
+      Download corrected points (GeoJSON)
+    </button>
+  )
   const copy = async () => {
     try {
       await navigator.clipboard.writeText(note(f))
@@ -48,7 +63,7 @@ export function Verdict({ file: f, next, onDecide, onResend, onRemove, onOpen, o
         {f.sender}. {f.layer.format}, {count(f.layer.rows.length, 'point')}
         {f.layer.skipped.length > 0 && `, ${count(f.layer.skipped.length, 'line')} without a usable point (${f.layer.skipped.slice(0, 3).join('; ')})`}.
       </p>
-      <div className={`finding ${c.best && c.best === c.asSent ? 'good' : TONE[c.kind]}`}>
+      <div className={`finding ${c.kind !== 'unsettled' && c.best && c.best === c.asSent ? 'good' : TONE[c.kind]}`}>
         <h3>{head.title}</h3>
         <p>{head.text}</p>
       </div>
@@ -67,8 +82,12 @@ export function Verdict({ file: f, next, onDecide, onResend, onRemove, onOpen, o
         {f.decision?.status === 'accepted' && (
           <>
             <p className="done">
-              <strong>On the list.</strong> {count(adds, 'new site')} added
-              {held.length > 0 ? `, ${held.length} held.` : '.'}
+              {f.far === null && (
+                <>
+                  <strong>On the list.</strong> {count(adds, 'new site')} added
+                  {held.length > 0 ? `, ${held.length} held.` : '.'}
+                </>
+              )}
               {f.decision.confirmed && ` Confirmed by you: ${readingText(used!.reading)}.`}
             </p>
             {next && (
@@ -76,7 +95,8 @@ export function Verdict({ file: f, next, onDecide, onResend, onRemove, onOpen, o
                 Next file: {next.title}
               </button>
             )}
-            <button onClick={() => onDecide(null)}>Take it off the list</button>
+            <button onClick={() => onDecide(null)}>{f.far === null ? 'Take it off the list' : 'Undo'}</button>
+            {!next && f.far === null && <p className="done">No other file is waiting. The evacuation list is below.</p>}
           </>
         )}
         {f.decision?.status === 'returned' && (
@@ -93,7 +113,8 @@ export function Verdict({ file: f, next, onDecide, onResend, onRemove, onOpen, o
             <button onClick={() => onDecide(null)}>Undo</button>
           </>
         )}
-        {!f.decision && c.best && (
+        {f.far !== null && save}
+        {!f.decision && c.best && f.far === null && (
           <button className="primary" onClick={() => onDecide({ status: 'accepted' })}>
             {c.best === c.asSent ? 'Accept' : 'Correct'} and add {count(adds, 'site')}
             {held.length > 0 && `, hold ${held.length}`}
@@ -137,7 +158,7 @@ export function Verdict({ file: f, next, onDecide, onResend, onRemove, onOpen, o
               <thead>
                 <tr>
                   <th scope="col">Facility</th>
-                  <th scope="col">Result</th>
+                  <th scope="col">{f.far !== null ? 'Latitude, longitude' : 'Result'}</th>
                 </tr>
               </thead>
               <tbody>
@@ -152,9 +173,15 @@ export function Verdict({ file: f, next, onDecide, onResend, onRemove, onOpen, o
                       )}
                     </th>
                     <td>
-                      <span className={`tag ${p.status}`}>{POINT[p.status]}</span>
-                      <br />
-                      {p.why}
+                      {f.far !== null && p.metres !== null && p.status !== 'held' ? (
+                        `${p.at![1].toFixed(6)}, ${p.at![0].toFixed(6)}`
+                      ) : (
+                        <>
+                          <span className={`tag ${p.status}`}>{POINT[p.status]}</span>
+                          <br />
+                          {p.why}
+                        </>
+                      )}
                     </td>
                   </tr>
                 ))}
@@ -163,11 +190,7 @@ export function Verdict({ file: f, next, onDecide, onResend, onRemove, onOpen, o
             {points.length > SHOWN && <p>Showing {SHOWN} of {points.length.toLocaleString('en-US')}. The download has the rest.</p>}
           </div>
         )}
-        {used && (
-          <button onClick={() => download(`${f.title.toLowerCase().replace(/[^a-z0-9]+/g, '-')}.geojson`, 'application/geo+json', pointsGeoJson(f.placed, used))}>
-            Download corrected points (GeoJSON)
-          </button>
-        )}
+        {f.far === null && save}
       </details>
 
       <details>
@@ -175,6 +198,7 @@ export function Verdict({ file: f, next, onDecide, onResend, onRemove, onOpen, o
         <p>
           A reading fits when {LIMITS.share * 100}% of the points land in the area and, with {LIMITS.controls} or more
           known sites, both offset and scatter stay within {LIMITS.match} m.
+          {nowhere > 0 && ` ${count(nowhere, 'reading')} put no point in the area and ${nowhere === 1 ? 'is' : 'are'} not listed.`}
         </p>
         <div className="scroll" tabIndex={0} role="region" aria-label="Readings tried">
           <table>

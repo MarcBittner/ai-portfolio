@@ -1,13 +1,12 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { download, listCsv, STATUS } from './export'
-import { edgeKm } from './diagnose'
 import type { LonLat } from './geo'
 import { type Focus, MapView, type View } from './MapView'
 import { OwnFileDialog } from './OwnFile'
 import { loadStudy, type Study } from './study'
 import { Verdict } from './Verdict'
 import { asSentText, count, headline } from './words'
-import { type Decision, filesOf, KNOWN, listOf, load, people, type Reviewed, review, save, START, type State, waiting } from './workspace'
+import { type Decision, KNOWN, listOf, load, people, type Reviewed, reviewAll, save, START, type State, waiting } from './workspace'
 
 export function App() {
   const [study, setStudy] = useState<Study | null>(null)
@@ -30,13 +29,15 @@ export function App() {
 }
 
 function badge(f: Reviewed): { text: string; tone: string } {
-  if (f.decision?.status === 'accepted') return { text: 'On the list', tone: 'good' }
+  if (f.decision?.status === 'accepted') return { text: f.far === null ? 'On the list' : 'Settled', tone: 'good' }
   if (f.decision?.status === 'returned') return { text: 'Returned', tone: 'bad' }
+  if (f.check.kind === 'unsettled') return { text: 'Needs an answer', tone: 'warn' }
   if (f.check.best && f.check.best === f.check.asSent) return { text: 'Ready to add', tone: 'good' }
   return f.check.best ? { text: 'Needs correcting', tone: 'warn' } : { text: 'Cannot be used', tone: 'bad' }
 }
 
 function tally(f: Reviewed): string {
+  if (f.far !== null) return 'Not part of the list'
   const held = f.placed.filter((p) => p.status === 'held').length
   const added = f.placed.filter((p) => p.status !== 'known').length - held
   return held ? `${added} added, ${held} held` : `${added} added`
@@ -65,10 +66,11 @@ export function Desk({ study }: { study: Study }) {
   const mapBox = useRef<HTMLDivElement>(null)
   useEffect(() => save(state), [state])
 
-  const files = useMemo(() => filesOf(state).map((f) => review(f, state, study.zone)), [state, study])
+  const files = useMemo(() => reviewAll(state, study.zone), [state, study])
   const file = files.find((f) => f.key === state.open) ?? files[0]
   const list = useMemo(() => listOf(files, study.zone, state.margin), [files, study, state.margin])
   const inside = list.filter((r) => r.status === 'inside')
+  const silent = inside.filter((r) => r.people === null).length
   const close = list.filter((r) => r.status === 'close')
   const held = list.filter((r) => r.status === 'held')
   const left = waiting(files)
@@ -88,8 +90,11 @@ export function Desk({ study }: { study: Study }) {
   const open = (key: string) => {
     look0()
     setState((s) => ({ ...s, open: key }))
-    requestAnimationFrame(() => document.getElementById('verdict-title')?.focus())
+    toTitle()
   }
+  // The pressed button goes away with the decision, so the keyboard needs a place to stay.
+  const toTitle = (preventScroll = false) =>
+    requestAnimationFrame(() => document.getElementById('verdict-title')?.focus({ preventScroll }))
   const decide = (d: Decision | null) => {
     setView('read')
     setFocus(null)
@@ -97,6 +102,7 @@ export function Desk({ study }: { study: Study }) {
       const { [file.key]: _, ...rest } = s.decisions
       return { ...s, decisions: d ? { ...rest, [file.key]: d } : rest }
     })
+    toTitle(true)
   }
   const show = (at: LonLat) => {
     setView('read')
@@ -109,8 +115,8 @@ export function Desk({ study }: { study: Study }) {
     if (text.trim() !== '' && Number.isFinite(n) && n >= 0 && n <= 5000) setState((s) => ({ ...s, margin: n }))
   }
   const marginOk = String(state.margin) === marginText.trim() || Number(marginText) === state.margin && marginText.trim() !== ''
-  const next = [...files.slice(files.indexOf(file) + 1), ...files].find((f) => !f.decision && f !== file) ?? null
-  const zoneKm = file.own ? edgeKm(file.placed.find((p) => p.at)?.at ?? [0, 0], study.zone) : 0
+  const next = [...files.slice(files.indexOf(file) + 1), ...files].find((f) => !f.decision && f.far === null && f !== file) ?? null
+  const accepted = files.filter((f) => f.decision?.status === 'accepted' && f.far === null)
 
   return (
     <>
@@ -121,15 +127,16 @@ export function Desk({ study }: { study: Study }) {
         <div>
           <h1>Map layer intake desk</h1>
           <p>
-            Flood exercise: offices send facility files for the evacuation map. Check where each file really puts its
-            points before anyone acts on the list.
+            For a GIS team in a flood exercise. Offices send lists of sites for the evacuation map, and some use the wrong
+            coordinate system, so the dots land in the wrong place. Read the finding on each file, then press the dark
+            button below it.
           </p>
         </div>
         <div className="tools">
           <button onClick={() => setAdding(true)}>Check your own file</button>
           <button
             onClick={() => {
-              setState(START)
+              setState((s) => ({ ...START, own: s.own }))
               setMarginText('0')
               look0()
               setMessage('Sample data is back at the start.')
@@ -142,13 +149,16 @@ export function Desk({ study }: { study: Study }) {
       <main>
         <section className="counts" aria-label="The evacuation list so far" aria-live="polite">
           <p className="tell">
-            <b>{inside.length}</b> facilities to tell to leave <small>{people(inside).toLocaleString('en-US')} people</small>
+            <b>{inside.length}</b> facilities to tell to leave <small>
+              {count(people(inside), 'person', 'people')}
+              {silent > 0 && `, and ${count(silent, 'site')} without a number`}
+            </small>
           </p>
           <p>
             <b>{close.length}</b> too close to the zone edge to call
           </p>
           <p>
-            <b>{held.length}</b> held for a reason
+            <b>{held.length}</b> held until someone checks
           </p>
           <p className={left ? 'waiting' : ''}>
             <b>{left}</b> not on the list yet <small>in files not accepted</small>
@@ -185,6 +195,7 @@ export function Desk({ study }: { study: Study }) {
                 const { shelters: _, ...rest } = s.decisions
                 return { ...s, resent: true, decisions: rest }
               })
+              toTitle()
             }}
             onRemove={() => {
               look0()
@@ -192,6 +203,7 @@ export function Desk({ study }: { study: Study }) {
                 const { [file.key]: _, ...rest } = s.decisions
                 return { ...s, open: 'care', decisions: rest, own: s.own.filter((o) => o.key !== file.key) }
               })
+              toTitle()
             }}
             onOpen={open}
             onShow={show}
@@ -204,7 +216,7 @@ export function Desk({ study }: { study: Study }) {
                 <input type="radio" name="view" checked={shownView === 'sent'} onChange={() => { setView('sent'); setFocus(null) }} /> as sent
               </label>
               <label>
-                <input type="radio" name="view" disabled={!file.check.best} checked={shownView === 'read'} onChange={() => { setView('read'); setFocus(null) }} /> as corrected
+                <input type="radio" name="view" disabled={!file.check.best} checked={shownView === 'read'} onChange={() => { setView('read'); setFocus(null) }} /> {file.check.best && file.check.best === file.check.asSent ? 'as checked' : 'as corrected'}
               </label>
               {shownFocus && <button onClick={() => { setView(shownView); setFocus(null) }}>Show all points</button>}
             </fieldset>
@@ -216,6 +228,7 @@ export function Desk({ study }: { study: Study }) {
                 sent={sentAt}
                 names={names}
                 area={file.layer.area}
+                own={file.own}
                 view={shownView}
                 focus={shownFocus}
                 label={`Map of ${file.title.toLowerCase()} ${shownView === 'sent' ? 'as sent' : 'as corrected'}. The tables on this page hold the same facts.`}
@@ -223,7 +236,7 @@ export function Desk({ study }: { study: Study }) {
               {undrawn && (
                 <p className="overlay">
                   {asSentText(file)}
-                  <button className="primary" onClick={() => { setView('read'); setFocus(null) }} disabled={!file.check.best}>
+                  <button onClick={() => { setView('read'); setFocus(null) }} disabled={!file.check.best}>
                     Show as corrected
                   </button>
                 </p>
@@ -238,8 +251,8 @@ export function Desk({ study }: { study: Study }) {
               <li><i className="pin pin-known"><span /></i>Already on the map</li>
               <li><i className="zonekey" />Zone to leave (invented)</li>
             </ul>
-            {file.own && zoneKm > 5 && (
-              <p className="far">The exercise zone is {zoneKm.toLocaleString('en-US')} km from these points, so all count as outside it. Use the corrected points instead.</p>
+            {file.far !== null && (
+              <p className="far">The exercise zone is {file.far.toLocaleString('en-US')} km away, so this file stays off the evacuation list. Download its points instead.</p>
             )}
           </section>
         </div>
@@ -256,30 +269,30 @@ export function Desk({ study }: { study: Study }) {
           </div>
           <p id="margin-help" className={marginOk ? 'help' : 'error'} role={marginOk ? undefined : 'alert'}>
             {marginOk
-              ? `${count(list.length, 'site')} decided from ${count(files.filter((f) => f.decision?.status === 'accepted').length, 'accepted file')} and ${KNOWN.length} sites that were on the map before.`
+              ? `${count(list.length, 'site')}: ${KNOWN.length} that were on the map before and ${list.length - KNOWN.length} from ${count(accepted.length, 'accepted file')}.`
               : `Enter a number from 0 to 5,000. The list still uses ${state.margin} m.`}
           </p>
           <div className="scroll" tabIndex={0} role="region" aria-label="Table of the evacuation list">
-            <table>
-              <thead>
-                <tr>
-                  <th scope="col">Facility</th>
-                  <th scope="col">People</th>
-                  <th scope="col">Decision</th>
-                  <th scope="col">Why</th>
-                  <th scope="col">From</th>
+            <table role="table">
+              <thead role="rowgroup">
+                <tr role="row">
+                  <th role="columnheader" scope="col">Facility</th>
+                  <th role="columnheader" scope="col">People</th>
+                  <th role="columnheader" scope="col">Decision</th>
+                  <th role="columnheader" scope="col">Why</th>
+                  <th role="columnheader" scope="col">From</th>
                 </tr>
               </thead>
-              <tbody>
+              <tbody role="rowgroup">
                 {list.slice(0, 200).map((r) => (
-                  <tr key={r.id}>
-                    <th scope="row">{r.name}</th>
-                    <td className="num">{r.people ?? 'not given'}</td>
-                    <td>
+                  <tr role="row" key={r.source + r.id}>
+                    <th role="rowheader" scope="row">{r.name}</th>
+                    <td role="cell" className="num">{r.people ?? 'not given'}</td>
+                    <td role="cell">
                       <span className={`tag ${r.status}`}>{STATUS[r.status]}</span>
                     </td>
-                    <td>{r.why}</td>
-                    <td>{r.source}</td>
+                    <td role="cell">{r.why}</td>
+                    <td role="cell">{r.source}</td>
                   </tr>
                 ))}
               </tbody>
@@ -300,6 +313,7 @@ export function Desk({ study }: { study: Study }) {
             setAdding(false)
             look0()
             setState((s) => ({ ...s, own: [...s.own.slice(-4), o], open: o.key }))
+            toTitle()
           }}
         />
       )}

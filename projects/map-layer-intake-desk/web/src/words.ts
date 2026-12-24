@@ -1,4 +1,4 @@
-import { type Check, length, LIMITS, measured, type Score } from './diagnose'
+import { apart, type Check, length, LIMITS, measured, type Score } from './diagnose'
 import { farDistance, median } from './geo'
 import type { Reading } from './readings'
 import { people, type Reviewed } from './workspace'
@@ -55,8 +55,8 @@ export function headline(f: Reviewed): { title: string; text: string } {
           `${fitsText(c.fits)} ` +
           (measured(c.fits[0])
             ? 'The known positions do not tell them apart.'
-            : `Fewer than ${LIMITS.controls} of its sites are already on the map, so nothing can prove one of them.`) +
-          ' A site is held only if the choice changes its answer.',
+            : `Fewer than ${LIMITS.controls} of its sites have a known position, so nothing can prove one of them.`) +
+          (f.far === null ? ' A site is held only if the choice changes its answer.' : ''),
       }
     case 'shifted':
       return {
@@ -83,15 +83,28 @@ export function headline(f: Reviewed): { title: string; text: string } {
 /** What a map would show if the file were loaded without this check. */
 export function asSentText(f: Reviewed): string {
   const { check: c, layer, wrong } = f
-  const first = layer.rows[0]
   const drawn = c.asSent?.at.filter((p) => p !== null).length ?? 0
-  if (drawn * 2 < layer.rows.length)
-    return `Nothing can be drawn: ${first.x.toLocaleString('en-US')} is not a longitude.`
+  if (drawn * 2 < layer.rows.length) {
+    const bad = layer.rows.find((_, i) => !c.asSent?.at[i])!
+    const why =
+      layer.label.key && !layer.label.key.startsWith('NAD')
+        ? 'the numbers are no place on Earth in the system the label names'
+        : Math.abs(bad.x) > 180
+          ? `${bad.x.toLocaleString('en-US')} is not a longitude`
+          : `${bad.y.toLocaleString('en-US')} is not a latitude`
+    return `${drawn ? 'Most points cannot' : 'Nothing can'} be drawn: ${why}.`
+  }
+  if (c.kind === 'nowhere') return `${c.asSent!.inArea} of ${layer.rows.length} points land in ${layer.areaName}.`
+  if (c.kind === 'unsettled' && c.best === c.asSent) {
+    const rival = [...c.fits.slice(1)].sort((a, b) => apart(c.fits[0], b, layer.area) - apart(c.fits[0], a, layer.area))[0]
+    return `The dots land in the right area, but they are up to ${metres(apart(c.fits[0], rival, layer.area))} off if they are ${readingText(rival.reading)}.`
+  }
   if (c.best === c.asSent && c.best) return 'The dots are where the facilities are.'
   const step = moved(c)
   if (step !== null && step > 5000)
-    return `Every dot lands about ${Math.round(step / 1000).toLocaleString('en-US')} km away.`
+    return `The dots land about ${Math.round(step / 1000).toLocaleString('en-US')} km away.`
   if (!c.best) return 'The dots look plausible, but a site near the zone edge can appear on the wrong side.'
+  if (f.far !== null && step !== null) return `The dots look plausible but sit ${metres(step)} from where they belong.`
   const parts = [
     wrong.missed.length && `${names(wrong.missed)} would not be told to leave (${count(people(wrong.missed), 'person', 'people')})`,
     wrong.needless.length && `${names(wrong.needless)} would be told for nothing`,
@@ -102,8 +115,8 @@ export function asSentText(f: Reviewed): string {
 export function proof(s: Score, f: Reviewed): string {
   const area = `${s.inArea} of ${f.layer.rows.length} points land in ${f.layer.areaName}`
   return measured(s)
-    ? `${area}. ${count(s.compared, 'site')} already on the map ${s.compared === 1 ? 'agrees' : 'agree'} with it: common offset ${metres(s.shift)}, scatter ${metres(s.scatter)}.`
-    : `${area}. No measurement of the error is possible, so each position counts as give or take ${metres(LIMITS.match)}.`
+    ? `${area}. ${count(s.compared, 'known site')} ${s.compared === 1 ? 'agrees' : 'agree'} with it: common offset ${metres(s.shift)}, scatter ${metres(s.scatter)}.`
+    : `${area}. No measurement of the error is possible, so each position counts as give or take ${metres(LIMITS.match)} in this reading.`
 }
 
 /** The rows of the evidence table: the file as sent, what fits, then the nearest misses. */

@@ -1,6 +1,6 @@
 import homeCounties from './data/counties.json'
 import samples from './data/samples.json'
-import { type Check, check, compare, edgeText, type Known, type Layer, outcome, type Placed, settle } from './diagnose'
+import { type Check, check, compare, edgeKm, edgeText, type Known, type Layer, outcome, type Placed, settle } from './diagnose'
 import { edgeDistance, type LonLat, type Shape } from './geo'
 import { parse } from './parse'
 
@@ -117,13 +117,37 @@ export interface Reviewed extends OfficeFile {
   placed: Placed[]
   wrong: ReturnType<typeof compare>
   decision?: Decision
+  /** Kilometres to the zone when the whole file lies too far away for this list, else null. */
+  far: number | null
 }
+
+/** Beyond this many metres the exercise zone says nothing about a file. */
+const FAR = 5000
 
 export function review(file: OfficeFile, state: State, zone: Shape): Reviewed {
   const c = checkOnce(file.layer)
   const decision = state.decisions[file.key]
   const placed = settle(file.layer, c, zone, state.margin, decision?.confirmed, !!decision?.confirmed)
-  return { ...file, check: c, placed, wrong: compare(file.layer, c.asSent, placed, zone, state.margin), decision }
+  const measured = placed.filter((p) => p.metres !== null)
+  const nearest = measured.length ? measured.reduce((a, b) => (b.metres! < a.metres! ? b : a)) : null
+  const far = file.own && nearest && nearest.metres! > FAR ? edgeKm(nearest.at!, zone) : null
+  return { ...file, check: c, placed, wrong: compare(file.layer, c.asSent, placed, zone, state.margin), decision, far }
+}
+
+/** Every file, with a site held when its ID is already on the list from somewhere else. */
+export function reviewAll(state: State, zone: Shape): Reviewed[] {
+  const taken = new Map(KNOWN.map((k) => [k.id.toLowerCase(), 'the sites already on the map']))
+  return filesOf(state).map((file) => {
+    const f = review(file, state, zone)
+    if (f.far !== null) return f
+    const placed = f.placed.map((p): Placed => {
+      const from = p.row.noId || p.status === 'known' ? undefined : taken.get(p.row.id.toLowerCase())
+      return from ? { ...p, status: 'held', why: `The ID ${p.row.id} is already used in ${from}. Check whether it is the same site.` } : p
+    })
+    if (f.decision?.status === 'accepted')
+      for (const p of placed) if (!p.row.noId && !taken.has(p.row.id.toLowerCase())) taken.set(p.row.id.toLowerCase(), `the file ${f.title}`)
+    return { ...f, placed }
+  })
 }
 
 export interface ListRow {
@@ -146,10 +170,9 @@ export function listOf(files: Reviewed[], zone: Shape, margin: number): ListRow[
     const status = outcome(d, KNOWN_PLUS_MINUS, margin)
     return { id: k.id, name: k.name, people: k.people, at: k.at, status, why: where, source: 'Already on the map' }
   })
-  const seen = new Set(rows.map((r) => r.id.toLowerCase()))
   for (const f of files) {
-    if (f.decision?.status !== 'accepted') continue
-    const mine = f.placed.filter((p) => p.status !== 'known' && !seen.has(p.row.id.toLowerCase()))
+    if (f.decision?.status !== 'accepted' || f.far !== null) continue
+    const mine = f.placed.filter((p) => p.status !== 'known')
     for (const p of mine)
       rows.push({
         id: p.row.id,
@@ -160,7 +183,6 @@ export function listOf(files: Reviewed[], zone: Shape, margin: number): ListRow[
         why: p.why,
         source: f.title,
       })
-    for (const p of mine) seen.add(p.row.id.toLowerCase())
   }
   return rows.sort((a, b) => RANK[a.status] - RANK[b.status])
 }
@@ -170,7 +192,7 @@ export const people = (rows: { people: number | null }[]): number => rows.reduce
 /** New sites in files nobody has accepted yet. */
 export const waiting = (files: Reviewed[]): number =>
   files
-    .filter((f) => f.decision?.status !== 'accepted')
+    .filter((f) => f.decision?.status !== 'accepted' && f.far === null)
     .reduce((n, f) => {
       const ids = new Set(f.layer.controls.map((k) => k.id.toLowerCase()))
       return n + f.layer.rows.filter((r) => !ids.has(r.id.toLowerCase())).length
