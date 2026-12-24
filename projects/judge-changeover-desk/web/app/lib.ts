@@ -17,7 +17,7 @@ export type State = {
 };
 export type CheckResult = {
   same: number; of: number; other: { cell: string; customer: string; plan: Line; right: Line }[];
-  advice: { wrong: number; of: number };
+  kept: number; advice: { wrong: number; of: number };
 };
 export type View = {
   sample: boolean; start: number; last: number; works: string[]; skills: string[]; customers: string[];
@@ -60,6 +60,20 @@ export function nextStep(view: View, tried: boolean): { text: string; cell?: str
   if (run) return { text: `Next: open “${run.skill}, ${run.work}” and run its scores.`, cell: run.id };
   if (open.length) return { text: "What is left needs new scores or ratings. Open a held skill to see which." };
   return { text: "Every skill is decided. Open one and write the note to its leaders." };
+}
+
+const sessions = (csv: string) => {
+  const [head, ...rows] = csv.trim().split(/\r?\n/).map((l) => l.split(","));
+  const at = head.findIndex((h) => h.trim().toLowerCase() === "session");
+  return new Set(rows.map((r) => (r[at] ?? "").trim()));
+};
+
+/** The first held week for a pasted table. The same sessions pasted again keep their week: once the missing v3 scores
+ *  are filled in, the table itself no longer shows which weeks were held. */
+export function startFor(old: State, csv: string): number | null {
+  if (old.csv === null) return null;
+  const a = sessions(old.csv), b = sessions(csv);
+  return a.size === b.size && [...a].every((s) => b.has(s)) ? old.start : null;
 }
 
 export function restore(text: string | null): State {

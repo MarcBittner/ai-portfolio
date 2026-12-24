@@ -1,3 +1,6 @@
+import asyncio
+import time
+
 import httpx
 import pytest
 from fastapi.testclient import TestClient
@@ -129,6 +132,20 @@ def test_own_missing_scores_can_be_filled_in_and_pasted_back(client):
     assert cell(client, {"csv": table.dump(rows), "start": 13}, OLD)["ready"]
 
 
+def test_lines_kept_on_v3_are_not_counted_as_a_match_with_v3(client):
+    ready = [c["id"] for c in client.post("/api/desk", json={}).json()["cells"] if c["ready"]]
+    before = client.post("/api/desk", json={"released": ready}).json()["check"]
+    state = finish(client, {"released": ready}, OLD)
+    after = client.post("/api/desk", json=state | {"released": [*ready, OLD]}).json()["check"]
+    assert (after["same"], after["of"], after["advice"]) == (before["same"], before["of"], before["advice"])
+    assert (before["kept"], after["kept"]) == (0, 3)
+
+
+def test_the_raters_are_not_said_to_prove_v4_as_good(client):
+    for c in client.post("/api/desk", json={}).json()["cells"]:
+        assert "as good a judge" not in c["say"] or c["verdict"] == "rate"
+
+
 HEAD = "session,week,customer,person,work,skill,v3,v4,human,transcript_kept\n"
 
 
@@ -148,6 +165,31 @@ HEAD = "session,week,customer,person,work,skill,v3,v4,human,transcript_kept\n"
 def test_a_wrong_table_is_refused_with_its_line(client, text, says):
     reply = client.post("/api/desk", json={"csv": text})
     assert reply.status_code == 422 and says in reply.json()["detail"]
+
+
+def test_a_table_of_the_largest_size_is_judged_in_time(client):
+    lines = [f"s{i},11,C{i % 50},p{i},W,S,{20 + i % 60},{30 + i % 60 + i % 3},{20 + i % 60},yes" for i in range(5999)]
+    begin = time.perf_counter()
+    reply = client.post("/api/desk", json={"csv": HEAD + "\n".join([*lines, "z,12,C1,p1,W,S,,50,,yes"])})
+    assert reply.status_code == 200 and time.perf_counter() - begin < 4
+
+
+def test_too_many_customers_are_refused(client):
+    text = HEAD + "\n".join(f"s{i},1,C{i},p,W,S,50,,,yes" for i in range(51))
+    reply = client.post("/api/desk", json={"csv": text})
+    assert reply.status_code == 422 and "50 customers" in reply.json()["detail"]
+
+
+def test_a_table_over_the_limit_is_refused_in_plain_words(client):
+    reply = client.post("/api/desk", json={"csv": "x" * 1_000_001})
+    assert reply.status_code == 422 and reply.json()["detail"] == "That is more than 1 MB of scores. Paste fewer weeks."
+
+
+def test_downloads_are_not_kept_by_a_cache(client):
+    example = client.get("/api/example")
+    asked = client.post("/api/missing", json={"state": {}, "cell": OLD})
+    for reply in (example, asked):
+        assert reply.status_code == 200 and reply.headers["cache-control"] == "private, no-store"
 
 
 def test_a_tiny_table_is_held_not_crashed(client):
@@ -191,6 +233,16 @@ def test_without_a_model_the_fixed_wording_is_used_and_said_so(client):
 
 def test_a_dead_model_falls_back(client, monkeypatch):
     monkeypatch.setenv("LLM_GATEWAY_URL", "http://127.0.0.1:9")
+    assert "did not answer" in client.post("/api/note", json=ASK).json()["why"]
+
+
+def test_a_model_that_does_not_finish_falls_back(client, monkeypatch):
+    async def slow(request):
+        await asyncio.sleep(5)
+
+    monkeypatch.setenv("LLM_GATEWAY_URL", "http://model.test")
+    monkeypatch.setattr(note, "LONGEST", 0.05)
+    monkeypatch.setattr(note.httpx, "AsyncClient", lambda **kw: CLIENT(transport=httpx.MockTransport(slow), **kw))
     assert "did not answer" in client.post("/api/note", json=ASK).json()["why"]
 
 

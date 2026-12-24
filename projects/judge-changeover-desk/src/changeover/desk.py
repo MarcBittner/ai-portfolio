@@ -160,8 +160,7 @@ class Desk:
         for r in self.by_cell[cell]:
             if r.week >= self.start and r.v4 is not None:
                 old[r.who].append(truth()[r.session, r.skill].v3)
-                now[r.who].append(old[r.who][-1] if method == "keep" else
-                                  bridge.to_old(r.v4) if method == "bridge" else r.v4)
+                now[r.who].append(bridge.to_old(r.v4) if method == "bridge" else r.v4)
         low = lambda v: sum(v) / len(v) < ADVICE_BELOW
         return sum(low(now[w]) != low(old[w]) for w in now), len(now)
 
@@ -183,9 +182,14 @@ class Desk:
                 "advice": {"wrong": sum(a for a, _ in advice), "of": sum(b for _, b in advice)} if advice else None}
 
     def check(self) -> dict:
-        """The released pages against the v3 scores of the held weeks, which the plan never saw."""
-        same, other, advice = 0, [], [0, 0]
+        """The released pages against the v3 scores of the held weeks, which the plan never saw.
+        A skill kept on v3 shows those very scores, so its lines are named and not counted as a match."""
+        same, other, advice, kept = 0, [], [0, 0], 0
         for cell in self.released:
+            verdict = self.judged[cell]["verdict"]
+            if verdict == "keep":
+                kept += len(self.customers(cell))
+                continue
             for c in self.customers(cell):
                 line, right = self.line(cell, c), self.true_line(cell, c)
                 if line["change"] is None:
@@ -194,8 +198,7 @@ class Desk:
                     same += 1
                 else:
                     other.append({"cell": cell, "customer": c, "plan": line, "right": right})
-            verdict = self.judged[cell]["verdict"]
             if verdict != "rescore":
                 wrong, of = self._advice(cell, verdict)
                 advice = [advice[0] + wrong, advice[1] + of]
-        return {"same": same, "of": same + len(other), "other": other, "advice": {"wrong": advice[0], "of": advice[1]}}
+        return {"same": same, "of": same + len(other), "other": other, "kept": kept, "advice": {"wrong": advice[0], "of": advice[1]}}

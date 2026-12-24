@@ -39,11 +39,11 @@ All customers, people and scores are invented.
 
 ## How the AI is kept honest
 
-- **Agreement with people comes first.** Human raters set pairs of sessions apart. If v4 orders those pairs clearly worse than v3, the desk keeps v3 for that skill. With fewer than eight rated people nothing is released.
-- **A bridge is tested on people it was not fitted on.** A straight line puts v4 back on v3's scale. It must hold for low, middle and high scores and for each customer, within the limit you set. A scale that bends fails here, although its average looks fine.
+- **Agreement with people comes first.** Human raters set pairs of sessions apart. If v4 orders those pairs clearly worse than v3, the desk keeps v3 for that skill. A small loss can pass. With fewer than eight rated people nothing is released.
+- **A bridge is tested on people it was not fitted on.** A straight line puts v4 back on v3's scale. It must hold for low, middle and high scores and each customer, within your limit. A scale that bends fails here.
 - **A page does not mix two judges by accident.** Scores from an unfinished run are counted and shown, but not used until the last one is in.
-- **The plan is checked against scores it did not see.** The sample holds back v3's scores for the two released weeks. In 200 other generated samples 96% of released lines matched them and none was reversed. With v4 unchanged, 45% matched.
-- **The model words the note, code checks it.** A draft is refused if it changes the result, adds a number, names a person's ID or claims a rise the scores do not support. The word lists are in English and finite, so an unusual phrase can pass.
+- **The plan is checked against scores it did not see.** The sample holds back v3's scores for the two released weeks. In 200 other generated samples 95% of released lines matched them and none was reversed. Lines kept on v3 are not counted. With v4 unchanged, 45% matched.
+- **The model words the note, code checks it.** A draft is refused if it changes the result, adds a number, names a person's ID or claims a rise the scores do not support. The word lists are English and finite, so an unusual phrase can pass.
 
 ![A skill whose scale bends, released after its history was scored again; one customer starts a new series](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/judge-changeover-desk/docs/detail.png)
 
@@ -90,9 +90,9 @@ Then open http://localhost:8080. `LLM_MODEL` and `LLM_API_KEY` are optional.
 
 ## Technical details
 
-- **Privacy:** the server keeps no scores. Your browser holds the state and sends it with each request, so a restart loses nothing and visitors do not see each other. The model gets one result line, not a table.
+- **Privacy:** the server keeps no scores. Your browser holds the state and sends it with each request, so a restart loses nothing. The model gets one result line, not a table.
 - **Small groups:** a line about fewer than five people is hidden.
-- **Statistics:** two sessions of one person count as one person. Ranges are 95% t intervals over people, and the bridge's own uncertainty is added to them.
+- **Statistics:** two sessions of one person count as one person. Ranges are 95% t intervals over people, and include the bridge's own uncertainty.
 - **Limits:** the bridge is a straight line. A match with v3 means the series goes on, not that v3 was right. After a history is scored again, the coaching cut-off must be set again by hand.
-- **Table size:** 6,000 scores and 1 MB at a time.
-- **Not included:** sign-in, a database, a live judge. Your own table gets a list of missing scores to download instead of a run.
+- **Table size:** 6,000 scores, 50 customers and 1 MB at a time.
+- **Not included:** sign-in, a database, a live judge. Your own table gets a list of missing scores to download instead of a run. Fill them in and paste the table again.

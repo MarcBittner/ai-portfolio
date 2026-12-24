@@ -55,11 +55,25 @@ def people_needed(sd: float, goal: float) -> int:
 
 
 def held_out(rows: list[Row], x, y) -> list[tuple[Row, float]]:
-    """Each row's miss when the line is fitted without that person."""
-    out = []
-    for who in dict.fromkeys(r.who for r in rows):
-        a, b = line([(x(r), y(r)) for r in rows if r.who != who])
-        out += [(r, y(r) - (a + b * x(r))) for r in rows if r.who == who]
+    """Each row's miss when the line is fitted without that person. The sums over all rows are kept and one person's
+    share is taken off, so a table of thousands of people needs one pass and not one pass for each person."""
+    own = defaultdict(list)
+    for r in rows:
+        own[r.who].append(r)
+    cx, cy = x(rows[0]), y(rows[0])  # near the data, so that taking off loses no digits
+
+    def sums(part):
+        points = [(x(r) - cx, y(r) - cy) for r in part]
+        return (len(points), sum(p for p, _ in points), sum(q for _, q in points),
+                sum(p * p for p, _ in points), sum(p * q for p, q in points))
+
+    total, out = sums(rows), []
+    for part in own.values():
+        n, sx, sy, sxx, sxy = (t - s for t, s in zip(total, sums(part)))
+        spread = sxx - sx * sx / n
+        b = (sxy - sx * sy / n) / spread if spread > 1e-6 else 0.0
+        a = (sy - b * sx) / n
+        out += [(r, y(r) - cy - (a + b * (x(r) - cx))) for r in part]
     return out
 
 

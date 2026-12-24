@@ -14,6 +14,7 @@ from .rules import order_of
 app = FastAPI(title="Judge changeover desk", docs_url=None, redoc_url=None, openapi_url=None)
 cap = note.DayCap(int(os.environ.get("LLM_DAY_CAP", "300")))
 MAX_BODY = 2_000_000
+TOO_BIG = "That is more than 1 MB of scores. Paste fewer weeks."
 
 
 class OnCell(BaseModel):
@@ -26,7 +27,7 @@ class OnCell(BaseModel):
 @app.middleware("http")
 async def guard(request: Request, call_next):
     if int(request.headers.get("content-length") or 0) > MAX_BODY:
-        return JSONResponse({"detail": "That is more than 1 MB of scores. Paste fewer weeks."}, 413)
+        return JSONResponse({"detail": TOO_BIG}, 413)
     reply = await call_next(request)
     if request.url.path.startswith("/api/"):
         reply.headers["Cache-Control"] = "private, no-store"
@@ -42,6 +43,8 @@ async def bad_table(_, error: table.BadTable):
 async def bad_request(_, error: RequestValidationError):
     first = error.errors()[0]
     where = ".".join(str(x) for x in first["loc"][1:])
+    if first["type"] == "string_too_long" and where.endswith("csv"):
+        return JSONResponse({"detail": TOO_BIG}, 422)
     return JSONResponse({"detail": f"{where or 'request'}: {first['msg']}"}, 422)
 
 

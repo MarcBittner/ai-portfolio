@@ -60,7 +60,7 @@ export function Trend({ points, start, bridged }: { points: Point[]; start: numb
       </div>
       <figcaption>{near
         ? <>Week {near.week}: {near.v3 !== null && <>v3 <b>{near.v3}</b> </>}{near.v4 !== null && <>v4 <b>{near.v4}</b> </>}{bridged && near.bridged !== null && <>back on v3’s scale <b>{near.bridged}</b></>}</>
-        : "Average score per week, 0 to 100. Point at a week for its numbers."}</figcaption>
+        : "Average score per week, 0 to 100. Point at a week or tap it for its numbers."}</figcaption>
     </figure>
   );
 }

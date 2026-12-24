@@ -1,7 +1,7 @@
 "use client";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { post, save, text } from "./api";
-import { Cell, FRESH, nextStep, restore, sentence, signed, State, Trial, View, money } from "./lib";
+import { Cell, FRESH, nextStep, restore, sentence, signed, startFor, State, Trial, View, money } from "./lib";
 import Own from "./Own";
 import Skill, { Says } from "./Skill";
 
@@ -51,6 +51,7 @@ export default function Page() {
   const home = (got: View) => { setOpen(got.lead?.cell ?? got.cells[0].id); setCustomer(got.lead?.customer ?? got.customers[0]); };
 
   const load = useCallback((kept: State) => act(async () => {
+    setState(kept); // so that “Try again” asks for the same work, not for a fresh desk
     setTolerance(String(kept.tolerance));
     setPrice(String(kept.price));
     home(await show(kept));
@@ -97,7 +98,7 @@ export default function Page() {
     if (window.innerWidth < 1000) setTimeout(() => document.getElementById("skill")?.scrollIntoView({ behavior: "smooth" }), 30);
   };
 
-  if (!view) return <main><h1>Did people get better, or did the judge change?</h1>{error ? <p className="error" role="alert">{error} <button className="link" onClick={() => load(state)}>Try again</button></p> : <p className="dim">Loading the scores.</p>}</main>;
+  if (!view) return <main><h1>Did people get better, or did the judge change?</h1>{error ? <p className="error" role="alert">{error} <button className="link" onClick={() => load(state)}>Try again</button> <button className="link" onClick={reset}>Reset sample data</button></p> : <p className="dim">Loading the scores.</p>}</main>;
 
   const lead = view.lead && view.cells.find((c) => c.id === view.lead!.cell);
   const said = lead && lead.lines.find((l) => l.customer === view.lead!.customer);
@@ -121,6 +122,7 @@ export default function Page() {
         <div><span>The people{said.plan.word === "no clear change" ? ", no clear change" : ""}</span><b>{Math.abs(said.plan.change!).toFixed(1)}</b></div>
       </div>}
 
+      <p className="step" role="status">{busy ? "Working." : step.cell ? <button className="link strong" onClick={() => pick(step.cell!)}>{step.text}</button> : step.text}</p>
       <div className="bar">
         <button disabled={busy} onClick={() => act(async () => { setTrial(await post<Trial>("/api/trial", state)); setTimeout(() => result.current?.scrollIntoView({ behavior: "smooth", block: "nearest" }), 30); })}>Try v4 everywhere, on a copy</button>
         <button disabled={busy || !ready.length} onClick={() => release(ready.map((c) => c.id))}>Release what is ready ({ready.length})</button>
@@ -129,10 +131,9 @@ export default function Page() {
         <div className="settings"><label>Largest miss accepted, in points <input inputMode="decimal" value={tolerance} onChange={(e) => setTolerance(e.target.value)} onBlur={(e) => settle("tolerance", e.target.value, 1, 10)} onKeyDown={(e) => e.key === "Enter" && e.currentTarget.blur()} /></label>
         <label>Price of one score, $ <input inputMode="decimal" value={price} onChange={(e) => setPrice(e.target.value)} onBlur={(e) => settle("price", e.target.value, 0, 100)} onKeyDown={(e) => e.key === "Enter" && e.currentTarget.blur()} /></label></div>
       </div>
-      <p className="step" role="status">{busy ? "Working." : step.cell ? <button className="link strong" onClick={() => pick(step.cell!)}>{step.text}</button> : step.text}</p>
       {error && <p className="error" role="alert">{error}</p>}
       {own && <Own now={state.csv} error={ownError} busy={busy} onClose={() => setOwn(false)} onUse={(csv) => act(async () => {
-        home(await show({ ...FRESH, csv, tolerance: state.tolerance, price: state.price }));
+        home(await show({ ...FRESH, csv, start: startFor(state, csv), tolerance: state.tolerance, price: state.price }));
         setTrial(null); setOwn(false);
       }, setOwnError)} />}
 
@@ -147,8 +148,8 @@ export default function Page() {
           </table></div>}
         </section>}
         {!trial && view.check && <section className="result good-side">
-          <h2>Released: {view.check.same} of {view.check.of} lines say what v3 would have said</h2>
-          <p>Checked after the release, against v3 scores the plan never read. {view.check.advice.of > 0 && `In private coaching, ${view.check.advice.wrong} of ${view.check.advice.of} messages differ from v3’s, for people close to 50.`}
+          <h2>{view.check.of ? `Released: ${view.check.same} of ${view.check.of} lines say what v3 would have said` : "Released"}</h2>
+          <p>{view.check.of > 0 && "Checked after the release, against v3 scores the plan never read. "}{view.check.kept > 0 && `${view.check.kept} lines still use v3 itself and are not counted here. `}{view.check.advice.of > 0 && `In private coaching, ${view.check.advice.wrong} of ${view.check.advice.of} messages differ from v3’s.`}
             {view.spent.scores > 0 && ` Runs so far: ${view.spent.scores} scores, ${money(view.spent.cost)}.`}</p>
           {view.check.other.map((o) => <p key={o.cell + o.customer}><button className="link" onClick={() => pick(o.cell, o.customer)}>{name(o.cell)}, {o.customer}</button> differs. The page says <Says line={o.plan} />. v3 says <Says line={o.right} />.</p>)}
         </section>}

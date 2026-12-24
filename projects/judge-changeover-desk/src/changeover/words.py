@@ -42,7 +42,7 @@ def explain(c: dict, tolerance: float, start: int) -> dict:
         if verdict == "rescore":
             gone = [k for k, m in c["methods"].items() if m == "new_series"]
             kept = [k for k, m in c["methods"].items() if m == "rescore"]
-            text = f"Kept for {' and '.join(kept)}: score those weeks with v4. " if kept else ""
+            text = f"Kept for {' and '.join(kept)}: {'score those weeks with v4' if job['todo'] else 'v4 has scored those weeks'}. " if kept else ""
             text += f"Deleted for {' and '.join(gone)}: a new series starts in week {start}." if gone else ""
             add("Old transcripts still there", "wait" if gone else "ok", text.strip())
     say = {
@@ -50,8 +50,8 @@ def explain(c: dict, tolerance: float, start: int) -> dict:
         "keep": f"v4 is the worse judge here. Score the weeks from {start} on with v3 until v4 is fixed.",
         "more": "The answer depends on who happened to be scored twice.",
         "as_is": "v4 reads this the way v3 did. The small shift that may be left is added to the margin.",
-        "bridge": "v4 is as good a judge but on another scale. Put its scores back on v3’s scale and the line goes on.",
-        "rescore": "v4 is as good a judge, but its scale bends. Only one judge for all weeks gives a true line. "
+        "bridge": "The raters show no clear loss with v4, but it uses another scale. Put its scores back on v3’s scale and the line goes on.",
+        "rescore": "The raters show no clear loss with v4, but its scale bends. Only one judge for all weeks gives a fair line. "
                    "Coaching advice stays held until its cut-off is set again on v4’s scale.",
     }[verdict]
     if verdict == "more":

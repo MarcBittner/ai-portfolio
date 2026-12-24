@@ -1,4 +1,5 @@
 """The note a customer's leaders get with a released page. A model may word it; code decides whether it may be read."""
+import asyncio
 import os
 import re
 import time
@@ -23,6 +24,9 @@ RISE = r"\b(improv\w*|better|gain\w*|rose|risen|increas\w*|grew|grown|climb\w*|p
 FALL = r"\b(declin\w*|worse\w*|drop\w*|fell|fallen|decreas\w*|down|slipp\w*|lower)\b"
 SPELLED = (r"\b(two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|half|double\w*|twice|dozen|percent|third|quarter|"
            r"twenty|thirty|forty|fifty|hundred)\b")
+
+
+LONGEST = 20  # seconds for one model answer
 
 
 class Unavailable(Exception):
@@ -105,7 +109,8 @@ async def ask(f: dict) -> tuple[str, str]:
         headers["authorization"] = f"Bearer {os.environ['LLM_API_KEY']}"
     url = os.environ["LLM_GATEWAY_URL"].rstrip("/").removesuffix("/v1") + "/v1/chat/completions"
     try:
-        async with httpx.AsyncClient(timeout=20) as client:
+        # httpx limits each read; a model that sends a byte now and then needs a limit on the whole answer.
+        async with asyncio.timeout(LONGEST), httpx.AsyncClient(timeout=LONGEST) as client:
             reply = await client.post(url, json=body, headers=headers)
             reply.raise_for_status()
             data = reply.json()
@@ -113,7 +118,7 @@ async def ask(f: dict) -> tuple[str, str]:
             raise Unavailable
         text = data["choices"][0]["message"]["content"].strip()
         return text, str(data.get("x_label") or data.get("model") or "language model")[:60]
-    except (httpx.HTTPError, httpx.InvalidURL, ValueError, KeyError, IndexError, TypeError, AttributeError) as error:
+    except (TimeoutError, httpx.HTTPError, httpx.InvalidURL, ValueError, KeyError, IndexError, TypeError, AttributeError) as error:
         raise Unavailable from error
 
 

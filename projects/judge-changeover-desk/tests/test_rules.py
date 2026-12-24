@@ -1,7 +1,7 @@
 """Cases worked out by hand. Each one is small enough to check on paper."""
 import pytest
 
-from changeover.rules import Row, against_people, bridge_of, judge_cell, leader_line, people_needed, shift_of
+from changeover.rules import Row, against_people, bridge_of, held_out, judge_cell, leader_line, people_needed, shift_of
 from changeover.stats import interval, line
 
 T = 3
@@ -50,6 +50,15 @@ def test_people_needed_by_hand():
 def test_same_ruler_goes_out_as_it_is():
     got = judge_cell(paired(lambda x: x + 1), T, start=13)
     assert got["verdict"] == "as_is" and got["shift"]["mean"] == 1
+
+
+def test_held_out_misses_equal_a_fit_without_that_person():
+    rows = paired(lambda x: 10 + 1.3 * x)
+    got = held_out(rows, lambda r: r.v4, lambda r: r.v3)
+    for r, miss in got:
+        a, b = line([(s.v4, s.v3) for s in rows if s.who != r.who])
+        assert miss == pytest.approx(r.v3 - a - b * r.v4)
+    assert len(got) == len(rows)
 
 
 def test_a_steady_shift_gets_a_bridge_back_to_the_old_scale():

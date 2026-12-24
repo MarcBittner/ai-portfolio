@@ -5,7 +5,7 @@ import io
 from .rules import Row
 
 COLUMNS = ["session", "week", "customer", "person", "work", "skill", "v3", "v4", "human", "transcript_kept"]
-MAX_ROWS, MAX_CELLS = 6000, 30
+MAX_ROWS, MAX_CELLS, MAX_CUSTOMERS = 6000, 30, 50
 
 
 class BadTable(ValueError):
@@ -63,6 +63,8 @@ def parse(text: str) -> list[Row]:
         raise BadTable("There are no scores below the first line.")
     if len({(r.work, r.skill) for r in rows}) > MAX_CELLS:
         raise BadTable(f"More than {MAX_CELLS} pairs of work and skill. Paste fewer.")
+    if len({r.customer for r in rows}) > MAX_CUSTOMERS:
+        raise BadTable(f"More than {MAX_CUSTOMERS} customers. Paste fewer.")
     return rows
 
 
