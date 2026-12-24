@@ -1,35 +1,100 @@
-# pump-fault-work-order-agent
+# Pump Fault Work Order Agent
 
-[![CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![Live demo](https://img.shields.io/badge/live-demo-2ea44f)](https://pump-fault-work-order-agent.demo.tanglement.ai)
+[![projects CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![License: Proprietary](https://img.shields.io/badge/license-proprietary-red.svg)](https://github.com/MarcBittner/ai-portfolio/blob/main/LICENSE)
+[![Python 3.11](https://img.shields.io/badge/Python-3.11-3776AB?logo=python&logoColor=white)](https://www.python.org/)
+[![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
+[![TypeScript](https://img.shields.io/badge/TypeScript-3178C6?logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
+[![React 18](https://img.shields.io/badge/React-18-61DAFB?logo=react&logoColor=black)](https://react.dev/)
 
-Live: https://pump-fault-work-order-agent.demo.tanglement.ai
+On a night shift, one operator gets a pump alarm and has to decide what is wrong and what job to
+raise. This desk reads the sensors, the connected equipment and the maintenance records, then
+drafts a work order. A person approves or rejects it.
 
-![diagnosis of a crude charge pump with sensor charts and a draft work order](docs/screenshot.png)
+**Live demo: [pump-fault-work-order-agent.demo.tanglement.ai](https://pump-fault-work-order-agent.demo.tanglement.ai)**
 
-For the operator who gets a pump alarm on a night shift and has to decide what is wrong and what job to raise. Agents read seven days of sensor history, follow the equipment connections, pull the matching maintenance records and draft a work order for a person to approve. A plant manager sees which drafts were used and what the confirmed ones were worth. All plant data is invented.
+The plants, readings, records and costs are invented.
+
+![A diagnosed pump, with sensor charts, possible causes and the draft work order](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/pump-fault-work-order-agent/docs/main.webp)
 
 ## Try it
-1. Press **Diagnose P-101A**. You see the likely cause (a blocked suction strainer), five sensor charts and a draft work order that starts the standby pump first.
+
+1. Press "Diagnose P-101A". The likely cause is a blocked suction strainer. Below it are five sensor charts and a draft work order that starts with the standby pump.
 2. Press **Approve work order**, then **Technician confirmed the fault**.
-3. Press **Diagnose P-205B**, type a reason in **Why is it wrong?** and press **Reject**.
-4. Open **Plant summary**. It shows $245,500 net value from the one confirmed job, and your rejection under **Field feedback for the product team**.
-5. Choose **Example chemical plant, utilities** in **Site**, open **Alarms** and press **Diagnose P-412**. The readings do not single out a cause, so the draft asks for an inspection instead of parts. **Add a site** shows the one file that describes a plant; press **Check site pack**.
+3. Press "Diagnose P-205B". Type a reason in **Why is it wrong?** and press **Reject**.
+4. Open **Plant summary**. It shows a net value of $245,500 from the confirmed job, and your reason under **Field feedback for the product team**.
+5. Choose **Example chemical plant, utilities** in **Site**, open **Alarms** and press "Diagnose P-412". The readings do not point to one cause, so the draft asks for an inspection and orders no parts.
 
-**Reset demo** clears the reviews. Everyone using the live page shares them.
+**Reset demo** clears the reviews.
 
-## Why it is built this way
-- A cause is named only when most of its expected sensor patterns are present and it is clearly ahead of the next one. A wrong confident answer sends a technician to open the wrong pump.
-- Code scores the causes and writes the steps. A language model only words the handover note, and the note is shown only if every tag and number in it matches the readings. Otherwise a fixed template is shown and the screen says so.
-- Value counts only after a person approves the job and a technician confirms the fault. Drafting alone is worth nothing.
-- A plant is one JSON file (equipment, connections, sensors, records), so the next site needs data rather than new code.
+## What it does
+
+- **Alarms** shows the alarms of a site, and the diagnosis and draft for the one you open.
+- **Plant summary** counts how drafts were used, lists the feedback and adds up the confirmed value.
+- **Add a site** shows the JSON file that describes a plant, and tests an edited one without saving it.
+
+## How the AI is kept honest
+
+- **The model only words the handover note.** Fixed code reads the trends, scores the causes, and writes the steps, parts and permits. The scores come from three hand-written fault patterns, so a fault outside them can be missed or read as one of the three.
+- **The note is checked before it is shown.** A pump or sensor tag, or a number in digits, that is not in the case sends the note back to a fixed template, and the screen gives the reason. The check does not read meaning. In a test, a note calling the faulty pump healthy got through, so compare it with the charts.
+- **A cause needs a clear lead.** It has to score at least 70% and be 20 points ahead of the next one. If not, the draft asks for an inspection. The score measures fit with a pattern and is not a probability.
+- **Value waits for a technician.** A job counts only after a person approves it and the fault is confirmed. The amount rests on an assumed cost per hour, and on the pump failing without the repair.
+
+![The plant summary, with the confirmed value and the feedback](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/pump-fault-work-order-agent/docs/after.webp)
+
+## Architecture
+
+```mermaid
+flowchart LR
+  U[Operator] --> W[React page]
+  W --> A[FastAPI app]
+  P[Site file: equipment, sensors, records] --> S[Five fixed steps]
+  A --> S
+  S --> O[Draft work order]
+  S --> M[Language model writes the note]
+  M --> C{Tags and numbers match?}
+  C -->|yes| N[Note shown]
+  C -->|no| T[Fixed template shown]
+  O --> H[Person approves or rejects]
+  H --> L[Plant summary]
+```
+
+## Stack
+
+| Layer | Choice |
+|---|---|
+| App | Python 3.11, FastAPI, Uvicorn |
+| Page | React 18 and TypeScript, built with Vite |
+| Search | BM25 over the records, written in the project |
+| Model | Any gateway that answers at `/v1/chat/completions`, optional |
+| Tests | pytest and Vitest |
+
+## Run it
+
+Needs Python 3.11 or newer and Node.js 22. Run from this folder.
+
+```bash
+cd web
+npm ci
+npm test
+npm run build
+cd ..
+python3 -m venv .venv
+source .venv/bin/activate
+pip install -e ".[dev]"
+pytest
+python -m pumpdesk
+```
+
+Then open http://localhost:8080. Without a model, the fixed template writes the note and the rest works the same.
 
 ## Technical details
-- Python 3.11 and FastAPI (`/docs`), React 18 and TypeScript built with Vite, one Docker image.
-- Five steps run in a fixed order: graph lookup, trend analysis over hourly readings, BM25 search over records on the pump and its neighbours, failure mode scoring, work order draft. The page lists what each one returned.
-- `LLM_GATEWAY_URL` points at an OpenAI-compatible endpoint for the handover note.
-- Tests: pytest for the four alarm cases, the note check, the approval and value rules and site pack validation; Vitest for the chart scaling.
-- Not included: a connection to a real historian or maintenance system, sign-in, stored data (restart clears it), and failure modes beyond the three here. The readings and the scoring rules were written together, so the tests show the pieces work and say nothing about accuracy in a real plant.
 
-```sh
-docker build -t pump-fault . && docker run -p 8080:8080 pump-fault
-```
+- **Five steps, one order:** connected equipment, sensor trends, records, causes, draft. The page lists what each step returned.
+- **Trends:** the last 12 hours are compared with the first 72 of a seven-day history. Small changes within the sensor's noise count as steady.
+- **Connected pumps:** readings from connected equipment are included, so a fault on a standby pump can be blamed on the pump you opened.
+- **Model settings:** set `LLM_GATEWAY_URL` to use a model. The app waits eight seconds, then uses the template.
+- **Storage:** reviews stay in memory, are shared by all visitors, and are lost on restart.
+- **Tests:** four alarm cases, the note check, the approval and value rules, site files and chart scaling. The readings and the rules were written together, so the tests say little about accuracy in a real plant.
+- **Not included:** a link to a real plant data or maintenance system, sign-in and saved history.

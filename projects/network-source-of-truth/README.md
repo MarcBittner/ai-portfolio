@@ -10,7 +10,7 @@
 
 Network teams run automation from their inventory. If the inventory puts two devices in one rack
 space, or gives one address to two hosts, the automation acts on wrong data. This inventory
-refuses those entries, logs each change, and passes it on to other systems.
+refuses those entries, logs device and address changes, and passes them on to other systems.
 
 **Live demo: [network-source-of-truth-demo.tanglement.dev](https://network-source-of-truth-demo.tanglement.dev)**
 
@@ -29,14 +29,14 @@ The sites, racks, devices and addresses are invented.
 ## What it does
 
 - **Data model and business rules** shows a rack and places servers in it.
-- **APIs and integrations** hands out addresses and lists the signed messages sent for each change.
+- **APIs and integrations** hands out addresses and lists the signed messages that follow.
 - **Fast as data grows** times queries with and without tuning, and with and without an index.
 - **Custom objects plugin** adds a new object type with its own table while the app runs.
 - **Release safety: migration check** looks for database changes that would block writes.
 
 ## Why it is built this way
 
-- **Writes go through one set of rules.** The API calls `services.py` to place, move and cable devices and to allocate addresses. The seed data and code that saves a model directly skip these checks, so a new feature has to call a service too.
+- **Device and address writes share one set of rules.** The API calls `services.py` to place and move devices and to allocate addresses. That file also has a rule for cables, but no API call uses it yet. The seed data and code that saves a model directly skip these checks, so a new feature has to call a service too.
 - **Two callers do not get the same space.** Placing a device locks its rack, and allocating an address locks its prefix. Eight requests for one rack space at once gave one success and seven refusals. This holds only for writes that use the service.
 - **Messages are queued after the change is saved.** A refused change sends none. The gap is on the other side: if Redis is down at that moment, the change is saved, the caller gets an error, and the message stays queued with no job to send it.
 - **Speed is measured on the spot.** The page runs both versions and shows the counts, times and query plans. The times depend on the machine. The planner chooses the index, and here it can pick the unique index on addresses, not the GiST one named on the page.

@@ -1,6 +1,6 @@
 # Claims checked for the README
 
-- "Writes go through one set of rules." | src/dcim/services.py:36 | Read the write routes in src/dcim/views.py. Saved a device straight through the model on an occupied unit: accepted, so the README says so
+- "Device and address writes share one set of rules." | src/dcim/services.py:36 | Read the write routes in src/dcim/views.py. Saved a device straight through the model on an occupied unit: accepted, so the README says so
 - "Two callers do not get the same space." | src/dcim/services.py:39 | Sent eight requests for one rack unit at once: one 201 and seven 409. tests/test_rules.py does the same for addresses
 - "Eight requests for one rack space at once gave one success and seven refusals." | src/dcim/services.py:39 | Same run
 - "Messages are queued after the change is saved." | src/dcim/services.py:18 | A refused placement added no change record. With Redis stopped, an allocation answered 500, the address was saved, and its delivery stayed at queued with 0 attempts
