@@ -1,0 +1,4 @@
+      * BEFORE IMAGE OF AN ACCOUNT, WRITTEN AHEAD OF EACH UPDATE.
+       01  JRN-RECORD.
+           05  JRN-RECORD-NO       PIC 9(6).
+           05  JRN-BEFORE          PIC X(40).

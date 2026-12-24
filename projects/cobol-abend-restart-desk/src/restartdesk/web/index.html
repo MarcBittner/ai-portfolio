@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>COBOL abend restart desk</title>
+  <link rel="icon" href="icon.svg">
+  <link rel="stylesheet" href="desk.css">
+</head>
+<body>
+  <header>
+    <p><strong>COBOL abend restart desk</strong> PAYPOST, the nightly loan payment job. Accounts and payments are invented.</p>
+    <button id="reset" class="plain">Reset sample data</button>
+  </header>
+  <main>
+    <h1 id="title">Running last night's job...</h1>
+    <p id="lead"></p>
+    <p id="trouble" class="note bad" role="alert" hidden></p>
+    <div class="columns" id="work" hidden>
+      <section id="why" aria-labelledby="why-title"></section>
+      <section aria-labelledby="restart-title">
+        <h2 id="restart-title">2. Try a restart</h2>
+        <form id="restart">
+          <fieldset><legend>Program</legend>
+            <label><input type="radio" name="program" value="released" checked> As released</label>
+            <label><input type="radio" name="program" value="changed"> Changed: a bad amount goes to suspense</label>
+          </fieldset>
+          <fieldset><legend>Start</legend>
+            <label><input type="radio" name="start" value="top" checked> From the first record</label>
+            <label><input type="radio" name="start" value="checkpoint"> <span id="after-checkpoint">After the last checkpoint</span></label>
+          </fieldset>
+          <fieldset><legend>Account file</legend>
+            <label><input type="radio" name="accounts" value="as_left" checked> As the job left it</label>
+            <label><input type="radio" name="accounts" value="backed_out"> Back out the updates after the checkpoint</label>
+            <label><input type="radio" name="accounts" value="restored"> Restore the copy from before the job</label>
+          </fieldset>
+          <button>Run this restart on a copy</button>
+        </form>
+        <div id="result" aria-live="polite"></div>
+        <div id="tried"></div>
+      </section>
+    </div>
+    <section id="release" hidden>
+      <h2>3. Prove the program change</h2>
+      <p>The change may not alter anything for good payments. Both programs run on the good payments of this file and seven edge cases, and their files are compared byte by byte.</p>
+      <div class="row">
+        <button id="compare" class="plain">Compare both programs</button>
+        <button id="record" class="plain">Write the change record</button>
+      </div>
+      <div id="compared" aria-live="polite"></div>
+      <div id="written" aria-live="polite"></div>
+      <details><summary>Show the program change</summary><pre id="difference"></pre></details>
+    </section>
+    <section>
+      <h2>Run the job on your own payments</h2>
+      <p>One line for each payment: account, amount, reference. Write a bad amount as its five bytes, such as X'4040404040'. The last line is the sender's trailer: count and total.</p>
+      <form id="own">
+        <label for="payments">Payments</label>
+        <textarea id="payments" rows="9" spellcheck="false"></textarea>
+        <div class="row">
+          <label>Checkpoint after every <input id="every" type="number" min="1" max="200" value="5" required> payments</label>
+          <button>Run the job on this file</button>
+        </div>
+      </form>
+      <details><summary>Show the accounts</summary><div class="scroll"><table id="accounts"></table></div></details>
+    </section>
+    <section>
+      <h2>Read your own record</h2>
+      <p>Paste a copybook and the bytes of one or more records. The page shows each field with its offset, and names the ones that are not valid. Please do not paste customer data. Nothing is kept.</p>
+      <form id="decode">
+        <div class="pair">
+          <label>Copybook<textarea id="copybook" rows="12" spellcheck="false"></textarea></label>
+          <label>Record bytes in hex<textarea id="hex" rows="12" spellcheck="false"></textarea></label>
+        </div>
+        <div class="row">
+          <label>Or take the first 20,000 bytes of a file <input id="file" type="file"></label>
+          <label>Record number <input id="number" type="number" min="1" value="1" required></label>
+          <label>Layout <select id="layout"></select></label>
+          <label class="tick"><input id="ebcdic" type="checkbox"> The bytes are EBCDIC</label>
+          <button>Read the record</button>
+        </div>
+      </form>
+      <div id="decoded" aria-live="polite"></div>
+    </section>
+  </main>
+  <footer>The programs are compiled with GnuCOBOL and run on Linux. On z/OS the same bad amount ends the step with abend S0C7.</footer>
+  <script type="module" src="desk.js"></script>
+</body>
+</html>
