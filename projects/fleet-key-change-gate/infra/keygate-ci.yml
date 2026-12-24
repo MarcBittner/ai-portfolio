@@ -1,0 +1,18 @@
+# Put this job in front of `terraform apply`. It stops with exit code 2 when a sensor would be cut off,
+# and with 3 when nobody is known to use a login that ends. Both keep the apply from running.
+name: plan
+on: pull_request
+jobs:
+  keygate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: hashicorp/setup-terraform@v3
+        with: { terraform_wrapper: false }
+      - run: terraform init -input=false
+      - run: terraform plan -input=false -out=plan.bin
+      # The plan holds secrets. It stays in the job folder and is not uploaded as an artifact.
+      - run: terraform show -json plan.bin > plan.json
+      # Your own export: one row per sensor and key, with the last use from the gateway's metrics.
+      - run: ./scripts/export-fleet.sh > fleet.csv
+      - run: keygate plan.json fleet.csv
