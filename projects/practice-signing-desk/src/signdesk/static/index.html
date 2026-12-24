@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Practice signing desk</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><rect width='16' height='16' rx='3' fill='%2314594a'/><path d='M3 12h10M4 9l3-3 2 2 3-4' stroke='white' stroke-width='1.6' fill='none'/></svg>">
+<style>
+:root{--ink:#182420;--soft:#54635d;--line:#d6dedA;--bg:#f4f7f5;--main:#14594a;--red:#a32a22;--redbg:#fbe9e6;--green:#17663b;--greenbg:#e1f2e8;--amber:#765000;--amberbg:#fcf0d3}
+*{box-sizing:border-box}
+body{margin:0;font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--ink);background:var(--bg)}
+header,main,footer{max-width:1260px;margin:0 auto;padding:0 20px}
+header{padding-top:18px;display:flex;gap:4px 30px;align-items:flex-start;justify-content:space-between}header p{max-width:900px}header button{flex:none}footer{padding-top:14px;padding-bottom:24px}
+h1{font-size:25px;line-height:1.25;margin:0 0 4px}h2{font-size:18px;margin:0 0 6px}
+p{margin:0 0 8px}
+.soft{color:var(--soft)}.small{font-size:13.5px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:end}
+button,input,select,textarea{font:inherit;color:inherit;max-width:100%}
+button{background:#fff;border:1px solid #a3a6b8;border-radius:6px;padding:7px 13px;min-height:40px;cursor:pointer}
+button:hover{border-color:var(--main)}button:disabled{opacity:.5;cursor:default}
+button.main{background:var(--main);border-color:var(--main);color:#fff;font-weight:600}
+:focus-visible{outline:3px solid #8f9be0;outline-offset:1px}
+input,select,textarea{border:1px solid #a3a6b8;border-radius:6px;padding:8px;background:#fff;min-height:40px}
+textarea{width:100%}
+label{display:flex;flex-direction:column;font-size:13.5px;color:var(--soft)}label>*{color:var(--ink);font-size:15px}
+.card{background:#fff;border:1px solid var(--line);border-radius:8px;padding:16px;margin:14px 0}
+.verdict{border-left:8px solid var(--red);background:var(--redbg)}.verdict.ok{border-color:var(--green);background:var(--greenbg)}
+.verdict strong.big{display:block;font-size:22px;line-height:1.3;margin-bottom:4px}
+.verdict ul{margin:0 0 10px;padding-left:20px}
+.tag{display:inline-block;border-radius:4px;padding:1px 7px;font-size:13px;font-weight:600;background:#e9eaf1;white-space:nowrap}
+.tag.bad{background:var(--redbg);color:var(--red)}.tag.ok{background:var(--greenbg);color:var(--green)}.tag.warn{background:var(--amberbg);color:var(--amber)}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:13px;color:var(--soft)}
+td button{margin-top:6px}
+.wide{display:none}.steps td,p,li,.repair div,.verdict strong{overflow-wrap:anywhere}
+.error{position:sticky;top:8px;z-index:2;border:1px solid var(--red);background:var(--redbg);color:var(--red);padding:9px 12px;border-radius:6px;margin:10px 0}
+@media(max-width:860px){header{display:block}.wide{display:block}header,main,footer{padding-left:14px;padding-right:14px}.card{padding:13px}h1{font-size:21px}.verdict strong.big{font-size:19px}
+.steps thead{display:none}.steps tr{display:block;padding:10px 0;border-bottom:1px solid var(--line)}.steps td{display:block;border:0;padding:2px 0}
+.steps td[data-t]::before{content:attr(data-t) ": ";color:var(--soft)}}
+.grid td,.grid th{padding:4px 5px;text-align:right;font-variant-numeric:tabular-nums;font-size:12.5px}.grid td:first-child,.grid th:first-child{text-align:left;position:sticky;left:0;background:#fff;min-width:118px}
+.grid .none{background:var(--amberbg);color:var(--amber);font-weight:600}.grid .over{background:var(--redbg);color:var(--red);font-weight:700}
+.edit input{width:92px;min-height:36px;padding:5px}.edit input.name{width:210px}.edit td,.edit th{padding:5px 6px}
+.repair{border-top:1px solid var(--line);padding:10px 0;display:flex;gap:10px 16px;flex-wrap:wrap;align-items:center;justify-content:space-between}
+summary{cursor:pointer;font-weight:600;padding:4px 0}
+</style>
+</head>
+<body>
+<header>
+  <div>
+    <h1>Which proposals should we sign this week?</h1>
+    <p class="soft">For the head of a commerce and AI consulting practice. The same few architects are promised to every client. This desk checks 26 weeks of hours and picks the proposals that earn most together, without selling anybody twice.</p>
+    <p class="soft small">This practice, its clients and its numbers are invented. Put in your own under <a href="#own" id="toOwn">Your numbers</a>.</p>
+  </div>
+  <button id="reset">Start again with the sample</button>
+</header>
+<main id="main"><p class="card">Working out the plan...</p></main>
+<script src="app.js"></script>
+</body>
+</html>
