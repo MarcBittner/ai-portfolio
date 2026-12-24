@@ -1,48 +1,85 @@
-# vpc-ml-stack-installer
+# Model serving stack installer
 
-Install an ML serving stack into a customer's own cloud account, and keep it the way it was approved. The app checks a fresh account against policy, plans the stack in four layers (compute, open-source ML components, integrations, model services), installs it after a named approval, and runs a controller that notices hand edits and lost GPU nodes and puts things back. A health report says what state it is in, and a language model words the note to the customer.
+[![Live demo](https://img.shields.io/badge/demo-live-brightgreen)](https://vpc-ml-stack-installer.demo.tanglement.ai)
+[![Projects CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![License](https://img.shields.io/badge/license-proprietary-red.svg)](https://github.com/MarcBittner/ai-portfolio/blob/main/LICENSE)
+[![Go 1.22](https://img.shields.io/badge/Go-1.22-00ADD8?logo=go&logoColor=white)](https://go.dev/)
 
-**Live:** https://vpc-ml-stack-installer.demo.tanglement.ai. The accounts are synthetic and no cloud is touched.
+A customer wants to run AI models inside their own cloud account. This app checks the account against a set of rules, shows what would be built, waits for a named approval and then installs it. Buttons simulate drift from the approved plan, and a controller puts it back.
 
-![The account check, before any fixes](docs/screenshot.png)
+**Live demo: [vpc-ml-stack-installer.demo.tanglement.ai](https://vpc-ml-stack-installer.demo.tanglement.ai)**
 
-## Try it in three minutes
+The accounts are invented, the install is simulated and no cloud is touched.
 
-1. The page opens on a **fresh account**: all seven policy checks fail, each with the fix and who has to make it. One private zone, no route to the image registry, 4 GPUs of quota for 12 needed, wildcard permissions, a public model endpoint, plain text allowed in the mesh.
-2. Press **Apply every fix and check again**. All seven pass and the plan can be approved.
-3. Press **Approve and install**. Resources come up in dependency order and the health report turns healthy.
-4. Press **Turn off mutual TLS**, then **Run the controller**: the drift is found and reverted. Press **Lose a GPU node** to see which model drops replicas, then run the controller again.
-5. Press **Write the note to the customer**. The label under it says whether a model or the built-in template wrote it.
-6. **Run the eval** breaks each check and each fault one at a time.
+![Policy checks failing on a fresh account](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/vpc-ml-stack-installer/docs/main.webp)
 
-## Why it is built this way
+## Try it
 
-- **Checks come before the install.** Anything a customer's security team would reject is found while it is still a short list, not a half-built cluster.
-- **Approval is bound to a plan hash.** What was reviewed is what gets installed; an edited account has to be checked again.
-- **A controller, not a script.** The approved spec stays the source of truth. Reconcile runs until a pass changes nothing, so running it twice is safe.
-- **Code decides, the model narrates.** The note is shown only if every number and event it cites came from the code.
+1. The page opens on a fresh account and says 7 of 7 checks fail. Each row gives the fix and who has to make it.
+2. Press **Apply every fix and check again**. All checks pass. Press **Approve and install**. The health report shows 11 of 11 resources ready.
+3. Press **Turn off mutual TLS**, then **Run the controller**. The report turns degraded, then healthy again.
+4. Press **Lose a GPU node**. One model drops to 1 of 2 replicas. Press **Run the controller** again.
+5. Press **Write the note to the customer**, then **Run the eval**. The line under the note starts with "Written by", and the eval shows 24 of 24 cases pass.
+
+## What it does
+
+| Part | What it shows |
+|---|---|
+| Check the account | Seven rules: zones, outbound route, GPU quota, permissions, key, public endpoint and mesh encryption |
+| Review the plan | Resources in four layers: compute, ML components, integrations and model services |
+| Health report | Resource state, GPUs in use, buttons that break things and an event log |
+| Note to the customer | A short note from a model or from a template |
+| Eval | Breaks the passing sample one way at a time |
+
+## How the AI is kept honest
+
+- **Code decides and the model only words the note.** Checks, plan and health come from Go code. Without a gateway a template writes the note.
+- **The note's digits are checked against the facts.** A reply with a plain number such as 777 that the facts lack is replaced by the template. Numbers written as words, mixed-up figures and wrong wording are not caught.
+- **Event tags are checked.** A square-bracket tag such as E999 that appears nowhere in the facts rejects the reply. Other ways of naming an event are not checked as tags.
+- **Install needs a passing account.** It also needs an approver name and the plan hash from the check. The name box is prefilled, and the name is not verified.
+- **The controller repairs the two hand edits and the lost node.** These are simulated faults started by buttons. It does not read a real cloud or cluster.
+
+![The health report after a lost GPU node](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/vpc-ml-stack-installer/docs/after.webp)
+
+## Architecture
+
+```mermaid
+flowchart LR
+  Page[Web page] --> API[Go HTTP server]
+  API --> Checks[Policy checks and plan]
+  API --> Controller[Controller on a simulated cluster]
+  API --> Note[Note and number check]
+  Note --> Gateway[Optional model gateway]
+```
+
+## Stack
+
+| Part | Choice |
+|---|---|
+| Server | Go 1.22 standard library |
+| Page | One embedded HTML file |
+| Model | The one behind `LLM_GATEWAY_URL` |
+| State | In memory |
 
 ## Run it
 
+You need Go 1.22 or later.
+
 ```bash
-cd projects/vpc-ml-stack-installer
-go run .            # open http://127.0.0.1:8080
+git clone https://github.com/MarcBittner/ai-portfolio
+cd ai-portfolio/projects/vpc-ml-stack-installer
 go test ./...
 go run . eval
+go run .
 ```
 
-Set `LLM_GATEWAY_URL` to an OpenAI-compatible endpoint to have a model write the note. Without it the template is used.
+Then open http://localhost:8080.
 
 ## Technical details
 
-Go, standard library only, one static binary in a distroless image.
-
-| Path | What it does |
-| --- | --- |
-| `internal/stack/account.go` | account document, seven policy checks, fixes, the plan |
-| `internal/stack/controller.go` | approval gate, reconcile loop, fault injection, health |
-| `internal/stack/eval.go` | the labelled cases |
-| `internal/llm` | gateway call and the check on what comes back |
-| `internal/server` | HTTP API |
-
-The cluster is simulated in memory: the Terraform, Helm and `InferenceService` entries are a plan, not applied code. A real version would run the controller against the Kubernetes API with the spec as a custom resource, and read drift from the cloud provider and the cluster instead of from a button.
+- **Account document:** you can edit it under **Account document**. An unknown field inside the document is refused. It must name the cloud `aws` and list 1 to 6 models.
+- **Permission rule:** it fails `*`, `iam:*` and actions ending in `:*`. A wildcard inside an action name passes.
+- **Privacy:** with a gateway set, the note request sends the customer name, health, counts, open problems and the last 6 events. An `x-visitor-id` header carries the first `X-Forwarded-For` value, or the connection address.
+- **Plan only:** the Terraform, Helm and `InferenceService` entries are descriptions. Nothing is applied.
+- **Installs:** the server keeps the newest 300 in memory.
+- **Not included:** sign-in, a database, a real cluster or a cloud account.
