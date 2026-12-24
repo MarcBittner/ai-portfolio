@@ -21,6 +21,7 @@ Run locally on port 8101 with `uvicorn golive.api:app`, using the page in Chromi
 - "A project you take live is shown as 8 days, a fixed number and not a measurement." | src/golive/api.py:177 | took Lakeshore live, opened Field patterns: 8 d
 - "State: kept for up to 500 ids, least recently used dropped first." | src/golive/ops.py:195 | read the code; not filled past 500
 - "Self-test: eight cases, including 300 damaged messages and the spring clock change." | src/golive/selftest.py:90 | GET /api/selftest returned 8 cases, all passed
+- "A message leaves a trace." | src/golive/pipeline.py:136 | sent an edited message and read the stages shown
 
 ## Not run
 

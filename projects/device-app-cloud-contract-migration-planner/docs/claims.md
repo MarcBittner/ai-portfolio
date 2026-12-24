@@ -19,6 +19,8 @@
 - "A drop week before the writer week is moved up to it." | src/dacm/sim.py:31 | posted write 8, drop 2: plan returned drop 8
 - "Without an adapter: the drop week does not change the result." | src/dacm/sim.py:74 | read the branches: the drop week is read only when the adapter is on
 - "A rough edge: if old installs never fall under 1% within 20 weeks, a blocking line can read "week None"." | src/dacm/sim.py:113 | step 2 in Chromium showed "in week None"
+- "The safe plan comes from a narrow search." | src/dacm/sim.py:99 | read the search loops; Show the safe plan filled 9, 18, 5, 5
+- "Causes are counted separately." | src/dacm/sim.py:78 | read the sum
 
 ## Not run
 

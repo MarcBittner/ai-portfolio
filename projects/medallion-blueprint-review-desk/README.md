@@ -94,4 +94,4 @@ Then open port 8080. To use a model, set `LLM_GATEWAY_URL` before the last comma
 - **Matching:** values ignore capital letters. Section names such as `[bronze]` do not.
 - **Eval:** six labelled samples, with one positive case for each of the ten kinds of finding. It scores the rules, not the model. The gate passes when each sample's findings match its labels and the rule table leaves each sample clean.
 - **Tests:** they cover the sample findings, the fixes, rejected codes, a planted comment and error replies.
-- **Not included:** a connection to Snowflake or Databricks, running any SQL, accounts or saved reviews.
+- **Not included:** a connection to a data platform, running any SQL, accounts or saved reviews.
