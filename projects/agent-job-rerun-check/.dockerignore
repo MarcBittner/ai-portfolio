@@ -1,0 +1,6 @@
+vendor
+storage
+web/node_modules
+public/app
+bootstrap/cache/*.php
+tests
