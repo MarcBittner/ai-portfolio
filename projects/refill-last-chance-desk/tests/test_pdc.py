@@ -241,3 +241,48 @@ def test_brute_force_agrees_on_the_whole_sample():
         assert bool(good) == (x.status != "lost")
         checked += 1
     assert checked > 60
+
+
+def test_claims_after_today_are_not_known_yet():
+    # Seen from 1 Aug, the fill of 1 Sep has not happened. 90 + 90 days in hand, not 270.
+    claims = member("M1", "2026-04-01") + f"M1,c1,2026-09-01,{A},90,B1\n"
+    a = two_weeks(claims, today="2026-08-01")
+    assert a["calls"][0]["measures"][0]["worst"] == pytest.approx(100 * 180 / 365)
+    assert any("after today" in n for n in a["notes"])
+
+
+def test_a_reversed_insulin_claim_does_not_cancel_another_one():
+    c = "M1,1,2026-01-01,metformin,90,B1\nM1,2,2026-05-01,insulin lispro,30,B1\n"
+    back = "M1,3,2026-06-01,insulin lispro,30,B1\nM1,3,2026-06-01,insulin lispro,30,B2\n"
+    assert load.load(*files(c + back), 2026)[0][0].excluded == "insulin lispro"
+    assert load.load(*files("M1,1,2026-01-01,metformin,90,B1\n" + back), 2026)[0][0].excluded is None
+
+
+def test_a_member_who_left_before_the_first_fill_gets_the_true_reason():
+    cs, _ = load.load(*files("M1,7,2026-05-01,metformin,30,B1\n", members="M1,2026-03-31\n"), 2026)
+    assert "left the plan" in pdc.outlook(cs[0], D(2026, 9, 1)).why
+
+
+def test_line_numbers_survive_blank_lines_and_a_byte_order_mark():
+    head = "\ufeff\nmember_id,rx_number,fill_date,drug,days_supply,type\n\n\n"
+    with pytest.raises(load.InputError, match="line 5"):
+        load.load(head + "M1,7,bad,metformin,30,B1\n", "member_id,enrolled_to\nM1,\n", "", 2026)
+
+
+@pytest.mark.parametrize("claims", ["M1,7,2026-01-02,metformin,²,B1\n", f"M1,7,2026-01-02,metformin,{'9' * 5000},B1\n"])
+def test_odd_digits_are_refused_not_crashed_on(claims):
+    with pytest.raises(load.InputError, match="1 to 366"):
+        load.load(*files(claims), 2026)
+
+
+def test_an_unreadable_header_is_refused():
+    with pytest.raises(load.InputError, match="not a readable CSV"):
+        load.load('"' + "a" * 200_000, "member_id,enrolled_to\nM1,\n", "", 2026)
+
+
+def test_several_missing_fills_that_fit_are_all_counted():
+    # Three 30-day fills with gaps, 90 of 120 days. Without the second or without the third it is 60 of 120.
+    # Without the first the period starts later.
+    c = course((A, D(2026, 1, 1), 30), (A, D(2026, 2, 5), 30), (A, D(2026, 3, 20), 30))
+    e = pdc.explain(c, D(2026, 4, 30), 50)
+    assert (e["fill"].day, len(e["also"])) == (D(2026, 2, 5), 1)

@@ -19,7 +19,9 @@ def sample() -> dict:
 
 def read(q: dict):
     today = load.day(q["today"], "Today", 1)
-    courses, notes = load.load(q["claims"], q["members"], q["stays"], today.year)
+    if not 2000 <= today.year <= 2099:
+        raise InputError("Today must be a date from 2000 to 2099.")
+    courses, notes = load.load(q["claims"], q["members"], q["stays"], today.year, today)
     return today, courses, notes
 
 
@@ -103,7 +105,7 @@ def tie_out(courses, theirs: dict, today) -> dict | None:
         if e["cause"] == "same":
             same += 1
             continue
-        off = e.get("off", [])
+        off, skip = e.get("off", []), ""
         if e["cause"] == "rules":
             text = ". ".join(CAUSE[r] for r in off) + "."
             if e["also"]:
@@ -112,28 +114,42 @@ def tie_out(courses, theirs: dict, today) -> dict | None:
         elif e["cause"] == "fill":
             f = e["fill"]
             text = f"The number fits if their file lacks the {f.drug} fill of {f.day:%Y-%m-%d} (prescription {f.rx})."
+            if n := len(e["also"]):
+                text += f" Leaving out {'another fill' if n == 1 else f'one of {n} other fills'} fits too, so confirm it."
+            skip = fill_id(f)
             key = "One fill is missing in their file"
         else:
-            text = "No single rule and no single missing fill gives this number. Ask for the member's fill list."
+            text = "No mix of these rules and no single missing fill gives this number. Ask for the member's fill list."
             key = "Not explained"
         groups[key] = groups.get(key, 0) + 1
         out.append({"member": member, "measure": measure, "name": MEASURES[measure], "theirs": value, "ours": e["ours"],
-                    "cause": e["cause"], "off": off, "text": text,
+                    "cause": e["cause"], "off": off, "skip": skip, "text": text,
                     "flips": (value >= pdc.GOAL) != (e["ours"] >= pdc.GOAL)})
     out.sort(key=lambda x: (not x["flips"], x["cause"] != "unknown", x["member"]))
     return {"rows": out, "same": same, "compared": same + len(out), "absent": absent,
             "groups": sorted(groups.items(), key=lambda g: -g[1])}
 
 
-def timeline(q: dict, member: str, measure: str, off: list[str]) -> dict:
+def fill_id(f) -> str:
+    return f"{f.rx} {f.day}"
+
+
+def timeline(q: dict, member: str, measure: str, off: list[str], skip: str = "") -> dict:
     today, courses, _ = read(q)
     c = next((c for c in courses if (c.member, c.measure) == (member, measure)), None)
     if c is None:
         raise InputError(f"No {measure} fills for {member} in these files.")
     out = {"member": member, "measure": measure, "name": MEASURES[measure], "today": today, "end": c.end,
            "last_refill": pdc.outlook(c, today).last_refill, "goal": pdc.GOAL, "views": []}
-    for rules, name in [(Rules(), "Our count")] + ([(Rules().without(off), "Their count")] if off else []):
-        k = pdc.count(c, rules)
+    theirs = c
+    for f in c.fills:
+        if skip and fill_id(f) == skip:
+            theirs = pdc.lacking(c, f)
+    counts = [("Our count", c, Rules())]
+    if off or theirs is not c:
+        counts.append(("Their count", theirs, Rules().without(off)))
+    for name, course, rules in counts:
+        k = pdc.count(course, rules)
         if k is None:
             continue
         covered = [{"from": k.date(a), "to": k.date(b)} for a, b in runs(k.covered)]

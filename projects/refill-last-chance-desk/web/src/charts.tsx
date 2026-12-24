@@ -47,6 +47,9 @@ export function Timeline({ data }: { data: TimelineData }) {
   const hover = (text: string) => ({ onMouseEnter: () => setTip(text), onMouseLeave: () => setTip(""), onClick: () => setTip(text) });
   const anchor = (iso: string) => (X(iso) > width - 130 ? "end" : "start");
 
+  // Near the right edge the last safe day is written to the left, so "today" moves one line down.
+  const below = data.last_refill !== null && anchor(data.last_refill) === "end";
+
   return (
     <div className="chart" ref={box}>
       {canMove && (
@@ -88,17 +91,17 @@ export function Timeline({ data }: { data: TimelineData }) {
               </g>
             );
           })}
-          <line x1={X(data.today)} x2={X(data.today)} y1={14} y2={bottom - 24} className="today" />
-          <text x={X(data.today) - 5} y={12} textAnchor="end" className="mark">today</text>
+          <line x1={X(data.today)} x2={X(data.today)} y1={below ? 30 : 14} y2={bottom - 24} className="today" />
+          <text x={X(data.today) + (X(data.today) < 45 ? 5 : -5)} y={below ? 27 : 12} textAnchor={X(data.today) < 45 ? "start" : "end"} className="mark">today</text>
           {data.last_refill && <>
-            <line x1={X(data.last_refill)} x2={X(data.last_refill)} y1={20} y2={bottom - 24} className="last" />
-            <text x={X(data.last_refill)} y={anchor(data.last_refill) === "end" ? 26 : 12}
+            <line x1={X(data.last_refill)} x2={X(data.last_refill)} y1={16} y2={bottom - 24} className="last" />
+            <text x={X(data.last_refill)} y={12}
               textAnchor={anchor(data.last_refill)} className="mark strong">last safe {short(data.last_refill)}</text>
           </>}
           <g ref={axis} transform={`translate(0,${bottom - 18})`} className="axis" />
         </svg>
       )}
-      <p className="tip" aria-live="polite">{tip || "Point at a bar to read its dates."}</p>
+      <p className="tip" aria-live="polite">{tip || "Point at or tap a bar to read its dates."}</p>
       <ul className="legend">
         <li><i className="k covered" />covered</li><li><i className="k gap" />no medicine</li><li><i className="k onhand" />in hand from today</li>
         {data.views.some((v) => v.hospital.length) && <li><i className="k hatch" />in hospital, not counted</li>}

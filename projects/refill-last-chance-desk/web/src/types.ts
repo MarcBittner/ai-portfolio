@@ -21,7 +21,7 @@ export interface MeasureSum {
 export interface Worked { reached: number; calls: number; wasted: number }
 export interface ClientRow {
   member: string; measure: MeasureId; name: string; theirs: number; ours: number;
-  cause: "rules" | "fill" | "unknown"; off: Rule[]; text: string; flips: boolean;
+  cause: "rules" | "fill" | "unknown"; off: Rule[]; skip: string; text: string; flips: boolean;
 }
 export interface Answer {
   today: string; week_end: string; measures: MeasureSum[]; calls: Call[]; others: Row[]; notes: string[];

@@ -9,8 +9,8 @@
 [![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
 [![SQLite](https://img.shields.io/badge/SQLite-003B57?logo=sqlite&logoColor=white)](https://www.sqlite.org/)
 
-Health plans are scored on how many members keep taking their medicine: it has to cover 80% of the days. Teams call
-members to remind them, but many calls go to people who already failed or never needed one. This desk works out the
+Health plans are scored on how many members keep taking their medicine: it has to cover 80% of the days (PDC,
+proportion of days covered). Teams call members to remind them, but many calls go to people who already failed or never needed one. This desk works out the
 last day a refill still helps each member, puts the calls in that order, and explains why a client's number differs.
 
 **Live demo: [refill-last-chance-desk-demo.tanglement.dev](https://refill-last-chance-desk-demo.tanglement.dev)**
@@ -35,14 +35,14 @@ The members, claims and hospital stays are invented.
 | Year chart | Bottles picked up, days covered, gaps, hospital days and the last safe day |
 | Which goal can still be reached | Best possible rate per measure against a goal you set |
 | When the last chances end | Deadlines per week up to the end of the year |
-| Why the client's number differs | Finds the counting rule or the missing fill behind each difference |
+| Why the client's number differs | Looks for the counting rule or the missing fill behind a difference |
 | Use my own files | Reads your CSV files and names the line it cannot read |
 
 ## Why it is built this way
 
 - **The deadline orders the list, not the score.** A member at 82% can be days from failing, and one at 60% may be past help. Limit: the counts assume that each call leads to a refill, so they are an upper bound.
 - **Days are counted one by one.** An early refill of the same drug starts when the last bottle ends. Hospital days leave the count, and the pills at home wait. Limit: it follows the public description of the measure and is not certified.
-- **The client's number is reproduced, not argued with.** The desk recounts with rules switched off, or with one fill left out, until it lands within half a point. Limit: if two mixes of rules fit, it says so, and if none fits, it says that.
+- **The client's number is reproduced, not argued with.** The desk recounts with rules switched off, or with one fill left out, and looks for a result within half a point. Limit: a fit is not proof. If a second mix of rules or a second fill fits, it says so, and if none fits, it says that.
 - **Billing noise is settled in SQL first.** A claim that was billed, reversed and billed again is one fill, with the last billed supply. Limit: this needs the same prescription number and date on the lines.
 
 ![One member's year under our count and under the client's count](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/refill-last-chance-desk/docs/detail.png)
@@ -86,5 +86,6 @@ python -m uvicorn refill.main:app --port 8080
 - **API:** two JSON endpoints, described at `/docs`.
 - **Tests:** the expected numbers were worked out by hand and are explained in `tests/test_pdc.py`. A slow day-by-day count checks the fast one on the whole sample.
 - **Data:** `scripts/make_sample.py` writes the sample from a fixed seed.
+- **Dates:** claims dated after **Today** are left out and counted in a note, so an earlier date shows what was known then.
 - **Limits:** 1,500 members, 40,000 claim lines and 4 MB per request. One drug list per measure is built in. Public holidays are not known.
 - **Not included:** hospice and kidney disease exclusions, gaps in enrolment, combination pills, and live links to a claims system.

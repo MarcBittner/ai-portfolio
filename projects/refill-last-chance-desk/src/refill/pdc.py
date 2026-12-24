@@ -119,7 +119,8 @@ def final(k: Count, refill: int | None, supply: int | None = None) -> int:
 def outlook(c: Course, today: date, rules: Rules = Rules()) -> Outlook:
     k = count(c, rules)
     if k is None:
-        return Outlook("out", "Every fill was reversed.")
+        return Outlook("out", "Every fill was reversed." if all(f.reversed for f in c.fills)
+                       else "No fill before the member left the plan.")
     if today < k.first:
         return Outlook("out", "The first fill is after today's date.")
     total = k.counted.bit_count()
@@ -167,6 +168,10 @@ def projection(c: Course, today: date, rules: Rules = Rules()) -> list[float]:
     return [round(percent(final(k, i), total), 2) for i in range(k.bit(today), k.days)]
 
 
+def lacking(c: Course, f: Fill) -> Course:
+    return replace(c, fills=[g for g in c.fills if g is not f])
+
+
 def explain(c: Course, today: date, theirs: float) -> dict:
     """Find the smallest change of rules that turns our number into theirs."""
     ours = to_date(count(c), today) if count(c) else 0.0
@@ -181,10 +186,7 @@ def explain(c: Course, today: date, theirs: float) -> dict:
                 hits.append(off)
         if hits:
             return {"cause": "rules", "ours": ours, "off": hits[0], "also": hits[1:]}
-    for f in c.fills:
-        if f.reversed:
-            continue
-        k = count(replace(c, fills=[g for g in c.fills if g is not f]))
-        if k and near(to_date(k, today)):
-            return {"cause": "fill", "ours": ours, "fill": f}
+    fits = [f for f in c.fills if not f.reversed and (k := count(lacking(c, f))) and near(to_date(k, today))]
+    if fits:
+        return {"cause": "fill", "ours": ours, "fill": fits[0], "also": fits[1:]}
     return {"cause": "unknown", "ours": ours}

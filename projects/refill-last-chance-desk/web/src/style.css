@@ -26,7 +26,7 @@ textarea{width:100%;font:13px/1.45 ui-monospace,Menlo,Consolas,monospace;resize:
 .good{color:var(--good);background:#e2f3e8}.ask{color:var(--ask);background:#fdeed6}.bad{color:var(--bad);background:#fbe6e4}.idle{color:var(--soft);background:#e9edf0}
 .call{border-top:1px solid var(--line);scroll-margin-top:10px}
 .row{display:grid;grid-template-columns:90px 170px minmax(0,1fr) 170px;gap:4px 14px;align-items:start;width:100%;border:0;border-radius:0;background:none;padding:12px 6px;font-weight:400;text-align:left}
-.row:hover{background:var(--bg)}.row small{display:block;color:var(--soft);font-size:14px}
+.row>*{min-width:0;overflow-wrap:anywhere}.row:hover{background:var(--bg)}.row small{display:block;color:var(--soft);font-size:14px}
 .detail{padding:4px 6px 16px}.detail p{margin:6px 0}.chips{display:flex;flex-wrap:wrap;gap:6px}
 .holder{min-height:260px;color:var(--soft)}
 .chart{min-width:0;position:relative}.chart svg{display:block}
@@ -43,7 +43,7 @@ textarea{width:100%;font:13px/1.45 ui-monospace,Menlo,Consolas,monospace;resize:
 .box{overflow-x:auto;max-width:100%}table{border-collapse:collapse;width:100%;font-size:14.5px}th{text-align:left;color:var(--soft);font-weight:600;white-space:nowrap}
 th,td{padding:7px 14px 7px 0;border-bottom:1px solid var(--line);vertical-align:top}td:last-child{min-width:210px}.nw{white-space:nowrap}
 details{border-top:1px solid var(--line);padding:8px 0}summary{cursor:pointer;padding:8px 4px;font-weight:600}
-.causes{margin:0;padding:0;list-style:none}.causes li{padding:3px 0}.causes b{display:inline-block;min-width:28px}
+.causes{margin:0;padding:0;list-style:none}.causes li{padding:3px 0 3px 30px;text-indent:-30px}.causes b{display:inline-block;min-width:30px;text-indent:0}
 .error{background:#fbe6e4;color:var(--bad);border:1px solid var(--bad);border-radius:8px;padding:12px 16px;margin:14px 0;overflow-wrap:anywhere}
 .file{margin:18px 0}.file>label{font-weight:600;color:var(--ink);font-size:16px}.file input{border:0;padding:6px 0;font-size:14px}.date{align-items:flex-start}
 footer{color:var(--soft);font-size:14px;padding-bottom:28px}

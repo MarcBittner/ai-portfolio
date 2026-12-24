@@ -42,3 +42,35 @@ def test_refusals_say_what_is_wrong():
     assert "no fill" in ask(members="member_id,enrolled_to\n").json()["detail"]
     r = c.post("/api/timeline", json={**c.get("/api/sample").json(), "member": "nobody", "measure": "ras"})
     assert r.status_code == 422 and "nobody" in r.json()["detail"]
+
+
+def test_a_missing_fill_can_be_drawn_as_their_count():
+    row = next(r for r in ask().json()["client"]["rows"] if r["cause"] == "fill")
+    t = c.post("/api/timeline", json={**c.get("/api/sample").json(), "member": row["member"], "measure": row["measure"],
+                                      "skip": row["skip"]}).json()
+    assert abs(t["views"][1]["pdc"] - row["theirs"]) <= 0.5
+
+
+def test_a_date_out_of_range_is_refused():
+    assert ask(today="9999-12-31").status_code == 422
+    assert ask(today="0001-01-01").status_code == 422
+
+
+def test_a_body_without_a_length_is_limited_too():
+    def parts():
+        for _ in range(50):
+            yield b" " * 100_000
+    assert c.post("/api/outreach", content=parts()).status_code == 413
+    assert c.post("/api/outreach", content=iter([b"{}"])).status_code == 422
+
+
+def test_the_numbers_the_readme_names():
+    a = ask().json()
+    t = a["totals"]
+    assert (t["urgent"], t["ours"]["reached"], t["usual"]["reached"]) == (15, 12, 7)
+    slow = ask(per_day=2).json()["totals"]
+    assert (slow["ours"]["reached"], slow["usual"]["reached"]) == (12, 3)
+    assert (len(a["client"]["rows"]), a["client"]["compared"]) == (15, 190)
+    row = next(r for r in a["client"]["rows"] if r["member"] == "M-1004")
+    # Counted by hand from 19 Jan to 12 Oct: 267 days, 24 in hospital, 195 covered.
+    assert (row["ours"], row["theirs"], row["flips"]) == (100 * 195 / 243, 73.0, True)

@@ -38,16 +38,28 @@ class Pick(Files):
     member: str
     measure: Measure
     off: list[Literal["overlap", "hospital", "reversal"]] = []
+    skip: str = ""  # one fill to leave out, as `client.rows` names it
 
 
 app = FastAPI(title="Refill last chance desk")
+
+
+def too_big():
+    return JSONResponse({"detail": "That is more than 4 MB. Split the files."}, 413)
 
 
 @app.middleware("http")
 async def guard(request: Request, call_next):
     size = request.headers.get("content-length", "")
     if size.isdigit() and int(size) > MAX_BODY:
-        return JSONResponse({"detail": "That is more than 4 MB. Split the files."}, 413)
+        return too_big()
+    if not size and request.method == "POST":
+        body = b""
+        async for part in request.stream():
+            body += part
+            if len(body) > MAX_BODY:
+                return too_big()
+        request._body = body  # the middleware hands this on to the route
     response = await call_next(request)
     if request.url.path.startswith("/api"):
         response.headers["Cache-Control"] = "private, no-store"
@@ -80,7 +92,7 @@ def outreach(q: Question):
 @app.post("/api/timeline")
 def timeline(q: Pick):
     with COUNTING:
-        return desk.timeline(q.model_dump(), q.member, q.measure, q.off)
+        return desk.timeline(q.model_dump(), q.member, q.measure, q.off, q.skip)
 
 
 if WEB.is_dir():

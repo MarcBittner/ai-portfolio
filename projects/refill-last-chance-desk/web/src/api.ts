@@ -4,8 +4,9 @@ export class Refused extends Error {}
 
 async function call<T>(url: string, body?: unknown): Promise<T> {
   let r: Response;
+  const signal = AbortSignal.timeout(60_000);
   try {
-    r = await fetch(url, body ? { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) } : {});
+    r = await fetch(url, body ? { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body), signal } : { signal });
   } catch {
     throw new Error("The server cannot be reached. Your files and settings are still here.");
   }
@@ -19,5 +20,5 @@ async function call<T>(url: string, body?: unknown): Promise<T> {
 
 export const getSample = () => call<Question>("/api/sample");
 export const getAnswer = (q: Question) => call<Answer>("/api/outreach", q);
-export const getTimeline = (q: Question, member: string, measure: MeasureId, off: Rule[]) =>
-  call<TimelineData>("/api/timeline", { claims: q.claims, members: q.members, stays: q.stays, today: q.today, member, measure, off });
+export const getTimeline = (q: Question, member: string, measure: MeasureId, off: Rule[], skip: string) =>
+  call<TimelineData>("/api/timeline", { claims: q.claims, members: q.members, stays: q.stays, today: q.today, member, measure, off, skip });

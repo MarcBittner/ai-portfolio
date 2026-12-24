@@ -6,7 +6,7 @@ import { long, many, pct, short } from "./view";
 
 const KEY = "refill-desk-1";
 type Tab = "calls" | "client" | "files";
-type Pick = { member: string; measure: MeasureId; off: Rule[] };
+type Pick = { member: string; measure: MeasureId; off: Rule[]; skip: string };
 const FILES: [keyof Question & ("claims" | "members" | "stays" | "client"), string, string, boolean][] = [
   ["claims", "Pharmacy claims", "member_id, rx_number, fill_date, drug, days_supply, type (B1 billed, B2 reversed)", true],
   ["members", "Members", "member_id, enrolled_to (empty means to the end of the year)", true],
@@ -24,10 +24,12 @@ const keep = (q: Question) => {
   try { localStorage.setItem(KEY, JSON.stringify(q)); } catch { /* full or private: the page works without it */ }
 };
 
+const tabInAddress = (): Tab => (["client", "files"] as Tab[]).find((t) => location.hash === `#${t}`) ?? "calls";
+
 export function App() {
   const [q, setQ] = useState<Question | null>(null);
   const [a, setA] = useState<Answer | null>(null);
-  const [tab, setTab] = useState<Tab>("calls");
+  const [tab, setTab] = useState<Tab>(tabInAddress);
   const [pick, setPick] = useState<Pick | null>(null);
   const [error, setError] = useState<{ text: string; retry?: () => void } | null>(null);
   const turn = useRef(0);
@@ -57,16 +59,21 @@ export function App() {
   useEffect(() => void begin(false), [begin]);
 
   const show = (p: Pick) => setPick((o) => (o && o.member === p.member && o.measure === p.measure ? null : p));
-  const go = (t: Tab) => { setTab(t); setPick(null); };
+  const go = (t: Tab) => { if (t !== tabInAddress()) location.hash = t; setTab(t); setPick(null); };
+  useEffect(() => {
+    const back = () => { setTab(tabInAddress()); setPick(null); };
+    addEventListener("popstate", back);
+    return () => removeEventListener("popstate", back);
+  }, []);
 
   return (
     <>
       <header>
         <div>
           <h1>Refill last chance desk</h1>
-          <p>For a health plan's outreach team. A member passes when medicine covered at least 80% of the days. This page finds the last day a refill still helps, and puts the calls in that order.</p>
+          <p>For a health plan's outreach team. A member passes a measure when medicine covers at least 80% of the days (PDC, proportion of days covered). This page finds the last day a refill still helps, and puts the calls in that order.</p>
         </div>
-        <button onClick={() => { setTab("calls"); void begin(true); }}>Reset sample data</button>
+        <button onClick={() => { go("calls"); void begin(true); }}>Reset sample data</button>
       </header>
       <nav role="tablist" aria-label="Parts of the desk">
         {([["calls", "Who to call"], ["client", "Why the client's number differs"], ["files", "Use my own files"]] as [Tab, string][]).map(([t, name]) =>
@@ -75,7 +82,7 @@ export function App() {
       <main>
         {error && <div className="error" role="alert">{error.text} {error.retry && <button onClick={error.retry}>Try again</button>}</div>}
         {!a || !q ? !error && <p>Counting days…</p> : <>
-          {tab === "calls" && <Calls q={q} a={a} ask={ask} pick={pick} show={show} />}
+          {tab === "calls" && <Calls q={q} a={a} ask={ask} pick={pick} show={show} open={setPick} />}
           {tab === "client" && <Client q={q} a={a} pick={pick} show={show} />}
           {tab === "files" && <Files q={q} ask={ask} done={() => go("calls")} />}
         </>}
@@ -85,7 +92,7 @@ export function App() {
   );
 }
 
-function Calls({ q, a, ask, pick, show }: { q: Question; a: Answer; ask: (q: Question) => Promise<boolean>; pick: Pick | null; show: (p: Pick) => void }) {
+function Calls({ q, a, ask, pick, show, open }: { q: Question; a: Answer; ask: (q: Question) => Promise<boolean>; pick: Pick | null; show: (p: Pick) => void; open: (p: Pick) => void }) {
   const t = a.totals;
   const soon = a.calls.filter((c) => c.soon), later = a.calls.filter((c) => !c.soon);
   const top = soon.find((c) => c.call_on) ?? soon[0];
@@ -94,8 +101,9 @@ function Calls({ q, a, ask, pick, show }: { q: Question; a: Answer; ask: (q: Que
     <section className="lead">
       <h2>{t.urgent === 0 ? `No last chance ends in the next ${t.watch_days} days.`
         : `${many(t.urgent, "last chance", "last chances")} to pass ${t.urgent === 1 ? "ends" : "end"} in the next ${t.watch_days} days. ${t.this_week > 0 ? `${many(t.this_week, "member runs", "members run")} out of time this week.` : ""}`}</h2>
-      <p>{many(t.under_but_lost, "result", "results")} under 80% today cannot pass any more, whatever anyone does. {t.over_but_open} at 80% or more today lose their chance within {t.watch_days} days without a refill.</p>
-      {top && <button className="primary" onClick={() => { show({ member: top.member, measure: top.measures[0].measure, off: [] }); setTimeout(() => document.getElementById(`c-${top.member}`)?.scrollIntoView({ behavior: "smooth" }), 50); }}>See the first call: {top.member}</button>}
+      <p>The score today does not show this. {many(t.under_but_lost, "result")} under 80% can no longer pass, so a call comes too late. {t.over_but_open} at 80% or more will fail without a refill in the next {t.watch_days} days. A result is one member in one measure.</p>
+      {a.notes.map((n) => <p className="note" key={n}>{n}</p>)}
+      {top && <button className="primary" onClick={() => { open({ member: top.member, measure: top.measures[0].measure, off: [], skip: "" }); setTimeout(() => document.getElementById(`c-${top.member}`)?.scrollIntoView({ behavior: "smooth" }), 50); }}>See the first call: {top.member}</button>}
     </section>
 
     <section>
@@ -110,7 +118,7 @@ function Calls({ q, a, ask, pick, show }: { q: Question; a: Answer; ask: (q: Que
         <Compare name="The usual list: everyone under 80%, lowest first" w={t.usual} of={t.urgent} />
       </div>
       <p className="note">Last chances ending in the next {t.watch_days} days that a call reaches in time, if each call leads to a refill.
-        {missed > 0 && ` ${many(missed, "is", "are")} out of reach at this pace: the pick-up would come too late. Ask the pharmacy for a same-day refill.`}</p>
+        {missed > 0 && ` ${many(missed, "is", "are")} out of reach at this pace: the pick-up would come too late. Ask the pharmacy for a faster one.`} Claims after the date in Today are left out. The sample ends on 12 Oct 2026.</p>
     </section>
 
     <section>
@@ -140,7 +148,6 @@ function Calls({ q, a, ask, pick, show }: { q: Question; a: Answer; ask: (q: Que
     <section>
       <h2>When the last chances end</h2>
       <WeekChart calls={a.calls} today={a.today} perWeek={q.per_day * 5} />
-      {a.notes.map((n) => <p className="note" key={n}>{n}</p>)}
     </section>
   </>;
 }
@@ -183,18 +190,18 @@ function CallRow({ c, q, pick, show }: { c: Call; q: Question; pick: Pick | null
   const open = pick?.member === c.member;
   const chosen = c.measures.find((x) => x.measure === pick?.measure) ?? m;
   return <div className="call" id={`c-${c.member}`}>
-    <button className="row" aria-expanded={open} onClick={() => show({ member: c.member, measure: open ? pick!.measure : m.measure, off: [] })}>
+    <button className="row" aria-expanded={open} onClick={() => show({ member: c.member, measure: open ? pick!.measure : m.measure, off: [], skip: "" })}>
       <b>{c.member}</b>
-      <span>{!c.soon ? <span className="tag idle">No call yet</span> : c.call_on ? <span className="tag ask">Call {long(c.call_on)}</span> : <span className="tag bad">Same-day refill only</span>}</span>
-      <span className="what">{c.measures.map((x) => x.name).join(", ")}<small>{m.runs_out! <= q.today ? "Out of medicine now" : `Medicine lasts to ${short(m.runs_out!)}`}. {m.why}</small></span>
+      <span>{!c.soon ? <span className="tag idle">No call yet</span> : c.call_on ? <span className="tag ask">Call {long(c.call_on)}</span> : <span className="tag bad">{c.call_by < q.today ? "Needs faster pick-up" : "No free call in time"}</span>}</span>
+      <span className="what">{c.measures.map((x) => x.name).join(", ")}<small>{m.runs_out! <= q.today ? "Out of medicine now" : `Medicine runs out on ${short(m.runs_out!)}`}. {m.why}</small></span>
       <span className="by">last day <b>{long(c.last_refill)}</b></span>
     </button>
     {open && <div className="detail">
       {c.measures.length > 1 && <div className="chips">{c.measures.map((x) =>
-        <button key={x.measure} aria-pressed={x.measure === chosen.measure} onClick={() => x.measure !== chosen.measure && show({ member: c.member, measure: x.measure, off: [] })}>{x.name}, last day {short(x.last_refill!)}</button>)}</div>}
+        <button key={x.measure} aria-pressed={x.measure === chosen.measure} onClick={() => x.measure !== chosen.measure && show({ member: c.member, measure: x.measure, off: [], skip: "" })}>{x.name}, last day {short(x.last_refill!)}</button>)}</div>}
       <p>{pct(chosen.pdc)} of days covered so far. {chosen.missed} days missed, {chosen.allowed} allowed for the whole period.{" "}
         {chosen.one_fill_90 ? <>One 90-day fill picked up by <b>{long(chosen.one_fill_90)}</b> is enough to pass.</> : "One 90-day fill is not enough. It takes a refill by the last day and no gap after it."}</p>
-      <Loaded q={q} pick={{ member: c.member, measure: chosen.measure, off: [] }} />
+      <Loaded q={q} pick={{ member: c.member, measure: chosen.measure, off: [], skip: "" }} />
     </div>}
   </div>;
 }
@@ -202,13 +209,13 @@ function CallRow({ c, q, pick, show }: { c: Call; q: Question; pick: Pick | null
 function Loaded({ q, pick }: { q: Question; pick: Pick }) {
   const [d, setD] = useState<TimelineData | string | null>(null);
   const [again, setAgain] = useState(0);
-  const { member, measure } = pick, off = pick.off.join();
+  const { member, measure, skip } = pick, off = pick.off.join();
   useEffect(() => {
     let live = true;
     setD(null);
-    getTimeline(q, member, measure, off ? off.split(",") as Rule[] : []).then((x) => live && setD(x), (e) => live && setD((e as Error).message));
+    getTimeline(q, member, measure, off ? off.split(",") as Rule[] : [], skip).then((x) => live && setD(x), (e) => live && setD((e as Error).message));
     return () => { live = false; };
-  }, [q, member, measure, off, again]);
+  }, [q, member, measure, off, skip, again]);
   if (d === null) return <div className="holder">Drawing the year…</div>;
   if (typeof d === "string") return <p className="error">{d} <button onClick={() => setAgain(again + 1)}>Try again</button></p>;
   return <Timeline key={d.member + d.measure + d.today} data={d} />;
@@ -220,23 +227,23 @@ function Client({ q, a, pick, show }: { q: Question; a: Answer; pick: Pick | nul
   const flips = c.rows.filter((r) => r.flips).length;
   return <>
     <section className="lead">
-      <h2>{c.rows.length} of {c.compared} numbers in the client's report differ from ours.</h2>
-      <p>{flips === 0 ? "None of them changes who is over 80% today." : `${many(flips, "one changes", "of them change")} who is over 80% today.`} For each one, the desk recounts with rules switched off, or with one fill left out, until it gets the client's number.</p>
+      <h2>{c.rows.length} of {c.compared} numbers in the client's report are more than half a point away from ours.</h2>
+      <p>{flips === 0 ? "None of them changes who is over 80% today." : `${many(flips, "one changes", "of them change")} who is over 80% today.`} For each one, the desk recounts with rules switched off, or with one fill left out, to find what gives the client's number. Both counts run up to {long(a.today)}, so the client's report must end on that day too.</p>
       <ul className="causes">{c.groups.map(([name, n]) => <li key={name}><b>{n}</b> {name}</li>)}</ul>
       {c.absent.length > 0 && <p className="note">In their report but without a fill here: {c.absent.slice(0, 10).join(", ")}{c.absent.length > 10 ? ` and ${c.absent.length - 10} more` : ""}.</p>}
     </section>
     <section>
       <h2>Each difference</h2>
-      <p className="note">Press a row to see both counts on the same year.</p>
+      <p className="note">Press a row to see the year. When a cause was found, both counts are drawn.</p>
       {c.rows.map((r) => {
         const open = pick?.member === r.member && pick.measure === r.measure;
         return <div className="call" key={r.member + r.measure}>
-          <button className="row" aria-expanded={open} onClick={() => show({ member: r.member, measure: r.measure, off: r.off })}>
+          <button className="row" aria-expanded={open} onClick={() => show({ member: r.member, measure: r.measure, off: r.off, skip: r.skip })}>
             <b>{r.member}</b><span>theirs {pct(r.theirs)}<br />ours {pct(r.ours)}</span>
             <span className="what">{r.text}<small>{r.name}</small></span>
             <span>{r.flips && <span className="tag bad">Crosses 80%</span>}{r.cause === "unknown" && <span className="tag ask">Ask the client</span>}</span>
           </button>
-          {open && <div className="detail"><Loaded q={q} pick={{ member: r.member, measure: r.measure, off: r.off }} /></div>}
+          {open && <div className="detail"><Loaded q={q} pick={{ member: r.member, measure: r.measure, off: r.off, skip: r.skip }} /></div>}
         </div>;
       })}
       {!c.rows.length && <p>All numbers agree within half a point.</p>}
