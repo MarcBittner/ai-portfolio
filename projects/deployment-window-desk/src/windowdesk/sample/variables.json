@@ -1,0 +1,34 @@
+{
+  "TenantId": "Tenants-41",
+  "TenantName": "Tidewell Home Loans",
+  "ProjectVariables": {
+    "Projects-7": {
+      "ProjectId": "Projects-7",
+      "ProjectName": "Loan Platform",
+      "Templates": [
+        { "Id": "t-server", "Name": "SqlServer" },
+        { "Id": "t-db", "Name": "DatabaseName" },
+        { "Id": "t-pass", "Name": "SqlPassword", "DisplaySettings": { "Octopus.ControlType": "Sensitive" } },
+        { "Id": "t-queue", "Name": "QueueVirtualHost" },
+        { "Id": "t-url", "Name": "PublicUrl" }
+      ],
+      "Variables": {
+        "Environments-2": {
+          "t-server": "sql-uat-03",
+          "t-db": "Tidewell_UAT",
+          "t-pass": { "HasValue": true, "NewValue": null },
+          "t-queue": "tidewell-uat",
+          "t-url": "https://uat.tidewell.example"
+        },
+        "Environments-4": {
+          "t-server": "sql-prod-11",
+          "t-db": "Tidewell_UAT",
+          "t-pass": { "HasValue": true, "NewValue": null },
+          "t-queue": "tidewell-prod",
+          "t-url": "https://loans.tidewell.example"
+        }
+      }
+    }
+  },
+  "Environments": { "Environments-2": "UAT", "Environments-4": "Production" }
+}

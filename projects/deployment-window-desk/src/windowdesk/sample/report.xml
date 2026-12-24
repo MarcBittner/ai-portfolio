@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<DeploymentReport xmlns="http://schemas.microsoft.com/sqlserver/dac/DeployReport/2012/02">
+  <Alerts>
+    <Alert Name="DataIssue">
+      <Issue Value="The column [dbo].[Loan].[FaxNumber] is being dropped, data loss could occur." Id="1" />
+      <Issue Value="The column [dbo].[Loan].[BrokerNote] is being dropped, data loss could occur." Id="2" />
+    </Alert>
+  </Alerts>
+  <Operations>
+    <Operation Name="Alter">
+      <Item Value="[dbo].[Loan]" Type="SqlTable">
+        <Issue Id="1" />
+        <Issue Id="2" />
+      </Item>
+    </Operation>
+    <Operation Name="Create">
+      <Item Value="[dbo].[LoanFee]" Type="SqlTable" />
+      <Item Value="[dbo].[Loan].[UX_Loan_LoanNumber]" Type="SqlIndex" />
+    </Operation>
+  </Operations>
+</DeploymentReport>
