@@ -11,6 +11,8 @@ For the reviewer. Lines refer to this project. "Local build" means the productio
 - "Data: 22 accounts and 7 requests, built at each start and lost on restart." | src/seed.ts:1 | Counted the seed lists: 22 accounts and 7 problems in the local build.
 - "If at least 3 accounts ask and under 40% of them work around the gap, the request sorts below the others, whatever its score." | src/desk.ts:44 | The code says 0.4. In the local build the two loud requests are the last two rows.
 - "Ten calls from one customer add ten quotes and one asker." | src/desk.ts:146 | INSERT OR IGNORE on the pair of account and request; two calls from one account were tried and gave one asker.
+- "It scores each request by the hours customers lose and the revenue at risk, against the effort to build it, and drafts the reply to those who asked." | src/desk.ts:54 | Read the formula, then the table in the local build: the top row has 14 hours, $55,200 at risk and 2 weeks (34.6). The request with 39 hours is fourth (8.9).
+- "Spaces at the start and end are left out of the count, spaces in the middle are not." | src/desk.ts:125 | Said no with 15 spaces, and with 14 letters padded with spaces: both refused. The letter a, 13 spaces and the letter b: accepted.
 
 ## Not run
 

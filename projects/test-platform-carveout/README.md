@@ -24,7 +24,7 @@ The platform, its tables and the bug reports are invented.
 2. On **Safe cutover**, press **Start over**. Tick **Bug service is down**, press **File 10 bug reports**, then **Switch reads**. The switch is refused: 10 reports are missing and 10 events are waiting.
 3. Clear that box, tick **Deliver every event twice**, press **Run the relay**, then **Switch reads**. Reads now come from the bug service. The 10 repeats were ignored and no update was lost.
 4. On **AI bug triage**, press **Has personal data**, then **Triage with AI**. The page shows the text a model would get, without the email, card and phone number. Try **Hostile report** next: the model is not called.
-5. Set **Break the model on purpose** to **Too slow** and press **Triage with AI**. Fixed rules answer after 1500 ms. If the trace says the breaker is open, press **Close the circuit breaker** first.
+5. Press **Payment bug**, set **Break the model on purpose** to **Too slow** and press **Triage with AI**. Fixed rules answer after about 1500 ms. If the trace says the breaker is open, press **Close the circuit breaker** first.
 
 ## What it does
 

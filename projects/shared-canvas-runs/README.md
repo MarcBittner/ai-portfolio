@@ -31,7 +31,7 @@ The shot, the models and their prices are invented. No real AI model runs; stand
 | Part | What it does |
 |---|---|
 | Shot board | The canvas: add, move, connect and remove steps, and see who else is here |
-| Selected node | Text and model of one step, a preview of its result, and what it was built from |
+| Selected node | The text of one step, its model when there is a choice, and after a run a short code for the result and what it was built from |
 | Last run | Status, tries and credits per step, with the total spent and saved |
 | Open second window | Joins the same canvas as another guest, with their selection shown |
 | Reset canvas | Puts the starting shot back and forgets the saved results |

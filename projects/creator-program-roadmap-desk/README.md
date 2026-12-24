@@ -10,8 +10,8 @@
 
 Brands and agencies that run creator programs ask their software vendor for many things, and the
 loudest request is not always the one that costs them time. This app is for the product manager
-who has to choose. It ranks requests by the work customers do by hand today, and drafts the reply to those who
-asked.
+who has to choose. It scores each request by the hours customers lose and the revenue at
+risk, against the effort to build it, and drafts the reply to those who asked.
 
 **Live demo: [creator-program-roadmap-desk-demo.tanglement.dev](https://creator-program-roadmap-desk-demo.tanglement.dev)**
 
@@ -39,7 +39,7 @@ The accounts, quotes, hours and revenue are invented.
 ## Why it is built this way
 
 - **Loud requests go to the bottom.** If at least 3 accounts ask and under 40% of them work around the gap, the request sorts below the others, whatever its score. With fewer askers the rule does not apply: show agencies only, and the filter request becomes "Table stakes".
-- **Going against the evidence takes a written reason.** Shipping a loud request, or saying no to a request, needs 15 characters. Spaces do not count. The app checks length, not meaning, so 15 random letters pass.
+- **Going against the evidence takes a written reason.** Shipping a loud request, or saying no to a request, needs 15 characters. Spaces at the start and end are left out of the count, spaces in the middle are not. The app checks length, not meaning, so 15 random letters pass.
 - **The cycle has a hard limit.** Shipping past 12 engineer-weeks is refused, with the weeks still left. The estimates are typed into the sample data, so the plan is only as good as they are.
 - **An account counts once per request.** Ten calls from one customer add ten quotes and one asker. Two accounts that belong to the same company would count as two.
 

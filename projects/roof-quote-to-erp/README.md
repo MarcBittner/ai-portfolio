@@ -38,7 +38,7 @@ The accounts, prices, rules and partner code are invented.
 
 - **A retry after a lost reply books once.** The order carries one key, and the ERP returns the order it already holds for that key. The key belongs to one press of **Send order**. Press it twice for one quote and you get two keys and two orders, and reconciliation sees nothing wrong.
 - **An unknown part goes to a person.** The order waits instead of being retried, since a retry gets the same answer. **Map part and resend** then uses the same key. In this demo it is the first part that is unknown.
-- **Code review reads the parsed code, not the text.** A query named in a comment is not flagged, and a query in a loop header runs once and is allowed. The review does not follow calls: a query inside a helper method that a loop calls is missed.
+- **Code review reads the parsed code, not the text.** A query named in a comment is not flagged. A query in a for-each header runs once and is allowed, unless that loop sits inside another. One gap: a query in the condition of a `while` or a counting `for` runs on each pass, and the review misses it when no other loop is around it. The review also does not follow calls: a query inside a helper method that a loop calls is missed.
 - **A roof that breaks a rule gets no price.** A 30 year warranty needs a thick membrane, and one membrane type is sold only glued down. Two rules and two range checks are the whole list. Approval is a box that anyone can tick.
 
 ![A lost reply that booked one order twice, found by reconciliation](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/roof-quote-to-erp/docs/after.webp)

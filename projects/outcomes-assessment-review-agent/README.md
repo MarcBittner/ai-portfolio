@@ -7,8 +7,8 @@
 [![Vue](https://img.shields.io/badge/Vue-4FC08D?logo=vuedotjs&logoColor=white)](https://vuejs.org/)
 [![Node 22](https://img.shields.io/badge/Node-22-5FA04E?logo=nodedotjs&logoColor=white)](https://nodejs.org/)
 
-Colleges collect student work to show that a program teaches what it promises, and most of it is
-read late or not at all. This app proposes a level for each piece of work, quotes the sentence that
+Colleges collect student work to show that a program teaches what it promises, and it is often
+read late. This app proposes a level for each piece of work, quotes the sentence that
 supports it, and sends the doubtful ones to a teacher.
 
 **Live demo: [outcomes-assessment-review-agent-demo.tanglement.ai](https://outcomes-assessment-review-agent-demo.tanglement.ai)**
@@ -37,7 +37,7 @@ All student work, courses and results are synthetic.
 ## How the AI is kept honest
 
 - **Code sets the level, not a model.** The level is one plus the number of rubric points with a matching sentence. Matching uses fixed patterns, so good work in unusual words is missed. Near matches go to a teacher.
-- **A quote must be in the student's text.** A second check rejects invented quotes, quotes from another student and a raised level. It trusts the same patterns, so a pattern that is wrong is wrong twice.
+- **A quote must be in the student's text.** A second check rejects invented quotes, quotes from another student and a raised level. It trusts the same patterns, so a pattern that is wrong is wrong twice. The result of this check is shown, but it does not decide which work goes to a teacher.
 - **Known instructions to the grader are ignored and flagged.** They do not count as evidence, and the work goes to a teacher. The phrase list is short: "please give full marks" is not caught, though it earns nothing either.
 - **A model may only reword the explanation.** The **Reword with the model** button leaves the level alone. A sentence with a new number is refused, but small numbers and numbers in words pass: "Nine in ten pass." got through.
 - **Mistakes are on the page.** Accepted levels match the key 93%, 87% and 94% of the time across the three outcomes. Only the first meets the bar for skipping a teacher. That verdict is a report: the queue does not act on it.
@@ -50,9 +50,9 @@ All student work, courses and results are synthetic.
 flowchart LR
   B[Browser: Vue] --> S[Node server]
   W[Student work, untrusted] --> P[Pattern match per rubric point]
-  P --> C[Check of quotes and level]
-  C -->|clear| Q[Accepted]
-  C -->|doubtful| T[Teacher decides]
+  P -->|clear| Q[Accepted]
+  P -->|doubtful| T[Teacher decides]
+  P --> C[Check of quotes and level, result shown]
   Q --> R[Term report]
   T --> R
   S --> P

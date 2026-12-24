@@ -12,6 +12,8 @@ For the reviewer. Lines refer to this project. "Local build" means the productio
 - "Under Structure the commit, set Average yearly commit ($) to 5,000,000." | src/app.ts:10 | Did the step in the local build; the server accepts up to 100,000,000.
 - "The figure becomes 1,050,000 and the deal fits the forecast." | src/rules.ts:114 | Did the step after clearing the blocker in the local build.
 - "Commit: the suggestion is 90% of the average yearly forecast, rounded down to $50,000." | src/rules.ts:117 | 0.9 and 50_000 in the code. The suggestion fitted for each of the five accounts at the stated terms; at 30% discount two of them did not fit.
+- "When a gateway is set, it receives the account facts and the visitor's IP address, if the proxy in front of the app passes one on in the header it reads." | src/app.ts:42 | Stub gateway: a request with the header passed its value on as it was, also with two addresses in it. An address in the more common `x-forwarded-for` header was not used.
+- "Without that header, as in a local run, the word "local" is sent instead." | src/app.ts:42 | Stub gateway: no header gave "local". An empty header gave an empty value.
 
 ## Not run
 

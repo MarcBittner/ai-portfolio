@@ -86,7 +86,7 @@ npm start   # http://localhost:8080
 - **Left out:** shoppers below the score, those who bought in the last 30 days, and those who did not opt in to a chosen channel.
 - **Simulated week:** the app decides who buys, and assumes that a discount helps. It shows how the report works, not that offers work. The same shoppers buy each time, so a second campaign in one category can show no orders until you reset.
 - **Privacy:** visitors share one set of data, which is rebuilt at each start.
-- **Signing key:** read from the environment. Without one, a random key is made at start, and only the test buttons can sign.
+- **Signing key:** read from the environment. Without one, a random key is made at start, and the app signs its own orders with it: **Send a test order**, **Send the same order again** and **Simulate one week of orders**. An empty value counts as a key, and then anyone can sign.
 - **Limits:** use whole numbers for the discount. A value such as 12.5 previews but fails at launch.
 - **Tests:** cover audience rules, budget, the report, signatures and repeats. The API tests are skipped when no database is set.
 - **Not included:** sending messages, sign-in, or more than one brand.

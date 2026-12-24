@@ -10,6 +10,7 @@ For the reviewer. Lines refer to this project. "Local build" means the productio
 - "A connection has to fit." | src/shared/graph.ts:25 | Covered by "loops and wrong media types cannot be wired" in test/flow.test.ts, which passed. Not tried by dragging in the browser.
 - "Six steps are made for 89 credits." | src/shared/graph.ts:18 | First run in the local build: 6 made, 0 reused, 89 credits.
 - "Two steps are made for 20 credits and four are reused, which saves 69." | src/server/engine.ts:55 | Second run in the local build after the music edit.
+- "The text of one step, its model when there is a choice, and after a run a short code for the result and what it was built from" | src/web/Inspector.tsx:43 | Ran the flow in the local build and opened four steps. Image shows text, model and codes. Music has no model choice. Final cut has no text field. Brief says "your text" in place of the codes it was built from. None of the four panels has a picture; that is on the step in the canvas.
 
 ## Not run
 

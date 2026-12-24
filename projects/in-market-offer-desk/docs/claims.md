@@ -12,6 +12,8 @@ For the reviewer. Lines refer to this project. "Local build" means the productio
 - "Now 10 shoppers get the offer and 48 are past the budget." | src/domain.ts:57 | Did the step in the local build.
 - "Campaign results compares both groups: about $763 in added sales for $211 in discounts." | src/domain.ts:126 | Did the step after a reset in the local build: 9 of 47 bought against 1 of 14.
 - "A value such as 12.5 previews but fails at launch." | src/schema.sql:25 | Sent 12.5 to the local build: the preview answered 200, the launch 400 with a database message about integers.
+- "Without one, a random key is made at start, and the app signs its own orders with it: **Send a test order**, **Send the same order again** and **Simulate one week of orders**." | src/main.ts:9 | Started the local build with no key and used the requests behind the three buttons: orders accepted, the repeat ignored. Orders signed outside the app with an empty and with a guessed key both got 401.
+- "An empty value counts as a key, and then anyone can sign." | src/main.ts:9 | Started the local build with the key set to nothing: an order signed outside the app with an empty key was stored.
 
 ## Not run
 

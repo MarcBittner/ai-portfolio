@@ -14,6 +14,8 @@ For the reviewer. Lines refer to this project. "Local build" means the productio
 - "On Term report, the first outcome goes from 14 to 15 of 30 decided." | src/app.ts:48 | Did the step: decided work went from 14 to 15 of 30 and the share from 57% to 60%.
 - "With 14 to 16 accepted items per outcome, these figures are rough." | src/evalrun.ts:34 | The last tab shows 14, 15 and 16 accepted items.
 - "90 generated items in memory, no database" | src/data.ts:69 | The queue lists 90 items.
+- "Colleges collect student work to show that a program teaches what it promises, and it is often read late." | README.md:10 | Background, not a claim about the app. Nothing in the project measures it, so "or not at all" was removed.
+- "The result of this check is shown, but it does not decide which work goes to a teacher." | src/agent.ts:46 | Read that the route comes from the reasons found by the pattern match, and that check() is called only at src/app.ts:77 and 94 and src/evalrun.ts:67. Opened all 90 items in the local build: the check passed on each one, and 45 of them still went to a teacher. The diagram shows the same.
 
 ## Not run
 

@@ -84,7 +84,7 @@ npm start   # http://localhost:8080
 
 ## Technical details
 
-- **Privacy:** the server keeps no state. Cleared blockers and deal terms live in the page and go away on reload. When a gateway is set, it receives the account facts and the visitor's IP address.
+- **Privacy:** the server keeps no state. Cleared blockers and deal terms live in the page and go away on reload. When a gateway is set, it receives the account facts and the visitor's IP address, if the proxy in front of the app passes one on in the header it reads. Without that header, as in a local run, the word "local" is sent instead.
 - **Forecast:** today's usage plus the room left in each workload, weighted by stage and cut to 0.4 of that while a blocker is open. New use ramps up over 18 months.
 - **Commit:** the suggestion is 90% of the average yearly forecast, rounded down to $50,000. It assumes 3 years, 15% discount and a ramp. Change those and it may no longer fit.
 - **Approvals:** over 15% discount goes to the deal desk, over 25% also to finance. Multi-year or ramped terms go to legal. A gap to the forecast goes to finance.

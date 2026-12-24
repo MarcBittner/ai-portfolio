@@ -37,7 +37,7 @@ The customers, purchases and dates are invented.
 
 - **One function decides access.** The customer view, the phone profile and the release check use the same result. It is only as shared as its callers: a screen that makes its own check, like the old ones kept here for comparison, can be wrong again.
 - **Repeats and late messages do not change the answer.** Messages are matched by id and replayed in the order things happened. That trusts the time each store puts on its message. A wrong time gives a wrong order.
-- **A refund ends access, also for paid time that is left.** An older renewal that arrives after it does not bring access back. One gap remains: a failed card payment dated after the refund, on the same subscription, opens access again.
+- **A refund ends the access that purchase gave, also for paid time that is left.** A customer with a second valid plan keeps access through that one. An older renewal of the refunded plan that arrives late does not bring it back. One gap remains: a failed card payment dated after the refund, on the same subscription, opens access again.
 - **A rule change is tried on the customers first.** The check compares the plan before and after for each sample customer, and holds the release if one loses. It looks at one fixed day, so a plan that would only end sooner is not reported.
 
 ![A held release with the customers who would lose access](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/paid-access-across-stores/docs/after.webp)
@@ -83,5 +83,5 @@ npm start   # http://localhost:8080
 - **Privacy:** the server stores nothing. Rule changes travel in the address of the request.
 - **Data:** 5 customers you can open and 60 generated ones that only the release check uses. The day is fixed in the data, so results do not drift.
 - **Limits:** store messages are sample records, not real webhooks, and no signature is checked. Access has two paid levels and four features.
-- **Tests:** cover each rule, repeated and reversed delivery, the release check and paths outside the web folder.
+- **Tests:** cover a card retry, a refund, a team seat, repeated and reversed delivery, the release check and paths outside the web folder. Some rules have no test, for example that a canceled plan runs to the end of the paid period, or that a removed team seat ends access.
 - **Not included:** sign-in, payments, or a connection to a store.
