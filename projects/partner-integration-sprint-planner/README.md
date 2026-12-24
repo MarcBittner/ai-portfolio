@@ -40,7 +40,7 @@ The teams, work items and dates are invented.
 - **Overload is reported, not refused.** A manager may overload someone on purpose, so the change is saved and flagged. The forecast then assumes the extra work rolls to a later sprint. Pressing the plan button replaces what you delegated by hand.
 - **Work stays inside its team.** The server refuses an owner from another team, not only the page. Capacity is still a plain rule, 0.8 points per day available. It does not know who is good at what.
 
-![One engineer over capacity and two objectives late after a manual change](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/partner-integration-sprint-planner/docs/after.webp)
+![Two engineers over capacity and two objectives late after a manual change](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/partner-integration-sprint-planner/docs/after.webp)
 
 ## Architecture
 

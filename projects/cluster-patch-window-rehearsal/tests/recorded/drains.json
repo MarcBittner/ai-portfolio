@@ -1,0 +1,3602 @@
+{
+ "kubernetes": "v1.38.0",
+ "as_is": [
+  {
+   "node": "cp-1",
+   "budgets": {
+    "oms/outage-api": [
+     3,
+     2,
+     3,
+     1
+    ],
+    "oms/switching-orders": [
+     2,
+     1,
+     2,
+     1
+    ],
+    "scada/event-bus": [
+     3,
+     2,
+     3,
+     1
+    ],
+    "scada/historian-db": [
+     3,
+     2,
+     2,
+     0
+    ],
+    "scada/iccp-link": [
+     1,
+     1,
+     1,
+     0
+    ],
+    "scada/scada-frontend": [
+     2,
+     1,
+     2,
+     1
+    ]
+   },
+   "before": [
+    "kube-system/coredns",
+    "kube-system/etcd-cp-1",
+    "kube-system/kube-proxy-n9q2c",
+    "monitoring/node-exporter-sd6bf"
+   ],
+   "exit": 0,
+   "output": [
+    "node/cp-1 cordoned",
+    "evicting pod kube-system/coredns-5979dfbc74-b7x7c",
+    "pod/coredns-5979dfbc74-b7x7c evicted",
+    "node/cp-1 drained",
+    "Warning: ignoring DaemonSet-managed Pods: kube-system/kube-proxy-n9q2c, monitoring/node-exporter-sd6bf"
+   ],
+   "pending": {},
+   "placed": [
+    [
+     "adms/load-forecast",
+     "wrk-2"
+    ],
+    [
+     "adms/power-flow",
+     "cmp-1"
+    ],
+    [
+     "adms/training-simulator",
+     "cmp-2"
+    ],
+    [
+     "kube-system/coredns",
+     "cp-2"
+    ],
+    [
+     "kube-system/coredns",
+     "cp-3"
+    ],
+    [
+     "monitoring/prometheus-0",
+     "wrk-2"
+    ],
+    [
+     "oms/map-tiles",
+     "wrk-3"
+    ],
+    [
+     "oms/map-tiles",
+     "wrk-3"
+    ],
+    [
+     "oms/outage-api",
+     "wrk-1"
+    ],
+    [
+     "oms/outage-api",
+     "wrk-2"
+    ],
+    [
+     "oms/outage-api",
+     "wrk-3"
+    ],
+    [
+     "oms/switching-orders",
+     "wrk-1"
+    ],
+    [
+     "oms/switching-orders",
+     "wrk-2"
+    ],
+    [
+     "scada/event-bus-0",
+     "wrk-1"
+    ],
+    [
+     "scada/event-bus-1",
+     "wrk-2"
+    ],
+    [
+     "scada/event-bus-2",
+     "wrk-3"
+    ],
+    [
+     "scada/historian-db-0",
+     "wrk-1"
+    ],
+    [
+     "scada/historian-db-1",
+     "wrk-2"
+    ],
+    [
+     "scada/historian-db-2",
+     "wrk-3"
+    ],
+    [
+     "scada/iccp-link",
+     "wrk-2"
+    ],
+    [
+     "scada/scada-frontend",
+     "wrk-1"
+    ],
+    [
+     "scada/scada-frontend",
+     "wrk-3"
+    ]
+   ]
+  },
+  {
+   "node": "cp-2",
+   "budgets": {
+    "oms/outage-api": [
+     3,
+     2,
+     3,
+     1
+    ],
+    "oms/switching-orders": [
+     2,
+     1,
+     2,
+     1
+    ],
+    "scada/event-bus": [
+     3,
+     2,
+     3,
+     1
+    ],
+    "scada/historian-db": [
+     3,
+     2,
+     2,
+     0
+    ],
+    "scada/iccp-link": [
+     1,
+     1,
+     1,
+     0
+    ],
+    "scada/scada-frontend": [
+     2,
+     1,
+     2,
+     1
+    ]
+   },
+   "before": [
+    "kube-system/coredns",
+    "kube-system/etcd-cp-2",
+    "kube-system/kube-proxy-ltnz9",
+    "monitoring/node-exporter-qctc8"
+   ],
+   "exit": 0,
+   "output": [
+    "node/cp-2 cordoned",
+    "evicting pod kube-system/coredns-5979dfbc74-d9sdd",
+    "pod/coredns-5979dfbc74-d9sdd evicted",
+    "node/cp-2 drained",
+    "Warning: ignoring DaemonSet-managed Pods: kube-system/kube-proxy-ltnz9, monitoring/node-exporter-qctc8"
+   ],
+   "pending": {},
+   "placed": [
+    [
+     "adms/load-forecast",
+     "wrk-2"
+    ],
+    [
+     "adms/power-flow",
+     "cmp-1"
+    ],
+    [
+     "adms/training-simulator",
+     "cmp-2"
+    ],
+    [
+     "kube-system/coredns",
+     "cp-1"
+    ],
+    [
+     "kube-system/coredns",
+     "cp-3"
+    ],
+    [
+     "monitoring/prometheus-0",
+     "wrk-2"
+    ],
+    [
+     "oms/map-tiles",
+     "wrk-3"
+    ],
+    [
+     "oms/map-tiles",
+     "wrk-3"
+    ],
+    [
+     "oms/outage-api",
+     "wrk-1"
+    ],
+    [
+     "oms/outage-api",
+     "wrk-2"
+    ],
+    [
+     "oms/outage-api",
+     "wrk-3"
+    ],
+    [
+     "oms/switching-orders",
+     "wrk-1"
+    ],
+    [
+     "oms/switching-orders",
+     "wrk-2"
+    ],
+    [
+     "scada/event-bus-0",
+     "wrk-1"
+    ],
+    [
+     "scada/event-bus-1",
+     "wrk-2"
+    ],
+    [
+     "scada/event-bus-2",
+     "wrk-3"
+    ],
+    [
+     "scada/historian-db-0",
+     "wrk-1"
+    ],
+    [
+     "scada/historian-db-1",
+     "wrk-2"
+    ],
+    [
+     "scada/historian-db-2",
+     "wrk-3"
+    ],
+    [
+     "scada/iccp-link",
+     "wrk-2"
+    ],
+    [
+     "scada/scada-frontend",
+     "wrk-1"
+    ],
+    [
+     "scada/scada-frontend",
+     "wrk-3"
+    ]
+   ]
+  },
+  {
+   "node": "cp-3",
+   "budgets": {
+    "oms/outage-api": [
+     3,
+     2,
+     3,
+     1
+    ],
+    "oms/switching-orders": [
+     2,
+     1,
+     2,
+     1
+    ],
+    "scada/event-bus": [
+     3,
+     2,
+     3,
+     1
+    ],
+    "scada/historian-db": [
+     3,
+     2,
+     2,
+     0
+    ],
+    "scada/iccp-link": [
+     1,
+     1,
+     1,
+     0
+    ],
+    "scada/scada-frontend": [
+     2,
+     1,
+     2,
+     1
+    ]
+   },
+   "before": [
+    "kube-system/coredns",
+    "kube-system/etcd-cp-3",
+    "kube-system/kube-proxy-c84md",
+    "monitoring/node-exporter-7wb5r"
+   ],
+   "exit": 0,
+   "output": [
+    "node/cp-3 cordoned",
+    "evicting pod kube-system/coredns-5979dfbc74-kspv6",
+    "pod/coredns-5979dfbc74-kspv6 evicted",
+    "node/cp-3 drained",
+    "Warning: ignoring DaemonSet-managed Pods: kube-system/kube-proxy-c84md, monitoring/node-exporter-7wb5r"
+   ],
+   "pending": {},
+   "placed": [
+    [
+     "adms/load-forecast",
+     "wrk-2"
+    ],
+    [
+     "adms/power-flow",
+     "cmp-1"
+    ],
+    [
+     "adms/training-simulator",
+     "cmp-2"
+    ],
+    [
+     "kube-system/coredns",
+     "cp-1"
+    ],
+    [
+     "kube-system/coredns",
+     "cp-2"
+    ],
+    [
+     "monitoring/prometheus-0",
+     "wrk-2"
+    ],
+    [
+     "oms/map-tiles",
+     "wrk-3"
+    ],
+    [
+     "oms/map-tiles",
+     "wrk-3"
+    ],
+    [
+     "oms/outage-api",
+     "wrk-1"
+    ],
+    [
+     "oms/outage-api",
+     "wrk-2"
+    ],
+    [
+     "oms/outage-api",
+     "wrk-3"
+    ],
+    [
+     "oms/switching-orders",
+     "wrk-1"
+    ],
+    [
+     "oms/switching-orders",
+     "wrk-2"
+    ],
+    [
+     "scada/event-bus-0",
+     "wrk-1"
+    ],
+    [
+     "scada/event-bus-1",
+     "wrk-2"
+    ],
+    [
+     "scada/event-bus-2",
+     "wrk-3"
+    ],
+    [
+     "scada/historian-db-0",
+     "wrk-1"
+    ],
+    [
+     "scada/historian-db-1",
+     "wrk-2"
+    ],
+    [
+     "scada/historian-db-2",
+     "wrk-3"
+    ],
+    [
+     "scada/iccp-link",
+     "wrk-2"
+    ],
+    [
+     "scada/scada-frontend",
+     "wrk-1"
+    ],
+    [
+     "scada/scada-frontend",
+     "wrk-3"
+    ]
+   ]
+  },
+  {
+   "node": "wrk-1",
+   "budgets": {
+    "oms/outage-api": [
+     3,
+     2,
+     3,
+     1
+    ],
+    "oms/switching-orders": [
+     2,
+     1,
+     2,
+     1
+    ],
+    "scada/event-bus": [
+     3,
+     2,
+     3,
+     1
+    ],
+    "scada/historian-db": [
+     3,
+     2,
+     2,
+     0
+    ],
+    "scada/iccp-link": [
+     1,
+     1,
+     1,
+     0
+    ],
+    "scada/scada-frontend": [
+     2,
+     1,
+     2,
+     1
+    ]
+   },
+   "before": [
+    "kube-system/kube-proxy-75bj2",
+    "monitoring/node-exporter-b4n4d",
+    "oms/outage-api",
+    "oms/switching-orders",
+    "scada/event-bus-0",
+    "scada/historian-db-0",
+    "scada/scada-frontend"
+   ],
+   "exit": 1,
+   "output": [
+    "node/wrk-1 cordoned",
+    "evicting pod scada/scada-frontend-6fb46dcdcc-ctxkl",
+    "evicting pod oms/outage-api-f6dd4668-8gdbz",
+    "evicting pod scada/historian-db-0",
+    "evicting pod scada/event-bus-0",
+    "evicting pod oms/switching-orders-8c67bb7db-76fw4",
+    "pod/scada-frontend-6fb46dcdcc-ctxkl evicted",
+    "pod/outage-api-f6dd4668-8gdbz evicted",
+    "pod/switching-orders-8c67bb7db-76fw4 evicted",
+    "pod/event-bus-0 evicted",
+    "Warning: ignoring DaemonSet-managed Pods: kube-system/kube-proxy-75bj2, monitoring/node-exporter-b4n4d",
+    "error when evicting pods/\"historian-db-0\" -n \"scada\" (will retry after 5s): Cannot evict pod as it would violate the pod's disruption budget.",
+    "There are pending pods in node \"wrk-1\" when an error occurred: error when evicting pods/\"historian-db-0\" -n \"scada\": global timeout reached: 7s",
+    "pod/historian-db-0",
+    "error: unable to drain node \"wrk-1\" due to error: error when evicting pods/\"historian-db-0\" -n \"scada\": global timeout reached: 7s, continuing command...",
+    "There are pending nodes to be drained:",
+    " wrk-1",
+    "error when evicting pods/\"historian-db-0\" -n \"scada\": global timeout reached: 7s"
+   ],
+   "pending": {
+    "scada/event-bus-0": "0/8 nodes are available: 1 node(s) were unschedulable, 2 node(s) didn't match PersistentVolume's node affinity, 5 node(s) had untolerated taint(s). preemption: 0/8 nodes are available: 8 Preemption is not helpful for scheduling."
+   },
+   "placed": [
+    [
+     "adms/load-forecast",
+     "wrk-2"
+    ],
+    [
+     "adms/power-flow",
+     "cmp-1"
+    ],
+    [
+     "adms/training-simulator",
+     "cmp-2"
+    ],
+    [
+     "kube-system/coredns",
+     "cp-1"
+    ],
+    [
+     "kube-system/coredns",
+     "cp-2"
+    ],
+    [
+     "monitoring/prometheus-0",
+     "wrk-2"
+    ],
+    [
+     "oms/map-tiles",
+     "wrk-3"
+    ],
+    [
+     "oms/map-tiles",
+     "wrk-3"
+    ],
+    [
+     "oms/outage-api",
+     "wrk-2"
+    ],
+    [
+     "oms/outage-api",
+     "wrk-3"
+    ],
+    [
+     "oms/outage-api",
+     "wrk-3"
+    ],
+    [
+     "oms/switching-orders",
+     "wrk-2"
+    ],
+    [
+     "oms/switching-orders",
+     "wrk-3"
+    ],
+    [
+     "scada/event-bus-1",
+     "wrk-2"
+    ],
+    [
+     "scada/event-bus-2",
+     "wrk-3"
+    ],
+    [
+     "scada/historian-db-0",
+     "wrk-1"
+    ],
+    [
+     "scada/historian-db-1",
+     "wrk-2"
+    ],
+    [
+     "scada/historian-db-2",
+     "wrk-3"
+    ],
+    [
+     "scada/iccp-link",
+     "wrk-2"
+    ],
+    [
+     "scada/scada-frontend",
+     "wrk-2"
+    ],
+    [
+     "scada/scada-frontend",
+     "wrk-3"
+    ]
+   ]
+  },
+  {
+   "node": "wrk-2",
+   "budgets": {
+    "oms/outage-api": [
+     3,
+     2,
+     3,
+     1
+    ],
+    "oms/switching-orders": [
+     2,
+     1,
+     2,
+     1
+    ],
+    "scada/event-bus": [
+     3,
+     2,
+     3,
+     1
+    ],
+    "scada/historian-db": [
+     3,
+     2,
+     2,
+     0
+    ],
+    "scada/iccp-link": [
+     1,
+     1,
+     1,
+     0
+    ],
+    "scada/scada-frontend": [
+     2,
+     1,
+     2,
+     1
+    ]
+   },
+   "before": [
+    "adms/load-forecast",
+    "kube-system/kube-proxy-ctgxd",
+    "monitoring/node-exporter-ghlwj",
+    "monitoring/prometheus-0",
+    "oms/outage-api",
+    "oms/switching-orders",
+    "scada/event-bus-1",
+    "scada/historian-db-1",
+    "scada/iccp-link",
+    "scada/scada-frontend"
+   ],
+   "exit": 1,
+   "output": [
+    "node/wrk-2 cordoned",
+    "evicting pod adms/load-forecast-7d4ccd4fbc-4mdjr",
+    "evicting pod oms/outage-api-f6dd4668-ltpcp",
+    "evicting pod scada/scada-frontend-6fb46dcdcc-xvf8d",
+    "evicting pod oms/switching-orders-8c67bb7db-hczf2",
+    "evicting pod scada/event-bus-1",
+    "evicting pod scada/historian-db-1",
+    "evicting pod scada/iccp-link-d5bf7f9fd-7vlg5",
+    "evicting pod monitoring/prometheus-0",
+    "pod/scada-frontend-6fb46dcdcc-xvf8d evicted",
+    "pod/prometheus-0 evicted",
+    "pod/load-forecast-7d4ccd4fbc-4mdjr evicted",
+    "pod/outage-api-f6dd4668-ltpcp evicted",
+    "pod/switching-orders-8c67bb7db-hczf2 evicted",
+    "pod/event-bus-1 evicted",
+    "Warning: ignoring DaemonSet-managed Pods: kube-system/kube-proxy-ctgxd, monitoring/node-exporter-ghlwj",
+    "error when evicting pods/\"iccp-link-d5bf7f9fd-7vlg5\" -n \"scada\" (will retry after 5s): Cannot evict pod as it would violate the pod's disruption budget.",
+    "error when evicting pods/\"historian-db-1\" -n \"scada\" (will retry after 5s): Cannot evict pod as it would violate the pod's disruption budget.",
+    "There are pending pods in node \"wrk-2\" when an error occurred: [error when evicting pods/\"historian-db-1\" -n \"scada\": global timeout reached: 7s, error when evicting pods/\"iccp-link-d5bf7f9fd-7vlg5\" -n \"scada\": global timeout reached: 7s]",
+    "pod/historian-db-1",
+    "pod/iccp-link-d5bf7f9fd-7vlg5",
+    "error: unable to drain node \"wrk-2\" due to error: [error when evicting pods/\"historian-db-1\" -n \"scada\": global timeout reached: 7s, error when evicting pods/\"iccp-link-d5bf7f9fd-7vlg5\" -n \"scada\": global timeout reached: 7s], continuing command...",
+    "There are pending nodes to be drained:",
+    " wrk-2",
+    "error when evicting pods/\"historian-db-1\" -n \"scada\": global timeout reached: 7s",
+    "error when evicting pods/\"iccp-link-d5bf7f9fd-7vlg5\" -n \"scada\": global timeout reached: 7s"
+   ],
+   "pending": {
+    "scada/event-bus-1": "0/8 nodes are available: 1 node(s) were unschedulable, 2 node(s) didn't match PersistentVolume's node affinity, 5 node(s) had untolerated taint(s). preemption: 0/8 nodes are available: 8 Preemption is not helpful for scheduling."
+   },
+   "placed": [
+    [
+     "adms/load-forecast",
+     "wrk-1"
+    ],
+    [
+     "adms/power-flow",
+     "cmp-1"
+    ],
+    [
+     "adms/training-simulator",
+     "cmp-2"
+    ],
+    [
+     "kube-system/coredns",
+     "cp-1"
+    ],
+    [
+     "kube-system/coredns",
+     "cp-2"
+    ],
+    [
+     "monitoring/prometheus-0",
+     "wrk-1"
+    ],
+    [
+     "oms/map-tiles",
+     "wrk-3"
+    ],
+    [
+     "oms/map-tiles",
+     "wrk-3"
+    ],
+    [
+     "oms/outage-api",
+     "wrk-1"
+    ],
+    [
+     "oms/outage-api",
+     "wrk-3"
+    ],
+    [
+     "oms/outage-api",
+     "wrk-3"
+    ],
+    [
+     "oms/switching-orders",
+     "wrk-1"
+    ],
+    [
+     "oms/switching-orders",
+     "wrk-3"
+    ],
+    [
+     "scada/event-bus-0",
+     "wrk-1"
+    ],
+    [
+     "scada/event-bus-2",
+     "wrk-3"
+    ],
+    [
+     "scada/historian-db-0",
+     "wrk-1"
+    ],
+    [
+     "scada/historian-db-1",
+     "wrk-2"
+    ],
+    [
+     "scada/historian-db-2",
+     "wrk-3"
+    ],
+    [
+     "scada/iccp-link",
+     "wrk-2"
+    ],
+    [
+     "scada/scada-frontend",
+     "wrk-1"
+    ],
+    [
+     "scada/scada-frontend",
+     "wrk-3"
+    ]
+   ]
+  },
+  {
+   "node": "wrk-3",
+   "budgets": {
+    "oms/outage-api": [
+     3,
+     2,
+     3,
+     1
+    ],
+    "oms/switching-orders": [
+     2,
+     1,
+     2,
+     1
+    ],
+    "scada/event-bus": [
+     3,
+     2,
+     3,
+     1
+    ],
+    "scada/historian-db": [
+     3,
+     2,
+     2,
+     0
+    ],
+    "scada/iccp-link": [
+     1,
+     1,
+     1,
+     0
+    ],
+    "scada/scada-frontend": [
+     2,
+     1,
+     2,
+     1
+    ]
+   },
+   "before": [
+    "kube-system/kube-proxy-sz5sd",
+    "monitoring/node-exporter-ww9wt",
+    "oms/map-tiles",
+    "oms/map-tiles",
+    "oms/outage-api",
+    "oms/outage-api",
+    "oms/switching-orders",
+    "scada/event-bus-2",
+    "scada/historian-db-2",
+    "scada/scada-frontend"
+   ],
+   "exit": 0,
+   "output": [
+    "node/wrk-3 cordoned",
+    "evicting pod scada/scada-frontend-6fb46dcdcc-wjfs2",
+    "evicting pod oms/map-tiles-8946bcc9d-t2x5q",
+    "evicting pod oms/map-tiles-8946bcc9d-dbhgs",
+    "evicting pod oms/switching-orders-8c67bb7db-52hmx",
+    "evicting pod scada/event-bus-2",
+    "evicting pod scada/historian-db-2",
+    "evicting pod oms/outage-api-f6dd4668-b5c4c",
+    "evicting pod oms/outage-api-f6dd4668-lzz75",
+    "pod/outage-api-f6dd4668-b5c4c evicted",
+    "pod/scada-frontend-6fb46dcdcc-wjfs2 evicted",
+    "pod/map-tiles-8946bcc9d-dbhgs evicted",
+    "pod/map-tiles-8946bcc9d-t2x5q evicted",
+    "pod/historian-db-2 evicted",
+    "pod/event-bus-2 evicted",
+    "pod/switching-orders-8c67bb7db-52hmx evicted",
+    "pod/outage-api-f6dd4668-lzz75 evicted",
+    "node/wrk-3 drained",
+    "Warning: ignoring DaemonSet-managed Pods: kube-system/kube-proxy-sz5sd, monitoring/node-exporter-ww9wt"
+   ],
+   "pending": {
+    "scada/event-bus-2": "0/8 nodes are available: 1 node(s) were unschedulable, 2 node(s) didn't match PersistentVolume's node affinity, 5 node(s) had untolerated taint(s). preemption: 0/8 nodes are available: 8 Preemption is not helpful for scheduling.",
+    "scada/historian-db-2": "0/8 nodes are available: 1 Insufficient cpu, 1 Insufficient memory, 1 node(s) didn't match PersistentVolume's node affinity, 1 node(s) were unschedulable, 5 node(s) had untolerated taint(s). preemption: 0/8 nodes are available: 1 No preemption victims found for incoming pod, 7 Preemption is not helpful for scheduling."
+   },
+   "placed": [
+    [
+     "adms/load-forecast",
+     "wrk-1"
+    ],
+    [
+     "adms/power-flow",
+     "cmp-1"
+    ],
+    [
+     "adms/training-simulator",
+     "cmp-2"
+    ],
+    [
+     "kube-system/coredns",
+     "cp-1"
+    ],
+    [
+     "kube-system/coredns",
+     "cp-2"
+    ],
+    [
+     "monitoring/prometheus-0",
+     "wrk-1"
+    ],
+    [
+     "oms/map-tiles",
+     "wrk-1"
+    ],
+    [
+     "oms/map-tiles",
+     "wrk-2"
+    ],
+    [
+     "oms/outage-api",
+     "wrk-1"
+    ],
+    [
+     "oms/outage-api",
+     "wrk-2"
+    ],
+    [
+     "oms/outage-api",
+     "wrk-2"
+    ],
+    [
+     "oms/switching-orders",
+     "wrk-1"
+    ],
+    [
+     "oms/switching-orders",
+     "wrk-2"
+    ],
+    [
+     "scada/event-bus-0",
+     "wrk-1"
+    ],
+    [
+     "scada/event-bus-1",
+     "wrk-2"
+    ],
+    [
+     "scada/historian-db-0",
+     "wrk-1"
+    ],
+    [
+     "scada/historian-db-1",
+     "wrk-2"
+    ],
+    [
+     "scada/iccp-link",
+     "wrk-2"
+    ],
+    [
+     "scada/scada-frontend",
+     "wrk-1"
+    ],
+    [
+     "scada/scada-frontend",
+     "wrk-2"
+    ]
+   ]
+  },
+  {
+   "node": "cmp-1",
+   "budgets": {
+    "oms/outage-api": [
+     3,
+     2,
+     3,
+     1
+    ],
+    "oms/switching-orders": [
+     2,
+     1,
+     2,
+     1
+    ],
+    "scada/event-bus": [
+     3,
+     2,
+     3,
+     1
+    ],
+    "scada/historian-db": [
+     3,
+     2,
+     2,
+     0
+    ],
+    "scada/iccp-link": [
+     1,
+     1,
+     1,
+     0
+    ],
+    "scada/scada-frontend": [
+     2,
+     1,
+     2,
+     1
+    ]
+   },
+   "before": [
+    "adms/power-flow",
+    "kube-system/kube-proxy-kl9z7",
+    "monitoring/node-exporter-wb9pq"
+   ],
+   "exit": 0,
+   "output": [
+    "node/cmp-1 cordoned",
+    "evicting pod adms/power-flow-65c97695b4-zbx56",
+    "pod/power-flow-65c97695b4-zbx56 evicted",
+    "node/cmp-1 drained",
+    "Warning: ignoring DaemonSet-managed Pods: kube-system/kube-proxy-kl9z7, monitoring/node-exporter-wb9pq"
+   ],
+   "pending": {
+    "adms/power-flow": "0/8 nodes are available: 1 Insufficient memory, 1 node(s) were unschedulable, 3 node(s) didn't match Pod's node affinity/selector, 3 node(s) had untolerated taint(s). preemption: 0/8 nodes are available: 1 No preemption victims found for incoming pod, 7 Preemption is not helpful for scheduling."
+   },
+   "placed": [
+    [
+     "adms/load-forecast",
+     "wrk-1"
+    ],
+    [
+     "adms/training-simulator",
+     "cmp-2"
+    ],
+    [
+     "kube-system/coredns",
+     "cp-1"
+    ],
+    [
+     "kube-system/coredns",
+     "cp-2"
+    ],
+    [
+     "monitoring/prometheus-0",
+     "wrk-1"
+    ],
+    [
+     "oms/map-tiles",
+     "wrk-1"
+    ],
+    [
+     "oms/map-tiles",
+     "wrk-2"
+    ],
+    [
+     "oms/outage-api",
+     "wrk-1"
+    ],
+    [
+     "oms/outage-api",
+     "wrk-2"
+    ],
+    [
+     "oms/outage-api",
+     "wrk-2"
+    ],
+    [
+     "oms/switching-orders",
+     "wrk-1"
+    ],
+    [
+     "oms/switching-orders",
+     "wrk-2"
+    ],
+    [
+     "scada/event-bus-0",
+     "wrk-1"
+    ],
+    [
+     "scada/event-bus-1",
+     "wrk-2"
+    ],
+    [
+     "scada/event-bus-2",
+     "wrk-3"
+    ],
+    [
+     "scada/historian-db-0",
+     "wrk-1"
+    ],
+    [
+     "scada/historian-db-1",
+     "wrk-2"
+    ],
+    [
+     "scada/historian-db-2",
+     "wrk-3"
+    ],
+    [
+     "scada/iccp-link",
+     "wrk-2"
+    ],
+    [
+     "scada/scada-frontend",
+     "wrk-1"
+    ],
+    [
+     "scada/scada-frontend",
+     "wrk-2"
+    ]
+   ]
+  },
+  {
+   "node": "cmp-2",
+   "budgets": {
+    "oms/outage-api": [
+     3,
+     2,
+     3,
+     1
+    ],
+    "oms/switching-orders": [
+     2,
+     1,
+     2,
+     1
+    ],
+    "scada/event-bus": [
+     3,
+     2,
+     3,
+     1
+    ],
+    "scada/historian-db": [
+     3,
+     2,
+     2,
+     0
+    ],
+    "scada/iccp-link": [
+     1,
+     1,
+     1,
+     0
+    ],
+    "scada/scada-frontend": [
+     2,
+     1,
+     2,
+     1
+    ]
+   },
+   "before": [
+    "adms/training-simulator",
+    "kube-system/kube-proxy-vkqfm",
+    "monitoring/node-exporter-7sgbj"
+   ],
+   "exit": 0,
+   "output": [
+    "node/cmp-2 cordoned",
+    "evicting pod adms/training-simulator-6d5db74c48-8lcb4",
+    "pod/training-simulator-6d5db74c48-8lcb4 evicted",
+    "node/cmp-2 drained",
+    "Warning: ignoring DaemonSet-managed Pods: kube-system/kube-proxy-vkqfm, monitoring/node-exporter-7sgbj"
+   ],
+   "pending": {
+    "adms/training-simulator": "0/8 nodes are available: 1 Insufficient memory, 1 node(s) were unschedulable, 3 node(s) didn't match Pod's node affinity/selector, 3 node(s) had untolerated taint(s). preemption: 0/8 nodes are available: 1 No preemption victims found for incoming pod, 7 Preemption is not helpful for scheduling."
+   },
+   "placed": [
+    [
+     "adms/load-forecast",
+     "wrk-1"
+    ],
+    [
+     "adms/power-flow",
+     "cmp-1"
+    ],
+    [
+     "kube-system/coredns",
+     "cp-1"
+    ],
+    [
+     "kube-system/coredns",
+     "cp-2"
+    ],
+    [
+     "monitoring/prometheus-0",
+     "wrk-1"
+    ],
+    [
+     "oms/map-tiles",
+     "wrk-1"
+    ],
+    [
+     "oms/map-tiles",
+     "wrk-2"
+    ],
+    [
+     "oms/outage-api",
+     "wrk-1"
+    ],
+    [
+     "oms/outage-api",
+     "wrk-2"
+    ],
+    [
+     "oms/outage-api",
+     "wrk-2"
+    ],
+    [
+     "oms/switching-orders",
+     "wrk-1"
+    ],
+    [
+     "oms/switching-orders",
+     "wrk-2"
+    ],
+    [
+     "scada/event-bus-0",
+     "wrk-1"
+    ],
+    [
+     "scada/event-bus-1",
+     "wrk-2"
+    ],
+    [
+     "scada/event-bus-2",
+     "wrk-3"
+    ],
+    [
+     "scada/historian-db-0",
+     "wrk-1"
+    ],
+    [
+     "scada/historian-db-1",
+     "wrk-2"
+    ],
+    [
+     "scada/historian-db-2",
+     "wrk-3"
+    ],
+    [
+     "scada/iccp-link",
+     "wrk-2"
+    ],
+    [
+     "scada/scada-frontend",
+     "wrk-1"
+    ],
+    [
+     "scada/scada-frontend",
+     "wrk-2"
+    ]
+   ]
+  }
+ ],
+ "repaired": [
+  {
+   "node": "cp-1",
+   "budgets": {
+    "oms/outage-api": [
+     3,
+     2,
+     3,
+     1
+    ],
+    "oms/switching-orders": [
+     2,
+     1,
+     2,
+     1
+    ],
+    "scada/event-bus": [
+     3,
+     2,
+     3,
+     1
+    ],
+    "scada/historian-db": [
+     3,
+     2,
+     3,
+     1
+    ],
+    "scada/iccp-link": [
+     2,
+     1,
+     2,
+     1
+    ],
+    "scada/scada-frontend": [
+     2,
+     1,
+     2,
+     1
+    ]
+   },
+   "before": [
+    "kube-system/coredns",
+    "kube-system/etcd-cp-1",
+    "kube-system/kube-proxy-tzrxc",
+    "monitoring/node-exporter-ksbqb"
+   ],
+   "exit": 0,
+   "output": [
+    "node/cp-1 cordoned",
+    "evicting pod kube-system/coredns-5979dfbc74-6lvzb",
+    "pod/coredns-5979dfbc74-6lvzb evicted",
+    "node/cp-1 drained",
+    "Warning: ignoring DaemonSet-managed Pods: kube-system/kube-proxy-tzrxc, monitoring/node-exporter-ksbqb"
+   ],
+   "pending": {},
+   "placed": [
+    [
+     "adms/load-forecast",
+     "wrk-2"
+    ],
+    [
+     "adms/power-flow",
+     "cmp-1"
+    ],
+    [
+     "kube-system/coredns",
+     "cp-2"
+    ],
+    [
+     "kube-system/coredns",
+     "cp-3"
+    ],
+    [
+     "monitoring/prometheus-0",
+     "wrk-2"
+    ],
+    [
+     "oms/map-tiles",
+     "wrk-3"
+    ],
+    [
+     "oms/map-tiles",
+     "wrk-3"
+    ],
+    [
+     "oms/outage-api",
+     "wrk-1"
+    ],
+    [
+     "oms/outage-api",
+     "wrk-2"
+    ],
+    [
+     "oms/outage-api",
+     "wrk-3"
+    ],
+    [
+     "oms/switching-orders",
+     "wrk-1"
+    ],
+    [
+     "oms/switching-orders",
+     "wrk-2"
+    ],
+    [
+     "scada/event-bus-0",
+     "wrk-1"
+    ],
+    [
+     "scada/event-bus-1",
+     "wrk-2"
+    ],
+    [
+     "scada/event-bus-2",
+     "wrk-3"
+    ],
+    [
+     "scada/historian-db-0",
+     "wrk-1"
+    ],
+    [
+     "scada/historian-db-1",
+     "wrk-2"
+    ],
+    [
+     "scada/historian-db-2",
+     "wrk-3"
+    ],
+    [
+     "scada/iccp-link",
+     "wrk-1"
+    ],
+    [
+     "scada/iccp-link",
+     "wrk-2"
+    ],
+    [
+     "scada/scada-frontend",
+     "wrk-1"
+    ],
+    [
+     "scada/scada-frontend",
+     "wrk-3"
+    ]
+   ]
+  },
+  {
+   "node": "cp-2",
+   "budgets": {
+    "oms/outage-api": [
+     3,
+     2,
+     3,
+     1
+    ],
+    "oms/switching-orders": [
+     2,
+     1,
+     2,
+     1
+    ],
+    "scada/event-bus": [
+     3,
+     2,
+     3,
+     1
+    ],
+    "scada/historian-db": [
+     3,
+     2,
+     3,
+     1
+    ],
+    "scada/iccp-link": [
+     2,
+     1,
+     2,
+     1
+    ],
+    "scada/scada-frontend": [
+     2,
+     1,
+     2,
+     1
+    ]
+   },
+   "before": [
+    "kube-system/coredns",
+    "kube-system/etcd-cp-2",
+    "kube-system/kube-proxy-pxmtx",
+    "monitoring/node-exporter-k687v"
+   ],
+   "exit": 0,
+   "output": [
+    "node/cp-2 cordoned",
+    "evicting pod kube-system/coredns-5979dfbc74-76mgh",
+    "pod/coredns-5979dfbc74-76mgh evicted",
+    "node/cp-2 drained",
+    "Warning: ignoring DaemonSet-managed Pods: kube-system/kube-proxy-pxmtx, monitoring/node-exporter-k687v"
+   ],
+   "pending": {},
+   "placed": [
+    [
+     "adms/load-forecast",
+     "wrk-2"
+    ],
+    [
+     "adms/power-flow",
+     "cmp-1"
+    ],
+    [
+     "kube-system/coredns",
+     "cp-1"
+    ],
+    [
+     "kube-system/coredns",
+     "cp-3"
+    ],
+    [
+     "monitoring/prometheus-0",
+     "wrk-2"
+    ],
+    [
+     "oms/map-tiles",
+     "wrk-3"
+    ],
+    [
+     "oms/map-tiles",
+     "wrk-3"
+    ],
+    [
+     "oms/outage-api",
+     "wrk-1"
+    ],
+    [
+     "oms/outage-api",
+     "wrk-2"
+    ],
+    [
+     "oms/outage-api",
+     "wrk-3"
+    ],
+    [
+     "oms/switching-orders",
+     "wrk-1"
+    ],
+    [
+     "oms/switching-orders",
+     "wrk-2"
+    ],
+    [
+     "scada/event-bus-0",
+     "wrk-1"
+    ],
+    [
+     "scada/event-bus-1",
+     "wrk-2"
+    ],
+    [
+     "scada/event-bus-2",
+     "wrk-3"
+    ],
+    [
+     "scada/historian-db-0",
+     "wrk-1"
+    ],
+    [
+     "scada/historian-db-1",
+     "wrk-2"
+    ],
+    [
+     "scada/historian-db-2",
+     "wrk-3"
+    ],
+    [
+     "scada/iccp-link",
+     "wrk-1"
+    ],
+    [
+     "scada/iccp-link",
+     "wrk-2"
+    ],
+    [
+     "scada/scada-frontend",
+     "wrk-1"
+    ],
+    [
+     "scada/scada-frontend",
+     "wrk-3"
+    ]
+   ]
+  },
+  {
+   "node": "cp-3",
+   "budgets": {
+    "oms/outage-api": [
+     3,
+     2,
+     3,
+     1
+    ],
+    "oms/switching-orders": [
+     2,
+     1,
+     2,
+     1
+    ],
+    "scada/event-bus": [
+     3,
+     2,
+     3,
+     1
+    ],
+    "scada/historian-db": [
+     3,
+     2,
+     3,
+     1
+    ],
+    "scada/iccp-link": [
+     2,
+     1,
+     2,
+     1
+    ],
+    "scada/scada-frontend": [
+     2,
+     1,
+     2,
+     1
+    ]
+   },
+   "before": [
+    "kube-system/coredns",
+    "kube-system/etcd-cp-3",
+    "kube-system/kube-proxy-crx8g",
+    "monitoring/node-exporter-27n5f"
+   ],
+   "exit": 0,
+   "output": [
+    "node/cp-3 cordoned",
+    "evicting pod kube-system/coredns-5979dfbc74-s48zd",
+    "pod/coredns-5979dfbc74-s48zd evicted",
+    "node/cp-3 drained",
+    "Warning: ignoring DaemonSet-managed Pods: kube-system/kube-proxy-crx8g, monitoring/node-exporter-27n5f"
+   ],
+   "pending": {},
+   "placed": [
+    [
+     "adms/load-forecast",
+     "wrk-2"
+    ],
+    [
+     "adms/power-flow",
+     "cmp-1"
+    ],
+    [
+     "kube-system/coredns",
+     "cp-1"
+    ],
+    [
+     "kube-system/coredns",
+     "cp-2"
+    ],
+    [
+     "monitoring/prometheus-0",
+     "wrk-2"
+    ],
+    [
+     "oms/map-tiles",
+     "wrk-3"
+    ],
+    [
+     "oms/map-tiles",
+     "wrk-3"
+    ],
+    [
+     "oms/outage-api",
+     "wrk-1"
+    ],
+    [
+     "oms/outage-api",
+     "wrk-2"
+    ],
+    [
+     "oms/outage-api",
+     "wrk-3"
+    ],
+    [
+     "oms/switching-orders",
+     "wrk-1"
+    ],
+    [
+     "oms/switching-orders",
+     "wrk-2"
+    ],
+    [
+     "scada/event-bus-0",
+     "wrk-1"
+    ],
+    [
+     "scada/event-bus-1",
+     "wrk-2"
+    ],
+    [
+     "scada/event-bus-2",
+     "wrk-3"
+    ],
+    [
+     "scada/historian-db-0",
+     "wrk-1"
+    ],
+    [
+     "scada/historian-db-1",
+     "wrk-2"
+    ],
+    [
+     "scada/historian-db-2",
+     "wrk-3"
+    ],
+    [
+     "scada/iccp-link",
+     "wrk-1"
+    ],
+    [
+     "scada/iccp-link",
+     "wrk-2"
+    ],
+    [
+     "scada/scada-frontend",
+     "wrk-1"
+    ],
+    [
+     "scada/scada-frontend",
+     "wrk-3"
+    ]
+   ]
+  },
+  {
+   "node": "wrk-1",
+   "budgets": {
+    "oms/outage-api": [
+     3,
+     2,
+     3,
+     1
+    ],
+    "oms/switching-orders": [
+     2,
+     1,
+     2,
+     1
+    ],
+    "scada/event-bus": [
+     3,
+     2,
+     3,
+     1
+    ],
+    "scada/historian-db": [
+     3,
+     2,
+     3,
+     1
+    ],
+    "scada/iccp-link": [
+     2,
+     1,
+     2,
+     1
+    ],
+    "scada/scada-frontend": [
+     2,
+     1,
+     2,
+     1
+    ]
+   },
+   "before": [
+    "kube-system/kube-proxy-p59mk",
+    "monitoring/node-exporter-btlbb",
+    "oms/outage-api",
+    "oms/switching-orders",
+    "scada/event-bus-0",
+    "scada/historian-db-0",
+    "scada/iccp-link",
+    "scada/scada-frontend"
+   ],
+   "exit": 0,
+   "output": [
+    "node/wrk-1 cordoned",
+    "evicting pod scada/scada-frontend-6fb46dcdcc-8zv9t",
+    "evicting pod scada/event-bus-0",
+    "evicting pod scada/historian-db-0",
+    "evicting pod oms/outage-api-f6dd4668-dhbqd",
+    "evicting pod scada/iccp-link-d5bf7f9fd-8dgsk",
+    "evicting pod oms/switching-orders-8c67bb7db-2fcpk",
+    "pod/iccp-link-d5bf7f9fd-8dgsk evicted",
+    "pod/historian-db-0 evicted",
+    "pod/switching-orders-8c67bb7db-2fcpk evicted",
+    "pod/scada-frontend-6fb46dcdcc-8zv9t evicted",
+    "pod/outage-api-f6dd4668-dhbqd evicted",
+    "pod/event-bus-0 evicted",
+    "node/wrk-1 drained",
+    "Warning: ignoring DaemonSet-managed Pods: kube-system/kube-proxy-p59mk, monitoring/node-exporter-btlbb"
+   ],
+   "pending": {
+    "scada/event-bus-0": "0/8 nodes are available: 1 node(s) were unschedulable, 2 node(s) didn't match PersistentVolume's node affinity, 5 node(s) had untolerated taint(s). preemption: 0/8 nodes are available: 8 Preemption is not helpful for scheduling.",
+    "scada/historian-db-0": "0/8 nodes are available: 1 Insufficient memory, 1 node(s) were unschedulable, 2 Insufficient cpu, 5 node(s) had untolerated taint(s). preemption: 0/8 nodes are available: 2 No preemption victims found for incoming pod, 6 Preemption is not helpful for scheduling."
+   },
+   "placed": [
+    [
+     "adms/load-forecast",
+     "wrk-2"
+    ],
+    [
+     "adms/power-flow",
+     "cmp-1"
+    ],
+    [
+     "kube-system/coredns",
+     "cp-1"
+    ],
+    [
+     "kube-system/coredns",
+     "cp-2"
+    ],
+    [
+     "monitoring/prometheus-0",
+     "wrk-2"
+    ],
+    [
+     "oms/map-tiles",
+     "wrk-3"
+    ],
+    [
+     "oms/map-tiles",
+     "wrk-3"
+    ],
+    [
+     "oms/outage-api",
+     "wrk-2"
+    ],
+    [
+     "oms/outage-api",
+     "wrk-3"
+    ],
+    [
+     "oms/outage-api",
+     "wrk-3"
+    ],
+    [
+     "oms/switching-orders",
+     "wrk-2"
+    ],
+    [
+     "oms/switching-orders",
+     "wrk-3"
+    ],
+    [
+     "scada/event-bus-1",
+     "wrk-2"
+    ],
+    [
+     "scada/event-bus-2",
+     "wrk-3"
+    ],
+    [
+     "scada/historian-db-1",
+     "wrk-2"
+    ],
+    [
+     "scada/historian-db-2",
+     "wrk-3"
+    ],
+    [
+     "scada/iccp-link",
+     "wrk-2"
+    ],
+    [
+     "scada/iccp-link",
+     "wrk-3"
+    ],
+    [
+     "scada/scada-frontend",
+     "wrk-2"
+    ],
+    [
+     "scada/scada-frontend",
+     "wrk-3"
+    ]
+   ]
+  },
+  {
+   "node": "wrk-2",
+   "budgets": {
+    "oms/outage-api": [
+     3,
+     2,
+     3,
+     1
+    ],
+    "oms/switching-orders": [
+     2,
+     1,
+     2,
+     1
+    ],
+    "scada/event-bus": [
+     3,
+     2,
+     3,
+     1
+    ],
+    "scada/historian-db": [
+     3,
+     2,
+     3,
+     1
+    ],
+    "scada/iccp-link": [
+     2,
+     1,
+     2,
+     1
+    ],
+    "scada/scada-frontend": [
+     2,
+     1,
+     2,
+     1
+    ]
+   },
+   "before": [
+    "adms/load-forecast",
+    "kube-system/kube-proxy-hz2vr",
+    "monitoring/node-exporter-9v2j2",
+    "monitoring/prometheus-0",
+    "oms/outage-api",
+    "oms/switching-orders",
+    "scada/event-bus-1",
+    "scada/historian-db-1",
+    "scada/iccp-link",
+    "scada/scada-frontend"
+   ],
+   "exit": 0,
+   "output": [
+    "node/wrk-2 cordoned",
+    "evicting pod scada/scada-frontend-6fb46dcdcc-htf82",
+    "evicting pod oms/switching-orders-8c67bb7db-xk6ht",
+    "evicting pod scada/historian-db-1",
+    "evicting pod scada/iccp-link-d5bf7f9fd-588ld",
+    "evicting pod monitoring/prometheus-0",
+    "evicting pod adms/load-forecast-7d4ccd4fbc-546h9",
+    "evicting pod oms/outage-api-f6dd4668-t9ds7",
+    "evicting pod scada/event-bus-1",
+    "pod/outage-api-f6dd4668-t9ds7 evicted",
+    "pod/switching-orders-8c67bb7db-xk6ht evicted",
+    "pod/scada-frontend-6fb46dcdcc-htf82 evicted",
+    "pod/load-forecast-7d4ccd4fbc-546h9 evicted",
+    "pod/prometheus-0 evicted",
+    "pod/event-bus-1 evicted",
+    "pod/iccp-link-d5bf7f9fd-588ld evicted",
+    "pod/historian-db-1 evicted",
+    "node/wrk-2 drained",
+    "Warning: ignoring DaemonSet-managed Pods: kube-system/kube-proxy-hz2vr, monitoring/node-exporter-9v2j2"
+   ],
+   "pending": {
+    "scada/event-bus-1": "0/8 nodes are available: 1 node(s) were unschedulable, 2 node(s) didn't match PersistentVolume's node affinity, 5 node(s) had untolerated taint(s). preemption: 0/8 nodes are available: 8 Preemption is not helpful for scheduling.",
+    "scada/historian-db-1": "0/8 nodes are available: 1 Insufficient memory, 1 node(s) were unschedulable, 2 Insufficient cpu, 5 node(s) had untolerated taint(s). preemption: 0/8 nodes are available: 2 No preemption victims found for incoming pod, 6 Preemption is not helpful for scheduling."
+   },
+   "placed": [
+    [
+     "adms/load-forecast",
+     "wrk-1"
+    ],
+    [
+     "adms/power-flow",
+     "cmp-1"
+    ],
+    [
+     "kube-system/coredns",
+     "cp-1"
+    ],
+    [
+     "kube-system/coredns",
+     "cp-2"
+    ],
+    [
+     "monitoring/prometheus-0",
+     "wrk-1"
+    ],
+    [
+     "oms/map-tiles",
+     "wrk-3"
+    ],
+    [
+     "oms/map-tiles",
+     "wrk-3"
+    ],
+    [
+     "oms/outage-api",
+     "wrk-1"
+    ],
+    [
+     "oms/outage-api",
+     "wrk-3"
+    ],
+    [
+     "oms/outage-api",
+     "wrk-3"
+    ],
+    [
+     "oms/switching-orders",
+     "wrk-1"
+    ],
+    [
+     "oms/switching-orders",
+     "wrk-3"
+    ],
+    [
+     "scada/event-bus-0",
+     "wrk-1"
+    ],
+    [
+     "scada/event-bus-2",
+     "wrk-3"
+    ],
+    [
+     "scada/historian-db-0",
+     "wrk-1"
+    ],
+    [
+     "scada/historian-db-2",
+     "wrk-3"
+    ],
+    [
+     "scada/iccp-link",
+     "wrk-1"
+    ],
+    [
+     "scada/iccp-link",
+     "wrk-3"
+    ],
+    [
+     "scada/scada-frontend",
+     "wrk-1"
+    ],
+    [
+     "scada/scada-frontend",
+     "wrk-3"
+    ]
+   ]
+  },
+  {
+   "node": "wrk-3",
+   "budgets": {
+    "oms/outage-api": [
+     3,
+     2,
+     3,
+     1
+    ],
+    "oms/switching-orders": [
+     2,
+     1,
+     2,
+     1
+    ],
+    "scada/event-bus": [
+     3,
+     2,
+     3,
+     1
+    ],
+    "scada/historian-db": [
+     3,
+     2,
+     3,
+     1
+    ],
+    "scada/iccp-link": [
+     2,
+     1,
+     2,
+     1
+    ],
+    "scada/scada-frontend": [
+     2,
+     1,
+     2,
+     1
+    ]
+   },
+   "before": [
+    "kube-system/kube-proxy-wdfgb",
+    "monitoring/node-exporter-fdrgw",
+    "oms/map-tiles",
+    "oms/map-tiles",
+    "oms/outage-api",
+    "oms/outage-api",
+    "oms/switching-orders",
+    "scada/event-bus-2",
+    "scada/historian-db-2",
+    "scada/iccp-link",
+    "scada/scada-frontend"
+   ],
+   "exit": 0,
+   "output": [
+    "node/wrk-3 cordoned",
+    "evicting pod scada/scada-frontend-6fb46dcdcc-psg9b",
+    "evicting pod oms/outage-api-f6dd4668-x8n5v",
+    "evicting pod oms/outage-api-f6dd4668-4rptm",
+    "evicting pod oms/map-tiles-8946bcc9d-jjzhd",
+    "evicting pod oms/map-tiles-8946bcc9d-48xbd",
+    "evicting pod scada/event-bus-2",
+    "evicting pod scada/historian-db-2",
+    "evicting pod oms/switching-orders-8c67bb7db-mpwbz",
+    "evicting pod scada/iccp-link-d5bf7f9fd-qkjm4",
+    "pod/map-tiles-8946bcc9d-jjzhd evicted",
+    "pod/map-tiles-8946bcc9d-48xbd evicted",
+    "pod/outage-api-f6dd4668-x8n5v evicted",
+    "pod/iccp-link-d5bf7f9fd-qkjm4 evicted",
+    "pod/scada-frontend-6fb46dcdcc-psg9b evicted",
+    "pod/historian-db-2 evicted",
+    "pod/switching-orders-8c67bb7db-mpwbz evicted",
+    "pod/event-bus-2 evicted",
+    "pod/outage-api-f6dd4668-4rptm evicted",
+    "node/wrk-3 drained",
+    "Warning: ignoring DaemonSet-managed Pods: kube-system/kube-proxy-wdfgb, monitoring/node-exporter-fdrgw"
+   ],
+   "pending": {
+    "scada/event-bus-2": "0/8 nodes are available: 1 Insufficient cpu, 1 node(s) didn't match PersistentVolume's node affinity, 1 node(s) were unschedulable, 5 node(s) had untolerated taint(s). preemption: 0/8 nodes are available: 1 No preemption victims found for incoming pod, 7 Preemption is not helpful for scheduling.",
+    "scada/historian-db-2": "0/8 nodes are available: 1 Insufficient cpu, 1 Insufficient memory, 1 node(s) didn't match PersistentVolume's node affinity, 1 node(s) were unschedulable, 5 node(s) had untolerated taint(s). preemption: 0/8 nodes are available: 1 No preemption victims found for incoming pod, 7 Preemption is not helpful for scheduling."
+   },
+   "placed": [
+    [
+     "adms/load-forecast",
+     "wrk-1"
+    ],
+    [
+     "adms/power-flow",
+     "cmp-1"
+    ],
+    [
+     "kube-system/coredns",
+     "cp-1"
+    ],
+    [
+     "kube-system/coredns",
+     "cp-2"
+    ],
+    [
+     "monitoring/prometheus-0",
+     "wrk-1"
+    ],
+    [
+     "oms/map-tiles",
+     "wrk-1"
+    ],
+    [
+     "oms/map-tiles",
+     "wrk-2"
+    ],
+    [
+     "oms/outage-api",
+     "wrk-1"
+    ],
+    [
+     "oms/outage-api",
+     "wrk-2"
+    ],
+    [
+     "oms/outage-api",
+     "wrk-2"
+    ],
+    [
+     "oms/switching-orders",
+     "wrk-1"
+    ],
+    [
+     "oms/switching-orders",
+     "wrk-2"
+    ],
+    [
+     "scada/event-bus-0",
+     "wrk-1"
+    ],
+    [
+     "scada/event-bus-1",
+     "wrk-2"
+    ],
+    [
+     "scada/historian-db-0",
+     "wrk-1"
+    ],
+    [
+     "scada/historian-db-1",
+     "wrk-2"
+    ],
+    [
+     "scada/iccp-link",
+     "wrk-1"
+    ],
+    [
+     "scada/iccp-link",
+     "wrk-2"
+    ],
+    [
+     "scada/scada-frontend",
+     "wrk-1"
+    ],
+    [
+     "scada/scada-frontend",
+     "wrk-2"
+    ]
+   ]
+  },
+  {
+   "node": "cmp-1",
+   "budgets": {
+    "oms/outage-api": [
+     3,
+     2,
+     3,
+     1
+    ],
+    "oms/switching-orders": [
+     2,
+     1,
+     2,
+     1
+    ],
+    "scada/event-bus": [
+     3,
+     2,
+     3,
+     1
+    ],
+    "scada/historian-db": [
+     3,
+     2,
+     3,
+     1
+    ],
+    "scada/iccp-link": [
+     2,
+     1,
+     2,
+     1
+    ],
+    "scada/scada-frontend": [
+     2,
+     1,
+     2,
+     1
+    ]
+   },
+   "before": [
+    "adms/power-flow",
+    "kube-system/kube-proxy-hn9dx",
+    "monitoring/node-exporter-gp552"
+   ],
+   "exit": 0,
+   "output": [
+    "node/cmp-1 cordoned",
+    "evicting pod adms/power-flow-65c97695b4-5xgtf",
+    "pod/power-flow-65c97695b4-5xgtf evicted",
+    "node/cmp-1 drained",
+    "Warning: ignoring DaemonSet-managed Pods: kube-system/kube-proxy-hn9dx, monitoring/node-exporter-gp552"
+   ],
+   "pending": {},
+   "placed": [
+    [
+     "adms/load-forecast",
+     "wrk-1"
+    ],
+    [
+     "adms/power-flow",
+     "cmp-2"
+    ],
+    [
+     "kube-system/coredns",
+     "cp-1"
+    ],
+    [
+     "kube-system/coredns",
+     "cp-2"
+    ],
+    [
+     "monitoring/prometheus-0",
+     "wrk-1"
+    ],
+    [
+     "oms/map-tiles",
+     "wrk-1"
+    ],
+    [
+     "oms/map-tiles",
+     "wrk-2"
+    ],
+    [
+     "oms/outage-api",
+     "wrk-1"
+    ],
+    [
+     "oms/outage-api",
+     "wrk-2"
+    ],
+    [
+     "oms/outage-api",
+     "wrk-2"
+    ],
+    [
+     "oms/switching-orders",
+     "wrk-1"
+    ],
+    [
+     "oms/switching-orders",
+     "wrk-2"
+    ],
+    [
+     "scada/event-bus-0",
+     "wrk-1"
+    ],
+    [
+     "scada/event-bus-1",
+     "wrk-2"
+    ],
+    [
+     "scada/event-bus-2",
+     "wrk-3"
+    ],
+    [
+     "scada/historian-db-0",
+     "wrk-1"
+    ],
+    [
+     "scada/historian-db-1",
+     "wrk-2"
+    ],
+    [
+     "scada/historian-db-2",
+     "wrk-3"
+    ],
+    [
+     "scada/iccp-link",
+     "wrk-1"
+    ],
+    [
+     "scada/iccp-link",
+     "wrk-2"
+    ],
+    [
+     "scada/scada-frontend",
+     "wrk-1"
+    ],
+    [
+     "scada/scada-frontend",
+     "wrk-2"
+    ]
+   ]
+  },
+  {
+   "node": "cmp-2",
+   "budgets": {
+    "oms/outage-api": [
+     3,
+     2,
+     3,
+     1
+    ],
+    "oms/switching-orders": [
+     2,
+     1,
+     2,
+     1
+    ],
+    "scada/event-bus": [
+     3,
+     2,
+     3,
+     1
+    ],
+    "scada/historian-db": [
+     3,
+     2,
+     3,
+     1
+    ],
+    "scada/iccp-link": [
+     2,
+     1,
+     2,
+     1
+    ],
+    "scada/scada-frontend": [
+     2,
+     1,
+     2,
+     1
+    ]
+   },
+   "before": [
+    "adms/power-flow",
+    "kube-system/kube-proxy-7p9b9",
+    "monitoring/node-exporter-l8sm9"
+   ],
+   "exit": 0,
+   "output": [
+    "node/cmp-2 cordoned",
+    "evicting pod adms/power-flow-65c97695b4-hk8ll",
+    "pod/power-flow-65c97695b4-hk8ll evicted",
+    "node/cmp-2 drained",
+    "Warning: ignoring DaemonSet-managed Pods: kube-system/kube-proxy-7p9b9, monitoring/node-exporter-l8sm9"
+   ],
+   "pending": {},
+   "placed": [
+    [
+     "adms/load-forecast",
+     "wrk-1"
+    ],
+    [
+     "adms/power-flow",
+     "cmp-1"
+    ],
+    [
+     "kube-system/coredns",
+     "cp-1"
+    ],
+    [
+     "kube-system/coredns",
+     "cp-2"
+    ],
+    [
+     "monitoring/prometheus-0",
+     "wrk-1"
+    ],
+    [
+     "oms/map-tiles",
+     "wrk-1"
+    ],
+    [
+     "oms/map-tiles",
+     "wrk-2"
+    ],
+    [
+     "oms/outage-api",
+     "wrk-1"
+    ],
+    [
+     "oms/outage-api",
+     "wrk-2"
+    ],
+    [
+     "oms/outage-api",
+     "wrk-2"
+    ],
+    [
+     "oms/switching-orders",
+     "wrk-1"
+    ],
+    [
+     "oms/switching-orders",
+     "wrk-2"
+    ],
+    [
+     "scada/event-bus-0",
+     "wrk-1"
+    ],
+    [
+     "scada/event-bus-1",
+     "wrk-2"
+    ],
+    [
+     "scada/event-bus-2",
+     "wrk-3"
+    ],
+    [
+     "scada/historian-db-0",
+     "wrk-1"
+    ],
+    [
+     "scada/historian-db-1",
+     "wrk-2"
+    ],
+    [
+     "scada/historian-db-2",
+     "wrk-3"
+    ],
+    [
+     "scada/iccp-link",
+     "wrk-1"
+    ],
+    [
+     "scada/iccp-link",
+     "wrk-2"
+    ],
+    [
+     "scada/scada-frontend",
+     "wrk-1"
+    ],
+    [
+     "scada/scada-frontend",
+     "wrk-2"
+    ]
+   ]
+  }
+ ],
+ "node_lost": [
+  {
+   "node": "wrk-1",
+   "budgets": {
+    "oms/outage-api": [
+     3,
+     2,
+     3,
+     1
+    ],
+    "oms/switching-orders": [
+     2,
+     1,
+     2,
+     1
+    ],
+    "scada/event-bus": [
+     3,
+     2,
+     3,
+     1
+    ],
+    "scada/historian-db": [
+     3,
+     2,
+     3,
+     1
+    ],
+    "scada/iccp-link": [
+     2,
+     1,
+     2,
+     1
+    ],
+    "scada/scada-frontend": [
+     2,
+     1,
+     2,
+     1
+    ]
+   },
+   "before": [
+    "kube-system/kube-proxy-xm5km",
+    "monitoring/node-exporter-g57cq",
+    "oms/outage-api",
+    "oms/switching-orders",
+    "scada/event-bus-0",
+    "scada/historian-db-0",
+    "scada/iccp-link",
+    "scada/scada-frontend"
+   ],
+   "exit": 0,
+   "output": [
+    "node/wrk-1 cordoned",
+    "evicting pod oms/outage-api-f6dd4668-582gg",
+    "evicting pod scada/event-bus-0",
+    "evicting pod scada/iccp-link-d5bf7f9fd-n9twl",
+    "evicting pod scada/historian-db-0",
+    "evicting pod scada/scada-frontend-6fb46dcdcc-5nn7t",
+    "evicting pod oms/switching-orders-8c67bb7db-nmzpb",
+    "pod/scada-frontend-6fb46dcdcc-5nn7t evicted",
+    "pod/iccp-link-d5bf7f9fd-n9twl evicted",
+    "pod/event-bus-0 evicted",
+    "pod/historian-db-0 evicted",
+    "pod/outage-api-f6dd4668-582gg evicted",
+    "pod/switching-orders-8c67bb7db-nmzpb evicted",
+    "node/wrk-1 drained",
+    "Warning: ignoring DaemonSet-managed Pods: kube-system/kube-proxy-xm5km, monitoring/node-exporter-g57cq"
+   ],
+   "pending": {
+    "scada/event-bus-0": "0/8 nodes are available: 1 node(s) were unschedulable, 2 node(s) didn't match PersistentVolume's node affinity, 5 node(s) had untolerated taint(s). preemption: 0/8 nodes are available: 8 Preemption is not helpful for scheduling.",
+    "scada/historian-db-0": "0/8 nodes are available: 1 Insufficient memory, 1 node(s) were unschedulable, 2 Insufficient cpu, 5 node(s) had untolerated taint(s). preemption: 0/8 nodes are available: 2 No preemption victims found for incoming pod, 6 Preemption is not helpful for scheduling."
+   },
+   "placed": [
+    [
+     "adms/load-forecast",
+     "wrk-2"
+    ],
+    [
+     "adms/power-flow",
+     "cmp-1"
+    ],
+    [
+     "kube-system/coredns",
+     "cp-1"
+    ],
+    [
+     "kube-system/coredns",
+     "cp-2"
+    ],
+    [
+     "monitoring/prometheus-0",
+     "wrk-2"
+    ],
+    [
+     "oms/map-tiles",
+     "wrk-3"
+    ],
+    [
+     "oms/map-tiles",
+     "wrk-3"
+    ],
+    [
+     "oms/outage-api",
+     "wrk-2"
+    ],
+    [
+     "oms/outage-api",
+     "wrk-3"
+    ],
+    [
+     "oms/outage-api",
+     "wrk-3"
+    ],
+    [
+     "oms/switching-orders",
+     "wrk-2"
+    ],
+    [
+     "oms/switching-orders",
+     "wrk-3"
+    ],
+    [
+     "scada/event-bus-1",
+     "wrk-2"
+    ],
+    [
+     "scada/event-bus-2",
+     "wrk-3"
+    ],
+    [
+     "scada/historian-db-1",
+     "wrk-2"
+    ],
+    [
+     "scada/historian-db-2",
+     "wrk-3"
+    ],
+    [
+     "scada/iccp-link",
+     "wrk-2"
+    ],
+    [
+     "scada/iccp-link",
+     "wrk-3"
+    ],
+    [
+     "scada/scada-frontend",
+     "wrk-2"
+    ],
+    [
+     "scada/scada-frontend",
+     "wrk-3"
+    ]
+   ]
+  },
+  {
+   "node": "wrk-2",
+   "budgets": {
+    "oms/outage-api": [
+     3,
+     2,
+     3,
+     1
+    ],
+    "oms/switching-orders": [
+     2,
+     1,
+     2,
+     1
+    ],
+    "scada/event-bus": [
+     3,
+     2,
+     2,
+     0
+    ],
+    "scada/historian-db": [
+     3,
+     2,
+     2,
+     0
+    ],
+    "scada/iccp-link": [
+     2,
+     1,
+     2,
+     1
+    ],
+    "scada/scada-frontend": [
+     2,
+     1,
+     2,
+     1
+    ]
+   },
+   "before": [
+    "adms/load-forecast",
+    "kube-system/kube-proxy-5p2vj",
+    "monitoring/node-exporter-7ktds",
+    "monitoring/prometheus-0",
+    "oms/outage-api",
+    "oms/switching-orders",
+    "scada/event-bus-1",
+    "scada/historian-db-1",
+    "scada/iccp-link",
+    "scada/scada-frontend"
+   ],
+   "exit": 1,
+   "output": [
+    "node/wrk-2 cordoned",
+    "evicting pod scada/scada-frontend-6fb46dcdcc-gg57f",
+    "evicting pod oms/switching-orders-8c67bb7db-r4lsq",
+    "evicting pod adms/load-forecast-7d4ccd4fbc-lnbwc",
+    "evicting pod monitoring/prometheus-0",
+    "evicting pod oms/outage-api-f6dd4668-dwkhx",
+    "evicting pod scada/historian-db-1",
+    "evicting pod scada/event-bus-1",
+    "evicting pod scada/iccp-link-d5bf7f9fd-c6cjw",
+    "pod/load-forecast-7d4ccd4fbc-lnbwc evicted",
+    "pod/iccp-link-d5bf7f9fd-c6cjw evicted",
+    "pod/prometheus-0 evicted",
+    "pod/scada-frontend-6fb46dcdcc-gg57f evicted",
+    "pod/outage-api-f6dd4668-dwkhx evicted",
+    "pod/switching-orders-8c67bb7db-r4lsq evicted",
+    "Warning: ignoring DaemonSet-managed Pods: kube-system/kube-proxy-5p2vj, monitoring/node-exporter-7ktds",
+    "error when evicting pods/\"event-bus-1\" -n \"scada\" (will retry after 5s): Cannot evict pod as it would violate the pod's disruption budget.",
+    "error when evicting pods/\"historian-db-1\" -n \"scada\" (will retry after 5s): Cannot evict pod as it would violate the pod's disruption budget.",
+    "There are pending pods in node \"wrk-2\" when an error occurred: [error when evicting pods/\"historian-db-1\" -n \"scada\": global timeout reached: 7s, error when evicting pods/\"event-bus-1\" -n \"scada\": global timeout reached: 7s]",
+    "pod/event-bus-1",
+    "pod/historian-db-1",
+    "error: unable to drain node \"wrk-2\" due to error: [error when evicting pods/\"historian-db-1\" -n \"scada\": global timeout reached: 7s, error when evicting pods/\"event-bus-1\" -n \"scada\": global timeout reached: 7s], continuing command...",
+    "There are pending nodes to be drained:",
+    " wrk-2",
+    "error when evicting pods/\"historian-db-1\" -n \"scada\": global timeout reached: 7s",
+    "error when evicting pods/\"event-bus-1\" -n \"scada\": global timeout reached: 7s"
+   ],
+   "pending": {
+    "monitoring/prometheus-0": "0/8 nodes are available: 1 Insufficient cpu, 2 node(s) were unschedulable, 5 node(s) had untolerated taint(s). preemption: 0/8 nodes are available: 1 No preemption victims found for incoming pod, 7 Preemption is not helpful for scheduling.",
+    "oms/outage-api": "0/8 nodes are available: 1 Insufficient cpu, 2 node(s) were unschedulable, 5 node(s) had untolerated taint(s). preemption: 0/8 nodes are available: 1 No preemption victims found for incoming pod, 7 Preemption is not helpful for scheduling.",
+    "oms/switching-orders": "0/8 nodes are available: 1 Insufficient cpu, 2 node(s) were unschedulable, 5 node(s) had untolerated taint(s). preemption: 0/8 nodes are available: 1 No preemption victims found for incoming pod, 7 Preemption is not helpful for scheduling.",
+    "scada/event-bus-0": "0/8 nodes are available: 1 node(s) were unschedulable, 2 node(s) didn't match PersistentVolume's node affinity, 5 node(s) had untolerated taint(s). preemption: 0/8 nodes are available: 8 Preemption is not helpful for scheduling.",
+    "scada/historian-db-0": "0/8 nodes are available: 1 Insufficient cpu, 1 Insufficient memory, 2 node(s) were unschedulable, 5 node(s) had untolerated taint(s). preemption: 0/8 nodes are available: 1 No preemption victims found for incoming pod, 7 Preemption is not helpful for scheduling.",
+    "scada/iccp-link": "0/8 nodes are available: 1 Insufficient cpu, 2 node(s) were unschedulable, 5 node(s) had untolerated taint(s). preemption: 0/8 nodes are available: 1 No preemption victims found for incoming pod, 7 Preemption is not helpful for scheduling.",
+    "scada/scada-frontend": "0/8 nodes are available: 1 Insufficient cpu, 2 node(s) were unschedulable, 5 node(s) had untolerated taint(s). preemption: 0/8 nodes are available: 1 No preemption victims found for incoming pod, 7 Preemption is not helpful for scheduling."
+   },
+   "placed": [
+    [
+     "adms/load-forecast",
+     "wrk-3"
+    ],
+    [
+     "adms/power-flow",
+     "cmp-1"
+    ],
+    [
+     "kube-system/coredns",
+     "cp-1"
+    ],
+    [
+     "kube-system/coredns",
+     "cp-2"
+    ],
+    [
+     "oms/map-tiles",
+     "wrk-3"
+    ],
+    [
+     "oms/map-tiles",
+     "wrk-3"
+    ],
+    [
+     "oms/outage-api",
+     "wrk-3"
+    ],
+    [
+     "oms/outage-api",
+     "wrk-3"
+    ],
+    [
+     "oms/switching-orders",
+     "wrk-3"
+    ],
+    [
+     "scada/event-bus-1",
+     "wrk-2"
+    ],
+    [
+     "scada/event-bus-2",
+     "wrk-3"
+    ],
+    [
+     "scada/historian-db-1",
+     "wrk-2"
+    ],
+    [
+     "scada/historian-db-2",
+     "wrk-3"
+    ],
+    [
+     "scada/iccp-link",
+     "wrk-3"
+    ],
+    [
+     "scada/scada-frontend",
+     "wrk-3"
+    ]
+   ]
+  }
+ ],
+ "edges": {
+  "rules": [
+   [
+    3,
+    "maxUnavailable",
+    "30%",
+    [
+     3,
+     2,
+     3,
+     1
+    ]
+   ],
+   [
+    3,
+    "minAvailable",
+    "50%",
+    [
+     3,
+     2,
+     3,
+     1
+    ]
+   ],
+   [
+    5,
+    "maxUnavailable",
+    "10%",
+    [
+     5,
+     4,
+     5,
+     1
+    ]
+   ],
+   [
+    2,
+    "minAvailable",
+    3,
+    [
+     2,
+     3,
+     2,
+     0
+    ]
+   ],
+   [
+    4,
+    "maxUnavailable",
+    0,
+    [
+     4,
+     4,
+     4,
+     0
+    ]
+   ],
+   [
+    1,
+    "maxUnavailable",
+    5,
+    [
+     1,
+     0,
+     1,
+     1
+    ]
+   ]
+  ],
+  "bare": {
+   "node": "cmp-2",
+   "budgets": {
+    "edge/rule-0": [
+     3,
+     2,
+     3,
+     1
+    ],
+    "edge/rule-1": [
+     3,
+     2,
+     3,
+     1
+    ],
+    "edge/rule-2": [
+     5,
+     4,
+     5,
+     1
+    ],
+    "edge/rule-3": [
+     2,
+     3,
+     2,
+     0
+    ],
+    "edge/rule-4": [
+     4,
+     4,
+     4,
+     0
+    ],
+    "edge/rule-5": [
+     1,
+     0,
+     1,
+     1
+    ],
+    "oms/outage-api": [
+     3,
+     2,
+     3,
+     1
+    ],
+    "oms/switching-orders": [
+     2,
+     1,
+     2,
+     1
+    ],
+    "scada/event-bus": [
+     3,
+     2,
+     3,
+     1
+    ],
+    "scada/historian-db": [
+     3,
+     2,
+     3,
+     1
+    ],
+    "scada/iccp-link": [
+     1,
+     1,
+     1,
+     0
+    ],
+    "scada/scada-frontend": [
+     2,
+     1,
+     2,
+     1
+    ]
+   },
+   "before": [
+    "adms/training-simulator",
+    "edge/debug-shell",
+    "kube-system/kube-proxy-7c78c",
+    "monitoring/node-exporter-ht6vl"
+   ],
+   "exit": 1,
+   "output": [
+    "node/cmp-2 cordoned",
+    "error: unable to drain node \"cmp-2\" due to error: cannot delete Pods that declare no controller (use --force to override): edge/debug-shell, continuing command...",
+    "There are pending nodes to be drained:",
+    " cmp-2",
+    "cannot delete Pods that declare no controller (use --force to override): edge/debug-shell"
+   ],
+   "pending": {},
+   "placed": [
+    [
+     "adms/load-forecast",
+     "wrk-2"
+    ],
+    [
+     "adms/power-flow",
+     "cmp-1"
+    ],
+    [
+     "adms/training-simulator",
+     "cmp-2"
+    ],
+    [
+     "edge/rule-0",
+     "cp-1"
+    ],
+    [
+     "edge/rule-0",
+     "cp-2"
+    ],
+    [
+     "edge/rule-0",
+     "cp-3"
+    ],
+    [
+     "edge/rule-1",
+     "cp-1"
+    ],
+    [
+     "edge/rule-1",
+     "cp-2"
+    ],
+    [
+     "edge/rule-1",
+     "cp-3"
+    ],
+    [
+     "edge/rule-2",
+     "cp-1"
+    ],
+    [
+     "edge/rule-2",
+     "cp-2"
+    ],
+    [
+     "edge/rule-2",
+     "cp-2"
+    ],
+    [
+     "edge/rule-2",
+     "cp-3"
+    ],
+    [
+     "edge/rule-2",
+     "cp-3"
+    ],
+    [
+     "edge/rule-3",
+     "cp-1"
+    ],
+    [
+     "edge/rule-3",
+     "cp-3"
+    ],
+    [
+     "edge/rule-4",
+     "cp-1"
+    ],
+    [
+     "edge/rule-4",
+     "cp-2"
+    ],
+    [
+     "edge/rule-4",
+     "cp-3"
+    ],
+    [
+     "edge/rule-4",
+     "cp-3"
+    ],
+    [
+     "edge/rule-5",
+     "cp-3"
+    ],
+    [
+     "kube-system/coredns",
+     "cp-1"
+    ],
+    [
+     "kube-system/coredns",
+     "cp-2"
+    ],
+    [
+     "monitoring/prometheus-0",
+     "wrk-2"
+    ],
+    [
+     "oms/map-tiles",
+     "wrk-3"
+    ],
+    [
+     "oms/map-tiles",
+     "wrk-3"
+    ],
+    [
+     "oms/outage-api",
+     "wrk-1"
+    ],
+    [
+     "oms/outage-api",
+     "wrk-2"
+    ],
+    [
+     "oms/outage-api",
+     "wrk-3"
+    ],
+    [
+     "oms/switching-orders",
+     "wrk-1"
+    ],
+    [
+     "oms/switching-orders",
+     "wrk-2"
+    ],
+    [
+     "scada/event-bus-0",
+     "wrk-1"
+    ],
+    [
+     "scada/event-bus-1",
+     "wrk-2"
+    ],
+    [
+     "scada/event-bus-2",
+     "wrk-3"
+    ],
+    [
+     "scada/historian-db-0",
+     "wrk-1"
+    ],
+    [
+     "scada/historian-db-1",
+     "wrk-2"
+    ],
+    [
+     "scada/historian-db-2",
+     "wrk-3"
+    ],
+    [
+     "scada/iccp-link",
+     "wrk-2"
+    ],
+    [
+     "scada/scada-frontend",
+     "wrk-1"
+    ],
+    [
+     "scada/scada-frontend",
+     "wrk-3"
+    ]
+   ]
+  },
+  "two_budgets": {
+   "node": "cmp-1",
+   "budgets": {
+    "adms/everything": [
+     1,
+     0,
+     1,
+     1
+    ],
+    "adms/everything-too": [
+     1,
+     0,
+     1,
+     1
+    ],
+    "edge/rule-0": [
+     3,
+     2,
+     3,
+     1
+    ],
+    "edge/rule-1": [
+     3,
+     2,
+     3,
+     1
+    ],
+    "edge/rule-2": [
+     5,
+     4,
+     5,
+     1
+    ],
+    "edge/rule-3": [
+     2,
+     3,
+     2,
+     0
+    ],
+    "edge/rule-4": [
+     4,
+     4,
+     4,
+     0
+    ],
+    "edge/rule-5": [
+     1,
+     0,
+     1,
+     1
+    ],
+    "oms/outage-api": [
+     3,
+     2,
+     3,
+     1
+    ],
+    "oms/switching-orders": [
+     2,
+     1,
+     2,
+     1
+    ],
+    "scada/event-bus": [
+     3,
+     2,
+     3,
+     1
+    ],
+    "scada/historian-db": [
+     3,
+     2,
+     3,
+     1
+    ],
+    "scada/iccp-link": [
+     1,
+     1,
+     1,
+     0
+    ],
+    "scada/scada-frontend": [
+     2,
+     1,
+     2,
+     1
+    ]
+   },
+   "before": [
+    "adms/power-flow",
+    "kube-system/kube-proxy-dt85b",
+    "monitoring/node-exporter-g46ln"
+   ],
+   "exit": 1,
+   "output": [
+    "node/cmp-1 cordoned",
+    "evicting pod adms/power-flow-65c97695b4-t5qbh",
+    "Warning: ignoring DaemonSet-managed Pods: kube-system/kube-proxy-dt85b, monitoring/node-exporter-g46ln",
+    "There are pending pods in node \"cmp-1\" when an error occurred: error when evicting pods/\"power-flow-65c97695b4-t5qbh\" -n \"adms\": This pod has more than one PodDisruptionBudget, which the eviction subresource does not support.",
+    "pod/power-flow-65c97695b4-t5qbh",
+    "error: unable to drain node \"cmp-1\" due to error: error when evicting pods/\"power-flow-65c97695b4-t5qbh\" -n \"adms\": This pod has more than one PodDisruptionBudget, which the eviction subresource does not support., continuing command...",
+    "There are pending nodes to be drained:",
+    " cmp-1",
+    "error when evicting pods/\"power-flow-65c97695b4-t5qbh\" -n \"adms\": This pod has more than one PodDisruptionBudget, which the eviction subresource does not support."
+   ],
+   "pending": {},
+   "placed": [
+    [
+     "adms/load-forecast",
+     "wrk-2"
+    ],
+    [
+     "adms/power-flow",
+     "cmp-1"
+    ],
+    [
+     "adms/training-simulator",
+     "cmp-2"
+    ],
+    [
+     "edge/rule-0",
+     "cp-1"
+    ],
+    [
+     "edge/rule-0",
+     "cp-2"
+    ],
+    [
+     "edge/rule-0",
+     "cp-3"
+    ],
+    [
+     "edge/rule-1",
+     "cp-1"
+    ],
+    [
+     "edge/rule-1",
+     "cp-2"
+    ],
+    [
+     "edge/rule-1",
+     "cp-3"
+    ],
+    [
+     "edge/rule-2",
+     "cp-1"
+    ],
+    [
+     "edge/rule-2",
+     "cp-2"
+    ],
+    [
+     "edge/rule-2",
+     "cp-2"
+    ],
+    [
+     "edge/rule-2",
+     "cp-3"
+    ],
+    [
+     "edge/rule-2",
+     "cp-3"
+    ],
+    [
+     "edge/rule-3",
+     "cp-1"
+    ],
+    [
+     "edge/rule-3",
+     "cp-3"
+    ],
+    [
+     "edge/rule-4",
+     "cp-1"
+    ],
+    [
+     "edge/rule-4",
+     "cp-2"
+    ],
+    [
+     "edge/rule-4",
+     "cp-3"
+    ],
+    [
+     "edge/rule-4",
+     "cp-3"
+    ],
+    [
+     "edge/rule-5",
+     "cp-3"
+    ],
+    [
+     "kube-system/coredns",
+     "cp-1"
+    ],
+    [
+     "kube-system/coredns",
+     "cp-2"
+    ],
+    [
+     "monitoring/prometheus-0",
+     "wrk-2"
+    ],
+    [
+     "oms/map-tiles",
+     "wrk-3"
+    ],
+    [
+     "oms/map-tiles",
+     "wrk-3"
+    ],
+    [
+     "oms/outage-api",
+     "wrk-1"
+    ],
+    [
+     "oms/outage-api",
+     "wrk-2"
+    ],
+    [
+     "oms/outage-api",
+     "wrk-3"
+    ],
+    [
+     "oms/switching-orders",
+     "wrk-1"
+    ],
+    [
+     "oms/switching-orders",
+     "wrk-2"
+    ],
+    [
+     "scada/event-bus-0",
+     "wrk-1"
+    ],
+    [
+     "scada/event-bus-1",
+     "wrk-2"
+    ],
+    [
+     "scada/event-bus-2",
+     "wrk-3"
+    ],
+    [
+     "scada/historian-db-0",
+     "wrk-1"
+    ],
+    [
+     "scada/historian-db-1",
+     "wrk-2"
+    ],
+    [
+     "scada/historian-db-2",
+     "wrk-3"
+    ],
+    [
+     "scada/iccp-link",
+     "wrk-2"
+    ],
+    [
+     "scada/scada-frontend",
+     "wrk-1"
+    ],
+    [
+     "scada/scada-frontend",
+     "wrk-3"
+    ]
+   ]
+  }
+ },
+ "runbook": {
+  "ops": [
+   {
+    "op": "repair",
+    "pod": "scada/historian-db-2"
+   },
+   {
+    "op": "budget",
+    "name": "scada/iccp-link",
+    "max_unavailable": 1
+   },
+   {
+    "op": "agree",
+    "id": "scada/iccp-link",
+    "minutes": 3
+   },
+   {
+    "op": "new_budget",
+    "id": "oms/map-tiles",
+    "min_available": 1
+   },
+   {
+    "op": "scale",
+    "id": "adms/training-simulator",
+    "to": 0
+   },
+   {
+    "op": "order",
+    "node": "cmp-2",
+    "before": "cmp-1"
+   }
+  ],
+  "commands": [
+   {
+    "command": "kubectl -n scada wait --for=condition=Ready pod/historian-db-2 --timeout=0   # must pass before you start",
+    "exit": 0,
+    "error": ""
+   },
+   {
+    "command": "kubectl -n scada patch poddisruptionbudget iccp-link --type=merge -p '{\"spec\":{\"minAvailable\":null,\"maxUnavailable\":1}}'",
+    "exit": 0,
+    "error": ""
+   },
+   {
+    "command": "kubectl -n oms create poddisruptionbudget map-tiles-window --selector=app=map-tiles --min-available=1",
+    "exit": 0,
+    "error": ""
+   },
+   {
+    "command": "kubectl -n adms scale deployment/training-simulator --replicas=0",
+    "exit": 0,
+    "error": ""
+   },
+   {
+    "command": "kubectl drain cp-1 --ignore-daemonsets --delete-emptydir-data --timeout=600s",
+    "exit": 0,
+    "error": ""
+   },
+   {
+    "command": "kubectl wait --for=condition=Ready node/cp-1 --timeout=720s",
+    "exit": 0,
+    "error": ""
+   },
+   {
+    "command": "kubectl uncordon cp-1",
+    "exit": 0,
+    "error": ""
+   },
+   {
+    "command": "kubectl get deploy,sts -A   # go on when no READY count is lower than before this drain",
+    "exit": 0,
+    "error": ""
+   },
+   {
+    "command": "kubectl drain cp-2 --ignore-daemonsets --delete-emptydir-data --timeout=600s",
+    "exit": 0,
+    "error": ""
+   },
+   {
+    "command": "kubectl wait --for=condition=Ready node/cp-2 --timeout=720s",
+    "exit": 0,
+    "error": ""
+   },
+   {
+    "command": "kubectl uncordon cp-2",
+    "exit": 0,
+    "error": ""
+   },
+   {
+    "command": "kubectl get deploy,sts -A   # go on when no READY count is lower than before this drain",
+    "exit": 0,
+    "error": ""
+   },
+   {
+    "command": "kubectl drain cp-3 --ignore-daemonsets --delete-emptydir-data --timeout=600s",
+    "exit": 0,
+    "error": ""
+   },
+   {
+    "command": "kubectl wait --for=condition=Ready node/cp-3 --timeout=720s",
+    "exit": 0,
+    "error": ""
+   },
+   {
+    "command": "kubectl uncordon cp-3",
+    "exit": 0,
+    "error": ""
+   },
+   {
+    "command": "kubectl get deploy,sts -A   # go on when no READY count is lower than before this drain",
+    "exit": 0,
+    "error": ""
+   },
+   {
+    "command": "kubectl drain wrk-1 --ignore-daemonsets --delete-emptydir-data --timeout=600s",
+    "exit": 0,
+    "error": ""
+   },
+   {
+    "command": "kubectl wait --for=condition=Ready node/wrk-1 --timeout=720s",
+    "exit": 0,
+    "error": ""
+   },
+   {
+    "command": "kubectl uncordon wrk-1",
+    "exit": 0,
+    "error": ""
+   },
+   {
+    "command": "kubectl get deploy,sts -A   # go on when no READY count is lower than before this drain",
+    "exit": 0,
+    "error": ""
+   },
+   {
+    "command": "kubectl drain wrk-2 --ignore-daemonsets --delete-emptydir-data --timeout=600s",
+    "exit": 0,
+    "error": ""
+   },
+   {
+    "command": "kubectl wait --for=condition=Ready node/wrk-2 --timeout=720s",
+    "exit": 0,
+    "error": ""
+   },
+   {
+    "command": "kubectl uncordon wrk-2",
+    "exit": 0,
+    "error": ""
+   },
+   {
+    "command": "kubectl get deploy,sts -A   # go on when no READY count is lower than before this drain",
+    "exit": 0,
+    "error": ""
+   },
+   {
+    "command": "kubectl drain wrk-3 --ignore-daemonsets --delete-emptydir-data --timeout=600s",
+    "exit": 0,
+    "error": ""
+   },
+   {
+    "command": "kubectl wait --for=condition=Ready node/wrk-3 --timeout=720s",
+    "exit": 0,
+    "error": ""
+   },
+   {
+    "command": "kubectl uncordon wrk-3",
+    "exit": 0,
+    "error": ""
+   },
+   {
+    "command": "kubectl get deploy,sts -A   # go on when no READY count is lower than before this drain",
+    "exit": 0,
+    "error": ""
+   },
+   {
+    "command": "kubectl drain cmp-2 --ignore-daemonsets --delete-emptydir-data --timeout=600s",
+    "exit": 0,
+    "error": ""
+   },
+   {
+    "command": "kubectl wait --for=condition=Ready node/cmp-2 --timeout=720s",
+    "exit": 0,
+    "error": ""
+   },
+   {
+    "command": "kubectl uncordon cmp-2",
+    "exit": 0,
+    "error": ""
+   },
+   {
+    "command": "kubectl get deploy,sts -A   # go on when no READY count is lower than before this drain",
+    "exit": 0,
+    "error": ""
+   },
+   {
+    "command": "kubectl drain cmp-1 --ignore-daemonsets --delete-emptydir-data --timeout=600s",
+    "exit": 0,
+    "error": ""
+   },
+   {
+    "command": "kubectl wait --for=condition=Ready node/cmp-1 --timeout=720s",
+    "exit": 0,
+    "error": ""
+   },
+   {
+    "command": "kubectl uncordon cmp-1",
+    "exit": 0,
+    "error": ""
+   },
+   {
+    "command": "kubectl get deploy,sts -A   # go on when no READY count is lower than before this drain",
+    "exit": 0,
+    "error": ""
+   },
+   {
+    "command": "kubectl -n adms scale deployment/training-simulator --replicas=1",
+    "exit": 0,
+    "error": ""
+   },
+   {
+    "command": "kubectl -n oms delete poddisruptionbudget map-tiles-window",
+    "exit": 0,
+    "error": ""
+   },
+   {
+    "command": "kubectl -n scada patch poddisruptionbudget iccp-link --type=merge -p '{\"spec\":{\"minAvailable\":1,\"maxUnavailable\":null}}'",
+    "exit": 0,
+    "error": ""
+   }
+  ],
+  "budgets_after": {
+   "oms/outage-api": [
+    3,
+    2,
+    3,
+    1
+   ],
+   "oms/switching-orders": [
+    2,
+    1,
+    2,
+    1
+   ],
+   "scada/event-bus": [
+    3,
+    2,
+    3,
+    1
+   ],
+   "scada/historian-db": [
+    3,
+    2,
+    3,
+    1
+   ],
+   "scada/iccp-link": [
+    1,
+    1,
+    1,
+    0
+   ],
+   "scada/scada-frontend": [
+    2,
+    1,
+    2,
+    1
+   ]
+  }
+ }
+}

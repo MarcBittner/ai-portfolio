@@ -82,6 +82,10 @@ def judge(estate: Estate, cluster: Cluster, settings: Settings) -> Facts:
     return _Judge(estate, cluster, settings).run()
 
 
+def _switch(resource: Resource) -> str:
+    return f"Whether {resource.address} exists hangs on a count or for_each that cannot be read."
+
+
 class _Judge:
     def __init__(self, estate: Estate, cluster: Cluster, settings: Settings):
         self.tf, self.kube, self.set = estate, cluster, settings
@@ -161,9 +165,11 @@ class _Judge:
             said.append("Point-in-time recovery stays in the same region.")
         return "".join(f" {s}" for s in said)
 
-    def _place(self, region: str | None, what: str) -> tuple[bool | None, str]:
+    def _place(self, region: str | None, what: str, *parts: Resource | None) -> tuple[bool | None, str]:
+        """Whether a copy lives in the recovery region. `parts` are the resources that must exist for it."""
         if region == self.away:
-            return True, ""
+            doubt = next((p for p in parts if p and not p.sure), None)
+            return (None, _switch(doubt)) if doubt else (True, "")
         if region is None:
             return None, f"The region of {what} cannot be read."
         if region == self.home:
@@ -203,7 +209,7 @@ class _Judge:
             if points is None:
                 ways.append(_Way(None, f"What {copy.address} copies cannot be read.", copy.line))
                 continue
-            ok, why = self._place(copy.region, copy.address)
+            ok, why = self._place(copy.region, copy.address, copy)
             if ok:
                 ok, why = self._key(encrypted, copy.body.get("kms_key_id"), copy.address)
             if ok and keeps == 0:
@@ -227,6 +233,8 @@ class _Judge:
             elif points:
                 rules = blocks(config.body, "rule")
                 ways += [self._bucket_rule(resource, name, config, rule) for rule in rules]
+                if "dynamic" in config.body:
+                    ways.append(_Way(None, f"The rules of {config.address} are dynamic and cannot be read.", config.line))
         return ways
 
     def _bucket_rule(self, resource: Resource, name: str, config: Resource, rule: dict) -> _Way:
@@ -241,7 +249,7 @@ class _Judge:
             return no(f"The copy rule in {config.address} is not enabled.", None if status is None else False)
         copy = self.tf.target(target.get("bucket"))
         region = copy.region if copy else None
-        ok, why = self._place(region, copy.address if copy else "the destination bucket")
+        ok, why = self._place(region, copy.address if copy else "the destination bucket", config, copy)
         if not ok:
             return no(why, ok)
         part = rule.get("prefix") or any(
@@ -250,7 +258,10 @@ class _Judge:
         if part:
             return no(f"The copy rule in {config.address} has a filter, so it copies only part of the bucket.")
         for owner, label in ((resource, name), (copy, self.tf.literal(copy.body.get("bucket")) or "")):
-            if not self._versioned(owner, str(label)):
+            versioned = self._versioned(owner, str(label))
+            if versioned is None:
+                return no(f"Whether {owner.address} is versioned cannot be read, and copying needs it.", None)
+            if not versioned:
                 return no(f"{owner.address} has no versioning that is enabled here, and copying needs it on both sides.")
         ok, why = self._kms_objects(resource, name, rule, target)
         if not ok:
@@ -266,12 +277,17 @@ class _Judge:
         text = f"{config.address} copies every object to {self.away}."
         return _Way(True, text, line, "objects", self.set.minutes("object_copy_delay"), condition)
 
-    def _versioned(self, bucket: Resource, name: str) -> bool:
-        return any(
-            self.tf.points_at(v.body.get("bucket"), bucket, name)
-            and self.tf.literal(first(v.body, "versioning_configuration").get("status")) == "Enabled"
-            for v in self.tf.of("aws_s3_bucket_versioning")
-        )
+    def _versioned(self, bucket: Resource, name: str) -> bool | None:
+        found: bool | None = False
+        for config in self.tf.of("aws_s3_bucket_versioning"):
+            if not self.tf.points_at(config.body.get("bucket"), bucket, name):
+                continue
+            status = self.tf.literal(first(config.body, "versioning_configuration").get("status"))
+            if status == "Enabled" and config.sure:
+                return True
+            if status in ("Enabled", None):
+                found = None
+        return found
 
     def _kms_objects(self, resource: Resource, name: str, rule: dict, target: dict) -> tuple[bool | None, str]:
         algorithms = [
@@ -298,7 +314,7 @@ class _Judge:
         loss = self.set.minutes("replica_lag")
         if self.away in regions:
             return [_Way(True, f"A global table keeps a live copy in {self.away}.", resource.line, "replica", loss)]
-        if regions:
+        if regions or "dynamic" in resource.body:
             return [_Way(None, f"Its copies are not known to be in {self.away}.", resource.line)]
         return []
 
@@ -318,17 +334,17 @@ class _Judge:
                 continue
             for rule in blocks(plan.body, "rule"):
                 for copy in blocks(rule, "copy_action"):
-                    way = self._backup_copy(plan, rule, copy, name)
+                    way = self._backup_copy(plan, rule, copy, name, selection)
                     if way.ok and picked is None:
                         way = _Way(None, f"Whether {selection.address} picks it cannot be read.", selection.line)
                     ways.append(way)
         return ways
 
-    def _backup_copy(self, plan: Resource, rule: dict, copy: dict, name: str) -> _Way:
+    def _backup_copy(self, plan: Resource, rule: dict, copy: dict, name: str, selection: Resource) -> _Way:
         line = copy.get("__start_line__", plan.line)
         vault = self.tf.target(copy.get("destination_vault_arn"))
         region = vault.region if vault else self.tf.region_of(copy.get("destination_vault_arn"))
-        ok, why = self._place(region, vault.address if vault else "the destination vault")
+        ok, why = self._place(region, vault.address if vault else "the destination vault", plan, vault, selection)
         if ok and vault and "kms_key_arn" in vault.body:
             ok, why = self._key(True, vault.body["kms_key_arn"], vault.address)
         if not ok:
@@ -404,7 +420,7 @@ class _Judge:
                 linked.add(name)
             else:
                 doubt(name, "recovery.yaml says it is used, but it is not in main.tf.")
-        told = bool(self.set.uses.get(work.name))
+        told = work.name in self.set.uses
         for key, value in work.values:
             tokens = [t.strip(".") for t in re.split(r"[^A-Za-z0-9._-]+", value) if t]
             hits = {t for t in tokens if t in stores} | {
@@ -421,6 +437,17 @@ class _Judge:
         for key, secret in work.hidden_values:
             if STORE_KEY.search(key.upper()) and not told and "PASS" not in key.upper():
                 doubt(f"{work.name} {key}", f"The address is inside the secret {secret}. Name the store under uses.")
+        for config in [] if told else work.missing_configs:
+            doubt(f"ConfigMap {config}", f"{work.name} reads it, but it is not in manifests.yaml.")
+        for secret in [] if told or linked else work.secret_settings:
+            doubt(
+                f"secret {secret}",
+                f"{work.name} takes its settings from it, and a store address may be inside."
+                f" Name the stores of {work.name} under uses in recovery.yaml, or write an empty list if it has none.",
+            )
+        for host in work.unknown_calls:
+            if not any(host in name for name in linked):
+                doubt(host, f"{work.name} calls it, but no Service in manifests.yaml leads to it.")
         for volume in work.volumes:
             doubt(f"{work.name}/{volume} volume", "A volume in the cluster lives in one region and is not judged.")
 
@@ -438,8 +465,10 @@ class _Judge:
                 if self.tf.literal(block.get("region")) != self.away:
                     continue
                 key_region = self.tf.region_of(block["kms_key_id"]) if "kms_key_id" in block else self.away
-                copied = key_region in (self.away, None)
+                copied = key_region == self.away
                 reason = f"It has a replica in {self.away}." if copied else "Its replica uses a key in another region."
+                if key_region is None:
+                    reason = "The region of the key for its replica cannot be read, so it counts as lost."
             self.facts.secrets[name] = copied
             self.facts.why[f"secret {name}"] = (reason, resource.line)
         for name in work.unknown_secrets:
@@ -470,7 +499,7 @@ class _Judge:
             for rule in blocks(config.body, "replication_configuration", "rule"):
                 regions = [self.tf.literal(d.get("region")) for d in blocks(rule, "destination")]
                 filters = [str(self.tf.literal(f.get("filter"))) for f in blocks(rule, "repository_filter")]
-                if self.away in regions and (not filters or any(repository.startswith(f) for f in filters)):
+                if config.sure and self.away in regions and (not filters or any(repository.startswith(f) for f in filters)):
                     return "images" in self.set.copied_older_data, config.line
         return False, 0
 
@@ -478,13 +507,13 @@ class _Judge:
 
     def _platform(self, stores: dict[str, Store]) -> None:
         facts = self.facts
-        facts.network = any(r.region == self.away for r in self.tf.of("aws_vpc"))
-        clusters = [r for r in self.tf.of("aws_eks_cluster") if r.region == self.away]
+        facts.network = any(r.region == self.away and r.sure for r in self.tf.of("aws_vpc"))
+        clusters = [r for r in self.tf.of("aws_eks_cluster") if r.region == self.away and r.sure]
         nodes = [
             r
             for kind in ("aws_eks_node_group", "aws_eks_fargate_profile")
             for r in self.tf.of(kind)
-            if r.region == self.away
+            if r.region == self.away and r.sure
         ]
         automatic = any(blocks(c.body, "compute_config") for c in clusters)
         facts.cluster = bool(clusters) and (bool(nodes) or automatic)
@@ -498,7 +527,7 @@ class _Judge:
         self._state(stores)
         for host in {h for w in self.kube.workloads.values() for h in w.hosts}:
             facts.certificates[host] = any(
-                self._covers(c, host) for c in self.tf.of("aws_acm_certificate") if c.region == self.away
+                self._covers(c, host) for c in self.tf.of("aws_acm_certificate") if c.region == self.away and c.sure
             )
         # Route 53 answers from everywhere, but its records can only be changed through us-east-1.
         facts.dns_blocked = self.home == "us-east-1"

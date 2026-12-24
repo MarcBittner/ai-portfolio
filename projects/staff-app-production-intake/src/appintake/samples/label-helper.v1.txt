@@ -1,0 +1,12 @@
+=== server.js
+const express = require("express");
+const app = express();
+
+app.get("/label/:order", async (req, res) => {
+  const order = await fetch(`https://orders.internal.example/${req.params.order}`).then((r) => r.json());
+  res.send(`<pre>${order.address}\n${order.weight} kg</pre>`);
+});
+
+app.listen(3000);
+=== package.json
+{ "name": "label-helper", "dependencies": { "express": "^4.0.0" } }

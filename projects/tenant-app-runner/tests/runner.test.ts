@@ -4,13 +4,14 @@ import { ruleLimits } from "../src/limits.js";
 import { runLoad } from "../src/load.js";
 import { Sandbox } from "../src/runner.js";
 
-test("a request over its time limit is killed and the process comes back", async () => {
+test("a request over its time limit is killed and the process comes back", async (t) => {
   const box = new Sandbox({ ...ruleLimits("cpu"), timeoutMs: 100 });
+  t.after(() => box.close());
   await box.whenReady();
   assert.equal(await box.call("product-search", 1), "timeout");
   assert.equal(await box.call("product-search", 0), "ok");
   assert.equal(box.restarts, 1);
-  box.close();
+  assert.equal(box.timeStops, 1);
 });
 
 test("an app over its memory limit crashes only its own process", async () => {

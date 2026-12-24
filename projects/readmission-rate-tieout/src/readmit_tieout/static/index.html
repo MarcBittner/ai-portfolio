@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Readmission rate tie-out</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><rect width='16' height='16' rx='3' fill='%23184f95'/><path d='M3 6h10M3 10h10' stroke='white' stroke-width='2'/></svg>">
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<header>
+  <div>
+    <h1>Readmission rate tie-out</h1>
+    <p>For BI developers whose Tableau rate does not match Epic Clarity. Finds each wrong stay, says why it is wrong and where to fix it: in the report SQL or in the nightly load. Invented hospital and patients.</p>
+  </div>
+  <nav aria-label="Screens">
+    <button id="tab-main" class="tab" aria-pressed="true">Readmission report</button>
+    <button id="tab-own" class="tab" aria-pressed="false">Your own extracts</button>
+    <button id="reset">Reset sample data</button>
+  </nav>
+</header>
+
+<main id="main">
+  <section class="controls" aria-label="Agreed definition">
+    <label>Discharge month <select id="month"></select></label>
+    <label>Return window
+      <select id="window"><option value="7">7 days</option><option value="30" selected>30 days</option><option value="90">90 days</option></select>
+    </label>
+    <label>Planned returns
+      <select id="planned"><option value="no" selected>Not counted</option><option value="yes">Counted</option></select>
+    </label>
+    <label>Unit goal, at most <span class="unit"><input id="goal" type="number" min="0" max="100" step="0.5" value="15"> %</span></label>
+  </section>
+
+  <p id="error" class="error" role="alert" hidden></p>
+
+  <section id="verdict" class="verdict" aria-live="polite"></section>
+  <section id="files" class="panel" hidden></section>
+
+  <div class="cols">
+    <section class="panel" aria-labelledby="h-causes">
+      <div class="head"><h2 id="h-causes">What separates the two rates</h2><button id="fix-all" hidden></button></div>
+      <div class="scroll"><table id="causes" class="stack"></table></div>
+      <p id="causes-note" class="note"></p>
+    </section>
+    <section class="panel" aria-labelledby="h-units">
+      <h2 id="h-units">By discharge unit</h2>
+      <p id="units-note" class="note"></p>
+      <div class="scroll"><table id="units" class="stack"></table></div>
+      <p class="legend"><span class="dot tab-dot"></span> Tableau <span class="dot cla-dot"></span> Clarity <span class="goal-key"></span> Goal</p>
+    </section>
+  </div>
+
+  <section id="detail" class="panel" hidden aria-live="polite"></section>
+
+  <section class="panel" aria-labelledby="h-sql">
+    <div class="head">
+      <h2 id="h-sql">Report SQL behind the Tableau workbook</h2>
+      <span><span id="dirty" class="note" hidden>Changed, not run yet</span> <button id="run" class="primary">Run and compare</button></span>
+    </div>
+    <p class="note">Edit it or paste your own. It must return PAT_ENC_CSN_ID, DEPARTMENT_NAME and READMIT_FLAG. It runs on the warehouse copy, not on Clarity. The database here is DuckDB, so put date parts in quotes: DATEDIFF('day', a, b).</p>
+    <textarea id="sql" spellcheck="false" aria-labelledby="h-sql"></textarea>
+    <details><summary>Agreed measure, run on Clarity</summary><pre id="control"></pre></details>
+    <details><summary>Tables you can use</summary><pre id="tables"></pre></details>
+  </section>
+</main>
+
+<main id="own" hidden>
+  <section class="panel">
+    <h2>Compare two extracts</h2>
+    <p class="note">Paste the rows from the source and the rows behind the dashboard, with their header line. Only use invented or de-identified rows here. They are compared in memory and not kept.</p>
+    <div class="cols even">
+      <label>Source rows <textarea id="own-source" spellcheck="false"></textarea></label>
+      <label>Dashboard rows <textarea id="own-report" spellcheck="false"></textarea></label>
+    </div>
+    <div class="controls plain">
+      <label>Key column <input id="own-key" placeholder="found for you"></label>
+      <label>Column to add up <input id="own-value" placeholder="optional"></label>
+      <button id="own-run" class="primary">Compare extracts</button>
+    </div>
+    <p id="own-error" class="error" role="alert" hidden></p>
+  </section>
+  <section id="own-result" class="panel" hidden aria-live="polite"></section>
+</main>
+<script type="module" src="/static/app.js"></script>
+</body>
+</html>

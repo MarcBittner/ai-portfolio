@@ -1,0 +1,34 @@
+[
+  {
+    "name": "payments-prod",
+    "team": "Payments"
+  },
+  {
+    "name": "identity-prod",
+    "team": "Identity"
+  },
+  {
+    "name": "ledger-prod",
+    "team": "Finance systems"
+  },
+  {
+    "name": "ci-runners",
+    "team": "Build platform"
+  },
+  {
+    "name": "telemetry-prod",
+    "team": "Observability"
+  },
+  {
+    "name": "vault-prod",
+    "team": "Security"
+  },
+  {
+    "name": "analytics-staging",
+    "team": "Data"
+  },
+  {
+    "name": "partner-portal-dev",
+    "team": "Partner portal"
+  }
+]

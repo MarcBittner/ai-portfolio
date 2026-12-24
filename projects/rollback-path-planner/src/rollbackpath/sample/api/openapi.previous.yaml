@@ -1,0 +1,10 @@
+openapi: 3.0.3
+info: {title: Feedback API, version: 2.40.3}
+paths:
+  /v2/feedback:
+    get: {responses: {"200": {description: Feedback for one staff member}}}
+    post: {responses: {"201": {description: Feedback stored}}}
+  /v2/feedback/{id}/hide:
+    post: {responses: {"204": {description: Hidden}}}
+  /v2/staff/{id}:
+    get: {responses: {"200": {description: Staff profile}}}

@@ -1,33 +1,91 @@
-# ticket-vs-problem-desk
+# Ticket vs Problem Desk
 
-[![CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![Live demo](https://img.shields.io/badge/live-demo-2ea44f)](https://ticket-vs-problem-demo.tanglement.dev)
+[![projects CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![License: Proprietary](https://img.shields.io/badge/license-proprietary-red.svg)](https://github.com/MarcBittner/ai-portfolio/blob/main/LICENSE)
+[![TypeScript](https://img.shields.io/badge/TypeScript-3178C6?logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
+[![React 18](https://img.shields.io/badge/React-18-61DAFB?logo=react&logoColor=black)](https://react.dev/)
+[![Vite](https://img.shields.io/badge/Vite-646CFF?logo=vite&logoColor=white)](https://vite.dev/)
 
-Live: https://ticket-vs-problem-demo.tanglement.dev
+A company asks for a chatbot to stop "where is my order?" calls. The people who take those
+calls describe a bigger problem. This app puts both side by side, works out where the time
+goes, says where AI does not help, and tests a small prototype before calling it ready.
 
-![discovery desk screen](docs/screenshot.png)
+**Live demo: [ticket-vs-problem-demo.tanglement.dev](https://ticket-vs-problem-demo.tanglement.dev)**
 
-A parts distributor asks for an AI chatbot to stop "where is my order?" calls. The people who do the work describe a bigger problem. This demo puts the two side by side, shows where AI helps and where a plain screen is better, writes the one-page case for an executive, and tests a prototype before calling it ready. The company, people and numbers are all invented.
+The company, the people and the numbers are invented.
+
+![The chatbot request above a table of four problems and the hours each one costs](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/ticket-vs-problem-desk/docs/main.webp)
 
 ## Try it
-1. Read the top of the page: the chatbot ticket, and the share of lost time that status calls really are.
-2. In the table, change **“Where is my order?” calls times a week** from 60 to 400. The recommendation under **2. Options** moves to the text message. Change it back to 60.
-3. Under **Add a line from your own interview**, type `We shipped a filter that does not fit that model year and it came back` and press **Sort this note**. It is filed under wrong part returns, and the screen says whether a model or keyword rules sorted it. A model can take about ten seconds.
-4. In section 4, press **Start test session**, then **Check stock**, then **2 ship today, 4 arrive Thursday**. Your time and answer are recorded in a table.
-5. Press **Load 4 earlier sessions**. With your correct answer the line reads *Ready to ship*. A wrong answer holds the release and says why.
 
-## Why it is built this way
-- Counts come from people and arithmetic is done by code, so anyone in the room can challenge a number and see what changes.
-- A language model only files free-text notes. It must quote words that are really in the note; if it does not, or it is down, keyword rules take over and the screen says so.
-- Three of the six options use no AI, because the answer is a lookup or a sum and a model could only get it wrong.
-- The bar for shipping is set before testing, so a prototype cannot pass just because people liked it.
+1. Read the top of the page. Status calls cost 4.0 hours a week, 12% of the lost time. The largest problem costs 14.6 hours.
+2. In the table, change the times a week for **“Where is my order?” calls** from 60 to 400. Under **2. Options, and where AI does not belong**, the "recommended" mark moves to **Text the customer when the truck leaves**. Change it back to 60.
+3. In **Add a line from your own interview**, type "We shipped a filter that does not fit that model year and it came back" and press **Sort this note**. The page says which problem it was filed under, from which words, and whether a model or keyword rules did it.
+4. In section 4, press **Start test session**, then **Check stock**, then **2 ship today, 4 arrive Thursday**. Your answer and time are recorded.
+5. Press **Load 4 earlier sessions**. With your one right answer, the line starts with **Ready to ship**. Do another session with a wrong answer and it says **Not yet**.
+
+## What it does
+
+| Part | What it does |
+|---|---|
+| What the interviews cost | Four problems with counts and minutes you can change, ranked by hours a week |
+| Interview notes | Six invented quotes, plus the ones you add |
+| Options | Six ways to act, each marked **No AI**, **AI helps** or **AI is the product**, with build time and payback |
+| The page for the executive | A memo that follows your numbers and the option you pick |
+| Prototype | An order screen to test, with the bar for release set before testing |
+
+## How the AI is kept honest
+
+- **The model files notes and does not touch the numbers.** It names one of four problems for a note. Hours, ranking, payback and memo are sums in code. The limit: the share of time each option saves is a planning guess written in the code.
+- **The model has to quote the note.** If the quoted words are not in the note, or the problem is not on the board, the answer is dropped and keyword rules sort the note. The limit: a real quote can still sit under the wrong problem.
+- **The page says who sorted the note.** The result names the model or the keyword rules, and the reason when a model answer was refused. The limit: the model's name is whatever the model service reports.
+- **It works without a model.** If none is set, if it fails, or after 20 model calls in a minute, keyword rules take over. The limit: a note without a known word, or with a tie between problems, gets no match.
+
+![The page for the executive, and the rule that holds the prototype until five tests are done](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/ticket-vs-problem-desk/docs/after.webp)
+
+## Architecture
+
+```mermaid
+flowchart LR
+  P[React page] --> D[Discovery sums and release bar]
+  P -->|POST /api/sort| H[Node HTTP server]
+  H -->|note| M[Model gateway, optional]
+  M --> Q[Quote and problem check]
+  Q -->|passes| P
+  Q -->|refused| K[Keyword rules]
+  H -->|no model| K
+  K --> P
+```
+
+## Stack
+
+| Layer | Choice |
+|---|---|
+| Page | TypeScript, React 18, built with Vite |
+| Server | Node's own HTTP server, with no web framework |
+| AI | A gateway that takes chat completion requests, set with `LLM_GATEWAY_URL`; the app runs without it |
+| Tests | Vitest |
+
+There is no database.
+
+## Run it
+
+Needs Node 22.
+
+```bash
+npm ci
+npm test
+npm run typecheck
+npm run build   # builds the page and the server
+npm start       # http://localhost:8080
+```
 
 ## Technical details
-- TypeScript throughout: React 18 built with Vite, and a small Node 22 HTTP server with no web framework.
-- The discovery arithmetic and release gate are one module that the page imports directly. The server does two things: serve the page and `POST /api/sort`.
-- `LLM_GATEWAY_URL` points at an OpenAI-compatible endpoint; without it keyword rules are used. Model calls are capped per minute.
-- Tests (Vitest) cover the ranking, recommendation, memo, release gate, the checks on model replies and the API.
-- Not included: sign-in or saved data (reloading starts over), a prototype for the other five options, and real interviews.
 
-```sh
-docker build -t ticket-vs-problem-desk . && docker run -p 8080:8080 ticket-vs-problem-desk
-```
+- **Recommendation:** takes the problem with the most hours, then the option for it that pays back soonest. Payback counts two engineers at 40 hours a week.
+- **Release bar:** five sessions, 80% right answers and a median time of 45 seconds or less.
+- **Privacy:** your numbers, notes and sessions stay in the page, and a reload clears them. A note you sort is sent to the server. With a gateway set, it goes on to the model along with your network address. The server does not store it.
+- **Limits:** a note can have 600 characters. The gateway gets 30 seconds to answer.
+- **Tests:** nine tests cover the ranking, the recommendation, the memo, the release bar, the checks on model answers and the server.
+- **Not included:** sign-in, saved data, real interviews, and prototypes for the other five options.

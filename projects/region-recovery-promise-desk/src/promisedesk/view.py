@@ -48,7 +48,18 @@ def sentence(outcome: Outcome) -> str:
     if outcome.verdict == "unknown":
         what = names(outcome.stores) if outcome.stores else "the DNS change while its control region is down"
         return f"Not called kept: nobody can tell from these files what happens to {what}."
+    if outcome.unknown:
+        rest = f"What happens to {names(outcome.unknown)} cannot be told from these files."
+        lost = f" Loses {_known(outcome.loss, outcome)}, promised {span(promise.lose_at_most)}." if outcome.loss else ""
+        return f"Back after {_known(outcome.minutes, outcome)}, promised {span(promise.back_within)}.{lost} {rest}"
     return f"{back} {loss}"
+
+
+def _known(minutes: int, outcome: Outcome) -> str:
+    """A store that cannot be judged can only add to a time or a loss."""
+    if not outcome.unknown:
+        return span(minutes)
+    return f"{span(minutes)} or more" if minutes else "not known"
 
 
 def _evidence(text: str, file: str, line: int, source: str) -> dict:
@@ -130,10 +141,10 @@ def short(outcome: Outcome) -> dict:
         "label": LABELS[outcome.verdict],
         "sentence": sentence(outcome),
         "minutes": outcome.minutes,
-        "back": "never" if outcome.minutes is None else span(outcome.minutes),
+        "back": "never" if outcome.minutes is None else _known(outcome.minutes, outcome),
         "back_within": given.back_within,
         "promised": span(given.back_within),
-        "loss": "all of it" if outcome.verdict == "never" else span(outcome.loss),
+        "loss": "all of it" if outcome.verdict == "never" else _known(outcome.loss, outcome),
         "lose_at_most": span(given.lose_at_most),
         "usd": money(given.contract_usd_per_year),
     }
@@ -149,6 +160,12 @@ def tally(outcomes: list[Outcome] | tuple[Outcome, ...]) -> dict:
         "usd_total": money(sum(o.promise.contract_usd_per_year for o in outcomes)),
         "never": never,
     }
+
+
+def _who(step: Step) -> str:
+    if step.person:
+        return f"Person {step.person}"
+    return "Whoever decides" if step.key == "decide" else "Nobody"
 
 
 def check(result: Result) -> dict:
@@ -169,7 +186,7 @@ def check(result: Result) -> dict:
                 "start": s.start,
                 "end": s.end,
                 "until": span(s.end),
-                "person": s.person,
+                "who": _who(s),
                 "hands": s.hands,
                 "estimate": s.estimate,
                 "why": s.why,

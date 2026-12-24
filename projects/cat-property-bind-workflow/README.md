@@ -40,7 +40,7 @@ The homes, prices and county limits are invented.
 - **A failed bind is undone.** The way to undo a step is registered before the step runs, so a decline after payment refunds the money and frees the capacity. A step gets up to five attempts. If the refund itself kept failing, the workflow would stop and a person would have to finish it.
 - **The storm check runs twice.** It runs first and again just before the policy is issued. A storm named between that second check and the issue step would still slip through.
 
-![A bind declined by a storm, with the refund and the release listed as undone](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/cat-property-bind-workflow/docs/after.webp)
+![The event history of a bound policy, with a retried payment, above the capacity by county](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/cat-property-bind-workflow/docs/after.webp)
 
 ## Architecture
 

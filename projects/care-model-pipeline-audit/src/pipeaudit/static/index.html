@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Home health model pipeline audit</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font:15px/1.45 system-ui,sans-serif;background:#f3f6f7;color:#16232b}
+main{max-width:1100px;margin:0 auto;padding:16px}
+h1{font-size:22px;margin:4px 0}h2{font-size:17px;margin:0 0 8px}h3{font-size:14px;margin:12px 0 4px}
+p{margin:6px 0}
+nav{display:flex;gap:6px;flex-wrap:wrap;margin-top:12px}
+section{background:#fff;border:1px solid #d7e0e3;border-radius:8px;padding:14px;margin-top:12px;min-width:0}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%}
+th,td{text-align:left;padding:6px 10px;border-bottom:1px solid #e3eaec;vertical-align:top}
+th{font-size:12px;color:#54656e;text-transform:uppercase}
+button,select,input{font:inherit;max-width:100%}
+button{padding:7px 13px;border-radius:6px;border:1px solid #0b6e6e;background:#0b6e6e;color:#fff;cursor:pointer}
+button.alt{background:#fff;color:#0b6e6e}
+button[aria-current=true]{background:#16232b;border-color:#16232b;color:#fff}
+input,select{padding:6px 8px;border:1px solid #b9c6cb;border-radius:6px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:8px 0}
+.bad{color:#b42318;font-weight:600}.good{color:#1b6b30;font-weight:600}
+.tag{display:inline-block;padding:1px 8px;border-radius:99px;font-size:13px;background:#eef2f3;white-space:nowrap}
+#msg{color:#b42318;font-weight:600;min-height:1.4em;margin-top:8px}
+pre{background:#f3f6f7;padding:10px;border-radius:6px;overflow-x:auto;font-size:12.5px}
+</style>
+</head>
+<body>
+<main>
+<h1>Home health model pipeline audit</h1>
+<p>A hospitalization-risk model for home health episodes is fed by four pipelines that nobody documented. Find where they disagree, replace them with one, release only on passing tests, and hold bad batches. All patients are invented.</p>
+<nav id="nav"></nav>
+<div class="row"><label>Your name <input id="who" value="Demo reviewer" maxlength="40"></label>
+<button class="alt" id="reset">Start over</button><button class="alt" id="book">Download runbook</button></div>
+<div id="msg" role="alert"></div>
+<div id="view"></div>
+</main>
+<script>
+const vid = sessionStorage.v || (sessionStorage.v = Math.random().toString(36).slice(2) + Date.now());
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
+const who = () => $('#who').value;
+const tabs = {audit: '1. Audit', consolidate: '2. Consolidate', production: '3. Release and monitor'};
+let tab = 'audit';
+async function api(path, body) {
+  const r = await fetch(path, {method: body === undefined ? 'GET' : 'POST', headers: {'content-type': 'application/json', 'x-visitor': vid},
+    body: body === undefined ? undefined : JSON.stringify(body)});
+  const j = await r.json().catch(() => ({detail: 'The server did not answer. Try again.'}));
+  if (!r.ok) throw new Error(typeof j.detail === 'string' ? j.detail : 'That input was not accepted.');
+  return j;
+}
+const table = (heads, rows) => `<div class="scroll"><table><tr>${heads.map(h => `<th>${h}</th>`).join('')}</tr>${rows.map(r => `<tr>${r.map(c => `<td>${c}</td>`).join('')}</tr>`).join('')}</table></div>`;
+const mark = ok => ok ? '<span class="good">pass</span>' : '<span class="bad">fail</span>';
+const diffText = d => Object.entries(d).map(([c, v]) => `${c}: ${v.rows} episodes (e.g. ${v.example.a} vs ${v.example.b})`).join('<br>') || 'identical';
+
+const views = {
+  async audit() {
+    const a = await api('/api/audit');
+    return `<section><h2>${a.findings.length} findings, from running all four on the same ${a.episodes} episodes</h2>${table(['Finding', 'Where', 'Detail'], a.findings.map(f => [`<span class="tag">${f.kind}</span>`, f.where, esc(f.what)]))}</section>
+<section><h2>Side by side</h2>${table(['Pipeline', 'Compared with', 'Cells equal', 'Columns that differ'], a.pairs.map(p => [p.a, p.b, p.same_pct + '%', diffText(p.differs)]))}</section>
+<section><h2>Pipelines found</h2>${table(['Pipeline', 'Runs', 'Feeds', 'Documented'], a.pipelines.map(p => [p.title, p.runs, p.feeds || '<span class="bad">nothing</span>', p.doc ? 'yes' : 'no']))}
+<h3>Nightly scoring query</h3><pre>${esc(a.pipelines[1].sql)}</pre></section>`;
+  },
+  async consolidate() {
+    const p = await api('/api/parity');
+    const cards = Object.entries(p.choices).map(([col, c]) => `<h3>${c.question}</h3><div class="row">${Object.entries(c.options).map(([k, label]) =>
+      `<button class="${p.rules[col] === k ? '' : 'alt'}" data-decide="${col}:${k}">${label}</button>`).join('')}</div>`).join('');
+    const parity = p.ready ? table(['Old pipeline', 'What changes in the new one', 'Every change decided'],
+      p.against.map(a => [a.title, diffText(a.differs), mark(!a.unexplained.length)])) : '<p>Answer both questions to compare the new pipeline with each old one.</p>';
+    return `<section><h2>Decide the rules the old pipelines disagree on</h2>${cards}${p.signed.map(s => `<p>${s.column}: ${s.choice}, decided by ${esc(s.who)}</p>`).join('')}</section>
+<section><h2>Parity: one pipeline against the old ones</h2>${parity}<div class="row">${p.retired ? '<span class="good">Old pipelines retired.</span>' : '<button data-retire>Retire old pipelines</button>'}</div>
+<h3>Consolidated query</h3><pre>${esc(p.sql)}</pre></section>`;
+  },
+  async production() {
+    const s = await api('/api/production');
+    const last = s.releases[s.releases.length - 1];
+    const batches = s.batches.map(b => `<h3>${b.name[0].toUpperCase() + b.name.slice(1)}: ${b.state === 'held' ? '<span class="bad">held, not scored</span>' : `<span class="good">scored</span>, ${b.high} episodes high risk`}</h3>${
+      table(['Data check', 'Result', 'Detail', 'Fix'], b.checks.map(c => [esc(c.name), mark(c.ok), esc(c.detail), c.cause && b.state === 'held' ?
+        `<button class="alt" data-fix="${c.cause.type}:${esc(c.cause.source || c.cause.status)}">${c.cause.type === 'kg' ? 'Convert kg to lb from this batch on' : 'Count as missed'}</button>` : '']))}`).join('');
+    return `<section><h2>Release</h2><p>${s.live ? `Version ${s.version} is in production.` : 'No model is in production yet.'}</p><div class="row"><button data-release>Test and release</button></div>${
+      last ? `<p>${last.deployed ? '<span class="good">Deployed</span>' : '<span class="bad">Blocked</span>'} by ${esc(last.who)}</p>${table(['Regression test', 'Result', 'Detail'], last.tests.map(t => [esc(t.name), mark(t.ok), esc(t.detail)]))}` : ''}</section>
+<section><h2>Daily batches</h2><div class="row"><button data-batch>Receive next batch</button></div>${batches}</section>
+<section><h2>Log</h2>${s.log.map(l => `<p>${esc(l)}</p>`).join('') || '<p>Nothing yet.</p>'}</section>`;
+  }
+};
+async function show() {
+  $('#nav').innerHTML = Object.entries(tabs).map(([k, v]) => `<button class="alt" data-tab="${k}" aria-current="${k === tab}">${v}</button>`).join('');
+  $('#view').innerHTML = await views[tab]();
+}
+async function act(fn) {
+  $('#msg').textContent = '';
+  try { await fn(); await show(); } catch (e) { $('#msg').textContent = e.message; }
+}
+document.addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  const d = b.dataset;
+  if (d.tab) act(async () => { tab = d.tab; });
+  else if (d.decide) { const [column, option] = d.decide.split(':'); act(() => api('/api/decide', {column, option, who: who()})); }
+  else if ('retire' in d) act(() => api('/api/retire', {}));
+  else if ('release' in d) act(() => api('/api/release', {who: who()}));
+  else if ('batch' in d) act(() => api('/api/batch', {}));
+  else if (d.fix) { const [kind, value] = d.fix.split(':'); act(() => api('/api/fix', {kind, value, who: who()})); }
+  else if (b.id === 'reset') act(async () => { await api('/api/reset', {}); tab = 'audit'; });
+  else if (b.id === 'book') act(async () => {
+    const r = await fetch('/api/runbook', {headers: {'x-visitor': vid}});
+    const a = Object.assign(document.createElement('a'), {href: URL.createObjectURL(await r.blob()), download: 'runbook.md'}); a.click();
+  });
+});
+act(async () => {});
+</script>
+</body>
+</html>

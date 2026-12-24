@@ -1,0 +1,2030 @@
+{
+ "terraform": "1.17.3",
+ "plans": {
+  "today": {
+   "analytics-staging": {
+    "module.db.aws_db_instance.this": {
+     "actions": [
+      "no-op"
+     ]
+    },
+    "module.db.aws_db_subnet_group.this": {
+     "actions": [
+      "no-op"
+     ]
+    },
+    "module.db.aws_security_group.this": {
+     "actions": [
+      "no-op"
+     ]
+    },
+    "module.db.aws_vpc_security_group_ingress_rule.clients[\"10.0.0.0/8\"]": {
+     "actions": [
+      "no-op"
+     ]
+    }
+   },
+   "identity-prod": {
+    "module.db.aws_db_instance.replica[0]": {
+     "actions": [
+      "no-op"
+     ]
+    },
+    "module.db.aws_db_instance.replica[1]": {
+     "actions": [
+      "no-op"
+     ]
+    },
+    "module.db.aws_db_instance.this": {
+     "actions": [
+      "no-op"
+     ]
+    },
+    "module.db.aws_db_subnet_group.this": {
+     "actions": [
+      "no-op"
+     ]
+    },
+    "module.db.aws_security_group.this": {
+     "actions": [
+      "no-op"
+     ]
+    },
+    "module.db.aws_vpc_security_group_ingress_rule.clients[\"10.0.0.0/8\"]": {
+     "actions": [
+      "no-op"
+     ]
+    }
+   },
+   "ledger-prod": {
+    "module.db.aws_db_instance.this": {
+     "actions": [
+      "no-op"
+     ]
+    },
+    "module.db.aws_db_subnet_group.this": {
+     "actions": [
+      "no-op"
+     ]
+    },
+    "module.db.aws_security_group.this": {
+     "actions": [
+      "no-op"
+     ]
+    },
+    "module.db.aws_vpc_security_group_ingress_rule.clients[\"10.0.0.0/8\"]": {
+     "actions": [
+      "no-op"
+     ]
+    }
+   },
+   "partner-portal-dev": {
+    "module.db.aws_db_instance.this": {
+     "actions": [
+      "no-op"
+     ]
+    },
+    "module.db.aws_db_subnet_group.this": {
+     "actions": [
+      "no-op"
+     ]
+    },
+    "module.db.aws_security_group.this": {
+     "actions": [
+      "no-op"
+     ]
+    },
+    "module.db.aws_vpc_security_group_ingress_rule.clients[\"10.0.0.0/8\"]": {
+     "actions": [
+      "no-op"
+     ]
+    }
+   },
+   "payments-prod": {
+    "module.db.aws_db_instance.this": {
+     "actions": [
+      "no-op"
+     ]
+    },
+    "module.db.aws_db_subnet_group.this": {
+     "actions": [
+      "no-op"
+     ]
+    },
+    "module.db.aws_security_group.this": {
+     "actions": [
+      "no-op"
+     ]
+    },
+    "module.db.aws_vpc_security_group_ingress_rule.clients[\"10.0.0.0/8\"]": {
+     "actions": [
+      "no-op"
+     ]
+    }
+   },
+   "ci-runners": {
+    "module.db.aws_db_instance.this": {
+     "actions": [
+      "no-op"
+     ]
+    },
+    "module.db.aws_db_subnet_group.this": {
+     "actions": [
+      "no-op"
+     ]
+    },
+    "module.db.aws_security_group.this": {
+     "actions": [
+      "no-op"
+     ]
+    },
+    "module.db.aws_vpc_security_group_ingress_rule.clients[\"10.0.0.0/8\"]": {
+     "actions": [
+      "no-op"
+     ]
+    }
+   },
+   "telemetry-prod": {
+    "module.db.aws_db_instance.replica[0]": {
+     "actions": [
+      "no-op"
+     ]
+    },
+    "module.db.aws_db_instance.this": {
+     "actions": [
+      "no-op"
+     ]
+    },
+    "module.db.aws_db_subnet_group.this": {
+     "actions": [
+      "no-op"
+     ]
+    },
+    "module.db.aws_security_group.this": {
+     "actions": [
+      "no-op"
+     ]
+    },
+    "module.db.aws_vpc_security_group_ingress_rule.clients[\"10.0.0.0/8\"]": {
+     "actions": [
+      "no-op"
+     ]
+    }
+   },
+   "vault-prod": {
+    "module.db.aws_db_instance.this": {
+     "actions": [
+      "no-op"
+     ]
+    },
+    "module.db.aws_db_subnet_group.this": {
+     "actions": [
+      "no-op"
+     ]
+    },
+    "module.db.aws_security_group.this": {
+     "actions": [
+      "no-op"
+     ]
+    },
+    "module.db.aws_vpc_security_group_ingress_rule.clients[\"10.0.0.0/8\"]": {
+     "actions": [
+      "no-op"
+     ]
+    }
+   }
+  },
+  "as_written": {
+   "analytics-staging": {
+    "module.db.aws_db_instance.primary": {
+     "actions": [
+      "create"
+     ]
+    },
+    "module.db.aws_db_instance.this": {
+     "actions": [
+      "delete"
+     ]
+    },
+    "module.db.aws_db_subnet_group.this": {
+     "actions": [
+      "no-op"
+     ]
+    },
+    "module.db.aws_security_group.db": {
+     "actions": [
+      "create"
+     ]
+    },
+    "module.db.aws_security_group.this": {
+     "actions": [
+      "delete"
+     ]
+    },
+    "module.db.aws_vpc_security_group_ingress_rule.clients[\"10.0.0.0/8\"]": {
+     "actions": [
+      "delete",
+      "create"
+     ],
+     "forced_by": [
+      "security_group_id"
+     ]
+    }
+   },
+   "identity-prod": {
+    "module.db.aws_db_instance.primary": {
+     "actions": [
+      "create"
+     ]
+    },
+    "module.db.aws_db_instance.replica[0]": {
+     "actions": [
+      "delete"
+     ]
+    },
+    "module.db.aws_db_instance.replica[1]": {
+     "actions": [
+      "delete"
+     ]
+    },
+    "module.db.aws_db_instance.replica[\"eu-west-1a\"]": {
+     "actions": [
+      "create"
+     ]
+    },
+    "module.db.aws_db_instance.replica[\"eu-west-1b\"]": {
+     "actions": [
+      "create"
+     ]
+    },
+    "module.db.aws_db_instance.this": {
+     "actions": [
+      "delete"
+     ]
+    },
+    "module.db.aws_db_subnet_group.this": {
+     "actions": [
+      "no-op"
+     ]
+    },
+    "module.db.aws_security_group.db": {
+     "actions": [
+      "create"
+     ]
+    },
+    "module.db.aws_security_group.this": {
+     "actions": [
+      "delete"
+     ]
+    },
+    "module.db.aws_vpc_security_group_ingress_rule.clients[\"10.0.0.0/8\"]": {
+     "actions": [
+      "delete",
+      "create"
+     ],
+     "forced_by": [
+      "security_group_id"
+     ]
+    }
+   },
+   "ledger-prod": {
+    "module.db.aws_db_instance.primary": {
+     "actions": [
+      "create"
+     ]
+    },
+    "module.db.aws_db_instance.this": {
+     "actions": [
+      "delete"
+     ]
+    },
+    "module.db.aws_db_subnet_group.this": {
+     "actions": [
+      "no-op"
+     ]
+    },
+    "module.db.aws_security_group.db": {
+     "actions": [
+      "create"
+     ]
+    },
+    "module.db.aws_security_group.this": {
+     "actions": [
+      "delete"
+     ]
+    },
+    "module.db.aws_vpc_security_group_ingress_rule.clients[\"10.0.0.0/8\"]": {
+     "actions": [
+      "delete",
+      "create"
+     ],
+     "forced_by": [
+      "security_group_id"
+     ]
+    }
+   },
+   "partner-portal-dev": {
+    "module.db.aws_db_instance.primary": {
+     "actions": [
+      "create"
+     ]
+    },
+    "module.db.aws_db_instance.this": {
+     "actions": [
+      "delete"
+     ]
+    },
+    "module.db.aws_db_subnet_group.this": {
+     "actions": [
+      "no-op"
+     ]
+    },
+    "module.db.aws_security_group.db": {
+     "actions": [
+      "create"
+     ]
+    },
+    "module.db.aws_security_group.this": {
+     "actions": [
+      "delete"
+     ]
+    },
+    "module.db.aws_vpc_security_group_ingress_rule.clients[\"10.0.0.0/8\"]": {
+     "actions": [
+      "delete",
+      "create"
+     ],
+     "forced_by": [
+      "security_group_id"
+     ]
+    }
+   },
+   "payments-prod": {
+    "module.db.aws_db_instance.primary": {
+     "actions": [
+      "create"
+     ]
+    },
+    "module.db.aws_db_instance.this": {
+     "actions": [
+      "delete"
+     ]
+    },
+    "module.db.aws_db_subnet_group.this": {
+     "actions": [
+      "no-op"
+     ]
+    },
+    "module.db.aws_security_group.db": {
+     "actions": [
+      "create"
+     ]
+    },
+    "module.db.aws_security_group.this": {
+     "actions": [
+      "delete"
+     ]
+    },
+    "module.db.aws_vpc_security_group_ingress_rule.clients[\"10.0.0.0/8\"]": {
+     "actions": [
+      "delete",
+      "create"
+     ],
+     "forced_by": [
+      "security_group_id"
+     ]
+    }
+   },
+   "ci-runners": {
+    "module.db.aws_db_instance.primary": {
+     "actions": [
+      "create"
+     ]
+    },
+    "module.db.aws_db_instance.this": {
+     "actions": [
+      "delete"
+     ]
+    },
+    "module.db.aws_db_subnet_group.this": {
+     "actions": [
+      "no-op"
+     ]
+    },
+    "module.db.aws_security_group.db": {
+     "actions": [
+      "create"
+     ]
+    },
+    "module.db.aws_security_group.this": {
+     "actions": [
+      "delete"
+     ]
+    },
+    "module.db.aws_vpc_security_group_ingress_rule.clients[\"10.0.0.0/8\"]": {
+     "actions": [
+      "delete",
+      "create"
+     ],
+     "forced_by": [
+      "security_group_id"
+     ]
+    }
+   },
+   "telemetry-prod": {
+    "module.db.aws_db_instance.primary": {
+     "actions": [
+      "create"
+     ]
+    },
+    "module.db.aws_db_instance.replica[0]": {
+     "actions": [
+      "delete"
+     ]
+    },
+    "module.db.aws_db_instance.replica[\"us-east-1c\"]": {
+     "actions": [
+      "create"
+     ]
+    },
+    "module.db.aws_db_instance.this": {
+     "actions": [
+      "delete"
+     ]
+    },
+    "module.db.aws_db_subnet_group.this": {
+     "actions": [
+      "no-op"
+     ]
+    },
+    "module.db.aws_security_group.db": {
+     "actions": [
+      "create"
+     ]
+    },
+    "module.db.aws_security_group.this": {
+     "actions": [
+      "delete"
+     ]
+    },
+    "module.db.aws_vpc_security_group_ingress_rule.clients[\"10.0.0.0/8\"]": {
+     "actions": [
+      "delete",
+      "create"
+     ],
+     "forced_by": [
+      "security_group_id"
+     ]
+    }
+   },
+   "vault-prod": {
+    "module.db.aws_db_instance.primary": {
+     "actions": [
+      "create"
+     ]
+    },
+    "module.db.aws_db_instance.this": {
+     "actions": [
+      "delete"
+     ]
+    },
+    "module.db.aws_db_subnet_group.this": {
+     "actions": [
+      "no-op"
+     ]
+    },
+    "module.db.aws_security_group.db": {
+     "actions": [
+      "create"
+     ]
+    },
+    "module.db.aws_security_group.this": {
+     "actions": [
+      "delete"
+     ]
+    },
+    "module.db.aws_vpc_security_group_ingress_rule.clients[\"10.0.0.0/8\"]": {
+     "actions": [
+      "delete",
+      "create"
+     ],
+     "forced_by": [
+      "security_group_id"
+     ]
+    }
+   }
+  },
+  "module_moves_only": {
+   "analytics-staging": {
+    "module.db.aws_db_instance.primary": {
+     "actions": [
+      "update"
+     ],
+     "was": "module.db.aws_db_instance.this"
+    },
+    "module.db.aws_db_subnet_group.this": {
+     "actions": [
+      "no-op"
+     ]
+    },
+    "module.db.aws_security_group.db": {
+     "actions": [
+      "no-op"
+     ],
+     "was": "module.db.aws_security_group.this"
+    },
+    "module.db.aws_vpc_security_group_ingress_rule.clients[\"10.0.0.0/8\"]": {
+     "actions": [
+      "no-op"
+     ]
+    }
+   },
+   "identity-prod": {
+    "module.db.aws_db_instance.primary": {
+     "actions": [
+      "update"
+     ],
+     "was": "module.db.aws_db_instance.this"
+    },
+    "module.db.aws_db_instance.replica[0]": {
+     "actions": [
+      "delete"
+     ]
+    },
+    "module.db.aws_db_instance.replica[1]": {
+     "actions": [
+      "delete"
+     ]
+    },
+    "module.db.aws_db_instance.replica[\"eu-west-1a\"]": {
+     "actions": [
+      "create"
+     ]
+    },
+    "module.db.aws_db_instance.replica[\"eu-west-1b\"]": {
+     "actions": [
+      "create"
+     ]
+    },
+    "module.db.aws_db_subnet_group.this": {
+     "actions": [
+      "no-op"
+     ]
+    },
+    "module.db.aws_security_group.db": {
+     "actions": [
+      "no-op"
+     ],
+     "was": "module.db.aws_security_group.this"
+    },
+    "module.db.aws_vpc_security_group_ingress_rule.clients[\"10.0.0.0/8\"]": {
+     "actions": [
+      "no-op"
+     ]
+    }
+   },
+   "ledger-prod": {
+    "module.db.aws_db_instance.primary": {
+     "actions": [
+      "delete",
+      "create"
+     ],
+     "was": "module.db.aws_db_instance.this",
+     "forced_by": [
+      "storage_encrypted"
+     ]
+    },
+    "module.db.aws_db_subnet_group.this": {
+     "actions": [
+      "no-op"
+     ]
+    },
+    "module.db.aws_security_group.db": {
+     "actions": [
+      "no-op"
+     ],
+     "was": "module.db.aws_security_group.this"
+    },
+    "module.db.aws_vpc_security_group_ingress_rule.clients[\"10.0.0.0/8\"]": {
+     "actions": [
+      "no-op"
+     ]
+    }
+   },
+   "partner-portal-dev": {
+    "module.db.aws_db_instance.primary": {
+     "actions": [
+      "update"
+     ],
+     "was": "module.db.aws_db_instance.this"
+    },
+    "module.db.aws_db_subnet_group.this": {
+     "actions": [
+      "no-op"
+     ]
+    },
+    "module.db.aws_security_group.db": {
+     "actions": [
+      "no-op"
+     ],
+     "was": "module.db.aws_security_group.this"
+    },
+    "module.db.aws_vpc_security_group_ingress_rule.clients[\"10.0.0.0/8\"]": {
+     "actions": [
+      "no-op"
+     ]
+    }
+   },
+   "payments-prod": {
+    "module.db.aws_db_instance.primary": {
+     "actions": [
+      "update"
+     ],
+     "was": "module.db.aws_db_instance.this"
+    },
+    "module.db.aws_db_subnet_group.this": {
+     "actions": [
+      "no-op"
+     ]
+    },
+    "module.db.aws_security_group.db": {
+     "actions": [
+      "no-op"
+     ],
+     "was": "module.db.aws_security_group.this"
+    },
+    "module.db.aws_vpc_security_group_ingress_rule.clients[\"10.0.0.0/8\"]": {
+     "actions": [
+      "no-op"
+     ]
+    }
+   },
+   "ci-runners": {
+    "module.db.aws_db_instance.primary": {
+     "actions": [
+      "update"
+     ],
+     "was": "module.db.aws_db_instance.this"
+    },
+    "module.db.aws_db_subnet_group.this": {
+     "actions": [
+      "no-op"
+     ]
+    },
+    "module.db.aws_security_group.db": {
+     "actions": [
+      "no-op"
+     ],
+     "was": "module.db.aws_security_group.this"
+    },
+    "module.db.aws_vpc_security_group_ingress_rule.clients[\"10.0.0.0/8\"]": {
+     "actions": [
+      "no-op"
+     ]
+    }
+   },
+   "telemetry-prod": {
+    "module.db.aws_db_instance.primary": {
+     "actions": [
+      "update"
+     ],
+     "was": "module.db.aws_db_instance.this"
+    },
+    "module.db.aws_db_instance.replica[0]": {
+     "actions": [
+      "delete"
+     ]
+    },
+    "module.db.aws_db_instance.replica[\"us-east-1c\"]": {
+     "actions": [
+      "create"
+     ]
+    },
+    "module.db.aws_db_subnet_group.this": {
+     "actions": [
+      "no-op"
+     ]
+    },
+    "module.db.aws_security_group.db": {
+     "actions": [
+      "no-op"
+     ],
+     "was": "module.db.aws_security_group.this"
+    },
+    "module.db.aws_vpc_security_group_ingress_rule.clients[\"10.0.0.0/8\"]": {
+     "actions": [
+      "no-op"
+     ]
+    }
+   },
+   "vault-prod": {
+    "module.db.aws_db_instance.primary": {
+     "actions": [
+      "update"
+     ],
+     "was": "module.db.aws_db_instance.this"
+    },
+    "module.db.aws_db_subnet_group.this": {
+     "actions": [
+      "no-op"
+     ]
+    },
+    "module.db.aws_security_group.db": {
+     "actions": [
+      "no-op"
+     ],
+     "was": "module.db.aws_security_group.this"
+    },
+    "module.db.aws_vpc_security_group_ingress_rule.clients[\"10.0.0.0/8\"]": {
+     "actions": [
+      "no-op"
+     ]
+    }
+   }
+  },
+  "all_moves": {
+   "analytics-staging": {
+    "module.db.aws_db_instance.primary": {
+     "actions": [
+      "update"
+     ],
+     "was": "module.db.aws_db_instance.this"
+    },
+    "module.db.aws_db_subnet_group.this": {
+     "actions": [
+      "no-op"
+     ]
+    },
+    "module.db.aws_security_group.db": {
+     "actions": [
+      "no-op"
+     ],
+     "was": "module.db.aws_security_group.this"
+    },
+    "module.db.aws_vpc_security_group_ingress_rule.clients[\"10.0.0.0/8\"]": {
+     "actions": [
+      "no-op"
+     ]
+    }
+   },
+   "identity-prod": {
+    "module.db.aws_db_instance.primary": {
+     "actions": [
+      "update"
+     ],
+     "was": "module.db.aws_db_instance.this"
+    },
+    "module.db.aws_db_instance.replica[\"eu-west-1a\"]": {
+     "actions": [
+      "no-op"
+     ],
+     "was": "module.db.aws_db_instance.replica[0]"
+    },
+    "module.db.aws_db_instance.replica[\"eu-west-1b\"]": {
+     "actions": [
+      "no-op"
+     ],
+     "was": "module.db.aws_db_instance.replica[1]"
+    },
+    "module.db.aws_db_subnet_group.this": {
+     "actions": [
+      "no-op"
+     ]
+    },
+    "module.db.aws_security_group.db": {
+     "actions": [
+      "no-op"
+     ],
+     "was": "module.db.aws_security_group.this"
+    },
+    "module.db.aws_vpc_security_group_ingress_rule.clients[\"10.0.0.0/8\"]": {
+     "actions": [
+      "no-op"
+     ]
+    }
+   },
+   "ledger-prod": {
+    "module.db.aws_db_instance.primary": {
+     "actions": [
+      "delete",
+      "create"
+     ],
+     "was": "module.db.aws_db_instance.this",
+     "forced_by": [
+      "storage_encrypted"
+     ]
+    },
+    "module.db.aws_db_subnet_group.this": {
+     "actions": [
+      "no-op"
+     ]
+    },
+    "module.db.aws_security_group.db": {
+     "actions": [
+      "no-op"
+     ],
+     "was": "module.db.aws_security_group.this"
+    },
+    "module.db.aws_vpc_security_group_ingress_rule.clients[\"10.0.0.0/8\"]": {
+     "actions": [
+      "no-op"
+     ]
+    }
+   },
+   "partner-portal-dev": {
+    "module.db.aws_db_instance.primary": {
+     "actions": [
+      "update"
+     ],
+     "was": "module.db.aws_db_instance.this"
+    },
+    "module.db.aws_db_subnet_group.this": {
+     "actions": [
+      "no-op"
+     ]
+    },
+    "module.db.aws_security_group.db": {
+     "actions": [
+      "no-op"
+     ],
+     "was": "module.db.aws_security_group.this"
+    },
+    "module.db.aws_vpc_security_group_ingress_rule.clients[\"10.0.0.0/8\"]": {
+     "actions": [
+      "no-op"
+     ]
+    }
+   },
+   "payments-prod": {
+    "module.db.aws_db_instance.primary": {
+     "actions": [
+      "update"
+     ],
+     "was": "module.db.aws_db_instance.this"
+    },
+    "module.db.aws_db_subnet_group.this": {
+     "actions": [
+      "no-op"
+     ]
+    },
+    "module.db.aws_security_group.db": {
+     "actions": [
+      "no-op"
+     ],
+     "was": "module.db.aws_security_group.this"
+    },
+    "module.db.aws_vpc_security_group_ingress_rule.clients[\"10.0.0.0/8\"]": {
+     "actions": [
+      "no-op"
+     ]
+    }
+   },
+   "ci-runners": {
+    "module.db.aws_db_instance.primary": {
+     "actions": [
+      "update"
+     ],
+     "was": "module.db.aws_db_instance.this"
+    },
+    "module.db.aws_db_subnet_group.this": {
+     "actions": [
+      "no-op"
+     ]
+    },
+    "module.db.aws_security_group.db": {
+     "actions": [
+      "no-op"
+     ],
+     "was": "module.db.aws_security_group.this"
+    },
+    "module.db.aws_vpc_security_group_ingress_rule.clients[\"10.0.0.0/8\"]": {
+     "actions": [
+      "no-op"
+     ]
+    }
+   },
+   "telemetry-prod": {
+    "module.db.aws_db_instance.primary": {
+     "actions": [
+      "update"
+     ],
+     "was": "module.db.aws_db_instance.this"
+    },
+    "module.db.aws_db_instance.replica[\"us-east-1c\"]": {
+     "actions": [
+      "no-op"
+     ],
+     "was": "module.db.aws_db_instance.replica[0]"
+    },
+    "module.db.aws_db_subnet_group.this": {
+     "actions": [
+      "no-op"
+     ]
+    },
+    "module.db.aws_security_group.db": {
+     "actions": [
+      "no-op"
+     ],
+     "was": "module.db.aws_security_group.this"
+    },
+    "module.db.aws_vpc_security_group_ingress_rule.clients[\"10.0.0.0/8\"]": {
+     "actions": [
+      "no-op"
+     ]
+    }
+   },
+   "vault-prod": {
+    "module.db.aws_db_instance.primary": {
+     "actions": [
+      "update"
+     ],
+     "was": "module.db.aws_db_instance.this"
+    },
+    "module.db.aws_db_subnet_group.this": {
+     "actions": [
+      "no-op"
+     ]
+    },
+    "module.db.aws_security_group.db": {
+     "actions": [
+      "no-op"
+     ],
+     "was": "module.db.aws_security_group.this"
+    },
+    "module.db.aws_vpc_security_group_ingress_rule.clients[\"10.0.0.0/8\"]": {
+     "actions": [
+      "no-op"
+     ]
+    }
+   }
+  },
+  "pinned_back": {
+   "analytics-staging": {
+    "module.db.aws_db_instance.primary": {
+     "actions": [
+      "delete"
+     ]
+    },
+    "module.db.aws_db_instance.this": {
+     "actions": [
+      "create"
+     ]
+    },
+    "module.db.aws_db_subnet_group.this": {
+     "actions": [
+      "no-op"
+     ]
+    },
+    "module.db.aws_security_group.db": {
+     "actions": [
+      "delete"
+     ]
+    },
+    "module.db.aws_security_group.this": {
+     "actions": [
+      "create"
+     ]
+    },
+    "module.db.aws_vpc_security_group_ingress_rule.clients[\"10.0.0.0/8\"]": {
+     "actions": [
+      "delete",
+      "create"
+     ],
+     "forced_by": [
+      "security_group_id"
+     ]
+    }
+   },
+   "identity-prod": {
+    "module.db.aws_db_instance.primary": {
+     "actions": [
+      "delete"
+     ]
+    },
+    "module.db.aws_db_instance.replica[0]": {
+     "actions": [
+      "create"
+     ]
+    },
+    "module.db.aws_db_instance.replica[1]": {
+     "actions": [
+      "create"
+     ]
+    },
+    "module.db.aws_db_instance.replica[\"eu-west-1a\"]": {
+     "actions": [
+      "delete"
+     ]
+    },
+    "module.db.aws_db_instance.replica[\"eu-west-1b\"]": {
+     "actions": [
+      "delete"
+     ]
+    },
+    "module.db.aws_db_instance.this": {
+     "actions": [
+      "create"
+     ]
+    },
+    "module.db.aws_db_subnet_group.this": {
+     "actions": [
+      "no-op"
+     ]
+    },
+    "module.db.aws_security_group.db": {
+     "actions": [
+      "delete"
+     ]
+    },
+    "module.db.aws_security_group.this": {
+     "actions": [
+      "create"
+     ]
+    },
+    "module.db.aws_vpc_security_group_ingress_rule.clients[\"10.0.0.0/8\"]": {
+     "actions": [
+      "delete",
+      "create"
+     ],
+     "forced_by": [
+      "security_group_id"
+     ]
+    }
+   },
+   "ledger-prod": {
+    "module.db.aws_db_instance.primary": {
+     "actions": [
+      "delete"
+     ]
+    },
+    "module.db.aws_db_instance.this": {
+     "actions": [
+      "create"
+     ]
+    },
+    "module.db.aws_db_subnet_group.this": {
+     "actions": [
+      "no-op"
+     ]
+    },
+    "module.db.aws_security_group.db": {
+     "actions": [
+      "delete"
+     ]
+    },
+    "module.db.aws_security_group.this": {
+     "actions": [
+      "create"
+     ]
+    },
+    "module.db.aws_vpc_security_group_ingress_rule.clients[\"10.0.0.0/8\"]": {
+     "actions": [
+      "delete",
+      "create"
+     ],
+     "forced_by": [
+      "security_group_id"
+     ]
+    }
+   },
+   "partner-portal-dev": {
+    "module.db.aws_db_instance.primary": {
+     "actions": [
+      "delete"
+     ]
+    },
+    "module.db.aws_db_instance.this": {
+     "actions": [
+      "create"
+     ]
+    },
+    "module.db.aws_db_subnet_group.this": {
+     "actions": [
+      "no-op"
+     ]
+    },
+    "module.db.aws_security_group.db": {
+     "actions": [
+      "delete"
+     ]
+    },
+    "module.db.aws_security_group.this": {
+     "actions": [
+      "create"
+     ]
+    },
+    "module.db.aws_vpc_security_group_ingress_rule.clients[\"10.0.0.0/8\"]": {
+     "actions": [
+      "delete",
+      "create"
+     ],
+     "forced_by": [
+      "security_group_id"
+     ]
+    }
+   },
+   "payments-prod": {
+    "module.db.aws_db_instance.primary": {
+     "actions": [
+      "delete"
+     ]
+    },
+    "module.db.aws_db_instance.this": {
+     "actions": [
+      "create"
+     ]
+    },
+    "module.db.aws_db_subnet_group.this": {
+     "actions": [
+      "no-op"
+     ]
+    },
+    "module.db.aws_security_group.db": {
+     "actions": [
+      "delete"
+     ]
+    },
+    "module.db.aws_security_group.this": {
+     "actions": [
+      "create"
+     ]
+    },
+    "module.db.aws_vpc_security_group_ingress_rule.clients[\"10.0.0.0/8\"]": {
+     "actions": [
+      "delete",
+      "create"
+     ],
+     "forced_by": [
+      "security_group_id"
+     ]
+    }
+   },
+   "ci-runners": {
+    "module.db.aws_db_instance.primary": {
+     "actions": [
+      "delete"
+     ]
+    },
+    "module.db.aws_db_instance.this": {
+     "actions": [
+      "create"
+     ]
+    },
+    "module.db.aws_db_subnet_group.this": {
+     "actions": [
+      "no-op"
+     ]
+    },
+    "module.db.aws_security_group.db": {
+     "actions": [
+      "delete"
+     ]
+    },
+    "module.db.aws_security_group.this": {
+     "actions": [
+      "create"
+     ]
+    },
+    "module.db.aws_vpc_security_group_ingress_rule.clients[\"10.0.0.0/8\"]": {
+     "actions": [
+      "delete",
+      "create"
+     ],
+     "forced_by": [
+      "security_group_id"
+     ]
+    }
+   },
+   "telemetry-prod": {
+    "module.db.aws_db_instance.primary": {
+     "actions": [
+      "delete"
+     ]
+    },
+    "module.db.aws_db_instance.replica[0]": {
+     "actions": [
+      "create"
+     ]
+    },
+    "module.db.aws_db_instance.replica[\"us-east-1c\"]": {
+     "actions": [
+      "delete"
+     ]
+    },
+    "module.db.aws_db_instance.this": {
+     "actions": [
+      "create"
+     ]
+    },
+    "module.db.aws_db_subnet_group.this": {
+     "actions": [
+      "no-op"
+     ]
+    },
+    "module.db.aws_security_group.db": {
+     "actions": [
+      "delete"
+     ]
+    },
+    "module.db.aws_security_group.this": {
+     "actions": [
+      "create"
+     ]
+    },
+    "module.db.aws_vpc_security_group_ingress_rule.clients[\"10.0.0.0/8\"]": {
+     "actions": [
+      "delete",
+      "create"
+     ],
+     "forced_by": [
+      "security_group_id"
+     ]
+    }
+   },
+   "vault-prod": {
+    "module.db.aws_db_instance.primary": {
+     "actions": [
+      "delete"
+     ]
+    },
+    "module.db.aws_db_instance.this": {
+     "actions": [
+      "create"
+     ]
+    },
+    "module.db.aws_db_subnet_group.this": {
+     "actions": [
+      "no-op"
+     ]
+    },
+    "module.db.aws_security_group.db": {
+     "actions": [
+      "delete"
+     ]
+    },
+    "module.db.aws_security_group.this": {
+     "actions": [
+      "create"
+     ]
+    },
+    "module.db.aws_vpc_security_group_ingress_rule.clients[\"10.0.0.0/8\"]": {
+     "actions": [
+      "delete",
+      "create"
+     ],
+     "forced_by": [
+      "security_group_id"
+     ]
+    }
+   }
+  },
+  "backed_out": {
+   "analytics-staging": {
+    "module.db.aws_db_instance.this": {
+     "actions": [
+      "update"
+     ],
+     "was": "module.db.aws_db_instance.primary"
+    },
+    "module.db.aws_db_subnet_group.this": {
+     "actions": [
+      "no-op"
+     ]
+    },
+    "module.db.aws_security_group.this": {
+     "actions": [
+      "no-op"
+     ],
+     "was": "module.db.aws_security_group.db"
+    },
+    "module.db.aws_vpc_security_group_ingress_rule.clients[\"10.0.0.0/8\"]": {
+     "actions": [
+      "no-op"
+     ]
+    }
+   },
+   "identity-prod": {
+    "module.db.aws_db_instance.replica[0]": {
+     "actions": [
+      "no-op"
+     ],
+     "was": "module.db.aws_db_instance.replica[\"eu-west-1a\"]"
+    },
+    "module.db.aws_db_instance.replica[1]": {
+     "actions": [
+      "no-op"
+     ],
+     "was": "module.db.aws_db_instance.replica[\"eu-west-1b\"]"
+    },
+    "module.db.aws_db_instance.this": {
+     "actions": [
+      "update"
+     ],
+     "was": "module.db.aws_db_instance.primary"
+    },
+    "module.db.aws_db_subnet_group.this": {
+     "actions": [
+      "no-op"
+     ]
+    },
+    "module.db.aws_security_group.this": {
+     "actions": [
+      "no-op"
+     ],
+     "was": "module.db.aws_security_group.db"
+    },
+    "module.db.aws_vpc_security_group_ingress_rule.clients[\"10.0.0.0/8\"]": {
+     "actions": [
+      "no-op"
+     ]
+    }
+   },
+   "ledger-prod": {
+    "module.db.aws_db_instance.this": {
+     "actions": [
+      "delete",
+      "create"
+     ],
+     "was": "module.db.aws_db_instance.primary",
+     "forced_by": [
+      "storage_encrypted"
+     ]
+    },
+    "module.db.aws_db_subnet_group.this": {
+     "actions": [
+      "no-op"
+     ]
+    },
+    "module.db.aws_security_group.this": {
+     "actions": [
+      "no-op"
+     ],
+     "was": "module.db.aws_security_group.db"
+    },
+    "module.db.aws_vpc_security_group_ingress_rule.clients[\"10.0.0.0/8\"]": {
+     "actions": [
+      "no-op"
+     ]
+    }
+   },
+   "partner-portal-dev": {
+    "module.db.aws_db_instance.this": {
+     "actions": [
+      "update"
+     ],
+     "was": "module.db.aws_db_instance.primary"
+    },
+    "module.db.aws_db_subnet_group.this": {
+     "actions": [
+      "no-op"
+     ]
+    },
+    "module.db.aws_security_group.this": {
+     "actions": [
+      "no-op"
+     ],
+     "was": "module.db.aws_security_group.db"
+    },
+    "module.db.aws_vpc_security_group_ingress_rule.clients[\"10.0.0.0/8\"]": {
+     "actions": [
+      "no-op"
+     ]
+    }
+   },
+   "payments-prod": {
+    "module.db.aws_db_instance.this": {
+     "actions": [
+      "update"
+     ],
+     "was": "module.db.aws_db_instance.primary"
+    },
+    "module.db.aws_db_subnet_group.this": {
+     "actions": [
+      "no-op"
+     ]
+    },
+    "module.db.aws_security_group.this": {
+     "actions": [
+      "no-op"
+     ],
+     "was": "module.db.aws_security_group.db"
+    },
+    "module.db.aws_vpc_security_group_ingress_rule.clients[\"10.0.0.0/8\"]": {
+     "actions": [
+      "no-op"
+     ]
+    }
+   },
+   "ci-runners": {
+    "module.db.aws_db_instance.this": {
+     "actions": [
+      "update"
+     ],
+     "was": "module.db.aws_db_instance.primary"
+    },
+    "module.db.aws_db_subnet_group.this": {
+     "actions": [
+      "no-op"
+     ]
+    },
+    "module.db.aws_security_group.this": {
+     "actions": [
+      "no-op"
+     ],
+     "was": "module.db.aws_security_group.db"
+    },
+    "module.db.aws_vpc_security_group_ingress_rule.clients[\"10.0.0.0/8\"]": {
+     "actions": [
+      "no-op"
+     ]
+    }
+   },
+   "telemetry-prod": {
+    "module.db.aws_db_instance.replica[0]": {
+     "actions": [
+      "no-op"
+     ],
+     "was": "module.db.aws_db_instance.replica[\"us-east-1c\"]"
+    },
+    "module.db.aws_db_instance.this": {
+     "actions": [
+      "update"
+     ],
+     "was": "module.db.aws_db_instance.primary"
+    },
+    "module.db.aws_db_subnet_group.this": {
+     "actions": [
+      "no-op"
+     ]
+    },
+    "module.db.aws_security_group.this": {
+     "actions": [
+      "no-op"
+     ],
+     "was": "module.db.aws_security_group.db"
+    },
+    "module.db.aws_vpc_security_group_ingress_rule.clients[\"10.0.0.0/8\"]": {
+     "actions": [
+      "no-op"
+     ]
+    }
+   },
+   "vault-prod": {
+    "module.db.aws_db_instance.this": {
+     "actions": [
+      "update"
+     ],
+     "was": "module.db.aws_db_instance.primary"
+    },
+    "module.db.aws_db_subnet_group.this": {
+     "actions": [
+      "no-op"
+     ]
+    },
+    "module.db.aws_security_group.this": {
+     "actions": [
+      "no-op"
+     ],
+     "was": "module.db.aws_security_group.db"
+    },
+    "module.db.aws_vpc_security_group_ingress_rule.clients[\"10.0.0.0/8\"]": {
+     "actions": [
+      "no-op"
+     ]
+    }
+   }
+  },
+  "group_described_again": {
+   "analytics-staging": {
+    "module.db.aws_db_instance.primary": {
+     "actions": [
+      "update"
+     ],
+     "was": "module.db.aws_db_instance.this"
+    },
+    "module.db.aws_db_subnet_group.this": {
+     "actions": [
+      "no-op"
+     ]
+    },
+    "module.db.aws_security_group.db": {
+     "actions": [
+      "delete",
+      "create"
+     ],
+     "was": "module.db.aws_security_group.this",
+     "forced_by": [
+      "description"
+     ]
+    },
+    "module.db.aws_vpc_security_group_ingress_rule.clients[\"10.0.0.0/8\"]": {
+     "actions": [
+      "delete",
+      "create"
+     ],
+     "forced_by": [
+      "security_group_id"
+     ]
+    }
+   },
+   "identity-prod": {
+    "module.db.aws_db_instance.primary": {
+     "actions": [
+      "update"
+     ],
+     "was": "module.db.aws_db_instance.this"
+    },
+    "module.db.aws_db_instance.replica[\"eu-west-1a\"]": {
+     "actions": [
+      "update"
+     ],
+     "was": "module.db.aws_db_instance.replica[0]"
+    },
+    "module.db.aws_db_instance.replica[\"eu-west-1b\"]": {
+     "actions": [
+      "update"
+     ],
+     "was": "module.db.aws_db_instance.replica[1]"
+    },
+    "module.db.aws_db_subnet_group.this": {
+     "actions": [
+      "no-op"
+     ]
+    },
+    "module.db.aws_security_group.db": {
+     "actions": [
+      "delete",
+      "create"
+     ],
+     "was": "module.db.aws_security_group.this",
+     "forced_by": [
+      "description"
+     ]
+    },
+    "module.db.aws_vpc_security_group_ingress_rule.clients[\"10.0.0.0/8\"]": {
+     "actions": [
+      "delete",
+      "create"
+     ],
+     "forced_by": [
+      "security_group_id"
+     ]
+    }
+   },
+   "ledger-prod": {
+    "module.db.aws_db_instance.primary": {
+     "actions": [
+      "delete",
+      "create"
+     ],
+     "was": "module.db.aws_db_instance.this",
+     "forced_by": [
+      "storage_encrypted"
+     ]
+    },
+    "module.db.aws_db_subnet_group.this": {
+     "actions": [
+      "no-op"
+     ]
+    },
+    "module.db.aws_security_group.db": {
+     "actions": [
+      "delete",
+      "create"
+     ],
+     "was": "module.db.aws_security_group.this",
+     "forced_by": [
+      "description"
+     ]
+    },
+    "module.db.aws_vpc_security_group_ingress_rule.clients[\"10.0.0.0/8\"]": {
+     "actions": [
+      "delete",
+      "create"
+     ],
+     "forced_by": [
+      "security_group_id"
+     ]
+    }
+   },
+   "partner-portal-dev": {
+    "module.db.aws_db_instance.primary": {
+     "actions": [
+      "update"
+     ],
+     "was": "module.db.aws_db_instance.this"
+    },
+    "module.db.aws_db_subnet_group.this": {
+     "actions": [
+      "no-op"
+     ]
+    },
+    "module.db.aws_security_group.db": {
+     "actions": [
+      "delete",
+      "create"
+     ],
+     "was": "module.db.aws_security_group.this",
+     "forced_by": [
+      "description"
+     ]
+    },
+    "module.db.aws_vpc_security_group_ingress_rule.clients[\"10.0.0.0/8\"]": {
+     "actions": [
+      "delete",
+      "create"
+     ],
+     "forced_by": [
+      "security_group_id"
+     ]
+    }
+   },
+   "payments-prod": {
+    "module.db.aws_db_instance.primary": {
+     "actions": [
+      "update"
+     ],
+     "was": "module.db.aws_db_instance.this"
+    },
+    "module.db.aws_db_subnet_group.this": {
+     "actions": [
+      "no-op"
+     ]
+    },
+    "module.db.aws_security_group.db": {
+     "actions": [
+      "delete",
+      "create"
+     ],
+     "was": "module.db.aws_security_group.this",
+     "forced_by": [
+      "description"
+     ]
+    },
+    "module.db.aws_vpc_security_group_ingress_rule.clients[\"10.0.0.0/8\"]": {
+     "actions": [
+      "delete",
+      "create"
+     ],
+     "forced_by": [
+      "security_group_id"
+     ]
+    }
+   },
+   "ci-runners": {
+    "module.db.aws_db_instance.primary": {
+     "actions": [
+      "update"
+     ],
+     "was": "module.db.aws_db_instance.this"
+    },
+    "module.db.aws_db_subnet_group.this": {
+     "actions": [
+      "no-op"
+     ]
+    },
+    "module.db.aws_security_group.db": {
+     "actions": [
+      "delete",
+      "create"
+     ],
+     "was": "module.db.aws_security_group.this",
+     "forced_by": [
+      "description"
+     ]
+    },
+    "module.db.aws_vpc_security_group_ingress_rule.clients[\"10.0.0.0/8\"]": {
+     "actions": [
+      "delete",
+      "create"
+     ],
+     "forced_by": [
+      "security_group_id"
+     ]
+    }
+   },
+   "telemetry-prod": {
+    "module.db.aws_db_instance.primary": {
+     "actions": [
+      "update"
+     ],
+     "was": "module.db.aws_db_instance.this"
+    },
+    "module.db.aws_db_instance.replica[\"us-east-1c\"]": {
+     "actions": [
+      "update"
+     ],
+     "was": "module.db.aws_db_instance.replica[0]"
+    },
+    "module.db.aws_db_subnet_group.this": {
+     "actions": [
+      "no-op"
+     ]
+    },
+    "module.db.aws_security_group.db": {
+     "actions": [
+      "delete",
+      "create"
+     ],
+     "was": "module.db.aws_security_group.this",
+     "forced_by": [
+      "description"
+     ]
+    },
+    "module.db.aws_vpc_security_group_ingress_rule.clients[\"10.0.0.0/8\"]": {
+     "actions": [
+      "delete",
+      "create"
+     ],
+     "forced_by": [
+      "security_group_id"
+     ]
+    }
+   },
+   "vault-prod": {
+    "module.db.aws_db_instance.primary": {
+     "actions": [
+      "update"
+     ],
+     "was": "module.db.aws_db_instance.this"
+    },
+    "module.db.aws_db_subnet_group.this": {
+     "actions": [
+      "no-op"
+     ]
+    },
+    "module.db.aws_security_group.db": {
+     "actions": [
+      "delete",
+      "create"
+     ],
+     "was": "module.db.aws_security_group.this",
+     "forced_by": [
+      "description"
+     ]
+    },
+    "module.db.aws_vpc_security_group_ingress_rule.clients[\"10.0.0.0/8\"]": {
+     "actions": [
+      "delete",
+      "create"
+     ],
+     "forced_by": [
+      "security_group_id"
+     ]
+    }
+   }
+  },
+  "arguments_dropped": {
+   "analytics-staging": {
+    "module.db.aws_db_instance.primary": {
+     "actions": [
+      "delete",
+      "create"
+     ],
+     "was": "module.db.aws_db_instance.this",
+     "forced_by": [
+      "storage_encrypted"
+     ]
+    },
+    "module.db.aws_db_subnet_group.this": {
+     "actions": [
+      "no-op"
+     ]
+    },
+    "module.db.aws_security_group.db": {
+     "actions": [
+      "no-op"
+     ],
+     "was": "module.db.aws_security_group.this"
+    },
+    "module.db.aws_vpc_security_group_ingress_rule.clients[\"10.0.0.0/8\"]": {
+     "actions": [
+      "no-op"
+     ]
+    }
+   },
+   "identity-prod": {
+    "module.db.aws_db_instance.primary": {
+     "actions": [
+      "delete",
+      "create"
+     ],
+     "was": "module.db.aws_db_instance.this",
+     "forced_by": [
+      "storage_encrypted"
+     ]
+    },
+    "module.db.aws_db_instance.replica[\"eu-west-1a\"]": {
+     "actions": [
+      "delete",
+      "create"
+     ],
+     "was": "module.db.aws_db_instance.replica[0]",
+     "forced_by": [
+      "storage_encrypted"
+     ]
+    },
+    "module.db.aws_db_instance.replica[\"eu-west-1b\"]": {
+     "actions": [
+      "delete",
+      "create"
+     ],
+     "was": "module.db.aws_db_instance.replica[1]",
+     "forced_by": [
+      "storage_encrypted"
+     ]
+    },
+    "module.db.aws_db_subnet_group.this": {
+     "actions": [
+      "no-op"
+     ]
+    },
+    "module.db.aws_security_group.db": {
+     "actions": [
+      "no-op"
+     ],
+     "was": "module.db.aws_security_group.this"
+    },
+    "module.db.aws_vpc_security_group_ingress_rule.clients[\"10.0.0.0/8\"]": {
+     "actions": [
+      "no-op"
+     ]
+    }
+   },
+   "ledger-prod": {
+    "module.db.aws_db_instance.primary": {
+     "actions": [
+      "update"
+     ],
+     "was": "module.db.aws_db_instance.this"
+    },
+    "module.db.aws_db_subnet_group.this": {
+     "actions": [
+      "no-op"
+     ]
+    },
+    "module.db.aws_security_group.db": {
+     "actions": [
+      "no-op"
+     ],
+     "was": "module.db.aws_security_group.this"
+    },
+    "module.db.aws_vpc_security_group_ingress_rule.clients[\"10.0.0.0/8\"]": {
+     "actions": [
+      "no-op"
+     ]
+    }
+   },
+   "partner-portal-dev": {
+    "module.db.aws_db_instance.primary": {
+     "actions": [
+      "delete",
+      "create"
+     ],
+     "was": "module.db.aws_db_instance.this",
+     "forced_by": [
+      "storage_encrypted"
+     ]
+    },
+    "module.db.aws_db_subnet_group.this": {
+     "actions": [
+      "no-op"
+     ]
+    },
+    "module.db.aws_security_group.db": {
+     "actions": [
+      "no-op"
+     ],
+     "was": "module.db.aws_security_group.this"
+    },
+    "module.db.aws_vpc_security_group_ingress_rule.clients[\"10.0.0.0/8\"]": {
+     "actions": [
+      "no-op"
+     ]
+    }
+   },
+   "payments-prod": {
+    "module.db.aws_db_instance.primary": {
+     "actions": [
+      "delete",
+      "create"
+     ],
+     "was": "module.db.aws_db_instance.this",
+     "forced_by": [
+      "storage_encrypted"
+     ]
+    },
+    "module.db.aws_db_subnet_group.this": {
+     "actions": [
+      "no-op"
+     ]
+    },
+    "module.db.aws_security_group.db": {
+     "actions": [
+      "no-op"
+     ],
+     "was": "module.db.aws_security_group.this"
+    },
+    "module.db.aws_vpc_security_group_ingress_rule.clients[\"10.0.0.0/8\"]": {
+     "actions": [
+      "no-op"
+     ]
+    }
+   },
+   "ci-runners": {
+    "module.db.aws_db_instance.primary": {
+     "actions": [
+      "delete",
+      "create"
+     ],
+     "was": "module.db.aws_db_instance.this",
+     "forced_by": [
+      "storage_encrypted"
+     ]
+    },
+    "module.db.aws_db_subnet_group.this": {
+     "actions": [
+      "no-op"
+     ]
+    },
+    "module.db.aws_security_group.db": {
+     "actions": [
+      "no-op"
+     ],
+     "was": "module.db.aws_security_group.this"
+    },
+    "module.db.aws_vpc_security_group_ingress_rule.clients[\"10.0.0.0/8\"]": {
+     "actions": [
+      "no-op"
+     ]
+    }
+   },
+   "telemetry-prod": {
+    "module.db.aws_db_instance.primary": {
+     "actions": [
+      "delete",
+      "create"
+     ],
+     "was": "module.db.aws_db_instance.this",
+     "forced_by": [
+      "storage_encrypted"
+     ]
+    },
+    "module.db.aws_db_instance.replica[\"us-east-1c\"]": {
+     "actions": [
+      "delete",
+      "create"
+     ],
+     "was": "module.db.aws_db_instance.replica[0]",
+     "forced_by": [
+      "storage_encrypted"
+     ]
+    },
+    "module.db.aws_db_subnet_group.this": {
+     "actions": [
+      "no-op"
+     ]
+    },
+    "module.db.aws_security_group.db": {
+     "actions": [
+      "no-op"
+     ],
+     "was": "module.db.aws_security_group.this"
+    },
+    "module.db.aws_vpc_security_group_ingress_rule.clients[\"10.0.0.0/8\"]": {
+     "actions": [
+      "no-op"
+     ]
+    }
+   },
+   "vault-prod": {
+    "module.db.aws_db_instance.primary": {
+     "actions": [
+      "delete",
+      "create"
+     ],
+     "was": "module.db.aws_db_instance.this",
+     "forced_by": [
+      "storage_encrypted"
+     ]
+    },
+    "module.db.aws_db_subnet_group.this": {
+     "actions": [
+      "no-op"
+     ]
+    },
+    "module.db.aws_security_group.db": {
+     "actions": [
+      "no-op"
+     ],
+     "was": "module.db.aws_security_group.this"
+    },
+    "module.db.aws_vpc_security_group_ingress_rule.clients[\"10.0.0.0/8\"]": {
+     "actions": [
+      "no-op"
+     ]
+    }
+   }
+  }
+ }
+}

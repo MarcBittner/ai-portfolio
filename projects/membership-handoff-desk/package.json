@@ -1,0 +1,26 @@
+{
+  "name": "membership-handoff-desk",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Integration desk for the path from website lead to membership, certification and renewal.",
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "build": "tsc -p tsconfig.server.json && vite build web --outDir ../dist/web --emptyOutDir",
+    "test": "vitest run",
+    "start": "node dist/server/server.js"
+  },
+  "dependencies": {
+    "react": "19.3.1",
+    "react-dom": "19.3.1"
+  },
+  "devDependencies": {
+    "@types/node": "22.20.8",
+    "@types/react": "19.3.4",
+    "@types/react-dom": "19.3.0",
+    "@vitejs/plugin-react": "4.7.0",
+    "typescript": "5.9.3",
+    "vite": "6.4.6",
+    "vitest": "3.2.7"
+  }
+}

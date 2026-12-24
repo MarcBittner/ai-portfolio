@@ -1,0 +1,8 @@
+version: 1.8.6
+files:
+  - url: Cuebird-1.8.6-arm64-mac.zip
+    sha512: QHpuqNFtS1UNl3fOHYhEORizonQ1i4aHdJxXZyVhKjMDxXFq90g6/vandAguxNpJSKmNGNBIWcuHdqnluCWjNQ==
+    size: 4422
+path: Cuebird-1.8.6-arm64-mac.zip
+sha512: QHpuqNFtS1UNl3fOHYhEORizonQ1i4aHdJxXZyVhKjMDxXFq90g6/vandAguxNpJSKmNGNBIWcuHdqnluCWjNQ==
+releaseDate: '2026-01-20T09:12:00.000Z'

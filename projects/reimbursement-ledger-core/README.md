@@ -1,6 +1,6 @@
 # Reimbursement Ledger Core
 
-[![Live demo](https://img.shields.io/badge/live-demo-2ea44f)](https://reimbursement-ledger-core-demo.tanglement.ai)
+[![Live demo](https://img.shields.io/badge/live-demo-2ea44f)](https://reimbursement-ledger-core-demo.tanglement.dev)
 [![projects CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
 [![License: Proprietary](https://img.shields.io/badge/license-proprietary-red.svg)](https://github.com/MarcBittner/ai-portfolio/blob/main/LICENSE)
 ![Java 21](https://img.shields.io/badge/Java-21-orange)
@@ -11,7 +11,7 @@ An employer pays into an account, and members get money back for insurance they 
 people who run this must be able to say where each cent is, even after a retry or a returned
 payment. This app keeps that record as balanced bookings and compares it with a bank statement.
 
-**Live demo: [reimbursement-ledger-core-demo.tanglement.ai](https://reimbursement-ledger-core-demo.tanglement.ai)**
+**Live demo: [reimbursement-ledger-core-demo.tanglement.dev](https://reimbursement-ledger-core-demo.tanglement.dev)**
 
 The employer, the members and the money are fictional.
 
@@ -43,7 +43,7 @@ The employer, the members and the money are fictional.
 - **A payment cannot skip a step.** Each action lists the states it may start from. Money moves in the same database transaction as the state, so one does not change without the other. The app takes changes one at a time inside one process. A second copy of the service would need its own locking.
 - **A repeated bank check does not repeat its findings.** A difference is stored once per day, statement type, reference and kind. The statement is made from the ledger itself, with a fault added on purpose. It is not a real bank file.
 
-![A bank statement that is 1.00 short, with the difference on file once](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/reimbursement-ledger-core/docs/after.webp)
+![An attempt to edit a ledger entry, refused, above the reimbursements and the balances](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/reimbursement-ledger-core/docs/after.webp)
 
 ## Architecture
 

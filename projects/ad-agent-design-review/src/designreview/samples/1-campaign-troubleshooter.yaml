@@ -1,0 +1,19 @@
+name: Campaign troubleshooter
+goal: Tells a buyer why a campaign is under-delivering and moves its budget
+asks: buyer              # who talks to it: buyer, publisher or staff
+data_region: us
+runs_per_day: 4000
+value_per_month: 60000   # what the product team expects it to be worth
+steps:
+  - {id: question, read: user_request}
+  - {id: losses, read: bid_losses, must_have: true}   # the answer needs the reason a bid lost
+  - {id: settings, read: line_items}
+  - {id: creative, read: creative_text}
+  - {id: history, memory: shared, from: [diagnose]}
+  - {id: diagnose, model: large-global, from: [question, settings, losses, creative, history], tokens: [9000, 700]}
+  - {id: rebudget, act: change_budget, from: [diagnose], share: 0.3}
+  - {id: answer, reply: caller, from: [diagnose]}
+limits: {p95_ms: 4000, monthly_usd: 9000, reviewer_hours_per_day: 8}
+controls:
+  - {at: diagnose, use: prompt_rule}   # "never reveal other parties' prices"
+  - {at: answer, use: output_scan}

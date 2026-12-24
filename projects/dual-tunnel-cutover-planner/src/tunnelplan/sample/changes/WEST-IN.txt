@@ -1,0 +1,12 @@
+set security ike proposal CNSA-IKE authentication-method ecdsa-signatures-384
+set security ike proposal CNSA-IKE dh-group group20
+set security ike proposal CNSA-IKE authentication-algorithm sha-384
+set security ike proposal CNSA-IKE encryption-algorithm aes-256-gcm
+set security ike proposal CNSA-IKE lifetime-seconds 28800
+set security ike policy INNER proposals CNSA-IKE
+delete security ike policy INNER proposals LEGACY-IKE
+set security ipsec proposal CNSA-ESP protocol esp
+set security ipsec proposal CNSA-ESP encryption-algorithm aes-256-gcm
+set security ipsec proposal CNSA-ESP lifetime-seconds 3600
+set security ipsec policy INNER proposals CNSA-ESP
+delete security ipsec policy INNER proposals LEGACY-ESP

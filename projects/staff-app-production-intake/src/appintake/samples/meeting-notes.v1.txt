@@ -1,0 +1,16 @@
+=== notes.py
+import requests
+
+MODEL = "https://models.internal.example/v1/chat/completions"
+
+
+def actions(transcript):
+    answer = requests.post(MODEL, json={"messages": [{"role": "user", "content": f"List the actions: {transcript}"}]}, timeout=60)
+    return answer.json()["choices"][0]["message"]["content"]
+
+
+if __name__ == "__main__":
+    with open("transcript.txt") as f:
+        print(actions(f.read()))
+=== requirements.txt
+requests==2.32.3

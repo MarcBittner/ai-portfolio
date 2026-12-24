@@ -1,0 +1,13 @@
+# What was run for each claim
+
+- "The grid turns red: 154 cells fall below obligated or committed money, and 84 cells in closed months are rewritten." | web/src/spread.js:79 | Worked out again outside the app from the plan (JSON) and commitments (XML) answers with exact fractions: each amount times 17,415,700 / 18,615,700. 154 open cells land below held money, and 28 lines times 3 closed months is 84.
+- "The headline says your draft brings every office within its allotment." | web/src/situation.js:23 | `web/src/situation.test.js`, and the step in a browser at 1360 and 390 px. Office totals to each quarter compared with the allotments.
+- "Merging cell by cell leaves the office $130,998 over its allotment." | web/src/merge.js:46 | Worked out again outside the app from the plan (JSON) and commitments (XML) answers with exact fractions: the draft took 126,900 - 96,504 in March and 420,000 - 319,398 in June from the contract line. The merge gives both cells back, 130,998.
+- "The server refuses, because the plan has moved to version 2." | src/spendplan/store.py:86 | `tests/test_api.py`, stale publish, and the step in a browser: answer 409.
+- "The grid names the lowest total it can reach and what holds it there." | web/src/spread.js:47 | Worked out again outside the app from the plan (JSON) and commitments (XML) answers with exact fractions: after both publishes closed months plus held money come to 15,006,288, as on the screen.
+- "A refusal gives a number that works." | web/src/spread.js:52 | 400 random plans in `web/src/spread.test.js`: the number offered is accepted and one dollar beyond it is refused. Tried on a locked selection: no number, a sentence instead.
+- "The server checks each publish itself." | src/spendplan/store.py:93 | `tests/test_api.py` posts an amount one dollar below held money straight to the server: 422, nothing published.
+- "Sending a draft again does not publish it twice." | src/spendplan/store.py:83 | `tests/test_api.py`, the same draft sent twice; and a browser taken offline, the server restarted, the draft sent again.
+- "The server remembers the ids of the last 30 versions of a plan." | src/spendplan/store.py:11 | Read in the code. An older id meets a newer version and is refused as stale.
+- "Your own lines stay in the browser tab and are not sent." | web/src/server.js:65 | Loaded, changed and published own lines in a browser with the network log open: no request.
+- "It has been tried on a separate page, not in a tenant." | src/spendplan/main.py:138 | Script loaded by a page on another port with the address and hash from the manifest: the element was defined.

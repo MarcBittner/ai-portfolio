@@ -1,0 +1,22 @@
+{
+  "name": "money-flow-breaker-workspace",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "license": "SEE LICENSE IN LICENSE",
+  "engines": { "node": ">=22.18" },
+  "workspaces": ["packages/breaker", "packages/flows", "apps/api", "apps/web"],
+  "scripts": {
+    "packages": "npm run build -w money-flow-breaker && npm run build -w gift-flow",
+    "typecheck": "npm run packages && npm run typecheck -w api && npm run typecheck -w web && tsc -p tests",
+    "build": "npm run packages && npm run build -w api && npm run build -w web",
+    "migrate": "npm run migrate -w gift-flow",
+    "test": "vitest run --exclude '**/every-pair*' && vitest run every-pair",
+    "start": "bash start.sh"
+  },
+  "devDependencies": {
+    "@types/node": "^22.20.0",
+    "typescript": "^7.1.2",
+    "vitest": "^5.1.2"
+  }
+}

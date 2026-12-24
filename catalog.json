@@ -8393,5 +8393,470 @@
     "name": "title-delivery-agent",
     "tag": "A media operations team has to get every show to every platform before it premieres. A missing audio track, drifting captions or a territory without rights can stop it hours before launch.",
     "url": "https://title-delivery-agent.demo.tanglement.ai"
+  },
+  {
+    "name": "ad-agent-design-review",
+    "tag": "On an ad platform, buyers and publishers must not see each other's prices. An AI agent that reads both sides can leak a floor price, or follow an order hidden in an ad.",
+    "url": "https://ad-agent-design-review.demo.tanglement.ai"
+  },
+  {
+    "name": "advisory-hunt-flow-bench",
+    "tag": "A security operations team gets threat advisories as free text. Someone has to turn each one into things to search for and things to block, quickly and without acting on a sentence that said \"this did not happen\".",
+    "url": "https://advisory-hunt-flow-bench.demo.tanglement.ai"
+  },
+  {
+    "name": "agent-merge-rights",
+    "tag": "A platform team wants coding agents to do more of the work. The fear is a change that passes every test, merges at night, and leaves callers on hold because nobody tested the timeout.",
+    "url": "https://agent-merge-rights.demo.tanglement.ai"
+  },
+  {
+    "name": "agent-sql-tenant-fence",
+    "tag": "A payments company lets an AI agent answer questions by writing SQL. All customers share one database, so one forgotten filter shows a customer somebody else's payouts.",
+    "url": "https://agent-sql-tenant-fence.demo.tanglement.ai"
+  },
+  {
+    "name": "agent-write-preflight",
+    "tag": "A company that lets an AI agent write to its ServiceNow system has a problem it does not see.",
+    "url": "https://agent-write-preflight.demo.tanglement.ai"
+  },
+  {
+    "name": "ai-factory-pursuit-desk",
+    "tag": "A seller of factory-built AI compute works a few very large accounts: owners of wind power, colocation halls, GPU clouds and data center sites.",
+    "url": "https://ai-factory-pursuit-desk.demo.tanglement.ai"
+  },
+  {
+    "name": "analytics-platform-enablement-desk",
+    "tag": "Many teams share one Snowflake data warehouse and the tools on top of it, and someone has to look after how they are used: who gets in, what it costs, what broke overnight and whether people get value from it.",
+    "url": "https://analytics-platform-enablement-desk.demo.tanglement.ai"
+  },
+  {
+    "name": "backfill-decision-desk",
+    "tag": "Wrong data loaded for days and no alarm went off. The data platform lead must decide what to rebuild, for which dates, at what cost, and who has to be told.",
+    "url": "https://backfill-decision-desk.demo.tanglement.ai"
+  },
+  {
+    "name": "billing-run-recovery-desk",
+    "tag": "A monthly billing job stops half way. Run it again, and some merchants pay twice.",
+    "url": "https://billing-run-recovery-desk.demo.tanglement.ai"
+  },
+  {
+    "name": "builder-agent-workflows",
+    "tag": "A platform team wants an agent to do delivery chores, such as speeding up a slow build or releasing a service, without breaking what runs underneath.",
+    "url": "https://builder-agent-workflows.demo.tanglement.ai"
+  },
+  {
+    "name": "case-sharing-release-check",
+    "tag": "A small change to who can see a case can show personal data to the wrong person. This app is for the engineer who releases that change.",
+    "url": "https://case-sharing-release-check.demo.tanglement.ai"
+  },
+  {
+    "name": "catalog-harvest-release-desk",
+    "tag": "A public data catalog is refilled nightly from other teams' systems. When a night brings fewer records, a plain sync deletes the rest, even if the read stopped early or the source only renamed them.",
+    "url": "https://catalog-harvest-release-desk.demo.tanglement.ai"
+  },
+  {
+    "name": "catalog-record-feed-desk",
+    "tag": "A library's catalog search gets its records from a separate cataloging system. That system released a new version and changed two fields, so new and corrected records stopped reaching readers.",
+    "url": "https://catalog-record-feed-desk.demo.tanglement.ai"
+  },
+  {
+    "name": "classic-release-yaml-cutover",
+    "tag": "A team that moves an old Azure DevOps release to a pipeline file can lose its safety rules without noticing.",
+    "url": "https://classic-release-yaml-cutover.demo.tanglement.ai"
+  },
+  {
+    "name": "closed-finding-proof-desk",
+    "tag": "Vulnerability managers must say how many serious flaws were fixed on time. The ticket system counts \"Closed\" as fixed.",
+    "url": "https://closed-finding-proof-desk.demo.tanglement.ai"
+  },
+  {
+    "name": "cluster-patch-window-rehearsal",
+    "tag": "A utility's control room runs on a small Kubernetes cluster. It is patched at night, server by server, while the services stay up.",
+    "url": "https://cluster-patch-window-rehearsal.demo.tanglement.ai"
+  },
+  {
+    "name": "consent-path-attacker",
+    "tag": "A release test for teams whose service asks a parent before a child may chat. A normal call, made in the wrong order or by the wrong person, can open chat that no parent agreed to.",
+    "url": "https://consent-path-attacker.demo.tanglement.ai"
+  },
+  {
+    "name": "cross-team-abuse-desk",
+    "tag": "An online chess service has a security team, a safety team and an anti-cheat team. One attacker touches all three, and each team sees only its part.",
+    "url": "https://cross-team-abuse-desk.demo.tanglement.ai"
+  },
+  {
+    "name": "cve-patch-harden-desk",
+    "tag": "A reliability team gets long lists of security findings and cannot fix them all today. This desk puts the dangerous ones first and says why, applies the fixes through a tested pipeline that holds back the one update that breaks something, and checks Kubernetes settings before they ship.",
+    "url": "https://cve-patch-harden-desk.demo.tanglement.ai"
+  },
+  {
+    "name": "data-perimeter-replay-gate",
+    "tag": "Cloud teams that hold sensitive government data use one organization-wide rule, a service control policy, to stop stolen keys from reading it.",
+    "url": "https://data-perimeter-replay-gate.demo.tanglement.ai"
+  },
+  {
+    "name": "delivery-pipeline-console",
+    "tag": "When many teams release through the same pipelines, a slow step or a stuck run costs all of them.",
+    "url": "https://delivery-pipeline-console.demo.tanglement.ai"
+  },
+  {
+    "name": "drop-day-checkout",
+    "tag": "When a clothing store releases a new style, everyone checks out at once. Some order messages arrive twice and a downstream service can fail.",
+    "url": "https://drop-day-checkout.demo.tanglement.ai"
+  },
+  {
+    "name": "emr-wave-readiness-desk",
+    "tag": "A group of vein clinics is moving to a new electronic medical record (EMR), a few clinics at a time.",
+    "url": "https://emr-wave-readiness-desk.demo.tanglement.ai"
+  },
+  {
+    "name": "endpoint-update-ring-board",
+    "tag": "A company has thousands of laptops and phones, and each update has to reach nearly all of them by a set day without breaking anyone's work.",
+    "url": "https://endpoint-update-ring-board.demo.tanglement.ai"
+  },
+  {
+    "name": "erp-load-reconciliation-desk",
+    "tag": "A finance team cannot trust a revenue report that disagrees with its general ledger. This app loads invoices from an ERP system and accounts from a CRM into a small warehouse, checks the result, and publishes the report only when every month matches the ledger.",
+    "url": "https://erp-load-reconciliation-desk.demo.tanglement.ai"
+  },
+  {
+    "name": "escaped-defect-release-desk",
+    "tag": "A service that protects people's personal digital lives has to keep working on every phone and laptop after every release.",
+    "url": "https://escaped-defect-release-desk.demo.tanglement.ai"
+  },
+  {
+    "name": "eval-sandbox-escape-gate",
+    "tag": "People who measure what AI models can do in cybersecurity lock the model in a sandbox and give it a flag to steal.",
+    "url": "https://eval-sandbox-escape-gate.demo.tanglement.ai"
+  },
+  {
+    "name": "exhibit-prototype-planner",
+    "tag": "An interactive exhibit has a fixed opening date and several ideas nobody has built before.",
+    "url": "https://exhibit-prototype-planner.demo.tanglement.ai"
+  },
+  {
+    "name": "expert-activation-desk",
+    "tag": "A company that puts experts to work on AI data projects loses days when someone passes the interview and then gets stuck before starting: an identity check fails, a contract sits unsigned, a payout account is never created.",
+    "url": "https://expert-activation-desk.demo.tanglement.ai"
+  },
+  {
+    "name": "finops-action-lake-desk",
+    "tag": "A cloud cost team gets billing rows every day and has to turn them into action. This desk shows which team will go over budget, what caused a sudden spike, who is following it up, which savings are really captured, and what a proposed code change will cost.",
+    "url": "https://finops-action-lake-desk.demo.tanglement.ai"
+  },
+  {
+    "name": "fix-reach-across-environments",
+    "tag": "A security fix is merged. Weeks later, the customer system still runs the old software.",
+    "url": "https://fix-reach-across-environments.demo.tanglement.ai"
+  },
+  {
+    "name": "fleet-key-change-gate",
+    "tag": "A security product has sensors standing in customers' networks. They log in to the cloud with a key and send evidence.",
+    "url": "https://fleet-key-change-gate.demo.tanglement.ai"
+  },
+  {
+    "name": "founder-promise-planner",
+    "tag": "In a new company the founder promises things on calls, and one engineer has to build them.",
+    "url": "https://founder-promise-planner.demo.tanglement.ai"
+  },
+  {
+    "name": "gpu-fabric-poc-bench",
+    "tag": "A company about to buy a network for its AI computers wants proof that it will keep them busy.",
+    "url": "https://gpu-fabric-poc-bench.demo.tanglement.ai"
+  },
+  {
+    "name": "green-status-evidence-check",
+    "tag": "An engineering leader with several product teams hears \"green\" on Monday and learns too late that a school date will be missed.",
+    "url": "https://green-status-evidence-check.demo.tanglement.ai"
+  },
+  {
+    "name": "gtm-stack-routing-desk",
+    "tag": "A marketing and sales operations owner has two standing problems: paying for tools nobody uses, and inbound leads that wait too long.",
+    "url": "https://gtm-stack-routing-desk.demo.tanglement.ai"
+  },
+  {
+    "name": "guest-list-store-cutover",
+    "tag": "A back-end team is moving wedding guest lists from Firebase to Postgres. If one wedding moves too early, the caterer gets the wrong headcount.",
+    "url": "https://guest-list-store-cutover.demo.tanglement.ai"
+  },
+  {
+    "name": "harness-diagram-merge-check",
+    "tag": "Two engineers edit the same wiring diagram at once. One makes a wire thinner to save weight, the other gives a sensor more power.",
+    "url": "https://harness-diagram-merge-check.demo.tanglement.ai"
+  },
+  {
+    "name": "home-tour-desk",
+    "tag": "People looking for a home want to know what each one costs per month, then see it. Two buyers can want the same hour, and the calendar that agents use can stop answering.",
+    "url": "https://home-tour-desk.demo.tanglement.ai"
+  },
+  {
+    "name": "ichra-rule-change-gate",
+    "tag": "With an ICHRA, staff buy their own health plan with an employer allowance. Code decides who is told the offer is affordable.",
+    "url": "https://ichra-rule-change-gate.demo.tanglement.ai"
+  },
+  {
+    "name": "inbox-agent-handoff-desk",
+    "tag": "A small heating and cooling company wants agents to work its customer email: refunds, moved visits, simple questions.",
+    "url": "https://inbox-agent-handoff-desk.demo.tanglement.ai"
+  },
+  {
+    "name": "incident-update-fact-check",
+    "tag": "An incident commander owes customers an update on a clock, often for several incidents at once.",
+    "url": "https://incident-update-fact-check.demo.tanglement.ai"
+  },
+  {
+    "name": "injection-detector-ship-gate",
+    "tag": "A security team has a new model that spots prompt injection, and someone says it is better.",
+    "url": "https://injection-detector-ship-gate.demo.tanglement.ai"
+  },
+  {
+    "name": "itgc-test-review-desk",
+    "tag": "A manager signs off tests of IT general controls (ITGC): who has access, and who may change systems.",
+    "url": "https://itgc-test-review-desk.demo.tanglement.ai"
+  },
+  {
+    "name": "journal-access-change-desk",
+    "tag": "For the team that runs a journal site. Libraries pay for access, and in February some of their readers are still turned away.",
+    "url": "https://journal-access-change-desk.demo.tanglement.ai"
+  },
+  {
+    "name": "key-narrowing-rollout",
+    "tag": "Many companies have old keys that can do everything, and nobody knows what they are used for.",
+    "url": "https://key-narrowing-rollout.demo.tanglement.ai"
+  },
+  {
+    "name": "leaver-access-closeout",
+    "tag": "Someone has left and their single sign-on is off. Their access is not gone: apps with their own passwords, open sessions, access tokens and shared passwords still work.",
+    "url": "https://leaver-access-closeout.demo.tanglement.ai"
+  },
+  {
+    "name": "lesson-proof-run",
+    "tag": "Software now writes a new maths lesson for each child, each day, and nobody reads it before the child does.",
+    "url": "https://lesson-proof-run.demo.tanglement.ai"
+  },
+  {
+    "name": "mecm-deployment-failure-desk",
+    "tag": "When a patch or a reimage does not reach a hospital PC, an endpoint engineer has to find the broken link among many servers and settings.",
+    "url": "https://mecm-deployment-failure-desk.demo.tanglement.ai"
+  },
+  {
+    "name": "member-risk-release-desk",
+    "tag": "A health plan's machine learning team runs models that pick which members get a call or a reminder.",
+    "url": "https://member-risk-release-desk.demo.tanglement.ai"
+  },
+  {
+    "name": "membership-handoff-desk",
+    "tag": "A professional association sells memberships online, certifies members by exam and renews them each year.",
+    "url": "https://membership-handoff-desk.demo.tanglement.ai"
+  },
+  {
+    "name": "meter-feed-leak-replay",
+    "tag": "A leak system that reads water meters badly shuts off sites that have no leak, and stays quiet while a real one runs.",
+    "url": "https://meter-feed-leak-replay.demo.tanglement.ai"
+  },
+  {
+    "name": "mid-call-timeout-recovery",
+    "tag": "A voice agent is halfway through a return when the order system stops answering. The caller is waiting, and nobody knows whether the refund went through.",
+    "url": "https://mid-call-timeout-recovery.demo.tanglement.ai"
+  },
+  {
+    "name": "money-flow-breaker",
+    "tag": "A donor gives $1,000, and it becomes one student's portfolio. One crash at the wrong moment buys it twice, or tells the student \"paid\" while the money has come back.",
+    "url": "https://money-flow-breaker.demo.tanglement.ai"
+  },
+  {
+    "name": "monitor-gated-releases",
+    "tag": "A marketplace that sells live advice sessions by phone and chat loses money and trust when a release breaks payments or call connection at the busiest hour.",
+    "url": "https://monitor-gated-releases.demo.tanglement.ai"
+  },
+  {
+    "name": "monitoring-config-rollout-gate",
+    "tag": "A platform team gets requests to put services under Dynatrace monitoring. A small mistake in the settings means an outage pages nobody, or a card number is stored in the logs.",
+    "url": "https://monitoring-config-rollout-gate.demo.tanglement.ai"
+  },
+  {
+    "name": "msp-sla-invoice-review",
+    "tag": "A company pays an outside IT provider to run its help desk. Each month the provider sends a report that says nearly every ticket was on time, and an invoice.",
+    "url": "https://msp-sla-invoice-review.demo.tanglement.ai"
+  },
+  {
+    "name": "multicloud-guardrail-adoption",
+    "tag": "Writing a security standard is the easy part. The person who owns it has to know which teams follow it across several clouds and Kubernetes, stop new breaches of it, and get teams off permanent keys and permanent admin.",
+    "url": "https://multicloud-guardrail-adoption.demo.tanglement.ai"
+  },
+  {
+    "name": "network-idea-prototype-bench",
+    "tag": "A network product team has a question about its fiber circuits and wants to see it working before anyone plans a sprint.",
+    "url": "https://network-idea-prototype-bench.demo.tanglement.ai"
+  },
+  {
+    "name": "nft-market-reorg-indexer",
+    "tag": "A blockchain can rewrite its last few blocks. When it does, a payment or an NFT sale that a marketplace already saw can disappear, and the shop may have shipped goods it was never paid for.",
+    "url": "https://nft-market-reorg-indexer.demo.tanglement.ai"
+  },
+  {
+    "name": "nonconformance-trend-desk",
+    "tag": "A quality engineer on an aerospace programme has hundreds of nonconformance reports and needs to know which problem is getting worse, where it comes from, and what fixed it before.",
+    "url": "https://nonconformance-trend-desk.demo.tanglement.ai"
+  },
+  {
+    "name": "oncall-rota-repair-desk",
+    "tag": "For the manager of an application support team. An on-call rota can have a name in every box and still fail at 3 a.m., because the person who answers cannot fix that client's application, or their contract does not allow the hour.",
+    "url": "https://oncall-rota-repair-desk.demo.tanglement.ai"
+  },
+  {
+    "name": "ontology-cutover-desk",
+    "tag": "A military company tracks its equipment in a spreadsheet, and the rules live inside the formulas.",
+    "url": "https://ontology-cutover-desk.demo.tanglement.ai"
+  },
+  {
+    "name": "ot-inventory-defect-replay",
+    "tag": "A plant or utility relies on a list of the devices on its control network. When that list is wrong, a support engineer has to prove why, often without being able to share what the customer's network looks like.",
+    "url": "https://ot-inventory-defect-replay.demo.tanglement.ai"
+  },
+  {
+    "name": "overnight-backup-batch-desk",
+    "tag": "It is 1:40 in the morning. A finance database backup has failed, a month-end batch job has stopped and reports are due at 4:30.",
+    "url": "https://overnight-backup-batch-desk.demo.tanglement.ai"
+  },
+  {
+    "name": "pager-takeover-gate",
+    "tag": "A small reliability team wants to take the on-call pager over from product teams. A quiet pager looks safe, but it may only mean that nothing noticed the outage.",
+    "url": "https://pager-takeover-gate.demo.tanglement.ai"
+  },
+  {
+    "name": "paused-agent-resume-gate",
+    "tag": "For teams whose AI agents take real actions. Here an agent was paying approved credits to club members when its worker died.",
+    "url": "https://paused-agent-resume-gate.demo.tanglement.ai"
+  },
+  {
+    "name": "phi-cluster-savings-gate",
+    "tag": "Cost tools tell a platform team what to cut from its Kubernetes cluster. Some of those cuts save nothing, and some quietly use up the spare room that keeps patient-facing services alive when a data center zone fails.",
+    "url": "https://phi-cluster-savings-gate.demo.tanglement.ai"
+  },
+  {
+    "name": "plant-firewall-conduit-check",
+    "tag": "A plant keeps its office network apart from the equipment that runs the process. One hurried firewall rule can join them.",
+    "url": "https://plant-firewall-conduit-check.demo.tanglement.ai"
+  },
+  {
+    "name": "pole-deferral-value-review",
+    "tag": "An electric utility planned to replace about a thousand wood poles because they are old. An engineering model says most can stay, but the old work orders still go out, and nobody can say which savings are real.",
+    "url": "https://pole-deferral-value-review.demo.tanglement.ai"
+  },
+  {
+    "name": "rescan-proven-fix-queue",
+    "tag": "A security engineer has to get cloud findings fixed within SLA, and later show an auditor the proof.",
+    "url": "https://rescan-proven-fix-queue.demo.tanglement.ai"
+  },
+  {
+    "name": "resolution-rate-replay-gate",
+    "tag": "An engineer sets up an AI support agent for a client and has to raise its resolution rate.",
+    "url": "https://resolution-rate-replay-gate.demo.tanglement.ai"
+  },
+  {
+    "name": "retry-safe-invoice-node",
+    "tag": "A company automates \"when an order is paid, create the invoice\". The demo goes well.",
+    "url": "https://retry-safe-invoice-node.demo.tanglement.ai"
+  },
+  {
+    "name": "rl-reward-review-desk",
+    "tag": "AI agents learn by practising tasks, and a small program called a grader pays them a reward for good work.",
+    "url": "https://rl-reward-review-desk.demo.tanglement.ai"
+  },
+  {
+    "name": "send-time-recheck-desk",
+    "tag": "A lending app texts members when a repayment is due. The list of who to text is built hours before the texts go out.",
+    "url": "https://send-time-recheck-desk.demo.tanglement.ai"
+  },
+  {
+    "name": "sensor-trend-triage",
+    "tag": "A process engineer opens a chart of plant sensor readings and waits. This demo takes three such complaints and shows where each request spends its time, why it is slow, what fixes it, and whether the fix meets a response time target.",
+    "url": "https://sensor-trend-triage.demo.tanglement.ai"
+  },
+  {
+    "name": "shared-org-release-check",
+    "tag": "Several teams change one production Salesforce org. Each change works alone, then they meet on one record: a save fails or a value is silently overwritten.",
+    "url": "https://shared-org-release-check.demo.tanglement.ai"
+  },
+  {
+    "name": "siem-ingest-cut-planner",
+    "tag": "A security team pays for every gigabyte of logs it searches. When the bill has to come down, the easy move is to drop the biggest logs.",
+    "url": "https://siem-ingest-cut-planner.demo.tanglement.ai"
+  },
+  {
+    "name": "site-signal-chain-predictor",
+    "tag": "Architects, engineers and builders want to hear about a project before it is announced. The clues are scattered: a court filing, a listing, two deeds, a line in city minutes.",
+    "url": "https://site-signal-chain-predictor.demo.tanglement.ai"
+  },
+  {
+    "name": "sprint-lesson-lab",
+    "tag": "An instructor of an AI engineering course has to keep lessons current, teach live code and spot which student team is in trouble before the final presentation.",
+    "url": "https://sprint-lesson-lab.demo.tanglement.ai"
+  },
+  {
+    "name": "stale-listing-tracer",
+    "tag": "A home goes pending, but search still says For sale, and buyers keep asking for tours. For the engineer on call, this tool reads the log of a listing site and finds the step where the update got lost.",
+    "url": "https://stale-listing-tracer.demo.tanglement.ai"
+  },
+  {
+    "name": "stolen-key-loss-map",
+    "tag": "A small company issues digital tokens, each backed by a real bond, and a handful of keys control them.",
+    "url": "https://stolen-key-loss-map.demo.tanglement.ai"
+  },
+  {
+    "name": "stranded-transfer-recovery",
+    "tag": "A payments team sends money abroad in steps. Dollars become a digital dollar (USDC), a payout partner receives it, and the partner pays the recipient's bank.",
+    "url": "https://stranded-transfer-recovery.demo.tanglement.ai"
+  },
+  {
+    "name": "stuck-gpu-queue-desk",
+    "tag": "A GPU host fails and comes back, but the job queue stays full. The GPUs are busy with requests whose callers gave up long ago.",
+    "url": "https://stuck-gpu-queue-desk.demo.tanglement.ai"
+  },
+  {
+    "name": "supplier-switch-check",
+    "tag": "Lenders decide on numbers made from bank transactions, such as average monthly income. When the bank data comes from a new supplier, the same person can suddenly earn 600 dollars more a month on paper, and no error appears.",
+    "url": "https://supplier-switch-check.demo.tanglement.ai"
+  },
+  {
+    "name": "support-answer-replay",
+    "tag": "A support team keeps thousands of written how-to answers, and the app they describe changes every few weeks.",
+    "url": "https://support-answer-replay.demo.tanglement.ai"
+  },
+  {
+    "name": "systems-code-verification-desk",
+    "tag": "People who build training and test data for code models have to say whether a model's answer is right, and why.",
+    "url": "https://systems-code-verification-desk.demo.tanglement.ai"
+  },
+  {
+    "name": "takeover-review",
+    "tag": "A small studio is asked to take over an app that a founder built quickly with AI tools. Can one customer see another customer's records, and what can be deleted?",
+    "url": "https://takeover-review.demo.tanglement.ai"
+  },
+  {
+    "name": "timed-out-transfer-resolver",
+    "tag": "A team sends cash to households by mobile money. Sometimes the mobile money company does not answer, so nobody knows whether the money left.",
+    "url": "https://timed-out-transfer-resolver.demo.tanglement.ai"
+  },
+  {
+    "name": "trust-amendment-eval-gate",
+    "tag": "A family trust is often changed, and software can report a term that no longer applies. This demo is for the engineer who must improve that reading without breaking what already works.",
+    "url": "https://trust-amendment-eval-gate.demo.tanglement.ai"
+  },
+  {
+    "name": "urgent-ask-tradeoff-desk",
+    "tag": "The head of a cloud engineering team gets an urgent request and has to answer. The hours sheet says there is room.",
+    "url": "https://urgent-ask-tradeoff-desk.demo.tanglement.ai"
+  },
+  {
+    "name": "vehicle-data-erasure",
+    "tag": "When a car is sold, or its owner asks to be forgotten, their trips, voice commands and phone keys sit in many separate systems, including backups that cannot be edited.",
+    "url": "https://vehicle-data-erasure.demo.tanglement.ai"
+  },
+  {
+    "name": "womens-health-quarter-planner",
+    "tag": "An engineering leader for women's health features has promised more launches than the quarter can hold.",
+    "url": "https://womens-health-quarter-planner.demo.tanglement.ai"
   }
 ]

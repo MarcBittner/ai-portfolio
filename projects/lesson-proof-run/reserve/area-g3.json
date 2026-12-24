@@ -1,0 +1,56 @@
+{
+  "id": "reserve-area-g3",
+  "grade": 3,
+  "skill": "area of rectangles",
+  "blocks": [
+    {
+      "id": "b1",
+      "say": "The rectangle is five metres long and six metres wide.",
+      "show": "5 m × 6 m"
+    },
+    {
+      "id": "b2",
+      "say": "Multiply the length by the width. Five times six is thirty.",
+      "show": "5 × 6 = 30"
+    },
+    {
+      "id": "b3",
+      "say": "So the area of the rectangle is thirty square metres.",
+      "show": "5 m × 6 m = 30 m²"
+    }
+  ],
+  "practice": [
+    {
+      "id": "p1",
+      "question": "A rectangle is 8 metres long and 3 metres wide. What is its area?",
+      "choices": [
+        "11 m²",
+        "24 m²",
+        "22 m²",
+        "32 m²"
+      ],
+      "answer": "24 m²",
+      "calculation": "8 m × 3 m",
+      "hint": "Think of 8 rows of 3 tiles.",
+      "steps": [
+        "8 × 3 = 24",
+        "8 m × 3 m = 24 m²"
+      ]
+    },
+    {
+      "id": "p2",
+      "question": "A rectangle is 9 metres long and 2 metres wide. What is its area?",
+      "choices": [
+        "18 m²",
+        "16 m²",
+        "11 m²"
+      ],
+      "answer": "18 m²",
+      "calculation": "9 m × 2 m",
+      "hint": "Think of 9 rows of 2 tiles.",
+      "steps": [
+        "9 m × 2 m = 18 m²"
+      ]
+    }
+  ]
+}

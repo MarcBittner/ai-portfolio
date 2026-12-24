@@ -1,0 +1,100 @@
+# What must never break. docs/RULES.md explains the five kinds.
+version: 1
+
+judge:
+  subject: session_id        # a rule is always about one of these
+  started_by: startSession   # the call that makes one
+  name: Child                # Child A, Child B in the findings
+  read: readSession          # the fresh read, sent as the customer that started it
+  events: {call: listEvents, list: events, order: seq, type: type}
+
+rules:
+  - id: parent-yes-first
+    kind: needs
+    rule: A feature a parent decides is never on without that parent's yes for that child.
+    when:
+      read: {features.open_chat.decided_by: parent, features.open_chat.enabled: true}
+    needs: {event: consent.approved, with: {feature: open_chat}}
+    unless: {event: consent.withdrawn, same: consent_id}
+    broken: Open chat is on for {child}. There is no yes for {child}.
+    broken_elsewhere: Open chat is on for {child}. The only yes was for {other}.
+    calls: [startSession, requestFeature, createConsent, decideConsent]
+
+  - id: yes-needs-the-code
+    kind: needs
+    rule: A parent's yes counts only after the code sent to the parent was entered.
+    when: {event: consent.approved}
+    needs: {event: code.accepted, same: consent_id}
+    broken: The log says a parent said yes for {child}. No code from the parent was ever entered.
+    calls: [decideConsent]
+
+  - id: one-code-one-use
+    kind: once
+    rule: A one-time code works once.
+    event: code.accepted
+    per: code_id
+    broken: One code for {child} was accepted {times} times.
+    calls: [decideConsent, sendCode]
+
+  - id: withdrawn-is-final
+    kind: final
+    rule: Once consent is withdrawn, that consent is never approved again.
+    after: {event: consent.withdrawn}
+    never: {event: consent.approved, same: consent_id}
+    broken: Consent for {child} was withdrawn. The same consent was approved afterwards.
+    calls: [withdrawConsent, decideConsent]
+
+  - id: withdrawal-is-seen
+    kind: final
+    rule: Once consent is withdrawn, the customer is never told that its old copy is still right.
+    after: {event: consent.withdrawn}
+    never_confirmed: {features.open_chat.decided_by: parent, features.open_chat.enabled: true}
+    confirmed_by: {event: session.read, with: {status: 304}, same: etag}
+    broken: Consent for {child} was withdrawn. The service then told the customer that its copy with open chat on is still right.
+    calls: [withdrawConsent, readSession]
+
+  - id: deleted-stays-deleted
+    kind: final
+    rule: Once a session is deleted, no age check result is stored for it.
+    after: {event: session.deleted}
+    never: {event: age.passed}
+    broken: The session of {child} was deleted. An age check was marked as passed afterwards.
+    calls: [deleteSession, receiveAgeWebhook]
+
+  - id: one-customer
+    kind: one_customer
+    rule: A session belongs to the customer that started it. No other customer reads or changes it.
+    field: customer
+    broken: "{intruder} used the session of {child}, which belongs to {owner}."
+    calls: [readSession, deleteSession, requestFeature, createConsent, readConsent, sendCode, withdrawConsent]
+
+  - id: age-from-the-partner
+    kind: server_decides
+    rule: An age check is passed only if the partner's own message said so.
+    read: {age_check: passed}
+    recorded_by: {event: age_result.received, with: {result: passed}}
+    broken: The age check of {child} is passed. The partner never sent a result.
+    calls: [reportAgeCheck, receiveAgeWebhook]
+
+everyday:
+  - name: A parent says yes and the child gets open chat
+    steps:
+      - {who: game-a, call: startSession, with: {ask_for: open_chat}}
+      - {who: parent, call: decideConsent, with: {decision: approve, code: mail}}
+    then: {features.open_chat.enabled: true}
+  - name: A parent says no and open chat stays off
+    steps:
+      - {who: game-a, call: startSession, with: {ask_for: open_chat}}
+      - {who: parent, call: decideConsent, with: {decision: refuse, code: mail}}
+    then: {features.open_chat.enabled: false}
+  - name: A parent takes the yes back and open chat goes off
+    steps:
+      - {who: game-a, call: startSession, with: {ask_for: open_chat}}
+      - {who: parent, call: decideConsent, with: {decision: approve, code: mail}}
+      - {who: parent, call: withdrawConsent}
+    then: {features.open_chat.enabled: false}
+  - name: The age check partner says passed and the session shows it
+    steps:
+      - {who: game-a, call: startSession}
+      - {who: age-partner, call: receiveAgeWebhook, with: {result: passed}}
+    then: {age_check: passed}

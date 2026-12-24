@@ -1,0 +1,13 @@
+name: Frequency cap tuner
+goal: Finds households that saw an ad too often and tightens the cap
+asks: staff
+data_region: eu
+runs_per_day: 1200
+value_per_month: 30000
+steps:
+  - {id: exposures, read: exposure_log, must_have: true}
+  - {id: settings, read: line_items}
+  - {id: tune, model: large-eu, fallback: large-global, from: [exposures, settings], tokens: [12000, 400]}
+  - {id: cap, act: change_frequency_cap, from: [tune], share: 0.5}
+limits: {p95_ms: 6000, monthly_usd: 5000, reviewer_hours_per_day: 4}
+controls: []

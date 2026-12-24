@@ -1,0 +1,20 @@
+release_level: {clause: "2.1", value: limited_data_set}
+deidentified_by: {clause: "2.2", value: landing_zone}
+dates: {clause: "2.3", value: shifted}
+fields:
+  clause: "3.1"
+  value:
+    patients: [birth_date, sex, zip]
+    diagnoses: [icd10, diagnosis_date]
+    treatments: [drug, start_date]
+    labs: [test_code, value, unit, collected_date]
+    notes: [note_id, note_type, note_date, text]
+  landing_only: [mrn, first_name, last_name, department]
+note_types: {clause: "3.2", value: [progress, pathology]}
+part2_departments: {clause: "3.3", value: [Harbor Recovery Program]}
+regions: {clause: "4.1", value: [us-east-1]}
+raw_retention_days: {clause: "4.2", value: 30}
+access_log_days: {clause: "4.3", value: 365}
+encryption: {clause: "4.4", value: customer_managed_key}
+local_copies: {clause: "4.5", value: forbidden}
+min_cell: {clause: "5.1", value: 11}

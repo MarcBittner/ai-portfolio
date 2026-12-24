@@ -1,0 +1,8 @@
+{
+  "theme": "trains",
+  "lines": {
+    "b1.say": "The guard has twenty-nine parcels. A full wagon holds four.",
+    "p1.hint": "Pack 38 parcels in groups of 5. What is left over?",
+    "p2.hint": "Pack 47 parcels in groups of 6. What is left over?"
+  }
+}

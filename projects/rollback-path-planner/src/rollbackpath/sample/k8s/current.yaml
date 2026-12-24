@@ -1,0 +1,37 @@
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: feedback-api-migrate
+  annotations:
+    argocd.argoproj.io/hook: PreSync
+    argocd.argoproj.io/hook-delete-policy: BeforeHookCreation
+spec:
+  template:
+    spec:
+      restartPolicy: Never
+      containers:
+        - name: migrate
+          image: 111122223333.dkr.ecr.us-east-1.amazonaws.com/feedback-api:2.41.0
+          command: ["npx", "knex", "migrate:latest"]
+          envFrom:
+            - secretRef: {name: feedback-db}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: api
+spec:
+  replicas: 6
+  selector: {matchLabels: {app: api}}
+  template:
+    metadata: {labels: {app: api}}
+    spec:
+      containers:
+        - name: api
+          image: 111122223333.dkr.ecr.us-east-1.amazonaws.com/feedback-api:2.41.0
+          ports: [{containerPort: 3000}]
+          envFrom:
+            - secretRef: {name: feedback-db}
+          env:
+            - {name: NODE_ENV, value: production}
+            - {name: MEDIA_BUCKET, value: feedback-media-production}

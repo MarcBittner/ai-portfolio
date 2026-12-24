@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ontology cutover desk</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font:15px/1.45 system-ui,sans-serif;background:#f4f5f2;color:#1d2420}
+header{background:#1f3326;color:#fff;padding:18px 20px}
+header h1{margin:0 0 4px;font-size:21px} header p{margin:0;color:#cfdccf;max-width:80ch}
+nav{display:flex;flex-wrap:wrap;gap:6px;padding:10px 20px;background:#fff;border-bottom:1px solid #d9ddd5}
+button,select,input{font:inherit;padding:7px 12px;border:1px solid #aab3a6;border-radius:6px;background:#fff;color:inherit;max-width:100%}
+button{cursor:pointer} button.on,button.go{background:#2f6b45;border-color:#2f6b45;color:#fff}
+main{padding:16px 20px;max-width:1360px;margin:auto}
+.card{background:#fff;border:1px solid #d9ddd5;border-radius:8px;padding:14px;margin-bottom:14px;min-width:0}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px}
+.grid .card{margin:0} .grid{margin-bottom:14px}
+h2{font-size:16px;margin:0 0 8px} .muted{color:#5d685f;font-size:13px}
+.scroll{overflow-x:auto} table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{text-align:left;padding:5px 9px;border-bottom:1px solid #e6e9e2;white-space:nowrap}
+td.wrap{white-space:normal;min-width:220px}
+code,pre{font:12.5px ui-monospace,monospace;background:#eef0ea;border-radius:4px}
+code{padding:1px 4px;overflow-wrap:anywhere} pre{padding:10px;overflow-x:auto}
+.gate{font-size:18px;font-weight:600;padding:12px 14px;border-radius:8px;margin-bottom:14px}
+.nogo{background:#fbe6e0;color:#8a2a12} .goo{background:#e0f1e4;color:#1c5a30}
+.tag{display:inline-block;padding:0 7px;border-radius:9px;font-size:12px;background:#eef0ea}
+.rule{background:#fdf0cf} .data{background:#e4ecfb} .bad{background:#fbe6e0}
+a.f{color:#215c8f;cursor:pointer;text-decoration:underline dotted}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:8px}
+#msg{position:fixed;bottom:12px;left:12px;right:12px;max-width:520px;background:#1d2420;color:#fff;padding:10px 14px;border-radius:8px;display:none}
+</style>
+</head>
+<body>
+<header>
+<h1>Move the equipment tracker into one object model without losing a rule</h1>
+<p>Property book, personnel roster and maintenance exports run through checked transforms into linked objects. The old spreadsheet and the new platform answer side by side until every gap is explained. Datasets, transforms, ontology objects, actions and an agent: the shapes of a Foundry build, in plain Python and SQL. All data is invented.</p>
+</header>
+<nav id="nav"></nav>
+<main id="main">Loading…</main>
+<div id="msg" role="status"></div>
+<script>
+const TABS = ["Parallel run", "Pipeline and lineage", "Operations", "Agent"];
+let tab = TABS[0], role = "Supply sergeant", unit = "B Company", ask = "What does B Company need to fix before the next inspection?", plan = null;
+const $ = s => document.querySelector(s);
+const esc = v => String(v ?? "").replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
+const tbl = (head, rows) => `<div class="scroll"><table><tr>${head.map(h => `<th>${h}</th>`).join("")}</tr>${rows.join("")}</table></div>`;
+function say(text) { const m = $("#msg"); m.textContent = text; m.style.display = "block"; clearTimeout(say.t); say.t = setTimeout(() => m.style.display = "none", 4500); }
+async function api(path, body) {
+  const r = await fetch(path, body === undefined ? {} : {method: "POST", headers: {"content-type": "application/json"}, body: JSON.stringify(body)});
+  const d = await r.json().catch(() => ({}));
+  if (!r.ok) { say("Refused: " + (typeof d.detail === "string" ? d.detail : "request failed " + r.status)); throw new Error(r.status); }
+  return d;
+}
+function nav() {
+  $("#nav").innerHTML = TABS.map(t => `<button data-tab="${t}" class="${t === tab ? "on" : ""}">${t}</button>`).join("") + `<button data-do="reset">Reset sample data</button>`;
+}
+const who = (d) => `<div class="row"><label>Role <select id="role">${d.roles.map(r => `<option ${r === role ? "selected" : ""}>${r}</option>`).join("")}</select></label>
+<label>Company <select id="unit">${d.units.map(u => `<option ${u === unit ? "selected" : ""}>${u}</option>`).join("")}</select></label></div>`;
+
+async function cutover() {
+  const d = await api("/api/cutover");
+  const open = d.open_rules.length + " missing rule(s), " + d.open_data.length + " data gap(s) not accepted";
+  return `<div class="gate ${d.go ? "goo" : "nogo"}">${d.go ? "GO: every gap is closed or accepted. The spreadsheet can be retired." : "NO GO: " + open + "."}</div>
+  <div class="card"><h2>Rules found inside the old spreadsheet</h2><p class="muted">Compared on the snapshot taken at migration.</p>
+  ${tbl(["Column", "Old formula", "Meaning", "New platform"], d.rules.map(r => `<tr><td>${esc(r.name)}</td><td><code>${esc(r.formula)}</code></td><td class="wrap">${esc(r.note)}</td>
+  <td><button data-rule="${r.key}" data-on="${r.on ? "" : 1}" class="${r.on ? "go" : ""}">${r.on ? "Added" : "Add rule"}</button></td></tr>`))}</div>
+  <div class="grid">${d.reports.map(p => `<div class="card"><h2>${p.title}</h2><p>Spreadsheet <b>${p.old}</b> · New platform <b>${p.new}</b> · ${p.gaps.length} differ</p>
+  ${p.gaps.length ? tbl(["Serial", "In", "Cause"], p.gaps.map(g => `<tr><td>${g.serial}</td><td>${g.side}</td><td class="wrap"><span class="tag ${g.kind === "unexplained" ? "bad" : g.kind}">${g.kind}</span> ${esc(g.why)}
+  ${g.kind === "data" ? (g.accepted ? " (accepted)" : `<button data-accept="${g.serial}">Accept</button>`) : ""}</td></tr>`)) : "<p class=muted>Both answers match.</p>"}</div>`).join("")}</div>`;
+}
+async function pipeline() {
+  const d = await api("/api/pipeline"), o = await api("/api/objects?unit=" + encodeURIComponent(unit));
+  const F = ["serial", "nomenclature", "holder_id", "last_inventory", "condition"];
+  return `<div class="card"><h2>Transforms</h2>${d.transforms.map(t => `<details><summary><b>${t.name}</b>: ${t.inputs.join(" + ")} → ${t.output} (${t.rows} rows)</summary><pre>${esc(t.sql)}</pre></details>`).join("")}</div>
+  <div class="grid"><div class="card"><h2>Data checks</h2>${tbl(["Check", "Failed rows"], d.checks.map(c => `<tr><td class="wrap">${c.name}</td><td>${c.failed.length}</td></tr>`))}</div>
+  <div class="card"><h2>Quarantine</h2>${tbl(["File row", "Serial", "Reason"], d.quarantine.map(q => `<tr><td>${q.row_no}</td><td>${q.serial}</td><td>${q.reason}</td></tr>`))}</div></div>
+  <div class="card" id="trace"><h2>Lineage</h2><p class="muted">Press any value in the table below to trace it to its file, row and column.</p><button data-trace="SN-4112/last_inventory">Trace a reformatted date</button></div>
+  <div class="card"><h2>Item objects, ${esc(unit)}</h2>${tbl(F, o.items.map(i => `<tr>${F.map(f => `<td><a class="f" data-trace="${i.serial}/${f}">${esc(i[f])}</a></td>`).join("")}</tr>`))}</div>`;
+}
+function audit(d) {
+  return `<div class="card"><h2>Audit log</h2>${d.audit.length ? tbl(["Role", "Via", "Action", "Serial", "Result"], d.audit.map(a => `<tr><td>${a.role}</td><td>${a.via}</td><td>${a.action}</td><td>${esc(a.serial)}</td><td class="wrap">${esc(a.result)}</td></tr>`)) : "<p class=muted>Nothing yet.</p>"}</div>`;
+}
+async function operations() {
+  const d = await api("/api/objects?unit=" + encodeURIComponent(unit));
+  const n = f => d.items.filter(f).length;
+  return who(d) + `<div class="grid">${[["Items", d.items.length], ["Overdue inventories", n(i => i.overdue)], ["With an open work order", n(i => i.work_order)], ["Open follow-ups", d.issues.length]].map(([k, v]) => `<div class="card"><div class="muted">${k}</div><div style="font-size:28px">${v}</div></div>`).join("")}</div>
+  <div class="card"><h2>Hand receipts, ${esc(unit)}</h2>${tbl(["Serial", "Item", "Holder", "Last inventory", "Condition", "Work order", "Actions"], d.items.map(i => `<tr><td>${i.serial}</td><td>${i.nomenclature}</td><td>${esc(i.holder)}</td>
+  <td>${i.last_inventory} ${i.overdue ? '<span class="tag bad">overdue</span>' : ""}</td><td>${i.condition}</td><td>${i.work_order ?? ""}</td>
+  <td><button data-act="record_inventory" data-serial="${i.serial}">Record inventory</button> <select data-to="${i.serial}" aria-label="New holder">${d.holders.filter(h => h.holder_id !== i.holder_id).map(h => `<option value="${h.holder_id}">${esc(h.name)}</option>`).join("")}</select>
+  <button data-act="transfer" data-serial="${i.serial}">Transfer</button></td></tr>`))}</div>` + audit(d);
+}
+async function agent() {
+  const d = await api("/api/objects?unit=" + encodeURIComponent(unit));
+  return who(d) + `<div class="card"><h2>Ask for a follow-up plan</h2><div class="row"><input id="ask" style="flex:1 1 260px" value="${esc(ask)}" aria-label="Request"><button class="go" data-do="plan">Propose actions</button></div>
+  <p class="muted">The agent reads ${d.issues.length} open issues from the objects. It proposes; a person with the right role approves.</p>
+  ${plan ? `<p>Planner: <b>${esc(plan.planner)}</b></p>` + (plan.proposals.length ? tbl(["Proposed action", "Serial", "Holder", "Record fact", ""], plan.proposals.map(p => `<tr><td>${p.label}</td><td>${p.serial}</td><td>${esc(p.holder)}</td><td class="wrap">${esc(p.item)}: ${esc(p.fact)}</td><td>${p.done ? "Applied" : `<button data-approve="${p.id}">Approve</button>`}</td></tr>`)) : "<p>No open issue matches.</p>")
+  + plan.dropped.map(x => `<p class="muted">Dropped ${esc(x.action)} on ${esc(x.serial)}: ${x.reason}.</p>`).join("") : ""}</div>` + audit(d);
+}
+async function draw() {
+  nav();
+  const y = scrollY;
+  $("#main").innerHTML = await [cutover, pipeline, operations, agent][TABS.indexOf(tab)]();
+  scrollTo(0, y);
+}
+document.addEventListener("change", e => {
+  if (e.target.id === "role") role = e.target.value;
+  if (e.target.id === "unit") { unit = e.target.value; ask = ask.replace(/A Company|B Company|HHC/, unit); plan = null; draw(); }
+  if (e.target.id === "ask") ask = e.target.value;
+});
+document.addEventListener("click", async e => {
+  const b = e.target.closest("button, a.f");
+  if (!b) return;
+  const d = b.dataset;
+  try {
+    if (d.tab) tab = d.tab;
+    else if (d.rule) await api("/api/rule", {key: d.rule, on: !!d.on});
+    else if (d.accept) await api("/api/accept/" + d.accept, {});
+    else if (d.trace) {
+      const t = await api("/api/lineage/" + d.trace);
+      const keep = `<button data-trace="SN-4112/last_inventory">Trace a reformatted date</button>`;
+      $("#trace").innerHTML = `<h2>Lineage: ${d.trace.replace("/", " · ")}</h2><p>Object value <code>${esc(t.value)}</code> came from <code>${t.file}</code> row ${t.row}, column <code>${t.column}</code>, raw value <code>"${esc(t.raw)}"</code>, through <b>${t.transform}</b>.</p><pre>${esc(t.sql)}</pre>${keep}`;
+      $("#trace").scrollIntoView({behavior: "smooth"});
+      return;
+    }
+    else if (d.act) {
+      const to = document.querySelector(`[data-to="${d.serial}"]`);
+      const r = await api("/api/action", {role, unit, action: d.act, serial: d.serial, holder_id: d.act === "transfer" ? to.value : ""});
+      say(d.serial + ": " + r.result);
+    }
+    else if (d.approve) {
+      const r = await api("/api/approve", {role, unit, proposal: d.approve});
+      plan.proposals.find(p => p.id === d.approve).done = true;
+      say(r.serial + ": " + r.result);
+    }
+    else if (d.do === "plan") { b.disabled = true; b.textContent = "Planning…"; ask = $("#ask").value; plan = await api("/api/agent", {role, unit, request: ask}); }
+    else if (d.do === "reset") { await api("/api/reset", {}); plan = null; }
+    else return;
+  } catch (err) { b.disabled = false; }
+  draw();
+});
+draw();
+</script>
+</body>
+</html>

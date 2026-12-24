@@ -44,7 +44,7 @@ Do the first three steps between 15:00 and 04:00 UTC. At other times it is too e
 - **Replies are read by ordered rules.** You can read the rules in `Intent.php`: opt-out, callback, question, decline, then approve. Plain rules miss meaning. "Do not do it" is read as an approval, which is the wrong way round.
 - **Each finished call is recorded with its slowest turn.** A turn over 1200 ms is counted as over budget. The delays are calculated from the text of the reply. They are not measurements of a voice system.
 
-![A call that was not placed because it is night for the customer](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/inspection-approval-call-desk/docs/after.webp)
+![A customer who says stop, and the call that ends with nothing approved](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/inspection-approval-call-desk/docs/after.webp)
 
 ## Architecture
 

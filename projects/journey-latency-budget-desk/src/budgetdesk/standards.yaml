@@ -1,0 +1,47 @@
+# What each customer journey promises. The time is what the escrow or title officer waits.
+journeys:
+  - name: Clear to close check
+    root: order-desk/POST clear-to-close
+    promise_ms: 8000
+    on_time_pct: 95
+    max_handover_pct: 3      # requests that end with "a person must do this"
+    max_cost_usd: 0.03
+  - name: Title commitment draft
+    root: order-desk/POST commitment-draft
+    promise_ms: 25000
+    on_time_pct: 95
+    max_handover_pct: 3
+    max_cost_usd: 0.12
+
+# budget_ms is what each team agreed on its own: 95% of calls, own time only.
+# needs lists the steps whose answer must be there first.
+steps:
+  - {step: order-desk/POST clear-to-close, budget_ms: 500}
+  - {step: order-desk/POST commitment-draft, budget_ms: 500}
+  - {step: document-store/find closing package, budget_ms: 1000, needs: []}
+  - {step: document-store/find prior title, budget_ms: 1500, needs: []}
+  - {step: extraction/read wire instructions, budget_ms: 500, needs: [document-store/find closing package]}
+  - {step: extraction/read recorded liens, budget_ms: 500, needs: [document-store/find prior title]}
+  - {step: model-gateway/chat atlas-large, budget_ms: 9500, needs: []}
+  - {step: payee-check/match payee account, budget_ms: 2000, needs: [extraction/read wire instructions]}
+  - {step: title-rules/check open requirements, budget_ms: 2000, needs: [document-store/find closing package]}
+  - {step: title-rules/build exceptions list, budget_ms: 2500, needs: [extraction/read recorded liens]}
+
+models:
+  - {name: atlas-large, usd_per_m_input: 3, usd_per_m_output: 15, first_token_ms: 600, tokens_per_s: 90}
+  - {name: atlas-small, usd_per_m_input: 0.4, usd_per_m_output: 2, first_token_ms: 250, tokens_per_s: 210}
+
+# Latest evaluation runs. Every slice must clear the bar on its own.
+quality:
+  - task: extraction/read wire instructions
+    model: atlas-small
+    bar_pct: 95
+    slices:
+      - {name: typed, passed: 590, cases: 600}
+      - {name: faxed or handwritten, passed: 176, cases: 200}
+  - task: extraction/read recorded liens
+    model: atlas-small
+    bar_pct: 90
+    slices:
+      - {name: county index pages, passed: 291, cases: 300}
+      - {name: scanned deeds before 1980, passed: 97, cases: 120}

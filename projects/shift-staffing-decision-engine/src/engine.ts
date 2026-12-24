@@ -9,6 +9,17 @@ export type Change =
   | { type: "one_to_one"; unit: UnitId; delta: number }
   | { type: "call_out"; nurseId: string };
 
+/** One accepted choice. It is checked again on replay, so a client cannot invent one. */
+export interface Decision {
+  type: "decision";
+  unit: UnitId;
+  optionId: string;
+  preset: PresetId;
+  reason: string;
+}
+
+export type ShiftEvent = Change | Decision | { type: "new_shift" };
+
 export const PRESETS = {
   balanced: { label: "Balanced", cost: 1, speed: 1, fairness: 1 },
   cost: { label: "Cost first", cost: 3, speed: 0.5, fairness: 0.5 },
@@ -76,10 +87,12 @@ export function applyChanges(shift: Shift, changes: readonly Change[]): Shift {
   return next;
 }
 
+export const isAgency = (n: Nurse): boolean => n.id.startsWith("agency-");
+
 export const required = (u: Unit): number => u.oneToOne + Math.ceil((u.census - u.oneToOne) / u.ratio);
 
 export const staffed = (nurses: readonly Nurse[], unit: UnitId): Nurse[] =>
-  nurses.filter((n) => n.status === "on_shift" && n.home === unit && !n.orienting);
+  nurses.filter((n) => n.status === "on_shift" && (n.placedAt ?? n.home) === unit && !n.orienting);
 
 function floatOption(shift: Shift, n: Nurse, target: Unit, spare: Record<string, number>): Option {
   const source = shift.units.find((u) => u.id === n.home)!;
@@ -142,11 +155,11 @@ function score(o: Option, shift: Shift, spare: Record<string, number>, preset: P
 function options(shift: Shift, target: Unit, spare: Record<string, number>, taken: Set<string>, preset: PresetId): Option[] {
   const out: Option[] = [];
   for (const n of shift.nurses) {
-    if (taken.has(n.id) || n.status === "called_out") continue;
+    if (taken.has(n.id) || n.placedAt || n.status === "called_out") continue;
     if (n.status === "off") out.push(callInOption(n, target));
     else if (n.home !== target.id) out.push(floatOption(shift, n, target, spare));
   }
-  const booked = [...taken].filter((id) => id.startsWith("agency:")).length;
+  const booked = shift.nurses.filter(isAgency).length + [...taken].filter((id) => id.startsWith("agency:")).length;
   if (booked < AGENCY_MAX_PER_SHIFT) out.push(agencyOption(target, booked));
   return out
     .map((o) => score(o, shift, spare, preset))
@@ -203,7 +216,7 @@ export function plan(shift: Shift, preset: PresetId = "balanced"): UnitPlan[] {
         option: best, authority: auth, authorityWhy: authWhy,
         why: explain(best, shift, spare, u),
         insteadOf: runnerUp
-          ? `Beat ${kindPhrase(runnerUp)} (penalty ${runnerUp.score} vs ${best.score}; $${runnerUp.extraCost.toLocaleString("en-US")}, ${runnerUp.arrivesInMin} min)`
+          ? `Beat ${kindPhrase(runnerUp)} (penalty ${runnerUp.score} vs ${best.score}, lower is better; $${runnerUp.extraCost.toLocaleString("en-US")}, ${runnerUp.arrivesInMin} min)`
           : null,
       });
       taken.add(best.nurseId ?? best.id);
@@ -224,6 +237,7 @@ export type Verdict =
 
 export function decide(shift: Shift, preset: PresetId, unit: UnitId, optionId: string, reason: string): Verdict {
   const p = plan(shift, preset).find((x) => x.unit.id === unit)!;
+  if (!p.gap) return { ok: false, reason: "This gap is already filled.", rules: [] };
   const recommended = p.actions.find((a) => a.option.id === optionId);
   if (recommended) return { ok: true, option: recommended.option, followedEngine: true };
   const option = p.options.find((o) => o.id === optionId);
@@ -233,4 +247,48 @@ export function decide(shift: Shift, preset: PresetId, unit: UnitId, optionId: s
   if (reason.trim().length < 10)
     return { ok: false, reason: "An override needs a written reason (10 characters or more).", rules: option.blocks };
   return { ok: true, option, followedEngine: false };
+}
+
+function place(shift: Shift, o: Option): Shift {
+  const next: Shift = structuredClone(shift);
+  const n = next.nurses.find((x) => x.id === o.nurseId);
+  if (n) Object.assign(n, { status: "on_shift", placedAt: o.unit });
+  else {
+    const number = next.nurses.filter(isAgency).length + 1;
+    next.nurses.push({
+      id: `agency-${number}`, name: `Agency nurse ${number}`, home: o.unit, skills: [o.unit], status: "on_shift",
+      hoursThisWeek: 0, restHours: 24, floatsThisMonth: 0, floatedLastShift: false, orienting: false,
+      hourly: AGENCY_HOURLY, placedAt: o.unit,
+    });
+  }
+  return next;
+}
+
+export interface LogEntry {
+  unit: UnitId;
+  option: Option;
+  reason: string;
+  followedEngine: boolean;
+  /** made on a shift that has since been started over */
+  earlier: boolean;
+}
+
+export class DecisionRefused extends Error {}
+
+/** Rebuilds the shift in the order things happened: a decision is judged on the shift as it was then. */
+export function replay(start: Shift, events: readonly ShiftEvent[]): { shift: Shift; log: LogEntry[] } {
+  let shift = start;
+  let log: LogEntry[] = [];
+  for (const e of events) {
+    if (e.type === "new_shift") {
+      shift = start;
+      log = log.map((x) => ({ ...x, earlier: true }));
+    } else if (e.type === "decision") {
+      const v = decide(shift, e.preset, e.unit, e.optionId, e.reason);
+      if (!v.ok) throw new DecisionRefused(v.reason);
+      shift = place(shift, v.option);
+      log.push({ unit: e.unit, option: v.option, reason: v.followedEngine ? "" : e.reason, followedEngine: v.followedEngine, earlier: false });
+    } else shift = applyChanges(shift, [e]);
+  }
+  return { shift, log };
 }

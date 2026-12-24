@@ -1,0 +1,20 @@
+{
+  "service_user": "svc-library",
+  "scope": [
+    "WS-4471",
+    "WS-4502",
+    "WS-4533",
+    "WS-4560",
+    "WS-4588",
+    "WS-4601",
+    "WS-4615"
+  ],
+  "expand_nested_groups": false,
+  "permission_sync_hours": 4,
+  "full_library": {
+    "documents": 640000,
+    "page_size": 200,
+    "requests_per_minute": 60
+  },
+  "exported_at": "2026-12-03T08:00:00Z"
+}

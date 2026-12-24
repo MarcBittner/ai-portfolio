@@ -1,0 +1,8 @@
+{
+  "theme": "trains",
+  "lines": {
+    "b1.say": "Eighteen parcels are shared equally between three drivers.",
+    "p1.question": "24 parcels are shared equally between 6 drivers. How many parcels does each driver get?",
+    "p1.hint": "How many groups of 6 are in 24 parcels?"
+  }
+}

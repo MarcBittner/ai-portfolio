@@ -1,0 +1,15 @@
+doc_id,status,default_security,entries,exclude,only,copied_at
+D-3101,ready,private,g:ENERGY=full; g:LIBRARY-SERVICE=read,u:gsoto; u:iquist,,2026-12-01T01:30:00Z
+D-3102,ready,private,g:ENERGY=full; g:LIBRARY-SERVICE=read,u:gsoto; u:iquist,,2026-12-01T01:30:00Z
+D-3103,ready,private,g:ENERGY=full; g:LIBRARY-SERVICE=read,u:gsoto; u:iquist,,2026-12-01T01:30:00Z
+D-3104,ready,private,g:ENERGY=full; g:LIBRARY-SERVICE=read,u:gsoto; u:iquist,,2026-12-01T01:30:00Z
+D-3131,ready,private,g:FUNDS=full; g:LIBRARY-SERVICE=read,,,2026-12-01T01:30:00Z
+D-3132,ready,private,g:FUNDS=full; g:LIBRARY-SERVICE=read,,,2026-12-01T01:30:00Z
+D-3133,ready,private,g:FUNDS=full; g:LIBRARY-SERVICE=read,,,2026-12-01T01:30:00Z
+D-3134,ready,private,g:FUNDS=full; g:LIBRARY-SERVICE=read,,,2026-12-01T01:30:00Z
+D-3140,ready,private,g:ALL-FEE-EARNERS=read; g:KNOWLEDGE=full; g:LIBRARY-SERVICE=read,,,2026-12-01T01:30:00Z
+D-3141,ready,private,g:ALL-FEE-EARNERS=read; g:KNOWLEDGE=full; g:LIBRARY-SERVICE=read,,,2026-12-01T01:30:00Z
+D-3142,ready,private,g:ALL-FEE-EARNERS=read; g:KNOWLEDGE=full; g:LIBRARY-SERVICE=read,,,2026-12-01T01:30:00Z
+D-3143,ready,private,g:ALL-FEE-EARNERS=read; g:KNOWLEDGE=full; g:LIBRARY-SERVICE=read,,,2026-12-01T01:30:00Z
+D-3144,ready,private,g:ALL-FEE-EARNERS=read; g:KNOWLEDGE=full; g:LIBRARY-SERVICE=read,,,2026-12-01T01:30:00Z
+D-3145,ready,private,g:ALL-FEE-EARNERS=read; g:KNOWLEDGE=full; g:LIBRARY-SERVICE=read,,,2026-12-01T01:30:00Z

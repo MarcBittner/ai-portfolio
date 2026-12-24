@@ -1,0 +1,30 @@
+{
+  "seed": 20261215,
+  "people": 200,
+  "fetched_on": "2026-12-15",
+  "first_day": "2025-11-15",
+  "chance_per_person": {
+    "second_account": 0.55,
+    "card_account": 0.4,
+    "irregular_pay": 0.1,
+    "second_pay_into_second_account": 0.15,
+    "transfer_with_neutral_wording": 0.08,
+    "second_account_without_evidence": 0.1,
+    "days_below_zero": 0.4,
+    "shadow_record": 0.25,
+    "two_equal_purchases_on_one_day": 0.5,
+    "refund": 0.35
+  },
+  "chance_per_person_in_the_new_file": {
+    "second_account_missing": 0.25,
+    "short_history": 0.05,
+    "pending_pay_returns_under_new_id": 0.12,
+    "card_where_minus_is_money_out": 0.45,
+    "deposit_account_where_plus_is_money_out": 0.03
+  },
+  "chance_per_purchase_in_the_new_file": {
+    "posted_a_day_later": 0.02,
+    "pending_returns_under_new_id": 0.01
+  },
+  "short_history_days": 180
+}

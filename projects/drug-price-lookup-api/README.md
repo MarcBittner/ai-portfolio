@@ -1,39 +1,91 @@
-# drug-price-lookup-api
+# Drug Price Lookup API
 
-[![CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![Live demo](https://img.shields.io/badge/live-demo-2ea44f)](https://drug-price-lookup-api-demo.tanglement.dev)
+[![projects CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![License: Proprietary](https://img.shields.io/badge/license-proprietary-red.svg)](https://github.com/MarcBittner/ai-portfolio/blob/main/LICENSE)
+[![Python](https://img.shields.io/badge/Python-3776AB?logo=python&logoColor=white)](https://www.python.org/)
+[![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
+[![PostgreSQL](https://img.shields.io/badge/PostgreSQL-4169E1?logo=postgresql&logoColor=white)](https://www.postgresql.org/)
+[![Terraform](https://img.shields.io/badge/Terraform-844FBA?logo=terraform&logoColor=white)](https://developer.hashicorp.com/terraform)
 
-Live: https://drug-price-lookup-api-demo.tanglement.dev
+A health plan's pharmacy team is asked what a costly drug costs. The answer depends on the
+date and on which price file it came from. This app gives the price in effect on a chosen day,
+names the file behind it, and checks what an AI writes before showing it.
 
-![A drug's list and plan net price beside a plain-language question and its sourced answer](docs/screenshot.png)
+**Live demo: [drug-price-lookup-api-demo.tanglement.dev](https://drug-price-lookup-api-demo.tanglement.dev)**
 
-A health plan pharmacy team gets asked what a costly drug costs, and the answer depends on the date and on which price file it came from. This demo gives the price in effect on any day, names the file and effective date, keeps contract prices from staff who may not see them, and checks what an AI says before showing it. All drugs, prices and files are invented.
+All drugs, prices and price files are invented.
+
+![Lookup screen with the list price and plan net price of a drug beside a question and its answer](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/drug-price-lookup-api/docs/main.webp)
 
 ## Try it
 
-1. Leave **Signed in as** on *Pharmacy analyst*. Arvelix shows a **List price** of $3,380.00 and a **Plan net price** of $2,105.40. Change **Price as of** to 01/01/2027 and the list price becomes $3,495.00, from the next file.
-2. Press **Ask** on the question about March 2026. The answer gives $3,220.00, effective 2026-01-01. The line under it says who wrote it and whether it passed the checks.
-3. Press **Price files**. `list-price-2026-07.csv` shows three rejected rows with the reason for each.
-4. Press **AI answer checks**, then **Run known-answer checks**: 7 of 7 passed. Press **Check this answer**: the prepared sentence is **Blocked** because it states a price that is not on file.
-5. Set **Signed in as** to *Member services* and press **Price files**: `403`. Press **Lookup**: the plan net price is gone.
+1. Leave **Signed in as** on **Pharmacy analyst**. The first drug, Arvelix, shows a **List price** of $3,380.00 and a **Plan net price** of $2,105.40, each with its file. Set **Price as of** to 1 January 2027 and the list price becomes $3,495.00.
+2. Press **Ask** under the question about March 2026. The answer gives $3,220.00, effective 2026-01-01. The line below says who wrote it.
+3. Open **Price files**. The file `list-price-2026-07.csv` has three rejected rows, each with its reason.
+4. Open **AI answer checks** and press **Check this answer**. The prepared sentence is blocked: it states a price that is not in the record, and names no file and no date. Edit it and try again.
+5. Set **Signed in as** to **Member services** and open **Price files**. You get a 403. On **Lookup** the plan net price is gone.
 
-## Why it is built this way
+## Screens
 
-- The model never picks the data. Code finds the drug and date and runs the same lookup as the API, under the caller's role.
-- A model reply is shown only if every amount and date is in the record and it names the file. Otherwise a fixed sentence built from the record is shown, and the screen says so.
-- Permissions are enforced twice: the handler checks the role, and the database role cannot read a view it is not allowed to see.
-- A missing price is reported as missing. It is never zero and never the nearest guess.
+| Screen | What it does |
+|---|---|
+| Lookup | The price of one drug on one day, and a box for questions in plain words |
+| Price files | Four files, rows loaded against rows read, and why a row was rejected |
+| AI answer checks | Seven questions with known answers, and a box to test a sentence of your own |
+
+## How the AI is kept honest
+
+- **Code finds the record, the model only words it.** Plain code picks the drug and the date from the question and runs the same lookup as the API, under the caller's role. Limit: it reads an ISO date or a month with a year. "Last spring" falls back to the date on the screen.
+- **A reply with a price that is not on file is thrown away.** Dollar amounts and dates must match the record, and the reply must name a source file and an effective date. If not, a fixed sentence built from the record is shown. Limit: the check reads digits, not meaning. A price spelled out in words, or the net price called the list price for an analyst, gets through.
+- **The database refuses the net price too.** The handler checks the role, and the query runs under a PostgreSQL role with no right to read that view. Limit: **Run known-answer checks** runs its analyst questions for whoever is signed in, so member services can read two sample net prices there.
+- **A missing price is called missing.** No row in effect on that day gives "No price on file", not zero and not the nearest guess. Limit: a rejected row leaves the older price standing, and only the **Price files** tab tells you.
+
+![AI answer checks with a sentence blocked and the reasons listed](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/drug-price-lookup-api/docs/after.webp)
+
+## Architecture
+
+```mermaid
+flowchart LR
+  B[Browser page] --> A[FastAPI adapter, stands in for the API gateway]
+  A -->|gateway event with a role| H[Six Lambda handlers]
+  H -->|read-only, one role per user type| V[Approved views] --> D[(PostgreSQL)]
+  F[CSV price files] --> K[Row checks] --> D
+  H -->|record and question| M[Chat endpoint, optional]
+  M --> C[Reply check] --> H
+```
+
+## Stack
+
+| Layer | Choice |
+|---|---|
+| Handlers | Python 3.11, written as AWS Lambda functions |
+| Local server | FastAPI and Uvicorn |
+| Data | PostgreSQL 15 through psycopg, plain SQL |
+| Page | One HTML file, no framework |
+| Infrastructure | Terraform for the functions, routes, JWT authorizer and logs |
+| Tests | pytest against a real PostgreSQL: dates, roles, rejected rows, the reply check |
+
+## Run it
+
+Needs Python 3.11 and an empty PostgreSQL database whose user is a superuser. Starting the app and running the tests both rebuild the `ref` and `approved` schemas.
+
+```bash
+python3 -m venv .venv && . .venv/bin/activate
+pip install -e ".[dev]"
+export DATABASE_URL=postgresql://user:password@localhost:5432/drugs
+pytest
+python -m drugref   # http://localhost:8080
+```
+
+The `Dockerfile` builds an image that starts its own PostgreSQL.
 
 ## Technical details
 
-- Python 3.11. Six AWS Lambda handlers for API Gateway HTTP API events (`src/drugref/handlers.py`).
-- PostgreSQL 15 through psycopg: parameterised SQL, read-only transactions, one database role per user role, requests read only from approved views.
-- Locally and in this live demo, a small FastAPI adapter stands in for API Gateway and builds the same event. The sign-in selector sends demo tokens in place of a JWT.
-- `infra/main.tf` declares the functions, routes, JWT authorizer and log groups. It has not been applied to a cloud account, and no packaging step is included.
-- One JSON log line per request: request id, handler, role, status, milliseconds. A server fault returns the request id and no detail.
-- Tests: pytest against a real PostgreSQL covering dates, missing data, error responses, allowed and denied access, approved fields, file rejects and the answer check. Run in CI.
-- `LLM_GATEWAY_URL` points at an OpenAI-compatible endpoint. Without it the fixed sentence is used.
-- Not included: Redshift, S3, real sign-in, schema migrations.
-
-```sh
-docker build -t drug-price-lookup-api . && docker run -p 127.0.0.1:8080:8080 drug-price-lookup-api
-```
+- **Model:** set `LLM_GATEWAY_URL` to a server that answers `/v1/chat/completions` without a key or a model name. Without it, or when the call fails, the fixed sentence is used.
+- **Privacy:** questions are not stored. With a model connected, the question, the record the caller may see and a random visitor id are sent to it.
+- **Logs:** one JSON line per request with the id, handler, role, status and time.
+- **Limits:** a request body over 4,096 bytes is refused, and a question is cut at 300 characters.
+- **Sign-in:** the selector sends demo tokens, so it shows the roles and protects nothing. The Terraform expects a real token issuer.
+- **Data:** five drugs and four price files, loaded again at each start.
+- **Not included:** the Terraform in `infra/main.tf` has not been applied, no step builds its package, and there are no schema migrations.

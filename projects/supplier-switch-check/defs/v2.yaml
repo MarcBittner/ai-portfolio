@@ -1,0 +1,29 @@
+version: v2
+note: Twelve months up to the day before the data was fetched.
+
+# What is sent to the lender in place of a number. In the code these are a type of their own,
+# so nobody can add, average or compare them by accident.
+codes:
+  no_records: { sent_as: -9998, text: "no records" }
+  not_enough_history: { sent_as: -9997, text: "{have} of {need} days needed" }
+  no_balance: { sent_as: -9996, text: "no account balance in the file" }
+
+windows:
+  main: { kind: trailing_months, months: 12, min_history_days: 330 }
+  recent: { kind: trailing_months, months: 3, min_history_days: 80 }
+  ninety: { kind: days, days: 90, min_history_days: 90 }
+
+wording:
+  own_transfer: [TRANSFER FROM SAVINGS, TRANSFER FROM CHECKING, TRANSFER TO SAVINGS, TRANSFER TO CHECKING, CARD PAYMENT THANK YOU]
+  refund: [REFUND, RETURN CREDIT]
+  overdraft_fee: [OVERDRAFT FEE, NSF FEE]
+
+attributes:
+  average_income: { label: "Average monthly income, {months} months", unit: usd, measure: average_income, window: main }
+  average_income_recent: { label: "Average monthly income, {months} months", unit: usd, measure: average_income, window: recent }
+  months_with_income: { label: "Months with income, of {months}", unit: count, measure: months_with_income, window: main }
+  average_spending: { label: "Average monthly spending, {months} months", unit: usd, measure: average_spending, window: main }
+  income_to_spending: { label: "Income divided by spending, {months} months", unit: ratio, measure: income_to_spending, window: main, cap: "99.00" }
+  days_below_zero: { label: "Days below zero, last {days} days", unit: count, measure: days_below_zero, window: ninety }
+  overdraft_fees: { label: "Overdraft fees, last {days} days", unit: count, measure: overdraft_fees, window: ninety }
+  days_of_history: { label: "Days of history", unit: count, measure: days_of_history }

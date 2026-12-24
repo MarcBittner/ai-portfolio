@@ -1,0 +1,54 @@
+{
+  "id": "reserve-decimals-g5",
+  "grade": 5,
+  "skill": "adding decimals",
+  "blocks": [
+    {
+      "id": "b1",
+      "say": "Add three point two four and one point five three. Keep the points under each other.",
+      "show": "3.24 + 1.53"
+    },
+    {
+      "id": "b2",
+      "say": "Three point two four plus one point five three is four point seven seven.",
+      "show": "3.24 + 1.53 = 4.77"
+    },
+    {
+      "id": "b3",
+      "say": "Check it: four point seven seven minus one point five three is three point two four.",
+      "show": "4.77 − 1.53 = 3.24"
+    }
+  ],
+  "practice": [
+    {
+      "id": "p1",
+      "question": "A counter costs $2.75 and a box costs $4.14. How much do they cost altogether?",
+      "choices": [
+        "$6.89",
+        "$7.89",
+        "$6.79"
+      ],
+      "answer": "$6.89",
+      "calculation": "$2.75 + $4.14",
+      "hint": "Write $4.14 under $2.75, point under point.",
+      "steps": [
+        "$2.75 + $4.14 = $6.89"
+      ]
+    },
+    {
+      "id": "p2",
+      "question": "What is 5.08 + 3.16?",
+      "choices": [
+        "8.34",
+        "8.24",
+        "7.24"
+      ],
+      "answer": "8.24",
+      "calculation": "5.08 + 3.16",
+      "hint": "Write 3.16 under 5.08, point under point.",
+      "steps": [
+        "5.08 + 3.16 = 8.24"
+      ]
+    }
+  ]
+}

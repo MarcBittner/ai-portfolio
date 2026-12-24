@@ -1,0 +1,12 @@
+version: 1.9.0
+files:
+  - url: Cuebird-1.9.0-arm64-mac.zip
+    sha512: oeBZy5++FaSGy7lbw5iGvK9NHD6aqfDQpQ14wZbf40ZbUJ9amrvQh+vzlrX4KHn8CSGxz/Zs9f/7rOQpNbsgXg==
+    size: 4420
+  - url: Cuebird-1.9.0-mac.zip
+    sha512: /LoVDmjqmG7MOXLCHjqOd0Cz+PhHeAnLB4w6UGCs6/Jp4eFTPFu/Oe9byj1XrnL0Da5uJ4kSz3QDHQHkGLN88Q==
+    size: 4373
+path: Cuebird-1.9.0-arm64-mac.zip
+sha512: oeBZy5++FaSGy7lbw5iGvK9NHD6aqfDQpQ14wZbf40ZbUJ9amrvQh+vzlrX4KHn8CSGxz/Zs9f/7rOQpNbsgXg==
+minimumSystemVersion: 21.0.0
+releaseDate: '2026-03-13T14:21:40.000Z'

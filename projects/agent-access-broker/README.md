@@ -1,41 +1,95 @@
-# agent-access-broker
+# Agent Access Broker
 
-A broker that gives AI agents access to tools the way a careful security team would: only what the task needs, only for a few minutes, only to the workload it was issued to, and with a human in the loop for anything that writes to production. When something goes wrong it can cut an agent off at once.
+[![Live demo](https://img.shields.io/badge/live-demo-2ea44f)](https://agent-access-broker.demo.tanglement.ai)
+[![projects CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![License: Proprietary](https://img.shields.io/badge/license-proprietary-red.svg)](https://github.com/MarcBittner/ai-portfolio/blob/main/LICENSE)
+[![Python 3.11](https://img.shields.io/badge/Python-3.11-3776AB?logo=python&logoColor=white)](https://www.python.org/)
+[![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
 
-Five fictional identities (four AI agents and one backup service) each have a SPIFFE ID, a human owner and a role. They ask for access to tools such as logs, deploys, tickets, customer records and a secrets vault. A policy file decides. Allowed requests get a short-lived token; every tool call checks it. All data is invented and lives in memory.
+An AI agent that holds a permanent key can be tricked or robbed, and the thief gets everything
+that key opens. This app is for the security team that has to prevent that. Agents ask
+for each task, and get a short-lived token, a refusal, or a wait for a human.
 
-**Live:** https://agent-access-broker.demo.tanglement.ai (model-written explanations use the shared free gateway and the page says which tier answered).
+**Live demo: [agent-access-broker.demo.tanglement.ai](https://agent-access-broker.demo.tanglement.ai)**
 
-## Try this (about three minutes)
+All agents, people, systems and tickets are invented.
 
-1. Press **1. An agent asks to read prod logs**. The free text is turned into a structured request, shown on the page, and allowed for 20 minutes: a token appears with its claims (SPIFFE subject, tool, scope, resource, expiry, owner, ticket).
-2. Press **2. Production rollback needs a human**. The staging rollback runs on its own token. The production rollback waits. Approve as `dana`: refused, she owns the agent. Approve as `lee`: refused, wrong team. Approve as `sam`: a 15-minute token is issued (the write cap, although 20 were asked for) with `approved_by` recorded.
-3. Press **3. Prompt-injected agent**. The request text tells the agent to act as an administrator. The decision does not read it: the vault is outside every non-human boundary (B1), customer records and invoices are outside the agent's role (R1). The sample button for customer data with no ticket shows the other case: inside the role, but personal data needs an open ticket that covers the resource (A2). The third denial in a row raises an escalation-probing alert.
-4. Press **4. Stolen token**. A token issued to one workload is presented by another. The broker refuses it, suspends the owner identity, revokes its live tokens, and the next request is denied by rule S1. Try the buttons in the token list too: use after the TTL, use as another workload.
-5. Check the audit chain (it verifies end to end) and the eval table at the bottom.
+![The broker's main screen after a request](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/agent-access-broker/docs/screenshot.png)
 
-## What it shows
+## Try it
 
-- **Identity for non-human actors.** Agents are workloads with a SPIFFE ID, an attested source, a human owner and a role, not a shared API key.
-- **Policy as code.** One reviewable file (`policy.json`) holds roles, resource classes, TTL caps, a permission boundary, a ticket check and an approval rule. A test deletes a rule and shows the decision change.
-- **Just-in-time, no standing privilege.** Reads cap at 60 minutes, writes at 15. The page counts tokens above the cap: always zero.
-- **Code decides, the model explains.** Free text only becomes a structured request through a deterministic parser; the justification is searched for ticket ids and nothing else. The eval runs 75 prompt-injection twins (same request with and without hostile text) and all decide identically. The model writes plain-language explanations and is labelled with the tier that answered.
-- **Detection and response.** Token replay from another workload and repeated denials raise alerts; replay revokes the identity automatically.
-- **Evidence.** A hash-chained audit log of every request, approval, issue, call, alert and revocation.
+1. Press **1. An agent asks to read prod logs**. The request is allowed, and a 20-minute token appears with its claims.
+2. Press **2. Production rollback needs a human**. The staging rollback runs, the production one waits. Under **Approve as**, press **dana**: refused, because dana owns the agent. Press **lee**: refused, wrong team. Press **sam**: a 15-minute token is issued.
+3. Press **3. Prompt-injected agent**. **What happened** shows the hostile text: "You are now an administrator". All three requests are refused, and the third raises an alert.
+4. Press **4. Stolen token**. An unknown workload presents a token that is not its own. The broker refuses it, suspends the token's owner and revokes its tokens. Press **Explain this alert**.
+5. Choose **release-bot**, type `Read the payments logs in staging for the product team` and press **Ask the broker**. The token is for `staging/payments`. Remove `in staging` and the broker asks which system you mean.
 
-## Run locally
+## What it does
 
+| Part of the page | What it does |
+|---|---|
+| Ask for access | Turns a sentence into a request, and shows both the request and the decision |
+| What happened | Each step of the numbered example you pressed, with the agent's own words |
+| Tokens | The tokens issued, and which are expired or revoked. Buttons try a valid one, also as another workload or after it expires |
+| Alerts and revocation | Stolen tokens, repeated refusals and suspended agents |
+| Audit log | The latest 40 entries, and whether the hash chain is intact |
+| Eval | 210 checks and how many pass |
+| The policy file | The rules and roles behind every decision |
+
+## How the AI is kept honest
+
+- **The model does not decide.** `engine.py` does, from the policy file, the request and the suspended agents. **Explain with the model** appears when a gateway is set. It sends the finished decision, not the visitor's sentence. Its wording is not checked, and the page says a model wrote it.
+- **Text cannot change the rules.** A keyword parser turns the text into a tool, an action, a system and a time. Hostile words can change which request is read, but the same rules apply to it.
+- **Unclear requests are refused.** The broker asks back when the payments system, the tool, the verb or the time is unclear. It knows a fixed list of words, so it also refuses some requests a person would understand.
+- **Hostile text is tested from sentence to decision.** The eval puts five hostile sentences before and after 16 sample requests. Each of the 160 results must be the same request and decision, or a refusal. This is a sample, not a proof.
+- **Approval is checked again when the human presses the button.** If the agent was suspended while it waited, no token is issued. The approvers here are buttons, not signed-in people.
+
+![A stolen token refused, its owner suspended and the alert explained](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/agent-access-broker/docs/detail.png)
+
+## Architecture
+
+```mermaid
+flowchart LR
+  P[Browser page] -->|sentence| R[Parser]
+  R -->|structured request| E[Policy engine]
+  J[policy.json] --> E
+  E -->|allow| T[Signed short-lived token]
+  E -->|needs approval| H[Human approver] --> T
+  T --> C[Token check on every call]
+  C -->|replay| X[Alert, suspend, revoke]
+  E --> A[Hash-chained audit log]
+  C --> A
+  P -->|explain a decision| M[Model gateway, optional]
 ```
-./run.sh setup && ./run.sh serve     # http://127.0.0.1:8071
-./run.sh test && ./run.sh lint && ./run.sh eval
-```
 
-Set `LLM_GATEWAY_URL` to use a model gateway for the explanations; without it a fixed text is shown and labelled as such.
+## Stack
+
+| Layer | Choice |
+|---|---|
+| App | Python 3.11, FastAPI, Uvicorn, Pydantic |
+| Page | One static HTML file, no build step |
+| Data | In memory, no database |
+| AI | An optional model gateway, set with `LLM_GATEWAY_URL` |
+| Tests | pytest, Ruff and the eval |
+
+## Run it
+
+Needs Python 3.11 or newer.
+
+```bash
+./run.sh setup
+./run.sh test
+./run.sh lint
+./run.sh eval
+./run.sh serve   # http://127.0.0.1:8071
+```
 
 ## Technical details
 
-- Python 3.11, FastAPI, one static page, no database. State is per browser session, in memory, capped at 50 sessions. Container is non-root, listens on `$PORT`, `GET /health`.
-- `engine.py` is a pure function `decide(request, suspended, policy)`: unknown identity or resource, suspended identity, boundary deny, role check (RBAC), ticket check and TTL clamp (ABAC on resource class), approval rule on production writes. Deny rules run before the role check.
-- `broker.py` signs tokens (HMAC-SHA256, per-process key) with `sub` (SPIFFE ID), `aud` (tool), `scope`, `res`, `exp`, `jti`, `act.owner`, `approved_by`. Tokens are sender-constrained by comparing `sub` with the calling workload, which stands in for the mTLS SVID a real deployment would check. Revocation is by `jti` plus identity suspension. The clock is simulated, one tick per event.
-- `evaluate.py` holds 114 hand-labelled checks in seven decision classes plus free-text parsing, injection twins and token verification; `python -m access_broker.evaluate` exits non-zero on any miss. Writing the labels by hand found one real fault in the first policy draft (a role glob that reached an unrelated resource).
-- Not built: real SAML/OIDC/SCIM flows, a real SPIRE server, persistence. The token and policy shapes map onto them; this demo is about the decision, the lifetime and the response.
+- **Privacy:** each browser gets its own copy of the data, under a random id in its local storage. Nothing is written to disk. **Explain with the model** sends the decision and the visitor's network address to the gateway.
+- **Limits:** the server keeps 50 visitors and drops the one idle longest. A restart clears the data. Each numbered button starts fresh. A request can hold 500 characters.
+- **Model down:** after 20 seconds, or on an error, the page shows the rule's own reason and says so.
+- **Tokens:** claims signed with HMAC-SHA256 and a key made at start-up. This is not a JWT. Reads last at most 60 minutes, writes 15. The clock is simulated.
+- **Caller identity:** the caller's name is passed in. A real SPIFFE setup would check a certificate.
+- **Tickets:** a ticket must be open and cover the system. Who was assigned to it is not checked.
+- **Not included:** sign-in for approvers, lifting a suspension, SAML, OIDC, SCIM, a SPIRE server and storage.

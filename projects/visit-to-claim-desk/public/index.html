@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Visit to claim desk: EVV checks for disability service agencies</title>
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<header>
+  <h1>Visit to claim desk</h1>
+  <p>For agencies supporting people with intellectual and developmental disabilities: a visit is billed only when its EVV record holds up. An agent proposes the fix, code checks it, a person approves it. All data is invented.</p>
+  <div class="bar">
+    <label>Acting as
+      <select id="role">
+        <option value="billing">Billing team</option>
+        <option value="case-manager">Case manager</option>
+        <option value="support-staff">Direct support staff (Jordan Pike)</option>
+      </select>
+    </label>
+    <button id="reset" class="quiet">Reset sample data</button>
+  </div>
+  <nav>
+    <button data-tab="queue">Billing queue</button>
+    <button data-tab="guard">Agent guardrails</button>
+    <button data-tab="move">Agency migration</button>
+    <button data-tab="audit">Audit log</button>
+  </nav>
+</header>
+<p id="msg" role="status"></p>
+<main id="main">Loading…</main>
+<script src="/app.js" type="module"></script>
+</body>
+</html>

@@ -1,0 +1,91 @@
+# Cross-domain change review
+
+[![Live demo](https://img.shields.io/badge/live-demo-2ea44f)](https://cross-domain-change-review-demo.tanglement.dev)
+[![projects CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![License: Proprietary](https://img.shields.io/badge/license-proprietary-red.svg)](https://github.com/MarcBittner/ai-portfolio/blob/main/LICENSE)
+[![Terraform](https://img.shields.io/badge/Terraform-844FBA?logo=terraform&logoColor=white)](https://www.terraform.io/)
+[![AWS ECS](https://img.shields.io/badge/AWS-ECS_Fargate-FF9900)](https://aws.amazon.com/ecs/)
+[![Jenkins](https://img.shields.io/badge/Jenkins-D24939?logo=jenkins&logoColor=white)](https://www.jenkins.io/)
+[![Python](https://img.shields.io/badge/Python-3.11-3776AB?logo=python&logoColor=white)](https://www.python.org/)
+[![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
+
+A platform that moves files from a restricted network to a more restricted one has to stay
+separate, stay up and stay traceable. A small change to its infrastructure can undo that.
+This app is the desk where a lead engineer reviews those changes: it checks the Terraform
+plan, shows what a zone failure would do, and writes a review the author can learn from.
+
+**Live demo: [cross-domain-change-review-demo.tanglement.dev](https://cross-domain-change-review-demo.tanglement.dev)**
+
+All names, networks, images and merge requests are invented.
+
+![A change that joins the two sides directly, stopped by the policy gate](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/cross-domain-change-review/docs/screenshot.webp)
+
+## Try it
+
+1. Open the page. Change **!41 Direct sync so reporting gets data sooner** is selected and reads **policy gate: failed**, naming the peering connection and the security group rule.
+2. Press **!42 Trim the monthly bill**. Three rules fail, and **If one availability zone fails now** shows the database and the guard service in red.
+3. Under **What this change sets**, set **Guard copies** to 2, **Database standby** to on and **Backup days** to 14. Press **Run pipeline**. It reads **All 8 rules passed** and **Approve** turns on.
+4. Press **!43 Fix: guard cannot read the new bucket**. The **Review to the author** box holds a draft that says what failed, why and what to try. Edit it, then press **Send back**.
+5. To check a plan of your own, paste `terraform show -json` output under **Check your own plan** and press **Check plan**.
+
+## What it does
+
+| Part | What it does |
+|---|---|
+| Changes waiting for review | Four merge requests from invented engineers, one of them clean |
+| What this change sets | Six settings that map to Terraform variables |
+| Pipeline and findings | The failed rules, the resources that failed them, the reason and a fix |
+| Zone failure table | Which services and database ride out the loss of a zone |
+| Review to the author | A draft built from the findings. **Approve** stays off while a rule fails |
+| Check your own plan | The same rules on pasted plan JSON, up to 200 KB |
+
+## Why it is built this way
+
+- **The verdict is read from a real plan.** `scripts/make_plans.py` runs `terraform plan` for the 96 combinations of settings and the app serves the recorded result. The plans are made from an empty state without an AWS account, so they show what would be created and not drift.
+- **One gate for the page and the pipeline.** `gate.py` answers the browser, the command line and the policy stage in the `Jenkinsfile`. A Jenkins server is not included.
+- **The sides meet at the guard.** A peering connection, a transit gateway attachment or an inbound rule from the low side network fails the first rule. Routes built another way, such as a shared endpoint service, are not detected.
+- **A finding teaches.** Each rule carries its reason and a next step, and the draft review is assembled from them. The text is written by hand, not by a model.
+
+![A cost cutting change: the zone failure table and the drafted review](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/cross-domain-change-review/docs/drill.webp)
+
+## Architecture
+
+```mermaid
+flowchart LR
+  T[Terraform: three VPCs, ECS, SQS, RDS] -->|terraform plan| P[(recorded plan JSON)]
+  P --> G[gate.py]
+  B[Browser] --> A[FastAPI] --> G
+  U[Pasted plan] --> A
+  J[Jenkinsfile policy stage] --> G
+  G --> F[Findings, zone table, draft review]
+```
+
+## Stack
+
+| Layer | Choice |
+|---|---|
+| Infrastructure | Terraform with the AWS provider: ECS Fargate, VPC, SQS, RDS Postgres, IAM, CloudWatch, autoscaling |
+| Pipeline | A declarative `Jenkinsfile`: format, validate, plan, policy gate, review |
+| App | Python 3.11, FastAPI, one static page |
+| Tests | pytest over the recorded plans, the command and the API |
+
+## Run it
+
+Needs Python 3.11. Recording the plans again also needs Docker.
+
+```sh
+pip install -e '.[dev]'
+pytest -q
+python scripts/make_plans.py   # optional, records the plans again
+uvicorn changereview.api:app --port 8080
+```
+
+To gate a plan from the command line: `python -m changereview.gate plan.json`. It exits 1 when a rule fails.
+
+## Technical details
+
+- **State:** none on the server. Decisions and edits live in the browser tab and are gone on reload.
+- **Privacy:** a pasted plan is checked in memory and is not written to disk. Do not paste a real one into a public demo.
+- **Data:** the `.internal.example` registry and image digests are made up, so the Terraform plans but would not deploy as it stands.
+- **Limits:** the rules read resources in `resource_changes`. Values Terraform only knows after apply are not checked. The zone table reads copy counts and the standby flag; it does not simulate AWS.
+- **Not included:** sign-in, a real Git or Jenkins connection, Ansible, Linux host checks, cost estimates, and `terraform apply`.

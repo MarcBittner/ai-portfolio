@@ -12,7 +12,7 @@ Run on 24 December 2026 against `java -jar build/libs/app.jar`, with Chromium fo
 
 ## Not run
 
-- Every step on the live address https://reimbursement-ledger-core-demo.tanglement.ai: the network policy of the session that wrote this refuses the host. The steps were walked in Chromium against the same code running locally.
+- Every step on the live address https://reimbursement-ledger-core-demo.tanglement.dev: the network policy of the session that wrote this refuses the host. The steps were walked in Chromium against the same code running locally.
 - `docker build` with the Dockerfile: no Docker daemon in that session. The README does not print the command.
 - A second copy of the service on one database: the database lives inside the process. The sentence rests on `synchronized` in `Engine.java`.
 

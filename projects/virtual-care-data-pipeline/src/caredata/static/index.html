@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Virtual care data pipeline</title>
+<style>
+:root{--ink:#14232b;--mute:#5d7079;--line:#d9e2e6;--bg:#f4f7f8;--teal:#0b6e75;--bad:#b3261e;--ok:#1d7a3e;--warn:#8a5a00}
+*{box-sizing:border-box}
+body{margin:0;font:15px/1.45 system-ui,sans-serif;color:var(--ink);background:var(--bg)}
+header,main{max-width:1180px;margin:0 auto;padding:12px 16px}
+h1{font-size:22px;margin:4px 0}h2{font-size:16px;margin:0 0 8px}
+p{margin:4px 0;overflow-wrap:anywhere}.mute{color:var(--mute);font-size:13px}
+.card{background:#fff;border:1px solid var(--line);border-radius:8px;padding:12px;margin:0 0 12px;min-width:0}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+button{font:inherit;border:1px solid var(--teal);background:#fff;color:var(--teal);border-radius:6px;padding:7px 12px;cursor:pointer}
+button.primary,button[aria-pressed=true]{background:var(--teal);color:#fff}
+button:disabled{opacity:.45;cursor:default}
+nav{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:12px}
+.kpis .card{margin:0}.kpis b{display:block;font-size:26px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(560px,100%),1fr));gap:12px}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:13.5px}
+th,td{text-align:left;padding:5px 8px;border-bottom:1px solid var(--line);white-space:nowrap}
+td.wrap{white-space:normal;min-width:220px}
+.tag{display:inline-block;border-radius:10px;padding:1px 8px;font-size:12px;font-weight:600}
+.ok{color:var(--ok);background:#e4f3e9}.bad{color:var(--bad);background:#fbe9e7}.warn{color:var(--warn);background:#fdf1d9}
+.alert{border-left:4px solid var(--bad)}
+.dag{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.dag button{display:block;width:100%;margin-bottom:6px;font-size:13px;overflow-wrap:anywhere;text-align:left}
+.dag button.up{background:#e3f0f1}.dag button.down{background:#fdf1d9}
+pre{background:#0f1d23;color:#dbe8ec;padding:10px;border-radius:6px;overflow-x:auto;font-size:12.5px}
+</style>
+</head>
+<body>
+<header>
+<h1>Virtual care data pipeline</h1>
+<p>Can the clinic trust today's <b>time-to-care</b> numbers? Claims, visit, booking and wearable feeds pass data contracts, dbt models and tests before anyone sees them. All patients and data are invented.</p>
+<div class="card">
+<h2>Deliver the next feed drop</h2>
+<div class="row">
+<button class="primary" data-deliver="claims_format">1. Claims vendor changes format</button>
+<button class="primary" data-deliver="visit_replay">2. Clinical system resends visits</button>
+<button class="primary" data-deliver="device_clock">3. Wearable clock goes wrong</button>
+<button id="reset">Start over</button>
+<span id="busy" class="mute" role="status"></span>
+</div>
+</div>
+<nav>
+<button data-tab="ops" aria-pressed="true">Time to care</button>
+<button data-tab="runs">Runs and alerts</button>
+<button data-tab="lineage">Lineage and contracts</button>
+<button data-tab="ml">Model datasets</button>
+</nav>
+</header>
+<main id="view"></main>
+<script>
+const NAMES={history:'90-day history',claims_format:'Claims format change',visit_replay:'Visit resend',device_clock:'Wearable clock fault'};
+let state={deliveries:[],claims_version:1,rules:[]},data=null,dag=null,tab='ops',picked='fct_time_to_care';
+const $=s=>document.querySelector(s);
+const esc=v=>String(v??'—').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const table=(cols,rows,cell)=>`<div class="scroll"><table><tr>${cols.map(c=>`<th>${c}</th>`).join('')}</tr>${rows.map(r=>`<tr>${cell(r)}</tr>`).join('')}</table></div>`;
+const td=(...v)=>v.map(x=>`<td>${esc(x)}</td>`).join('');
+const tag=(cls,text)=>`<span class="tag ${cls}">${text}</span>`;
+
+async function refresh(){
+  $('#busy').textContent='Running the pipeline…';
+  document.querySelectorAll('button').forEach(b=>b.disabled=true);
+  try{
+    const res=await fetch('api/run',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(state)});
+    if(!res.ok)throw new Error('The pipeline run failed ('+res.status+')');
+    data=await res.json();
+    dag=dag||await (await fetch('api/lineage')).json();
+    $('#busy').textContent='';
+  }catch(e){$('#busy').textContent=e.message}
+  document.querySelectorAll('button').forEach(b=>b.disabled=false);
+  draw();
+}
+
+function banner(){
+  const last=data.steps.at(-1);
+  if(!last.published)return `<div class="card alert">${tag('bad','Publish blocked')} <b>${NAMES[last.delivery]}</b> failed ${last.failed.length} test(s). The numbers below are from the last good build. See <b>Runs and alerts</b>.</div>`;
+  const q=last.quarantined;
+  return `<div class="card">${tag('ok','Published')} Latest drop: <b>${NAMES[last.delivery]}</b>, ${last.loaded} rows loaded${q?`, ${tag('warn',q+' quarantined')}`:''}.</div>`;
+}
+
+const views={
+ops(){
+  const s=data.marts.summary;
+  return banner()+`<div class="kpis">
+  <div class="card"><span class="mute">Median hours to first visit</span><b>${s.median_hours}</b></div>
+  <div class="card"><span class="mute">Seen within 48 hours</span><b>${s.pct_within_48h}%</b></div>
+  <div class="card"><span class="mute">Care requests</span><b>${s.requests}</b></div>
+  <div class="card"><span class="mute">Claims paid</span><b>$${Math.round(data.marts.claims.paid).toLocaleString('en-US')}</b></div></div>
+  <div class="grid"><div class="card"><h2>Wait by service line</h2>${table(['Service line','Requests','Still waiting','Median hours','Within 48 h'],data.marts.by_line,r=>td(r.service_line,r.requests,r.waiting,r.median_hours,r.pct_within_48h+'%'))}</div>
+  <div class="card"><h2>Wait by market</h2>${table(['Market','Requests','Median hours'],data.marts.by_market,r=>td(r.market,r.requests,r.median_hours))}</div></div>`;
+},
+runs(){
+  const alerts=data.steps.flatMap(s=>s.alerts);
+  const claimsBad=data.quarantine.some(q=>q.source==='claims');
+  const replay=alerts.some(a=>a.test==='no_double_booked_visit');
+  const fixes=`<div class="card"><h2>Fixes</h2><div class="row">
+  <button id="v2" ${claimsBad&&state.claims_version===1?'class="primary"':''} aria-pressed="${state.claims_version===2}">Adopt claims contract v2</button>
+  <button id="dedupe" ${replay?'class="primary"':''} aria-pressed="${state.rules.includes('dedupe_visits')}">Drop repeated visits</button></div>
+  <p class="mute">A fix replays every drop from the start, so set-aside rows are loaded once the rules accept them.</p></div>`;
+  const runs=`<div class="card"><h2>Runs</h2>${table(['Drop','Delivered','Loaded','Quarantined','Result'],data.steps,s=>td(NAMES[s.delivery],s.delivered,s.loaded,s.quarantined)+`<td>${s.published?tag('ok','published'):tag('bad','blocked')}</td>`)}</div>`;
+  const al=alerts.map(a=>`<div class="card alert"><b>${esc(a.test)}</b> failed on <b>${esc(a.model)}</b>: ${a.rows} row(s), in ${NAMES[a.delivery]}.<p class="mute">Held back: ${a.blocked.join(', ')||'nothing downstream'}.</p></div>`).join('');
+  const q=data.quarantine.length?`<div class="card"><h2>Quarantine (${data.quarantine.length})</h2>${table(['Source','Row','Why'],data.quarantine.slice(0,15),r=>td(r.source,r.key)+`<td class="wrap">${esc(r.reasons.join('; '))}</td>`)}${data.quarantine.length>15?`<p class="mute">First 15 shown.</p>`:''}</div>`:'';
+  const tests=`<div class="card"><h2>dbt tests (${data.tests.length})</h2>${table(['Test','Model','Severity','Failing rows'],[...data.tests].sort((a,b)=>b.failures-a.failures),t=>`<td class="wrap">${esc(t.name)}</td>`+td(t.model,t.severity)+`<td>${t.failures?tag('bad',t.failures):tag('ok','0')}</td>`)}</div>`;
+  return banner()+fixes+al+runs+q+tests;
+},
+lineage(){
+  const by=Object.fromEntries(dag.map(n=>[n.name,n]));
+  const up=new Set(),down=new Set();
+  const walk=n=>by[n].parents.forEach(p=>{up.add(p);walk(p)});walk(picked);
+  dag.forEach(n=>{if(n.parents.some(p=>p===picked||down.has(p)))down.add(n.name)});
+  const col=(layer,title)=>`<div><p class="mute">${title}</p>${dag.filter(n=>n.layer===layer).map(n=>`<button data-node="${n.name}" aria-pressed="${n.name===picked}" class="${up.has(n.name)?'up':down.has(n.name)?'down':''}">${n.name}</button>`).join('')}</div>`;
+  const n=by[picked],tests=data.tests.filter(t=>t.model===picked);
+  const contract=n.contract?table(['Field','Type','Rule'],Object.entries(n.contract.fields),([k,v])=>td(k,v.type,[v.enum&&'one of '+v.enum.join(', '),v.min!==undefined&&v.min+' to '+v.max,v.not_after&&'not later than arrival'].filter(Boolean).join('; ')||'required')):'';
+  return `<div class="card"><h2>Lineage</h2><div class="dag">${col('source','Sources')}${col('staging','Staging')}${col('mart','Marts')}</div><p class="mute">Blue feeds the selected table. Amber depends on it.</p></div>
+  <div class="card"><h2>${n.name}</h2><p>${esc(n.description)}</p>
+  ${n.columns.length?table(['Column','Meaning'],n.columns,c=>td(c.name)+`<td class="wrap">${esc(c.description)}</td>`):''}
+  ${contract}
+  ${tests.length?`<p class="mute">Tests: ${tests.map(t=>esc(t.name)).join(', ')}</p>`:''}
+  ${n.sql?`<pre>${esc(n.sql)}</pre>`:''}</div>`;
+},
+ml(){
+  const l=data.marts.leak;
+  return banner()+`<div class="card"><h2>Features as of the visit</h2>
+  <p><b>${l.differ}</b> of ${l.visits} visits would get a different claims total from a join on service date, because the claim had not arrived yet.</p>
+  ${table(['Visit','Patient key','As of','Visits, 90 days','Resting HR, 7 days','Claims known then','Claims known today','Followed up'],data.marts.features,r=>td(r.visit_id,r.patient,r.as_of.slice(0,16),r.prior_visits_90d,r.resting_hr_7d,'$'+r.claims_known_then,'$'+r.claims_known_today,r.followed_up_30d?'yes':'no'))}
+  <p class="mute">The model gets "known then". "Known today" is shown only to measure the leak.</p></div>
+  <div class="card"><h2>Model scores against what happened</h2>${table(['Risk band','Visits','Predicted follow-up','Actual follow-up'],data.marts.scorecard,r=>td(r.risk_band,r.visits,r.predicted_pct+'%',r.actual_pct+'%'))}
+  <p class="mute">No model runs here. The data generator writes the scores from how often each member tends to return, plus noise. The check is rebuilt with every drop.</p></div>`;
+}};
+
+function draw(){
+  if(!data)return;
+  $('#view').innerHTML=views[tab]();
+  document.querySelectorAll('[data-tab]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.tab===tab));
+  document.querySelectorAll('[data-deliver]').forEach(b=>b.disabled=state.deliveries.includes(b.dataset.deliver));
+}
+
+document.addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.tab){tab=b.dataset.tab;draw()}
+  else if(b.dataset.deliver){state.deliveries.push(b.dataset.deliver);refresh()}
+  else if(b.dataset.node){picked=b.dataset.node;draw()}
+  else if(b.id==='reset'){state={deliveries:[],claims_version:1,rules:[]};tab='ops';refresh()}
+  else if(b.id==='v2'){state.claims_version=state.claims_version===2?1:2;refresh()}
+  else if(b.id==='dedupe'){state.rules=state.rules.length?[]:['dedupe_visits'];refresh()}
+});
+refresh();
+</script>
+</body>
+</html>

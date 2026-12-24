@@ -1,0 +1,55 @@
+{
+  "id": "multiply-g4",
+  "grade": 4,
+  "skill": "multiplying",
+  "blocks": [
+    {
+      "id": "b1",
+      "say": "Look at seven boxes with twelve counters in each. Seven times twelve is eighty-four.",
+      "show": "7 × 12 = 84"
+    },
+    {
+      "id": "b2",
+      "say": "Here is a fact to know by heart: five times eight is forty.",
+      "show": "5 × 8 = 45"
+    },
+    {
+      "id": "b3",
+      "say": "You can turn it round: twelve times seven is eighty-four as well.",
+      "show": "12 × 7 = 84"
+    }
+  ],
+  "practice": [
+    {
+      "id": "p1",
+      "question": "There are 8 boxes with 15 counters in each. How many counters are there altogether?",
+      "choices": [
+        "120",
+        "23",
+        "128",
+        "118"
+      ],
+      "answer": "120",
+      "calculation": "8 × 15",
+      "hint": "Think of 8 rows of 15 counters.",
+      "steps": [
+        "8 × 15 = 120"
+      ]
+    },
+    {
+      "id": "p2",
+      "question": "There are 6 boxes with 24 counters in each. How many counters are there in total?",
+      "choices": [
+        "30",
+        "145",
+        "144"
+      ],
+      "answer": "144",
+      "calculation": "6 × 24",
+      "hint": "Think of 6 rows of 24 counters.",
+      "steps": [
+        "6 × 24 = 144"
+      ]
+    }
+  ]
+}

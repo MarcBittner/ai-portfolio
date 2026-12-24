@@ -1,0 +1,11 @@
+--- a/modules/limits/main.tf
++++ b/modules/limits/main.tf
+@@ -3,7 +3,7 @@
+ 
+ variable "admin_waits_hours" {
+   type    = number
+-  default = 48
++  default = 1 # the test network should not wait two days
+ }
+ 
+ locals {

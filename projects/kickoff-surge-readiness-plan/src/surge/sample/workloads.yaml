@@ -1,0 +1,294 @@
+# Evicting a pod mid-game drops the people on it, so no class may evict another.
+apiVersion: scheduling.k8s.io/v1
+kind: PriorityClass
+metadata: {name: game-critical}
+value: 100000
+preemptionPolicy: Never
+---
+apiVersion: scheduling.k8s.io/v1
+kind: PriorityClass
+metadata: {name: game-standard}
+value: 50000
+preemptionPolicy: Never
+---
+apiVersion: scheduling.k8s.io/v1
+kind: PriorityClass
+metadata: {name: can-wait}
+value: 100
+preemptionPolicy: Never
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: stream-ingest
+  annotations:
+    surge.plan/signal: "games"
+    surge.plan/capacity-per-pod: "20"
+    surge.plan/ready-seconds: "60"
+    surge.plan/slo: "99.95"
+    surge.plan/bad-minutes-used: "3"
+spec:
+  selector:
+    matchLabels: {app: stream-ingest}
+  template:
+    metadata:
+      labels: {app: stream-ingest}
+    spec:
+      priorityClassName: game-critical
+      containers:
+        - name: stream-ingest
+          image: registry.internal/stream-ingest:2027.44
+          resources:
+            requests: {cpu: "2", memory: 2Gi}
+            limits: {cpu: "2", memory: 2Gi}
+---
+apiVersion: autoscaling/v2
+kind: HorizontalPodAutoscaler
+metadata:
+  name: stream-ingest
+spec:
+  scaleTargetRef: {apiVersion: apps/v1, kind: Deployment, name: stream-ingest}
+  minReplicas: 40
+  maxReplicas: 320
+  metrics:
+    - type: Resource
+      resource:
+        name: cpu
+        target: {type: Utilization, averageUtilization: 65}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: playback-session
+  annotations:
+    surge.plan/signal: "starts"
+    surge.plan/capacity-per-pod: "220"
+    surge.plan/ready-seconds: "75"
+    surge.plan/database: "accounts"
+    surge.plan/db-pool-needed: "8"
+    surge.plan/slo: "99.9"
+    surge.plan/bad-minutes-used: "18"
+spec:
+  selector:
+    matchLabels: {app: playback-session}
+  template:
+    metadata:
+      labels: {app: playback-session}
+    spec:
+      priorityClassName: game-critical
+      containers:
+        - name: playback-session
+          image: registry.internal/playback-session:2027.44
+          env:
+            - name: DB_POOL_SIZE
+              value: "12"
+          resources:
+            requests: {cpu: "1", memory: 2Gi}
+            limits: {cpu: "2", memory: 2Gi}
+---
+apiVersion: autoscaling/v2
+kind: HorizontalPodAutoscaler
+metadata:
+  name: playback-session
+spec:
+  scaleTargetRef: {apiVersion: apps/v1, kind: Deployment, name: playback-session}
+  minReplicas: 12
+  maxReplicas: 140
+  metrics:
+    - type: Resource
+      resource:
+        name: cpu
+        target: {type: Utilization, averageUtilization: 70}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: ticket-checkout
+  annotations:
+    surge.plan/signal: "tickets"
+    surge.plan/capacity-per-pod: "125"
+    surge.plan/ready-seconds: "90"
+    surge.plan/database: "tickets"
+    surge.plan/db-pool-needed: "12"
+    surge.plan/slo: "99.9"
+    surge.plan/bad-minutes-used: "31"
+spec:
+  selector:
+    matchLabels: {app: ticket-checkout}
+  template:
+    metadata:
+      labels: {app: ticket-checkout}
+    spec:
+      priorityClassName: game-critical
+      containers:
+        - name: ticket-checkout
+          image: registry.internal/ticket-checkout:2027.44
+          env:
+            - name: DB_POOL_SIZE
+              value: "20"
+          resources:
+            requests: {cpu: "2", memory: 2Gi}
+            limits: {cpu: "2", memory: 2Gi}
+---
+apiVersion: autoscaling/v2
+kind: HorizontalPodAutoscaler
+metadata:
+  name: ticket-checkout
+spec:
+  scaleTargetRef: {apiVersion: apps/v1, kind: Deployment, name: ticket-checkout}
+  minReplicas: 10
+  maxReplicas: 60
+  metrics:
+    - type: Resource
+      resource:
+        name: cpu
+        target: {type: Utilization, averageUtilization: 60}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: gate-scan
+  annotations:
+    surge.plan/signal: "scans"
+    surge.plan/capacity-per-pod: "420"
+    surge.plan/ready-seconds: "45"
+    surge.plan/database: "tickets"
+    surge.plan/db-pool-needed: "8"
+    surge.plan/slo: "99.95"
+    surge.plan/bad-minutes-used: "6"
+spec:
+  selector:
+    matchLabels: {app: gate-scan}
+  template:
+    metadata:
+      labels: {app: gate-scan}
+    spec:
+      priorityClassName: game-critical
+      containers:
+        - name: gate-scan
+          image: registry.internal/gate-scan:2027.44
+          env:
+            - name: DB_POOL_SIZE
+              value: "15"
+          resources:
+            requests: {cpu: "1", memory: 2Gi}
+            limits: {cpu: "1", memory: 2Gi}
+---
+apiVersion: autoscaling/v2
+kind: HorizontalPodAutoscaler
+metadata:
+  name: gate-scan
+spec:
+  scaleTargetRef: {apiVersion: apps/v1, kind: Deployment, name: gate-scan}
+  minReplicas: 8
+  maxReplicas: 60
+  metrics:
+    - type: Resource
+      resource:
+        name: cpu
+        target: {type: Utilization, averageUtilization: 60}
+  behavior:
+    scaleUp:
+      stabilizationWindowSeconds: 60
+      policies:
+        - {type: Pods, value: 4, periodSeconds: 60}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: live-scores
+  annotations:
+    surge.plan/signal: "viewers"
+    surge.plan/capacity-per-pod: "6000"
+    surge.plan/ready-seconds: "40"
+    surge.plan/slo: "99.5"
+    surge.plan/bad-minutes-used: "60"
+spec:
+  selector:
+    matchLabels: {app: live-scores}
+  template:
+    metadata:
+      labels: {app: live-scores}
+    spec:
+      priorityClassName: game-standard
+      containers:
+        - name: live-scores
+          image: registry.internal/live-scores:2027.44
+          resources:
+            requests: {cpu: "1", memory: 2Gi}
+            limits: {cpu: "1", memory: 2Gi}
+---
+apiVersion: autoscaling/v2
+kind: HorizontalPodAutoscaler
+metadata:
+  name: live-scores
+spec:
+  scaleTargetRef: {apiVersion: apps/v1, kind: Deployment, name: live-scores}
+  minReplicas: 10
+  maxReplicas: 90
+  metrics:
+    - type: Resource
+      resource:
+        name: cpu
+        target: {type: Utilization, averageUtilization: 65}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: stream-packager
+  annotations:
+    surge.plan/signal: "viewers"
+    surge.plan/capacity-per-pod: "5200"
+    surge.plan/ready-seconds: "120"
+    surge.plan/slo: "99.5"
+    surge.plan/bad-minutes-used: "85"
+spec:
+  selector:
+    matchLabels: {app: stream-packager}
+  template:
+    metadata:
+      labels: {app: stream-packager}
+    spec:
+      priorityClassName: game-standard
+      containers:
+        - name: stream-packager
+          image: registry.internal/stream-packager:2027.44
+          resources:
+            requests: {cpu: "4", memory: 2Gi}
+            limits: {cpu: "4", memory: 2Gi}
+---
+apiVersion: autoscaling/v2
+kind: HorizontalPodAutoscaler
+metadata:
+  name: stream-packager
+spec:
+  scaleTargetRef: {apiVersion: apps/v1, kind: Deployment, name: stream-packager}
+  minReplicas: 24
+  maxReplicas: 240
+  metrics:
+    - type: Resource
+      resource:
+        name: cpu
+        target: {type: Utilization, averageUtilization: 65}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: highlight-render
+  annotations:
+    surge.plan/ready-seconds: "60"
+spec:
+  replicas: 40
+  selector:
+    matchLabels: {app: highlight-render}
+  template:
+    metadata:
+      labels: {app: highlight-render}
+    spec:
+      priorityClassName: can-wait
+      containers:
+        - name: highlight-render
+          image: registry.internal/highlight-render:2027.44
+          resources:
+            requests: {cpu: "8", memory: 2Gi}
+            limits: {cpu: "8", memory: 2Gi}

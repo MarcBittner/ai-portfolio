@@ -43,7 +43,7 @@ The team, the work items and the change records are invented.
 - **The server decides on a go, not the button.** It refuses while a check fails or while the rollback step or the on-call name is empty. It cannot judge what you type, so one letter counts as an answer.
 - **Delivery numbers come from change records.** The app counts them from 39 invented changes over 90 days. The AI split is a comparison of two small groups. It does not show what caused a difference.
 
-![The proposed firewall rule with two failed checks and a refused go](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/cut-line-release-desk/docs/after.webp)
+![A proposed firewall rule whose go is refused, with the three reasons](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/cut-line-release-desk/docs/after.webp)
 
 ## Architecture
 

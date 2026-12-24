@@ -21,10 +21,8 @@ from .verdict import Result, check
 HERE = Path(__file__).parent
 MOST_CHARACTERS = 150_000
 MOST_BYTES = 1_000_000
-SAMPLE = {
-    key: (HERE / "sample" / name).read_text()
-    for key, name in (("terraform", "main.tf"), ("manifests", "manifests.yaml"), ("recovery", "recovery.yaml"))
-}
+FILE_NAMES = {"terraform": "main.tf", "manifests": "manifests.yaml", "recovery": "recovery.yaml"}
+SAMPLE = {key: (HERE / "sample" / name).read_text() for key, name in FILE_NAMES.items()}
 
 Text = Annotated[str, Field(max_length=MOST_CHARACTERS), AfterValidator(lambda text: text.replace("\r\n", "\n"))]
 planning = BoundedSemaphore(2)
@@ -58,7 +56,12 @@ def unreadable(_: Request, error: ReadError) -> JSONResponse:
 @app.exception_handler(RequestValidationError)
 def wrong_request(_: Request, error: RequestValidationError) -> JSONResponse:
     """Without the input, which the default answer would send back whole."""
-    problems = [f"{'.'.join(str(p) for p in e['loc'][1:]) or 'request'}: {e['msg']}" for e in error.errors()]
+    problems = []
+    for e in error.errors():
+        where = ".".join(str(p) for p in e["loc"][1:]) or "request"
+        long = e["type"] == "string_too_long" and where in FILE_NAMES
+        said = f"at most {MOST_CHARACTERS:,} characters" if long else e["msg"]
+        problems.append(f"{FILE_NAMES.get(where, where)}: {said}")
     return JSONResponse({"detail": ". ".join(problems)}, 422)
 
 
@@ -130,9 +133,8 @@ def apply(files: ApplyRequest) -> dict:
     for fix in chosen:
         fix.write(patch)
     after = {"terraform": patch.terraform(), "manifests": patch.manifests, "recovery": patch.recovery}
-    names = {"terraform": "main.tf", "manifests": "manifests.yaml", "recovery": "recovery.yaml"}
     diffs = []
-    for key, name in names.items():
+    for key, name in FILE_NAMES.items():
         before = getattr(files, key).splitlines()
         lines = list(difflib.unified_diff(before, after[key].splitlines(), f"a/{name}", f"b/{name}", lineterm="", n=2))
         if lines:

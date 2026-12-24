@@ -1,0 +1,41 @@
+AWSTemplateFormatVersion: "2010-09-09"
+Description: Weather alert fan-out, production.
+Resources:
+  AlertTable:
+    Type: AWS::DynamoDB::Table
+    Properties:
+      AttributeDefinitions:
+        - AttributeName: geohash
+          AttributeType: S
+      KeySchema:
+        - AttributeName: geohash
+          KeyType: HASH
+      ProvisionedThroughput:
+        ReadCapacityUnits: 50
+        WriteCapacityUnits: 20
+
+  AlertQueue:
+    Type: AWS::SQS::Queue
+    Properties:
+      VisibilityTimeout: 120
+
+  FanoutFunction:
+    Type: AWS::Lambda::Function
+    Properties:
+      Runtime: nodejs22.x
+      Handler: fanout.handler
+      MemorySize: 512
+      Role: arn:aws:iam::111122223333:role/alert-fanout
+      Code:
+        S3Bucket: alert-fanout-builds
+        S3Key: fanout/118.zip
+      Environment:
+        Variables:
+          TABLE: !Ref AlertTable
+
+  FanoutMapping:
+    Type: AWS::Lambda::EventSourceMapping
+    Properties:
+      EventSourceArn: !GetAtt AlertQueue.Arn
+      FunctionName: !Ref FanoutFunction
+      BatchSize: 10

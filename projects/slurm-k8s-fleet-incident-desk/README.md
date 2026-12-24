@@ -1,36 +1,88 @@
-# slurm-k8s-fleet-incident-desk
+# GPU Fleet Incident Desk
 
-[![CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![Live demo](https://img.shields.io/badge/live-demo-2ea44f)](https://slurm-k8s-fleet-incident-desk.demo.tanglement.ai)
+[![projects CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![License: Proprietary](https://img.shields.io/badge/license-proprietary-red.svg)](https://github.com/MarcBittner/ai-portfolio/blob/main/LICENSE)
+[![Python 3.11](https://img.shields.io/badge/Python-3.11-3776AB?logo=python&logoColor=white)](https://www.python.org/)
+[![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
+[![Pydantic](https://img.shields.io/badge/Pydantic-E92063?logo=pydantic&logoColor=white)](https://docs.pydantic.dev/)
 
-You run a Linux GPU fleet: training nodes under Slurm, inference nodes under Kubernetes. A job stalls, nodes drop into drain, a replica gets slow, a certificate is about to lapse. This desk takes each incident from the first symptom to a customer-ready update: it ranks the likely root causes from the signals on the node, proposes the fix as ordered commands, refuses any step that would take too much of a partition out of service, and writes the explanation a customer can read.
+When computers with expensive graphics chips fail, an engineer has to find the cause without taking
+too many healthy machines away. This app ranks likely causes, puts the fix steps in order, refuses
+a risky step, and writes an update for the customer.
 
-**Live:** https://slurm-k8s-fleet-incident-desk.demo.tanglement.ai
+**Live demo: [slurm-k8s-fleet-incident-desk.demo.tanglement.ai](https://slurm-k8s-fleet-incident-desk.demo.tanglement.ai)**
 
-The fleet (18 nodes, 120 GPUs, two schedulers) and the five incidents are synthetic. Nothing real is touched and every command is only logged.
+The machines, jobs and incidents are invented. Commands are written to a log and are not run.
 
-## Try it (about three minutes)
+![An incident with ranked causes and an ordered fix plan](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/slurm-k8s-fleet-incident-desk/docs/main.webp)
 
-1. **Incidents** opens first. Five are listed with the most likely cause and its score.
-2. Open **INC-101**, the stalled 34B training job. The evidence is raw output: an NCCL timeout, 41 InfiniBand link flaps in an hour, symbol errors. The ranking puts the flapping link first and a collective-library bug far behind, with the signals each one would need but does not have.
-3. Press **Apply** on the drain step. It is refused: three nodes of the same partition are already stuck, so one more drain would take 50% of it out of service (limit 25%). Apply the first step (checkpoint-requeue) in order, then open **INC-102**.
-4. **INC-102** is the cause of the queue delay: tasks in D state on an evicted Lustre mount. Apply remount, then resume. The **Fleet** tab shows the three nodes back.
-5. Return to INC-101: the drain is now allowed. The **Customer update** at the bottom of each incident changes wording as the status moves from open to resolved.
-6. **INC-103** (full container image store), **INC-104** (GPU memory row-remap failure, only one replica slow) and **INC-105** (kubelet certificates expiring with rotation off) follow the same path. INC-104's cordon is refused until INC-103 returns its node.
+## Try it
+
+1. Press **Reset demo**, then open **INC-101**, the stalled training run. Under **Ranked root causes** a faulty network link leads at 100%, and a software bug follows at 30%.
+2. In the fix plan, press **Apply** on the second step, the drain. It is refused, because the job must be requeued first.
+3. Press **Apply** on the first step, then on the drain again. It is refused again: half of the group would be out of service, and the limit is 25%.
+4. Press **Incidents**, open **INC-102** and apply both of its steps. Three machines return, and the customer update says the incident is resolved.
+5. Go back to **INC-101** and apply the drain. It now works. **Change log** lists the steps with their commands.
+
+## Screens
+
+| Screen | What it does |
+|---|---|
+| Incidents | Five incidents with severity, likely cause and status. A click opens the evidence, causes, fix plan and customer update |
+| Fleet | 18 machines in three groups, with state, kernel and the share out of service |
+| Change log | The steps applied so far and the command each one stands for |
 
 ## Why it is built this way
 
-- **Ranking is arithmetic, not a guess.** Each cause has weighted signals; the score is the share of its weight the incident shows. A cause that needs signals nobody saw cannot win.
-- **Fixes are ordered and gated on the server.** A step needs its predecessors, and a step that removes nodes is refused above 25% of the partition out of service, including nodes other incidents already took.
-- **No claim beyond the evidence.** Below 60% the customer update says the cause is still being confirmed.
+- **A fix may not take too much of a group out of service.** Before a step that takes a machine away, the server counts the machines that would be out and refuses above 25%. Limit: it counts machines, not free capacity or running work.
+- **Steps run in order.** A step that needs an earlier one is refused until that one is applied. Limit: the app records that a step was pressed, not that the repair worked.
+- **Each score can be checked by hand.** It is the weight of the signals seen, divided by the total weight for that cause, and the page lists the signals seen and not seen. Limit: the weights are set by hand and the signals are typed into the sample incidents, not read from the command output.
+- **A weak cause is not presented as fact to the customer.** Below 60% the update says the cause is still being confirmed. Limit: the five samples score 100%, so this was tried by removing signals in code. The line that no data was lost is fixed text, and the app does not check it.
+
+![A refused drain with the machines that are already out](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/slurm-k8s-fleet-incident-desk/docs/after.webp)
+
+## Architecture
+
+```mermaid
+flowchart LR
+  B[Browser page] --> A[FastAPI app]
+  A --> T[Cause ranking]
+  A --> D[Desk: step order and capacity limit]
+  T --> D
+  D --> F[(Simulated fleet in memory)]
+  D --> L[Change log]
+  D --> C[Customer update]
+```
+
+## Stack
+
+| Layer | Choice |
+|---|---|
+| App | Python 3.11 in the container, FastAPI, Pydantic, Uvicorn |
+| Cause rules | `triage.py`, a table of signals, weights and fix steps |
+| Data | Sample fleet and incidents in memory, no database |
+| Page | One HTML file, no build step |
+| Tests | pytest and httpx |
 
 ## Run it
 
+Needs Python 3.11 or newer. The app opens on port 8080.
+
 ```bash
-pip install -e ".[dev]"
-uvicorn fleetdesk.api:app --port 8080
-pytest -q
+cd projects/slurm-k8s-fleet-incident-desk
+python3 -m venv .venv
+.venv/bin/pip install -e ".[dev]"
+.venv/bin/python -m pytest
+.venv/bin/uvicorn fleetdesk.api:app --port 8080
 ```
 
 ## Technical details
 
-Python 3.11, FastAPI, one static page. `triage.py` holds the cause table and plans, `desk.py` the in-memory fleet state, gate and customer text, `incidents.py` the planted incidents. State resets with `POST /api/reset`. Tests: `pytest -q`.
+- **Sample fleet:** 120 GPUs. Two groups are run by Slurm for training and batch work, and one by Kubernetes for serving models.
+- **Old checkpoints:** a requeue is refused when the last checkpoint is more than 30 minutes old. The sample job's is 20 minutes old.
+- **No model:** causes, plans and updates come from fixed rules and text templates.
+- **Status:** an incident is resolved when its listed steps are applied. No health check follows.
+- **Privacy:** there is no sign-in. All visitors share one state in memory, and **Reset demo** or a restart restores it.
+- **Tests:** the leading cause per incident, the refused and then allowed drain, step order, machine states, the customer wording and unknown ids.
+- **Not included:** a connection to a real cluster, alert intake, sending the update and saved history.

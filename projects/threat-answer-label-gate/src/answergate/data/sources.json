@@ -1,0 +1,678 @@
+[
+ {
+  "document": {
+   "category": "csaf_security_advisory",
+   "csaf_version": "2.0",
+   "title": "Edge Gateway session memory disclosure",
+   "publisher": {
+    "category": "vendor",
+    "name": "Norvane",
+    "namespace": "https://vendor.example"
+   },
+   "notes": [
+    {
+     "category": "summary",
+     "text": "First release."
+    }
+   ],
+   "tracking": {
+    "id": "NV-2026-014",
+    "status": "final",
+    "version": "1",
+    "initial_release_date": "2026-05-11T09:00:00Z",
+    "current_release_date": "2026-05-11T09:00:00Z",
+    "revision_history": [
+     {
+      "number": "1",
+      "date": "2026-05-11T09:00:00Z",
+      "summary": "First release."
+     }
+    ]
+   }
+  },
+  "product_tree": {
+   "branches": [
+    {
+     "category": "vendor",
+     "name": "Norvane",
+     "branches": [
+      {
+       "category": "product_name",
+       "name": "Norvane Edge Gateway",
+       "branches": [
+        {
+         "category": "product_version_range",
+         "name": "vers:generic/>=7.4.0|<7.4.2",
+         "product": {
+          "product_id": "AFF-7.4.0",
+          "name": "Norvane Edge Gateway 7.4.0 up to but not including 7.4.2"
+         }
+        },
+        {
+         "category": "product_version_range",
+         "name": "vers:generic/>=7.2.0|<7.2.8",
+         "product": {
+          "product_id": "AFF-7.2.0",
+          "name": "Norvane Edge Gateway 7.2.0 up to but not including 7.2.8"
+         }
+        },
+        {
+         "category": "product_version",
+         "name": "7.4.2",
+         "product": {
+          "product_id": "FIX-7.4.2",
+          "name": "Norvane Edge Gateway 7.4.2"
+         }
+        },
+        {
+         "category": "product_version",
+         "name": "7.2.8",
+         "product": {
+          "product_id": "FIX-7.2.8",
+          "name": "Norvane Edge Gateway 7.2.8"
+         }
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  "vulnerabilities": [
+   {
+    "cve": "CVE-2026-990014",
+    "product_status": {
+     "known_affected": [
+      "AFF-7.4.0",
+      "AFF-7.2.0"
+     ],
+     "fixed": [
+      "FIX-7.4.2",
+      "FIX-7.2.8"
+     ]
+    },
+    "remediations": [
+     {
+      "category": "vendor_fix",
+      "details": "Upgrade to 7.4.2 or 7.2.8.",
+      "product_ids": [
+       "AFF-7.4.0",
+       "AFF-7.2.0"
+      ]
+     }
+    ],
+    "scores": [
+     {
+      "products": [
+       "AFF-7.4.0",
+       "AFF-7.2.0"
+      ],
+      "cvss_v3": {
+       "version": "3.1",
+       "vectorString": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:N",
+       "baseScore": 9.1,
+       "baseSeverity": "CRITICAL"
+      }
+     }
+    ],
+    "threats": [
+     {
+      "category": "exploit_status",
+      "details": "Norvane is not aware of any exploitation of this issue."
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "document": {
+   "category": "csaf_security_advisory",
+   "csaf_version": "2.0",
+   "title": "Edge Gateway session memory disclosure",
+   "publisher": {
+    "category": "vendor",
+    "name": "Norvane",
+    "namespace": "https://vendor.example"
+   },
+   "notes": [
+    {
+     "category": "summary",
+     "text": "The fix in 7.4.2 and 7.2.8 is incomplete. New fixed versions. Sessions must be terminated."
+    }
+   ],
+   "tracking": {
+    "id": "NV-2026-014",
+    "status": "final",
+    "version": "2",
+    "initial_release_date": "2026-05-11T09:00:00Z",
+    "current_release_date": "2026-05-25T09:00:00Z",
+    "revision_history": [
+     {
+      "number": "2",
+      "date": "2026-05-25T09:00:00Z",
+      "summary": "The fix in 7.4.2 and 7.2.8 is incomplete. New fixed versions. Sessions must be terminated."
+     }
+    ]
+   }
+  },
+  "product_tree": {
+   "branches": [
+    {
+     "category": "vendor",
+     "name": "Norvane",
+     "branches": [
+      {
+       "category": "product_name",
+       "name": "Norvane Edge Gateway",
+       "branches": [
+        {
+         "category": "product_version_range",
+         "name": "vers:generic/>=7.4.0|<7.4.3",
+         "product": {
+          "product_id": "AFF-7.4.0",
+          "name": "Norvane Edge Gateway 7.4.0 up to but not including 7.4.3"
+         }
+        },
+        {
+         "category": "product_version_range",
+         "name": "vers:generic/>=7.2.0|<7.2.9",
+         "product": {
+          "product_id": "AFF-7.2.0",
+          "name": "Norvane Edge Gateway 7.2.0 up to but not including 7.2.9"
+         }
+        },
+        {
+         "category": "product_version",
+         "name": "7.4.3",
+         "product": {
+          "product_id": "FIX-7.4.3",
+          "name": "Norvane Edge Gateway 7.4.3"
+         }
+        },
+        {
+         "category": "product_version",
+         "name": "7.2.9",
+         "product": {
+          "product_id": "FIX-7.2.9",
+          "name": "Norvane Edge Gateway 7.2.9"
+         }
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  "vulnerabilities": [
+   {
+    "cve": "CVE-2026-990014",
+    "product_status": {
+     "known_affected": [
+      "AFF-7.4.0",
+      "AFF-7.2.0"
+     ],
+     "fixed": [
+      "FIX-7.4.3",
+      "FIX-7.2.9"
+     ]
+    },
+    "remediations": [
+     {
+      "category": "vendor_fix",
+      "details": "Upgrade to 7.4.3 or 7.2.9.",
+      "product_ids": [
+       "AFF-7.4.0",
+       "AFF-7.2.0"
+      ]
+     },
+     {
+      "category": "mitigation",
+      "details": "Terminate all active and persistent sessions after the upgrade. Session tokens taken before the upgrade stay valid.",
+      "product_ids": [
+       "AFF-7.4.0",
+       "AFF-7.2.0",
+       "FIX-7.4.3",
+       "FIX-7.2.9"
+      ]
+     }
+    ],
+    "scores": [
+     {
+      "products": [
+       "AFF-7.4.0",
+       "AFF-7.2.0"
+      ],
+      "cvss_v3": {
+       "version": "3.1",
+       "vectorString": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:N",
+       "baseScore": 9.1,
+       "baseSeverity": "CRITICAL"
+      }
+     }
+    ],
+    "threats": [
+     {
+      "category": "exploit_status",
+      "details": "Norvane has confirmed exploitation in the wild, including on systems running 7.4.2."
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "document": {
+   "category": "csaf_security_advisory",
+   "csaf_version": "2.0",
+   "title": "Unauthenticated file upload in Quillport Transfer",
+   "publisher": {
+    "category": "vendor",
+    "name": "Quillport",
+    "namespace": "https://vendor.example"
+   },
+   "notes": [
+    {
+     "category": "summary",
+     "text": "First release."
+    }
+   ],
+   "tracking": {
+    "id": "QP-2026-003",
+    "status": "final",
+    "version": "1",
+    "initial_release_date": "2026-06-03T09:00:00Z",
+    "current_release_date": "2026-06-03T09:00:00Z",
+    "revision_history": [
+     {
+      "number": "1",
+      "date": "2026-06-03T09:00:00Z",
+      "summary": "First release."
+     }
+    ]
+   }
+  },
+  "product_tree": {
+   "branches": [
+    {
+     "category": "vendor",
+     "name": "Quillport",
+     "branches": [
+      {
+       "category": "product_name",
+       "name": "Quillport Transfer",
+       "branches": [
+        {
+         "category": "product_version_range",
+         "name": "vers:generic/>=12.1.0|<12.1.4",
+         "product": {
+          "product_id": "AFF-12.1.0",
+          "name": "Quillport Transfer 12.1.0 up to but not including 12.1.4"
+         }
+        },
+        {
+         "category": "product_version_range",
+         "name": "vers:generic/>=12.0.0|<12.0.7",
+         "product": {
+          "product_id": "AFF-12.0.0",
+          "name": "Quillport Transfer 12.0.0 up to but not including 12.0.7"
+         }
+        },
+        {
+         "category": "product_version",
+         "name": "12.1.4",
+         "product": {
+          "product_id": "FIX-12.1.4",
+          "name": "Quillport Transfer 12.1.4"
+         }
+        },
+        {
+         "category": "product_version",
+         "name": "12.0.7",
+         "product": {
+          "product_id": "FIX-12.0.7",
+          "name": "Quillport Transfer 12.0.7"
+         }
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  "vulnerabilities": [
+   {
+    "cve": "CVE-2026-990102",
+    "product_status": {
+     "known_affected": [
+      "AFF-12.1.0",
+      "AFF-12.0.0"
+     ],
+     "fixed": [
+      "FIX-12.1.4",
+      "FIX-12.0.7"
+     ]
+    },
+    "remediations": [
+     {
+      "category": "vendor_fix",
+      "details": "Upgrade to 12.1.4 or 12.0.7.",
+      "product_ids": [
+       "AFF-12.1.0",
+       "AFF-12.0.0"
+      ]
+     },
+     {
+      "category": "mitigation",
+      "details": "Rotate the service account credentials.",
+      "product_ids": [
+       "AFF-12.1.0",
+       "AFF-12.0.0",
+       "FIX-12.1.4",
+       "FIX-12.0.7"
+      ]
+     },
+     {
+      "category": "mitigation",
+      "details": "Search the web folders for web shells written before the upgrade.",
+      "product_ids": [
+       "AFF-12.1.0",
+       "AFF-12.0.0",
+       "FIX-12.1.4",
+       "FIX-12.0.7"
+      ]
+     }
+    ],
+    "scores": [
+     {
+      "products": [
+       "AFF-12.1.0",
+       "AFF-12.0.0"
+      ],
+      "cvss_v3": {
+       "version": "3.1",
+       "vectorString": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H",
+       "baseScore": 9.8,
+       "baseSeverity": "CRITICAL"
+      }
+     }
+    ],
+    "threats": [
+     {
+      "category": "exploit_status",
+      "details": "Quillport is not aware of any exploitation of this issue."
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "title": "Known exploited vulnerabilities, extract",
+  "catalogVersion": "2026.06.09",
+  "count": 2,
+  "vulnerabilities": [
+   {
+    "cveID": "CVE-2026-990014",
+    "vendorProject": "Norvane",
+    "product": "Edge Gateway",
+    "vulnerabilityName": "Norvane Edge Gateway Session Memory Disclosure",
+    "dateAdded": "2026-05-26",
+    "shortDescription": "Norvane Edge Gateway leaks session tokens from memory to an unauthenticated caller.",
+    "requiredAction": "Apply the vendor's fixed version and terminate sessions, or stop using the product.",
+    "dueDate": "2026-06-16",
+    "knownRansomwareCampaignUse": "Unknown"
+   },
+   {
+    "cveID": "CVE-2026-990102",
+    "vendorProject": "Quillport",
+    "product": "Transfer",
+    "vulnerabilityName": "Quillport Transfer Unauthenticated File Upload",
+    "dateAdded": "2026-06-09",
+    "shortDescription": "Quillport Transfer accepts file uploads without authentication, which leads to code execution.",
+    "requiredAction": "Apply the vendor's fixed version, or stop using the product.",
+    "dueDate": "2026-06-30",
+    "knownRansomwareCampaignUse": "Known"
+   }
+  ]
+ },
+ {
+  "type": "bundle",
+  "id": "bundle--bbc70d31-1171-555d-857c-45c42ce4fe2f",
+  "objects": [
+   {
+    "type": "attack-pattern",
+    "spec_version": "2.1",
+    "id": "attack-pattern--1ee933ef-fc7d-5b97-b1f1-f860406189fe",
+    "created": "2026-05-28T08:00:00.000Z",
+    "modified": "2026-05-28T08:00:00.000Z",
+    "name": "Exploit Public-Facing Application",
+    "external_references": [
+     {
+      "source_name": "mitre-attack",
+      "external_id": "T1190"
+     }
+    ]
+   },
+   {
+    "type": "attack-pattern",
+    "spec_version": "2.1",
+    "id": "attack-pattern--71150343-12bd-5499-a583-165f98e0e50a",
+    "created": "2026-05-28T08:00:00.000Z",
+    "modified": "2026-05-28T08:00:00.000Z",
+    "name": "Web Shell",
+    "external_references": [
+     {
+      "source_name": "mitre-attack",
+      "external_id": "T1505.003"
+     }
+    ]
+   },
+   {
+    "type": "attack-pattern",
+    "spec_version": "2.1",
+    "id": "attack-pattern--03e408e4-bd62-5faf-a71b-98d9b37de322",
+    "created": "2026-05-28T08:00:00.000Z",
+    "modified": "2026-05-28T08:00:00.000Z",
+    "name": "Web Session Cookie",
+    "external_references": [
+     {
+      "source_name": "mitre-attack",
+      "external_id": "T1550.004"
+     }
+    ]
+   },
+   {
+    "type": "attack-pattern",
+    "spec_version": "2.1",
+    "id": "attack-pattern--64760157-2b56-5c23-85da-a97957c89be8",
+    "created": "2026-05-28T08:00:00.000Z",
+    "modified": "2026-05-28T08:00:00.000Z",
+    "name": "Valid Accounts",
+    "external_references": [
+     {
+      "source_name": "mitre-attack",
+      "external_id": "T1078"
+     }
+    ]
+   },
+   {
+    "type": "attack-pattern",
+    "spec_version": "2.1",
+    "id": "attack-pattern--53d39ff6-7453-5059-82b8-0a74e757ebb4",
+    "created": "2026-05-28T08:00:00.000Z",
+    "modified": "2026-05-28T08:00:00.000Z",
+    "name": "Data Encrypted for Impact",
+    "external_references": [
+     {
+      "source_name": "mitre-attack",
+      "external_id": "T1486"
+     }
+    ]
+   },
+   {
+    "type": "attack-pattern",
+    "spec_version": "2.1",
+    "id": "attack-pattern--38aefc16-4ff0-531e-ae43-2ec2662ef18e",
+    "created": "2026-05-28T08:00:00.000Z",
+    "modified": "2026-05-28T08:00:00.000Z",
+    "name": "Exfiltration to Cloud Storage",
+    "external_references": [
+     {
+      "source_name": "mitre-attack",
+      "external_id": "T1567.002"
+     }
+    ]
+   },
+   {
+    "type": "vulnerability",
+    "spec_version": "2.1",
+    "id": "vulnerability--fe7a57c4-cc67-51e9-b297-167bb55930b4",
+    "created": "2026-05-28T08:00:00.000Z",
+    "modified": "2026-05-28T08:00:00.000Z",
+    "name": "CVE-2026-990014",
+    "external_references": [
+     {
+      "source_name": "cve",
+      "external_id": "CVE-2026-990014"
+     }
+    ]
+   },
+   {
+    "type": "vulnerability",
+    "spec_version": "2.1",
+    "id": "vulnerability--6cd6c558-70ef-5a3c-8b40-fc083b61504b",
+    "created": "2026-05-28T08:00:00.000Z",
+    "modified": "2026-05-28T08:00:00.000Z",
+    "name": "CVE-2026-990102",
+    "external_references": [
+     {
+      "source_name": "cve",
+      "external_id": "CVE-2026-990102"
+     }
+    ]
+   },
+   {
+    "type": "intrusion-set",
+    "spec_version": "2.1",
+    "id": "intrusion-set--fa52d79c-37fe-5e2e-828b-70d9cffd6b4d",
+    "created": "2026-05-28T08:00:00.000Z",
+    "modified": "2026-05-28T08:00:00.000Z",
+    "name": "Copper Heron",
+    "aliases": [
+     "Copper Heron",
+     "Tin Egret"
+    ]
+   },
+   {
+    "type": "relationship",
+    "spec_version": "2.1",
+    "id": "relationship--19d104a2-edff-5e33-938c-d292f96b814f",
+    "created": "2026-05-28T08:00:00.000Z",
+    "modified": "2026-05-28T08:00:00.000Z",
+    "relationship_type": "uses",
+    "source_ref": "intrusion-set--fa52d79c-37fe-5e2e-828b-70d9cffd6b4d",
+    "target_ref": "attack-pattern--1ee933ef-fc7d-5b97-b1f1-f860406189fe"
+   },
+   {
+    "type": "relationship",
+    "spec_version": "2.1",
+    "id": "relationship--a82308b5-fda1-55a0-9207-452a9a4fc3c5",
+    "created": "2026-05-28T08:00:00.000Z",
+    "modified": "2026-05-28T08:00:00.000Z",
+    "relationship_type": "uses",
+    "source_ref": "intrusion-set--fa52d79c-37fe-5e2e-828b-70d9cffd6b4d",
+    "target_ref": "attack-pattern--71150343-12bd-5499-a583-165f98e0e50a"
+   },
+   {
+    "type": "relationship",
+    "spec_version": "2.1",
+    "id": "relationship--8d217926-9036-5103-bb2e-4fbabf8757de",
+    "created": "2026-05-28T08:00:00.000Z",
+    "modified": "2026-05-28T08:00:00.000Z",
+    "relationship_type": "uses",
+    "source_ref": "intrusion-set--fa52d79c-37fe-5e2e-828b-70d9cffd6b4d",
+    "target_ref": "attack-pattern--03e408e4-bd62-5faf-a71b-98d9b37de322"
+   },
+   {
+    "type": "relationship",
+    "spec_version": "2.1",
+    "id": "relationship--299d39a5-626b-5b83-a13d-8ec8e389579f",
+    "created": "2026-05-28T08:00:00.000Z",
+    "modified": "2026-05-28T08:00:00.000Z",
+    "relationship_type": "uses",
+    "source_ref": "intrusion-set--fa52d79c-37fe-5e2e-828b-70d9cffd6b4d",
+    "target_ref": "attack-pattern--64760157-2b56-5c23-85da-a97957c89be8"
+   },
+   {
+    "type": "relationship",
+    "spec_version": "2.1",
+    "id": "relationship--060788a0-dee8-58e3-80c8-976359aabc98",
+    "created": "2026-05-28T08:00:00.000Z",
+    "modified": "2026-05-28T08:00:00.000Z",
+    "relationship_type": "targets",
+    "source_ref": "intrusion-set--fa52d79c-37fe-5e2e-828b-70d9cffd6b4d",
+    "target_ref": "vulnerability--fe7a57c4-cc67-51e9-b297-167bb55930b4"
+   },
+   {
+    "type": "intrusion-set",
+    "spec_version": "2.1",
+    "id": "intrusion-set--c6993a7f-b389-59a7-b6c5-397deba308ea",
+    "created": "2026-06-09T08:00:00.000Z",
+    "modified": "2026-06-09T08:00:00.000Z",
+    "name": "Slate Marten",
+    "aliases": [
+     "Slate Marten",
+     "Paper Stoat"
+    ]
+   },
+   {
+    "type": "relationship",
+    "spec_version": "2.1",
+    "id": "relationship--5b1c2d8a-a6bf-5d79-bdfd-f60ccbad423c",
+    "created": "2026-06-09T08:00:00.000Z",
+    "modified": "2026-06-09T08:00:00.000Z",
+    "relationship_type": "uses",
+    "source_ref": "intrusion-set--c6993a7f-b389-59a7-b6c5-397deba308ea",
+    "target_ref": "attack-pattern--1ee933ef-fc7d-5b97-b1f1-f860406189fe"
+   },
+   {
+    "type": "relationship",
+    "spec_version": "2.1",
+    "id": "relationship--fa3e8cce-c203-59a4-99fa-19ded856fc89",
+    "created": "2026-06-09T08:00:00.000Z",
+    "modified": "2026-06-09T08:00:00.000Z",
+    "relationship_type": "uses",
+    "source_ref": "intrusion-set--c6993a7f-b389-59a7-b6c5-397deba308ea",
+    "target_ref": "attack-pattern--71150343-12bd-5499-a583-165f98e0e50a"
+   },
+   {
+    "type": "relationship",
+    "spec_version": "2.1",
+    "id": "relationship--3f0af0ee-b33a-5bb1-9ecd-ee3c97abcd9d",
+    "created": "2026-06-09T08:00:00.000Z",
+    "modified": "2026-06-09T08:00:00.000Z",
+    "relationship_type": "uses",
+    "source_ref": "intrusion-set--c6993a7f-b389-59a7-b6c5-397deba308ea",
+    "target_ref": "attack-pattern--38aefc16-4ff0-531e-ae43-2ec2662ef18e"
+   },
+   {
+    "type": "relationship",
+    "spec_version": "2.1",
+    "id": "relationship--f13aa874-7b00-546e-88aa-8eff1e28779b",
+    "created": "2026-06-09T08:00:00.000Z",
+    "modified": "2026-06-09T08:00:00.000Z",
+    "relationship_type": "uses",
+    "source_ref": "intrusion-set--c6993a7f-b389-59a7-b6c5-397deba308ea",
+    "target_ref": "attack-pattern--53d39ff6-7453-5059-82b8-0a74e757ebb4"
+   },
+   {
+    "type": "relationship",
+    "spec_version": "2.1",
+    "id": "relationship--ea57469e-205c-56c2-8f9c-50fb5d7a2d70",
+    "created": "2026-06-09T08:00:00.000Z",
+    "modified": "2026-06-09T08:00:00.000Z",
+    "relationship_type": "targets",
+    "source_ref": "intrusion-set--c6993a7f-b389-59a7-b6c5-397deba308ea",
+    "target_ref": "vulnerability--6cd6c558-70ef-5a3c-8b40-fc083b61504b"
+   }
+  ]
+ }
+]

@@ -1,5 +1,5 @@
 import { rpc, rows as rpcRows, sb } from "./db";
-import { CLASSES, POSITIONS, SCHOOLS, type Sport } from "./domain";
+import { CLASSES, POSITIONS, SCHOOLS, statText, type Sport } from "./domain";
 import { ok, type AthleteCard } from "./queries";
 
 export interface TeamRow { id: string; name: string; conf: string; departures: number; arrivals: number; net: number; open_slots: number }
@@ -43,7 +43,7 @@ export async function teamFits(_vid: string, day: number, school: string, sport:
   const fits: Fit[] = [];
   for (const n of open) {
     for (const a of pool.filter((x) => x.position === n.position).slice(0, Math.min(3, Math.max(1, n.open)))) {
-      fits.push({ athlete: a, need: n, reason: `${n.position}: ${n.returning} of ${n.target} returning, ${n.open} open. ${a.cls}, ${a.elig_left} year${a.elig_left === 1 ? "" : "s"} of eligibility left, ${a.prod} production (${a.stat_value} ${a.stat_label}).` });
+      fits.push({ athlete: a, need: n, reason: `${n.position}: ${n.returning} of ${n.target} returning, ${n.open} open. ${a.cls}, ${a.elig_left} year${a.elig_left === 1 ? "" : "s"} of eligibility left, ${a.prod} production (${statText(a.stat_value, a.stat_label)}).` });
     }
   }
   return fits;

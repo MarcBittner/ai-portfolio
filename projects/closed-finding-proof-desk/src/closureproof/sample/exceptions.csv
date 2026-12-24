@@ -1,0 +1,4 @@
+ticket,approver,approved,expires,control
+VM-1009,director,2026-10-20,2027-02-15,Scheduler reachable from admin subnet only
+VM-1010,ciso,2026-08-01,2026-10-30,Management port blocked at the firewall
+VM-1011,vp,2026-12-01,2027-02-15,Kiosk network has no outbound route

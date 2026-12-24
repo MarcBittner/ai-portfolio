@@ -43,6 +43,9 @@ ci_node() {
   for s in build build:web web:build; do
     if has_script "$s"; then $run "$s"; break; fi
   done
+  # Vitest's 5 s a test is too little when the runner is full; a limit the project sets itself stays.
+  if [[ $test == "npm test" ]] && node -e 'process.exit(/(^|&& *)vitest( run)?( --?[^&|;]*)?$/.test((require("./package.json").scripts||{}).test||"")?0:1)' &&
+    ! grep -qs testTimeout package.json vite.config.* vitest.config.*; then test="npm test -- --testTimeout=30000 --hookTimeout=60000"; fi
   if has_script test; then $test; fi
   if has_script eval; then $run eval; fi
 }

@@ -1,0 +1,56 @@
+{
+  "id": "fraction-of-g5",
+  "grade": 5,
+  "skill": "fraction of a number",
+  "blocks": [
+    {
+      "id": "b1",
+      "say": "There are twenty counters. We want three quarters of them.",
+      "show": "3/4 of 20"
+    },
+    {
+      "id": "b2",
+      "say": "Twenty divided by four is five.",
+      "show": "20 ÷ 4 = 5"
+    },
+    {
+      "id": "b3",
+      "say": "Three times five is fifteen.",
+      "show": "3 × 5 = 15"
+    }
+  ],
+  "practice": [
+    {
+      "id": "p1",
+      "question": "There are 24 counters. 2/3 of them are red. How many counters are red?",
+      "choices": [
+        "16",
+        "8",
+        "21"
+      ],
+      "answer": "16",
+      "calculation": "2/3 of 24",
+      "hint": "Share 24 counters into 3 equal parts first.",
+      "steps": [
+        "24 ÷ 3 = 8",
+        "2 × 8 = 16"
+      ]
+    },
+    {
+      "id": "p2",
+      "question": "What is 3/5 of 35?",
+      "choices": [
+        "7",
+        "21",
+        "32"
+      ],
+      "answer": "21",
+      "calculation": "3/5 of 35",
+      "hint": "Share 35 into 5 equal parts first.",
+      "steps": [
+        "35 ÷ 5 = 7",
+        "3 × 7 = 21"
+      ]
+    }
+  ]
+}

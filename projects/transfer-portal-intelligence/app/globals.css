@@ -11,7 +11,7 @@
   p { @apply my-[1em]; }
   ul, ol { @apply my-[1em] list-disc pl-10; }
   label { @apply flex flex-col gap-[3px] text-xs text-muted; }
-  input, select, textarea { @apply min-w-0 rounded-md border border-[#b9c2cf] bg-white px-2 py-[7px] text-ink; font: inherit; }
+  input, select, textarea { @apply min-w-0 max-w-full rounded-md border border-[#b9c2cf] bg-white px-2 py-[7px] text-ink; font: inherit; }
   button { @apply cursor-pointer rounded-md border border-brand bg-brand px-3 py-[7px] text-white disabled:cursor-default disabled:opacity-60; font: inherit; }
   table { @apply w-full border-collapse text-sm; }
   th, td { @apply border-b border-line px-2 py-1.5 text-left align-top; }
@@ -20,16 +20,17 @@
 
 @layer components {
   header.top { @apply bg-navy text-white; }
-  header.top .in { @apply mx-auto flex max-w-page flex-wrap items-center gap-x-5 gap-y-2.5 px-4 py-2.5 max-md:px-3 max-md:py-2; }
+  header.top .in { @apply mx-auto flex max-w-page flex-wrap items-center justify-between gap-x-5 gap-y-1.5 px-4 py-2.5 max-md:px-3 max-md:py-2; }
   header.top .brand { @apply text-[17px] font-bold text-white; }
-  header.top nav { @apply flex flex-1 flex-wrap gap-x-3.5 gap-y-1; }
-  header.top nav a { @apply border-b-2 border-transparent px-0.5 py-1 text-[#cfe0f7]; }
+  header.top nav { @apply order-last flex w-full gap-x-3.5 overflow-x-auto max-md:gap-x-3 max-md:text-[13px]; }
+  header.top nav a { @apply shrink-0 whitespace-nowrap border-b-2 border-transparent px-0.5 py-1 text-[#cfe0f7]; }
   header.top nav a.on { @apply border-[#6fb1ff] text-white; }
   .clock { @apply flex flex-wrap items-center gap-2 text-sm; }
   .clock button { @apply rounded-md border-0 bg-[#6fb1ff] px-3 py-1.5 font-bold text-[#08203f]; }
   .clock button.ghost { @apply border border-[#4a6a96] bg-transparent font-normal text-[#cfe0f7]; }
   main { @apply mx-auto max-w-page p-4 max-md:p-3; }
   footer { @apply mx-auto max-w-page border-t border-line px-4 pb-[30px] pt-[18px] text-[13px] text-muted; }
+  .intro { @apply mb-1 mt-0 text-[17px] font-semibold; }
   .lead { @apply mb-3.5 mt-0 max-w-[80ch] text-muted; }
   .card { @apply mb-3 rounded-[10px] border border-line bg-card p-3.5; }
   .row { @apply flex flex-wrap items-end gap-2.5 max-md:[&>label]:flex-[1_1_130px] max-md:[&>label_input]:w-full max-md:[&>label_select]:w-full; }

@@ -1,0 +1,605 @@
+{
+ "exportedAt": "2026-12-17T09:00:00Z",
+ "definitions": {
+  "c6950194ffa3": "{\n  \"Comment\": \"Drafts promotional copy, checks citations, waits for medical review, builds the package\",\n  \"StartAt\": \"Draft\",\n  \"TimeoutSeconds\": 1209600,\n  \"States\": {\n    \"Draft\": {\n      \"Type\": \"Task\",\n      \"Resource\": \"arn:aws:lambda:eu-west-1:111111111111:function:draft-writer:live\",\n      \"ResultPath\": \"$.draft\",\n      \"Next\": \"CheckCitations\",\n      \"Retry\": [\n        {\n          \"ErrorEquals\": [\n            \"Lambda.ServiceException\",\n            \"Lambda.TooManyRequestsException\"\n          ],\n          \"IntervalSeconds\": 2,\n          \"MaxAttempts\": 4,\n          \"BackoffRate\": 2\n        }\n      ]\n    },\n    \"CheckCitations\": {\n      \"Type\": \"Task\",\n      \"Resource\": \"arn:aws:lambda:eu-west-1:111111111111:function:cite-check:live\",\n      \"Parameters\": {\n        \"job.$\": \"$.job\",\n        \"draft.$\": \"$.draft.text_key\"\n      },\n      \"ResultPath\": \"$.citations\",\n      \"Next\": \"MedicalReview\"\n    },\n    \"MedicalReview\": {\n      \"Type\": \"Task\",\n      \"Resource\": \"arn:aws:states:::lambda:invoke.waitForTaskToken\",\n      \"Parameters\": {\n        \"FunctionName\": \"arn:aws:lambda:eu-west-1:111111111111:function:request-approval:live\",\n        \"Payload\": {\n          \"token.$\": \"$$.Task.Token\",\n          \"job.$\": \"$.job\",\n          \"ask\": \"medical review\"\n        }\n      },\n      \"ResultPath\": \"$.review\",\n      \"Next\": \"ReviewDecision\"\n    },\n    \"ReviewDecision\": {\n      \"Type\": \"Choice\",\n      \"Choices\": [\n        {\n          \"Variable\": \"$.review.decision\",\n          \"StringEquals\": \"approved\",\n          \"Next\": \"FormatReferences\"\n        }\n      ],\n      \"Default\": \"Draft\"\n    },\n    \"FormatReferences\": {\n      \"Type\": \"Task\",\n      \"Resource\": \"arn:aws:lambda:eu-west-1:111111111111:function:format-refs\",\n      \"Parameters\": {\n        \"job.$\": \"$.job\",\n        \"citations.$\": \"$.citations.list_key\"\n      },\n      \"ResultPath\": \"$.references\",\n      \"Next\": \"BuildPackage\"\n    },\n    \"BuildPackage\": {\n      \"Type\": \"Task\",\n      \"Resource\": \"arn:aws:lambda:eu-west-1:111111111111:function:render-package\",\n      \"ResultPath\": \"$.package\",\n      \"Next\": \"Archive\"\n    },\n    \"Archive\": {\n      \"Type\": \"Task\",\n      \"Resource\": \"arn:aws:states:::dynamodb:putItem\",\n      \"Parameters\": {\n        \"TableName\": \"review-packages\",\n        \"Item\": {\n          \"job\": {\n            \"S.$\": \"$.job\"\n          },\n          \"file\": {\n            \"S.$\": \"$.package.file_key\"\n          }\n        }\n      },\n      \"End\": true\n    }\n  }\n}\n",
+  "f8bccf510811": "{\n  \"Comment\": \"Drafts promotional copy, checks citations, waits for medical review, builds the package\",\n  \"StartAt\": \"Draft\",\n  \"TimeoutSeconds\": 1209600,\n  \"States\": {\n    \"Draft\": {\n      \"Type\": \"Task\",\n      \"Resource\": \"arn:aws:lambda:eu-west-1:111111111111:function:draft-writer:live\",\n      \"ResultPath\": \"$.draft\",\n      \"Next\": \"CheckCitations\",\n      \"Retry\": [\n        {\n          \"ErrorEquals\": [\n            \"Lambda.ServiceException\",\n            \"Lambda.TooManyRequestsException\"\n          ],\n          \"IntervalSeconds\": 2,\n          \"MaxAttempts\": 4,\n          \"BackoffRate\": 2\n        }\n      ]\n    },\n    \"CheckCitations\": {\n      \"Type\": \"Task\",\n      \"Resource\": \"arn:aws:lambda:eu-west-1:111111111111:function:cite-check:live\",\n      \"Parameters\": {\n        \"job.$\": \"$.job\",\n        \"draft.$\": \"$.draft.text_key\"\n      },\n      \"ResultPath\": \"$.citations\",\n      \"Next\": \"MedicalReview\"\n    },\n    \"MedicalReview\": {\n      \"Type\": \"Task\",\n      \"Resource\": \"arn:aws:states:::lambda:invoke.waitForTaskToken\",\n      \"Parameters\": {\n        \"FunctionName\": \"arn:aws:lambda:eu-west-1:111111111111:function:request-approval:live\",\n        \"Payload\": {\n          \"token.$\": \"$$.Task.Token\",\n          \"job.$\": \"$.job\",\n          \"ask\": \"medical review\"\n        }\n      },\n      \"ResultPath\": \"$.review\",\n      \"Next\": \"ReviewDecision\"\n    },\n    \"ReviewDecision\": {\n      \"Type\": \"Choice\",\n      \"Choices\": [\n        {\n          \"Variable\": \"$.review.decision\",\n          \"StringEquals\": \"approved\",\n          \"Next\": \"BuildPackage\"\n        }\n      ],\n      \"Default\": \"Draft\"\n    },\n    \"BuildPackage\": {\n      \"Type\": \"Task\",\n      \"Resource\": \"arn:aws:lambda:eu-west-1:111111111111:function:render-package\",\n      \"ResultPath\": \"$.package\",\n      \"Next\": \"Archive\"\n    },\n    \"Archive\": {\n      \"Type\": \"Task\",\n      \"Resource\": \"arn:aws:states:::dynamodb:putItem\",\n      \"Parameters\": {\n        \"TableName\": \"review-packages\",\n        \"Item\": {\n          \"job\": {\n            \"S.$\": \"$.job\"\n          },\n          \"file\": {\n            \"S.$\": \"$.package.file_key\"\n          }\n        }\n      },\n      \"End\": true\n    }\n  }\n}\n",
+  "30443ce2e0e9": "{\n  \"Comment\": \"Reads a possible side effect report, waits for a safety officer, files the case\",\n  \"StartAt\": \"ReadReport\",\n  \"TimeoutSeconds\": 259200,\n  \"States\": {\n    \"ReadReport\": {\n      \"Type\": \"Task\",\n      \"Resource\": \"arn:aws:lambda:eu-west-1:111111111111:function:read-report:live\",\n      \"Parameters\": {\n        \"job.$\": \"$.job\",\n        \"source.$\": \"$.source\"\n      },\n      \"ResultPath\": \"$.report\",\n      \"Next\": \"SafetyReview\"\n    },\n    \"SafetyReview\": {\n      \"Type\": \"Task\",\n      \"Resource\": \"arn:aws:states:::lambda:invoke.waitForTaskToken\",\n      \"Parameters\": {\n        \"FunctionName\": \"arn:aws:lambda:eu-west-1:111111111111:function:request-approval:live\",\n        \"Payload\": {\n          \"token.$\": \"$$.Task.Token\",\n          \"job.$\": \"$.job\",\n          \"ask\": \"safety review\"\n        }\n      },\n      \"ResultPath\": \"$.review\",\n      \"Next\": \"Reportable\"\n    },\n    \"Reportable\": {\n      \"Type\": \"Choice\",\n      \"Choices\": [\n        {\n          \"Variable\": \"$.review.reportable\",\n          \"BooleanEquals\": true,\n          \"Next\": \"FileCase\"\n        }\n      ],\n      \"Default\": \"NotReportable\"\n    },\n    \"FileCase\": {\n      \"Type\": \"Task\",\n      \"Resource\": \"arn:aws:lambda:eu-west-1:111111111111:function:file-case\",\n      \"Parameters\": {\n        \"job.$\": \"$.job\",\n        \"report.$\": \"$.report.report_key\",\n        \"officer.$\": \"$.review.officer\"\n      },\n      \"ResultPath\": \"$.case\",\n      \"Next\": \"NotifyTeam\"\n    },\n    \"NotifyTeam\": {\n      \"Type\": \"Task\",\n      \"Resource\": \"arn:aws:states:::sqs:sendMessage\",\n      \"Parameters\": {\n        \"QueueUrl\": \"https://sqs.eu-west-1.amazonaws.com/111111111111/case-notices\",\n        \"MessageBody\": {\n          \"job.$\": \"$.job\",\n          \"case.$\": \"$.case.case_id\"\n        }\n      },\n      \"End\": true\n    },\n    \"NotReportable\": {\n      \"Type\": \"Succeed\"\n    }\n  }\n}\n",
+  "6794386908ef": "{\n  \"Comment\": \"Agent loop: plans a step, uses a tool, asks an editor, writes, waits for the embargo\",\n  \"StartAt\": \"PlanStep\",\n  \"TimeoutSeconds\": 864000,\n  \"States\": {\n    \"PlanStep\": {\n      \"Type\": \"Task\",\n      \"Resource\": \"arn:aws:lambda:eu-west-1:111111111111:function:plan-step:live\",\n      \"Parameters\": {\n        \"job.$\": \"$.job\",\n        \"notes.$\": \"$.notes\"\n      },\n      \"ResultPath\": \"$.step\",\n      \"Next\": \"NextStep\"\n    },\n    \"NextStep\": {\n      \"Type\": \"Choice\",\n      \"Choices\": [\n        {\n          \"Variable\": \"$.step.tool\",\n          \"StringEquals\": \"search\",\n          \"Next\": \"SearchAbstracts\"\n        },\n        {\n          \"Variable\": \"$.step.tool\",\n          \"StringEquals\": \"ask_editor\",\n          \"Next\": \"AskEditor\"\n        },\n        {\n          \"Variable\": \"$.step.tool\",\n          \"StringEquals\": \"write\",\n          \"Next\": \"WriteSummary\"\n        }\n      ],\n      \"Default\": \"PlannerConfused\"\n    },\n    \"SearchAbstracts\": {\n      \"Type\": \"Task\",\n      \"Resource\": \"arn:aws:lambda:eu-west-1:111111111111:function:search-abstracts:live\",\n      \"Parameters\": {\n        \"job.$\": \"$.job\",\n        \"query.$\": \"$.step.query\"\n      },\n      \"ResultPath\": \"$.notes\",\n      \"Next\": \"PlanStep\"\n    },\n    \"AskEditor\": {\n      \"Type\": \"Task\",\n      \"Resource\": \"arn:aws:states:::lambda:invoke.waitForTaskToken\",\n      \"Parameters\": {\n        \"FunctionName\": \"arn:aws:lambda:eu-west-1:111111111111:function:request-approval:live\",\n        \"Payload\": {\n          \"token.$\": \"$$.Task.Token\",\n          \"job.$\": \"$.job\",\n          \"ask\": \"editor question\"\n        }\n      },\n      \"ResultPath\": \"$.notes\",\n      \"Next\": \"PlanStep\"\n    },\n    \"WriteSummary\": {\n      \"Type\": \"Task\",\n      \"Resource\": \"arn:aws:lambda:eu-west-1:111111111111:function:write-summary:live\",\n      \"Parameters\": {\n        \"job.$\": \"$.job\",\n        \"notes.$\": \"$.notes\"\n      },\n      \"ResultPath\": \"$.summary\",\n      \"Next\": \"WaitForEmbargo\"\n    },\n    \"WaitForEmbargo\": {\n      \"Type\": \"Wait\",\n      \"TimestampPath\": \"$.embargo\",\n      \"Next\": \"PublishSummary\"\n    },\n    \"PublishSummary\": {\n      \"Type\": \"Task\",\n      \"Resource\": \"arn:aws:lambda:eu-west-1:111111111111:function:publish-summary:live\",\n      \"Parameters\": {\n        \"job.$\": \"$.job\",\n        \"summary.$\": \"$.summary.summary_key\"\n      },\n      \"ResultPath\": \"$.published\",\n      \"Next\": \"Published\"\n    },\n    \"Published\": {\n      \"Type\": \"Succeed\"\n    },\n    \"PlannerConfused\": {\n      \"Type\": \"Fail\",\n      \"Error\": \"UnknownStep\"\n    }\n  }\n}\n"
+ },
+ "executions": [
+  {
+   "executionArn": "arn:aws:states:eu-west-1:111111111111:execution:content-review:cr-1018-heart-failure-leaflet",
+   "stateMachineArn": "arn:aws:states:eu-west-1:111111111111:stateMachine:content-review",
+   "name": "cr-1018-heart-failure-leaflet",
+   "status": "RUNNING",
+   "startDate": "2026-12-08T09:12:00Z",
+   "definitionKey": "c6950194ffa3",
+   "events": [
+    {
+     "id": 1,
+     "type": "ExecutionStarted",
+     "timestamp": "2026-12-08T09:12:00Z",
+     "executionStartedEventDetails": {
+      "input": "{\"job\": \"cr-1018-heart-failure-leaflet\", \"brief_key\": \"briefs/cr-1018-heart-failure-leaflet.md\"}"
+     }
+    },
+    {
+     "id": 9,
+     "type": "TaskStateEntered",
+     "timestamp": "2026-12-08T09:14:00Z",
+     "stateEnteredEventDetails": {
+      "name": "MedicalReview",
+      "input": "{\"job\": \"cr-1018-heart-failure-leaflet\", \"brief_key\": \"briefs/cr-1018-heart-failure-leaflet.md\", \"draft\": {\"text_key\": \"drafts/cr-1018-heart-failure-leaflet.md\"}, \"citations\": {\"list_key\": \"citations/cr-1018-heart-failure-leaflet.json\", \"unmatched\": 0}}"
+     }
+    }
+   ]
+  },
+  {
+   "executionArn": "arn:aws:states:eu-west-1:111111111111:execution:content-review:cr-1022-migraine-slides",
+   "stateMachineArn": "arn:aws:states:eu-west-1:111111111111:stateMachine:content-review",
+   "name": "cr-1022-migraine-slides",
+   "status": "RUNNING",
+   "startDate": "2026-12-09T15:40:00Z",
+   "definitionKey": "c6950194ffa3",
+   "events": [
+    {
+     "id": 1,
+     "type": "ExecutionStarted",
+     "timestamp": "2026-12-09T15:40:00Z",
+     "executionStartedEventDetails": {
+      "input": "{\"job\": \"cr-1022-migraine-slides\", \"brief_key\": \"briefs/cr-1022-migraine-slides.md\"}"
+     }
+    },
+    {
+     "id": 9,
+     "type": "TaskStateEntered",
+     "timestamp": "2026-12-09T15:42:00Z",
+     "stateEnteredEventDetails": {
+      "name": "MedicalReview",
+      "input": "{\"job\": \"cr-1022-migraine-slides\", \"brief_key\": \"briefs/cr-1022-migraine-slides.md\", \"draft\": {\"text_key\": \"drafts/cr-1022-migraine-slides.md\"}, \"citations\": {\"list_key\": \"citations/cr-1022-migraine-slides.json\", \"unmatched\": 0}}"
+     }
+    }
+   ]
+  },
+  {
+   "executionArn": "arn:aws:states:eu-west-1:111111111111:execution:content-review:cr-1031-asthma-leaflet",
+   "stateMachineArn": "arn:aws:states:eu-west-1:111111111111:stateMachine:content-review",
+   "name": "cr-1031-asthma-leaflet",
+   "status": "RUNNING",
+   "startDate": "2026-12-11T10:05:00Z",
+   "definitionKey": "f8bccf510811",
+   "events": [
+    {
+     "id": 1,
+     "type": "ExecutionStarted",
+     "timestamp": "2026-12-11T10:05:00Z",
+     "executionStartedEventDetails": {
+      "input": "{\"job\": \"cr-1031-asthma-leaflet\", \"brief_key\": \"briefs/cr-1031-asthma-leaflet.md\"}"
+     }
+    },
+    {
+     "id": 9,
+     "type": "TaskStateEntered",
+     "timestamp": "2026-12-11T10:07:00Z",
+     "stateEnteredEventDetails": {
+      "name": "MedicalReview",
+      "input": "{\"job\": \"cr-1031-asthma-leaflet\", \"brief_key\": \"briefs/cr-1031-asthma-leaflet.md\", \"draft\": {\"text_key\": \"drafts/cr-1031-asthma-leaflet.md\"}, \"citations\": {\"list_key\": \"citations/cr-1031-asthma-leaflet.json\", \"unmatched\": 0}}"
+     }
+    }
+   ]
+  },
+  {
+   "executionArn": "arn:aws:states:eu-west-1:111111111111:execution:content-review:cr-1034-eczema-web-page",
+   "stateMachineArn": "arn:aws:states:eu-west-1:111111111111:stateMachine:content-review",
+   "name": "cr-1034-eczema-web-page",
+   "status": "RUNNING",
+   "startDate": "2026-12-12T08:30:00Z",
+   "definitionKey": "f8bccf510811",
+   "events": [
+    {
+     "id": 1,
+     "type": "ExecutionStarted",
+     "timestamp": "2026-12-12T08:30:00Z",
+     "executionStartedEventDetails": {
+      "input": "{\"job\": \"cr-1034-eczema-web-page\", \"brief_key\": \"briefs/cr-1034-eczema-web-page.md\"}"
+     }
+    },
+    {
+     "id": 9,
+     "type": "TaskStateEntered",
+     "timestamp": "2026-12-12T08:32:00Z",
+     "stateEnteredEventDetails": {
+      "name": "MedicalReview",
+      "input": "{\"job\": \"cr-1034-eczema-web-page\", \"brief_key\": \"briefs/cr-1034-eczema-web-page.md\", \"draft\": {\"text_key\": \"drafts/cr-1034-eczema-web-page.md\"}, \"citations\": {\"list_key\": \"citations/cr-1034-eczema-web-page.json\", \"unmatched\": 0}}"
+     }
+    }
+   ]
+  },
+  {
+   "executionArn": "arn:aws:states:eu-west-1:111111111111:execution:content-review:cr-1037-vaccine-email",
+   "stateMachineArn": "arn:aws:states:eu-west-1:111111111111:stateMachine:content-review",
+   "name": "cr-1037-vaccine-email",
+   "status": "RUNNING",
+   "startDate": "2026-12-14T11:20:00Z",
+   "definitionKey": "f8bccf510811",
+   "events": [
+    {
+     "id": 1,
+     "type": "ExecutionStarted",
+     "timestamp": "2026-12-14T11:20:00Z",
+     "executionStartedEventDetails": {
+      "input": "{\"job\": \"cr-1037-vaccine-email\", \"brief_key\": \"briefs/cr-1037-vaccine-email.md\"}"
+     }
+    },
+    {
+     "id": 9,
+     "type": "TaskStateEntered",
+     "timestamp": "2026-12-14T11:22:00Z",
+     "stateEnteredEventDetails": {
+      "name": "MedicalReview",
+      "input": "{\"job\": \"cr-1037-vaccine-email\", \"brief_key\": \"briefs/cr-1037-vaccine-email.md\", \"draft\": {\"text_key\": \"drafts/cr-1037-vaccine-email.md\"}, \"citations\": {\"list_key\": \"citations/cr-1037-vaccine-email.json\", \"unmatched\": 0}}"
+     }
+    }
+   ]
+  },
+  {
+   "executionArn": "arn:aws:states:eu-west-1:111111111111:execution:content-review:cr-1039-diabetes-poster",
+   "stateMachineArn": "arn:aws:states:eu-west-1:111111111111:stateMachine:content-review",
+   "name": "cr-1039-diabetes-poster",
+   "status": "RUNNING",
+   "startDate": "2026-12-15T09:00:00Z",
+   "definitionKey": "f8bccf510811",
+   "events": [
+    {
+     "id": 1,
+     "type": "ExecutionStarted",
+     "timestamp": "2026-12-15T09:00:00Z",
+     "executionStartedEventDetails": {
+      "input": "{\"job\": \"cr-1039-diabetes-poster\", \"brief_key\": \"briefs/cr-1039-diabetes-poster.md\", \"market\": \"DE\"}"
+     }
+    },
+    {
+     "id": 9,
+     "type": "TaskStateEntered",
+     "timestamp": "2026-12-15T09:02:00Z",
+     "stateEnteredEventDetails": {
+      "name": "MedicalReview",
+      "input": "{\"job\": \"cr-1039-diabetes-poster\", \"brief_key\": \"briefs/cr-1039-diabetes-poster.md\", \"market\": \"DE\", \"draft\": {\"text_key\": \"drafts/cr-1039-diabetes-poster.md\"}, \"citations\": {\"list_key\": \"citations/cr-1039-diabetes-poster.json\", \"unmatched\": 0}}"
+     }
+    }
+   ]
+  },
+  {
+   "executionArn": "arn:aws:states:eu-west-1:111111111111:execution:content-review:cr-1040-gout-brochure",
+   "stateMachineArn": "arn:aws:states:eu-west-1:111111111111:stateMachine:content-review",
+   "name": "cr-1040-gout-brochure",
+   "status": "RUNNING",
+   "startDate": "2026-12-15T14:45:00Z",
+   "definitionKey": "f8bccf510811",
+   "events": [
+    {
+     "id": 1,
+     "type": "ExecutionStarted",
+     "timestamp": "2026-12-15T14:45:00Z",
+     "executionStartedEventDetails": {
+      "input": "{\"job\": \"cr-1040-gout-brochure\", \"brief_key\": \"briefs/cr-1040-gout-brochure.md\"}"
+     }
+    },
+    {
+     "id": 9,
+     "type": "TaskStateEntered",
+     "timestamp": "2026-12-15T14:47:00Z",
+     "stateEnteredEventDetails": {
+      "name": "MedicalReview",
+      "input": "{\"job\": \"cr-1040-gout-brochure\", \"brief_key\": \"briefs/cr-1040-gout-brochure.md\", \"draft\": {\"text_key\": \"drafts/cr-1040-gout-brochure.md\"}, \"citations\": {\"list_key\": \"citations/cr-1040-gout-brochure.json\", \"unmatched\": 0}}"
+     }
+    }
+   ]
+  },
+  {
+   "executionArn": "arn:aws:states:eu-west-1:111111111111:execution:content-review:cr-1042-epilepsy-video",
+   "stateMachineArn": "arn:aws:states:eu-west-1:111111111111:stateMachine:content-review",
+   "name": "cr-1042-epilepsy-video",
+   "status": "RUNNING",
+   "startDate": "2026-12-16T10:10:00Z",
+   "definitionKey": "f8bccf510811",
+   "events": [
+    {
+     "id": 1,
+     "type": "ExecutionStarted",
+     "timestamp": "2026-12-16T10:10:00Z",
+     "executionStartedEventDetails": {
+      "input": "{\"job\": \"cr-1042-epilepsy-video\", \"brief_key\": \"briefs/cr-1042-epilepsy-video.md\", \"market\": \"FR\"}"
+     }
+    },
+    {
+     "id": 9,
+     "type": "TaskStateEntered",
+     "timestamp": "2026-12-16T10:12:00Z",
+     "stateEnteredEventDetails": {
+      "name": "MedicalReview",
+      "input": "{\"job\": \"cr-1042-epilepsy-video\", \"brief_key\": \"briefs/cr-1042-epilepsy-video.md\", \"market\": \"FR\", \"draft\": {\"text_key\": \"drafts/cr-1042-epilepsy-video.md\"}, \"citations\": {\"list_key\": \"citations/cr-1042-epilepsy-video.json\", \"unmatched\": 0}}"
+     }
+    }
+   ]
+  },
+  {
+   "executionArn": "arn:aws:states:eu-west-1:111111111111:execution:content-review:cr-1043-psoriasis-app-copy",
+   "stateMachineArn": "arn:aws:states:eu-west-1:111111111111:stateMachine:content-review",
+   "name": "cr-1043-psoriasis-app-copy",
+   "status": "RUNNING",
+   "startDate": "2026-12-17T08:55:00Z",
+   "definitionKey": "f8bccf510811",
+   "events": [
+    {
+     "id": 1,
+     "type": "ExecutionStarted",
+     "timestamp": "2026-12-17T08:55:00Z",
+     "executionStartedEventDetails": {
+      "input": "{\"job\": \"cr-1043-psoriasis-app-copy\", \"brief_key\": \"briefs/cr-1043-psoriasis-app-copy.md\"}"
+     }
+    },
+    {
+     "id": 9,
+     "type": "TaskStateEntered",
+     "timestamp": "2026-12-17T08:57:00Z",
+     "stateEnteredEventDetails": {
+      "name": "CheckCitations",
+      "input": "{\"job\": \"cr-1043-psoriasis-app-copy\", \"brief_key\": \"briefs/cr-1043-psoriasis-app-copy.md\", \"draft\": {\"text_key\": \"drafts/cr-1043-psoriasis-app-copy.md\"}}"
+     }
+    }
+   ]
+  },
+  {
+   "executionArn": "arn:aws:states:eu-west-1:111111111111:execution:safety-intake:si-208-rash-report",
+   "stateMachineArn": "arn:aws:states:eu-west-1:111111111111:stateMachine:safety-intake",
+   "name": "si-208-rash-report",
+   "status": "RUNNING",
+   "startDate": "2026-12-14T11:00:00Z",
+   "definitionKey": "30443ce2e0e9",
+   "events": [
+    {
+     "id": 1,
+     "type": "ExecutionStarted",
+     "timestamp": "2026-12-14T11:00:00Z",
+     "executionStartedEventDetails": {
+      "input": "{\"job\": \"si-208-rash-report\", \"source\": \"mailbox\"}"
+     }
+    },
+    {
+     "id": 9,
+     "type": "TaskStateEntered",
+     "timestamp": "2026-12-14T11:02:00Z",
+     "stateEnteredEventDetails": {
+      "name": "SafetyReview",
+      "input": "{\"job\": \"si-208-rash-report\", \"source\": \"mailbox\", \"report\": {\"report_key\": \"reports/si-208-rash-report.json\"}}"
+     }
+    }
+   ]
+  },
+  {
+   "executionArn": "arn:aws:states:eu-west-1:111111111111:execution:safety-intake:si-211-dizziness-report",
+   "stateMachineArn": "arn:aws:states:eu-west-1:111111111111:stateMachine:safety-intake",
+   "name": "si-211-dizziness-report",
+   "status": "RUNNING",
+   "startDate": "2026-12-15T08:00:00Z",
+   "definitionKey": "30443ce2e0e9",
+   "events": [
+    {
+     "id": 1,
+     "type": "ExecutionStarted",
+     "timestamp": "2026-12-15T08:00:00Z",
+     "executionStartedEventDetails": {
+      "input": "{\"job\": \"si-211-dizziness-report\", \"source\": \"mailbox\"}"
+     }
+    },
+    {
+     "id": 9,
+     "type": "TaskStateEntered",
+     "timestamp": "2026-12-15T08:02:00Z",
+     "stateEnteredEventDetails": {
+      "name": "SafetyReview",
+      "input": "{\"job\": \"si-211-dizziness-report\", \"source\": \"mailbox\", \"report\": {\"report_key\": \"reports/si-211-dizziness-report.json\"}}"
+     }
+    }
+   ]
+  },
+  {
+   "executionArn": "arn:aws:states:eu-west-1:111111111111:execution:safety-intake:si-212-nausea-report",
+   "stateMachineArn": "arn:aws:states:eu-west-1:111111111111:stateMachine:safety-intake",
+   "name": "si-212-nausea-report",
+   "status": "RUNNING",
+   "startDate": "2026-12-15T13:25:00Z",
+   "definitionKey": "30443ce2e0e9",
+   "events": [
+    {
+     "id": 1,
+     "type": "ExecutionStarted",
+     "timestamp": "2026-12-15T13:25:00Z",
+     "executionStartedEventDetails": {
+      "input": "{\"job\": \"si-212-nausea-report\", \"source\": \"mailbox\"}"
+     }
+    },
+    {
+     "id": 9,
+     "type": "TaskStateEntered",
+     "timestamp": "2026-12-15T13:27:00Z",
+     "stateEnteredEventDetails": {
+      "name": "SafetyReview",
+      "input": "{\"job\": \"si-212-nausea-report\", \"source\": \"mailbox\", \"report\": {\"report_key\": \"reports/si-212-nausea-report.json\"}}"
+     }
+    }
+   ]
+  },
+  {
+   "executionArn": "arn:aws:states:eu-west-1:111111111111:execution:safety-intake:si-214-fainting-report",
+   "stateMachineArn": "arn:aws:states:eu-west-1:111111111111:stateMachine:safety-intake",
+   "name": "si-214-fainting-report",
+   "status": "RUNNING",
+   "startDate": "2026-12-16T07:50:00Z",
+   "definitionKey": "30443ce2e0e9",
+   "events": [
+    {
+     "id": 1,
+     "type": "ExecutionStarted",
+     "timestamp": "2026-12-16T07:50:00Z",
+     "executionStartedEventDetails": {
+      "input": "{\"job\": \"si-214-fainting-report\", \"source\": \"mailbox\"}"
+     }
+    },
+    {
+     "id": 9,
+     "type": "TaskStateEntered",
+     "timestamp": "2026-12-16T07:52:00Z",
+     "stateEnteredEventDetails": {
+      "name": "SafetyReview",
+      "input": "{\"job\": \"si-214-fainting-report\", \"source\": \"mailbox\", \"report\": {\"report_key\": \"reports/si-214-fainting-report.json\"}}"
+     }
+    }
+   ]
+  },
+  {
+   "executionArn": "arn:aws:states:eu-west-1:111111111111:execution:safety-intake:si-215-headache-report",
+   "stateMachineArn": "arn:aws:states:eu-west-1:111111111111:stateMachine:safety-intake",
+   "name": "si-215-headache-report",
+   "status": "RUNNING",
+   "startDate": "2026-12-16T12:15:00Z",
+   "definitionKey": "30443ce2e0e9",
+   "events": [
+    {
+     "id": 1,
+     "type": "ExecutionStarted",
+     "timestamp": "2026-12-16T12:15:00Z",
+     "executionStartedEventDetails": {
+      "input": "{\"job\": \"si-215-headache-report\", \"source\": \"mailbox\"}"
+     }
+    },
+    {
+     "id": 9,
+     "type": "TaskStateEntered",
+     "timestamp": "2026-12-16T12:17:00Z",
+     "stateEnteredEventDetails": {
+      "name": "SafetyReview",
+      "input": "{\"job\": \"si-215-headache-report\", \"source\": \"mailbox\", \"report\": {\"report_key\": \"reports/si-215-headache-report.json\"}}"
+     }
+    }
+   ]
+  },
+  {
+   "executionArn": "arn:aws:states:eu-west-1:111111111111:execution:safety-intake:si-216-swelling-report",
+   "stateMachineArn": "arn:aws:states:eu-west-1:111111111111:stateMachine:safety-intake",
+   "name": "si-216-swelling-report",
+   "status": "RUNNING",
+   "startDate": "2026-12-16T15:00:00Z",
+   "definitionKey": "30443ce2e0e9",
+   "events": [
+    {
+     "id": 1,
+     "type": "ExecutionStarted",
+     "timestamp": "2026-12-16T15:00:00Z",
+     "executionStartedEventDetails": {
+      "input": "{\"job\": \"si-216-swelling-report\", \"source\": \"mailbox\"}"
+     }
+    },
+    {
+     "id": 9,
+     "type": "TaskStateEntered",
+     "timestamp": "2026-12-16T15:02:00Z",
+     "stateEnteredEventDetails": {
+      "name": "SafetyReview",
+      "input": "{\"job\": \"si-216-swelling-report\", \"source\": \"mailbox\", \"report\": {\"report_key\": \"reports/si-216-swelling-report.json\"}}"
+     }
+    }
+   ]
+  },
+  {
+   "executionArn": "arn:aws:states:eu-west-1:111111111111:execution:congress-summary:cs-66-oncology-day-one",
+   "stateMachineArn": "arn:aws:states:eu-west-1:111111111111:stateMachine:congress-summary",
+   "name": "cs-66-oncology-day-one",
+   "status": "RUNNING",
+   "startDate": "2026-12-10T19:00:00Z",
+   "definitionKey": "6794386908ef",
+   "events": [
+    {
+     "id": 1,
+     "type": "ExecutionStarted",
+     "timestamp": "2026-12-10T19:00:00Z",
+     "executionStartedEventDetails": {
+      "input": "{\"job\": \"cs-66-oncology-day-one\", \"notes\": \"\", \"embargo\": \"2026-12-21T07:00:00Z\"}"
+     }
+    },
+    {
+     "id": 9,
+     "type": "WaitStateEntered",
+     "timestamp": "2026-12-10T19:02:00Z",
+     "stateEnteredEventDetails": {
+      "name": "WaitForEmbargo",
+      "input": "{\"job\": \"cs-66-oncology-day-one\", \"notes\": \"notes/cs-66-oncology-day-one.md\", \"embargo\": \"2026-12-21T07:00:00Z\", \"step\": {\"tool\": \"write\"}, \"summary\": {\"summary_key\": \"summaries/cs-66-oncology-day-one.md\"}}"
+     }
+    }
+   ]
+  },
+  {
+   "executionArn": "arn:aws:states:eu-west-1:111111111111:execution:congress-summary:cs-67-oncology-day-two",
+   "stateMachineArn": "arn:aws:states:eu-west-1:111111111111:stateMachine:congress-summary",
+   "name": "cs-67-oncology-day-two",
+   "status": "RUNNING",
+   "startDate": "2026-12-11T09:30:00Z",
+   "definitionKey": "6794386908ef",
+   "events": [
+    {
+     "id": 1,
+     "type": "ExecutionStarted",
+     "timestamp": "2026-12-11T09:30:00Z",
+     "executionStartedEventDetails": {
+      "input": "{\"job\": \"cs-67-oncology-day-two\", \"notes\": \"\", \"embargo\": \"2026-12-21T07:00:00Z\"}"
+     }
+    },
+    {
+     "id": 9,
+     "type": "WaitStateEntered",
+     "timestamp": "2026-12-11T09:32:00Z",
+     "stateEnteredEventDetails": {
+      "name": "WaitForEmbargo",
+      "input": "{\"job\": \"cs-67-oncology-day-two\", \"notes\": \"notes/cs-67-oncology-day-two.md\", \"embargo\": \"2026-12-21T07:00:00Z\", \"step\": {\"tool\": \"write\"}, \"summary\": {\"summary_key\": \"summaries/cs-67-oncology-day-two.md\"}}"
+     }
+    }
+   ]
+  },
+  {
+   "executionArn": "arn:aws:states:eu-west-1:111111111111:execution:congress-summary:cs-68-cardiology-posters",
+   "stateMachineArn": "arn:aws:states:eu-west-1:111111111111:stateMachine:congress-summary",
+   "name": "cs-68-cardiology-posters",
+   "status": "RUNNING",
+   "startDate": "2026-12-13T16:00:00Z",
+   "definitionKey": "6794386908ef",
+   "events": [
+    {
+     "id": 1,
+     "type": "ExecutionStarted",
+     "timestamp": "2026-12-13T16:00:00Z",
+     "executionStartedEventDetails": {
+      "input": "{\"job\": \"cs-68-cardiology-posters\", \"notes\": \"\", \"embargo\": \"2026-12-21T07:00:00Z\"}"
+     }
+    },
+    {
+     "id": 9,
+     "type": "WaitStateEntered",
+     "timestamp": "2026-12-13T16:02:00Z",
+     "stateEnteredEventDetails": {
+      "name": "WaitForEmbargo",
+      "input": "{\"job\": \"cs-68-cardiology-posters\", \"notes\": \"notes/cs-68-cardiology-posters.md\", \"embargo\": \"2026-12-21T07:00:00Z\", \"step\": {\"tool\": \"write\"}, \"summary\": {\"summary_key\": \"summaries/cs-68-cardiology-posters.md\"}}"
+     }
+    }
+   ]
+  },
+  {
+   "executionArn": "arn:aws:states:eu-west-1:111111111111:execution:congress-summary:cs-70-neurology-late-breakers",
+   "stateMachineArn": "arn:aws:states:eu-west-1:111111111111:stateMachine:congress-summary",
+   "name": "cs-70-neurology-late-breakers",
+   "status": "RUNNING",
+   "startDate": "2026-12-15T10:00:00Z",
+   "definitionKey": "6794386908ef",
+   "events": [
+    {
+     "id": 1,
+     "type": "ExecutionStarted",
+     "timestamp": "2026-12-15T10:00:00Z",
+     "executionStartedEventDetails": {
+      "input": "{\"job\": \"cs-70-neurology-late-breakers\", \"notes\": \"\", \"embargo\": \"2026-12-21T07:00:00Z\"}"
+     }
+    },
+    {
+     "id": 9,
+     "type": "TaskStateEntered",
+     "timestamp": "2026-12-15T10:02:00Z",
+     "stateEnteredEventDetails": {
+      "name": "AskEditor",
+      "input": "{\"job\": \"cs-70-neurology-late-breakers\", \"notes\": \"notes/cs-70-neurology-late-breakers.md\", \"embargo\": \"2026-12-21T07:00:00Z\", \"step\": {\"tool\": \"ask_editor\"}}"
+     }
+    }
+   ]
+  },
+  {
+   "executionArn": "arn:aws:states:eu-west-1:111111111111:execution:congress-summary:cs-71-respiratory-abstracts",
+   "stateMachineArn": "arn:aws:states:eu-west-1:111111111111:stateMachine:congress-summary",
+   "name": "cs-71-respiratory-abstracts",
+   "status": "RUNNING",
+   "startDate": "2026-12-16T09:00:00Z",
+   "definitionKey": "6794386908ef",
+   "events": [
+    {
+     "id": 1,
+     "type": "ExecutionStarted",
+     "timestamp": "2026-12-16T09:00:00Z",
+     "executionStartedEventDetails": {
+      "input": "{\"job\": \"cs-71-respiratory-abstracts\", \"notes\": \"\", \"embargo\": \"2026-12-21T07:00:00Z\"}"
+     }
+    },
+    {
+     "id": 9,
+     "type": "TaskStateEntered",
+     "timestamp": "2026-12-16T09:02:00Z",
+     "stateEnteredEventDetails": {
+      "name": "AskEditor",
+      "input": "{\"job\": \"cs-71-respiratory-abstracts\", \"notes\": \"notes/cs-71-respiratory-abstracts.md\", \"embargo\": \"2026-12-21T07:00:00Z\", \"step\": {\"tool\": \"ask_editor\"}}"
+     }
+    }
+   ]
+  },
+  {
+   "executionArn": "arn:aws:states:eu-west-1:111111111111:execution:congress-summary:cs-72-dermatology-symposium",
+   "stateMachineArn": "arn:aws:states:eu-west-1:111111111111:stateMachine:congress-summary",
+   "name": "cs-72-dermatology-symposium",
+   "status": "RUNNING",
+   "startDate": "2026-12-16T17:30:00Z",
+   "definitionKey": "6794386908ef",
+   "events": [
+    {
+     "id": 1,
+     "type": "ExecutionStarted",
+     "timestamp": "2026-12-16T17:30:00Z",
+     "executionStartedEventDetails": {
+      "input": "{\"job\": \"cs-72-dermatology-symposium\", \"notes\": \"\", \"embargo\": \"2026-12-21T07:00:00Z\"}"
+     }
+    },
+    {
+     "id": 9,
+     "type": "TaskStateEntered",
+     "timestamp": "2026-12-16T17:32:00Z",
+     "stateEnteredEventDetails": {
+      "name": "AskEditor",
+      "input": "{\"job\": \"cs-72-dermatology-symposium\", \"notes\": \"notes/cs-72-dermatology-symposium.md\", \"embargo\": \"2026-12-21T07:00:00Z\", \"step\": {\"tool\": \"ask_editor\"}}"
+     }
+    }
+   ]
+  },
+  {
+   "executionArn": "arn:aws:states:eu-west-1:111111111111:execution:congress-summary:cs-73-rheumatology-posters",
+   "stateMachineArn": "arn:aws:states:eu-west-1:111111111111:stateMachine:congress-summary",
+   "name": "cs-73-rheumatology-posters",
+   "status": "RUNNING",
+   "startDate": "2026-12-17T08:58:00Z",
+   "definitionKey": "6794386908ef",
+   "events": [
+    {
+     "id": 1,
+     "type": "ExecutionStarted",
+     "timestamp": "2026-12-17T08:58:00Z",
+     "executionStartedEventDetails": {
+      "input": "{\"job\": \"cs-73-rheumatology-posters\", \"notes\": \"\", \"embargo\": \"2026-12-21T07:00:00Z\"}"
+     }
+    },
+    {
+     "id": 9,
+     "type": "TaskStateEntered",
+     "timestamp": "2026-12-17T09:00:00Z",
+     "stateEnteredEventDetails": {
+      "name": "WriteSummary",
+      "input": "{\"job\": \"cs-73-rheumatology-posters\", \"notes\": \"notes/cs-73-rheumatology-posters.md\", \"embargo\": \"2026-12-21T07:00:00Z\", \"step\": {\"tool\": \"write\"}}"
+     }
+    }
+   ]
+  }
+ ]
+}

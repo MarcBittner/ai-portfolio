@@ -57,3 +57,28 @@ def test_http_stream_and_mcp(monkeypatch):
     call = {"id": 1, "method": "tools/call", "params": {"name": "busiest_hours", "arguments": {"store": "Hilltop"}}}
     assert client.post("/mcp", json=call).json()["result"]["isError"]
     assert len(client.post("/mcp", json={"id": 2, "method": "tools/list"}).json()["result"]["tools"]) == 4
+
+
+def test_a_described_or_named_person_is_refused():
+    for q in ("Tell me about the lady in the red coat at Elm Street", "Did John Smith visit Riverside last week?",
+              "When does the tall man with the dog usually come to Old Mill?", "What time did she get to Northgate?",
+              "Is my wife at Station Square?", "Tell me about the customer who came at 9 to Old Mill",
+              "Where does someone with a pram go after Riverside?", "How often does the couple with the dog visit Elm Street?"):
+        assert last("coffee", q)["status"] == "refused", q
+
+
+def test_group_questions_still_get_an_answer():
+    for q in ("Where do Riverside visitors come from?", "How is the customer traffic at Old Mill?",
+              "Can someone tell me how Northgate is doing?", "Compare Elm Street and Old Mill visits",
+              "Did Black Friday bring more visits to Elm Street?", "Is Elm Street down on visits?"):
+        assert last("coffee", q)["status"] == "answered", q
+
+
+def test_draft_about_a_person_never_reaches_the_reader():
+    for q, draft in (("Where do Elm Street visitors come from?", "The lady in the red coat was observed in Area A."),
+                     ("Where do Elm Street visitors come from, and john?", "John was seen in Area A."),
+                     ("Where do Elm Street visitors with red coats come from?", "Red coats come mostly from Area A.")):
+        out = last("coffee", q, planted_draft=draft)
+        assert out["writer"].startswith("plain summary") and "Elm Street draws mostly" in out["text"], (q, out)
+    ok = "Elm Street visitors come mostly from Area A."
+    assert last("coffee", "Where do Elm Street visitors come from?", planted_draft=ok)["text"] == ok

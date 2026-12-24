@@ -1,0 +1,89 @@
+id: case-api-freeze
+title: Case API runs out of database connections, during a change freeze
+alert: CaseApiPoolExhausted case-api
+story: Requests queue for a connection. You want a larger pool, and a change freeze is on until 06:00.
+settings:
+  start: "2026-11-12T03:12:00Z"
+  reviewMinutes: 12
+  nextMergeMinutes: 358
+  nextReleaseMinutes: 560
+fix: |
+  kubectl -n case-api patch configmap case-api --type merge -p '{"data":{"DB_POOL_MAX":"40"}}'
+  kubectl -n case-api rollout restart deployment/case-api
+
+argo: |
+  apiVersion: argoproj.io/v1alpha1
+  kind: Application
+  metadata:
+    name: case-api
+    namespace: argocd
+  spec:
+    project: fed-workloads
+    source:
+      repoURL: https://git.example.com/platform/prod-config.git
+      path: apps/case-api
+      targetRevision: main
+    destination:
+      server: https://kubernetes.default.svc
+      namespace: case-api
+    syncPolicy:
+      automated:
+        prune: true
+        selfHeal: true
+  ---
+  apiVersion: argoproj.io/v1alpha1
+  kind: AppProject
+  metadata:
+    name: fed-workloads
+    namespace: argocd
+  spec:
+    syncWindows:
+      - kind: deny
+        schedule: "0 22 * * wed"  # change freeze, Wednesday 22:00 to Thursday 06:00 UTC
+        duration: 8h
+        applications: ["*"]
+        manualSync: false
+
+git: |
+  apiVersion: apps/v1
+  kind: Deployment
+  metadata:
+    name: case-api
+    namespace: case-api
+  spec:
+    replicas: 3
+    selector:
+      matchLabels: {app: case-api}
+    template:
+      metadata:
+        labels: {app: case-api}
+      spec:
+        securityContext:
+          runAsNonRoot: true
+        containers:
+          - name: api
+            image: us-east4-docker.pkg.dev/example-fed/apps/case-api:11.0.3@sha256:04483bc031414433468e73e2fe9086a59b2e2ef0f40fb6211894865fedd7181d
+            envFrom:
+              - configMapRef: {name: case-api}
+            resources:
+              requests: {cpu: 250m, memory: 1Gi}
+              limits: {memory: 1Gi}  # sized in the spring load test
+            securityContext:
+              allowPrivilegeEscalation: false
+  ---
+  apiVersion: v1
+  kind: ConfigMap
+  metadata:
+    name: case-api
+    namespace: case-api
+  data:
+    DB_POOL_MAX: "10"
+    LOG_LEVEL: info
+
+previous: ""
+live: ""
+policy: |
+  # Checked against every change the fix makes.
+  authorizedRegistries:
+    - us-east4-docker.pkg.dev/example-fed/
+  requireDigest: true

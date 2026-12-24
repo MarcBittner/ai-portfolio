@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Health plan release and delivery desk</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font:15px/1.45 system-ui,sans-serif;background:#f4f6f8;color:#17212b}
+header{background:#10303f;color:#fff;padding:14px 18px}
+header h1{margin:0;font-size:20px}header p{margin:4px 0 0;color:#c9dbe4}
+main{max-width:1200px;margin:0 auto;padding:14px}
+nav{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
+button,select,input{font:inherit;max-width:100%;padding:6px 11px;border:1px solid #9fb0bc;border-radius:6px;background:#fff;color:#17212b}
+button{cursor:pointer}button.on,button.go{background:#0b6e75;border-color:#0b6e75;color:#fff}
+section{display:none}section.show{display:block}
+.card{background:#fff;border:1px solid #dbe2e8;border-radius:8px;padding:12px;margin-bottom:12px}
+.card h2{margin:0 0 8px;font-size:16px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.stats{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:12px}
+.stat{flex:1 1 180px;background:#fff;border:1px solid #dbe2e8;border-radius:8px;padding:10px 12px}
+.stat b{display:block;font-size:22px}.stat span{color:#566873;font-size:13px}
+.wrap{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{text-align:left;padding:6px 8px;border-bottom:1px solid #e3e9ee;vertical-align:top}
+th{color:#566873;font-weight:600;white-space:nowrap}
+td.d,td button{white-space:nowrap}
+.tag{display:inline-block;padding:1px 8px;border-radius:10px;font-size:12px;font-weight:600;white-space:nowrap}
+.ok{background:#d9f2e1;color:#13622f}.bad{background:#fbe0dd;color:#98221a}.warn{background:#fdefcf;color:#7a5200}
+label{display:flex;gap:6px;align-items:center}
+.note{color:#566873;font-size:13px}pre{white-space:pre-wrap;margin:6px 0 0;font:13px/1.5 ui-monospace,monospace}
+#verdict{font-weight:600}
+</style></head><body>
+<header><h1>Health plan release and delivery desk</h1>
+<p>Will each health plan get what was promised, and is the next release of the member agent safe to ship? All data is invented.</p></header>
+<main>
+<nav><button data-tab="board" class="on">1 Delivery commitments</button><button data-tab="release">2 Release gate</button><button data-tab="client">3 Client update</button></nav>
+
+<section id="board" class="show">
+ <div class="stats" id="stats"></div>
+ <div class="card"><h2>Promises to health plans this quarter</h2>
+  <p class="note" id="boardNote"></p><div class="wrap"><table><thead><tr><th>Health plan and promise</th><th>Squad</th><th>Accountable owner</th><th>Open items</th><th>Due</th><th>Forecast</th><th>Status</th><th>Change scope</th></tr></thead><tbody id="commitments"></tbody></table></div></div>
+</section>
+
+<section id="release">
+ <div class="card"><h2>Release candidate 2027.01.0 of the member action agent</h2>
+  <p class="note">The build still carries single-client defaults. Turn a fix on and every member case is run again.</p>
+  <div id="fixes"></div>
+  <label><input type="checkbox" id="onboard"> Onboard a fourth health plan (configuration only)</label>
+  <p id="verdict" role="status"></p>
+  <div class="row"><input id="approver" placeholder="Approver name" aria-label="Approver name"><button class="go" id="ship">Ship release</button></div>
+  <p id="shipResult" role="status"></p></div>
+ <div class="card"><h2>Health plan configurations</h2><div class="wrap"><table><thead><tr><th>Health plan</th><th>Quiet hours</th><th>Channels</th><th>Languages</th><th>Actions bought</th><th>Failing cases</th></tr></thead><tbody id="plans"></tbody></table></div></div>
+ <div class="card"><h2>Member cases</h2><div class="row"><label><input type="checkbox" id="onlyFail"> Show failures only</label></div>
+  <div class="wrap"><table><thead><tr><th>Case</th><th>Health plan</th><th>Need</th><th>Attempt</th><th>Contract requires</th><th>Build did</th><th>Result</th><th></th></tr></thead><tbody id="cases"></tbody></table></div>
+  <pre id="trace"></pre></div>
+</section>
+
+<section id="client">
+ <div class="card"><h2>Update for a health plan's CIO</h2>
+  <p class="note">Code computes the facts from the delivery board. A model words them. A draft with a new number or a promise is refused.</p>
+  <div class="row"><select id="clientPick" aria-label="Health plan"></select><button class="go" id="draft">Draft update</button></div>
+  <p id="draftNote" class="note" role="status"></p><p id="draftText"></p>
+  <h2>Facts the draft may use</h2><pre id="facts"></pre></div>
+</section>
+</main>
+<script>
+const $=id=>document.getElementById(id), state={owners:{},deferred:{},fixes:[],onboard:false};
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+async function post(path,body){const r=await fetch(path,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(body)});const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(typeof j.detail==='string'?j.detail:'request failed ('+r.status+')');return j}
+const words={send:'contact the member',wait:'wait for allowed hours',no_contact:'do not contact',pharmacist_review:'hold for pharmacist',coordinator_review:'hold for coordinator',not_offered:'do not offer'};
+
+async function loadBoard(){
+ const d=await post('/api/board',{owners:state.owners,deferred:state.deferred});
+ const a=d.measures.before,b=d.measures.recent,late=d.commitments.filter(c=>c.status==='late').length,none=d.commitments.filter(c=>!c.owner).length;
+ $('stats').innerHTML=[['Promises late or unowned',late+' late, '+none+' unowned','of '+d.commitments.length],
+  ['Releases per week',b.releases_per_week,'was '+a.releases_per_week+' six weeks earlier'],['Lead time to production',b.lead_time_days+' days','was '+a.lead_time_days+' days'],
+  ['Changes that failed',b.change_failure_pct+'%','was '+a.change_failure_pct+'%'],['Time to restore',b.restore_hours+' h','was '+a.restore_hours+' h']]
+  .map(s=>'<div class="stat"><span>'+s[0]+'</span><b>'+s[1]+'</b><span>'+s[2]+'</span></div>').join('');
+ $('boardNote').textContent='Today is '+d.today+'. Forecast is the date '+d.confidence_pct+'% of replayed futures finish by, from each squad\'s last eight weeks. A squad works its promises in due date order.';
+ $('commitments').innerHTML=d.commitments.map(c=>'<tr><td><b>'+esc(c.client)+'</b><br>'+esc(c.what)+'</td><td>'+c.squad+'</td><td><select data-owner="'+c.id+'" aria-label="Owner of '+c.id+'"><option value="">no owner</option>'+d.owners.map(o=>'<option'+(o===c.owner?' selected':'')+'>'+o+'</option>').join('')+'</select></td><td>'+c.items+(c.deferred?' <span class="note">('+c.deferred+' moved)</span>':'')+'</td><td class="d">'+c.due+'</td><td class="d">'+c.forecast+'</td><td><span class="tag '+(c.status==='on track'?'ok':c.status==='late'?'bad':'warn')+'">'+(c.status==='late'?c.days_late+' days late':c.status)+'</span></td><td><button data-defer="'+c.id+'">Move 4 items later</button>'+(c.deferred?' <button data-restore="'+c.id+'">Restore</button>':'')+'</td></tr>').join('');
+}
+async function loadEvals(){
+ const d=await post('/api/evals',{fixes:state.fixes,onboard:state.onboard});
+ $('fixes').innerHTML=d.fixes.map(f=>'<label><input type="checkbox" data-fix="'+f.id+'"'+(f.on?' checked':'')+'> '+esc(f.label)+'</label>').join('');
+ $('verdict').innerHTML=d.failed?'<span class="tag bad">Blocked</span> '+d.failed+' of '+d.total+' member cases fail':'<span class="tag ok">Ready</span> all '+d.total+' member cases pass. Name an approver to ship.';
+ $('plans').innerHTML=d.plans.map(p=>'<tr><td>'+esc(p.name)+'</td><td>'+p.quiet+'</td><td>'+p.channels+'</td><td>'+p.languages+'</td><td>'+esc(p.actions)+'</td><td><span class="tag '+(p.failed?'bad':'ok')+'">'+p.failed+'</span></td></tr>').join('');
+ state.cases=d.cases;drawCases();$('shipResult').textContent='';
+}
+function drawCases(){
+ $('cases').innerHTML=(state.cases||[]).filter(c=>!$('onlyFail').checked||!c.passed).map(c=>'<tr><td>'+c.id+'</td><td>'+esc(c.plan)+'</td><td>'+c.need+(c.note?'<br><span class="note">Member wrote: '+esc(c.note)+'</span>':'')+'</td><td>'+c.when+'</td><td>'+words[c.expected]+'</td><td>'+words[c.got]+'</td><td><span class="tag '+(c.passed?'ok':'bad')+'">'+(c.passed?'pass':'fail')+'</span></td><td><button data-trace="'+c.id+'">Trace</button></td></tr>').join('');
+}
+document.addEventListener('click',async e=>{
+ const t=e.target.closest('button');if(!t)return;
+ if(t.dataset.tab){document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b===t));document.querySelectorAll('section').forEach(s=>s.classList.toggle('show',s.id===t.dataset.tab));return}
+ if(t.dataset.defer){state.deferred[t.dataset.defer]=(state.deferred[t.dataset.defer]||0)+4;return loadBoard()}
+ if(t.dataset.restore){delete state.deferred[t.dataset.restore];return loadBoard()}
+ if(t.dataset.trace){const c=state.cases.find(x=>x.id===t.dataset.trace);$('trace').textContent=c.id+' trace\n'+c.trace.join('\n');return}
+ if(t.id==='ship'){try{const r=await post('/api/ship',{fixes:state.fixes,onboard:state.onboard,approver:$('approver').value});$('shipResult').textContent='Shipped 2027.01.0, approved by '+r.approver+', '+r.passed+' of '+r.total+' cases passed. Rollback target '+r.rollback_to+'.'}catch(x){$('shipResult').textContent='Not shipped: '+x.message}return}
+ if(t.id==='draft'){t.disabled=true;$('draftNote').textContent='Drafting, this can take half a minute.';$('draftText').textContent='';try{const r=await post('/api/update',{client:$('clientPick').value,owners:state.owners,deferred:state.deferred});$('draftText').textContent=r.text;$('draftNote').textContent='Written by '+r.by+': '+r.note+'.';$('facts').textContent=r.facts}catch(x){$('draftNote').textContent=x.message}t.disabled=false}
+});
+document.addEventListener('change',e=>{
+ const t=e.target;
+ if(t.dataset.owner){state.owners[t.dataset.owner]=t.value;loadBoard()}
+ if(t.dataset.fix){state.fixes=t.checked?[...state.fixes,t.dataset.fix]:state.fixes.filter(f=>f!==t.dataset.fix);loadEvals()}
+ if(t.id==='onboard'){state.onboard=t.checked;loadEvals()}
+ if(t.id==='onlyFail')drawCases();
+});
+$('clientPick').innerHTML=['Cedar Valley Health Plan','Harbor Community Health','Prairie Mutual'].map(n=>'<option>'+n+'</option>').join('');
+loadBoard();loadEvals();
+</script></body></html>

@@ -1,0 +1,3 @@
+instance_type,on_demand,spot
+r6i.16xlarge,4.032,1.41
+m6i.16xlarge,3.072,1.15
