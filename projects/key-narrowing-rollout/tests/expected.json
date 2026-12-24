@@ -1,0 +1,66 @@
+{
+  "about": "Written by hand from the timetable of the twelve callers, before the code. Proposal: days 1 to 60. laterRefused: calls of days 61 to 90 the proposal would refuse.",
+  "couldDo": 158,
+  "brokenByRoles": ["nightly-sync", "preview-bot", "router-config", "schema-docs", "security-ops", "shared-release-key"],
+  "keys": {
+    "ci-publish-2022": {
+      "advice": "narrow", "laterRefused": 0,
+      "grants": [
+        { "action": "schema.check", "kind": "list", "resources": ["shop/prod/orders", "shop/prod/payments", "shop/staging/orders", "shop/staging/payments"] },
+        { "action": "schema.publish", "kind": "list", "resources": ["shop/prod/orders", "shop/prod/payments", "shop/staging/orders", "shop/staging/payments"] }
+      ]
+    },
+    "nightly-sync": {
+      "advice": "narrow", "laterRefused": 0,
+      "grants": [{ "action": "schema.publish", "kind": "list", "resources": ["shop/staging/catalog", "shop/staging/search"] }]
+    },
+    "preview-bot": {
+      "advice": "ask", "laterRefused": 42, "offers": ["environment.create shop/pr-", "environment.delete shop/pr-"],
+      "grants": [
+        { "action": "environment.create", "kind": "list", "range": ["shop/pr-", 401, 443] },
+        { "action": "environment.delete", "kind": "list", "range": ["shop/pr-", 401, 443] }
+      ]
+    },
+    "year-end-report": { "advice": "ask", "laterRefused": 1, "refusedOn": "2026-11-20", "grants": [] },
+    "monthly-invoice": {
+      "advice": "ask", "laterRefused": 0,
+      "grants": [{ "action": "usage.read", "kind": "list", "resources": ["backoffice/prod", "logistics/prod", "shop/prod"] }]
+    },
+    "legacy-deploy-hook": { "advice": "revoke", "laterRefused": 0, "grants": [] },
+    "shared-release-key": {
+      "advice": "split", "laterRefused": 0, "agents": ["member-sync", "release-bot"],
+      "grants": [
+        { "action": "member.invite", "kind": "one", "resources": ["org"] },
+        { "action": "schema.publish", "kind": "list", "resources": ["logistics/prod/shipments", "logistics/prod/tracking"] }
+      ]
+    },
+    "schema-docs": {
+      "advice": "narrow", "laterRefused": 0,
+      "grants": [
+        { "action": "schema.read", "kind": "environment", "resources": ["shop/prod/"] },
+        { "action": "schema.read", "kind": "environment", "resources": ["shop/staging/"] },
+        { "action": "usage.read", "kind": "one", "resources": ["shop/prod"] }
+      ]
+    },
+    "usage-reporter": {
+      "advice": "narrow", "laterRefused": 0,
+      "grants": [{ "action": "usage.report", "kind": "list", "resources": ["logistics/prod", "shop/prod"] }]
+    },
+    "router-config": {
+      "advice": "narrow", "laterRefused": 0,
+      "grants": [{ "action": "routing.write", "kind": "list", "resources": ["logistics/prod", "logistics/staging"] }]
+    },
+    "inventory-scan": {
+      "advice": "narrow", "laterRefused": 0,
+      "grants": [{ "action": "usage.read", "kind": "all", "resources": ["*"] }]
+    },
+    "security-ops": {
+      "advice": "narrow", "laterRefused": 0,
+      "grants": [
+        { "action": "audit.export", "kind": "one", "resources": ["org"] },
+        { "action": "key.create", "kind": "one", "resources": ["org"] },
+        { "action": "key.revoke", "kind": "one", "resources": ["org"] }
+      ]
+    }
+  }
+}
