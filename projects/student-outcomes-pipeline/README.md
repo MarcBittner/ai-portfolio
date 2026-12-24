@@ -1,37 +1,89 @@
-# student-outcomes-pipeline
+# Student Outcomes Pipeline
 
-[![CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![Live demo](https://img.shields.io/badge/live-demo-2ea44f)](https://student-outcomes-pipeline-demo.tanglement.dev)
+[![projects CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![License: Proprietary](https://img.shields.io/badge/license-proprietary-red.svg)](https://github.com/MarcBittner/ai-portfolio/blob/main/LICENSE)
+[![Python](https://img.shields.io/badge/Python-3776AB?logo=python&logoColor=white)](https://www.python.org/)
+[![Streamlit](https://img.shields.io/badge/Streamlit-FF4B4B?logo=streamlit&logoColor=white)](https://streamlit.io/)
+[![DuckDB](https://img.shields.io/badge/DuckDB-FFF000?logo=duckdb&logoColor=black)](https://duckdb.org/)
+[![dbt](https://img.shields.io/badge/dbt-FF694B?logo=dbt&logoColor=white)](https://www.getdbt.com/)
 
-Live: https://student-outcomes-pipeline-demo.tanglement.dev
+A teaching program reads its completion, attendance and follow-on numbers every morning. One late or
+broken data feed can make them wrong without anyone noticing. This app checks the feeds first, keeps a
+dashboard at its last good numbers when its input fails, and limits what each reader sees about students.
 
-![pipeline health screen with a late attendance source](docs/screenshot.png)
+**Live demo: [student-outcomes-pipeline-demo.tanglement.dev](https://student-outcomes-pipeline-demo.tanglement.dev)**
 
-A team that teaches students reads its completion, attendance and follow-on numbers every morning. One silent or broken data feed can make them wrong without anyone noticing. This demo checks each feed, keeps a dashboard at its last good numbers when its input fails, and limits what staff and AI tools can see about a student. All data is invented.
+All students, universities and results are invented.
+
+![Pipeline health with attendance held because its source is six days late](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/student-outcomes-pipeline/docs/main.webp)
 
 ## Try it
 
-1. Open the page. **Pipeline health** shows *Held at the last good numbers: Attendance and completion*, and the **attendance** source is marked PROBLEM. If the app was asleep, the first load takes about a minute.
-2. In **Incident to try** pick **Clearinghouse file renamed a column** and press **Run pipeline**. College enrollment is now held, and the dbt tests table lists the model that failed to build.
-3. Pick **No incident** and press **Run pipeline**. The banner reads *All four dashboards published.*
-4. Open **Student outcomes** to see completion, attendance, college enrollment, employment and the matching of the enrollment file.
-5. Open **Data access**. Leave **Role** on **AI assistant**, choose **List of students** and press **Send request**: it is refused. Change **Role** to **Instructor** and press **Send request** again: names appear, without email or birth date.
+1. Open the page on **Pipeline health**. A red line says attendance is held at the last good numbers. In the table, that source is six days old and has 8,400 rows where about 9,600 were expected.
+2. Under **Incident to try**, pick **Clearinghouse file renamed a column** and press **Run pipeline**. Now college enrollment is held, and the list of tests shows one step that failed and two that were skipped.
+3. Pick **No incident** and press **Run pipeline**. A green line says all four dashboards are published.
+4. Open **Data access**. Leave **Role** on **AI assistant**, choose **List of students** and press **Send request**. It is refused.
+5. Change **Role** to **Instructor** and press **Send request** again. Names appear, without email or birth date.
+
+## What it does
+
+| Tab | What it does |
+|---|---|
+| Pipeline health | Breaks a feed on request, then shows what is wrong and which dashboards are held |
+| Student outcomes | Four dashboards, and how the college enrollment file was matched to students |
+| Data access | Answers fixed requests by role, shows the query and keeps a request log |
 
 ## Why it is built this way
 
-- A failed feed holds only the dashboards built from it. The rest still update, so one late file does not stop the morning.
-- A record that could belong to two students is sent to a person, never guessed.
-- People and AI tools pick from fixed request types and never write SQL, so the privacy rules cannot be worked around. Small groups are hidden and students who opted out are left off lists.
-- dbt compiles the models when the image is built and the app runs that SQL, so the running app stays small.
+- **A bad feed holds only what is built from it.** The app follows the links between the SQL models, so late attendance holds one dashboard and doubled enrollment rows hold four. Limit: it catches late files, missing columns, failed tests and row counts more than 5% off. A wrong value in the right shape gets through.
+- **An unclear match goes to a person.** College records are matched on name and birth date. With two possible students, the record is marked "needs review" and is given to neither. Limit: a wrong name with a single match is accepted, and the app has no screen to settle a review.
+- **The role decides what comes back.** Readers choose from fixed requests and do not write SQL. The AI assistant role gets totals only. Limit: the role is picked on the page, because there is no sign-in.
+- **Small groups are hidden.** On the data access screen, a group under 10 students shows no figures. A completed count of 1 or 2, or within 2 of the whole group, is blanked too. Limit: a count of zero is shown, and comparing totals still works. Taking the shown groups from the course total gives back the one hidden group.
+
+![A refused student list for the AI assistant role, with the request log below](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/student-outcomes-pipeline/docs/after.webp)
+
+## Architecture
+
+```mermaid
+flowchart LR
+  G[Generated extracts] --> H[Source checks]
+  G --> D[(DuckDB in memory)]
+  M[dbt models, compiled] --> D
+  D --> T[dbt tests]
+  H --> P{Input good?}
+  T --> P
+  P -->|yes| N[New dashboard]
+  P -->|no| O[Last good dashboard]
+  D --> A[Request rules by role]
+```
+
+## Stack
+
+| Layer | Choice |
+|---|---|
+| Page | Python 3.11, Streamlit |
+| Data | DuckDB in memory, pandas |
+| Models and tests | SQL in a dbt project |
+| Tests | pytest, with Streamlit's test runner |
+
+## Run it
+
+Needs Python 3.11 or newer. Run the tests first: they also compile the SQL models the app reads.
+
+```bash
+python3 -m venv .venv && . .venv/bin/activate
+pip install -e ".[dev]"
+pytest
+streamlit run src/outcomes/app.py --server.port=8080   # http://localhost:8080
+```
 
 ## Technical details
 
-- SQL models and tests in a dbt project (staging, dimension, facts, marts), Python 3.11, Streamlit.
-- DuckDB stands in for the cloud warehouse. The source connectors are simulated: the extracts are generated in code.
-- Each visitor gets a private in-memory database with 1,200 students.
-- Source checks cover age, row count and columns. dbt tests cover uniqueness, nulls, accepted values and relationships.
-- CI runs a real `dbt build` on a clean load, tests each incident and the access rules, and drives the app with Streamlit's test runner.
-- Not included: sign-in (the role is chosen on screen), a scheduler, and protection against comparing several totals to work out a hidden one.
-
-```sh
-docker build -t student-outcomes-pipeline . && docker run -p 8080:8080 student-outcomes-pipeline
-```
+- **Privacy:** instructors see name, university and status. A program lead also sees email. Students who opted out are left off lists but stay in the totals.
+- **Visitors:** each browser session has its own data in memory. The request log goes when the session ends.
+- **When enrollment is held:** the data access screen refuses requests until the pipeline runs clean.
+- **How dbt is used:** dbt compiles the models ahead of time. The app runs that SQL itself, so dbt is not needed while it runs.
+- **Data:** 1,200 students from a seeded generator, in four extracts. DuckDB stands in for a cloud warehouse, and no real connector is called. The date is fixed, so "late" means late against that date.
+- **Tests:** a full dbt build on clean data, each incident, the role rules, hidden groups and a walk through the app.
+- **Not included:** sign-in, a scheduler, and protection against comparing totals.

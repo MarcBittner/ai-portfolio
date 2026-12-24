@@ -38,7 +38,7 @@ All plans, workflows and release figures are invented. The app does not connect 
 - **The model does not decide.** Verdicts, findings and rollbacks come from plain Python rules. The model only words a note about the finished result. Limit: the note itself can still be wrong. A test reply calling a blocked plan safe was shown, next to the unchanged verdict.
 - **A made-up number is caught.** If a reply has digits that are not in the facts, the page shows the template and says the reply was rejected. Limit: only digits are compared. "Nine problems", spelled out, passed in a test.
 - **The page works without a model.** With no model address, or one that does not answer, the note comes from a template and is labelled so. Limit: when a model answers, its label is whatever that service reports.
-- **A failed health limit stops the replay.** Traffic moves in stages of 10%, 50% and 100%. The first broken limit ends the release and brings back the earlier revision. Limit: the health figures come from a seeded generator, not from a running service.
+- **A failed health limit stops the replay.** Traffic moves in stages of 10%, 50% and 100%. The first stage that breaks a limit ends the release and brings back the earlier revision. Limit: the health figures come from a seeded generator, not from a running service.
 
 ![The stopped release with its failed health checks and the rollback command](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/ecs-delivery-migration-desk/docs/after.webp)
 
