@@ -1,31 +1,88 @@
-# agent-team-spec-gate
+# Agent team spec gate
 
-A team that gets its leverage from AI agents needs tickets an agent can execute, a check on what the agents hand back, and
-experiment code you can trust. This demo runs all three on a fictional subscription storefront.
+[![Live demo](https://img.shields.io/badge/live-demo-2ea44f)](https://agent-team-spec-gate-demo.tanglement.ai)
+[![projects CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![License: Proprietary](https://img.shields.io/badge/license-proprietary-red.svg)](https://github.com/MarcBittner/ai-portfolio/blob/main/LICENSE)
+[![TypeScript](https://img.shields.io/badge/TypeScript-3178C6?logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
 
-Live: https://agent-team-spec-gate-demo.tanglement.ai
+A coding agent given a vague ticket will guess, and may report success on work that does
+not do what was asked. This app checks that a ticket is precise, then tests what the agents
+hand back against it.
 
-## Try it (about 3 minutes)
+**Live demo: [agent-team-spec-gate-demo.tanglement.ai](https://agent-team-spec-gate-demo.tanglement.ai)**
 
-1. **Check the ticket.** Pick "Make checkout fast and user-friendly" and press Check the ticket. It has no contract errors,
-   no criteria a machine can test and vague words, so it is refused before any agent starts.
-2. **Send a good ticket to the team.** Pick "Subscription checkout endpoint" and press Send it to the agent team. Round 1: both
-   agents claim every criterion passes. The verifier replays each criterion and finds a float price, a leaked field, a 400 where
-   the ticket says 409. Round 2: fixed and merged.
-3. **See an agent escalated.** Pick "Experiment assignment endpoint". One agent keeps a defect (an unknown experiment returns 200,
-   the ticket says 404) and is held for a human instead of merged.
-4. **Run the storefront experiment.** Press Run the experiment: traffic split check first, then the conversion difference, with the
-   number of visitors the lift needs. Lower Visitors to 2000 and the verdict changes to "keep running".
+The storefront, tickets and agents are invented. The agents are scripted, with planted faults.
+
+![An agent's claims checked against the ticket, with failures](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/agent-team-spec-gate/docs/main.webp)
+
+## Try it
+
+1. Choose "Subscription checkout endpoint" and press **Send it to the agent team**. In round 1 some claims turn out false. In round 2 they hold, and the run reports the work as merged.
+2. Choose "Experiment assignment endpoint" and send it. One agent still fails after round 2, so its work is held back.
+3. Choose "Make checkout fast and user-friendly" and press **Check the ticket**. It is not executable, and the failed rules are listed.
+4. Press **Run the experiment** to see the two arms, the split check and a verdict.
+5. Press **Assign this user** twice. The same variant comes back.
+
+## What it does
+
+| Part | What it does |
+|---|---|
+| Ticket check | Looks for a typed contract and criteria a machine can test |
+| Agent team | Scripted workers that each claim their criteria pass |
+| Verifier | Calls what each worker built and compares the replies with the ticket |
+| Experiment assignment | Puts a user in a variant by hashing the experiment and user |
+| Experiment read-out | Checks the traffic split, then the difference in conversion |
 
 ## Why it is built this way
 
-- **Code checks the agents.** An agent's claim of "done" is never the evidence. The verifier runs the criteria and the contract.
-- **The ticket is the interface.** A ticket with no declared errors, an unchecked criterion or a word like "seamless" is refused.
-- **A broken split voids the result.** The read-out checks the traffic split before it reads conversions.
-- The agents are scripted so the run is the same every time. Nothing here calls a model.
+- **A vague ticket stops before any agent.** A ticket with an error finding is refused. Limit: the vague-word test is a short fixed list, so other loose wording passes.
+- **A claim is not taken as proof.** The verifier runs each claimed criterion and checks field names and types in a successful reply it judges. Limit: it tests only what the criteria and contract say.
+- **Retries are bounded.** A worker gets 2 rounds. After that the run says a person should review. Limit: no review step is built.
+- **Assignment does not use chance.** A SHA-256 bucket of experiment and user picks the variant. Limit: changing the weights can move users.
+- **The split is checked before the verdict.** A badly uneven split gets a verdict telling you not to read the result. Limit: the figures are still shown, and the visitors are simulated.
+
+![A vague ticket refused with its reasons](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/agent-team-spec-gate/docs/after.webp)
+
+## Architecture
+
+```mermaid
+flowchart LR
+  B[Browser page] --> S[Node server]
+  S --> L[Ticket check]
+  L --> W[Scripted workers]
+  W --> V[Verifier]
+  V -->|failures| W
+  V --> R[Merged or held]
+  S --> E[Assignment and read-out]
+```
+
+## Stack
+
+| Layer | Choice |
+|---|---|
+| Server | TypeScript on Node 22, the built-in HTTP module |
+| Page | One HTML file with its own script |
+| Agents | Scripted, no model |
+| Storage | None |
+| Tests | Node's built-in test runner |
+
+## Run it
+
+Needs Node 22.
+
+```bash
+npm install
+npm test
+npm run build
+npm start
+```
+
+Then open http://localhost:8080.
 
 ## Technical details
 
-Node 22, TypeScript, one process, no framework. `src/ticket.ts` (contract, criteria, lint), `src/handlers.ts` (reference
-handlers with injectable defects), `src/verify.ts` (replay and contract shape check), `src/pipeline.ts` (rounds, escalation),
-`src/ab.ts` (SHA-256 bucket assignment, chi-square split check, two-proportion z-test). `npm test` runs `tests/gate.test.ts`.
+- **Ticket rules:** criteria need the words "when" and "then", each needs a machine check, and each declared error status needs a criterion. A required response field with no check is only a warning.
+- **Statistics:** a chi-square test on the split, a two-proportion z-test on conversion, and an estimate of visitors needed for each arm.
+- **Privacy:** there is no sign-in. The sample checkout endpoint remembers user ids until restart.
+- **Tests:** they cover the ticket check, the pipeline, assignment and the read-out.
+- **Not included:** no real code generation, no repository, no merge and no real traffic.
