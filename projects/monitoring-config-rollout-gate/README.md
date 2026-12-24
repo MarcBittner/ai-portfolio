@@ -1,5 +1,6 @@
 # Dynatrace Onboarding Rollout Gate
 
+[![Live demo](https://img.shields.io/badge/live-demo-2ea44f)](https://monitoring-config-rollout-gate-demo.tanglement.dev)
 [![projects CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
 [![License: Proprietary](https://img.shields.io/badge/license-proprietary-red.svg)](https://github.com/MarcBittner/ai-portfolio/blob/main/LICENSE)
 [![Python](https://img.shields.io/badge/Python-3776AB?logo=python&logoColor=white)](https://www.python.org/)
@@ -8,6 +9,8 @@
 A platform team gets requests to put services under Dynatrace monitoring. A small mistake in the
 settings means an outage pages nobody, or a card number is stored in the logs. This app checks
 each request before it goes live and writes the change record for the ones that pass.
+
+**Live demo: [monitoring-config-rollout-gate-demo.tanglement.dev](https://monitoring-config-rollout-gate-demo.tanglement.dev)**
 
 The services, teams and log lines are invented, and no Dynatrace tenant is connected.
 
