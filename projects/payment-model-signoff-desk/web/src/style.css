@@ -1,0 +1,68 @@
+body { font-family: "Source Sans Pro Web", "Helvetica Neue", Helvetica, Arial, sans-serif; color: #1b1b1b; background: #fff; line-height: 1.45; }
+.wrap { overflow-wrap: anywhere; max-width: 76rem; margin: 0 auto; padding: 0 1rem; }
+.top { background: #162e51; color: #fff; }
+.top-row { display: flex; flex-wrap: wrap; gap: .25rem 1.5rem; align-items: baseline; padding-top: .6rem; padding-bottom: .6rem; }
+.brand { font-weight: 700; font-size: 1.15rem; }
+.small { font-size: .92rem; color: #454545; }
+.top .small { color: #dfe1e2; }
+.bar { background: #f0f0f0; border-bottom: 1px solid #a9aeb1; }
+.bar-row { display: flex; flex-wrap: wrap; gap: .6rem 1.5rem; align-items: center; padding-top: .6rem; padding-bottom: .6rem; }
+.bar nav { flex: 1 1 18rem; }
+.bar ul { list-style: none; display: flex; flex-wrap: wrap; gap: .25rem 1.25rem; margin: 0; padding: 0; }
+.bar nav a { display: inline-block; padding: .5rem 0; color: #162e51; }
+.bar nav a[aria-current] { font-weight: 700; text-decoration: none; border-bottom: 3px solid #162e51; }
+.pick { display: flex; flex-wrap: wrap; gap: .25rem .6rem; align-items: center; max-width: 100%; }
+.pick .usa-label { margin: 0; }
+.pick .usa-select { margin: 0; width: auto; max-width: min(100%, 24rem); }
+main { padding-bottom: 1.5rem; }
+/* Focus is sent here by the page so that a screen reader reads on; nothing here can be operated. */
+[tabindex="-1"]:focus { outline: 0 !important; }
+h1 { font-size: 1.9rem; line-height: 1.15; margin: 1.1rem 0 .4rem; }
+h2 { font-size: 1.3rem; margin: 1.3rem 0 .4rem; }
+h3 { font-size: 1.05rem; margin: 0 0 .25rem; }
+p { margin: .35rem 0; }
+.lead { max-width: 52rem; font-size: 1.08rem; }
+.standing { display: flex; flex-wrap: wrap; gap: .75rem 2rem; align-items: center; justify-content: space-between; padding: .7rem 1rem; margin: .9rem 0; border-left: .5rem solid; }
+.standing.bad, .preview.bad { background: #fef0c8; border-color: #936f38; }
+.standing.good, .preview.good { background: #ecf3ec; border-color: #00664a; }
+.preview { padding: .8rem 1rem; border-left: .5rem solid; margin: 1rem 0; }
+.preview h2 { margin-top: 0; }
+.line { display: flex; flex-wrap: wrap; gap: .75rem 1rem; align-items: flex-end; margin: .6rem 0; }
+.line .usa-button, .line .usa-input { margin: 0; }
+.field { flex: 0 1 20rem; min-width: 0; }
+.field .usa-input, .field .usa-select { margin-top: .25rem; }
+.usa-label { margin-top: 0; font-weight: 700; max-width: none; }
+.usa-input, .usa-select, select, input { max-width: 100%; box-sizing: border-box; }
+.usa-input, .usa-select { margin-top: .25rem; }
+.usa-button { min-height: 2.75rem; max-width: 100%; margin-right: 0; }
+.usa-button--unstyled { text-align: left; min-height: 2.75rem; }
+.usa-button--outline { background: #fff; }
+.row { display: block; }
+.tag { display: inline-block; padding: .1rem .5rem; border-radius: 3px; font-weight: 700; font-size: .95rem; white-space: nowrap; }
+.tag.holds { background: #ecf3ec; color: #154c21; }
+.tag.confirm { background: #fef0c8; color: #5c410a; }
+.tag.fix { background: #f8dfe2; color: #8b0a03; }
+.tag.open { background: #edeff0; color: #3d4551; }
+.usa-table { margin: .5rem 0 1rem; }
+.usa-table th, .usa-table td { vertical-align: top; }
+.board tbody th { width: 11rem; }
+.board td:last-child { width: 16rem; }
+.why { margin: .35rem 0 0; padding-left: 1.1rem; font-size: .97rem; }
+.usa-table td.hit { background: #fdf0f1; }
+.two { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 0 2.5rem; }
+.answer { padding: .8rem 0; border-bottom: 1px solid #dfe1e2; }
+.answer.spare .usa-label { font-weight: 400; }
+.said { min-height: 1.3rem; font-weight: 700; color: #154c21; margin: .25rem 0 0; }
+.said.bad { color: #8b0a03; }
+.clash { background: #fef0c8; border-left: .5rem solid #936f38; padding: .6rem .9rem; margin: .6rem 0; }
+.checks { list-style: none; margin: 0; padding: 0; }
+.checks li { padding: .7rem 0; border-bottom: 1px solid #dfe1e2; }
+.foot { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(18rem, 100%), 1fr)); gap: 0 2.5rem; border-top: 1px solid #a9aeb1; padding-bottom: 2rem; }
+.foot-said { grid-column: 1 / -1; }
+@media (max-width: 40rem) {
+  h1 { font-size: 1.55rem; }
+  .two { grid-template-columns: minmax(0, 1fr); }
+  .usa-table--stacked td, .usa-table--stacked th, .board tbody th, .board td:last-child { width: auto; }
+  td.quiet { display: none; }
+  .field { flex-basis: 100%; }
+}
