@@ -1,0 +1,26 @@
+[
+ {"id": "front", "title": "Front electrode", "start": "2026-01-12", "objective": {"target": 28.0, "kept": 90}, "names": {"watts": "Sputter power, W", "oxygen_pct": "Oxygen, %", "pressure_ubar": "Pressure, µbar", "thick_nm": "Thickness, nm"}, "notes": [
+   {"id": "P7", "title": "Soft sputtering on absorbers", "published": "2025-10-06", "factor": "watts", "low": 50, "high": 80, "text": "Power of 50 to 80 W left the layer below unharmed."},
+   {"id": "P8", "title": "Oxygen in clear electrodes", "published": "2025-12-01", "factor": "oxygen_pct", "low": 1, "high": 2, "text": "One to two percent oxygen gave clear films that still conduct."},
+   {"id": "R10", "title": "The team's own final report", "published": "2026-05-18", "factor": "watts", "low": 60, "high": 80, "text": "The best cells of this campaign were sputtered at 60 to 80 W."},
+   {"id": "R11", "title": "The team's own final report", "published": "2026-05-18", "factor": "oxygen_pct", "low": 1.25, "high": 1.75, "text": "The best cells of this campaign had 1.25 to 1.75% oxygen."},
+   {"id": "R12", "title": "The team's own final report", "published": "2026-05-18", "factor": "thick_nm", "low": 90, "high": 100, "text": "The best cells of this campaign had an electrode of 90 to 100 nm."}]},
+ {"id": "buffer", "title": "Buffer layer growth", "start": "2025-09-01", "objective": {"target": 27.0, "kept": 90}, "names": {"growth_c": "Growth temperature, °C", "cycles": "Cycles", "pulse_ms": "Pulse, ms", "purge_s": "Purge, s"}, "notes": [
+   {"id": "P5", "title": "Dense oxide films at 110 °C and above", "published": "2025-04-14", "factor": "growth_c", "low": 110, "high": 125, "text": "Films grown at 110 °C and above were densest, on silicon wafers without an absorber."},
+   {"id": "P6", "title": "Thin buffer layers for opaque cells", "published": "2025-05-05", "factor": "cycles", "low": 80, "high": 120, "text": "Opaque cells worked best with 80 to 120 cycles."},
+   {"id": "R7", "title": "The team's own final report", "published": "2026-01-05", "factor": "growth_c", "low": 85, "high": 95, "text": "The best cells of this campaign were grown at 85 to 95 °C."},
+   {"id": "R8", "title": "The team's own final report", "published": "2026-01-05", "factor": "cycles", "low": 140, "high": 180, "text": "The best cells of this campaign had 140 to 180 cycles."},
+   {"id": "R9", "title": "The team's own final report", "published": "2026-01-05", "factor": "purge_s", "low": 10, "high": 15, "text": "The best cells of this campaign had a purge of 10 to 15 seconds."}]},
+ {"id": "absorber", "title": "Absorber anneal", "start": "2025-03-03", "objective": {"target": 28.0, "kept": 90}, "names": {"anneal_c": "Anneal temperature, °C", "anneal_min": "Anneal time, min", "cs_pct": "Caesium share, %", "additive_pct": "Additive, mol%"}, "notes": [
+   {"id": "P1", "title": "Caesium and heat: a review", "published": "2024-11-12", "factor": "cs_pct", "low": 15, "high": 25, "text": "Absorbers with 15 to 25% caesium keep most of their output after heat."},
+   {"id": "P2", "title": "Large grains from hot anneals", "published": "2024-09-02", "factor": "anneal_c", "low": 135, "high": 150, "text": "Anneals above 135 °C gave the largest grains, on glass and with a lead-rich film."},
+   {"id": "P3", "title": "Additives in blade-coated films", "published": "2025-02-10", "factor": "additive_pct", "low": 1, "high": 2, "text": "One to two percent of the additive slowed the growth of the crystals and gave smoother films."},
+   {"id": "R1", "title": "The team's own final report", "published": "2025-06-30", "factor": "anneal_c", "low": 110, "high": 120, "text": "The best cells of this campaign were annealed at 110 to 120 °C."},
+   {"id": "R2", "title": "The team's own final report", "published": "2025-06-30", "factor": "cs_pct", "low": 17.5, "high": 22.5, "text": "The best cells of this campaign held 17.5 to 22.5% caesium."},
+   {"id": "R3", "title": "The team's own final report", "published": "2025-06-30", "factor": "anneal_min", "low": 10, "high": 15, "text": "The best cells of this campaign were annealed for 10 to 15 minutes."}]},
+ {"id": "contact", "title": "Hole contact soak", "start": "2025-06-02", "objective": {"target": 28.0, "kept": 90}, "names": {"conc_mm": "Solution, mmol/l", "soak_s": "Soak, s", "rinses": "Rinses", "dry_c": "Drying, °C"}, "notes": [
+   {"id": "P4", "title": "Dense monolayers on oxides", "published": "2025-01-20", "factor": "conc_mm", "low": 0.7, "high": 1.5, "text": "Solutions of about 1 mmol/l gave closed layers on textured oxide."},
+   {"id": "R4", "title": "The team's own final report", "published": "2025-09-29", "factor": "conc_mm", "low": 0.7, "high": 1.5, "text": "The best cells of this campaign came from solutions of 0.7 to 1.5 mmol/l."},
+   {"id": "R5", "title": "The team's own final report", "published": "2025-09-29", "factor": "soak_s", "low": 35, "high": 50, "text": "The best cells of this campaign had a soak of 35 to 50 seconds."},
+   {"id": "R6", "title": "The team's own final report", "published": "2025-09-29", "factor": "rinses", "low": 2, "high": 2, "text": "The best cells of this campaign were rinsed twice."}]}
+]
