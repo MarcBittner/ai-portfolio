@@ -22,6 +22,9 @@ VAGUE = re.compile(r"\b(half|quarter|dozens?|couple|score|twice|double|hundreds|
 CLAUSES = re.compile(r"[,;]\s|:\s|\b(?:and|but|while|whereas|versus|against|than|with)\b", re.IGNORECASE)
 FAULT_NAMES = {"Camera view blocked": r"camera", "Basket jam": r"\bjam", "Oil temperature probe": r"probe"}
 SILENCE = r"signal|silent|unknown|no data"
+OF = r"(\d+) (?:out )?of (?:the |a )?(?:forecast (?:of )?)?(\d+)(?: forecast| expected)?(?: baskets| orders)?"
+COOKED_OF = re.compile(rf"\bcooked {OF}(?: forecast| expected)?|{OF}(?: forecast| expected)?(?: were)? cooked",
+                       re.IGNORECASE)
 
 
 def digits(text: str) -> str:
@@ -36,6 +39,10 @@ def digits(text: str) -> str:
                 part += VALUES[w]
         return str(total + part)
     return NUMBER_WORDS.sub(value, text)
+
+
+def whole(text: str) -> str:
+    return re.sub(r"(?<=\d)\.0\b", "", text)
 
 
 def allowed(number: str, left: str, right: str, clause: str, sentence: str, d: dict) -> set:
@@ -71,6 +78,11 @@ def allowed(number: str, left: str, right: str, clause: str, sentence: str, d: d
 def misplaced(text: str, d: dict) -> str:
     for sentence in re.split(r"(?<=[.!?])\s+", text):
         for clause in CLAUSES.split(sentence):
+            for m in COOKED_OF.finditer(clause):
+                cooked, forecast = [g for g in m.groups() if g]
+                if (int(cooked), int(forecast)) != (d["store"]["baskets"], d["store"]["forecast"]):
+                    return cooked
+            clause = COOKED_OF.sub("", clause)
             found = list(NUMBER.finditer(clause))
             for i, m in enumerate(found):
                 left = clause[found[i - 1].end() if i else 0:m.start()]
@@ -94,8 +106,8 @@ def facts(d: dict) -> str:
 
 
 def problem(text: str, d: dict) -> str:
-    text = digits(text.replace(d["store"]["name"], "The store"))
-    known = set(NUMBER.findall(facts(d))) | {str(len(d["faults"]))}
+    text = whole(digits(text.replace(d["store"]["name"], "The store")))
+    known = set(NUMBER.findall(whole(facts(d)))) | {str(len(d["faults"]))}
     unknown = sorted(set(NUMBER.findall(text)) - known)
     if unknown:
         return f"Model draft used numbers that are not in the data: {', '.join(unknown)}"

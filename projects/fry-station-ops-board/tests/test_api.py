@@ -96,6 +96,9 @@ def test_number_words_and_swapped_figures_are_refused(client):
             f"Faults stopped it for forty-seven minutes. Uptime was {s['uptime']} percent. "
             f"The {jam['label'].lower()} from {jam['from']} lasted {jam['minutes']} minutes. No signal is noted.")
     assert ai.problem(good, d) == ""
+    for text in (f"{b} out of {f} baskets were cooked.", f"Staff cooked {b} of a forecast {f} baskets."):
+        assert ai.problem(text + " No signal is noted.", d) == "", text
+    assert ai.problem(f"{f} out of {b} baskets were cooked. No signal is noted.", d)
     for store in ("mill", "airport"):
         d = client.get(f"/api/stores/{store}").json()
         assert ai.problem(ai.template(d), d) == ""
