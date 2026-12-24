@@ -1,44 +1,95 @@
 # Match run release gate
 
+[![Live demo](https://img.shields.io/badge/live-demo-2ea44f)](https://match-run-release-gate-demo.tanglement.dev)
 [![projects CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
 [![License: Proprietary](https://img.shields.io/badge/license-proprietary-red.svg)](https://github.com/MarcBittner/ai-portfolio/blob/main/LICENSE)
-[![Python](https://img.shields.io/badge/Python-3776AB?logo=python&logoColor=white)](https://www.python.org/)
+[![Python 3.11](https://img.shields.io/badge/Python-3.11-3776AB?logo=python&logoColor=white)](https://www.python.org/)
 [![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
 [![DuckDB](https://img.shields.io/badge/DuckDB-FFF000?logo=duckdb&logoColor=black)](https://duckdb.org/)
-[![Apache Iceberg](https://img.shields.io/badge/Apache_Iceberg-2C6EBB)](https://iceberg.apache.org/)
+[![Iceberg](https://img.shields.io/badge/Iceberg-2C6EBB)](https://iceberg.apache.org/)
 
-Live: https://match-run-release-gate-demo.tanglement.dev
+Company and people data arrives from several sources that spell the same thing differently. A
+batch job merges it into one profile each, and a small change to that job can merge two different
+companies or blank out good values. This demo checks a changed run against the one in
+production, and refuses to publish it when something got worse.
 
-![The release gate failing a run on precision, lost field values and an engine disagreement](docs/screenshot.png)
+**Live demo: [match-run-release-gate-demo.tanglement.dev](https://match-run-release-gate-demo.tanglement.dev)**
 
-Company and people data arrives from several sources that spell the same thing differently. A batch job merges it into one profile each, and a small change to that job can merge two different companies or blank out good values. This demo checks a changed run against the production one and refuses to publish it when something got worse. All records are invented.
+All records are invented.
+
+![The release gate failing a run on precision, lost field values and an engine disagreement](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/match-run-release-gate/docs/main.webp)
 
 ## Try it
 
-1. Open the page. **Run A: add the vendor feed, loosen matching** is selected and **Release gate** shows three **FAIL** rows: precision, lost field values, and two SQL engines picking different values.
-2. Press **Publish this run**. It is refused and the message names the failed checks.
-3. Open **Matching quality**. Under **False links** you see Aldergate Analytics merged with Aldergate Capital, a subsidiary on the same web domain.
-4. Choose **Run B: add the vendor feed, guarded**, open **Release gate** and press **Publish this run**. All five checks pass and **Publication history** gains a new Iceberg snapshot marked **(live)**.
-5. Open **Golden records**, type `Aldergate`, press **Search** and press a profile ID to see which source won each field. Then go back to **Release gate** and press **Roll back** to return to the first snapshot.
+1. Open the page. **Run A: add the vendor feed, loosen matching** is selected, and **Release gate** shows three "FAIL" rows: precision, lost field values, and two SQL engines that pick different values.
+2. Press **Publish this run**. It is refused, and the message names the failed checks.
+3. Open **Matching quality**. The first false links show a company merged with its own subsidiary, because both use one web domain.
+4. Press **Run B: add the vendor feed, guarded**, open **Release gate** and press **Publish this run**. The five checks pass, and **Publication history** gains a snapshot marked "(live)".
+5. Open **Golden records**, type `Capital` and press **Search**. Press a profile ID to see which source won each field. Then open **Release gate** and press **Roll back** to return to the first snapshot.
 
-**Review queue** lets you mark a close pair **Same** or **Different**. The runs and the gate are recalculated.
+## Screens
+
+| Screen | What it does |
+|---|---|
+| Release gate | Five checks against production, the publish and rollback buttons, and the publication history |
+| Matching quality | Precision and recall per segment, the effect of other thresholds, and examples of wrong and missed links |
+| Review queue | Pairs close to the threshold, where a person marks **Same** or **Different** |
+| Golden records | Search for a profile, and the source, trust and age behind each value |
 
 ## Why it is built this way
 
-- **The gate compares with production, on the same records.** Recall is measured on the records production already had, so adding a source cannot hide that old links broke.
-- **Rules link, a veto blocks.** A shared domain links two companies only when the names also match. Two records that give both a different phone and a different city are never put in one cluster.
-- **The same ranking SQL runs twice.** Engines sort missing values differently. A ranking that leaves the order implicit gives different profiles on different engines, and the gate catches it.
-- **A publish is an Iceberg snapshot.** Rolling back moves the table to the earlier snapshot without recomputing anything.
+- **A failed check stops the publish.** The server runs the checks again when you press the button, so a stale page does not get past them. The checks are only as good as the labelled answers behind precision and recall, which real data often lacks.
+- **Recall is compared on the records production already had.** Adding a source therefore does not hide that old links broke. A fall of up to half a percentage point is let through.
+- **A shared web domain is not enough to merge two companies.** In Run B the names must match too. Two companies with different phones and different cities stay apart, until a reviewer marks them **Same**.
+- **The same ranking runs on two SQL engines.** DuckDB and SQLite sort missing values differently, so a ranking that leaves the order open gives different profiles. The check sees only differences that this data brings out.
+- **A rollback moves back to the earlier snapshot.** Each publish is an Apache Iceberg snapshot, and nothing is calculated again. The history is lost when the server restarts.
+
+![The guarded run passing the five checks, with its snapshot live in the publication history](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/match-run-release-gate/docs/after.webp)
+
+## Architecture
+
+```mermaid
+flowchart LR
+  B[Browser] --> F[FastAPI]
+  F --> M[match.py: pairs, rules, scores, clusters]
+  M --> S[master.py: one value per field]
+  S --> D[(DuckDB)]
+  S --> Q[(SQLite)]
+  D --> G[runs.py: five checks]
+  Q --> G
+  M --> G
+  G -->|pass| I[(Apache Iceberg table)]
+```
+
+## Stack
+
+| Layer | Choice |
+|---|---|
+| Server | Python 3.11, FastAPI, Uvicorn |
+| Query engines | DuckDB and SQLite, fed through `pyarrow` |
+| Storage | Apache Iceberg table through `pyiceberg`, with a local SQLite catalog |
+| Screen | One HTML page with its script inside, no build step |
+| Tests | pytest, with ruff as the linter |
+
+## Run it
+
+Needs Python 3.11 or newer. Start in this project's folder.
+
+```bash
+python3 -m venv .venv && . .venv/bin/activate
+pip install -e ".[dev]"
+pytest -q
+uvicorn matchgate.api:app --port 8080
+```
+
+Then open http://localhost:8080.
 
 ## Technical details
 
-- Python 3.11 and FastAPI (`/docs`). One plain HTML page, no build step.
-- Matching: blocking, deterministic rules, then a weighted score per field in the Fellegi-Sunter style, joined with union-find. The weights are set by hand, not learned.
-- Survivorship: one SQL statement with a window function, ranked by source trust and record age. It runs on DuckDB and on SQLite.
-- Storage: an Apache Iceberg table through PyIceberg, with a local SQLite catalog. Published profile IDs are kept, and a merged ID redirects to the survivor.
-- Tests (pytest): refusal of the loose run, publish and rollback, reviewer decisions, ID redirects, the engine ordering case and the subsidiary rule.
-- Not included: Spark, Hive or Trino, cloud storage, sign-in, scheduled runs. The data set is a few hundred records, so this shows the checks, not their cost at scale. State is shared by all visitors and resets on restart.
-
-```sh
-docker build -t match-run-release-gate . && docker run -p 8080:8080 match-run-release-gate
-```
+- **Matching:** records are first grouped by name, web domain, email or phone. Pairs in a group are linked by a rule or by a weighted score per field. The weights are set by hand, not learned.
+- **Picking values:** one SQL statement ranks the sources by trust, then by age, and keeps the first value for each field.
+- **Profile IDs:** published IDs are kept. When two profiles merge, the older ID stays and the other one points to it.
+- **State:** visitors share one state. **Reset demo** clears it, and so does a restart.
+- **Data:** 320 records from four sources, generated from a fixed seed. This shows the checks, not their cost on large data.
+- **Tests:** they cover the refused run, publish and rollback, reviewer decisions, ID redirects, the engine difference and the subsidiary rule.
+- **Not included:** sign-in, cloud storage, scheduled runs and a distributed engine.
