@@ -1,0 +1,184 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Early grant triage desk</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font:15px/1.5 system-ui,sans-serif;background:#f6f5f1;color:#1d2321}
+header{background:#16332c;color:#fff;padding:16px 20px}
+header h1{margin:0;font-size:20px}header p{margin:4px 0 0;color:#c9ddd6;max-width:70ch}
+nav{display:flex;flex-wrap:wrap;gap:6px;padding:10px 20px;border-bottom:1px solid #ddd9ce}
+main{padding:16px 20px;max-width:1280px;margin:0 auto}
+button,select,input,textarea{font:inherit;max-width:100%}
+button{border:1px solid #16332c;background:#fff;color:#16332c;border-radius:6px;padding:5px 12px;cursor:pointer}
+button.on,button.primary{background:#16332c;color:#fff}
+.cols{display:flex;flex-wrap:wrap;gap:16px;align-items:flex-start}
+.cols>section{flex:1 1 340px;min-width:0}
+.card{background:#fff;border:1px solid #ddd9ce;border-radius:8px;padding:14px;margin-bottom:14px}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%}th,td{text-align:left;padding:6px 8px;border-bottom:1px solid #eceae2;vertical-align:top}
+th{font-size:12px;color:#5d6b66}td.num{white-space:nowrap;text-align:right}
+tr.pick{cursor:pointer}tr.sel{background:#e5f0ea}
+.tag{display:inline-block;font-size:12px;border-radius:4px;padding:0 6px;background:#eceae2;white-space:nowrap}
+.hot{background:#fbe0d0;color:#8a3310}.good{background:#d9eee0;color:#17603a}
+blockquote{margin:4px 0 10px;padding-left:10px;border-left:3px solid #b9cfc6;color:#48554f;font-size:14px}
+.warn{background:#fbe9d9;border:1px solid #e8bd93;border-radius:6px;padding:8px 10px;margin:8px 0}
+.marks{display:flex;flex-wrap:wrap;gap:10px}.marks label{display:flex;flex-direction:column;font-size:13px}
+textarea,input[type=text]{width:100%;margin:6px 0}
+.muted{color:#66726d;font-size:13px}h2{font-size:17px;margin:0 0 8px}h3{font-size:14px;margin:12px 0 4px}
+</style>
+</head>
+<body>
+<header>
+<h1>Early grant triage desk</h1>
+<p>Small, early AI safety grants: answer the ones that cannot wait, back the ones that matter most, and say why in public. All applications here are invented.</p>
+</header>
+<nav>
+<button data-view="queue" class="on">Queue</button>
+<button data-view="shortlist">Shortlist</button>
+<button data-view="report">Public report</button>
+<button id="reset">Reset sample data</button>
+</nav>
+<main id="main"></main>
+<script>
+const vid = localStorage.vid || (localStorage.vid = Math.random().toString(36).slice(2) + Date.now().toString(36));
+const $ = (s) => document.querySelector(s);
+const esc = (v) => String(v).replace(/[&<>"]/g, (c) => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const money = (n) => "$" + n.toLocaleString("en-US");
+let view = "queue", selected = null, track = "All", budget = 600000, message = "";
+
+async function api(path, method = "GET", body) {
+  const r = await fetch(path, {method, headers: {"x-visitor-id": vid, "content-type": "application/json"},
+    body: body && JSON.stringify(body)});
+  if (!r.ok) {
+    const e = await r.json().catch(() => ({}));
+    throw new Error(typeof e.detail === "string" ? e.detail : "the request failed (" + r.status + ")");
+  }
+  return r.json();
+}
+
+const due = (d) => d < 0 ? -d + " days late" : d === 0 ? "today" : "in " + d + " days";
+
+async function showQueue() {
+  const rows = (await api("/api/queue")).filter((r) => track === "All" || r.track === track);
+  if (!rows.some((r) => r.id === selected)) selected = rows[0].id;
+  const open = rows.filter((r) => !r.verdict);
+  $("#main").innerHTML = `<div class="cols"><section><div class="card">
+    <h2>${open.length} waiting, ${open.filter((r) => r.urgent).length} due within 14 days</h2>
+    <p class="muted">Soonest answer first: the applicant's own date or a 21 day reply target.</p>
+    <p>${["All", "Swift Response", "Building Wide"].map((t) => `<button data-track="${t}" class="${t === track ? "on" : ""}">${t}</button>`).join(" ")}</p>
+    <div class="scroll"><table><tr><th>Application</th><th>Ask</th><th>Answer due</th></tr>
+    ${rows.map((r) => `<tr class="pick ${r.id === selected ? "sel" : ""}" data-id="${r.id}">
+      <td><b>${esc(r.title)}</b><br><span class="muted">${esc(r.applicant)} · ${r.area}</span></td>
+      <td class="num">${money(r.amount)}</td>
+      <td>${r.verdict ? `<span class="tag good">${r.verdict === "fund" ? "funded" : "declined"}</span>`
+        : `<span class="tag ${r.urgent ? "hot" : ""}">${due(r.due_in)}</span>`}</td></tr>`).join("")}
+    </table></div></div></section><section id="detail"></section></div>`;
+  await showDetail();
+}
+
+async function showDetail() {
+  const a = await api("/api/applications/" + selected);
+  const m = a.marks, done = !!m.verdict;
+  const pick = (k, label) => `<label>${label}<select data-mark="${k}" ${done ? "disabled" : ""}><option value="">-</option>
+    ${[1,2,3,4,5].map((n) => `<option ${m[k] === n ? "selected" : ""}>${n}</option>`).join("")}</select></label>`;
+  $("#detail").innerHTML = `<div class="card"><h2>${esc(a.title)}</h2>
+    <p><span class="tag">${a.track}</span> <span class="tag">${a.kind}</span> <span class="tag">${money(a.amount)}</span>
+    ${a.private ? '<span class="tag hot">cannot be made public</span>' : ""}</p>
+    <p>${esc(a.text)}</p>
+    <button id="read" class="primary">Read with AI</button> <div id="notes"></div></div>
+    <div class="card"><h2>Your marks</h2><div class="marks">
+    ${pick("theory", "Theory of victory")}${pick("team", "Team")}${pick("need", "Needs this fund")}${pick("downside", "Downside risk")}</div>
+    <p>${a.score === null ? "Mark all four to get a score." : "Score <b>" + a.score + "</b> of 5"}</p>
+    ${a.second_needed.length ? `<div class="warn">Funding needs a second grantmaker: ${a.second_needed.join(" and ")}.</div>` : ""}
+    <h3>Decision</h3>
+    ${done ? `<p><b>${m.verdict === "fund" ? "Funded" : "Declined"}.</b> ${esc(m.reason)}</p><button id="reopen">Reopen</button>`
+      : `<textarea id="reason" rows="2" placeholder="Reason, in words the grant report can use"></textarea>
+         <input type="text" id="second" placeholder="Second grantmaker, when one is needed">
+         <button data-verdict="fund" class="primary">Fund</button> <button data-verdict="decline">Decline</button>`}
+    <p id="msg" class="warn" ${message ? "" : "hidden"}>${esc(message)}</p></div>`;
+}
+
+async function showNotes() {
+  $("#notes").innerHTML = '<p class="muted">Reading. This can take up to a minute.</p>';
+  const id = selected, r = await api(`/api/applications/${id}/read`, "POST");
+  if (id !== selected || !$("#notes")) return;
+  $("#notes").innerHTML = r.flagged.map((f) => `<div class="warn">Sentence ${f.n} speaks to the reader, not about the project: "${esc(f.quote)}"</div>`).join("")
+    + r.notes.map((n) => `<h3>${n.label}</h3>${esc(n.note)}<blockquote>Sentence ${n.n}: ${esc(n.quote)}</blockquote>`).join("")
+    + `<p class="muted">Notes by ${esc(r.by)}. ${r.dropped ? r.dropped + " unsupported note(s) dropped. " : ""}The score and decision are yours.</p>`;
+}
+
+async function showShortlist() {
+  const s = await api("/api/shortlist?budget=" + budget);
+  const row = (r, status) => `<tr><td>${esc(r.title)}<br><span class="muted">${r.area}</span></td>
+    <td>${r.score ?? "-"}</td><td class="num">${money(r.amount)}</td><td>${status}</td></tr>`;
+  $("#main").innerHTML = `<div class="cols"><section><div class="card"><h2>What this round can back</h2>
+    <label>Round budget <select id="budget">${[200000,400000,600000,1000000].map((b) => `<option value="${b}" ${b === budget ? "selected" : ""}>${money(b)}</option>`).join("")}</select></label>
+    <p>${money(s.left)} left after funded and fitting grants. ${s.unscored} application(s) not yet scored.</p>
+    <div class="scroll"><table><tr><th>Grant</th><th>Score</th><th>Ask</th><th>Status</th></tr>
+    ${s.funded.map((r) => row(r, '<span class="tag good">funded</span>')).join("")}
+    ${s.ranked.map((r) => row(r, r.fits ? '<span class="tag good">fits</span>' : '<span class="tag hot">below the line</span>')).join("")}
+    </table></div></div></section>
+    <section><div class="card"><h2>Does any area rest on one organisation?</h2>
+    <div class="scroll"><table><tr><th>Area</th><th>Backed</th><th>Recipients</th></tr>
+    ${s.areas.map((a) => `<tr><td>${a.area}</td><td class="num">${money(a.total)}</td>
+      <td>${a.single ? '<span class="tag hot">only one</span>' : a.orgs}</td></tr>`).join("")}
+    </table></div></div></section></div>`;
+}
+
+async function showReport() {
+  const r = await api("/api/report");
+  $("#main").innerHTML = `<div class="card"><h2>Quarterly grant report, draft</h2>
+    <p>${r.grants.length} public grant(s), ${money(r.public_total)}. ${r.private_count} grant(s) totalling ${money(r.private_total)} are not described. ${r.declined} declined.</p>
+    <p class="muted">Early grants are bets: many may return little, and a few may pay for the rest.</p>
+    ${r.grants.map((g) => `<h3>${esc(g.title)} · ${money(g.amount)}</h3><div class="muted">${esc(g.applicant)} · ${g.area} · ${g.track}</div><p>${esc(g.why)}</p>`).join("")}</div>`;
+}
+
+const show = () => ({queue: showQueue, shortlist: showShortlist, report: showReport}[view])()
+  .catch((e) => { $("#main").innerHTML = `<p class="warn">${esc(e.message)}</p>`; });
+
+async function act(fn) {
+  message = "";
+  try { await fn(); } catch (e) { message = e.message; }
+}
+
+document.addEventListener("click", async (ev) => {
+  const t = ev.target.closest("button, tr.pick");
+  if (!t) return;
+  if (t.dataset.view) {
+    view = t.dataset.view; message = "";
+    document.querySelectorAll("[data-view]").forEach((b) => b.classList.toggle("on", b === t));
+    show();
+  } else if (t.dataset.track) { track = t.dataset.track; message = ""; show(); }
+  else if (t.dataset.id) {
+    selected = t.dataset.id; message = "";
+    await show();
+    if (innerWidth < 760) $("#detail").scrollIntoView();
+  } else if (t.id === "read") showNotes().catch((e) => { $("#notes").innerHTML = `<p class="warn">${esc(e.message)}</p>`; });
+  else if (t.id === "reset") { await act(() => api("/api/reset", "POST")); selected = null; show(); }
+  else if (t.id === "reopen") { await act(() => api(`/api/applications/${selected}/decision`, "DELETE")); show(); }
+  else if (t.dataset.verdict) {
+    const body = {verdict: t.dataset.verdict, reason: $("#reason").value, second: $("#second").value};
+    await act(() => api(`/api/applications/${selected}/decision`, "POST", body));
+    if (message) { $("#msg").textContent = message; $("#msg").hidden = false; } else show();
+  }
+});
+
+document.addEventListener("change", async (ev) => {
+  if (ev.target.id === "budget") { budget = Number(ev.target.value); show(); return; }
+  if (!ev.target.dataset.mark) return;
+  const marks = {};
+  document.querySelectorAll("[data-mark]").forEach((s) => { marks[s.dataset.mark] = s.value ? Number(s.value) : null; });
+  const reason = $("#reason").value, second = $("#second").value;
+  const notes = $("#notes").innerHTML;
+  await act(() => api(`/api/applications/${selected}/marks`, "PUT", marks));
+  await showDetail();
+  $("#notes").innerHTML = notes; $("#reason").value = reason; $("#second").value = second;
+});
+
+show();
+</script>
+</body>
+</html>
