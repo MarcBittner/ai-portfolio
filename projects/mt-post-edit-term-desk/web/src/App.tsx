@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { confirmClean, load, LOCALES, minutes, nextLine, progress, questions, sampleDesk, save, waits, findingsOf, type Desk, type Saved } from "./desk";
+import { confirmClean, load, LOCALES, minutes, nextLine, nextStep, progress, questions, sampleDesk, save, waits, findingsOf, type Desk, type Saved } from "./desk";
 import { LANGUAGE } from "./engine/text";
 import { writeXliff } from "./engine/files";
 import type { Locale } from "./engine/types";
@@ -24,6 +24,7 @@ export function App() {
   const desk = saved.desks[saved.locale] ?? sampleDesk(saved.locale);
   const [active, setActive] = useState<number | null>(() => nextLine(desk, 0));
   const [notice, setNotice] = useState("");
+  const [undo, setUndo] = useState<Saved | null>(null);
   const [own, setOwn] = useState(false);
   const [model, setModel] = useState(false);
   const list = useRef<HTMLOListElement>(null);
@@ -35,9 +36,12 @@ export function App() {
     if (!save(localStorageOrNone(), saved)) setNotice("This browser does not let the page store your work. It is lost when you close the tab.");
   }, [saved]);
 
+  /** Says what a large step did and keeps the state before it, so one wrong press loses no work. */
+  const tell = (text: string) => { setNotice(text); setUndo(saved); };
   // The functional form keeps two quick clicks from overwriting each other.
-  const change = (next: (d: Desk) => Desk) => {
-    setNotice("");
+  const change = (next: (d: Desk) => Desk, told = "") => {
+    if (told) tell(told);
+    else { setNotice(""); setUndo(null); }
     setSaved((s) => ({ ...s, desks: { ...s.desks, [s.locale]: next(s.desks[s.locale] ?? sampleDesk(s.locale)) } }));
   };
   const go = (id: number | null) => {
@@ -48,6 +52,7 @@ export function App() {
     setSaved((s) => ({ ...s, locale }));
     setActive(nextLine(saved.desks[locale] ?? sampleDesk(locale), 0));
     setNotice("");
+    setUndo(null);
   };
 
   const p = progress(desk);
@@ -56,17 +61,20 @@ export function App() {
   const finished = p.confirmed === p.lines && p.questions === 0;
   const clean = desk.lines.filter((l) => !l.confirmed && !findingsOf(desk, l.id).length).length;
   const next = nextLine(desk, 0);
-  const start = !p.confirmed && active !== null && desk.lines.some((l) => l.id === active) && findingsOf(desk, active).some((f) => f.fix)
-    ? `Start here: in line ${active}, press Suggest an edit.` : "";
+  const step = nextStep(desk);
+  const show = (at: NonNullable<typeof step>["at"]) => {
+    if (typeof at === "number") return go(at);
+    document.getElementById(at)?.scrollIntoView({ block: "start", behavior: "smooth" });
+  };
 
   return (
     <>
       <header>
-        <p className="kicker">Machine-translation post-editing · AI and security texts</p>
-        <h1>Correct the machine’s {LANGUAGE[desk.locale]}, and keep every term right when the glossary changes late</h1>
+        <p className="kicker">For linguists who post-edit machine-translated AI and security texts</p>
+        <h1>Correct the machine’s {LANGUAGE[desk.locale]}, and keep the terms right when the glossary changes late</h1>
         <p className="lead">
-          Each term is checked by its meaning in the source line. When the project team answers a term question after you have
-          confirmed lines, only the lines that need the new word come back.
+          Each glossary term is checked by its meaning in the source line. When the project team answers a term question late,
+          only the confirmed lines that need the new word come back.
         </p>
         <nav aria-label="Target language">
           {LOCALES.map((l) => (
@@ -77,37 +85,40 @@ export function App() {
         </nav>
       </header>
 
-      <section className="bar" aria-label="Progress">
+      <section className="bar" id="bar" aria-label="Progress">
         <p><b>{p.confirmedWords} of {p.words}</b> source words confirmed <span className="dim">({p.confirmed} of {p.lines} lines{p.provisional > 0 && `, ${p.provisional} provisional`})</span></p>
         <p><b>{p.withFindings}</b> {p.withFindings === 1 ? "line" : "lines"} with findings</p>
-        <p><b>{p.questions}</b> open {p.questions === 1 ? "question" : "questions"} <a href="#questions">show</a></p>
+        <p><b>{p.questions}</b> open {p.questions === 1 ? "question" : "questions"} <button className="link" onClick={() => show("questions")}>Show questions</button></p>
         <label>Words per day <input type="number" min={100} max={20000} step={100} value={saved.pace || ""} onChange={(e) => setSaved((s) => ({ ...s, pace: Math.min(20000, Math.max(0, Number(e.target.value) || 0)) }))} /></label>
         <div className="actions">
           <button disabled={!clean} onClick={() => {
-            change(confirmClean);
             const after = progress(confirmClean(desk));
-            setNotice(`${count(clean, "line")} confirmed.${after.provisional ? ` ${count(after.provisional, "confirmed line")} can still change: a term question is open.` : ""}`);
+            change(confirmClean, `${count(clean, "line")} confirmed.${after.provisional ? ` ${count(after.provisional, "confirmed line")} can still change: a term question is open.` : ""}`);
           }}>Confirm all clean lines{clean > 0 && ` (${clean})`}</button>
           <button className="quiet" onClick={() => {
             download(`post-edited-${desk.locale}.xlf`, writeXliff(desk.lines, desk.locale, waiting, desk.xliff));
             setNotice(`XLIFF saved: ${count(p.confirmed - p.provisional, "line")} marked final, ${count(p.lines - p.confirmed + p.provisional, "line")} marked as still needing work.`);
           }}>Download XLIFF</button>
           <button className="quiet" onClick={() => setOwn(!own)} aria-expanded={own}>Use your own text</button>
-          <button className="quiet" onClick={() => {
+          <button className="quiet" disabled={!Object.keys(saved.desks).length} onClick={() => {
+            tell("Sample data is back for all six languages.");
             setSaved((s) => ({ ...s, desks: {} }));
             setActive(nextLine(sampleDesk(desk.locale), 0));
             setOwn(false);
-            setNotice("Sample data is back for all six languages.");
-          }}>Reset sample data</button>
+          }}>{Object.values(saved.desks).some((d) => d.own) ? "Back to sample data" : "Reset sample data"}</button>
         </div>
       </section>
 
-      <p className="notice" role="status">{notice || start}</p>
+      <div className="notice">
+        {notice && <p role="status">{notice}</p>}
+        {undo && <button className="link" onClick={() => { setSaved(undo); setActive(nextLine(undo.desks[undo.locale] ?? sampleDesk(undo.locale), 0)); setUndo(null); setNotice("Undone."); }}>Undo</button>}
+        {step && <p className="step">{step.text} <button className="link" onClick={() => show(step.at)}>Show me</button></p>}
+      </div>
       {own && <OwnText desk={desk} model={model} close={() => setOwn(false)} use={(d) => {
+        tell(`${count(d.lines.length, "line")} loaded for ${LANGUAGE[d.locale]}.`);
         setSaved((s) => ({ ...s, locale: d.locale, desks: { ...s.desks, [d.locale]: d } }));
         setActive(nextLine(d, 0));
         setOwn(false);
-        setNotice(`${count(d.lines.length, "line")} loaded for ${LANGUAGE[d.locale]}.`);
       }} />}
 
       <main>
@@ -130,7 +141,7 @@ export function App() {
           {asked.length === 0 && <p className="dim">No question. Every term in this text has its own approved word.</p>}
           {asked.map((q) => (
             <QuestionCard key={`${desk.locale}:${q.id}`} desk={desk} q={q} change={change} go={go}
-              cost={(n) => `${count(n, "word")}, about ${count(minutes(n, saved.pace), "minute")} at ${saved.pace.toLocaleString("en-US")} words in an 8-hour day`} />
+              cost={(n) => count(n, "word") + (saved.pace > 0 ? `, about ${count(Math.max(1, minutes(n, saved.pace)), "minute")} at ${saved.pace.toLocaleString("en-US")} words in an 8-hour day` : "")} />
           ))}
         </aside>
       </main>

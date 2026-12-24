@@ -1,6 +1,6 @@
 import { swapWord } from "./grammar";
 import { findForms, findTerms, type Hit } from "./match";
-import { numberFaults, formatNumber } from "./numbers";
+import { numberFaults } from "./numbers";
 import { styleFaults } from "./style";
 import { clean, fold, names, withoutNames } from "./text";
 import type { Decisions, Edit, Entry, Finding, Form, Line, Locale, Occurrence } from "./types";
@@ -113,7 +113,7 @@ function termFindings(b: Batch, line: Line, occurrences: Occurrence[]): Finding[
     const clash = b.entries.find((e) => e !== need.entry && fold(e.term) === fold(need.entry.term) && fold(approvedFor(b, e)?.base ?? "") === wrong[0].key);
     const was = b.decisions[need.entry.id] && fold(need.entry.approved?.base ?? "") === wrong[0].key;
     const message = was ? `The project team decided: ${label(need.entry)} is now “${need.good.base}”, not “${wrong[0].form.base}”.`
-      : clash ? `Wrong meaning. “${shown}” is ${clash.reading}. This source line means ${need.entry.reading}: use “${need.good.base}”.`
+      : clash ? `Wrong meaning. “${wrong[0].form.base}” is the word for ${clash.reading}. This line is about ${need.entry.reading}: use “${need.good.base}”.`
         : `“${shown}” is not the approved word for ${label(need.entry)}. Use “${need.good.base}”.`;
     out.push({ ...base, message, fix: () => {
       const picked = pickHits(b, occurrences, need, wrong);
@@ -164,8 +164,8 @@ export const checkLine = perLine((b, i): Finding[] => {
     ...termFindings(b, line, occurrences),
     ...numberFaults(line.source, line.target, b.locale).map((x, n): Finding => ({
       key: `number:${n}`, kind: "number", blocking: x.missing, message: x.message,
-      fix: x.missing && x.at && x.source ? (): Edit => {
-        const to = formatNumber(x.source!.value!, x.source!.scale, b.locale);
+      fix: x.missing && x.at && x.want ? (): Edit => {
+        const to = x.want!;
         return { text: line.target.slice(0, x.at!.start) + to + line.target.slice(x.at!.end), change: `“${x.at!.text}” to “${to}”` };
       } : null,
     })),

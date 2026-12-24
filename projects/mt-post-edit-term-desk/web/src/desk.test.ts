@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { answer, askReading, batchOf, choose, confirm, confirmClean, findingsOf, keep, load, minutes, nextLine, progress, questions, sampleDesk, save, send, waits, write, type Desk } from "./desk";
+import { answer, askReading, batchOf, choose, confirm, confirmClean, findingsOf, keep, load, minutes, nextLine, nextStep, progress, questions, sampleDesk, save, send, waits, write, type Desk } from "./desk";
 import { ruleEdit } from "./engine/check";
 
 const edit = (d: Desk, id: number) => confirm(write(d, id, ruleEdit(batchOf(d), id - 1).text), id);
@@ -89,4 +89,22 @@ describe("pace and storage", () => {
     }
     expect(save({ setItem: () => { throw new Error("full"); } }, load(store))).toBe(false);
   });
+});
+
+it("names the next step until the batch is finished", () => {
+  let d = sampleDesk("de-DE");
+  expect(nextStep(d)).toMatchObject({ text: "Start here: in line 2, press Suggest an edit.", at: 2 });
+  d = edit(d, 2);
+  expect(nextStep(d)!.text).toContain("Confirm all clean lines");
+  d = confirmClean(d);
+  expect(nextStep(d)!.text).toContain("Send question");
+  d = send(d, questions(d)[0]);
+  expect(nextStep(d)!.text).toContain("Receive this answer");
+  const q = questions(d)[0];
+  d = answer(d, q, q.entryIds[0], { base: "KI-Sicherheit", gender: "f" });
+  expect(nextStep(d)!.at).toBe(3);
+  for (const id of [3, 6, 8, 4, 9, 11, 14, 16]) d = edit(d, id);
+  expect(nextStep(d)!.text).toBe("Next: settle line 15.");
+  d = edit(choose(d, 15, "training", batchOf(d).entries[1].id), 15);
+  expect(nextStep(d)).toBeNull();
 });

@@ -48,6 +48,8 @@ export interface Report {
   /** What a plain text search for the old word finds, and which of those must not be touched. */
   searchHits: number[];
   falseHits: number[];
+  /** Search hits that do hold the term and pass the check already. */
+  rightHits: number[];
 }
 
 const needsWork = (b: Batch, i: number, entryId: string) => openFindings(b, i).some((f) => f.entryId === entryId);
@@ -61,13 +63,15 @@ export function answerTerm(b: Batch, entryId: string, word: Form): { batch: Batc
   const reopened = b.lines.filter((l) => l.confirmed && affected.includes(l.id));
   const searchHits = old && !sameForm(old, word)
     ? b.lines.filter((l) => fold(l.target).includes(fold(old.base))).map((l) => l.id) : [];
+  const holdsTerm = (id: number) => readSource(next, b.lines.findIndex((l) => l.id === id)).some((o) => o.entry === entry);
+  const untouched = searchHits.filter((id) => !affected.includes(id));
   const why = `“${entry.term}” is now “${word.base}”`;
   next.lines = b.lines.map((l) => (reopened.includes(l) ? { ...l, confirmed: false, reopened: why } : l));
   return { batch: next, report: {
     term: entry.term, oldWord: old?.base ?? "", newWord: word.base,
     reopened: reopened.map((l) => l.id), reopenedWords: reopened.reduce((s, l) => s + words(l.source), 0),
     alsoOpen: affected.filter((id) => !reopened.some((l) => l.id === id)),
-    searchHits, falseHits: searchHits.filter((id) => !affected.includes(id)),
+    searchHits, falseHits: untouched.filter((id) => !holdsTerm(id)), rightHits: untouched.filter(holdsTerm),
   } };
 }
 
@@ -80,6 +84,6 @@ export function answerReading(b: Batch, lineId: number, term: string, entryId: s
   if (back) next.lines[i] = { ...next.lines[i], confirmed: false, reopened: `“${term}” here means ${entry.reading}` };
   return { batch: next, report: {
     term, oldWord: "", newWord: entry.reading, reopened: back ? [lineId] : [], reopenedWords: back ? words(b.lines[i].source) : 0,
-    alsoOpen: [], searchHits: [], falseHits: [],
+    alsoOpen: [], searchHits: [], falseHits: [], rightHits: [],
   } };
 }

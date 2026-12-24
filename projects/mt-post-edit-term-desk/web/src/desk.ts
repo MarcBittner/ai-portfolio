@@ -57,7 +57,7 @@ export function draft(d: Desk, q: Question, term?: string): string {
   const line = d.lines.find((l) => l.id === q.lineIds[0])!;
   const language = LANGUAGE[d.locale];
   if (q.kind === "reading") {
-    return `Line ${line.id}: “${line.source}”\nDoes “${term}” mean ${a.reading} or ${z.reading}? The ${language} word is different: “${approvedFor(b, a)?.base}” or “${approvedFor(b, z)?.base}”.`;
+    return `Line ${line.id}: “${line.source}”\nDoes “${term}” mean ${q.entryIds.map((id) => b.entries.find((e) => e.id === id)!).map((e) => e.reading || `“${e.approved?.base}”`).join(" or ")}? The ${language} word is different: “${approvedFor(b, a)?.base}” or “${approvedFor(b, z)?.base}”.`;
   }
   if (q.kind === "no-word") return `The glossary has no ${language} word for “${a.term}”. It is in line ${q.lineIds.join(", ")}, first in: “${line.source}”\nWhich word should we use?`;
   const both = d.lines.find((l) => q.lineIds.includes(l.id) && [a, z].every((e) => l.source.toLowerCase().includes(e.term.toLowerCase()))) ?? line;
@@ -110,6 +110,18 @@ export function answer(d: Desk, q: Asked, entryId: string, word: Form): Desk {
 export function nextLine(d: Desk, after: number): number | null {
   const order = [...d.lines.filter((l) => l.id > after), ...d.lines.filter((l) => l.id <= after)].filter((l) => !l.confirmed);
   return (order.find((l) => findingsOf(d, l.id).length) ?? order[0])?.id ?? null;
+}
+
+/** What to do next, and the place on the page where it is done. */
+export function nextStep(d: Desk): { text: string; at: "bar" | "questions" | number } | null {
+  const open = questions(d).find((q) => q.status !== "answered");
+  const line = nextLine(d, 0);
+  if (line === null && !open) return null;
+  if (!d.lines.some((l) => l.confirmed) && line !== null && findingsOf(d, line).some((f) => f.fix)) return { text: `Start here: in line ${line}, press Suggest an edit.`, at: line };
+  if (d.lines.some((l) => !l.confirmed && !l.reopened && !findingsOf(d, l.id).length)) return { text: "Next: press Confirm all clean lines.", at: "bar" };
+  if (open) return { text: open.status === "new" ? "Next: press Send question." : "Next: play the project team and press Receive this answer.", at: "questions" };
+  const back = d.lines.find((l) => l.reopened && !l.confirmed);
+  return back ? { text: `Next: correct line ${back.id}, which came back.`, at: back.id } : { text: `Next: settle line ${line}.`, at: line! };
 }
 
 export function progress(d: Desk) {

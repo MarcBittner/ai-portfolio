@@ -10,16 +10,18 @@ export interface NumberFound {
   start: number;
   end: number;
   scale: string;
+  /** 1.2M in a price: some translators copy the letter, some write the word. */
+  also?: number;
 }
 
 type Scales = [string, number][];
 const EN: Scales = [["thousand", 1e3], ["million", 1e6], ["billion", 1e9], ["trillion", 1e12]];
-// Longest first: "mil millones" before "mil".
+// Longest first: "mil millones" before "mil". Short forms count too: Mio., Mrd., mld, and M or Md before a currency sign.
 const SCALES: Record<Locale, Scales> = {
-  "de-DE": [["tausend", 1e3], ["millionen", 1e6], ["million", 1e6], ["milliarden", 1e9], ["milliarde", 1e9], ["billionen", 1e12], ["billion", 1e12], ["trillionen", 1e18], ["trillion", 1e18]],
-  "es-ES": [["mil millones", 1e9], ["millones", 1e6], ["millon", 1e6], ["billones", 1e12], ["billon", 1e12], ["trillones", 1e18], ["trillon", 1e18], ["mil", 1e3]],
-  "fr-FR": [["mille", 1e3], ["millions", 1e6], ["million", 1e6], ["milliards", 1e9], ["milliard", 1e9], ["billions", 1e12], ["billion", 1e12], ["trillions", 1e18], ["trillion", 1e18]],
-  "it-IT": [["mila", 1e3], ["milioni", 1e6], ["milione", 1e6], ["miliardi", 1e9], ["miliardo", 1e9], ["bilioni", 1e12], ["bilione", 1e12], ["trilioni", 1e18], ["trilione", 1e18]],
+  "de-DE": [["tausend", 1e3], ["millionen", 1e6], ["million", 1e6], ["milliarden", 1e9], ["milliarde", 1e9], ["billionen", 1e12], ["billion", 1e12], ["trillionen", 1e18], ["trillion", 1e18], ["mio", 1e6], ["mrd", 1e9]],
+  "es-ES": [["mil millones", 1e9], ["millones", 1e6], ["millon", 1e6], ["billones", 1e12], ["billon", 1e12], ["trillones", 1e18], ["trillon", 1e18], ["mil", 1e3], ["m", 1e6]],
+  "fr-FR": [["mille", 1e3], ["millions", 1e6], ["million", 1e6], ["milliards", 1e9], ["milliard", 1e9], ["billions", 1e12], ["billion", 1e12], ["trillions", 1e18], ["trillion", 1e18], ["md", 1e9], ["m", 1e6]],
+  "it-IT": [["mila", 1e3], ["milioni", 1e6], ["milione", 1e6], ["miliardi", 1e9], ["miliardo", 1e9], ["bilioni", 1e12], ["bilione", 1e12], ["trilioni", 1e18], ["trilione", 1e18], ["mln", 1e6], ["mld", 1e9]],
   "ja-JP": [["千万", 1e7], ["百万", 1e6], ["兆", 1e12], ["億", 1e8], ["万", 1e4], ["千", 1e3]],
   "ko-KR": [["천만", 1e7], ["백만", 1e6], ["조", 1e12], ["억", 1e8], ["만", 1e4], ["천", 1e3]],
 };
@@ -57,7 +59,7 @@ export function readNumbers(raw: string, locale: Locale | "en"): NumberFound[] {
   const scales = locale === "en" ? EN : SCALES[locale];
   const group = locale === "en" ? "," : locale === "fr-FR" ? " " : "[. ]";
   const decimal = locale === "en" ? "." : ",";
-  const scaled = `(?:[ -]+(${scales.map(([w]) => w).join("|")})(?!\\p{L}))?`;
+  const scaled = `(?:[ -]${locale === "en" ? "+" : "*"}(${scales.map(([w]) => (w === "m" || w === "md" ? `${w}(?= ?[$€£])` : w)).join("|")})(?!\\p{L}))?`;
   const re = new RegExp(`${START}(?:(\\d{1,3}(?:${group}\\d{3})+(?:[${decimal}]\\d+)?)|(\\d+(?:[.,]\\d+)?))(?!\\d)${scaled}`, "gu");
   for (const m of text.matchAll(re)) {
     const factor = scales.find(([w]) => w === m[3])?.[1] ?? 1;
@@ -66,7 +68,10 @@ export function readNumbers(raw: string, locale: Locale | "en"): NumberFound[] {
     const value = m[1] !== undefined
       ? Number(digits.replace(new RegExp(group, "g"), "").replace(decimal, "."))
       : Number(digits.replace(",", "."));
-    add(m, good ? value * factor : null, english(digits) * factor, m[3] ?? "");
+    // An English source has no second way to write a number, so an odd one is taken at its English value.
+    add(m, good ? value * factor : locale === "en" ? english(digits) * factor : null, english(digits) * factor, m[3] ?? "");
+    const letter = locale === "en" && /[$€£] ?$/.test(text.slice(0, m.index)) ? text.slice(m.index + m[0].length).match(/^([kmbt])(?!\p{L})/u)?.[1] : undefined;
+    if (letter) out[out.length - 1].also = exact(value * { k: 1e3, m: 1e6, b: 1e9, t: 1e12 }[letter]!);
   }
   return out;
 }
@@ -97,14 +102,46 @@ const WORDS: Record<Locale, string[]> = {
   "ko-KR": ["한|일|하나", "두|이|둘", "세|삼|셋", "네|사|넷", "다섯|오", "여섯|육", "일곱|칠", "여덟|팔", "아홉|구", "열|십", "열한|십일", "열두|십이"],
 };
 
-export interface NumberFault { message: string; missing: boolean; source?: NumberFound; at?: NumberFound }
+export interface NumberFault { message: string; missing: boolean; at?: { text: string; start: number; end: number }; /** What belongs in the place of `at`. */ want?: string }
+
+const NOT_A_NAME = /^(?:About|Above|After|Almost|An?|Around|At|Below|By|Each|Every|For|From|In|Its|Just|Nearly|Of|On|Only|Our|Over|Roughly|Some|The|These|Those|To|Under|Up|With|Within)$/;
+const DOTTED = /(?<![\p{L}\d.,-])\d+(?:\.\d+)+(?!\d|[.,]\d)/gu;
+const hide = (t: string, start: number, length: number) => t.slice(0, start) + "\u0001".repeat(length) + t.slice(start + length);
+
+/** Version numbers in an English line: 2.5.1, "version 2.5", "TLS 1.3". They are copied, not turned into decimals. */
+function versions(source: string): RegExpMatchArray[] {
+  return [...source.matchAll(DOTTED)].filter((m) => {
+    if (m[0].split(".").length > 2) return true;
+    if (/^(?: ?%|[KMBT]\b|[ -](?:thousand|million|billion|trillion))/.test(source.slice(m.index + m[0].length))) return false;
+    const before = source.slice(0, m.index).match(/([\p{L}\d]+)[ \u00a0]$/u)?.[1] ?? "";
+    return /^(?:versions?|releases?|v)$/i.test(before) || (/^\p{Lu}/u.test(before) && !NOT_A_NAME.test(before));
+  });
+}
 
 /** Compares the numbers of two lines by value, not by their characters. */
 export function numberFaults(source: string, target: string, locale: Locale): NumberFault[] {
+  const faults: NumberFault[] = [];
+  source = withoutNames(source);
+  target = withoutNames(target);
+  for (const v of versions(source)) {
+    const dotted = [...target.matchAll(DOTTED)];
+    const copied = dotted.find((m) => m[0] === v[0]);
+    // "Llama 3,1" is odd but the value is right, so it is left to the comparison by value below.
+    if (!copied && readNumbers(target, locale).some((t) => t.value === Number(v[0]))) continue;
+    const others = dotted.filter((m) => m[0].split(".").length === v[0].split(".").length && !source.includes(m[0]));
+    const instead = !copied && others.length === 1 ? others[0] : undefined;
+    source = hide(source, v.index!, v[0].length);
+    const seen = copied ?? instead;
+    if (seen) target = hide(target, seen.index!, seen[0].length);
+    if (!copied) {
+      faults.push({ missing: true, want: v[0], at: instead && { text: instead[0], start: instead.index!, end: instead.index! + instead[0].length },
+        message: instead ? `“${instead[0]}” is not the version in the source. Write ${v[0]}.` : `The version ${v[0]} must be in the target, written with a point.` });
+    }
+  }
   const spare = readNumbers(target, locale);
   const lost: NumberFound[] = [];
   for (const s of readNumbers(source, "en")) {
-    const hit = spare.findIndex((t) => t.value === s.value);
+    const hit = spare.findIndex((t) => t.value === s.value || (s.also !== undefined && t.value === s.also));
     if (hit >= 0) spare.splice(hit, 1);
     else lost.push(s);
   }
@@ -112,7 +149,6 @@ export function numberFaults(source: string, target: string, locale: Locale): Nu
   const allowed = new Set([...EN_WORDS, "twice", "both", "half"].flatMap((w, i) => (new RegExp(`\\b${w}\\b`).test(low) ? [i < 12 ? i + 1 : 2] : [])));
   MONTHS.forEach((m, i) => new RegExp(`\\b${m}\\b`).test(low) && allowed.add(i + 1));
   const target_ = fold(target);
-  const faults: NumberFault[] = [];
   for (const s of lost) {
     const word = Number.isInteger(s.value) && s.value! >= 1 && s.value! <= 12 ? WORDS[locale][s.value! - 1] : "";
     const edge = isEastAsian(locale) ? ["", ""] : ["(?<!\\p{L})", "(?!\\p{L})"];
@@ -132,7 +168,7 @@ export function numberFaults(source: string, target: string, locale: Locale): Nu
       const off = Number.isInteger(exact(times)) && times >= 10 ? `, ${reads(exact(times))} times too ${a > b ? "much" : "little"}` : "";
       message = `“${at.text}” means ${reads(a)}${off}. The source says ${s.text}: write ${want}.`;
     }
-    faults.push({ message, missing: true, source: s, at });
+    faults.push({ message, missing: true, want, at });
   }
   for (const t of spare) {
     if (t.value !== null && allowed.has(t.value)) continue;

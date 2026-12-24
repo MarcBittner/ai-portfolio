@@ -7,7 +7,7 @@
 [![React](https://img.shields.io/badge/React-20232A?logo=react&logoColor=61DAFB)](https://react.dev/)
 [![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
 
-A linguist corrects machine-translated AI and security texts line by line. The costly part is a term question that is answered late: a search finds the old word in the wrong lines too. This desk checks each term by its meaning, lets work go on while a question is open, and brings back only the confirmed lines the answer changes.
+For linguists who post-edit machine-translated AI and security texts against a glossary. The costly part is a term question that is answered late: a search finds the old word in the wrong lines too. This desk checks each glossary term by its meaning, lets work go on while a question is open, and brings back only the confirmed lines the answer changes.
 
 **Live demo: [mt-post-edit-term-desk-demo.tanglement.dev](https://mt-post-edit-term-desk-demo.tanglement.dev)**
 
@@ -19,7 +19,7 @@ The texts, the glossary and the answers are invented.
 
 1. In line 2 the German number is 1,000,000 times too large: a trillion is a "Billion" there. Press **Suggest an edit**, then **Use edit and confirm**.
 2. Press **Confirm all clean lines**. Ten more lines close. Some are provisional, because "safety" and "security" share one German word.
-3. In the question on the right, press **Send question**. You now play the project team: leave the first answer selected and press **Receive this answer**.
+3. In the question on the right, press **Send question**. You now play the project team: leave the first answer selected and press **Receive this answer**. **Undo** takes it back.
 4. Lines 3, 6 and 8 come back. The card also says that a plain search finds nine lines, and that four of them must stay as they are.
 5. Open line 14, "Wrong meaning", and press **Suggest an edit**. The word, its compound and the pronoun before it change together. Try the same path in **Japanese** or **Korean**.
 
@@ -88,9 +88,9 @@ npm test
 
 - **Privacy:** your lines stay in the browser's local storage. With a model connected, a line goes to it when you press **Suggest an edit**. The server stores no text.
 - **Model settings:** `LLM_GATEWAY_URL`, and if needed `LLM_MODEL` and `LLM_API_KEY`. `LLM_DAY_CAP` limits the calls per day. A failed call answers 424.
-- **Numbers** are compared by value, so 1.5 trillion equals 1.5兆.
+- **Numbers** are compared by value, so 1.5 trillion equals 1.5兆 and 4.5 million equals 4,5 Mio. A version such as TLS 1.3 is copied as it is. The word "version" or a capitalised word before it gives it away.
 - **Word matching** knows common endings and German compounds, not full grammar. It can accept a wrong ending.
-- **Limits:** 500 lines and 1,000 glossary rows. XLIFF 2.0 is refused.
+- **Limits:** 500 lines and 1,000 glossary rows. XLIFF 2.0 is refused, and so is a file for another region, such as es-MX.
 - **Minutes** in the report are words divided by your words per day, for an 8-hour day.
 - **Not included:** sign-in, shared batches, translation memory, a real link to a project team. In the demo you give their answer yourself.
 - **Tests:** the expected findings and edits for the six languages were written by hand before the code. No native reviewer has read the sample lines.

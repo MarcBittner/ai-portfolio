@@ -48,8 +48,11 @@ export function readFile(name: string, text: string): FileRead {
     });
     if (!pairs.length) return fail("The file has no lines to translate.");
     if (pairs.length > MAX_LINES) return fail(`The file has ${pairs.length} lines. The limit is ${MAX_LINES}.`);
-    const lang = doc.getElementsByTagNameNS("*", "file")[0]?.getAttribute("target-language")?.toLowerCase() ?? "";
-    return { pairs, locale: LOCALES.find((l) => lang && l.toLowerCase().startsWith(lang.slice(0, 2))) ?? null, xliff: text, error: "" };
+    const said = doc.getElementsByTagNameNS("*", "file")[0]?.getAttribute("target-language") ?? "";
+    const lang = said.toLowerCase().replace("_", "-");
+    const locale = LOCALES.find((l) => l.toLowerCase() === lang || l.slice(0, 2) === lang) ?? null;
+    if (lang && !locale) return fail(`The target language of this file is ${said}. This desk checks only ${LOCALES.join(", ")}.`);
+    return { pairs, locale, xliff: text, error: "" };
   }
   const pairs: [string, string][] = [];
   const rows = readTable(text, /\.csv$/i.test(name) ? undefined : "tab");

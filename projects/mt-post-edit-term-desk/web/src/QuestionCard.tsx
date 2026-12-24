@@ -5,7 +5,7 @@ import { readForm } from "./engine/glossary";
 import { LANGUAGE } from "./engine/text";
 import type { Form } from "./engine/types";
 
-interface Props { desk: Desk; q: Asked; change: (f: (d: Desk) => Desk) => void; go: (id: number) => void; cost: (words: number) => string }
+interface Props { desk: Desk; q: Asked; change: (f: (d: Desk) => Desk, told?: string) => void; go: (id: number) => void; cost: (words: number) => string }
 interface Choice { id: string; entryId: string; form: Form; label: string }
 
 const Lines = ({ ids, go }: { ids: number[]; go: (id: number) => void }) => (
@@ -42,7 +42,7 @@ export function QuestionCard({ desk, q, change, go, cost }: Props) {
       <h3>{title}</h3>
       {q.status !== "answered" && (
         <p>It touches {q.lineIds.length === 1 ? "line" : "lines"} <Lines ids={q.lineIds} go={go} />. {q.kind === "reading"
-          ? "The line goes on with the first meaning until the answer comes." : "Go on and confirm them. The answer brings back only those that must change."}</p>
+          ? `Until the answer comes, the line uses the meaning “${entries[0].reading || entries[0].approved?.base}”.` : "Go on and confirm them. The answer brings back only those that must change."}</p>
       )}
       {q.status === "new" && (
         <>
@@ -55,7 +55,7 @@ export function QuestionCard({ desk, q, change, go, cost }: Props) {
         </>
       )}
       {q.status === "sent" && (
-        <form onSubmit={(e) => { e.preventDefault(); if (!ready) return; change((d) => answer(d, q, ready.entryId, ready.form)); }}>
+        <form onSubmit={(e) => { e.preventDefault(); if (!ready) return; change((d) => answer(d, q, ready.entryId, ready.form), "Answer received."); }}>
           <p className="sent">{q.text}</p>
           <fieldset>
             <legend>In this demo you also play the project team. What do they answer?</legend>
@@ -81,8 +81,9 @@ export function QuestionCard({ desk, q, change, go, cost }: Props) {
             : <p><b>No confirmed line came back.</b></p>}
           {r.alsoOpen.length > 0 && <p>Not confirmed yet, and also in need of the new word: <Lines ids={r.alsoOpen} go={go} /></p>}
           {r.searchHits.length > 0 && (
-            <p className="search">A plain search for “{r.oldWord}” finds {r.searchHits.length} {r.searchHits.length === 1 ? "line" : "lines"}. {r.falseHits.length
-              ? <>{r.falseHits.length} of them must stay as they are, because there the word stands for another term: <Lines ids={r.falseHits} go={go} /></> : "All of them need the change."}</p>
+            <p className="search">A plain search for “{r.oldWord}” finds {r.searchHits.length} {r.searchHits.length === 1 ? "line" : "lines"}. {r.falseHits.length > 0
+              && <>{r.falseHits.length} of them must stay as they are, because there the word does not stand for “{r.term}”: <Lines ids={r.falseHits} go={go} /> </>}{r.rightHits.length > 0
+              && <>{r.rightHits.length} already {r.rightHits.length === 1 ? "passes" : "pass"} the check: <Lines ids={r.rightHits} go={go} /></>}{!r.falseHits.length && !r.rightHits.length && "All of them need the change."}</p>
           )}
         </div>
       )}
