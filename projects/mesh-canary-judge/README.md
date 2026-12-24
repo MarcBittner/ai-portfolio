@@ -1,51 +1,89 @@
-# mesh-canary-judge
+# Canary release judge for a service mesh
 
-[![CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![Live demo](https://img.shields.io/badge/live-demo-2ea44f)](https://mesh-canary-judge.demo.tanglement.ai)
+[![projects CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![License: Proprietary](https://img.shields.io/badge/license-proprietary-red.svg)](https://github.com/MarcBittner/ai-portfolio/blob/main/LICENSE)
+[![Python](https://img.shields.io/badge/Python-3776AB?logo=python&logoColor=white)](https://www.python.org/)
+[![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
 
-A progressive-delivery gate for a service that sits in the customer path behind an Istio service mesh. A new version is taking a slice of traffic through a VirtualService. This tool compares the canary subset with the stable subset over a ten-minute window of mesh telemetry, says **promote**, **hold** or **roll back**, writes the next traffic split as a VirtualService, prepares the rollback steps, and waits for a person to approve. A language model writes the change record. It never makes the call.
+A new version of a checkout service is getting a small share of real traffic. Someone has to
+decide: give it more, wait, or take it back. This app compares it with the old version, says
+which, writes the next steps, and waits for a person to approve.
 
-**Live:** https://mesh-canary-judge.demo.tanglement.ai. All metrics are synthetic and nothing touches a cluster.
+**Live demo: [mesh-canary-judge.demo.tanglement.ai](https://mesh-canary-judge.demo.tanglement.ai)**
 
-## Try it in three minutes
+The sample metrics are invented and nothing touches a cluster.
 
-1. Press **Clean release**. Every check passes and the verdict is promote. Open **2. Rollback runbook**: the VirtualService moves the canary subset from 25% to 50%.
-2. Press **New serializer doubles CPU per request**. Errors and latency are fine, but each request costs more than twice the CPU, so at full traffic the autoscaler would run about twice the pods. Verdict: hold, fix before promoting. A rollback would be the wrong call.
-3. Press **Chart change drops STRICT mTLS**. A Helm chart refactor left the canary accepting plaintext calls. Verdict: roll back, and it is a hard gate. The runbook rolls the chart back, re-applies STRICT PeerAuthentication and lists the plaintext callers. Open **3. Approval and audit**, choose *promote*, give any reason, and press Approve: it is refused.
-4. Press **Peak traffic event hits both versions**. Both subsets are failing because a traffic peak is overflowing an upstream dependency. The judge sees that the stable version is just as sick and freezes promotion instead of blaming the new one.
-5. Press **First 1% mesh step, too few samples**. The canary has 2% errors, but over 40 requests that proves nothing. Verdict: extend the window.
-6. Press **Errors after a one-way schema change**. Verdict: roll back. Because the database change cannot be undone, the runbook says to ship a forward fix, not to roll the schema back. The timeline shows the problem was caught at minute 3 of 10.
-7. Open **Eval** for the per-cause table (180 generated windows). Or paste your own window under **Bring your own window**.
+![A verdict with the checks of the new version against the old](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/mesh-canary-judge/docs/main.webp)
 
-## Why it is built this way
+## Try it
 
-- Code decides, the model narrates. Every verdict comes from plain statistics and thresholds. The model only writes the change record, and its text is shown only if every number in it appears in the facts. Otherwise a template is shown and the label says so.
-- Relative, not absolute. The canary is compared with the stable subset running at the same time, so a peak event or an upstream outage does not look like a bad release.
-- Too little data is not a verdict. Rollback needs a minimum number of requests; below that the answer is "extend the window".
-- Some gates cannot be argued with. A request reaching the canary without mTLS forces a rollback and cannot be overridden. Softer overrides need a written reason and are recorded.
-- Cost is a release check. A version that needs twice the CPU per request will double the autoscaler's pods at peak, so it is held even when it is otherwise healthy.
-- Rollback is a plan, not a button. The runbook depends on what changed: an image, a Helm chart, or a one-way migration.
-- Nothing is applied without approval, and approve and apply are separate, hash-chained audit entries.
+1. Press **Clean release**. The verdict is promote. Open **2. Rollback runbook**: the traffic split moves the new version from 25% to 50%.
+2. Press **New serializer doubles CPU per request**. Errors and latency are fine, but CPU per request is over twice as high, so the verdict is hold.
+3. Press **Chart change drops STRICT mTLS**, a release that accepts unencrypted calls. The verdict is rollback. Open **3. Approval and audit**, choose promote and press **Approve**: it is refused.
+4. Press **Peak traffic event hits both versions**, then **First 1% mesh step, too few samples**. Both say hold: one because the old version is failing too, one because 40 requests are too few.
+5. Press **Errors after a one-way schema change**. The verdict is rollback, the runbook says not to roll the schema back, and the timeline marks an early catch.
+
+## Screens
+
+| Screen | What it does |
+|---|---|
+| Judge a release | Six sample releases or your own window, the verdict, the checks, charts and a change record |
+| Rollback runbook | Steps and a traffic split for the verdict, and a timeline |
+| Approval and audit | Approve a decision, apply it in simulation and read the audit entries |
+| Eval | The judge run over 180 generated windows, by cause |
+
+## How the AI is kept honest
+
+- **The verdict comes from code.** Statistical tests and thresholds decide. The model only words the change record, after the verdict exists.
+- **The change record gets simple text checks.** A wrong sentence can pass: one live record called extra CPU time extra latency.
+- **Unencrypted traffic on the new version forces a rollback.** It triggers when its share is more than twice the old version's, and approving anything else is refused. If the old version leaks at half that rate or more, the gate does not fire.
+- **A failing old version gives a hold verdict.** This applies at about six times the error budget or more, even if the new version is worse. The unencrypted gate comes first, and a person can override a hold.
+- **Apply is refused until a decision is approved.** Overriding a hold needs a reason of 15 characters or more. A rollback cannot be turned into a promotion. A name of only spaces is refused, and names are not verified.
+
+![A rollback forced by unencrypted requests](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/mesh-canary-judge/docs/after.webp)
+
+## Architecture
+
+```mermaid
+flowchart LR
+  B[Browser page] --> A[FastAPI app]
+  A --> J[Judge] --> R[Runbook and traffic split]
+  J --> P[Approval and audit, in memory]
+  J --> N[Change record] -->|optional| M[Model gateway]
+```
+
+## Stack
+
+| Layer | Choice |
+|---|---|
+| App | Python, FastAPI, Uvicorn, Pydantic |
+| Page | One HTML file with inline script |
+| Storage | runs in memory, a session id in the browser |
+| AI | An external model gateway, or a template |
+| Tests | pytest and an offline eval |
 
 ## Run it
 
+Needs Python 3.11 or newer. Run these from the project folder.
+
 ```bash
-cd projects/mesh-canary-judge
+python3 -m venv .venv && . .venv/bin/activate
 pip install -e ".[dev]"
-uvicorn canary.api:app --port 8040      # open http://127.0.0.1:8040
 pytest -q
-python -m canary.evaluate               # rewrites eval-report.md, exit 1 below the floors
+python -m canary.evaluate
+uvicorn canary.api:app --port 8040
 ```
 
-Set `LLM_GATEWAY_URL` to an OpenAI-compatible gateway to get model-written change records.
+The eval command rewrites `eval-report.md` and exits with 1 if it misses its floors.
 
 ## Technical details
 
-- **Stack:** Python 3.11, FastAPI, one static page, no database. Sessions are in memory (200 at most). Container: non-root, read-only root filesystem, 192 MB (`oracle.conf`), `GET /health`.
-- **Window:** ten per-minute rows for each subset, shaped like what `istio_requests_total` and the sidecar stats give you: requests, errors, p95 latency, upstream 503s (overflow and outlier ejection), CPU milliseconds, requests with `connection_security_policy="none"`, and sidecar retries.
-- **Checks (`judge.py`):** two-proportion z-test with a minimum absolute difference for errors, 503s and retries; ratio thresholds for p95 (1.25x and 150 ms) and CPU per request (1.5x); plaintext is any new request without mTLS. Error-budget burn is the error rate over `1 - SLO` (99.5% here).
-- **Decision order:** mTLS gate, then "stable burn at least 6x" (hold, not the canary's fault), then rollback for errors, latency or burn of at least 10x (only with 150 or more canary requests), then fewer than 600 requests (hold), then soft failures (hold), else promote.
-- **Traffic split (`runbook.py`):** a `networking.istio.io/v1` VirtualService with `stable` and `canary` subsets: the next step of 1, 5, 25, 50, 100 on promote, unchanged on hold, canary weight 0 on rollback. Commands are written for Argo Rollouts with Istio traffic routing and Helm.
-- **Time to detect:** the judge is re-run on prefixes of the window; the first prefix with a rollback verdict is the detection minute.
-- **Eval (`eval-report.md`):** six causes times 30 seeds. The label comes from how each window is generated. Floors: rollback recall 1.0, false rollbacks 0, accuracy 0.95.
-- **API:** `POST /api/judge`, `/api/note`, `/api/approve`, `/api/apply`, `GET /api/eval`. Body limit 40 KB, 20 change records per session.
-- **Gateway:** `LLM_GATEWAY_URL` (shared llm-gateway). Replies are limited to 60 tokens and the label shows which tier answered. For an mTLS gap the computed finding must be quoted word for word, because small models tend to garble it.
+- **Checks:** mTLS, error rate, p95 latency, CPU per request, upstream 503s and sidecar retries.
+- **Order:** the mTLS gate, then a failing old version, then rollback for errors or latency with at least 150 new-version requests, then hold under 600 requests, then hold for any other failed check, else promote.
+- **Own window:** JSON with 3 to 60 per-minute rows for each version.
+- **Model use:** set `LLM_GATEWAY_URL`. If it is unset or the connection is refused, the record is a template. The facts and an address read from the request are sent to the gateway.
+- **Audit:** entries are linked by hashes. Nothing re-checks the chain.
+- **Limits:** 200 sessions in memory, and 20 change records per judged window.
+- **Eval:** six causes with 30 seeds each, labelled from how each window was built. It shows the rules fit these generated causes, not real traffic.
+- **Not included:** a real mesh or metrics source, running the commands, sign-in and saved history.
