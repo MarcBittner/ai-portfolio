@@ -1,0 +1,12 @@
+#!/bin/sh
+set -eu
+PGDATA=${PGDATA_DIR:-/tmp/pg}
+PGBIN=$(ls -d /usr/lib/postgresql/*/bin | tail -1)
+# A throwaway database, rebuilt on every start so a restarted container never trips over the old one.
+rm -rf "$PGDATA" && mkdir -p "$PGDATA" && chmod 700 "$PGDATA"
+"$PGBIN/initdb" -D "$PGDATA" -A trust -U app -E UTF8 >/dev/null
+"$PGBIN/pg_ctl" -D "$PGDATA" -l /tmp/pg.log -w -o "-k /tmp -c listen_addresses='' -c shared_buffers=16MB -c max_connections=12" start >/dev/null
+"$PGBIN/createdb" -h /tmp -U app charter
+export SECRET_KEY_BASE=$(head -c 32 /dev/urandom | od -An -tx1 | tr -d ' \n')
+bin/rails db:schema:load
+exec bundle exec puma -C config/puma.rb

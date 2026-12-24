@@ -1,0 +1,5 @@
+- "A PostgreSQL exclusion constraint covers passenger legs plus a 45 minute turn." | db/schema.rb add_exclusion_constraint | test "the database itself refuses overlapping passenger legs"
+- "90% of the aircraft's range" | app/services/route_planner.rb RESERVE | test "a trip longer than the range gets a fuel stop"
+- "At most one fuel stop is offered." | app/services/quote_engine.rb MAX_FUEL_STOPS | test "a routing that needs two fuel stops is not offered"
+- "cost plus 8%" | app/services/pricing.rb FLOOR_MARGIN | test "every price is at or above its floor"
+- "At most 150 are kept" | app/controllers/application_controller.rb MAX_WORKSPACES | read of start_workspace
