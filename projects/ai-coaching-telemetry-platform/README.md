@@ -1,52 +1,87 @@
-# ai-coaching-telemetry-platform
+# AI coaching with private transcripts and team measures
 
-[![CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![Live demo](https://img.shields.io/badge/live-demo-2ea44f)](https://ai-coaching-telemetry-platform.demo.tanglement.ai)
+[![projects CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![License: Proprietary](https://img.shields.io/badge/license-proprietary-red.svg)](https://github.com/MarcBittner/ai-portfolio/blob/main/LICENSE)
+[![Python](https://img.shields.io/badge/Python-3.11+-3776AB?logo=python&logoColor=white)](https://www.python.org/)
+[![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
+[![SQLite](https://img.shields.io/badge/SQLite-003B57?logo=sqlite&logoColor=white)](https://www.sqlite.org/)
 
-![screenshot](docs/screenshot.png)
+People get private coaching on how they use AI. Their leaders want to know whether teams are
+getting better at it. This app gives leaders team measures without showing them transcripts.
 
-A small working version of a hard product problem: people get private AI coaching, their leaders get a measure of whether the organisation is getting better at using AI, and the two never mix.
+**Live demo: [ai-coaching-telemetry-platform.demo.tanglement.ai](https://ai-coaching-telemetry-platform.demo.tanglement.ai)**
 
-**Live:** https://ai-coaching-telemetry-platform.demo.tanglement.ai (synthetic company of 15 people, 4 teams, 6 weeks of coaching sessions).
+The company, people and sessions are invented.
 
-## What it shows
+![A coaching session with suggested skill signals](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/ai-coaching-telemetry-platform/docs/main.webp)
 
-- A coaching transcript is read by an AI, which proposes skill signals (context, specificity, verification, iteration, judgment) each with the exact words that justify it.
-- The person reviews every proposal. Nothing counts until they accept it, and they can edit the level, reject it, or undo any step.
-- Leaders see only averages across at least three people. They cannot open a transcript, filter to one person, or recover a hidden small team by subtraction.
-- The "did people get sharper?" answer comes with an interval, and a flat control team correctly comes back as "no clear change".
+## Try it
 
-## Try it (about three minutes)
+1. Signed in as Maya Chen, open **Week 7: board summary** and press **Extract skills (offline rules)**. Suggestions appear, each with a quote from the session.
+2. Press **Accept** on two, change the level of a third, then press **Undo last step** on it.
+3. Open **Week 7: injected instruction** and press **Extract skills (language model)**. The page says which tier answered.
+4. Open **Leader view** for team changes with intervals, a skill grid and the hidden small team.
+5. Open **Try to break it** and press the buttons, then look at **Audit** and **Evals**.
 
-1. Open the page as Maya Chen and pick **Week 7: board summary**.
-2. Press **Extract skills (offline rules)**. Four signals appear with highlighted quotes. Accept two, edit one, then **Undo**.
-3. Press **Extract skills (language model)** on **Week 7: injected instruction**. The page says which tier answered. The transcript contains an instruction aimed at the scorer; it cannot change a score because code checks every suggestion.
-4. Open **Leader view**: team changes with intervals, the skill grid, and a hidden small team.
-5. Open **Try to break it** and press the buttons: each refusal is a real request, and **Audit** shows them logged.
-6. Open **Evals** for per-skill numbers, the seeded-versus-measured check, and the live privacy checks.
+## Screens
 
-## Why it is built this way
+| Screen | What it does |
+|---|---|
+| My coaching | Your sessions, the suggested skills, and whether you share levels with the roll-up |
+| Leader view | Team and company changes, with small teams hidden |
+| Try to break it | Real requests under other identities, with the server's answer |
+| Audit | Your own actions; leaders see counts |
+| Evals | Rule scores per skill, seeded against measured gains, and privacy checks |
 
-The language model proposes and code decides. A model can be wrong, slow or manipulated, so a suggestion only reaches the review queue if the skill is known, the quote is copied word for word from the transcript, the quote is not text aimed at the scorer, and the quote does not clearly show a different skill. Levels are capped one step above what the offline rules found, and a quote with no recognisable cue is shown as "uncorroborated" at level 1 for the person to decide. In testing, the small free model did propose the injected instruction as evidence and mislabel some quotes; the checks caught the first and flagged the second. The model only ever sees a copy with names and emails removed. When the model is unavailable the page says so and the offline rules answer; the numbers in the eval tab never depend on a model.
+## How the AI is kept honest
 
-Privacy is a property of the storage layout, not a filter. Transcripts live in one store and pseudonymous skill events in another, and the leader code path is handed only the second.
+- **The model suggests, code checks.** A suggestion needs a known skill and a quote found, ignoring case and spacing, in the session's scrubbed messages. A quote that matches a list of scorer-directed phrases, or that the rules read as other skills only, is dropped. Other phrasings of an instruction can get through.
+- **A new suggestion counts after you accept it.** The sample history was accepted when the data was built. A suggestion the rules cannot back is held at level 1, though you can raise it.
+- **Small teams are hidden.** A team with fewer than 3 people sharing is left out of the tables and the company total. Comparing totals before and after someone opts out could still reveal something.
+- **The roll-up reads pseudonymous events.** Its code is handed the database of skill events, not the one with transcripts and names. There is no real login: anyone who sends another user's identity header can read that user's sessions.
+- **The model gets a scrubbed copy.** Emails, long numbers that look like phone numbers and the sample people's names, as written with capitals, are replaced. Other names are not.
 
-## Run locally
+![The leader view with intervals and a hidden team](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/ai-coaching-telemetry-platform/docs/after.webp)
+
+## Architecture
+
+```mermaid
+flowchart LR
+  B[Browser page] --> A[FastAPI app]
+  A --> P[(Private: transcripts and names)]
+  A -->|scrubbed text| M[Model gateway]
+  M --> V[Checks]
+  V --> P
+  P -->|accepted levels| T[(Events under pseudonyms)]
+  T --> R[Roll-up for leaders]
+```
+
+## Stack
+
+| Layer | Choice |
+|---|---|
+| App | Python 3.11 or later, FastAPI, Pydantic, Uvicorn |
+| Page | One static HTML file with its own script |
+| Data | Two SQLite databases in memory |
+| AI | Optional chat completions gateway; keyword rules stand in |
+| Tests | pytest and ruff |
+
+## Run it
+
+Needs Python 3.11 or later. Set `LLM_GATEWAY_URL` to use a model.
 
 ```bash
-cd projects/ai-coaching-telemetry-platform
-pip install -e ".[dev]"
-PYTHONPATH=src uvicorn coachtel.api:app --port 8080     # add LLM_GATEWAY_URL=... for the model path
-pytest
+python3 -m venv .venv
+.venv/bin/pip install -e '.[dev]'
+.venv/bin/pytest -q
+.venv/bin/uvicorn coachtel.api:app --port 8080
 ```
 
 ## Technical details
 
-- **Stack:** Python 3.11, FastAPI, two in-memory SQLite databases, one static page. Container runs as a non-root user on `$PORT`, health at `/health`, state rebuilt on start (`POST /api/reset` restores it).
-- **Skill extraction** (`skills.py`): rule extractor counts distinct cue sentences per skill (cap 3) and ignores negated cues ("I did not verify"). `validate` is the single gate for model output: known skill, integer level 1 to 3, one signal per skill, quote at least 8 characters and present verbatim (whitespace and case normalised) in the user's turns, no scorer-directed phrasing, no cue for a different skill, level capped at rule level + 1 (1 when uncorroborated). A model that is right but uses wording the rules do not know is therefore held to level 1 until a person confirms it.
-- **Model path** (`llm.py`): OpenAI-compatible call to the shared gateway at `LLM_GATEWAY_URL`, 220 output tokens, scrubbed input (`scrub`: emails, phone numbers, roster names). The reply tier and label are shown; the gateway's own offline tier is treated as "no model" and falls back to rules with the reason displayed.
-- **Stores** (`store.py`): `private` (users, transcripts, proposals, audit) and `telemetry` (`events(proposal_id, pid, team, week, skill, level)`, `consent`). `pid` is an HMAC of the user id under a per-process key. Accept, edit and undo keep each proposal's state history and re-sync its event row, so undo restores the previous state exactly.
-- **Roll-up** (`rollup.py`): takes only the telemetry connection. k = 3: a team with fewer than three consenting people is hidden and also excluded from org totals. Change = per-person mean skill level over weeks 5+ minus weeks 1 and 2, then a 2000-resample bootstrap 95% interval over people (fixed seeds, reproducible). Verdict is "sharper" only if the interval is above zero.
-- **Evals** (`evalrun.py`): per-skill precision, recall, F1 and exact-level rate on hand-written cases, with a regression gate against `eval_baseline.json`. Generated sessions are reported separately because they share the rules' vocabulary. A validity check compares measured team change with the gain seeded into the data; measured runs slightly high because levels are integers. Privacy invariants run against live state. The model-tier eval runs four cases through the gateway and prints the rules' F1 on the same cases.
-- **Identity:** `X-Demo-Role` and `X-Demo-User` headers stand in for a login. Every rule is enforced server-side from those headers; behind real SSO they would come from the session claims.
-- **At production scale:** the telemetry store maps to a columnar event table (for example ClickHouse) fed from the private store, with the same k-threshold applied in the query layer; the private store maps to Postgres with row-level security per user. Not built here.
-- **Limits, stated plainly:** five skills and a keyword rubric are a stand-in for a validated measurement model; synthetic people; improvement is measured against each person's own earlier weeks, with no comparison group beyond the flat team; k-anonymity does not stop all inference from repeated queries.
+- **Measure:** compares each person's skill levels from week 5 on with weeks 1 and 2, with a 95% interval from 2000 resamples over people. A team reads as sharper only if the whole interval is above zero.
+- **Skills:** context, specificity, verification, iteration and judgment. A model level is capped one above what the rules found.
+- **Evals:** hand-written cases with a gate against recorded scores. Generated sessions score separately because they share the rules' vocabulary.
+- **Limits:** a keyword rubric is a stand-in for a validated measure. A model reply that is valid JSON but has an unexpected shape may not be handled.
+- **State:** rebuilt at start, and `POST /api/reset` restores it for everyone.
