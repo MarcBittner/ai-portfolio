@@ -7,13 +7,13 @@ Run on a copy of the folder outside the repository: `bin/rails server` (PORT=830
 - "Under Quote the next engagement, all items start ticked: 66.3 days at 50% confidence and 70.7 at 80%, against a budget of 60." | app/services/rom.rb:19 | loaded the page: "66.3 days" and "70.7 days", budget 60
 - "It now reads 47.3 and 50.8 days, "defensible"." | app/services/rom.rb:40 | ran Rom.estimate without report and migrate: 47.3, 50.8, defensible
 - "Findings and verdicts come from rules." | app/services/review.rb:35 | pressed all four Review buttons with no model; with a stand-in model the findings and verdict stayed the same
-- "The sign-in pull request is not marked as touching auth, because its paths lack that word." | app/services/review.rb:9 | Review PR-43 showed two findings, none about auth
+- "The sign-in pull request is not marked as touching auth, because its paths lack that word." | app/services/review.rb:7 | Review PR-43 showed two findings, none about auth
 - "A model note is shown only if it contains each finding label's first two words as text, punctuation included." | app/services/review.rb:77 | stand-in replied "Looks fine.": rule-written note with "left out a finding"; replied a note denying each finding: shown as the model's note
-- "The model is not sent the diff." | app/services/review.rb:71 | read the stand-in's request log: system line and prompt with Cy, PR-42 and four labels, no diff; header X-Visitor-Id 127.0.0.1
+- "The model is not sent the diff." | app/services/review.rb:64 | read the stand-in's request log: system line and prompt with Cy, PR-42 and four labels, no diff; header X-Visitor-Id 127.0.0.1
 - "The review works without a model." | app/services/gateway.rb:10 | no variable: rule-written; stand-in returned a JSON list: rule-written; stand-in returned 8,000 extra characters: HTTP 500 CookieOverflow (stated as the limit)
 - "if you untick all items and recompute, the page counts all of them again." | app/controllers/desk_controller.rb:5 | unticked all seven, pressed Recompute: 66.3 and 70.7 days again
 - "A file the test pattern recognises counts, related or not." | app/services/review.rb:39 | ran Review.findings with lib/a.ex and test/zzz_test.exs: no tests finding
-- "Other secrets pass." | app/services/review.rb:9 | ran Review.findings on `@api_key "..."`, a short password and an AKIA string: none reported
+- "Other secrets pass." | app/services/review.rb:8 | ran Review.findings on `@api_key "..."`, a short password and an AKIA string: none reported
 - "each item's mean is (best + 4 x likely + worst) / 6." | app/services/rom.rb:20 | read the formula
 
 ## Run
