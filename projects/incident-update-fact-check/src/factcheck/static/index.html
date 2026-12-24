@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Incident update fact check</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<header>
+  <b>Incident update fact check</b>
+  <span>Demo clock <span id="clock"></span> <button id="reset" class="quiet">Reset sample data</button></span>
+</header>
+<main>
+  <p id="intro">For the incident commander: check each update against the incident record before it goes out, and get
+    told when one already sent stops being true. Three invented incidents are open.
+    <strong>Start with the SEV1: press Check draft.</strong></p>
+  <h1 id="headline"></h1>
+  <nav id="queue" aria-label="Open incidents, most urgent first"></nav>
+  <div class="cols">
+    <section>
+      <h2 id="title"></h2>
+      <div id="correction" class="banner bad" hidden></div>
+      <label for="audience">Send to</label>
+      <select id="audience">
+        <option value="status_page">Status page</option>
+        <option value="customers">Customer email</option>
+        <option value="leadership">Leadership (internal)</option>
+      </select>
+      <label for="text">Update</label>
+      <textarea id="text" rows="6" maxlength="2000"></textarea>
+      <p id="origin" class="hint"></p>
+      <div class="row">
+        <button id="check">Check draft</button>
+        <button id="rewrite">Rewrite from confirmed facts</button>
+        <button id="signoff">Record Legal sign-off on this text</button>
+        <button id="publish">Publish to status page</button>
+      </div>
+      <div id="result" aria-live="polite"></div>
+    </section>
+    <section>
+      <h2>Incident record (times in UTC)</h2>
+      <div class="scroll"><table id="facts"></table></div>
+      <p id="room" class="hint"></p>
+      <div class="row">
+        <button id="reading">Add new monitoring reading</button>
+      </div>
+      <h2>Already sent, newest first</h2>
+      <ul id="sent"></ul>
+    </section>
+  </div>
+</main>
+<noscript>This page needs JavaScript.</noscript>
+<script src="/static/app.js"></script>
+</body>
+</html>
