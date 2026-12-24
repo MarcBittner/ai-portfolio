@@ -175,6 +175,65 @@ public sealed class OnSqlServerWhenGiven() : TwoServers(SqlServer.Connection is 
         Assert.Equal("SQL Server", Str(await A.GetFromJsonAsync<JsonElement>("/health"), "store"));
 }
 
+public sealed class VisitorTests : IDisposable
+{
+    readonly string _folder = Path.Combine(Path.GetTempPath(), $"makeup-{Guid.NewGuid():N}");
+    WebApplicationFactory<Program> Server(int keep = 200) =>
+        new WebApplicationFactory<Program>().WithWebHostBuilder(w => { w.UseSetting("MAKEUP_FOLDER", _folder); w.UseSetting("MAKEUP_VISITORS", $"{keep}"); });
+    public void Dispose() { if (Directory.Exists(_folder)) Directory.Delete(_folder, true); }
+
+    static async Task<int> Requests(HttpClient c) => (await c.GetFromJsonAsync<JsonElement>("/api/desk")).GetProperty("requests").GetArrayLength();
+    static Task<HttpResponseMessage> Paste(HttpClient c, string text) => c.PostAsJsonAsync("/api/import", new { @as = 1, text });
+    const string Line = "SrA. New Person,2027-07-10,2,2027-08-28,07:00,15:00,yes";
+
+    [Fact]
+    public async Task What_one_visitor_does_is_not_seen_by_another_and_survives_a_restart()
+    {
+        string cookie;
+        using (var server = Server())
+        {
+            using HttpClient a = server.CreateClient(), b = server.CreateClient();
+            var first = await a.GetAsync("/api/desk");
+            cookie = first.Headers.GetValues("Set-Cookie").Single().Split(';')[0];
+            Assert.Equal(10, await Requests(b));
+            (await Paste(a, Line)).EnsureSuccessStatusCode();
+            Assert.Equal((11, 10), (await Requests(a), await Requests(b)));
+            await b.PostAsync("/api/reset", null);
+            Assert.Equal(11, await Requests(a));
+        }
+        using var again = Server();
+        using var back = again.CreateClient();
+        back.DefaultRequestHeaders.Add("Cookie", cookie);
+        Assert.Equal(11, await Requests(back));
+    }
+
+    [Fact]
+    public async Task Old_desks_are_removed_and_a_made_up_cookie_names_no_file()
+    {
+        using var server = Server(keep: 3);
+        for (var i = 0; i < 6; i++) { using var c = server.CreateClient(); Assert.Equal(10, await Requests(c)); }
+        using var odd = server.CreateClient();
+        odd.DefaultRequestHeaders.Add("Cookie", "desk=../../etc/passwd");
+        Assert.Equal(10, await Requests(odd));
+        Assert.True(Directory.GetFiles(_folder, "*.db").Length <= 3);
+    }
+
+    [Fact]
+    public async Task Too_much_text_and_a_wrong_address_get_a_plain_answer()
+    {
+        using var server = Server();
+        using var c = server.CreateClient(new() { AllowAutoRedirect = false });
+        var body = JsonContent.Create(new { @as = 1, text = string.Join('\n', Enumerable.Repeat(Line, 2000)) });
+        await body.LoadIntoBufferAsync();                               // so that the length is sent, as a browser does
+        var big = await c.PostAsync("/api/import", body);
+        Assert.Equal(HttpStatusCode.RequestEntityTooLarge, big.StatusCode);
+        Assert.Contains("40 lines", await big.Content.ReadAsStringAsync());
+        Assert.Contains("Reset sample data", await c.GetStringAsync("/"));
+        Assert.Equal("/", (await c.GetAsync("/nope")).Headers.Location?.ToString());
+        Assert.Contains("message", await (await c.GetAsync("/api/nope")).Content.ReadAsStringAsync());
+    }
+}
+
 public static class SqlServer
 {
     /// <summary>Set by ci.sh, which starts SQL Server 2022 in a container.</summary>

@@ -2,11 +2,11 @@ namespace MakeupDesk.Domain;
 
 public static class Verdict
 {
-    public const string Ready = "ready", Costs = "costs", Change = "change", NoDay = "noday", Never = "never", Decided = "decided";
+    public const string Ready = "ready", Costs = "costs", Change = "change", Short = "short", NoDay = "noday", Never = "never", Decided = "decided";
 }
 
-/// <param name="Losers">Open requests that still had a day, and have none once this one is approved as it stands.</param>
-/// <param name="Suggested">Nearest day that passes every rule and takes nobody else's last day.</param>
+/// <param name="Losers">Open requests that still had a day, and have none once this one is approved. For Short: approved on the suggested day.</param>
+/// <param name="Suggested">Nearest day that passes every rule and takes nobody else's last day. For Short: the nearest day that passes every rule.</param>
 public sealed record Advice(
     string Verdict, IReadOnlyList<Check> Checks, IReadOnlyList<int> Losers, DateOnly? Suggested, TimeOnly? SuggestedEnd, DateOnly? AddDay);
 
@@ -93,6 +93,7 @@ public static class Planner
 
         if (passes) return new(Verdict.Costs, checks, losers, suggested, suggested is null ? null : end, null);
         if (suggested is not null) return new(Verdict.Change, checks, losers, suggested, end, null);
+        if (usable.Count > 0) return new(Verdict.Short, checks, Losers(s, r with { Day = usable[0] }), usable[0], end, DayToAdd(s, r));
         return new(Verdict.NoDay, checks, losers, null, null, DayToAdd(s, r));
     }
 

@@ -90,7 +90,7 @@ public sealed class Desk(Store store)
         var taken = s.ApprovedOn(day).Count();
         if (seats < taken) throw new DeskException(409, "seats", $"{taken} approved on {Say(day)} already. Reopen one first.");
         w.Put(new MakeupDay(day, name, seats));
-        w.Log(by.Name, old is null ? $"Added make-up day {Say(day)}, {seats} seats, {name}" : $"Changed {Say(day)} from {old.Seats} to {seats} seats");
+        w.Log(by.Name, old is null ? $"Added make-up day {Say(day)}, {seats} {(seats == 1 ? "seat" : "seats")}, {name}" : $"Changed {Say(day)} from {old.Seats} to {seats} {(seats == 1 ? "seat" : "seats")}");
         return 0;
     });
 
@@ -99,7 +99,7 @@ public sealed class Desk(Store store)
         var by = Person(s, who);
         if (by.Role != Role.Approver) throw new DeskException(403, "role", $"{by.Name} cannot change the unit rules.");
         if (windowDays is < 1 or > 365) throw new DeskException(422, "rules", "The window must be from 1 to 365 days.");
-        if (hoursPerPeriod is < 1 or > 12) throw new DeskException(422, "rules", "Hours for each period must be from 1 to 12.");
+        if (hoursPerPeriod is < 1 or > 8) throw new DeskException(422, "rules", "Hours for each period must be from 1 to 8.");
         w.Put(new UnitRules(windowDays, hoursPerPeriod));
         w.Log(by.Name, $"Set the window to {windowDays} days and a period to {hoursPerPeriod} hours");
         return 0;

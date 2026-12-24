@@ -24,13 +24,14 @@ public abstract class Store
     public abstract string Name { get; }
     protected abstract DbConnection Open();
     protected abstract DbTransaction Lock(DbConnection db);
+    protected virtual DbTransaction BeginRead(DbConnection db) => db.BeginTransaction();
     protected abstract void CreateTables(DbConnection db);
     protected abstract void SaveRequest(DbConnection db, DbTransaction tx, Request changed, int expectedVersion);
 
     public State Load()
     {
         using var db = Open();
-        using var tx = db.BeginTransaction();
+        using var tx = BeginRead(db);
         return Read(db, tx);
     }
 
@@ -207,13 +208,17 @@ public sealed class SqlServerStore(string connectionString) : Store
 public sealed class SqliteStore(string file) : Store
 {
     public override string Name => "SQLite";
+    public static string Address(string file) => $"Data Source={file};Default Timeout=5";
 
     protected override DbConnection Open()
     {
-        var db = new SqliteConnection($"Data Source={file};Default Timeout=5");
+        var db = new SqliteConnection(Address(file));
         db.Open();
         return db;
     }
+
+    // Deferred, so a reader sees one state and does not wait for the write lock.
+    protected override DbTransaction BeginRead(DbConnection db) => ((SqliteConnection)db).BeginTransaction(deferred: true);
 
     // Not deferred, so this is BEGIN IMMEDIATE: the write lock is held before anything is read.
     protected override DbTransaction Lock(DbConnection db) => ((SqliteConnection)db).BeginTransaction(deferred: false);

@@ -69,6 +69,16 @@ public class RuleTests
     }
 
     [Fact]
+    public void A_day_that_only_works_at_another_members_cost_is_not_called_no_day()
+    {
+        var quill = R(1) with { Day = D(9, 1) };                       // no supervisor on 1 September
+        var board = Only([new(D(8, 28), "X", 1)], quill, R(2));        // Whitlock's deadline is earlier, so the seat is his
+        var a = Planner.Advise(board, quill);
+        Assert.Equal(("short", D(8, 28)), (a.Verdict, a.Suggested!.Value));
+        Assert.Equal([2], a.Losers);
+    }
+
+    [Fact]
     public void One_member_cannot_sit_two_makeups_on_one_day()
     {
         var a = R(1); var b = R(1) with { Id = 50, Missed = D(7, 11), Periods = 1 };
