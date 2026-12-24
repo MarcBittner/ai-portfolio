@@ -1,0 +1,26 @@
+plugins {
+    id 'java'
+    id 'application'
+}
+
+java { toolchain { languageVersion = JavaLanguageVersion.of(21) } }
+
+application { mainClass = 'outagereview.Main' }
+
+processResources { from('web/dist') { into 'static' } }
+
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = 'UTF-8'
+    options.compilerArgs += ['-Xlint:all,-serial', '-Werror']
+}
+
+// The project has no outside dependency, tests included: checks run on a small runner in src/test.
+tasks.register('checks', JavaExec) {
+    classpath = sourceSets.test.runtimeClasspath
+    mainClass = 'outagereview.TestRunner'
+}
+
+test {
+    enabled = false
+    dependsOn 'checks'
+}
