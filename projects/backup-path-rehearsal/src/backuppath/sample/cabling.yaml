@@ -1,0 +1,47 @@
+# Who is plugged into what. An ASA failover pair is one config with two units: fw-a/primary and fw-a/secondary.
+providers:
+  - {name: isp-1, as: 64501, ip: 192.0.2.1/30}
+  - {name: isp-2, as: 64502, ip: 192.0.2.5/30}
+  - {name: isp-office, as: 64503, ip: 198.18.10.1/30}
+
+hosts:
+  - {name: hv-a1, ip: 10.1.10.21/24, gateway: 10.1.10.1}
+  - {name: stor-a, ip: 10.1.30.11/24, gateway: 10.1.30.1, mtu: 9000}
+  - {name: tenant-vm, ip: 10.1.110.21/24, gateway: 10.1.110.1}
+  - {name: shop-web, ip: 10.1.120.10/24, gateway: 10.1.120.1}
+  - {name: portal, ip: 10.1.120.20/24, gateway: 10.1.120.1}
+  - {name: hv-b1, ip: 10.2.10.21/24, gateway: 10.2.10.1}
+  - {name: stor-b, ip: 10.2.30.11/24, gateway: 10.2.30.1, mtu: 9000}
+  - {name: office-pc, ip: 10.9.0.25/24, gateway: 10.9.0.1}
+  - {name: visitor, ip: 198.18.200.10, on: internet}
+
+cables:
+  - isp-1 -- edge-a1:xe-0/0/0
+  - isp-2 -- edge-a2:xe-0/0/0
+  - edge-a1:xe-0/0/1 -- edge-a2:xe-0/0/1
+  - edge-a1:xe-0/0/2 -- ce-a1:10GE1/0/1
+  - edge-a1:xe-0/0/3 -- ce-a1:10GE1/0/2
+  - edge-a2:xe-0/0/2 -- ce-a2:10GE1/0/1
+  - edge-a2:xe-0/0/3 -- ce-a2:10GE1/0/2
+  - fw-a/primary:TenGigabitEthernet0/8 -- ce-a1:10GE1/0/3
+  - fw-a/primary:TenGigabitEthernet0/9 -- ce-a1:10GE1/0/4
+  - fw-a/secondary:TenGigabitEthernet0/8 -- ce-a2:10GE1/0/3
+  - fw-a/secondary:TenGigabitEthernet0/9 -- ce-a2:10GE1/0/4
+  - fw-a/primary:GigabitEthernet0/7 -- fw-a/secondary:GigabitEthernet0/7
+  - ce-a1:40GE1/0/1 -- ce-a2:40GE1/0/1
+  - ce-a1:40GE1/0/2 -- ce-a2:40GE1/0/2
+  - ce-a1:10GE1/0/5 -- acc-a1:10GE1/0/45
+  - ce-a1:10GE1/0/6 -- acc-a1:10GE1/0/46
+  - ce-a2:10GE1/0/5 -- acc-a1:10GE1/0/47
+  - ce-a2:10GE1/0/6 -- acc-a1:10GE1/0/48
+  - {link: "ce-a1:10GE1/0/48 -- ce-b1:10GE1/0/1", name: wave-1, mtu: 9100}
+  - {link: "ce-a2:10GE1/0/48 -- ce-b1:10GE1/0/2", name: wave-2, mtu: 9100}
+  - hv-a1 -- acc-a1:10GE1/0/1
+  - stor-a -- acc-a1:10GE1/0/2
+  - tenant-vm -- acc-a1:10GE1/0/3
+  - shop-web -- acc-a1:10GE1/0/4
+  - portal -- acc-a1:10GE1/0/5
+  - hv-b1 -- ce-b1:10GE1/0/10
+  - stor-b -- ce-b1:10GE1/0/11
+  - isp-office -- fw-office:GigabitEthernet1/1
+  - office-pc -- fw-office:GigabitEthernet1/2

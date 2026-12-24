@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Backup Path Rehearsal</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M2 13 8 3l6 10' fill='none' stroke='%230b5cad' stroke-width='2'/%3E%3Cpath d='M2 13h12' stroke='%23b3261e' stroke-width='2' stroke-dasharray='2 2'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<header>
+  <div>
+    <h1>Can this box go down tonight?</h1>
+    <p>Takes each device in tonight's maintenance plan out of the network on paper, reading its Junos, CloudEngine and ASA configs, and follows every service over the backup path. Invented network.</p>
+  </div>
+  <button id="reset" type="button">Reset sample data</button>
+</header>
+<p id="error" class="error" role="alert" hidden></p>
+<main>
+  <section aria-labelledby="h-windows">
+    <h2 id="h-windows">Tonight's maintenance windows</h2>
+    <div class="scroll"><table id="windows"></table></div>
+    <form id="add" class="row">
+      <label>Take down <select id="add-target"></select></label>
+      <label>at <input id="add-start" class="clock" type="text" pattern="([01][0-9]|2[0-3]):[0-5][0-9]" title="24 hour time, for example 02:00" value="02:00" required></label>
+      <label>for <input id="add-minutes" type="number" min="5" max="600" value="30" required> minutes</label>
+      <button type="submit">Add window</button>
+    </form>
+  </section>
+  <section id="verdict" aria-live="polite"></section>
+  <section id="fixes" hidden></section>
+  <section id="runbook" hidden></section>
+  <section id="evidence" class="two">
+    <div>
+      <h2>Services</h2>
+      <div id="views" class="row"></div>
+      <div class="scroll"><table id="services"></table></div>
+    </div>
+    <div>
+      <h2 id="map-title">Network</h2>
+      <div class="row" id="sides"></div>
+      <div class="scroll"><svg id="map" role="img" aria-labelledby="map-title"></svg></div>
+      <p class="legend" id="legend"></p>
+      <div id="trace"></div>
+    </div>
+  </section>
+  <section aria-labelledby="h-files">
+    <h2 id="h-files">Configs, cabling and services</h2>
+    <p class="muted">Edit any file, or bring your own: Junos (set or brace form), Huawei CloudEngine and Cisco ASA. Files stay in this browser and are sent only to be checked.</p>
+    <div class="row" id="tabs"></div>
+    <div class="editor"><pre id="gutter" aria-hidden="true"></pre><textarea id="text" spellcheck="false" wrap="off" aria-label="File text"></textarea></div>
+    <div class="row">
+      <button id="check" class="primary" type="button">Check my edit</button>
+      <label class="button">Open config files<input id="open" type="file" multiple hidden></label>
+      <button id="remove" type="button">Remove this file</button>
+      <button id="blank" type="button">Start with my own network</button>
+      <button id="save" type="button">Download this file</button>
+    </div>
+    <div id="unread"></div>
+  </section>
+</main>
+<script type="module" src="/static/app.js"></script>
+</body>
+</html>
