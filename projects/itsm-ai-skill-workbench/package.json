@@ -1,0 +1,11 @@
+{
+  "name": "itsm-ai-skill-workbench",
+  "version": "1.0.0",
+  "private": true,
+  "license": "UNLICENSED",
+  "engines": { "node": ">=18" },
+  "scripts": {
+    "start": "node src/server.js",
+    "test": "node --test tests/app.test.js"
+  }
+}
