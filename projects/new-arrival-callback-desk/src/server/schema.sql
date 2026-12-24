@@ -39,7 +39,7 @@ SELECT store_id, sku, sum(change)::int AS pieces FROM stock_event WHERE at <= (S
 CREATE TABLE offer (
   id int PRIMARY KEY GENERATED ALWAYS AS IDENTITY,
   client_id int NOT NULL REFERENCES client, store_id int NOT NULL REFERENCES store, sku text NOT NULL REFERENCES piece,
-  status text NOT NULL CHECK (status IN ('HELD', 'YES', 'NO', 'LAPSED', 'SORRY')),
+  status text NOT NULL CHECK (status IN ('HELD', 'YES', 'NO', 'LAPSED', 'MISSED', 'SORRY', 'BOUGHT')),
   until timestamp NOT NULL, arrives timestamp, owes_update boolean NOT NULL DEFAULT false, sent timestamp NOT NULL
 );
 -- One open promise for each client, even when two people press Send in the same moment.

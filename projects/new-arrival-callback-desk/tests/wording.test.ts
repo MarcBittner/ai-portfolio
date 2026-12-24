@@ -6,7 +6,7 @@ const pieces = [
 const facts = (extra: Partial<Facts> = {}): Facts => ({
   purpose: "OFFER", piece: pieces[0]!, catalogue: pieces, onHand: 1, store: "Harbor Street", asked: true,
   client: { id: 1, name: "Ava Lindgren", spendCents: 0, textsOk: true, stoppedOn: null, lastText: null, lastTextStore: null, openReturn: null },
-  until: new Date("2026-11-13T18:00:00Z"), arrives: null, ...extra,
+  now: new Date("2026-11-12T10:00:00Z"), until: new Date("2026-11-13T18:00:00Z"), arrives: null, ...extra,
 });
 const quotes = (text: string, extra: Partial<Facts> = {}) => check(text, facts(extra)).map((f) => f.quote);
 
@@ -30,6 +30,12 @@ test.each([
   ["Hi Ava, the Fennel would suit you too.", ["Fennel"]],
   ["Hi Ava, I can hold it until Sunday.", ["Sunday"]],
   ["Hi Ava, I can hold it until Friday.", []],
+  ["Hi Ava, it is half off.", ["half off"]],
+  ["Hi Ava, I can hold it until tomorrow.", []],
+  ["Hi Ava, I can hold it until next week.", ["next week"]],
+  ["Hi Ava, I can hold it until 20 November.", ["20 November"]],
+  ["Hi Ava, I can hold it until Nov 13.", []],
+  ["Hi Ava, yours for 380 bucks.", ["380 bucks"]],
   ["Hi Ava, I sat down and thought of you.", []],
   ["Hi Ava, I noticed you were browsing coats.", ["noticed you were browsing"]],
 ])("%s", (text, expected) => expect(quotes(text)).toEqual(expected));

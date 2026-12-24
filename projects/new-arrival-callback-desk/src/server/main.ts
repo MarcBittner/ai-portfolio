@@ -1,8 +1,8 @@
 import { createReadStream, existsSync } from "node:fs";
 import { createServer } from "node:http";
 import { extname, join, normalize } from "node:path";
-import { connect, reset } from "./db";
-import { Desk } from "./desk";
+import { connect } from "./db";
+import { Desks } from "./desks";
 import { api } from "./graphql";
 import { gateway } from "./wording";
 
@@ -12,9 +12,10 @@ const MAX_BODY = 32 * 1024;
 
 async function start() {
   const pool = connect(process.env.DATABASE_URL);
-  await reset(pool);
   const model = gateway();
-  const graphql = api(pool, new Desk(pool, model), model !== null);
+  const desks = new Desks(pool, model);
+  await desks.clear();
+  const graphql = api(desks, model !== null);
 
   createServer((req, res) => {
     res.setHeader("X-Content-Type-Options", "nosniff");

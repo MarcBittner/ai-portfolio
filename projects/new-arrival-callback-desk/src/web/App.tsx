@@ -23,10 +23,34 @@ function headline(desk: Desk): string {
   return now ? `${people(now, "client", "clients")} can hear about the new arrivals now.` : "Nobody is left to text about the new arrivals.";
 }
 
+/** What to press next, for the client on top of the list. */
+function step(desk: Desk): string {
+  const top = desk.rows[0];
+  const name = first(top?.client.name ?? "");
+  if (top?.group === "BROKEN") return `Open ${name}, then move a piece from ${desk.otherStore} or send an apology.`;
+  if (top?.group === "UPDATE") return `Open ${name}, read the text and press "Send the new day".`;
+  if (top?.group === "NOW") return `Open ${name}, read the text and press "Send and hold the piece".`;
+  return `Press "Deliver 1" under Stock in the store, or "Reset sample data" to start again.`;
+}
+
+/** The answer to a press, shown next to the button that was pressed. */
+type Place = "pane" | "turns" | "stock" | "form";
+interface Said { ok: boolean; message: string; flags: Flag[]; place: Place }
+
+function Answer({ said, place }: { said: Said | undefined; place: Place }) {
+  if (said?.place !== place) return null;
+  return (
+    <div className={said.ok ? "said good" : "said bad"} role="status">
+      <p>{said.message}</p>
+      {said.flags.length > 0 && <ul>{said.flags.map((f) => <li key={f.quote + f.problem}>{f.quote && <q>{f.quote}</q>} {f.problem}</li>)}</ul>}
+    </div>
+  );
+}
+
 export function App() {
   const [desk, setDesk] = useState<Desk>();
   const [chosen, setChosen] = useState<string>();
-  const [said, setSaid] = useState<{ ok: boolean; message: string; flags: Flag[] }>();
+  const [said, setSaid] = useState<Said>();
   const [busy, setBusy] = useState(false);
   const [failed, setFailed] = useState<string>();
   const pane = useRef<HTMLElement>(null);
@@ -41,16 +65,19 @@ export function App() {
     return () => document.removeEventListener("visibilitychange", back);
   }, [refresh]);
 
-  const act = useCallback(async (work: () => Promise<Outcome>) => {
+  const forget = useCallback(() => setSaid(undefined), []);
+  const showPane = () => { if (matchMedia("(max-width: 860px)").matches) pane.current?.scrollIntoView({ behavior: "smooth" }); };
+  const act = useCallback(async (work: () => Promise<Outcome>, place: Place = "pane") => {
     if (busy) return undefined;
     setBusy(true);
     try {
       const outcome = await work();
       setDesk(outcome.desk);
-      setSaid(outcome);
+      setSaid({ ...outcome, place });
+      if (place === "pane") showPane();
       return outcome;
     } catch (e) {
-      setSaid({ ok: false, message: (e as Error).message, flags: [] });
+      setSaid({ ok: false, message: (e as Error).message, flags: [], place });
       return undefined;
     } finally {
       setBusy(false);
@@ -63,19 +90,19 @@ export function App() {
   const open = (r: Row) => {
     setChosen(key(r));
     setSaid(undefined);
-    if (matchMedia("(max-width: 860px)").matches) pane.current?.scrollIntoView({ behavior: "smooth" });
+    showPane();
   };
   const count = (g: Group) => desk.rows.filter((r) => r.group === g).length;
 
   return (
     <>
       <header>
-        <p><strong>New arrival callback desk</strong> {desk.store} store, {day(desk.now, { hour: "2-digit", minute: "2-digit" })}. Clients and stock are invented.</p>
+        <p><strong>New arrival callback desk</strong> <span>{desk.store} store, {day(desk.now, { hour: "2-digit", minute: "2-digit" })}. Clients and stock are invented.</span></p>
         <button className="quiet" disabled={busy} onClick={() => { void act(api.resetSampleData).then(() => setChosen(undefined)); }}>Reset sample data</button>
       </header>
       <main>
         <h1>{headline(desk)}</h1>
-        <p className="lead">For store associates: who to text about a piece that came in, whose turn it is when there are too few, and what to say. {people(count("WAITS"), "client waits", "clients wait")} for a piece, {count("NOT_NOW")} should not be texted.</p>
+        <p className="lead">For store associates: who to text about a new arrival, whose turn it is when there are too few, and what to say. {step(desk)}</p>
         <div className="columns">
           <section aria-label="Clients">
             {(Object.keys(titles) as Group[]).filter((g) => count(g) > 0).map((g) => (
@@ -90,31 +117,29 @@ export function App() {
             ))}
           </section>
           <section ref={pane} className="pane" aria-label="Chosen client">
-            {said && (
-              <div className={said.ok ? "said good" : "said bad"} role="status">
-                <p>{said.message}</p>
-                {said.flags.length > 0 && <ul>{said.flags.map((f) => <li key={f.quote + f.problem}><q>{f.quote}</q> {f.problem}</li>)}</ul>}
-              </div>
-            )}
-            {row && <Client key={`${key(row)} ${row.group}`} row={row} desk={desk} busy={busy} act={act} />}
+            <Answer said={said} place="pane" />
+            {row && <Client key={`${key(row)} ${row.group}`} row={row} desk={desk} busy={busy} act={act} said={said} forget={forget} />}
           </section>
         </div>
-        <Shop desk={desk} busy={busy} act={act} />
+        <Shop desk={desk} busy={busy} act={act} said={said} />
       </main>
     </>
   );
 }
 
-type Act = (work: () => Promise<Outcome>) => Promise<Outcome | undefined>;
+/** The smallest sale that leaves fewer pieces than were promised. */
+const toBreak = (p: Piece) => Math.max(1, p.here - p.promised + p.onTheWay + 1);
 
-function Client({ row, desk, busy, act }: { row: Row; desk: Desk; busy: boolean; act: Act }) {
+type Act = (work: () => Promise<Outcome>, place?: Place) => Promise<Outcome | undefined>;
+
+function Client({ row, desk, busy, act, said, forget }: { row: Row; desk: Desk; busy: boolean; act: Act; said: Said | undefined; forget: () => void }) {
   const { client, piece: p, group, offerId } = row;
   const name = first(client.name);
   const writes = group === "NOW" || group === "UPDATE" || group === "BROKEN";
   return (
     <>
       <h2 className="who">{client.name}</h2>
-      <p>{piece(p)}, {dollars(p.priceCents)}. {p.here} here, {p.promised} promised{p.onTheWay > 0 && `, ${p.onTheWay} on the way`}, {p.elsewhere} free at {desk.otherStore}. {name} spent {dollars(client.spendCents)} this year.</p>
+      <p>{piece(p)}, {dollars(p.priceCents)}. {p.here} here, {p.promised} promised{p.onTheWay > 0 && `, ${p.onTheWay} on the way`}, {p.elsewhere} free at {desk.otherStore}. {name} has spent {dollars(client.spendCents)} this year.</p>
       <p className={`reason ${group}`}><b>{titles[group]}.</b> {row.reason}</p>
       {group === "BROKEN" && offerId !== null && (
         <div className="choice">
@@ -122,14 +147,15 @@ function Client({ row, desk, busy, act }: { row: Row; desk: Desk; busy: boolean;
           <span>{p.elsewhere ? `${desk.otherStore} has ${p.elsewhere} free. It takes two days.` : `${desk.otherStore} has none free, so an apology is what is left.`}</span>
         </div>
       )}
-      {writes && <Writer row={row} desk={desk} busy={busy} act={act} />}
-      {!writes && row.lastText && <><p className="label">Text sent to {name}</p><p className="bubble">{row.lastText}</p></>}
+      {writes && <Writer row={row} desk={desk} busy={busy} act={act} said={said} forget={forget} />}
+      {!writes && row.lastText && <><p className="label">Last text to {name}</p><p className="bubble">{row.lastText}</p></>}
       {group === "HELD" && offerId !== null && (
         <>
-          <p className="label">What happens next</p>
+          <p className="label">What happens next? Choose one.</p>
           <div className="choice">
-            {!row.arrives && <button disabled={busy} onClick={() => void act(() => api.reportStock({ sourceId: reportId(), sku: p.sku, change: -Math.max(1, p.here - p.promised + p.onTheWay + 1) }))}>The till sells {name}'s piece by mistake</button>}
+            {!row.arrives && <button disabled={busy} onClick={() => void act(() => api.reportStock({ sourceId: reportId(), sku: p.sku, change: -toBreak(p) }))}>{toBreak(p) === 1 ? "The till sells it by mistake" : `The till sells ${toBreak(p)} by mistake`}</button>}
             {row.reason.startsWith("Texted") && <button className="quiet" disabled={busy} onClick={() => void act(() => api.reply({ offerId, answer: "YES" }))}>{name} says yes</button>}
+            {!row.arrives && <button className="quiet" disabled={busy} onClick={() => void act(() => api.reply({ offerId, answer: "BOUGHT" }))}>{name} buys it</button>}
             <button className="quiet" disabled={busy} onClick={() => void act(() => api.reply({ offerId, answer: "NO" }))}>{name} says no</button>
             <button className="quiet" disabled={busy} onClick={() => void act(() => api.reply({ offerId, answer: "STOP" }))}>{name} replies STOP</button>
           </div>
@@ -139,7 +165,7 @@ function Client({ row, desk, busy, act }: { row: Row; desk: Desk; busy: boolean;
   );
 }
 
-function Writer({ row, desk, busy, act }: { row: Row; desk: Desk; busy: boolean; act: Act }) {
+function Writer({ row, desk, busy, act, said, forget }: { row: Row; desk: Desk; busy: boolean; act: Act; said: Said | undefined; forget: () => void }) {
   const { client, piece: p, group } = row;
   const [draft, setDraft] = useState<Draft>();
   const [text, setText] = useState("");
@@ -164,32 +190,32 @@ function Writer({ row, desk, busy, act }: { row: Row; desk: Desk; busy: boolean;
   // Checked by the server a moment after typing stops, with the same code that decides when Send is pressed.
   useEffect(() => {
     if (!draft || text === draft.text) { setFlags([]); return; }
-    const timer = setTimeout(() => { api.checkText(client.id, p.sku, text).then(setFlags).catch(() => undefined); }, 350);
-    return () => clearTimeout(timer);
+    let old = false; // a slow answer about earlier words must not mark the words of now
+    const timer = setTimeout(() => { api.checkText(client.id, p.sku, text).then((f) => { if (!old) setFlags(f); }).catch(() => undefined); }, 350);
+    return () => { old = true; clearTimeout(timer); };
   }, [text, draft, client.id, p.sku]);
 
   const edited = draft !== undefined && text !== draft.text;
   return (
     <>
       <label className="label" htmlFor="text">Text to {first(client.name)}</label>
-      <textarea id="text" rows={5} value={text} onChange={(e) => setText(e.target.value)} />
+      <textarea id="text" rows={5} value={text} onChange={(e) => { setText(e.target.value); forget(); }} />
       <p className="writer"><b>{writing ? "Writing..." : edited ? "Changed by you" : draft?.writer}.</b> {writing ? "" : edited ? "Prices, sizes, days, stock counts and offers are checked as you type." : draft?.note}</p>
-      {flags.length > 0 && <ul className="flags">{flags.map((f) => <li key={f.quote + f.problem}><q>{f.quote}</q> {f.problem}</li>)}</ul>}
+      {flags.length > 0 && !(said?.place === "pane" && said.flags.length) && <ul className="flags">{flags.map((f) => <li key={f.quote + f.problem}>{f.quote && <q>{f.quote}</q>} {f.problem}</li>)}</ul>}
       <div className="choice">
         <button disabled={busy || writing} onClick={() => void act(() => api.send({ clientId: client.id, sku: p.sku, text }))}>
           {group === "NOW" ? "Send and hold the piece" : group === "UPDATE" ? "Send the new day" : "Send the apology"}
         </button>
-        <button className="quiet" disabled={busy || writing} onClick={() => void write(true)}>Write with AI</button>
-        {edited && <button className="quiet" disabled={busy || writing} onClick={() => void write(false)}>Back to house wording</button>}
+        <button className="quiet" disabled={busy || writing} onClick={() => { forget(); void write(true); }}>Write with AI</button>
+        {edited && <button className="quiet" disabled={busy || writing} onClick={() => { forget(); void write(false); }}>Back to house wording</button>}
       </div>
       {!desk.ai && <p className="writer">No AI model is connected right now. "Write with AI" gives the house wording and says so.</p>}
     </>
   );
 }
 
-function Shop({ desk, busy, act }: { desk: Desk; busy: boolean; act: Act }) {
+function Shop({ desk, busy, act, said }: { desk: Desk; busy: boolean; act: Act; said: Said | undefined }) {
   const [form, setForm] = useState({ name: "", sku: desk.pieces[0]?.sku ?? "", askedOn: desk.now.slice(0, 10), textsOk: true, spend: "0" });
-  const [answer, setAnswer] = useState<Outcome>();
   const set = (change: Partial<typeof form>) => setForm({ ...form, ...change });
   return (
     <>
@@ -197,24 +223,26 @@ function Shop({ desk, busy, act }: { desk: Desk; busy: boolean; act: Act }) {
         <h2>Whose turn comes first</h2>
         <div className="choice">
           {([["ASKED_FIRST", "Who asked first"], ["BUYS_MOST", "Who buys most"]] as const).map(([order, label]) => (
-            <label key={order} className="pick"><input type="radio" name="order" checked={desk.order === order} disabled={busy} onChange={() => void act(() => api.setOrder({ order }))} /> {label}</label>
+            <label key={order} className="pick"><input type="radio" name="order" checked={desk.order === order} disabled={busy} onChange={() => void act(() => api.setOrder({ order }), "turns")} /> {label}</label>
           ))}
-          <button className="quiet" disabled={busy} onClick={() => void act(api.nextDay)}>Jump to closing time tomorrow</button>
+          <button className="quiet" disabled={busy} onClick={() => void act(api.nextDay, "turns")}>Jump to closing time tomorrow</button>
         </div>
-        <p>Clients who asked always come before clients who only match by taste. A hold ends at closing time on the next day.</p>
+        <Answer said={said} place="turns" />
+        <p>Clients who asked come before clients who only bought something like it. A hold ends at closing time on the next day.</p>
       </section>
       <section>
         <h2>Stock in the store</h2>
-        <div className="scroll">
+        <Answer said={said} place="stock" />
+        <div>
           <table>
             <thead><tr><th>Piece</th><th>Here</th><th>Promised</th><th>{desk.otherStore}</th><th>Report</th></tr></thead>
             <tbody>
               {desk.pieces.map((p) => (
                 <tr key={p.sku} className={p.promised - p.onTheWay > p.here ? "short" : ""}>
-                  <td>{piece(p)}</td><td>{p.here}</td><td>{p.promised}{p.onTheWay > 0 && `, ${p.onTheWay} on the way`}</td><td>{p.elsewhere}</td>
+                  <td>{piece(p)}</td><td data-label="Here">{p.here}</td><td data-label="Promised">{p.promised}{p.onTheWay > 0 && `, ${p.onTheWay} on the way`}</td><td data-label={desk.otherStore}>{p.elsewhere}</td>
                   <td className="buttons">
-                    <button className="quiet" aria-label={`Sell one ${piece(p)}`} disabled={busy || p.here === 0} onClick={() => void act(() => api.reportStock({ sourceId: reportId(), sku: p.sku, change: -1 }))}>Sell 1</button>
-                    <button className="quiet" aria-label={`Deliver one ${piece(p)}`} disabled={busy} onClick={() => void act(() => api.reportStock({ sourceId: reportId(), sku: p.sku, change: 1 }))}>Deliver 1</button>
+                    <button className="quiet" aria-label={`Sell one ${piece(p)}`} disabled={busy || p.here === 0} onClick={() => void act(() => api.reportStock({ sourceId: reportId(), sku: p.sku, change: -1 }), "stock")}>Sell 1</button>
+                    <button className="quiet" aria-label={`Deliver one ${piece(p)}`} disabled={busy} onClick={() => void act(() => api.reportStock({ sourceId: reportId(), sku: p.sku, change: 1 }), "stock")}>Deliver 1</button>
                   </td>
                 </tr>
               ))}
@@ -224,7 +252,7 @@ function Shop({ desk, busy, act }: { desk: Desk; busy: boolean; act: Act }) {
       </section>
       <section>
         <h2>Add a client who asked for a piece</h2>
-        <form className="choice" onSubmit={(e) => { e.preventDefault(); void act(() => api.addRequest({ ...form, spend: form.spend.trim() === "" ? 0 : Number(form.spend) })).then((o) => { setAnswer(o); if (o?.ok) set({ name: "" }); }); }}>
+        <form className="choice" onSubmit={(e) => { e.preventDefault(); void act(() => api.addRequest({ ...form, spend: form.spend.trim() === "" ? 0 : Number(form.spend) }), "form").then((o) => { if (o?.ok) setForm((f) => ({ ...f, name: "" })); }); }}>
           <label>Client<input value={form.name} maxLength={60} required onChange={(e) => set({ name: e.target.value })} /></label>
           <label>Piece<select value={form.sku} onChange={(e) => set({ sku: e.target.value })}>{desk.pieces.map((p) => <option key={p.sku} value={p.sku}>{piece(p)}</option>)}</select></label>
           <label>Asked on<input type="date" value={form.askedOn} required onChange={(e) => set({ askedOn: e.target.value })} /></label>
@@ -232,12 +260,13 @@ function Shop({ desk, busy, act }: { desk: Desk; busy: boolean; act: Act }) {
           <label className="pick"><input type="checkbox" checked={form.textsOk} onChange={(e) => set({ textsOk: e.target.checked })} /> Agreed to texts</label>
           <button disabled={busy}>Add to the line</button>
         </form>
-        {answer && <p className={answer.ok ? "said good" : "said bad"} role="status">{answer.message}</p>}
-        <p>Please use an invented name. All visitors see the same desk.</p>
+        <Answer said={said} place="form" />
+        <p>Please use an invented name. Other visitors do not see your desk.</p>
       </section>
       <section>
         <h2>What happened</h2>
-        {desk.log.length ? <ol className="log">{desk.log.map((l, i) => <li key={desk.log.length - i}>{l}</li>)}</ol> : <p>Nothing yet.</p>}
+        <p>{people(desk.result.offers, "client was", "clients were")} offered a piece by text. {desk.result.bought} bought it{desk.result.bought > 0 && `, for ${dollars(desk.result.boughtCents)}`}.</p>
+        {desk.log.length ? <ol className="log">{desk.log.map((l, i) => <li key={desk.log.length - i}>{l}</li>)}</ol> : null}
       </section>
     </>
   );

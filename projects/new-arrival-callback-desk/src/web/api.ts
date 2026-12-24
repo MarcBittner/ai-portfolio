@@ -1,18 +1,29 @@
 export type Group = "BROKEN" | "UPDATE" | "NOW" | "HELD" | "WAITS" | "NOT_NOW";
 export interface Piece { sku: string; name: string; size: string; priceCents: number; here: number; promised: number; onTheWay: number; elsewhere: number }
 export interface Row { client: { id: number; name: string; spendCents: number }; piece: Piece; group: Group; reason: string; offerId: number | null; arrives: string | null; lastText: string | null }
-export interface Desk { now: string; store: string; otherStore: string; order: "ASKED_FIRST" | "BUYS_MOST"; ai: boolean; pieces: Piece[]; rows: Row[]; log: string[] }
+export interface Desk { now: string; store: string; otherStore: string; order: "ASKED_FIRST" | "BUYS_MOST"; ai: boolean; pieces: Piece[]; rows: Row[]; log: string[]; result: { offers: number; bought: number; boughtCents: number } }
 export interface Flag { quote: string; problem: string }
 export interface Draft { text: string; writer: string; note: string }
 export interface Outcome { ok: boolean; message: string; flags: Flag[]; desk: Desk }
 
 const PIECE = "sku name size priceCents here promised onTheWay elsewhere";
-const DESK = `now store otherStore order ai pieces { ${PIECE} } rows { group reason offerId arrives lastText client { id name spendCents } piece { ${PIECE} } } log`;
+const DESK = `now store otherStore order ai pieces { ${PIECE} } rows { group reason offerId arrives lastText client { id name spendCents } piece { ${PIECE} } } log result { offers bought boughtCents }`;
+
+/** This browser's own desk. Without storage the desk lasts as long as the page. */
+const deskId = (() => {
+  const made = Array.from(crypto.getRandomValues(new Uint8Array(16)), (b) => b.toString(16).padStart(2, "0")).join("");
+  try {
+    const kept = localStorage.getItem("desk");
+    if (kept && /^[0-9a-f]{32}$/.test(kept)) return kept;
+    localStorage.setItem("desk", made);
+  } catch { /* storage is switched off */ }
+  return made;
+})();
 
 async function ask<T>(query: string, variables: Record<string, unknown> = {}): Promise<T> {
   let answer: { data?: T; errors?: { message: string }[] };
   try {
-    const response = await fetch("/graphql", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ query, variables }) });
+    const response = await fetch("/graphql", { method: "POST", headers: { "Content-Type": "application/json", "X-Desk": deskId }, body: JSON.stringify({ query, variables }) });
     answer = await response.json() as typeof answer;
   } catch {
     throw new Error("The desk did not answer. Check the connection and try again.");

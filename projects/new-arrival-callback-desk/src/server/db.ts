@@ -10,17 +10,21 @@ export const stamp = (d: Date) => d.toISOString().slice(0, 19).replace("T", " ")
 export const HERE = 1;
 export type Tx = pg.PoolClient;
 
-/** Tables live in their own schema, so pointing DATABASE_URL at a shared database touches nothing else in it. */
 export function connect(url: string | undefined): pg.Pool {
-  const pool = new pg.Pool({ connectionString: url, max: 6, options: "-c search_path=callback_desk -c statement_timeout=8000" });
+  const pool = new pg.Pool({ connectionString: url, max: 4, maxUses: 150, options: "-c search_path=callback_desk -c statement_timeout=8000" });
   pool.on("error", (e) => console.error("database connection lost:", e.message));
   return pool;
 }
 
-export async function transaction<T>(pool: pg.Pool, work: (tx: Tx) => Promise<T>): Promise<T> {
+/**
+ * Runs the work against the tables of one desk. A change has the desk to itself until it ends, readers share it.
+ * Each desk has its own schema, so the rest of the database is left alone. Schema names are never made from user text.
+ */
+export async function transaction<T>(pool: pg.Pool, schema: string, mode: "read" | "change", work: (tx: Tx) => Promise<T>): Promise<T> {
   const tx = await pool.connect();
   try {
     await tx.query("BEGIN");
+    await tx.query(`SELECT pg_advisory_xact_lock${mode === "read" ? "_shared" : ""}(hashtext($1)), set_config('search_path', $1, true)`, [schema]);
     const result = await work(tx);
     await tx.query("COMMIT");
     return result;
@@ -34,16 +38,20 @@ export async function transaction<T>(pool: pg.Pool, work: (tx: Tx) => Promise<T>
 
 const sql = (file: string) => readFileSync(join(process.env.SQL_DIR ?? "src/server", file), "utf8");
 
-export async function reset(pool: pg.Pool): Promise<void> {
-  await transaction(pool, async (tx) => {
-    await tx.query("SELECT pg_advisory_xact_lock(20261112)");
-    await tx.query(`DROP SCHEMA IF EXISTS callback_desk CASCADE; CREATE SCHEMA callback_desk; ${sql("schema.sql")} ${sql("sample.sql")}`);
+const TABLES = "log, message, offer, stock_event, purchase, wish, client, piece, store, clock".split(", ");
+
+/** Clears the rows and keeps the tables. Building new tables for each visitor would grow the database's own catalogue. */
+export async function reset(pool: pg.Pool, schema = "callback_desk"): Promise<void> {
+  await transaction(pool, schema, "change", async (tx) => {
+    const { rowCount } = await tx.query("SELECT 1 FROM pg_namespace WHERE nspname = $1", [schema]);
+    await tx.query(rowCount ? TABLES.map((t) => `DELETE FROM ${t}`).join("; ") : `CREATE SCHEMA ${schema}; ${sql("schema.sql")}`);
+    await tx.query(sql("sample.sql"));
   });
 }
 
-/** One store makes one promise at a time: the row lock is held until the transaction ends, then the state is read. */
-export async function lockStore(tx: Tx): Promise<void> {
-  await tx.query("SELECT id FROM store WHERE id = $1 FOR UPDATE", [HERE]);
+export async function dropSchemas(pool: pg.Pool, prefix: string): Promise<void> {
+  const { rows } = await pool.query<{ nspname: string }>("SELECT nspname FROM pg_namespace WHERE starts_with(nspname, $1)", [prefix]);
+  for (const { nspname } of rows) await transaction(pool, nspname, "change", async (tx) => { await tx.query(`DROP SCHEMA IF EXISTS ${nspname} CASCADE`); });
 }
 
 export async function readShop(tx: Tx | pg.Pool): Promise<Shop & { store: string; otherStore: string }> {

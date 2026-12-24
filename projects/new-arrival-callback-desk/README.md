@@ -23,8 +23,8 @@ The stores, clients, pieces and messages are invented. No real text is sent.
 1. Press **Reset sample data**. Ava Lindgren is open under **Text now**. Priya Nair asked for the same coat two days later and stands under **Waiting for a piece**.
 2. In the text to Ava, add "20% off" and press **Send and hold the piece**. It is not sent, and the desk names the statement it cannot back up.
 3. Press **Write with AI**, then **Send and hold the piece**. The coat is on hold until Friday.
-4. Press **The till sells** Ava's **piece by mistake**. The headline says the promise is broken. Press **Move one from** Mill Road, then **Send the new day**.
-5. Under **Whose turn comes first**, press **Reset sample data** and choose **Who buys most**. Now Priya comes before Ava.
+4. Press **The till sells it by mistake**. The headline says the promise is broken. Press **Move one from** Mill Road, then **Send the new day**.
+5. Press **Reset sample data** again. Under **Whose turn comes first**, choose **Who buys most**. Now Priya comes before Ava.
 
 ## What it does
 
@@ -36,10 +36,11 @@ The stores, clients, pieces and messages are invented. No real text is sent.
 | Promise broken | A held piece was sold: move one from the other store, or apologise |
 | Stock in the store | Pieces here, promised and at the other store, with buttons for a sale or a delivery |
 | Add a client who asked for a piece | Puts your own client in line |
+| What happened | How many offers went out, how many led to a sale, and the last 20 steps |
 
 ## How the AI is kept honest
 
-- **The model only writes the words.** Whose turn it is comes from rules in `turns.ts`, and the page shows the reason. The model gets the client's first name, the piece, the price, the store and the days, and no spending or return history.
+- **The model only writes the words.** Whose turn it is comes from rules in `turns.ts`, and the page shows the reason. The model gets the client's first name, the piece, the price, the store, the days and whether they asked. It does not get spending or returns.
 - **A text is compared with the store's facts before it goes out.** The check covers price, size, offers, stock counts, days, other pieces and the name in the greeting. It works with patterns, so it can miss a claim put in unusual words, and it does not judge tone.
 - **A person's text gets the same check.** Editing the draft does not get around it. The server decides when **Send and hold the piece** is pressed.
 - **A failed draft is replaced, and the page says why.** If the model is missing, silent or wrong, the reader gets the house wording with the reason next to it.
@@ -51,7 +52,7 @@ The stores, clients, pieces and messages are invented. No real text is sent.
 ```mermaid
 flowchart LR
   B[React page] -->|GraphQL| G[Node server]
-  G --> D[Desk: one promise at a time for a store]
+  G --> D[Desk: one change at a time]
   D --> T[Turns: who, and why]
   D --> W[Wording: draft and check]
   W -->|LLM_GATEWAY_URL| M[Language model]
@@ -78,15 +79,16 @@ cd projects/new-arrival-callback-desk
 npm ci
 npm test
 npm run build
-npm start
+npm start   # then open http://localhost:8080
 ```
 
 ## Technical details
 
-- **Stock:** tills and trucks report changes, not totals. Each report has the source's own id, so a repeat is counted once, and the order of arrival does not matter.
-- **Two associates at once:** sending locks the store's row, reads the state again and then decides. A unique index also allows one open promise for each client. A test sends the same text from two desks at once, ten times.
-- **A piece on the way** from the other store counts from its arrival, so it is not offered to the next client too early.
-- **Quiet days:** seven days between texts protect clients who did not ask. A client who asked gets an answer anyway.
-- **Data:** the start, and a reset, rebuild the `callback_desk` schema and leave the rest of the database alone. Visitors share one desk with at most 40 clients. The clock stands still until you press **Jump to closing time tomorrow**.
-- **AI settings:** `LLM_GATEWAY_URL` is the address of an OpenAI-compatible service. `LLM_MODEL` and `LLM_API_KEY` are optional. The desk asks at most 60 times an hour.
-- **Not included:** sign-in, real text messages, a till connection and payment.
+- **Stock:** tills and trucks report changes, not totals. Each report has its own id, so a repeat is counted once, in whatever order they arrive.
+- **Two associates at once:** sending locks the desk, reads the state again and then decides. A unique index also allows one open promise for each client. A test sends the same text twice at once, ten times.
+- **A piece on the way** counts from its arrival, so it is not offered too early.
+- **Open debts:** a broken promise, or a new day the client was not told, stays on the list overnight. After an apology the client keeps the place in line.
+- **Quiet days:** seven days between texts protect clients who did not ask. Clients who asked get an answer anyway.
+- **Data:** each browser gets a desk of its own, in a schema named `callback_desk_` and a number. There are 24 desks. A new visitor takes over the longest unused one, and a restart clears them. A desk holds at most 40 clients. The clock stands still until you press **Jump to closing time tomorrow**.
+- **AI settings:** `LLM_GATEWAY_URL` is the address of an OpenAI-compatible service. `LLM_MODEL` and `LLM_API_KEY` are optional. All desks together ask at most 60 times an hour.
+- **Not included:** sign-in, real text messages, a till connection and payment. Who likes which piece is a note in the sample data.

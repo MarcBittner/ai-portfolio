@@ -1,11 +1,12 @@
 import type pg from "pg";
 import { connect, readShop, reset } from "../src/server/db";
 import { Desk } from "../src/server/desk";
+import { Desks } from "../src/server/desks";
 import { api } from "../src/server/graphql";
 
 let pool: pg.Pool;
 let desk: Desk;
-beforeAll(() => { pool = connect(process.env.DATABASE_URL); desk = new Desk(pool, null); });
+beforeAll(async () => { pool = connect(process.env.DATABASE_URL); await pool.query("DROP SCHEMA IF EXISTS callback_desk CASCADE"); desk = new Desk(pool, null); });
 beforeEach(() => reset(pool));
 afterAll(() => pool.end());
 
@@ -53,7 +54,57 @@ test("with none in the other store an apology is left, and closes the promise", 
   expect(await desk.move(broken?.offerId ?? 0)).toMatchObject({ ok: false, message: expect.stringContaining("none free either") });
   expect((await desk.draft(4, "TERN-38", false)).text).toContain("I am sorry");
   expect((await send(4, "TERN-38")).message).toContain("closed with an apology");
-  expect((await row(4))?.group).toBe("NOT_NOW");
+  // The apology says "I will text you if one comes in", so the client stays in line and is offered the next one.
+  expect((await row(4))?.group).toBe("WAITS");
+  await desk.reportStock("truck-2", "TERN-38", 1);
+  expect((await row(4))?.group).toBe("NOW");
+});
+
+test("a client who said yes and did not come is not recorded as silent", async () => {
+  await send(ava, "LINDEN-M");
+  await desk.reply((await row(ava))?.offerId ?? 0, "YES");
+  await desk.nextDay();
+  expect((await row(ava))?.reason).toBe("Said yes and did not come in before the hold ended.");
+});
+
+test("a broken promise is still there the next day", async () => {
+  await send(ava, "LINDEN-M");
+  await desk.reportStock("till-1", "LINDEN-M", -1);
+  expect((await desk.nextDay()).message).toContain("No hold ran out");
+  expect((await row(ava))?.group).toBe("BROKEN");
+});
+
+test("a client who was not told the new day is still owed the update after the piece arrived, and gets a full day", async () => {
+  await send(ava, "LINDEN-M");
+  await desk.reportStock("till-1", "LINDEN-M", -1);
+  await desk.move((await row(ava))?.offerId ?? 0);
+  for (let i = 0; i < 4; i++) await desk.nextDay();       // Monday 18:00, the end of the longer hold
+  expect((await row(ava))?.group).toBe("UPDATE");
+  expect((await desk.draft(ava, "LINDEN-M", false)).text).toContain("until Tuesday");
+  expect((await send(ava, "LINDEN-M")).ok).toBe(true);
+  expect((await row(ava))?.reason).toBe("Texted. On hold until Tue 17 Nov, no answer yet.");
+});
+
+test("the client buys the held piece: no promise breaks, stock and spend move, and the result is counted", async () => {
+  await send(ava, "LINDEN-M");
+  const offer = (await row(ava))?.offerId ?? 0;
+  expect((await desk.reply(offer, "BOUGHT")).message).toBe("Ava bought the Linden wool coat, size M. The hold is closed.");
+  expect((await row(ava))).toMatchObject({ group: "NOT_NOW", reason: "Bought it in the store on Thu 12 Nov." });
+  const { shop, result } = await desk.view();
+  expect(shop.onHand["LINDEN-M"]).toBe(0);
+  expect(shop.clients.find((c) => c.id === ava)?.spendCents).toBe(64000 + 42000);
+  expect(result).toEqual({ offers: 1, bought: 1, boughtCents: 42000 });
+  expect((await desk.reply(offer, "BOUGHT")).ok).toBe(false);
+});
+
+test("a piece that is sold or still on the way cannot be bought by the client it was promised to", async () => {
+  await send(ava, "LINDEN-M");
+  const offer = (await row(ava))?.offerId ?? 0;
+  await desk.reportStock("till-1", "LINDEN-M", -1);
+  expect((await desk.reply(offer, "BOUGHT")).ok).toBe(false);
+  await desk.move(offer);
+  await send(ava, "LINDEN-M");
+  expect((await desk.reply(offer, "BOUGHT")).ok).toBe(false);
 });
 
 test("a no, or silence until closing time, passes the piece to the next in line", async () => {
@@ -102,10 +153,58 @@ test("a reader's own request joins the line, and wrong input is explained", asyn
   for (const bad of [{ name: " " }, { sku: "HAT" }, { askedOn: "2026-02-31" }, { askedOn: "2027-01-01" }, { spend: -1 }]) expect((await add({ name: "Someone Else", ...bad })).ok).toBe(false);
 });
 
+test("a new client who did not agree to texts is not said to have replied STOP", async () => {
+  await desk.addRequest({ name: "Kai Moreno", sku: "LINDEN-M", askedOn: "2026-10-30", textsOk: false, spend: 0 });
+  expect(await row(11)).toMatchObject({ group: "NOT_NOW", reason: "Has not agreed to texts. Tell them in the store." });
+});
+
+test.each(["Dr. Reyes", "Kai2", "Linden Shaw", "Sun Park", "(Al) Bo"])("the house wording to %s can be sent", async (name) => {
+  await desk.addRequest({ name, sku: "FENNEL-M", askedOn: "2026-10-30", textsOk: true, spend: 0 });
+  expect(await send(11, "FENNEL-M")).toMatchObject({ ok: true, flags: [] });
+});
+
+test("each visitor has a desk of their own, a second tab shares it, and a lost desk is explained", async () => {
+  const desks = new Desks(pool, null, 2);
+  const [one, two, three] = ["1", "2", "3"].map((d) => d.repeat(32)) as [string, string, string];
+  const [a, again, b] = await Promise.all([desks.of(one), desks.of(one), desks.of(two)]);
+  expect(a.desk).toBe(again.desk);
+  await a.desk.setOrder("BUYS_MOST");
+  expect((await b.desk.view()).shop.order).toBe("ASKED_FIRST");
+  await desks.of(three);                                   // the third desk puts the longest unused one away
+  await expect(b.desk.view()).resolves.toBeDefined();
+  await expect(a.desk.view()).rejects.toThrow("cleared after a long pause");
+  expect((await a.desk.nextDay()).ok).toBe(false);
+  const yoga = api(desks, false);
+  const ask = async (id: string | null, query: string) => (await yoga.fetch("http://desk/graphql", { method: "POST", headers: { "Content-Type": "application/json", ...(id ? { "X-Desk": id } : {}) }, body: JSON.stringify({ query }) })).json();
+  const { data } = await ask(one, "mutation { nextDay { ok message desk { now order } } }");
+  expect(data.nextDay).toEqual({ ok: false, message: expect.stringContaining("fresh one"), desk: { now: "2026-11-12T10:00:00.000Z", order: "ASKED_FIRST" } });
+  for (const bad of [null, "x; DROP SCHEMA public"]) expect((await ask(bad, "{ desk { now } }")).errors[0].message).toContain("Reload the page");
+  await desks.clear();
+  expect((await pool.query("SELECT 1 FROM pg_namespace WHERE nspname LIKE 'callback\\_desk\\_%'")).rowCount).toBe(0);
+});
+
+test("reset pressed twice while the page reads the desk gives no error", async () => {
+  await Promise.all([desk.reset(), desk.view(), desk.reset(), desk.view(), send(ava, "LINDEN-M"), desk.reset(), desk.view()]);
+});
+
+test("the hourly limit for AI texts is shared by all desks", async () => {
+  let calls = 0;
+  const desks = new Desks(pool, () => { calls++; return Promise.resolve({ text: "no", label: "test" }); });
+  const [a, b] = [(await desks.of("a".repeat(32))).desk, (await desks.of("b".repeat(32))).desk];
+  for (let i = 0; i < 30; i++) { await a.draft(ava, "LINDEN-M", true); await b.draft(ava, "LINDEN-M", true); }
+  expect((await a.draft(ava, "LINDEN-M", true)).note).toContain("hourly limit");
+  expect(calls).toBe(60);
+  await desks.clear();
+});
+
 test("the GraphQL answer carries the outcome and the new desk together", async () => {
-  const yoga = api(pool, desk, false);
-  const ask = async (query: string) => (await yoga.fetch("http://desk/graphql", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ query }) })).json();
+  const desks = new Desks(pool, null);
+  const id = "a".repeat(32);
+  await desks.of(id);
+  const yoga = api(desks, false);
+  const ask = async (query: string) => (await yoga.fetch("http://desk/graphql", { method: "POST", headers: { "Content-Type": "application/json", "X-Desk": id }, body: JSON.stringify({ query }) })).json();
   const { data } = await ask('mutation { setOrder(order: BUYS_MOST) { ok desk { order rows { group client { name } piece { sku } } } } }');
   expect(data.setOrder.desk.rows.find((r: { piece: { sku: string } }) => r.piece.sku === "LINDEN-M").client.name).toBe("Priya Nair");
   expect((await ask('{ draft(clientId: 99, sku: "LINDEN-M", useAi: false) { text } }')).errors[0].message).toContain("not in line");
+  await desks.clear();
 });

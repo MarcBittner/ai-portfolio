@@ -1,7 +1,7 @@
 /** Who hears about a piece now, who waits, and who should not be texted. No database and no clock in here. */
 
 export type Order = "ASKED_FIRST" | "BUYS_MOST";
-export type OfferStatus = "HELD" | "YES" | "NO" | "LAPSED" | "SORRY";
+export type OfferStatus = "HELD" | "YES" | "NO" | "LAPSED" | "MISSED" | "SORRY" | "BOUGHT";
 
 export interface Piece { sku: string; name: string; size: string; priceCents: number }
 export interface Client {
@@ -46,14 +46,15 @@ export function brokenOffers(shop: Shop): Set<number> {
 
 /** A reason not to text this client about this piece today, whatever the stock says. */
 export function reasonNotToText(shop: Shop, client: Client, wish: Wish): string | null {
-  if (!client.textsOk) return `Replied STOP on ${client.stoppedOn ? sayDay(client.stoppedOn) : "an earlier day"}. Tell them in the store, not by text.`;
+  if (!client.textsOk) return client.stoppedOn ? `Replied STOP on ${sayDay(client.stoppedOn)}. Tell them in the store, not by text.` : "Has not agreed to texts. Tell them in the store.";
   const bought = shop.purchases.find((p) => p.clientId === client.id && p.sku === wish.sku && p.at >= wish.since);
   if (bought) return `Bought it ${bought.place} on ${sayDay(bought.at)}.`;
   if (client.openReturn) return `Has an open return: ${client.openReturn}. Settle that first.`;
   const last = shop.offers.filter((o) => o.clientId === client.id && o.sku === wish.sku).at(-1);
   if (last?.status === "NO") return "Was offered this piece and said no.";
   if (last?.status === "LAPSED") return "Was offered this piece and did not answer in time.";
-  if (last?.status === "SORRY") return "Was promised this piece and it was gone. Do not offer it again.";
+  if (last?.status === "MISSED") return "Said yes and did not come in before the hold ended.";
+  if (last?.status === "SORRY") return null; // The apology said "I will text you if one comes in".
   // Somebody who asked expects the answer, so the quiet days only protect people who did not ask.
   if (wish.kind === "TASTE" && client.lastText) {
     const free = new Date(client.lastText.getTime() + QUIET_DAYS * DAY);
@@ -79,7 +80,7 @@ export function line(shop: Shop): Row[] {
       ? { clientId: o.clientId, sku: o.sku, group: "BROKEN", offerId: o.id, arrives: o.arrives, reason: `${name} was told a piece is on hold, and it has been sold.` }
       : o.owesUpdate
         ? { clientId: o.clientId, sku: o.sku, group: "UPDATE", offerId: o.id, arrives: o.arrives, reason: `Tell ${name} it now arrives on ${o.arrives ? sayDay(o.arrives) : "another day"}.` }
-        : { clientId: o.clientId, sku: o.sku, group: "HELD", offerId: o.id, arrives: o.arrives, reason: (o.status === "YES" ? `Said yes. On hold until ${sayDay(o.until)}.` : `Texted. On hold until ${sayDay(o.until)}, no answer yet.`) + on(o.arrives) });
+        : { clientId: o.clientId, sku: o.sku, group: "HELD", offerId: o.id, arrives: o.arrives, reason: (o.status === "YES" ? `Said yes. On hold until ${sayDay(o.until)}.` : `Texted. On hold until ${sayDay(o.until)}, no answer yet.`) + on(onTheWay(shop, o) ? o.arrives : null) });
   }
 
   const spend = (w: Wish) => client.get(w.clientId)?.spendCents ?? 0;

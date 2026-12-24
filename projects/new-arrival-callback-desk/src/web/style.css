@@ -1,6 +1,6 @@
 :root { --ink: #2b2028; --soft: #6d5f69; --line: #e2d8de; --plum: #5b2a4a; --paper: #faf7f5; --good: #2c6a4b; --bad: #a3282e; --warm: #8d4a0b; }
 * { box-sizing: border-box; }
-body { margin: 0; background: var(--paper); color: var(--ink); font: 16px/1.5 "Avenir Next", Avenir, "Segoe UI", system-ui, sans-serif; }
+body { margin: 0; overflow-wrap: anywhere; background: var(--paper); color: var(--ink); font: 16px/1.5 "Avenir Next", Avenir, "Segoe UI", system-ui, sans-serif; }
 header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: .5rem 1.5rem; padding: .6rem 1.5rem; border-bottom: 1px solid var(--line); background: #fff; }
 header p { margin: 0; color: var(--soft); font-size: .92rem; } header strong { color: var(--plum); font-size: 1.05rem; margin-right: .5rem; }
 main { max-width: 1220px; margin: 0 auto; padding: 1.2rem 1.5rem 3rem; }
@@ -36,7 +36,7 @@ textarea { width: 100%; display: block; background: #fbf5f8; resize: vertical; }
 .choice > span { color: var(--soft); font-size: .92rem; flex: 1 1 12rem; }
 form.choice { align-items: end; } form.choice > label:not(.pick) { display: flex; flex-direction: column; font-size: .87rem; color: var(--soft); min-width: 0; }
 .pick { display: inline-flex; align-items: center; gap: .4rem; min-height: 44px; } .pick input { width: 1.15rem; height: 1.15rem; accent-color: var(--plum); }
-.scroll { overflow-x: auto; } table { border-collapse: collapse; width: 100%; font-size: .95rem; }
+table { border-collapse: collapse; width: 100%; font-size: .95rem; }
 th, td { text-align: left; padding: .35rem .8rem .35rem 0; border-top: 1px solid var(--line); } th { color: var(--soft); border-top: 0; }
 .short td { color: var(--bad); font-weight: 600; } .buttons { white-space: nowrap; } .buttons button { margin-right: .4rem; }
 .log { margin: 0; padding-left: 1.2rem; }
@@ -44,4 +44,8 @@ th, td { text-align: left; padding: .35rem .8rem .35rem 0; border-top: 1px solid
   main { padding: 1rem .9rem 2rem; } header { padding: .6rem .9rem; } h1 { font-size: 1.5rem; }
   .columns { grid-template-columns: minmax(0, 1fr); } .pane { position: static; padding: 1rem; scroll-margin-top: .5rem; }
   .client { grid-template-columns: minmax(0, 1fr); }
+  .pane { order: -1; }
+  thead { display: none; } table, tbody { display: block; } tr { display: flex; flex-wrap: wrap; gap: .1rem 1.2rem; padding: .6rem 0; border-top: 1px solid var(--line); }
+  td { border: 0; padding: 0; } td:first-child, .buttons { flex: 1 0 100%; } td[data-label]::before { content: attr(data-label) ": "; color: var(--soft); }
+  .buttons { margin-top: .3rem; } form.choice > label:not(.pick) { flex: 1 0 100%; }
 }

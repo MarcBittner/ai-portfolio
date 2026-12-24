@@ -4,7 +4,7 @@ import { firstName, sayDay, type Client, type Piece } from "./turns";
 export interface Facts {
   purpose: "OFFER" | "UPDATE" | "SORRY";
   client: Client; piece: Piece; onHand: number; store: string; asked: boolean;
-  until: Date; arrives: Date | null; catalogue: Piece[];
+  now: Date; until: Date; arrives: Date | null; catalogue: Piece[];
 }
 export interface Flag { quote: string; problem: string }
 export interface Draft { text: string; writer: string; note: string }
@@ -13,13 +13,14 @@ export const MAX_LENGTH = 320;
 const dollars = (cents: number) => `$${cents / 100}`;
 const longDays = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
 const longDay = (d: Date) => longDays[d.getUTCDay()] ?? "";
+const months = ["jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec"];
 const words: Record<string, number> = { one: 1, two: 2, three: 3, four: 4, five: 5 };
 const sizeWords: Record<string, string> = { small: "S", medium: "M", large: "L" };
 
 export function houseText(f: Facts): string {
   const name = firstName(f.client.name);
   const piece = `${f.piece.name} in size ${f.piece.size}`;
-  if (f.purpose === "UPDATE") return `Hi ${name}, a change of plan: your ${piece} now reaches us on ${longDay(f.arrives ?? f.until)}. It stays on hold for you until ${longDay(f.until)}. Is that all right?`;
+  if (f.purpose === "UPDATE") return `Hi ${name}, a change of plan: your ${piece} is here from ${longDay(f.arrives ?? f.until)}. It stays on hold for you until ${longDay(f.until)}. Is that all right?`;
   if (f.purpose === "SORRY") return `Hi ${name}, I am sorry. The ${piece} I told you about has been sold, and we have no other one here. That was our mistake. I will text you if one comes in.`;
   return `Hi ${name}, the ${f.piece.name} ${f.asked ? "you asked about" : "is a new arrival I thought of you for, and it"} is here at ${f.store} in size ${f.piece.size}, ${dollars(f.piece.priceCents)}. I can hold one for you until ${longDay(f.until)}. Shall I?`;
 }
@@ -33,13 +34,17 @@ export function check(text: string, f: Facts): Flag[] {
   if (!body) return [{ quote: "", problem: "The text is empty." }];
   if (body.length > MAX_LENGTH) flag(`${body.length} characters`, `Keep it under ${MAX_LENGTH} characters.`);
 
+  // The right greeting is taken out first: a client called Linden or Sun is neither a coat nor a day.
   const name = firstName(f.client.name);
-  const hello = /^(?:hi|hello|hey|dear|good (?:morning|afternoon|evening))[\s,]+([\p{L}'-]+)/iu.exec(body)?.[1];
+  const greeting = /^(?:hi|hello|hey|dear|good (?:morning|afternoon|evening))[\s,]+/i.exec(body)?.[0] ?? "";
+  const greeted = greeting !== "" && body.slice(greeting.length).toLowerCase().startsWith(name.toLowerCase()) && !/^[\p{L}\d]/u.test(body.slice(greeting.length + name.length));
+  if (greeted) text = body.slice(greeting.length + name.length);
+  const hello = greeted ? undefined : /^(?:hi|hello|hey|dear|good (?:morning|afternoon|evening))[\s,]+([\p{L}'-]+)/iu.exec(body)?.[1];
   if (hello && hello.toLowerCase() !== name.toLowerCase()) flag(hello, `This goes to ${name}.`);
 
-  for (const m of all(/(?:\$|\b(?:usd|dollars)\s?)\s?(\d[\d,]*(?:\.\d{1,2})?)|\b(\d[\d,]*(?:\.\d{1,2})?)\s?(?:dollars|usd)\b/gi))
+  for (const m of all(/(?:\$|\b(?:usd|dollars)\s?)\s?(\d[\d,]*(?:\.\d{1,2})?)|\b(\d[\d,]*(?:\.\d{1,2})?)\s?(?:dollars|usd|bucks)\b/gi))
     if (Math.round(Number((m[1] ?? m[2] ?? "").replace(/,/g, "")) * 100) !== f.piece.priceCents) flag(m[0].trim(), `The price is ${dollars(f.piece.priceCents)}.`);
-  for (const m of all(/\d+\s?(?:%|percent)(?:\s+off)?|\b(?:half price|discount(?:ed)?|promo(?:tion)?|on sale|sale price|complimentary|gift with|free (?:shipping|gift|delivery|alterations))\b/gi))
+  for (const m of all(/\d+\s?(?:%|percent)(?:\s+off)?|\b(?:half price|half off|discount(?:ed)?|promo(?:tion)?|on sale|sale price|complimentary|gift with|free (?:shipping|gift|delivery|alterations))\b/gi))
     flag(m[0], "No offer is on file for this piece.");
 
   for (const m of all(/\bsize\s+(xxs|xs|xxl|xl|s|m|l|\d{1,2})\b|\bin (?:a |an )?(small|medium|large)\b/gi)) {
@@ -61,6 +66,15 @@ export function check(text: string, f: Facts): Flag[] {
     if (!allowed.some((d) => longDay(d).toLowerCase().startsWith((m[1] ?? "").slice(0, 3).toLowerCase())))
       flag(m[0], allowed.length ? `The hold ends ${sayDay(f.until)}${f.arrives ? ` and the piece arrives ${sayDay(f.arrives)}` : ""}.` : "Nothing is planned for a day.");
   }
+  const same = (d: Date, month: string, date: string) => months.indexOf(month.slice(0, 3).toLowerCase()) === d.getUTCMonth() && Number(date) === d.getUTCDate();
+  const planned = allowed.length ? `The hold ends ${sayDay(f.until)}.` : "Nothing is planned for a day.";
+  for (const m of all(/\b(\d{1,2})(?:st|nd|rd|th)?\s+(?:of\s+)?(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\b|\b(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\s+(\d{1,2})(?:st|nd|rd|th)?\b/gi))
+    if (!allowed.some((d) => same(d, m[2] ?? m[3] ?? "", m[1] ?? m[4] ?? ""))) flag(m[0], planned);
+  for (const m of all(/\btomorrow\b/gi)) {
+    const next = new Date(f.now.getTime() + 86_400_000);
+    if (!allowed.some((d) => sayDay(d) === sayDay(next))) flag(m[0], planned);
+  }
+  for (const m of all(/\b(?:(?:next|all) (?:week|month)|(?:this|next|the) weekend|(?:until|till) (?:today|tonight))\b/gi)) flag(m[0], planned);
   if (f.purpose === "SORRY") for (const m of all(/\b(?:on hold|hold(?:ing)? (?:one|it)|reserved?|set (?:one|it) aside)\b/gi)) flag(m[0], "There is no piece to hold.");
   for (const m of all(/\b(?:saw|noticed|see) (?:that )?you(?:'ve|’ve| have|'re|’re| were| are)?\s*(?:been )?(?:looking|browsing|viewed|viewing|looked|clicked|searching|searched)\b/gi))
     flag(m[0], "Do not tell a client that they were watched.");
