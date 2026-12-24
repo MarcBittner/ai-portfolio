@@ -42,7 +42,6 @@ You can also open **Proposed OpenAPI document (editable)**, change it and press 
 - **Code decides the verdict.** A diff of the two documents looks for a set list of breaking changes and missing standards, and the model is only asked to write the notice. The limit: it misses changes outside that list, such as a new list of allowed values on an old input, a success code moved from 200 to 202, or a removed document-wide security rule.
 - **The description you type is not sent to the model.** The model gets a fact list built from the findings. The limit: that list can quote field names and scope names from your document, so text planted there does reach it.
 - **The draft is checked before it is shown.** It is replaced by the template if it uses the exact name of a known team that is not affected, leaves an affected one out, or uses a listed "safe" phrase about a change that hits a team. The limit: it does not check which team goes with which fact.
-- **A blocked change is refused at approval and gets no agent tools.** The approve and tool requests each run the review again on the document they are sent. The limit: the approver name is typed and not verified.
 
 ![A blocked change with its warnings, findings and affected teams](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/member-api-change-desk/docs/after.webp)
 
