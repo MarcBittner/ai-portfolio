@@ -1,59 +1,97 @@
-# vision-batch-inference-desk
+# Running a detection model over many images on unreliable GPUs
 
-Running a detection model once is easy. Running it over a huge pile of images on rented GPUs is where the money goes: nodes get reclaimed mid-batch, a batch does not fit in memory, storage times out, some files are corrupt, and the GPUs sit idle waiting for data. This demo is that layer: batch inference with a pluggable model, leases and retries, results in a document store you can query, and a report of where every GPU second went.
+[![Live demo](https://img.shields.io/badge/live-demo-2ea44f)](https://vision-batch-inference-desk.demo.tanglement.ai)
+[![projects CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![License: Proprietary](https://img.shields.io/badge/license-proprietary-red.svg)](https://github.com/MarcBittner/ai-portfolio/blob/main/LICENSE)
+[![Python](https://img.shields.io/badge/Python-3776AB?logo=python&logoColor=white)](https://www.python.org/)
+[![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
+[![Pydantic](https://img.shields.io/badge/Pydantic-E92063?logo=pydantic&logoColor=white)](https://docs.pydantic.dev/)
 
-**Live:** https://vision-batch-inference-desk.demo.tanglement.ai · Synthetic street-camera frames; GPU time and faults are simulated, predictions are computed from the pixels.
+Teams that run image models in bulk pay for rented GPUs that can be taken back mid-job. This
+demo processes camera frames through such failures, stores the results and shows where the
+GPU time and money went.
 
-## Try this (about 3 minutes)
+**Live demo: [vision-batch-inference-desk.demo.tanglement.ai](https://vision-batch-inference-desk.demo.tanglement.ai)**
 
-1. Press **Run on a fresh job**. Two spot GPUs are reclaimed, storage times out, three files are corrupt. Every other frame is processed once, and the redelivered batches are absorbed as duplicate writes.
-2. Press **Run the same job again**: everything is already stored, so nothing is computed.
-3. Set **Batch** to 64: the pipeline hits out-of-memory, halves the batch and carries on. Untick **prefetch** and compare GPU utilisation and cost per million frames in the report table.
-4. Press **Find the cheapest pool** for a deadline. It sweeps GPU count and batch size and shows the trade between speed and cost.
-5. Press **pedestrians at night**. A language model writes the filter, code checks it, the store returns the frames with boxes.
-6. Press **Run the evaluation**: the small detector is as good as the large one in daylight and finds nothing at night or in fog. That is the case for paying for the large one.
+The frames are invented. GPU time and faults are simulated. The detectors work on the pixels, and the larger one also reads the frame's lighting label.
 
-## Plug in your own model
+![A batch run with its counts and one bar per GPU](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/vision-batch-inference-desk/docs/main.webp)
 
-A model is a class with a spec (memory and timing profile) and a `predict`. Register it and it gets scheduling, retries, storage, querying and costing with no other change:
+## Try it
 
-```python
-@register
-class CustomerGlareCheck:
-    spec = ModelSpec("custom-low-light", "0.1", "tagging", 2, 30, 0.02, 0.1, 2,
-                     "A customer plug-in: tags frames too dark to trust.")
+1. Press **Run on a fresh job**. The counts show reclaimed GPUs, a storage retry, three corrupt files set aside and 477 frames processed.
+2. Press **Run the same job again**. The 477 good frames are skipped as already done.
+3. With `detector-large` selected, set **Batch** to 64 and run a fresh job: a batch runs out of memory and is halved. Untick `prefetch`, run another fresh job, and compare the rows in the report table.
+4. Press **Find the cheapest pool** to compare a fixed set of GPU counts and batch sizes against your deadline, planned without faults.
+5. Press **pedestrians at night** to see the filter and the first matching frames. Then press **Run the evaluation**.
 
-    def predict(self, frame):
-        mean = sum(frame.pixels) / len(frame.pixels)
-        return {"low_light": mean < 60, "mean_brightness": round(mean, 1)}
+## What it does
+
+| Part | What it does |
+|---|---|
+| Run the batch | Splits the frames into shards, leases them to GPUs and retries failures |
+| GPU time and cost report | Shows utilisation, waiting, loading, wasted and idle time, and cost |
+| Ask the results for a view | Turns a sentence into a filter over the stored results |
+| Which model is good enough? | Compares two detectors by class and by lighting, with a pass or fail check |
+
+## How the AI is kept honest
+
+The two detectors are simple colour-mask code, not neural networks. A language model is optional and only reads your question; rules do it without one.
+
+- **A reply is used only when its object, lighting and camera equal what word rules read from your sentence.** The limit: the model cannot fix a sentence that the rules misread.
+- **A rerun skips stored results.** Each result is keyed by frame, model version and a hash of the pixels. The limit: results live in memory, so a restart loses them.
+- **Each batch is saved as it finishes.** After a reclaim, saved batches stay, and the last one is sent again and ignored as a duplicate. The limit: this needs the `checkpoint each batch` box ticked, and the reclaims are scripted.
+- **A batch that does not fit in memory is halved.** With Batch at 64, the large detector's shards of 32 frames run as batches of 16. The limit: memory use is a formula, and a model too large even for one frame makes the run hang.
+
+![Frames matching a request, with their boxes](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/vision-batch-inference-desk/docs/after.webp)
+
+## Architecture
+
+```mermaid
+flowchart LR
+  B[Browser] --> A[FastAPI app]
+  A --> P[Pipeline on a virtual clock]
+  F[Invented frames] --> P
+  P --> M[Model registry]
+  P --> S[In-memory result store]
+  A --> Q[Question to filter] --> S
+  Q -->|optional| G[Model gateway]
+  A --> E[Evaluation]
 ```
 
-## Why it is built this way
+## Stack
 
-- **Idempotent writes** keyed on frame, model version and content hash. A lease that expires can be replayed safely, a rerun is free, and a new model version recomputes only its own results.
-- **Checkpoint every batch.** A reclaimed node costs one batch, not a shard. Untick the box to see the wasted seconds.
-- **Out-of-memory is a scheduling event**, not a failed job: split and continue.
-- **Corrupt input stops retrying** after three tries and is listed for a person.
-- **Cost is a first-class output.** Utilisation, time waiting on data, weight loading and idle time are reported separately because each has a different fix.
-- **The model proposes, code decides.** The language model only turns a sentence into four fields; any value outside the schema, or not supported by the request, is rejected and a rules parser answers instead. The page says which one did.
+| Layer | Choice |
+|---|---|
+| App | Python, FastAPI, Pydantic, Uvicorn |
+| Page | One static HTML file with its own script |
+| Store | A small document store in memory, with Mongo-style filters |
+| Model | Optional gateway, set by `LLM_GATEWAY_URL` |
+| Tests | pytest |
 
-## Run locally
+## Run it
+
+Needs Python 3.11 or newer.
 
 ```bash
 cd projects/vision-batch-inference-desk
-./run.sh setup && ./run.sh serve   # http://127.0.0.1:8141
-./run.sh test && ./run.sh eval
+./run.sh setup
+./run.sh test
+./run.sh eval
+./run.sh serve
 ```
 
-Part of the [ai-portfolio](https://github.com/MarcBittner/ai-portfolio).
+Then open http://localhost:8141 in a browser.
 
 ## Technical details
 
-- Python 3.11, FastAPI, pydantic; one static page; no database server. Container serves on `$PORT`, `GET /health`, 256 MB.
-- `dataset.py`: 480 seeded 64x40 RGB frames from four cameras (day, night, fog) with ground-truth boxes for vehicles, pedestrians and signs; three frames are corrupt.
-- `models.py`: the registry and four models. The two detectors are connected-component detectors over a colour mask, not neural networks: the small one thresholds absolute colour, the large one brightness-normalised colour. Their timing and memory profiles are made up to look like a small and a large GPU model.
-- `pipeline.py`: shards of 32 frames, leases, a virtual clock per worker, spot reclaim, storage retry, out-of-memory split, dead letters, prefetch, per-batch checkpoint, cost at $0.80 per GPU hour. Each simulated frame stands for 25 real ones so the times are readable. `plan()` sweeps up to 8 GPUs and five batch sizes.
-- `store.py`: an in-memory document store with Mongo-style filters (`$elemMatch`, `$lt`, `$in` and friends), upsert by key and secondary indexes on model, condition, camera and labels. It stands in for MongoDB; nothing here talks to a real one.
-- `ask.py`: the shared model gateway (`LLM_GATEWAY_URL`) with a 60-token JSON reply, validated against the schema and the request.
-- `evaluate.py`: recall and precision per class and per lighting condition at IoU 0.4, with a regression gate. The frames and the detectors were written together and the colours are clean, so the large detector's near-perfect score says nothing about real images; the table is there to show the evaluation and the gap between two models.
-- **Not claimed:** no GPU, no PyTorch, no Kubernetes and no object storage is used. The scheduling, retry, idempotency, query and cost logic is real code covered by tests (`pytest -q`, `ruff check src tests`).
+- **Data:** 480 seeded frames from four cameras, in day, night and fog, with true boxes for vehicles, pedestrians and signs. Three files are corrupt.
+- **Evaluation:** on these frames the small detector finds the daylight objects and none at night or in fog. The frames and detectors were written together, so the scores say nothing about real images.
+- **Cost:** each simulated frame stands for 25 real ones, and a GPU hour costs $0.80. These are illustrations.
+- **Your own model:** register a class with a `spec` and a `predict` method that returns results shaped like the built-in ones, and the pipeline, store and cost report take it. It has to fit on one GPU, or the run hangs.
+- **Question rules:** they match word patterns, and some match inside other words, so "knight" reads as night. Phrases such as "below 0.5" or "unsure" set a confidence limit.
+- **Limits:** the server keeps 20 jobs and drops the one used longest ago.
+- **Privacy:** there is no database. When a gateway is set, it receives your question and the caller's network address as the server sees it.
+- **Model replies:** with no gateway set, the rules answer. Some gateway failures and unexpected replies can still cause an error.
+- **Tests:** pytest covers the pipeline, the store, the question rules, the reply check, the evaluation and some of the web routes.
+- **Not included:** no real GPU, cluster, object storage or database server.
