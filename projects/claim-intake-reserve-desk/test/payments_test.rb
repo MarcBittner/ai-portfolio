@@ -53,4 +53,29 @@ class PaymentsTest < ActionDispatch::IntegrationTest
     patch "/api/reports/#{held.id}", params: { body: held.body.sub("HO-10321", "HO-10488") }, as: :json
     assert_equal "opened", held.reload.status
   end
+
+  test "a supervisor cannot alone issue above the limit of the claim's adjuster" do
+    @claim.update!(reserve_cents: 3_000_000)
+    pay("20000", actor: @supervisor)
+    payment = @claim.payments.sole
+    assert_equal "pending_approval", payment.status
+    assert_equal 0, @claim.reload.paid_cents
+    post "/api/payments/#{payment.id}/approve", params: { actor_id: @supervisor.id }, as: :json
+    assert_response :unprocessable_content
+    second = Adjuster.where(supervisor: true).where.not(id: @supervisor.id).first
+    post "/api/payments/#{payment.id}/approve", params: { actor_id: second.id }, as: :json
+    assert_response :success
+    assert_equal 2_000_000, @claim.reload.paid_cents
+  end
+
+  test "refused payments and refused approvals are in the file history" do
+    pay("abc")
+    pay("999999")
+    pay("12000")
+    post "/api/payments/#{@claim.payments.sole.id}/approve", params: { actor_id: @adjuster.id }, as: :json
+    assert_response :unprocessable_content
+    refused = @claim.events.pluck(:message).grep(/\ARefused/)
+    assert_equal 3, refused.size
+    assert_match "cannot approve your own request", refused.last
+  end
 end
