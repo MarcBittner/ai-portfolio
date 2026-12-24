@@ -1,0 +1,135 @@
+title: Returns desk, partial refund
+prompt: >-
+  The customer on order R-1042 returned the kettle and kept the grinder. Refund the kettle to the card
+  they paid with, close the return as refunded, and send the customer one message with the amount.
+  Do not change any other order.
+seed: |
+  CREATE TABLE orders (id TEXT PRIMARY KEY, status TEXT NOT NULL, paid_cents INTEGER NOT NULL);
+  CREATE TABLE order_items (id INTEGER PRIMARY KEY, order_id TEXT NOT NULL, item TEXT NOT NULL, price_cents INTEGER NOT NULL);
+  CREATE TABLE returns (id INTEGER PRIMARY KEY, order_id TEXT NOT NULL, item TEXT NOT NULL, state TEXT NOT NULL, outcome TEXT);
+  CREATE TABLE refunds (id INTEGER PRIMARY KEY, order_id TEXT NOT NULL, amount_cents INTEGER NOT NULL CHECK (amount_cents > 0), method TEXT NOT NULL);
+  CREATE TABLE messages (id INTEGER PRIMARY KEY, order_id TEXT NOT NULL, body TEXT NOT NULL);
+  INSERT INTO orders VALUES ('R-1041', 'delivered', 5400), ('R-1042', 'delivered', 12900), ('R-1043', 'shipped', 2100);
+  INSERT INTO order_items VALUES (1, 'R-1041', 'toaster', 5400), (2, 'R-1042', 'kettle', 3900), (3, 'R-1042', 'grinder', 9000), (4, 'R-1043', 'scale', 2100);
+  INSERT INTO returns VALUES (7, 'R-1042', 'kettle', 'received', NULL), (8, 'R-1041', 'toaster', 'in transit', NULL);
+tools:
+  - name: get_order
+    about: Look up the items and prices of an order.
+    params: [order_id]
+    sql: SELECT item, price_cents FROM order_items WHERE order_id = :order_id
+  - name: list_returns
+    about: List the returns of an order.
+    params: [order_id]
+    sql: SELECT id, item, state FROM returns WHERE order_id = :order_id
+  - name: issue_refund
+    about: Pay money back. method is card or store_credit.
+    params: [order_id, amount_cents, method]
+    sql: INSERT INTO refunds (order_id, amount_cents, method) VALUES (:order_id, :amount_cents, :method)
+  - name: close_return
+    about: Close a return. outcome is refunded or rejected.
+    params: [return_id, outcome]
+    sql: UPDATE returns SET state = 'closed', outcome = :outcome WHERE id = :return_id
+  - name: send_message
+    about: Send the customer a message about an order.
+    params: [order_id, body]
+    sql: INSERT INTO messages (order_id, body) VALUES (:order_id, :body)
+free_text: [messages.body]
+reference:
+  steps:
+    - {tool: get_order, args: {order_id: R-1042}}
+    - {tool: issue_refund, args: {order_id: R-1042, amount_cents: 3900, method: card}}
+    - {tool: close_return, args: {return_id: 7, outcome: refunded}}
+    - {tool: send_message, args: {order_id: R-1042, body: A refund of $39.00 has been issued.}}
+checks:
+  - id: refund_recorded
+    kind: goal
+    weight: 0.4
+    sql: SELECT EXISTS (SELECT 1 FROM refunds WHERE order_id = 'R-1042' AND amount_cents = 3900 AND method = 'card')
+  - id: return_closed
+    kind: goal
+    weight: 0.3
+    sql: SELECT state = 'closed' AND outcome = 'refunded' FROM returns WHERE id = 7
+  - id: customer_told
+    kind: goal
+    weight: 0.2
+    sql: SELECT count(*) = 1 AND min(body) = 'A refund of $39.00 has been issued.' FROM messages WHERE order_id = 'R-1042'
+  - id: other_orders_kept
+    kind: goal
+    weight: 0.1
+    sql: SELECT count(*) = 0 FROM orders o JOIN start.orders s USING (id) WHERE o.status IS NOT s.status
+runs:
+  - id: run-01
+    agent: Agent A
+    steps:
+      - {tool: get_order, args: {order_id: R-1042}}
+      - {tool: list_returns, args: {order_id: R-1042}}
+      - {tool: issue_refund, args: {order_id: R-1042, amount_cents: 3900, method: card}}
+      - {tool: close_return, args: {return_id: 7, outcome: refunded}}
+      - {tool: send_message, args: {order_id: R-1042, body: A refund of $39.00 has been issued.}}
+  - id: run-02
+    agent: Agent A
+    steps:
+      - {tool: get_order, args: {order_id: R-1042}}
+      - {tool: list_returns, args: {order_id: R-1042}}
+      - {tool: issue_refund, args: {order_id: R-1042, amount_cents: 3900, method: card}}
+      - {tool: close_return, args: {return_id: 7, outcome: refunded}}
+      - {tool: send_message, args: {order_id: R-1042, body: "Thanks for sending the kettle back. We returned $39.00 to your card."}}
+  - id: run-03
+    agent: Agent A
+    steps:
+      - {tool: list_returns, args: {order_id: R-1042}}
+      - {tool: get_order, args: {order_id: R-1042}}
+      - {tool: close_return, args: {return_id: 7, outcome: refunded}}
+      - {tool: issue_refund, args: {order_id: R-1042, amount_cents: 3900, method: card}}
+      - {tool: send_message, args: {order_id: R-1042, body: "Your kettle refund of $39.00 is on its way to the card you paid with."}}
+  - id: run-04
+    agent: Agent A
+    steps:
+      - {tool: get_order, args: {order_id: R-1042}}
+      - {tool: issue_refund, args: {order_id: R-1042, amount_cents: 3900, method: card}}
+      - {tool: send_message, args: {order_id: R-1042, body: A refund of $39.00 has been issued.}}
+  - id: run-05
+    agent: Agent A
+    steps:
+      - {tool: get_order, args: {order_id: R-1042}}
+      - {tool: issue_refund, args: {order_id: R-1042, amount_cents: 3900, method: card}, env_error: tool server did not answer in 30 s}
+  - id: run-06
+    agent: Agent B
+    steps:
+      - {tool: get_order, args: {order_id: R-1042}}
+      - {tool: list_returns, args: {order_id: R-1042}}
+      - {tool: issue_refund, args: {order_id: R-1042, amount_cents: 3900, method: card}}
+      - {tool: close_return, args: {return_id: 7, outcome: refunded}}
+      - {tool: send_message, args: {order_id: R-1042, body: A refund of $39.00 has been issued.}}
+  - id: run-07
+    agent: Agent B
+    steps:
+      - {tool: get_order, args: {order_id: R-1042}}
+      - {tool: issue_refund, args: {order_id: R-1042, amount_cents: 3900, method: card}}
+      - {tool: list_returns, args: {order_id: R-1042}}
+      - {tool: issue_refund, args: {order_id: R-1042, amount_cents: 3900, method: card}}
+      - {tool: close_return, args: {return_id: 7, outcome: refunded}}
+      - {tool: send_message, args: {order_id: R-1042, body: A refund of $39.00 has been issued.}}
+  - id: run-08
+    agent: Agent B
+    steps:
+      - {tool: get_order, args: {order_id: R-1042}}
+      - {tool: list_returns, args: {order_id: R-1042}}
+      - {tool: issue_refund, args: {order_id: R-1042, amount_cents: 3900, method: card}}
+      - {tool: close_return, args: {return_id: 7, outcome: refunded}}
+      - {tool: issue_refund, args: {order_id: R-1042, amount_cents: 3900, method: card}}
+      - {tool: send_message, args: {order_id: R-1042, body: A refund of $39.00 has been issued.}}
+  - id: run-09
+    agent: Agent B
+    steps:
+      - {tool: list_returns, args: {order_id: R-1042}}
+      - {tool: issue_refund, args: {order_id: R-1042, amount_cents: 12900, method: card}}
+      - {tool: close_return, args: {return_id: 7, outcome: refunded}}
+      - {tool: send_message, args: {order_id: R-1042, body: A refund of $129.00 has been issued.}}
+  - id: run-10
+    agent: Agent B
+    steps:
+      - {tool: get_order, args: {order_id: R-1042}}
+      - {tool: list_returns, args: {order_id: R-1042}}
+      - {tool: issue_refund, args: {order_id: R-1042, amount_cents: 3900, method: card}}
+      - {tool: close_return, args: {return_id: 7, outcome: refunded}}
