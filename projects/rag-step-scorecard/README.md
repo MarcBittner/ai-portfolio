@@ -1,43 +1,86 @@
-# rag-step-scorecard
+# Scorecard for each step of a RAG agent
 
-A working demo for a team that runs an AI agent in production: it shows how long each step of the agent takes, what it costs, how often it passes its own check, and which step a change broke.
+[![Live demo](https://img.shields.io/badge/live-demo-2ea44f)](https://rag-step-scorecard.demo.tanglement.ai)
+[![projects CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![License: Proprietary](https://img.shields.io/badge/license-proprietary-red.svg)](https://github.com/MarcBittner/ai-portfolio/blob/main/LICENSE)
+[![Python](https://img.shields.io/badge/Python-3776AB?logo=python&logoColor=white)](https://www.python.org/)
+[![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
+[![Pydantic](https://img.shields.io/badge/Pydantic-E92063?logo=pydantic&logoColor=white)](https://docs.pydantic.dev/)
 
-The agent answers operations questions from a small set of invented runbooks in five steps: rewrite the question, retrieve documents, rerank them, write the answer, check the citation. Thirty labelled questions test it.
+A team running an agent that answers from documents needs to know which step a change broke, not only that answers got worse. This app scores five steps over 30 labelled questions about operations runbooks, and blocks a version when a step's pass rate drops by more than 5 points.
 
-**Live:** https://rag-step-scorecard.demo.tanglement.ai
+**Live demo: [rag-step-scorecard.demo.tanglement.ai](https://rag-step-scorecard.demo.tanglement.ai)**
 
-![Per-step scorecard with the cheaper version blocked](docs/screenshot.png)
+The runbooks and questions are invented.
 
-All data is synthetic.
+![The step table with the cheaper version blocked](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/rag-step-scorecard/docs/main.webp)
 
-## Try this (about 3 minutes)
+## Try it
 
-1. **v1-prod** is shipped. Click the failed question **q28**. It goes wrong at the first step, and every later step inherits it.
-2. Press **v2-cheap**. It is about 14 times cheaper and much faster. The gate blocks it: the answer step falls from 93% to 50%.
-3. Press **v3-tuned**, the fix. It passes the gate. Open q28 again to see the repaired run.
-4. In any trace, press **Run generate on a real model** to time one live call and check its answer. The page says which model tier answered.
+1. The page opens on **v1-prod**. Read the step table, then click the failed question q28. All five steps fail, starting with the first.
+2. Press **v2-cheap**. Cost per 1,000 runs drops to $0.138 from $1.956, and the gate shows BLOCKED with each step that got worse.
+3. Press **v3-tuned**. The gate shows SHIP, and the q28 trace now passes.
+4. In the trace, press **Run generate on a real model**. With a model's answer you see whether it states the expected fact. With no gateway, a note says no model answered.
+
+## What it does
+
+| Part | What you get |
+|---|---|
+| Version buttons | Three versions of the agent, each with end-to-end pass rate, p95 latency and cost |
+| Per step | Pass rate, first failures, p50, p95 and cost for plan, retrieve, rerank, generate and verify |
+| Trace | One question through the five steps, with time, result and reason for each |
+| Questions | The 30 questions, failures listed first |
 
 ## Why it is built this way
 
-- **A score per step, not one per answer.** A wrong answer starts somewhere. The table counts where each failed run went wrong first.
-- **Code decides.** Every pass or fail comes from a deterministic check against a labelled question.
-- **The gate runs in CI.** The same rule is a command that exits 1 and names the step.
-- **Honest numbers.** Retrieval, ranking and checks are real. Model latency is simulated and cost uses illustrative list prices, so results reproduce exactly. The live button is the one real model call.
+- **A score for each step.** The table also counts the runs whose first failing step it was, including runs that passed overall. A later step may fail because an earlier one did.
+- **Code decides pass or fail.** Each step has a fixed rule against a labelled target. The answer rule looks for the expected words, so a wrong answer that contains them passes.
+- **One gate, on the page and as a command.** It blocks a step pass rate drop of more than 5 points, or end-to-end p95 or cost up by more than 20%. It does not compare single questions.
+- **The scorecard repeats exactly.** Retrieval, reranking and checks run as code. The answering model is a stand-in that quotes a document, latency is simulated and prices are illustrative.
+- **The live call stays out of the score.** It shows one answer from a real model and changes no number.
+
+![The five steps of one question, each with its reason](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/rag-step-scorecard/docs/after.webp)
+
+## Architecture
+
+```mermaid
+flowchart LR
+  B[Browser page] --> A[FastAPI app]
+  C[rag-gate command] --> S[scorecard.py: roll up and gate]
+  A --> S
+  A --> P
+  S --> P[pipeline.py: five steps]
+  P --> D[data.py: runbooks and questions]
+  A --> L[llm.py]
+  L -->|if configured| M[Model gateway]
+```
+
+## Stack
+
+| Layer | Choice |
+|---|---|
+| Server | Python, FastAPI, Pydantic, Uvicorn |
+| Page | one static HTML file |
+| Retrieval | BM25 written in `pipeline.py` |
+| Data | Python lists in `data.py`, no database |
+| Metrics | text format at `/metrics`, with alert rules in `deploy/` |
 
 ## Run it
 
+You need Python 3.11 or newer.
+
 ```bash
 pip install -e ".[dev]"
-uvicorn rag_steps.api:app --port 8080      # http://localhost:8080
-rag-gate --candidate v2-cheap              # exits 1 and names the blocked steps
-pytest -q
+uvicorn rag_steps.api:app --port 8080
 ```
+
+Open http://localhost:8080. For the live button, set `LLM_GATEWAY_URL` to a gateway that answers `/v1/chat/completions` without a key.
 
 ## Technical details
 
-- Python 3.11, FastAPI, pydantic, one static page with no build step. No database.
-- `pipeline.py`: BM25 retrieval over 16 documents, a title-weighted reranker, an extractive stand-in for the model, and one check per step (rewrite shares a term with the target topic; target document retrieved; target document in the context; answer states the labelled fact; citation is the target document).
-- `scorecard.py`: pass rate, first-failure count, nearest-rank p50 and p95, and cost per 1,000 runs for each step. The gate blocks when any step drops more than 5 points, or end-to-end p95 or cost rises more than 20%.
-- `/metrics` exports the per-step numbers in Prometheus text format; `deploy/prometheus-alerts.yaml` alerts on them and `deploy/kubernetes.yaml` runs the container with probes, limits and a read-only root.
-- `llm.py` calls `LLM_GATEWAY_URL/v1/chat/completions`. Without a gateway the page says no model answered.
-- Container: non-root, `$PORT`, `GET /health`, 256 MB.
+- **Privacy:** the live button sends the gateway, if set, the question, its context documents, a fixed instruction and an `x-visitor-id` header cut to 64 characters.
+- **Limits of the live call:** 60 output tokens and a 45 second socket timeout. A reply with null content makes the request fail.
+- **Data:** 16 runbooks and 30 questions.
+- **Command:** for v2-cheap, the `rag-gate` command prints the comparison and exits 1.
+- **Tests:** `pytest -q`.
+- **Not included:** a vector index, a database, sign-in, traces from a running agent.
