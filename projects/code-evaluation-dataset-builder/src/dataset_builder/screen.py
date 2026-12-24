@@ -4,7 +4,8 @@ import ast
 
 ALLOWED_IMPORTS = frozenset(
     {"math", "itertools", "collections", "re", "heapq", "bisect", "functools", "string",
-     "json", "typing", "dataclasses", "statistics", "operator", "decimal", "fractions"}
+     "json", "typing", "dataclasses", "statistics", "operator", "decimal", "fractions",
+     "__future__"}
 )
 FORBIDDEN_NAMES = frozenset(
     {"exec", "eval", "open", "compile", "__import__", "globals", "locals", "vars", "getattr",
@@ -18,9 +19,12 @@ def screen(code: str) -> tuple[ast.Module | None, str | None]:
     if len(code) > MAX_CHARS:
         return None, f"code longer than {MAX_CHARS} characters"
     try:
+        code.encode()
         tree = ast.parse(code)
     except SyntaxError as exc:
         return None, f"syntax:{exc.msg} (line {exc.lineno})"
+    except (RecursionError, MemoryError, ValueError):
+        return None, "syntax:nested too deeply or not valid text"
     for node in ast.walk(tree):
         if isinstance(node, ast.Import):
             for alias in node.names:

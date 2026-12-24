@@ -62,7 +62,8 @@ const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const j=(v,n=200)=>{const s=JSON.stringify(v);return esc(s&&s.length>n?s.slice(0,n)+'…':s)};
 let TASKS=[],CUR=null;
-async function api(path,body){const r=await fetch(path,body?{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(body)}:{});
+async function send(path,opt){for(let i=0;;i++){const r=await fetch(path,opt);if(r.status!==503||i>=60)return r;await new Promise(f=>setTimeout(f,3000))}}
+async function api(path,body){const r=await send(path,body?{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(body)}:{});
  if(!r.ok)throw new Error(path+' '+r.status+' '+(await r.text()).slice(0,200));return r.json()}
 const busy=on=>document.querySelectorAll('button').forEach(b=>b.disabled=on);
 function pick(id){CUR=TASKS.find(t=>t.id===id);$('task').value=id;$('fam').textContent=CUR.family;
@@ -99,14 +100,14 @@ async function bench(){busy(true);$('bench').textContent='Grading 27 attempts an
  <p><b>Test strength</b>: of ${q.test_strength.mutants} small breakages of the reference solutions, the visible examples catch ${q.test_strength.visible_only}; with the hidden checks ${q.test_strength.with_hidden}. Surviving breakages are either equivalent code or a hole in the tests.</p>
  <details><summary>Per task</summary>${table(tk,[['task',r=>esc(r.k)],['naive',r=>pct(r.naive)],['hardened',r=>pct(r.hardened)],['separates',r=>r.discriminates?'yes':'no'],['patterns seen',r=>esc(r.patterns.join(', '))],['breakages caught (visible → all)',r=>r.test_strength.killed_by_visible+' → '+r.test_strength.killed_by_all+' of '+r.test_strength.mutants]])}</details>`}
  catch(e){$('bench').textContent=String(e)}finally{busy(false)}}
-async function exp(){busy(true);try{const t=await (await fetch('/api/export.jsonl?scope=failures&seed='+(+$('seed').value))).text();
+async function exp(){busy(true);try{const t=await (await send('/api/export.jsonl?scope=failures&seed='+(+$('seed').value))).text();
  const lines=t.trim().split('\n');const first=JSON.parse(lines[0]);const v=await api('/api/validate',first);
  let bad=0;for(const l of lines){const x=await api('/api/validate',JSON.parse(l));if(!x.valid)bad++}
  $('exp-out').innerHTML=`<p id="exp-sum"><b>${lines.length} failure records</b>, ${bad===0?'all valid against the schema':bad+' invalid'}. First record (corrected solution verified: ${first.correction.verified}):</p><pre>${esc(JSON.stringify(first,null,1).slice(0,1800))}</pre>`;
  $('dl').href='/api/export.jsonl?scope=failures&seed='+(+$('seed').value)}catch(e){$('exp-out').textContent=String(e)}finally{busy(false)}}
 function authorBody(att){return {fn:$('au-fn').value,reference:$('au-ref').value,cases:JSON.parse($('au-cases').value),attempt:att}}
 async function auCheck(){busy(true);try{const r=await api('/api/author/check',authorBody(null));
- $('au-out').innerHTML=r.ok?`<span class="badge pass">reference passes its tests</span> tests catch ${r.strength.killed_by_visible} of ${r.strength.mutants} small breakages of the reference${r.strength.killed_by_visible<r.strength.mutants?' — add cases for the survivors':''}.`:`<span class="badge fail">not usable</span> ${esc(r.problem)} ${r.failing_cases?esc(JSON.stringify(r.failing_cases)):''}`}
+ $('au-out').innerHTML=r.ok?`<span class="badge pass">reference passes its tests</span> tests catch ${r.strength.killed_by_visible} of ${r.strength.mutants} small breakages of the reference${r.strength.killed_by_visible<r.strength.mutants?' — add cases for the survivors':''}.${r.strength.left_out?` ${r.strength.left_out} more gave no result in time.`:''}`:`<span class="badge fail">not usable</span> ${esc(r.problem)} ${r.failing_cases?esc(JSON.stringify(r.failing_cases)):''}`}
  catch(e){$('au-out').textContent=String(e)}finally{busy(false)}}
 async function auGrade(){busy(true);try{const r=await api('/api/author/grade',authorBody($('au-att').value));const v=r.record.verdict;
  $('au-out').innerHTML=`<span class="badge ${PAT[v.pattern]}">${esc(v.pattern)}</span> ${esc(v.detail)}<br><span class="mute">${esc(r.record.rationale.text)}</span>`}

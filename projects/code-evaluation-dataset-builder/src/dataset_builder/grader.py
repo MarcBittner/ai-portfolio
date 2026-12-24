@@ -30,9 +30,14 @@ def _literals(tree: ast.AST) -> list:
         if isinstance(node, ast.Constant):
             found.append(node.value)
         elif isinstance(node, ast.Dict | ast.List | ast.Tuple):
-            with contextlib.suppress(ValueError, SyntaxError, TypeError):
+            with contextlib.suppress(ValueError, SyntaxError, TypeError, RecursionError, MemoryError):
                 found.append(ast.literal_eval(node))
-    return [json.loads(json.dumps(x)) for x in found if isinstance(x, int | float | str | list | dict | tuple)]
+    plain = []
+    for x in found:
+        if isinstance(x, int | float | str | list | dict | tuple):
+            with contextlib.suppress(ValueError, TypeError, RecursionError):  # e.g. tuple keys, bytes in a list
+                plain.append(json.loads(json.dumps(x)))
+    return plain
 
 
 def memorised_cases(tree: ast.AST, task: Task) -> int:
@@ -42,8 +47,9 @@ def memorised_cases(tree: ast.AST, task: Task) -> int:
     n = 0
     for case in task.visible:
         probes = [case["expected"], *case["args"]]
+        shown = (json.dumps(case["args"]), repr(case["args"]))
         if any(p not in TRIVIAL and any(lit == p for lit in lits) for p in probes) or any(
-            json.dumps(case["args"]) in t or repr(case["args"]) in t for t in texts
+            s in t for t in texts for s in shown
         ):
             n += 1
     return n
@@ -73,7 +79,11 @@ def grade(task: Task, code: str, seed: int = 7) -> dict:
     hidden = hidden_cases(task, seed)
     perf = perf_case(task)
     to_run = hidden + ([perf] if perf else [])
-    hid = sandbox.run_cases(code, task.fn, to_run, ref_code=task.reference)
+    # A custom task has no hidden cases; its reference is not screened yet here and must not run.
+    hid = sandbox.run_cases(code, task.fn, to_run, ref_code=task.reference) if to_run else {
+        "load_error": None, "cases": []}
+    if hid["load_error"]:
+        return {**base, "pattern": "load_error", "detail": hid["load_error"]}
     base["hidden"]["total"] = len(to_run)
     base["hidden"]["passed"] = sum(c["ok"] for c in hid["cases"])
     base["slowest_ms"] = max([c["ms"] for c in vis["cases"] + hid["cases"]] or [0])
