@@ -18,19 +18,19 @@ RUN apk add --no-cache postgresql17 postgresql17-client libpq \
     && docker-php-ext-install pdo_pgsql pcntl opcache \
     && apk del .build
 WORKDIR /app
-COPY artisan composer.json ./
-COPY app/ app/
-COPY bootstrap/ bootstrap/
-COPY config/ config/
-COPY database/ database/
-COPY routes/ routes/
-COPY storage/ storage/
-COPY docker/ docker/
-COPY public/index.php public/index.php
-COPY --from=vendor /app/vendor vendor
-COPY --from=web /app/public/ public/
+RUN mkdir -p /run/postgresql && chown postgres /app /run/postgresql
+COPY --chown=postgres artisan composer.json ./
+COPY --chown=postgres app/ app/
+COPY --chown=postgres bootstrap/ bootstrap/
+COPY --chown=postgres config/ config/
+COPY --chown=postgres database/ database/
+COPY --chown=postgres routes/ routes/
+COPY --chown=postgres storage/ storage/
+COPY --chown=postgres docker/ docker/
+COPY --chown=postgres public/index.php public/index.php
+COPY --chown=postgres --from=vendor /app/vendor vendor
+COPY --chown=postgres --from=web /app/public/ public/
 ENV PORT=8080 APP_ENV=production APP_DEBUG=false LOG_CHANNEL=stderr CACHE_STORE=array DB_HOST=127.0.0.1 PHP_CLI_SERVER_WORKERS=3
-RUN mkdir -p /run/postgresql && chown -R postgres /app /run/postgresql
 USER postgres
 RUN php artisan package:discover -q && php artisan config:cache -q && sh docker/make-db.sh
 EXPOSE 8080
