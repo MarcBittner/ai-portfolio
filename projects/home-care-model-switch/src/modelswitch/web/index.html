@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Home care model switch</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><rect width='16' height='16' rx='4' fill='%230d5c56'/><path d='M4 5h6l-2-2M12 11H6l2 2' stroke='white' stroke-width='1.6' fill='none'/></svg>">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <div>
+    <h1>Which patients may the cheaper model serve?</h1>
+    <p id="intro">For the head of AI at a home health and hospice software company. Decide this Monday, group by group, whether a cheaper model may take over from the live one, and which cases your nurses should read next.</p>
+    <p class="small" id="origin"></p>
+  </div>
+  <div class="tools">
+    <button id="reset">Reset sample data</button>
+    <a class="button" href="#own">Use my own results</a>
+  </div>
+</header>
+<main>
+  <p id="error" role="alert" hidden></p>
+  <section class="band" id="band" aria-label="The average against the groups"></section>
+  <section class="plan" aria-labelledby="plan-title">
+    <div class="plan-head">
+      <h2 id="plan-title">What the nurses should read this week</h2>
+      <div class="fields">
+        <label>Nurse hours <input id="hours" type="number" min="0" max="400" step="1"></label>
+        <label>Minutes per read <input id="read_minutes" type="number" min="1" max="120" step="1"></label>
+      </div>
+    </div>
+    <div id="plan"></div>
+    <div id="changes" aria-live="polite"></div>
+  </section>
+  <section aria-labelledby="groups-title">
+    <h2 id="groups-title">The call for each patient group</h2>
+    <p class="small">A model is cleared when nurse reads rule out more critical errors than the limit, with 95% confidence. Press a group to see its checks, the errors the nurses found and the next cases to read.</p>
+    <div id="groups"></div>
+  </section>
+  <section class="note" aria-labelledby="note-title">
+    <h2 id="note-title">Note for the clinical council</h2>
+    <p class="small">A language model may word the note. It cannot change a call or a figure: code compares both with the table above and falls back to fixed text.</p>
+    <button id="write">Write the council note</button>
+    <div id="note" aria-live="polite"></div>
+  </section>
+  <details id="rules"><summary>Change the rules</summary><div id="rules-body"></div></details>
+  <section id="own" class="own" aria-labelledby="own-title">
+    <h2 id="own-title">Use your own results</h2>
+    <p>Paste a table with one line per test case: what your automatic judge said about both models, and what a nurse said where one has read it. It is used for the answer and not stored on the server.</p>
+    <textarea id="csv" rows="7" spellcheck="false" aria-label="Your results as comma-separated text" placeholder="task,group,case,live_judge,new_judge,live_nurse,new_nurse,live_seconds,new_seconds,live_cost,new_cost"></textarea>
+    <div class="row">
+      <button id="format">Fill in an example</button>
+      <label class="button">Choose a file<input id="file" type="file" accept=".csv,.txt,text/csv,text/plain"></label>
+      <button id="check" class="primary">Judge these results</button>
+    </div>
+    <p id="own-message" role="status"></p>
+  </section>
+</main>
+<script src="app.js" type="module"></script>
+</body>
+</html>
