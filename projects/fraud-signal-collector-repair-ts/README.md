@@ -71,7 +71,7 @@ flowchart LR
 
 ## Run it
 
-Needs Node 22.18 or later.
+`package.json` asks for Node 22.18 or later.
 
 ```bash
 npm install

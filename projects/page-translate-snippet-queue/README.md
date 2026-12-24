@@ -70,7 +70,7 @@ flowchart LR
 
 ## Run it
 
-You need Node 22.18 or later and a Redis server, by default on 127.0.0.1:6379.
+`package.json` asks for Node 22.18 or later. You need a Redis server, by default on 127.0.0.1:6379.
 
 ```bash
 npm install
