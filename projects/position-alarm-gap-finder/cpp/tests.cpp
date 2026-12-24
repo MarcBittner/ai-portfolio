@@ -54,6 +54,9 @@ int main() {
     check("the sign of the error does not matter", judge(errors({0, -1.1, -1.2, -1.3, -1.4}), s).missed);
     check("an alarm in time prevents the miss", !judge(errors({0, 1.1, 1.2, 1.3, 1.4}, 1.0), s).missed);
     check("coming back starts the clock again", !judge(errors({1.1, 1.1, 0.9, 1.1, 1.1}), s).missed);
+    // A log from outside may have few lines: 4 s past the limit, and the next line is already the alarm.
+    check("an alarm that comes too late is a miss", judge({{0, 0, 1, kNone}, {1, 2, 1, kNone}, {5, 2, 1, kBound}}, s).missed);
+    check("an alarm exactly in time is not", !judge({{0, 0, 1, kNone}, {1, 2, 1, kNone}, {1.5, 2, 1, kBound}}, s).missed);
     const Verdict v = judge(errors({0, 0.4, 5, 5}, 0.75), s);
     check("errors after the alarm do not count", near(v.worst, 0.4) && near(v.alarmAt, 0.75));
   }

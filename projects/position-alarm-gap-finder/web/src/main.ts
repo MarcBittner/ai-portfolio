@@ -1,7 +1,7 @@
 import { alarmReason, sweepChart, traceChart } from "./charts";
 import {
-  type Batch, type Cell, describe, FAULTS, faultOf, gap, GROWTHS, middle, num, type Point, readLog, type Reply, type Request, REQUIREMENTS, type Row, rows, type Run,
-  SCALE_LIMITS, type Scenario, SETTING, type Settings, sizes, START_TESTS, type Test, testCase, TODAY, writeLog,
+  type Batch, type Cell, describe, FAULTS, faultOf, gap, GROWTHS, middle, moreTrips, num, outcome, type Point, readLog, type Reply, type Request, REQUIREMENTS, type Row, rows, type Run,
+  SCALE_LIMITS, type Scenario, SETTING, type Settings, sizes, START_TESTS, type Test, testCase, TODAY, untested, writeLog,
 } from "./model";
 import "./style.css";
 
@@ -11,7 +11,7 @@ const SWEEP_SIZES = 25, SWEEP_RUNS = 100, GRID_RATES = [0.02, 0.04, 0.05, 0.06, 
 
 let settings: Settings = { ...TODAY }, tests: Test[] = [...START_TESTS];
 let results = new Map<string, Batch>(), sweep: { fault: number; points: Point[]; settings: Settings } | null = null;
-let chosen: number | null = null, trace: { run: Run; scenario: Scenario | null; seed: number; again: boolean } | null = null;
+let chosen: number | null = null, trace: { run: Run; scenario: Scenario | null; seed: number; again: boolean; limit: number } | null = null;
 let offer: Settings | null = null, resize = 0;
 
 // ---- the filter runs in a worker, one request after the other
@@ -46,6 +46,7 @@ async function work(name: string, steps: (check: (done?: string) => void) => Pro
     await steps(check);
   } catch (e) {
     if (e instanceof Stopped) return;
+    if (!results.size) $("headline").textContent = "The filter did not start.";
     $("error").textContent = `The filter could not run: ${(e as Error).message}. Reload the page to try again.`;
     $("error").hidden = false;
   }
@@ -63,8 +64,8 @@ async function runTests(check: (done?: string) => void) {
   results = fresh;
   if (trace?.scenario) {
     const { scenario, seed } = trace;
-    trace = { run: await ask<Run>({ kind: "run", settings, scenario, seed }), scenario, seed, again: true };
-  }
+    trace = { run: await ask<Run>({ kind: "run", settings, scenario, seed }), scenario, seed, again: true, limit: settings.alertLimit };
+  } else if (trace) await judgeRows(trace.run.rows);
 }
 const doTests = () => work("Running the tests", runTests);
 
@@ -88,18 +89,17 @@ async function show(size: number) {
   await showRun({ fault: f.fault, size: size * f.scale, ...f.base }, p.batch.seed, sweep!.settings);
 }
 async function showRun(scenario: Scenario, seed: number, s = settings) {
-  trace = { run: await ask<Run>({ kind: "run", settings: s, scenario, seed }), scenario, seed, again: false };
+  trace = { run: await ask<Run>({ kind: "run", settings: s, scenario, seed }), scenario, seed, again: false, limit: s.alertLimit };
 }
 
 function addWorst() {
-  const f = faultOf(sweep!.fault), worst = gap(sweep!.points)!.worst;
+  const f = faultOf(sweep!.fault), worst = untested(gap(sweep!.points)!, tests, sweep!.fault);
+  if (!worst) return;
+  action = () => {}; // a second quick press must not add a second test
   const scenario = { fault: f.fault, size: worst.size * f.scale, ...f.base };
-  if (!tests.some((t) => t.scenario.fault === scenario.fault && t.scenario.size === scenario.size)) {
-    const id = `T${Math.max(...tests.map((t) => Number(t.id.slice(1)))) + 1}`;
-    tests = [...tests, { id, scenario, found: true }];
-    $<HTMLTextAreaElement>("case").value = testCase(tests.at(-1)!, settings);
-  }
-  offer = null;
+  tests = [...tests, { id: `T${Math.max(...tests.map((t) => Number(t.id.slice(1)))) + 1}`, scenario, found: true }];
+  $("copied").textContent = "";
+  offer = null; cells.grid = [];
   return doTests();
 }
 
@@ -132,6 +132,7 @@ const find = () => work("Trying settings", async (check) => {
   cells.pick = middle(cells.grid);
   if (cells.pick) offer = { ...settings, growth: GROWTHS[cells.pick[0]], scaleLimit: SCALE_LIMITS[cells.pick[1]] };
 });
+const today = () => { settings = { ...TODAY }; offer = null; cells.grid = []; renderSettings(); return doTests(); };
 const useOffer = () => {
   settings = offer!;
   offer = null;
@@ -160,22 +161,34 @@ function renderVerdict(all: Row[]) {
   const current = sweep && same(sweep.settings, settings) ? sweep : null;
   const hole = current && gap(current.points);
   if (offer) return say("", "Settings found that pass each test and leave no gap in the ten drift rates tried.", `Let the bound grow by ${offer.growth} m/s while one position source is left, and stop believing wheel corrections above ${offer.scaleLimit}%.`, "Use these settings", useOffer);
-  if (hole && !tests.some((t) => t.found && t.scenario.fault === current.fault)) {
+  const shown = hole && bad.some((r) => r.test.scenario.fault === current.fault);
+  if (hole && !shown && untested(hole, tests, current.fault)) {
     const f = faultOf(current.fault);
     return say("bad", `Up to ${hole.worst.batch.worst.toFixed(1)} m in the wrong place, and no alarm in time.`,
-      `${f.name} from ${hole.from} to ${hole.to} ${f.unit} gets past the filter. No test covers it.`, "Add the worst one as a test", addWorst);
+      `${f.name} from ${hole.from} to ${hole.to} ${f.unit} gets past the filter. No test shows it.`, tests.some((t) => t.scenario.fault === f.fault && t.scenario.size === hole.worst.size * f.scale) ? "Add the next worst as a test" : "Add the worst one as a test", addWorst);
   }
   if (bad.length) {
-    const quiet = bad.every((r) => r.requirement === "LOC-3");
+    if (cells.grid.length && !cells.pick && !cells.grid.flat().includes("todo")) {
+      return say("bad", `None of the ${cells.grid.flat().length} combinations passes. Still failing: ${bad.map((r) => r.test.id).join(", ")}.`,
+        "These two settings are not enough. Change another one below, or change the sensors.", "Back to today's settings", today);
+    }
+    const quiet = bad.every((r) => r.requirement === "LOC-3"), slow = quiet && bad.every((r) => r.test.scenario.fault === 1);
     return say("bad", `${bad.length} of ${all.length} checks ${bad.length === 1 ? "fails" : "fail"}: ${bad.map((r) => r.test.id).join(", ")}.`,
-      quiet ? "The filter follows a slow error and takes it for a wrong wheel size. Two settings can catch that, and both cost something: too tight, and good vehicles stop."
+      slow ? "The filter follows a slow error and takes it for a wrong wheel size. Two settings can catch that, and both cost something: too tight, and good vehicles stop."
+        : quiet ? "The position was past the alert limit and no alarm came in time. The search tries two of the settings below."
         : "With these settings good vehicles stop, or the position is not accurate enough.", "Find settings that pass", find);
   }
-  if (open.length) return say("", `${open.length} of ${all.length} checks saw too few trips to show anything.`, "The count is good, but a bad rate could still hide behind it. Take more trips for each test.", "Take 300 trips for each test", () => { $<HTMLSelectElement>("runs").value = "300"; return doTests(); });
-  const drift = tests.filter((t) => t.scenario.fault === 1).map((t) => num(t.scenario.size));
-  if (current && current.fault !== 1 && !tests.some((t) => t.found)) return say("", `No gap at the ${SWEEP_SIZES} sizes of ${faultOf(current.fault).name} tried.`, `UWB drift is tested at ${drift.join(" and ")} m/s. What happens in between is not tested.`, "Look at UWB drift", () => { $<HTMLSelectElement>("fault").value = "1"; return doSweep(); });
+  if (open.length) {
+    const more = moreTrips(runs()), which = `${open.length} of ${all.length} checks`;
+    if (!more) return say("", `${which} ${open.length === 1 ? "is" : "are"} too close to 1% to call: ${open.map((r) => r.test.id).join(", ")}.`, `With ${runs()} trips the real rate could still be 1% or more, so the check does not pass.`, "Find settings that pass", find);
+    return say("", `${which} saw too few trips to pass.`, "The real rate could still be 1% or more. Take more trips for each test.", `Take ${more} trips for each test`, () => { $<HTMLSelectElement>("runs").value = String(more); return doTests(); });
+  }
+  if (hole) return say("bad", `All ${all.length} checks pass, but some sizes of ${faultOf(current.fault).name} still miss alarms.`, "Each of those sizes has a test, and its rate is under 1%. The red points show where they are.", "Find settings that pass", find);
+  const drift = tests.filter((t) => t.scenario.fault === 1).map((t) => t.scenario.size).sort((a, b) => a - b).map(num);
+  const rates = [drift.slice(0, -1).join(", "), drift.at(-1)].join(" and ");
+  if (current && current.fault !== 1 && !tests.some((t) => t.found)) return say("", `No gap at the ${SWEEP_SIZES} sizes of ${faultOf(current.fault).name} tried.`, `UWB drift is tested at ${rates} m/s. What happens in between is not tested.`, "Look at UWB drift", () => { $<HTMLSelectElement>("fault").value = "1"; return doSweep(); });
   if (current) return say("good", `All ${all.length} checks pass, and no gap at the ${SWEEP_SIZES} sizes of ${faultOf(current.fault).name} tried.`, "A gap narrower than the steps between those sizes could still be there. Hardware in the loop and track tests come next.");
-  return say("", `All ${all.length} checks pass.`, `UWB drift is tested at ${drift.join(" and ")} m/s. What happens in between is not tested.`, "Look between the tests", doSweep);
+  return say("", `All ${all.length} checks pass.`, `UWB drift is tested at ${rates} m/s. What happens in between is not tested.`, "Look between the tests", doSweep);
 }
 
 function render() {
@@ -196,7 +209,8 @@ function render() {
     return line(cell(r.test.id), cell(describe(r.test.scenario)), cell(r.requirement), cell(r.seen), cell(r.could && `up to ${r.could}`), cell(r.mark, "td", `mark ${r.mark.split(" ")[0]}`), see);
   }));
   $("tests").replaceChildren(head, body);
-  $("casebox").hidden = !$<HTMLTextAreaElement>("case").value;
+  $<HTMLTextAreaElement>("case").value = tests.filter((t) => t.found).map((t) => testCase(t, settings)).join("\n\n");
+  $("casebox").hidden = !tests.some((t) => t.found);
   renderSweep();
   renderTrace();
   renderGrid();
@@ -210,7 +224,7 @@ function renderSweep() {
     + (hole ? `Red: at least one of ${SWEEP_RUNS} trips was off by more than the alert limit with no alarm in time. Green lines are your tests. Press a size to see its worst trip.`
       : `No missed alarm in ${SWEEP_RUNS} trips at each of ${SWEEP_SIZES} sizes. Green lines are your tests.`);
   const tested = tests.filter((t) => t.scenario.fault === f.fault).map((t) => ({ id: t.id, size: t.scenario.size / f.scale }));
-  sweepChart($("sweepchart"), sweep.points, tested, sweep.settings.alertLimit, f.unit, chosen, (p) => work("Driving one trip", () => show(p.size)));
+  sweepChart($("sweepchart"), sweep.points, tested, sweep.settings.alertLimit, f, chosen, (p) => work("Driving one trip", () => show(p.size)));
   $("sweeptable").replaceChildren(line(...[`${f.name}, ${f.unit}`, "Missed alarms", "Largest error before an alarm", ""].map((t) => cell(t, "th"))),
     ...sweep.points.map((p) => line(cell(String(p.size)), cell(`${p.batch.missed} of ${p.batch.runs}`), cell(`${p.batch.worst.toFixed(2)} m`), showButton(p))));
 }
@@ -226,12 +240,11 @@ function showButton(p: Point) {
 function renderTrace() {
   $("tracebox").hidden = !trace;
   if (!trace) return;
-  const { run, scenario, again } = trace;
+  const { run, scenario, again, limit } = trace;
   $("tracetitle").textContent = scenario ? `${again ? "The same trip, run again" : "Worst trip"}: ${describe(scenario)}` : "Your log";
-  $("tracetext").textContent = (run.missed ? "The alarm was missed. " : run.alarmAt < 0 ? "No alarm, and none was needed. " : "The alarm came in time. ")
-    + `Largest error ${run.alarmAt < 0 ? "" : "before the alarm "}${run.worst.toFixed(2)} m.`
+  $("tracetext").textContent = `${outcome(run, limit, scenario?.fault !== 0)} Largest error ${run.alarmAt < 0 ? "" : "before the alarm "}${run.worst.toFixed(2)} m.`
     + (run.alarmAt >= 0 ? ` Alarm at ${run.alarmAt.toFixed(1)} s${scenario ? `: ${alarmReason(run)}` : ""}.` : "");
-  traceChart($("trace"), run, settings.alertLimit, scenario);
+  traceChart($("trace"), run, limit, scenario);
   $("download").hidden = !scenario;
 }
 
@@ -239,11 +252,13 @@ function renderGrid() {
   $("gridbox").hidden = !cells.grid.length;
   if (!cells.grid.length) return;
   const passing = cells.grid.flat().filter((c) => c === "pass").length;
-  $("gridtext").textContent = cells.grid.flat().includes("todo") ? "" : cells.pick
+  $("gridtext").textContent = cells.grid.flat().includes("todo") ? "Combinations marked ... are not tried yet." : cells.pick
     ? `${passing} of ${GROWTHS.length * SCALE_LIMITS.length} combinations pass. The framed one has the most passing neighbours, so it leaves the most room.`
     : "No combination passes. Change another setting, such as the alert limit, or change the sensors.";
   const word = { pass: "passes", miss: "misses", alarm: "false alarm", todo: "..." };
-  $("grid").replaceChildren(line(cell("Bound growth, m/s", "th"), ...SCALE_LIMITS.map((s) => cell(`wheel ${s}%`, "th"))),
+  const over = cell("Largest wheel correction still believed", "th") as HTMLTableCellElement;
+  over.colSpan = SCALE_LIMITS.length;
+  $("grid").replaceChildren(line(cell("", "th"), over), line(cell("Bound growth, m/s", "th"), ...SCALE_LIMITS.map((s) => cell(`${s}%`, "th"))),
     ...GROWTHS.map((g, i) => line(cell(String(g), "th"), ...SCALE_LIMITS.map((_, j) => cell(word[cells.grid[i][j]], "td", `${cells.grid[i][j]}${cells.pick?.[0] === i && cells.pick[1] === j ? " chosen" : ""}`)))));
 }
 
@@ -279,15 +294,20 @@ function restore() {
   } catch { /* unreadable: start from the sample */ }
 }
 
+async function judgeRows(log: Float64Array) {
+  const { alertLimit: limit, timeToAlarm: time } = settings;
+  trace = { run: await ask<Run>({ kind: "log", rows: log, limit, time }), scenario: null, seed: 0, again: false, limit };
+}
 async function judge(text: string) {
   $("logerror").hidden = true;
   try {
     const log = readLog(text);
     chosen = null;
-    trace = { run: await ask<Run>({ kind: "log", rows: log, limit: settings.alertLimit, time: settings.timeToAlarm }), scenario: null, seed: 0, again: false };
+    await judgeRows(log);
     renderTrace();
     $("tracebox").scrollIntoView({ block: "start" });
   } catch (e) {
+    if (trace && !trace.scenario) { trace = null; renderTrace(); } // the last log's answer is not about these lines
     $("logerror").textContent = (e as Error).message;
     $("logerror").hidden = false;
   }
@@ -297,7 +317,7 @@ $("next").onclick = () => action();
 $("sweep").onclick = doSweep;
 $("find").onclick = find;
 $("runs").onchange = doTests;
-$("today").onclick = () => { settings = { ...TODAY }; offer = null; cells.grid = []; renderSettings(); void doTests(); };
+$("today").onclick = today;
 $("judge").onclick = () => judge($<HTMLTextAreaElement>("log").value);
 $<HTMLInputElement>("file").onchange = async (e) => {
   const input = e.target as HTMLInputElement, file = input.files?.[0];
@@ -321,7 +341,7 @@ $("copy").onclick = async () => {
 };
 $("reset").onclick = () => {
   settings = { ...TODAY }; tests = [...START_TESTS]; results = new Map(); sweep = null; trace = null; chosen = null; offer = null; cells.grid = []; cells.pick = null;
-  $<HTMLSelectElement>("runs").value = "300"; $<HTMLSelectElement>("fault").value = "1"; $<HTMLTextAreaElement>("case").value = ""; $<HTMLTextAreaElement>("log").value = "";
+  $<HTMLSelectElement>("runs").value = "300"; $<HTMLSelectElement>("fault").value = "1"; $<HTMLTextAreaElement>("log").value = "";
   $("logerror").hidden = true; $("sweeptext").textContent = "";
   renderSettings();
   void doTests();

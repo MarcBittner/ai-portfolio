@@ -33,7 +33,7 @@ The vehicle, the sensors, the requirements and the numbers are invented.
 | Tests | Counts misses against three requirements and says Pass, Fail or Not shown yet |
 | Worst trip | Draws the real error, the error the filter claims and the alarm |
 | Alarm settings | Seven settings to change by hand, or a search over two of them |
-| Judge your own log | Reads your lines of time, true position, estimate, bound and alarm, and tells you if the alarm was missed |
+| Judge your own log | Reads your lines of time, true position, estimate, bound and alarm, and tells you if the alarm was missed or late |
 
 ## Why it is built this way
 

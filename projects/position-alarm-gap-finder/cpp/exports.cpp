@@ -10,7 +10,7 @@ static void answer(const Verdict& v) {
   io[0] = v.missed;
   io[1] = v.alarmAt;
   io[2] = v.worst;
-  io[3] = v.errorAtMiss;
+  io[3] = 0;
 }
 
 extern "C" {

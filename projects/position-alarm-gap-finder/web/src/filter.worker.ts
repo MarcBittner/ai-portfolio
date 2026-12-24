@@ -12,8 +12,8 @@ interface Exports {
 }
 
 async function open(): Promise<Exports> {
-  const reply = await fetch("/filter.wasm");
-  if (!reply.ok) throw new Error("the filter file was not found");
+  const reply = await fetch("/filter.wasm").catch(() => null);
+  if (!reply?.ok) throw new Error("its file did not arrive");
   const module = await WebAssembly.compile(await reply.arrayBuffer());
   // The filter reads no files and no clock. Whatever its C library imports is answered with "not available".
   const imports: Record<string, Record<string, () => number>> = {};

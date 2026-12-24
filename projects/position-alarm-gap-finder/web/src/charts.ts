@@ -24,7 +24,7 @@ function yAxis(svg: SVGElement, w: number, h: number, top: number, title: string
   svg.append(el("text", { x: 4, y: 13 }, title));
 }
 
-export function sweepChart(box: HTMLElement, points: Point[], tests: { id: string; size: number }[], limit: number, unit: string, chosen: number | null, pick: (p: Point) => void) {
+export function sweepChart(box: HTMLElement, points: Point[], tests: { id: string; size: number }[], limit: number, fault: { name: string; unit: string }, chosen: number | null, pick: (p: Point) => void) {
   const { svg, w, h } = frame(box, 300, "Largest error before an alarm, for each size of the fault");
   const top = Math.max(limit * 1.5, ...points.map((p) => p.batch.worst)) * 1.08;
   const [lo, hi] = [Math.log(points[0].size), Math.log(points.at(-1)!.size)];
@@ -46,13 +46,13 @@ export function sweepChart(box: HTMLElement, points: Point[], tests: { id: strin
   for (const p of points) {
     const dot = el("circle", { cx: x(p.size), cy: y(p.batch.worst), r: p.size === chosen ? 7 : 5, class: p.batch.missed ? "dot bad" : "dot" });
     const hit = el("rect", { x: x(p.size) - step / 2, width: step, y: PAD.top, height: h, class: "hit" });
-    hit.append(el("title", {}, `${p.size} ${unit}: ${p.batch.missed} of ${p.batch.runs} missed, largest error ${p.batch.worst.toFixed(2)} m`));
+    hit.append(el("title", {}, `${p.size} ${fault.unit}: ${p.batch.missed} of ${p.batch.runs} missed, largest error ${p.batch.worst.toFixed(2)} m`));
     hit.addEventListener("click", () => pick(p));
     svg.append(dot, hit);
   }
   const ticks = [0.01, 0.02, 0.05, 0.1, 0.2, 0.5, 1, 2, 5, 10, 20, 50].filter((v) => v >= points[0].size * 0.99 && v <= points.at(-1)!.size * 1.01);
   for (const v of ticks) svg.append(el("text", { x: x(v), y: PAD.top + h + 17, "text-anchor": "middle" }, String(v)));
-  svg.append(el("text", { x: PAD.left + w / 2, y: PAD.top + h + 35, "text-anchor": "middle" }, `Size of the fault, ${unit}`));
+  svg.append(el("text", { x: PAD.left + w / 2, y: PAD.top + h + 35, "text-anchor": "middle" }, `${fault.name}, ${fault.unit}`));
 }
 
 export function traceChart(box: HTMLElement, run: Run, limit: number, scenario: Scenario | null) {
@@ -67,8 +67,7 @@ export function traceChart(box: HTMLElement, run: Run, limit: number, scenario: 
   const y = (v: number) => PAD.top + h * (1 - Math.min(v, top) / top);
   yAxis(svg, w, h, top, "Metres");
   if (scenario) {
-    svg.append(el("rect", { x: x(scenario.gapStart), width: x(Math.min(t1, scenario.gapStart + scenario.gapLength)) - x(scenario.gapStart), y: PAD.top, height: h, class: "nolidar" }),
-      el("text", { x: x(scenario.gapStart) + 5, y: PAD.top + 12, class: "soft" }, "no lidar"));
+    svg.append(el("rect", { x: x(scenario.gapStart), width: x(Math.min(t1, scenario.gapStart + scenario.gapLength)) - x(scenario.gapStart), y: PAD.top, height: h, class: "nolidar" }));
     if (scenario.fault) svg.append(el("rect", { x: x(scenario.start), width: Math.max(2, x(Math.min(t1, scenario.start + scenario.length)) - x(scenario.start)), y: PAD.top + h, height: 5, class: "fault" }));
   }
   svg.append(el("line", { x1: PAD.left, x2: PAD.left + w, y1: y(limit), y2: y(limit), class: "limit" }), el("text", { x: PAD.left + 4, y: y(limit) - 5, class: "limit-text" }, "alert limit"));

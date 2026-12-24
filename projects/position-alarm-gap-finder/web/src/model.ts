@@ -79,14 +79,32 @@ export function sizes(from: number, to: number, count: number): number[] {
 
 export interface Point { size: number; batch: Batch }
 /** The widest run of neighbouring sizes with missed alarms, and the size inside it with the largest error. */
-export function gap(points: Point[]): { from: number; to: number; worst: Point } | null {
+export interface Gap { from: number; to: number; worst: Point; points: Point[] }
+export function gap(points: Point[]): Gap | null {
   let best: Point[] = [], run: Point[] = [];
   for (const p of points) {
     run = p.batch.missed ? [...run, p] : [];
     if (run.length > best.length) best = run;
   }
   if (!best.length) return null;
-  return { from: best[0].size, to: best.at(-1)!.size, worst: best.reduce((a, b) => (b.batch.worst > a.batch.worst ? b : a)) };
+  return { from: best[0].size, to: best.at(-1)!.size, worst: worstOf(best), points: best };
+}
+const worstOf = (points: Point[]) => points.reduce((a, b) => (b.batch.worst > a.batch.worst ? b : a));
+/** The worst size of the gap that has no test yet. */
+export function untested(hole: Gap, tests: Test[], fault: number): Point | null {
+  const f = faultOf(fault), left = hole.points.filter((p) => !tests.some((t) => t.scenario.fault === fault && t.scenario.size === p.size * f.scale));
+  return left.length ? worstOf(left) : null;
+}
+export const moreTrips = (now: number) => [300, 1000].find((n) => n > now) ?? null;
+
+/** What happened on one trip. `fault` is false when nothing was wrong with the sensors. */
+export function outcome(run: Run, limit: number, fault: boolean): string {
+  const { rows: r, alarmAt } = run;
+  if (run.missed) return alarmAt < 0 ? "The alarm was missed." : "The alarm came too late.";
+  if (alarmAt < 0) return Math.abs(r[r.length - 3]) > limit ? "The log ends past the alert limit, before the time to alarm ran out. It cannot be judged." : "No alarm, and none was needed.";
+  if (!fault) return "False alarm: nothing was wrong on this trip.";
+  for (let i = 0; i < r.length && r[i] <= alarmAt; i += 4) if (Math.abs(r[i + 1]) > limit) return "The alarm came in time.";
+  return "The alarm came before the error passed the alert limit.";
 }
 
 export const GROWTHS = [0, 0.02, 0.04, 0.05, 0.06, 0.065, 0.07, 0.08];
@@ -117,7 +135,7 @@ export function readLog(text: string): Float64Array {
     if (!out.length && cells.length >= 5 && cells.slice(0, 4).every((c) => c !== "" && Number.isNaN(Number(c)))) return; // the heading
     const alarm = { "0": 0, "1": 1, false: 0, true: 1 }[cells[4]?.toLowerCase()];
     const [t, truth, estimate, bound] = cells.slice(0, 4).map((c) => (c === "" ? NaN : Number(c)));
-    if (cells.length !== 5) throw new LogError(`Line ${i + 1} has ${cells.length} cells, not 5.`);
+    if (cells.length !== 5) throw new LogError(`Line ${i + 1} has ${cells.length} ${cells.length === 1 ? "cell" : "cells"}, not 5.`);
     if (![t, truth, estimate, bound].every(Number.isFinite)) throw new LogError(`Line ${i + 1}: the first four cells must be numbers.`);
     if (alarm === undefined) throw new LogError(`Line ${i + 1}: alarm must be 0 or 1.`);
     if (t <= last) throw new LogError(`Line ${i + 1}: time must go up from line to line.`);

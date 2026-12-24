@@ -42,6 +42,8 @@ svg{display:block;max-width:100%;font-size:13px}svg text{fill:var(--soft)}
 .key{display:inline-block;width:20px;height:4px;vertical-align:middle;margin-left:10px;background:var(--red)}.k-error{margin-left:0}.k-bound{background:var(--blue)}.k-gap{height:12px;background:#dfe4e8}.k-fault{height:6px}
 summary{cursor:pointer;min-height:28px}
 footer{color:var(--soft);padding-bottom:30px}
+.letters{display:none}
 [hidden]{display:none!important}
 @media(max-width:560px){header,main,footer{padding-left:14px;padding-right:14px}h1{font-size:1.3rem}.lead{font-size:.92rem}.verdict h2{font-size:1.12rem}.panel,.verdict{padding:12px}
-#tests thead{display:none}#tests tr{display:block;border-top:1px solid var(--line);padding:8px 0}#tests td{display:inline-block;border:0;padding:1px 12px 1px 0}#tests td:empty{display:none}}
+#tests thead{display:none}#tests tr{display:block;border-top:1px solid var(--line);padding:8px 0}#tests td{display:inline-block;border:0;padding:1px 12px 1px 0}#tests td:empty{display:none}
+.letters{display:block}#grid{width:100%;font-size:.8rem}#grid th{white-space:normal;padding:4px 1px}#grid td{font-size:0;padding:8px 0}#grid td::after{content:"...";font-size:.85rem}#grid .pass::after{content:"P"}#grid .miss::after{content:"M"}#grid .alarm::after{content:"F"}}

@@ -25,10 +25,9 @@ struct Sample {
 };
 
 struct Verdict {
-  bool missed = false;     // off by more than the limit, for longer than allowed, with no alarm
+  bool missed = false;     // off by more than the limit, with no alarm within the time allowed
   double alarmAt = -1;     // s
   double worst = 0;        // largest error before the alarm
-  double errorAtMiss = 0;  // error when the time to alarm ran out
 };
 
 inline Verdict judge(const std::vector<Sample>& run, const Settings& set) {
@@ -37,6 +36,7 @@ inline Verdict judge(const std::vector<Sample>& run, const Settings& set) {
   for (const Sample& s : run) {
     if (s.alarm != kNone) {
       v.alarmAt = s.t;
+      v.missed = v.missed || (over >= 0 && s.t - over > set.timeToAlarm + 1e-9);  // it came, but too late
       return v;  // the vehicle stops here; what the position does afterwards is another requirement
     }
     const double e = std::fabs(s.error);
@@ -46,10 +46,7 @@ inline Verdict judge(const std::vector<Sample>& run, const Settings& set) {
       continue;
     }
     if (over < 0) over = s.t;
-    if (!v.missed && s.t - over > set.timeToAlarm + 1e-9) {
-      v.missed = true;
-      v.errorAtMiss = e;
-    }
+    if (s.t - over > set.timeToAlarm + 1e-9) v.missed = true;
   }
   return v;
 }
