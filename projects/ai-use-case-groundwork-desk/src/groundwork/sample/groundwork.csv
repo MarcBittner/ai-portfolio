@@ -1,0 +1,11 @@
+id,groundwork,role,weeks,after,in progress
+G1,Land three years of paid claims in the lakehouse,Data engineer,5,,
+G2,"Match members across claims, eligibility and care records",Data engineer,4,G1,
+G3,Completeness and claims lag checks,Data quality analyst,3,G1,
+G4,Turn faxed and scanned records into text,Data engineer,6,,
+G5,Approved model gateway with prompt logging,ML engineer,3,,
+G6,Nurse-labelled test set for review requests,Clinical reviewer,4,G4,
+G7,Clean the provider directory,Data quality analyst,4,,
+G8,Nursing home report feed with late-file alerts,Data engineer,3,,
+G9,Real-time hospital admission stream,Data engineer,9,,yes
+G10,Rebuild the legacy dashboard cube,Data quality analyst,7,,yes

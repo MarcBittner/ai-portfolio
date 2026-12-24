@@ -1,0 +1,9 @@
+id,request,sponsor,value per month,contract value,needed by week,groundwork,data,build,care decision
+R1,Prior authorization request triage,Utilization management,64000,,,G4; G5; G6,Medical records = run; Medical records = hosted,ML engineer 6,yes
+R2,Readmission risk list for care managers,Care management,41000,,,G1; G2; G3,Paid claims = train; Paid claims = run,ML engineer 6,yes
+R3,Chart abstraction for quality measures,Quality improvement,30000,,,G4; G5,Medical records = run,ML engineer 4; Clinical reviewer 2,
+R4,Provider billing outliers,Program integrity,27000,,,G1; G3; G7,Paid claims = run,Data quality analyst 3,
+R5,Real-time discharge alerts,Care management,24000,,,G9; G2,Hospital admissions = run,ML engineer 4,
+R6,Nursing home infection early warning,Quality improvement,11000,180000,22,G8; G5,Nursing home reports = train,ML engineer 4,
+R7,Member call summaries,Member services,18000,,,G5,Member calls = hosted,ML engineer 2,
+R8,Appeal letter first drafts,Appeals,9000,,,G5,Medical records = run,ML engineer 3,yes

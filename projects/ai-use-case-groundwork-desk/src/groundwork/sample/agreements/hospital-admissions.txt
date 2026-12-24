@@ -1,0 +1,7 @@
+HOSPITAL ADMISSION AND DISCHARGE FEED: PARTICIPATION TERMS
+
+2.1 Participants may use the feed for care coordination and may apply risk scoring to it for their own members.
+
+2.2 Descriptive analysis and reporting of the feed is permitted.
+
+2.5 Use of the feed to train machine learning models is prohibited.

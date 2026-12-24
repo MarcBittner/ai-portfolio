@@ -1,0 +1,11 @@
+DATA USE AGREEMENT: MEDICAL RECORDS, AMENDMENT 2 (replaces section 4)
+
+4.1 The Contractor may use the records for utilization review and for quality measure reporting.
+
+4.2 The Contractor may use automated tools to sort, summarize and extract facts from the records, but no automated tool may issue a denial.
+
+4.3 The Contractor may send records to a hosted service that has signed the business associate terms in Exhibit C, only after written approval from the Plan. The Plan will decide on each request within 20 business days.
+
+4.4 Records shall not be used to train machine learning models, by the Contractor or by any hosted service.
+
+9.1 Records are returned or destroyed within 45 days of termination.
