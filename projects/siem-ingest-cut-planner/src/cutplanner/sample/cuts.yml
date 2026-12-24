@@ -1,0 +1,45 @@
+# Candidate pipeline filters. "proposed" is the cut on the table: the biggest lines in the bill.
+proposed: [fw-allow, ct-readonly, win-logons, edr-images, k8s-reads, signin-sample]
+cuts:
+  - {id: fw-allow, title: Drop all allowed firewall traffic, source: network.firewall, action: drop,
+     where: {action: allow}}
+  - {id: fw-internal-web, title: Drop internal allows on web and time ports, source: network.firewall,
+     action: drop, where: {action: allow, direction: internal, dst_port: [80, 123, 443, 8080, 8443]}}
+  - {id: fw-outbound-cold, title: Archive allowed outbound traffic, source: network.firewall,
+     action: archive, where: {action: allow, direction: outbound}}
+  - {id: fw-deny-sample, title: Keep 1 in 10 denies, source: network.firewall, action: sample,
+     keep_one_in: 10, where: {action: deny}}
+  - {id: win-logons, title: Drop successful logons (4624), source: windows.security, action: drop,
+     where: {EventID: 4624}}
+  - {id: win-service-logons, title: Drop service logons (4624 type 5), source: windows.security,
+     action: drop, where: {EventID: 4624, LogonType: 5}}
+  - {id: win-wfp, title: Drop filtering platform connections (5156), source: windows.security,
+     action: drop, where: {EventID: 5156}}
+  - {id: win-exit, title: Drop process exits (4689), source: windows.security, action: drop,
+     where: {EventID: 4689}}
+  - {id: win-message, title: Trim the rendered Message text, source: windows.security, action: trim,
+     fields: [Message]}
+  - {id: edr-images, title: Drop all image loads, source: edr.endpoint, action: drop,
+     where: {event_type: image_load}}
+  - {id: edr-images-signed, title: Drop image loads signed by the OS vendor, source: edr.endpoint,
+     action: drop, where: {event_type: image_load, signed: true, signer: os-vendor}}
+  - {id: edr-cmdline, title: Trim command lines from process events, source: edr.endpoint,
+     action: trim, fields: [command_line]}
+  - {id: dns-internal, title: Drop internal zone lookups, source: network.dns, action: drop,
+     where: {"query|endswith": .corp.example}}
+  - {id: ct-readonly, title: Drop read-only CloudTrail events, source: aws.cloudtrail, action: drop,
+     where: {readOnly: true}}
+  - {id: ct-describe-cold, title: Archive Describe calls, source: aws.cloudtrail, action: archive,
+     where: {"eventName|startswith": Describe}}
+  - {id: ct-s3-cold, title: Archive S3 object reads, source: aws.cloudtrail, action: archive,
+     where: {eventName: GetObject}}
+  - {id: gcp-warehouse-cold, title: Archive warehouse data access, source: gcp.audit, action: archive,
+     where: {"methodName|startswith": google.cloud.bigquery}}
+  - {id: gcp-storage-cold, title: Archive storage object reads, source: gcp.audit, action: archive,
+     where: {methodName: storage.objects.get}}
+  - {id: signin-sample, title: Keep 1 in 10 failed sign-ins, source: azure.signin, action: sample,
+     keep_one_in: 10, where: {result: failure}}
+  - {id: k8s-reads, title: Drop all get, list and watch, source: kubernetes.audit, action: drop,
+     where: {verb: [get, list, watch]}}
+  - {id: k8s-node-reads, title: Drop reads by node accounts, source: kubernetes.audit, action: drop,
+     where: {verb: [get, list, watch], "user|startswith": "system:node:"}}

@@ -1,0 +1,287 @@
+# Invented detections, a subset of Sigma, each with the events it must catch.
+title: Office application starts encoded PowerShell
+level: high
+tags: [attack.t1059.001]
+logsource: {product: windows, service: security}
+detection:
+  selection: {EventID: 4688, ParentProcessName|endswith: ["\\winword.exe", "\\excel.exe"], NewProcessName|endswith: "\\powershell.exe", CommandLine|contains: " -enc "}
+  condition: selection
+tests:
+  - name: "macro launches PowerShell"
+    events:
+      - {EventID: 4688, Computer: "ws-114", NewProcessName: "C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe", ParentProcessName: "C:\\Office\\winword.exe", CommandLine: "powershell.exe -nop -enc SQBFAFgA", Message: "A new process has been created."}
+---
+title: Remote service execution (PsExec style)
+level: critical
+tags: [attack.t1569.002]
+logsource: {product: windows, service: security}
+detection:
+  selection: {EventID: 4688, ParentProcessName|endswith: "\\services.exe", NewProcessName|endswith: "\\PSEXESVC.exe"}
+  condition: selection
+tests:
+  - name: "service binary started on the target"
+    events:
+      - {EventID: 4688, Computer: "ws-114", NewProcessName: "C:\\Windows\\PSEXESVC.exe", ParentProcessName: "C:\\Windows\\System32\\services.exe", CommandLine: "PSEXESVC.exe", Message: "A new process has been created."}
+---
+title: LSASS memory dump through comsvcs
+level: critical
+tags: [attack.t1003.001]
+logsource: {product: windows, service: security}
+detection:
+  selection: {EventID: 4688, CommandLine|contains|all: ["comsvcs", "MiniDump"]}
+  condition: selection
+tests:
+  - name: "dump from a shell"
+    events:
+      - {EventID: 4688, Computer: "ws-114", NewProcessName: "C:\\Windows\\System32\\rundll32.exe", ParentProcessName: "C:\\Windows\\System32\\cmd.exe", CommandLine: "rundll32.exe C:\\Windows\\System32\\comsvcs.dll, MiniDump 640 C:\\t.dmp full", Message: "A new process has been created."}
+---
+title: Shadow copies deleted
+level: critical
+tags: [attack.t1490]
+logsource: {product: windows, service: security}
+detection:
+  selection: {EventID: 4688, CommandLine|contains|all: ["vssadmin", "delete", "shadows"]}
+  condition: selection
+tests:
+  - name: "before encryption"
+    events:
+      - {EventID: 4688, Computer: "ws-114", NewProcessName: "C:\\Windows\\System32\\vssadmin.exe", ParentProcessName: "C:\\Windows\\System32\\cmd.exe", CommandLine: "vssadmin.exe delete shadows /all /quiet", Message: "A new process has been created."}
+---
+title: One account logs on to many hosts
+level: high
+tags: [attack.t1021.002]
+logsource: {product: windows, service: security}
+detection:
+  selection: {EventID: 4624, LogonType: 3}
+  condition: selection
+correlation: {type: "value_count", group-by: ["TargetUserName"], timespan: "10m", gte: 5, field: "Computer"}
+tests:
+  - name: "account fans out to eight servers"
+    events:
+      - {EventID: 4624, LogonType: 3, TargetUserName: "svc-backup", Computer: "srv-", _repeat: 8, _step: 20, _vary: "Computer"}
+---
+title: Unsigned library side-loaded from a user folder
+level: high
+tags: [attack.t1574.002]
+logsource: {product: edr, service: endpoint}
+detection:
+  selection: {event_type: "image_load", signed: false, loaded|contains: "\\Users\\"}
+  condition: selection
+tests:
+  - name: "planted version.dll"
+    events:
+      - {event_type: "image_load", host: "ws-114", image: "C:\\Program Files\\Viewer\\viewer.exe", loaded: "C:\\Users\\Public\\version.dll", signed: false}
+---
+title: Ransom notes written across a file share
+level: critical
+tags: [attack.t1486]
+logsource: {product: edr, service: endpoint}
+detection:
+  selection: {event_type: "file_write", file_name|endswith: ".readme-restore.txt"}
+  condition: selection
+correlation: {type: "value_count", group-by: ["host"], timespan: "5m", gte: 5, field: "path"}
+tests:
+  - name: "one note per folder"
+    events:
+      - {event_type: "file_write", host: "files-02", file_name: "a.readme-restore.txt", path: "D:\\share\\", _repeat: 9, _step: 2, _vary: "path"}
+---
+title: Credential theft tool on the command line
+level: critical
+tags: [attack.t1003.001]
+logsource: {product: edr, service: endpoint}
+detection:
+  selection: {event_type: "process_start", command_line|contains: ["sekurlsa::", "lsadump::"]}
+  condition: selection
+tests:
+  - name: "tool run from a shell"
+    events:
+      - {event_type: "process_start", host: "ws-114", image: "C:\\t\\m.exe", command_line: "m.exe privilege::debug sekurlsa::logonpasswords"}
+---
+title: Browser credential store copied
+level: high
+tags: [attack.t1555.003]
+logsource: {product: edr, service: endpoint}
+detection:
+  selection: {event_type: "process_start", cmdline|contains: "Login Data"}
+  condition: selection
+tests:
+  - name: "copy from a shell"
+    events:
+      - {event_type: "process_start", host: "ws-114", command_line: "copy \"...\\Default\\Login Data\" C:\\t"}
+---
+title: Regular beaconing to one outside address
+level: high
+tags: [attack.t1071.001]
+logsource: {product: network, service: firewall}
+detection:
+  selection: {action: "allow", direction: "outbound", bytes_out|lte: 1000}
+  condition: selection
+correlation: {type: "event_count", group-by: ["src_ip", "dst_ip"], timespan: "1h", gte: 20}
+tests:
+  - name: "one call a minute for half an hour"
+    events:
+      - {action: "allow", direction: "outbound", src_ip: "10.20.4.18", dst_ip: "203.0.113.66", dst_port: 443, bytes_out: 312, _repeat: 30, _step: 60}
+---
+title: One host sweeps SMB across the network
+level: high
+tags: [attack.t1046]
+logsource: {product: network, service: firewall}
+detection:
+  selection: {action: "allow", direction: "internal", dst_port: 445}
+  condition: selection
+correlation: {type: "value_count", group-by: ["src_ip"], timespan: "5m", gte: 10, field: "dst_ip"}
+tests:
+  - name: "fifteen targets in two minutes"
+    events:
+      - {action: "allow", direction: "internal", src_ip: "10.20.4.18", dst_ip: "10.20.9.", dst_port: 445, _repeat: 15, _step: 8, _vary: "dst_ip"}
+---
+title: Port scan stopped at the firewall
+level: medium
+tags: [attack.t1046]
+logsource: {product: network, service: firewall}
+detection:
+  selection: {action: "deny"}
+  condition: selection
+correlation: {type: "value_count", group-by: ["src_ip"], timespan: "5m", gte: 20, field: "dst_port"}
+tests:
+  - name: "thirty ports from one address"
+    events:
+      - {action: "deny", src_ip: "198.51.100.9", dst_port: "p", _repeat: 30, _step: 2, _vary: "dst_port"}
+---
+title: DNS tunnelling to an outside domain
+level: high
+tags: [attack.t1071.004]
+logsource: {product: network, service: dns}
+detection:
+  selection: {qtype: "TXT", query|endswith: ".relay.example"}
+  condition: selection
+correlation: {type: "event_count", group-by: ["src_ip"], timespan: "5m", gte: 25}
+tests:
+  - name: "forty encoded lookups"
+    events:
+      - {query: ".x.relay.example", qtype: "TXT", src_ip: "10.20.4.18", _repeat: 40, _step: 3}
+---
+title: Lookup of the proxy auto-config name
+level: medium
+tags: [attack.t1557.001]
+logsource: {product: network, service: dns}
+detection:
+  selection: {query|startswith: "wpad."}
+  condition: selection
+---
+title: Secret read from an address outside the cloud network
+level: critical
+tags: [attack.t1555.006]
+logsource: {product: aws, service: cloudtrail}
+detection:
+  selection: {eventName: "GetSecretValue"}
+  inside: {sourceIPAddress|startswith: "10."}
+  condition: selection and not inside
+tests:
+  - name: "stolen role reads a secret"
+    events:
+      - {eventName: "GetSecretValue", readOnly: true, userIdentity: "role/app-runtime", sourceIPAddress: "203.0.113.66"}
+  - name: "application reads its own secret"
+    expect: quiet
+    events:
+      - {eventName: "GetSecretValue", readOnly: true, userIdentity: "role/app-runtime", sourceIPAddress: "10.40.1.3"}
+---
+title: Bulk object download by one role
+level: high
+tags: [attack.t1530]
+logsource: {product: aws, service: cloudtrail}
+detection:
+  selection: {eventName: "GetObject"}
+  condition: selection
+correlation: {type: "event_count", group-by: ["userIdentity"], timespan: "10m", gte: 50}
+tests:
+  - name: "sixty objects in five minutes"
+    events:
+      - {eventName: "GetObject", readOnly: true, userIdentity: "role/reporting", sourceIPAddress: "203.0.113.66", _repeat: 60, _step: 4}
+---
+title: CloudTrail logging switched off
+level: critical
+tags: [attack.t1562.008]
+logsource: {product: aws, service: cloudtrail}
+detection:
+  selection: {eventName: ["StopLogging", "DeleteTrail"]}
+  condition: selection
+tests:
+  - name: "trail stopped"
+    events:
+      - {eventName: "StopLogging", readOnly: false, userIdentity: "role/admin", sourceIPAddress: "203.0.113.66"}
+---
+title: Service account key created
+level: high
+tags: [attack.t1098.001]
+logsource: {product: gcp, service: audit}
+detection:
+  selection: {methodName|endswith: "CreateServiceAccountKey"}
+  condition: selection
+tests:
+  - name: "new long-lived key"
+    events:
+      - {logType: "activity", methodName: "google.iam.admin.v1.CreateServiceAccountKey", principal: "x@project.example"}
+---
+title: Bulk storage reads by one principal
+level: medium
+tags: [attack.t1530]
+logsource: {product: gcp, service: audit}
+detection:
+  selection: {methodName: "storage.objects.get"}
+  condition: selection
+correlation: {type: "event_count", group-by: ["principal"], timespan: "10m", gte: 30}
+tests:
+  - name: "forty objects in five minutes"
+    events:
+      - {logType: "data_access", methodName: "storage.objects.get", principal: "x@project.example", _repeat: 40, _step: 5}
+---
+title: Password spray from one address
+level: high
+tags: [attack.t1110.003]
+logsource: {product: azure, service: signin}
+detection:
+  selection: {result: "failure"}
+  condition: selection
+correlation: {type: "value_count", group-by: ["ipAddress"], timespan: "10m", gte: 10, field: "userPrincipalName"}
+tests:
+  - name: "fourteen accounts in ten minutes"
+    events:
+      - {result: "failure", userPrincipalName: "user", ipAddress: "198.51.100.9", _repeat: 14, _step: 30, _vary: "userPrincipalName"}
+---
+title: Successful sign-in over legacy authentication
+level: high
+tags: [attack.t1078.004]
+logsource: {product: azure, service: signin}
+detection:
+  selection: {result: "success", clientApp: ["IMAP4", "POP3", "SMTP"]}
+  condition: selection
+tests:
+  - name: "mailbox opened over IMAP"
+    events:
+      - {result: "success", userPrincipalName: "a.account@corp.example", ipAddress: "198.51.100.9", clientApp: "IMAP4"}
+---
+title: Person lists cluster secrets
+level: high
+tags: [attack.t1552.007]
+logsource: {product: kubernetes, service: audit}
+detection:
+  selection: {verb: ["get", "list"], resource: "secrets"}
+  system: {user|startswith: "system:"}
+  condition: selection and not system
+tests:
+  - name: "developer lists secrets"
+    events:
+      - {verb: "list", user: "dev@corp.example", resource: "secrets", namespace: "payments"}
+---
+title: Shell opened in a running pod
+level: high
+tags: [attack.t1609]
+logsource: {product: kubernetes, service: audit}
+detection:
+  selection: {verb: "create", subresource: "exec"}
+  condition: selection
+tests:
+  - name: "exec into a payments pod"
+    events:
+      - {verb: "create", user: "dev@corp.example", resource: "pods", subresource: "exec"}
