@@ -53,6 +53,33 @@ def test_holding_the_donor_line_has_a_price_and_dropping_it_is_named():
     assert "I advise against it" in let["case"][3]["text"]
 
 
+def test_a_rule_that_is_broken_already_is_not_blamed_on_the_next_step():
+    out = review(FOUND | {"vendor_donor": True})
+    assert out["breaks"]
+    later = [s for s in out["steps"] if s["kind"] == "start"]
+    assert later and not any(s["breaks"] for s in later)
+
+
+def test_a_step_says_on_how_many_tickets_most_of_its_gain_rests():
+    # The night line gives back 55.2 hours. Four outages give 22 + 13 + 9.3 + 9 = 53.3 of them, three only 44.3 (80%).
+    out = review({"starts": {"Boston specialist": "07:00"}, "approval": "donor"})
+    line = next(s for s in out["steps"] if s["change"].get("after") == "vendor")
+    assert line["saved"] == 55.2 and line["mostFrom"] == 3
+    assert "blocks 5 people or more" in review(FOUND)["case"][1]["text"]
+
+
+def test_a_log_of_one_day_still_shows_who_is_at_work():
+    tables = client.get("/api/sample").json()
+    mine = tables | {"tickets": "\n".join(tables["tickets"].split("\n")[:3])}
+    assert len(review(tables=mine)["strip"]) == 1
+
+
+def test_an_unknown_address_leads_back_to_the_page():
+    r = client.get("/nowhere", follow_redirects=False)
+    assert (r.status_code, r.headers["location"]) == (307, "/")
+    assert client.get("/api/nowhere").status_code == 404
+
+
 def test_the_case_uses_the_numbers_of_the_plan():
     out = review(FOUND)
     text = " ".join(c["text"] for c in out["case"])
@@ -74,6 +101,8 @@ def test_two_visitors_do_not_see_each_others_tables():
         ("sites", "09:00,18:00", "18:00,09:00", "later than"),
         ("team", "09:00,17:00", "9am,17:00", "09:00"),
         ("team", "device/access/app", "printers", "skills"),
+        ("team", "Boston senior", "London specialist", "used by an option"),
+        ("team", "09:00,17:00", "06:00,18:00", "at most 11 hours"),
         ("tickets", "2026-03-02", "02/03/2026", "2026-03-03 10:00"),
         ("tickets", "2026-03-02", "2024-03-02", "at most 62 days"),
         ("tickets", ",blocked,1,", ",blocked,-1,", "whole number"),

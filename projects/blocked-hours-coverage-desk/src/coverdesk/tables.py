@@ -24,6 +24,8 @@ COLUMNS = {
 }
 MAX_ROWS = {"tickets": 400, "team": 12, "sites": 8, "costs": 4}
 MAX_DAYS = 62
+MAX_SHIFT = timedelta(hours=11)
+RESERVED = {"outside desk", "london specialist", "outside night line"}
 
 
 class TableError(ValueError):
@@ -176,10 +178,15 @@ def load(tables: dict[str, str]) -> Data:
         name = r.text("name", 40)
         if any(p.name == name for p in team):
             r.fail(f'"{name}" is listed twice.')
+        if name.lower() in RESERVED:
+            r.fail(f'"{name}" is already used by an option you can buy. Give this person another name.')
+        start, end = r.span("start", "end")
+        if timedelta(hours=end.hour - start.hour, minutes=end.minute - start.minute) > MAX_SHIFT:
+            r.fail("A shift may last at most 11 hours.")
         skills = frozenset(s.strip().lower() for s in cells["skills"].split("/"))
         if not skills <= {"device", "access", "app"}:
             r.fail("skills must be device, access or app, parted by a slash.")
-        team.append(Person(name, r.zone(), *r.span("start", "end"), skills, r.yes("donor_records"), r.yes("on_call")))
+        team.append(Person(name, r.zone(), start, end, skills, r.yes("donor_records"), r.yes("on_call")))
 
     tickets: list[Ticket] = []
     for line, cells in _rows("tickets", tables["tickets"]):

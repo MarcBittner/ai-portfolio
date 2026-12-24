@@ -15,6 +15,7 @@ APPROVAL_AT = time(16, 0)
 ROTA_MIN = 4
 EARLIEST, LATEST = 7, 12
 ONE_TICKET = 0.6
+MOST = 0.8
 TAIL_DAYS = 28
 VENDOR_SKILLS = frozenset({"device", "access", "app"})
 DESK = Person("Outside desk", "Europe/London", time(8, 0), time(14, 0), VENDOR_SKILLS, False, False)
@@ -223,17 +224,27 @@ def cost(data: Data, plan: Plan) -> float:
             + (data.costs[plan.after] if plan.after != "none" else 0))
 
 
-def broken_rules(data: Data, plan: Plan, exposed: list[str]) -> list[str]:
-    out = []
+def broken_rules(data: Data, plan: Plan, exposed: list[str]) -> dict[str, str]:
+    out = {}
     if plan.after == "team":
         n = sum(p.on_call for p in staff(data, plan))
         if n < ROTA_MIN:
-            out.append(f"The on-call rota has {n} {'person' if n == 1 else 'people'}. With fewer than {ROTA_MIN}, "
-                       "each one is on call too often.")
+            out["rota"] = (f"The on-call rota has {n} {'person' if n == 1 else 'people'}. With fewer than {ROTA_MIN}, "
+                           "each one is on call too often.")
     if plan.vendor_donor and (plan.desk or plan.after == "vendor"):
-        out.append(f"An outside firm would open donor records, {len(exposed)} "
-                   f"{'time' if len(exposed) == 1 else 'times'} in this log.")
+        out["donor"] = (f"An outside firm would open donor records, {len(exposed)} "
+                        f"{'time' if len(exposed) == 1 else 'times'} in this log.")
     return out
+
+
+def most_from(gains: list[float], saved: float) -> int:
+    """The fewest tickets that together give most of what a step gives back."""
+    sofar = 0.0
+    for n, gain in enumerate(sorted(gains, reverse=True), 1):
+        sofar += gain
+        if sofar >= MOST * saved:
+            return n
+    return len(gains)
 
 
 def total(r: Replay) -> float:
@@ -265,7 +276,7 @@ def summarise(data: Data, plan: Plan) -> dict:
                       if waits else 0, "rating": round(sum(rated) / len(rated), 1) if rated else None})
     met = [d.waited <= plan.reply_hours for d in r.tickets]
     spent = cost(data, plan)
-    breaks = broken_rules(data, plan, r.exposed)
+    breaks = list(broken_rules(data, plan, r.exposed).values())
     over = [s["site"] for s in sites if s["rate"] > plan.goal]
     code = "rules" if breaks else "budget" if spent > plan.budget else "gap" if over else "ok"
     bands = []
@@ -286,7 +297,7 @@ def summarise(data: Data, plan: Plan) -> dict:
 def strip(data: Data, plan: Plan) -> list[dict]:
     """The hours of one Wednesday in UTC, before and after each clock change inside the log."""
     first = data.first.date()
-    wednesdays = [first + timedelta(days=(2 - first.weekday()) % 7 + 7 * w) for w in range(round(data.weeks))]
+    wednesdays = [first + timedelta(days=(2 - first.weekday()) % 7 + 7 * w) for w in range(max(1, round(data.weeks)))]
     out, seen = [], None
     for day in wednesdays:
         def row(name, zone, start, end, kind, day=day):
@@ -311,6 +322,7 @@ def advise(data: Data, plan: Plan) -> list[dict]:
     """Each single change, tried on the same log. What rests on one ticket or breaks a rule goes last."""
     base = {d.ticket.id: d.lost for d in replay(data, plan).tickets}
     now, now_cost = sum(base.values()), cost(data, plan)
+    already = broken_rules(data, plan, [])
     tries: list[tuple[str, str, dict]] = []
     for p in data.team:
         current = plan.starts.get(p.name) or f"{p.start:%H:%M}"
@@ -338,8 +350,8 @@ def advise(data: Data, plan: Plan) -> list[dict]:
         year = saved / data.weeks * 52
         out.append({"kind": kind, "text": text, "change": change, "saved": round(saved, 1), "cost": extra,
                     "perHour": round(extra / year) if year > 0.5 and extra > 0 else None,
-                    "breaks": [b for b in broken_rules(data, new, r.exposed)
-                               if b not in broken_rules(data, plan, [])],
+                    "breaks": [text for k, text in broken_rules(data, new, r.exposed).items() if k not in already],
+                    "mostFrom": most_from([base[d.ticket.id] - d.lost for d in r.tickets], saved),
                     "oneTicket": {"id": top.ticket.id, "what": top.ticket.what, "saved": round(gain, 1)}
                     if saved > 0 and gain >= ONE_TICKET * saved else None,
                     "overBudget": cost(data, new) > plan.budget})

@@ -21,8 +21,9 @@ def write_case(data: Data, plan: Plan, summary: dict, rules: dict) -> list[dict]
     if plan.hire:
         steps.append("we hire a specialist in London")
     if plan.after != "none":
-        steps.append("our own on-call rota answers after hours" if plan.after == "team"
-                     else "an outside line answers after hours")
+        who = "our own on-call rota" if plan.after == "team" else "an outside line"
+        people = "1 person" if plan.page_people == 1 else f"{plan.page_people} people"
+        steps.append(f"{who} answers when nobody is at work and a problem blocks {people} or more")
     met = f"{summary['replyMet']:.0%} of tickets"
     target = f"a first reply within {plan.reply_hours:g} working hours"
     problem = (f"In {weeks} of tickets, staff lost {hours(summary['today'])} of working time to IT problems. "

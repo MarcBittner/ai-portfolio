@@ -11,7 +11,7 @@ export type Ticket = {
   rating: number | null; today: number;
 };
 export type Step = {
-  kind: string; text: string; change: Partial<Plan>; saved: number; cost: number; perHour: number | null; breaks: string[];
+  kind: string; text: string; change: Partial<Plan>; saved: number; cost: number; perHour: number | null; breaks: string[]; mostFrom: number;
   overBudget: boolean; oneTicket: { id: string; what: string; saved: number } | null;
 };
 export type StripRow = { name: string; kind: "site" | "team" | "outside"; local: string; from: number; to: number };
@@ -38,7 +38,7 @@ async function call<T>(path: string, body?: unknown): Promise<T> {
     r = await fetch(path, body === undefined ? { signal: AbortSignal.timeout(30000) } : {
       method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body), signal: AbortSignal.timeout(30000),
     });
-  } catch { throw new ApiError("The server did not answer. Your plan is kept in this browser."); }
+  } catch { throw new ApiError("The server did not answer. Wait a moment, then try again."); }
   const data = await r.json().catch(() => null);
   if (!r.ok || !data) throw new ApiError(data?.message ?? "The server could not answer this.", data?.table, data?.line);
   return data as T;

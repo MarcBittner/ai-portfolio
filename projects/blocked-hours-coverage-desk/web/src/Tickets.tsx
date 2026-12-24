@@ -5,7 +5,7 @@ function story(t: Ticket): string {
   if (!t.solved) return "Nobody in this plan may take it, or it was not finished in the four weeks after the log.";
   const who = t.people > 1 ? `${t.people} people ${t.impact}` : t.impact === "waits" ? "nobody blocked" : `1 person ${t.impact}`;
   const why = t.paged ? `${t.by} was paged and began ${t.picked}` : `${t.approvalWait ? "It waited for your approval. " : ""}${t.by} took it ${t.picked}`;
-  return `${who[0].toUpperCase()}${who.slice(1)}. ${why}, solved ${t.solved}.${t.donor ? " Touches donor records, so an outside firm may not take it under your rule." : ""}`;
+  return `${who[0].toUpperCase()}${who.slice(1)}. ${why}, solved ${t.solved}.${!t.donor ? "" : ["Outside desk", "Outside night line"].includes(t.by) ? " An outside firm opened donor records for this." : " Touches donor records."}`;
 }
 
 export function Tickets({ r, site, setSite }: { r: Review; site: string; setSite: (s: string) => void }) {

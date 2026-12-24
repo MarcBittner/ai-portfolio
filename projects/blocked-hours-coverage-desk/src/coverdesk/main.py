@@ -6,7 +6,7 @@ from typing import Literal
 
 from fastapi import FastAPI, Request
 from fastapi.exceptions import RequestValidationError
-from fastapi.responses import FileResponse, JSONResponse
+from fastapi.responses import FileResponse, JSONResponse, RedirectResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field, field_validator
 
@@ -117,3 +117,10 @@ if dist.is_dir():
     @app.get("/")
     def page():
         return FileResponse(dist / "index.html", headers={"Cache-Control": "no-cache"})
+
+
+@app.get("/{path:path}")
+def elsewhere(path: str):
+    if path.startswith(("api/", "assets/")) or not path:
+        return JSONResponse({"message": "There is nothing at this address."}, 404)
+    return RedirectResponse("/")
