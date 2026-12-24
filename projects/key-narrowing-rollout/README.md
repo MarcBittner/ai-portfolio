@@ -8,7 +8,7 @@
 ![Fastify](https://img.shields.io/badge/Fastify-000000?logo=fastify&logoColor=white)
 ![PostgreSQL](https://img.shields.io/badge/PostgreSQL-4169E1?logo=postgresql&logoColor=white)
 
-Many companies have keys from years ago that can do everything, and nobody knows what they are used for. This app works out what each key really needs, tests that on later history, watches live calls, and switches one key at a time. If a call is refused that nobody expected, the key goes back by itself.
+Many companies have old keys that can do everything, and nobody knows what they are used for. This app works out what each key really needs, tests that on later history, watches live calls, and switches one key at a time. If a call is refused that nobody expected, the key goes back by itself.
 
 **Live demo: [key-narrowing-rollout-demo.tanglement.dev](https://key-narrowing-rollout-demo.tanglement.dev)**
 
@@ -24,7 +24,7 @@ The company, its graphs and its pipelines are invented.
 4. After 20 watched seconds press **Narrow it now**, then **The owner changes the job**. One call fails, nothing is written, and the key goes back.
 5. Press **Leak the key**, then **Revoke**. You see which of eight attacks worked, and how fast each gateway refused.
 
-**3-minute tour** walks the same steps. **Use your own export** takes an audit log in CSV.
+**3-minute tour** walks these steps. **Use your own export** takes an audit log in CSV.
 
 ## Screens
 
@@ -90,7 +90,7 @@ DATABASE_URL=postgres://postgres:postgres@127.0.0.1:5432/app npm test
 - **Revoking:** `oidc-provider` cannot revoke signed tokens, so gateways keep their own list, by `LISTEN` and a check every two seconds. After 30 seconds without a fresh list they refuse changes and still allow reads, for five minutes at most. The price: while control is down, pipelines stop one after the other, and a key revoked then could still read.
 - **Smallest set:** exact up to 12 environments per action, greedy above; the page says which.
 - **History:** 260,280 calls, made by running the callers through the same decision code with a fast clock.
-- **Measured:** in this container with one CPU on a busy machine, five visitors watching make 17 calls a second and use 285 MB. The median decision takes 0.4 ms. The first seconds after a start are slower and count against the 5 ms target. Nothing larger was run.
+- **Measured:** in this container with one CPU on a busy machine, five visitors watching make 17 calls a second and use 285 MB. The median decision takes 0.4 ms. A key's first call reads the database, so the attacks miss the 5 ms target. Nothing larger was run.
 - **Audit log:** a change and its record are one transaction. The application's database role cannot update or delete a record.
 - **Privacy:** each visitor has their own organisation, removed after an idle hour. An export of up to 5 MB is read in memory and not stored.
 - **Limits:** the callers are thirteen loops in one process. From an export, only names seen are proposed.

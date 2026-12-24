@@ -71,7 +71,7 @@ function First({ o, tour }: { o: Overview; tour: () => void }) {
           <thead><tr><th>Target, since the start, all visitors</th><th className="num">Calls</th><th className="num">Missed</th><th>Budget</th></tr></thead>
           <tbody>{m.targets.map((t) => <tr key={t.name}><td>{t.name}</td><td className="num">{count(t.of)}</td><td className="num">{count(t.bad)}</td><td>{left(t)}</td></tr>)}</tbody>
         </table></div>
-        <p className="small">Visitors press "The owner changes the job" to see a key go back. Each time costs one unexpected refusal, so that budget runs out here.</p>
+        <p className="small">Visitors press "The owner changes the job" to see a key go back. Each time costs one unexpected refusal, so that budget runs out here. The attacks use up the other one: each is the first call of a new key, which reads the database.</p>
         <p className="small">Memory: {Object.entries(m.memoryMb).filter(([, v]) => v).map(([n, v]) => `${n} ${v} MB`).join(", ")}. <a href="/metrics">Prometheus metrics</a></p>
       </section>
     </>

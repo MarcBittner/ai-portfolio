@@ -18,7 +18,7 @@ export function ExportPage() {
       <p><a href="#/">All keys</a></p>
       <h1>Use your own export</h1>
       <p className="lead">Paste an audit export in CSV. You get, per key, the permissions to grant, what was seen only once, and keys nobody uses.</p>
-      <p>At most 5 MB. The file is read in memory, answered and forgotten. It is never stored. Or keep it on your machine: download <a href="/narrow.mjs" download>narrow.mjs</a> (one file, nothing to install, Node 22) and run <code>node narrow.mjs audit.csv --out grants.json</code></p>
+      <p>At most 5 MB. The file is read in memory, answered and forgotten. It is never stored. Or keep it on your machine: download <a href="/narrow.mjs" download>narrow.mjs</a> (one file, nothing to install, Node 20 or newer) and run <code>node narrow.mjs audit.csv --out grants.json</code></p>
       <label className="field">The file<textarea id="csv" rows={8} value={csv} onChange={(e) => { setCsv(e.target.value); setReport(null); }} placeholder={`${COLUMNS.join(",")}\n2026-09-16T09:20:00Z,schema.publish,part,prod/orders,api_key,ci-publish,shop`} spellCheck={false} /></label>
       <div className="row">
         <input type="file" accept=".csv,text/csv,text/plain" aria-label="Choose a CSV file" onChange={async (e) => { const f = e.target.files?.[0]; if (f) { setCsv(await f.text()); setReport(null); } }} />
@@ -39,7 +39,7 @@ export function ExportPage() {
         {report.skipped.map((s) => <p className="small" key={s.reason}>{things(s.rows, "row")} left out: {s.reason}.</p>)}
         {report.keys.length > 0 && <Act run={save}>Save grants.json</Act>}
         {report.keys.length > 0 && <div className="scroll"><table className="export">
-          <thead><tr><th>Key</th><th>Grant</th><th>Ask the owner</th><th className="num">Calls</th><th>Last used</th></tr></thead>
+          <thead><tr><th>Key</th><th>Grant</th><th>Ask the owner</th><th className="num">Rows</th><th>Last used</th></tr></thead>
           <tbody>{report.keys.slice(0, 100).map((k) => <tr key={k.key}><td><code>{k.key}</code><p className="small">{k.search} search</p></td>
             <td>{k.grants.map((g) => <p key={g.action + g.resources[0]}><code>{g.action}</code> <Names grant={g} max={4} /></p>)}</td>
             <td>{k.offers.map((o) => <p key={o.grant.action}>{o.covers} names start with <code>{o.grant.resources[0]}</code>: a list will be out of date</p>)}

@@ -17,6 +17,12 @@ const OTHER_NAMES: Record<Column, string[]> = {
   "graph id": ["graph", "project id", "service id"],
 };
 const DAY = 86_400_000;
+/** Map.groupBy, which Node 20 does not have. This file also runs on the reader's own machine. */
+function groupBy<T>(list: T[], key: (x: T) => string): Map<string, T[]> {
+  const groups = new Map<string, T[]>();
+  for (const x of list) { const k = key(x), g = groups.get(k); if (g) g.push(x); else groups.set(k, [x]); }
+  return groups;
+}
 export const MAX_BYTES = 5 * 1024 * 1024;
 
 export class CsvError extends Error {}
@@ -100,10 +106,10 @@ export function analyseExport(text: string, given: Mapping = {}, allKeys: string
   // The file cannot say what exists. Everything of the same type it names is the best there is.
   const known: Universe = Object.fromEntries(Object.keys(universe).map((a) => [a, [...(seenByType[typeOf[a]!] ?? [])]]));
 
-  const byKey = Map.groupBy(rows, (r) => r.key);
+  const byKey = groupBy(rows, (r) => r.key);
   for (const [key, mine] of [...byKey].sort(([a], [b]) => a.localeCompare(b))) {
     const p = propose(mine, known, { ...window, namesOnly: true }), last = mine.reduce((m, r) => Math.max(m, r.hour), 0);
-    const pairs = Map.groupBy(mine, (r) => r.shape.id), once: ExportKey["once"] = [], rare: ExportKey["rare"] = [];
+    const pairs = groupBy(mine, (r) => r.shape.id), once: ExportKey["once"] = [], rare: ExportKey["rare"] = [];
     const offered = (x: Pair) => p.offers.some((o) => o.grant.action === x[0] && x[1].startsWith(o.grant.resources[0]!));
     for (const list of pairs.values()) {
       const pair = list[0]!.shape.pairs[0]!, c: Confidence = sureOf(list.map((r) => Math.floor((r.hour - window.start) / DAY)), list.length, window);

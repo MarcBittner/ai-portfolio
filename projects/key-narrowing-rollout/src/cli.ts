@@ -30,8 +30,8 @@ try {
   console.log(`${r.rows} rows, ${r.from} to ${r.to} (${r.days} days), ${r.keys.length} keys`);
   for (const s of r.skipped) console.log(`  ${s.rows} rows left out: ${s.reason}`);
   for (const k of r.keys) {
-    console.log(`\n${k.key}  ${k.calls} calls, last ${k.lastUsed}, ${k.search} search`);
-    for (const g of k.grants) console.log(`  grant ${g.action} on ${g.kind === "all" ? "all" : g.resources.slice(0, 4).join(", ") + (g.kind === "environment" ? "*" : "") + (g.resources.length > 4 ? ` and ${g.resources.length - 4} more` : "")}  (${g.calls} calls, ${g.kind === "list" && g.resources.length > 1 ? "least seen name on " : ""}${g.sure.days} ${g.sure.days === 1 ? "day" : "days"})`);
+    console.log(`\n${k.key}  ${k.calls} rows, last ${k.lastUsed}, ${k.search} search`);
+    for (const g of k.grants) console.log(`  grant ${g.action} on ${g.kind === "all" ? "all" : g.resources.slice(0, 4).join(", ") + (g.kind === "environment" ? "*" : "") + (g.resources.length > 4 ? ` and ${g.resources.length - 4} more` : "")}  (${g.calls} rows, ${g.kind === "list" && g.resources.length > 1 ? "least seen name on " : ""}${g.sure.days} ${g.sure.days === 1 ? "day" : "days"})`);
     if (k.once.length) console.log(`  seen on one day only: ${k.once.length}. Ask the owner.`);
     if (k.rare.length) console.log(`  too rare to prove: ${k.rare.length}. Ask the owner.`);
     for (const o of k.offers) console.log(`  ${o.grant.action}: ${o.covers} names start with ${o.grant.resources[0]}: a list will be out of date`);

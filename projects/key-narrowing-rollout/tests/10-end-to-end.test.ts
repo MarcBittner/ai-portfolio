@@ -55,11 +55,11 @@ describe("the first screen, the attacks, revoking and an export, against the rea
     expect(body.keys.find((k: any) => k.key === "ci-publish-2022").grants).toHaveLength(2);
     const dir = mkdtempSync(join(tmpdir(), "narrow-")), file = join(dir, "audit.csv"), out = join(dir, "grants.json");
     writeFileSync(file, csv);
-    // The one file the page offers runs in an empty folder, without this project and without an install.
+    // The one file the page offers runs in an empty folder, without this project and without an install, also on Node 20, which has no Map.groupBy.
     const tool = await p.api("/narrow.mjs");
     expect(tool.status).toBe(200);
     writeFileSync(join(dir, "narrow.mjs"), tool.body);
-    await promisify(execFile)("node", ["narrow.mjs", "audit.csv", "--out", "grants.json"], { cwd: dir });
+    await promisify(execFile)("node", ["--import", "data:text/javascript,delete Map.groupBy; delete Object.groupBy", "narrow.mjs", "audit.csv", "--out", "grants.json"], { cwd: dir });
     expect(JSON.parse(readFileSync(out, "utf8")).keys["router-config"].grant).toEqual([{ action: "routing.write", kind: "list", resources: ["logistics/prod", "logistics/staging"] }]);
   });
 });
