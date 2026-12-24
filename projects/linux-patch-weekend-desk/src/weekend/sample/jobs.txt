@@ -1,0 +1,2 @@
+48213|protein-fold-finetune|structure-lab|2026-11-11T21:00:00|2026-11-15T09:00:00|gpu-train-02
+48250|cryo-em-refine|imaging-core|2026-11-14T06:00:00|2026-11-14T16:30:00|gpu-train-[03-04]
