@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Trust amendment eval gate</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <strong>Trust amendment eval gate</strong>
+  <span id="shipped"></span>
+  <button id="reset" class="quiet">Reset sample data</button>
+</header>
+<main>
+  <section id="hero" aria-live="polite"></section>
+
+  <section>
+    <h2>Release gate: did the change help, and what did it break?</h2>
+    <p class="hint">A version ships only if no verified case newly goes wrong without saying so. A higher total is not enough.</p>
+    <div class="row">
+      <button id="runA">Run suite on candidate A</button>
+      <button id="runB">Run suite on candidate B</button>
+      <button id="shipA" class="quiet">Ship candidate A</button>
+      <button id="shipB" class="quiet">Ship candidate B</button>
+    </div>
+    <ul id="versions" class="hint"></ul>
+    <p id="gatemsg" class="msg" role="status"></p>
+    <div id="report"></div>
+  </section>
+
+  <section>
+    <h2>Review queue: fields the shipped version would not decide alone</h2>
+    <div id="queue"></div>
+    <p id="reviewmsg" class="msg" role="status"></p>
+  </section>
+
+  <section>
+    <h2>Households and source documents</h2>
+    <div id="households"></div>
+  </section>
+  <p class="hint">All families, people and documents are invented. Visitors share this data.</p>
+</main>
+<script src="app.js"></script>
+</body>
+</html>
