@@ -1,44 +1,96 @@
-# legacy-cfml-strangler-planner
+# Migration Planner for an Old ColdFusion App
 
-Scan an old ColdFusion and SQL Server application for card and health data, port one piece at a time to Node/TypeScript on Postgres, and schedule the cutovers so nothing moves during Open Enrollment.
+[![Live demo](https://img.shields.io/badge/live-demo-2ea44f)](https://legacy-cfml-strangler-planner.demo.tanglement.ai)
+[![projects CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![License: Proprietary](https://img.shields.io/badge/license-proprietary-red.svg)](https://github.com/MarcBittner/ai-portfolio/blob/main/LICENSE)
+[![Python 3.11](https://img.shields.io/badge/Python-3.11-3776AB?logo=python&logoColor=white)](https://www.python.org/)
+[![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
 
-**Live:** https://legacy-cfml-strangler-planner.demo.tanglement.ai (synthetic estate, no sign-in)
+A team replacing an old insurance enrollment system must know which pages hold card and
+health data, and what to move when. This app reads the old code,
+drafts the new version of one page and lays out a switch-over calendar.
 
-## Try this (about three minutes)
+**Live demo: [legacy-cfml-strangler-planner.demo.tanglement.ai](https://legacy-cfml-strangler-planner.demo.tanglement.ai)**
 
-1. Open the page. **Take a card payment** is selected. The scan lists the card columns it touches (PCI), the log lines and SQL that expose them, and one value built straight into the SQL text.
-2. Press **Port this module**. Code removes the card number, expiry and CVV from the insert, binds a processor token in their place, turns the interpolated value into a bound parameter, and rewrites the T-SQL (`@@IDENTITY` becomes `RETURNING`). Every step is listed.
-3. Press **Ask the model for the query statement**. A model writes the one TypeScript line that runs the query; code writes the rest of the handler. Code keeps the line only if it calls the database with bound parameters, uses every parameter, keeps the placeholders, mentions no sensitive field and logs nothing. Otherwise you see the rejected draft, the reason, and the deterministic handler. The label names the model tier that answered.
-4. Pick **Member profile**: the scan finds the SSN written to a log line. Pick **Enroll a member**: the port refuses, because the rules live in a stored procedure and someone has to read it first.
-5. Open **Cutover plan**. Change the Open Enrollment peak multiple and the legacy node count and watch the status move from ok to warn to page. Waves are ordered by code (fix injection in place, move low-risk high-traffic pages first, then health data with shadow reads, card data through tokenization, stored procedures last) and dates skip the 1 Nov to 15 Jan freeze. **Draft the readiness note** has a model write two sentences; code rejects any id or number it invented.
-6. Open **Eval** for per-class precision and recall over labelled snippets and a table of fixed model drafts the output check must keep or reject.
+The system, its five modules and its traffic figures are invented.
 
-You can also paste your own CFML queries into the Scan tab.
+![A card payment module with its scan findings](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/legacy-cfml-strangler-planner/docs/main.webp)
 
-## What it shows
+## Try it
 
-- **Code decides, the model drafts.** What is in scope for card and health data, which waves come first and which dates are allowed are all tested code. The model writes one query statement and a note, and both are checked before they are shown.
-- **Modernize one piece at a time.** A strangler plan, not a rewrite: each slice is ported, shadow-read, cut over and can be rolled back, while the legacy tier keeps serving the rest.
-- **Scope reduction before migration.** Card columns are not ported to Postgres; the port binds a processor token instead, which shrinks the card-data footprint the migration would otherwise carry across.
-- **Peak load is a plan input.** The legacy tier is checked against the peak multiple before and after every wave, with page and warn thresholds for the alerts.
+1. Open the page. **Take a card payment** is selected. The scan marks card columns as PCI (card data) and one value built into the SQL.
+2. Press **Port this module**. The card columns are removed, a processor token is bound in their place and the SQL is rewritten for Postgres.
+3. Press **Ask the model for the query statement**. With no model set up, the panel says "No model answered" and shows the handler written by code.
+4. Pick **Enroll a member** and press **Port this module**. It says "Not ported": the rules sit in a stored procedure.
+5. Open **Cutover plan**. Set **Legacy nodes** to 8 and press **Build plan**: the load status turns from warn to ok. Then press **Draft the readiness note**.
+
+## Screens
+
+| Screen | What it does |
+|---|---|
+| Scan & port | Shows one module or pasted code, its findings, and a Node/TypeScript handler for one query when it can port it |
+| Cutover plan | Orders the five modules into dated waves and checks peak load on the old servers |
+| Eval | Shows scan accuracy on labelled snippets and how fixed model drafts were judged |
+
+## How the AI is kept honest
+
+An optional model is asked for one query line and a short note.
+
+- **Findings and waves come from code.** Pattern matching, not a model, checks the source against a fixed list of tables and columns. Limit: a procedure name in single quotes is missed.
+- **The sample payment module loses its card columns.** Porting `take_payment.cfm` removes the card number, expiry and security code and binds a token parameter. Limit: a pasted insert written another way, such as with bracketed column names or no column list, can keep card values. No payment processor is called.
+- **A model's query line is screened before it is used.** For example, a draft without `pool.query`, with `${`, or with more than three lines of code is rejected. Limit: these are text checks. The SQL itself is not compared.
+- **A readiness note is checked against the plan.** A note that does not cite the first wave in brackets is rejected. Limit: a figure spelled in words passes, as does a real figure in the wrong place.
+- **Planned dates skip the enrollment freeze.** No wave lands from 1 November to 15 January, or on a Friday or weekend. Limit: holidays are not considered.
+
+![A cutover plan with waves, dates and peak load](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/legacy-cfml-strangler-planner/docs/after.webp)
+
+## Architecture
+
+```mermaid
+flowchart LR
+  B[Browser page] --> A[FastAPI app]
+  S[CFML source] --> C[Pattern scan]
+  C --> P[SQL rewrite and handler]
+  C --> W[Waves, dates and load]
+  P -.-> M[Model gateway]
+  M -.-> K[Draft check]
+  W -.-> M
+  M -.-> N[Note check]
+  A --> C
+```
+
+ColdFusion (CFML) is an older web language.
+
+## Stack
+
+| Layer | Choice |
+|---|---|
+| Server | Python 3.11, FastAPI, Uvicorn, Pydantic |
+| Scan and rewrite | regular expressions in Python |
+| Page | One HTML file with its own script |
+| Model | Optional, over HTTP to the gateway set by `LLM_GATEWAY_URL` |
+| Tests | pytest and Ruff |
 
 ## Run it
 
+Needs Python 3.11 or newer and bash. No keys.
+
 ```bash
+cd projects/legacy-cfml-strangler-planner
 ./run.sh setup
-./run.sh serve    # http://127.0.0.1:8091
 ./run.sh test
-./run.sh eval     # prints the tables and writes eval-report.md
+./run.sh eval
+./run.sh serve
 ```
-Set `LLM_GATEWAY_URL` to use a model; without it every model step shows the deterministic result and says so.
+
+Then open port 8091. The `eval` step rewrites `eval-report.md`.
 
 ## Technical details
 
-- Python 3.11, FastAPI, one static page; state in memory, no database. Container listens on `$PORT`, `GET /health`.
-- `cfml.py`: regex scan of `cfquery`, `cfqueryparam`, `cfstoredproc` and `cflog` against a data dictionary (`samples.py`) that tags columns PCI, PHI or PII. Findings: `sql-injection` (a `#expr#` left in the SQL text), `sensitive-in-log`, `tsql-construct`, `stored-proc`.
-- `tsql.py`: TOP to LIMIT, NOLOCK removed, ISNULL to COALESCE, GETDATE to now(), `dbo.` dropped; `reduce_pci_scope` drops card columns from an INSERT and renumbers the placeholders.
-- `port.py`: binds interpolations in order of appearance, builds the handler, and `check()` validates a model draft (bound parameters, parameters used outside string literals, no sensitive identifiers, no logging, one statement only).
-- `plan.py`: wave rules, cutover dates (no cutover 1 Nov to 15 Jan, none on Friday to Sunday), capacity as peak rps over nodes times rps per node.
-- `narrate.py`: the note is kept only if every cited id was supplied and every number is in the facts.
-- The eval uses 13 labelled snippets written apart from the five sample modules and 9 fixed drafts; the gate fails the build if any is wrong. The scanner is regex based on purpose and does not parse full CFML.
-- Model calls go through the shared gateway; the free CPU tier is slow (10 to 60 seconds) and small, which is why the model is asked for one statement and one short note, both checked.
+- **Waves:** modules with no card data, health data or stored procedure go first, then health data, card data and stored procedures, busiest first within each. Card data outranks the other two. Each wave is planned 14 days after the last, then moved past blocked days.
+- **Load:** peak requests per second are compared with nodes times capacity per node. Above 70 percent is warn and above 85 percent is page.
+- **Fix first:** high-severity findings are listed to fix in place before any migration.
+- **Privacy:** pasted code is not saved. With a gateway set, the rewritten SQL, its parameter names, plan facts and the visitor's address can be sent to it. Values typed into the SQL go along.
+- **Limits:** pasted code is capped at 6,000 characters. A model reply with null content can cause a server error.
+- **Data:** the eval uses 13 labelled snippets written apart from the sample modules, plus 9 fixed drafts.
+- **Not included:** a real database, a payment processor, shadow reads or the cutover itself.
