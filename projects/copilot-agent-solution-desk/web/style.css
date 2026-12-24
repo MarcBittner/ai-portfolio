@@ -1,0 +1,26 @@
+* { box-sizing: border-box; }
+body { margin: 0; font-family: 'Segoe UI', system-ui, sans-serif; background: #f5f4f8; color: #1d1b26; line-height: 1.5; }
+main { max-width: 960px; margin: 0 auto; padding: 20px 14px 60px; }
+h1 { margin: 0 0 6px; font-size: 1.6rem; color: #3b2b72; }
+h2 { font-size: 1.05rem; margin: 18px 0 6px; }
+.note { color: #5d5970; font-size: .86rem; margin: 4px 0; }
+nav, .row, .stages { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 12px 0; }
+button { font: inherit; padding: 8px 12px; border: 1px solid #c9c4dc; border-radius: 6px; background: #fff; cursor: pointer; max-width: 100%; }
+button:disabled { opacity: .5; cursor: default; }
+button.on, button.primary { background: #4b3696; border-color: #4b3696; color: #fff; }
+section, article { background: #fff; border: 1px solid #e2dfee; border-radius: 10px; padding: 16px; }
+article { margin: 10px 0; padding: 10px 14px; }
+label { display: block; font-weight: 600; margin-bottom: 10px; }
+label.check { font-weight: 400; margin: 0; }
+select, textarea, input:not([type='checkbox']) { display: block; width: 100%; max-width: 100%; font: inherit; padding: 8px; border: 1px solid #c9c4dc; border-radius: 6px; margin-top: 4px; }
+form.row input { flex: 1 1 220px; width: auto; margin: 0; }
+.grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; }
+.scroll { overflow-x: auto; max-width: 100%; }
+table { border-collapse: collapse; width: 100%; }
+th, td { text-align: left; padding: 7px 10px; border-bottom: 1px solid #e2dfee; }
+.tag { padding: 2px 8px; border-radius: 10px; font-size: .82rem; white-space: nowrap; }
+.tag.empresa { background: #e3f1e5; } .tag.no-empresa { background: #fdefd2; } .tag.bloqueado { background: #fbdfdf; }
+p.good, li.good { color: #17612a; }
+p.bad, li.bad { color: #9b1c1c; }
+.stages span { padding: 6px 14px; border-radius: 20px; background: #eceaf4; }
+.stages span.on { background: #17612a; color: #fff; }

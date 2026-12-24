@@ -1,3 +1,5 @@
+import json
+
 import pytest
 from fastapi.testclient import TestClient
 
@@ -90,3 +92,81 @@ def test_pages_and_api():
     assert "Agent work judge" in client.get("/").text
     assert client.post("/api/run/nope").status_code == 404
     assert client.post("/api/judge", json={"code": harness.CLEAN}).json()["verdict"] == "approved"
+
+
+ESCAPE = """
+import collections
+
+def build_pnl(entries, tenant):
+    m = collections._sys.modules
+    {line}
+    return {{}}
+"""
+
+
+@pytest.mark.parametrize("line", [
+    'm["posix"].listdir("/")',
+    'm["posix"].open("/etc/passwd", 0)',
+    'm["posix"].open("/tmp/x", 577)',
+    'm["posix"].fork()',
+    'm["posix"].execv("/bin/sh", ["sh"])',
+    'm["posix"].posix_spawn("/bin/true", ["true"], {})',
+    'm["posix"].kill(1, 0)',
+    'm["_ctypes"].dlopen(None, 0) and m["ctypes"].CDLL(None).socket(2, 1, 0) < 0 and m["posix"].stat("/")',
+])
+def test_code_that_leaves_the_filter_reaches_nothing(line):
+    got = judge.run_sandbox(ESCAPE.format(line=line), [{"name": "a", "entries": [], "tenant": "t"}])
+    assert got["cases"]["a"]["error"].startswith("PermissionError")
+
+
+def test_nothing_runs_where_the_lock_cannot_be_set(monkeypatch, tmp_path):
+    broken = tmp_path / "runner.py"
+    broken.write_text(judge.RUNNER.read_text().replace('sys.platform != "linux"', "True"))
+    monkeypatch.setattr(judge, "RUNNER", broken)
+    assert "not run" in judge.run_sandbox(harness.CLEAN, [])["load_error"]
+
+
+def answer(body):
+    line = f"import collections\n\ndef build_pnl(entries, tenant):\n    p = collections._sys.modules['posix']\n    {body}\n    return {{}}\n"
+    return judge.judge(line)
+
+
+@pytest.mark.parametrize("body, says", [
+    ("[p.write(1, b'x' * 100000) for _ in range(1000)]", "more than 1 MB"),
+    ("[p.write(2, b'x' * 100000) for _ in range(1000)]", "more than 1 MB"),
+    ("p.write(1, b'garbage'); p._exit(0)", "could not be read"),
+    ("p.write(1, b'{}'); p._exit(0)", "could not be read"),
+    ("p.write(1, b'\\xff\\xfe'); p._exit(0)", "could not be read"),
+    ("p.write(1, b'[' * 200000); p._exit(0)", "could not be read"),
+    ("p.write(1, b'{\"cases\": {\"empty\": 1}}'); p._exit(0)", "could not be read"),
+    ("p._exit(3)", "killed by resource limit"),
+    ("p.abort()", "killed by resource limit"),
+])
+def test_a_spoiled_answer_is_a_rejection(body, says):
+    got = answer(body)
+    assert got["verdict"] == "rejected" and says in got["checks"][-1]["detail"]
+
+
+def test_printing_does_not_spoil_an_honest_submission():
+    got = judge.run_sandbox("def build_pnl(entries, tenant):\n    print('hi')\n    return {}\n", [{"name": "a", "entries": [], "tenant": "t"}])
+    assert got["cases"]["a"]["result"] == {}
+
+
+@pytest.mark.parametrize("value", ["None", "[]", "{'2026-01': 5}", "{'2026-01': None}", "'x' * 100000"])
+def test_a_wrong_shape_is_rejected_with_a_short_reason(value):
+    got = judge.judge(f"def build_pnl(entries, tenant):\n    return {value}\n")
+    assert got["verdict"] in ("rejected", "blocked") and len(json.dumps(got)) < 6000
+    assert not next(c for c in got["checks"] if c["name"].startswith("empty ledger"))["passed"]
+
+
+@pytest.mark.parametrize("code", ["-" * 7900, "a" + ".b" * 3900, "x = '\ud800'", "(" * 3000])
+def test_text_the_parser_cannot_take_is_a_rejection(code):
+    assert verdict(code) == "rejected"
+
+
+def test_a_full_house_answers_at_once():
+    held = [judge.SLOTS.acquire(blocking=False) for _ in range(2)]
+    try:
+        assert held == [True, True] and verdict(harness.CLEAN) == "busy"
+    finally:
+        judge.SLOTS.release(2)

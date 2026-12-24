@@ -1,0 +1,14 @@
+name: Referral fax reader
+hours_returned_per_week: 70
+clients: 40
+data_stays_in: [us]
+components:
+  - {id: fax, name: Fax line, kind: service, run_by: us, runs_in: [us], holds_patient_data: true}
+  - {id: reader, name: Fax reader, kind: agent, run_by: us, runs_in: [us]}
+  - {id: model, name: Cloud model service, kind: model, run_by: supplier, agreement: true, runs_in: [us]}
+  - {id: ehr, name: Health record, kind: records, run_by: us, runs_in: [us], holds_patient_data: true}
+flows:
+  - {from: fax, to: reader, fields: [document], auth: workload}
+  - {from: reader, to: model, fields: [document], auth: workload}
+  - {from: model, to: reader, fields: [completion], auth: workload}
+  - {from: reader, to: ehr, fields: [member_id, diagnosis, note_text], auth: shared_key, approval: none}

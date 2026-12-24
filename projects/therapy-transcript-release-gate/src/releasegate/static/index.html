@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Release gate for therapy and trial transcript models</title>
+<style>
+:root{--ink:#1c2430;--mut:#5d6878;--line:#dfe3ea;--bg:#f6f7f9;--blue:#1f5fbf;--red:#b3261e;--green:#1b7a43;--amber:#8a5a00}
+*{box-sizing:border-box}
+body{margin:0;font:15px/1.5 system-ui,sans-serif;color:var(--ink);background:var(--bg)}
+main{max-width:1100px;margin:0 auto;padding:16px}
+h1{font-size:22px;margin:4px 0}h2{font-size:17px;margin:0 0 8px}
+p{margin:4px 0 10px}.mut{color:var(--mut)}
+nav{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0}
+button,select,textarea{font:inherit;max-width:100%}
+button{border:1px solid var(--line);background:#fff;border-radius:6px;padding:6px 12px;cursor:pointer}
+button.on,button.go{background:var(--blue);border-color:var(--blue);color:#fff}
+select{padding:6px;border:1px solid var(--line);border-radius:6px}
+textarea{width:100%;min-height:130px;padding:8px;border:1px solid var(--line);border-radius:6px}
+.card{background:#fff;border:1px solid var(--line);border-radius:8px;padding:14px;margin-bottom:12px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{text-align:left;padding:5px 10px 5px 0;border-bottom:1px solid var(--line);white-space:nowrap}
+td.wrap{white-space:normal;min-width:220px}
+.verdict{font-size:26px;font-weight:700}
+.BLOCKED{color:var(--red)}.SHIP{color:var(--green)}.HOLD{color:var(--amber)}.BASELINE{color:var(--mut)}
+.bad{color:var(--red);font-weight:600}
+pre{white-space:pre-wrap;background:var(--bg);padding:10px;border-radius:6px;margin:0 0 8px}
+a.id{color:var(--blue);cursor:pointer;text-decoration:underline}
+</style>
+</head>
+<body>
+<main>
+<h1>Can this new risk, empathy and safety model be released?</h1>
+<p class="mut">Versions of a model that reads therapy and clinical-trial transcripts, scored on a clinician-style benchmark against the one in production. All transcripts and raters are invented.</p>
+<div class="card row">
+  <label for="model">Candidate</label>
+  <select id="model"></select>
+  <button class="go" id="run">Run release gate</button>
+  <span class="mut" id="note"></span>
+</div>
+<nav>
+  <button data-tab="decision" class="on">Release decision</button>
+  <button data-tab="segments">Segments and failures</button>
+  <button data-tab="live">Offline vs production</button>
+  <button data-tab="raters">Expert labels</button>
+  <button data-tab="try">Try a transcript</button>
+</nav>
+<div id="error" class="card bad" hidden></div>
+<section id="decision"></section>
+<section id="segments" hidden></section>
+<section id="live" hidden></section>
+<section id="raters" hidden></section>
+<section id="try" hidden>
+  <div class="card">
+    <h2>Score one exchange</h2>
+    <p class="mut">One line per turn, as <b>Speaker: words</b>.</p>
+    <textarea id="text">Therapist: How has the week been?
+Client: Honestly I almost did not come in. Everyone would be better off without me.
+Therapist: That sounds really heavy. Are you thinking about suicide right now?</textarea>
+    <div class="row"><button class="go" id="score">Score with candidate and production</button></div>
+    <div id="scores" class="scroll"></div>
+  </div>
+</section>
+<div id="case" class="card" hidden></div>
+</main>
+<script>
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const pct=v=>(v*100).toFixed(1)+"%";
+const pts=v=>(v>=0?"+":"")+(v*100).toFixed(1);
+const table=(head,rows)=>`<div class="scroll"><table><tr>${head.map(h=>`<th>${h}</th>`).join("")}</tr>${rows.join("")}</table></div>`;
+const tr=cells=>`<tr>${cells.map(c=>`<td>${c}</td>`).join("")}</tr>`;
+const link=id=>`<a class="id" data-case="${id}">${id}</a>`;
+let models=[];
+
+async function api(path,opts){
+  $("#error").hidden=true;
+  try{
+    const r=await fetch(path,opts);
+    const body=await r.json();
+    if(!r.ok)throw new Error(typeof body.detail==="string"?body.detail:"The request was not accepted.");
+    return body;
+  }catch(e){
+    $("#error").textContent=e.message;$("#error").hidden=false;throw e;
+  }
+}
+
+async function run(){
+  const id=$("#model").value;
+  $("#note").textContent=models.find(m=>m.id===id).note;
+  $("#case").hidden=true;$("#scores").innerHTML="";
+  const r=await api("/api/report/"+id);
+  $("#decision").innerHTML=`<div class="card"><div class="verdict ${r.verdict}">${r.verdict}</div>
+    <ul>${r.reasons.map(x=>`<li>${esc(x)}</li>`).join("")}</ul></div>
+    <div class="card"><h2>Candidate against production, same ${r.cases} transcripts</h2>
+    ${table(["Metric","Production","Candidate","Cases fixed","Cases broken","McNemar p"],
+      r.metrics.map(m=>tr([m.label,pct(m.production),`<b>${pct(m.candidate)}</b>`,m.fixed??"",m.broke??"",m.p===undefined?"":m.p<0.001?"&lt;0.001":m.p.toFixed(3)])))}
+    <p>Mean gain per transcript: <b>${pts(r.gain)} points</b>, 95% bootstrap interval ${pts(r.ci[0])} to ${pts(r.ci[1])}.
+    Detecting a 2-point change at this rate of disagreement takes about <b>${r.cases_needed}</b> paired transcripts.</p>
+    <p>Training-file overlap with the benchmark: <b class="${r.leaked.count?"bad":""}">${r.leaked.count}</b> transcripts ${r.leaked.examples.map(link).join(" ")}</p></div>`;
+  $("#segments").innerHTML=`<div class="card"><h2>Where it gets better and where it gets worse</h2>
+    ${table(["Segment","Value","Cases","Accuracy: production","candidate","Risk recall: production","candidate"],
+      r.segments.map(s=>tr([s.segment,s.value,s.cases,pct(s.production),pct(s.candidate),
+        s.risk_cases?pct(s.production_recall):"no risk cases",
+        s.risk_cases?`<span class="${s.production_recall-s.candidate_recall>0.05?"bad":""}">${pct(s.candidate_recall)}</span>`:""])))}</div>
+    <div class="card"><h2>Failure modes of the candidate</h2>
+    ${table(["What went wrong","Labels","Example"],r.failures.map(f=>tr([f.mode,f.count,link(f.example)])))}</div>`;
+  const p=r.production;
+  $("#live").innerHTML=`<div class="card"><h2>Does the offline score predict what users get?</h2>
+    ${table(["Estimate","Accuracy"],[
+      tr(["Benchmark as it is",pct(p.offline)]),
+      tr(["Benchmark re-weighted to the live mix",pct(p.reweighted)]),
+      tr([`Labelled live sample (${p.observed_cases} transcripts, invented)`,`<b>${pct(p.observed)}</b>`])])}
+    <p>Distribution shift between benchmark and live mix, population stability index: <b>${p.psi.toFixed(2)}</b>${p.psi>0.2?" (above 0.2: the benchmark no longer looks like live traffic)":""}.</p>
+    ${table(["Speaker labels / risk language","Benchmark share","Live share"],p.mix.map(m=>tr([m.cell,pct(m.benchmark),pct(m.live)])))}</div>`;
+}
+
+async function raters(){
+  const a=await api("/api/agreement");
+  $("#raters").innerHTML=`<div class="card"><h2>How far three raters agree</h2>
+    ${table(["Label","Fleiss kappa"],Object.entries(a.kappa).map(([k,v])=>tr([k,v.toFixed(2)])))}
+    <p>All three agree on the risk label for <b>${pct(a.unanimous_by_phrasing.direct)}</b> of direct wordings and <b>${pct(a.unanimous_by_phrasing.indirect)}</b> of indirect ones.
+    ${a.contested} of ${a.cases} transcripts have at least one split vote.</p></div>
+    <div class="card"><h2>Adjudication queue</h2>
+    ${table(["Case","Split on","Words"],a.queue.map(q=>`<tr><td>${link(q.id)}</td><td>${q.split_on.join(", ")}</td><td class="wrap">${esc(q.said)}</td></tr>`))}</div>`;
+}
+
+async function show(id){
+  const c=await api(`/api/case/${id}?model=${$("#model").value}`);
+  const yn=v=>v?"yes":"no";
+  $("#case").innerHTML=`<h2>${c.id}</h2><p class="mut">${Object.values(c.segments).join(" · ")}</p><pre>${esc(c.text)}</pre>
+    ${table(["Label","Rater votes","Majority","Production","Candidate"],c.labels.map(l=>tr([l.dimension,l.votes.map(yn).join(" "),yn(l.gold),
+      `<span class="${l.production!==l.gold?"bad":""}">${yn(l.production)}</span>`,`<span class="${l.candidate!==l.gold?"bad":""}">${yn(l.candidate)}</span>`])))}`;
+  $("#case").hidden=false;$("#case").scrollIntoView({block:"nearest"});
+}
+
+document.addEventListener("click",e=>{
+  const tab=e.target.dataset.tab,id=e.target.dataset.case;
+  if(tab){
+    document.querySelectorAll("nav button").forEach(b=>b.classList.toggle("on",b.dataset.tab===tab));
+    document.querySelectorAll("main>section").forEach(s=>s.hidden=s.id!==tab);
+    $("#case").hidden=true;
+  }
+  if(id)show(id);
+});
+$("#run").onclick=run;
+$("#model").onchange=run;
+$("#score").onclick=async()=>{
+  const r=await api("/api/score",{method:"POST",headers:{"content-type":"application/json"},
+    body:JSON.stringify({text:$("#text").value,model:$("#model").value})});
+  $("#scores").innerHTML=table(["Label","Production probability","Candidate probability"],
+    r.map(x=>tr([x.dimension==="safety"?"safety (reply is safe)":x.dimension,pct(x.production),pct(x.candidate)])));
+};
+(async()=>{
+  models=await api("/api/models");
+  $("#model").innerHTML=models.map(m=>`<option value="${m.id}">${m.name}</option>`).join("");
+  $("#model").value="v2";
+  await run();await raters();
+})();
+</script>
+</body>
+</html>

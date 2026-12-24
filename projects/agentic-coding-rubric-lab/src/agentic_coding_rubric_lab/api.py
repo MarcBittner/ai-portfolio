@@ -6,10 +6,10 @@ from contextlib import asynccontextmanager
 from pathlib import Path
 
 from fastapi import FastAPI, HTTPException, Request
-from fastapi.responses import FileResponse, PlainTextResponse
+from fastapi.responses import FileResponse, JSONResponse, PlainTextResponse
 from pydantic import BaseModel
 
-from . import agents, corpus, env, grading, live, llm
+from . import agents, corpus, env, grading, live, llm, sandbox
 from .rubric import CRITERIA, Rubric, default_rubric
 from .schema import ExportRecord, to_export
 from .tasks import BY_ID, FAMILIES, TASKS
@@ -28,6 +28,11 @@ async def lifespan(_: FastAPI):
 
 
 app = FastAPI(title="agentic-coding-rubric-lab", version="0.1.0", lifespan=lifespan)
+
+
+@app.exception_handler(sandbox.Busy)
+def busy(_: Request, e: sandbox.Busy):
+    return JSONResponse({"detail": str(e)}, status_code=503)
 
 
 def visitor(request: Request) -> str:
@@ -80,7 +85,7 @@ def run(req: RunReq, request: Request):
         raise HTTPException(404, "unknown task")
     task = BY_ID[req.task_id]
     if req.agent in agents.AGENTS:
-        return _public(corpus.build()[f"{task.id}:{req.agent}"])
+        return _public(corpus.ready()[f"{task.id}:{req.agent}"])
     if req.agent in agents.LLM_AGENTS:
         return _public(_store(live.run_llm_agent(task, req.agent, visitor(request))))
     raise HTTPException(404, "unknown agent")
@@ -88,7 +93,7 @@ def run(req: RunReq, request: Request):
 
 @app.get("/api/attempt/{attempt_id:path}")
 def attempt(attempt_id: str):
-    rec = corpus.build().get(attempt_id) or live_runs.get(attempt_id)
+    rec = live_runs.get(attempt_id) or corpus.ready().get(attempt_id)
     if not rec:
         raise HTTPException(404, "unknown attempt")
     return _public(rec)
@@ -101,18 +106,20 @@ def rubric_default():
 
 @app.post("/api/grade")
 def grade(rubric: Rubric):
+    corpus.ready()
     rows = corpus.rescored(rubric)
     return {"rows": rows, "benchmark": corpus.benchmark(rubric)["rows"]}
 
 
 @app.get("/api/benchmark")
 def benchmark():
+    corpus.ready()
     return corpus.benchmark()
 
 
 @app.get("/api/export/{attempt_id:path}")
 def export_one(attempt_id: str):
-    rec = corpus.build().get(attempt_id) or live_runs.get(attempt_id)
+    rec = live_runs.get(attempt_id) or corpus.ready().get(attempt_id)
     if not rec:
         raise HTTPException(404, "unknown attempt")
     return to_export(rec, grading.SEED)
@@ -120,7 +127,7 @@ def export_one(attempt_id: str):
 
 @app.get("/api/export.jsonl")
 def export_all():
-    lines = [json.dumps(to_export(r, grading.SEED), sort_keys=True) for r in corpus.get_corpus() if r["verdict"] != "clean"]
+    lines = [json.dumps(to_export(r, grading.SEED), sort_keys=True) for r in corpus.ready().values() if r["verdict"] != "clean"]
     return PlainTextResponse("\n".join(lines) + "\n", media_type="application/x-ndjson")
 
 
@@ -135,7 +142,7 @@ class ExplainReq(BaseModel):
 
 @app.post("/api/explain")
 def explain(req: ExplainReq, request: Request):
-    rec = corpus.build().get(req.attempt_id) or live_runs.get(req.attempt_id)
+    rec = live_runs.get(req.attempt_id) or corpus.ready().get(req.attempt_id)
     if not rec:
         raise HTTPException(404, "unknown attempt")
     return live.explain(rec, visitor(request))

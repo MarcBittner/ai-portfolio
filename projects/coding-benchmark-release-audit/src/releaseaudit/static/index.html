@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Coding benchmark release audit</title>
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<header>
+  <div>
+    <p class="eyebrow">Coding agent benchmark, release candidate 3. 6 small coding tasks, 3 agents, 72 finished runs. Invented data.</p>
+    <h1 id="verdict">Loading</h1>
+    <p class="lede">For the person who signs off a benchmark. A score is only as good as the hidden tests behind it, so this
+      page runs each task's tests on patches known to be right or wrong. <strong id="next"></strong></p>
+  </div>
+  <div class="actions">
+    <button id="publish" class="primary">Publish release</button>
+    <button id="reset">Reset sample data</button>
+  </div>
+</header>
+<p id="notice" role="status" hidden></p>
+<main>
+  <section id="board" aria-label="Runs by task and agent"></section>
+  <section id="detail" aria-label="Selected task"></section>
+</main>
+<script src="/static/app.js"></script>
+</body>
+</html>

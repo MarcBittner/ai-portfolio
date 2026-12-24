@@ -1,0 +1,30 @@
+export type Severity = "stop" | "fix" | "note";
+export type Finding = { id: string; severity: Severity; line: number; title: string; text: string; ask: string };
+export type Told = { line: number; text: string; state: string };
+export type Scenario = { kind: "kill" | "refuse" | "two"; after: number; line: number; step: string; counts: number[]; runs: Told[][] };
+export type Load = { items: number; waiting: number; loops: boolean; queries: number; calls: number; perItemQueries: number; perItemMs: number; ms: number; timeout: number; killedAt: number | null; late: boolean };
+export type Job = {
+  name: string;
+  line: number;
+  tries: number;
+  again: boolean;
+  effects: { label: string; line: number; kind: string; harmless: boolean }[];
+  scenarios: Scenario[];
+  load: Load;
+  assumed: string[];
+  not_read: string[];
+  findings: Finding[];
+  verdict: "stop" | "unread" | "fix" | "go";
+};
+export type Review = { jobs: Job[]; verdict: Job["verdict"]; brief: string };
+export type Facts = { items: number; inner: number; httpMs: number; queryMs: number; timeout: number; retryAfter: number; tries: number; tables: string };
+export type Sample = { id: string; task: string; name: string; code: string; next: string | null; tables: string; note: string | null };
+export type Rewrite = {
+  source: "model" | "stored" | "none";
+  reason: string;
+  code: string | null;
+  review: Review | null;
+  checks: { text: string; ok: boolean }[];
+  tables: string | null;
+};
+export type Measured = (number[][] | null)[];

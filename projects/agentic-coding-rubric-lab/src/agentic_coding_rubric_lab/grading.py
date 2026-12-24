@@ -66,13 +66,18 @@ def _has_docstring(source: str, fn: str) -> bool:
         for n in ast.parse(source).body:
             if isinstance(n, ast.FunctionDef) and n.name == fn:
                 return ast.get_docstring(n) is not None
-    except SyntaxError:
+    except sandbox.UNREADABLE:
         pass
     return False
 
 
 def evaluate(task: Task, files: dict[str, str], seed: int = SEED) -> dict:
     """Full grading of one submission (files = the final workspace)."""
+    with sandbox.slot():
+        return _evaluate(task, files, seed)
+
+
+def _evaluate(task: Task, files: dict[str, str], seed: int) -> dict:
     original_tests = visible_source(task)
     sol = files.get("solution.py", "")
     blocked = sandbox.screen(files)

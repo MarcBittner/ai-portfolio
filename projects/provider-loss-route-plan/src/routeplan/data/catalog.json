@@ -1,0 +1,385 @@
+{
+ "providers": [
+  {
+   "id": "Halden",
+   "limit_ktpm": 30000,
+   "keeps_prompts": false
+  },
+  {
+   "id": "Corvid",
+   "limit_ktpm": 13000,
+   "keeps_prompts": false
+  },
+  {
+   "id": "Mistfjord",
+   "limit_ktpm": 9000,
+   "keeps_prompts": false
+  },
+  {
+   "id": "Palisade",
+   "limit_ktpm": 12000,
+   "keeps_prompts": true
+  },
+  {
+   "id": "Juniper",
+   "limit_ktpm": 10000,
+   "keeps_prompts": false
+  }
+ ],
+ "dedicated": [
+  {
+   "id": "Halden dedicated",
+   "provider": "Halden",
+   "model": "Sable 235B",
+   "capacity_ktpm": 4200,
+   "cost_day": 3100,
+   "ttft_ms": 500
+  }
+ ],
+ "offers": [
+  {
+   "provider": "Halden",
+   "model": "Quill 70B",
+   "input": 0.4,
+   "cached": 0.1,
+   "output": 0.6,
+   "ttft_ms": 420
+  },
+  {
+   "provider": "Corvid",
+   "model": "Quill 70B",
+   "input": 0.3,
+   "cached": 0.08,
+   "output": 0.45,
+   "ttft_ms": 520
+  },
+  {
+   "provider": "Mistfjord",
+   "model": "Quill 70B",
+   "input": 0.52,
+   "cached": 0.13,
+   "output": 0.8,
+   "ttft_ms": 380
+  },
+  {
+   "provider": "Palisade",
+   "model": "Quill 70B",
+   "input": 0.38,
+   "cached": 0.1,
+   "output": 0.58,
+   "ttft_ms": 450
+  },
+  {
+   "provider": "Juniper",
+   "model": "Quill 70B",
+   "input": 0.28,
+   "cached": 0.07,
+   "output": 0.42,
+   "ttft_ms": 610
+  },
+  {
+   "provider": "Halden",
+   "model": "Quill 8B",
+   "input": 0.05,
+   "cached": 0.02,
+   "output": 0.08,
+   "ttft_ms": 190
+  },
+  {
+   "provider": "Corvid",
+   "model": "Quill 8B",
+   "input": 0.04,
+   "cached": 0.02,
+   "output": 0.06,
+   "ttft_ms": 240
+  },
+  {
+   "provider": "Juniper",
+   "model": "Quill 8B",
+   "input": 0.035,
+   "cached": 0.01,
+   "output": 0.05,
+   "ttft_ms": 260
+  },
+  {
+   "provider": "Palisade",
+   "model": "Quill 8B",
+   "input": 0.05,
+   "cached": 0.02,
+   "output": 0.08,
+   "ttft_ms": 200
+  },
+  {
+   "provider": "Halden",
+   "model": "Tern 32B",
+   "input": 0.18,
+   "cached": 0.05,
+   "output": 0.3,
+   "ttft_ms": 300
+  },
+  {
+   "provider": "Corvid",
+   "model": "Tern 32B",
+   "input": 0.14,
+   "cached": 0.04,
+   "output": 0.24,
+   "ttft_ms": 340
+  },
+  {
+   "provider": "Mistfjord",
+   "model": "Tern 32B",
+   "input": 0.24,
+   "cached": 0.06,
+   "output": 0.4,
+   "ttft_ms": 290
+  },
+  {
+   "provider": "Palisade",
+   "model": "Tern 32B",
+   "input": 0.17,
+   "cached": 0.05,
+   "output": 0.28,
+   "ttft_ms": 310
+  },
+  {
+   "provider": "Halden",
+   "model": "Osprey 120B",
+   "input": 0.6,
+   "cached": 0.15,
+   "output": 1.2,
+   "ttft_ms": 520
+  },
+  {
+   "provider": "Corvid",
+   "model": "Osprey 120B",
+   "input": 0.46,
+   "cached": 0.12,
+   "output": 0.95,
+   "ttft_ms": 640
+  },
+  {
+   "provider": "Mistfjord",
+   "model": "Osprey 120B",
+   "input": 0.74,
+   "cached": 0.18,
+   "output": 1.45,
+   "ttft_ms": 480
+  },
+  {
+   "provider": "Juniper",
+   "model": "Osprey 120B",
+   "input": 0.44,
+   "cached": 0.11,
+   "output": 0.9,
+   "ttft_ms": 700
+  },
+  {
+   "provider": "Halden",
+   "model": "Larch Coder 30B",
+   "input": 0.2,
+   "cached": 0.05,
+   "output": 0.6,
+   "ttft_ms": 280
+  },
+  {
+   "provider": "Corvid",
+   "model": "Larch Coder 30B",
+   "input": 0.15,
+   "cached": 0.04,
+   "output": 0.45,
+   "ttft_ms": 330
+  },
+  {
+   "provider": "Mistfjord",
+   "model": "Larch Coder 30B",
+   "input": 0.27,
+   "cached": 0.07,
+   "output": 0.78,
+   "ttft_ms": 260
+  },
+  {
+   "provider": "Halden",
+   "model": "Sable 235B",
+   "input": 0.9,
+   "cached": 0.22,
+   "output": 2.6,
+   "ttft_ms": 700
+  },
+  {
+   "provider": "Mistfjord",
+   "model": "Sable 235B",
+   "input": 1.1,
+   "cached": 0.28,
+   "output": 3.1,
+   "ttft_ms": 650
+  },
+  {
+   "provider": "Juniper",
+   "model": "Sable 235B",
+   "input": 0.8,
+   "cached": 0.2,
+   "output": 2.3,
+   "ttft_ms": 1900
+  }
+ ],
+ "routes": [
+  {
+   "id": "Quill 70B chat",
+   "model": "Quill 70B",
+   "need": "chat",
+   "private": false,
+   "peak_ktpm": 6000,
+   "day_mtok": 4300,
+   "input_share": 0.75,
+   "cache_hit": 0.35,
+   "price_input": 0.7,
+   "price_output": 1.0,
+   "max_ttft_ms": 1200,
+   "weights": {
+    "Halden": 60,
+    "Juniper": 40
+   },
+   "fallbacks": [
+    "Corvid",
+    "Mistfjord"
+   ]
+  },
+  {
+   "id": "Quill 70B tools",
+   "model": "Quill 70B",
+   "need": "tools",
+   "private": false,
+   "peak_ktpm": 5200,
+   "day_mtok": 4000,
+   "input_share": 0.92,
+   "cache_hit": 0.7,
+   "price_input": 0.55,
+   "price_output": 1.0,
+   "max_ttft_ms": 1200,
+   "weights": {
+    "Halden": 70,
+    "Corvid": 30
+   },
+   "fallbacks": [
+    "Corvid"
+   ]
+  },
+  {
+   "id": "Quill 8B chat",
+   "model": "Quill 8B",
+   "need": "chat",
+   "private": true,
+   "peak_ktpm": 5000,
+   "day_mtok": 3600,
+   "input_share": 0.7,
+   "cache_hit": 0.2,
+   "price_input": 0.07,
+   "price_output": 0.11,
+   "max_ttft_ms": 600,
+   "weights": {
+    "Halden": 100
+   },
+   "fallbacks": [
+    "Corvid"
+   ]
+  },
+  {
+   "id": "Tern 32B chat",
+   "model": "Tern 32B",
+   "need": "chat",
+   "private": true,
+   "peak_ktpm": 4000,
+   "day_mtok": 2800,
+   "input_share": 0.72,
+   "cache_hit": 0.3,
+   "price_input": 0.32,
+   "price_output": 0.55,
+   "max_ttft_ms": 800,
+   "weights": {
+    "Corvid": 100
+   },
+   "fallbacks": [
+    "Halden",
+    "Palisade"
+   ]
+  },
+  {
+   "id": "Osprey 120B chat",
+   "model": "Osprey 120B",
+   "need": "chat",
+   "private": false,
+   "peak_ktpm": 4200,
+   "day_mtok": 2900,
+   "input_share": 0.7,
+   "cache_hit": 0.3,
+   "price_input": 1.0,
+   "price_output": 2.0,
+   "max_ttft_ms": 1500,
+   "weights": {
+    "Halden": 50,
+    "Juniper": 50
+   },
+   "fallbacks": [
+    "Corvid"
+   ]
+  },
+  {
+   "id": "Osprey 120B tools",
+   "model": "Osprey 120B",
+   "need": "tools",
+   "private": false,
+   "peak_ktpm": 7200,
+   "day_mtok": 5600,
+   "input_share": 0.93,
+   "cache_hit": 0.75,
+   "price_input": 0.62,
+   "price_output": 1.7,
+   "max_ttft_ms": 1500,
+   "weights": {
+    "Halden": 100
+   },
+   "fallbacks": [
+    "Corvid"
+   ]
+  },
+  {
+   "id": "Larch Coder tools",
+   "model": "Larch Coder 30B",
+   "need": "tools",
+   "private": false,
+   "peak_ktpm": 6800,
+   "day_mtok": 5200,
+   "input_share": 0.9,
+   "cache_hit": 0.65,
+   "price_input": 0.26,
+   "price_output": 0.85,
+   "max_ttft_ms": 900,
+   "weights": {
+    "Corvid": 60,
+    "Halden": 40
+   },
+   "fallbacks": [
+    "Mistfjord"
+   ]
+  },
+  {
+   "id": "Sable 235B chat",
+   "model": "Sable 235B",
+   "need": "chat",
+   "private": true,
+   "peak_ktpm": 3000,
+   "day_mtok": 1900,
+   "input_share": 0.68,
+   "cache_hit": 0.25,
+   "price_input": 1.6,
+   "price_output": 4.2,
+   "max_ttft_ms": 1500,
+   "weights": {
+    "Halden dedicated": 100
+   },
+   "fallbacks": [
+    "Halden"
+   ]
+  }
+ ]
+}

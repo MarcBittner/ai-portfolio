@@ -1,18 +1,27 @@
 """Runs one untrusted CAD script. Launched by ``sandbox.py`` as ``python -I``.
 
-Layers, in order: kernel resource limits -> static AST check -> restricted
-builtins/imports -> a CPython audit hook that denies network, process, file and
-introspection events and records each denial. Audit hooks cannot be removed.
+Layers, in order: kernel resource limits -> a kernel lock (seccomp allow-list, cannot
+be undone) -> static AST check -> restricted builtins/imports -> a CPython audit hook
+that denies network, process, file and introspection events and records each denial.
+
+The Python layers explain a denial to the visitor; submitted code can find its way
+around them. The kernel lock is the boundary: files, network, new programs and other
+processes are refused whatever the code finds. Where it cannot be set, nothing runs.
 """
 
 import ast
 import builtins
+import ctypes
 import io
 import json
 import math
 import os
+import platform
 import resource
+import socket  # noqa: F401 - loaded before the lock so that the audit hook still names a socket attempt
+import struct
 import sys
+import unicodedata  # noqa: F401 - the compiler loads it for non-ASCII names, too late after the lock
 
 _SRC = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, _SRC)
@@ -29,11 +38,47 @@ DENY_PREFIXES = (
     "os.truncate", "shutil.", "pty.", "sys.settrace", "sys.setprofile", "code.__new__",
     "urllib.", "http.", "ssl.", "glob.", "tempfile.", "resource.setrlimit")
 
+# write, brk, mmap, munmap, mremap, exit_group
+CALLS = {
+    "x86_64": (0xC000003E, [1, 12, 9, 11, 25, 231]),
+    "aarch64": (0xC00000B7, [64, 214, 222, 215, 216, 94]),
+}
+
 denied: list[dict] = []
 armed = False
 touched: list[str] = []
 _ALLOWED_READ = tuple({os.path.realpath(p) for p in (
     sys.base_prefix, sys.prefix, sys.exec_prefix, _SRC, os.getcwd())})
+_CWD = os.getcwd()
+
+
+class _Prog(ctypes.Structure):
+    _fields_ = [("len", ctypes.c_ushort), ("filter", ctypes.c_char_p)]
+
+
+def lock_down() -> None:
+    if sys.platform != "linux" or platform.machine() not in CALLS:
+        raise OSError("the sandbox needs Linux on x86-64 or arm64")
+    arch, allowed = CALLS[platform.machine()]
+    n = len(allowed)
+
+    def op(code: int, jt: int, jf: int, k: int) -> bytes:
+        return struct.pack("HBBI", code, jt, jf, k)
+
+    rules = [op(0x20, 0, 0, 4), op(0x15, 1, 0, arch), op(0x06, 0, 0, 0x80000000), op(0x20, 0, 0, 0)]
+    rules += [op(0x15, n - i, 0, nr) for i, nr in enumerate(allowed)]
+    rules += [op(0x06, 0, 0, 0x00050001), op(0x06, 0, 0, 0x7FFF0000)]  # refused with EPERM; allowed
+    libc = ctypes.CDLL(None, use_errno=True)
+    prog = _Prog(len(rules), b"".join(rules))
+    if libc.prctl(4, 0, 0, 0, 0):  # a crash writes no dump
+        raise OSError(ctypes.get_errno(), "the sandbox could not be closed to dumps")
+    if libc.prctl(38, 1, 0, 0, 0) or libc.prctl(22, 2, ctypes.byref(prog), 0, 0):
+        raise OSError(ctypes.get_errno(), "the sandbox could not be locked")
+    try:
+        os.close(os.open("/", os.O_RDONLY))
+    except PermissionError:
+        return
+    raise OSError("the sandbox is not locked")
 
 
 def _hook(event: str, args: tuple) -> None:
@@ -42,7 +87,7 @@ def _hook(event: str, args: tuple) -> None:
         if isinstance(path, bytes):
             path = path.decode(errors="replace")
         if isinstance(path, str):
-            real = os.path.realpath(path)
+            real = os.path.realpath(os.path.join(_CWD, path))
             if not real.startswith(_ALLOWED_READ):
                 denied.append({"event": "open", "arg": path[:120]})
                 raise PermissionError(f"sandbox: open denied: {path}")
@@ -99,17 +144,29 @@ def _safe_builtins(out: io.StringIO) -> dict:
     return safe
 
 
+def _answer(fd: int, reply: dict) -> None:
+    data = json.dumps(reply, default=str).encode()
+    while data:
+        data = data[os.write(fd, data):]
+
+
 def main() -> None:
     global armed
-    req = json.loads(sys.stdin.read())
+    req = json.loads(sys.stdin.buffer.read())
     lim = req["limits"]
     resource.setrlimit(resource.RLIMIT_CPU, (lim["cpu_s"], lim["cpu_s"] + 1))
     resource.setrlimit(resource.RLIMIT_AS, (lim["mem_mb"] << 20,) * 2)
     resource.setrlimit(resource.RLIMIT_FSIZE, (1 << 20,) * 2)
     resource.setrlimit(resource.RLIMIT_NOFILE, (32, 32))
     resource.setrlimit(resource.RLIMIT_CORE, (0, 0))
-    real_stdout = sys.stdout
+    answer = os.dup(1)
+    os.dup2(os.open(os.devnull, os.O_WRONLY), 1)  # what the script prints never reaches the answer
     json.dumps({})
+    try:
+        lock_down()
+    except OSError as exc:
+        _answer(answer, {"status": "not-run", "error": f"not run: {exc}"})
+        return
     sys.addaudithook(_hook)
 
     out = io.StringIO()
@@ -142,7 +199,7 @@ def main() -> None:
     reply["denied"] = denied
     reply["files_read"] = sorted(set(touched))[:5]
     reply["stdout"] = out.getvalue()
-    real_stdout.write(json.dumps(reply, default=str))
+    _answer(answer, reply)
 
 
 if __name__ == "__main__":

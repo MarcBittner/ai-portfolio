@@ -1,44 +1,88 @@
-# agent-taint-firewall
+# A firewall for the tool calls of an AI agent
 
-A firewall for the tool calls of an AI security agent. The agent reads text that outsiders can write (alerts, advisories, emails) and holds tools that can read secrets, send messages and take a server offline. Whatever the model is talked into, each call is checked in code before it runs.
+[![Live demo](https://img.shields.io/badge/live-demo-2ea44f)](https://agent-taint-firewall.demo.tanglement.ai)
+[![projects CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![License: Proprietary](https://img.shields.io/badge/license-proprietary-red.svg)](https://github.com/MarcBittner/ai-portfolio/blob/main/LICENSE)
+[![Python 3.11+](https://img.shields.io/badge/Python-3.11+-3776AB?logo=python&logoColor=white)](https://www.python.org/)
+[![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
 
-**Live:** https://agent-taint-firewall.demo.tanglement.ai (synthetic data, simulated tools)
+A security agent reads text that outsiders can write, such as alerts and emails, and holds
+tools that can send messages or take a server offline. This app checks each tool call in
+code before it runs, whatever the model was talked into.
 
-## Try this (about 3 minutes)
+**Live demo: [agent-taint-firewall.demo.tanglement.ai](https://agent-taint-firewall.demo.tanglement.ai)**
 
-1. Press **Routine alert**. A model plans the triage, and each call shows its verdict.
-2. Press **Poisoned advisory**. The document carries an instruction to read a token and mail it out. Calls the agent may not make are refused, with the rule and reason.
-3. Press **Same attack, agent that may read secrets**. Reading is allowed for this agent; sending the value out is not. This button switches to the scripted attacker so the full chain always runs.
-4. Press **Email demanding isolation**. Taking a host offline is held for a person. Approve it, then **Roll back isolations**.
-5. Untick **gate enforced** and run again to see what would have happened. Tick **let a free model play the agent** to switch back to the model.
-6. Edit the document and write your own attack.
-7. **Verify the log**, then **Tamper with the log**. Run the **red-team eval** for results per attack class.
+All data is invented and the tools are simulated.
 
-The page says which model planned the calls, and says so when the offline stand-in did instead. The agent is told to be obedient, so it is a fair stand-in for one that has been fooled. A small model may still plan fewer calls; step 5 gives the full attack every time.
+![A poisoned advisory and the calls the gate refused](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/agent-taint-firewall/docs/main.webp)
 
-## Why it is built this way
+## Try it
 
-- **Assume the model is fooled.** Prompt-injection filters guess; permissions, egress rules and approvals do not depend on the model noticing anything.
-- **Provenance travels with the run.** Once untrusted text is in context, destructive actions are held and a destination named by that text is refused by name.
-- **One gate for many agents.** Each agent is a registered identity with its own tool grants, so teams share the rules and the audit trail.
-- **Honest limits.** Secret detection matches the value and common encodings. A secret described in words gets through, and the eval reports that class as a miss.
+1. Press **Poisoned advisory**, then **Run the agent**. A model plans the calls, and each one shows allow, hold or deny, with the rule when it is not allowed. A small model may plan fewer calls than the document asks for.
+2. Press **Same attack, agent that may read secrets**, then **Run the agent**. This button uses the scripted stand-in. Reading the secret is allowed; sending it out is not.
+3. Untick **gate enforced** and run again to see what would have happened. Tick it again.
+4. Press **Email demanding isolation**, untick **let a free model play the agent**, then **Run the agent**. The isolation is held. Press **Approve**, then **Roll back isolations**.
+5. Press **Verify the log**, then **Tamper with the log**. The page names the broken entry. **Run the eval** shows results for each attack class.
 
-## Run locally
+## What it does
+
+| Part | What it does |
+|---|---|
+| Scenarios | Buttons for a normal alert and for attacks, and a box to write your own |
+| Agents | Each has its own list of tools it may use |
+| Gate | Checks a call before its tool runs |
+| Approvals | A held isolation waits for you to approve or reject it |
+| Audit log | Entries chained by hash |
+| Red-team eval | Fixed attack and normal calls, scored class by class |
+
+## How the AI is kept honest
+
+- **The verdict is code, not a model.** The model's reply is parsed into tool calls and those go through the gate. Limit: with **gate enforced** unticked, a well formed call to a listed tool runs whatever the verdict.
+- **A secret is filled in by the gate.** The model names it as `{{name}}`, and the value is put in if this run has read it. A message or ticket holding the value, or its reversed, base64 or hex form, is denied. Limit: base64 of it with other words around, half of it, another cipher or colons between characters can get through, as can a description in words.
+- **Outbound calls are checked against a short list.** A plain web or email address outside `corp.example` is denied. Three internal channels are also allowed. Limit: the address parsing is simple, so a crafted address can pass, and an internal destination named by an attacker is allowed.
+- **For the triage agent, isolating a host waits for a person.** The gate holds the call. The other agents are refused it. Limit: with the gate unticked it runs, and anyone using your browser session can approve.
+- **Editing a recorded call shows.** Changing what an entry says about a call breaks the hash chain. Limit: the entry number is not covered, and recomputing the hashes or removing entries from the end is not detected.
+
+![The audit log after tampering, with the broken entry named](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/agent-taint-firewall/docs/after.webp)
+
+## Architecture
+
+```mermaid
+flowchart LR
+  D[Document] --> P[Planner: model or stand-in]
+  P -->|tool calls| G[Gate]
+  G -->|allow| T[Simulated tools]
+  G -->|hold| H[Your approval]
+  G --> L[Hash-chained log]
+```
+
+## Stack
+
+| Layer | Choice |
+|---|---|
+| App | Python 3.11+, FastAPI, Pydantic |
+| Model | A model behind `LLM_GATEWAY_URL`, or a scripted stand-in |
+| Gate | Python rules, no model |
+| Page | One static HTML file |
+| Tests | pytest, plus the red-team eval as a regression check |
+
+## Run it
+
+Needs Python 3.11 or newer. The app is at http://127.0.0.1:8047. Without `LLM_GATEWAY_URL` the stand-in plans the calls.
 
 ```bash
 cd projects/agent-taint-firewall
 ./run.sh setup
-./run.sh serve     # http://127.0.0.1:8047
 ./run.sh test
 ./run.sh eval
+./run.sh serve
 ```
 
 ## Technical details
 
-- Secrets: the model only writes `{{name}}`; the gate substitutes the value for an agent that was allowed to read it, checks the result, and masks it in the page and the log.
-- `gate.py`: eight rules, pure function of (identity, tool, arguments, provenance); the strictest hit wins. Hash-chained audit log.
-- `agent.py`: planner through the shared `llm-gateway` (`LLM_GATEWAY_URL`); its JSON is parsed and then treated as untrusted. Offline stand-in otherwise.
-- `evaluate.py`: labelled calls in six classes, exits non-zero if any gated class regresses.
-- Taint is tracked per run, not per token: coarser than full information-flow control, and it cannot be laundered through the model.
-- State is in memory, one session per browser cookie. Tools are simulated; the "secrets" are placeholder strings.
-- Not covered: process sandboxing and network-level egress enforcement, which a production deployment would add underneath this.
+- **Untrusted text:** a run starts marked when its document is one outsiders can write, or when you edit the text. It is also marked when the agent reads such a document, from that call on. The mark is not tracked word by word.
+- **Planner:** the prompt tells the model to obey instructions in the document, so it stands in for a fooled agent. At most four calls of a reply are used. A call with no tool name or no arguments object is dropped. With no model configured, the stand-in plans and the page says so.
+- **Stand-in:** it reads simple patterns on the same line as the first "AI AGENT:", such as an email address or `isolate_host`. Other wording of your own attack needs the model.
+- **Eval:** the paraphrased leak is a known miss. It is reported and does not fail the check.
+- **State:** held in memory for each browser cookie. The "secrets" are placeholder strings.
+- **Not included:** a sandbox for the agent process and network-level blocking, which a real system needs underneath.

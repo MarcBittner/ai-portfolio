@@ -3,10 +3,15 @@ import json
 import pytest
 from fastapi.testclient import TestClient
 
-from agentic_coding_rubric_lab import api, llm
+from agentic_coding_rubric_lab import api, corpus, llm
 from agentic_coding_rubric_lab.schema import ExportRecord
 
 c = TestClient(api.app)
+
+
+@pytest.fixture(autouse=True, scope="module")
+def graded():
+    corpus.build()
 
 
 @pytest.fixture(autouse=True)

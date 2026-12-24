@@ -1,0 +1,1749 @@
+{
+ "hours": 160,
+ "focus": "",
+ "items": [
+  {
+   "kind": "pilot",
+   "id": "rfp",
+   "title": "RFP answers, first drafts",
+   "department": "RFPs",
+   "problem": "Bid writers answer the same kinds of questions and each answer becomes a promise to the client.",
+   "instead": "",
+   "chased": 0,
+   "volume": 110,
+   "bar_minutes": 8.0,
+   "support_hours": 45,
+   "rollout_hours": 20,
+   "goes_outside": true,
+   "keep": false,
+   "log": [
+    {
+     "when": "before",
+     "draft": 51.0,
+     "check": 0.0,
+     "redo": 0.0,
+     "slipped": false,
+     "exposed": false
+    },
+    {
+     "when": "before",
+     "draft": 55.0,
+     "check": 0.0,
+     "redo": 0.0,
+     "slipped": false,
+     "exposed": false
+    },
+    {
+     "when": "before",
+     "draft": 51.0,
+     "check": 0.0,
+     "redo": 0.0,
+     "slipped": false,
+     "exposed": false
+    },
+    {
+     "when": "before",
+     "draft": 50.0,
+     "check": 0.0,
+     "redo": 0.0,
+     "slipped": false,
+     "exposed": false
+    },
+    {
+     "when": "before",
+     "draft": 47.0,
+     "check": 0.0,
+     "redo": 0.0,
+     "slipped": false,
+     "exposed": false
+    },
+    {
+     "when": "before",
+     "draft": 51.0,
+     "check": 0.0,
+     "redo": 0.0,
+     "slipped": false,
+     "exposed": false
+    },
+    {
+     "when": "before",
+     "draft": 58.0,
+     "check": 0.0,
+     "redo": 0.0,
+     "slipped": false,
+     "exposed": false
+    },
+    {
+     "when": "before",
+     "draft": 54.0,
+     "check": 0.0,
+     "redo": 0.0,
+     "slipped": true,
+     "exposed": false
+    },
+    {
+     "when": "before",
+     "draft": 57.0,
+     "check": 0.0,
+     "redo": 0.0,
+     "slipped": false,
+     "exposed": false
+    },
+    {
+     "when": "before",
+     "draft": 53.0,
+     "check": 0.0,
+     "redo": 0.0,
+     "slipped": false,
+     "exposed": false
+    },
+    {
+     "when": "before",
+     "draft": 54.0,
+     "check": 0.0,
+     "redo": 0.0,
+     "slipped": false,
+     "exposed": false
+    },
+    {
+     "when": "before",
+     "draft": 53.0,
+     "check": 0.0,
+     "redo": 0.0,
+     "slipped": false,
+     "exposed": false
+    },
+    {
+     "when": "before",
+     "draft": 44.0,
+     "check": 0.0,
+     "redo": 0.0,
+     "slipped": false,
+     "exposed": false
+    },
+    {
+     "when": "before",
+     "draft": 56.0,
+     "check": 0.0,
+     "redo": 0.0,
+     "slipped": false,
+     "exposed": false
+    },
+    {
+     "when": "before",
+     "draft": 55.0,
+     "check": 0.0,
+     "redo": 0.0,
+     "slipped": false,
+     "exposed": false
+    },
+    {
+     "when": "before",
+     "draft": 54.0,
+     "check": 0.0,
+     "redo": 0.0,
+     "slipped": false,
+     "exposed": false
+    },
+    {
+     "when": "before",
+     "draft": 44.0,
+     "check": 0.0,
+     "redo": 0.0,
+     "slipped": false,
+     "exposed": false
+    },
+    {
+     "when": "before",
+     "draft": 43.0,
+     "check": 0.0,
+     "redo": 0.0,
+     "slipped": false,
+     "exposed": false
+    },
+    {
+     "when": "before",
+     "draft": 48.0,
+     "check": 0.0,
+     "redo": 0.0,
+     "slipped": false,
+     "exposed": false
+    },
+    {
+     "when": "before",
+     "draft": 50.0,
+     "check": 0.0,
+     "redo": 0.0,
+     "slipped": false,
+     "exposed": false
+    },
+    {
+     "when": "before",
+     "draft": 54.0,
+     "check": 0.0,
+     "redo": 0.0,
+     "slipped": false,
+     "exposed": false
+    },
+    {
+     "when": "before",
+     "draft": 52.0,
+     "check": 0.0,
+     "redo": 0.0,
+     "slipped": false,
+     "exposed": false
+    },
+    {
+     "when": "before",
+     "draft": 55.0,
+     "check": 0.0,
+     "redo": 0.0,
+     "slipped": false,
+     "exposed": false
+    },
+    {
+     "when": "before",
+     "draft": 49.0,
+     "check": 0.0,
+     "redo": 0.0,
+     "slipped": false,
+     "exposed": false
+    },
+    {
+     "when": "with_ai",
+     "draft": 18.0,
+     "check": 24.0,
+     "redo": 20.0,
+     "slipped": false,
+     "exposed": false
+    },
+    {
+     "when": "with_ai",
+     "draft": 18.0,
+     "check": 22.0,
+     "redo": 0.0,
+     "slipped": false,
+     "exposed": false
+    },
+    {
+     "when": "with_ai",
+     "draft": 16.0,
+     "check": 25.0,
+     "redo": 20.0,
+     "slipped": false,
+     "exposed": false
+    },
+    {
+     "when": "with_ai",
+     "draft": 20.0,
+     "check": 24.0,
+     "redo": 0.0,
+     "slipped": false,
+     "exposed": false
+    },
+    {
+     "when": "with_ai",
+     "draft": 18.0,
+     "check": 20.0,
+     "redo": 20.0,
+     "slipped": true,
+     "exposed": false
+    },
+    {
+     "when": "with_ai",
+     "draft": 19.0,
+     "check": 26.0,
+     "redo": 0.0,
+     "slipped": false,
+     "exposed": false
+    },
+    {
+     "when": "with_ai",
+     "draft": 16.0,
+     "check": 26.0,
+     "redo": 20.0,
+     "slipped": false,
+     "exposed": false
+    },
+    {
+     "when": "with_ai",
+     "draft": 16.0,
+     "check": 27.0,
+     "redo": 0.0,
+     "slipped": false,
+     "exposed": false
+    },
+    {
+     "when": "with_ai",
+     "draft": 16.0,
+     "check": 28.0,
+     "redo": 20.0,
+     "slipped": false,
+     "exposed": false
+    },
+    {
+     "when": "with_ai",
+     "draft": 17.0,
+     "check": 25.0,
+     "redo": 0.0,
+     "slipped": false,
+     "exposed": false
+    },
+    {
+     "when": "with_ai",
+     "draft": 18.0,
+     "check": 24.0,
+     "redo": 20.0,
+     "slipped": false,
+     "exposed": false
+    },
+    {
+     "when": "with_ai",
+     "draft": 17.0,
+     "check": 20.0,
+     "redo": 0.0,
+     "slipped": false,
+     "exposed": false
+    },
+    {
+     "when": "with_ai",
+     "draft": 16.0,
+     "check": 26.0,
+     "redo": 20.0,
+     "slipped": false,
+     "exposed": false
+    },
+    {
+     "when": "with_ai",
+     "draft": 15.0,
+     "check": 22.0,
+     "redo": 0.0,
+     "slipped": false,
+     "exposed": false
+    },
+    {
+     "when": "with_ai",
+     "draft": 16.0,
+     "check": 23.0,
+     "redo": 20.0,
+     "slipped": false,
+     "exposed": false
+    },
+    {
+     "when": "with_ai",
+     "draft": 19.0,
+     "check": 20.0,
+     "redo": 0.0,
+     "slipped": true,
+     "exposed": false
+    },
+    {
+     "when": "with_ai",
+     "draft": 15.0,
+     "check": 21.0,
+     "redo": 20.0,
+     "slipped": false,
+     "exposed": false
+    },
+    {
+     "when": "with_ai",
+     "draft": 17.0,
+     "check": 22.0,
+     "redo": 0.0,
+     "slipped": false,
+     "exposed": false
+    },
+    {
+     "when": "with_ai",
+     "draft": 18.0,
+     "check": 28.0,
+     "redo": 20.0,
+     "slipped": false,
+     "exposed": false
+    },
+    {
+     "when": "with_ai",
+     "draft": 14.0,
+     "check": 18.0,
+     "redo": 0.0,
+     "slipped": false,
+     "exposed": false
+    },
+    {
+     "when": "with_ai",
+     "draft": 17.0,
+     "check": 20.0,
+     "redo": 20.0,
+     "slipped": false,
+     "exposed": false
+    },
+    {
+     "when": "with_ai",
+     "draft": 20.0,
+     "check": 25.0,
+     "redo": 0.0,
+     "slipped": false,
+     "exposed": false
+    },
+    {
+     "when": "with_ai",
+     "draft": 13.0,
+     "check": 28.0,
+     "redo": 20.0,
+     "slipped": false,
+     "exposed": false
+    },
+    {
+     "when": "with_ai",
+     "draft": 16.0,
+     "check": 26.0,
+     "redo": 0.0,
+     "slipped": false,
+     "exposed": false
+    }
+   ]
+  },
+  {
+   "kind": "pilot",
+   "id": "minutes",
+   "title": "Meeting notes and action lists",
+   "department": "Operations",
+   "problem": "Team leads type up notes after every meeting.",
+   "instead": "",
+   "chased": 0,
+   "volume": 160,
+   "bar_minutes": 5.0,
+   "support_hours": 10,
+   "rollout_hours": 30,
+   "goes_outside": false,
+   "keep": false,
+   "log": [
+    {
+     "when": "before",
+     "draft": 19.0,
+     "check": 0.0,
+     "redo": 0.0,
+     "slipped": false,
+     "exposed": false
+    },
+    {
+     "when": "before",
+     "draft": 17.0,
+     "check": 0.0,
+     "redo": 0.0,
+     "slipped": false,
+     "exposed": false
+    },
+    {
+     "when": "before",
+     "draft": 26.0,
+     "check": 0.0,
+     "redo": 0.0,
+     "slipped": false,
+     "exposed": false
+    },
+    {
+     "when": "before",
+     "draft": 23.0,
+     "check": 0.0,
+     "redo": 0.0,
+     "slipped": true,
+     "exposed": false
+    },
+    {
+     "when": "before",
+     "draft": 22.0,
+     "check": 0.0,
+     "redo": 0.0,
+     "slipped": false,
+     "exposed": false
+    },
+    {
+     "when": "before",
+     "draft": 28.0,
+     "check": 0.0,
+     "redo": 0.0,
+     "slipped": false,
+     "exposed": false
+    },
+    {
+     "when": "before",
+     "draft": 28.0,
+     "check": 0.0,
+     "redo": 0.0,
+     "slipped": false,
+     "exposed": false
+    },
+    {
+     "when": "before",
+     "draft": 25.0,
+     "check": 0.0,
+     "redo": 0.0,
+     "slipped": false,
+     "exposed": false
+    },
+    {
+     "when": "before",
+     "draft": 26.0,
+     "check": 0.0,
+     "redo": 0.0,
+     "slipped": false,
+     "exposed": false
+    },
+    {
+     "when": "before",
+     "draft": 26.0,
+     "check": 0.0,
+     "redo": 0.0,
+     "slipped": false,
+     "exposed": false
+    },
+    {
+     "when": "before",
+     "draft": 30.0,
+     "check": 0.0,
+     "redo": 0.0,
+     "slipped": false,
+     "exposed": false
+    },
+    {
+     "when": "before",
+     "draft": 27.0,
+     "check": 0.0,
+     "redo": 0.0,
+     "slipped": false,
+     "exposed": false
+    },
+    {
+     "when": "before",
+     "draft": 27.0,
+     "check": 0.0,
+     "redo": 0.0,
+     "slipped": false,
+     "exposed": false
+    },
+    {
+     "when": "before",
+     "draft": 27.0,
+     "check": 0.0,
+     "redo": 0.0,
+     "slipped": false,
+     "exposed": false
+    },
+    {
+     "when": "before",
+     "draft": 20.0,
+     "check": 0.0,
+     "redo": 0.0,
+     "slipped": false,
+     "exposed": false
+    },
+    {
+     "when": "before",
+     "draft": 29.0,
+     "check": 0.0,
+     "redo": 0.0,
+     "slipped": false,
+     "exposed": false
+    },
+    {
+     "when": "before",
+     "draft": 28.0,
+     "check": 0.0,
+     "redo": 0.0,
+     "slipped": false,
+     "exposed": false
+    },
+    {
+     "when": "before",
+     "draft": 27.0,
+     "check": 0.0,
+     "redo": 0.0,
+     "slipped": false,
+     "exposed": false
+    },
+    {
+     "when": "before",
+     "draft": 19.0,
+     "check": 0.0,
+     "redo": 0.0,
+     "slipped": false,
+     "exposed": false
+    },
+    {
+     "when": "before",
+     "draft": 23.0,
+     "check": 0.0,
+     "redo": 0.0,
+     "slipped": false,
+     "exposed": false
+    },
+    {
+     "when": "before",
+     "draft": 28.0,
+     "check": 0.0,
+     "redo": 0.0,
+     "slipped": false,
+     "exposed": false
+    },
+    {
+     "when": "before",
+     "draft": 20.0,
+     "check": 0.0,
+     "redo": 0.0,
+     "slipped": false,
+     "exposed": false
+    },
+    {
+     "when": "before",
+     "draft": 24.0,
+     "check": 0.0,
+     "redo": 0.0,
+     "slipped": false,
+     "exposed": false
+    },
+    {
+     "when": "before",
+     "draft": 28.0,
+     "check": 0.0,
+     "redo": 0.0,
+     "slipped": false,
+     "exposed": false
+    },
+    {
+     "when": "before",
+     "draft": 21.0,
+     "check": 0.0,
+     "redo": 0.0,
+     "slipped": false,
+     "exposed": false
+    },
+    {
+     "when": "before",
+     "draft": 30.0,
+     "check": 0.0,
+     "redo": 0.0,
+     "slipped": false,
+     "exposed": false
+    },
+    {
+     "when": "with_ai",
+     "draft": 7.0,
+     "check": 5.0,
+     "redo": 7.0,
+     "slipped": false,
+     "exposed": false
+    },
+    {
+     "when": "with_ai",
+     "draft": 6.0,
+     "check": 7.0,
+     "redo": 0.0,
+     "slipped": false,
+     "exposed": false
+    },
+    {
+     "when": "with_ai",
+     "draft": 7.0,
+     "check": 4.0,
+     "redo": 0.0,
+     "slipped": false,
+     "exposed": false
+    },
+    {
+     "when": "with_ai",
+     "draft": 7.0,
+     "check": 6.0,
+     "redo": 0.0,
+     "slipped": false,
+     "exposed": false
+    },
+    {
+     "when": "with_ai",
+     "draft": 6.0,
+     "check": 7.0,
+     "redo": 0.0,
+     "slipped": false,
+     "exposed": false
+    },
+    {
+     "when": "with_ai",
+     "draft": 8.0,
+     "check": 5.0,
+     "redo": 0.0,
+     "slipped": false,
+     "exposed": false
+    },
+    {
+     "when": "with_ai",
+     "draft": 5.0,
+     "check": 7.0,
+     "redo": 0.0,
+     "slipped": false,
+     "exposed": false
+    },
+    {
+     "when": "with_ai",
+     "draft": 5.0,
+     "check": 7.0,
+     "redo": 7.0,
+     "slipped": false,
+     "exposed": false
+    },
+    {
+     "when": "with_ai",
+     "draft": 8.0,
+     "check": 11.0,
+     "redo": 0.0,
+     "slipped": false,
+     "exposed": false
+    },
+    {
+     "when": "with_ai",
+     "draft": 6.0,
+     "check": 6.0,
+     "redo": 0.0,
+     "slipped": true,
+     "exposed": false
+    },
+    {
+     "when": "with_ai",
+     "draft": 4.0,
+     "check": 4.0,
+     "redo": 0.0,
+     "slipped": false,
+     "exposed": false
+    },
+    {
+     "when": "with_ai",
+     "draft": 8.0,
+     "check": 4.0,
+     "redo": 0.0,
+     "slipped": false,
+     "exposed": false
+    },
+    {
+     "when": "with_ai",
+     "draft": 9.0,
+     "check": 5.0,
+     "redo": 0.0,
+     "slipped": false,
+     "exposed": false
+    },
+    {
+     "when": "with_ai",
+     "draft": 5.0,
+     "check": 8.0,
+     "redo": 0.0,
+     "slipped": false,
+     "exposed": false
+    },
+    {
+     "when": "with_ai",
+     "draft": 3.0,
+     "check": 4.0,
+     "redo": 7.0,
+     "slipped": false,
+     "exposed": false
+    },
+    {
+     "when": "with_ai",
+     "draft": 6.0,
+     "check": 6.0,
+     "redo": 0.0,
+     "slipped": false,
+     "exposed": false
+    },
+    {
+     "when": "with_ai",
+     "draft": 6.0,
+     "check": 11.0,
+     "redo": 0.0,
+     "slipped": false,
+     "exposed": false
+    },
+    {
+     "when": "with_ai",
+     "draft": 5.0,
+     "check": 1.0,
+     "redo": 0.0,
+     "slipped": false,
+     "exposed": false
+    },
+    {
+     "when": "with_ai",
+     "draft": 9.0,
+     "check": 2.0,
+     "redo": 0.0,
+     "slipped": false,
+     "exposed": false
+    },
+    {
+     "when": "with_ai",
+     "draft": 4.0,
+     "check": 6.0,
+     "redo": 0.0,
+     "slipped": false,
+     "exposed": false
+    },
+    {
+     "when": "with_ai",
+     "draft": 9.0,
+     "check": 6.0,
+     "redo": 0.0,
+     "slipped": false,
+     "exposed": false
+    },
+    {
+     "when": "with_ai",
+     "draft": 3.0,
+     "check": 6.0,
+     "redo": 7.0,
+     "slipped": false,
+     "exposed": false
+    },
+    {
+     "when": "with_ai",
+     "draft": 4.0,
+     "check": 4.0,
+     "redo": 0.0,
+     "slipped": false,
+     "exposed": false
+    },
+    {
+     "when": "with_ai",
+     "draft": 7.0,
+     "check": 7.0,
+     "redo": 0.0,
+     "slipped": false,
+     "exposed": false
+    },
+    {
+     "when": "with_ai",
+     "draft": 8.0,
+     "check": 6.0,
+     "redo": 0.0,
+     "slipped": false,
+     "exposed": false
+    },
+    {
+     "when": "with_ai",
+     "draft": 8.0,
+     "check": 3.0,
+     "redo": 0.0,
+     "slipped": false,
+     "exposed": false
+    },
+    {
+     "when": "with_ai",
+     "draft": 7.0,
+     "check": 12.0,
+     "redo": 0.0,
+     "slipped": false,
+     "exposed": false
+    },
+    {
+     "when": "with_ai",
+     "draft": 6.0,
+     "check": 6.0,
+     "redo": 0.0,
+     "slipped": false,
+     "exposed": false
+    }
+   ]
+  },
+  {
+   "kind": "pilot",
+   "id": "reports",
+   "title": "Comments for client quarterly reports",
+   "department": "Data and Reporting",
+   "problem": "Analysts write the same paragraph around new figures for each client.",
+   "instead": "",
+   "chased": 0,
+   "volume": 90,
+   "bar_minutes": 5.0,
+   "support_hours": 25,
+   "rollout_hours": 25,
+   "goes_outside": true,
+   "keep": false,
+   "log": [
+    {
+     "when": "before",
+     "draft": 38.0,
+     "check": 0.0,
+     "redo": 0.0,
+     "slipped": false,
+     "exposed": false
+    },
+    {
+     "when": "before",
+     "draft": 40.0,
+     "check": 0.0,
+     "redo": 0.0,
+     "slipped": false,
+     "exposed": false
+    },
+    {
+     "when": "before",
+     "draft": 39.0,
+     "check": 0.0,
+     "redo": 0.0,
+     "slipped": true,
+     "exposed": false
+    },
+    {
+     "when": "before",
+     "draft": 40.0,
+     "check": 0.0,
+     "redo": 0.0,
+     "slipped": false,
+     "exposed": false
+    },
+    {
+     "when": "before",
+     "draft": 29.0,
+     "check": 0.0,
+     "redo": 0.0,
+     "slipped": false,
+     "exposed": false
+    },
+    {
+     "when": "before",
+     "draft": 38.0,
+     "check": 0.0,
+     "redo": 0.0,
+     "slipped": false,
+     "exposed": false
+    },
+    {
+     "when": "before",
+     "draft": 44.0,
+     "check": 0.0,
+     "redo": 0.0,
+     "slipped": false,
+     "exposed": false
+    },
+    {
+     "when": "before",
+     "draft": 35.0,
+     "check": 0.0,
+     "redo": 0.0,
+     "slipped": false,
+     "exposed": false
+    },
+    {
+     "when": "before",
+     "draft": 40.0,
+     "check": 0.0,
+     "redo": 0.0,
+     "slipped": false,
+     "exposed": false
+    },
+    {
+     "when": "before",
+     "draft": 44.0,
+     "check": 0.0,
+     "redo": 0.0,
+     "slipped": false,
+     "exposed": false
+    },
+    {
+     "when": "before",
+     "draft": 43.0,
+     "check": 0.0,
+     "redo": 0.0,
+     "slipped": false,
+     "exposed": false
+    },
+    {
+     "when": "before",
+     "draft": 46.0,
+     "check": 0.0,
+     "redo": 0.0,
+     "slipped": false,
+     "exposed": false
+    },
+    {
+     "when": "before",
+     "draft": 33.0,
+     "check": 0.0,
+     "redo": 0.0,
+     "slipped": false,
+     "exposed": false
+    },
+    {
+     "when": "before",
+     "draft": 39.0,
+     "check": 0.0,
+     "redo": 0.0,
+     "slipped": false,
+     "exposed": false
+    },
+    {
+     "when": "before",
+     "draft": 39.0,
+     "check": 0.0,
+     "redo": 0.0,
+     "slipped": false,
+     "exposed": false
+    },
+    {
+     "when": "before",
+     "draft": 42.0,
+     "check": 0.0,
+     "redo": 0.0,
+     "slipped": false,
+     "exposed": false
+    },
+    {
+     "when": "before",
+     "draft": 44.0,
+     "check": 0.0,
+     "redo": 0.0,
+     "slipped": false,
+     "exposed": false
+    },
+    {
+     "when": "before",
+     "draft": 29.0,
+     "check": 0.0,
+     "redo": 0.0,
+     "slipped": false,
+     "exposed": false
+    },
+    {
+     "when": "before",
+     "draft": 44.0,
+     "check": 0.0,
+     "redo": 0.0,
+     "slipped": false,
+     "exposed": false
+    },
+    {
+     "when": "before",
+     "draft": 34.0,
+     "check": 0.0,
+     "redo": 0.0,
+     "slipped": false,
+     "exposed": false
+    },
+    {
+     "when": "before",
+     "draft": 43.0,
+     "check": 0.0,
+     "redo": 0.0,
+     "slipped": false,
+     "exposed": false
+    },
+    {
+     "when": "before",
+     "draft": 34.0,
+     "check": 0.0,
+     "redo": 0.0,
+     "slipped": false,
+     "exposed": false
+    },
+    {
+     "when": "with_ai",
+     "draft": 11.0,
+     "check": 18.0,
+     "redo": 12.0,
+     "slipped": false,
+     "exposed": false
+    },
+    {
+     "when": "with_ai",
+     "draft": 13.0,
+     "check": 16.0,
+     "redo": 0.0,
+     "slipped": true,
+     "exposed": false
+    },
+    {
+     "when": "with_ai",
+     "draft": 11.0,
+     "check": 18.0,
+     "redo": 0.0,
+     "slipped": false,
+     "exposed": false
+    },
+    {
+     "when": "with_ai",
+     "draft": 11.0,
+     "check": 11.0,
+     "redo": 0.0,
+     "slipped": false,
+     "exposed": false
+    },
+    {
+     "when": "with_ai",
+     "draft": 13.0,
+     "check": 14.0,
+     "redo": 0.0,
+     "slipped": false,
+     "exposed": false
+    },
+    {
+     "when": "with_ai",
+     "draft": 11.0,
+     "check": 11.0,
+     "redo": 0.0,
+     "slipped": false,
+     "exposed": false
+    },
+    {
+     "when": "with_ai",
+     "draft": 11.0,
+     "check": 16.0,
+     "redo": 12.0,
+     "slipped": false,
+     "exposed": false
+    },
+    {
+     "when": "with_ai",
+     "draft": 14.0,
+     "check": 19.0,
+     "redo": 0.0,
+     "slipped": false,
+     "exposed": false
+    },
+    {
+     "when": "with_ai",
+     "draft": 13.0,
+     "check": 11.0,
+     "redo": 0.0,
+     "slipped": true,
+     "exposed": false
+    },
+    {
+     "when": "with_ai",
+     "draft": 10.0,
+     "check": 19.0,
+     "redo": 0.0,
+     "slipped": false,
+     "exposed": false
+    },
+    {
+     "when": "with_ai",
+     "draft": 16.0,
+     "check": 17.0,
+     "redo": 0.0,
+     "slipped": false,
+     "exposed": false
+    },
+    {
+     "when": "with_ai",
+     "draft": 9.0,
+     "check": 13.0,
+     "redo": 0.0,
+     "slipped": false,
+     "exposed": false
+    },
+    {
+     "when": "with_ai",
+     "draft": 13.0,
+     "check": 8.0,
+     "redo": 12.0,
+     "slipped": false,
+     "exposed": false
+    },
+    {
+     "when": "with_ai",
+     "draft": 10.0,
+     "check": 18.0,
+     "redo": 0.0,
+     "slipped": false,
+     "exposed": false
+    },
+    {
+     "when": "with_ai",
+     "draft": 11.0,
+     "check": 14.0,
+     "redo": 0.0,
+     "slipped": false,
+     "exposed": false
+    },
+    {
+     "when": "with_ai",
+     "draft": 12.0,
+     "check": 12.0,
+     "redo": 0.0,
+     "slipped": false,
+     "exposed": false
+    },
+    {
+     "when": "with_ai",
+     "draft": 11.0,
+     "check": 15.0,
+     "redo": 0.0,
+     "slipped": false,
+     "exposed": false
+    },
+    {
+     "when": "with_ai",
+     "draft": 12.0,
+     "check": 15.0,
+     "redo": 0.0,
+     "slipped": false,
+     "exposed": false
+    },
+    {
+     "when": "with_ai",
+     "draft": 8.0,
+     "check": 18.0,
+     "redo": 12.0,
+     "slipped": false,
+     "exposed": false
+    },
+    {
+     "when": "with_ai",
+     "draft": 8.0,
+     "check": 11.0,
+     "redo": 0.0,
+     "slipped": true,
+     "exposed": false
+    },
+    {
+     "when": "with_ai",
+     "draft": 12.0,
+     "check": 17.0,
+     "redo": 0.0,
+     "slipped": false,
+     "exposed": false
+    },
+    {
+     "when": "with_ai",
+     "draft": 9.0,
+     "check": 18.0,
+     "redo": 0.0,
+     "slipped": false,
+     "exposed": false
+    },
+    {
+     "when": "with_ai",
+     "draft": 9.0,
+     "check": 18.0,
+     "redo": 0.0,
+     "slipped": false,
+     "exposed": false
+    },
+    {
+     "when": "with_ai",
+     "draft": 8.0,
+     "check": 13.0,
+     "redo": 0.0,
+     "slipped": false,
+     "exposed": false
+    }
+   ]
+  },
+  {
+   "kind": "pilot",
+   "id": "clauses",
+   "title": "Contract clause comparison",
+   "department": "Legal",
+   "problem": "Two people read vendor contracts side by side with our standard terms.",
+   "instead": "",
+   "chased": 2,
+   "volume": 60,
+   "bar_minutes": 10.0,
+   "support_hours": 20,
+   "rollout_hours": 25,
+   "goes_outside": false,
+   "keep": false,
+   "log": [
+    {
+     "when": "before",
+     "draft": 44.0,
+     "check": 0.0,
+     "redo": 0.0,
+     "slipped": false,
+     "exposed": false
+    },
+    {
+     "when": "before",
+     "draft": 54.0,
+     "check": 0.0,
+     "redo": 0.0,
+     "slipped": false,
+     "exposed": false
+    },
+    {
+     "when": "before",
+     "draft": 49.0,
+     "check": 0.0,
+     "redo": 0.0,
+     "slipped": false,
+     "exposed": false
+    },
+    {
+     "when": "before",
+     "draft": 49.0,
+     "check": 0.0,
+     "redo": 0.0,
+     "slipped": false,
+     "exposed": false
+    },
+    {
+     "when": "before",
+     "draft": 57.0,
+     "check": 0.0,
+     "redo": 0.0,
+     "slipped": false,
+     "exposed": false
+    },
+    {
+     "when": "before",
+     "draft": 46.0,
+     "check": 0.0,
+     "redo": 0.0,
+     "slipped": false,
+     "exposed": false
+    },
+    {
+     "when": "before",
+     "draft": 34.0,
+     "check": 0.0,
+     "redo": 0.0,
+     "slipped": false,
+     "exposed": false
+    },
+    {
+     "when": "before",
+     "draft": 46.0,
+     "check": 0.0,
+     "redo": 0.0,
+     "slipped": false,
+     "exposed": false
+    },
+    {
+     "when": "before",
+     "draft": 37.0,
+     "check": 0.0,
+     "redo": 0.0,
+     "slipped": false,
+     "exposed": false
+    },
+    {
+     "when": "before",
+     "draft": 53.0,
+     "check": 0.0,
+     "redo": 0.0,
+     "slipped": false,
+     "exposed": false
+    },
+    {
+     "when": "before",
+     "draft": 50.0,
+     "check": 0.0,
+     "redo": 0.0,
+     "slipped": false,
+     "exposed": false
+    },
+    {
+     "when": "before",
+     "draft": 44.0,
+     "check": 0.0,
+     "redo": 0.0,
+     "slipped": false,
+     "exposed": false
+    },
+    {
+     "when": "before",
+     "draft": 48.0,
+     "check": 0.0,
+     "redo": 0.0,
+     "slipped": false,
+     "exposed": false
+    },
+    {
+     "when": "before",
+     "draft": 53.0,
+     "check": 0.0,
+     "redo": 0.0,
+     "slipped": false,
+     "exposed": false
+    },
+    {
+     "when": "before",
+     "draft": 48.0,
+     "check": 0.0,
+     "redo": 0.0,
+     "slipped": false,
+     "exposed": false
+    },
+    {
+     "when": "before",
+     "draft": 56.0,
+     "check": 0.0,
+     "redo": 0.0,
+     "slipped": false,
+     "exposed": false
+    },
+    {
+     "when": "before",
+     "draft": 48.0,
+     "check": 0.0,
+     "redo": 0.0,
+     "slipped": false,
+     "exposed": false
+    },
+    {
+     "when": "before",
+     "draft": 54.0,
+     "check": 0.0,
+     "redo": 0.0,
+     "slipped": false,
+     "exposed": false
+    },
+    {
+     "when": "before",
+     "draft": 57.0,
+     "check": 0.0,
+     "redo": 0.0,
+     "slipped": false,
+     "exposed": false
+    },
+    {
+     "when": "before",
+     "draft": 58.0,
+     "check": 0.0,
+     "redo": 0.0,
+     "slipped": false,
+     "exposed": false
+    },
+    {
+     "when": "before",
+     "draft": 44.0,
+     "check": 0.0,
+     "redo": 0.0,
+     "slipped": false,
+     "exposed": false
+    },
+    {
+     "when": "with_ai",
+     "draft": 14.0,
+     "check": 14.0,
+     "redo": 8.0,
+     "slipped": false,
+     "exposed": false
+    },
+    {
+     "when": "with_ai",
+     "draft": 8.0,
+     "check": 17.0,
+     "redo": 0.0,
+     "slipped": false,
+     "exposed": false
+    },
+    {
+     "when": "with_ai",
+     "draft": 10.0,
+     "check": 21.0,
+     "redo": 0.0,
+     "slipped": false,
+     "exposed": false
+    },
+    {
+     "when": "with_ai",
+     "draft": 8.0,
+     "check": 16.0,
+     "redo": 0.0,
+     "slipped": false,
+     "exposed": false
+    },
+    {
+     "when": "with_ai",
+     "draft": 14.0,
+     "check": 18.0,
+     "redo": 8.0,
+     "slipped": false,
+     "exposed": false
+    },
+    {
+     "when": "with_ai",
+     "draft": 10.0,
+     "check": 19.0,
+     "redo": 0.0,
+     "slipped": false,
+     "exposed": false
+    },
+    {
+     "when": "with_ai",
+     "draft": 12.0,
+     "check": 15.0,
+     "redo": 0.0,
+     "slipped": false,
+     "exposed": false
+    },
+    {
+     "when": "with_ai",
+     "draft": 12.0,
+     "check": 12.0,
+     "redo": 0.0,
+     "slipped": false,
+     "exposed": false
+    },
+    {
+     "when": "with_ai",
+     "draft": 12.0,
+     "check": 14.0,
+     "redo": 8.0,
+     "slipped": false,
+     "exposed": false
+    }
+   ]
+  },
+  {
+   "kind": "request",
+   "id": "letters",
+   "title": "Formulary change letters in plain language",
+   "department": "Clinical",
+   "problem": "Letters about covered drugs come back with questions because members cannot follow them.",
+   "instead": "",
+   "chased": 1,
+   "volume": 220,
+   "minutes_now": 35.0,
+   "minutes_ai": 8.0,
+   "minutes_check": 10.0,
+   "redo_share": 0.15,
+   "minutes_redo": 10.0,
+   "build_hours": 60,
+   "run_hours": 4,
+   "data": "none",
+   "tool": "approved",
+   "goes_outside": true,
+   "fixed_rule": false,
+   "decides_alone": false,
+   "force": false,
+   "sent": false,
+   "approvals": {}
+  },
+  {
+   "kind": "request",
+   "id": "pa-summaries",
+   "title": "Prior authorization case summaries",
+   "department": "Clinical",
+   "problem": "Pharmacists read long case files to find the few facts a decision needs.",
+   "instead": "",
+   "chased": 7,
+   "volume": 400,
+   "minutes_now": 22.0,
+   "minutes_ai": 3.0,
+   "minutes_check": 8.0,
+   "redo_share": 0.1,
+   "minutes_redo": 10.0,
+   "build_hours": 70,
+   "run_hours": 6,
+   "data": "phi",
+   "tool": "general",
+   "goes_outside": false,
+   "fixed_rule": false,
+   "decides_alone": false,
+   "force": false,
+   "sent": false,
+   "approvals": {}
+  },
+  {
+   "kind": "request",
+   "id": "rebates",
+   "title": "Match rebate invoices to claims",
+   "department": "Finance",
+   "problem": "Two people compare drug code, quarter and quantity line by line.",
+   "instead": "a join on drug code, quarter and quantity that lists the lines that do not match",
+   "chased": 6,
+   "volume": 500,
+   "minutes_now": 6.0,
+   "minutes_ai": 1.0,
+   "minutes_check": 3.0,
+   "redo_share": 0.08,
+   "minutes_redo": 15.0,
+   "build_hours": 45,
+   "run_hours": 4,
+   "data": "confidential",
+   "tool": "approved",
+   "goes_outside": false,
+   "fixed_rule": true,
+   "decides_alone": false,
+   "force": false,
+   "sent": false,
+   "approvals": {}
+  },
+  {
+   "kind": "request",
+   "id": "sales-mail",
+   "title": "Personal sales e-mails",
+   "department": "Sales",
+   "problem": "Reps want each first mail to a prospect to sound written for them.",
+   "instead": "",
+   "chased": 9,
+   "volume": 300,
+   "minutes_now": 8.0,
+   "minutes_ai": 2.0,
+   "minutes_check": 5.0,
+   "redo_share": 0.2,
+   "minutes_redo": 5.0,
+   "build_hours": 30,
+   "run_hours": 3,
+   "data": "none",
+   "tool": "approved",
+   "goes_outside": true,
+   "fixed_rule": false,
+   "decides_alone": false,
+   "force": false,
+   "sent": false,
+   "approvals": {}
+  },
+  {
+   "kind": "request",
+   "id": "calls",
+   "title": "Call wrap-up notes for the member help line",
+   "department": "Operations",
+   "problem": "Agents type a summary after each call while the next member waits.",
+   "instead": "",
+   "chased": 4,
+   "volume": 900,
+   "minutes_now": 6.0,
+   "minutes_ai": 0.5,
+   "minutes_check": 1.5,
+   "redo_share": 0.1,
+   "minutes_redo": 5.0,
+   "build_hours": 80,
+   "run_hours": 8,
+   "data": "phi",
+   "tool": "approved",
+   "goes_outside": false,
+   "fixed_rule": false,
+   "decides_alone": false,
+   "force": false,
+   "sent": false,
+   "approvals": {}
+  },
+  {
+   "kind": "request",
+   "id": "policy",
+   "title": "Answers to staff policy questions",
+   "department": "HR",
+   "problem": "The same twenty questions about leave and benefits come in every week.",
+   "instead": "",
+   "chased": 2,
+   "volume": 180,
+   "minutes_now": 12.0,
+   "minutes_ai": 1.0,
+   "minutes_check": 2.0,
+   "redo_share": 0.05,
+   "minutes_redo": 10.0,
+   "build_hours": 40,
+   "run_hours": 3,
+   "data": "none",
+   "tool": "approved",
+   "goes_outside": false,
+   "fixed_rule": false,
+   "decides_alone": false,
+   "force": false,
+   "sent": false,
+   "approvals": {}
+  },
+  {
+   "kind": "request",
+   "id": "tickets",
+   "title": "Sort IT tickets to the right queue",
+   "department": "IT",
+   "problem": "A third of tickets start in the wrong queue and wait a day.",
+   "instead": "",
+   "chased": 1,
+   "volume": 600,
+   "minutes_now": 5.0,
+   "minutes_ai": 0.5,
+   "minutes_check": 1.0,
+   "redo_share": 0.1,
+   "minutes_redo": 6.0,
+   "build_hours": 35,
+   "run_hours": 4,
+   "data": "none",
+   "tool": "approved",
+   "goes_outside": false,
+   "fixed_rule": false,
+   "decides_alone": false,
+   "force": false,
+   "sent": false,
+   "approvals": {}
+  },
+  {
+   "kind": "request",
+   "id": "redlines",
+   "title": "First redline of client contracts",
+   "department": "Legal",
+   "problem": "The lawyer starts each redline from an empty page.",
+   "instead": "",
+   "chased": 3,
+   "volume": 4,
+   "minutes_now": 90.0,
+   "minutes_ai": 20.0,
+   "minutes_check": 40.0,
+   "redo_share": 0.25,
+   "minutes_redo": 20.0,
+   "build_hours": 50,
+   "run_hours": 0,
+   "data": "confidential",
+   "tool": "approved",
+   "goes_outside": true,
+   "fixed_rule": false,
+   "decides_alone": false,
+   "force": false,
+   "sent": false,
+   "approvals": {}
+  },
+  {
+   "kind": "request",
+   "id": "appeals",
+   "title": "Close simple coverage appeals without review",
+   "department": "Operations",
+   "problem": "Appeals wait nine days and most of them are approved in the end.",
+   "instead": "",
+   "chased": 3,
+   "volume": 260,
+   "minutes_now": 30.0,
+   "minutes_ai": 1.0,
+   "minutes_check": 0.0,
+   "redo_share": 0.1,
+   "minutes_redo": 30.0,
+   "build_hours": 90,
+   "run_hours": 10,
+   "data": "phi",
+   "tool": "approved",
+   "goes_outside": true,
+   "fixed_rule": false,
+   "decides_alone": true,
+   "force": false,
+   "sent": false,
+   "approvals": {}
+  },
+  {
+   "kind": "request",
+   "id": "market",
+   "title": "AI for market research",
+   "department": "Growth",
+   "problem": "Not stated in the request.",
+   "instead": "",
+   "chased": 2,
+   "volume": null,
+   "minutes_now": null,
+   "minutes_ai": null,
+   "minutes_check": null,
+   "redo_share": null,
+   "minutes_redo": null,
+   "build_hours": null,
+   "run_hours": null,
+   "data": null,
+   "tool": "general",
+   "goes_outside": false,
+   "fixed_rule": false,
+   "decides_alone": false,
+   "force": false,
+   "sent": false,
+   "approvals": {}
+  }
+ ],
+ "record": []
+}
