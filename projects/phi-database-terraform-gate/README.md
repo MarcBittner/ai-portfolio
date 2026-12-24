@@ -1,39 +1,89 @@
-# Patient database Terraform gate
+# Terraform gate for a patient database
 
-A health data platform keeps member records in Postgres. Before `terraform apply` runs, this gate checks whether the change would expose or lose that database. If it would, the gate blocks it, drafts the fix as a Terraform diff, re-checks the fixed plan, and waits for a person to approve.
+[![Live demo](https://img.shields.io/badge/live-demo-2ea44f)](https://phi-database-terraform-gate.demo.tanglement.ai)
+[![projects CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![License: Proprietary](https://img.shields.io/badge/license-proprietary-red.svg)](https://github.com/MarcBittner/ai-portfolio/blob/main/LICENSE)
+[![Python 3.11+](https://img.shields.io/badge/python-3.11%2B-blue)](https://www.python.org/)
+[![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
 
-**Live:** https://phi-database-terraform-gate.demo.tanglement.ai · All data is made up. Nothing touches a real cloud.
+A Terraform plan says what will change before it changes. This gate reads the plan, blocks
+certain changes that would expose or lose a database, drafts a fix and checks that fix.
 
-## Try it (about three minutes)
+**Live demo: [phi-database-terraform-gate.demo.tanglement.ai](https://phi-database-terraform-gate.demo.tanglement.ai)**
 
-1. The page opens on a change that makes the members database public so an analyst can connect from home: **Blocked**, two problems.
-2. Press **Draft the fix**. The diff turns the public address off and limits port 5432 to the application's security group.
-3. Press **Use this fix and re-run the gate**. It passes. Type a name and press **Approve apply**.
-4. Go back to the first change and press **Try a bad fix**. It closes the hole but also switches off deletion protection, so it is rejected.
-5. Press **Let the model propose a fix**. The model's answer goes through the same checks, and the page shows what it said if it is rejected.
-6. Pick **rename the payments database**. Terraform would delete it and create an empty one. No code edit fixes that, and the gate says so.
-7. Press **Run the labelled cases**.
+The plans, resources and people are invented. Nothing is applied to any cloud.
 
-## Why it is built this way
+![A blocked change with two problems listed](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/phi-database-terraform-gate/docs/main.webp)
 
-- The cheapest time to stop a public database is before it exists. The plan already says what will happen.
-- A gate that only says no slows teams down. This one hands back the diff that gets the change through.
-- Code decides, the model proposes. Any fix, from code or from a model, may only set a short list of attributes to safe values, and must clear the findings when the gate runs again.
-- Some things have no safe edit (a database being destroyed, encryption on a live database). The gate says that instead of guessing.
+## Try it
+
+1. The page opens on a change that makes the members database public. It reads **Blocked**, with two problems.
+2. Press **Draft the fix**, then **Use this fix and re-run the gate**. The plan passes.
+3. Type a name and press **Approve apply**.
+4. Reload the page and press **Try a bad fix**. It also turns off deletion protection, so it is rejected.
+5. Choose **Tidy-up: rename the payments database** and see it blocked, then press **Run the labelled cases**.
+
+## What it does
+
+| Part | What it does |
+|---|---|
+| Pick a change | Loads a sample plan, or takes plan JSON you paste |
+| Fix it | Drafts an edit, or asks a model for one, then checks it |
+| Approve | Refuses while problems are open or no name is given |
+| Does the gate get it right? | Runs 13 labelled cases beside a "block any delete" rule |
+
+## How the AI is kept honest
+
+- **A model's fix passes the same check as code.** It may only set listed attributes. Resources the plan marks unchanged are not reviewed again, so a bad edit to one can be accepted.
+- **A blocked plan is refused approval.** The server reviews the plan sent with the approval. There is no login, nothing ties the approval to a real apply, and an empty list of changes is approved when a name is given.
+- **The model's note is screened.** A note is replaced for some resource names the check takes as unknown, or for phrases such as "safe to apply" on a blocked change. Other wrong wording gets through.
+- **Destroying a database has no drafted fix.** That problem stays listed for a person, and the plan cannot be approved while it is open.
+- **The rules are narrow.** They match the exact open ranges for all addresses, so two half ranges pass. No rule looks at cluster style database resources. A replaced firewall rule is skipped, even one that opens the database.
+
+![A bad fix rejected with the reason](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/phi-database-terraform-gate/docs/after.webp)
+
+## Architecture
+
+```mermaid
+flowchart LR
+  B[Browser page] --> A[FastAPI]
+  A --> R[Plan rules]
+  R --> F[Drafted fix]
+  A --> M[Model gateway]
+  M --> V[Fix check]
+  F --> V
+  V --> B
+```
+
+## Stack
+
+| Layer | Choice |
+|---|---|
+| Server | Python 3.11, FastAPI, Pydantic, Uvicorn |
+| Page | One static HTML file |
+| Model | Optional, reached through a gateway address |
+| Data | Sample plans in code, no database |
+| Tests | pytest, ruff |
+
+## Run it
+
+Needs Python 3.11 or newer. No key is needed.
+
+```bash
+cd projects/phi-database-terraform-gate
+python3 -m venv .venv && . .venv/bin/activate
+pip install -e ".[dev]"
+pytest -q
+python -m phigate.evaluate
+uvicorn phigate.api:app --port 8080
+```
 
 ## Technical details
 
-Python 3.11, FastAPI, one static page, no database. The audit log is in memory.
-
-- `src/phigate/rules.py`: checks over `terraform show -json` output (`aws_db_instance`, security groups and ingress rules, parameter groups), the drafted edits, and the verifier. Rules: public address, port 5432 open to the world (including port ranges, all-protocol rules and IPv6), no storage encryption, backups under 7 days, deletion protection off, TLS not forced, database destroyed.
-- Each finding cites the HIPAA Security Rule safeguard it relates to (45 CFR 164.308 and 164.312). This is a pointer, not a compliance attestation.
-- `src/phigate/hcl.py`: renders the edited resources as Terraform text for the diff. It is rebuilt from the plan, not patched into real source files.
-- `src/phigate/model.py`: fix proposal and pull request note through an OpenAI-compatible gateway (`LLM_GATEWAY_URL`). A note that names a resource not in the plan, or calls a blocked change safe, is replaced by a code-written one.
-- `src/phigate/evaluate.py`: hand-labelled cases next to the shortcut "block any delete". It scores the rules, not the live model.
-
-```bash
-pip install -e '.[dev]'
-ruff check src tests && pytest -q
-PYTHONPATH=src python -m phigate.evaluate
-PYTHONPATH=src uvicorn phigate.api:app --port 8080
-```
+- **Checks:** public address, port 5432 open to all in ordinary security groups and rules, no storage encryption, backups under 7 days, deletion protection off, a parameter that turns forced encryption off, and a destroyed database. The gaps below apply.
+- **Gaps:** an address setting that is missing from the plan passes. A replaced firewall rule or parameter group is not checked, and neither is the default security group type. A read replica is not checked for backups or deletion protection.
+- **Citations:** each finding points to a HIPAA Security Rule safeguard. This is not a compliance statement.
+- **Diff:** the Terraform text is rebuilt from the plan, not patched into your source files.
+- **Privacy:** model requests carry resource names and findings, and the note request also the drafted edit, plus a network address. Do not paste a real plan.
+- **Limits:** a plan over 100,000 characters once parsed is refused, and the audit log keeps 20 entries in memory.
+- **Not included:** running Terraform, reading state and login.
