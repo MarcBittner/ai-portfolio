@@ -1,0 +1,772 @@
+{
+ "Outputs": {
+  "DataBucket": {
+   "Value": {
+    "Ref": "TelemetryDataFC01837F"
+   }
+  }
+ },
+ "Resources": {
+  "BuildCache": {
+   "Properties": {
+    "AvailabilityZone": {
+     "Fn::Select": [
+      0,
+      {
+       "Fn::GetAZs": ""
+      }
+     ]
+    },
+    "Encrypted": true,
+    "Size": 1000,
+    "VolumeType": "gp2"
+   },
+   "Type": "AWS::EC2::Volume"
+  },
+  "Cluster": {
+   "Properties": {
+    "ResourcesVpcConfig": {
+     "EndpointPrivateAccess": true,
+     "EndpointPublicAccess": true,
+     "SubnetIds": [
+      {
+       "Ref": "VpcPrivateSubnet1Subnet536B997A"
+      },
+      {
+       "Ref": "VpcPrivateSubnet2Subnet3788AAA1"
+      }
+     ]
+    },
+    "RoleArn": {
+     "Fn::GetAtt": [
+      "ClusterRoleD9CA7471",
+      "Arn"
+     ]
+    }
+   },
+   "Type": "AWS::EKS::Cluster"
+  },
+  "ClusterRoleD9CA7471": {
+   "Properties": {
+    "AssumeRolePolicyDocument": {
+     "Statement": [
+      {
+       "Action": "sts:AssumeRole",
+       "Effect": "Allow",
+       "Principal": {
+        "Service": "eks.amazonaws.com"
+       }
+      }
+     ],
+     "Version": "2012-10-17"
+    }
+   },
+   "Type": "AWS::IAM::Role"
+  },
+  "ConfigRead2A68AF16": {
+   "Properties": {
+    "PolicyDocument": {
+     "Statement": [
+      {
+       "Action": "ssm:GetParameter",
+       "Effect": "Allow",
+       "Resource": {
+        "Fn::Join": [
+         "",
+         [
+          "arn:",
+          {
+           "Ref": "AWS::Partition"
+          },
+          ":ssm:",
+          {
+           "Ref": "AWS::Region"
+          },
+          ":",
+          {
+           "Ref": "AWS::AccountId"
+          },
+          ":parameter/ingest/*"
+         ]
+        ]
+       }
+      }
+     ],
+     "Version": "2012-10-17"
+    },
+    "PolicyName": "ConfigRead2A68AF16",
+    "Roles": [
+     {
+      "Ref": "IngestRoleAF8AE6D8"
+     }
+    ]
+   },
+   "Type": "AWS::IAM::Policy"
+  },
+  "Dashboard9E4231ED": {
+   "DependsOn": [
+    "VpcPublicSubnet1DefaultRoute3DA9E72A",
+    "VpcPublicSubnet1RouteTableAssociation97140677",
+    "VpcPublicSubnet2DefaultRoute97F91067",
+    "VpcPublicSubnet2RouteTableAssociationDD5762D8"
+   ],
+   "Properties": {
+    "LoadBalancerAttributes": [
+     {
+      "Key": "deletion_protection.enabled",
+      "Value": "false"
+     }
+    ],
+    "Scheme": "internet-facing",
+    "SecurityGroups": [
+     {
+      "Fn::GetAtt": [
+       "DashboardSecurityGroup260AB3ED",
+       "GroupId"
+      ]
+     }
+    ],
+    "Subnets": [
+     {
+      "Ref": "VpcPublicSubnet1Subnet5C2D37C4"
+     },
+     {
+      "Ref": "VpcPublicSubnet2Subnet691E08A3"
+     }
+    ],
+    "Type": "application"
+   },
+   "Type": "AWS::ElasticLoadBalancingV2::LoadBalancer"
+  },
+  "DashboardCdn": {
+   "Properties": {
+    "DistributionConfig": {
+     "DefaultCacheBehavior": {
+      "TargetOriginId": "alb",
+      "ViewerProtocolPolicy": "allow-all"
+     },
+     "Enabled": true,
+     "Origins": [
+      {
+       "CustomOriginConfig": {
+        "OriginProtocolPolicy": "http-only"
+       },
+       "DomainName": {
+        "Fn::GetAtt": [
+         "Dashboard9E4231ED",
+         "DNSName"
+        ]
+       },
+       "Id": "alb"
+      }
+     ]
+    }
+   },
+   "Type": "AWS::CloudFront::Distribution"
+  },
+  "DashboardHttp91637E65": {
+   "Properties": {
+    "DefaultActions": [
+     {
+      "FixedResponseConfig": {
+       "MessageBody": "ok",
+       "StatusCode": "200"
+      },
+      "Type": "fixed-response"
+     }
+    ],
+    "LoadBalancerArn": {
+     "Ref": "Dashboard9E4231ED"
+    },
+    "Port": 80,
+    "Protocol": "HTTP"
+   },
+   "Type": "AWS::ElasticLoadBalancingV2::Listener"
+  },
+  "DashboardSecurityGroup260AB3ED": {
+   "Properties": {
+    "GroupDescription": "Automatically created Security Group for ELB TelemetryDashboard935B133C",
+    "SecurityGroupEgress": [
+     {
+      "CidrIp": "255.255.255.255/32",
+      "Description": "Disallow all traffic",
+      "FromPort": 252,
+      "IpProtocol": "icmp",
+      "ToPort": 86
+     }
+    ],
+    "SecurityGroupIngress": [
+     {
+      "CidrIp": "0.0.0.0/0",
+      "Description": "Allow from anyone on port 80",
+      "FromPort": 80,
+      "IpProtocol": "tcp",
+      "ToPort": 80
+     }
+    ],
+    "VpcId": {
+     "Ref": "Vpc8378EB38"
+    }
+   },
+   "Type": "AWS::EC2::SecurityGroup"
+  },
+  "IngestAccessDDA2EA21": {
+   "Properties": {
+    "PolicyDocument": {
+     "Statement": [
+      {
+       "Action": "s3:*",
+       "Effect": "Allow",
+       "Resource": "*"
+      }
+     ],
+     "Version": "2012-10-17"
+    },
+    "PolicyName": "IngestAccessDDA2EA21",
+    "Roles": [
+     {
+      "Ref": "IngestRoleAF8AE6D8"
+     }
+    ]
+   },
+   "Type": "AWS::IAM::Policy"
+  },
+  "IngestImage23308FF6": {
+   "Properties": {
+    "Type": "String",
+    "Value": "123456789012.dkr.ecr.us-east-1.amazonaws.com/ingest:stable"
+   },
+   "Type": "AWS::SSM::Parameter"
+  },
+  "IngestRoleAF8AE6D8": {
+   "Properties": {
+    "AssumeRolePolicyDocument": {
+     "Statement": [
+      {
+       "Action": "sts:AssumeRole",
+       "Effect": "Allow",
+       "Principal": {
+        "Service": "ec2.amazonaws.com"
+       }
+      }
+     ],
+     "Version": "2012-10-17"
+    }
+   },
+   "Type": "AWS::IAM::Role"
+  },
+  "RunsDb6E086FCA": {
+   "DeletionPolicy": "Snapshot",
+   "Properties": {
+    "AllocatedStorage": "500",
+    "BackupRetentionPeriod": 1,
+    "CopyTagsToSnapshot": true,
+    "DBInstanceClass": "db.m6i.large",
+    "DBSubnetGroupName": {
+     "Ref": "RunsDbSubnetGroup621E6817"
+    },
+    "Engine": "postgres",
+    "EngineVersion": "16",
+    "MasterUserPassword": {
+     "Fn::Join": [
+      "",
+      [
+       "{{resolve:secretsmanager:",
+       {
+        "Ref": "RunsDbSecretE9732288"
+       },
+       ":SecretString:password::}}"
+      ]
+     ]
+    },
+    "MasterUsername": {
+     "Fn::Join": [
+      "",
+      [
+       "{{resolve:secretsmanager:",
+       {
+        "Ref": "RunsDbSecretE9732288"
+       },
+       ":SecretString:username::}}"
+      ]
+     ]
+    },
+    "MultiAZ": false,
+    "StorageEncrypted": false,
+    "StorageType": "gp2",
+    "VPCSecurityGroups": [
+     {
+      "Fn::GetAtt": [
+       "RunsDbSecurityGroupD5574F03",
+       "GroupId"
+      ]
+     }
+    ]
+   },
+   "Type": "AWS::RDS::DBInstance",
+   "UpdateReplacePolicy": "Snapshot"
+  },
+  "RunsDbSecretAttachment4E5FEBFC": {
+   "Properties": {
+    "SecretId": {
+     "Ref": "RunsDbSecretE9732288"
+    },
+    "TargetId": {
+     "Ref": "RunsDb6E086FCA"
+    },
+    "TargetType": "AWS::RDS::DBInstance"
+   },
+   "Type": "AWS::SecretsManager::SecretTargetAttachment"
+  },
+  "RunsDbSecretE9732288": {
+   "DeletionPolicy": "Delete",
+   "Properties": {
+    "Description": {
+     "Fn::Join": [
+      "",
+      [
+       "Generated by the CDK for stack: ",
+       {
+        "Ref": "AWS::StackName"
+       }
+      ]
+     ]
+    },
+    "GenerateSecretString": {
+     "ExcludeCharacters": " %+~`#$&*()|[]{}:;<>?!'/@\"\\",
+     "GenerateStringKey": "password",
+     "PasswordLength": 30,
+     "SecretStringTemplate": "{\"username\":\"postgres\"}"
+    }
+   },
+   "Type": "AWS::SecretsManager::Secret",
+   "UpdateReplacePolicy": "Delete"
+  },
+  "RunsDbSecurityGroupD5574F03": {
+   "Properties": {
+    "GroupDescription": "Security group for RunsDb database",
+    "SecurityGroupEgress": [
+     {
+      "CidrIp": "0.0.0.0/0",
+      "Description": "Allow all outbound traffic by default",
+      "IpProtocol": "-1"
+     }
+    ],
+    "VpcId": {
+     "Ref": "Vpc8378EB38"
+    }
+   },
+   "Type": "AWS::EC2::SecurityGroup"
+  },
+  "RunsDbSubnetGroup621E6817": {
+   "Properties": {
+    "DBSubnetGroupDescription": "Subnet group for RunsDb database",
+    "SubnetIds": [
+     {
+      "Ref": "VpcPrivateSubnet1Subnet536B997A"
+     },
+     {
+      "Ref": "VpcPrivateSubnet2Subnet3788AAA1"
+     }
+    ]
+   },
+   "Type": "AWS::RDS::DBSubnetGroup"
+  },
+  "TelemetryDataFC01837F": {
+   "DeletionPolicy": "Retain",
+   "Type": "AWS::S3::Bucket",
+   "UpdateReplacePolicy": "Retain"
+  },
+  "Vpc8378EB38": {
+   "Properties": {
+    "CidrBlock": "10.0.0.0/16",
+    "EnableDnsHostnames": true,
+    "EnableDnsSupport": true,
+    "InstanceTenancy": "default",
+    "Tags": [
+     {
+      "Key": "Name",
+      "Value": "Telemetry/Vpc"
+     }
+    ]
+   },
+   "Type": "AWS::EC2::VPC"
+  },
+  "VpcIGWD7BA715C": {
+   "Properties": {
+    "Tags": [
+     {
+      "Key": "Name",
+      "Value": "Telemetry/Vpc"
+     }
+    ]
+   },
+   "Type": "AWS::EC2::InternetGateway"
+  },
+  "VpcPrivateSubnet1DefaultRouteBE02A9ED": {
+   "Properties": {
+    "DestinationCidrBlock": "0.0.0.0/0",
+    "NatGatewayId": {
+     "Ref": "VpcPublicSubnet1NATGateway4D7517AA"
+    },
+    "RouteTableId": {
+     "Ref": "VpcPrivateSubnet1RouteTableB2C5B500"
+    }
+   },
+   "Type": "AWS::EC2::Route"
+  },
+  "VpcPrivateSubnet1RouteTableAssociation70C59FA6": {
+   "Properties": {
+    "RouteTableId": {
+     "Ref": "VpcPrivateSubnet1RouteTableB2C5B500"
+    },
+    "SubnetId": {
+     "Ref": "VpcPrivateSubnet1Subnet536B997A"
+    }
+   },
+   "Type": "AWS::EC2::SubnetRouteTableAssociation"
+  },
+  "VpcPrivateSubnet1RouteTableB2C5B500": {
+   "Properties": {
+    "Tags": [
+     {
+      "Key": "Name",
+      "Value": "Telemetry/Vpc/PrivateSubnet1"
+     }
+    ],
+    "VpcId": {
+     "Ref": "Vpc8378EB38"
+    }
+   },
+   "Type": "AWS::EC2::RouteTable"
+  },
+  "VpcPrivateSubnet1Subnet536B997A": {
+   "Properties": {
+    "AvailabilityZone": {
+     "Fn::Select": [
+      0,
+      {
+       "Fn::GetAZs": ""
+      }
+     ]
+    },
+    "CidrBlock": "10.0.128.0/18",
+    "MapPublicIpOnLaunch": false,
+    "Tags": [
+     {
+      "Key": "aws-cdk:subnet-name",
+      "Value": "Private"
+     },
+     {
+      "Key": "aws-cdk:subnet-type",
+      "Value": "Private"
+     },
+     {
+      "Key": "Name",
+      "Value": "Telemetry/Vpc/PrivateSubnet1"
+     }
+    ],
+    "VpcId": {
+     "Ref": "Vpc8378EB38"
+    }
+   },
+   "Type": "AWS::EC2::Subnet"
+  },
+  "VpcPrivateSubnet2DefaultRoute060D2087": {
+   "Properties": {
+    "DestinationCidrBlock": "0.0.0.0/0",
+    "NatGatewayId": {
+     "Ref": "VpcPublicSubnet2NATGateway9182C01D"
+    },
+    "RouteTableId": {
+     "Ref": "VpcPrivateSubnet2RouteTableA678073B"
+    }
+   },
+   "Type": "AWS::EC2::Route"
+  },
+  "VpcPrivateSubnet2RouteTableA678073B": {
+   "Properties": {
+    "Tags": [
+     {
+      "Key": "Name",
+      "Value": "Telemetry/Vpc/PrivateSubnet2"
+     }
+    ],
+    "VpcId": {
+     "Ref": "Vpc8378EB38"
+    }
+   },
+   "Type": "AWS::EC2::RouteTable"
+  },
+  "VpcPrivateSubnet2RouteTableAssociationA89CAD56": {
+   "Properties": {
+    "RouteTableId": {
+     "Ref": "VpcPrivateSubnet2RouteTableA678073B"
+    },
+    "SubnetId": {
+     "Ref": "VpcPrivateSubnet2Subnet3788AAA1"
+    }
+   },
+   "Type": "AWS::EC2::SubnetRouteTableAssociation"
+  },
+  "VpcPrivateSubnet2Subnet3788AAA1": {
+   "Properties": {
+    "AvailabilityZone": {
+     "Fn::Select": [
+      1,
+      {
+       "Fn::GetAZs": ""
+      }
+     ]
+    },
+    "CidrBlock": "10.0.192.0/18",
+    "MapPublicIpOnLaunch": false,
+    "Tags": [
+     {
+      "Key": "aws-cdk:subnet-name",
+      "Value": "Private"
+     },
+     {
+      "Key": "aws-cdk:subnet-type",
+      "Value": "Private"
+     },
+     {
+      "Key": "Name",
+      "Value": "Telemetry/Vpc/PrivateSubnet2"
+     }
+    ],
+    "VpcId": {
+     "Ref": "Vpc8378EB38"
+    }
+   },
+   "Type": "AWS::EC2::Subnet"
+  },
+  "VpcPublicSubnet1DefaultRoute3DA9E72A": {
+   "DependsOn": [
+    "VpcVPCGWBF912B6E"
+   ],
+   "Properties": {
+    "DestinationCidrBlock": "0.0.0.0/0",
+    "GatewayId": {
+     "Ref": "VpcIGWD7BA715C"
+    },
+    "RouteTableId": {
+     "Ref": "VpcPublicSubnet1RouteTable6C95E38E"
+    }
+   },
+   "Type": "AWS::EC2::Route"
+  },
+  "VpcPublicSubnet1EIPD7E02669": {
+   "Properties": {
+    "Domain": "vpc",
+    "Tags": [
+     {
+      "Key": "Name",
+      "Value": "Telemetry/Vpc/PublicSubnet1"
+     }
+    ]
+   },
+   "Type": "AWS::EC2::EIP"
+  },
+  "VpcPublicSubnet1NATGateway4D7517AA": {
+   "DependsOn": [
+    "VpcPublicSubnet1DefaultRoute3DA9E72A",
+    "VpcPublicSubnet1RouteTableAssociation97140677"
+   ],
+   "Properties": {
+    "AllocationId": {
+     "Fn::GetAtt": [
+      "VpcPublicSubnet1EIPD7E02669",
+      "AllocationId"
+     ]
+    },
+    "SubnetId": {
+     "Ref": "VpcPublicSubnet1Subnet5C2D37C4"
+    },
+    "Tags": [
+     {
+      "Key": "Name",
+      "Value": "Telemetry/Vpc/PublicSubnet1"
+     }
+    ]
+   },
+   "Type": "AWS::EC2::NatGateway"
+  },
+  "VpcPublicSubnet1RouteTable6C95E38E": {
+   "Properties": {
+    "Tags": [
+     {
+      "Key": "Name",
+      "Value": "Telemetry/Vpc/PublicSubnet1"
+     }
+    ],
+    "VpcId": {
+     "Ref": "Vpc8378EB38"
+    }
+   },
+   "Type": "AWS::EC2::RouteTable"
+  },
+  "VpcPublicSubnet1RouteTableAssociation97140677": {
+   "Properties": {
+    "RouteTableId": {
+     "Ref": "VpcPublicSubnet1RouteTable6C95E38E"
+    },
+    "SubnetId": {
+     "Ref": "VpcPublicSubnet1Subnet5C2D37C4"
+    }
+   },
+   "Type": "AWS::EC2::SubnetRouteTableAssociation"
+  },
+  "VpcPublicSubnet1Subnet5C2D37C4": {
+   "Properties": {
+    "AvailabilityZone": {
+     "Fn::Select": [
+      0,
+      {
+       "Fn::GetAZs": ""
+      }
+     ]
+    },
+    "CidrBlock": "10.0.0.0/18",
+    "MapPublicIpOnLaunch": true,
+    "Tags": [
+     {
+      "Key": "aws-cdk:subnet-name",
+      "Value": "Public"
+     },
+     {
+      "Key": "aws-cdk:subnet-type",
+      "Value": "Public"
+     },
+     {
+      "Key": "Name",
+      "Value": "Telemetry/Vpc/PublicSubnet1"
+     }
+    ],
+    "VpcId": {
+     "Ref": "Vpc8378EB38"
+    }
+   },
+   "Type": "AWS::EC2::Subnet"
+  },
+  "VpcPublicSubnet2DefaultRoute97F91067": {
+   "DependsOn": [
+    "VpcVPCGWBF912B6E"
+   ],
+   "Properties": {
+    "DestinationCidrBlock": "0.0.0.0/0",
+    "GatewayId": {
+     "Ref": "VpcIGWD7BA715C"
+    },
+    "RouteTableId": {
+     "Ref": "VpcPublicSubnet2RouteTable94F7E489"
+    }
+   },
+   "Type": "AWS::EC2::Route"
+  },
+  "VpcPublicSubnet2EIP3C605A87": {
+   "Properties": {
+    "Domain": "vpc",
+    "Tags": [
+     {
+      "Key": "Name",
+      "Value": "Telemetry/Vpc/PublicSubnet2"
+     }
+    ]
+   },
+   "Type": "AWS::EC2::EIP"
+  },
+  "VpcPublicSubnet2NATGateway9182C01D": {
+   "DependsOn": [
+    "VpcPublicSubnet2DefaultRoute97F91067",
+    "VpcPublicSubnet2RouteTableAssociationDD5762D8"
+   ],
+   "Properties": {
+    "AllocationId": {
+     "Fn::GetAtt": [
+      "VpcPublicSubnet2EIP3C605A87",
+      "AllocationId"
+     ]
+    },
+    "SubnetId": {
+     "Ref": "VpcPublicSubnet2Subnet691E08A3"
+    },
+    "Tags": [
+     {
+      "Key": "Name",
+      "Value": "Telemetry/Vpc/PublicSubnet2"
+     }
+    ]
+   },
+   "Type": "AWS::EC2::NatGateway"
+  },
+  "VpcPublicSubnet2RouteTable94F7E489": {
+   "Properties": {
+    "Tags": [
+     {
+      "Key": "Name",
+      "Value": "Telemetry/Vpc/PublicSubnet2"
+     }
+    ],
+    "VpcId": {
+     "Ref": "Vpc8378EB38"
+    }
+   },
+   "Type": "AWS::EC2::RouteTable"
+  },
+  "VpcPublicSubnet2RouteTableAssociationDD5762D8": {
+   "Properties": {
+    "RouteTableId": {
+     "Ref": "VpcPublicSubnet2RouteTable94F7E489"
+    },
+    "SubnetId": {
+     "Ref": "VpcPublicSubnet2Subnet691E08A3"
+    }
+   },
+   "Type": "AWS::EC2::SubnetRouteTableAssociation"
+  },
+  "VpcPublicSubnet2Subnet691E08A3": {
+   "Properties": {
+    "AvailabilityZone": {
+     "Fn::Select": [
+      1,
+      {
+       "Fn::GetAZs": ""
+      }
+     ]
+    },
+    "CidrBlock": "10.0.64.0/18",
+    "MapPublicIpOnLaunch": true,
+    "Tags": [
+     {
+      "Key": "aws-cdk:subnet-name",
+      "Value": "Public"
+     },
+     {
+      "Key": "aws-cdk:subnet-type",
+      "Value": "Public"
+     },
+     {
+      "Key": "Name",
+      "Value": "Telemetry/Vpc/PublicSubnet2"
+     }
+    ],
+    "VpcId": {
+     "Ref": "Vpc8378EB38"
+    }
+   },
+   "Type": "AWS::EC2::Subnet"
+  },
+  "VpcVPCGWBF912B6E": {
+   "Properties": {
+    "InternetGatewayId": {
+     "Ref": "VpcIGWD7BA715C"
+    },
+    "VpcId": {
+     "Ref": "Vpc8378EB38"
+    }
+   },
+   "Type": "AWS::EC2::VPCGatewayAttachment"
+  }
+ }
+}

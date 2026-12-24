@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Will this CDK stack ship to GovCloud?</title>
+<style>
+:root{--bg:#0e1419;--card:#17212b;--line:#2b3a49;--text:#e6edf3;--mute:#93a4b5;--bad:#ff7b72;--warn:#e3b341;--ok:#56d364;--blue:#58a6ff}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:15px/1.45 system-ui,sans-serif}
+main{max-width:1100px;margin:auto;padding:16px}
+h1{font-size:22px;margin:0 0 4px}h2{font-size:16px;margin:0 0 10px}
+p{margin:0 0 10px}.mute{color:var(--mute)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:14px;margin-top:12px;min-width:0}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-top:12px}
+.tile{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:10px 14px}
+.tile b{display:block;font-size:24px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+button,a.btn{font:inherit;background:#21303f;color:var(--text);border:1px solid var(--line);border-radius:6px;padding:6px 12px;cursor:pointer;text-decoration:none}
+button.go{background:#1f6feb;border-color:#1f6feb;color:#fff}
+.find{border-top:1px solid var(--line);padding:10px 0;display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between}
+.find>div{flex:1 1 380px;min-width:0}
+code{font:12px ui-monospace,monospace;color:#a5d6ff;overflow-wrap:anywhere}
+.tag{font-size:11px;font-weight:700;border-radius:4px;padding:1px 6px;margin-right:6px;border:1px solid}
+.govcloud{color:var(--bad)}.control{color:var(--warn)}.cost{color:var(--blue)}
+.scroll{overflow-x:auto}table{border-collapse:collapse;width:100%}td,th{text-align:left;padding:5px 10px 5px 0;border-bottom:1px solid var(--line)}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:0 12px}
+textarea{width:100%;max-width:100%;min-height:120px;background:var(--bg);color:var(--text);border:1px solid var(--line);border-radius:6px;padding:8px;font:12px ui-monospace,monospace}
+.ok{color:var(--ok)}.bad{color:var(--bad)}
+</style>
+</head>
+<body>
+<main>
+<h1>Will this CDK stack ship to AWS GovCloud?</h1>
+<p class="mute">A Python CDK stack for an invented test-range telemetry platform, checked before deploy: GovCloud blockers, NIST SP 800-171 gaps, and monthly cost.</p>
+<div class="tiles">
+  <div class="tile"><span class="mute">Deploy gate</span><b id="gate">...</b></div>
+  <div class="tile"><span class="mute">GovCloud blockers</span><b id="n-govcloud"></b></div>
+  <div class="tile"><span class="mute">Control gaps</span><b id="n-control"></b></div>
+  <div class="tile"><span class="mute">Sample cost per month</span><b id="monthly"></b><span class="mute" id="delta"></span></div>
+</div>
+<div class="row" style="margin-top:12px">
+  <button class="go" id="all">Apply all fixes</button>
+  <button id="reset">Reset stack</button>
+  <a class="btn" id="evidence" href="/api/evidence.csv">Download evidence CSV</a>
+  <a class="btn" id="tmpl" href="/api/template" target="_blank">View CloudFormation</a>
+</div>
+<section class="card"><h2>Open findings</h2><div id="findings"></div></section>
+<div class="two">
+  <section class="card"><h2>NIST SP 800-171 controls checked</h2><div class="scroll"><table id="controls"></table></div></section>
+  <section class="card"><h2>Cost by line (sample prices)</h2><div class="scroll"><table id="cost"></table></div></section>
+</div>
+<section class="card">
+  <h2>Check your own template</h2>
+  <p class="mute">Paste the JSON from <code>cdk synth</code>. It is checked in memory and not stored.</p>
+  <textarea id="paste" aria-label="CloudFormation JSON">{"Resources":{"Logs":{"Type":"AWS::S3::Bucket"}}}</textarea>
+  <div class="row"><button id="check">Check template</button></div>
+  <div id="checked" role="status"></div>
+</section>
+</main>
+<script>
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const LABEL = {govcloud:'GOVCLOUD', control:'CONTROL', cost:'COST'};
+let fixes = [], start = null;
+const money = n => '$' + n.toLocaleString('en-US');
+
+async function load() {
+  const q = fixes.map(f => 'fix=' + f).join('&');
+  const r = await (await fetch('/api/review?' + q)).json();
+  start ??= r.monthly;
+  $('gate').textContent = r.passes ? 'Passes' : 'Blocked';
+  $('gate').className = r.passes ? 'ok' : 'bad';
+  $('n-govcloud').textContent = r.counts.govcloud;
+  $('n-control').textContent = r.counts.control;
+  $('monthly').textContent = money(r.monthly);
+  const d = r.monthly - start;
+  $('delta').textContent = d ? (d > 0 ? '+' : '-') + money(Math.abs(d)) + ' against the starting stack' : '';
+  $('evidence').href = '/api/evidence.csv?' + q;
+  $('tmpl').href = '/api/template?' + q;
+  const order = {govcloud:0, control:1, cost:2};
+  $('findings').innerHTML = r.findings.sort((a, b) => order[a.kind] - order[b.kind]).map(f => `
+    <div class="find"><div>
+      <span class="tag ${f.kind}">${LABEL[f.kind]}</span><strong>${esc(f.title)}</strong>
+      <div class="mute">${esc(f.why)} ${f.controls.length ? '(' + f.controls.join(', ') + ')' : ''}</div>
+      <code>${esc(f.change)}</code><br><span class="mute">Resource: ${esc(f.resources.join(', '))}</span>
+    </div><div style="flex:0 0 auto"><button data-fix="${f.id}" aria-label="Apply fix: ${esc(f.title)}">Apply fix</button></div></div>`).join('')
+    || '<p class="ok">No open findings.</p>';
+  $('controls').innerHTML = '<tr><th>Control</th><th>What it asks</th><th>Status</th></tr>' + r.controls.map(c =>
+    `<tr><td>${c.id}</td><td>${esc(c.title)}</td><td class="${c.met ? 'ok' : 'bad'}">${c.met ? 'met' : 'not met'}</td></tr>`).join('');
+  $('cost').innerHTML = '<tr><th>Line</th><th>Per month</th></tr>' + r.cost.map(c =>
+    `<tr><td>${esc(c.item)}</td><td>${money(c.monthly)}</td></tr>`).join('');
+}
+
+$('findings').addEventListener('click', e => { const f = e.target.dataset.fix; if (f) { fixes.push(f); load(); } });
+$('all').onclick = async () => { fixes = (await (await fetch('/api/review')).json()).all; load(); };
+$('reset').onclick = () => { fixes = []; load(); };
+$('check').onclick = async () => {
+  const res = await fetch('/api/check', {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({template: $('paste').value})});
+  const r = await res.json().catch(() => ({}));
+  if (!res.ok) { $('checked').innerHTML = '<p class="bad">' + esc(typeof r.detail === 'string' ? r.detail : 'The template is too large or not readable.') + '</p>'; return; }
+  $('checked').innerHTML = `<p><strong class="${r.passes ? 'ok' : 'bad'}">${r.passes ? 'Passes' : 'Blocked'}</strong>: ${r.resources} resource(s), ${r.findings.length} finding(s)</p><ul>` +
+    r.findings.map(f => `<li>${esc(f.title)} <span class="mute">(${esc(f.resources.join(', '))})</span></li>`).join('') + '</ul>';
+};
+load();
+</script>
+</body>
+</html>
