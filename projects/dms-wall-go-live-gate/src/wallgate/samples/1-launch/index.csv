@@ -1,0 +1,31 @@
+doc_id,status,default_security,entries,exclude,only,copied_at
+D-20411,ready,public,,g:SCREEN-4471,,2026-11-30T01:30:00Z
+D-20412,ready,public,,g:SCREEN-4471,,2026-11-30T01:30:00Z
+D-20413,ready,public,,g:SCREEN-4471,,2026-11-30T01:30:00Z
+D-20414,ready,public,,g:SCREEN-4471,,2026-11-30T01:30:00Z
+D-20502,ready,private,g:FINANCE=full; g:KNOWLEDGE=read; g:LIBRARY-SERVICE=read,,,2026-11-30T01:30:00Z
+D-20503,ready,private,g:FINANCE=full; g:KNOWLEDGE=read; g:LIBRARY-SERVICE=read,,,2026-11-30T01:30:00Z
+D-20504,ready,private,g:FINANCE=full; g:KNOWLEDGE=read; g:LIBRARY-SERVICE=read,,,2026-11-30T01:30:00Z
+D-20505,ready,private,g:FINANCE=full; g:KNOWLEDGE=read; g:LIBRARY-SERVICE=read,,,2026-11-30T01:30:00Z
+D-20506,ready,private,g:FINANCE=full; g:KNOWLEDGE=read; g:LIBRARY-SERVICE=read,,,2026-11-30T01:30:00Z
+D-20533,ready,public,,,,2026-11-30T01:30:00Z
+D-20534,ready,public,,,,2026-11-30T01:30:00Z
+D-20535,ready,public,,,,2026-11-30T01:30:00Z
+D-20536,ready,public,,,,2026-11-30T01:30:00Z
+D-20537,ready,public,,,,2026-11-30T01:30:00Z
+D-20538,ready,public,,,,2026-11-30T01:30:00Z
+D-20560,ready,public,,,,2026-11-30T01:30:00Z
+D-20561,ready,public,,,,2026-11-30T01:30:00Z
+D-20562,ready,public,,,,2026-11-30T01:30:00Z
+D-20588,ready,private,g:CORPORATE=read; g:LIBRARY-SERVICE=read,,,2026-11-30T01:30:00Z
+D-20589,ready,private,g:CORPORATE=read; g:LIBRARY-SERVICE=read,,,2026-11-30T01:30:00Z
+D-20590,ready,private,g:CORPORATE=read; g:LIBRARY-SERVICE=read,,,2026-11-30T01:30:00Z
+D-20591,ready,private,g:CORPORATE=read; g:LIBRARY-SERVICE=read,,,2026-11-30T01:30:00Z
+D-20601,ready,private,g:MNA=full; g:DISPUTES=read; g:LIBRARY-SERVICE=read,,,2026-11-30T01:30:00Z
+D-20602,ready,private,g:MNA=full; g:DISPUTES=read; g:LIBRARY-SERVICE=read,,,2026-11-30T01:30:00Z
+D-20603,ready,private,g:MNA=full; g:DISPUTES=read; g:LIBRARY-SERVICE=read,,,2026-11-30T01:30:00Z
+D-20604,ready,private,g:MNA=full; g:DISPUTES=read; g:LIBRARY-SERVICE=read,,,2026-11-30T01:30:00Z
+D-20615,ready,public,,,,2026-11-30T01:30:00Z
+D-20616,ready,public,,,,2026-11-30T01:30:00Z
+D-20617,failed,public,,,,2026-11-30T01:30:00Z
+D-20618,ready,public,,,,2026-11-30T01:30:00Z

@@ -1,0 +1,11 @@
+user_id,name,employee_id,sso_id,status
+vkeller,Vera Keller,e100,vkeller@marlowetench.example,active
+mdubois,Marc Dubois,e101,mdubois@marlowetench.example,active
+anlind,Anders Lindholm,e102,anlind@marlowetench.example,active
+anlindh,Anja Lindhorst,e103,anlindh@marlowetench.example,active
+gsoto,Gabriel Soto,e104,gsoto@marlowetench.example,active
+ypark,Yuna Park,e105,ypark@marlowetench.example,active
+efrost,Edwin Frost,e106,efrost@marlowetench.example,active
+bcole,Bea Cole,e107,bcole@marlowetench.example,disabled
+iquist,Ivar Quist,e108,iquist@marlowetench.example,active
+svc-library,Library connector,,,active

@@ -1,0 +1,12 @@
+{"ts": "2026-11-30T01:02:00Z", "request_id": "req-7101", "op": "list_documents", "workspace": "WS-4471", "from": "D-20411", "to": "D-20414", "status": 200}
+{"ts": "2026-11-30T01:04:00Z", "request_id": "req-7102", "op": "list_documents", "workspace": "WS-4471", "from": "D-20415", "to": "D-20418", "status": 429, "code": "rate_limited"}
+{"ts": "2026-11-30T01:06:00Z", "request_id": "req-7103", "op": "list_documents", "workspace": "WS-4502", "from": "D-20502", "to": "D-20505", "status": 200}
+{"ts": "2026-11-30T01:08:00Z", "request_id": "req-7104", "op": "list_documents", "workspace": "WS-4502", "from": "D-20506", "to": "D-20506", "status": 200}
+{"ts": "2026-11-30T01:10:00Z", "request_id": "req-7105", "op": "list_documents", "workspace": "WS-4533", "from": "D-20533", "to": "D-20536", "status": 200}
+{"ts": "2026-11-30T01:12:00Z", "request_id": "req-7106", "op": "list_documents", "workspace": "WS-4533", "from": "D-20537", "to": "D-20538", "status": 200}
+{"ts": "2026-11-30T01:14:00Z", "request_id": "req-7107", "op": "list_documents", "workspace": "WS-4560", "from": "D-20560", "to": "D-20562", "status": 200}
+{"ts": "2026-11-30T01:16:00Z", "request_id": "req-7108", "op": "list_documents", "workspace": "WS-4588", "from": "D-20588", "to": "D-20591", "status": 200}
+{"ts": "2026-11-30T01:18:00Z", "request_id": "req-7109", "op": "list_documents", "workspace": "WS-4601", "from": "D-20601", "to": "D-20604", "status": 200}
+{"ts": "2026-11-30T01:20:00Z", "request_id": "req-7110", "op": "list_documents", "workspace": "WS-4615", "from": "D-20615", "to": "D-20618", "status": 200}
+{"ts": "2026-11-30T01:22:00Z", "request_id": "req-7111", "op": "index_document", "workspace": "WS-4615", "document": "D-20617", "status": 422, "code": "password_protected"}
+{"ts": "2026-12-03T01:02:00Z", "request_id": "req-7164", "op": "list_documents", "workspace": "WS-4560", "from": "D-20560", "to": "D-20562", "status": 403, "code": "insufficient_access"}
