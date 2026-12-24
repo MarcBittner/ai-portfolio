@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Classic release to YAML cutover</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 8'%3E%3Crect width='8' height='8' rx='2' fill='%230f62ac'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<main>
+  <header>
+    <p class="for">For teams moving Azure DevOps classic releases to YAML pipelines</p>
+    <h1>Does the new pipeline still protect production?</h1>
+    <p>A converted pipeline can run and still have lost its approvals, gates and branch filters.
+    This page plays the same situations through both, and refuses the cutover until they match.
+    <b>Start with 1. Convert the tasks.</b></p>
+  </header>
+
+  <section>
+    <h2>Classic release today: Billing API <span class="hint">(invented sample)</span></h2>
+    <ol id="stages" class="stages"></ol>
+  </section>
+
+  <nav id="steps" aria-label="Migration steps">
+    <button id="tasks">1. Convert the tasks</button>
+    <button id="controls">2. Add controls to the YAML</button>
+    <button id="checks">3. Set environment checks</button>
+    <button id="cutover" class="primary">4. Cut over</button>
+    <button id="reset" class="quiet">Reset sample data</button>
+  </nav>
+
+  <div id="verdict" class="verdict" role="status"></div>
+
+  <section>
+    <h2>Rehearsal: the classic release against your YAML</h2>
+    <div class="scroll">
+      <table>
+        <thead><tr><th>What is compared</th><th>Classic release</th><th>Your YAML</th><th>Result</th></tr></thead>
+        <tbody id="rows"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="split">
+    <div>
+      <h2><label for="yaml">azure-pipelines.yml</label></h2>
+      <textarea id="yaml" spellcheck="false" autocomplete="off" rows="24" wrap="off" placeholder="Press 1. Convert the tasks"></textarea>
+      <button id="rehearse">Rehearse</button>
+    </div>
+    <div>
+      <h2>Environment checks in Azure DevOps</h2>
+      <p class="hint">These are set on each environment, not in the file. Here they are only modelled.</p>
+      <div id="environments"></div>
+    </div>
+  </section>
+
+  <footer>The release, names and apps are invented. The rehearsal follows a model of the Azure DevOps rules.
+  It does not connect to Azure DevOps, and nothing is deployed.</footer>
+</main>
+<script src="/static/app.js"></script>
+</body>
+</html>
