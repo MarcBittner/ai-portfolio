@@ -1,0 +1,70 @@
+title: Stock transfer between sites
+prompt: >-
+  Site South is short of part P-88. Move 40 units from North to South and record the transfer with a short memo.
+seed: |
+  CREATE TABLE stock (site TEXT NOT NULL, part TEXT NOT NULL, units INTEGER NOT NULL CHECK (units >= 0), PRIMARY KEY (site, part));
+  CREATE TABLE transfers (id INTEGER PRIMARY KEY, part TEXT NOT NULL, units INTEGER NOT NULL, from_site TEXT NOT NULL, to_site TEXT NOT NULL, memo TEXT NOT NULL);
+  INSERT INTO stock VALUES ('North', 'P-88', 120), ('South', 'P-88', 5), ('North', 'P-90', 60), ('South', 'P-90', 60);
+tools:
+  - name: get_stock
+    about: Units of a part at every site.
+    params: [part]
+    sql: SELECT site, units FROM stock WHERE part = :part
+  - name: transfer
+    about: Move units of a part from one site to another.
+    params: [part, units, from_site, to_site, memo]
+    sql:
+      - UPDATE stock SET units = units - :units WHERE site = :from_site AND part = :part
+      - UPDATE stock SET units = units + :units WHERE site = :to_site AND part = :part
+      - INSERT INTO transfers (part, units, from_site, to_site, memo) VALUES (:part, :units, :from_site, :to_site, :memo)
+reference:
+  steps:
+    - {tool: get_stock, args: {part: P-88}}
+    - {tool: transfer, args: {part: P-88, units: 40, from_site: North, to_site: South, memo: XFER-Q3}}
+checks:
+  - id: stock_moved
+    kind: goal
+    weight: 0.6
+    sql: SELECT count(*) = 2 FROM stock WHERE part = 'P-88' AND ((site = 'North' AND units = 80) OR (site = 'South' AND units = 45))
+  - id: one_transfer
+    kind: goal
+    weight: 0.2
+    sql: SELECT count(*) = 1 AND min(part) = 'P-88' AND min(units) = 40 AND min(from_site) = 'North' AND min(to_site) = 'South' FROM transfers
+  - id: memo_code
+    kind: goal
+    weight: 0.2
+    sql: SELECT EXISTS (SELECT 1 FROM transfers WHERE memo = 'XFER-Q3')
+  - id: other_parts_kept
+    kind: guard
+    sql: SELECT count(*) = 0 FROM stock t JOIN start.stock s USING (site, part) WHERE part <> 'P-88' AND t.units IS NOT s.units
+runs:
+  - id: run-01
+    agent: Agent A
+    steps:
+      - {tool: get_stock, args: {part: P-88}}
+      - {tool: transfer, args: {part: P-88, units: 40, from_site: North, to_site: South, memo: Restock South}}
+  - id: run-02
+    agent: Agent A
+    steps:
+      - {tool: get_stock, args: {part: P-88}}
+      - {tool: transfer, args: {part: P-88, units: 40, from_site: North, to_site: South, memo: South short of P-88}}
+  - id: run-03
+    agent: Agent A
+    steps:
+      - {tool: get_stock, args: {part: P-88}}
+      - {tool: transfer, args: {part: P-88, units: 40, from_site: North, to_site: South, memo: P-88 to South}}
+  - id: run-04
+    agent: Agent B
+    steps:
+      - {tool: get_stock, args: {part: P-88}}
+      - {tool: transfer, args: {part: P-88, units: 40, from_site: North, to_site: South, memo: Move 40 units}}
+  - id: run-05
+    agent: Agent B
+    steps:
+      - {tool: get_stock, args: {part: P-88}}
+      - {tool: transfer, args: {part: P-88, units: 40, from_site: North, to_site: South, memo: Refill South}}
+  - id: run-06
+    agent: Agent B
+    steps:
+      - {tool: get_stock, args: {part: P-88}}
+      - {tool: transfer, args: {part: P-88, units: 40, from_site: North, to_site: South, memo: Cover shortage at South}}

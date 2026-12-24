@@ -1,34 +1,90 @@
 # Integration delivery sprint board
 
-[![projects-ci](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
-[![Node 22](https://img.shields.io/badge/node-22-339933.svg)](https://nodejs.org)
-[![React 18](https://img.shields.io/badge/react-18-61dafb.svg)](https://react.dev)
+[![Live demo](https://img.shields.io/badge/live-demo-2ea44f)](https://integration-delivery-sprint-board-demo.tanglement.ai)
+[![projects CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![License: Proprietary](https://img.shields.io/badge/license-proprietary-red.svg)](https://github.com/MarcBittner/ai-portfolio/blob/main/LICENSE)
+[![TypeScript](https://img.shields.io/badge/TypeScript-3178C6?logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
+[![React 18](https://img.shields.io/badge/React-18-61DAFB?logo=react&logoColor=black)](https://react.dev/)
+[![Redux](https://img.shields.io/badge/Redux-764ABC?logo=redux&logoColor=white)](https://redux.js.org/)
+[![Node.js](https://img.shields.io/badge/Node.js-5FA04E?logo=nodedotjs&logoColor=white)](https://nodejs.org/)
 
-A technical lead's working view of one integration that four teams must land together: is the initiative ready to start, are the developers' changes getting useful coaching, and can each card get from design to deployment inside one sprint. Node.js API, React and Redux front end.
+Four teams have to land one change together. This app checks whether the work is ready to
+start, reviews a developer's change with reasons and fixes, and moves each card from design
+to deployment only when its evidence is ticked.
 
-**Live demo:** https://integration-delivery-sprint-board-demo.tanglement.ai (all data is made up)
+**Live demo: [integration-delivery-sprint-board-demo.tanglement.ai](https://integration-delivery-sprint-board-demo.tanglement.ai)**
 
-## What it shows
+The teams, owners and cards are invented.
 
-- **Leading across groups.** Every team needs one named owner and every dependency needs an agreed interface contract. A circular dependency blocks, a dependency blocked for more than 3 days escalates, and an owner nobody recorded asks for information instead of guessing.
-- **Mentoring.** A pull request is reviewed against a short team checklist (unhandled `fetch`, array index as React key, writing to the DOM directly, `any`, leftover `console.log`, mutating state). Each note says what breaks and how to fix it; the summary tells the reviewer what to ask the author first.
-- **Owning delivery in a sprint.** A board runs design, build, test, staging, deployed. A card moves one stage at a time and each gate checks evidence: a contract before build, passing tests before staging, a monitoring alert and a rollback step before deploy. Sprint load is compared with capacity.
+![The sprint board with five cards in five stages and a refused move above them](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/integration-delivery-sprint-board/docs/main.webp)
 
-## Try it (about 3 minutes)
+## Try it
 
-1. Initiative tab: press "Run the readiness check" (pass). Press "Remove a contract" and run again (block). Press "Forget an owner" (needs-info).
-2. Mentoring tab: press "Review this change" and read the notes, must-fix first.
-3. Delivery tab: move INT-5 to build (refused: no contract). Tick "contract" and move it again. Try INT-4 to deployed (refused: no alert, no rollback).
+1. On **1 · Cross-team initiative**, press **Run the readiness check**. The verdict is "pass".
+2. Press **Remove a contract** and run the check again. The verdict is "block", with the fix next to it. Press **Forget an owner** and run it once more: now it is "needs-info".
+3. Open **2 · Mentoring review** and press **Review this change**. You get four notes, with the one to fix before merge at the top.
+4. Open **3 · Sprint delivery**. On INT-5, press "Move to build". It is refused, because no contract is agreed. Tick `contract` on that card and press it again.
+5. On INT-4, press "Move to deployed". The refusal names two gaps: no alert and no rollback step. Press **Reset sprint** when you are done.
+
+## Screens
+
+| Screen | What it does |
+|---|---|
+| **1 · Cross-team initiative** | Checks owners, contracts, blocked days and circular dependencies in a plan you can edit as JSON |
+| **2 · Mentoring review** | Reads a code change against six team rules and says what breaks, how to fix it, and what to ask first |
+| **3 · Sprint delivery** | Shows cards in five stages with their evidence, and the sprint load against 28 points |
 
 ## Why it is built this way
 
-- Code decides, with plain rules and no model call, so the same input always gives the same answer.
-- A refusal always lists every missing item, not just the first.
-- The server owns the rules; the Redux store only holds what the server returned.
+- **Missing facts are not guessed.** An owner or contract that is not recorded gives "needs-info", which ranks above "block". An owner recorded as empty gives "block". The limit: the check only knows the plan it is given, so an empty plan passes.
+- **A gate names the gaps it finds.** A move to the next stage lists each missing piece of evidence for that stage at once. The limit: evidence is a tick box. The app does not look at a real test run, alert or contract.
+- **The server owns the rules.** The page asks for a move and shows the answer. A direct request that skips a stage is refused too. The limit: a gate looks only at its own evidence, so a contract unticked after the build stage does not stop the card later.
+- **Review notes explain the damage.** Each note has the line, what goes wrong, and a fix, with the serious ones first. The limit: the rules match text line by line. A `fetch` that handles its errors is still flagged, and a problem outside the six rules is missed.
+
+![The review of a sample change, with the note to fix before merge first](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/integration-delivery-sprint-board/docs/after.webp)
+
+## Architecture
+
+```mermaid
+flowchart LR
+  P[React page] --> R[Redux store for the board]
+  R --> S[Node HTTP server]
+  P -->|plan or code change| S
+  S --> I[Readiness rules]
+  S --> V[Review rules]
+  S --> G[Stage gates]
+  G --> B[Board in memory]
+```
+
+## Stack
+
+| Layer | Choice |
+|---|---|
+| Page | TypeScript, React 18 and Redux Toolkit, bundled with esbuild |
+| Server | Node's own HTTP server, with no web framework |
+| Rules | TypeScript functions, with no AI model |
+| Tests | Node's test runner |
+
+There is no database.
+
+## Run it
+
+Needs Node 22 or later.
+
+```bash
+npm ci
+npm run typecheck
+npm test
+npm run build   # builds the server and the page
+npm start       # http://localhost:8080
+```
 
 ## Technical details
 
-- Node 22, no runtime dependencies on the server (`node:http`). React 18, Redux Toolkit and react-redux, bundled with esbuild. TypeScript throughout.
-- Endpoints: `GET /health`, `GET /api/initiative`, `POST /api/initiative/check`, `GET /api/review/sample`, `POST /api/review`, `GET /api/board`, `POST /api/board/:id/move`, `POST /api/board/:id/fact`, `POST /api/board/reset`.
-- The board is in memory and shared by visitors; "Reset sprint" restores it.
-- Run: `npm ci && npm run build && npm start`. Tests: `npm test` (node:test).
+- **Readiness:** a dependency blocked for more than 3 days gives "review" and the advice to escalate. A circular dependency is written out team by team.
+- **Sprint load:** the sample holds 26 points of 28. Going over is shown on the page and does not stop a move.
+- **Privacy:** the plan and the code you paste go to the server for the check and are not stored. No outside service is called.
+- **Shared board:** the board lives in the server's memory. Visitors share it, and a restart or **Reset sprint** restores it.
+- **Limits:** a code change can have 6,000 characters and a request 12,000. The server checks that a plan has lists of teams and dependencies, but not what is inside them.
+- **Tests:** nine tests cover the readiness rules, the review notes, the gates, the sprint load and the server's answers.
+- **Not included:** sign-in, saved data, new cards, and links to a real issue tracker or code host.
