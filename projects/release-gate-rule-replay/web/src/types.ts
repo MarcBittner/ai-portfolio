@@ -34,7 +34,7 @@ export interface ResultRow {
 
 export interface Release {
   release: string; team: string; date: string; flows: string[]; kind: Kind; held: boolean; gate_off: boolean;
-  reasons: { flow: string; test: string; text: string }[]; rows: ResultRow[]; escapes: string[];
+  reasons: { flow: string; test: string; text: string }[]; rows: ResultRow[]; escapes: string[]; unproven: string[];
 }
 
 export interface Escape {

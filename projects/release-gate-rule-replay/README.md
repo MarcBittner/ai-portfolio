@@ -21,7 +21,7 @@ All teams, releases, tests and defects are invented.
 ## Try it
 
 1. Press **Reset sample data**. The rule **Hold every red or rerun** stops 4 of 11 escaped defects, but holds 15 of 52 good releases.
-2. Press **Excuse noisy tests**. Now 11 good releases are held, and one more defect gets through. Press the red mark of Scheduling: the double booking was red first, in a test that had needed a rerun in 4 of 6 earlier releases.
+2. Press **Excuse noisy tests**. Now 11 good releases are held, and one more defect gets through. Press the red cross of Scheduling: the double booking was red first, in a test that had needed a rerun in 4 of 6 earlier releases.
 3. Press **Also ask for proof**. All 3 Sev 1 defects are stopped, but 20 good releases are held. Then press **Find the best setting** and read how the setting chosen on the early weeks did later: 1 of 4.
 4. Press **Excuse noisy tests** again and go to **Where the engineer days should go**. Three repairs use the 10 days. Change **Engineer days to spend** to 12 and a fourth joins.
 5. Press **Replay with these repairs**. The rule now stops 7 defects and holds 3 good releases.
@@ -30,9 +30,9 @@ All teams, releases, tests and defects are invented.
 
 | Part | What it does |
 |---|---|
-| The gate rule | Three ready rules, or each part set by hand: red tests, reruns, missing proof, which flows, hours |
-| Every release of the quarter, replayed | One mark per release, a gate switch and advice per team, and the test results behind a mark |
-| Waiting this week | Hold or go for releases that are not out yet, with the reason |
+| The gate rule | Three ready rules, or each part set by hand |
+| Every release of the quarter, replayed | A mark per release with its test results, a gate switch and advice per team |
+| Waiting this week | Hold or go for releases that are not out yet, with the reason, and a warning when a go has no test behind it |
 | How each defect got past us | One of five ways, such as red and shipped, or green on a rerun |
 | Where the engineer days should go | The set of test repairs worth most for the days there are |
 | Your own quarter | Three CSV exports to edit, paste or open, and a note to copy |
@@ -40,10 +40,10 @@ All teams, releases, tests and defects are invented.
 ## Why it is built this way
 
 - **A rerun is judged by what was known that day.** The rule counts the reruns a test needed in earlier releases, and wants five earlier runs before it calls a test noisy. A rerun that turned out to be a real defect stops counting as noise from the day it was found.
-- **A hold must be for the right reason.** A defect counts as stopped when the rule held the release over a test on the same flow. A hold for another flow is only a cost.
-- **The best setting is tested on later weeks.** With 11 defects it is easy to fit a rule to the past. The page picks one on the first two thirds of the releases and shows how it does on the rest.
+- **A hold must be for the right reason.** A defect counts as stopped when the rule held the release over a test on the same flow. A hold for another flow is only a cost. Held means somebody would have looked, not found it.
+- **The best setting is tested on later weeks.** It is easy to fit a rule to 11 defects. The page picks one on the first two thirds of the releases and shows how it does on the rest. One split of one quarter is a warning, not a proof.
 - **Repairs are weighed together.** Up to 12 repairs are compared in every combination that fits the days, and each team turns the gate on only where it pays. This is a best case: a repaired test is assumed to catch the defect it missed.
-- **The value of a hold is yours to set.** The hours one hold costs and the extra weight of a Sev 1 are fields.
+- **The value of a hold is yours to set.** The hours one hold costs and the extra weight of a Sev 1 are fields. The 6 and 80 hours in the sample are invented.
 
 ![The repairs chosen for the engineer days, with the hours each one adds](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/release-gate-rule-replay/docs/detail.png)
 
@@ -90,9 +90,8 @@ npm test
 
 ## Technical details
 
-- **Privacy:** the server keeps no rows. Each call brings the exports, and the page stores them in that browser. A restart loses nothing.
+- **Privacy:** the server keeps no rows. Each call brings the exports, and the page stores them in that browser, so a restart of the server does not lose them.
 - **Limits:** 400 releases, 8000 results and 200 escaped defects, 2 MB per call. A bad row is refused with its line.
 - **Data:** one result per test and release, and one flow per test. A defect is tied to the release that brought it by the export.
 - **Hours:** the hours in the defect export, plus the extra for a Sev 1, less the hours of every hold.
-- **Tests:** the rerun rule, hold reasons, the plan and the refusals, on small cases worked out by hand.
 - **Not included:** a live connection to a test management tool or a pipeline, sign-in, performance results, and any AI model.

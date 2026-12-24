@@ -29,7 +29,7 @@ export function PlanBox({ plan, costs, onCosts, onReplay }: Props) {
           <ol className="repairs">
             {plan.chosen.map((c) => <li key={c.id}><b>{c.text[0]!.toUpperCase() + c.text.slice(1)}</b><small>{c.teams.join(", ")}: {plural(c.days, "day")}, {signed(c.gain)} hours</small></li>)}
           </ol>
-          <p>{plural(plan.days_used, "day")} used. From {plan.base} hours for the rule alone to <b>{plan.value} hours</b> with the repairs.
+          <p>{plural(plan.days_used, "day")} used. From {plan.base} hours for this rule, on only where it pays, to <b>{plan.value} hours</b> with the repairs.
             Gate on for {plan.teams_on.join(", ") || "no team"}.</p>
           <p><button className="main" onClick={(e) => { if (e.detail < 2) onReplay(); /* a double click buys once */ }}>Replay with these repairs</button></p>
         </>

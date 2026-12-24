@@ -94,8 +94,8 @@ export function App() {
   const latest = () => newest.current ?? work;
   const setRule = (change: Partial<Rule>) => {
     const hours = { ...latest().rule, ...change };
-    if (best && (hours.hold_hours !== best.rule.hold_hours || hours.sev1_hours !== best.rule.sev1_hours)) {
-      setBest(null); // it was the best for other hours
+    if (best && (String(hours.done) !== String(best.rule.done) || hours.hold_hours !== best.rule.hold_hours || hours.sev1_hours !== best.rule.sev1_hours)) {
+      setBest(null); // it was the best for other hours or for tests without these repairs
     }
     return run({ ...latest(), rule: { ...latest().rule, ...change } });
   };
@@ -121,7 +121,7 @@ export function App() {
           <h1>Which release gate would have stopped last quarter's escaped defects?</h1>
           <p className="lead">For the person who answers for quality across several product teams. A gate rule says which
             test results hold a release. Press one of the three rules below to replay it over last quarter, then press
-            a red mark to see what the tests knew that day. The data is invented; you can paste your own.</p>
+            a red cross to see what the tests knew that day. The data is invented; you can paste your own.</p>
         </div>
         <button onClick={() => void reset()}>Reset sample data</button>
       </header>
@@ -146,12 +146,12 @@ export function App() {
         )}
         {rule.done.length > 0 && (
           <p className="asif">Replayed as if {plural(rule.done.length, "repair")} had been in place all quarter.{" "}
-            <button className="link" onClick={() => void setRule({ done: [], teams_off: [] })}>Back to what really happened</button></p>
+            <button className="link" onClick={() => void setRule({ done: [], teams_off: [] })}>Undo the repairs</button></p>
         )}
       </section>
 
       <RulePanel key={`rule-${version}`} rule={rule} text={answer.rule_text} best={best}
-        onChange={setRule} onBest={askBest} onUseBest={() => best && void setRule({ ...best.rule, done: rule.done })} />
+        onChange={setRule} onBest={askBest} onUseBest={() => best && void setRule(best.rule)} />
 
       <Timeline answer={answer} open={open} onOpen={show}
         onTeam={(team, on) => void setRule({ teams_off: [...latest().rule.teams_off.filter((x) => x !== team), ...(on ? [] : [team])] })} />
@@ -168,6 +168,7 @@ export function App() {
                 <button className="link" onClick={() => show(w.release)}>{w.release}</button> {w.team}: {w.flows.join(", ")}.{" "}
                 {w.gate_off && w.reasons.length > 0 && <b>The gate is off for this team. If it were on: </b>}
                 {w.reasons.map((r) => r.text).join(" ") || "Nothing in the rule stops it."}
+                {w.unproven.length > 0 && <> <b>Not proven:</b> {w.unproven.join(" ")}</>}
               </li>
             ))}
           </ul>

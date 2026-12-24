@@ -53,7 +53,7 @@ def monday_note(out: dict, plan: dict, rule: Rule) -> str:
             word = "HOLD" if w["held"] else "GO"
             lines.append(f"- {w['release']} ({w['team']}): {word}. " + (
                 f"The gate is off for this team. If it were on: {why}" if w["gate_off"] and why
-                else why or "Nothing in the rule stops it."))
+                else why or " ".join(["Nothing in the rule stops it.", *(f"Not proven: {x}" for x in w["unproven"])])))
     if plan["chosen"]:
         lines += ["", f"Repairs for {plan['days_used']:g} engineer days:"]
         lines += [f"- {repair_text(c)} ({c['days']:g} days, about {c['gain']:g} hours)" for c in plan["chosen"]]

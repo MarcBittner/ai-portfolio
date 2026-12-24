@@ -133,6 +133,13 @@ def _would(rel: Release, rule: Rule) -> tuple[list[dict], list[Escape]]:
     return reasons, [e for f, es in rel.escapes.items() if f in hit for e in es]
 
 
+def _not_proven(rel: Release, reasons: list[dict], rule: Rule) -> list[str]:
+    """For a waiting release that nothing holds: the changed flows on which no test gave a clean pass."""
+    if reasons or not rel.waiting:
+        return []
+    return [x["text"] for x in release_reasons(rel, rule.model_copy(update={"unproven": True}))]
+
+
 def _view(rel: Release, reasons: list[dict], stopped: list[Escape], rule: Rule) -> dict:
     off = rel.team in rule.teams_off
     held = bool(reasons) and not off
@@ -147,7 +154,7 @@ def _view(rel: Release, reasons: list[dict], stopped: list[Escape], rule: Rule) 
     flows = list(dict.fromkeys([*rel.flows, *rel.rows, *rel.escapes]))
     rows = [_row_view(r, rule) for f in flows for r in after_repairs(rel, f, frozenset(rule.done))]
     return {"release": rel.id, "team": rel.team, "date": rel.day.isoformat(), "flows": rel.flows, "kind": kind,
-            "held": held, "gate_off": off, "reasons": reasons, "rows": rows,
+            "held": held, "gate_off": off, "reasons": reasons, "unproven": _not_proven(rel, reasons, rule), "rows": rows,
             "escapes": [e.id for es in rel.escapes.values() for e in es]}
 
 

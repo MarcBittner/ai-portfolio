@@ -148,3 +148,16 @@ def test_repairs_can_be_added_many_times(work):
 def test_the_note_counts_one_defect_as_one(work):
     note = replayed(work)["note"]
     assert "Clinician charting: this rule stops none of its escaped defects (1)" in note
+
+
+def test_a_go_without_proof_says_so(work):
+    strict = replayed(work)
+    lab = next(w for w in strict["waiting"] if w["release"] == "LAB-10")
+    assert not lab["held"] and lab["unproven"] == [
+        "No test on Critical result alert gave an answer: Critical alert end to end was blocked."]
+    assert "LAB-10 (Lab results): GO. Nothing in the rule stops it. Not proven: No test on Critical" in strict["note"]
+    # An excused rerun proves nothing either. A held release already has its reason.
+    noisy = {w["release"]: w["unproven"] for w in replayed(work, reruns="excuse")["waiting"]}
+    assert "often needs a rerun" in noisy["SCH-10"][0] and noisy["ERX-10"] == []
+    off = replayed(work, unproven=True, teams_off=["Lab results"])["waiting"]
+    assert next(w for w in off if w["release"] == "LAB-10")["unproven"] == []  # the switched-off reason says it

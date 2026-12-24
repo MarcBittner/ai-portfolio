@@ -6,6 +6,7 @@ main[aria-busy="true"] .answer { opacity: .7; }
 h1 { font-size: 25px; line-height: 1.2; margin: 0 0 6px; }
 h2 { font-size: 18px; margin: 0 0 8px; }
 p { margin: 0 0 10px; overflow-wrap: anywhere; }
+h2, li, summary { overflow-wrap: anywhere; }
 header { display: flex; gap: 16px; align-items: flex-start; justify-content: space-between; margin-bottom: 14px; }
 header button { flex: none; }
 .lead { color: var(--soft); max-width: 78ch; margin: 0; }
@@ -40,7 +41,7 @@ table { border-collapse: collapse; width: 100%; }
 th, td { text-align: left; vertical-align: top; padding: 7px 8px; border-bottom: 1px solid var(--line); }
 thead th { font-size: 13px; color: var(--soft); font-weight: 600; white-space: nowrap; }
 td small, li small { display: block; color: var(--soft); font-size: 13px; }
-.timeline th[scope="row"] { position: sticky; left: 0; background: #fff; min-width: 96px; z-index: 1; }
+.timeline th[scope="row"] { position: sticky; left: 0; background: #fff; min-width: 96px; max-width: 200px; overflow-wrap: anywhere; z-index: 1; }
 .timeline td, .timeline tbody th { vertical-align: middle; }
 .week { padding: 5px 2px; min-width: 40px; text-align: center; }
 thead .week { font-size: 12px; font-weight: 500; }
@@ -86,12 +87,12 @@ main > .errors { position: sticky; top: 0; z-index: 2; max-height: 40vh; overflo
   .stack, .stack tbody, .stack tr, .stack td, .timeline, .timeline tbody { display: block; }
   .stack thead, .timeline thead { display: none; }
   .stack tr { border-bottom: 1px solid var(--line); padding: 8px 0; }
-  .stack td { border: 0; padding: 2px 0; }
+  .stack td { border: 0; padding: 2px 0; overflow-wrap: anywhere; }
   .stack td[data-label]::before { content: attr(data-label) ": "; color: var(--soft); }
   .timeline tr { display: flex; flex-wrap: wrap; align-items: center; border-bottom: 1px solid var(--line); padding: 8px 0; }
   .timeline td, .timeline tbody th { border: 0; padding: 0; }
-  .timeline th[scope="row"] { position: static; flex: 1 1 60%; }
-  .timeline td:nth-child(2) { flex: 0 0 70px; }
+  .timeline th[scope="row"] { position: static; max-width: none; flex: 1 1 60%; }
+  .timeline td:nth-child(2) { flex: 1 0 70px; }
   .timeline .week { min-width: 0; } .timeline .week:empty { display: none; }
   .timeline .mark { width: 40px; margin: 4px 6px 4px 0; }
   .timeline .advice { flex: 1 1 100%; min-width: 0; }
