@@ -1,0 +1,60 @@
+{
+  "id": "sharing-g3",
+  "grade": 3,
+  "skill": "sharing equally",
+  "limits": {
+    "division": "even"
+  },
+  "blocks": [
+    {
+      "id": "b1",
+      "say": "Eighteen counters are shared equally between three children.",
+      "show": "18 ÷ 3"
+    },
+    {
+      "id": "b2",
+      "say": "Eighteen divided by three is six.",
+      "show": "18 ÷ 3 = 6"
+    },
+    {
+      "id": "b3",
+      "say": "Check it: three times six is eighteen.",
+      "show": "3 × 6 = 18"
+    }
+  ],
+  "practice": [
+    {
+      "id": "p1",
+      "question": "24 counters are shared equally between 6 children. How many counters does each child get?",
+      "choices": [
+        "4",
+        "5",
+        "6",
+        "18"
+      ],
+      "answer": "4",
+      "calculation": "24 ÷ 6",
+      "hint": "How many groups of 6 are in 24 counters?",
+      "steps": [
+        "6 × 4 = 24",
+        "24 ÷ 6 = 4"
+      ]
+    },
+    {
+      "id": "p2",
+      "question": "What is 35 ÷ 5?",
+      "choices": [
+        "6",
+        "7",
+        "9"
+      ],
+      "answer": "7",
+      "calculation": "35 ÷ 5",
+      "hint": "How many groups of 5 are in 35?",
+      "steps": [
+        "5 × 7 = 35",
+        "35 ÷ 5 = 7"
+      ]
+    }
+  ]
+}

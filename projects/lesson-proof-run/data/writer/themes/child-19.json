@@ -1,0 +1,9 @@
+{
+  "theme": "space",
+  "lines": {
+    "b1.say": "There are six crates with seven moon rocks in each. Six times seven is forty-two.",
+    "b2.say": "Then eight more moon rocks arrive. Forty-two plus eight is fifty.",
+    "p1.question": "There are 6 crates with 7 moon rocks in each. Then 8 more moon rocks arrive. How many moon rocks are there now?",
+    "p2.question": "There are 9 crates with 8 moon rocks in each. 15 moon rocks are lost. How many moon rocks are left?"
+  }
+}

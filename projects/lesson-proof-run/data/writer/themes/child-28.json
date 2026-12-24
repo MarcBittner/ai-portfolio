@@ -1,0 +1,8 @@
+{
+  "theme": "space",
+  "lines": {
+    "b1.say": "There are twenty moon rocks. We want three quarters of them.",
+    "p1.question": "There are 24 moon rocks. 2/3 of them are red. How many moon rocks are red?",
+    "p1.hint": "Share 24 moon rocks into 3 equal parts first."
+  }
+}

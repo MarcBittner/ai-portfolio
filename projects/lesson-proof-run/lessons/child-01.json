@@ -1,0 +1,59 @@
+{
+  "id": "child-01",
+  "grade": 2,
+  "skill": "adding",
+  "blocks": [
+    {
+      "id": "b1",
+      "say": "A bucket holds seventeen apples. We put in nineteen more.",
+      "show": "17 + 19"
+    },
+    {
+      "id": "b2",
+      "say": "Seventeen plus nineteen is thirty-six.",
+      "show": "17 + 19 = 36"
+    },
+    {
+      "id": "b3",
+      "say": "Check it the other way round: thirty-six take away nineteen is seventeen.",
+      "show": "36 − 19 = 17"
+    }
+  ],
+  "practice": [
+    {
+      "id": "p1",
+      "question": "There are 34 apples in the red bucket and 28 in the blue bucket. How many apples are there altogether?",
+      "choices": [
+        "62",
+        "52",
+        "63",
+        "11"
+      ],
+      "answer": "62",
+      "calculation": "34 + 28",
+      "hint": "Start at 34 and count on 28 apples.",
+      "steps": [
+        "34 + 20 = 54",
+        "54 + 8 = 62"
+      ]
+    },
+    {
+      "id": "p2",
+      "question": "What is 45 + 37?",
+      "choices": [
+        "92",
+        "82",
+        "81"
+      ],
+      "answer": "82",
+      "calculation": "45 + 37",
+      "hint": "Begin with the 30 from 37.",
+      "steps": [
+        "45 + 30 = 75",
+        "75 + 7 = 82"
+      ]
+    }
+  ],
+  "child": 1,
+  "theme": "horses"
+}

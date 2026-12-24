@@ -1,0 +1,9 @@
+{
+  "theme": "horses",
+  "lines": {
+    "b1.say": "The paddock is six metres long and four metres wide. We walk all the way round it.",
+    "b3.say": "Two times ten is twenty. That is twenty metres round the paddock.",
+    "p1.question": "A paddock is 9 metres long and 5 metres wide. What is its perimeter?",
+    "p2.question": "A paddock is 12 metres long and 7 metres wide. What is its perimeter?"
+  }
+}

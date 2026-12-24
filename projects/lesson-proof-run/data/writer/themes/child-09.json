@@ -1,0 +1,8 @@
+{
+  "theme": "sea",
+  "lines": {
+    "b1.say": "The sailor has twenty-nine shells. A full net holds four.",
+    "p1.hint": "Pack 38 shells in groups of 5. What is left over?",
+    "p2.hint": "Pack 47 shells in groups of 6. What is left over?"
+  }
+}

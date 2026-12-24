@@ -1,0 +1,59 @@
+{
+  "id": "reserve-remainder-g4",
+  "grade": 4,
+  "skill": "division with a remainder",
+  "blocks": [
+    {
+      "id": "b1",
+      "say": "The teacher has thirty-one counters. A full box holds five.",
+      "show": "31 ÷ 5"
+    },
+    {
+      "id": "b2",
+      "say": "Thirty-one divided by five is six remainder one.",
+      "show": "31 ÷ 5 = 6 r 1"
+    },
+    {
+      "id": "b3",
+      "say": "Check it: five times six is thirty. Then thirty plus one is thirty-one.",
+      "show": "5 × 6 + 1 = 31"
+    }
+  ],
+  "practice": [
+    {
+      "id": "p1",
+      "question": "What is 43 ÷ 8? Write the remainder too.",
+      "choices": [
+        "5 r 3",
+        "6 r 3",
+        "5 r 4",
+        "4 r 3"
+      ],
+      "answer": "5 r 3",
+      "calculation": "43 ÷ 8",
+      "hint": "Pack 43 counters in groups of 8. What is left over?",
+      "steps": [
+        "8 × 5 = 40",
+        "43 − 40 = 3",
+        "43 ÷ 8 = 5 r 3"
+      ]
+    },
+    {
+      "id": "p2",
+      "question": "What is 52 ÷ 7? Write the remainder too.",
+      "choices": [
+        "6 r 3",
+        "7 r 3",
+        "8 r 3"
+      ],
+      "answer": "7 r 3",
+      "calculation": "52 ÷ 7",
+      "hint": "Pack 52 counters in groups of 7. What is left over?",
+      "steps": [
+        "7 × 7 = 49",
+        "52 − 49 = 3",
+        "52 ÷ 7 = 7 r 3"
+      ]
+    }
+  ]
+}

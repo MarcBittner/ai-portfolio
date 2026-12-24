@@ -1,0 +1,8 @@
+{
+  "theme": "horses",
+  "lines": {
+    "b1.say": "The stable keeper has one hundred and fifty-two apples and gives away thirty-four.",
+    "p1.question": "The stable keeper has 183 apples and gives away 47. How many apples are left?",
+    "p1.hint": "Start at 183 apples and take away 40 first."
+  }
+}

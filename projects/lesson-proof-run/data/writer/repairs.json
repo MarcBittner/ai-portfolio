@@ -1,0 +1,60 @@
+{
+  "subtract-g2": [
+    {
+      "p2.question": "What is 18 − 14?",
+      "p2.choice.1": "4",
+      "p2.answer": "4",
+      "p2.calculation": "18 − 14",
+      "p2.step.1": "18 − 14 = 4"
+    }
+  ],
+  "multiply-g4": [
+    {
+      "b2.show": "5 × 9 = 45"
+    },
+    {
+      "b2.say": "Here is a fact to know by heart: five times nine is forty-five."
+    }
+  ],
+  "area-g3": [
+    {
+      "b3.show": "7 m × 5 m = 35 m²"
+    }
+  ],
+  "two-step-g4": [
+    {
+      "p1.step.1": "6 × 7 = 42"
+    }
+  ],
+  "add-fractions-g5": [
+    {
+      "p1.choice.3": "3/4"
+    }
+  ],
+  "percent-g6": [
+    {
+      "p1.answer": "12"
+    }
+  ],
+  "child-04": [
+    {
+      "b2.say": "Seventeen plus nineteen is thirty-six."
+    }
+  ],
+  "child-07": [
+    {
+      "b2.say": "Multiply the length by the width. Six times eight is forty-eight."
+    }
+  ],
+  "child-16": [
+    {
+      "p2.hint": "Find 5 × 9 = 45 first."
+    }
+  ],
+  "child-23": [
+    {
+      "p1.question": "24 football cards are shared equally between 6 players. How many football cards does each player get?"
+    }
+  ],
+  "child-35": []
+}

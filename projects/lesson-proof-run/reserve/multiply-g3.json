@@ -1,0 +1,55 @@
+{
+  "id": "reserve-multiply-g3",
+  "grade": 3,
+  "skill": "multiplying",
+  "blocks": [
+    {
+      "id": "b1",
+      "say": "Look at five boxes with six counters in each. Five times six is thirty.",
+      "show": "5 × 6 = 30"
+    },
+    {
+      "id": "b2",
+      "say": "Here is a fact to know by heart: eight times four is thirty-two.",
+      "show": "8 × 4 = 32"
+    },
+    {
+      "id": "b3",
+      "say": "You can turn it round: six times five is thirty as well.",
+      "show": "6 × 5 = 30"
+    }
+  ],
+  "practice": [
+    {
+      "id": "p1",
+      "question": "There are 7 boxes with 4 counters in each. How many counters are there altogether?",
+      "choices": [
+        "28",
+        "11",
+        "35",
+        "26"
+      ],
+      "answer": "28",
+      "calculation": "7 × 4",
+      "hint": "Think of 7 rows of 4 counters.",
+      "steps": [
+        "7 × 4 = 28"
+      ]
+    },
+    {
+      "id": "p2",
+      "question": "There are 3 boxes with 12 counters in each. How many counters are there in total?",
+      "choices": [
+        "15",
+        "37",
+        "36"
+      ],
+      "answer": "36",
+      "calculation": "3 × 12",
+      "hint": "Think of 3 rows of 12 counters.",
+      "steps": [
+        "3 × 12 = 36"
+      ]
+    }
+  ]
+}

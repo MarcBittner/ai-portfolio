@@ -1,0 +1,8 @@
+{
+  "theme": "space",
+  "lines": {
+    "b1.say": "A crate holds one hundred and forty-eight moon rocks. We put in one hundred and thirty-five more.",
+    "p1.question": "There are 264 moon rocks in the red crate and 57 in the blue crate. How many moon rocks are there altogether?",
+    "p1.hint": "Start at 264 and count on 57 moon rocks."
+  }
+}
