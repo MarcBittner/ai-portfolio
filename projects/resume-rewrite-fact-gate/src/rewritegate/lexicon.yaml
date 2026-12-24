@@ -1,0 +1,140 @@
+# same: other spellings of one thing, swappable both ways.
+# broader: what the thing proves. Postgres proves SQL. SQL does not prove Postgres.
+# shown_by: regular expressions for plain work that proves the thing when the resume never names it.
+# exact: match upper and lower case as written, because the word is also ordinary English.
+concepts:
+  Kubernetes: {same: [k8s], broader: [containers]}
+  EKS: {broader: [Kubernetes, AWS]}
+  Helm: {broader: [Kubernetes], exact: true}
+  Docker: {broader: [containers]}
+  containers: {same: [containerization]}
+  Terraform: {broader: [infrastructure as code]}
+  infrastructure as code: {same: [IaC]}
+  AWS: {same: [Amazon Web Services], broader: [cloud]}
+  Azure: {broader: [cloud]}
+  GCP: {same: [Google Cloud], broader: [cloud]}
+  cloud: {}
+  Jenkins: {broader: [CI/CD]}
+  GitHub Actions: {broader: [CI/CD]}
+  CI/CD: {same: [continuous integration]}
+  Kafka: {broader: [event streaming]}
+  event streaming: {}
+  Grafana: {broader: [monitoring]}
+  Prometheus: {broader: [monitoring]}
+  Datadog: {broader: [monitoring]}
+  monitoring: {}
+  Redis: {}
+  Postgres: {same: [PostgreSQL], broader: [SQL]}
+  MySQL: {broader: [SQL]}
+  Snowflake: {broader: [SQL]}
+  MongoDB: {broader: [NoSQL]}
+  NoSQL: {}
+  SQL: {}
+  Python: {}
+  pandas: {broader: [Python]}
+  Django: {broader: [Python]}
+  FastAPI: {broader: [Python]}
+  Java: {}
+  JavaScript: {same: [JS]}
+  TypeScript: {broader: [JavaScript]}
+  React: {broader: [JavaScript], exact: true}
+  Vue: {broader: [JavaScript], exact: true}
+  Node.js: {same: [Node], broader: [JavaScript], exact: true}
+  Go: {same: [Golang], exact: true}
+  Rust: {exact: true}
+  PHP: {}
+  C++: {}
+  C#: {}
+  Ruby: {exact: true}
+  R: {exact: true}
+  machine learning: {same: [ML]}
+  Tableau: {broader: [data visualization]}
+  Power BI: {broader: [data visualization]}
+  Looker: {broader: [data visualization]}
+  data visualization: {shown_by: ['chart(ed|ing|s) ', 'dashboards?']}
+  data cleaning: {shown_by: ['clean(ed|ing) [\w ]{0,20}data']}
+  data analysis: {same: [data analytics]}
+  Excel: {broader: [spreadsheets], exact: true}
+  spreadsheets: {}
+  electronic health records: {same: [EHR, EMR, electronic medical records]}
+  Epic: {broader: [electronic health records], exact: true}
+  medication safety: {shown_by: ['medication checks']}
+  patient education: {}
+  triage: {}
+  wound care: {}
+  onboarding: {shown_by: ['train(ed|ing) (\w+ )?new', 'showed (\w+ )?new']}
+  month-end close: {shown_by: ['clos(ed|ing) the books[\w ]* month']}
+  reconciliation: {shown_by: ['reconcil(ed|ing)']}
+  NetSuite: {broader: [ERP]}
+  SAP: {broader: [ERP]}
+  ERP: {}
+  QuickBooks: {broader: [accounting software]}
+  accounting software: {}
+  GAAP: {}
+  IFRS: {}
+  Salesforce: {broader: [CRM]}
+  HubSpot: {broader: [CRM]}
+  CRM: {}
+  pipeline management: {shown_by: ['kept the pipeline']}
+  forecasting: {shown_by: ['forecast']}
+  quota: {}
+  B2B: {}
+  curriculum design: {shown_by: ['(wrote|writing) [\w ]{0,12}lesson plans']}
+  learning management system: {same: [LMS]}
+  Google Classroom: {broader: [learning management system]}
+  Articulate: {exact: true}
+  stakeholder management: {}
+  facilitation: {}
+  inventory management: {shown_by: ['stock counts?', 'ordered [\w ]{0,8}(supplies|stock)']}
+  workforce planning: {shown_by: ['scheduled \d+ staff']}
+  warehouse management system: {same: [WMS]}
+  order fulfillment: {shown_by: ['picked and packed']}
+  vendor management: {}
+  logistics: {}
+  SEO: {}
+  Mailchimp: {broader: [email marketing]}
+  email marketing: {shown_by: ['newsletter']}
+  content marketing: {}
+  copywriting: {}
+  Google Analytics: {}
+  customer service: {shown_by: ['served \d+ customers']}
+  conflict resolution: {shown_by: ['sorted out complaints']}
+  Zendesk: {}
+  point of sale: {same: [POS], shown_by: ['\btill\b']}
+  procurement: {shown_by: ['purchase orders']}
+  negotiation: {}
+  PCR: {}
+  ELISA: {}
+  GLP: {}
+  sample tracking: {}
+  Agile: {exact: true}
+  Scrum: {broader: [Agile]}
+  Jira: {}
+  Figma: {}
+
+# What a result was measured in. A number may not move from one group to another.
+metrics:
+  time: [time, hours, minutes, days, turnaround, latency]
+  cost: [cost, costs, spend, spending, expenses]
+  revenue: [revenue, sales, income, profit]
+  customers: [customers, clients, users, readers]
+  retention: [retention, churn, loyalty]
+  errors: [errors, defects, bugs, failures, failed, incidents]
+  satisfaction: [satisfaction]
+  productivity: [productivity, efficiency, throughput]
+  waste: [write-offs, waste, shrinkage, losses]
+  quality: [quality, accuracy]
+  engagement: [engagement, traffic]
+  results: [grades, scores, results, performance]
+  quota: [quota, target, targets]
+
+# Words a rewrite may bring in, because they claim nothing beyond the line itself.
+plain: >
+  a an and as at by for from in into of off on or per so that the their them then this those to up via was
+  were while who whom which with within without out over under each every all both my our its it is are be been
+  using used use after before during across through between about around nearly almost more less than least
+  day daily week weekly month monthly year yearly quarter shift total new also
+  did do done handled handling ran run running kept keep keeping made make making moved migrated moving
+  worked work working gave give completed carried cut cutting reduced reducing lowered dropped raised increased
+  tuned processed performed provided maintained took put checked percent time experience one
+  including include such other brought bring sold closed won
