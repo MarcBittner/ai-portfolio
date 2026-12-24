@@ -162,7 +162,7 @@ def recover_all(pool, bank: Bank, older_than_seconds: float) -> int:
 def void(pool, check: dict) -> dict:
     held, mine = claim(pool, check["id"], "void")
     if not mine:
-        raise NotAllowed(f"Too late to void. {why_not(held)}")
+        raise NotAllowed(f"Not voided. {why_not(held)}")
     return held
 
 

@@ -34,7 +34,7 @@ CREATE TABLE IF NOT EXISTS entries (
   PRIMARY KEY (claim_id, step, account)
 );
 
--- The usual way, kept for comparison: a status column that is read, and written after the bank has answered.
+-- Read, then pay, kept for comparison: a status column that is read, and written after the bank has answered.
 CREATE TABLE IF NOT EXISTS plain_checks (
   id text PRIMARY KEY,
   amount_cents bigint NOT NULL,

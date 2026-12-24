@@ -165,7 +165,7 @@ def test_the_same_order_twice_writes_one_check(pool):
 
 
 @pytest.mark.parametrize("name", attacks.ATTACKS)
-def test_each_attack_hurts_the_usual_code_and_not_this_design(pool, name):
+def test_each_attack_hurts_read_then_pay_code_and_not_this_design(pool, name):
     out = attacks.attack(pool, name, 125_000, 12)
     assert out["plain"]["faults"]
     assert out["guarded"]["faults"] == []
@@ -174,3 +174,14 @@ def test_each_attack_hurts_the_usual_code_and_not_this_design(pool, name):
 
 def test_the_index_shown_on_the_page_is_read_from_the_database(pool):
     assert "UNIQUE INDEX one_live_claim_per_check" in attacks.the_index(pool)
+
+
+def test_read_then_pay_code_with_a_reference_passes_three_attacks(pool, monkeypatch):
+    class WithReference(Bank):
+        def pay(self, check_id, kind, amount_cents, reference):
+            # Paper comes from another bank, which knows no reference of ours.
+            super().pay(check_id, kind, amount_cents, None if kind == "paper" else check_id)
+
+    monkeypatch.setattr(attacks, "Bank", WithReference)
+    passed = {n for n in attacks.ATTACKS if not attacks.one(attacks.Plain, pool, n, 125_000, 12)["faults"]}
+    assert passed == {"presses", "lost", "crash"}

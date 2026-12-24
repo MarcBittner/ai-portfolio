@@ -14,7 +14,7 @@ h3 { font-size: 18px; margin: 0; }
 p { margin: 0 0 12px; max-width: 72ch; }
 .lead { font-size: 18px; }
 .soft, small { color: var(--soft); font-size: 14px; }
-section { margin: 30px 0; }
+section { margin: 30px 0; scroll-margin-top: 10px; }
 .two { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
 .two > * { min-width: 0; }
 .desk { gap: 40px; margin-top: 20px; }
@@ -51,6 +51,7 @@ pre, code { font: 14px/1.5 ui-monospace, Menlo, Consolas, monospace; }
 .paper { position: relative; background: linear-gradient(135deg, #e2efe8, #f6f8ea); border: 1px solid #a9bdb2; border-radius: 6px; padding: 18px; box-shadow: 0 2px 8px #20282b22; overflow: hidden; }
 .paper.empty { min-height: 190px; display: grid; place-items: center; color: var(--soft); }
 .p-top { display: flex; justify-content: space-between; gap: 12px; margin-bottom: 18px; overflow-wrap: anywhere; }
+.p-top span { white-space: nowrap; }
 .p-line { display: flex; align-items: baseline; gap: 10px; border-bottom: 1px solid #7f948a; margin-bottom: 14px; }
 .p-line small { white-space: nowrap; }
 .p-memo { width: 70%; margin-bottom: 0; }
@@ -73,6 +74,10 @@ td small { display: block; }
 @media (max-width: 800px) {
   .two, .attack { grid-template-columns: minmax(0, 1fr); }
   .attack { padding: 14px; gap: 14px; }
+  /* The buttons are far below the check, so the answer to each press stays in view. */
+  .desk { display: block; } .desk > div:first-child { display: contents; } .desk > div:last-child { margin-top: 28px; }
+  .told { position: sticky; top: 8px; z-index: 1; box-shadow: 0 2px 8px #20282b33; }
+  .p-memo { width: 56%; }
   .p-line { flex-wrap: wrap; } .hand { flex-basis: 60%; }
 }
 .stamp.wait { color: #7a5600; }

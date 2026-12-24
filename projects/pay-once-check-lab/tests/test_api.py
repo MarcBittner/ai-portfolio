@@ -73,3 +73,25 @@ def test_health_and_attack_list(web):
     assert web.get("/health").json() == {"status": "ok"}
     out = web.get("/api/attacks").json()
     assert len(out["attacks"]) == 5 and "one_live_claim_per_check" in out["index"]
+
+
+def test_reset_also_takes_the_bank_rows(web):
+    check = write(web).json()["id"]
+    web.post(f"/api/checks/{check}/deposit", json={"kind": "instant"})
+    web.delete("/api/checks", headers={"X-Visitor": "visitor-test"})
+    with api.app.state.pool.connection() as c:
+        assert c.execute("SELECT count(*) AS n FROM bank_transfers WHERE check_id = %s", (check,)).fetchone()["n"] == 0
+
+
+@pytest.mark.parametrize("change, sentence", [
+    ({"payer": "  "}, "From: must not be empty."),
+    ({"payee": "x" * 61}, "To: must be 60 characters or fewer."),
+    ({"memo": "two\nlines"}, "Memo: use plain text without line breaks."),
+    ({"amount_cents": 0}, "Amount: must be from $0.01 to $1,000,000.00."),
+])
+def test_wrong_input_is_named_as_on_the_page(web, change, sentence):
+    assert write(web, **change).json()["detail"] == sentence
+
+
+def test_the_reader_has_time_to_ask_the_bank_before_the_recovery_job_does(web):
+    assert api.ANSWER_WITHIN >= 60

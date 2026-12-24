@@ -17,8 +17,9 @@ from . import attacks, claims, db
 from .bank import Bank
 
 log = logging.getLogger("payonce")
-ANSWER_WITHIN = 8  # seconds a claim may stay open before the recovery job asks the bank
+ANSWER_WITHIN = 60  # seconds a claim may stay open before the recovery job asks the bank
 MAX_CENTS = 100_000_000
+LABELS = {"payer": "From", "payee": "To", "memo": "Memo", "amount_cents": "Amount", "presses": "Presses at once"}
 
 
 def printable(text: str) -> str:
@@ -92,7 +93,7 @@ Pool = Annotated[object, Depends(pool_of)]
 def the_check(check_id: str, pool: Pool) -> dict:
     check = claims.get_check(pool, check_id) if check_id.isprintable() else None
     if not check:
-        raise HTTPException(404, "This check is gone. The demo clears its data when it sleeps")
+        raise HTTPException(404, "This check is gone. The demo deletes checks after a while")
     return check
 
 
@@ -107,7 +108,16 @@ async def not_allowed(_: Request, e: claims.NotAllowed):
 @app.exception_handler(RequestValidationError)
 async def invalid(_: Request, e: RequestValidationError):
     first = e.errors()[0]
-    return JSONResponse({"detail": f"{str(first['loc'][-1]).replace('_', ' ')}: {first['msg']}."}, 422)
+    field = str(first["loc"][-1])
+    if field == "amount_cents":
+        text = "must be from $0.01 to $1,000,000.00"
+    elif first["type"] == "string_too_short":
+        text = "must not be empty"
+    elif first["type"] == "string_too_long":
+        text = f"must be {first['ctx']['max_length']} characters or fewer"
+    else:
+        text = first["msg"].removeprefix("Value error, ")
+    return JSONResponse({"detail": f"{LABELS.get(field, field.replace('_', ' '))}: {text}."}, 422)
 
 
 @app.exception_handler(PoolTimeout)
@@ -151,7 +161,8 @@ def write(body: NewCheck, x_visitor: Key, idempotency_key: Key, pool: Pool):
 
 @app.delete("/api/checks")
 def forget(x_visitor: Key, pool: Pool):
-    with pool.connection() as c:
+    with pool.connection() as c, c.transaction():
+        c.execute("DELETE FROM bank_transfers WHERE check_id IN (SELECT id FROM checks WHERE owner = %s)", (x_visitor,))
         gone = c.execute("DELETE FROM checks WHERE owner = %s", (x_visitor,)).rowcount
     return {"deleted": gone}
 

@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState, type FormEvent } from "react"
 import { call, newKey, Refused, visitor, type Check, type Claim } from "./api";
 import { money, parseMoney } from "./money";
 import { Paper } from "./Paper";
+import { found } from "./words";
 
 const SAMPLE = { payer: "Alder Property Group", payee: "Jo Tarn", amount: "1,250.00", memo: "Deposit refund, unit 14" };
 const KIND = { instant: "Instant deposit", ach: "Bank transfer", paper: "Paper copy", void: "Void" };
@@ -64,7 +65,7 @@ export function Desk() {
       if (e instanceof Refused && e.status === 404) {
         await write(SAMPLE).catch(() => undefined);
         setDraft(SAMPLE);
-        setTold({ text: "The demo slept and cleared its data. Here is a fresh sample check.", ok: false });
+        setTold({ text: "That check was deleted. Here is a fresh sample check.", ok: false });
       } else setTold({ text: e instanceof Refused ? e.message : "Something went wrong on this page. Reload it.", ok: false });
     }
     setBusy(false);
@@ -88,11 +89,19 @@ export function Desk() {
   const open = check?.held?.state === "unknown" || (check?.held?.state === "claimed" && check.held.kind !== "paper");
   useEffect(() => {
     if (!id || !open) return;
+    if (busy) return;
+    // An answer that was asked for before the reader pressed something is old, so it is dropped.
+    let current = true;
     const timer = setInterval(() => {
-      call<Check>("GET", `/checks/${id}`).then((c) => setCheck((now) => (now?.id === c.id ? c : now))).catch(() => undefined);
+      call<Check>("GET", `/checks/${id}`).then((c) => {
+        if (!current) return;
+        setCheck(c);
+        const text = found(c.held);
+        if (text) setTold({ text, ok: true });
+      }).catch(() => undefined);
     }, 2000);
-    return () => clearInterval(timer);
-  }, [id, open]);
+    return () => { current = false; clearInterval(timer); };
+  }, [id, open, busy]);
 
   const post = (path: string, good: (c: Check) => string, body?: unknown) =>
     act(async () => {
@@ -118,7 +127,12 @@ export function Desk() {
     void act(() => write(draft), "New check written.");
   }
 
-  const cashCents = parseMoney(cash);
+  function present() {
+    const amount_cents = parseMoney(cash);
+    if (amount_cents === null) return setTold({ text: "Write the amount on the paper in dollars, such as 1,250.00.", ok: false });
+    void post("/paper/present", () => "The paper is cashed.", { amount_cents });
+  }
+
   return (
     <>
       <p className="eyebrow">The same code as in the attacks, one step at a time</p>
@@ -132,7 +146,7 @@ export function Desk() {
         </div>
         <div>
           <h2>Recipient</h2>
-          <label>What the bank does next
+          <label>What the bank does with a deposit
             <select value={bank} onChange={(e) => setBank(e.target.value as keyof typeof BANK)}>
               {Object.entries(BANK).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
             </select>
@@ -144,7 +158,7 @@ export function Desk() {
           </div>
           <label>Amount on the paper<input value={cash} onChange={(e) => setCash(e.target.value)} inputMode="decimal" maxLength={16} /></label>
           <div className="row">
-            <button disabled={busy || !check || cashCents === null} className="second" onClick={() => post("/paper/present", () => "The paper is cashed.", { amount_cents: cashCents })}>Cash the paper</button>
+            <button disabled={busy || !check} className="second" onClick={present}>Cash the paper</button>
             <button disabled={busy || !check} className="second" onClick={() => post("/paper/cancel", () => "The paper is cancelled. The check is free again.")}>Cancel the paper</button>
           </div>
           <h2>Payer and bank</h2>
@@ -153,7 +167,7 @@ export function Desk() {
             <button disabled={busy || !check || !open} className="second" onClick={() => post("/recover", (c) => (c.held?.state === "done" ? "The bank has paid it. The books are written." : "The bank refused it. The check is free."))}>Ask the bank now</button>
             <button disabled={busy || !check} className="second" onClick={() => post("/returned", () => "The bank transfer came back. The books are reversed and the check is free.")}>Send the bank transfer back</button>
           </div>
-          <p className="soft">If you do not ask, the recovery job does, about 8 to 12 seconds later.</p>
+          <p className="soft">If you do not ask the bank, the recovery job does, about a minute later.</p>
         </div>
       </div>
       <section>

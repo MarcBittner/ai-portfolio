@@ -11,7 +11,7 @@ from .bank import Bank, NoAnswer, Refused
 from .claims import Crash, NotAllowed
 
 ATTACKS = {
-    "presses": ("Many presses at once", "The recipient's page sends the same deposit many times in the same moment."),
+    "presses": ("Many presses at once", "The recipient presses Instant deposit and Bank transfer many times in the same moment."),
     "lost": ("The bank's answer is lost", "The bank pays, but its answer never arrives. The recipient then tries another way."),
     "void": ("A void in the same moment", "The payer voids the check while the bank is paying it."),
     "crash": ("The server dies halfway", "The bank has paid. The server stops before it writes that down, and starts again."),
@@ -20,7 +20,7 @@ ATTACKS = {
 
 
 class Plain:
-    """The usual way: read the status, call the bank, write the status. The bank gets no reference of ours."""
+    """Read, then pay: read the status, call the bank, write the status. The bank gets no reference of ours."""
 
     def __init__(self, pool, amount_cents: int):
         self.pool, self.amount = pool, amount_cents
@@ -100,7 +100,7 @@ class Guarded:
         return self.ask("The server is back and finds a claim without an end.")
 
     def later(self) -> str | None:
-        return self.ask("The recovery job finds the open question.")
+        return self.ask("Recovery finds the claim without an answer.")
 
     def ask(self, text: str) -> str:
         held = claims.recover(self.pool, Bank(self.pool), self.check)
@@ -207,7 +207,7 @@ def one(design, pool, name: str, amount_cents: int, count: int) -> dict:
     bank, books = sum(t["amount_cents"] for t in transfers), d.booked()
     faults = []
     if len(transfers) > 1:
-        faults.append(f"The payer paid {len(transfers)} times")
+        faults.append(f"The payer paid {'twice' if len(transfers) == 2 else f'{len(transfers)} times'}")
     if told_void and bank:
         faults.append("The payer was told Voided, and the money left anyway")
     if bank != books:
