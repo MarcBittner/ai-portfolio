@@ -4,6 +4,9 @@ export const whole = (n: number) => Math.round(n).toLocaleString("en-US");
 export const plural = (n: number, one: string, many = `${one}s`) => `${whole(n)} ${n === 1 ? one : many}`;
 export const dayCount = (d: number) => (d === 1 ? "1 day" : d === 0.5 ? "half a day" : `${d} days`);
 
+/** Rounded down, so that 92.97 never reads as a kept promise of 93. */
+export const percent = (share: number) => `${(Math.floor(share * 10 + 1e-6) / 10).toFixed(1)}%`;
+
 export type Status = "down" | "blind" | "partly" | "soon" | "fine";
 export const STATUS: Record<Status, string> = {
   blind: "Up, not watching", down: "Down", partly: "Up, some footage lost", soon: "Watching, will stop this week", fine: "Watching",
@@ -11,20 +14,30 @@ export const STATUS: Record<Status, string> = {
 
 export function status(site: Site, faults: Fault[]): Status {
   if (!site.up) return "down";
-  if (site.now === 0) return "blind";
+  if (site.now < 0.05) return "blind";
   const hits = faults.flatMap((f) => f.sites[site.name] ?? []);
   if (site.now < 1 || hits.some((h) => h.lost < 1)) return "partly";
-  return hits.length ? "soon" : "fine";
+  return hits.some((h) => h.starts < 168) ? "soon" : "fine";
 }
 
-export function headline(week: Week): { up: number; all: number; blind: number } {
-  const up = week.sites.filter((s) => s.up);
-  return { up: up.length, all: week.sites.length, blind: up.filter((s) => s.now < 0.8).length };
+/** The first line of the page, counted from the same colours as the tiles below it. */
+export function headline(week: Week): { up: string; bad: string; good: string } {
+  const is = week.sites.map((s) => status(s, week.faults));
+  const count = (s: Status) => is.filter((x) => x === s).length;
+  const [all, blind, partly] = [is.length, count("blind"), count("partly")];
+  const up = all - count("down");
+  const of = (n: number) => (up === 1 ? "It" : n === up ? `All ${n}` : `${n} of them`);
+  const are = (n: number) => (n === 1 ? "is" : "are");
+  return {
+    up: `${up} of ${plural(all, "site")} ${up === 1 || all === 1 ? "is" : "are"} up.`,
+    bad: blind ? `${of(blind)} ${are(blind)} not watching.` : partly ? `${of(partly)} ${partly === 1 ? "loses" : "lose"} some footage.` : "",
+    good: up && !blind && !partly ? (up === 1 ? "It is watching." : "They are all watching.") : "",
+  };
 }
 
 const SHORT: Record<string, string> = {
   release: "Roll back", stopped: "Restart model", frozen: "Frozen picture", clock: "Wrong clock",
-  heat: "Hot box", uplink: "Line down", silent: "No sign of life", certificate: "Certificates",
+  heat: "Hot box", slow: "Dropped frames", uplink: "Line down", silent: "No sign of life", certificate: "Certificates",
 };
 export const short = (f: Fault) => SHORT[f.kind] ?? f.title;
 
@@ -77,5 +90,5 @@ export function change(before: Week, after: Week): string[] {
 /** Customers whose promise only one of the two plans keeps. */
 export function promiseReasons(best: Plan, tickets: Plan): string[] {
   return Object.entries(best.customers).filter(([n, c]) => c.broken !== tickets.customers[n].broken).map(([n, c]) =>
-    `${c.broken ? "Breaks" : "Keeps"} the promise to ${n}: ${c.watched.toFixed(1)}% watched instead of ${tickets.customers[n].watched.toFixed(1)}%.`);
+    `${c.broken ? "Breaks" : "Keeps"} the promise to ${n}: ${percent(c.watched)} watched instead of ${percent(tickets.customers[n].watched)}.`);
 }

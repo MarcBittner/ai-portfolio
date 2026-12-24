@@ -5,7 +5,7 @@ export interface Setup { team: Engineer[]; planned: Planned[]; target: number; f
 export interface Site { name: string; customer: string; region: string; cams: number; up: boolean; now: number; week: number; faults: string[]; last: Record<string, number | string> }
 export interface Fault {
   id: string; kind: string; title: string; fix: string; skill: Skill; days: number; wait: number; needs_eu: boolean;
-  cams: number; daily: number; starts: number; starts_at: string; since_hours: number; sites: Record<string, { evidence: string; lost: number }>;
+  cams: number; daily: number; starts: number; starts_at: string; since_hours: number; sites: Record<string, { evidence: string; lost: number; starts: number }>;
 }
 export interface Work { fault: string; first: number; days: number; back: string; wait: boolean }
 export interface Customer { cams: number; watched: number; lost: number; broken: boolean }

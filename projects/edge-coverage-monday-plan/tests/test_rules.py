@@ -245,3 +245,38 @@ def test_the_search_finds_what_brute_force_finds(seed):
 def test_a_search_that_is_cut_short_says_so():
     data = two_faults()
     assert not best_plan(data, find_faults(data), [ANN], [], 98.0, max_steps=1).proven
+
+
+# Causes that are easy to name wrongly
+
+def test_slow_frames_on_a_cool_box_are_not_called_a_stopped_model():
+    (fault,) = find_faults(log(*broken("s1", fps_got=6.0), *week("s2")))
+    assert fault.kind == "slow"
+    assert fault.sites["s1"].lost == pytest.approx(0.4)
+
+
+def test_a_dead_box_still_needs_its_new_certificate():
+    # Its last line, 24 hours before the end, said 3 days. 2 days are left now.
+    faults = {f.kind: f for f in find_faults(log(*week("s1", hours=144, cert_days=3), *week("s2")))}
+    assert set(faults) == {"silent", "certificate"}
+    assert faults["certificate"].sites["s1"].starts == 48
+
+
+def test_a_release_that_ran_well_is_not_blamed_when_nothing_else_is_there_to_compare():
+    faults = find_faults(log(*broken("s1", fps_got=0.0), *broken("s2", fps_got=0.0)))
+    assert [f.kind for f in faults] == ["stopped", "stopped"]
+    new = find_faults(log(*(x for s in ("s1", "s2") for x in broken(s, fps_got=0.0, agent="4.12.0"))))
+    assert [f.kind for f in new] == ["release"]
+
+
+def test_a_wrong_clock_that_costs_no_event_is_no_repair():
+    assert find_faults(log(*broken("s1", clock_ms=9000, events=4, rejected=0))) == []
+
+
+def test_reasons_add_up_when_one_site_has_two_faults():
+    data = log(*broken("s1", fps_got=0.0, cert_days=1), *broken("s2", changed_pct=0, cams=30, customer="Elm"))
+    faults = find_faults(data)
+    ids = {f.kind: f.id for f in faults}
+    one = evaluate(data, faults, {"Ann": [ids["frozen"], ids["stopped"], ids["certificate"]]}, [ANN], [], 98.0)
+    other = evaluate(data, faults, {"Ann": [ids["certificate"], ids["stopped"], ids["frozen"]]}, [ANN], [], 98.0)
+    assert sum(r["saved"] for r in compare(data, faults, one, other)) == pytest.approx(other.lost - one.lost)

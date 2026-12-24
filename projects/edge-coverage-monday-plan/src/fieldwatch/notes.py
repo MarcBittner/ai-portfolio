@@ -1,6 +1,7 @@
 """The two texts a manager sends on Monday: one to the team, one for each customer whose promise is broken."""
 from __future__ import annotations
 
+import math
 from datetime import timedelta
 
 from .faults import Fault
@@ -24,17 +25,22 @@ def _date(log: Log, hour: int) -> str:
 
 
 def days(n: float) -> str:
-    return f"{n:g} day{'' if n == 1 else 's'}"
+    return "half a day" if n == 0.5 else f"{n:g} day{'' if n == 1 else 's'}"
+
+
+def percent(share: float) -> str:
+    """Rounded down, so that 92.97 never reads as a kept promise of 93."""
+    return f"{math.floor(share * 10 + 1e-6) / 10:.1f}%"
 
 
 def team_note(plan: Plan, faults: list[Fault]) -> str:
     by_id = {f.id: f for f in faults}
-    out = ["This week", ""]
+    out = ["This week (all times UTC)", ""]
     for name, work in plan.work.items():
         if work:
             out.append(f"{name}:")
             out += [f"  {i}. {by_id[w.fault].title} ({', '.join(sorted(by_id[w.fault].sites))}). {by_id[w.fault].fix}. "
-                    f"{days(w.days)}, sites back: {week_time(w.back)}." for i, w in enumerate(work, 1)]
+                    f"Work: {days(w.days)}. Sites back: {week_time(w.back)}." for i, w in enumerate(work, 1)]
     if plan.stopped:
         out += ["", "What gives way:"] + [f"  {name}: {days(d)} less." for name, d in plan.stopped.items()]
     if plan.at_risk:
@@ -50,7 +56,8 @@ def customer_notes(log: Log, plan: Plan, faults: list[Fault], target: float) -> 
     for name, c in plan.customers.items():
         if not c.broken:
             continue
-        lines = [f"Over last week and this week your cameras will have been watched {c.watched:.1f}% of the time. We promised {target:g}%.", ""]
+        lines = [f"Over last week and this week your cameras will have been watched {percent(c.watched)} of the time. We promised {target:g}%.",
+                 "All times are UTC.", ""]
         for f in faults:
             for site, hit in sorted(f.sites.items()):
                 if log.sites[site].customer != name:

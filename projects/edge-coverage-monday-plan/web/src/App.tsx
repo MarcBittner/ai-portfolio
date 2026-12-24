@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { loadSample, planWeek, type Engineer, type Plan, type Planned, type Setup, type Skill, type Week } from "./api";
-import { blocks, change, dayCount, headline, plural, promiseReasons, short, STATUS, status, whole, type Status } from "./view";
+import { blocks, change, dayCount, headline, percent, plural, promiseReasons, short, STATUS, status, whole, type Status } from "./view";
 
 const KEEP = "edge-coverage-monday-plan";
 const SKILLS: Skill[] = ["edge", "cloud", "network"];
@@ -59,7 +59,7 @@ function Team({ setup, onChange }: { setup: Setup; onChange: (s: Setup) => void 
       <h2>Your team and what it had planned</h2>
       <div className="columns">
         <div>
-          <div className="scroll"><table>
+          <div className="scroll"><table className="edit">
             <thead><tr><th>Engineer</th><th>Works in</th><th>Can fix</th><th /></tr></thead>
             <tbody>{setup.team.map((e, i) => (
               <tr key={e.name}>
@@ -76,7 +76,7 @@ function Team({ setup, onChange }: { setup: Setup; onChange: (s: Setup) => void 
           </form>
         </div>
         <div>
-          <div className="scroll"><table>
+          <div className="scroll"><table className="edit">
             <thead><tr><th>Planned work</th><th>Whose</th><th>Days</th><th>Date this week</th><th /></tr></thead>
             <tbody>{setup.planned.map((p, i) => (
               <tr key={i}>
@@ -90,7 +90,7 @@ function Team({ setup, onChange }: { setup: Setup; onChange: (s: Setup) => void 
           </table></div>
           <form className="row" onSubmit={(x) => { x.preventDefault(); onChange({ ...setup, planned: [...setup.planned, { name: work.trim(), owner: setup.team[0].name, days: 1, fixed: false }] }); setWork(""); }}>
             <input aria-label="Name of new planned work" placeholder="Planned work" maxLength={80} value={work} onChange={(x) => setWork(x.target.value)} />
-            <button disabled={!work.trim() || !setup.team.length || setup.planned.length >= 20}>Add work</button>
+            <button disabled={!work.trim() || setup.planned.some((p) => p.name === work.trim()) || !setup.team.length || setup.planned.length >= 20}>Add work</button>
           </form>
         </div>
       </div>
@@ -169,22 +169,23 @@ export function App() {
   if (!week || !setup)
     return <main><p className="brand">Edge Coverage Monday Plan</p><h1>{error ? "The week could not be loaded" : "Reading last week's log"}</h1>{error && <><p className="notice bad">{error}</p><div className="row"><button className="primary" onClick={() => { setError(""); void start(setup); }}>Try again</button><button onClick={() => { setError(""); reset(); }}>Reset sample data</button></div></>}</main>;
 
-  const { up, all, blind } = headline(week);
+  const { up, bad, good } = headline(week);
   const now = week[shown];
   const regions = [...new Set(week.sites.map((s) => s.region))];
   const chosen = week.sites.find((s) => s.name === site);
   const lit = week.faults.find((f) => f.id === fault);
   const less = week.tickets.lost - week.best.lost;
   const writeTo = customer in week.customer_notes ? customer : Object.keys(week.customer_notes)[0];
-  const stopped = Object.entries(now.stopped);
+  const stopped = Object.entries(week.best.stopped);
   const seen = [...new Set(week.sites.map((s) => status(s, week.faults)))];
   const pickFault = (id: string) => { setFault(id === fault ? undefined : id); setSite(undefined); };
 
   return (
     <main aria-busy={busy}>
       <div className="top"><p className="brand">Edge Coverage Monday Plan</p><button onClick={reset}>Reset sample data</button></div>
-      <h1>{up} of {plural(all, "site")} {all === 1 ? "is" : "are"} up. {blind ? <em>{all === 1 ? "It is" : `${blind} of them ${blind === 1 ? "is" : "are"}`} not watching.</em> : up ? "Every one of them is watching." : ""}</h1>
-      <p className="lead">For whoever runs the team behind camera boxes at customer sites. {log === null ? "Last week's agent log (invented)" : "Your agent log"}, sorted by the repair that brings sites back, and an order for the week that {setup.first === "promises" ? "breaks the fewest promises to customers" : "loses the fewest hours of watching"}.</p>
+      <h1>{up} {bad ? <em>{bad}</em> : good}</h1>
+      <p className="lead">For the manager of a team that keeps camera boxes running at customer sites. It reads {log === null ? "last week's log of the boxes (invented)" : "your log"}, finds the sites that see nothing, and plans who repairs what first.</p>
+      <div className="row"><button className="primary" onClick={() => document.getElementById("plan")!.scrollIntoView({ behavior: "smooth" })}>See this week's plan</button><span className="hint">Or press a site to see what its log says.</span></div>
       {error && <p className="notice bad" role="alert">{error} The plan below is the one from before.</p>}
 
       <div className="columns">
@@ -199,21 +200,21 @@ export function App() {
           ))}
           {chosen ? (
             <div className="notice">
-              <b>{chosen.name}</b>, {chosen.customer}, {plural(chosen.cams, "camera")}: {STATUS[status(chosen, week.faults)].toLowerCase()}. Watched {chosen.week.toFixed(1)}% of last week.
+              <b>{chosen.name}</b>, {chosen.customer}, {plural(chosen.cams, "camera")}: {STATUS[status(chosen, week.faults)].toLowerCase()}. Watched {percent(chosen.week)} of last week.
               {week.faults.filter((f) => chosen.name in f.sites).map((f) => <div key={f.id}>{f.title}: <code>{f.sites[chosen.name].evidence}</code></div>)}
               <details><summary>Last line of its log</summary><code>{Object.entries(chosen.last).map(([k, v]) => `${k} ${typeof v === "number" ? Number(v.toFixed(1)) : v}`).join(", ")}</code></details>
             </div>
-          ) : <p className="hint">Choose a site to see what its log says.</p>}
+          ) : null}
         </section>
 
         <section>
-          <h2>{week.faults.length ? `${plural(week.faults.length, "repair")} would bring them back` : "Nothing to repair"}</h2>
+          <h2>{week.faults.length ? `${plural(week.faults.length, "repair")} to plan` : "Nothing to repair"}</h2>
           {week.faults.length > 0 && <div className="scroll"><table>
-            <thead><tr><th>What is wrong</th><th className="num">Cameras</th><th className="num">Camera hours lost a day</th><th>Lost from</th><th>Work</th></tr></thead>
+            <thead><tr><th>What is wrong</th><th className="num">Cameras</th><th className="num">Camera hours lost a day</th><th>Lost from</th></tr></thead>
             <tbody>{[...week.faults].sort((a, b) => b.daily - a.daily).map((f) => (
               <tr key={f.id} className={f.id === fault ? "on" : ""}>
-                <td><button className="link" aria-pressed={f.id === fault} onClick={() => pickFault(f.id)}>{f.title}</button><small>{plural(Object.keys(f.sites).length, "site")}{f.needs_eu && ", needs someone in the EU: the repair shows EU video"}</small></td>
-                <td className="num">{f.cams}</td><td className="num">{whole(f.daily)}</td><td>{f.starts ? f.starts_at : "now"}</td><td>{dayCount(f.days)}, {f.skill}</td>
+                <td><button className="link" aria-pressed={f.id === fault} onClick={() => pickFault(f.id)}>{f.title}</button><small>{plural(Object.keys(f.sites).length, "site")}, {dayCount(f.days)} of {f.skill} work{f.needs_eu && ", by someone in the EU: the repair shows EU video"}</small></td>
+                <td className="num">{f.cams}</td><td className="num">{whole(f.daily)}</td><td>{!f.starts ? "now" : f.starts < 168 ? f.starts_at : "after this week"}</td>
               </tr>
             ))}</tbody>
           </table></div>}
@@ -221,7 +222,7 @@ export function App() {
         </section>
       </div>
 
-      <section>
+      <section id="plan">
         <div className="top"><h2>Who fixes what this week</h2>
           <div className="switch" role="group" aria-label="Which plan to show">
             <button aria-pressed={shown === "best"} onClick={() => setShown("best")}><b>Best order</b><small>{whole(week.best.lost)} camera hours lost, {plural(week.best.broken, "promise")} broken</small></button>
@@ -231,7 +232,7 @@ export function App() {
         <div className="row knobs">
           <label>Promised to customers <select value={setup.target} onChange={(x) => edit({ ...setup, target: Number(x.target.value) })}>{[...new Set([90, 93, 95, 97, 99, setup.target])].sort((a, b) => a - b).map((t) => <option key={t} value={t}>{t}% of the time watched</option>)}</select></label>
           <label>Put first <select value={setup.first} onChange={(x) => edit({ ...setup, first: x.target.value as Setup["first"] })}><option value="promises">fewest broken promises</option><option value="hours">fewest camera hours lost</option></select></label>
-          <span className="hint">{busy ? "Working out the plan again" : "Change who is here, and the plan changes."}</span>
+          <span className="hint">{busy ? "Working out the plan again" : "Change the days someone is here, and the plan changes. All times are UTC, and each day counts as 08:00 to 17:00."}</span>
         </div>
         {news && <div className="notice good" role="status"><b>{news.length ? "What your change did" : "Your change makes no difference to the repairs."}</b>{news.length > 0 && <ul>{news.map((n) => <li key={n}>{n}</li>)}</ul>}</div>}
         <Board setup={setup} week={week} plan={now} fault={fault} onFault={pickFault} onDays={(name, days) => edit({ ...setup, team: setup.team.map((e) => (e.name === name ? { ...e, days } : e)) })} />
@@ -242,12 +243,12 @@ export function App() {
 
       <div className="columns">
         <section>
-          <h2>Why this order</h2>
+          <h2>Why the best order</h2>
           {week.why.length === 0 ? <p>The best order and the oldest ticket first come to the same thing this week.</p> : <>
             <p>{Math.round(less) === 0 ? "It loses as many camera hours as" : `It loses ${plural(Math.abs(less), "camera hour")} ${less > 0 ? "fewer" : "more"} than`} taking the oldest ticket first.</p>
             <ul className="reasons">
               {promiseReasons(week.best, week.tickets).map((t) => <li key={t}>{t}</li>)}
-              {week.why.map((r) => { const f = week.faults.find((x) => x.id === r.fault)!; return <li key={r.fault}><b>{short(f)}</b>: back {r.back} instead of {r.instead}. {r.saved >= 0 ? `Saves ${plural(r.saved, "camera hour")}.` : <span className="red">Costs {plural(-r.saved, "camera hour")}: this is what the rest is paid with.</span>}</li>; })}
+              {week.why.map((r) => { const f = week.faults.find((x) => x.id === r.fault)!; return <li key={r.fault}><b>{short(f)}</b>: back {r.back} instead of {r.instead}. {r.saved >= 0 ? `Saves ${plural(r.saved, "camera hour")}.` : <span className="red">Costs {plural(-r.saved, "camera hour")}: it waits so that the others come first.</span>}</li>; })}
             </ul></>}
           <h3>What gives way for it</h3>
           {stopped.length ? <ul className="reasons">{stopped.map(([n, d]) => <li key={n}>{n}: {dayCount(d)} less this week.</li>)}</ul> : <p>All the planned work still fits.</p>}
@@ -255,9 +256,9 @@ export function App() {
         <section>
           <h2>What each customer is left with</h2>
           <div className="scroll"><table>
-            <thead><tr><th>Customer</th><th className="num">Cameras</th><th className="num">Hours lost this week</th><th className="num">Watched, two weeks</th><th>Promise of {setup.target}%</th></tr></thead>
+            <thead><tr><th>Customer</th><th className="num">Cameras</th><th className="num">Camera hours lost this week</th><th className="num">Watched, two weeks</th><th>Promise of {setup.target}%</th></tr></thead>
             <tbody>{Object.entries(now.customers).sort((a, b) => a[1].watched - b[1].watched).map(([n, c]) => (
-              <tr key={n}><td>{n}</td><td className="num">{c.cams}</td><td className="num">{whole(c.lost)}</td><td className="num">{c.watched.toFixed(1)}%</td><td className={c.broken ? "red" : ""}>{c.broken ? "broken" : "kept"}</td></tr>
+              <tr key={n}><td>{n}</td><td className="num">{c.cams}</td><td className="num">{whole(c.lost)}</td><td className="num">{percent(c.watched)}</td><td className={c.broken ? "red" : ""}>{c.broken ? "broken" : "kept"}</td></tr>
             ))}</tbody>
           </table></div>
           <p className="hint">Two weeks are the one in the log and this one, with the plan shown above.</p>
@@ -289,7 +290,7 @@ export function App() {
             const file = x.target.files?.[0];
             x.target.value = "";
             if (!file) return;
-            if (file.size > 8_000_000) setLogError("The file is larger than 8 MB. Take the last week only.");
+            if (file.size > 10_000_000) setLogError("The file is larger than 10 MB. Take the last week only.");
             else await useLog(await file.text());
           }} /></label>
         </div>

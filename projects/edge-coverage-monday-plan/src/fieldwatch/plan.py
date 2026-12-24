@@ -191,17 +191,26 @@ def ticket_order(log: Log, faults: list[Fault], engineers: list[Engineer], plann
 
 
 def compare(log: Log, faults: list[Fault], plan: Plan, other: Plan) -> list[dict]:
-    """Camera hours saved at each fault against the other plan, largest first."""
-    def back(p: Plan) -> dict[str, int]:
-        return {w.fault: w.back for work in p.work.values() for w in work}
+    """Camera hours saved at each fault against the other plan, largest first.
 
-    mine, theirs = back(plan), back(other)
+    The other plan is turned into this one a repair at a time, so the parts add up when a site has two faults.
+    """
+    week = Week(log, faults, [], [], 0)
+
+    def slots(p: Plan) -> list[int]:
+        done = {w.fault: w.first + _halves(w.days) for work in p.work.values() for w in work}
+        return [done.get(f.id, 0) for f in faults]
+
+    mine, at = slots(plan), slots(other)
+    lost = sum(week.lost(c, at) for c in week.customers)
     out = []
-    for f in faults:
-        a, b = mine.get(f.id, WEEK), theirs.get(f.id, WEEK)
-        saved = sum(log.sites[s].cams * h.lost * (max(0, b - h.starts) - max(0, a - h.starts)) for s, h in f.sites.items())
+    for i, f in enumerate(faults):
+        a, b = week.back[i][mine[i]], week.back[i][at[i]]
+        at[i] = mine[i]
+        now = sum(week.lost(c, at) for c in week.customers)
         if a != b:
-            out.append({"fault": f.id, "back": a, "instead": b, "saved": saved})
+            out.append({"fault": f.id, "back": a, "instead": b, "saved": lost - now})
+        lost = now
     return sorted(out, key=lambda r: -r["saved"])
 
 

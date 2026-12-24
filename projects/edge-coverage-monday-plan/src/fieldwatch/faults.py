@@ -23,6 +23,7 @@ class Kind:
 KINDS = {
     "release": Kind("Agent {agent} stops the model", "Roll these sites back to the agent that works", "edge", 0.5, 2),
     "stopped": Kind("The model has stopped", "Restart the model and find out why", "edge", 1, 0),
+    "slow": Kind("Frames are dropped, and the box is not hot", "Find out what takes the box's computing time", "edge", 1, 0),
     "frozen": Kind("The picture is frozen", "Look at the live picture and reset the camera feed", "edge", 1, 0, pictures=True),
     "clock": Kind("The clock is wrong, the cloud refuses the events", "Point the sites to a time server that they can reach", "edge", 0.5, 1),
     "heat": Kind("The box is too hot and drops frames", "Send a technician to clean or move the box", "edge", 0.5, 48),
@@ -101,20 +102,27 @@ def find_faults(log: Log) -> list[Fault]:
     still = {s.name for s in alive if s.last["fps_got"] / s.last["fps_want"] < 0.05}
 
     def blamed(agent: str) -> bool:
-        """A release is the cause when most sites that have it stopped, more than one did, and most others run."""
+        """A release is the cause when most sites that have it stopped, more than one did, and most others run.
+
+        With no other release to compare, the sites themselves must have run another one earlier in the log.
+        """
         mine = [s for s in alive if s.last.agent == agent]
         others = [s for s in alive if s.last.agent != agent]
         stopped = sum(s.name in still for s in mine)
-        return stopped >= 2 and stopped / len(mine) > 0.5 and (not others or sum(s.name in still for s in others) / len(others) < 0.2)
+        if stopped < 2 or stopped / len(mine) <= 0.5:
+            return False
+        if not others:
+            return any(r.agent != agent for s in mine for r in s.rows)
+        return sum(s.name in still for s in others) / len(others) < 0.2
 
     for site in log.sites.values():
         row = site.last
+        cert_hours = 24 * (row["cert_days"] - (now - row.hour) // 24)  # the agent counts whole days, so a silent box loses whole days
+        if cert_hours <= CERT_WARNING_DAYS * 24:
+            add("certificate", site.region, site, Hit(now, max(0.0, cert_hours), 1.0, f"cert_days {row['cert_days']:g}"))
         if row.hour < now:
             add("silent", site.name, site, Hit(row.hour + 1, 0, 1.0, f"no line for {now - row.hour} hours"))
             continue
-        if row["cert_days"] <= CERT_WARNING_DAYS:
-            add("certificate", site.region, site,
-                Hit(now, max(0.0, row["cert_days"] * 24), 1.0, f"cert_days {row['cert_days']:g}"))
         if site.name in still:
             hit = Hit(_since(site, lambda r: r["fps_got"] / r["fps_want"] < 0.05), 0, 1.0,
                       f"fps_got {row['fps_got']:g} of {row['fps_want']:g} with agent {row.agent}")
@@ -127,15 +135,16 @@ def find_faults(log: Log) -> list[Fault]:
         elif abs(row["clock_ms"]) > CLOCK_LIMIT_MS:
             recent = [r for r in site.rows if r.hour > now - RECENT]
             lost = 1 - sum(watching(r) for r in recent) / len(recent) if watching(row) > 0 else 1.0
-            add("clock", site.region, site, Hit(_since(site, lambda r: abs(r["clock_ms"]) > CLOCK_LIMIT_MS), 0, lost,
-                                                f"clock_ms {row['clock_ms']:,.0f}, rejected {row['rejected']:g} of {row['events']:g} events"))
+            if lost > 0:
+                add("clock", site.region, site, Hit(_since(site, lambda r: abs(r["clock_ms"]) > CLOCK_LIMIT_MS), 0, lost,
+                                                    f"clock_ms {row['clock_ms']:,.0f}, rejected {row['rejected']:g} of {row['events']:g} events"))
         else:
             recent = [r for r in site.rows if r.hour > now - RECENT]
             slow = [r for r in recent if r["fps_got"] / r["fps_want"] < ENOUGH_FRAMES]
             if slow:
                 lost = 1 - sum(watching(r) for r in recent) / len(recent)
                 hot = max(r["gpu_c"] for r in slow)
-                kind = "heat" if hot >= HOT_C else "stopped"
+                kind = "heat" if hot >= HOT_C else "slow"
                 add(kind, site.name, site, Hit(slow[0].hour, 0, lost, f"gpu_c up to {hot:g}, fps_got down to {min(r['fps_got'] for r in slow):g}"))
         if row["queued"] > 0 and row["buffer_gb"] > 0:
             left, slope = _buffer(site)

@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import asyncio
 import os
 from functools import lru_cache
 from pathlib import Path
@@ -17,7 +18,10 @@ from .notes import customer_notes, team_note, week_time
 from .plan import MAX_FAULTS, Engineer, Plan, Planned, best_plan, compare, ticket_order
 from .sample import PLANNED, TEAM, sample_log
 
-MAX_BODY = 9_000_000
+MAX_LOG = 10_000_000
+MAX_BODY = 12_500_000  # the same log with its quotes escaped, and the team
+LARGE = 1_000_000
+one_large_log = asyncio.Semaphore(1)  # two or more at once can need more memory than the server has
 app = FastAPI(title="Edge Coverage Monday Plan")
 
 
@@ -36,7 +40,7 @@ class PlannedIn(BaseModel):
 
 
 class WeekIn(BaseModel):
-    log: str | None = Field(default=None, max_length=8_000_000)
+    log: str | None = Field(default=None, max_length=MAX_LOG)
     team: list[EngineerIn] = Field(max_length=8)
     planned: list[PlannedIn] = Field(max_length=20)
     target: float = Field(default=93, ge=50, le=100)
@@ -45,10 +49,24 @@ class WeekIn(BaseModel):
 
 @app.middleware("http")
 async def limit_body(request: Request, call_next):
-    size = request.headers.get("content-length", "0")
-    if size.isdigit() and int(size) > MAX_BODY:
-        return JSONResponse({"message": "The log is larger than 8 MB. Send the last week only."}, 413)
-    return await call_next(request)
+    size = request.headers.get("content-length", "0" if request.method != "POST" else "")
+    if not size.isdigit():
+        return JSONResponse({"message": "The request does not say how long it is."}, 411)
+    if int(size) > MAX_BODY:
+        return JSONResponse({"message": "The log is larger than 10 MB. Send the last week only."}, 413)
+    if int(size) <= LARGE:
+        return await call_next(request)
+    try:
+        await asyncio.wait_for(one_large_log.acquire(), 60)
+    except TimeoutError:
+        return JSONResponse({"message": "The server is busy with other large logs. Try again in a minute."}, 429)
+    try:
+        await asyncio.wait_for(request.body(), 45)
+        return await call_next(request)
+    except TimeoutError:
+        return JSONResponse({"message": "The log took too long to arrive. Try again, or send fewer lines."}, 408)
+    finally:
+        one_large_log.release()
 
 
 @app.exception_handler(ReaderError)
@@ -95,6 +113,8 @@ def week(body: WeekIn) -> dict:
     names = [e.name for e in body.team]
     if len(set(names)) < len(names):
         raise ReaderError("Two people on the team have the same name.")
+    if len({p.name for p in body.planned}) < len(body.planned):
+        raise ReaderError("Two pieces of planned work have the same name.")
     team = [Engineer(e.name, e.place, set(e.skills), e.days) for e in body.team]
     planned = [Planned(p.name, p.owner, p.days, p.fixed) for p in body.planned]
     faults = find_faults(log)
@@ -128,7 +148,7 @@ def week(body: WeekIn) -> dict:
             "daily": sum(log.sites[s].cams * h.lost * 24 for s, h in f.sites.items()),
             "starts": min(h.starts for h in f.sites.values()), "starts_at": week_time(min(h.starts for h in f.sites.values())),
             "since_hours": now - f.since,
-            "sites": {s: {"evidence": h.evidence, "lost": h.lost} for s, h in f.sites.items()},
+            "sites": {s: {"evidence": h.evidence, "lost": h.lost, "starts": h.starts} for s, h in f.sites.items()},
         } for f in faults],
         "best": show(best), "tickets": show(tickets),
         "why": [r | {"back": week_time(r["back"]), "instead": week_time(r["instead"])} for r in compare(log, faults, best, tickets)],

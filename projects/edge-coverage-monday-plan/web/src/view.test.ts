@@ -1,8 +1,8 @@
 import { expect, test } from "vitest";
 import type { Engineer, Fault, Plan, Site, Week } from "./api";
-import { blocks, change, status } from "./view";
+import { blocks, change, headline, percent, status } from "./view";
 
-const fault = (id: string, kind: string): Fault => ({ id, kind, title: kind, fix: "", skill: "edge", days: 0.5, wait: 0, needs_eu: false, cams: 1, daily: 24, starts: 0, starts_at: "", since_hours: 0, sites: { s1: { evidence: "", lost: 1 } } });
+const fault = (id: string, kind: string): Fault => ({ id, kind, title: kind, fix: "", skill: "edge", days: 0.5, wait: 0, needs_eu: false, cams: 1, daily: 24, starts: 0, starts_at: "", since_hours: 0, sites: { s1: { evidence: "", lost: 1, starts: 0 } } });
 const plan = (more: Partial<Plan>): Plan => ({ lost: 0, broken: 0, proven: true, stopped: {}, left: {}, at_risk: {}, work: {}, customers: {}, ...more });
 const site = (more: Partial<Site>): Site => ({ name: "s1", customer: "", region: "", cams: 1, up: true, now: 1, week: 100, faults: [], last: {}, ...more });
 const ann: Engineer = { name: "Ann", place: "EU", skills: ["edge"], days: 4 };
@@ -28,4 +28,23 @@ test("a change is told with its reason", () => {
   const after = week(plan({ lost: 101, broken: 1, left: { [f.id]: "nobody is here" } }));
   expect(change(before, after)).toEqual(["1 more camera hour lost.", "1 more promise broken.", "Frozen picture: not fixed this week, because nobody is here."]);
   expect(change(before, before)).toEqual([]);
+});
+
+test("a site that stops after this week is not said to stop in it", () => {
+  const late = fault("uplink:s1", "uplink");
+  late.sites.s1.starts = 200;
+  expect(status(site({}), [late])).toBe("fine");
+});
+
+test("the first line says what the tiles say", () => {
+  const say = (...sites: Site[]) => Object.values(headline({ sites, faults: [] } as unknown as Week)).filter(Boolean).join(" ");
+  expect(say(site({}), site({ now: 0 }), site({ up: false }))).toBe("2 of 3 sites are up. 1 of them is not watching.");
+  expect(say(site({}), site({ now: 0.6 }))).toBe("2 of 2 sites are up. 1 of them loses some footage.");
+  expect(say(site({ now: 0 }))).toBe("1 of 1 site is up. It is not watching.");
+  expect(say(site({}), site({}))).toBe("2 of 2 sites are up. They are all watching.");
+  expect(say(site({ up: false }))).toBe("0 of 1 site is up.");
+});
+
+test("a broken promise is not rounded up to a kept one", () => {
+  expect([percent(92.97), percent(93), percent(93.3), percent(100)]).toEqual(["92.9%", "93.0%", "93.3%", "100.0%"]);
 });
