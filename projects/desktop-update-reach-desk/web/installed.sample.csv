@@ -1,0 +1,8 @@
+platform,arch,version,os,trusts,users,weekly_open_pct
+win,x64,1.8.4,10.0.26100,Cuebird Software Ltd,412,62
+win,x64,1.7.2,10.0.19045,Cuebird Software Ltd,96,35
+win,x64,1.5.0,10.0.19045,,31,20
+mac,arm64,1.8.4,15.3,K7Q4V2M9TX,538,64
+mac,x64,1.8.4,13.6,K7Q4V2M9TX,121,48
+mac,arm64,1.7.2,14.5,K7Q4V2M9TX,64,30
+mac,x64,1.7.2,11.7,K7Q4V2M9TX,17,25

@@ -1,0 +1,8 @@
+version: 1.9.0
+files:
+  - url: Cuebird-Setup-1.9.0.exe
+    sha512: 1j/NXJEpz9Nrsd6k8yRDkJF8xejJLJsjzpsTNCPWvm3xAZzcxR7SA68icgpzCV83t7FO2y6iZ0c7LQ/uXL63aw==
+    size: 103520
+path: Cuebird-Setup-1.9.0.exe
+sha512: 1j/NXJEpz9Nrsd6k8yRDkJF8xejJLJsjzpsTNCPWvm3xAZzcxR7SA68icgpzCV83t7FO2y6iZ0c7LQ/uXL63aw==
+releaseDate: '2026-03-16T10:31:20.000Z'
