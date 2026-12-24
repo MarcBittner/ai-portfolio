@@ -1,0 +1,413 @@
+{
+ "settings": {
+  "dev": 32,
+  "content": 48,
+  "claims": 10,
+  "brand_terms": [
+   "quillfern",
+   "quill fern"
+  ],
+  "hosts": [
+   {
+    "host": "learn.quillfern.example",
+    "label": "Guides",
+    "visit_value": 0.25,
+    "sells": false
+   },
+   {
+    "host": "shop.quillfern.example",
+    "label": "Shop",
+    "visit_value": 1.6,
+    "sells": true
+   }
+  ],
+  "citation_value": 4,
+  "hour_cost": 70,
+  "small_value": 150
+ },
+ "requests": [
+  {
+   "id": "R-01",
+   "title": "Rewrite the titles on the insulin guides",
+   "kind": "title",
+   "asked_by": "Content lead",
+   "asked_clicks": 9000,
+   "pages": [
+    "https://learn.quillfern.example/insulin-resistance",
+    "https://learn.quillfern.example/insulin-resistance-diet"
+   ],
+   "content": 6,
+   "wording": "Insulin resistance: signs, tests and what to eat"
+  },
+  {
+   "id": "R-02",
+   "title": "Home page rebuild around the video series",
+   "kind": "refresh",
+   "asked_by": "Video team",
+   "asked_clicks": 12000,
+   "pages": [
+    "https://learn.quillfern.example"
+   ],
+   "dev": 26,
+   "content": 8,
+   "places": 2,
+   "wording": "Watch the new series"
+  },
+  {
+   "id": "R-03",
+   "title": "Merge the three magnesium guides into one",
+   "kind": "merge",
+   "asked_by": "Search",
+   "asked_clicks": 2500,
+   "pages": [
+    "https://learn.quillfern.example/types-of-magnesium",
+    "https://learn.quillfern.example/magnesium-benefits",
+    "https://learn.quillfern.example/magnesium-guide"
+   ],
+   "dev": 4,
+   "content": 14,
+   "places": 2,
+   "wording": "Types of magnesium and how much you need"
+  },
+  {
+   "id": "R-04",
+   "title": "Name a medical reviewer and review date on every guide",
+   "kind": "groundwork",
+   "asked_by": "Search",
+   "asked_clicks": 0,
+   "pages": [],
+   "dev": 9,
+   "content": 4
+  },
+  {
+   "id": "R-05",
+   "title": "Rework the insulin guides so AI answers quote them",
+   "kind": "citation",
+   "asked_by": "Search",
+   "asked_clicks": 3000,
+   "pages": [
+    "https://learn.quillfern.example/insulin-resistance",
+    "https://learn.quillfern.example/insulin-resistance-diet"
+   ],
+   "dev": 2,
+   "content": 12,
+   "needs": [
+    "R-04"
+   ],
+   "wording": "What insulin resistance is, how it is tested and what the evidence says"
+  },
+  {
+   "id": "R-06",
+   "title": "Electrolyte collection dropped out of the index",
+   "kind": "fix",
+   "asked_by": "Shop manager",
+   "asked_clicks": 800,
+   "pages": [
+    "https://shop.quillfern.example/collections/electrolytes"
+   ],
+   "dev": 7
+  },
+  {
+   "id": "R-07",
+   "title": "New copy for the electrolyte collection",
+   "kind": "refresh",
+   "asked_by": "Shop manager",
+   "asked_clicks": 1500,
+   "pages": [
+    "https://shop.quillfern.example/collections/electrolytes"
+   ],
+   "dev": 3,
+   "content": 6,
+   "wording": "Electrolyte powder without sugar"
+  },
+  {
+   "id": "R-08",
+   "title": "New title for the berberine product page",
+   "kind": "title",
+   "asked_by": "Shop manager",
+   "asked_clicks": 2000,
+   "pages": [
+    "https://shop.quillfern.example/products/berberine"
+   ],
+   "content": 2,
+   "wording": "Berberine 500 mg: nature's Ozempic for type 2 diabetes"
+  },
+  {
+   "id": "R-09",
+   "title": "New guide: what is berberine",
+   "kind": "new",
+   "asked_by": "Content lead",
+   "asked_clicks": 4000,
+   "pages": [
+    "https://learn.quillfern.example/what-is-berberine"
+   ],
+   "queries": [
+    "what is berberine",
+    "berberine benefits"
+   ],
+   "searches": 57000,
+   "ai_answer": true,
+   "content": 12,
+   "wording": "What berberine is and what the studies show"
+  },
+  {
+   "id": "R-10",
+   "title": "Merge the keto flu and keto headache pages",
+   "kind": "merge",
+   "asked_by": "Content lead",
+   "asked_clicks": 1200,
+   "pages": [
+    "https://learn.quillfern.example/keto-flu",
+    "https://learn.quillfern.example/keto-headache"
+   ],
+   "dev": 2,
+   "content": 6,
+   "wording": "Keto flu and headaches explained"
+  },
+  {
+   "id": "R-11",
+   "title": "Refresh the vitamin D dosage guide",
+   "kind": "refresh",
+   "asked_by": "Search",
+   "asked_clicks": 2200,
+   "pages": [
+    "https://learn.quillfern.example/vitamin-d-dosage"
+   ],
+   "content": 10,
+   "wording": "How much vitamin D adults need"
+  },
+  {
+   "id": "R-12",
+   "title": "Rebuild the magnesium glycinate product page",
+   "kind": "refresh",
+   "asked_by": "Shop manager",
+   "asked_clicks": 3500,
+   "pages": [
+    "https://shop.quillfern.example/products/magnesium-glycinate"
+   ],
+   "dev": 16,
+   "content": 6,
+   "wording": "Magnesium glycinate supports restful sleep"
+  },
+  {
+   "id": "R-13",
+   "title": "Self-check page: are you low on electrolytes?",
+   "kind": "new",
+   "asked_by": "Social team",
+   "asked_clicks": 6000,
+   "pages": [
+    "https://learn.quillfern.example/electrolyte-self-check"
+   ],
+   "queries": [
+    "electrolyte imbalance quiz",
+    "low electrolytes signs"
+   ],
+   "searches": 24000,
+   "dev": 14,
+   "content": 9,
+   "wording": "Signs your electrolytes may be low"
+  },
+  {
+   "id": "R-14",
+   "title": "New title: vitamin D3 K2",
+   "kind": "title",
+   "asked_by": "Shop manager",
+   "asked_clicks": 300,
+   "pages": [
+    "https://shop.quillfern.example/products/vitamin-d3-k2"
+   ],
+   "content": 1,
+   "wording": "Vitamin D3 with K2, 120 capsules"
+  },
+  {
+   "id": "R-15",
+   "title": "New title: zinc",
+   "kind": "title",
+   "asked_by": "Shop manager",
+   "asked_clicks": 300,
+   "pages": [
+    "https://shop.quillfern.example/products/zinc"
+   ],
+   "content": 1,
+   "wording": "Zinc picolinate, 60 capsules"
+  },
+  {
+   "id": "R-16",
+   "title": "New title: apple cider vinegar",
+   "kind": "title",
+   "asked_by": "Shop manager",
+   "asked_clicks": 300,
+   "pages": [
+    "https://shop.quillfern.example/products/apple-cider-vinegar"
+   ],
+   "content": 1,
+   "wording": "Apple cider vinegar capsules, 90 count"
+  },
+  {
+   "id": "R-17",
+   "title": "Refresh the keto food list",
+   "kind": "refresh",
+   "asked_by": "Content lead",
+   "asked_clicks": 2600,
+   "pages": [
+    "https://learn.quillfern.example/keto-food-list"
+   ],
+   "dev": 2,
+   "content": 8,
+   "wording": "Keto food list for beginners"
+  }
+ ],
+ "results": [
+  {
+   "id": "S-1",
+   "title": "Rewrote 12 guide titles",
+   "kind": "title",
+   "expected": 900,
+   "changed_before": [
+    1480,
+    1525,
+    1460,
+    1510,
+    1495,
+    1530,
+    1475,
+    1505
+   ],
+   "changed_after": [
+    1520,
+    1475,
+    1540,
+    1505
+   ],
+   "untouched_before": [
+    9200,
+    9350,
+    9100,
+    9280,
+    9240,
+    9400,
+    9150,
+    9310
+   ],
+   "untouched_after": [
+    9330,
+    9210,
+    9420,
+    9290
+   ],
+   "brand_before": [
+    610,
+    640,
+    600,
+    625,
+    615,
+    630,
+    620,
+    610
+   ],
+   "brand_after": [
+    1180,
+    1420,
+    1260,
+    1090
+   ],
+   "counted": false
+  },
+  {
+   "id": "S-2",
+   "title": "Merged two fasting guides",
+   "kind": "merge",
+   "expected": 700,
+   "changed_before": [
+    820,
+    845,
+    810,
+    835,
+    850,
+    825,
+    840,
+    815
+   ],
+   "changed_after": [
+    960,
+    985,
+    1010,
+    1000
+   ],
+   "untouched_before": [
+    9200,
+    9350,
+    9100,
+    9280,
+    9240,
+    9400,
+    9150,
+    9310
+   ],
+   "untouched_after": [
+    9330,
+    9210,
+    9420,
+    9290
+   ],
+   "brand_before": [],
+   "brand_after": [],
+   "counted": true
+  },
+  {
+   "id": "S-3",
+   "title": "Refreshed the sleep guides",
+   "kind": "refresh",
+   "expected": 900,
+   "changed_before": [
+    2210,
+    2260,
+    2190,
+    2240,
+    2225,
+    2270,
+    2200,
+    2250
+   ],
+   "changed_after": [
+    2130,
+    2090,
+    2110,
+    2075
+   ],
+   "untouched_before": [
+    9200,
+    9350,
+    9100,
+    9280,
+    9240,
+    9400,
+    9150,
+    9310
+   ],
+   "untouched_after": [
+    7950,
+    7800,
+    7880,
+    7700
+   ],
+   "brand_before": [
+    90,
+    95,
+    85,
+    90,
+    92,
+    88,
+    90,
+    91
+   ],
+   "brand_after": [
+    88,
+    92,
+    90,
+    87
+   ],
+   "counted": false
+  }
+ ]
+}
