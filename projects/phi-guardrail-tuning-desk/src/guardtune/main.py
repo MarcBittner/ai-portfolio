@@ -25,7 +25,7 @@ SAMPLE = {
     "traces": (HERE / "sample/traces.jsonl").read_text(),
     "test_run": (HERE / "sample/test_run.jsonl").read_text(),
 }
-_heavy = threading.BoundedSemaphore(2)
+_heavy = threading.BoundedSemaphore(2)  # each opened set of files takes some 10 MB; many at once went over the memory limit
 
 
 class SettingIn(BaseModel):
@@ -185,22 +185,24 @@ def sample():
 
 @app.post("/api/replay")
 def do_replay(body: DraftIn):
-    ws = body.open()
-    return view(ws, body.groups(ws))
+    with _heavy:
+        ws = body.open()
+        return view(ws, body.groups(ws))
 
 
 @app.post("/api/plan")
 def do_plan(body: PlanIn):
-    ws = body.open()
     with _heavy:
+        ws = body.open()
         plan = solve(ws, body.min_gain)
-    return {"view": view(ws, plan.draft), "options": plan.options, "changes": plan.changes, "held": plan.held,
-            "split_reason": plan.split_reason, "complete": plan.complete}
+        return {"view": view(ws, plan.draft), "options": plan.options, "changes": plan.changes, "held": plan.held,
+                "split_reason": plan.split_reason, "complete": plan.complete}
 
 
 def _changed(body: DraftIn) -> tuple[Workspace, list[Group]]:
-    ws = body.open()
-    draft = body.groups(ws)
+    with _heavy:
+        ws = body.open()
+        draft = body.groups(ws)
     if len(draft) == 1 and not draft[0].changes(ws):
         raise InputError("Nothing has changed yet, so there is nothing to write.")
     return ws, draft
