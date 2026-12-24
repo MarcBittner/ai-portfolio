@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The refund timed out mid-call</title>
+<link rel="stylesheet" href="style.css">
+<link rel="icon" href="data:,">
+</head>
+<body>
+<header>
+  <div>
+    <h1>The refund timed out mid-call. Did it happen?</h1>
+    <p>A voice agent is mid-call and the order system stops answering. The caller is waiting for an answer.</p>
+  </div>
+  <button id="reset" type="button">Reset sample data</button>
+</header>
+<main>
+  <section class="controls">
+    <fieldset id="policy"><legend>Agent's rule after a timeout</legend></fieldset>
+    <fieldset id="fault"><legend>What breaks</legend></fieldset>
+    <label>Which write breaks
+      <select id="step">
+        <option value="create_return_label">Create return label</option>
+        <option value="issue_refund" selected>Issue refund</option>
+        <option value="send_confirmation_text">Send confirmation text</option>
+      </select>
+    </label>
+  </section>
+  <p id="error" role="alert" hidden></p>
+  <section id="verdict" aria-live="polite"></section>
+  <section id="handoff" hidden>
+    <h2>Waiting for a person</h2>
+    <p id="handoff-text"></p>
+    <div class="row">
+      <button type="button" id="try-now">Try to reconcile now</button>
+      <button type="button" id="back" class="primary">Order system is back: reconcile</button>
+    </div>
+    <p id="handoff-note" role="status"></p>
+  </section>
+  <div class="columns">
+    <section>
+      <h2>The call</h2>
+      <p id="line" class="small"></p>
+      <ol id="events"></ol>
+    </section>
+    <section>
+      <h2>What the order system holds</h2>
+      <div class="scroll"><table id="ledger"></table></div>
+      <h2>Release check</h2>
+      <p class="small">Replays 13 calls under each rule: every failure on every write.</p>
+      <button type="button" id="run-check" class="primary">Run release check</button>
+      <div id="check"></div>
+    </section>
+  </div>
+</main>
+<script src="app.js"></script>
+</body>
+</html>
