@@ -1,0 +1,12 @@
+party_no,name,tax_id,fusion_supplier,fusion_site
+V-1001,Brannock Industrial Supply,00-1000101,FS-301,MAIN
+V-1002,Calder Vale Chemicals,00-1000102,FS-302,MAIN
+V-1003,Pinmoor Packaging,00-1000103,FS-303,MAIN
+V-1004,Tessaly Instruments,00-1000104,FS-304,SERVICE
+V-1005,Quillfeather Design,00-1000105,FS-305,MAIN
+V-1008,Larkfield Cleaning,00-1000108,FS-308,HEAD OFFICE
+V-1009,Sable Point Devices,00-1000109,FS-309,MAIN
+V-1010,Hollis Safety Wear,00-1000110,FS-310,MAIN
+V-1011,Dunmere Racking,00-1000111,FS-311,MAIN
+V-1180,Halden Freight LLC,00-1000117,FS-317,MAIN
+V-2417,HALDEN FREIGHT,00-1000117,FS-317,MAIN
