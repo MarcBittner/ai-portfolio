@@ -113,7 +113,7 @@ def plan(s: Store, tenant: str, amenity: str, first: str, last: str, ids: list[s
                                  (run, i, snap)).lastrowid
             s.j.execute("INSERT INTO action(run,member,kind,parent,facts) VALUES(?,?,'message',?,?)",
                         (run, i, credit, snap))
-        s.log(run, "Orchestrator", f"{amenity} closed {days} days. Handed the policy to the policy reader")
+        s.log(run, "Platform", f"Run started: {amenity} closed {days} days")
         s.log(run, "Policy reader", f"Terms from policy version {policy['version']}, read by {policy['reader']}")
         s.log(run, "Credit planner", f"{len(planned)} credits and {len(planned)} messages planned, "
                                      f"{len(left_out)} left out. Waiting for approval")
