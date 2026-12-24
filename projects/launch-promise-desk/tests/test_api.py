@@ -1,5 +1,6 @@
 import http.client
 import json
+from types import SimpleNamespace
 
 import pytest
 from fastapi.testclient import TestClient
@@ -42,6 +43,7 @@ def test_wrong_input_is_refused(change):
 
 def test_model_calls_are_capped(monkeypatch):
     monkeypatch.setenv("LLM_GATEWAY_URL", "http://127.0.0.1:9")
+    monkeypatch.setattr(gateway, "time", SimpleNamespace(monotonic=lambda: 100.0))
     for _ in range(gateway.PER_MINUTE):
         client.post("/api/letter", json=FACTS)
     assert "busy" in client.post("/api/letter", json=FACTS).json()["note"]
