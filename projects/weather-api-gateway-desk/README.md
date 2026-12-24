@@ -1,38 +1,81 @@
-# weather-api-gateway-desk
+# A gateway desk for a weather forecast API
 
-[![CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![Live demo](https://img.shields.io/badge/live-demo-2ea44f)](https://weather-api-gateway-desk-demo.tanglement.dev)
+[![projects CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![License: Proprietary](https://img.shields.io/badge/license-proprietary-red.svg)](https://github.com/MarcBittner/ai-portfolio/blob/main/LICENSE)
+[![C#](https://img.shields.io/badge/C%23-512BD4?logo=dotnet&logoColor=white)](https://learn.microsoft.com/dotnet/csharp/)
+[![ASP.NET Core](https://img.shields.io/badge/ASP.NET-Core-512BD4?logo=dotnet&logoColor=white)](https://dotnet.microsoft.com/apps/aspnet)
 
-Live: https://weather-api-gateway-desk-demo.tanglement.dev
+A company sells weather forecasts through an API. One careless change can cut a customer off, and
+one busy client can flood the service. This app decides who gets through and checks each change.
 
-![gateway desk with a blocked release and a rate limit alert](docs/screenshot.png)
+**Live demo: [weather-api-gateway-desk-demo.tanglement.dev](https://weather-api-gateway-desk-demo.tanglement.dev)**
 
-A company sells weather forecasts through an API, and its customers build on it. One careless gateway change can cut a customer off, one busy client can flood the service, and a forecast can disagree with what the radar saw. This demo shows all three: it decides who gets through, refuses a release that would break someone, and marks forecasts that need a second look. All customers, sites and readings are invented.
+All customers, sites and readings are invented.
+
+![A rate limit alert and the list of recent calls](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/weather-api-gateway-desk/docs/main.webp)
 
 ## Try it
 
-1. Press **Reset demo**. Leave **Customer** on *Ridgeline Farms (Starter)*, then press **Send request**. You see `200` and `4 of 5 calls left this minute`.
-2. Press **Send 10 in a row**. The answer turns to `429` with a retry time, and section 3 raises an alert.
-3. Set **Operation** to *Observations* and press **Send request**. You see `403`: the Starter product does not include it.
-4. In section 2 press **Remove v1**, then **Check change**. It is blocked and names the customers it would break. **Publish** is refused too.
-5. Press **Give Starter observations**, then **Publish**. Press **Send request** again and you get `200`.
+The demo is shared by all visitors, so another person can change what you see.
+
+1. On a freshly loaded page, leave the customer on Ridgeline Farms (Starter) and press **Send request**. The answer is 200, with 4 of 5 calls left this minute.
+2. Press **Send 10 in a row**. The answers turn to 429 with a retry time, and an alert appears.
+3. Choose Observations as the operation and press **Send request**. The answer is 403, because the Starter product does not include it.
+4. Press **Remove v1**, then **Check change**. It is blocked and names the affected customers. **Publish** is refused too.
+5. Press **Give Starter observations**, then **Publish**. Send the request again and it answers 200.
+
+## What it does
+
+| Part | What it does |
+|---|---|
+| Call the API as a customer | Sends a request and shows the response |
+| Release a gateway change | Edits a copy of the configuration and checks it |
+| Watch production | Alerts, counts per customer and recent calls |
+| Forecast against radar | Marks a site for review when the recent rain error is high |
 
 ## Why it is built this way
 
-- Products, keys, versions and limits live in one `gateway.json`, so a gateway change can be reviewed and tested like code.
-- A release is compared with production before it goes live. Removing anything a customer uses, or lowering a limit, is blocked; additions publish.
-- Permission is checked before the rate limit, so a customer is told "not in your plan" instead of "slow down".
-- Version 1 keeps its old response shape and sends `Deprecation` and `Sunset` headers. New fields such as `dataQuality` go only into version 2.
+- **The rules are data.** Products, keys, versions and limits start from one `gateway.json`. A published change is kept in memory and does not rewrite the file.
+- **Permission is checked before the rate limit.** A call outside the plan gets 403 and does not use up the limit.
+- **The old version keeps its shape.** While marked deprecated, version 1 sends `Deprecation` and `Sunset` headers. The `dataQuality` field is in the version 2 forecast.
+
+![A blocked release with the affected customers](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/weather-api-gateway-desk/docs/after.webp)
+
+## Architecture
+
+```mermaid
+flowchart LR
+  P[Page] --> G[Gateway checks]
+  G -->|allowed| W[Forecast and observation data]
+  G --> T[Telemetry]
+  P --> R[Release check]
+  R -->|safe| G
+```
+
+## Stack
+
+| Layer | Choice |
+|---|---|
+| Service | C# and ASP.NET Core minimal API |
+| Page | HTML, CSS and one script |
+| Data | In memory, with sample weather made by code |
+| Tests | xUnit |
+
+## Run it
+
+Needs the .NET 8 SDK.
+
+```bash
+cd projects/weather-api-gateway-desk
+dotnet test tests/WeatherGateway.Tests
+dotnet run --project src/WeatherGateway   # http://localhost:5000
+```
 
 ## Technical details
 
-- C# on ASP.NET Core 8 (minimal API), one Docker image, no database.
-- The gateway policies are written in the service, in the role a managed gateway such as Azure API Management would play. Subscription keys use its `Ocp-Apim-Subscription-Key` header.
-- Each call gets a request id and a structured log line. Counts, p95 time and alerts cover the last 15 minutes.
-- OpenAPI documents at `/openapi/v1.json` and `/openapi/v2.json` are generated from the published configuration.
-- State is in memory: it resets on restart and visitors share it.
-- Tests: xUnit for the policies, the sliding rate limit, the release check and the HTTP responses, run in CI.
-- Not included: a real API Management instance or its XML policies, OAuth or JWT sign-in, infrastructure as code for Azure, real weather or radar files (GRIB, NetCDF). The release and admin endpoints are open because this is a demo.
-
-```sh
-docker build -t weather-api-gateway-desk . && docker run -p 8080:8080 weather-api-gateway-desk
-```
+- **Keys:** calls carry the `Ocp-Apim-Subscription-Key` header. The gateway policies are written in the service, in the role a managed API gateway would play.
+- **Review mark:** a site is under review when the mean rain error of the last 6 hours is above 2 mm.
+- **Telemetry:** Counts and alerts cover the last 15 minutes of up to 500 stored calls.
+- **Documents:** `/openapi/v1.json` and `/openapi/v2.json` come from the published configuration.
+- **Not included:** a real gateway product, token sign in, real weather or radar files. The release and reset routes are open because this is a demo.
