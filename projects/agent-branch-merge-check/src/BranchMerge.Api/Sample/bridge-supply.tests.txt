@@ -1,0 +1,18 @@
+public class BridgeSupplyTests
+{
+    [Fact]
+    public void Late_lab_and_few_days_left_ships_a_bridge() =>
+        Assert.Equal(Decision.ShipBridge, RefillPolicy.Decide(new Refill(Membership.Active, 200, 48m, 3)));
+
+    [Fact]
+    public void Late_lab_and_enough_left_still_holds() =>
+        Assert.Equal(Decision.HoldForLab, RefillPolicy.Decide(new Refill(Membership.Active, 200, 48m, 20)));
+
+    [Fact]
+    public void Fresh_lab_ships_as_before() =>
+        Assert.Equal(Decision.Ship, RefillPolicy.Decide(new Refill(Membership.Active, 30, 48m, 3)));
+
+    [Fact]
+    public void Cancelled_member_gets_no_bridge() =>
+        Assert.Equal(Decision.Stop, RefillPolicy.Decide(new Refill(Membership.Cancelled, 200, 48m, 3)));
+}

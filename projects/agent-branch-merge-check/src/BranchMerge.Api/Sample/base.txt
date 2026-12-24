@@ -1,0 +1,37 @@
+public enum Membership { Active, Paused, Cancelled }
+
+public enum Decision
+{
+    Ship,
+    HoldForLab,
+    AskPhysician,
+    Stop,
+}
+
+public record Refill(
+    Membership Membership,
+    int DaysSinceLab,
+    decimal Hematocrit,
+    int DaysLeft);
+
+public static class RefillPolicy
+{
+    public static Decision Decide(Refill r)
+    {
+        if (r.Membership == Membership.Cancelled)
+            return Decision.Stop;
+
+        if (r.Hematocrit > 54m)
+            return Decision.AskPhysician;
+
+        if (LabIsDue(r))
+            return Decision.HoldForLab;
+
+        return Decision.Ship;
+    }
+
+    static bool LabIsDue(Refill r)
+    {
+        return r.DaysSinceLab > 180;
+    }
+}

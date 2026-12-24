@@ -1,0 +1,14 @@
+public class YearlyVisitTests
+{
+    [Fact]
+    public void Lab_older_than_a_year_books_a_visit() =>
+        Assert.Equal(Decision.BookVisit, RefillPolicy.Decide(new Refill(Membership.Active, 400, 48m, 20)));
+
+    [Fact]
+    public void Lab_a_little_late_only_holds() =>
+        Assert.Equal(Decision.HoldForLab, RefillPolicy.Decide(new Refill(Membership.Active, 200, 48m, 20)));
+
+    [Fact]
+    public void High_hematocrit_still_goes_to_a_physician() =>
+        Assert.Equal(Decision.AskPhysician, RefillPolicy.Decide(new Refill(Membership.Active, 400, 57m, 20)));
+}

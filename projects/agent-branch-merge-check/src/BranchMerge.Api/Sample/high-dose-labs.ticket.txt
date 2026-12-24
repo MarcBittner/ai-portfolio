@@ -1,0 +1,1 @@
+A patient on a high dose needs a lab every 90 days. For all others it stays at 180.

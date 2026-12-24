@@ -1,0 +1,1 @@
+Do not leave a patient without medicine. When the lab is late and fewer than 7 days are left, ship a bridge supply.

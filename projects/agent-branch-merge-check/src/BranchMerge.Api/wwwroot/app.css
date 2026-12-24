@@ -1,0 +1,49 @@
+:root { --ink:#1c2330; --soft:#566073; --line:#d5dae3; --paper:#fff; --back:#f3f4f7; --blue:#2547a8; --red:#a3261d; --redback:#fdf0ee; --green:#17663a; --greenback:#ecf6ef; --amber:#7a4b00; --amberback:#fdf5e4; }
+* { box-sizing:border-box; }
+[hidden] { display:none !important; }
+body { margin:0; background:var(--back); color:var(--ink); font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; }
+header, main, footer { max-width:1080px; margin:0 auto; padding:0 20px; }
+header { display:flex; gap:16px 32px; justify-content:space-between; align-items:flex-start; flex-wrap:wrap; padding-top:22px; padding-bottom:16px; }
+header > div:first-child { flex:1 1 380px; }
+h1 { font-size:22px; margin:0; } h2 { font-size:19px; margin:0 0 4px; } h3 { font-size:16px; margin:0; }
+p { margin:4px 0 10px; } header p { color:var(--soft); margin:2px 0 0; max-width:620px; }
+footer { color:var(--soft); font-size:14px; padding-top:8px; padding-bottom:32px; }
+a { color:var(--blue); }
+section { background:var(--paper); border:1px solid var(--line); border-radius:6px; padding:18px 20px; margin:0 0 14px; }
+.soft { color:var(--soft); }
+.verdict { border-left:6px solid var(--red); background:var(--redback); }
+.verdict.ready { border-color:var(--green); background:var(--greenback); }
+.verdict.conflict { border-color:#c98a16; background:var(--amberback); }
+.verdict h2 { font-size:26px; line-height:1.25; margin-bottom:8px; }
+.verdict ul { margin:0 0 12px; padding-left:20px; } .verdict li { margin:3px 0; }
+#problem { border-left:6px solid var(--red); background:var(--redback); overflow-wrap:anywhere; }
+.row { display:flex; gap:8px; flex-wrap:wrap; align-items:center; }
+button { font:inherit; min-height:42px; padding:7px 14px; border:1px solid #98a2b5; border-radius:5px; background:#fff; color:var(--ink); cursor:pointer; max-width:100%; overflow-wrap:anywhere; }
+button:hover:not(:disabled) { border-color:var(--blue); } button:disabled { opacity:.55; cursor:default; }
+button.main { background:var(--blue); border-color:var(--blue); color:#fff; font-weight:600; }
+button[aria-pressed=true] { border:2px solid var(--blue); background:#eaeffc; font-weight:600; }
+:focus-visible { outline:3px solid #7d9bf0; outline-offset:2px; }
+.table { overflow-x:auto; } table { border-collapse:collapse; width:100%; }
+th, td { text-align:left; vertical-align:top; padding:8px 14px 8px 0; border-top:1px solid var(--line); }
+th { font-weight:600; font-size:14px; color:var(--soft); border-top:0; }
+td.wide { min-width:240px; } td, .case, li { overflow-wrap:anywhere; } td.name { overflow-wrap:normal; white-space:nowrap; }
+.finding { border-top:1px solid var(--line); padding:14px 0; } .finding:first-of-type { margin-top:10px; }
+.tag { display:inline-block; font-size:13px; font-weight:600; padding:1px 8px; border-radius:3px; margin-right:8px; }
+.bad { color:var(--red); } .good { color:var(--green); }
+.tag.bad { background:var(--redback); } .tag.good { background:var(--greenback); } .tag.ask { color:var(--amber); background:var(--amberback); }
+.case { font-family:ui-monospace,Menlo,Consolas,monospace; font-size:14px; background:var(--back); padding:6px 10px; border-radius:4px; margin:8px 0; }
+.answers { display:flex; flex-wrap:wrap; gap:4px 26px; margin:8px 0; padding:0; list-style:none; } .answers span { display:block; font-size:13px; color:var(--soft); }
+.answers b { font-size:17px; } 
+pre { margin:10px 0; border:1px solid var(--line); border-radius:4px; overflow:auto; font:13px/1.55 ui-monospace,Menlo,Consolas,monospace; padding:8px 0; background:#fafbfd; max-height:520px; }
+pre code { display:block; width:max-content; min-width:100%; } pre .l { display:block; padding:0 12px; white-space:pre; }
+pre .n { display:inline-block; width:3ch; margin-right:1.5ch; text-align:right; color:#75809a; user-select:none; }
+.l.hit { background:#fbdcd8; } .l.add { background:#d7f0df; } .l.del { background:#fbdcd8; }
+label { display:block; font-weight:600; margin:10px 0 4px; }
+textarea, input { display:block; width:100%; max-width:100%; font:13px/1.5 ui-monospace,Menlo,Consolas,monospace; padding:8px; border:1px solid #98a2b5; border-radius:4px; margin-top:4px; color:var(--ink); background:#fff; }
+input { font-size:16px; } fieldset { border:1px solid var(--line); border-radius:5px; margin:14px 0; padding:6px 14px 14px; min-width:0; }
+#status { min-height:24px; color:var(--soft); margin:0 0 8px; }
+.stale { opacity:.5; }
+@media (max-width:600px) {
+  header, main, footer { padding-left:12px; padding-right:12px; } section { padding:14px; } .verdict h2 { font-size:22px; }
+  textarea { font-size:16px; }
+}

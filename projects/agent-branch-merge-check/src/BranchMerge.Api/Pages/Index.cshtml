@@ -1,0 +1,43 @@
+@page
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Agent branch merge check</title>
+  <meta name="description" content="Finds the decisions that change when branches written by coding agents are merged, although every test is green.">
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="~/app.css" asp-append-version="true">
+</head>
+<body>
+  <header>
+    <div>
+      <h1>Agent branch merge check</h1>
+      <p>For the engineer who runs several coding agents at once. It shows which decisions change only because their C# branches were merged.</p>
+    </div>
+    <div class="row">
+      <button type="button" id="reset">Reset sample data</button>
+      <button type="button" id="own">Use your own branches</button>
+    </div>
+  </header>
+  <main>
+    <section id="editor" hidden aria-labelledby="editor-title">
+      <h2 id="editor-title">Your own branches</h2>
+      <p>One C# file, as it was before and as each agent left it. It needs a public static method that takes one record or plain values and returns a decision. The code runs on the server for this check and is not stored there. Do not paste patient data: text that looks like it is refused.</p>
+      <label>File before the branches <textarea id="base" rows="12" spellcheck="false"></textarea></label>
+      <div id="forms"></div>
+      <div class="row">
+        <button type="button" class="main" id="run-own">Check these branches</button>
+        <button type="button" id="third">Add a third branch</button>
+        <button type="button" id="close-own">Close without checking</button>
+      </div>
+    </section>
+    <div id="status" role="status" aria-live="polite">Merging and running the sample branches…</div>
+    <section id="problem" role="alert" hidden></section>
+    <div id="report"></div>
+    <noscript>This page needs JavaScript. The same check is described under /swagger.</noscript>
+  </main>
+  <footer>All sample code, tickets and limits are invented and are no medical advice. <a href="/swagger">API description</a></footer>
+  <script src="~/app.js" asp-append-version="true"></script>
+</body>
+</html>

@@ -1,0 +1,3 @@
+r.DaysLeft < 7 && r.DaysSinceLab is > 180 and <= 365
+r.DaysLeft < 7 && r.DaysSinceLab > 180
+r.DaysLeft < 7 && LabIsDue(r) && r.DaysSinceLab <= 365

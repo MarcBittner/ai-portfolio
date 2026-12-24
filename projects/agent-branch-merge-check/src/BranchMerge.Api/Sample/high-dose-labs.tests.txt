@@ -1,0 +1,14 @@
+public class HighDoseLabTests
+{
+    [Fact]
+    public void High_dose_needs_a_lab_after_90_days() =>
+        Assert.Equal(Decision.HoldForLab, RefillPolicy.Decide(new Refill(Membership.Active, 120, 48m, 20, HighDose: true)));
+
+    [Fact]
+    public void High_dose_with_a_fresh_lab_ships() =>
+        Assert.Equal(Decision.Ship, RefillPolicy.Decide(new Refill(Membership.Active, 60, 48m, 20, HighDose: true)));
+
+    [Fact]
+    public void Normal_dose_stays_at_180_days() =>
+        Assert.Equal(Decision.Ship, RefillPolicy.Decide(new Refill(Membership.Active, 120, 48m, 20)));
+}
