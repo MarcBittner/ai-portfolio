@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Injection detector release gate</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<header>
+  <div>
+    <h1>Can the new prompt-injection detector ship?</h1>
+    <p>For the team that releases the detector. Compares a candidate with the one in service, attack family by attack family, and says what to ship.</p>
+    <p id="source">Loading the sample…</p>
+  </div>
+  <button id="reset" type="button">Reset sample data</button>
+</header>
+<main>
+  <p id="error" role="alert" hidden></p>
+  <section id="verdict" aria-live="polite"><p>Running the release gate…</p></section>
+  <div id="results" hidden>
+    <section>
+      <h2>The candidate's headline gain, corrected step by step</h2>
+      <ol id="claim" class="claim"></ol>
+    </section>
+    <section>
+      <h2>Ways to ship it <small>press one to see its checks and families</small></h2>
+      <div class="scroll"><table id="options"></table></div>
+      <ul id="gates" class="gates"></ul>
+    </section>
+    <section>
+      <h2 id="familyTitle">Attack families</h2>
+      <p class="hint">Press a family to read the prompts where this option and today's detector differ.</p>
+      <div class="scroll"><table id="families"></table></div>
+      <div id="examples"></div>
+    </section>
+    <section>
+      <h2>Release note</h2>
+      <button id="memo" type="button">Draft release note</button>
+      <div id="note"></div>
+    </section>
+  </div>
+  <section>
+    <h2>Traffic and limits</h2>
+    <p class="hint">These are invented starting values, also when you judge your own file. Put in your own before you trust the latency and cost checks.
+      GPUs are peak requests a second, divided by 70% of what one GPU serves, rounded up.</p>
+    <form id="settings">
+      <div class="fields"></div>
+      <label class="check"><input type="checkbox" name="exclude_seen" checked> Leave out prompts the candidate trained on</label>
+      <button type="submit">Re-run the gate</button>
+    </form>
+  </section>
+  <section id="checks" hidden>
+    <h2>Before you trust the numbers</h2>
+    <div id="seen"></div>
+    <div id="suspects"></div>
+  </section>
+  <section id="own">
+    <h2>Judge your own results</h2>
+    <p>CSV or JSON lines with <code>label</code> (attack or benign), <code>family</code>, <code>current_score</code>,
+      <code>candidate_score</code> (0 to 1). Optional: <code>id</code>, <code>text</code>, <code>split</code>
+      (calibrate or report). Nothing you send is stored.
+      Format examples: <a href="/sample/eval.csv">eval.csv</a>,
+      <a href="/sample/candidate_training.txt">candidate_training.txt</a>.</p>
+    <form id="upload">
+      <label>Scored results <input type="file" id="dataFile" accept=".csv,.jsonl,.txt"></label>
+      <label>Candidate training prompts, one per line (optional) <input type="file" id="trainingFile" accept=".txt"></label>
+      <button type="submit">Judge my results</button>
+    </form>
+  </section>
+</main>
+<script src="/static/app.js"></script>
+</body>
+</html>
