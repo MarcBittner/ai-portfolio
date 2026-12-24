@@ -36,7 +36,7 @@ export function createServer(root: string): http.Server {
     const zipped = /\bgzip\b/.test(String(request.headers["accept-encoding"])) && files.get(`${wanted}.zipped`);
     response.writeHead(200, {
       "content-type": TYPES[path.extname(wanted)] ?? "application/octet-stream", vary: "accept-encoding",
-      "cache-control": wanted.startsWith("/assets/") ? "public, max-age=31536000, immutable" : "no-cache",
+      "cache-control": wanted.startsWith("/assets/") ? "public, max-age=31536000, immutable" : "no-cache, no-transform",
       ...(zipped && { "content-encoding": "gzip" }),
     });
     if (request.method === "HEAD") return void response.end();

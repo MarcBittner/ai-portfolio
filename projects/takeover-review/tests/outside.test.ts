@@ -74,6 +74,10 @@ test("the server forbids connections to other hosts on every answer", async () =
   expect((await fetch(`${base}/..%2f..%2fpackage.json`)).status).toBe(404);
 });
 
+test("the page tells proxies not to add scripts of their own", async () => {
+  expect((await fetch(base)).headers.get("cache-control")).toBe("no-cache, no-transform");
+});
+
 test("no route accepts an upload", async () => {
   for (const method of ["POST", "PUT", "PATCH", "DELETE"]) {
     for (const url of ["/", "/health", "/upload", "/index.html"]) {
