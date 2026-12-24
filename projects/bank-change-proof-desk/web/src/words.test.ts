@@ -7,10 +7,13 @@ const base = { status: "hold", takeovers: ["mail"], checks: [check({}), check({ 
 
 describe("words on the page", () => {
   it("counts good answers only", () => {
-    expect(headline(base)).toBe("1 good answer on file, but one stolen channel is enough to undo the proof.");
+    expect(headline(base)).toBe("1 good answer on file, and still not proven.");
   });
   it("does not blame a channel when proof is missing", () => {
     expect(headline({ ...base, takeovers: [] })).toBe("This is not proven yet.");
+  });
+  it("names a shared account before anything else that is missing", () => {
+    expect(headline({ ...base, shared: true })).toBe("Another payee already uses this account.");
   });
   it("calls a timeout a timeout and offers to ask again", () => {
     expect(answer(check({ kind: "name", result: "timeout" }))).toBe("timed out");
@@ -20,6 +23,6 @@ describe("words on the page", () => {
   });
   it("says how a contact got on file", () => {
     expect(source("Mailbox", 1, true, 90)).toBe("changed 1 day ago through: Mailbox");
-    expect(source(null, 9999, false, 90)).toBe("on file on its own");
+    expect(source(null, 9999, false, 90)).toBe("no change on record");
   });
 });

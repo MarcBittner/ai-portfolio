@@ -27,17 +27,24 @@ def parse(text: str) -> dict:
         cells = [c.strip() for c in next(csv.reader([raw], skipinitialspace=True, delimiter="\t" if "\t" in raw else ","))]
         cells += [""] * (6 - len(cells))
         word, a, b, c, d = cells[0].lower(), *cells[1:5]
-        if word == "payee" and 0 < len(a) <= 120:
-            case["payee"] = a
-        elif word == "amount" and re.fullmatch(r"[0-9]{1,12}", a):
-            case["amount"] = int(a)
+        # A comma inside a name or an amount belongs to it: "Bellmere Freight, Inc." or 250,000.
+        rest = ", ".join(x for x in cells[1:] if x)
+        most = {"account": 3, "channel": 5, "check": 5}.get(word)
+        if word == "check" and a.lower() in ("name", "letter"):
+            c, most = ", ".join(x for x in cells[3:] if x), None
+        if most and any(cells[most:]):
+            raise SheetError(f"Line {n}: too many commas. Nothing after \"{cells[most - 1][:40]}\" is read.")
+        if word == "payee" and 0 < len(rest) <= 120:
+            case["payee"] = rest
+        elif word == "amount" and re.fullmatch(r"\$?([0-9]{1,12}|[0-9]{1,3}(, [0-9]{3}){1,3})", rest):
+            case["amount"] = int(re.sub(r"[^0-9]", "", rest))
         elif word == "account":
             try:
                 case["account"] = normalise(a, b) if b else normalise("", a)
             except AccountError as e:
                 raise SheetError(f"Line {n}: {e}") from None
-        elif word == "signer" and 0 < len(a) <= 80:
-            case["signers"].append(a)
+        elif word == "signer" and 0 < len(rest) <= 80:
+            case["signers"].append(rest)
         elif word == "channel":
             _channel(case["channels"], n, a, b, c, d)
         elif word == "check":
@@ -67,6 +74,8 @@ def _channel(channels, n, key, label, set_by, days):
     if set_by.lower() == "service":
         channels.append((key, label, "", 0, True))
         return
+    if days and not set_by:
+        raise SheetError(f"Line {n}: say through which channel {key} was changed {days[:5]} days ago.")
     if set_by and not re.fullmatch(r"[0-9]{1,5}", days):
         raise SheetError(f"Line {n}: say how many days ago {key} was changed through {set_by}.")
     channels.append((key, label, set_by, int(days) if set_by else 9999, False))
@@ -75,12 +84,15 @@ def _channel(channels, n, key, label, set_by, days):
 def _check(case, keys, n, kind, channel, result, speaker):
     if channel not in keys:
         raise SheetError(f"Line {n}: {channel[:30] or 'an empty name'} is not a channel of this case.")
+    fixed = next(fixed for key, _, _, _, fixed in case["channels"] if key == channel)
     if kind == "confirmation":
+        if fixed:
+            raise SheetError(f"Line {n}: a service cannot confirm for the payee. Use the mailbox or phone the answer came through.")
         if result.lower() not in RESULTS:
             raise SheetError(f"Line {n}: a confirmation is confirmed, denied or no answer.")
         return (kind, channel, result.lower(), speaker[:80], "")
     if kind == "name":
-        if not next(fixed for key, _, _, _, fixed in case["channels"] if key == channel):
+        if not fixed:
             raise SheetError(f"Line {n}: a name check comes from a channel marked as service.")
         return (kind, channel, compare_names(case["payee"], result), "", f"The bank returned: {result[:120]}")
     if kind in ("letter", "deposit"):

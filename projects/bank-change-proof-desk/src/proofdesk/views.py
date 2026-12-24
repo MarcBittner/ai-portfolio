@@ -11,7 +11,7 @@ from django.views.decorators.csrf import csrf_exempt
 
 from . import desk as actions
 from . import rules, sample
-from .accounts import masked
+from .accounts import masked, parts
 from .models import Desk
 from .sheet import SheetError, parse
 
@@ -63,17 +63,18 @@ def find_desk(request):
 def my_desk(request):
     found = find_desk(request)
     if found is None:
-        raise actions.Refused("This desk was cleared after a pause. The sample cases are loaded again.", 409)
+        raise actions.Refused("Your copy of the desk was cleared. The sample cases are loaded again.", 409)
     return found
 
 
 def show(case, assume=()):
     state = actions.judge(case, assume)
-    channels, checks, _ = actions.facts(case)
+    channels, checks, shared = actions.facts(case)
     labels = {c.key: c.label for c in channels}
     return {
         "id": case.id, "payee": case.payee, "amount": case.amount, "story": case.story, "account": masked(case.account),
-        "signers": case.signers, "version": case.version, "scripted": bool(case.script),
+        "signers": case.signers, "version": case.version, "scripted": actions.scripted(case),
+        "pay": {"new": parts(case.account), "old": parts(case.old_account) if case.old_account else None}, "shared": bool(shared),
         "status": state.status, "reason": state.reason, "takeovers": state.takeovers, "controlled": state.controlled,
         "channels": [
             {"key": c.key, "label": c.label, "fixed": c.fixed, "set_by": labels.get(c.set_by), "set_days_ago": c.set_days_ago,
@@ -85,7 +86,7 @@ def show(case, assume=()):
              "note": state.notes[i], "counts": rules.counts_for(checks[i], case.account), "fallen": i in state.fallen}
             for i, c in enumerate(case.checks.all())
         ],
-        "next": [vars(o) | {"label": labels[o.channel]} for o in rules.next_checks(channels, checks, case.account)] if state.status == "hold" else [],
+        "next": [vars(o) | {"label": labels[o.channel]} for o in rules.next_checks(channels, checks, case.account, shared)] if state.status == "hold" else [],
         "link": None if case.link_used else f"/payee/{case.link_token}",
         "events": [{"at": e.at.isoformat(), "text": e.text} for e in case.events.all()[:20]],
     }
@@ -164,6 +165,12 @@ def release_api(request, body):
     if desk is None:
         return error("Send the desk's key as Authorization: Bearer.", 401)
     return JsonResponse(actions.release(desk, body.get("case"), body.get("routing"), body.get("number")))
+
+
+def not_found(request, exception=None):
+    return HttpResponse(
+        '<!doctype html><html lang="en"><meta name="viewport" content="width=device-width"><title>Not found</title>'
+        '<p>There is no page at this address. <a href="/">Open the desk</a></p></html>', status=404)
 
 
 def page(request, **kwargs):

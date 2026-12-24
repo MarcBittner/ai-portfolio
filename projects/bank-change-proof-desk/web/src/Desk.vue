@@ -1,6 +1,6 @@
 <script setup lang="ts">
-import { computed, nextTick, onMounted, ref } from "vue";
-import { ApiError, call, type Case, type DeskData, type NextCheck } from "./api";
+import { computed, nextTick, onMounted, ref, watch } from "vue";
+import { ApiError, call, type Case, type DeskData, type NextCheck, type Pay } from "./api";
 import { action, answer, headline, KIND, money, source, STATUS } from "./words";
 
 const desk = ref<DeskData | null>(null);
@@ -8,8 +8,9 @@ const id = ref(0), assume = ref<string[]>([]), error = ref(""), busy = ref(false
 const seen = ref<Case | null>(null); // the open case under the what-if
 const asking = ref<NextCheck | null>(null), who = ref(""), result = ref("confirmed"), bankName = ref("");
 const routing = ref(""), number = ref(""), paid = ref<{ release: boolean; reason: string; account: string } | null>(null);
+const payError = ref("");
 const own = ref(""), ownError = ref(""), news = ref("");
-const top = ref<HTMLElement | null>(null);
+const top = ref<HTMLElement | null>(null), whatIf = ref<HTMLElement | null>(null);
 
 const open = computed(() => desk.value?.cases.find((c) => c.id === id.value) ?? null);
 const shown = computed(() => (assume.value.length && seen.value?.id === id.value ? seen.value : open.value));
@@ -19,7 +20,10 @@ const standing = computed(() => {
   return { owner: left.includes("owner"), signer: left.includes("signer") };
 });
 
-async function load(keep = id.value) {
+// The open case survives a reload and the way back from the payee's form.
+watch(id, (now) => { try { sessionStorage.setItem("case", String(now)); } catch { /* storage is off */ } });
+function lastCase(): number { try { return Number(sessionStorage.getItem("case")); } catch { return 0; } }
+async function load(keep = id.value || lastCase()) {
   desk.value = await call<DeskData>("/api/desk");
   own.value ||= desk.value.own;
   id.value = desk.value.cases.some((c) => c.id === keep) ? keep : desk.value.cases[0].id;
@@ -29,13 +33,21 @@ async function guard(work: () => Promise<void>, where = error) {
   busy.value = true; where.value = "";
   try { await work(); } catch (e) {
     where.value = (e as Error).message;
-    if (e instanceof ApiError && [404, 409, 403].includes(e.status)) await load().catch(() => {});
+    if (e instanceof ApiError && [404, 409, 403].includes(e.status)) {
+      news.value = ""; assume.value = []; asking.value = null; paid.value = null;
+      await load().catch(() => {});
+    }
   }
   busy.value = false;
 }
 function pick(next: number) {
-  id.value = next; assume.value = []; asking.value = null; paid.value = null; error.value = ""; news.value = "";
+  id.value = next; assume.value = []; asking.value = null; paid.value = null; error.value = ""; payError.value = ""; news.value = ""; routing.value = ""; number.value = "";
 }
+async function showFall(key: string) {
+  if (!assume.value.includes(key)) void toggle(key);
+  whatIf.value?.scrollIntoView({ behavior: "smooth", block: "start" });
+}
+function fill(pay: Pay) { routing.value = pay.routing; number.value = pay.number; paid.value = null; }
 let turn = 0;
 async function toggle(key: string) {
   assume.value = assume.value.includes(key) ? assume.value.filter((k) => k !== key) : [...assume.value, key];
@@ -65,9 +77,10 @@ const record = () => guard(async () => {
 });
 const link = () => guard(async () => { await call<Case>(`/api/cases/${id.value}/link`, { version: open.value!.version }); await load(); });
 const release = () => guard(async () => {
+  paid.value = null;
   paid.value = await call("/api/release", { case: id.value, routing: routing.value, number: number.value });
   await load();
-});
+}, payError);
 const add = () => guard(async () => settle(await call<Case>("/api/cases", { text: own.value })).then(() => { news.value = "Your case is on the desk."; }), ownError);
 const reset = () => guard(async () => { await call("/api/reset", {}); await load(0); pick(id.value); own.value = desk.value!.own; ownError.value = ""; scrollTo({ top: 0, behavior: "smooth" }); });
 
@@ -79,7 +92,7 @@ onMounted(() => guard(() => load()));
     <p class="eyebrow">For the reviewer who decides before money goes to a new bank account</p>
     <h1>A payee sent new bank details. Could one thief have faked every proof on file?</h1>
   </header>
-  <p v-if="error" class="error" role="alert">{{ error }} <button v-if="!desk" type="button" @click="guard(() => load())">Try again</button></p>
+  <p v-if="error" class="error top" role="alert">{{ error }} <button v-if="!desk" type="button" @click="guard(() => load())">Try again</button></p>
   <p v-if="!desk && !error" class="loading">Opening the desk...</p>
   <div v-if="desk && open && shown" class="layout">
     <nav aria-label="Cases">
@@ -94,10 +107,11 @@ onMounted(() => guard(() => load()));
         <h2>{{ headline(open) }}</h2>
         <p>{{ open.reason }}</p>
         <p v-if="news" class="news">{{ news }}</p>
+        <button v-if="open.status === 'hold' && open.takeovers?.length === 1" type="button" @click="showFall(open.takeovers[0])">Show what this thief could have faked</button>
         <p class="hint">{{ open.payee }}, {{ money(open.amount) }} to {{ open.account }}. May sign: {{ open.signers.join(", ") }}. {{ open.story }}</p>
       </section>
 
-      <section class="panel">
+      <section ref="whatIf" class="panel">
         <h2>What if a thief holds...</h2>
         <p class="hint">Press a channel. Contacts changed through it in the last {{ desk.recent_days }} days go with it.</p>
         <div class="channels">
@@ -127,7 +141,7 @@ onMounted(() => guard(() => load()));
         </div>
       </section>
 
-      <section v-if="open.next.length" class="panel">
+      <section v-if="open.status === 'hold'" class="panel">
         <h2>What to check next</h2>
         <ul class="next">
           <li v-for="o in open.next" :key="o.kind + o.channel">
@@ -135,8 +149,9 @@ onMounted(() => guard(() => load()));
             <span>{{ o.why }}</span>
           </li>
         </ul>
-        <p v-if="!open.next.some((o) => o.helps)" class="hint">No contact on file can settle this. Get one from a source this mailbox could not change, such as the signed contract, and add it as a channel in your own case below.</p>
-        <p v-if="open.scripted" class="hint">In the sample cases the other side's answers are written in advance.</p>
+        <p v-if="open.shared">Ask both payees whose account this is, through contacts that have not changed. The case stays on hold while both have it on file.</p>
+        <p v-else-if="!open.next.some((o) => o.helps)">No check left here can settle this. Find one more contact, such as the number in the signed contract, add it to the text under Judge your own case, and judge it there.</p>
+        <p v-if="open.next.length" class="hint">{{ open.scripted ? "In this sample case the other side's answers are written in advance." : "Press a check, then enter what the other side answered." }}</p>
         <form v-if="asking" class="row" @submit.prevent="record">
           <label v-if="asking.kind === 'name'">Name the bank returned <input v-model="bankName" maxlength="120"></label>
           <template v-else>
@@ -149,16 +164,21 @@ onMounted(() => guard(() => load()));
 
       <section class="panel">
         <h2>Last look before the payment goes</h2>
-        <p class="hint">Enter the account from the payment file. The answer is worked out again each time, from the case as it stands now.</p>
+        <p class="hint">Compare the account in the payment file with this case as it stands now.</p>
+        <div class="row">
+          <button type="button" class="quiet" @click="fill(open.pay.new)">Fill in the new account</button>
+          <button v-if="open.pay.old" type="button" class="quiet" @click="fill(open.pay.old)">Fill in the account before the change</button>
+        </div>
         <form class="row" @submit.prevent="release">
           <label>Routing number <input v-model="routing" inputmode="numeric" maxlength="20" placeholder="empty for an IBAN"></label>
           <label>Account number or IBAN <input v-model="number" maxlength="50"></label>
           <button :disabled="busy">May this be paid?</button>
         </form>
+        <p v-if="payError" class="error" role="alert">{{ payError }}</p>
         <p v-if="paid" :class="paid.release ? 'okbox' : 'error'" role="status"><b>{{ paid.release ? "Release." : "Hold." }}</b> {{ paid.reason }}</p>
         <h3>The payee's form</h3>
-        <p v-if="open.link"><a :href="open.link">Open the payee's form</a> <span class="hint">The link works once. A different account sent through it takes earlier answers away.</span></p>
-        <button type="button" class="quiet" :disabled="busy" @click="link">{{ open.link ? "Send another link" : "Send a new link to the payee" }}</button>
+        <p v-if="open.link"><a :href="open.link">Open the payee's form</a> <span class="hint">The link works once. A different account sent through it takes earlier answers away. This demo does not send mail.</span></p>
+        <button type="button" class="quiet" :disabled="busy" @click="link">{{ open.link ? "Make another link" : "Make a link for the payee" }}</button>
       </section>
 
       <details class="panel">
@@ -183,7 +203,7 @@ onMounted(() => guard(() => load()));
 Authorization: Bearer {{ desk.api_key }}
 Content-Type: application/json
 
-{"case": {{ open.id }}, "routing": "021000021", "number": "4471902268"}</pre>
+{"case": {{ open.id }}, "routing": "{{ open.pay.new.routing }}", "number": "{{ open.pay.new.number }}"}</pre>
       </details>
     </main>
   </div>

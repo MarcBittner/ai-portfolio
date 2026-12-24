@@ -2,6 +2,8 @@ from django.urls import path
 
 from . import views
 
+handler404 = views.not_found
+
 urlpatterns = [
     path("health", views.health),
     path("api/desk", views.desk_view),

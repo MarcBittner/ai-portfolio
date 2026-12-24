@@ -148,6 +148,9 @@ def test_next_check_names_both_when_two_are_missing():
     ("Bellmere Freight Inc", "J Doe", "different"),
     ("Société Générale d'Eau SA", "SOCIETE GENERALE D EAU SA", "full"),
     ("Bellmere Freight Inc", "", "different"),
+    ("Acme 北京", "Acme 上海", "close"),
+    ("Acme Pay", "Acme P\u0430y", "close"),  # a Cyrillic a
+    ("Ørsted", "rsted", "different"),
 ])
 def test_names(ours, bank, expected):
     assert compare_names(ours, bank) == expected

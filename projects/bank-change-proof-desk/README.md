@@ -22,9 +22,9 @@ The payees, people, accounts and answers are invented. No money moves.
 ## Try it
 
 1. Open the page. **Harrow Point Credit Fund II LP** has four good answers on file and is still on **Hold**.
-2. Under **What if a thief holds...** press **Mailbox of Dana Okafor**. The four answers are struck out. The call back falls too, because that phone number came from the same mailbox three days ago.
+2. Press **Show what this thief could have faked**. The page moves to **What if a thief holds...** with the mailbox of Dana Okafor picked. The four answers are struck out. The call back falls too, because that phone number came from the same mailbox three days ago.
 3. Under **What to check next** press **Contact** for `Phone number in the signed 2021 agreement`. The other signer says no, and the case turns to **Stop, do not pay**.
-4. Open **Bellmere Freight Systems, Inc.** Its bank lookup timed out. Press **Ask again: Bank data service**, then **Contact** for `Switchboard number in the vendor contract`. The case is proven.
+4. Open **Bellmere Freight Systems, Inc.** Its bank lookup timed out. Press **Ask again: Bank data service**, then **Contact** for `Switchboard number in the vendor contract`. The case is proven. Press **Fill in the new account**, then **May this be paid?** The answer is **Release**.
 5. Under **Judge your own case** edit the lines and press **Judge this case**. **Reset sample data** starts over.
 
 ## What it does
@@ -42,7 +42,7 @@ The payees, people, accounts and answers are invented. No money moves.
 
 - **Good answers are not counted, they are traced.** A contact changed through a mailbox in the last 90 days falls with that mailbox. The 90 days are a chosen limit, and a thief who waited longer would pass it.
 - **Two things need proof.** The account belongs to the payee, and a listed signer confirmed this exact account. Both must survive the loss of one channel. Two channels stolen together are outside this rule.
-- **Doubt does not count as a yes.** A timeout, a similar name or a test deposit adds no proof. A signer's no stops the case, also when a later call says yes.
+- **Doubt does not count as a yes.** A timeout, a similar name or a test deposit adds no proof. A no from the payee stops the case, also when a later call says yes.
 - **A changed account loses its proof.** Answers belong to the account they were given for. If the payee's form brings another number, earlier answers stop counting and the last look says hold.
 - **An old view cannot decide.** Each change locks the case and compares its version. When two people press at once, the second is told that the case has changed.
 
@@ -84,11 +84,11 @@ Then open http://localhost:8080.
 
 ## Technical details
 
-- **Privacy:** each visitor gets a separate copy of the cases, kept for up to 24 hours or until a restart. What you type is stored in that copy. Do not enter real bank details.
+- **Privacy:** each visitor gets a separate copy of the cases. A copy older than 24 hours is deleted when the next new visitor arrives, and a restart deletes them too. What you type is stored in that copy. Do not enter real bank details.
 - **Payee form:** a link works once, and a new link ends the one before. The page names the payee and nothing else on file.
 - **API:** `POST /api/v1/release` gives the same last look to a payment system. The key opens one visitor's cases.
 - **Account numbers:** routing numbers and IBANs are checked by their check digits. That finds typing mistakes, not fraud.
-- **Sample answers:** calls and bank lookups in the sample are written in advance. No provider is connected.
-- **Tests:** they cover the proof rules, the timeout and its recovery, a changed account, a used link and four people pressing at once.
+- **Sample answers:** calls and bank lookups in the sample are written in advance, for the account the case opened with. If you send another account through the payee's form, you enter the answers yourself. No provider is connected.
+- **Tests:** they cover the proof rules, the timeout and its recovery, a changed account, text that could be misread, a used link and four people pressing at once.
 - **Limits:** 12 cases, and 10 channels in a case.
 - **Not included:** sign-in, sending mail or messages, and webhooks.

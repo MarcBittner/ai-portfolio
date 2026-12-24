@@ -1,8 +1,10 @@
 export interface Channel { key: string; label: string; fixed: boolean; set_by: string | null; set_days_ago: number; recent: boolean }
 export interface Check { kind: string; channel: string; result: string; speaker: string; detail: string; note: string; counts: string | null; fallen: boolean }
 export interface NextCheck { kind: string; channel: string; label: string; settles: boolean; helps: boolean; why: string }
+export interface Pay { routing: string; number: string }
 export interface Case {
-  id: number; payee: string; amount: number; story: string; account: string; signers: string[]; version: number; scripted: boolean;
+  id: number; payee: string; amount: number; story: string; account: string; signers: string[]; version: number; scripted: boolean; shared: boolean;
+  pay: { new: Pay; old: Pay | null };
   status: "verified" | "hold" | "refused"; reason: string; takeovers: string[] | null; controlled: string[];
   channels: Channel[]; checks: Check[]; next: NextCheck[]; link: string | null; events: { at: string; text: string }[];
 }

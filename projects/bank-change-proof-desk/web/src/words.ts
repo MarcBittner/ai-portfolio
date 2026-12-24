@@ -13,7 +13,7 @@ export function answer(c: Check): string {
 }
 
 export const KIND: Record<string, string> = {
-  confirmation: "Asked a signer", name: "Asked whose account it is", letter: "Bank letter", deposit: "Test deposit",
+  confirmation: "Asked the payee", name: "Asked whose account it is", letter: "Bank letter", deposit: "Test deposit",
 };
 
 export function action(o: NextCheck, checks: Check[]): string {
@@ -22,17 +22,18 @@ export function action(o: NextCheck, checks: Check[]): string {
   return `Contact again`.slice(0, again ? undefined : 7) + `: ${o.label}`;
 }
 
-/** The sentence at the top: how many answers look good, and how few channels stand behind them. */
+/** The sentence at the top. The reason under it names the channel. */
 export function headline(c: Case): string {
   const good = c.checks.filter((x) => ["confirmed", "full"].includes(x.result)).length;
-  if (c.status === "refused") return "The payee's own signer says this change is not theirs.";
-  if (c.status === "verified") return "A thief would need to hold two channels to fake this.";
-  if (c.takeovers?.length === 1) return `${good} good ${good === 1 ? "answer" : "answers"} on file, but one stolen channel is enough to undo the proof.`;
+  if (c.status === "refused") return "The payee says this change is not theirs.";
+  if (c.status === "verified") return "A thief would need at least two channels to fake this.";
+  if (c.shared) return "Another payee already uses this account.";
+  if (c.takeovers?.length === 1) return `${good} good ${good === 1 ? "answer" : "answers"} on file, and still not proven.`;
   return "This is not proven yet.";
 }
 
 export function source(set_by: string | null, days: number, recent: boolean, limit: number): string {
-  if (!set_by) return "on file on its own";
+  if (!set_by) return "no change on record";
   const when = `${days} ${days === 1 ? "day" : "days"} ago`;
   return recent ? `changed ${when} through: ${set_by}` : `changed ${when}, longer than ${limit} days, so it stands on its own`;
 }

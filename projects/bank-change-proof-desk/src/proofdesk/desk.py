@@ -43,7 +43,8 @@ def add_case(desk: Desk, data: dict) -> Case:
         raise Refused(f"This desk holds {MOST_CASES} cases. Press Reset sample data to clear it.")
     case = Case.objects.create(
         desk=desk, payee=data["payee"], amount=data["amount"], story=data.get("story", "Your own case."),
-        account=data["account"], old_account=data.get("old_account", ""), signers=data["signers"], script=data.get("script", {}),
+        account=data["account"], old_account=data.get("old_account", ""), signers=data["signers"],
+        script={**data["script"], "account": data["account"]} if data.get("script") else {},
         link_channel=next((c[0] for c in data["channels"] if not c[4]), ""),
     )
     Channel.objects.bulk_create(
@@ -71,6 +72,11 @@ def facts(case: Case):
     others = Case.objects.filter(desk=case.desk_id, account=case.account).exclude(id=case.id).values_list("payee", flat=True)
     shared = sorted({p for p in others if rules.compare_names(p, case.payee) != "full"})
     return channels, checks, shared
+
+
+def scripted(case: Case) -> bool:
+    """The written answers were given about one account. For another one the visitor enters the answer."""
+    return case.script.get("account") == case.account
 
 
 def judge(case: Case, assume=()) -> rules.Assessment:
@@ -101,7 +107,7 @@ def ask(desk, case_id, version, kind, channel_key, answer=None) -> Case:
         raise Refused("This check is not possible on that channel.")
     if case.checks.count() >= MOST_CHECKS:
         raise Refused(f"A case holds at most {MOST_CHECKS} answers.")
-    lines = case.script.get(f"{kind}:{channel_key}")
+    lines = case.script.get(f"{kind}:{channel_key}") if scripted(case) else None
     if lines:
         asked = case.checks.filter(kind=kind, channel=channel_key).exclude(result="timeout").count()
         answer = lines[min(asked, len(lines) - 1)]
@@ -131,7 +137,7 @@ def send_link(desk, case_id, version) -> Case:
     if not case.link_channel:
         raise Refused("This case has no mailbox or phone to send a link to.")
     case.link_token, case.link_used = new_token(), False
-    log(case, "New payee link sent. The one before it stopped working.")
+    log(case, "New payee link made. The one before it stopped working.")
     _step(case)
     return case
 

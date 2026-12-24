@@ -144,7 +144,7 @@ def assess(channels, checks, account, also_used_by=(), assume=()) -> Assessment:
     return result("verified", "Both proofs still stand if any one channel is in a thief's hands.")
 
 
-def next_checks(channels, checks, account) -> list[NextCheck]:
+def next_checks(channels, checks, account, also_used_by=()) -> list[NextCheck]:
     """Every check not yet answered, with what a good answer would change. Settling ones first."""
     done = {(c.kind, c.channel) for c in _last_answers(checks) if counts_for(c, account) or c.result == "denied"}
     names = {c.key: c.label for c in channels}
@@ -157,11 +157,13 @@ def next_checks(channels, checks, account) -> list[NextCheck]:
         was = _smallest_break(channels, checks, account, (proof,))
         then = _smallest_break(channels, after, account, (proof,))
         helps = then is None or (was is not None and len(then) > len(was))
-        settles = assess(channels, after, account).status == "verified"
+        settles = assess(channels, after, account, also_used_by).status == "verified"
         if settles:
-            why = "A yes here settles the case."
+            why = "The same name here settles the case." if channel.fixed else "A yes here settles the case."
+        elif helps and also_used_by:
+            why = "Adds proof, but does not settle the shared account."
         elif helps:
-            why = "Needed, but one more check is needed after it."
+            why = "Adds proof, but is not enough on its own."
         else:
             why = f"Changes nothing: whoever holds {names[then[0]]} would answer this too."
         options.append(NextCheck(kind, channel.key, settles, helps, why))
@@ -172,9 +174,10 @@ _SAME = {"limited": "ltd", "incorporated": "inc", "corporation": "corp", "compan
 
 
 def _words(name: str) -> list[str]:
-    plain = unicodedata.normalize("NFKD", name).encode("ascii", "ignore").decode().lower()
+    # Accents are dropped. Letters of other scripts stay, so that a name written with them is not cut short.
+    plain = "".join(c for c in unicodedata.normalize("NFKD", name.casefold()) if not unicodedata.combining(c))
     plain = re.sub(r"[.']", lambda m: "" if m[0] == "." else " ", plain)
-    return [_SAME.get(w, w) for w in re.findall(r"[a-z0-9]+|&", plain)]
+    return [_SAME.get(w, w) for w in re.findall(r"[^\W_]+|&", plain)]
 
 
 def compare_names(ours: str, bank: str) -> str:

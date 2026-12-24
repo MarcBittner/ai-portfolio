@@ -12,7 +12,7 @@ CASES = [
         "payee": "Harrow Point Credit Fund II LP",
         "amount": 2_400_000,
         "story": "The fund's controller wrote on Monday: new bank, please send Friday's payment there. "
-                 "Every check so far came back with a yes.",
+                 "The first four checks came back with a yes.",
         "account": "US:021000021:4471902268",
         "old_account": "US:011000015:8830017754",
         "signers": ["Dana Okafor", "Miguel Ortega"],

@@ -74,6 +74,54 @@ def test_changing_the_account_after_the_yes_takes_the_yes_away(me):
     assert me.post("/api/release", case=ostrava["id"], routing="021000021", number="998877665").json()["release"] is False
 
 
+def test_the_written_answers_do_not_prove_an_account_a_thief_sends_in(me):
+    # The sample's bank and switchboard answered about the first account. They know nothing about another one.
+    case = me.cases["Bellmere"]
+    link = me.post(f"/api/cases/{case['id']}/link", version=case["version"]).json()["link"]
+    assert me.post("/api" + link, name="Priya Nair", routing="021000021", number="998877665").status_code == 200
+    assert me.load().cases["Bellmere"]["scripted"] is False
+    assert me.ask("Bellmere", "name", "service").status_code == 422
+    assert me.ask("Bellmere", "name", "service", answer={"bank_name": "J Doe"}).json()["status"] == "hold"
+
+
+def test_the_page_can_fill_in_the_account_for_the_last_look(me):
+    ostrava, harrow = me.cases["Ostrava"], me.cases["Harrow"]
+    assert me.post("/api/release", case=ostrava["id"], **ostrava["pay"]["new"]).json()["release"] is True
+    assert ostrava["pay"]["old"] is None
+    assert "before the change" in me.post("/api/release", case=harrow["id"], **harrow["pay"]["old"]).json()["reason"]
+
+
+def test_a_shared_account_is_not_said_to_be_one_check_away(me):
+    corvane, lindqvist = me.cases["Corvane"], me.cases["Lindqvist"]
+    assert corvane["shared"] and lindqvist["shared"] and not me.cases["Harrow"]["shared"]
+    assert "shared account" in lindqvist["next"][0]["why"]
+
+
+def test_an_unknown_address_offers_the_way_back(me):
+    reply = me.http.get("/nowhere")
+    assert (reply.status_code, b'href="/"' in reply.content) == (404, True)
+
+
+OWN = "payee, Bellmere Freight, Inc.\namount, 250,000\naccount, 021000021, 5550012345\nsigner, Ann Field\nchannel, mail, Mail\nchannel, bank, Bank, service\n"
+
+
+def test_commas_in_names_and_amounts_are_kept(me):
+    case = me.post("/api/cases", text=OWN + "check, name, bank, BELLMERE FREIGHT, INC").json()
+    assert (case["payee"], case["amount"], case["checks"][0]["result"]) == ("Bellmere Freight, Inc.", 250_000, "full")
+
+
+@pytest.mark.parametrize(("line", "says"), [
+    ("check, confirmation, bank, confirmed, Ann Field", "Line 7: a service cannot confirm"),
+    ("channel, sms, Mobile, , 12", "Line 7: say through which channel"),
+    ("channel, sms, Mobile, mail, 12, 5", "Line 7: too many"),
+    ("amount, 25,00", "Line 7"),
+])
+def test_a_line_that_would_be_misread_is_refused(me, line, says):
+    reply = me.post("/api/cases", text=OWN + line)
+    assert reply.status_code == 422
+    assert says in reply.json()["error"]
+
+
 def test_a_link_works_once_and_a_new_one_ends_the_old(me):
     case = me.cases["Bellmere"]
     first = me.post(f"/api/cases/{case['id']}/link", version=case["version"]).json()

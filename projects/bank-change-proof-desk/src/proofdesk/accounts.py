@@ -28,6 +28,12 @@ def normalise(routing: str, number: str) -> str:
     return f"US:{routing}:{number}"
 
 
+def parts(account: str) -> dict:
+    """The two fields a payment file holds for this account."""
+    kind, *rest = account.split(":")
+    return {"routing": "" if kind == "IBAN" else rest[0], "number": rest[-1]}
+
+
 def masked(account: str) -> str:
     kind, *rest = account.split(":")
     return f"{'IBAN' if kind == 'IBAN' else 'routing ' + rest[0] + ', account'} ending {rest[-1][-4:]}"
