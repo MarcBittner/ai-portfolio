@@ -37,7 +37,7 @@ All customer requests, quotes, figures and agents are invented.
 
 ## Why it is built this way
 
-- **The order comes from a formula with four sliders.** Demand, revenue, impact and ease each give a part between 0 and 1. The sliders weigh the parts, and a confidence figure scales the result. Limit: impact, effort and confidence are ratings typed into the data, and demand stops counting once an ask reaches seven partners.
+- **The order comes from a formula with four sliders.** Demand, revenue, impact and ease each give a part between 0 and 1. The sliders weigh the parts, and a confidence figure scales the result. Limit: impact, effort and confidence are ratings typed into the data, and more partners stop adding to the score once an ask has seven.
 - **The plan does not overbook a month.** Asks are placed in rank order, each in the first month with enough free weeks. The rest are listed as deferred. Limit: an ask has to fit inside one month. At four weeks a month, a five-week ask is deferred even though June is empty.
 - **An integration that lacks the control is turned down.** The desk compares what the policy needs with what the integration offers, and names the ones that would work. Limit: an integration that can only report is still accepted when the policy needs no more than that. The page then says "reporting only" and states the gap.
 - **An agent call has to pass four tests.** The agent is known, has an owner, may use the tool, and stays in its scope. If one fails, the call is denied. Limit: the scope is compared as plain text. A path that starts inside the scope and climbs out with two dots is still allowed.

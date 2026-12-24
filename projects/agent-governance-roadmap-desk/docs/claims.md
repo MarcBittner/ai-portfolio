@@ -3,7 +3,7 @@
 Everything was run on a local copy with Python 3.11, because this session's network blocks the live address. "Browser" means Chromium against that local copy.
 
 - "The order comes from a formula with four sliders." | src/agrd/core.py:16 | Ran `core.rank` with the default weights and with ease only: the first ask changes from A5 to A7. All weights at zero gives 422.
-- "Limit: impact, effort and confidence are ratings typed into the data, and demand stops counting once an ask reaches seven partners." | src/agrd/core.py:17 | Added 1 to 7 partners to A4 (it starts at 5): rank 5, then 3, and unchanged from 2 extra partners on. The largest partner count in data.py is 7.
+- "Limit: impact, effort and confidence are ratings typed into the data, and more partners stop adding to the score once an ask has seven." | src/agrd/core.py:17 | Added 1 to 7 partners to A4 (it starts at 5): rank 5, then 3, and unchanged from 2 extra partners on. The largest partner count in data.py is 7.
 - "The ask climbs from sixth place to third, and moves from April to March." | src/agrd/core.py:34 | Browser: A4 starts at rank 6 in April; after one press rank 5, still April; after two presses rank 3, in March.
 - "The plan does not overbook a month." | src/agrd/core.py:54 | Ran `core.plan` at 1, 2, 3, 4, 5, 6 and 8 weeks a month; no month went over. test_plan_never_exceeds_monthly_capacity_and_defers_the_rest passes.
 - "At four weeks a month, a five-week ask is deferred even though June is empty." | src/agrd/core.py:60 | Ran `core.plan` at 4 weeks: A1 and A6 (5 weeks each) are deferred and June holds nothing.
