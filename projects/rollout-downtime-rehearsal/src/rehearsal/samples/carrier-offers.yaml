@@ -1,0 +1,36 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: carrier-offers
+  namespace: marketplace
+spec:
+  replicas: 4
+  selector:
+    matchLabels: { app: carrier-offers }
+  template:
+    metadata:
+      labels: { app: carrier-offers }
+    spec:
+      terminationGracePeriodSeconds: 30
+      containers:
+        - name: offers
+          image: registry.example/carrier-offers:2.9.0
+          ports:
+            - containerPort: 8080
+          lifecycle:
+            preStop:
+              exec:
+                command: ["/bin/sh", "-c", "sleep 10"]
+          readinessProbe:
+            httpGet: { path: /readyz, port: 8080 }
+            periodSeconds: 5
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: carrier-offers
+  namespace: marketplace
+spec:
+  minAvailable: 4
+  selector:
+    matchLabels: { app: carrier-offers }
