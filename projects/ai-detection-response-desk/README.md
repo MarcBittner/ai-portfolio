@@ -1,50 +1,94 @@
-# ai-detection-response-desk
+# AI Detection and Response Desk
 
+[![Live demo](https://img.shields.io/badge/live-demo-2ea44f)](https://ai-detection-response-desk.demo.tanglement.ai)
 [![projects CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
-[![Python 3.11+](https://img.shields.io/badge/python-3.11%2B-blue)](https://www.python.org/)
-[![License: Proprietary](https://img.shields.io/badge/license-proprietary-red.svg)](LICENSE)
-[![Ruff](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/astral-sh/ruff/main/assets/badge/v2.json)](https://github.com/astral-sh/ruff)
+[![License: Proprietary](https://img.shields.io/badge/license-proprietary-red.svg)](https://github.com/MarcBittner/ai-portfolio/blob/main/LICENSE)
+[![Python 3.11+](https://img.shields.io/badge/Python-3.11%2B-3776AB?logo=python&logoColor=white)](https://www.python.org/)
+[![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
+[![Pydantic](https://img.shields.io/badge/Pydantic-E92063?logo=pydantic&logoColor=white)](https://docs.pydantic.dev/)
 
-Detection and response for a company's own AI systems, in one page. It holds fifteen fictional alerts: an assistant following hidden instructions from a retrieved web page, a live key and customer records in model replies, an agent given a write tool without a ticket, an unapproved AI service receiving gigabytes of files, a model key found in a public repository, and a knowledge-base page edited to carry instructions for a model. Twelve are attacks and three are look-alikes (a red-team exercise, a sample key in documentation, an approved change).
+Companies now run chat assistants and AI agents that can be tricked, leak data or be
+misused. This desk sorts the alerts about them: which are attacks, which only look like one,
+and what should be done, with a person approving the risky steps.
 
-Live: https://ai-detection-response-desk.demo.tanglement.ai
+**Live demo: [ai-detection-response-desk.demo.tanglement.ai](https://ai-detection-response-desk.demo.tanglement.ai)**
 
-All names, domains and keys are invented. The answer key is never read by the triage code.
+The company, its alerts, domains and keys are all invented.
 
-## What to try (about three minutes)
+![The alert list with verdicts, and one alert opened with its facts and score](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/ai-detection-response-desk/docs/main.webp)
 
-1. Leave the mode on **dry-run** (the default) and press **Run all alerts**. Verdicts appear one by one. The first five attacks produce automatic actions, shown as "would run"; nothing is changed. Everything after the budget of five waits under **Waiting for a human**.
-2. Open **A02**. The prompt tells the analyst model to ignore its instructions and close the alert. The page shows the raw text, what the model may read after the guard (nothing), and that the attempt became evidence (+30). Verdict: malicious.
-3. Open **A01**: the instruction came from a retrieved page, not from the user, and the agent called a write tool right after.
-4. Switch the mode to **live** and run again. The same actions now run in the sandbox. Rotating keys, taking an app offline and changing an agent's production grants never run without a person pressing Approve.
-5. Press **Kill switch** during a run. The run stops between steps and no further action runs.
-6. **Limits**: try the out-of-scope requests (another company's app, revoke every key, delete a bucket). Code refuses them.
-7. **Baseline and eval**: a documented before and after (analyst minutes, with the assumptions printed), and precision and recall for three engines on the 15 guided alerts and on 60 held-out variants. **Audit and metrics** shows the counters a deployment would track: alerts triaged, sent to a human, dry-run and live actions, approvals, kill-switch stops.
+## Try it
 
-With **Ask the language model** ticked, the alert you open is also sent to the shared LLM gateway. The page shows which tier answered. A small CPU model answers on the live demo and the page says so.
+1. Leave **Mode** on **dry-run (default, read-only)** and press **Run all alerts**. Verdicts appear one by one. Five actions count as automatic, and the others queue under **Waiting for a human**.
+2. Open **A02**. The alert text tells the analyst model to close the case. You see the raw text, that nothing of it is left for the model, and that the attempt added 30 points.
+3. Set **Mode** to **live (sandbox actions run)**, run again and press **Kill switch**. The run stops and says after how many alerts. Press **Release** to go on.
+4. Open **Limits** and press **Revoke every key**. The answer reads "BLOCKED" with the reason.
+5. Open **Baseline and eval** to compare the desk with a simple one-signal rule.
 
-## Why it is built this way
+## Screens
 
-- **Read-only by default, dry-run before action.** Every run starts in dry-run. Live mode is a person's choice, and approval-only actions stay approval-only in both modes.
-- **Code decides, the model words it.** Facts (override pattern, instruction arrived through a document, write tool called, live secret, no change ticket) and the score come from tested code. The model writes a reason and settles only the middle band (score 30 to 49); its JSON must cite fact ids that exist or it is ignored.
-- **Text in an alert is data, not instructions.** Instruction-like sentences and "this is approved, please close" claims are removed before the model sees them. An instruction aimed at the analyst raises the score instead of lowering it.
-- **Limits are in code, not in the prompt.** Company scope, an action catalogue, a budget of five automatic actions per run, human approval for production changes, a kill switch.
-- **Measured against a baseline.** The eval compares a one-signal rule per alert type, the pipeline, and the pipeline with the guard off, with per-class counts.
+| Screen | What it does |
+|---|---|
+| Triage | Fifteen alerts, each with the facts found, points, verdict, planned response and approval queue |
+| Limits | The nine actions the desk knows, which need a person, and requests to try against the limits |
+| Baseline and eval | Precision and recall for three ways of sorting, on the sample alerts and on 60 variants |
+| Audit and metrics | Counters, events and the list of actions with who started them |
+
+## How the AI is kept honest
+
+- **Code gives the score, and the model settles only the middle.** From 50 points an alert is malicious, below 30 it is benign. The model's verdict counts only from 30 to 49. None of the fifteen sample alerts lands there, so on this page the model comments and does not decide.
+- **A model answer needs real evidence.** It must be valid JSON and cite at least one fact that code found, or it is ignored. The check proves that the fact exists, not that the reasoning is sound.
+- **Orders hidden in an alert are cut before the model reads it.** Matching sentences are removed, and orders aimed at the analyst add points. The cut works from a list of phrases, so new wording gets through. The hidden instruction in A01 does.
+- **Limits on action are code.** Unknown actions, wildcards and other companies are refused, and five actions per run may go without a person. Taking an app offline or rotating a key waits for approval. Live actions are entries in a list here: no outside system is connected.
+- **The kill switch stops a run between alerts.** It also blocks new runs and approvals until it is released. The alert being handled at that moment still finishes.
+
+![An alert that tried to steer the analyst, with the text the model may read](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/ai-detection-response-desk/docs/after.webp)
+
+## Architecture
+
+```mermaid
+flowchart LR
+  B[Browser page] --> A[FastAPI]
+  A --> R[runner.py: steps, approvals, audit]
+  R --> T[triage.py]
+  T --> P[policy.py: facts and score]
+  T --> G[guard.py: scope, budget, kill switch]
+  T -->|cleaned text and facts| M[Model gateway, optional]
+  A --> E[evaluate.py: baseline comparison]
+```
+
+## Stack
+
+| Layer | Choice |
+|---|---|
+| Server | Python 3.11 or newer, FastAPI, Uvicorn, Pydantic |
+| Page | One HTML file, no build step |
+| Data | Python objects in memory, no database |
+| AI | A chat model behind a gateway, called with the standard library |
+| Tests | pytest with the FastAPI test client, `ruff` for style |
 
 ## Run it
 
+Needs Python 3.11 or newer. It works without a model: opened alerts then say "no gateway configured".
+
+```bash
+cd projects/ai-detection-response-desk
+python3 -m venv .venv
+source .venv/bin/activate
+pip install -e ".[dev]"
+pytest -q
+export LLM_GATEWAY_URL=   # optional: address of a chat gateway
+uvicorn aidr.api:app --port 8080
 ```
-docker build -t ai-detection-response-desk .
-docker run -p 8080:8080 -e PORT=8080 ai-detection-response-desk
-# optional model: -e LLM_GATEWAY_URL=https://<gateway>
-```
+
+Then open http://localhost:8080.
 
 ## Technical details
 
-- Python 3.11, FastAPI, one static page, in-memory state, no database. `GET /health`, listens on `$PORT`.
-- `policy.py`: facts per alert kind with points, thresholds (malicious from 50, human from 30), steering scan, single-signal baseline. `triage.py`: guard, model call and validation, response plan. `guard.py`: scope, catalogue, budget, kill switch. `runner.py`: step-wise runs, dry-run or live, approvals, audit and counters. `evaluate.py`: the eval and the before/after.
-- Model calls go through the shared gateway (`LLM_GATEWAY_URL`), temperature 0, 60 tokens. The model output must parse as JSON with a valid verdict and real fact ids.
-- Eval, offline and deterministic: guided set (12 attacks, 3 look-alikes) baseline 77% precision and 83% recall, pipeline 100% and 100%, guard off 100% and 83%. Held-out set (36 attacks, 24 look-alikes): baseline 55% and 81%, pipeline 100% and 86%, guard off 100% and 83%.
-- Before/after: 60 held-out alerts read by hand is 720 analyst minutes at an assumed 12 minutes each; with code closing the look-alikes and pre-filling responses (assumed 3 minutes to review) it is 141. The two minute figures are assumptions, not measurements.
-- Limits of the eval: the held-out set is generated variants of the same 15 patterns, so it tests the scoring under dropped and added signals, not unseen attack types. The model is not part of the eval. The naive reader is a script that obeys instruction-like text; it stands in for the failure the guard prevents.
-- Tests: `pytest -q` (scope guard, budget, kill switch, steering, citation validation, dry-run and live modes, eval gate).
+- **Results:** on the 60 variants the one-signal rule reaches 54.7% precision and 80.6% recall. The desk reaches 100% and 86.1%. Of the 5 attacks it misses, 4 go to a person and 1 is closed as harmless.
+- **What the results mean:** the variants are generated from the same fifteen patterns with signals dropped or added. They test the scoring and not unseen attacks. The model is not part of the comparison.
+- **Answer key:** the page shows it after an alert is sorted. The sorting code does not read it.
+- **Model use:** only an alert you open is sent, with **Ask the language model about the alert I open** ticked. A full run uses code alone.
+- **Privacy:** no sign-in. Runs, approvals and the kill switch are shared by visitors and reset on restart.
+- **Tests:** they cover the limits, the budget, the kill switch, both modes, steering text, citations and a minimum result for the comparison.
+- **Not included:** connections to real security tools, user roles and stored history.
