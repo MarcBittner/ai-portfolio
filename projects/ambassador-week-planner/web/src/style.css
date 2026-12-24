@@ -1,0 +1,31 @@
+:root { --ink:#251c2b; --mute:#665b6d; --line:#e0d9e4; --bg:#f7f4f8; --plum:#562c6b; --bad:#a8261b; --badbg:#fcebe9; --ok:#1c6b3f; --okbg:#e2f3e9; --mid:#7a4d00; --midbg:#fcefd2;
+  font: 16px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; color: var(--ink); background: var(--bg); }
+* { box-sizing: border-box; }
+body { margin: 0; }
+header { background: var(--plum); color: #fff; padding: 14px max(16px, calc((100% - 1240px) / 2)); display: flex; gap: 20px; justify-content: space-between; align-items: center; flex-wrap: wrap; }
+header p { margin: 2px 0 0; max-width: 860px; color: #e6d9ec; }
+h1 { font-size: 1.3rem; margin: 0; } h2 { font-size: 1.15rem; margin: 0 0 6px; } h3 { font-size: 1rem; margin: 14px 0 4px; }
+.lead h2 { font-size: 1.45rem; line-height: 1.3; max-width: 1080px; } p { margin: 6px 0; }
+main { max-width: 1240px; margin: 0 auto; padding: 12px 16px 40px; }
+.panel { background: #fff; border: 1px solid var(--line); border-radius: 8px; padding: 16px; margin: 14px 0; min-width: 0; }
+.cols { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 4fr); gap: 14px; align-items: start; } .cols .panel { margin: 14px 0 0; }
+button { font: inherit; min-height: 42px; padding: 7px 14px; border-radius: 6px; border: 1px solid var(--plum); background: var(--plum); color: #fff; cursor: pointer; }
+button.quiet { background: #fff; color: var(--plum); } button.link { background: none; border: 0; color: var(--plum); text-decoration: underline; padding: 7px 4px; text-align: left; } .strong { font-weight: 600; }
+button:disabled { opacity: .5; cursor: default; } :focus-visible { outline: 3px solid #d99a00; outline-offset: 2px; }
+.row { display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: center; margin: 6px 0; } .tabs { margin-bottom: 14px; }
+input, textarea { font: inherit; max-width: 100%; border: 1px solid #a294aa; border-radius: 6px; padding: 7px 9px; background: #fff; color: inherit; } input[type=checkbox] { width: 24px; height: 24px; accent-color: var(--plum); }
+.num { width: 64px; } .num.wide { width: 84px; } input[aria-invalid=true] { border-color: var(--bad); background: var(--badbg); }
+textarea { width: 100%; }
+.muted { color: var(--mute); } .small { font-size: .88rem; } .nowrap { white-space: nowrap; } .warn { color: var(--bad); font-weight: 600; } .warn .muted { font-weight: 400; }
+.said { border-left: 4px solid var(--plum); background: #efe7f3; padding: 9px 12px; border-radius: 0 6px 6px 0; overflow-wrap: anywhere; } .said.bad { border-color: var(--bad); background: var(--badbg); }
+.steps { padding: 0 0 0 22px; margin: 8px 0 0; } .steps > li { padding: 8px 0 6px 4px; border-top: 1px solid var(--line); } .step { display: flex; justify-content: space-between; gap: 12px; } .step span { overflow-wrap: anywhere; }
+.held { border-top: 1px solid var(--line); padding: 8px 0; } .note { background: var(--bg); border-radius: 6px; padding: 4px 10px 10px; }
+.scroll { overflow-x: auto; max-width: 100%; } table { width: 100%; border-collapse: collapse; } th, td { text-align: left; padding: 7px 8px; border-bottom: 1px solid var(--line); vertical-align: middle; } th { font-size: .85rem; color: var(--mute); font-weight: 600; vertical-align: bottom; }
+.tag { display: inline-block; border-radius: 5px; padding: 2px 8px; font-weight: 600; font-size: .88rem; } .send { background: var(--okbg); color: var(--ok); } .after { background: var(--midbg); color: var(--mid); } .hold { background: var(--badbg); color: var(--bad); }
+.gone { color: var(--mute); } .gone td:first-child { text-decoration: line-through; }
+summary { cursor: pointer; font-weight: 600; color: var(--plum); padding: 6px 0; } footer { color: var(--mute); font-size: .88rem; }
+@media (max-width: 860px) {
+  .cols { grid-template-columns: minmax(0, 1fr); }
+  .depts thead { display: none; } .depts tr { display: block; border-bottom: 2px solid var(--line); padding: 8px 0; } .depts td { display: grid; grid-template-columns: 112px minmax(0, 1fr); gap: 8px; border: 0; padding: 3px 0; align-items: center; }
+  .depts td::before { content: attr(data-l); color: var(--mute); font-size: .85rem; font-weight: 400; } .depts td > * { justify-self: start; } .depts td > :nth-child(n + 2) { grid-column: 2; }
+}
