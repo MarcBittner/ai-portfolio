@@ -1,0 +1,5 @@
+windows:
+  - {id: w1, title: Firewall software upgrade, start: "20:45", minutes: 45, down: [fw-a/primary]}
+  - {id: w2, title: Core switch software upgrade, start: "22:00", minutes: 60, down: [ce-a1]}
+  - {id: w3, title: Edge router line card swap, start: "23:15", minutes: 45, down: [edge-a1]}
+  - {id: w4, title: Carrier notice for the second uplink, start: "23:30", minutes: 60, down: [isp-2], fixed: true}

@@ -1,0 +1,10 @@
+# What has to keep working, and what has to stay blocked, while a box is down.
+services:
+  - {name: Storage replication to site B, from: stor-a, to: stor-b, port: tcp/3260, packet: 9000}
+  - {name: Tenant VMs to the Internet, from: tenant-vm, to: visitor, port: tcp/443}
+  - {name: Web shop from the Internet, from: visitor, to: 203.0.113.10, port: tcp/443}
+  - {name: Customer portal from the Internet, from: visitor, to: 198.51.100.20, port: tcp/443}
+  - {name: Office VPN to hypervisor management, from: office-pc, to: hv-a1, port: tcp/22}
+  - {name: Management between the sites, from: hv-a1, to: hv-b1, port: tcp/22}
+  - {name: Tenant VMs to hypervisor management, from: tenant-vm, to: hv-a1, port: tcp/22, expect: blocked}
+  - {name: Internet to portal SSH, from: visitor, to: 198.51.100.20, port: tcp/22, expect: blocked}
