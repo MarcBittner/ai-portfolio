@@ -1,0 +1,68 @@
+=== mailer.py
+import logging
+import smtplib
+from email.message import EmailMessage
+
+import requests
+
+from settings import MODEL_KEY, MODEL_URL
+from store import db
+
+log = logging.getLogger("renewals")
+
+
+def write_offer(account):
+    prompt = f"Write a renewal offer to {account['contact_name']}. Plan: {account['plan']}"
+    reply = requests.post(
+        MODEL_URL,
+        headers={"X-Key": MODEL_KEY},
+        json={"messages": [{"role": "user", "content": prompt}]},
+        timeout=20,
+    )
+    return reply.json()["choices"][0]["message"]["content"]
+
+
+def draft():
+    """Runs each morning. Puts drafts in front of the account manager and sends nothing."""
+    rows = db.execute("SELECT id, contact_name, plan FROM accounts WHERE renews_in < 30").fetchall()
+    for account in rows:
+        db.execute("INSERT INTO drafts (account_id, body) VALUES (?, ?)", (account["id"], write_offer(account)))
+    db.commit()
+
+
+def send_approved():
+    """Sends only drafts that an account manager has put their name to."""
+    rows = db.execute("SELECT id, contact_email, body, approved_by FROM drafts WHERE sent = 0").fetchall()
+    for row in rows:
+        if not row["approved_by"]:
+            continue
+        message = EmailMessage()
+        message["To"] = row["contact_email"]
+        message["Subject"] = "Your renewal"
+        message.set_content(row["body"])
+        with smtplib.SMTP("mail.internal.example") as server:
+            server.send_message(message)
+        log.info("draft %s sent, approved by %s", row["id"], row["approved_by"])
+=== settings.py
+import os
+
+MODEL_URL = "https://models.internal.example/v1/chat/completions"
+MODEL_KEY = os.environ["MODEL_KEY"]
+=== store.py
+import sqlite3
+
+db = sqlite3.connect("renewals.db")
+db.row_factory = sqlite3.Row
+=== evals/offers.jsonl
+{"input": "Plan Basic, 12 seats, renews in 20 days", "expected": "Names the Basic plan and 12 seats, no discount"}
+{"input": "Plan Basic, 1 seat, renews in 3 days", "expected": "Says the renewal is in 3 days"}
+{"input": "Plan Plus, 40 seats, two open complaints", "expected": "Mentions the open complaints before the price"}
+{"input": "Plan Plus, 40 seats, price rises 4%", "expected": "States the 4% rise plainly"}
+{"input": "Plan Plus, contact asked for a discount", "expected": "Offers a call, promises no discount"}
+{"input": "Plan Pro, 210 seats, contract signed by a reseller", "expected": "Writes to the reseller contact"}
+{"input": "Plan Pro, usage fell by half", "expected": "Suggests fewer seats"}
+{"input": "Plan Pro, already gave notice", "expected": "No renewal offer is written"}
+{"input": "Plan name missing", "expected": "Asks the account manager, writes no offer"}
+{"input": "Contact name missing", "expected": "Neutral greeting, no invented name"}
+=== requirements.txt
+requests==2.32.3
