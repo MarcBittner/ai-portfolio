@@ -175,7 +175,8 @@ def get_state():
 @app.get("/api/sample.csv", response_class=PlainTextResponse)
 def sample_csv():
     return PlainTextResponse(write_csv(sample.history_rows()), media_type="text/csv",
-                             headers={"content-disposition": 'attachment; filename="cash-outs.csv"'})
+                             headers={"content-disposition": 'attachment; filename="cash-outs.csv"',
+                                      "cache-control": "private, no-store"})
 
 
 @app.post("/api/queue")

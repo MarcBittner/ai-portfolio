@@ -116,7 +116,9 @@ def test_state_survives_a_restart_and_a_damaged_file():
 
 
 def test_own_file_is_judged_and_not_kept():
-    text = client.get("/api/sample.csv").text
+    sample = client.get("/api/sample.csv")
+    assert sample.headers["cache-control"] == "private, no-store"
+    text = sample.text
     same = evaluate(queued(0), csv=text)
     assert same["change"] == pytest.approx(evaluate(queued(0))["change"])
     assert same["stamp"] is None
