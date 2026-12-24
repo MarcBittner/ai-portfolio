@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Promotional claim release pipeline</title>
+<style>
+:root{--ink:#14202b;--mute:#5b6b7a;--line:#d9e0e7;--bg:#f5f7f9;--blue:#0b5cab;--red:#a8201a;--green:#17693a;--amber:#8a5a00}
+*{box-sizing:border-box}body{margin:0;font:15px/1.45 system-ui,sans-serif;color:var(--ink);background:var(--bg)}
+header{background:#0e2a47;color:#fff;padding:14px 18px}header h1{margin:0;font-size:19px}header p{margin:4px 0 0;color:#c6d6e8;max-width:900px}
+nav{display:flex;flex-wrap:wrap;gap:6px;padding:10px 18px;background:#fff;border-bottom:1px solid var(--line)}
+button{font:inherit;border:1px solid var(--line);background:#fff;border-radius:6px;padding:6px 11px;cursor:pointer;color:var(--ink)}
+button.primary{background:var(--blue);border-color:var(--blue);color:#fff}button.on{background:#0e2a47;color:#fff}button:disabled{opacity:.45;cursor:default}
+main{padding:16px 18px;max-width:1360px;margin:auto}.grid{display:grid;grid-template-columns:360px minmax(0,1fr);gap:16px;align-items:start}
+@media(max-width:860px){.grid{grid-template-columns:minmax(0,1fr)}}
+.card{background:#fff;border:1px solid var(--line);border-radius:10px;padding:14px;margin-bottom:14px;min-width:0}
+h2{font-size:16px;margin:0 0 8px}h3{font-size:14px;margin:12px 0 6px}
+textarea,select,input[type=text]{font:inherit;width:100%;max-width:100%;border:1px solid var(--line);border-radius:6px;padding:7px;background:#fff}
+textarea{resize:vertical}.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:8px}
+.piece{display:block;width:100%;text-align:left;margin-bottom:6px}.piece.on{background:#e8f0fa;border-color:var(--blue);color:var(--ink)}
+.tag{display:inline-block;font-size:12px;border-radius:20px;padding:1px 8px;border:1px solid currentColor;white-space:nowrap}
+.red{color:var(--red)}.green{color:var(--green)}.amber{color:var(--amber)}.mute{color:var(--mute)}
+.line{border-left:4px solid var(--line);padding:6px 0 6px 10px;margin-bottom:8px}.line.bad{border-color:var(--red)}
+.finding{color:var(--red);font-size:13px;margin-top:3px}.safety{background:#fff8e8;border:1px solid #ecd9a6;border-radius:6px;padding:8px;font-size:13px}
+.scroll{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:13px}th,td{border-bottom:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top}
+#msg{position:sticky;top:0;z-index:2;padding:8px 18px;background:#fdecea;color:var(--red);display:none}
+#msg.ok{background:#e8f5ec;color:var(--green)}code{font-size:12px}
+</style>
+</head>
+<body>
+<header><h1>Promotional claim release pipeline</h1>
+<p>Life sciences marketing content drafted from approved claims only, signed by medical, legal and regulatory review, then released to the vault, email platform and document library. All products, studies and people are invented.</p></header>
+<nav id="nav"></nav><div id="msg" role="status"></div><main id="main">Loading…</main>
+<script>
+const TABS=[["desk","Review desk"],["claims","Claims and recall"],["systems","Connected systems"],["tests","Rule tests"],["log","Audit log"]];
+let S=null,tab="desk",sel=null,editing=false,tests=null,form={channel:"hcp_email",brief:""},busy=false;
+const $=s=>document.querySelector(s);
+const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+function say(text,ok){const m=$("#msg");m.textContent=text;m.className=ok?"ok":"";m.style.display=text?"block":"none"}
+async function api(path,method="GET",body){
+  const r=await fetch(path,{method,headers:{"content-type":"application/json"},body:body?JSON.stringify(body):undefined});
+  const d=await r.json().catch(()=>({error:"The server did not answer. Try again."}));
+  if(!r.ok)throw new Error(d.error||"That input was not accepted.");return d}
+async function load(){S=await api("/api/state");if(!S.pieces.find(p=>p.id===sel))sel=S.pieces[0]?.id;render()}
+async function act(fn,okText){if(busy)return;busy=true;say("");try{const d=await fn();await load();if(okText)say(typeof okText==="function"?okText(d):okText,true)}
+  catch(e){await load().catch(()=>{});say(e.message)}finally{busy=false;render()}}
+const tone=s=>s==="released"||s==="approved"?"green":s==="rejected"||s==="recalled"?"red":"amber";
+function render(){
+  if(!S)return;
+  $("#nav").innerHTML=TABS.map(([k,n])=>`<button data-tab="${k}" class="${tab===k?"on":""}">${n}</button>`).join("")+`<button data-do="reset">Reset</button>`;
+  $("#main").innerHTML={desk,claims,systems,tests:testsView,log:logView}[tab]();
+}
+function desk(){
+  const p=S.pieces.find(x=>x.id===sel);
+  return `<div class="grid"><div>
+  <div class="card"><h2>New piece from a brief</h2>
+   <div class="row">${S.samples.map((s,i)=>`<button data-sample="${i}">${esc(s.label)}</button>`).join("")}</div>
+   <h3>Channel</h3><select id="channel">${Object.entries(S.channels).map(([k,c])=>`<option value="${k}" ${form.channel===k?"selected":""}>${esc(c.label)}</option>`).join("")}</select>
+   <h3>Brief</h3><textarea id="brief" rows="4" maxlength="600" placeholder="What should this piece say?">${esc(form.brief)}</textarea>
+   <div class="row"><button class="primary" data-do="draft" ${busy?"disabled":""}>${busy?"Working…":"Draft the piece"}</button>
+   <label><input type="checkbox" id="model" checked> use a language model</label></div></div>
+  <div class="card"><h2>Pieces</h2>${S.pieces.map(x=>`<button class="piece ${x.id===sel?"on":""}" data-piece="${x.id}">
+   <b>${x.id}</b> <span class="tag ${tone(x.status)}">${x.status}</span> ${x.findings.length?`<span class="tag red">${x.findings.length} blocking</span>`:""}<br><span class="mute">${esc(x.title)}</span></button>`).join("")}</div>
+  </div><div>${p?detail(p):""}</div></div>`}
+function detail(p){
+  const open=p.status==="in review",F=i=>p.findings.filter(f=>f.line===i).map(f=>`<div class="finding">${esc(f.message)}</div>`).join("");
+  const opts=c=>`<option value="">no claim</option>`+S.claims.map(x=>`<option value="${x.id}" ${x.id===c?"selected":""}>${x.id} ${esc(x.topic)}${x.status==="approved"?"":" ("+x.status+")"}</option>`).join("");
+  const body=editing&&open?`<h3>Subject</h3><input type="text" id="subject" maxlength="120" value="${esc(p.subject)}">
+    ${p.lines.map((l,i)=>`<div class="line"><textarea rows="2" maxlength="300" data-text="${i}">${esc(l.text)}</textarea><div class="row"><select data-claim="${i}">${opts(l.claim_id)}</select></div></div>`).join("")}
+    <p class="mute">Clear a line's text to remove it. Saving makes a new version and clears sign-offs.</p>
+    <div class="row"><button class="primary" data-do="save">Save and re-check</button><button data-do="cancel">Cancel</button></div>`
+  :`<h3>Subject</h3><div class="line ${p.findings.some(f=>f.line===-2)?"bad":""}">${esc(p.subject)}${F(-2)}</div><h3>Body</h3>
+    ${p.lines.map((l,i)=>{const c=S.claims.find(x=>x.id===l.claim_id);return `<div class="line ${p.findings.some(f=>f.line===i)?"bad":""}">${esc(l.text)}
+     <div class="mute">${c?`<b>${c.id}</b> ${esc(c.reference)}`:l.claim_id?esc(l.claim_id):"no claim cited"}</div>${F(i)}</div>`}).join("")}`;
+  return `<div class="card"><h2>${p.id} version ${p.version} <span class="tag ${tone(p.status)}">${p.status}</span></h2>
+   <div class="mute">${esc(S.channels[p.channel].label)}. Written by ${esc(p.author)}.</div>
+   ${p.note?`<div class="amber">${esc(p.note)}</div>`:""}${(p.brief_notes||[]).map(n=>`<div class="amber">${esc(n)}</div>`).join("")}
+   ${p.retrieved.length?`<div class="mute">Claims retrieved for the brief: ${p.retrieved.map(h=>`${h.claim_id} (${h.score})`).join(", ")}</div>`:""}
+   ${F(-1)}${body}
+   <h3>Safety information, added to each draft</h3><div class="safety">${esc(p.safety)}</div>
+   ${open&&!editing?`<div class="row"><button data-do="edit">Edit lines</button></div>`:""}
+   <h3>Sign-off</h3><div class="row">${S.roles.map(r=>p.signoffs[r]?`<span class="tag green">${r} signed v${p.signoffs[r]}</span>`:`<button data-sign="${r}" ${open?"":"disabled"}>Approve as ${r}</button>`).join("")}
+    ${open?`<button data-do="reject">Reject</button>`:""}</div>
+   <h3>Release</h3><div class="row"><button class="primary" data-do="release" ${["approved","partly released","released"].includes(p.status)?"":"disabled"}>${["released","partly released"].includes(p.status)?"Send again":"Release to 3 systems"}</button>
+    <label><input type="checkbox" id="lose"> drop the email platform's reply</label></div>
+   ${p.deliveries.length?`<div class="scroll"><table><tr><th>System</th><th>Result</th><th>Idempotency key</th><th>Detail</th></tr>${p.deliveries.map(d=>`<tr><td>${esc(S.targets[d.target])}</td><td>${esc(d.result)}</td><td><code>${d.key}</code></td><td>${esc(d.detail)}</td></tr>`).join("")}</table></div>`:""}
+  </div>`}
+function claims(){return `<div class="card"><h2>Approved claims</h2><p class="mute">Withdraw a claim to play the vault sending a signed webhook. Released pieces that cite it are recalled; open ones lose their sign-offs.</p>
+  <div class="scroll"><table><tr><th>Claim</th><th>Wording</th><th>Audience</th><th>Status</th><th>Vault event</th></tr>${S.claims.map(c=>`<tr><td><b>${c.id}</b><br>${esc(c.topic)}</td><td>${esc(c.text)}<div class="mute">${esc(c.reference)}</div></td><td>${c.audiences.join(", ")}</td>
+  <td><span class="tag ${c.status==="approved"?"green":"red"}">${c.status}</span></td><td>${c.status==="approved"?`<button data-withdraw="${c.id}">Withdraw</button> <button data-forge="${c.id}">Forged signature</button>`:""}</td></tr>`).join("")}</table></div></div>`}
+function systems(){return Object.entries(S.targets).map(([t,name])=>`<div class="card"><h2>${esc(name)}</h2>${S.records[t].length?`<div class="scroll"><table><tr><th>Piece</th><th>State</th><th>Fields as this system receives them</th></tr>${S.records[t].map(r=>`<tr><td>${r.piece_id}</td><td><span class="tag ${r.state==="live"?"green":"red"}">${r.state}</span></td><td>${Object.entries(r.fields).map(([k,v])=>`<div><code>${esc(k)}</code> ${esc(Array.isArray(v)?v.join(", "):String(v).slice(0,110))}${String(v).length>110?"…":""}</div>`).join("")}</td></tr>`).join("")}</table></div>`:`<p class="mute">Nothing released yet.</p>`}</div>`).join("")+
+  `<div class="card"><h2>Field mapping</h2><div class="scroll"><table><tr><th>Pipeline field</th><th>Vault</th><th>Email platform</th><th>Library</th></tr>${Object.entries(S.mapping).map(([f,m])=>`<tr><td>${f}</td><td><code>${m.vault}</code></td><td><code>${m.email}</code></td><td><code>${m.library}</code></td></tr>`).join("")}</table></div></div>`}
+function testsView(){
+  const head=`<div class="card"><h2>Rule tests</h2><p class="mute">Labelled lines run through the same checks as a draft. Some are written to slip past word rules; reviewers are there for those.</p><button class="primary" data-do="tests">Run the test set</button>`;
+  if(!tests)return head+`</div>`;
+  return head+`<div class="scroll"><table><tr><th>Kind of line</th><th>Handled correctly</th></tr>${Object.entries(tests.by_class).map(([k,v])=>`<tr><td>${k}</td><td>${v.right} of ${v.total}</td></tr>`).join("")}</table></div></div>
+  <div class="card"><div class="scroll"><table><tr><th>Expected</th><th>Line</th><th>Result</th><th>Rules that fired</th></tr>${tests.rows.map(r=>`<tr><td>${r.expected}</td><td>${esc(r.text)}</td><td class="${["caught","passed"].includes(r.result)?"green":"red"}">${r.result}</td><td>${r.findings.join(", ")}</td></tr>`).join("")}</table></div></div>`}
+function logView(){return `<div class="card"><h2>Audit log <span class="tag ${S.log_intact?"green":"red"}">${S.log_intact?"hash chain intact":"hash chain broken"}</span></h2><div class="scroll"><table><tr><th>#</th><th>UTC</th><th>Who</th><th>Action</th><th>Detail</th><th>Hash</th></tr>${S.log.map(e=>`<tr><td>${e.n}</td><td>${e.at}</td><td>${esc(e.actor)}</td><td>${esc(e.action)}</td><td>${esc(e.detail)}</td><td><code>${e.hash}</code></td></tr>`).join("")}</table></div></div>`}
+document.addEventListener("input",e=>{if(e.target.id==="brief")form.brief=e.target.value;if(e.target.id==="channel")form.channel=e.target.value});
+document.addEventListener("click",e=>{
+  const b=e.target.closest("button");if(!b||b.disabled)return;const d=b.dataset,p=S.pieces.find(x=>x.id===sel);
+  if(d.tab){tab=d.tab;say("");render()}
+  else if(d.sample){form={channel:S.samples[d.sample].channel,brief:S.samples[d.sample].brief};render()}
+  else if(d.piece){sel=d.piece;editing=false;say("");render()}
+  else if(d.sign)act(()=>api(`/api/pieces/${sel}/sign`,"POST",{role:d.sign,version:p.version}),`Signed as ${d.sign}.`);
+  else if(d.withdraw)act(()=>api("/api/simulate/withdraw","POST",{claim_id:d.withdraw}),r=>`${d.withdraw} withdrawn. Recalled: ${r.recalled.join(", ")||"none"}. Open pieces affected: ${r.reopened.join(", ")||"none"}.`);
+  else if(d.forge)act(()=>api("/api/simulate/withdraw","POST",{claim_id:d.forge,bad_signature:true}));
+  else if(d.do==="draft"){const use_model=$("#model").checked,body={...form,use_model};
+    act(async()=>{const r=await api("/api/pieces","POST",body);sel=r.id;editing=false;return r},r=>`${r.id} drafted: ${r.findings.length?r.findings.length+" blocking finding(s)":"passes the checks"}.`);render()}
+  else if(d.do==="edit"){editing=true;render()}
+  else if(d.do==="cancel"){editing=false;render()}
+  else if(d.do==="save"){const lines=p.lines.map((l,i)=>({text:document.querySelector(`[data-text="${i}"]`).value.trim(),claim_id:document.querySelector(`[data-claim="${i}"]`).value||null})).filter(l=>l.text);
+    const subject=$("#subject").value;editing=false;act(()=>api(`/api/pieces/${sel}`,"PUT",{subject,lines}),"Saved and checked again.")}
+  else if(d.do==="reject")act(()=>api(`/api/pieces/${sel}/reject`,"POST",{role:"regulatory",reason:"Rejected at the review desk"}),"Rejected.");
+  else if(d.do==="release"){const lose_reply=$("#lose").checked;act(()=>api(`/api/pieces/${sel}/release`,"POST",{lose_reply}),r=>r.status==="released"?"Released. Each system holds one copy.":"The email platform did not reply. Press Send again: the same key is reused.")}
+  else if(d.do==="tests")act(async()=>{tests=await api("/api/evals")});
+  else if(d.do==="reset")act(async()=>{await api("/api/reset","POST");sel=null;tests=null;editing=false},"Workspace reset.");
+});
+load().catch(e=>say(e.message));
+</script>
+</body>
+</html>
