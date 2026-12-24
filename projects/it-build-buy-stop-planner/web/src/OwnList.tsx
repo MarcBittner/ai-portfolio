@@ -2,7 +2,7 @@ import { useState } from "react";
 import { post, Refused } from "./api";
 import { SKILLS, toCsv, type Inputs, type Item, type Person, type Skill } from "./plan";
 
-export function OwnList({ inputs, change }: { inputs: Inputs; change: (part: Partial<Inputs>, what: string) => void }) {
+export function OwnList({ inputs, busy: planning, change }: { inputs: Inputs; busy: boolean; change: (part: Partial<Inputs>, what: string, goToAnswer?: boolean) => void }) {
   const [text, setText] = useState<string | null>(null);
   const [error, setError] = useState("");
   const [done, setDone] = useState("");
@@ -23,7 +23,7 @@ export function OwnList({ inputs, change }: { inputs: Inputs; change: (part: Par
     }
     setBusy(false);
   };
-  const people = (next: Person[], what: string) => change({ people: next }, what);
+  const people = (next: Person[], what: string) => change({ people: next }, what, false);
   const edit = (i: number, part: Partial<Person>) => people(inputs.people.map((p, k) => (k === i ? { ...p, ...part } : p)), `Changed ${part.name ?? inputs.people[i].name}`);
 
   return (
@@ -39,7 +39,7 @@ export function OwnList({ inputs, change }: { inputs: Inputs; change: (part: Par
                 <td><input aria-label={`Name of person ${i + 1}`} maxLength={80} defaultValue={p.name} key={p.name} onBlur={(e) => { const v = e.target.value.trim(); if (v && v !== p.name) edit(i, { name: v }); else e.target.value = p.name; }} /></td>
                 <td><select aria-label={`Skill of ${p.name}`} value={p.skill} onChange={(e) => edit(i, { skill: e.target.value as Skill })}>{SKILLS.map((s) => <option key={s}>{s}</option>)}</select></td>
                 <td><input aria-label={`Hours of ${p.name}`} type="number" min={0} max={250} defaultValue={p.hours} key={p.hours} onBlur={(e) => { const v = Number(e.target.value); if (e.target.value !== "" && v >= 0 && v <= 250) { if (v !== p.hours) edit(i, { hours: v }); } else e.target.value = String(p.hours); }} /></td>
-                <td><button className="quiet" onClick={() => people(inputs.people.filter((_, k) => k !== i), `Without ${p.name}`)}>Remove</button></td>
+                <td><button className="quiet" disabled={planning} onClick={() => people(inputs.people.filter((_, k) => k !== i), `Without ${p.name}`)}>Remove</button></td>
               </tr>
             ))}
           </tbody>
@@ -58,7 +58,7 @@ export function OwnList({ inputs, change }: { inputs: Inputs; change: (part: Par
                   {([["base", 5000], ["per_hire", 100], ["per_head", 10]] as const).map(([k, max]) => (
                     <td key={k}><input aria-label={`${s} ${k.replace("_", " ")}`} type="number" min={0} max={max} step="any" defaultValue={load[k]} key={load[k]} onBlur={(e) => {
                       const v = Number(e.target.value);
-                      if (e.target.value !== "" && v >= 0 && v <= max) { if (v !== load[k]) change({ load: { ...inputs.load, [s]: { ...load, [k]: v } } }, `Daily ${s} work`); } else e.target.value = String(load[k]);
+                      if (e.target.value !== "" && v >= 0 && v <= max) { if (v !== load[k]) change({ load: { ...inputs.load, [s]: { ...load, [k]: v } } }, `Daily ${s} work`, false); } else e.target.value = String(load[k]);
                     }} /></td>
                   ))}
                 </tr>

@@ -5,7 +5,7 @@ import re
 
 from pydantic import ValidationError
 
-from .model import SKILLS, Item
+from .model import MAX_ITEMS, SKILLS, Item, check_references
 
 WORDS = ["request", "asked by", "due month", "needs", "agreement month", "option", "work months", "once", "per month",
          "hours back", "health data"]
@@ -63,6 +63,8 @@ def read_items(text: str) -> list[Item]:
         title, kind = row["request"], row["option"].lower()
         if not title:
             raise TableError(f"Row {line} has no request.")
+        if len(title) > 80:
+            raise TableError(f"Row {line}: the name “{title[:40]}…” is longer than 80 characters.")
         if kind not in ("today", "build", "buy", "stop"):
             raise TableError(f"Row {line}: the option must be today, build, buy or stop, not “{row['option'][:40]}”.")
         health = row["health data"].lower()
@@ -95,4 +97,10 @@ def read_items(text: str) -> list[Item]:
             first = error.errors()[0]
             where = " ".join(str(x) for x in first["loc"] if not isinstance(x, int)).replace("_", " ")
             raise TableError(f"“{title[:60]}”, {where}: {first['msg'].lower()}.") from error
+    if len(out) > MAX_ITEMS:
+        raise TableError(f"The table has {len(out)} requests. The limit is {MAX_ITEMS}.")
+    try:
+        check_references(out)
+    except ValueError as error:
+        raise TableError(f"{error}.") from error
     return out

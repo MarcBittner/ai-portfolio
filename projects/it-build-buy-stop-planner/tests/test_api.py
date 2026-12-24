@@ -1,8 +1,11 @@
+import re
+
 import httpx
 import pytest
 from fastapi.testclient import TestClient
 
 from itplanner import main, note, sample
+from itplanner.solve import solve, ways
 from itplanner.table import TableError, read_items
 
 RECORDS = "AI summary of medical records"
@@ -161,3 +164,73 @@ def test_a_broken_model_leaves_the_rules(client, inputs, monkeypatch, answer):
 def test_a_dead_address(client, inputs, monkeypatch):
     monkeypatch.setenv("LLM_GATEWAY_URL", "http://127.0.0.1:9")
     assert "did not answer" in client.post("/api/note", json=inputs).json()["by"]
+
+
+def test_every_request_of_the_sample_can_be_opened_while_the_dates_do_not_fit(client, inputs):
+    next(p for p in inputs["people"] if p["skill"] == "security")["leaves_after"] = 1
+    for i in inputs["items"]:
+        reply = client.post("/api/compare", json={"inputs": inputs, "item": i["id"]})
+        assert reply.status_code == 200, (i["id"], reply.text)
+
+
+def test_the_portal_reason_after_the_guided_path_is_true(client, inputs):
+    """5 security hours are missing even with the contractor, so money alone would not help."""
+    next(i for i in inputs["items"] if i["id"] == RECORDS)["agreement"] = 2
+    next(p for p in inputs["people"] if p["skill"] == "security")["leaves_after"] = 1
+    inputs["contractor"] = True
+    plan = client.post("/api/plan", json=inputs).json()
+    portal = next(c for c in plan["choices"] if c["id"] == "Client portal")
+    assert "5 security hours short" in portal["reason"] and "even with a contractor" in portal["reason"]
+
+
+@pytest.mark.parametrize(("text", "says"), [
+    ("request,option,needs\nX,buy,ghost", "“X” needs “ghost”, which is not in the list"),
+    ("request,option,needs\nX,buy,Y\nY,buy,X", "waits for itself"),
+    ("request,option\nX,buy\nX,buy", "two options to buy"),
+    ("request,option\n" + "".join(f"R{n},buy\n" for n in range(41)), "41 requests"),
+])
+def test_a_table_the_planner_could_not_use_is_refused_before_it_replaces_the_list(client, text, says):
+    reply = client.post("/api/table", json={"csv": text})
+    assert reply.status_code == 422 and says in reply.json()["reason"]
+
+
+@pytest.mark.parametrize("signed", [False, True])
+def test_the_sum_a_reason_names_is_enough(signed):
+    """With that much more money, and each other decision as it is, the request fits."""
+    inputs = sample.inputs()
+    if signed:
+        next(i for i in inputs.items if i.id == RECORDS).agreement = 2
+        inputs.hires = 24
+    next(p for p in inputs.people if p.skill == "security").leaves_after = 1
+    inputs.contractor = True
+    plan = solve(inputs)
+    over = {c["id"]: int(re.search(r"\$([\d,]+) over the budget", c["reason"])[1].replace(",", ""))
+            for c in plan["choices"] if "over the budget" in c["reason"]}
+    assert over
+    kept = {i.id: [w for w in ways(inputs, i) if (w and (w[0].kind, w[1])) == (c["start"] and (c["kind"], c["start"]))]
+            for i, c in zip(inputs.items, plan["choices"], strict=True)}
+    assert all(len(w) == 1 for w in kept.values())
+    for id, dollars in over.items():
+        item = next(i for i in inputs.items if i.id == id)
+        richer = inputs.model_copy(update={"budget": inputs.budget + dollars + 1})
+        assert solve(richer, {**kept, id: [w for w in ways(inputs, item) if w]})["fits"]
+        poorer = inputs.model_copy(update={"budget": inputs.budget + dollars - 5})
+        # With less there is either no room, or only a way that loses money.
+        less = solve(poorer, {**kept, id: [w for w in ways(inputs, item) if w]})
+        assert not less["fits"] or less["value"] <= plan["value"]
+
+
+def test_too_long_gets_a_sentence(client):
+    reply = client.post("/api/table", json={"csv": "x" * 300_000})
+    assert reply.status_code == 422 and reply.json()["reason"] == "The table is too long. The limit is 200,000 characters."
+    reply = client.post("/api/table", json={"csv": "request,option\n" + "A" * 81 + ",buy"})
+    assert "longer than 80 characters" in reply.json()["reason"] and " id" not in reply.json()["reason"]
+    reply = client.post("/api/table", content=b"x" * 3_000_000)
+    assert reply.status_code == 413 and "too large" in reply.json()["reason"]
+
+
+def test_a_tiny_shortage_is_not_called_zero(client, inputs):
+    next(p for p in inputs["people"] if p["name"] == "Systems 1")["leaves_after"] = 0
+    plan = client.post("/api/plan", json=inputs).json()
+    assert any(s["hours"] < 0.5 for s in plan["shortages"])
+    assert " 0 " not in client.post("/api/note", json=inputs).json()["text"].split("New requests")[0]

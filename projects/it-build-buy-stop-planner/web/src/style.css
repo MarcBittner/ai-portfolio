@@ -4,7 +4,8 @@
   font: 16px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; color: var(--ink); background: var(--back);
 }
 * { box-sizing: border-box; }
-body { margin: 0; }
+body { margin: 0; overflow-wrap: break-word; }
+.bad, .diff, .way { overflow-wrap: anywhere; }
 #root { max-width: 1280px; margin: 0 auto; padding: 16px 24px 40px; }
 h1 { font-size: 25px; line-height: 1.25; margin: 0 0 4px; }
 h2 { font-size: 19px; margin: 0 0 4px; }
@@ -19,7 +20,7 @@ button { background: var(--main); color: #fff; border: 1px solid var(--main); bo
 button:hover:not(:disabled) { filter: brightness(1.12); }
 button:disabled { opacity: .5; cursor: default; }
 button.quiet { background: var(--paper); color: var(--main); border-color: #9bb5ab; }
-button.link { background: none; border: 0; padding: 0; min-height: 28px; color: var(--main); text-decoration: underline; text-underline-offset: 3px; text-align: left; font-weight: 600; }
+button.link { background: none; border: 0; padding: 0; min-height: 34px; color: var(--main); text-decoration: underline; text-underline-offset: 3px; text-align: left; font-weight: 600; }
 :focus-visible { outline: 3px solid #e59a1c; outline-offset: 1px; }
 input, select, textarea { background: var(--paper); border: 1px solid #93a09b; border-radius: 5px; padding: 7px 8px; min-height: 40px; }
 input[aria-invalid="true"] { border-color: var(--bad); }
@@ -27,8 +28,9 @@ input[type="file"] { min-width: 0; flex: 0 1 340px; }
 .row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 8px 0; }
 .bad, .error { color: var(--bad); }
 .error { background: var(--bad-back); padding: 10px 14px; border-radius: 6px; margin-top: 12px; }
-.verdict { margin-top: 14px; background: var(--good-back); border-radius: 8px; padding: 14px 18px; }
+.verdict { position: relative; margin-top: 14px; background: var(--good-back); border-radius: 8px; padding: 14px 18px; }
 .verdict.short { background: var(--bad-back); }
+.working { position: absolute; top: 0; right: 0; background: var(--main); color: #fff; font-size: 13px; padding: 2px 10px; border-radius: 0 8px 0 8px; }
 .verdict h2 { font-size: 21px; }
 .verdict.short h2 { color: var(--bad); }
 .verdict button { margin-top: 8px; }
@@ -65,6 +67,7 @@ tr.open { background: #f1f7f4; }
 .months.head i:first-child { text-align: left; }
 .ways { display: grid; align-items: start; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 12px; padding: 4px 0 8px; }
 .way { background: var(--paper); border: 1px solid var(--rule); border-radius: 6px; padding: 10px 14px; font-size: 15px; }
+.basis { margin-top: 8px; padding-top: 8px; border-top: 1px solid var(--rule); font-size: 14px; color: var(--dim); }
 .way.now { border-color: var(--main); }
 .team td { min-width: 118px; font-variant-numeric: tabular-nums; font-size: 14px; }
 .team .over { background: var(--bad-back); }

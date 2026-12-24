@@ -5,6 +5,7 @@ import random
 import pytest
 from pydantic import ValidationError
 
+from itplanner import solve as solve_module
 from itplanner.model import Inputs, capacity, spend, starts, value
 from itplanner.solve import compare, solve
 
@@ -178,3 +179,66 @@ def test_wrong_input_is_named():
         make([item("a", opt(), needs="b"), item("b", opt(), needs="a")])
     with pytest.raises(ValidationError, match="same id"):
         make([item("a", opt()), item("a", opt())])
+
+
+def reason(plan, id):
+    return next(c for c in plan["choices"] if c["id"] == id)["reason"]
+
+
+def test_the_reason_counts_the_contractor_hours_a_request_would_need():
+    wish = item("wish", opt("buy", 150, back=60, once=1000))
+    # 50 contractor hours at 90 cost 4500, with the price 5500. The budget is 5000, so 500 are missing.
+    plan = solve(make([wish], contractor=True, contractor_rate=90, budget=5000))
+    assert chosen(plan)["wish"][0] == "wait"
+    assert "$500 over the budget" in reason(plan, "wish")
+    assert "50 contractor hours" in reason(plan, "wish")
+    # At 30 dollars an hour 11 * 60 * 30 - 1000 = 18800 comes back; at 400 an hour the contractor costs 20000.
+    plan = solve(make([wish], contractor=True, contractor_rate=400))
+    assert "$20,000" in reason(plan, "wish") and "$18,800" in reason(plan, "wish")
+
+
+def test_contractor_hours_already_used_are_not_offered_twice():
+    duty = item("duty", opt(data=600, months=6), due=7)
+    wish = item("wish", opt(data=150, back=50))
+    # The duty takes all 100 hours each month. The wish needs 150 more and the contractor has 130.
+    plan = solve(make([duty, wish], contractor=True, contractor_rate=1))
+    assert "20 data hours short" in reason(plan, "wish")
+    # With 50 hours of the 130 taken by a larger duty, 80 are left: 70 short.
+    plan = solve(make([item("duty", opt(data=900, months=6), due=7), wish], contractor=True, contractor_rate=1))
+    assert "70 data hours short" in reason(plan, "wish")
+
+
+def test_a_duty_may_need_another_request_when_hours_are_short():
+    plan = solve(make([item("duty", opt(data=500), due=3, needs="first"), item("first", opt(data=10))]))
+    assert plan["fits"] is False and plan["impossible"] == []
+    assert plan["shortages"] == [{"skill": "data", "month": 2, "hours": 400}]
+
+
+def test_a_duty_that_waits_too_long_for_another_request_is_named():
+    plan = solve(make([item("duty", opt(data=10), due=2, needs="first"), item("first", opt(data=10))]))
+    assert plan["impossible"] == ["duty"]
+    assert "“first”" in reason(plan, "duty")
+
+
+def test_other_choices_are_answered_while_the_dates_do_not_fit():
+    items = [item("duty", opt(data=300), due=2), item("first", opt(data=10)), item("next", opt(data=10, back=5), needs="first")]
+    by = {w["kind"]: w for w in compare(make(items), "next")}
+    assert "data hours short" in by["build"]["blocked"]
+
+
+def test_a_choice_whose_need_comes_too_late_says_so():
+    items = [item("first", opt(data=10, months=6)), item("next", opt(data=10, back=5), needs="first")]
+    by = {w["kind"]: w for w in compare(make(items), "next")}
+    assert "“first”" in by["build"]["blocked"]
+
+
+def test_a_comparison_that_ran_out_of_time_says_so(monkeypatch):
+    real = solve_module._search
+
+    def hurried(*args):
+        found = real(*args)
+        return found and (*found[:4], False)
+
+    monkeypatch.setattr(solve_module, "_search", hurried)
+    by = {w["kind"]: w for w in compare(make([item("a", opt(back=5))]), "a")}
+    assert by["wait"]["proven_best"] is False

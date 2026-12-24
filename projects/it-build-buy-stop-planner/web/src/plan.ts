@@ -4,7 +4,8 @@ export type Kind = "build" | "buy" | "stop" | "wait" | "keep";
 export const MONTHS = [1, 2, 3, 4, 5, 6];
 
 export interface Option { kind: Kind; effort: Partial<Record<Skill, number>>; months: number; once: number; monthly: number; hours_back: number; upkeep: Partial<Record<Skill, number>>; health_data: boolean }
-export interface Item { id: string; title: string; asked_by: string; due: number | null; agreement: number | null; needs: string; options: Option[] }
+export interface Today { upkeep: Option["upkeep"]; monthly: number; hours_back: number }
+export interface Item { today?: Today; id: string; title: string; asked_by: string; due: number | null; agreement: number | null; needs: string; options: Option[] }
 export interface Person { name: string; skill: Skill; hours: number; leaves_after: number | null }
 export interface Inputs {
   people: Person[]; load: Partial<Record<Skill, { base: number; per_hire: number; per_head: number }>>;
@@ -17,7 +18,7 @@ export interface Plan {
   value: number; spend: number; contractor_cost: number; hours_back_at_end: number;
   months: { skill: Skill; month: number; room: number; used: number; contractor: number }[]; choices: Choice[];
 }
-export interface Way { kind: Kind; current: boolean; blocked: string; difference: number; live: number | null; changes: { title: string; was: string; now: string }[] }
+export interface Way { proven_best: boolean; kind: Kind; current: boolean; blocked: string; difference: number; live: number | null; changes: { title: string; was: string; now: string }[] }
 
 export const WORD: Record<Kind, string> = { build: "Build", buy: "Buy", stop: "Stop", wait: "Not now", keep: "Keep" };
 export const money = (n: number) => `${n < 0 ? "−" : ""}$${Math.abs(Math.round(n)).toLocaleString("en-US")}`;
@@ -36,11 +37,38 @@ export function verdict(p: Plan): string {
   return text.charAt(0).toUpperCase() + text.slice(1);
 }
 
+const perSkill = (h: Partial<Record<Skill, number>>, wanted: (n: number) => boolean) =>
+  SKILLS.filter((s) => wanted(h[s] ?? 0)).map((s) => `${hours(Math.abs(h[s]!))} ${s}`).join(", ");
+
+/** What goes into one option, as entered in the list, so that a reader can redo the sum. */
+export function basis(i: Item, o: Option): string[] {
+  const work = perSkill(o.effort, (n) => n > 0);
+  const upkeep = perSkill(o.upkeep, (n) => n > 0);
+  const relief = perSkill(o.upkeep, (n) => n < 0);
+  const price = [o.once ? `${money(o.once)} once` : "", o.monthly ? `${money(o.monthly)} a month` : ""].filter(Boolean).join(", ");
+  return [
+    work ? `Work: ${work} hours over ${o.months} ${o.months === 1 ? "month" : "months"}.` : "",
+    price ? `Price: ${price}.` : "No price.",
+    upkeep ? `IT upkeep after that: ${upkeep} hours a month.` : "",
+    relief ? `Takes ${relief} hours a month off daily work.` : "",
+    o.hours_back ? `Gives staff ${hours(o.hours_back)} hours a month.` : "",
+    needsAgreement(i) ? (o.health_data ? "The vendor gets health records." : "No vendor gets health records.") : "",
+  ].filter(Boolean);
+}
+
+/** What something costs as it runs today. */
+export function todayBasis(t: Today | undefined): string {
+  const upkeep = perSkill(t?.upkeep ?? {}, (n) => n > 0);
+  const parts = [t?.monthly ? `${money(t.monthly)} a month` : "", upkeep ? `${upkeep} hours of IT upkeep a month` : ""].filter(Boolean);
+  return parts.length ? `Today: ${parts.join(", ")}.${t?.hours_back ? ` It gives staff ${hours(t.hours_back)} hours a month.` : ""}` : "";
+}
+
 /** What a changed fact did to the plan. Moves in time alone are counted, not listed. */
 export function difference(before: Plan, after: Plan) {
   const old = new Map(before.choices.map((c) => [c.id, c]));
   const both = after.choices.flatMap((c) => { const o = old.get(c.id); return o ? [[o, c] as const] : []; });
   return {
+    otherList: both.length !== before.choices.length || both.length !== after.choices.length,
     value: after.value - before.value,
     moved: both.filter(([a, b]) => a.kind !== b.kind).map(([a, b]) => ({ title: b.title, was: says(a), now: says(b) })),
     shifted: both.filter(([a, b]) => a.kind === b.kind && a.live !== b.live).length,
@@ -83,7 +111,9 @@ export function shortText(p: Plan): string {
     if (!s.length) return [];
     const [lo, hi] = [Math.min(...s.map((x) => x.hours)), Math.max(...s.map((x) => x.hours))];
     const months = s.map((x) => x.month);
-    return [`${lo === hi ? hours(lo) : `${hours(lo)} to ${hours(hi)}`} ${skill} hours in ${months.length === 1 ? `month ${months[0]}` : `months ${months.length > 2 && months.at(-1)! - months[0] === months.length - 1 ? `${months[0]} to ${months.at(-1)}` : months.join(", ")}`}`];
+    const say = (n: number) => (n < 0.5 ? "under 1" : hours(n));
+    const size = say(lo) === say(hi) ? say(lo) : `${say(lo)} to ${say(hi)}`;
+    return [`${size} ${skill} ${size === "1" || size === "under 1" ? "hour" : "hours"} in ${months.length === 1 ? `month ${months[0]}` : `months ${months.length > 2 && months.at(-1)! - months[0] === months.length - 1 ? `${months[0]} to ${months.at(-1)}` : months.join(", ")}`}`];
   }).join("; ");
 }
 
@@ -111,7 +141,7 @@ export function save(store: Pick<Storage, "setItem" | "removeItem">, i: Inputs |
 
 const cell = (v: string | number) => (/[",\n]/.test(String(v)) ? `"${String(v).replace(/"/g, '""')}"` : String(v));
 /** The table as it stands now, so an agreement changed on the page is in it. */
-export function toCsv(items: (Item & { today?: { upkeep: Option["upkeep"]; monthly: number; hours_back: number } })[]): string {
+export function toCsv(items: Item[]): string {
   const head = ["request", "asked by", "due month", "needs", "agreement month", "option", "work months", "once", "per month", "hours back", "health data", ...SKILLS, ...SKILLS.map((s) => `upkeep ${s}`)];
   const rows = items.flatMap((i) => {
     const first = [i.title, i.asked_by, i.due ?? "", i.needs, i.agreement ?? ""];

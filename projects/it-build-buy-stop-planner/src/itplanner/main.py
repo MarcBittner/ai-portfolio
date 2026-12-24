@@ -2,24 +2,24 @@
 import os
 from pathlib import Path
 from threading import BoundedSemaphore
-from typing import Annotated
 
 from fastapi import FastAPI, Request
 from fastapi.concurrency import run_in_threadpool
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 from fastapi.staticfiles import StaticFiles
-from pydantic import BaseModel, StringConstraints
+from pydantic import BaseModel
 
 from . import note, sample
 from .model import Inputs
 from .solve import TooSlow, compare, solve
-from .table import MAX_CHARS, TableError, read_items
+from .table import TableError, read_items
 
 app = FastAPI(title="Build, buy or stop", docs_url=None, redoc_url=None)
 cap = note.DayCap(int(os.environ.get("LLM_DAY_CAP", "200")))
 # One search uses a whole core, so a second visitor waits instead of slowing both.
 turn = BoundedSemaphore(1)
+MAX_BODY = 2_000_000
 
 
 class CompareRequest(BaseModel):
@@ -28,7 +28,15 @@ class CompareRequest(BaseModel):
 
 
 class TableRequest(BaseModel):
-    csv: Annotated[str, StringConstraints(max_length=MAX_CHARS + 1)]
+    csv: str
+
+
+@app.middleware("http")
+async def small_bodies_only(request: Request, call_next):
+    length = request.headers.get("content-length", "")
+    if request.method == "POST" and (not length.isdigit() or int(length) > MAX_BODY):
+        return JSONResponse({"reason": "This list is too large to send."}, 413)
+    return await call_next(request)
 
 
 @app.exception_handler(RequestValidationError)

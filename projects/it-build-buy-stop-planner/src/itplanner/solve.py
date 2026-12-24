@@ -93,18 +93,51 @@ def _search(inputs: Inputs, choices: dict[str, list[Way]], elastic: bool, second
     return picked, hired, short, max(0.0, round(float(found.x[-1]), 2)), found.status == 0
 
 
+def earliest_live(inputs: Inputs, choices: dict[str, list[Way]]) -> dict[str, float]:
+    """First month each request can be live, counting what it needs first. Infinite when there is no way."""
+    by_id = {i.id: i for i in inputs.items}
+    known: dict[str, float] = {}
+
+    def live(id: str) -> float:
+        if id not in known:
+            ready = live(by_id[id].needs) if by_id[id].needs else 0
+            known[id] = min((w[1] + w[0].months for w in choices[id] if w and w[1] >= ready), default=np.inf)
+        return known[id]
+
+    return {i.id: live(i.id) for i in inputs.items}
+
+
+def _only_what_must_be(inputs: Inputs, choices: dict[str, list[Way]], impossible: list[str]) -> dict[str, list[Way]]:
+    """The choices left when no plan fits: duties, what they need first, and stops that pay. New requests wait."""
+    by_id = {i.id: i for i in inputs.items}
+    must = set()
+    for i in inputs.items:
+        at = i.id if None not in choices[i.id] and i.id not in impossible else ""
+        while at:
+            must.add(at)
+            at = by_id[at].needs
+    only = {}
+    for i in inputs.items:
+        mine = choices[i.id]
+        if i.id in impossible:
+            only[i.id] = [None]
+        elif i.id in must:
+            only[i.id] = mine
+        else:
+            only[i.id] = [w for w in mine if w is None or w[0].kind == "stop" and value(inputs, i, *w) >= 0]
+    return only
+
+
 def solve(inputs: Inputs, forced: dict[str, list[Way]] | None = None, seconds: float = 6) -> dict:
     choices = {i.id: ways(inputs, i) for i in inputs.items}
     choices.update(forced or {})
-    impossible = [i.id for i in inputs.items if not choices[i.id]]
+    first = earliest_live(inputs, choices)
+    impossible = [i.id for i in inputs.items if None not in choices[i.id] and first[i.id] == np.inf]
     found = None if impossible else _search(inputs, choices, False, seconds)
     fits = found is not None
     if not fits:
-        # No plan holds what must be done. Show the smallest shortage, with nothing optional added.
-        only = {}
-        for i in inputs.items:
-            mine = choices[i.id]
-            only[i.id] = [w for w in mine if w is None or w[0].kind == "stop" and value(inputs, i, *w) >= 0] if None in mine else mine or [None]
+        # No plan holds what must be done. Show what is short with new requests on hold.
+        only = _only_what_must_be(inputs, choices, impossible)
         found = _search(inputs, only, True, seconds)
     if found is None:
         raise TooSlow
@@ -137,7 +170,7 @@ def describe(inputs, picked, hired, fits, short, money_short, impossible) -> dic
             "start": way[1] if way else None, "live": live, "hours_gained": gain,
             "value": round(value(inputs, item, *way)) if way else 0,
             "spend": round(spend(item, *way)) if way else 0,
-            "reason": _why(inputs, item, way, picked, left, inputs.budget - money, fits, item.id in impossible),
+            "reason": _why(inputs, item, way, picked, left, hired, inputs.budget - money, fits, item.id in impossible),
         })
     return {
         "fits": fits, "impossible": impossible, "shortages": short, "money_short": money_short, "value": round(worth),
@@ -146,12 +179,16 @@ def describe(inputs, picked, hired, fits, short, money_short, impossible) -> dic
     }
 
 
+def hrs(n: float) -> str:
+    return f"{n:,.0f}" if n >= 0.5 else "under 1"
+
+
 def is_running(item: Item) -> bool:
     t = item.today
     return bool(t.monthly or t.hours_back or any(t.upkeep.values()))
 
 
-def _why(inputs, item, way, picked, left, money_left, fits, impossible) -> str:
+def _why(inputs, item, way, picked, left, hired, money_left, fits, impossible) -> str:
     if way:
         option, start = way
         live = start + option.months
@@ -172,12 +209,12 @@ def _why(inputs, item, way, picked, left, money_left, fits, impossible) -> str:
         end = f"Worth ${worth:,.0f} in twelve months." if worth >= 0 else f"Costs ${-worth:,.0f} in twelve months, but makes room for the rest."
         return f"From month {live} it {text}. {end}"
     if impossible:
-        return "Duty with no way to make its date: " + blocked(item)
+        return "Duty with no way to make its date: " + (blocked(item, inputs) or "what it needs first is not in this plan.")
     everything = [w for w in ways(inputs, item) if w]
     if not everything:
-        return blocked(item)
+        return blocked(item, inputs)
     if not fits:
-        return "On hold until the duties fit."
+        return "On hold until the fixed dates can be kept."
     best = max(value(inputs, item, *w) for w in everything)
     if best <= 0:
         verb = "Changing it" if is_running(item) else "Even the best option"
@@ -193,25 +230,53 @@ def _why(inputs, item, way, picked, left, money_left, fits, impossible) -> str:
     useful = [w for w in everything if value(inputs, item, *w) > 0]
     if not useful:
         return "By the time it could start, it would cost more than it gives back."
-    spare = inputs.contractor_hours if inputs.contractor else 0
 
-    def gap(w: Way):
-        over = [(draw(item, w, k, m) - draw(item, None, k, m) - left[k, m] - spare, k) for k in SKILLS for m in MONTHS]
-        return max(over)
+    def beyond(w: Way) -> tuple[float, str, float]:
+        """Hours that nobody has in the tightest month, their skill, and the contractor hours this way would add."""
+        worst, short_of, extra = -np.inf, "", 0.0
+        for k in SKILLS:
+            for m in MONTHS:
+                have = hired.get((k, m), 0)
+                add = max(draw(item, w, k, m) - draw(item, None, k, m) - left[k, m], -have)
+                spare = inputs.contractor_hours - have if inputs.contractor else 0
+                if add - spare > worst:
+                    worst, short_of = add - spare, k
+                extra += add
+        return worst, short_of, extra
 
-    hours, skill = min(gap(w) for w in useful)
+    options = [(w, *beyond(w)) for w in useful]
+    _, hours, skill, _ = min(options, key=lambda o: o[1])
     if hours > 0.05:
-        return f"At its best start it is {hours:,.0f} {skill} hours short in one month."
-    dollars = min(spend(item, *w) for w in useful if gap(w)[0] <= 0.05) - money_left
+        helped = ", even with a contractor" if inputs.contractor else ""
+        return f"Even at its best start it is {hrs(hours)} {skill} hours short in the tightest month{helped}."
+    # Each way the hours allow: what it brings, what the contractor would cost for it, and the money it needs in all.
+    priced = [(value(inputs, item, *w), extra * inputs.contractor_rate, spend(item, *w), extra) for w, gap, _, extra in options if gap <= 0.05]
+    paying = [p for p in priced if p[0] > p[1]]
+    if not paying:
+        gain, bill, _, _ = max(priced, key=lambda p: p[0] - p[1])
+        return f"It is worth ${gain:,.0f} in twelve months, but the contractor hours for it would cost ${bill:,.0f}."
+    _, bill, price, extra = min(paying, key=lambda p: p[1] + p[2])
+    dollars = price + bill - money_left
     if dollars > 0:
-        return f"The hours are there, but it is ${dollars:,.0f} over the budget."
-    return "Fits only if something worth more moves out."
+        with_help = f" with the {extra:,.0f} contractor hours it needs" if extra > 0.5 else ""
+        return f"It is ${dollars:,.0f} over the budget{with_help}."
+    return "It would fit. The search stopped before it reached this plan."
 
 
-def blocked(item: Item) -> str:
+def blocked(item: Item, inputs: Inputs) -> str:
+    """Why no option can be taken whatever the team has, or empty when one can."""
     unsigned = [o for o in item.options if o.health_data and item.agreement is None]
     if len(unsigned) == len(item.options):
         return "The vendor would see health records and has not signed the health-data agreement."
+    every = [w for w in ways(inputs, item) if w]
+    if every and item.needs:
+        other = next(i for i in inputs.items if i.id == item.needs)
+        ready = earliest_live(inputs, {i.id: ways(inputs, i) for i in inputs.items})[other.id]
+        if any(w[1] >= ready for w in every):
+            return ""
+        return f"Needs “{other.title}” first, and there is not enough time after that."
+    if every:
+        return ""
     if item.due:
         return f"No option can be live by the start of month {item.due}."
     return f"No option can be finished within {PLAN_MONTHS} months."
@@ -233,19 +298,23 @@ def compare(inputs: Inputs, item_id: str, seconds: float = 3) -> list[dict]:
     if not item.due:
         kinds.append(("keep" if is_running(item) else "wait", None))
     for kind, option in kinds:
-        row = {"kind": kind, "current": now["kind"] == kind, "blocked": "", "difference": 0, "changes": [], "live": None}
+        row = {"kind": kind, "current": now["kind"] == kind, "blocked": "", "difference": 0, "changes": [], "live": None,
+               "proven_best": base["proven_best"]}
         out.append(row)
         allowed: list[Way] = [(option, s) for s in starts(item, option)] if option else [None]
-        if not allowed:
-            row["blocked"] = blocked(Item(**{**item.model_dump(), "options": [option.model_dump()]}))
+        if option:
+            single = Item(**{**item.model_dump(), "options": [option.model_dump()]})
+            row["blocked"] = blocked(single, inputs.model_copy(update={"items": [single if i.id == item_id else i for i in inputs.items]}))
+        if row["blocked"]:
             continue
         if row["current"]:
             row["live"] = now["live"]
             continue
         other = solve(inputs, {item_id: allowed}, seconds)
         if not other["fits"]:
-            row["blocked"] = _shortage(other) or "With this choice the duties no longer fit."
+            row["blocked"] = _shortage(other) or "With this choice a fixed date can no longer be kept."
             continue
+        row["proven_best"] = base["proven_best"] and other["proven_best"]
         row["live"] = next(c["live"] for c in other["choices"] if c["id"] == item_id)
         row["difference"] = other["value"] - base["value"]
         row["changes"] = [{"title": a["title"], "was": _short(a), "now": _short(b)}
@@ -257,7 +326,7 @@ def compare(inputs: Inputs, item_id: str, seconds: float = 3) -> list[dict]:
 def _shortage(plan: dict) -> str:
     if plan["shortages"]:
         worst = max(plan["shortages"], key=lambda s: s["hours"])
-        return f"The team is {worst['hours']:,.0f} {worst['skill']} hours short in month {worst['month']}, whatever else moves."
+        return f"Even with new requests on hold, the team is {hrs(worst['hours'])} {worst['skill']} hours short in month {worst['month']}."
     if plan["money_short"]:
-        return f"It is ${plan['money_short']:,.0f} over the budget, whatever else moves."
+        return f"Even with new requests on hold, it is ${plan['money_short']:,.0f} over the budget."
     return ""

@@ -1,6 +1,6 @@
 import { Fragment, useEffect, useState } from "react";
 import { post, Refused } from "./api";
-import { byKind, MONTHS, move, signed, WORD, type Choice, type Inputs, type Plan, type Way } from "./plan";
+import { basis, todayBasis, byKind, MONTHS, move, signed, WORD, type Choice, type Inputs, type Plan, type Way } from "./plan";
 
 function Months({ c }: { c: Choice }) {
   const text = c.start === null ? "" : `Work from month ${c.start}, ${c.kind === "stop" ? "gone" : "live"} from month ${c.live}`;
@@ -19,7 +19,7 @@ export function PlanTable({ plan, inputs, busy }: { plan: Plan; inputs: Inputs; 
   return (
     <section aria-labelledby="plan">
       <h2 id="plan">The plan, request by request</h2>
-      <p className="dim">Press a request to see what the other choice would push out. Blue is work, green is live, and a red edge is a fixed date.</p>
+      <p className="dim">Press a request to see its other choices and what they would push out. Blue is work, green is live, and a red edge is a fixed date. Worth is staff time at ${inputs.staff_rate} an hour, less prices and less IT upkeep at ${inputs.it_rate} an hour. The team’s project hours are a limit, not a cost.</p>
       <div className={`scroll ${busy ? "busy" : ""}`}>
         <table className="plan">
           <thead><tr><th>Request</th><th>Decision</th><th><span className="months head">{MONTHS.map((m) => <i key={m}>{m === 1 ? "month 1" : m}</i>)}</span></th><th>Why</th></tr></thead>
@@ -65,10 +65,19 @@ function Ways({ inputs, choice }: { inputs: Inputs; choice: Choice }) {
             <>
               <p><b>{w.difference === 0 ? "No difference" : signed(w.difference)}</b> over twelve months for the whole plan.{w.live && ` ${w.kind === "stop" ? "Gone" : "Live"} in month ${w.live}.`}</p>
               {w.changes.length ? <><p>What else moves:</p><ul>{w.changes.map((x) => <li key={x.title}>{x.title}: {move(x.was, x.now)}</li>)}</ul></> : <p className="dim">Nothing else moves.</p>}
+              {!w.proven_best && <p className="dim">The search stopped at its time limit, so this is an estimate.</p>}
             </>
           )}
+          <Basis inputs={inputs} id={choice.id} kind={w.kind} />
         </div>
       ))}
     </div>
   );
+}
+
+function Basis({ inputs, id, kind }: { inputs: Inputs; id: string; kind: Way["kind"] }) {
+  const item = inputs.items.find((i) => i.id === id);
+  const option = item?.options.find((o) => o.kind === kind);
+  const text = item && (option ? basis(item, option).join(" ") : todayBasis(item.today));
+  return text ? <p className="basis">{text}</p> : null;
 }

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { byKind, difference, load, money, move, news, says, save, shortText, signed, toCsv, verdict, type Choice, type Inputs, type Plan } from "./plan";
+import { basis, todayBasis, byKind, difference, load, money, move, news, says, save, shortText, signed, toCsv, verdict, type Choice, type Inputs, type Plan } from "./plan";
 
 const c = (id: string, kind: Choice["kind"], live: number | null = null, more: Partial<Choice> = {}): Choice =>
   ({ id, title: id, asked_by: "", due: null, running: false, kind, start: null, live, hours_gained: 0, value: 0, spend: 0, reason: "", ...more });
@@ -12,13 +12,17 @@ describe("the words of the page", () => {
   });
   it("lists what a new fact changed and counts mere shifts in time", () => {
     const d = difference(plan([c("a", "build", 7), c("b", "wait"), c("d", "buy", 2)], { value: 100 }), plan([c("a", "buy", 5), c("b", "build", 6), c("d", "buy", 4), c("new", "buy", 2)], { value: 350 }));
-    expect(d).toEqual({ value: 250, shifted: 1, moved: [
+    expect(d).toEqual({ otherList: true, value: 250, shifted: 1, moved: [
       { title: "a", was: "build, live in month 7", now: "buy, live in month 5" }, { title: "b", was: "not now", now: "build, live in month 6" }] });
   });
   it("puts a shortage in one phrase", () => {
     expect(shortText(plan([], { shortages: [{ skill: "security", month: 2, hours: 110.3 }, { skill: "security", month: 3, hours: 60 }, { skill: "data", month: 1, hours: 5 }] })))
       .toBe("60 to 110 security hours in months 2, 3; 5 data hours in month 1");
     expect(shortText(plan([], { shortages: [1, 2, 3].map((month) => ({ skill: "data" as const, month, hours: 5 })) }))).toBe("5 data hours in months 1 to 3");
+  });
+  it("does not call a small shortage zero", () => {
+    const short = (h: number) => shortText(plan([], { shortages: [{ skill: "data", month: 1, hours: h }] }));
+    expect([short(0.2), short(0.9), short(1.6)]).toEqual(["under 1 data hour in month 1", "1 data hour in month 1", "2 data hours in month 1"]);
   });
   it("names only the new month when nothing else changed", () => {
     expect(move("buy, live in month 5", "buy, live in month 7")).toBe("buy, live in month 5 → 7");
@@ -47,6 +51,14 @@ describe("the reader's own facts", () => {
     options: [{ kind: "buy", effort: { data: 5 }, months: 2, once: 1, monthly: 2, hours_back: 3, upkeep: { support: -4 }, health_data: true }] }] } as unknown as Inputs;
   it("writes the table with quotes where they are needed", () => {
     expect(toCsv(inputs.items).split("\n")[1]).toBe('"A, ""b""",x,,,2,buy,2,1,2,3,yes,0,0,0,5,0,-4,0,0');
+  });
+  it("shows what goes into an option", () => {
+    expect(basis(inputs.items[0], inputs.items[0].options[0]).join(" ")).toBe(
+      "Work: 5 data hours over 2 months. Price: $1 once, $2 a month. Takes 4 support hours a month off daily work. Gives staff 3 hours a month. The vendor gets health records.");
+  });
+  it("shows what something costs today", () => {
+    expect(todayBasis({ upkeep: { data: 34, support: 0 }, monthly: 1900, hours_back: 35 })).toBe("Today: $1,900 a month, 34 data hours of IT upkeep a month. It gives staff 35 hours a month.");
+    expect(todayBasis(undefined)).toBe("");
   });
   it("keeps them over a reload and ignores broken storage", () => {
     const box: Record<string, string> = {};

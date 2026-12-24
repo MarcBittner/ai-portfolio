@@ -5,6 +5,8 @@ import time
 
 import httpx
 
+from .solve import hrs
+
 SYSTEM = (
     "You reword a note from a head of IT to the leaders of the company. Plain business words, short sentences, no headings, "
     "no greeting, under 220 words. Keep every request name exactly as written. Use only numbers from the note, in digits, and add no "
@@ -45,7 +47,7 @@ def by_rules(plan: dict, budget: float) -> str:
         if duties:
             out.append(f"Work with a fixed date is on time. Live from: {duties}.")
     else:
-        need = ", ".join(f"{s['hours']:,.0f} {s['skill']} hours in month {s['month']}" for s in plan["shortages"])
+        need = ", ".join(f"{hrs(s['hours'])} {s['skill']} hours in month {s['month']}" for s in plan["shortages"])
         late = "; ".join(c["title"] for c in plan["choices"] if c["id"] in plan["impossible"])
         out.append("IT cannot keep its fixed dates with the people and money it has.")
         if need:

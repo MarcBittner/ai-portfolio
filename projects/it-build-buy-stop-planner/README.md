@@ -19,7 +19,7 @@ The company, its team, the requests and all prices are invented.
 ## Try it
 
 1. Press **A vendor signs its health-data agreement**. The plan stops building the AI summary of medical records and buys it. The hours this frees go to the shared reports, which had no room before.
-2. In the table, press **Client portal**. You see what the plan loses if you build it or buy it anyway, and which other requests move.
+2. In the table, press **Client portal**. You see what the plan loses if you build it or buy it anyway, which other requests move, and the hours and prices behind each choice.
 3. Press **The only security person gives notice**. The fixed dates no longer hold, and new requests wait.
 4. Press **Cover the gap with a contractor**. The dates hold again, and the plan is worth less than before.
 5. Press **Write the note** for a text you can send to leadership. **Reset sample data** starts again.
@@ -39,7 +39,7 @@ The company, its team, the requests and all prices are invented.
 - **The plan uses no language model.** An exact search compares all choices under the same limits: hours for each skill and month, the budget, fixed dates and what must come first. If it reaches its time limit, the screen says that a better plan may exist.
 - **A vendor that has not signed cannot get health records.** An option that shares them cannot start before the agreement month. No amount of value can buy it in.
 - **A model may only reword the note.** Code reads its text sentence by sentence. A number that is not in the plan, a missing request, a swapped decision or a wrong month means the text is thrown away. The note made by rules is shown with the reason. The check does not judge tone.
-- **Hours that do not exist are not hidden.** When the fixed dates do not fit, the tool shows the smallest shortage by skill and month. It does not offer a plan that looks fine.
+- **Hours that do not exist are not hidden.** When the fixed dates do not fit, the tool puts new requests on hold and shows what is still short, by skill and month. Buying or stopping something else may free a few more hours.
 - **The plan is only as good as the estimates.** Hours, prices and hours given back come from you. The tool does not check them.
 
 ![What building or buying the client portal would cost the rest of the plan](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/it-build-buy-stop-planner/docs/detail.png)
@@ -89,7 +89,7 @@ npm test
 
 ## Technical details
 
-- **Worth** is counted over twelve months: staff hours given back, less prices, less the upkeep hours of IT. A request counts only from the month it is live, so a late start is worth less.
+- **Worth** is counted over twelve months: staff hours given back, less prices, less the upkeep hours of IT. A request counts only from the month it is live, so a late start is worth less. The team's project hours are a limit and are not priced.
 - **Capacity** is each person's hours less daily work. Daily work grows with each new hire and with the size of the company.
 - **Limits:** six months of planning, four skills, 40 requests, 60 people. Work is spread evenly over its months. People with the same skill can replace each other.
 - **Contractor:** one rate, and at most 130 hours a month for each skill.

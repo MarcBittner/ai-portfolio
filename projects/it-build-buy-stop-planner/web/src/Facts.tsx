@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { MONTHS, needsAgreement, news, type Inputs } from "./plan";
 
-interface Props { inputs: Inputs; change: (part: Partial<Inputs>, what: string) => void; reset: () => void }
+interface Props { inputs: Inputs; busy: boolean; change: (part: Partial<Inputs>, what: string, goToAnswer?: boolean) => void; reset: () => void }
 
 /** A number field that may be empty while somebody types; only a valid number is passed on. */
 function NumberField({ label, value, max, step = 1, set }: { label: string; value: number; max: number; step?: number; set: (n: number) => void }) {
@@ -21,7 +21,7 @@ function NumberField({ label, value, max, step = 1, set }: { label: string; valu
   );
 }
 
-export function Facts({ inputs, change, reset }: Props) {
+export function Facts({ inputs, busy, change, reset }: Props) {
   const gone = inputs.people.findIndex((p) => p.leaves_after !== null);
   const leave = (index: number, after: number) => change(
     { people: inputs.people.map((p, i) => ({ ...p, leaves_after: i === index ? after : null })) },
@@ -32,7 +32,7 @@ export function Facts({ inputs, change, reset }: Props) {
     <section className="facts" aria-labelledby="facts">
       <h2 id="facts">What has changed this week?</h2>
       <div className="news">
-        {news(inputs).map((n) => <button key={n.label} className="quiet" onClick={() => change(n.part, n.what)}>{n.label}</button>)}
+        {news(inputs).map((n) => <button key={n.label} className="quiet" disabled={busy} onClick={() => change(n.part, n.what)}>{n.label}</button>)}
       </div>
       <p className="dim">Or set each fact yourself.</p>
       <div className="fields">
@@ -61,8 +61,8 @@ export function Facts({ inputs, change, reset }: Props) {
             </select>
           </label>
         )}
-        <NumberField label="New hires in the company, a month" value={inputs.hires} max={500} set={(n) => change({ hires: n }, `${n} new hires a month`)} />
-        <NumberField label="Extra money, twelve months ($)" value={inputs.budget} max={5000000} step={0.01} set={(n) => change({ budget: n }, `Extra money $${n.toLocaleString("en-US")}`)} />
+        <NumberField label="New hires in the company, a month" value={inputs.hires} max={500} set={(n) => change({ hires: n }, `${n} new hires a month`, false)} />
+        <NumberField label="Extra money, twelve months ($)" value={inputs.budget} max={5000000} step={0.01} set={(n) => change({ budget: n }, `Extra money $${n.toLocaleString("en-US")}`, false)} />
         <label className="check"><input type="checkbox" checked={inputs.contractor} onChange={(e) => change({ contractor: e.target.checked }, e.target.checked ? "A contractor fills gaps" : "No contractor")} /> A contractor may fill gaps, ${inputs.contractor_rate} an hour, up to {inputs.contractor_hours} hours a month per skill</label>
         <button className="quiet" onClick={reset}>Reset sample data</button>
       </div>

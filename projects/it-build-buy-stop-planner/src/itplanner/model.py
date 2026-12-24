@@ -44,6 +44,29 @@ class Item(BaseModel):
     options: Annotated[list[Option], Field(min_length=1, max_length=4)]
 
 
+MAX_ITEMS = 40
+
+
+def check_references(items: list[Item]) -> None:
+    """Raises ValueError with a sentence when the requests do not make sense together."""
+    ids = [i.id for i in items]
+    if len(set(ids)) != len(ids):
+        raise ValueError("two requests have the same id")
+    by_id = {i.id: i for i in items}
+    for item in items:
+        if item.needs and item.needs not in by_id:
+            raise ValueError(f"“{item.title}” needs “{item.needs}”, which is not in the list")
+        seen, at = {item.id}, item.needs
+        while at:
+            if at in seen:
+                raise ValueError(f"“{item.title}” waits for itself")
+            seen.add(at)
+            at = by_id[at].needs
+        for n, option in enumerate(item.options):
+            if any(o.kind == option.kind for o in item.options[:n]):
+                raise ValueError(f"“{item.title}” has two options to {option.kind}")
+
+
 class Person(BaseModel):
     name: Name
     skill: Skill
@@ -72,26 +95,11 @@ class Inputs(BaseModel):
     contractor_rate: Annotated[float, Field(ge=0, le=1000)] = 95
     # Hours a contractor can give per skill and month.
     contractor_hours: Hours = 130
-    items: Annotated[list[Item], Field(min_length=1, max_length=40)]
+    items: Annotated[list[Item], Field(min_length=1, max_length=MAX_ITEMS)]
 
     @model_validator(mode="after")
     def references(self):
-        ids = [i.id for i in self.items]
-        if len(set(ids)) != len(ids):
-            raise ValueError("two requests have the same id")
-        by_id = {i.id: i for i in self.items}
-        for item in self.items:
-            if item.needs and item.needs not in by_id:
-                raise ValueError(f"“{item.title}” needs “{item.needs}”, which is not in the list")
-            seen, at = {item.id}, item.needs
-            while at:
-                if at in seen:
-                    raise ValueError(f"“{item.title}” waits for itself")
-                seen.add(at)
-                at = by_id[at].needs
-            for n, option in enumerate(item.options):
-                if any(o.kind == option.kind for o in item.options[:n]):
-                    raise ValueError(f"“{item.title}” has two options to {option.kind}")
+        check_references(self.items)
         return self
 
 
