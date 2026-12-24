@@ -20,11 +20,11 @@ All teams, people and changes are invented.
 
 ## Try it
 
-1. Look at **Billing** in the table. On raw rates its AI-assisted changes fail 1.2 points less than hand-written ones. Compared like for like they fail 9 points more, so the advice is **Narrow**. The panel below shows the four groups behind that.
+1. Look at **Billing** in the table. On raw rates its AI-assisted changes fail 1.2 points less than hand-written ones. Compared like for like they fail 9 points more, so the advice is **Narrow**.
 2. Under **Review time**, choose **Incident senior A**, keep *Course delivery: assessments* and 2 hours, and press **Lend hours**. Course delivery goes from hold to widen, but Incident reporting drops from widen to hold.
 3. Press **Find loans that cost nobody**. Two people from Mobile lend instead. Course delivery may widen, Integrations goes from narrow to hold, and Incident reporting keeps its widen.
 4. Open **Billing** and pick **Hold** under **Your call**. It shows 5 hours of code a week that nobody can read. **Draft the note** stays off until you write a reason.
-5. Write a reason and press **Draft the note**. The note to the CTO has a line for each team, your reason and the loans.
+5. Write a reason and press **Draft the note**. The note to the CTO lists each team, your reason and the loans.
 
 ## What it does
 
@@ -35,7 +35,7 @@ All teams, people and changes are invented.
 | Review time | Loans between teams, what they change, and who carries more reviews than they have hours for |
 | Note to the CTO | A draft from your calls, worded by a model or by rules |
 | The rules behind the advice | Five limits you can change |
-| Use your own changes and reviewers | Paste or upload two CSV files; bad lines are named by number |
+| Use your own changes and reviewers | Paste or upload two CSV files; bad lines are named |
 
 ## How the AI is kept honest
 
@@ -91,5 +91,5 @@ python -m uvicorn rollout.main:app --port 8080
 - **Time to fail:** changes merged in the last 14 days are left out of the comparison.
 - **Data:** about 2,200 changes over twelve weeks, built from fixed seeds with failures placed on purpose.
 - **Tests:** the comparison and the loans are checked against cases worked out by hand. A simulation of equal teams checks that false alarms stay under 7%.
-- **Limits:** 6,000 changes, 80 reviewers, 10 teams and 2 MB per request. The range is an approximation and is not corrected for looking every fortnight. Who wrote a change is not adjusted for. The 25% extra code per wider step is an assumption you can change.
+- **Limits:** 6,000 changes, 80 reviewers, 10 teams and 2 MB per request. The range is an approximation and is not corrected for looking every fortnight. Authors are not adjusted for. The 25% extra code per wider step is an assumption you can change.
 - **Not included:** sign-in, a live link to a code host, tool costs, and a history of past calls.
