@@ -18,7 +18,7 @@ func Baseline() Install {
 	return Install{
 		ID: "healthy", Name: "Prepared cluster (control)", From: "4.7",
 		Situation: "Air-gapped upgrade from 4.7 with everything in place.",
-		Cluster: Cluster{KubeMinor: 30, AirGapped: true, MirrorImages: slices.Clone(Target.Images), StorageClasses: []string{"fast-ssd"},
+		Cluster: Cluster{KubeMinor: 34, AirGapped: true, Mirror: "registry.internal/ci", MirrorImages: slices.Clone(Target.Images), StorageClasses: []string{"fast-ssd"},
 			FreeMemoryGi: 40, RestrictedPods: true, StoreIssuer: privCA, BackupAgeHours: 3},
 		Values:  goodValues,
 		Rollout: healthyRollout(),
@@ -51,6 +51,8 @@ func Samples() []Install {
 	bank.ID, bank.Name, bank.From = "regulated", "Regulated bank, failed upgrade", "4.5"
 	bank.Situation = "Air-gapped. Upgrade from 4.5 timed out and seven workloads are in trouble. Where do you start?"
 	bank.Cluster.BackupAgeHours = 70
+	// The required stop at 4.7 supports nothing newer than 1.33, so this cluster can make both hops.
+	bank.Cluster.KubeMinor = 33
 	bank.Values = `global:
   imageRegistry: registry.internal/ci
   trustedCAs: []
@@ -70,8 +72,8 @@ telemetry:
 	Fail(&bank, "otel-collector", "Running, not exporting", "otlp export failed: context deadline exceeded")
 
 	odd := Baseline()
-	odd.ID, odd.Name = "unfamiliar", "Unfamiliar cluster shape"
-	odd.Situation = "A cluster nobody on the vendor side has seen: different storage class, restricted pods, one image never mirrored."
+	odd.ID, odd.Name, odd.From = "unfamiliar", "Unfamiliar cluster shape", ""
+	odd.Situation = "First install on a cluster nobody on the vendor side has seen: different storage class, restricted pods, one image never mirrored."
 	odd.Cluster.StorageClasses = []string{"ceph-block"}
 	odd.Cluster.MirrorImages = slices.DeleteFunc(odd.Cluster.MirrorImages, func(s string) bool { return s == "dispatcher:4.8" })
 	odd.Values = `global:
@@ -92,7 +94,7 @@ telemetry:
 	mystery := Baseline()
 	mystery.ID, mystery.Name = "unexplained", "Every check passes, still failing"
 	mystery.Situation = "The cluster looks right but one workload keeps restarting. The tool should not guess."
-	Fail(&mystery, "scheduler", "OOMKilled", "container exceeded its memory limit after 40s")
+	Fail(&mystery, "scheduler", "CrashLoopBackOff", "exit code 139")
 
 	return []Install{bank, odd, mystery, Baseline()}
 }
