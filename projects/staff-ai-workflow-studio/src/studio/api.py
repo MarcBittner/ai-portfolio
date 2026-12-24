@@ -70,9 +70,9 @@ def draft(n: Notes, request: Request) -> dict:
         out = llm.chat(DRAFT_PROMPT, seen["text"], _visitor(request), max_tokens=130, timeout=60)
         # a model can still echo a detail; the same masking runs on the way out
         drafted = engine.redact(out["text"].strip())["text"]
-        if engine.is_follow_up(drafted):
+        if engine.is_follow_up(drafted, seen["text"]):
             return {**seen, "draft": drafted, "source": f"Drafted by a model: {out['label'] or out['tier']}"}
-        source = "The model's answer was not a message to the student, so this is a fixed template."
+        source = "The model's draft failed a check, so this is a fixed template."
     except llm.GatewayUnavailable:
         source = "No model answered, so this is a fixed template."
     return {**seen, "draft": engine.plain_follow_up(seen["text"]), "source": source}

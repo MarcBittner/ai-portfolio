@@ -77,4 +77,11 @@ def test_a_note_said_again_is_not_passed_off_as_a_draft(monkeypatch):
     echo = "Coffee with [student]. Enjoyed cooking, inquired about the dinner team."
     monkeypatch.setattr(llm, "chat", lambda *a, **k: {"text": echo, "tier": "free", "label": "free"})
     r = client.post("/api/draft", json={"notes": SAMPLE_NOTES}).json()
-    assert r["draft"].startswith("Hi [student]") and "not a message" in r["source"]
+    assert r["draft"].startswith("Hi [student]") and "failed a check" in r["source"]
+
+
+def test_a_draft_with_an_invented_price_is_replaced(monkeypatch):
+    made_up = "Hi [student], the spring trip costs you $50."
+    monkeypatch.setattr(llm, "chat", lambda *a, **k: {"text": made_up, "tier": "free", "label": "free"})
+    r = client.post("/api/draft", json={"notes": SAMPLE_NOTES}).json()
+    assert "$50" not in r["draft"] and "failed a check" in r["source"]

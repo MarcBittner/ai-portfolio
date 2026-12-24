@@ -98,9 +98,13 @@ def plain_follow_up(text: str) -> str:
     )
 
 
-def is_follow_up(draft: str) -> bool:
-    """A message to the student, not the note said again."""
-    return bool(re.match(r"(Hi|Hello|Hey|Dear)\b", draft) and re.search(r"\byou(r)?\b", draft, re.I))
+def is_follow_up(draft: str, notes: str) -> bool:
+    """A message to the student with no figure the notes do not hold."""
+    return bool(
+        re.match(r"(Hi|Hello|Hey|Dear) \[student\]", draft)
+        and re.search(r"\byou(r)?\b", draft, re.I)
+        and set(re.findall(r"\d+", draft)) <= set(re.findall(r"\d+", notes))
+    )
 
 
 DISMISSIVE = re.compile(

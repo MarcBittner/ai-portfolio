@@ -38,7 +38,7 @@ All teams, people and figures are invented.
 - **Written rules sort the steps, not the model.** The rules are a short function a team can read and argue with. They know only the data class and step type someone has labelled.
 - **Personal details are masked before the model is asked.** Emails, phone numbers and names after phrases such as "Coffee with" are replaced. A name written another way gets through, so a person still has to look.
 - **A sensitive note is held back.** A word list catches health, loss, conduct and confidence. It misses anything phrased without those words.
-- **A weak answer is replaced.** A model reply that dismisses the worry, makes a promise or leaves the colleague no say is swapped for a written one, and so is a draft that does not greet the student and speak to them. The page says so. The checks match words, not meaning.
+- **A weak answer is replaced.** A model reply that dismisses the worry, makes a promise or leaves the colleague no say is swapped for a written one, and so is a draft that does not greet the student or that adds a number the note does not have. The page says so. The checks match words, not meaning.
 - **The page says who answered.** Each draft is labelled with the model tier, or says that fixed text was used.
 
 ![The drafting step showing the masked note and the draft](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/staff-ai-workflow-studio/docs/drafting.webp)
