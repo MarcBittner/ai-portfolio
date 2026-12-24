@@ -1,0 +1,10 @@
+employee_id,upn,status,app_assigned
+e100,vkeller@marlowetench.example,active,yes
+e101,mdubois@marlowetench.example,active,yes
+e102,anlind@marlowetench.example,active,yes
+e103,anlindh@marlowetench.example,active,yes
+e104,gsoto@marlowetench.example,active,yes
+e105,ypark@marlowetench.example,active,yes
+e106,efrost@marlowetench.example,active,yes
+e107,bcole@marlowetench.example,active,yes
+e108,iquist@marlowetench.example,active,no
