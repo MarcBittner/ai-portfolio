@@ -1,0 +1,511 @@
+[
+ {
+  "id": "p01",
+  "title": "Seats for the new branch",
+  "date": "2026-10-06",
+  "lines": [
+   {
+    "side": "customer",
+    "speaker": "Customer",
+    "text": "We have approved $30,000 for this year."
+   },
+   {
+    "side": "customer",
+    "speaker": "Customer",
+    "text": "We will sign on October 23."
+   },
+   {
+    "side": "rep",
+    "speaker": "Rep",
+    "text": "I will send the order form by October 9."
+   }
+  ],
+  "truth": {
+   "amount": "30000",
+   "close_date": "2026-10-23",
+   "task": [
+    "2026-10-09",
+    [
+     2
+    ]
+   ]
+  }
+ },
+ {
+  "id": "p02",
+  "title": "Security review",
+  "date": "2026-10-08",
+  "lines": [
+   {
+    "side": "customer",
+    "speaker": "Customer",
+    "text": "Folderwick is in the running too."
+   },
+   {
+    "side": "customer",
+    "speaker": "Customer",
+    "text": "Our signature date is November 6."
+   },
+   {
+    "side": "rep",
+    "speaker": "Rep",
+    "text": "I will share the security answers by October 14."
+   }
+  ],
+  "truth": {
+   "competitor": "Folderwick",
+   "close_date": "2026-11-06",
+   "task": [
+    "2026-10-14",
+    [
+     2
+    ]
+   ]
+  }
+ },
+ {
+  "id": "p03",
+  "title": "First call after the audit",
+  "date": "2026-10-13",
+  "lines": [
+   {
+    "side": "customer",
+    "speaker": "Customer",
+    "text": "If the audit goes well we could sign by November 20."
+   },
+   {
+    "side": "customer",
+    "speaker": "Customer",
+    "text": "We left Folderwick two years ago."
+   },
+   {
+    "side": "rep",
+    "speaker": "Rep",
+    "text": "I will call you on October 20."
+   }
+  ],
+  "truth": {
+   "task": [
+    "2026-10-20",
+    [
+     2
+    ]
+   ]
+  }
+ },
+ {
+  "id": "p04",
+  "title": "Supplier change",
+  "date": "2026-10-15",
+  "lines": [
+   {
+    "side": "customer",
+    "speaker": "Customer",
+    "text": "Our contract with the current supplier ends on December 31."
+   },
+   {
+    "side": "customer",
+    "speaker": "Customer",
+    "text": "Docuvane quoted us last week."
+   },
+   {
+    "side": "customer",
+    "speaker": "Customer",
+    "text": "I will send you our vendor form by October 22."
+   }
+  ],
+  "truth": {
+   "competitor": "Docuvane",
+   "task": [
+    "2026-10-22",
+    [
+     2
+    ]
+   ]
+  }
+ },
+ {
+  "id": "p05",
+  "title": "Demo request",
+  "date": "2026-10-20",
+  "lines": [
+   {
+    "side": "rep",
+    "speaker": "Rep",
+    "text": "I want this signed by October 30."
+   },
+   {
+    "side": "customer",
+    "speaker": "Customer",
+    "text": "The paperwork gets signed on November 13."
+   },
+   {
+    "side": "customer",
+    "speaker": "Customer",
+    "text": "You are up against Inkwarden."
+   },
+   {
+    "side": "rep",
+    "speaker": "Rep",
+    "text": "I will book the demo for October 27."
+   }
+  ],
+  "truth": {
+   "close_date": "2026-11-13",
+   "competitor": "Inkwarden",
+   "task": [
+    "2026-10-27",
+    [
+     3
+    ]
+   ]
+  }
+ },
+ {
+  "id": "p06",
+  "title": "Quote for two offices",
+  "date": "2026-10-22",
+  "lines": [
+   {
+    "side": "customer",
+    "speaker": "Customer",
+    "text": "We will close this on November 25."
+   },
+   {
+    "side": "customer",
+    "speaker": "Customer",
+    "text": "Please do not email me, call instead."
+   },
+   {
+    "side": "rep",
+    "speaker": "Rep",
+    "text": "I will prepare the quote by October 28."
+   }
+  ],
+  "truth": {
+   "close_date": "2026-11-25",
+   "email_permission": "No email",
+   "task": [
+    "2026-10-28",
+    [
+     2
+    ]
+   ]
+  }
+ },
+ {
+  "id": "p07",
+  "title": "Reference check",
+  "date": "2026-10-27",
+  "lines": [
+   {
+    "side": "customer",
+    "speaker": "Customer",
+    "text": "We spent $12,000 on the old tool."
+   },
+   {
+    "side": "customer",
+    "speaker": "Customer",
+    "text": "My old team ran Docuvane."
+   },
+   {
+    "side": "rep",
+    "speaker": "Rep",
+    "text": "I will send three references by October 30."
+   },
+   {
+    "side": "customer",
+    "speaker": "Customer",
+    "text": "We sign on the first working day, so December 1."
+   }
+  ],
+  "truth": {
+   "close_date": "2026-12-01",
+   "task": [
+    "2026-10-30",
+    [
+     2
+    ]
+   ]
+  }
+ },
+ {
+  "id": "p08",
+  "title": "Technical questions",
+  "date": "2026-10-29",
+  "lines": [
+   {
+    "side": "customer",
+    "speaker": "Customer",
+    "text": "We can sign by December 4."
+   },
+   {
+    "side": "customer",
+    "speaker": "Customer",
+    "text": "Inkwarden is also on our list."
+   },
+   {
+    "side": "rep",
+    "speaker": "Rep",
+    "text": "Let me set up a call with our engineer on November 3."
+   }
+  ],
+  "truth": {
+   "close_date": "2026-12-04",
+   "competitor": "Inkwarden",
+   "task": [
+    "2026-11-03",
+    [
+     2
+    ]
+   ]
+  }
+ },
+ {
+  "id": "p09",
+  "title": "Final price",
+  "date": "2026-11-03",
+  "lines": [
+   {
+    "side": "customer",
+    "speaker": "Customer",
+    "text": "You have our yes."
+   },
+   {
+    "side": "customer",
+    "speaker": "Customer",
+    "text": "The number we agreed is $64,500."
+   },
+   {
+    "side": "customer",
+    "speaker": "Customer",
+    "text": "We sign on November 17."
+   },
+   {
+    "side": "rep",
+    "speaker": "Rep",
+    "text": "I will send the contract by November 4."
+   }
+  ],
+  "truth": {
+   "stage": "Verbal yes",
+   "amount": "64500",
+   "close_date": "2026-11-17",
+   "task": [
+    "2026-11-04",
+    [
+     3
+    ]
+   ]
+  }
+ },
+ {
+  "id": "p10",
+  "title": "Budget round",
+  "date": "2026-11-05",
+  "lines": [
+   {
+    "side": "customer",
+    "speaker": "Customer",
+    "text": "We will not sign before January 15."
+   },
+   {
+    "side": "customer",
+    "speaker": "Customer",
+    "text": "Folderwick is cheaper than you."
+   },
+   {
+    "side": "rep",
+    "speaker": "Rep",
+    "text": "I will call you on November 12."
+   }
+  ],
+  "truth": {
+   "competitor": "Folderwick",
+   "task": [
+    "2026-11-12",
+    [
+     2
+    ]
+   ]
+  }
+ },
+ {
+  "id": "p11",
+  "title": "Scanning rooms",
+  "date": "2026-11-10",
+  "lines": [
+   {
+    "side": "customer",
+    "speaker": "Customer",
+    "text": "Let us sign on December 11."
+   },
+   {
+    "side": "customer",
+    "speaker": "Customer",
+    "text": "We use Inkwarden for scanning and that stays."
+   },
+   {
+    "side": "rep",
+    "speaker": "Rep",
+    "text": "I will send the revised quote by November 13."
+   }
+  ],
+  "truth": {
+   "close_date": "2026-12-11",
+   "task": [
+    "2026-11-13",
+    [
+     2
+    ]
+   ]
+  }
+ },
+ {
+  "id": "p12",
+  "title": "Pricing questions",
+  "date": "2026-11-12",
+  "lines": [
+   {
+    "side": "customer",
+    "speaker": "Customer",
+    "text": "Take me off the email list please."
+   },
+   {
+    "side": "customer",
+    "speaker": "Customer",
+    "text": "We plan to sign on December 18."
+   },
+   {
+    "side": "rep",
+    "speaker": "Rep",
+    "text": "I will get you the pricing by November 16."
+   }
+  ],
+  "truth": {
+   "email_permission": "No email",
+   "close_date": "2026-12-18",
+   "task": [
+    "2026-11-16",
+    [
+     2
+    ]
+   ]
+  }
+ },
+ {
+  "id": "p13",
+  "title": "Legal is done",
+  "date": "2026-11-17",
+  "lines": [
+   {
+    "side": "customer",
+    "speaker": "Customer",
+    "text": "Legal clears it and we sign December 9."
+   },
+   {
+    "side": "customer",
+    "speaker": "Customer",
+    "text": "I will send the signed form by November 24."
+   }
+  ],
+  "truth": {
+   "close_date": "2026-12-09",
+   "task": [
+    "2026-11-24",
+    [
+     1
+    ]
+   ]
+  }
+ },
+ {
+  "id": "p14",
+  "title": "Summary for the board",
+  "date": "2026-11-19",
+  "lines": [
+   {
+    "side": "rep",
+    "speaker": "Rep",
+    "text": "I will share the summary by November 26."
+   },
+   {
+    "side": "customer",
+    "speaker": "Customer",
+    "text": "That is a holiday here, make it December 1."
+   }
+  ],
+  "truth": {
+   "task": [
+    "2026-12-01",
+    [
+     0,
+     1
+    ]
+   ]
+  }
+ },
+ {
+  "id": "p15",
+  "title": "Small office",
+  "date": "2026-11-24",
+  "lines": [
+   {
+    "side": "customer",
+    "speaker": "Customer",
+    "text": "The budget is $22,000."
+   },
+   {
+    "side": "customer",
+    "speaker": "Customer",
+    "text": "Signing is set for January 8."
+   },
+   {
+    "side": "rep",
+    "speaker": "Rep",
+    "text": "I will call you on December 2."
+   }
+  ],
+  "truth": {
+   "amount": "22000",
+   "close_date": "2027-01-08",
+   "task": [
+    "2026-12-02",
+    [
+     2
+    ]
+   ]
+  }
+ },
+ {
+  "id": "p16",
+  "title": "Price objection",
+  "date": "2026-12-01",
+  "lines": [
+   {
+    "side": "customer",
+    "speaker": "Customer",
+    "text": "We would sign on December 22 if the price drops."
+   },
+   {
+    "side": "customer",
+    "speaker": "Customer",
+    "text": "Docuvane is still in the race."
+   },
+   {
+    "side": "rep",
+    "speaker": "Rep",
+    "text": "I will prepare a new price by December 3."
+   }
+  ],
+  "truth": {
+   "competitor": "Docuvane",
+   "task": [
+    "2026-12-03",
+    [
+     2
+    ]
+   ]
+  }
+ }
+]

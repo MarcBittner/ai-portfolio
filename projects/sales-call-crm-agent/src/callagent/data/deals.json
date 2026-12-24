@@ -1,0 +1,32 @@
+[
+ {
+  "id": "D-101",
+  "account": "Harrow Lane Clinics",
+  "contact": "Owen",
+  "amount": "36000",
+  "close_date": "2027-01-29",
+  "competitor": "",
+  "stage": "Evaluation",
+  "email_permission": "Allowed"
+ },
+ {
+  "id": "D-102",
+  "account": "Quarry Street Dental",
+  "contact": "Mina",
+  "amount": "18500",
+  "close_date": "2027-01-22",
+  "competitor": "",
+  "stage": "Negotiation",
+  "email_permission": "Allowed"
+ },
+ {
+  "id": "D-103",
+  "account": "Millbrook Tiles",
+  "contact": "Petra",
+  "amount": "9600",
+  "close_date": "2027-02-26",
+  "competitor": "",
+  "stage": "Evaluation",
+  "email_permission": "Allowed"
+ }
+]
