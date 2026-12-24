@@ -5,7 +5,8 @@ name: projects-ci
 on:
   push:
     branches: [main]
-    paths: ["projects/**"]
+    # A push that changes only READMEs and pictures has nothing to test.
+    paths: ["projects/**", "!projects/*/README.md", "!projects/*/docs/**"]
   schedule:
     - cron: "23 9 * * *"
   workflow_dispatch:
