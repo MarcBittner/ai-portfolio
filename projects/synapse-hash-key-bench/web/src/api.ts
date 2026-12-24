@@ -7,7 +7,7 @@ export interface TableInfo { name: string; columns: { name: string; type: string
 export interface QueryIn { name: string; runs: number; sql: string }
 export interface Setup { designs: Record<string, string>; loads: Record<string, number>; queries: QueryIn[]; guests: number; move_factor: number }
 export interface Sample extends Setup { shares: number[]; scale: number; tables: TableInfo[] }
-export interface Counted extends Spread { value: string; value_rows: number; keys: number; empty: number; largest_key_skew: number }
+export interface Counted extends Spread { value: string; value_rows: number; keys: number; empty: number; largest_key_skew: number; other_rows: number }
 
 async function call<T>(path: string, body?: unknown): Promise<T> {
   let res: Response;
@@ -23,4 +23,4 @@ async function call<T>(path: string, body?: unknown): Promise<T> {
 
 export const loadSample = () => call<Sample>("/api/sample");
 export const runBench = (s: Setup) => call<Bench>("/api/bench", s);
-export const countKeys = (text: string) => call<Counted>("/api/counts", { text });
+export const countKeys = (text: string, total: number | null) => call<Counted>("/api/counts", { text, total });

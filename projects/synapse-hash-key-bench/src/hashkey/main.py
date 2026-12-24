@@ -24,7 +24,7 @@ warehouse = Warehouse()
 class QueryIn(BaseModel):
     name: str = Field(max_length=80)
     runs: int = Field(ge=0, le=100_000)
-    sql: str = Field(max_length=4000)
+    sql: str = Field(max_length=20_000)  # the reader of one query refuses more than 4,000 without stopping the others
 
 
 class BenchIn(BaseModel):
@@ -37,6 +37,7 @@ class BenchIn(BaseModel):
 
 class CountsIn(BaseModel):
     text: str = Field(max_length=600_000)
+    total: int | None = Field(default=None, ge=1, le=10**15)
 
 
 @app.exception_handler(ReaderError)
@@ -47,6 +48,10 @@ async def reader_error(_: Request, e: ReaderError) -> JSONResponse:
 @app.exception_handler(RequestValidationError)
 async def shape_error(_: Request, e: RequestValidationError) -> JSONResponse:
     first = e.errors()[0]
+    if first["loc"][-1] == "text" and first["type"] == "string_too_long":
+        return JSONResponse({"message": "The pasted list is longer than 600,000 characters. Paste fewer keys."}, 422)
+    if first["loc"][-1] == "total":
+        return JSONResponse({"message": "Rows in the whole table: write a whole number above 0."}, 422)
     where = " ".join(str(x) for x in first["loc"][1:])
     return JSONResponse({"message": f"{where or 'Request'}: {first['msg']}."}, 422)
 
@@ -138,7 +143,7 @@ def bench(body: BenchIn) -> dict:
 
 @app.post("/api/counts")
 def counts(body: CountsIn) -> dict:
-    return spread_of_counts(body.text)
+    return spread_of_counts(body.text, body.total)
 
 
 web = Path(os.environ.get("WEB_DIST", Path(__file__).resolve().parents[2] / "web" / "dist"))

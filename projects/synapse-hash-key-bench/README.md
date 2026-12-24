@@ -21,7 +21,7 @@ The store, its orders and its customers are invented.
 ## Try it
 
 1. Look at **Tables today**. Orders without an account all carry `customer_key` = -1, so one red bar holds 23.1% of the order lines.
-2. Under **What to rebuild first** press "Rebuild 2 tables". The week falls from 1,313 GB to 108 GB. The page says why, and shows the bars after the rebuild.
+2. Press **Show what to rebuild first**. It picks "Rebuild 2 tables". The week falls from 1,313 GB of work to 108 GB. The page says why, and shows the bars after the rebuild.
 3. Open **Show the change script** for the T-SQL: new table, statistics, row count check, swap and undo.
 4. Press **Use this design**, then "Rebuild 2 tables" once more. Now `fact_card_payment` matters: its order number is text, so it does not sit with the orders.
 5. Press **Reset sample data**. Set **Orders without an account** to 0% and the runs of **Customers due for a refill** to 3000. The order lines now stay on the customer.
@@ -33,15 +33,15 @@ The store, its orders and its customers are invented.
 | Tables today | Rows, distribution and fullest share of each table, with the 60 bars |
 | What to rebuild first | The best design for one rebuild, two rebuilds and so on, with reasons and script |
 | The week's queries | Runs, GB read and GB moved. Open one to see its steps or edit its SQL |
-| Check a key from your own pool | Paste keys with row counts and see how they spread |
+| Check a key from your own pool | Paste your largest keys and the size of the table, and see how the rows spread |
 
 ## Why it is built this way
 
 - **Skew is counted, not estimated.** The sample rows are hashed into 60 places and counted, for each key and each joined result. The sample has 300,000 order lines, and one row of a large table stands for 500.
 - **Each query gets the cheapest plan the rules allow.** The planner tries the join orders, and for each join a shuffle, a broadcast or no move. It is a model of the pool's optimizer, not the optimizer itself.
-- **The next rebuild has to earn its place.** The search compares the possible designs of the six tables. A further rebuild is listed only if it saves 1% of today's week.
-- **A number kept as text is caught.** Equal order numbers of different types land in different places. The script rebuilds the column as `BIGINT`, says how many values are no numbers, and keeps their text.
-- **The assumption about moving data is yours.** The app counts a moved GB like four that are read. You can change that, and the order of the rebuilds may change with it.
+- **The next rebuild has to earn its place.** The search compares the possible designs of the six tables. A further rebuild is listed only if it saves 1% of today's week for each table it adds. Indexes and partitions are not compared.
+- **A number kept as text is caught.** The sample has one such column, the order number of the card payments. Equal order numbers of different types land in different places. The script rebuilds the column as `BIGINT`, says how many values are no numbers, and keeps their text.
+- **The assumption about moving data is yours.** The app counts a moved GB like four that are read. That is a guess, not a measurement. You can change it, and the order of the rebuilds may change with it.
 
 ![Before and after a rebuild, with the cost of each query](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/synapse-hash-key-bench/docs/detail.png)
 
@@ -83,9 +83,10 @@ pytest -q
 
 ## Technical details
 
-- **Cost:** a step costs the GB that its busiest distribution reads, joins or receives. Widths are uncompressed, and text counts as half full. Seconds are not predicted.
+- **Work:** runs × (GB read + 4 × GB moved). A step counts the GB that its busiest distribution reads, joins or receives. Widths are uncompressed, and text counts as half full. Seconds are not predicted.
 - **Privacy:** the server writes no file. Counts for the SQL you send stay in memory until newer ones push them out or it restarts. The browser tab keeps your changes.
-- **SQL it reads:** one SELECT with up to 5 tables, JOIN and LEFT JOIN on equal columns, WHERE and GROUP BY. It refuses subqueries, WITH, UNION and window functions with a sentence.
+- **SQL it reads:** one SELECT with up to 5 tables, JOIN and LEFT JOIN on equal columns, WHERE and GROUP BY. It refuses subqueries, WITH, UNION and window functions with a sentence, and joins that need too much memory or time.
 - **Hash:** DuckDB's hash stands in for the pool's own. The share of a common value is the same, the number of its distribution is not.
+- **Pasted keys:** up to 20,000. The rows of the other keys are taken as evenly spread.
 - **Replicated tables:** offered up to 2 GB. Building the copies again after each load is part of the week.
 - **Not included:** a connection to a real pool, partitions, Spark pools, load on the pool from several queries at once. The script was not run on Synapse.

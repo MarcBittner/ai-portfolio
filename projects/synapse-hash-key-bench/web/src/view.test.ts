@@ -1,6 +1,6 @@
 import { expect, test } from "vitest";
 import type { Bench, Rung, Spread } from "./api";
-import { gb, million, reasons, spreadStory } from "./view";
+import { askedIndex, gb, million, reasons, spreadStory } from "./view";
 
 const even: Spread = { rows: Array(60).fill(100), hot: 0, skew: 1, value: "1", value_rows: 5 };
 const hot: Spread = { rows: [...Array(59).fill(100), 1100], hot: 59, skew: 9.4, value: "-1", value_rows: 1000 };
@@ -22,6 +22,13 @@ test("says what a rebuild helps and what it hurts", () => {
   expect(text[0]).toMatch(/HASH\(a\) becomes HASH\(b\).*9.4× to 1.0×/);
   expect(text[1]).toMatch(/"Sales": 40.0 GB less/);
   expect(text[2]).toMatch(/"Refill": 3.00 GB more/);
+});
+
+test("a removed query does not lend its numbers to the next one", () => {
+  const [a, b, c] = ["a", "b", "c"].map((name) => ({ name, runs: 1, sql: "" }));
+  expect([0, 1].map((i) => askedIndex([a, b, c], [a, c], i))).toEqual([0, 2]);
+  expect(askedIndex([a, b], [a, { ...b, runs: 2 }], 1)).toBe(1);
+  expect(askedIndex([a], [a, b], 1)).toBe(-1);
 });
 
 test("numbers stay short", () => {

@@ -30,7 +30,7 @@ class Week:
 
 
 def ladder(week: Week, today: dict[str, Design]) -> list[dict]:
-    """The best designs with no rebuild, one, two and so on, until another one saves too little."""
+    """The best designs with no rebuild, one, two and so on. Each table more has to save enough; two may only pay together."""
     options = candidates()
     names = list(options)
     best: dict[int, tuple[float, dict[str, Design]]] = {}
@@ -46,7 +46,8 @@ def ladder(week: Week, today: dict[str, Design]) -> list[dict]:
         if changes not in best:
             break
         cost, designs = best[changes]
-        if rungs[-1]["cost"] - cost < WORTH * now:
-            break
+        more = changes - len(rungs[-1]["changed"])
+        if rungs[-1]["cost"] - cost < max(WORTH * now * more, 1e-9):
+            continue
         rungs.append({"cost": cost, "designs": designs, "changed": [n for n in names if designs[n] != today[n]]})
     return rungs

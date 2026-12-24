@@ -20,6 +20,12 @@ export function spreadStory(s: Spread, column: string): { hot: boolean; text: st
   };
 }
 
+/** Where a query of the page stands in the last answer; the page may have gained, lost or edited one since. */
+export function askedIndex(asked: QueryIn[], now: QueryIn[], i: number): number {
+  const at = asked.indexOf(now[i]);
+  return at >= 0 ? at : asked.length === now.length ? i : -1;
+}
+
 /** Why a step of the ladder is worth it: the spread it changes and the query it helps most. */
 export function reasons(bench: Bench, rung: Rung, queries: QueryIn[]): string[] {
   const today = bench.rungs[0];

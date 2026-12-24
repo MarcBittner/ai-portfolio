@@ -24,7 +24,8 @@ def rebuild(table: str, design: Design, used: set[str], lost: int = 0) -> str:
     else:
         index = "HEAP" if row_count(table) < COLUMNSTORE_ROWS / 10 else "CLUSTERED COLUMNSTORE INDEX"
         why = "small table" if index == "HEAP" else "under 60 million rows, so row groups stay below one million; still far smaller to scan than a heap"
-    out = [f"-- {table}: {design.label()}", f"-- Index: {why}."]
+    out = [f"-- {table}: {design.label()}", f"-- Index: {why}.",
+           "-- Stop the loads of this table first. The new table has no GRANTs, constraints or extra indexes: add yours before the swap."]
     if fixed:
         out.append(f"-- {lost:,} values of {', '.join(fixed)} are not numbers. They become NULL and stay readable in {fixed[0]}_text.")
     out += [
@@ -36,10 +37,10 @@ def rebuild(table: str, design: Design, used: set[str], lost: int = 0) -> str:
         "",
         *(f"CREATE STATISTICS st_{table}_{c} ON dbo.{table}_new ({c});" for c in sorted(used)),
         "",
-        "-- Swap only when no row is missing.",
+        "-- Swap only when the row counts agree. An update made meanwhile would not show in the count, so keep loads stopped.",
         "DECLARE @old BIGINT, @new BIGINT;",
-        f"SELECT @old = COUNT_BIG(*) FROM dbo.{table};",
-        f"SELECT @new = COUNT_BIG(*) FROM dbo.{table}_new;",
+        f"SET @old = (SELECT COUNT_BIG(*) FROM dbo.{table});",
+        f"SET @new = (SELECT COUNT_BIG(*) FROM dbo.{table}_new);",
         "IF @old = @new",
         "BEGIN",
         f"    RENAME OBJECT dbo.{table} TO {table}_old;",

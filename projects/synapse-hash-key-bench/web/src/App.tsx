@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { countKeys, loadSample, runBench, type Bench, type Counted, type QueryIn, type Sample, type Setup, type Spread, type Step } from "./api";
-import { gb, million, reasons, spreadStory, times, whole } from "./view";
+import { askedIndex, gb, million, reasons, spreadStory, times, whole } from "./view";
 
 const KEEP = "synapse-hash-key-bench";
 const EXAMPLE = "customer_key,rows\n-1,31400000\n20417,8200\n9921,7900\n77310,7450\n4402,7100\n18836,6900\n60215,6650\n31,6500";
@@ -44,7 +44,7 @@ const Steps = ({ steps }: { steps: Step[] }) => (
 export function App() {
   const [sample, setSample] = useState<Sample>();
   const [setup, setSetup] = useState<Setup>();
-  const [bench, setBench] = useState<Bench>();
+  const [answer, setAnswer] = useState<{ bench: Bench; asked: Setup }>(); // the numbers and the setup they belong to
   const [table, setTable] = useState("fact_order_line");
   const [rung, setRung] = useState(0);
   const [open, setOpen] = useState<number>();
@@ -52,9 +52,12 @@ export function App() {
   const [busy, setBusy] = useState(false);
   const [note, setNote] = useState("");
   const [pasted, setPasted] = useState(EXAMPLE);
+  const [total, setTotal] = useState("150000000");
   const [counted, setCounted] = useState<Counted>();
+  const [counting, setCounting] = useState(false);
   const [countError, setCountError] = useState("");
   const turn = useRef(0);
+  const advice = useRef<HTMLElement>(null);
 
   const load = () => {
     setError("");
@@ -68,32 +71,34 @@ export function App() {
     setBusy(true);
     const wait = setTimeout(() => {
       runBench(setup).then(
-        (b) => { if (id === turn.current) { setBench(b); setError(""); setRung((r) => Math.min(r, b.rungs.length - 1)); } },
+        (b) => { if (id === turn.current) { setAnswer({ bench: b, asked: setup }); setError(""); setRung((r) => Math.min(r, b.rungs.length - 1)); } },
         (e: Error) => { if (id === turn.current) setError(e.message); },
       ).finally(() => { if (id === turn.current) setBusy(false); });
     }, 250);
     return () => clearTimeout(wait);
   }, [setup]);
 
-  if (!sample || !setup || !bench) {
+  if (!sample || !setup || !answer) {
     return <main><h1>Synapse Hash Key Bench</h1><p className={error ? "notice bad" : "notice"} role="status">{error || "Counting the sample rows."}</p>
       {error && <button className="primary" onClick={() => { if (sample) setSetup(setupOf(sample)); else load(); }}>{sample ? "Reset sample data" : "Try again"}</button>}</main>;
   }
 
+  const { bench, asked } = answer;
   const change = (part: Partial<Setup>) => { setNote(""); setSetup({ ...setup, ...part }); };
   const changeQuery = (i: number, part: Partial<QueryIn>) => change({ queries: setup.queries.map((q, k) => (k === i ? { ...q, ...part } : q)) });
   const today = bench.rungs[0];
   const chosen = bench.rungs[rung] ?? today;
   const info = sample.tables.find((t) => t.name === table)!;
   const after = rung > 0 ? chosen.tables[table] : undefined;
+  const pick = (i: number) => { setRung(i); if (i && !bench.rungs[i].changed.includes(table)) setTable(bench.rungs[i].changed[0]); };
   const reset = () => { setSetup(setupOf(sample)); setTable("fact_order_line"); setRung(0); setOpen(undefined); setNote("The sample is back."); };
   const use = () => {
-    setNote(`${chosen.changed.join(", ")} now ${chosen.changed.length > 1 ? "have" : "has"} the new design. ${gb(today.cost)} GB a week became ${gb(chosen.cost)} GB.`);
+    setNote(`${chosen.changed.join(", ")} now ${chosen.changed.length > 1 ? "have" : "has"} the new design. ${gb(today.cost)} GB of work a week became ${gb(chosen.cost)} GB.`);
     setSetup({ ...setup, designs: chosen.designs });
     setRung(0);
   };
-  const copy = () => navigator.clipboard.writeText(chosen.script).then(() => setNote("The script is copied."), () => setNote("The browser did not allow copying. Select the text and copy it."));
-  const count = () => { setCountError(""); countKeys(pasted).then(setCounted, (e: Error) => { setCounted(undefined); setCountError(e.message); }); };
+  const copy = () => Promise.resolve().then(() => navigator.clipboard.writeText(chosen.script)).then(() => setNote("The script is copied."), () => setNote("The browser did not allow copying. Select the text and copy it."));
+  const count = () => { setCountError(""); setCounting(true); countKeys(pasted, total.trim() ? Number(total.replace(/[ ,_]/g, "")) || 0 : null).then(setCounted, (e: Error) => { setCounted(undefined); setCountError(e.message); }).finally(() => setCounting(false)); };
 
   return (
     <main>
@@ -101,29 +106,32 @@ export function App() {
         <p className="brand">Synapse Hash Key Bench</p>
         <h1>A query is as slow as the fullest of its 60 distributions.</h1>
         <p className="lead">For the data engineer who owns a Synapse dedicated SQL pool. It counts where your rows land for each hash key, works out which queries have to move data, and tells you which tables are worth rebuilding first.</p>
+        <p className="row"><button className="primary" onClick={() => { pick(bench.rungs.length - 1); advice.current?.scrollIntoView({ behavior: "smooth", block: "start" }); }}>Show what to rebuild first</button>
+          <span className="hint">You start with an invented web store whose tables are spread badly. Change its tables and queries, or check a key of your own in part 4.</span></p>
       </header>
 
       <div className="columns">
         <section aria-label="Tables today">
           <h2>1. Tables today</h2>
-          <div className="scroll"><table>
+          <div className="scroll"><table className="tables">
             <thead><tr><th>Table</th><th className="num">Rows</th><th>Distribution</th><th className="num">Fullest</th></tr></thead>
             <tbody>{sample.tables.map((t) => {
               const s = bench.tables[t.name];
               return (
                 <tr key={t.name} className={t.name === table ? "on" : ""}>
-                  <td><button className="link" aria-pressed={t.name === table} onClick={() => setTable(t.name)}>{t.name}</button></td>
-                  <td className="num">{million(t.rows)}</td>
-                  <td><select aria-label={`Distribution of ${t.name}`} value={setup.designs[t.name]} onChange={(e) => { setTable(t.name); change({ designs: { ...setup.designs, [t.name]: e.target.value } }); }}>
+                  <td className="name"><button className="link" aria-pressed={t.name === table} onClick={() => setTable(t.name)}>{t.name}</button></td>
+                  <td className="num" data-label="Rows">{million(t.rows)}</td>
+                  <td className="pick"><select aria-label={`Distribution of ${t.name}`} value={setup.designs[t.name]} onChange={(e) => { setTable(t.name); change({ designs: { ...setup.designs, [t.name]: e.target.value } }); }}>
                     {t.options.map((o) => <option key={o}>{o}</option>)}
                   </select></td>
-                  <td className={`num ${s.skew >= 1.5 ? "red" : ""}`}>{times(s.skew)}</td>
+                  <td data-label="Fullest" className={`num ${s.skew >= 1.5 ? "red" : ""}`}>{times(s.skew)}</td>
                 </tr>
               );
             })}</tbody>
           </table></div>
-          <h3>{table} on its 60 distributions, {setup.designs[table]}</h3>
-          <Bars spread={bench.tables[table]} column={columnOf(setup.designs[table])} label={`${table} today`} />
+          <h3>{table} on its 60 distributions, {asked.designs[table]}</h3>
+          <p className="hint">"Fullest" compares the fullest distribution with an even share. 1.0× is ideal.</p>
+          <Bars spread={bench.tables[table]} column={columnOf(asked.designs[table])} label={`${table} today`} />
           <p className="hint">{info.columns.map((c) => `${c.name} ${c.type}`).join(", ")}</p>
           <div className="knobs">
             <label>Orders without an account
@@ -136,52 +144,53 @@ export function App() {
           </div>
         </section>
 
-        <section aria-label="What to rebuild" aria-busy={busy}>
+        <section ref={advice} aria-label="What to rebuild" aria-busy={busy}>
           <h2>2. What to rebuild first</h2>
-          {error && <p className="notice bad" role="alert">{error} The numbers below are from before this change.</p>}
-          <p className="total"><b>{gb(today.cost)} GB</b> a week go through the busiest distribution today{busy ? ", counting again..." : "."}</p>
+          {error && <p className="notice bad" role="alert">{error} The numbers below are from before this change. <button onClick={() => setSetup({ ...setup })}>Try again</button></p>}
+          <p className="total"><b>{gb(today.cost)} GB</b> of work a week for the busiest distribution today{busy ? ", counting again..." : "."}</p>
           {bench.rungs.length === 1
-            ? <p className="notice good">No rebuild saves 1% of the week. Keep these designs.</p>
+            ? <p className="notice good">{today.cost ? "No rebuild saves 1% of the week. Keep these designs." : "No query runs, so there is nothing to save. Set the runs a week in part 3."}</p>
             : <div className="ladder" role="group" aria-label="Number of rebuilds">
               {bench.rungs.map((r, i) => (
-                <button key={i} aria-pressed={i === rung} onClick={() => { setRung(i); if (i && !r.changed.includes(table)) setTable(r.changed[0]); }}>
-                  <b>{i === 0 ? "No rebuild" : i === 1 ? "Rebuild 1 table" : `Rebuild ${i} tables`}</b>
-                  <span className="meter"><i style={{ width: `${(r.cost / today.cost) * 100}%` }} /></span>
+                <button key={i} aria-pressed={i === rung} onClick={() => pick(i)}>
+                  <b>{i === 0 ? "No rebuild" : r.changed.length === 1 ? "Rebuild 1 table" : `Rebuild ${r.changed.length} tables`}</b>
+                  <span className="meter"><i style={{ width: `${(today.cost ? r.cost / today.cost : 0) * 100}%` }} /></span>
                   <span>{gb(r.cost)} GB{i ? `, saves ${gb(bench.rungs[i - 1].cost - r.cost)} more` : ""}</span>
                 </button>
               ))}
             </div>}
           {rung > 0 && <>
-            <ul className="reasons">{reasons(bench, chosen, setup.queries).map((r) => <li key={r}>{r}</li>)}
-              {chosen.copying > 0.005 && <li>Copies of replicated tables have to be built again after each load: {gb(chosen.copying)} GB a week, already counted.</li>}</ul>
+            <ul className="reasons">{reasons(bench, chosen, asked.queries).map((r) => <li key={r}>{r}</li>)}
+              {chosen.copying > 0.005 && <li>{Object.keys(chosen.designs).filter((t) => chosen.designs[t] === "REPLICATE" && asked.loads[t]).map((t) => `${t} is loaded ${asked.loads[t]} times a week.`).join(" ")} Each load means new copies: {gb(chosen.copying)} GB of work a week, already counted.</li>}</ul>
             {after && <><h3>{table} after the rebuild, {chosen.designs[table]}</h3><Bars spread={after} column={columnOf(chosen.designs[table])} label={`${table} after the rebuild`} /></>}
             <div className="row"><button className="primary" onClick={use}>Use this design</button><button onClick={copy}>Copy the script</button></div>
             <details><summary>Show the change script</summary><pre>{chosen.script}</pre></details>
           </>}
           {note && <p className="notice good" role="status">{note}</p>}
-          <p className="hint">A further rebuild is listed only when it saves at least 1% of today's week. The cost of a step is the GB that the busiest distribution reads, joins or receives.</p>
+          <p className="hint">Work of a query = runs × (GB read + {asked.move_factor} × GB moved). Each step counts what its busiest distribution handles, because the others wait for it. It is not a time in seconds. A further rebuild is listed only when it saves at least 1% of today's week for each table it adds.</p>
         </section>
       </div>
 
       <section aria-label="Workload">
         <h2>3. The week's queries</h2>
         <div className="scroll"><table className="queries">
-          <thead><tr><th>Query</th><th className="num">Runs a week</th><th className="num">One run, GB read</th><th className="num">GB moved</th><th className="num">Week today</th>{rung > 0 && <th className="num">After the rebuild</th>}</tr></thead>
+          <thead><tr><th>Query</th><th className="num">Runs a week</th><th className="num">One run, GB read</th><th className="num">GB moved</th><th className="num">Week today, GB of work</th>{rung > 0 && <th className="num">After the rebuild</th>}</tr></thead>
           <tbody>{setup.queries.map((q, i) => {
-            const cost = today.queries.find((c) => c.index === i), next = chosen.queries.find((c) => c.index === i);
-            const wrong = bench.problems[i];
+            const at = askedIndex(asked.queries, setup.queries, i);
+            const cost = today.queries.find((c) => c.index === at), next = chosen.queries.find((c) => c.index === at);
+            const wrong = bench.problems[at];
             return [
               <tr key={i} className={open === i ? "on" : ""}>
-                <td><button className="link" aria-expanded={open === i} onClick={() => setOpen(open === i ? undefined : i)}>{q.name}</button>{wrong && <small className="red">{wrong} It is left out of the totals.</small>}</td>
-                <td className="num"><input type="number" min={0} max={100000} aria-label={`Runs a week of ${q.name}`} value={q.runs} onChange={(e) => changeQuery(i, { runs: Math.min(100000, Math.max(0, Math.round(Number(e.target.value) || 0))) })} /></td>
-                <td className="num">{cost ? gb(cost.read) : "–"}</td>
-                <td className={`num ${cost && cost.moved > 0.05 ? "red" : ""}`}>{cost ? gb(cost.moved) : "–"}</td>
-                <td className="num"><b>{cost ? gb(cost.week) : "–"}</b></td>
-                {rung > 0 && <td className="num green"><b>{next ? gb(next.week) : "–"}</b></td>}
+                <td className="name"><button className="link" aria-expanded={open === i} onClick={() => setOpen(open === i ? undefined : i)}>{q.name}</button>{wrong && <small className="red">{wrong} It is left out of the totals.</small>}</td>
+                <td className="num" data-label="Runs a week"><input type="number" min={0} max={100000} aria-label={`Runs a week of ${q.name}`} value={q.runs} onChange={(e) => changeQuery(i, { runs: Math.min(100000, Math.max(0, Math.round(Number(e.target.value) || 0))) })} /></td>
+                <td className="num" data-label="GB read">{cost ? gb(cost.read) : "–"}</td>
+                <td data-label="GB moved" className={`num ${cost && cost.moved > 0.05 ? "red" : ""}`}>{cost ? gb(cost.moved) : "–"}</td>
+                <td className="num" data-label="Week today"><b>{cost ? gb(cost.week) : "–"}</b></td>
+                {rung > 0 && <td data-label="After" className={`num ${cost && next && next.week > cost.week + 0.005 ? "red" : "green"}`}><b>{next ? gb(next.week) : "–"}</b></td>}
               </tr>,
               open === i && <tr key={`${i}o`} className="detail"><td colSpan={rung > 0 ? 6 : 5}>
                 <div className="plan">
-                  <label>SQL, yours if you like<textarea spellCheck={false} value={q.sql} onChange={(e) => changeQuery(i, { sql: e.target.value })} /></label>
+                  <label>SQL. You can change it.<textarea spellCheck={false} maxLength={4000} value={q.sql} onChange={(e) => changeQuery(i, { sql: e.target.value })} /></label>
                   {cost && <div><h3>Steps today</h3><Steps steps={cost.steps} /></div>}
                   {rung > 0 && next && <div><h3>Steps after the rebuild</h3><Steps steps={next.steps} /></div>}
                 </div>
@@ -196,14 +205,16 @@ export function App() {
 
       <section aria-label="Your own key">
         <h2>4. Check a key from your own pool</h2>
-        <p className="hint">Run this on your pool and paste the result: <code>SELECT TOP 20000 my_key, COUNT_BIG(*) FROM dbo.my_table GROUP BY my_key ORDER BY COUNT_BIG(*) DESC</code></p>
+        <p className="hint">Run this on your pool and paste the result: <code>SELECT TOP 20000 my_key, COUNT_BIG(*) FROM dbo.my_table GROUP BY my_key ORDER BY COUNT_BIG(*) DESC</code>. Give the row count of the whole table too, so the keys you did not paste are counted as evenly spread.</p>
         <div className="own">
-          <div><textarea aria-label="Keys and their number of rows" spellCheck={false} value={pasted} onChange={(e) => setPasted(e.target.value)} /><button className="primary" onClick={count}>Spread these keys</button></div>
+          <div><textarea aria-label="Keys and their number of rows" spellCheck={false} value={pasted} onChange={(e) => setPasted(e.target.value)} />
+            <label className="whole">Rows in the whole table, or empty if you pasted all keys<input inputMode="numeric" value={total} onChange={(e) => setTotal(e.target.value)} /></label><button className="primary" disabled={counting} onClick={count}>{counting ? "Counting..." : "Spread these keys"}</button></div>
           <div>{countError && <p className="notice bad" role="alert">{countError}</p>}
             {counted && <><Bars spread={counted} column="the key" label="Your key" />
               <p>{counted.largest_key_skew >= 1.5
                 ? `The largest key alone is ${times(counted.largest_key_skew)} an even share. No hash function can split one key. Take another column, or give these rows a key of their own.`
-                : counted.keys < 600 ? `Only ${whole(counted.keys)} keys: ${counted.empty} distributions stay empty. Paste more keys or take a column with more values.` : "No single key is too large. This column can work if your joins use it."}</p></>}
+                : counted.empty > 0 ? `Only ${whole(counted.keys)} keys: ${counted.empty} distributions stay empty. Paste more keys or take a column with more values.` : counted.skew >= 1.5 ? "No single key is too large, but the pasted keys do not even out. Take a column with more values." : "No single key is too large. This column can work if your joins use it."}</p>
+              {counted.other_rows > 0 && <p className="hint">{whole(counted.other_rows)} rows belong to keys you did not paste. They are taken as evenly spread.</p>}</>}
             {!counted && !countError && <p className="notice">Press <b>Spread these keys</b> to see the pasted keys on 60 distributions.</p>}
           </div>
         </div>

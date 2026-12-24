@@ -1,6 +1,7 @@
 """Counts, on the sample rows, everything the planner needs to know about a query."""
 from __future__ import annotations
 
+import re
 import threading
 from collections import OrderedDict
 
@@ -46,7 +47,9 @@ class Warehouse:
 
     @staticmethod
     def _connect() -> duckdb.DuckDBPyConnection:
-        con = duckdb.connect(config={"threads": 1, "memory_limit": "120MB", "enable_external_access": False})
+        con = duckdb.connect(config={"threads": 1, "memory_limit": "120MB", "max_temp_directory_size": "0KB"})
+        con.execute("SET temp_directory = ''")  # too large a join is refused, not written to disk
+        con.execute("SET enable_external_access = false")
         con.execute("SET lock_configuration = true")
         return con
 
@@ -95,6 +98,8 @@ class Warehouse:
                 stats = self._count(query)
             except duckdb.InterruptException:
                 raise ReaderError(f"{name}: counting the rows took longer than {SECONDS} seconds.") from None
+            except duckdb.OutOfMemoryException:
+                raise ReaderError(f"{name}: this join needs more memory than this page has. Filter more rows or group by fewer columns.") from None
             except duckdb.Error as e:
                 raise ReaderError(f"{name}: {str(e).splitlines()[0]}") from None
             finally:
@@ -144,27 +149,39 @@ class Warehouse:
         base, stages = [], {}
         later = {k for k, (mask, _) in enumerate(q.filters) if any(mask >> i & 1 for i in q.outer)}
         for i, t in enumerate(tables):
-            columns = {*keep[i], *q.used[i]}
+            # A column that is only selected counts in the width; the working tables do not need its values.
+            columns = keep[i] | {c for c in q.used[i] if any(re.search(rf"\bt{i}_{c}\b", text) for _, text in q.filters)}
             everything = f"(SELECT {', '.join(f'{c} AS t{i}_{c}' for c in sorted(columns))} FROM {t.name})"
             base.append(measure(everything, 1 << i))
             own = [text for k, (mask, text) in enumerate(q.filters) if mask in (0, 1 << i) and k not in later]
             self.con.execute(f"CREATE TEMP TABLE w{1 << i} AS SELECT * FROM {everything} x WHERE {' AND '.join(f'({f})' for f in own) or 'true'}")
             stages[1 << i] = measure(f"w{1 << i}", 1 << i)
 
+        grows: dict[int, list[tuple[int, int, list]]] = {}  # working table -> the joins made from it
+        known = {1 << i for i in range(n)}
         for mask in sorted(range(1, 1 << n), key=lambda m: (m.bit_count(), m)):
             if mask.bit_count() < 2 or any(mask >> i & 1 and need & ~mask for i, need in q.outer.items()):
                 continue
             for i in sorted(range(n), key=lambda i: (i not in q.outer, -i)):
                 rest = mask & ~(1 << i)
                 edges = [e for e in q.edges if {e.left, e.right} >= {i} and rest >> (e.right if e.left == i else e.left) & 1]
-                if mask >> i & 1 and rest in stages and edges:
+                if mask >> i & 1 and rest in known and edges:
+                    known.add(mask)
+                    grows.setdefault(rest, []).append((mask, i, edges))
                     break
-            else:
-                continue
-            self._join(q, stages, mask, rest, i, edges, later)
-            stages[mask] = measure(f"w{mask}", mask)
+
+        def grow(rest: int) -> None:
+            """Depth first, so that only the joins on the way to the current one are in memory."""
+            for mask, i, edges in grows.get(rest, []):
+                self._join(q, stages, mask, rest, i, edges, later)
+                stages[mask] = measure(f"w{mask}", mask)
+                grow(mask)
+                if mask != full:  # the groups are counted on the full join
+                    self.con.execute(f"DROP TABLE w{mask}")
 
         full = (1 << n) - 1
+        for i in range(n):
+            grow(1 << i)
         if full not in stages:
             raise ReaderError(f"{q.name}: the joins do not connect all tables.")
         by_key = {t.key: t.scale for t in TABLES.values() if t.key}

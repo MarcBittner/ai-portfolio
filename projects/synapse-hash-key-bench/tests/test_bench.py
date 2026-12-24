@@ -5,7 +5,8 @@ import pytest
 from fastapi.testclient import TestClient
 
 from hashkey.main import app
-from hashkey.model import DISTRIBUTIONS
+from hashkey.model import DISTRIBUTIONS, Design
+from hashkey.search import ladder
 
 client = TestClient(app)
 SAMPLE = client.get("/api/sample").json()
@@ -146,6 +147,62 @@ def test_pasted_counts():
     for bad, says in [("", "two lines"), ("x,1\ny,lots", "Line 2"), ("a,0\nb,0", "zero"), ("a,1", "two lines")]:
         r = client.post("/api/counts", json={"text": bad})
         assert r.status_code == 422 and says in r.json()["message"]
+
+
+def test_a_join_of_five_tables_fits_in_the_memory():
+    joined = """FROM fact_order_line l JOIN dim_product p ON p.product_key = l.product_key JOIN fact_order o ON o.order_id = l.order_id
+        JOIN dim_customer c ON c.customer_key = o.customer_key JOIN dim_date d ON d.order_date_key = l.order_date_key"""
+    r = bench(guests=0, queries=query(f"SELECT p.product_name, c.state, SUM(l.net_amount) AS sales {joined} GROUP BY p.product_name, c.state"))
+    assert not r["problems"] and r["rungs"][0]["cost"] > 0
+
+
+def test_a_query_too_large_for_the_memory_is_said_in_a_sentence():
+    # Customers with accounts repeat in both tables: 1.5 million joined rows, each with wide groups.
+    wide = "p.product_name, p.category, c.state, c.employer_key, c.plan_end_month, d.year, d.month, d.quarter, l.net_amount, l.quantity, o.shipping_amount"
+    r = client.post("/api/bench", json={"designs": SAMPLE["designs"], "guests": 0, "queries": query(
+        f"""SELECT {wide}, COUNT(*) AS n FROM fact_order_line l JOIN fact_order o ON o.customer_key = l.customer_key
+        JOIN dim_customer c ON c.customer_key = l.customer_key JOIN dim_product p ON p.product_key = l.product_key
+        JOIN dim_date d ON d.order_date_key = l.order_date_key GROUP BY {wide}""")})
+    assert r.status_code == 200 or re.search("needs more memory than this page has|took longer than", r.json()["message"]), r.json()
+
+
+def test_a_week_without_runs_offers_no_rebuild():
+    r = bench(queries=[q | {"runs": 0} for q in SAMPLE["queries"]])
+    assert len(r["rungs"]) == 1 and r["rungs"][0]["cost"] == 0
+
+
+def test_a_rebuild_that_only_pays_together_with_another_is_still_found():
+    class Pair:
+        def cost(self, d):
+            both = d["fact_order"].column == d["fact_order_line"].column == "order_id"
+            return 10.0 if both else 100.0
+
+    today = {n: Design.parse(v) for n, v in SAMPLE["designs"].items()}
+    rungs = ladder(Pair(), today)
+    assert [r["changed"] for r in rungs] == [[], ["fact_order_line", "fact_order"]]
+
+
+def test_the_largest_keys_are_weighed_against_the_whole_table():
+    # 100 of 1,000 rows carry one key: 6 times an even share of 16.67, not 50 times as the two pasted keys alone would say.
+    r = client.post("/api/counts", json={"text": "-1,100\n7,20", "total": 1000}).json()
+    assert r["largest_key_skew"] == pytest.approx(6)
+    assert sum(r["rows"]) == pytest.approx(1000) and r["other_rows"] == 880 and r["empty"] == 0
+    r = client.post("/api/counts", json={"text": "-1,100\n7,20", "total": 119})
+    assert r.status_code == 422 and "120 rows" in r.json()["message"]
+
+
+def test_the_same_key_twice_is_one_key():
+    r = client.post("/api/counts", json={"text": "a,30\nb,10\na,30"}).json()
+    # 60 of 70 rows are a: 60 / (70 / 60).
+    assert r["keys"] == 2 and r["largest_key_skew"] == pytest.approx(3600 / 70)
+
+
+def test_input_of_the_wrong_size_is_named_in_plain_words():
+    r = bench(queries=[*SAMPLE["queries"][:1], *query("SELECT " + "x" * 5000)])
+    assert "longer than 4,000 characters" in r["problems"]["1"]
+    too_long = client.post("/api/counts", json={"text": "a,1\n" * 200_000}).json()["message"]
+    assert too_long == "The pasted list is longer than 600,000 characters. Paste fewer keys."
+    assert client.post("/api/counts", json={"text": "a,1\nb,2", "total": 0}).json()["message"] == "Rows in the whole table: write a whole number above 0."
 
 
 def test_health():

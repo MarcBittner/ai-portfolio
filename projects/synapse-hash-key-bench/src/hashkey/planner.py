@@ -5,6 +5,7 @@ A step is as slow as its busiest distribution, so every cost is the GB that the 
 from __future__ import annotations
 
 from dataclasses import dataclass, field
+from functools import cache
 
 import numpy as np
 
@@ -20,6 +21,7 @@ class Stage:
     rows: float
     width: float
     hist: dict[tuple[str, str], np.ndarray]  # rows in each distribution when hashed on that column
+    fullest: dict[Place, float] = field(default_factory=dict)  # GB in the fullest one, kept once worked out
 
 
 @dataclass
@@ -62,7 +64,9 @@ def busiest(stage: Stage, place: Place) -> float:
         return stage.rows * stage.width / GB
     if place == "anywhere":
         return stage.rows * stage.width / DISTRIBUTIONS / GB
-    return float(stage.hist[place].max()) * stage.width / GB
+    if place not in stage.fullest:
+        stage.fullest[place] = float(stage.hist[place].max()) * stage.width / GB
+    return stage.fullest[place]
 
 
 def plan(stats: Stats, designs: dict[str, Design], move_factor: float) -> Plan:
@@ -73,6 +77,7 @@ def plan(stats: Stats, designs: dict[str, Design], move_factor: float) -> Plan:
         declared = stats.types[(i, column)]
         return "BIGINT" if designs[q.tables[i]].fixed and "CHAR" in declared else declared
 
+    @cache
     def names(mask: int) -> str:
         return " + ".join(q.tables[i] for i in range(n) if mask >> i & 1)
 
@@ -96,6 +101,7 @@ def plan(stats: Stats, designs: dict[str, Design], move_factor: float) -> Plan:
             place = "copy" if design.kind == "REPLICATE" else "anywhere"
         offer(1 << i, place, extend([], [Step("Read", f"{table}, {design.label()}", busiest(stats.base[i], place))]))
 
+    @cache
     def move(mask: int, now: Place, to: Place) -> Step | None:
         """What it takes to bring rows from one place to another; a full copy only drops what it does not need."""
         if now in (to, "copy"):
@@ -130,7 +136,11 @@ def plan(stats: Stats, designs: dict[str, Design], move_factor: float) -> Plan:
                     ways.append(([move(a, pa, "copy")], pb))
                 for moves, place in ways:
                     real = [m for m in moves if m]
-                    done = Step("Join" if real else "Join in place", f"{names(a)} with {names(b)}", busiest(out, place))
+                    end = busiest(out, place)
+                    cost = plan_a.cost + plan_b.cost + end + move_factor * sum(m.gb for m in real)
+                    if place in best.get(a | b, {}) and cost >= best[a | b][place].cost - 1e-12:
+                        continue
+                    done = Step("Join" if real else "Join in place", f"{names(a)} with {names(b)}", end)
                     offer(a | b, place, extend([plan_a, plan_b], [*real, done]))
 
     full = (1 << n) - 1
