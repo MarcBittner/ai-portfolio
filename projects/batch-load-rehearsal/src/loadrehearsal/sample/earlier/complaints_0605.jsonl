@@ -1,0 +1,2 @@
+{"ticket":"C-86","update_no":2,"action":"upsert","lot_text":"26-0308","product_text":"dry-eye drops 10 ml","category":"Stinging, resolved","opened_at":"2026-05-26T13:15:00Z","patient_name":"Tom Example","patient_dob":"1975-11-30","message":"Better now, thank you."}
+{"ticket":"C-89","update_no":1,"action":"upsert","lot_text":"EB-26-0312","product_text":"dry-eye drops 10 ml","category":"Cloudy drops","opened_at":"2026-06-04T08:20:00Z","patient_name":"Lou Testcase","patient_dob":"1969-07-21","message":"The liquid is cloudy."}

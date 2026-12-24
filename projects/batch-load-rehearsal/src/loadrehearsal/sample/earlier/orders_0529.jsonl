@@ -1,0 +1,4 @@
+{"op":"u","lsn":1140,"order_id":"PO-7011","batch":"EB-26-0311","product":"Allergy drops 5 ml","units":18000,"status":"released","changed_at":"2026-05-25T09:05:00Z"}
+{"op":"c","lsn":1143,"order_id":"PO-7015","batch":"EB-26-0315","product":"Allergy drops 5 ml","units":18000,"status":"released","changed_at":"2026-05-25T09:20:00Z"}
+{"op":"c","lsn":1150,"order_id":"PO-7017","batch":"EB-26-0317","product":"Dry-eye drops 10 ml","units":24000,"status":"released","changed_at":"2026-05-27T07:40:00Z"}
+{"op":"c","lsn":1151,"order_id":"PO-7019","batch":"EB-26-0319","product":"Night gel 10 g","units":12000,"status":"released","changed_at":"2026-05-27T07:45:00Z"}

@@ -1,0 +1,2 @@
+{"ticket":"C-86","update_no":1,"action":"upsert","lot_text":"26-0308","product_text":"dry-eye drops 10 ml","category":"Stinging","opened_at":"2026-05-26T13:15:00Z","patient_name":"Tom Example","patient_dob":"1975-11-30","message":"Stings for ten minutes."}
+{"ticket":"C-88","update_no":1,"action":"upsert","lot_text":"eb 26 0311","product_text":"allergy drops 5 ml","category":"Redness","opened_at":"2026-05-29T17:40:00Z","patient_name":"Ada Placeholder","patient_dob":"1988-02-17","message":"Red eyes since Thursday."}
