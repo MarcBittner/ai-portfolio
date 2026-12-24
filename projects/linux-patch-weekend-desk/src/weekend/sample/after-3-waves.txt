@@ -1,0 +1,115 @@
+### host gpu-train-04
+### collected
+2026-11-14T22:01:00
+### uname -r
+5.14.0-427.35.1.el9_4.x86_64
+### rpm -qa
+bash 0:5.1.8-9.el9.x86_64
+glibc 0:2.34-100.el9_4.2.x86_64
+kernel-core 0:5.14.0-427.13.1.el9_4.x86_64
+kernel-core 0:5.14.0-427.35.1.el9_4.x86_64
+kmod-nvidia-550.90.07-5.14.0-427.13.1 0:550.90.07-3.el9_4.x86_64
+kmod-nvidia-550.90.07-5.14.0-427.35.1 0:550.90.07-3.el9_4.x86_64
+openssh-server 0:8.7p1-38.el9_4.4.x86_64
+openssl-libs 1:3.0.7-28.el9_4.x86_64
+python3 0:3.9.18-3.el9_4.5.x86_64
+redhat-release 0:9.4-0.5.el9.x86_64
+sudo 0:1.9.5p2-10.el9_3.x86_64
+systemd 0:252-32.el9_4.6.x86_64
+### boot free MB
+412
+### stale libraries
+### secure boot
+SecureBoot disabled
+### nvidia-smi
+550.90.07
+### module errors
+### end
+### host db-01
+### collected
+2026-11-14T22:04:00
+### uname -r
+5.14.0-427.42.1.el9_4.x86_64
+### rpm -qa
+bash 0:5.1.8-9.el9.x86_64
+glibc 0:2.34-100.el9_4.2.x86_64
+kernel-core 0:5.14.0-427.13.1.el9_4.x86_64
+kernel-core 0:5.14.0-427.42.1.el9_4.x86_64
+openssh-server 0:8.7p1-38.el9_4.4.x86_64
+openssl-libs 1:3.0.7-28.el9_4.x86_64
+python3 0:3.9.18-3.el9_4.5.x86_64
+redhat-release 0:9.4-0.5.el9.x86_64
+sudo 0:1.9.5p2-10.el9_3.x86_64
+systemd 0:252-32.el9_4.6.x86_64
+### boot free MB
+412
+### stale libraries
+### secure boot
+SecureBoot disabled
+### end
+### host login-01
+### collected
+2026-11-14T22:02:00
+### uname -r
+5.14.0-427.42.1.el9_4.x86_64
+### rpm -qa
+bash 0:5.1.8-9.el9.x86_64
+glibc 0:2.34-100.el9_4.2.x86_64
+kernel-core 0:5.14.0-427.13.1.el9_4.x86_64
+kernel-core 0:5.14.0-427.42.1.el9_4.x86_64
+openssh-server 0:8.7p1-38.el9_4.4.x86_64
+openssl-libs 1:3.0.7-28.el9_4.x86_64
+python3 0:3.9.18-3.el9_4.5.x86_64
+redhat-release 0:9.4-0.5.el9.x86_64
+sudo 0:1.9.5p2-10.el9_3.x86_64
+systemd 0:252-32.el9_4.6.x86_64
+### boot free MB
+412
+### stale libraries
+### secure boot
+SecureBoot disabled
+### end
+### host files-01
+### collected
+2026-11-14T22:05:00
+### uname -r
+5.14.0-427.42.1.el9_4.x86_64
+### rpm -qa
+bash 0:5.1.8-9.el9.x86_64
+glibc 0:2.34-100.el9_4.2.x86_64
+kernel-core 0:5.14.0-427.35.1.el9_4.x86_64
+kernel-core 0:5.14.0-427.42.1.el9_4.x86_64
+openssh-server 0:8.7p1-38.el9_4.4.x86_64
+openssl-libs 1:3.0.7-28.el9_4.x86_64
+python3 0:3.9.18-3.el9_4.5.x86_64
+redhat-release 0:9.4-0.5.el9.x86_64
+sudo 0:1.9.5p2-10.el9_3.x86_64
+systemd 0:252-32.el9_4.6.x86_64
+### boot free MB
+412
+### stale libraries
+### secure boot
+SecureBoot disabled
+### end
+### host db-02
+### collected
+2026-11-14T22:52:00
+### uname -r
+5.14.0-427.42.1.el9_4.x86_64
+### rpm -qa
+bash 0:5.1.8-9.el9.x86_64
+glibc 0:2.34-100.el9_4.2.x86_64
+kernel-core 0:5.14.0-427.13.1.el9_4.x86_64
+kernel-core 0:5.14.0-427.42.1.el9_4.x86_64
+openssh-server 0:8.7p1-38.el9_4.4.x86_64
+openssl-libs 1:3.0.7-28.el9_4.x86_64
+python3 0:3.9.18-3.el9_4.5.x86_64
+redhat-release 0:9.4-0.5.el9.x86_64
+sudo 0:1.9.5p2-10.el9_3.x86_64
+systemd 0:252-32.el9_4.6.x86_64
+### boot free MB
+412
+### stale libraries
+### secure boot
+SecureBoot disabled
+### end

@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Linux patch weekend desk</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' rx='3' fill='%23174a5b'/%3E%3Cpath d='M4 8l3 3 5-6' stroke='white' stroke-width='2' fill='none'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <div>
+    <h1>Linux patch weekend desk</h1>
+    <p>For whoever signs the change on a RHEL fleet with GPU hosts: who can take the patch this weekend, who would come back without its cards, and what you must sign before the deadline.</p>
+  </div>
+  <div class="tools">
+    <button id="own-open" type="button">Use my own hosts</button>
+    <button id="reset" type="button">Reset sample data</button>
+  </div>
+</header>
+<main>
+  <div id="error" role="alert" hidden></div>
+  <section id="summary" aria-live="polite"><p class="lead">Reading the hosts…</p></section>
+  <section id="window">
+    <h2>The window</h2>
+    <div class="fields">
+      <label>Today<input type="datetime-local" id="today"></label>
+      <label>Window starts<input type="datetime-local" id="start"></label>
+      <label>Hours<input type="number" id="hours" min="1" max="72" step="0.5"></label>
+      <label>Next window<input type="datetime-local" id="next"></label>
+    </div>
+    <div id="waves"></div>
+  </section>
+  <section>
+    <h2>Hosts</h2>
+    <p class="hint">Press a host to see the evidence behind the answer.</p>
+    <div id="hosts"></div>
+  </section>
+  <section id="papers">
+    <h2>What you sign and what you run</h2>
+    <div class="tabs" role="tablist">
+      <button role="tab" type="button" data-tab="exceptions">Exceptions to sign</button>
+      <button role="tab" type="button" data-tab="change">Change record</button>
+      <button role="tab" type="button" data-tab="playbook">Ansible playbook</button>
+    </div>
+    <div id="paper"></div>
+  </section>
+  <section id="own" hidden>
+    <h2>Use my own hosts</h2>
+    <p>Run <a href="collect.sh" download>collect.sh</a> on each host as root. It only reads. Then paste or load the output below. The server works on the text and does not keep it. Your browser remembers it until you press <b>Reset sample data</b>.</p>
+    <div id="inputs"></div>
+    <p><button id="run-own" class="primary" type="button">Plan with these hosts</button> <button id="clear-own" type="button">Empty all boxes</button></p>
+  </section>
+  <section id="results">
+    <h2>After a wave</h2>
+    <p>Paste what collect.sh prints on the changed hosts. The next wave opens only on this evidence.</p>
+    <textarea id="after-text" rows="4" aria-label="Output of collect.sh after the wave" placeholder="### host build-01 …" spellcheck="false"></textarea>
+    <p><button id="read-after" type="button">Read these results</button> <button id="undo-after" type="button">Take back the last results</button></p>
+  </section>
+</main>
+<footer>All hosts, jobs and CVE numbers in the sample are invented. Nothing here connects to a machine.</footer>
+<script src="app.js"></script>
+</body>
+</html>

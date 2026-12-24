@@ -1,0 +1,79 @@
+### host gpu-train-01
+### collected
+2026-11-14T21:05:00
+### uname -r
+5.14.0-427.35.1.el9_4.x86_64
+### rpm -qa
+bash 0:5.1.8-9.el9.x86_64
+glibc 0:2.34-100.el9_4.2.x86_64
+kernel-core 0:5.14.0-427.13.1.el9_4.x86_64
+kernel-core 0:5.14.0-427.35.1.el9_4.x86_64
+kmod-nvidia-550.90.07-5.14.0-427.13.1 0:550.90.07-3.el9_4.x86_64
+kmod-nvidia-550.90.07-5.14.0-427.35.1 0:550.90.07-3.el9_4.x86_64
+openssh-server 0:8.7p1-38.el9_4.4.x86_64
+openssl-libs 1:3.0.7-28.el9_4.x86_64
+python3 0:3.9.18-3.el9_4.5.x86_64
+redhat-release 0:9.4-0.5.el9.x86_64
+sudo 0:1.9.5p2-10.el9_3.x86_64
+systemd 0:252-32.el9_4.6.x86_64
+### boot free MB
+412
+### stale libraries
+### secure boot
+SecureBoot enabled
+### nvidia-smi
+NVIDIA-SMI has failed because it couldn't communicate with the NVIDIA driver. Make sure that the latest NVIDIA driver is installed and running.
+### module errors
+Nov 14 21:02:11 gpu-train-01 systemd-modules-load[871]: Failed to insert module 'nvidia': Key was rejected by service
+### end
+### host gpu-infer-02
+### collected
+2026-11-14T21:07:00
+### uname -r
+5.14.0-427.42.1.el9_4.x86_64
+### rpm -qa
+bash 0:5.1.8-9.el9.x86_64
+dkms 0:3.0.13-1.el9.x86_64
+glibc 0:2.34-100.el9_4.2.x86_64
+kernel-core 0:5.14.0-427.13.1.el9_4.x86_64
+kernel-core 0:5.14.0-427.42.1.el9_4.x86_64
+kmod-nvidia-open-dkms 0:550.90.07-1.el9.x86_64
+openssh-server 0:8.7p1-38.el9_4.4.x86_64
+openssl-libs 1:3.0.7-28.el9_4.x86_64
+python3 0:3.9.18-3.el9_4.5.x86_64
+redhat-release 0:9.4-0.5.el9.x86_64
+sudo 0:1.9.5p2-10.el9_3.x86_64
+systemd 0:252-32.el9_4.6.x86_64
+### boot free MB
+412
+### stale libraries
+### secure boot
+SecureBoot disabled
+### dkms status
+nvidia/550.90.07, 5.14.0-427.42.1.el9_4.x86_64, x86_64: installed
+### nvidia-smi
+550.90.07
+### module errors
+### end
+### host build-01
+### collected
+2026-11-14T21:09:00
+### uname -r
+5.14.0-427.42.1.el9_4.x86_64
+### rpm -qa
+bash 0:5.1.8-9.el9.x86_64
+glibc 0:2.34-100.el9_4.2.x86_64
+kernel-core 0:5.14.0-427.13.1.el9_4.x86_64
+kernel-core 0:5.14.0-427.42.1.el9_4.x86_64
+openssh-server 0:8.7p1-38.el9_4.4.x86_64
+openssl-libs 1:3.0.7-28.el9_4.x86_64
+python3 0:3.9.18-3.el9_4.5.x86_64
+redhat-release 0:9.4-0.5.el9.x86_64
+sudo 0:1.9.5p2-10.el9_3.x86_64
+systemd 0:252-32.el9_4.6.x86_64
+### boot free MB
+121
+### stale libraries
+### secure boot
+SecureBoot disabled
+### end

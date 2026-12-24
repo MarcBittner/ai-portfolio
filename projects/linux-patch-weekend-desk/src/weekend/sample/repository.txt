@@ -1,0 +1,13 @@
+Available Packages
+kernel-core.x86_64                                    5.14.0-427.13.1.el9_4       rhel-9-baseos-eus
+kernel-devel-matched.x86_64                           5.14.0-427.13.1.el9_4       rhel-9-appstream-eus
+kernel-core.x86_64                                    5.14.0-427.31.1.el9_4       rhel-9-baseos-eus
+kernel-devel-matched.x86_64                           5.14.0-427.31.1.el9_4       rhel-9-appstream-eus
+kernel-core.x86_64                                    5.14.0-427.35.1.el9_4       rhel-9-baseos-eus
+kernel-devel-matched.x86_64                           5.14.0-427.35.1.el9_4       rhel-9-appstream-eus
+kernel-core.x86_64                                    5.14.0-427.42.1.el9_4       rhel-9-baseos-eus
+kernel-devel-matched.x86_64                           5.14.0-427.42.1.el9_4       rhel-9-appstream-eus
+kmod-nvidia-550.90.07-5.14.0-427.13.1.x86_64          550.90.07-3.el9_4           cuda-rhel9
+kmod-nvidia-550.90.07-5.14.0-427.31.1.x86_64          550.90.07-3.el9_4           cuda-rhel9
+kmod-nvidia-550.90.07-5.14.0-427.35.1.x86_64          550.90.07-3.el9_4           cuda-rhel9
+kmod-nvidia-535.183.01-5.14.0-427.13.1.x86_64         535.183.01-3.el9_4          cuda-rhel9
