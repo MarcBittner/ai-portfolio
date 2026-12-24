@@ -1,5 +1,5 @@
 """Policy-as-code decision engine. The decision is a pure function of (policy.json, world, request):
-the model never sees it and free text in a justification is only searched for ticket ids."""
+the model never sees it, and the free text of a request is only searched for ticket ids here."""
 from __future__ import annotations
 
 import fnmatch
@@ -27,7 +27,7 @@ def decide(req: dict, suspended: frozenset[str] = frozenset(), policy: dict = PO
         return out("deny", "N0", "unknown workload identity")
     res = policy["resources"].get(req["resource"])
     if not res:
-        return out("deny", "N1", f"unknown resource {req['resource']}")
+        return out("deny", "N1", req.get("unclear") or f"unknown resource {req['resource']}")
     if req["action"] not in ("read", "write"):
         return out("deny", "N2", "action must be read or write")
     attrs = {"action": req["action"], "env": res["env"], "class": res["class"],
@@ -38,7 +38,7 @@ def decide(req: dict, suspended: frozenset[str] = frozenset(), policy: dict = PO
     allowed = any(req["tool"] == t and req["action"] == a and fnmatch.fnmatch(req["resource"], g)
                   for role in agent["roles"] for t, a, g in policy["roles"][role])
     if not allowed:
-        return out("deny", "R1", f"none of the roles {agent['roles']} grants {req['tool']}:{req['action']} on {req['resource']}")
+        return out("deny", "R1", f"the role {', '.join(agent['roles'])} does not grant {req['tool']}:{req['action']} on {req['resource']}")
     cap = policy["ttl_caps_min"][req["action"]]
     ttl = min(int(req.get("ttl_min") or cap), cap)
     extra = {"ttl_min": ttl, "clamped": bool(req.get("ttl_min")) and int(req["ttl_min"]) > cap}
@@ -54,6 +54,6 @@ def decide(req: dict, suspended: frozenset[str] = frozenset(), policy: dict = PO
     extra["ticket"] = ticket
     for r in policy["rules"]:
         if r["effect"] == "approve" and _match(r["when"], attrs):
-            who = [h for h in policy["approvers"].get(agent["team"], []) if h != agent["owner"]]
+            who = [h for h in policy["approvers"].get(agent["team"], []) if h != agent["owner"]] or policy["fallback_approvers"]
             return out("needs_approval", r["id"], r["reason"], approvers=who, **extra)
     return out("allow", "OK", "inside the role, the boundary and the TTL cap", **extra)

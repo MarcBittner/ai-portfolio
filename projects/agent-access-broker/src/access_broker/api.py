@@ -1,11 +1,11 @@
 from __future__ import annotations
 
-import time
+import threading
 from pathlib import Path
 
 from fastapi import FastAPI, HTTPException, Request
 from fastapi.responses import FileResponse, JSONResponse
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 
 from access_broker import __version__, engine, llm
 from access_broker.broker import Audit, Broker
@@ -16,13 +16,15 @@ from access_broker.world import AGENTS, HUMANS
 
 STATIC = Path(__file__).parent / "static"
 app = FastAPI(title="agent-access-broker", version=__version__)
+MAX_SESSIONS = 50
 SESSIONS: dict[str, Broker] = {}
+_lock = threading.Lock()
 _eval: dict = {}
 
 
 class ReqBody(BaseModel):
     agent: str
-    text: str
+    text: str = Field(max_length=500)
 
 
 class ApproveBody(BaseModel):
@@ -40,16 +42,30 @@ class CallBody(BaseModel):
 
 
 class ExplainBody(BaseModel):
-    kind: str
-    detail: str
+    kind: str = Field(max_length=40)
+    detail: str = Field(max_length=500)
 
 
 def _b(sid: str) -> Broker:
-    if sid not in SESSIONS:
-        while len(SESSIONS) >= 50:
+    with _lock:
+        b = SESSIONS.pop(sid, None) or Broker()
+        while len(SESSIONS) >= MAX_SESSIONS:
             SESSIONS.pop(next(iter(SESSIONS)))
-        SESSIONS[sid] = Broker()
-    return SESSIONS[sid]
+        SESSIONS[sid] = b  # last in the dict means used most recently
+        return b
+
+
+def _fresh(sid: str) -> Broker:
+    with _lock:
+        SESSIONS.pop(sid, None)
+    return _b(sid)
+
+
+def _parse(body: ReqBody) -> dict:
+    try:
+        return parse(body.agent, body.text)
+    except KeyError:
+        raise HTTPException(404, "unknown agent") from None
 
 
 def _visitor(request: Request) -> str:
@@ -91,13 +107,13 @@ def state(sid: str):
 
 @app.post("/api/{sid}/parse")
 def parse_only(sid: str, body: ReqBody):
-    return parse(body.agent, body.text)
+    return _parse(body)
 
 
 @app.post("/api/{sid}/request")
 def request_access(sid: str, body: ReqBody):
     b = _b(sid)
-    r = b.request(parse(body.agent, body.text))
+    r = b.request(_parse(body))
     return {**r, "state": _view(b)}
 
 
@@ -135,7 +151,7 @@ def revoke(sid: str, name: str):
 def scenario(sid: str, name: str):
     if name not in SCENARIOS:
         raise HTTPException(404, "unknown scenario")
-    b = _b(sid)
+    b = _fresh(sid)
     r = SCENARIOS[name](b)
     r.pop("agent", None)
     return {**r, "state": _view(b)}
@@ -143,15 +159,14 @@ def scenario(sid: str, name: str):
 
 @app.post("/api/{sid}/reset")
 def reset(sid: str):
-    SESSIONS.pop(sid, None)
-    return _view(_b(sid))
+    return _view(_fresh(sid))
 
 
 @app.post("/api/explain")
 def explain(body: ExplainBody, request: Request):
     fallback = body.detail
     prompt = (f"You are an identity-security engineer. In two short sentences, explain this {body.kind} to a developer "
-              f"and what they should do next: {body.detail}")
+              f"and what they should do next. Use only these facts and add no others: {body.detail}")
     return llm.chat("You explain access-control decisions plainly and never change them.", prompt, fallback,
                     _visitor(request), max_tokens=60)
 
@@ -159,7 +174,5 @@ def explain(body: ExplainBody, request: Request):
 @app.get("/api/eval")
 def eval_table():
     if "r" not in _eval:
-        t = time.monotonic()
         _eval["r"] = evaluate()
-        _eval["r"]["seconds"] = round(time.monotonic() - t, 2)
     return _eval["r"]

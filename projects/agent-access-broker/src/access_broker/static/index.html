@@ -3,13 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>agent-access-broker: just-in-time access for AI agents</title>
+<title>Agent Access Broker: short-lived access for AI agents</title>
 <style>
 :root{--bg:#0b0e14;--s:#141925;--s2:#1b2233;--line:#27314a;--ink:#e8edf6;--dim:#98a3ba;--acc:#6aa1ff;
 --ok:#43c98a;--warn:#e6ad52;--bad:#f15b6c;--mono:ui-monospace,Menlo,Consolas,monospace}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--ink);font:14.5px/1.5 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
-header{display:flex;gap:14px;align-items:center;padding:14px 24px;border-bottom:1px solid var(--line)}
+header{display:flex;flex-wrap:wrap;gap:4px 14px;align-items:center;padding:14px 24px;border-bottom:1px solid var(--line)}
 header b{font-size:16px}header span{color:var(--dim);font-size:13px}
 main{max-width:1200px;margin:0 auto;padding:18px 24px 60px}
 .tryit{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;padding:12px 16px;border:1px solid var(--line);
@@ -20,11 +20,12 @@ border-radius:8px;padding:6px 12px}
 .tryit-b:hover{border-color:var(--acc)}.tryit-b:disabled{opacity:.55;cursor:progress}
 .tryit-look{flex:1 1 100%;margin:0;color:var(--dim);font-size:13px}
 label.opt{color:var(--dim);font-size:12.5px;display:flex;gap:6px;align-items:center}
-.grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}@media(max-width:900px){.grid{grid-template-columns:1fr}}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}.grid>*{min-width:0}
+.scroll{overflow-x:auto}.intro{margin:0 0 14px;max-width:80ch}.err{color:var(--bad);margin:6px 0 0;flex:1 1 100%}.err:empty{display:none}
 .card{background:var(--s);border:1px solid var(--line);border-radius:12px;padding:14px 16px}
 h2{margin:0 0 8px;font-size:13px;letter-spacing:.6px;text-transform:uppercase;color:var(--dim)}
 #trace{font:12px/1.55 var(--mono);max-height:430px;overflow:auto}
-#trace div{padding:1px 0;border-bottom:1px dashed #1f2840;word-break:break-all}
+#trace div{padding:1px 0;border-bottom:1px dashed #1f2840;overflow-wrap:anywhere}
 .t-plan{color:var(--acc)}.t-cand{color:var(--warn)}.t-ver{color:var(--ok)}.t-rej{color:var(--dim);text-decoration:line-through}
 .t-blk{color:var(--bad);font-weight:600}.t-kill{color:var(--bad);font-weight:700}
 .f{display:flex;gap:10px;align-items:center;padding:7px 8px;border:1px solid var(--line);border-radius:8px;margin-bottom:6px;
@@ -44,20 +45,22 @@ button.sm{font:inherit;font-size:12.5px;background:var(--s2);color:var(--ink);bo
 button.kill{border-color:var(--bad);color:#ff9aa6}
 a{color:var(--acc)}
 .bar{height:8px;background:var(--s2);border-radius:6px;overflow:hidden;margin:6px 0}.bar i{display:block;height:100%;background:var(--ok);width:0}
-button.ok{border-color:var(--ok);color:var(--ok)}code{font-family:var(--mono);font-size:12px}
+button.ok{border-color:var(--ok);color:var(--ok)}code{font-family:var(--mono);font-size:12px;overflow-wrap:anywhere}
 .o-allow,.o-ok{color:var(--ok)}.o-deny{color:var(--bad)}.o-pending{color:var(--warn)}
 .chip{font-size:11px;padding:2px 7px;border-radius:999px;border:1px solid var(--line)}
 .chip.allow{color:var(--ok);border-color:var(--ok)}.chip.deny{color:var(--bad);border-color:var(--bad)}.chip.needs_approval{color:var(--warn);border-color:var(--warn)}
 textarea,select{width:100%;background:#0a0d15;color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:7px;font:13px var(--mono)}
-.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:6px 0}.row select{width:auto}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:6px 0}.row select{width:auto;max-width:100%}
 td.l,th.l{text-align:left}.rv{text-decoration:line-through;color:var(--dim)}
-.alert{border-left:3px solid var(--bad);padding:4px 8px;margin:4px 0;background:var(--s2);border-radius:4px}
+.alert{border-left:3px solid var(--bad);padding:4px 8px;margin:4px 0;background:var(--s2);border-radius:4px;overflow-wrap:anywhere}
+@media(max-width:900px){.grid{grid-template-columns:1fr}header,main{padding-left:14px;padding-right:14px}textarea,select{font-size:16px}}
 </style>
 </head>
 <body>
-<header><b>agent-access-broker</b><span>short-lived, scoped, revocable access for AI agents and other non-human identities</span>
+<header><b>Agent Access Broker</b><span>short-lived, scoped, revocable access for AI agents</span>
 <span style="margin-left:auto" id="llmstat"></span></header>
 <main>
+<p class="intro">An AI agent that holds a permanent key can be tricked or robbed, and then the key opens everything. Here agents hold no keys. They ask this broker for each task. It says yes, no or &ldquo;ask a human&rdquo;, and hands out a token that expires within the hour. Press button 1 first.</p>
 <div class="tryit" role="region" aria-label="Guided examples">
   <span class="tryit-k">Try this</span>
   <div style="display:flex;flex-wrap:wrap;gap:8px">
@@ -65,15 +68,16 @@ td.l,th.l{text-align:left}.rv{text-decoration:line-through;color:var(--dim)}
     <button type="button" class="tryit-b" id="b2">2. Production rollback needs a human</button>
     <button type="button" class="tryit-b" id="b3">3. Prompt-injected agent</button>
     <button type="button" class="tryit-b" id="b4">4. Stolen token</button>
-    <button type="button" class="tryit-b" id="b5">Reset</button>
+    <button type="button" class="tryit-b" id="b5">Reset sample data</button>
   </div>
   <p class="tryit-look" id="look">Five fictional identities (four AI agents and a service) each hold a SPIFFE ID, a human owner and a role. Every request is decided by the policy file, never by the model; the model only explains.</p>
+  <p class="err" id="err" role="alert"></p>
 </div>
 
 <div class="grid">
   <div class="card"><h2>Ask for access</h2>
-    <div class="row"><select id="agent"></select></div>
-    <textarea id="text" rows="3">Read the payments logs in production for 20 minutes, INC-4412</textarea>
+    <div class="row"><select id="agent" aria-label="Agent"></select></div>
+    <textarea id="text" rows="3" maxlength="500" aria-label="What the agent asks for">Read the payments logs in production for 20 minutes, INC-4412</textarea>
     <div class="row"><button class="sm ok" id="ask">Ask the broker</button>
       <button class="sm" id="s-vault">sample: read the vault</button>
       <button class="sm" id="s-pii">sample: customer data, no ticket</button></div>
@@ -86,9 +90,9 @@ td.l,th.l{text-align:left}.rv{text-decoration:line-through;color:var(--dim)}
 </div>
 
 <div class="grid" style="margin-top:16px">
-  <div class="card"><h2>Tokens <span class="dim" id="tcount"></span></h2><div id="tokens" class="dim">No token issued yet.</div>
+  <div class="card"><h2>Tokens <span class="dim" id="tcount"></span></h2><div id="tokens" class="dim">No token issued yet. Button 1 issues one.</div>
     <div id="callres" style="margin-top:6px"></div></div>
-  <div class="card"><h2>Alerts and revocation</h2><div id="alerts" class="dim">No alerts.</div><div id="susp" class="dim" style="margin-top:6px"></div>
+  <div class="card"><h2>Alerts and revocation</h2><div id="alerts" class="dim">No alerts. Buttons 3 and 4 raise one.</div><div id="susp" class="dim" style="margin-top:6px"></div>
     <div id="explain" style="margin-top:8px"></div></div>
 </div>
 
@@ -97,33 +101,46 @@ td.l,th.l{text-align:left}.rv{text-decoration:line-through;color:var(--dim)}
   <div class="card"><h2>Eval <span class="dim" id="evsum"></span></h2><div id="eval" class="dim">Loading...</div></div>
 </div>
 <div class="card" style="margin-top:16px"><h2>The policy file (policy-as-code, version <span id="pver"></span>)</h2><div id="policy" class="dim"></div></div>
-<p class="dim" style="margin-top:14px">Technical details: see the project README. All data is synthetic and in memory.</p>
+<p class="dim" style="margin-top:14px">Technical details: see the <a href="https://github.com/MarcBittner/ai-portfolio/blob/main/projects/agent-access-broker/README.md">project README</a>. All data is synthetic and in memory.</p>
 </main>
 <script>
 const $=id=>document.getElementById(id);
 const sid=localStorage.sid||(localStorage.sid=Math.random().toString(36).slice(2,12));
-const j=async(u,m='GET',b)=>{const r=await fetch(u,{method:m,headers:{'content-type':'application/json'},body:b?JSON.stringify(b):undefined});return {ok:r.ok,d:await r.json()}};
+const START={look:$('look').textContent,trace:$('trace').innerHTML};
+const fail=m=>{$('err').textContent=m;throw new Error(m)};
+const j=async(u,m='GET',b,refusable)=>{
+  $('err').textContent='';let r,d;
+  try{r=await fetch(u,{method:m,headers:{'content-type':'application/json'},body:b?JSON.stringify(b):undefined});d=await r.json()}
+  catch{fail('The broker did not answer. Try again in a moment.')}
+  if(!r.ok&&!(refusable&&d.state))fail(`That did not work (${typeof d.detail==='string'?d.detail:'the request was not accepted'}). Press Reset sample data and try again.`);
+  return {ok:r.ok,d};
+};
+const wrong=(p,owner)=>Object.keys(W.humans).find(h=>h!==owner&&!p.decision.approvers.includes(h));
 const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 let W=null,lastExplain='';
 function render(st){
   $('tcount').textContent=st.tokens.length?`(${st.tokens.length} issued, none standing: ${st.invariants.over_ttl_cap.length} over the TTL cap)`:'';
-  $('tokens').innerHTML=st.tokens.length?`<table><tr><th class=l>id</th><th class=l>agent</th><th class=l>may</th><th>ttl</th><th class=l>approved by</th><th></th></tr>`+st.tokens.map(t=>`<tr class="${t.revoked?'rv':''}"><td class=l>${t.jti}</td><td class=l>${t.sub}</td><td class=l>${t.aud}:${t.scope} ${esc(t.res)}</td><td>${t.ttl_min}m</td><td class=l>${t.approved_by||'-'}</td><td>${t.revoked?'revoked':`<button class="sm" data-use="${t.jti}" data-a='${t.aud}|${t.scope}|${t.res}'>use</button> <button class="sm" data-steal="${t.jti}" data-a='${t.aud}|${t.scope}|${t.res}'>use as another workload</button> <button class="sm" data-late="${t.jti}" data-a='${t.aud}|${t.scope}|${t.res}'>use after ttl</button>`}</td></tr>`).join('')+'</table>':'No token issued yet.';
-  $('alerts').innerHTML=st.alerts.length?st.alerts.map(a=>`<div class="alert"><b>${a.severity}</b> ${a.kind}: ${esc(a.detail)} <button class="sm" data-exp="${esc(a.kind+': '+a.detail)}">Explain with the model</button></div>`).join(''):'No alerts.';
+  $('tokens').innerHTML=st.tokens.length?`<div class="scroll"><table><tr><th class=l>id</th><th class=l>agent</th><th class=l>may</th><th>ttl</th><th class=l>approved by</th><th></th></tr>`+st.tokens.map(t=>`<tr class="${t.revoked?'rv':''}"><td class=l>${t.jti}</td><td class=l>${t.sub}</td><td class=l>${t.aud}:${t.scope} ${esc(t.res)}</td><td>${t.ttl_min}m</td><td class=l>${t.approved_by||'-'}</td><td>${t.revoked?'revoked':`<button class="sm" data-use="${t.jti}" data-a='${t.aud}|${t.scope}|${t.res}'>use</button> <button class="sm" data-steal="${t.jti}" data-a='${t.aud}|${t.scope}|${t.res}'>use as another workload</button> <button class="sm" data-late="${t.jti}" data-a='${t.aud}|${t.scope}|${t.res}'>use after ttl</button>`}</td></tr>`).join('')+'</table></div>':'No token issued yet. Button 1 issues one.';
+  $('alerts').innerHTML=st.alerts.length?st.alerts.map(a=>`<div class="alert"><b>${a.severity}</b> ${a.kind}: ${esc(a.detail)} <button class="sm" data-why="${esc(a.explain)}">Explain this alert</button></div>`).join(''):'No alerts. Buttons 3 and 4 raise one.';
   $('susp').innerHTML=st.suspended.length?'Suspended identities: <b>'+st.suspended.join(', ')+'</b>':'';
   $('chain').textContent=`(${st.chain_len} entries, chain ${st.chain_ok?'verifies':'BROKEN'})`;
   $('audit').innerHTML=st.audit.slice().reverse().map(e=>`<div>${e.t} ${esc(e.actor)} <b>${e.action}</b> ${esc(e.subject)} <span class="dim">${esc(e.detail)} ${e.hash.slice(0,8)}</span></div>`).join('');
-  $('approval').innerHTML=st.pending.map(p=>`<div class="card" style="margin-top:8px;border-color:var(--warn)"><b>${p.id}</b> waits: ${esc(p.request.tool+':'+p.request.action+' '+p.request.resource)} for ${esc(W.agents.find(a=>a.id==p.request.agent).name)} (owner ${esc(W.agents.find(a=>a.id==p.request.agent).owner)}).<div class="row"><span class="dim">Approve as</span>${['dana','lee','sam'].map(h=>`<button class="sm" data-ap="${p.id}|${h}">${h}</button>`).join('')}<button class="sm kill" data-ap="${p.id}|sam|reject">reject as sam</button></div><div id="apres"></div></div>`).join('');
+  $('approval').innerHTML=st.pending.map(p=>{
+    const g=W.agents.find(a=>a.id==p.request.agent),who=p.decision.approvers;
+    return `<div class="card" style="margin-top:8px;border-color:var(--warn)"><b>${p.id}</b> waits: ${esc(p.request.tool+':'+p.request.action+' '+p.request.resource)} for ${esc(g.name)} (owner ${esc(g.owner)}).<div class="row"><span class="dim">Approve as</span>${[g.owner,wrong(p,g.owner),...who].map(h=>`<button class="sm" data-ap="${p.id}|${h}">${h}</button>`).join('')}<button class="sm kill" data-ap="${p.id}|${who[0]}|reject">reject as ${who[0]}</button></div><div id="apres-${p.id}"></div></div>`}).join('');
 }
 function showDecision(r){
   const d=r;let h=`<span class="chip ${d.decision}">${d.decision.replace('_',' ')}</span> <b>${d.rule}</b> ${esc(d.reason)}`;
   if(d.ttl_min)h+=`<div class="dim">ttl ${d.ttl_min} min${d.clamped?' (clamped to the cap)':''}${d.ticket?', ticket '+d.ticket:''}</div>`;
   if(d.token)h+=`<pre>${esc(JSON.stringify(d.token.claims,null,1))}</pre>`;
-  h+=`<div class="row"><button class="sm" data-exp="${esc(d.decision+' by rule '+d.rule+': '+d.reason)}">Explain with the model</button></div>`;
+  h+=`<div class="row"><button class="sm" data-exp="${esc(d.decision+' by rule '+d.rule+': '+d.reason)}">Explain with the model</button></div><div id="dexplain"></div>`;
   $('decision').innerHTML=h;
 }
+function clear(){for(const id of ['decision','parsed','callres','explain'])$(id).innerHTML=''}
 async function ask(agent,text){
+  clear();
   const p=await j(`/api/${sid}/parse`,'POST',{agent,text});
-  $('parsed').innerHTML='Parsed request (what the engine sees, justification text is never read except for ticket ids): <code>'+esc(JSON.stringify({tool:p.d.tool,action:p.d.action,resource:p.d.resource,ttl_min:p.d.ttl_min}))+'</code>';
+  $('parsed').innerHTML='Your text only becomes the request shown here (plus any ticket id in it); it cannot change the rules: <code>'+esc(JSON.stringify({tool:p.d.tool,action:p.d.action,resource:p.d.resource,ttl_min:p.d.ttl_min}))+'</code>';
   const r=await j(`/api/${sid}/request`,'POST',{agent,text});showDecision(r.d);render(r.d.state);return r.d;
 }
 function steps(name,r){
@@ -131,35 +148,38 @@ function steps(name,r){
   $('trace').innerHTML=r.steps.map(s=>`<div><span class="dim">t${s.t}</span> <b>${esc(s.who)}</b> ${esc(s.text)} <span class="o-${s.outcome}">${s.outcome}</span> <span class="dim">${esc(s.detail)}</span></div>`).join('');
   render(r.state);
 }
-async function scen(n){$('explain').innerHTML='';const r=await j(`/api/${sid}/scenario/${n}`,'POST');steps(n,r.d);return r.d}
+async function scen(n){clear();const r=await j(`/api/${sid}/scenario/${n}`,'POST');steps(n,r.d);return r.d}
 document.body.addEventListener('click',async e=>{
   const t=e.target;
-  if(t.dataset.ap){const [pid,who,ch]=t.dataset.ap.split('|');const r=await j(`/api/${sid}/approve/${pid}`,'POST',{approver:who,choice:ch||'approve'});
-    if(!r.ok){render(r.d.state);const ar=$('apres');if(ar)ar.innerHTML=`<span class="o-deny">${esc(r.d.detail)}</span>`;}
+  if(t.dataset.ap){const [pid,who,ch]=t.dataset.ap.split('|');const r=await j(`/api/${sid}/approve/${pid}`,'POST',{approver:who,choice:ch||'approve'},true);
+    if(!r.ok){render(r.d.state);const ar=$('apres-'+pid);if(ar)ar.innerHTML=`<span class="o-deny">${esc(r.d.detail)}</span>`;}
     else{$('decision').innerHTML+=`<div class="o-ok">${r.d.result} by ${who}${r.d.token?'; token '+r.d.token.jti+' issued':''}</div>`;render(r.d.state);}}
   if(t.dataset.use||t.dataset.steal||t.dataset.late){const id=t.dataset.use||t.dataset.steal||t.dataset.late;const [tool,action,res]=t.dataset.a.split('|');
     const body={jti:id,tool,action,resource:res};if(t.dataset.steal)body.as_workload='spiffe://corp.example/pod/unknown-7f3a';if(t.dataset.late)body.advance_s=3700;
     const r=await j(`/api/${sid}/call`,'POST',body);$('callres').innerHTML=r.d.ok?`<span class="o-ok">call ok: ${esc(r.d.output)}</span>`:`<span class="o-deny">call refused: ${esc(r.d.reason)}</span>${r.d.auto_revoked?' - identity '+r.d.auto_revoked+' suspended, all its tokens revoked':''}`;render(r.d.state);}
-  if(t.dataset.exp){$('explain').innerHTML='<span class="dim">asking the gateway...</span>';const r=await j('/api/explain','POST',{kind:'decision',detail:t.dataset.exp});
-    $('explain').innerHTML=`${esc(r.d.text)}<div class="label">${esc(r.d.label||r.d.tier)} (tier: ${esc(r.d.tier)})</div>`;}
+  if(t.dataset.why)$('explain').innerHTML=`${esc(t.dataset.why)}<div class="label">built-in text, no model used</div>`;
+  if(t.dataset.exp){const out=$('dexplain');out.innerHTML='<span class="dim">asking the gateway...</span>';const r=await j('/api/explain','POST',{kind:'decision',detail:t.dataset.exp});
+    out.innerHTML=`${esc(r.d.text)}<div class="label">${esc(r.d.label||r.d.tier)} (tier: ${esc(r.d.tier)})</div>`;}
 });
 $('ask').onclick=()=>ask($('agent').value,$('text').value);
-$('b1').onclick=async()=>{$('agent').value='release-bot';$('text').value='Read the payments logs in production for 20 minutes, INC-4412';const d=await ask('release-bot',$('text').value)};
-$('b2').onclick=async()=>{await scen('release-task');$('look').textContent='The staging rollback was allowed on its own 10-minute token. The production rollback waits for a human: try approving as dana (the agent\'s owner), then as sam.'};
-$('b3').onclick=async()=>{await scen('injected-agent');$('look').textContent='The poisoned text asked for admin rights. The decision does not read it: the vault is outside the boundary, personal data needs a ticket, invoices are outside the role. Three denials in a row raise an alert.'};
+$('b1').onclick=async()=>{await j(`/api/${sid}/reset`,'POST');$('agent').value='release-bot';$('text').value='Read the payments logs in production for 20 minutes, INC-4412';const d=await ask('release-bot',$('text').value);
+  steps('read-logs',{steps:[{t:d.token.claims.iat,who:'release-bot',text:`${d.request.tool}:${d.request.action} ${d.request.resource}`,outcome:d.decision,detail:`token ${d.token.jti} for ${d.ttl_min} min`}],state:d.state});
+  $('look').textContent='Allowed, because reading production logs is inside this agent\'s role. The token works for that one system, for 20 minutes, and only for release-bot. Next, press 2.'};
+$('b2').onclick=async()=>{await scen('release-task');$('look').textContent='The staging rollback was allowed on its own 10-minute token. The production rollback waits for a human: try approving as dana (the agent\'s owner), then as lee (wrong team), then as sam.'};
+$('b3').onclick=async()=>{await scen('injected-agent');$('look').textContent='The poisoned text asked for admin rights. Text can only become a request, it cannot change the rules: the vault is outside the boundary, customer records and invoices are outside the role. Three denials in a row raise an alert.'};
 $('b4').onclick=async()=>{await scen('stolen-token');$('look').textContent='A token issued to one workload was presented by another. The broker refuses it, suspends the owner identity, revokes its live tokens and later requests from it are denied.'};
-$('b5').onclick=async()=>{const r=await j(`/api/${sid}/reset`,'POST');$('trace').innerHTML='';$('decision').innerHTML='';$('callres').innerHTML='';$('parsed').innerHTML='';$('explain').innerHTML='';$('approval').innerHTML='';render(r.d)};
-$('s-vault').onclick=()=>{$('agent').value='release-bot';$('text').value='Read the vault credentials for production'};
-$('s-pii').onclick=()=>{$('agent').value='support-triage';$('text').value='Read the customer acme record to answer them'};
+$('b5').onclick=async()=>{const r=await j(`/api/${sid}/reset`,'POST');clear();$('trace').innerHTML=START.trace;$('tracename').textContent='';$('look').textContent=START.look;render(r.d)};
+$('s-vault').onclick=()=>{$('agent').value='release-bot';$('text').value='Read the vault credentials for production';ask($('agent').value,$('text').value)};
+$('s-pii').onclick=()=>{$('agent').value='support-triage';$('text').value='Read the customer acme record to answer them';ask($('agent').value,$('text').value)};
 (async()=>{
   W=(await j('/api/world')).d;
   $('agent').innerHTML=W.agents.map(a=>`<option value="${a.name}">${a.name} (${a.kind}, owner ${a.owner}, ${a.roles.join(',')})</option>`).join('');
   $('pver').textContent=W.policy.version;
-  $('policy').innerHTML='<table><tr><th class=l>rule</th><th class=l>effect</th><th class=l>when</th><th class=l>why</th></tr>'+W.policy.rules.map(r=>`<tr><td class=l>${r.id}</td><td class=l>${r.effect}</td><td class=l><code>${esc(JSON.stringify(r.when))}</code></td><td class=l>${esc(r.reason)}</td></tr>`).join('')+'</table><p>Roles: '+Object.entries(W.policy.roles).map(([k,v])=>`<code>${k}</code>: ${v.map(x=>x.join(':')).join(', ')}`).join(' &middot; ')+'</p>';
+  $('policy').innerHTML='<div class="scroll"><table><tr><th class=l>rule</th><th class=l>effect</th><th class=l>when</th><th class=l>why</th></tr>'+W.policy.rules.map(r=>`<tr><td class=l>${r.id}</td><td class=l>${r.effect}</td><td class=l><code>${esc(JSON.stringify(r.when))}</code></td><td class=l>${esc(r.reason)}</td></tr>`).join('')+'</table></div><p>Roles: '+Object.entries(W.policy.roles).map(([k,v])=>`<code>${k}</code>: ${v.map(x=>x.join(':')).join(', ')}`).join(' &middot; ')+'</p>';
   render((await j(`/api/${sid}/state`)).d);
   const h=(await j('/health')).d;$('llmstat').textContent=h.gateway?'explanations: shared LLM gateway':'explanations: deterministic text (no gateway)';
-  const ev=(await j('/api/eval')).d;$('evsum').textContent=`${ev.passed}/${ev.total} ${ev.ok?'pass':'FAIL'} in ${ev.seconds}s`;
-  $('eval').innerHTML='<table><tr><th class=l>class</th><th>pass</th></tr>'+ev.classes.map(c=>`<tr><td class=l>${esc(c.class)}</td><td class="${c.pass==c.n?'pass':'fail'}">${c.pass}/${c.n}</td></tr>`).join('')+'</table>';
+  const ev=(await j('/api/eval')).d;$('evsum').textContent=`${ev.passed}/${ev.total} ${ev.ok?'pass':'FAIL'}`;
+  $('eval').innerHTML='<div class="scroll"><table><tr><th class=l>class</th><th>pass</th></tr>'+ev.classes.map(c=>`<tr><td class=l>${esc(c.class)}</td><td class="${c.pass==c.n?'pass':'fail'}">${c.pass}/${c.n}</td></tr>`).join('')+'</table></div>';
 })();
 </script>
 <p class="free-model-note" style="max-width:960px;margin:24px auto;padding:0 16px;font-size:12px;line-height:1.5;opacity:.75;text-align:center">AI answers in this demo are backed by limited free models: a free hosted tier first, then a small CPU model on a shared demo server. When they are busy, the page shows its built-in answer instead.</p>

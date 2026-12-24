@@ -7,7 +7,7 @@ c = TestClient(app)
 
 def test_health_and_page():
     assert c.get("/health").json()["ok"]
-    assert "agent-access-broker" in c.get("/").text
+    assert "Reset sample data" in c.get("/").text
 
 
 def test_request_approve_call_flow():

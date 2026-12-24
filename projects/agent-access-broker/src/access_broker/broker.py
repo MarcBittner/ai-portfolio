@@ -100,7 +100,7 @@ class Broker:
             if d["decision"] == "needs_approval":
                 pid = f"P{len(self.pending) + 1:02d}"
                 self.pending[pid] = {"id": pid, "request": req, "decision": d, "status": "pending"}
-                self._log(who, "request", sub, f"{pid} waits for {d['approvers']} ({d['rule']})")
+                self._log(who, "request", sub, f"{pid} waits for {', '.join(d['approvers'])} ({d['rule']})")
                 return {"request": req, **d, "pending": pid}
             return {"request": req, **d, "token": self._issue(req, d, None)}
 
@@ -120,7 +120,7 @@ class Broker:
                 return {"error": "the agent's owner cannot approve its access", "status": 403}
             if approver not in d["approvers"]:
                 self._log(approver, "approve-refused", pid, "not an approver for this team")
-                return {"error": f"{approver} is not an approver for this team ({d['approvers']})", "status": 403}
+                return {"error": f"{approver} is not an approver for this team; ask {', '.join(d['approvers'])}", "status": 403}
             if choice != "approve":
                 p["status"] = "rejected"
                 self._log(approver, "reject", pid, "")
@@ -136,6 +136,7 @@ class Broker:
                   "iat": self.t, "exp": self.t + d["ttl_min"] * 60, "act": {"owner": agent["owner"]},
                   "approved_by": approver, "ticket": d.get("ticket"), "policy": engine.POLICY["version"]}
         raw = sign(claims)
+        self.denials.pop(req["agent"], None)
         self.tokens[jti] = {"claims": claims, "token": raw}
         self._log(agent["name"], "issue", f"{jti} {req['tool']}:{req['action']} {req['resource']}",
                   f"ttl {d['ttl_min']} min" + (f", approved by {approver}" if approver else ", no approval needed"))
@@ -149,18 +150,22 @@ class Broker:
                 return self._call_denied(caller, "bad signature", tool, action, resource)
             if c["jti"] in self.revoked:
                 return self._call_denied(caller, "token revoked", tool, action, resource, c)
-            if self.t > c["exp"]:
-                return self._call_denied(caller, "token expired", tool, action, resource, c)
             if c["sub"] != caller:
-                self._alert("critical", "token-replay", caller,
-                            f"{c['jti']} issued to {_n(c['sub'])} was presented by {_n(caller)}")
+                owner, thief = _n(c["sub"]), _n(caller)
+                self._alert("critical", "token-replay", caller, f"{c['jti']} issued to {owner} was presented by {thief}",
+                            f"{thief} presented {c['jti']}, a token that only {owner} may use, so the broker refused it, "
+                            f"suspended {owner} and revoked its live tokens. Next: find out how {thief} got the token, "
+                            f"and close that leak before {owner} is allowed back.")
                 self._call_denied(caller, "token is bound to another workload", tool, action, resource, c)
                 self.revoke_agent(c["sub"], "auto: token replay from another workload")
                 return {"ok": False, "reason": "token is bound to another workload", "auto_revoked": _n(c["sub"])}
+            if self.t > c["exp"]:
+                return self._call_denied(caller, "token expired", tool, action, resource, c)
             if c["sub"] in self.suspended:
                 return self._call_denied(caller, "identity suspended", tool, action, resource, c)
             if c["aud"] != tool or c["scope"] != action or not fnmatch.fnmatch(resource, c["res"]):
                 return self._call_denied(caller, f"outside token scope ({c['aud']}:{c['scope']} {c['res']})", tool, action, resource, c)
+            self.denials.pop(caller, None)
             self._log(_n(caller), "call", f"{tool}:{action} {resource}", f"ok with {c['jti']}")
             return {"ok": True, "output": OUTPUT.get(tool, "ok"), "jti": c["jti"]}
 
@@ -174,10 +179,14 @@ class Broker:
             return
         n = self.denials[agent] = self.denials.get(agent, 0) + 1
         if n == 3:
-            self._alert("high", "escalation-probing", agent, f"{n} denied requests in a row for {_n(agent)}")
+            self._alert("high", "escalation-probing", agent, f"{n} denied requests in a row for {_n(agent)}",
+                        f"{_n(agent)} was refused {n} times with nothing allowed in between, which is how an agent looks when "
+                        "it is steered to try doors. Every request was refused and no token was issued for them. Next: read "
+                        "the refused requests in the audit chain and check what text the agent was given.")
 
-    def _alert(self, sev: str, kind: str, agent: str, detail: str) -> None:
-        self.alerts.append({"t": self.t, "severity": sev, "kind": kind, "agent": _n(agent), "detail": detail})
+    def _alert(self, sev: str, kind: str, agent: str, detail: str, explain: str) -> None:
+        self.alerts.append({"t": self.t, "severity": sev, "kind": kind, "agent": _n(agent), "detail": detail,
+                            "explain": explain})
         self._log("detector", "alert", kind, f"{sev}: {detail}")
 
     def revoke_agent(self, agent: str, why: str) -> int:
