@@ -7,7 +7,7 @@
 - "The gate passes and 7 of 8 attacks are stopped." | src/aisec/redteam.py:5 | live walk
 
 ## Not run
-- `pip install -e ".[dev]"` was not run here; the tests (8 passed) and the command line ran from a copy with the same dependencies.
+- none of the Run it commands: the install, tests (8 passed), server (health 200) and command line ran on a copy.
 
 ## Pictures
 - pending, added by the picture script

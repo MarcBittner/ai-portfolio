@@ -1,47 +1,81 @@
-# ai-practice-delivery-gate
+# AI practice delivery gate
 
-![review screen](docs/screenshot.png)
+[![projects CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![License: Proprietary](https://img.shields.io/badge/license-proprietary-red.svg)](https://github.com/MarcBittner/ai-portfolio/blob/main/LICENSE)
+[![Python](https://img.shields.io/badge/Python-3776AB?logo=python&logoColor=white)](https://www.python.org/)
+[![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
 
-A release gate for an applied-AI consulting practice that builds dashboards, automations and AI agents inside its clients' cloud environments. It reads one row per deployment and checks what the practice lead has to be sure of before anything reaches production: was the client security review done, does the deployment meet the reference architecture for identity, access control and audit logging, is any agent acting autonomously without a person watching, was consultant-built work reviewed, is AI coding tooling on a managed account, and is agent work on the right delivery model. A language model explains each problem in plain words; it never decides whether something is a problem, and nothing changes until a person approves it.
+A consulting team that builds AI tools inside its clients' systems needs to know what is safe to
+release. This app checks a list of deployments against the team's standards and waits for a person
+to approve a fix.
 
-All data is synthetic (made-up private-equity portfolio companies).
+This demo is not hosted; run it on your own machine. All companies and deployments are invented.
 
-## Try it in three minutes
+![Findings ranked by priority](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/ai-practice-delivery-gate/docs/main.webp)
 
-1. Press **Analyze the sample**. Six deployments load and eight problems appear, ranked by a computed priority. Press **Explain** on any card: the label says which model wrote the sentence.
-1. Find **Autonomous agent without human oversight** on the vendor-risk agent. Type a name, press **Approve**, then **Apply (simulated)**. The finding disappears and the Audit tab shows two hash-chained entries. Press Apply before Approve on another card: it is refused.
-2. Open the same finding on the invoice-matching agent. It works on finance data, so approval is blocked: the client finance lead has to agree.
-3. Pick the **edge cases** sample: an autonomous agent that has a person overseeing it is fine; a finance close checklist that is autonomous with missing access controls is not.
-5. Open the **Eval** tab: per-rule precision and recall against hand-written answer keys, and whether every proposed fix really clears its finding without creating a new one.
-6. Or paste your own list as JSON on **Bring your data**.
+## Try it
 
-## Why it is built this way
+1. Press **Analyze the sample**. Findings appear, ranked by a computed priority. Press **Explain** on a card. Without a model gateway its label says it is a template.
+2. On the finding for the vendor-risk agent acting without oversight, press **Apply (simulated)**: it is refused. Type a name, press **Approve**, then **Apply (simulated)**. The finding disappears.
+3. The same finding on the invoice-matching agent is blocked, because it works on finance data.
+4. Open the **Eval** tab to see precision and recall for each rule.
 
-- Code decides, the model narrates. Rules, priorities and gates are plain tested functions. The model's reply is shown only if every number in it appears in the facts; otherwise a template is shown and the label says so.
-- Agents get autonomy by exception: the default fix always moves an agent to act-with-approval, and a human decides.
-- The practice standards (security review, reference architecture, managed tools, lead review) are rules with answer keys, so they are applied the same way on every engagement.
-- A fix is only offered if it verifies: the patched list is re-run through the same rules and must clear its finding without creating a new one.
-- The demo runs with no model at all. The eval and the tests never call one.
+## What it does
+
+| Part | What it does |
+|---|---|
+| Findings | Each problem with its priority, proposed fix, approve, apply and reject |
+| Data | The deployment rows that were checked |
+| Audit | The approve, reject and apply actions, chained by hash |
+| Eval | Rule results against hand-written answer keys |
+| Bring your data | Paste your own list as JSON |
+
+## How the AI is kept honest
+
+- **Rules find the problems.** Six written rules decide what is wrong. The model only explains a finding. The limit: the rules trust the values in each row.
+- **Apply needs an approval first.** A fix that was not approved is refused. The limit: the approver name is not verified, and changes are simulated.
+- **One change is blocked here.** An autonomy change on a deployment that touches finance data cannot be approved in this app. The limit: the other fixes on finance deployments can, and the block assumes each row has its own name.
+- **Model text gets a simple check.** A reply with a run of digits that is not in the facts is replaced by a template. The limit: words and meaning are not checked.
+
+![The audit log after an approval and an apply](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/ai-practice-delivery-gate/docs/after.webp)
+
+## Architecture
+
+```mermaid
+flowchart LR
+  B[Browser page] --> A[FastAPI app]
+  A --> E[Six rules]
+  A --> S[Session: approvals, apply, audit]
+  A -.explanations.-> G[Model gateway]
+```
+
+## Stack
+
+| Layer | Choice |
+|---|---|
+| App | Python, FastAPI, Uvicorn, one static HTML page |
+| Data | Sample rows in code; sessions in memory |
+| Model | Optional chat completions gateway set by `LLM_GATEWAY_URL` |
+| Tests | pytest and an offline eval |
 
 ## Run it
 
+Needs Python 3.11 or newer. From the project folder:
+
 ```bash
-cd projects/ai-practice-delivery-gate
 pip install -e ".[dev]"
-uvicorn practicegate.api:app --port 8030      # open http://127.0.0.1:8030
 pytest -q
-python -m practicegate.evaluate               # rewrites eval-report.md, exit 1 below the floors
+python -m practicegate.evaluate
+uvicorn practicegate.api:app --port 8030
 ```
 
-Set `LLM_GATEWAY_URL` to an OpenAI-compatible gateway to get model explanations.
+The eval command rewrites `eval-report.md` in that folder.
 
 ## Technical details
 
-- **Input.** A JSON list of deployments: `name`, `kind` (dashboard, automation or agent), `touches_finance`, `identity_mgmt`, `access_controls`, `audit_logging`, `security_review`, `prod_approved`, `autonomy` (suggest, act-with-approval or autonomous), `human_oversight`, `built_by` (consultant or fde), `lead_reviewed`, `managed_ai_tool`.
-- **Rules** (`engine.py`): `PE-SEC-001` approved without security review, `PE-IAM-001` identity, access or audit gap, `PE-AUTO-001` autonomous without oversight, `PE-REV-001` consultant-built release not lead-reviewed, `PE-TOOL-001` unmanaged AI coding tool, `PE-DEL-001` agent project on the consultant model. Priority is severity times 10, plus one per missing reference-architecture control.
-- **Gate.** An autonomy change on a deployment that touches finance data cannot be approved here; the client finance lead decides.
-- **Model path.** One call per finding to `{LLM_GATEWAY_URL}/v1/chat/completions`, `max_tokens` 60, visitor id forwarded. On a gateway error, an offline tier, or an ungrounded reply, the template is used.
-- **Session state** is in memory (200 sessions, least recently used evicted). The audit log is a SHA-256 chain per session. Uploads are capped at 200 KB and 500 rows; the UI renders text with `textContent` only.
-- **Eval** (`evaluate.py`, report in `eval-report.md`): three lists (main, clean, hold-out with exact limits); per-rule precision, recall and F1; fix re-verification. Floors: F1 0.95, fixes 100 percent. The tests also break a rule on purpose to prove the eval fails.
-- **Limits.** Deployment properties are inputs, not discovered from client environments. Fixes are simulated changes to the list.
-- **Stack.** Python 3.11, FastAPI, a single static page. One container, `$PORT`, `GET /health`, 192 MB.
+- **Input:** a list of deployment rows. The Data tab shows their columns.
+- **Priority:** severity times ten, plus one for each missing control on an access or audit finding.
+- **Fix check:** before a fix is applied, the changed list is run through the rules again. It must clear the finding without creating a new one.
+- **Limits:** the app turns away a list over 500 rows and keeps at most 200 sessions.
+- **Model:** the request carries no key and no model name. Without a gateway a template is used and labelled.
+- **Not included:** reading real client environments, sign-in and saved data.

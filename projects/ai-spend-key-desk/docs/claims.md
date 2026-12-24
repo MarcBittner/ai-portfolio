@@ -8,7 +8,7 @@
 - "Then press **test call** on the key gk-tagging: it answers 401." | src/spendward/offboard.py:40 | live walk
 
 ## Not run
-- `./run.sh setup` and `./run.sh serve` were not run here; the tests (14 passed) and the eval (passed) ran from a copy with the same dependencies.
+- none of the Run it commands: `./run.sh setup`, `test` (14 passed), `eval` (passed) and `serve` (health 200) ran on a copy.
 
 ## Pictures
 - pending, added by the picture script
