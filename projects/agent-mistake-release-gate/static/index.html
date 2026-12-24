@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Agent mistake release gate</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <div>
+    <strong>Wallet support agent</strong>
+    <span id="version"></span>
+  </div>
+  <div class="row">
+    <button id="rollback" hidden></button>
+    <button id="reset">Reset sample data</button>
+  </div>
+</header>
+<main>
+  <p class="hint" id="tabs-label">Agent runs staff marked wrong this week</p>
+  <nav id="tabs" aria-labelledby="tabs-label"></nav>
+  <p id="message" role="status" hidden></p>
+  <div id="run"></div>
+  <section>
+    <h2>Release log</h2>
+    <ul id="log"></ul>
+  </section>
+</main>
+<footer>Invented data, shared by all visitors. The agent, its explorer and its reading step are simulated so every check gives the same result twice.</footer>
+<script src="app.js"></script>
+</body>
+</html>
