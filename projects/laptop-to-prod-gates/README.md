@@ -39,7 +39,7 @@ The services and their team are invented, and nothing is deployed.
 A model only words the answer to why the service cannot ship. Without a model gateway, code writes it.
 
 - **The checks decide, not the model.** Passing and failing come from the rules, and the model words the result afterwards. The limit: its wording can still be wrong.
-- **Some model replies are thrown away.** A reply over 700 characters is dropped, and so are many replies with a number or file name that the findings lack. The limit: this is a rough text match, so an invented tool passes.
+- **Some model replies are thrown away.** Many replies with a number or file name that the findings lack are dropped. The limit: this is a rough text match, so an invented tool passes.
 - **Production includes the earlier environments.** A check for `prod` also reads the dev and staging settings. The limit: it reads the simplified files shown in the editor, not a whole repository.
 - **One function gives the verdict.** The command line and the web page call it, and the verdict id is a hash of the target and the results. The limit: two different sets of files with the same results share an id.
 
@@ -91,9 +91,9 @@ Then open http://localhost:8043 in a browser.
 - **Secret check:** it looks at key names in the `env` block of the settings files. A secret under an innocent name gets through.
 - **Image check:** it compares the digest text. It does not ask a registry or a build.
 - **Approval:** the approver name is not checked against anyone.
-- **Command exit codes:** 0 for a pass and 1 for a failed gate. A missing settings file or broken YAML exits 2.
+- **Command exit codes:** 0 for a pass and 1 for a failed gate.
 - **Input limits:** the server refuses a POST that declares more than 40,000 bytes, or carries more than 20 files.
-- **Privacy:** there is no database. When a gateway is set, it receives text built from the findings, with the service name and target, and any visitor id header on the request. A finding can quote a line of a file.
+- **Privacy:** there is no database. A gateway, when set, can receive lines of your files that the findings quote, with the service name and target.
 - **Model replies:** with no gateway set, code writes the note. Some gateway failures and replies can still cause an error.
 - **Tests:** pytest covers the gates, the labelled breakages, the command line, the promotion rules, the reply check and the web routes.
 - **Not included:** real deployment, rendered Helm templates and arbitrary repository layouts.
