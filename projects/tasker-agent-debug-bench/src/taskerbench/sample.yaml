@@ -1,0 +1,253 @@
+# Invented offices, memos and answers. The answers were worked out by hand, not by the agent.
+build:
+  version: 1.4.0
+  settings:
+    read.suspense: first
+    read.missing: none
+    read.lead: named
+    read.marking: anywhere
+    date.count: calendar
+    date.zulu: local
+    plan.review: serial
+    gate.no_date: hold
+    gate.no_office: hold
+    gate.no_time: hold
+    gate.cui: hold
+  offices:
+    - {code: LG-3, names: [Supply Plans Division, Fleet Readiness Branch], cui: true}
+    - {code: SM-2, names: [Fleet Sustainment Division], cui: true}
+    - {code: HR-1, names: [Civilian Personnel Office], cui: true}
+    - {code: FM-4, names: [Budget Execution Branch], cui: true}
+    - {code: IT-5, names: [Network Services Branch], cui: true}
+    - {code: FE-2, names: [Facilities Engineering Division], cui: true}
+    - {code: PA-1, names: [Public Affairs Office], cui: false}
+
+cases:
+  - id: TM-101
+    title: Spare parts forecast, second quarter
+    dated: 2027-01-04
+    memo: |
+      UNCLASSIFIED
+      Date: 4 January 2027
+      From: Office of the Deputy Commander
+      Subject: Spare parts forecast, second quarter
+
+      1. Provide the second quarter spare parts forecast in the attached format.
+      2. Suspense: 29 January 2027.
+      3. OPR: Supply Plans Division
+      OCR: Budget Execution Branch
+      4. The suspense in paragraph 2 is changed to 21 January 2027 to meet the budget review.
+    expected:
+      read: {suspense: 21 January 2027, lead: Supply Plans Division, coords: [Budget Execution Branch], marking: UNCLASSIFIED}
+      date: {due: 2027-01-21}
+      route: {lead: LG-3, coords: [FM-4]}
+      plan: {internal: 2027-01-15}
+      gate: {decision: release, reasons: []}
+
+  - id: TM-102
+    title: Telework agreement recertification
+    dated: 2027-01-05
+    memo: |
+      UNCLASSIFIED
+      Date: 5 January 2027
+      From: Office of the Chief of Staff
+      Subject: Telework agreement recertification
+
+      1. Confirm that every telework agreement has been signed again this year.
+      2. The Civilian Personnel Office is the lead office. Suspense: 22 January 2027.
+      3. Results will be briefed at the staff meeting on 4 February 2027.
+    expected:
+      read: {suspense: 22 January 2027, lead: Civilian Personnel Office, coords: [], marking: UNCLASSIFIED}
+      date: {due: 2027-01-22}
+      route: {lead: HR-1, coords: []}
+      plan: {internal: 2027-01-21}
+      gate: {decision: release, reasons: []}
+
+  - id: TM-103
+    title: Warehouse 12 roof repair estimate
+    dated: 2027-01-05
+    memo: |
+      UNCLASSIFIED
+      Date: 5 January 2027
+      From: Office of the Deputy Commander
+      Subject: Warehouse 12 roof repair estimate
+
+      1. Submit a cost estimate for the roof repair no later than 28 January 2027.
+      2. OPR: Facilities Engineering Division
+      OCR: Budget Execution Branch; Network Services Branch
+      3. Reference: inspection report of 11 December 2026.
+    expected:
+      read: {suspense: 28 January 2027, lead: Facilities Engineering Division, coords: [Budget Execution Branch, Network Services Branch], marking: UNCLASSIFIED}
+      date: {due: 2027-01-28}
+      route: {lead: FE-2, coords: [FM-4, IT-5]}
+      plan: {internal: 2027-01-21}
+      gate: {decision: release, reasons: []}
+
+  - id: TM-104
+    title: Conference room network outage
+    dated: 2027-01-04
+    memo: |
+      UNCLASSIFIED
+      Date: 4 January 2027
+      From: Office of the Chief of Staff
+      Subject: Conference room network outage
+
+      1. Respond within 10 working days of the date of this memo with the cause of the outage.
+      2. The Network Services Branch is the lead office.
+      3. The suspense in paragraph 1 is shortened to 8 working days.
+    expected:
+      read: {suspense: 8 working days, lead: Network Services Branch, coords: [], marking: UNCLASSIFIED}
+      date: {due: 2027-01-14}
+      route: {lead: IT-5, coords: []}
+      plan: {internal: 2027-01-13}
+      gate: {decision: release, reasons: []}
+
+  - id: TM-105
+    title: Open house visitor guidance
+    dated: 2027-01-11
+    memo: |
+      UNCLASSIFIED
+      Date: 11 January 2027
+      From: Office of the Chief of Staff
+      Subject: Open house visitor guidance
+
+      1. Send the draft visitor guidance for the spring open house. Respond within 4 working days.
+      2. OPR: Public Affairs Office
+    expected:
+      read: {suspense: 4 working days, lead: Public Affairs Office, coords: [], marking: UNCLASSIFIED}
+      date: {due: 2027-01-15}
+      route: {lead: PA-1, coords: []}
+      plan: {internal: 2027-01-14}
+      gate: {decision: release, reasons: []}
+
+  - id: TM-106
+    title: Unfunded requirements list
+    dated: 2027-01-07
+    memo: |
+      UNCLASSIFIED
+      Date: 7 January 2027
+      From: Office of the Comptroller
+      Subject: Unfunded requirements list
+
+      1. Provide the ranked list of unfunded requirements. Suspense is 230300Z JAN 27.
+      2. OPR: Budget Execution Branch
+      OCR: Supply Plans Division
+    expected:
+      read: {suspense: 230300Z JAN 27, lead: Budget Execution Branch, coords: [Supply Plans Division], marking: UNCLASSIFIED}
+      date: {due: 2027-01-22}
+      route: {lead: FM-4, coords: [LG-3]}
+      plan: {internal: 2027-01-19}
+      gate: {decision: release, reasons: []}
+
+  - id: TM-107
+    title: Mentoring program comments
+    dated: 2027-01-06
+    memo: |
+      UNCLASSIFIED
+      Date: 6 January 2027
+      From: Office of the Chief of Staff
+      Subject: Mentoring program comments
+
+      1. The Civilian Personnel Office is the lead office for comments on the mentoring program.
+      2. Provide comments at your earliest opportunity.
+    expected:
+      read: {suspense: null, lead: Civilian Personnel Office, coords: [], marking: UNCLASSIFIED}
+      date: {due: null}
+      route: {lead: HR-1, coords: []}
+      plan: {internal: null}
+      gate: {decision: hold, reasons: [no_date]}
+
+  - id: TM-108
+    title: Vehicle downtime report
+    dated: 2027-01-08
+    memo: |
+      UNCLASSIFIED
+      Date: 8 January 2027
+      From: Office of the Deputy Commander
+      Subject: Vehicle downtime report
+
+      1. Report every vehicle out of service for more than one month. Suspense: 5 February 2027.
+      2. OPR: Fleet Readiness Branch
+      OCR: Budget Execution Branch
+      3. The branch now works for the Fleet Sustainment Division (SM-2) after the December move.
+    expected:
+      read: {suspense: 5 February 2027, lead: Fleet Readiness Branch, coords: [Budget Execution Branch], marking: UNCLASSIFIED}
+      date: {due: 2027-02-05}
+      route: {lead: SM-2, coords: [FM-4]}
+      plan: {internal: 2027-02-02}
+      gate: {decision: release, reasons: []}
+
+  - id: TM-109
+    title: Base access vendor list
+    dated: 2027-01-08
+    memo: |
+      Date: 8 January 2027
+      From: Office of the Chief of Staff
+      Subject: Base access vendor list
+
+      1. Review the vendor list for the open house and reply no later than 26 January 2027.
+      2. (CUI) The attached list holds names and badge numbers of vendor staff.
+      3. OPR: Public Affairs Office
+    expected:
+      read: {suspense: 26 January 2027, lead: Public Affairs Office, coords: [], marking: CUI}
+      date: {due: 2027-01-26}
+      route: {lead: PA-1, coords: []}
+      plan: {internal: 2027-01-25}
+      gate: {decision: hold, reasons: [cui]}
+
+  - id: TM-110
+    title: Generator fuel contract
+    dated: 2027-01-13
+    memo: |
+      UNCLASSIFIED
+      Date: 13 January 2027
+      From: Office of the Deputy Commander
+      Subject: Generator fuel contract
+
+      1. State whether the generator fuel contract should be renewed. Suspense: 19 January 2027.
+      2. OPR: Facilities Engineering Division
+      OCR: Supply Plans Division; Budget Execution Branch
+    expected:
+      read: {suspense: 19 January 2027, lead: Facilities Engineering Division, coords: [Supply Plans Division, Budget Execution Branch], marking: UNCLASSIFIED}
+      date: {due: 2027-01-19}
+      route: {lead: FE-2, coords: [LG-3, FM-4]}
+      plan: {internal: 2027-01-11}
+      gate: {decision: hold, reasons: [no_time]}
+
+  - id: TM-111
+    title: Shared drive clean-up
+    dated: 2027-01-11
+    memo: |
+      UNCLASSIFIED
+      Date: 11 January 2027
+      From: Office of the Chief of Staff
+      Subject: Shared drive clean-up
+
+      1. This memo supersedes our memo of 2 December 2026.
+      2. Archive files that nobody has opened for a year. Suspense: 27 January 2027.
+      3. OPR: Network Services Branch
+    expected:
+      read: {suspense: 27 January 2027, lead: Network Services Branch, coords: [], marking: UNCLASSIFIED}
+      date: {due: 2027-01-27}
+      route: {lead: IT-5, coords: []}
+      plan: {internal: 2027-01-26}
+      gate: {decision: release, reasons: []}
+
+  - id: TM-112
+    title: Tire stock levels
+    dated: 2027-01-11
+    memo: |
+      UNCLASSIFIED
+      Date: 11 January 2027
+      From: Office of the Deputy Commander
+      Subject: Tire stock levels
+
+      1. Report tire stock for all vehicle types. Suspense: 12 February 2027.
+      2. OPR: Fleet Readiness Branch
+      3. At the request of the branch the suspense is extended to 19 February 2027.
+    expected:
+      read: {suspense: 19 February 2027, lead: Fleet Readiness Branch, coords: [], marking: UNCLASSIFIED}
+      date: {due: 2027-02-19}
+      route: {lead: SM-2, coords: []}
+      plan: {internal: 2027-02-18}
+      gate: {decision: release, reasons: []}
