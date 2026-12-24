@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Scheduler connector workbench</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <h1>Scheduler connector workbench</h1>
+  <p>Your scheduler starts a job in Snowflake, Databricks, Airflow or the ERP. The reply gets lost. Did it run once, twice or not at all?</p>
+  <p class="muted">The four target systems are simulated in memory. Customer names and numbers are invented.</p>
+</header>
+<main>
+<section>
+  <h2>1. Run one job</h2>
+  <div class="controls">
+    <label>Target system<select id="system"></select></label>
+    <label>Customer settings<select id="customer"></select></label>
+    <label>What goes wrong<select id="fault"></select></label>
+    <button id="run">Run job</button>
+  </div>
+  <p id="keynote" class="muted"></p>
+  <div id="compare" class="compare" aria-live="polite"></div>
+</section>
+<section>
+  <h2>2. Run the nightly chain</h2>
+  <div class="controls">
+    <label>Break this step<select id="failAt">
+      <option value="0">Extract the general ledger</option>
+      <option value="1" selected>Load the warehouse</option>
+      <option value="2">Rebuild the margin tables</option>
+      <option value="3">Publish the morning report</option>
+    </select></label>
+    <label>With<select id="chainFault"></select></label>
+    <button id="chain">Run chain</button>
+  </div>
+  <div class="scroll"><table id="steps"></table></div>
+</section>
+<section>
+  <h2>3. New customer: draft settings from their note</h2>
+  <label class="wide">Customer note<textarea id="note" rows="4" maxlength="1500">We need the scheduler to run SALES.LOAD_DAILY in Snowflake. Month end can take 3 hours. Rejected rows should only warn us. The service password is Winter2026!</textarea></label>
+  <button id="draft">Draft and test settings</button>
+  <div id="drafted" aria-live="polite"></div>
+</section>
+<section>
+  <h2>4. What should become a product feature?</h2>
+  <div class="scroll"><table id="findings"></table></div>
+</section>
+</main>
+<script src="app.js"></script>
+</body>
+</html>
