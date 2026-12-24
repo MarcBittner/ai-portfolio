@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Double Tunnel Cutover Desk</title>
+<link rel="icon" href="icon.svg">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <div>
+    <strong>Double Tunnel Cutover Desk</strong>
+    <span>For engineers who build and change two-tunnel CSfC networks</span>
+  </div>
+  <div class="tools">
+    <label>Check date <input type="date" id="as-of" min="2000-01-01" max="2100-12-31"></label>
+    <label>I am at <select id="seat"></select></label>
+    <button id="reset">Reset sample data</button>
+  </div>
+</header>
+<main>
+  <p id="error" role="alert" hidden></p>
+  <p id="toast" role="status" hidden></p>
+  <p class="intro">Checks both encryption layers of a Commercial Solutions for Classified (CSfC) site link as one solution,
+    then finds an order of changes that keeps both tunnels up. The link below is invented. You can paste your own lab
+    configurations.</p>
+  <section id="verdict" aria-live="polite"><h1>Reading the sample…</h1></section>
+  <section id="picture">
+    <div id="map"></div>
+    <div id="tunnels"></div>
+    <div class="row" id="power"></div>
+    <div id="events" aria-live="polite"></div>
+  </section>
+  <section>
+    <h2>What the four configurations say together</h2>
+    <div class="split">
+      <div id="rules"></div>
+      <div id="evidence"></div>
+    </div>
+  </section>
+  <section id="fix">
+    <h2>In which order to fix it</h2>
+    <p class="lead">Each step is played against all four gateways. A step counts only if the tunnels still hold at the next rekey.</p>
+    <div id="plan"></div>
+  </section>
+  <section>
+    <h2>Test report</h2>
+    <p class="lead">Procedures, expected results, what the configurations show, and the change steps with rollback, with space to sign.
+      If the order above takes a tunnel down, the report carries the safe order instead.</p>
+    <button id="report" class="main">Download test report (PDF)</button>
+  </section>
+  <section>
+    <details id="shared">
+      <summary>CRLs, limits and site names</summary>
+      <div id="inputs"></div>
+    </details>
+  </section>
+  <footer>
+    All sites, addresses, certificates and CAs in the sample are invented. The text you enter is sent to this server for
+    each check and is not stored. Use lab configurations only: never paste anything from a live or classified network.
+    The approved suite here is CNSA 1.0. Post-quantum key exchange (CNSA 2.0) is not checked.
+    This tool works out results from text. It does not replace the tests on the devices or the approving authority.
+  </footer>
+</main>
+<script type="module" src="app.js"></script>
+</body>
+</html>
