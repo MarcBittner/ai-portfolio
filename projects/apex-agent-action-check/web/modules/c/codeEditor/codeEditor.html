@@ -1,0 +1,8 @@
+<template lwc:render-mode="light">
+  <div class="editor">
+    <div class="gutter" aria-hidden="true">
+      <template for:each={rows} for:item="r"><span key={r.n} class={r.css}>{r.n}</span></template>
+    </div>
+    <textarea id={fieldId} aria-label={label} wrap="off" spellcheck="false" autocomplete="off" oninput={typed} onscroll={scrolled}></textarea>
+  </div>
+</template>
