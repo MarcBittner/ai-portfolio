@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Data sprint commitment desk</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><rect width='16' height='16' rx='3' fill='%231f5f55'/><path d='M3 5h7M3 8h10M3 11h5' stroke='white' stroke-width='1.6'/></svg>">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <div>
+    <p class="kicker" id="when">Sprint planning</p>
+    <h1>What can the data team promise this sprint?</h1>
+  </div>
+  <div class="actions">
+    <button id="own">Use your own files</button>
+    <button id="reset">Reset sample data</button>
+  </div>
+</header>
+<main>
+  <p id="status" role="status" aria-live="polite">Reading six weeks of nightly runs and working out the plan…</p>
+  <div id="page" hidden>
+    <section id="verdict"></section>
+    <p id="changed" role="status" aria-live="polite" hidden></p>
+    <section>
+      <h2>The plan</h2>
+      <div class="scroll"><table id="plan"></table></div>
+      <p class="under"><button id="add">Add work</button> <span id="planNote"></span></p>
+    </section>
+    <section>
+      <h2>Who carries what</h2>
+      <p class="lead">Click a day to mark someone away. Striped hours go to repairs, not to the plan.</p>
+      <div class="scroll"><table id="calendar"></table></div>
+      <ul id="peopleNotes"></ul>
+    </section>
+    <section>
+      <h2>Where the repair hours really start</h2>
+      <p class="lead" id="causeLead"></p>
+      <div class="scroll"><table id="causes"></table></div>
+      <div id="night"></div>
+    </section>
+    <section>
+      <h2>What the plan assumes</h2>
+      <div class="settings">
+        <label>Look ahead <select id="ahead"></select></label>
+        <label>Cost of an engineer hour ($) <input id="hourCost" type="number" min="0" max="1000" step="5"></label>
+        <label>Sprint starts (a Monday) <input id="start" type="date"></label>
+      </div>
+      <div class="scroll"><table id="team"></table></div>
+      <p class="under"><button id="addPerson">Add a person</button></p>
+    </section>
+  </div>
+</main>
+<footer>Invented team, invented data. Files you load are used for the answer and not kept.</footer>
+
+<dialog id="messageBox">
+  <h2 id="messageTitle"></h2>
+  <textarea id="messageText" rows="16" aria-label="Message"></textarea>
+  <div class="row"><button id="copy" class="main">Copy</button><form method="dialog"><button>Close</button></form><span id="copied" role="status"></span></div>
+</dialog>
+
+<dialog id="workBox">
+  <form id="workForm">
+    <h2 id="workTitle"></h2>
+    <div class="fields">
+      <label>Kind <select name="kind"><option value="promise">Promise</option><option value="fix">Fix</option></select></label>
+      <label class="wide">Title <input name="title" required maxlength="80"></label>
+      <label>Skill <input name="skill" required maxlength="80" list="skills"></label>
+      <label>Estimate (hours) <input name="hours" type="number" min="0.5" max="400" step="0.5" required></label>
+      <label data-for="promise">Promised to <input name="promised_to" maxlength="80"></label>
+      <label data-for="promise">Date <input name="due" type="date"></label>
+      <label data-for="promise">Cost if the date is missed ($) <input name="cost" type="number" min="0" max="10000000" step="any"></label>
+      <label data-for="fix">Task it repairs <input name="cause" list="tasks"></label>
+      <label data-for="fix">Trouble it removes (%) <input name="removes" type="number" min="1" max="100"></label>
+      <label>Needs first <select name="needs"></select></label>
+    </div>
+    <datalist id="skills"></datalist><datalist id="tasks"></datalist>
+    <div class="row"><button class="main">Save</button><button type="button" id="removeWork">Remove</button><button type="button" id="cancelWork">Cancel</button></div>
+  </form>
+</dialog>
+
+<dialog id="filesBox">
+  <form id="filesForm">
+    <h2>Use your own files</h2>
+    <p>Four files your team already has. The page takes only names, links and deadlines from the manifest. Nothing is kept on the server.</p>
+    <div class="fields one">
+      <label>dbt manifest.json, with <code>meta.deadline</code> and <code>meta.late_cost</code> on exposures <input type="file" name="manifest.json" accept=".json"></label>
+      <label>Airflow task instances: <code>logical_date, task_id, try_number, max_tries, state, start_date, end_date</code> <input type="file" name="task_instances.csv" accept=".csv"></label>
+      <label>On-call log: <code>run_date, task, engineer, hours</code> <input type="file" name="oncall_log.csv" accept=".csv"></label>
+      <label>Closed tickets: <code>skill, estimate_hours, actual_hours</code> <input type="file" name="closed_tickets.csv" accept=".csv"></label>
+    </div>
+    <p>A file you leave empty keeps the one in use. See the format: <span id="samples"></span></p>
+    <p id="filesError" class="error" role="alert"></p>
+    <div class="row"><button class="main">Read the files</button><button type="button" id="cancelFiles">Cancel</button></div>
+  </form>
+</dialog>
+<script type="module" src="app.js"></script>
+</body>
+</html>
