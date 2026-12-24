@@ -1,0 +1,6 @@
+node_modules/
+vendor/
+var/
+.phpunit.cache/
+public/assets/
+public/index.html

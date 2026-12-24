@@ -1,0 +1,41 @@
+* { box-sizing: border-box; }
+body { margin: 0; font: 15px/1.45 system-ui, sans-serif; color: #1d2433; background: #f4f5f8; }
+main { max-width: 1100px; margin: 0 auto; padding: 16px; }
+h1 { margin: 0; font-size: 1.5rem; }
+h3 { margin: 20px 0 8px; }
+nav, .row, .cards { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+button { font: inherit; padding: 7px 14px; border: 1px solid #2f5d3a; border-radius: 6px; background: #2f5d3a; color: #fff; cursor: pointer; }
+.tab, .card { background: #fff; color: #1d2433; border-color: #c8cdd8; }
+.tab.on { background: #1d2433; color: #fff; }
+.cards { margin: 16px 0; align-items: stretch; }
+.card { flex: 1 1 230px; display: flex; flex-direction: column; align-items: flex-start; text-align: left; gap: 4px; }
+.card.on { border: 2px solid #2f5d3a; }
+section { background: #fff; border: 1px solid #dde1e9; border-radius: 8px; padding: 16px; margin-top: 16px; }
+section h2 { margin: 0 0 4px; font-size: 1.2rem; }
+.scroll { overflow-x: auto; }
+table { border-collapse: collapse; width: 100%; }
+th, td { border-bottom: 1px solid #e4e7ee; padding: 6px 8px; text-align: left; vertical-align: top; }
+.accounts { min-width: 860px; }
+.register { min-width: 640px; }
+.flag { font-size: .85rem; max-width: 180px; }
+.wide { min-width: 300px; }
+tr.caught { background: #e7f4e9; }
+tr.wrong { background: #fdecea; }
+tr.missed { background: #fff5d9; }
+tr.picked { background: #eef2fb; }
+input:not([type=radio]), textarea { font: inherit; max-width: 100%; padding: 6px 8px; border: 1px solid #c8cdd8; border-radius: 6px; }
+textarea { width: 100%; }
+.grow { flex: 1 1 240px; min-width: 0; }
+label.grow input { width: 100%; }
+.row { margin: 10px 0; }
+.tag { display: inline-block; font-size: .8rem; font-weight: 600; padding: 1px 8px; border-radius: 10px; }
+.tag.High { background: #fdecea; color: #9b1c12; }
+.tag.Medium { background: #fff0c7; color: #7a5200; }
+.tag.Low { background: #e1f1e4; color: #1f5a2c; }
+.done { color: #1f5a2c; }
+.warn { color: #7a5200; }
+.error { color: #9b1c12; font-weight: 600; }
+@media (max-width: 600px) {
+  .register, .register tbody, .register tr, .register td { display: block; min-width: 0; }
+  .register thead { display: none; }
+}
