@@ -88,6 +88,34 @@ class StallReaderTest {
   }
 
   @Test
+  void sqlWithoutATransactionHoldsAConnectionInOtherPoolsToo() {
+    String waits = "\tat org.apache.tomcat.jdbc.pool.ConnectionPool.borrowConnection(ConnectionPool.java:690)\n"
+        + "\tat com.acme.OrderPage.open(OrderPage.java:8)\n";
+    String sql = "\tat oracle.net.nt.TimeoutSocketChannel.read(TimeoutSocketChannel.java:172)\n"
+        + "\tat oracle.jdbc.driver.OraclePreparedStatementWrapper.executeQuery(OraclePreparedStatementWrapper.java:1200)\n"
+        + "\tat com.acme.Report.run(Report.java:5)\n";
+    // A thread of the driver itself runs no statement of the application.
+    String cleaner = "\tat oracle.jdbc.driver.BlockSource$BlockReleaser.run(BlockSource.java:329)\n";
+    Reading r = read(thread("a", "RUNNABLE", sql), thread("b", "TIMED_WAITING (parking)", waits),
+        thread("cleaner", "TIMED_WAITING (on object monitor)", cleaner));
+    assertThat(r.cause()).isEqualTo(Cause.SLOW_SQL);
+    assertThat(r.holding()).isEqualTo(1);
+    assertThat(r.where()).isEqualTo("com.acme.Report.run(Report.java:5)");
+  }
+
+  @Test
+  void clientsThatHideTheirSocketAreRemoteCallsToo() {
+    for (String call : new String[] {"reactor.core.publisher.BlockingSingleSubscriber.blockingGet(BlockingSingleSubscriber.java:72)",
+        "io.lettuce.core.internal.Futures.awaitOrCancel(Futures.java:250)", "redis.clients.jedis.Connection.readProtocolWithCheckingBroken(Connection.java:350)"}) {
+      Reading r = read(thread("a", "WAITING (parking)", "\tat java.util.concurrent.CountDownLatch.await(CountDownLatch.java:230)\n\tat "
+          + call + "\n\tat com.acme.RateClient.rate(RateClient.java:9)\n" + IN_TRANSACTION),
+          thread("c", "TIMED_WAITING (parking)", WAITS));
+      assertThat(r.cause()).as(call).isEqualTo(Cause.REMOTE_CALL);
+      assertThat(r.where()).as(call).isEqualTo("com.acme.RateClient.rate(RateClient.java:9)");
+    }
+  }
+
+  @Test
   void anEmptyPoolThatNoThreadHolds() {
     Reading r = read(thread("a", "TIMED_WAITING (parking)", WAITS), thread("b", "TIMED_WAITING (parking)", WAITS));
     assertThat(r.cause()).isEqualTo(Cause.NO_HOLDER);

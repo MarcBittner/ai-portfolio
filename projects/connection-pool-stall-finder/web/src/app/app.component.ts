@@ -1,4 +1,4 @@
-import { Component, computed, signal } from '@angular/core';
+import { Component, computed, ElementRef, inject, signal } from '@angular/core';
 import { NgTemplateOutlet } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { INCIDENTS, Row } from './incidents';
@@ -17,6 +17,13 @@ interface Result {
 
 type Load = Record<'requests' | 'checkMs' | 'pool' | 'timeoutMs', number | null>;
 
+/** The same limits as LoadRequest.java. */
+const LIMITS: Record<keyof Load, [string, number, number]> = {
+  requests: ['Requests at once', 1, 40], pool: ['Connections in the pool', 1, 45],
+  timeoutMs: ['The wait limit', 250, 3000], checkMs: ['The credit check', 50, 1500],
+};
+const DUMP_LIMIT = 2_000_000;
+
 const SAMPLE = { requests: 20, checkMs: 600, pool: 4, timeoutMs: 1000 };
 
 @Component({ selector: 'app-root', imports: [FormsModule, NgTemplateOutlet], templateUrl: './app.component.html' })
@@ -24,6 +31,9 @@ export class AppComponent {
   readonly incidents = INCIDENTS;
   readonly incident = signal(INCIDENTS[0]);
   readonly load = signal<Load>({ ...SAMPLE });
+  /** What stands in the form. It becomes the load when it is run, so that the results always fit the load shown. */
+  readonly draft = signal<Load>({ ...SAMPLE });
+  readonly loadError = signal('');
   readonly bigger = signal(0);
   readonly results = signal<Record<string, Result>>({});
   readonly shown = signal('');
@@ -36,6 +46,8 @@ export class AppComponent {
   pasted = '';
   readonly reading = signal<Reading | null>(null);
   readonly pasteError = signal('');
+  readonly readingNow = signal(false);
+  private readonly page = inject<ElementRef<HTMLElement>>(ElementRef);
 
   /** Answers that belong to an earlier choice are dropped. */
   private turn = 0;
@@ -46,22 +58,53 @@ export class AppComponent {
   }
 
   reset(): void {
-    this.load.set({ ...SAMPLE });
-    this.pasted = '';
-    this.reading.set(null);
-    this.pasteError.set('');
+    this.setLoad({ ...SAMPLE });
+    this.paste('');
     this.incident.set(INCIDENTS[0]);
     void this.start();
   }
 
   choose(id: string): void {
     this.incident.set(INCIDENTS.find(i => i.id === id)!);
-    if (this.beforeDoubling) this.set('requests', this.beforeDoubling);
+    this.setLoad({ ...this.load(), requests: this.beforeDoubling ?? this.load().requests });
     void this.start();
   }
 
   set(key: keyof Load, value: number | null): void {
-    this.load.update(l => ({ ...l, [key]: value }));
+    this.draft.update(l => ({ ...l, [key]: value }));
+  }
+
+  private setLoad(load: Load): void {
+    this.load.set(load);
+    this.draft.set(load);
+    this.loadError.set('');
+  }
+
+  runDraft(): void {
+    const draft = this.draft();
+    const wrong = (Object.keys(LIMITS) as (keyof Load)[]).find(k => !(Number.isInteger(draft[k]) && draft[k]! >= LIMITS[k][1] && draft[k]! <= LIMITS[k][2]));
+    if (wrong) {
+      const [name, low, high] = LIMITS[wrong];
+      this.loadError.set(`${name} must be a whole number from ${low} to ${high}.`);
+      return;
+    }
+    this.setLoad(draft);
+    void this.start();
+    this.toResult();
+  }
+
+  show(row: Row): void {
+    this.shown.set(row.id);
+    this.toResult();
+  }
+
+  toFix(click: Event): void {
+    click.preventDefault();
+    this.page.nativeElement.querySelector('#fix')?.scrollIntoView();
+  }
+
+  private toResult(): void {
+    this.page.nativeElement.querySelector('#run')?.scrollIntoView();
   }
 
   /** Runs the service as it is now with the chosen load, and sizes the bigger pool for that load. */
@@ -87,7 +130,7 @@ export class AppComponent {
   async twice(): Promise<void> {
     this.clear();
     this.beforeDoubling = this.load().requests;
-    this.set('requests', (this.load().requests ?? 0) * 2);
+    this.setLoad({ ...this.load(), requests: (this.load().requests ?? 0) * 2 });
     await this.runAll();
   }
 
@@ -116,10 +159,21 @@ export class AppComponent {
     return true;
   }
 
-  async read(): Promise<void> {
+  /** A finding belongs to the text it was read from, so it goes when the text changes. */
+  paste(text: string): void {
+    this.pasted = text;
     this.reading.set(null);
     this.pasteError.set('');
-    const answer = await this.post<Reading>('/api/dumps', 'text/plain', this.pasted);
+  }
+
+  async read(): Promise<void> {
+    const text = this.pasted;
+    this.paste(text);
+    if (new Blob([text]).size > DUMP_LIMIT) return this.pasteError.set('This text is larger than 2 MB. Keep the threads of one dump.');
+    this.readingNow.set(true);
+    const answer = await this.post<Reading>('/api/dumps', 'text/plain', text);
+    this.readingNow.set(false);
+    if (text !== this.pasted) return;
     if (typeof answer === 'string') this.pasteError.set(answer);
     else this.reading.set(answer);
   }
@@ -127,9 +181,14 @@ export class AppComponent {
   async file(input: HTMLInputElement): Promise<void> {
     const file = input.files?.[0];
     if (!file) return;
-    this.pasted = await file.text();
+    if (file.size > DUMP_LIMIT) {
+      this.paste('');
+      this.pasteError.set('This file is larger than 2 MB. Keep the threads of one dump.');
+    } else {
+      this.paste(await file.text());
+      await this.read();
+    }
     input.value = '';
-    await this.read();
   }
 
   private async post<T>(path: string, type: string, body: string): Promise<T | string> {

@@ -59,8 +59,16 @@ class ApiTest {
     assertThat(r.statusCode()).isEqualTo(200);
     assertThat(r.body()).contains("REMOTE_CALL", "TaxClient.rateFor");
     assertThat(post("/api/dumps", "text/plain", "").statusCode()).isEqualTo(422);
-    assertThat(post("/api/dumps", "text/plain", "hello").body()).contains("no thread dump");
+    assertThat(post("/api/dumps", "text/plain", "hello").body()).contains("not a thread dump");
     assertThat(post("/api/dumps", "text/plain", "x".repeat(Api.DUMP_LIMIT + 1)).body()).contains("larger than 2 MB");
+  }
+
+  @Test
+  void anUnknownAddressLeadsBackToThePage() throws Exception {
+    var r = http.send(HttpRequest.newBuilder(URI.create("http://localhost:" + port + "/nope")).header("Accept", "text/html").build(),
+        HttpResponse.BodyHandlers.ofString());
+    assertThat(r.statusCode()).isEqualTo(404);
+    assertThat(r.body()).contains("<a href=\"/\">").doesNotContain("Whitelabel");
   }
 
   @Test

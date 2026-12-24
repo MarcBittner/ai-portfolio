@@ -89,9 +89,21 @@ class LabTest {
   @Test
   void numbersOutsideTheLimitsAreRefusedInWords() {
     assertThatThrownBy(() -> load(Version.INSIDE, 0, 600, 4, 1000)).hasMessage("Requests at once must be between 1 and 40.");
-    assertThatThrownBy(() -> load(Version.INSIDE, 20, 600, 42, 1000)).hasMessage("Connections in the pool must be between 1 and 41.");
+    assertThatThrownBy(() -> load(Version.INSIDE, 20, 600, 46, 1000)).hasMessage("Connections in the pool must be between 1 and 45.");
     assertThatThrownBy(() -> load(Version.INSIDE, 20, 600, 4, 99_999)).hasMessageContaining("wait limit");
     assertThatThrownBy(() -> Version.of("drop")).hasMessageContaining("no such version");
+  }
+
+  @Test
+  void thePoolSizeThatPaperAsksForCanBeRun() {
+    for (Version v : Version.values()) {
+      for (LoadRequest r : new LoadRequest[] {load(v, 40, 1500, 4, 250), load(v, 40, 1500, 4, 3000), load(v, 1, 50, 1, 250)}) {
+        int needed = Paper.of(r).needed();
+        assertThat(load(v, r.requests(), r.checkMs(), needed, r.timeoutMs()).pool()).isEqualTo(needed);
+      }
+    }
+    LoadResult most = lab.run(load(Version.INSIDE, 40, 1500, 45, 1000));
+    assertThat(most.failed() + most.pagesFailed()).isZero();
   }
 
   @Test

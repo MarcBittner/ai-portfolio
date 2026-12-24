@@ -28,21 +28,22 @@ public final class StallReader {
       "org.mariadb.", "com.microsoft.sqlserver.", "com.ibm.db2.", "org.h2.");
   private static final List<String> REMOTE = List.of("jdk.internal.net.http.", "java.net.http.",
       "sun.net.www.protocol.http.", "org.apache.http.", "org.apache.hc.", "okhttp3.", "org.springframework.web.client.",
-      "io.grpc.", "org.apache.kafka.", "com.rabbitmq.", "org.springframework.web.reactive.function.client.");
+      "io.grpc.", "org.apache.kafka.", "com.rabbitmq.", "reactor.core.publisher.Blocking", "io.lettuce.", "redis.clients.",
+      "org.springframework.web.reactive.function.client.");
   private static final List<String> STATEMENTS = List.of("com.zaxxer.hikari.pool.ProxyPreparedStatement",
       "com.zaxxer.hikari.pool.HikariProxy", "com.zaxxer.hikari.pool.ProxyStatement", "com.zaxxer.hikari.pool.ProxyConnection");
   private static final List<String> LIBRARIES = List.of("java.", "javax.", "jdk.", "sun.", "com.sun.", "jakarta.",
       "org.springframework.", "org.apache.", "com.zaxxer.", "org.hibernate.", "reactor.", "io.netty.", "io.micrometer.",
       "io.grpc.", "okhttp3.", "okio.", "com.rabbitmq.", "kotlin.", "org.aspectj.", "org.eclipse.jetty.", "io.undertow.",
       "com.mchange.", "oracle.", "org.postgresql.", "com.mysql.", "org.mariadb.", "com.microsoft.sqlserver.",
-      "com.ibm.db2.", "org.h2.", "feign.", "com.fasterxml.");
+      "com.ibm.db2.", "org.h2.", "feign.", "com.fasterxml.", "io.lettuce.", "redis.clients.", "ch.qos.logback.", "org.slf4j.");
 
   private StallReader() {}
 
   public static Reading read(String text) {
     List<JThread> threads = ThreadDump.parse(text).threads().stream().filter(t -> !t.frames().isEmpty()).toList();
     if (threads.isEmpty()) {
-      throw new IllegalArgumentException("This is no thread dump. Paste the whole output of: jcmd <pid> Thread.print");
+      throw new IllegalArgumentException("This is not a thread dump. Paste the whole output of: jcmd <pid> Thread.print");
     }
     int waiting = 0;
     int second = 0;
@@ -55,7 +56,7 @@ public final class StallReader {
           second++;
           holders.add(new Found(t, "a second connection"));
         }
-      } else if (first(t.frames(), TRANSACTIONS) >= 0 || first(t.frames(), STATEMENTS) >= 0) {
+      } else if (first(t.frames(), TRANSACTIONS) >= 0 || first(t.frames(), STATEMENTS) >= 0 || runsSql(t.frames())) {
         holders.add(new Found(t, work(t)));
       }
     }
@@ -78,6 +79,11 @@ public final class StallReader {
     return around > (begins ? 1 : 0);
   }
 
+  /** For pools whose own classes do not show around a statement. Drivers also keep threads that run no application code. */
+  private static boolean runsSql(List<String> frames) {
+    return frames.stream().anyMatch(f -> startsWith(f, DRIVERS)) && !applicationLine(frames, 0).isEmpty();
+  }
+
   private static String work(JThread t) {
     if (t.state().equals("BLOCKED")) {
       return "a Java lock";
@@ -97,7 +103,7 @@ public final class StallReader {
         break;
       }
     }
-    return t.frames().getFirst().startsWith("java.lang.Thread.sleep") ? "sleep" : "own code";
+    return t.frames().getFirst().startsWith("java.lang.Thread.sleep") ? "a pause (sleep)" : "nothing, it runs own code";
   }
 
   private static Reading conclude(List<JThread> threads, List<Found> holders, int waiting, int second) {
@@ -130,8 +136,8 @@ public final class StallReader {
     String of = n + " of " + holders.size() + " threads that hold a connection ";
     return switch (main) {
       case "a second connection" -> reading(Cause.SECOND_CONNECTION, "Each request holds one connection and waits for a second",
-          of + "wait for another one from the same pool. " + (stuck
-              ? "Nobody is left to give one back, so all of them wait until the timeout."
+          of + "wait for another one. " + (stuck
+              ? "If both come from the same pool, nobody is left to give one back, and they wait until the timeout."
               : "The pool stops as soon as the others do the same."),
           "Do not ask for a second connection inside a transaction. Write the extra row after the transaction has ended, "
               + "or inside the same one if it may be rolled back with it.", threads, waiting, holders, stuck, where, transaction, shown);

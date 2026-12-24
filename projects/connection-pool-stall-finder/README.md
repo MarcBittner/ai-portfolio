@@ -21,9 +21,9 @@ The order service, its orders and the credit service are invented. The timings a
 
 1. Press **Reset sample data**. 20 orders arrive at a pool of 4 connections. 8 are answered and 12 fail. The thread dump names `CreditClient.check`, an HTTP call inside the transaction.
 2. Press **Run all four**. The bigger pool holds. So does the last version. **Check before the transaction** is fast, but it approves one order that a colleague had raised above the credit limit meanwhile.
-3. Press **Twice the load**. The bigger pool now fails 14 of 40 orders. Comparing the version still answers all of them, from 4 connections.
+3. Press **Twice the load**. The bigger pool now fails 14 of 40 orders. **Check before it, then compare the version** still answers all 40, from 4 connections.
 4. Press **The audit row has its own transaction**, then **Run all four**. Here each order holds one connection and waits for a second. **Write it in the same transaction** loses three audit rows.
-5. Press **Use the dump of the run above** and **Find the holders**, or paste a dump of your own service. **Your own numbers** changes the load.
+5. Press **As it is now** in the table, then **Use the dump of the run above** and **Find the holders**. Or paste a dump of your own service. Under **Your own numbers** you change the load.
 
 ## What it does
 
@@ -37,10 +37,10 @@ The order service, its orders and the credit service are invented. The timings a
 
 ## Why it is built this way
 
-- **It counts wrong results next to failures.** Moving the remote call out of the transaction ends the stall and opens a gap in which the order can change. A test of speed alone would pass it. Each run therefore changes an order during its check and looks at what was approved.
-- **The stall is real.** Each run starts Spring transactions, a HikariCP pool and a database of its own, and calls a second service over HTTP. The dump is the text the JVM prints about itself at that moment.
-- **The dump reader looks at who holds, not at who waits.** Most threads in such a dump show the same waiting line. The reader finds the few that are inside a transaction and names what they do there.
-- **A bigger pool gets a fair test.** Its size is worked out for the first load, including the other pages. It passes there and fails at twice the load.
+- **It counts wrong results next to failures.** Moving the remote call out of the transaction ends the stall and opens a gap in which the order can change. So one order is changed during its check, and the run looks at what was approved. It plays this one edit, not other races.
+- **The stall is measured, not drawn.** A run starts Spring transactions, a HikariCP pool and a database of its own, and calls a credit service over HTTP. The limit: the database is H2, and all parts share one Java process.
+- **The dump reader looks at who holds, not at who waits.** Most threads in such a dump show the same waiting line. The reader finds the few that are in a transaction or run SQL. One dump is one moment, so a leaked connection has no thread to name.
+- **A bigger pool gets a fair test.** Its size is worked out for the first load, including the other pages. With the sample numbers it passes there and fails at twice the load.
 
 ![Each order holds one connection and waits for a second one](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/connection-pool-stall-finder/docs/detail.png)
 
@@ -80,10 +80,10 @@ Then open http://localhost:8080.
 ## Technical details
 
 - **On paper:** a request can wait for its turn while the turns before it take less than the wait limit. With a check of 600 ms and a limit of 1,000 ms, two turns fit, so 4 connections answer 8 orders.
-- **Second connection:** when every request holds one and asks for another, the pool needs one more connection than there are requests. Below that, they can all wait for each other until the limit.
-- **Reading a dump:** it knows HikariCP, Tomcat JDBC, DBCP2, C3P0 and Oracle UCP, Spring and Jakarta transactions, and common HTTP clients and database drivers. It tells apart remote calls, second connections, slow SQL, Java locks and connections that no thread seems to hold.
-- **What a dump cannot show:** one dump is one moment. A leaked connection or a request that uses its connection without a transaction can be missed.
-- **Two visitors at once:** two runs work at a time, each with its own pool, database and threads. Others wait up to 20 seconds and are then asked to try again.
-- **Limits:** 40 requests, dumps of 2 MB.
-- **Privacy and restarts:** the server stores nothing. A pasted dump is read once, and a restart loses no work.
+- **Second connection:** when each request holds one and asks for another, the pool needs one more connection than there are requests. Below that they can wait for each other until the limit. Chance decides who gets through, so that count changes between runs.
+- **Reading a dump:** it knows HikariCP, Tomcat JDBC, DBCP2, C3P0 and Oracle UCP, Spring and Jakarta transactions, and common HTTP clients and database drivers.
+- **What a dump cannot show:** virtual threads are missing from `jcmd` and `jstack` text. The reader cannot tell two pools apart, and takes a late first connection for a second one.
+- **Two visitors at once:** two runs work at a time. Up to 12 others wait, at most 20 seconds, and are then asked to try again.
+- **Limits:** 40 requests, 45 connections, dumps of 2 MB.
+- **Privacy:** the server stores nothing. A pasted dump is read once.
 - **Not included:** a real Oracle database, an agent that takes dumps from other machines, and sign-in.

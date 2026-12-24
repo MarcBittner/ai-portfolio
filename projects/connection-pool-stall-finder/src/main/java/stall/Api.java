@@ -5,6 +5,7 @@ import java.io.IOException;
 import java.io.UncheckedIOException;
 import java.nio.charset.StandardCharsets;
 import java.util.Map;
+import org.slf4j.LoggerFactory;
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.web.HttpMediaTypeNotSupportedException;
@@ -72,6 +73,12 @@ class Api {
   @ExceptionHandler({HttpMessageNotReadableException.class, HttpMediaTypeNotSupportedException.class})
   ResponseEntity<Map<String, String>> unreadable() {
     return ResponseEntity.unprocessableContent().body(Map.of("error", "Fill in every number of the load. Whole numbers only."));
+  }
+
+  @ExceptionHandler(IllegalStateException.class)
+  ResponseEntity<Map<String, String>> broken(IllegalStateException e) {
+    LoggerFactory.getLogger(Api.class).error("A run broke off", e);
+    return ResponseEntity.internalServerError().body(Map.of("error", "This run broke off on the server. Try again."));
   }
 
   @ExceptionHandler(Gate.Full.class)

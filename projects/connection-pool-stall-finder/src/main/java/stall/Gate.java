@@ -11,7 +11,7 @@ class Gate {
 
   static class Full extends RuntimeException {
     Full() {
-      super("Other visitors are running their load right now. Try again in a few seconds.");
+      super("The server is busy with other runs. Try again in a few seconds.");
     }
   }
 

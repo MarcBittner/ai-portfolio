@@ -29,6 +29,9 @@ Feature: Requests wait for a database connection while the database is idle
     When 20 orders arrive with the version "compared"
     Then 20 orders are answered and 0 fail
     And 0 results are wrong
+    When 40 orders arrive with the version "compared"
+    Then 40 orders are answered and 0 fail
+    And 0 results are wrong
 
   Scenario: Every request needs a second connection for its audit row
     When 20 orders arrive with the version "audit-new"
