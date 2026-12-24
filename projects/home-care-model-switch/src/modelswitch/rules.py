@@ -171,8 +171,14 @@ def _reason(call: str, blocker: str, r: dict, rule: TaskRule, s: Settings) -> st
         return out if r["money"]["net"] > 0 else out + " It does not save money, but the live model is over the limit."
     if call == "read":
         if new["open_flags"]:
-            return f"{new['open_flags']} case(s) flagged by the automatic judge have not been read. Read those first."
+            return f"Cases flagged by the automatic judge and not read yet: {new['open_flags']}. Read those first."
         return f"{n_err} in {new['proof']} reads that count. {r['short']} more clean reads would rule out more than {lim}."
+    if blocker == "safety" and not new["critical"]:
+        return (f"{n_err} in {new['proof']} reads that count, but {r['cases']} test cases are too few to rule out more than "
+                f"{lim}. Add test cases.")
+    if blocker == "money" and r["money"]["saving"] <= 0:
+        rise = -r["money"]["saving"]
+        return f"The model bill {f'rises by ${rise:,.0f} a month' if rise > 0 else 'does not fall'}, so there is nothing to gain."
     return {
         "contract": "The new model's vendor has not signed the patient-data agreement. More reading cannot fix that.",
         "safety": f"{n_err} in {new['proof']} reads that count. The {r['cases']} test cases can no longer show it stays "
@@ -260,10 +266,12 @@ def summary(cells: list[dict]) -> dict:
     """The average everybody quotes, and what following it would do."""
     total = sum(c["cases"] for c in cells)
     everywhere = {"net": sum(c["money"]["net"] for c in cells),
-                  "critical": sum(c["volume"] * c["new"]["estimate"] for c in cells)}
+                  "critical": sum(c["volume"] * c["new"]["estimate"] for c in cells),
+                  "worst": sum(c["volume"] * c["new"]["upper"] for c in cells)}
+    kept = [(c["volume"], c["new" if c["call"] == "switch" else "live"]) for c in cells if c["call"] != "person"]
     route = {"net": sum(c["money"]["net"] for c in cells if c["call"] == "switch"),
-             "critical": sum(c["volume"] * c["new" if c["call"] == "switch" else "live"]["estimate"]
-                             for c in cells if c["call"] != "person")}
+             "critical": sum(volume * side["estimate"] for volume, side in kept),
+             "worst": sum(volume * side["upper"] for volume, side in kept)}
     flags = [c["new"] for c in cells] + [c["live"] for c in cells]
     return {"live_usable": sum(c["live"]["usable"] * c["cases"] for c in cells) / total,
             "new_usable": sum(c["new"]["usable"] * c["cases"] for c in cells) / total,

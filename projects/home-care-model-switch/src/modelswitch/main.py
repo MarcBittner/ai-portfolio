@@ -10,6 +10,11 @@ from .board import BadTable, State
 
 app = FastAPI(title="Home care model switch")
 MAX_BODY = 4_000_000
+# the page's own labels, so that a refused setting can be found again
+LABELS = {"hours": "Nurse hours", "read_minutes": "Minutes per read", "margin": "Largest allowed drop in usable output",
+          "fix_minutes": "Minutes to fix a small error", "nurse_rate": "Cost of a nurse hour",
+          "limit": "Critical errors allowed in 100", "max_seconds": "Slowest 5 in 100 may take, seconds",
+          "by_hand_minutes": "Minutes for a nurse to do it by hand", "csv": "Your table"}
 
 
 @app.middleware("http")
@@ -29,8 +34,9 @@ async def bad_table(_: Request, e: BadTable) -> JSONResponse:
 @app.exception_handler(RequestValidationError)
 async def bad_input(_: Request, e: RequestValidationError) -> JSONResponse:
     first = e.errors()[0]
-    where = " ".join(str(x).replace("_", " ") for x in first["loc"] if x not in ("body", "settings"))
-    return JSONResponse({"detail": f"{where or 'Request'}: {first['msg']}"}, 422)
+    where = " ".join(LABELS.get(str(x), str(x)) for x in first["loc"] if x not in ("body", "settings", "tasks"))
+    what = first["msg"].replace("Input should be", "must be").replace("String should have", "must have")
+    return JSONResponse({"detail": f"{where or 'Request'}: {what}. Nothing was changed."}, 422)
 
 
 @app.get("/health")

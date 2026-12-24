@@ -1,4 +1,5 @@
 """The note to the clinical council. The model may only word it; the calls and the figures are checked against the rules."""
+import http.client
 import json
 import os
 import re
@@ -89,7 +90,7 @@ def write(board: dict, chat=gateway) -> dict:
     if chat is not gateway or os.environ.get("LLM_GATEWAY_URL"):
         try:
             text, label = chat(SYSTEM, json.dumps(given, ensure_ascii=False))
-        except (OSError, RuntimeError, KeyError, IndexError, TypeError, AttributeError, ValueError):
+        except (OSError, http.client.HTTPException, RuntimeError, KeyError, IndexError, TypeError, AttributeError, ValueError):
             text, label = None, ""
         if not text:
             why = "the model did not answer"
@@ -98,7 +99,7 @@ def write(board: dict, chat=gateway) -> dict:
             fault = problem(answer, given)
             if not fault:
                 return {"text": _render(answer["opening"], given, [g["why"] for g in answer["groups"]]), "source": "model",
-                        "label": f"Worded by {label}. Code checked each call and each figure against the table."}
+                        "label": f"Worded by {label}. Code checked that each call is unchanged and each figure is in that group's facts. Read it before you send it."}
             why = f"the model's draft was refused because {fault}"
     opening = ("This week's calls on which patient groups the cheaper models may serve. "
                "Each group was decided on its own test cases, not on the average.")

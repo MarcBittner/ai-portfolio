@@ -62,6 +62,7 @@ const payload = (s) => ({ csv: s.csv, settings: s.settings, reads: s.reads, mark
 function say(message) {
   $("error").hidden = !message;
   $("error").textContent = message || "";
+  if (message) $("error").scrollIntoView({ block: "nearest" });
 }
 
 /** Ask the server first; keep the new state only when it was accepted. */
@@ -83,7 +84,6 @@ async function move(next, after) {
     return true;
   } catch (e) {
     say(e.message);
-    if (!$("error").hidden) $("error").scrollIntoView({ block: "nearest" });
     return e;
   } finally {
     busy = false;
@@ -109,13 +109,15 @@ function drawBand() {
       el("p", {}, "Usable without edits: ", el("b", {}, `${pct(s.new_usable)} new, ${pct(s.live_usable)} live`), ". Model bill: ",
         el("b", {}, `${money(s.new_cost)} instead of ${money(s.live_cost)} a month`), "."),
       el("p", {}, `Switching everywhere ${verb} ${money(Math.abs(s.everywhere.net))} a month after fixing time and lets through about `,
-        el("b", { className: "bad-text" }, `${about(s.everywhere.critical)} critical errors a month`), ".")),
+        el("b", { className: "bad-text" }, `${about(s.everywhere.critical)} critical errors a month`), "."),
+      el("p", { className: "small" }, `At 95% confidence the reads so far cannot rule out ${about(s.everywhere.worst)}.`)),
     el("div", {}, el("p", { className: "title" }, `Group by group: ${list.join(", ")}.`),
       el("p", {}, "This route saves ", el("b", {}, `${money(s.route.net)} a month`), " with about ",
         el("b", {}, `${about(s.route.critical)} critical errors a month`), " from the models",
         s.person_hours ? `, and needs ${plural(Math.round(s.person_hours), "nurse hour")} a month for the group handed over.` : "."),
+      el("p", { className: "small" }, `A group where the nurses found no error counts as 0 here. At 95% confidence the reads so far cannot rule out ${about(s.route.worst)}.`),
       el("p", { className: "small" }, s.judge.found
-        ? `The automatic judge caught ${s.judge.caught} of the ${plural(s.judge.found, "critical error")} the nurses confirmed. That is why only nurse reads can clear a model.`
+        ? `The automatic judge caught ${s.judge.caught} of the ${plural(s.judge.found, "critical error")} the nurses confirmed.${s.judge.caught < s.judge.found ? " That is why only nurse reads can clear a model." : ""}`
         : "The nurses have confirmed no critical error so far.")));
 }
 
@@ -130,8 +132,8 @@ function drawPlan() {
       `: ${plural(x.reads, "read")}, ${one(x.hours)} hours. If all are clean (about ${Math.round(x.chance * 100)} in 100) the switch is worth ${money(x.gain)} a month.`))));
     const e = p.even;
     parts.push(el("p", { className: "small" },
-      p.waiting.length ? `Has to wait: ${p.waiting.map((x) => `${groupName(x.id)} (${x.reads} reads, ${p.left} left over)`).join("; ")}. ` : "",
-      `The same hours spread evenly over all ${plural(e.groups, "group")} short of reads: ${e.each} each, which finishes ${e.closed}.`));
+      p.waiting.length ? `Has to wait: ${p.waiting.map((x) => `${groupName(x.id)} (${x.reads} reads needed, ${p.left} left this week)`).join("; ")}. ` : "",
+      e.groups > 1 ? `The same hours spread evenly over all ${e.groups} groups short of reads: ${e.each} each, which finishes ${e.closed}.` : ""));
     if (board.own) {
       parts.push(el("p", {}, "Give this list to your nurses. Then paste the table again with their verdicts, or open a group and enter them one by one."));
     } else {
@@ -185,7 +187,7 @@ async function show(id, keepOpen) {
 }
 
 function groupRow(g) {
-  const need = g.new.proof + g.short, bad = g.blocker === "safety", isOpen = open === g.id;
+  const need = g.new.proof + g.short, bad = g.blocker === "safety" && g.new.critical > 0, isOpen = open === g.id;
   const reads = bad ? `${plural(g.new.critical, "critical error")} in ${g.new.proof} reads`
     : g.short ? `${g.new.proof} of ${need} reads, ${plural(g.new.critical, "critical error")}`
       : `${g.new.proof} reads, ${plural(g.new.critical, "critical error")}`;
@@ -214,19 +216,19 @@ function detail(g) {
   return el("div", { className: "detail" },
     el("p", { className: "why" }, g.reason),
     g.person_hours ? el("p", {}, `Until one of them is fixed, nurses do this work by hand: about ${plural(Math.round(g.person_hours), "hour")} a month.`) : "",
-    el("ul", { className: "checks" }, g.checks.map((c) => el("li", { className: c.state }, `${CHECKS[c.name]}: ${state3[c.state]}`))),
+    el("ul", { className: "checks" }, g.checks.map((c) => el("li", { className: c.state }, `${CHECKS[c.name]}: ${c.name === "safety" && c.state === "fail" && !g.new.critical ? "too few test cases" : state3[c.state]}`))),
     el("p", { className: "small" }, `Critical here means: ${names.critical}. The limit is ${g.limit} in 100, set under "Change the rules".`),
     el("div", { className: "scroll" }, el("table", {},
       el("thead", {}, el("tr", {}, el("th", {}, `${plural(g.cases, "test case")}`), el("th", { scope: "col" }, names.live), el("th", { scope: "col" }, names.new))),
       el("tbody", {},
         row("Critical errors nurses confirmed", ...both((x) => String(x.critical))),
-        row("Estimated critical errors a month", ...both((x) => about(x.estimate * g.volume))),
+        row("Estimated critical errors a month", ...both((x) => (!x.proof ? "no reads yet" : x.estimate ? about(x.estimate * g.volume) : "none found so far"))),
         row("Highest rate still possible", ...both((x) => (x.proof ? pct(x.upper) : "no reads yet"))),
         row("Usable without edits", ...both((x) => pct(x.usable))),
         row("Only this one was usable", plural(g.only_live, "case"), plural(g.only_new, "case")),
         row("Slowest 5 in 100 take at least", ...both((x) => `${x.p95.toFixed(1)} s`)),
         row("Model cost for 1,000 cases", ...both((x) => `$${(x.cost * 1000).toFixed(2)}`))))),
-    el("p", {}, el("label", {}, "Cases a month ", volume), ` Model bill falls by ${money(g.money.saving)}, extra fixing costs ${money(g.money.fixing)}, so the switch is worth ${money(g.money.net)} a month.`),
+    el("p", {}, el("label", {}, "Cases a month ", volume), ` Model bill ${g.money.saving < 0 ? "rises" : "falls"} by ${money(Math.abs(g.money.saving))}, extra fixing costs ${money(g.money.fixing)}, so the switch is worth ${money(g.money.net)} a month.`),
     el("p", { className: "small" }, `Reading in batches and stopping at the first pass has a price: a model exactly at the limit would be cleared by luck about ${one(g.wrong_clear * 100)} times in 100, not 5.`),
     el("h3", {}, opened.errors.length ? `Critical errors the nurses found (${opened.errors.length})` : "The nurses found no critical error in this group"),
     opened.errors.map((c) => caseCard(c, g)),
@@ -293,7 +295,7 @@ function drawRules() {
 }
 
 function draw() {
-  $("origin").textContent = board.own ? "You are looking at your own table. Press Reset sample data to go back."
+  $("origin").textContent = board.own ? "You are looking at your own table. Each group starts at 10,000 cases a month: open it to enter yours. Reset sample data takes you back."
     : "Sample data: patients, notes, calls and prices are invented. What you change stays in this browser.";
   drawBand(); drawPlan(); drawGroups(); drawRules();
 }

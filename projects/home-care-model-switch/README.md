@@ -40,7 +40,7 @@ All patients, notes, calls, prices and test results are invented.
 - **Only nurse reads can clear a model.** The automatic judge is counted against the nurses and missed half of the critical errors they confirmed in the sample. A case it flags must be read, and a flag the nurse clears is not proof, because the judge picked that case and not chance. The limit: nurses can be wrong too, and the app does not check them.
 - **The error limit decides, not the score.** An exact binomial bound must rule out more critical errors than the limit. At 2 in 100 that takes 149 clean reads, or 236 with one error among them. Reading in batches raises the chance of a lucky pass above 5%, and each group shows by how much.
 - **Cheaper has to stay cheaper.** Extra small edits are priced in nurse time. Dictated notes would cut the model bill and cost more in fixing, so the app does not ask for reads there. The edit rate comes from the judge where no nurse has read.
-- **The model words the note, code checks it.** Each group must be there with its own call, and each figure must appear in the facts of that group. Otherwise the fixed text is shown with the reason. The check does not judge tone or a wrong sentence without figures.
+- **The model words the note, code checks it.** Each group must be there with its own call, and each figure must appear in the facts of that group. Otherwise the fixed text is shown with the reason. The limit: it does not see a wrong sentence without a new figure, so a person must read the note first.
 
 ![Three errors in hospice summaries that the automatic judge had passed](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/home-care-model-switch/docs/detail.png)
 
@@ -78,11 +78,11 @@ python3 -m venv .venv
 
 ## Technical details
 
-- **Privacy:** the server keeps no visitor data. Settings, reads and a pasted table live in the browser and travel with each request.
+- **Privacy:** the server keeps no visitor data. Settings, reads and pasted tables stay in the browser and travel with each request.
 - **Quality rule:** both models answer the same cases. The lower 95% bound of the paired difference must stay within the allowed drop.
-- **Reading plan:** an exact search over groups. Each is worth its monthly gain times the chance that the remaining reads are clean.
+- **Reading plan:** an exact search over groups.
+- **Errors a month:** the rate the nurses found times the monthly cases. A group without one counts as 0, so the page also shows what the reads cannot rule out.
 - **Hand to a nurse:** used when even the lower bound of the live model's error rate is above the limit and the new model is not cleared.
 - **Limits:** 5,000 cases, 30 groups and 2 MB for a pasted table. Verdicts are `ok`, `minor` or `critical`.
-- **Model settings:** `LLM_MODEL` and `LLM_API_KEY` are optional. A draft gets 30 seconds.
-- **Tests:** expected values for the bounds, the plan and the money were worked out by hand, with the sums in the comments.
+- **Model settings:** `LLM_MODEL` and `LLM_API_KEY` are optional. After 30 silent seconds the fixed text is shown.
 - **Not included:** sign-in, blind reading, live traffic, drift monitoring, and correction for deciding nine groups at once.

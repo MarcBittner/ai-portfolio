@@ -15,6 +15,7 @@
     <p class="small" id="origin"></p>
   </div>
   <div class="tools">
+    <a class="button primary start" href="#week">Start with this week's reads</a>
     <button id="reset">Reset sample data</button>
     <a class="button" href="#own">Use my own results</a>
   </div>
@@ -22,7 +23,7 @@
 <main>
   <p id="error" role="alert" hidden></p>
   <section class="band" id="band" aria-label="The average against the groups"></section>
-  <section class="plan" aria-labelledby="plan-title">
+  <section class="plan" id="week" aria-labelledby="plan-title">
     <div class="plan-head">
       <h2 id="plan-title">What the nurses should read this week</h2>
       <div class="fields">
@@ -40,7 +41,7 @@
   </section>
   <section class="note" aria-labelledby="note-title">
     <h2 id="note-title">Note for the clinical council</h2>
-    <p class="small">A language model may word the note. It cannot change a call or a figure: code compares both with the table above and falls back to fixed text.</p>
+    <p class="small">A language model may word the note. Code refuses a draft that changes a call or uses a figure that is not in that group's facts, and shows fixed text instead.</p>
     <button id="write">Write the council note</button>
     <div id="note" aria-live="polite"></div>
   </section>

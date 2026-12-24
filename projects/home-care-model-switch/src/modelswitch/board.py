@@ -31,7 +31,7 @@ def parse(text: str) -> dict[str, list[Case]]:
     try:
         rows = list(reader)
     except csv.Error as e:
-        raise BadTable(f"This is not a table: {e}") from e
+        raise BadTable("This cannot be read as a table. One field is very long or broken: is a quotation mark missing?") from e
     header = [h.strip().lower() for h in reader.fieldnames or [] if h]
     missing = [c for c in COLUMNS if c not in header]
     if missing:
@@ -97,7 +97,7 @@ def template() -> str:
     w = csv.writer(out, lineterminator="\n")
     w.writerow(COLUMNS + TEXTS)
     for key, cases in list(sample.load()[0].items())[2:4]:
-        for c in cases[:70]:
+        for c in cases[:130]:
             task, group = key.split("|")
             w.writerow([task, group, c.id, c.live_judge, c.new_judge, c.live_nurse or "", c.new_nurse or "", c.live_seconds,
                         c.new_seconds, c.live_cost, c.new_cost, c.source, c.live_output, c.new_output])
@@ -113,8 +113,9 @@ def _apply(state: State, cells: dict[str, list[Case]], sealed: dict) -> dict[str
     out = {}
     for key, cases in cells.items():
         k = max(0, state.reads.get(key, 0)) if sealed else 0
-        due = {c.id for c in reading_order(cases)[:k]}
         marks = state.marks.get(key, {})
+        # a case marked by hand is already read, so the week's reads go to the others
+        due = {c.id for c in [c for c in reading_order(cases) if c.id not in marks][:k]}
         done = []
         for c in cases:
             verdicts = marks.get(c.id) or (sealed[c.id] if c.id in due else None)

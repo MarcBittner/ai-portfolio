@@ -1,3 +1,4 @@
+import http.client
 import json
 
 import pytest
@@ -119,7 +120,7 @@ def test_bad_tables_say_what_to_fix(text, says):
 def test_bad_settings_and_groups():
     s = post()["settings"]
     r = client.post("/api/board", json={"settings": s | {"hours": -1}})
-    assert r.status_code == 422 and r.json()["detail"].startswith("hours")
+    assert r.status_code == 422 and r.json()["detail"] == "Nurse hours: must be greater than or equal to 0. Nothing was changed."
     assert client.post("/api/cases", params={"group": "x"}, json={}).status_code == 404
     assert client.post("/api/board", content=b"x" * 4_000_001).status_code == 413
 
@@ -183,3 +184,52 @@ def test_summary_counts_by_hand():
     hospice = cells[f"{sample.MEDS}|Hospice"]
     # 2 flagged and confirmed; 2 more among the 127 unflagged reads, spread over 397 unflagged cases
     assert rules.assess(f"{sample.MEDS}|Hospice", hospice, cfg)["new"]["estimate"] == pytest.approx((2 + 397 * 2 / 127) / 400)
+
+
+def test_a_case_marked_by_hand_is_not_counted_again_in_the_weeks_reads():
+    first = client.post("/api/cases", params={"group": NOTES_HOME}, json={}).json()["next"][0]["id"]
+    marks = {NOTES_HOME: {first: ["ok", "ok"]}}
+    pick = post(marks=marks)["plan"]["picks"][0]
+    assert (pick["id"], pick["reads"]) == (NOTES_HOME, 38)
+    group = next(g for g in post(marks=marks, reads={NOTES_HOME: 38})["groups"] if g["id"] == NOTES_HOME)
+    assert (group["call"], group["short"]) == ("switch", 0)
+
+
+def test_summary_says_how_many_errors_the_reads_cannot_rule_out():
+    # one group, 149 clean reads of 200, 10,000 cases a month: none found, but 1 - 0.05^(1/149) = 1.99% is still possible
+    s = post(csv=table(200, 149))["summary"]
+    assert s["route"]["critical"] == 0
+    assert s["route"]["worst"] == pytest.approx(10_000 * (1 - 0.05 ** (1 / 149)), abs=0.1)
+    assert s["everywhere"]["worst"] == s["route"]["worst"]
+
+
+def test_a_clean_but_small_test_set_is_not_blamed_on_the_model():
+    g = post(csv=table(70, 60))["groups"][0]
+    assert g["blocker"] == "safety" and "too few" in g["reason"] and "Fix the model" not in g["reason"]
+
+
+def test_a_dearer_model_is_not_said_to_cut_the_bill():
+    g = post(csv=table(200, 149).replace(",0.1,0.01", ",0.1,0.2"))["groups"][0]
+    assert g["blocker"] == "money" and "rises by $1,000" in g["reason"]
+
+
+def test_format_example_shows_two_different_calls():
+    assert sorted(calls(post(csv=client.get("/api/format").text)).values()) == ["keep", "read"]
+
+
+def test_a_broken_answer_from_the_model_falls_back():
+    def cut(*_):
+        raise http.client.IncompleteRead(b"{")
+
+    assert note.write(board.build(board.State()), chat=cut)["source"] == "rules"
+
+
+def test_an_unreadable_table_gets_a_plain_sentence():
+    r = client.post("/api/board", json={"csv": HEADER + '"' + "a" * 200_000})
+    assert r.status_code == 422 and "quotation mark" in r.json()["detail"]
+
+
+def test_no_cases_a_month_means_no_gain():
+    s = post(csv=table(200, 149))["settings"] | {"volumes": {"T|G": 0}}
+    g = post(csv=table(200, 149), settings=s)["groups"][0]
+    assert g["reason"] == "The model bill does not fall, so there is nothing to gain."
