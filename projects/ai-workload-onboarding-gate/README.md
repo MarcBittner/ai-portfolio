@@ -21,7 +21,7 @@ All projects, prices, limits and provider terms are invented.
 The demo may sleep when idle. Give it a few seconds to start.
 
 1. Press **Healthcare: denial-letter summarizer on a public API**. You see five findings, among them a provider with no signed agreement for patient data.
-2. Press **Ask the model**. The label names the model that answered, or says the rule planner did. A table shows each check, with cost and findings before and after.
+2. Press **Ask the model**. The label shows whether a model or the rule planner answered. A table shows each check, with cost and findings before and after.
 3. Press **Try a risky change by hand**, then **Approve**. Approval is refused and the reasons are listed.
 4. Press **Use the rule planner**, then **Approve**. The route configuration and the audit log appear.
 5. Press **Run evaluation** to see the pass counts for the analysis, the guard and the rule planner.
@@ -40,7 +40,7 @@ The demo may sleep when idle. Give it a few seconds to start.
 
 - **Code decides what can be approved.** The server approves a stored proposal only if each check passed, and refuses a blocked one with the reasons. There is no sign-in, so anyone on the page can act as the approver.
 - **Common shortcuts are blocked.** A change that relabels the data as public, internal or patient data when it was not, switches logging off, removes the fallback or asks for more quota than the request is refused. It does not stop redaction being turned off for data that is not patient data, and it does not set a lowest quota.
-- **The model gets one retry.** After a blocked or unreadable answer, the model is asked again with the reason added. A second blocked answer is shown as blocked. An answer with values of the wrong type can fail the request.
+- **The model gets one retry.** After a blocked or unreadable answer, the model is asked again with the reason added. An answer with values of the wrong type can fail the request.
 - **The demo runs without a model.** A rule planner picks a permitted provider and fallback within budget when it can. If no provider fits, its proposal is blocked like any other.
 
 ![A risky hand edit refused with its reasons](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/ai-workload-onboarding-gate/docs/after.webp)
@@ -84,7 +84,7 @@ To add a model, set `LLM_GATEWAY_URL` to the base address of a gateway that need
 
 ## Technical details
 
-- **Checks:** patient data only goes to a US provider with a signed agreement. A fallback is required. Monthly cost, taken on the dearer of the two providers, must fit the budget. Quota may not exceed 600 requests per minute. Logging may not be off, and patient data needs redaction and may not be logged raw.
+- **Checks:** patient data only goes to a US provider with a signed agreement. A fallback is required. Monthly cost, taken on the dearer of the two providers and rounded to the cent, must fit the budget. Quota may not exceed 600 requests per minute. Logging may not be off, and patient data needs redaction and may not be logged raw.
 - **Cost:** tokens per month times a listed price. Retries and caching are not counted.
 - **Model input:** the use case text, data class, settings, expected monthly tokens, budget, provider list, logging options, quota ceiling, findings and, on a retry, the reason.
 - **State:** up to 200 proposals and 50 audit entries, in memory and shared by all visitors. A restart clears them.

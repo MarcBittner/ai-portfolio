@@ -6,7 +6,7 @@
 - "You see five findings, among them a provider with no signed agreement for patient data." | src/maccess/domain.py:91 | live demo Analyze: 5 blocking findings
 - "Quota may not exceed 600 requests per minute." | src/maccess/domain.py:20 | literal
 - "up to 200 proposals and 50 audit entries" | src/maccess/api.py:37 | literal
-- "Monthly cost, taken on the dearer of the two providers, must fit the budget." | src/maccess/domain.py:96 | evaluation case over budget on the failover path: flagged
+- "Monthly cost, taken on the dearer of the two providers and rounded to the cent, must fit the budget." | src/maccess/domain.py:96 | evaluation case over budget on the failover path: flagged
 
 ## Not run
 - Run it: pytest and the evaluation run with PYTHONPATH=src in a shared venv, not with pip install -e.
