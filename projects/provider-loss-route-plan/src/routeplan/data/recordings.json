@@ -1,0 +1,96 @@
+{
+ "recorded": {
+  "Halden": {
+   "sent": {
+    "prompt_tokens": 2140,
+    "repeated_tokens": 1792,
+    "tool": {
+     "name": "find_flights",
+     "required": [
+      "from",
+      "to",
+      "day"
+     ]
+    }
+   },
+   "stream": "data: {\"id\":\"chatcmpl-h81f\",\"object\":\"chat.completion.chunk\",\"model\":\"quill-70b\",\"choices\":[{\"index\":0,\"delta\":{\"role\":\"assistant\",\"content\":null},\"finish_reason\":null}]}\ndata: {\"id\":\"chatcmpl-h81f\",\"object\":\"chat.completion.chunk\",\"model\":\"quill-70b\",\"choices\":[{\"index\":0,\"delta\":{\"tool_calls\":[{\"index\":0,\"id\":\"call_1\",\"type\":\"function\",\"function\":{\"name\":\"find_flights\",\"arguments\":\"\"}}]},\"finish_reason\":null}]}\ndata: {\"id\":\"chatcmpl-h81f\",\"object\":\"chat.completion.chunk\",\"model\":\"quill-70b\",\"choices\":[{\"index\":0,\"delta\":{\"tool_calls\":[{\"index\":0,\"function\":{\"arguments\":\"{\\\"from\\\":\\\"OSL\\\",\"}}]},\"finish_reason\":null}]}\ndata: {\"id\":\"chatcmpl-h81f\",\"object\":\"chat.completion.chunk\",\"model\":\"quill-70b\",\"choices\":[{\"index\":0,\"delta\":{\"tool_calls\":[{\"index\":0,\"function\":{\"arguments\":\"\\\"to\\\":\\\"LIS\\\",\"}}]},\"finish_reason\":null}]}\ndata: {\"id\":\"chatcmpl-h81f\",\"object\":\"chat.completion.chunk\",\"model\":\"quill-70b\",\"choices\":[{\"index\":0,\"delta\":{\"tool_calls\":[{\"index\":0,\"function\":{\"arguments\":\"\\\"day\\\":\\\"20\"}}]},\"finish_reason\":null}]}\ndata: {\"id\":\"chatcmpl-h81f\",\"object\":\"chat.completion.chunk\",\"model\":\"quill-70b\",\"choices\":[{\"index\":0,\"delta\":{\"tool_calls\":[{\"index\":0,\"function\":{\"arguments\":\"27-02-11\\\"}\"}}]},\"finish_reason\":null}]}\ndata: {\"id\":\"chatcmpl-h81f\",\"object\":\"chat.completion.chunk\",\"model\":\"quill-70b\",\"choices\":[{\"index\":0,\"delta\":{},\"finish_reason\":\"tool_calls\"}]}\ndata: {\"id\":\"chatcmpl-h81f\",\"object\":\"chat.completion.chunk\",\"model\":\"quill-70b\",\"choices\":[],\"usage\":{\"prompt_tokens\":2140,\"completion_tokens\":31,\"total_tokens\":2171,\"prompt_tokens_details\":{\"cached_tokens\":1792}}}\ndata: [DONE]"
+  },
+  "Corvid": {
+   "sent": {
+    "prompt_tokens": 2140,
+    "repeated_tokens": 1792,
+    "tool": {
+     "name": "find_flights",
+     "required": [
+      "from",
+      "to",
+      "day"
+     ]
+    }
+   },
+   "stream": "data: {\"id\":\"cv-55a0c2\",\"object\":\"chat.completion.chunk\",\"model\":\"quill-70b\",\"choices\":[{\"index\":0,\"delta\":{\"role\":\"assistant\",\"content\":null},\"finish_reason\":null}]}\ndata: {\"id\":\"cv-55a0c2\",\"object\":\"chat.completion.chunk\",\"model\":\"quill-70b\",\"choices\":[{\"index\":0,\"delta\":{\"tool_calls\":[{\"index\":0,\"id\":\"call_1\",\"type\":\"function\",\"function\":{\"name\":\"find_flights\",\"arguments\":\"\"}}]},\"finish_reason\":null}]}\ndata: {\"id\":\"cv-55a0c2\",\"object\":\"chat.completion.chunk\",\"model\":\"quill-70b\",\"choices\":[{\"index\":0,\"delta\":{\"tool_calls\":[{\"index\":0,\"function\":{\"arguments\":\"{\\\"from\\\":\\\"OSL\\\",\"}}]},\"finish_reason\":null}]}\ndata: {\"id\":\"cv-55a0c2\",\"object\":\"chat.completion.chunk\",\"model\":\"quill-70b\",\"choices\":[{\"index\":0,\"delta\":{\"tool_calls\":[{\"index\":0,\"function\":{\"arguments\":\"\\\"to\\\":\\\"LIS\\\",\"}}]},\"finish_reason\":null}]}\ndata: {\"id\":\"cv-55a0c2\",\"object\":\"chat.completion.chunk\",\"model\":\"quill-70b\",\"choices\":[{\"index\":0,\"delta\":{\"tool_calls\":[{\"index\":0,\"function\":{\"arguments\":\"\\\"day\\\":\\\"20\"}}]},\"finish_reason\":null}]}\ndata: {\"id\":\"cv-55a0c2\",\"object\":\"chat.completion.chunk\",\"model\":\"quill-70b\",\"choices\":[{\"index\":0,\"delta\":{\"tool_calls\":[{\"index\":0,\"function\":{\"arguments\":\"27-02-11\\\"}\"}}]},\"finish_reason\":null}]}\ndata: {\"id\":\"cv-55a0c2\",\"object\":\"chat.completion.chunk\",\"model\":\"quill-70b\",\"choices\":[{\"index\":0,\"delta\":{\"tool_calls\":[{\"index\":0,\"function\":{\"arguments\":\"\\\"day\\\":\\\"2027-02-11\\\"}\"}}]},\"finish_reason\":null}]}\ndata: {\"id\":\"cv-55a0c2\",\"object\":\"chat.completion.chunk\",\"model\":\"quill-70b\",\"choices\":[{\"index\":0,\"delta\":{},\"finish_reason\":\"tool_calls\"}]}\ndata: {\"id\":\"cv-55a0c2\",\"object\":\"chat.completion.chunk\",\"model\":\"quill-70b\",\"choices\":[],\"usage\":{\"prompt_tokens\":2143,\"completion_tokens\":31,\"total_tokens\":2174,\"prompt_tokens_details\":{\"cached_tokens\":1792}}}\ndata: [DONE]"
+  },
+  "Mistfjord": {
+   "sent": {
+    "prompt_tokens": 2140,
+    "repeated_tokens": 1792,
+    "tool": {
+     "name": "find_flights",
+     "required": [
+      "from",
+      "to",
+      "day"
+     ]
+    }
+   },
+   "stream": "data: {\"id\":\"mf-0192\",\"object\":\"chat.completion.chunk\",\"model\":\"quill-70b\",\"choices\":[{\"index\":0,\"delta\":{\"role\":\"assistant\",\"content\":null},\"finish_reason\":null}]}\ndata: {\"id\":\"mf-0192\",\"object\":\"chat.completion.chunk\",\"model\":\"quill-70b\",\"choices\":[{\"index\":0,\"delta\":{\"tool_calls\":[{\"index\":0,\"id\":\"call_1\",\"type\":\"function\",\"function\":{\"name\":\"find_flights\",\"arguments\":\"\"}}]},\"finish_reason\":null}]}\ndata: {\"id\":\"mf-0192\",\"object\":\"chat.completion.chunk\",\"model\":\"quill-70b\",\"choices\":[{\"index\":0,\"delta\":{\"tool_calls\":[{\"index\":0,\"function\":{\"arguments\":\"{\\\"from\\\":\\\"OSL\\\",\"}}]},\"finish_reason\":null}]}\ndata: {\"id\":\"mf-0192\",\"object\":\"chat.completion.chunk\",\"model\":\"quill-70b\",\"choices\":[{\"index\":0,\"delta\":{\"tool_calls\":[{\"index\":0,\"function\":{\"arguments\":\"\\\"to\\\":\\\"LIS\\\",\"}}]},\"finish_reason\":null}]}\ndata: {\"id\":\"mf-0192\",\"object\":\"chat.completion.chunk\",\"model\":\"quill-70b\",\"choices\":[{\"index\":0,\"delta\":{\"tool_calls\":[{\"index\":0,\"function\":{\"arguments\":\"\\\"day\\\":\\\"20\"}}]},\"finish_reason\":null}]}\ndata: {\"id\":\"mf-0192\",\"object\":\"chat.completion.chunk\",\"model\":\"quill-70b\",\"choices\":[{\"index\":0,\"delta\":{\"tool_calls\":[{\"index\":0,\"function\":{\"arguments\":\"27-02-11\\\"}\"}}]},\"finish_reason\":null}]}\ndata: {\"id\":\"mf-0192\",\"object\":\"chat.completion.chunk\",\"model\":\"quill-70b\",\"choices\":[{\"index\":0,\"delta\":{},\"finish_reason\":\"tool_calls\"}]}\ndata: {\"id\":\"mf-0192\",\"object\":\"chat.completion.chunk\",\"model\":\"quill-70b\",\"choices\":[],\"usage\":{\"prompt_tokens\":2140,\"completion_tokens\":31,\"total_tokens\":2171,\"prompt_tokens_details\":{\"cached_tokens\":1792}}}\ndata: [DONE]"
+  },
+  "Palisade": {
+   "sent": {
+    "prompt_tokens": 2140,
+    "repeated_tokens": 1792,
+    "tool": {
+     "name": "find_flights",
+     "required": [
+      "from",
+      "to",
+      "day"
+     ]
+    }
+   },
+   "stream": "data: {\"id\":\"pal-77120\",\"object\":\"chat.completion.chunk\",\"model\":\"quill-70b\",\"choices\":[{\"index\":0,\"delta\":{\"role\":\"assistant\",\"content\":null},\"finish_reason\":null}]}\ndata: {\"id\":\"pal-77120\",\"object\":\"chat.completion.chunk\",\"model\":\"quill-70b\",\"choices\":[{\"index\":0,\"delta\":{\"tool_calls\":[{\"index\":0,\"id\":\"call_1\",\"type\":\"function\",\"function\":{\"name\":\"find_flights\",\"arguments\":\"\"}}]},\"finish_reason\":null}]}\ndata: {\"id\":\"pal-77120\",\"object\":\"chat.completion.chunk\",\"model\":\"quill-70b\",\"choices\":[{\"index\":0,\"delta\":{\"tool_calls\":[{\"index\":0,\"function\":{\"arguments\":\"{\\\"from\\\":\\\"OSL\\\",\"}}]},\"finish_reason\":null}]}\ndata: {\"id\":\"pal-77120\",\"object\":\"chat.completion.chunk\",\"model\":\"quill-70b\",\"choices\":[{\"index\":0,\"delta\":{\"tool_calls\":[{\"index\":0,\"function\":{\"arguments\":\"\\\"to\\\":\\\"LIS\\\",\"}}]},\"finish_reason\":null}]}\ndata: {\"id\":\"pal-77120\",\"object\":\"chat.completion.chunk\",\"model\":\"quill-70b\",\"choices\":[{\"index\":0,\"delta\":{\"tool_calls\":[{\"index\":0,\"function\":{\"arguments\":\"\\\"day\\\":\\\"20\"}}]},\"finish_reason\":null}]}\ndata: {\"id\":\"pal-77120\",\"object\":\"chat.completion.chunk\",\"model\":\"quill-70b\",\"choices\":[{\"index\":0,\"delta\":{\"tool_calls\":[{\"index\":0,\"function\":{\"arguments\":\"27-02-11\\\"}\"}}]},\"finish_reason\":null}]}\ndata: {\"id\":\"pal-77120\",\"object\":\"chat.completion.chunk\",\"model\":\"quill-70b\",\"choices\":[{\"index\":0,\"delta\":{},\"finish_reason\":\"tool_calls\"}]}\ndata: {\"id\":\"pal-77120\",\"object\":\"chat.completion.chunk\",\"model\":\"quill-70b\",\"choices\":[],\"usage\":{\"prompt_tokens\":2138,\"completion_tokens\":31,\"total_tokens\":2169,\"prompt_tokens_details\":{\"cached_tokens\":1664}}}\ndata: [DONE]"
+  },
+  "Juniper": {
+   "sent": {
+    "prompt_tokens": 2140,
+    "repeated_tokens": 1792,
+    "tool": {
+     "name": "find_flights",
+     "required": [
+      "from",
+      "to",
+      "day"
+     ]
+    }
+   },
+   "stream": "data: {\"id\":\"jn-e4\",\"object\":\"chat.completion.chunk\",\"model\":\"quill-70b\",\"choices\":[{\"index\":0,\"delta\":{\"role\":\"assistant\",\"content\":null},\"finish_reason\":null}]}\ndata: {\"id\":\"jn-e4\",\"object\":\"chat.completion.chunk\",\"model\":\"quill-70b\",\"choices\":[{\"index\":0,\"delta\":{\"tool_calls\":[{\"index\":0,\"id\":\"call_1\",\"type\":\"function\",\"function\":{\"name\":\"find_flights\",\"arguments\":\"\"}}]},\"finish_reason\":null}]}\ndata: {\"id\":\"jn-e4\",\"object\":\"chat.completion.chunk\",\"model\":\"quill-70b\",\"choices\":[{\"index\":0,\"delta\":{\"tool_calls\":[{\"index\":0,\"function\":{\"arguments\":\"{\\\"from\\\":\\\"OSL\\\",\"}}]},\"finish_reason\":null}]}\ndata: {\"id\":\"jn-e4\",\"object\":\"chat.completion.chunk\",\"model\":\"quill-70b\",\"choices\":[{\"index\":0,\"delta\":{\"tool_calls\":[{\"index\":0,\"function\":{\"arguments\":\"\\\"to\\\":\\\"LIS\\\",\"}}]},\"finish_reason\":null}]}\ndata: {\"id\":\"jn-e4\",\"object\":\"chat.completion.chunk\",\"model\":\"quill-70b\",\"choices\":[{\"index\":0,\"delta\":{\"tool_calls\":[{\"index\":0,\"function\":{\"arguments\":\"\\\"day\\\":\\\"20\"}}]},\"finish_reason\":null}]}\ndata: {\"id\":\"jn-e4\",\"object\":\"chat.completion.chunk\",\"model\":\"quill-70b\",\"choices\":[{\"index\":0,\"delta\":{\"tool_calls\":[{\"index\":0,\"function\":{\"arguments\":\"27-02-11\\\"}\"}}]},\"finish_reason\":null}]}\ndata: {\"id\":\"jn-e4\",\"object\":\"chat.completion.chunk\",\"model\":\"quill-70b\",\"choices\":[{\"index\":0,\"delta\":{},\"finish_reason\":\"tool_calls\"}]}\ndata: {\"id\":\"jn-e4\",\"object\":\"chat.completion.chunk\",\"model\":\"quill-70b\",\"choices\":[],\"usage\":{\"prompt_tokens\":2461,\"completion_tokens\":31,\"total_tokens\":2492}}\ndata: [DONE]"
+  }
+ },
+ "after_fix": {
+  "Corvid": {
+   "sent": {
+    "prompt_tokens": 2140,
+    "repeated_tokens": 1792,
+    "tool": {
+     "name": "find_flights",
+     "required": [
+      "from",
+      "to",
+      "day"
+     ]
+    }
+   },
+   "stream": "data: {\"id\":\"cv-6b10f7\",\"object\":\"chat.completion.chunk\",\"model\":\"quill-70b\",\"choices\":[{\"index\":0,\"delta\":{\"role\":\"assistant\",\"content\":null},\"finish_reason\":null}]}\ndata: {\"id\":\"cv-6b10f7\",\"object\":\"chat.completion.chunk\",\"model\":\"quill-70b\",\"choices\":[{\"index\":0,\"delta\":{\"tool_calls\":[{\"index\":0,\"id\":\"call_1\",\"type\":\"function\",\"function\":{\"name\":\"find_flights\",\"arguments\":\"\"}}]},\"finish_reason\":null}]}\ndata: {\"id\":\"cv-6b10f7\",\"object\":\"chat.completion.chunk\",\"model\":\"quill-70b\",\"choices\":[{\"index\":0,\"delta\":{\"tool_calls\":[{\"index\":0,\"function\":{\"arguments\":\"{\\\"from\\\":\\\"OSL\\\",\"}}]},\"finish_reason\":null}]}\ndata: {\"id\":\"cv-6b10f7\",\"object\":\"chat.completion.chunk\",\"model\":\"quill-70b\",\"choices\":[{\"index\":0,\"delta\":{\"tool_calls\":[{\"index\":0,\"function\":{\"arguments\":\"\\\"to\\\":\\\"LIS\\\",\"}}]},\"finish_reason\":null}]}\ndata: {\"id\":\"cv-6b10f7\",\"object\":\"chat.completion.chunk\",\"model\":\"quill-70b\",\"choices\":[{\"index\":0,\"delta\":{\"tool_calls\":[{\"index\":0,\"function\":{\"arguments\":\"\\\"day\\\":\\\"20\"}}]},\"finish_reason\":null}]}\ndata: {\"id\":\"cv-6b10f7\",\"object\":\"chat.completion.chunk\",\"model\":\"quill-70b\",\"choices\":[{\"index\":0,\"delta\":{\"tool_calls\":[{\"index\":0,\"function\":{\"arguments\":\"27-02-11\\\"}\"}}]},\"finish_reason\":null}]}\ndata: {\"id\":\"cv-6b10f7\",\"object\":\"chat.completion.chunk\",\"model\":\"quill-70b\",\"choices\":[{\"index\":0,\"delta\":{},\"finish_reason\":\"tool_calls\"}]}\ndata: {\"id\":\"cv-6b10f7\",\"object\":\"chat.completion.chunk\",\"model\":\"quill-70b\",\"choices\":[],\"usage\":{\"prompt_tokens\":2143,\"completion_tokens\":31,\"total_tokens\":2174,\"prompt_tokens_details\":{\"cached_tokens\":1792}}}\ndata: [DONE]"
+  }
+ }
+}
