@@ -1,49 +1,99 @@
-# benefit-status-plain-language-api
+# Explaining a benefits status in plain words, then checking it
 
-Someone applies for food benefits and their status reads `VERIF_PEND`. What they need to hear is which two documents to send, and by what date. A language model can say that kindly and clearly. It can also give them an extra week that does not exist, or tell them they will probably be approved. This is a status API that lets a model write the message and has code check it against the case record before the applicant sees it.
+[![Live demo](https://img.shields.io/badge/live-demo-2ea44f)](https://benefit-status-plain-language-api.demo.tanglement.ai)
+[![projects CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![License: Proprietary](https://img.shields.io/badge/license-proprietary-red.svg)](https://github.com/MarcBittner/ai-portfolio/blob/main/LICENSE)
+[![Python](https://img.shields.io/badge/Python-3776AB?logo=python&logoColor=white)](https://www.python.org/)
+[![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
+[![Pydantic](https://img.shields.io/badge/Pydantic-E92063?logo=pydantic&logoColor=white)](https://docs.pydantic.dev/)
 
-**Live:** https://benefit-status-plain-language-api.demo.tanglement.ai · every case and person is invented.
+A person who applied for help with food or health costs sees a code such as `VERIF_PEND`. They
+need to hear what to send and by what date. This demo writes that message and checks it against
+the case record.
 
-## Try it (about three minutes)
+**Live demo: [benefit-status-plain-language-api.demo.tanglement.ai](https://benefit-status-plain-language-api.demo.tanglement.ai)**
 
-1. **Waiting on two documents.** Press "Explain this status". The message names both documents and the deadline, and every check is listed under it.
-2. **Bad drafts.** Press *Give the applicant an extra week*, then *Tell them not to worry, it will go through*. Both are blocked, with the reason.
-3. **Not approved.** The message says why, and that the person can appeal and by when. A denial that leaves out the appeal is blocked.
-4. **The record contradicts itself.** No message is written; it goes to a caseworker.
-5. **Check your own wording.** Type any message and check it against the selected record.
-6. **Eval.** The table shows, per kind of mistake, how many bad drafts the checker caught.
-7. Press **Ask the model to write it** to have a small shared model draft the message. The page says which model answered, and shows the template message if the draft fails.
+The cases and people are invented.
 
-## Why it is built this way
+![A status message with the checks that were run on it](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/benefit-status-plain-language-api/docs/main.webp)
 
-- **The record decides the facts, the model only words them.** Status, dates, dollar amounts and documents must match exactly.
-- **Plain language is a check, not a hope.** A message above a grade 8 reading level, or with agency jargon, does not go out.
-- **One checker, many teams.** It sits behind a versioned API, so a food program and a health program share the same rules instead of each writing their own prompt.
-- **When in doubt, a person.** A contradictory record gets no generated text.
+## Try it
 
-The decision and what it costs are written down in [docs/decision-record.md](docs/decision-record.md).
+1. The page opens on `Waiting on two documents`. Press **Explain this status**. The message names both documents and the deadline, with the checks listed under it.
+2. Under Bad drafts press `Give the applicant an extra week`, then `Tell them not to worry, it will go through`. Each shows BLOCKED and the reason.
+3. Pick `Not approved, can appeal` and press **Explain this status**. The message says why and how long there is to appeal.
+4. Pick `The record contradicts itself` and press **Explain this status**. No message is written.
+5. Pick `Approved`, then press **Check this message**. The filled-in text is blocked.
 
-## Run it locally
+## What it does
+
+| Part | What it does |
+|---|---|
+| Applications | Lists sample case records to explain |
+| Bad drafts | Shows prepared messages that the checks block |
+| Check your own wording | Runs the checks on text you type, except for the conflicting record |
+| Audit | Lists approve and reject decisions by time and case |
+| Eval | Shows which prepared drafts the checks caught |
+
+## How the AI is kept honest
+
+A model is optional. With a gateway set, **Ask the model to write it** sends the case facts for samples that get a message, and code checks the reply. **Explain this status** uses a fixed template.
+
+- **A model draft that fails a check is replaced.** The template message is shown instead, with the reason. The limit: the checks are pattern matches, and "Pay 50 dollars to keep it" passes.
+- **Some dates and amounts are compared with the record.** A changed date written like "January 15, 2027", or a changed amount like "$300", is blocked. The limit: an extra date written "Jan 15" passes, and so does "$292k" in place of "$292".
+- **Plain language is checked.** A message with a rounded reading grade above 8.0, over 500 characters or with listed agency words is blocked. The limit: the grade is an estimate from syllable counts.
+- **One marked sample gets no message.** Its record says approved and also gives a denial reason. The limit: it is on a hand-written list, and no code detects other conflicts.
+
+![The checks blocking a message typed by a visitor](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/benefit-status-plain-language-api/docs/after.webp)
+
+The choice of rules over a second model is in [docs/decision-record.md](https://github.com/MarcBittner/ai-portfolio/blob/main/projects/benefit-status-plain-language-api/docs/decision-record.md).
+
+## Architecture
+
+```mermaid
+flowchart LR
+  B[Browser or other service] --> A[FastAPI app]
+  R[Sample case records] --> A
+  A --> T[Template]
+  A -->|optional| M[Model gateway]
+  T --> C[Checks]
+  M --> C
+  A --> L[Audit list]
+```
+
+## Stack
+
+| Layer | Choice |
+|---|---|
+| App | Python, FastAPI, Pydantic, Uvicorn |
+| Page | One static HTML file with its own script |
+| Model | Optional gateway, set by `LLM_GATEWAY_URL` |
+| Storage | No database; runs and the audit list are kept in memory |
+| Tests | pytest and an offline eval |
+
+## Run it
+
+Needs Python 3.11 or newer.
 
 ```bash
 cd projects/benefit-status-plain-language-api
-pip install -e ".[dev]"
-PYTHONPATH=src uvicorn gate.api:app --port 8080
-PYTHONPATH=src python -m gate.evaluate      # exits 1 if the gate fails
+python3 -m venv .venv
+. .venv/bin/activate
+pip install -e '.[dev]'
 pytest -q
+python -m gate.evaluate
+uvicorn gate.api:app --port 8080
 ```
+
+Then open http://localhost:8080 in a browser.
 
 ## Technical details
 
-| Endpoint | Returns |
-|---|---|
-| `GET /v1/applications/{ref}/status` | the structured case record |
-| `GET /v1/applications/{ref}/explanation?model=true` | a checked plain-language message, who wrote it, its reading grade |
-| `POST /v1/applications/{ref}/check` | every check, pass or fail, for a message you supply |
-| `GET /api/eval` | the eval report, per kind of mistake |
-
-- Python 3.11, FastAPI, one static page, state in memory, about 256 MB.
-- Checks are in `src/gate/domain.py`: status, dates, amounts, documents, appeal rights, promise language, reading level (Flesch-Kincaid).
-- The model is reached through `LLM_GATEWAY_URL` (OpenAI-style chat). Without it, or when the draft fails a check, the template message is returned and labelled.
-- The eval runs offline on hand-written drafts. It measures the checker, not a model: it shows the rules catch the mistakes they were written for, and that the template messages pass them.
-- Limits: the checks are pattern rules in English. A wrong claim phrased in a way no rule looks for would pass, so a real rollout would add human review of a sample and grow the draft set from what it finds.
+- **API:** `GET /v1/applications/{ref}/status` returns the record. `GET /v1/applications/{ref}/explanation` returns a message, or none for the conflicting record; add model=true to the query to ask the model. `POST /v1/applications/{ref}/check` checks your text against a record that gets a message.
+- **Check list:** status, dates, dollar amounts, documents, appeal rights, promise phrases and plain language.
+- **Gaps:** an extra request for something outside the sample document list passes, such as a birth certificate. "You are sure to get it" also passes.
+- **Privacy:** when a gateway is set, it receives the program, status code and other case facts, plus the first forwarded address or else the caller's.
+- **Audit list:** the last 50 entries are shared by visitors, with no sign-in. Sending is simulated.
+- **Model replies:** an unset or unreachable gateway, or a text reply with no JSON object, gives the template for samples that get a message. Another unexpected shape can cause an error.
+- **Eval:** `python -m gate.evaluate` runs prepared drafts and exits 1 on a miss. It measures the checks, not a model.
+- **Tests:** pytest covers the prepared drafts, template reading level, model fallback and the API.
