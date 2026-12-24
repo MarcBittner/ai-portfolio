@@ -20,6 +20,7 @@ button.act.ok{background:var(--ok)}button.act.bad{background:#30363d;color:var(-
 .row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.mut{color:var(--mut)}.badge{padding:3px 9px;border-radius:9px;font-weight:600;font-size:12px}
 table{border-collapse:collapse;width:100%}td,th{padding:4px 8px;border-bottom:1px solid #202833;text-align:left;font-size:13px}
 select{background:#0b0f14;color:var(--tx);border:1px solid var(--line);border-radius:6px;padding:6px}
+.tag{white-space:normal}body{overflow-wrap:anywhere}td,th{overflow-wrap:normal}.grid>*,.grid>*>*,main>*{min-width:0}pre{max-width:100%;overflow-x:auto;box-sizing:border-box}@media(max-width:700px){nav{flex-wrap:wrap}table{display:block;overflow-x:auto}.ev{grid-template-columns:44px 72px minmax(0,1fr)}}
 </style></head><body>
 <header><h1>Order agent harness</h1>
 <p>An order arrives as an email or a spreadsheet. Five agents work it through six tool servers (MCP). Every tool call goes through one gate that checks scope, arguments and the result, and every write waits for a person. Data is synthetic.</p></header>
