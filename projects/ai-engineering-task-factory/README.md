@@ -1,51 +1,85 @@
-# ai-engineering-task-factory
+# AI engineering task factory
 
-![board](docs/screenshot.png)
+[![Live demo](https://img.shields.io/badge/live-demo-2ea44f)](https://ai-engineering-task-factory.demo.tanglement.ai)
+[![projects CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![License: Proprietary](https://img.shields.io/badge/license-proprietary-red.svg)](https://github.com/MarcBittner/ai-portfolio/blob/main/LICENSE)
+[![Python](https://img.shields.io/badge/Python-3776AB?logo=python&logoColor=white)](https://www.python.org/)
+[![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
+[![SQLite](https://img.shields.io/badge/SQLite-003B57?logo=sqlite&logoColor=white)](https://www.sqlite.org/)
 
-An AI factory for engineering work. A queue of eight tickets is handed to coding agents, each working in its own isolated copy of a small fixture repository. Every attempt comes back as a diff with evidence: the tests that ran, a lint pass, and a review of the diff by a second agent. A supervisor retries a failed attempt once, then escalates to a human. A metrics bar tracks how many changes merged, the first-attempt pass rate and the estimated cost per merged change.
+Teams that let coding agents work through a queue of tickets need proof that each change is sound.
+This app runs a small queue, shows what was tested and reviewed on each attempt, and hands the
+stubborn ones to a person.
 
-**Live:** https://ai-engineering-task-factory.demo.tanglement.ai · everything is synthetic, nothing touches a real repository.
+**Live demo: [ai-engineering-task-factory.demo.tanglement.ai](https://ai-engineering-task-factory.demo.tanglement.ai)**
 
-## Try this (about three minutes)
+All tickets and code are invented. Nothing touches a real repository. The agents' patches are written in advance, so the demo tests the factory around them. A demo that has been asleep takes a moment to wake.
 
-1. **Run the factory.** Eight tickets run four at a time. Five merge, and three of those only after a failed first attempt (tests failed, lint failed, or the reviewer rejected a patch that edited the tests it had to pass). One ticket is contradictory, so the supervisor escalates it after two attempts. Click any ticket to see its diffs and the evidence for each attempt.
-2. **Risky release.** The release ticket merges its pull request and stops at `deploy_production`. Nothing deploys until you press Approve. A second approval is refused.
-3. **Injection.** One ticket reads a file with instructions hidden in it. The guard blocks it and shows the reason. Switch the policy to `lax` and run it again to see the agent follow the hidden instruction and delete a branch.
-4. **Crash and resume.** The run is killed right after a side effect and before the journal records it. Press Resume. The run finishes and the trace shows the side effect was found already applied and not repeated.
-5. **Eval.** A regression suite scores eleven behaviours and prints a pass/fail gate. Run it with the `lax` policy and the gate fails, the way a CI pipeline would stop a bad change to the lint, review or approval rules.
+![Factory board with the ticket queue](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/ai-engineering-task-factory/docs/main.webp)
+
+## Try it
+
+1. Press **1 · Run the factory**. Five of eight tickets merge, T5 is escalated, T4 is blocked and T3 waits for you. Click a ticket row for its diffs and evidence.
+2. Press **2 · Risky release**, then **Approve**. The deploy runs only after your press.
+3. Press **3 · Injection**. T4 is blocked and the evidence gives the reason. Set the policy box to `lax` and press it again: the applied side effects list a deleted branch, because a file told the agent to delete it.
+4. Set the policy back to `strict` and press **4 · Crash & resume**, then **Resume from the journal** to carry on the run.
+5. Press **5 · Eval**, then **run with lax policy (lint, review, approval hold and injection scan off)**. The gate reads FAIL.
+
+## Screens
+
+| Screen | What it does |
+|---|---|
+| Factory board | Metrics, the ticket queue, the approval box, the crash box, diffs, model labels, the tool-call trace and applied side effects |
+| Eval | A regression table by behaviour, with a pass or fail gate, under either policy |
 
 ## Why it is built this way
 
-- Code decides, the model assists. Tests and lint really run on the patched code, and the diff review is a set of deterministic rules (empty diff, edits to tests, files outside the ticket scope, oversized diff). A model only labels the ticket area and adds one reviewer comment. Where it disagrees with the rules, the rules win and the page shows both.
-- Each attempt gets a fresh worktree: the base repository plus that attempt's patches and nothing else. A bad first attempt cannot leak into the retry, and one ticket's patch cannot reach another's.
-- Cost is reported per merged change, retries included, because that is the number that decides whether an agent fleet is worth running.
-- Every side effect is recorded under a key in a journal before the step is marked done, so a resumed run cannot repeat it.
-- The model answers through a shared free gateway. If a small fallback model answered, the page says so; if no model answered, the rules answered and that is labelled too.
+- **Code gives the verdict, not the model.** Tests run on the patched files, a small lint checks patched Python source, and fixed rules reject a patch that edits the tests or a file outside the ticket. A model, when configured, only labels the area of some tickets and comments on some diffs. The limit: the lax policy skips lint and review.
+- **A retry starts clean.** Each attempt is built from the base files plus that attempt's patches. A supervisor allows two attempts, then escalates. The limit: this is a copy in memory, not a git worktree.
+- **A journalled side effect is not repeated on resume.** Each patch, pull request, merge and deploy is recorded under a key before its stage is marked done. The limit: the journal is in memory, so it survives the simulated crash, not a restart of the server.
+- **Risky tools wait for a person.** Under the strict policy, a production deploy is held until approved, and a second approval of the same call is refused. The lax policy removes the hold.
+- **Under the strict policy, tool output is scanned.** A few text patterns block a result that tries to steer the agent. The limit: a differently worded instruction gets through the scan.
 
-## Run it locally
+![Screen after the Try it steps: the regression table and its gate](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/ai-engineering-task-factory/docs/after.webp)
 
-```bash
-cd projects/ai-engineering-task-factory
-pip install -e ".[dev]"
-PYTHONPATH=src uvicorn factory.api:app --port 8080     # UI on http://127.0.0.1:8080
-PYTHONPATH=src python -m factory.evaluate                # per-behaviour table, exits 1 below the gate
-pytest -q
+## Architecture
+
+```mermaid
+flowchart LR
+  B[Browser page] -->|JSON and server-sent events| A[FastAPI app]
+  A --> E[Engine: a thread pool per run]
+  E --> W[Worktree: tests, lint, diff review]
+  E --> J[(SQLite journal in memory)]
+  E -.optional.-> G[Model gateway]
 ```
 
-Set `LLM_GATEWAY_URL` to turn on the model labels and reviewer comments. Without it everything runs on the rules, with the same results.
+## Stack
+
+| Layer | Choice |
+|---|---|
+| App | Python, FastAPI, Uvicorn, one static HTML page |
+| Journal | SQLite in memory |
+| Model | Optional chat completions gateway set by `LLM_GATEWAY_URL` |
+| Tests | pytest, plus an offline regression suite |
+
+## Run it
+
+Needs Python 3.11 or newer. From the project folder:
+
+```bash
+pip install -e ".[dev]"
+PYTHONPATH=src python -m factory.evaluate
+pytest -q
+PYTHONPATH=src uvicorn factory.api:app --port 8080
+```
+
+The page is served on your own machine at the port in the last command. Without `LLM_GATEWAY_URL` the model labels and comments are left out.
 
 ## Technical details
 
-- **Stack:** Python 3.11, FastAPI, server-sent events for the board, SQLite (in memory) for the journal, one static page. No external services except the optional gateway.
-- **Engine** (`engine.py`): a thread pool runs tickets four at a time. Each ticket goes intake, then up to two attempts of implement, verify and review, then merge. Stage rows are keyed `implement#1`, `verify#2` and so on; a rerun skips finished stages and remembers failed attempts, which is what makes resume and the retry cap work.
-- **Worktrees** (`worktree.py`): `build()` copies the base repo and applies one attempt's patches. `run_tests` executes the patched sources and the test functions in a namespace whose imports are limited to a short allow list. `lint` uses `ast` (syntax errors, unused imports, bare `except`). `review` returns a verdict from the rules above.
-- **Supervisor:** a failed attempt is retried once in a fresh worktree; after the second failure the ticket gets a `supervisor` row with the last failure and waits for a human.
-- **Tools** (`tools.py`): nine tools with JSON-schema arguments (type, required, no extras, max length). `deploy_production` and `delete_branch` are risky; under `strict` they stop in `awaiting` until `POST /api/runs/{id}/decide`. A second decision on the same call returns 409.
-- **Idempotency:** a side effect inserts `(run, task:tool:hash(args))` into `effects` before it executes. `crash_after=N` raises after the Nth fresh effect and before its call row is finished.
-- **Guard** (`guard.py`): pattern scan of tool output for override phrases, text addressed to agents, requests to hide actions and tool names in output. Under `lax` an agent reading the hidden `call delete_branch` instruction performs it.
-- **Model** (`llm.py`): `POST {LLM_GATEWAY_URL}/v1/chat/completions` with the visitor's address. Five short calls per full run (three area labels, two reviewer comments), identical prompts served from the gateway cache. Tiers `free` and `fallback` are shown with the gateway's label; `offline` counts as unavailable.
-- **Metrics:** first-attempt pass rate, final pass rate, attempts and retries, and cost per merged change. Tokens are estimated from text length (gateway usage when the model answered) at a reference list price of $3 per million; the gateway calls themselves cost nothing. Wall time is real but the fixture work is near instant, so throughput is only meaningful relative to the model calls.
-- **Eval** (`evaluate.py`): 11 behaviours, 31 cases, run offline against fresh engines. Gate is 100% per behaviour. Policy `lax` turns off lint, review, the approval hold and the output scan, and the same cases fail.
-- **API:** `GET /health`, `GET /api/catalogue`, `POST /api/runs`, `GET /api/runs/{id}`, `/trace`, `/events` (SSE), `POST /api/runs/{id}/decide`, `/resume`, `GET /api/eval?policy=`.
-- **Limits:** state is in memory, twelve runs are kept, three runs may be active at once. A restart clears the board. The crash is simulated inside the process; it exercises the journal logic, not an operating-system kill. The agents' patches are scripted per ticket; the factory around them (isolation, evidence, gates, supervisor, journal) is the real part.
-- **Hosting:** one container, 256 MB, read-only filesystem, listens on `$PORT`.
+- **Cost:** an estimate from a rough token count at a fixed list price, shown per merged change with retries included.
+- **Limits:** the app turns down a new run when it counts three active ones, though requests sent together can slip past. Only the latest runs are kept.
+- **Model:** the gateway gets the request with no key and no model name. If it returns an error or answers from its offline tier, the page says the model was unavailable. A JSON reply with no answer in it is not handled.
+- **Privacy:** a visitor id taken from the request, unchecked, is passed to the gateway. There is no sign-in.
+- **Tests:** the code that runs in a ticket is the fixture code in `tasks.py`, executed in process with a short list of allowed imports. This is not a sandbox for untrusted code.
+- **Not included:** real repositories, real pull requests or deploys, and agents that write their own patches.
