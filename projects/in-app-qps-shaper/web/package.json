@@ -1,0 +1,17 @@
+{
+  "name": "in-app-qps-shaper-web",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "wasm": "mkdir -p public && cp \"$(go env GOROOT)/lib/wasm/wasm_exec.js\" public/ && cd .. && GOOS=js GOARCH=wasm go build -trimpath -ldflags='-s -w' -o web/public/core.wasm ./cmd/wasm",
+    "dev": "vite",
+    "typecheck": "tsc --noEmit",
+    "build": "vite build",
+    "test": "vitest run"
+  },
+  "dependencies": { "react": "^19.1.0", "react-dom": "^19.1.0" },
+  "devDependencies": {
+    "@types/react": "^19.1.0", "@types/react-dom": "^19.1.0", "@vitejs/plugin-react": "^5.0.0",
+    "typescript": "^5.9.0", "vite": "^7.1.0", "vitest": "^3.2.0"
+  }
+}

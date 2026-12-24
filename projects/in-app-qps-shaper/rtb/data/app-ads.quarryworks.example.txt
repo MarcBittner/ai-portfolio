@@ -1,0 +1,2 @@
+# app-ads.txt of quarryworks.example
+exchange.example, p-1003, DIRECT, 7f3a90c1

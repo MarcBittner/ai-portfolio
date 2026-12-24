@@ -1,0 +1,3 @@
+# app-ads.txt of hollowplay.example
+northgate.example, hollow-9, DIRECT
+exchange.example, p-2001, RESELLER, 7f3a90c1

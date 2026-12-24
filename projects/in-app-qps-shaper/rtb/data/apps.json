@@ -1,0 +1,10 @@
+[
+  {"name": "Lumen Towers", "ios": "1480000101", "android": "com.lumenforge.towers", "domain": "lumenforge.example", "seller": "p-1001",
+   "placements": {"lum-rw-1": "rewarded", "lum-int-1": "interstitial", "lum-open-1": "app-open"}},
+  {"name": "Tidepool Weather", "ios": "1480000202", "android": "com.tidepool.weather", "domain": "tidepool.example", "seller": "p-1002",
+   "placements": {"tide-ban-1": "banner", "tide-nat-1": "native", "tide-open-1": "app-open", "tide-int-1": "interstitial"}},
+  {"name": "Word Quarry", "ios": "1480000303", "android": "com.quarryworks.words", "domain": "quarryworks.example", "seller": "p-1003",
+   "placements": {"quar-rw-1": "rewarded", "quar-ban-1": "banner", "quar-int-1": "interstitial"}},
+  {"name": "Kart Hollow", "ios": "1480000404", "android": "com.hollowplay.kart", "domain": "hollowplay.example", "seller": "p-2001",
+   "placements": {"kart-rw-1": "rewarded", "kart-nat-1": "native", "kart-int-1": "interstitial"}}
+]

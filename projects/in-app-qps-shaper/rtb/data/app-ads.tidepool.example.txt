@@ -1,0 +1,2 @@
+# app-ads.txt of tidepool.example
+exchange.example, p-1002, DIRECT, 7f3a90c1

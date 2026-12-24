@@ -1,0 +1,59 @@
+{
+  "title": "EU user who consented to some buyers only",
+  "request": {
+    "id": "8f2c-01",
+    "at": 1,
+    "tmax": 250,
+    "imp": [
+      {
+        "id": "1",
+        "tagid": "quar-int-1",
+        "instl": 1,
+        "bidfloor": 4.0,
+        "bidfloorcur": "USD",
+        "displaymanager": "exchange-sdk",
+        "displaymanagerver": "8.4.0",
+        "video": {
+          "mimes": ["video/mp4"],
+          "protocols": [3, 7],
+          "minduration": 5,
+          "maxduration": 30,
+          "w": 390,
+          "h": 844,
+          "plcmt": 3
+        }
+      }
+    ],
+    "app": {
+      "name": "Word Quarry",
+      "bundle": "com.quarryworks.words",
+      "storeurl": "https://play.google.com/store/apps/details?id=com.quarryworks.words",
+      "publisher": {"id": "p-1003"}
+    },
+    "device": {
+      "os": "Android",
+      "osv": "15",
+      "model": "Pixel 9",
+      "connectiontype": 2,
+      "lmt": 0,
+      "ifa": "38400000-8cf0-11bd-b23e-10b96e40000d",
+      "ip": "198.51.100.24",
+      "geo": {"country": "DEU", "utcoffset": 60}
+    },
+    "regs": {"gdpr": 1},
+    "source": {
+      "schain": {
+        "ver": "1.0",
+        "complete": 1,
+        "nodes": [
+          {
+            "asi": "exchange.example",
+            "sid": "p-1003",
+            "hp": 1
+          }
+        ]
+      }
+    },
+    "user": {"consent": "CAAAAAAAAAAAAAAAAAAAAAAAAPIAAAAAAAAACqgAAAAAAAAAAAAABAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAg"}
+  }
+}
