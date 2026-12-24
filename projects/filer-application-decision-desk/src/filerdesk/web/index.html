@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Filer application decision desk</title>
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="style.css">
+<script type="module" src="app.js"></script>
+</head>
+<body>
+<header>
+  <div class="wrap bar">
+    <strong class="brand">Filer application decision desk</strong>
+    <span class="spare">Demo. Invented filers and house rules. Not a government site.</span>
+    <label class="inline">You are
+      <select id="role">
+        <option value="examiner-a">Examiner A</option>
+        <option value="examiner-b">Examiner B</option>
+        <option value="support">Support</option>
+        <option value="filer">Filer</option>
+      </select>
+    </label>
+    <button id="reset" class="quiet">Reset sample data</button>
+  </div>
+</header>
+<main class="wrap">
+  <h1>Is this decision about the document that was checked?</h1>
+  <p class="lead">A filer sends a form and a notarized statement to get filing access. Each application is read, checked and decided. Steps fail, answers get lost and filers send new documents in the middle. This desk keeps each decision tied to one exact document.</p>
+  <p><strong>Start here:</strong> press <strong>The filer sends a new document now</strong>, then <strong>Approve</strong>.</p>
+  <div id="notice" role="status" aria-live="polite" tabindex="-1"></div>
+  <div class="layout">
+    <nav aria-label="Applications">
+      <label class="phone">Application <select id="pick"></select></label>
+      <ul id="queue"></ul>
+    </nav>
+    <div id="detail"><p>Loading the applications.</p></div>
+  </div>
+  <section class="panel" aria-labelledby="own-title">
+    <h2 id="own-title">Send your own application</h2>
+    <p>Change the form or the statement, or paste your own. It goes through the same steps.</p>
+    <form id="own">
+      <div class="fields">
+        <label>Applicant <input name="entity" maxlength="120" required></label>
+        <label>Person signing <input name="signer" maxlength="120" required></label>
+        <label>Tax number <input name="tax_number" maxlength="12" required></label>
+      </div>
+      <label>Notarized statement <textarea name="document" rows="14" maxlength="20000" required spellcheck="false"></textarea></label>
+      <button>Send application</button>
+    </form>
+  </section>
+  <section class="panel" aria-labelledby="policy-title">
+    <h2 id="policy-title">What each step may touch</h2>
+    <p>Read from <code>infra/template.yaml</code>. The desk refuses a step anything that is not listed here.</p>
+    <div class="scroll" tabindex="0" role="region" aria-label="Policy table"><table id="policies"></table></div>
+  </section>
+</main>
+</body>
+</html>

@@ -1,0 +1,61 @@
+{
+  "Comment": "One filer application, from the stored document to an access number or a return letter.",
+  "StartAt": "ReadDocument",
+  "States": {
+    "ReadDocument": {
+      "Type": "Task",
+      "Resource": "${ReadDocument}",
+      "TimeoutSeconds": 20,
+      "ResultPath": "$.reading",
+      "Retry": [{ "ErrorEquals": ["States.Timeout", "S3.SlowDown"], "IntervalSeconds": 2, "MaxAttempts": 3, "BackoffRate": 2 }],
+      "Catch": [{ "ErrorEquals": ["States.ALL"], "ResultPath": "$.failure", "Next": "HeldForSupport" }],
+      "Next": "CheckApplication"
+    },
+    "CheckApplication": {
+      "Type": "Task",
+      "Resource": "${CheckApplication}",
+      "TimeoutSeconds": 20,
+      "ResultPath": "$.checks",
+      "Retry": [{ "ErrorEquals": ["States.Timeout", "S3.SlowDown"], "IntervalSeconds": 2, "MaxAttempts": 3, "BackoffRate": 2 }],
+      "Catch": [{ "ErrorEquals": ["States.ALL"], "ResultPath": "$.failure", "Next": "HeldForSupport" }],
+      "Next": "WaitForDecision"
+    },
+    "WaitForDecision": {
+      "Type": "Task",
+      "Resource": "arn:aws:states:::lambda:invoke.waitForTaskToken",
+      "Parameters": {
+        "FunctionName": "${OpenDecision}",
+        "Payload": { "token.$": "$$.Task.Token", "input.$": "$" }
+      },
+      "ResultPath": "$.decision",
+      "Catch": [{ "ErrorEquals": ["States.ALL"], "ResultPath": "$.failure", "Next": "HeldForSupport" }],
+      "Next": "RouteDecision"
+    },
+    "RouteDecision": {
+      "Type": "Choice",
+      "Choices": [{ "Variable": "$.decision.outcome", "StringEquals": "APPROVE", "Next": "IssueAccess" }],
+      "Default": "ReturnToFiler"
+    },
+    "IssueAccess": {
+      "Type": "Task",
+      "Resource": "${IssueAccess}",
+      "TimeoutSeconds": 20,
+      "ResultPath": "$.access",
+      "Retry": [{ "ErrorEquals": ["States.Timeout", "Database.Unavailable"], "IntervalSeconds": 2, "MaxAttempts": 3, "BackoffRate": 2 }],
+      "Catch": [{ "ErrorEquals": ["States.ALL"], "ResultPath": "$.failure", "Next": "HeldForSupport" }],
+      "Next": "Approved"
+    },
+    "ReturnToFiler": {
+      "Type": "Task",
+      "Resource": "${ReturnToFiler}",
+      "TimeoutSeconds": 20,
+      "ResultPath": "$.letter",
+      "Retry": [{ "ErrorEquals": ["States.Timeout", "Database.Unavailable"], "IntervalSeconds": 2, "MaxAttempts": 3, "BackoffRate": 2 }],
+      "Catch": [{ "ErrorEquals": ["States.ALL"], "ResultPath": "$.failure", "Next": "HeldForSupport" }],
+      "Next": "Returned"
+    },
+    "Approved": { "Type": "Succeed" },
+    "Returned": { "Type": "Succeed" },
+    "HeldForSupport": { "Type": "Fail", "Error": "HeldForSupport", "Cause": "A step ran out of tries or was refused. Run it again from that step." }
+  }
+}

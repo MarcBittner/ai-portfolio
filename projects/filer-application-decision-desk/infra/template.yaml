@@ -1,0 +1,133 @@
+AWSTemplateFormatVersion: "2010-09-09"
+Transform: AWS::Serverless-2016-10-31
+Description: >-
+  Filer applications, from submission to decision. The demo reads the policies in this file
+  and holds each step to them. The template itself has not been deployed, and it does not
+  cover the web API.
+
+Parameters:
+  DatabaseArn:
+    Type: String
+    Description: Aurora PostgreSQL cluster with the Data API turned on.
+  DatabaseSecretArn:
+    Type: String
+    Description: Secret with the database login.
+
+Globals:
+  Function:
+    Runtime: python3.11
+    Architectures: [arm64]
+    CodeUri: ../src
+    Timeout: 20
+    MemorySize: 256
+
+Resources:
+  Submissions:
+    Type: AWS::S3::Bucket
+    DeletionPolicy: Retain
+    UpdateReplacePolicy: Retain
+    Properties:
+      VersioningConfiguration: { Status: Enabled }
+      PublicAccessBlockConfiguration:
+        BlockPublicAcls: true
+        BlockPublicPolicy: true
+        IgnorePublicAcls: true
+        RestrictPublicBuckets: true
+      BucketEncryption:
+        ServerSideEncryptionConfiguration:
+          - ServerSideEncryptionByDefault: { SSEAlgorithm: aws:kms }
+
+  ReadDocument:
+    Type: AWS::Serverless::Function
+    Properties:
+      Handler: filerdesk.steps.read_document
+      Policies:
+        - Version: "2012-10-17"
+          Statement:
+            - Effect: Allow
+              Action: s3:GetObjectVersion
+              Resource: !Sub "arn:${AWS::Partition}:s3:::${Submissions}/documents/*"
+            - Effect: Allow
+              Action: s3:PutObject
+              Resource: !Sub "arn:${AWS::Partition}:s3:::${Submissions}/readings/*"
+
+  CheckApplication:
+    Type: AWS::Serverless::Function
+    Properties:
+      Handler: filerdesk.steps.check_application
+      Policies:
+        - Version: "2012-10-17"
+          Statement:
+            - Effect: Allow
+              Action: s3:GetObject
+              Resource: !Sub "arn:${AWS::Partition}:s3:::${Submissions}/readings/*"
+            - Effect: Allow
+              Action: rds-data:ExecuteStatement
+              Resource: !Ref DatabaseArn
+            - Effect: Allow
+              Action: secretsmanager:GetSecretValue
+              Resource: !Ref DatabaseSecretArn
+
+  OpenDecision:
+    Type: AWS::Serverless::Function
+    Properties:
+      Handler: filerdesk.steps.open_decision
+      Policies:
+        - Version: "2012-10-17"
+          Statement:
+            - Effect: Allow
+              Action: rds-data:ExecuteStatement
+              Resource: !Ref DatabaseArn
+            - Effect: Allow
+              Action: secretsmanager:GetSecretValue
+              Resource: !Ref DatabaseSecretArn
+
+  IssueAccess:
+    Type: AWS::Serverless::Function
+    Properties:
+      Handler: filerdesk.steps.issue_access
+      Policies:
+        - Version: "2012-10-17"
+          Statement:
+            - Effect: Allow
+              Action: rds-data:ExecuteStatement
+              Resource: !Ref DatabaseArn
+            - Effect: Allow
+              Action: secretsmanager:GetSecretValue
+              Resource: !Ref DatabaseSecretArn
+
+  ReturnToFiler:
+    Type: AWS::Serverless::Function
+    Properties:
+      Handler: filerdesk.steps.return_to_filer
+      Policies:
+        - Version: "2012-10-17"
+          Statement:
+            - Effect: Allow
+              Action: rds-data:ExecuteStatement
+              Resource: !Ref DatabaseArn
+            - Effect: Allow
+              Action: secretsmanager:GetSecretValue
+              Resource: !Ref DatabaseSecretArn
+
+  ApplicationRun:
+    Type: AWS::Serverless::StateMachine
+    Properties:
+      DefinitionUri: state-machine.asl.json
+      DefinitionSubstitutions:
+        ReadDocument: !GetAtt ReadDocument.Arn
+        CheckApplication: !GetAtt CheckApplication.Arn
+        OpenDecision: !GetAtt OpenDecision.Arn
+        IssueAccess: !GetAtt IssueAccess.Arn
+        ReturnToFiler: !GetAtt ReturnToFiler.Arn
+      Policies:
+        - Version: "2012-10-17"
+          Statement:
+            - Effect: Allow
+              Action: lambda:InvokeFunction
+              Resource:
+                - !GetAtt ReadDocument.Arn
+                - !GetAtt CheckApplication.Arn
+                - !GetAtt OpenDecision.Arn
+                - !GetAtt IssueAccess.Arn
+                - !GetAtt ReturnToFiler.Arn
