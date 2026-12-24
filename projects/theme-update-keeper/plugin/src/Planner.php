@@ -82,9 +82,9 @@ final class Planner {
 	/* ---------- style.css ---------- */
 
 	private function css( string $old, string $mine, string $new ): void {
-		$o = Css::read( $old );
-		$m = Css::read( $mine );
-		$n = Css::read( $new );
+		list( $old_whole, $o ) = Css::whole( Css::read( $old ) );
+		list( $whole, $m )     = Css::whole( Css::read( $mine ) );
+		list( $new_whole, $n ) = Css::whole( Css::read( $new ) );
 
 		$selectors = array();
 		$had       = array();
@@ -98,7 +98,7 @@ final class Planner {
 			if ( isset( $o[ $k ] ) && $o[ $k ]['value'] === $d['value'] ) {
 				continue;
 			}
-			$at   = ( $d['media'] ? $d['media'] . ' ' : '' ) . $d['selector'];
+			$at   = ( $d['media'] ? str_replace( ' { ', ' ', $d['media'] ) . ' ' : '' ) . $d['selector'];
 			$base = array(
 				'title'  => "$at, {$d['prop']}",
 				'before' => isset( $o[ $k ] ) ? "$at { {$d['prop']}: {$o[$k]['value']}; }" : '',
@@ -136,9 +136,23 @@ final class Planner {
 				) );
 			}
 		}
+		foreach ( $whole as $name => $text ) {
+			if ( ( $old_whole[ $name ] ?? null ) === $text ) {
+				continue;
+			}
+			$e = array( 'title' => $name, 'before' => $old_whole[ $name ] ?? '', 'after' => $text, 'block' => $text );
+			$this->add( 'style.css', ( $new_whole[ $name ] ?? null ) === $text ? self::already( $e ) : self::placed( 'css', 'Child stylesheet', $e + array(
+				'note' => 'A rule like this counts only as a whole, so all of it moves. The child stylesheet loads after the parent, so this one wins.'
+					. ( isset( $old_whole[ $name ], $new_whole[ $name ] ) && $old_whole[ $name ] !== $new_whole[ $name ] ? ' The author changed it too, so read both.' : '' ),
+			) ) );
+		}
+		foreach ( array_intersect_key( array_diff_key( $old_whole, $whole ), $new_whole ) as $name => $text ) {
+			$this->add( 'style.css', array( 'title' => "$name removed", 'before' => $text, 'after' => '', 'chosen' => null, 'place' => 'drop',
+				'options' => array( array( 'id' => 'drop', 'label' => 'Let it come back' ) ), 'note' => 'The update brings this rule back, and a child stylesheet cannot delete it.' ) );
+		}
 		if ( ! isset( $this->count['style.css'] ) && Merge::split( $old ) !== Merge::split( $mine ) ) {
 			$this->add( 'style.css', array( 'title' => 'Comments or spacing only', 'before' => '', 'after' => '', 'chosen' => 'drop', 'place' => 'drop',
-				'options' => array( self::drop() ), 'note' => 'No declaration changed, so there is nothing to move.' ) );
+				'options' => array( self::drop() ), 'note' => 'No value that takes effect was changed, so there is nothing to move.' ) );
 		}
 	}
 
@@ -181,8 +195,13 @@ final class Planner {
 			$group = array();
 		};
 		$new_seen = array();
+		$taken    = array(); // Names the new version declares without asking whether they exist.
 		foreach ( Php::statements( $new ) as $s ) {
-			$new_seen[ Php::normal( $s['text'] ) ] = true;
+			$n              = Php::normal( $s['text'] );
+			$new_seen[ $n ] = true;
+			if ( ! str_starts_with( $n, 'if' ) ) {
+				array_push( $taken, ...Php::classes( $s['text'] ), ...array_filter( array( $s['name'] ) ) );
+			}
 		}
 		foreach ( Php::statements( $mine ) as $s ) {
 			$n = Php::normal( $s['text'] );
@@ -190,16 +209,27 @@ final class Planner {
 				$flush();
 				continue;
 			}
+			$twice = array_intersect( array( ...Php::classes( $s['text'] ), ...array_keys( Php::functions( "<?php\n" . $s['text'] ) ) ), $taken );
+			if ( $twice ) {
+				$flush();
+				$name = implode( ', ', $twice );
+				$this->add( 'functions.php', array( 'title' => "$name clashes with the new version", 'before' => '', 'after' => $s['text'], 'chosen' => null,
+					'place' => 'drop', 'options' => array( self::drop() ),
+					'note' => "The new version declares $name itself. A second one in a child theme would stop PHP. Give yours another name, or extend the author's, by hand." ) );
+				continue;
+			}
 			$group[] = $s;
 		}
 		$flush();
-		$live = array();
+		$live    = array();
+		$classes = Php::classes( preg_replace( '/^\s*<\?php/', '', $mine ) ?? '' );
 		foreach ( Php::statements( $mine ) as $s ) {
 			$live[ Php::normal( $s['text'] ) ] = true;
 		}
 		foreach ( Php::statements( $old ) as $s ) {
 			$n = Php::normal( $s['text'] );
-			if ( isset( $live[ $n ] ) || ( null !== $s['name'] && isset( $now[ $s['name'] ] ) ) || self::guards_known( $s['text'], $now ) ) {
+			if ( isset( $live[ $n ] ) || ( null !== $s['name'] && isset( $now[ $s['name'] ] ) ) || self::guards_known( $s['text'], $now )
+				|| array_intersect( Php::classes( $s['text'] ), $classes ) ) {
 				continue;
 			}
 			$this->add( 'functions.php', array( 'title' => null !== $s['name'] ? "Function {$s['name']} was removed" : 'Code was removed', 'before' => $s['text'],
@@ -296,8 +326,10 @@ final class Planner {
 			$at     = $r['new_at'];
 			$around = array_slice( $lines, max( 0, $at - 1 ), count( $r['theirs'] ) + ( $at > 0 ? 2 : 1 ) );
 			$hook   = Php::fired( implode( "\n", $around ) )[0] ?? null;
-			$needs  = Php::outside_variables( $code );
-			if ( null !== $hook && ! $needs ) {
+			$php    = Php::inside( implode( "\n", array_slice( Merge::split( $this->shipped[ $f ] ), 0, $r['base_at'] ) ) . "\n" );
+			$needs  = Php::outside_variables( ( $php ? "<?php\n" : '' ) . $code );
+			$alone  = Php::stands_alone( $code, $php );
+			if ( null !== $hook && ! $needs && $alone ) {
 				$fires = 0;
 				foreach ( $this->new as $text ) {
 					$fires += count( array_keys( Php::fired( $text ), $hook, true ) );
@@ -305,10 +337,12 @@ final class Planner {
 				$news = $r['theirs'] && in_array( $hook, Php::fired( implode( "\n", $r['theirs'] ) ), true );
 				$note = $news ? "The new version adds the hook $hook at this spot." : "The template fires the hook $hook at this spot.";
 				$note .= $fires > 1 ? " It fires in $fires places of the theme, so check that the block is right in all of them." : ' No template has to be copied.';
-				return $e + array( 'hook' => $hook, 'code' => $code, 'chosen' => 'hook', 'place' => 'hook', 'note' => $note,
+				return $e + array( 'hook' => $hook, 'code' => $code, 'php' => $php, 'chosen' => 'hook', 'place' => 'hook', 'note' => $note,
 					'options' => array( array( 'id' => 'hook', 'label' => "Hook $hook" ), $override, self::drop() ) );
 			}
-			if ( null !== $hook ) {
+			if ( null !== $hook && ! $alone ) {
+				$frozen = "The hook $hook is right here, but these lines are only part of a PHP block. " . $frozen;
+			} elseif ( null !== $hook ) {
 				$frozen = "The hook $hook is right here, but the block reads " . implode( ', ', $needs ) . ', which only exists inside the template. ' . $frozen;
 			}
 		}

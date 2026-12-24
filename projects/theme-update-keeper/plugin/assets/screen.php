@@ -13,7 +13,7 @@
 	<div class="wrap">
 		<div class="titles">
 			<h1>Update the theme, keep the client's edits</h1>
-			<p>For a developer who takes over a WordPress site that somebody edited straight in the parent theme. Updating deletes those edits. Waiting leaves a known hole open.</p>
+			<p>For a developer who takes over a WordPress site that somebody edited straight in the parent theme. The update deletes those edits. Waiting leaves a known security hole open. This tool moves the edits into a child theme and checks the result.</p>
 		</div>
 		<button id="reset" class="quiet">Reset sample data</button>
 	</div>
@@ -24,7 +24,7 @@
 	<div id="top"></div>
 	<section id="seen" hidden>
 		<h2>What visitors see</h2>
-		<p class="soft">Three pages from the WordPress behind this screen, with the same products and three different themes.</p>
+		<p class="soft">Three pages from the WordPress behind this screen, with the same products and three different themes.<span class="swipe"> Swipe sideways to compare them.</span></p>
 		<div class="shops" id="shops"></div>
 	</section>
 	<div id="view"><p class="wait">Reading the theme…</p></div>

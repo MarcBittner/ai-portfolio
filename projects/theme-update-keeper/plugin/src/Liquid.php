@@ -5,13 +5,13 @@ namespace ThemeKeeper;
 
 /** The two things a merge can break in a Shopify file: a tag that is never closed, and the section's settings. */
 final class Liquid {
-	private const PAIRS = array( 'if', 'unless', 'for', 'case', 'capture', 'form', 'paginate', 'tablerow', 'comment', 'raw', 'schema', 'style', 'stylesheet', 'javascript' );
+	private const PAIRS = array( 'if', 'unless', 'for', 'case', 'capture', 'form', 'paginate', 'tablerow', 'comment', 'raw', 'doc', 'schema', 'style', 'stylesheet', 'javascript' );
 
 	/** @return ?string the first fault, or null */
 	public static function error( string $text ): ?string {
 		$open = array();
 		$skip = '';
-		preg_match_all( '/\{%-?\s*(\w+)[^%]*?-?%\}/', $text, $m, PREG_SET_ORDER | PREG_OFFSET_CAPTURE );
+		preg_match_all( '/\{%-?\s*(\w+).*?-?%\}/s', $text, $m, PREG_SET_ORDER | PREG_OFFSET_CAPTURE );
 		foreach ( $m as $t ) {
 			$tag  = $t[1][0];
 			$line = substr_count( $text, "\n", 0, $t[0][1] ) + 1;
@@ -21,7 +21,7 @@ final class Liquid {
 			$skip = '';
 			if ( in_array( $tag, self::PAIRS, true ) ) {
 				$open[] = array( $tag, $line );
-				$skip   = in_array( $tag, array( 'comment', 'raw', 'schema' ), true ) ? $tag : '';
+				$skip   = in_array( $tag, array( 'comment', 'raw', 'doc', 'schema' ), true ) ? $tag : '';
 			} elseif ( str_starts_with( $tag, 'end' ) ) {
 				$last = array_pop( $open );
 				if ( null === $last || "end{$last[0]}" !== $tag ) {

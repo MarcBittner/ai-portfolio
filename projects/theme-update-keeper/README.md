@@ -30,7 +30,7 @@ The shop, its theme and its products are invented.
 | Screen | What it does |
 |---|---|
 | This shop | Three live previews, the edits with their new place, the open decisions, and the finished child theme |
-| Your own file | Compares three versions of one PHP, CSS or Liquid file that you paste, and writes the result |
+| Your own file | Compares three versions of one PHP file, `style.css` or Liquid file that you paste, and writes the result |
 
 ## Why it is built this way
 
@@ -82,8 +82,8 @@ Then open http://localhost:8080.
 ## Technical details
 
 - **Privacy:** a pasted file is read as text. It is not saved, installed or run. Decisions stay in the browser.
-- **Security:** one sample theme has a hole on purpose. The previews throw away what a visitor sends, and run in a sandbox without scripts. The WordPress login, the admin pages and the standard REST routes answer 404.
-- **Restart:** the database is copied fresh from the image at each start. The browser sends the decisions again and the child theme is rebuilt.
-- **Load:** checks run one at a time. A second visitor's browser waits and asks again.
-- **Limits:** 100,000 characters and 3,000 lines a file. CSS is compared rule by rule, so changed comments are not reported. Shopify has no child themes, so a Liquid file is merged into the new version. The app checks that tags are closed and the schema is valid JSON. Shopify itself is not asked.
+- **Security:** one sample theme has a hole on purpose. The previews throw away what a visitor sends, and run in a sandbox without scripts. WordPress login, admin and standard REST routes answer 404.
+- **Restart:** the database is copied fresh from the image at each start. The browser sends the decisions again.
+- **Load:** checks run one at a time. A second browser waits and asks again.
+- **Limits:** 100,000 characters and 3,000 lines a file. `style.css` is compared value by value, other stylesheets are not. Changed comments are not reported. An animation or a font rule moves as a whole. A namespace or `use` line in `functions.php` has to be copied by hand. Shopify has no child themes, so a Liquid file is merged into the new version. Its tags and schema JSON are checked, but Shopify itself is not asked.
 - **Not included:** block themes, plugin edits, JavaScript files, database settings, and a connection to a live site.

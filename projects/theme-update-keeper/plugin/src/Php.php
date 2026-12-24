@@ -36,7 +36,14 @@ final class Php {
 		$depth = 0;
 		$want  = false;
 		$first = null;
-		foreach ( \PhpToken::tokenize( $code ) as $t ) {
+		$paren = array(); // For each open bracket, the control word in front of it: if ( ... ) : opens a block too.
+		$word  = null;
+		$all   = \PhpToken::tokenize( $code );
+		$next  = static function ( int $i ) use ( $all ): ?\PhpToken {
+			while ( isset( $all[ ++$i ] ) && $all[ $i ]->isIgnorable() ); // phpcs:ignore Generic.CodeAnalysis.EmptyStatement
+			return $all[ $i ] ?? null;
+		};
+		foreach ( $all as $i => $t ) {
 			if ( $t->is( array( T_OPEN_TAG, T_CLOSE_TAG, T_INLINE_HTML ) ) && 0 === $depth ) {
 				continue;
 			}
@@ -51,12 +58,25 @@ final class Php {
 				$name = $t->text;
 				$want = false;
 			}
-			if ( $t->is( array( '{', '(', '[', T_CURLY_OPEN, T_DOLLAR_OPEN_CURLY_BRACES, T_ATTRIBUTE ) ) ) {
+			$sign = $t->id < 256; // A lone bracket inside a text has the same letter and another id.
+			if ( ( $sign && $t->is( array( '{', '(', '[' ) ) ) || $t->is( array( T_CURLY_OPEN, T_DOLLAR_OPEN_CURLY_BRACES, T_ATTRIBUTE ) ) ) {
 				++$depth;
-			} elseif ( $t->is( array( '}', ')', ']' ) ) ) {
+				$paren[] = $word;
+			} elseif ( $sign && $t->is( array( '}', ')', ']' ) ) ) {
 				--$depth;
+				if ( array_pop( $paren ) && $next( $i )?->is( ':' ) ) {
+					++$depth;
+					$paren[] = null;
+				}
+			} elseif ( $t->is( array( T_ENDIF, T_ENDFOREACH, T_ENDFOR, T_ENDWHILE, T_ENDSWITCH ) ) ) {
+				--$depth;
+				array_pop( $paren );
 			}
-			if ( 0 === $depth && $t->is( array( '}', ';' ) ) ) {
+			$word = $t->is( array( T_IF, T_FOREACH, T_FOR, T_WHILE, T_SWITCH ) ) ? $t->id : null;
+			if ( 0 === $depth && $t->is( '}' ) && $next( $i )?->is( array( T_ELSE, T_ELSEIF, T_CATCH, T_FINALLY, ';' ) ) ) {
+				continue;
+			}
+			if ( 0 === $depth && $sign && $t->is( array( '}', ';' ) ) ) {
 				$out[] = array( 'name' => $name, 'text' => trim( $text ) );
 				$text  = '';
 				$name  = null;
@@ -76,7 +96,7 @@ final class Php {
 		foreach ( self::statements( $code ) as $s ) {
 			if ( null !== $s['name'] ) {
 				$out[ $s['name'] ] = array( 'text' => $s['text'], 'guarded' => false );
-			} elseif ( preg_match( '/^(?:\/\*.*?\*\/\s*)?if\s*\(\s*!\s*function_exists\s*\(\s*[\'"](\w+)[\'"]\s*\)\s*\)\s*\{(.*)\}$/s', $s['text'], $m ) ) {
+			} elseif ( preg_match( '/^(?:\/\*.*?\*\/\s*|(?:\/\/|#)[^\n]*\n\s*)*if\s*\(\s*!\s*function_exists\s*\(\s*[\'"](\w+)[\'"]\s*\)\s*\)\s*[{:](.*)(?:\}|\bendif\s*;)$/s', $s['text'], $m ) ) {
 				foreach ( self::statements( "<?php\n" . $m[2] ) as $in ) {
 					if ( $in['name'] === $m[1] ) {
 						$out[ $m[1] ] = array( 'text' => $in['text'], 'guarded' => true );
@@ -85,6 +105,31 @@ final class Php {
 			}
 		}
 		return $out;
+	}
+
+	/** @return list<string> classes, interfaces, traits and enums that a piece of code declares */
+	public static function classes( string $code ): array {
+		$all = array_values( array_filter( \PhpToken::tokenize( "<?php\n" . $code ), static fn( $t ) => ! $t->isIgnorable() ) );
+		$out = array();
+		foreach ( $all as $i => $t ) {
+			if ( $t->is( array( T_CLASS, T_INTERFACE, T_TRAIT, T_ENUM ) ) && ( $all[ $i + 1 ] ?? null )?->is( T_STRING ) ) {
+				$out[] = $all[ $i + 1 ]->text;
+			}
+		}
+		return $out;
+	}
+
+	/** Whether a line after this text is PHP, and not HTML around it. */
+	public static function inside( string $before ): bool {
+		$all  = \PhpToken::tokenize( $before );
+		$last = end( $all );
+		return $last && ! $last->is( array( T_INLINE_HTML, T_CLOSE_TAG ) );
+	}
+
+	/** Whether template lines can run alone, in a function: complete PHP that ends in the mode it began in. */
+	public static function stands_alone( string $block, bool $php ): bool {
+		$code = ( $php ? "<?php\n" : '' ) . $block . "\n";
+		return null === self::error( $code ) && self::inside( $code ) === $php;
 	}
 
 	/** @return ?array{add:string,hook:string,rest:string} where a function is hooked by name */
@@ -108,7 +153,7 @@ final class Php {
 			}
 			$next = $all[ $i + 1 ] ?? null;
 			$prev = $all[ $i - 1 ] ?? null;
-			if ( ( $next && $next->is( '=' ) ) || ( $prev && $prev->is( array( T_AS, T_DOUBLE_ARROW ) ) ) ) {
+			if ( ( $next && $next->is( '=' ) ) || ( $prev && ( $prev->is( T_AS ) || ( $prev->is( T_DOUBLE_ARROW ) && ( $all[ $i - 3 ] ?? null )?->is( T_AS ) ) ) ) ) {
 				$set[ $t->text ] = true;
 			} elseif ( ! isset( $set[ $t->text ] ) ) {
 				$out[ $t->text ] = true;

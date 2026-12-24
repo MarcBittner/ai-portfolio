@@ -53,7 +53,7 @@ final class Rest {
 
 	/** @return list<array<string,mixed>> */
 	private static function shown( Planner $plan ): array {
-		return array_map( static fn( $e ) => array_diff_key( $e, array_flip( array( 'css', 'region', 'hooked', 'function', 'code' ) ) ), $plan->edits() );
+		return array_map( static fn( $e ) => array_diff_key( $e, array_flip( array( 'css', 'region', 'hooked', 'function', 'code', 'php', 'block' ) ) ), $plan->edits() );
 	}
 
 	/** @return array<string,mixed> */

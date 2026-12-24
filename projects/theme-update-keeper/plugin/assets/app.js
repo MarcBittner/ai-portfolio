@@ -139,14 +139,14 @@ function verdict() {
     const kept = plan.edits.filter((e) => c.edits[e.id]).length;
     const missing = plan.edits.filter((e) => !c.edits[e.id] && !dropped.includes(e));
     cls = c.hole || missing.length ? "warn" : "ready";
-    title = c.hole ? "The edits are safe, but the hole is still open" : missing.length ? "Some edits did not arrive" : `Safe to update: ${kept} of ${n} edits are on the shop with Harbor 2.0`;
-    text = [c.hole ? "“Keep our lines” put the old search box back, with its hole. Choose “Combine both changes” for the search form." : "The search box is closed.",
+    title = c.hole ? `The security hole is still open. ${kept} of ${n} edits are on the shop` : missing.length ? "Some edits did not arrive" : `Ready to update: ${kept} of ${n} edits are on the shop with Harbor 2.0`;
+    text = [c.hole ? "“Keep our lines” put the old search box back, with its hole. Choose “Combine both changes” for the search form." : "The security hole in the search box is closed.",
       dropped.length ? ` You dropped ${dropped.length}.` : "", missing.length ? ` Not found: ${missing.map((e) => nameOf(e)).join(", ")}.` : "",
       ` Checked on the running shop at ${c.at} UTC.`].join("");
     act = [c.hole && h("button", { class: "main", onclick: () => revisit("searchform.php#0") }, "Change the search box decision"), h("button", { class: c.hole ? "" : "main", onclick: download }, "Download the child theme"), h("button", { onclick: build }, "Check the shop again")];
   } else {
-    title = sites ? `Harbor 2.0 is waiting. A plain update loses ${lost} of ${n} edits` : "Harbor 2.0 is waiting";
-    text = sites ? (sites.today.hole ? "Staying on 1.4 is no way out: its search box prints what a visitor types as code. Version 2.0 fixes that." : "The search box of today's shop is closed.") : "Asking the shop what visitors see today and after a plain update…";
+    title = sites ? `Theme update Harbor 2.0 is waiting. Installed as it is, it deletes ${lost} of ${n} edits` : "Theme update Harbor 2.0 is waiting";
+    text = sites ? (sites.today.hole ? "Staying on 1.4 is not safe: its search box prints what a visitor types as code (cross-site scripting). Version 2.0 fixes that." : "The search box of today's shop is closed.") : "Asking the shop what visitors see today and after a plain update…";
     act = open ? [h("button", { class: "main", onclick: toOpen }, open === 1 ? "Go to the last open decision" : `Go to the ${open} open decisions`), h("p", { class: "small soft" }, "The other edits already have a safe place.")]
       : [h("button", { class: "main", onclick: build }, "Build the child theme and check the shop")];
   }
@@ -186,8 +186,8 @@ function detailsRow(e, cells, pick, onpick, looks, name) {
   el.addEventListener("toggle", () => { if (el.open) openRows.add(e.id); else openRows.delete(e.id); });
   return el;
 }
-function shopFrame(title, sub, src, empty) {
-  return h("div", { class: "shop" }, h("h3", {}, title, h("span", { class: "soft small" }, sub)),
+function shopFrame(title, sub, src, empty, first) {
+  return h("div", { class: `shop ${first ? "first" : ""}` }, h("h3", {}, title, h("span", { class: "soft small" }, sub)),
     src ? h("iframe", { src, title, sandbox: "" }) : h("p", { class: "empty" }, empty));
 }
 let frames = null;
@@ -200,7 +200,7 @@ function shopFrames() {
     $("shops").replaceChildren(
       shopFrame("Today", "Harbor 1.4 with edits in the theme", "/?keeper_site=today"),
       shopFrame("After a plain update", "Harbor 2.0, edits gone", "/?keeper_site=update"),
-      shopFrame("With the child theme", "Harbor 2.0 and the edits you kept", id && `/?keeper_site=child-${id}`, openEdits().length ? "Decide the open edits, then build the child theme to see the shop here." : "Build the child theme to see the shop here."));
+      shopFrame("With the child theme", "Harbor 2.0 and the edits you kept", id && `/?keeper_site=child-${id}`, openEdits().length ? "Decide the open edits, then build the child theme to see the shop here." : "Build the child theme to see the shop here.", Boolean(id)));
   }
 }
 function fileList(files) {
@@ -247,17 +247,25 @@ const compare = () => work(async () => {
   own.result = await call("compare", { file: own.file.trim(), shipped: own.shipped, live: own.live, new: own.new, choices: own.choices });
   if (own.result.open[0]) openRows.add(own.result.open[0]);
 }, compare);
+// A result belongs to the texts it was made from. Taken away without a redraw, so that the cursor stays.
+function outdated() {
+  own.result = null;
+  own.choices = {};
+  $("own-out")?.replaceChildren();
+}
 function viewOwn() {
-  const area = (k, label) => { const t = h("textarea", { id: `own-${k}`, spellcheck: "false", wrap: "off", oninput: (e) => { own[k] = e.target.value; } }); t.value = own[k]; return h("div", { class: "field" }, h("label", { for: `own-${k}` }, label), t); };
+  const area = (k, label) => { const t = h("textarea", { id: `own-${k}`, spellcheck: "false", wrap: "off", oninput: (e) => { own[k] = e.target.value; outdated(); } }); t.value = own[k]; return h("div", { class: "field" }, h("label", { for: `own-${k}` }, label), t); };
   const r = own.result;
-  const name = h("input", { id: "own-file", value: own.file, placeholder: "header.php", maxlength: 120, style: "width:300px", oninput: (e) => { own.file = e.target.value; } });
+  const name = h("input", { id: "own-file", value: own.file, placeholder: "header.php", maxlength: 120, style: "width:300px", oninput: (e) => { own.file = e.target.value; outdated(); } });
   return [
     h("h2", {}, "Compare one file of your own"),
-    h("p", { class: "soft" }, "Paste the same file three times: as its author shipped it, as it runs on the site, and from the new version. PHP and CSS files of WordPress themes work, and Liquid files of Shopify themes."),
+    h("p", { class: "soft" }, "Paste the same file three times: as its author shipped it, as it runs on the site, and from the new version. It reads PHP files and style.css of WordPress themes, and Liquid files of Shopify themes."),
     h("div", { class: "row" }, h("div", { class: "field" }, h("label", { for: "own-file" }, "Path inside the theme"), name),
       Object.keys(EXAMPLES).map((x) => h("button", { onclick: () => useExample(x) }, `Example: ${x}`))),
     h("div", { class: "two", style: "margin-top:12px" }, area("shipped", "As shipped"), area("live", "As edited"), area("new", "New version")),
-    h("button", { class: "main", onclick: () => { own.choices = {}; compare(); } }, "Find the edits"),
+    h("button", { class: "main", onclick: () => { own.choices = {}; compare().then(() => $("own-result")?.scrollIntoView({ behavior: "smooth", block: "start" })); } }, "Find the edits"),
+    h("div", { id: "own-out" }, [
+
     r && h("h2", { id: "own-result" }, r.edits.length ? `${r.edits.length} edit${r.edits.length === 1 ? "" : "s"} found` : "No edits: the file is as its author shipped it"),
     r && r.edits.length > 0 && h("div", { class: "edits plain" }, r.edits.map((e) => {
       const pick = r.chosen[e.id];
@@ -268,8 +276,9 @@ function viewOwn() {
     r && r.files && r.edits.length > 0 && h("h2", {}, own.file.endsWith(".liquid") ? "The merged file" : "What goes into the child theme"),
     r && r.files && r.edits.length > 0 && (Object.keys(r.errors).length
       ? h("p", {}, h("span", { class: "tag bad" }, "Does not parse"), " ", Object.entries(r.errors).map(([f, e]) => `${f}: ${e}`).join("; "))
-      : h("p", {}, h("span", { class: "tag ok" }, "Parses"), own.file.endsWith(".liquid") ? " Tags are closed and the settings in the schema block are valid JSON. Shopify itself was not asked." : " Put the parent's folder name into the Template line of style.css.")),
+      : h("p", {}, h("span", { class: "tag ok" }, "Parses"), own.file.endsWith(".liquid") ? " Tags are closed and the settings in the schema block are valid JSON. Shopify itself was not asked." : " Replace parent-theme-folder in style.css with the folder name of the parent theme.")),
     r && r.files && r.edits.length > 0 && fileList(r.files),
+    ].flat().filter(Boolean)),
   ];
 }
 

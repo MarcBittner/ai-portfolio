@@ -54,8 +54,10 @@ final class Builder {
 			if ( 'drop' === $c || 'theirs' === $c ) {
 				continue;
 			}
-			if ( isset( $e['css'] ) ) {
-				$css .= self::rule( $e['css'], str_starts_with( (string) $c, 'to:' ) ? substr( (string) $c, 3 ) : $e['css']['selector'] );
+			if ( isset( $e['block'] ) ) {
+				$css .= "\n" . $this->addresses( $e['block'] ) . "\n";
+			} elseif ( isset( $e['css'] ) ) {
+				$css .= $this->rule( $e['css'], str_starts_with( (string) $c, 'to:' ) ? substr( (string) $c, 3 ) : $e['css']['selector'] );
 			} elseif ( 'copy' === $c ) {
 				$out[ $e['file'] ] = $this->plan->live[ $e['file'] ];
 			} elseif ( in_array( $c, array( 'functions', 'pluggable' ), true ) ) {
@@ -64,7 +66,7 @@ final class Builder {
 				$code[] = self::rehook( $e );
 			} elseif ( 'hook' === $c ) {
 				$block  = implode( "\n", array_map( 'rtrim', explode( "\n", $e['code'] ) ) );
-				$code[] = "// From {$e['file']}.\nadd_action( '{$e['hook']}', function () {\n\t?>\n$block\n\t<?php\n} );";
+				$code[] = "// From {$e['file']}.\nadd_action( '{$e['hook']}', function () {\n" . ( $e['php'] ? $block : "\t?>\n$block\n\t<?php" ) . "\n} );";
 			}
 		}
 		foreach ( array_keys( $needed ) as $f ) {
@@ -80,9 +82,14 @@ final class Builder {
 	}
 
 	/** @param array{media:string,selector:string,prop:string,value:string} $d */
-	private static function rule( array $d, string $selector ): string {
-		$rule = "$selector {\n  {$d['prop']}: {$d['value']};\n}\n";
-		return "\n" . ( '' !== $d['media'] ? $d['media'] . " {\n$rule}\n" : $rule );
+	private function rule( array $d, string $selector ): string {
+		$rule = "$selector {\n  {$d['prop']}: {$this->addresses( $d['value'] )};\n}\n";
+		return "\n" . ( '' !== $d['media'] ? $d['media'] . " {\n$rule" . str_repeat( '}', substr_count( $d['media'], ' { ' ) + 1 ) . "\n" : $rule );
+	}
+
+	/** A relative address starts at the stylesheet it stands in, and that is in another folder now. */
+	private function addresses( string $css ): string {
+		return preg_replace( '~\burl\(\s*([\'"]?)(?![\'"/#]|[a-z][a-z0-9+.-]*:)(?:\./)?~i', "url(\$1../{$this->parent}/", $css ) ?? $css;
 	}
 
 	/** @param array<string,mixed> $e */
@@ -104,7 +111,9 @@ final class Builder {
 		return $parent
 			? "// The parent enqueues get_stylesheet_uri(), which is this child's file now. Load the parent's own file before it.\n"
 				. "add_action( 'wp_enqueue_scripts', function () {\n\twp_enqueue_style( 'parent-style', get_template_directory_uri() . '/style.css', array(), wp_get_theme( get_template() )->get( 'Version' ) );\n}, 5 );"
-			: "add_action( 'wp_enqueue_scripts', function () {\n\twp_enqueue_style( 'child-style', get_stylesheet_uri(), array(), wp_get_theme()->get( 'Version' ) );\n}, 20 );";
+			: "// Not known which stylesheet the parent loads, so both are asked for, the child's last.\n"
+				. "add_action( 'wp_enqueue_scripts', function () {\n\twp_enqueue_style( 'parent-style', get_template_directory_uri() . '/style.css', array(), wp_get_theme( get_template() )->get( 'Version' ) );\n}, 5 );\n"
+				. "add_action( 'wp_enqueue_scripts', function () {\n\twp_enqueue_style( 'child-style', get_stylesheet_uri(), array(), wp_get_theme()->get( 'Version' ) );\n}, 20 );";
 	}
 
 	/** @return array<string,string> file => first syntax error */

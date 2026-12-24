@@ -13,6 +13,7 @@ final class Css {
 		$text  = '';
 		$quote = '';
 		$paren = 0;
+		$fonts = 0;
 		$flush = static function () use ( &$text, &$stack, &$out ): void {
 			$line = trim( $text );
 			$text = '';
@@ -21,7 +22,7 @@ final class Css {
 				return;
 			}
 			$selector = (string) array_pop( $stack );
-			$media    = implode( ' ', $stack );
+			$media    = implode( ' { ', $stack );
 			$stack[]  = $selector;
 			$name     = trim( substr( $line, 0, $at ) );
 			$prop     = str_starts_with( $name, '--' ) ? $name : strtolower( $name );
@@ -46,7 +47,8 @@ final class Css {
 			} elseif ( $paren ) {
 				$text .= $c;
 			} elseif ( '{' === $c ) {
-				$stack[] = self::tidy( $text );
+				$name    = self::tidy( $text );
+				$stack[] = '@font-face' === $name && ++$fonts > 1 ? "$name ($fonts)" : $name;
 				$text    = '';
 			} elseif ( ';' === $c ) {
 				$flush();
@@ -58,6 +60,35 @@ final class Css {
 			}
 		}
 		return $out;
+	}
+
+	/**
+	 * Rules that count only as a whole, such as an animation or a font: half of one would replace the full one.
+	 *
+	 * @param array<string,array{media:string,selector:string,prop:string,value:string}> $css
+	 * @return array{array<string,string>,array<string,array{media:string,selector:string,prop:string,value:string}>} name => text, and the other declarations
+	 */
+	public static function whole( array $css ): array {
+		$parts = array();
+		$rest  = array();
+		foreach ( $css as $k => $d ) {
+			if ( str_starts_with( $d['selector'], '@' ) ) {
+				$parts[ ( '' !== $d['media'] ? $d['media'] . ' { ' : '' ) . $d['selector'] ][''][] = "  {$d['prop']}: {$d['value']};\n";
+			} elseif ( preg_match( '/@(-\w+-)?keyframes [^{]+$/', $d['media'] ) ) {
+				$parts[ $d['media'] ][ $d['selector'] ][] = "{$d['prop']}: {$d['value']};";
+			} else {
+				$rest[ $k ] = $d;
+			}
+		}
+		$out = array();
+		foreach ( $parts as $name => $steps ) {
+			$text = '';
+			foreach ( $steps as $step => $lines ) {
+				$text .= '' === $step ? implode( '', $lines ) : "  $step { " . implode( ' ', $lines ) . " }\n";
+			}
+			$out[ $name ] = preg_replace( '/ \(\d+\)$/', '', $name ) . " {\n$text" . str_repeat( '}', substr_count( $name, ' { ' ) + 1 );
+		}
+		return array( $out, $rest );
 	}
 
 	private static function tidy( string $s ): string {
