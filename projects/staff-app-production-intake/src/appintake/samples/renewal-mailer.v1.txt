@@ -1,0 +1,48 @@
+=== mailer.py
+import smtplib
+from email.message import EmailMessage
+
+import requests
+
+from settings import MODEL_KEY, MODEL_URL
+from store import db
+
+
+def write_offer(account):
+    prompt = f"Write a renewal offer to {account['contact_name']} ({account['contact_email']}). Plan: {account['plan']}"
+    reply = requests.post(
+        MODEL_URL,
+        headers={"X-Key": MODEL_KEY},
+        json={"messages": [{"role": "user", "content": prompt}]},
+    )
+    return reply.json()["choices"][0]["message"]["content"]
+
+
+def send(account, text):
+    message = EmailMessage()
+    message["To"] = account["contact_email"]
+    message["Subject"] = "Your renewal"
+    message.set_content(text)
+    with smtplib.SMTP("mail.internal.example") as server:
+        server.send_message(message)
+
+
+def run():
+    rows = db.execute("SELECT id, contact_name, contact_email, plan FROM accounts WHERE renews_in < 30").fetchall()
+    for account in rows:
+        text = write_offer(account)
+        send(account, text)
+
+
+if __name__ == "__main__":
+    run()
+=== settings.py
+MODEL_URL = "https://api.quickmodel.example/v1/chat/completions"
+MODEL_KEY = "qm-demo-7f31c09e"
+=== store.py
+import sqlite3
+
+db = sqlite3.connect("renewals.db")
+db.row_factory = sqlite3.Row
+=== requirements.txt
+requests
