@@ -30,7 +30,7 @@ def test_wrong_input_gets_one_plain_sentence(web):
     r = web.post("/api/advise", json={"territory": s})
     assert r.status_code == 422 and r.json()["error"].startswith("Jobs, row 1: due")
     r = web.post("/api/advise", json={"territory": SAMPLE, "who": "Marcus"})
-    assert r.status_code == 422 and r.json()["error"] == "Marcus cannot take FRE-12. PLC 1, needs 3."
+    assert r.status_code == 422 and r.json()["error"] == "Marcus cannot take FRE-12. PLC level 1, needs 3."
     assert web.post("/api/advise", json={"territory": SAMPLE, "focus": "nope"}).status_code == 422
     assert "empty" in web.post("/api/parse", json={"people": "", "jobs": ""}).json()["error"]
     assert web.post("/api/parse", json={"people": "x" * 200_000, "jobs": ""}).status_code == 413
@@ -44,3 +44,8 @@ def test_two_visitors_do_not_meet(web):
         out = list(pool.map(lambda t: web.post("/api/advise", json={"territory": t}).json()["best"],
                             [SAMPLE, other] * 4))
     assert out == ["Priya", "Elena"] * 4
+
+
+def test_a_wrong_address_leads_back_to_the_planner(web):
+    r = web.get("/old-link")
+    assert r.status_code == 404 and '<a href="/">' in r.text

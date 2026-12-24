@@ -56,7 +56,7 @@ def test_two_levels_short_or_safety_cannot_be_coached():
     a = person("A", FRESNO, plc=1, safety=2)
     p = Planner(territory([a, you], [job("x", FRESNO, [("plc", 3, 1)], 5, 1), job("y", FRESNO, [("safety", 3, 1)], 5, 1)]))
     assert p.fit(0, 0) is None and p.fit(0, 1) is None
-    assert "PLC 1, needs 3" in p.why_not(0, 0)
+    assert "PLC level 1, needs 3" in p.why_not(0, 0)
 
 
 def test_taking_over_a_started_job_costs_half_a_day():

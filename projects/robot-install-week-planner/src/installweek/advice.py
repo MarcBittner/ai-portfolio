@@ -223,11 +223,14 @@ def _notes(p: Planner, plan: Plan, calls: list[dict]) -> list[dict]:
                 line += f" Take over from {j.booked}: half a day for the handover."
             if b.coached:
                 line += (f" {_and([SKILL_NAMES[s] for s in b.coached])} is one level above you: "
-                         f"{b.coach_hours} h with {p.manager.name} are set aside.")
+                         f"{b.coach_hours} h with me are set aside.")
             if ready[j.id]:
                 line += f" Do not travel before the site confirms it is ready ({day_label(ready[j.id] // 2 + 1)})."
             lines.append(line)
             lines += [f"    {k.note}" for k in j.tasks if k.note]
+        if x.manager:
+            lines += [f"- Coach {b.person} on {b.job}: {_and([SKILL_NAMES[s] for s in b.coached])}, {b.coach_hours} h."
+                      for b in plan.bookings.values() if b.coached]
         rest = p.free_days[t.people.index(x)]
         if rest:
             lines.append(f"- Keep {rest} day{'s' * (rest > 1)} free: you averaged {x.recent_hours:g} h a week.")
@@ -241,8 +244,12 @@ def _notes(p: Planner, plan: Plan, calls: list[dict]) -> list[dict]:
             lines.append("- We are not sending anyone in these two weeks.")
         if b and j.started and j.booked and b.person != j.booked:
             lines.append(f"- {b.person} takes over from {j.booked} on {day_label(b.start // 2 + 1)}.")
+        elif b and j.booked and b.person != j.booked:
+            lines.append(f"- {b.person} comes instead of {j.booked}, on {day_label(b.start // 2 + 1)}.")
         if j.id in ask:
-            lines.append(f"- {ask[j.id]['ask']}")
+            after = "" if not b and ask[j.id]["promised"] != "no date yet" else ("We need a date for this before we book the trip." if ask[j.id]["promised"] == "no date yet" else
+                     f"You {ask[j.id]['promised']}. We come after it is done.".replace("promised for", "promised this for"))
+            lines.append(f"- {ask[j.id]['ask']} {after}".rstrip())
         if lines:
             out.append({"to": f"{j.site} ({j.id})", "text": "\n".join(lines)})
     return out

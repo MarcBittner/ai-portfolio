@@ -104,6 +104,8 @@ class Territory(Strict):
         if sum(p.manager for p in self.people) > 1:
             raise ValueError("only one person can be the manager")
         for p in self.people:
+            if p.name == "hold":
+                raise ValueError("'hold' means that nobody takes a job; give the person another name")
             if locate(p.home) is None:
                 raise ValueError(f"home {p.home!r} of {p.name} is not in the city list; use 'latitude longitude'")
             if p.at is not None and p.at not in ids:

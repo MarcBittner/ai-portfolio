@@ -3,7 +3,7 @@ from pathlib import Path
 
 from fastapi import FastAPI, Request
 from fastapi.exceptions import RequestValidationError
-from fastapi.responses import FileResponse, JSONResponse
+from fastapi.responses import FileResponse, HTMLResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, ConfigDict, Field, ValidationError
 
@@ -65,6 +65,12 @@ async def refused(_: Request, e: ValueError):
     return fault(422, readable(e) if isinstance(e, ValidationError) else str(e))
 
 
+@app.exception_handler(404)
+async def lost(_: Request, __):
+    return HTMLResponse('<!doctype html><title>Not found</title><p>There is no page at this address. '
+                        '<a href="/">Open the robot install week planner</a></p>', status_code=404)
+
+
 class _Errors:
     def __init__(self, rows):
         self._rows = rows
@@ -74,7 +80,7 @@ class _Errors:
 
 
 @app.get("/health")
-def health():
+async def health():
     return {"status": "ok"}
 
 

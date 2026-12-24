@@ -6,11 +6,11 @@
 [![Python 3.11](https://img.shields.io/badge/Python-3.11-3776AB?logo=python&logoColor=white)](https://www.python.org/)
 [![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
 
-A robot install is stuck at a customer's plant. The lead of the field engineers must send somebody, and whoever goes leaves another customer waiting. This page works out who should go, who steps in behind them, and which site needs a phone call before anyone travels.
+A robot install is stuck at a customer's plant. The lead must send somebody, and whoever goes leaves another customer waiting. This page works out who should go, who steps in behind them, and which site needs a call first.
 
 **Live demo: [robot-install-week-planner-demo.tanglement.dev](https://robot-install-week-planner-demo.tanglement.dev)**
 
-The team, the customers and the prices are invented.
+Team, customers and prices are invented.
 
 ![A stuck palletizing cell, who can take it, and what the choice does to the other jobs](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/robot-install-week-planner/docs/screenshot.png)
 
@@ -27,21 +27,21 @@ The team, the customers and the prices are invented.
 | Part | What it does |
 |---|---|
 | Decide about | Ranks who can take one job, and says why the others are out |
-| Two weeks on the board | Work, travel, late jobs and days off for each engineer |
+| Two weeks on the board | Work, travel, late jobs and days off |
 | What changes, and why | The cost of leaving a job with the engineer who was booked |
-| Sites to call before anyone travels | Failing site checks, the promised date and what an earlier fix is worth |
+| Sites to call before anyone travels | Failing checks, the promised date and what an earlier fix is worth |
 | Sites | Readings, due dates and who takes a job, open to edit |
 | The team | Skill levels, recent hours and days off, open to edit |
-| What else would help | Tries site fixes, more of your time and training steps, one at a time |
-| Use your own data | Your team and jobs as two tables, pasted from a spreadsheet |
+| What else would help | Tries site fixes, more of your time and training, one at a time |
+| Use your own data | Two tables from a spreadsheet |
 
 ## Why it is built this way
 
-- **The whole team is planned at once.** The solver compares the ways to split up to ten jobs over up to eight people and returns the cheapest. A test compares it with trying every split on 25 small random teams.
-- **A site has to earn the trip.** Air pressure, 24 V load, payload at full reach, I/O tests, guarding and parts are compared with a limit. A failing site gets an engineer the day after its promised fix; without a date, none. The readings are typed in.
+- **The whole team is planned at once.** The solver compares the ways to split up to ten jobs over up to eight people and returns the cheapest. A test compares it with trying every split on 25 small random teams. One engineer per job, no pairs.
+- **A site has to earn the trip.** Air, 24 V load, payload, I/O tests, guarding and parts are compared with a limit. A failing site gets an engineer the day after its promised fix; without a date, none. You type the readings in.
 - **Your own time is a limit too.** Driving there yourself and coaching from a distance draw on the same hours, 20 in two weeks at the start. Somebody one level short can work with your coaching, but takes half as long again. A safety sign-off cannot be coached.
-- **Tired people keep free days.** Over 50 hours a week means one free day in the ten, over 60 means two. Nights away have a cap. These are house rules for the demo, not law.
-- **Each reason is a second calculation.** To explain a change, the app puts the booked engineer back and solves again.
+- **Tired people keep free days.** Over 50 hours a week means one free day in the ten, over 60 means two. Nights away have a cap. These are demo rules, not law.
+- **Each reason is a second calculation.** To explain a change, the app puts the booked engineer back and solves again. If they cannot do the job, it names what is missing.
 
 ![Elena sent instead: the jobs that change hands and what each one costs](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/robot-install-week-planner/docs/detail.png)
 
@@ -78,9 +78,10 @@ uvicorn installweek.main:app --app-dir src --port 8080
 
 ## Technical details
 
-- **Privacy:** the server keeps nothing. Your team and jobs travel with each request and live in the browser tab.
+- **Privacy:** the server keeps nothing. Your data lives in the browser tab.
 - **Time:** the plan runs in half days over ten working days. Up to 60 road miles is a commute, up to 300 is half a day of travel, more is a day.
 - **Cost:** late days at each job's rate, plus trips, changed bookings and your hours. A job without anyone counts as done on day 15.
-- **Limits:** one engineer per job and at most five jobs each. Pairs and weekend work are not modelled.
-- **Tests:** hand-worked cases for travel, coaching, handover, readiness and free days, plus bad input to the API.
+- **Limits:** at most five jobs for one engineer, and no weekend work. A full table can take half a minute, and the page says so.
+- **Nights:** one for each working day at a site more than 60 road miles from home.
+- **Tests:** hand-worked cases, plus bad input to the API.
 - **Not included:** sign-in and calendar links. Notes are not sent.

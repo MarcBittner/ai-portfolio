@@ -6,6 +6,7 @@ that keeps all non-dominated runs). Then the jobs are split over the people the 
 
 import math
 from dataclasses import dataclass
+from operator import itemgetter
 
 from .geo import road_miles
 from .model import HELD_DAY, HORIZON_DAYS, SKILL_NAMES, Territory
@@ -48,11 +49,33 @@ class Plan:
 
 def _front(rows: list[tuple], keys: int) -> list[tuple]:
     """Drop every row that another row equals or beats on its first `keys` values."""
+    if len(rows) == 1:
+        return rows
     kept: list[tuple] = []
+    if keys == 2:  # sorted by the first value, a row survives only if its second is the lowest so far
+        for r in sorted(rows, key=itemgetter(0, 1)):
+            if not kept or r[1] < kept[-1][1]:
+                kept.append(r)
+        return kept
     for r in sorted(rows, key=lambda x: x[:keys]):
         if not any(all(k[i] <= r[i] for i in range(keys)) for k in kept):
             kept.append(r)
     return kept
+
+
+def _apart(runs: dict[int, list[tuple]], mask: int, jobs: int):
+    """The runs that share no job with `mask`. Walks the runs or the sets of free jobs, whichever are fewer."""
+    free = (1 << jobs) - 1 & ~mask
+    if len(runs) <= 1 << free.bit_count():
+        yield from ((sub, options) for sub, options in runs.items() if not mask & sub)
+        return
+    sub = free
+    while True:
+        if sub in runs:
+            yield sub, runs[sub]
+        if not sub:
+            return
+        sub = (sub - 1) & free
 
 
 class Planner:
@@ -127,7 +150,7 @@ class Planner:
         for task, gap in self._gaps(p, j):
             if gap <= 0 or (gap == 1 and self._can_coach(p, task)):
                 continue
-            head = f"{SKILL_NAMES[task.skill]} {p.skills.get(task.skill, 0)}, needs {task.level}"
+            head = f"{SKILL_NAMES[task.skill]} level {p.skills.get(task.skill, 0)}, needs {task.level}"
             head = head[0].upper() + head[1:]
             if task.skill == "safety":
                 return head + ": a sign-off cannot be coached"
@@ -285,9 +308,7 @@ class Planner:
                     if all(person in may[j] for j in range(len(jobs)) if m >> j & 1)}
             grown: dict[int, list[tuple]] = {}
             for mask, rows in table.items():
-                for sub, options in runs.items():
-                    if mask & sub:
-                        continue
+                for sub, options in _apart(runs, mask, len(jobs)):
                     into = grown.setdefault(mask | sub, [])
                     for h, c, picks in rows:
                         for h2, c2, order in options:
