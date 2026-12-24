@@ -1,0 +1,25 @@
+{
+  "name": "accrual-close-agent",
+  "version": "0.1.0",
+  "private": true,
+  "description": "A month-end close agent for expenses: reads two accounting exports and a card feed, posts the accruals it can prove, and asks a person about the rest.",
+  "scripts": {
+    "build": "tsc -p tsconfig.json && esbuild web/main.tsx --bundle --minify --jsx=automatic --define:process.env.NODE_ENV=\\\"production\\\" --outfile=public/app.js",
+    "typecheck": "tsc -p tsconfig.json --noEmit && tsc -p tsconfig.web.json --noEmit",
+    "test": "npm run build && node --test dist/tests/*.test.js",
+    "start": "node dist/src/main.js"
+  },
+  "dependencies": {
+    "express": "^5.3.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  },
+  "devDependencies": {
+    "@types/express": "^5.0.6",
+    "@types/node": "^22.20.8",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "esbuild": "^0.28.2",
+    "typescript": "~5.7"
+  }
+}
