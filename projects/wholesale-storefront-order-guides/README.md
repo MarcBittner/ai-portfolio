@@ -39,7 +39,7 @@ All kitchens, products, prices and orders are invented. The card payment is simu
 - **The model only picks from a short list.** It gets the phrase and up to four products, and answers with a number. A number that is not on the list is dropped, and you are asked to choose. It can still pick the wrong product from the list, so read the line before you add it.
 - **Clear matches do not use the model.** If one product scores well ahead of the next, rules pick it. The score compares words and spelling, so a new slang word can miss or match badly.
 - **A suggestion is not in the cart until you press Add to cart.** The price then comes from the catalog, and a price sent by the browser is ignored.
-- **The same order key is charged once.** Pressing twice returns the first order. The app remembers the last 500 orders in memory, so a restart forgets them.
+- **The same order key gives one order.** Pressing twice returns the first order. Two presses at the same instant can both reach the payment check, which would matter with real cards. The app remembers the last 500 orders in memory, so a restart forgets them.
 - **The app works without a model.** Unclear phrases show the possible products as buttons, and you pick.
 
 ![The assistant's reading of a note, with choices left to the buyer](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/wholesale-storefront-order-guides/docs/after.webp)

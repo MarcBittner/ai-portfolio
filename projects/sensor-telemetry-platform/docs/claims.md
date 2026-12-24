@@ -2,7 +2,7 @@
 
 For the reviewer. Each line: the sentence, where the code does it, what was run on a local copy and what came out.
 
-- "The model only explains." | projects/sensor-telemetry-platform/src/sensor_platform/explain.py:64 | With the stand-in gateway and without one, the blocked and passing results were the same. Break attempt: the plan line "rm everything" matched no rule and passed, so the README names pattern matching as the limit.
+- "The model only explains." | projects/sensor-telemetry-platform/src/sensor_platform/planreview.py:49 | With the stand-in gateway and without one, the blocked and passing results were the same. Break attempt: the plan line "rm everything" matched no rule and passed, so the README names pattern matching as the limit.
 - "A note with a number that is not in the facts is dropped." | projects/sensor-telemetry-platform/src/sensor_platform/explain.py:41 | Stand-in reply with "99 dollars": dropped. Break attempts: "9 dollars" and "Fifty five callers will break" were kept, so the README names both.
 - "A blocked change cannot be approved." | projects/sensor-telemetry-platform/src/sensor_platform/api.py:267 | Sent the blocked change straight to /api/platform/approve: 422. Applying a change without approval: 409. Applying one twice on one approval: 409.
 - "The server checks the effect again when someone approves, and once more when the change is applied." | projects/sensor-telemetry-platform/src/sensor_platform/api.py:286 | Read both calls; the second check sits after the approval lookup.

@@ -31,7 +31,7 @@ All stations, readings, partners and cloud settings are invented. Changes to the
 | Fleet telemetry ingestion | Checks events, drops repeats and sets bad ones aside with the reason |
 | Time-series query | Shows one measure at one station as raw, hourly or daily values |
 | Retention, access and audit | Previews and applies deletion of old data, and logs who asked for what |
-| Terraform | Lists weak points in an invented cloud setup, with a safe change for each |
+| Terraform | Lists weak points in an invented cloud setup, with a proposed change for each |
 | Release plan gate | Checks the text of a release plan against nine rules |
 
 ## How the AI is kept honest
@@ -84,7 +84,7 @@ Leave the export line out to run without a model. Open port 8080 on your machine
 ## Technical details
 
 - **Roles are a demonstration:** the browser says which role it has, and there is no sign-in. A partner sees daily values under a made-up station code, but the fleet call gives out the list that links codes to stations.
-- **Privacy:** with a model set, the facts of a change and the visitor's network address go to the gateway.
+- **Privacy:** with a model set, the facts of a change or release plan and the visitor's network address go to the gateway.
 - **Storage:** each browser tab has its own data in memory. The server keeps 8 of these sets and drops the one unused for longest.
 - **Varying counts:** the simulated light sensor can read below zero near sunrise and sunset. Those events are set aside, so the number changes with the time of day.
 - **Tests:** there are 23. One expects exactly 5 events to be set aside, so it fails at some times of day. It failed when this page was written, and the other 22 passed.

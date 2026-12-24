@@ -19,7 +19,7 @@ All plans, services and error rates are invented. The app does not touch a real 
 ## Try it
 
 1. The page opens on **1 · Terraform plan audit** with a clean plan. It says "ready", with 3 resources and no findings.
-2. Type `claude` in the approver field and press **Approve**. The answer is "not approved", because a named person has to approve. Type a first name instead and it is approved.
+2. Type `assistant` in the approver field and press **Approve**. The answer is "not approved", because a named person has to approve. Type a first name instead and it is approved.
 3. Press **Quick database for a demo (unencrypted, public, no backups)**. The plan turns to "blocked" with four findings, each with its reason. Approving it is now refused.
 4. Open **2 · Pipeline and alerts** and press **Canary breaks production**. The run stops at the check after the trial release, and the last stage is skipped. Then compare **Bad deploy 50 minutes ago**, which pages someone, with **Three-minute blip**, which does not.
 5. Open **3 · New service for developers** and press **Create**. The sample request becomes three files, and a note says that the admin access it asked for was not granted.
@@ -35,7 +35,7 @@ All plans, services and error rates are invented. The app does not touch a real 
 ## Why it is built this way
 
 - **A plan with a finding cannot be approved.** The server runs the checks again at the moment of approval, so an old "ready" on the screen does not help. The limit is the rule list: it looks for the exact address range `0.0.0.0/0`, so a slightly narrower range that is still open to half the internet passes.
-- **An approval needs a name that does not look like an assistant.** An empty name is refused, and so is one containing `claude`, `bot` or `assistant`. There is no sign-in, so a made-up name passes, and a real surname with "bot" in it is refused.
+- **An approval needs a name that does not look like an assistant.** An empty name is refused, and so is one containing a word such as `bot` or `assistant`. There is no sign-in, so a made-up name passes, and a real surname with "bot" in it is refused.
 - **A failed stage stops the release.** The stages after it are marked "skipped". The four releases are scripted, so this shows the order of the checks and is not a real build server.
 - **An alert needs a long and a short time window to agree.** A three-minute spike is over the limit in the short window only, so it stays quiet. A small leak over two days opens a ticket. The error series are made up, and the limits would need tuning on real traffic.
 - **An edited audit entry breaks the chain.** Each entry carries a hash of the one before it. Dropping the newest entry is not noticed, and a restart empties the log.
