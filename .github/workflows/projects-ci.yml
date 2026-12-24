@@ -20,7 +20,7 @@ permissions:
 
 jobs:
   plan:
-    runs-on: [self-hosted, paradox]
+    runs-on: [self-hosted, "${{ vars.PROJECTS_RUNNER || 'paradox' }}"]
     timeout-minutes: 5
     outputs:
       matrix: ${{ steps.plan.outputs.matrix }}
@@ -57,7 +57,7 @@ jobs:
     needs: plan
     if: needs.plan.outputs.any == 'true'
     name: ${{ matrix.name }}
-    runs-on: [self-hosted, paradox]
+    runs-on: [self-hosted, "${{ vars.PROJECTS_RUNNER || 'paradox' }}"]
     timeout-minutes: ${{ github.event_name == 'push' && 20 || 90 }}
     # Per project, so a newer push only replaces a run of the same project.
     concurrency:
