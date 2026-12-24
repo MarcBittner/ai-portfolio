@@ -2,7 +2,7 @@
 
 [![CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
 
-Live: https://builder-agent-workflows-demo.tanglement.dev
+Live: https://builder-agent-workflows.demo.tanglement.ai
 
 ![runs, a CI speed-up waiting for approval, and its steps](docs/screenshot.png)
 
