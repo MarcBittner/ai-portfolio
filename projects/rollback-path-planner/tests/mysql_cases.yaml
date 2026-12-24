@@ -1,0 +1,116 @@
+# Expected codes were worked out by hand first; tests/record_mysql.py then asked a real MySQL 8.0 server.
+schema: |
+  CREATE TABLE feedback (
+    id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+    staff_id BIGINT UNSIGNED NOT NULL,
+    message TEXT NOT NULL,
+    note VARCHAR(20) NULL,
+    status ENUM('new','shared') NOT NULL DEFAULT 'new',
+    channel VARCHAR(20) NOT NULL,
+    kind ENUM('a','b') NOT NULL,
+    created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    PRIMARY KEY (id),
+    KEY idx_staff (staff_id)
+  );
+  CREATE TABLE staff (
+    id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
+    name VARCHAR(80) NOT NULL,
+    unit_label VARCHAR(80) NOT NULL DEFAULT '',
+    unit_name VARCHAR(80) GENERATED ALWAYS AS (unit_label) VIRTUAL,
+    channel VARCHAR(20) NOT NULL DEFAULT 'app',
+    UNIQUE KEY uq_name (name)
+  );
+statements:
+  - {expect: 1364, sql: "INSERT INTO feedback (staff_id, message) VALUES (1, 'thanks')"}
+  - {expect: 0, sql: "INSERT INTO feedback (staff_id, message, channel) VALUES (1, 'thanks', 'app')"}
+  - {expect: 1048, sql: "INSERT INTO feedback (staff_id, message, channel) VALUES (1, NULL, 'app')"}
+  - {expect: 1265, sql: "INSERT INTO feedback (staff_id, message, channel, status) VALUES (1, 'x', 'app', 'held')"}
+  - {expect: 0, sql: "INSERT INTO feedback (staff_id, message, channel, status) VALUES (1, 'x', 'app', 'SHARED ')"}
+  - {expect: 1406, sql: "INSERT INTO feedback (staff_id, message, channel) VALUES (1, 'x', 'a very long channel name')"}
+  - {expect: 1136, sql: "INSERT INTO feedback VALUES (1, 2, 'x')"}
+  - {expect: 1136, sql: "INSERT INTO feedback (staff_id, message, channel) VALUES (1, 'x')"}
+  - {expect: 1054, sql: "INSERT INTO feedback (staff_id, message, chanel) VALUES (1, 'x', 'app')"}
+  - {expect: 1110, sql: "INSERT INTO feedback (staff_id, staff_id, message, channel) VALUES (1, 1, 'x', 'app')"}
+  - {expect: 3105, sql: "INSERT INTO staff (name, unit_name) VALUES ('p', 'q')"}
+  - {expect: 0, sql: "INSERT INTO staff (name, unit_name) VALUES ('p2', DEFAULT)"}
+  - {expect: 0, sql: "INSERT INTO staff SET name = 'p3', channel = 'app'"}
+  - {expect: 1364, sql: "INSERT INTO feedback SET staff_id = 1, message = 'x'"}
+  - {expect: 1364, sql: "INSERT INTO feedback (staff_id, message) SELECT id, name FROM staff"}
+  - {expect: 1054, sql: "INSERT INTO feedback (staff_id, message, channel) SELECT id, title, 'app' FROM staff"}
+  - {expect: 0, sql: "INSERT INTO staff (name, channel) VALUES ('p4', 'app') AS n ON DUPLICATE KEY UPDATE channel = n.channel"}
+  - {expect: 0, sql: "INSERT INTO staff (name) VALUES ('p5') ON DUPLICATE KEY UPDATE channel = VALUES(channel)"}
+  - {expect: 1054, sql: "INSERT INTO staff (name) VALUES ('p6') ON DUPLICATE KEY UPDATE chan = 'x'"}
+  - {expect: 1364, sql: "REPLACE INTO feedback (id, staff_id) VALUES (1, 2)"}
+  - {expect: 1146, sql: "SELECT id FROM nowhere"}
+  - {expect: 0, sql: "SELECT s.name, s.unit_name, COUNT(*) AS n FROM staff s LEFT JOIN feedback f ON f.staff_id = s.id GROUP BY s.id ORDER BY n DESC LIMIT 5"}
+  - {expect: 1054, sql: "SELECT s.name, s.unit FROM staff s"}
+  - {expect: 1054, sql: "SELECT staff.name FROM staff s"}
+  - {expect: 1052, sql: "SELECT name, channel FROM staff JOIN feedback ON feedback.staff_id = staff.id"}
+  - {expect: 1052, sql: "SELECT name FROM staff JOIN feedback ON feedback.staff_id = staff.id WHERE channel = 'app'"}
+  - {expect: 0, sql: "SELECT staff.channel FROM staff JOIN feedback ON feedback.staff_id = staff.id ORDER BY channel"}
+  - {expect: 0, sql: "SELECT id FROM staff JOIN feedback USING (id)"}
+  - {expect: 1054, sql: "SELECT unit_label AS u FROM staff WHERE u = 'x'"}
+  - {expect: 0, sql: "SELECT unit_label u, COUNT(*) c FROM staff GROUP BY u HAVING c > 0 ORDER BY u"}
+  - {expect: 1054, sql: "SELECT name FROM staff ORDER BY rank_no"}
+  - {expect: 0, sql: "SELECT COUNT(*) FROM feedback WHERE created_at > DATE_SUB(NOW(), INTERVAL 7 DAY)"}
+  - {expect: 0, sql: "SELECT CAST(id AS CHAR), EXTRACT(DAY FROM created_at), TIMESTAMPDIFF(HOUR, created_at, NOW()) FROM feedback"}
+  - {expect: 1054, sql: "SELECT EXTRACT(DAY FROM sent_at) FROM feedback"}
+  - {expect: 0, sql: "SELECT GROUP_CONCAT(name ORDER BY name SEPARATOR ', ') FROM staff"}
+  - {expect: 0, sql: "SELECT name FROM staff s WHERE EXISTS (SELECT 1 FROM feedback f WHERE f.staff_id = s.id AND f.status = 'new')"}
+  - {expect: 1054, sql: "SELECT name FROM staff s WHERE EXISTS (SELECT 1 FROM feedback f WHERE f.staff_id = s.uid)"}
+  - {expect: 0, sql: "SELECT t.n FROM (SELECT staff_id, COUNT(*) AS n FROM feedback GROUP BY staff_id) t WHERE t.staff_id = 1"}
+  - {expect: 1054, sql: "SELECT t.total FROM (SELECT staff_id, COUNT(*) AS n FROM feedback GROUP BY staff_id) t"}
+  - {expect: 0, sql: "SELECT id FROM staff UNION ALL SELECT id FROM feedback"}
+  - {expect: 1054, sql: "SELECT id FROM staff UNION ALL SELECT uid FROM feedback"}
+  - {expect: 0, sql: "SELECT CASE WHEN status = 'new' THEN 1 ELSE 0 END AS is_new FROM feedback FOR UPDATE"}
+  - {expect: 0, sql: "SELECT name, ROW_NUMBER() OVER (PARTITION BY channel ORDER BY id) AS rn FROM staff"}
+  - {expect: 1054, sql: "SELECT name, ROW_NUMBER() OVER (PARTITION BY area ORDER BY id) AS rn FROM staff"}
+  - {expect: 1048, sql: "UPDATE staff SET name = NULL WHERE channel = 'app'"}
+  - {expect: 1265, sql: "UPDATE feedback SET status = 'held'"}
+  - {expect: 3105, sql: "UPDATE staff SET unit_name = 'x'"}
+  - {expect: 1054, sql: "UPDATE staff SET unit = 'x'"}
+  - {expect: 0, sql: "UPDATE staff s JOIN feedback f ON f.staff_id = s.id SET f.status = 'shared' WHERE s.id = 1"}
+  - {expect: 1052, sql: "UPDATE staff s JOIN feedback f ON f.staff_id = s.id SET channel = 'x'"}
+  - {expect: 0, sql: "DELETE FROM feedback WHERE id = 99999 LIMIT 1"}
+  - {expect: 1054, sql: "DELETE FROM feedback WHERE unit_id = 1"}
+  - {expect: 0, sql: "DELETE f FROM feedback f JOIN staff s ON s.id = f.staff_id WHERE s.id = 99999"}
+  - {expect: 0, strict: false, sql: "INSERT INTO feedback (staff_id, message) VALUES (1, 'thanks')"}
+  - {expect: 1048, strict: false, sql: "INSERT INTO feedback (staff_id, message, channel) VALUES (1, NULL, 'app')"}
+  - {expect: 0, strict: false, sql: "UPDATE feedback SET status = 'held'"}
+  - {expect: 1054, strict: false, sql: "SELECT nope FROM feedback"}
+# The least costly way MySQL accepts: INSTANT, INPLACE or COPY; an integer is an error code.
+changes:
+  - {expect: INSTANT, sql: "ALTER TABLE feedback ALTER COLUMN channel SET DEFAULT 'unknown'"}
+  - {expect: INSTANT, sql: "ALTER TABLE feedback ADD COLUMN unit VARCHAR(80) GENERATED ALWAYS AS (note) VIRTUAL"}
+  - {expect: COPY, sql: "ALTER TABLE feedback ADD COLUMN unit VARCHAR(80) GENERATED ALWAYS AS (note) STORED"}
+  - {expect: INSTANT, sql: "ALTER TABLE feedback ADD COLUMN extra INT NOT NULL AFTER staff_id"}
+  - {expect: INSTANT, sql: "ALTER TABLE feedback DROP COLUMN note"}
+  - {expect: INPLACE, sql: "ALTER TABLE feedback DROP COLUMN staff_id"}
+  - {expect: INSTANT, sql: "ALTER TABLE feedback RENAME COLUMN note TO remark"}
+  - {expect: INSTANT, sql: "ALTER TABLE feedback RENAME COLUMN note TO remark, ADD COLUMN extra INT NULL"}
+  - {expect: INSTANT, sql: "ALTER TABLE feedback MODIFY COLUMN status ENUM('new','shared','held') NOT NULL DEFAULT 'new'"}
+  - {expect: COPY, sql: "ALTER TABLE feedback MODIFY COLUMN status ENUM('held','new','shared') NOT NULL DEFAULT 'new'"}
+  - {expect: COPY, sql: "ALTER TABLE feedback MODIFY COLUMN status ENUM('new') NOT NULL DEFAULT 'new'"}
+  - {expect: INPLACE, sql: "ALTER TABLE feedback MODIFY COLUMN channel VARCHAR(20) NULL"}
+  - {expect: INPLACE, sql: "ALTER TABLE feedback MODIFY COLUMN note VARCHAR(60) NULL"}
+  - {expect: COPY, sql: "ALTER TABLE feedback MODIFY COLUMN note VARCHAR(200) NULL"}
+  - {expect: COPY, sql: "ALTER TABLE feedback MODIFY COLUMN staff_id INT UNSIGNED NOT NULL"}
+  - {expect: INSTANT, sql: "ALTER TABLE feedback CHANGE COLUMN note remark VARCHAR(20) NULL"}
+  - {expect: INPLACE, sql: "ALTER TABLE feedback ADD INDEX idx_kind (kind)"}
+  - {expect: INPLACE, sql: "ALTER TABLE staff DROP INDEX uq_name"}
+  - {expect: COPY, sql: "ALTER TABLE feedback ADD CONSTRAINT fk_s FOREIGN KEY (staff_id) REFERENCES staff (id)"}
+  - {expect: 3108, sql: "ALTER TABLE staff DROP COLUMN unit_label"}
+  - {expect: 3108, sql: "ALTER TABLE staff RENAME COLUMN unit_label TO unit"}
+  - {expect: 1060, sql: "ALTER TABLE staff ADD COLUMN name INT"}
+  - {expect: 1060, sql: "ALTER TABLE staff RENAME COLUMN channel TO name"}
+  - {expect: 1091, sql: "ALTER TABLE staff DROP COLUMN nope"}
+  - {expect: 1091, sql: "ALTER TABLE staff DROP INDEX nope"}
+  - {expect: 1054, sql: "ALTER TABLE staff MODIFY COLUMN nope INT"}
+  - {expect: 1054, sql: "ALTER TABLE staff RENAME COLUMN nope TO n2"}
+  - {expect: 1054, sql: "ALTER TABLE staff ALTER COLUMN nope SET DEFAULT 'x'"}
+  - {expect: 1054, sql: "ALTER TABLE staff ADD COLUMN g INT GENERATED ALWAYS AS (nope) VIRTUAL"}
+  - {expect: 1072, sql: "ALTER TABLE staff ADD INDEX idx_x (nope)"}
+  - {expect: 1101, sql: "ALTER TABLE feedback ALTER COLUMN message SET DEFAULT 'x'"}
+  - {expect: 1067, sql: "ALTER TABLE feedback ALTER COLUMN channel SET DEFAULT 'a very long channel name'"}
+  - {expect: 1067, sql: "ALTER TABLE feedback ALTER COLUMN status SET DEFAULT 'held'"}
+  - {expect: 1146, sql: "ALTER TABLE nowhere ADD COLUMN a INT"}

@@ -1,0 +1,22 @@
+{
+  "taskDefinition": {
+    "family": "digest-worker",
+    "revision": 88,
+    "status": "ACTIVE",
+    "networkMode": "awsvpc",
+    "requiresCompatibilities": ["FARGATE"],
+    "cpu": "512",
+    "memory": "1024",
+    "containerDefinitions": [
+      {
+        "name": "worker",
+        "image": "111122223333.dkr.ecr.us-east-1.amazonaws.com/digest-worker:2.41.0",
+        "essential": true,
+        "environment": [{"name": "NODE_ENV", "value": "production"}],
+        "secrets": [
+          {"name": "PUSH_KEY", "valueFrom": "arn:aws:secretsmanager:us-east-1:111122223333:secret:push-provider-token-9bLm3c"}
+        ]
+      }
+    ]
+  }
+}
