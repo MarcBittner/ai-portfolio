@@ -1,0 +1,29 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Workflow
+metadata:
+  name: ledger-worker
+  annotations:
+    ci.dev/about: A team's new pipeline, not yet allowed to run. Fix the findings and check it again.
+spec:
+  entrypoint: ship
+  templates:
+    - name: ship
+      dag:
+        tasks:
+          - {name: build, template: build}
+          - {name: test, template: test, dependencies: [build]}
+          - {name: deploy-production, template: deploy-production, dependencies: [test]}
+    - name: build
+      activeDeadlineSeconds: 900
+      container: {image: "golang:latest"}
+      metadata: {annotations: {ci.dev/seconds: "200"}}
+    - name: test
+      container: {image: "golang:1.24.0"}
+      metadata: {annotations: {ci.dev/seconds: "240"}}
+    - name: deploy-production
+      activeDeadlineSeconds: 600
+      retryStrategy: {limit: "3"}
+      container:
+        image: "quay.io/argoproj/argocd:v2.13.1"
+        env: [{name: DEPLOY_TOKEN, value: "example-literal-token"}]
+      metadata: {annotations: {ci.dev/seconds: "180"}}
