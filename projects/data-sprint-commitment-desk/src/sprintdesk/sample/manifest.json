@@ -1,0 +1,278 @@
+{
+ "metadata": {
+  "dbt_schema_version": "https://schemas.getdbt.com/dbt/manifest/v12.json",
+  "project_name": "schoolfinder"
+ },
+ "nodes": {
+  "model.schoolfinder.stg_crm_contacts": {
+   "unique_id": "model.schoolfinder.stg_crm_contacts",
+   "name": "stg_crm_contacts",
+   "resource_type": "model",
+   "meta": {},
+   "depends_on": {
+    "nodes": [
+     "source.schoolfinder.crm.contacts"
+    ]
+   }
+  },
+  "model.schoolfinder.stg_ad_spend": {
+   "unique_id": "model.schoolfinder.stg_ad_spend",
+   "name": "stg_ad_spend",
+   "resource_type": "model",
+   "meta": {},
+   "depends_on": {
+    "nodes": [
+     "source.schoolfinder.ads.spend"
+    ]
+   }
+  },
+  "model.schoolfinder.stg_web_events": {
+   "unique_id": "model.schoolfinder.stg_web_events",
+   "name": "stg_web_events",
+   "resource_type": "model",
+   "meta": {},
+   "depends_on": {
+    "nodes": [
+     "source.schoolfinder.web.events"
+    ]
+   }
+  },
+  "model.schoolfinder.stg_schools": {
+   "unique_id": "model.schoolfinder.stg_schools",
+   "name": "stg_schools",
+   "resource_type": "model",
+   "meta": {},
+   "depends_on": {
+    "nodes": [
+     "source.schoolfinder.gov.school_directory"
+    ]
+   }
+  },
+  "model.schoolfinder.stg_reviews": {
+   "unique_id": "model.schoolfinder.stg_reviews",
+   "name": "stg_reviews",
+   "resource_type": "model",
+   "meta": {},
+   "depends_on": {
+    "nodes": [
+     "source.schoolfinder.app.reviews"
+    ]
+   }
+  },
+  "model.schoolfinder.dim_school": {
+   "unique_id": "model.schoolfinder.dim_school",
+   "name": "dim_school",
+   "resource_type": "model",
+   "meta": {},
+   "depends_on": {
+    "nodes": [
+     "model.schoolfinder.stg_schools"
+    ]
+   }
+  },
+  "model.schoolfinder.int_sessions": {
+   "unique_id": "model.schoolfinder.int_sessions",
+   "name": "int_sessions",
+   "resource_type": "model",
+   "meta": {},
+   "depends_on": {
+    "nodes": [
+     "model.schoolfinder.stg_web_events"
+    ]
+   }
+  },
+  "model.schoolfinder.int_lead_matches": {
+   "unique_id": "model.schoolfinder.int_lead_matches",
+   "name": "int_lead_matches",
+   "resource_type": "model",
+   "meta": {},
+   "depends_on": {
+    "nodes": [
+     "model.schoolfinder.int_sessions",
+     "model.schoolfinder.stg_crm_contacts"
+    ]
+   }
+  },
+  "model.schoolfinder.fct_leads": {
+   "unique_id": "model.schoolfinder.fct_leads",
+   "name": "fct_leads",
+   "resource_type": "model",
+   "meta": {},
+   "depends_on": {
+    "nodes": [
+     "model.schoolfinder.int_lead_matches",
+     "model.schoolfinder.dim_school"
+    ]
+   }
+  },
+  "model.schoolfinder.fct_reviews": {
+   "unique_id": "model.schoolfinder.fct_reviews",
+   "name": "fct_reviews",
+   "resource_type": "model",
+   "meta": {},
+   "depends_on": {
+    "nodes": [
+     "model.schoolfinder.stg_reviews",
+     "model.schoolfinder.dim_school"
+    ]
+   }
+  },
+  "model.schoolfinder.fct_attribution": {
+   "unique_id": "model.schoolfinder.fct_attribution",
+   "name": "fct_attribution",
+   "resource_type": "model",
+   "meta": {},
+   "depends_on": {
+    "nodes": [
+     "model.schoolfinder.fct_leads",
+     "model.schoolfinder.stg_ad_spend"
+    ]
+   }
+  },
+  "model.schoolfinder.mart_partner_leads": {
+   "unique_id": "model.schoolfinder.mart_partner_leads",
+   "name": "mart_partner_leads",
+   "resource_type": "model",
+   "meta": {},
+   "depends_on": {
+    "nodes": [
+     "model.schoolfinder.fct_leads"
+    ]
+   }
+  },
+  "model.schoolfinder.mart_school_profile": {
+   "unique_id": "model.schoolfinder.mart_school_profile",
+   "name": "mart_school_profile",
+   "resource_type": "model",
+   "meta": {},
+   "depends_on": {
+    "nodes": [
+     "model.schoolfinder.fct_reviews",
+     "model.schoolfinder.dim_school"
+    ]
+   }
+  },
+  "model.schoolfinder.mart_channel_spend": {
+   "unique_id": "model.schoolfinder.mart_channel_spend",
+   "name": "mart_channel_spend",
+   "resource_type": "model",
+   "meta": {},
+   "depends_on": {
+    "nodes": [
+     "model.schoolfinder.fct_attribution"
+    ]
+   }
+  },
+  "model.schoolfinder.export_licensed_schools": {
+   "unique_id": "model.schoolfinder.export_licensed_schools",
+   "name": "export_licensed_schools",
+   "resource_type": "model",
+   "meta": {},
+   "depends_on": {
+    "nodes": [
+     "model.schoolfinder.mart_school_profile"
+    ]
+   }
+  }
+ },
+ "sources": {
+  "source.schoolfinder.crm.contacts": {
+   "unique_id": "source.schoolfinder.crm.contacts",
+   "name": "contacts",
+   "resource_type": "source",
+   "meta": {
+    "airflow_task": "sync_crm"
+   }
+  },
+  "source.schoolfinder.ads.spend": {
+   "unique_id": "source.schoolfinder.ads.spend",
+   "name": "spend",
+   "resource_type": "source",
+   "meta": {
+    "airflow_task": "sync_ad_spend"
+   }
+  },
+  "source.schoolfinder.web.events": {
+   "unique_id": "source.schoolfinder.web.events",
+   "name": "events",
+   "resource_type": "source",
+   "meta": {
+    "airflow_task": "load_web_events"
+   }
+  },
+  "source.schoolfinder.gov.school_directory": {
+   "unique_id": "source.schoolfinder.gov.school_directory",
+   "name": "school_directory",
+   "resource_type": "source",
+   "meta": {
+    "airflow_task": "load_school_directory"
+   }
+  },
+  "source.schoolfinder.app.reviews": {
+   "unique_id": "source.schoolfinder.app.reviews",
+   "name": "reviews",
+   "resource_type": "source",
+   "meta": {
+    "airflow_task": "load_reviews"
+   }
+  }
+ },
+ "exposures": {
+  "exposure.schoolfinder.partner_lead_delivery": {
+   "name": "partner_lead_delivery",
+   "label": "Leads sent to partner schools",
+   "type": "application",
+   "meta": {
+    "deadline": "05:30",
+    "late_cost": 900
+   },
+   "depends_on": {
+    "nodes": [
+     "model.schoolfinder.mart_partner_leads"
+    ]
+   }
+  },
+  "exposure.schoolfinder.school_profile_pages": {
+   "name": "school_profile_pages",
+   "label": "School profile pages",
+   "type": "application",
+   "meta": {
+    "deadline": "06:30",
+    "late_cost": 250
+   },
+   "depends_on": {
+    "nodes": [
+     "model.schoolfinder.mart_school_profile"
+    ]
+   }
+  },
+  "exposure.schoolfinder.licensed_school_file": {
+   "name": "licensed_school_file",
+   "label": "Licensed school file",
+   "type": "application",
+   "meta": {
+    "deadline": "07:00",
+    "late_cost": 600
+   },
+   "depends_on": {
+    "nodes": [
+     "model.schoolfinder.export_licensed_schools"
+    ]
+   }
+  },
+  "exposure.schoolfinder.channel_spend_dashboard": {
+   "name": "channel_spend_dashboard",
+   "label": "Channel spend dashboard",
+   "type": "application",
+   "meta": {
+    "deadline": "08:00",
+    "late_cost": 60
+   },
+   "depends_on": {
+    "nodes": [
+     "model.schoolfinder.mart_channel_spend"
+    ]
+   }
+  }
+ }
+}

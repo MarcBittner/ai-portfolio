@@ -1,0 +1,25 @@
+{
+ "start": "2026-10-05",
+ "ahead": 1,
+ "hour_cost": 85,
+ "team": [
+  {"name": "Imani", "hours": 5.5, "skills": ["dbt", "streaming"], "off": [], "lead": false},
+  {"name": "Teo", "hours": 5.5, "skills": ["dbt", "ingestion"], "off": [], "lead": false},
+  {"name": "Ruth", "hours": 5.5, "skills": ["dbt"], "off": ["2026-10-15", "2026-10-16"], "lead": false},
+  {"name": "Sanjay", "hours": 5, "skills": ["ingestion", "streaming"], "off": [], "lead": false},
+  {"name": "You", "hours": 1.5, "skills": ["dbt", "ingestion"], "off": [], "lead": true}
+ ],
+ "work": [
+  {"id": "P1", "kind": "promise", "title": "Licensed school file, version 2", "promised_to": "Data licensing", "skill": "dbt", "hours": 24, "due": "2026-10-14", "cost": 14000},
+  {"id": "P2", "kind": "promise", "title": "Move CRM lead sync to the new API", "promised_to": "Partner success", "skill": "ingestion", "hours": 22, "due": "2026-10-16", "cost": 11000},
+  {"id": "P3", "kind": "promise", "title": "Review moderation events in the warehouse", "promised_to": "Trust and safety", "skill": "streaming", "hours": 26, "due": "2026-10-16", "cost": 6000},
+  {"id": "P4", "kind": "promise", "title": "Attribution by first and last touch", "promised_to": "Marketing", "skill": "dbt", "hours": 28, "due": "2026-10-16", "cost": 7500},
+  {"id": "P5", "kind": "promise", "title": "Family segments for saved searches", "promised_to": "Product", "skill": "dbt", "hours": 20, "due": "2026-10-16", "cost": 5000},
+  {"id": "P6", "kind": "promise", "title": "Ad platform spend, second source", "promised_to": "Marketing", "skill": "ingestion", "hours": 18, "due": "2026-10-16", "cost": 3500},
+  {"id": "P7", "kind": "promise", "title": "Self-serve lead report", "promised_to": "Analytics", "skill": "dbt", "hours": 12, "due": "2026-10-09", "cost": 4000},
+  {"id": "F1", "kind": "fix", "title": "Make int_sessions process only new events", "cause": "int_sessions", "removes": 0.9, "skill": "dbt", "hours": 14},
+  {"id": "F2", "kind": "fix", "title": "Renew the CRM login before it expires", "cause": "sync_crm", "removes": 0.95, "skill": "ingestion", "hours": 5},
+  {"id": "F3", "kind": "fix", "title": "Back off when the ad API says slow down", "cause": "sync_ad_spend", "removes": 1, "skill": "ingestion", "hours": 8},
+  {"id": "F4", "kind": "fix", "title": "Check the directory file before loading it", "cause": "load_school_directory", "removes": 0.8, "skill": "ingestion", "hours": 9}
+ ]
+}
