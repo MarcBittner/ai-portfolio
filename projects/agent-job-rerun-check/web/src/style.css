@@ -25,7 +25,7 @@ section { background: #fff; border: 1px solid var(--line); border-radius: 8px; p
 .verdict { border-left: 6px solid var(--go); background: var(--go-bg); }
 .verdict.stop { border-left-color: var(--stop); background: var(--stop-bg); }
 .verdict.stop h2 { color: var(--stop); }
-.verdict.fix { border-left-color: var(--fix); background: var(--fix-bg); }
+.verdict.fix, .verdict.unread { border-left-color: var(--fix); background: var(--fix-bg); }
 .verdict > p { font-size: 17px; }
 .verdict > p.small { font-size: 14px; }
 .error { background: var(--stop-bg); color: #7a1810; padding: 10px 13px; border-radius: 6px; max-width: none; overflow-wrap: anywhere; }
@@ -90,4 +90,17 @@ footer { color: var(--soft); font-size: 14px; }
   .split { grid-template-columns: minmax(0, 1fr); }
   .split > div { order: -1; }
   .lines { max-height: 420px; }
+}
+@media (max-width: 600px) {
+  table { min-width: 0; }
+  thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  tbody, table { display: block; }
+  tr { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0 8px; border-top: 1px solid var(--line); padding-bottom: 8px; }
+  tr.picked { background: #f0eff8; box-shadow: inset 4px 0 var(--key); }
+  tr.picked td { background: none; }
+  td { border: 0; height: auto; padding: 0 0 0 8px; }
+  td:nth-child(2):last-child { grid-column: 1 / -1; }
+  td:first-child { grid-column: 1 / -1; padding: 0; }
+  td button[aria-pressed=true] { box-shadow: none; }
+  td[data-name]::before { content: attr(data-name); display: block; color: var(--soft); font-size: 13px; font-weight: 400; overflow-wrap: anywhere; }
 }

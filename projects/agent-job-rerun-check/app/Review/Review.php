@@ -11,28 +11,29 @@ final class Review
     public static function of(string $code, Facts $facts): array
     {
         $jobs = array_map(fn ($job) => self::job($job, $facts), Reader::jobs($code));
-        $safe = array_column(array_filter($jobs, fn ($j) => $j['verdict'] !== 'stop'), 'name');
+        $safe = array_column(array_filter($jobs, fn ($j) => in_array($j['verdict'], ['fix', 'go'], true)), 'name');
         foreach ($jobs as &$job) {
             // Queueing a job twice does no harm when that job may run twice.
             $keep = array_filter($job['findings'], fn ($f) => $f['id'] !== 'dispatch_twice' || ! in_array($f['target'], $safe, true));
             $job['findings'] = array_values($keep);
-            $job['verdict'] = self::verdict($job['findings']);
+            $job['verdict'] = self::verdict($job['findings'], $job['not_read']);
             foreach ($job['effects'] as &$e) {
                 $e['harmless'] = $e['kind'] === 'dispatch' && in_array($e['target'], $safe, true);
             }
             unset($e);
         }
         unset($job);
-        $verdict = collect(['stop', 'fix', 'go'])->first(fn ($v) => in_array($v, array_column($jobs, 'verdict'), true));
+        $verdict = collect(['stop', 'unread', 'fix', 'go'])->first(fn ($v) => in_array($v, array_column($jobs, 'verdict'), true));
 
         return ['jobs' => $jobs, 'verdict' => $verdict, 'brief' => Brief::write($jobs, $facts)];
     }
 
-    private static function verdict(array $findings): string
+    /** A job with lines the rules do not understand is not called safe. */
+    private static function verdict(array $findings, array $notRead): string
     {
         $levels = array_column($findings, 'severity');
 
-        return in_array('stop', $levels, true) ? 'stop' : (in_array('fix', $levels, true) ? 'fix' : 'go');
+        return in_array('stop', $levels, true) ? 'stop' : ($notRead ? 'unread' : (in_array('fix', $levels, true) ? 'fix' : 'go'));
     }
 
     private static function job(array $job, Facts $facts): array
@@ -81,7 +82,7 @@ final class Review
             'not_read' => $job['not_read'],
         ];
         $out['findings'] = Findings::of($out, $plain, $facts);
-        $out['verdict'] = self::verdict($out['findings']);
+        $out['verdict'] = self::verdict($out['findings'], $job['not_read']);
 
         return $out;
     }
@@ -90,7 +91,9 @@ final class Review
     {
         $loop = collect($plain->loops)->first(fn ($l) => ! $l['inner']);
         $source = $loop['source'] ?? null;
-        $items = $loop ? min($facts->items, $source['limit'] ?? PHP_INT_MAX) : 1;
+        $waiting = $loop ? min($facts->items, $source['limit'] ?? PHP_INT_MAX) : 1;
+        // A page that skips orders does less work, and may fit the time only for that reason.
+        $items = $loop && Findings::skips($source, $plain, $waiting) ? Findings::pagedThrough($waiting, $source['page']) : $waiting;
         $once = $each = ['queries' => 0, 'calls' => 0];
         foreach ($plain->walked as [$op, $perItem, $inner]) {
             $what = match ($op['kind']) {
@@ -99,12 +102,16 @@ final class Review
                 default => null,
             };
             if ($what) {
-                $times = $facts->inner ** $inner;
+                $times = $facts->inner ** $inner * match (true) {
+                    $op['kind'] === 'read' => 1 + ($op['with'] ?? 0),
+                    $op['kind'] === 'insert' && $op['checks'] => 2, // looks first, then writes
+                    default => 1,
+                };
                 $perItem ? $each[$what] += $times : $once[$what] += $times;
             }
         }
         if ($source['paged'] ?? null) {
-            $once['queries'] += (int) ceil($items / max(1, $source['page'])) - 1;
+            $once['queries'] += ((int) ceil($items / max(1, $source['page'])) - 1) * (1 + $source['with']);
         }
         $ms = fn ($n) => $n['queries'] * $facts->queryMs + $n['calls'] * $facts->httpMs;
         $timeout = $job['timeout'] ?? $facts->timeout;
@@ -112,7 +119,7 @@ final class Review
         $late = $total > $timeout * 1000;
 
         return [
-            'items' => $items, 'loops' => (bool) $loop, 'queries' => $once['queries'] + $items * $each['queries'],
+            'items' => $items, 'waiting' => $waiting, 'loops' => (bool) $loop, 'queries' => $once['queries'] + $items * $each['queries'],
             'calls' => $once['calls'] + $items * $each['calls'], 'perItemQueries' => $each['queries'], 'perItemMs' => $ms($each),
             'ms' => $total, 'timeout' => $timeout,
             'killedAt' => $late && $loop && $ms($each) ? max(1, intdiv(max(0, $timeout * 1000 - $ms($once)), $ms($each)) + 1) : null,

@@ -12,8 +12,9 @@ export const duration = (ms: number) => (ms < 1000 ? `${ms} ms` : ms < 180_000 ?
 
 export function loadLine(l: Load): string {
   const one = `${l.calls.toLocaleString("en-US")} outside ${l.calls === 1 ? "call" : "calls"} and ${l.queries.toLocaleString("en-US")} ${l.queries === 1 ? "query" : "queries"}`;
-  const size = l.loops ? `${l.items.toLocaleString("en-US")} orders in one run: ` : "One run: ";
-  return `${size}${one}, about ${duration(l.ms)}. The job may take ${l.timeout} s.`;
+  const n = l.items.toLocaleString("en-US");
+  const size = !l.loops ? "One run" : l.items < l.waiting ? `${n} of ${l.waiting.toLocaleString("en-US")} orders in one run, the rest is skipped` : `${n} orders in one run`;
+  return `Estimate. ${size}: ${one}, about ${duration(l.ms)}. The job may take ${l.timeout} s.`;
 }
 
 export function verdict(r: Review): { title: string; text: string } {
@@ -23,6 +24,9 @@ export function verdict(r: Review): { title: string; text: string } {
     const first = all.find((f) => f.severity === "stop")!;
     return { title: "Do not merge", text: `${first.title}. ${first.text}` };
   }
+  const unread = r.jobs.flatMap((j) => j.not_read);
+  if (unread.length)
+    return { title: "Not fully read, so not cleared", text: `Read ${unread.length === 1 ? "this line" : "these lines"} yourself: ${unread.join("; ")}. The rules do not understand ${unread.length === 1 ? "it" : "them"} and found no reason to stop in the rest.` };
   if (r.verdict === "fix") return { title: "Safe to run again, not finished", text: `Nothing is doubled or lost. ${count("fix")} ${count("fix") === 1 ? "thing" : "things"} to correct before it grows.` };
   const effects = r.jobs.some((j) => j.effects.length);
   return {

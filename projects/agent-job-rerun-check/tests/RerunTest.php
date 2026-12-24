@@ -111,6 +111,10 @@ class RerunTest extends TestCase
                 "$load if (WalletEntry::where('order_id', \$order->id)->exists()) { return; } WalletEntry::create(['order_id' => \$order->id]);",
                 ['kill:1' => [1], 'two:1' => [2]],
             ],
+            'asking the call itself whether it failed' => [
+                "$load if (\$order->charged_at) { return; } if (Http::post('/charge')->failed()) { return; } \$order->update(['charged_at' => now()]);",
+                ['kill:1' => [2], 'kill:2' => [1], 'refuse:1' => [1], 'two:1' => [2]],
+            ],
             'own helper methods are followed' => [
                 "$load \$this->pay(\$order);",
                 ['kill:1' => [2], 'kill:2' => [1], 'refuse:1' => [1], 'two:1' => [2]],
@@ -142,5 +146,45 @@ class RerunTest extends TestCase
         $body = "Http::post('/a')->throw(); Http::post('/b')->throw();";
         $job = $this->review($this->job($body, 'public $tries = 1;'))['jobs'][0];
         $this->assertSame([1, 0], $this->table($job)['kill:1']);
+    }
+
+    /** @return array<string, array{string}> */
+    public static function unknownCode(): array
+    {
+        return [
+            'switch' => ["switch (\$this->type) { case 'a': Http::post('/charge'); }"],
+            'match' => ["match (\$this->type) { 'a' => Http::post('/charge'), default => null };"],
+            'another class' => ['$service->process($this->id);'],
+            'raw sql' => ["DB::insert('insert into wallet_entries (cents) values (1)');"],
+            'a call inside map' => ["collect([1])\n->map(function (\$x) {\n Http::post('/charge');\n });"],
+            'the second catch' => ["try {\n \$a = 1;\n } catch (A \$e) {\n report(\$e);\n } catch (B \$e) {\n Http::post('/charge');\n }"],
+        ];
+    }
+
+    #[DataProvider('unknownCode')]
+    public function test_code_the_rules_do_not_understand_is_named_and_not_cleared(string $body): void
+    {
+        $r = $this->review($this->job($body));
+        $this->assertNotEmpty($r['jobs'][0]['not_read']);
+        $this->assertSame('unread', $r['verdict']);
+    }
+
+    public function test_calls_inside_expressions_are_found(): void
+    {
+        foreach ([
+            '$r = $this->x ? Http::post("/a") : null;', '$r = $this->x ?? Http::post("/a");', '$r = [Http::post("/a")];',
+            'Cache::lock("x")->get(function () { Http::post("/a"); });', 'Gateway::charge($this->id);',
+            '$e = new WalletEntry; $e->order_id = $this->id; $e->save();',
+        ] as $body) {
+            $job = $this->review($this->job($body))['jobs'][0];
+            $this->assertCount(1, $job['effects'], $body);
+            $this->assertSame([], $job['not_read'], $body);
+        }
+    }
+
+    public function test_adding_to_a_list_is_no_outside_call(): void
+    {
+        $job = $this->review($this->job('$ids = collect(); $ids->push(1);'))['jobs'][0];
+        $this->assertSame([[], []], [$job['effects'], $job['not_read']]);
     }
 }

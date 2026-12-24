@@ -2,6 +2,10 @@
 
 namespace Tests;
 
+use App\Bench\Bench;
+use App\Models\Order;
+use Illuminate\Support\Facades\DB;
+
 class ScaleTest extends TestCase
 {
     public function test_time_is_counted_from_the_calls_and_queries_in_the_loop(): void
@@ -68,5 +72,34 @@ class ScaleTest extends TestCase
         $f = fn (array $facts) => $this->found($this->review($this->sample('SendOrders1'), $facts)['jobs'][0]);
         $this->assertSame('stop', $f(['items' => 600, 'timeout' => 120, 'retryAfter' => 90])['given_out_twice']);
         $this->assertArrayNotHasKey('given_out_twice', $f(['items' => 600, 'timeout' => 60, 'retryAfter' => 90]));
+    }
+
+    public function test_600_real_orders_need_the_queries_the_estimate_names(): void
+    {
+        foreach (['SendOrders1' => 600, 'SendOrders2' => 300] as $id => $sent) {
+            $class = "Samples\\$id\\SendPaidOrdersToSupplier";
+            Bench::run($class, 'none', 0, false);
+            $row = collect(DB::table('orders')->first())->except('id')->put('status', 'paid')->all();
+            DB::table('orders')->delete();
+            DB::table('orders')->insert(array_fill(0, 600, $row));
+            DB::enableQueryLog();
+            (new $class)->handle();
+            $asked = count(DB::getQueryLog());
+
+            $this->assertSame($sent, Order::where('status', 'sent')->count());
+            $load = $this->review($this->sample($id), ['items' => 600])['jobs'][0]['load'];
+            $this->assertSame($sent, $load['calls']);
+            // chunk() asks once more to learn that the list has ended.
+            $this->assertSame($asked, $load['queries'] + ($id === 'SendOrders2' ? 1 : 0));
+        }
+    }
+
+    public function test_a_run_that_skips_orders_is_not_also_called_too_slow(): void
+    {
+        $job = $this->review($this->sample('SendOrders2'), ['items' => 600])['jobs'][0];
+        // 3 pages with their merchants = 6 queries. 300 orders with 1 call and 2 queries = 184 ms each.
+        $this->assertSame(6 * 2 + 300 * 184, $job['load']['ms']);
+        $this->assertArrayNotHasKey('timeout', $this->found($job));
+        $this->assertArrayHasKey('chunk', $this->found($job));
     }
 }

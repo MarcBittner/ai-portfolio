@@ -43,7 +43,7 @@ final class Findings
             $lost = array_values(array_filter($job['scenarios'], fn ($s) => $s['counts'][$i] < 1));
             $name = $e['label'];
             if ($twice) {
-                $when = Str::ucfirst(self::scenario($twice[0])).(count($twice) > 1 ? ', and in '.(count($twice) - 1).' more '.Str::plural('case', count($twice) - 1) : '');
+                $when = 'This happens when '.self::scenario($twice[0]).(count($twice) > 1 ? ', and in '.(count($twice) - 1).' more '.Str::plural('case', count($twice) - 1) : '');
                 $out[] = match ($e['kind']) {
                     'mail' => self::make('mail_twice', 'note', $e['line'], "The $name can go out twice",
                         "$when. That is a nuisance, not lost money.", 'Leave the mail where it is, or send it from its own job. Say which in the pull request.'),
@@ -56,7 +56,7 @@ final class Findings
                 };
             }
             if ($lost) {
-                $when = Str::ucfirst(self::scenario($lost[0]));
+                $when = 'This happens when '.self::scenario($lost[0]);
                 $why = $lost[0]['kind'] === 'refuse' ? 'The code goes on as if it had worked, and the next run no longer picks this order up.'
                     : ($job['again'] ? (self::stuck($lost[0]) ? 'Every later try stops with an exception before it gets here.' : 'The order is already marked, so the next run skips it. Nobody finds out.') : 'The job has one try, so nobody comes back to finish it.');
                 $soft = in_array($e['kind'], ['mail', 'dispatch'], true);
@@ -126,10 +126,10 @@ final class Findings
             if (! $s['paged'] && $s['all'] && ! $s['limit'] && $load['items'] >= 1000) {
                 $out[] = self::make('all_in_memory', 'fix', $s['line'], 'Loads every waiting row into memory', number_format($load['items']).' models at once.', 'Use lazyById() or chunkById().');
             }
-            if (in_array($s['paged'], ['chunk', 'each', 'lazy'], true) && $s['page'] < $load['items'] && self::changesFilter($s, $plain)) {
-                [$done, $all] = [self::pagedThrough($load['items'], $s['page']), $load['items']];
+            if (self::skips($s, $plain, $load['waiting'])) {
+                [$done, $all] = [self::pagedThrough($load['waiting'], $s['page']), $load['waiting']];
                 $out[] = self::make('chunk', 'stop', $s['line'], "{$s['paged']}() skips orders",
-                    "Each page changes the column the query filters on, so the list gets shorter while the page number goes up. One full run handles $done of $all orders and reports success.",
+                    "Each page changes the column the query filters on, so the list gets shorter while the page number goes up. One full run handles $done of $all orders, then ends without an error.",
                     'Use chunkById() or lazyById(): they go on after the last id, not after a count.');
             }
         }
@@ -151,7 +151,13 @@ final class Findings
         return false;
     }
 
-    private static function pagedThrough(int $items, int $page): int
+    /** Pages counted by offset over a list that gets shorter with every page. */
+    public static function skips(?array $source, Simulator $plain, int $waiting): bool
+    {
+        return in_array($source['paged'] ?? null, ['chunk', 'each', 'lazy'], true) && $source['page'] < $waiting && self::changesFilter($source, $plain);
+    }
+
+    public static function pagedThrough(int $items, int $page): int
     {
         for ($left = $items, $offset = 0; $offset < $left; $offset += $page) {
             $left -= min($page, $left - $offset);
@@ -197,7 +203,7 @@ final class Findings
     private static function stopsTheLoop(array $job, Simulator $plain): ?array
     {
         foreach ($plain->walked as [$op, $perItem]) {
-            if ($op['kind'] === 'http' && $op['writes'] && $perItem && $job['load']['items'] > 1 && in_array($op['id'], $plain->escapes, true)) {
+            if ($op['kind'] === 'http' && $op['writes'] && $perItem && $job['load']['waiting'] > 1 && in_array($op['id'], $plain->escapes, true)) {
                 return $op;
             }
         }

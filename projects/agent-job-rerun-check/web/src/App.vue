@@ -19,6 +19,7 @@ const picked = ref({ job: 0, row: 0 });
 const measured = shallowRef<Measured | null>(null);
 const rewrite = shallowRef<Rewrite | null>(null);
 const error = ref("");
+const factsError = ref("");
 const busy = ref("");
 const copied = ref("");
 const hasModel = ref(false);
@@ -55,9 +56,12 @@ function keep() {
 }
 
 /** The newest question wins, so a slow answer never replaces a later one. */
-async function check(next: string) {
+let good = "";
+async function check(next: string, fromFacts = false) {
+  clearTimeout(timer);
   const mine = ++asked;
-  error.value = "";
+  const problem = fromFacts ? factsError : error;
+  error.value = factsError.value = "";
   try {
     const r = await call<Review>("/api/review", { code: next, facts });
     if (mine !== asked) return false;
@@ -66,22 +70,27 @@ async function check(next: string) {
     measured.value = null;
     rewrite.value = null;
     copied.value = "";
+    good = JSON.stringify(facts);
     const j = r.jobs.findIndex((x) => x.verdict === r.verdict && x.scenarios.length && x.findings.length === Math.max(...r.jobs.map((y) => y.findings.length)));
     const bad = r.jobs[Math.max(0, j)].scenarios.findIndex((s) => s.counts.some((c) => c !== 1));
     picked.value = { job: Math.max(0, j), row: Math.max(0, bad) };
     keep();
     return true;
   } catch (e) {
-    if (mine === asked) error.value = (e as Error).message;
+    if (mine === asked) problem.value = (e as Error).message;
     return false;
   }
 }
 
 async function open(s: Sample) {
+  // A half-typed number must not block the next job.
+  if (factsError.value && good) Object.assign(facts, JSON.parse(good));
   editing.value = false;
+  const before = [current.value, facts.tables];
   current.value = s.id;
   facts.tables = s.tables;
-  await check(s.code);
+  // The marked button always belongs to the review on the page.
+  if (!(await check(s.code)) && error.value) [current.value, facts.tables] = before;
 }
 
 function own() {
@@ -105,11 +114,15 @@ async function reset() {
 }
 
 const measure = () => work("measure", async () => {
-  measured.value = (await call<{ jobs: Measured }>("/api/measure", { code: code.value, facts })).jobs;
+  const mine = asked;
+  const r = await call<{ jobs: Measured }>("/api/measure", { code: code.value, facts });
+  if (mine === asked) measured.value = r.jobs;
 });
 
 const ask = () => work("rewrite", async () => {
-  rewrite.value = await call<Rewrite>("/api/rewrite", { code: code.value, facts });
+  const mine = asked;
+  const r = await call<Rewrite>("/api/rewrite", { code: code.value, facts });
+  if (mine === asked) rewrite.value = r;
 });
 
 async function take() {
@@ -133,7 +146,7 @@ async function copy() {
 let timer = 0;
 function factsChanged() {
   clearTimeout(timer);
-  timer = window.setTimeout(() => check(code.value), 350);
+  timer = window.setTimeout(() => check(code.value, true), 350);
 }
 
 onMounted(() => work("start", async () => {
@@ -170,7 +183,7 @@ const NUMBERS: [keyof Facts, string][] = [
   <header>
     <div>
       <h1>Agent Job Rerun Check</h1>
-      <p>An agent wrote this queued Laravel job. It works on a good day. This page shows what a merchant pays for when the worker dies halfway and the queue runs it again.</p>
+      <p>For the developer who reviews an agent's code before it ships. The page reads a queued Laravel job and works out what happens twice, or never, when a worker dies and the queue runs the job again. Press a table row to see both runs, or paste your own job.</p>
     </div>
     <button @click="reset">Reset sample data</button>
   </header>
@@ -204,7 +217,7 @@ const NUMBERS: [keyof Facts, string][] = [
     <section class="verdict" :class="review.verdict" aria-live="polite">
       <h2>{{ words.title }}</h2>
       <p>{{ words.text }}</p>
-      <p v-if="isSample && sample?.note" class="small">{{ sample.note }}</p>
+      <p v-if="isSample && sample?.note && facts.tables === sample.tables" class="small">{{ sample.note }}</p>
       <div class="row">
         <button v-if="canAsk" class="main" :disabled="!!busy" @click="ask">{{ busy === "rewrite" ? "Waiting for the rewrite…" : hasModel ? "Ask the model for a rewrite" : "Show the next try" }}</button>
         <button v-if="isSample" :disabled="!!busy" @click="measure">{{ busy === "measure" ? "Running…" : "Run it for real" }}</button>
@@ -246,7 +259,7 @@ const NUMBERS: [keyof Facts, string][] = [
           <p class="ask">{{ f.ask }}</p>
         </article>
       </template>
-      <p v-if="review.jobs.every((j) => !j.findings.length)">Nothing in these rules.</p>
+      <p v-if="review.jobs.every((j) => !j.findings.length)">The rules found nothing to correct.</p>
     </section>
 
     <section>
@@ -256,6 +269,7 @@ const NUMBERS: [keyof Facts, string][] = [
         <label v-for="[key, name] in NUMBERS" :key="key">{{ name }}<input v-model.number="(facts as any)[key]" type="number" min="0" /></label>
         <label class="wide">Tables, rows and indexes<textarea v-model="facts.tables" rows="4" spellcheck="false"></textarea></label>
       </div>
+      <p v-if="factsError" class="error" role="alert">{{ factsError }} The review above still uses the last valid numbers.</p>
     </section>
 
     <section v-if="review.brief">

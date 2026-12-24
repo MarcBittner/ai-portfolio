@@ -79,9 +79,12 @@ final class Rewriter
         $gone = array_diff($effects($before), $effects($after));
         [$was, $is] = [$stops($before), $stops($after)];
 
+        $missed = array_merge(...array_column($after['jobs'], 'not_read'));
+
         return [
             ['text' => $gone ? 'It dropped: '.implode(', ', $gone).'.' : 'It still does everything the first version did: '.implode(', ', $effects($before)).'.', 'ok' => ! $gone],
             ['text' => "Reasons not to merge: $was before, $is now.", 'ok' => $is === 0],
+            ...($missed ? [['text' => 'The rules could not read all of it: '.implode('; ', $missed).'.', 'ok' => false]] : []),
         ];
     }
 }

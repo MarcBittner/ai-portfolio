@@ -46,7 +46,12 @@ final class Facts
             $n[$key] = $v;
         }
 
-        return new self(...$n, tables: self::tables((string) ($input['tables'] ?? '')), tablesText: (string) ($input['tables'] ?? ''));
+        $text = $input['tables'] ?? '';
+        if (! is_string($text) || strlen($text) > 20_000) {
+            throw new InvalidArgumentException('Tables must be text of at most 20 KB.');
+        }
+
+        return new self(...$n, tables: self::tables($text), tablesText: $text);
     }
 
     /** @return array<string, int|string> what this was made from */

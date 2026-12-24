@@ -35,6 +35,12 @@ final class Reader
 
     private const QUIET = ['Log', 'Cache', 'Str', 'Arr', 'Storage', 'Carbon', 'Config', 'Event', 'Number', 'Gate', 'Redis', 'Validator', 'CarbonImmutable'];
 
+    /** Larger than any job one person would review in one go. It also bounds the work of the simulator. */
+    private const MAX_STEPS = 60;
+
+    /** What reaches the outside when it is called on an object or a class whose code is not here. */
+    private const ACTS = '/^(create|place|charge|refund|send|capture|post|submit|pay|transfer|order|book|cancel|publish|push|void|fulfil+)/i';
+
     private Standard $printer;
 
     private int $nextOp = 1;
@@ -67,6 +73,22 @@ final class Reader
 
     private int $inlined = 0;
 
+    private int $followed = 0;
+
+    private int $nested = 0;
+
+    /** @var list<int> lines that became a step */
+    private array $readLines = [];
+
+    /** @var array<string, Stmt\ClassMethod> handle() and the methods it calls */
+    private array $methods = [];
+
+    /** @var array<string, true> variables that hold a plain list */
+    private array $lists = [];
+
+    /** @var array<string, string> variable => model made with new and not saved yet */
+    private array $fresh = [];
+
     /** @var array<int, string> */
     public array $notRead = [];
 
@@ -79,12 +101,21 @@ final class Reader
     public static function jobs(string $code): array
     {
         if (! str_contains($code, '<?php')) {
-            $code = "<?php\n".$code;
+            $code = '<?php '.$code; // on the same line, so that line numbers stay those of the pasted text
         }
         try {
             $tree = (new ParserFactory)->createForHostVersion()->parse($code) ?? [];
         } catch (Error $e) {
             throw new Unreadable('This is not readable as PHP. Line '.$e->getStartLine().': '.lcfirst($e->getRawMessage()).'.');
+        }
+        $deep = 0;
+        foreach (\PhpToken::tokenize($code) as $t) {
+            $deep += match ($t->text) {
+                '{', '${' => 1, '}' => -1, default => 0,
+            };
+            if ($deep > 50) {
+                throw new Unreadable('Line '.$t->line.' is more than 50 blocks deep. Paste one job at a time.');
+            }
         }
         $out = [];
         foreach ((new NodeFinder)->findInstanceOf($tree, Stmt\Class_::class) as $class) {
@@ -117,6 +148,9 @@ final class Reader
             }
         }
         $text = $this->printer->prettyPrint([$this->class]);
+        $this->methods['handle'] = $handle;
+        $tree = $this->block($handle->stmts);
+        $this->nameWhatWasMissed();
 
         return [
             'name' => $this->class->name?->toString() ?? 'anonymous class',
@@ -124,9 +158,33 @@ final class Reader
             'tries' => $defaults['tries'] ?? null,
             'timeout' => $defaults['timeout'] ?? null,
             'exclusive' => (bool) preg_match('/implements [^{]*ShouldBeUnique|new WithoutOverlapping|Cache::lock\(/', $text),
-            'tree' => $this->block($handle->stmts),
+            'tree' => $tree,
             'not_read' => array_values(array_unique($this->notRead)),
         ];
+    }
+
+    /** No outside effect may be dropped without a word: a call that became no step is named as not judged. */
+    private function nameWhatWasMissed(): void
+    {
+        $seen = [...$this->readLines, ...array_map(fn ($t) => (int) Str::after($t, 'line '), $this->notRead)];
+        foreach ((new NodeFinder)->find(array_values($this->methods), fn (Node $n) => $n instanceof Expr\MethodCall || $n instanceof Expr\NullsafeMethodCall || $n instanceof Expr\StaticCall) as $n) {
+            if (! $n->name instanceof Node\Identifier) {
+                continue;
+            }
+            [$root] = $this->chain($n);
+            $name = strtolower($n->name->toString());
+            $class = $root instanceof Node\Name ? $root->getLast() : null;
+            $acts = match (true) {
+                $class === 'Http' => in_array($name, ['post', 'put', 'patch', 'delete', 'send'], true),
+                $class === 'Mail', $class === 'Notification' => in_array($name, ['send', 'queue', 'later', 'sendnow', 'raw', 'notify'], true),
+                $class !== null && in_array($class, self::QUIET, true) => false,
+                $root instanceof Expr\Variable && ($root->name === 'this' || isset($this->lists[$root->name])) => false,
+                default => in_array($name, [...self::KEYED, ...self::INSERTS, 'update', 'save', 'dispatch', 'dispatchsync', 'notify'], true),
+            };
+            if ($acts && ! array_filter($seen, fn ($l) => $l >= $n->getStartLine() && $l <= $n->getEndLine())) {
+                $this->unread($n->name, Str::limit($class ? "$class::{$n->name}()" : $this->text($root)."->{$n->name}()", 60));
+            }
+        }
     }
 
     private function typeName(?Node $type): string
@@ -219,6 +277,9 @@ final class Reader
 
     private function condition(Stmt\If_ $s): array
     {
+        if (++$this->nested > 200) {
+            throw new Unreadable('This class has more than 200 conditions. Paste one job at a time.');
+        }
         [$before, $pred] = $this->predicate($s->cond);
         $then = $this->block($s->stmts);
         $else = [];
@@ -289,6 +350,11 @@ final class Reader
         $steps = $this->expr($e);
         $op = $steps ? end($steps) : null;
         if ($op && $op[0] === 'op') {
+            if ($op[1]['kind'] === 'http' && in_array($last, ['successful', 'ok', 'created', 'accepted', 'failed', 'clienterror', 'servererror'], true)) {
+                $ok = ['ok', $op[1]['id']];
+
+                return [$steps, in_array($last, ['failed', 'clienterror', 'servererror'], true) ? ['not', $ok] : $ok];
+            }
             if ($op[1]['kind'] === 'write' && $op[1]['claim']) {
                 return [$steps, ['claimed', $op[1]['id']]];
             }
@@ -377,6 +443,11 @@ final class Reader
 
     private function op(string $kind, int $line, string $label, array $more = []): array
     {
+        if ($this->nextOp > self::MAX_STEPS) {
+            throw new Unreadable('This job has more than '.self::MAX_STEPS.' steps. Paste one job at a time.');
+        }
+        $this->readLines[] = $line;
+
         return ['op', ['id' => $this->nextOp++, 'kind' => $kind, 'line' => $line, 'label' => $label] + $more];
     }
 
@@ -396,6 +467,20 @@ final class Reader
         }
         if ($e instanceof Expr\MethodCall || $e instanceof Expr\NullsafeMethodCall || $e instanceof Expr\StaticCall) {
             return $this->call($e);
+        }
+        if ($e instanceof Expr\Ternary) {
+            [$before, $pred] = $this->predicate($e->cond);
+
+            return [...$before, ['if', $pred, $e->if ? $this->expr($e->if) : [], $this->expr($e->else)]];
+        }
+        if ($e instanceof Expr\BinaryOp\Coalesce) {
+            return [...$this->expr($e->left), ...(($right = $this->expr($e->right)) ? [['if', ['?', $this->text($e->left).' is null'], $right, []]] : [])];
+        }
+        if ($e instanceof Expr\ErrorSuppress || $e instanceof Expr\Cast || $e instanceof Expr\BooleanNot) {
+            return $this->expr($e->expr);
+        }
+        if ($e instanceof Expr\Array_) {
+            return array_merge([], ...array_map(fn ($i) => $i ? $this->expr($i->value) : [], $e->items));
         }
 
         return $this->reads($e);
@@ -440,7 +525,11 @@ final class Reader
             return $steps;
         }
         $name = $var->name;
-        unset($this->responses[$name], $this->claims[$name], $this->models[$name], $this->sources[$name], $this->random[$name]);
+        unset($this->responses[$name], $this->claims[$name], $this->models[$name], $this->sources[$name], $this->random[$name], $this->lists[$name], $this->fresh[$name]);
+        if ($e->expr instanceof Expr\Array_ || ($e->expr instanceof Expr\FuncCall && $e->expr->name instanceof Node\Name && $e->expr->name->toString() === 'collect')
+            || ($e->expr instanceof Expr\New_ && $e->expr->class instanceof Node\Name && $e->expr->class->getLast() === 'Collection')) {
+            $this->lists[$name] = true;
+        }
         if (preg_match(self::RANDOM, $this->text($e->expr)) || $this->usesRandom($e->expr)) {
             $this->random[$name] = true;
         }
@@ -461,7 +550,10 @@ final class Reader
             $this->sources[$name] = $source;
         }
         if ($e->expr instanceof Expr\New_ && $e->expr->class instanceof Node\Name) {
-            $this->models[$name] = $e->expr->class->getLast();
+            $this->models[$name] = $this->fresh[$name] = $e->expr->class->getLast();
+            $table = $this->tableOf($this->models[$name]);
+            $first = ($e->expr->args[0] ?? null)?->value;
+            $this->pending[$table] = $this->sets($first);
         }
 
         return $steps;
@@ -486,7 +578,7 @@ final class Reader
             return null;
         }
         $source = ['table' => $table, 'model' => $model, 'guards' => $this->filters($table, $calls), 'where' => $this->columns($calls),
-            'limit' => null, 'paged' => null, 'page' => null, 'all' => false, 'line' => $calls[0]['line']];
+            'with' => 0, 'limit' => null, 'paged' => null, 'page' => null, 'all' => false, 'line' => $calls[0]['line']];
         foreach ($calls as $c) {
             $name = strtolower($c['name']);
             $int = ($c['args'][0] ?? null)?->value instanceof Node\Scalar\Int_ ? $c['args'][0]->value->value : null;
@@ -501,20 +593,24 @@ final class Reader
                 $source['all'] = true;
             }
             if ($name === 'with') {
-                $this->remember($c['args']);
+                $source['with'] += $this->remember($c['args']);
             }
         }
 
         return $source;
     }
 
-    private function remember(array $args): void
+    /** @return int how many relations, one query each */
+    private function remember(array $args): int
     {
+        $relations = [];
         foreach ((new NodeFinder)->findInstanceOf($args, Node\Scalar\String_::class) as $s) {
             foreach (explode('.', $s->value) as $part) {
-                $this->loaded[Str::before($part, ':')] = true;
+                $this->loaded[Str::before($part, ':')] = $relations[Str::before($part, ':')] = true;
             }
         }
+
+        return count($relations);
     }
 
     /** @return array{?string, ?string} table and model of a query */
@@ -664,7 +760,16 @@ final class Reader
                 return [...$this->argReads($calls), $this->op('dispatch', $line, "$class queued", ['target' => $class, 'after' => in_array('aftercommit', $names, true)])];
             }
             if (in_array($class, self::QUIET, true)) {
-                return $this->argReads($calls);
+                $out = $this->argReads($calls);
+                foreach ($calls as $c) { // Cache::lock(...)->get(fn), Cache::remember(..., fn)
+                    foreach ($c['args'] as $a) {
+                        if (in_array($class, ['Cache', 'Redis'], true) && ($a->value instanceof Expr\Closure || $a->value instanceof Expr\ArrowFunction)) {
+                            $out[] = ['fn', $this->closure($a->value)];
+                        }
+                    }
+                }
+
+                return $out;
             }
             if (in_array($class, ['self', 'static', 'parent'], true)) {
                 return $this->own($calls[0]);
@@ -680,6 +785,18 @@ final class Reader
         }
         if ($root instanceof Expr\Variable && isset($this->sources[$root->name])) {
             return $this->iterate($this->sources[$root->name], $calls, $names) ?? $this->argReads($calls);
+        }
+        if ($root instanceof Expr\Variable && is_string($root->name) && isset($this->lists[$root->name])) {
+            return $this->argReads($calls);
+        }
+        if ($root instanceof Expr\Variable && is_string($root->name) && isset($this->fresh[$root->name]) && array_intersect($names, ['save', 'savequietly', 'saveorfail'])) {
+            $model = $this->fresh[$root->name];
+            $table = $this->tableOf($model);
+            $sets = $this->pending[$table] ?? [];
+            unset($this->fresh[$root->name], $this->pending[$table]);
+
+            return [...$this->argReads($calls), $this->op('insert', $line, "$table insert", ['table' => $table, 'model' => $model,
+                'columns' => array_keys(array_filter($sets, fn ($v) => ! preg_match(self::RANDOM, $v))), 'keyed' => false, 'checks' => false, 'change' => false])];
         }
         if ($model = $this->modelOf($root)) {
             return $this->onModel($model, $calls, $names);
@@ -805,7 +922,13 @@ final class Reader
         if ($last = array_intersect($names, self::READS)) {
             $one = array_intersect($last, ['first', 'firstorfail', 'find', 'findorfail', 'sole', 'firstwhere']);
 
-            return [...$extra, $this->op('read', $calls[0]['line'], "read $table", ['table' => $table, 'where' => $this->columns($calls), 'model' => $one ? $model : null, 'all' => $source['all'] && ! $source['limit']])];
+            return [...$extra, $this->op('read', $calls[0]['line'], "read $table", ['with' => $source['with'], 'table' => $table, 'where' => $this->columns($calls), 'model' => $one ? $model : null, 'all' => $source['all'] && ! $source['limit']])];
+        }
+        if (count($calls) === 1 && preg_match(self::ACTS, $calls[0]['name'])) { // PaymentGateway::charge($order)
+            return $this->service($root, $calls, $calls[0]['line']);
+        }
+        if (count($calls) === 1 && ! preg_match('/^(with|where|query|on|select|get|find|from|make|is|has|new|to|format)/i', $calls[0]['name'])) {
+            return [...$extra, ...$this->unread($calls[0]['args'][0] ?? $root, $root->getLast()."::{$calls[0]['name']}()")];
         }
 
         return $extra;
@@ -823,7 +946,7 @@ final class Reader
                 return $this->unread($c['args'][0], $c['name'].'() with a function passed by name');
             }
             $many = str_starts_with($names[$i], 'chunk');
-            $read = $this->op('read', $c['line'], "read {$source['table']}", ['table' => $source['table'], 'where' => $source['where'], 'all' => $source['all'] && ! $source['limit']]);
+            $read = $this->op('read', $c['line'], "read {$source['table']}", ['with' => $source['with'], 'table' => $source['table'], 'where' => $source['where'], 'all' => $source['all'] && ! $source['limit']]);
             $body = $this->closure($args[0]->value, $source, $many);
 
             return $many ? [$read, ['fn', $body]]
@@ -948,6 +1071,10 @@ final class Reader
             return in_array($call['name'], ['fail'], true) ? [['exit', 'throw']]
                 : (in_array($call['name'], ['release', 'delete'], true) ? [['exit', 'throw']] : $this->unread(new Node\Name('x', ['startLine' => $call['line']]), "\$this->{$call['name']}()"));
         }
+        if (++$this->followed > 100) {
+            throw new Unreadable('This class calls its own methods more than 100 times. Paste one job at a time.');
+        }
+        $this->methods[$call['name']] = $method;
         foreach ($method->params as $i => $p) {
             $this->param($p);
             $arg = ($call['args'][$i] ?? null)?->value;
@@ -975,8 +1102,8 @@ final class Reader
         $c = $calls[0];
         $name = ltrim($this->text($root), '$');
         $name = Str::afterLast($name, '->');
-        if (preg_match('/^(create|place|charge|refund|send|capture|post|submit|pay|transfer|order|book|cancel|publish|push|void|fulfil+)/i', $c['name'])) {
-            $op = $this->op('http', $line, "$name->{$c['name']}()", ['writes' => true, 'key' => $this->key($c['args']), 'timeout' => true, 'retries' => false, 'service' => true]);
+        if (preg_match(self::ACTS, $c['name'])) {
+            $op = $this->op('http', $line, $name.($root instanceof Node\Name ? '::' : '->').$c['name'].'()', ['writes' => true, 'key' => $this->key($c['args']), 'timeout' => true, 'retries' => false, 'service' => true]);
             $op[1]['need'] = $op[1]['id'];
 
             return [...$this->argReads($calls), $op];

@@ -29,7 +29,7 @@ class ApiTest extends TestCase
 
     public function test_unreadable_code_and_bad_facts_are_explained(): void
     {
-        $this->send('/api/review', 'class {')->assertStatus(422)->assertJsonPath('message', fn ($m) => str_contains($m, 'Line 2'));
+        $this->send('/api/review', 'class {')->assertStatus(422)->assertJsonPath('message', fn ($m) => str_contains($m, 'Line 1:'));
         $this->send('/api/review', '')->assertStatus(422);
         $this->send('/api/review', '<?php class A { function run() {} }')->assertStatus(422)->assertJsonPath('message', fn ($m) => str_contains($m, 'handle()'));
         $this->send('/api/review', '<?php '.str_repeat('a', 60_000))->assertStatus(422);
@@ -107,5 +107,25 @@ class ApiTest extends TestCase
     {
         $brief = $this->send('/api/review', $this->sample('RefundOrders1'))->json('brief');
         $this->assertStringContainsString('- When the worker dies right after line 22 (orders update) and the job runs again, POST /refunds happened exactly once.', $brief);
+    }
+
+    public function test_a_rewrite_that_was_not_fully_read_does_not_pass(): void
+    {
+        $this->model("```php\n".str_replace('$orders = ', "DB::insert('x');\n\$orders = ", $this->sample('RefundOrders2'))."\n```");
+        $r = $this->send('/api/rewrite', $this->sample('RefundOrders1'))->assertOk()->json();
+        $this->assertStringContainsString('could not read all of it', end($r['checks'])['text']);
+        $this->assertFalse(end($r['checks'])['ok']);
+    }
+
+    public function test_code_that_would_take_too_long_is_refused_at_once(): void
+    {
+        $start = microtime(true);
+        foreach ([
+            str_repeat("Http::post('/a');", 2000), str_repeat("if (\$a) {", 4000).str_repeat("}", 4000), str_repeat('$this->handle();', 3000),
+        ] as $body) {
+            $this->send('/api/review', $this->job($body))->assertStatus(422);
+        }
+        $this->assertLessThan(5, microtime(true) - $start);
+        $this->send('/api/review', $this->sample('SendOrders1'), ['tables' => ['x']])->assertStatus(422);
     }
 }
