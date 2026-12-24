@@ -11,7 +11,12 @@
 <header>
   <div>
     <h1>Freight billing: check the AI change before it ships</h1>
-    <p>An AI coding tool drafted three changes to a C#/.NET billing app. Attach the team's knowledge files, run the business-rule checks, and approve only what passes. Data is invented.</p>
+    <p>Three drafts, written to show typical AI mistakes, wait for a C#/.NET billing app. Approve only what passes the business-rule checks. Data is invented.</p>
+    <ol>
+      <li><b>Start here:</b> press <b>Run checks</b>, then <b>Approve</b>. It is refused while a check fails.</li>
+      <li>Press <b>Ask AI reviewer</b> without the billing rules, then tick <b>billing-rules.md</b> and ask again. Compare it with the checks.</li>
+      <li>Press <b>Corrected change</b>, <b>Approve</b>, then <b>Download SKILL.md</b>. Then try WI-215 and WI-219.</li>
+    </ol>
   </div>
   <button id="reset">Reset demo</button>
 </header>
@@ -25,7 +30,7 @@
       <button data-version="fixed">Corrected change</button>
     </div>
     <div class="scroll"><pre id="diff"></pre></div>
-    <p class="hint">Red lines are in the code running today. Green lines are new in the version shown.</p>
+    <p class="hint">Red lines are in the code running today. Green lines are new in the version shown. The corrected change is the fix prepared for this demo.</p>
     <div class="row">
       <button id="run" class="primary">Run checks</button>
       <button id="approve">Approve</button>
@@ -34,19 +39,20 @@
     <p id="message" role="status"></p>
     <p id="impact"></p>
     <div class="scroll"><table id="checks"></table></div>
-    <details id="sqlbox"><summary>SQL sent to the database</summary><div class="scroll"><pre id="sql"></pre></div></details>
+    <details id="sqlbox"><summary id="sqllabel">SQL sent to the database (SQLite here, SQL Server 2022 in the tests)</summary><div class="scroll"><pre id="sql"></pre></div></details>
   </section>
   <aside>
     <h2>Knowledge files</h2>
-    <p class="hint">What the AI tool is told about this codebase.</p>
+    <p class="hint">What the AI tool is told about this codebase. The files are for the reviewer. The checks always run.</p>
     <div id="files"></div>
     <div class="row">
-      <button id="review" class="primary">Ask AI reviewer</button>
+      <button id="review">Ask AI reviewer</button>
       <a id="skill" href="#" download="SKILL.md">Download SKILL.md</a>
     </div>
     <div id="findings"></div>
   </aside>
 </main>
+<footer><a href="https://github.com/MarcBittner/ai-portfolio/tree/main/projects/freight-invoice-ai-change-desk">Read the code</a>. Each visitor has their own copy of the demo.</footer>
 <script src="app.js"></script>
 </body>
 </html>

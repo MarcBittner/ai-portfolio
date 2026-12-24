@@ -11,17 +11,22 @@ public static partial class Reviewer
     [GeneratedRegex(@"^[ \t\-*#]*(?<id>[A-Z]{2,4}-\d{2})\**[ \t]*[:\-|][ \t]*\**(?<verdict>BROKEN|OK)\b\**(?<rest>.*(?:\n(?![ \t\-*#]*[A-Z]{2,4}-\d{2}).+)*)", RegexOptions.Multiline)]
     private static partial Regex Line();
 
+    [GeneratedRegex(@"\bnot (being )?(violated|broken)\b", RegexOptions.IgnoreCase)]
+    private static partial Regex Retracted();
+
     public static Review Judge(string answer, IReadOnlyList<KnowledgeFile> files, Run run, string source)
     {
         var known = files.SelectMany(f => f.Rules).Select(r => r.Id).ToHashSet();
         var findings = new List<Finding>();
         var dropped = 0;
+        var retracted = 0;
         var lines = Line().Matches(answer);
         foreach (var match in lines.Where(m => m.Groups["verdict"].Value == "BROKEN"))
         {
             var id = match.Groups["id"].Value;
             if (!known.Contains(id)) { dropped++; continue; }
             if (findings.Any(f => f.RuleId == id)) continue;
+            if (Retracted().IsMatch(match.Value)) { retracted++; continue; }
             var checks = run.Checks.Where(c => c.RuleId == id).ToList();
             var backing = checks.Count == 0 ? "No check covers this rule. Read the code yourself."
                 : checks.Any(c => !c.Passed) ? "Confirmed: a check for this rule fails."
@@ -36,6 +41,9 @@ public static partial class Reviewer
             : findings.Count == 0 ? "The model named no broken rule. That is not proof the change is safe."
             : "Each finding is compared with the checks.";
         if (dropped > 0) note += $" {dropped} finding(s) cited a rule the model was never given and were removed.";
+        if (retracted > 0) note += $" {retracted} finding(s) said the rule is not violated and were removed.";
+        foreach (var id in run.Checks.Where(c => !c.Passed).Select(c => c.RuleId).Distinct().Where(id => findings.All(f => f.RuleId != id)))
+            note += $" The checks {(findings.Count > 0 ? "also " : "")}fail {id}. The reviewer {(known.Contains(id) ? "did not report it" : "was not given that rule")}.";
         return new(source, note, findings);
     }
 

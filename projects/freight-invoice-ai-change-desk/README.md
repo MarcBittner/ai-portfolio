@@ -29,7 +29,7 @@ An AI coding tool can write a billing change in seconds and still get the money 
 - The database is SQL Server when `BILLING_SQL` holds a connection string, and in-memory SQLite otherwise. The live site uses SQLite.
 - xUnit tests run through the API twice in CI, on SQLite and on SQL Server 2022.
 - `LLM_GATEWAY_URL` points at an OpenAI-compatible endpoint. Without it, or when it fails, the screen says so and the checks still work.
-- Not included: sign-in, running code a visitor or model submits, stored procedures. Data resets on restart, and visitors share it.
+- Not included: sign-in, running code a visitor or model submits, stored procedures. Data resets on restart. Each visitor has their own decisions and fixes, kept by a cookie.
 
 ```sh
 docker build -t freight-invoice-ai-change-desk . && docker run -p 8080:8080 freight-invoice-ai-change-desk

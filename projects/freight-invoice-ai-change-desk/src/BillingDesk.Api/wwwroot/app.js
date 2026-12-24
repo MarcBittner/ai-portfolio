@@ -1,5 +1,7 @@
 const $ = id => document.getElementById(id);
-const state = { data: null, id: 'WI-212', version: 'draft', attached: new Set(['architecture', 'coding-standards']) };
+const saved = JSON.parse(sessionStorage.getItem('desk') || 'null');
+const state = { data: null, id: saved?.id ?? 'WI-212', version: 'draft', attached: new Set(saved?.attached ?? ['architecture', 'coding-standards']) };
+const remember = () => sessionStorage.setItem('desk', JSON.stringify({ id: state.id, attached: [...state.attached] }));
 const visitor = Math.random().toString(36).slice(2, 12);
 
 function el(tag, text, className) {
@@ -42,6 +44,7 @@ function clearResults() {
 }
 
 function skillLink() {
+  remember();
   $('skill').href = `api/work/${state.id}/skill?files=${[...state.attached].join(',')}`;
 }
 
@@ -89,10 +92,10 @@ async function runChecks() {
   say(failed ? `${failed} of ${run.checks.length} checks fail.` : `All ${run.checks.length} checks pass.`, failed ? 'fail' : 'pass');
   $('impact').textContent = run.impact;
   const head = el('tr');
-  head.append(...['Rule', 'Check', 'Expected', 'Got', 'Result'].map(t => el('th', t)));
+  head.append(...['Result', 'Rule', 'Check', 'Expected', 'Got'].map(t => el('th', t)));
   $('checks').replaceChildren(head, ...run.checks.map(c => {
     const row = el('tr');
-    row.append(el('td', c.ruleId), el('td', c.name), el('td', c.expected), el('td', c.actual), el('td', c.passed ? 'Pass' : 'FAIL', c.passed ? 'pass' : 'fail'));
+    row.append(el('td', c.passed ? 'Pass' : 'FAIL', c.passed ? 'pass' : 'fail'), el('td', c.ruleId), el('td', c.name), el('td', c.expected), el('td', c.actual));
     return row;
   }));
   $('sqlbox').hidden = !run.sql;
@@ -127,13 +130,14 @@ $('approve').onclick = guard(async () => {
   say(`${result.status}. A verified fix was added to the knowledge files.`, 'pass');
 });
 $('back').onclick = guard(async () => {
-  await api(`api/work/${state.id}/send-back`, {});
+  const result = await api(`api/work/${state.id}/send-back`, {});
   await load();
-  say('Sent back to the AI tool.');
+  say(result.message);
 });
 $('reset').onclick = guard(async () => {
   await api('api/reset', {});
   state.version = 'draft';
+  state.id = 'WI-212';
   state.attached = new Set(['architecture', 'coding-standards']);
   clearResults();
   await load();

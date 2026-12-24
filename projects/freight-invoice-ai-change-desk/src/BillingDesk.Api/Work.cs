@@ -1,5 +1,6 @@
 using BillingDesk.Api.Changes;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Query;
 
 namespace BillingDesk.Api;
 
@@ -20,6 +21,8 @@ public static class Work
     ];
 
     public static readonly string[] Versions = ["current", "draft", "fixed"];
+
+    public static string Label(string version) => version == "fixed" ? "corrected change" : $"{version} version";
 
     public static string Source(WorkItem item, string version) =>
         Knowledge.Resource("change:" + item.File + char.ToUpperInvariant(version[0]) + version[1..]);
@@ -43,7 +46,7 @@ public static class Work
     public static Run Execute(WorkItem item, string version, BillingDb db) => item.Id switch
     {
         "WI-212" => Fuel(Pick<IInvoiceTotal>(version, new FuelCurrent(), new FuelDraft(), new FuelFixed()), db),
-        "WI-215" => Open(Pick<IOpenInvoices>(version, new OpenCurrent(), new OpenDraft(), new OpenFixed()), version, db),
+        "WI-215" => Open(Pick<IOpenInvoices>(version, new OpenCurrent(), new OpenDraft(), new OpenFixed()), db),
         "WI-219" => Detention(Pick<IDetention>(version, new DetentionCurrent(), new DetentionDraft(), new DetentionFixed()), db),
         _ => throw new ArgumentOutOfRangeException(nameof(item)),
     };
@@ -65,13 +68,13 @@ public static class Work
         return new(checks, impact, null);
     }
 
-    static Run Open(IOpenInvoices code, string version, BillingDb db)
+    public static Run Open(IOpenInvoices code, BillingDb db)
     {
         var query = code.Open(db);
         var rows = query.AsNoTracking().ToList();
         var voided = rows.Count(r => r.Voided);
         var disputed = rows.Count(r => r.Status == "Disputed");
-        var inDatabase = version != "current";
+        var inDatabase = query.Provider is IAsyncQueryProvider;
         Check[] checks =
         [
             new("BR-03", "No voided invoice is listed", "0", voided.ToString(), voided == 0),
