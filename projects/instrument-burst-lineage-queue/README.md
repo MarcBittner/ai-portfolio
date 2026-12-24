@@ -1,39 +1,93 @@
-# instrument-burst-lineage-queue
+# Instrument result bursts and sample lineage
 
-Lab instruments dump results all at once. This shows what it takes to store every one exactly once, keep the app fast for scientists while that happens, and still answer "where did this sample come from, and who looked?"
+[![Live demo](https://img.shields.io/badge/live-demo-2ea44f)](https://instrument-burst-lineage-queue.demo.tanglement.ai)
+[![projects CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![License: Proprietary](https://img.shields.io/badge/license-proprietary-red.svg)](https://github.com/MarcBittner/ai-portfolio/blob/main/LICENSE)
+[![Python 3.11](https://img.shields.io/badge/Python-3.11-3776AB?logo=python&logoColor=white)](https://www.python.org/)
+[![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
+[![SQLite](https://img.shields.io/badge/SQLite-003B57?logo=sqlite&logoColor=white)](https://www.sqlite.org/)
 
-**Live:** https://instrument-burst-lineage-queue.demo.tanglement.ai (all data is made up).
+Lab instruments dump their results all at once. This app shows what it takes to store each
+result once, keep scientists from waiting behind the machines, and trace a sample.
 
-![The burst, with every protection on](docs/screenshot.png)
+**Live demo: [instrument-burst-lineage-queue.demo.tanglement.ai](https://instrument-burst-lineage-queue.demo.tanglement.ai)**
 
-## Try it (about three minutes)
+All labs, samples and results are invented.
 
-1. The page runs a burst of 1,200 instrument results on load: consumers crash, the database errors, instruments resend. Nothing is lost or duplicated and user requests do not wait. Below the totals: queue lag over the run, and the dead-letter queue with the reason each file was set aside.
-2. Press **Turn all protections off and run**. Results go missing, duplicates appear, users wait behind the backlog and bad files loop forever. The table names each root cause and fix. Switch them back on one at a time.
-3. Press **Draft the incident note with AI**. A note that leaves a finding out, or states a number the run did not produce, is held back.
-4. Under **Ask about a sample**, press **Ask**. The answer cites the records it used. Press **Try another lab's sample**: nothing is returned and the model is never called.
-5. Press **Try to edit the log**, then **Run the checks**.
+![The totals of a simulated burst](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/instrument-burst-lineage-queue/docs/main.webp)
 
-## Why it is built this way
+## Try it
 
-- **A queue delivers at least once.** So the consumer acknowledges only after the write, and the database refuses a second row for the same instrument run.
-- **People should not queue behind machines.** User requests have their own queue and two reserved consumers. The burst takes a little longer to drain; nobody notices.
-- **Permissions come before the model.** The sample trace is filtered by lab first. What the model never saw it cannot leak.
-- **Code decides, the model words.** Wrong citations or invented numbers fall back to an answer written by code.
+1. Open the page. It runs the burst by itself: 1,200 instrument results plus 40 user requests, with nothing lost or duplicated.
+2. Press **Turn all protections off and run**. You see 19 results lost, 48 duplicates and users waiting 144 seconds at the 95th percentile, each with a cause and fix.
+3. Press **Draft the incident note with AI**. A note appears, and the line under it says who wrote it.
+4. Under **Ask about a sample**, press **Ask**. The answer cites records such as R-120. Press **Try another lab's sample**: no records come back.
+5. Press **Try to edit the log**, then **Run the checks**. The edit is detected and the checks pass.
+
+## What it does
+
+| Part | What it does |
+|---|---|
+| Send the burst | Simulates a queue with consumer crashes, database errors and resends |
+| Protections | Four switches: acknowledge after the write, one row per instrument run, a lane for users, set bad files aside |
+| Dead-letter queue | Lists files set aside, with the reason |
+| Ask about a sample | Shows the sample trace for the chosen user and answers from it |
+| Audit trail | Logs who asked about which sample and what came back, chained by hash |
+| Checks | Runs the built-in cases without a model |
+
+## How the AI is kept honest
+
+- **The lab filter runs before the model.** With no readable records, the model is not called. There is no sign-in: a picker stands in for it, so a visitor can choose any user.
+- **An answer is checked for citations and digits.** It must cite a record in the trace. A record id such as R-210 from outside it holds the answer back. Its digits must appear in the cited records.
+- **An incident note is checked for numbers.** It is held back if it states a digit the findings do not, or shares no number with one of them.
+- **Held-back text is shown.** You see it beside the text written by code, with the reason.
+- **The checks are narrow.** A wrong sentence can pass when its citations and digits look right. In a sample answer, numbers spelled out pass too.
+
+![A sample answer with its trace](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/instrument-burst-lineage-queue/docs/after.webp)
+
+## Architecture
+
+```mermaid
+flowchart LR
+  B[Browser page] --> A[api.py]
+  A --> Q[queue.py: simulated queue on SQLite]
+  A --> L[lineage.py: sample graph and audit log]
+  A --> I[ai.py: checks]
+  I -->|optional| M[llm.py] --> G[Chat completions server]
+  A --> E[evaluate.py]
+```
+
+## Stack
+
+| Layer | Choice |
+|---|---|
+| App | Python 3.11 or newer, FastAPI, Pydantic, Uvicorn |
+| Page | One static HTML file with inline scripts |
+| Data | Invented in code; SQLite in memory for each run |
+| AI | Optional chat completions server |
+| Tests | pytest, Ruff, and the offline checks |
 
 ## Run it
 
+Needs Python 3.11 or newer. From the repository root:
+
 ```bash
+cd projects/instrument-burst-lineage-queue
+python3 -m venv .venv && source .venv/bin/activate
 pip install -e ".[dev]"
-uvicorn burstlab.api:app --port 8080    # set LLM_GATEWAY_URL to use a model
-pytest -q
-python -m burstlab.evaluate             # per-class checks, exits 1 on a miss
+python -m pytest -q
+python -m burstlab.evaluate
+uvicorn burstlab.api:app --port 8080
 ```
+
+Then open http://localhost:8080. Set `LLM_GATEWAY_URL` first for model wording.
 
 ## Technical details
 
-- Python 3.11, FastAPI, one static page, no database server. One container, 192 MB.
-- `queue.py` models the broker on SQLite with a simulated clock: unacknowledged messages are redelivered, retries back off, and a message goes to the dead-letter state after five attempts. The unique index and the counts are real SQL; time and failures are simulated, with a fixed seed.
-- `lineage.py` is a nine-node sample graph and a hash-chained audit log held in memory.
-- `ai.py` calls a shared free model gateway and checks the reply: record ids must be inside the caller's trace, numbers must appear in the cited records, and a failed quality check cannot be described as a pass. These checks are narrow; they do not prove the prose is right.
-- Not here: a real broker, sign-in (the user picker stands in for it), durable storage, or more than one process.
+- **What is simulated:** time, crashes, resends and database errors, from a fixed seed. The stored rows and the unique index are real SQLite.
+- **Retries:** with bad files set aside, a database error or bad file is retried with a growing delay, and set aside if it fails on the fifth try or later. With that switch off, the delay is one second. With acknowledge after the write on, a crashed try comes back after 20 seconds.
+- **User lane:** two consumers take user requests only when the separate lane is on.
+- **Audit log:** held in memory and shared by all visitors. The page shows at most eight of them. Someone who can recompute the hashes is not caught.
+- **Model call:** `POST` to `/v1/chat/completions` under `LLM_GATEWAY_URL`, with no API key and no model name. The request includes the records or findings and any question. The first `X-Forwarded-For` value goes in `x-visitor-id`.
+- **Fallback:** with no server set, an HTTP error status, a refused connection or an `offline` reply, the text written by code is shown. Some broken replies, such as null content, are not handled and the request fails.
+- **Not included:** a real message broker, sign-in, durable storage.

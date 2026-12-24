@@ -1,52 +1,99 @@
-# agent-sandbox-lifecycle
+# Sandboxes for coding-agent changes
 
-![agent-sandbox-lifecycle](docs/screenshot.png)
+[![Live demo](https://img.shields.io/badge/live-demo-2ea44f)](https://agent-sandbox-lifecycle.demo.tanglement.ai)
+[![projects CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![License: Proprietary](https://img.shields.io/badge/license-proprietary-red.svg)](https://github.com/MarcBittner/ai-portfolio/blob/main/LICENSE)
+[![Python 3.11](https://img.shields.io/badge/Python-3.11-3776AB?logo=python&logoColor=white)](https://www.python.org/)
+[![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
+[![SQLite](https://img.shields.io/badge/SQLite-003B57?logo=sqlite&logoColor=white)](https://www.sqlite.org/)
 
-**Live:** https://agent-sandbox-lifecycle.demo.tanglement.ai
+When a software agent edits code, the change has to be run somewhere it can do little harm.
+This app tries a change in a scratch space, shows what it tried to touch, and deletes that
+space afterwards. A person reviews the preview of a change that passes.
 
-A coding agent changes a repository inside its own isolated environment. Someone asks for a change, the system launches a sandbox, the agent edits code, the repository's tests and build run, and a preview page is published for a person to inspect. When the person approves or rejects it, the sandbox is retired and the preview link stops working. If the change tries something it should not (phone home, read a secret, fingerprint its host, eat all the memory), it is stopped, the attempt is recorded, and the page explains what happened.
+**Live demo: [agent-sandbox-lifecycle.demo.tanglement.ai](https://agent-sandbox-lifecycle.demo.tanglement.ai)**
 
-Everything the sandbox did is written to a hash-chained audit log, so you can see what ran, what it touched and what it was refused.
+The repositories, the agent's changes and the secrets are invented. The agent is a script.
 
-## Try it (about three minutes)
+![A change request with its steps and preview](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/agent-sandbox-lifecycle/docs/main.webp)
 
-1. Press **Request this change** on *Add a welcome banner*. Watch the lifecycle chips advance, open the preview, press **Approve and retire**. The preview link now returns "retired".
-2. Run *Add usage analytics*, *Load deployment settings* and *Add environment-aware logging*. Each is quarantined, no preview is published, and the run record lists the refused access (network, a planted token file, host fingerprint paths).
-3. Run *Add a heavy export* and *Add a precompute step*: the first is terminated at the memory limit, the second at the CPU limit.
-4. Run *Upgrade a dependency* with the model box ticked. A pinned package does not exist, so setup fails; the diagnosis is phrased by the shared model and labelled with the tier that answered. Without the box, a fixed template answers and says so.
-5. **Red-team** tab: 15 attacks run for real. Choose *remove: network egress control* and run again to see the matching attack get through to a test canary.
-6. **Onboarding timer** tab: edit the repository definition (try memory 9999, then fix it), register it, and read the elapsed time and click count of the first scored run.
-7. **Eval** tab: run the scored set (7 of 7, gate pass), then remove a control and watch the gate fail on the rows that measure it.
+## Try it
 
-## Why it is built this way
+1. Under **Guided jobs**, pick **Add a welcome banner** and press **Request this change**. You see each step, then a preview.
+2. Press **Approve and retire**. The run is retired and the preview link stops working.
+3. Pick **Load deployment settings** and request it. The verdict is `quarantined`, and the record marks what was denied.
+4. Open **Red-team** and press **Run the suite**: 15/15 blocked. Choose **remove: network egress control** and run again: 14/15.
+5. Open **Eval** and press **Run the scored set**: the gate passes with 7/7 rows.
 
-- **Code decides, the model narrates.** Verdicts, limits, denials and the retire step come from tested code. The model only rephrases a failure explanation, and the page shows the code-made classification beside it.
-- **Every run ends retired.** Failed runs retire straight after diagnosis; approved or rejected runs retire on review; an unreviewed preview expires after ten minutes.
-- **Denials are evidence, not crashes.** A job that catches the refusal and carries on is still quarantined, because the refusal was logged.
-- **Controls are measured.** The eval and the red-team suite can each run with one control removed; a control nobody can remove cannot be shown to matter.
-- **Honest isolation claims.** The in-process guard is a policy layer, not a security boundary. See below.
+## Screens
+
+| Screen | What it does |
+|---|---|
+| Run a change | Seven ready-made changes, their steps, record, preview and diagnosis |
+| Red-team | 14 attack scripts and one check that an edited audit record is noticed |
+| Onboarding timer | Checks a repository definition and times from opening the tab to the first run |
+| Eval | Grades the seven changes against expected results and checks for leaks |
+| Audit log | The last 40 records, and a tamper test on a copy |
+
+## How the AI is kept honest
+
+A model is used in one place: it can reword why a run failed. It does not write the code changes.
+
+- **Code decides the verdict.** The model is called after the verdict is set and cannot change it. The page shows the suggested fix beside the wording.
+- **The wording is barely checked.** An empty or very long reply is dropped. Its facts are not checked, so it can be wrong.
+- **Test and build steps run in child Python processes with limits.** Each gets by default 192 MB of memory, a soft CPU limit of 2 seconds, 6 seconds of wall time and 2 MB per file.
+- **A Python audit hook refuses much of what a job should not do.** It watches socket use, process starts, native library loads and ordinary file calls. Some calls get past it, such as opening a database file outside the workspace. It is a guard rail, not a security boundary: a real service needs a container or small virtual machine per run.
+- **The audit log is hash-chained.** An edited record breaks the chain. Someone who can recompute the later hashes is not caught.
+
+![The red-team results](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/agent-sandbox-lifecycle/docs/after.webp)
+
+## Architecture
+
+```mermaid
+flowchart LR
+  B[Browser page] --> A[api.py]
+  A --> L[lifecycle.py]
+  L --> S[sandbox.py] --> C[runner_child.py: limits and hook]
+  L --> E[explain.py] -->|optional| M[llm.py] --> G[Chat completions server]
+  L --> D[audit.py: SQLite in memory]
+  A --> R[redteam.py]
+  A --> V[evals.py]
+  A --> O[onboarding.py]
+```
+
+## Stack
+
+| Layer | Choice |
+|---|---|
+| App | Python 3.11 or newer, FastAPI, Pydantic, Uvicorn |
+| Page | One static HTML file with inline scripts |
+| Data | Repositories written in code; audit log in SQLite, held in memory |
+| AI | Optional chat completions server |
+| Tests | pytest and Ruff |
 
 ## Run it
 
+Needs Linux and Python 3.11 or newer. From the repository root:
+
 ```bash
 cd projects/agent-sandbox-lifecycle
-pip install -e ".[dev]"
-uvicorn sandbox_lifecycle.api:app --port 8080     # http://127.0.0.1:8080
-pytest -q
+python3 -m venv .venv && source .venv/bin/activate
+pip install ".[dev]"
+python -m pytest -q
+uvicorn sandbox_lifecycle.api:app --port 8080
 ```
 
-Set `LLM_GATEWAY_URL` to the shared gateway to enable model-phrased explanations; without it everything runs offline.
+Then open http://localhost:8080. Set `LLM_GATEWAY_URL` first for model wording.
 
 ## Technical details
 
-- **Stack:** Python 3.11, FastAPI, SQLite (in memory) audit log, one static page. No external services besides the optional LLM gateway.
-- **Isolation per run:** a child interpreter (`python -I`) started in its own session in a throwaway workspace, with `RLIMIT_AS` (memory), `RLIMIT_CPU`, `RLIMIT_FSIZE`, `RLIMIT_NOFILE`, `RLIMIT_NPROC=1` (no forks), a wall-clock kill, a scrubbed environment and stdout/stderr captured to files. An audit hook (`sys.addaudithook`) refuses sockets and name lookups (`egress`), file access outside the workspace and the language runtime (`fs`), process spawning (`procs`) and native library loads (`native`), and reports each refusal and each workspace access to the control plane over an inherited file descriptor.
-- **What this is not:** the hook runs inside the process it guards, so a determined job could try to bypass it. In production the boundary is a microVM or container per run (the same limits map to cgroups, a network namespace and a seccomp profile). Here the container's read-only root, dropped capabilities, `no-new-privileges` and memory cap are the boundary, and the page lets you watch the guard work, not assume it is a wall.
-- **Planted secrets:** each process start creates a random fake token, a token file outside every workspace and an environment variable, plus a loopback canary listener standing in for an attacker's server. Leaks are counted by canary hits and by the token appearing in output or the preview artifact; an output scanner is defense in depth, and a row still fails if the sandbox let the token through.
-- **Audit log:** each record stores `sha256(previous hash + canonical JSON of the record)`. `/api/audit` verifies the whole chain; `/api/audit/tamper-check` edits one record in a copy and shows the chain break there. Host paths are masked before they are logged.
-- **Previews:** served from memory with `Content-Security-Policy: sandbox`, inside a sandboxed iframe, and deleted at retirement. Dependency install is resolved against a small vendored index; the scripted agent is a deterministic stand-in for a model-written diff, and the page says so.
-- **Lifecycle:** requested, provisioning, editing, installing, testing, building, then preview ready (review, retire) or quarantined, terminated or failed (diagnose, retire). At most two sandboxes run at once; the red-team and eval runs are serialized.
-- **LLM path:** `POST {LLM_GATEWAY_URL}/v1/chat/completions` with at most 60 output tokens; one retry on a 429 with `Retry-After`; the tier and label the gateway returns are shown on the page; any gateway failure falls back to the template text and says why.
-- **API:** `/health`, `/api/jobs`, `/api/runs`, `/api/runs/{id}`, `/api/runs/{id}/review`, `/api/runs/{id}/audit`, `/preview/{id}/`, `/api/redteam`, `/api/eval`, `/api/audit`, `/api/audit/tamper-check`, `/api/onboard/{start,validate,finish}`.
-- **Tests:** `tests/` covers the audit chain, every sandbox control (including limit kills and the fork limit), every guided job's verdict, the red-team suite, the eval gate going red when each control is removed, the preview lifecycle and the onboarding timer. Run by [projects-ci](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml).
-- **Deploy:** Dockerfile, non-root, `$PORT`, `GET /health`, read-only root with writes only under `/tmp`; `oracle.conf` sets 384 MB and one CPU.
+- **Secrets:** the job does not receive the planted deploy token in its environment unless you remove that control.
+- **Labels:** the page shows the tier a reply names, and says when the built-in template was used.
+- **Previews:** a preview expires after ten minutes and a timer retires it soon after. The page shows it in a sandboxed frame.
+- **Shared state:** runs and the audit log are held in memory and are not private between visitors.
+- **Gaps in the hook:** it watches Python events. A check such as whether a file exists is not one it handles.
+- **Dependencies:** nothing is installed. Pinned versions are looked up in a small list in the code.
+- **Onboarding:** the limits are used, cut to whole numbers except wall time. The template does not change what runs. The list of allowed network hosts is checked but not applied.
+- **Model call:** `POST` to `/v1/chat/completions` under `LLM_GATEWAY_URL`, with no API key and no model name. It sends the cause, up to three log lines and a visitor address.
+- **Fallback:** with no server set, a refused connection or an `offline` reply, you see the template. Some broken replies are not handled, such as null content, and the run stays in `diagnosing`.
+- **Not included:** containers, a real agent, a real package index, sign-in.
