@@ -1,0 +1,94 @@
+{
+  "tools": [
+    {
+      "name": "find_incident",
+      "description": "Find one incident by its number.",
+      "annotations": { "readOnlyHint": true },
+      "inputSchema": {
+        "type": "object",
+        "properties": { "number": { "type": "string", "description": "Incident number, for example INC0010023" } },
+        "required": ["number"]
+      },
+      "_meta": { "preflight": { "table": "incident", "operation": "read", "lookup": "number" } }
+    },
+    {
+      "name": "resolve_incident",
+      "description": "Set an incident to Resolved.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "number": { "type": "string", "description": "Incident number" },
+          "close_code": { "type": "string", "description": "How it was solved" },
+          "close_notes": { "type": "string", "description": "What was done" }
+        },
+        "required": ["number"]
+      },
+      "_meta": { "preflight": { "table": "incident", "operation": "update", "lookup": "number", "set": { "state": "6" } } }
+    },
+    {
+      "name": "reassign_incident",
+      "description": "Move an incident to another group.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "number": { "type": "string", "description": "Incident number" },
+          "group": { "type": "string", "description": "sys_id of the new group" }
+        },
+        "required": ["number", "group"]
+      },
+      "_meta": {
+        "preflight": { "table": "incident", "operation": "update", "lookup": "number", "fields": { "group": "assignment_group" } }
+      }
+    },
+    {
+      "name": "approve_change",
+      "description": "Record who approved a change, with an optional note.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "number": { "type": "string", "description": "Change number" },
+          "approver": { "type": "string", "description": "sys_id of the person who approves" },
+          "note": { "type": "string", "description": "Note for the change record" }
+        },
+        "required": ["number", "approver"]
+      },
+      "_meta": {
+        "preflight": {
+          "table": "change_request", "operation": "update", "lookup": "number",
+          "fields": { "approver": "u_approver", "note": "work_notes" }
+        }
+      }
+    },
+    {
+      "name": "order_laptop",
+      "description": "Order a laptop for a person.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "requested_for": { "type": "string", "description": "sys_id of the person who gets it" },
+          "reason": { "type": "string", "description": "Why the person needs it" }
+        },
+        "required": ["requested_for"]
+      },
+      "_meta": {
+        "preflight": {
+          "table": "sc_req_item", "operation": "insert",
+          "fields": { "reason": "u_justification" }, "set": { "cat_item": "laptop" }
+        }
+      }
+    },
+    {
+      "name": "update_server_record",
+      "description": "Set the operational status of a server.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "name": { "type": "string", "description": "Server name" },
+          "operational_status": { "type": "string", "enum": ["1", "2", "6"], "description": "1 in service, 2 not in service, 6 retired" }
+        },
+        "required": ["name", "operational_status"]
+      },
+      "_meta": { "preflight": { "table": "cmdb_ci_server", "operation": "update", "lookup": "name" } }
+    }
+  ]
+}

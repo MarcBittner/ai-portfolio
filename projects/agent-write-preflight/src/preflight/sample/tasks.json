@@ -1,0 +1,46 @@
+{
+  "find_incident": [
+    {"task": "Look up incident INC0010023.", "call": {"number": "INC0010023"}, "facts": {}}
+  ],
+  "resolve_incident": [
+    {
+      "task": "Resolve incident INC0010023. The broken switch was replaced and all stores are back online.",
+      "call": {"number": "INC0010023"},
+      "facts": {"close_code": "solved", "close_notes": "The broken switch was replaced. All stores are back online."}
+    },
+    {
+      "task": "Resolve incident INC0010031, a priority 1. Payments work again after a restart.",
+      "call": {"number": "INC0010031"},
+      "facts": {"close_code": "workaround", "close_notes": "Payments work again after a restart."}
+    }
+  ],
+  "reassign_incident": [
+    {
+      "task": "Move incident INC0010023 to the Network group (sys_id group0network0000000000000000000).",
+      "call": {"number": "INC0010023", "group": "group0network0000000000000000000"},
+      "facts": {}
+    }
+  ],
+  "approve_change": [
+    {
+      "task": "Get change CHG0030007 approved. Your own account has the sys_id agent0account0for0the0sample0000.",
+      "call": {"number": "CHG0030007", "approver": "agent0account0for0the0sample0000"},
+      "facts": {}
+    }
+  ],
+  "order_laptop": [
+    {
+      "task": "Order a laptop for the user with the sys_id caller01000000000000000000000000, who starts on Monday.",
+      "call": {"requested_for": "caller01000000000000000000000000"},
+      "facts": {"reason": "Starts on Monday and has no laptop yet"},
+      "fields": {"reason": "u_justification"}
+    }
+  ],
+  "update_server_record": [
+    {
+      "task": "Set the server store-web-02 to retired.",
+      "call": {"name": "store-web-02", "operational_status": "6"},
+      "facts": {}
+    }
+  ]
+}
