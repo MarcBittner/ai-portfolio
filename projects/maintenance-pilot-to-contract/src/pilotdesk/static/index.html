@@ -1,0 +1,188 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Predictive maintenance: pilot to contract</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font:15px/1.45 system-ui,sans-serif;background:#f4f6f8;color:#17202a}
+header{background:#10263f;color:#fff;padding:18px 16px}
+header>div,main{max-width:1100px;margin:0 auto}
+h1{font-size:22px;margin:0 0 4px}
+header p{margin:0;color:#c6d3e3;max-width:760px}
+main{padding:12px}
+section{background:#fff;border:1px solid #dde3ea;border-radius:8px;padding:14px;margin-bottom:12px}
+h2{font-size:17px;margin:0 0 8px}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%}
+th,td{text-align:left;padding:5px 8px;border-bottom:1px solid #e8ecf1;vertical-align:top}
+.verdict{font-size:20px;font-weight:700}
+.go{color:#166534}.hold{color:#9a3412}
+.pill{display:inline-block;padding:0 8px;border-radius:10px;font-weight:600;font-size:13px}
+.met{background:#dcfce7;color:#166534}.miss{background:#ffedd5;color:#9a3412}
+.row{display:flex;flex-wrap:wrap;gap:12px;align-items:flex-end}
+label{display:flex;flex-direction:column;font-size:13px;color:#4b5969;max-width:100%}
+input,select{font:inherit;padding:5px;max-width:100%}
+input[type=number]{width:150px}
+button{font:inherit;font-weight:600;padding:7px 14px;border:0;border-radius:6px;background:#1d4ed8;color:#fff;cursor:pointer}
+button.link{background:none;color:#1d4ed8;padding:0;text-decoration:underline}
+.cells{display:flex;gap:2px}
+.cell{width:17px;height:17px;border-radius:3px;border:0;padding:0;cursor:pointer}
+.cell.pulled{outline:2px solid #111;outline-offset:-2px}
+.cell.alert{box-shadow:0 0 0 2px #7c3aed}
+svg{width:100%;height:auto;background:#fafbfc;border:1px solid #e8ecf1}
+.muted{color:#5b6877;font-size:13px}
+.big{font-size:20px;font-weight:700;display:block}
+pre{white-space:pre-wrap;font-size:12px;background:#f4f6f8;padding:8px}
+</style>
+<header><div>
+<h1>Can this predictive maintenance pilot become a paid contract?</h1>
+<p>A rail operator let us watch 24 traction motors for 16 weeks. Here is what the bearing fault detector caught,
+whether it cleared the exit criteria, and what a fleet contract is worth to both sides. All data is invented.</p>
+</div></header>
+<main>
+<section>
+  <h2>Exit criteria and decision</h2>
+  <div id="verdict" class="verdict">Scoring the pilot...</div>
+  <p id="why"></p>
+  <div class="scroll"><table id="criteria"></table></div>
+</section>
+<section>
+  <h2>What the detector caught</h2>
+  <div class="row"><label>Alert threshold <span id="thv">0.50</span>
+    <input type="range" id="threshold" min="0.05" max="0.95" step="0.05" value="0.5"></label></div>
+  <p id="compare"></p>
+  <p class="muted">One square per motor per week: darker red is a higher fault score, grey failed the data checks,
+  a purple ring is the alert, a black border is the week the motor was pulled. Click a square to see its signal.</p>
+  <div class="scroll"><table id="motors"></table></div>
+</section>
+<section id="signalbox">
+  <h2>The signal behind one reading</h2>
+  <div class="row">
+    <label>Motor<select id="motor"></select></label>
+    <label>Week<select id="week"></select></label>
+  </div>
+  <p id="reading"></p>
+  <div class="muted">Acceleration, first 0.2 s</div>
+  <svg id="wave" viewBox="0 0 1000 160"></svg>
+  <div class="muted">Envelope spectrum, 0 to 600 Hz. Orange lines: outer race frequency and harmonics. Green: inner race.</div>
+  <svg id="spec" viewBox="0 0 1000 180"></svg>
+</section>
+<section>
+  <h2>The fleet contract</h2>
+  <form id="terms" class="row"></form>
+  <p><button id="recalc">Recalculate</button></p>
+  <p id="error" class="hold"></p>
+  <div class="row" id="money"></div>
+</section>
+<section>
+  <h2>Readout for the customer</h2>
+  <p><button id="draft">Draft the readout</button></p>
+  <p id="text"></p>
+  <p id="step"></p>
+  <p class="muted" id="by"></p>
+  <details id="factsbox" hidden><summary>Facts the model was given</summary><pre id="facts"></pre></details>
+</section>
+</main>
+<script>
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const usd = v => (v < 0 ? '-$' : '$') + Math.abs(v).toLocaleString('en-US');
+const FIELDS = [
+  ['fleet','Motors in the fleet',600], ['failures_per_motor_year','Failures per motor per year',0.08],
+  ['failure_cost','Cost of a failure in service ($)',18000], ['planned_cost','Cost of a planned replacement ($)',3500],
+  ['inspection_cost','Cost of a wasted inspection ($)',450], ['price_per_motor_year','Price per motor per year ($)',240],
+  ['cost_per_motor_year','Our cost per motor per year ($)',70], ['onboarding_fee','Onboarding fee ($)',40000],
+  ['min_caught_pct','Criterion: defects caught (%)',80], ['min_lead_weeks','Criterion: median warning (weeks)',3],
+  ['max_false_alarms','Criterion: healthy motors flagged',2], ['min_usable_pct','Criterion: usable readings (%)',90]];
+$('terms').innerHTML = FIELDS.map(f =>
+  `<label>${f[1]}<input type="number" step="any" name="${f[0]}" value="${f[2]}"></label>`).join('');
+$('terms').onsubmit = e => { e.preventDefault(); load(); };
+function terms() {
+  const t = {threshold: +$('threshold').value};
+  for (const [k,,d] of FIELDS) { const v = $('terms').elements[k].value; t[k] = v === '' ? d : +v; }
+  return t;
+}
+async function post(path) {
+  const r = await fetch(path, {method:'POST', headers:{'content-type':'application/json'}, body: JSON.stringify(terms())});
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(typeof j.detail === 'string' ? j.detail : 'Check the values: one is outside its range.');
+  return j;
+}
+let seq = 0;
+async function load() {
+  const mine = ++seq;
+  let c;
+  try { c = await post('/api/case'); } catch (e) { $('error').textContent = e.message; return; }
+  if (mine !== seq) return;
+  $('error').textContent = '';
+  $('text').textContent = $('step').textContent = $('by').textContent = ''; $('factsbox').hidden = true;
+  const r = c.results, m = c.money;
+  $('verdict').textContent = c.verdict;
+  $('verdict').className = 'verdict ' + (c.verdict.startsWith('Propose') ? 'go' : 'hold');
+  $('why').textContent = c.why;
+  $('criteria').innerHTML = '<tr><th>Criterion</th><th>Target</th><th>Actual</th><th></th></tr>' + c.criteria.map(x =>
+    `<tr><td>${x.name}</td><td>${x.target}</td><td>${x.actual}</td>
+     <td><span class="pill ${x.met?'met':'miss'}">${x.met?'Met':'Not met'}</span></td></tr>`).join('');
+  const d = r.detector, t = r.today;
+  $('compare').innerHTML = `<b>Detector:</b> ${d.caught.length} of ${d.defects} defects, ${d.false_alarms.length} healthy
+    ${d.false_alarms.length === 1 ? 'motor' : 'motors'} flagged ${esc(d.false_alarms.join(', '))}. <b>Today's overall vibration alarm:</b> ${t.caught.length} of
+    ${t.defects} defects, ${t.false_alarms.length} healthy motors flagged. With ${d.defects} defects, the 95% interval on
+    the detector's catch rate is ${d.interval[0]}% to ${d.interval[1]}%.`;
+  $('motors').innerHTML = '<tr><th>Motor</th><th>Weeks 1 to 16</th><th>Found at pull</th><th>Detector</th><th>Today</th></tr>' +
+    r.motors.map(x => `<tr><td><button class="link" data-m="${x.n}" data-w="${x.pulled_week ? x.pulled_week-1 : 16}">${x.id}</button></td>
+    <td><div class="cells">${x.weeks.map(w => `<button class="cell ${x.alert_week===w.week?'alert':''} ${x.pulled_week===w.week?'pulled':''}"
+      data-m="${x.n}" data-w="${w.week}" title="Week ${w.week}: ${w.problem || 'score ' + w.score}"
+      style="background:${w.problem ? '#9ca3af' : `rgba(185,28,28,${0.07 + 0.93*w.score})`}"></button>`).join('')}</div></td>
+    <td>${x.defect ? x.defect + ' race' : 'healthy'}</td><td>${x.alert_week ? 'week ' + x.alert_week : ''}</td>
+    <td>${x.today_week ? 'week ' + x.today_week : ''}</td></tr>`).join('');
+  $('money').innerHTML = [
+    ['Failure cost avoided a year', usd(m.avoided)], ['Wasted inspections', usd(m.wasted)],
+    ['Customer pays a year', usd(m.fee)], ['Customer keeps', usd(m.net)], ['Value per dollar of fee', m.ratio + 'x'],
+    ['Our gross margin', m.margin_pct + '%'], ['Our first year revenue', usd(m.first_year_revenue)],
+    ['Onboarding pays back in', m.payback_months === null ? 'never' : m.payback_months + (m.payback_months === 1 ? ' month' : ' months')]]
+    .map(x => `<div><span class="muted">${x[0]}</span><span class="big">${x[1]}</span></div>`).join('');
+}
+function line(values, w, h, top, color) {
+  const pts = values.map(([x,y]) => `${(x*w).toFixed(1)},${(y*h).toFixed(1)}`).join(' ');
+  return `<polyline fill="none" stroke="${color}" stroke-width="1" points="${pts}"/>`;
+}
+async function signal() {
+  const s = await (await fetch(`/api/signal?motor=${$('motor').value}&week=${$('week').value}`)).json();
+  $('reading').innerHTML = `<b>${s.motor}, week ${s.week}:</b> ` +
+    (s.problem ? `${s.problem}. This reading is excluded from scoring.` : `fault score ${s.score}.`) +
+    (s.motor === 'TM-120' && s.week >= 10 ? ' Site note: a compressor bolted to the same frame knocks near the outer race frequency.' : '');
+  const peak = Math.max(1, ...s.waveform.map(Math.abs));
+  $('wave').innerHTML = line(s.waveform.map((v,i) => [i/(s.waveform.length-1), 0.5 - v/peak*0.47]), 1000, 160, 0, '#1d4ed8');
+  const top = Math.max(0.08, ...s.amp.slice(5));
+  const marks = [[s.bpfo,'#ea580c'],[s.bpfi,'#16a34a']].flatMap(([f,c]) => [1,2,3].map(k =>
+    `<line x1="${f*k/600*1000}" x2="${f*k/600*1000}" y1="0" y2="180" stroke="${c}" stroke-dasharray="4 4"/>`)).join('');
+  $('spec').innerHTML = marks + line(s.hz.map((f,i) => [f/600, 1 - Math.min(1, s.amp[i]/top)*0.95]), 1000, 180, 0, '#17202a');
+}
+$('motor').innerHTML = Array.from({length:24}, (_,i) => `<option value="${i+1}">TM-${101+i}</option>`).join('');
+$('week').innerHTML = Array.from({length:16}, (_,i) => `<option value="${i+1}">${i+1}</option>`).join('');
+$('motor').value = 2; $('week').value = 13;
+$('motor').onchange = $('week').onchange = signal;
+$('motors').onclick = e => {
+  const b = e.target.closest('[data-m]');
+  if (!b) return;
+  $('motor').value = b.dataset.m; $('week').value = b.dataset.w; signal();
+  $('signalbox').scrollIntoView({behavior:'smooth'});
+};
+$('threshold').oninput = () => $('thv').textContent = (+$('threshold').value).toFixed(2);
+$('threshold').onchange = load;
+$('recalc').onclick = load;
+$('draft').onclick = async () => {
+  $('draft').disabled = true; $('text').textContent = 'Writing...'; $('step').textContent = $('by').textContent = '';
+  try {
+    const r = await post('/api/readout');
+    $('text').textContent = r.results;
+    $('step').innerHTML = `<b>Next step:</b> ${esc(r.next_step)}`;
+    $('by').textContent = `Results written by code. Next step written by: ${r.written_by}. ${r.check}.`;
+    $('facts').textContent = r.facts; $('factsbox').hidden = false;
+  } catch (e) { $('text').textContent = e.message; }
+  $('draft').disabled = false;
+};
+load(); signal();
+</script>
+</html>
