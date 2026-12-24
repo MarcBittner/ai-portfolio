@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Session theft containment desk</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <div><strong>Session theft containment</strong> <span class="muted">on-call desk, invented data</span></div>
+  <button id="reset" class="quiet">Reset sample data</button>
+</header>
+<main>
+  <section class="alert">
+    <p class="tag" id="incident"></p>
+    <h1>One stolen session token, two machines</h1>
+    <p>A password reset alone may not end this. The job is to find everything the attacker still holds,
+      remove it with approval, and prove it is gone.</p>
+    <div class="scroll"><table id="sightings"></table></div>
+  </section>
+
+  <nav>
+    <button id="investigate">Investigate</button>
+    <button id="approve">Approve selected actions</button>
+    <button id="run">Run containment</button>
+    <button id="check">Check live state and retry</button>
+    <button id="close">Close incident</button>
+  </nav>
+  <p id="message" role="status"></p>
+
+  <section id="found" hidden>
+    <h2>What the attacker still holds</h2>
+    <p class="muted">Plan <code id="digest"></code>. Approval covers exactly these actions and targets.</p>
+    <div class="scroll"><table id="plan"></table></div>
+    <h2>Investigation summary</h2>
+    <p class="muted" id="source"></p>
+    <ul id="claims"></ul>
+  </section>
+
+  <section id="closed" hidden><h2>Incident write-up</h2><pre id="report"></pre></section>
+
+  <section>
+    <h2>Evidence timeline</h2>
+    <div class="scroll"><table id="events"></table></div>
+    <h2>Detection rule</h2>
+    <p>Fire when one session id appears on a second device and a non-company address within 60 minutes.</p>
+    <p class="muted" id="quiet"></p>
+    <h2>Audit trail</h2>
+    <ol id="audit"></ol>
+  </section>
+</main>
+<script src="app.js"></script>
+</body>
+</html>
