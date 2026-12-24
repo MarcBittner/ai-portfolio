@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Staff AI workflow studio</title>
+<style>
+:root{--ink:#17202a;--mut:#5b6673;--line:#dde2e8;--bg:#f5f6f8;--acc:#1f4fd1}
+*{box-sizing:border-box}
+body{margin:0;font:15px/1.5 system-ui,sans-serif;color:var(--ink);background:var(--bg)}
+main{max-width:1040px;margin:0 auto;padding:20px 16px 60px}
+h1{font-size:25px;margin:0 0 4px}h2{font-size:18px;margin:0 0 8px}
+p{margin:6px 0}.mut{color:var(--mut)}
+section{background:#fff;border:1px solid var(--line);border-radius:10px;padding:16px;margin-top:16px;min-width:0}
+button{font:inherit;border:1px solid var(--line);background:#fff;border-radius:8px;padding:7px 12px;cursor:pointer;max-width:100%}
+button.go{background:var(--acc);border-color:var(--acc);color:#fff}
+button[aria-pressed=true]{border-color:var(--acc);box-shadow:inset 0 0 0 1px var(--acc)}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.wide{overflow-x:auto}
+table{border-collapse:collapse;width:100%;min-width:620px}
+th,td{text-align:left;padding:7px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:12px;text-transform:uppercase;color:var(--mut)}
+.tag{display:inline-block;border-radius:20px;padding:1px 9px;font-size:13px;white-space:nowrap}
+.person{background:#fde9d9}.ai-draft{background:#dcefdc}.ai-assist{background:#e0e8fb}.template{background:#eceef1}
+.big{font-size:22px;font-weight:600}
+textarea,select{font:inherit;width:100%;max-width:100%;border:1px solid var(--line);border-radius:8px;padding:8px}
+.box{border-left:3px solid var(--acc);background:#f7f9fe;padding:8px 12px;margin-top:8px;white-space:pre-wrap;overflow-wrap:anywhere}
+.stop{border-color:#b3261e;background:#fdf1f0}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:10px}
+.grid>div{border:1px solid var(--line);border-radius:8px;padding:10px}
+</style>
+</head>
+<body>
+<main>
+<h1>Redesign a team's work for AI, with the guardrails written in</h1>
+<p class="mut">For the person who leads AI adoption across a national office and its campus sites. Pick a team's workflow, see what AI may draft and what stays with people, try it on real-looking notes, and answer a colleague who is not convinced. All data is made up.</p>
+
+<section>
+<h2>1. Which team, which workflow?</h2>
+<div class="row" id="picker"></div>
+<p id="why" class="mut"></p>
+</section>
+
+<section>
+<h2>2. The redesigned workflow</h2>
+<p><span class="big" id="hours"></span> <span class="mut" id="hoursNote"></span></p>
+<label class="row" id="donorRow"><input type="checkbox" id="donor"> The platform is approved for donor data</label>
+<div class="wide"><table><thead><tr><th>Step</th><th>Data</th><th>Who does it</th><th>Why</th><th>Minutes now</th><th>After</th></tr></thead><tbody id="steps"></tbody></table></div>
+<h2 style="margin-top:14px">Responsible use check</h2>
+<div class="grid" id="principles"></div>
+<p class="row"><button id="save">Add to the shared playbook</button><button id="download">Download playbook page</button></p>
+<div id="shelf" class="mut"></div>
+</section>
+
+<section>
+<h2>3. Try the drafting step on a student note</h2>
+<p class="mut">Names, emails and phone numbers are removed before a model sees the note. A sensitive note is not sent.</p>
+<textarea id="notes" rows="4" maxlength="1500" aria-label="Meeting notes"></textarea>
+<p class="row"><button class="go" id="draftBtn">Draft the follow-up</button><button id="sensitive">Add a sensitive detail</button></p>
+<div id="draftOut" aria-live="polite"></div>
+</section>
+
+<section>
+<h2>4. A colleague is not convinced</h2>
+<select id="concernPick" aria-label="Example concerns"></select>
+<textarea id="concern" rows="2" maxlength="400" aria-label="The concern"></textarea>
+<p><button class="go" id="replyBtn">Draft a reply that takes it seriously</button></p>
+<div id="replyOut" aria-live="polite"></div>
+</section>
+</main>
+<script>
+const $ = id => document.getElementById(id);
+const el = (tag, text, cls) => { const e = document.createElement(tag); if (text !== undefined) e.textContent = text; if (cls) e.className = cls; return e; };
+let start, plan, current;
+async function api(path, body) {
+  const r = await fetch(path, body ? {method: "POST", headers: {"content-type": "application/json"}, body: JSON.stringify(body)} : {});
+  if (!r.ok) throw new Error("The request failed (" + r.status + ").");
+  return r.json();
+}
+async function choose(id) {
+  current = id;
+  plan = await api("/api/redesign", {workflow: id, approved_for_donor: $("donor").checked});
+  [...$("picker").children].forEach(b => b.setAttribute("aria-pressed", b.dataset.id === id));
+  $("why").textContent = plan.why + " Enablement lead: " + plan.lead + ".";
+  $("hours").textContent = plan.hours_before + " → " + plan.hours_after + " hours a month";
+  $("hoursNote").textContent = "estimate at " + plan.runs + " runs a month, to be measured in a two week trial";
+  $("donorRow").style.display = plan.steps.some(s => s.data === "donor") ? "flex" : "none";
+  $("steps").replaceChildren(...plan.steps.map(s => {
+    const tr = el("tr");
+    const who = el("td"); who.append(el("span", s.mode_label, "tag " + s.mode));
+    tr.append(el("td", s.name), el("td", s.data), who, el("td", s.reason), el("td", s.minutes), el("td", s.after));
+    return tr;
+  }));
+  $("principles").replaceChildren(...plan.principles.map(p => {
+    const d = el("div"); d.append(el("strong", p.name), el("p", p.ask, "mut"), el("p", p.answer)); return d;
+  }));
+  $("replyOut").replaceChildren();
+}
+function shelf() {
+  let saved = [];
+  try { saved = JSON.parse(localStorage.getItem("playbook") || "[]"); } catch (e) {}
+  $("shelf").textContent = saved.length ? "Shared playbook (kept in this browser): " + saved.join("; ") : "Shared playbook is empty. Add a redesign so another team can copy it.";
+  return saved;
+}
+$("save").onclick = () => {
+  const entry = plan.team + ": " + plan.name;
+  const saved = shelf();
+  if (!saved.includes(entry)) saved.push(entry);
+  localStorage.setItem("playbook", JSON.stringify(saved));
+  shelf();
+};
+$("download").onclick = () => {
+  const a = el("a");
+  a.href = URL.createObjectURL(new Blob([plan.playbook], {type: "text/markdown"}));
+  a.download = plan.id + "-playbook.md";
+  a.click();
+  URL.revokeObjectURL(a.href);
+};
+$("donor").onchange = () => choose(current);
+$("sensitive").onclick = () => { $("notes").value += " Told me in confidence that the anxiety has been bad this month."; };
+async function run(button, out, work) {
+  button.disabled = true;
+  out.replaceChildren(el("p", "Working. A small model can take up to a minute.", "mut"));
+  try { out.replaceChildren(...await work()); }
+  catch (e) { out.replaceChildren(el("div", e.message, "box stop")); }
+  button.disabled = false;
+}
+$("draftBtn").onclick = () => run($("draftBtn"), $("draftOut"), async () => {
+  const r = await api("/api/draft", {notes: $("notes").value});
+  if (r.blocked.length) return [el("div", "Not sent. This note mentions " + r.blocked.join(", ") + ". It stays with a person, who follows the support process.", "box stop")];
+  return [el("p", "What the model saw", "mut"), el("div", r.text, "box"), el("p", "Removed: " + (r.removed.join(", ") || "nothing"), "mut"),
+    el("p", "Draft to rewrite in your own words", "mut"), el("div", r.draft, "box"), el("p", r.source, "mut")];
+});
+$("replyBtn").onclick = () => run($("replyBtn"), $("replyOut"), async () => {
+  const r = await api("/api/concern", {workflow: current, approved_for_donor: $("donor").checked, concern: $("concern").value});
+  const list = el("ul");
+  r.checks.forEach(c => list.append(el("li", (c.ok ? "Passed: " : "Failed: ") + c.name)));
+  const out = [el("div", r.reply, "box"), list, el("p", r.source, "mut")];
+  if (r.rejected.length) out.push(el("p", "The rejected draft failed: " + r.rejected.join(", "), "mut"));
+  return out;
+});
+(async () => {
+  start = await api("/api/start");
+  $("picker").replaceChildren(...start.workflows.map(w => { const b = el("button", w.team + ": " + w.name); b.dataset.id = w.id; b.onclick = () => choose(w.id); return b; }));
+  $("notes").value = start.sample_notes;
+  $("concernPick").replaceChildren(...start.concerns.map(c => el("option", c)));
+  $("concern").value = start.concerns[0];
+  $("concernPick").onchange = () => { $("concern").value = $("concernPick").value; };
+  shelf();
+  await choose(start.workflows[0].id);
+})();
+</script>
+</body>
+</html>
