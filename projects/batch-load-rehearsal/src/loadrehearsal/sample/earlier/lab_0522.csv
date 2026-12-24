@@ -1,0 +1,3 @@
+sample_id,revision,batch_no,test,result,unit,limit_max,reported_at
+L-308-E,1,EB-26-0308,Endotoxin,0.22,EU/mL,0.5,2026-05-18T11:00:00Z
+L-308-P,1,EB-26-0308,Particles,14,per mL,50,2026-05-18T11:00:00Z

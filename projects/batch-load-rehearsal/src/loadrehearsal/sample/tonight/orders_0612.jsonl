@@ -1,0 +1,3 @@
+{"op":"d","lsn":1216,"order_id":"PO-7020","changed_at":"2026-06-08T09:30:00Z"}
+{"op":"u","lsn":1221,"order_id":"PO-7022","batch":"EB-26-0322","product":"Allergy drops 5 ml","units":17500,"status":"released","changed_at":"2026-06-09T08:05:00Z"}
+{"op":"c","lsn":1230,"order_id":"PO-7024","batch":"EB-26-0324","product":"Dry-eye drops 10 ml","units":24000,"status":"released","changed_at":"2026-06-10T07:50:00Z"}
