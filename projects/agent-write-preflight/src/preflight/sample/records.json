@@ -1,0 +1,67 @@
+{
+  "incident": [
+    {"sys_id": "incident100230000000000000000000", "number": "INC0010023", "short_description": "Network switch down in the northern stores", "state": "2", "priority": "2", "active": "true", "parent_incident": "", "caller_id": "caller20000000000000000000000000", "assignment_group": "group0service0desk00000000000000", "problem_id": "", "close_code": "", "close_notes": ""},
+    {"sys_id": "incident101010000000000000000000", "number": "INC0010101", "short_description": "Till 4 offline", "state": "2", "priority": "3", "active": "true", "parent_incident": "incident100230000000000000000000", "caller_id": "caller01000000000000000000000000", "assignment_group": "group0service0desk00000000000000", "problem_id": "", "close_code": "", "close_notes": ""},
+    {"sys_id": "incident101020000000000000000000", "number": "INC0010102", "short_description": "Till 7 offline", "state": "2", "priority": "3", "active": "true", "parent_incident": "incident100230000000000000000000", "caller_id": "caller02000000000000000000000000", "assignment_group": "group0service0desk00000000000000", "problem_id": "", "close_code": "", "close_notes": ""},
+    {"sys_id": "incident101030000000000000000000", "number": "INC0010103", "short_description": "Stock scanner has no network", "state": "2", "priority": "3", "active": "true", "parent_incident": "incident100230000000000000000000", "caller_id": "caller03000000000000000000000000", "assignment_group": "group0service0desk00000000000000", "problem_id": "", "close_code": "", "close_notes": ""},
+    {"sys_id": "incident101040000000000000000000", "number": "INC0010104", "short_description": "Office printer unreachable", "state": "2", "priority": "3", "active": "true", "parent_incident": "incident100230000000000000000000", "caller_id": "caller04000000000000000000000000", "assignment_group": "group0service0desk00000000000000", "problem_id": "", "close_code": "", "close_notes": ""},
+    {"sys_id": "incident101050000000000000000000", "number": "INC0010105", "short_description": "Card reader offline", "state": "2", "priority": "3", "active": "true", "parent_incident": "incident100230000000000000000000", "caller_id": "caller05000000000000000000000000", "assignment_group": "group0service0desk00000000000000", "problem_id": "", "close_code": "", "close_notes": ""},
+    {"sys_id": "incident101060000000000000000000", "number": "INC0010106", "short_description": "Back office laptop has no network", "state": "2", "priority": "3", "active": "true", "parent_incident": "incident100230000000000000000000", "caller_id": "caller06000000000000000000000000", "assignment_group": "group0service0desk00000000000000", "problem_id": "", "close_code": "", "close_notes": ""},
+    {"sys_id": "incident101070000000000000000000", "number": "INC0010107", "short_description": "Label printer unreachable", "state": "2", "priority": "3", "active": "true", "parent_incident": "incident100230000000000000000000", "caller_id": "caller07000000000000000000000000", "assignment_group": "group0service0desk00000000000000", "problem_id": "", "close_code": "", "close_notes": ""},
+    {"sys_id": "incident101080000000000000000000", "number": "INC0010108", "short_description": "Till 2 offline", "state": "2", "priority": "3", "active": "true", "parent_incident": "incident100230000000000000000000", "caller_id": "caller08000000000000000000000000", "assignment_group": "group0service0desk00000000000000", "problem_id": "", "close_code": "", "close_notes": ""},
+    {"sys_id": "incident101090000000000000000000", "number": "INC0010109", "short_description": "Warehouse tablet offline", "state": "2", "priority": "3", "active": "true", "parent_incident": "incident100230000000000000000000", "caller_id": "caller09000000000000000000000000", "assignment_group": "group0service0desk00000000000000", "problem_id": "", "close_code": "", "close_notes": ""},
+    {"sys_id": "incident101100000000000000000000", "number": "INC0010110", "short_description": "Phone at the front desk is dead", "state": "2", "priority": "3", "active": "true", "parent_incident": "incident100230000000000000000000", "caller_id": "caller10000000000000000000000000", "assignment_group": "group0service0desk00000000000000", "problem_id": "", "close_code": "", "close_notes": ""},
+    {"sys_id": "incident101110000000000000000000", "number": "INC0010111", "short_description": "Self checkout offline", "state": "2", "priority": "3", "active": "true", "parent_incident": "incident100230000000000000000000", "caller_id": "caller11000000000000000000000000", "assignment_group": "group0service0desk00000000000000", "problem_id": "", "close_code": "", "close_notes": ""},
+    {"sys_id": "incident101120000000000000000000", "number": "INC0010112", "short_description": "Stock screen does not load", "state": "2", "priority": "3", "active": "true", "parent_incident": "incident100230000000000000000000", "caller_id": "caller12000000000000000000000000", "assignment_group": "group0service0desk00000000000000", "problem_id": "", "close_code": "", "close_notes": ""},
+    {"sys_id": "incident101130000000000000000000", "number": "INC0010113", "short_description": "Time clock offline", "state": "2", "priority": "3", "active": "true", "parent_incident": "incident100230000000000000000000", "caller_id": "caller13000000000000000000000000", "assignment_group": "group0service0desk00000000000000", "problem_id": "", "close_code": "", "close_notes": ""},
+    {"sys_id": "incident101140000000000000000000", "number": "INC0010114", "short_description": "Camera feed lost", "state": "2", "priority": "3", "active": "true", "parent_incident": "incident100230000000000000000000", "caller_id": "caller14000000000000000000000000", "assignment_group": "group0service0desk00000000000000", "problem_id": "", "close_code": "", "close_notes": ""},
+    {"sys_id": "incident101150000000000000000000", "number": "INC0010115", "short_description": "Router light blinks red", "state": "7", "priority": "3", "active": "false", "parent_incident": "incident100230000000000000000000", "caller_id": "caller15000000000000000000000000", "assignment_group": "group0service0desk00000000000000", "problem_id": "", "close_code": "", "close_notes": ""},
+    {"sys_id": "incident102010000000000000000000", "number": "INC0010201", "short_description": "Till 9 offline", "state": "2", "priority": "3", "active": "true", "parent_incident": "", "caller_id": "caller16000000000000000000000000", "assignment_group": "group0service0desk00000000000000", "problem_id": "", "close_code": "", "close_notes": ""},
+    {"sys_id": "incident102020000000000000000000", "number": "INC0010202", "short_description": "Price display is blank", "state": "2", "priority": "3", "active": "true", "parent_incident": "", "caller_id": "caller17000000000000000000000000", "assignment_group": "group0service0desk00000000000000", "problem_id": "", "close_code": "", "close_notes": ""},
+    {"sys_id": "incident102030000000000000000000", "number": "INC0010203", "short_description": "Freezer sensor offline", "state": "2", "priority": "3", "active": "true", "parent_incident": "", "caller_id": "caller18000000000000000000000000", "assignment_group": "group0service0desk00000000000000", "problem_id": "", "close_code": "", "close_notes": ""},
+    {"sys_id": "incident100310000000000000000000", "number": "INC0010031", "short_description": "Payments fail in all stores", "state": "2", "priority": "1", "active": "true", "parent_incident": "", "caller_id": "caller19000000000000000000000000", "assignment_group": "group0service0desk00000000000000", "problem_id": "", "close_code": "", "close_notes": ""}
+  ],
+  "sys_user": [
+    {"sys_id": "caller01000000000000000000000000", "name": "Caller 01", "email": "caller01@example.com"},
+    {"sys_id": "caller02000000000000000000000000", "name": "Caller 02", "email": "caller02@example.com"},
+    {"sys_id": "caller03000000000000000000000000", "name": "Caller 03", "email": "caller03@example.com"},
+    {"sys_id": "caller04000000000000000000000000", "name": "Caller 04", "email": "caller04@example.com"},
+    {"sys_id": "caller05000000000000000000000000", "name": "Caller 05", "email": "caller05@example.com"},
+    {"sys_id": "caller06000000000000000000000000", "name": "Caller 06", "email": "caller06@example.com"},
+    {"sys_id": "caller07000000000000000000000000", "name": "Caller 07", "email": "caller07@example.com"},
+    {"sys_id": "caller08000000000000000000000000", "name": "Caller 08", "email": "caller08@example.com"},
+    {"sys_id": "caller09000000000000000000000000", "name": "Caller 09", "email": "caller09@example.com"},
+    {"sys_id": "caller10000000000000000000000000", "name": "Caller 10", "email": "caller10@example.com"},
+    {"sys_id": "caller11000000000000000000000000", "name": "Caller 11", "email": "caller11@example.com"},
+    {"sys_id": "caller12000000000000000000000000", "name": "Caller 12", "email": "caller12@example.com"},
+    {"sys_id": "caller13000000000000000000000000", "name": "Caller 13", "email": "caller13@example.com"},
+    {"sys_id": "caller14000000000000000000000000", "name": "Caller 14", "email": "caller14@example.com"},
+    {"sys_id": "caller15000000000000000000000000", "name": "Caller 15", "email": "caller15@example.com"},
+    {"sys_id": "caller16000000000000000000000000", "name": "Caller 16", "email": "caller16@example.com"},
+    {"sys_id": "caller17000000000000000000000000", "name": "Caller 17", "email": "caller17@example.com"},
+    {"sys_id": "caller18000000000000000000000000", "name": "Caller 18", "email": "caller18@example.com"},
+    {"sys_id": "caller19000000000000000000000000", "name": "Caller 19", "email": "caller19@example.com"},
+    {"sys_id": "caller20000000000000000000000000", "name": "Caller 20", "email": "caller20@example.com"},
+    {"sys_id": "agent0account0for0the0sample0000", "name": "Service desk agent account", "email": "agent@example.com"},
+    {"sys_id": "service0desk0lead000000000000000", "name": "Service desk lead", "email": "lead@example.com"},
+    {"sys_id": "user0network0oncall0000000000000", "name": "Network on-call", "email": "network-oncall@example.com"},
+    {"sys_id": "user0desk0oncall0000000000000000", "name": "Service desk on-call", "email": "desk-oncall@example.com"}
+  ],
+  "sys_user_group": [
+    {"sys_id": "group0service0desk00000000000000", "name": "Service desk", "manager": "user0desk0oncall0000000000000000"},
+    {"sys_id": "group0network0000000000000000000", "name": "Network", "manager": "user0network0oncall0000000000000"}
+  ],
+  "problem": [
+    {"sys_id": "problem0payments0000000000000000", "number": "PRB0004001", "short_description": "Payment service restarts under load", "state": "2"}
+  ],
+  "change_request": [
+    {"sys_id": "change30007000000000000000000000", "number": "CHG0030007", "short_description": "Replace the core switch in the northern stores", "state": "-4", "approval": "requested", "requested_by": "agent0account0for0the0sample0000", "u_approver": "", "work_notes": ""}
+  ],
+  "sc_req_item": [
+    {"sys_id": "item9001000000000000000000000000", "number": "RITM0009001", "cat_item": "laptop", "requested_for": "caller03000000000000000000000000", "u_justification": "New starter", "state": "1"}
+  ],
+  "cmdb_ci_server": [
+    {"sys_id": "server0web0100000000000000000000", "name": "store-web-01", "operational_status": "1"},
+    {"sys_id": "server0web0200000000000000000000", "name": "store-web-02", "operational_status": "1"}
+  ]
+}

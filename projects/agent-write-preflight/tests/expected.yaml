@@ -1,0 +1,35 @@
+# Written by hand from the sample export, before the engine existed.
+find_incident: {verdict: ready, skipped: [], effects: [], unread: []}
+resolve_incident:
+  verdict: needs a gate
+  skipped:
+    - {field: close_code, form: mandatory, when: "yes"}
+    - {field: close_notes, form: mandatory, when: "yes"}
+  effects:
+    - {kind: abort, rule: Priority 1 needs a problem record}
+    - {kind: update, table: incident, rule: Close child incidents, script: IncidentFamily, line: 16}
+    - {kind: email, name: Child incident closed, rule: Tell the caller a child incident is closed, line: 3}
+  unread: []
+reassign_incident:
+  verdict: needs a gate
+  skipped: []
+  effects:
+    # Missed by hand, found by the engine: the rule also holds for an incident that is already resolved.
+    - {kind: abort, rule: Priority 1 needs a problem record}
+    - {kind: email, name: On-call page, rule: Page the on-call person at night, line: 5}
+  unread: []
+approve_change:
+  verdict: do not connect
+  skipped:
+    - {field: u_approver, form: read-only, when: depends}
+  effects:
+    - {kind: field, table: change_request, field: approval, rule: Approver set means approved}
+    - {kind: field, table: change_request, field: state, rule: Approver set means approved}
+  unread: []
+order_laptop: {verdict: ready, skipped: [], effects: [], unread: []}
+update_server_record:
+  verdict: do not connect
+  skipped: []
+  effects: []
+  unread:
+    - {what: ServerLifecycle, rule: Server lifecycle, line: 3}

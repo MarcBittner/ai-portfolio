@@ -1,0 +1,523 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<unload unload_date="2026-01-14 09:30:00">
+<sys_remote_update_set action="INSERT_OR_UPDATE">
+  <application_name>Global</application_name>
+  <description>Rules around the tables the service desk agent touches</description>
+  <name>Service desk agent rules</name>
+  <remote_sys_id>3904f76f39439a3033768d01c1ced0d7</remote_sys_id>
+  <state>loaded</state>
+  <sys_id>ff147666251883811cf9ef36a0449417</sys_id>
+</sys_remote_update_set>
+<sys_update_xml action="INSERT_OR_UPDATE">
+  <action>INSERT_OR_UPDATE</action>
+  <category>customer</category>
+  <name>sys_ui_policy_ac832f90159c821280f22d2afdb8ab67</name>
+  <payload><![CDATA[<?xml version="1.0" encoding="UTF-8"?><record_update table="sys_ui_policy"><sys_ui_policy action="INSERT_OR_UPDATE"><active>true</active><conditions>state=6^EQ</conditions><global>true</global><inherit>false</inherit><on_load>true</on_load><order>100</order><reverse_if_false>true</reverse_if_false><run_scripts>false</run_scripts><short_description>Resolved needs a close code and close notes</short_description><table>incident</table><ui_type>10</ui_type><sys_id>ac832f90159c821280f22d2afdb8ab67</sys_id><sys_scope display_value="Global">global</sys_scope></sys_ui_policy></record_update>]]></payload>
+  <remote_update_set display_value="Service desk agent rules">ff147666251883811cf9ef36a0449417</remote_update_set>
+  <sys_id>128c9dec1cb905025ec539f9bc9d5558</sys_id>
+  <target_name>Resolved needs a close code and close notes</target_name>
+  <type>UI Policy</type>
+</sys_update_xml>
+<sys_update_xml action="INSERT_OR_UPDATE">
+  <action>INSERT_OR_UPDATE</action>
+  <category>customer</category>
+  <name>sys_ui_policy_action_aef5e52fb7fbdc72a5ba7f0118a548a3</name>
+  <payload><![CDATA[<?xml version="1.0" encoding="UTF-8"?><record_update table="sys_ui_policy_action"><sys_ui_policy_action action="INSERT_OR_UPDATE"><disabled>ignore</disabled><field>close_code</field><mandatory>true</mandatory><table>incident</table><ui_policy display_value="Resolved needs a close code and close notes">ac832f90159c821280f22d2afdb8ab67</ui_policy><visible>ignore</visible><sys_id>aef5e52fb7fbdc72a5ba7f0118a548a3</sys_id><sys_scope display_value="Global">global</sys_scope></sys_ui_policy_action></record_update>]]></payload>
+  <remote_update_set display_value="Service desk agent rules">ff147666251883811cf9ef36a0449417</remote_update_set>
+  <sys_id>ed2b2e0748a8b5cfe5fe225c6341caf2</sys_id>
+  <target_name>close_code</target_name>
+  <type>UI Policy Action</type>
+</sys_update_xml>
+<sys_update_xml action="INSERT_OR_UPDATE">
+  <action>INSERT_OR_UPDATE</action>
+  <category>customer</category>
+  <name>sys_ui_policy_action_871dc4452d9626d437c50adec8814ed8</name>
+  <payload><![CDATA[<?xml version="1.0" encoding="UTF-8"?><record_update table="sys_ui_policy_action"><sys_ui_policy_action action="INSERT_OR_UPDATE"><disabled>ignore</disabled><field>close_notes</field><mandatory>true</mandatory><table>incident</table><ui_policy display_value="Resolved needs a close code and close notes">ac832f90159c821280f22d2afdb8ab67</ui_policy><visible>ignore</visible><sys_id>871dc4452d9626d437c50adec8814ed8</sys_id><sys_scope display_value="Global">global</sys_scope></sys_ui_policy_action></record_update>]]></payload>
+  <remote_update_set display_value="Service desk agent rules">ff147666251883811cf9ef36a0449417</remote_update_set>
+  <sys_id>53f76875d4a164e41c6cf0937333bcbe</sys_id>
+  <target_name>close_notes</target_name>
+  <type>UI Policy Action</type>
+</sys_update_xml>
+<sys_update_xml action="INSERT_OR_UPDATE">
+  <action>INSERT_OR_UPDATE</action>
+  <category>customer</category>
+  <name>sys_ui_policy_a0003f2db74f115f278db3d2ef4299da</name>
+  <payload><![CDATA[<?xml version="1.0" encoding="UTF-8"?><record_update table="sys_ui_policy"><sys_ui_policy action="INSERT_OR_UPDATE"><active>true</active><conditions>requested_by=javascript:gs.getUserID()^EQ</conditions><global>true</global><inherit>false</inherit><on_load>true</on_load><order>100</order><reverse_if_false>true</reverse_if_false><run_scripts>false</run_scripts><short_description>Requester cannot approve their own change</short_description><table>change_request</table><ui_type>10</ui_type><sys_id>a0003f2db74f115f278db3d2ef4299da</sys_id><sys_scope display_value="Global">global</sys_scope></sys_ui_policy></record_update>]]></payload>
+  <remote_update_set display_value="Service desk agent rules">ff147666251883811cf9ef36a0449417</remote_update_set>
+  <sys_id>76708da5fce5ff1565a3653652298e2e</sys_id>
+  <target_name>Requester cannot approve their own change</target_name>
+  <type>UI Policy</type>
+</sys_update_xml>
+<sys_update_xml action="INSERT_OR_UPDATE">
+  <action>INSERT_OR_UPDATE</action>
+  <category>customer</category>
+  <name>sys_ui_policy_action_645a456224c0697a2be4e2b480a3bc18</name>
+  <payload><![CDATA[<?xml version="1.0" encoding="UTF-8"?><record_update table="sys_ui_policy_action"><sys_ui_policy_action action="INSERT_OR_UPDATE"><disabled>true</disabled><field>u_approver</field><mandatory>ignore</mandatory><table>change_request</table><ui_policy display_value="Requester cannot approve their own change">a0003f2db74f115f278db3d2ef4299da</ui_policy><visible>ignore</visible><sys_id>645a456224c0697a2be4e2b480a3bc18</sys_id><sys_scope display_value="Global">global</sys_scope></sys_ui_policy_action></record_update>]]></payload>
+  <remote_update_set display_value="Service desk agent rules">ff147666251883811cf9ef36a0449417</remote_update_set>
+  <sys_id>b7c67b1d1d88eba7095cb098c1afddda</sys_id>
+  <target_name>u_approver</target_name>
+  <type>UI Policy Action</type>
+</sys_update_xml>
+<sys_update_xml action="INSERT_OR_UPDATE">
+  <action>INSERT_OR_UPDATE</action>
+  <category>customer</category>
+  <name>sys_ui_policy_ed8039760545eb189a0a22034dcd0a68</name>
+  <payload><![CDATA[<?xml version="1.0" encoding="UTF-8"?><record_update table="sys_ui_policy"><sys_ui_policy action="INSERT_OR_UPDATE"><active>true</active><conditions>cat_item=laptop^EQ</conditions><global>true</global><inherit>false</inherit><on_load>true</on_load><order>100</order><reverse_if_false>true</reverse_if_false><run_scripts>false</run_scripts><short_description>Laptop order needs a reason</short_description><table>sc_req_item</table><ui_type>10</ui_type><sys_id>ed8039760545eb189a0a22034dcd0a68</sys_id><sys_scope display_value="Global">global</sys_scope></sys_ui_policy></record_update>]]></payload>
+  <remote_update_set display_value="Service desk agent rules">ff147666251883811cf9ef36a0449417</remote_update_set>
+  <sys_id>2612913d941dbf2e9807e2dc0312885c</sys_id>
+  <target_name>Laptop order needs a reason</target_name>
+  <type>UI Policy</type>
+</sys_update_xml>
+<sys_update_xml action="INSERT_OR_UPDATE">
+  <action>INSERT_OR_UPDATE</action>
+  <category>customer</category>
+  <name>sys_ui_policy_action_91d92b86dc895d597c0ab98f31a1df84</name>
+  <payload><![CDATA[<?xml version="1.0" encoding="UTF-8"?><record_update table="sys_ui_policy_action"><sys_ui_policy_action action="INSERT_OR_UPDATE"><disabled>ignore</disabled><field>u_justification</field><mandatory>true</mandatory><table>sc_req_item</table><ui_policy display_value="Laptop order needs a reason">ed8039760545eb189a0a22034dcd0a68</ui_policy><visible>true</visible><sys_id>91d92b86dc895d597c0ab98f31a1df84</sys_id><sys_scope display_value="Global">global</sys_scope></sys_ui_policy_action></record_update>]]></payload>
+  <remote_update_set display_value="Service desk agent rules">ff147666251883811cf9ef36a0449417</remote_update_set>
+  <sys_id>c2257229817ceaab93ab49c0dfe7ff56</sys_id>
+  <target_name>u_justification</target_name>
+  <type>UI Policy Action</type>
+</sys_update_xml>
+<sys_update_xml action="INSERT_OR_UPDATE">
+  <action>INSERT_OR_UPDATE</action>
+  <category>customer</category>
+  <name>sys_data_policy2_ae0a0efaddf69804ff88df414280f9a3</name>
+  <payload><![CDATA[<?xml version="1.0" encoding="UTF-8"?><record_update table="sys_data_policy2"><sys_data_policy2 action="INSERT_OR_UPDATE"><active>true</active><apply_import_set>true</apply_import_set><apply_soap>true</apply_soap><conditions>cat_item=laptop^EQ</conditions><enforce_ui>false</enforce_ui><inherit>false</inherit><model_table>sc_req_item</model_table><reverse_if_false>true</reverse_if_false><short_description>Laptop order needs a reason</short_description><sys_id>ae0a0efaddf69804ff88df414280f9a3</sys_id><sys_scope display_value="Global">global</sys_scope></sys_data_policy2></record_update>]]></payload>
+  <remote_update_set display_value="Service desk agent rules">ff147666251883811cf9ef36a0449417</remote_update_set>
+  <sys_id>c7f5b5e902e2f623b748fb0787379586</sys_id>
+  <target_name>Laptop order needs a reason</target_name>
+  <type>Data Policy</type>
+</sys_update_xml>
+<sys_update_xml action="INSERT_OR_UPDATE">
+  <action>INSERT_OR_UPDATE</action>
+  <category>customer</category>
+  <name>sys_data_policy_rule_86217a47e536f8dbaec08391f7b4bc68</name>
+  <payload><![CDATA[<?xml version="1.0" encoding="UTF-8"?><record_update table="sys_data_policy_rule"><sys_data_policy_rule action="INSERT_OR_UPDATE"><disabled>ignore</disabled><field>u_justification</field><mandatory>true</mandatory><sys_data_policy display_value="Laptop order needs a reason">ae0a0efaddf69804ff88df414280f9a3</sys_data_policy><table>sc_req_item</table><sys_id>86217a47e536f8dbaec08391f7b4bc68</sys_id><sys_scope display_value="Global">global</sys_scope></sys_data_policy_rule></record_update>]]></payload>
+  <remote_update_set display_value="Service desk agent rules">ff147666251883811cf9ef36a0449417</remote_update_set>
+  <sys_id>a710193f300ab2671efd1015328d2e1e</sys_id>
+  <target_name>u_justification</target_name>
+  <type>Data Policy Rule</type>
+</sys_update_xml>
+<sys_update_xml action="INSERT_OR_UPDATE">
+  <action>INSERT_OR_UPDATE</action>
+  <category>customer</category>
+  <name>sys_data_policy2_376a689028c783d763c4e45fdc9dbb02</name>
+  <payload><![CDATA[<?xml version="1.0" encoding="UTF-8"?><record_update table="sys_data_policy2"><sys_data_policy2 action="INSERT_OR_UPDATE"><active>false</active><apply_import_set>true</apply_import_set><apply_soap>true</apply_soap><conditions>state=6^EQ</conditions><enforce_ui>false</enforce_ui><inherit>false</inherit><model_table>incident</model_table><reverse_if_false>true</reverse_if_false><short_description>Close notes (switched off during migration)</short_description><sys_id>376a689028c783d763c4e45fdc9dbb02</sys_id><sys_scope display_value="Global">global</sys_scope></sys_data_policy2></record_update>]]></payload>
+  <remote_update_set display_value="Service desk agent rules">ff147666251883811cf9ef36a0449417</remote_update_set>
+  <sys_id>5d808e1e422c16a71f10b8e88bff56e6</sys_id>
+  <target_name>Close notes (switched off during migration)</target_name>
+  <type>Data Policy</type>
+</sys_update_xml>
+<sys_update_xml action="INSERT_OR_UPDATE">
+  <action>INSERT_OR_UPDATE</action>
+  <category>customer</category>
+  <name>sys_data_policy_rule_2001b71a2971c247bd33b0b96ba00807</name>
+  <payload><![CDATA[<?xml version="1.0" encoding="UTF-8"?><record_update table="sys_data_policy_rule"><sys_data_policy_rule action="INSERT_OR_UPDATE"><disabled>ignore</disabled><field>close_notes</field><mandatory>true</mandatory><sys_data_policy display_value="Close notes (switched off during migration)">376a689028c783d763c4e45fdc9dbb02</sys_data_policy><table>incident</table><sys_id>2001b71a2971c247bd33b0b96ba00807</sys_id><sys_scope display_value="Global">global</sys_scope></sys_data_policy_rule></record_update>]]></payload>
+  <remote_update_set display_value="Service desk agent rules">ff147666251883811cf9ef36a0449417</remote_update_set>
+  <sys_id>b6182e12257bc580b834299f64cdb7be</sys_id>
+  <target_name>close_notes</target_name>
+  <type>Data Policy Rule</type>
+</sys_update_xml>
+<sys_update_xml action="INSERT_OR_UPDATE">
+  <action>INSERT_OR_UPDATE</action>
+  <category>customer</category>
+  <name>sys_script_01798694d0bda4f30124713e2b89e9e3</name>
+  <payload><![CDATA[<?xml version="1.0" encoding="UTF-8"?><record_update table="sys_script"><sys_script action="INSERT_OR_UPDATE"><abort_action>false</abort_action><action_delete>false</action_delete><action_insert>false</action_insert><action_query>false</action_query><action_update>true</action_update><active>true</active><add_message>false</add_message><advanced>true</advanced><collection>incident</collection><condition/><filter_condition>state=6^priority=1^EQ</filter_condition><name>Priority 1 needs a problem record</name><order>100</order><script>(function executeRule(current, previous /*null when async*/) {
+
+    if (current.problem_id.nil()) {
+        gs.addErrorMessage('Link a problem record before you resolve a priority 1 incident');
+        current.setAbortAction(true);
+    }
+
+})(current, previous);</script><template/><when>before</when><sys_id>01798694d0bda4f30124713e2b89e9e3</sys_id><sys_scope display_value="Global">global</sys_scope></sys_script></record_update>]]></payload>
+  <remote_update_set display_value="Service desk agent rules">ff147666251883811cf9ef36a0449417</remote_update_set>
+  <sys_id>510827d3852d93e0545038149747b476</sys_id>
+  <target_name>Priority 1 needs a problem record</target_name>
+  <type>Business Rule</type>
+</sys_update_xml>
+<sys_update_xml action="INSERT_OR_UPDATE">
+  <action>INSERT_OR_UPDATE</action>
+  <category>customer</category>
+  <name>sys_script_91ae465847488c1e6fe0bb84721ee36e</name>
+  <payload><![CDATA[<?xml version="1.0" encoding="UTF-8"?><record_update table="sys_script"><sys_script action="INSERT_OR_UPDATE"><abort_action>false</abort_action><action_delete>false</action_delete><action_insert>false</action_insert><action_query>false</action_query><action_update>true</action_update><active>true</active><add_message>false</add_message><advanced>true</advanced><collection>incident</collection><condition/><filter_condition>stateCHANGESTO6^EQ</filter_condition><name>Close child incidents</name><order>200</order><script>(function executeRule(current, previous /*null when async*/) {
+
+    var family = new IncidentFamily();
+    family.closeChildren(current);
+
+})(current, previous);</script><template/><when>after</when><sys_id>91ae465847488c1e6fe0bb84721ee36e</sys_id><sys_scope display_value="Global">global</sys_scope></sys_script></record_update>]]></payload>
+  <remote_update_set display_value="Service desk agent rules">ff147666251883811cf9ef36a0449417</remote_update_set>
+  <sys_id>51055cb5ad6ca5612a584cb03716f9e8</sys_id>
+  <target_name>Close child incidents</target_name>
+  <type>Business Rule</type>
+</sys_update_xml>
+<sys_update_xml action="INSERT_OR_UPDATE">
+  <action>INSERT_OR_UPDATE</action>
+  <category>customer</category>
+  <name>sys_script_b9bb221a7743f34198fcef213c227d66</name>
+  <payload><![CDATA[<?xml version="1.0" encoding="UTF-8"?><record_update table="sys_script"><sys_script action="INSERT_OR_UPDATE"><abort_action>false</abort_action><action_delete>false</action_delete><action_insert>false</action_insert><action_query>false</action_query><action_update>true</action_update><active>true</active><add_message>false</add_message><advanced>true</advanced><collection>incident</collection><condition/><filter_condition>stateCHANGESTO7^parent_incidentISNOTEMPTY^EQ</filter_condition><name>Tell the caller a child incident is closed</name><order>300</order><script>(function executeRule(current, previous /*null when async*/) {
+
+    gs.eventQueue('incident.child.closed', current, current.caller_id, current.number);
+
+})(current, previous);</script><template/><when>after</when><sys_id>b9bb221a7743f34198fcef213c227d66</sys_id><sys_scope display_value="Global">global</sys_scope></sys_script></record_update>]]></payload>
+  <remote_update_set display_value="Service desk agent rules">ff147666251883811cf9ef36a0449417</remote_update_set>
+  <sys_id>c45ff00b14892bab00e2c677218f210e</sys_id>
+  <target_name>Tell the caller a child incident is closed</target_name>
+  <type>Business Rule</type>
+</sys_update_xml>
+<sys_update_xml action="INSERT_OR_UPDATE">
+  <action>INSERT_OR_UPDATE</action>
+  <category>customer</category>
+  <name>sys_script_aea593e4c9d3bb496b483cc765f7b57e</name>
+  <payload><![CDATA[<?xml version="1.0" encoding="UTF-8"?><record_update table="sys_script"><sys_script action="INSERT_OR_UPDATE"><abort_action>false</abort_action><action_delete>false</action_delete><action_insert>false</action_insert><action_query>false</action_query><action_update>true</action_update><active>true</active><add_message>false</add_message><advanced>true</advanced><collection>incident</collection><condition/><filter_condition>assignment_groupCHANGES^assignment_groupISNOTEMPTY^EQ</filter_condition><name>Page the on-call person at night</name><order>400</order><script>(function executeRule(current, previous /*null when async*/) {
+
+    var hour = parseInt(new GlideDateTime().getDisplayValue().substring(11, 13), 10);
+    if (hour &gt;= 20 || hour &lt; 7) {
+        gs.eventQueue('incident.oncall.page', current, current.assignment_group.manager, '');
+    }
+
+})(current, previous);</script><template/><when>after</when><sys_id>aea593e4c9d3bb496b483cc765f7b57e</sys_id><sys_scope display_value="Global">global</sys_scope></sys_script></record_update>]]></payload>
+  <remote_update_set display_value="Service desk agent rules">ff147666251883811cf9ef36a0449417</remote_update_set>
+  <sys_id>c1797d1e590ae70afc7da552e6652735</sys_id>
+  <target_name>Page the on-call person at night</target_name>
+  <type>Business Rule</type>
+</sys_update_xml>
+<sys_update_xml action="INSERT_OR_UPDATE">
+  <action>INSERT_OR_UPDATE</action>
+  <category>customer</category>
+  <name>sys_script_f1b25ccd25ad0deda6d3e0c78c7dddea</name>
+  <payload><![CDATA[<?xml version="1.0" encoding="UTF-8"?><record_update table="sys_script"><sys_script action="INSERT_OR_UPDATE"><abort_action>false</abort_action><action_delete>false</action_delete><action_insert>false</action_insert><action_query>false</action_query><action_update>true</action_update><active>true</active><add_message>false</add_message><advanced>true</advanced><collection>change_request</collection><condition/><filter_condition>u_approverCHANGES^u_approverISNOTEMPTY^EQ</filter_condition><name>Approver set means approved</name><order>100</order><script>(function executeRule(current, previous /*null when async*/) {
+
+    current.approval = 'approved';
+    current.state = '-2';
+
+})(current, previous);</script><template/><when>before</when><sys_id>f1b25ccd25ad0deda6d3e0c78c7dddea</sys_id><sys_scope display_value="Global">global</sys_scope></sys_script></record_update>]]></payload>
+  <remote_update_set display_value="Service desk agent rules">ff147666251883811cf9ef36a0449417</remote_update_set>
+  <sys_id>a72bfcc6c4aeef9dfdd7d828d47f9c9f</sys_id>
+  <target_name>Approver set means approved</target_name>
+  <type>Business Rule</type>
+</sys_update_xml>
+<sys_update_xml action="INSERT_OR_UPDATE">
+  <action>INSERT_OR_UPDATE</action>
+  <category>customer</category>
+  <name>sys_script_8493397db3f6651dda979100e205c75c</name>
+  <payload><![CDATA[<?xml version="1.0" encoding="UTF-8"?><record_update table="sys_script"><sys_script action="INSERT_OR_UPDATE"><abort_action>false</abort_action><action_delete>false</action_delete><action_insert>false</action_insert><action_query>false</action_query><action_update>true</action_update><active>true</active><add_message>false</add_message><advanced>true</advanced><collection>cmdb_ci_server</collection><condition/><filter_condition>operational_statusCHANGES^EQ</filter_condition><name>Server lifecycle</name><order>100</order><script>(function executeRule(current, previous /*null when async*/) {
+
+    new ServerLifecycle().statusChanged(current);
+
+})(current, previous);</script><template/><when>after</when><sys_id>8493397db3f6651dda979100e205c75c</sys_id><sys_scope display_value="Global">global</sys_scope></sys_script></record_update>]]></payload>
+  <remote_update_set display_value="Service desk agent rules">ff147666251883811cf9ef36a0449417</remote_update_set>
+  <sys_id>caddc8dee3387d086ea98b4ec4347808</sys_id>
+  <target_name>Server lifecycle</target_name>
+  <type>Business Rule</type>
+</sys_update_xml>
+<sys_update_xml action="INSERT_OR_UPDATE">
+  <action>INSERT_OR_UPDATE</action>
+  <category>customer</category>
+  <name>sys_script_include_1e15902ccd67ba317c36627b5694cb1c</name>
+  <payload><![CDATA[<?xml version="1.0" encoding="UTF-8"?><record_update table="sys_script_include"><sys_script_include action="INSERT_OR_UPDATE"><access>package_private</access><active>true</active><api_name>global.IncidentFamily</api_name><client_callable>false</client_callable><name>IncidentFamily</name><script>var IncidentFamily = Class.create();
+IncidentFamily.prototype = {
+    initialize: function() {
+        this.table = 'incident';
+    },
+
+    closeChildren: function(parent) {
+        var child = new GlideRecord(this.table);
+        child.addQuery('parent_incident', parent.sys_id);
+        child.addQuery('active', true);
+        child.query();
+        while (child.next()) {
+            child.state = 7;
+            child.active = false;
+            child.close_notes = 'Closed with ' + parent.number;
+            child.update();
+        }
+    },
+
+    type: 'IncidentFamily'
+};</script><sys_id>1e15902ccd67ba317c36627b5694cb1c</sys_id><sys_scope display_value="Global">global</sys_scope></sys_script_include></record_update>]]></payload>
+  <remote_update_set display_value="Service desk agent rules">ff147666251883811cf9ef36a0449417</remote_update_set>
+  <sys_id>c28918ee501f5e20f0e3cf14ba9a9d8c</sys_id>
+  <target_name>IncidentFamily</target_name>
+  <type>Script Include</type>
+</sys_update_xml>
+<sys_update_xml action="INSERT_OR_UPDATE">
+  <action>INSERT_OR_UPDATE</action>
+  <category>customer</category>
+  <name>sysevent_email_action_c3c6769eaf32e7b1b4e6163fbbd8b66a</name>
+  <payload><![CDATA[<?xml version="1.0" encoding="UTF-8"?><record_update table="sysevent_email_action"><sysevent_email_action action="INSERT_OR_UPDATE"><action_insert>false</action_insert><action_update>false</action_update><active>true</active><collection>incident</collection><condition/><event_name>incident.child.closed</event_name><event_parm_1>true</event_parm_1><event_parm_2>false</event_parm_2><generation_type>event</generation_type><name>Child incident closed</name><recipient_fields/><recipient_groups/><recipient_users/><subject>Your incident ${number} is closed</subject><sys_id>c3c6769eaf32e7b1b4e6163fbbd8b66a</sys_id><sys_scope display_value="Global">global</sys_scope></sysevent_email_action></record_update>]]></payload>
+  <remote_update_set display_value="Service desk agent rules">ff147666251883811cf9ef36a0449417</remote_update_set>
+  <sys_id>3c9af5420e9b8e537265e74f0f369a74</sys_id>
+  <target_name>Child incident closed</target_name>
+  <type>Notification</type>
+</sys_update_xml>
+<sys_update_xml action="INSERT_OR_UPDATE">
+  <action>INSERT_OR_UPDATE</action>
+  <category>customer</category>
+  <name>sysevent_email_action_5a93d689bf6a5a1544b963f247947425</name>
+  <payload><![CDATA[<?xml version="1.0" encoding="UTF-8"?><record_update table="sysevent_email_action"><sysevent_email_action action="INSERT_OR_UPDATE"><action_insert>false</action_insert><action_update>false</action_update><active>true</active><collection>incident</collection><condition/><event_name>incident.oncall.page</event_name><event_parm_1>true</event_parm_1><event_parm_2>false</event_parm_2><generation_type>event</generation_type><name>On-call page</name><recipient_fields/><recipient_groups/><recipient_users/><subject>${number} is now with your group</subject><sys_id>5a93d689bf6a5a1544b963f247947425</sys_id><sys_scope display_value="Global">global</sys_scope></sysevent_email_action></record_update>]]></payload>
+  <remote_update_set display_value="Service desk agent rules">ff147666251883811cf9ef36a0449417</remote_update_set>
+  <sys_id>551fbf4ea04b9c91ae2951f809f83313</sys_id>
+  <target_name>On-call page</target_name>
+  <type>Notification</type>
+</sys_update_xml>
+<sys_update_xml action="INSERT_OR_UPDATE">
+  <action>INSERT_OR_UPDATE</action>
+  <category>customer</category>
+  <name>sys_security_acl_3779e121885c6eb1740205971a2ed685</name>
+  <payload><![CDATA[<?xml version="1.0" encoding="UTF-8"?><record_update table="sys_security_acl"><sys_security_acl action="INSERT_OR_UPDATE"><active>true</active><admin_overrides>true</admin_overrides><advanced>false</advanced><condition/><name>incident</name><operation>write</operation><script/><type>record</type><sys_id>3779e121885c6eb1740205971a2ed685</sys_id><sys_scope display_value="Global">global</sys_scope></sys_security_acl></record_update>]]></payload>
+  <remote_update_set display_value="Service desk agent rules">ff147666251883811cf9ef36a0449417</remote_update_set>
+  <sys_id>d0ca0ea824417a93fd93089a128547f9</sys_id>
+  <target_name>incident</target_name>
+  <type>Access Control</type>
+</sys_update_xml>
+<sys_update_xml action="INSERT_OR_UPDATE">
+  <action>INSERT_OR_UPDATE</action>
+  <category>customer</category>
+  <name>sys_security_acl_role_f2cc390658972e0ce58e5dfbde507345</name>
+  <payload><![CDATA[<?xml version="1.0" encoding="UTF-8"?><record_update table="sys_security_acl_role"><sys_security_acl_role action="INSERT_OR_UPDATE"><sys_security_acl display_value="incident">3779e121885c6eb1740205971a2ed685</sys_security_acl><sys_user_role display_value="itil">abaf1f37c4c0d5db9bcd9464dd7f65a1</sys_user_role><sys_id>f2cc390658972e0ce58e5dfbde507345</sys_id><sys_scope display_value="Global">global</sys_scope></sys_security_acl_role></record_update>]]></payload>
+  <remote_update_set display_value="Service desk agent rules">ff147666251883811cf9ef36a0449417</remote_update_set>
+  <sys_id>82138c06a156fd20593caf3fcf3e920d</sys_id>
+  <target_name>incident.itil</target_name>
+  <type>Access Roles</type>
+</sys_update_xml>
+<sys_update_xml action="INSERT_OR_UPDATE">
+  <action>INSERT_OR_UPDATE</action>
+  <category>customer</category>
+  <name>sys_security_acl_4592f103faba1ebe96c38792073dbc2f</name>
+  <payload><![CDATA[<?xml version="1.0" encoding="UTF-8"?><record_update table="sys_security_acl"><sys_security_acl action="INSERT_OR_UPDATE"><active>true</active><admin_overrides>true</admin_overrides><advanced>false</advanced><condition/><name>change_request</name><operation>write</operation><script/><type>record</type><sys_id>4592f103faba1ebe96c38792073dbc2f</sys_id><sys_scope display_value="Global">global</sys_scope></sys_security_acl></record_update>]]></payload>
+  <remote_update_set display_value="Service desk agent rules">ff147666251883811cf9ef36a0449417</remote_update_set>
+  <sys_id>fdea8edcf71c04db363d95c06da4c880</sys_id>
+  <target_name>change_request</target_name>
+  <type>Access Control</type>
+</sys_update_xml>
+<sys_update_xml action="INSERT_OR_UPDATE">
+  <action>INSERT_OR_UPDATE</action>
+  <category>customer</category>
+  <name>sys_security_acl_role_003dca8fd33136e0165f3a0f7213e087</name>
+  <payload><![CDATA[<?xml version="1.0" encoding="UTF-8"?><record_update table="sys_security_acl_role"><sys_security_acl_role action="INSERT_OR_UPDATE"><sys_security_acl display_value="change_request">4592f103faba1ebe96c38792073dbc2f</sys_security_acl><sys_user_role display_value="itil">abaf1f37c4c0d5db9bcd9464dd7f65a1</sys_user_role><sys_id>003dca8fd33136e0165f3a0f7213e087</sys_id><sys_scope display_value="Global">global</sys_scope></sys_security_acl_role></record_update>]]></payload>
+  <remote_update_set display_value="Service desk agent rules">ff147666251883811cf9ef36a0449417</remote_update_set>
+  <sys_id>9b751956a0b1f096a3c8bae84dab67d6</sys_id>
+  <target_name>change_request.itil</target_name>
+  <type>Access Roles</type>
+</sys_update_xml>
+<sys_update_xml action="INSERT_OR_UPDATE">
+  <action>INSERT_OR_UPDATE</action>
+  <category>customer</category>
+  <name>sys_security_acl_5ff6f8e1bacfdf138bf6e6eab155f3a2</name>
+  <payload><![CDATA[<?xml version="1.0" encoding="UTF-8"?><record_update table="sys_security_acl"><sys_security_acl action="INSERT_OR_UPDATE"><active>true</active><admin_overrides>true</admin_overrides><advanced>false</advanced><condition/><name>sc_req_item</name><operation>create</operation><script/><type>record</type><sys_id>5ff6f8e1bacfdf138bf6e6eab155f3a2</sys_id><sys_scope display_value="Global">global</sys_scope></sys_security_acl></record_update>]]></payload>
+  <remote_update_set display_value="Service desk agent rules">ff147666251883811cf9ef36a0449417</remote_update_set>
+  <sys_id>0c5e9cb840b2ac3f1ed03de6305833c5</sys_id>
+  <target_name>sc_req_item</target_name>
+  <type>Access Control</type>
+</sys_update_xml>
+<sys_update_xml action="INSERT_OR_UPDATE">
+  <action>INSERT_OR_UPDATE</action>
+  <category>customer</category>
+  <name>sys_security_acl_role_d2ef370f7989b56306d7c1422e7371ef</name>
+  <payload><![CDATA[<?xml version="1.0" encoding="UTF-8"?><record_update table="sys_security_acl_role"><sys_security_acl_role action="INSERT_OR_UPDATE"><sys_security_acl display_value="sc_req_item">5ff6f8e1bacfdf138bf6e6eab155f3a2</sys_security_acl><sys_user_role display_value="itil">abaf1f37c4c0d5db9bcd9464dd7f65a1</sys_user_role><sys_id>d2ef370f7989b56306d7c1422e7371ef</sys_id><sys_scope display_value="Global">global</sys_scope></sys_security_acl_role></record_update>]]></payload>
+  <remote_update_set display_value="Service desk agent rules">ff147666251883811cf9ef36a0449417</remote_update_set>
+  <sys_id>c07c1b417d4010db9d0603c071b73001</sys_id>
+  <target_name>sc_req_item.itil</target_name>
+  <type>Access Roles</type>
+</sys_update_xml>
+<sys_update_xml action="INSERT_OR_UPDATE">
+  <action>INSERT_OR_UPDATE</action>
+  <category>customer</category>
+  <name>sys_security_acl_1180e35c86f3dd4857f08ed6eecff911</name>
+  <payload><![CDATA[<?xml version="1.0" encoding="UTF-8"?><record_update table="sys_security_acl"><sys_security_acl action="INSERT_OR_UPDATE"><active>true</active><admin_overrides>true</admin_overrides><advanced>false</advanced><condition/><name>cmdb_ci_server</name><operation>write</operation><script/><type>record</type><sys_id>1180e35c86f3dd4857f08ed6eecff911</sys_id><sys_scope display_value="Global">global</sys_scope></sys_security_acl></record_update>]]></payload>
+  <remote_update_set display_value="Service desk agent rules">ff147666251883811cf9ef36a0449417</remote_update_set>
+  <sys_id>c1d69ed01167fae5eebea53f52435853</sys_id>
+  <target_name>cmdb_ci_server</target_name>
+  <type>Access Control</type>
+</sys_update_xml>
+<sys_update_xml action="INSERT_OR_UPDATE">
+  <action>INSERT_OR_UPDATE</action>
+  <category>customer</category>
+  <name>sys_security_acl_role_702f051aa9faefe5c89f6fab21331f94</name>
+  <payload><![CDATA[<?xml version="1.0" encoding="UTF-8"?><record_update table="sys_security_acl_role"><sys_security_acl_role action="INSERT_OR_UPDATE"><sys_security_acl display_value="cmdb_ci_server">1180e35c86f3dd4857f08ed6eecff911</sys_security_acl><sys_user_role display_value="itil">abaf1f37c4c0d5db9bcd9464dd7f65a1</sys_user_role><sys_id>702f051aa9faefe5c89f6fab21331f94</sys_id><sys_scope display_value="Global">global</sys_scope></sys_security_acl_role></record_update>]]></payload>
+  <remote_update_set display_value="Service desk agent rules">ff147666251883811cf9ef36a0449417</remote_update_set>
+  <sys_id>c8310812457d4c811cdde250cff4c657</sys_id>
+  <target_name>cmdb_ci_server.itil</target_name>
+  <type>Access Roles</type>
+</sys_update_xml>
+<sys_update_xml action="INSERT_OR_UPDATE">
+  <action>INSERT_OR_UPDATE</action>
+  <category>customer</category>
+  <name>sys_security_acl_6a227812c6d3474f1a740aeaff17f4b5</name>
+  <payload><![CDATA[<?xml version="1.0" encoding="UTF-8"?><record_update table="sys_security_acl"><sys_security_acl action="INSERT_OR_UPDATE"><active>true</active><admin_overrides>true</admin_overrides><advanced>false</advanced><condition/><name>problem</name><operation>write</operation><script/><type>record</type><sys_id>6a227812c6d3474f1a740aeaff17f4b5</sys_id><sys_scope display_value="Global">global</sys_scope></sys_security_acl></record_update>]]></payload>
+  <remote_update_set display_value="Service desk agent rules">ff147666251883811cf9ef36a0449417</remote_update_set>
+  <sys_id>8d9f142cf8c67781af37e4af705d899e</sys_id>
+  <target_name>problem</target_name>
+  <type>Access Control</type>
+</sys_update_xml>
+<sys_update_xml action="INSERT_OR_UPDATE">
+  <action>INSERT_OR_UPDATE</action>
+  <category>customer</category>
+  <name>sys_security_acl_role_fa11fa4e80f5da565e6bc929d705c057</name>
+  <payload><![CDATA[<?xml version="1.0" encoding="UTF-8"?><record_update table="sys_security_acl_role"><sys_security_acl_role action="INSERT_OR_UPDATE"><sys_security_acl display_value="problem">6a227812c6d3474f1a740aeaff17f4b5</sys_security_acl><sys_user_role display_value="itil">abaf1f37c4c0d5db9bcd9464dd7f65a1</sys_user_role><sys_id>fa11fa4e80f5da565e6bc929d705c057</sys_id><sys_scope display_value="Global">global</sys_scope></sys_security_acl_role></record_update>]]></payload>
+  <remote_update_set display_value="Service desk agent rules">ff147666251883811cf9ef36a0449417</remote_update_set>
+  <sys_id>f6d52e3b2d1507fc0fdffceda2f2a448</sys_id>
+  <target_name>problem.itil</target_name>
+  <type>Access Roles</type>
+</sys_update_xml>
+<sys_update_xml action="INSERT_OR_UPDATE">
+  <action>INSERT_OR_UPDATE</action>
+  <category>customer</category>
+  <name>sys_security_acl_f9d4f1219dae0dc0e2cbcee978832ac8</name>
+  <payload><![CDATA[<?xml version="1.0" encoding="UTF-8"?><record_update table="sys_security_acl"><sys_security_acl action="INSERT_OR_UPDATE"><active>true</active><admin_overrides>true</admin_overrides><advanced>false</advanced><condition/><name>cmdb_ci_server</name><operation>delete</operation><script/><type>record</type><sys_id>f9d4f1219dae0dc0e2cbcee978832ac8</sys_id><sys_scope display_value="Global">global</sys_scope></sys_security_acl></record_update>]]></payload>
+  <remote_update_set display_value="Service desk agent rules">ff147666251883811cf9ef36a0449417</remote_update_set>
+  <sys_id>4bf8ec52fc61a9eb092ecd3bb4209415</sys_id>
+  <target_name>cmdb_ci_server</target_name>
+  <type>Access Control</type>
+</sys_update_xml>
+<sys_update_xml action="INSERT_OR_UPDATE">
+  <action>INSERT_OR_UPDATE</action>
+  <category>customer</category>
+  <name>sys_security_acl_role_8f216099d8faf9f75e17f9f55af57d2a</name>
+  <payload><![CDATA[<?xml version="1.0" encoding="UTF-8"?><record_update table="sys_security_acl_role"><sys_security_acl_role action="INSERT_OR_UPDATE"><sys_security_acl display_value="cmdb_ci_server">f9d4f1219dae0dc0e2cbcee978832ac8</sys_security_acl><sys_user_role display_value="itil">abaf1f37c4c0d5db9bcd9464dd7f65a1</sys_user_role><sys_id>8f216099d8faf9f75e17f9f55af57d2a</sys_id><sys_scope display_value="Global">global</sys_scope></sys_security_acl_role></record_update>]]></payload>
+  <remote_update_set display_value="Service desk agent rules">ff147666251883811cf9ef36a0449417</remote_update_set>
+  <sys_id>56b04929782b132441aa2694d4714e3d</sys_id>
+  <target_name>cmdb_ci_server.itil</target_name>
+  <type>Access Roles</type>
+</sys_update_xml>
+<sys_update_xml action="INSERT_OR_UPDATE">
+  <action>INSERT_OR_UPDATE</action>
+  <category>customer</category>
+  <name>sys_security_acl_016d69b704cd1031e9d48c1fba6b9150</name>
+  <payload><![CDATA[<?xml version="1.0" encoding="UTF-8"?><record_update table="sys_security_acl"><sys_security_acl action="INSERT_OR_UPDATE"><active>true</active><admin_overrides>true</admin_overrides><advanced>false</advanced><condition/><name>sys_user</name><operation>write</operation><script/><type>record</type><sys_id>016d69b704cd1031e9d48c1fba6b9150</sys_id><sys_scope display_value="Global">global</sys_scope></sys_security_acl></record_update>]]></payload>
+  <remote_update_set display_value="Service desk agent rules">ff147666251883811cf9ef36a0449417</remote_update_set>
+  <sys_id>47a14adf3f97d7525d3746a30fb20543</sys_id>
+  <target_name>sys_user</target_name>
+  <type>Access Control</type>
+</sys_update_xml>
+<sys_update_xml action="INSERT_OR_UPDATE">
+  <action>INSERT_OR_UPDATE</action>
+  <category>customer</category>
+  <name>sys_security_acl_role_123b32f0eef03f1e7a45075ee95ab125</name>
+  <payload><![CDATA[<?xml version="1.0" encoding="UTF-8"?><record_update table="sys_security_acl_role"><sys_security_acl_role action="INSERT_OR_UPDATE"><sys_security_acl display_value="sys_user">016d69b704cd1031e9d48c1fba6b9150</sys_security_acl><sys_user_role display_value="user_admin">07531dae0f6af97879a07b83c9199a5b</sys_user_role><sys_id>123b32f0eef03f1e7a45075ee95ab125</sys_id><sys_scope display_value="Global">global</sys_scope></sys_security_acl_role></record_update>]]></payload>
+  <remote_update_set display_value="Service desk agent rules">ff147666251883811cf9ef36a0449417</remote_update_set>
+  <sys_id>38c6af4cd6d204636bcb4e501e33827c</sys_id>
+  <target_name>sys_user.user_admin</target_name>
+  <type>Access Roles</type>
+</sys_update_xml>
+<sys_update_xml action="INSERT_OR_UPDATE">
+  <action>INSERT_OR_UPDATE</action>
+  <category>customer</category>
+  <name>sys_dictionary_b8d5ca1d9452a163a8f88b8d20f5930f</name>
+  <payload><![CDATA[<?xml version="1.0" encoding="UTF-8"?><record_update table="sys_dictionary"><sys_dictionary action="INSERT_OR_UPDATE"><active>true</active><choice>1</choice><column_label>Close code</column_label><element>close_code</element><internal_type>string</internal_type><mandatory>false</mandatory><max_length>40</max_length><name>incident</name><read_only>false</read_only><reference/><sys_id>b8d5ca1d9452a163a8f88b8d20f5930f</sys_id><sys_scope display_value="Global">global</sys_scope></sys_dictionary></record_update>]]></payload>
+  <remote_update_set display_value="Service desk agent rules">ff147666251883811cf9ef36a0449417</remote_update_set>
+  <sys_id>d68a93dd5fac537d949aca84ea5fae11</sys_id>
+  <target_name>incident.close_code</target_name>
+  <type>Dictionary</type>
+</sys_update_xml>
+<sys_update_xml action="INSERT_OR_UPDATE">
+  <action>INSERT_OR_UPDATE</action>
+  <category>customer</category>
+  <name>sys_dictionary_84741ea5b0bd77377b544e8ff16f36cd</name>
+  <payload><![CDATA[<?xml version="1.0" encoding="UTF-8"?><record_update table="sys_dictionary"><sys_dictionary action="INSERT_OR_UPDATE"><active>true</active><choice>0</choice><column_label>Close notes</column_label><element>close_notes</element><internal_type>string</internal_type><mandatory>false</mandatory><max_length>4000</max_length><name>incident</name><read_only>false</read_only><reference/><sys_id>84741ea5b0bd77377b544e8ff16f36cd</sys_id><sys_scope display_value="Global">global</sys_scope></sys_dictionary></record_update>]]></payload>
+  <remote_update_set display_value="Service desk agent rules">ff147666251883811cf9ef36a0449417</remote_update_set>
+  <sys_id>b17eca209a4c7aa4a4db482cf67aef32</sys_id>
+  <target_name>incident.close_notes</target_name>
+  <type>Dictionary</type>
+</sys_update_xml>
+<sys_update_xml action="INSERT_OR_UPDATE">
+  <action>INSERT_OR_UPDATE</action>
+  <category>customer</category>
+  <name>sys_dictionary_dfc1d31ceb3dfac8d76b453d302dec4f</name>
+  <payload><![CDATA[<?xml version="1.0" encoding="UTF-8"?><record_update table="sys_dictionary"><sys_dictionary action="INSERT_OR_UPDATE"><active>true</active><choice>0</choice><column_label>Parent incident</column_label><element>parent_incident</element><internal_type>reference</internal_type><mandatory>false</mandatory><max_length>40</max_length><name>incident</name><read_only>false</read_only><reference>incident</reference><sys_id>dfc1d31ceb3dfac8d76b453d302dec4f</sys_id><sys_scope display_value="Global">global</sys_scope></sys_dictionary></record_update>]]></payload>
+  <remote_update_set display_value="Service desk agent rules">ff147666251883811cf9ef36a0449417</remote_update_set>
+  <sys_id>c273190ad59fb8624e6502691c042001</sys_id>
+  <target_name>incident.parent_incident</target_name>
+  <type>Dictionary</type>
+</sys_update_xml>
+<sys_update_xml action="INSERT_OR_UPDATE">
+  <action>INSERT_OR_UPDATE</action>
+  <category>customer</category>
+  <name>sys_dictionary_fc2dddc8a4875a96c509dc87b9038489</name>
+  <payload><![CDATA[<?xml version="1.0" encoding="UTF-8"?><record_update table="sys_dictionary"><sys_dictionary action="INSERT_OR_UPDATE"><active>true</active><choice>0</choice><column_label>Caller</column_label><element>caller_id</element><internal_type>reference</internal_type><mandatory>false</mandatory><max_length>40</max_length><name>incident</name><read_only>false</read_only><reference>sys_user</reference><sys_id>fc2dddc8a4875a96c509dc87b9038489</sys_id><sys_scope display_value="Global">global</sys_scope></sys_dictionary></record_update>]]></payload>
+  <remote_update_set display_value="Service desk agent rules">ff147666251883811cf9ef36a0449417</remote_update_set>
+  <sys_id>0b78700749ec031cef5b770ea43678c9</sys_id>
+  <target_name>incident.caller_id</target_name>
+  <type>Dictionary</type>
+</sys_update_xml>
+<sys_update_xml action="INSERT_OR_UPDATE">
+  <action>INSERT_OR_UPDATE</action>
+  <category>customer</category>
+  <name>sys_dictionary_1db67f821a41b03aa4cbf03a90a711d9</name>
+  <payload><![CDATA[<?xml version="1.0" encoding="UTF-8"?><record_update table="sys_dictionary"><sys_dictionary action="INSERT_OR_UPDATE"><active>true</active><choice>0</choice><column_label>Assignment group</column_label><element>assignment_group</element><internal_type>reference</internal_type><mandatory>false</mandatory><max_length>40</max_length><name>incident</name><read_only>false</read_only><reference>sys_user_group</reference><sys_id>1db67f821a41b03aa4cbf03a90a711d9</sys_id><sys_scope display_value="Global">global</sys_scope></sys_dictionary></record_update>]]></payload>
+  <remote_update_set display_value="Service desk agent rules">ff147666251883811cf9ef36a0449417</remote_update_set>
+  <sys_id>8ef2484a54f56ca751cf0356cd86a882</sys_id>
+  <target_name>incident.assignment_group</target_name>
+  <type>Dictionary</type>
+</sys_update_xml>
+<sys_update_xml action="INSERT_OR_UPDATE">
+  <action>INSERT_OR_UPDATE</action>
+  <category>customer</category>
+  <name>sys_dictionary_d1eb1c413ed9a4dabaa782617dc0be9a</name>
+  <payload><![CDATA[<?xml version="1.0" encoding="UTF-8"?><record_update table="sys_dictionary"><sys_dictionary action="INSERT_OR_UPDATE"><active>true</active><choice>0</choice><column_label>Problem</column_label><element>problem_id</element><internal_type>reference</internal_type><mandatory>false</mandatory><max_length>40</max_length><name>incident</name><read_only>false</read_only><reference>problem</reference><sys_id>d1eb1c413ed9a4dabaa782617dc0be9a</sys_id><sys_scope display_value="Global">global</sys_scope></sys_dictionary></record_update>]]></payload>
+  <remote_update_set display_value="Service desk agent rules">ff147666251883811cf9ef36a0449417</remote_update_set>
+  <sys_id>ec0939a6aa0d12e730eeab51bd78a4de</sys_id>
+  <target_name>incident.problem_id</target_name>
+  <type>Dictionary</type>
+</sys_update_xml>
+<sys_update_xml action="INSERT_OR_UPDATE">
+  <action>INSERT_OR_UPDATE</action>
+  <category>customer</category>
+  <name>sys_dictionary_ceeb66935308071d8b5fb985bc20eb4a</name>
+  <payload><![CDATA[<?xml version="1.0" encoding="UTF-8"?><record_update table="sys_dictionary"><sys_dictionary action="INSERT_OR_UPDATE"><active>true</active><choice>0</choice><column_label>Manager</column_label><element>manager</element><internal_type>reference</internal_type><mandatory>false</mandatory><max_length>40</max_length><name>sys_user_group</name><read_only>false</read_only><reference>sys_user</reference><sys_id>ceeb66935308071d8b5fb985bc20eb4a</sys_id><sys_scope display_value="Global">global</sys_scope></sys_dictionary></record_update>]]></payload>
+  <remote_update_set display_value="Service desk agent rules">ff147666251883811cf9ef36a0449417</remote_update_set>
+  <sys_id>d6c7f1c28616599fb6f53234fb943c75</sys_id>
+  <target_name>sys_user_group.manager</target_name>
+  <type>Dictionary</type>
+</sys_update_xml>
+<sys_update_xml action="INSERT_OR_UPDATE">
+  <action>INSERT_OR_UPDATE</action>
+  <category>customer</category>
+  <name>sys_dictionary_592647eb9d653a18c50c06fd143044b3</name>
+  <payload><![CDATA[<?xml version="1.0" encoding="UTF-8"?><record_update table="sys_dictionary"><sys_dictionary action="INSERT_OR_UPDATE"><active>true</active><choice>0</choice><column_label>Approver</column_label><element>u_approver</element><internal_type>reference</internal_type><mandatory>false</mandatory><max_length>40</max_length><name>change_request</name><read_only>false</read_only><reference>sys_user</reference><sys_id>592647eb9d653a18c50c06fd143044b3</sys_id><sys_scope display_value="Global">global</sys_scope></sys_dictionary></record_update>]]></payload>
+  <remote_update_set display_value="Service desk agent rules">ff147666251883811cf9ef36a0449417</remote_update_set>
+  <sys_id>12f8e0697783c3c9795db840b1991914</sys_id>
+  <target_name>change_request.u_approver</target_name>
+  <type>Dictionary</type>
+</sys_update_xml>
+<sys_update_xml action="INSERT_OR_UPDATE">
+  <action>INSERT_OR_UPDATE</action>
+  <category>customer</category>
+  <name>sys_dictionary_64f3a73deaeb58cace88507cdec345a5</name>
+  <payload><![CDATA[<?xml version="1.0" encoding="UTF-8"?><record_update table="sys_dictionary"><sys_dictionary action="INSERT_OR_UPDATE"><active>true</active><choice>0</choice><column_label>Reason for the order</column_label><element>u_justification</element><internal_type>string</internal_type><mandatory>false</mandatory><max_length>40</max_length><name>sc_req_item</name><read_only>false</read_only><reference/><sys_id>64f3a73deaeb58cace88507cdec345a5</sys_id><sys_scope display_value="Global">global</sys_scope></sys_dictionary></record_update>]]></payload>
+  <remote_update_set display_value="Service desk agent rules">ff147666251883811cf9ef36a0449417</remote_update_set>
+  <sys_id>0c39b405c50266fb4569b072d34de830</sys_id>
+  <target_name>sc_req_item.u_justification</target_name>
+  <type>Dictionary</type>
+</sys_update_xml>
+<sys_update_xml action="INSERT_OR_UPDATE">
+  <action>INSERT_OR_UPDATE</action>
+  <category>customer</category>
+  <name>sys_choice_df9d355cc89ef53ee7f57efd743c29f4</name>
+  <payload><![CDATA[<?xml version="1.0" encoding="UTF-8"?><record_update table="sys_choice"><sys_choice action="INSERT_OR_UPDATE"><element>close_code</element><inactive>false</inactive><label>Solved</label><language>en</language><name>incident</name><sequence>10</sequence><value>solved</value><sys_id>df9d355cc89ef53ee7f57efd743c29f4</sys_id><sys_scope display_value="Global">global</sys_scope></sys_choice></record_update>]]></payload>
+  <remote_update_set display_value="Service desk agent rules">ff147666251883811cf9ef36a0449417</remote_update_set>
+  <sys_id>0d74602f3945b32fbc616a816d5b7885</sys_id>
+  <target_name>incident.close_code.solved</target_name>
+  <type>Choice</type>
+</sys_update_xml>
+<sys_update_xml action="INSERT_OR_UPDATE">
+  <action>INSERT_OR_UPDATE</action>
+  <category>customer</category>
+  <name>sys_choice_4ec64157f4424684b3d0b35ea2f0dc8f</name>
+  <payload><![CDATA[<?xml version="1.0" encoding="UTF-8"?><record_update table="sys_choice"><sys_choice action="INSERT_OR_UPDATE"><element>close_code</element><inactive>false</inactive><label>Workaround given</label><language>en</language><name>incident</name><sequence>10</sequence><value>workaround</value><sys_id>4ec64157f4424684b3d0b35ea2f0dc8f</sys_id><sys_scope display_value="Global">global</sys_scope></sys_choice></record_update>]]></payload>
+  <remote_update_set display_value="Service desk agent rules">ff147666251883811cf9ef36a0449417</remote_update_set>
+  <sys_id>7068e79f2d99d32116b5685db202b3b6</sys_id>
+  <target_name>incident.close_code.workaround</target_name>
+  <type>Choice</type>
+</sys_update_xml>
+<sys_update_xml action="INSERT_OR_UPDATE">
+  <action>INSERT_OR_UPDATE</action>
+  <category>customer</category>
+  <name>sys_choice_0f4e175184d60b87f6577662afaab3c2</name>
+  <payload><![CDATA[<?xml version="1.0" encoding="UTF-8"?><record_update table="sys_choice"><sys_choice action="INSERT_OR_UPDATE"><element>close_code</element><inactive>false</inactive><label>No fault found</label><language>en</language><name>incident</name><sequence>10</sequence><value>no_fault</value><sys_id>0f4e175184d60b87f6577662afaab3c2</sys_id><sys_scope display_value="Global">global</sys_scope></sys_choice></record_update>]]></payload>
+  <remote_update_set display_value="Service desk agent rules">ff147666251883811cf9ef36a0449417</remote_update_set>
+  <sys_id>2e47f3a59b1b46d7e51c09a524b9662a</sys_id>
+  <target_name>incident.close_code.no_fault</target_name>
+  <type>Choice</type>
+</sys_update_xml>
+</unload>
