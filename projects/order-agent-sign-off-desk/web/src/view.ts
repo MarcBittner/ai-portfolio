@@ -3,6 +3,9 @@ import type { Check, Checked, Items, Line, Reading, Replay, Terms } from "./type
 export type Tab = "Checks" | "Orders" | "Read an order" | "Memo" | "Your own log";
 export const TABS: Tab[] = ["Checks", "Orders", "Read an order", "Memo", "Your own log"];
 
+export const slug = (t: Tab) => t.toLowerCase().replace(/ /g, "-");
+export const tabOf = (hash: string): Tab => TABS.find((t) => slug(t) === hash.slice(1)) ?? "Checks";
+
 export type State = {
   line: Line | null; // null: the line the server starts with
   period: string | null;
@@ -47,10 +50,15 @@ export function advice(c: Check, r: Replay): { tone: "bad" | "warn" | "calm"; te
   if (c.on && c.wrong) return { tone: "bad", text: `Without it: ${some(c.wrong, what)}, ${usd(c.wrong_value)}` };
   if (c.on && c.needless) return { tone: c.control ? "calm" : "warn", text: `Alone it caught nothing here. Costs ${cost}` };
   if (c.on) return { tone: "calm", text: "Here other checks stop the same ones" };
+  if (c.id === "limit") return { tone: "calm", text: "No limit is set. Type one to see what it stops" };
   if (c.wrong) return { tone: "bad", text: `Would stop ${some(c.wrong, what)}, ${usd(c.wrong_value)}` };
   if (c.needless) return { tone: "calm", text: `Would stop ${c.needless} more, all right. Costs ${cost}` };
   return { tone: "calm", text: "Would stop nothing more here" };
 }
+
+/** Says what the drop button takes away, before it is pressed. */
+export const idle = (dropped: string[]) =>
+  `${dropped.map((d) => `"${d}"`).join(" and ")} caught no wrong one here that the other checks missed.`;
 
 /** The buttons under the verdict, the best next step first. */
 export function steps({ verdict: { kind }, repair, trimmed, next, period, periods }: Pick<Replay, "verdict" | "repair" | "trimmed" | "next" | "period" | "periods">) {
@@ -140,7 +148,7 @@ const KEY = "order-agent-sign-off";
 export function load(): State {
   try {
     const s = JSON.parse(localStorage.getItem(KEY) ?? "null");
-    return s && typeof s === "object" ? { ...FRESH, ...s } : FRESH;
+    return s && typeof s === "object" ? { ...FRESH, ...s, opened: s.opened ?? {}, money: s.money ?? {}, readings: s.readings ?? {} } : FRESH;
   } catch {
     return FRESH;
   }

@@ -65,19 +65,22 @@ def memo(v: dict, c: dict) -> dict:
         f"{usd(m['worth'])} a quarter, and {usd(m['net_quarter'])} after running costs of {usd(t.running)}.",
         f"Building it cost {usd(t.build)}. " + (f"It is paid back after {m['payback_months']:.1f} months at full use."
                                                 if m["payback_months"] else "It does not pay this back."),
+        f"The cost of an hour, of running and of building are assumptions. The minutes come from the log of past {thing}s.",
         f"Hours saved are not cash until the team is given other work. {article} {thing} the agent hands over is counted as no time saved.", "",
         "The evidence",
         f"Past {thing}s from {c['where']}: {c['cases']:,}. The agent would have {done} {v['alone']:,} alone, {v['wrong'] or 'none'} "
         f"of them wrongly. The true share of wrong ones is below {share(v['bound'])} in 100, with 95% confidence.",
         f"The largest {thing} it would {c['verb']} alone is worth {usd(c['largest'])}.", "",
         "What stays with people",
-        *([f"- {n}: if not, a person decides" for n in c["active"]] or ["- Nothing. No check is in use."]),
+        *([f"- {n}: if not, a person decides" if thing == "order" else f'- Stopped by "{n}": a person decides'
+           for n in c["active"]] or ["- Nothing. No check is in use."]),
         *([f"- Above {usd(c['limit'])} a person decides"] if c["limit"] is not None else []), "",
         "After it is switched on",
     ]
     if v["kind"] == "confirm":
         lines.append(f"A person confirms the next {v['still_needed']:,}, about {some(v['weeks'], 'week')} at this pace. "
                      "One wrong one stops the count and brings this memo back to you.")
-    lines.append(f"After that {t.audit:g} in 100 are looked at. A new kind of {thing}, a new reader or a changed check means a new test "
+    then = "After that" if v["kind"] == "confirm" else "Of what it does alone,"
+    lines.append(f"{then} {t.audit:g} in 100 are looked at. A new kind of {thing}, a new reader or a changed check means a new test "
                  "on cases it has not seen.")
     return {"ready": ready, "text": "\n".join(lines)}

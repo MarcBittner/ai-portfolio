@@ -22,15 +22,16 @@ export function OrderView({ c }: { c: Checked }) {
           {c.blocked && <p>{c.blocked}.</p>}
           {stops.length > 0 && <ul>{stops.map((f) => <li key={f.id}><b>{f.name}: no.</b> {f.why}</li>)}</ul>}
           {!c.person && !wrong.length && <p>No check in use has anything against it.</p>}
-          {idle.length > 0 && <p>Fails too, but the check is off: {idle.map((f) => `${f.name} (${f.why})`).join("; ")}</p>}
+          {idle.length > 0 && <><p>{stops.length > 0 || c.blocked ? "Fails too, but the check is off:" : "Fails, but the check is off:"}</p>
+            <ul>{idle.map((f) => <li key={f.id}><b>{f.name}: no.</b> {f.why}</li>)}</ul></>}
         </div>
         <div className="scroll">
-          <table>
+          <table className="cards">
             <thead><tr><th></th><th>Order</th><th>Quote and account</th>{c.desk && <th>Desk booked</th>}</tr></thead>
             <tbody>
               {fields(c).map((f) => (
                 <tr key={f.field} className={f.bad ? "bad" : ""}>
-                  <th scope="row">{f.field}</th><td>{f.order}</td><td>{f.record || "-"}</td>{c.desk && <td>{f.desk || "-"}</td>}
+                  <th scope="row">{f.field}</th><td data-label="Order">{f.order}</td><td data-label="Quote and account">{f.record || "-"}</td>{c.desk && <td data-label="Desk booked">{f.desk || "-"}</td>}
                 </tr>
               ))}
             </tbody>

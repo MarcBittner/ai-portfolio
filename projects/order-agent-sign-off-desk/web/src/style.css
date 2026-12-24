@@ -93,6 +93,7 @@ thead th { font-size: 14px; color: var(--soft); font-weight: 550; white-space: n
 td.n, th.n { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
 tr.bad td, tr.bad th { background: var(--bad-bg); }
 td button.link { white-space: nowrap; }
+nav { scroll-margin-top: 8px; }
 .panel { scroll-margin-top: 12px; }
 .panel article { background: var(--paper); border: 1px solid var(--navy); border-radius: 6px; padding: 14px 18px; margin: 12px 0; }
 .order { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr); gap: 22px; margin-top: 8px; }
@@ -104,7 +105,7 @@ mark { background: var(--mark); color: inherit; }
 .decision { padding: 12px 16px; border-radius: 4px; background: var(--warn-bg); }
 .decision.good { background: var(--good-bg); }
 .decision.bad { background: var(--bad-bg); }
-.decision ul { margin: 0; padding-left: 20px; }
+.decision ul { margin: 0 0 6px; padding-left: 20px; }
 .error { background: var(--bad-bg); color: var(--bad); padding: 8px 14px; border-radius: 4px; }
 .stale .order { opacity: .5; }
 
@@ -122,4 +123,16 @@ mark { background: var(--mark); color: inherit; }
   .months b { margin-right: 8px; }
   .verdict dd { font-size: 21px; }
   .memo { padding: 14px; }
+  header { display: flex; flex-direction: column; align-items: flex-start; }
+  header .top { display: contents; }
+  header .top h1 { flex: none; }
+  header .top button { order: 1; margin-bottom: 14px; }
+  .lead { margin-bottom: 10px; }
+  table.cards, .cards tbody, .cards tr, .cards td, .cards th { display: block; }
+  .cards thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .cards tr { padding: 8px 12px; border-bottom: 1px solid var(--rule); }
+  .cards tr.bad { background: var(--bad-bg); }
+  .cards td, .cards th, .cards td.n { border: 0; padding: 2px 0; text-align: left; white-space: normal; }
+  .cards td[data-label] { display: grid; grid-template-columns: 112px minmax(0, 1fr); gap: 8px; }
+  .cards td[data-label]::before { content: attr(data-label); color: var(--soft); font-size: 14px; }
 }

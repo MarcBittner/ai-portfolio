@@ -56,7 +56,7 @@ export function Checks({ r, toggle, limit, terms }: Props) {
         })}
       </ul>
       <h2>Costs and limits</h2>
-      <p className="hint">Change a number and the verdict, the hours and the memo change with it.</p>
+      <p className="hint">The starting numbers are assumptions. Change one, and the verdict, the hours and the memo change with it.</p>
       <div className="terms">
         {FIELDS.map(([k, label, min, max]) => (
           <NumberField key={k} label={r.own ? label.replace("Orders", "Cases").replace("a booking", "a result").replace("Bookings", "Results") : label}

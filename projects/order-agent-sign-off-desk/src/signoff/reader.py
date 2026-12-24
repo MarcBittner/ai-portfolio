@@ -57,9 +57,10 @@ def number(raw: str) -> float | None:
         else:
             s = re.sub(r"[.,]", "", s[:last]) + "." + s[last + 1:]
     try:
-        return float(s)
+        value = float(s)
     except ValueError:
         return None
+    return value if value < 1e15 else None
 
 
 def day(raw: str, currency: str | None) -> date | None:
@@ -124,12 +125,13 @@ def by_rules(text: str) -> dict:
 
 
 def stands_in(raw: str, text: str) -> bool:
-    """Whole words and whole numbers only: 250 does not stand in 10,250.00."""
+    """Whole words and whole numbers only: 250 does not stand in 10,250.00, 8 not in -8 and five not in twenty-five."""
     raw, flat = " ".join(raw.split()).lower(), " ".join(text.split()).lower()
     if not raw:
         return False
-    before = r"(?<!\w)(?<!\d[.,])" if raw[0].isalnum() else ""
+    before = r"(?<!\w)(?<!\d[.,])(?<!-)(?<!-[$€£])" if raw[0].isalnum() else ""
     after = r"(?!\w|[.,]\d)" if raw[-1].isalnum() else ""
+    after += r"(?!-\w)" if raw[-1].isalpha() else ""
     return re.search(before + re.escape(raw) + after, flat) is not None
 
 

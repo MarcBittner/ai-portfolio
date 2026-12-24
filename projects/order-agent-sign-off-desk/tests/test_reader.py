@@ -71,3 +71,9 @@ def test_part_of_a_number_is_not_that_number():
 def test_order_numbers_that_mean_the_same():
     assert po_key("4500-88121") == po_key("4500 88121 Rev 1") == po_key("4500-88121 (copy)")
     assert po_key("4500-88121") != po_key("4500-88122")
+
+
+def test_a_minus_or_half_of_a_number_word_is_not_dropped():
+    assert not stands_in("8", "-8 x TLS-OV") and not stands_in("8", "price -$8")
+    assert not stands_in("five", LETTER) and not stands_in("twenty", LETTER) and stands_in("twenty-five", LETTER)
+    assert number("9" * 400) is None

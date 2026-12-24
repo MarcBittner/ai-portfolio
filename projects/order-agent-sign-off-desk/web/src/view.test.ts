@@ -1,6 +1,6 @@
 import { expect, test } from "vitest";
 import type { Check, Replay } from "./types";
-import { advice, agentKey, FRESH, longerTerms, marked, open, request, steps, toggled } from "./view";
+import { advice, agentKey, FRESH, idle, longerTerms, marked, open, request, slug, steps, TABS, tabOf, toggled } from "./view";
 
 const line = { on: ["a", "b"], limit: 5 };
 
@@ -30,6 +30,7 @@ const replay = { terms: { orders: 2400 }, counts: { cases: 240 }, own: false } a
 test("the advice scales the minutes of the sample to a quarter", () => {
   expect(advice(check, replay)).toEqual({ tone: "warn", text: "Alone it caught nothing here. Costs 10 h a quarter" });
   expect(advice({ ...check, wrong: 2, wrong_value: 1500 }, replay).text).toBe("Without it: 2 wrong bookings, $1,500");
+  expect(advice({ ...check, id: "limit", on: false, needless: 0 }, replay).text).toBe("No limit is set. Type one to see what it stops");
 });
 
 const words = (t: string, kept: object) => marked(t, kept as never).filter((p) => p.field).map((p) => `${p.field}=${p.text}`);
@@ -65,4 +66,15 @@ test("the next step under each verdict", () => {
   expect(at("used", "oct", { trimmed, next: { id: "nov", label: "November" } })).toEqual(["Try it on November"]);
   expect(at("confirm", "oct", {})).toEqual(["Read the memo"]);
   expect(at("used", "oct", {})).toEqual([]);
+});
+
+test("each tab has an address, and an unknown one leads to the checks", () => {
+  for (const t of TABS) expect(tabOf("#" + slug(t))).toBe(t);
+  expect(tabOf("#nothing")).toBe("Checks");
+  expect(tabOf("")).toBe("Checks");
+});
+
+test("the page names the checks before it drops them", () => {
+  expect(idle(["The customer has ordered before", "The order is not above the limit"])).toBe(
+    '"The customer has ordered before" and "The order is not above the limit" caught no wrong one here that the other checks missed.');
 });

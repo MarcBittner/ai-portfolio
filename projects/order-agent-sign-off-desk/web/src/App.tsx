@@ -6,7 +6,7 @@ import { Orders } from "./Orders";
 import { OwnLog } from "./OwnLog";
 import { ReadOrder } from "./ReadOrder";
 import type { Line, Replay } from "./types";
-import { FRESH, load, open, request, save, type State, type Tab, TABS, toggled } from "./view";
+import { FRESH, load, open, request, save, type State, type Tab, TABS, tabOf, slug, toggled } from "./view";
 import { Verdict } from "./Verdict";
 
 export function App() {
@@ -14,9 +14,19 @@ export function App() {
   const [replay, setReplay] = useState<Replay | null>(null);
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(true);
-  const [tab, setTab] = useState<Tab>("Checks");
+  const [tab, setTab] = useState<Tab>(() => tabOf(location.hash));
   const [draft, setDraft] = useState<{ text: string; id: string | null } | null>(null);
   const latest = useRef(0);
+  const nav = useRef<HTMLElement>(null);
+
+  // each tab has its own address, so the back button leads to the tab before and not off the page
+  useEffect(() => {
+    const follow = () => setTab(tabOf(location.hash));
+    window.addEventListener("hashchange", follow);
+    return () => window.removeEventListener("hashchange", follow);
+  }, []);
+  const show = (t: Tab) => { if (t !== tab) { location.hash = slug(t); setTab(t); } };
+  const jump = (t: Tab) => { show(t); requestAnimationFrame(() => nav.current?.scrollIntoView({ block: "start", behavior: "smooth" })); };
 
   const run = useCallback((s: State) => {
     const mine = ++latest.current;
@@ -30,7 +40,7 @@ export function App() {
   }, []);
   useEffect(() => { save(state); run(state); }, [state, run]);
 
-  const reset = () => { setState(FRESH); setDraft(null); setTab("Checks"); };
+  const reset = () => { setState(FRESH); setDraft(null); show("Checks"); window.scrollTo(0, 0); };
 
   if (!replay) {
     return (
@@ -41,7 +51,8 @@ export function App() {
       </main>
     );
   }
-  const setLine = (line: Line) => setState((s) => ({ ...s, line }));
+  // works on the newest line, so that two quick presses both count
+  const setLine = (change: (l: Line) => Line) => setState((s) => ({ ...s, line: change(s.line ?? replay.line) }));
   const go = (period: string) => setState((s) => open(s, period, replay.periods[0].id, s.line ?? replay.line));
   const total = replay.periods.reduce((n, p) => n + p.cases, 0).toLocaleString("en-US");
   const thing = replay.own ? "case" : "order";
@@ -56,33 +67,33 @@ export function App() {
         <p className="lead">
           {replay.own
             ? `Your log: ${total} past cases. The checks draw the line: a case that fails one goes to a person. The page prices each check and says whether the line holds.`
-            : `An AI agent reads customers' orders and books them in finance. Here it runs again on ${total} past orders, next to what the order desk really booked. The checks draw the line: an order that fails one goes to a person. Move the line, test it, and see if finance can sign.`}
+            : `For whoever signs off an AI agent in finance. The agent reads customers' orders and books them. Here it runs again on ${total} past orders, next to what the order desk booked. The checks draw the line: an order that fails one goes to a person. Move the line, test it on later months, and see if you can sign.`}
         </p>
       </header>
       <main aria-busy={busy}>
         {error && <p className="error" role="alert">{error} <button onClick={() => run(state)}>Try again</button></p>}
-        <Verdict r={replay} setLine={setLine} go={go} toMemo={() => setTab("Memo")} />
-        <nav aria-label="Views">
+        <Verdict r={replay} setLine={setLine} go={go} toMemo={() => jump("Memo")} />
+        <nav aria-label="Views" ref={nav}>
           {TABS.map((t) => (
-            <button key={t} aria-current={t === tab ? "page" : undefined} onClick={() => setTab(t)}>
+            <button key={t} aria-current={t === tab ? "page" : undefined} onClick={() => show(t)}>
               {t === "Orders" && replay.own ? "Cases" : t}
             </button>
           ))}
         </nav>
         {tab === "Checks" && (
-          <Checks r={replay} toggle={(id) => setLine(toggled(replay.line, id))} limit={(limit) => setLine({ ...replay.line, limit })}
-            terms={(t) => setState((s) => ({ ...s, money: { ...replay.terms, ...t } }))} />
+          <Checks r={replay} toggle={(id) => setLine((l) => toggled(l, id))} limit={(limit) => setLine((l) => ({ ...l, limit }))}
+            terms={(t) => setState((s) => ({ ...s, money: { ...s.money, ...t } }))} />
         )}
         {tab === "Orders" && (
           <Orders r={replay} thing={thing} readings={state.readings}
             keep={(id, reading) => setState((s) => ({ ...s, line: s.line ?? replay.line, readings: { ...s.readings, [id]: reading } }))}
-            change={(text, id) => { setDraft({ text, id }); setTab("Read an order"); }} />
+            change={(text, id) => { setDraft({ text, id }); jump("Read an order"); }} />
         )}
         {tab === "Read an order" && <ReadOrder r={replay} draft={draft} setDraft={setDraft} />}
         {tab === "Memo" && <Memo r={replay} />}
         {tab === "Your own log" && (
           <OwnLog active={replay.own} log={state.log}
-            use={(log) => { setState({ ...FRESH, money: state.money, log }); setTab("Checks"); }} />
+            use={(log) => { setState({ ...FRESH, money: state.money, log }); show("Checks"); window.scrollTo(0, 0); }} />
         )}
       </main>
       <footer>

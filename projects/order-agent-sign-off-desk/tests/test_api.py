@@ -40,6 +40,7 @@ def test_the_guided_path():
     line = {k: first["trimmed"][k] for k in ("on", "limit")}
     second = replay(line=line)
     assert (second["counts"]["alone"], second["counts"]["wrong"], second["trimmed"]) == (139, 0, None)
+    assert second["counts"]["largest"] == 93765
 
     october = replay(line=line, period="2026-10", opened=["2026-10"], proof=["2026-10"])
     assert (october["counts"]["alone"], october["counts"]["wrong"]) == (51, 2)
@@ -203,3 +204,23 @@ def test_rules_read_every_order_that_is_not_a_letter():
     for o in data()[0].values():
         lines = checked(by_rules(o["text"]), o["text"])[0]["lines"]
         assert bool(lines) != o["text"].startswith("Hi,")
+
+
+def test_another_order_pasted_over_the_sample_is_not_taken_for_the_sample():
+    later = by_note("Booked as sent.", "2026-11")
+    assert "duplicate" in [f["id"] for f in check(later["text"], "OR-1015")["fails"]]
+
+
+def test_a_number_too_long_to_be_one_is_a_fault_in_the_log():
+    r = client.post("/api/replay", json={"log": GOOD + "1,m," + "9" * 400 + ",5,no,"})
+    assert r.status_code == 422 and "line 2: minutes" in r.json()["error"]
+
+
+def test_the_memo_of_an_own_log_does_not_turn_its_checks_round():
+    text = replay(log=GOOD + "1,m,9,5,no,\n2,m,9,5,no,New customer\n")["memo"]["text"]
+    assert '- Stopped by "New customer": a person decides' in text and "if not" not in text
+
+
+def test_the_memo_says_which_numbers_are_assumptions():
+    text = replay()["memo"]["text"]
+    assert "The cost of an hour, of running and of building are assumptions." in text and "After that" not in text

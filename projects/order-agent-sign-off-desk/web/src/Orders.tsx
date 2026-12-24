@@ -93,15 +93,15 @@ export function Orders({ r, thing, readings, keep, change }: Props) {
       </div>
       {!list.length ? <p>None. {view === 0 && `The agent got nothing wrong here with this line.`}</p> : (
         <div className="scroll">
-          <table>
-            <thead><tr><th>{r.own ? "Case" : "Order"}</th>{!r.own && <th>Customer</th>}<th className="n">Value</th><th className="n">Desk minutes</th><th>Handed over because this fails</th><th>If booked alone</th></tr></thead>
+          <table className="cards">
+            <thead><tr><th>{r.own ? "Case" : "Order"}</th>{!r.own && <th>Customer</th>}<th className="n">Value</th><th className="n">Desk minutes</th><th>Handed over because this fails</th><th>{r.own ? "If finished alone" : "If booked alone"}</th></tr></thead>
             <tbody>
               {list.slice(0, many).map((c) => (
                 <tr key={c.id} className={c.wrong && !c.stopped_by.length ? "bad" : ""}>
                   <td>{r.own ? c.id : <button className="link" onClick={() => look(c.id)}>{c.id}</button>}</td>
-                  {!r.own && <td>{c.customer}</td>}
-                  <td className="n">{usd(c.value)}</td><td className="n">{num(c.minutes)}</td>
-                  <td>{c.stopped_by.join("; ") || "-"}</td><td>{c.wrong ? `Wrong: ${c.note || "no note"}` : "Right"}</td>
+                  {!r.own && <td data-label="Customer">{c.customer}</td>}
+                  <td className="n" data-label="Value">{usd(c.value)}</td><td className="n" data-label="Desk minutes">{num(c.minutes)}</td>
+                  <td data-label="Fails">{c.stopped_by.join("; ") || "-"}</td><td data-label={r.own ? "If finished alone" : "If booked alone"}>{c.wrong ? `Wrong: ${c.note || "no note"}` : "Right"}</td>
                 </tr>
               ))}
             </tbody>

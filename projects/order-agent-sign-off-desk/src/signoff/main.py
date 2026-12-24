@@ -148,6 +148,8 @@ def check(q: CheckIn):
     text = q.text if q.text is not None else (order or {}).get("text", "")
     if not text.strip():
         raise HTTPException(422, "Paste an order first.")
+    if order and all(read(text)[1][f] != read(order["text"])[1][f] for f in ("po_number", "quote")):
+        order = None  # another order was pasted over this one, so it has no past of its own
     same = bool(order) and text.strip() == order["text"].strip()
     reading, source, sent, trouble = q.reading, "earlier model reading" if q.reading else "rules", None, None
     if q.use_model:

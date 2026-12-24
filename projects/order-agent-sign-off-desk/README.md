@@ -9,7 +9,7 @@
 [![React 18](https://img.shields.io/badge/React-18-20232A?logo=react&logoColor=61DAFB)](https://react.dev/)
 
 A finance team gets customers' purchase orders by mail, and an AI agent could book them.
-Someone has to decide which orders it may book alone and which go to a person.
+Someone has to decide which ones it may book alone.
 This desk replays the agent on past orders, prices each check, tests the choice on months it was not made on, and writes the memo for the sponsor.
 
 **Live demo: [order-agent-sign-off-desk-demo.tanglement.dev](https://order-agent-sign-off-desk-demo.tanglement.dev)**
@@ -21,7 +21,7 @@ The company, its customers and the orders are invented.
 ## Try it
 
 1. Open the page. With the careful line the agent books 90 of 240 orders alone, none wrong. The first year does not pay for the build.
-2. Press **Drop the 2 checks that caught nothing**. Now it books 139 alone, still none wrong.
+2. Press **Drop the 2 checks that caught nothing**. Now it books 139 alone, still none wrong. The value limit is one of the two, so the largest is now worth $93,765.
 3. Press **Try it on October**. Two bookings are wrong. Open **Orders** and press one: the customer has two accounts in finance, and the agent took the old one.
 4. Press **Switch on: The customer has one account in finance**. October is clean, but it helped to set the line, so it proves nothing now.
 5. Press **Try it on November**. It holds. The advice is a person confirming the next 101 bookings first. Press **Read the memo**.
@@ -38,8 +38,8 @@ The company, its customers and the orders are invented.
 
 ## How the AI is kept honest
 
-- **The model only copies, code decides.** It returns the words that stand in the order. Code looks each one up in the text, refuses the rest, compares the order with quote and account, and decides. A word copied from the wrong place in the order can still pass.
-- **A month counts as proof once.** The page notes which line met a test month first. Change the line or its reader afterwards, and the month is shown as no proof. This memory is in the browser, so a reset clears it.
+- **The model only copies, code decides.** Code looks each word up in the order, refuses what is not there, compares the order with quote and account, and decides. A word copied from the wrong place in the order can still pass.
+- **A month counts as proof once.** The page notes which line met a test month first. Change the line or its reader, and that month is no proof. This memory is in the browser, so a reset clears it.
 - **No mistakes is not the same as safe.** 48 clean bookings show only that fewer than 6.1 in 100 are wrong. Accepting 2 in 100 takes 149 clean ones, so a person confirms until then. This assumes the coming orders are like the past ones.
 - **Checks are judged by what rests on them alone.** Two checks that stop the same mistake both look useless. The tool drops one, then counts again.
 - **It works without a model.** Rules read the tables, mails and portal exports. Orders written as a letter go to a person, and the page names the reader.
@@ -91,11 +91,12 @@ npm test
 
 ## Technical details
 
-- **Money:** hours come from the minutes the desk logged for each order, scaled to a quarter. A handed-over order saves nothing. Cost per hour, running cost and build cost are assumptions you can change under **Costs and limits**. The first year counts four full quarters.
+- **Money:** hours come from the minutes the desk logged for each order, scaled to a quarter. A handed-over order saves nothing. The costs are assumptions you can change under **Costs and limits**.
 - **Confidence:** the limit is the exact one-sided 95% limit for a share (Clopper-Pearson).
 - **Wrong booking:** account, items, quantity, price, currency, start date or payment days differ from what the desk booked, or the desk did not book.
 - **Privacy:** the server stores nothing a visitor sends. Before a model reads an order, mail addresses, phone numbers with a country code, bank numbers and contact lines are removed. A name elsewhere in the text is not found.
 - **Settings:** `LLM_GATEWAY_URL` connects a model. `LLM_MODEL` and `LLM_API_KEY` are optional.
-- **Data:** 400 orders from `tools/make_sample.py` with a fixed seed. The trap in October is planted.
+- **Data:** 400 orders from `tools/make_sample.py` with a fixed seed. October's trap is planted.
+- **Large orders:** the test counts wrong bookings, not their size. A value limit under **Checks** keeps large ones with people.
 - **Limits:** an own log holds up to 5,000 cases and 20 checks. Dates like 03/04/2026 are read month first in dollar orders.
 - **Not included:** sign-in, a link to a real sales or finance system, and booking itself.

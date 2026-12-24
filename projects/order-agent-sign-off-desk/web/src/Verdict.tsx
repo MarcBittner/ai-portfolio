@@ -1,12 +1,12 @@
 import type { Line, Replay } from "./types";
-import { num, some, steps, usd } from "./view";
+import { idle, num, some, steps, toggled, usd } from "./view";
 
-type Props = { r: Replay; setLine: (l: Line) => void; go: (period: string) => void; toMemo: () => void };
+type Props = { r: Replay; setLine: (change: (l: Line) => Line) => void; go: (period: string) => void; toMemo: () => void };
 
 export function Verdict({ r, setLine, go, toMemo }: Props) {
   const { verdict: v, counts: c, money: m, repair, trimmed, next } = r;
   const tone = { stop: "bad", "not-worth": "warn", nothing: "warn", untested: "warn", used: "warn", confirm: "good", go: "good" }[v.kind];
-  const act = { drop: () => setLine({ on: trimmed!.on, limit: trimmed!.limit }), add: () => setLine({ ...r.line, on: [...r.line.on, repair!.id] }),
+  const act = { drop: () => setLine(() => ({ on: trimmed!.on, limit: trimmed!.limit })), add: () => setLine((l) => (l.on.includes(repair!.id) ? l : toggled(l, repair!.id))),
     next: () => go(next!.id), memo: toMemo };
 
   return (
@@ -26,6 +26,7 @@ export function Verdict({ r, setLine, go, toMemo }: Props) {
           ? <p>The check "{repair.name}" is off. It would have stopped {repair.catches} of them
             {repair.needless ? <>, and {repair.needless} right {repair.needless === 1 ? "one" : "ones"} with them.</> : <>, and no right ones.</>}</p>
           : <p>No check in the list stops these. They need a new check, or that kind of work stays with people.</p>)}
+        {steps(r)[0]?.[0] === "drop" && <p>{idle(trimmed!.dropped)}</p>}
         <div className="row">{steps(r).map(([does, label], i) => <button key={label} className={i ? "quiet" : "main"} onClick={act[does]}>{label}</button>)}</div>
       </div>
       <dl>
@@ -36,7 +37,7 @@ export function Verdict({ r, setLine, go, toMemo }: Props) {
       </dl>
       <p className="sum">
         {c.stopped_wrong > 0 && <>The checks stopped {some(c.stopped_wrong, r.own ? "wrong case" : "wrong booking")}. </>}
-        A person still handles {num(c.stopped)}, counted at full time.
+        A person still handles {num(c.stopped)}, counted at full time.{c.alone > 0 && <> The largest {r.own ? "case finished" : "order booked"} alone is worth {usd(c.largest)}.</>}
       </p>
     </section>
   );
