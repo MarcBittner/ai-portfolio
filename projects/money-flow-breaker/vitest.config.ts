@@ -13,6 +13,9 @@ export default defineConfig({
     ],
   },
   test: {
+    // The counts a run measures belong in the CI log, also when it passes.
+    silent: false,
+    disableConsoleIntercept: true,
 
     include: ['tests/**/*.test.ts'],
     globalSetup: ['tests/setup.ts'],
