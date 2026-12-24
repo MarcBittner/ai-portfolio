@@ -44,6 +44,10 @@ pre{background:#0f1420;color:#e6ebf5;border-radius:8px;padding:8px 10px;overflow
 .cols{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 @media(max-width:760px){.cols{grid-template-columns:1fr}}
 .free-model-note{max-width:1000px;margin:24px auto;padding:0 16px;font-size:12px;line-height:1.5;opacity:.75;text-align:center}
+.card,.claim,.cols>*{min-width:0}
+.card,.claim,.cite,.mono,.small,.tag,li{overflow-wrap:anywhere}
+table{display:block;overflow-x:auto;overflow-wrap:normal}
+select,input,button{max-width:100%}
 </style></head><body><main>
 <h1 id="title">Legacy codebase evidence orchestrator</h1>
 <p class="sub" id="tagline">Ask a question about a legacy benefits-claims codebase in plain English. A planner picks a reusable workflow, a retrieval agent ranks evidence, a tracer calls structured code tools, and a verifier rejects any claim the cited line does not support.</p>
