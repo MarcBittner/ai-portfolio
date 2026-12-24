@@ -1,0 +1,72 @@
+Login,Display name,Email,Department,Account type,Status,Last sign-in
+ovarga,Odette Varga,ovarga@studio.example,Story Dept,User,Enabled,2026-03-05T01:12:00Z
+mkerrigan,Milo Kerrigan,mkerrigan@studio.example,Story Dept,User,Enabled,2026-03-06T02:12:00Z
+fzaman,Farah Zaman,fzaman@studio.example,Story Dept,User,Enabled,2026-03-06T03:12:00Z
+labernethy,Linus Abernethy,labernethy@studio.example,Story Dept,User,Enabled,2026-03-05T04:12:00Z
+wcastellan,Wren Castellan,wcastellan@studio.example,Story Dept,User,Enabled,2026-03-06T05:12:00Z
+tmoukas,Theo Moukas,tmoukas@studio.example,Story Dept,User,Enabled,2026-03-06T06:12:00Z
+iduarte,Ines Duarte,iduarte@studio.example,Story Dept,User,Enabled,2026-03-05T07:12:00Z
+tlindqvist,Tessa Lindqvist,tlindqvist@studio.example,Animation Dept,User,Enabled,2026-03-06T08:12:00Z
+jmarsh,Jon Marsh,jmarsh@studio.example,Animation Dept,User,Enabled,2026-03-06T01:12:00Z
+ktran,Kai Tran,ktran@studio.example,Animation Dept,User,Enabled,2026-03-05T02:12:00Z
+nhaddad,Noor Haddad,nhaddad@studio.example,Animation Dept,User,Enabled,2026-03-06T03:12:00Z
+bwouters,Bram Wouters,bwouters@studio.example,Animation Dept,User,Enabled,2026-03-06T04:12:00Z
+spell,Saskia Pell,spell@studio.example,Animation Dept,User,Enabled,2026-03-05T05:12:00Z
+dramanathan,Dev Ramanathan,dramanathan@studio.example,Animation Dept,User,Enabled,2026-03-06T06:12:00Z
+lfrayne,Lottie Frayne,lfrayne@studio.example,Animation Dept,User,Enabled,2026-03-06T07:12:00Z
+hbelmonte,Hugo Belmonte,hbelmonte@studio.example,Animation Dept,User,Enabled,2026-03-05T08:12:00Z
+mzhou,Mei-Lin Zhou,mzhou@studio.example,Animation Dept,User,Enabled,2026-03-06T01:12:00Z
+creddick,Callum Reddick,creddick@studio.example,Animation Dept,User,Enabled,2026-03-06T02:12:00Z
+asorensen,Anika Sørensen,asorensen@studio.example,Animation Dept,User,Enabled,2026-03-05T03:12:00Z
+rsouza,Rafael de Souza,rsouza@studio.example,Animation Dept,User,Enabled,2026-03-06T04:12:00Z
+ytanabe,Yuki Tanabe,ytanabe@studio.example,Animation Dept,User,Enabled,2026-03-06T05:12:00Z
+phavlik,Petra Havlik,phavlik@studio.example,Animation Dept,User,Enabled,2026-03-05T06:12:00Z
+odunmore,Ollie Dunmore,odunmore@studio.example,Animation Dept,User,Enabled,2026-03-06T07:12:00Z
+slee,Sam Lee,slee@studio.example,Animation Dept,User,Enabled,2026-03-06T08:12:00Z
+zosei,Zainab Osei,zosei@studio.example,Animation Dept,User,Enabled,2026-03-05T01:12:00Z
+fcolquhoun,Freya Colquhoun,fcolquhoun@studio.example,Animation Dept,User,Enabled,2026-03-06T02:12:00Z
+mtilley,Marcus Tilley,mtilley@studio.example,Animation Dept,User,Enabled,2026-02-19T06:40:00Z
+ipetkov,Ivan Petkov,ipetkov@studio.example,Rig,User,Enabled,2026-03-05T04:12:00Z
+gashdown,Gwen Ashdown,gashdown@studio.example,Rig,User,Enabled,2026-03-06T05:12:00Z
+squreshi,Samir Qureshi,squreshi@studio.example,Rig,User,Enabled,2026-03-06T06:12:00Z
+lfontaine,Lea Fontaine,lfontaine@studio.example,Rig,User,Enabled,2026-03-05T07:12:00Z
+dnkemelu,Douglas Nkemelu,dnkemelu@studio.example,Rig,User,Enabled,2026-03-06T08:12:00Z
+hvose,Harriet Vose,hvose@studio.example,Rig,User,Enabled,2026-03-06T01:12:00Z
+triedel,Tomas Riedel,triedel@studio.example,Rig,User,Enabled,2026-03-05T02:12:00Z
+borsini,Bianca Orsini,borsini@studio.example,Rig,User,Enabled,2026-03-06T03:12:00Z
+jhayashida,Jun Hayashida,jhayashida@studio.example,Rig,User,Enabled,2026-03-06T04:12:00Z
+pnair,Priya Nair,pnair@studio.example,Lighting Dept,User,Enabled,2026-03-05T05:12:00Z
+egrange,Elliot Grange,egrange@studio.example,Lighting Dept,User,Enabled,2026-02-12T05:15:00Z
+mdonohoe,Maeve Donohoe,mdonohoe@studio.example,Lighting Dept,User,Enabled,2026-03-05T08:12:00Z
+skruse,Stefan Kruse,skruse@studio.example,Lighting Dept,User,Enabled,2026-03-06T01:12:00Z
+atamihana,Aroha Tamihana,atamihana@studio.example,Lighting Dept,User,Enabled,2026-03-06T02:12:00Z
+lvantongeren,Leo Vantongeren,lvantongeren@studio.example,Lighting Dept,User,Enabled,2026-03-05T03:12:00Z
+cmarchetti,Cleo Marchetti,cmarchetti@studio.example,Lighting Dept,User,Enabled,2026-03-06T04:12:00Z
+rsundaram,Ravi Sundaram,rsundaram@studio.example,Lighting Dept,User,Enabled,2026-03-06T05:12:00Z
+nbogdan,Nina Bogdan,nbogdan@studio.example,Lighting Dept,User,Enabled,2026-03-05T06:12:00Z
+ofalk,Otto Falk,ofalk@studio.example,Audio,User,Enabled,2026-03-06T07:12:00Z
+islater,Imogen Slater,islater@studio.example,Audio,User,Enabled,2026-03-06T08:12:00Z
+dconte,Dario Conte,dconte@studio.example,Audio,User,Enabled,2026-03-05T01:12:00Z
+hkovac,Hana Kovac,hkovac@studio.example,Audio,User,Enabled,2026-03-06T02:12:00Z
+wthornbury,Wes Thornbury,wthornbury@studio.example,Audio,User,Enabled,2026-03-06T03:12:00Z
+slee2,Sam Lee,slee2@studio.example,Audio,User,Enabled,2026-03-05T04:12:00Z
+byeo,Bridget Yeo,byeo@studio.example,Consumer Products,User,Enabled,2026-03-06T05:12:00Z
+ofadel,Omar Fadel,ofadel@studio.example,Consumer Products,User,Enabled,2026-03-06T06:12:00Z
+cpenhale,Carys Penhale,cpenhale@studio.example,Consumer Products,User,Enabled,2026-03-05T07:12:00Z
+jwyndham,Jasper Wyndham,jwyndham@studio.example,Consumer Products,User,Enabled,2026-03-06T08:12:00Z
+lferro,Lucia Ferro,lferro@studio.example,Consumer Products,User,Enabled,2026-03-06T01:12:00Z
+tblackwood,Theo Blackwood,tblackwood@studio.example,Consumer Products,User,Enabled,2026-03-05T02:12:00Z
+aeze,Amara Eze,aeze@studio.example,Consumer Products,User,Enabled,2026-03-06T03:12:00Z
+htrask,Helen Trask,htrask@studio.example,Finance and Admin,User,Enabled,2026-03-06T04:12:00Z
+gmoss,Gareth Moss,gmoss@studio.example,Finance and Admin,User,Enabled,2026-03-05T05:12:00Z
+srao,Sunita Rao,srao@studio.example,Finance and Admin,User,Enabled,2026-03-06T06:12:00Z
+pjarman,Philippa Jarman,pjarman@studio.example,Finance and Admin,User,Enabled,2026-03-06T07:12:00Z
+dpham,Duc Pham,dpham@studio.example,Finance and Admin,User,Enabled,2026-03-05T08:12:00Z
+rkeane,Rosalind Keane,rkeane@studio.example,Finance and Admin,User,Enabled,2026-03-06T01:12:00Z
+xtoomey,Xavier Toomey,xtoomey@studio.example,Finance and Admin,User,Enabled,2026-03-06T02:12:00Z
+mfarrow,Mina Farrow,mfarrow@studio.example,Finance and Admin,User,Enabled,2026-03-05T03:12:00Z
+cvale,Corin Vale,cvale@studio.example,Animation Dept,User,Enabled,2026-02-24T22:05:00Z
+jmercer,Judith Mercer,jmercer@studio.example,Consumer Products,User,Enabled,2026-01-29T07:30:00Z
+render-farm,Render Farm,render-farm@studio.example,,Shared,Enabled,2026-03-08T23:00:00Z
+front-desk,Front Desk,front-desk@studio.example,,Shared,Enabled,2026-03-08T23:00:00Z
+edit-suite-2,Edit Suite 2,edit-suite-2@studio.example,,Shared,Enabled,2026-03-08T23:00:00Z
