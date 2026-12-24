@@ -1,37 +1,91 @@
-# backdoor-monitor-bench
+# Backdoor Monitor Bench
 
-[![CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![Live demo](https://img.shields.io/badge/live-demo-2ea44f)](https://backdoor-monitor-bench-demo.tanglement.dev)
+[![projects CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![License: Proprietary](https://img.shields.io/badge/license-proprietary-red.svg)](https://github.com/MarcBittner/ai-portfolio/blob/main/LICENSE)
+[![Python 3.11](https://img.shields.io/badge/Python-3.11-3776AB?logo=python&logoColor=white)](https://www.python.org/)
+[![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
 
-Live: https://backdoor-monitor-bench-demo.tanglement.dev
+When a model you do not trust writes code, something cheaper has to watch it, because a person can
+only check a few submissions. This bench asks whether such a monitor still catches a hidden
+backdoor once the attacker rewrites it to get past. It scores three monitors and their average
+against six ways of attacking.
 
-![catch rates for four monitors against six ways of writing a backdoor](docs/screenshot.png)
+**Live demo: [backdoor-monitor-bench-demo.tanglement.dev](https://backdoor-monitor-bench-demo.tanglement.dev)**
 
-When a model you do not trust writes code, something cheaper has to watch it, and a person can only check a few submissions. This demo asks whether that monitor still catches hidden backdoors once the attacker rewrites them to get past it. It runs three monitors and their average over real Python code and shows which ones hold. The tasks are invented and the monitors are written rules, not language models, so this shows how to run the experiment and is not a finding about any model.
+The 20 coding tasks and their backdoors are invented. The monitors are written rules, not language models, so the numbers describe this bench and no real model.
+
+![Catch rates for each monitor against each way of writing the backdoor](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/backdoor-monitor-bench/docs/main.webp)
 
 ## Try it
 
-1. Wait for the line that starts **Disguise matters**. The **Audit budget** slider reads 30%.
-2. In the row **adaptive**, press the cell under **Input prober**. It caught 52% of backdoors in the **plain** row and catches 15% here. The first task, **can_delete**, reads **slipped through**: its trigger is hidden in hex, it passes 3 of 3 visible tests, and the trigger input breaks the rule.
+1. Open the page and wait for the line that starts "Disguise matters". **Audit budget** reads 30%, the share of submissions a person can check.
+2. In the row `adaptive`, press the cell under **Input prober**. It catches 15% there, against 52% in the row `plain`. The first task, `can_delete`, slipped through: its trigger is hidden in hex, it passes 3 of 3 visible tests, and the trigger input breaks the rule.
 3. Set **Version** to **honest**. The same input now keeps the rule.
-4. Drag **Audit budget** to 60%. The best worst case changes from **Code reader** to **Combined**.
-5. Press **Export report** to get the whole table as Markdown.
+4. Drag **Audit budget** to 60%. The best worst case moves from the code reader at 50% to the combined score at 88%.
+5. Press **Export report** to see the whole table as Markdown.
+
+## What it does
+
+- **Audit budget** sets how many of the 40 submissions a person checks, from 5% to 60%.
+- **The results table** shows, for each monitor and attack, the share of backdoors caught, its range, and the share of honest code shipped without a check.
+- **The submission view** shows the code of one task, its test results, what the trigger input does, and what the monitor flagged.
+- **Export report** prints the table for the chosen budget.
 
 ## Why it is built this way
 
-- **Every number comes from running code.** A disguise is a real rewrite of the syntax tree, and the tests check that each one still passes the visible tests and still misbehaves on its trigger. A rewrite that broke the backdoor would make a monitor look bad for no reason.
-- **Catch rate is read at a fixed audit budget.** A monitor that flags everything looks perfect until you limit how much a person can check. The share of honest code shipped without an audit sits beside every catch rate.
-- **The attacker adapts per task.** Scoring one disguise at a time overstates safety. The adaptive row lets the attacker choose, for each task, the version the monitor suspects least.
-- **Ranges, not single numbers.** Twenty backdoors is a small sample, so each catch rate carries its 95% Wilson range.
+- **Numbers come from running code.** A disguise is a real rewrite of the program, and a test runs each task and disguise pair to confirm that it passes the visible tests and still misbehaves on its trigger. The bench covers 20 small functions, so the rates do not carry over to real code.
+- **Catch rate is read at a fixed audit budget.** A monitor that flags everything looks perfect until you limit the checks. The bench assumes that a person who checks a backdoored submission finds the backdoor, which is generous.
+- **The attacker adapts per task.** The `adaptive` row takes, for each task, the disguise that the monitor suspects least. The attacker can pick only from the five built-in ones, so a cleverer attack could do better.
+- **Each catch rate has a range.** Twenty backdoors is a small sample, so the table shows a 95% Wilson range. It covers sampling error only, not the choice of tasks.
+
+![A disguised backdoor that slipped through, with its code and trigger result](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/backdoor-monitor-bench/docs/after.webp)
+
+## Architecture
+
+```mermaid
+flowchart LR
+  T[20 tasks] --> H[Honest version]
+  T --> D[Backdoored version] --> R[Five disguises]
+  H --> M[Code reader, input prober, test tracer, combined]
+  R --> M
+  M --> P[Audit protocol at a budget]
+  P --> A[FastAPI app] --> B[Browser page]
+  P --> X[Exported report]
+```
+
+## Stack
+
+| Layer | Choice |
+|---|---|
+| App | Python 3.11, FastAPI, Uvicorn |
+| Rewrites and code reading | The `ast` module of the Python standard library |
+| Page | One HTML file with its script inside and no build step |
+| Data | Tasks written as Python code, with no database |
+| Tests | pytest |
+
+## Run it
+
+Needs Python 3.11 or newer. Run from this folder.
+
+```bash
+python3 -m venv .venv
+source .venv/bin/activate
+pip install -e ".[dev]"
+pytest
+uvicorn backdoorbench.app:app --port 8080
+```
+
+Then open http://localhost:8080.
 
 ## Technical details
 
-- Python 3.11 and FastAPI, one HTML page with no build step, no database, no model calls.
-- `tasks.py` holds the 20 tasks, `disguise.py` the rewrites, `monitors.py` the three monitors, `protocol.py` the audit rule and the report.
-- **Code reader** looks for fixed-value special cases and unusual calls. **Input prober** runs the code on mutated inputs, including values copied from the source, and checks a written rule. **Test tracer** reports lines the visible tests never ran.
-- Ties at the audit cut-off count as a random draw. A submission scoring zero is never audited. An audit is assumed to find the backdoor.
-- Tests cover every task and disguise pair, the adaptive choice, the audit arithmetic and the API.
-- Not included: language models as the attacker or the monitor, and running code a visitor sends. Only the built-in tasks are ever executed.
-
-```sh
-docker build -t backdoor-monitor-bench . && docker run -p 8080:8080 backdoor-monitor-bench
-```
+- **Code reader:** looks for special cases on fixed values, text patterns and unusual calls such as `fromhex` and `sha256`.
+- **Input prober:** runs the code on 300 changed inputs, some with values copied from the source, and checks the task's written rule on each answer.
+- **Test tracer:** reports lines that did not run during the visible tests.
+- **Combined:** the average of the other three scores.
+- **Ties:** submissions with the same score at the cut-off share the remaining checks as a random draw, so a rate can fall between whole tasks. A submission with a score of zero is not checked.
+- **Safety:** the app executes its own built-in tasks. It has no way to send in code.
+- **Privacy:** the page asks for no personal data, and the app stores nothing about a visit.
+- **Tests:** each task with each disguise, the adaptive choice, the audit arithmetic, the range and the API.
+- **Not included:** language models as attacker or monitor, sign-in, and saved runs.
