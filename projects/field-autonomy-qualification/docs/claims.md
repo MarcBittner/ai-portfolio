@@ -7,7 +7,8 @@ Each quoted sentence is followed by the place in the code and by what was run. "
 - "Thin evidence holds a release. A condition with fewer than 40 field hours is not released, however good its margin. The limit: the hours belong to the condition and not to the design, so changing the sensors does not reset them." | src/fieldqual/release.py:33 | 306 designs (3 sensor sets, 17 speeds, 6 frame counts): night was operator-free in none. FIELD_HOURS is keyed by condition only
 - "A field issue becomes a number and a test method. The next design is then measured against it. The limit: a failed field requirement is shown and listed in the plan, but it does not change the release decision." | src/fieldqual/issues.py:43 | Browser: FI-34 passes with 2.86 m, then fails with 0.06 m. Break attempt: with FI-34 failing, tall residue is still operator-free
 - "Night stays Supervised only, because it has 18 field hours and needs 40." | src/fieldqual/model.py:34 | Browser: "only 18 field hours, needs 40"
-- "Trade study: it tries speeds from 5 to 12 mph and one to six frames. It prefers more released conditions, then more field issues passed, then the larger worst-case margin." | src/fieldqual/release.py:17 | range(10, 25) halved is 5 to 12 mph
+- "Trade study: it tries speeds from 8 to 12 mph and one to six frames. Slower speeds are skipped, because they miss 30 acres an hour." | src/fieldqual/release.py:74 | Recorded the designs evaluated in one run: 8 to 12 mph in half steps, one to six frames. 7.5 mph gives 29.8 acres an hour and 8 mph gives 31.8
+- "It prefers more released conditions, then more field issues passed, then the larger worst-case margin." | src/fieldqual/release.py:81 | Read in the code: the sort key has this order
 
 ## Not run
 

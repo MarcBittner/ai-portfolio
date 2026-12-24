@@ -8,7 +8,7 @@
 [![dbt](https://img.shields.io/badge/dbt-FF694B?logo=dbt&logoColor=white)](https://www.getdbt.com/)
 [![DuckDB](https://img.shields.io/badge/DuckDB-FFF000?logo=duckdb&logoColor=black)](https://duckdb.org/)
 
-A leadership team has more AI and data ideas than money, and one of them has already been
+A leadership team has more AI and data ideas than money, and two of them have already been
 announced. This desk says which to fund, which to pause until the data is safe to use, and which
 to stop. It also checks whether work already funded is used and pays back.
 
@@ -37,7 +37,7 @@ The insurer, the initiatives and the figures are invented.
 
 ## Why it is built this way
 
-- **A good business case does not override a weak control.** Lineage, privacy, model risk and a named owner each have to meet the readiness bar. The limit: the bar is an input. At 1, the lenient setting, the announced assistant is no longer paused.
+- **Four controls can pause work that pays back.** Lineage, privacy, model risk and a named owner each have to meet the readiness bar. The limits: data quality and governance are scored too, but do not pause work. At bar 3, with the other inputs as they start, the data platform is funded with data quality below the bar. The bar is an input, and at 1 the member chat assistant is no longer paused.
 - **The rules are dbt models.** The decisions are SQL views that a data team can read and test. The page only shows them. The limit: the roadmap order and the memo text are written in Python.
 - **Shared foundations are judged with the work that needs them.** At 55 percent confidence the data platform loses money alone, and is still funded. The limit: that work counts even when the budget does not reach it. At a budget of 900 the platform is funded and the work that needs it is not.
 - **Money is handed out in a fixed order.** Foundations come first, then the highest return per dollar. The limit: once an initiative no longer fits, those after it wait too, even if a smaller one would fit.

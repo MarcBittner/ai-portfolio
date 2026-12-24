@@ -82,7 +82,7 @@ uvicorn fieldqual.api:app   # http://localhost:8000
 ## Technical details
 
 - **Stop distance:** reaction time at speed, plus braking, plus a fixed clearance.
-- **Trade study:** it tries speeds from 5 to 12 mph and one to six frames. It prefers more released conditions, then more field issues passed, then the larger worst-case margin.
+- **Trade study:** it tries speeds from 8 to 12 mph and one to six frames. Slower speeds are skipped, because they miss 30 acres an hour. It prefers more released conditions, then more field issues passed, then the larger worst-case margin.
 - **Inputs:** speed from 4 to 12 mph and one to six frames. The server refuses other values.
 - **State:** the server stores none. Written requirements live in the open page, and a reload clears them.
 - **Tests:** they cover the stop distance, the verdicts, the field hours gate, the trade study and the API.

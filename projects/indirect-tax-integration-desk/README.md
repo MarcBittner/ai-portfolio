@@ -35,7 +35,7 @@ All customers and documents are invented, and the tax rates are simplified.
 
 ## Why it is built this way
 
-- **A document with an open exception does not post.** The server refuses a missing rule, a missing or expired certificate, and a tax difference. The limit: a new certificate is checked for its date only, so an invented number clears the exception.
+- **An open tax exception stops the posting.** The server refuses a missing rule, a missing or expired certificate, and a tax difference. The limits: a document that timed out is marked blocked too, but **Retry posting** posts it. A new certificate needs a number and an expiry on or after the document date, so an invented number clears the exception.
 - **A retry does not post twice.** The ledger holds one entry per document, and a second request gets that entry back. The limit: the ledger is in memory. The sample timeout records no entry, so a reply lost after a successful posting is not acted out.
 - **A rule change is tried first.** It is run against the documents on file, and the result marks posted ones that need an adjustment. The limit: the app shows the adjustment but does not make it. The old amount stays in the ledger.
 - **The author does not approve their own change.** Names are compared without case or outer spaces, and the refusal is logged. The limit: names are typed and there is no sign-in, so a second name is not proof of a second person.

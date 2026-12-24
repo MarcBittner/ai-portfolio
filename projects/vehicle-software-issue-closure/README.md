@@ -37,7 +37,7 @@ The vehicle programme, the issues and the test runs are invented.
 ## Why it is built this way
 
 - **A test run counts only on the build being released.** Older runs stay visible and are marked, but do not close an issue. The latest run on the right build decides. The limit: a bench run counts as much as a run in the vehicle.
-- **A refused closure lists what is missing.** The server looks for symptom, owner, root cause, corrective action, test limits, a passing run and passed regression checks. The limit: it sees that a root cause is written down, not that it is right.
+- **A refused closure lists what is missing.** The server looks for a symptom, a way to reproduce it, an owner, a root cause, a corrective action, test limits, a passing run and passed regression checks. S1 and S2 issues need a containment as well. The limit: it sees that a root cause is written down, not that it is right.
 - **Serious issues have to be fixed.** S1 and S2 issues are refused as known limitations, and milder ones need a containment first. The limit: this relies on the severity being right. An S4 issue does not block the release, even with no owner.
 - **The verdict is worked out from the issues.** There is no call to set it. The limit: runs and **Mark passed** are typed in by a person, and nobody signs them.
 

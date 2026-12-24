@@ -19,9 +19,9 @@ All patients and readings are invented.
 
 ## Try it
 
-1. Press the second patient. The page flags a glucose of 48 mg/dL as urgent. On the first try after a restart, the health record service fails twice and answers on attempt 3.
-2. Press the third patient. Two readings are held back with a reason: a glucose of 5000, and one in the wrong unit. A high blood pressure is flagged as urgent.
-3. Press **Draft message**. A short note appears under **3 · Clinician review**. The line below it says whether a model or the **safe template** wrote it, and why.
+1. Press **Priya Raman · type 2 diabetes**. The page flags a glucose of 48 mg/dL as urgent. On the first try after a restart, the health record service fails twice and answers on attempt 3.
+2. Press **Sam Whitfield · type 2 diabetes and hypertension**. Two readings are held back with a reason: a glucose of 5000, and one in the wrong unit. A high blood pressure is flagged as urgent.
+3. Press **Draft message**. A short note appears under **3 · Clinician review**. The line below it shows the model's label, or **safe template** with the reason no model text was used.
 4. Press **Edit to add “double the dose”**. The safety check refuses the edit.
 5. Press **Approve**. The note is marked approved. The **Audit trail and request log** lists the sync, the draft and the decision.
 
@@ -31,15 +31,15 @@ All patients and readings are invented.
 |---|---|
 | Pick a patient and sync | Reads the patient and observations, with up to four attempts |
 | Draft the check-in message | Asks a model for wording, or fills in a template |
-| Clinician review | Approve, reject or edit a pending draft |
+| Clinician review | Approve or reject a pending draft. A third button tries one fixed unsafe edit, which is refused. Other edits go through the API |
 | Audit trail and request log | The latest 60 events, each with a request id |
 | `/docs` and `/metrics` | The typed API, and counters as plain text |
 
 ## How the AI is kept honest
 
 - **Code decides what is urgent.** Fixed limits are compared with the latest reading of each kind, before a draft is asked for. The model gets the result and cannot change it. The limit: only the latest reading counts, so a low glucose is no longer flagged once a newer normal one arrives.
-- **A model draft is checked before it is kept.** Dosing words, comforting words on a flagged patient, more than 90 words, or a number outside the flagged data send it back to the template. The limit: it is a word list. "Take two extra tablets tonight" got through in our test, so the clinician still has to read each draft.
-- **A clinician's edit passes the same check.** An edit that fails is refused and the draft stays pending. The limit is the same word list.
+- **A model draft is checked before it is kept.** Listed dosing words, listed comforting words on a flagged patient, more than 90 words, or a number whose digits are not in the flag text send it back to the template. The limits: the flag text includes dates. For a reading of 48 taken in 2026, "your glucose was 26" got through in our test. So did "Take two extra tablets tonight". The clinician still has to read each draft.
+- **A clinician's edit passes the same check.** An edit that fails is refused and the draft stays pending. It has the same limits.
 - **A decision sends no message.** It records the text, the status and the reviewer in memory, and there is no sending code. The limit: the page fills in one fixed reviewer name, so the log does not prove who decided. The urgent label does not restrict who may approve.
 - **Doubtful readings are held back.** An unknown code, a wrong unit or a value outside a plausible range is listed with its reason and left out. The limit: a wrong value inside the range is accepted.
 

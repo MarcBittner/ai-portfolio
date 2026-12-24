@@ -37,7 +37,7 @@ The lessons, the answer key and the student teams are invented.
 - **Written rules find outdated code.** Seven text patterns decide, and each finding says why. The model is not asked. The limit: old code without a pattern is missed. A retired embeddings call got past it in our test, and replacements are not run.
 - **A falling score blocks a team.** A drop of more than 0.03 between the last two runs means not ready, however good the latest number looks. The limit: a slow slide of 0.02 per run is not noticed.
 - **Lecture cells show the code that ran.** The source on the page is read from the function behind the cell. The limit: helper functions are not shown, and the reranker is a word matcher standing in for a trained one.
-- **A model's note may not add a figure.** If the reply holds a number that is not in the facts, a template is shown instead and the label says so. The limit: only digits are compared. A number written as a word, or a right number in the wrong place, gets through.
+- **A model's note gets a rough number check.** The reply is split into groups of digits. If a group is not in the facts, a template is shown instead and the label says so. The limits: a decimal counts as two groups, so a made-up figure can pass. With 0.66, 0.59 and 6 days in the facts, "Judge score is 6.59" got through in our test. A number written as a word, or a right number in the wrong place, gets through too.
 
 ![A team that is not ready, with the findings](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/sprint-lesson-lab/docs/after.webp)
 
@@ -80,6 +80,6 @@ uvicorn sprintlab.api:app   # http://localhost:8000
 - **Model:** without `LLM_GATEWAY_URL` the template is used, and the note says so. The request carries no API key and no model name.
 - **Privacy:** the endpoint gets the facts line, and the visitor's network address in a header. Students appear as F1 to F5.
 - **Data:** three lessons, 12 passages, 18 questions and three teams, written into the code. The app stores no visitor input.
-- **Known fault:** the note button on the team tab stays silent until the one on the first tab has been pressed.
+- **Known fault:** the note buttons on the first and the team tab share one id. If a team is opened while the first tab still shows its button, the team button is silent, and the first tab's button writes the team's note instead of the lesson's.
 - **Tests:** they cover the code rewrites, the ranking scores, the team verdicts, the template note and the number check.
 - **Limits:** it does not read real course files or repositories, and has no sign-in.

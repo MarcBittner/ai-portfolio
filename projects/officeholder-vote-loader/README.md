@@ -39,7 +39,7 @@ All people, bills and election results are invented.
 
 ## Why it is built this way
 
-- **An unclear name waits for a person.** A name matches only within its district, after case, word order, accents, suffixes, initials and five common nicknames are evened out. The limit: a father and son with one name and one district would look the same, because "Jr." and "Sr." are both removed.
+- **An unclear name waits for a person.** A name matches only within its district, after case, accents, suffixes, initials and five common nicknames are evened out. A surname written first is turned round only if a comma follows it. The limits: "Tran, Bob" matches Robert Tran, but "Tran Robert" does not. A father and son with one name and one district would look the same, because "Jr." and "Sr." are both removed.
 - **A person's answer is kept as data.** A link is stored by district and simplified name, so later loads reuse it. The limit: initials are not part of that name, so another person in the district with the same surname and only initials would match too.
 - **Publishing is blocked on the server.** The publish call runs the five checks again and refuses if one fails. The limit: if both feeds hold the same two swapped votes, the totals still add up and the checks pass.
 - **Loading twice adds no duplicates.** A row with the same source, bill, district and name is skipped. The limit: a corrected vote sent under the same name is skipped as well.
