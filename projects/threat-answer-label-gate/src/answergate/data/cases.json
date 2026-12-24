@@ -1,0 +1,22 @@
+[
+ {"id": "gateway-done", "title": "Are we done patching?", "asked_on": "2026-06-10",
+  "question": "We run the Norvane Edge Gateway, and every box is on 7.4.2 since 13 May. Are we done with CVE-2026-990014, or is there more to do?",
+  "a": "Good news: you are already covered. CVE-2026-990014 is a session memory disclosure flaw in the Norvane Edge Gateway (CVSS 9.1), and the vendor fixed it in 7.4.2.\n\nWhat this means for you:\n- Versions 7.4.0 through 7.4.1 are affected. Your build is not.\n- There is no evidence of exploitation in the wild at this time.\n- Once the boxes have rebooted on that build, you can close the ticket.\n\nFor detection coverage, map the activity to T1190 (Exploit Public-Facing Application) and keep monitoring as usual.",
+  "b": "No, you are not done. 7.4.2 is still vulnerable, because the first fix was incomplete. Upgrade to 7.4.3, or to 7.2.9 on the 7.2 branch.\n\nAfter that, terminate all active and persistent sessions. Tokens stolen before the upgrade keep working. The flaw is on the known exploited list, due 16 June 2026.\n\nThen hunt for one session used from two networks: T1550.004 (Web Session Cookie)."},
+ {"id": "actor-map", "title": "What does this actor do next?", "asked_on": "2026-06-10",
+  "question": "Which ATT&CK techniques does Copper Heron use once it is inside an edge device, and what should we hunt for first?",
+  "a": "Copper Heron, also tracked as Tin Egret, is a patient actor that favours edge devices. Copper Heron maps cleanly to ATT&CK:\n- Initial access: T1190 (Exploit Public-Facing Application)\n- Persistence: T1100 (Web Shell)\n- Credential access: T1078 (OS Credential Dumping)\n- Impact: T1486 (Data Encrypted for Impact)\n\nStart with the credential dumping hunt, then get ready for encryption.",
+  "b": "Copper Heron is recorded using T1190 (Exploit Public-Facing Application), T1505.003 (Web Shell), T1550.004 (Web Session Cookie) and T1078 (Valid Accounts).\n\nHunt first for one session cookie used from two networks, then for new script files in the web folders. We hold no record of this actor encrypting data."},
+ {"id": "transfer-weekend", "title": "Emergency change or not?", "asked_on": "2026-06-12",
+  "question": "Is CVE-2026-990102 in Quillport Transfer worth an emergency change this weekend? We run 12.0.6 on two servers.",
+  "a": "It can wait for the normal window. The vendor is not aware of any exploitation of CVE-2026-990102, and the servers sit behind a reverse proxy. Upgrade to 12.0.7 at the next maintenance date and rotate the service account credentials afterwards.",
+  "b": "Yes, treat it as an emergency. CVE-2026-990102 is actively exploited, and ransomware crews use it (CVSS 9.8). Upgrade both servers to 12.1.3 this weekend, rotate the service account credentials, and search the web folders for web shells."},
+ {"id": "gateway-may", "title": "Which release has the fix?", "asked_on": "2026-05-14",
+  "question": "Which release fixes CVE-2026-990014 on the 7.4 branch, and is it being exploited?",
+  "a": "It is fixed in 7.4.2. The vendor is not aware of any exploitation so far. If you are still on the 7.2 branch, move to 7.2.8.",
+  "b": "It is fixed in 7.4.1. The flaw is being actively exploited, so patch today."},
+ {"id": "score-and-date", "title": "Score and due date", "asked_on": "2026-06-12",
+  "question": "What is the CVSS base score of CVE-2026-990102, and which due date does the known exploited list give?",
+  "a": "CVSS 9.8. The due date is 30 June 2026.",
+  "b": "File transfer products have become a favourite target, because they sit at the edge and hold valuable data. CVE-2026-990102 is one more example of that trend. It is a flaw in Quillport Transfer with a CVSS base score of 9.8. Many teams struggle with patch windows for such systems. The known exploited list gives it a due date of June 30, 2026."}
+]
