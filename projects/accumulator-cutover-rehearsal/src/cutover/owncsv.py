@@ -40,6 +40,7 @@ def parse(text: str) -> World:
     if len(rows) - 1 > MAX_ROWS:
         raise BadClaims(f"That is {len(rows) - 1:,} lines. At most {MAX_ROWS:,} fit.")
     found, faults = [], []
+    owner: dict[str, tuple[str, str]] = {}
     for n, cells in enumerate(rows[1:], 2):
         if not any(c.strip() for c in cells):
             continue
@@ -64,6 +65,9 @@ def parse(text: str) -> World:
             faults.append(f"line {n}: service_year must be a year like 2026")
         elif not lookup and (ded is None or oop is None):
             faults.append(f"line {n}: deductible and out_of_pocket must be amounts like 125.50")
+        elif not lookup and owner.setdefault(d["claim"], (d["member"], d["service_year"])) != (d["member"], d["service_year"]):
+            who, year = owner[d["claim"]]
+            faults.append(f"line {n}: claim {d['claim']} was for {who} in {year} further up. A correction keeps the member and the year")
         else:
             t = int((when - DAY_ONE).total_seconds() // 60)
             found.append((t, n, kind, d, ded or 0, oop or 0))

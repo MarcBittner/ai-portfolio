@@ -47,7 +47,7 @@ export function App() {
   const plan = state.plan ?? r.plan;
   const change = (part: Partial<Plan>) => setState((s) => changed(s, s.plan ?? r.plan, part));
   const v = r.verdict;
-  const tone = { wrong: "bad", unfinished: "warn", blind: "warn", "no-way-back": "warn", go: "good", back: "good" }[v.kind];
+  const tone = { wrong: "bad", unfinished: "warn", blind: "warn", luck: "warn", "no-way-back": "warn", go: "good", back: "good" }[v.kind];
 
   return (
     <>
@@ -57,13 +57,13 @@ export function App() {
           <button className="quiet" onClick={reset}>Reset sample data</button>
         </div>
         <p className="lead">
-          For the engineer who has to move a live service. The old service keeps what each member has paid toward the deductible and out-of-pocket limit in one row and overwrites it.
-          The new one keeps a ledger of claims. Set the days of the cutover plan. {state.claims ? "Your claims are" : "Four weeks of recorded claims are"} played
-          through both services, and each answer a clinic would get is checked against the claims.
+          For the engineer who has to replace a live service. The old one keeps one balance row per family and overwrites it. The new one keeps every claim.
+          This page plays {state.claims ? "your claims" : "four weeks of invented claims"} through both and checks each answer a clinic would get.
+          The green button is the next step. You can also change the days of the plan yourself.
         </p>
       </header>
       <main aria-busy={busy}>
-        {error && <p className="error" role="alert">{error} The result below is from the plan before.</p>}
+        {error && <p className="error" role="alert">{error} The result below is from the plan before.{error.includes("again") && <> <button className="quiet" onClick={() => run(state)}>Try again</button></>}</p>}
         <section className={`verdict ${tone}`} aria-label="Verdict" aria-live="polite">
           <div>
             <h2>{v.title}</h2>

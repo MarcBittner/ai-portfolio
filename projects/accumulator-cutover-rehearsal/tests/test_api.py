@@ -109,3 +109,29 @@ def test_own_claims_by_hand():
     (HEAD + "2026-11-05,visit,A,1,X-1,2026,5,1", "type must")])
 def test_faults_in_own_claims_name_the_line(text, part):
     assert part in run(422, claims=text)["error"]
+
+
+def test_a_plan_that_passes_only_because_no_claim_comes_at_the_weekend_is_held():
+    good = run()["plan"] | {"dual": 2, "key": "version", "first": 17, "all": 19, "stop": 24}
+    r = run(plan=good | {"copy": 6, "dual": 7})  # the list is taken on Saturday, both are written from Sunday
+    assert (r["wrong"]["move"], r["verdict"]["kind"], r["verdict"]["fix_label"]) == (0, "luck", "Write to both before the copy starts")
+    assert "DO NOT USE" in r["runbook"] and follow(r)["verdict"]["kind"] == "go"
+
+
+@pytest.mark.parametrize("second", ["2026-11-05,claim,A,2,X-2,2026,5,5", "2026-11-05,claim,A,2,X-1,2025,5,5"])
+def test_a_correction_for_another_member_or_year_is_refused(second):
+    assert "line 3: claim A was for X-1 in 2026" in run(422, claims=HEAD + "2026-11-04,claim,A,1,X-1,2026,5,5\n" + second)["error"]
+
+
+@pytest.mark.parametrize("change", [
+    {"dual": 6, "copy": 4, "source": "balances", "rate": 30, "dies": True, "key": "version"},  # no single change helps
+    {"dual": 3, "copy": 3, "rate": 120, "first": 6, "all": 28, "stop": None, "back": 10, "key": "version"},  # held back by going back
+    {"dual": 3, "copy": 8, "rate": 30, "dies": True, "first": 20, "all": 21, "stop": None, "key": "version"}])  # the copy ends too late to compare
+def test_a_held_plan_offers_a_change_that_is_accepted_or_says_what_to_do(change):
+    r = run(plan=run()["plan"] | change)
+    for _ in range(8):
+        if not r["verdict"]["fix"]:
+            break
+        r = follow(r)
+    v = r["verdict"]
+    assert v["kind"] in ("go", "back") or "tart the copy earlier" in v["text"], v

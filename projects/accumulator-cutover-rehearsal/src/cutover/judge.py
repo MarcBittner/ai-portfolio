@@ -50,28 +50,54 @@ def bad(r: Result) -> int:
 
 def later(p: Plan, first: int) -> dict:
     """Moves the first group, and the steps after it only as far as they must go."""
-    everyone = max(p.all, first + max(1, p.all - p.first)) if first > p.first else p.all
+    if p.back and first > p.back:
+        return {}
+    everyone = min(DAYS, max(p.all, first + max(1, p.all - p.first))) if first > p.first else p.all
     out = {"first": first, "all": everyone}
     if p.stop and p.stop < everyone + HOLD:
         out["stop"] = everyone + HOLD if everyone + HOLD <= DAYS else None
     return {k: v for k, v in out.items() if getattr(p, k) != v}
 
 
-def candidates(p: Plan, r: Result) -> list[tuple[dict, str]]:
+def advice(p: Plan) -> str:
+    """For a plan that no offered change can save."""
+    return (" Go back later, or start" if p.back else " Start") + " the copy earlier or give it more rows an hour."
+
+
+def candidates(p: Plan, r: Result, only: str = "") -> list[tuple[dict, str]]:
     copy = max(p.copy, 2)
     early = {k: v for k, v in {"dual": copy - 1, "copy": copy}.items() if getattr(p, k) != v}
     done = r.ready // DAY + 2 if r.ready is not None else None
-    keep = max(p.all, p.back or 0) + HOLD
+    keep = p.all + HOLD
     options = {
         "gap": (early, "Write to both before the copy starts"),
         "opening": ({"source": "claims"}, "Copy the claims, not the balances"),
         "double": ({"key": "version"}, "Recognise a claim by number and version"),
         "stale": ({"key": "version"}, "Recognise a claim by number and version"),
         "unfinished": (later(p, done) if done and done < DAYS else {}, "Switch after the copy is complete"),
-        "stopped": ({"stop": keep if keep <= DAYS else None}, "Keep the old service written for longer"),
+        "stopped": ({"stop": keep if keep <= DAYS and p.back is None else None}, "Keep the old service written for longer"),
     }
-    order = sorted((c for c in options if r.causes[c]), key=lambda c: -r.causes[c])
-    return [options[c] for c in order if options[c][0]]
+    causes = [only] if only else sorted((c for c in options if r.causes[c]), key=lambda c: -r.causes[c])
+    return [options[c] for c in causes if options[c][0]]
+
+
+def by_luck(p: Plan, r: Result) -> tuple[str, str] | None:
+    """A hole in the plan that no claim happened to fall into: which cause it belongs to, and the hole in words."""
+    if p.dual > p.copy:
+        return "gap", f"The copy takes its list on {day_name(p.copy)}, and the new service gets claims only from {day_name(p.dual)}. " \
+                      "A claim that comes between the two is lost."
+    if p.source == "balances":
+        return "opening", "A copied balance does not say which claims are inside it. A claim that comes while the copy runs can be counted twice."
+    if p.key == "none":
+        return "double", "The new service recognises nothing. If the copy job is started again or a file is sent twice, the same claims count twice."
+    if p.key == "number":
+        return "stale", "The new service looks only at the claim number, so it would take a correction for a repeat."
+    if r.ready is not None and r.ready > at(p.first):
+        return "unfinished", f"The first families move on {day_name(p.first)}, but the copy is complete only on {day_name(r.ready // DAY + 1)}."
+    if p.back and p.stop:
+        return "stopped", f"Members are answered by the old service again from {day_name(p.back)}, but it gets no claims from {day_name(p.stop)}. " \
+                          "Any claim after that is missing from its answers."
+    return None
 
 
 def unseen(p: Plan, r: Result, world: World, first: int) -> list[str]:
@@ -92,22 +118,38 @@ def judge(p: Plan, world: World) -> Judgement:
             tried = bad(run(replace(p, **change), world, daily=False))
             if tried < before and (after is None or tried < after):
                 fix, label, after = change, words, tried
+        if fix is None:  # faults that hide each other need more than one change
+            change = {k: v for part, _ in candidates(p, r) for k, v in part.items()} | {"source": "claims", "key": "version"}
+            tried = bad(run(replace(p, **change), world, daily=False))
+            if tried < before:
+                fix, label, after = change, "Repair the copy, the order and the key together", tried
+        rest = "" if fix else " No change that was tried helps." + advice(p)
         people = len({w.member for w in r.wrong if w.cause in (*NEW_CAUSES, "stopped")})
         return Judgement("wrong", f"Do not run this plan: {before:,} wrong answers",
                          f"The move itself makes {before:,} of {sum(r.answers.values()):,} answers wrong, for {people:,} "
-                         f"member{'' if people == 1 else 's'}. Most of them: {CAUSES[top][0].lower() + CAUSES[top][1:]}.",
+                         f"member{'' if people == 1 else 's'}. Most of them: {CAUSES[top][0].lower() + CAUSES[top][1:]}.{rest}",
                          fix, label, before, after, r, [])
     if r.ready is None:
         return Judgement("unfinished", "The copy does not finish in these four weeks",
                          "Give the copy more rows an hour or start it earlier.", None, "", 0, None, r, [])
+    if hole := by_luck(p, r):
+        fix, label = next(iter(candidates(p, r, hole[0])), (None, ""))
+        if fix and bad(run(replace(p, **fix), world, daily=False)):
+            fix, label = None, ""
+        text = f"{hole[1]} In these four weeks that did no harm. In others it can." + ("" if fix else advice(p))
+        return Judgement("luck", "Not yet: no wrong answer, but only by luck", text,
+                         fix, label, 0, 0, r, [])
     missing = unseen(p, r, world, p.first)
     if missing:
         first = next((d for d in range(p.first + 1, DAYS) if not unseen(p, r, world, d)), None)
         text = (f"No wrong answers, but the two services were compared from {day_name(r.ready // DAY + 1)} to {day_name(p.first)} only. "
                 f"In that time there was no {any_of([KINDS[k].split(' ', 1)[1] for k in missing])}, so nobody knows yet how the new "
                 f"service takes {'it' if len(missing) == 1 else 'them'}.")
-        return Judgement("blind", "Not yet: the comparison has not seen everything", text, later(p, first) if first else None,
-                         f"Compare until {day_name(first)}" if first else "", 0, 0, r, missing)
+        fix = later(p, first) if first else None
+        if not fix:
+            text += " No later day that this plan allows is enough." + advice(p)
+        return Judgement("blind", "Not yet: the comparison has not seen everything", text, fix or None,
+                         f"Compare until {day_name(first)}" if fix else "", 0, 0, r, missing)
     if p.stop is not None and p.stop < p.all + HOLD:
         days = max(0, p.stop - p.all)
         stop = p.all + HOLD if p.all + HOLD <= DAYS else None

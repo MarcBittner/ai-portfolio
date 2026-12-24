@@ -107,6 +107,11 @@ code { font: 14px ui-monospace, Menlo, Consolas, monospace; overflow-wrap: anywh
 @media (max-width: 600px) {
   header, main, footer { padding-left: 14px; padding-right: 14px; }
   h1 { font-size: 21px; }
+  header { display: flex; flex-direction: column; align-items: flex-start; }
+  header .top { display: contents; }
+  header .top h1 { flex: none; }
+  header .top button { order: 1; margin-bottom: 12px; }
+  .lead { margin-bottom: 10px; }
   .verdict { padding: 14px 14px 6px; }
   .verdict dd { font-size: 23px; }
   .verdict dd small { display: block; }

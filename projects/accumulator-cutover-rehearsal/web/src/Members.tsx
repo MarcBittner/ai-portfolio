@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { post } from "./api";
 import type { Report, Trace } from "./types";
-import { num, pair, partings, some, toCsv, usd } from "./view";
+import { folded, num, pair, partings, some, toCsv, usd } from "./view";
 
 const WHY: Record<string, string> = {
   gap: "a claim is missing", opening: "copied balance", double: "a claim counted twice", stale: "a correction ignored", unfinished: "copy not complete",
@@ -66,9 +66,9 @@ function TraceView({ t, close }: { t: Trace; close: () => void }) {
   const [all, setAll] = useState(false);
   const part = partings(t.lines, t.begin);
   const same = (a: number[], b: number[]) => a[0] === b[0] && a[1] === b[1];
-  const lines = all ? t.lines : t.lines.filter((l, i) => l.kind !== "lookup" || l.wrong || i === part.old);
+  const lines = folded(all ? t.lines : t.lines.filter((l, i) => l.kind !== "lookup" || l.wrong || i === part.old));
   const both = (x: number[]) => `${usd(x[0])}, ${usd(x[1])}`;
-  const kind = (l: Trace["lines"][number]) => l.kind === "lookup" ? "A clinic asks" : l.version > 1 ? (l.ded || l.oop ? `Correction ${l.claim} v${l.version}` : `Taken back ${l.claim}`)
+  const kind = (l: (typeof lines)[number]) => l.kind === "lookup" ? (l.times > 1 ? `Clinics ask ${l.times} times` : "A clinic asks") : l.version > 1 ? (l.ded || l.oop ? `Correction ${l.claim} v${l.version}` : `Taken back ${l.claim}`)
     : `${l.kind === "pharmacy" ? "Pharmacy" : "Claim"} ${l.claim}`;
   return (
     <article>
@@ -85,7 +85,7 @@ function TraceView({ t, close }: { t: Trace; close: () => void }) {
           <tr><td>Before</td><td>Since January</td><td /><td /><td data-label="Old says left" className={`n ${same(t.begin.old, t.begin.right) ? "" : "off"}`}>{pair(t.begin.old)}</td><td className="n" data-label="New says left">-</td><td className="n" data-label="Right">{pair(t.begin.right)}</td></tr>
           {lines.map((l, i) => (
             <tr key={i} className={l.wrong ? "bad" : ""}>
-              <td className="nowrap">{l.when}</td><td>{kind(l)}{l.year && l.year !== 2026 ? ` (service in ${l.year})` : ""}{l.wrong ? <b>, {l.wrong} is wrong</b> : ""}</td><td className="nowrap" data-label="For">{l.member}</td>
+              <td>{l.when}{l.times > 1 && ` to ${l.until}`}</td><td>{kind(l)}{l.year && l.year !== 2026 ? ` (service in ${l.year})` : ""}{l.wrong ? <b>, {l.wrong} is wrong</b> : ""}</td><td className="nowrap" data-label="For">{l.member}</td>
               <td className="n" data-label="Paid">{l.kind === "lookup" ? "" : both([l.ded, l.oop])}</td>
               <td data-label="Old says left" className={`n ${same(l.old, l.right) ? "" : "off"}`}>{pair(l.old)}</td><td data-label="New says left" className={`n ${same(l.new, l.right) ? "" : "off"}`}>{pair(l.new)}</td><td className="n" data-label="Right">{pair(l.right)}</td>
             </tr>))}

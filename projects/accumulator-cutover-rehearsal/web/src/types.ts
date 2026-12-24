@@ -3,7 +3,7 @@ export type Plan = {
   stop: number | null; back: number | null; key: "none" | "number" | "version";
 };
 export type Pair = [number, number]; // cents of deductible and out-of-pocket left
-export type Kind = "wrong" | "unfinished" | "blind" | "no-way-back" | "go" | "back";
+export type Kind = "wrong" | "unfinished" | "blind" | "luck" | "no-way-back" | "go" | "back";
 export type Day = { day: number; name: string; move: number; old: number; asked: number; file: "pharmacy" | "resent" | null; differ: [number, number, number] | null };
 export type Report = {
   plan: Plan;

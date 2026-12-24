@@ -9,8 +9,8 @@
 [![React 18](https://img.shields.io/badge/React-18-20232A?logo=react&logoColor=61DAFB)](https://react.dev/)
 
 A health plan keeps what each member has paid toward the deductible in an old service, and clinics ask it all day.
-An engineer has to replace it while it runs.
-This app plays the cutover plan against both services, counts the wrong answers, and writes the runbook once the plan holds.
+It must be replaced while running.
+The app plays the cutover plan against both services, counts the wrong answers, and writes the runbook once the plan holds.
 
 **Live demo: [accumulator-cutover-rehearsal-demo.tanglement.dev](https://accumulator-cutover-rehearsal-demo.tanglement.dev)**
 
@@ -34,17 +34,17 @@ The health plan, its members and the claims are invented.
 | What goes wrong | Wrong answers by cause, the move's own faults apart from the old ones |
 | Members | One family's claims with what each service said, and who sees a new balance |
 | Runbook | Each step with its date, its check and its way back |
-| Your own claims | The same rehearsal on a CSV of your own |
+| Your own claims | The same rehearsal on your CSV |
 
 ## Why it is built this way
 
-- **Both services really run.** The old one overwrites one line of text for each family. The new one keeps a row for each claim. Both are SQLite tables fed the same messages, so a fault comes from the data and not from a script. Being small stand-ins, they say nothing about speed or load.
-- **The old service is not the measure.** Two services that agree can both be wrong. Each answer is checked against the newest version of every claim, added up by separate code. All three share the rule for the limits, so a mistake in that rule would not show.
-- **A fix is tried before it is offered.** The app plays the changed plan on the same claims and offers the change only if fewer answers are wrong. It does not search every possible plan.
-- **A quiet comparison proves little.** If a kind of message never arrived while both services were compared, the plan waits until it has. This covers the kinds of message in the claims played, not ones nobody has seen.
+- **Both services really run.** The old one overwrites one line of text for each family. The new one keeps a row for each claim. Both are SQLite tables fed identical messages. As small stand-ins they say nothing about speed or load.
+- **The old service is not the measure.** Two services that agree can both be wrong. Each answer is checked against the newest version of every claim, added up by separate code. All three share the limit rule, so a mistake there would not show.
+- **A fix is tried before it is offered.** When answers are wrong, the app plays the changed plan on the same claims and offers the change only if fewer are wrong. It may miss a better one.
+- **Zero wrong answers is not enough.** A plan with a known hole is held even when no claim fell into it. Example: the copy starts Saturday, double writing on Sunday, and no claim comes between. Six such holes are checked, no others. The plan also waits until each kind of message in the claims played has arrived while both services were compared.
 - **The copy can die and start again.** With a key on number and version, a repeated row changes nothing. Without a key, the same crash takes the plan from 287 wrong answers to 840.
 
-![One member: the claim the new service has wrong, and each answer that follows from it](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/accumulator-cutover-rehearsal/docs/detail.png)
+![After the guided path: one member whose old balance is wrong, and the new one agrees with the claims](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/accumulator-cutover-rehearsal/docs/detail.png)
 
 ## Architecture
 
@@ -87,6 +87,6 @@ uvicorn cutover.main:app --app-dir src --port 8080
 - **Balances:** amounts are whole cents. The limits are $1,500 and $6,000 for a person and twice that for a family.
 - **Old faults:** the old service counts last year's claims in this year, counts a repeated pharmacy file twice, and forgets what lies above a limit. These answers are counted apart from the move's own.
 - **Way back:** the old service must get claims for 5 days after everyone has moved.
-- **Load:** one rehearsal runs at a time. After 20 seconds of waiting, a visitor is asked to try again.
+- **Load:** one rehearsal runs at a time. After 20 seconds in the queue, a visitor is asked to try again.
 - **Own claims:** up to 6,000 rows. A faulty row is refused with its line number.
-- **Limits:** one calendar year, one plan design and four fixed weeks. Plan changes and members who change family are not modelled.
+- **Limits:** one calendar year, one plan design, four fixed weeks. No plan or family changes.

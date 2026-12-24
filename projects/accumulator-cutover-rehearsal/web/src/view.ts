@@ -49,6 +49,20 @@ export function partings(lines: TraceLine[], begin: { old: Pair; right: Pair }):
 }
 const orNull = (i: number) => (i < 0 ? null : i);
 
+/** The same question with the same answers in a row is one line that counts. */
+export function folded(lines: TraceLine[]): (TraceLine & { times: number; until: string })[] {
+  const out: (TraceLine & { times: number; until: string })[] = [];
+  const key = (l: TraceLine) => JSON.stringify([l.wrong, l.old, l.new, l.right]);
+  for (const l of lines) {
+    const last = out[out.length - 1];
+    if (last && l.kind === "lookup" && last.kind === "lookup" && key(last) === key(l)) {
+      last.times++;
+      last.until = l.when;
+    } else out.push({ ...l, times: 1, until: l.when });
+  }
+  return out;
+}
+
 export function toCsv(changes: Report["changes"]): string {
   const money = (c: number) => (c / 100).toFixed(2);
   return ["member,old_deductible_left,new_deductible_left,old_out_of_pocket_left,new_out_of_pocket_left",

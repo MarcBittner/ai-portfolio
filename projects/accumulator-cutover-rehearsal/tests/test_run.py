@@ -120,3 +120,19 @@ def test_each_fix_is_tried_before_it_is_offered(change, fixed):
 def test_the_runbook_names_a_way_back_for_each_step():
     text = runbook(GOOD, world(look(noon(7))))
     assert text.count("Way back:") == 6 and "Nov" in text
+
+
+@pytest.mark.parametrize(("change", "fix", "part"), [
+    ({"dual": 4}, {"dual": 1}, "lost"),  # copied on the 3rd, written to both from the 5th, and nothing came between
+    ({"key": "none"}, {"key": "version"}, "twice"),
+    ({"key": "number"}, {"key": "version"}, "correction"),
+    ({"source": "balances"}, {"source": "claims"}, "inside"),
+    ({"back": 13, "stop": 12}, {"stop": None}, "old service again"),
+    ({"back": 9, "stop": 12}, {"stop": None}, "old service again")])
+def test_a_plan_that_is_right_only_because_nothing_came_is_held(change, fix, part):
+    w = world(claim("A", noon(5) - 1, 10), *[look(noon(d)) for d in range(1, 20)])
+    # A comes after each window has closed, and the comparison has seen its kind
+    p = replace(GOOD, **({"first": 7, "all": 7} | change))
+    j = judge(p, w)
+    assert (j.before, j.kind, j.fix) == (0, "luck", fix) and part in j.text
+    assert judge(replace(p, **fix), w).kind in ("go", "back")
