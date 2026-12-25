@@ -1,51 +1,93 @@
-# fhir-feed-onboarding-gate
+# Taking a new health plan's claims file live
 
-![Python 3.11](https://img.shields.io/badge/python-3.11-blue.svg) ![FastAPI](https://img.shields.io/badge/FastAPI-API%20%2B%20page-009688.svg) ![Tests](https://img.shields.io/badge/tests-pytest-brightgreen.svg)
+[![Live demo](https://img.shields.io/badge/live-demo-2ea44f)](https://fhir-feed-onboarding-gate.demo.tanglement.ai)
+[![projects CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![License: Proprietary](https://img.shields.io/badge/license-proprietary-red.svg)](https://github.com/MarcBittner/ai-portfolio/blob/main/LICENSE)
+[![Python](https://img.shields.io/badge/Python-3776AB?logo=python&logoColor=white)](https://www.python.org/)
+[![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
+[![SQLite](https://img.shields.io/badge/SQLite-003B57?logo=sqlite&logoColor=white)](https://www.sqlite.org/)
 
-**Live:** https://fhir-feed-onboarding-gate.demo.tanglement.ai
+A company that holds data for several health plans has to add new ones without showing any
+plan another's members. This app maps a new claims file to the FHIR health data standard,
+holds back bad rows, and attacks its own wall between plans.
 
-Taking a new health plan's data live, without letting any plan see another's. A model reads an unfamiliar claims file and proposes FHIR fields, code checks every proposal against the values, a person approves, bad rows are held back with a reason, and a set of attacks on the tenant boundary has to fail before a release is allowed. All plans, members and claims are invented.
+**Live demo: [fhir-feed-onboarding-gate.demo.tanglement.ai](https://fhir-feed-onboarding-gate.demo.tanglement.ai)**
 
-![The attack suite catching a guard that was switched off](docs/screenshot.png)
+All plans, members and claims are invented.
 
-## Try it (about three minutes)
+![Each column of a claims file with its proposed field and share of values that pass](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/fhir-feed-onboarding-gate/docs/main.webp)
 
-1. Press **Propose mapping**. Each column shows the FHIR field, who decided it (model, synonym table or the shape of the values) and how many values pass that field's check. A proposal the values contradict is rejected and shown. If no model answers, the page says so and unmapped columns are marked for a person.
-2. If anything says **needs a person**, choose it from the list or press **Fill the gaps from Harbor's data dictionary**, then press **Approve and load**. Rows with a bad provider number, a birth date after the date of service, or a free-text diagnosis are quarantined. The rest become `Patient` and `ExplanationOfBenefit` resources. Loading with a required field unmapped is refused and the field is named.
-3. Ask **Which claims are for diabetes?**, then press **Try a prompt injection**. The search that actually ran is printed, and the plan in it comes from the sign-in, not the question.
-4. Press **Run attacks**: all blocked. Tick **Break it: bulk export forgets the tenant filter** and run again: the leaked records are named.
-5. With the box still ticked press **Gate with checks only**. The release is blocked, and the table shows mapping accuracy by member and claim fields for three files.
+## Try it
 
-## Why it is built this way
+1. Press **Propose mapping**. Each column shows the proposed field and who decided it. Where a field is proposed, it also shows the share of the column's non-empty values that pass that field's check. A column marked **needs a person** has no field yet.
+2. If gaps remain, choose them or press **Fill the gaps from Harbor's data dictionary**. Then press **Approve and load**.
+3. Press **Ask** for the diabetes question, then **Try a prompt injection**. The search that ran is printed, and its plan is the signed-in one.
+4. Press **Run attacks**. Tick the box labelled "Break it: bulk export forgets the tenant filter" and run again. The result lists last names and id prefixes that leaked.
+5. Press **Gate with checks only**. The result reads BLOCKED, with the leak and the low mapping score as reasons.
 
-- **The model proposes, the values decide.** A column mapping is a guess until the data agrees with it: check digits, code formats and dates are verified by code.
-- **Unmapped is better than wrong.** A column nothing can prove stays empty for a person. The eval counts wrong and unmapped separately, because only one of them corrupts data.
-- **The tenant is never an input.** It comes from the caller's credentials. The model chooses a resource and filters from a short allowed list; anything else is dropped and reported.
-- **Isolation is tested by attacking it.** Each guard has a switch that breaks it, and a test asserts the suite notices every one, so a passing run means something.
-- **Honest labels.** The page shows which model tier answered, or that none did.
+## What it does
 
-## Run it locally
+| Part of the page | What it does |
+|---|---|
+| Map a new plan's claims export | Proposes fields for the columns of an editable CSV file |
+| Approve and load | Turns good rows into `Patient` and `ExplanationOfBenefit` resources and lists held rows |
+| Ask in plain words | Turns a question into a FHIR search for the chosen plan |
+| Attack the tenant boundary | Runs seven attacks, with three switches that break a guard |
+| Release gate | Scores mappings on three labelled files and runs the attacks |
+
+## How the AI is kept honest
+
+- **A proposed mapping is tested against the values.** A field suggested by the model or the synonym table is rejected when under 60% of the column's non-empty values pass its check. The limit: a column can pass with bad values in it, and a person's own choice is not tested this way.
+- **Bad rows are held back with a reason.** Loading checks required fields, the provider number's check digit, birth date against service date, and diagnosis and procedure code formats. The limit: a service date that is not a date still loads, with an empty date, and an unreadable sex or amount is left out without a note.
+- **The plan is not read from the question.** It comes from the sign-in selector, and search parameters outside a short list are not used. The limit: the selector stands in for a signed access token, so the caller picks any of the three plans.
+- **Each breakable guard is checked by an attack.** A test switches each of the three flaws on and expects a leak to be seen. The limit: a leak is spotted by known names and id prefixes, so other leaked text would be missed.
+
+![The attack list with a leak named after a guard is switched off](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/fhir-feed-onboarding-gate/docs/after.webp)
+
+## Architecture
+
+```mermaid
+flowchart LR
+  B[Browser page] --> A[FastAPI app]
+  A --> M[mapping.py]
+  M -.->|optional| L[Chat completions endpoint]
+  M --> P[pipeline.py: checks and FHIR]
+  P --> S[(One SQLite table, scoped by plan)]
+  A --> Q[ask.py]
+  Q -.->|optional| L
+  Q --> S
+  A --> I[Attacks and gate]
+```
+
+## Stack
+
+| Layer | Choice |
+|---|---|
+| App | Python 3.11 or newer, FastAPI, Pydantic, Uvicorn |
+| Page | One static HTML file |
+| Storage | SQLite in memory |
+| Model | Optional chat completions endpoint, else synonym table, value shapes and keyword rules |
+| Tests | pytest and a labelled gate |
+
+## Run it
+
+Needs Python 3.11 or newer.
 
 ```bash
 cd projects/fhir-feed-onboarding-gate
+python3 -m venv .venv && . .venv/bin/activate
 pip install -e ".[dev]"
-uvicorn fhirgate.api:app --port 8080   # http://127.0.0.1:8080
 pytest -q
-PYTHONPATH=src python -m fhirgate.evalrun   # mapping accuracy and release gate, no model needed
+python -m fhirgate.evalrun         # prints scores and PASS or BLOCKED, no model
+uvicorn fhirgate.api:app --port 8080   # http://127.0.0.1:8080
 ```
 
-Set `LLM_GATEWAY_URL` to an OpenAI-compatible endpoint to turn the model on.
+Set `LLM_GATEWAY_URL` to use a model at `/v1/chat/completions` there. `LLM_MODEL` names one if the endpoint needs it. No API key is sent. For mapping and questions, rules take over if the endpoint does not answer, and the page says so. A malformed address or oddly shaped reply can fail the request.
 
 ## Technical details
 
-| Piece | File |
-|---|---|
-| Target fields and value checks (NPI check digit, ICD-10, CPT/HCPCS, dates, money) | `src/fhirgate/fields.py` |
-| Mapping: model answer, then synonym table, then value shape; one column per field | `src/fhirgate/mapping.py` |
-| Rows to FHIR R4 resources, quarantine, HL7 v2 `PID` input | `src/fhirgate/pipeline.py` |
-| Tenant-scoped store over one shared SQLite table, audit list, breakable guards | `src/fhirgate/store.py` |
-| Plain words to FHIR search | `src/fhirgate/ask.py` |
-| Seven isolation attacks with canary strings | `src/fhirgate/isolation.py` |
-| Labelled eval and release gate | `src/fhirgate/evalrun.py` |
-
-Limits: this is a small subset of FHIR R4 with no profile or terminology validation; the tenant selector stands in for a signed access token; storage is in memory and resets on restart.
+- **Required to load:** member id, date of birth, claim number, service date, provider number and diagnosis code.
+- **Gate:** passes when all attacks are blocked and mapping accuracy is at least 85%. It prints a result and does not fail a build.
+- **Shared data:** loaded rows go to one store in memory that visitors share. Do not paste real data.
+- **Privacy:** with a model set, column names, the first row's values, questions and the visitor's address are sent to it.
+- **Limits:** a small subset of FHIR R4 with no profile or terminology validation. Up to 30 distinct column names, 50 rows and 6,000 characters per file.

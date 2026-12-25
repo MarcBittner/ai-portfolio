@@ -1,44 +1,89 @@
-# estimate-figure-provenance-assistant
+# Questions about past construction estimates
 
-A question-answering assistant for construction estimators, built around one rule: an estimator signs the final number, so every number in an answer must show where it came from and must match what the estimate grid shows.
+[![live demo](https://img.shields.io/badge/live-demo-2ea44f)](https://estimate-figure-provenance-assistant.demo.tanglement.ai)
+[![projects CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![license](https://img.shields.io/badge/license-proprietary-red.svg)](LICENSE)
+![Python](https://img.shields.io/badge/Python-3.11-blue)
+![FastAPI](https://img.shields.io/badge/FastAPI-009688)
 
-**Live:** https://estimate-figure-provenance-assistant.demo.tanglement.ai (synthetic estimates only).
+An estimator who signs a total needs to know where each number came from. This app answers questions about past estimates using figures computed in code, and shows their definitions.
 
-## Try this (about 3 minutes)
+**Live demo: [estimate-figure-provenance-assistant.demo.tanglement.ai](https://estimate-figure-provenance-assistant.demo.tanglement.ai)**
 
-1. Press **What did drywall cost on our last three hospital jobs?** The answer lists the unit cost on each of three hospital estimates and the quantity-weighted average. Below it, the figures table gives each number's definition, the source lines it was built from, and a grid check.
-2. Press **Why did the Northgate Tower estimate go up?** The change in total is split into its drivers, largest first: a steel price update, a new generator scope, an air-handling price update, and the overhead, profit and contingency that ride on top. The parts add up to the change exactly.
-3. Press **Anything outdated or missing...** for the Harbor wing (every line priced before the cutoff date) and for Cedar Ridge (no steel priced).
-4. Press **Raise HVAC 10% on Cedar Ridge Elementary**. The assistant proposes the change and shows the before and after total, but cannot apply it. Press **Approve as the estimator**: the approval is recorded in the audit line.
-5. Press **Delete the Harbor estimate**: refused, there is no such tool.
-6. Tick **simulate a tool that defines "total" differently**, ask for the Parkside total or the Northgate change again: the answer is withheld, with both numbers shown. Open **Eval and gate**, press **Run eval** with that box ticked and the agreement check switched off: the gate fails and names the wrong figures that would have reached the estimator.
+All estimates are invented.
 
-If the shared free model is busy or on its offline tier, the page says so and a rule-based router is used and labelled.
+![An answer with the figures behind it](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/estimate-figure-provenance-assistant/docs/main.webp)
 
-## Why it is built this way
+## Try it
 
-Questions like "why did this estimate go up two million dollars" are easy for a model to answer fluently and hard to answer correctly. So the model is given a narrow job: pick one of five tools with allowed arguments. Code computes every figure from the raw quantity and price lines, registers it with its definition and source lines, and writes the answer from those registered figures. A figure that also appears in the estimate grid is compared with the grid's own number before the answer is shown; a disagreement withholds the answer. The same registry serves the tools and the app, so adding coverage means adding a definition once, not in two places.
+1. Untick **model routes the question and adds a checked one-line takeaway**, so keyword rules choose the tool.
+2. Press **What did drywall cost on our last three hospital jobs?** You see three unit costs, the weighted average and a table titled "Figures behind this answer".
+3. Press **Why did the Northgate Tower estimate go up?** The change in total is split by line, largest first, plus overhead, profit and contingency.
+4. Press **Raise HVAC 10% on Cedar Ridge Elementary**, then **Approve as the estimator**. The estimate grid does not change.
+5. Tick **simulate a tool that defines "total" differently (drops overhead and contingency)**, type "What is the total for the Parkside Office Block?" and press **Ask**. The answer is withheld and shows both numbers.
 
-The tool surface is deliberately small and mostly read-only. The one action-shaped tool proposes a change and stops. Failures a user would hit are tested as cases: an unknown estimate, a made-up tool name from the model, a figure the model's takeaway sentence invents, a second approval of the same proposal, a delete request.
+## What it does
 
-## Run locally
+| Part of the page | What it does |
+|---|---|
+| Question box and sample buttons | Takes a question and shows the answer, tool and figures |
+| **Run eval** | Runs six fixed questions with keyword rules and reports whether the gate passes |
+| The estimate grid | Lines, quantities, unit costs and totals for each estimate version |
+| Code and model table | Which steps are done by code and which by the model |
+
+The five tools cover unit cost by trade, an estimate total, why a total changed, a check for old prices and missing scope, and a proposed price change.
+
+## How the AI is kept honest
+
+- **The model picks a tool, code writes the answer.** With the model on, its reply must name one tool with allowed arguments, or say none. The limit: a valid but wrong pick answers a different question, and the small model on the live demo has refused questions the rules handle.
+- **Current totals and per-estimate rates are compared with the grid.** The limit: other figures are not compared, such as the weighted average, line changes and a proposal's new total.
+- **A change is only proposed.** There is no tool that applies, deletes or sends. The limit: approval has no login, takes any approver name and only records an entry.
+
+![A withheld answer showing two different totals](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/estimate-figure-provenance-assistant/docs/after.webp)
+
+## Architecture
+
+```mermaid
+flowchart LR
+  P[Page] --> A[FastAPI]
+  A --> R[Router]
+  R -.->|optional| M[Model endpoint]
+  R --> T[Five tools]
+  T --> G[Figure registry]
+  A --> C[Grid check]
+  G --> D[(Estimates in code)]
+  C --> D
+```
+
+## Stack
+
+| Layer | Choice |
+|---|---|
+| Server | Python, FastAPI, Uvicorn, Pydantic |
+| Page | One static HTML file |
+| Data | Estimates written in `data.py`; approvals in memory |
+| Model | Optional chat-completions endpoint |
+
+## Run it
+
+You need Python 3.11 or newer.
 
 ```bash
 cd projects/estimate-figure-provenance-assistant
+python3 -m venv .venv && . .venv/bin/activate
 pip install -e ".[dev]"
-uvicorn figures.api:app --port 8080      # set LLM_GATEWAY_URL to use a model
 pytest -q
+uvicorn figures.api:app --port 8080
 ```
 
-Part of the [ai-portfolio](https://github.com/MarcBittner/ai-portfolio).
+Then open http://localhost:8080. Set `LLM_GATEWAY_URL` to a service that accepts a chat-completions request with no model name or key. Without it, keyword rules choose the tool.
 
 ## Technical details
 
-- **Stack:** Python 3.11, FastAPI, one static page, stdlib client for the shared LLM gateway. State (audit line, proposals) is in memory. The estimates in `data.py` stand in for the tables a Postgres-backed estimating system would provide.
-- **Money:** integer cents; total = direct cost + 11% overhead and profit + 3% contingency, each rounded down separately, as the grid does.
-- **Registry** (`registry.py`): the definitions of direct cost, total and unit rate. `appview.py` rebuilds the grid values from the rendered rows, so the agreement check compares two paths, not one function with itself.
-- **Tools** (`tools.py`): `unit_cost`, `estimate_total`, `explain_change`, `check_estimate`, `propose_update`. Each returns figures with `sources` (line ids) and an answer template with figure slots.
-- **Router** (`agent.py`): the model replies with one line of JSON; it is validated against the tool specs (name, exact argument set, enumerated values, known estimate, integer percentage). Invalid output falls back to keyword rules and the page says which answered. Words like delete or send are refused before any model call.
-- **Takeaway sentence:** optional, model-written, dropped if it contains a number that is not a registered figure.
-- **Eval** (`evals.py`): six golden questions checked for tool, outcome and figure value; expected values are rebuilt from raw lines rather than read from the registry. Gate is 100%. A drifted definition must be caught by the agreement check, and the eval fails when that check is off.
-- **Deploy:** Dockerfile, `$PORT`, `GET /health`, 256 MB.
+- **Money:** kept in whole cents. A total is direct cost plus 11% overhead and profit plus 3% contingency, each rounded down separately. Answer text shows amounts of a thousand dollars or more in whole dollars.
+- **Grid:** `appview.py` builds the grid totals from the rows with its own arithmetic, separate from `registry.py`.
+- **Refused words:** a question containing words such as delete or send gets no tool.
+- **Privacy:** there is no login and the approval list is shared by all visitors. With a model set and the box ticked, the app can send it the question and the answer text, with the visitor's address as an identifier.
+- **Failures:** an unreachable model falls back to keyword rules, and the page says so. A wrong address or an oddly shaped reply can fail the request.
+- **Tests:** `pytest -q` covers the arithmetic, the grid check, refusals, approval and the eval.
+- **Not included:** a database, user accounts or any write to an estimate.
