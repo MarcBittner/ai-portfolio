@@ -1,36 +1,92 @@
-# project-margin-reconciliation
+# Project margin reconciliation
 
-[![CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![Live demo](https://img.shields.io/badge/live-demo-2ea44f)](https://project-margin-reconciliation.demo.tanglement.ai)
+[![projects CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![License: Proprietary](https://img.shields.io/badge/license-proprietary-red.svg)](https://github.com/MarcBittner/ai-portfolio/blob/main/LICENSE)
+[![Python](https://img.shields.io/badge/Python-3776AB?logo=python&logoColor=white)](https://www.python.org/)
+[![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
+[![PostgreSQL](https://img.shields.io/badge/PostgreSQL-4169E1?logo=postgresql&logoColor=white)](https://www.postgresql.org/)
 
-Live: https://project-margin-reconciliation-demo.tanglement.dev
+A design firm reports margin by project each month, and the report is not trusted until it
+matches the general ledger. This app shows the gap, names the rows behind it, lets you correct
+them and then rebuilds the report.
 
-![month close screen with three open exceptions](docs/screenshot.png)
+**Live demo: [project-margin-reconciliation.demo.tanglement.ai](https://project-margin-reconciliation.demo.tanglement.ai)**
 
-An engineering and design firm reports margin by project every month, and nobody trusts the report until it matches the general ledger. Here it does not match. The screen names the three source rows that cause the gap, lets you correct each one, and shows each practice lead only their own projects. The firm, projects, people and figures are invented.
+The firm, projects, people and figures are invented.
+
+![A report that does not tie, with three findings](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/project-margin-reconciliation/docs/main.webp)
 
 ## Try it
 
-1. Press **Reset data**. A red line says three month and account lines differ from the ledger, $73,000 in total. *Bridge condition inspections* shows a margin of -$86,500.
-2. Press **Exclude batch**, then **Load accrual**, then **Map to WP-2104**. The report figures do not move yet.
-3. Press **Refresh model**. The line turns green: **Ties to the ledger**. The bridge margin is now -$39,000, still a loss, and its forecast margin is -$82,000.
-4. Click **Bridge condition inspections** to see its cost, revenue and hours by month.
+1. Press **Reset data**. A red line says 3 month and account lines differ from the ledger, $73,000 in total.
+2. Press **Exclude batch**, then **Load accrual**, then the button "Map to WP-2104". The report figures do not move yet.
+3. Press **Refresh model**. The line reads "Ties to the ledger". Bridge condition inspections goes from a margin of -$86,500 to -$39,000, with a forecast margin of -$82,000.
+4. Press the project name "Bridge condition inspections" to see its amounts and hours by month.
 5. Set **View as** to **Geospatial lead**. Two projects remain and the ledger check is hidden.
+
+## What it does
+
+| Part | What it does |
+|---|---|
+| Ledger status | Whether the report ties, the findings with their fix buttons and the last refresh |
+| Ledger check | Report and ledger amount by month and account |
+| Projects to date | Revenue, cost, margin, budget used and forecast margin for each project |
+| Project by month | Amounts and hours for one project |
+| Measures | Nine DAX measures read from the model files |
 
 ## Why it is built this way
 
-- Source rows are never edited. A correction is its own row (an excluded batch, a code mapping, an included accrual), so it can be reviewed and undone.
-- A stored procedure builds a star schema from the sources. It drops lines with an unknown project code and logs how many, so a silent loss shows on screen.
-- Practice access is PostgreSQL row-level security, not a filter in the page. The report queries run as a role that cannot see other practices.
-- The Power BI model is in the repo as text (TMDL), so a change to a DAX measure can be reviewed like any other code.
+- **Source rows are not edited.** A correction is its own row: an excluded batch, a code mapping or an included accrual. Limit: the page has no undo for one correction, only **Reset data**.
+- **Dropped lines are counted on screen.** A refresh leaves out lines with an unknown project code and shows how many. Limit: the report stays short until the code is mapped and refreshed.
+- **The database filters a practice view.** Report queries run as a role under PostgreSQL row-level security. Limit: there is no sign-in, so any visitor can choose the view or apply a fix.
+- **The measures are kept as text.** The DAX sits in TMDL files that can be reviewed like code. Limit: they have not been opened in Power BI, and the figures on screen come from SQL.
+
+![The report tying to the ledger after the corrections](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/project-margin-reconciliation/docs/after.webp)
+
+## Architecture
+
+```mermaid
+flowchart LR
+  S[Source tables] --> E[Findings]
+  E --> F[Correction rows]
+  S --> R[Refresh procedure]
+  F --> R
+  R --> M[(Star schema)]
+  M --> C[Ledger check]
+  M --> V[Project views]
+  G[General ledger] --> C
+```
+
+## Stack
+
+| Layer | Choice |
+|---|---|
+| Server | Python 3.11 or later, FastAPI |
+| Data | PostgreSQL: staging tables, a PL/pgSQL refresh, views and row-level security |
+| Model | TMDL files with DAX measures and Power Query sources |
+| Page | HTML and JavaScript with no build step |
+| Tests | pytest against a real PostgreSQL |
+
+## Run it
+
+Needs Python 3.11 or later and an empty PostgreSQL database with a superuser login.
+
+```bash
+export DATABASE_URL=postgresql://USER:PASSWORD@localhost:5432/DBNAME
+python3 -m venv .venv && . .venv/bin/activate
+pip install -e ".[dev]"
+pytest
+python -m margin
+```
+
+Then open http://localhost:8080. The tests and **Reset data** drop and recreate the `src` and `model` schemas.
 
 ## Technical details
 
-- PostgreSQL 15: staging schema, `model.refresh_model()` (PL/pgSQL), `dim_project`, `dim_date`, `fact_project_finance`, reconciliation and exception views.
-- `model/`: TMDL tables with DAX measures and Power Query (M) sources, relationships, and one security role per practice. These files have not been opened in Power BI, and the figures on screen come from the SQL view, not from DAX.
-- Python 3.11 with FastAPI (`/docs`) and a plain HTML and JavaScript page. One Docker image with its own PostgreSQL, or set `DATABASE_URL`. Data is shared by visitors.
-- Tests run against a real PostgreSQL: the three gaps, the fixes, the measures, row-level security, and that the model files name only columns that exist.
-- Not included: sign-in (the **View as** menu stands in for it), scheduled refresh, deployment pipelines.
-
-```sh
-docker build -t project-margin . && docker run -p 8080:8080 project-margin
-```
+- **Findings:** a timesheet batch that repeats another, a project code not in the project list, and a manual journal that no source system holds.
+- **Code suggestion:** the target offered for an unknown code swaps the letters I and O for 1 and 0.
+- **Cost at completion:** cost to date divided by percent complete. Forecast margin is the contract value less that.
+- **Privacy:** visitors share one database.
+- **Tests:** the three gaps, the fixes, the measures, row-level security, and that the model files name columns that exist.
+- **Not included:** sign-in, a scheduled refresh and deployment pipelines.
