@@ -79,7 +79,7 @@ uvicorn ltslice.api:app --port 8080
 
 ## Technical details
 
-- **Training data:** 6,000 clips, about 97% of them highway or city following.
+- **Training data:** 6,000 clips, about 97% of them highway or city following, before the third recipe adds its own.
 - **Third recipe:** the extra clips come from the same generator with another seed, not from any fleet archive.
 - **API:** `/api/recipes`, `/api/compare/{recipe}`, `/api/failures/{recipe}/{slice_name}` and `/api/board/{recipe}` are reads.
 - **Privacy:** there is no sign-in.

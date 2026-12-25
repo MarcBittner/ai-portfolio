@@ -7,7 +7,7 @@
 - "The gate looks at the worst rare slice. Brake recall on each of the four rare slices must reach 0.85. Limit: the four limits were chosen for this invented data." | src/ltslice/evaluate.py:8 | ran all three recipes: 0.02, 0.819, 0.903
 - "The forecast is checked too. A second output predicts the gap two seconds ahead, and its error on rare slices must be at most 3.5 m. Limit: on common slices the error is shown but not gated." | src/ltslice/evaluate.py:52 | reweight had 7.91 m on highway_follow and passed this check
 - "Failures can be read. Each listed miss shows the scene in words with the true action and the model's. Limit: only five are shown for a slice." | src/ltslice/pipeline.py:71 | read the limit and the list
-- "Training data: 6,000 clips, about 97% of them highway or city following." | src/ltslice/data.py:19 | counted 3120 and 2700 of 6000
+- "Training data: 6,000 clips, about 97% of them highway or city following, before the third recipe adds its own." | src/ltslice/data.py:19 | counted 3120 and 2700 of 6000
 - "Privacy: there is no sign-in." | src/ltslice/static/index.html:27 | read the page and the handlers
 - "NumPy network with 8 hidden units on 11 features" | src/ltslice/model.py:10 | read the hidden size and counted the 11 names in FEATURES
 
