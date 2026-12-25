@@ -1,5 +1,6 @@
 # Therapy session note to claim
 
+[![run it locally](https://img.shields.io/badge/run_it-locally-1f6feb)](#run-it)
 [![projects CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
 [![License: Proprietary](https://img.shields.io/badge/license-proprietary-red.svg)](https://github.com/MarcBittner/ai-portfolio/blob/main/LICENSE)
 [![TypeScript](https://img.shields.io/badge/TypeScript-3178C6?logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
@@ -10,6 +11,8 @@ still has units left. This app does that step and asks staff to confirm.
 
 This project has no hosted demo; run it on your own machine. Children, providers, limits
 and rates are all invented.
+
+![The main screen](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/aba-session-note-claim-desk/docs/main.webp)
 
 ## Try it
 
@@ -35,6 +38,8 @@ and rates are all invented.
 - **A proposal needs confirmation.** The server rejects a submitted code that differs from the rules unless it is marked confirmed. One press of **Confirm and submit** confirms all of them at once.
 - **A model answer is checked.** Code takes the first code, or the word none, from the reply. It rejects one outside the candidates when the rules found two kinds of time. A wrong but allowed code passes.
 - **Overlapping times block submission.** The server refuses lines that overlap within one note. It does not compare them with claims already submitted.
+
+![The page after steps of Try it](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/aba-session-note-claim-desk/docs/after.webp)
 
 ## Architecture
 
