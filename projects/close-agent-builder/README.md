@@ -63,7 +63,6 @@ flowchart LR
 | Page | One HTML file with an inline script, embedded in the binary |
 | AI | A chat-completions gateway if you set one, used for drafting |
 | Data | In memory |
-| Tests | Go tests in `engine_test.go` and the sample months in `suite.go` |
 | Container | Docker, distroless image |
 
 ## Run it
@@ -85,6 +84,6 @@ Set `LLM_GATEWAY_URL` to draft with a model. The request names no model. `LLM_TI
 - **Code:** the step catalog and validator are in `agent.go`, the runner and journal in `engine.go`, drafting in `draft.go` and the web server in `server.go`.
 - **Drafting:** the page loads its sample from the rules. The **Draft the agent** button calls the model. If it does not answer, or its reply cannot be parsed, the rules draft instead and the page says so. If no check is recognised, a bank reconciliation is added.
 - **Privacy:** the gateway receives your sentence, not the books, plus a visitor id taken from the forwarding header. Published versions and the latest run are held in memory.
-- **Limits:** a sentence of 5 to 500 bytes. A workspace keeps up to 20 versions, and the server keeps up to 300 workspaces, dropping the oldest. Reloading the page loses your link to the workspace.
+- **Limits:** a sentence of 5 to 500 bytes. A workspace keeps up to 20 versions, and the server keeps up to 300 workspaces, dropping the oldest. A reload loses your workspace link.
 - **Data:** one fixed September of bank lines, ledger entries, bills and balances in `books.go`.
 - **Not included:** a connection to real books, a database, a work queue and user accounts.
