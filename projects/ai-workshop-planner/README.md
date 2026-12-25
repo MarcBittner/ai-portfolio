@@ -28,7 +28,7 @@ The client company, its tasks and its figures are invented.
 
 | Part | What it does |
 |---|---|
-| Discovery | Ranks tasks by hours saved for the effort, and takes new tasks you add |
+| Discovery | Ranks tasks by a rounded score of hours saved for the effort, personal-data tasks last, and takes new tasks you add |
 | Build the session | Makes an agenda, practice prompt, job aid and rules for one of four audiences |
 | Practice | Checks a prompt for private data and for five good habits |
 | Follow-up | Suggests the next step for each team from its week 4 numbers |
@@ -37,7 +37,7 @@ The client company, its tasks and its figures are invented.
 
 - **Fixed rules, no model.** The same input gives the same answer, so a trainer can rely on it in front of a room and explain it. The price is that the agendas follow four set patterns and do not adapt to unusual tasks.
 - **Personal data goes to the back of the line.** A task marked as personal data ranks below the rest, whatever hours it would save. This depends on the trainer picking the right label: the same task marked as internal can come first.
-- **A risky prompt is stopped, with a safer copy.** The checker looks for card numbers, US Social Security numbers, email addresses, phone numbers, amounts, and words about pay or health. It misses names, passwords and foreign phone numbers, and a long order number can look like a card.
+- **The checker flags some private data and shows a safer copy.** It looks for card numbers of 13 to 16 digits, US Social Security numbers with hyphens, email addresses, US-style phone numbers with separators, amounts written as a $ sign and then a digit, and the words salary, wage, diagnosis, medical and disability. It misses names, passwords and other ways of writing these, and a long order number, or two phone numbers in a row, can look like a card.
 - **The handout matches the session on screen.** Both come from the same built session, so there is no second text to keep up to date. If you change a choice, press the build button again first.
 
 ![The sample prompt stopped, with a safer version below it](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/ai-workshop-planner/docs/after.webp)
@@ -65,7 +65,7 @@ flowchart LR
 
 ## Run it
 
-Needs Python 3.11. No database and no key.
+Needs Python 3.11 or later. No database and no key.
 
 ```bash
 cd projects/ai-workshop-planner
@@ -80,9 +80,9 @@ uvicorn workshop.api:app --port 8080   # http://localhost:8080
 
 - **Privacy:** no sign-in, and the app does not store what you type. A prompt you check is sent to this app's server, not to an AI tool. Use made-up text on the live demo.
 - **Hours saved:** people x times per week x minutes x 0.4, turned into hours. The 0.4 is an assumed share of time a draft saves, not a measurement.
-- **Ranking:** hours saved divided by effort, which counts 1, 2 or 3.
+- **Ranking:** hours saved divided by effort, which counts 1, 2 or 3, rounded to one decimal. Personal-data tasks go after the others.
 - **Follow-up rules:** checked in order: under 60% still using it, then three or more wrong answers reported, then confidence below 3 out of 5.
-- **Limits:** up to 50 tasks and 4,000 characters in a prompt. Tasks you add stay until you reload the page.
+- **Limits:** the server takes up to 50 tasks and 4,000 characters in a prompt. Tasks you add stay until you reload the page.
 - **Data:** six tasks and four teams for one sample client.
-- **Tests:** they cover the ranking, the agenda lengths, the prompt checker, the follow-up rules and the API. They also check that each built practice prompt passes the app's own checker.
+- **Tests:** they cover the ranking, the agenda lengths, the prompt checker, the follow-up rules and most API routes. They also check that the practice prompt for each sample task passes the app's own checker.
 - **Not included:** sign-in, saved workshops and a link to a real AI tool.
