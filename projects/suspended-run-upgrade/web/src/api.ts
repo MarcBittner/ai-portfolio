@@ -8,11 +8,12 @@ export type Run = {
   source: string; event: Record<string, string>; input: Record<string, string>; note: string | null; journal: Entry[]; asks: Ask[];
 };
 export type Checked = {
-  run: number; state: "checked" | "moved" | "stayed" | "changed"; verdict: Verdict; reason: string; marks: { step: string; fate: Fate }[]; changes: Change[];
+  run: number; state: "checked" | "started" | "moved" | "stayed" | "changed"; verdict: Verdict; reason: string; marks: { step: string; fate: Fate }[]; changes: Change[];
   effects: { step: string; tool: string }[]; waiting: string; until: string | null; asks: Covers | null; modelCalls: number;
 };
 export type State = {
   clock: string;
+  note: string;
   live: number;
   draft: string;
   mark: string;

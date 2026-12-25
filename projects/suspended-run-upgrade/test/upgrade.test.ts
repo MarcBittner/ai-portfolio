@@ -45,7 +45,7 @@ describe("a move", () => {
     const s = await fresh();
     const dead = (await send(s.space, "ship", { mark: s.mark, kill: true })).body;
     expect(dead.job).toMatchObject({ state: "stopped", workers: 1 });
-    const left = dead.plan!.runs.filter((p) => p.state === "checked").map((p) => p.run);
+    const left = dead.plan!.runs.filter((p) => p.state === "checked" || p.state === "started").map((p) => p.run);
     expect(left.length).toBeGreaterThan(0);
     const half = dead.outside.filter((o) => o.tool === "payouts.hold" && left.includes(o.run));
     expect(half).toHaveLength(1);
@@ -107,6 +107,39 @@ describe("a move", () => {
     expect(run(end, order)).toMatchObject({ version: 3, waiting: "window" });
   });
 
+  it("takes no answer and no date for a run whose hold is out but not written down", async () => {
+    const s = await fresh();
+    const dead = (await send(s.space, "ship", { mark: s.mark, kill: true })).body;
+    const open = dead.plan!.runs.filter((p) => p.state === "started");
+    expect(open).toHaveLength(1);
+    const { id } = run(dead, "A-7160");
+    expect(open[0].run).toBe(id);
+    const asked = await send(s.space, `asks/${ask(dead, "A-7160").id}`, { answer: "yes" });
+    expect(asked.status).toBe(409);
+    // Its window closes while no worker is there. Version 3 would now pay $157.50 beside the hold of version 4.
+    const later = (await send(s.space, "clock", { to: "2027-03-26" })).body;
+    expect(calls(later, "A-7160", "payouts.send")).toEqual([]);
+    const end = (await send(s.space, "resume", {})).body;
+    expect(run(end, "A-7160")).toMatchObject({ version: 4, waiting: "pay_ok" });
+    expect(calls(end, "A-7160", "payouts.hold")).toMatchObject([{ calls: 2 }]);
+  });
+
+  it("refuses an answer to an open question of a run in the middle of its move", async () => {
+    const s = await fresh();
+    await send(s.space, "ship", { mark: s.mark, kill: true });
+    await db.query("update plans set state = 'started' where space = $1 and run = $2", [s.space, run(s, "A-7186").id]);
+    const r = await send(s.space, `asks/${ask(s, "A-7186").id}`, { answer: "yes" });
+    expect([r.status, r.body.detail]).toEqual([409, expect.stringContaining("Start a new worker")]);
+    expect((await send(s.space, "resume", {})).body.job!.state).toBe("done");
+  });
+
+  it("moves runs to a date written in words", async () => {
+    const s = await fresh();
+    const source = V4.replace('wait: "{{order.returns_until}}"', 'wait: "March 2028"');
+    const { mark } = (await send(s.space, "check", { source })).body;
+    expect((await send(s.space, "ship", { mark })).body.job).toMatchObject({ state: "done", workers: 1 });
+  });
+
   it("can be followed by a version 5 that takes the runs left on version 3 into account", async () => {
     const s = await fresh();
     await send(s.space, "ship", { mark: s.mark });
@@ -118,6 +151,12 @@ describe("a move", () => {
 });
 
 describe("two people at once", () => {
+  it("serves twelve visitors who act at the same moment", async () => {
+    const all = await Promise.all(Array.from({ length: 12 }, fresh));
+    const answers = await Promise.all(all.map((s) => send(s.space, `asks/${ask(s, "A-7121").id}`, { answer: "yes" })));
+    expect(answers.map((r) => r.status)).toEqual(Array(12).fill(200));
+    expect(answers.map((r) => run(r.body, "A-7121").status)).toEqual(Array(12).fill("done"));
+  });
   it("takes one of two answers and pays once", async () => {
     const s = await fresh();
     const path = `asks/${ask(s, "A-7121").id}`;
@@ -186,6 +225,20 @@ describe("events and input", () => {
     const r = await send(s.space, "events/http", { order: "A-7195", text: "This looks wrong" });
     expect(r.body.runs.find((x) => x.id === r.body.run)).toMatchObject({ status: "stuck" });
   });
+  it("refuses values it cannot keep or show", async () => {
+    const s = await fresh();
+    const cases: [object, number, string][] = [
+      [{ order: { a: 1 }, text: "agreed 14%" }, 404, "order holds a list or an object"],
+      [{ id: "a\u0000b", order: "A-7195", text: "agreed 14%" }, 422, "cannot be stored"],
+      [{ id: "a\ud800", order: "A-7195", text: "agreed 14%" }, 422, "cannot be stored"],
+      [{ order: "A-7195", text: "x".repeat(20_001) }, 422, "at most 20,000"],
+    ];
+    for (const [event, status, text] of cases) {
+      const r = await send(s.space, "events/http", event);
+      expect([r.status, r.body.detail]).toEqual([status, expect.stringContaining(text)]);
+    }
+    expect((await send(s.space, "state")).body.runs).toHaveLength(12);
+  });
   it("shows a way back from an unknown address", async () => {
     const res = await fetch(base.replace(/api$/, "nowhere"));
     expect([res.status, await res.text()]).toEqual([404, expect.stringContaining('href="/"')]);
@@ -194,7 +247,7 @@ describe("events and input", () => {
     const s = await fresh();
     const cases: [string, string][] = [
       ["version: 4\nsteps: [", ""],
-      [V4.replace("payouts.hold", "payouts.freeze"), "Line 28: There is no tool payouts.freeze."],
+      [V4.replace("payouts.hold", "payouts.freeze"), "Line 29: There is no tool payouts.freeze."],
       [V4.replace("{{contract.rate}}", "{{contrct.rate}}"), "No earlier step is called contrct"],
     ];
     for (const [source, text] of cases) {

@@ -2,6 +2,7 @@ import { type Call, type Covers, applies, coversOf, inputOf, outputs } from "./c
 import { type Definition, parse } from "./definition.js";
 import { act } from "./outside.js";
 import { read } from "./reader.js";
+import { ToolError, dateOf } from "./tools.js";
 import { type Dict, Missing, canonical, fill, lookUp, same } from "./resolve.js";
 import { Conflict, type Db, NotFound, type Run, type Tx, lockRun, readJournal, sourceOf, tx, write } from "./store.js";
 
@@ -48,10 +49,9 @@ async function oneStep(db: Db, space: string, id: number, defs: Map<number, Defi
         return false;
       }
       if (step.kind === "wait") {
-        const until = new Date(String((input as Dict).until));
-        if (Number.isNaN(until.getTime())) throw new Error(`"${(input as Dict).until}" is not a date.`);
-        if (until.toISOString() > now) {
-          await set("waiting", step.id, until.toISOString());
+        const until = dateOf((input as Dict).until);
+        if (until > now) {
+          await set("waiting", step.id, until);
           return false;
         }
         await write(c, space, id, { ...base, input, output: {} });
@@ -65,8 +65,9 @@ async function oneStep(db: Db, space: string, id: number, defs: Map<number, Defi
       await write(c, space, id, { ...base, input, ...got });
       return true;
     } catch (e) {
-      if ((e as { code?: string }).code) throw e;
-      await set("stuck", step.id, null, e instanceof Missing ? `${step.id} needs ${e.path}, which has no value.` : (e as Error).message);
+      // Only what the run itself lacks stops it. A lost database is not the fault of the run.
+      if (!(e instanceof Missing || e instanceof ToolError)) throw e;
+      await set("stuck", step.id, null, e instanceof Missing ? `${step.id} needs ${e.path}, which has no value.` : e.message);
       return false;
     }
   });
@@ -88,7 +89,10 @@ export function match(def: Definition, source: string, event: Dict): Dict {
       continue;
     }
     try {
-      return fill(t.input, { event });
+      const input = fill(t.input, { event });
+      const odd = Object.entries(input).find(([, v]) => typeof v === "object");
+      if (!odd) return input;
+      reasons.push(`${odd[0]} holds a list or an object, not text`);
     } catch (e) {
       if (!(e instanceof Missing)) throw e;
       reasons.push(`the event has no ${e.path.replace(/^event\./, "")}`);
@@ -113,6 +117,10 @@ export async function start(db: Db, space: string, source: string, event: Dict, 
   return started;
 }
 
+/** A worker that died may have acted for this run without having written it down. Until a new one has finished, the run must not take another way. */
+const midMove = async (c: Tx, space: string, run: number): Promise<boolean> =>
+  !!(await c.query("select 1 from plans where space = $1 and run = $2 and state = 'started'", [space, run])).rows[0];
+
 export async function answer(db: Db, space: string, ask: number, yes: boolean): Promise<void> {
   const run = await tx(db, async (c) => {
     const first = (await c.query("select run from asks where space = $1 and id = $2", [space, ask])).rows[0];
@@ -121,6 +129,7 @@ export async function answer(db: Db, space: string, ask: number, yes: boolean): 
     const q = (await c.query("select * from asks where space = $1 and id = $2", [space, ask])).rows[0];
     if (q.state === "replaced") throw new Conflict(`Refused. Question ${ask} was replaced by question ${q.replaced_by}, because version ${r.version} would do something else. Nothing was sent.`);
     if (q.state !== "open") throw new Conflict(`Question ${ask} already has its answer: ${q.state}.`);
+    if (await midMove(c, space, r.id)) throw new Conflict(`Run ${r.id} is in the middle of its move. Start a new worker first, then answer.`);
     await c.query("update asks set state = $3 where space = $1 and id = $2", [space, ask, yes ? "yes" : "no"]);
     if (yes) {
       await write(c, space, r.id, { step: q.step, kind: "approval", state: "done", input: q.covers, output: { answer: "yes", ask }, tokens: 0, by: q.covers.to, at: await clockOf(c, space) });
@@ -131,13 +140,20 @@ export async function answer(db: Db, space: string, ask: number, yes: boolean): 
   await advance(db, space, run);
 }
 
-/** Moves the clock of this space on, and wakes every run whose date has come. */
-export async function passTime(db: Db, space: string, to: string): Promise<number> {
+/** Moves the clock of this space on, and wakes the runs whose date has come. A run in the middle of its move wakes after it. */
+export async function passTime(db: Db, space: string, to: string): Promise<void> {
   await db.query("update spaces set clock = greatest(clock, $2) where id = $1", [space, to]);
   const { rows } = await db.query(
-    "update runs set status = 'running', waiting = null, until = null, rev = rev + 1 where space = $1 and status = 'waiting' and until <= (select clock from spaces where id = $1) returning id",
+    "select id from runs where space = $1 and status = 'waiting' and until <= (select clock from spaces where id = $1) order by id",
     [space],
   );
-  for (const r of rows) await advance(db, space, r.id);
-  return rows.length;
+  for (const { id } of rows) {
+    const awake = await tx(db, async (c) => {
+      const r = await lockRun(c, space, id);
+      if (r.status !== "waiting" || !r.until || r.until > (await clockOf(c, space)) || (await midMove(c, space, id))) return false;
+      await c.query("update runs set status = 'running', waiting = null, until = null, rev = rev + 1 where space = $1 and id = $2", [space, id]);
+      return true;
+    });
+    if (awake) await advance(db, space, id);
+  }
 }

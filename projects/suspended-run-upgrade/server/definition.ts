@@ -21,7 +21,7 @@ export type Step = {
   ifMissed?: "skip";
 };
 export type Trigger = { on: string; where: Dict; input: Dict };
-export type Definition = { workflow: string; version: number; triggers: Trigger[]; dropped: string[]; steps: Step[] };
+export type Definition = { workflow: string; version: number; note: string; triggers: Trigger[]; dropped: string[]; steps: Step[] };
 
 export const SOURCES = ["slack.message", "linear.issue", "github.comment", "cron", "http"];
 const KINDS = ["tool", "model", "approval", "wait"] as const;
@@ -71,10 +71,11 @@ export function parse(source: string): Definition {
   const bad = (text: string, ...path: (string | number)[]) => void problems.push({ line: lineOf(...path), text });
 
   for (const key of Object.keys(raw)) {
-    if (!["workflow", "version", "triggers", "dropped", "steps"].includes(key)) bad(`"${key}" is not known here.`, key);
+    if (!["workflow", "version", "note", "triggers", "dropped", "steps"].includes(key)) bad(`"${key}" is not known here.`, key);
   }
   if (typeof raw.workflow !== "string" || !raw.workflow) bad("workflow needs a name.", "workflow");
   if (!Number.isInteger(raw.version) || Number(raw.version) < 1) bad("version needs a whole number.", "version");
+  if (raw.note !== undefined && (typeof raw.note !== "string" || raw.note.length > 200)) bad("note says in at most 200 characters what is new.", "note");
   const dropped = raw.dropped ?? [];
   if (!Array.isArray(dropped) || dropped.some((d) => typeof d !== "string")) bad("dropped is a list of step names.", "dropped");
 
@@ -162,5 +163,5 @@ export function parse(source: string): Definition {
   const old = steps.map(oldId);
   old.forEach((o, i) => old.indexOf(o) !== i && bad(`Two steps claim to be the old ${o}.`, "steps", i));
   if (problems.length) throw new BadDefinition(problems.slice(0, 8));
-  return { workflow: String(raw.workflow), version: Number(raw.version), triggers, dropped: dropped as string[], steps };
+  return { workflow: String(raw.workflow), version: Number(raw.version), note: String(raw.note ?? ""), triggers, dropped: dropped as string[], steps };
 }

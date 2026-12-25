@@ -62,7 +62,7 @@ create table if not exists plans (
   run int,
   rev int not null,
   outcome json not null,
-  state text not null check (state in ('checked', 'moved', 'stayed', 'changed')),
+  state text not null check (state in ('checked', 'started', 'moved', 'stayed', 'changed')),
   primary key (space, version, run)
 );
 create table if not exists jobs (

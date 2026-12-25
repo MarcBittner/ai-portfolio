@@ -26,6 +26,7 @@ export async function check(db: Db, space: string, source: string, reader: Call 
   await tx(db, async (c) => {
     const now = (await c.query("select live from spaces where id = $1 for no key update", [space])).rows[0];
     if (now.live !== own.live) throw new Conflict(`Version ${now.live} went live meanwhile. Load the page again.`);
+    if ((await c.query("select 1 from jobs where space = $1 and state <> 'done'", [space])).rows[0]) throw new Conflict("The last move is not finished yet. Finish it, then check.");
     await c.query("update spaces set draft = $2 where id = $1", [space, source]);
     await c.query("delete from plans where space = $1 and version = $2", [space, next.version]);
     for (const [i, r] of rows.entries()) await c.query("insert into plans (space, version, run, rev, outcome, state) values ($1, $2, $3, $4, $5, 'checked')", [space, next.version, r.id, r.rev, JSON.stringify(outcomes[i])]);
@@ -43,8 +44,13 @@ export async function recheck(db: Db, space: string): Promise<void> {
 
 /** Moves one run in one transaction, exactly as it was checked. `die` is called where a crash hurts most. */
 export async function move(db: Db, space: string, version: number, run: number, die?: () => void): Promise<void> {
+  // Written down before anything goes out: from here on the run takes no answer and no date until its move is finished.
   await tx(db, async (c) => {
-    const plan = (await c.query("select * from plans where space = $1 and version = $2 and run = $3 and state = 'checked' for update", [space, version, run])).rows[0];
+    const plan = (await c.query("select rev from plans where space = $1 and version = $2 and run = $3 and state = 'checked' and json_array_length(outcome->'effects') > 0 for update", [space, version, run])).rows[0];
+    if (plan && (await lockRun(c, space, run)).rev === plan.rev) await c.query("update plans set state = 'started' where space = $1 and version = $2 and run = $3", [space, version, run]);
+  });
+  await tx(db, async (c) => {
+    const plan = (await c.query("select * from plans where space = $1 and version = $2 and run = $3 and state in ('checked', 'started') for update", [space, version, run])).rows[0];
     if (!plan) return;
     const outcome = plan.outcome as Outcome;
     const r = await lockRun(c, space, run);
@@ -79,7 +85,7 @@ export async function work(db: Db, space: string, version: number, die: boolean)
   const middle = Math.floor(rows.length / 2);
   const acting = rows.filter((r, i) => r.effects > 0 && i >= middle).map((r) => r.run)[0] ?? rows.filter((r) => r.effects > 0).at(-1)?.run ?? rows[middle]?.run;
   for (const r of rows) {
-    if (r.state === "checked") await move(db, space, version, r.run, die && r.run === acting ? () => process.kill(process.pid, "SIGKILL") : undefined);
+    if (r.state === "checked" || r.state === "started") await move(db, space, version, r.run, die && r.run === acting ? () => process.kill(process.pid, "SIGKILL") : undefined);
   }
   await db.query("update jobs set state = 'done' where space = $1 and version = $2", [space, version]);
   const { clock } = (await db.query("select clock from spaces where id = $1", [space])).rows[0];

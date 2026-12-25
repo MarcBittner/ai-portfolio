@@ -1,9 +1,9 @@
 import { useEffect, useRef, useState } from "react";
 import type { Do } from "./App";
 import { type State, tools } from "./api";
-import { nextDraft, plural } from "./view";
+import { count, nextDraft, plural } from "./view";
 
-export function Definition({ state, busy, doIt }: { state: State; busy: string | null; doIt: Do }) {
+export function Definition({ state, busy, doIt, onEdit }: { state: State; busy: string | null; doIt: Do; onEdit: (edited: boolean) => void }) {
   const base = nextDraft(state);
   const [text, setText] = useState(base);
   const [problems, setProblems] = useState<{ line: number | null; text: string }[]>([]);
@@ -12,10 +12,17 @@ export function Definition({ state, busy, doIt }: { state: State; busy: string |
   const live = state.versions.find((v) => v.version === state.live)!.source;
   useEffect(() => void tools().then(setList, () => undefined), []);
 
+  const edited = text !== base;
+  useEffect(() => {
+    onEdit(edited);
+    return () => onEdit(false);
+  }, [edited, onEdit]);
+
   const before = new Set(live.split("\n"));
   const added = text.split("\n").filter((l) => !before.has(l)).length;
   const check = async () => {
-    const problem = await doIt("check", { source: text }, (s) => `${plural(s.plan?.runs.length ?? 0, "sleeping run")} checked against version ${s.live + 1}.`);
+    const problem = await doIt("check", { source: text }, (s) => `${plural(s.plan?.runs.length ?? 0, "suspended run")} checked against version ${s.live + 1}: ${count(s, "moves")} can move, ${count(s, "ask")} must be asked again, ${count(s, "stays")} must finish on the old version.`);
+    if (!problem) scrollTo({ top: 0, behavior: "smooth" });
     setProblems(problem?.status === 422 ? (problem.problems.length ? problem.problems : [{ line: null, text: problem.message }]) : []);
   };
   const jump = (line: number) => {
@@ -26,7 +33,7 @@ export function Definition({ state, busy, doIt }: { state: State; busy: string |
     if (box.current) box.current.scrollTop = Math.max(0, (line - 6) * 20);
   };
   return (
-    <section className="definition">
+    <section className="definition" id="definition">
       <h2>Version {state.live + 1} as text</h2>
       <p>
         {added ? `${plural(added, "line differs", "lines differ")} from version ${state.live}.` : `Same as version ${state.live} so far.`} Change anything, then check. Checking reads and compares, it sends nothing outside.
@@ -43,10 +50,10 @@ export function Definition({ state, busy, doIt }: { state: State; busy: string |
               ))}
             </ul>
           )}
-          <button className="main" disabled={!!busy || state.job?.state === "stopped"} onClick={check}>
-            Check the sleeping runs
+          <button className="main" disabled={!!busy || (!!state.job && state.job.state !== "done")} onClick={check}>
+            Check the suspended runs
           </button>
-          {text !== base && <button onClick={() => { setText(base); setProblems([]); }}>Undo my edits</button>}
+          {edited && <button onClick={() => { setText(base); setProblems([]); }}>Undo my edits</button>}
           <h3>Words that settle a clash</h3>
           <dl>
             <dt>was: old_name</dt>

@@ -1,5 +1,6 @@
 import { type Definition, type Step, oldId } from "./definition.js";
 import { type Dict, type Json, Missing, canonical, fill, lookUp, refs, same } from "./resolve.js";
+import { dateOf } from "./tools.js";
 
 export type Entry = {
   step: string;
@@ -77,6 +78,7 @@ export const holds = (given: Covers, now: Covers) =>
   now.releases.every((r) => given.releases.some((g) => action(g) === action(r))) &&
   Object.entries(now.later ?? {}).every(([k, v]) => same(given.later?.[k], v));
 
+const dayOf = (iso: string) => new Date(iso).toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "short", year: "numeric", timeZone: "UTC" });
 const text = (v: Json | undefined) => (v === undefined ? null : typeof v === "string" ? v : typeof v === "number" ? String(v) : canonical(v));
 
 function differences(from: Dict, to: Dict): Change[] {
@@ -188,21 +190,20 @@ export async function compare(old: Definition, next: Definition, run: Sleeper, c
           if (holds(given, covers)) add("kept", { ...before, input: covers });
           else if (later && holds(given, { ...covers, to: given.to, show: given.show, releases: open })) add("kept", before);
           else if (later) return stays(`${later.id} was done on this yes, and ${v.toLowerCase()} changes what else the yes lets through.`, i, coverChanges(given, { ...covers, releases: open }));
-          else sleep(i, { verdict: "ask", reason: `The yes covers something else than ${v.toLowerCase()} would do.`, changes: coverChanges(given, covers), asks: covers }, "back");
+          else sleep(i, { verdict: "ask", reason: `The yes was for something other than what ${v.toLowerCase()} would do.`, changes: coverChanges(given, covers), asks: covers }, "back");
         } else if (later) {
           if (step.ifMissed) skip();
           else return stays(`${v} asks ${step.to} before ${later.id}, but ${later.id} is already done.`, i);
         } else if (oldId(step) === run.waiting && run.asked) {
           if (holds(run.asked, covers)) sleep(i, { verdict: "moves", reason: "The open question stays the same.", asks: covers });
-          else sleep(i, { verdict: "ask", reason: `The person is looking at something else than ${v.toLowerCase()} would do.`, changes: coverChanges(run.asked, covers), asks: covers }, "back");
+          else sleep(i, { verdict: "ask", reason: `The open question shows something other than what ${v.toLowerCase()} would do.`, changes: coverChanges(run.asked, covers), asks: covers }, "back");
         } else sleep(i, { verdict: "ask", reason: `${v} asks ${step.to} first.`, changes: [], asks: covers }, "new");
       } else {
         const input = inputOf(step, known) as Dict;
-        const until = new Date(String(input.until));
-        if (Number.isNaN(until.getTime())) return stays(`${step.id} has no date it can wait for: ${String(input.until)}.`, i);
+        const until = dateOf(input.until);
         if ((before && same(before.input, input)) || actedLater(i)) add("kept", before ?? { state: "done", input, output: {}, tokens: 0, by: "", at: now });
-        else if (until.toISOString() <= now && oldId(step) !== run.waiting) add("kept", { state: "done", input, output: {}, tokens: 0, by: "", at: now });
-        else sleep(i, { verdict: "moves", reason: until.toISOString() <= now ? "Its date is over, so it wakes up after the move." : `Sleeps until ${String(input.until)}.`, until: String(input.until) });
+        else if (until <= now && oldId(step) !== run.waiting) add("kept", { state: "done", input, output: {}, tokens: 0, by: "", at: now });
+        else sleep(i, { verdict: "moves", reason: until <= now ? "Its date is over, so it wakes up after the move." : `Sleeps until ${dayOf(until)}.`, until });
       }
     } catch (e) {
       if (e instanceof Missing) return stays(`${step.id} needs ${e.path}, and this run was started without it.`, i);

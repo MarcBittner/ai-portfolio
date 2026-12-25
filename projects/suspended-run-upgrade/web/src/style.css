@@ -3,7 +3,7 @@
   font-family: "Geist Variable", system-ui, sans-serif; color: var(--ink); background: #fff; font-size: 15px; line-height: 1.45;
 }
 * { box-sizing: border-box; }
-body { margin: 0; }
+body { margin: 0; overflow-wrap: anywhere; }
 h1, h2, h3, p, ul, ol, dl, dd { margin: 0; }
 ul, ol { padding: 0; list-style: none; }
 button, select, textarea { font: inherit; color: inherit; max-width: 100%; }
@@ -21,6 +21,8 @@ main > *, .two > *, .half > *, .editor > * { min-width: 0; }
 .first { padding-top: 80px; justify-items: start; gap: 14px; }
 section { display: grid; gap: 12px; align-content: start; }
 h1 { font-size: 38px; line-height: 1.1; letter-spacing: -.025em; font-weight: 650; max-width: 24em; text-wrap: balance; }
+.what { color: var(--soft); font-size: 16px; max-width: 60em; }
+.actions a { color: inherit; font-weight: 600; }
 .sub { font-size: 19px; max-width: 58em; }
 h2 { font-size: 20px; letter-spacing: -.01em; font-weight: 650; }
 h3 { font-size: 14px; font-weight: 650; }
@@ -29,6 +31,9 @@ h3 { font-size: 14px; font-weight: 650; }
 .half { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr); gap: 40px; }
 
 .runs { gap: 22px; }
+.group, .line, .quote { min-width: 0; }
+.line { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; }
+.quote { max-height: 12em; overflow: auto; }
 .steps { display: grid; grid-auto-flow: column; grid-auto-columns: 30px; justify-content: end; height: 62px; align-items: end; padding-right: 10px; margin-bottom: -18px; pointer-events: none; }
 .steps span { writing-mode: vertical-rl; transform: rotate(180deg); font: 12px/30px ui-monospace, monospace; color: var(--soft); }
 .group { --tone: var(--go); border-top: 3px solid var(--tone); padding-top: 9px; }
@@ -91,8 +96,9 @@ textarea { width: 100%; border: 1px solid #9db0a9; border-radius: 4px; padding: 
 .problems button, .link { min-height: 0; padding: 0; border: 0; background: none; text-decoration: underline; font-weight: 600; }
 select { padding: 7px 10px; min-height: 40px; border: 1px solid #9db0a9; border-radius: 4px; background: #fff; }
 .scroll { overflow-x: auto; max-height: 420px; }
-table { border-collapse: collapse; width: 100%; font-size: 14px; }
+table { overflow-wrap: break-word; border-collapse: collapse; width: 100%; font-size: 14px; }
 th, td { text-align: left; padding: 6px 12px 6px 0; border-bottom: 1px solid var(--line); vertical-align: top; }
+th, .id { overflow-wrap: normal; }
 th { font-weight: 600; color: var(--soft); position: sticky; top: 0; background: #fff; }
 .n { text-align: right; font-variant-numeric: tabular-nums; }
 .twice { background: var(--ask-wash); font-weight: 600; }
@@ -114,4 +120,5 @@ th { font-weight: 600; color: var(--soft); position: sticky; top: 0; background:
   .strip { grid-column: 1 / -1; justify-content: start; grid-auto-columns: 27px; }
   .detail { padding: 16px 14px; }
   .editor textarea { height: 380px; }
+  .link, .problems button { min-height: 32px; min-width: 40px; text-align: left; }
 }

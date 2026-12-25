@@ -58,7 +58,7 @@ describe("version 4 looks the rate up in the contract", () => {
   });
   it("keeps a yes that is still true", async () => {
     const o = await check(V4, sleeper("window", 15));
-    expect(o).toMatchObject({ verdict: "moves", waiting: "window", until: "2027-03-19" });
+    expect(o).toMatchObject({ verdict: "moves", waiting: "window", until: "2027-03-19T00:00:00.000Z" });
     expect(fates(o).pay_ok).toBe("kept");
   });
   it("takes back a yes that was given to another amount", async () => {
@@ -82,6 +82,14 @@ describe("version 4 looks the rate up in the contract", () => {
     const o = await check(V4.replace("    if_missed: skip\n", ""), sleeper("bill_ok", 15));
     expect(o.verdict).toBe("stays");
     expect(fates(o).hold).toBe("clash");
+  });
+});
+
+describe("a wait", () => {
+  it.each(["soon", "2027-13-45", "+200000-01-01T00:00:00Z"])("leaves a run where it is when the date is %s", async (date) => {
+    const o = await check(V4.replace('wait: "{{order.returns_until}}"', `wait: "${date}"`), sleeper("window", 15));
+    expect(o.verdict).toBe("stays");
+    expect(o.reason).toContain("is not a date");
   });
 });
 

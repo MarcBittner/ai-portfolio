@@ -87,7 +87,9 @@ export async function view(db: Db, space: string) {
     all("select version, state, workers from jobs where space = $1 order by version desc limit 1"),
     all("select key, run, tool, input, calls, at from outside where space = $1 order by at desc, run desc"),
   ]);
+  const next = parse(own.draft);
   return {
+    note: next.version === own.live + 1 ? next.note : "",
     clock: own.clock, live: own.live, draft: own.draft, mark: own.mark, outside, job: jobs[0] ?? null,
     model: process.env.LLM_GATEWAY_URL ? "connected" : "none",
     versions: versions.map((v) => ({ version: v.version, source: v.source, steps: parse(v.source).steps.map((x) => ({ id: x.id, kind: x.kind })) })),

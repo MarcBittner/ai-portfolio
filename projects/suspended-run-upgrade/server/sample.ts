@@ -48,7 +48,7 @@ const swap = (text: string, from: string, to: string) => {
 /** Version 3 believed the rate in the message. Version 4 looks it up in the contract and holds the money first. */
 export const V4 = swap(
   swap(
-    swap(V3, "version: 3", "version: 4"),
+    swap(V3, "version: 3", "version: 4\nnote: it pays the rate in the contract instead of the rate the creator claims, and holds the money first."),
     `  - id: sum\n`,
     `  - id: contract\n    tool: contracts.rate\n    with: { creator: "{{order.creator}}" }\n  - id: sum\n`,
   ),

@@ -5,6 +5,14 @@ export type Tool = { effect: boolean; about: string; params: Record<string, Para
 
 export class ToolError extends Error {}
 
+/** A date in the one form that the page, the engine and the database all read. */
+export function dateOf(value: unknown): string {
+  const date = new Date(String(value));
+  const year = date.getUTCFullYear();
+  if (!(year >= 1970 && year <= 2100)) throw new ToolError(`"${String(value).slice(0, 60)}" is not a date between 1970 and 2100.`);
+  return date.toISOString();
+}
+
 const ORDERS: Record<string, [creator: string, brand: string, total: number, paidRate: number, returnsUntil: string]> = {
   "A-7102": ["north.shelf", "Pell & Rowe", 4200, 10, "2027-03-02"],
   "A-7115": ["juno.keeps", "Harrow Linen", 9650, 8, "2027-03-05"],
@@ -24,7 +32,7 @@ const ORDERS: Record<string, [creator: string, brand: string, total: number, pai
 
 const CONTRACT_RATE: Record<string, number> = {
   "north.shelf": 15, "juno.keeps": 12, "slow.kitchen": 15, "mila.at.home": 14, "tall.order": 16,
-  "paper.moth": 12, "river.edit": 15, "late.bloom": 15,
+  "paper.moth": 12, "river.edit": 15, "late.bloom": 18,
 };
 
 export const orders = Object.entries(ORDERS).map(([id, o]) => ({ id, creator: o[0], total: o[2], paid_rate: o[3], contract_rate: CONTRACT_RATE[o[0]] }));
@@ -36,7 +44,7 @@ export const TOOLS: Record<string, Tool> = {
     effect: false, about: "one order", params: { id: "text" },
     run: ({ id }) => {
       const o = Object.hasOwn(ORDERS, String(id)) ? ORDERS[String(id)] : undefined;
-      if (!o) throw new ToolError(`There is no order ${id}.`);
+      if (!o) throw new ToolError(`There is no order ${String(id).slice(0, 60)}.`);
       return { id, creator: o[0], brand: o[1], total: o[2], paid_rate: o[3], returns_until: o[4] };
     },
   },

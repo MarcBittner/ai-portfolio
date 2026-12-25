@@ -1,7 +1,7 @@
 import type { Do } from "./App";
 import type { Ask, Covers, Entry, Run, State } from "./api";
 import { Cell } from "./Runs";
-import { GLYPH, cap, day, groups, phase, showCard } from "./view";
+import { GLYPH, cap, day, groups, phase, showCard, value } from "./view";
 
 const SOURCE: Record<string, string> = { "slack.message": "Slack message", "linear.issue": "Linear issue", "github.comment": "GitHub comment", cron: "Schedule", http: "HTTP call" };
 
@@ -33,7 +33,8 @@ const result = (e: Entry) =>
 export function Detail({ state, run, busy, doIt }: { state: State; run: Run; busy: boolean; doIt: Do }) {
   const now = phase(state);
   const plan = now === "live" ? null : state.plan!.runs.find((p) => p.run === run.id) ?? null;
-  const pending = plan && (plan.state === "checked" || plan.state === "stayed" || plan.state === "changed");
+  const half = plan?.state === "started";
+  const pending = plan && (half || plan.state === "checked" || plan.state === "stayed" || plan.state === "changed");
   const row = groups(state).flatMap((g) => g.rows).find((r) => r.run.id === run.id);
   const marks = pending ? plan.marks : row && !plan ? row.marks : [];
   const open = run.asks.find((a) => a.state === "open");
@@ -48,14 +49,14 @@ export function Detail({ state, run, busy, doIt }: { state: State; run: Run; bus
       <h2>Run {run.id}</h2>
       <p className="quote">
         {SOURCE[run.source] ?? run.source}
-        {run.event.text && <>: “{run.event.text}”</>}
+        {typeof run.event.text === "string" && <>: “{run.event.text}”</>}
       </p>
       {run.note && <p className="stop">{run.note}</p>}
 
       {pending && plan.verdict !== "moves" && (
         <p className={`why ${plan.verdict}`}>
           {plan.reason}
-          {plan.verdict === "stays" && plan.changes.map((c) => ` It went out with ${c.what} ${c.from ?? "nothing"}, version ${state.plan!.version} says ${c.to ?? "nothing"}.`)}
+          {plan.verdict === "stays" && plan.changes.map((c) => ` It went out with ${c.what} ${value(c.what, c.from)}, version ${state.plan!.version} says ${value(c.what, c.to)}.`)}
         </p>
       )}
       {pending && plan.verdict === "ask" && plan.asks && given && (
@@ -72,8 +73,9 @@ export function Detail({ state, run, busy, doIt }: { state: State; run: Run; bus
       )}
       {!(pending && plan.verdict === "ask") && !both && open && <Card title={`Question ${open.id}, open`} covers={open.covers} />}
 
+      {half && <p className="stop">{plan.effects.map((e) => e.tool).join(", ")} may be out already, and is not in the journal yet. This run takes no answer until a worker has finished its move.</p>}
       <div className="actions">
-        {open && (
+        {open && !half && (
           <>
             <button className="main" disabled={busy} onClick={() => reply(open, "yes")}>
               Say yes to {showCard(open.covers).at(-1)!.join(" ")}
@@ -86,9 +88,9 @@ export function Detail({ state, run, busy, doIt }: { state: State; run: Run; bus
             Press yes in the old message ({showCard(replaced.covers).at(-1)!.join(" ")})
           </button>
         )}
-        {run.status === "waiting" && run.until && (
+        {run.status === "waiting" && run.until && !half && (
           <button disabled={busy} onClick={() => doIt("clock", { to: run.until }, (s) => `It is ${day(s.clock)}. Every run that slept until then went on.`)}>
-            Go to {day(run.until)}
+            Move the sample clock to {day(run.until)}
           </button>
         )}
       </div>

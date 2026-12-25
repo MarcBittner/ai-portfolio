@@ -30,7 +30,7 @@ export function Runs({ state, open, pick }: { state: State; open: number | null;
                   <span className="id">{r.run.id}</span>
                   <span className="line">
                     <b>{r.run.input.order ?? r.run.source}</b> {r.line}
-                    {now === "stopped" && <i>{r.plan!.state === "checked" ? "not reached yet" : r.plan!.state === "stayed" ? "stays, checked" : r.plan!.state}</i>}
+                    {(now === "stopped" || now === "moving") && <i>{r.plan!.state === "checked" ? "not reached yet" : r.plan!.state === "started" ? "half done" : r.plan!.state === "stayed" ? "stays, checked" : r.plan!.state}</i>}
                     {now === "live" && r.run.version !== state.live && <i>version {r.run.version}</i>}
                   </span>
                   <span className="strip">

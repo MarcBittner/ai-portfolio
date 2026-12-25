@@ -1,7 +1,7 @@
 import { useState } from "react";
 import type { Do } from "./App";
 import type { State } from "./api";
-import { day } from "./view";
+import { day, money } from "./view";
 
 const EVENTS: Record<string, object> = {
   "slack.message": { id: "msg-88", channel: "commission-help", order: "A-7195", text: "Paid 10%, my contract says 16%." },
@@ -27,7 +27,7 @@ export function Events({ state, busy, doIt }: { state: State; busy: boolean; doI
   return (
     <section>
       <h2>Send an event</h2>
-      <p>A trigger of version {state.live} decides whether it starts a run. Orders A-7102 to A-7201 of the sample are known.</p>
+      <p>A trigger of version {state.live} decides whether it starts a run. A-7195 and A-7201 are orders of the sample that have no run yet.</p>
       <label>
         From{" "}
         <select value={source} onChange={(e) => { setSource(e.target.value); setText(JSON.stringify(EVENTS[e.target.value], null, 2)); setProblem(""); }}>
@@ -67,7 +67,7 @@ export function Outside({ state, pick }: { state: State; pick: (run: number) => 
               <tr key={o.key} className={o.calls > 1 ? "twice" : ""}>
                 <td><button className="link" onClick={() => pick(o.run)}>{o.run}</button></td>
                 <td>{o.tool}</td>
-                <td>{Object.entries(o.input).filter(([k]) => k !== "creator" && k !== "channel").map(([k, v]) => (k === "amount" ? `$${v}` : v)).join(", ")}</td>
+                <td>{Object.entries(o.input).filter(([k]) => k !== "creator" && k !== "channel").map(([k, v]) => (k === "amount" ? money(v) : String(v))).join(", ")}</td>
                 <td>{day(o.at).replace(/ \d{4}$/, "")}</td>
                 <td className="n">{o.calls}</td>
                 <td className="n">1</td>

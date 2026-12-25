@@ -14,6 +14,7 @@ export function App() {
   const [busy, setBusy] = useState<string | null>(null);
   const [note, setNote] = useState<{ text: string; bad?: boolean; undo?: () => Promise<State> } | null>(null);
   const [round, setRound] = useState(0);
+  const [edited, setEdited] = useState(false);
   const working = useRef(false);
 
   const first = useCallback(() => {
@@ -21,6 +22,12 @@ export function App() {
     load().then(setState, (e: Error) => setNote({ text: e.message, bad: true }));
   }, []);
   useEffect(first, [first]);
+  const running = state?.job?.state === "running" && !busy;
+  useEffect(() => {
+    if (!running) return;
+    const again = setInterval(() => void load().then((s) => !working.current && setState(s), () => undefined), 1000);
+    return () => clearInterval(again);
+  }, [running]);
 
   const run = async (label: string, work: () => Promise<void>): Promise<Refused | null> => {
     if (working.current) return null;
@@ -32,7 +39,8 @@ export function App() {
       return null;
     } catch (e) {
       const problem = e instanceof Refused ? e : new Refused("This did not work. Try again.", 0);
-      if (problem.status !== 422) setNote({ text: problem.message, bad: true });
+      // The two forms show their own mistakes beside the text.
+      if (problem.status !== 422 || !/^(check|events)/.test(label)) setNote({ text: problem.message, bad: true });
       if (problem.status === 409) await load().then(setState).catch(() => undefined);
       return problem;
     } finally {
@@ -57,7 +65,7 @@ export function App() {
             <button onClick={first}>Try again</button>
           </>
         ) : (
-          <p>Loading the sleeping runs…</p>
+          <p>Loading the suspended runs…</p>
         )}
       </main>
     );
@@ -65,7 +73,7 @@ export function App() {
   const now = phase(state);
   const { title, text } = headline(state);
   const moving = count(state, "moves") + count(state, "ask");
-  const chosen = state.runs.find((r) => r.id === open) ?? state.runs.find((r) => state.plan?.runs.some((p) => p.run === r.id && p.verdict === "ask")) ?? state.runs[0];
+  const chosen = state.runs.find((r) => r.id === open) ?? state.runs.find((r) => state.plan?.runs.some((p) => p.run === r.id && (now === "stopped" ? p.state === "started" : p.verdict === "ask"))) ?? state.runs[0];
   const startOver = () =>
     run("reset", async () => {
       const { state: next, undo } = await reset();
@@ -80,22 +88,23 @@ export function App() {
       <header>
         <b>Suspended run upgrade</b>
         <span>
-          commission-fix, version {state.live} is live · {day(state.clock)}
+          commission-fix, version {state.live} is live · sample date {day(state.clock)}
         </span>
         <button onClick={startOver} disabled={!!busy}>Reset sample data</button>
       </header>
       <main>
         <section className="top">
+          <p className="what">For teams whose AI agents wait for a human yes. Change the workflow while runs are suspended, and no agent acts on a yes that was given to something else.</p>
           <h1>{title}</h1>
           <p className="sub">{text}</p>
           <div className="actions">
             {now === "checked" && (
               <>
-                <button className="main" disabled={!!busy} onClick={() => doIt("ship", { mark: state.mark })}>
+                <button className="main" disabled={!!busy || edited} onClick={() => doIt("ship", { mark: state.mark })}>
                   {moving ? `Ship version ${state.live + 1} and move ${moving} runs` : `Ship version ${state.live + 1}`}
                 </button>
                 {moving > 0 && (
-                  <button disabled={!!busy} onClick={() => doIt("ship", { mark: state.mark, kill: true })}>
+                  <button disabled={!!busy || edited} onClick={() => doIt("ship", { mark: state.mark, kill: true })}>
                     Ship it, and kill the worker halfway
                   </button>
                 )}
@@ -106,6 +115,7 @@ export function App() {
                 Start a new worker
               </button>
             )}
+            {now === "checked" && edited && <span>Your edits of version {state.live + 1} are not checked yet. <a href="#definition">Go to the text</a></span>}
             {(busy === "ship" || busy === "resume") && <span role="status">A worker is moving the runs…</span>}
           </div>
         </section>
@@ -113,7 +123,7 @@ export function App() {
           <Runs state={state} open={chosen?.id ?? null} pick={setOpen} />
           {chosen && <Detail key={chosen.id} state={state} run={chosen} busy={!!busy} doIt={doIt} />}
         </div>
-        <Definition key={`${round}-${state.live}-${state.draft}`} state={state} busy={busy} doIt={doIt} />
+        <Definition onEdit={setEdited} key={`${round}-${state.live}-${state.draft}`} state={state} busy={busy} doIt={doIt} />
         <div className="half">
           <Events key={round} state={state} busy={!!busy} doIt={doIt} />
           <Outside state={state} pick={setOpen} />

@@ -13,6 +13,10 @@ import { check, recheck, resume, ship } from "./upgrade.js";
 export const DB = "DB";
 const isDict = (v: unknown): v is Dict => !!v && typeof v === "object" && !Array.isArray(v);
 const invalid = (text: string) => new HttpException({ message: text }, 422);
+/** The database keeps no zero character and no half of a character pair. */
+const storable = (body: Dict) => {
+  if (/\\u(0000|d[89a-f])/i.test(JSON.stringify(body))) throw invalid("The text holds a character that cannot be stored.");
+};
 
 @Controller()
 export class Api {
@@ -60,6 +64,7 @@ export class Api {
   async check(@Headers("x-space") id: string, @Body() body: unknown) {
     const space = await this.space(id);
     if (!isDict(body) || typeof body.source !== "string") throw invalid("Send the definition as source.");
+    storable(body);
     await check(this.db, space, body.source);
     return view(this.db, space);
   }
@@ -107,6 +112,8 @@ export class Api {
   async event(@Headers("x-space") id: string, @Param("source") source: string, @Body() body: unknown) {
     const space = await this.space(id);
     if (!isDict(body)) throw invalid("An event is a JSON object.");
+    if (JSON.stringify(body).length > 20_000) throw invalid("An event can have at most 20,000 characters.");
+    storable(body);
     const started = await start(this.db, space, source, body);
     await recheck(this.db, space);
     return { ...started, ...(await view(this.db, space)) };
@@ -121,7 +128,7 @@ export class Errors implements ExceptionFilter {
     const status =
       error instanceof BadDefinition ? 422 : error instanceof Conflict ? 409 : error instanceof NotFound ? 404 : error instanceof Unknown ? 410
       : error instanceof HttpException ? error.getStatus() : ((error as { status?: number }).status ?? 500);
-    if (status === 404 && req.method === "GET" && !req.path.startsWith("/api/")) return void res.status(404).type("html").send('<!doctype html><title>Not found</title><p>There is no such page. <a href="/">Back to the sleeping runs</a></p>');
+    if (status === 404 && req.method === "GET" && !req.path.startsWith("/api/")) return void res.status(404).type("html").send('<!doctype html><title>Not found</title><p>There is no such page. <a href="/">Back to the suspended runs</a></p>');
     if (status >= 500) console.error(req.method, req.path, error);
     const text =
       status === 413 ? "This is too long." : status === 400 ? "This is not valid JSON." : status >= 500 ? "This did not work. Nothing was changed in part. Try again." : (error as Error).message;
