@@ -1,6 +1,6 @@
 # Field Station Access Desk
 
-[![Live demo](https://img.shields.io/badge/live-demo-2ea44f)](https://field-station-access-desk.demo.tanglement.ai)
+[![run it locally](https://img.shields.io/badge/run_it-locally-1f6feb)](#run-it)
 [![projects CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
 [![License: Proprietary](https://img.shields.io/badge/license-proprietary-red.svg)](https://github.com/MarcBittner/ai-portfolio/blob/main/LICENSE)
 [![Python 3.11](https://img.shields.io/badge/Python-3.11-3776AB?logo=python&logoColor=white)](https://www.python.org/)
@@ -9,8 +9,6 @@
 A technician must restart equipment at a remote station where the network drops for hours.
 This demo issues short signed access that the station can check offline, and shows what can
 still happen if the technician is removed while the link is down.
-
-**Live demo: [field-station-access-desk.demo.tanglement.ai](https://field-station-access-desk.demo.tanglement.ai)**
 
 The people, stations and tickets are invented. Nothing is applied to a real network.
 
