@@ -36,7 +36,7 @@ Start the app (see Run it) and open port 8061. With no model set, rules answer.
 | Report outcomes, not usage | A made-up 30-day history per team, plus recent runs |
 | Connect your own agent over MCP | A JSON-RPC tool server at `/mcp` with a token per agent |
 
-## Why it is built this way
+## How the AI is kept honest
 
 - **Tool grants are checked in code.** When planning, a model can only name tools, and the server checks the agent's grant list before a tool returns data. Limit: the demo tokens are public and the page lets you pick the agent, so this shows the check, not proof of identity.
 - **The data class is read again after the tools answer.** A resident number can pull back a diagnosis, and the answer is then routed for the higher class. Limit: classes come from word patterns. "High blood sugar" is classed as internal.
