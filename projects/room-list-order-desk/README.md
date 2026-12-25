@@ -1,42 +1,93 @@
-# room-list-order-desk
+# Turn a room list into material orders
 
-Turns a project's room list into purchase orders to several material suppliers, and keeps those orders correct when a supplier is flaky or prices change overnight.
+[![Live demo](https://img.shields.io/badge/live-demo-2ea44f)](https://room-list-order-desk.demo.tanglement.ai)
+[![projects CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![License: Proprietary](https://img.shields.io/badge/license-proprietary-red.svg)](https://github.com/MarcBittner/ai-portfolio/blob/main/LICENSE)
+![TypeScript](https://img.shields.io/badge/TypeScript-3178C6?logo=typescript&logoColor=white)
+![Node.js](https://img.shields.io/badge/Node.js-22-339933?logo=nodedotjs&logoColor=white)
+![Express](https://img.shields.io/badge/Express-000000?logo=express&logoColor=white)
 
-**Live:** https://room-list-order-desk.demo.tanglement.ai
+Someone fitting out a kitchen writes a list like "3 pendant lights 12in". Each line has to
+become a real product and a purchase order. This demo matches the list, asks a person about
+doubtful lines and keeps the orders going when a supplier fails.
 
-Someone fitting out a kitchen and a bathroom writes "85 sq ft porcelain floor tile 12x24 matte gray" or "3 pendant lights 12in". Each line has to become an exact product, in a whole number of boxes, ordered from whoever sells it, exactly once.
+**Live demo: [room-list-order-desk.demo.tanglement.ai](https://room-list-order-desk.demo.tanglement.ai)**
 
-- **Search finds the product, code decides.** A line is *matched* only when one product has every property the line names. Two equal fits, a missing quantity or a material nobody carries send it to a person.
-- **The model only advises.** For a doubtful line you can ask it to pick from that line's own shortlist. An answer outside the shortlist is thrown away, and a person still confirms.
-- **Orders survive bad suppliers.** One purchase order per supplier, retried with growing waits under a fixed idempotency key, parked in a dead letter state after four tries, replayable.
-- **Prices refresh nightly.** Bad feed rows are quarantined, an unsent order that rose more than 5% waits for approval, and running the same night twice changes nothing.
+All suppliers, products and prices are invented.
 
-## Try it (about three minutes)
+![A room list matched to products](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/room-list-order-desk/docs/main.webp)
 
-The page opens on a ten-line room list, already matched.
+## Try it
 
-1. **Read the matches.** Look at why the pendant lights and the marble backsplash were not matched. Press **Ask the model** on one, then **Use this**.
-2. **Press Build purchase orders**, then **Run nightly price job**. Three bad rows are quarantined and the tile and stone order is held because it got dearer. Approve it. **Run the same night again** does nothing.
-3. **Press Send orders**, then **Advance time** a few times. One supplier times out, then accepts but drops the reply; the retry gets the same reference back, so there is no duplicate. Another stays down until its order reaches dead letter.
-4. **Press Supplier is back: replay.**
-5. **Run the labelled test set** at the bottom.
+1. The page opens on a ten-line list: 8 matched, 2 waiting for a person.
+2. On the pendant lights, press **Ask the model**, check the suggestion, then press **Use this**.
+3. Press **Build purchase orders**, then **Run nightly price job**. Three bad rows are quarantined and one order is held. Press **Approve new total**, then **Run the same night again**, which changes nothing.
+4. Press **Send orders**, then **Advance time** until one order shows dead letter. Another order gets through after a lost reply.
+5. Press **Supplier is back: replay**, then **Run the labelled test set**.
+
+## What it does
+
+| Part | What it does |
+|---|---|
+| Room list | A text box, one item per line, and **Match to catalog** |
+| Matches | Each line as matched, review or no match, with the reason |
+| Orders | One purchase order per supplier with its history |
+| Matching accuracy | Results on a labelled set |
+
+## How the AI is kept honest
+
+A model can suggest a product for a line in review. Matching itself uses no model.
+
+- **The model picks from the shortlist.** It sees at most five products. Limit: the letter can still be the wrong item.
+- **A person confirms the pick.** The suggestion is preselected, and nothing applies it until someone presses **Use this**. Limit: the person can choose a product that lacks a property the line named.
+- **A match needs one product to fit the listed words.** The words are a list in the code. Limit: pink floor tile can match gray.
+- **An accepted order is not placed twice.** A repeat send with the same key gets the first reference. Limit: the supplier is simulated and remembers that key.
+- **A dearer unsent order waits.** It is held when its total rises more than 5% above the approved one. Limit: a sent order keeps its old price.
+
+![Orders after retries and a dead letter](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/room-list-order-desk/docs/after.webp)
+
+## Architecture
+
+```mermaid
+flowchart LR
+  P[Web page] --> S[Express server]
+  S --> R[Search and matching]
+  S -.on request.-> M[Model endpoint]
+  S --> O[Order workflow]
+  N[Nightly price job] --> O
+  O --> A[Simulated supplier]
+```
+
+## Stack
+
+| Layer | Choice |
+|---|---|
+| App | TypeScript on Node 22, Express |
+| Page | One HTML file with an inline script |
+| State | In memory, per page load |
+| AI | A call, when configured, to a `/v1/chat/completions` endpoint |
+| Tests | The Node test runner |
 
 ## Run it
 
+Needs Node 22 or later.
+
 ```bash
-npm install
-npm test            # typecheck, build, unit and API tests
-npm run eval        # matching accuracy; non-zero exit if any case fails
-npm start           # http://localhost:8080 ; set LLM_GATEWAY_URL to enable the model
+cd projects/room-list-order-desk
+npm ci
+npm test
+npm run eval
+npm start   # http://localhost:8080
 ```
+
+To use a model, set `LLM_GATEWAY_URL` before `npm start`.
 
 ## Technical details
 
-- **Stack:** TypeScript, Node.js 22, Express. One runtime dependency. Static page, no front-end build. One container, 192 MB, `GET /health`, listens on `$PORT`.
-- **Search** (`search.ts`): an in-memory inverted index over product names and attributes, scored by inverse document frequency, filtered by a category read from the line.
-- **Matching** (`roomlist.ts`): quantities and units by pattern; every property word on the line must be on the product. Tile gets 10% cut waste and plank 8%, rounded up to whole boxes.
-- **Workflow** (`orders.ts`): states `draft → submitting → confirmed → shipped → delivered`, with `retry wait` (30, 60, 120 s), `dead letter` and `needs re-approval`. The supplier API is simulated and the clock is advanced by hand so retries can be watched.
-- **Nightly job** (`pricejob.ts`): rejects unknown SKUs, non-positive prices and moves over 40%; applies each run date once; reprices only unsent orders.
-- **Monitoring** (`app.ts`): one JSON log line per order transition and job run, counters at `/metrics`.
-- **Eval** (`eval.ts`): 26 hand-labelled lines (16 matched, 7 for review, 3 not carried). It passes only if all are right and no wrong product is picked. The cases were written alongside the matching rules, so this guards against regressions and does not estimate accuracy on unseen lists.
-- **Limits:** state is in memory and per browser session; one fixed catalog of 30 made-up products; a restart clears everything. A real service would keep orders in a database and run the job and retries from a queue.
+- **Matching:** quantities and units are read by pattern. Tile gets 10% cutting waste and wood flooring 8%, rounded up to whole packs.
+- **Retries:** waits of 30, 60 and 120 seconds of simulated time, then dead letter after the fourth attempt.
+- **Price job:** unknown products, prices of zero or less and moves over 40% are quarantined. Each press of **Run nightly price job** is a new night.
+- **Privacy:** pressing **Ask the model** sends the room, the line, product names and the visitor's address to the endpoint.
+- **Limits:** no more than 40 lines are matched, each cut to 200 characters. A restart clears everything.
+- **Tests:** 7 tests. The eval has 26 lines written alongside the rules, so it does not estimate accuracy on new lists.
+- **Not included:** real suppliers, payment, or a database.
