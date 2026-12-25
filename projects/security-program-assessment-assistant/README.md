@@ -1,46 +1,93 @@
 # Security program assessment assistant
 
-Turns a customer intake and their infrastructure config into three things a security advisor hands over in a first engagement: a scored security posture, a prioritised program with owners and dates, and a progress tracker that only credits a control once there is evidence for it.
+[![Live demo](https://img.shields.io/badge/live-demo-2ea44f)](https://security-program-assessment-assistant.demo.tanglement.ai)
+[![projects CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![License: Proprietary](https://img.shields.io/badge/license-proprietary-red.svg)](https://github.com/MarcBittner/ai-portfolio/blob/main/LICENSE)
+[![Python 3.11](https://img.shields.io/badge/Python-3.11-3776AB?logo=python&logoColor=white)](https://www.python.org/)
+[![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
 
-Live demo: https://security-program-assessment-assistant.demo.tanglement.ai
+A company answering a security questionnaire often believes more is in place than its
+setup shows. This app compares the answers with the infrastructure config, scores both, and
+turns the gaps into a dated plan with an owner for each.
 
-The sample customer is a fictional 45-person analytics company on AWS, Kubernetes and Terraform that wants SOC 2 in 90 days and HIPAA safeguards for a health-data pilot. Everything is synthetic.
+**Live demo: [security-program-assessment-assistant.demo.tanglement.ai](https://security-program-assessment-assistant.demo.tanglement.ai)**
 
-## Try it (about 3 minutes)
+The sample customer and its config are invented.
 
-1. The intake is preloaded. Press **Run assessment**. Each framework shows two numbers: what the customer says is in place, and what is actually evidenced. The gap between them is the point.
-2. Read **Said yes, config says no**. The customer answered "yes" to ten controls (encryption at rest, no open admin ports, no privileged containers, and so on); the Terraform and Kubernetes they pasted disagree. Click a finding to see the exact file, line and text, the fix, and a plain-English explanation written by a model for a non-technical founder.
-3. Open **Program**. Each open control has an owner, a due date and a phase. Dates come from each owner's weekly capacity and from dependencies (alerting waits for logging). The riskiest contradictions land first.
-4. Type `trust me` as evidence for one control and press **Mark done**: it is refused. Enter an https link for another and the audit-ready number rises.
-5. On **Intake**, press **Try a framework with no mapping**. The tool says so instead of inventing a mapping.
-6. **Founder summary** asks the model for three sentences. The page shows which tier answered. A draft that states a number or control that was not in the facts is thrown away and the deterministic summary is shown instead.
-7. **Eval** shows the scanner's precision and recall on a labelled sample and on a held-out bundle, with decoys, plus the plan checks.
+![Claimed and evidenced scores with the disagreements listed](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/security-program-assessment-assistant/docs/main.webp)
 
-## Why it is built this way
+## Try it
 
-- **The advisor's judgement is code; the model only phrases it.** Scoring, prioritisation, scheduling and the evidence rule are plain tested functions. The model explains and summarises, and its output is validated against the facts it was given.
-- **Said versus shown.** A questionnaire answer is a claim. A control is "audit-ready" only with a link to evidence, or a clean result from the config scan. Customers are routinely more confident than their configuration.
-- **One control catalog, five frameworks.** Each control maps to SOC 2, ISO 27001:2022, HIPAA, NIST CSF 2.0 and CMMC Level 2 and to where it shows up in AWS, Kubernetes and Terraform, so one piece of work counts toward several audits.
-- **Honest limits.** The scanner has 13 rules, not a complete review. The framework mapping is an illustrative crosswalk for planning, not the standard text. Ground truth was labelled by the author, so the eval is a regression gate, not an accuracy claim.
+1. Press **Run assessment**. Each framework shows an audit-ready score and the score as the customer described it.
+2. Read the list headed "Said yes, config says no", then click a configuration finding for its file, line, fix and a plain explanation.
+3. Open **3 Program**. Type "trust me" as evidence on one row and press **Mark done**. It gets no audit-ready credit.
+4. Open **4 Founder summary** and press **Write the summary**. The page says which tier answered. This can take a minute.
+5. Open **1 Intake** and press **Try a framework with no mapping**. The app refuses instead of making one up.
+
+## Screens
+
+| Screen | What it does |
+|---|---|
+| Intake | The sample answers and config, ready to edit and run |
+| Posture | Claimed and audit-ready scores, disagreements, findings and controls |
+| Program | Open controls with owner, due date, phase, action and an evidence box |
+| Founder summary | A short summary for a non-technical reader |
+| Eval | Scanner results on two labelled bundles, plan checks and wording checks |
+
+## How the AI is kept honest
+
+- **Code does the assessment.** Scores, priority and due dates are computed without a model. The limit: the scanner has 13 rules and is not a full review.
+- **The model text is screened.** A draft that fails a check for new digits and unknown control ids is replaced or withheld. The limit: the check is narrow, so a small figure before a full stop, ids of another shape, numbers in words and figures on the wrong subject can pass.
+- **Audit-ready needs something shown.** It takes an https link on a row marked done, or a yes answer on a control the scan covers and finds clean. The limit: the link is not opened, and any non-empty config counts as scanned.
+- **An unknown framework is refused.** The five mapped ones are SOC 2, ISO 27001, HIPAA, NIST CSF and CMMC. The limit: the mapping is a planning crosswalk, not the standards' text.
+
+![The program with owners, due dates and evidence boxes](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/security-program-assessment-assistant/docs/after.webp)
+
+## Architecture
+
+```mermaid
+flowchart LR
+  P[Single HTML page] --> A[FastAPI routes]
+  A --> S[Config scan]
+  A --> L[Scoring and schedule]
+  S --> L
+  A -->|optional| M[Model gateway]
+  M --> C[Wording check]
+  C --> A
+```
+
+## Stack
+
+| Layer | Choice |
+|---|---|
+| Server | Python 3.11 or newer, FastAPI, pydantic, uvicorn, PyYAML |
+| Page | One static HTML file |
+| State | Held in the page and sent with each request |
+| Model | An HTTP gateway set by `LLM_GATEWAY_URL` |
+| Tests | pytest and an offline eval |
 
 ## Run it
 
-```
+Needs Python 3.11 or newer.
+
+```bash
+cd projects/security-program-assessment-assistant
+python3 -m venv .venv && . .venv/bin/activate
 pip install -e ".[dev]"
-uvicorn spa.api:app --port 8080       # http://localhost:8080
-python -m spa.evaluation              # offline eval and gates (exit 1 on failure)
 pytest -q
+python -m spa.evaluation
+uvicorn spa.api:app --port 8000
 ```
 
-Set `LLM_GATEWAY_URL` to enable the model-written text.
+Then open http://localhost:8000 in a browser. Without `LLM_GATEWAY_URL` the built-in wording is shown.
 
 ## Technical details
 
-- **Stack:** Python 3.11, FastAPI, PyYAML, one static page. Stateless: the page holds the intake and progress and posts them on each call, so nothing is stored server-side and visitors cannot see each other's data.
-- **Catalog (`catalog.py`):** 27 controls with risk (1-5), effort in days, an owner role, dependencies, an intake question, framework references and the infrastructure that evidences them.
-- **Scan (`scan.py`):** Terraform is parsed into `resource` blocks by brace matching after comments are blanked (line numbers kept); Kubernetes manifests with PyYAML. Rules: unencrypted or public S3, SSH/RDP open to the world, unencrypted, public or short-retention RDS, wildcard IAM, KMS without rotation, no CloudTrail, privileged or host-network containers, unpinned images, Secrets in manifests, no NetworkPolicy. Cross-resource references (a bucket and its separate encryption resource) are followed across files.
-- **Posture (`plan.py`):** claimed credit is yes 1, partial 0.5, no 0, halved when the scan contradicts the answer. Evidenced credit needs a valid https link or a clean scan on a scan-covered control. Framework scores are risk-weighted over the controls that framework references.
-- **Priority:** `risk x frameworks that reference it / sqrt(remaining effort)`, times 1.5 when the scan contradicts the customer. Scheduling is greedy by priority, with each owner's weekly capacity and dependencies respected. All of it is deterministic and clock-free (start date is part of the intake).
-- **Model text (`narrate.py`, `gateway.py`):** calls the shared LLM gateway; a full CPU queue (HTTP 429) is retried up to 75 s. The tier and label are shown. Offline-tier replies are not shown as model text. `check()` rejects any number not present in the facts and any control id not in the catalog.
-- **Eval (`evaluation.py`):** 12 seeded issues and 4 decoys in the sample (a public load balancer on 443, a `publicly_accessible = true` that sits in a comment, `privileged: false`, `latest` inside a registry path), plus a held-out bundle of 4 issues and 6 decoys written in different shapes. Gates: precision and recall 1.0, no decoy, plan invariants, validator cases.
-- **Hosting:** one container, 256 MB, non-root, read-only root filesystem, `GET /health`, port from `$PORT`.
+- **Catalog:** 27 controls, each with a risk, effort, owner role, dependencies, question and framework references.
+- **Scan:** Terraform resource blocks and Kubernetes manifests: storage encryption and public access, open admin ports, database settings, wildcard access rules, key rotation, audit trail, container privileges, image pinning, secrets and network policy.
+- **Claimed score:** yes counts 1, partial half, no nothing, and an answer the scan contradicts is halved. A row marked done counts in full.
+- **Marking done:** the row leaves the plan even when its link is rejected.
+- **Priority:** risk times the number of chosen frameworks that use the control, divided by the square root of remaining effort, raised by half for a contradiction. Work is scheduled around each owner's weekly capacity and dependencies.
+- **Eval limit:** the same author wrote the rules and the labels, so it only catches regressions.
+- **Privacy:** the server keeps no intake. With a gateway set, summary facts or a finding's evidence line are sent to it with a visitor address.
+- **Not included:** sign-in, cloud connectors, or a database.
