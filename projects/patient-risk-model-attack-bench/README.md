@@ -1,38 +1,97 @@
-# patient-risk-model-attack-bench
+# Can a hospital admission risk model be attacked?
 
-[![CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![Live demo](https://img.shields.io/badge/live-demo-2ea44f)](https://patient-risk-model-attack-bench.demo.tanglement.ai)
+[![projects CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![License: Proprietary](https://img.shields.io/badge/license-proprietary-red.svg)](https://github.com/MarcBittner/ai-portfolio/blob/main/LICENSE)
+[![Python](https://img.shields.io/badge/Python-3776AB?logo=python&logoColor=white)](https://www.python.org/)
+[![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
+[![scikit-learn](https://img.shields.io/badge/scikit--learn-F7931E?logo=scikitlearn&logoColor=white)](https://scikit-learn.org/)
 
-Live: https://patient-risk-model-attack-bench-demo.tanglement.dev
+A care network ranks patients by their risk of going into hospital and calls the top ones
+first. Someone could copy that model, learn who was in its data or talk their way off the list.
+This app measures five such attacks with a defence off and on.
 
-![attack results for the admission risk model](docs/screenshot.png)
+**Live demo: [patient-risk-model-attack-bench.demo.tanglement.ai](https://patient-risk-model-attack-bench.demo.tanglement.ai)**
 
-A primary care network uses a model to decide which patients to call first. This demo attacks that model, its training data and the notes going to a language model. It shows which release limits are broken and which control fixes each one. All patients and notes are invented.
+All patients are invented.
+
+![Five attacks with their measured results and release limits](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/patient-risk-model-attack-bench/docs/main.webp)
 
 ## Try it
 
-1. Read the banner: **Release blocked: 5 of 5 attacks are over the limit.**
-2. Tick **Quarantine feeds that break from history**. That row turns to **Pass** and the banner drops to 4 of 5. Open **Data feeds used for training** to see the tampered claims file marked **Quarantined**.
-3. Press **Turn on all controls**. The banner reads **Release allowed**. Open **What the language model would receive** to see what was redacted, held or blocked.
-4. Press **Review yesterday's API traffic**. The key `vendor-sandbox` raises an alert.
-5. Press **Revoke key**, read the incident record, then press **Try the key again**: **Refused: key revoked**.
+1. Read the banner. With the defences off it says the release is blocked, with a count of attacks over their limit.
+2. Press **Turn on all controls**. Each attack is measured with its defence and the release is allowed.
+3. Open **Data feeds used for training** and **What the language model would receive**.
+4. Press **Review yesterday's API traffic**. One key raises an alert. Press **Revoke key** if it is offered, then **Try the key again**.
+5. Press **Reset keys** to undo the revocation.
 
-## Why it is built this way
+## What it does
 
-- Each finding is a number measured by running the attack on a trained model, with a limit that blocks the release.
-- Controls have costs, so the page shows them. Ranking from chart data only finds slightly fewer admissions, and only one of the four notes reaches the language model.
-- Controls interact. Regularizing the model stops the training data leak but makes the model easier to copy, so the theft control has to hold on every model variant.
-- Patterns cannot find a relative's name in free text. Notes that mention one are held instead of trusting redaction.
+| Part | What it does |
+|---|---|
+| Model theft | Trains a copy from the scoring answers and compares call lists |
+| Data leakage | Guesses whether a patient's record was used in training |
+| Adversarial input | Changes self reported answers to drop off the call list |
+| Poisoned data | Rewrites outcomes in one feed and retrains |
+| Visit notes | Screens notes before they would reach a language model |
+| Incident response | Reads a made-up day of traffic, revokes a key and writes a record |
+
+## How the AI is kept honest
+
+- **One failing attack blocks the release.** The banner says allowed when each of the five is within its limit. The limit: the thresholds are chosen in the code.
+- **A feed that breaks from history can be held out.** With its control on, a feed is quarantined when admissions among patients with several conditions differ from history by more than half. The limit: a smaller change passes.
+- **Visit notes can be screened before use.** With its control on, known patterns are replaced, matching injected instructions are blocked and a note is held when it uses one of a few words such as daughter or neighbor. The limit: patient names come from a list of four, and words such as mother are not on the list.
+- **The scoring endpoint gives a band, not a score.** A key is limited to 100 calls, and the key flagged in the sample traffic can be revoked. The limit: keys are not issued by the app, so a new one starts fresh.
+
+![The same attacks with all controls on and the release allowed](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/patient-risk-model-attack-bench/docs/after.webp)
+
+The model is a random forest that predicts admission. The stolen copy is a second forest
+trained on the answers. Each failed row shows a date to fix it by, counted from today by
+severity.
+
+The attack results are computed once, when the container is built or on first use, and the
+switches pick which saved result to show. No language model is called.
+
+## Architecture
+
+```mermaid
+flowchart LR
+  B[Browser page] --> A[FastAPI app]
+  A --> R[Saved attack results]
+  R --> K[Attacks on the forest model]
+  A --> S[Scoring endpoint]
+  A --> I[Traffic check and revoke]
+```
+
+## Stack
+
+| Layer | Choice |
+|---|---|
+| Server | Python, FastAPI and uvicorn |
+| Model | scikit-learn random forests, with NumPy |
+| Screen | One HTML page with its script inline |
+| State | In memory, one copy shared by visitors |
+| Tests | pytest |
+
+## Run it
+
+Needs Python 3.11 or newer.
+
+```bash
+cd projects/patient-risk-model-attack-bench
+python3 -m venv .venv && . .venv/bin/activate
+pip install -e ".[dev]"
+pytest -q
+uvicorn attackbench.app:app --port 8080
+```
+
+The first page load computes the results, so it takes longer.
 
 ## Technical details
 
-- Python 3.11, FastAPI, scikit-learn random forests, numpy. One page of plain HTML and JavaScript.
-- Attacks: model extraction with a surrogate regressor, membership inference scored by AUC, evasion by editing self reported fields, label poisoning of one training feed.
-- The attacks run once when the image is built and the results are saved. The page reads them.
-- `POST /api/score` with an `X-API-Key` header returns a risk band, allows 100 calls a key a day and refuses revoked keys. Revocations are in memory and shared by visitors.
-- The traffic log is generated. The detector checks call volume and how far inputs sit from real patients.
-- Tests cover every combination of controls, the feed screen, note screening, the daily limit and revocation. CI runs them.
-- Not included: a live language model, sign-in, a database, deep learning models.
-
-```sh
-docker build -t attack-bench . && docker run -p 8080:8080 attack-bench
-```
+- **Privacy:** there are no accounts. Visitors share the revoked keys and call counts.
+- **Call counts:** they do not reset by day. A restart, **Reset keys** or more than 1000 distinct keys clears them.
+- **Incident record:** text written from a template, stating why the key was flagged.
+- **Traffic alert:** a key is flagged for more than 100 calls in the sample day, or for inputs that drift from the invented patients' values.
+- **Data:** invented patients generated from fixed seeds.
+- **Not included:** real patient data, a real language model, sign-in or a real feed.
