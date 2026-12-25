@@ -1,34 +1,84 @@
-# cyble-demo: exposure briefing for an executive team
+# Exposure Briefing Dashboard
 
-A CTO-level exposure brief for a **synthetic** company (`acme-demo.example`). It shows how a technical leader turns external signals into a roadmap, KPIs and a board paragraph. Everything is invented: hosts, people, breach corpus, dates (fixed as of 2026-12-15).
+[![run it locally](https://img.shields.io/badge/run_it-locally-1f6feb)](#run-it)
+[![projects CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![License: Proprietary](https://img.shields.io/badge/license-proprietary-red.svg)](https://github.com/MarcBittner/ai-portfolio/blob/main/LICENSE)
+![Python](https://img.shields.io/badge/Python-3776AB?logo=python&logoColor=white)
+![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white)
+![Pydantic](https://img.shields.io/badge/Pydantic-E92063?logo=pydantic&logoColor=white)
 
-## Why this fits Cyble
+A leadership team needs to know what outsiders can see of its company and what to fix first. This
+app turns a list of open problems into a score, a short roadmap and a paragraph for the board.
 
-Cyble sells threat intelligence through Odin (attack-surface monitoring), AmIBreached (exposed credentials) and MalwareAnalyzer. The CTO role leads engineering and sales with the COO, CISO and CEO, so the hard part is not collecting signals, it is turning them into priorities a leadership team can act on. This demo mirrors the Odin plus AmIBreached shape and spends its effort on the layer above: owners, KPIs, effort versus impact, and a summary a board can read.
+The built-in hosts, people, leaked logins and findings are invented.
+
+![The brief screen with the posture score and headline counts](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/cyble-demo/docs/main.webp)
+
+## Try it
+
+1. Open **1. Brief**. A dial shows a score of 88 out of 100, grade B, beside counts of hosts, expiring certificates, leaked logins and open findings.
+2. Open **2. Exposure feed**, then **Findings mapped to SOC 2** (an audit standard). Set F-01 to remediated. Back on the brief, the score is 90 and the grade is A.
+3. Go back to the feed. Under **Exposed credentials**, press **Force reset** on the admin rows. When the last one is done, the open critical finding tied to them closes.
+4. Under **External assets**, show forgotten hosts and press **Claim and monitor**. Name a team in up to 40 characters. The share of monitored assets rises on **3. CTO view**.
+5. On that screen read the measures, the roadmap and the board summary. **Reset demo data** starts over.
 
 ## Screens
 
-1. **Brief**: posture dial (88/100, grade B, white on dark for contrast), headline counts, and an optional "scan a domain you own" box (passive certificate-log lookup, disabled unless `CYBLE_LIVE_SCAN=1`).
-2. **Exposure feed**, three tabs: external assets (40 hosts, 6 certificates expiring within 30 days, 3 forgotten staging hosts with no owner), exposed credentials (14 hits on 9 accounts, masked, "synthetic breach #12" and others), and 15 findings mapped to SOC 2 criteria.
-3. **CTO view**: mean time to remediate, open critical count, % assets monitored, 12-week sparkline, top 3 roadmap items ranked by posture points per engineer-day, and a board summary written by code from those numbers.
+| Screen | What it does |
+|---|---|
+| Brief | Score dial, grade, headline counts and an optional domain lookup box |
+| Exposure feed | External assets, exposed credentials and findings, each with its own tab |
+| CTO view | Time to fix, open critical count, monitored share, posture score and trend, top roadmap items and a board paragraph |
 
-## Interactions that change state
+## Why it is built this way
 
-- Set a finding to remediated or accepted: score, grade, critical count, MTTR, roadmap and board summary all move.
-- Claim and monitor a host: coverage rises, forgotten-host count falls.
-- Force a credential reset: resetting every admin-role account closes the linked critical finding; resetting all 9 accounts closes the MFA finding.
-- "Reset demo data" restores the seed.
+- **The headline numbers come from the current records.** Score, grade, coverage, time to fix, roadmap and board paragraph are computed by code when asked for. The limit: the earlier weeks of the trend and the earlier fix times are fixed sample values.
+- **Accepting a risk is not counted as a fix.** An accepted finding leaves the open count and adds nothing to mean time to remediate. The limit: it leaves the score too, so accepting can raise it.
+- **Resetting accounts can close a linked finding.** At a reset, one finding closes if every admin record is now reset, another if all records are, provided it is still open or in progress. The limit: a reset is a flag here, and no account system is called.
+- **The roadmap ranks by score points per engineer-day.** It shows up to three themes of findings that are open or in progress. The limit: the weights and effort estimates are made up.
+- **The domain lookup is off unless switched on.** With `CYBLE_LIVE_SCAN=1` it queries the public certificate logs at crt.sh for a domain. It does not check that you own that domain.
 
-## Honest framing
+![The leadership view with the roadmap and board paragraph](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/cyble-demo/docs/after.webp)
 
-Passive certificate-log style recon plus synthetic data. No dark-web collection, no third-party scan by default. The SOC 2 mapping is an illustrative demo mapping; no SOC 2 or ISO 27001 certification is claimed.
+## Architecture
 
-## Run
-
+```mermaid
+flowchart LR
+  B[Browser] --> A[FastAPI app]
+  A --> S[Scoring and roadmap code]
+  S --> D[In-memory records from seed data]
+  A -->|optional| C[Public certificate logs]
 ```
+
+## Stack
+
+| Layer | Choice |
+|---|---|
+| App | Python, FastAPI, Pydantic |
+| Page | One static HTML page with an inline SVG dial and trend line |
+| Data | Seed lists in code, held in memory |
+| Tests | pytest |
+
+## Run it
+
+Needs Python 3.11 or newer.
+
+```bash
+cd projects/cyble-demo
+python -m venv .venv && source .venv/bin/activate
 pip install -e ".[dev]"
-uvicorn cyble_demo.api:app --app-dir src --port 8080   # /health, /
 pytest
+uvicorn cyble_demo.api:app --port 8080
 ```
 
-API: `GET /api/brief|assets|credentials|findings|cto`, `POST /api/findings/{id}/status`, `/api/assets/{name}/claim`, `/api/credentials/{id}/reset`, `/api/reset`, `/api/scan-own`.
+Open http://localhost:8080.
+
+## Technical details
+
+- **Data:** 40 hosts, 14 leaked-login records on 9 accounts (names masked on the page) and 15 findings, dated as of 2026-12-15.
+- **Scoring:** the score is 100 minus a weight for each finding that is open or in progress: 1.5 for critical, 0.75 for high and 0.25 for medium, rounded to a whole number.
+- **Audit mapping:** findings are tagged with SOC 2 criteria for illustration. No certification is claimed.
+- **Shared state:** the server process holds one copy of the data, with no sign-in. A visitor's change or reset reaches others on that server at their next load, and a restart restores the seed.
+- **Privacy:** an owner name you type is visible to other visitors of that server. When the lookup is switched on, a domain that passes the format check is sent to crt.sh.
+- **Page text:** the lookup box says it is switched off on this host even if you switch it on.
+- **Limits:** no ports are scanned, and the breach records are invented.
