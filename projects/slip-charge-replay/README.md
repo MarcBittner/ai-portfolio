@@ -1,38 +1,105 @@
-# slip-charge-replay
+# Payment change replay for marina bookings
 
-[![CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![Live demo](https://img.shields.io/badge/live-demo-2ea44f)](https://slip-charge-replay-demo.tanglement.dev)
+[![projects CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![License: Proprietary](https://img.shields.io/badge/license-proprietary-red.svg)](https://github.com/MarcBittner/ai-portfolio/blob/main/LICENSE)
+[![Ruby](https://img.shields.io/badge/Ruby-CC342D?logo=ruby&logoColor=white)](https://www.ruby-lang.org/)
+[![Rails 8.1](https://img.shields.io/badge/Rails-8.1-D30001?logo=rubyonrails&logoColor=white)](https://rubyonrails.org/)
+[![PostgreSQL](https://img.shields.io/badge/PostgreSQL-4169E1?logo=postgresql&logoColor=white)](https://www.postgresql.org/)
+[![React 18](https://img.shields.io/badge/React-18-61DAFB?logo=react&logoColor=black)](https://react.dev/)
 
-Live: https://slip-charge-replay-demo.tanglement.dev
+A marina booking system takes money from boaters, keeps a fee and pays each marina. A change
+that looks harmless can move a cent on hundreds of bookings. This app replays a past season
+through the new code and blocks a change that moves money its author did not declare.
 
-![A rounding clean-up blocked because it moves money on 285 past bookings](docs/screenshot.png)
+**Live demo: [slip-charge-replay-demo.tanglement.dev](https://slip-charge-replay-demo.tanglement.dev)**
 
-A marina booking system takes money from boaters, keeps a fee and pays each marina. A change that looks harmless can move a cent on hundreds of bookings. This demo replays a past season through the proposed code, compares every amount with the ledger, and lets the change ship only if it moved what its author said it would. The marinas and bookings are invented.
+The marinas, bookings and amounts are invented.
+
+![A rounding clean-up blocked, with the bookings it moves](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/slip-charge-replay/docs/main.webp)
 
 ## Try it
 
-1. Leave **Use one rounding helper for all money** selected and press **Replay last season**. It reads **Blocked**: 285 bookings are under **Changed outside it**, and **Ship it** is greyed out.
-2. Look at **Bookings that change**. Every row is a Florida marina, where tax has always been cut off at the cent, not rounded. **Show the Ruby code** shows how the clean-up lost that rule.
+1. Leave **Use one rounding helper for all money** selected and press **Replay last season**. It reads Blocked, with 285 bookings under **Changed outside it**, and **Ship it** is greyed out.
+2. Scroll to the list of bookings that change. The listed ones are at Florida marinas, where tax has been cut off at the cent. **Show the Ruby code** shows the new helper, which rounds tax to the nearest cent.
 3. Press **Draft note to the author** for a short explanation of the block.
-4. Press **Treat European prices as VAT included**, then **Replay last season**. It is blocked again: the code also reached the Canadian marina.
-5. Press **VAT included, second attempt**, then **Replay last season**. It reads **Passed**. Press **Ship it** and the **Release log** shows it as shipped.
+4. Press **Treat European prices as VAT included**, then **Replay last season**. It is blocked again, because the code also reached the Canadian marina.
+5. Press **VAT included, second attempt**, then **Replay last season**. It reads Passed. Press **Ship it** and the **Release log** marks it as shipped.
 
-## Why it is built this way
+## What it does
 
-- The ledger is the specification. An old system has rules nobody wrote down, and past charges are the one record that holds all of them.
-- Each change declares which bookings and which amounts it may move. A review then argues about one sentence instead of a whole diff.
-- Code decides the verdict. It also checks that every booking still balances: boater payment equals platform fee plus marina payout. The API refuses to ship a blocked run.
-- A language model only words the note to the author. A note that states a number the replay did not measure, or calls a blocked change safe, is replaced by a fixed template.
+| Part | What it does |
+|---|---|
+| Changes | Five prepared changes, each with its story, what it may move and its Ruby code |
+| Replay | Recalculates each past booking and compares it with the stored ledger amounts |
+| Verdict | Counts bookings changed as declared, changed outside it, and not balancing |
+| Season totals | Old and new totals, kept apart by currency |
+| Release log | Recent runs, their verdict and whether they shipped |
+
+## How the AI is kept honest
+
+- **Code decides the verdict, the model only words a note.** A run passes when no booking moves outside the declaration and each new charge balances. The limit: the check is only as good as the declaration, so a too wide one passes.
+- **A note is screened for new numbers.** A plain unknown number, such as 987654, brings back a fixed template. The limit: the screen compares groups of digits, so commas, decimals, words, other digit scripts or a true figure used wrongly can get through.
+- **Plain approvals are filtered on a blocked run.** A draft with "safe to ship", "looks good", "lgtm" or "ready to ship" brings back the template. The limit: other wording, extra spaces, line breaks or formatting inside a phrase get through.
+- **The API refuses to ship a blocked run.** The server checks the stored verdict, not only the greyed button. The limit: shipping here records a time and deploys nothing.
+- **The past ledger is the specification.** The unchanged code reproduces the stored amounts exactly. The limit: a rule that no past booking exercises is not tested, and this ledger was generated by that same code.
+
+![A passed run with season totals and the release log](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/slip-charge-replay/docs/after.webp)
+
+## Architecture
+
+```mermaid
+flowchart LR
+  U[React page] -->|run a change| A[Rails API]
+  A --> R[Replay]
+  R --> D[(PostgreSQL: ledger)]
+  R --> V{Declared and balanced?}
+  V -->|result| D
+  U -->|draft note| N[Review note]
+  N -.optional.-> M[Model gateway]
+  N --> U
+```
+
+## Stack
+
+| Layer | Choice |
+|---|---|
+| Language | Ruby 3.3 and TypeScript |
+| API | Rails 8.1, API only |
+| Database | PostgreSQL through Active Record |
+| Page | React 18, built with Vite |
+| Tests | Minitest and Vitest |
+| Packaging | Dockerfile |
+
+## Run it
+
+You need Ruby 3.3, Node (the Dockerfile uses 22) and a running PostgreSQL. From this folder:
+
+```sh
+export DATABASE_URL=postgres://localhost/slip
+bundle install
+bin/rails db:create db:schema:load db:seed
+cd web
+npm ci
+npm run build -- --outDir ../public
+cd ..
+bin/rails server -p 8080
+```
+
+Then open http://localhost:8080. Change the address in `DATABASE_URL` if your database needs a user or password.
+
+Give the tests their own database:
+
+```sh
+DATABASE_URL=postgres://localhost/slip_test RAILS_ENV=test bin/rails db:create db:schema:load test
+cd web
+npm test
+```
 
 ## Technical details
 
-- Ruby 3.3 and Rails 8.1 (API only), PostgreSQL through Active Record. Money is held as integers in the currency's smallest unit, and currencies are never added together.
-- React 18 and TypeScript, built with Vite.
-- The five proposed changes are Ruby classes in `app/money/changes/`, written for this demo. The screen shows the same files the replay runs.
-- One Docker image. It starts its own PostgreSQL, or uses `DATABASE_URL` when set. Data resets on restart, and visitors share it.
-- Tests: Minitest against a real PostgreSQL (today's code reproduces the ledger exactly, each change gets the expected verdict, a blocked run cannot ship) and Vitest for money formatting.
-- `LLM_GATEWAY_URL` points at an OpenAI-compatible endpoint. Without it the template is used.
-- Not included: sign-in, uploading your own change, refunds, currency conversion.
-
-```sh
-docker build -t slip-charge-replay . && docker run -p 8080:8080 slip-charge-replay
-```
+- **Money.** Amounts are integers in the currency's smallest unit. Tax and fee use exact fractions before rounding.
+- **Data.** A fixed seed builds 2,400 bookings at 6 marinas. Visitors of the live demo share one database.
+- **The model.** The app calls `/v1/chat/completions` under the `LLM_GATEWAY_URL` address, with no model name and no key, so the endpoint must accept that. It sends the change title, its declared scope, the verdict, the counts and the regions of listed bookings outside the declaration. Without it, or when the call fails or returns an error status, the template is used.
+- **Privacy.** There is no sign-in and no personal data.
+- **Not included.** Uploading your own change, refunds, currency conversion and real payments.
