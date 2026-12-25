@@ -1,46 +1,92 @@
-# pod-health-review-desk
+# A weekly desk for the manager of one engineering team
 
-A desk for an engineering manager who runs one pod of seven engineers. It answers three questions a manager has to answer every week, and checks the AI's wording with code before the manager sees it.
+[![Live demo](https://img.shields.io/badge/live-demo-2ea44f)](https://pod-health-review-desk.demo.tanglement.ai)
+[![projects CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![License: Proprietary](https://img.shields.io/badge/license-proprietary-red.svg)](https://github.com/MarcBittner/ai-portfolio/blob/main/LICENSE)
+[![Python](https://img.shields.io/badge/Python-3776AB?logo=python&logoColor=white)](https://www.python.org/)
+[![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
 
-1. **What is stalled, blocked, unowned or slipping?** Thresholds raise the candidates. A second pass looks for the legitimate reason behind each one (someone on leave, a planned unblock date, a recorded decision to defer) and drops the look-alikes with the reason stated.
-2. **What do I tell the Head of Engineering?** A weekly update with the risks, a recommended next step and an alternative for each, an owner and a deadline. The model writes the opening paragraph; code rejects it if it cites a work item that is not a verified risk or states a number that was not computed. Only the engineering manager can send it, and each step lands in a hash-chained audit log.
-3. **Is this review fair?** Every sentence of a review paragraph has to cite evidence about that engineer: a pull request, a work item, an incident, a 1:1 note. A sentence with no citation, someone else's evidence or a character judgement ("attitude", "lazy") is rejected.
+A manager of a small engineering team has to find stuck work, report it upward and write
+fair reviews. This app finds the risks, drafts the report and checks the wording with code
+before the manager sees it.
 
-A fourth panel treats a model change like a release decision: three prompt versions, five runs each over 40 labelled loan documents, a pass rate with a 95% interval and the spread between runs decide ship, hold or keep the current one. The model explains the decision to the product manager in two sentences, and code checks its numbers.
+**Live demo: [pod-health-review-desk.demo.tanglement.ai](https://pod-health-review-desk.demo.tanglement.ai)**
 
-The pod is fictional and bundled in the app (seven people, thirteen work items, fourteen pieces of evidence, a mortgage-origination product). Nothing real is read or sent.
+The team, its work items and its evidence are invented.
 
-**Live:** https://pod-health-review-desk.demo.tanglement.ai (synthetic data only; model-written text uses the shared free gateway and is labelled with the tier that answered).
+![Delivery risks found and the drafted weekly update](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/pod-health-review-desk/docs/main.webp)
 
-## Try this (about three minutes)
+## Try it
 
-1. **Scan without the second pass.** Nine findings are raised. **Scan with the second pass**: five are real. The three dropped say why: a person on leave, a vendor window already booked for 18 November, and a deferral the pod recorded.
-2. **Draft the update.** Read the summary and its label, then the table: each risk has a recommended step and an alternative. Press **Try sending as a pod member** (refused), then **Approve and send as manager**.
-3. **Draft from evidence** for Marcus: the draft cites his after-hours pages and his own words about being tired. Then press **Check an unfair draft**: the attitude and "lazy" sentences are rejected, the uncited one is rejected, the cited one passes.
-4. **Explain** prompt v4: its average beats today's, but one run dropped 15 points, so the gate says hold. Prompt v5 ships; prompt v6 looks as good as today's and is not distinguishable from noise.
-5. **Run the offline eval** and **Show the audit chain**.
+1. Press **Scan without second pass**, then **Scan with second pass**. Nine candidates come down to five real problems.
+2. Press **Draft the update**. You get a summary and a table with a recommended step and an alternative for each risk.
+3. Press **Try sending as a pod member**, which is refused, then **Approve and send as manager**. Sending is also refused if the draft failed the number or item check.
+4. Press **Check an unfair draft**. Two sentences are rejected and the one with a citation passes.
+5. Press **Explain** beside prompt v4, which is held because its runs disagree. Then press **Show the audit chain**.
 
-## Run locally
+## What it does
 
-```bash
-cd projects/pod-health-review-desk
-./run.sh setup
-./run.sh eval        # offline, prints the eval table, exit code is the gate
-./run.sh serve       # http://127.0.0.1:8072
-./run.sh test
+| Part of the page | What it does |
+|---|---|
+| Find what is stalled, blocked or unowned | Raises candidates by thresholds, then drops some that the records explain |
+| Draft the weekly escalation | A summary, options per risk and a send button for the manager |
+| Write a fair review | Drafts from evidence, or checks a paragraph you paste |
+| Ship the model change? | Ship, hold or keep the current version, from bundled test results |
+| Eval and audit | An offline scorecard and the chained log of your session |
+
+## How the AI is kept honest
+
+- **The risks come from code.** Thresholds raise them, and a second pass checks leave, planned unblock dates and recorded deferrals. The limit: it knows only those three reasons.
+- **The summary is checked for ids and numbers.** It falls back to a template if it cites a work-item id that is not a verified risk, or says "guarantee", "definitely", "always" or "never". The limit: the number check can be passed, and meaning is not checked.
+- **Review paragraphs are checked for citations.** The text is split after ".", "!" or "?" followed by a space. A part with no tag such as [E5], or with another engineer's tag, is rejected. The limit: a grouped tag beside a valid one, or a merged sentence, can slip through, and support is not checked.
+- **The release decision is computed.** The model only explains it, and decimals it states with a leading digit are compared with the computed ones. The limit: other wording is not checked.
+- **Sending needs the manager role.** Another approver is refused. The limit: the role is a field the caller sends, and there is no sign-in.
+
+![The review check rejecting an unfair paragraph](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/pod-health-review-desk/docs/after.webp)
+
+## Architecture
+
+```mermaid
+flowchart LR
+  B[Browser page] --> A[FastAPI app]
+  A --> S[Scan and second pass]
+  A --> R[Review check]
+  A --> G[Release gate]
+  S --> M[Chat completions endpoint]
+  R --> M
+  G --> M
+  M --> C[Code checks or template] --> B
+  A --> L[Audit chain per session]
 ```
 
-Set `LLM_GATEWAY_URL` to the shared gateway for model-written text; without it the same places use templates and say so.
+## Stack
+
+| Layer | Choice |
+|---|---|
+| App | Python 3.11 or newer, FastAPI, Pydantic, Uvicorn |
+| Page | One static HTML file with its script inline |
+| Data | No database. The team is bundled, sessions are in memory |
+| AI | Optional. A chat completions endpoint that needs no key or model name, set in `LLM_GATEWAY_URL` |
+| Tests | pytest, with ruff for lint |
+
+## Run it
+
+Needs Python 3.11 or newer.
+
+```bash
+./run.sh setup
+./run.sh test
+./run.sh eval
+./run.sh serve
+```
+
+The page is then on port 8072 of your machine.
 
 ## Technical details
 
-- **Stack:** Python 3.11, FastAPI, one static page. One container, `$PORT`, `GET /health`, no GPU, no database, 256 MB; state is in memory, one desk per `x-session` header (50 kept).
-- **Scanner (`risk.py`):** stalled (no update in more than 5 days), blocked (3 days or more), unowned (ready 7 days or more with no owner), slipping (elapsed more than twice the estimate), poorly scoped (3 or more re-scopes, or no written acceptance criteria). Done work is never flagged.
-- **Verifier:** leave excuses a stall only if the silence falls inside the leave dates; a planned unblock date within 7 days excuses a blocked item; a recorded deferral decision excuses a stall or a slip.
-- **Memo (`memo.py`):** findings sorted by priority then kind; the unowned item goes to the available engineer with the fewest open items (the technical lead and the new hire are excluded). The validator rejects work-item ids that are not verified findings, numbers (digits or spelled out from three to twenty-nine) not in the computed facts, and overclaiming words.
-- **Review check (`review.py`):** a sentence needs at least one `[E<n>]` citation; the id must exist and belong to that engineer; a fixed list of character-judgement and protected-trait words is rejected. A rejected model draft falls back to a template built from the evidence and the page says so.
-- **Release gate (`evalgate.py`):** pooled pass rate over 200 judgements, Wilson 95% interval, spread between the best and worst run. Hold if the spread exceeds 10 points; ship if the lower bound is above the current pass rate; otherwise keep the current version.
-- **Send gate (`desk.py`):** only the manager can send, only after a draft whose checks passed; SHA-256 chained audit; a tampered entry breaks the chain.
-- **Eval (`evaluate.py`, `truth.py`):** expected risks, look-alikes, 4 memo drafts, 8 review sentences and 3 gate decisions are written by hand in `truth.py`, which the core modules never import. Gate: precision 1.0 and recall 1.0 with the second pass (precision 0.556 without it), no look-alike reported, every labelled check right, the unapproved send refused, the chain verifies.
-- **Honest labels:** the gateway reports the tier that answered; `fallback` and `offline` are shown next to the text.
-- **Tests:** `tests/` covers the thresholds, each dropped reason, the assignment rule, the memo and review validators, the Wilson interval and gate decisions, the send refusals and audit tamper check, the gateway tiers and the API.
+- **Thresholds:** work in progress is stalled after more than 5 days without an update, slipping past twice the estimate, and poorly scoped after 3 re-scopes or with no acceptance criteria. Blocked work counts after 3 days, and ready work with no owner after 7.
+- **Release gate:** hold when runs differ by more than 10 points, ship when the lower end of a 95% interval beats today's rate, otherwise keep the current version. No prompt is run here.
+- **Without a model:** the page shows template text and says so.
+- **Privacy:** there is no sign-in. The page sends a random session id, and old sessions are dropped as new ones arrive. With a model set, the request carries a visitor address.
+- **Audit:** drafts and sends are logged, and refused sends are not.
+- **Limits:** a restart clears the state. Some broken model replies end in a server error.
