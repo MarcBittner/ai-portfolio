@@ -1,15 +1,15 @@
 # Claims
 
-- "The gate fails while the free-text claim note counts as sensitive and has no masking rule." | src/postureline/scanners/warehouse.py:54 | live page: FAIL on CLAIMS.CLAIM_NOTE; stubbed empty labels: pass
+- "The gate fails while the free-text claim note counts as sensitive and has no masking rule." | src/postureline/scanners/warehouse.py:52 | live page: FAIL on CLAIMS.CLAIM_NOTE; stubbed empty labels: pass
 - "The grade is F with 25 out of 100, from problems such as open databases and weak certificates." | src/postureline/fingerprint.py:58 | live page and local scan: F 25, 13 findings
-- "It shows where the grade would move, from F 25 to D 59, if some top risks were closed." | src/postureline/scan.py:69 | live page: F 25 to D 59
+- "It shows where the grade would move, from F 25 to D 59, if some top risks were closed." | src/postureline/scan.py:58 | live page: F 25 to D 59
 - "| CI gate | On the Warehouse tab: fail while a sensitive column lacks a masking rule |" | src/postureline/scanners/warehouse.py:113 | read _gate: direct and quasi columns only
 - "| Compliance crosswalk | The same findings shown under six rule frameworks |" | src/postureline/controls.py:137 | live page shows six framework cards
-- "A model does two jobs: it names the kinds of personal data in the claim notes, and it writes the report." | src/postureline/classify.py:167 | searched for llm.complete: classify.py and narrative.py only
+- "A model does two jobs: it names the kinds of personal data in the claim notes, and it writes the report." | src/postureline/classify.py:173 | searched for llm.complete: classify.py and narrative.py only
 - "**Code does the scoring.**" | src/postureline/posture.py:36 | read score_for and posture
-- "Severity, the score and pass or fail come from fixed rules." | src/postureline/posture.py:36 | read scanners, posture.py and controls.py
+- "Severity, the score and pass or fail come from fixed rules." | src/postureline/posture.py:41 | read scanners, posture.py and controls.py
 - "**Only listed data types are kept.**" | src/postureline/classify.py:70 | read _parse_phi: filtered by PHI_TYPES
-- "The limit: a reply such as plain prose leaves no labels, so the column counts as not sensitive and the gate passes." | src/postureline/classify.py:173 | stubbed the model to reply "I cannot help": gate pass True
+- "The limit: a reply such as plain prose leaves no labels, so the column counts as not sensitive and the gate passes." | src/postureline/classify.py:175 | stubbed the model to reply "I cannot help": gate pass True
 - "A reply with no `summary` field, no listed risk or no `remediation` field gives way to a report built by code." | src/postureline/narrative.py:173 | read _parse
 - "The limit: the model's wording and numbers are not checked, it may leave out a serious finding, and some oddly shaped replies fail the request." | src/postureline/narrative.py:163 | read _parse: no comparison with findings; a non-object risk item has no .get
 - "The limit: the server accepts what the request sends, so a caller can relabel the notes in its own result." | src/postureline/classify.py:135 | scan.run with client_classify {"CLAIMS.CLAIM_NOTE": []}: gate pass True

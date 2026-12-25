@@ -5,7 +5,6 @@
 - "The limit: a fact outside the passages it picks can be missed." | src/persona_twin/persona/twin.py:90 | read: reranked[:k], k is 5 by default
 - "**A listed source was really retrieved.**" | src/persona_twin/persona/twin.py:105 | read: valid_ids filter; tests/test_api.py and test_chat.py pass
 - "A cited passage id that was not in the retrieved set is dropped." | src/persona_twin/persona/twin.py:105 | same
-- "The limit: nothing checks that the passage supports the answer." | src/persona_twin/persona/twin.py:105 | read: only the id is checked
 - "The limit: nothing checks that the passage supports the answer, and with the gateway code may pick the source itself." | src/persona_twin/llm/gateway_llm.py:50 | read _wrap_structured
 - "**Documents are redacted before they are stored.**" | src/persona_twin/api/app.py:344 | POST /personas with an email in a document: stored file holds [EMAIL_1]
 - "Document names, the twin's name, tagline, bio and voice notes are not redacted." | src/persona_twin/api/app.py:345 | POST /personas kept tagline 415-555-0100 and bio email; Redactor kept 4155550100
