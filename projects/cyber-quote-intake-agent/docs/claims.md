@@ -14,7 +14,8 @@
 
 ## Not run
 
-- Nothing under Try it: all five steps were run on the live address in Chromium.
+- Nothing under Try it: all five steps were run on a local server in Chromium, with the results the steps describe.
+- No live address: the old README, catalog.json and scripts/not-live-demos.txt give none, so the README links none. Lines below that say "live" record an earlier session's runs at a demo address, which was not reached again.
 
 ## Pictures
 

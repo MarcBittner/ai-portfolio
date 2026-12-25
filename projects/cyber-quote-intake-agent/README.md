@@ -1,6 +1,6 @@
 # Cyber Insurance Quote Intake Agent
 
-[![Live demo](https://img.shields.io/badge/live-demo-2ea44f)](https://cyber-quote-intake-agent.demo.tanglement.ai)
+[![Live demo: none listed](https://img.shields.io/badge/live_demo-none_listed-lightgrey)](https://github.com/MarcBittner/ai-portfolio/blob/main/projects/cyber-quote-intake-agent/README.md#run-it)
 [![projects CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
 [![License: Proprietary](https://img.shields.io/badge/license-proprietary-red.svg)](https://github.com/MarcBittner/ai-portfolio/blob/main/LICENSE)
 ![Python](https://img.shields.io/badge/Python-3776AB?logo=python&logoColor=white)
@@ -12,7 +12,7 @@ A broker emails asking for a price on cyber insurance. This app reads the email,
 security scan of the applicant, and prepares a quote. A person has to approve before the quote is
 written to the record.
 
-**Live demo: [cyber-quote-intake-agent.demo.tanglement.ai](https://cyber-quote-intake-agent.demo.tanglement.ai)**
+**Live demo: [none listed, run it on your own machine](https://github.com/MarcBittner/ai-portfolio/blob/main/projects/cyber-quote-intake-agent/README.md#run-it)**
 
 All companies, emails and scan results are invented.
 
