@@ -20,7 +20,7 @@ All people and data are invented.
 ## Try it
 
 1. Press **Reset sample data**. **Coach queue** lists about 50 of the 200 members, highest score first, with the reasons for each.
-2. Click the top member to see their last days. Press **Draft a message**, edit it if you like, then press **Approve and send**. The member leaves the queue. Nothing is really sent.
+2. Click the top member to see their last days. Press **Draft a message**, then press **Approve and send**. The member leaves the queue. Nothing is really sent.
 3. Open **Member check-in**, press **Send check-in**, then **Send the same request again**. The second answer says nothing was written twice.
 4. Open **Device data import** and press **Import readings**. Three sample rows are rejected, each with a line number and a reason. Press it again: nothing new loads.
 5. Open **Query speed** and press **Compare both**. You see 601 database queries against 1, both timings, whether the results match, and PostgreSQL's query plan.
@@ -30,16 +30,16 @@ All people and data are invented.
 | Screen | What it does |
 |---|---|
 | Coach queue | Ranked members with reasons, a filter by coach, a member's recent days and a message box |
-| Member check-in | Sends sleep, steps, mood and a note, and shows the request and the answer |
+| Member check-in | Sends sleep, steps, mood and a note, showing request and answer |
 | Device data import | Loads a CSV of glucose, heart rate and weight readings |
 | Query speed | Runs the queue two ways and compares them |
 
 ## How the AI is kept honest
 
-- **A model draft has to pass a code check.** It must contain the member's first name, be 20 to 600 bytes, and have no digits 0 to 9, no square or curly brackets and no word from a short list such as insulin or diagnosis. The limit: the name is matched as plain text, the list is short, so advice in other words passes, and so do numbers written as words.
+- **A model draft has to pass a code check.** It must contain the member's first name, be 20 to 600 bytes, and have no digits 0 to 9 and no square or curly brackets. A short word list (insulin, diagnosis and others) must find no match. The limit: the name is matched as plain text, the list is short, so advice in other words passes, and so do numbers written as words.
 - **The template stands in when the model fails.** If no gateway is set, it is busy, it does not answer, or the draft fails the check, you get a fixed message and the page says why. The limit: the template only speaks about the first reason on the list.
 - **The queue is one query.** It reads the tables once for all members. Asking about one member at a time is kept as a comparison, and a test checks that both give the same list. The limit: that test needs a database and is skipped without one.
-- **A retried check-in is not stored twice.** The page sends a key with each check-in, and a repeat with the same key and values writes nothing. The limit: the key is optional in the API, and without it a repeat overwrites that day's row.
+- **A retried check-in is not stored twice.** The page sends a key with each check-in, and a repeat with the same key and values writes nothing until a reset or restart. The limit: the key is optional in the API, and without it a repeat overwrites that day's row.
 - **A reading that was stored is not stored again.** Rows are staged, then merged on member, kind and time. The limit: a corrected value for the same three is skipped, not updated.
 
 ![Device import with rejected rows and their reasons](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/coaching-checkin-api/docs/after.webp)
@@ -76,7 +76,7 @@ go test ./...
 go run ./cmd/server    # then open http://localhost:8080
 ```
 
-With Docker, the container starts its own PostgreSQL:
+Docker brings its own PostgreSQL:
 
 ```bash
 docker build -t coaching-checkin-api .
