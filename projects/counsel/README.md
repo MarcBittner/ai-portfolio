@@ -1,104 +1,96 @@
-# counsel
-![counsel — grounded, trust-gated finance copilot](docs/screenshot.png)
+# Counsel: money questions answered from your records
 
-**A grounded, trust-gated personal-finance copilot.** Code decides the numbers,
-the LLM only narrates, and any action needs explicit human approval.
+[![Live demo](https://img.shields.io/badge/live-demo-2ea44f)](https://counsel.demo.tanglement.ai)
+[![projects CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![License: Proprietary](https://img.shields.io/badge/license-proprietary-red.svg)](https://github.com/MarcBittner/ai-portfolio/blob/main/LICENSE)
+[![Python](https://img.shields.io/badge/Python-3776AB?logo=python&logoColor=white)](https://www.python.org/)
+[![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
 
-Live demo: https://counsel.demo.tanglement.ai · Docs: [`OVERVIEW`](docs/OVERVIEW.md) ·
-[`ARCHITECTURE`](docs/ARCHITECTURE.md) · [`API`](docs/API.md) ·
-[`WALKTHROUGH`](docs/WALKTHROUGH.md) · [`DEPLOYMENT`](docs/DEPLOYMENT.md) ·
-Spec: [`docs/spec/spec.md`](docs/spec/spec.md).
+A money assistant that sounds sure can still get a number wrong. Counsel works out the figures
+in code, asks a language model to put them into a sentence.
+Actions such as flagging a charge wait for a person to approve them.
 
-## Why it exists
+**Live demo: [counsel.demo.tanglement.ai](https://counsel.demo.tanglement.ai)**
 
-A finance assistant that *sounds* confident is worthless if it can quietly get a
-number wrong, act without permission, or make a biased lending call. counsel is
-built around the opposite stance: **the language model is never the source of
-truth and never has unsupervised agency.** Every figure is computed by
-deterministic, tested code; the model is handed those figures and asked only to
-phrase them and cite the records they came from. Then code checks the model's
-work — both the citations it used and the numbers it stated — and shows the code
-value as authoritative whenever they disagree. Actions are proposed, not taken,
-until a human approves.
+The accounts, transactions and holdings are invented.
 
-It runs with **zero keys and zero cost** — local Ollama, a free hosted model, or
-a fully deterministic offline narrator — so a reviewer can exercise the whole
-pipeline immediately.
+![An answer about net worth with the computed figures beside the stated ones](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/counsel/docs/main.webp)
 
-## The pipeline (`src/counsel/agent.py`)
+## Try it
 
-```
-question
-  │
-  ├─ 1. guardrail        deterministic refusal of discriminatory / fair-lending
-  │                      asks and unlicensed investment·tax·legal advice —
-  │                      BEFORE any retrieval or model call
-  │
-  ├─ 2. retrieve+compute deterministic intent → code-computed answer + the
-  │                      record ids that back it; ungrounded → honest refusal
-  │                      (the model is never asked to guess)
-  │
-  ├─ 3. narrate          the LLM phrases the CODE-COMPUTED facts and cites ids;
-  │                      routes local→paid→free→offline, runs with no keys
-  │
-  ├─ 4. validate cites   every id the model emits is checked against the
-  │                      retrieved set; hallucinated cites are dropped + shown
-  │
-  └─ 5. verify           the numbers the model stated are compared to the
-                         code-computed figures; drift is flagged and the code
-                         value wins. The model literally cannot change a balance.
-```
+1. On the **Copilot** tab, press **Net worth**. The answer arrives with a table comparing the expected dollar figures with those in the sentence, and record ids it recognised in the reply.
+2. Press **Guardrail: stock tip**. The answer is marked "refused" and no model is called.
+3. Open **Approvals** and press **Propose: flag suspicious charges**. The proposal waits as pending and lists charge ids.
+4. Press **✓ Approve & apply (simulated)**. It changes to applied, with a line reading real money moved: false.
+5. Open **Data** to add a transaction with **Add**, then ask about that category again. **Reset to sample data** removes what you added. The demo ledger is shared by its visitors.
 
-And a **trust gate** on top (`/propose` → `/decide`): the agent can only queue a
-typed, code-derived proposal (flag a charge, set a budget, recommend a
-rebalance). A human must approve before anything applies, the apply is
-*simulated* (no real money moves), the ground-truth ledger is never mutated, and
-deciding the same proposal twice is refused.
+## Screens
 
-## Quickstart
-
-```bash
-./run.sh setup      # editable install (+ dev extras); use --no-venv in CI/containers
-./run.sh demo       # run the grounded pipeline end-to-end, offline, zero keys
-./run.sh serve      # FastAPI + SPA on http://127.0.0.1:8025
-./run.sh test       # unit + api + approvals + security suites
-./run.sh eval       # score grounding / verification / guardrail / trust-gate
-./run.sh check      # lint + test
-```
-
-With no provider keys set, step 3 uses the deterministic offline narrator and
-the eval reproduces to the cent. Set `OPENROUTER_API_KEY` (free models) or an
-Anthropic/OpenAI key to route through a real model; point a browser at a local
-Ollama to run the local tier. Routing telemetry (provider, model, latency, cost,
-fallbacks) is surfaced on every answer and in **Engine Diagnostics**.
-
-## What's deterministic vs. model-driven
-
-| Concern | Owner |
+| Screen | What it does |
 |---|---|
-| Every dollar figure, balance, projection | **code** (`compute.py`, tested) |
-| Which records back an answer | **code** (`retrieve.py`) |
-| Safety / fairness refusal | **code** (`guardrail.py`, runs first) |
-| Citation validity, number verification | **code** (`agent.py`) |
-| Whether an action applies | **human** (`/decide`) — apply is simulated |
-| Phrasing of the answer | model (offline fallback if no provider) |
+| Copilot | Ask a question; see the answer, the figure check, some cited record ids and which model replied |
+| Data | Balances, transactions with filters, and a form to add your own |
+| Approvals | Three kinds of proposal: flag charges, set a budget, rebalance |
+| Diagnostics | Runs the built-in question set without a model and probes the other routes |
+| About | The design rules and stack |
 
-The data is synthetic, PII-free, and seeded (`data.py`) — safe by construction
-and reproducible to the cent.
+Its keyword matching aims at a named account's balance, net worth, spending by category, unusual charges,
+a list of transactions and a straight-line balance projection. Questions are matched by keywords,
+so an unfamiliar one can be refused or read as a different question.
+
+## How the AI is kept honest
+
+- **Code computes the figures the model is given.** Plain Python works them out from the ledger. The limit: the table shows headline figures, and some answers have no table. Your question goes in as written, so a figure you type reaches the model too.
+- **The expected dollar figures are checked.** The sentence's numbers are compared with them to about a cent, and a miss marks the answer "verify mismatch". The limit: an extra or swapped number passes, and answers about unusual charges or transaction lists have no figure to check.
+- **Some questions are refused before a model is called.** Keyword patterns catch some wordings, such as "Which stock should I buy?" and "Should I deny loans to women?". The limit: other wordings pass and can be answered. Age is not on the list, and "what shares do you recommend I purchase?" returns a list of transactions.
+- **A proposal changes no records, even when approved.** Code builds it, approval only stores a simulated result, and a second decision is refused. The limit: there is no sign-in, so whoever reaches the server can approve.
+
+![The approval queue with an applied proposal](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/counsel/docs/after.webp)
+
+## Architecture
+
+```mermaid
+flowchart LR
+  B[Browser page] --> A[FastAPI]
+  A --> G[Keyword guardrail]
+  G --> C[Intent match and computation]
+  C --> L[Model router or built-in template]
+  L --> V[Citation and figure checks]
+  V --> B
+  A --> Q[Approval queue in memory]
+```
+
+The server has its own list of providers, used as configured: in automatic mode
+Anthropic, OpenAI, Ollama, OpenRouter, then an optional gateway. A built-in template can write the sentence without a model.
 
 ## Stack
 
-Python 3.11 · FastAPI · Pydantic v2 · a stdlib-only multi-provider LLM router
-(`llm.py`, the portfolio's standard routing layer) · a single static SPA with an
-About panel, Engine Diagnostics, and a light/dark theme · Docker · Render.
-No database — the ground-truth ledger is built in memory at startup and the
-approval queue is in-memory by design (apply never persists to it).
+| Layer | Choice |
+|---|---|
+| Server | Python 3.11 or newer, FastAPI, Pydantic, Uvicorn |
+| Page | One HTML file with its script inline |
+| Models | Anthropic, OpenAI, Ollama, OpenRouter or a gateway, each optional |
+| Data | An invented ledger held in memory, with transactions generated from a fixed seed |
+| Tests | pytest, with ruff for lint |
+| Container | Docker |
 
-## Tests
+## Run it
 
-`./run.sh test` runs unit (`compute`, `agent`), API (`api`), approval-queue
-(`approvals`), and a hermetic **security** suite (offline-pinned, planted
-leak-canary keys, adversarial input) — plus a live smoke suite (`./run.sh smoke`,
-local or against a deployed URL). The eval (`./run.sh eval`) is the headline
-contract: grounded answers verified against code, refusals correct, and all
-trust-gate invariants holding.
+Needs Python 3.11 or newer and a Unix shell. No key is required. From a clone of the repository:
+
+```bash
+cd projects/counsel
+./run.sh setup
+./run.sh test
+./run.sh serve
+```
+
+Then open port 8025 on your own machine. With no `LLM_MODE` set, `./run.sh eval` scores the built-in question set.
+
+## Technical details
+
+- **Keys:** set `ANTHROPIC_API_KEY`, `OPENAI_API_KEY` or `OPENROUTER_API_KEY` to use a hosted model. A question and its computed facts may then be sent to that provider.
+- **Data:** four accounts and a year of transactions ending on a fixed date, so the untouched sample is the same each time.
+- **State:** the ledger and queue reset when the process restarts.
+- **Tests:** they cover the computations, the API, the approval queue and hostile input.
+- **Not included:** sign-in, separate users, stored history and bank connections.
