@@ -1,41 +1,82 @@
-# cobol-modernization-agent
+# Rewrite old COBOL rules and test the result
 
-An agent that rewrites old COBOL business rules in Python, and a gate that will not take its word for it.
+[![run it locally](https://img.shields.io/badge/run_it-locally-1f6feb)](#run-it)
+[![projects CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![License: Proprietary](https://img.shields.io/badge/license-proprietary-red.svg)](https://github.com/MarcBittner/ai-portfolio/blob/main/LICENSE)
+[![Python 3.11](https://img.shields.io/badge/Python-3.11-3776AB?logo=python&logoColor=white)](https://www.python.org/)
+[![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
+[![LangGraph](https://img.shields.io/badge/LangGraph-1C3C3C)](https://langchain-ai.github.io/langgraph/)
 
-Synthetic programs, no sign-in.
+Companies run billing and payroll on old COBOL that few people can still read. A rewrite that
+is off by one cent is a real problem. This app drafts the rewrite in Python, runs old and new
+side by side, and pauses for a person to approve.
 
-## What it shows
+The three sample programs and their figures are invented.
 
-Modernizing an old system is mostly a question of trust: does the new code do what the old code did, including the things nobody wrote down? Here a model reads the legacy program and drafts the rewrite. The old program is then run side by side with the draft on inputs placed at every threshold. A draft that differs by one cent is sent back once with the failing inputs. If it still differs, a plain translator takes over and the page says so. Nothing is released until a person approves it.
+![A run of the agent with the extracted rules and the verdict](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/cobol-modernization-agent/docs/main.webp)
 
-## Try it (about three minutes)
+## Try it
 
-1. Pick a program and press **Run the agent**. Read the rules, each tied to a source line, then the agent's steps and every attempt with its verdict. Press **Approve this rewrite**.
-2. Under **Review AI-written code**, press **Check this code**. The sample rounds where COBOL cuts off; the table shows the inputs and the cent of difference. Try the other samples: an off-by-one, a dropped rule, a float used for money, a call that should never be there.
-3. See the roadmap (lowest money risk first, with a rollback per slice) and the eval table.
+1. Pick a program and press **Run the agent**. You see its rules with line numbers, the agent's steps and each attempt with its verdict.
+2. Press **Approve this rewrite**. The page says the slice may start in shadow mode.
+3. Under **Review AI-written code**, press **Check this code**. The loaded sample rounds where COBOL cuts off, and the table shows inputs where the results differ by a cent.
+4. Pick another sample from the list and check it: an off-by-one, a dropped rule, a float used for money, or a call that is not run.
 
-## Why it is built this way
+## What it does
 
-- The rules, the verdict and the roadmap order come from code. The model explains and drafts.
-- Parity is measured by running both programs, not by asking a model whether they look alike.
-- Generated code is checked against a short list of allowed constructs before it is ever run.
-- The same three tools are offered over the Model Context Protocol, so a coding assistant can use the gate.
+| Part | What it does |
+|---|---|
+| Run the agent | Extracts rules, drafts a rewrite, tests it and waits for approval |
+| Review AI-written code | Checks a sample or your edit with the gate |
+| Incremental roadmap | The three programs in order of a sample risk score, with exit and rollback notes |
+| Gate eval | Labelled drafts the gate should pass or reject |
+| Same tools over MCP | Rules, a legacy run and the review for a coding assistant |
+
+## How the AI is kept honest
+
+- **Rules, verdict and roadmap order come from code.** A parser extracts the rules and code decides pass or reject. The limit: the model's plain-English explanation is shown without any check.
+- **A rejected model draft can be retried once.** The fallback is a plain translator, whose code passes the same gate for the three samples. It reads only this small subset of COBOL.
+- **Generated code is screened before it runs.** A draft with a loop or `import os` is refused. The limit: there is no separate process.
+- **The run pauses for a person.** Approval only marks the run as released. There is no sign-in.
+
+![A rejected rewrite with the inputs where the results differ](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/cobol-modernization-agent/docs/after.webp)
+
+## Architecture
+
+```mermaid
+flowchart LR
+  C[Parse rules] --> D[Model draft] --> G[Gate]
+  G -->|rejected once| D
+  G -->|rejected again or no draft| T[Translator] --> G2[Gate] --> H[Person approves]
+  G -->|passed| H
+```
+
+## Stack
+
+| Layer | Choice |
+|---|---|
+| App | Python 3.11, FastAPI, Pydantic |
+| Workflow | LangGraph, with runs held in memory |
+| AI | A chat completions gateway set by `LLM_GATEWAY_URL` |
+| Page | One static HTML file |
+| Tests | pytest |
 
 ## Run it
 
-```bash
-./run.sh setup && ./run.sh serve   # http://127.0.0.1:8091
-./run.sh test && ./run.sh eval
-```
+Needs Python 3.11 or newer.
 
-Set `LLM_GATEWAY_URL` to an OpenAI-compatible endpoint to switch the model on.
+```bash
+./run.sh setup
+./run.sh test
+./run.sh eval
+./run.sh serve   # http://127.0.0.1:8091
+```
 
 ## Technical details
 
-- **Workflow:** a LangGraph `StateGraph`: comprehend, draft, gate, one repair round or the deterministic translator, propose, then an interrupt before release. State is held by an in-memory checkpointer (last 100 runs).
-- **Time limit:** a run spends at most about 90 seconds waiting on the model, then goes on without it and says so.
-- **Legacy side:** `cobol.py` interprets a small subset (PIC, COMPUTE, MOVE, ADD, SUBTRACT GIVING, nested IF) with COBOL storage rules: extra decimals are cut unless `ROUNDED`.
-- **Cases:** every constant an input is compared with, one step below and above, plus a few awkward values; at most 240 per program. This is boundary testing, not a proof.
-- **Sandbox:** AST allowlist (no loops, imports other than `decimal`, or attributes other than `quantize`), numbers become `Decimal`, text cannot be concatenated, no builtins besides `min` and `max`.
-- **MCP:** `POST /mcp`, stateless JSON-RPC with `initialize`, `tools/list`, `tools/call`.
-- **Limits:** the COBOL subset covers these samples only: no files, copybooks, tables or `PERFORM`. Roadmap risk scores are sample data.
+- **The model is optional.** Without a gateway the translator writes the code. The app sends no key and no model name; the gateway picks. Some malformed replies make the run fail.
+- **COBOL subset:** `PIC`, `COMPUTE`, `MOVE`, `ADD`, `SUBTRACT` with `GIVING` and nested `IF`. Extra decimals are cut unless `ROUNDED`. No files, copybooks, tables or PERFORM.
+- **Cases:** at most 240 per program. This is boundary testing, not proof.
+- **MCP:** `POST /mcp` with `initialize`, `ping`, `tools/list` and `tools/call`.
+- **Privacy:** when the model is used, the program and the caller's address go to the gateway. A retry also sends the rejected draft and why it failed.
+- **Data:** runs are held in memory, so a restart drops them.
