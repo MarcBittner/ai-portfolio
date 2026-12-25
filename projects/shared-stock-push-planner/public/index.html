@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Shared stock push planner</title>
+<meta name="description" content="Picks which stock numbers go to which sales channel first, so that fewer orders have to be cancelled.">
+<link rel="icon" href="/icon.svg">
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<header class="bar"><strong>Shared stock push planner</strong><button id="reset" class="quiet">Reset sample data</button></header>
+<main>
+  <h1>One stock count, many sales channels. Which number goes out first?</h1>
+  <p class="lead">For teams that sync stock to shops and marketplaces. A channel takes only a few updates a minute, and kits share parts with single items. A late number sells units that are gone. This planner picks the next updates.</p>
+  <p id="problem" class="problem" role="alert" hidden></p>
+
+  <section class="clock">
+    <p class="time"><span id="time">14:16</span> <span id="caption"></span></p>
+    <p class="row">
+      <button id="next">Next minute</button>
+      <button id="jump" class="quiet">Jump 10 minutes</button>
+      <button id="end" class="quiet">Run to 15:00</button>
+      <button id="begin" class="quiet">Back to 14:00</button>
+    </p>
+  </section>
+
+  <section aria-live="polite" id="score"><p>Playing the sale so far…</p></section>
+
+  <section>
+    <h2>What if</h2>
+    <form id="what" class="fields" onsubmit="return false">
+      <label>Channel that refuses updates, 14:10 to 14:25<select id="outage"></select></label>
+      <label>One cancelled order costs as much as<span class="unit"><input id="penalty" type="number" min="1" max="100" step="1" inputmode="numeric"> orders earn</span></label>
+      <label>Flat rule holds back <span class="unit"><input id="buffer" type="number" min="0" max="1000" step="1" inputmode="numeric"> units everywhere</span></label>
+      <label>Buyers compared with the sales table<select id="pace"><option value="0.5">Half as many</option><option value="1">As expected</option><option value="1.5">1.5 times</option><option value="2">Twice as many</option></select></label>
+      <label>Set of buyers<span class="unit"><input id="seed" type="number" min="1" max="1000000" step="1" inputmode="numeric"> any number</span></label>
+    </form>
+  </section>
+
+  <section><h2>Updates to send now</h2><p>Highest risk first in each channel. The risk is the orders likely to be cancelled or missed before the next chance to correct the number, with cancelled orders weighted by their cost.</p><div id="calls"></div></section>
+
+  <section><h2>Orders that had to be cancelled so far</h2><div id="events" class="pair"></div></section>
+
+  <section>
+    <h2>Was this hour just lucky?</h2>
+    <p>Plays 100 full hours, each with different buyers. All three rules meet the same buyers.</p>
+    <button id="many">Play 100 hours</button>
+    <div id="average" role="status"></div>
+  </section>
+
+  <section>
+    <h2>Use your own numbers</h2>
+    <p>Paste from a spreadsheet as CSV, with commas or semicolons. A product with several parts takes one row per part. Up to 300 rows a table.</p>
+    <div class="tables">
+      <label>Stock<textarea id="stock" rows="7" spellcheck="false"></textarea></label>
+      <label>Products<textarea id="products" rows="7" spellcheck="false"></textarea></label>
+      <label>Channels<textarea id="channels" rows="7" spellcheck="false"></textarea></label>
+      <label>Listings<textarea id="listings" rows="7" spellcheck="false"></textarea></label>
+    </div>
+    <p class="row"><button id="use">Use these tables</button><span id="used" role="status"></span></p>
+  </section>
+  <footer>The shop, its stock and its buyers are invented. Your tables are sent to the server for the sum and are not kept there. This page calls no real sales channel.</footer>
+</main>
+<script type="module" src="/app.js"></script>
+</body>
+</html>
