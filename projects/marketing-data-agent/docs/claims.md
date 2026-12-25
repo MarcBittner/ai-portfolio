@@ -16,7 +16,6 @@ Line numbers are in this project's files. "App" means the live address driven wi
 - "Approval produces a dry run, and the app has no code that sends messages." | src/mdagent/brief.py:107 | app: dry run said 42 would be sent and 0 actually sent; searched the source for a send path and found none
 - "The limit: there is no login, so whoever opens the page can approve." | src/mdagent/api.py:88 | app: approved with no sign-in
 - "Data: 1,200 customers with about 4,500 orders and 4,200 campaign sends, in four tables." | src/mdagent/warehouse.py:66 | local: counted 1200, 4536, 4202 rows
-- "A parser maps words to eight metrics and six breakdowns." | src/mdagent/semantic.py:19 | read METRICS and DIMS
 - "Questions: a parser maps words to eight metrics and six breakdowns." | src/mdagent/semantic.py:19 | read METRICS and DIMS
 - "Eval: 53 labelled cases run offline, covering answers, vague questions, refusals, unsafe SQL and invented numbers." | src/mdagent/evaluate.py:80 | python -m mdagent.evaluate printed 53/53
 - "53 labelled cases run offline, covering answers, vague questions, refusals, unsafe SQL and invented numbers." | src/mdagent/evaluate.py:80 | python -m mdagent.evaluate printed 53/53

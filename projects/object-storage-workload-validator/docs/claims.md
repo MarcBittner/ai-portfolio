@@ -7,7 +7,7 @@ Line numbers are in this project's files. "App" means the live address driven wi
 - "A suggested feature needs a quote." | src/osv/profile.py:160 | pytest -q, 26 passed; app: a proposal was rejected
 - "The limit: hints match inside words, so "We design a mobile app" passes as a hint for presigned URLs." | src/osv/profile.py:49 | local: merge_model accepted presigned_urls for that quote
 - "Results come from real S3 requests." | src/osv/harness.py:61 | pytest -q; python -m osv.evaluate 17/17
-- "A 501 NotImplemented answer to a boto3 call is filed as a product gap and its other protocol errors as configuration or workload problems." | src/osv/harness.py:197 | app: object lock showed 501 and product gap
+- "A 501 NotImplemented answer inside a test made with boto3 is filed as a product gap, and other protocol errors there as configuration or workload problems." | src/osv/harness.py:197 | app: object lock showed 501 and product gap
 - "The summary's digits are checked." | src/osv/llm.py:93 | local: "It needs 7 nodes." rejected, "Ready: 6 of 6 passed." accepted
 - "On the live demo a model wrote "ready for a production review" about a blocked workload." | src/osv/llm.py:93 | app: training sample, Handover summary, returned that sentence
 - "You see the sized workload, the criteria and the results: "Blocked on product gaps", 3 of 6 passed." | src/osv/plan.py:37 | app: backup sample showed 3 of 6

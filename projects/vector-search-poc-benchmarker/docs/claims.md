@@ -15,7 +15,7 @@ Line numbers are in this project's files. "App" means the live address driven wi
 - "Cost is a projection." | src/vsbench/bench.py:30 | app: price card shown with an illustrative note
 - "A table and chart compare 24 designs, followed by the checks on the chosen one and a script for the pilot." | src/vsbench/bench.py:39 | app: heading said 24 designs
 - "Hit rate counts the right document in the top five." | src/vsbench/bench.py:23 | read HIT_K
-- "Chunks of 40, 80 or 160 words; flat, sq8, ivf25 or ivf50 indexes; filter applied before or after the top results are cut." | src/vsbench/bench.py:19 | read the constants
+- "chunks of 40, 80 or 160 words; flat, sq8, ivf25 or ivf50 indexes; filter applied before or after the top results are cut." | src/vsbench/bench.py:19 | read the constants
 - "Designs: chunks of 40, 80 or 160 words; flat, sq8, ivf25 or ivf50 indexes; filter applied before or after the top results are cut." | src/vsbench/bench.py:19 | read the constants
 - "It calls helpers it does not define." | src/vsbench/agent.py:146 | app script used chunks, recall and p95_ms with no definitions
 

@@ -1,44 +1,94 @@
-# recruiting-workflow-run-triage
+# Recruiting Workflow Run Triage
 
-An AI recruiting platform runs long, multi-step workflows per customer: source candidates, enrich profiles, sync to the customer's ATS, send outreach, screen. Workers die, providers rate-limit, and one customer's run can write into another customer's data. The cheap fix (retry) can email a candidate twice, create a second ATS record, or make a tenant leak worse. This page takes one run's event log and produces one recovery action: retry, back off, mark done, merge a duplicate, or quarantine a write. A model proposes; code checks the activity log, the ATS writes and the tenant ids. Applying is simulated.
+[![Live demo](https://img.shields.io/badge/live-demo-2ea44f)](https://recruiting-workflow-run-triage.demo.tanglement.ai)
+[![projects CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![License: Proprietary](https://img.shields.io/badge/license-proprietary-red.svg)](https://github.com/MarcBittner/ai-portfolio/blob/main/LICENSE)
+[![Python 3.11+](https://img.shields.io/badge/Python-3.11+-3776AB?logo=python&logoColor=white)](https://www.python.org/)
+[![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
 
-**Live:** https://recruiting-workflow-run-triage.demo.tanglement.ai · all data is generated and fictional; approving simulates the change.
+When an automated hiring run fails, just running it again can email a candidate twice or
+duplicate their record. This demo reads the run's event log and proposes a next step for
+a person to approve.
 
-## Try this (about three minutes)
+**Live demo: [recruiting-workflow-run-triage.demo.tanglement.ai](https://recruiting-workflow-run-triage.demo.tanglement.ai)**
 
-1. **ATS sync timeout.** Press "Run it": the failure is transient and no write reached the ATS, so schedule it again under the same idempotency key. Press "Apply recovery (simulated)".
-2. **Worker died after the outreach went out.** The email already reached the candidate; the safe action is to mark the activity done, not retry it.
-3. **Duplicate ATS record.** One idempotency key has two writes; merge the second record into the first.
-4. **Rate limited.** The ATS says retry after 90 s; re-queue after exactly that delay, on this tenant's lane only.
-5. **Cross-tenant write.** A write landed under another tenant's id; quarantine the record and pause the run.
-6. **Clean run.** Nothing to recover; the page says so instead of inventing an action.
-7. **Bad proposals.** Seven unsafe recoveries (retry after a send, merging the wrong record, retrying a 429 at once, the wrong delay, retrying a cross-tenant write, a log line that does not exist, the wrong activity). Each is rejected with the reason.
+The run logs, candidates and customers are invented.
 
-## Why it is built this way
+![A recovery for a timed-out sync, with its checks](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/recruiting-workflow-run-triage/docs/main.webp)
 
-- In a workflow with external side effects the dangerous default is retry; the log already says which activities may be repeated.
-- Multi-tenant data is a rule, not a hope: every write is compared with the run's tenant before any action is allowed.
-- Every cited event id is checked against the log, so a recovery cannot rest on evidence that does not exist.
+## Try it
 
-## Run it locally
+1. Choose **The ATS sync times out** and press **Run it**. The log shows a timeout with no write, so the step is to retry under the same key.
+2. Press **Apply recovery (simulated)**. The change is simulated.
+3. Choose **The worker died after the outreach went out** and press **Run it**. The email is already logged, so the step is marked done.
+4. Under Bad proposals, press **Retries an activity whose email already went out**. It is rejected with the reason.
+5. Choose **The ATS sync times out** again and press **Ask the model first**.
+
+## What it does
+
+| Part | What it does |
+|---|---|
+| Cases | Six run logs, one of them with nothing to recover |
+| Workflow event log (activities, ATS writes, outreach, tenant ids) | Shows the log, with the two run buttons |
+| Recovery steps | What to do next, with approve and reject buttons |
+| Bad proposals | Seven bad proposals written by hand |
+| Audit | Recent decisions, kept in memory |
+| Eval | The six cases and seven bad proposals against the expected result |
+
+## How the AI is kept honest
+
+- **Code works out the answer from the log.** A proposal with a different action, activity, record or delay from the rules is rejected. The limit: the rules look for a few known signs and settle one problem per log.
+- **A logged send is not repeated.** When the rules settle on a failed activity that has a side effect line, they mark it done. The limits: the line is matched by activity name, not candidate, and an acknowledged ATS write does not count, so a later timeout still leads to retry.
+- **A write under another tenant is quarantined.** ATS write lines are compared with the run's tenant first. The limit: the tenant on outreach and activity lines is not compared.
+- **A duplicate record is merged.** Unless the log has another tenant's write anywhere, two ATS writes with one idempotency key point to the second record. The limit: the same candidate written under two keys is not found.
+- **Cited events must be the deciding ones.** A proposal that cites a line not in the log, or a different line, is rejected. The limit: the summary text is only checked for length.
+
+![Unsafe recoveries being rejected](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/recruiting-workflow-run-triage/docs/after.webp)
+
+## Architecture
+
+```mermaid
+flowchart LR
+  B[Browser page] --> A[FastAPI app]
+  A --> R[Rules read the event log]
+  A -.-> M[Optional model gateway]
+  R --> V[Verifier]
+  M --> V
+  V --> P[Recovery steps]
+  P --> D[Approve or reject]
+  D --> L[Audit list in memory]
+```
+
+## Stack
+
+| Layer | Choice |
+|---|---|
+| App | Python 3.11+, FastAPI, Pydantic, uvicorn |
+| Page | One static HTML file |
+| AI | Optional chat completions gateway, called with the standard library |
+| Tests | pytest |
+
+## Run it
+
+Needs Python 3.11 or newer.
 
 ```bash
 cd projects/recruiting-workflow-run-triage
+python3 -m venv .venv && . .venv/bin/activate
 pip install -e ".[dev]"
-PYTHONPATH=src uvicorn gate.api:app --port 8080
-PYTHONPATH=src python -m gate.evaluate      # exits 1 if the gate fails
 pytest -q
+python -m gate.evaluate
+uvicorn gate.api:app --port 8080   # open http://127.0.0.1:8080
 ```
 
-Set `LLM_GATEWAY_URL` to turn on "Ask the model first". Everything else is identical without it.
+Set `LLM_GATEWAY_URL` to a gateway with a `/v1/chat/completions` route to use **Ask the model first**. The app sends no API key and no model name.
 
 ## Technical details
 
-- **Stack:** Python 3.11, FastAPI, one static page. State is in memory; 256 MB container, `GET /health`, `$PORT`.
-- **Rules** (`domain.py`): foreign-tenant write first, then a duplicate idempotency key on ATS writes, then a side effect logged for the failed activity, then a 429 with its retry-after, then a transient failure.
-- **Verifier:** events exist, action, activity, target record, delay and the deciding events all equal the values re-derived from the log.
-- **Scope:** synthetic logs shaped like a Temporal or Celery workflow history (activity ok/fail, side effect, ATS write, attempt counts); no real queue, database or ATS is called.
-- **Model** (`llm.py`): `POST {LLM_GATEWAY_URL}/v1/chat/completions`; the `offline` tier counts as no answer and the page says so. A reply must be one JSON object; anything else falls back to the deterministic answer.
-- **Eval** (`evaluate.py`): every case plus every bad proposal, offline. Gate: all pass. The cases are authored for this repo, so the eval gates the rules, not accuracy on real data.
-- **API:** `GET /health`, `/api/meta`, `/api/cases`, `POST /api/run`, `/api/decide` (409 on a second decision), `GET`/`POST /api/bad-proposals`, `GET /api/audit`, `/api/eval`.
-- **Limits:** approving simulates the change; restart clears the audit list.
+- **Privacy:** for logs that need recovery, that button sends the event log and the address the request reports for the visitor to the gateway.
+- **Fallback:** if the gateway is not reached or a well-formed answer fails a check, the rule answer is shown. A badly shaped reply can fail the run.
+- **Run ids:** once more than 200 runs have been made, ids repeat and a decision can be recorded against another run.
+- **Rate limits:** the delay comes from the failed event's retry-after value.
+- **Approval:** there is no login. The audit list is shared by all visitors and lost on restart.
+- **Eval:** the cases were written with the rules, so it guards against regressions only.
+- **Not included:** no real queue, database or ATS, and nothing is changed outside the app.
