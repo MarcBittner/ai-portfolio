@@ -35,7 +35,7 @@ The brands, requests and traffic are invented. Applying a change is simulated, s
 | Checkout SLO alerts | Runs made-up error rates through burn-rate rules and writes a short note |
 | Eval | Scores the parser, gates and program checks on hand-labelled requests, and the alert rules on their incidents, without a model |
 
-## Why it is built this way
+## How the AI is kept honest
 
 - **A model value is checked against the request.** A model value is kept only if the app's own text rules find support for it, and the rule parser wins where the two differ. Where the parser reads nothing, a model brand or region that is only a fragment of the request can get through.
 - **The programs are built by code and then read back.** A small TypeScript emitter writes them, and the compiler API looks for the access block, encryption, private cluster endpoint and budget. It does not type check or deploy the programs.
