@@ -249,7 +249,7 @@ def admin_client():
     config.DB_PATH.unlink(missing_ok=True)
     auth.signup_limiter._buckets.clear()
     with TestClient(app) as c:
-        c.post("/auth/signup", json={"email": config.BOOTSTRAP_ADMIN_EMAIL,
+        c.post("/auth/login", json={"email": config.BOOTSTRAP_ADMIN_EMAIL,
                                      "password": "password1"})
         yield c
 

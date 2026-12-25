@@ -5,6 +5,8 @@ import tempfile
 
 os.environ["VIGIL_DB"] = os.path.join(tempfile.mkdtemp(), "vigil-auth.db")
 
+from itsdangerous import URLSafeTimedSerializer  # noqa: E402
+
 from vigil import auth, config, store  # noqa: E402
 
 
@@ -31,12 +33,23 @@ def test_bootstrap_admin_only():
     assert auth.initial_role("someone@example.com") == "registered"
 
 
-def test_register_admin_is_preverified():
+def test_nobody_signs_up_as_the_admin(monkeypatch):
     _fresh()
-    user, info = auth.register(config.BOOTSTRAP_ADMIN_EMAIL, "password123")
-    assert user["role"] == "admin"
-    assert user["verified"] == 1
-    assert info["channel"] == "bootstrap"
+    for password in ("password1", None):
+        monkeypatch.setattr(config, "ADMIN_PASSWORD", password)
+        user, info = auth.register(config.BOOTSTRAP_ADMIN_EMAIL.upper(), "password1")
+        assert user is None and "cannot sign up" in info["error"]
+    assert store.get_user_by_email(config.BOOTSTRAP_ADMIN_EMAIL) is None
+
+
+def test_a_session_signed_with_the_old_public_value_is_refused(monkeypatch):
+    _fresh()
+    monkeypatch.setattr(config, "ADMIN_PASSWORD", "password1")
+    auth.ensure_bootstrap_admin()
+    admin = store.get_user_by_email(config.BOOTSTRAP_ADMIN_EMAIL)
+    assert auth.read_session(auth.issue_session(admin))["role"] == "admin"
+    old = URLSafeTimedSerializer("dev-insecure-change-me", salt="vigil-session")
+    assert auth.read_session(old.dumps({"uid": admin["id"], "email": admin["email"]})) is None
 
 
 def test_ensure_bootstrap_admin_seeds_from_env(monkeypatch):

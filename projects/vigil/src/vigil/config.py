@@ -13,6 +13,7 @@ from __future__ import annotations
 
 import json
 import os
+import secrets
 from dataclasses import dataclass, field
 from pathlib import Path
 
@@ -98,10 +99,9 @@ BOOTSTRAP_ADMIN_EMAIL = os.environ.get(
 # NEEDS-CREDENTIAL: unset → no auto-seed (admin must sign up manually).
 ADMIN_PASSWORD = os.environ.get("VIGIL_ADMIN_PASSWORD") or None
 
-# Session signing secret. NEEDS-CREDENTIAL for production: set VIGIL_SECRET to a
-# strong random value so sessions survive restarts and can't be forged. The dev
-# default is fine for a local demo but is intentionally obvious.
-SECRET_KEY = os.environ.get("VIGIL_SECRET", "dev-insecure-change-me")
+# Session signing secret. Without VIGIL_SECRET each start draws a random one, so no
+# value in this public code can sign a session; people sign in again after a restart.
+SECRET_KEY = os.environ.get("VIGIL_SECRET") or secrets.token_hex(32)
 
 # Public base URL of this vigil instance (used for self-monitoring + email links).
 # Self-monitor target. Probe the loopback on the SAME port the app actually binds

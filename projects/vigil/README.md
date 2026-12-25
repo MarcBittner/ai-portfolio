@@ -87,5 +87,6 @@ Without `VIGIL_DISABLE_POLLER=1`, your copy keeps probing the listed demos in a 
 - **History.** The default database sits in a temporary folder.
 - **Ingest.** Logs, quality results and scan results are accepted with a token, or from a loopback address when no token is set. A GitHub webhook needs its signing secret.
 - **Channels.** Console works as it is and a webhook needs an address. Email and text messages need credentials.
+- **Admin.** The admin account exists only when `VIGIL_ADMIN_PASSWORD` is set. Nobody can sign up as admin. Without `VIGIL_SECRET`, everyone signs in again after a restart.
 - **Limits.** The sign-up flow is for a demo and is not fit for real accounts.
 - **More.** [docs/DETAILS.md](docs/DETAILS.md) has further detail.
