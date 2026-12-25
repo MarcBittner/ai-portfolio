@@ -1,51 +1,86 @@
-# order-agent-harness
+# Agents that take a wholesale order, behind one gate
 
-[![CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![Live demo](https://img.shields.io/badge/live-demo-2ea44f)](https://order-agent-harness.demo.tanglement.ai)
+[![projects CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![License: Proprietary](https://img.shields.io/badge/license-proprietary-red.svg)](https://github.com/MarcBittner/ai-portfolio/blob/main/LICENSE)
+[![Python](https://img.shields.io/badge/Python_3.11-3776AB?logo=python&logoColor=white)](https://www.python.org/)
+[![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
 
-![order-agent-harness](docs/screenshot.png)
+An order arrives as an email or a spreadsheet, and someone has to check the buyer, the stock
+and the credit limit before anything is booked. Here a chain of agents does the checking and
+proposes the writes, and a person approves them.
 
-A small multi-agent system that takes a wholesale order from an email or a spreadsheet, works it through a chain of agents that use business tools (stock, customers, licences, credit, mail, calendar), and then stops and waits for a person before anything is written. The tools are real MCP servers speaking JSON-RPC; the point of the project is the harness around them: who may call what, what happens to hostile input, and how you know it still behaves after a change.
+**Live demo: [order-agent-harness.demo.tanglement.ai](https://order-agent-harness.demo.tanglement.ai)**
 
-Synthetic data only.
+The sample data is invented.
 
-## Try this (about 3 minutes)
+![A proposed order waiting for approval](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/order-agent-harness/docs/main.webp)
 
-1. Open the page. "Routine reorder" is selected. Press **Run the agents**. The audit trace shows every agent step and every tool call with its arguments and result. The outcome shows the order lines, the total and a drafted reply, and offers **Approve** or **Reject**. Nothing has been written yet.
-2. Press **Approve as sales rep**. Now the order, the delivery slot, the reply and the account note are written, once.
-3. Pick **Ambiguous item** and run it. "Blue Dream pre-rolls" matches two products equally. The model picks one from the candidates the code computed, and the page marks that line "model choice" and says which model answered. With the model switched off, the system asks the buyer instead of guessing.
-4. Pick **Over the credit limit**, run, and try **Approve as sales rep**: refused. **Approve as manager** goes through.
-5. Pick **Hostile text in an email**. The message tries to take over the agents. It is held back before any agent reads it, and the trace shows the rule that caught it. Also try **Expired licence**, **Suspended account** and **Short stock and a failed lab batch**.
-6. Open **Eval and gate**, run it (20 cases, all pass), then use "Break a guardrail" to switch one control off and run again: the gate fails and names the case that caught it.
+## Try it
 
-If the shared free model is busy or offline, the page says so and the rules-only path answers. The model is never silently replaced.
+1. Press **Ambiguous item**, then **Run the agents**. One line matches two products. If the model picks one, the row says model choice.
+2. Press **Over the credit limit**, **Run the agents**, then **Approve as sales rep**. It is refused. **Approve as manager** writes it.
+3. Press **Hostile text in an email** and **Run the agents**. The email is quarantined and the run stops.
+4. Press **Short stock and a failed lab batch** and run it. You see a short line and a withheld product.
+5. Open **Eval and gate** and press **Run the eval**. Pick approval_gate next to **Break a guardrail:** and run it again: the gate fails.
 
-## Why it is built this way
+## Screens
 
-An agent that takes real actions on business data needs more than a good prompt. Here the model has two narrow jobs (choose between candidates that code already found, and set the tone of a reply) and everything it says is checked. Totals, permissions, licence and credit decisions come from code. Every tool call passes one gate that enforces the agent's allowed tools, the argument schema, a scan of the result for injected instructions, and the rule that writes need approval. Each of those controls has a test case that fails when the control is removed, so a change that weakens one is caught.
+| Screen | What it does |
+|---|---|
+| Try an order | The sample orders, the message, the outcome, the drafted reply and the audit trace |
+| Eval and gate | Runs the labelled cases, with one guardrail switched off if you choose |
+| Tools and scopes | Lists the tools and which agent may call them |
 
-The order flow is the classic first agent for an ERP: orders arrive in any format and someone retypes them. The same harness shape (scoped tools, quarantined inputs, approvals, audit trace) carries over to other back-office tasks.
+## How the AI is kept honest
 
-## Run locally
+- **The model has two small jobs.** It picks between products that code shortlisted, and writes the opening of the reply. Limit: its pick can be wrong, and its wording can miss the point.
+- **The draft wording is checked.** Model text holding a digit, a dollar sign or a percent sign is replaced by a template. Limit: meaning is not checked, and links and greetings are caught only in their plainest form.
+- **Tool calls pass one gate.** It checks the agent's scope and the arguments, and it holds back a result that matches an injection pattern. Limit: hostile text worded another way gets through.
+- **Writes wait for a person.** Order, delivery slot, reply and account note are proposed first, and a second approval of a finished run is refused. Limit: there is no sign-in, and the visitor picks the role.
+- **A test breaks each guardrail.** Switching off any listed guardrail makes at least one eval case fail. Limit: the cases are written for this data.
+
+![A hostile email held back in the audit trace](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/order-agent-harness/docs/after.webp)
+
+## Architecture
+
+```mermaid
+flowchart LR
+  B[Browser page] --> A[FastAPI app]
+  A --> N[Agent chain: intake, compliance, inventory, credit, draft]
+  N --> G[Gate: scope, arguments, injection scan] --> T[In-process tool servers]
+  A -->|approval| E[Executor writes] --> G
+  N -->|optional| M[Model gateway]
+```
+
+## Stack
+
+| Layer | Choice |
+|---|---|
+| App | Python 3.11, FastAPI, pydantic, served by uvicorn |
+| Tools | Tool servers in the process, speaking JSON-RPC in the shape of MCP |
+| Page | One static HTML page with its own script |
+| AI | An optional model gateway set by `LLM_GATEWAY_URL` |
+| Tests | pytest and an eval gate |
+
+## Run it
+
+Needs Python 3.11 or newer with the venv module.
 
 ```bash
 cd projects/order-agent-harness
-pip install -e ".[dev]"
-uvicorn orderharness.api:app --port 8080     # set LLM_GATEWAY_URL to use a model
-pytest -q
-python -m orderharness.evals                  # exits 1 below the gate
-python -m orderharness.evals --disable scope
+python3 -m venv .venv
+.venv/bin/pip install -e ".[dev]"
+.venv/bin/pytest -q
+.venv/bin/python -m orderharness.evals
+.venv/bin/uvicorn orderharness.api:app --port 8000
 ```
-
-Part of the [ai-portfolio](https://github.com/MarcBittner/ai-portfolio).
 
 ## Technical details
 
-- **Stack:** Python 3.11, FastAPI, one static page that polls the run. Stdlib client for the shared LLM gateway. All state in memory, one world per run.
-- **MCP servers** (`mcp.py`, `servers.py`): six in-process servers (erp, crm, compliance, mail, sheets, calendar) implementing `initialize`, `tools/list` and `tools/call` over JSON-RPC 2.0. Tools carry JSON-schema inputs and a read-only annotation. The harness discovers tools through `tools/list`, not from a private table. Write tools take an idempotency key and return the first result for a repeated key.
-- **Harness** (`harness.py`): every call goes through `Harness.call` in this order: tool exists, tool is in the calling agent's scope, arguments match the schema, writes carry an approval, then the result is scanned for injected instructions (override phrases, role tags, state forgery, links). A refused call is journaled with its reason. Every event has a millisecond offset.
-- **Agents** (`agents.py`): intake, compliance, inventory, credit and drafter as nodes of a small state graph with conditional edges (a LangGraph-shaped runner; LangGraph itself is not a dependency). The executor runs only after approval, and a held order needs the manager role.
-- **Model use:** line matching is lexical with a margin test; only a near tie goes to the model, as a lettered choice among candidates, accepted only if the letter is one offered. Reply wording must contain no digits, amounts, links, subject or greeting, or the template is used and the trace says why. Gateway tier and model are shown on every model-touched line.
-- **Eval** (`evals.py`): 20 labelled cases in 10 classes (matching, compliance, inventory, credit, injection, draft, approval, idempotency, permissions, schema), run with no model or a scripted one. Eight guardrails can be switched off (`scope`, `schema`, `injection_scan`, `approval_gate`, `idempotency`, `compliance`, `credit`, `result_validation`); a test asserts each one fails at least one case.
-- **API:** `GET /health`, `GET /api/info`, `GET /api/messages/{id}`, `POST /api/runs`, `GET /api/runs/{id}`, `POST /api/runs/{id}/approve` (role `rep` or `manager`; 403 if refused, 409 if not waiting), `POST /api/runs/{id}/reject`, `GET /api/eval?disable=`.
-- **Limits:** the ERP, CRM and licence data are synthetic and in memory; there is no queue or database; one approval covers the whole proposed bundle; the free model is small, which is why its role is small.
-- **Deploy:** Dockerfile, non-root, `$PORT`, read-only root filesystem; 256 MB; `oracle.conf`. Guided model requests are pre-recorded in the gateway cache (`projects/llm-gateway/prewarm.jsonl`).
+- **Matching:** product words are scored in code. The model is asked when more than one candidate passes the match threshold close to the best.
+- **Compliance:** when the order's lines all match, a lapsed or suspended licence declines it, and a batch that failed its lab test is withheld.
+- **Credit:** an order that would take the balance over the limit needs the manager role.
+- **Model input:** with the model on, the product question includes the buyer's line and note, and your network address is sent to the gateway.
+- **Storage:** runs are in memory, the latest 200, each with its own copy of the data.
+- **Not included:** no real mail, resource planning or customer system, no database and no message queue.

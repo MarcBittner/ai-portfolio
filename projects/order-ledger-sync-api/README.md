@@ -1,40 +1,86 @@
-# order-ledger-sync-api
+# Orders into a ledger, safely retried
 
-[![projects-ci](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
-[![Python 3.11+](https://img.shields.io/badge/python-3.11%2B-blue)](https://www.python.org/)
+[![Live demo](https://img.shields.io/badge/live-demo-2ea44f)](https://order-ledger-sync-api-demo.tanglement.ai)
+[![projects CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![License: Proprietary](https://img.shields.io/badge/license-proprietary-red.svg)](https://github.com/MarcBittner/ai-portfolio/blob/main/LICENSE)
+[![Python](https://img.shields.io/badge/Python_3.11-3776AB?logo=python&logoColor=white)](https://www.python.org/)
 [![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
+[![SQLite](https://img.shields.io/badge/SQLite-003B57?logo=sqlite&logoColor=white)](https://sqlite.org/)
 
-A small backend service written the way a team would want to maintain it: a REST API takes orders, posts them to a double-entry ledger in a database, and pushes each one to a downstream system that sometimes fails. Short modules, typed request models, integer cents, tests for every rule, and an OpenAPI page at `/docs`.
+A finance team needs each order recorded once, even when a network retries or the system
+downstream is down. This service takes orders, writes balanced ledger lines and shows what
+failed.
 
-Synthetic data: invented orders and a stand-in downstream system.
+**Live demo: [order-ledger-sync-api-demo.tanglement.ai](https://order-ledger-sync-api-demo.tanglement.ai)**
 
-## Try this (about 3 minutes)
+The orders are invented and the downstream system is a stand-in.
 
-1. **Send an order.** Press *POST /api/orders*. The response shows status `posted`, the tax split and one attempt. The ledger gets three lines (receivable, revenue, sales tax payable) and debits equal credits.
-2. **Send it again.** Press the same button with the same key: HTTP 200, `replayed: true`, and the ledger does not change. Press *Same key, changed amount*: HTTP 409, because a key may not carry a different payload.
-3. **Break the downstream.** Press *Fail next 2 calls*, change the key and order id, send: the service retries and posts on the third attempt (the log shows each failure). Press *Fail everything* and send another: after four attempts the order is `failed` and has no ledger lines. Press *Heal the ERP* then *Post failed orders*: it is posted.
-4. **Reconcile.** Press *Corrupt a ledger line* for an order, then *Find drift*: the mismatch is listed with expected and found amounts, and the books are out of balance. Press *Repair*, then *Find drift* again: clean.
-5. **Run the checks.** Eight named invariants run on the server and show PASS or FAIL. The unit tests run the same functions.
+![An order posted with its ledger lines](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/order-ledger-sync-api/docs/main.webp)
+
+## Try it
+
+The demo's data is shared, so press **Reset** first.
+
+1. Press **POST /api/orders**. The order posts and the ledger gets receivable, revenue and tax lines. Press it again: the stored answer comes back and the ledger does not change.
+2. Press **Same key, changed amount**. It is refused with HTTP 409.
+3. Press **Fail next 2 calls**, change the first two fields, and post. It succeeds on the third attempt. Press **Fail everything**, change them again and post: the order fails. Press **Heal the ERP**, then **Post failed orders**.
+4. Press **Corrupt a ledger line**, then **Find drift** to see the mismatch. **Repair** puts it right.
+5. Press **Run checks** to run the named checks on fresh data.
+
+## What it does
+
+| Part | What it does |
+|---|---|
+| Send an order | Posts an order under an idempotency key |
+| Break the downstream | Makes the stand-in system fail a chosen number of calls |
+| Reconcile | Compares each order with its ledger totals and can repair them |
+| State | Orders, ledger lines, trial balance and recent log |
+| Run the checks | Runs the same named checks the unit tests use |
 
 ## Why it is built this way
 
-- **Idempotency in the database, not in the client.** The key and a hash of the payload are stored with the response, so a network retry cannot double-post and a reused key with new data is refused.
-- **Bounded retry.** Four attempts per order, then a visible `failed` state that can be posted later. No hidden queue and no sleep in the code path, so tests are instant.
-- **Money is integers.** Tax is computed in basis points with half-up rounding; a check pins the rounding.
-- **Reconciliation is a query.** Each posted order must have exactly its three ledger lines; anything else is reported and can be repaired.
-- **One rule, one place.** `ledger.py` holds the rules, `api.py` only translates HTTP, `selfcheck.py` names the invariants that both the page and pytest use.
+- **A repeated key does not post twice.** The key and a hash of the order are stored with the answer. Limit: the store is in memory, and a replay returns the first answer even if a failed order was posted later.
+- **Retries have a fixed bound.** An order gets four attempts, then is marked failed with no ledger lines, ready to post later. Limit: there is no wait between attempts and no background queue.
+- **Money is held in whole cents.** Tax is worked out in basis points and rounded half up. Limit: one tax rate, fixed in code.
+- **Reconciliation compares totals.** For a posted order it checks the sum on each of its three accounts. Limit: lines on other accounts, or for unknown orders, are not noticed.
 
-What it does not do: it keeps data in memory and resets on restart, it has no authentication, and the downstream is a stub.
+![Drift found by reconciliation](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/order-ledger-sync-api/docs/after.webp)
 
-## Run locally
+## Architecture
+
+```mermaid
+flowchart LR
+  B[Browser page] --> A[FastAPI routes]
+  A --> S[Ledger service] --> D[(SQLite in memory)]
+  S -->|push with retry| E[Stand-in downstream]
+  A --> C[Named checks]
+```
+
+## Stack
+
+| Layer | Choice |
+|---|---|
+| App | Python 3.11, FastAPI, pydantic, served by uvicorn |
+| Data | SQLite in memory, on one connection |
+| Page | One static HTML page with its own script |
+| Tests | pytest |
+
+## Run it
+
+Needs Python 3.11 or newer with the venv module.
 
 ```bash
 cd projects/order-ledger-sync-api
-./run.sh setup
-./run.sh serve   # http://127.0.0.1:8091
-./run.sh test
+python3 -m venv .venv
+.venv/bin/pip install -e ".[dev]"
+.venv/bin/pytest -q
+PYTHONPATH=src .venv/bin/uvicorn olsa.api:app --port 8091
 ```
 
 ## Technical details
 
-Python 3.11, FastAPI, pydantic v2, SQLite (in memory, one connection behind a lock). `POST /api/orders` requires an `Idempotency-Key` header and returns 201 for a new post, 200 for a replay, 409 for key reuse with a different payload and 422 for a bad body. Other routes: `GET /api/state`, `POST /api/erp/fail`, `POST /api/retry-failed`, `POST /api/tamper/{order_id}`, `POST /api/reconcile?repair=`, `POST /api/reset`, `GET /api/checks`, `GET /health`. Tests: `tests/test_all.py` (invariants plus HTTP behaviour). Deployed as a 128 MB container listening on `$PORT`.
+- **API:** `POST /api/orders` needs an `Idempotency-Key` header. It answers 201 for a new order, 200 for a replay, 409 for a reused key with a changed amount, customer or order id, or for a repeated order id, and 422 when a field is missing or the amount is not above zero. The routes are listed at `/docs`.
+- **Code:** `ledger.py` holds the rules, `api.py` translates HTTP and `selfcheck.py` names the checks.
+- **Privacy:** there is no sign-in. Visitors of the demo see and change the same data.
+- **Data:** a restart clears it.
+- **Not included:** no real downstream system, no database on disk and no currency handling.
