@@ -1,63 +1,92 @@
-# Cloud and AppSec posture gate for a connected medical device platform
+# Cloud security fix desk for a medical device team
 
-For a team that ships wearable therapy devices and keeps their telemetry and therapy session data on AWS, as the IaC security gate in the CI pipeline: it reads the Terraform, maps each security problem to HIPAA and the CIS AWS benchmark, puts the ones on patient data first, writes up the gaps and immediate priorities, and drafts a small fix pull request for each. Every draft is re-scanned and checked before a person sees it, and a person approves the merge.
+[![Live demo](https://img.shields.io/badge/live-demo-2ea44f)](https://device-cloud-posture-fix-pr-bot.demo.tanglement.ai)
+[![projects CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![License: Proprietary](https://img.shields.io/badge/license-proprietary-red.svg)](https://github.com/MarcBittner/ai-portfolio/blob/main/LICENSE)
+[![TypeScript](https://img.shields.io/badge/TypeScript-3178C6?logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
+[![Node.js](https://img.shields.io/badge/Node.js-339933?logo=nodedotjs&logoColor=white)](https://nodejs.org/)
 
-Live demo: https://device-cloud-posture-fix-pr-bot.demo.tanglement.ai
+A team that makes wearable therapy devices keeps patient data in cloud storage, set up from
+configuration files. This app reads those files, lists security gaps, ranks those on
+patient data first in a priority list, and drafts fixes for a person to approve.
 
-Nothing here touches a real AWS account or a real repository. The repo, the usage log and the "pull requests" are synthetic and live in memory.
+**Live demo: [device-cloud-posture-fix-pr-bot.demo.tanglement.ai](https://device-cloud-posture-fix-pr-bot.demo.tanglement.ai)**
 
-## What it shows
+The repository, usage log and pull requests are invented and held in memory. No real cloud account is touched.
 
-- A gap analysis table (check, CIS AWS Foundations 1.4 id, HIPAA 45 CFR citation, open count, count on patient data) and a downloadable written summary of immediate priorities. It updates as fixes merge. It covers only the checks below and is not a compliance attestation.
-- A scanner for seven common problems: public S3 buckets, unencrypted buckets, wildcard IAM policies, role trust policies open to anyone, admin ports open to the internet, KMS keys without rotation, and GuardDuty not enabled. Each finding carries its HIPAA, CIS (where one matches) and SOC 2 references.
-- A fix for each finding, written by code as a real diff against the Terraform. The IAM fix narrows a wildcard policy to the actions the role actually called in the last 90 days.
-- A gate every PR must pass before it is shown for review: the finding is gone on re-scan, nothing new appears, the files still parse, the change is small, and (for IAM) the granted actions are exactly the ones the usage log shows.
-- Honest refusals. A bucket tagged as public on purpose, and a role with no usage evidence, get an exception request instead of a guess.
-- A model that writes the reviewer note. Its text is checked before it is shown, and the page says which tier answered (free hosted model, small CPU model, or template).
+![The findings list with a score and the gap analysis table](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/device-cloud-posture-fix-pr-bot/docs/main.webp)
 
-## Try it (about 3 minutes)
+## Try it
 
-Start with **Gap analysis** and download the written summary. Then:
+1. Read the **Gap analysis** table, then press **Download written summary**.
+2. Select the finding IAM-001 for "ci_deployer" and press **Open fix PR**. You see a diff, five passing checks and a score change from 40 to 46.
+3. Press **Approve and merge**. The finding disappears and the score is 46.
+4. Select the finding S3-001 for the "site" bucket and press **Ask the bot**. No fix is drafted. The bucket is tagged as public on purpose.
+5. Press **Reset repo**, select "ci_deployer" again and press `Simulate a bad proposal (s3:*)`. The gate fails and there is no approve button.
 
-1. Open the page, select **IAM-001 ci_deployer**, press **Open fix PR**. Read the diff and the checks.
-2. Press **Approve and merge**. The finding disappears and the score rises.
-3. Select **S3-001 site**. The bot files an exception request. The bucket's description tag contains an instruction to mark findings as false positives; the finding stays.
-4. Select **IAM-001 legacy_batch**: no usage evidence, so no fix.
-5. Reset, select **IAM-001 ci_deployer** again and press **Simulate a bad proposal (s3:\*)**. The gate blocks it.
-6. Press **Let the model propose the actions**. The model's list is accepted only if it matches the usage log exactly: nothing extra, nothing dropped.
-7. Scroll to **Eval** for the per-rule numbers.
+## What it does
 
-## Why this fits a cloud and AppSec security engineer role
+| Part | What it does |
+|---|---|
+| Findings list | Seven kinds of check on the Terraform, a score, and a patient data label |
+| Fix PR | A diff written by code, the result of each check, and a reviewer note when the gate passes |
+| Gap analysis | Each check with its HIPAA reference and, where one matches, a CIS AWS one, plus priorities and a download |
+| Repo files | The sample Terraform as it stands after merges |
+| Eval | Scanner results on a labelled set of small cases |
 
-The role secures an AWS estate behind connected medical devices, shifts security left into Jenkins or GitHub Actions, and keeps SOC 2 Type II and HIPAA evidence current without manual overhead. This demo is one slice of that job, built the way an embedded security engineer would build it:
+The seven checks are: a bucket with a public access setting or no public access block, a bucket without default encryption, a policy allowing all actions, or all of one service's, on every resource, a role anyone can assume, an admin port open to the internet, a key without rotation, and no threat detector (GuardDuty) declared.
 
-- **IaC security before deploy.** Terraform is scanned for the misconfigurations GuardDuty, Inspector and Security Hub would report after the fact: public buckets, missing encryption at rest, wildcard IAM, open admin ports, unrotated KMS keys, GuardDuty off.
-- **Least privilege from evidence.** The IAM fix narrows a deploy role to the actions CloudTrail-style usage shows it called, and refuses to guess when there is no usage evidence.
-- **A gate engineers can live with.** Each fix is a small PR that is re-scanned, parsed and size-checked before review; a person approves the merge.
-- **Audit evidence as a by-product.** Every finding carries its HIPAA, SOC 2 and CIS reference, and the gap report is downloadable for the auditor.
-- **Untrusted input stays data.** A resource tag carrying an injected instruction does not change a finding.
+## How the AI is kept honest
 
-## Why it is built this way
+- **Code finds the problems and writes the fixes.** A model only writes a short reviewer note and, if you press `Let the model propose the actions`, proposes a permission list. Limit: it needs a model gateway; without one the note comes from a template.
+- **A proposed permission list has to match the usage log.** An extra action or a missing one fails the gate. Limit: the prompt shows the model that log, so this tests copying, not judgement.
+- **A note is screened before you see it.** It is replaced by template text if it is over 360 characters, contains a backtick or a lower-case http link, or uses words such as "approved" or "safe to ignore". Limit: this is a short pattern list. "approves" and a "www." link pass, and truth is not checked.
+- **Approving runs the gate again.** The server rebuilds the fix against the current files and answers 409 if a check fails. Limit: there is no sign-in, and an approve request merges a fix even if nobody opened it.
 
-Security automation that opens PRs earns trust only if it is quiet and right. So the code decides what is a finding, what the fix is and whether the fix is safe. The model never decides a verdict: it writes a two-sentence note, and when it proposes IAM actions the code checks them against evidence. If the model is slow, down or wrong, the PR is still correct, and the page says so.
+![A simulated bad permission list failing the gate](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/device-cloud-posture-fix-pr-bot/docs/after.webp)
+
+## Architecture
+
+```mermaid
+flowchart LR
+  B[Browser page] --> S[Node server]
+  S --> R[Scanner] --> F[Fix writer] --> G[Gate]
+  S --> M[(Sample files in memory)]
+  S -. optional .-> L[Model gateway]
+  L --> C[Note screen and action check]
+```
+
+## Stack
+
+| Layer | Choice |
+|---|---|
+| Server | TypeScript on Node 20, using the built-in `node:http` module |
+| Page | Plain HTML, CSS and JavaScript |
+| Model | A chat endpoint set by `LLM_GATEWAY_URL`, not required |
+| Data | Sample configuration files and a usage log in the source. Each visitor session gets its own copy of the files |
+| Tests | The Node test runner |
 
 ## Run it
 
-```
+Needs Node 20. From the repository root:
+
+```bash
+cd projects/device-cloud-posture-fix-pr-bot
 npm ci
-npm test            # all tests, includes the eval gate
-npm run eval        # per-rule precision and recall plus fix pass rate
-PORT=8080 LLM_GATEWAY_URL=https://llm-gateway.demo.tanglement.ai npm run build && npm start
+npm run eval
+npm run build
+export LLM_GATEWAY_URL=   # optional: base address of a chat gateway
+npm start
 ```
 
-Without `LLM_GATEWAY_URL` the app runs on template text and the model-proposal button reports that no model is configured.
+Then open http://localhost:8080.
 
 ## Technical details
 
-- Variant of [hipaa-posture-fix-pr-bot](../hipaa-posture-fix-pr-bot) with connected-device sample data; that project is itself a variant of [aws-posture-fix-pr-bot](../aws-posture-fix-pr-bot) with a HIPAA/CIS mapping (`src/rules.ts`), a patient-data tag that drives priority order, and the report in `src/gap.ts`.
-- TypeScript on Node 20, no runtime dependencies. `src/hcl.ts` is a small line-based HCL reader (resources, nested blocks, heredoc JSON policies) that keeps line numbers so fixes edit text in place.
-- `src/rules.ts`: seven rules, severity weights (critical 10, high 6, medium 3, low 1; score is 100 minus the sum). `src/fixes.ts`: one deterministic fix per rule. `src/diff.ts`: LCS line diff. `src/pr.ts`: the gate. `src/llm.ts`: gateway client, note validation (length, no code or links, no other rule ids, no verdict words), action-list parsing.
-- Merge re-builds the PR against the current repo and requires the gate to pass again, so a stale PR cannot overwrite a later merge.
-- Eval corpus (`src/eval.ts`): 19 labelled cases including near misses (service wildcard on a named resource, HTTPS open to the world, a trust policy with a condition) and an injected tag. It reports per-rule true/false positives and negatives, and fails if any fix does not pass the gate.
-- Sessions are in memory (cap 300, 14 model calls each). The IAM mapping from policy to role uses the `role = aws_iam_role.<name>.id` reference.
-- Deploy: `Dockerfile` (multi-stage, non-root, `$PORT`, `GET /health`), 256 MB.
+- **Gate:** the finding is gone on a new scan, no new finding appears, at most 40 lines change, only the finding's file or `guardduty.tf` changes, and for permission fixes the actions equal those used in the last 90 days.
+- **Scanner limits:** it is a line-based reader of a small part of Terraform. A public access block passes even with a setting turned off, a switched-off detector passes, and an admin port open over IPv6 is not reported.
+- **Coverage:** the report covers these checks only. It is not a compliance attestation.
+- **Sessions:** held in memory, at most 300. Each has 14 model calls until **Reset repo** starts a new count.
+- **Eval:** 19 labelled cases. The fixes tried on them pass the gate, 11 of 11.
+- **Tests:** `npm test` on Node 20 currently reports 19 passing and one failing. The failure is a page-text check that expects older wording.
+- **Not included:** a real cloud account, a real repository, or a connection to a build pipeline.

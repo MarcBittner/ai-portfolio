@@ -1,35 +1,85 @@
-# device-identity-edge-lab
+# Device identity across browsers
 
-A browser can quietly shorten or drop the cookie a fraud-detection script uses to recognise a returning device. This lab shows how a TypeScript Web SDK keeps one device identifier alive across Safari, Firefox, Chrome, Brave and in-app WebViews, how a first-party reverse proxy on a customer's own domain changes the outcome, and how identifier longevity and churn are measured per browser and integration mode with an alert when a browser change makes it worse.
+[![Live demo](https://img.shields.io/badge/live-demo-2ea44f)](https://device-identity-edge-lab-demo.tanglement.ai)
+[![projects CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![License: Proprietary](https://img.shields.io/badge/license-proprietary-red.svg)](https://github.com/MarcBittner/ai-portfolio/blob/main/LICENSE)
+[![TypeScript](https://img.shields.io/badge/TypeScript-3178C6?logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
+[![Node.js](https://img.shields.io/badge/Node.js-339933?logo=nodedotjs&logoColor=white)](https://nodejs.org/)
 
-**Live demo:** https://device-identity-edge-lab-demo.tanglement.ai
+Fraud checks try to recognise a returning device, but browsers can shorten or drop what
+they stored. This lab keeps one device identifier in several places and shows how churn
+could differ by browser and setup.
 
-## Try it (about 3 minutes)
+**Live demo: [device-identity-edge-lab-demo.tanglement.ai](https://device-identity-edge-lab-demo.tanglement.ai)**
 
-1. Press **Run SDK**. The SDK reads a cookie, localStorage and IndexedDB, asks the customer's first-party proxy path for a server cookie, picks one identifier and writes it back to every store. The table shows what each store returned. Reload the page and run again: the identifier is the same and the source reads "server cookie + local stores agree". Tick the CHIPS box to request a partitioned cookie.
-2. Read the churn matrix. Each cell is new identifiers per 100 visits for 400 simulated devices over 90 days. With script storage only, Safari and iOS WebView mint a new identifier on about 34 of every 100 visits; with the server-set cookie through the proxy it falls to about 3. Third-party loading fails everywhere except Chrome. Hover a cell for median identifier life.
-3. Choose **Safari caps server-set cookies at 3 days** and press **Compare**. The proxy modes on Safari and iOS WebView page out; every other cell stays quiet. Try the Brave and Chrome scenarios too.
-4. Enter a customer id, pick Cloudflare, Lambda@Edge, Fastly or NGINX and press **Generate**. Each customer gets a different unguessable path for SDK loading and event ingestion. The config maps it to the vendor upstream and strips the cookie `Domain` so the cookie stays first-party.
+The device and visit data is made up by a simulation. Browser behaviour is a hand-written table, not a measurement.
 
-## What is real and what is modelled
+![The lab page with the SDK result and the churn matrix](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/device-identity-edge-lab/docs/main.webp)
 
-- Real: the SDK (`src/sdk.ts`, served to your browser as JavaScript), its use of cookie, localStorage and IndexedDB with reconciliation and graceful degradation, the first-party identify endpoint with `Set-Cookie`, `Partitioned` and `SameSite=None` for CHIPS, the per-customer path derivation, the four edge configs, the churn and regression maths.
-- Modelled: how each browser treats each store. `src/policy.ts` is an editable table (ITP 7-day caps, ETP partitioning, CHIPS, Brave script-cookie cap). It is not measured from real browser builds, and the cohorts are simulated devices with seeded random visit gaps. The "browser change" scenarios are hypotheticals.
-- The edge configs are generated text for review. They are not deployed to any CDN here, and the vendor upstream in them is a placeholder host.
+## Try it
+
+1. Press **Run SDK**. The page shows the chosen identifier and a table with a row for each store. The server row holds the server's answer.
+2. Reload the page and press **Run SDK** again. The identifier is the same, marked "server cookie + local stores agree".
+3. In the churn table, compare the Safari row. It shows 33.5 new identifiers per 100 visits with script storage and 3 through the first-party proxy path.
+4. Choose "Safari caps server-set cookies at 3 days when the proxy is not same-IP" and press **Compare with today's rules**. Four Safari and iOS WebView cells are flagged "page".
+5. Keep the customer id "acme-bank", pick **NGINX** and press **Generate** to see that customer's proxy path and configuration.
+
+## What it does
+
+| Part | What it does |
+|---|---|
+| Run the SDK | Reads a cookie, localStorage and IndexedDB, asks the server for its cookie, and writes one identifier back |
+| Which browsers keep the identifier | Churn for six browsers in four integration modes, from 400 simulated devices over 90 days |
+| Browser change | Applies a hypothetical rule change and lists the cells whose churn rose enough to raise an alert |
+| Edge integration | A proxy path and configuration text for Cloudflare, Lambda@Edge, Fastly or NGINX |
 
 ## Why it is built this way
 
-- Identity is one id written to several stores and read back by a fixed order, so one store being wiped or capped does not change the id; only losing all of them does.
-- The server cookie is set with no `Domain`, from the customer's own host, because that is the form ITP and Brave keep longest.
-- Alerts compare churn against the baseline with a floor (1.5 points and 25 %) so noise in a small cell does not page anyone.
-- No dependencies at runtime: Node 22 strips types, and the server strips them again to serve the SDK.
+- **One identifier lives in several places.** The server cookie wins, then the script cookie, localStorage and IndexedDB. Clearing only the cookies keeps the identifier. Limit: clearing all of these stores gives a new one.
+- **The server cookie is set without a `Domain`.** It stays on the host that served it. Limit: here the proxy path is a route on the demo's own server, so no real proxy is involved.
+- **An alert needs a real rise.** Churn must go up by at least 1.5 points and by a quarter of its old value. Such a rise of 5 points or more is marked "page". Limit: the input is a modelled rule table.
+- **Each customer gets its own path.** It is derived from the customer id and a secret. Limit: without `EDGE_SECRET`, the secret is a default written in the source, so the path can be computed.
 
-## Run locally
+![A browser rule change flagged in the comparison table](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/device-identity-edge-lab/docs/after.webp)
 
+## Architecture
+
+```mermaid
+flowchart LR
+  B[Browser page and SDK] -->|demo customer's path| S[Node server]
+  B --> L[(Cookie, localStorage, IndexedDB)]
+  S --> P[Browser rule table] --> M[Seeded simulation] --> A[Alerts]
+  S --> E[Edge configuration text]
 ```
-npm install && npm test && npm start   # http://localhost:8080
+
+## Stack
+
+| Layer | Choice |
+|---|---|
+| Server | TypeScript on Node, using `node:http` |
+| SDK | TypeScript, with types stripped by the server before it is served |
+| Data | A rule table and a seeded simulation, no database |
+| Tests | The `node:test` runner |
+
+## Run it
+
+`package.json` asks for Node 22.18 or later; it was tried on Node 22. From the repository root:
+
+```bash
+cd projects/device-identity-edge-lab
+npm install
+npm test
+npm start
 ```
+
+Then open http://localhost:8080.
 
 ## Technical details
 
-Node 22.18 or later, TypeScript run directly (type stripping), `node:http` server, `node:test` tests. Endpoints: `GET /health`, `/api/simulate?scenario=`, `/api/alerts?scenario=`, `/api/scenarios`, `/api/edge/config?customer=&platform=`, `/api/edge/path?customer=`, and the demo customer's proxy routes `/p/<token>/sdk.js`, `/identify`, `/e`. The path token is an HMAC of the customer id (`EDGE_SECRET`). The simulation uses a seeded generator, so a given scenario always gives the same table.
+- **Edge configs:** text to review, not deployed here, with a placeholder vendor host. The Cloudflare, Fastly and NGINX versions include a rule for the cookie domain, which has not been run on those platforms. The Lambda@Edge version has none.
+- **Trust:** the server accepts any well-formed identifier that the page sends when there is no cookie, so it is not proof of a device.
+- **Cookies:** page scripts can read the server cookie. The CHIPS box adds `Partitioned` and `SameSite=None`.
+- **Events:** the server has an events route that keeps the last 200 in memory. The SDK does not send any.
+- **Scenarios:** the Brave change, shorter server cookies, flags nothing, because in the proxy modes the table gives Brave no cap on localStorage.
+- **Endpoints:** `/health`, `/api/simulate`, `/api/alerts`, `/api/scenarios`, `/api/edge/path`, `/api/edge/config`, `/api/events`, and the demo customer's routes under `/p/` for the SDK, identify and events.
+- **Tests:** they cover the path derivation, the cookie rules, the simulation, the alerts and the served SDK. There is no browser test.
