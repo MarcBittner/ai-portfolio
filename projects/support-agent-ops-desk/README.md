@@ -1,86 +1,38 @@
-# Support agent operations desk
+# support-agent-ops-desk
 
-[![run it locally](https://img.shields.io/badge/run_it-locally-1f6feb)](#run-it)
-[![projects CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
-[![License: Proprietary](https://img.shields.io/badge/license-proprietary-red.svg)](https://github.com/MarcBittner/ai-portfolio/blob/main/LICENSE)
-[![Python](https://img.shields.io/badge/Python-3776AB?logo=python&logoColor=white)](https://www.python.org/)
-[![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
+A member-support AI agent answers chat, voice and email. Someone has to own it: how well it does by channel, whether each change to it may ship, and which human-driven dispute work can move to automation. This desk puts those three jobs on one page.
 
-Someone has to run the AI agent that answers members by chat, voice and email. This desk
-shows how well it does on each channel, whether a change to it may ship, and which dispute
-work can be automated with a person still signing off.
+**Live:** https://support-agent-ops-desk.demo.tanglement.ai · all data is generated and fictional; approvals are simulated.
 
-All data is invented and approvals are simulated.
+## Try this (about three minutes)
 
-![Containment and satisfaction for chat, voice and email](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/support-agent-ops-desk/docs/main.webp)
+1. **Agent by channel.** Read containment and satisfaction for chat, voice and email. Contacts the agent must hand to a person (bankruptcy, fraud, hardship) are not counted against it. Then read which journeys cost the most when handed off, and the target range with its assumptions.
+2. **Change gate.** Run each of four changes. A prompt update is promoted one rung; a voice tool that raised containment is rolled back because two hardship callers never reached a person; 90 replays are too few, so hold; a flow that drops satisfaction under the floor is rolled back. Press "Ask the model first", then try the three wrong proposals.
+3. **Dispute automation.** Route five disputes. A card dispute with evidence is automated up to the money step and waits for a person's approval; a bankruptcy match is person-only; a missing-evidence case asks the member now because the clock is running; an unknown pattern goes to engineering. The value table shows assumed time saved per workflow.
 
-## Try it
+## Why it is built this way
 
-1. Start it as in Run it. On the first tab, read containment (contacts the agent resolved) and satisfaction for each channel.
-2. Open the change gate tab, click a change and press **Run it**. Try all four: one is promoted a step, one is held, and two are rolled back.
-3. Under the wrong proposals, press **Try it** on each. Each is rejected with a reason.
-4. Open the dispute tab, click the first dispute and press **Run it**, then **Approve (simulated)**. The audit tab lists the decision.
-5. Run the other disputes. One asks for evidence, one goes to a person only and one goes to engineering.
+- Releases, rollbacks and routes are rules, so code owns them. A model may propose; a proposal that disagrees with the rules is rejected with the reason.
+- Containment counts only what the agent should resolve. Pushing it up by hiding handoffs is the failure this guards against.
+- Money movement and case closure keep a person in the loop; "fully automate" is never an allowed route.
 
-## Screens
-
-| Screen | What it does |
-|---|---|
-| Agent by channel | Containment, satisfaction, the journeys the agent could have resolved but handed off, and a target range |
-| Change gate | Checks four replayed changes and lists the next steps |
-| Dispute automation | Routes five disputes, shows the legal clock and a table of assumed savings |
-| Audit | Lists the latest approvals and rejections |
-
-## How the AI is kept honest
-
-The model is optional. Without it the rules answer alone.
-
-- **Rules own the verdict and the route.** A model reply is compared with the rules' answer and rejected with the reason when they differ. So the model can agree or be turned down, but it cannot change the result.
-- **A hard failure rolls a change back.** A missed handoff, satisfaction under 4.2 or tool errors of 1.5% or more means rollback, whatever the containment. A large enough containment drop holds it, as do fewer than 200 replays.
-- **Containment counts what the agent should resolve.** Bankruptcy, fraud and hardship contacts are left out of the main figure, and the figure over all contacts is shown beside it.
-- **Dispute work that moves money or closes a case waits for a person.** The rules never pick full automation, and a proposal for it is rejected. The approval is a button with no sign-in behind it.
-
-![A change rolled back because two callers never reached a person](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/support-agent-ops-desk/docs/after.webp)
-
-## Architecture
-
-```mermaid
-flowchart LR
-  B[Browser page] --> A[FastAPI]
-  A --> R[Rules and invented data]
-  A -->|optional| M[Model gateway]
-  M --> V[Compare with rules]
-  R --> V
-```
-
-## Stack
-
-| Layer | Choice |
-|---|---|
-| App | Python, FastAPI, Pydantic, served by Uvicorn |
-| Page | One static HTML page |
-| Data | 1,800 generated contacts, four agent changes and five disputes, held in memory |
-| AI | Optional chat endpoint behind LLM_GATEWAY_URL |
-| Tests | pytest |
-
-## Run it
-
-Needs Python 3.11 or newer. Run this from the project folder.
+## Run it locally
 
 ```bash
-python3 -m venv .venv
-.venv/bin/pip install -e ".[dev]"
-PYTHONPATH=src .venv/bin/uvicorn opsdesk.api:app --port 8080   # http://localhost:8080
+cd projects/support-agent-ops-desk
+pip install -e ".[dev]"
+PYTHONPATH=src uvicorn opsdesk.api:app --port 8080
+pytest -q
 ```
 
-Run the tests with .venv/bin/pytest -q. Set the LLM_GATEWAY_URL variable to make the button
-**Ask the model first** call a model.
+Set `LLM_GATEWAY_URL` to turn on "Ask the model first". Everything else works without it.
 
 ## Technical details
 
-- **Privacy:** there is no sign-in, and every visitor shares one audit list. A restart clears it. When a model is used, the caller's address is sent along as a visitor id.
-- **Canary steps:** a promoted change moves up one step of 5, 25 and 100 percent.
-- **Legal clocks:** 10 days for card disputes and 30 days for bureau disputes, shown as days left.
-- **Savings:** the minutes, volumes and cost behind the table are assumed, not measured.
-- **API:** GET /api/scorecard, /api/changes, /api/disputes, /api/value and /api/audit, POST /api/run and /api/decide, and POST /api/bad-proposals, with a list at GET /api/bad-proposals/change or /dispute.
-- **Not included:** a real agent, real replays, user roles and a stored audit trail.
+- **Stack:** Python 3.11, FastAPI, one static page. State is in memory; 128 MB container, `GET /health`, `$PORT`.
+- **Data:** 1,800 generated contacts (seeded), four replayed agent changes, five disputes; defined in `domain.py`.
+- **Gate:** must-hand-off misses 0; satisfaction at least 4.2; containment no more than 2 points under baseline; tool errors under 1.5%; at least 200 replays; canary ladder 5/25/100.
+- **Routes:** `automate_with_approval`, `person_only`, `request_evidence`, `engineering`; Reg E 10-day and FCRA 30-day clocks.
+- **Model** (`llm.py`): `POST {LLM_GATEWAY_URL}/v1/chat/completions`; the offline tier counts as no answer and the page says so.
+- **API:** `GET /health`, `/api/scorecard`, `/api/changes`, `/api/disputes`, `/api/value`, `POST /api/run`, `/api/decide` (409 on a second decision), `GET`/`POST /api/bad-proposals`, `GET /api/audit`.
+- **Limits:** the timings behind the value table are assumptions, not measurements; restart clears the audit list.
