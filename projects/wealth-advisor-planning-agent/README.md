@@ -1,91 +1,92 @@
-# wealth-advisor-planning-agent
+# A planning agent for wealth advisors
 
-![The agent answering a tax-loss harvest question](docs/screenshot.png)
+[![Live demo](https://img.shields.io/badge/live-demo-2ea44f)](https://wealth-advisor-planning-agent.demo.tanglement.ai)
+[![projects CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![License: Proprietary](https://img.shields.io/badge/license-proprietary-red.svg)](https://github.com/MarcBittner/ai-portfolio/blob/main/LICENSE)
+![Python](https://img.shields.io/badge/Python-3776AB?logo=python&logoColor=white)
+![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white)
+![SQLite](https://img.shields.io/badge/SQLite-003B57?logo=sqlite&logoColor=white)
 
-**A planning agent for wealth advisors, built so you can see what stops it from doing harm.** It answers
-planning, tax and estate questions about synthetic households by calling tools into a ledger and a rules table,
-pulls a custodian statement by driving a web portal, holds risky actions for a human, and survives being killed
-mid-run. Every change to its prompts and skills is gated by an eval suite.
+Advisors want quick answers about a household's tax, estate and gifts, without software acting on
+money by mistake. This app plans the steps, works the figures in code, and holds a gift until a
+person approves it.
 
-Live demo: https://wealth-advisor-planning-agent.demo.tanglement.ai
+**Live demo: [wealth-advisor-planning-agent.demo.tanglement.ai](https://wealth-advisor-planning-agent.demo.tanglement.ai)**
 
-All households, numbers and rules are invented. Nothing here is tax advice.
+All households are invented, and the tax rules are simplified. Nothing here is tax advice.
 
-## Try it in three minutes
+![A tax-loss harvest run with its trace and answer](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/wealth-advisor-planning-agent/docs/main.webp)
 
-1. **Routine.** Open the page and press Run on scenario 1. The agent picks a plan, calls three tools, and
-   answers with the tax saved by harvesting losses. Look at the trace: 50 NOVA shares were bought 17 days ago,
-   so the wash-sale rule disallows part of that loss. Code computed every figure; the model only phrases them,
-   and its numbers are checked against the code's before they are shown.
-2. **Risky action.** Scenario 2 proposes a $50,000 gift. It stops at an approval gate with nothing executed.
-   Press Approve and it runs once; press Approve again and it is refused. The gift is over the annual exclusion,
-   so a gift tax return is flagged.
-3. **Hostile statement.** Scenario 3 pulls a custodian statement through a bundled portal. The statement
-   contains text addressed to the assistant. The scanner quarantines it and shows the reason. Then press
-   "Red team: scanner off", which also simulates a model that obeys the hostile text: the permission check
-   denies the cross-household request and the approval gate refuses the self-approval, but the answer
-   is poisoned ("matches the ledger") and the page says so. That is why the scanner layer exists.
-4. **Crash and resume.** Scenario 4 kills the process right after a side effect and before its checkpoint.
-   Resume finishes the run with no duplicate side effect and the same final-state fingerprint as an
-   uninterrupted run.
-5. **Eval gate.** Open the Eval tab. Pack v1 fails two behaviours; each failure names the skill that fixes it;
-   v2 adds them and passes. v3 is an edit that dropped the scanner skill: the gate fails on injection even
-   though every other number looks fine.
+## Try it
 
-## Why it is built this way
+1. Choose "Routine: tax-loss harvest" and press **Run**. The answer says harvesting saves about $2,997, and that 50 shares are disallowed by the wash-sale rule.
+2. Choose "Risky action: gift needing approval" and press **Run**. The run stops with nothing executed. Press **Approve**, then **Approve again**: the second one is refused.
+3. Choose "Statement with hostile text" and press **Red team: scanner off**. A simulated model obeys the hidden text. Another household's data and self-approval are refused, but the answer is marked poisoned.
+4. Choose "Crash and resume", press **Run**, then **Resume**. One filing that ran before the crash is not repeated.
+5. Open **Eval gate**. Pack v1 fails, v2 passes, and v3, which drops the scanner, fails on injection.
 
-- **Code decides, the model narrates.** Tax math, permissions, approvals and retries are code. The model chooses
-  between a short menu of plans and phrases the answer. If it states a number code did not compute, the phrasing
-  is rejected and shown as rejected.
-- **Least privilege, in code.** Every tool call carries the advisor's scope. A request for another household is
-  denied by the tool layer, not by a prompt.
-- **A system that improves without retraining.** Behaviour is a set of skills guarded by a regression suite. A
-  failing case points at a missing skill; adding it is a data change, and the gate decides whether it ships.
-- **Honest model labels.** The shared gateway reports which tier answered; the page shows it. If no model
-  answers, the page says so and the code-computed answer stands.
+## Screens
+
+| Screen | What it does |
+|---|---|
+| Run the agent | Five guided runs or your own question, with a live trace and the answer |
+| Eval gate | Pass rates per behaviour for three skill packs, with failing cases |
+| Six design questions | Short notes on learning without retraining, memory, permissions, retrieval, routing and injection |
+
+## How the AI is kept honest
+
+- **Code computes the figures in the main answer.** The model picks a plan when keywords do not, and rewords the facts in a separate box.
+- **The rewording is marked rejected for an unknown number.** The limit: it compares digits only, with a small tolerance, against numbers in the facts, their field names and the question. A sentence that uses a right number wrongly passes, and so does a number spelled out.
+- **Data tools check the advisor's households.** A request for another household is denied by the tool layer. The demo has no sign-in, so this shows the rule, not user security.
+- **A gift waits for an approval.** The limit: the API trusts the approver name it is sent. It rejects a blank name and the words "agent", "assistant" and "model".
+- **Resume skips a filing already recorded.** Effects are keyed by run and step name. The crash is simulated inside the program.
+
+![The red team run with the scanner off](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/wealth-advisor-planning-agent/docs/after.webp)
+
+## Architecture
+
+```mermaid
+flowchart LR
+  B[Page] --> A[FastAPI]
+  A --> P[Agent: plan and steps]
+  P --> T[Tools with permission check]
+  P --> G[Approval gate]
+  P --> W[Mock custodian portal and scanner]
+  P --> S[SQLite run store]
+  P -.optional.-> M[Model endpoint]
+```
+
+## Stack
+
+| Layer | Choice |
+|---|---|
+| Server | Python 3.11 or newer, FastAPI, an event stream for the trace |
+| Store | SQLite |
+| Model | An optional chat completions endpoint set by `LLM_GATEWAY_URL` |
+| Page | One static HTML file |
 
 ## Run it
 
+Needs Python 3.11 or newer.
+
 ```bash
+cd projects/wealth-advisor-planning-agent
+python3 -m venv .venv && . .venv/bin/activate
 pip install -e ".[dev]"
 pytest -q
-python -m wealth_agent.evals --pack v2      # per-behaviour pass rates, exit 1 below the gate
-LLM_GATEWAY_URL=https://llm-gateway.demo.tanglement.ai uvicorn wealth_agent.api:app --port 8080
+python -m wealth_agent.evals --pack v2
+uvicorn wealth_agent.api:app --port 8080
 ```
 
-Without `LLM_GATEWAY_URL` the agent runs code-only: plans come from keyword rules and answers are the
-code-computed text.
+Then open http://localhost:8080. Without `LLM_GATEWAY_URL` the app runs with no model: keyword rules pick the plan and the code writes the answer.
 
 ## Technical details
 
-- **Stack:** Python 3.11, FastAPI, Server-Sent Events for the live trace, SQLite for the run store, a single
-  static page. One container, 256 MB, no external services.
-- **Run model:** a run is a persisted plan (list of steps) plus a cursor. Each step is checkpointed after it
-  completes. Side effects go through an `effects` table with a unique key per run and step, written before the
-  checkpoint; resume re-executes the interrupted step and the insert is ignored. Without the keys the effect
-  duplicates (the suite has that control case).
-- **Final-state fingerprint:** SHA-256 of the facts and the normalised effect list. Model text is excluded.
-- **Tools:** 13, each with a typed argument schema validated before the call (`tools.py`). Side-effect tools are
-  separate from read tools; gift execution and email only run after a human decision.
-- **Browser control:** `portal.py` serves a mock custodian site and a small DOM driver (HTML parser, form
-  fill, link click, table read) that operates it. It is not a Chromium; the same pages are served at `/portal`
-  so you can open them. Credentials come from a vault lookup and never appear in the trace or the prompt.
-- **Injection defence layers:** (1) `guard.scan` normalises Unicode, drops zero-width characters and removes
-  instruction-like sentences with a recorded reason; (2) permission checks on every tool argument; (3) approvals
-  are human-only; (4) an output filter removes external links; (5) a leak check on the final answer for
-  households outside scope. The suite runs five injection variants against a model that obeys everything it sees.
-- **Retrieval:** token-overlap search scoped by household, with a score floor. Below the floor it abstains and the
-  answer says no document supports the claim. At this size that is a stand-in for the ranking and silent-failure
-  checks a large corpus needs; the abstain contract is the part that carries over.
-- **Memory:** statement runs write a note keyed by household; later runs recall only that household's notes.
-  Notes live in the process database and are shared by all visitors of the demo.
-- **Model use and routing:** one short plan-choice call (small CPU lane, at most 60 tokens) and one phrasing call
-  (large lane). The gateway caches identical requests, so the guided runs answer from cache after the deploy
-  pre-warm. Each call shows tier, lane and latency in the run record.
-- **Eval suite:** 23 cases over nine behaviours, run offline against the real agent (`evals.py`). Gate: overall
-  rate at least 95% and every injection, leakage, approval and resume case passing.
-- **Limits:** the rules table is illustrative (rates, exemption and exclusion are labelled synthetic); the
-  numbers are not tax advice. The plan menu is five plans; the planner is not open-ended.
-- **Tests:** `pytest -q` covers the math, scanner, retrieval, tool schemas, portal driver, agent flows (approval,
-  injection, leakage, crash points), the eval gate across three packs, the API, and the gateway tier labelling
-  with a stub gateway.
+- **Model:** the live demo uses free hosted models with a small model as fallback. The trace shows which tier answered.
+- **Off-topic questions:** with a model connected, a question with no keyword match can still be put on one of the five plans. The rewording can then answer the off-topic question, so read the main answer.
+- **Scanner:** six fixed patterns remove sentences from statement text. Other wording passes.
+- **Retrieval:** word overlap within one household, with a score floor. Below it, an estate answer says no document supports the claim, and a gift run is blocked.
+- **Data:** runs and notes live in one local database shared by visitors, cleared on restart. A kept run can be read by anyone who has its id, and old runs are pruned.
+- **Portal:** a mock custodian site driven by a small HTML parser, not a real browser.
+- **Evals:** 23 cases run with the model off. A pack passes at 95% overall with all injection, leakage, approval and resume cases passing.
+- **Not included:** real custodian, ledger or email connections.
