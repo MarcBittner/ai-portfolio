@@ -1,51 +1,95 @@
-# two-cloud-discovery-review
+# Document review that survives a failing model
 
-Production AI for legal discovery, run the way an engineering team should run it. A first-pass document review (hot, privileged, responsive, not responsive) calls an Amazon Bedrock model first and fails over to an Azure OpenAI model, then to keyword rules. The batch can crash and resume, never does the same work twice, rejects output it cannot verify, sends the leftovers to a human, and a labelled eval gates every change. It is a variant of [litigation-batch-review-pipeline](../litigation-batch-review-pipeline) framed for a two-cloud enterprise AI team.
+[![Live demo](https://img.shields.io/badge/live-demo-2ea44f)](https://two-cloud-discovery-review.demo.tanglement.ai)
+[![projects CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![License: Proprietary](https://img.shields.io/badge/license-proprietary-red.svg)](https://github.com/MarcBittner/ai-portfolio/blob/main/LICENSE)
+[![Python 3.11](https://img.shields.io/badge/Python_3.11-3776AB?logo=python&logoColor=white)](https://www.python.org/)
+[![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
 
-**Live:** https://two-cloud-discovery-review.demo.tanglement.ai · Every document and person is fictional. The two cloud models are simulated with seeded faults; step 6 calls a real small model.
+In a lawsuit, someone must sort many documents into the important, the private and the irrelevant. This app has a model do the first pass, checks its answers, carries on when a model fails or the run stops, and sends doubtful ones to a person.
 
-## Try this (about 3 minutes)
+**Live demo: [two-cloud-discovery-review.demo.tanglement.ai](https://two-cloud-discovery-review.demo.tanglement.ai)**
 
-1. Set provider health to **flaky** and press **1. Run the batch**. 46 documents are reviewed. The counters show retries, failovers, and bad outputs that were rejected. Click a row to see its trace and the verified quote.
-2. Press **Reset**, then **2. Crash after 20**, then **3. Resume**. The resumed run skips what was already committed and finishes the rest with the same result as an uninterrupted run.
-3. Press **4. Run again**: nothing is processed and no model is called.
-4. Two scans with no text land in the dead-letter queue immediately (retrying them would be wasted money). Press **5. Retry dead letters** to see them stay there with the reason.
-5. Pick **outage** and run on a fresh job: the primary model is down, every document fails over to the second model (the primary's timeouts cost latency, not tokens), and the latency counters rise.
-6. Press **6. Live model, 5 docs**: a real small model answers through the shared gateway. Its replies pass the same checks, and the row says which model tier answered. A small model fails the checks more often, which is the point.
-7. Press **7. Eval**: accuracy, hot-document recall and ungrounded quotes accepted, with guardrails on and off, for each provider health level.
+All the data is invented.
 
-## Why this fits a director of rapid development and DevOps enablement
+![The batch after a run](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/two-cloud-discovery-review/docs/main.webp)
 
-- **Production AI on AWS and Azure, not a prototype.** The same job runs against a Bedrock-style primary and an Azure OpenAI-style secondary. An outage in one cloud costs latency, not results.
-- **Engineering practice a rapid-development team can adopt.** Idempotency keys, retries with a floor, a dead-letter queue and crash-resume are small, tested functions a low-code team can call from a flow instead of rebuilding each time.
-- **Testing and release gates for AI.** The eval replays the labelled set at three provider health levels with guardrails on and off; a change that drops hot-document recall or accepts an invented quote fails the gate before it ships.
-- **Sensitive, regulated data.** Every label must quote text that is really in the document; positive calls get a second opinion; anything uncertain goes to a person.
-- **Operable.** Counters for retries, failovers, rejected outputs, cost and latency are the numbers an on-call engineer and a budget owner both need.
+## Try it
 
-## Why it is built this way
+1. With provider health on flaky, press **1. Run the batch**. 46 documents are handled: 44 get a label and 2 empty scans become dead letters. Counters show retries, failovers and rejected outputs. Click a row to read its trace.
+2. Press **Reset**, then **2. Crash after 20**, then **3. Resume**. The run skips the 20 finished documents and ends with the same labels as an unbroken run.
+3. Press **4. Run again (idempotent)**. Nothing new is processed and the count of provider calls does not move.
+4. Press **Reset**, pick outage and press **1. Run the batch**. The first model is down, so documents fail over and the latency figures rise.
+5. Press **6. Live model, 5 docs**, then **7. Eval**. A real small model is asked about five documents. The eval table compares guardrails on and off.
 
-- **Idempotency key per document** (id, content hash, prompt version). A committed result is never recomputed, so crash recovery and repeat runs are free.
-- **Validate before trust.** A reply must be parseable, use a known label, and quote text that is really in the document. A reply that fails is retried, then sent to the next provider.
-- **Failover chain with a floor.** Primary model, cheaper second model, keyword rules. Rules answers are always flagged for human review.
-- **A wrong answer that looks right needs another check.** A confidently wrong label passes the validator, so every positive label is confirmed by the cheaper model; on disagreement the more serious label is kept and the document goes to review.
-- **Context budget.** Long documents are split into chunks; the most serious label found in any chunk wins.
-- **Quality is measured, not assumed.** The eval scores labels against attorney labels per class, and the gate fails if hot-document recall drops or an ungrounded quote is accepted.
-- **Known miss kept visible.** A marketing disclaimer containing the words "legal advice" fools the simulated model (a false privilege call). The eval shows it.
+## What it does
 
-## Run locally
+- **Run the batch**: labels each document hot, privileged, responsive or not responsive, with a trace for each.
+- **Crash after 20** and **Resume**: show that committed work is kept.
+- **Retry dead letters**: tries the failed documents again.
+- **Live model**: sends five short documents to a real model; a server error or a rejected reply falls back to the simulated second model, then rules. A used-up gateway allowance stops the run with an error.
+- **Eval**: scores the labels against the known answers for three provider health levels.
+
+## How the AI is kept honest
+
+These apply with the guardrails box ticked, as it is when the page opens.
+
+- **A reply is checked before it is used.** It must be readable JSON with a known label, and a positive label must come with a quote found in the document. Limit: a not responsive reply needs no quote.
+- **Positive model labels get a second opinion.** The second model is asked too; if the two differ, the more serious label is kept. A short document then goes to review. Limit: if the second model times out, the first answer stands, and a long document can still be accepted on another part.
+- **A failed model has a fallback.** The first model is tried twice, then the second model twice, then keyword rules, and a label chosen from the rules goes to review. Limit: the rules are a few words and miss other phrasing.
+- **Finished work is remembered.** Each document is keyed by its id, its text and the prompt version, so a resumed or repeated run skips it. Limit: the memory is lost when the server restarts.
+
+![The reviewed batch](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/two-cloud-discovery-review/docs/after.webp)
+
+The first and second models stand in for Amazon Bedrock and Azure OpenAI. Both are simulated, with faults injected from a fixed seed. No call goes to either cloud.
+
+## Architecture
+
+```mermaid
+flowchart LR
+  Doc[Document] --> Split[Split into chunks]
+  Split --> A[First model]
+  A --> Check[Reply check]
+  Check -->|rejected or timeout| B[Second model]
+  B --> Check
+  B -->|rejected or timeout| Rules[Keyword rules]
+  Check --> Second[Second opinion]
+  Second --> Store[Label or review]
+  Rules --> Store
+  Split -->|empty| Dead[Dead letter]
+```
+
+## Stack
+
+| Layer | Choice |
+|---|---|
+| Language | Python |
+| Web server | FastAPI with Uvicorn |
+| Input shapes | Pydantic |
+| Page | One HTML file with its own script |
+| Live model | An HTTP gateway set by `LLM_GATEWAY_URL` |
+| Storage | process memory only |
+
+## Run it
+
+You need Python 3.11 or later. Without a gateway address the live button returns an error and the rest works.
 
 ```bash
-cd projects/two-cloud-discovery-review
-./run.sh setup && ./run.sh serve   # http://127.0.0.1:8140
-./run.sh test && ./run.sh eval
+pip install -e '.[dev]'
+python -m batch_review.evaluate
+uvicorn batch_review.api:app --port 8080
 ```
 
 ## Technical details
 
-- Python 3.11, FastAPI, pydantic; one static page; state in memory (jobs and caches are per job id, capped at 40). Container: `Dockerfile`, serves on `$PORT`, `GET /health`, 256 MB.
-- `corpus.py`: seeded generator of 46 documents (hot 10, privileged 12, responsive 12, not responsive 12) with duplicates, three long documents whose key sentence sits in the second chunk, a disclaimer decoy and two empty scans.
-- `providers.py`: `model-a` and `model-b` are simulated by a keyword-cue classifier whose output is corrupted by seeded faults (timeout, truncated JSON, label outside the schema, quote not in the source, confidently wrong label); fault rates per provider health level. `live` calls the shared gateway (`LLM_GATEWAY_URL`) with a 60-token JSON answer. `rules` is a smaller keyword set.
-- `guardrails.py`: JSON extraction, label enum, quote-in-source check (whitespace and case normalised), confidence range.
-- `pipeline.py`: chunking at 600 characters, content-hash cache, 2 attempts per provider, failover, second opinion on positive labels, merge by priority, dead-letter queue, `stop_after` to simulate a crash, `only` to retry dead letters. Latency is simulated per provider (900 ms, 400 ms) except live calls, which are measured; cost is characters/4 times a per-provider price.
-- `evaluate.py`: precision and recall per class, accuracy over committed documents, ungrounded quotes accepted, for 3 health levels with guardrails on and off. The faults are seeded, so this tests the pipeline, not a model.
-- Tests: `pytest -q` (validator, chunking, idempotency, crash and resume equivalence, cache, dead letters, failover, eval gate, API); lint `ruff check src tests`.
+**Privacy.** The documents are built into the app. With a gateway set, the live button sends five of them to it.
+
+**Limits.** Latency and cost units of the simulated models are fixed figures, not measurements. The demo job is shared, so two visitors at once see each other's progress. Long documents are split only at blank lines, aiming at 600 characters, so one long paragraph stays whole. The most serious label found wins. Dead letters are not retried by a plain run.
+
+**Data.** The documents come from a generator with a fixed seed, for a made-up dispute about a supply contract.
+
+**Eval gate.** It reads the flaky level with guardrails on: accuracy at least 0.88, hot document recall at least 0.95 and no positive label accepted with a quote that is missing from its document. The other levels are shown and not gated.
+
+**Tests.** Run `pytest -q`.
+
+**Not included.** No real cloud account, no upload of your own documents, no sign-in.
