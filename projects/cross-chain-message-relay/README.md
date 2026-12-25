@@ -37,7 +37,7 @@ All chains, keys and amounts are invented.
 
 - **The destination remembers what it has run.** The gateway keeps the ID of each executed message and refuses a repeat, so a rescan does not run it a second time. The limit: that memory lives for one run of the model, in the same process.
 - **A signature covers a hash of the message fields.** The gateway recomputes the ID from the message, counts each validator once and needs the set number of valid signatures. The limit: the fields are joined with a bar character, so moving a bar between sender and payload keeps the hash. The validators also sign what the relayer hands them without checking chain A.
-- **The relayer waits for confirmations.** Depth is checked when the relayer first picks a message up, not again before delivery. The strict reorg case executes nothing. The limit: a reorg as deep as the confirmation count, or deeper, can still leave a delivered message with no source.
+- **The relayer waits for confirmations.** Depth is checked when the relayer first picks a message up, and again only after a crash wipes that record. The strict reorg case executes nothing. The limit: a reorg as deep as the confirmation count, or deeper, can still leave a delivered message with no source.
 - **Retries stop.** A failed delivery waits 2, 4, then 8 ticks, and after the set number of attempts it is marked dead-letter. The limit: a relayer crash resets the count, and a run lasts 40 ticks, so a message can still be waiting at the end.
 
 ![A reorg after one confirmation, with the failed check](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/cross-chain-message-relay/docs/after.webp)
