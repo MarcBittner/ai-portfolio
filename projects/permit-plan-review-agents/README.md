@@ -1,31 +1,83 @@
-# permit-plan-review-agents
+# Permit plan review: check a building plan against written rules
 
-A building plan has to be checked against a pile of rules before anyone may build: setbacks, building height, exit doors, corridor widths, how far you walk to get out, whether a wheelchair fits. A reviewer does this by hand across drawings and spreadsheets, and the same mistakes come back with every resubmission.
+[![run it locally](https://img.shields.io/badge/run_it-locally-1f6feb)](#run-it)
+[![projects CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![License: Proprietary](https://img.shields.io/badge/license-proprietary-red.svg)](https://github.com/MarcBittner/ai-portfolio/blob/main/LICENSE)
+[![TypeScript](https://img.shields.io/badge/TypeScript-3178C6?logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
+[![Node.js](https://img.shields.io/badge/Node.js-339933?logo=nodedotjs&logoColor=white)](https://nodejs.org/)
 
-This demo does that check with three specialist agents running in parallel on a small invented building (one lot, one floor, seven rooms). Code does every measurement and decides every verdict. A model is allowed to do one thing: word the comment to the designer, and its sentence is thrown away if it leaves out a number or makes one up. Every finding points at the exact element on the plan. The building, the code and every number are invented.
+Before anyone may build, a reviewer checks setbacks, height, door widths and exits by hand,
+and the same mistakes return with each new drawing set. This app runs those checks on a
+small plan and points at each problem on the drawing.
 
-## Try it (about three minutes)
+The building, its measurements and the clause numbers are invented.
 
-1. Press **Run review** on Rev A. Three agents run at once and report nine problems. Click *Door clear width, D4*: the door lights up on the floor plan, with the clause it breaks and the measured and required numbers.
-2. Tick **Agents crash and retry** and run again. The timeline shows each agent failing and retrying; the nine findings are the same.
-3. Tick **Egress agent is down** and run. The result is **INCOMPLETE** and names the agent that never finished. A dead agent is never read as "nothing wrong".
-4. Untick it and press **Resume or replay**. Only the egress step runs; the other two come back as *cached*. Press it again and nothing runs at all.
-5. Switch to **Rev B** and run it. The project remembers Rev A: seven findings fixed, one nobody touched, one new (the roof went up 4.5 ft), and the ramp is now within 2% of the limit, so it is no longer a violation but a *judgment call* for a human.
-6. Click a finding and press **Word this with the model**. The answer is labelled with the tier that wrote it. If the sentence misses a number it is rejected, and the page shows the rejected text next to the template that replaced it.
+![Review findings with a door lit on the floor plan](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/permit-plan-review-agents/docs/main.webp)
 
-## Why it is built this way
+## Try it
 
-- **Code decides, the model words.** Setbacks, walking distance, door widths and occupant loads are small tested functions. A wrong number in a review comment costs more than a plain sentence, so the model sentence is accepted only if it states both numbers and contains no other.
-- **A failed check is not a pass.** If an agent cannot finish, the review says what was not looked at. The same rule applies to retries: they are bounded, they back off, and a step that is already finished is never run again.
-- **One project, many revisions.** Findings have stable ids (a hash of rule and element), so a resubmission can be compared with the last one: fixed, still open, new, changed.
-- **Hard cases go to a person.** Within 2% of a limit the system does not decide. It says so.
-- **Evidence you can click.** Each finding carries the sheet, the clause, the element, the measured and the required value.
+Start the app (see Run it), then:
+
+1. Press **Run review** on Rev A. Nine findings appear. Click "Door clear width, D4": the door lights up, with the clause and both numbers.
+2. Tick **Agents crash and retry** and press **Run review** again. The timeline shows retries and the findings stay the same.
+3. Tick **Egress agent is down** and run. The result says INCOMPLETE and names the agent not reviewed.
+4. Untick it and press **Resume or replay**. The egress step runs and the other two come back as cached.
+5. Pick Rev B in the list and run it. It shows seven findings fixed, one still open, one new and the ramp now a judgment call.
+
+## What it does
+
+- **Submission:** pick a revision and see its site and floor plan.
+- **Review:** the status, a timeline of agent steps and the findings.
+- **What changed since Rev A:** fixed, still open, new and changed findings.
+- **Evaluation:** offline cases with expected values written by hand.
+
+## How the AI is kept honest
+
+- **Code measures and decides.** Three agents, for zoning, egress and accessibility, are plain functions over the plan. The model never sets a verdict.
+- **A model sentence is checked for its digits.** It is rejected if it lacks the measured or required value, or runs over 300 characters. Digits found in neither those values nor the element name also reject it. Meaning and numbers written as words are not checked.
+- **A failed agent makes the review incomplete.** An agent gets two retries with growing waits. If it still fails, the status is INCOMPLETE, whatever the other agents found.
+- **A near miss goes to a person.** A value that fails its limit by under 2% is a judgment call, not a violation.
+
+![A comparison of the two revisions](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/permit-plan-review-agents/docs/after.webp)
+
+## Architecture
+
+```mermaid
+flowchart LR
+  B[Page with SVG plans] --> S[node:http server]
+  S --> W[Review workflow]
+  W --> Z[Zoning]
+  W --> E[Egress]
+  W --> A[Accessibility]
+  S -->|on request| M[Model gateway]
+```
+
+## Stack
+
+| Layer | Choice |
+|---|---|
+| Web | Plain JavaScript and SVG |
+| Server | TypeScript on Node, `node:http` |
+| Data | In memory, per page load |
+| Tests | The Node test runner and an offline evaluation |
+
+## Run it
+
+Needs Node 20. On Node 22 the `npm test` script fails as written.
+
+```bash
+npm ci
+npm test
+npm run eval
+npm run build
+npm start   # http://localhost:8080
+```
 
 ## Technical details
 
-- Stack: TypeScript (strict) on Node 20, Node's own HTTP server and test runner, plain JavaScript front end with SVG plans, no database; state is in memory per browser session. A production system would put the run memo in Postgres and the steps in a queue such as Inngest, which gives the same step semantics.
-- `src/rules.ts` the twelve rules in three groups, verdicts with a 2% judgment band, setbacks, shortest walk to an exit (Dijkstra over door points; rooms are convex rectangles), reachable exits, occupant load. `src/engine.ts` step runner: memoised steps keyed by run, bounded retries with exponential backoff, a concurrency limiter, injected faults. `src/workflow.ts` fan-out over agents, fan-in, status, revision diff, model wording. `src/llm.ts` shared gateway client (`LLM_GATEWAY_URL`, `max_tokens` 60, temperature 0) and the number check.
-- Evaluation: `npm run eval` runs 35 offline cases: 15 verdicts at and around each limit, geometry on hand-measured shapes, the full finding list of both revisions, the revision diff, five durable-workflow properties (retry, outage, replay, resume) and six model sentences to accept or reject. Expected values were worked out by hand from the code text, not produced by the code under test. It exits non-zero on any failure and runs in CI.
-- What is not here: no drawings, IFC or BIM files are read. The model of the building is a small JSON document; the demo is about the review workflow, not about parsing plans.
-- Without `LLM_GATEWAY_URL` the model button is hidden and everything else works.
-- Run: `npm ci && npm test && npm run eval && npm run build && npm start` (port from `$PORT`, default 8080). Container: `docker build -t permit-plan-review-agents . && docker run -p 8080:8080 permit-plan-review-agents`; `GET /health` returns 200. Memory limit 192 MB in `oracle.conf`.
+- **Rules:** twelve, in three groups. Walking distance runs from the centre of a room to an exit, through door points, with rooms treated as rectangles.
+- **Resume:** finished steps are kept with the page's state and returned as cached. **Run review** starts a fresh run.
+- **Findings** have an id made from the rule and the element, so two revisions can be compared.
+- **Model wording:** `LLM_GATEWAY_URL` points at a chat completions gateway. Without it, the **Word this with the model** button is not shown and each finding keeps its fixed sentence.
+- **Data:** state is kept in memory. It is dropped after 30 minutes without use, or sooner when more than 200 page states are held.
+- **Not included:** real drawing files, a real building code, a database and sign-in.
