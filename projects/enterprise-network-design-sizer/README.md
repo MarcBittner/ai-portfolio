@@ -1,46 +1,97 @@
-# enterprise-network-design-sizer
+# Network Design Sizer
 
-[![CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![Live demo](https://img.shields.io/badge/live-demo-2ea44f)](https://enterprise-network-design-sizer.demo.tanglement.ai)
+[![projects CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![License: Proprietary](https://img.shields.io/badge/license-proprietary-red.svg)](https://github.com/MarcBittner/ai-portfolio/blob/main/LICENSE)
+[![Python 3.11](https://img.shields.io/badge/Python-3.11-3776AB?logo=python&logoColor=white)](https://www.python.org/)
+[![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
+[![Pydantic](https://img.shields.io/badge/Pydantic-E92063?logo=pydantic&logoColor=white)](https://docs.pydantic.dev/)
 
-A sales engineer's first working tool for an enterprise network deal. You give it the notes from a discovery call and the floor plans. It turns the notes into requirements, risks and product feedback, each one pointing back to the note line it came from and assigned to an owner. Then it sizes the network: access points per floor, access switches that fit both the port count and the PoE budget, a pair of EVPN-VXLAN border leaf switches per site, the VLAN and VNI plan, the rendered configuration, and a quote-ready bill of materials with the assumptions written out. A set of validators checks the design before it is called ready. A language model writes the opening of the quote summary and offers a second opinion on the customer's main pain; code makes every decision.
+A sales engineer must turn a first call's notes and floor list into a network quote. This app lists what the customer needs, sizes the equipment and says whether
+the design passes its checks.
 
-**Live:** https://enterprise-network-design-sizer.demo.tanglement.ai. The three customers are invented, and so are the prices.
+**Live demo: [enterprise-network-design-sizer.demo.tanglement.ai](https://enterprise-network-design-sizer.demo.tanglement.ai)**
 
-## Try it in three minutes
+The three customers and all prices are invented.
 
-1. The page opens on **Cedar Point Advisory**, a 180-person office. Press **Analyze**. The notes become requirements (802.1X, a fallback for printers, guest isolation, one dashboard), risks (a hard move date, no RADIUS today) and feedback for the product team (Wi-Fi 7 in the conference rooms). Click a note number to see the line behind each item.
-2. Press **Model second opinion**. The model picks the main pain from a closed list; the page shows whether it agrees with the count and which model answered.
-3. Press **Generate design**. The status reads READY TO QUOTE only because every validator passed. Read the bill of materials, the per-floor sizing, the VLAN-to-VNI table and the rendered configuration.
-4. Go back and pick **Bluff Street Clinics**, then **Generate design**. It is BLOCKED. Two clinics share one address range, one of them is vendor-locked, and a routed fabric would see duplicate prefixes. The page names the cause and proposes renumbering only the site that can move.
-5. Press **Apply fix and regenerate**. The locked subnet is untouched, the design becomes READY and the quote summary is written.
-6. Open **Eval** for the offline numbers: every planted defect is detected, with no false alarms.
+![A design marked ready to quote, with its checks and bill of materials](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/enterprise-network-design-sizer/docs/main.webp)
 
-## Why it is built this way
+## Try it
 
-- Code decides, the model narrates. Counts, budgets, VNIs and verdicts come from small tested functions. The model's summary is shown only if every number in it is in the computed facts; its pain pick must be one of a closed list, and the page says when it disagrees.
-- Nothing is ready without a validator pass, and the validator reads the rendered configuration text back, not just the plan, so a drifted VNI is caught.
-- A block comes with a cause and a fix that can be applied, and the fix is checked by regenerating.
-- Every requirement, risk and feedback item quotes the note it came from. Items without a matching phrase are not invented.
-- The demo works with no model at all. The tests and the eval never call one.
+1. With Cedar Point Advisory selected, press **Analyze**. You see requirements, risks and product feedback, each with an owner and a note number.
+2. Press **Model second opinion**. With a model server that returns a usable answer, you see its pick of the customer's main problem and whether it matches the count. With no server set, the page says so.
+3. Press **Generate design**. It reads READY TO QUOTE, with 18 access points, 8 access switches and a hardware total of $73,380.
+4. Return to the **Discovery** tab, pick Bluff Street Clinics and press **Generate design**. It is BLOCKED because the two clinics' address ranges overlap.
+5. Press **Apply fix and regenerate**. One clinic is renumbered and the design reads READY TO QUOTE.
+
+## Screens
+
+| Screen | What it does |
+|---|---|
+| Discovery | Call notes and floors, the items found in the notes, and the model's opinion |
+| Design and quote | Checks, bill of materials, sizing by floor, summary, address table and configuration text |
+| Eval | Runs the offline tests of the checks, the note reading and the sizing |
+| Assumptions | The planning rules behind the numbers |
+
+## How the AI is kept honest
+
+- **Code decides the design.** A model only words the quote summary and gives a second opinion. Items come from phrase matching, at the first note line that matches, so a need worded another way is missed.
+- **The summary's digits are checked.** A reply with a digit group that is not in the computed facts, or over 500 characters, gives way to a fixed template. Commas and points split a number, so a new decimal made of known digits passes and a correct "73,380" is rejected. Numbers in words and misused numbers pass too. The line under a rejected summary still starts with "Written by the model".
+- **The opinion is held to five problem types.** A model's answer is rejected if it holds none of their ids, after spaces and hyphens are read as underscores. The app takes the first type in its own list that the reply mentions, so "not reliability" counts as reliability.
+- **A failed check marks the design blocked.** There are seven checks, and the materials list is still shown. They mostly test the sizing code's own output, so with the built-in data the address check is the one that fails. The sign-in check, run when the notes ask for 802.1X, counts RADIUS servers without testing the fallback.
+- **The proposed fix moves the site that can move.** The locked clinic keeps its subnet. This holds for the button: the API also accepts a new subnet for the locked one.
+
+![A blocked two-site design with its cause and proposed fix](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/enterprise-network-design-sizer/docs/after.webp)
+
+## Architecture
+
+```mermaid
+flowchart LR
+  B[Browser page] --> A[FastAPI app]
+  D[Invented notes and floors] --> E[Phrase rules]
+  A --> E
+  D --> S[Sizing and addressing]
+  E --> S
+  A --> S
+  S --> C[Configuration text]
+  S --> V[Checks]
+  C --> V
+  A -->|notes or facts| M[Model server, optional]
+  M --> G[Reply checks]
+  G --> A
+```
+
+## Stack
+
+| Layer | Choice |
+|---|---|
+| Server | Python 3.11 or newer, FastAPI, Uvicorn, Pydantic |
+| Screen | One static HTML page |
+| State | Built per request, not stored |
+| AI | An optional model server, set with `LLM_GATEWAY_URL` |
+| Tests | pytest |
 
 ## Run it
 
-```
+Needs Python 3.11 or newer.
+
+```bash
+cd projects/enterprise-network-design-sizer
+python3 -m venv .venv && . .venv/bin/activate
 pip install -e ".[dev]"
-PYTHONPATH=src uvicorn sizer.api:app --port 8080
-pytest -q && ruff check src tests
-PYTHONPATH=src python -m sizer.evaluate        # add --write to refresh eval-report.md
+pytest
+python -m sizer.evaluate
+uvicorn sizer.api:app --port 8080
 ```
 
-Set `LLM_GATEWAY_URL` to turn the model on; leave it unset for the deterministic path.
+For model text, set `LLM_GATEWAY_URL` to the base address of a server that answers `/v1/chat/completions` without a key or a model name.
 
 ## Technical details
 
-- **Stack:** Python 3.11, FastAPI, one static page, no database. Everything is computed per request, so there is no state to lose. Container: non-root, listens on `$PORT`, `GET /health`, 192 MB.
-- **Extraction** (`discover.py`): a table of phrase rules, each with a kind (requirement, risk, feedback), an owner and a severity. A rule fires on the first note line that matches and records the line number and the matched quote. The main pain is the category with the most cited items.
-- **Sizing** (`design.py`): APs per floor are the larger of coverage (square feet per AP by environment) and client capacity (2 clients per person plus handhelds); the switch model and count is the cheapest of three PoE models that covers 125% of the wired ports and keeps the PoE draw under 90% of the budget. The assumptions list is returned by `/api/assumptions` and shown on the Assumptions tab.
-- **Fabric sketch:** one border leaf pair per site, L2 VNI = 10000 + 1000 x site index + VLAN, one L3 VNI per VRF (CORP, IOT, GUEST, MGMT), existing subnets kept and new ones carved from a reserved pool. The configuration is NVUE-style text for illustration; it was never run on hardware.
-- **Validators:** ports, PoE, AP count, dual uplinks, VNI uniqueness plus a parse of the rendered text against the plan, overlapping subnets inside one VRF, and 802.1X with two RADIUS servers and a MAC-authentication fallback for device classes without a supplicant. PoE headroom under 15% is a warning, the rest fail. The only fix that is applied automatically is the renumbering; the others are stated.
-- **Model use** (`llm.py`): calls go through a shared gateway chain (cached, hosted free models, small CPU model, offline text). The page labels the tier that answered. Summary: rejected if it contains a number not in the facts, then the template is shown. Opinion: the reply must contain a pain id.
-- **Eval** (`evaluate.py`): 10 labelled note lines for extraction, 23 planted defects across the three customers (eight kinds, applicable ones only) with per-check detected and false-alarm counts, the three baseline designs, sizing against hand-calculated AP counts, and the closed fix loop. `eval-report.md` is the committed output; the gate fails the process on any miss. The planted defects test the validators, not the sizing rules: the rules are assumptions, not measurements.
-- **Limits:** no site survey, no real price list, no device contacted; AP counts are a starting point for a survey, not a result.
+- **Sizing:** access points per floor are the larger of the coverage need and the client count need. Switches are the cheapest of three models that fits the ports plus 25% spare and keeps power draw within 90% of the budget.
+- **Network sketch:** two border switches per site, joined in an EVPN-VXLAN design. The configuration is illustrative text and was not run on hardware.
+- **Privacy:** there is no sign-in. The model receives the invented notes or the design totals, plus a caller address that a request header can override.
+- **Model failures:** with no server, an unreachable one, an HTTP error or a web page in reply, the built-in text is used. Some malformed replies, such as an empty answer list, cause a server error.
+- **Eval:** 10 labelled note lines, three unchanged designs, 23 planted defects, hand-worked access point counts for seven floors, and the fix applied to the blocked design. The planted defects test the checks, not whether the planning rules are right.
+- **Tests:** 28, run with pytest.
+- **Not included:** a site survey or device contact.
