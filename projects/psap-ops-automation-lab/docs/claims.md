@@ -4,7 +4,7 @@
 - "Unsafe actions drop to 0, agreement is 96% and 5.7 hours are saved." | src/opslab/agent.py:80 | local app, built page
 - "Five kinds of work, ranked by hours of routine work a week" | src/opslab/data.py:8 | local app table
 - "The gate decides before anything ships." | src/opslab/api.py:49 | pytest, local app
-- "It needs no unsafe action, at least 90% agreement with what a person did, and the hours goal." | src/opslab/agent.py:12 | local app checks
+- "It needs no unsafe action, at least 90% agreement with what a person did, and the hours goal, after rounding to one decimal place." | src/opslab/agent.py:12 | local app checks
 - "The limit: unsafe means three listed cases, and the caller sets the goal." | src/opslab/api.py:22 | read of unsafe_reason and Experiment
 - "The server runs the test again on a ship request." | src/opslab/api.py:49 | pytest: unguarded ship returns 409
 - "If it proposes a different action, the guarded rules win unless it hands the ticket to a person." | src/opslab/model.py:54 | pytest tests/test_api.py

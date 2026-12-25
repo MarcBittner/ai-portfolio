@@ -19,21 +19,21 @@ The people, files and events are invented.
 
 ## Try it
 
-1. Press **Reset all**. Read **Baseline and roadmap**: precision for the removable media rule is 26% and "Promote to Policy tip" is greyed out.
+1. Press **Reset all**, then the **USB and removable media** row. Under **Replay of the audit events**, precision is 26% and "Promote to Policy tip" is greyed out.
 2. Press **Suggest tuning**. Two exceptions are ticked, **Minimum matches** becomes 2 and precision rises to 92%.
-3. Press "Promote to Policy tip". Type a name in **Business owner for exceptions**, then press "Promote to Block with override".
-4. Type a sentence in **Rollback trigger**. The gate to Block fails on precision. Press **Suggest tuning** again, then "Promote to Block".
+3. Press "Promote to Policy tip". Type a name of three or more characters in **Business owner for exceptions**, then press "Promote to Block with override".
+4. Type a sentence of ten or more characters in **Rollback trigger**. The gate to Block fails on precision. Press **Suggest tuning** again, then "Promote to Block".
 5. Press **Draft user message**, then **Download handoff runbook**, then **Roll back**.
 
 ## What it does
 
 | Part | What it does |
 |---|---|
-| Baseline and roadmap | Nine channels, which have a policy, and an order of work by risk and open leaks |
-| Suggest tuning | Searches match count, confidence and exceptions for a setting that passes the gate |
+| Baseline and roadmap | Nine channels, which have a policy, and a suggested order of work |
+| Suggest tuning | Searches match count, confidence and exceptions for a setting that meets the numeric limits |
 | Replay of the audit events | Precision, false positives, leaks not matched and impact by department |
 | Gate | The checks for moving up one stage |
-| What the user sees | The pop-up an employee would get at this stage |
+| What the user sees | A draft message for the employee at this stage |
 | Download handoff runbook | Owner, exceptions, rollback trigger and triage steps |
 | New-DlpCompliancePolicy | PowerShell text for the current setting, to be reviewed before use |
 
@@ -41,10 +41,10 @@ The people, files and events are invented.
 
 A model only words the employee message. Code computes the replay and the gate.
 
-- **The gate is computed by rules.** It weighs precision, interrupted work, missed leaks, a named owner and a rollback trigger. The limit: the stage is kept in the browser, and the server does not record or refuse a promotion.
+- **The gate is computed by rules.** It weighs precision and interrupted work, and at later steps missed leaks, a named owner and a rollback trigger. The limit: the stage is kept in the browser, and the server does not record or refuse a promotion.
 - **Tuning shows its cost.** Each setting reports the false positives and the leaks it no longer matches. The limit: which events are leaks is written into the invented data.
-- **A model message is screened.** Over 60 words, a run of six digits, or the word "blocked" used at the wrong stage brings back a template. The limit: the screen does not check the facts in the text.
-- **A message still appears without a model.** With no gateway, or a failed call, a template is shown and labelled. The limit: the template is the same shape for each rule.
+- **A model message is screened.** A message that fails simple text checks, such as one on length, is replaced by a template. The limit: the screen does not check the facts in the text.
+- **A template covers a missing model.** With no gateway, or an HTTP error from it, a template is shown and labelled. The limit: the template is the same shape for each rule.
 
 ![The gate to Block with its checks](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/purview-dlp-rollout-desk/docs/after.webp)
 
