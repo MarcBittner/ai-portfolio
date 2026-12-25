@@ -1,48 +1,97 @@
-# case-evidence-search-assistant
+# Case Evidence Search Assistant
 
-Ask questions of a pile of case documents and get answers that point at the exact sentence they came from. If the file does not contain the answer, the assistant says so and puts the question in a queue for a person. It never guesses.
+[![Live demo](https://img.shields.io/badge/live-demo-2ea44f)](https://case-evidence-search-assistant.demo.tanglement.ai)
+[![projects CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![License: Proprietary](https://img.shields.io/badge/license-proprietary-red.svg)](https://github.com/MarcBittner/ai-portfolio/blob/main/LICENSE)
+[![Python](https://img.shields.io/badge/Python-3776AB?logo=python&logoColor=white)](https://www.python.org/)
+[![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
+[![SQLite](https://img.shields.io/badge/SQLite-003B57?logo=sqlite&logoColor=white)](https://www.sqlite.org/)
 
-The case is invented: a hardware-store break-in, an incident report and its later correction, a witness interview, a dispatch log, a lab report, a scanned field note, body-camera and phone-record summaries. Names, numbers and addresses are fictional.
+Someone reviewing a case needs to know what the papers say and where they say it. This app
+answers questions about a small case file, shows the passage behind each answer, and can
+reply "Not found".
 
-## Try this (about three minutes)
+**Live demo: [case-evidence-search-assistant.demo.tanglement.ai](https://case-evidence-search-assistant.demo.tanglement.ai)**
 
-1. Open the page. The documents are already loaded; the first one is on the right.
-2. Click **When did the alarm first trigger?** The first answer comes from the later correction and is marked as the current one. The original report is listed below it, tagged *amended*. Click either answer to see the source sentence highlighted.
-3. Click **Who is the van registered to?** The answer comes from a scanned note; the page tells you it came from a scan.
-4. Click **What was the suspect's blood alcohol level?** The page answers *Not found* and adds the question to the review queue.
-5. Open **Review queue**, resolve the question by citing real text from a document. A citation that does not exist on the page is refused.
-6. Open **Redaction & audit**: phone numbers, emails, dates of birth, SSNs and home addresses were replaced with tokens before anything was indexed, and every action so far is in a hash-chained log. Open **Eval** for recall and false positives per document type and a pass/fail regression gate. Open **Timeline** for every time mentioned in the file, in order, each linked to its source.
+The case, people, numbers and addresses are invented.
 
-The "Answered by" switch can send the question to a free language model through a shared gateway. The model must quote the passage it used; a quote that is not on the page is thrown away. If the gateway is busy or only returns its offline text, the built-in answerer takes over and the page says so.
+![An answer next to the passage it cites](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/case-evidence-search-assistant/docs/main.webp)
 
-## Why it is built this way
+## Try it
 
-- Investigators are drowning in documents, and a wrong answer is worse than none. So every claim carries a page and a character range, and code checks that range before the claim is shown.
-- Personal data is removed before indexing, so search, answers and the model never see it.
-- A person stays in the loop: unanswered questions queue, corrections need a citation, and the log shows who did what, in an order that cannot be quietly rewritten.
-- It is a one-off analysis tool, not a platform: one container, no external database, runs offline.
+1. Press **When did the alarm first trigger?** You see a correction giving 21:47, then the older 21:40 marked "amended by RPT-1S", with the passage highlighted.
+2. Press **Who is the van registered to?** The answer is tagged as coming from a scan.
+3. Press **What was the suspect's blood alcohol level?** It reads "Not found". Open **Review queue** to see the question listed.
+4. Open **Redaction & audit** to see what was masked and the log of actions.
+5. Open **Eval** to see the scores and whether the regression gate passes.
+
+## What it does
+
+| Part | What it does |
+|---|---|
+| Ask the case file | Takes a ready or typed question and lists cited answers with **Approve** and **Correct** |
+| Source document | Shows a page with the cited text highlighted |
+| Timeline | Lists times written as hours and minutes, with their source, skipping one right after "not" |
+| Review queue | Holds unanswered questions for a person to resolve or dismiss |
+| Redaction & audit | Lists what was masked and recent log entries |
+| Eval | Scores a hand-written answer key |
+
+## How the AI is kept honest
+
+By default no model is used: the app copies passages from the file. A model is optional.
+
+- **A shown answer points to text that is on the page.** The app compares the quote with the page at the saved position. Limit: with a model, its own sentence is shown and is not compared with the quote.
+- **Without a model, a weak word match gives "Not found".** A passage must share enough of the question's words. Limit: a shared word is not meaning. "When did the alarm company call?" returns the trigger time, not the call.
+- **Some identifiers are masked before indexing.** Patterns replace email addresses, dashed SSNs, phone numbers written like 555-014-2297, a date written like "DOB 04/09/1971" and an address written like "lives at 41 Mill Street". Limit: names stay, and so do other forms, such as ten digits run together.
+- **A corrected figure is flagged.** The older passage is marked, and without a model it is listed after the others. Limit: the amended phrase is listed by hand in the case data, not detected.
+- **The log is hash-chained.** Editing the details of a stored entry breaks the check. Limit: the hash has no key, so someone with the database file can rewrite it. Entries cut from the end go unnoticed, and there is no sign-in.
+
+![The review queue with an unanswered question](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/case-evidence-search-assistant/docs/after.webp)
+
+## Architecture
+
+```mermaid
+flowchart LR
+  B[Browser page] --> A[FastAPI app]
+  A --> Q[Search: word score and hashed vectors]
+  Q --> C[Masked case text in memory]
+  Q -.->|question and passages| M[Optional model]
+  M --> V[Quote check]
+  Q --> V
+  A --> D[(SQLite queue and log)]
+```
+
+## Stack
+
+| Layer | Choice |
+|---|---|
+| App | Python, FastAPI, Uvicorn, Pydantic |
+| Search | BM25 and hashed word vectors, merged by rank |
+| Queue and log | SQLite |
+| Page | One HTML file with inline script |
+| Model | Optional chat endpoint set by `LLM_GATEWAY_URL` |
+| Tests | pytest, plus a Playwright walk script |
 
 ## Run it
 
+Needs Python 3.11 or newer. Then open port 8080 on your machine.
+
 ```bash
 cd projects/case-evidence-search-assistant
-pip install -e ".[dev]"
-PYTHONPATH=src uvicorn casefile.api:app --port 8080
-pytest -q
-python -m casefile.evaluate        # prints the eval table, exits 1 if the gate fails
+python3 -m venv .venv
+.venv/bin/pip install -e ".[dev]"
+.venv/bin/pytest -q
+.venv/bin/uvicorn casefile.api:app --port 8080
 ```
+
+If you pick the model option, set `LLM_GATEWAY_URL` to your own server that answers `/v1/chat/completions`. Without it, the app calls a shared default address.
 
 ## Technical details
 
-- **Stack:** Python 3.11, FastAPI, standard library for retrieval and the gateway client, SQLite for the queue and audit log, a single static page with no build step. Container image runs as a non-root user on `$PORT` and serves `GET /health`; it fits in 512 MB.
-- **Pipeline:** `corpus.py` (synthetic documents) -> `pii.py` (regex redaction with consistent tokens, salted hashes in the trail, originals not stored) -> `index.py` (sentence chunks, or speaker-turn pairs for transcripts, with exact character offsets; BM25 plus a hashed-embedding vector fused by reciprocal rank) -> `answer.py`.
-- **Answering offline:** a chunk is a candidate only if it covers at least 60% of the question's content stems (and at least two); "when" questions need a clock time or date in the chunk. Up to three claims come back, amended documents last. No candidate means abstain, which writes a queue item.
-- **Answering with a model:** the top six chunks go to `POST /v1/chat/completions` of the shared gateway as numbered passages; the reply must be JSON claims, each with a passage number and a verbatim quote. Quotes are located in the passage; claims whose quote is absent are dropped; zero surviving claims means abstain. The response says which tier answered.
-- **Verification:** `claim_is_valid` re-reads the page text at the claim's offsets and compares it with the quote; invalid claims are removed before the response is built. A test asserts this for every question in the eval key.
-- **Amendment chain:** a document can name its amending document; claims from the amended one are flagged and sorted after the current one; timeline entries are flagged too.
-- **Scan:** the scanned note carries OCR metadata (rotation corrected, confidence, low-confidence tokens). The text is pre-recognised in the fixture; no image processing runs. The page says this.
-- **Audit:** each row stores `sha256(previous hash | timestamp | actor | action | detail)`. `GET /audit` re-computes the chain and reports the first broken row; a test edits a row and expects the break to be found. The queue is shared by all visitors and capped at 200 items.
-- **Eval:** 17 hand-labelled questions (13 answerable, 4 not in the file) written together with the corpus, so it is a regression guard, not a benchmark. Recall is counted when a returned claim cites an acceptable page and contains the expected phrase; a false positive is an answer to an unanswerable question. One answerable question is a known miss, kept in the key: "fingerprint" does not match "print" without a model. The baseline lives in `src/casefile/eval_baseline.json`; the result digest is identical on every run.
-- **Endpoints:** `/health`, `/guided`, `/docs-list`, `/docs-list/{doc}/{page}`, `/ask`, `/timeline`, `/review`, `/review/{id}/resolve|dismiss`, `/claims/review`, `/audit`, `/redactions`, `/eval`.
-- **Config:** `LLM_GATEWAY_URL` (default: the shared gateway), `CASEFILE_DB` (default `/tmp/casefile.db`).
-- **Known limits:** extractive answers are single sentences; no coreference; "who/where" questions are matched by words, not understood; the redaction patterns are US formats.
+- **Model option:** the question, up to six masked passages and the visitor's address are sent out. An unreachable server or a plain text reply leads to the built-in answer. Some other malformed replies cause a server error.
+- **Privacy:** the queue and log are shared by all visitors. Type made-up text only.
+- **Review:** resolving needs a span that exists on a page. The typed answer is not checked against it.
+- **Data:** eight invented documents are written into the code. The scanned note is prepared text, and no image reading runs.
+- **Eval:** the key was written with the data, so it guards against regressions and is not a benchmark.
+- **Storage:** the queue and log go to a SQLite file whose path `CASEFILE_DB` can set.
+- **Not included:** image reading, user accounts and real case files.
