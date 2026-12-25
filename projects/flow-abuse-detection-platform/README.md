@@ -21,7 +21,7 @@ The network, tenants and traffic are invented.
 1. Press **1. Open the botnet C2 case**. You see a machine calling one address on a fixed rhythm, with the records behind it. C2 means command and control.
 2. Press **2. Respond**. Two narrow actions run at once and suspension waits. Under it, press **Try to run without approval**, which is refused, then **Approve**.
 3. Press **3. DDoS victim: try to null-route it**. The host serves other tenants, so the null route is refused.
-4. Press **4. Registry off: a legit mailer is flagged**, then **5. Appeal it**. The appeal restores the newsletter sender.
+4. Press **4. Registry off: a legit mailer is flagged**, then **5. Appeal it**. The appeal answers "restore" for the newsletter sender. It changes no state, so the case stays in the queue.
 5. Press **6. Show the eval**, then open **Cases** and set **Sampling** to 1 in 1000. The botnet cases and the slow scanner leave the queue.
 
 ## What it does
@@ -30,17 +30,17 @@ The network, tenants and traffic are invented.
 |---|---|
 | Cases | The queue, each case with its numbers and records, a brief, an appeal and a response ladder |
 | Eval | Scores on generated traffic, lookalike hosts, threshold and sampling sweeps |
-| Policy | What may run by itself, what needs a person, and how a case escalates |
+| Policy | Pre-approved actions, some that need a person, guards, and how a case escalates |
 
 ## How the AI is kept honest
 
 The optional model only words the case brief and the appeal reply.
 
-- **Code decides the finding and the response.** Five detectors score scanning, botnet control, spam, proxy farming and DDoS from sampled records, scaled by the sampling rate. The limit: the thresholds are set by hand against the same generator that makes the test traffic.
-- **The model's text is checked.** A brief must name the host, a reply must name the tenant, and neither may add a number in digits. The limit: a reply saying "fully restored" on a denied appeal passes, and so do numbers written as words.
+- **Code decides the finding and the response.** Five detectors score scanning, botnet control, spam, proxy farming and DDoS from sampled records. Scan, spam and DDoS scale counts up by the sampling rate. The limit: the thresholds are set by hand against the same generator that makes the test traffic.
+- **The model's text is checked.** A brief must name the host, a reply must name the tenant, and neither may add a string of digits that the built-in text lacks. The limit: a reply saying "fully restored" on a denied appeal passes, and so do numbers written as words.
 - **Some actions wait for a person.** Suspension, null routing and scrubbing need approval, and running an unapproved one is refused. The limit: there is no sign-in, so any visitor can approve, and nothing touches a router.
 - **A shared host is not null-routed.** The guard refuses it and says why. The limit: it knows a host is shared only from a flag in its profile.
-- **Registry facts hold back known lookalikes.** A verified mailer, registered VPN, authorised scanner or known service scores lower, and the page lists those held back. The limit: a wrong registry entry hides real abuse.
+- **Registry facts hold back known lookalikes.** A registered VPN, an authorised scanner, a known service off the threat feed, or a verified mailer over 180 days old with no complaints scores lower, and the page lists those held back. The limit: a wrong registry entry hides real abuse.
 
 ![A case with its evidence and response ladder](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/flow-abuse-detection-platform/docs/after.webp)
 
@@ -88,6 +88,6 @@ Then open http://127.0.0.1:8098. A Dockerfile is included.
 
 **Audit.** Entries are chained with SHA-256 and checked when read. The chain lives in memory.
 
-**Privacy.** With the model box ticked, host, tenant and measured values go to the gateway, with the forwarded-for or connection address as `x-visitor-id`.
+**Privacy.** With the model box ticked and a gateway set, the case or appeal facts, with host and tenant, go to it, with the forwarded-for or connection address as `x-visitor-id`.
 
-**Limits.** A model reply with no choices or null content gives a server error. No real collector, router, BGP data or learned model.
+**Limits.** A model reply with an empty choice list or null content gives a server error. No real collector, router, BGP data or learned model.
