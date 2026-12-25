@@ -8,7 +8,7 @@
 - "Five seeded incidents." | src/paydesk/sim.py:60 | live
 - "Alerts: burn rates of 14.4x over an hour and 5 minutes, 6x over 6 hours and 30 minutes, and 1x over 3 days and 6 hours." | src/paydesk/slo.py:28 | read POLICIES
 - "Privacy: incident sessions live in memory, up to 200." | src/paydesk/api.py:18 | read api.py
-- "It runs, and the 5-minute burn rate drops." | src/paydesk/gate.py:50 | live: 106.4x to 0.08x
+- "it runs, and the 5-minute burn rate drops." | src/paydesk/gate.py:50 | live: 106.4x to 0.08x
 
 ## Not run
 

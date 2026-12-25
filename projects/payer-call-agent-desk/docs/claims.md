@@ -6,7 +6,7 @@
 - "Rules outrank the model." | src/payer_call/extract.py:212 | ran validate_model: status "paid" accepted for a call that never said it
 - "Where both give a value, the model's passes its checks and they differ, the rules' value stays and the call is held." | src/payer_call/extract.py:222 | read decide; pytest
 - "It shows 12 labelled calls: 11 exactly right, and the wrong one held." | src/payer_call/evaluate.py:1 | python -m payer_call.evaluate: exact 11/12, caught 1/1
-- "Screens | Accuracy by plan and by call type, the gate, and which calls were held." | src/payer_call/static/index.html:29 | live eval tab
+- "Eval and review queue | Accuracy by plan and by call type, the gate, and which calls were held." | src/payer_call/static/index.html:29 | live eval tab
 - "Eval gate: each auto-filed call exact, each wrong call held, no patient identifier found in the redacted text, and field accuracy of at least 0.90." | src/payer_call/evaluate.py:1 | read and ran
 
 ## Not run
