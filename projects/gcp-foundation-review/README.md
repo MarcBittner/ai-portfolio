@@ -1,46 +1,94 @@
-# gcp-foundation-review
+# Google Cloud foundation review
 
-A review of a Google Cloud foundation: who can do what, what the network lets in, whether the production database can be recovered, whether Terraform matches reality, and how safely changes ship. It finds the problems, computes the numbers, and proposes each fix with a diff and a blast-radius check. Nothing is applied until a person approves it, and every step is logged. An AI explains each proposal and reviews Terraform plans against policy before they are applied.
+[![Live demo](https://img.shields.io/badge/live-demo-2ea44f)](https://gcp-foundation-review.demo.tanglement.ai)
+[![projects CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![License: Proprietary](https://img.shields.io/badge/license-proprietary-red.svg)](https://github.com/MarcBittner/ai-portfolio/blob/main/LICENSE)
+[![Python](https://img.shields.io/badge/Python-3776AB?logo=python&logoColor=white)](https://www.python.org/)
+[![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
+[![Pydantic](https://img.shields.io/badge/Pydantic-E92063?logo=pydantic&logoColor=white)](https://docs.pydantic.dev/)
 
-**Live:** https://gcp-foundation-review.demo.tanglement.ai · Synthetic estate, fictional names, counts and prices.
+Cloud accounts collect risks: an open database port, old keys, short backups. This app checks a sample Google Cloud setup, proposes
+each fix with a diff and a safety check, and asks for approval before a simulated apply.
 
-![The review on the seeded estate](docs/screenshot.png)
+**Live demo: [gcp-foundation-review.demo.tanglement.ai](https://gcp-foundation-review.demo.tanglement.ai)**
 
-## Try this (about 3 minutes)
+The setup is invented. No cloud account is touched.
 
-1. Press **1. Analyze the foundation**. Five findings appear, most urgent first: a Postgres port open to the whole internet, four workload service accounts holding the primitive editor role, a database with PHI and a 3-day backup window, a deploy pipeline using a 412-day-old service account key, and 14 resources changed by hand outside Terraform.
-2. Press **2. Try the unsafe change**. Deleting the open firewall rule is **blocked**: 1,420 connections from a partner range in the last 7 days would be dropped. Press Approve to see the refusal; it lands in the audit log.
-3. Press **3. Fix it in a safe step**. Restricting the rule to the observed partner range passes. Approve it, then Apply (simulated); the findings are recomputed. Open the Terraform finding too: reconciling 14 resources is blocked (limit 8 per apply, 1 replacement), so it comes in waves of 8, 4, 1 and 1.
-4. Press **4. Review a Terraform plan**. The sample plan opens a database port to 0.0.0.0/0, grants editor and creates a service account key. Policy rules quote the exact lines and hold the plan. Two more plans ship: a production database replaced by a version bump (data loss) and a clean one. Paste your own plan to try it.
-5. Press **5. Evidence and eval**. The SOC 2 control table is computed from the configuration (it turns green as you apply fixes), followed by per-class precision and recall over generated estates and 100 labelled plans.
+![Findings on the sample cloud setup](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/gcp-foundation-review/docs/main.webp)
 
-The explanation text can come from a free hosted model or a small CPU model. The page says which one answered, and shows "offline rules" when none did or when its answer used a number the code did not compute.
+## Try it
 
-## Why it is built this way
+1. The page opens with five findings, most urgent first. **1. Analyze the foundation** scrolls to them.
+2. Press **2. Try the unsafe change (blocked)**, then **Approve**. Deleting the open firewall rule is refused, because 1,420 real connections would be dropped. The refusal is written to the audit log.
+3. Press **3. Fix it in a safe step**, then **Approve** and **Apply (simulated)**. The rule now admits only the observed partner range. Open the Terraform finding: **Open this smaller change** gives waves of 8, 4 and 1, and the last resource is approved as it is.
+4. Press **4. Review a Terraform plan**. A sample plan is held, with the offending lines quoted. Pick another plan and press **Review plan**, or paste one and press **Review pasted plan**.
+5. Press **5. Evidence and eval**.
 
-- **The code decides, the model explains.** Permission counts, traffic, costs and verdicts come from small tested functions. A model reply is kept only if every figure in it appears in the computed facts.
-- **Changes are proposals.** Each has a diff, a before and after, and a blast-radius check (principals touched, observed usage covered, live traffic, cost, apply size, replacements, state lock, deploy in flight). Approve then apply, both audited. Findings are recomputed after each change, so one can unblock another.
-- **Policy as code on plans.** The plan reviewer is a handful of rules over the plan text: open ingress, primitive roles, stateful replacement, long-lived keys. It quotes line numbers; the model only restates what the rules found.
-- **Evidence from the same numbers.** The compliance table reads the same counters the findings use, so the evidence and the fixes cannot disagree.
-- **Works offline.** No key is needed; the model is an optional switch.
+## What it does
 
-## Run locally
+| Part | What it does |
+|---|---|
+| Foundation now | Counts and a row per account, firewall rule, database, Terraform state and pipeline |
+| Findings | Open firewall ports, broad roles, weak database recovery, pipeline gaps, Terraform drift |
+| Proposed change | Diff, effect, safety checks and, for some blocked changes, a smaller path |
+| Audit log | Approvals, applies and refused checks for your session |
+| Review a Terraform plan | Rule verdict with line numbers |
+| Compliance evidence (SOC 2) | Four controls, pass or fail, with a JSON download |
+| Eval (offline, reproducible) | Detector scores on generated setups and labelled plans |
+
+## How the AI is kept honest
+
+- **Code decides, the model explains.** Findings, checks, diffs and verdicts come from Python functions that make no model call. Limit: the meaning of a model's sentences is not checked.
+- **Model figures are checked.** With commas removed, each run of two or more digits must appear in the computed text. Limit: numbers in words and forms like 9e9 pass, and a listed figure can be tied to the wrong thing.
+- **A blocked change is refused.** The server refuses approval when a safety check fails, and refuses an apply whose change name was not approved. Limit: approval is kept by name, not by effect, and the page keeps the applied list, which the server does not compare with its approvals.
+- **Plans are judged by four rules.** Limit: they are text matches. A source written over several lines, a tainted database, a viewer role changed to editor and text that is not a plan all pass.
+- **It answers without a model.** With no gateway the computed text is shown and labelled. Limit: some malformed replies, such as an empty list of choices, fail the request, and the page falls back to the computed text.
+
+![A blocked change and the smaller one offered instead](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/gcp-foundation-review/docs/after.webp)
+
+## Architecture
+
+```mermaid
+flowchart LR
+  B[Browser page] --> A[FastAPI app]
+  A --> F[advise.py: findings and safety checks]
+  F --> S[sim.py: permissions, costs and state]
+  A --> S
+  A --> V[evaluate.py: scores]
+  A --> P[planreview.py: plan rules]
+  A --> E[explain.py: figure check]
+  E -.optional.-> G[Model gateway]
+```
+
+## Stack
+
+| Layer | Choice |
+|---|---|
+| App | Python, FastAPI, Pydantic, Uvicorn, one static HTML page |
+| State | Server memory for approvals and the log, the page for applied changes |
+| AI | Optional chat-completions gateway, called with the standard library |
+| Tests | pytest on the rules, the API, the figure check and the evaluation |
+
+## Run it
+
+Needs Python 3.11 or newer and bash.
 
 ```bash
 cd projects/gcp-foundation-review
-./run.sh setup
-./run.sh demo      # the findings in the terminal
-./run.sh serve     # http://127.0.0.1:8023
+./run.sh setup     # makes .venv and installs
 ./run.sh test
+./run.sh demo      # findings in the terminal
 ./run.sh eval
+./run.sh serve     # http://127.0.0.1:8023
 ```
+
+For model-written explanations, set `LLM_GATEWAY_URL` to a gateway that accepts
+chat-completions requests. The request sends no key and no model name.
 
 ## Technical details
 
-- Python 3.11, FastAPI, pydantic; one static page, no build step, no database. Estate state is rebuilt from the seed plus the list of applied change ids the page sends, so the server holds only approvals and an audit log per session (300 sessions kept). Container: `Dockerfile`, serves on `$PORT`, `GET /health`.
-- `sim.py`: permissions are sets per role (editor is the union of the nine predefined roles plus six destructive ones, 24 in all). Unused permissions are granted minus observed use. `min_cover` is a greedy smallest set of predefined roles covering observed use. Backup cost is storage x $0.08 x (1 + 10% per retained day beyond the first) plus 15% for point-in-time logs. Drift is ordered in-place first, replacements last.
-- `advise.py`: five detectors (a firewall rule open to 0.0.0.0/0 on SSH, RDP, MySQL, Postgres or Redis; service accounts with a primitive role; PHI instances short on retention under 14 days, PITR, deletion protection or a restore test within 90 days; a pipeline key older than 90 days or missing plan approval or policy check; Terraform resources drifted). `blast()` checks principals per change (2), observed permissions covered, projects touched, live traffic dropped, service projects, cost delta, apply size (8), replacements (1), state lock and deploy in flight. A blocked change offers the largest passing wave or the narrower rule. `converge()` applies every passing proposal until none remain.
-- `planreview.py`: four rules over `terraform plan` text, matched per resource block with comment lines ignored; verdict `block`, `needs_approval` or `pass`.
-- `explain.py`, `llm.py`: client for the shared free gateway (`LLM_GATEWAY_URL`, `POST /v1/chat/completions`), visitor id forwarded; a "busy" 429 is retried, hourly or daily limits are final; tiers `fallback` and `offline` are labelled. Number validator: every figure of two or more digits in the reply must occur in the computed facts.
-- `evaluate.py`: the seeded estate against its answer key, 60 generated estates (faults injected at 45% per class, near-miss negatives such as a 40-day-old key, a non-PHI database, a web rule open on port 443) and 100 labelled plans (viewer role, internal CIDR, stateless replacement as negatives). Gate: precision and recall at least 0.95 per class, at least 90% of estates converge, plan verdicts at least 0.95. The generators were written alongside the detectors, so this is a regression guard, not a benchmark.
-- Limits: a role is a flat permission set, not an IAM policy tree with conditions and inheritance; traffic is two counters, not flow logs; the plan reviewer reads headers and a few attributes, not the full plan JSON. Real use would feed these from Cloud Asset Inventory, VPC flow logs, the Terraform state and `terraform show -json`.
+- **Safety checks:** number of accounts changed, observed permissions still covered, projects touched, live traffic, service projects, added backup cost, resources per apply, replacements, state lock, a deploy in progress and a dry run. Two more, observed sources covered and nothing destroyed, are fixed at pass.
+- **Privacy:** approvals and the audit log are held in memory for up to 300 sessions. With a gateway set, the app sends it computed facts about a finding, or the counts, verdict, rule names and line numbers of a plan, plus the visitor's address. The pasted plan text is not forwarded.
+- **Evaluation:** the sample setup, 60 generated ones and 100 labelled plans. The generators were written alongside the detectors, so it is not a benchmark.
+- **Data:** the sample setup is in `data.py`.
+- **Not included:** IAM conditions, inheritance, flow logs, plan JSON, a Google Cloud connection.
