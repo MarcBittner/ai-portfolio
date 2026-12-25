@@ -1,42 +1,89 @@
-# pitr-recovery-drill-desk
+# Database restore drill desk
 
-A restore drill desk for PostgreSQL. An incident comes in ("a batch job deleted rows at 14:07"); the desk reads the backup and WAL-archive catalog, picks the base backup, checks that the WAL chain is unbroken, and says exactly how far you can recover, how much data you lose, and whether the restore fits the recovery time objective. It then writes the runbook. A model drafts the status note and proposes better backup settings, and code checks both before you see them. Nothing is executed.
+[![Live demo](https://img.shields.io/badge/live-demo-2ea44f)](https://pitr-recovery-drill-desk.demo.tanglement.ai)
+[![projects CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![License: Proprietary](https://img.shields.io/badge/license-proprietary-red.svg)](https://github.com/MarcBittner/ai-portfolio/blob/main/LICENSE)
+[![Python](https://img.shields.io/badge/Python-3776AB?logo=python&logoColor=white)](https://www.python.org/)
+[![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
 
-**Live:** https://pitr-recovery-drill-desk.demo.tanglement.ai · all catalogs are generated and fictional.
+Someone deletes the wrong rows in a database. The team needs to know how far back it can
+restore, how much is lost and how long it takes. This desk answers from a catalog of
+backups and archived change logs, and writes the steps. It runs none of them.
 
-## Try this (about three minutes)
+**Live demo: [pitr-recovery-drill-desk.demo.tanglement.ai](https://pitr-recovery-drill-desk.demo.tanglement.ai)**
 
-1. **Clean recovery.** The first incident is selected. Press "Plan the restore": full recovery, the backup that was chosen, the time estimate, and a runbook of `pgbackrest` and `systemctl` commands.
-2. **Ask the model for the note.** The model's two sentences are kept only if they cite the same backup id and recovery time as the plan. Otherwise the rule-written text is shown and the page says why.
-3. **A hole in the archive.** Pick incident 2. Three WAL segments are missing, so recovery stops before them and the page states the minutes of lost data.
-4. **Backup failed.** Pick incident 3. The plan falls back a day and the estimate goes over the recovery time objective.
-5. **Too late, and stalled archiver.** Incidents 4 and 6: no retained backup can reach the moment, and an archiver that stopped at 13:20.
-6. **Settings.** Pick incident 5 (2.4 TB). The settings panel shows the worst case missing the objective. Press "Ask the model to propose settings": the proposal is re-evaluated by code and rejected if it still misses.
-7. **Eval tab.** Six incident types, eight seeds each, scored against the damage that built each catalog.
+All catalogs and incidents are generated and fictional.
 
-## Why it is built this way
+![A recovery plan with the chosen backup and runbook](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/pitr-recovery-drill-desk/docs/main.webp)
 
-- Code decides, the model narrates and proposes. Backup choice, the WAL-chain check and the time estimate are deterministic and tested. The model writes prose and suggests settings; both are validated.
-- A recovery plan is only as good as the last proven restore, so the drill is the product: every plan ends with data-level checks, and approving it is an audited, simulated action.
-- Honest labels: the page names the model that answered, or says rules wrote the text.
+## Try it
 
-## Run it locally
+1. With the first incident selected, press **Plan the restore**. You see the backup chosen, the recovery point, the time estimate and the commands.
+2. Press **Ask the model to write the note**. The page shows who wrote the note.
+3. Choose **A hole in the WAL archive** and plan again. Recovery stops before the gap, and the lost minutes are stated.
+4. Choose **Last night's backup failed** and plan again. The plan uses the day before and runs over the time objective.
+5. Choose **Large database, slow restore**, plan, then press **Ask the model to propose settings**. Open the **Eval** tab afterwards.
 
-```bash
-cd projects/pitr-recovery-drill-desk
-pip install -e ".[dev]"
-PYTHONPATH=src uvicorn pitrdesk.api:app --port 8080
-PYTHONPATH=src python -m pitrdesk.evaluate     # exits 1 if the gate fails
-pytest -q
+## What it does
+
+| Part | What it does |
+|---|---|
+| Incidents | Six prepared cases to pick from |
+| Catalog | Base backups and the change log archive on a timeline |
+| Recovery plan | Verdict, chosen backup, estimate and commands |
+| Recovery objectives vs settings | Worst-case loss and restore time for backup settings |
+| Eval | Scores the planner on generated catalogs |
+
+## How the AI is kept honest
+
+- **Code chooses the backup and checks the log chain.** It takes the usable backup that reaches furthest, newest on a tie. The limit: restore and replay speeds are fixed assumptions.
+- **A model note must name the plan's backup and recovery minute.** Otherwise the rule-written text is shown. The limit: the rest is unchecked, and a note can say the recovery is done.
+- **A model's proposed settings are recalculated.** A proposal that misses either objective is replaced by the rules' choice. The limit: one that passes but costs more is accepted, and an objective typed very small or zero is changed before the check.
+- **Approving only records an entry.** No command is run. The limit: there is no sign-in.
+
+![Settings that miss the objective and the proposed change](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/pitr-recovery-drill-desk/docs/after.webp)
+
+## Architecture
+
+```mermaid
+flowchart LR
+  C[Backup and log catalog] --> P[Planner] --> R[Plan and commands]
+  P --> N[Model note] --> K{Names backup and time?}
+  K -- yes --> S[Shown]
+  K -- no --> T[Rule text] --> S
+  C --> O[Objective check] --> M[Proposed settings] --> O
+  R --> A[Recorded approval]
 ```
 
-Set `LLM_GATEWAY_URL` to turn on the model steps. Without it everything else is identical.
+## Stack
+
+| Part | Used |
+|---|---|
+| Language | Python 3.11 or later |
+| Server | FastAPI, Pydantic and Uvicorn |
+| Page | One static HTML file |
+| Data | Generated in memory |
+| Subject | PostgreSQL restore commands for pgBackRest |
+| Model | Optional, through a chat completions gateway |
+
+## Run it
+
+Needs Python 3.11 or later.
+
+```bash
+pip install -e ".[dev]"
+PYTHONPATH=src python -m pitrdesk.evaluate
+pytest -q
+PYTHONPATH=src uvicorn pitrdesk.api:app --port 8080
+```
+
+Open http://127.0.0.1:8080. Set `LLM_GATEWAY_URL` to turn on the model steps.
 
 ## Technical details
 
-- Python 3.11, FastAPI, one static page, in-memory state, 256 MB container, `GET /health`.
-- `catalog.py` builds a seven-day set of daily base backups and a 5-minute WAL archive, then damages it (missing segments, a failed backup, a stalled archiver, an aged-out target). Each scenario records its own ground truth from the damage, not from the planner.
-- `planner.py` evaluates every usable base backup, walks the segments from its start to the incident, and keeps the backup that reaches furthest, newest first on ties. Restore time is size over (150 MB/s per job times jobs), replay is replayed span at 12x real time, plus 10 minutes of verification. These rates are fixed assumptions of the demo, not measurements.
-- `policy.py` computes worst-case RPO (archive timeout) and RTO (restore plus a full backup interval of replay) and searches a small grid for the cheapest compliant settings. A model proposal must be integers on that grid and must pass the same evaluation.
-- The shared gateway is reached through `llm.py`; answers from its offline tier are treated as unavailable.
-- Eval: 6 scenarios x 8 seeds, per-class verdict, recoverable-until, backup choice and settings fix; the gate requires all 1.00.
+- **Catalog.** Seven daily base backups and a change log in 5 minute segments, then, for four of the six incidents, damaged: missing segments, a failed backup, a stopped archiver or a target too old.
+- **Estimate.** Restore runs at 150 MB a second for each job, replay at 12 times real time, plus 10 minutes of checks.
+- **Eval.** Each incident is built with eight seeds and compared with the answer recorded for its catalog.
+- **Audit.** Approvals live in memory and are shared by all visitors.
+- **Privacy.** With a gateway set, the plan facts or settings and your address are sent to it.
+- **Limits.** No real backup tool or database is contacted.

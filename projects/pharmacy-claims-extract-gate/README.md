@@ -1,38 +1,91 @@
-# pharmacy-claims-extract-gate
+# Pharmacy claims extract gate
 
-[![CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![Live demo](https://img.shields.io/badge/live-demo-2ea44f)](https://pharmacy-claims-extract-gate-demo.tanglement.dev)
+[![projects CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![License: Proprietary](https://img.shields.io/badge/license-proprietary-red.svg)](https://github.com/MarcBittner/ai-portfolio/blob/main/LICENSE)
+[![Python](https://img.shields.io/badge/Python-3776AB?logo=python&logoColor=white)](https://www.python.org/)
+[![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
+[![PostgreSQL](https://img.shields.io/badge/PostgreSQL-4169E1?logo=postgresql&logoColor=white)](https://www.postgresql.org/)
 
-Live: https://pharmacy-claims-extract-gate-demo.tanglement.dev
+A pharmacy benefits team sends each plan sponsor a monthly file of claims and a dashboard.
+A late file or a renamed column can make both wrong without anyone noticing. This app blocks
+the file until the claim files add up, and shows where the paid total came from.
 
-![files, plan sponsor dashboard and the breakdown of one figure](docs/screenshot.png)
+**Live demo: [pharmacy-claims-extract-gate-demo.tanglement.dev](https://pharmacy-claims-extract-gate-demo.tanglement.dev)**
 
-A pharmacy benefits team sends each plan sponsor a monthly claims extract and a dashboard. One late file, one renamed column or a few bad rows can make both wrong without anyone noticing. This demo takes three claim files from landing to extract, refuses to publish until they add up, and shows where every dollar on the dashboard came from. All plans, claims and files are invented.
+All plans, claims and files are invented.
+
+![Three files and the plan sponsor dashboard](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/pharmacy-claims-extract-gate/docs/main.webp)
 
 ## Try it
 
-1. Press **Reset sample data**. Two files have arrived. All three plans read **Held** because the mail-order file is missing.
-2. Press **Land mail-order file**. It is rejected: `plan_paid` is missing and `amt_plan_paid` is new. No dashboard figure moves.
-3. Press **Map amt_plan_paid to plan_paid and replay**. The file loads from the rows already landed, all three files read **Reconciled**, and two plans read **Ready**.
-4. Press the dollar figure on **Northfield Schools plan**. You see counted, reversed and duplicate rows by file, three held rows with their reasons, and notes with personal details masked.
-5. Type a reason in the **Reason** box, press **Sign off held rows**, then **Publish extract** on that plan. Press **Download CSV** to get the file. It holds member tokens, not member ids.
+1. Press **Reset sample data**. All three plans read Held because the mail-order file is missing.
+2. Press **Land mail-order file**. It is rejected: a column has a new name. Then press **Map amt_plan_paid to plan_paid and replay**, and it reconciles.
+3. Press the dollar figure on the Northfield Schools plan. You see counted, reversed and duplicate rows by file, three held rows with reasons, and masked notes.
+4. Type a reason in the **Reason** box, press **Sign off held rows**, then **Publish extract** on that plan.
+5. Press **Download CSV**. The file carries member tokens in place of member ids.
+
+## What it does
+
+| Part | What it does |
+|---|---|
+| Files | Each file's state, row count, declared total and held rows |
+| Plan sponsor dashboard | Paid total, claim count, generic rate and what blocks publishing |
+| Held rows | Rows left out, with the reason for each |
+| Published extracts | Stored files with a SHA-256 checksum |
+| Pipeline runs | Rows in, rows out and time for each stage |
 
 ## Why it is built this way
 
-- Rows are stored exactly as sent before anything reads them, so a mapping fix replays without asking the sender for the file again.
-- A file must match its own trailer: loaded rows plus held rows equal the declared count and dollars, to the cent. Otherwise every extract waits.
-- One SQL view decides which claims count. The dashboard, the breakdown and the extract all read it, so they cannot disagree.
-- A bad row is never dropped quietly. A person signs off, with a reason, before an extract leaves it out. Each block names the role that owns it.
+- **Rows are stored as sent before they are checked.** A column mapping can then replay them without asking the sender again. The limit: that landing table keeps member ids and notes unmasked.
+- **A file must match its own trailer.** Loaded plus held rows must equal the declared count and dollars, to the cent. The limit: a wrong value that keeps the totals right passes.
+- **One SQL view decides which loaded claims count.** The dashboard, the breakdown and the extract read it. The limit: a published extract is a stored copy and does not update.
+- **A plan with held rows needs a sign-off before publishing.** The limit: there is no sign-in, so any visitor can sign.
+
+![The breakdown of one figure with held rows](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/pharmacy-claims-extract-gate/docs/after.webp)
+
+## Architecture
+
+```mermaid
+flowchart LR
+  F[Claim files] --> L[Landing table] --> C{Columns match?}
+  C -- no --> R[Rejected] --> M[Column mapping] --> C
+  C -- yes --> T[Transform and mask] --> V[SQL view]
+  T --> H[Held rows]
+  V --> G{Gate}
+  H --> G
+  G -- clear --> E[Extract]
+  V --> D[Dashboard]
+```
+
+## Stack
+
+| Part | Used |
+|---|---|
+| Language | Python 3.11 or later |
+| Server | FastAPI and Uvicorn |
+| Database | PostgreSQL through psycopg |
+| Page | One static HTML file |
+
+## Run it
+
+Needs Python 3.11 or later and a PostgreSQL server with an empty database. The app and the tests drop and recreate its tables.
+
+```bash
+export DATABASE_URL=postgresql://localhost/claimgate
+pip install -e ".[dev]"
+pytest -q
+python -m claimgate
+```
+
+Open http://localhost:8080.
 
 ## Technical details
 
-- Python 3.11, FastAPI, PostgreSQL 15 through psycopg, one plain HTML page.
-- `pipeline.py` does land, contract check, transform, reconcile, gate and publish. `schema.sql` holds the tables and the view.
-- Personal details in free text are found by pattern (SSN, date of birth, phone, email) and masked before the claims table. Member ids become keyed hashes.
-- `/health` for probes, `/metrics` in Prometheus text format, and a run log with row counts and timings on the page.
-- `deploy/` has a Kubernetes Deployment and Service and an Argo CD Application. They are reference files with a placeholder image; the live demo does not run on them.
-- Tests run against a real PostgreSQL in CI: each gate, the replay, the totals agreeing, and no raw identifier in an extract.
-- Not included: sign-in, real transports, a separate warehouse, distributed processing. The landing zone keeps rows as received, and visitors share one dataset that resets on restart.
-
-```sh
-docker build -t pharmacy-claims-extract-gate . && docker run -p 8080:8080 pharmacy-claims-extract-gate
-```
+- **Held rows.** A row is held when it has no member id, a drug code that is not 11 characters, or a year-month-day fill date outside the month.
+- **Privacy.** Social security numbers, birth dates, phone numbers and emails in common formats are masked in notes. Other forms pass.
+- **Member tokens.** A keyed hash. The default key is in the code, so set `MEMBER_TOKEN_KEY` for real data.
+- **Operations.** `/health` for probes and `/metrics` in Prometheus text format.
+- **Deploy files.** `deploy/` holds a Kubernetes manifest and an Argo CD application, with a placeholder image. They have not been applied here.
+- **Tests.** They cover the replay, matching totals and the absence of raw identifiers in an extract.
+- **Limits.** No sign-in and no real file transport. Visitors share one dataset, reset when the app starts.
