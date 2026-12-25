@@ -7,7 +7,7 @@
 - "The summary reads "31 pass, 0 fail, 1 to check"." | src/fwbench/lab.py:14 | pressed the move button on the live address: summary showed 31 pass, 0 fail, 1 to check
 
 ## Not run
-- The Docker build. The five Try it steps were run on the live address. Run it was not run with a fresh pip install for this project.
+- The Docker build. The five Try it steps were run on the live address by an earlier session. Run it was not run with a fresh pip install for this project.
 
 ## Pictures
 - pending
