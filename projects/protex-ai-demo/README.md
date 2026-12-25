@@ -1,37 +1,86 @@
-# Edge-to-cloud fleet health and staged release console
+# Fleet health and staged release console
 
-A console for the day an infrastructure team ships a release to a fleet of site edge devices plus a regional cloud: 24 invented sites in 5 regions, per-region SLO tiles, a staged rollout whose burn-rate gate halts and rolls back by itself, and an EU data-residency check. All data is synthetic.
+[![projects CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![License: Proprietary](https://img.shields.io/badge/license-proprietary-red.svg)](https://github.com/MarcBittner/ai-portfolio/blob/main/LICENSE)
+[![Python](https://img.shields.io/badge/Python-3.11-3776AB?logo=python&logoColor=white)](https://www.python.org/)
+[![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
+[![Pydantic](https://img.shields.io/badge/Pydantic-E92063)](https://docs.pydantic.dev/)
 
-Independent portfolio demo built for Protex AI; not affiliated with Protex AI and not their product.
+A team ships new software to camera computers at many work sites. A bad release should
+stop early. This console rolls a release out in three rings, halts and rolls back when
+errors climb, and checks that video clips from European sites are stored in Europe.
 
-After deploy.
+There is no hosted demo; run it on your own machine. All sites, figures and clips are invented.
 
-## Try this (about 3 minutes)
+![The release console after a release was halted and rolled back](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/protex-ai-demo/docs/main.webp)
 
-1. Fleet health: open a site tagged with a fault (US-E-04, AP-02) and read its 7-day charts.
-2. Staged rollout: start release v2.14. Ring 1 (2 sites) passes; at ring 2 (20%) the Edge B sites regress latency, the gate halts, the sites roll back to v2.13, and the page shows burn rate, budget burned and traces. Then write the incident summary. Start v2.15 to see a clean release promote to all 24.
-3. Residency and cost: the EU tile is green. Place an EU clip in a US bucket and it turns red and names the clip. The cost panel flags the one anomalous day.
+## Try it
 
-## Why this fits Protex AI
+1. Open the **1 Fleet health** tab and press the row for US-E-04. Four 7-day charts appear for that site.
+2. Open **2 Staged rollout** and press **Start rollout** with v2.14 chosen. The first ring passes. The second halts, five sites go back to v2.13, and the evidence shows burn rate, error budget and two traces.
+3. Press **Write incident summary**. A short summary appears, labelled with who wrote it.
+4. Choose v2.15 under **Release** and press **Start rollout**. It reaches all 24 sites.
+5. Open **3 Residency and cost** and press **Place an EU clip in a US bucket**. The tile turns red and the clip is named. **Reset this session** turns it green again.
 
-The role is infrastructure management for a computer-vision safety product: cameras feed an on-site edge device, only short event clips and metadata reach a regional cloud, and the posting asks for AWS, Terraform, CI/CD for cloud and edge, SRE and observability, GDPR and cost management. A single-service SLO demo does not show that shape. This console does: release day for a fleet, where one device type regresses, the burn-rate gate stops the rollout before the whole fleet has it, EU clips provably stay in the EU, and cost has an anomaly flag. My record is cloud and platform engineering and SRE; this build is the proof for the edge-fleet and residency angles, and claims no production edge experience.
+## Screens
+
+| Screen | What it does |
+|---|---|
+| Fleet health | A tile per region, a table of 24 sites, and 7-day charts for one site |
+| Staged rollout | Release choice, ring results, timeline, evidence, summary and the pipeline files |
+| Residency and cost | Clip counts per bucket, rule violations, and daily cost per region |
+
+## How the AI is kept honest
+
+A model is used in one place: the words of the incident summary.
+
+- **The halt is decided by code.** A function compares the ring's bad-event ratio with a 1% budget and halts at 2.0x or more. The limit: it judges the ring as a whole, so a small group's fault can hide in a large healthy ring, and it does not read latency.
+- **The summary comes after the decision.** It is built from the finished result and does not feed back into the gate. The limit: a model's text is shown as written, so its figures are not checked.
+- **It still works without a model.** With no gateway set, or no usable reply, a template writes the summary and the page says so. The limit: the template knows only this one kind of incident.
+- **The residency check reads where each EU clip is recorded.** It names a clip whose bucket is outside the EU. The limit: it reports a misplaced clip and does not block the move.
+
+![A misplaced EU clip turns the residency tile red](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/protex-ai-demo/docs/after.webp)
+
+## Architecture
+
+```mermaid
+flowchart LR
+  B[Browser] --> A[FastAPI app]
+  A --> D[Seeded fleet telemetry]
+  A --> R[Rollout and burn-rate gate]
+  R --> S[Summary writer]
+  S -.->|optional| M[LLM gateway]
+  A --> C[Residency check and cost flag]
+```
+
+## Stack
+
+| Layer | Choice |
+|---|---|
+| Server | Python 3.11, FastAPI, Pydantic, Uvicorn |
+| Screen | One HTML page with its own script and styles |
+| Model | Optional, any gateway with a chat completions address |
+| Shown for review | Terraform and a GitHub Actions release workflow |
+| Tests | pytest |
+
+## Run it
+
+Needs Python 3.11 or newer.
+
+```bash
+cd projects/protex-ai-demo
+pip install -e ".[dev]"
+pytest
+uvicorn protex_fleet.api:app --port 8080
+```
+
+Then open http://localhost:8080. Set `LLM_GATEWAY_URL` to have a model write the summary.
 
 ## Technical details
 
-- Python 3.11, FastAPI, Pydantic; static single-page front end (plain JS, no package.json).
-- `data.py`: seeded telemetry (7 days hourly, 24 sites, two device types) with three planned faults: RTSP stream flaps (US-E-04, day 3), edge disk fills (AP-02, day 6), a bad build (v2.14, Edge B only).
-- `rollout.py`: three rings (2 sites, 5 sites, all 24). Each ring bakes 6 simulated hours; `evaluate_gate()` halts when bake burn rate (bad-event ratio over the 1% budget) is at least 2.0x. The halt and rollback are decided by that function alone.
-- `summary.py`: the only AI use. Text only; it never feeds the gate. With `LLM_GATEWAY_URL` set it asks the shared gateway with a bounded timeout; otherwise, or on timeout, a template writes the text and the page labels which one answered. The guided path needs no model call.
-- `residency.py`: every EU site's clips must sit in an EU-region bucket; the check names violating clips.
-- Cost: invented daily figures per region; a day is anomalous above 1.5x the region's median.
-- State is per visitor session (header `x-session-id`) and reset on load.
-- `src/protex_fleet/files/`: the Terraform (AWS Lambda, S3, CloudWatch) and GitHub Actions release workflow shown in the page; never applied.
-- Deploy contract: `Dockerfile` (non-root, `$PORT`), `GET /health`, `oracle.conf`, no writes outside memory.
-
-## Run and test
-
-```bash
-pip install -e .[dev]
-uvicorn protex_fleet.api:app --port 8080
-pytest
-```
+- **Data:** hourly figures for 7 days, built from a fixed seed. Three faults are planted: stream drops at one site, a disk filling at another, and a bad build on one device type.
+- **Rollout:** rings of 2, 5 and 24 sites, each watched for 6 simulated hours. The whole run is computed at once; the page then reveals it step by step.
+- **Cost:** a day is flagged above 1.5x the region's median. The one flagged day is planted, and the note linking it to the disk fault is fixed text.
+- **State:** rollout results and clip places are kept in memory for each browser session and reset when the page loads.
+- **Pipeline files:** the Terraform and workflow in `src/protex_fleet/files` are shown on the page and never applied.
+- **Not included:** real devices, cameras, cloud resources, a database and sign-in.
