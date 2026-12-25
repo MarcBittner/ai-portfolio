@@ -66,7 +66,7 @@ flowchart LR
 
 ## Run it
 
-Needs Node 22.13 or newer. No keys and no database server. From this folder:
+Tested with Node 22.24; `package.json` asks for 22.13 or newer. No keys and no database server. From this folder:
 
 ```bash
 npm ci

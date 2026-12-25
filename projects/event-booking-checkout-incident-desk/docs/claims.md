@@ -1,5 +1,6 @@
 # Claims checked for README.md
 
+- "Tested with Node 22.24; `package.json` asks for 22.13 or newer." | package.json:4 | npm test on Node 22.24.0 passed
 - "A cause is accepted only when the booking data supports it." | src/analysis.ts:36 | Find root cause on both incidents: one Holds, five Rejected
 - "It must cover at least 90% of failures, and its own rounded fail rate must be 90% or more." | src/analysis.ts:36 | read; node:test cause cases passed
 - "The choice is among six written causes, so a cause outside that list is not found." | src/analysis.ts:13 | read the list of hypotheses; table showed six rows

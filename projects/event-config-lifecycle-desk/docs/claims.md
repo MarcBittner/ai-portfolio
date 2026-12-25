@@ -1,5 +1,6 @@
 # Claims checked for README.md
 
+- "Tested with Node 22.24; `package.json` asks for 22.18 or newer." | package.json:5 | npm test on Node 22.24.0 passed
 - "When a configuration rule refuses a change, the answer names it." | src/engine.ts:170 | live demo: refund-required, qty-below-sold and price-jump listed
 - "A new draft is saved even when it breaks them, and a live event skips the past on-sale date rule." | src/server.ts:60 | double-book button gave 201 with issues; PUT with no config gave 500
 - "On a live event, a date move needs an `approvedBy` value unlike the actor name." | src/engine.ts:197 | self-approval refused, ops-lead accepted; an approver called "anyone" also accepted

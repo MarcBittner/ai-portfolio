@@ -38,7 +38,7 @@ Press **Reset demo data** first, then run the buttons in order.
 
 - **When a configuration rule refuses a change, the answer names it.** Rules cover the name, venue, dates, tiers, capacity, fees, clashes and refund policy. A new draft is saved even when it breaks them, and a live event skips the past on-sale date rule. A request of the wrong shape can return a plain 500.
 - **On a live event, a move of the event date needs an `approvedBy` value unlike the actor name.** The names come from the request, so this is not sign-in, and a newly added tier has no price-jump check. Each save is compared with the one before, so several smaller raises add up unchecked.
-- **A repeated sale key does not sell again for the same event.** The event remembers its keys until a restart or reset. While the event is on sale, the same key with another tier or quantity is also answered as a replay.
+- **A repeated sale key does not sell again for the same event.** The event remembers its keys until a restart or reset.
 - **Audit entries are chained by hash.** Each hash covers the previous hash, sequence number, actor, action, event and detail. The time is left out, the app does not verify the chain, and sales and refused changes are not audited.
 
 ![A live change refused with its rule](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/event-config-lifecycle-desk/docs/after.webp)
@@ -63,7 +63,7 @@ flowchart LR
 
 ## Run it
 
-Needs Node 24, or 22.18 or later on the 22 line. No keys and no database. From this folder:
+Tested with Node 22.24; `package.json` asks for 22.18 or newer. No keys and no database. From this folder:
 
 ```bash
 npm install
@@ -77,8 +77,8 @@ npm start   # http://localhost:8080
 - **Venue clashes:** a draft copy of a live event blocks edits that keep its venue and date. Dates are compared as text.
 - **Live changes:** the venue is locked.
 - **Clock:** the server's date is fixed at 14 December 2026, so history times do not move.
-- **Alerts:** rule refusals over 30% of successful writes plus refusals, and stale saves over 20% of successful writes plus stale saves.
-- **Privacy:** no accounts or cookies. Actor names come from an `x-user` header, or default to `sponsor-user`. Request bodies the server reads are capped at 16 KB.
+- **Alerts:** rule refusals over 30% of successful saves and status changes plus refusals, and stale saves over 20% of those plus stale saves.
+- **Privacy:** no accounts or cookies. A request can name its actor in an `x-user` header. Request bodies the server reads are capped at 16 KB.
 - **Health:** `GET /health`.
 - **Tests:** 7 tests cover publishing rules, clashes, stale saves, live changes, sales and alerts.
 - **Not included:** payments, seat maps, storage that survives a restart, and a ticket shop.
