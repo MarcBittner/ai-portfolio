@@ -29,7 +29,7 @@ All clients and readings are invented.
 | Part | What it does |
 |---|---|
 | Client table | State, error budget left, burn rate and days until disks reach 85% |
-| Findings | Each problem with its evidence and a sentence on why it matters |
+| Findings | Each problem with its evidence and a short explanation |
 | Maintenance plan | One step per finding, with its precheck, change, check and back-out text |
 | Playbook and client update | A YAML playbook when there are findings, and a message for the client |
 | Readings | The open client's numbers as JSON, open to editing |

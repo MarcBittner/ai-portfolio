@@ -38,7 +38,7 @@ All sites, addresses and readings are invented.
 - **Code decides readiness.** READY needs at least 3 samples per point, scaled values inside the range and a passing network path check. The limit: the path is not tested on a live network.
 - **A model scaling proposal faces the range check.** A factor from a fixed list, sent in the expected JSON shape, replaces the inferred one and then is checked like the rest. The limit: a wrong factor that leaves readings in range passes, and one that does not blocks the site.
 - **Code picks the cause.** Log patterns decide it, in a fixed priority order. The limit: a success line can mark a log healthy although other lines show failures.
-- **Model wording is screened lightly.** A field note is kept if it repeats an IPv4 address or a :port number from the evidence. The limit: its text can still contradict the cause shown above it.
+- **Model wording is screened lightly.** A field note is kept if its text contains, even inside a longer number, an IPv4 address from the evidence or digits that follow a colon there, such as a port or part of a time. The limit: its text can still contradict the cause shown above it.
 
 ![A diagnosis with its evidence lines](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/datacenter-integration-copilot/docs/after.webp)
 
