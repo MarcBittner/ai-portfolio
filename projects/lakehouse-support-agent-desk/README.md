@@ -38,7 +38,7 @@ All companies, tickets and invoices are invented.
 ## How the AI is kept honest
 
 - **The agent being measured is rules, not a model.** A language model writes the handoff note; the figures and the gate come from code. The limit: the note is kept if it shares a few words with the facts, so it can still misstate them.
-- **Questions run prepared SQL.** A typed question is matched to one of three reviewed queries or refused. The limit: the match counts keywords, so a different question using two of them gets a prepared answer.
+- **Questions run prepared SQL.** A typed question is matched to one of three reviewed queries or refused. The limit: the match counts keywords, so a different question using two keywords of one query gets its answer.
 - **A wrong close is counted apart from an escalation.** The table lists wrong answers per week. The limit: escalating a kind of ticket the rules do not cover counts as correct.
 - **New words raise an alert without labelled answers.** An alert fires when over 12% of a week's tickets use a word unseen in weeks 1 and 2. The limit: it flags new wording, not wrong answers.
 
