@@ -1,49 +1,97 @@
 # Rule run desk
 
-A small trading-rule engine on paper money that makes one promise: a rule fires once, an order is placed once, and what the simulated exchange says matches what the platform recorded.
+[![run it locally](https://img.shields.io/badge/run_it-locally-1f6feb)](#run-it)
+[![projects CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![License: Proprietary](https://img.shields.io/badge/license-proprietary-red.svg)](https://github.com/MarcBittner/ai-portfolio/blob/main/LICENSE)
+[![TypeScript](https://img.shields.io/badge/TypeScript-3178C6?logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
+[![React](https://img.shields.io/badge/React-20232A?logo=react&logoColor=61DAFB)](https://react.dev/)
+[![Node.js](https://img.shields.io/badge/Node.js-339933?logo=nodedotjs&logoColor=white)](https://nodejs.org/)
+[![Express](https://img.shields.io/badge/Express-000000?logo=express&logoColor=white)](https://expressjs.com/)
+[![MongoDB](https://img.shields.io/badge/MongoDB-47A248?logo=mongodb&logoColor=white)](https://www.mongodb.com/)
 
-Paper trading only, not investment advice; all data is synthetic.
+Someone who trades by rules needs an order to go out once, even when the exchange is slow to
+answer, and needs their own records to agree with the exchange. This desk runs trading rules on
+paper money against a simulated exchange and shows what happens when things go wrong.
 
-Independent portfolio demo built for Coinrule; not affiliated with Coinrule and not their product.
+Every price, balance and order is invented. It is not investment advice.
 
-## What it is
+![The run log with an order that was retried](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/coinrule-demo/docs/main.webp)
 
-Three screens, one repeatable path of about 3 minutes (the page has a "Try this" box):
+## Try it
 
-1. **Rule builder.** IF a condition (price change over a window, an RSI threshold, every N candles, share of the portfolio) THEN buy or sell an amount. A template picker, live validation (the same validator runs in the browser and on the server), enable and disable. Rules are saved in MongoDB, per visitor session.
-2. **Run log with chaos controls.** A seeded price feed triggers rules. Each firing becomes an order intent with an idempotency key and is sent to a simulated exchange. Buttons: Fire now, Fire with exchange timeout, Fire with late fill, Fire with reject, Fire with double reply, Duplicate trigger. The log shows retry with backoff, the same order coming back for the same key, and a dead-letter state with a Repair that re-sends once.
-3. **Reconcile and backtest.** The append-only platform ledger against the exchange balances. A mismatch is repaired by appending an adjusting entry, never by editing a row. A backtest chart compares the rule with buy-and-hold on the same synthetic candles.
+Start the app as shown under Run it, open http://localhost:8080 and follow these in a new session.
 
-Everything is synthetic: two invented assets (Nimbus, Quartzel) with seeded random-walk candles that carry scripted dips and rallies, five seeded rules (dip buy, take profit, daily DCA, stop loss, rebalance), and an exchange simulator with a fixed failure schedule (orders 2, 4, 6 and 8 of a session reject, time out, fill late and answer twice). No real exchange, funds, credentials or customers.
+1. On **1. Rule builder**, pick **Dip buy** under **Template**. Set the percent box to 0 and an error appears. Set it to 5 and press **Save rule**.
+2. Open **2. Run log and chaos**. Press **Fire now**, then **Duplicate trigger**. There is still one order, and the log says it placed no new one.
+3. Press **Fire with exchange timeout**. The order shows a timeout, a retry after 500 ms with the same key, then filled.
+4. Press **Fire with late fill**, open **3. Reconcile and backtest** and press **Repair with adjusting entry**. The ledger and the exchange match again.
+5. Go back and press **Fire with reject**, then **Repair (re-send once)** on that order. It fills. Then open the third tab and press **Run backtest**.
 
-**Where AI is used: nowhere.** No model is called. Tested code decides when a rule fires, whether a trigger is a duplicate, when to retry and when to dead-letter, and what a repair writes. The page says so, and its tier chip reads "Rules engine (no model)".
+## Screens
 
-## Why this fits Coinrule
+| Screen | What it does |
+|---|---|
+| 1. Rule builder | Creates, edits, switches and deletes rules of four condition kinds |
+| 2. Run log and chaos | Steps the price feed, fires rules with chosen faults and lists recent orders and events |
+| 3. Reconcile and backtest | Compares balances, shows recent ledger rows and compares a rule with buy-and-hold |
 
-Coinrule runs automated trading rules for customers across many exchanges. The failure that costs customers money is not a bad chart; it is a rule that fires twice, an order sent twice after a timeout, or a platform record that disagrees with the exchange after a late fill. The Senior Full-Stack Engineer posting asks for React, Node, Express and MongoDB, REST APIs, CI, clean testable code, and scaling the platform to more customers and more complex scenarios. This demo is that stack on that problem: an outbox with idempotency keys, retry with backoff, a dead-letter queue with an explicit repair, and a reconciliation that fixes differences by appending entries. It also exposes a read-only MCP tool over the run log, since Coinrule offers assistants access over MCP. It is a model built from the public product description; it is not Coinrule's design and it does not claim to know their internals.
+## Why it is built this way
 
-## Technical details
+- **Duplicate trigger does not make a second order.** Each order has a key made of the rule, the price candle and, for a manual firing, a trigger id. Limit: pressing **Fire now** twice can place two orders.
+- **A retry reuses the key.** The simulated exchange looks the key up before it accepts an order, so a retry after a timeout finds the first one. Limit: the exchange is part of this app, so it shows the pattern and not how a real exchange behaves.
+- **A mismatch is repaired by adding ledger entries.** The page's repair button appends two adjusting rows for that order and leaves older rows as they were. Limit: each row carries a chained hash, but no screen or route checks the chain.
+- **The browser and the server share one rule validator.** Both call `validateRule`, so the form shows the reasons before you save. Limit: a valid rule can still produce an order the balance cannot cover.
 
-- **Stack:** TypeScript, React 18 + Vite (web/), Node 22 + Express 4 (server/), MongoDB 7 via the official driver. Tests: Vitest (engine), Supertest (API against a real MongoDB), Playwright (the three screens). Lint is `tsc --noEmit` in strict mode.
-- **Engine** (`server/engine/`): a seeded PRNG and candle generator, rule validation and evaluation (price change, RSI, interval, allocation, cooldown), the backtester, and the exchange schedule and backoff constants. Pure functions with no I/O.
-- **Service** (`server/service.ts`): the outbox. Creating an intent is guarded by a unique index on the idempotency key `ruleId:candle[:triggerId]`, so a duplicate trigger returns the existing order. The simulated exchange also dedupes on that key as its client order id, so a retry after a timeout returns the one exchange order. A fill is applied through unique ledger entry ids, so a duplicate fill report is ignored. Backoff (500, 1000, 2000 ms) is recorded on a virtual clock and is not slept.
-- **Ledger:** append-only, each row carries a short hash chained to the previous one. Reconcile compares ledger balances with exchange balances per account and lists exchange fills that never reached the ledger. Repair appends two adjusting entries (asset and PUSD), and a second repair is refused.
-- **State:** every visitor session (an id kept in sessionStorage) gets its own seeded rules, ledger, exchange and log; sessions expire after two hours, and Reset restores the seed. A per-session mutex serialises operations.
-- **API:** `GET /health`, `GET /api/state`, `POST /api/rules`, `POST /api/rules/:id/fire`, `POST /api/triggers/replay`, `POST /api/feed/step`, `POST /api/orders/:id/repair`, `POST /api/orders/:id/deliver-fill`, `GET /api/reconcile`, `POST /api/reconcile/repair`, `POST /api/backtest`, and `POST /mcp` (JSON-RPC: `list_orders`, `get_order`, `reconcile_status`, all read-only).
-- **Deploy:** one container (arm64-buildable, non-root, `$PORT`, read-only root filesystem). MongoDB runs inside it, its data directory is rebuilt on every start (`DATA_DIR=/data`), and the seed is created on first request of a session. `ci-services` lists `mongo` so the CI job starts a MongoDB for the tests.
+No AI model is used.
+
+![A late fill shown as a mismatch](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/coinrule-demo/docs/after.webp)
+
+## Architecture
+
+```mermaid
+flowchart LR
+  B[React page] -->|/api with session id| A[app.ts: Express]
+  M[MCP client] -->|/mcp| A
+  A --> S[service.ts: orders and ledger]
+  S --> E[engine: rules, prices, backtest]
+  S --> X[simulated exchange]
+  S --> D[(MongoDB)]
+  X --> D
+```
+
+## Stack
+
+| Layer | Choice |
+|---|---|
+| Server | TypeScript on Node.js with Express |
+| Page | React, built with Vite |
+| Data | MongoDB through the official driver |
+| Tests | Vitest with Supertest, and Playwright for the screens |
 
 ## Run it
 
+Needs Node.js 22 or later and a MongoDB server. The block below starts one with Docker.
+
+**Warning:** each `npm start` drops the app's database on the MongoDB server it is given, unless `MONGO_RESET=0` is set.
+
 ```bash
 docker run -d -p 27017:27017 mongo:7
+cd projects/coinrule-demo
 export MONGO_URL=mongodb://127.0.0.1:27017
 npm ci
-npm test            # Vitest, then Playwright (builds the app first)
-npm run build && npm start   # http://127.0.0.1:8080
+npm run lint
+npm run test:unit
+npm run build
+npm start   # http://localhost:8080
 ```
 
-## Limits
+## Technical details
 
-Prices and balances are synthetic, so the backtest says nothing about any real market. There is one simulated exchange with one failure schedule. Fees, partial fills, order books and leverage are not modelled. Rule conditions are the four kinds above, not Coinrule's full rule set.
-
-Independent portfolio demo built for Coinrule; not affiliated with Coinrule and not their product.
+- **Data:** two invented assets with 720 seeded price candles each, five starting rules and opening balances of 10000 PUSD, 50 NMB and 20 QTZ.
+- **Faults:** with **Fire now** or the price feed, orders 2, 4, 6 and 8 of a session are set to be rejected, timed out, filled late and answered twice. An order the balance cannot cover is rejected first. Retry waits are recorded, not slept.
+- **Sessions:** the page keeps an id in browser session storage, and each id gets its own rules, orders and ledger.
+- **Limits:** 30 rules and 300 orders in a session. Fees, partial fills and order books are not modelled.
+- **MCP:** `POST /mcp` offers three tools: list up to 100 orders, read one order and report the reconciliation.
+- **Privacy:** there is no sign-in. Whoever knows a session id can read and change that session.
+- **Tests:** rule checks and the backtest, API tests against a real MongoDB, and browser tests of the screens. `npm test` also runs the browser tests, which need Playwright's browser.
+- **Not included:** real exchanges, real money, accounts and a hosted demo. This is an independent demo, not affiliated with any trading service.
