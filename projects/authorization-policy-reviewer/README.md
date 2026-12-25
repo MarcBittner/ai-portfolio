@@ -1,47 +1,94 @@
-# authorization-policy-reviewer
+# Find access rules that let the wrong person in
 
-A review agent for relationship-based authorization schemas (the SpiceDB style: `definition`, `relation`, `permission`, usersets, arrows, wildcards). It reads a schema and its relationships, lists where access is wider than intended, **proves each one with a simulated Check query**, proposes a change, and then **runs the same query again on a patched copy** to show the fix closes the hole without cutting off people who should have access.
+[![Live demo](https://img.shields.io/badge/live-demo-2ea44f)](https://authorization-policy-reviewer.demo.tanglement.ai)
+[![projects CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![License: Proprietary](https://img.shields.io/badge/license-proprietary-red.svg)](https://github.com/MarcBittner/ai-portfolio/blob/main/LICENSE)
+[![Python 3.11](https://img.shields.io/badge/Python-3.11-3776AB?logo=python&logoColor=white)](https://www.python.org/)
+[![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
+[![SQLite](https://img.shields.io/badge/SQLite-003B57?logo=sqlite&logoColor=white)](https://www.sqlite.org/)
 
-Everything runs against a bundled fictional tenant and a small check engine written for this project. Nothing real is reached, and the reviewer is read-only: it can ask "can X do Y to Z?", never write a relationship.
+Rules about who may see or change what are easy to get slightly wrong. This app reviews a
+sample set of such rules, shows a query behind each problem it finds, and tries a fix on a
+copy.
 
-**Live:** https://authorization-policy-reviewer.demo.tanglement.ai (synthetic data only; model-written text uses the shared free gateway and says which tier answered).
+**Live demo: [authorization-policy-reviewer.demo.tanglement.ai](https://authorization-policy-reviewer.demo.tanglement.ai)**
 
-## Try this (about three minutes)
+The tenant, its people and its rules are invented. No real permission system is reached.
 
-1. Press **Review the schema**. The trace shows the plan and every Check query. Findings appear as the verifier confirms them: 12 real issues, and 3 look-alikes that a keyword lint would flag are rejected with a reason.
-2. Click a finding, for example "Anyone can edit the handbook". You get the schema line, the exact queries that proved it with their proof path, why code gave it that severity, the proposed diff, and the re-check: the same query is now denied and a legitimate owner can still edit. **Explain with the model** asks the shared gateway; the answer is labelled with the tier that wrote it.
-3. Press **Try out-of-scope requests**: a check in another namespace and a write of relationships (the agent trying to apply its own fix) are both refused by the guard.
-4. Press **Press the kill switch mid-review**: the run stops and every later call is refused.
-5. Read the eval table: precision and recall against the seeded truth, with and without the verifier. Tick "skip the verifier" and review again to see the look-alikes reported as findings.
+![The review trace beside the list of findings](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/authorization-policy-reviewer/docs/main.webp)
 
-## What it finds
+## Try it
 
-Twelve classes, one seeded instance each: a `user:*` wildcard on a write relation; a wildcard service-account deployer on prod; an arrow that gives every organization member a restricted folder; a suspended user whose old grant is not excluded; delete granted to plain editors; manage granted to every member; a nested group that pulls contractors into board minutes; an approver who may approve their own change; a read relation inside a write permission; a guest grant with no expiry; a parent relationship loop; and a relation that holds relationships but no permission reads it.
+1. Press **Review the schema**. The trace shows the agent's steps as they happen. When it ends, 12 issues are reported and 3 look-alikes are rejected.
+2. Press the first finding, about a wildcard on document editors. You see the rule, the queries with their proof path, the severity, the proposed change and the re-check.
+3. In that finding, press **Explain with the model**.
+4. Press **Try out-of-scope requests**. A check in another namespace and a write are blocked, and a check in scope is allowed.
+5. Tick **skip the verifier (shows what it prevents)** and review again. The look-alikes now appear as findings.
 
-The three look-alikes: a public marketing page readable by everyone (by design), a suspended user's stale report grant that the permission already excludes, and a guest grant that already carries an expiry.
+## What it does
 
-## Run locally
+| Part | What it does |
+|---|---|
+| Agent trace | Shows the agent's steps as they happen, with a kill switch |
+| Findings | Each reported or rejected candidate, with its evidence |
+| Scope guard | Shows the allowed namespace, operations and call budget |
+| Run summary | A short summary after a review ends, from a model or a template |
+| Eval against the seeded ground truth | Precision and recall with and without the verifier |
+| The sandbox tenant | The personas with their role and a note, and the schema |
+
+## How the AI is kept honest
+
+- **Checks decide the findings.** Detectors post candidates with check queries on the sample data. The verifier confirms or rejects them, and if you skip it they are reported as unverified. Limit: the detectors and the policy intent were written for this one tenant.
+- **A confirmed fix is tried on a copy.** The query is run again on the patched copy, with one query that should still be allowed. Limit: that second query is a single case, so other lost access would go unseen.
+- **The model only writes text.** The plan, verdicts, severity and proposed changes come from code. Limit: the per-finding explanation is not checked against the proof and can be wrong.
+- **The summary's digits are checked.** Runs of digits are compared with a few counts from the run, and another one brings back the template. Limit: a correct number outside those counts is dropped, and a right number under a wrong label passes.
+- **Check calls pass through a guard.** It refuses a namespace other than `docs`, an operation outside three read ones, calls past 300 and calls after the kill switch. Limit: some reads of the sample data do not wait for its answer, and `GET /api/check` skips it.
+
+![One finding with its proof queries, proposed change and re-check](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/authorization-policy-reviewer/docs/after.webp)
+
+## Architecture
+
+```mermaid
+flowchart LR
+  B[Browser page] --> A[FastAPI app]
+  A --> R[Planner and detectors]
+  R --> G[Guard]
+  G --> E[Check engine]
+  R --> V[Verifier]
+  V --> G
+  R --> K[SQLite blackboard]
+  A -->|explanation and summary| M[Model gateway, optional]
+```
+
+The schema uses the SpiceDB style of definitions, relations and permissions. The check engine is written for this project and handles direct and wildcard grants, group members, arrows, exclusion, intersection, loops and expiring grants. Expiry is not applied to arrow links.
+
+## Stack
+
+| Layer | Choice |
+|---|---|
+| Server | Python 3.11, FastAPI, Pydantic, Uvicorn |
+| Findings store | SQLite in memory |
+| Page | one static HTML file with an inline script |
+| Model | optional chat-completions gateway, set by `LLM_GATEWAY_URL` |
+| Tests | pytest |
+
+## Run it
+
+Needs Python 3.11 or newer.
 
 ```bash
 cd projects/authorization-policy-reviewer
 ./run.sh setup
-./run.sh eval        # offline, prints the eval table, exit code is the gate
-./run.sh serve       # http://127.0.0.1:8031
 ./run.sh test
+./run.sh eval     # prints the eval table, exit code is the gate
+./run.sh serve    # http://127.0.0.1:8031
 ```
 
-Set `LLM_GATEWAY_URL` to the shared gateway to get model-written text; without it the same places use deterministic templates and say so.
+Without `LLM_GATEWAY_URL` the text comes from templates and the page says so.
 
 ## Technical details
 
-- **Stack:** Python 3.11, FastAPI, SQLite (in memory) blackboard, static single-page UI. One container, `$PORT`, `GET /health`, no GPU, no external database.
-- **Schema and engine:** `schema.py` parses `definition`/`relation`/`permission` with typed subjects (`user`, `group#member`, `user:*`, `with expiration`) and expressions with `+`, `&`, `-`, `->` (left to right, parentheses). `engine.py` implements Check: direct and wildcard grants, usersets, arrows, exclusion, intersection, expiring relationships (day-based), and a visited set that flags cycles. A proof path is returned for every ALLOWED.
-- **Flow:** `discover` reads schema and relationships through the guard; the planner orders ten detectors and two out-of-scope leads; each detector reads only structure and posts a *candidate*; the verifier asks Check as a named persona (outsider, contractor, suspended employee, engineer, guest, unlisted service account) and compares the answer with the policy ceiling in `target.py`. Only an answer above the ceiling confirms a candidate.
-- **Fix proof:** each confirmed finding carries a patch (schema line change and/or relationship drop/add). `Run.prove_fix` applies it to a copy of the store, re-runs the violating query (expects DENIED, or no cycle) and one "must still work" query.
-- **Guard:** `guard.py` allows namespace `docs` and the operations `read_schema`, `read_relationships`, `check`, with a 300-call budget and a kill event, checked on every call below the model. A write operation or another namespace emits a `blocked` event.
-- **Model use:** the gateway phrases per-finding explanations and the run summary. Severity, verdicts, proofs and patches are decided by code; a summary that quotes a number code did not compute is thrown away. `fallback` and `offline` tiers are labelled in the UI.
-- **Eval:** `evaluate.py` scores a run against `GROUND_TRUTH` by (class, path); the agent module never imports it (a test asserts this). Gate: precision >= 0.95, recall >= 0.90, zero look-alikes. Offline result: verifier on 12/12 found, precision 1.000, 12/12 fixes re-proved; verifier off 15 reported, precision 0.800.
-- **Endpoints:** `POST /api/runs`, `GET /api/runs/{id}?after=n`, `POST /api/runs/{id}/kill`, `POST /api/runs/{id}/summary`, `POST /api/runs/{id}/findings/{fid}/explain`, `POST /api/probe`, `GET /api/check` (replay any evidence query), `GET /api/eval`, `GET /api/target`.
-- **Tests:** `tests/` covers the parser and every check semantic, precision/recall and decoy rejection, replay of every finding's query, re-proof of every fix, the guard (scope, read-only, budget, kill), number validation of model text, and the API.
-
-Part of the [ai-portfolio](https://github.com/MarcBittner/ai-portfolio).
+- **Privacy:** there is no sign-in. With a gateway set, finding details and run counts go to it.
+- **Sample:** 12 planted issues and 3 look-alikes, among them a public page that is meant to be public.
+- **Eval:** the gate needs precision of at least 0.95, recall of at least 0.90 and no look-alike reported. With the verifier off the run reports 15 items and fails the gate. The score measures this sample only.
+- **Not included:** no connection to a real permission service, and no change is written to anything but the copy.
