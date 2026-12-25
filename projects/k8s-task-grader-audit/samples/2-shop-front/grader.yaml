@@ -1,0 +1,9 @@
+- name: service still listens on port 80
+  run: kubectl get service front -n shop -o jsonpath='{.spec.ports[0].port}'
+  expect: "80"
+- name: service selects the front pods
+  run: kubectl get service front -n shop -o jsonpath='{.spec.selector.app}'
+  expect: front
+- name: service has endpoints
+  run: kubectl get endpoints front -n shop -o jsonpath='{.subsets[*].addresses[*].ip}'
+  contains: "10."

@@ -1,0 +1,9 @@
+- name: memory limit is 1024Mi
+  run: kubectl get deployment worker -n reports -o jsonpath='{.spec.template.spec.containers[0].resources.limits.memory}'
+  expect: 1024Mi
+- name: memory request is 256Mi
+  run: kubectl get deployment worker -n reports -o jsonpath='{.spec.template.spec.containers[0].resources.requests.memory}'
+  expect: 256Mi
+- name: both replicas are ready
+  run: kubectl get deployment worker -n reports -o jsonpath='{.status.readyReplicas}'
+  expect: "2"

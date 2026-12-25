@@ -1,0 +1,9 @@
+**/__pycache__
+.pytest_cache
+.ruff_cache
+*.egg-info
+docs
+tests
+src/graderaudit/web/checker.wasm.gz
+src/graderaudit/web/first.json
+src/graderaudit/web/wasm_exec.js
