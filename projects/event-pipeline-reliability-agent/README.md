@@ -1,46 +1,90 @@
-# event-pipeline-reliability-agent
+# Tracing late, lost or doubled events to their cause
 
-An alert fires on a data pipeline: events are dropped, late or counted twice. This agent finds the stage and the one partition, node, release, project or job behind it, decides whether anyone should be paged, and shows every step of its working.
+[![Live demo](https://img.shields.io/badge/live-demo-2ea44f)](https://event-pipeline-reliability-agent.demo.tanglement.ai)
+[![projects CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![License: Proprietary](https://img.shields.io/badge/license-proprietary-red.svg)](https://github.com/MarcBittner/ai-portfolio/blob/main/LICENSE)
+[![Python 3.11](https://img.shields.io/badge/Python-3.11-3776AB?logo=python&logoColor=white)](https://www.python.org/)
+[![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
 
-**Live:** https://event-pipeline-reliability-agent.demo.tanglement.ai (synthetic pipeline data, no sign-in)
+When a data pipeline drops, delays or repeats events, the person on call has to find where and why.
+For the stage that raised the alert, this agent looks for the one component behind it, decides whether to page,
+and shows each step of its working.
 
-## Try this (about three minutes)
+**Live demo: [event-pipeline-reliability-agent.demo.tanglement.ai](https://event-pipeline-reliability-agent.demo.tanglement.ai)**
 
-1. Open the page. The first incident, events dropped at the stream processor after a producer SDK release, is already selected. Press **Investigate**.
-2. Watch the notebook fill in. The agent confirms the alert, computes the error-budget burn and the paging decision, compares every pipeline stage with its baseline, contrasts the dropped batches with normal ones, then three agents (release, platform, workload) each test one hypothesis on a shared board. Edit any query in a cell and press **Rerun**.
-3. Read the conclusion: one SDK version is behind the drops, and the burn is fast enough to page. Click the evidence ids (`c1`, `c4`, ...) to jump to the cell behind each claim. Press **Draft blameless postmortem** for a draft in which every line cites a cell.
-4. Look at the proposed change: it carries an infrastructure preview and three policy checks evaluated in code. Press **Approve**; it was proposed, not run, and the approval is logged and simulated.
-5. Pick ★2 (duplicate sessions in MongoDB): an Airflow backfill replayed a window that was already loaded, so the proposal is to pause that DAG, not to roll anything back. Pick ★3 (a short blip on the Airflow rollup): nothing is confirmed, nobody is paged and no action is proposed.
-6. Pick any other incident: a hot Kafka partition, one saturated Druid ingestion node, one project flooding the collector, or infrastructure that drifted from its reviewed Pulumi program. Lag problems open a ticket; dropped or duplicated data pages.
-7. Open the **Eval** tab for root-cause accuracy over 56 seeded incidents.
+The pipeline data is invented and generated in code.
 
-## What it shows
+![An investigated incident with its evidence cells and conclusion](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/event-pipeline-reliability-agent/docs/main.webp)
 
-- **Where in the pipeline, and why, with evidence.** Each observation is a batch of events at one stage (collector, Kafka, stream processor, Druid ingestion, MongoDB sink, Airflow rollup) with its lag, outcome (ok, dropped, duplicate), region, partition, Druid node, producer version, infrastructure revision, project and job. The cause is only findable at that level: one partition or one project disappears once the data is averaged.
-- **SLOs and actionable pages.** Each alert is turned into an error-budget burn rate. The runbook's rule decides page, ticket or nothing, so a short blip does not wake anyone.
-- **Code decides, the model narrates.** Which query to run, which hypothesis to accept and what to recommend come from tested code and thresholds written in runbook files. The model, through a shared gateway, writes the short summary and can turn a plain question into a query. Code checks both: a summary is kept only if every cell it cites exists and every number in it is in the evidence; a query is kept only if every column is known. When a draft is rejected, or only a small fallback model or no model answered, the page says so.
-- **Trust gate and policy as code.** Read tools run freely. Anything that changes production (pin a producer schema, add consumers, drain a Druid node, rate limit a project, reconcile infrastructure with Pulumi, pause a DAG) is proposed with its evidence and waits for approval. Policy checks (human approval, blast radius under a cap, change is reversible) are evaluated in code, and a failing check blocks approval.
-- **Runbooks as files.** Team knowledge lives in markdown: SLO budgets, paging rules, Kafka lag and Druid saturation symptoms, Pulumi drift and backfill steps. The agent reads its thresholds from them and retrieves the matching section.
-- **MCP.** The read tools are also served over MCP at `/mcp`.
+## Try it
+
+1. The first incident, events dropped in the stream processor after a release, is selected. Press **Investigate**.
+2. Read **Conclusion**: one producer version explains the drops, and it pages on-call. Click the evidence ids under it to jump to the step behind them.
+3. Under **Proposed action**, press **Approve**. The status reads executed (simulated).
+4. Pick the incident marked ★ 2, duplicate sessions, and press **Investigate**. The proposal is to pause the backfill job.
+5. Pick ★ 3 and press **Investigate**. The alert is not confirmed, so there is no page and no action.
+
+## Screens
+
+| Screen | What it does |
+|---|---|
+| Investigate | Seven incidents, stage health, numbered evidence steps with editable queries, a hypothesis board, a conclusion, a proposed action and a question box |
+| Eval | Accuracy of the agent over 56 generated incidents |
+| Skills and MCP | The runbook files the agent reads, and a button that lists the MCP tools |
+
+The conclusion also offers **Draft blameless postmortem**, a text built from the evidence steps, the proposal and the runbook.
+
+## How the AI is kept honest
+
+- **Code picks the cause and the action.** Queries, tests and thresholds are code and runbook files. The model writes a short summary and can turn a question into a query. Limit: some thresholds are written in the code, not in the runbooks.
+- **A model summary is checked before it is shown.** It is rejected if it cites no evidence step, cites a missing one as a single id in brackets, does not contain the cause value as text, or has a number the check reads and cannot find. Limit: 2 and 3 always pass, digits right after a letter or a dot are not read, the meaning is not checked, a number written as words passes, and a reply whose content is not text can end in a server error.
+- **A model query's grouping and filters must use known columns.** An unknown column there is rejected, and a keyword translator writes the query instead. Limit: the column to average is not checked, and keys it does not know are dropped without a word.
+- **A change waits for approval.** A proposal stays pending until someone presses a button, and a failed policy check blocks approval. Limit: there is no sign in, and approval changes nothing real.
+- **The agent is scored on incidents with a known answer.** It gets all five scores right on 56 of them. Limit: they are generated with one fault each, and other seeds can miss.
+
+![The proposed change with its preview and policy checks](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/event-pipeline-reliability-agent/docs/after.webp)
+
+## Architecture
+
+```mermaid
+flowchart LR
+  B[Browser] --> A[FastAPI app]
+  G[Generated events] --> I[Investigation code]
+  R[Runbook markdown] --> I
+  A --> I
+  I -->|evidence| M[Language model, optional]
+  M --> C[Checks] --> A
+  A --> S[(Investigations and audit in memory)]
+```
+
+## Stack
+
+| Layer | Choice |
+|---|---|
+| Server | Python 3.11, FastAPI, Uvicorn, Pydantic |
+| Page | one static HTML file with an inline script |
+| Agent tools | three MCP tools at `/mcp` |
+| AI | a chat completions server at the base address in `LLM_GATEWAY_URL` |
+| Tests | pytest |
 
 ## Run it
 
+Needs Python 3.11 or newer and bash. Run these from this project's folder.
+
 ```bash
 ./run.sh setup
-./run.sh serve    # http://127.0.0.1:8032
 ./run.sh test
-./run.sh eval     # prints the table and writes eval-report.md
+./run.sh eval
+./run.sh serve
 ```
 
-Set `LLM_GATEWAY_URL` to use a model; without it everything still works, with deterministic text.
+The app serves on port 8032 unless `PORT` is set. `./run.sh eval` rewrites `eval-report.md`. Without `LLM_GATEWAY_URL` the summary and queries come from code.
 
 ## Technical details
 
-- Python 3.11, FastAPI, stdlib only beyond that, one static page. State is in memory and rebuilt on start.
-- `events.py`: seeded generator. Seven scenarios over a 60-minute window, 40 minutes of baseline and 20 of incident, with one fault injected into one value of one dimension and the ground truth stored beside it. Confounders (other dimensions) stay random. Synthetic data only; the stages and fault types are modelled on a Kafka, Druid, MongoDB and Airflow event pipeline.
-- `query.py`: JSON query spec (`calc`: count, drop_rate, dup_rate, p50, p95, avg; `window`, `group_by`, `where`, `min_n`), validated against a column allow-list; `contrast` scores each dimension value by how much more common it is among bad batches than in the baseline.
-- `agent.py`: confirm (ratio against baseline), SLO burn and page rule, per-stage ratios, a contrast of bad against normal batches, then three hypothesis agents (release: producer version, infrastructure revision; platform: partition, Druid node, region; workload: project, job) ordered by their best candidate. A candidate is supported when it explains at least the runbook's share of bad batches, the inside-versus-outside ratio clears the runbook's minimum, and the rest of the traffic is back near baseline. A supported claim is excluded for the agents after it; they close when under 15% of the bad batches remain. Proposals carry a Pulumi-style preview (text only, nothing is applied) and policy checks.
-- `skills.py` and `skills/*.md`: front matter holds thresholds (confirm ratios, error budgets, page and ticket burn, blast radius cap), sections are retrieved with BM25. The runbook is looked up from the observed dimension name, so retrieval is a check on that mapping, not an independent test.
-- `narrate.py`: gateway call and the checks above. The gateway reports which tier answered; the label shows it. `postmortem.py`: deterministic draft, every line cites a cell.
-- `evaluate.py`: 7 scenarios x 8 seeds. Per scenario: cause, localization (dimension and value), action, retrieval, evidence. The gate is every overall metric at or above 0.95. A test breaks the agent on purpose to show the eval can fail. This measures the agent against generated incidents, not real traffic.
-- Deploy: Dockerfile, `$PORT`, `GET /health`, 256 MB.
+- **The incidents:** a 60-minute window, 40 minutes of baseline, then faults in the last 20, shorter for the false alarm. Faults include a bad release, a hot Kafka partition, a saturated Druid node, a noisy project, infrastructure drift, a replayed backfill and a false alarm.
+- **Paging:** from how fast the error budget burns. A confirmed alert pages at 8 times or more, and opens a ticket from 2 times.
+- **Policy checks:** human approval, a cap of 50% on the share of traffic touched, and whether the runbook calls the change reversible.
+- **Privacy:** no accounts. The server keeps up to 200 investigations and the audit entries in memory. With a model set, evidence or your question is sent to it with your address as a header.
+- **Tests:** they cover the agent, the query engine, the summary checks, the postmortem and the API.
+- **Not included:** a real pipeline, pager or infrastructure, and sign in. The previews are text only.

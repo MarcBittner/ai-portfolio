@@ -18,7 +18,7 @@
 - "Compares 20 heartbeat and missed-frame settings by stop time, false stops per hour and radio frames" | src/reqtrace/analysis.py:105 | trade_study returned 20 options
 - "Three findings appear: no "shall", the word "fast" has no pass or fail line, and no measurable limit." | src/reqtrace/analysis.py:14 | pressed Check in Chromium
 - "The worst-case stop after link loss goes from 430 to 1030 ms, and test TC-02 fails." | src/reqtrace/analysis.py:100 | pressed Analyse change in Chromium
-- "It recommends a 50 ms heartbeat with a stop after 6 missed frames, above a table of the options." | src/reqtrace/analysis.py:122 | pressed Compare options in Chromium
+- "It recommends a 50 ms heartbeat with a stop after 6 missed frames, above a table of the options." | src/reqtrace/analysis.py:112 | pressed Compare options in Chromium
 - "The page says 7 of 10 requirements are verified by a passing test, and that the remote control feature has no unhappy, safety or security requirement." | src/reqtrace/analysis.py:61 | loaded the page in Chromium
 - "With the 30 ms delay, the worst case is 430 ms against a limit of 500." | src/reqtrace/receiver.py:27 | impact() reported 430 before
 - "The app keeps nothing you type: each request is worked out and returned." | src/reqtrace/api.py:39 | read api.py: no storage and no cookie
