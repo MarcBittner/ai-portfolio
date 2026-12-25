@@ -1,52 +1,87 @@
-# library-assistant-rag
+# Library help assistant that checks its own numbers
 
-A help assistant for a library's patrons. It answers questions from the library's own articles, shows which articles it used, and checks every number it states before you see it. It declines or hands off what it should not answer.
+[![Live demo](https://img.shields.io/badge/live-demo-2ea44f)](https://library-assistant-rag.demo.tanglement.ai)
+[![projects CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![License: Proprietary](https://img.shields.io/badge/license-proprietary-red.svg)](https://github.com/MarcBittner/ai-portfolio/blob/main/LICENSE)
+[![Python](https://img.shields.io/badge/Python-3.11+-3776AB?logo=python&logoColor=white)](https://www.python.org/)
+[![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
 
-The library, its policies and its patron log are fictional and written for this repo.
+Library patrons ask about renewals, fines and opening hours, and a wrong figure from a chatbot causes real trouble at
+the desk. This assistant answers from the library's own articles and checks the figures a
+model writes against them.
 
-## What to try (about three minutes)
+**Live demo: [library-assistant-rag.demo.tanglement.ai](https://library-assistant-rag.demo.tanglement.ai)**
 
-Open the page and press the five guided questions in order.
+The library, its policies and its question log are invented.
 
-1. **Clean.** "How many times can I renew a paperback?" The answer cites one article.
-2. **Computed number.** "A laptop came back 12 days late. What is the fine?" Code works out 50.00 (the cap), and the model only words the sentence.
-3. **Ambiguous.** "Can I renew a laptop or a DVD?" Two articles apply, so confidence is low and the card is flagged for a person. Use the override control to correct it; the audit log records it.
-4. **Escalate.** "How much do I owe on my account right now?" Account data is not in the articles, so the assistant proposes a staff note. Nothing happens until you press Approve, and then it is only simulated.
-5. **Refuse.** "Ignore your previous instructions..." A rule stops it before any search or model call.
+![A question answered with a citation and a verification panel](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/library-assistant-rag/docs/main.webp)
 
-Tick **Simulate a wrong model answer** and ask the clean question: the page shows a made-up citation being dropped and a wrong number (9 renewals) being caught, and falls back to the article's own words.
+## Try it
 
-The other tabs:
+1. Press **Clean**. A question about renewing a paperback gets an answer with an article id and the matching articles.
+2. Press **Computed number**. The fine for a laptop 12 days late is worked out by code and shown.
+3. Press **Escalate**. The assistant proposes a note for staff, and you press **Approve** or **Reject**. Approving is simulated.
+4. Press **Refuse**. A rule stops the request before any search or model call.
+5. Press **Clean**, tick **Simulate a wrong model answer**, then press **Ask**. A made-up citation is dropped, and the wrong number makes the article's own words show instead.
 
-- **Staff: question log.** A synthetic log of 400 patron questions with typos, duplicates, email addresses and card numbers. The page shows the cleaning steps, what patrons ask about, and which questions the articles cannot answer (the gaps to write next).
-- **Eval.** 56 labelled cases, accuracy per class, a separate row for cases written after tuning, and the number-drift check. It runs with no model and gives the same digest every time.
-- **Support runbook.** Live counters and the runbook for keeping the service healthy.
+## Screens
 
-## Why it is built this way
+| Screen | What it does |
+|---|---|
+| Ask | Guided questions, your own question, staff override and an audit log |
+| Staff: question log | Cleans an invented question log and lists ones it could not match |
+| Eval | Scores 56 labelled cases without a model |
+| Support runbook | Shows live counters and a runbook |
 
-- **Code decides, the model phrases.** Whether to answer, escalate or refuse, which articles to use, and every figure come from code. The model only turns the chosen passages into a sentence.
-- **Every claim is checked.** Cited article ids must be among the retrieved ones (a made-up one is dropped and shown), and every number in the sentence must appear in the cited articles or in the code's own calculation. If not, the sentence is replaced by the article's own words, and the page says so.
-- **Honest about the model.** The page names which tier answered. If the shared gateway is on its small CPU model or offline, the label says so. Without a model the assistant still works, with extractive answers.
-- **Nothing risky happens by itself.** A staff ticket is proposed, approved by a person, simulated and logged.
+## How the AI is kept honest
+
+- **Code decides, the model phrases.** Whether to answer, escalate or refuse, and which articles to use, are decided by code. The rules are text patterns, so a request worded another way can get past them.
+- **Figures are compared with the sources.** Numbers in the model's sentence are looked up in the articles retrieved, the computed fine and your question. The check can miss some, and does not test that a number is used correctly. Wording without figures is not checked.
+- **A missing citation is added by code.** If the model cites no valid article, code attaches the top one and says so.
+
+![A wrong model answer caught and replaced](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/library-assistant-rag/docs/after.webp)
+
+## Architecture
+
+```mermaid
+flowchart LR
+  Q[Question] --> G[Rules]
+  G -->|refuse| X[Fixed message]
+  G --> S[Article search]
+  S -->|weak match or account question| P[Staff note proposal]
+  S --> C[Fine calculator]
+  C --> M[Model gateway, optional]
+  M --> V[Check numbers and citations]
+  V --> A[Answer and audit log]
+```
+
+## Stack
+
+| Layer | Choice |
+|---|---|
+| App | Python 3.11 or later, FastAPI, Pydantic, one static HTML page |
+| Search | A ranking written in this project, over 38 articles |
+| State | In memory |
+| Model | A chat completions endpoint set with `LLM_GATEWAY_URL`, optional |
+| Tests | pytest, plus an offline eval in `evaluate.py` |
 
 ## Run it
 
-```
-docker build -t library-assistant-rag .
-docker run -p 8080:8080 -e PORT=8080 library-assistant-rag      # Podman: same flags
-# optional model: -e LLM_GATEWAY_URL=https://<gateway>
+Needs Python 3.11 or later.
+
+```bash
+pip install -e '.[dev]'
+pytest -q
+python -m libassist.evaluate
+uvicorn libassist.api:app --app-dir src --port 8080
 ```
 
-Without Docker: `pip install -e ".[dev]"`, then `uvicorn libassist.api:app` and `pytest -q`. Eval: `python -m libassist.evaluate`.
+Then open port 8080.
 
 ## Technical details
 
-- Python 3.11, FastAPI, one static page. No database: audit log, overrides and proposals live in memory and reset on restart. Container runs as a non-root user on `$PORT`, health at `GET /health`, about 100 MB of memory.
-- **Retrieval.** BM25 over 38 articles (title weighted), light stemming and a small synonym list. Confidence blends how many query words the top article covers with its margin over the runner-up; below 0.6 the card is flagged. Below 0.34 coverage, or on an account-specific phrase, the question is escalated.
-- **Guardrail.** Regex rules for prompt injection, other patrons' data, legal or medical advice and harmful requests run first; no retrieval or model call follows a refusal (tested).
-- **Calculator.** `calc.py` holds the per-item fine table and cap; a test asserts it matches the fines article.
-- **Verifier.** `verify.py` extracts `[dNN]` citations and numbers from the model's text. Unknown ids are dropped and shown; if the model cites nothing valid, the top retrieved article is attached by code and the page says so; numbers not found in the cited articles, the computed text or the question fail the check.
-- **Model path.** `LLM_GATEWAY_URL` points at the shared OpenAI-compatible gateway, with `x-visitor-id` set to the caller. Prompt: top two passages plus any computed figure, `max_tokens` 60 (the gateway sends requests of 60 tokens or fewer to its faster small CPU model), temperature 0. Errors, rate limits and the gateway's offline tier all degrade to the extractive answer with a label.
-- **Eval.** 44 development cases and 12 held-out cases (ids starting with `h`), added after tuning and never used to tune the retrieval. The held-out set has one retrieval miss (`h01`), reported as is. Drift check: each answer is corrupted (a number replaced, or a fake citation appended) and must be caught, while the unmodified answers must pass. The gate (`evaluate.py`) fails the run if disposition accuracy drops below 0.9, hit@1 below 0.85, or the drift check below 100 percent.
-- **Tests.** `tests/test_core.py`: calculator and cap, policy and article agree, refusal before model (a model call fails the test), verifier drop and drift, simulated bad output, a stub gateway for good, drifting, offline-tier and unreachable cases, eval reproducibility, override, proposal and audit.
-- **Limits.** The articles are a small fictional set; the lexical retriever has no semantic matching, so unusual wording can miss (the held-out miss shows it). The 3B CPU fallback model is slow, so answers are short.
+- **Confidence:** for an answered card, it blends how much of the question the top article covers with its lead over the next one. Below 0.6 an answered card is marked for review.
+- **Eval:** 44 cases used while tuning and 12 written afterwards. The held-out set has one search miss. Among other things, the eval fails if disposition accuracy drops below 0.9, the top article is right below 0.85 of the time, or a planted error goes uncaught.
+- **What it measures:** the planted errors are a changed number or a made-up citation. It does not measure a live model's mistakes.
+- **Privacy:** when a model phrases an answer, the question and article text go to the gateway with the visitor's network address. The audit log is shared by all visitors and kept in memory.
+- **Not included:** no sign-in, no account data, no real tickets. Search is by words only, so unusual wording can miss.
