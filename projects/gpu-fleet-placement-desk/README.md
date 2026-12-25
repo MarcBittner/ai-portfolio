@@ -1,6 +1,6 @@
 # GPU fleet placement desk
 
-[![Live demo](https://img.shields.io/badge/live-demo-2ea44f)](https://gpu-fleet-placement-desk.demo.tanglement.ai)
+[![run it locally](https://img.shields.io/badge/run_it-locally-1f6feb)](#run-it)
 [![projects CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
 [![License: Proprietary](https://img.shields.io/badge/license-proprietary-red.svg)](https://github.com/MarcBittner/ai-portfolio/blob/main/LICENSE)
 [![Python 3.11+](https://img.shields.io/badge/Python-3.11+-3776AB?logo=python&logoColor=white)](https://www.python.org/)
@@ -10,8 +10,6 @@ Teams that run AI models pay for graphics cards (GPUs) by the hour, and a few ba
 machines can cost speed without anyone noticing. This app places model services on a mixed
 fleet, shows what happens when a cloud takes its cheap machines back, and lists faulty
 machines with a fix that waits for approval.
-
-**Live demo: [gpu-fleet-placement-desk.demo.tanglement.ai](https://gpu-fleet-placement-desk.demo.tanglement.ai)**
 
 The fleet, the services, the prices and the faults are invented. No real machine is touched.
 
