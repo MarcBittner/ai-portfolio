@@ -1,34 +1,92 @@
-# pos-sync-proof-desk
+# POS Sync Proof Desk
 
-![Scorecard, pipeline and checks after the guided path](docs/screenshot.png)
+[![Live demo](https://img.shields.io/badge/live-demo-2ea44f)](https://pos-sync-proof-desk-demo.tanglement.ai)
+[![projects CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![License: Proprietary](https://img.shields.io/badge/license-proprietary-red.svg)](https://github.com/MarcBittner/ai-portfolio/blob/main/LICENSE)
+[![Go 1.22](https://img.shields.io/badge/Go-1.22-00ADD8?logo=go&logoColor=white)](https://go.dev/)
+[![HTML](https://img.shields.io/badge/HTML-E34F26?logo=html5&logoColor=white)](https://developer.mozilla.org/en-US/docs/Web/HTML)
 
-A working model of the data side of a beverage-inventory product for bar groups: point-of-sale exports come in three different shapes, run through a queue with retries and a dead-letter lane, pass data checks, and only then reach an operator digest. Each integration is marked **built** until it passes live proof checks on real-looking customer data, and only then **proven**.
+Bars run different till systems, each exporting sales its own way. A connection
+can look finished and still lose or double count sales. This app runs messy exports through a queue and checks,
+and calls a connection "proven" only when it passes four live criteria.
 
-**Live:** https://pos-sync-proof-desk-demo.tanglement.ai · all venues, sales and invoices are generated, nothing connects to a real POS.
+**Live demo: [pos-sync-proof-desk-demo.tanglement.ai](https://pos-sync-proof-desk-demo.tanglement.ai)**
 
-## Try this (about three minutes)
+The bar groups, sales and invoices are invented. No real till is connected.
 
-1. **Sync Brass Rail Group.** One page retries after a provider 503, one tabline page lands in the dead-letter lane (it sends money as `$7.00`), one ringside page is held because its rows do not add up to the provider's total, and bad rows (voids, unknown SKUs) are quarantined with the rule that caught them.
-2. **Fit tabline adapter.** The adapter learns the `$` format and the dead-letter page is redriven. Then **Replay** the group: zero new rows, so syncs are idempotent.
-3. **Sync and replay the other two groups.** The scorecard moves from built to proven only when every criterion passes.
-4. **Add invoice source**, then sync again. A new data source is one adapter; the queue, checks and digest are unchanged.
+![The integration cards, two of them proven, above the pipeline log](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/pos-sync-proof-desk/docs/main.webp)
 
-## What it shows
+## Try it
 
-- **Built to proven.** Four criteria per integration: fits two customer groups, nothing stuck in dead-letter, replay adds zero duplicates, nothing bad in the store. The last one re-runs the checks over everything stored.
-- **Fit to real data.** Real exports differ by customer: stale totals, voids, unmapped SKUs, future timestamps, money formats.
-- **More sources.** Accounting and invoice feeds register next to POS adapters.
-- **Pipelines behind every number.** A worker pool with a visibility-style retry, a dead-letter lane and held pages, plus a digest built only from rows that passed.
+1. On the **Brass Rail Group** card press **Sync**. One page lands in dead-letter because it writes money as $7.00, one page is held because its rows do not add up, and bad rows are quarantined with the rule that caught them.
+2. Press **Fit tabline adapter**. The dead-letter page is read again and goes through.
+3. Press **Replay** on the same card. The stored row count does not change.
+4. Press **Sync**, wait a few seconds, then press **Replay**, on **Harbor Taverns** and on **Lantern Hospitality**. Both change from "built" to "proven".
+5. Press **Add invoice source**, then sync and replay those two groups again. A third integration appears and is proven.
 
-## Run it locally
+## What it does
+
+| Part | What it does |
+|---|---|
+| Customer groups | Three groups, one with clean exports and two with faults, each with a sync and a replay button |
+| Integrations: built to proven | One card per source with its rows, pages and the four criteria |
+| Pipeline | Live counts and an event log |
+| Checks | The latest quarantined rows and held pages from syncs, with the rule and the detail |
+| Operator digest | Sales and top seller per venue, built from stored rows |
+
+## Why it is built this way
+
+- **"Proven" is computed from the run, not typed in.** It needs two customer groups, none of its own pages sitting in dead-letter, a replay started with none of its replayed pages storing a new row, and a fresh check of its stored rows. Limit: a held page does not count against it, and a replay counts as soon as it is queued. The card can read "proven" with a page still held, and it shows a count of holds.
+- **A replay of the same page does not count a sale twice.** Rows are stored by id, so a repeat is skipped. Some ids include the row's position. Limit: a reordered tabline check can store a sale twice.
+- **A page that does not add up is held whole.** The sum of its rows must equal the total the till reported. Limit: a page where the rows and the total are wrong by the same amount passes.
+- **A new source plugs into the same queue.** It brings its own adapter, and the queue, checks and store stay the same. Limit: the cards come from a list of names in the code, and the digest counts sales only, so invoice rows do not appear in it.
+
+![The quarantine table, with the rule and the detail for each stopped row](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/pos-sync-proof-desk/docs/after.webp)
+
+## Architecture
+
+```mermaid
+flowchart LR
+  B[Browser page] -->|JSON| A[Go server]
+  A --> Q[Queue in memory, three workers]
+  Q --> P[Adapter for each source]
+  P -->|cannot be read| D[Dead-letter]
+  P --> T[Total check]
+  T -->|does not add up| H[Held page]
+  T --> C[Row checks]
+  C -->|bad row| X[Quarantine]
+  C --> S[Store by row id]
+  S --> G[Proof criteria and digest]
+```
+
+## Stack
+
+| Layer | Choice |
+|---|---|
+| Server | Go 1.22, standard library only |
+| Queue | A Go channel with three workers and a growing wait between retries |
+| Page | One HTML file with plain script that asks for the state every 800 ms |
+| Data | In memory, generated by `internal/posdesk/gen.go` |
+| Tests | Go `testing` |
+
+## Run it
+
+Needs Go 1.22 or later. No keys or database.
 
 ```bash
-cd projects/pos-sync-proof-desk
-go test -race ./... && go run ./cmd/server   # http://localhost:8080
+git clone --depth 1 https://github.com/MarcBittner/ai-portfolio
+cd ai-portfolio/projects/pos-sync-proof-desk
+go test ./...
+PORT=8080 go run ./cmd/server   # then open http://localhost:8080
 ```
 
 ## Technical details
 
-- Go 1.22, standard library only. The queue is an in-process channel with attempts and backoff, shaped so the worker body can move to AWS SQS by swapping the receive loop.
-- `internal/posdesk/adapters.go`: one `Adapter` per source (`Parse(body, lenient)` returns rows and the provider-reported total). `checks.go`: per-row rules. `engine.go`: queue, workers, store keyed by row id, proof criteria, digest. `gen.go`: deterministic customer-group fixtures with seeded faults.
-- State is in memory and resets on restart. API: `GET /api/state`, `POST /api/sync?group=&replay=`, `POST /api/fit?provider=`, `POST /api/source`, `POST /api/reset`.
+- **Privacy:** no personal data is used. The state is shared by whoever has the page open, and **Reset** or a restart clears it, though pages still in work at a **Reset** can land in the new state.
+- **Row rules:** the quantity and the line total must be positive, the SKU must be known, and the time must not be in the future or more than 400 days old.
+- **Retries:** a page that cannot be read is tried three times, then moved to dead-letter.
+- **Replay order:** press **Replay** after the sync and any fit have finished. A replay that stores a new row keeps that criterion open until you press **Reset**.
+- **Fit:** switches on a money reader written in advance.
+- **Data:** each sync of a group builds the same pages, with faults placed on purpose. Unadded sources are skipped. Apart from planted faults, sales are dated December 2026, so in early 2028 the 400 day rule would start to reject them.
+- **Tests:** dead-letter, held pages, replay, bad rows and the added source.
+- **Not included:** a real till, accounting system or message queue, storage on disk, and sign-in.
