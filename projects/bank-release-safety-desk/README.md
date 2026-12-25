@@ -1,46 +1,93 @@
-# bank-release-safety-desk
+# Release safety check for a banking platform
 
-[![CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![Live demo](https://img.shields.io/badge/live-demo-2ea44f)](https://bank-release-safety-desk.demo.tanglement.ai)
+[![projects CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![License: Proprietary](https://img.shields.io/badge/license-proprietary-red.svg)](https://github.com/MarcBittner/ai-portfolio/blob/main/LICENSE)
+[![Python](https://img.shields.io/badge/Python-3776AB?logo=python&logoColor=white)](https://www.python.org/)
+[![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
 
-A release desk for a software platform whose customers are community banks. When the platform is down, a bank cannot open accounts, so a release has to be safe, reversible, and leave evidence behind. An engineer describes a change in plain English. The desk works out what is being changed, checks it against release rules, plans a ringed rollout from the month's error budget, rehearses that rollout against a big-bang release, and writes the change record an auditor asks for. A named person must approve before anything is released.
+Community banks cannot open accounts while their software platform is down. An engineer
+describes a release in plain English, and this desk checks it, plans a staged rollout and
+writes the change record an auditor asks for.
 
-**Live:** https://bank-release-safety-desk.demo.tanglement.ai. All data is synthetic and nothing is ever deployed.
+**Live demo: [bank-release-safety-desk.demo.tanglement.ai](https://bank-release-safety-desk.demo.tanglement.ai)**
 
-## Try it in three minutes
+The data is invented and nothing is deployed.
 
-1. Press **Friday month-end schema migration (risky)**. On the left is what the desk understood and the sentence each field came from. On the right are findings, four of them blocking: the migration breaks the running version, it reaches all 112 banks at once, it is planned for month end on a Friday afternoon, and the rollback has never been rehearsed. Each has a short model note, labelled with the model that wrote it.
-2. Open **2. Rollout plan and rehearsal** and press **Rehearse the rollout**. The ringed plan trips at 25% of banks, rolls back, and burns 11.75 minutes of the month's 21.6-minute error budget. The same release sent to every bank at once burns 53 minutes and breaches the contractual uptime.
-3. Go back, press **Apply every default fix**, and rehearse again: the migration is split into expand and contract, the window moves to Tuesday 10:00, the rollback is rehearsed, and the rollout passes every ring with no budget burned.
-4. Change **Error budget used** to 22 minutes and press Set: a change freeze appears as a blocking finding with no default fix. Set it back to 5 and it clears.
-5. Open **3. Approval and change record**. Release before Approve is refused. Approve, then Release (simulated). The change record shows the controls an auditor looks for (who authorized it, what was tested, how it was monitored, the availability budget) and the audit log is a hash chain.
-6. Try **Terraform: wide IAM and new nodes** (a wildcard permission and added spend), **One tenant's ACH limit** and **Dependency bump** (both clean), or write your own change. The **Eval** tab scores the rules against labelled requests with a regression gate.
+![A risky change with its findings and what the desk read from the request](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/bank-release-safety-desk/docs/main.webp)
 
-## Why it is built this way
+## Try it
 
-- Code decides, the model narrates. Reading the request, the rules, the rollout plan, the budget arithmetic, the rehearsal and the record are plain, tested functions. The model only explains a finding, or drafts a maintenance notice for the bank's operations team, in two sentences. Its reply is shown only if every number in it appears in the facts. Otherwise a template is shown and the label says so.
-- The error budget is real arithmetic: a 99.95% target over 30 days allows 21.6 minutes. Rollout rings, bake times and the human checkpoint depend on how much is left, and an exhausted budget freezes changes.
-- A fix must clear its own finding without creating a new one, and the frozen change cannot be edited after approval.
-- Nothing is released without a named approver, and approval is refused while a blocking finding is open.
-- The demo works with no model at all. The eval and the tests never call one.
+1. Press **Friday month-end schema migration (risky)**. The desk shows what it read and 6 findings, 4 of them blocking.
+2. Open **2. Rollout plan and rehearsal** and press **Rehearse the rollout**. The staged release is rolled back at 25% of banks, and the page compares its downtime with releasing to all banks at once.
+3. Go back to **1. Change and gate**, press **Apply every default fix**, then rehearse again. Every stage passes.
+4. On the rollout screen, set **Error budget used this month** to 22 and press **Set**. The page reports 1 blocking finding, and the first screen shows it: a change freeze with no default fix. Setting it to 5 clears it.
+5. Open **3. Approval and change record**, press **Approve**, then **Release (simulated)**. The change record and the log now show the approval and the release.
+
+## Screens
+
+| Screen | What it does |
+|---|---|
+| Change and gate | Samples or your own request, most fields read from it, and the findings |
+| Rollout plan and rehearsal | Rollout stages, the downtime budget, a simulated rollout and a notice for bank staff |
+| Approval and change record | A named approver, the simulated release, the record and the log |
+| Eval | Scores seven of the nine rules against labelled requests |
+
+## How the AI is kept honest
+
+- **Rules in code decide what blocks a release.** The model only words a short note on a finding, or a maintenance notice. The limit: the request is read by keyword patterns, and they can be wrong. "Rollback has never been tested" is read as tested, and "No wildcard permissions" raises the wildcard finding.
+- **A model note with unfamiliar digits is replaced by a template.** Each run of digits in the reply must also appear in the facts sent to the model. The limit: it compares runs of digits, not whole figures, so a new figure built from known ones passes. Numbers written as words pass too.
+- **Approval is refused while a blocking finding is open.** Release needs an approval first, and after it the fixes and the budget are locked. The limit: the approver is a name in a box that arrives filled in, with no sign-in. A default fix also changes what the record says, such as "rollback tested", without anyone doing the work.
+- **The rehearsal is a simulation, not a test of real software.** Its faults come from what was read: a migration read as destructive, or one with a stated table size rehearsed on under 1% of the rows. The limit: the word "nullable" in a request clears the destructive reading, even when an index is also dropped. Row counts with commas or in billions are misread.
+
+![The rehearsal rolling back at a quarter of banks](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/bank-release-safety-desk/docs/after.webp)
+
+## Architecture
+
+```mermaid
+flowchart LR
+  B[Browser page] --> A[FastAPI app]
+  A --> I[Keyword reader]
+  I --> R[Release rules]
+  R --> P[Rollout plan and simulation]
+  A --> S[(Sessions and hash-chained log in memory)]
+  A -. notes and notice .-> M[Model gateway, optional]
+  M --> G[Number check] --> B
+```
+
+## Stack
+
+| Layer | Choice |
+|---|---|
+| Server | Python 3.11 or newer, FastAPI, Uvicorn, Pydantic |
+| Screen | One static HTML page |
+| Model | Optional chat completions gateway, set by `LLM_GATEWAY_URL` |
+| State | In memory, no database |
+| Tests | pytest |
 
 ## Run it
 
+Needs Python 3.11 or newer.
+
 ```bash
 cd projects/bank-release-safety-desk
+python3 -m venv .venv
+. .venv/bin/activate
 pip install -e ".[dev]"
-uvicorn releasegate.api:app --port 8031      # open http://127.0.0.1:8031
 pytest -q
-python -m releasegate.evaluate               # rewrites eval-report.md, exit 1 below the floors
+python -m releasegate.evaluate
+uvicorn releasegate.api:app --port 8031
 ```
 
-Set `LLM_GATEWAY_URL` to an OpenAI-compatible gateway to get model notes.
+Then open http://127.0.0.1:8031. The evaluation command rewrites `eval-report.md`. Without `LLM_GATEWAY_URL` the notes come from templates.
 
 ## Technical details
 
-- **Intake** (`intake.py`): regular expressions over the sentences of the request pull out service, version, migration and whether it is destructive, table and rehearsal row counts, rollout scope, day and hour (Pacific), month end, wildcard IAM, rollback and whether it was tested, feature flag, and added instance cost (priced per hour from a small table). The sentence each field came from is returned beside it. Requests are capped at 4,000 characters.
-- **Rules** (`rules.py`): nine checks (`CH-001` to `CH-009`), each with a severity, a reason and a default fix. The error budget is `30 days x 24 x 60 x (100 - 99.95) / 100 = 21.6` minutes. The freeze rule has no default fix on purpose.
-- **Rollout** (`rollout.py`): risk is a score from the change kind and the open findings. Low, medium and high risk give 2, 4 or 5 rings and 10, 15 or 30 minute bakes (doubled when the budget is low). The rollback trigger is ten times the SLO error rate. The rehearsal is deterministic: a defect model derived from the change (a destructive migration locks the table at 25% of traffic, a thin rehearsal hides a bad query plan at 50%) trips the first ring at or above it. Burn is `(detection + rollback minutes) x share of banks`; the big-bang comparison assumes eight minutes before customers report it. Float totals use `math.fsum`.
-- **Session** (`session.py`): in-memory, capped at 200 sessions; every action is appended to a SHA-256 hash chain; `record()` maps the facts to SOC 2 change-management, monitoring and availability controls.
-- **Model** (`llm.py`): calls the shared gateway with at most 60 tokens, retries once on HTTP 429, and falls back to a template when the gateway is absent, offline or its reply states an unknown number. At most 30 model calls per session.
-- **Eval** (`evaluate.py`): eight labelled requests; per-rule precision, recall and F1, fix re-verification, and whether the rehearsal catches every injected defect with less budget burn than a big-bang release. Floors: F1 0.95, the rest 1.0. Latest table: `eval-report.md`.
-- **Deploy**: one 192 MB container, non-root, `$PORT`, `GET /health`, no database and no provider keys.
+- **Downtime budget:** a 99.95% uptime target over 30 days allows 21.6 minutes. When that is used up, the change freeze blocks.
+- **Privacy:** with a gateway set, facts drawn from your request and the visitor's address go to it. There is no sign-in.
+- **Model limits:** 30 notes or notices for each checked change.
+- **Log:** each entry stores the hash of the one before. The app has no screen or call that verifies the chain.
+- **Data:** state is in memory, at most 200 sessions are kept, and a restart clears them.
+- **Evaluation:** 8 labelled requests, written alongside the rules. It can catch a regression in the rules it scores, and does not measure how well free text is read. The model is not part of it.
+- **Tests:** pytest covers the reader, the rules, the rollout, the API, the number check and the evaluation gate.
+- **Not included:** real deployments, real monitoring and user accounts.
