@@ -9,11 +9,11 @@
 
 When software reads a business report as plain text, it can lose the column headings, the page
 break and the line that says "in thousands". Then it quotes a wrong number. This app reads the
-tables from their layout, answers a question, and marks the cell the answer came from.
+tables from their layout, and answers a question. A layout answer comes with its page and position.
 
 **Live demo: [table-grounded-document-qa.demo.tanglement.ai](https://table-grounded-document-qa.demo.tanglement.ai)**
 
-All documents and figures are invented.
+All figures are invented.
 
 ![One question answered three ways, with the cited cell boxed on page 2](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/table-grounded-document-qa/docs/main.webp)
 
@@ -29,17 +29,16 @@ All documents and figures are invented.
 
 | Part | What it does |
 |---|---|
-| Answers | Shows three ways of reading the same file, with the steps |
-| Cited page | Draws the page and boxes the cells behind the answer |
-| Parsed tables | Shows the tables as the app understood them |
+| Answers | Shows three ways of reading the same file |
+| Cited page | Draws the sample pages and boxes what a layout answer was read from |
+| Parsed tables | Shows the tables as **Layout + PyTorch** read them |
 | Benchmark | Counts right answers by question type for two sets of generated reports |
 
 ## How the AI is kept honest
 
-- **Table answers mark their cells.** The two layout readings give the page and the box, so a person can check them. A marked cell can still answer the wrong question: ask for an average, or name a year that is not there, and it may return a single value without a warning.
-- **With no match, it declines.** If no row, column or sentence fits, it says so. But if you ask for a total at a place that is not in the report, it gives the grand total.
-- **The trained model has one small job.** It says what each line is: heading, header, data, total or note. Plain code does the rest, and hand-written rules do the same job beside it. On restyled reports the model got 25 of 40 totals right and the rules got none.
-- **The known misses are on the page.** The benchmark has a question type that both layout readings fail, 0 of 40. The reports come from one generator, so the scores compare the three readings and do not predict results on real reports.
+- **Some questions are declined.** If a question names no row, asks for no total and matches no sentence well, the layout readings say **Not answered**. A loose match can still give a wrong number: ask for a total at a place that is not in the report, and you may get the grand total.
+- **The trained model has one small job.** It says what each line is: heading, prose, header, data, total or note. Plain code does the rest, and hand-written rules do the same job beside it. On restyled reports the model got 25 of 40 totals right and the rules got none.
+- **The known misses are on the page.** The benchmark has a question type that both layout readings fail, 0 of 40. The reports come from one generator, so scores do not predict real results.
 
 ![Two boxed cells and the steps of a subtraction](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/table-grounded-document-qa/docs/after.webp)
 
@@ -53,7 +52,7 @@ flowchart LR
   R --> T[Tables, units and footnotes]
   M --> T
   T --> Q[Match row and column] --> A[Answer and boxed cells]
-  P --> F[Plain text reading] --> A
+  P --> F[Plain text reading] --> B[Answer, no box]
 ```
 
 ## Stack
@@ -85,10 +84,10 @@ On Linux the default PyTorch download is large. `ci.sh` shows how to install the
 ## Technical details
 
 - **Privacy:** there is no sign-in. The last five uploads are kept in memory under a random id, and a restart clears them. Do not upload private files to the live demo.
-- **Running without PyTorch:** it is needed for training only. The server loads the saved numbers, and trains at first start if they are missing.
-- **Matching:** by words, with no language model. A row must be named as the table names it.
-- **Uploads:** PDF files with text, up to 2 MB, 8 pages and 6,000 words. Scanned pages are refused.
-- **Benchmark:** 40 reports in the training style and 40 restyled ones. The model was trained on neither.
-- **Plain text:** a simple reading on purpose. It takes the closest line and picks a number from it, so a stronger text reader would do better.
+- **Running without PyTorch:** it is needed for training only. The server loads the saved numbers, and trains at first start if they are missing, which needs PyTorch.
+- **Matching:** by words, with no language model. Ask for an average, or name a year that is not there, and you may get one cell without a warning.
+- **Uploads:** a PDF over 2 MB, 8 pages or 6,000 words is refused, and so is one with no text at all, such as a plain scan.
+- **Benchmark:** 40 reports in the training style and 40 restyled ones. The model was trained on none of them.
+- **Plain text:** a simple reading on purpose. It answers from one closest line or not at all, so a stronger text reader could do better.
 - **Tests:** they cover tables that run over a page, units, footnotes, declined questions, uploads and broken files.
 - **Not included:** scanned documents, sign-in and stored files.

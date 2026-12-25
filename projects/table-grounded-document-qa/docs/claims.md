@@ -1,7 +1,6 @@
 # Claims in the README and what backs them
 
-- "Table answers mark their cells." | src/docqa/qa.py:74 | tests/test_app.py; asked for "the average Q1 revenue at Oakmere" and "in 2019": both returned the one Q1 cell, which the README says
-- "With no match, it declines." | src/docqa/qa.py:36 | tests/test_app.py; "Total Q1 revenue at Atlantis?" returned the grand total, which the README says
+- "Some questions are declined." | src/docqa/qa.py:36 | tests/test_app.py; "Total Q1 revenue at Atlantis?" returned the grand total in the PyTorch reading, which the README says
 - "The trained model has one small job." | src/docqa/roles.py:101 | rebuilt the model and the benchmark here
 - "The known misses are on the page." | src/docqa/bench.py:16 | read off the benchmark: reworded row name 0 of 40 for both layout readings in both sets
 - "On restyled reports the model got 25 of 40 totals right and the rules got none." | src/docqa/bench.py:50 | the benchmark built here: totals row, restyled set, 0 and 25 of 40
@@ -13,7 +12,6 @@
 
 ## Not run
 
-- Try it on the live address: this machine's network refuses it. The steps were clicked through on a local copy.
 - `docker build`: the PyTorch download address in the Dockerfile was not reachable, so the README gives the commands without Docker.
 - The smaller CPU version of PyTorch from `ci.sh`: same address. The default version was installed instead.
 
