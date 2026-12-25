@@ -17,4 +17,4 @@ Pending, added by a script.
 
 ## Unsure
 
-- "With no Temporal server given, the first start downloads one." is read from the call to StartDevServer in cmd/server/main.go, not run.
+Nothing.

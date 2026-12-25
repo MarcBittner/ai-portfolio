@@ -37,8 +37,8 @@ Then choose `ledger-worker` under **Pipeline** and open **Template and controls*
 
 ## Why it is built this way
 
-- **A saving is computed from the pipeline's own graph.** The ticked changes go onto a copy of the template, unless they break its graph, and the longest dependency chain is worked out again. The limit: step times are not measurements. They are written in the template, kept from 1 to 1800 seconds.
-- **A retry runs the failed step alone.** After a step fails, the run waits for a person, then schedules that step again. The limit: a run times out after an hour, and the development server used here does not keep it through a restart.
+- **A saving is computed from the pipeline's own graph.** The time shown is the longest chain of dependent steps, with approval waits counted as zero. The limit: step times are not measurements.
+- **A retry runs the failed step alone.** After a step fails, the run waits for a person. The limit: a run times out after an hour, and the development server used here does not keep it through a restart.
 - **A repeated delivery of a step counts once.** A step records a key of run and step when it applies, and a second delivery is marked as ignored. The limit: the key is kept in the program's memory, and the effect is simulated.
 - **The author of a change cannot approve it.** While a step waits for approval, the workflow refuses the author's name, ignoring case and spaces at the ends. The limit: names are not authenticated, so another can be typed.
 - **The record shows edits.** Each event carries a hash over its fields and the previous hash, so editing a stored field and leaving the hashes alone fails at a numbered record. The limit: recomputed hashes or records cut off the end can go undetected.
@@ -68,7 +68,7 @@ flowchart LR
 
 ## Run it
 
-Needs Go 1.24 and Node 22. With no Temporal server given, the first start downloads one.
+Needs Go 1.24 and Node 22.
 
 ```bash
 cd projects/delivery-pipeline-console/web
@@ -83,8 +83,8 @@ go run ./cmd/server          # http://localhost:8080
 ## Technical details
 
 - **Templates:** one DAG entrypoint over `container` and `suspend` templates, with `dependencies`, `retryStrategy.limit` and `activeDeadlineSeconds`. Timings and proposed changes are annotations that start with `ci.dev/`. No cluster or pods are involved, and `activeDeadlineSeconds` is checked but not enforced.
-- **Controls:** findings cover a missing approval before production, an untagged or `latest` image without a digest, a written value in a variable whose name contains `TOKEN`, `SECRET`, `PASSWORD` or `API_KEY`, a missing deadline, and a retry limit on a production step named deploy-something. Production is recognized by the step's name. Deadline and retry findings only warn. The checks skip `suspend` steps and read the template before the ticked changes, so a change can remove an approval unchecked.
+- **Controls:** findings cover a missing approval before production, an untagged or `latest` image without a digest, a written value in a variable whose name contains `TOKEN`, `SECRET`, `PASSWORD` or `API_KEY` and a missing deadline. Production is recognized by the step's name. Deadline findings only warn. The checks skip `suspend` steps and read the template before the ticked changes, so a change can remove an approval unchecked.
 - **Time:** one pipeline second lasts 12 ms.
 - **Privacy:** there is no sign-in, and visitors share the runs.
-- **Limits:** the last 40 runs are listed. A new run is refused when 6 of the listed runs are running, but simultaneous starts can pass. A stopped worker is started again after 90 seconds. A step gets at least 3 attempts, even with no retry strategy.
+- **Limits:** a new run is refused when 6 of the listed runs are running, but simultaneous starts can pass. A stopped worker is started again after 90 seconds. A step gets at least 3 attempts, even with no retry strategy.
 - **Settings:** `TEMPORAL_ADDRESS` uses an existing Temporal server, `TEMPORAL_CLI` an installed binary, `PORT` the port, `STATIC_DIR` the built page.
