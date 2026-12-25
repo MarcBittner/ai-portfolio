@@ -51,6 +51,7 @@ flowchart LR
   P[Browser page] -->|design| A[FastAPI app]
   A --> T[Requirement checks]
   A --> F[Single failures through trip logic]
+  F --> T
   T --> S[Screening questions]
   T --> P
   F --> P

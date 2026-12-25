@@ -89,6 +89,6 @@ Then open http://localhost:8000. Set `LLM_GATEWAY_URL` before the last line to h
 - **Fallback:** with no gateway, a well-formed address that does not answer, or an answer from the offline tier, the rule planner answers and the page says so.
 - **Model:** the request carries no key and no model name, so the gateway must supply both.
 - **Privacy:** with a gateway set, the request sends it the bridge's numbers and an address for the visitor (an `x-forwarded-for` entry, or the connection's).
-- **State:** the last 200 proposals and 50 approvals are kept in memory and lost on restart. A repeat approval is not recorded. There is no sign-in.
+- **State:** the last 200 proposals and 50 approvals are kept in memory and lost on restart. Approving a proposal again while it is still in that list records nothing. There is no sign-in.
 - **Evaluation:** the cases were written for these rules and it exits 1 on a failure. It does not score a model.
 - **Not included:** reading settings from a chain, smart contract analysis, or changing a real bridge.
