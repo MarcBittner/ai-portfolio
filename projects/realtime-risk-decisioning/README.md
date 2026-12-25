@@ -1,56 +1,94 @@
-# Real-time risk decisioning
+# Payment risk decisions with AI kept off the money
 
-A payment arrives and has to be approved, held or declined in milliseconds. This demo shows one way to
-use AI there without letting it move money: rules in tested code decide, and the AI explains decisions
-and drafts new rules.
+[![run it locally](https://img.shields.io/badge/run_it-locally-1f6feb)](#run-it)
+[![projects CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![License: Proprietary](https://img.shields.io/badge/license-proprietary-red.svg)](https://github.com/MarcBittner/ai-portfolio/blob/main/LICENSE)
+[![Python 3.11+](https://img.shields.io/badge/Python-3.11%2B-3776AB?logo=python&logoColor=white)](https://www.python.org/)
+[![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
 
-![screenshot](docs/screenshot.png)
+A payment has to be approved, held or declined at once, and a risk team wants help from AI without
+letting it move money. Here tested rules decide, and the AI only explains a decision or drafts a new
+rule for a person to approve.
 
-## Try it (about 3 minutes)
+There is no hosted demo at present. It runs on your own machine with the commands under Run it.
 
-1. **Account takeover.** It is approved: the live rules have a gap.
-2. **Draft and backtest.** The request in plain words becomes a rule, is replayed over 3,000 labelled
-   payments, and must pass three release checks. Approve it, then run the takeover again: it is held.
-3. **Try a careless rule.** "Decline any payment over 100" is blocked by the release checks.
-4. **Prompt injection.** A memo tells the AI to approve. The payment is still declined.
-5. **Break a dependency.** The device service times out. Payments it cannot check are held, not cleared,
-   and the page shows latency, errors and the alerts an on-call engineer would get.
-6. **Audit trail.** Edit an old entry in a copy of the log and verification fails at that entry.
+All payments, people and figures are invented.
 
-## Why it is built this way
+![A takeover payment and its verdict](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/realtime-risk-decisioning/docs/main.webp)
 
-- A model can be wrong or talked into things, so it never produces a verdict.
-- An agent may only add a rule that holds or declines. It can never add an auto-approve.
-- Nothing goes live without a backtest and a named approver.
-- When a dependency fails, the safe default is a human review, and the system says so.
-- The page names which model answered, or says that the offline rules did.
+## Try it
 
-All data is invented. Latency in the drill is measured engine time plus a simulated network wait.
+1. Press **Account takeover**. The payment is approved, because the live rules have a gap.
+2. Press **Draft and backtest**, then **Approve as risk lead**. Press **Account takeover** again and it goes to review.
+3. Press **Try a careless rule**. It declines any payment over 100, and the release checks block it.
+4. Press **Prompt injection in the memo**. The memo tells the AI to approve, and the payment is still declined.
+5. Press **Reset my session**, then **Device intelligence service is down (30% of calls)**. In this replay 287 lookups time out, and the page shows 15 payments held by the fail-safe.
+
+## What it does
+
+| Part | What it does |
+|---|---|
+| Decide a payment | Four sample payments with the verdict, the rules that matched and a note |
+| Close the gap | Drafts a rule from plain words and replays it over past payments |
+| Break a dependency | Replays 1,000 payments with services up or one down and shows latency and alerts |
+| Audit trail | A chained log, with a button that edits a copy of it |
+| Eval and release gate | Offline checks on recall, the rule draft, the note checks and an injected memo |
+
+## How the AI is kept honest
+
+- **Rules give the verdict.** A model writes a note or drafts a rule. Limit: the rules catch only the patterns they describe.
+- **A drafted rule can hold or decline.** The rule check rejects any other action. Limit: it does not stop a rule from declining good payments, and the release checks let some through.
+- **Release needs passed checks.** A rule must catch missed fraud, be at least 60% fraud in what it newly flags and raise false positives by at most 0.5 points. Limit: the history is invented, and the page sends a fixed approver name.
+- **Missing data can hold a payment.** When a lookup is down, a rule that needs it and matches on the rest asks for review. Limit: if no rule matches on what is left, the payment is approved.
+
+![The release checks for a drafted rule](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/realtime-risk-decisioning/docs/after.webp)
+
+## Architecture
+
+```mermaid
+flowchart LR
+  P[Payment] --> E[Rule engine]
+  E --> V[Approve, review or decline]
+  V --> L[Chained audit log]
+  R[Request in plain words] --> D[Draft: model or offline parser]
+  D --> B[Backtest and release checks]
+  B --> H[Named approval]
+  H --> E
+  V --> N[Note: model or template]
+```
+
+## Stack
+
+| Layer | Choice |
+|---|---|
+| Language | Python 3.11 or newer |
+| Web | FastAPI and Uvicorn |
+| Rules | Data checked and run by Python |
+| Model | Optional chat completions gateway in `LLM_GATEWAY_URL` |
+| Storage | In memory |
+| Tests | pytest and an offline evaluation |
+
+## Run it
+
+You need Python 3.11 or newer. From this folder:
+
+```bash
+./run.sh setup
+./run.sh test
+./run.sh eval
+./run.sh serve
+```
+
+Then open http://127.0.0.1:8047.
 
 ## Technical details
 
-Python 3.11, FastAPI, one static page, no database. State is in memory, per browser session.
+**Note checks.** A model note is run through a few narrow pattern checks, on rule ids, numbers and verdict words, and a template takes its place when one matches. Passing them does not prove a note true.
 
-| File | Job |
-|---|---|
-| `engine.py` | rules as data, verdicts, fail-safe on missing inputs, backtest and release checks |
-| `agent.py` | analyst note and rule drafting, with validators and an offline fallback |
-| `ops.py` | outage drill, percentiles, alerts |
-| `audit.py` | hash-chained log |
-| `evaluate.py` | per-pattern recall, false positive rate, validator cases, regression gate |
+**Rule draft checks.** A model draft with an unknown field or operator is replaced by the offline parser. A rough comparison of numbers with the request catches some other bad drafts. It does not compare fields or directions.
 
-Model output is rejected when a note cites a rule that did not fire, states a number that is not in the
-facts or contradicts the verdict, and when a drafted rule has an unknown field or operator or drops or
-invents a threshold. The note checks are pattern checks: they do not prove every sentence is true.
+**Drill.** Engine time is measured. The network wait for lookups is simulated.
 
-```
-./run.sh setup     # virtualenv
-./run.sh serve     # http://127.0.0.1:8047
-./run.sh test
-./run.sh eval      # offline, exits non-zero if the gate fails
-```
+**Audit.** Each entry after the first holds a hash of the one before. The log lives in memory, so it shows the idea and is not durable storage.
 
-Set `LLM_GATEWAY_URL` to an OpenAI-compatible endpoint to use a model; without it everything runs offline.
-
-Not covered: a real feature store, streaming ingestion, model-scored risk, authentication, and a durable
-audit store.
+**Not included.** A real feature store, streaming input, model-scored risk, sign-in and a database.
