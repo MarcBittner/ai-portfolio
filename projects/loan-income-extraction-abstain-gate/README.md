@@ -1,40 +1,91 @@
-# loan-income-extraction-abstain-gate
+# Pay-stub income check that leaves a blank when the reads disagree
 
-When income is pulled from a few hundred pages of pay stubs for a loan file, a missing number sends the file to a person, but a wrong number approves or denies a loan on bad data. This page reads one pay stub twice (the page's text layer and an OCR pass), lets a model propose the income fields, and has code accept a figure only when both reads give the identical number and the stub's own arithmetic holds (year-to-date against gross times pay period). Anything else must be null, with a flag and a queue note. Passing fields on is simulated.
+[![Live demo](https://img.shields.io/badge/live-demo-2ea44f)](https://loan-income-extraction-abstain-gate.demo.tanglement.ai)
+[![projects CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![License: Proprietary](https://img.shields.io/badge/license-proprietary-red.svg)](https://github.com/MarcBittner/ai-portfolio/blob/main/LICENSE)
+[![Python](https://img.shields.io/badge/Python-3776AB?logo=python&logoColor=white)](https://www.python.org/)
+[![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
 
-**Live:** https://loan-income-extraction-abstain-gate.demo.tanglement.ai · all data is made up.
+A wrong income figure can mislead a loan decision, so a blank is safer. This demo compares two typed versions of a pay stub, standing for
+PDF text and a scan, and works out monthly income. If their gross pay lines disagree, income stays blank.
 
-## Try this (about three minutes)
+**Live demo: [loan-income-extraction-abstain-gate.demo.tanglement.ai](https://loan-income-extraction-abstain-gate.demo.tanglement.ai)**
 
-1. **A clean biweekly stub.** Press "Run it": both reads agree, year-to-date fits 13 periods, monthly income is 6,250.01 (26 periods a year, divided by 12). Press the pass button.
-2. **A scanned stub where the reads disagree.** 2,884.62 against 2,834.62. The gross pay is null, income is null, the flag is *reads-disagree*, and the underwriter queue says to re-scan. Under "Bad proposals", press *Pick the text-layer figure when the reads disagree*: rejected.
-3. **Reads agree, year-to-date does not.** A bonus or second job inflates year-to-date; period gross alone is not salary, so no income is produced. *Compute income although YTD does not fit* is rejected.
-4. **Semi-monthly stub.** 24 periods a year; *Use 26 periods for a semi-monthly stub* is rejected, as is *Multiply a biweekly stub by 2*.
-5. **A photo of a stub, nothing legible.** The page abstains and routes it to a person.
-6. Press **Ask the model first** on any case to see the shared small model propose the fields; code verifies it.
+All pay stubs and amounts are invented.
 
-## Why it is built this way
+![A clean pay stub with its proposed fields and checks](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/loan-income-extraction-abstain-gate/docs/main.webp)
 
-- The cost of the two errors is not symmetric, so the verifier makes null a first-class answer and refuses a plausible number that only one read supports.
-- Two independent reads are a cheap check that catches the digit errors OCR makes; the stub's own year-to-date line is a free second check on the arithmetic.
-- Each page is a separate verified step, so a failure on page 40 does not redo pages 1 to 39. The durable-run mechanics (saved steps, resume after a killed worker) are shown in the durable-agent-run-sandbox demo in this repo.
+## Try it
 
-## Run it locally
+1. Select **A clean biweekly stub** and press **Run it**. Monthly income is 6,250.01, with a list of ticked checks. A display flaw shows failure text under some ticks.
+2. Press **Pass fields to the income calculation (simulated)**. The audit table shows recent decisions.
+3. Select **A scanned stub where the reads disagree** and press **Run it**. Gross pay and income are null, and the queue asks for a re-scan or the PDF stub.
+4. Press **Pick the text-layer figure when the reads disagree**. The page shows it as rejected, with the failed check.
+5. Select **Reads agree, year-to-date does not** and press **Run it**. No income figure appears, and the queue asks for the prior stub and an employer letter.
+
+## What it does
+
+| Part | What it does |
+|---|---|
+| Cases | Five made-up stubs, including a semi-monthly one and an unreadable one |
+| Run it | For a readable stub, code works out the fields and checks them |
+| Ask the model first | A language model proposes the fields and code checks them |
+| Bad proposals | Five hand-written wrong answers to send through the checks |
+| Underwriter queue | Next steps written by code |
+| Audit | Recent decisions |
+| Eval | Results for the cases and wrong answers |
+
+## How the AI is kept honest
+
+- **A model proposal is marked verified only if its figures match the code's.** `verify` compares gross pay, year-to-date and monthly income with values the code works out itself. The limit: flags are compared loosely, the model's note is checked only for type and length, and extra fields are not checked. An accepted proposal is shown with both.
+- **Gross pay needs two matching reads.** The amount on the "Gross pay this period" line must be equal in both, or gross pay and income are null. The limit: an error that is the same in both reads gets past this check.
+- **Year-to-date must fit the pay period.** When both reads give the same year-to-date, a gap over 1% from gross pay times the period number blanks income. The limit: if the two year-to-date amounts differ, this check is skipped and income can still be filled in.
+- **Some failed model calls fall back to the code's answer.** This covers an unset gateway and its offline tier. The limit: some other odd replies make the request fail with no result.
+
+![A hand-written wrong answer rejected by the checks](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/loan-income-extraction-abstain-gate/docs/after.webp)
+
+In **Run it**, the code checks its own answer, so those ticks are expected.
+
+## Architecture
+
+```mermaid
+flowchart LR
+  B[Browser page] --> A[FastAPI app]
+  A --> E[engine.py]
+  E --> R[domain.py: rules and checks]
+  E -->|Ask the model first| G[Model gateway, optional]
+  A --> M[(Runs and audit in memory)]
+```
+
+## Stack
+
+| Layer | Choice |
+|---|---|
+| App | Python 3.11 or newer, FastAPI, Pydantic, Uvicorn |
+| Page | One static HTML file |
+| AI | An outside gateway with a chat-completions address, set by `LLM_GATEWAY_URL` |
+| Tests | pytest |
+
+## Run it
+
+Needs Python 3.11 or newer.
 
 ```bash
 cd projects/loan-income-extraction-abstain-gate
+python3 -m venv .venv && . .venv/bin/activate
 pip install -e ".[dev]"
-PYTHONPATH=src uvicorn gate.api:app --port 8080
-PYTHONPATH=src python -m gate.evaluate      # exits 1 if the gate fails
 pytest -q
+PYTHONPATH=src python -m gate.evaluate
+PYTHONPATH=src uvicorn gate.api:app --port 8080
 ```
 
-Set `LLM_GATEWAY_URL` to turn on "Ask the model first". Everything else is identical without it.
+Then open port 8080 on your machine. Without `LLM_GATEWAY_URL`, **Ask the model first** on the clean stub shows the code's answer and says the variable is not set.
 
 ## Technical details
 
-- **Stack:** Python 3.11, FastAPI, one static page. State is in memory; 256 MB container, `GET /health`, `$PORT`.
-- **Rules** (`domain.py`): a figure counts only when the text layer and the OCR pass print the same digits; YTD must be within 1% of gross times the pay period number; periods per year weekly 52, biweekly 26, semi-monthly 24, monthly 12.
-- **Verifier:** each field appears in both reads, equals the agreed value or null, monthly income equals the recomputed value, flags match.
-- **Eval:** 10 checks (5 cases incl. one abstain, 5 wrong extractions), `python -m gate.evaluate`.
-- **Shared model:** the proposal comes from the shared gateway; the UI labels the tier that answered, and falls back to the deterministic answer when the reply is unusable or fails verification.
+- **No real document reading:** there is no upload, PDF parsing or OCR. Both reads, the pay frequency and the period number are typed into `domain.py`.
+- **Unreadable case:** it is skipped because its case ID is on a list, not because the code judges legibility. The model is not asked.
+- **Periods per year:** weekly 52, biweekly 26, semi-monthly 24, monthly 12.
+- **Approvals:** the pass button can appear when income is blank. No loan system is connected.
+- **Privacy:** there is no sign-in, and visitors share one audit list. When a model is asked, the visitor's network address, as the server sees it or as a forwarding header gives it, goes to the gateway.
+- **Storage:** runs and decisions live in memory and are lost on restart.
