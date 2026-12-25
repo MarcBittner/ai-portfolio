@@ -1,45 +1,90 @@
-# training-storage-advisor
+# Training Storage Advisor
 
-A storage advisor for AI training clusters. It reads how datasets and checkpoints are used, finds what is wasting GPU time or money, and proposes the change with the exact numbers, a diff, and a safety check. Nothing is applied until a person approves it, and every step is logged.
+[![Live demo](https://img.shields.io/badge/live-demo-2ea44f)](https://training-storage-advisor.demo.tanglement.ai)
+[![projects CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![License: Proprietary](https://img.shields.io/badge/license-proprietary-red.svg)](https://github.com/MarcBittner/ai-portfolio/blob/main/LICENSE)
+[![Python](https://img.shields.io/badge/Python-3776AB?logo=python&logoColor=white)](https://www.python.org/)
+[![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
 
-**Live:** https://training-storage-advisor.demo.tanglement.ai · Synthetic cluster, fictional names and prices.
+Teams that train AI models pay for graphics processors that sit waiting when storage is slow. This app studies a simulated cluster, finds what wastes time or money, and proposes each change with its cost, its effect and safety checks.
 
-![The advisor on the seeded cluster](docs/screenshot.png)
+**Live demo: [training-storage-advisor.demo.tanglement.ai](https://training-storage-advisor.demo.tanglement.ai)**
 
-## Try this (about 3 minutes)
+The cluster and its prices are invented. Applying a change only changes the simulation.
 
-1. Press **1. Analyze the cluster**. Five problems appear, ordered by dollars: a dataset on slow object storage starving 512 GPUs, 48 KB files hitting the flash tier's metadata ceiling, every checkpoint of a long run kept, 210-day-idle data on flash, and the flash tier filling up faster than new capacity can arrive.
-2. Press **2. Open the big change**. Moving the starved dataset to flash is **blocked**: 64 TB is over the 50 TB per-change limit and would leave the flash tier 91% full. Approve is refused; the attempt is in the audit log.
-3. Press **3. Fix it in safe steps**. A 32 TB first wave passes. Approve it, then Apply (simulated). Findings are recomputed. The second wave is still blocked on headroom until you open the idle-data demotion and apply that first; applying it also shrinks the capacity order the advisor proposes (130 TB down to 80 TB), because 48 TB of flash is freed.
-4. Press **4. Checkpoint retention simulator**, then **Use recommended**: 96 checkpoints (80.64 TB) become 18 (15.12 TB), with a gap of at most 6 hours between kept checkpoints. Change the numbers to see cost, rollback and the time each save blocks the job.
-5. Press **5. Show the eval**: per-class precision and recall over generated clusters with injected faults and near-miss negatives.
-6. Use **Your own dataset** to type a size, tier, file size and read rate and get the same analysis.
+![The cluster's cost figures and the list of findings](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/training-storage-advisor/docs/main.webp)
 
-The explanation text can come from a free hosted model. The page says which model answered, and shows "offline rules" when none did or when its answer used a number the code did not compute.
+## Try it
 
-## Why it is built this way
+1. Press **1. Analyze the cluster**. Five findings appear, led by a dataset on slow storage that leaves $18,496 a day of processor time idle.
+2. Press **2. Open the big change (blocked)**. Moving 64 TB to flash fails two checks: change size and destination headroom. **Approve** is switched off.
+3. Press **3. Fix it in safe steps**. A first wave of 32 TB passes. Press **Approve**, then **Apply (simulated)**. The second wave now shows as blocked. Open the finding that begins "Demote eval-archive-2025", approve and apply it, and the second wave passes. The proposed capacity order falls from 130 TB to 80 TB.
+4. Press **4. Checkpoint retention simulator**, then **Use recommended**. Saved checkpoints go from 96 (80.64 TB) to 18 (15.12 TB), with at most 6 hours between them.
+5. Press **5. Show the eval** to see precision and recall for each kind of finding.
 
-- **The code decides, the model explains.** Throughput, stall, cost, forecast and retention come from small tested functions. A model reply is kept only if every figure in it appears in the computed facts.
-- **Changes are proposals.** Each has a diff, a before and after, and a blast-radius check (change size, destination headroom, active readers). Approve then apply, both audited.
-- **Findings are recomputed from the applied changes**, so an earlier change can unblock or remove a later one.
-- **Works offline.** No key is needed; the free model is an optional switch.
+## What it does
 
-## Run locally
+| Part | What it does |
+|---|---|
+| Cluster now | Idle processor cost, storage bill, days until flash is 95% full, tiers and datasets |
+| Findings | Starved datasets, small files, idle data, excess checkpoints and capacity running out |
+| Proposed change | A diff, the computed effect, the safety checks, an explanation, then approve and apply |
+| Audit log | Approvals, applied changes and some refusals, for your browser tab |
+| Checkpoint retention simulator | Count, size, cost and worst gap for a keep policy you choose |
+| Your own dataset | A speed and cost check on one dataset that you describe |
+| Eval | Scores the findings on generated clusters with planted faults |
+
+## How the AI is kept honest
+
+- **Code computes the findings, and the model only words the explanation.** Throughput, cost, forecast and retention are plain functions. The limit: each storage tier is a few numbers, far simpler than a real system.
+- **A model reply is screened for new figures.** A reply that adds a figure such as 77 is replaced by computed text. The limit: beside a correct figure, single digits and numbers written as words pass. Meaning is not checked.
+- **A change that fails a check is refused approval.** Apply also needs an earlier approval. The limit: there is no sign-in, and the server runs no safety or approval check on the list of applied changes your page sends.
+- **Findings are worked out again after each change.** That is why a wave that fails the headroom check can pass after space is freed. The limit: the advisor plans one step at a time and does not search for the best order.
+
+![The blocked move, its two failed checks and the smaller first wave](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/training-storage-advisor/docs/after.webp)
+
+## Architecture
+
+```mermaid
+flowchart LR
+  B[Browser page] --> A[FastAPI app]
+  A --> V[advise.py: findings and checks]
+  V --> S[sim.py: throughput, cost, retention]
+  A --> D[data.py: invented cluster]
+  A --> E[explain.py: number check]
+  E --> L[llm.py] -->|LLM_GATEWAY_URL| M[Model gateway]
+  A --> Q[evaluate.py]
+```
+
+## Stack
+
+| Layer | Choice |
+|---|---|
+| Server | Python 3.11, FastAPI, Pydantic, Uvicorn |
+| Page | One static HTML file, no build step |
+| State | approved changes and audit entries in memory, no database |
+| AI | A chat completions request to a gateway you configure |
+| Tests | pytest |
+
+## Run it
+
+Needs Python 3.11 or later and bash. Run these from this project's folder.
 
 ```bash
-cd projects/training-storage-advisor
 ./run.sh setup
-./run.sh demo      # the five findings in the terminal
-./run.sh serve     # http://127.0.0.1:8021
 ./run.sh test
 ./run.sh eval
+./run.sh serve
 ```
+
+Open http://127.0.0.1:8021. For model explanations, set `LLM_GATEWAY_URL` to a gateway that serves `/v1/chat/completions` and picks the model. Without it, the explanation is computed text.
 
 ## Technical details
 
-- Python 3.11, FastAPI, pydantic; one static page, no build step; no database. Cluster state is rebuilt from the seed plus the list of applied change ids the page sends, so the server holds only approvals and an audit log per session (300 sessions kept). Container: `Dockerfile`, serves on `$PORT`, `GET /health`.
-- `sim.py`: placement across tiers; a dataset's read demand is split by placement, each part is capped by tier metadata operations per second times average file size, then tier bandwidth is shared proportionally. Stall is the shortfall; idle GPU cost is GPUs x 24 x hourly price x stall. Capacity forecast is a least-squares slope over 30 days of usage, giving days to 95% full. Retention policy: keep the last N, every K-th and the final checkpoint; the simulator returns kept count, TB, monthly cost, worst gap and the save time against tier write speed.
-- `advise.py`: five detectors (bandwidth-starved dataset on a non-flash tier, metadata-limited small files, idle data on flash with no reader, retention that keeps at least 1.5x the recommended amount and saves at least $100/month, days to full below the 42-day procurement lead time). `blast()` checks size against the per-change limit, destination utilisation against 90%, and active readers; a blocked promotion offers a first wave. `converge()` applies every passing proposal until none remain.
-- `explain.py`, `llm.py`: client for the shared free gateway (`LLM_GATEWAY_URL`, `POST /v1/chat/completions`), visitor id forwarded; tiers `fallback` and `offline` are labelled. Number validator: every figure of two or more digits in the reply must occur in the computed facts.
-- `evaluate.py`: the seeded cluster against its answer key plus 60 generated clusters (injected faults at 40% per class, near-miss negatives such as 8% stall, 60-day idle data, 3% metadata overshoot, 60-day forecast). Gate: precision and recall at least 0.95 per class, and applying all proposals leaves no findings in at least 90% of clusters. The generator was written alongside the detectors, so this is a regression guard, not a benchmark.
-- Limits: a tier is one aggregate bandwidth and metadata figure, not a model of Ceph placement groups, VAST protocol servers or the network; the forecast is linear; migration time is size over a fixed copy rate. Real use would feed these from measured telemetry.
+- **The simulation:** a dataset's demand is split across tiers, capped by metadata rate times file size, then tier bandwidth is shared. Idle cost per day is processors times 24 hours times hourly price times the shortfall.
+- **The checks:** a promotion, demotion or repack moves at most 50 TB and leaves the destination at most 90% full. A move to cold storage also needs no active reader. A retention change must keep the last 3 and leave gaps of at most 6 hours.
+- **The forecast:** the growth rate over 30 days of flash use, applied to current use. On the cluster, an order is proposed when flash reaches 95% sooner than the 42-day lead time.
+- **Privacy:** with the explanation box ticked and a gateway set, the computed facts and your network address are sent to it.
+- **Eval:** the seeded cluster plus 60 generated ones. The generator was written alongside the detectors, so it guards against regressions and is not a benchmark.
+- **Sessions:** the server keeps audit logs for 300 browser sessions, and a restart clears them.
+- **Not included:** reading real telemetry, or changing a real storage system.
