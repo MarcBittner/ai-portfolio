@@ -1,46 +1,89 @@
-# facility-telemetry-copilot
+# Data-centre alarm copilot
 
-An operations copilot for a data-centre site that is being commissioned and run. It reads the equipment manuals and the live readings together, works out why a unit is out of range, shows the evidence it used, and proposes the fix. Nothing it proposes runs until a person approves it.
+[![Live demo](https://img.shields.io/badge/live-demo-2ea44f)](https://facility-telemetry-copilot.demo.tanglement.ai)
+[![projects CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![License: Proprietary](https://img.shields.io/badge/license-proprietary-red.svg)](https://github.com/MarcBittner/ai-portfolio/blob/main/LICENSE)
+[![Python](https://img.shields.io/badge/Python-3776AB?logo=python&logoColor=white)](https://www.python.org/)
+[![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
 
-**Live:** https://facility-telemetry-copilot.demo.tanglement.ai (open it on a phone too; the page is built for a narrow screen). All equipment and readings are synthetic and fictional.
+When a cooling or power unit raises an alarm, a site team has to find out why before touching it.
+This app reads the live readings, the event log and the equipment manuals together, names a
+likely cause with its evidence, and holds any change to the plant until someone approves it.
 
-## Try this (about 3 minutes)
+**Live demo: [facility-telemetry-copilot.demo.tanglement.ai](https://facility-telemetry-copilot.demo.tanglement.ai)**
 
-1. Press **1. Investigate the CDU alarm**. A cooling unit has low pressure. The agent lists what it did, step by step: scanned the readings, found when the change began, read the event log, tested six possible causes with pass/fail checks, and looked up the manual. It finds a pump speed setpoint changed during a commissioning step, and quotes the manual section. Click any evidence chip to see the exact readings, event or manual text behind it.
-2. Press **2. Propose the fix (waits for approval)**. The fix is proposed, not run. Press **Try to run without approval** and it is refused and logged. Press **Approve** and it runs in the simulator. The audit log below is hash-chained.
-3. Press **3. Generator alarm: expected?** The alarm falls inside an approved load-bank test and inside the manual's expected range, so the answer is **No action**.
-4. Press **4. Rack sensor spike**. One sample jumps 40 C in a minute while the neighbouring sensors, power and cooling do not move: a sensor fault, **No action**.
-5. Press **5. Show the eval**: 48 generated incidents across six causes, per-cause scores, the gate, and the ones it gets wrong. Chiller fouling is a slow drift buried in noise; in 3 of 8 cases the agent says "inconclusive, escalate" instead of guessing.
-6. Open **Ask the manual** to search the manuals directly.
+The equipment, manuals and readings are invented.
 
-Tick the optional box to let a free hosted model word the summary. The page says which model answered, and says so when its answer was rejected because it named the wrong unit or invented a number.
+![A cooling unit alarm traced to a changed pump setpoint](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/facility-telemetry-copilot/docs/main.webp)
 
-## Why it is built this way
+## Try it
 
-- **Code decides, the model words.** The cause, the numbers and the recommended actions come from tested detectors and the manual. A model only rephrases, and its text is kept only if it names the right equipment and uses no number the code did not produce.
-- **Every conclusion cites its evidence.** Evidence ids resolve to the reading slice, the log event or the manual section; the eval checks that every one does.
-- **Actions are gated.** Anything that changes plant state is proposed, approved by a person, simulated and written to a hash-chained log. Read-only checks need no approval.
-- **It knows when to stay quiet.** Expected alarms during planned work and single-sample sensor glitches produce no action; a case no hypothesis fits produces "escalate".
-- **Works offline.** No key is needed; the model switch is optional.
+1. Press **1. Investigate the CDU alarm**. **What the agent did** lists its steps, and the conclusion is a pump speed setpoint changed during commissioning. Click an evidence chip to see the readings, event or manual text behind it.
+2. On a first visit, press **2. Propose the fix (waits for approval)**, then **Try to run without approval**. It is refused and logged. Press **Approve** and it runs in the simulator.
+3. Press **3. Generator alarm: expected?** The alarm falls inside a planned load-bank test, so the answer is no action.
+4. Press **4. Rack sensor spike**. A brief jump with flat neighbouring readings is a sensor fault, also no action.
+5. Press **5. Show the eval**. Per-cause scores and the gate appear, and chiller fouling scores 5 of 8.
 
-## Run locally
+## Screens
+
+| Screen | What it does |
+|---|---|
+| Incident | Six invented alarms with readings, agent steps, tested causes, actions and an audit log |
+| Ask the manual | Searches the manual sections and shows the best matches |
+| Eval | Per-cause scores, gate values and the incidents it misses |
+
+## How the AI is kept honest
+
+- **Code picks the cause, and a model only words it.** Fixed checks test six causes, and the actions come from the manual section found for the winner. A model summary is dropped unless its text contains an involved unit's name. The limit: a reply with the wrong cause or the opposite advice can pass.
+- **The conclusion points at its evidence.** Evidence chips open the reading slice, log event or manual section, and the eval checks that each cited id resolves. The limit: an id that resolves does not prove the cause.
+- **A change to the plant waits for approval.** While a proposed action is held, running it before approval is refused and written to the audit log. The limit: there is no sign-in, and "operator" is a label.
+- **Some alarms get no action.** The guided generator test and sensor spike end that way, and three fouling test cases end in escalate. The limit: it knows only these written patterns, and some signal shapes make the request fail.
+- **The audit log is a hash chain.** Changing the action or event of a kept entry without recomputing the hashes breaks the check. The limit: the hash has no key, and dropping the newest entry is not noticed.
+
+![The evaluation gate with the fouling cases it could not decide](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/facility-telemetry-copilot/docs/after.webp)
+
+## Architecture
+
+```mermaid
+flowchart LR
+  B[HTML page] --> A[api.py: FastAPI]
+  A --> G[generate.py: invented incidents]
+  A --> Y[agent.py: cause checks]
+  Y --> D[detect.py: shape of a signal]
+  Y --> R[retrieve.py: manual search]
+  A --> C[actions.py: approval and audit]
+  A --> L[llm.py]
+  L -->|optional| M[Model gateway]
+```
+
+## Stack
+
+| Layer | Choice |
+|---|---|
+| Server | Python 3.11 or newer, FastAPI, Pydantic, Uvicorn |
+| Page | One static HTML file with its own script and SVG charts |
+| Manual search | BM25, written in the project |
+| State | Python memory |
+| Tests | pytest, plus an offline eval |
+| Container | A Dockerfile that runs the server |
+
+## Run it
+
+Needs Python 3.11 or newer. Run from this folder, then open http://127.0.0.1:8031.
 
 ```bash
-cd projects/facility-telemetry-copilot
 ./run.sh setup
-./run.sh serve     # http://127.0.0.1:8031
 ./run.sh test
 ./run.sh eval
+./run.sh serve
 ```
 
 ## Technical details
 
-- Python 3.11, FastAPI, pydantic; one static page (inline SVG charts, no build step, no database). State is in memory; the container is read-only apart from `/tmp`. `GET /health`, serves on `$PORT`.
-- `generate.py`: six incident generators (setpoint change, UPS capacity saturation, upstream chiller trip, load-bank test, sensor spike, condenser fouling), 120 one-minute samples per tag, regenerated from (scenario, seed); seed 0 is the guided one, other seeds vary onset, size and noise.
-- `detect.py`: baseline from the first 40 samples (median and MAD), 6-sigma threshold, shape as spike, step, drift or excursion, onset and size.
-- `agent.py`: fixed tool sequence (alarm, tag scan, change point, nearby events, hypotheses, manual search). Each hypothesis is a list of criteria, required or supporting, each with its evidence ids. A hypothesis is supported when all required criteria hold; ties and several supported hypotheses lower confidence. None supported gives "inconclusive".
-- `retrieve.py`: BM25 over 22 manual sections (title weighted); the recommended actions come from the retrieved section, not from the cause label.
-- `actions.py`: propose, decide, execute with an `NotApproved` refusal; audit entries chained with SHA-256 and verified on read; state is per browser session.
-- `evaluate.py`: 6 causes x 8 seeds (48 incidents), 12 manual questions. Gate: accuracy at least 0.9, every evidence id resolves, every mutating action passes the approval gate, no action for the two no-action causes, retrieval hit@1 at least 0.8. The incidents are authored alongside the rules, so this is a regression guard, not a benchmark of real plant data.
-- `llm.py`: client for the shared gateway (`LLM_GATEWAY_URL`); the visitor id is forwarded, and a `fallback` or `offline` tier is labelled as a small-model or rules answer.
-- Limits: no real protocol ingestion (BACnet, Modbus, MQTT) and no persistence; the operator identity is a placeholder.
+- **Data:** 120 one-minute readings per tag, rebuilt from the incident name and a seed. The page shows seed 0.
+- **Detection:** the first 40 readings give a baseline.
+- **Eval:** six causes on 8 seeds each, so 48 incidents, plus 12 manual questions. Three fouling cases come out inconclusive. The incidents were written alongside the rules, so it is a regression check, not a benchmark.
+- **Model:** set `LLM_GATEWAY_URL` to offer model wording through the checkbox at the top of the page. The app sends no key or model name. A visitor value goes along in a header. A refused connection or HTTP error leaves the built-in text; a reply in an unexpected shape can make the request fail.
+- **Manual answers:** a model answer is kept only if each citation in the recognised form is one of the top two sections.
+- **State:** actions and audit logs are kept in memory by session id, which the page holds per browser tab. Past 300 sessions the least recently used one is dropped, and a restart clears them.
+- **Not included:** real building protocols, stored history, or control of real equipment.
