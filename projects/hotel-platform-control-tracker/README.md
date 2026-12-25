@@ -1,48 +1,87 @@
-# Hotel platform control tracker
+# Hotel Platform Control Tracker
 
-A hotel software company holds guest data and takes payments, so it answers to SOC 2 auditors, PCI DSS, privacy law and every hotel group's security team. This shows how one piece of evidence can serve all of them: it is mapped once to controls in three frameworks, and the same evidence writes the answers to a customer's security questionnaire.
+[![Live demo](https://img.shields.io/badge/live-demo-2ea44f)](https://hotel-platform-control-tracker.demo.tanglement.ai)
+[![projects CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![License: Proprietary](https://img.shields.io/badge/license-proprietary-red.svg)](https://github.com/MarcBittner/ai-portfolio/blob/main/LICENSE)
+[![Python](https://img.shields.io/badge/Python-3776AB?logo=python&logoColor=white)](https://www.python.org/)
+[![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
 
-**Live:** https://hotel-platform-control-tracker.demo.tanglement.ai
+A hotel software company must prove its security to auditors and to each customer, with much the same proof.
+This app maps evidence to controls across three frameworks and answers a security questionnaire from it.
 
-Everything is synthetic.
+**Live demo: [hotel-platform-control-tracker.demo.tanglement.ai](https://hotel-platform-control-tracker.demo.tanglement.ai)**
 
-## Try it (about 3 minutes)
+The platform, evidence and vendors are invented. The mapping is an illustration, not an audit opinion.
 
-1. Click **EV-04**, the external vulnerability scan. It is out of date, and the controls and customer answer that depend on it light up.
-2. Press **Re-collect**. SOC 2 and PCI DSS both move up, and question Q5 becomes a Yes.
-3. Press **Expire** on **EV-02**, the MFA export. All three frameworks drop and an answer can no longer be sent.
-4. Click a question and press **Word it with a model**.
-5. Ask whether the company holds an ISO 27001 certificate. No control covers it, so it goes to a person.
-6. Read **Vendor and contract risk**: which contracts give a slower breach notice than the company promises its own customers.
+![Evidence, framework scores and the customer questionnaire](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/hotel-platform-control-tracker/docs/main.webp)
 
-## Why it is built this way
+## Try it
 
-- **Collect once, use many times.** Audits and customer reviews ask the same things in different words. Mapping evidence to controls once keeps the answers consistent.
-- **Old evidence is no evidence.** Every item has a shelf life. When it lapses, the control and the customer answer change the same moment.
-- **Code decides, the model words.** Verdicts come from tested code. A model draft is thrown away if it cites the wrong evidence, adds a number, claims a certification or hides a gap.
-- **No guessing.** A question no control covers is handed to a person.
+1. Click EV-04, the vulnerability scan. It is out of date, and the controls and answer that use it light up.
+2. Press **Re-collect** on it. The SOC 2 and PCI DSS scores go up and question Q5 becomes Yes.
+3. Press **Expire** on EV-02, the sign-in export. All three framework scores drop.
+4. Click a question and press **Word it with a model**. A note says what happened to the draft.
+5. Press **Ask** on the ISO 27001 question already typed in. The page marks it for a person.
 
-## What it is not
+## What it does
 
-There are no live connectors, and the framework mapping is a planning illustration, not the standard text or an audit opinion. Question routing is keyword matching, measured on a small labelled set.
+| Part of the page | What it does |
+|---|---|
+| Framework scores | Counts controls whose evidence is all current, for SOC 2, PCI DSS 4.0 and GDPR or CCPA |
+| Evidence and Controls | Lists each item with its age and the status of each control |
+| Questionnaire | Answers nine customer questions from the controls, and marks those that need review |
+| Ask your own | Matches a typed question of 3 to 300 characters to one of the nine, or marks it for a person |
+| Vendor and contract risk | Compares vendor contracts with the breach notice the company promises |
+| Eval | Scores the question routing on a small labelled list |
+
+## How the AI is kept honest
+
+- **Code decides each verdict.** A control counts when its evidence is within its shelf life. The limit: the dates are compared with a fixed day, 1 December 2026.
+- **A draft must cite evidence.** Where an answer has evidence, a draft that cites none is replaced by the code's text. The limit: a cited sentence can still be wrong.
+- **Unmatched questions are marked for a person.** Routing counts shared keywords, and a tie or no match is not answered. The limit: an uncovered question that shares a keyword can be answered anyway.
+
+![A model draft with its check result and the vendor findings](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/hotel-platform-control-tracker/docs/after.webp)
+
+## Architecture
+
+```mermaid
+flowchart LR
+  P[Page sends changed evidence] --> A[FastAPI]
+  A --> E[Status and answers in code]
+  A --> M[Model gateway, optional]
+  M --> V[Draft checks]
+  V --> P
+  E --> P
+```
+
+## Stack
+
+| Layer | Choice |
+|---|---|
+| App | Python 3.11 or newer, FastAPI, pydantic, Uvicorn |
+| Screen | One HTML page with its own script, no framework |
+| AI | An optional model behind a model gateway |
+| Tests | pytest |
+
+## Run it
+
+Needs Python 3.11 or newer. Run these from the project folder.
+
+```bash
+python3 -m venv .venv
+. .venv/bin/activate
+pip install -e ".[dev]"
+pytest -q
+uvicorn hpct.api:app --port 8080
+```
+
+Then open http://localhost:8080. Set `LLM_GATEWAY_URL` to the model gateway to get model wording.
 
 ## Technical details
 
-Python 3.11, FastAPI, one static page, no database. The server is stateless: the page sends which evidence you changed.
-
-```
-pip install -e ".[dev]"
-uvicorn hpct.api:app --port 8080    # http://localhost:8080
-pytest -q
-```
-
-- `src/hpct/data.py`: controls, evidence, questionnaire, vendors, labelled routing set
-- `src/hpct/engine.py`: control status, answers, vendor findings, routing, draft checks
-- `LLM_GATEWAY_URL`: optional OpenAI-style endpoint for the wording step; without it the code's own text is shown
-
-| Route | Does |
-|---|---|
-| `POST /api/program` | frameworks, controls, answers and vendors for a set of evidence changes |
-| `POST /api/ask` | routes a free-text question or escalates it |
-| `POST /api/draft` | model wording, checked |
-| `GET /api/eval` | routing results by class |
+- **State:** the server keeps none of your changes. The page sends which evidence you changed when it needs new figures, an answer or a draft.
+- **Privacy:** there is no sign-in. When configured, the gateway gets the question, the code's answer and the visitor's forwarded address.
+- **Code:** `data.py` holds controls, evidence, questions and vendors, and `engine.py` holds status, answers, routing and draft checks.
+- **Addresses:** the API includes `POST /api/program`, `/api/ask` and `/api/draft`, and `GET /api/eval`.
+- **Tests:** they cover evidence moving across frameworks, the draft checks, vendor findings and routing.
+- **Not included:** live connectors to real systems, or a database.
