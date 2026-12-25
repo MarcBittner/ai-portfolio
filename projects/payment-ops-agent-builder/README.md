@@ -1,40 +1,83 @@
-# payment-ops-agent-builder
+# Payment ops agent builder
 
-[![CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![Live demo](https://img.shields.io/badge/live-demo-2ea44f)](https://payment-ops-agent-builder.demo.tanglement.ai)
+[![projects CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![License: Proprietary](https://img.shields.io/badge/license-proprietary-red.svg)](https://github.com/MarcBittner/ai-portfolio/blob/main/LICENSE)
+[![Python 3.11](https://img.shields.io/badge/Python-3.11-3776AB?logo=python&logoColor=white)](https://www.python.org/)
+[![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
 
-Live: https://payment-ops-agent-builder-demo.tanglement.dev
+A payments operations team investigates double charges, matches payouts to the bank, reviews flagged payments and checks new merchants. Here the team writes that work down as a playbook, tests it on solved cases, and then lets an agent work the queue.
 
-![playbook, test results and queue](docs/screenshot.png)
+**Live demo: [payment-ops-agent-builder.demo.tanglement.ai](https://payment-ops-agent-builder.demo.tanglement.ai)**
 
-A payments operations team investigates double charges, matches payouts to the bank, reviews flagged payments and checks new merchants. Here the team writes that work down as a playbook, tests it on cases already solved, and only then lets an agent work the queue. All customers, payments and systems are invented.
+The customers, payments and systems are invented.
+
+![A playbook, its test results and the queue](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/payment-ops-agent-builder/docs/main.webp)
 
 ## Try it
 
-1. On **Payment investigation**, press **Run test cases**. It says **3 of 4 pass**. Under INV-102 the agent would refund a card hold that was never a charge. **Show steps** shows what it read.
-2. Under **New rule** pick `captured charges`, `is`, type `1`. Then pick `open authorizations`, `at least`, type `1`. Set **then** to **Explain the card hold** and press **Add rule at top**.
-3. Press **Run test cases** again: **4 of 4 pass**. Press **Publish agent**.
-4. Press **Run agent on the queue**. INV-201 is done. INV-203 is **needs approval**, because $2,400.00 is over the team limit. Press **Approve action**.
-5. Look at **Writes sent to your systems**: one refund for each double charge, none for the card hold. **Write case note** on any case gives a short summary.
+1. On **Payment investigation**, press **Run test cases**. It says 3 of 4 pass: under INV-102 the agent would refund a card hold.
+2. Under **New rule** pick captured charges, is, 1. Then pick open authorizations, at least, 1. Set then to **Explain the card hold** and press **Add rule at top**.
+3. Press **Run test cases** again, which says 4 of 4 pass. Press **Publish agent**.
+4. Press **Run agent on the queue**. INV-203 needs approval, because $2,400.00 is over the team limit. Press **Approve action**.
+5. Look under **Writes sent to your systems**: a refund for each double charge, none for the card hold. **Write case note** on a case gives a short summary.
 
-The tabs at the top switch to reconciliation, fraud review and underwriting.
+## What it does
 
-## Why it is built this way
+| Part | What it does |
+|---|---|
+| Payment investigation | Charged twice or refund missing: refund, explain or hand to a person. |
+| Reconciliation | A payout that does not line up with the ledger and the bank. |
+| Fraud review | Release a payment, block a card or hand it to a reviewer. |
+| Underwriting | Recommend a merchant decision for a person to sign. |
 
-- The team owns the playbook, so ops staff can change how the agent behaves without an engineer.
-- Publishing needs every solved case to pass on that exact playbook. An edit after the test blocks it until the test runs again.
-- Money and credit decisions have limits in code that a playbook cannot remove. Anything over the limit waits, and each case can write only once per operation.
-- Rules decide and the language model only summarises. A summary that adds a number, denies something or offers an opinion is replaced by a plain template.
+## How the AI is kept honest
+
+- **Rules decide and the model summarises.** The first matching rule in your playbook picks the outcome. Limit: a case no rule matches goes to a person, and a wrong rule that passes its test cases still runs.
+- **Publishing needs the tests to pass.** The playbook must pass each solved case as it stands, and an edit after the test blocks publishing until the test runs again. Limit: the solved cases are few.
+- **Code limits money and signatures.** A refund or fee over the team limit waits, the limit cannot exceed $500, and card blocks and merchant decisions wait for a person. Limit: there is no sign-in, so a visitor is the person.
+- **A model note is filtered.** A note with a new number in digits, or with listed words of denial or opinion that are not allowed, is replaced by a template. Limit: the filter is a word list and can miss other wrong wording.
+
+![The queue after approval, with the writes sent](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/payment-ops-agent-builder/docs/after.webp)
+
+## Architecture
+
+```mermaid
+flowchart LR
+  B[Browser page] --> A[FastAPI app]
+  A --> P[Playbook and tests]
+  P --> R[Agent runs the lookups and first rule]
+  R --> G[Limits and approval]
+  G --> S[Simulated systems]
+  R -. case note .-> M[Model gateway]
+```
+
+## Stack
+
+| Layer | Choice |
+|---|---|
+| App | Python 3.11, FastAPI, Uvicorn, Pydantic, one HTML page |
+| Model | An optional chat-completions gateway, with a template without it |
+| Storage | In memory, a workspace per browser tab |
+| Tests | pytest |
+
+## Run it
+
+Needs Python 3.11 or newer.
+
+```bash
+cd projects/payment-ops-agent-builder
+pip install -e ".[dev]"
+pytest -q
+uvicorn opsagents.api:app --port 8080     # open http://127.0.0.1:8080
+```
+
+Set `LLM_GATEWAY_URL` to a model gateway to have a model write case notes.
 
 ## Technical details
 
-- Python 3.11 and FastAPI, one page of plain JavaScript. REST API at `/docs`.
-- `connectors.py` holds the tool list for the processor, ledger, bank, support desk and data warehouse. Each read returns facts plus a line of evidence. In a real deployment each one calls the customer's API.
-- `playbook.py` validates lookups, rules and limits. `agent.py` runs the tools, applies the first matching rule, then the guardrails.
-- `LLM_GATEWAY_URL` points at an OpenAI-compatible endpoint. Without it the template is used.
-- State is held in memory, one workspace per browser tab, and is lost on restart.
-- Tests (pytest) cover the failing case, the publish gate, approval and repeat approval, the limit ceiling, tool scope and the note check.
-- Not included: real system connections, sign-in, a database, rules with "or".
-
-```sh
-docker build -t payment-ops-agent-builder . && docker run -p 8080:8080 payment-ops-agent-builder
-```
+- **Tools:** `connectors.py` holds simulated reads for a processor, ledger, bank, support desk and data warehouse. A real deployment would call the customer's systems.
+- **Writes:** a write is recorded under the case and operation, so a repeat of it is not recorded again.
+- **Privacy:** workspaces are held in memory, up to 200, under an id the browser makes. With a gateway set, the evidence lines for a case are sent to it, without the customer's own message.
+- **Tests:** the pytest file covers the failing case, the publish gate, approval, the limit ceiling, tool scope and the note filter.
+- **Not included:** real system connections, sign-in, a database, rules with "or".
