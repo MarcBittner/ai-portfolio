@@ -33,14 +33,14 @@ a small model can take a while.
 | Part | What it does |
 |---|---|
 | Requirement | Three samples or your own text, cut to 2000 characters |
-| Rules found | Six fixed rules, who found each one and the sentence that matched |
-| Spec summary | Two sentences from a model, or a template from the enforced rules |
-| Generated GraphQL schema | A schema that follows the ticked rules |
+| Rules found | Six fixed rules, who found each one and, for keyword matches, the first sentence that matched |
+| Spec summary | A summary from a model, or a template built from the keyword matches when you press Analyze |
+| Generated GraphQL schema | A schema generated from the chosen rules |
 | Attack scenarios | One attack per rule, plus a reference flow that checks the balances |
 | Eval | Precision and recall of the keyword rules, with a pass or fail gate |
 
 The six rules are: free to families, approved slot only, no negative minutes, blocked contacts, slot length
-and a retried request making one call.
+and idempotent connect.
 
 ## How the AI is kept honest
 
