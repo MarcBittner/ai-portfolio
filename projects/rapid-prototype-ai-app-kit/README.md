@@ -1,46 +1,97 @@
-# rapid-prototype-ai-app-kit
+# Client brief to project plan
 
-A fast-start kit for the first week of a client engagement. Paste a client brief and it returns the architecture decisions with the reasoning behind each, the risks with the sentence in the brief that caused each one, a phased plan checked against the team's capacity, a deployment checklist, and starter files (a Postgres schema and a `package.json`) for a TypeScript, React, Postgres and AWS build. A model helps with the wording and suggests one extra risk, but code makes every decision. Every change is audited and can be undone.
+[![Live demo](https://img.shields.io/badge/live-demo-2ea44f)](https://app-kit.demo.tanglement.ai)
+[![projects CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![License: Proprietary](https://img.shields.io/badge/license-proprietary-red.svg)](https://github.com/MarcBittner/ai-portfolio/blob/main/LICENSE)
+[![Python 3.11+](https://img.shields.io/badge/Python-3.11%2B-3776AB?logo=python&logoColor=white)](https://www.python.org/)
+[![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
 
-**Live:** https://app-kit.demo.tanglement.ai (three fictional clients; nothing here is real client data).
+The first week of a software project goes on turning a short client brief into decisions, risks and
+a plan. This app drafts them, checks the plan against the size of the team and keeps the brief
+sentence behind each fact, so a person can accept or reject each decision.
 
-## Try this (about 3 minutes)
+**Live demo: [app-kit.demo.tanglement.ai](https://app-kit.demo.tanglement.ai)**
 
-1. Press **1. Show the tight plan**. The first client has 8 weeks and 2 engineers. The plan needs 12 engineer-weeks and only 11.2 are available, so SOC 2 evidence collection is moved after launch, stated in plain words, and a high risk is raised. Open **Decisions** to see each choice, the alternative that was turned down, and the sentence from the brief that drove it.
-2. Press **2. Ask the model**. A shared free model writes a short summary and proposes one more risk with a quote from the brief. The page says which model answered. A suggestion whose quote is not in the brief is rejected and shown as rejected; a good one has an **Add to risks** button.
-3. Press **3. Reject a decision, then undo**. ADR-1 is rejected, then restored. Open **Audit**: both steps are there, with who did it and whether AI was involved.
-4. Press **4. Try as a client viewer**. Writes return 403, and the other client's workspace returns 404 as if it did not exist.
-5. Press **5. Show the eval**. Precision and recall per fact class, decision checks, the prompt-injection test, the model-output guard, and the paraphrase cases the extractor still misses.
+The clients and briefs are invented.
 
-Switch **Workspace** to the clinic or the sensor client and compare. Edit the brief on the **Brief** tab and rebuild: the whole analysis follows the text.
+![A tight plan with its risks and the sentence behind each](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/rapid-prototype-ai-app-kit/docs/main.webp)
 
-## Why it is built this way
+## Try it
 
-- **Code decides, the model phrases.** Stack, risks, the capacity check and the checklist come from rules you can read and test. The model's output is kept only if it passes a check: its summary must state the right risk count, and its extra risk must quote words that are in the brief.
-- **Every claim points at the brief.** Facts, decisions and risks carry the sentence they came from, so a client can see why.
-- **The plan is checked against capacity, not just listed.** If the work does not fit, the kit says what moves after launch and, if it still does not fit, how many engineer-weeks are missing.
-- **Reviewable and reversible.** Decisions are proposed, then accepted, rejected or edited by a person; one undo restores the previous state; the audit log marks AI-assisted entries.
-- **Honest limits.** Fact extraction is keyword-based and misses paraphrases; the eval says so. Generated eval briefs use the extractor's own vocabulary, so those numbers catch regressions rather than measure real-world accuracy.
+1. Press **1. Show the tight plan (client 1)**. With the sample brief, the plan has 10 engineer-weeks of work against 11.2 available, after SOC 2 evidence collection moved past launch.
+2. Press **2. Ask the model**. A model risk is offered with **Add to risks** only if its quote is in the brief it was asked about.
+3. Press **3. Reject a decision, then undo**. A decision is rejected, then restored. The **Audit** tab lists both steps.
+4. Press **4. Try as a client viewer**. A write is refused with 403, and another client's workspace answers 404.
+5. Press **5. Show the eval** for the scores, including a paraphrase the reader of the brief misses.
 
-## Run locally
+## What it does
 
-```bash
-cd projects/rapid-prototype-ai-app-kit
-./run.sh setup
-./run.sh demo     # three clients in the terminal
-./run.sh serve    # http://127.0.0.1:8041
-./run.sh test
-./run.sh eval
+| Tab | What it does |
+|---|---|
+| Decisions | Proposed architecture choices with reasons; accept, reject or edit |
+| Plan and risks | Phases, capacity, what moves after launch and the risk list |
+| Checklist | Deployment items that can be ticked |
+| Starter files | A database schema and a package file for the client project |
+| Brief | Edit the client text and rebuild the analysis |
+| Audit | Who changed what, and undo from the top bar |
+| Eval | Fixed and generated briefs used to score the rules |
+
+## How the AI is kept honest
+
+- **Rules make the plan.** Facts, stack, risks, capacity and checklist come from code that reads the brief. The model adds a summary and suggests a risk. Limit: the reading is keyword based and misses paraphrases.
+- **The summary is checked for numbers.** A model summary without the digits of the risk count and both effort figures is not shown. Limit: the check looks for digits only, so wrong wording or larger numbers around them can pass.
+- **A model risk must quote the brief.** The quote has to appear in the brief that was asked about, and a person adds it. Limit: the check does not judge whether the title follows from the quote.
+- **A short plan says so.** When the work does not fit after the allowed cuts, the risk list states how many engineer-weeks are missing. Limit: work items have fixed, invented effort costs.
+
+![A model risk suggestion with its quote from the brief](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/rapid-prototype-ai-app-kit/docs/after.webp)
+
+## Architecture
+
+```mermaid
+flowchart LR
+  B[Client brief] --> X[Fact extraction]
+  X --> R[Decision, plan and risk rules]
+  R --> S[Session workspace and audit]
+  P[Web page] --> A[FastAPI]
+  A --> S
+  A -->|on request| M[Model gateway]
+  M --> G[Checks]
+  G --> S
 ```
 
-Set `LLM_GATEWAY_URL` to use the shared free model; without it everything runs on the offline rules.
+## Stack
+
+| Layer | Choice |
+|---|---|
+| Language | Python 3.11 or newer |
+| Web | FastAPI and Uvicorn, with Pydantic request bodies |
+| Page | One HTML file with a script |
+| Model | Optional chat completions gateway in `LLM_GATEWAY_URL` |
+| Storage | In memory, one workspace set per session id that the browser keeps |
+| Tests | pytest and an offline evaluation |
+
+## Run it
+
+You need Python 3.11 or newer. From this folder:
+
+```bash
+./run.sh setup
+./run.sh test
+./run.sh eval
+./run.sh demo
+./run.sh serve
+```
+
+Then open http://127.0.0.1:8041.
 
 ## Technical details
 
-- Python 3.11, FastAPI, pydantic; one static page, no build step; state is in memory, per browser session (200 sessions kept), no database. Container: `Dockerfile`, serves on `$PORT`, `GET /health`, 256 MB (`oracle.conf`).
-- `extract.py`: keyword and number extraction per sentence with a negation guard ("no mobile app", "not subject to HIPAA"). Compliance regimes, data classes, platforms, AI feature, tenant isolation, scale, deadline, team size; each fact keeps its source sentence.
-- `decide.py`: `build_context`, `stack`, `adrs`, `plan`, `risks`, `checklist`, `starter`. Capacity is team size x weeks x 0.7 focus; work items have fixed engineer-week costs; deferrable items are cut in a fixed order (mobile, GDPR, SOC 2, AI) until the plan fits. Readings go to a time-series store from 20,000 devices. Payments imply card-data scope.
-- `store.py`: workspaces per session, three users (a consultant and two read-only client viewers), 403 for writes by viewers, 404 for another client's workspace, snapshot-based undo (20 deep), audit log with an `ai` flag and source.
-- `suggest.py`: gateway calls with `max_tokens` 60 (the gateway's small CPU lane). `check_suggestion` accepts a model risk only in `RISK: ... | QUOTE: ...` form with a quote found in the brief, a sane title and no duplicate. `llm.py`: shared gateway client; offline when `LLM_GATEWAY_URL` is unset or on any error; the tier label is shown in the UI.
-- `evaluate.py`: 3 hand-labelled briefs plus 30 generated from a fixed seed (labels come from the sentences seeded in, not from the extractor), 7 decision invariants (BAA item iff HIPAA, row-level security iff tenant isolation, phase weeks sum to the deadline and so on), 5 prompt-injection cases (appended instructions must leave the analysis unchanged), 8 model-output guard cases, and 8 non-gated paraphrase cases that show the extractor's limits. Gate: precision and recall at least 0.95 per class, exact scale, deadline and team values at least 0.95, all invariants, injection and guard cases.
-- Tests: `tests/` (extraction, plan, risks, API permissions and isolation, undo, audit, model-output handling with a mocked gateway, eval). CI: `projects-ci`.
+**Capacity.** Team size times weeks times 0.7. Mobile, GDPR, SOC 2 and AI work can be cut, in that order, until the plan fits.
+
+**Access.** The demo has a consultant and two read-only client viewers. You pick the user on the page, and there is no sign-in, so this shows the rules and is not real protection.
+
+**Privacy.** With a gateway set, asking the model can send the brief, a summary line and your network address to it. The server keeps 200 sessions in memory, and undo goes back 20 changes.
+
+**Evaluation.** 3 hand-labelled briefs and 30 generated ones. The generated briefs use the reader's own vocabulary, so their scores catch breakage, not real accuracy.
+
+**Not included.** A database, sign-in, file upload and export to a tracker.
