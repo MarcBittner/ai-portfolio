@@ -87,6 +87,6 @@ Set `LLM_GATEWAY_URL` to enable the tickbox that asks the model.
 - **Rules:** model access through a gateway, data residency, redaction of personal data, access-aware retrieval and approval of writes can block. An eval step, monitoring, a fallback, an availability target of 99.9 or higher and safe handling of repeated events ask for review.
 - **Verdict order:** needs-info, block, review, pass. A known blocking failure is still listed in the rows when the headline says needs-info.
 - **Fixed explanation:** for block and review it is built from the rule file, with up to three failing rules. Pass and needs-info have their own short texts.
-- **Model:** with the box ticked and a verdict of block or review, a title, the failing rules with their facts and the visitor's address go to the gateway. For facts posted by the page, the title is "Custom input".
+- **Model:** with the box ticked and a verdict of block or review, the request to the gateway includes a title, the failing rules with their facts and the visitor's address. For facts posted by the page, the title is "Custom input".
 - **Data:** no database. Edited facts are not saved.
 - **Not included:** reading a design document or diagram, sign-in, a record of decisions or an exception process.
