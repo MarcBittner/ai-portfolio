@@ -1,41 +1,98 @@
-# llm-gateway-detection-pipeline
+# Detection and response for an AI gateway
 
-Detection and response for an LLM gateway, in one page. It holds one synthetic day of logs from a gateway platform (virtual-key calls, an identity provider, GitHub, CI) with twelve attacks planted in it and three look-alikes that are not attacks. Detections written as versioned code run over the logs, each alert gets facts, a severity, response-time targets and a runbook, and a language model helps pick the next runbook step. A coverage report says what the logs cannot show.
+[![Live demo](https://img.shields.io/badge/live-demo-2ea44f)](https://llm-gateway-detection-pipeline.demo.tanglement.ai)
+[![projects CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![License: Proprietary](https://img.shields.io/badge/license-proprietary-red.svg)](https://github.com/MarcBittner/ai-portfolio/blob/main/LICENSE)
+[![Python 3.11+](https://img.shields.io/badge/Python-3.11%2B-3776AB?logo=python&logoColor=white)](https://www.python.org/)
+[![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
 
-Live: https://llm-gateway-detection-pipeline.demo.tanglement.ai
+A security team running a shared gateway to AI models has to spot stolen keys and abuse in its logs.
+This app runs detection rules over one invented day of logs, explains each alert, proposes a response,
+and shows what the logs cannot reveal.
 
-All names, addresses and keys are invented. The answer key is never read by the detections or the triage code.
+**Live demo: [llm-gateway-detection-pipeline.demo.tanglement.ai](https://llm-gateway-detection-pipeline.demo.tanglement.ai)**
 
-## What to try (about three minutes)
+All events, people, keys and addresses are invented.
 
-1. The page opens on the spend-spike alert. Read the facts (computed by code), the evidence events, the runbook and the model's pick of the next step. The page says which model tier answered.
-2. Press **Run scan**. Each detection runs as a step and raises its alerts; five reversible actions run automatically, the rest wait for a human. Open the **prompt-injection** alert: the prompts in the log are shown, and the model is shown none of them.
-3. Select **v1 (first draft)** and scan again: 14 alerts instead of 11. The three extra ones are a ticketed load test, a red-team scanner and a VPN exit in another country, labelled as decoys after the fact. Open **Detections** to see the one-line exclusion that v2 added for each.
-4. Run a scan and press **Kill switch**. The scan stops between steps and nothing further runs.
-5. **Limits**: ask for a key of another organisation, the corporate NAT address, or log deletion. All are refused by code.
-6. **Coverage gaps**: the CI source is not collected (so an OIDC token abuse is invisible), the gateway shipper was silent for 150 minutes after someone switched log export off, and two fields a rule wants are missing. **Eval** counts the CI attack as a miss: 11 of 12 found.
+![The alerts of one scan and the case for one of them](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/llm-gateway-detection-pipeline/docs/main.webp)
 
-## Why it is built this way
+## Try it
 
-- **Detections are data, reviewed like code.** `rules.json` holds each rule's filter, exclusions, grouping, window and threshold, with a version and a note on what changed. A runbook is part of every rule.
-- **Code decides, the model words the next step.** Severity, SLAs and evidence come from code. The model picks one step id from the rule's runbook; anything else is ignored.
-- **Text in a log is data.** Prompts from a flagged request are instruction-like by definition, so they are stripped before the model sees the alert.
-- **Limits are in code.** Sandbox inventory, an action catalogue, a protected corporate network, five automatic actions per scan, human approval for config reverts and account suspension, a kill switch.
-- **Measured, not asserted.** Precision, recall and time to detect for v1 and v2, on the guided day and on six generated days.
+The demo is shared by visitors. If a red bar says the kill switch is engaged, press **Release** first.
+
+1. Press **Run scan**. The log below fills as each rule runs, and 11 alerts appear.
+2. Press the alert GW-003, the burst of injected prompts. You see facts, severity, response times and a runbook.
+3. Choose **v1 (first draft)** and press **Run scan** again. There are now 14 alerts. The extra three are decoys: things that look like attacks and are not.
+4. Press **Run scan**, then **Kill switch** while it runs. The scan stops between rules. Press **Release**.
+5. Open **Limits** and press **Block the corporate NAT address**. It is blocked.
+
+## Screens
+
+| Screen | What it does |
+|---|---|
+| Scan | Alerts, the case behind each, response actions and approvals |
+| Detections | Each rule's filter, exclusions, window and threshold, by version |
+| Coverage gaps | Silent periods, missing fields and a source that is not collected |
+| Limits | The action list and requests to try against the guard |
+| Eval | Precision, recall and time to detect for both rule versions |
+| Audit | Recent events and executed actions |
+
+## How the AI is kept honest
+
+- **The model only suggests.** It picks a next step and writes a short note. Code sets severity, response times and evidence. A step id outside the rule's runbook is not used. The limit: a reply whose step is a list fails the request.
+- **Known injection wording is removed before the model reads a prompt.** The four planted prompts are cut to nothing. The limit: it matches phrases, so a reworded request gets through.
+- **Response actions are limited by code.** Unknown actions and targets containing an asterisk are blocked, settings and account actions wait for a person, and in one scan from the page at most five actions run by themselves. The limit: nothing is really revoked or blocked, the app only records it.
+- **Misses are reported.** The eval counts an attack whose only trace is in the uncollected CI log, so recall on the guided day is 11 of 12. The limit: the other six days reuse the same twelve attack scripts.
+
+![Precision and recall of the two rule versions](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/llm-gateway-detection-pipeline/docs/after.webp)
+
+## Architecture
+
+```mermaid
+flowchart LR
+  L[Invented logs] --> E[Rule engine]
+  R[rules.json] --> E
+  E --> T[Triage facts and severity]
+  T --> G[Action guard]
+  T --> M[Model gateway, optional]
+  UI[One web page] --> API[FastAPI app]
+  API --> E
+  API --> T
+  API --> G
+  E --> V[Eval]
+```
+
+## Stack
+
+| Layer | Choice |
+|---|---|
+| Language | Python 3.11 or newer |
+| Web server | FastAPI with Uvicorn |
+| Rules | A JSON file with versions |
+| State | In memory, no database |
+| Page | One HTML file with its own script |
+| Model | A chat gateway you point it at |
+| Tests | pytest |
 
 ## Run it
 
+You need Python 3.11 or newer. Run these in the project folder, then open http://localhost:8080.
+
+```bash
+python3 -m venv .venv
+. .venv/bin/activate
+pip install -e ".[dev]"
+uvicorn gwdetect.api:app --port 8080
 ```
-docker build -t llm-gateway-detection-pipeline .
-docker run -p 8080:8080 -e PORT=8080 llm-gateway-detection-pipeline
-# optional model: -e LLM_GATEWAY_URL=https://<gateway>
-```
+
+Set `LLM_GATEWAY_URL` to use a model. Without it the runbook order stands.
 
 ## Technical details
 
-- Python 3.11, FastAPI, one static page, in-memory state, no database. `GET /health`, listens on `$PORT`.
-- `logs.py` generates the day (seeded; `jitter=True` randomises timings, counts and amounts). `engine.py` runs rules: `where` / `exclude` conditions, `group_by`, a sliding window over ingest time, and a count, distinct count or sum against a threshold; one alert per group per window. `coverage.py` computes sources, heartbeat gaps over 45 minutes and field fill rates from the logs. `triage.py`: facts, severity (+1 for datacenter networks, critical from 50 USD), SLA table, runbook, model call and validation. `guard.py`, `runner.py`: limits and step-wise scans. `evaluate.py`: the eval.
-- Model calls go through the shared gateway (`LLM_GATEWAY_URL`), temperature 0, 60 tokens. Output must parse as JSON with a step id from the rule's runbook; fact citations are checked and the page says when none were given.
-- Eval, offline and deterministic. Guided day: v1 78.6% precision and 91.7% recall (14 alerts, 3 decoys), v2 100% and 91.7%, median 5 minutes to detect. Six generated days: v1 77.5% and 83.3%, v2 93.9% and 83.3%.
-- Limits of the eval: the generated days use the same twelve scenarios with randomised parameters, so they test thresholds against varied data, not unseen attack types. Time to detect includes each source's ingest delay and the time a threshold takes to cross. The model is not part of the eval.
-- Tests: `pytest -q` (window and exclusion semantics, scope guard, budget, kill switch, approvals, injection stripping, model-output validation, coverage, eval gate).
+- **Rules.** Eleven rules. Each groups events, slides a time window and compares a count, a distinct count or a sum with a threshold.
+- **Results.** On the guided day the first version scores 78.6% precision and the second 100%, both with 91.7% recall. Median time to detect for the second is 5 minutes. On six other generated days the second scores 93.9% precision and 83.3% recall.
+- **Severity.** When an alert is opened or scanned, a data centre address adds one level, unless the rule is already critical. Spend of 50 USD or more in the evidence of an alert makes it critical.
+- **Model call.** The rule name, severity, facts, runbook steps and what is left of up to three prompts go to the gateway, with the visitor address in a header.
+- **Privacy and limits.** There is no sign-in. The kill switch, approvals and audit list are shared by visitors. A new scan clears the approvals, and a restart clears all three.
+- **Tests.** Run `pytest` for the rules, the guard, the kill switch, approvals and the eval gate.
+- **Not included.** Real log collection, real response actions and stored history.
