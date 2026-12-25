@@ -1,58 +1,88 @@
-# Vet radiology desk: AI reads a clinician can trust
+# Vet X-ray Desk for AI Preliminary Reads
 
-A veterinary practice sends X-ray studies to radiologists, and an AI model writes a preliminary read for each one. The hard part is not the model, it is what the people downstream see: a collapsed dog with a possible pneumothorax needs a radiologist paged now, a blurry image needs new views before any AI read is worth showing, and an AI "normal" on a patient the clinic describes as struggling to breathe must never reach the vet as normal. This desk decides that for each study, drafts the message, waits for a clinician to approve, and keeps an audit log.
+[![Live demo](https://img.shields.io/badge/live-demo-2ea44f)](https://vet-radiology-ai-case-desk.demo.tanglement.ai)
+[![projects CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![License: Proprietary](https://img.shields.io/badge/license-proprietary-red.svg)](https://github.com/MarcBittner/ai-portfolio/blob/main/LICENSE)
+[![Python](https://img.shields.io/badge/Python-3776AB?logo=python&logoColor=white)](https://www.python.org/)
+[![Django](https://img.shields.io/badge/Django-092E20?logo=django&logoColor=white)](https://www.djangoproject.com/)
+[![React](https://img.shields.io/badge/React-20232A?logo=react&logoColor=61DAFB)](https://react.dev/)
 
-**Live demo:** https://vet-radiology-ai-case-desk.demo.tanglement.ai
+A veterinary clinic sends X-rays to a radiologist, and an AI writes a first read. A blurry
+image or an AI "normal" on a very sick animal should not reach the clinic as fact. This app
+picks the next step for each study and waits for a clinician to approve the message.
 
-## Try it (about three minutes)
+**Live demo: [vet-radiology-ai-case-desk.demo.tanglement.ai](https://vet-radiology-ai-case-desk.demo.tanglement.ai)**
 
-1. **VR-4101** is a dog with labored breathing and a 92% pneumothorax read. Click **Work this study**: the desk pages the on-call radiologist with the AI read attached.
-2. Click **Try an overconfident message**. The checker blocks it (certain diagnosis, treatment advice, "no radiologist needed"). Click **Restore draft**, then **Approve**.
-3. Open **VR-4107**: the AI says normal at 94%, but the note says the dog collapsed and has pale gums. The read is not published as normal; a radiologist reads first.
-4. Open **VR-4105**: image quality 41 of 100. The AI read is not shown; the technician is asked to repeat the views, in a message that names no finding.
-5. Open **VR-4106**: a rabbit, outside the species the model was checked on. The AI read is hidden.
-6. Open **VR-4109**: a 78% fracture read. Publishing early to the vet needs a written reason.
-7. Switch practice. Each practice sees only its own studies.
+All practices, animals and reads are invented. No message is delivered to anyone.
 
-All practices, animals and reads are invented. Nothing is sent anywhere.
+![A study with its AI read and the proposed next step](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/vet-radiology-ai-case-desk/docs/main.webp)
 
-## Why it is built this way
+## Try it
 
-- **Code decides, the model writes.** Who is paged, what is shown and what is held back come from tested rules with the evidence listed. The model only words the message.
-- **Trust is a product feature.** Every AI read carries a "preliminary" label, its confidence and the image quality, and the vet is never told a read is certain.
-- **Every draft is checked.** A message is blocked if it contains a number not in the record, names a finding the AI did not report, states a diagnosis as certain, gives treatment advice, removes the radiologist, or (for a vet) omits "preliminary". Edits are checked again.
-- **A clinician approves.** Publishing before the radiologist needs a written reason. A study can only be actioned once, even with two simultaneous approvals.
-- **It still works without a model.** If the model is slow, unavailable or its draft is rejected, a built-in template is used and the page says so.
+1. Pick VR-4101, a dog with labored breathing, and press **Work this study**. The step is to page the on-call radiologist now.
+2. Press **Try an overconfident message**. The checker blocks it with its reasons. Press **Restore draft**, then **Approve**.
+3. Work VR-4107. The AI says normal, but the clinic note reports collapse, so a radiologist reads first.
+4. Work VR-4105, image quality 41. The step is to ask the technician to repeat the views.
+5. Work VR-4109 and press **Approve** with no reason. Publishing early is refused until a reason of 10 characters or more is written.
+
+## What it does
+
+| Part | What it does |
+|---|---|
+| Work this study | Shows the step, the evidence and a drafted message |
+| Check message | Runs the checker on your edited text |
+| Approve | Records the approval and the outcome |
+| Practice | Switches between two practices and their studies |
+| Audit log | The proposed steps and approvals on a study |
+
+## How the AI is kept honest
+
+- **Code picks the step, the model writes the message.** Species, image quality, confidence, the finding and words in the clinic note decide who is told what. The limit: the note is matched against a word list, so "struggling to breathe" is not caught.
+- **A model draft is checked before use.** A template replaces a draft that lacks the reference number or uses a banned phrase. The limit: the checks are short lists, and wrong wording can pass.
+- **A clinician approves.** The message is checked again on approval. The limit: there is no sign-in, so the clinician is whoever presses the button.
+- **A study is actioned once.** The status changes only if it is still open. The limit: **Reset sample data** or a container restart reopens studies.
+
+![An overconfident message blocked with its reasons](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/vet-radiology-ai-case-desk/docs/after.webp)
+
+## Architecture
+
+```mermaid
+flowchart LR
+  S[Study and AI read] --> R[Rules pick the step]
+  R --> D[Model draft]
+  D --> C[Message checker]
+  C -->|passes| H[Clinician approves]
+  H --> A[Status and audit log in the database]
+```
+
+## Stack
+
+| Layer | Choice |
+|---|---|
+| Front end | React and TypeScript, built with Vite |
+| API | Python, Django, gunicorn |
+| Database | Set by `DATABASE_URL`; a local file if unset |
+| Model | Optional gateway set by `LLM_GATEWAY_URL` |
 
 ## Run it
 
-```bash
-docker build -t vet-desk .
-docker run -p 8080:8080 vet-desk                    # then open http://localhost:8080
-```
-
-For development:
+Needs Python 3.11 or newer and Node. Run from this folder.
 
 ```bash
 pip install -e ".[dev]"
+cd web && npm install && npm run build && cd ..
+PYTHONPATH=src python -m vetrad.boot
+PYTHONPATH=src gunicorn vetrad.wsgi              # http://127.0.0.1:8000
 pytest -q
-python -m vetrad.evals                              # regression gate, offline
-PYTHONPATH=src python -m vetrad.boot && PYTHONPATH=src gunicorn vetrad.wsgi --bind :8080
-cd web && npm install && npm run dev                # React front end with an API proxy
+PYTHONPATH=src python -m vetrad.evals              # regression checks
 ```
 
 ## Technical details
 
-| Part | What it is |
-|---|---|
-| Front end | React + TypeScript (Vite), built into the same container |
-| API | Python, Django, served by gunicorn |
-| Database | SQLite by default; Postgres when `DATABASE_URL` is set |
-| Model | `LLM_GATEWAY_URL`, any OpenAI-compatible endpoint; unset means templates only |
-
-- `src/vetrad/resolver.py`: AI flag, confidence, image quality, species and clinic note to one proposed step (page now, page with caveat, radiologist first, hide the AI read, repeat views, publish preliminary, publish early with a reason).
-- `src/vetrad/drafts.py`: prompt, template and the message checker.
-- `src/vetrad/service.py`: the workflow. Every lookup is scoped to a practice; approval is a conditional update.
-- `src/vetrad/evals.py`: hand-labelled cases for the rules and the checker. It measures those, not model quality.
-
-What a production version would need and this does not have: sign-in (the practice is a request header here), real DICOM and PACS transport, a validated imaging model, streaming reads and protected-data handling.
+- **Rules.** Species other than dog and cat: the AI read is not for the vet. Image quality under 60: repeat the views. A normal read under 90% confidence, or with severe signs: radiologist first. Other reads under 70%: radiologist first.
+- **Flagged findings from 70%.** A suspected pneumothorax or foreign body, or severe signs, pages the radiologist. Other findings are published as preliminary from 85%, and below that need a written reason.
+- **Order of rules.** Species is checked before image quality.
+- **Model.** Without a gateway, the built-in template is used and the page says so. With one, study details and the visitor's address are sent to it.
+- **Practices.** Study requests name a practice in a header, and lookups are scoped to it. This stands in for sign-in.
+- **Checks.** The eval runs hand-labelled cases for the rules and the checker. It does not measure model quality.
+- **Not included.** Sign-in, real imaging transport and a real imaging model.
