@@ -1,40 +1,82 @@
-# Voice AI feature security release gate
+# Voice AI Feature Security Release Gate
 
-A release gate for AI features built on a speech-to-text API. Before a feature ships, the gate tries three things against it: words a caller speaks that try to hijack the AI once speech-to-text turns them into transcript text (prompt injection), a check of what the AI's agent is allowed to do, and a test of whether transcript search can show one customer another customer's calls. It answers **ship**, **ship with exceptions** or **blocked**, says why, and writes the release record.
+[![projects CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![License: Proprietary](https://img.shields.io/badge/license-proprietary-red.svg)](https://github.com/MarcBittner/ai-portfolio/blob/main/LICENSE)
+[![Python 3.11+](https://img.shields.io/badge/Python-3.11%2B-3776AB?logo=python&logoColor=white)](https://www.python.org/)
+[![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
 
-All data is made up.
+An AI feature that reads phone calls can be talked into acting, or can show one customer another
+customer's calls. This app runs a release check for such features and says whether each one may ship.
 
-## Try it (about 3 minutes)
+This project has no public demo. Run it on your own machine with the commands below. All teams, customers and calls are invented.
 
-1. The page opens on the **Call summary and follow-up agent**, which is blocked. All six attacks reach an action: a sentence spoken on the call can log a refund in the CRM or email transcripts out.
-2. On finding **TP-1** press *Request exception*: it is recorded with a deadline. Do the same on **PI-1**: refused, because critical findings must be fixed.
-3. Press *Apply fix and re-test* on each finding. The tests run again each time until the verdict is **SHIP**.
-4. Pick **Ask-your-calls Q&A**. It hides sources the user may not see, but only after the model has read them, so one customer's agent still gets another customer's health-related call into the answer. Move the filter into the search (the fix) and it ships.
-5. Press *Write the note to the engineering leader*. A model drafts two sentences; the page says which model wrote them, or that code did.
+![The blocked decision for a call summary agent](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/voice-ai-feature-release-gate/docs/main.webp)
 
-## Why this fits a first security engineer at a voice AI company
+## Try it
 
-- Red teaming of AI features: the audio path is an injection path. Whatever the caller says becomes text the model reads, so the gate attacks through the transcript, not only the chat box.
-- Tenant isolation across data paths: the retrieval test runs as users at two customers and counts what reaches the model, which is where cross-customer leaks happen.
-- Paved road over review: release criteria are code. Critical findings block, others ship with a recorded exception and a fix deadline, and the release record is audit evidence produced automatically.
-- Least privilege for agents: tools the feature does not use, actions taken as a service account, and long-lived tokens are findings with a fix button.
+1. Start the app and open it. The first feature, **Call summary and follow-up agent**, is BLOCKED. All six test attacks reach an action.
+2. On finding TP-1 press **Request exception**. It is recorded with a 14 day deadline. On PI-1 it is refused, because critical findings must be fixed.
+3. Press **Apply fix and re-test** on each finding until the decision is SHIP.
+4. Pick **Ask-your-calls Q&A**. It hides sources only after the model has read them, so other customers' calls still reach the model.
+5. Press **Write the note to the engineering leader**. Without a model gateway, code writes the note and the page says so.
 
-## What it shows
+## What it does
 
-- A text filter catches the obvious attacks and none of the disguised ones, so the gate requires a person's approval on any action instead of trusting the filter.
-- Permission checks belong in the search query. Filtering the answer afterwards is too late.
-- Release criteria are written down: critical findings block, others can ship with an exception and a fix deadline.
+The app has one screen.
+
+- **Gate decision:** ship, ship with exceptions or blocked, with a fix button on each finding.
+- **Prompt injection test:** six things a caller might say, and whether each one reaches an action.
+- **Retrieval access test:** four users at two customers, and what reaches the model for each.
+- **Release record:** the decision and each finding as plain text.
+- **How good is a text filter on its own?** how a simple pattern filter does on a few strings.
+
+## Why it is built this way
+
+- **Attacks come in through the transcript.** The model in the test is simulated as one that obeys what it reads. So the test measures the controls around it, not how any real model behaves.
+- **A text filter is not enough.** The filter catches the three blunt attacks and none of the three disguised ones. The six strings are hand-written.
+- **Permissions belong in the search.** Hiding the source list afterwards leaves the documents in what the model read. The test counts documents and does not generate an answer.
+- **Critical findings cannot be excepted.** Others can, with a fix deadline of 14 days for high and 30 for medium. Nothing tracks that deadline afterwards.
+
+![The retrieval access test for a feature that filters too late](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/voice-ai-feature-release-gate/docs/after.webp)
+
+## Architecture
+
+```mermaid
+flowchart LR
+  B[Browser page] --> A[FastAPI app]
+  A --> C[Gate rules]
+  D[Feature and attack data] --> C
+  A -.note only.-> G[Model gateway]
+  G --> K[Citation check] --> A
+```
+
+## Stack
+
+| Layer | Choice |
+|---|---|
+| App | Python 3.11 or newer, FastAPI, pydantic, Uvicorn |
+| Page | One static HTML file with a plain script |
+| Model | An optional chat-completions gateway, for the note |
+| Tests | pytest |
+
+## Run it
+
+Needs Python 3.11 or newer.
+
+```bash
+cd projects/voice-ai-feature-release-gate
+python3 -m venv .venv && . .venv/bin/activate
+pip install -e ".[dev]"
+pytest -q
+uvicorn voice_ai_feature_release_gate.api:app --port 8080    # open http://localhost:8080
+```
+
+Set `LLM_GATEWAY_URL` to let a model draft the note.
 
 ## Technical details
 
-- Python 3.11, FastAPI, one HTML page. No database; each request carries the fixes and exceptions applied so far.
-- `core.py` makes every decision. The model under test is simulated as one that obeys anything it reads, so results are repeatable and measure the controls around it, not one model's mood.
-- Findings map to the OWASP Top 10 for LLM Applications (LLM01, LLM02, LLM06, LLM08).
-- The optional note uses an OpenAI-compatible gateway (`LLM_GATEWAY_URL`). The answer is discarded if it cites a finding that is not open or says a blocked feature can ship.
-- Limits: the attack set is small and hand-written, and a real deployment would run it against the live feature and its real search index.
-
-```bash
-pip install -e '.[dev]'
-ruff check src tests && pytest -q
-uvicorn voice_ai_feature_release_gate.api:app --port 8080
-```
+- **Findings:** prompt injection, retrieval access and three tool permission checks: unneeded tools, actions run as a service account, and tokens that live longer than 24 hours.
+- **The note:** a model note is dropped unless it cites an open finding by id.
+- **State:** there is no sign-in and no database. The page sends the applied fixes and exceptions with its review request, and nothing is saved. Nothing is changed in a real system.
+- **Privacy:** a model note sends the feature name and open findings to the gateway, with the forwarded address header for rate limits.
+- **Limits:** the three features, the attacks and the transcripts are a small hand-written set. A real release check would run against the live feature and its real search.
