@@ -1,32 +1,88 @@
-# prototype-to-production-desk
+# Prototype to production desk
 
-Staff and program teams build prototypes faster than an organisation can run them. This desk shows a technology leader which prototypes may become supported services, which datasets are trustworthy enough for self-service analytics, and whether the support team can carry the result.
+[![Live demo](https://img.shields.io/badge/live-demo-2ea44f)](https://prototype-to-production-desk.demo.tanglement.ai)
+[![projects CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![License: Proprietary](https://img.shields.io/badge/license-proprietary-red.svg)](https://github.com/MarcBittner/ai-portfolio/blob/main/LICENSE)
+[![Python](https://img.shields.io/badge/Python-3.11-3776AB?logo=python&logoColor=white)](https://www.python.org/)
+[![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
+[![Pydantic](https://img.shields.io/badge/Pydantic-E92063)](https://docs.pydantic.dev/)
 
-**Live:** https://prototype-to-production-desk.demo.tanglement.ai (synthetic data; nothing here is real)
+Staff often build handy tools faster than a technology team can look after them. This app
+says which tools are ready to become supported services, which datasets can be trusted, and
+whether the support team has the hours to carry a chosen plan.
 
-## What it shows
+**Live demo: [prototype-to-production-desk.demo.tanglement.ai](https://prototype-to-production-desk.demo.tanglement.ai)**
 
-- **Prototypes.** Seven prototypes built by program, research, operations and business-development staff, with users, staff hours saved and support hours needed. A prototype is ready only with a named service owner, a runbook, monitoring, a security review if it touches sensitive data, and certified datasets underneath. Every gap is listed in plain words.
-- **Data trust.** Seven datasets from different systems. A dataset is certified for self-service analytics only with a named steward, a refresh within 7 days, at least 95% completeness and one agreed definition across systems. "Participants" fails because two systems count it differently.
-- **Promotion plan.** Pick what goes to production this quarter against 12 hours a week of support capacity. Code blocks a plan that includes a prototype that is not ready and one that exceeds capacity. A model drafts the note to the executive team, and code rejects it if it uses a number or prototype that is not in the plan.
+The tools, teams, datasets and figures are invented.
 
-## Try it (about 3 minutes)
+![The prototype list with each tool's readiness status](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/prototype-to-production-desk/docs/main.webp)
 
-1. Open **Prototypes** and click `P7 Learner outcomes explorer`: it has an owner, runbook, monitoring and a security review, yet it is held back because it reads two datasets that are not certified.
-2. Open **Data trust**: `Learner outcomes` has no steward and is 30 days stale; `Participants` has a conflicting definition.
-3. Open **Promotion plan**. The proposed plan promotes `P1` and `P4`: 90 staff hours a week freed for 9 support hours.
-4. Press **Program leads' ask**: adding `P7` is blocked on data, and the support load is over capacity.
-5. Press **Draft the note** and read the label under it: it says whether a model or the code wrote the text, and whether the checks passed.
+## Try it
 
-## Why it is built this way
+1. On **1. Prototypes**, read the summary: 2 of 7 tools are ready. Press the row for P2 to see what is missing.
+2. Press **2. Data trust**. 4 of 7 datasets are certified, and each gap is written out.
+3. Press **3. Promotion plan**. The proposed pair frees 90 staff hours a week and needs 9 of 12 support hours.
+4. Press **Program leads' ask**. The plan is now blocked by uncertified data, and support load reads 21 of 12 hours.
+5. Press **Proposed plan**, then **Draft the note to the executive team with the model**. The page says who wrote the note.
 
-Moving from scattered tools and manual work to a platform means more than shipping prototypes: each one needs an owner, a way to run and watch it, and data people can trust. Here those are plain rules anyone can read; the model only words what the rules decided, and a person owns the call.
+## Screens
+
+| Screen | What it does |
+|---|---|
+| Prototypes | Each tool, who built it, its hours and its status |
+| Data trust | Each dataset, its source and steward, and its gaps |
+| Promotion plan | A choice of tools, the hours freed, the support load and a note to leaders |
+
+## How the AI is kept honest
+
+A model only words the note to leaders. Code works out the plan.
+
+- **A tool is ready only when its conditions hold.** It needs an owner, a runbook, monitoring, certified data and, for sensitive data, a security review. The limit: these are flags in the sample data, not checks of a real system.
+- **A model's note is screened before use.** A note that fails the check is not used. The limit: it can miss a number, or accept a right number in the wrong place.
+- **A blocked plan has to read as blocked.** A model note about a blocked plan needs words such as blocked or cannot. The limit: this is a word match, so a sentence can pass it and still mislead.
+- **The page works without a model.** With no gateway, or when the gateway reports an error, the note written by code stays. The limit: an oddly shaped reply may fail the request.
+
+![The promotion plan blocked by data that is not certified](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/prototype-to-production-desk/docs/after.webp)
+
+## Architecture
+
+```mermaid
+flowchart LR
+  B[Browser] --> A[FastAPI app]
+  A --> C[Sample tools and datasets]
+  C --> P[Readiness and capacity rules]
+  P --> N[Note written by code]
+  A -.->|on request| M[LLM gateway]
+  M --> K[Checks on numbers, ids and blocked wording]
+  K --> B
+```
+
+## Stack
+
+| Layer | Choice |
+|---|---|
+| Server | Python 3.11, FastAPI, Pydantic, Uvicorn |
+| Screen | One HTML page with its own script |
+| Model | Optional, through an LLM gateway |
+| Tests | pytest |
+
+## Run it
+
+Needs Python 3.11 or newer.
+
+```bash
+cd projects/prototype-to-production-desk
+pip install -e ".[dev]"
+pytest
+uvicorn p2p_desk.api:app --port 8080
+```
+
+Then open http://localhost:8080. Set `LLM_GATEWAY_URL` to let a model word the note.
 
 ## Technical details
 
-- Python 3.11, FastAPI, one static page. Data is synthetic and in memory.
-- `catalog.py` holds the prototypes, datasets and the readiness and certification rules. `plan.py` computes hours saved, support load and blockers. `llm.py` calls the shared gateway and checks the reply: every number must be one the plan computed, every prototype id must exist, a blocked plan must say it is blocked.
-- If the gateway is missing, busy, or answers from its offline tier, the page shows the code-written note and says so.
-- Endpoints: `GET /health`, `GET /api/prototypes`, `GET /api/datasets`, `GET/POST /api/plan`.
-- Tests: `pytest -q`; lint: `ruff check src tests`. Container listens on `$PORT`.
-- Not covered: real prototype or dataset inventories, authentication, or a real approval workflow.
+- **Certified data** means a named steward, refreshed within 7 days, at least 95% complete and one agreed definition.
+- **Plan:** support capacity is 12 hours a week. A tool's hours are fixed figures in the sample.
+- **Privacy:** the model gets writing instructions and the note about invented tools. No box takes free text.
+- **Visitor limits:** the app sets none of its own.
+- **Not included:** sign-in, a database, editing the tools or datasets, and links to real systems.

@@ -1,52 +1,91 @@
-# provider-onboarding-conformance
+# Provider onboarding workbench
 
-![Python 3.11](https://img.shields.io/badge/python-3.11-blue.svg) ![FastAPI](https://img.shields.io/badge/FastAPI-API%20%2B%20SPA-009688.svg) ![Tests](https://img.shields.io/badge/tests-pytest-brightgreen.svg)
+[![Live demo](https://img.shields.io/badge/live-demo-2ea44f)](https://provider-onboarding-conformance.demo.tanglement.ai)
+[![projects CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![License: Proprietary](https://img.shields.io/badge/license-proprietary-red.svg)](https://github.com/MarcBittner/ai-portfolio/blob/main/LICENSE)
+[![Python](https://img.shields.io/badge/Python-3.11-3776AB?logo=python&logoColor=white)](https://www.python.org/)
+[![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
+[![Pydantic](https://img.shields.io/badge/Pydantic-E92063)](https://docs.pydantic.dev/)
 
-**Live:** https://provider-onboarding-conformance.demo.tanglement.ai
+A service that sends requests to several AI model providers has to check each new one before
+using it. Providers differ in small ways that break callers. This app tests a provider,
+smooths over the differences, then routes requests and hides a provider that goes bad.
 
-A workbench for the supply side of a model router: taking a new inference provider live on launch day. Paste a provider's spec, and the app proves whether it really speaks the OpenAI wire format, absorbs the differences in an adapter, builds a capability matrix, and only then lets it join the routing fleet. From there, routing, health checks and quality benchmarks run without a person in the loop.
+**Live demo: [provider-onboarding-conformance.demo.tanglement.ai](https://provider-onboarding-conformance.demo.tanglement.ai)**
 
-![A request falls back after the winning provider is broken](docs/screenshot.png)
+The simulated providers and their prices are invented. One optional real model is marked as such.
 
-## Try it (about three minutes)
+![Conformance results for a new provider, raw and after the adapter](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/provider-onboarding-conformance/docs/main.webp)
 
-1. Open the live link and press **Run conformance suite**. The pasted provider already passes the basics but differs from the standard in eight ways: tool arguments come back as an object, the stream has no `[DONE]` line, reasoning text sits in another field, the context window is overstated, and so on. Each check shows the raw result, the result after the adapter, and the evidence.
-2. Press **Variant: tools claimed but ignored**, then run the suite again. The provider declares tool calling but answers in plain text. No adapter can fix that, so it becomes a launch blocker and **Go live** stays disabled. Remove the variant (reload) to continue.
-3. Press **Go live**. In section 3 pick **1. Summarise a ticket** and **Send**. The decision log shows every candidate with its score, estimated cost and latency, and why the others were excluded.
-4. Press **Break <winner> (outage) and resend**. The first attempt fails with a 503, the router falls back, and the log records both attempts. Press **Replay** on the log row: the recorded choice is recomputed from the snapshot of the fleet taken at that moment and matches.
-5. Under section 2 press **Run probe round** twice. The broken endpoint is hidden automatically, and the app writes a regression test from the incident. Heal it and probe twice more: it restores itself.
-6. Send **Policy: secret in prompt** and **Policy: embargoed model, public key**. Both are blocked before any provider is called, with the rule named. **Embargoed model, partner preview key** is served.
-7. Section 4 shows savings against always using the most expensive eligible endpoint, and the benchmark table. **Test the real gateway (live)** runs the same suite against the shared LLM gateway over HTTP, and **Launch brief** asks a model to write the summary.
+## Try it
 
-## Why it is built this way
+1. Press **Run conformance suite**. A table shows each check raw and after the adapter, with the fixes used.
+2. Press **Go live**, then press **Send**. The request is served by stratus, the new provider.
+3. Press the "Break stratus (outage) and resend" button. The request falls back to another provider.
+4. Choose "Policy: secret in prompt" in the sample list and press **Send**. It is blocked before any provider call.
+5. Press **Run probe round (tick)** twice. Stratus is hidden, with a regression test written from the incident.
 
-- **Conformance is a measurement, not a document review.** Every check sends a real request and records what came back. A check that cannot reach the provider says "inconclusive", never "pass".
-- **Fix the difference once, in an adapter.** Each failing check maps to one named fix. The suite then runs again through the adapter, so "fixed" means a second measurement passed.
-- **Declared is not the same as verified.** Capabilities come from what the probes observed. Declaring tool calling and ignoring it blocks the launch; a context window larger than the one enforced is found by binary search and corrected.
-- **Silent degradation is the dangerous failure.** A provider that returns 200 with worse answers is caught by a fixed benchmark compared against its own baseline, then hidden, and later restored, without a person.
-- **Routing is a pure function.** Policy and ranking take a request and a fleet snapshot and return a decision, so a logged decision can be replayed, and the savings figures are sums over the log.
-- **Code decides, the model narrates.** The launch brief is written by a model, but every check id it cites is verified against the report. Output that cites an unknown id, or nothing, is thrown away and a template is shown, labelled as such.
-- **Labelled honestly.** The providers are simulated and deterministic: they reproduce real quirks, but their speed, price and quality numbers are invented. One endpoint (`commons/free`) is a real model behind the shared gateway; the page shows which tier answered, and the offline tier is labelled as offline.
+## What it does
 
-## Run it locally
+| Part | What it does |
+|---|---|
+| Onboard a provider | Runs checks on a pasted spec, then offers go live and a launch brief |
+| Fleet and endpoint lifecycle | Probes each simulated provider and hides or restores it |
+| Router playground and decision log | Ranks providers for a request and records why |
+| Savings and benchmark | Spend against the eligible provider with the highest output price, and quality scores |
+
+## How the AI is kept honest
+
+The routing, checks and readiness are code. A model is used for the launch brief and as one optional live provider.
+
+- **Readiness comes from checks, not from the model.** The server refuses go live until its own report is ready. The limit: the checklist lines for context window, pricing and embargo are always marked as passed.
+- **A model brief is screened before it is shown.** A brief longer than 600 characters is replaced by a template. The limit: it does not prove the sentences are right.
+- **The brief uses the report the browser sends back.** The limit: a caller can send a made-up report, so read the table, not the brief.
+- **A secret-shaped prompt is blocked before routing.** The limit: some other key formats pass.
+- **A routing choice can be replayed.** The log stores the inputs and the fleet as it was. The limit: replay covers the ranking and policy, not the provider's answer.
+
+![The decision log after a fallback and a blocked request](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/provider-onboarding-conformance/docs/after.webp)
+
+## Architecture
+
+```mermaid
+flowchart LR
+  B[Browser] --> A[FastAPI app]
+  A --> C[Conformance suite]
+  C --> S[Simulated providers]
+  A --> R[Policy gate and ranking]
+  R --> S
+  R -.->|optional| M[LLM gateway]
+  A -.->|brief| M
+  R --> L[(Decision log in memory)]
+```
+
+## Stack
+
+| Layer | Choice |
+|---|---|
+| Server | Python 3.11, FastAPI, Pydantic, Uvicorn |
+| Screen | One HTML page with its own script |
+| Model | Optional, through an LLM gateway |
+| Tests | pytest |
+
+## Run it
+
+Needs Python 3.11 or newer. The tests take about two minutes.
 
 ```bash
 cd projects/provider-onboarding-conformance
 pip install -e ".[dev]"
-PYTHONPATH=src uvicorn provider_onboarding.api:app --port 8080   # http://127.0.0.1:8080
-pytest -q
+pytest
+uvicorn provider_onboarding.api:app --port 8080
 ```
 
-Set `LLM_GATEWAY_URL` to enable the real-model endpoint and the model-written brief.
+Then open http://localhost:8080. Set `LLM_GATEWAY_URL` to add the real model and model briefs.
 
 ## Technical details
 
-- **Stack:** Python 3.11, FastAPI, stdlib `urllib` for upstream calls, a single static page. State is in memory, one sandbox per browser session (up to 200 kept); nothing is written to disk. Container: non-root, read-only root filesystem, 256 MB.
-- **Simulated providers** (`sim.py`): a spec (models, declared capabilities, price per million tokens, latency, quality, context window enforced vs declared, quirks) drives an in-process OpenAI-shaped endpoint. Ten quirks are modelled; the benchmark is 20 generated arithmetic prompts, each with a difficulty, and a provider answers correctly when its quality is at least the difficulty (a degraded provider loses 0.3), so scores are deterministic and monotone in quality.
-- **Suite** (`checks.py`): chat shape, response id, usage, usage total, finish reason, error object, SSE streaming and `[DONE]`, tool call and JSON-string arguments, reasoning field, cached tokens, context limit (binary search for the largest accepted prompt), latency. Capabilities that are not declared are skipped.
-- **Adapter** (`targets.py`): ten normalising fixes applied on both the plain and the streaming path, including estimated usage (marked `estimated`) and SSE emulation for upstreams that ignore `stream`.
-- **Lifecycle** (`workbench.py`): a probe round runs a health request, the benchmark and a latency check. Two consecutive bad rounds hide an endpoint (HTTP failure, benchmark more than 0.15 below baseline, or latency over 2.5x declared); two clean rounds restore it, with a `restoring` state between. Each hide emits a regression test built from the failing probe.
-- **Router** (`router.py`): ordered policy rules (secret-shaped string in the prompt; embargoed model without a preview key; no eligible endpoint), then exclusions (state, tool support, ZDR, context window), then min-max scoring: `price`, `latency` or `quality` alone, or `balanced` = 0.4 quality + 0.3 latency + 0.3 cost. Up to three attempts in rank order. Each decision stores inputs, fleet snapshot, candidates, attempts, cost and the baseline cost, which is what replay and analytics read.
-- **Live target:** `HttpTarget` probes the shared gateway with the visitor's address as `x-visitor-id`. It is chat-only, so streaming is emulated by the adapter, usage is estimated, and tool calling shows as a blocker. Context probing and the benchmark are skipped on live targets to protect the shared quota.
-- **Tests (`pytest -q`, 50):** each quirk detected and fixed; unfixable tools blocker; context probe; spec validation; live target against a local stub gateway and an unreachable one; router policy, exclusions and determinism; fallback, hide/restore, replay, analytics equal to the log, launch gating, session isolation; brief citation and verdict checks.
-- **Deploy contract:** `GET /health`, `$PORT`, `oracle.conf` (256 MB, 0.5 CPU).
+- **Checks:** chat shape, response id, usage counts and total, finish reasons, error format, streaming, tool calls and their arguments, reasoning text, cached tokens, context window and latency.
+- **Adapter:** rewrites several known differences. A model that ignores tools has no fix.
+- **Lifecycle:** each tick probes each simulated provider, and when the probe succeeds it checks latency and 20 test prompts. Two bad rounds in a row hide a provider and two clean ones restore it.
+- **Privacy:** the sandbox is kept in memory under a random id held by the browser tab. Text sent to the real model goes to the gateway, so type nothing private.
+- **Not included:** sign-in, a database and real provider accounts.
