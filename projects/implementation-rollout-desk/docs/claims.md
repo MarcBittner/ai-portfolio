@@ -3,7 +3,7 @@
 - "Status comes from one written rule." | src/rolldesk/engine.py:32 | Printed status and score for the four rollouts: 6 red, 5 red, 4 amber, 0 green.
 - "Work outside the standard setup is named." | src/rolldesk/engine.py:28 | Pressed the State DOT card: district roll-up report and SSO listed.
 - "Each import problem comes with a fix." | src/rolldesk/engine.py:110 | Ran the sample file: five issues, each with a fix.
-- "Limit: overlapping layers, negative depths and a final depth that is not a number are not reported, and an empty CSV is reported as safe." | src/rolldesk/engine.py:147 | check_import on overlapping layers, depths -3 to -1, a final depth abc and an empty string: no issue.
+- "Limit: overlapping layers and a final depth that is not a number are not reported, and an empty CSV is reported as safe." | src/rolldesk/engine.py:147 | check_import on overlapping layers, a final depth abc and an empty string: no issue.
 - "A milestone finished late is left out, and the closing recommendation is fixed text." | src/rolldesk/engine.py:85 | Compared the notes with the slipped lists in the printed assessments.
 - "The customer update is built from the record." | src/rolldesk/engine.py:69 | Drafted the State DOT note.
 - "Nothing is imported anywhere." | src/rolldesk/api.py:51 | Read the endpoint: it returns the check result only.

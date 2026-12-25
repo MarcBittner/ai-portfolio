@@ -37,7 +37,7 @@ The customers, people and borehole records are invented. The app uses no languag
 
 - **Status comes from one written rule.** Each overdue milestone scores 2. A late but finished milestone, a blocker or an addition scores 1. Both shares are rounded to whole percentages, and spending more than 15 points ahead of milestones adds 2. A score of 5 is red and 2 is amber. Milestones are counted, not weighted by size.
 - **Work outside the standard setup is named.** A configured item that is not one of five standard ones is listed and raises the score. The app does not estimate its effort.
-- **Each import problem comes with a fix.** The checks cover missing borehole IDs, empty final depths, reversed or unreadable layer depths, orphan layers, layers below the final depth and unknown soil codes. Repeated IDs are reported for AGS files; CSV rows with one ID are merged. Limit: overlapping layers, negative depths and a final depth that is not a number are not reported, and an empty CSV is reported as safe.
+- **Each import problem comes with a fix.** An ID listed twice in one AGS location group is reported. Limit: overlapping layers and a final depth that is not a number are not reported, and an empty CSV is reported as safe.
 - **The customer update is built from the record.** Overdue items, blockers and additions go in. A milestone finished late is left out, and the closing recommendation is fixed text.
 
 ![The import check listing errors and warnings in the sample file](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/implementation-rollout-desk/docs/after.webp)
@@ -48,6 +48,7 @@ The customers, people and borehole records are invented. The app uses no languag
 flowchart LR
   B[Browser page] --> A[FastAPI app]
   D[Sample rollouts and file in code] --> E[Rules: status, note, import check]
+  D --> A
   A --> E
 ```
 
@@ -77,6 +78,6 @@ Then open port 8080 on your machine in a browser.
 - **Privacy:** a file you paste is sent to the server, checked in memory and not saved by the app.
 - **Limits:** the pasted text may be up to 200,000 characters. A passing check means the listed rules found no errors, not that the file is correct. A CSV row with fewer cells than the header, or a single CSV field over Python's size limit, can get a server error. A CSV layer row with an empty start depth is skipped. Nothing is imported anywhere.
 - **Data:** four rollouts and one sample file are written into the code. Status is worked out as of a fixed date, 2026-12-15, so dates do not drift.
-- **Endpoints:** `GET /` for the page, `GET /health`, `GET /api/portfolio`, `GET /api/note/{id}`, `GET /api/sample-import`, `POST /api/import-check`.
+- **Endpoints:** the app's own routes are `GET /` for the page, `GET /health`, `GET /api/portfolio`, `GET /api/note/{id}`, `GET /api/sample-import`, `POST /api/import-check`.
 - **Tests:** `pytest -q` runs six tests. One fails as written: it expects an overdue milestone for State DOT, which the fixed date does not make overdue. The others cover the green rollout, the sample file's planted faults, a clean CSV, the note and the endpoints.
 - **Not included:** editing rollouts, sending messages, a login or a database.
