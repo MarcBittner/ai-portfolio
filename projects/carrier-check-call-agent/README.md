@@ -1,37 +1,93 @@
-# carrier-check-call-agent
+# Carrier check call agent
 
-[![CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![Live demo](https://img.shields.io/badge/live-demo-2ea44f)](https://carrier-check-call-agent-demo.tanglement.dev)
+[![projects CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![License: Proprietary](https://img.shields.io/badge/license-proprietary-red.svg)](https://github.com/MarcBittner/ai-portfolio/blob/main/LICENSE)
+[![Python 3.11](https://img.shields.io/badge/Python-3.11-3776AB?logo=python&logoColor=white)](https://www.python.org/)
+[![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
+[![React 18](https://img.shields.io/badge/React-18-61DAFB?logo=react&logoColor=black)](https://react.dev/)
+[![PostgreSQL 15](https://img.shields.io/badge/PostgreSQL-15-4169E1?logo=postgresql&logoColor=white)](https://www.postgresql.org/)
 
-Live: https://carrier-check-call-agent-demo.tanglement.dev
+A shipper wants to know where its freight is. When a truck stops reporting, someone has to
+phone the carrier, note the answer and pass it on. This agent asks, reads the reply, checks
+that it can be true, updates the load and tells the shipper.
 
-![loads, a finished check call and its run trace](docs/screenshot.png)
+**Live demo: [carrier-check-call-agent-demo.tanglement.dev](https://carrier-check-call-agent-demo.tanglement.dev)**
 
-A shipper wants to know where its freight is. When a truck stops reporting, someone has to phone the carrier, write down the answer, and pass it on. This agent does that round: it asks, reads the reply, checks that the answer can be true, updates the load and tells the shipper. Anything doubtful waits for a person. The loads, carriers and people are invented, and the phone call is a text box where you play the carrier.
+The data is invented. The phone call is a text box where you play the carrier.
+
+![The load table, a finished check call with its three checks, and the run trace](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/carrier-check-call-agent/docs/main.webp)
 
 ## Try it
 
 1. Press **Reset sample data**, then **Call carrier** on load LD-4821. The agent asks where the truck is and when it will deliver.
 2. Press **Clear answer**, then **Send reply**. The load turns **On time**, three checks pass, and the run trace lists each step.
-3. Press **LD-5107**, tick **Shipper system is down**, press **Call carrier**, **Clear answer**, **Send reply**. The run stops at `send_update`. Press **Retry failed step**. Only that step runs again, and one update is sent.
-4. Untick the box. Press **LD-5344**, **Call carrier**, **Impossible ETA**, **Send reply**. The call is **Held for a person** because the truck cannot cover the distance in that time. Press **Close without change**.
+3. Press **LD-5107**, tick **Shipper system is down**, then **Call carrier**, **Clear answer**, **Send reply**. The run stops at `send_update`. Press **Retry failed step**. That step runs again, and the count of shipper updates goes from 0 to 1.
+4. Untick the box. Press **LD-5344**, **Call carrier**, **Impossible ETA**, **Send reply**. The call is **Held for a person**. Press **Close without change**.
 5. Press **LD-5620**, **Call carrier**, **No ETA**, **Send reply**. The agent asks a follow-up. Press **ETA only**, then **Send reply**.
 
-## Why it is built this way
+## What it does
 
-- The call is a LangGraph graph with its state saved in PostgreSQL. It can wait hours for a carrier or a reviewer, and a failed step resumes without phoning the carrier again.
-- Rules read the reply first. A model is asked only for what the rules miss, because a small model got "tomorrow" wrong in testing.
-- A model may not add a city the dispatcher never named, or a time when the reply gave none. Code checks the lane, the drive time and the load number before anything is saved.
-- One update per call is enforced by the database, so a retry cannot tell the shipper twice.
+| Part | What it does |
+|---|---|
+| Load table | Lane, carrier, appointment, last position, ETA and status for each load |
+| Call panel | The agent's question, ready-made replies, a text box, and the check results |
+| Held for a person | Shows why, with **Approve update** and **Close without change** |
+| Run trace | The steps of a call, and the shipper updates sent for it |
+
+## How the AI is kept honest
+
+- **Rules read the reply first.** A model is asked when the rules find no city or no arrival time. If the call times out, gets an HTTP error or returns plain text, the rules result stands, though some malformed answers still fail the step. With no `LLM_GATEWAY_URL` set, rules do all the reading.
+- **The model's city and time are filtered.** A city must be on a built-in list and its letters must appear in the reply, even inside another word. A time is dropped unless the reply has text that looks like a time. The limit: that test is loose, and it does not check that the model read the time correctly.
+- **Three checks run before the agent saves on its own.** Same load, a city that adds no more than 150 miles to the lane, and an ETA the truck can reach. A failed check holds the call for a person, who can approve it. The rules read only the first load number in a reply, written like LD-9310 or LD9310, and a later reply's number replaces it.
+- **A call sends at most one shipper update.** The database keys updates by call, so **Retry failed step** cannot add a second. Pressing **Call carrier** again starts a new call, which can send another update for the same load.
+- **A waiting call keeps its state.** The graph pauses for a carrier or a reviewer, with its state in PostgreSQL, and resumes where it stopped. A restart of the app or **Reset sample data** clears it.
+
+![A call held for a person after the arrival time check failed](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/carrier-check-call-agent/docs/after.webp)
+
+## Architecture
+
+```mermaid
+flowchart LR
+  B[React page] --> A[FastAPI app]
+  A --> G[LangGraph call graph]
+  A --> D[(PostgreSQL)]
+  G --> D
+  G --> R[reader.py: rules]
+  G --> C[checks.py]
+  R -->|when rules miss| M[Model endpoint, optional]
+```
+
+## Stack
+
+| Layer | Choice |
+|---|---|
+| App | Python 3.11 or newer, FastAPI, Uvicorn |
+| Call flow | LangGraph with its PostgreSQL checkpointer |
+| Data | PostgreSQL, through psycopg |
+| Page | React 18, TypeScript, Vite |
+| Tests | pytest against a real PostgreSQL |
+
+## Run it
+
+Needs Python 3.11 or newer, Node (the image uses 22) and an empty PostgreSQL database. The tests and every start of the app drop and rebuild its tables there.
+
+```bash
+cd projects/carrier-check-call-agent
+export DATABASE_URL=postgresql://USER:PASSWORD@localhost:5432/DBNAME
+python3 -m venv .venv && . .venv/bin/activate
+pip install -e ".[dev]"
+pytest -q
+cd web && npm ci && npm run build && cd ..
+python -m checkcall
+```
+
+The `Dockerfile` builds the page and bundles PostgreSQL 15.
 
 ## Technical details
 
-- Python 3.11, FastAPI REST API (`/docs`), LangGraph with its PostgreSQL checkpointer, PostgreSQL 15.
-- React 18 and TypeScript, built with Vite.
-- One Docker image with its own PostgreSQL, or `DATABASE_URL`. Data resets on restart, and visitors share it.
-- `LLM_GATEWAY_URL` points at an OpenAI-compatible endpoint. Without it only the rules read replies.
-- Tests run in CI against a real PostgreSQL: the reader, the checks, follow-up, review, and retry.
-- Not included: real telephony or speech, sign-in, a road network (distances are straight lines).
-
-```sh
-docker build -t carrier-check-call-agent . && docker run -p 8080:8080 carrier-check-call-agent
-```
+- **Privacy:** there is no sign-in and visitors share one database. A reply you type is stored until a reset or restart, and other visitors can read it. With a model configured, it can also be sent to that endpoint. Do not type real data.
+- **Model endpoint:** the app posts to `/v1/chat/completions` under `LLM_GATEWAY_URL`, with no key and no model name.
+- **Limits:** a reply holds up to 400 characters. If the city or time is still missing after two replies, a person takes over. City names are matched against a built-in list, ignoring states and nearby words, so "West Memphis" reads as Memphis, TN. Distances are straight lines, and the sample clock is fixed.
+- **API:** data routes under `/api`, with a check at `/health`.
+- **Not included:** telephony or speech, accounts, a road network.
