@@ -35,9 +35,9 @@ Every plan, member and provider is invented.
 
 ## How the AI is kept honest
 
-- **A draft's numbers are compared with the lookups.** A draft that fails the check, such as one with a made-up 52, is replaced by the template answer. Limit: it reads only the digits 0 to 9 and not what a number is about, so a returned number used wrongly passes, as does a number spelled out.
+- **A draft's numbers are compared with the lookups.** A draft with a made-up 52 is replaced by the template answer, and so is one with a missing or wrong citation or a listed phrase. Limit: the number check reads only the digits 0 to 9 and not what a number is about, so a returned number used wrongly can pass, as does a number spelled out.
 - **Crisis and medical-advice messages get fixed text.** Patterns for both run before any model call. Limit: the lists are short. "I want to die" and "Should I quit my medication?" are not caught.
-- **Some identifiers are cut before the model.** Some email and phone formats, the member's own first and last name as separate words, and a few ID formats become placeholders. Limit: other phone formats, other people's names and street addresses pass.
+- **Some identifiers are cut before the model.** Some email and phone formats, the member's own first and last name as separate words, dates such as 4/12/1988, and a few ID formats become placeholders. Limit: other phone formats, other people's names and street addresses can pass.
 - **The tools do not read a member from their arguments.** In the chat they use the member the page sends. Limit: there is no sign-in, so a visitor can pick either member.
 - **A gate scores model versions.** The checks have pass marks, and `model-v2` misses two. Limit: the versions are scripts, and the result does not control which model answers.
 
