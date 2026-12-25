@@ -1,88 +1,91 @@
-# therapy-practice-claims-desk
+# Therapy practice claims desk
 
-![The session note step: raw transcript beside what the model received](docs/screenshot.png)
+[![Live demo](https://img.shields.io/badge/live-demo-2ea44f)](https://therapy-practice-claims-desk.demo.tanglement.ai)
+[![projects CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![License: Proprietary](https://img.shields.io/badge/license-proprietary-red.svg)](https://github.com/MarcBittner/ai-portfolio/blob/main/LICENSE)
+[![Python 3.11+](https://img.shields.io/badge/python-3.11%2B-blue)](https://www.python.org/)
+[![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
+[![PostgreSQL](https://img.shields.io/badge/PostgreSQL-4169E1?logo=postgresql&logoColor=white)](https://www.postgresql.org/)
 
-The backend of a solo therapist's practice, on real PostgreSQL. A note is drafted from a session transcript without identifying details reaching the model, the billing code is decided from the clock, a claim is submitted exactly once even when the network loses the reply, and insurer payments are reconciled against what was billed. One slow query is found, explained and fixed, and one failing request is followed through its trace to the cause.
+A therapist working alone has to write session notes, bill insurers and chase payments.
+This app drafts a note with names masked before a model sees it, picks the billing code from
+the session length, records each claim once and matches what insurers paid.
 
-**Live:** https://therapy-practice-claims-desk.demo.tanglement.ai · every client, clinician, payer, claim and transcript is invented.
+**Live demo: [therapy-practice-claims-desk.demo.tanglement.ai](https://therapy-practice-claims-desk.demo.tanglement.ai)**
 
-Independent portfolio demo built for Orchid; not affiliated with Orchid and not their product.
+Every client, clinician, insurer, claim and transcript is invented.
 
-## Why this fits Orchid
+![The raw transcript beside the masked text the model received](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/therapy-practice-claims-desk/docs/main.webp)
 
-Orchid builds an AI-powered EHR for independent mental health professionals; the Senior Backend Engineer posting asks for Python and SQL depth, debugging, and client and server performance work.
+## Try it
 
-| The posting asks for | Where it is here |
+1. Open **1 · Session note**, pick Camille Duarte and press **Draft the note**. One box shows the raw transcript, the other the masked text meant for the model.
+2. Tick the risk assessment box, press **Sign and lock**, then **Try to edit the signed note**. The database refuses, and the audit trail records it.
+3. Open **2 · Billing code** and drag the minutes slider across 52 and 53. Code 90834 becomes 90837.
+4. Open **3 · Claims**, leave lose the first reply ticked and press **Submit with retry**. One claim exists. Then press **Ingest** on both payment files.
+5. Open **5 · Debug a request** and press **Submit Jonah Reyes's claim**. It fails. Read the trace, press **Apply the fix** and submit again.
+
+## Screens
+
+| Screen | What it does |
 |---|---|
-| Python, FastAPI-style services | `api.py` and eight small modules, typed, 42 tests |
-| SQL expertise | constraints, a trigger that locks signed notes, partial unique indexes, `ON CONFLICT`, reconciliation as one `UPDATE ... FROM`, `percentile_cont` |
-| Debugging and troubleshooting | step 5: a real 502, its trace down to the clearinghouse span, the cause, the data repair and the constraint that stops it recurring |
-| Performance optimisation | step 4: `EXPLAIN (ANALYZE, BUFFERS)` before and after an index on 400,000 rows, and p50 and p95 from the requests the server actually handled |
-| Healthcare judgement, startup ambiguity | the model words the note; code owns identifiers, billing codes and the lock. Each decision is small enough to ship this week |
+| Start | Short tour and current counts |
+| 1 · Session note | Masked transcript, draft note, sign, addendum and audit trail |
+| 2 · Billing code | Procedure code from minutes, crisis and interactive complexity |
+| 3 · Claims | Submit, double submit, payment files and reconciliation |
+| 4 · Query plan | A slow query before and after an index |
+| 5 · Debug a request | A failing request followed through its trace |
 
-## Try this (about five minutes)
+## How the AI is kept honest
 
-Press **Walk me through it** on the first screen, or:
+- **Names and numbers are masked first.** Code swaps listed people and common identifier formats for tokens. The limit: a new name, a date with no year, or a phone number in an unusual format can get through.
+- **Some bad drafts are thrown out.** Rules write the note if the model reply lacks three sections or holds a five digit code starting with 9. The limit: an invented diagnosis can pass, and so can some new numbers.
+- **The billing code comes from the clock.** A plain function picks it from minutes and two clinician flags. The model is not asked.
+- **Signed notes are locked by the database.** A PostgreSQL trigger refuses the edit. An addendum is still allowed.
+- **A retried claim is not billed twice.** After a lost reply, the same key returns the same claim, and a second key for that note is refused.
 
-1. **Session note.** Open Camille Duarte and press *Draft the note*. The left box is the transcript with masked details highlighted; the right box is exactly what the model received. The transcript mentions risk, so signing asks for an acknowledgement. Sign, then press *Try to edit the signed note*: PostgreSQL refuses it and the refusal is in the audit trail.
-2. **Billing code.** Drag the minutes slider across 52 and 53. 90834 becomes 90837 at the documented threshold. Switch on *crisis* and go past 74 minutes.
-3. **Claims.** Submit Camille's note with *lose the first reply*. The clearinghouse accepts the claim and the reply is lost (504). The retry reuses the Idempotency-Key and returns the same claim. *Double-submit* sends two requests at once. Then ingest both remittance files: one claim is paid in full, two are part-paid, two are denied (authorization absent, missing provider NPI), and one payment matches no claim and is held for review. Ingest a file again and nothing changes.
-4. **Query plan.** *Run the whole comparison* drops the index, runs EXPLAIN ANALYZE, sends 30 real requests, creates the index and repeats. Typical result on the demo box: about 45 ms and a sequential scan of 400,000 rows against 0.15 ms and an index scan; p95 of the HTTP request falls from about 56 ms to about 3 ms.
-5. **Debug a request.** Submit Jonah Reyes's claim. It fails with 502. Open the trace: the failing span is the clearinghouse call, and the payer id sent was `441`. The directory id is `00441`; an import read it as a number. *Apply the fix* repairs the row and adds a `CHECK` so it cannot recur. Submit again.
+![The signed note refusing an edit](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/therapy-practice-claims-desk/docs/after.webp)
 
 ## Architecture
 
-```
-browser ──► FastAPI ─┬─► phi.py         mask names, numbers, dates before any model call
-                     │       │
-                     │       ▼
-                     │    model gateway    sees tokens; output validated, else rules write the note
-                     ├─► cpt.py         minutes ──► code, a pure function
-                     ├─► clearinghouse  dedupes on the claim control number; can lose a reply
-                     └─► PostgreSQL     notes · note_audit · claims · remittance_lines · request_log
-                              ▲          trigger notes_lock · unique (clinician_id, idempotency_key)
-                              └──────── every request writes its spans (SQL, outbound calls) as jsonb
+```mermaid
+flowchart LR
+  B[Browser page] --> A[FastAPI app]
+  A --> R[Masking]
+  R -->|optional| M[Model gateway]
+  A --> C[Billing code rules]
+  A --> H[Stand-in clearinghouse]
+  A --> P[PostgreSQL]
 ```
 
-## Why it is built this way
+## Stack
 
-- **The privacy boundary is code.** `phi.py` masks identifiers from the clinician's roster, relationship cues and patterns (phone, email, dates, addresses, member ids, ZIP) before the prompt is built. The model's reply is checked: unknown tokens, any identifier that was never sent, or a procedure code make the output invalid, and the rule drafter writes the note instead. The tag on every note says which one wrote it.
-- **The model is never asked for a code.** `cpt.decide(minutes, crisis, interactive)` is the only place a code is chosen. A test asserts no code appears in the prompt.
-- **Signed means locked, in the database.** A `BEFORE UPDATE OR DELETE` trigger rejects changes to a signed note, so a second code path, a script or a console session cannot bypass it. Corrections are addenda; the audit trail stores a SHA-256 of each version.
-- **Idempotency is a constraint, not an `if`.** `INSERT ... ON CONFLICT (clinician_id, idempotency_key) DO NOTHING` makes concurrent duplicates wait on the unique index and then read the winner's row. A key reused with a different body is refused (422). A second key for an already-billed note is refused by a partial unique index on `note_id`. The clearinghouse call is retried safely because the claim control number is the dedupe key on its side too.
-- **Reconciliation is set-based.** One `UPDATE claims ... FROM remittance_lines` classifies paid, part-paid (paid plus patient share is below the allowed amount) and denied. Remittance lines are keyed `(file_id, line_no)`, so re-ingest is a no-op.
-- **Measurements come from real requests.** A middleware stores method, route, status, duration, index state and the span list for every API request; the p50 and p95 table is `percentile_cont` over that log.
-
-Trade-offs taken on purpose: a private PostgreSQL inside the container (one image, nothing to provision) instead of a managed instance; synchronous psycopg and FastAPI's thread pool instead of async, because the work is database-bound and the code stays readable; the clearinghouse and the model gateway are stand-ins behind the same interfaces a real integration would use. I did not add a Ruby or Rust component: nothing here needed one, and a token piece would only be decoration.
+| Layer | Choice |
+|---|---|
+| App | Python, FastAPI, one static page |
+| Data | PostgreSQL with psycopg |
+| AI | A model gateway set by `LLM_GATEWAY_URL` |
+| Tests | pytest |
 
 ## Run it
 
-```
-pip install -e ".[dev]"      # needs PostgreSQL server binaries (apt install postgresql) or PG_BIN=<dir>
-./run.sh serve               # http://127.0.0.1:8150
-./run.sh test                # pytest against a real PostgreSQL started for the run
+Needs Python 3.11 or later and the PostgreSQL server programs installed. Without `DATABASE_URL` it starts a private cluster. With it, the app drops and rebuilds the public schema of that database.
+
+```bash
+cd projects/therapy-practice-claims-desk
+python3 -m venv .venv && . .venv/bin/activate
+pip install -e ".[dev]"
+pytest -q
+bash run.sh serve     # http://127.0.0.1:8150
 ```
 
-Set `DATABASE_URL` to use an existing PostgreSQL instead (CI does). Set `LLM_GATEWAY_URL` to an OpenAI-compatible gateway to let a model write the notes; without it the rules do.
+Set `PG_BIN` if the server programs are not found.
 
 ## Technical details
 
-Python 3.11, FastAPI, psycopg 3 with a connection pool, PostgreSQL 16 (initdb and pg_ctl run by the app, data under `PGROOT`), one static page without a framework.
-
-| File | What it does |
-|---|---|
-| `api.py` | routes, request-log middleware, boot (cluster, schema, seed) |
-| `schema.sql` | tables, the `notes_lock` trigger, idempotency and per-note unique indexes |
-| `pg.py` | cluster lifecycle; pool; every statement becomes a trace span |
-| `trace.py` | per-request span list (contextvar) |
-| `phi.py` | masking, restore, and the raw-text segments the page highlights |
-| `draft.py`, `llm.py` | prompt, output validation, rule drafter, gateway client |
-| `cpt.py` | time bands, crisis units, add-on rule, fee schedule |
-| `clearinghouse.py` | stand-in: payer directory check, dedupe, lost reply |
-| `seed.py`, `transcripts.py` | invented practice, 6 transcripts, two remittance files, 400,000 legacy claims |
-
-API: `GET /health`, `GET /api/overview`, `GET /api/appointments[/{id}]`, `POST /api/appointments/{id}/draft`, `PUT /api/notes/{id}`, `POST /api/notes/{id}/sign`, `POST /api/notes/{id}/addendum`, `GET /api/cpt`, `POST /api/claims` (header `Idempotency-Key`), `GET /api/claims`, `POST /api/remittances/{file}/ingest`, `GET /api/reconciliation`, `GET /api/claims/aging`, `GET /api/perf/plan`, `POST /api/perf/index`, `GET /api/perf/summary`, `GET /api/traces[/{id}]`, `POST /api/incident/fix`, `POST /api/reset`.
-
-## Limits
-
-Masking is pattern, roster and cue based: it misses spelled-out numbers and a name that appears with no cue and is not in the roster. A production version needs a trained de-identification model behind the same interface and a review of what counts as clinical content. The code table covers the common psychotherapy codes, not group, family or testing codes, and does not check payer-specific rules. The clearinghouse and model are stand-ins. Demo state is shared by every visitor; *Reset demo data* restores it. Timings are from a small shared box and will differ.
+- **Risk check.** Signing asks for an acknowledgement when the masked transcript matches a short list of risk words. It is not a risk assessment.
+- **Payment files.** Ingest is keyed on file and line, so loading a file twice adds nothing. A payment that matches no claim is listed as unmatched.
+- **Query plan.** The table holds about 400,000 rows. The page shows the plan and timings it measured on that run.
+- **Privacy.** The table from tokens to names is not sent to the model.
+- **Limits.** The clearinghouse is a stand-in, not a real one. The fees are invented, and a few psychotherapy codes are covered. There is no sign-in.
+- **Not included.** Real patient data, real insurers and appointment booking.
