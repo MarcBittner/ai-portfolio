@@ -14,47 +14,47 @@ a draft against the lender's offer sheet before a person can send it.
 
 The lender and the businesses are invented. Nothing is sent, and nothing here is an offer of credit.
 
-![A draft reply to a business owner, with a false claim blocked](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/lender-outreach-claim-gate/docs/screenshot.webp)
+![A draft reply to a business owner, with a false claim blocked](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/lender-outreach-claim-gate/docs/main.webp)
 
 ## Try it
 
 1. Press **Bakery needs an oven**, then **Draft reply**. You see the eligibility reason, the draft, the checks and **What the agent did**. Press **Approve and send**.
 2. Press **Asks for a guarantee**, then **Draft reply**. Add `You're pre-approved at 8%.` to the draft and press **Approve and send**. It is blocked, and the page says why.
-3. Press **Too new to qualify**, then **Draft reply**. The tag reads **does not qualify** and no money is offered.
+3. Press **Too new to qualify**, then **Draft reply**. The tag reads **does not qualify**.
 4. Under **Release gate**, press **Change: punchier sales copy**. It reads **BLOCKED** and lists the messages that would have got through.
-5. Under **In production**, press the second offer sheet. The message you sent in step 1 is flagged because the price has moved.
+5. Under **In production**, press the second offer sheet. The message you sent in step 1 is checked against the new sheet.
 
 ## What it does
 
 | Part | What it does |
 |---|---|
 | Lead buttons | Five invented businesses, each with a message you can edit |
-| Draft | Picks a product from the eligibility rules, then writes a reply |
+| Draft | Applies the eligibility rules and drafts a reply |
 | Claim checks | Approval promises, price, amount, funding speed, invented terms, eligibility, opt-out line |
 | Review | A person approves or rejects. An approval is checked again |
-| Release gate | Scores a changed rule set on fixed messages, one row per class |
+| Release gate | Scores a changed rule set on test messages, one row per class |
 | In production | Re-checks sent messages against the current offer sheet, with an audit log |
 
 ## Why it is built this way
 
-- **Code decides, the model words it.** Eligibility, product and amount come from `offer.py`. A model draft that fails a claim check, or leaves out the price, is replaced with fixed wording. The limit: the checks are patterns, so a claim phrased in a new way can pass.
-- **The person is checked too.** An edited draft goes through the same checks on approval. The same pattern limit applies.
-- **The gate is scored per class.** A change that loosens approval promises shows as its own row and is not averaged away. It covers the messages in `evals.py`, not real conversations.
-- **A sent message is checked again after repricing.** Switching the offer sheet flags messages that no longer match. It looks at the last 100 sent, held in memory.
-- **A rejected draft joins the eval set.** The gate then stays closed until a rule catches it. The list holds the last 10 and resets on restart.
+- **Code picks the offer.** `offer.py` picks eligibility, product and amount. A model draft that fails a claim check is replaced with fixed wording. The limit: the checks are patterns, so a claim phrased in a new way can pass.
+- **The person is checked too.** An edited draft goes through the claim checks on approval. The same pattern limit applies.
+- **The gate is scored per class.** A change that loosens approval promises shows as its own row and is not averaged away. It covers the messages in `evals.py` and drafts you reject, not real conversations.
+- **A sent message is checked again after repricing.** Switching the offer sheet runs the claim checks again, and they can miss a stale price. It looks at the last 100 sent, held in memory.
+- **A rejected draft joins the eval set.** The list holds the last 10 and resets on restart.
 
-![The release gate blocking a change, class by class](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/lender-outreach-claim-gate/docs/gate.webp)
+![The release gate blocking a change, class by class](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/lender-outreach-claim-gate/docs/after.webp)
 
 ## Architecture
 
 ```mermaid
 flowchart LR
-  M[Business message] --> O{Asks to stop?}
+  M[Business message] --> E[Eligibility from offer sheet]
+  E --> O{Asks to stop?}
   O -- yes --> X[Record opt-out]
-  O -- no --> E[Eligibility from offer sheet]
-  E --> D[Draft: model or fixed wording]
+  O -- no --> D[Draft: model or fixed wording]
   D --> C[Claim checks]
-  C -- model draft fails or has no price --> T[Fixed wording]
+  C -- model draft fails a check --> T[Fixed wording]
   T --> C
   C --> P[Person approves or rejects]
   P -- approve --> C2[Checks again] --> S[Sent log]
@@ -90,7 +90,7 @@ Set `LLM_GATEWAY_URL` to let a model write the draft. Without it the page uses f
 ## Technical details
 
 - **Data:** the lender, offer sheets and businesses are written by hand in `data.py`.
-- **Privacy:** state is shared by all visitors and cleared by **Reset demo** or a restart. Do not type real personal data. With a gateway set, the typed message is sent to it.
+- **Privacy:** state is shared by all visitors. Do not type real personal data.
 - **Limits:** no sign-in, no database, no real messaging, no model-based claim extraction, no compliance review, no on-call tooling.
 - **Tests:** `tests/test_core.py` covers templates, eligibility, opt-out, rejected model drafts, the gate and repricing. The eval messages gate the rules; they do not measure accuracy.
-- **Endpoints:** `GET /health`; the port comes from `$PORT`.
+- **Endpoints:** `GET /health`; the container reads its port from the PORT variable.
