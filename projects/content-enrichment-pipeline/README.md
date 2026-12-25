@@ -1,45 +1,93 @@
-# content-enrichment-pipeline
+# Article pipeline with a publish gate
 
-A small headless content system with an AI step in the middle. Editors save a draft. The save sends a webhook. A pipeline fills in what is missing (tags, a summary, an SEO title), shows who wrote each field, previews the same document as a web page, an email and a social post, and publishes only when a gate says the draft is clean and an editor approves. A delivery API serves the published copy and nothing else.
+[![Live demo](https://img.shields.io/badge/live-demo-2ea44f)](https://content-enrichment-pipeline.demo.tanglement.ai)
+[![projects CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![License: Proprietary](https://img.shields.io/badge/license-proprietary-red.svg)](https://github.com/MarcBittner/ai-portfolio/blob/main/LICENSE)
+[![Python](https://img.shields.io/badge/Python-3776AB?logo=python&logoColor=white)](https://www.python.org/)
+[![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
+[![Pydantic](https://img.shields.io/badge/Pydantic-E92063?logo=pydantic&logoColor=white)](https://docs.pydantic.dev/)
 
-**Live:** https://content-enrichment-pipeline.demo.tanglement.ai. All content is synthetic (a made-up trail-gear shop).
+Editors of a shop journal forget tags and summaries, and risky marketing claims can slip into
+print. This app fills the gaps when a draft is saved, shows where each filled field came from, and holds
+publishing until the draft passes its checks and a named person approves.
 
-## Try it in three minutes
+**Live demo: [content-enrichment-pipeline.demo.tanglement.ai](https://content-enrichment-pipeline.demo.tanglement.ai)**
 
-1. Pick **Meet the Ridgeline** and press **Save draft (fires webhook)**. The webhook log shows the event, then each field the pipeline wrote and where it came from: keyword rules, the model, or an extract of the body. The pipeline's own write comes back as a second event and is skipped, so it cannot loop.
-2. Press **Preview**. One document becomes a web page, an email and a social post.
-3. Type your name and press **Approve and publish**. Open **Delivery API**: only the published copy is there.
-4. Pick **The Summit Jacket** (lifetime promise, "100% waterproof", "best in the world"), save, then publish. The gate blocks it and names each claim.
-5. Pick **What the crew carried on the long loop** and save. No keyword matches, so the model is asked for one tag from the vocabulary. If it fails or answers off-list, the field stays empty. Either way publish is blocked until a person confirms the tags (type them in **Confirm tags**): a model tag is only checked against the vocabulary, not for being right.
-6. Edit nothing and save **Meet the Ridgeline** again: the pipeline sees nothing missing and does nothing. Fields an editor wrote are never overwritten.
-7. Press **Run eval** (per-class tagging, claim detector, summary grounding) and **Export the pattern** (schema, webhook subscription, rules and gates as JSON).
+The shop, the articles and the test cases are invented.
 
-## Why it is built this way
+![A draft with its filled fields](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/content-enrichment-pipeline/docs/main.webp)
 
-- The content model is data (`schema.py`), so the same definition validates drafts, drives the pipeline and exports as a reusable pattern.
-- Code decides, the model narrates. Tags must be in the vocabulary, and a model-suggested tag needs an editor's confirmation before publish. A model summary may only use numbers found in the article. Anything else is thrown away and the extractive fallback is used, with the reason shown.
-- Every enriched field carries its source and, for model output, the tier that answered (the shared gateway may answer with a small CPU model or an offline template; the page says which).
-- Publishing is a gate, not a button: schema valid, required fields present, no unprovable claims, a named approver.
-- The page, the tests and the eval run with no model at all.
+## Try it
+
+1. Pick Meet the Ridgeline and press **Save draft (fires webhook)**. The delivery log shows tags, summary and SEO title, each with its source.
+2. Press **Preview** to see web, email and social versions. Type your name, press **Approve and publish**, and the web version appears under Delivery API.
+3. Pick The Summit Jacket, save, then press **Approve and publish**. It is blocked and the claims are listed, such as a lifetime promise.
+4. Pick What the crew carried on the long loop and save. No keyword matches. If a model is on, it may suggest a tag, and publishing waits until you check it and press **Confirm tags**.
+5. Press **Run eval** and **Export the pattern**.
+
+## What it does
+
+| Part | What it does |
+|---|---|
+| Drafts in the lake | Six sample articles, a model on or off box and a reset button |
+| Document | The draft, where tags, summary and SEO title came from, confirm tags, save, preview and publish |
+| Webhook deliveries | The event, each filled field, and the skipped echo of the pipeline's own write |
+| Delivery API | Published articles, shown as their web version |
+| Eval | Scores for keyword tagging, claim finding and the number check |
+| Reusable pattern | Content schema, webhook subscription, keyword rules and gates as JSON |
+
+## How the AI is kept honest
+
+- **Keyword rules go first.** The model is asked for a tag only when no keyword matches. Its answer counts only if its first run of letters a to z is one of the ten allowed tags, and an editor must then confirm it. The check cannot tell a right tag from a wrong one.
+- **A model summary is checked for numbers.** It is rejected if it is over 240 characters or has a digit group the article lacks once commas are removed, or if the gateway says it is offline. The fallback is the body up to its first full stop, question mark or exclamation mark that a space or line break follows, shortened if long. Wrong wording, or a number spelled out, gets through.
+- **Claim patterns block publishing.** A short list of patterns is run on title, summary and body, covering words such as lifetime, guarantee and 100%. Other phrasings, such as "100 percent", pass, and the SEO title is not scanned by itself.
+- **A person approves.** Publishing needs a valid draft, non-empty tags, summary and SEO title, and a name. A summary or title of one space counts as non-empty. The name is not verified: there is no sign-in.
+
+![A publish attempt blocked by the gate](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/content-enrichment-pipeline/docs/after.webp)
+
+## Architecture
+
+```mermaid
+flowchart LR
+  B[Browser page] --> A[FastAPI app]
+  A --> L[(In-memory content lake)]
+  L -- mutation event --> E[Enrichment]
+  E -. optional .-> M[Model gateway]
+  E --> L
+  L --> G[Publish gate]
+  G --> D[Delivery API]
+```
+
+## Stack
+
+| Layer | Choice |
+|---|---|
+| App | Python, FastAPI and Pydantic, served by Uvicorn |
+| Content | A schema declared as data, and a lake held in memory |
+| Model | Optional gateway with a chat completions route that needs no key or model name |
+| Page | One plain HTML file with its own script |
+| Tests | pytest |
 
 ## Run it
 
+Needs Python 3.11 or newer. It runs without a model; set `LLM_GATEWAY_URL` to add one.
+
 ```bash
 cd projects/content-enrichment-pipeline
+python3 -m venv .venv && source .venv/bin/activate
 pip install -e ".[dev]"
-uvicorn contentops.api:app --port 8050      # open http://127.0.0.1:8050
 pytest -q
-python -m contentops.evaluate               # exit 1 if a gate fails
+python -m contentops.evaluate
+uvicorn contentops.api:app --port 8080
 ```
 
-Set `LLM_GATEWAY_URL` to an OpenAI-compatible gateway to turn the model on.
+Then open http://localhost:8080.
 
 ## Technical details
 
-- Python 3.11, FastAPI, one static page, no database. Each browser session gets its own in-memory lake (40 kept); a restart clears them. Container: non-root, `$PORT`, `GET /health`, 192 MB.
-- `lake.py`: drafts and a published copy per document, a revision counter and an event per mutation (`create`, `update`, with `source` of `editor` or `pipeline`). Patches are schema-validated before they are applied.
-- `enrich.py`: the webhook subscriber (`SUBSCRIPTION` documents the filter). Per field: tags from whole-word keyword scores (top 3), else one model word checked against the vocabulary; summary from the model at `temperature 0`, 60 tokens, checked by `llm.grounded` (digits subset, at most 240 characters), else the first sentence of the body; SEO title cut at a word boundary at 60 characters.
-- `publish.py`: channel projections and the gate. The claim list is a handful of regexes, so it is a guard rail, not a legal review.
-- Eval: 18 tagging cases (two are deliberately hard and missed by the rules, recall 0.875 against a 0.85 gate), 10 claim cases, 6 grounding cases. The sets are hand-written by the author and small; treat the numbers as a regression gate, not as accuracy.
-- The webhook is called in-process. A real deployment would put a queue and retries between the CMS and the subscriber and make enrichment idempotent on `(id, rev)`; the `source` check shown here is the loop guard that deployment would also need.
-- Backend is Python rather than TypeScript so it shares the portfolio's CI and container path; the content model and subscriber are plain data and small functions that port directly.
+- **Privacy:** each page load sends its own random session id and gets its own copy of the articles. New page loads push out older copies once there are 40, and a restart clears them. With a gateway set and the model box ticked, article text and the caller's address can be sent to it.
+- **Webhook:** delivered by a function call inside the server, not over the network, and without a queue or retries. The pipeline skips events from its own writes.
+- **Editor text:** the pipeline picks the fields that are empty when it starts. A field it filled earlier is not redone when the body changes.
+- **Eval:** 18 tagging, 10 claim and 6 grounding cases, written by hand. Tag recall is 0.875 against a gate of 0.85. It scores the rules and checks, not the model.
+- **Tests:** schema checks, the gate, the loop skip, rejected model replies and the web routes.
+- **Not included:** sign-in, a database, a real queue, a real email or social send.
