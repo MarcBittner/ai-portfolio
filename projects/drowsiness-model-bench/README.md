@@ -50,7 +50,7 @@ flowchart LR
   B[Browser page] --> A[FastAPI app]
   A --> G[Invented drive generator]
   G --> R[Resample to 60 Hz]
-  R --> O[ONNX models, one CPU thread]
+  R --> O[ONNX models, one CPU thread per request]
   J[report.json: recorded scores] --> A
   T[train.py: PyTorch and scikit-learn] --> O
   T --> J
