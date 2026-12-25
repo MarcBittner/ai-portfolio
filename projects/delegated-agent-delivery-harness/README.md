@@ -92,5 +92,5 @@ Set `LLM_GATEWAY_URL` to let a model write plans. No API key is sent.
 - **Stop:** the red **Emergency stop** button ends one run. The rule text in the app says all runs, which the code does not do.
 - **Pilot figures:** the net change is the pilot's change in median week minus the comparison's.
 - **Flow:** at double implementation speed, delivery goes from 50 to 56 changes a week and review becomes the tightest stage.
-- **Sent to the model:** fixed instructions, the task, its ticket or email, the files the script would change, and a visitor identifier taken from the request.
+- **Sent to the model:** fixed instructions, a length limit, the task, its ticket or email, the files the script would change, and a visitor identifier taken from the request.
 - **Limits:** the server keeps the latest 200 runs, and there is no login.

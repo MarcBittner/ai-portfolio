@@ -86,7 +86,7 @@ Set `LLM_GATEWAY_URL` to turn on model proposals. No API key is sent.
 
 - **Measures:** cycle time is the median of hours from first commit to release. Throughput is merged pull requests a week. Deploy frequency is distinct deploy days a week.
 - **Eval:** 5 teams and 5 bad proposals. They were written for this project, so a pass says the rules behave, not that they suit real teams.
-- **Sent to the model:** a fixed instruction, the team's numbers and the rule, and a visitor identifier taken from the request.
+- **Sent to the model:** a fixed instruction, the team's numbers and the rule, a length limit and a visitor identifier taken from the request.
 - **Model reply:** code parses the text from the first brace to the last.
 - **Audit:** shared by all visitors, with no login. The app shows the latest 50 decisions.
 - **Known fault:** after 200 runs, new runs share one id, so a decision can land on another visitor's run.

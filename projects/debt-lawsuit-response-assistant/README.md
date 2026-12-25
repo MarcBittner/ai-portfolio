@@ -87,7 +87,7 @@ Set `LLM_GATEWAY_URL` to add model help. No API key is sent.
 ## Technical details
 
 - **Privacy:** there is no login. Anyone using the server can read the audit log and open a case by its number, including its text. Do not paste a real summons.
-- **Sent to the model:** up to the first 1400 characters of the summons when the amount, state, service date or delivery method is unsure, the computed facts for the explanation, and an address for the visitor.
+- **Sent to the model:** up to the first 1400 characters of the summons when the amount, state, service date or delivery method is unsure, the computed facts for the explanation, and a visitor identifier taken from the request.
 - **Rules:** eight states. Holidays are a fixed list for part of 2026 and 2027.
 - **Scores:** the labelled set comes from templates written with the reader, so the scores say nothing about real papers.
 - **Model faults:** a reply with no text can make the request fail.
