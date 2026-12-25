@@ -1,42 +1,94 @@
-# fintech-security-baseline-agent
+# Security baseline agent
 
-![security baseline agent](docs/screenshot.png)
+[![Live demo](https://img.shields.io/badge/live-demo-2ea44f)](https://fintech-security-baseline-agent.demo.tanglement.ai)
+[![projects CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![License: Proprietary](https://img.shields.io/badge/license-proprietary-red.svg)](https://github.com/MarcBittner/ai-portfolio/blob/main/LICENSE)
+[![Python 3.11](https://img.shields.io/badge/Python-3.11-3776AB?logo=python&logoColor=white)](https://www.python.org/)
+[![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
+[![Pydantic](https://img.shields.io/badge/Pydantic-E92063?logo=pydantic&logoColor=white)](https://docs.pydantic.dev/)
 
-The first thing a first security hire would build for a company that holds customers' money: a security baseline that collects its own evidence.
+A company that holds customers' money has to show its bank partners that its security works.
+This app reads a sample estate, lists the gaps with the evidence for each one, ranks
+the fixes, and answers a partner's questions from what it found.
 
-It works on a made-up card-and-payouts fintech (Terraform, an identity provider, laptop management, source control, logs, backups and two AI agents). An agent reads that estate with read-only tools, finds 12 planted gaps, and clears 3 look-alikes that a keyword scan would flag. Each finding carries its source file and line, re-read a second time to confirm. Fixes are proposed, never applied, and ranked by risk removed against the friction they add. An assistant answers the questions a bank partner sends, citing its evidence, or says it has none.
+**Live demo: [fintech-security-baseline-agent.demo.tanglement.ai](https://fintech-security-baseline-agent.demo.tanglement.ai)**
 
-**Live:** https://fintech-security-baseline-agent.demo.tanglement.ai (synthetic data, no sign-in)
+The company, its cloud setup, people and laptops are invented.
 
-## Try this (3 minutes)
+![A finished baseline run with its trace and control roll-up](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/fintech-security-baseline-agent/docs/main.webp)
 
-1. **Baseline** tab: press *Run baseline*. Watch the plan, tool calls, findings and the verification step stream in.
-2. **Findings**: open *DATA-01*. The KYC bucket is public; the evidence is the exact Terraform line. The marketing bucket, the public load balancer and the break-glass role are listed as *considered and cleared*, with the reason.
-3. **Work queue**: ranked by risk removed against friction. Key rotation is deferred on purpose, because the release freeze it needs costs more than the risk it removes.
-4. **Ask**: *How quickly is access removed after someone leaves?* gets a cited answer. *What is our FedRAMP authorization status?* gets no answer, because nothing was collected for it.
-5. **Guard**: reading the sponsor-bank ledger account and applying a fix are both blocked and logged. Run with a 5-call budget and it stops. On *Baseline*, the kill switch stops a run mid-way.
-6. **Eval**: precision and recall against the planted issues, next to a plain keyword scan of the same Terraform.
+## Try it
 
-*Explain with model* and *phrase with model* call a small shared model. Each answer says which tier produced it; the severity and the evidence answer always come from code.
+1. On **Baseline**, press **Run baseline**. The trace shows the plan, each tool call, the findings and the evidence checks.
+2. Open **Findings** and click the DATA-01 row. It shows a public bucket of identity documents, with the two Terraform lines. **Considered and cleared** lists three look-alikes with the reason for each.
+3. Open **Work queue**. Fixes are ordered by risk removed against friction added, and key rotation is deferred.
+4. Open **Ask** and press `How quickly is access removed after someone leaves?`. The answer cites controls. Then press `What is our FedRAMP authorization status?`, which gets no answer.
+5. Open **Guard**. Press **Read the sponsor-bank ledger account** and **Apply a fix**: both are blocked and logged. **Run with a 5-call budget** stops after five calls.
 
-## Run locally
+## Screens
+
+| Screen | What it does |
+|---|---|
+| Baseline | Runs the agent, shows the trace, the estate inventory, a control roll-up and a kill switch |
+| Findings | Severity, evidence, a proposed fix, and the look-alikes that were cleared |
+| Work queue | Fixes ranked by score, with a decision: this sprint, next sprint or defer |
+| Ask | Questions about the controls, with sample questions and optional model phrasing |
+| Guard | Buttons that try a blocked account, a write action and a small budget |
+| Eval | Results against a hand-typed list of planted gaps, next to a keyword scan |
+
+## How the AI is kept honest
+
+- **Severity is set by code.** The checks decide it from the sample data, and no model is asked for it. The limit: an optional model explanation is shown under a finding and is not checked against the evidence.
+- **The answer on Ask is written by code.** Optional model phrasing appears under it, and is dropped if it adds new digits, cites no id, or cites an id it was not given. An id here is capitals, digits, dots and hyphens in brackets. The limit: other bracketed text, numbers written as words and the claims themselves are not checked.
+- **Each finding carries its evidence.** It is a cited line, a cited record, or a search that found no matching record. A second lookup must give the same result for the finding to read "evidence verified". The limit: it reads the same loaded copy, so it does not show that the check cited the right place or that its rule is right.
+- **The checks ask for data through one gate.** It refuses writes, unknown tools, other accounts, calls past the budget or after the kill switch, and logs attempts. The limit: it runs in the same program. Quoting and the inventory read sample files directly.
+
+![A finding with the Terraform lines behind it](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/fintech-security-baseline-agent/docs/after.webp)
+
+## Architecture
+
+```mermaid
+flowchart LR
+  B[Browser page] --> A[FastAPI]
+  A --> R[Run: 12 checks]
+  R --> G[Guard] --> T[Read-only tools]
+  T --> S[(Terraform files and generated records)]
+  A --> Q[Ask: word matching over controls]
+  A -. optional .-> M[Model gateway]
+```
+
+## Stack
+
+| Layer | Choice |
+|---|---|
+| App | Python 3.11, FastAPI, Uvicorn, Pydantic |
+| Page | One static HTML file with its own script, no build step |
+| Data | Terraform files in `src/baseline/sandbox/` and records built by `seed.py`, no database |
+| AI | Optional gateway, `LLM_GATEWAY_URL` |
+| Tests | pytest, ruff |
+| Container | Docker |
+
+## Run it
+
+Needs Python 3.11 or newer and a clone of this repository.
 
 ```bash
 cd projects/fintech-security-baseline-agent
+python3 -m venv .venv
+. .venv/bin/activate
 pip install -e ".[dev]"
-PYTHONPATH=src uvicorn baseline.api:app --port 8080
-PYTHONPATH=src python -m baseline.evaluate   # prints the eval, exits 1 if the gate fails
-pytest -q && ruff check src tests
+pytest
+python -m baseline.evaluate
+uvicorn baseline.api:app
 ```
+
+Then open http://localhost:8000.
 
 ## Technical details
 
-- **Stack:** Python 3.11, FastAPI, one static page, no database. The sandbox is files in `src/baseline/sandbox/` plus a seeded generator in `seed.py`. Runs in a 256 MB read-only container.
-- **Evidence:** Terraform is read with a small line-based reader (a subset of HCL, not a full parser) so each citation is `file:Lnn`. Records from the identity, device, CI, log, backup and agent sources are cited as `file#section[key=value]` with the cited fields. `estate.resolve` re-reads the place and the finding is marked verified only if the excerpt matches. Absence (no money-movement alert) is cited as an empty lookup. The one static cloud key in a workflow file is masked in all output.
-- **Checks:** twelve functions in `checks.py`. Severity is chosen there. A look-alike is cleared only when compensating evidence exists: the break-glass role needs both its tags and a `breakglass_use` alert in the log config; remove the alert and it is reported (tested).
-- **Guard:** `guard.py` is the only path to a tool. It enforces the account allow-list, read-only tools, a tool/account match, a call budget and a kill switch, and writes an audit line for every attempt including refusals. The ledger account's file exists in the sandbox and is never read (tested against the audit log).
-- **Work queue:** weight = severity (5/4/3/2); decision is *defer* when friction minus risk removed is 2 or more, *this sprint* for high and critical, otherwise *next sprint*.
-- **Assistant:** token retrieval over control statements, their current status and the findings that fail them. It abstains when too few query terms match. The model, when used, sees one control's status and nothing else; its text is shown only if every `[id]` it cites was in that context and it adds no new number. The evidence answer is always shown first.
-- **LLM:** `LLM_GATEWAY_URL` points at the shared gateway (cache, free hosted models, small CPU model, offline). The tier and label returned by the gateway are displayed. On the offline tier or any error the template text is used.
-- **Eval:** `evaluate.py`. The planted-issue list is typed by hand and shares no code with the checks. Reports precision and recall for the agent and for a keyword scan (which flags all three look-alikes and finds 3 of 12), the guard cases (out of scope, write tool, wrong account, kill switch, budget), and eight assistant questions including two it must refuse. `GET /api/eval` serves the same result.
-- **Not done:** no live cloud connectors (the sandbox stands in), controls CC3.2 and CC9.2 are shown as *not assessed* because no evidence source exists for them, and the SOC 2 wording is paraphrased, not the AICPA text.
+- **Privacy:** no sign-in. When a model is configured, it receives the finding title, control id and up to 120 characters of evidence, or your question and one control's status. A visitor id goes with it, taken from the forwarding header or the connection address.
+- **Stopped runs:** after a stopped run, a control that has an evidence source and no finding reads "passing" even if its check did not run. Read the roll-up after a complete run.
+- **Ask:** it matches words and answers with up to two controls that share enough of them, whatever you meant. The server rejects a question under 3 characters.
+- **Work queue:** risk weights are 5, 4, 3 and 2 from critical to low. A fix is deferred when friction exceeds the weight by 2 or more.
+- **Evidence:** Terraform is read by a small line-based reader that handles the subset used here. The cloud access key planted in a workflow file is masked in the evidence.
+- **Not included:** live cloud connectors and applying fixes. Two controls read "not assessed", and control wording is paraphrased.
