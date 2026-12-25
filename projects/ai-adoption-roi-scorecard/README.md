@@ -1,46 +1,78 @@
-# ai-adoption-roi-scorecard
+# A check on what AI coding agents are really gaining
 
-![review screen](docs/screenshot.png)
+[![projects CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![License: Proprietary](https://img.shields.io/badge/license-proprietary-red.svg)](https://github.com/MarcBittner/ai-portfolio/blob/main/LICENSE)
+[![Python 3.11+](https://img.shields.io/badge/Python-3.11+-3776AB?logo=python&logoColor=white)](https://www.python.org/)
+[![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
 
-A scorecard for a lean engineering team that is adopting coding agents and wants the gains measured instead of assumed. It reads one row per team and checks five things: was a baseline recorded before agents were used, did delivery get faster while the defect rate got worse, does the agent spend exceed the value of the hours saved, are agents changing payment code without a review guardrail, and is the deal-alert data pipeline fresh enough. A language model explains each problem in plain words; it never decides whether something is a problem, and nothing changes until a person approves it.
+A small engineering team using coding agents wants proof that they help. This app reads one row
+per team and flags problems such as teams nobody measured, spend above the value of hours saved
+and stale data.
 
-All data is synthetic (a made-up consumer travel-deals team).
+The live demo of this app is switched off; run it on your own machine with the steps below. All data is invented.
 
-## Try it in three minutes
+## Try it
 
-1. Press **Analyze the sample**. Six teams load and six problems appear, ranked by a computed priority. Press **Explain** on any card: the label says which model wrote the sentence.
-2. Find **Faster delivery with a worse defect rate** on deal-ingest (cycle time 6 to 4 days, defects 2.0 to 3.2 per 100 changes). Type a name, press **Approve**, then **Apply (simulated)**. The finding disappears and the Audit tab shows two hash-chained entries. Press Apply before Approve on another card: it is refused.
-3. Open **Deal pipeline is staler than its target** for pricing-data: 200 minutes against a 30-minute target is more than four times over, so approval is blocked until an incident review. The 20-versus-15 case on deal-ingest can be approved.
-4. Pick the **edge cases** sample: a defect rate exactly 25 percent above baseline is allowed, 2.51 against 2.0 is not; spend exactly equal to value is fine.
-5. Open the **Eval** tab: per-rule precision and recall against hand-written answer keys, and whether every proposed fix really clears its finding without creating a new one.
-6. Or paste your own team list as JSON on **Bring your data**.
+1. Press **Analyze the sample**. Six teams load and six problems appear, highest priority first.
+2. Press **Explain** on a card. With no model gateway set, a built-in template writes the explanation.
+3. On the deal-ingest card about a worse defect rate, type a name, press **Approve**, then **Apply (simulated)**. The finding goes away, and **Audit** shows two entries.
+4. On the pricing-data card about a stale pipeline, press **Approve**. It is refused, with a note asking for an incident review.
+5. Open **Eval** to see the score for each rule.
 
-## Why it is built this way
+## What it does
 
-- Code decides, the model narrates. Rules, thresholds and gates are plain tested functions. The model's reply is shown only if every number in it appears in the facts; otherwise a template is shown and the label says so.
-- AI where it measurably earns its keep: every agent-using team is compared with its own baseline on cycle time, defect rate and cost, so a workflow that does not pay for itself shows up as a finding.
-- A fix is only offered if it verifies: the patched list is re-run through the same rules and must clear its finding without creating a new one.
-- The demo runs with no model at all. The eval and the tests never call one.
+| Part | What it does |
+|---|---|
+| Findings | Problems ordered by priority, each with Explain, Approve, Apply and Reject |
+| Data | The current rows |
+| Audit | Approvals, rejections and applied fixes since the last Analyze, chained by hash |
+| Eval | Precision and recall for each rule, and how many fixes pass the check |
+| Bring your data | Paste your own rows as JSON |
+
+## How the AI is kept honest
+
+- **Code finds the problems, not a model.** The rules are plain functions, and the model is asked only to explain one finding. Limit: the rules see only the fields in each row and trust what the row says.
+- **A fix waits for an approval.** **Apply (simulated)** is refused until **Approve** was pressed with a name. Limit: the name is not checked against anyone, and the fix is only simulated.
+- **A fix is checked before it is kept.** The changed rows go through the rules again, and a fix that leaves the finding or adds one is refused. Limit: the check knows only these rules.
+
+## Architecture
+
+```mermaid
+flowchart LR
+  I[Sample or pasted rows] --> R[Rules in code]
+  R --> F[Findings by priority]
+  F -->|Explain| M[Model or template]
+  F --> A[Your approval]
+  A --> X[Simulated fix, checked again]
+  A --> L[Hash-chained audit]
+```
+
+## Stack
+
+| Layer | Choice |
+|---|---|
+| App | Python 3.11+, FastAPI, Pydantic |
+| Model | Optional, behind `LLM_GATEWAY_URL`, for explanations only |
+| Page | One static HTML file |
+| Tests | pytest, plus an eval against hand-written answer keys |
 
 ## Run it
 
+Needs Python 3.11 or newer. The app is at http://127.0.0.1:8030.
+
 ```bash
 cd projects/ai-adoption-roi-scorecard
+python3 -m venv .venv && . .venv/bin/activate
 pip install -e ".[dev]"
-uvicorn roiscore.api:app --port 8030      # open http://127.0.0.1:8030
 pytest -q
-python -m roiscore.evaluate               # rewrites eval-report.md, exit 1 below the floors
+uvicorn roiscore.api:app --port 8030
 ```
-
-Set `LLM_GATEWAY_URL` to an OpenAI-compatible gateway to get model explanations.
 
 ## Technical details
 
-- **Input.** A JSON list of teams: `name`, `ai_tool_use`, `measured`, `cycle_days`, `baseline_cycle_days`, `defect_rate`, `baseline_defect_rate` (per 100 changes), `quality_gate`, `agent_cost_usd`, `hours_saved` (per month), `touches_payments`, `guardrail_review`, `freshness_min`, `freshness_slo_min`.
-- **Rules** (`engine.py`): `AI-BASE-001` agents without a baseline, `AI-QUAL-001` faster but defect rate above 1.25 times baseline with no quality gate, `AI-ROI-001` spend above hours saved times $100, `AI-SEC-001` agents on payment code without review, `AI-FRESH-001` pipeline older than its target. Priority is severity times 10.
-- **Gate.** A pipeline more than four times staler than its target cannot be approved here; it needs an incident review first.
-- **Model path.** One call per finding to `{LLM_GATEWAY_URL}/v1/chat/completions`, `max_tokens` 60, visitor id forwarded. On a gateway error, an offline tier, or an ungrounded reply, the template is used.
-- **Session state** is in memory (200 sessions, least recently used evicted). The audit log is a SHA-256 chain per session. Uploads are capped at 200 KB and 500 teams; the UI renders text with `textContent` only.
-- **Eval** (`evaluate.py`, report in `eval-report.md`): three lists (main, clean, hold-out with exact limits); per-rule precision, recall and F1; fix re-verification. Floors: F1 0.95, fixes 100 percent. The tests also break a rule on purpose to prove the eval fails.
-- **Limits.** Metrics are inputs, not read from a delivery system. The hourly value is a fixed $100. Fixes are simulated changes to the list.
-- **Stack.** Python 3.11, FastAPI, a single static page. One container, `$PORT`, `GET /health`, 192 MB.
+- **Input:** a JSON list of teams with the fields shown in the Data tab. At most 500 rows and 200,000 bytes.
+- **Rules:** for teams that use agents: a row marked as not measured; faster cycle time with defects above 1.25 times baseline and no quality gate; agent cost above hours saved at 100 dollars an hour; payment code with no guardrail review. For any team: data older than its target, blocked when more than four times over.
+- **Model path:** one call to the gateway for each explanation, at most 30 for each Analyze. With no gateway set, the template is used.
+- **State:** held in memory, up to 200 sessions. A restart clears it.
+- **Eval:** `python -m roiscore.evaluate` rewrites `eval-report.md`. The answer keys were written for the built-in samples, so the scores say nothing about other data.
+- **Not included:** sign-in, a database and any real change to a system.
