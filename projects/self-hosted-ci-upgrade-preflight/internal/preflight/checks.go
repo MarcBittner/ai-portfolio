@@ -36,10 +36,20 @@ const (
 	publicCA = "public"
 )
 
-func minor(v string) int {
-	_, m, _ := strings.Cut(v, ".")
-	n, _ := strconv.Atoi(m)
-	return n
+// line reads the major and minor number of a release; patch releases of one line upgrade alike.
+func line(v string) ([]int, bool) {
+	parts := strings.Split(strings.TrimPrefix(v, "v"), ".")
+	if len(parts) < 2 {
+		return nil, false
+	}
+	n := make([]int, len(parts))
+	for i, p := range parts {
+		var err error
+		if n[i], err = strconv.Atoi(p); err != nil {
+			return nil, false
+		}
+	}
+	return n[:2], true
 }
 
 // insideAirGap reports whether an address, with or without a scheme, is a private IP, a short in-cluster name or an internal DNS name.
@@ -77,7 +87,19 @@ func Preflight(in Install, v Values) ([]Check, []Finding) {
 	c := in.Cluster
 
 	var f *Finding
-	if in.From != "" && minor(in.From) < minor(Target.MinFrom) {
+	from, known := line(in.From)
+	oldest, _ := line(Target.MinFrom)
+	target, _ := line(Target.Version)
+	switch {
+	case in.From == "":
+	case !known:
+		f = &Finding{Component: "migrator", Owner: ops, Title: fmt.Sprintf("Installed release %q cannot be read", in.From),
+			Evidence: []string{"installed release: " + in.From}, Action: "Give the installed release as numbers, for example 4.7.2."}
+	case slices.Compare(from, target) > 0:
+		f = &Finding{Component: "migrator", Owner: ops, Title: fmt.Sprintf("Installed release %s is newer than %s", in.From, Target.Version),
+			Evidence: []string{"installed release: " + in.From, "database migrations only run forward"},
+			Action:   fmt.Sprintf("Do not install %s over it. Use a bundle of %s or later.", Target.Version, in.From)}
+	case slices.Compare(from, oldest) < 0:
 		f = &Finding{Component: "migrator", Owner: ops,
 			Title:    fmt.Sprintf("Upgrade from %s to %s skips the required stop at %s", in.From, Target.Version, Target.MinFrom),
 			Evidence: []string{"installed release: " + in.From, fmt.Sprintf("%s database migrations assume the %s schema", Target.Version, Target.MinFrom)},

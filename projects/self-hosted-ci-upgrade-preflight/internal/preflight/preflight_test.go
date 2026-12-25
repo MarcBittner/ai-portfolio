@@ -112,6 +112,20 @@ func TestReleaseGate(t *testing.T) {
 	}
 }
 
+func TestUpgradePathReadsEveryPartOfTheRelease(t *testing.T) {
+	for from, want := range map[string]string{
+		"4.7": "", "4.7.12": "", "v4.7.3": "", "4.8.1": "", "4.6.9": "skips the required stop", "4.1": "skips the required stop",
+		"3.9.2": "skips the required stop", "4.10": "newer than", "4.9.10": "newer than", "4.10.5": "newer than", "5.0": "newer than", "latest": "cannot be read", "4": "cannot be read",
+	} {
+		in := Baseline()
+		in.From = from
+		checks, _ := Preflight(in, Values{})
+		if c := checks[0]; c.Code != "UPGRADE_PATH" || c.OK != (want == "") || !strings.Contains(c.Detail, want) {
+			t.Errorf("from %s: want %q, got %+v", from, want, c)
+		}
+	}
+}
+
 func TestSupportedKubernetesWindow(t *testing.T) {
 	for minor, want := range map[int]bool{30: false, 32: false, 33: true, 34: true, 35: true, 36: false} {
 		in := Baseline()
