@@ -2,7 +2,7 @@
 
 [![Live demo](https://img.shields.io/badge/live-demo-2ea44f)](https://cross-chain-message-relay-demo.tanglement.ai)
 [![projects CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
-[![License: Proprietary](https://img.shields.io/badge/license-proprietary-red.svg)](https://github.com/MarcBittner/ai-portfolio/blob/main/LICENSE)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](https://github.com/MarcBittner/ai-portfolio/blob/main/projects/cross-chain-message-relay/LICENSE)
 [![Go 1.22](https://img.shields.io/badge/Go-1.22-00ADD8?logo=go&logoColor=white)](https://go.dev/)
 [![Docker](https://img.shields.io/badge/Docker-2496ED?logo=docker&logoColor=white)](https://www.docker.com/)
 
@@ -30,15 +30,15 @@ All chains, keys and amounts are invented.
 |---|---|
 | Pick a case | Seven ready cases, each with a short story and its expected outcome |
 | Adjust the parameters | Change confirmations, signatures required, failures, reorg and more, then press "Run it" |
-| What the invariants say | Four checks on the run: exactly once, no phantom transfer, quorum, and accounted for |
-| What happened, tick by tick | Sends, retries, deliveries, reorgs, restarts and refused attacks |
+| What the invariants say | Four checks on the run: nothing executed twice, no phantom transfer, quorum, and accounted for |
+| What happened, tick by tick | Events such as sends, retries, deliveries, reorgs, restarts and refused attacks |
 
 ## Why it is built this way
 
-- **The destination remembers what it has run.** The gateway keeps the ID of each executed message and refuses a repeat, so a relayer that restarts and rescans is safe. The limit: that memory lives for one run of the model, in the same process.
-- **A signature covers the message contents.** The gateway recomputes the ID from the message, counts each validator once and needs the set number of valid signatures. The limit: the validators sign what the relayer hands them and do not check chain A themselves.
-- **The relayer waits for confirmations.** A message is picked up once it is deep enough, which is why the strict reorg case executes nothing. The limit: a reorg as deep as the confirmation count, or deeper, can still leave a delivered message with no source.
-- **Retries stop.** A failed delivery waits 2, 4, then 8 ticks, and after the set number of attempts it is marked dead-letter. The limit: a run lasts 40 ticks, so high failure settings can leave a message still waiting, and the last check then fails.
+- **The destination remembers what it has run.** The gateway keeps the ID of each executed message and refuses a repeat, so a rescan does not run it a second time. The limit: that memory lives for one run of the model, in the same process.
+- **A signature covers a hash of the message fields.** The gateway recomputes the ID from the message, counts each validator once and needs the set number of valid signatures. The limit: the fields are joined with a bar character, so moving a bar between sender and payload keeps the hash. The validators also sign what the relayer hands them without checking chain A.
+- **The relayer waits for confirmations.** Depth is checked when the relayer first picks a message up, not again before delivery. The strict reorg case executes nothing. The limit: a reorg as deep as the confirmation count, or deeper, can still leave a delivered message with no source.
+- **Retries stop.** A failed delivery waits 2, 4, then 8 ticks, and after the set number of attempts it is marked dead-letter. The limit: a relayer crash resets the count, and a run lasts 40 ticks, so a message can still be waiting at the end.
 
 ![A reorg after one confirmation, with the failed check](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/cross-chain-message-relay/docs/after.webp)
 
@@ -71,7 +71,7 @@ Needs Go 1.22 or newer.
 ```bash
 cd projects/cross-chain-message-relay
 go test ./...
-go run ./cmd/relayd eval   # each case against its documented outcome
+go run ./cmd/relayd eval   # checks each case's overall pass or fail
 go run ./cmd/relayd        # then open http://localhost:8080
 ```
 
@@ -79,9 +79,9 @@ go run ./cmd/relayd        # then open http://localhost:8080
 
 - **Message ID:** covers source, destination, nonce, sender and payload. The block number is left out, so a reorg that moves a message keeps its ID.
 - **Time:** a tick counter, not a clock, so runs repeat and tests do not sleep. Validator keys come from fixed seeds.
-- **Crash:** the restart clears the relayer's delivery state, including dead-letter marks, so those messages are tried again.
-- **Limits:** 1 to 10 messages, 1 to 7 validators, 1 to 12 confirmations, 1 to 10 attempts and 0 to 30 destination failures. A request body is read up to 4096 bytes, and an unknown field is rejected.
+- **Crash:** the restart clears the relayer's delivery state, including dead-letter marks and attempt counts.
+- **Limits:** 1 to 10 messages, 1 to 7 validators, 1 to 12 confirmations, 1 to 10 attempts and 0 to 30 destination failures. A request body is read up to 4096 bytes, and an unknown field in the first JSON object is rejected.
 - **Privacy:** the server keeps no state between requests and asks for no sign-in.
 - **As a library:** `relay.Run` takes a `relay.Params` and returns the trace and the check results; the server in `cmd/relayd` wraps it.
-- **Tests:** they cover replay and tampering, counting a validator once, reorg depth, retry waits, a crash, validators down, attacks, bad parameters and the HTTP endpoint.
+- **Tests:** they cover replay and tampering, counting a validator once, reorg depth, retry attempts, a crash, validators down, attacks, bad parameters and the HTTP endpoint.
 - **Not included:** real chains, networking between validators, fees and a database.
