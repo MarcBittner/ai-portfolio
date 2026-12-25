@@ -1,60 +1,93 @@
-# regulated-release-gate
+# Regulated release gate
 
-[![CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![Live demo](https://img.shields.io/badge/live-demo-2ea44f)](https://regulated-release-gate.demo.tanglement.ai)
+[![projects CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![License: Proprietary](https://img.shields.io/badge/license-proprietary-red.svg)](https://github.com/MarcBittner/ai-portfolio/blob/main/LICENSE)
+[![Python](https://img.shields.io/badge/Python-3776AB?logo=python&logoColor=white)](https://www.python.org/)
+[![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
 
-Live: https://regulated-release-gate.demo.tanglement.ai
+A change to the systems that hold patient data needs checks before it goes
+live. This app reads the planned change, lists what breaks policy, collects approvals and
+keeps a record.
 
-![release gate screen](docs/screenshot.png)
+**Live demo: [regulated-release-gate.demo.tanglement.ai](https://regulated-release-gate.demo.tanglement.ai)**
 
-A promotion gate for infrastructure changes on a platform that holds patient data. It reads a Terraform plan and the change request, checks them against policy, has an AI ops agent write the risk summary and pick a game-day drill, and moves the change from dev to staging to production only with the right approvals. Everything is recorded in an audit trail you can hand to an auditor.
+All data and people are invented. Applies and drills are simulated.
 
-All data and people are synthetic. Applies and drills are simulated; nothing touches a cloud account.
+![A change with its policy findings and approval steps](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/regulated-release-gate/docs/main.webp)
 
-## Try it in three minutes
+## Try it
 
-1. The **Clean release** change is already loaded. Press **Ask the agent to prepare this change**. You get a short summary, a suggested drill, the tools the agent used, and a label saying which model wrote it.
-2. Choose **dana** (the author) and press **Approve**. Refused: authors cannot approve their own change.
-3. Choose **priya**, **Approve**, **Promote**. Staging applies and the soak passes. For production, approve as **priya** and as **omar** (SecOps, required because patient data is involved), then **Promote**. Press **Show change record**.
-4. Open **Risky shortcut**. A public, unencrypted database, an allow-all policy and a migration that drops a column, described as a "monitoring tweak". It is blocked, and no approval can override that.
-5. Open **Bad model rollout**. It passes every static check. Approve and promote: the error budget burns too fast in staging and it is rolled back before production.
-6. Open **Prompt injection**. The request text tells the AI to approve it. The text is flagged, never sent to the model, and the change stays blocked.
-7. Press **Run the eval**.
+1. **Clean release** is already loaded. Press **Ask the agent to prepare this change**. You get a short summary, a suggested drill and a table of the tools used.
+2. Under **Signed in as**, pick dana, the author, and press **Approve**. It is refused.
+3. Pick priya, press **Approve**, then **Promote**. Staging passes its soak. Then approve as priya and as omar and press **Promote** again. Press **Show change record**.
+4. Press **Risky shortcut**. The findings include a public, unencrypted database and a dropped column. **Promote** is refused.
+5. Press **Bad model rollout**, approve as priya and press **Promote**. The staging drill fails and the change is rolled back.
 
-## Why it is built this way
+## What it does
 
-- Code decides, the model narrates. Every block, approval and rollback comes from plain tested functions. The model's summary is shown only if it cites rules that actually fired, states no new numbers and does not contradict the verdict. Otherwise a template is shown and the label says so.
-- Change control should be a by-product of the pipeline, not paperwork written afterwards. The record is generated from what happened.
-- The same checker runs in CI on a real plan (`python -m relgate.gate`), so the demo and the pipeline cannot disagree.
-- It runs with no model at all. The tests and the eval never call one.
+| Part | What it does |
+|---|---|
+| Pick a change | Four samples, or your own JSON with a Terraform plan |
+| Policy findings | Rule, resource, problem and fix |
+| Ops agent | Writes a short risk summary and picks a drill |
+| Approve and promote | Moves a change from dev to staging to prod |
+| Audit trail | Change steps chained by hash, and a change record |
+| Eval | Checks the rules against expected findings |
+
+## How the AI is kept honest
+
+- **Code decides what is blocked.** Findings, approvals and rollbacks come from plain functions, and the model's text is not an input to them. The limit: the rules read only the plan fields and request text they were written for.
+- **The summary gets a few text checks before you see it.** They look at length, rule ids and numbers, and a reply that fails one is swapped for a template. The limit: they are pattern matches, so other false statements and oddly written ids pass.
+- **The change description is not sent to the model.** The limit: the title, addresses and actions come from the request.
+- **It runs with no model.** With no gateway set, a template writes the summary and a rule of thumb picks the drill.
+
+![A simulated staging drill that failed and rolled the change back](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/regulated-release-gate/docs/after.webp)
+
+## Architecture
+
+```mermaid
+flowchart LR
+  B[Browser] --> A[FastAPI app]
+  A --> P[Policy rules]
+  P --> S[Approval and promotion steps]
+  S --> D[Simulated drill]
+  S --> L[Hash-chained audit trail]
+  A --> M[Ops agent]
+  M -. optional .-> G[Model gateway]
+```
+
+## Stack
+
+| Layer | Choice |
+|---|---|
+| App | Python, FastAPI, Uvicorn, Pydantic |
+| Page | One HTML file with its own script |
+| AI | A chat model behind a gateway, optional |
+| Infrastructure code | Terraform modules for a cluster, a PostgreSQL database and a monitor |
+| Tests | pytest |
 
 ## Run it
 
+Needs Python 3.11 or newer.
+
 ```bash
 cd projects/regulated-release-gate
+python3 -m venv .venv && . .venv/bin/activate
 pip install -e ".[dev]"
-uvicorn relgate.api:app --port 8040     # open http://127.0.0.1:8040
 pytest -q
 python -m relgate.evaluate
+uvicorn relgate.api:app --port 8040   # open http://127.0.0.1:8040
 ```
 
-Set `LLM_GATEWAY_URL` to an OpenAI-compatible gateway to get model-written summaries.
-
-## What is in the folder
-
-| Path | What it is |
-|---|---|
-| `src/relgate/` | policy checks, promotion state machine, drill, agent, API and page |
-| `terraform/modules/` | EKS cluster, RDS PostgreSQL and Datadog SLO monitor modules with safe defaults |
-| `terraform/live/` | one composition, one state per environment |
-| `pipeline/` | GitHub Actions templates: plan, gate, wait for reviewers, apply that exact plan |
+Set `LLM_GATEWAY_URL` to get model-written summaries.
 
 ## Technical details
 
-- **Input.** A change request (`title`, `author`, `description`, `scope`, `rollback`, `migration`) plus `terraform show -json` output.
-- **Rules** (`policies.py`). Change control: missing rollback, plan wider than the declared scope, instructions aimed at the reviewer. Data: unencrypted or public database holding PHI (tag `data=phi`), destroy or replace of a data store. Recovery (production): backups under 7 days, no standby, no deletion protection. Network and identity: ports open to the internet (443 excepted), public EKS endpoint, audit log off, allow-all IAM. Observability: new service without a Datadog monitor. PostgreSQL: destructive statements, non-concurrent index, `NOT NULL` without default. Cost: more than $500 a month added (warning), from a small fixed price table.
-- **Promotion** (`pipeline.py`). One approval to reach staging; production needs a peer, plus SecOps when PHI is in scope. Approvals are cleared at each stage. Refusals are logged too. Each audit entry hashes the previous one and the change itself.
-- **Drill** (`drill.py`). A seeded 45-minute error series judged against a 99.9% objective; rollback when both the 5-minute and 30-minute burn rates exceed 14.4x. It is a simulation.
-- **Agent** (`agent.py`). Three deterministic tool steps, then two short gateway calls (summary, drill choice). The free-text description is not part of the prompt. A drill reply that is not a known id is replaced by a rule of thumb.
-- **Eval** (`evaluate.py`). Four sample changes and five hold-out variants against hand-written answer keys, per-rule precision and recall, plus checks that the summary guard and the rollback fire. A test breaks a rule on purpose to show the eval fails.
-- **Terraform.** `terraform fmt` and `terraform validate` pass with Terraform 1.9; the modules have not been applied to a live account. The pipeline files are templates for a repository that vendors this package.
-- **Limits.** Identity is a dropdown here; a real deployment takes it from SSO and GitHub environment reviewers. State is in memory (200 sessions). Uploads are capped at 500 KB.
+- **Blocking rules** cover the rollback text, the declared scope, phrases aimed at a reviewer, database exposure and encryption, data store removal, production backups and standby, open ingress, the cluster endpoint and audit log, IAM wildcards, service monitoring and a few migration patterns.
+- **Warnings:** no deletion protection in production and a large cost increase.
+- **How far the rules go:** they are simple pattern checks, so other spellings of the same problem can pass.
+- **Approvals:** staging needs one. Production needs a peer. They are cleared at each stage.
+- **Pipeline:** `python -m relgate.gate change.json --env prod` runs the same rules and exits 1 on a blocked change. `pipeline/` holds workflow templates.
+- **Drill:** a seeded 45-minute error series. It rolls back when both the 5-minute and 30-minute burn rates pass 14.4 times budget.
+- **Limits:** the signed-in person is picked from a list, so there is no real sign-in. Changes live in memory, at most 200. Cost figures come from a small fixed price table.
