@@ -1,37 +1,90 @@
-# care-gap-load-gate
+# A gate for nightly claim files
 
-[![CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![Live demo](https://img.shields.io/badge/live-demo-2ea44f)](https://care-gap-load-gate-demo.tanglement.dev)
+[![projects CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![License: Proprietary](https://img.shields.io/badge/license-proprietary-red.svg)](https://github.com/MarcBittner/ai-portfolio/blob/main/LICENSE)
+![Python 3.11](https://img.shields.io/badge/Python-3.11-3776AB?logo=python&logoColor=white)
+![Django](https://img.shields.io/badge/Django-092E20?logo=django&logoColor=white)
+![PostgreSQL](https://img.shields.io/badge/PostgreSQL-4169E1?logo=postgresql&logoColor=white)
 
-Live: https://care-gap-load-gate-demo.tanglement.dev
+Doctors' practices phone patients who are due for a test or a visit, working from a list built
+out of nightly health plan claim files. A broken file means staff call people who already had
+the test. This app checks each file first and keeps the current list when a new file fails a check.
 
-![a held claim file on the load screen](docs/screenshot.png)
+**Live demo: [care-gap-load-gate-demo.tanglement.dev](https://care-gap-load-gate-demo.tanglement.dev)**
 
-Primary care practices phone patients who are due for a test or a visit, and they work from a list built each night out of health plan claim files. If a file is broken, the list is wrong and staff call people who already had the test. This app checks each file first, keeps yesterday's list in place when a file looks wrong, and says whether the fix is a setting, a resend or new code. All practices, patients and claims are invented.
+All practices, patients and claims are invented.
+
+![The load screen with a held claim file and recent loads](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/care-gap-load-gate/docs/main.webp)
 
 ## Try it
 
-1. Press **Reset sample data**. The top card reads *Care lists are current*.
-2. Choose **Lab renamed its A1c code** and press **Run the load**. The file is **held**, and the page shows how many patients would have stayed on the call list by mistake.
-3. Press **Map HBA1C-POC to A1c test and replay**. The same file now passes and is **published**, with no code change.
-4. Go back with **Back to all loads**, choose **File cut off part way**, press **Run the load**, then **Reject file and request a resend**.
-5. Press **Compare rebuilds** on the first page. It reads *0 rows differ* and shows the time for a full rebuild and for the faster nightly one.
+1. Press **Reset sample data**. The top card reads "Care lists are current".
+2. Choose **Lab renamed its A1c code** and press **Run the load**. The file is held, and the page says how many patients would have stayed on the call list for a test the file shows they may have had.
+3. Press the button to map HBA1C-POC to the A1c test and replay. The same file is published, with no code change.
+4. Press **Back to all loads**, choose **File cut off part way**, press **Run the load**, then **Reject file and request a resend**.
+5. Go back and press **Compare rebuilds**. It reports 0 rows differ and the time of each rebuild.
+
+## Screens
+
+| Screen | What it does |
+|---|---|
+| Care list load gate | Alert or all-clear, file picker, recent loads, call counts by practice, audit notes and reset |
+| Load | Status, the checks for a file run in the demo, and for a held file the suggested next step |
+| Practice | The first 40 open items for one practice |
+| Compare rebuilds | Full rebuild against a rebuild of 300 patients, with differences and times |
 
 ## Why it is built this way
 
-- A file is judged by what it would do, not only by its shape. It is merged inside a database transaction, the care lists are rebuilt, and everything is rolled back if a list would jump or any other check fails.
-- Each claim row has its own key, so a file sent twice adds nothing.
-- A night's load rebuilds only the patients in the file. A full rebuild of the same rows has to give the same answer, and both a test and a button compare them.
-- Most bad nights do not need new code. Each held file is labelled as a setting, a resend or a code change, so the smallest safe fix is tried first.
+- **A new file is merged on trial.** It is merged and the affected lists are rebuilt inside a database transaction, then rolled back if any check fails. The limit: added claims do not lengthen a list, so the check on list rises does not trip and the checks on the file's rows do the work. Mapping a code rebuilds the lists before the replay is checked, and that rebuild stays.
+- **A claim key is counted once.** The merge skips a key it already has, so the sample normal file sent twice adds no rows. The limit: a resend with new keys counts as new.
+- **A nightly load rebuilds the patients who gained rows.** A button and a test compare a rebuild of 300 patients with a full one. The limit: that shows agreement for the data tested, not a proof.
+- **Held files come with a suggested kind of fix.** The page names a setting, a resend or a code change. The limit: the suggestions are written for the sample failures.
+
+![A held file with its checks and the suggested fix](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/care-gap-load-gate/docs/after.webp)
+
+## Architecture
+
+```mermaid
+flowchart LR
+  F[Claim file] --> S[Staged rows]
+  S --> M[Merge and rebuild in a transaction]
+  M --> C{Checks pass}
+  C -->|yes| P[Published lists]
+  C -->|no| H[Rolled back and held]
+  H -->|map code and replay| M
+```
+
+## Stack
+
+| Layer | Choice |
+|---|---|
+| Web | Django 5 with server-rendered templates, gunicorn |
+| Database | PostgreSQL 15 in the Docker image, with nightly files staged by `COPY` through psycopg |
+| Tests | pytest with pytest-django |
+
+## Run it
+
+Needs Python 3.11 or newer and a running PostgreSQL server. The example logs in as a superuser.
+
+```bash
+cd projects/care-gap-load-gate
+python3 -m venv .venv
+. .venv/bin/activate
+pip install -e ".[dev]"
+export DATABASE_URL=postgres://postgres:postgres@127.0.0.1:5432/postgres
+pytest -q
+python -m caregap      # create tables and sample data
+gunicorn caregap.wsgi:application --bind 127.0.0.1:8080
+```
 
 ## Technical details
 
-- Python 3.11, Django 5 with server-rendered templates, PostgreSQL 15. Files are loaded with `COPY`; the merge and the care list rebuild are set-based SQL, over 6,000 patients and about 144,000 claim rows.
-- One code path runs every load. A database advisory lock allows one writer at a time.
-- `/health` checks the database. `/metrics` gives load counts by status, open items by measure and the last load time.
-- One Docker image with its own PostgreSQL, or set `DATABASE_URL` to use another. Sample data is loaded when the image is built. Visitors share one copy.
-- Tests (pytest against a real PostgreSQL): each file type, no change to the lists after a held or repeated file, replay after mapping, full and partial rebuild match, reset, page actions, CSRF.
-- Not included: sign-in, a scheduler, real claim file formats, a rule for reversed claims (that file is held on purpose).
-
-```sh
-docker build -t care-gap-load-gate . && docker run -p 8080:8080 care-gap-load-gate
-```
+- **Checks:** at least 70% of a typical night's rows, at most 2% unmapped codes, at most 1% unknown patients, no reversed rows, and no list rising more than 3%.
+- **Data:** 6,000 patients, about 141,000 claim rows and fourteen nights of load history. The lists are worked out as of 22 December 2026.
+- **One writer:** a database advisory lock lets one load or reset run at a time.
+- **Shared copy:** visitors share one database, and **Reset sample data** restores it for all. There is no sign-in.
+- **Endpoints:** `/health` checks the database. `/metrics` gives counts of stored loads by status and open items by measure.
+- **Docker:** the image carries its own PostgreSQL, or uses `DATABASE_URL`. `docker build -t care-gap-load-gate .` then `docker run -p 8080:8080 care-gap-load-gate`.
+- **Not included:** a scheduler, real claim file formats, a rule for reversed claims, and replaying a file that was set aside with a ticket.
+- **Tests:** file types, unchanged lists after a held or repeated file, replay, rebuild match, reset, page actions and CSRF.
