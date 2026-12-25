@@ -1,45 +1,94 @@
-# mesh-vpn-connectivity-debugger
+# Finding why two machines on a mesh VPN cannot connect properly
 
-A workbench for the engineer who takes the hard connectivity escalations on a mesh VPN. Give it a customer's client logs and a netcheck-style report. It says what is wrong (relay fallback and the NAT type behind it, blocked UDP, an access-policy deny, broken DNS, or a suspected product bug), writes the customer message, and proposes the fix. A fix is marked READY only after it passes checks. When the cause is a bug in the product, it builds the engineering handoff bundle instead.
+[![Live demo](https://img.shields.io/badge/live-demo-2ea44f)](https://mesh-vpn-connectivity-debugger.demo.tanglement.ai)
+[![projects CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![License: Proprietary](https://img.shields.io/badge/license-proprietary-red.svg)](https://github.com/MarcBittner/ai-portfolio/blob/main/LICENSE)
+[![Python](https://img.shields.io/badge/Python-3776AB?logo=python&logoColor=white)](https://www.python.org/)
+[![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
 
-**Live:** https://mesh-vpn-connectivity-debugger.demo.tanglement.ai. Three fictional customers; nothing here is real data.
+A support engineer gets a hard escalation: a customer's network is slow or blocked, and the
+evidence is a pile of logs. This app reads the logs, names a likely cause, drafts a reply and
+checks the proposed fix before marking it ready.
 
-## Try this (about 3 minutes)
+**Live demo: [mesh-vpn-connectivity-debugger.demo.tanglement.ai](https://mesh-vpn-connectivity-debugger.demo.tanglement.ai)**
 
-1. Press **1. Harbor: why is sync going via the relay?** Both sites report endpoint-dependent NAT mapping, so two sites cannot punch through to each other. The page shows the evidence lines, what was ruled out, a plain-language message for the customer, and a firewall change (a single UDP port forwarded to one gateway). It is READY because six checks passed against the ports and addresses in the logs.
-2. Press **2. Alder: ping works, port 5432 times out.** The logs show the database dropping one user's flow. The proposed access grant is checked by a policy simulator: the dropped flow must now work, and three protected flows (a contractor, port 22) must still be denied. Press **Try an over-broad grant** to see a wildcard grant blocked, and edit the JSON to try your own.
-3. Press **3. Kestrel: routers keep dropping.** The routers' goroutine count grows until the kernel kills the process. Customer-side causes are ruled out with evidence. The engineering handoff (ticket link, timestamped evidence with node IDs, version matrix, impact, goroutine profile, proposed owning team, reproduction steps) is BLOCKED: nobody has shown a version that works, so the regression boundary is only assumed. Press **Attach the customer's reply** and it turns READY.
-4. Press **4. Show the eval**: per-class numbers, 22 validator cases (including broken fixes that must stay blocked) and the gate.
-5. Paste your own log lines at the bottom. Lines the rules do not recognise get "inconclusive", not a guess.
+All three customers, their machines and their logs are invented.
 
-Tick the optional box to let a free hosted model word the customer message. The page says which model answered, and says so when its wording was rejected or no model was free.
+![A diagnosis with evidence lines and a checked firewall change](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/mesh-vpn-connectivity-debugger/docs/main.webp)
 
-## Why it is built this way
+## Try it
 
-- **The code decides; the model words it.** Cause, fix and ready/blocked come from tested rules and validators. The model only rewrites the customer message, and its text is kept only if it names the cause and adds no number that is not in the facts. When the rules are inconclusive the model may suggest a theory from the fixed list and must quote a log line verbatim; that suggestion is shown as unconfirmed and never produces an artefact.
-- **Everything shown has a source:** a log line number, a node ID, a netcheck field.
-- **Nothing is ready without a validator pass.** A blocked handoff says what to ask the customer for.
-- **Works offline.** No key is needed.
+1. Press **1. Harbor: why is sync going via the relay?** The traffic goes through a relay because both sites have a hard NAT. A firewall change is marked READY after six checks.
+2. Press **2. Alder: ping works, port 5432 times out**, then **Try an over-broad grant**. The wildcard grant is blocked because it uses * and would let a contractor reach the database.
+3. Press **3. Kestrel: routers keep dropping**. A leak is found, and the engineering handoff is blocked because no log shows a working version.
+4. Press **Attach the customer's reply**. The handoff turns READY.
+5. Press **Fill an unreadable sample**, then **Diagnose pasted log**. The cause is shown as inconclusive. Then press **4. Show the eval** for the results per cause.
 
-## Run locally
+## What it does
+
+| Part | What it does |
+|---|---|
+| Diagnosis | Matches log lines against patterns and reads a netcheck report |
+| Firewall change | Drafts one UDP port forward and checks it against the logs |
+| Access grant | Tests a grant in a small policy simulator |
+| Engineering handoff | Collects evidence, versions, impact, a profile and reproduction steps |
+| Pasted logs | Diagnoses your own lines, without drafting a firewall change, grant or handoff |
+| Eval | Labelled log snippets, good and broken fixes, and the three customers |
+
+## How the AI is kept honest
+
+- **Rules decide the cause and the ready mark.** The model does not draft or check a fix. Most rules match text, so a problem worded another way can be read as inconclusive or as something else.
+- **A model message is checked before it is shown.** It needs a keyword for the cause and no digits that the facts lack. Wrong wording that passes both is shown.
+- **A model theory stays a suggestion.** For pasted logs the rules cannot read, it must name a listed cause and copy a log line or its message. The quote does not prove the theory.
+- **A handoff needs a second version to compare.** It stays blocked until the logs show one version leaking and another with goroutine counts that are not classed as a leak.
+
+![A blocked engineering handoff with its evidence and checks](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/mesh-vpn-connectivity-debugger/docs/after.webp)
+
+## Architecture
+
+```mermaid
+flowchart LR
+  B[Page] --> A[FastAPI]
+  A --> D[Diagnosis rules]
+  A --> F[Fixes and validators]
+  F --> D
+  A -.-> M[Model gateway]
+  A --> E[Eval]
+  E --> D
+  E --> F
+```
+
+## Stack
+
+| Layer | Choice |
+|---|---|
+| Server | Python 3.11 or newer, FastAPI, pydantic, Uvicorn |
+| Page | One static HTML file with its script inside |
+| Data | Invented cases in code, no database |
+| AI | An optional gateway with a chat completions endpoint |
+| Tests | pytest |
+
+## Run it
+
+Needs Python 3.11 or newer.
 
 ```bash
-cd projects/mesh-vpn-connectivity-debugger
+git clone https://github.com/MarcBittner/ai-portfolio.git
+cd ai-portfolio/projects/mesh-vpn-connectivity-debugger
 ./run.sh setup
-./run.sh serve     # http://127.0.0.1:8023
 ./run.sh test
 ./run.sh eval
+./run.sh serve
 ```
+
+Open http://localhost:8023 in a browser. Set `LLM_GATEWAY_URL` to turn the model on.
 
 ## Technical details
 
-- Python 3.11, FastAPI, pydantic; a static page with no build step; in-memory data, no database. Container: `Dockerfile`, serves on `$PORT`, `GET /health`, 256 MB.
-- `netcheck.py`: parses a netcheck-style report (UDP, public endpoint, `MappingVariesByDestIP`, hairpinning, relay latencies). Endpoint-dependent mapping is classed as hard NAT, stable mapping as easy.
-- `diagnose.py`: regex signatures per class over timestamped lines (`<time> <node> <message>`), a fixed priority when several match, and a goroutine-leak detector (monotone growth of at least 5x over three or more samples). Every class with no hits is listed as ruled out, with the line count it was checked over.
-- `artifacts.py`: three artefacts, each with its own validator.
-  - Firewall change: UDP only, a single port, the port the daemon logged as its listening port, the node's own LAN address, on a site that has hard NAT.
-  - Access grant: a small policy simulator (groups, tags, users, ports). Every flow dropped in the logs must be allowed, every protected flow must stay denied, no wildcard. Reports who else would gain access.
-  - Engineering handoff: ticket link, evidence lines verified verbatim against the logs with node IDs, a version matrix that needs both a bad and a working version, impact counted from the fleet, at least three causes ruled out, a growth rate measured from the logs, and an owning team derived from the top goroutine frame.
-- `llm.py`: client for the shared free gateway (`LLM_GATEWAY_URL`); fallback and offline tiers are labelled, and a busy or rate-limited answer is labelled as such.
-- `evaluate.py`: 23 labelled log snippets (including traps: steady goroutine counts, a leak next to relay lines, an ACL drop next to relay lines) and 22 validator cases built by mutating a correct artefact. Gate: accuracy at least 0.85, recall at least 0.66 on each class with three or more cases, no artefact wrongly marked ready, every validator case as expected. Cases were written alongside the rules, so this is a regression guard, not a benchmark. Two paraphrased logs the regex rules cannot read are kept in the set on purpose.
-- Limits: signatures are regex, not semantic understanding; the logs and netcheck output are synthetic and shaped like a mesh VPN client, not captured from one; the policy simulator covers grants by user, group, tag and port only.
+- **Netcheck:** where the report does not say UDP is blocked, a mapping that changes with the destination is classed as a hard NAT, a stable one as easy.
+- **Priority:** when several causes match, a product bug comes first, then an access deny, DNS, blocked UDP and relay fallback.
+- **Leak detection:** three or more goroutine counts from one machine, on lines with a timestamp ending in Z, that never fall, in the order of the lines, and end at five times the first or more. A first count of 0 is taken as 1.
+- **Eval:** the labelled cases were written next to the rules, so this guards against regressions and is not a benchmark. It includes two paraphrased logs the rules miss.
+- **Model:** when the box is ticked, it receives the diagnosis facts if there is a fix to word, and the first 12 pasted lines that are not blank if the rules cannot tell. The gateway also gets the network address the request reports.
+- **Policy simulator:** it covers grants by user, group, tag, machine name and port.
+- **Not included:** real client output, saved cases or a sign in.

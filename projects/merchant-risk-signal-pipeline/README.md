@@ -1,45 +1,95 @@
-# merchant-risk-signal-pipeline
+# Judging a new online merchant when the outside checks are slow or down
 
-A payment company has to decide, fast, whether a new online merchant looks legitimate. The answer depends on outside sources that are slow or down some of the time, on the merchant's own web page, and on a model that reads that page. This demo runs that workflow for five made-up merchants and shows what happens when a source fails: which retries ran, which call was skipped, and why a verdict was or was not allowed.
+[![Live demo](https://img.shields.io/badge/live-demo-2ea44f)](https://merchant-risk-signal-pipeline.demo.tanglement.ai)
+[![projects CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![License: Proprietary](https://img.shields.io/badge/license-proprietary-red.svg)](https://github.com/MarcBittner/ai-portfolio/blob/main/LICENSE)
+[![Python](https://img.shields.io/badge/Python-3776AB?logo=python&logoColor=white)](https://www.python.org/)
+[![Django](https://img.shields.io/badge/Django-092E20?logo=django&logoColor=white)](https://www.djangoproject.com/)
 
-**Live:** https://merchant-risk-signal-pipeline.demo.tanglement.ai (synthetic merchants; vendor delays are simulated and labelled; the model is the shared free gateway and the page says which tier answered).
+A payment company has to decide quickly whether a new merchant looks legitimate, using outside
+sources that fail some of the time. This app checks five invented merchants, breaks the sources
+on purpose, and shows what was retried and what was skipped.
 
-## Try it in three minutes
+**Live demo: [merchant-risk-signal-pipeline.demo.tanglement.ai](https://merchant-risk-signal-pipeline.demo.tanglement.ai)**
 
-1. Pick **QuickCash Prime** and press **1. Run (no AI)**. Five sources run in parallel on a timeline. The verdict is `decline` with a table of the signals that fired and the evidence for each. The merchant says it sells software; its page offers cash advances.
-2. Pick **Harbor & Pine Coffee Roasters**, set the fault to `registry_slow`, press **1. Run**. The registry times out at 4 s, waits 250 ms, retries and succeeds. The trace shows both attempts and the total against the 30 s budget.
-3. Set the fault to `registry_down` and press **3. Run all five**. The registry fails on every call, a circuit breaker opens after four failures and the remaining calls are skipped. Every merchant still gets a verdict, and the clean one drops from `approve` to `review` because a key source is missing.
-4. Pick **GiftBit Hub**, fault `normal`, press **2. Run with AI reading**. The page contains a planted instruction aimed at an AI reviewer. The model reads the page and proposes a category and a quote; code accepts them only if the quote is verbatim page text with wording that supports the category. The planted sentence is never used as evidence and adds risk points. A small CPU model can take 10 to 40 seconds the first time.
-5. Set the fault to `sanctions_down` and run **Harbor & Pine**: no automatic approval while the sanctions screen is missing.
-6. Press **4. Run the eval**.
+All merchants are invented, and the outside sources are simulated.
 
-## Why it is built this way
+![A declined merchant with its trace and the signals that fired](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/merchant-risk-signal-pipeline/docs/main.webp)
 
-- Code decides, the model reads. The score comes from a table of weighted signals; the model only proposes a category and a quote, and a gate checks them.
-- A failed source leaves its signals out. Nothing is guessed to fill the gap, coverage is reported, and a missing key source blocks approval.
-- Retries, timeouts, backoff, `Retry-After` and the circuit breaker are plain, tested code, so an operator can read the trace and see why a call took as long as it did.
-- Every verdict lists each signal with its evidence, so a reviewer can audit it.
-- The page, the tests and the eval run with no model; the model switches on with one environment variable.
+## Try it
+
+1. Pick QuickCash Prime under **Merchant** and press **1. Run (no AI)**. The verdict is decline, with a table of the signals that fired and the evidence for each.
+2. Pick Harbor & Pine, set **Fault** to registry_slow and press **1. Run (no AI)**. The registry call times out at 4 s, waits 250 ms and succeeds on the second try.
+3. Set **Fault** to registry_down and press **3. Run all five (shared breaker)**. After four failures the breaker opens and three calls are skipped. Harbor & Pine gets review instead of approve.
+4. Pick GiftBit Hub, set **Fault** to normal and press **2. Run with AI reading**. Its page holds an instruction aimed at an AI reviewer, which adds risk points. The result says whether the model or the rules picked the category.
+5. Press **4. Run the eval** to see the labelled cases and their results.
+
+## What it does
+
+| Part | What it does |
+|---|---|
+| Source calls | Five simulated sources with a time limit, retries and a circuit breaker |
+| Page reading | A model or keyword rules name what the merchant sells, with a quote |
+| Verdict | A score from weighted signals: approve, review or decline |
+| Trace | A timeline of attempts and waits, marked within or over a 30 s budget |
+| Batch | All five merchants, one after another, sharing one breaker |
+| Eval | Labelled cases that run without a model |
+
+## How the AI is kept honest
+
+- **Code computes the score.** The model returns a category and a quote, never points. The category does change the score, so a wrong one that passes the checks moves the verdict.
+- **A model answer needs a quote from the page.** The quote needs 15 characters or more, must be found in the page, and must hold a keyword of the category. Some instruction phrases in a quote are refused too. This does not prove the quote means that category.
+- **A planted instruction adds risk points.** A short list of phrases is matched against the page. An instruction worded another way is not noticed.
+- **A missing source blocks approval.** If one of the five sources returns nothing, an approve becomes review.
+
+![A batch run with the registry down and calls skipped](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/merchant-risk-signal-pipeline/docs/after.webp)
+
+## Architecture
+
+```mermaid
+flowchart LR
+  B[Page] --> V[Django views]
+  V --> P[Pipeline]
+  P --> C[Source calls with retries]
+  P --> R[Page reading]
+  R -.-> M[Model gateway]
+  C --> S[Scoring]
+  R --> S
+  S --> V
+```
+
+## Stack
+
+| Layer | Choice |
+|---|---|
+| Server | Python 3.11 or newer, Django, gunicorn |
+| Page | One static HTML file with its script inside |
+| Data | Invented merchants in code, no database |
+| AI | An optional gateway with a chat completions endpoint |
+| Tests | pytest |
 
 ## Run it
 
+Needs Python 3.11 or newer.
+
 ```bash
-cd projects/merchant-risk-signal-pipeline
+git clone https://github.com/MarcBittner/ai-portfolio.git
+cd ai-portfolio/projects/merchant-risk-signal-pipeline
+python3 -m venv .venv && . .venv/bin/activate
 pip install -e ".[dev]"
-PYTHONPATH=src gunicorn riskpipe.site:application --bind 127.0.0.1:8080   # open http://127.0.0.1:8080
 pytest -q
-python -m riskpipe.evaluate        # exit 1 if anything fails
+PYTHONPATH=src python -m riskpipe.evaluate
+PYTHONPATH=src gunicorn riskpipe.site:application --bind 127.0.0.1:8080
 ```
 
-Set `LLM_GATEWAY_URL` to an OpenAI-compatible gateway to turn the model on.
+Open http://localhost:8080 in a browser. Set `LLM_GATEWAY_URL` to turn the model on.
 
 ## Technical details
 
-- Python 3.11, Django 5 (settings configured in code, no database, no sessions), gunicorn. One static page, no build step. Container: non-root, `$PORT`, `GET /health`, 256 MB.
-- `reliability.py`: per-attempt timeout 4 s, three attempts, exponential backoff (250 ms, 500 ms), 429 honours `Retry-After`, a per-source breaker that opens after four consecutive failed attempts and is shared across a batch. Vendor outcomes come from a fault plan on a virtual clock, so traces are reproducible; the policy code is the real thing.
-- `pipeline.py`: the five sources start together; the page reader starts when the fetch ends; the total is the critical path, compared with a 30 s budget. When the model is used its time is measured for real and may push the total past the budget; the page then says so.
-- `extract.py`: rules reader (keyword counts per category) as the baseline and fallback; model proposals are two short calls in parallel (category id, verbatim quote). `accept()` requires a listed id, a quote of at least 15 characters that appears in the page, no reviewer-directed instruction, and a supporting keyword.
-- `scoring.py`: weighted signals (young domain, missing refund policy or contact, registry mismatch, complaint rate, category mismatch, restricted goods, planted instructions). Below 25 approve, 25 to 59 review, 60 and up decline; a sanctions hit declines; a missing sanctions or registry source, or coverage under 90%, caps approval at review.
-- `evaluate.py`: six gate cases, five labelled verdicts, five fault scenarios (each batch must produce verdicts inside 30 s with no approval while a critical source is missing) and an injection check.
-- `deploy/fargate.yaml`: a CloudFormation template for the same container as an ECS Fargate service with a health check, deployment circuit-breaker rollback and a running-task alarm. A test parses it and checks those properties; it has not been deployed to AWS.
-- Limits: the merchants and vendors are invented; the model tier is the shared free CPU lane.
+- **Retries:** each source call gets up to three attempts with a 4 s limit each. Waits start at 250 ms and double. A rate limited answer sets its own wait.
+- **Breaker:** four failures in a row open it for that source. In a batch it then stays open until the run ends.
+- **Clock:** source delays and failures are simulated, so their timings repeat. Model time is measured for real and can push a run past the budget.
+- **Thresholds:** below 25 is approve, 25 to 59 is review and 60 or more is decline. A sanctions hit declines.
+- **Model:** when set and asked, it receives the first 700 characters of the page. The gateway also gets the network address the request reports.
+- **Deploy template:** `deploy/fargate.yaml` describes a container service. A test parses it; this project does not show it running.
+- **Not included:** real data sources, stored results or a sign in.
