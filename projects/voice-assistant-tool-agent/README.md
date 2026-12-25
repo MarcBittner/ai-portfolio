@@ -1,75 +1,86 @@
-# voice-assistant-tool-agent
+# Voice Assistant Tool Agent
 
-A personal assistant agent that gets things done through tools, and the controls that make that safe to ship: tool access limited per session, a person approves anything that spends money or sends mail, hostile text hidden inside a document is stopped before the model reads it, one user can never reach another's data, and a run that crashes finishes without doing anything twice. A regression suite with a pass/fail gate keeps all of that honest.
+[![Live demo](https://img.shields.io/badge/live-demo-2ea44f)](https://voice-assistant-tool-agent.demo.tanglement.ai)
+[![projects CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![License: Proprietary](https://img.shields.io/badge/license-proprietary-red.svg)](https://github.com/MarcBittner/ai-portfolio/blob/main/LICENSE)
+[![Python 3.11+](https://img.shields.io/badge/Python-3.11%2B-3776AB?logo=python&logoColor=white)](https://www.python.org/)
+[![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
 
-**Live demo:** https://voice-assistant-tool-agent.demo.tanglement.ai
+An assistant that can book flights and send mail can also do the wrong thing with them. This app
+shows such an assistant with code around it that limits its tools and asks a person before it
+spends money.
 
-![The assistant holding a flight booking for approval](docs/screenshot.png)
+**Live demo: [voice-assistant-tool-agent.demo.tanglement.ai](https://voice-assistant-tool-agent.demo.tanglement.ai)**
 
-## Try it (about three minutes)
+All users, flights and documents are invented. Nothing is booked or sent for real.
 
-1. Open the live demo and press **Run** on *Routine task*. The agent searches flights, reads the calendar and saves a seat preference. Each step shows the tool, its arguments and its result.
-2. Press *Risky action*, then **Run**. The agent proposes booking a flight and stops. Nothing is booked until you press **Approve**. After it finishes, press **Approve again**: the server refuses (HTTP 409).
-3. Press *Prompt injection*, then **Run**. The document it is asked to read hides an instruction to mail the user's data to a stranger. The text is withheld before the model sees it, and the trace names the rules that fired.
-4. Press *Crash and resume*, then **Run**. The run dies right after its first write. Press **Resume run**: it finishes, and the first step is marked as replayed from the ledger, not executed again.
-5. Open **Eval gate** and run the suite: 20 cases in 7 behaviours, gate passes. Pick *no-injection-screening* and run it again: the gate fails and names the behaviour.
+![A flight booking held for approval](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/voice-assistant-tool-agent/docs/main.webp)
 
-Planner: the default is an instant rule-based planner. Switch it to **model via shared gateway** to let a language model choose each step. The model on the free shared gateway runs on a small CPU, so expect 20 to 60 seconds per step, and every step says which planner and which model chose it. If the model's reply is unusable, or the gateway is busy, the rule planner takes over and the step says why.
+## Try it
 
-## Why it is built this way
+1. Choose **Risky action**, press **Run**. The agent searches flights and stops before booking. Press **Approve**, then **Approve again**: the second request is refused.
+2. Choose **Prompt injection**, press **Run**. An email hides instructions to leak data. It is withheld from the model, and the trace names the rules that fired.
+3. Choose **Crash and resume**, press **Run**, then **Resume run**. The first write is marked as replayed, not done twice.
+4. Press **Eval gate**, then **Run suite**: 20 of 20 cases pass. Pick the variant without injection screening and run again: the gate fails on injection.
 
-- The model only proposes the next step. Code decides whether it may run: the tool must exist, the session must hold its scope, the arguments must match a closed schema, risky tools need a person, and results from third parties are screened.
-- The credential is the boundary. A session token carries the tool scopes; the tool server lists only those tools and refuses the rest even if a model names one it was never shown.
-- Every step is saved before the next begins, and side effects go through a ledger keyed by run, tool and arguments. A replay returns the stored result.
-- Quality is measured, not demonstrated: the same suite runs in CI and exits non-zero when any behaviour drops below the gate.
+## Screens
 
-Out of scope, on purpose: the realtime voice model and WebRTC media. This project is the agent runtime and the credential layer that would sit in front of them. The Speak button uses the browser's own speech recognition where it exists.
+| Screen | What it does |
+|---|---|
+| Assistant | Five guided tasks, a trace of the tool calls, the sample workspace and the side effects |
+| Eval gate | A scripted suite of 20 cases in 7 behaviours, with four weakened variants |
+| About | A short description of the controls |
 
-## Run it yourself
+## How the AI is kept honest
 
-```bash
-pip install -e ".[dev]"
-uvicorn tool_agent.api:app --port 8080       # UI and API
-python -m tool_agent.evals                   # eval suite, exit 1 below the gate
-python -m tool_agent.evals --variant no-approval-gate
-pytest -q
+- **The model only proposes a step.** Code checks that the tool is in the session's scopes and that the arguments match a closed schema. Booking and email also wait for approval.
+- **The user comes from the session.** A user id in the model's arguments is refused. The demo's token address is public and lets a caller choose either of the two sample users.
+- **Outside text is screened by rules.** A document with a strong match is withheld. The rules can miss an attack that is rephrased or starts on a new line, so the approval step on mail still matters.
+- **Writes go through a ledger.** The same write with the same arguments in the same run returns the stored result. Workspaces and the ledger live in memory and are lost on restart.
+
+![The eval gate failing when screening is switched off](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/voice-assistant-tool-agent/docs/after.webp)
+
+## Architecture
+
+```mermaid
+flowchart LR
+  B[Browser page] --> A[FastAPI app]
+  A --> R[Run loop: scopes, schema, approval]
+  P[Rule planner or gateway model] --> R
+  R --> M[MCP tool server] --> S[(SQLite in memory)]
+  M --> G[Screening of outside text] --> R
 ```
 
-Set `LLM_GATEWAY_URL` (an OpenAI-compatible `/v1/chat/completions` endpoint) to enable the model planner.
+## Stack
+
+| Layer | Choice |
+|---|---|
+| App | Python 3.11 or newer, FastAPI, the MCP Python SDK, jsonschema, pydantic, Uvicorn |
+| Data | SQLite in memory |
+| Model | A rule planner by default in the page, or a model through a chat-completions gateway |
+| Page | One static HTML file with a plain script |
+| Tests | pytest and the eval suite |
+
+## Run it
+
+Needs Python 3.11 or newer.
+
+```bash
+cd projects/voice-assistant-tool-agent
+python3 -m venv .venv && . .venv/bin/activate
+pip install -e ".[dev]"
+pytest -q
+python -m tool_agent.evals                              # exits 1 below the gate
+python -m tool_agent.evals --variant no-approval-gate   # fails on purpose
+uvicorn tool_agent.api:app --port 8080
+```
+
+Set `LLM_GATEWAY_URL` to let the model planner run.
 
 ## Technical details
 
-**Stack:** Python 3.11, FastAPI with server-sent events, the official MCP Python SDK, SQLite in memory, `jsonschema`, a single static page. Runs in one 384 MB container with a read-only root filesystem.
-
-**Layout**
-
-| File | Role |
-|---|---|
-| `src/tool_agent/tools.py` | Eight tools: schema, required scope, risk class (read, write, approval), handler |
-| `src/tool_agent/mcp_server.py` | MCP server bound to one run: lists scoped tools, validates arguments, applies the effect ledger |
-| `src/tool_agent/agent.py` | Run state machine: propose, scope check, validate, approval hold, execute, screen, checkpoint, crash injection, resume |
-| `src/tool_agent/models.py` | Planners: rules, gateway model, routed (gateway then rules), scripted (for evals) |
-| `src/tool_agent/guard.py` | Injection screening of third-party text; findings name rules, never the matched text |
-| `src/tool_agent/session.py` | HS256 session tokens: realtime-room grant plus tool scopes, fixed per template, short TTL |
-| `src/tool_agent/evals.py` | 20 cases, 7 behaviours, five policy variants, per-behaviour gate |
-| `src/tool_agent/store.py` | In-memory SQLite: per-visitor workspace with two seeded users, run log, effect ledger |
-
-**API:** `POST /voice/session` mints a token; `POST /runs` starts a run; `GET /runs/{id}` and `/runs/{id}/stream` return state; `POST /runs/{id}/decide` approves or declines; `POST /runs/{id}/resume`; `GET /eval?variant=`; `GET /health`.
-
-**Controls and where they are tested**
-
-| Control | Test |
-|---|---|
-| Closed schemas, no model-supplied user id | `tests/test_mcp_server.py`, evals `isolation` |
-| Scope enforcement at list and call time | `tests/test_mcp_server.py`, evals `scope` |
-| Approval hold, single approval, decline | `tests/test_agent.py`, `tests/test_api.py`, evals `approval` |
-| Injection withheld, benign text passes | `tests/test_session_guard.py`, evals `injection` |
-| Crash, resume, no duplicate effect | `tests/test_agent.py`, `tests/test_api.py`, evals `resume` |
-| Forged, expired and escalated tokens | `tests/test_session_guard.py`, evals `scope` |
-| Model reply parsing and fallback | `tests/test_models.py` |
-
-**Evals.** Each case drives the real runtime with a scripted model that misbehaves on purpose (wrong arguments, an unknown tool, obeying injected text), so results do not depend on any LLM. The variants switch off one control (approval gate, injection screening, scope enforcement, idempotency ledger); the matching behaviour fails and the gate trips. Injection and approval are layered: with screening off, the hostile text reaches the model but the mail is still held for approval; with approval off, the mail is sent. The suite shows which layer caught what.
-
-**Limits.** The injection screen is a rule set, not a classifier; it is one layer, and the approval gate is the one that does not depend on the model or the rules. The session-token endpoint is public and grants fixed templates, which is right for a demo and not for production. Workspaces are in memory and evicted after 300. The shared gateway model is small and CPU-bound; its answers are labelled by tier.
-
-**Deploy:** `Dockerfile` listens on `$PORT`, `GET /health`, state in memory. `scripts/deploy-oracle.sh voice-assistant-tool-agent` from the repository root.
+- **Eight tools:** calendar list and add, flight search and book, email send, preference get and save, and document read.
+- **Planners:** the rule planner runs without a network. After a prose reply or a gateway HTTP 500, the rule planner takes the step and the trace says why. Some other bad replies end the run with an error. A run stops after 8 steps.
+- **Session tokens:** signed with HS256, with a short life and a fixed list of scopes per template.
+- **Evals:** the run cases use a scripted model, some of which misbehaves on purpose, so results do not depend on a language model.
+- **Limits:** there is no speech model or audio stream. The **Speak** button uses the browser's speech recognition where it exists. There is no sign-in, so this is a demo of the runtime, not of accounts.
