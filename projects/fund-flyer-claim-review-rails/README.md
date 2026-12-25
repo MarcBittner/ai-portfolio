@@ -1,48 +1,90 @@
-# fund-flyer-claim-review-rails
+# Fund flyer claim review
 
-AI can write more marketing than a compliance team can read. For an asset manager, each sentence of a flyer has to be checked against the firm's marketing policy, a person has to decide on every flag, and later someone has to show who approved what and why. This app does that as a Ruby on Rails service: each claim is checked against a policy, each flag cites the rule it breaks, a reviewer decides, a model can propose compliant wording, and every step lands in an audit trail.
+[![Live demo](https://img.shields.io/badge/live-demo-2ea44f)](https://fund-flyer-claim-review-rails.demo.tanglement.ai)
+[![projects CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![License: Proprietary](https://img.shields.io/badge/license-proprietary-red.svg)](https://github.com/MarcBittner/ai-portfolio/blob/main/LICENSE)
+[![Ruby 3.3](https://img.shields.io/badge/Ruby-3.3-CC342D?logo=ruby&logoColor=white)](https://www.ruby-lang.org/)
+[![Rails 8.1](https://img.shields.io/badge/Rails-8.1-D30001?logo=rubyonrails&logoColor=white)](https://rubyonrails.org/)
+[![SQLite](https://img.shields.io/badge/SQLite-003B57?logo=sqlite&logoColor=white)](https://sqlite.org/)
 
-**Live:** https://fund-flyer-claim-review-rails.demo.tanglement.ai (all firms, funds and rules are fictional).
+An investment firm can now write more marketing than its compliance team can read, and a
+wrong sentence in a fund flyer is a real problem. This app checks a flyer sentence by sentence,
+has a person decide on each flagged sentence, and records who decided what.
 
-![A flyer under review, with a flagged claim citing its rule](docs/screenshot.png)
+**Live demo: [fund-flyer-claim-review-rails.demo.tanglement.ai](https://fund-flyer-claim-review-rails.demo.tanglement.ai)**
 
-## Try it (about three minutes)
+The firms, funds and rules are invented.
 
-1. **The page opens on a retail flyer** with five flagged claims. Each one shows the rule number, the rule, and the words that triggered it.
-2. **Press *Approve flyer* straight away.** Sign-off is blocked and the attempt is recorded.
-3. **Try *Waive with reason* on claim 2**, the guaranteed payments. That rule cannot be waived.
-4. **Fix each claim:** accept the suggested wording, remove it, or write your own. New wording is checked before it is accepted.
-5. **Approve.** The final text is locked, and the audit trail shows who did what.
-6. **Run the evaluation** to see how often each rule is caught, including two violations the checks miss.
+![A flyer under review with each flagged sentence citing its rule](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/fund-flyer-claim-review-rails/docs/main.webp)
 
-*Ask the model for wording* has a real model propose a replacement sentence. It is shown as rejected if it still breaks a rule or adds a number that was not in the original.
+## Try it
 
-## Why it is built this way
+1. The page opens on the Northfield retail flyer with five flagged claims. Press **Approve flyer** straight away: sign-off is blocked and the attempt is recorded.
+2. On claim 2, the guaranteed payments, press **Waive with reason**. It is refused.
+3. On each flagged claim, press **Accept wording** to take the suggested text, or press **Remove claim**.
+4. Press **Approve flyer** again. The approved text appears and the audit trail lists the steps.
+5. Press **Run the evaluation** to see how often each rule is caught on labelled sentences, with the misses shown.
 
-- **Code decides, the model proposes.** Flags and sign-off come from checks that give the same answer every time.
-- **Every flag cites its rule.** A reviewer, and later an examiner, can see why a sentence was stopped.
-- **Some rules cannot be argued with.** A promised result can be rewritten or removed, never waived.
-- **The finished flyer is checked again.** Removing one sentence can take away wording another one relied on.
-- **The audit trail is hash-chained.** Changing an old entry breaks every check after it.
+## What it does
 
-## Technical details
-
-Ruby 3.3, Rails 8.1 in API mode, ActiveRecord with SQLite (the schema uses no SQLite-only types, so the same models run on PostgreSQL), Puma. The page is one static HTML file with plain JavaScript calling the JSON API. Reviews are stored in the database and the oldest are pruned after 300; the database resets when the container restarts.
-
-| Path | What it does |
+| Part | What it does |
 |---|---|
-| `app/services/policy.rb` | The fictional policy (eight rules) and the claim-by-claim checks |
-| `app/models/review.rb` | Decisions, sign-off gate, hash-chained audit log, row lock per decision |
-| `app/services/llm.rb` | Model call and the checks on its answer |
-| `app/services/evaluation.rb` | Labelled sentences, per-rule precision and recall, regression gate |
-| `app/controllers/reviews_controller.rb` | JSON API |
+| Pick a flyer | Three sample flyers, or your own text |
+| Review | Flags with rule numbers; rewrite or remove each flagged claim, or waive it where the rules allow; then approve |
+| Audit trail | Time, who, action and a hash for each logged step |
+| How good are the checks? | Score per rule on labelled sentences |
+
+## How the AI is kept honest
+
+- **Code decides, the model proposes.** Flags and sign-off come from text patterns. **Ask the model for wording** only returns suggested wording, shown as rejected if the checks find a broken rule. A digit check also catches some new numbers.
+- **The patterns have gaps.** The evaluation shows two violations they miss. A sentence that starts with "Past performance" is not checked at all.
+- **Some flags cannot be waived.** These are promised results, gross without net, a missing past-performance statement and hypothetical returns.
+- **The finished flyer is checked again.** Removing one sentence can take away wording another one relied on.
+- **The audit trail is hash-chained.** Someone who can rewrite the database can still hide a change.
+
+![The approved text and the audit trail](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/fund-flyer-claim-review-rails/docs/after.webp)
+
+## Architecture
+
+```mermaid
+flowchart LR
+  B[HTML page] -->|JSON| C[Rails API controller]
+  C --> R[Review: decisions, sign-off, audit]
+  R --> P[Policy checks]
+  R --> D[(SQLite)]
+  C -.->|optional| L[Model gateway]
+  L -.-> R
+```
+
+## Stack
+
+| Layer | Choice |
+|---|---|
+| Server | Ruby 3.3, Rails 8.1 in API mode, Puma |
+| Data | ActiveRecord with SQLite |
+| Screen | One HTML page with an inline script |
+| Tests | Minitest, plus the evaluation gate |
+
+## Run it
+
+Needs Ruby 3.3 and Bundler.
 
 ```bash
 cd projects/fund-flyer-claim-review-rails
 bundle install
 RAILS_ENV=test bin/rails test
-RAILS_ENV=test bin/rails db:schema:load eval   # exit 1 if a rule drops below its baseline
-bin/rails db:schema:load && bin/rails server   # http://127.0.0.1:3000
+RAILS_ENV=test bin/rails db:schema:load eval
+bin/rails db:schema:load && bin/rails server
 ```
 
-Set `LLM_GATEWAY_URL` to an OpenAI-compatible gateway to enable *Ask the model for wording*.
+Then open http://127.0.0.1:3000 in a browser. The second test command exits with an error if a rule's score drops below its baseline.
+
+## Technical details
+
+- **Rules:** eight, in `app/services/policy.rb`.
+- **Model:** set `LLM_GATEWAY_URL` to an OpenAI-compatible gateway that needs no API key and no model name. Without it the button says no model is set up.
+- **Limits:** pasted text is at most 3000 characters. A waiver needs a written reason of at least 15 characters.
+- **Reviewer:** a typed name with no sign-in.
+- **Storage:** reviews are in the database, and the oldest are removed past 300. The Docker start command reloads the schema, which empties it.
+- **Concurrency:** each decision and sign-off runs in a locked database transaction.
+- **Not included:** user accounts, real firm policy, or file uploads.
