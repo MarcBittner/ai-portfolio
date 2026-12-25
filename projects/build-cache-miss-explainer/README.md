@@ -8,7 +8,7 @@
 
 A developer changes one line and the software build takes minutes again. Someone in support has
 to say why and whether anything can be done. This app finds the line where the build stopped
-reusing earlier work, suggests a change where one helps, and writes the reply.
+reusing earlier work, suggests a change when one of its known fixes applies, and writes the reply.
 
 **Live demo: [build-cache-miss-explainer.demo.tanglement.ai](https://build-cache-miss-explainer.demo.tanglement.ai)**
 
@@ -31,7 +31,7 @@ The tickets and customers are invented. Step times are sample estimates.
 | Tickets | Five invented complaints, each with a Dockerfile and the files the commit changed |
 | Dockerfile and commit | Editable Dockerfile, changed files, changed build args, ignore file and a cold runner switch |
 | Step by step | Each step marked cached or missed, with a reason for each miss |
-| Fix | Suggested changes, and a diff when there is one to show |
+| Fix | Suggested changes, and a diff when the Dockerfile text differs |
 | Reply to the customer | A reply written by code, with **Reword with a language model** |
 
 ## How the AI is kept honest
@@ -83,14 +83,14 @@ The same analysis runs from a terminal:
 python -m cachewhy Dockerfile --changed src/api/billing.ts
 ```
 
-It prints each step and the reply, and a diff when there is one to show. It reads `.dockerignore` beside the Dockerfile.
+It prints each step and the reply, and a diff when the Dockerfile text differs. It reads `.dockerignore` beside the Dockerfile.
 `--arg` names a changed build argument and `--cold` means an empty runner.
 
 ## Technical details
 
-- **Fixes it knows:** share the cache between runners, ignore noise files, install dependencies before copying the source, and move a changed build argument down.
-- **Covered:** `COPY` and `ADD` sources, build args used in `RUN` or `ENV` (one per `ARG` line), copies between stages named in the same letter case, ignore patterns and cold runners. **Not covered:** cache mounts, heredocs and args used in `FROM` or `COPY`. Pattern matching only approximates Docker's.
+- **Fixes it knows:** share the cache between runners, ignore noise files, install dependencies before a plain `COPY .`, and move a changed build argument down. That last one looks only for the argument's name, so a value passed on through `ENV` can end up declared too late.
+- **Covered:** relative `COPY` and `ADD` sources, build args used in `RUN` or `ENV` (one per `ARG` line), copies between stages named in the same letter case, ignore patterns and cold runners. **Not covered:** cache mounts, heredocs and args used in `FROM` or `COPY`. Pattern matching only approximates Docker's.
 - **Input:** the web page accepts a Dockerfile of up to 8000 characters.
 - **Model:** the app sends no key and no model name, so the gateway must supply both.
-- **Privacy:** pressing the reword button sends the gateway the customer message and the draft reply, which can quote a Dockerfile line and file names.
+- **Privacy:** pressing the reword button sends the gateway the customer message and the draft reply, which can quote a Dockerfile line and file names. An incoming `x-visitor-id` header goes along.
 - **State:** nothing is stored and there is no sign-in.
