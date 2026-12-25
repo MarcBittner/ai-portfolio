@@ -37,7 +37,7 @@ All companies, people and figures are invented.
 
 A model does one job here: drafting a short note to the customer. The rest is code and SQL.
 
-- **Code checks the model's draft for text patterns before you see it.** For example, it looks for the company name and the exact estimate, and turns down the word "guarantee". The limit: patterns do not read meaning. "This cuts your costs" passes, though the page then says no added amounts or promises.
+- **Code checks the model's draft for text patterns before you see it.** For example, it looks for the company name, the estimate figure and a request to meet. The limit: patterns do not read meaning. "This cuts your costs" passes, though the page then says no added amounts or promises.
 - **A failed draft is replaced by a standard template.** The template is also used when no endpoint is set or the connection is refused. The limit: some other failures, such as a reply in an unexpected shape, can make the request fail instead.
 - **The API checks the deal's ticks when you move a stage.** A missing item is named and the move is turned down. At $150,000 a year or more, a move into Technical validation or later also needs a Field CTO briefing. The limit: the ticks are what the user says. Clearing one later, or raising the value, does not move the deal back.
 - **The estimate is arithmetic, not a model.** You set volume and price per credit. Tokens per item and credit rates are fixed in the sample data. The limit: these are planning assumptions, and a new volume or price reaches the saved deal when you press **Put estimate in pipeline**.
