@@ -19,25 +19,25 @@ The reports and sites are invented. The AWS services are small stand-ins inside 
 
 ## Try it
 
-1. Read **The workflow**. It lists five stages, each with the service it stands for and the call it makes.
+1. Read **The workflow**. It lists five stages, each with the service it stands for.
 2. Press **1. Run the prototype**. It stops at report R017, and 223 reports are left unprocessed.
 3. Press **2. Run the production version**. It processes 234 reports, retries 3 after a throttle, and sets 6 bad ones aside by id. It finds 86 that need action now.
-4. Tick **let a model word the briefing** and press **2. Run the production version** again. The line under **Shift briefing** says who wrote the text. If no model answers, it says so and keeps the text written by code. With a model connected this can take a minute or more.
+4. Tick **let a model word the briefing** and press **2. Run the production version** again. The line under **Shift briefing** says who wrote the text. If no model address is set, it says so and keeps the text written by code. A model can be slow.
 
 ## What it does
 
 - **The workflow** shows the stages: raw file, parsing and scoring, storage, a SQL query and the briefing.
 - **Prototype** is one loop with no guards. It gives up on the first empty or throttled report.
-- **Production version** adds up to three attempts for each report, storage keyed by report id, and a dead-letter queue for bad records.
-- **Shift briefing** puts the counts into three sentences or fewer, by site.
+- **Production version** adds up to three attempts for each report and a dead-letter queue for bad records.
+- **Shift briefing** states the counts by site. A model is asked to reword it in three sentences.
 - **The cost and time rows** estimate cloud cost per run and the hand tagging replaced.
 
 ## How the AI is kept honest
 
-- **Code does the counting.** Written rules score each report, and a SQL query counts the urgent ones. The model gets the finished sentence to reword. It does not see the reports, so it cannot spot an urgent one that the rules missed.
-- **Numbers in a model briefing are checked.** A figure that the run did not produce causes the whole text to be rejected, and the reason is shown. The check knows the figure exists, not that it is in the right place. In a trial, two swapped counts passed, and so did a number written as a word.
-- **Site names are checked too.** A known site with no urgent report may not appear in the text. An invented site name outside the known list would get through.
-- **The briefing has a fallback.** With no model, or a rejected text, the page shows a briefing written by code and labels it. That text states counts and gives no advice.
+- **Code does the counting.** Written rules score the reports that reach scoring, and a SQL query counts the urgent ones. The model gets the finished sentences to reword. It does not see the reports, so it cannot spot an urgent one that the rules missed.
+- **Numbers in a model briefing are checked.** The check compares digit groups in the model text with the counts from the run. It does not check units or placement. In a trial, two swapped counts passed, and so did a number written as a word.
+- **Site names are checked too.** A known site with no urgent report, spelled exactly, causes rejection. With the sample data, each of the five sites has urgent reports, so this check does not fire.
+- **The briefing has a fallback.** With no model address, a refused HTTP status or a rejected text, the page shows a briefing written by code and labels it. A broken or oddly shaped reply can instead give an error or a blank text.
 
 ![The shift briefing, with the line that says who wrote it](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/aws-llm-workflow-prototype-lab/docs/after.webp)
 
@@ -49,7 +49,7 @@ flowchart LR
   A --> W[Workflow, prototype or production]
   D[240 generated reports] --> W
   W -->|good| T[Table and SQLite]
-  W -->|bad| Q[Dead-letter queue]
+  W -->|bad, in production| Q[Dead-letter queue]
   T --> C[Counts by site]
   C --> R[Briefing written by code]
   R -->|if ticked| M[Language model] --> K[Number and site check]
@@ -83,11 +83,11 @@ Then open http://localhost:8080. To try a model, set `LLM_GATEWAY_URL` to an add
 
 ## Technical details
 
-- **Stand-ins:** `cloud.py` borrows method names such as `put_object`, `put_item` and `send_message`, but takes simpler arguments. Moving to the real services would mean changing those calls too. The briefing goes to a chat endpoint, not to Bedrock.
+- **Stand-ins:** `cloud.py` borrows method names such as `put_object`, `put_item` and `send_message`, but takes simpler arguments. Real services would need other calls. The briefing goes to a chat endpoint, not to Bedrock.
 - **Repeat safety:** handling one report twice leaves one row. Each run starts with empty storage.
-- **Limits of the retry:** a report throttled on each of its three attempts would be dropped without reaching the dead-letter queue. The sample data has no such report, because each throttled one succeeds on the second try.
+- **Limits of the retry:** a report throttled on each of its three attempts would be dropped without reaching the dead-letter queue. In the sample data, each throttled report succeeds on the second try.
 - **Cost and time:** the cost uses assumed prices and leaves out the query and the model. The time assumes 2 minutes of hand tagging per report.
 - **Data:** the reports come from a fixed seed, so each run counts the same.
-- **Privacy:** there is no sign-in, and nothing about a visit is stored. A model gets the counts and site names.
+- **Privacy:** there is no sign-in, and the app code stores nothing about a visit. A model gets the counts and site names, plus a visitor id if the request carries one.
 - **Tests:** both runs, the scoring rules, the stored counts, and a briefing accepted, rejected or missing.
 - **Not included:** real cloud accounts, access policies and deployment templates.
