@@ -1,54 +1,95 @@
-# rulebricks-demo: discount rules with a backtest
+# Discount rules with a backtest
 
-![Python](https://img.shields.io/badge/Python-3.11-3776ab?logo=python&logoColor=white)
-![FastAPI](https://img.shields.io/badge/FastAPI-Pydantic-009688?logo=fastapi&logoColor=white)
-![Vue](https://img.shields.io/badge/Vue-3-42b883?logo=vuedotjs&logoColor=white)
-![Vite](https://img.shields.io/badge/build-Vite-646cff?logo=vite&logoColor=fff)
+[![run it locally](https://img.shields.io/badge/run_it-locally-1f6feb)](#run-it)
+[![projects CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![License: Proprietary](https://img.shields.io/badge/license-proprietary-red.svg)](https://github.com/MarcBittner/ai-portfolio/blob/main/LICENSE)
+[![Python](https://img.shields.io/badge/Python-3776AB?logo=python&logoColor=white)](https://www.python.org/)
+[![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
+[![Vue](https://img.shields.io/badge/Vue-42b883?logo=vuedotjs&logoColor=white)](https://vuejs.org/)
+[![TypeScript](https://img.shields.io/badge/TypeScript-3178C6?logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
 
-Independent portfolio demo built for Rulebricks; not affiliated with Rulebricks and not their product.
+A shop's discount rules decide what money it gives away. This app lets someone edit those rules
+as a table, see which past orders would be treated differently, and publish only after saved
+test cases pass.
 
-A decision table for a fictional retailer, Ridgeline Outfitters, that is edited, tested, backtested and published before a change goes live. All orders, customers, cases and versions are synthetic.
+There is no live demo. Run it on your own machine with the commands below.
 
+The data is invented: the shop, its orders and its test cases are all made up.
 
-## Try this (about 3 minutes)
+![The discount table with a sample order and its matched row](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/rulebricks-demo/docs/main.webp)
 
-1. On **Decision table**, press a sample order in the Evaluate panel: JSON in, outcome out, the matched row highlighted, and the server's evaluation time.
-2. Press "raise row 6 to 14%" (or edit any discount, total range or approval flag yourself).
-3. On **Version impact**, press Backtest: 5,000 synthetic past orders replay through live v3 and the draft; you get flipped decisions, the revenue delta, the flipped-order list and the v3 to v4 diff.
-4. On **Tests and publish**, press Publish. The changed row breaks saved case "Gold, $750, east", so the publish is blocked and names row 6. Accept the new outcome (or put the row back) and publish again.
-5. Call the published `POST /decisions/discounts/v4` from the page, or copy the curl or Python snippet.
-6. Back on **Decision table**, Ask: "give gold customers 12% over $500". Code rejects it, naming the two rows it overlaps. "give gold customers 12% over $1,000" is accepted.
+## Try it
 
-Where AI is used: nowhere on this path. The Ask box defaults to a rules parser labelled "Rules engine (no model)". Ticking the model box sends the request to the model gateway (`LLM_GATEWAY_URL`) to propose the same row, with an 8 second timeout and a plain message on failure. A model's proposal is never applied directly: tested code checks every proposal for overlap and gap, and tested code evaluates every decision.
+1. On **Decision table**, press **Gold, $750, east**, then **Evaluate**. The page shows 10 percent and the row that matched.
+2. Press **raise row 6 to 14%**, open **Version impact** and press the Backtest button. You see how many of 5,000 orders change and the change in revenue.
+3. Open **Tests and publish** and press the Publish button. A saved case now fails, so publishing is blocked and the row is named.
+4. Press **Accept new outcome**, publish again, then press **Call it** to get an answer from the published version.
+5. Back on **Decision table**, ask to "give gold customers 12% over $500" and press **Propose row**. It is rejected because it overlaps two rows. The same request with $1,000 is accepted.
 
-## Why this fits Rulebricks
+## Screens
 
-Rulebricks lets a customer model business rules in a no-code decision table, publish it as an API endpoint and check a change with version comparison, test management and impact analysis (live, historical and what-if backtests) before it goes live. The founding engineer role asks for a no-code editor experience, Vue.js and Python, and for making decision logic powerful but usable by the customer alone. This demo builds that loop on a small scale:
+| Screen | What it does |
+|---|---|
+| Decision table | Edit rows, evaluate a sample order, and ask for a change in words |
+| Version impact | Replays past orders through the live version and the draft, with totals, the largest changes and a row-by-row difference |
+| Tests and publish | Eight saved cases, the publish button, and the address of the published version |
 
-- **A decision table you can edit.** Rows map customer tier, order total, region and promo code to a discount and an approval flag, and each row shows the expression it compiles to.
-- **Impact before publish.** Backtest replays 5,000 orders through two versions and lists every flipped decision with its revenue effect.
-- **Tests as a gate.** Eight saved cases run on Publish; a failing one blocks it and names the row that produced the wrong outcome.
-- **A versioned endpoint.** A published version answers `POST /decisions/discounts/v<N>`.
-- **Plain English proposes, code decides.** The Ask box turns a request into one row and proves it leaves no overlap and no gap before you can accept it.
+## How the AI is kept honest
 
-The Vue front end is a learning build: Vue 3 with the Composition API, written for this demo. The README claims no production Vue experience; the build is the proof of how fast the stack can be picked up.
+- **Code checks a proposed row before you can accept it.** A request that adds an overlap or a gap is rejected. The check cannot tell whether the row matches what you meant: words the default parser does not know are skipped.
+- **A model is used only when you tick the box.** By default a small rules parser reads the request and the page says so. A model's proposal goes through the same table check.
+- **Conditions run without `eval`.** Each row becomes a short expression that a reader with a fixed list of allowed parts turns into a test. Function calls and attribute access are refused.
+- **Publishing needs passing cases and a table check.** The server runs both. The check can miss a gap or overlap when limits have more than six digits, because row expressions round them. A person can also change what a case expects with the accept button.
+
+![A publish blocked by a failing saved case](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/rulebricks-demo/docs/after.webp)
+
+## Architecture
+
+```mermaid
+flowchart LR
+  B[Vue page] --> A[FastAPI app]
+  A --> P[Request parser]
+  A -->|optional| M[Model gateway]
+  P --> V[Table check]
+  M --> V
+  A --> E[Row evaluator]
+  A --> S[Versions and cases in memory]
+  A --> O[5,000 generated past orders]
+```
+
+## Stack
+
+| Layer | Choice |
+|---|---|
+| Page | Vue with TypeScript, built by Vite |
+| Server | Python, FastAPI, Pydantic |
+| Data | In memory, per browser tab |
+| Model | An optional gateway set by `LLM_GATEWAY_URL` |
+| Tests | pytest and Vitest |
+
+## Run it
+
+Needs Python 3.11 or newer and Node 18 or newer.
+
+```bash
+cd web
+npm install
+npm run build
+npm test
+cd ..
+python3 -m venv .venv && . .venv/bin/activate
+pip install -e ".[dev]"
+pytest
+python -m uvicorn rulebricks_demo.api:app --port 8000
+```
+
+Then open http://localhost:8000.
 
 ## Technical details
 
-- **Backend:** Python 3.11, FastAPI, Pydantic. State is in memory, per visitor session (`x-session` header), and resets on demand or when the process restarts.
-- **Row conditions:** each row is structured data (sets of tier, region and promo, plus a total range). It compiles to an expression string that a whitelisted AST evaluator, the safe-evaluator pattern from the portfolio's agent-sandbox, turns into a closure. No `eval`, no calls, no attribute access, first matching row wins.
-- **Table check:** `analyze` evaluates every combination of tier, region and promo at each total boundary and reports any input matched by two rows (overlap) or none (gap).
-- **Ask validation:** `ask.validate` finds the rows a proposal intersects, then either fills an uncovered area, replaces a row with identical conditions, or carves the proposal out of the single row that contains it. Anything that spans several rows, or that leaves an overlap or gap, is rejected before Accept.
-- **Backtest:** 5,000 orders from a seeded generator; the result carries base and candidate revenue, the top 100 flips by revenue change, a per-row breakdown and the version diff.
-- **Front end:** Vue 3, TypeScript, Vite in `web/`; `vue-tsc` for types, vitest for the formatters and snippets.
-- **Seed:** 12 rows, 5,000 orders, 8 cases, 4 versions (v1 to v3 published, v4 a draft).
-
-Run it:
-
-```
-pip install -e '.[dev]' && pytest
-cd web && npm install && npm run build && cd ..
-PYTHONPATH=src uvicorn rulebricks_demo.api:app --port 8080
-```
-
-Deploy contract: see `DEPLOY.md` in the repository root. Image is arm64-buildable, non-root, listens on `$PORT`, `GET /health` returns 200, and it runs on a read-only root filesystem.
+- **Order of rows:** the first matching row wins. A table can be edited freely; publishing is refused when the check reports an overlap or a gap.
+- **State:** held in memory for each session id, and lost on restart. At most 400 sessions are kept.
+- **The curl and Python snippets on the page** send no session id, so they reach a shared session that does not hold the versions you published. Use the Call it button, or add the `x-session` header.
+- **Limits:** a discount is 0 to 50 percent. Asking the Ask box for 51 or more currently ends in a server error instead of a message.
+- **Backtest:** the orders come from a fixed seed. The list shows at most 100 changes, largest first.
+- **Not included:** sign-in, saved storage and a real shop system.

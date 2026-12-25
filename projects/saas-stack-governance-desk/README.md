@@ -1,23 +1,89 @@
 # SaaS stack governance desk
 
-A small remote organization usually finds out what it runs when an auditor asks. This desk starts from one registry of every system, with an owner, the data it holds, whether it sits behind single sign-on and MFA, what it costs and who uses it, and answers three questions from it.
+[![run it locally](https://img.shields.io/badge/run_it-locally-1f6feb)](#run-it)
+[![projects CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![License: Proprietary](https://img.shields.io/badge/license-proprietary-red.svg)](https://github.com/MarcBittner/ai-portfolio/blob/main/LICENSE)
+[![Python](https://img.shields.io/badge/Python-3776AB?logo=python&logoColor=white)](https://www.python.org/)
+[![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
 
-1. **What do we run and who owns it?** Registry, data flows between systems, and the gaps: no owner, sensitive data outside sign-on, no data processing agreement, no MFA.
-2. **What should we stop paying for?** Tools that overlap in one category are folded into the one with SOC 2 on file and SSO. Seats under 50% use are right-sized. Each action shows the yearly saving.
-3. **Which SOC 2 controls could an auditor sample today?** A control is credited only when no system fails it and evidence is on file. A control that is merely claimed stays "claimed". The plan orders the fixes by week with an owner.
+A small organization often learns what software it runs only when an auditor asks. This app
+takes one list of systems and shows who owns each, which tools could be dropped to save money
+and which audit controls have something to show.
+
+There is no live demo at the moment. Run it on your own machine with the commands below.
+
+The organization, its systems and its costs are all invented.
+
+![The registry of systems with owners, sign-on settings and gaps](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/saas-stack-governance-desk/docs/main.webp)
 
 ## Try it
 
-1. Open the live page. The seeded registry is invented: 16 systems for a 60-person remote nonprofit.
-2. **Registry**: three systems have no owner; the training platform holds personal data with no sign-on and no agreement.
-3. **Stack**: two duplicate CRM and newsletter tools fold into the vendors with SOC 2; idle seats are right-sized.
-4. **SOC 2**: see which controls are credited and what evidence is missing.
-5. In the JSON box assign `"owner": "it"` to the three unowned systems and press Assess. CC2.1 flips to evidenced.
+1. Open the page. The **Registry** tab lists 16 systems, three without an owner, and 14 gaps.
+2. Open **Stack**. It shows a yearly saving of $20,268 out of $109,890, from four retirements and one reduction in seats.
+3. Open **SOC 2**. None of the five controls is credited.
+4. Open **Plan** to see the fixes ordered by week.
+5. In the registry box, give the three unowned systems the owner "it", press **Assess** and open **SOC 2** again. The system registry control is now evidenced.
+
+## Screens
+
+| Screen | What it does |
+|---|---|
+| Registry | Owner, data held, single sign-on, multi-factor and data flows, then the gaps |
+| Stack | Overlapping tools to retire and under-used seats to cut, with yearly savings |
+| SOC 2 | Five controls with their status, failing systems and the evidence to collect |
+| Plan | Owners to assign, controls to fix and tools to retire, by week |
+
+## Why it is built this way
+
+- **One list feeds the four views.** The registry is sent with each assessment, so the views agree. Nothing is saved on the server.
+- **Fixed rules, no model.** The same registry gives the same figures.
+- **A clean control is not yet credited without a file.** Outside endpoint protection, a control with no failing system counts as evidenced only if some system lists an evidence file. The file need not belong to that control, and its contents are not read.
+- **Some bad input is refused.** An empty list, or a system without an id or name, returns an error. Other fields are converted loosely and are not checked closely.
+
+![The five controls, with the failing systems for each](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/saas-stack-governance-desk/docs/after.webp)
+
+## Architecture
+
+```mermaid
+flowchart LR
+  B[Browser page with JSON box] --> A[FastAPI app]
+  A --> V[Input check]
+  V --> I[Inventory and gaps]
+  V --> R[Retire and resize rules]
+  V --> C[Control rules]
+  I --> P[Plan]
+  R --> P
+  C --> P
+```
+
+## Stack
+
+| Layer | Choice |
+|---|---|
+| Server | Python, FastAPI, Pydantic |
+| Page | One static HTML file |
+| Data | A sample registry in code, none stored |
+| Model | None |
+| Tests | pytest |
+
+## Run it
+
+Needs Python 3.11 or newer.
+
+```bash
+python3 -m venv .venv && . .venv/bin/activate
+pip install -e ".[dev]"
+pytest
+uvicorn ssg.api:app --port 8080
+```
+
+Then open http://127.0.0.1:8080.
 
 ## Technical details
 
-- Python 3.11, FastAPI, one static page. No database; the registry is posted to `POST /api/assess` on every run. `GET /api/sample` returns the seed, `GET /health` is the probe.
-- `src/ssg/core.py` holds the rules: `validate`, `inventory`, `rationalize`, `soc2`, `plan`. Deterministic, no model call, so every number is reproducible from the registry.
-- Criteria ids (CC2.1, CC6.1, CC6.6, CC9.2, CC4.1) follow the SOC 2 Trust Services Criteria numbering; the five controls are an illustrative subset for planning, not the standard text or an audit opinion.
-- Savings assume a retired tool's users move to the kept tool at no extra seat cost and right-sized seats keep 15% headroom; migration effort is not priced.
-- Tests: `pip install -e ".[dev]" && pytest`.
+- **Retiring:** within one category, the kept tool is chosen by vendor report, then single sign-on, owner, active users and cost. Sharing a category is taken as overlapping.
+- **Seats:** a paid tool that is being kept and is used by under half its seats is resized to its active users plus 15 percent, at least one seat.
+- **Savings:** they assume moved users cost nothing extra and ignore the work of moving.
+- **Controls:** the ids follow SOC 2 numbering, but the five are a small planning subset, not the standard's text or an audit opinion. Single sign-on is not required for finance systems.
+- **Limit:** at most 200 systems.
+- **Not included:** sign-in, storage and connections to real systems.
