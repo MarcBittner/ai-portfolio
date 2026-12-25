@@ -2,7 +2,7 @@
 
 - "The link is down from minute 8 to minute 21." | src/relay/scenario.py:19 | DEFAULT_OUTAGE (480, 1260) seconds
 - "ALPHA-1's device raises an alert at minute 13, and the hub learns of it at minute 21." | src/relay/scenario.py:51 | local run: device 13 min, hub 21 min
-- "Reading 60 is rejected and ALPHA-1 shows \"NOT verified\"." | src/relay/scenario.py:40 | local run with the altered fault
+- "Reading 60 is rejected and ALPHA-1 shows "NOT verified"." | src/relay/scenario.py:40 | local run with the altered fault
 - "Three casualties, one outage and a chosen fault" | src/relay/scenario.py:14 | local run
 - "Three alert rules scored against a recall and false-alert gate" | src/relay/detect.py:13 | ./run.sh eval gate equivalent: two fail, one passes
 - "The alert rules use no model." | src/relay/detect.py:1 | read

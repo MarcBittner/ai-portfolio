@@ -7,7 +7,7 @@
 - "Corrections are new entries." | src/pocketsuite_demo/engine.py:57 | DELETE FROM journal raised "ledger is append-only"; the app only calls INSERT on ledger tables
 - "Early refunds and disputes are parked." | src/pocketsuite_demo/engine.py:342 | "Refund before charge" and "Dispute before charge" locally: deferred_out_of_order then applied
 - "The note words the decision." | src/pocketsuite_demo/risk.py:99 | read assess(): score computed before the note
-- "an appointment reminders" | src/pocketsuite_demo/api.py:176 | "Run reminder job" on fresh data: 2 sent, then 2 suppressed
+- "A score with its reasons, payout, what-if inputs and appointment reminders" | src/pocketsuite_demo/api.py:176 | "Run reminder job" on fresh data: 2 sent, then 2 suppressed
 - "The deposit is a quarter of the price." | src/pocketsuite_demo/engine.py:16 | read DEPOSIT_PCT
 - "visitors to one server share the data" | src/pocketsuite_demo/api.py:28 | read; one engine per process
 - "An entry is checked to balance before it is written." | src/pocketsuite_demo/engine.py:119 | read post()
