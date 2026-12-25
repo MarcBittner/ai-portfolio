@@ -1,43 +1,96 @@
-# ar-cash-application-agent
+# Cash application agent
 
-An accounts-receivable helper for a building-materials supplier. Contractors pay by ACH, check and wire, and the remittance text that comes with the money is messy: invoice numbers, job names, "less 2%" deductions, sometimes nothing at all. This tool applies each payment to the right open invoices, posts the ones it is sure about, and puts everything else in front of a person with the reason.
+[![Live demo](https://img.shields.io/badge/live-demo-2ea44f)](https://ar-cash-application-agent.demo.tanglement.ai)
+[![projects CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![License: Proprietary](https://img.shields.io/badge/license-proprietary-red.svg)](https://github.com/MarcBittner/ai-portfolio/blob/main/LICENSE)
+[![Python 3.11](https://img.shields.io/badge/Python-3.11-3776AB?logo=python&logoColor=white)](https://www.python.org/)
+[![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
+[![React 18](https://img.shields.io/badge/React-18-61DAFB?logo=react&logoColor=black)](https://react.dev/)
+[![SQLite](https://img.shields.io/badge/SQLite-003B57?logo=sqlite&logoColor=white)](https://www.sqlite.org/)
 
-**Live:** https://ar-cash-application-agent.demo.tanglement.ai (synthetic data only).
+Customers pay a building supplier with notes that are hard to read: invoice numbers, job names,
+a discount taken off, or nothing useful. This app applies each payment to open invoices, posts
+the clear ones and holds others for a person with the reason.
 
-## Try this (about 3 minutes)
+**Live demo: [ar-cash-application-agent.demo.tanglement.ai](https://ar-cash-application-agent.demo.tanglement.ai)**
 
-1. Open the page. "Clean ACH" is loaded. Press **Apply payment**: two invoice numbers, amount equal to their sum, no flags. The agent posts it. The ledger below drops to zero for both invoices and the audit log shows the agent did it.
-2. Press **Apply payment** again on the same scenario. The invoices are already paid, so it is flagged as a possible duplicate and nothing posts.
-3. Pick **Discount taken too late** and apply. The customer deducted 2% on day 21 of a 10-day window. The cash is applied, the 160.00 stays open, and the payment waits for a person. Type a reason and **Approve and post**.
-4. Pick **Described in words** and apply. Two open invoices have the same amount and the text only says "the townhouse project". Rules cannot decide, so the model picks one (the page names which model answered, and says so when it was a small fallback model). Code checks the amounts, and a person still confirms. Use **Draft note to customer** to see the model write a short reply; any dollar figure it invents is rejected and a template is used.
-5. Pick **Remittance with an instruction** and apply. The memo tells the system to write off the balance. It is treated as text, flagged, and never obeyed.
-6. Open **Eval and gate**, press **Run eval**, then switch off one check (for example DISCOUNT_WINDOW) and run again: the gate fails and the table shows which class broke.
+The customers, invoices and payments are invented.
 
-## Why it is built this way
+![A payment applied to invoices, with the ledger below](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/ar-cash-application-agent/docs/main.webp)
 
-Money postings cannot depend on a model's mood. Matching, date windows, discount arithmetic and the posting rule are plain code on integer cents. The model is used in two places only: choosing between candidate invoice sets that code has already shown add up, and phrasing a note whose figures code checks. A model-assisted match is capped below the auto-post threshold, so a person always confirms it.
+## Try it
 
-Only one kind of payment posts without a person: explicit invoice (or PO) numbers, an exact total or an earned discount, no flags. Amount-only matches, short pays, overpayments, unknown payers, duplicates and injected instructions all go to the queue.
+1. Press **Reset ledger**, then **1. Clean ACH** and **Apply payment**. You see "AUTO-POSTED", and both invoices drop to $0.00.
+2. Press **3. Discount taken too late** and **Apply payment**. The 2% was taken too late, so it goes to a person. Type a reason and press **Approve and post**. $160.00 stays open.
+3. Press **5. Described in words** and **Apply payment**. Two open invoices have the same amount. A model may suggest one. If none answers, you choose.
+4. Press **Reset ledger**, then **6. Remittance with an instruction** and **Apply payment**. The note asks for a write-off. It is flagged and sent to a person.
+5. Under "Eval and gate", press **Run eval**. Then set "switch off a check" to `DISCOUNT_WINDOW` and run it again. The first run passes and the second fails.
 
-## Run locally
+## What it does
+
+| Part | What it does |
+|---|---|
+| Incoming payment | Seven prepared payments; payer, amount, date and note can be edited |
+| Result | Matched invoices, flags, evidence and confidence, with approve and reject |
+| Draft note to customer | Writes a short message about a flagged or waiting payment |
+| Open invoices | The ledger: 13 invoices for three customers |
+| Eval and gate | 19 labelled payments, checked by the rules without a model |
+| Audit log | Who posted or rejected, the detail and the time |
+
+## How the AI is kept honest
+
+- **Only a payment that names its invoices or PO posts itself.** It must also have no flags and leave no money over. Limit: "Check 10482" is read as naming invoice 10482, and a discount dated before its invoice counts as on time.
+- **The model breaks ties, and a person confirms.** Its pick scores 0.85, below the 0.95 needed to post. Limit: the first letter from A to H in its reply is read as the pick if it names a set, so "I am not sure" picks the first one.
+- **Dollar figures in the note are checked.** A figure written like $9,999.00 that the code did not work out gets a template in place of the note. Limit: figures written other ways, such as "9999 dollars", can pass, and the wording is not checked.
+- **The matching rules take no orders from the payment note.** Limit: "Please forgive the remaining balances" raises no flag, and the named invoices post as usual.
+- **A posting is one database transaction.** The payment must still be waiting and no invoice may go below zero. Limit: the ledger is in memory and shared, any visitor can reset it, and after 200 payments new ones cannot be posted or approved until a reset.
+
+![A late discount held for a person, with the reason](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/ar-cash-application-agent/docs/after.webp)
+
+## Architecture
+
+```mermaid
+flowchart LR
+  B[React page] --> A[FastAPI app]
+  A --> M[Matching rules]
+  A --> D[(SQLite in memory)]
+  M -->|ties| G[LLM gateway]
+  A -->|draft note| G
+```
+
+## Stack
+
+| Layer | Choice |
+|---|---|
+| App | Python 3.11, FastAPI, Pydantic, uvicorn |
+| Page | React 18, built with Vite |
+| Data | SQLite in memory |
+| Model | optional, reached through `LLM_GATEWAY_URL` |
+| Tests | pytest |
+
+## Run it
+
+Needs Python 3.11 or newer and Node 20.
 
 ```bash
 cd projects/ar-cash-application-agent
+python3 -m venv .venv && . .venv/bin/activate
 pip install -e ".[dev]"
-(cd web && npm install && npx vite build && cp -r dist ../src/cashapp/static)
-uvicorn cashapp.api:app --port 8080     # set LLM_GATEWAY_URL to use a model
-python -m cashapp.evals                 # offline eval, exits 1 if the gate fails
+cd web
+npm install
+npx vite build --outDir ../src/cashapp/static
+cd ..
 pytest -q
+python -m cashapp.evals
+uvicorn cashapp.api:app --port 8080
 ```
 
 ## Technical details
 
-- **Stack:** Python 3.11, FastAPI, React (Vite), SQL ledger in memory (portable SQL, runs unchanged on Postgres), one container, 256 MB.
-- **Matching order** (`match.py`): invoice numbers, then PO numbers, then subset-sum of the customer's open invoices (up to 4) on the payment amount, narrowed by job-name words. Confidence: 0.99 invoice numbers, 0.97 PO, 0.8 amount only, 0.85 model pick, lower when flagged. Auto-post needs confidence of at least 0.95, no flags and nothing left unapplied.
-- **Terms:** 2/10 net 30. A deduction counts only when the payment date is within 10 days of the invoice date (inclusive); otherwise `UNEARNED_DISCOUNT`.
-- **Flags:** `UNKNOWN_PAYER`, `UNKNOWN_REF`, `REF_OTHER_CUSTOMER`, `ALREADY_PAID`, `UNEARNED_DISCOUNT`, `SHORT_PAY`, `OVERPAYMENT`, `NO_INVOICE_REF`, `AMBIGUOUS`, `NO_MATCH`, `INJECTION_TEXT`.
-- **Ledger** (`db.py`): invoices, payments, applications, audit. A post is one transaction: the payment must be pending and no invoice may go negative, so a payment cannot post twice. Queue approval needs a written reason; an ambiguous payment needs a chosen candidate set.
-- **Model** (`model.py`, `llm.py`): shared free LLM gateway, `LLM_GATEWAY_URL`, temperature 0, 4 tokens for the pick and 60 for the note (the gateway sends 60 or fewer to its faster small model). The reply tier and model are shown; a gateway on its offline tier or a rate limit leaves the item with a person and the template note.
-- **Eval** (`evals.py`): 19 labelled remittances in 5 classes, rules only. Gate: every case decided as labelled (decision, flags, amounts) and zero wrong auto-posts. Three checks can be switched off (`--disable=ALREADY_PAID|DISCOUNT_WINDOW|INJECTION_TEXT`) to show the gate catching the regression.
-- **Endpoints:** `GET /health`, `GET /api/state`, `POST /api/match|approve|reject|note|reset|eval`.
-- **Limits:** one fixed synthetic ledger of 13 invoices and 3 customers; no real bank feed; the ledger resets on restart.
+- **Matching order:** invoice numbers, then PO numbers, then sets of up to 4 open invoices that add up to the amount, narrowed by job words.
+- **Terms:** 2/10 net 30.
+- **Approval:** posting a waiting payment needs a reason of at least 10 characters. Rejecting does not.
+- **Privacy:** there is no login. With a gateway set, your address (from `x-forwarded-for`, or the connection) is sent as `x-visitor-id`, with the note text and the candidate invoices for a tie, or the customer name, amount applied and flag messages for a draft.
+- **Model call:** no model name and no key are sent. A reply with null text ends in a server error.
+- **Eval:** the labels were written for this demo, so it tests the rules, not accuracy on real remittances.
+- **Not included:** a bank feed, a real accounting system, and a screen that lists payments still waiting.
