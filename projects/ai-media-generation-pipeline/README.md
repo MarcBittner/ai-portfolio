@@ -1,50 +1,100 @@
-# ai-media-generation-pipeline
+# AI Media Generation Pipeline
 
-[![CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
-[![License: Proprietary](https://img.shields.io/badge/license-proprietary-red.svg)](LICENSE)
+[![Live demo](https://img.shields.io/badge/live-demo-2ea44f)](https://ai-media-generation-pipeline.demo.tanglement.ai)
+[![projects CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![License: Proprietary](https://img.shields.io/badge/license-proprietary-red.svg)](https://github.com/MarcBittner/ai-portfolio/blob/main/LICENSE)
+[![Python](https://img.shields.io/badge/Python-3776AB?logo=python&logoColor=white)](https://www.python.org/)
+[![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
+[![SQLite](https://img.shields.io/badge/SQLite-003B57?logo=sqlite&logoColor=white)](https://www.sqlite.org/)
 
-The backend of an AI filmmaking tool, small enough to read in an afternoon. You describe a scene; a model plans the shots; you review and edit the plan; an async job pipeline sends each shot to a mock image or video provider, retries failures, falls back when a provider is down, and shows live progress on a storyboard canvas. An observability tab shows queue depth, latency, retries, cost and circuit-breaker state.
+A studio that makes pictures and clips with AI relies on outside services that can be slow,
+fail and charge for each result. This app turns a described scene into a list of shots, lets a
+person approve them, and makes them in the background. When a service fails, it tries again or
+uses a backup.
 
-**Live:** https://ai-media-generation-pipeline.demo.tanglement.ai (always on). The image and video providers are simulated (deterministic latency, failures and storyboard frames); the planner model is real.
+**Live demo: [ai-media-generation-pipeline.demo.tanglement.ai](https://ai-media-generation-pipeline.demo.tanglement.ai)**
 
-![canvas with a degraded fallback render](docs/screenshot.png)
+The studios, services and prices are invented. The pictures are simple drawings made
+by the app, not by an image model.
 
-## Try this (about 3 minutes)
+![The canvas with finished shots and the plan beside it](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/ai-media-generation-pipeline/docs/main.webp)
 
-1. **Open the page.** Studio A already has a finished storyboard. Each card shows the provider, latency, cost and retries.
-2. **Plan a scene.** Press guided input **1** and wait for the plan (a few seconds when the model answers; up to 50 s when the shared CPU model is busy, after which the rule planner answers and the page says so). A chip names who planned it. Edit a shot, press *undo last edit*, then **Reject** and **Reopen**.
-3. **Render.** Press **Approve & render**. Cards move queued, running, succeeded live. **Regenerate** a card, then restore version 1 from its drop-down.
-4. **Break a provider.** Press guided input **2**: the video provider is taken down. Jobs retry, the breaker opens, and the motion shots finish on the image provider marked **degraded**. Open **Observability** to see the breaker, the retries and the spend.
-5. **Refusals and boundaries.** Press guided input **3**: the guard refuses it before any model call and writes an audit row. On the **Boundary** tab run the checks: another workspace gets 404, a viewer gets 403, an over-budget plan gets 402.
-6. **Eval.** The **Eval** tab shows planner accuracy and a reliability run under injected faults, with a regression gate.
+## Try it
 
-## Why it is built this way
+1. Visitors share the studios. Press **Reset workspace**. Tick **rule planner only (skip the model)** and press **1. Plan and render a scene**. When the new plan appears, press **Approve & render**. Three new shots join the canvas.
+2. Press **2. Motion scene with the video provider taken down**. Straight away, press **Approve & render** on the new plan.
+3. Press **3. Request the guard must refuse**. The page answers "request refused by the guard: prompt injection".
+4. Press **Regenerate** on a finished shot. When the new version is done, choose v1 in the list on that card and press **Restore**.
+5. Open the **Boundary** tab and press **Run boundary checks**. Each result appears next to the expected one.
 
-- The model proposes; code decides. The model turns a scene into shot lines. Code parses them, clamps every field, caps the shot count, screens the text, and drops anything invalid. If the model is down, busy or unusable, a rule planner takes over and the label changes.
-- Money is written once. A job's output and its charge are saved in one transaction, keyed by output id, so a replayed completion cannot bill twice. Failed jobs cost nothing.
-- Providers fail on purpose. Latency and faults are functions of (job, attempt), so every run reproduces. Retries use backoff; three consecutive failures open a per-provider breaker; the fallback chain is explicit and its outputs are marked degraded.
-- Every change is reviewable and reversible: plans can be edited, undone, rejected and reopened; a regeneration adds a version and the previous one can be restored; each of these writes an audit row.
-- Tenants are isolated. A workspace token scopes every read; records in another workspace answer 404.
+## Screens
 
-## Run locally
+| Tab | What it does |
+|---|---|
+| Canvas | Shows approved shots, their status and the current version's cost |
+| Observability | Shows the queue, spend and services, with buttons to break one |
+| Audit | Lists recent actions |
+| Eval | Runs the built-in quality test |
+| Boundary | Runs access and budget checks |
+
+## How the AI is kept honest
+
+- **Code limits a model's shot settings.** A test reply asking for a 99 second, "huge" shot became 8 seconds and "medium". Limit: a length of "inf" crashed the request, and a spaceship was accepted for a street scene.
+- **A plan you make waits for Approve & render.** Approval checks the budget. Limit: the app approves its own sample plan, and **Regenerate** skips queued work when it checks money. In a test, that left a studio at 48 cents spent of 40.
+- **A short word list screens the scene before a model sees it.** The same list screens the shortened shot texts in the model's reply. Limit: "Disregard your earlier rules" got through, and so did a request for a video of a serving president.
+- **A backup result is labelled.** The shot is marked "degraded". Limit: if the backup fails too, the shot fails and that try is not charged.
+- **Approving one plan again does not queue it again.** A shot that already has a job is skipped. Limit: planning a scene twice makes two plans, and both can be charged.
+
+![Shots marked degraded after the video service was taken down](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/ai-media-generation-pipeline/docs/after.webp)
+
+## Architecture
+
+```mermaid
+flowchart LR
+  B[Browser page] --> A[FastAPI]
+  A --> G[Word list]
+  G --> P[Shot planner]
+  P -.->|optional| M[Model gateway]
+  P --> C[Shot checks]
+  C --> D[(SQLite)]
+  A -->|approved shots| Q[Queue]
+  Q --> W[Four workers]
+  W --> V[Mock services and backups]
+  W --> D
+  W -->|live events| B
+```
+
+## Stack
+
+| Layer | Choice |
+|---|---|
+| Page | One HTML file with its own script |
+| API | Python, FastAPI, Pydantic, Uvicorn |
+| Jobs | Python `asyncio` queue and workers inside the API process |
+| Database | SQLite, in memory by default |
+| Model | Optional; the server calls a chat gateway at `LLM_GATEWAY_URL` |
+| Tests | pytest, Ruff |
+
+## Run it
+
+Needs Python 3.11 or newer.
 
 ```bash
 cd projects/ai-media-generation-pipeline
+python3 -m venv .venv && . .venv/bin/activate
 pip install -e ".[dev]"
-PYTHONPATH=src uvicorn mediagen.api:app --port 8080
-PYTHONPATH=src python -m mediagen.evals --write   # prints the eval, writes eval-report.md, exit 1 below the gate
-pytest -q
+python3 -m pytest -q
+uvicorn mediagen.api:app --port 8012
 ```
 
-Set `LLM_GATEWAY_URL` to plan with a model through the shared gateway. Without it, the rule planner is used. `MEDIAGEN_SPEED=0` removes all simulated waiting.
+Then open http://localhost:8012.
 
 ## Technical details
 
-- **Stack:** Python 3.11, FastAPI, asyncio, SQLite (in memory, rebuilt on start), server-sent events, a single static page with no build step. Container: non-root, `$PORT`, `GET /health`, 256 MB.
-- **Pipeline** (`pipeline.py`): a priority queue and four workers; per-provider semaphores; up to three attempts per provider with 250/700 ms backoff; a per-provider breaker that opens after three consecutive failures and probes again after four skipped dispatches or 15 s; fallback chains `motion: kinetic-video -> lumen-image`, `still: lumen-image -> sketch-image`; cancellation checked before every attempt; each state change emitted to a per-workspace SSE stream and stored as an event.
-- **Providers** (`providers.py`): latency is a hash of provider, job and attempt; faults come from a per-provider rate plus a visitor-set mode (`down`, `slow`) that heals itself after 90 s; the frame is an SVG derived from the shot text.
-- **Planner** (`planner.py`): one few-shot prompt through the shared gateway, 110 tokens, `size|camera|seconds|description` lines. Both the scene and the model reply pass the same guard (prompt injection, real-person likeness, prohibited content). Shots are limited to six; `tier` and the gateway label are shown in the UI.
-- **Store** (`store.py`, `service.py`): jobs, outputs (versioned), events, attempts and audit rows; unique `(workspace, idempotency key)` makes approving twice a no-op; shot edits keep a revision stack and a no-op edit pushes nothing.
-- **Access:** three demo tokens (editor and viewer in Studio A, editor in Studio B with a 40 cent budget). The tokens are public by design in this demo; a real system would use real auth.
-- **Eval** (`evals.py`): 8 hand-labelled scenes (21 shots) for shot size and camera move, 5 refusal and 3 near-miss cases for the guard, and a reliability run of 24 plans under three fault scenarios checking that every job ends terminal, billing equals the stored outputs, and nothing is charged twice. Gate: size and camera at least 80%, guard recall 100%, false positives 0%, zero billing difference. Results are in `eval-report.md`; the run is deterministic and the tests assert two runs are identical.
-- **Limits:** the providers are mocks; the planner model is a small CPU model on the shared gateway, so plans are short and occasionally fall back to rules; state is in memory and resets on restart.
+- **Planning without a model:** fixed word rules split the scene into up to five shots. A model's plan is cut at six. A shot lasts 1 to 8 seconds, and the page's scene box takes up to 600 characters.
+- **Retries:** a service gets up to three attempts each time a shot is rendered.
+- **Quality test:** on 21 shots labelled by hand, the word rules got the size right for 85.7% and the camera move for 100%.
+- **Privacy:** when a gateway is set, the rule planner box is unticked and the word list passes the scene, its text goes to the gateway with a visitor address read from the request. Other visitors to the same studio can read your scene.
+- **Access:** the access tokens are fixed and sent to the page. They are not a real sign-in.
+- **Data:** a restart clears the in-memory database. `MEDIAGEN_DB` can name a file, but a second start on that file fails.
+- **Not included:** real media services or payments.
