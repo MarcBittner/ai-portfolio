@@ -1,39 +1,91 @@
-# caselaw-citation-check
+# Caselaw Citation Check
 
-[![CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![Live demo](https://img.shields.io/badge/live-demo-2ea44f)](https://caselaw-citation-check-demo.tanglement.dev)
+[![projects CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![License: Proprietary](https://img.shields.io/badge/license-proprietary-red.svg)](https://github.com/MarcBittner/ai-portfolio/blob/main/LICENSE)
+[![Python](https://img.shields.io/badge/Python-3776AB?logo=python&logoColor=white)](https://www.python.org/)
+[![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
+[![NumPy](https://img.shields.io/badge/NumPy-013243?logo=numpy&logoColor=white)](https://numpy.org/)
 
-Live: https://caselaw-citation-check-demo.tanglement.dev
+A drafted legal answer is useful only if the law it cites says what the answer says. This
+app checks a draft sentence by sentence against the cited passage and gives a reason when
+it flags one.
 
-![a drafted legal answer with each sentence marked supported or flagged](docs/screenshot.png)
+**Live demo: [caselaw-citation-check-demo.tanglement.dev](https://caselaw-citation-check-demo.tanglement.dev)**
 
-A lawyer can use a drafted answer only if every sentence is backed by the law it cites. A model can cite a case that does not exist, a section that has since been replaced, or the right section with the wrong number in it. This demo takes in a week of court and regulatory filings, drafts an answer from them and checks each sentence against its source. All decisions, statutes and parties are invented.
+The decisions, statutes and parties are invented.
+
+![A draft with each sentence marked as supported or flagged](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/caselaw-citation-check/docs/main.webp)
 
 ## Try it
 
-1. Open the page. A draft about ending a tenancy is already checked, and **4 of 6 sentences flagged** appears beside it with a reason under each.
-2. Press **Ingest this week's filings**. A table shows what was added, a reprint caught as a duplicate, a damaged scan and an undated notice held for review, and which old sections were replaced.
-3. Press **Check citations**. Now 5 of 6 are flagged: the first sentence relies on a notice period that this week's amendment replaced.
-4. Press **Draft answer**. The new amendment is the top passage, and the draft is checked the same way. The model can take half a minute, and its wording varies.
-5. Press **Run evaluation**. It shows a release gate, four search methods side by side, and the claims the checker still gets wrong.
+1. Open the page. A draft about ending a tenancy is already checked, with "4 of 6 sentences flagged" beside it.
+2. Press **Ingest this week's filings**. A table shows what was added, a duplicate, two filings held for review and which old sections were replaced.
+3. Press **Check citations**. Now 5 of 6 are flagged, because the first sentence cites a replaced section.
+4. Press **Draft answer**. You see the passages found and a checked draft. With a model, the wording varies.
+5. Press **Run evaluation**. It shows a release gate, four search methods and the claims the checker gets wrong.
 
-## Why it is built this way
+## What it does
 
-- The checks are plain code, not a second model. Each flag names its reason and can be repeated.
-- Replaced law is removed at search time, so it cannot reach a draft. Keyword or vector search alone returns it.
-- A filing that cannot be read or has no date is held for a person. Guessing would put wrong law in the library.
-- The test claims include ones the checker misses. It catches two of four reversed meanings, because it compares words and figures, not meaning.
+| Part | What it does |
+|---|---|
+| Check a draft | Marks sentences as supported or flagged, with the reason |
+| Ingest filings | Adds new files, spots duplicates and applies repeals |
+| Load test | Reads 3,000 generated filings and reports the counts |
+| Research a question | Finds passages in Kenya, Zambia, Malawi and Nigeria law and drafts an answer |
+| Run evaluation | Scores search and checks on hand-written questions and claims |
+
+## How the AI is kept honest
+
+- **Code, not a model, judges the draft.** It first looks up the cited source. Limit: these comparisons have gaps and do not read meaning. "A tenant must give a landlord at least 60 days" passes for a duty that is the landlord's.
+- **A repealed section is left out of the search behind a draft and flagged if cited.** Limit: a repeal is read from a header line in the new filing, not from its text.
+- **A filing with no date line, or many damaged words, is held for review.** It stays out of the library. Limit: any text in the date line is accepted, other damage passes, and there is no review screen.
+- **With no model set, the draft quotes up to two of the passages found.** A refused or timed out call does the same. Limit: some malformed model replies cause a server error instead.
+- **Figures are compared with the source and its citation name.** Limit: section numbers are skipped, only some number words are read, and a number from the citation name passes.
+
+![The evaluation with its release gate and missed claims](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/caselaw-citation-check/docs/after.webp)
+
+## Architecture
+
+```mermaid
+flowchart LR
+  F[Filing text files] --> I[Ingest: parse, deduplicate, repeals]
+  I --> X[Search index in memory]
+  B[Browser page] --> A[FastAPI app]
+  A --> X
+  X -.->|question and passages| M[Optional model]
+  A --> C[Citation checks]
+  X --> C
+```
+
+## Stack
+
+| Layer | Choice |
+|---|---|
+| App | Python, FastAPI, Uvicorn, Pydantic |
+| Search | BM25 and NumPy vectors from TF-IDF, merged by rank |
+| Page | One HTML file with inline script |
+| Model | Optional chat endpoint set by `LLM_GATEWAY_URL` |
+| Tests | pytest |
+
+## Run it
+
+Needs Python 3.11 or newer. Then open port 8080 on your machine.
+
+```bash
+cd projects/caselaw-citation-check
+python3 -m venv .venv
+.venv/bin/pip install -e ".[dev]"
+.venv/bin/pytest -q
+.venv/bin/python -m citecheck
+```
+
+Set `LLM_GATEWAY_URL` to a server that answers `/v1/chat/completions` to use a model.
 
 ## Technical details
 
-- Python 3.11 and FastAPI, one static page. No database: the library is rebuilt from text files in `src/citecheck/data`.
-- Ingestion: header parsing, damaged-text detection, duplicate detection by content hash, repeals.
-- Search: BM25, vectors from TF-IDF reduced by SVD and built from the library itself, rank fusion, then jurisdiction and replaced-law filters.
-- Citation checks: source exists, still in force, right jurisdiction, quoted words, figures, key-word coverage, "not", "may" against "must".
-- Drafting goes to an OpenAI-compatible endpoint set by `LLM_GATEWAY_URL`. Without it the passages are quoted.
-- Tests cover ingestion, the answer changing after a repeal, the planted mistakes, model output mapping and the release gate.
-- The 18 questions and 27 claims are hand written and small. Scores describe this invented library only.
-- Not included: a trained embedding model, OCR of page images, sign-in, saved history.
-
-```sh
-docker build -t caselaw-citation-check . && docker run -p 8080:8080 caselaw-citation-check
-```
+- **Privacy:** there is no sign-in and drafts are not saved. With a model set, the question, up to three passages and the client's address are sent to it.
+- **Data:** filings are plain text files in the package. There is no database.
+- **Checks can be wrong:** a passage quoted word for word can be flagged. In the test set, two of four reversed meanings pass.
+- **Eval:** 18 questions and 27 claims, written by hand for this invented library. Scores say nothing beyond it.
+- **Not included:** a trained embedding model, reading of page images and real law.
