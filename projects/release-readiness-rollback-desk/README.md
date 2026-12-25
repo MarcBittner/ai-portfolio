@@ -1,45 +1,90 @@
-# release-readiness-rollback-desk
+# Release readiness and rollback desk
 
-![desk](docs/screenshot.png)
+[![Live demo](https://img.shields.io/badge/live-demo-2ea44f)](https://release-readiness-rollback-desk.demo.tanglement.ai)
+[![projects CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![License: Proprietary](https://img.shields.io/badge/license-proprietary-red.svg)](https://github.com/MarcBittner/ai-portfolio/blob/main/LICENSE)
+[![Python](https://img.shields.io/badge/Python-3776AB?logo=python&logoColor=white)](https://www.python.org/)
+[![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
 
-A new version of an AI agent service is waiting to ship. This desk answers three questions an engineering leader is accountable for:
+A team about to ship a new version of an AI service needs to know who still owes what, and what
+happens if it goes wrong. This desk answers both for invented releases.
 
-1. **Is it ready?** Nine criteria, each with a named owner: tests, end-to-end run, model eval, capacity, alerts, runbook, support brief, security review and rollback plan. Anything open blocks the release and says whose move it is.
-2. **Is it safe while it ships?** Traffic goes 10%, 50%, 100%. Error-budget burn on three objectives (requests succeed, answers start quickly, tasks come out right) stops it, and the fix is a revert in Git.
-3. **What should the team fix next?** The last 12 releases, ranked by the cause that cost the most recovery time.
+**Live demo: [release-readiness-rollback-desk.demo.tanglement.ai](https://release-readiness-rollback-desk.demo.tanglement.ai)**
 
-A language model reviews the rollback plan and drafts the customer update. It never decides whether to ship.
+All releases, people and traffic figures are invented.
 
-**Live:** https://release-readiness-rollback-desk.demo.tanglement.ai. The service, releases and telemetry are fictional; nothing touches a cluster.
+![A release that is not ready, with the owner of each open item](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/release-readiness-rollback-desk/docs/main.webp)
 
-## Try it in three minutes
+## Try it
 
-1. **Clean release** is preloaded and reads GO. Press **Approve and start canary**: it is promoted.
-2. Pick **Not ready**. NO-GO, three items open: the end-to-end run is from an older build, a new write permission was never reviewed, and the rollback plan says nothing useful. Shipping it is refused.
-3. Press **Ask the model to review**, then **Insert a complete plan**. The plan item passes; the other two still block.
-4. Pick **Agent answers get worse** and ship it. Errors and speed look fine, but task success burns its budget and the canary stops, with the one-line revert shown. Press **Draft the customer update**.
-5. Pick **Three-minute blip**: the short window lights up, the long one does not, nothing is rolled back.
-6. Pick **Customer-managed cluster**: the canary stops, but the revert waits until you record their change window.
-7. Press **Read the last 12 releases**, then **Run the labelled checks**.
+1. Press **Not ready**. The verdict is NO-GO with 3 items open, each with an owner and a next step.
+2. Press **Ask the model to review**. With a model connected, a table shows what the rules and the model each found in the rollback plan.
+3. Press **Agent answers get worse**, then **Approve and start canary**. The release is rolled back. Press **Draft the customer update**.
+4. Press **Three-minute blip**, then **Approve and start canary**. The short spike does not roll it back.
+5. Press **Customer-managed cluster**, then **Approve and start canary**. It stops and waits for the customer. Type a time in the change window field and press the button again.
 
-## Why it is built this way
+## What it does
 
-- **Evidence is tied to the commit.** A passing end-to-end run of last week's build counts as no run.
-- **Two windows before acting.** One short window rolls back on noise; one long window reacts too late.
-- **The model can add doubt, never remove a block.** It must quote the plan's own sentence, and an invented quote is thrown away. A customer update that states a number it was not given is replaced by a plain template.
-- **Where the cluster is not ours, nothing syncs by itself.**
+| Part | What it does |
+|---|---|
+| Pick a release | Six invented releases, one clean and others with a problem to find |
+| Readiness: who owes what | Nine criteria, each with an owner and the evidence behind it |
+| Rollback plan, reviewed by a model | Checks the plan for target, trigger, decider and data |
+| Ship it behind the burn gate | Simulates a canary and promotes, rolls back or holds |
+| What ships through Git | Shows the deployment and alert files |
+| Where the team should invest next | Ranks past failure causes by recovery time |
+| Does the gate work? | Runs labelled checks and shows the score per class |
+
+## How the AI is kept honest
+
+- **Code decides GO or NO-GO.** The model's review is shown beside the rules and cannot change the verdict. The limit: the rules match words, so a plan can name an element without meaning it.
+- **A model quote has to appear in the plan.** A quoted sentence that is not in the plan is not shown. The limit: the check ignores capitals, spacing and some punctuation, and does not judge meaning.
+- **The customer draft gets a digit check.** A draft whose digit groups do not match ones in the facts is replaced by the facts. The limit: the commit id counts as part of the facts, the draft may be trimmed at a full stop, and wrong words pass.
+- **It runs with no model gateway.** A label then says the review is rules only, and the draft shows the plain facts.
+
+![A canary rolled back on burn rate, with the revert it proposes](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/release-readiness-rollback-desk/docs/after.webp)
+
+## Architecture
+
+```mermaid
+flowchart LR
+  B[Browser page] --> A[FastAPI app]
+  A --> G[Readiness rules]
+  A --> C[Simulated canary and burn gate]
+  C --> F[Git files and revert]
+  A --> M[Plan review and update draft]
+  M -. optional .-> L[Model gateway]
+```
+
+## Stack
+
+| Layer | Choice |
+|---|---|
+| App | Python, FastAPI, Uvicorn, Pydantic |
+| Page | One HTML file with its own script |
+| Data | Sample releases in the code, no database |
+| AI | A chat model behind a gateway, optional |
+| Tests | pytest and labelled checks |
+
+## Run it
+
+Needs Python 3.11 or newer.
+
+```bash
+cd projects/release-readiness-rollback-desk
+python3 -m venv .venv && . .venv/bin/activate
+pip install -e ".[dev]"
+pytest -q
+python -m readiness.evaluate
+uvicorn readiness.api:app --port 8042   # open http://127.0.0.1:8042
+```
+
+Set `LLM_GATEWAY_URL` to get model reviews and drafts.
 
 ## Technical details
 
-- Python 3.11, FastAPI, one static page, no database. 192 MB container.
-- `gate.py` readiness rules. Rollback-plan elements are pattern rules; they miss unusual phrasing, which costs a rewrite rather than a false pass. The labelled set in `evaluate.py` shows those misses.
-- `burn.py` bad-event ratios per minute and the gate: burn rate of 6 or more over both 30 and 5 minutes stops the canary; 14.4 or more also pages. Windows are shorter than the usual 1 h and 6 h alerting pairs because a canary lasts an hour.
-- `gitops.py` generates the Argo CD Application, Argo Rollouts Rollout and AnalysisTemplate, and PrometheusRule from the same thresholds. The manifests are illustrative and have not been applied to a cluster.
-- `llm.py` calls the shared [llm-gateway](../llm-gateway) (`LLM_GATEWAY_URL`). The page shows which model tier answered; with no model available it says so and uses rules and a template.
-
-```bash
-pip install -e '.[dev]'
-pytest -q
-python -m readiness.evaluate
-uvicorn readiness.api:app --port 8080
-```
+- **Burn gate:** a canary stops when error-budget burn is 6 or more over both 30 and 5 minutes. Traffic goes 10, 50, 100 percent over a simulated hour.
+- **Measures:** requests that succeed, answers that start quickly and agent tasks completed correctly.
+- **Rollback:** when a canary trips on a hosted target, the desk proposes a revert commit. For a customer cluster, the log says the revert bundle is held until a change window is typed.
+- **Files:** Argo CD application, Argo Rollouts rollout and analysis template, and a Prometheus rule. They are illustrations and are not applied to a cluster here.
+- **Limits:** the release owner is a typed name with no sign-in. Rollback-plan rules miss some phrasings, and the labelled checks show those misses.
