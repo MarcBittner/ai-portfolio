@@ -33,17 +33,17 @@ ATO and ATC are the two approvals the page asks for: an authority to operate and
 |---|---|
 | Visit notes | Three invented observations, plus the ones you add |
 | Roles | End user, mission owner, buyer and authorizing official, each with what they decide |
-| Backlog | Items with who asked, the source note, points and due iteration |
+| Backlog | Items with who asked, any source note, points and any due iteration |
 | Stages | Concept to iteration, with the reasons the next stage is blocked |
 | Views | The same backlog for product, growth, delivery and engineering heads |
-| BACKLOG.md | The plan written out as a text file to copy |
+| BACKLOG.md | The plan shown as text on the page |
 
 ## Why it is built this way
 
-- **An approval is recorded when the request names the authorizing official.** Other roles are refused with what they decide. There is no sign-in, so the role is only what the request says.
-- **The stage button checks the gate first.** It moves on when the gate lists no reason. The browser holds the desk and sends it with each action, so an edited request can set any stage.
-- **Dated commitments are sequenced first.** Prerequisites take the earliest due date of what needs them, then value per point decides. It is a simple greedy plan, not a best possible one.
-- **A model can write a title, nothing else.** Role, points and value come from keyword rules on the note. When the model cannot be reached, the local title is used and the message says so.
+- **The page refuses a signature from the buyer or end user.** The refusal says what that role decides. There is no sign-in, so the role is only what the request says.
+- **The stage button checks the gate first.** A stage with listed reasons does not advance. The browser holds the desk and sends it with each action, so an edited request can set any stage.
+- **Earlier due dates are tried first.** A prerequisite takes the earliest of its own due date and those of what needs it, then value per point decides. A later item that fits can fill spare capacity, so this is a simple greedy plan.
+- **A model can write a title, nothing else.** The role comes from keyword rules on the note, and points and value are fixed. When the model cannot be reached, the local title is used and the message says so.
 
 ![The next stage blocked with its reasons](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/field-product-line-desk/docs/after.webp)
 
@@ -80,8 +80,8 @@ To let a model write titles, set `LLM_GATEWAY_URL` and tick **ask a model for th
 
 ## Technical details
 
-- **Privacy:** with a gateway set and the box ticked, the note goes to the gateway with the `x-forwarded-for` header or the connection address.
-- **Limits:** a note is cut at 600 characters and capacity is held between 1 and 40 points.
+- **Privacy:** with a gateway set and the box ticked, the note goes to the gateway with a visitor id taken from the request.
+- **Limits:** **Re-sequence** holds capacity between 1 and 40 points.
 - **Evaluation:** it runs the keyword rules on the first three notes with no network call. It does not test a model.
 - **Last stage:** moving from production to iteration needs a fourth visit note.
 - **Data:** the server keeps nothing between requests. Reloading the page starts again.

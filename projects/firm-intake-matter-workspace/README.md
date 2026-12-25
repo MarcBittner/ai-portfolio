@@ -19,8 +19,8 @@ All firms, people and matters are invented, and visitors share one copy.
 ## Try it
 
 1. Keep the first user, a partner at the first firm. Press **Suing an existing client**, then **Analyze intake**. The draft shows a conflict hit on a current client.
-2. Press the button that reads "Approve as partner". It is refused. Type a reason of 10 or more characters in the box beside it and press again. A matter opens and the audit trail records the reason.
-3. Under **1. Sign in as**, choose the other firm and analyze the same message. That firm shows no conflict.
+2. Press the button that reads "Approve as partner". It is refused. Type a written reason of at least 10 letters in the box beside it and press again. A matter opens and the audit trail records the reason.
+3. Under **1. Sign in as**, choose the other firm and analyze the same message. On fresh data that firm shows no conflict.
 4. Press **Deadline is days away**, then **Analyze intake**. The date in this sample is fixed, so once the computed limit has passed the draft says so.
 5. Choose the paralegal, analyze a message and try to approve it. The page says only a partner can.
 
@@ -36,10 +36,10 @@ All firms, people and matters are invented, and visitors share one copy.
 
 ## How the AI is kept honest
 
-- **A failed model call falls back to the rules.** An error, a timeout or a reply without JSON leaves the keyword rules in charge and the screen says so. A readable reply with wrong values is accepted.
-- **The model can change which names are checked.** Its client and adverse names replace the rules' names, so a wrong name can miss a conflict. A partner should read the names on screen.
-- **Matching compares whole names.** Case, punctuation and endings such as LLC or Group are ignored, so a shortened or misspelled name is not found.
-- **Approval is for partners.** A paralegal is refused, and a conflict needs a written reason of 10 characters or more. The demo lists its own sign in tokens, so this shows the rule and protects nothing.
+- **A failed model call falls back to the rules.** An error, a timeout or a reply without JSON leaves the keyword rules in charge and the screen says so.
+- **The model can change which names are checked.** A client or adverse name from the model replaces the rules' name, so a wrong name can miss a conflict. A partner should read the names on screen.
+- **Matching compares whole names.** Case is ignored, punctuation becomes spaces and words such as LLC or Group are dropped.
+- **Approval is for partners.** A paralegal is refused. The demo lists its own sign in tokens, so this shows the rule and protects nothing.
 
 ![The approved intake and audit trail](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/firm-intake-matter-workspace/docs/after.webp)
 
@@ -78,7 +78,7 @@ npm start   # http://localhost:8080
 
 - **Firms:** data requests read the firm from the token. A test checks that another firm's matter returns status 404.
 - **Privacy:** with a gateway set, the message is sent to it with the user id as `x-visitor-id`.
-- **Limits:** a message takes 20 to 4000 characters and a request body over 16 KB is refused.
-- **Filing dates:** the periods by matter type are made up for the demo and are not legal advice. A date is computed when the matter type and incident date are known.
+- **Limits:** very short and very long messages are refused. The routes that read a request body refuse one over 16 KB.
+- **Filing dates:** the periods by matter type are made up for the demo and are not legal advice. No date is computed without a matter type and an incident date.
 - **Data:** held in memory and lost on restart.
 - **Not included:** real sign in, email and document signing.
