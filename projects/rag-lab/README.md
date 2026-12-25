@@ -1,102 +1,95 @@
-# rag-lab
+# RAG lab: measure document search quality
 
-A RAG experiment bench that **measures** retrieval quality instead of asserting it.
-It ships a synthetic corpus with labelled queries, a grid of pipeline choices, and a
-leaderboard — offline, deterministic, no model and no paid account required.
+[![Live demo](https://img.shields.io/badge/live-demo-2ea44f)](https://rag-lab.demo.tanglement.ai)
+[![projects CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![License: Proprietary](https://img.shields.io/badge/license-proprietary-red.svg)](https://github.com/MarcBittner/ai-portfolio/blob/main/LICENSE)
+[![Python 3.11+](https://img.shields.io/badge/Python-3.11%2B-3776AB?logo=python&logoColor=white)](https://www.python.org/)
+[![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
 
-## What it proves
+Teams that build question answering over their documents often guess which search setup is best.
+This app runs many setups over the same documents and questions and ranks them by how high the
+right document appears in the results.
 
-- Retrieval choices are testable: every config is scored against 42 labelled queries.
-- Cheap baselines are strong: on this corpus BM25 beats a hashed dense retriever by a
-  wide margin, and a lexical rerank closes most of that gap.
-- Honest offline limits: without a model there is **no faithfulness score** (an
-  extractive answerer is faithful by construction, so scoring it would measure nothing).
-  Faithfulness and correctness appear only when an LLM judge is available.
+**Live demo: [rag-lab.demo.tanglement.ai](https://rag-lab.demo.tanglement.ai)**
+
+All documents and questions are invented.
+
+![The leaderboard of search setups after a sweep](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/rag-lab/docs/main.webp)
+
+## Try it
+
+1. Read the two finding tables at the top. Each compares search setups on the same questions.
+2. Press **Run the default sweep**. It scores 24 setups and fills the leaderboard, sorted by MRR, which rewards a high place for the right document.
+3. Press the first leaderboard row. The per-query drill-down lists each question and the first three documents it found.
+4. Press a question. You see the retrieved passages with scores, and passages from the right documents marked "gold".
+5. Press the **hit@1** column header to sort by it.
+
+## What it does
+
+| Part | What it does |
+|---|---|
+| Guided demo | Two stored findings and a button that runs the default sweep |
+| Leaderboard | One row per setup: hit rates, MRR, nDCG, context precision, answer overlap, time and tokens |
+| Quality vs latency | A chart of MRR against time per question |
+| Engine diagnostics | The mode, the provider order, provider status and the embedder choices |
+| Per-query drill-down | Each question's rank score, first three documents and top five passages |
+
+## Why it is built this way
+
+- **Scores come from labelled questions.** Each of the 42 questions names the document or documents that answer it. Limit: the 60 documents are short, written for this project and easy to match by words.
+- **Retrieval scores repeat.** With the built-in embedder and no model reranker, the same seed and setup give the same quality scores. Limit: timings differ from run to run, and real embedding services may not repeat.
+- **No judge without a model.** The offline run reports word overlap with a reference answer and no faithfulness score. Limit: word overlap does not show that an answer is right.
+- **Stored findings are tested.** A test rebuilds the two findings and fails if the saved file differs. Limit: it covers the saved file, not the text of this page.
+
+![One question with its retrieved passages](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/rag-lab/docs/after.webp)
+
+On the default data, BM25 keyword search reaches an MRR of 0.965 against 0.690 for the hashed dense search, with recursive 32-word chunks. A word-matching rerank lifts the dense result to 0.904. These compare setups on this small set, not real embedding models.
+
+## Architecture
+
+```mermaid
+flowchart LR
+  P[Web page] --> A[FastAPI]
+  A --> C[Chunk the documents]
+  C --> I[Index]
+  I --> R[BM25, dense or hybrid search]
+  R --> K[Optional rerank]
+  K --> M[Metrics and leaderboard]
+  A -.->|API option| L[Model judge or reranker]
+```
+
+## Stack
+
+| Layer | Choice |
+|---|---|
+| Language | Python 3.11 or newer |
+| Web | FastAPI and Uvicorn |
+| Search | BM25, hashed vectors and rank fusion, written here |
+| Page | One HTML file with a script |
+| Storage | In memory, with the corpus in text files |
+| Tests | pytest |
 
 ## Run it
 
+You need Python 3.11 or newer. From this folder:
+
+```bash
+./run.sh setup
+./run.sh test
+./run.sh demo
+./run.sh serve
 ```
-./run.sh setup && ./run.sh demo && ./run.sh test
-./run.sh serve        # http://127.0.0.1:8016
-./run.sh smoke        # live HTTP smoke/regression suite (or --url <deploy>)
-```
 
-## Corpus and queries
+Then open http://127.0.0.1:8016.
 
-`src/ragbench/data/corpus.txt`: 60 short fictional documents in 12 topic clusters of
-five (ferry, battery works, library, ...). Clusters share vocabulary on purpose, so a
-chunk that matches "refund" or "fee" is often from the wrong cluster. `queries.txt`: 42
-queries with gold doc ids and a gold answer sentence; two have two gold docs. All
-content is authored for this repo (CONV-3). Queries are paraphrased, so exact-phrase
-matching alone does not win.
+## Technical details
 
-## Pipeline axes
+**Choices compared.** Chunkers are fixed, sentence and recursive. Search is BM25, dense or hybrid. Rerank is none, lexical or a model.
 
-| axis | values |
-|---|---|
-| chunker | `fixed` (words + overlap), `sentence` (sentences packed to size), `recursive` (paragraph, sentence, clause, word) |
-| chunk size / overlap | 8..200 words / 0..size-1 |
-| embedder | `hash` (hashed unigrams+bigrams, 256-d), `hashchar` (char trigrams), `ollama` (`nomic-embed-text`), `openrouter` (embeddings) |
-| retrieval | `dense` (cosine), `bm25`, `hybrid` (reciprocal rank fusion, k=60) |
-| reranker | `none`, `lexical` (term coverage + bigram overlap), `llm` (0-10 relevance via the router; falls back to `lexical`) |
+**Models.** The page's buttons do not ask for one. Through the API, a judge can grade up to 8 questions per setup, and a model reranker can be chosen. Ollama, a gateway or a keyed hosted service can supply it.
 
-A real embedder that is unreachable falls back to `hash`; the result reports
-`embedder_used` / `reranker_used` so a fallback is never silent.
+**Embedders.** If the `ollama` or `openrouter` service cannot be reached while an index is built, the built-in hashed vectors are used. The row's name still shows the choice you made.
 
-## How metrics are computed
+**Limits.** One sweep holds at most 24 setups. There is no sign-in, no upload of your own documents and no saved history.
 
-Chunk hits are collapsed to a document ranking (first occurrence wins).
-With binary relevance over gold docs:
-
-- **hit@k**: 1 if any gold doc is in the top k docs. Reported for 1, `k` (default 3), 5.
-- **MRR**: mean of 1/rank of the first gold doc.
-- **nDCG@10**: `sum(1/log2(i+1))` over gold docs in the top 10, divided by the ideal
-  ordering. Hand-computed toy case in `tests/test_metrics.py`.
-- **context precision**: share of the top-`k` chunks (the context given to the reader)
-  that belong to a gold doc. With one gold doc and `k=3` the ceiling is about 1/3 when
-  a doc is a single chunk, so compare configs rather than reading it as an absolute.
-- **answer F1**: token-F1 of the extractive answer (best-overlap sentence in the
-  context) against the gold answer.
-- **faithfulness / correctness**: LLM judge, only when a model is reachable, on the
-  first 8 queries per config (cost cap). Reported as `null` offline.
-- **latency / cost**: wall-clock index and per-query time; estimated context tokens.
-  `est_usd` is `0` offline and when the judge is a local model.
-
-## Offline sweep results
-
-Default grid (24 configs: chunker fixed/recursive x size 16/32 x dense/bm25/hybrid x
-rerank none/lexical, hash embedder, seed 0), sorted by MRR. Regenerate with
-`python -m ragbench.prebake` (a test fails if this file drifts from the code).
-
-| # | config | hit@1 | hit@3 | MRR | nDCG@10 | ctx prec | ans F1 |
-|---|---|---|---|---|---|---|---|
-| 1 | `fixed-32/0 \| hash \| bm25 \| none` | 0.952 | 0.976 | 0.969 | 0.967 | 0.341 | 0.451 |
-| 2 | `recursive-32/0 \| hash \| bm25 \| none` | 0.952 | 0.976 | 0.965 | 0.964 | 0.365 | 0.481 |
-| 3 | `fixed-32/0 \| hash \| bm25 \| lexical` | 0.929 | 0.976 | 0.957 | 0.959 | 0.341 | 0.451 |
-| ... | | | | | | | |
-| 21 | `recursive-32/0 \| hash \| dense \| none` | 0.571 | 0.762 | 0.690 | 0.736 | 0.254 | 0.432 |
-| 24 | `fixed-16/0 \| hash \| dense \| none` | 0.500 | 0.738 | 0.643 | 0.703 | 0.254 | 0.381 |
-
-Finding 1, retrieval method (recursive-32): dense MRR 0.690, hybrid 0.851, BM25 0.965.
-Hashed embeddings carry no semantics beyond shared tokens, so fusing them with BM25
-dilutes BM25.
-
-Finding 2, reranking (recursive-32, dense): lexical rerank lifts MRR 0.690 to 0.904 and
-hit@1 0.571 to 0.881. The reranker re-scores the same top-10 on lexical evidence, so
-this says dense retrieval was missing lexical matches, not that reranking is magic.
-
-Caveat: the corpus is small and lexically easy. Trust the ordering of configs, not the
-absolute scores, and rerun with a real embedder (`embedders: ["ollama"]`) to see the
-dense gap change.
-
-## API
-
-`GET /health`, `/providers`, `/corpus`, `/findings`, `/default-grid` ·
-`POST /run` (one config, per-query detail) · `POST /sweep` (grid, capped at 24, returns a
-leaderboard) · `POST /query` (retrieved chunks with scores for one query).
-
-## Providers
-
-Same router as the rest of the portfolio: local Ollama, then paid, then free OpenRouter,
-then the deterministic offline path. See `GET /providers` and the Engine Diagnostics
-panel. Keys are read from the environment only and never returned.
+**Tests.** The pytest suite covers metrics, chunking, search, the API and bad input. The live checks run with `./run.sh smoke`.
