@@ -1,57 +1,91 @@
-# gcp-platform-pulumi-ts
+# Platform service planner for Google Cloud
 
-A small platform team owns everything an API-docs company runs on Google Cloud: Cloud Run services, Pub/Sub with dead-letter topics, GCS artifact buckets, KMS keys, budgets and the infrastructure code behind them. A new service is requested in plain words. A TypeScript service plans it, checks it against the organization's guardrails, region list, availability target and monthly budget, and writes the Pulumi TypeScript programs that would build it. A person approves before anything is applied.
+[![Live demo](https://img.shields.io/badge/live-demo-2ea44f)](https://gcp-platform-pulumi-ts.demo.tanglement.ai)
+[![projects CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![License: Proprietary](https://img.shields.io/badge/license-proprietary-red.svg)](https://github.com/MarcBittner/ai-portfolio/blob/main/LICENSE)
+[![TypeScript](https://img.shields.io/badge/TypeScript-3178C6?logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
+[![Node.js](https://img.shields.io/badge/Node.js-339933?logo=nodedotjs&logoColor=white)](https://nodejs.org/)
 
-**Live:** https://gcp-platform-pulumi-ts.demo.tanglement.ai. The company, services and traffic are fictional, and nothing touches a real cloud.
+A small platform team gets asked for new cloud services in plain words. Each one has to
+fit the rules, the availability target and the money. This app reads the request, writes
+the infrastructure programs, checks both and waits for a person to approve.
 
-## Try it in three minutes
+**Live demo: [gcp-platform-pulumi-ts.demo.tanglement.ai](https://gcp-platform-pulumi-ts.demo.tanglement.ai)**
 
-1. Keep **New service, passes** and press **Plan it**. The table shows each value and whether the model or the parser read it. Six gates pass.
-2. Under **Generated Pulumi programs**, each file is parsed with the TypeScript compiler and checked: Cloud Run ingress is internal and load balancer only, no `allUsers` invoker, every Pub/Sub subscription has a dead-letter topic, the artifacts bucket enforces public access prevention and uses a customer-managed key, the key rotates, secrets replicate only to the stack region, one budget exists. Nine guardrail probes run against the generated deny policy (for example deleting a log sink is denied, and creating a VM outside the approved region is denied).
-3. Press **Apply** before approving: it is refused. **Approve**, then **Apply**. The audit log holds three chained entries and the page re-verifies the hash chain.
-4. Open `org/index.ts` (folders, projects, the organization policy constraints and the IAM deny policy) and `stacks/openapi-mock-server-prod/index.ts` (KMS, Cloud Run, Pub/Sub with dead-letter, GCS, Cloud Scheduler, budget). Also in the list: the Pulumi project and stack files, the publish-path burn-rate rules and the preview and apply pipeline.
-5. Pick **Risky ask, blocked** and plan it. A public bucket, admin access, skipping approval, an impossible availability target and a budget that cannot work are all refused, with reasons.
-6. Under **Publish-path SLO alerts**, compare the dead-letter backlog after a deploy (page) with the slow leak (ticket) and the short cold-start blip (nothing).
-7. Run the offline eval.
+The company, services and incidents are invented, and applying is simulated.
 
-## Why this fits a platform engineer who owns IaC on Google Cloud
+![A planned service with its gates and approval log](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/gcp-platform-pulumi-ts/docs/main.webp)
 
-- Infrastructure is real software here: the programs are emitted and inspected as TypeScript, not templated YAML, and the same compiler API that parses them drives the review rules.
-- The stack is the one a small SaaS platform team runs: Pulumi in TypeScript, Cloud Run for stateless services, Pub/Sub with dead-letter handling and Cloud Scheduler for the async backbone, GCS for artifacts, Secret Manager, KMS, per-service deploy pipeline in GitHub Actions.
-- Reliability is arithmetic, not a slogan: one multiwindow burn-rate table produces both the Prometheus rules and the in-page evaluation, so alerts and the explanation cannot drift apart.
-- Guardrails are checked twice: the deny policy is simulated against forbidden permissions, and the generated programs are inspected to make sure they use what the policy assumes.
+## Try it
 
-## Why it is built this way
+1. Keep **New service, passes** and press **Plan it**. A table shows each value read from your text, and six gates pass.
+2. Read **Program and guardrail checks**, then open `org/index.ts` in the file list below it.
+3. Press **Apply with pulumi up (simulated)** first, which is refused. Press **Approve**, then apply again. The log has three entries and reads "hash chain verified".
+4. Choose **Risky ask, blocked** and press **Plan it**. The availability, budget and forbidden-ask gates block it.
+5. Under **4. Publish-path SLO alerts**, press **Dead-letter topic filling after a bad deploy** for a page, then **Small error rate that never goes away** for a ticket.
 
-- The model only reads the request and writes prose. A value it returns is dropped unless the request actually says it, and no model output is ever pasted into a program.
-- The programs come from a small code emitter in TypeScript, and every generated file is parsed and inspected before the change can be proposed. A program that fails a rule blocks the change.
-- Cost is checked against the budget before approval, next to the availability target, because the two trade against each other. Each generated stack carries its own monthly budget with forecast and actual thresholds.
+## What it does
 
-## Technical details
-
-TypeScript on Node 22 (`node:http`, no framework), one static page. State is in memory. The generated infrastructure code is Pulumi (`@pulumi/gcp`).
-
-| File in `src/` | What it does |
+| Part | What it does |
 |---|---|
-| `intent.ts` | request to typed intent; model proposal checked against the text, deterministic parser underneath |
-| `gates.ts` | region, availability target, budget, customer-private data isolation, forbidden asks, generated-program review |
-| `emit.ts` | tiny TypeScript emitter: literals, raw expressions, `new Resource(...)` statements |
-| `pulumi.ts` | organization program, per-environment stack programs, stack config, burn-rate rules, preview and apply pipeline |
-| `guardrail.ts` | organization policy constraints, IAM deny rules and a simulator for them |
-| `review.ts` | parses generated programs with the TypeScript compiler API and checks resource properties |
-| `burn.ts` | multiwindow burn-rate alerting (page at 14.4x over 1h and 5m or 6x over 6h and 30m, ticket at 1x over 3d and 6h) |
-| `note.ts` | incident note; rejected if it states a number that is not in the computed facts |
-| `audit.ts` | approval state machine and hash-chained log |
+| Ask for a service | Takes a request and shows what was read and who read it: model, parser or default |
+| Gates | Region, availability target, budget, private data in production, forbidden asks, program checks |
+| Generated Pulumi programs | Organization and stack programs, stack settings, alert rules and a deploy workflow |
+| Publish-path SLO alerts | Five incident shapes, each judged as page, ticket or no alert, with a note |
+| Eval | Runs eight hand-labelled requests and the five incidents without a model |
 
-Model calls go to the shared gateway (`LLM_GATEWAY_URL`). Without it, or if it fails, the parser and a facts-only note are used and the page says so.
+## How the AI is kept honest
 
+- **A model value is matched against the request before use.** Numbers, environments and the region must appear in the text, and the built-in parser wins a disagreement. The limit: these are plain text matches, so a model can pick another piece of the text as the service name, which goes into the programs, or a wrong short region.
+- **Programs are written by a small emitter and read back before approval.** The TypeScript compiler API parses them and checks settings such as private ingress and dead-letter topics. The limit: they are not compiled against the Pulumi Google Cloud types or applied.
+- **Apply waits for approval.** The server refuses to apply a change that is not approved, and a blocked change cannot be approved. The limit: there is no sign-in, so a visitor can type a name and approve.
+- **An incident note's digits are compared with the facts.** A model writes the note from computed facts, and a number in digits that the facts do not hold brings back the plain facts. The limit: the match is crude, so ".1" reads as 1, and spelled-out numbers pass.
+- **Forbidden asks are matched by patterns.** Some wordings of a public bucket, admin access or skipping approval are caught and block the change. The limit: others pass, such as "without approval".
+
+![A risky request blocked by three gates](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/gcp-platform-pulumi-ts/docs/after.webp)
+
+## Architecture
+
+```mermaid
+flowchart LR
+  B[One web page] --> S[Node server]
+  S -.->|optional| M[Language model]
+  S --> I[Parser]
+  I --> E[Program emitter]
+  E --> R[Compiler checks and guardrail simulation]
+  R --> G[Six gates]
+  S --> A[Approval and hash-chained log]
 ```
+
+## Stack
+
+| Layer | Choice |
+|---|---|
+| Server | TypeScript on Node.js, `node:http` |
+| Checks | TypeScript compiler API |
+| Output | Pulumi programs for Google Cloud, as text |
+| Tests | `node --test`, `yaml` to read the generated YAML |
+
+## Run it
+
+Needs Node 22.
+
+```bash
+cd projects/gcp-platform-pulumi-ts
 npm ci
-npm test            # build and node:test
-npm run eval        # offline eval, non-zero exit on regression
+npm test
+npm run eval
 npm start
 ```
 
-Limits: the generated programs are a skeleton (no VPC connector, no load balancer, no state backend, KMS grants for the Pub/Sub and Storage service agents are omitted, cost figures are a rough floor, not a quote). They are parsed and inspected, but not compiled against the `@pulumi/gcp` types and not applied to a Google Cloud project. The deny-rule simulator handles the permission patterns and location condition used here, not the whole policy language. The eval set is small and hand-written.
+Then open http://localhost:8080. No cloud account or model is needed. `LLM_GATEWAY_URL` can point at a chat completions service that needs no key and no model name.
 
-Part of the [ai-portfolio](https://github.com/MarcBittner/ai-portfolio).
+## Technical details
+
+- **Privacy:** there is no sign-in. With a model configured, your request text and network address are sent to it.
+- **Limits:** a plain-text request is 10 to 600 characters. A capital one-letter name right after a word such as "Add" gives an internal error. State lives in memory for 200 sessions.
+- **Gates:** regions are four in North America; availability from 99.0 to 99.95; monthly cost is estimated from a fixed price per environment, plus a fixed extra for customer-private data.
+- **Guardrails:** the generated deny policy covers audit logs and service account keys. The location rule is simulated, and written to the programs as a resource location constraint.
+- **Alerts:** one table of burn-rate windows produces both the Prometheus rules file and the panel. The panel runs made-up error series against 99.9%.
+- **Tests:** 16 tests cover the parser, gates, generated programs, guardrail probes, approval order and alerts.
+- **Not included:** VPC connector, load balancer, Pulumi state backend or service agent key grants.
