@@ -37,9 +37,9 @@ The assets, prices, exchange and balances are invented, and no real money moves.
 
 ## Why it is built this way
 
-- **A repeated trigger returns the first order.** Each order has a key built from the rule, the price step and the trigger, and MongoDB holds a unique index on it. The limit: firing a rule by hand again counts as a new trigger and places a new order.
-- **A retry after a timeout reuses that key.** The simulated exchange keeps one order per key, so the retry gets the order it already has. The limit: a real exchange would need to do the same, and after four attempts without a reply the order is set aside.
-- **A repair adds ledger entries.** A missed fill is corrected by new adjusting rows, so the earlier rows stay readable. The limit: the application works this way, but the database itself does not stop an edit, and **Reset session** clears the ledger.
+- **A replayed trigger returns the first order.** Each order has a key built from the rule and the price step, plus a trigger id for a hand firing, and MongoDB holds a unique index on it. The limit: pressing a fire button again places a new order, and a replay is refused once the rule is deleted.
+- **A retry after a timeout reuses that key.** The simulated exchange keeps one order per key, so the retry gets the order it already has. The limit: a real exchange would need to do the same. In this simulation only a first attempt can time out.
+- **A repair adds ledger entries.** A missed fill is corrected by new adjusting rows, and the repair leaves earlier rows as they were. The limit: the application works this way, but the database itself does not stop an edit, and **Reset session** clears the ledger.
 - **The form and the API share one rule checker.** The browser imports the same module the server runs. The limit: it checks the shape and ranges of a rule, not whether the rule is a good idea.
 
 ![The reconcile screen with a missed fill to repair](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/rule-run-desk/docs/after.webp)
@@ -55,7 +55,7 @@ flowchart LR
   S --> X[Simulated exchange]
   S --> M[(MongoDB)]
   X --> M
-  A --> P[Read-only MCP endpoint]
+  A --> P[MCP endpoint]
 ```
 
 ## Stack
@@ -70,7 +70,7 @@ flowchart LR
 
 ## Run it
 
-Needs Node 22 and a MongoDB server. The server drops its database, `rule_run_desk` unless `MONGO_DB` says otherwise, each time it starts.
+Needs Node 22 and a MongoDB server. The server drops its database, `rule_run_desk` unless `MONGO_DB` says otherwise, when it starts, unless `MONGO_RESET` is `0`.
 
 ```sh
 export MONGO_URL=mongodb://127.0.0.1:27017
@@ -82,8 +82,8 @@ npm run build && npm start   # http://localhost:8080
 ## Technical details
 
 - **Engine:** rule checking, rule evaluation, the backtest and a seeded price feed live in `server/engine/`.
-- **Faults:** orders 2, 4, 6 and 8 of a session get a scheduled reject, timeout, late fill and double reply unless you choose the fault. Retry waits are recorded, not slept.
-- **Sessions:** the page sends a session id, and data is kept apart by it. Idle sessions expire after two hours. A session holds up to 30 rules and 300 orders.
+- **Faults:** orders 2, 4, 6 and 8 of a session are scheduled for a reject, timeout, late fill and double reply unless you choose the fault. An order the balance cannot cover is rejected instead. Retry waits are recorded, not slept.
+- **Sessions:** the page sends a session id, and data is kept apart by it. The session record is set to expire after two idle hours, and a periodic sweep removes what it left. A session holds up to 30 rules and 300 run log orders.
 - **MCP:** `POST /mcp` lists orders, fetches one and reports reconciliation. It offers no tool that places an order.
 - **Many customers:** this writes order records only, in one server process. Nothing goes to the simulated exchange.
 - **Tests:** unit tests for the engine, API tests against a real MongoDB, and browser tests in `e2e/` that include a 390 px width.

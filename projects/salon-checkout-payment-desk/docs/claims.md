@@ -10,10 +10,10 @@ Checked with Node: `npm test` (12 of 12 pass), the built server on a local port,
 - "The same key with a different amount is refused." | src/payments.ts:102 | read the code; covered by the refund test
 - "Code computes the assistant's amounts." | src/assistant.ts:85 | test "the model cannot choose a refund amount: code computes it"
 - "Known patterns are filtered before the assistant reads a question." | src/assistant.ts:55 | walk: override phrase blocked; test covers card and email redaction
-- "Certain override phrases are blocked, and card numbers written with spaces or hyphens and email addresses are masked." | src/assistant.ts:25 | walk and the redaction test; a dotted card number was not matched by the pattern
+- "Certain override phrases are blocked, and card numbers written with spaces or hyphens and simple email addresses are masked." | src/assistant.ts:25 | walk and the redaction test; a dotted card number was not matched by the pattern
 - "Each session also has a budget of 5000 micro-dollars for the assistant." | src/assistant.ts:21 | walk showed the spend; test "budget downshifts to the small tier, then stops"
-- "Past 60% it switches to a cheaper price tier, and once spent it stops answering while checkout keeps working." | src/assistant.ts:57 | same test
-- "Each session lives in memory, and the oldest is dropped past 300 sessions." | src/server.ts:10 | read the code
+- "From 60% it switches to a cheaper price tier, and once spent it stops answering while checkout keeps working." | src/assistant.ts:57 | same test
+- "Each session lives in memory, and past 300 sessions the least recently used one is dropped." | src/server.ts:16 | read the code
 - "The processor holds a charge of $190.55, but the payment shows unknown." | src/payments.ts:81 | local walk after Tip 20% and the drop button
 
 ## Not run
