@@ -20,7 +20,7 @@ The program, its people, prices and events are invented.
 
 1. Read the red box. Say yes to everything for free, and the board pack is 5 working days late with a margin of 26.7%.
 2. Press **Use the best of the** 24 packages that work. The paid change moves behind the board pack, and the client is asked for $47,300 of the $50,000 it can sign for.
-3. Under the late finance system, pick **Wait and charge the standing time**. The claim is worth more, but the date slips and the bill passes what the client can sign for.
+3. Under the late finance system, pick **Wait and charge the standing time**. The board pack slips by 1 working day, and the claim is worth only $4,200, because the team fills most of the wait with other work.
 4. Press **Let a week pass without an answer**. The deadline for the written notice is over, so the claim is gone. After a second week no mix of answers keeps every limit.
 5. Press the offered change, to move the board pack to Mon 12 Apr, and see what that one change allows, or **Take back the week**.
 
@@ -40,7 +40,7 @@ The program, its people, prices and events are invented.
 - **The cause decides who can pay.** A delay the client caused can be charged, a new request can be a paid change, and our own mistake cannot be charged. The limit: the director says who caused it, and the app does not read the contract.
 - **A claim has a deadline.** The contract asks for a written notice within five working days, and after that the money is lost. The limit: one rule for the whole contract, with no public holidays.
 - **Standing time counts only when the team stands.** The app plans the program with and without the event and charges the extra days people stay. If other work fills the gap, the claim is worth nothing. The limit: a client may still dispute it.
-- **Gold waits for good silver.** Revenue cannot start on a customer table that fails its quality rule, unless the sponsor accepts it until the handover. The limit: the quality figure is typed in and not measured.
+- **Gold waits for good silver.** Revenue cannot start on a customer table that fails its quality rule, unless the sponsor accepts it until the handover. In the sample that waiver earns $320 more, and the app still suggests the correction. The limit: the quality figure is typed in and not measured.
 - **All packages are compared.** The sample has 120 mixes of answers, and the app plans each one. The limit: a plan is the best of up to 121 orders of the work, so a better order can exist.
 
 ![The suggested package, and what each other answer would do](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/data-program-steering-package/docs/detail.png)
@@ -82,9 +82,10 @@ python3 -m venv .venv
 
 - **Suggestion:** the fewest broken limits, then the least late, then the least the client has to give up, then the best profit or the smallest bill, as you choose.
 - **Margin:** fee plus paid changes, less what is spent, the people still needed and the warehouse overage, divided by fee plus paid changes. It is rounded down.
-- **People:** paid from today until the last item of their role is finished, waiting days included.
+- **People:** paid from today until the last item of their role is finished.
+- **Due on a weekend:** counts as due on the Friday before.
 - **A week without an answer:** the team goes on with what is not waiting. Its cost, the overage and the lost days go into the next plan.
 - **When no package works:** the app looks for one date, margin or reserve that would let a package through.
-- **Privacy:** nothing is written to disk. The last eight programs stay in memory so that a click does not plan them again.
-- **Limits:** 40 items, 6 events, 5 answers for each event and 300 packages. A large program gets fewer tries for each package.
+- **Privacy:** nothing is written to disk. The last eight programs stay in memory.
+- **Limits:** 40 items, 6 events, 5 answers for each event and 300 packages.
 - **Not included:** a language model, sign-in, holidays, part-time people, and links to a ticket system or a warehouse bill.

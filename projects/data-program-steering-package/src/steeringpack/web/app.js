@@ -1,7 +1,7 @@
-const KEY = "steering-package-1";
+const KEY = "steering-package-2";
 const $ = (id) => document.getElementById(id);
 const CAUSE = { client: "The client caused it", "new request": "Not in the contract", us: "Our own mistake" };
-let sample = null, state = null, board = null, busy = false;
+let sample = null, state = null, board = null, busy = false, refused = false;
 
 function el(tag, props = {}, ...children) {
   const node = document.createElement(tag);
@@ -19,12 +19,12 @@ const upper = (s) => s[0].toUpperCase() + s.slice(1);
 async function call(path, body) {
   let answer;
   try {
-    answer = await fetch(path, body === undefined ? {} : {
+    answer = await fetch(path, body === undefined ? { signal: AbortSignal.timeout(60000) } : {
       method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body), signal: AbortSignal.timeout(60000),
     });
   } catch { throw new Error("The server does not answer. Your answers are kept here, so try again in a moment."); }
   const data = await answer.json().catch(() => null);
-  if (!answer.ok || !data) throw new Error(typeof data?.detail === "string" ? data.detail : "The server could not work this out. Try again.");
+  if (!answer.ok || !data) throw Object.assign(new Error(typeof data?.detail === "string" ? data.detail : "The server could not work this out. Try again."), { status: answer.status });
   return data;
 }
 
@@ -40,7 +40,7 @@ const fresh = () => ({ program: structuredClone(sample.program), picks: null, pr
 
 /** The state changes only when the server could work it out, so an error never loses what was there. */
 async function move(change, said = "") {
-  if (busy) return false;
+  if (busy || !state) return false;
   busy = true;
   const focus = document.activeElement?.id;
   document.querySelectorAll("button, input, select").forEach((n) => { n.disabled = true; });
@@ -58,10 +58,11 @@ async function move(change, said = "") {
     $("error").textContent = e.message;
     $("error").hidden = false;
     $("error").scrollIntoView({ block: "nearest" });
+    refused = e.status === 422;
     return false;
   } finally {
     busy = false;
-    document.querySelectorAll("button, input, select").forEach((n) => { n.disabled = false; });
+    document.querySelectorAll("button, input, select").forEach((n) => { n.disabled = !board; });
     if (board) draw();
     if (focus) $(focus)?.focus({ preventScroll: true });
   }
@@ -73,18 +74,21 @@ function figure(name, value, under, bad) {
   return el("div", { className: bad ? "bad" : "" }, el("dt", {}, name), el("dd", {}, value, el("small", {}, under)));
 }
 
+const spare = (x) => x.late ? "" : x.spare ? `, ${plural(x.spare, "working day")} to spare` : ", no day to spare";
+
 function drawVerdict() {
   const m = board.mine, l = board.limits, n = m.broken.length;
   const isBest = same(m.picks, board.suggested.picks), isFirst = same(m.picks, board.first.picks);
   $("title").textContent = `What do you take to ${weekday(board.meeting)}'s steering committee?`;
   $("verdict").className = n ? "" : "ok";
-  const free = isFirst && Object.keys(m.asks).length === 0;
+  const free = isFirst && state.text === sample.text && Object.keys(m.asks).length === 0;
   $("big").textContent = n
     ? `${free ? "Say yes to everything for free, and" : "This package breaks"} ${plural(n, "limit")}${free ? (n === 1 ? " breaks" : " break") : ""}`
     : "This package keeps every limit";
   $("why").replaceChildren(...m.why.map((t) => el("li", {}, t)));
+  $("todo").textContent = board.todo.join(" ");
   $("figures").replaceChildren(
-    ...Object.entries(l.milestones).map(([id, x]) => figure(upper(x.name), day(m.milestones[id].date), `agreed ${day(x.due)}`, m.milestones[id].late > 0)),
+    ...Object.entries(l.milestones).map(([id, x]) => figure(upper(x.name), day(m.milestones[id].date), `agreed ${day(x.due)}${spare(m.milestones[id])}`, m.milestones[id].late > 0)),
     figure("Our margin", `${m.margin.toFixed(1)}%`, `floor ${l.margin_floor}%, profit ${money(m.profit)}`, m.broken.includes("margin")),
     figure("Asked of the client", money(m.ask), `it can sign for ${money(l.client_reserve)}`, m.broken.includes("reserve")),
   );
@@ -93,7 +97,8 @@ function drawVerdict() {
   $("back").hidden = state.weeks.length === 0;
   $("ways").hidden = board.good > 0;
   $("way-list").replaceChildren(...board.way_out.map((w) => el("button", { onclick: () => takeWay(w) }, w.text)));
-  if (!board.good && !board.way_out.length) $("way-list").append(el("p", {}, "No single change is enough. Change two of the limits below, or the team."));
+  $("ways-help").textContent = board.way_out.length ? "One of these changes alone would let a package through. Press one to try it."
+    : "No single change to a date, the margin floor or the client's reserve is enough. Change more than one below, or the team.";
 }
 
 /** The whole program with this one answer changed. What breaks a limit is red. */
@@ -143,6 +148,7 @@ function drawLimits() {
     ...Object.entries(p.milestones).map(([id, m]) => el("label", {}, `${upper(m.name)} is due`,
       el("input", { id: `l-${id}`, type: "date", value: m.due, required: true, onchange: (ev) => {
         const v = ev.target.value;
+        if (v && v < "2000") return; // a year that is still being typed
         if (!v) { ev.target.value = m.due; return; }
         move((s) => { s.program.milestones[id].due = v; });
       } }))),
@@ -179,7 +185,6 @@ function drawBars() {
 function draw() {
   drawVerdict(); drawEvents(); drawLimits(); drawBars();
   $("note").textContent = board.note;
-  if (document.activeElement !== $("text")) $("text").value = state.text;
 }
 
 function takeWay(w) {
@@ -222,5 +227,8 @@ $("read").onclick = () => {
     sample = await call("api/sample");
   } catch (e) { $("error").textContent = e.message; $("error").hidden = false; $("big").textContent = "Reload the page to try again."; return; }
   state = restore() ?? fresh();
-  if (!(await move(() => {}))) { state = fresh(); await move(() => {}); }
+  // Kept answers are given up only when the server says they do not fit, not when it fails to answer.
+  if (!(await move(() => {})) && refused) { state = fresh(); await move(() => {}); }
+  if (!board) $("big").textContent = "Reload the page to try again.";
+  $("text").value = state.text;
 })();

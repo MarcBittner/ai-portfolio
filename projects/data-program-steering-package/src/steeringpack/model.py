@@ -7,6 +7,7 @@ from pydantic import BaseModel, ConfigDict, Field, model_validator
 Id = Annotated[str, Field(pattern=r"^[A-Za-z0-9_-]{1,24}$")]
 Text = Annotated[str, Field(min_length=1, max_length=160)]
 Days = Annotated[int, Field(ge=0, le=250)]
+Day = Annotated[date, Field(ge=date(2000, 1, 1), le=date(2100, 12, 31))]
 Money = Annotated[float, Field(ge=0, le=100_000_000, allow_inf_nan=False)]
 
 
@@ -34,7 +35,7 @@ class Item(Strict):
 
 class Milestone(Strict):
     name: Text
-    due: date
+    due: Day
     needs: list[Id] = Field(min_length=1, max_length=20)
 
 
@@ -59,7 +60,7 @@ class Event(Effect):
     name: Text
     detail: str = Field(max_length=400)
     cause: Literal["client", "new request", "us"]
-    happened: date | None = None
+    happened: Day | None = None
     weekly_overage: Money = 0
     holds: list[Id] = Field(default=[], max_length=10)
     options: dict[Id, Option] = Field(min_length=1, max_length=5)
@@ -71,13 +72,13 @@ class Contract(Strict):
     margin_floor: float = Field(ge=0, le=90, description="percent")
     client_reserve: Money
     notice_days: int = Field(ge=0, le=60)
-    meeting: date
+    meeting: Day
     signing_days: Days
 
 
 class Program(Strict):
     name: Text
-    today: date
+    today: Day
     contract: Contract
     roles: dict[Id, Role] = Field(min_length=1, max_length=8)
     items: dict[Id, Item] = Field(min_length=1, max_length=40)

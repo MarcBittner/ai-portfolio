@@ -7,7 +7,7 @@ import yaml
 
 from steeringpack.main import SAMPLE, SAMPLE_TEXT
 from steeringpack.model import Program
-from steeringpack.package import Planner, best, given_up, lapsed, pass_week, way_out
+from steeringpack.package import Planner, best, given_up, lapsed, last_notice_day, pass_week, way_out
 from steeringpack.schedule import Unplannable, date_of, day_number
 
 SMALL = {
@@ -169,3 +169,59 @@ def test_work_nobody_can_do_and_circles_are_named():
 def test_a_program_that_makes_no_sense_is_refused(path, value, says):
     with pytest.raises(ValueError, match=says):
         small(**{path: value})
+
+
+def test_a_due_date_on_a_weekend_means_the_friday_before():
+    # The load ends on Tue 9 March. Due on Sat 6 March it is 2 working days late, as if due on Fri 5 March.
+    assert Planner(small(milestones__end__due="2027-03-06")).outcome({"access": "wait"}).late == {"end": 2}
+    p = small(milestones__end__due="2027-03-06")
+    assert [w["value"] for w in way_out(p, Planner(p).all())] == ["2027-03-09"]
+
+
+def test_the_notice_for_something_that_happened_on_a_weekend_is_not_stretched():
+    # Five working days after Saturday 27 February are Monday 1 to Friday 5 March.
+    for happened in ("2027-02-26", "2027-02-27", "2027-02-28"):
+        p = small(events__access__happened=happened)
+        assert last_notice_day(p, p.events["access"]) == date(2027, 3, 5)
+
+
+def test_the_suggestion_does_not_waive_our_own_quality_fault_for_a_small_gain():
+    outcomes = Planner(SAMPLE).all()
+    top = best(SAMPLE, outcomes, "margin")
+    waived = next(o for o in outcomes if o.picks == {**top.picks, "duplicates": "waiver"})
+    assert top.picks["duplicates"] == "fix" and not waived.broken
+    assert round(waived.profit - top.profit) == 320
+
+
+def test_a_week_does_not_count_extra_work_twice_and_accepts_dropped_work():
+    event = SMALL["events"]["access"]
+    p = small(items__load__effort=20, events__access=event | {"earliest": {}, "extra": {"load": 10}})
+    one = pass_week(p)  # 30 person-days, less 5 days of 2 people
+    assert one.items["load"].effort + one.events["access"].extra["load"] == 20
+    two = pass_week(pass_week(one))
+    assert two.items["load"].effort + two.events["access"].extra["load"] == 0
+    other = {"name": "Other", "layer": "bronze", "role": "de", "effort": 3}
+    p = small(items=SMALL["items"] | {"other": other}, events__access=event | {"drop": ["other"]})
+    assert "other" not in Planner(pass_week(p)).outcome({"access": "wait"}).work
+
+
+def test_a_week_works_on_what_an_event_added():
+    event = SMALL["events"]["access"]
+    more = {"name": "More", "layer": "bronze", "role": "de", "effort": 15}
+    p = pass_week(small(events__access=event | {"add": {"more": more}}))
+    assert p.events["access"].add["more"].effort == 5
+
+
+def test_no_offer_to_accept_a_loss_and_an_offered_margin_works():
+    p = small(contract__spent=20000, milestones__end__due="2027-04-30")
+    assert way_out(p, Planner(p).all()) == []
+    p = small(contract__spent=8000, milestones__end__due="2027-04-30")
+    offer = way_out(p, Planner(p).all())[0]
+    p.contract.margin_floor = offer["value"]
+    assert any(not o.broken for o in Planner(p).all())
+
+
+def test_the_standing_time_is_worth_little_when_the_team_fills_the_wait():
+    # Three data engineers stay one day longer than without the event: 3 x $1,400.
+    o = Planner(SAMPLE).outcome(picks(access="claim", duplicates="fix"))
+    assert o.asks["access"] == 4200 and o.late["pack"] == 1

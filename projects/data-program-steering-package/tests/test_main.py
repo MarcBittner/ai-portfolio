@@ -25,7 +25,7 @@ def test_health_and_page():
 def test_the_start_breaks_limits_and_the_suggestion_does_not(program):
     b = ask(program).json()
     assert b["first"] == b["mine"] and b["mine"]["broken"] == ["pack", "margin"]
-    assert b["mine"]["margin"] == 26.7 and b["mine"]["milestones"]["pack"] == {"date": "2027-04-16", "late": 5}
+    assert b["mine"]["margin"] == 26.7 and b["mine"]["milestones"]["pack"] == {"date": "2027-04-16", "late": 5, "spare": 0}
     assert b["suggested"]["broken"] == [] and b["way_out"] == []
 
 
@@ -75,3 +75,30 @@ def test_a_week_can_pass_again_and_again(program):
     for _ in range(12):
         program = client.post("/api/week", json=program).json()
         assert ask(program).status_code == 200
+
+
+def test_a_body_without_a_length_is_cut_off_too():
+    r = client.post("/api/board", content=(b"x" * 50_000 for _ in range(20)))
+    assert r.status_code == 413 and "200 KB" in r.json()["detail"]
+
+
+def test_dates_far_away_get_a_plain_answer(program):
+    program["today"] = "9999-12-01"
+    r = ask(program)
+    assert r.status_code == 422 and "today" in r.json()["detail"]
+
+
+def test_the_notice_that_is_due_before_the_meeting_is_named(program):
+    b = ask(program, picks=ask(program).json()["suggested"]["picks"]).json()
+    assert ask(program).json()["todo"] == []
+    assert len(b["todo"]) == 1 and b["todo"][0].endswith("by Wed 3 Mar, before the meeting.")
+    assert b["todo"][0] in b["note"]
+
+
+def test_a_name_keeps_its_capital_letters_and_spare_days_are_counted(program):
+    program["milestones"]["pack"]["name"] = "SLA report for the CFO"
+    b = ask(program).json()
+    assert b["mine"]["why"][0].startswith("SLA report for the CFO is 5")
+    assert "- SLA report for the CFO:" in b["note"]
+    assert b["mine"]["milestones"]["close"]["spare"] == 0
+    assert b["suggested"]["milestones"]["close"]["spare"] == 10

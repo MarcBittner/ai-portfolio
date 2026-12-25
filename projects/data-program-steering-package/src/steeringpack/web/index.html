@@ -10,8 +10,8 @@
 <body>
 <header>
   <h1 id="title">What do you take to the steering committee?</h1>
-  <p>For the director who owns scope, dates and margin of a client's data platform program. Each answer below moves
-    the others: who pays, what slips, and what the client can still sign for.</p>
+  <p>For the director who owns scope, dates and margin of a client's data platform program. Pick an answer to each thing
+    that came up, see what it does to the dates, the margin and the client's bill, and take the note to the meeting.</p>
 </header>
 <main>
   <p id="error" role="alert" hidden></p>
@@ -20,16 +20,17 @@
     <ul id="why"></ul>
     <dl id="figures"></dl>
     <div class="buttons">
-      <button id="use" class="main">Use the package that works</button>
-      <button id="week">Let a week pass without an answer</button>
+      <button id="use" class="main" disabled>Use the package that works</button>
+      <button id="week" disabled>Let a week pass without an answer</button>
       <button id="back" hidden>Take back the week</button>
     </div>
+    <p id="todo"></p>
     <p id="said" class="small" aria-live="polite"></p>
   </section>
 
   <section id="ways" hidden>
     <h2>No mix of answers keeps every limit</h2>
-    <p>One of these changes alone would let a package through. Press one to try it.</p>
+    <p id="ways-help">One of these changes alone would let a package through. Press one to try it.</p>
     <div id="way-list" class="buttons"></div>
   </section>
 
@@ -53,7 +54,7 @@
   <section>
     <h2>Note for the meeting</h2>
     <pre id="note" class="wrap" tabindex="0"></pre>
-    <button id="copy">Copy the note</button>
+    <button id="copy" disabled>Copy the note</button>
   </section>
 
   <section>
@@ -61,7 +62,7 @@
       <summary>Use your own program</summary>
       <p>Change the text and press the button. It holds the contract, people, work, milestones and events with their answers.</p>
       <textarea id="text" rows="24" spellcheck="false" aria-label="Program as YAML"></textarea>
-      <button id="read">Read this program</button>
+      <button id="read" disabled>Read this program</button>
     </details>
     <details>
       <summary>How this is worked out</summary>
@@ -71,14 +72,15 @@
         <li><b>Price of added work:</b> its person-days at the billing rate.</li>
         <li><b>Price of standing time:</b> the person-days the team stays longer because of the event, at the billing rate. If other work fills the gap, there is less to charge.</li>
         <li><b>Notice:</b> a claim against the client needs a written notice within the days the contract gives. After that it is gone.</li>
+        <li><b>Due on a weekend:</b> counts as due on the Friday before.</li>
         <li><b>The suggested package:</b> breaks the fewest limits, then is least late, then makes the client give up the least, then follows your preference.</li>
       </ul>
     </details>
   </section>
 </main>
 <footer>
-  <span>The program, people and prices are invented. What you type is worked out on the server and not kept there.</span>
-  <button id="reset">Reset sample data</button>
+  <span>The program, people and prices are invented. Your program is sent to the server to be worked out. It stays in memory there for a while and is not written to disk.</span>
+  <button id="reset" disabled>Reset sample data</button>
 </footer>
 <script src="app.js"></script>
 </body>

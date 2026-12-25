@@ -5,7 +5,7 @@ from collections import OrderedDict
 
 from .model import Program
 from .package import Outcome, Planner, best, lapsed, last_notice_day, way_out
-from .schedule import date_of, day_number
+from .schedule import date_of, due_number
 
 _plans: OrderedDict[str, list[Outcome]] = OrderedDict()
 _lock = threading.Lock()
@@ -39,6 +39,21 @@ def day(d) -> str:
     return f"{d:%a} {d.day} {d:%b}"
 
 
+def upper(s: str) -> str:
+    return s[0].upper() + s[1:]
+
+
+def todo(p: Program, o: Outcome) -> list[str]:
+    """The written notices this package needs. They are often due before the committee meets."""
+    out = []
+    for e, event in p.events.items():
+        last = last_notice_day(p, event)
+        if last and event.options[o.picks[e]].charge != "nothing" and not lapsed(p, event, "claim"):
+            before = ", before the meeting" if last < p.contract.meeting else ""
+            out.append(f"Send the written notice about \"{event.name}\" by {day(last)}{before}.")
+    return out
+
+
 def broken_text(p: Program, o: Outcome) -> list[str]:
     out = []
     for b in o.broken:
@@ -52,7 +67,7 @@ def broken_text(p: Program, o: Outcome) -> list[str]:
                     out.append(f"The written notice for the claim was due by {day(last_notice_day(p, event))}. The claim is gone.")
         else:
             n = o.late[b]
-            out.append(f"{p.milestones[b].name.capitalize()} is {n} working day{'s' * (n > 1)} late.")
+            out.append(f"{upper(p.milestones[b].name)} is {n} working day{'s' * (n > 1)} late.")
     return out
 
 
@@ -60,7 +75,8 @@ def summary(p: Program, o: Outcome) -> dict:
     return {
         "picks": o.picks, "margin": percent(o.margin), "profit": round(o.profit), "ask": round(o.ask),
         "asks": {e: round(v) for e, v in o.asks.items()}, "overage": round(o.overage), "cost_to_go": round(o.cost_to_go),
-        "milestones": {m: {"date": date_of(p.today, max(0, d)).isoformat(), "late": o.late[m]} for m, d in o.milestones.items()},
+        "milestones": {m: {"date": date_of(p.today, max(0, d)).isoformat(), "late": o.late[m],
+                           "spare": max(0, due_number(p.today, p.milestones[m].due) - d)} for m, d in o.milestones.items()},
         "broken": o.broken, "why": broken_text(p, o),
     }
 
@@ -94,13 +110,9 @@ def note(p: Program, o: Outcome) -> str:
     lines.append("Dates with these answers:")
     for m, x in p.milestones.items():
         when = date_of(p.today, max(0, o.milestones[m]))
-        lines.append(f"- {x.name.capitalize()}: {day(when)}, agreed {day(x.due)}" + (f", {o.late[m]} working day{'s' * (o.late[m] > 1)} late" if o.late[m] else ""))
+        lines.append(f"- {upper(x.name)}: {day(when)}, agreed {day(x.due)}" + (f", {o.late[m]} working day{'s' * (o.late[m] > 1)} late" if o.late[m] else ""))
     lines += ["", f"Asked of the client: {dollars(o.ask)} of the {dollars(c.client_reserve)} it can sign for."]
-    for e, event in p.events.items():
-        last = last_notice_day(p, event)
-        if last and event.options[o.picks[e]].charge != "nothing" and not lapsed(p, event, "claim"):
-            lines.append(f"Send the written notice about \"{event.name}\" by {day(last)}.")
-    return "\n".join(lines)
+    return "\n".join(lines + todo(p, o))
 
 
 def board(p: Program, picks: dict[str, str] | None, prefer: str) -> dict:
@@ -132,6 +144,6 @@ def board(p: Program, picks: dict[str, str] | None, prefer: str) -> dict:
         "tried": len(outcomes), "good": len(good),
         "first": summary(p, first), "mine": summary(p, mine), "suggested": summary(p, top),
         "events": events, "way_out": [] if good else way_out(p, outcomes),
-        "bars": bars(p, mine), "due": {m: day_number(p.today, x.due) for m, x in p.milestones.items()},
-        "note": note(p, mine),
+        "bars": bars(p, mine), "due": {m: due_number(p.today, x.due) for m, x in p.milestones.items()},
+        "note": note(p, mine), "todo": todo(p, mine),
     }

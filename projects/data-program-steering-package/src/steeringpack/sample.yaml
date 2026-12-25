@@ -98,6 +98,7 @@ events:
       waiver:
         name: Ask the sponsor to accept it until the handover
         starts: meeting
+        gives_up: The board pack goes out with the duplicates still in it.
         add:
           rematch: {name: Correct the customer matching, layer: silver, role: de, effort: 6, after: [customers]}
           rebuild: {name: Rebuild and retest revenue, layer: gold, role: ae, effort: 5, after: [rematch, accept]}

@@ -1,11 +1,12 @@
 """A package is one answer for each event. This works out what a package does to dates, margin and the client's bill."""
+import math
 from dataclasses import dataclass, field
 from datetime import timedelta
 from itertools import product
 from math import prod
 
 from .model import Event, Program
-from .schedule import HORIZON, NEVER, TRIES, Schedule, Unplannable, Work, date_of, day_number, plan
+from .schedule import HORIZON, NEVER, TRIES, Schedule, Unplannable, Work, date_of, day_number, due_number, plan
 
 ABSENT = "absent"  # as if the event had not happened
 Picks = dict[str, str | None]  # event -> option, None while nobody has decided
@@ -35,7 +36,8 @@ class Outcome:
 def last_notice_day(program: Program, event: Event):
     if event.cause != "client" or event.happened is None:
         return None
-    return date_of(event.happened, program.contract.notice_days)
+    day = event.happened - timedelta(days=max(0, event.happened.weekday() - 4))  # A weekend adds no days.
+    return date_of(day, program.contract.notice_days)
 
 
 def lapsed(program: Program, event: Event, charge: str) -> bool:
@@ -140,7 +142,7 @@ class Planner:
         out.cost_to_go = sum(n * p.roles[r].cost for r, n in out.staffed.items())
         for m, x in p.milestones.items():
             out.milestones[m] = max((done.end[i] for i in needs[m]), default=-1)
-            out.late[m] = max(0, out.milestones[m] - day_number(p.today, x.due))
+            out.late[m] = max(0, out.milestones[m] - due_number(p.today, x.due))
         for e, event in p.events.items():
             if picks[e] in (None, ABSENT):
                 continue
@@ -214,11 +216,11 @@ def way_out(program: Program, outcomes: list[Outcome]) -> list[dict]:
     for m, x in program.milestones.items():
         late = [o.late[m] for o in outcomes if o.broken == [m]]
         if late:
-            day = date_of(program.today, day_number(program.today, x.due) + min(late))
+            day = date_of(program.today, due_number(program.today, x.due) + min(late))
             out.append({"kind": "date", "id": m, "value": day.isoformat(), "text": f"Move {x.name} to {day:%a %-d %b}"})
     margins = [o.margin for o in outcomes if o.broken == ["margin"]]
-    if margins:
-        floor = int(max(margins) * 10) / 10
+    if margins and max(margins) >= 0:  # A loss is no floor that anybody can offer.
+        floor = math.floor(max(margins) * 10) / 10
         out.append({"kind": "margin", "value": floor, "text": f"Accept a margin of {floor:.1f}%"})
     asks = [o.ask for o in outcomes if o.broken == ["reserve"]]
     if asks:
@@ -235,9 +237,15 @@ def pass_week(program: Program) -> Program:
     work, _, done = planner.schedule(undecided, 5)
     p = program.model_copy(deep=True)
     for i, item in p.items.items():
-        item.effort = done.left[i]
+        left = done.left.get(i, item.effort)
+        # What an event added to the item is worked on last, and stays with the event.
+        for event in p.events.values():
+            if i in event.extra:
+                event.extra[i] = min(event.extra[i], left)
+                left -= event.extra[i]
+        item.effort = left
         item.earliest = max(0, item.earliest - 5)
-        if item.effort == 0 and i in done.end:
+        if i in done.end:
             item.after = []
     busy = {w.role for i, w in work.items() if i not in done.end or done.end[i] >= 0}
     staff = sum(r.people * r.cost * 5 for i, r in p.roles.items() if i in busy or r.whole_program)
@@ -245,6 +253,8 @@ def pass_week(program: Program) -> Program:
     p.today += timedelta(days=7)
     p.contract.meeting += timedelta(days=7)
     for event in p.events.values():
+        for i, item in event.add.items():
+            item.effort = done.left.get(i, item.effort)
         event.earliest = {i: max(0, n - 5) for i, n in event.earliest.items()}
         for effect in (event, *event.options.values()):
             for item in effect.add.values():

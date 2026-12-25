@@ -50,11 +50,39 @@ app = FastAPI(title="Data program steering package")
 
 @app.middleware("http")
 async def guard(request: Request, call_next):
-    if int(request.headers.get("content-length") or 0) > MAX_BODY:
-        return JSONResponse({"detail": "This is more than 200 KB. A program of 40 items needs about 10 KB."}, 413)
     response = await call_next(request)
     response.headers["Cache-Control"] = "no-cache"
     return response
+
+
+class SizeLimit:
+    """Counts what arrives, because a request need not say how long it is."""
+
+    def __init__(self, app):
+        self.app = app
+
+    async def __call__(self, scope, receive, send):
+        if scope["type"] != "http" or scope["method"] not in ("POST", "PUT", "PATCH"):
+            return await self.app(scope, receive, send)
+        body, more = b"", True
+        while more:
+            message = await receive()
+            if message["type"] == "http.disconnect":
+                return None
+            body += message.get("body", b"")
+            more = message.get("more_body", False)
+            if len(body) > MAX_BODY:
+                said = {"detail": "This is more than 200 KB. A program of 40 items needs about 10 KB."}
+                return await JSONResponse(said, 413)(scope, receive, send)
+        messages = [{"type": "http.request", "body": body, "more_body": False}]
+
+        async def again():
+            return messages.pop() if messages else await receive()
+
+        return await self.app(scope, again, send)
+
+
+app.add_middleware(SizeLimit)
 
 
 def problem(e: ValidationError | RequestValidationError) -> str:

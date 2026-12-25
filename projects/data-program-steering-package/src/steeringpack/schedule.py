@@ -23,6 +23,11 @@ def day_number(start: date, day: date) -> int:
     return index(day) - index(start)
 
 
+def due_number(start: date, day: date) -> int:
+    """The last working day on or before a due date. Due on a Saturday means finished on the Friday."""
+    return day_number(start, day + timedelta(days=1)) - 1
+
+
 def date_of(start: date, number: int) -> date:
     weeks, rest = divmod(start.weekday() + number, 5)
     return start - timedelta(days=start.weekday()) + timedelta(weeks=weeks, days=rest)
@@ -140,7 +145,7 @@ def plan(program: Program, work: dict[str, Work], needs: dict[str, set[str]], da
 
     Better means less late at the milestones, then fewer paid days, then earlier milestones.
     """
-    due = {m: day_number(program.today, x.due) for m, x in program.milestones.items()}
+    due = {m: due_number(program.today, x.due) for m, x in program.milestones.items()}
     dice = random.Random(7)  # Fixed, so the same program gets the same dates at each visit.
 
     def tried(order: list[str]):
