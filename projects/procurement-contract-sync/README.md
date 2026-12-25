@@ -93,7 +93,7 @@ Then open http://localhost:8080. The tests and the start both drop and recreate 
 - **Checks:** unknown supplier, unknown contract, another supplier's contract, lapsed contract, currency, payment terms and the contract limit. Only payment terms and the limit can be approved.
 - **Limit check:** it runs when an order arrives, not again on approval. Orders held earlier can together pass the limit once approved.
 - **Retries:** three attempts with a short backoff. The ERP write is keyed by source, order number and revision, so a lost reply finds the first document.
-- **Old revisions:** a lower revision does not replace the stored one. A change to a field the connector reads, sent under the same revision, is refused.
+- **Old revisions:** a lower revision does not replace the stored one.
 - **Privacy:** there is no sign-in. Visitors share the data, and **Reset sample data** resets it for both customers.
 - **API:** REST, described at `/docs`. Design notes are in `docs/adr/`.
 - **Not included:** real procurement or ERP connections, a background retry queue and schema migrations.
