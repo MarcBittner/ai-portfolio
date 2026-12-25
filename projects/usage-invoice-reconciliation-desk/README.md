@@ -1,44 +1,91 @@
-# usage-invoice-reconciliation-desk
+# Usage invoice reconciliation desk
 
-A billing desk for a multi-tenant platform. It recomputes every tenant's invoice from raw usage events, finds out why the ones that are wrong are wrong, checks what an autonomous agent is allowed to ask for, and works out who pays more when prices change. The AI explains and proposes; code does the arithmetic and the deciding, and checks the AI's words before anyone sees them.
+[![Live demo](https://img.shields.io/badge/live-demo-2ea44f)](https://usage-invoice-reconciliation-desk.demo.tanglement.ai)
+[![projects CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![License: Proprietary](https://img.shields.io/badge/license-proprietary-red.svg)](https://github.com/MarcBittner/ai-portfolio/blob/main/LICENSE)
+[![Python 3.11](https://img.shields.io/badge/Python-3.11-3776AB?logo=python&logoColor=white)](https://www.python.org/)
+[![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
 
-1. **Why is this invoice wrong?** Six fictional tenants, October usage. Three issued invoices differ from the recomputed amount (one delivery counted twice, an event stamped in local time that belongs to November, an upgrade the invoice never picked up). A scanner raises seven candidates with loose rules; a second pass looks at the evidence and drops the three look-alikes with the reason (two real usages that share a quantity, an approved temporary limit exception). Every finding is priced by re-running the billing engine with only that cause added, so the findings add up to each tenant's gap to the cent.
-2. **Explain it.** The model writes two sentences for customer success. Code rejects it if it cites an event outside that tenant's findings, states an amount that was not computed, or names another tenant.
-3. **An agent calls the platform.** "Create 2 more control planes", "turn on single sign-on", "delete every control plane and rebuild". The model proposes a structured call; code validates it against a schema and decides against the tenant's plan: allow, deny with the reason and the price of the plan that would allow it, or send to a person. A malformed model reply falls back to keyword rules, and the page says which one produced the call.
-4. **Pricing change.** New overage rates take effect on 1 December. Code computes who pays more on October usage (three of six tenants), the model writes the opening, code rejects a wrong name, amount or missing date. Only finance can send; every step lands in a hash-chained audit log.
+A billing team sends invoices for metered usage, and some are wrong. This app recomputes each
+customer's invoice from the raw usage events, shows why the wrong ones differ, checks what an
+automated agent asks for against the customer's plan, and shows who pays more after a price change.
 
-Everything is fictional and bundled in the app. Nothing real is read or sent.
+**Live demo: [usage-invoice-reconciliation-desk.demo.tanglement.ai](https://usage-invoice-reconciliation-desk.demo.tanglement.ai)**
 
-**Live:** https://usage-invoice-reconciliation-desk.demo.tanglement.ai (model-written text uses the shared free gateway and is labelled with the tier that answered).
+All customers, usage and prices are invented.
 
-## Try this (about three minutes)
+![Six invoices, with the ones that do not match the recomputed amount](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/usage-invoice-reconciliation-desk/docs/main.webp)
 
-1. **Scan without second pass**: seven raised, four real. **Scan with second pass**: four real; the dropped ones say why.
-2. Pick Birchwood Robotics and **Explain this invoice**: the duplicate delivery E-205 repeating E-203 with the same idempotency key. Then Cobalt Telecom: the event stamped 23:30 in a UTC-7 offset belongs to November.
-3. Press the first agent request (Alder Bank asks for 2 more control planes): denied, 7 + 2 is over the Team limit of 5, with the price of Business. Press the Cobalt request: allowed. Press the "delete every control plane" request: needs a person.
-4. **Draft the brief**, press **Try sending as an engineer** (refused), then **Approve and send as finance**.
-5. **Run the offline eval** and **Show the audit chain**.
+## Try it
 
-## Run locally
+1. Press **Scan without second pass**. Seven candidates appear, four marked real and three dropped, each with the reason. Press **Scan with second pass** to keep the real ones.
+2. Press **Explain this invoice** (Birchwood Robotics is preselected). You see a short explanation, what wrote it, and the invoiced and recomputed amounts.
+3. Press the Alder Bank request, **Create 2 more control planes for the payments team.** Read correctly, it is denied: it would pass the Team plan's limit of 5. The Fennel Analytics request to delete every control plane should need a person.
+4. Press **Draft the brief**, then **Try sending as an engineer** to be refused, then **Approve and send as finance**. If the brief says the model draft was rejected and finance is refused, press **Draft the brief** again.
+5. Press **Run the offline eval**, then **Show the audit chain**.
 
-```bash
-cd projects/usage-invoice-reconciliation-desk
-./run.sh setup
-./run.sh eval        # offline, prints the eval table, exit code is the gate
-./run.sh serve       # http://127.0.0.1:8073
-./run.sh test
+## What it does
+
+The main screen is one page with five parts.
+
+| Part | What it does |
+|---|---|
+| Which invoices are wrong, and why? | Invoiced against recomputed amounts, and the scan |
+| Explain one tenant's invoice | A short explanation of one customer's difference |
+| An autonomous agent calls the platform | Allows, denies or marks a request as needing a person |
+| Pricing change | Who pays more on October usage, and the finance send |
+| Eval and audit | Scored offline checks and the log of actions |
+
+## How the AI is kept honest
+
+- **Code does the arithmetic.** Money is kept in whole cents. A finding that changes the bill is priced by running the billing engine again with that cause added. On this data the priced findings add up to each gap. The limit: causes are priced one at a time, so two on one customer may not add up.
+- **A model explanation is checked before you see it.** The checks look at ids such as E-777, numbers and customer names, and a draft that fails them is replaced by a template. The limit: they are simple pattern matches and do not check meaning, so a wrong claim can pass.
+- **The model names the action, code decides.** A reply with no readable JSON object, or an unknown action name, falls back to keyword rules. The limit: a misread request is judged as the model read it, and an oddly shaped reply can cause an error.
+- **Sending needs a checked draft and the finance role.** The server refuses a send that names another role, comes before a draft, or follows a draft that failed the name, number or date check. The limit: there is no login, so the caller states the role.
+
+![The scan, with the reason each look-alike was dropped](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/usage-invoice-reconciliation-desk/docs/after.webp)
+
+## Architecture
+
+```mermaid
+flowchart LR
+  B[Browser page] --> A[FastAPI app]
+  A --> R[Scanner and second pass in recon.py]
+  R --> E[Billing engine in billing.py]
+  A --> G[Agent gate in agent.py]
+  A --> N[Pricing brief in notice.py]
+  R & G & N -.optional text.-> M[Model gateway]
+  A --> D[Session desk: send gate and hash chain, in memory]
 ```
 
-Set `LLM_GATEWAY_URL` to the shared gateway for model-written text; without it the same places use templates and say so.
+## Stack
+
+| Layer | Choice |
+|---|---|
+| Server | Python 3.11, FastAPI, Pydantic, Uvicorn |
+| Page | One HTML file with an inline script |
+| Data | No database; fixed data in `data.py` |
+| Tests | pytest, plus the offline eval |
+
+## Run it
+
+Needs Python 3.11 or newer and Bash. Run these from this folder.
+
+```bash
+./run.sh setup
+./run.sh test
+./run.sh eval      # exits 1 if the gate fails
+./run.sh serve     # http://127.0.0.1:8073
+```
+
+For model text, set `LLM_GATEWAY_URL` to a server that accepts an OpenAI-style chat request with no key and no model name. Without it, templates and keyword rules are used and the page says so.
 
 ## Technical details
 
-- **Stack:** Python 3.11, FastAPI, one static page. One container, `$PORT`, `GET /health`, no database, 256 MB; state is in memory, one desk per `x-session` header (50 kept).
-- **Billing engine (`billing.py`):** integer cents. Events are deduplicated on (tenant, idempotency key), kept only if the UTC instant is inside [2026-10-01, 2026-11-01). Base fee is prorated by days on each plan with round-half-up; overage is priced on the plan in force at period end.
-- **Reconciler (`recon.py`):** scanner rules are same tenant, metric, quantity and day (duplicates), a non-UTC timestamp (period boundary), a mid-period plan change (proration), peak control planes above the plan limit (entitlement). The second pass requires the same key and resource for a duplicate, a UTC instant outside the period, an invoice that really charged the old plan, and no covering exception. The explanation validator checks ids, numbers and tenant names against the computed facts.
-- **Agent gate (`agent.py`):** intent schema is an action from a closed set and a count from 1 to 50; anything else is rejected and the keyword parser is used. Limits and included features come from the plan table; the model never sees them.
-- **Pricing brief (`notice.py`):** delta is new overage minus old overage on clean October usage at the plan each tenant is on at period end.
-- **Send gate and audit (`desk.py`):** only finance sends, only after a draft whose checks passed; SHA-256 chain, a tampered entry breaks it.
-- **Eval (`evaluate.py`, `truth.py`):** expected findings, look-alikes, six invoice totals, gaps, 7 explanation checks, 7 agent decisions and 4 brief checks are written by hand in `truth.py`, which the core modules never import. Gate: precision 1.0 and recall 1.0 with the second pass (precision 0.667 without it), every gap explained exactly, the unapproved send refused, the chain verifies.
-- **Honest labels:** the gateway reports the tier that answered; `fallback` and `offline` are shown next to the text, and so is whether a call came from the model or the keyword rules.
-- **Tests:** `tests/` covers deduplication, the period boundary, proration rounding, each dropped reason, gap accounting for every tenant, the validators, the intent schema, entitlements, session isolation, the send refusals, the audit tamper check and the gateway tiers.
+- **What the scan looks for:** events with the same customer, metric, quantity and date, a timestamp not written with `+00:00`, a plan change in mid month and control planes above the plan limit. The second pass drops a candidate when the evidence does not support it.
+- **Billing:** events with the same customer and idempotency key count at most once. Only events inside October in UTC count.
+- **Audit:** explanations, drafts, sends and answered agent requests go into a SHA-256 hash chain. Scans and refused sends are not logged.
+- **Privacy:** there is no login. State is held in memory per session. When a model is used, the text goes to the gateway with the first address in `X-Forwarded-For`, or else the connection's address.
+- **Limits:** an agent request is cut to 300 characters.
+- **Eval:** expected results are in `truth.py`. It does not score model text.
+- **Not included:** no metering feed, payments or real messages.
