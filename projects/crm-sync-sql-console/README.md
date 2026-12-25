@@ -33,7 +33,7 @@ It is one page with two numbered parts.
 
 | Part | What it does |
 |---|---|
-| Sync the APIs | Run a full or incremental sync for either source; see counts, a log and a history of recent runs |
+| Sync the APIs | Run a full or incremental sync for either source; see counts and a log; a history of recent runs sits below |
 | Ask a question in SQL | Pick one of four sample queries or write your own over the usage events and synced contacts |
 
 The two sources page and name their fields differently. The app maps both to one contact shape and
@@ -42,7 +42,7 @@ that match, a running total and contacts with no usage.
 
 ## Why it is built this way
 
-- **Duplicates are dropped within a run.** The sync remembers each source id it has seen and writes by source and id. The limit: a person whose email is saved from both sources is stored twice, and you match them by email in SQL.
+- **Duplicates are dropped within a run.** The sync remembers the source id of each record it keeps and writes by source and id. The limit: a person whose email is saved from both sources is stored twice, and you match them by email in SQL.
 - **A rate limit is retried.** The app waits and tries the page again, up to three times. The limit: if the source still refuses, the request fails and nothing from that run is saved.
 - **The SQL box only reads.** It takes one statement that starts with SELECT or WITH, and the database refuses actions other than reading and calling functions. The limit: it also refuses harmless queries that start with a comment or hold a semicolon inside quotes.
 - **Long queries have a time check.** Every 20,000 database steps the app looks at the clock and stops a query that has run past 4 seconds, and the page shows at most 200 rows. The limit: a query made of a few slow steps can run far longer, and one function call can build a very large value in memory.
@@ -59,6 +59,7 @@ flowchart LR
   B[React page] --> F[FastAPI]
   F --> S
   F --> Q[SQL guard]
+  F --> D
   Q --> D
 ```
 
@@ -92,8 +93,8 @@ Then open port 8080 on your own machine.
 
 ## Technical details
 
-- **Data:** 300,000 usage events are generated when the database is first opened. The file sits in the system temporary folder unless `DB_PATH` names another place.
-- **API:** `GET /api/state`, `POST /api/sync` and `POST /api/sql`, plus `GET /health`.
+- **Data:** 300,000 usage events are generated when the app creates its database file. The file sits in the system temporary folder unless `DB_PATH` names another place.
+- **API:** the page's data calls are `GET /api/state`, `POST /api/sync` and `POST /api/sql`.
 - **Tests:** they cover the retry, the duplicate and missing email rules, incremental sync, the match across sources, the SQL guard and the HTTP flow.
-- **Privacy:** queries you type are run and not saved by the server code.
+- **Privacy:** the server code does not save the queries you type.
 - **Not included:** real CRM connections, a scheduled sync, deletion of contacts removed at the source and sign-in.

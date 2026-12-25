@@ -15,7 +15,7 @@
 - "Long queries have a time check." | src/syncdesk/guard.py:36 | a self join of events returned "query stopped after 4 s"
 - "Every 20,000 database steps the app looks at the clock and stops a query that has run past 4 seconds, and the page shows at most 200 rows." | src/syncdesk/guard.py:36 | self join stopped; select of all events returned truncated at 200
 - "The limit: a query made of a few slow steps can run far longer, and one function call can build a very large value in memory." | src/syncdesk/guard.py:36 | a reader ran a 300 step query that took 12.3 s; select length(randomblob(500000000)) returned 500000000
-- "300,000 usage events are generated when the database is first opened." | src/syncdesk/api.py:36 | page heading showed 300,000
+- "300,000 usage events are generated when the app creates its database file." | src/syncdesk/api.py:36 | page heading showed 300,000
 
 ## Not run
 
