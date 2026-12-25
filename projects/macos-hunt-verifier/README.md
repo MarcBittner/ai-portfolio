@@ -1,43 +1,88 @@
-# macos-hunt-verifier
+# Check a threat hunting query before it can raise an alarm
 
-A threat-hunting desk for a Mac fleet that does not take the model's word for anything. It holds a fictional day of telemetry from 30 laptops (EDR process and file events, osquery launch items, firewall flows) with an intrusion planted in it and benign activity that looks like it. A language model turns a threat note into a SQL hunt. Code decides whether that query is allowed to page anyone.
+[![projects CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![License: Proprietary](https://img.shields.io/badge/license-proprietary-red.svg)](https://github.com/MarcBittner/ai-portfolio/blob/main/LICENSE)
+[![Python](https://img.shields.io/badge/Python-3776AB?logo=python&logoColor=white)](https://www.python.org/)
+[![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
+[![SQLite](https://img.shields.io/badge/SQLite-003B57?logo=sqlite&logoColor=white)](https://www.sqlite.org/)
 
-## What to try (about three minutes)
+A security team that protects a set of Mac laptops can ask a language model to turn a
+threat warning into a database query. A wrong query can stay silent or flood people with
+false alarms. This app tests the query on sample logs before anyone may switch it on.
 
-1. The page opens on **Fake updater LaunchAgent** with a reviewed query loaded. Press **Verify**: four checks, then the matching events, each marked attack or benign.
-2. Press **Draft with the model**. The model writes its own query from the same note. It is verified the same way. If it is refused, press **Send failures back to the model** and read the second attempt. A small model gets some of these wrong, and the page shows exactly where.
-3. Under Verify, load **Invented indicator**, then **Reads the answer key**, then **Misses rotated domain**. Each is refused for a different reason.
-4. Go back to a passing query and press **Enable alert** before approving: refused. **Approve**, then enable. Open a host: one timeline across all four sources, from the pasted command to the first connection out.
-5. **Log coverage**: take the firewall offline and see which hunt goes blind.
-6. **Eval**: the reference hunts on three unseen days, and every bad query against the check that has to catch it.
+There is no live demo: run it on your own machine with the commands under Run it.
 
-## Why it is built this way
+The laptops, logs, attack and threat notes are invented.
 
-- **The model writes real queries, so the guard has to be real.** SQL runs under a deny-by-default authorizer: reads on the four telemetry tables and a short list of functions, nothing else, with a step and row budget.
-- **Invented indicators are the quiet failure.** A made-up domain returns no rows and looks like a clean fleet. Every string in a query must appear in the threat note.
-- **Accuracy is measured on a day the query was not written against.** Precision and recall must hold on both.
-- **A person stays accountable.** Nothing alerts without a named approval of that exact query. Changing one character means verifying again.
-- **Honest about the model.** The page names the tier and model that answered, or says that none did and that the text is a person's.
+![A verified hunt with its checks and matching events](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/macos-hunt-verifier/docs/main.webp)
+
+## Try it
+
+1. Open http://localhost:8000 and press **Verify**. The preloaded query for the fake updater shows four passed checks and the events it matched.
+2. In the list of queries that must be refused, pick "Invented indicator". The check on indicators fails.
+3. Press the fake updater button again, then **Verify**, then **Enable alert (simulated)**. It is refused. Press **Approve**, enable again and click a laptop to see its timeline.
+4. Under Log coverage press "Without firewall". The command-and-control hunt reads blind.
+5. Press **Run eval on three unseen days** to score the sample queries on three other days and try the bad ones.
+
+## What it does
+
+| Part of the page | What it does |
+|---|---|
+| Pick the threat | Four threat notes, each with its log table |
+| Draft the query | A model draft, a reviewed sample query, or a second try with the failures sent back |
+| Verify | Up to four checks and, for a safe query, matched events marked attack or benign |
+| Approve and alert | An approval, simulated alerts and a timeline for one laptop |
+| Log coverage | What each hunt still finds with one log source missing |
+| Eval | Sample queries on three other days, bad queries, and your audit log |
+
+## How the AI is kept honest
+
+- **The query runs in a fenced database.** An SQLite authorizer allows reads of the four log tables and a short list of functions, with a step budget and a cap of 500 rows. The limit: memory, and time inside one function call, are not capped.
+- **Accuracy is checked on a second day.** Precision and recall must reach 0.8 on the first day and on one more. The limit: both days come from the same generator, so the attack looks alike.
+- **An alert needs an approval.** A query that failed a check cannot be approved, and one with no approval cannot be enabled. The limit: this is not a sign-in.
+- **The alert note's digits are checked.** A model note with a lower-case laptop name such as mac-07, or a run of digits, that is not in the facts is replaced by a template. The limit: the number 30 and a wrong statement in words get through.
+
+![A query refused for an indicator the note never mentions](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/macos-hunt-verifier/docs/after.webp)
+
+## Architecture
+
+```mermaid
+flowchart LR
+  P[Web page] --> A[FastAPI app]
+  A --> D[Draft and note]
+  D -.->|optional| G[Model gateway]
+  A --> V[Checks]
+  V --> S[In-memory SQLite logs]
+  A --> L[Approvals and audit log]
+```
+
+## Stack
+
+| Layer | Used |
+|---|---|
+| Server | Python 3.11 or newer, FastAPI, Pydantic, Uvicorn |
+| Logs | SQLite in memory |
+| Page | One HTML file with its own script |
 
 ## Run it
 
-```
-pip install -e '.[dev]'
-uvicorn huntverify.api:app --reload    # http://localhost:8000
-python -m huntverify.verify            # eval; exits 1 if the gate fails
+You need Python 3.11 or newer.
+
+```bash
+pip install -e ".[dev]"
 pytest -q
+python -m huntverify.verify          # scores the sample queries
+uvicorn huntverify.api:app           # http://localhost:8000
 ```
 
-Set `LLM_GATEWAY_URL` to an OpenAI-compatible gateway to enable drafting and notes. Without it every check still runs.
+For model drafts and notes, set `LLM_GATEWAY_URL` to a chat gateway that takes requests with no model name or key. Without it, the reviewed sample query is used.
 
 ## Technical details
 
-| File | What it does |
-|---|---|
-| `telemetry.py` | Seeded day of events in in-memory SQLite, plus the answer key |
-| `hunts.py` | Four threat notes with ATT&CK technique ids, reference queries, bad queries |
-| `verify.py` | Authorizer, grounding check, replay scoring, coverage, eval |
-| `agent.py` | Prompting, SQL extraction, the check on the alert note |
-| `api.py` | FastAPI: draft, verify, approve, alert, timeline, coverage, eval |
-
-Limits: the telemetry is synthetic and small, so the scores say the checks work, not that these four queries are ready for a real fleet. Grounding is a literal-substring test: it catches invented values, not a real indicator used the wrong way, which is what replay is for. Approvals and the audit log live in memory.
+- **Data:** seeded days of logs for 30 laptops: process events, file events, launch items and firewall flows. Each day holds a planted attack and harmless activity that looks like parts of it.
+- **Checks:** a query must return a column named `event_id`. It is run on the first day for the table you see, and on the second day for the other score.
+- **Timeline:** events on one laptop within 30 minutes of the match, from the four sources.
+- **Privacy:** there is no sign-in. With a gateway set, the threat note, the table columns or alert facts, any query sent back with its failed checks and the visitor's address are sent to it.
+- **Storage:** approvals and the audit log are held in memory and a restart clears them.
+- **Tests:** `pytest -q` covers the query fence, the checks, approval and the alert note.
+- **Not included:** real logs, real threat notes or a connection that sends alerts.
