@@ -37,7 +37,7 @@ All customers, orders and parcels are invented.
 
 ## How the AI is kept honest
 
-- **Not each question needs an agent.** Keyword rules read the wording and pick a fixed path, the agent or a person. Limit: the match is crude, so some questions take the wrong one.
+- **Not each question needs an agent.** Keyword rules read the wording and pick a fixed path, the agent or a hand-off reply. Limit: the match is crude, so some questions take the wrong one.
 - **The model proposes, code decides.** Code chooses the lookups from what the order needs, up to six. Limit: the model is asked to plan on delay questions, but its plan does not steer the lookups.
 - **Code checks the model's draft against the tool results.** It catches some wrong dates and ids, words such as refund or discount, and a missing expected date, and sends a template instead. Limit: other forms of a date or id, and a wrong status word, can pass.
 - **Orders are readable by their owner.** A parcel is tracked after its order was opened in the same conversation. Limit: sign-in is a drop-down, so this is not authentication.

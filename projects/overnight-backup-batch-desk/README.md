@@ -14,12 +14,12 @@ that shift: what to check, what is safe to rerun and when to wake someone.
 
 All servers, jobs, logs and past nights are invented. Nothing connects to Avamar, Control-M or Windows.
 
-![The overnight queue beside the first incident, its log and its procedure](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/overnight-backup-batch-desk/docs/desk.webp)
+![The overnight queue beside the first incident](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/overnight-backup-batch-desk/docs/main.webp)
 
 ## Try it
 
 1. On **Incidents**, `INC-1` is open. Press **Read the log with AI**. It names the failed writer, quotes the log line and gives the procedure.
-2. On **Batch chain**, press **Rerun GL_POST_LOAD**. The desk refuses, because the drive is still full.
+2. On **Batch chain**, press the rerun button for GL_POST_LOAD. The desk refuses, because the drive is still full.
 3. Back on **Incidents**, pick `INC-2` and press **Run this step** twice. Then rerun the job on **Batch chain**: the chain now ends at 04:20, with 10 minutes to spare.
 4. Pick `INC-4`, press **Run this step**, choose **Payments application on call** and press **Escalate**. The note carries the evidence.
 5. On **Shift report**, press **Draft the handoff note**. **Reset shift** starts over.
@@ -32,16 +32,16 @@ All servers, jobs, logs and past nights are invented. Nothing connects to Avamar
 | Batch chain | Job states, what each waits on, and the forecast against the 04:30 deadline |
 | Backups | Tonight's 42 backup jobs, failed ones first |
 | Shift report | Handoff note, restart rate, a trend against seven past nights, open items and activity |
-| Read a log | Paste a log excerpt and get a cause and a procedure |
+| Read a log | Paste a log excerpt and look for a cause and a procedure |
 
 ## How the AI is kept honest
 
-- **A quoted line has to be in the log.** The app drops the model's reading if its quote is not found there, and uses keyword rules. A real line can still be paired with the wrong cause.
-- **The model does not run steps.** It reads logs and drafts notes. Rerun and step rules are plain code, so they hold whatever the model says.
-- **New numbers sink a draft.** A handoff note with a figure that is not in the shift data is replaced by a template. A right figure in the wrong sentence would pass.
-- **It works without a model.** Keyword rules and the template take over, and the page says which one answered.
+- **A quoted line has to be in the log.** A model reading whose quote is not found there is not shown. Limit: a real line can still be paired with the wrong cause.
+- **The model does not run steps.** It reads logs and drafts notes. Rerun and step rules are plain code. Limit: they cover the sample incidents.
+- **New figures sink a draft.** A handoff note with digits that match nothing in the shift data is replaced by a template. Limit: numbers in words, or a right figure in the wrong sentence, pass.
+- **It works without a model.** If the model cannot be reached, keyword rules and the template take over, and the page says which answered. Limit: the rules know few phrases.
 
-![The batch chain refusing a rerun while the drive is full](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/overnight-backup-batch-desk/docs/batch.webp)
+![The batch chain refusing a rerun](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/overnight-backup-batch-desk/docs/after.webp)
 
 ## Architecture
 
@@ -58,19 +58,21 @@ flowchart LR
 
 | Layer | Choice |
 |---|---|
-| App | Python 3.11, FastAPI, one HTML page with plain JavaScript |
+| App | Python 3.11, FastAPI, one HTML page with its own script |
 | Data | Invented shift held in memory, one copy per visitor |
 | AI | Chat completions through a shared model gateway, with keyword rules as the fallback |
 | Tests | pytest: rerun rules, restore points, escalation, model checks and the API |
 
 ## Run it
 
-Needs Python 3.11 or newer.
+Needs Python 3.11 or newer with the venv module.
 
 ```bash
-pip install -e ".[dev]"
-pytest -q
-LLM_GATEWAY_URL= python -m nightdesk   # http://localhost:8080, no model
+cd projects/overnight-backup-batch-desk
+python3 -m venv .venv
+.venv/bin/pip install -e ".[dev]"
+.venv/bin/pytest -q
+LLM_GATEWAY_URL= .venv/bin/python -m nightdesk   # http://localhost:8080, no model
 ```
 
 Leave out `LLM_GATEWAY_URL=` to use the shared gateway, or set it to another endpoint of the same shape.
@@ -78,7 +80,7 @@ Leave out `LLM_GATEWAY_URL=` to use the shared gateway, or set it to another end
 ## Technical details
 
 - **Commands:** the PowerShell lines in the procedures are shown, not executed. Their results are written into the sample data.
-- **Clock:** it moves only when a step or escalation is done, by the minutes shown. That makes the order of work matter: clear the other alerts first and the batch misses 04:30.
-- **Privacy:** the browser sends a random visitor id. State lives in memory and the oldest of 200 shifts is dropped. Pasted text goes to the model service, so paste no real data.
-- **Limits on the model:** 30 calls per visitor and 600 a day; after that the rules answer.
+- **Clock:** it moves only when a step or escalation is done. That makes the order of work matter: clear the other alerts first and the batch misses 04:30.
+- **Privacy:** the browser sends a random visitor id. State lives in memory and past 200 shifts the least recently used is dropped. Pasted text goes to the model service, so paste no real data.
+- **Limits on the model:** 30 calls per visitor and 600 a day; after that the rules and the template answer.
 - **Not included:** real Avamar, Control-M, ticket or cloud connections, sign-in and storage across restarts.
