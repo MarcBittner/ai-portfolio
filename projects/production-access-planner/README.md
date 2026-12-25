@@ -1,36 +1,87 @@
-# production-access-planner
+# Production Access Planner
 
-[![CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![Live demo](https://img.shields.io/badge/live-demo-2ea44f)](https://production-access-planner-demo.tanglement.dev)
+[![projects CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![License: Proprietary](https://img.shields.io/badge/license-proprietary-red.svg)](https://github.com/MarcBittner/ai-portfolio/blob/main/LICENSE)
+[![TypeScript](https://img.shields.io/badge/TypeScript-3178C6?logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
+[![React 18](https://img.shields.io/badge/React-18-61DAFB?logo=react&logoColor=black)](https://react.dev/)
+[![Vite](https://img.shields.io/badge/Vite-646CFF?logo=vite&logoColor=white)](https://vite.dev/)
 
-Live: https://production-access-planner-demo.tanglement.dev
+People in a small company often hold more access to live systems than their work needs.
+This app reads access logs, suggests what to remove first, and then checks which real
+tasks in a later month the new access would have blocked.
 
-![Risk ranked changes and how much routine work they would block](docs/screenshot.png)
+**Live demo: [production-access-planner-demo.tanglement.dev](https://production-access-planner-demo.tanglement.dev)**
 
-At a small company that looks after other businesses' money, many people can reach production systems they rarely touch. Taking access away is risky too, because someone may be unable to do their job on a bad day. This demo reads 90 days of access logs, ranks the changes that remove the most risk per day of work, and then checks them against later activity to show who would be blocked. All people and events are invented.
+The company, its people and its logs are invented.
+
+![The ranked list of access changes with four summary tiles](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/production-access-planner/docs/main.webp)
 
 ## Try it
 
-1. Open the page. The four tiles show how many permissions are used, how much risk the plan removes, and **routine actions that would be blocked** (2).
-2. Under **1. Fix first**, read the table. **Points per day** sets the order, and the cloud role change **Waits** because it costs the most for what it removes.
-3. Under **Routine work that would be blocked**, press **Allow on request** on each row. The blocked tile drops to 0, and the two unusual actions stay stopped.
-4. Drag **Engineer-days available** to 15. The cloud change becomes **Do now** and one more routine action appears as blocked: a check of a signing secret.
-5. Under **Log history to learn from**, press **14 days**. A shorter history removes more access and blocks more routine work.
+1. Read the four tiles at the top. With the starting settings, 2 routine actions would be blocked and 2 unusual actions would be stopped.
+2. Press the "14 days" button to learn from a shorter history. The page now reports 3 blocked actions.
+3. Press **Allow on request** on each blocked action. They leave the blocked list and are counted as going through after approval.
+4. Move **Engineer-days available** to 0. No change is chosen and the database list is empty.
+
+## What it does
+
+| Part | What it does |
+|---|---|
+| Fix first | Ranks changes by risk points removed per engineer-day and picks what fits |
+| Replay | Runs the last 30 days of actions against the new access |
+| Who holds what | For each login and system, how much is held, used and kept |
+| Database changes to review | Lists the matching `REVOKE` statements to read and apply by hand |
 
 ## Why it is built this way
 
-- **The rules learn from days 1 to 60 and are tested on days 61 to 90.** A plan tested on the same logs it was built from can never fail.
-- **Unusual events never teach the planner.** Use after someone left, a bulk export with no ticket or a night-time change with no ticket does not count as a need.
-- **Rare work goes on request, not back to standing access.** A one-hour approval keeps the outage fix possible.
-- **No language model decides access.** Plain rules give the same answer every time and a person can check each one.
+- **The test month is kept apart.** The plan learns from the 14, 30 or 60 days before day 61 and is replayed on days 61 to 90. That is why a routine task can show up as blocked.
+- **Unusual use does not earn access.** An action is unusual if it follows the person's last day, uses the shared login for a high-impact permission, exports over 1000 rows without a ticket, or is a high-impact action at night without a ticket. Such actions are left out of learning.
+- **Risk points are a simple sum.** Each permission has an impact from 1 to 5, set in the sample data. The points are not a measure of real likelihood.
+- **Day estimates are assumptions.** The effort for each change is written into the code, so the ranking depends on it.
+- **Nothing is applied.** The app shows statements and changes no system.
+
+![The replay with blocked routine work and stopped unusual actions](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/production-access-planner/docs/after.webp)
+
+A one-hour approval is part of the plan, not a working approval flow. **Allow on request** tells the replay to count those actions as approved.
+
+## Architecture
+
+```mermaid
+flowchart LR
+  B[React page] -->|JSON| S[Node HTTP server]
+  S --> P[Planner and replay]
+  P --> W[Generated sample logs]
+```
+
+## Stack
+
+| Layer | Choice |
+|---|---|
+| Language | TypeScript |
+| Server | Node's built-in `node:http` |
+| Front end | React 18 built with Vite |
+| Storage | None, the logs are generated in code |
+| Tests | Vitest |
+
+## Run it
+
+Needs Node.js (the Dockerfile uses 22).
+
+```bash
+cd projects/production-access-planner
+npm install
+npm test
+npm run build
+npm start
+```
+
+Then open port 8080 on your machine, or the port you set in `PORT`.
 
 ## Technical details
 
-- TypeScript throughout: a Node 22 HTTP server with no web framework, and a React 18 front end built with Vite.
-- `src/world.ts` generates the logs, `src/plan.ts` ranks the changes and replays them, `GET /api/plan` returns the result.
-- The SQL shown is PostgreSQL `REVOKE` statements for review. Nothing is executed.
-- Tests (Vitest) cover the replay, the on-request rules, the unusual-event rules, the day budget and input limits.
-- Not included: real log ingestion, sign-in, or applying changes. The day estimates and impact scores are assumptions written in the code.
-
-```sh
-docker build -t production-access-planner . && docker run -p 8080:8080 production-access-planner
-```
+- **Sample size:** 10 logins and 4 systems, over 90 days of logs.
+- **Settings:** the server accepts a history of 14, 30 or 60 days and a budget of 0 to 20 engineer-days. The slider goes to 15.
+- **State:** the server keeps none. The page sends your settings with each request.
+- **Privacy:** there is no sign-in, and no real logs are read.
+- **Not included:** connections to a cloud account or database, an approval workflow, and any language model.

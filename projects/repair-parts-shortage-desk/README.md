@@ -1,62 +1,91 @@
-# Repair parts shortage desk
+# Repair Parts Shortage Desk
 
-A fleet repair queue stalls on parts, not on labor. Paste the parts lines for a queue of repair orders the way technicians type them; each line is matched to a catalog part, stock is added up across suppliers, and the page shows how many vehicles can go back on the road today, which parts hold the rest, and which substitutes are safe to approve.
+[![Live demo](https://img.shields.io/badge/live-demo-2ea44f)](https://repair-parts-shortage-desk.demo.tanglement.ai)
+[![projects CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![License: Proprietary](https://img.shields.io/badge/license-proprietary-red.svg)](https://github.com/MarcBittner/ai-portfolio/blob/main/LICENSE)
+[![TypeScript](https://img.shields.io/badge/TypeScript-3178C6?logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
+[![NestJS](https://img.shields.io/badge/NestJS-E0234E?logo=nestjs&logoColor=white)](https://nestjs.com/)
+[![React 18](https://img.shields.io/badge/React-18-61DAFB?logo=react&logoColor=black)](https://react.dev/)
+[![PostgreSQL](https://img.shields.io/badge/PostgreSQL-4169E1?logo=postgresql&logoColor=white)](https://www.postgresql.org/)
 
-**Live:** https://repair-parts-shortage-desk.demo.tanglement.ai
+Vehicle repair jobs often wait on parts. This app reads a parts list the way a
+technician types it, shows how many vehicles can be finished from stock today, names the
+parts holding the rest and offers substitutes for a person to approve.
+
+**Live demo: [repair-parts-shortage-desk.demo.tanglement.ai](https://repair-parts-shortage-desk.demo.tanglement.ai)**
 
 All parts, makers, suppliers and vehicles are invented.
 
-## Try it (about 3 minutes)
+![The sample queue with the number of vehicles that can be completed and the short parts](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/repair-parts-shortage-desk/docs/main.webp)
 
-1. The page opens on a sample queue already checked: 12 of 40 vehicles can be completed, three parts are short.
-2. **PADS-X** is written as "the pads for the big vans". Press *Ask the model*, then *Confirm* if its pick survives the checks.
-3. **BAT-X** is a battery number one character off two real ones with different chemistry. The desk will not guess; pick one.
-4. Under *What holds vehicles in the shop*, press *Try anyway* on the AGM battery or the economy brake pads. Both are refused with a reason.
-5. Press *Approve* on the three drop-in substitutes. The queue goes to 40 of 40 and each approval is written as an event.
+## Try it
 
-## Why this fits a fleet repair-orchestration role
+1. Open the page. The sample queue reads 12 of 40 vehicles, with three parts short.
+2. On PADS-X, written as "the pads for the big vans", press **Ask the model**. Read the suggestion and check it yourself before you press **Confirm**.
+3. Under **3. What holds vehicles in the shop**, press **Try anyway** on an economy brake pad. It is refused with the reason.
+4. Press **Approve** on each drop-in substitute. The count reaches 40 of 40. Lines still unmatched are not counted.
 
-- **The queue, not the part, is the unit.** One shortage holds many repair orders. The plan counts demand across every order and draws each supplier's stock down once, so two lines for the same part cannot both claim it.
-- **A wrong part costs a second repair.** A pad set for the wrong van or a battery under the cold-start rating is worse than a delay, so anything uncertain goes to a person.
-- **The model only picks from a short list.** Code builds the list, then checks the pick against the fit, size, rating and grade written on the line. A failed check discards it. A passing one still needs a click.
-- **Code decides what can be substituted.** Platform fit, rating, grade, chemistry and superseded part numbers are rules with tests, not a prompt.
-- **Decisions leave an event.** The approval and its event commit in one Postgres transaction (outbox), the integration pattern a repair platform needs between parts, scheduling and customer updates.
-- **It works without the model.** If the model is busy or down, the page says so and you pick by hand.
+## What it does
+
+| Part | What it does |
+|---|---|
+| Repair order parts list | A text box for the list, vehicle count and days until needed |
+| Lines the rules will not guess | Candidate parts to pick from, and a model button where there are candidates |
+| What holds vehicles in the shop | Shortages, restock times and substitutes with reasons |
+| Every line | How each line was matched |
+| Approval events | A record of approved substitutes |
+
+## How the AI is kept honest
+
+Rules match the lines first. The model is asked only when you press the button.
+
+- **The model picks from a short list.** Code builds the list from the catalog.
+- **Code checks the pick.** It is rejected if the rules read a different type, size or fit from the line, or a rating or grade that the pick falls below. A vague line states little, so a wrong pick can pass. A person still confirms it.
+- **Substitutes follow written rules.** The server refuses one with a different type, fit, size or compatibility family, a lower rating or grade, or a discontinued status.
+
+![A short part with its allowed and blocked substitutes](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/repair-parts-shortage-desk/docs/after.webp)
+
+## Architecture
+
+```mermaid
+flowchart LR
+  B[React page] -->|GraphQL| N[NestJS server]
+  N --> R[Matching and planning rules]
+  N --> D[(PostgreSQL through Knex)]
+  N -.on request.-> M[Model gateway]
+```
+
+## Stack
+
+| Layer | Choice |
+|---|---|
+| Front end | React 18 and Material UI, bundled with esbuild |
+| API | NestJS with GraphQL at `/graphql` |
+| Database | PostgreSQL through Knex |
+| Model | A gateway set by `LLM_GATEWAY_URL` |
+| Tests | Node's built-in test runner |
 
 ## Run it
 
+Needs Node.js 22 or newer. `npm start` also needs a PostgreSQL database.
+
 ```bash
-docker build -t repair-parts-shortage-desk .
-docker run -p 8080:8080 repair-parts-shortage-desk
+cd projects/repair-parts-shortage-desk
+npm ci
+npm test
+npm run eval
+npm run build
+export DATABASE_URL=postgres://user:password@localhost/parts
+npm start
 ```
 
-Open http://localhost:8080. Add `-e LLM_GATEWAY_URL=<url>` for any OpenAI-compatible endpoint to enable the model button.
+Then open port 8080 on your machine, or the port you set in `PORT`. The Dockerfile builds an image that runs its own PostgreSQL when no `DATABASE_URL` is set.
 
 ## Technical details
 
-| Layer | What is used |
-|---|---|
-| Web | React, Material UI, TypeScript |
-| API | NestJS, GraphQL (schema first, `src/schema.ts`) at `/graphql`, plus a REST `/health` |
-| Data | PostgreSQL through Knex: `parts`, `offers`, `substitutions`, `outbox` |
-| Events | Transactional outbox: the approval and its event commit together. No message broker runs in this demo. |
-| Model | One short chat completion per click; the reply is a single letter |
-| CI | Typecheck, tests and build run in the image build |
-
-| File | What it holds |
-|---|---|
-| `src/match.ts` | Order-line parsing and the matching rules: part number, supplier code, pack suffix, parsed description |
-| `src/plan.ts` | Demand per part, stock allocation, shortage flags, substitution rules |
-| `src/model.ts` | The model call and the checks on its answer |
-| `src/service.ts` | Approvals, sessions, the outbox |
-| `src/eval.ts` | 22 hand-labelled lines, including ones that must not be matched |
-
-```bash
-npm ci
-npm test       # rules, allocation, substitution refusals, model-answer handling
-npm run eval   # per-kind matching results
-```
-
-The container runs its own PostgreSQL in `/tmp` and reseeds on every start; set `DATABASE_URL` to use another server. Approvals are kept per browser session.
-
-Limits: the catalog is small and hand-written, the description parser covers the part families in it, and the evaluation set shows the rules behave as intended rather than how they would do on a real fleet's parts lists.
+- **Eval:** 22 hand-labelled lines, including lines that must be left to a person. It scores the rules only, not the model.
+- **Sample data:** the stock and catalog are small and written by hand.
+- **Privacy:** there is no sign-in. When you ask the model, the line text goes to the gateway.
+- **Data:** making an approval also clears records older than a day.
+- **Events:** they are stored in an outbox table. No message broker runs here.
+- **Not included:** real supplier feeds, ordering and user accounts.
