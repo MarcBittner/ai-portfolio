@@ -35,7 +35,7 @@ The store, products and shopper messages are invented.
 
 ## How the AI is kept honest
 
-- **Rules write the reply.** The answers and checks come from `src/engine.ts`; a model is called only when you press **Reword with model**. Limit: its rewording replaces the reply in the preview, and it can change the meaning.
+- **Rules write the reply.** The answers and checks come from `src/engine.ts`; a model is called only when you press **Reword with model**. Limit: an accepted rewording replaces the reply in the preview, and it can change the meaning.
 - **A failing question offers a fix.** The button names one setting, and the Test screen says why it matters. Limit: a question with two failed checks offers one fix at a time.
 - **Release waits for the tests and a channel.** The button is off while the latest score shows a failing test or no channel. Limit: the gate is in the page, and a quick click before a new score arrives gets through.
 
@@ -76,7 +76,7 @@ Then open http://localhost:8080.
 
 ## Technical details
 
-- **Model:** the server posts the checked reply and the chosen tone to `/v1/chat/completions`, with no model name. It also passes on an address taken from the request. With no gateway set, you keep the checked reply and a note says the model is unavailable.
+- **Model:** the server posts the checked reply and the chosen tone to `/v1/chat/completions`, with no model name. It also passes on an address taken from the request. With no gateway set, the rewrite call returns the checked reply with a note that the model is unavailable. Limit: a reply to the rewrite that arrives after you change the question is shown under the new question.
 - **Privacy:** the server does not keep your settings. Your flags stay in the open page, and both are lost on reload.
 - **Data:** one product text, two policy texts and six shopper questions, all written in the code.
 - **Tests:** `tests/core.test.ts` covers the release gate, the fixes, rejected rewrites and the rewrite API.
