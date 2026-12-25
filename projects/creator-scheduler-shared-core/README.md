@@ -1,54 +1,95 @@
-# One shared core for sign-in, permissions, billing and notifications
+# Scheduling posts: one set of rules for web and phone
 
-A small scheduling tool for creators, built to show one idea: the web screen and the phone screen should not each decide who may do what. Both call one GraphQL API, and every request passes through the same sign-in check, role check, plan check, background publishing job and notification rules.
+[![Live demo](https://img.shields.io/badge/live-demo-2ea44f)](https://creator-scheduler-shared-core.demo.tanglement.ai)
+[![projects CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![License: Proprietary](https://img.shields.io/badge/license-proprietary-red.svg)](https://github.com/MarcBittner/ai-portfolio/blob/main/LICENSE)
+[![TypeScript](https://img.shields.io/badge/TypeScript-3178C6?logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
+[![Node.js](https://img.shields.io/badge/Node.js-5FA04E?logo=nodedotjs&logoColor=white)](https://nodejs.org/)
+[![GraphQL](https://img.shields.io/badge/GraphQL-E10098?logo=graphql&logoColor=white)](https://graphql.org/)
+[![pg-mem](https://img.shields.io/badge/database-pg--mem-336791)](https://github.com/oguimbal/pg-mem)
 
-**Live demo:** https://creator-scheduler-shared-core.demo.tanglement.ai (all data is made up and the social channels are simulated)
+A team plans social posts together. Not everyone may post, the free plan has limits, and publishing sometimes fails halfway. In this small scheduler those rules live in one server, so a web screen and a phone screen get the same answer.
 
-![The demo after the guided path](docs/screenshot.png)
+**Live demo: [creator-scheduler-shared-core.demo.tanglement.ai](https://creator-scheduler-shared-core.demo.tanglement.ai)**
 
-## Try it (about three minutes)
+The people, workspaces and posts are invented, and the social channels are simulated.
 
-1. Press the six guided steps in order, or pick a person yourself and use the forms.
-2. **A viewer cannot schedule.** Cleo, on the phone client, is refused with `ROLE_TOO_LOW`. The audit log records `mobile`.
-3. **Someone outside the workspace sees nothing.** Dev belongs to another workspace and gets `NOT_MEMBER`.
-4. **The free plan has limits.** Ben schedules three posts; the fourth is `PLAN_LIMIT`, and tiktok is `CHANNEL_NOT_ON_PLAN`.
-5. **A signed billing event upgrades the plan, once.** The same event sent again is ignored, and so is an older one that arrives late.
-6. **A lost channel reply publishes once.** The channel accepted the post but the answer never came back; the retry reuses the idempotency key.
-7. **A crashed worker is recovered, a dead channel notifies once.** The lease expires and the post goes out. A channel that stays down is retried with growing delays, then the author and the owner each get one failure notice. Cleo has muted email, so she only gets the in-app copy.
+![The scheduler with a request, the server's decision and the post table](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/creator-scheduler-shared-core/docs/main.webp)
 
-Use **Expired token** and **Tampered token** to see sign-in refuse a bad session.
+## Try it
 
-## What each rule does
+The demo is shared, so start clean.
 
-| Rule | Where it is decided |
+1. Press `Reset the demo data`. Then press `Cleo (viewer)`, `Mobile` and `Schedule`. The answer is DENIED ROLE_TOO_LOW, and the audit log shows the request came from mobile.
+2. Press `Ben (editor)`, type 30 in the minutes box, and press `Schedule` four times. Three posts are stored. The fourth is refused with PLAN_LIMIT.
+3. Press `Upgrade to pro`, then `Send the last event again`. You see "plan set to pro", then "duplicate event ignored".
+4. In the second dropdown pick `Channel accepts it but the reply is lost`, type 5 in the minutes box, and press `Schedule`. Press `Advance 5 min` twice. The post shows as published after 2 tries.
+
+## What it does
+
+| Part | What it does |
 |---|---|
-| Who are you | Signed session token with an expiry; a bad or missing one is `UNAUTHENTICATED` |
-| Which workspace | Membership row; another workspace's data is `NOT_MEMBER` |
-| What may you do | Role per action: viewer reads, editor schedules and cancels, owner manages billing |
-| What does the plan allow | Scheduled-post limit and channel list per plan, checked on every schedule |
-| Payment provider events | HMAC signature, event id recorded once, stale events ignored |
-| Publishing | Jobs claimed with a lease that expires if the worker dies, backoff of 2, 4, 8 minutes, four tries |
-| Notifications | One per person, kind and key, with per-person mutes; failures also reach workspace owners |
+| `Guided path (about three minutes)` | Six buttons that run ready-made sequences |
+| `1. Who is calling?` | Choose who calls, and from which client |
+| `2. Fern Studio: schedule a post` | Schedule a post and move the simulated clock |
+| `Payment provider events (signed)` | Upgrade, downgrade, repeat an event, fail a payment |
+| `The request and the decision` | Shows the server's answers |
+| `Posts in Fern Studio` | Status and tries of each post, and the last error of one not yet published |
+| `Notifications for the signed-in person` | Recorded in-app and email copies for the picked person, taken from the newest 30 |
+| `Audit log` | Recent entries from the permission check |
+
+## Why it is built this way
+
+- **Scheduling and cancelling share one permission check.** It tests sign-in, membership and role, and for a new post the plan. The limit: cancelling looks the post up before that check, and publishing later does not check again, so a post scheduled on pro still goes out after a downgrade.
+- **A repeated billing event id is ignored.** Ids are stored, and a plan change is skipped if its timestamp is not newer than the stored one. The limit: an event that errors midway still uses up its id.
+- **A retry after a lost reply reuses the same key.** The simulated channel looks the key up before storing a post. The limit: that channel is a table in the same database, not a real network.
+- **A stuck post is picked up again.** A post being published carries a lease of 5 simulated minutes; when it runs out, the next worker pass claims it. The limit: the crash is staged by a tag in the post text.
+- **Failed sends wait longer each time.** A temporary failure on the first, second or third try waits 2, 4 or 8 minutes; on the fourth it marks the post failed. A try lost to a crash counts. A rejected post fails at once. The author and the workspace owners get a notification.
+
+![A post retried after its reply was lost, then published](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/creator-scheduler-shared-core/docs/after.webp)
+
+## Architecture
+
+```mermaid
+flowchart LR
+  P[HTML page] --> G[GraphQL API]
+  P --> H[billing and clock endpoints]
+  G --> C[core rules]
+  H --> C
+  C --> D[(in-memory database)]
+  C --> S[simulated channel]
+```
+
+## Stack
+
+| Part | Choice |
+|---|---|
+| Language | TypeScript, run directly by Node.js with no build step |
+| Server | Node's built-in HTTP server |
+| API | GraphQL with `graphql` |
+| Queries | Drizzle ORM |
+| Database | pg-mem, a Postgres-style database held in memory |
+| Screen | One HTML file with its script inline |
 
 ## Run it
 
-Needs Node 22.18 or later.
+Tried on Node.js 22; the manifest asks for 22.18 or newer.
 
 ```bash
 cd projects/creator-scheduler-shared-core
-npm install
-npm start        # http://localhost:8080
+npm ci
 npm test
+npm start   # http://localhost:8080
 ```
 
 ## Technical details
 
-**Stack:** TypeScript on Node 22 (type stripping, no build step), GraphQL (`graphql-js` schema and resolvers), a Postgres-dialect database held in memory by [pg-mem](https://github.com/oguimbal/pg-mem), [Drizzle ORM](https://orm.drizzle.team/) for the tables and queries (the same Drizzle code runs on a real PostgreSQL through `drizzle-orm/node-postgres`), Docker.
+**Privacy.** `POST /api/login` hands out a token for any of the four demo people with no password, and `/api/state` shows the notifications and audit log without sign-in. Do not put real data in it.
 
-- `src/core.ts`: tokens, `authorize` (sign-in, membership, role, channel, plan limit; every decision is written to the audit table), billing intake, notifications and the publishing worker.
-- `src/graphql.ts`: the schema and resolvers. Resolvers hold no rules; they call `core.ts`, so a second client gets the same answers.
-- `src/db.ts`: Drizzle tables, the schema SQL and the seed data.
-- `src/server.ts`: `POST /graphql` (`Authorization: Bearer`, optional `x-client: mobile`), `POST /webhooks/billing` (header `x-signature`: hex HMAC-SHA256 of the body, demo secret in `src/core.ts`), `/api/tick` to move the simulated clock, `GET /health`.
-- The clock is simulated in whole minutes so the worker can be driven from the page. There is no real social network, payment provider or email; the demo secrets are public on purpose.
-- pg-mem has no `FOR UPDATE SKIP LOCKED` and no array row mode, so the claim is a plain select-then-update inside one transaction and `src/db.ts` adapts the driver; on a real PostgreSQL with several workers the claim should use `SKIP LOCKED`.
-- One embedded database is shared by all visitors, so requests run one at a time and **Reset** restores the seed.
+**Limits.** The server refuses POST bodies over 16 KB. One clock tick request can move at most 240 minutes. Requests that touch the schedule run one at a time. Data lives in memory and is lost on restart, and anyone can reset it.
+
+**API.** `POST /graphql` takes a bearer token and an optional `x-client: mobile` header. `POST /webhooks/billing` expects an HMAC-SHA256 signature in `x-signature`. Cancelling a post is available only through the API. A request with the header `x-quiet: 1` is checked but leaves no audit row.
+
+**Tests.** `npm test` covers tokens, roles, plan limits, billing replays, retries and lease recovery.
+
+**Not included.** A real social network, payment provider, email delivery, a phone app (the phone screen is a box on the page), or a way to change mutes and members.
