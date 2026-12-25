@@ -1,57 +1,92 @@
 # Digital banking error budget desk
 
-An SRE manager's desk for a cloud-native digital banking platform that serves credit unions. It tracks an SLO and error budget for each member service (transfers and bill pay, mobile deposit, core posting, member alerts), pages on burn rate, has a model investigate the incident, and only lets safe actions run after a named incident commander approves them. The postmortem comes out with the audit log and the SOC 2, PCI DSS and recovery controls each step supports.
+[![Live demo](https://img.shields.io/badge/live-demo-2ea44f)](https://digital-banking-error-budget-desk.demo.tanglement.ai)
+[![projects CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![License: Proprietary](https://img.shields.io/badge/license-proprietary-red.svg)](https://github.com/MarcBittner/ai-portfolio/blob/main/LICENSE)
+[![Python](https://img.shields.io/badge/Python-3776AB?logo=python&logoColor=white)](https://www.python.org/)
+[![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
 
-**Live:** https://digital-banking-error-budget-desk.demo.tanglement.ai
+When a bank's app starts failing, the person on call has to find the cause fast without making
+things worse. This app raises the alarm, shows the evidence, blocks some risky actions, such as a
+replay that could move money twice, and writes up the incident.
 
-All services, members, telemetry and incidents are fictional. Every production action is simulated.
+**Live demo: [digital-banking-error-budget-desk.demo.tanglement.ai](https://digital-banking-error-budget-desk.demo.tanglement.ai)**
 
-![The desk after a rollback](docs/screenshot.png)
+The bank services, members, measurements and incidents are invented. Actions are simulated.
 
-## Try it (about 3 minutes)
+![The incident board with the investigation result](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/digital-banking-error-budget-desk/docs/main.webp)
 
-1. The page opens on *Transfer errors after a release*. funds-transfer is paging; the other member services are quiet.
-2. Click **Run the investigation**. The rules give a verdict, the model gives its own, and the cited evidence lights up.
-3. Click **Route member transfers to transfer-rail-b**. It is blocked, with the reason. Then click **Roll the EKS deployment back**: it runs, and the 5-minute burn rate drops.
-4. Click **Write the postmortem** to get the timeline, follow-ups, a tamper-evident audit log and the controls each entry supports, ready for senior leadership or an auditor.
-5. Try the other incidents. A deploy near a transfer-rail outage is not blamed for it. Failed mobile deposits without an idempotency key cannot be replayed, because that could move a member's money twice. A two-minute spike pages nobody.
+## Try it
 
-## Why this fits a Manager, Site Reliability Engineering role
+1. The page opens on **Transfer errors after a release**. The funds-transfer row shows an alert of "page" and the other services are quiet.
+2. Press **Run the investigation**. A rules verdict appears and the cited evidence lights up.
+3. Press **Route member transfers to transfer-rail-b**. It is blocked, with the reason. Press **Roll the EKS deployment back to the previous image**. It is allowed, and the 5 minute burn rate drops.
+4. Press **Write the postmortem** to see the summary, timeline, follow-ups, audit log check and control table.
+5. Pick **Mobile deposit failures on a payday morning**, investigate, and press **Replay the failed requests**. It is blocked because some requests carry no idempotency key, so a replay could move money twice.
 
-- **Uptime, SLA compliance and error budgets for senior leadership:** each member service has an objective, a 30-day budget and multiwindow burn-rate alerts; the board is the report.
-- **Incident command:** the desk separates finding the cause from deciding what to change. Actions need a named approver, and the gate says why an unsafe one is refused.
-- **Policy compliance and audit readiness:** every step lands in a hash-chained log mapped to SOC 2, PCI DSS and recovery controls, so the postmortem doubles as audit evidence.
-- **AWS and automation:** Prometheus rules are generated from the SLOs, loaded into Amazon Managed Prometheus with Terraform, and an Argo Rollouts canary on EKS aborts a release that burns budget at paging speed.
+## What it does
 
-## Why it is built this way
+| Part | What it does |
+|---|---|
+| Pick an incident | Five prepared incidents |
+| SLOs and error budget | Objective, burn rate, budget left and alert for each of four services |
+| Investigate | A verdict from rules, a model's second reading and the evidence |
+| Act | Five possible actions, each allowed or blocked with a reason. The approver name is filled in and takes 2 to 40 characters |
+| Postmortem and control evidence | A written review, the audit log check and a table of controls |
+| Check the checker | Runs the rules and action gate on 40 variants |
 
-A bank cannot let a model decide what to do to member money movement. So code computes the burn rates, picks the verdict and holds the gate. The model adds a second reading that has to cite real evidence ids, and a summary whose numbers must match the computed facts. When the model disagrees or fails those checks, the page says so and the rules stand.
+## How the AI is kept honest
 
-This is a banking variant of [payments-error-budget-desk](../payments-error-budget-desk), which keeps its card-payments data.
+- **Rules decide what is allowed.** The action gate uses the cause found by code, not the model's. Limit: the approver name is not checked against a login, and two spaces count as a name.
+- **A model verdict is checked for form.** A text cause outside the list gets it rejected. Limit: the reasoning is not checked, and a reply of the wrong shape can fail the request.
+- **A model summary is checked for numbers.** Its ordinary digits are compared with the incident facts, and a draft that fails is replaced by one from code. Limit: commas are dropped and parts of clock times count, so some wrong numbers pass, as do numbers in words.
+- **The audit log is hash chained.** The postmortem recomputes the hashes and says whether they verify. Limit: the log is held in memory, and dropping the last entries or recomputing hashes would not be caught.
+
+![The postmortem with its audit log and controls](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/digital-banking-error-budget-desk/docs/after.webp)
+
+## Architecture
+
+```mermaid
+flowchart LR
+  B[Browser page] --> A[FastAPI app]
+  S[Seeded measurements] --> A
+  A --> R[Rules verdict and action gate]
+  A --> L[Audit log and postmortem]
+  A -.evidence and facts.-> G[Model gateway]
+  G -.verdict and summary.-> C[Checks]
+  C --> A
+```
+
+## Stack
+
+| Layer | Choice |
+|---|---|
+| Language | Python 3.11 or later |
+| Server | FastAPI with Pydantic, run by Uvicorn |
+| Page | One HTML file with its script inline |
+| Operations files | alert rules, Terraform, an Argo Rollouts canary |
+| Tests | pytest |
 
 ## Run it
 
+Needs Python 3.11 or later.
+
 ```bash
-pip install -e '.[dev]'
-uvicorn bankdesk.api:app --port 8080
-pytest -q && python -m bankdesk.evaluate
+cd projects/digital-banking-error-budget-desk
+python3 -m venv .venv
+.venv/bin/pip install -e ".[dev]"
+.venv/bin/pytest -q
+.venv/bin/python -m bankdesk.evaluate
+.venv/bin/uvicorn bankdesk.api:app --port 8080
 ```
 
-Without `LLM_GATEWAY_URL` it runs on the rules alone and says so on the page.
+Then open http://localhost:8080. To use a model, set `LLM_GATEWAY_URL` to a gateway that takes chat requests with no key and no model name. Without it, the rules run alone and the page says so.
 
 ## Technical details
 
-| Part | File |
-|---|---|
-| SLOs, multiwindow burn-rate alerts (14.4x over 1h and 5m, 6x over 6h and 30m, 1x over 3d and 6h), rule generation | `src/bankdesk/slo.py` |
-| Seeded three-day telemetry for five incident classes | `src/bankdesk/sim.py` |
-| Rules verdict, model prompt, reply validation | `src/bankdesk/investigate.py` |
-| Action gate and simulated execution | `src/bankdesk/gate.py` |
-| Hash-chained audit log, postmortem, control mapping | `src/bankdesk/record.py` |
-| Regression gate over 40 variants | `src/bankdesk/evaluate.py` |
-
-- `deploy/rules.yaml` is generated from the SLO definitions (a test keeps them in step) and passes `promtool check rules`. It expects a counter `banking_requests_total{service, outcome}`, for example from OpenTelemetry.
-- `deploy/terraform` loads those rules into Amazon Managed Prometheus (`terraform validate` passes; it has not been applied). `deploy/k8s/canary.yaml` is an Argo Rollouts canary that aborts on burn rate; it has not been run on a cluster.
-- Model calls go through an OpenAI-compatible gateway; the page shows which model and tier answered.
-- The eval scores the rules and gate on synthetic variants written alongside them. It catches regressions; it says nothing about accuracy on real incidents.
-- The control mapping is illustrative, not an audit opinion. Incident sessions live in memory.
+- **Alerts:** an alert fires when both of its windows burn too fast: 14.4 times over 1 hour and 5 minutes, 6 times over 6 hours and 30 minutes, and 1 time over 3 days and 6 hours. The last raises a ticket, not a page.
+- **Operations files:** `deploy/rules.yaml` is generated from the objectives, and a test keeps them in step. The files under `deploy` were not applied to a cloud account or cluster here.
+- **Privacy:** no database. A model call sends invented evidence or facts and a random incident id as the visitor id. A typed approver name is kept in memory, in the audit log and the written review.
+- **Sessions:** kept in memory, and the oldest are dropped past 200.
+- **Evaluation:** the variants were written alongside the rules. It checks expected causes and that listed unsafe actions are blocked, not that safe ones are allowed. It says nothing about real incidents.
+- **Controls:** the mapping to control names is an illustration, not an audit opinion.
