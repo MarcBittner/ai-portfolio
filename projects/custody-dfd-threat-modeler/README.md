@@ -1,43 +1,94 @@
-# custody-dfd-threat-modeler
+# Threat review for a Bitcoin custody design
 
-[![projects-ci](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
-[![Python 3.11+](https://img.shields.io/badge/python-3.11%2B-blue)](https://www.python.org/)
-[![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
+[![Live demo](https://img.shields.io/badge/live-demo-2ea44f)](https://custody-dfd-threat-modeler.demo.tanglement.ai)
+[![projects CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![License: Proprietary](https://img.shields.io/badge/license-proprietary-red.svg)](https://github.com/MarcBittner/ai-portfolio/blob/main/LICENSE)
+![Python 3.11+](https://img.shields.io/badge/Python-3.11+-3776AB?logo=python&logoColor=white)
+![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white)
 
-A threat-modeling workbench for a Bitcoin custody backend. You work on the data-flow diagram itself: every service, store and signer, and every flow between them, with the controls each one has today. The tool derives the STRIDE threats from that picture, scores them, says SHIP or HOLD for the design, and lists the single changes that remove the most exposure. Change a control and the whole model re-runs, so a security architect and a backend team can argue about the design with numbers in front of them.
+A team that holds Bitcoin for customers has to decide whether a design is safe enough to
+build. This app lists the security threats in a description of the system, scores them,
+says ship or hold, and shows which single change helps most.
 
-Synthetic systems only: a fictional custody platform and a fictional Lightning payout add-on; no real chain, keys or funds.
+**Live demo: [custody-dfd-threat-modeler.demo.tanglement.ai](https://custody-dfd-threat-modeler.demo.tanglement.ai)**
 
-## Try this (about 3 minutes)
+The systems are invented. No real chain, keys or funds are involved.
 
-1. **Load "Withdrawal path v1".** Customer app, withdrawal API, PSBT builder, signing service, ledger and node, as a team might first draw them. The verdict is HOLD: the signing key is not in an HSM, the signer has no policy checks and a single signature, and the unsigned PSBT can be swapped between builder and signer. Every threat shows its STRIDE class, likelihood × impact, the control that removes it and framework references.
-2. **Press Apply on the top suggested change.** The list is computed, not written: each candidate change is applied to a copy of the design and the exposure re-measured. Read how much exposure it removed, and the "since you loaded it" line.
-3. **Load "Withdrawal path v2".** The same path after review: mTLS, object-level authorization, field encryption, an HSM-backed 2-of-3 signer. One High threat is left: the ledger restore was never rehearsed. SHIP WITH CONDITIONS. Set `restore_tested` to true and it becomes SHIP.
-4. **Load "Lightning hot wallet add-on"** (a new product, reviewed before build) and change `keys_in_hsm`, `quorum` or a flow's `signed` yourself. Download the register as CSV, or write the design review note.
+![A withdrawal design with its verdict, exposure score and suggested changes](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/custody-dfd-threat-modeler/docs/main.webp)
+
+## Try it
+
+1. Press **Load** in the card **Withdrawal path v1 (as drawn by the team)**. The verdict is HOLD, with critical threats and an exposure score of 314.
+2. Under "Biggest wins", press **Apply** on the first row. Exposure drops to 294, and a line counts what closed since you loaded the design.
+3. Press **Load** in the card **Withdrawal path v2 (after the first review)**. One threat is left and the verdict is SHIP WITH CONDITIONS.
+4. In the ledger's row, set `restore_tested` to true. The verdict becomes SHIP.
+5. Press **Design review note** to read the written summary, or **Download CSV** for the full list.
+
+## What it does
+
+- **Components and flows:** the design as two tables. Change a setting, such as whether a signing key is in a hardware security module, and the model runs again.
+- **Result:** the verdict, the open exposure (the sum of likelihood times impact), and counts by rating and by STRIDE, a common set of six threat types.
+- **Biggest wins:** up to five single changes, ordered by how much exposure each removes.
+- **Threat register:** every threat with its control and framework references. Open ones also get a number of days to fix.
+
+The page edits settings only. It does not draw a diagram, and it has no button to add a
+component. A new design can be sent to the API.
 
 ## Why it is built this way
 
-- **The diagram is the input.** Threats are generated per element: spoofing and tampering on flows into the key zone, information disclosure on stores and flows, elevation of privilege on processes and signers. Nothing is typed in by hand, so a new service gets a threat model the moment it is drawn.
-- **Backend and data security are first-class.** Rules cover object-level authorization, input validation at trust boundaries, field-level encryption of personal data and balances, restore rehearsal, audit trails, least-privilege roles, HSM-held keys, signing policy and multisig quorum.
-- **Exposure is a number you can move.** Likelihood rises when a flow starts on the internet; rating sets the due date (Critical 7 days, High 30, Medium 90, Low 180). The verdict is a plain rule: HOLD on any Critical or three Highs.
-- **Mitigated stays visible.** A threat whose control is in place stays in the register as mitigated, so a reviewer sees what was considered, not only what is open.
-- **No model in the loop.** Every verdict and score is deterministic and tested; there is nothing to hallucinate.
+- **Threats come from the design.** Rules run over flows, processes, stores, signers and outside parties, so a component sent through the API with its settings is scored by the same rules. They read what the design declares, not a real system.
+- **The verdict is a fixed rule.** Any open critical threat means HOLD, and so do three high ones. A remaining high or medium means SHIP WITH CONDITIONS. No model is involved.
+- **A suggested change is measured before it is shown.** The app applies it to a copy of the design and scores the copy. It tries one setting at a time, not combinations.
+- **Threats that are not open stay visible.** The register keeps them, marked mitigated. Plain traffic inside one zone shows there as mitigated.
 
-What it does not do: assess a real system, read infrastructure or cloud configuration, or replace a reviewer. The rules match the declared shape of a design; the framework references are a starter mapping, not an audit result.
+![The suggested changes after one has been applied](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/custody-dfd-threat-modeler/docs/after.webp)
 
-## Run locally
+A threat scores higher when its flow starts on the internet, or when an internet flow
+reaches the component. The rating sets the days allowed for a fix: 7 for critical, 30 for high and
+90 for medium.
+
+## Architecture
+
+```mermaid
+flowchart LR
+  B[Browser page holds the design] -->|JSON| A[FastAPI app]
+  A --> V[Design checks]
+  V --> R[Threat rules]
+  R --> S[Scores and verdict]
+  R --> N[Try each fix on a copy]
+  S --> B
+  N --> B
+  S --> X[CSV and review note]
+```
+
+## Stack
+
+| Layer | Choice |
+|---|---|
+| Server | Python 3.11+, FastAPI, Pydantic, Uvicorn |
+| Page | One static HTML page with an inline script, no build step |
+| Storage | No database; the design travels with each request |
+| Tests | pytest, Ruff |
+
+## Run it
+
+Needs Python 3.11 or later and a Unix shell.
 
 ```bash
 cd projects/custody-dfd-threat-modeler
 ./run.sh setup
-./run.sh serve   # http://127.0.0.1:8079
 ./run.sh test
+./run.sh serve
 ```
+
+Then open http://127.0.0.1:8079.
 
 ## Technical details
 
-- Python 3.11, FastAPI, pydantic; no database, state lives in the request. Single static page, no build step.
-- `model.py`: component and flow schema with allowed values, three sample designs, validation (unknown zone, kind, field value or flow endpoint is a 422).
-- `engine.py`: 17 rules over flows, processes, stores, signers and external parties (OWASP API/ASVS, NIST 800-53 and CIS references); `analyze`, `next_changes` (applies each candidate change to a copy and measures), `compare`, CSV register and design-review note.
-- API: `GET /health`, `GET /api/samples`, `GET /api/samples/{key}`, `GET /api/schema`, `POST /api/analyze`, `POST /api/apply`, `POST /api/compare`, `POST /api/register.csv`, `POST /api/review.md`.
-- Tests: `tests/` (each signer control on its own, internet-exposure likelihood, suggested change removes exactly the measured exposure, sample verdicts, validation, exports, API round trips). CI: `projects-ci`.
+- **Privacy:** there are no accounts, and the server keeps no design between requests. The page holds it, so a reload starts over.
+- **Sample designs:** two versions of a withdrawal path and a Lightning payout add-on.
+- **API:** `POST /api/analyze`, `/api/register.csv` and `/api/review.md` take a design. `/api/apply` takes a design and a change, and `/api/compare` takes two designs. `GET /api/samples` lists the samples.
+- **Input checks:** an unknown zone, kind or flow end gets HTTP 422, as does an unknown text value for a setting with a drop-down. Some bodies of the wrong shape, such as a component that is not an object, end in a server error.
+- **References:** each rule names OWASP, NIST or CIS entries. They are a starting map, not an audit result.
+- **Tests:** `tests/` covers the sample designs, each signer control, the internet likelihood rule, the measured changes, the exports and the API.
+- **Not included:** reading real infrastructure or cloud settings, assessing a real system, or replacing a reviewer.
