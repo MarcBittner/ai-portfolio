@@ -1,33 +1,92 @@
-# eng-org-handoff-readiness
+# Engineering org handoff readiness
 
-When a new technical leader takes over an engineering team that handles medical records, the first week produces a list: which systems exist, who holds the keys, which runbooks have ever been used by someone other than their author, which releases have a test in front of them, and whether the people interviewing candidates agree with each other. This demo is that list as a working board, with a model that helps write the follow-up and code that checks what it wrote.
+[![Live demo](https://img.shields.io/badge/live-demo-2ea44f)](https://eng-org-handoff-readiness.demo.tanglement.ai)
+[![projects CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![License: Proprietary](https://img.shields.io/badge/license-proprietary-red.svg)](https://github.com/MarcBittner/ai-portfolio/blob/main/LICENSE)
+[![Python 3.11](https://img.shields.io/badge/Python-3.11-3776AB?logo=python&logoColor=white)](https://www.python.org/)
+[![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
 
-The data is a made-up litigation-data platform: 12 systems, 7 of them holding medical records. Nothing is real.
+A new technical leader takes over a team that handles medical records and needs to know what is
+fragile. This board lists who holds the keys, which runbooks were tested, which releases have a gate,
+and whether interviewers agree.
 
-**Live:** https://eng-org-handoff-readiness.demo.tanglement.ai
+**Live demo: [eng-org-handoff-readiness.demo.tanglement.ai](https://eng-org-handoff-readiness.demo.tanglement.ai)**
 
-## Try it (about three minutes)
+The platform, its people and all its data are invented.
 
-1. **Readiness.** Seven milestones for days 30, 60 and 90 start at 0 of 7 met. Press **Mark fixed** on *S02 document-store: root credential held by one person*. The credential milestone moves from 4 to 5 of 12 and the score rises. Fixing the missing runbook on S03 does not make it clean: the runbook now exists but has never been exercised by someone else, so a new finding appears.
-2. Press **Draft next step** on S08 (partner portal). Code states the findings. The model words one sentence for the owning team. Code rejects the sentence if it adds a number, weakens a control, or does not start with the owning team. The page says which model tier answered, and shows a rejected draft rather than hiding it.
-3. **Release gates.** The record summarizer v15 is blocked by a labelled eval set: dosage 7 of 10 (minimum 90%) and one leaked identifier on 8 cases (no leaks allowed). v14 is allowed. A settlement load is blocked by a reconciliation: 33 rows missing and totals off by 750.
-4. **Hiring loop.** One interviewer scores 0.55 above the panel average. Candidate 1 is a hire on raw votes (2 of 3) and not after calibration (1 of 3). Press **Draft debrief**: the draft must name the weakest dimension and agree with the verdict computed in code.
-5. **Decision record.** Press **Draft limitations**. The draft must cite the unsigned vendor agreement and the measured leak, and may cite only the listed fact ids.
-6. **Check the checks.** Sixteen labelled system cases for the finding rules, and eleven scripted model replies for the draft checks.
+![Readiness board with milestones and open findings](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/eng-org-handoff-readiness/docs/main.webp)
 
-## Why it is built this way
+## Try it
 
-- **Code decides, the model drafts.** Findings, milestone counts, gate verdicts and hire votes are plain functions. The model writes one or two sentences and never changes a number.
-- **A draft that fails a check is shown as rejected.** Silent fallbacks hide whether the model helps.
-- **Release gates are evidence, not opinion.** The summarizer gate is a labelled eval set with per-class minimums; the data gate reconciles rows and totals. Both give a plain allow or block with reasons.
-- **Small on purpose.** One container, no database; a visitor's "fixed" list lives in their browser.
+1. The **Readiness** screen opens first, with 0 of 7 milestones met. Press **Mark fixed** on the S02 document-store credential finding. The credential milestone moves from 4 to 5 of 12.
+2. In the system map, press **Draft next step** on S08. You see its findings and, with a model server, a sentence marked accepted or rejected.
+3. Open **Release gates**. Summarizer v15 is blocked: dosage 7 of 10 against a minimum of 90%, and one leaked identifier. A settlement load is blocked: 33 rows are missing.
+4. Open **Hiring loop** and press **Draft debrief** for Candidate 1. Raw votes say hire (2 of 3); calibrated votes say no hire (1 of 3).
+5. Open **Decision record** and press **Draft limitations**. Then open **Check the checks** to see the labelled cases.
+
+## Screens
+
+| Screen | What it shows |
+|---|---|
+| Readiness | Milestones for days 30, 60 and 90, findings, and a system map |
+| Release gates | Two summarizer releases by test class, and two data loads |
+| Hiring loop | Interviewer offsets, raw and calibrated votes, and a debrief draft |
+| Decision record | The facts for one pending decision, and a limitations draft |
+| Check the checks | Labelled rule cases and scripted model replies against the draft checks |
+
+## How the AI is kept honest
+
+- **Code computes findings and verdicts.** Milestones, gates and votes are plain functions. The model only words draft text.
+- **A next step is screened.** Reasons to reject include digits not found in the prompt, a listed word such as "waive" or "fully", a square bracket, and not opening with the letters of the owning team's name (Platform when there is no owner). Digits match as text, so on S08 a 9 passes because the prompt holds 90. A weakening in other words also passes.
+- **A limitations draft must cite both blockers.** It needs the unsigned agreement and the measured leak by fact id, and no unknown id in square brackets. A sentence saying the agreement is signed passes.
+- **A debrief is checked against the vote.** It must contain the first word of the weakest dimension, even inside a longer word. A phrase test looks for the opposite verdict. "Recommend hiring" slips past on a no-hire candidate.
+
+![Release gates blocking the newer summarizer](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/eng-org-handoff-readiness/docs/after.webp)
+
+## Architecture
+
+```mermaid
+flowchart LR
+  B[Browser page] --> A[FastAPI app]
+  D[Invented data] --> E[Rules and gates]
+  A --> E
+  A --> J[Draft jobs in memory]
+  J -->|facts| M[Model server, optional]
+  M -->|draft| C[Draft checks]
+  C --> J
+```
+
+## Stack
+
+| Layer | Choice |
+|---|---|
+| Server | Python 3.11 or newer, FastAPI, Uvicorn, Pydantic |
+| Screen | One static HTML page |
+| State | Fixes in the open page, drafts in server memory |
+| AI | An optional model server, set with `LLM_GATEWAY_URL` |
+| Tests | pytest |
+
+## Run it
+
+Needs Python 3.11 or newer.
+
+```bash
+cd projects/eng-org-handoff-readiness
+python3 -m venv .venv && . .venv/bin/activate
+pip install -e ".[dev]"
+pytest
+uvicorn eoh.api:app --port 8080
+```
+
+For model text, set `LLM_GATEWAY_URL` to the base address of a server that answers `/v1/chat/completions` without a key or a model name.
 
 ## Technical details
 
-- Python 3.11, FastAPI, one static page. API: `GET /health`, `POST /api/readiness` (body: list of fix ids), `GET /api/gates`, `GET /api/hiring`, `POST /api/step/{system}`, `POST /api/decision/D1`, `POST /api/debrief/{candidate}`, `GET /api/job/{id}`, `GET /api/check`.
-- Findings rules (`engine.py`): credential held by a person, no owner, no runbook, runbook not exercised by a second person, no named on-call, missing release gate for the system kind (acceptance for services, reconciliation for data, eval set for models), and for PHI systems: no audit log, no encryption at rest, access review older than 90 days.
-- Calibration: each interviewer's mean minus the panel mean; a vote is a candidate mean at or above 3.0 after removing that offset; 2 of 3 votes is a hire.
-- Model access goes through the shared llm-gateway (`LLM_GATEWAY_URL`), temperature 0, 70 tokens, polled as a background job. On the gateway's offline tier no draft is produced and the page says so.
-- Eval gate input is recorded outputs of two summarizer releases on a labelled set of 36 cases; no model runs live for it. The self-test cases were written by the author, so they are a regression gate, not a claim about other systems.
-- Tests: `pytest -q` (engine, draft checks, API with a stubbed gateway). Lint: `ruff check src tests`.
-- Deploy contract: `Dockerfile`, `$PORT`, `GET /health`, `oracle.conf` (192 MB).
+- **Privacy:** the data is invented. With a model set, it receives the facts for a draft and a caller address, which a request header can override. The server keeps recent draft jobs in memory, and a job id reads one.
+- **Data:** 12 systems, 7 of them holding medical records.
+- **Gates:** the release gate reads pass or fail marks written into the code for 36 cases; no summarizer runs. A verdict is shown and stops no deploy. The load check compares row counts and summed totals, so errors that cancel pass.
+- **Calibration:** each interviewer's average minus the panel's is removed, a vote is an adjusted average, rounded to two decimals, of 3.0 or more, and two votes of three hire.
+- **Fixes:** eight findings have a **Mark fixed** button. A reload clears them.
+- **Model failures:** with no server, a failed call or the server's offline tier, no draft is accepted.
+- **Tests:** 19 tests cover the rules, gates, calibration, draft checks and the API with a stubbed model. The labelled cases were written by the author.
+- **Not included:** connections to real systems, sign-in, storage.

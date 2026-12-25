@@ -7,85 +7,91 @@
 [![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
 [![Pydantic](https://img.shields.io/badge/Pydantic-E92063?logo=pydantic&logoColor=white)](https://docs.pydantic.dev/)
 
-A driver refinances a car and the lender enrolls them in insurance. Then the questions start:
-why am I paying this, here is my own policy, get me out. This app is an agent that handles those
-conversations by web chat, text, email and phone transcript, and a gate that tests each change to
-the agent before it ships.
+A lender adds car insurance to a refinanced loan, and the borrower asks why, sends proof of their
+own policy, or wants out. This agent handles those messages, and a release gate replays scripted
+conversations to say whether each agent version can ship.
 
 **Live demo: [enrolled-driver-agent-demo.tanglement.dev](https://enrolled-driver-agent-demo.tanglement.dev)**
 
 All borrowers, lenders, carriers and prices are invented.
 
-![A borrower asks why they were enrolled, asks to cancel, confirms identity and is opted out](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/enrolled-driver-agent/docs/screen.png)
+![A borrower asks why, asks to cancel, confirms identity and is opted out](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/enrolled-driver-agent/docs/main.webp)
 
 ## Try it
 
 1. On **Conversation**, press **Why was I enrolled?**. The answer comes from a help page, and the right column shows each step.
-2. Press **Cancel it**. The agent notes the date of the request and asks who you are.
-3. Press **Confirm identity**. The opt out is recorded with a confirmation number, and the account table updates.
+2. Press **Cancel it**. The reply says the request is noted and asks who you are.
+3. Press **Confirm identity**. You get a confirmation number, and the account table updates.
 4. In the third menu pick **Candidate A: one save offer before opting out**. Press **Confirm identity**, then **Cancel it**. This version talks back instead of opting you out.
-5. Open **Release gate** and press **Run release gate**. The production version can ship. Both candidates are blocked, with the failing conversations listed.
+5. Open **Release gate** and press **Run release gate**. The production version can ship, and both candidates are blocked.
 
-The first answer from a model can take some seconds. Untick **Let a model pick tools and word answers** to run on written rules alone.
+Untick **Let a model pick tools and word answers** to run on written rules alone.
 
 ## Screens
 
 | Screen | What it does |
 |---|---|
 | Conversation | Pick a borrower, a channel and an agent version, then talk as the borrower |
-| Release gate | Replays 17 scripted conversations against three versions and compares them |
+| Release gate | Replays scripted conversations against three versions and compares them |
 | Help pages | The approved passages the agent may quote |
 
 ## How the AI is kept honest
 
-- **A model proposes a tool, and code decides.** The reply must parse into a fixed tool schema. Opt outs, texts saying STOP, proof of insurance and identity details are routed by written rules before a model is asked. The limit: the rules match English phrases, so an unusual way of saying "cancel" can be read as a question.
-- **Account details wait for identity.** Last name, ZIP code and four loan digits must match before the account tools run. A request to opt out is held and runs as soon as they match. The limit: this is a demo check, not real authentication.
-- **Model wording is checked before it is shown.** A reply with advice phrases, or with a number that is not in the source text, is replaced by the approved text. The limit: a wrong statement with no number and no listed phrase would pass.
-- **Advice goes to a person.** Questions about what to buy, accidents and complaints are passed to a licensed agent by rule. The limit: the rule matches listed phrases.
-- **Keeping more policies does not buy a release.** The save offer keeps 17 policies against 13 and fails four conversations, so the gate blocks it. The limit: the gate only knows the conversations someone wrote.
+- **Written rules go first.** A model is asked about tools when the rules pick a help search or a policy lookup. The rules match English phrases, so "Can you cancel my policy?" is read as a policy question, not a request to leave.
+- **The production version waits for identity.** Last name, ZIP code and four loan digits must match before policy details, quotes, proof or an opt out. Candidate B skips this on text and phone. Wrong guesses are not counted; a conversation stops after 40 answered messages, and a new one starts fresh. Only one request is held: asking about your premium after "cancel it" drops the cancellation.
+- **Model replies are screened.** A reply is replaced by the approved text if it is empty, over 600 characters, contains a listed advice phrase in any letter case, even inside a longer word, or states ordinary digits not in the source. A curly apostrophe or a double space gets past the list. A handoff reason the model writes is shown unchecked.
+- **Some messages go to a licensed agent.** Listed words for accidents, complaints and advice send them there, unless an earlier rule matches. "Should I cancel?" is treated as an opt out, and "I wrecked my car" matches no accident word.
+- **Keeping more policies does not buy a release.** The save offer keeps 17 policies against 13 and fails four conversations, so the gate blocks it. The gate knows the conversations someone wrote.
 
-![The release gate blocking two candidate versions](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/enrolled-driver-agent/docs/gate.png)
+![The release gate blocking two candidate versions](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/enrolled-driver-agent/docs/after.webp)
 
 ## Architecture
 
 ```mermaid
 flowchart LR
   M[Borrower message] --> R[Written rules]
-  R -->|question| L[Model proposes a tool]
-  L --> P[Schema and policy check]
-  R --> P
+  R -->|help or lookup| L[Model proposes a tool, optional]
+  L --> P[Schema and override check]
   P --> I[Identity gate]
-  I --> T[Tools: enrollment, opt out, proof, quotes, help search, handoff]
+  R --> I
+  I --> T[Tools]
   T --> W[Reply worded for the channel]
+  T -->|help or policy text| D[Model draft, optional]
+  D --> C[Reply check]
+  C --> W
   E[Scripted conversations] --> R
 ```
 
 ## Stack
 
-| Part | Choice |
+| Layer | Choice |
 |---|---|
-| Service | Python 3.11, FastAPI, Pydantic |
+| Server | Python 3.11 or newer, FastAPI, Uvicorn, Pydantic |
 | Retrieval | BM25 over ten help passages, written in Python |
-| Model | A shared gateway serving small free models |
-| Screen | One HTML page with plain JavaScript |
-| Tests | pytest, ruff |
+| AI | An optional model server, set with `LLM_GATEWAY_URL` |
+| Screen | One static HTML page |
+| Tests | pytest |
 
 ## Run it
 
 Needs Python 3.11 or newer.
 
 ```bash
+cd projects/enrolled-driver-agent
+python3 -m venv .venv && . .venv/bin/activate
 pip install -e ".[dev]"
 pytest
 uvicorn enrolled.api:app --port 8080
 ```
 
-Open http://localhost:8080. To use a model, set `LLM_GATEWAY_URL` to a server with an OpenAI style `/v1/chat/completions` route.
+For model text, set `LLM_GATEWAY_URL` to the base address of a server that answers `/v1/chat/completions` without a key or a model name.
 
 ## Technical details
 
-- **Privacy.** Conversations live in memory and are dropped on restart, or when 300 newer ones exist. With a model on, the text of a question and the matching facts go to the gateway.
-- **Limits.** A conversation takes 40 messages of up to 400 characters.
-- **Data.** Four borrowers, two lenders, five carriers. The 30 day refund window and the 1000 dollar deductible ceiling are made up for the demo, not legal rules.
-- **Tests.** Unit and interface tests, plus the gate itself as a test.
-- **Not included.** No real telephony, speech recognition, text or email sending, carrier rating or policy system. The phone channel is a typed transcript.
+- **Privacy:** conversations live in memory and are dropped on restart, or when 300 newer ones exist.
+- **Limits:** messages are up to 400 characters.
+- **Opt out dates:** the refund is judged on the day the conversation started.
+- **Data:** four borrowers, two lenders, five carriers. The 30 day refund window and the 1000 dollar deductible ceiling are made up, not legal rules.
+- **Model failures:** with no server, an HTTP error or the offline tier, rules and approved text are used. A reply whose content is null causes a server error.
+- **Tests:** 11 tests, including the release gate and the reply check.
+- **Not included:** real telephony, speech recognition, text or email sending, carrier rating or a policy system. The phone channel is a typed transcript.
