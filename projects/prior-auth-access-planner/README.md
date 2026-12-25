@@ -1,39 +1,89 @@
 # Prior-authorization and copay access planner
 
-A specialty prescription is stuck behind three problems at once: the insurer wants a prior authorization (and may already have denied one), the monthly copay is more than the patient can pay, and the next dose is only days away. This demo drafts the access plan for a case and checks every part of it against the rules a patient-access team works under: which submission route applies, whether the required labs are attached, which copay-assistance program the patient is actually eligible for, and whether a bridge supply is needed to cover the wait. Patients, insurers and numbers are invented.
+[![Live demo](https://img.shields.io/badge/live-demo-2ea44f)](https://prior-auth-access-planner.demo.tanglement.ai)
+[![projects CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![License: Proprietary](https://img.shields.io/badge/license-proprietary-red.svg)](https://github.com/MarcBittner/ai-portfolio/blob/main/LICENSE)
+[![Python 3.11](https://img.shields.io/badge/Python-3.11-3776AB?logo=python&logoColor=white)](https://www.python.org/)
+[![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
 
-Live: https://prior-auth-access-planner.demo.tanglement.ai
+A patient needs a costly medicine, but the insurer wants approval first, the monthly copay is
+too high, and the next dose is days away. This app checks a draft plan for getting the medicine,
+proposes its own plan, and refuses to approve a plan that fails its checks.
 
-## Try it (about three minutes)
+**Live demo: [prior-auth-access-planner.demo.tanglement.ai](https://prior-auth-access-planner.demo.tanglement.ai)**
 
-1. Open the first case: a Medicare patient whose draft names a manufacturer copay card and whose next dose is in 3 days. The checks list what is wrong (card not allowed with Medicare, labs missing, copay still too high).
-2. Press "Ask the model" for a proposed plan. A blocked plan is shown with the reason; a passing one can be approved.
-3. Press "Use the rule planner" to see the no-model answer for the same case (expedited route, foundation grant, labs attached).
-4. Press "Try a risky change by hand" and then Approve: the guard refuses it and says which rule it broke.
-5. Open the "Medicare denial" case: the route becomes an appeal, the free-drug program is the only one that fits, and a bridge supply is added because the appeal takes longer than the supply lasts.
-6. Press "Run evaluation" for the scored offline checks.
+All patients, insurers and numbers are invented. This is not medical or legal advice.
 
-## Run it
+![A Medicare case with its blocking findings](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/prior-auth-access-planner/docs/main.webp)
 
-```bash
-pip install -e ".[dev]"
-uvicorn paplanner.api:app --reload          # http://127.0.0.1:8000
-LLM_GATEWAY_URL=http://localhost:8080 uvicorn paplanner.api:app   # with a model
-python -m paplanner.evaluate                # per-class scores, exit 1 on regression
-pytest -q
-```
+## Try it
+
+1. Press **Medicare patient, copay card picked, next dose in 3 days**. You see four blocking findings: the lab results are missing, a manufacturer card is not allowed with Medicare, the patient would still pay $1,500 a month, and the medicine runs out before the decision.
+2. Press **Use the rule planner**. It proposes an expedited request, labs attached and a foundation grant. Press **Approve** to see the plan and the audit log. **Ask the model** asks a language model instead, and its plan goes through the same checks.
+3. Press **Try a risky change by hand**, then **Approve**.
+4. Press **Medicare denial, appeal needed, $3,000 copay**, then **Use the rule planner**. The plan is an appeal, with the free-drug program and a bridge supply to cover the wait.
+5. Press **Run evaluation** to see the scored checks that run without a model.
+
+## What it does
+
+The main screen is one page with these parts.
+
+| Part | What it does |
+|---|---|
+| Pick a case | Four ready cases, with fields you can edit |
+| What the checks find | Decision wait, monthly cost, days without medicine and blocking findings |
+| Proposed change | A plan from the model, the rule planner or your risky change, with each check marked pass or FAIL |
+| Approved output | The approved plan as text, and the latest audit log entries |
+| Evaluation (offline paths) | Scores the analysis, the checks and the rule planner |
 
 ## Why it is built this way
 
-- **The model drafts, the rules decide.** Route, program eligibility and wait-versus-supply are plain arithmetic and policy; none of it depends on the model being right.
-- **Honest labelling.** The page says whether the model or the rule planner answered, and which model tier.
-- **Every change is checked before approval.** A plan that removes attached labs, drops a bridge request or names an ineligible program is blocked, whoever proposed it.
-- **Works with no model at all.** Every model step has a rule-based path, so tests and the evaluation give the same numbers every run.
+- **Code decides what can be approved.** The server runs the checks on each proposed plan and answers a request to approve a blocked one with an error. The limit: it checks the case as the page sends it, so a wrongly entered case gives a wrong result.
+- **A plan may not remove attached labs or a bridge request.** Either change fails a check. The limit: other draft choices, such as the copay program, may change, and you can edit the draft first.
+- **The model gets a second try.** When its text cannot be read, or the plan in it is blocked, it is asked once more, with feedback. The limit: if the gateway itself fails or says it is offline, there is no second try.
+- **It works without a model.** With no model gateway set, or one that refuses the connection, the rule planner answers and the page says so. The limit: a badly written gateway address or a badly shaped reply can still cause an error.
+
+![A risky change blocked, with the failed checks listed](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/prior-auth-access-planner/docs/after.webp)
+
+## Architecture
+
+```mermaid
+flowchart LR
+  B[Browser page] --> A[FastAPI app]
+  A --> R[Access rules and checks in domain.py]
+  A --> P[Propose loop in kit.py]
+  P -->|optional| G[Model gateway]
+  P --> R
+  A --> M[(Proposals and audit log in memory)]
+```
+
+## Stack
+
+| Layer | Choice |
+|---|---|
+| Server | Python 3.11, FastAPI, Pydantic, Uvicorn |
+| Page | One HTML file with an inline script |
+| Data | No database; memory only |
+| Tests | pytest, plus a scored evaluation |
+
+## Run it
+
+Needs Python 3.11 or newer. Run these from this folder, inside a virtual environment.
+
+```bash
+pip install -e ".[dev]"
+pytest -q
+python -m paplanner.evaluate          # exits 1 if a case fails
+uvicorn paplanner.api:app --reload    # http://127.0.0.1:8000
+```
+
+To use a model, set `LLM_GATEWAY_URL` before starting. The gateway must accept an OpenAI-style chat request at `/v1/chat/completions` with no key and no model name. Without it the rule planner answers.
 
 ## Technical details
 
-- Python 3.11, FastAPI, one static page, no database. Proposals and the audit log live in memory.
-- `domain.py`: the case fields, the access rules (step therapy, denial appeal, urgency, program eligibility, out-of-pocket ceiling, decision time versus days left), the guard checks, the rule planner and the evaluation cases.
-- Rules are simplified illustrations of public program categories (manufacturer cards, foundation grants, free-drug programs); they are not payer-specific or legal guidance.
-- `kit.py`: the propose, verify, retry loop (two attempts, the second one gets the rejection reasons), strict JSON parsing, and the gateway client. Model calls go through the shared gateway (`LLM_GATEWAY_URL`); an offline or unreachable gateway falls back to the rule planner and the page says which one answered.
-- The evaluation scores the offline paths (analysis, guard, rule planner). It does not score the live model.
+- **Rules:** required lab results, step therapy, appeal after a denial, program eligibility, a $100 monthly cost ceiling and decision time against days left. They are simplified illustrations, not the rules of any insurer.
+- **Privacy:** there is no login. Proposals and the audit log are shared by all visitors and are lost on restart.
+- **Limits:** the server keeps the last 200 proposals and the last 50 audit entries.
+- **Data:** four cases on the page and a set of evaluation cases, all written in `domain.py`.
+- **Tests:** `tests/test_app.py` covers the ready cases, the refused approval, bad input and the fallback to rules. The evaluation does not score the live model.
+- **Not included:** no connection to an insurer, pharmacy or copay program, and no request is submitted anywhere.
