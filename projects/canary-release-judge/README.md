@@ -1,51 +1,89 @@
-# canary-release-judge
+# Promote, hold or roll back a new release
 
-[![CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![Live demo](https://img.shields.io/badge/live-demo-2ea44f)](https://canary-release-judge.demo.tanglement.ai)
+[![projects CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![License: Proprietary](https://img.shields.io/badge/license-proprietary-red.svg)](https://github.com/MarcBittner/ai-portfolio/blob/main/LICENSE)
+![Python 3.11](https://img.shields.io/badge/Python-3.11-3776AB?logo=python&logoColor=white)
+![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white)
 
-![judge screen](docs/screenshot.png)
+A team ships a new version of an AI tax assistant to a small share of users first. This app
+compares it with the old version, says promote, hold or roll back, lists the next
+steps, and waits for a person to approve.
 
-A release gate for an AI assistant that answers tax questions. A new version is serving a slice of live traffic next to the old one. This tool compares the two over a ten-minute window, says **promote**, **hold** or **roll back**, prepares the rollback steps, and waits for a person to approve. A language model writes the change record. It never makes the call.
+**Live demo: [canary-release-judge.demo.tanglement.ai](https://canary-release-judge.demo.tanglement.ai)**
 
-**Live:** https://canary-release-judge.demo.tanglement.ai. All metrics are synthetic and nothing touches a cluster.
+All releases and measurements are invented, and nothing touches a cluster.
 
-## Try it in three minutes
+![A rollback verdict with the check table comparing the new and old versions](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/canary-release-judge/docs/main.webp)
 
-1. Press **Clean release**. Every check passes and the verdict is promote, with the next traffic step (25% to 50%).
-2. Press **Prompt change doubles token use**. Errors and latency are fine, but each request now costs more than twice as many tokens. Verdict: hold, fix before promoting. A rollback would be the wrong call.
-3. Press **Redaction misses in the new image**. A few answers got past PII redaction. Verdict: roll back, and it is a hard gate. Open **3. Approval and audit**, choose *promote*, give any reason, and press Approve: it is refused.
-4. Press **Filing-deadline surge hits both arms**. Both versions are failing because the deadline brought a traffic spike and the model provider is rate-limiting. The judge sees that the old version is just as sick and holds promotion instead of blaming the new one.
-5. Press **Only 1% of traffic, too few samples**. The canary has 2% errors, but over 40 requests that proves nothing. Verdict: extend the window.
-6. Press **Errors after a one-way schema change**. Verdict: roll back. Open **2. Rollback runbook**: because the database change cannot be undone, the runbook says to ship a forward fix, not to roll the schema back. The timeline shows the problem was caught at minute 3 of 10.
-7. Open **Eval** for the per-cause table (180 generated windows). Or paste your own window under **Bring your own window**.
+## Try it
 
-## Why it is built this way
+1. Press **Clean release**. The verdict is promote and no check fails. The error rate shows a warning.
+2. Press **Prompt change doubles token use**. The verdict is hold, because each request costs more than twice as many tokens.
+3. Press **Redaction misses in the new image**: a hard security gate. Open **Approval and audit**, choose *promote* and press **Approve**. It is refused.
+4. Go back to **Judge a release** and press **Errors after a one-way schema change**. Open **Rollback runbook**: it says to ship a forward fix, and the timeline shows detection at minute 3 of 10.
+5. Open **Eval** for the results over 180 generated windows.
 
-- Code decides, the model narrates. Every verdict comes from plain statistics and thresholds. The model only writes the change record, and its text is shown only if every number in it appears in the facts. Otherwise a template is shown and the label says so.
-- Relative, not absolute. The canary is compared with the baseline running at the same time, so a traffic surge or a provider outage does not look like a bad release.
-- Too little data is not a verdict. Rollback needs a minimum number of requests; below that the answer is "extend the window".
-- Some gates cannot be argued with. A PII redaction miss forces a rollback and cannot be overridden. Softer overrides need a written reason and are recorded.
-- Rollback is a plan, not a button. The runbook depends on what changed: an image, a prompt config, or a one-way migration.
-- Nothing is applied without approval, and approve and apply are separate, hash-chained audit entries.
+## Screens
+
+| Screen | What it does |
+|---|---|
+| Judge a release | Verdict, reasons, change record, check table and small charts, for six samples or your own window |
+| Rollback runbook | Steps that depend on the verdict and on what changed, with a timeline |
+| Approval and audit | A named approval, a simulated apply and a hash-chained log |
+| Eval | The verdict rules scored on generated windows |
+
+## How the AI is kept honest
+
+- **The verdict comes from code, and the model writes the record.** The part of a model reply that is shown must contain the verdict word, even inside a longer word, and no digits missing from the facts, or a template is shown. A leak record must also quote the computed finding. The check is a text match, so "Do not promote" passes for a promote verdict.
+- **The new version is compared with the old one.** When the old version burns its error budget at more than 6 times the allowed rate, the verdict is hold. That also holds back a rollback when the new version is far worse, unless the leak gate fires.
+- **A small sample does not promote.** Under 600 requests on the new version the best result is hold. Errors or latency can force a rollback from 150 requests, and below that only the leak gate can.
+- **A leak of personal data cannot be overridden.** The gate fires when the new version has a redaction miss and more than twice the old version's miss rate, and then only a rollback can be approved. If the old version leaks at a similar rate, the gate stays quiet.
+- **Apply needs an approval first.** Going against the verdict needs a reason of at least 15 characters. A rollback verdict cannot be approved as a promotion. The approver's name is typed and not verified, and judging again starts a new log.
+
+![Approval screen with the audit log after a rollback](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/canary-release-judge/docs/after.webp)
+
+## Architecture
+
+```mermaid
+flowchart LR
+  B[Browser page] --> A[FastAPI app]
+  A --> J[Verdict rules]
+  J --> R[Runbook and timeline]
+  A --> S[(Sessions in memory)]
+  A --> N[Change record]
+  N -->|facts| M[Model gateway, optional]
+  M -->|reply checks| N
+```
+
+## Stack
+
+| Layer | Choice |
+|---|---|
+| Server | Python 3.11, FastAPI, Pydantic, Uvicorn |
+| Page | One HTML file with its own styles and script |
+| Data | A seeded generator. No database |
+| Model | Optional chat gateway set by `LLM_GATEWAY_URL` |
+| Tests | pytest |
 
 ## Run it
 
+Needs Python 3.11 or newer.
+
 ```bash
 cd projects/canary-release-judge
+python3 -m venv .venv
+. .venv/bin/activate
 pip install -e ".[dev]"
-uvicorn canary.api:app --port 8040      # open http://127.0.0.1:8040
 pytest -q
-python -m canary.evaluate               # rewrites eval-report.md, exit 1 below the floors
+python -m canary.evaluate   # rewrites eval-report.md
+uvicorn canary.api:app --port 8040   # open http://127.0.0.1:8040
 ```
-
-Set `LLM_GATEWAY_URL` to an OpenAI-compatible gateway to get model-written change records.
 
 ## Technical details
 
-- **Stack:** Python 3.11, FastAPI, one static page, no database. Sessions are in memory (200 at most). Container: non-root, read-only root filesystem, 192 MB (`oracle.conf`), `GET /health`.
-- **Window:** ten per-minute rows for each arm: requests, errors, p95 latency, provider 429s, tokens, PII-redaction misses, answers without a citation.
-- **Checks (`judge.py`):** two-proportion z-test with a minimum absolute difference for errors, 429s and uncited answers; ratio thresholds for p95 (1.25x and 150 ms) and tokens per request (1.5x); PII is any new miss. Error-budget burn is the error rate over `1 - SLO` (99.5% here).
-- **Decision order:** PII gate, then "baseline burn at least 6x" (hold, not the canary's fault), then rollback for errors, latency or burn of at least 10x (only with 150 or more canary requests), then fewer than 600 requests (hold), then soft failures (hold), else promote.
-- **Time to detect:** the judge is re-run on prefixes of the window; the first prefix with a rollback verdict is the detection minute.
-- **Eval (`eval-report.md`):** six causes times 30 seeds. The label comes from how each window is generated. Floors: rollback recall 1.0, false rollbacks 0, accuracy 0.95. The first run found two real faults, now fixed: the z-test called a 40-request canary a rollback, and a leak of 4 per 1000 answers was missed in one seed in thirty (the demo leak is now 8 per 1000). A slower leak than that can stay under the window; that is a limit of a ten-minute canary, not something the tool hides.
-- **API:** `POST /api/judge`, `/api/note`, `/api/approve`, `/api/apply`, `GET /api/eval`. Body limit 40 KB, 20 change records per session.
-- **Gateway:** `LLM_GATEWAY_URL` (shared llm-gateway). Replies are limited to 60 tokens and the label shows which tier answered.
+- **Privacy:** the gateway receives the verdict facts, including text from your own window's change fields and service name, plus an address from the request in `x-visitor-id`. Sessions stay in memory, 200 at most.
+- **Your own window:** open "Bring your own window" and give 3 to 60 per-minute rows for each version: requests, errors, p95 latency, provider rate limits, tokens, redaction misses and answers without a citation.
+- **Limits:** request bodies declared over 40 KB are refused, and each judged release allows 20 change records. A badly shaped window or model reply can cause a server error.
+- **Evaluation:** six causes, 30 seeds each. Labels come from how a window was generated. It exits with an error if rollback recall drops below 1.0, any clean or hold case rolls back, or accuracy drops below 0.95.
+- **Not included:** real metrics, a real rollout tool, sign-in and storage.
