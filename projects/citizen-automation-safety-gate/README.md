@@ -1,42 +1,83 @@
-# citizen-automation-safety-gate
+# Citizen Automation Safety Gate
 
-People outside engineering now get working automation scripts from an AI assistant: text the leads, refund the fees, push the deals to a spreadsheet. This is a gate that reads each script before it touches the CRM, SMS, email or payments. Fixed rules decide whether it ships, goes to an engineer, or is blocked. A rehearsal shows what one real run would do. A model explains the result in plain words and can propose a fix, but its words and its fix are accepted only if code agrees.
+[![run it locally](https://img.shields.io/badge/run_it-locally-1f6feb)](#run-it)
+[![projects CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![License: Proprietary](https://img.shields.io/badge/license-proprietary-red.svg)](https://github.com/MarcBittner/ai-portfolio/blob/main/LICENSE)
+[![Python](https://img.shields.io/badge/Python-3776AB?logo=python&logoColor=white)](https://www.python.org/)
+[![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
 
-A fictional brokerage, made-up data, no sign-in.
+Staff who are not programmers can now get working scripts from an AI assistant that text
+customers or move money. This app reviews a script of up to 6,000 characters first and says:
+ship it, send it to an engineer, or block it.
 
-## Try it in three minutes
+The demo address answered with a server error when this page was written; run it locally
+with the commands below. The scripts, people and payments are invented.
 
-1. **A script that looks fine.** The second script, "Text everyone who viewed a listing", is preloaded. It skips people who opted out, so it reads as careful. The verdict is *engineer review* and the rehearsal shows why: one run would send 3,891 texts, 231 of them to a number that was already texted in the same run, and 1,950 landing between 9 pm and 8 am local time.
-2. **Fix it.** Press *Apply the reviewed fix*. The banner under it turns *ship*, and the rehearsal drops to 0 repeats and 0 night messages.
-3. **A block.** Open script 4, "Send closed deals to a spreadsheet tool". It posts buyer emails and ID digits to an outside address. Blocked, and a blocked script is never run, even in rehearsal.
-4. **A payment that retries.** Open script 3. The first refund request times out after the provider processed it, the script retries, and one payee is paid twice ($250.00 too much). The fix adds an idempotency key and the rehearsal shows no double payment.
-5. **The model.** Press *Explain with the model* and then *Ask the model to fix it*. The page says which model answered. A reply with an invented number, a false "safe to run", or a fix that deletes the work is rejected and shown as rejected.
-6. **Eval tab.** 15 labelled scripts with expected verdicts and rules, nine hostile model replies, and the one gap we know about (a secret built by joining strings), reported instead of hidden.
+![A texting script sent to engineer review, with the rehearsal counts](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/citizen-automation-safety-gate/docs/main.webp)
 
-## Why it is built this way
+## Try it
 
-- **Code decides, the model narrates.** The verdict comes from rules and a rehearsal. The model cannot change it, and it never sees the power to approve anything.
-- **Rehearsal beats opinion.** "No idempotency key" is a rule; "this pays 1 payee twice" is evidence. Both show.
-- **Untrusted code is never run.** Only the five built-in scripts are rehearsed. Pasted, edited or model-written code is analysed with the Python parser and not executed.
-- **A fix has to improve the verdict.** A model fix must still do something with the connectors, keep the `run` signature and score strictly better; otherwise the stored, engineer-written fix is shown and the page says so.
+1. The page opens on **Text everyone who viewed a listing**. The verdict is engineer review, and one rehearsed run sends 3,891 texts, 231 of them repeats and 1,950 at night.
+2. Press **Apply the reviewed fix**. The fix gets the verdict ship, with no repeats and no night texts.
+3. Press **Send closed deals to a spreadsheet tool**. It is blocked for sending personal data outside, and it is not run.
+4. Press **Refund referral fees from the request queue**. A timed-out request is retried and one payee is paid $250 too much.
+5. Press **Explain with the model**, then open **2. Eval**. With no gateway the explanation is the rules text, and the Eval page shows the regression gate passing.
+
+## Screens
+
+| Screen | What it does |
+|---|---|
+| Review a script | Findings and verdict for one script, with a rehearsal, explanation or fix where they apply |
+| Eval | Labelled scripts and made-up model replies and fixes, with what passed |
+
+## How the AI is kept honest
+
+- **Code gives the verdict.** Rules and a rehearsal set it, and the model's reply does not feed into it. The rules are narrow: bulk-send guards are recognised by name, so a variable called `seen` counts as removing repeats even if it does nothing.
+- **The rehearsal runs only known text.** A script runs only if its whole text matches a built-in script or stored fix, and the rules did not block it. Other code is read with Python's parser, so its verdict rests on the rules.
+- **A model explanation is filtered.** Some new numbers bring back rule text. It is pattern matching, so wrong sentences can pass: "safe to use" does, and so does "3 million".
+- **A model fix must score better.** The model's code is reviewed by the same rules. This does not check that the calls work or that the new code does the same job.
+
+![A refund script and its fix, rehearsed](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/citizen-automation-safety-gate/docs/after.webp)
+
+## Architecture
+
+```mermaid
+flowchart LR
+  B[Browser: one static page] --> A[FastAPI app]
+  A --> R[Rules on the syntax tree]
+  R --> S[Rehearsal for built-in scripts]
+  A --> G[LLM gateway, optional]
+  G --> V[Reply and fix checks]
+```
+
+## Stack
+
+| Layer | Choice |
+|---|---|
+| App | Python 3.11 or newer, FastAPI, uvicorn, Pydantic |
+| Review | Python's `ast` module |
+| AI | Optional chat completions gateway, set with `LLM_GATEWAY_URL` |
+| State | No database |
+| Screen | One static HTML page with inline script |
+| Tests | pytest with the FastAPI test client |
 
 ## Run it
 
-```
+Needs Python 3.11 or newer. No keys and no database. From this folder:
+
+```bash
+python3 -m venv .venv && . .venv/bin/activate
 pip install -e ".[dev]"
-python -m automation_gate.evalrun          # offline eval, exit 1 on a regression
-LLM_GATEWAY_URL=... uvicorn automation_gate.api:app --port 8080
-pytest -q
+pytest
+uvicorn automation_gate.api:app --port 8000
 ```
 
-Without `LLM_GATEWAY_URL` everything works except the two model buttons, which say the model is unavailable and show the code-written text.
+Then open http://localhost:8000. `python3 -m automation_gate.evalrun` runs the labelled cases.
 
 ## Technical details
 
-- Python 3.11, FastAPI, one static page. In-memory only; 256 MB container, `GET /health`, `$PORT`.
-- `rules.py`: `ast` checks for outside network libraries, unsafe imports and calls, hard-coded secrets (name-based and `Bearer` values, redacted in findings), bulk sends without opt-out, repeat, rate-limit or quiet-hours guards, payment calls without `idempotency_key`, side effects outside a function that takes `dry_run`. Verdict is the worst severity.
-- `sim.py`: seeded rehearsal world (4,200 leads with 6% repeated numbers and 7% opt-outs, 40 deals, 3 refund requests), restricted builtins and imports, fixed clock of 19:40 Pacific, a payment provider that processes the first request and then times out.
-- `validate.py`: an explanation may contain only numbers present in the findings or rehearsal, no links, no approving words unless the verdict is ship. A fix must parse, keep `run(crm, sms, email, payments, dry_run=True)`, call at least one connector, and lower the verdict rank.
-- `llm.py`: shared gateway (a busy answer is retried up to four times, ten seconds apart; the rehearsal flags more than 2,500 texts in one run) at `LLM_GATEWAY_URL`; the offline tier counts as unavailable so the page never labels canned text as a model. `/api/explain` and `/api/fix` return `tier` and `label`.
-- Known gap: a secret assembled from string pieces is not detected (listed in the eval). Compensating control: unknown imports and unsafe calls are blocked, and secrets cannot reach the connectors except as code.
-- Rehearsal numbers are exact for the fixed seed and are pinned in the tests.
+- **Privacy:** **Ask the model to fix it** sends the whole script, including any secret in it, to the gateway. **Explain with the model** sends the request text and review results. A random browser id goes with both.
+- **Gateway:** no API key or model name is sent. With a well-formed address, an unreachable gateway gives built-in text or a note. Some errors and unexpected replies can fail the request.
+- **Rules:** among other things, they look for network libraries, unsafe imports and calls, long secrets assigned to telling names, unguarded sends in loops and payments without `idempotency_key`. Each has gaps: a bulk campaign call outside a loop passes.
+- **Rehearsal:** invented leads, agents, deals and refunds with a fixed seed and clock. It is not a sandbox for untrusted code.
+- **Not included:** sign-in, real connectors or any sending.
