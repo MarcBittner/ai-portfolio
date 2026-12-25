@@ -1,45 +1,85 @@
-# pay-app-reconciliation-agent
+# Pay application reconciliation agent
 
-An accounts-payable check for construction pay applications. A subcontractor's monthly bill is read and checked against the budget, the approved change orders, the accounting system's ledger and the lien waiver. Code does every calculation. The model does two small jobs: it picks the budget line for a vaguely named bill line, and it writes a two-sentence summary. Both are checked.
+[![projects CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![License: Proprietary](https://img.shields.io/badge/license-proprietary-red.svg)](https://github.com/MarcBittner/ai-portfolio/blob/main/LICENSE)
+[![Python 3.11](https://img.shields.io/badge/Python-3.11-3776AB?logo=python&logoColor=white)](https://www.python.org/)
+[![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
 
-Synthetic data only.
+A contractor's accounts team has to check a subcontractor's monthly bill before paying it. This app reads the bill, compares it with the budget, the approved changes, the accounting records and the lien waiver, and holds payment when a blocking check fails.
 
-## Try this (about 3 minutes)
+There is no live demo at present; run it locally. The sample data is invented.
 
-1. Open the page. "Clean pay application" is loaded. Press **Run reconciliation**: no findings, decision APPROVE. Press **Release payment**: it goes through and is written to the audit line.
-2. Pick **Billing errors** and Run. Four seeded mistakes are found with the line they are on and the numbers both ways: a line total off by $1,000, retainage at 5% instead of the contract's 10%, a line billed past its scheduled value, and previous billing that disagrees with the ledger. Press **Release payment** with no reason: refused (HTTP 409). Type a reason of 15 characters or more and release: it goes through marked as an override.
-3. Pick **Change orders, lien waiver and vague line names** and Run. A pending and an unknown change order are caught, the lien waiver is short by $2,000 and unsigned. Two line names ("Roof equipment startup", "Balancing and commissioning") fit two budget lines each: the mapping table shows which was decided by rules and which by the model, and who answered.
-4. Edit any amount in the text box and Run again. A change you make is caught or accepted by the same code, not by the model.
-5. Open **Eval and gate**, press **Run eval**, then switch off one check (for example OVERBILL) and run again: the gate fails and the seeded defect row shows what went undetected.
+![A reconciled bill with its findings](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/pay-app-reconciliation-agent/docs/main.webp)
 
-If the shared free model is busy or on its offline tier, the page says so and the rule-based answer is used and flagged. A small model answering is labelled as such.
+## Try it
 
-## Why it is built this way
+Start the app as under Run it, then open the page.
 
-Agents that read and act on a customer's money have to be right about the customer's actual numbers. So the model is kept away from numbers: it never calculates and it may only choose among candidates the rules hand it. A summary that quotes a dollar figure code did not compute is thrown away and replaced. Releasing payment over a finding needs a written reason and is audited. The deterministic path also runs the eval, so a regression shows up without calling a model.
+1. The clean sample is loaded. Press **Run reconciliation**. The decision shows APPROVE with no findings. Press **Release payment**.
+2. Press **Billing errors**, then **Run reconciliation**. Six findings show, each saying where it was found. **Release payment** is refused. Type a reason of at least 15 characters in the box beside it and release: the entry is marked as an override.
+3. Press **Change orders, lien waiver and vague line names** and run it. A pending and an unknown change order are caught, and the waiver is short and unsigned. Without a model, two vague line names go to the wrong budget line, are flagged, and add findings.
+4. Under **Eval and gate**, pick OVERBILL in **Switch off a check** and press **Run eval**. The gate fails.
 
-## Run locally
+## What it does
+
+| Part | What it does |
+|---|---|
+| Run reconciliation | Reads the text, maps lines to budget codes, runs the checks, and shows approve, review or hold with a short summary. |
+| Release payment | Records a release of the computed amount. A blocking finding needs a written reason. |
+| Hold | Records that payment is held. |
+| Run eval | Scores line mapping and seeded defects on the rules path. |
+
+## How the AI is kept honest
+
+- **Code does the arithmetic.** Totals, retainage and the amount due are integer cents computed by code. The model is asked for no amount that code uses. Limit: the bill's own current payment due is shown but not checked, so a wrong figure there still passes.
+- **The model picks only from a short list.** When budget lines score close, the model gets up to three candidates. A code outside that list is not used. Limit: the pick can be wrong.
+- **Some summary amounts are compared.** Amounts such as $12,000.00 are compared with the computed figures and the amounts in the findings; an unknown one brings a template instead. Limit: the bill's own claimed due counts as known, and some other spellings, such as words or "5 million", pass.
+- **Release over a blocking finding needs a reason.** It must be 15 characters or more. Limit: the text is not judged, there is no sign-in, and findings marked for review do not need one.
+
+![The findings and line mapping for a bill with problems](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/pay-app-reconciliation-agent/docs/after.webp)
+
+## Architecture
+
+```mermaid
+flowchart LR
+  T[Bill as text] --> P[Parser]
+  P --> M[Line mapping]
+  M --> C[Checks]
+  C --> D[Decision and summary]
+  D --> R[Release or hold, logged]
+  M -. close scores .-> L[Model gateway]
+  D -. summary .-> L
+```
+
+## Stack
+
+| Layer | Choice |
+|---|---|
+| App | Python 3.11, FastAPI, Uvicorn, Pydantic, one HTML page |
+| Model | An optional chat-completions gateway, with a template summary when it is absent |
+| Storage | In memory, lost on restart |
+| Tests | pytest, and an offline eval with a gate |
+
+## Run it
+
+Needs Python 3.11 or newer.
 
 ```bash
 cd projects/pay-app-reconciliation-agent
 pip install -e ".[dev]"
-uvicorn payapp.api:app --port 8080      # set LLM_GATEWAY_URL to use a model
 pytest -q
 python -m payapp.evals                    # exits 1 below the gate
-python -m payapp.evals --disable=OVERBILL
+uvicorn payapp.api:app --port 8080        # open http://127.0.0.1:8080
 ```
 
-Part of the [ai-portfolio](https://github.com/MarcBittner/ai-portfolio).
+Set `LLM_GATEWAY_URL` to a model gateway to use a model. Untick the model box on the page to leave it out.
 
 ## Technical details
 
-- **Stack:** Python 3.11, FastAPI, one static page, stdlib client for the shared LLM gateway. State (audit log, recent results) is in memory; the ledger, budget and change-order register in `data.py` stand in for the tables a Postgres-backed ERP sync would provide.
-- **Parser** (`parse.py`): fixed-format text, strict. A malformed amount or missing block raises a 422 with the reason; nothing is guessed.
-- **Money:** integer cents throughout (`data.py`); retainage uses integer division, matching how a ledger rounds down.
-- **Checks** (`recon.py`): line arithmetic, scheduled value, over-billing, previous billing versus ledger per line and in total, retainage rate and amount, total completed, change order exists / is approved / amount matches register, lien waiver amount / signature / through-date. Each finding carries severity, location and the figures on both sides. Findings on a line whose mapping is unconfirmed are marked.
-- **Mapping** (`mapping.py`): IDF-weighted token overlap against budget names and keywords. A clear winner is final. A near tie is sent to the model with the candidates only; an answer outside them, or no answer, falls back to the top rule match and flags the line.
-- **Summary** (`narrate.py`): the prompt carries only code-computed figures. Every `$` amount in the reply must be in the set of computed figures (totals and finding evidence), otherwise a template sentence replaces it and the note says why.
-- **Eval** (`evals.py`): 22 labelled line descriptions (confident precision, coverage, candidates-hold-truth) and 11 seeded documents (one per defect plus a clean one, with RETAINAGE's known knock-on WAIVER_AMOUNT) for detection precision and recall. Gates are 1.0 except coverage 0.85. Every check has a test showing the gate fails when it is disabled.
-- **API:** `GET /health`, `GET /api/scenarios`, `POST /api/reconcile`, `POST /api/decide`, `GET /api/eval?disable=`.
-- **Limits:** one subcontract and one document format; no PDF or OCR step; the model is small, so ties may be answered wrongly, which is why the rule fallback and flagging exist. A line like "Controls startup and training" scores as closeout with high confidence: the rules, not the model, own that error, and the eval set shows where the margin sits.
-- **Deploy:** Dockerfile, non-root, `$PORT`, read-only root filesystem, 256 MB; `oracle.conf`.
+- **Input:** fixed-format text. Some unreadable amounts, and a missing header, totals or waiver, are rejected with the reason.
+- **Checks include:** previous billing in total, retainage, total completed, change order known, approved, its amount and earlier billing, and lien waiver amount, signature and date.
+- **Not checked:** the contract number, the claimed earned amount, the balance column, the current payment due, billing beyond a change order's amount, repeated lines and change order descriptions. The waiver date is compared with the period in the bill itself.
+- **Data:** one invented subcontract, its budget, change orders and ledger, written in `data.py`.
+- **Privacy:** results and the release log are held in memory. With a gateway set, vague line names with their candidate budget lines, up to six findings, the decision, the amount due and the visitor's address are sent to it.
+- **Limits:** after 200 stored results the result ids start to repeat.
+- **Not included:** sign-in, a database, an accounting system connection, real payments.
