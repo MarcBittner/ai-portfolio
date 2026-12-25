@@ -1,6 +1,6 @@
 # Predictive maintenance: from pilot to paid contract
 
-[![Live demo](https://img.shields.io/badge/live-demo-2ea44f)](https://maintenance-pilot-to-contract-demo.tanglement.dev)
+[![Live demo](https://img.shields.io/badge/live-demo-2ea44f)](https://maintenance-pilot-to-contract.demo.tanglement.ai)
 [![projects CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
 [![License: Proprietary](https://img.shields.io/badge/license-proprietary-red.svg)](https://github.com/MarcBittner/ai-portfolio/blob/main/LICENSE)
 [![Python](https://img.shields.io/badge/Python-3776AB?logo=python&logoColor=white)](https://www.python.org/)
@@ -12,7 +12,7 @@ A vendor has trialled its fault detector on a rail operator's motors. Someone ha
 the results justify a paid contract, and at what price. This app shows what the detector caught,
 whether the exit criteria were met, and what a contract is worth to both sides.
 
-**Live demo: [maintenance-pilot-to-contract-demo.tanglement.dev](https://maintenance-pilot-to-contract-demo.tanglement.dev)**
+**Live demo: [maintenance-pilot-to-contract.demo.tanglement.ai](https://maintenance-pilot-to-contract.demo.tanglement.ai)**
 
 All data is invented.
 

@@ -1,46 +1,90 @@
-# market-feed-fanout-replay-lab
+# Market feed with gap replay
 
-[![CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![projects CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![License: Proprietary](https://img.shields.io/badge/license-proprietary-red.svg)](https://github.com/MarcBittner/ai-portfolio/blob/main/LICENSE)
+[![Python](https://img.shields.io/badge/Python-3776AB?logo=python&logoColor=white)](https://www.python.org/)
+[![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
 
-A small market-data feed service you can watch working. A synthetic exchange feed is fanned out to every connected browser over WebSockets. Each tick carries a sequence number. If a client falls behind, the server drops its oldest ticks, says exactly which sequence range was lost, and serves that range again on request. A latency panel shows delivery time per tick. On top of the feed, a model turns plain-English questions into feed queries that code checks and runs, and writes plain notes about data faults.
+A price feed goes to many screens at once, and a slow screen can miss updates. This app shows how
+a server can tell that screen what it missed and send it again. It also answers plain English
+questions about the data and flags bad records.
 
-All prices are synthetic, for six invented symbols.
+There is no live demo at present; run it on your machine. All prices are invented, for six made-up
+symbols.
 
-## Try it in three minutes
+![The live feed after a stall, with the dropped range and its replay](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/market-feed-fanout-replay-lab/docs/main.webp)
 
-1. The page opens on the live feed: about 50 ticks a second, and delivery p50 and p99 in microseconds for your connection and for every subscriber.
-2. Press **Stall my connection 3 s**. The server keeps publishing; your small queue overflows. The events panel reports the exact dropped range, your client asks for a replay, the replayed ticks arrive (shown in amber) and "missing in my window" returns to 0. The latency chart shows the spike from ticks that waited in the queue.
-3. Open **Ask the feed**. Press the first sample: the question becomes a JSON query, the page shows who read it (model or rules) and which tier of the shared model gateway answered, and code runs it over a fixed 6,000-tick session. *Where did FLUX look choppy?* is a paraphrase the rule reader declines, so the model has to read it. *Buy 500 shares of ACME at market* is refused: the feed is read-only.
-4. Open **Data quality**. Detectors find five faults injected into the session (a crossed quote, a 40% price spike, a symbol that goes silent, a duplicated sequence number, a timestamp five seconds in the past), each tied to a sequence number. **Explain** asks the model for a status note; if the note states a number that is not in the facts, the template is shown and the page says so. **Evidence** shows the raw ticks.
-5. Open **Eval** for the offline scores and the regression gate.
+## Try it
 
-## Why it is built this way
+1. Start the app (see Run it) and open it. **Live feed** counts ticks as they arrive, about 50 a second, with your delivery time.
+2. Press **Stall my connection 3 s**. Do this soon after opening the page. The Events panel reports the dropped range and then the replay, and **missing in my window** returns to 0.
+3. Open **Ask the feed** and press the first sample question. You see a number, the query that was run and who read the question.
+4. Press the sample that begins "Buy 500 shares". It is refused, because the feed only reads.
+5. Open **Data quality**. Press **Explain** on a fault for a short note, and **Evidence** for the records around it.
 
-- Sequence numbers and replay are what let a feed lose data safely. A slow consumer is not allowed to stall everyone else, so it loses ticks, but never silently.
-- Code decides, the model reads and narrates. The model only proposes a query as JSON. Metrics, fields and symbols come from a closed list, numbers are non-negative, and a rule reader checks the model's reading. If they disagree, the rule reading wins and the page says so. The model is only trusted alone when the rules cannot read the question.
-- Order requests and unknown symbols are refused before any model is asked.
-- Honest labels. The shared gateway tries free hosted models, then a small CPU model. The page shows which tier answered and when the template or the rule reader was used instead.
-- The eval and tests never call a model.
+## What it does
+
+| Part | What it does |
+|---|---|
+| Live feed | Streams ticks, shows delivery times, and stalls your connection on demand |
+| Ask the feed | Turns a question into a query over a fixed session numbered 1 to 6,000 |
+| Data quality | Lists faults found in that session, with a status note and the raw records |
+| Eval | Scores the rule reader and the fault detectors |
+
+## How the AI is kept honest
+
+- **The model proposes a query and code runs it.** Measures, fields and symbols come from fixed lists. When both give a query and the two differ, the rule reading is shown. The limit: the rule reader matches keywords, so it can misread a question.
+- **Some requests are refused before a model is called.** A question with an order word such as buy or sell is one. An order put in other words can reach the model, which can propose a read query or refuse.
+- **A model status note is checked.** It is replaced by a template if it never names the symbol, or holds a stray number such as 9999. Some forms slip through, such as "v30", ".75" or numbers written as words. The advice itself is not checked.
+- **A client that falls behind is told what it lost.** The server drops the oldest ticks from that client's queue and reports the sequence range. The limit: the server keeps the last 5,000 ticks, and one replay sends at most 2,000.
+
+![A plain English question with the query that was run](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/market-feed-fanout-replay-lab/docs/after.webp)
+
+## Architecture
+
+```mermaid
+flowchart LR
+  F[Synthetic feed] --> H[Hub: sequence numbers, ring buffer]
+  H --> Q[One queue per client]
+  Q --> W[WebSocket]
+  W --> B[Browser]
+  B -->|replay request| H
+  B --> A[Ask and Explain]
+  A --> R[Rule reader and checks]
+  A -.->|optional| M[Chat completions endpoint]
+  M --> R
+  R --> S[Fixed session]
+```
+
+## Stack
+
+| Layer | Choice |
+|---|---|
+| Server | Python, FastAPI, Uvicorn, WebSocket, asyncio |
+| Page | One HTML file with a bundled script library, no build step |
+| Checks | Pydantic schema for queries, rule reader, fault detectors |
+| Model | A chat completions endpoint, optional |
+| Tests | pytest |
 
 ## Run it
 
+Needs Python 3.11 or later. Run from the project folder.
+
 ```bash
-cd projects/market-feed-fanout-replay-lab
 pip install -e ".[dev]"
-uvicorn feedlab.api:app --port 8047      # open http://127.0.0.1:8047
 pytest -q
-python -m feedlab.evaluate --write       # rewrites eval-report.md, exit 1 if the gate fails
+export LLM_GATEWAY_URL=...   # optional, a server with /v1/chat/completions
+uvicorn feedlab.api:app --port 8047      # http://localhost:8047
 ```
 
-Set `LLM_GATEWAY_URL` to an OpenAI-compatible gateway to enable the model paths.
+Without a model, the rule reader answers direct questions and the notes come from templates. A
+reworded question such as "Where did FLUX look choppy?" then gets no answer.
 
 ## Technical details
 
-- **Hub** (`hub.py`). Publishing assigns the next sequence number and appends to a ring buffer of 5,000 ticks (100 s at 50 per second). Each subscriber has a bounded asyncio queue (64 by default); when full, the oldest item is dropped, a counter increments, and the dropped range is recorded as `[first dropped, latest published]` so the subscriber can request that range. Replay reads the ring and reports `truncated` if the requested start has already left it. Delivery latency is measured from publish to the moment the sender writes the frame, kept as the last 4,000 samples per subscriber and globally; percentiles are by sorted index.
-- **WebSocket** (`api.py`, `/ws`). Query parameters: `symbols`, `cap` (8 to 256), `from_seq` for resuming after a reconnect. Client messages: `replay {from_seq,to_seq}` and `stall {ms}` (capped at 5 s; it pauses this connection's sender, which is how the demo makes a slow consumer on demand). Server messages: `hello`, `tick`, `gap`, `replay_info`. At most 40 subscribers.
-- **Ticks** (`ticks.py`). Seeded random walks for six symbols. `session()` builds 6,000 ticks with five faults at fixed sequence numbers and returns the ground truth; the duplicate does not shift later sequence numbers.
-- **Detectors** (`quality.py`). Crossed quote (bid above ask), spike (20 percent or more against the previous last of the same symbol), silent symbol (largest sequence gap at least 12 times the symbol's median gap), duplicate sequence, timestamp more than 1 s behind the running maximum.
-- **Ask** (`ask.py`). A pydantic `Spec` with a closed metric list (last, max, min, avg, count, vwap), fields (last, bid, ask, spread, size), validated symbols and non-negative windows. The model call asks for JSON only with 90 tokens; the first JSON object in the reply is parsed and validated. The rule reader handles direct phrasings and refusals. `execute` filters the session and computes with `math.fsum`; the result carries the first and last sequence it covered and the sequence of the extreme.
-- **Explain** (`explain.py`). One call of 70 tokens with the finding's facts; the reply is kept only if it names the symbol and every number in it is in the facts.
-- **Eval** (`evaluate.py`, report in `eval-report.md`). 15 labelled questions in three classes (direct reading, refusal, paraphrase left for the model) and the five injected faults. The data is synthetic and written alongside the rules, so it shows the harness and the regression gate working, not accuracy on a real feed.
-- **Limits.** Python and asyncio, not a production message broker: no persistence, one process, the ring is in memory. UI is Vue 3 served as a vendored file, with no build step. A production fan-out would sit behind a managed WebSocket tier with a durable log (Kafka or similar) as the replay source; this shows the sequencing and recovery contract.
+- **Queue:** each client has a queue of 64 ticks by default, adjustable from 8 to 256 on the WebSocket address. At most 40 clients are accepted.
+- **Latency:** measured from publishing a tick until the server is about to send it. A stall shows as a spike.
+- **Detectors:** bid above ask, a move of 20 percent or more, a long gap between two ticks of one symbol, a repeated sequence number, and a timestamp that goes back by more than 1 second.
+- **Eval:** 15 labelled questions and five planted faults, written alongside the rules. It shows that the checks run, not accuracy on a real feed. `python -m feedlab.evaluate --write` rewrites `eval-report.md`.
+- **Privacy:** a configured model receives questions that the rules do not refuse while **use the model** is ticked, and the fault facts on **Explain**. A header carries the caller's address.
+- **Limits:** one process, no database, no sign-in. The ring buffer is lost on restart. With one symbol selected, the page does not count missing ticks.

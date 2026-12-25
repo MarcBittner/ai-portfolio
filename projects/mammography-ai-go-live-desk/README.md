@@ -1,6 +1,6 @@
 # Go-live desk for breast imaging AI
 
-[![Live demo](https://img.shields.io/badge/live-demo-2ea44f)](https://mammography-ai-go-live-desk-demo.tanglement.dev)
+[![Live demo](https://img.shields.io/badge/live-demo-2ea44f)](https://mammography-ai-go-live-desk.demo.tanglement.ai)
 [![projects CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
 [![License: Proprietary](https://img.shields.io/badge/license-proprietary-red.svg)](https://github.com/MarcBittner/ai-portfolio/blob/main/LICENSE)
 [![Python](https://img.shields.io/badge/Python-3776AB?logo=python&logoColor=white)](https://www.python.org/)
@@ -11,7 +11,7 @@ A team that installs breast imaging AI at hospitals and clinics has to know whic
 live, what blocks the others, and who has time to fix it. This desk runs the checks for each site,
 reads the error log, and shows each engineer's week.
 
-**Live demo: [mammography-ai-go-live-desk-demo.tanglement.dev](https://mammography-ai-go-live-desk-demo.tanglement.dev)**
+**Live demo: [mammography-ai-go-live-desk.demo.tanglement.ai](https://mammography-ai-go-live-desk.demo.tanglement.ai)**
 
 All sites, people and data are invented.
 
