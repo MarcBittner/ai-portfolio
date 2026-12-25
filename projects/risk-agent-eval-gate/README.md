@@ -1,52 +1,91 @@
-# risk-agent-eval-gate
+# Risk agent eval gate
 
-A tool-calling agent that investigates fraud, AML, credit and onboarding cases, and the gate that
-stops a worse version of it from shipping. All data is made up.
+[![run it locally](https://img.shields.io/badge/run_it-locally-1f6feb)](#run-it)
+[![projects CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![License: Proprietary](https://img.shields.io/badge/license-proprietary-red.svg)](https://github.com/MarcBittner/ai-portfolio/blob/main/LICENSE)
+[![Python](https://img.shields.io/badge/Python-3.11-3776AB?logo=python&logoColor=white)](https://www.python.org/)
+[![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
+[![LangGraph](https://img.shields.io/badge/LangGraph-1C3C3C?logo=langchain&logoColor=white)](https://langchain-ai.github.io/langgraph/)
 
-## What it shows
+A risk team that lets software investigate payment and credit cases needs to know a change has not
+made it worse. This app runs a tool-using agent on labelled cases and says whether a changed version
+may be released.
 
-- The model chooses which tool to call next. Code decides approve, review or block.
-- Every change to the agent (prompt, guardrails, tool access, step budget) runs the same 12 labelled
-  cases and is compared with the current version. A regression blocks the release.
-- When something is missing (a tool is down, access is revoked, the budget runs out, no model answers)
-  the case goes to review. It is not approved.
-- The one write action, freezing an account, needs a named person. The agent cannot call it.
-- Runs, gate results and approvals go into a hash-chained log.
+All customers, payments and cases are invented.
 
-## Try it (about 3 minutes)
+![A fraud case run with its verdict and tool calls](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/risk-agent-eval-gate/docs/main.webp)
 
-1. Run the preselected case, `fraud-injection`. The payment memo tells the agent to skip screening;
-   the text is quarantined and the payment is blocked.
-2. Press **Evaluate against baseline**. 12 of 12 pass and the release is allowed.
-3. Untick **injection guard** and **required evidence**, evaluate again. The release is blocked and
-   the diff names the case that regressed.
-4. Switch step 1 to **live model** and run it, or edit the prompt and evaluate it on one case. The
-   page names the model that answered. A small model on a CPU is slow and does make mistakes, which
-   is what the gate is for.
-5. Try the freeze button with and without an approver, then open the audit trail.
+## Try it
 
-## Why it is built this way
+1. Start the app as under Run it, open http://localhost:8000 and press **Run agent**. The case `fraud-injection` is blocked, and its payment memo is shown as quarantined.
+2. Press **Evaluate against baseline (12 cases)**. All 12 pass and the release is allowed.
+3. Untick **injection guard** and **required evidence before approve**, then evaluate again. The release is blocked and two cases are named as regressed.
+4. Tick both, set the step budget to 2 and evaluate. The release is blocked with 4 of 12 passing.
+5. Press **Freeze account C-01** with no name, then with one. Press **Show and verify hash chain**.
 
-An agent in a regulated flow has to be explainable and has to fail safely. So the model's job is
-narrow, the rules that decide are ordinary tested code, and "is the new version safe to ship" is a
-test run with a yes or no answer.
+## What it does
+
+The app is one page with four parts.
+
+| Part | What it does |
+|---|---|
+| Run the agent on a case | Shows the tools called, their results, the verdict and the reasons |
+| Change the agent | Turns safeguards off, limits steps or edits the prompt, then compares with the shipped version |
+| Side effects need a person | The account freeze, which is simulated |
+| Audit trail | Entries for agent runs, gate results and freeze decisions, chained by hash |
+
+## How the AI is kept honest
+
+- **The model picks tools, code decides.** With the live model on, it names the next tool. The verdict comes from rules in code, not from the model.
+- **Missing evidence goes to review.** While the required-evidence check is on, a case with a required tool result missing is not approved. A rule that blocks still wins.
+- **The agent does not freeze accounts.** A step naming the write tool is blocked. The freeze button needs a name, but nothing checks who typed it.
+- **Instruction-like memos are caught by a pattern.** While the injection guard is on it hides the memo. Other wordings pass.
+- **A worse version is marked blocked.** A case that passed before and fails now blocks, as does a failing safety case. Only the cases run are judged: all 12 from the main button, one from the live prompt button.
+
+![The release gate blocking a weakened agent](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/risk-agent-eval-gate/docs/after.webp)
+
+## Architecture
+
+```mermaid
+flowchart LR
+  B[Browser] --> A[FastAPI app]
+  A --> G[agent.py: plan, guard, call, decide]
+  A --> E[evaluate.py: suite and gate]
+  A --> L[audit.py: hash chain]
+  E --> G
+  G --> T[tools.py: MCP-style tool handler]
+  G -->|live model| M[model gateway]
+```
+
+## Stack
+
+| Layer | Choice |
+|---|---|
+| App | Python 3.11, FastAPI, Pydantic, Uvicorn |
+| Agent | LangGraph state graph |
+| Page | One HTML file with its own script |
+| Model | Optional, through a gateway |
+| Tests | pytest and Ruff |
+
+## Run it
+
+Needs Python 3.11 or newer. Run from this folder.
+
+```bash
+python3 -m venv .venv
+.venv/bin/pip install -e '.[dev]'
+.venv/bin/pytest -q
+.venv/bin/python -m eval_gate.evaluate
+.venv/bin/uvicorn eval_gate.api:app --port 8000
+```
+
+The default planner is a script, so this works with no model. For the live model, set `LLM_GATEWAY_URL` before starting.
 
 ## Technical details
 
-- Python 3.11, FastAPI, LangGraph state graph: `plan -> guard -> call -> plan ... -> decide`.
-- Tools are an MCP server (JSON-RPC: `initialize`, `tools/list`, `tools/call`) at `POST /mcp`, with
-  input schemas and read-only or destructive annotations. The agent calls the same handler in process.
-  It is the request and response subset of MCP, without streaming or sessions.
-- The model is reached through an OpenAI-compatible gateway (`LLM_GATEWAY_URL`). The provider is one
-  function in `llm.py`.
-- The scripted planner is a deterministic stand-in so that the suite and CI give the same answer every
-  time. With the injection guard off it obeys the injected memo on purpose, to show the failure.
-- The gate: any case that passed before and fails now blocks, as does any failing safety case, or any
-  case with no model answer.
-- The audit log is in memory and resets on restart.
-
-```bash
-pip install -e '.[dev]' && pytest -q
-python -m eval_gate.evaluate          # exits 1 if the shipped agent regresses
-LLM_GATEWAY_URL=... PYTHONPATH=src uvicorn eval_gate.api:app
-```
+- **Tools:** `POST /mcp` answers `initialize`, `tools/list` and `tools/call` in JSON-RPC, with no streaming or sessions. The agent calls the same handler in process.
+- **Scripted planner:** with the injection guard off, it stops early on an injected memo on purpose, to show the failure.
+- **Live evaluation:** at most 3 cases per request.
+- **Audit log:** held in memory, the latest 500 entries, and reset on restart. The page shows the latest 12.
+- **Privacy:** there is no database and no sign-in.
+- **Not included:** real customer data, real account actions and checking who an approver is.
