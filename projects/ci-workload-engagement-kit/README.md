@@ -82,7 +82,7 @@ Then open http://localhost:8000. `python3 -m ciengage.evaluate` rewrites `eval-r
 
 - **Privacy:** when a gateway is set, the statement facts, including the customer name, go to it with the visitor's address from the request. No API key or model name is sent. An HTTP error or unreachable gateway gives the template. A broken or unexpectedly shaped reply can fail the request.
 - **Gaps:** queue starvation, a long serial step, whole-pipeline retry waste and an idle fixed pool.
-- **Replay:** first in, first out per queue, over a 30 day window of runs. Priorities and dependencies between pipelines are ignored.
+- **Replay:** on each queue, agents are given to steps in the order the steps become ready, over a 30 day window of runs. A cold start can let a later step begin first. Priorities and dependencies between pipelines are ignored.
 - **Effort:** a fixed rule of hours, not a prediction.
 - **Evaluation:** 14 scenarios, ten of them with faults injected by hand. It checks the logic on known cases, not real customers.
 - **Not included:** a connection to any CI service.
