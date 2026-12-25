@@ -1,44 +1,90 @@
-# perf-test-self-service-kit
+# Self-service performance test kit
 
-Performance testing that a service team can run on its own. Describe a service in plain English and get a working k6 load test and a CI job. Feed in a run and get a verdict that compares it with the service's own history, plus a short evidence note to paste into the merge request.
+[![Live demo](https://img.shields.io/badge/live-demo-2ea44f)](https://perf-test-self-service-kit.demo.tanglement.ai)
+[![projects CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![License: Proprietary](https://img.shields.io/badge/license-proprietary-red.svg)](https://github.com/MarcBittner/ai-portfolio/blob/main/LICENSE)
+[![Python](https://img.shields.io/badge/python-3.11%2B-blue)](https://www.python.org/)
+[![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
 
-**Live:** https://perf-test-self-service-kit.demo.tanglement.ai. All services and numbers are synthetic and fictional.
+A service can get slower and still pass its speed limit, and nobody notices until users do. This
+app writes a speed test from a short description, and shows how a run is compared with earlier
+ones.
 
-## Try this (about 3 minutes)
+**Live demo: [perf-test-self-service-kit.demo.tanglement.ai](https://perf-test-self-service-kit.demo.tanglement.ai)**
 
-1. Press **1. Analyze a routine change**. Nothing moved: verdict PASS, with the p95 chart against the last 12 runs on the main branch.
-2. Press **2. A regression the threshold misses**. A search service is 20-30% slower, still under its threshold. A threshold-only check says PASS; the baseline-aware check says FAIL and the note says so.
-3. Press **3. Noisy baseline: should it fail?** The runner is noisy and the change is within the noise. The answer is "rerun three times", not a failure.
-4. Press **4. Generate a k6 test from plain English**. The description becomes a profile, a k6 script and a merge-request CI job, followed by a 7-rule lint of the script (thresholds equal the objective, open load model, VU cap, every endpoint tagged). Then press **Try an incomplete description** and see it refuse and say what is missing.
-5. Press **5. Show the eval**: five run classes, 20 generated runs each, per-class accuracy beside the threshold-only baseline, and the gate. The routine-change class misses 1 of 20.
-6. **Ask the paved road** answers questions from eight short guidance sections and shows which section it used.
+All services, runs and figures are invented.
 
-Tick the optional box to let a free hosted model word the notes and the guidance answers. The page names the model, and says so when its output was rejected.
+![A run that passes its threshold but fails against its baseline](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/perf-test-self-service-kit/docs/main.webp)
 
-## Why it is built this way
+## Try it
 
-- **Code decides, the model words.** Verdicts come from tested statistics. A model only phrases the note, and its text is kept only if it names the service and adds no number the code did not produce.
-- **A threshold alone is not evidence.** It catches a breach, not a quiet regression, and it fails on noise. Runs are compared with the median of recent runs using robust statistics.
-- **The generator refuses.** A description without endpoints, a rate or an objective is not guessed at. It is read by a deterministic parser; a 3B CPU model needed over a minute for the same extraction, so the model is not in that path.
-- **Self-service.** The output is a file a team owns: thresholds live in the test, the CI job runs only when the service source changes, and the summary is published as an artifact.
-- **Works offline.** No key is needed; the model switch is optional.
+1. Press **1. Analyze a routine change**. The run passes, with its chart, checks and a note for the merge request.
+2. Press **2. A regression the threshold misses**. The run fails against its baseline, while a check of the threshold alone says pass.
+3. Press **3. Noisy baseline: should it fail?**. It does not fail.
+4. Press **4. Generate a k6 test from plain English**. You get the values read from the description, a k6 script and a CI job. Then press **Try an incomplete description** to see it refused with reasons.
+5. Open **Ask the paved road** and press **Noisy results**. The answer quotes a guidance section.
 
-## Run locally
+## What it does
+
+| Part of the page | What it does |
+|---|---|
+| Analyze a run | A verdict for one of five invented runs, with the chart, checks, load ramp and note |
+| Generate a test | Turns a description into a k6 script and a CI job |
+| Ask the paved road | Searches eight short guidance sections and shows the closest ones |
+| Eval | Scores the verdicts on generated runs, and the generator and search on fixed examples |
+
+## How the AI is kept honest
+
+- **Code decides the verdict.** A run fails on a broken threshold, or when its p95 is well above the median of earlier runs compared with their spread. The optional model has no part in the verdict.
+- **A model's note sentence is added after code's note.** It is dropped unless it names the service and uses no new digits, and a word list rejects some sentences that point the wrong way. A wrong sentence can still pass.
+- **A model's answer is checked against its sources.** It must cite a section it was given and use no new digits. A reply that cites no given section is swapped for the closest section. The wording is not checked further.
+- **A script needs an endpoint, a rate and two limits.** The parser is fixed code with no model.
+
+![The values read from a description and the lint of the script](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/perf-test-self-service-kit/docs/after.webp)
+
+## Architecture
+
+```mermaid
+flowchart LR
+  B[Browser page] --> A[FastAPI app]
+  A --> R[Invented runs]
+  R --> V[Verdict rules]
+  A --> G[Script and CI job generator]
+  A --> S[Guidance search]
+  A -.->|optional wording| M[Model gateway]
+```
+
+## Stack
+
+| Layer | Choice |
+|---|---|
+| App | Python 3.11 or newer, FastAPI, Pydantic, Uvicorn |
+| Page | One static HTML file with its script inline |
+| Output | k6 script and CI job as text |
+| Search | BM25 written with the standard library |
+| Model | An optional chat completions gateway, set by `LLM_GATEWAY_URL` |
+| Tests | pytest |
+
+## Run it
+
+Needs Python 3.11 or newer and Git.
 
 ```bash
-cd projects/perf-test-self-service-kit
+git clone --depth 1 https://github.com/MarcBittner/ai-portfolio.git
+cd ai-portfolio/projects/perf-test-self-service-kit
 ./run.sh setup
-./run.sh serve     # http://127.0.0.1:8087
 ./run.sh test
 ./run.sh eval
+./run.sh serve
 ```
+
+Then open http://127.0.0.1:8087.
 
 ## Technical details
 
-- Python 3.11, FastAPI, pydantic; one static page, no build step, no database. State is regenerated from (scenario, seed). `GET /health`, serves on `$PORT`.
-- `data.py`: five scenarios on three fictional services (routine change, quiet regression, error creep, noisy runner, saturation), each with 12 baseline runs, a candidate run and a stepped ramp.
-- `analyze.py`: median and scaled MAD of baseline p95, relative change and robust z; verdict order is hard threshold breach, then significant regression (change at least 15% and z at least 3), then inconclusive (change at least 5%, z under 3), then warn, then headroom (knee of the ramp, headroom under 1.25x target), then pass.
-- `scriptgen.py`: regex parser (`METHOD /path (weight%)`, rps, duration, p95, error rate), validator with bounds, k6 script (constant-arrival-rate, thresholds, tagged endpoints, `handleSummary`), GitLab CI job, 7-rule lint.
-- `guidance.py`: BM25 over eight sections. `evaluate.py`: per-class accuracy, generator lint, retrieval check; gate at 90% per class.
-- `llm.py`: shared gateway client; tiers labelled in the UI (`offline`, `fallback` small CPU model, free hosted model).
-- Honest limits: the data is synthetic, the noisy class is scored "no fail" (pass or inconclusive both count), and the k6 script is linted, not executed against a live service here.
+- **Verdict rules:** a broken p95 or error threshold fails. A rise of 15% or more that is at least 3 deviations fails. A rise of 5% or more warns at 3 deviations or more and is called inconclusive below that. When p95 has not risen that much, little headroom above the target load warns.
+- **Data:** runs are generated from a scenario and a seed, with 12 baseline runs each.
+- **The score:** the scenarios and rules were written together, so it guards against regressions only. The lint checks the generator's own output.
+- **Limits:** the parser is tied to the sample's phrasing.
+- **Privacy:** there is no sign-in.
+- **Not included:** no load is generated here and no pipeline is run. You run the script with k6 yourself.
