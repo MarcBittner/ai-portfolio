@@ -1,0 +1,9 @@
+goals:
+- name: the memory limit is 1024Mi
+  resource: {container: reports/deployment/worker/worker, field: limits.memory, equals: 1024Mi}
+- name: the memory request is 256Mi
+  resource: {container: reports/deployment/worker/worker, field: requests.memory, equals: 256Mi}
+- name: both replicas run the new version and are ready
+  ready: {workload: reports/deployment/worker, replicas: 2}
+facts:
+  memory: {reports/deployment/worker/worker: 200Mi}

@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kubernetes task grader audit</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><rect width='16' height='16' rx='3' fill='%231f3a8a'/><path d='M3.5 8.5l3 3 6-7' stroke='white' stroke-width='2' fill='none'/></svg>">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <h1>Is this Kubernetes task's grader right?</h1>
+  <p>For people who audit Kubernetes tasks that train and test AI. The page hands in right and wrong solutions, runs the task's own <code>kubectl</code> checks on each, and shows where the grader is wrong.</p>
+</header>
+<main>
+  <nav aria-label="Tasks" id="tasks"></nav>
+  <p id="error" role="alert" hidden></p>
+  <section id="verdict" aria-live="polite"></section>
+  <div class="columns">
+    <section aria-labelledby="findings-title">
+      <h2 id="findings-title">What the author must correct</h2>
+      <div id="findings"></div>
+      <div class="row"><button id="copy">Copy feedback for the author</button><button id="back" hidden>Take back the last change</button></div>
+      <p id="copied" role="status" class="small"></p>
+    </section>
+    <section aria-labelledby="tried-title">
+      <h2 id="tried-title">Solutions handed in</h2>
+      <p class="small">Made from the author's reference: other spellings, half-done work, typical mistakes. Press one to see it.</p>
+      <div id="tried"></div>
+      <details id="yours-box"><summary>Hand in your own solution</summary>
+        <p class="small">Manifests that you would apply on top of the start state.</p>
+        <textarea id="yours" rows="12" spellcheck="false" aria-label="Your solution as YAML"></textarea>
+        <p id="yours-error" class="bad"></p>
+        <button id="hand-in">Hand it in</button>
+      </details>
+    </section>
+  </div>
+  <details id="edit"><summary>Read or change the task</summary>
+    <p class="small">Paste your own task here. It stays in this browser. Goals are your reading of the text, written as something a cluster can show.</p>
+    <div class="fields">
+      <label>Title<input id="f-title" maxlength="200"></label>
+      <label>Task text<textarea id="f-text" rows="5"></textarea></label>
+      <label>Grader<textarea id="f-grader" rows="16" spellcheck="false"></textarea></label>
+      <label>Goals<textarea id="f-goals" rows="16" spellcheck="false"></textarea></label>
+      <label>Start state<textarea id="f-start" rows="16" spellcheck="false"></textarea></label>
+      <label>Reference solution<textarea id="f-reference" rows="16" spellcheck="false"></textarea></label>
+    </div>
+    <div class="row"><button id="again" class="primary">Audit this task</button></div>
+  </details>
+  <section class="how">
+    <h2>How far to trust this page</h2>
+    <p id="cluster"></p>
+    <p>The page uses the Kubernetes API types and the jsonpath library that <code>kubectl</code> uses, and a small model of the rest: Deployments, Pods, Services, endpoints, probes, memory limits, ConfigMaps, Secrets and NetworkPolicies. It has no nodes, volumes, access rights or custom resources. Grader commands it knows: <code>kubectl get</code> with <code>-o name</code> or <code>-o jsonpath</code>, <code>wait</code>, <code>rollout status</code>, and <code>exec</code> to open a connection. For anything else it says so and gives no verdict.</p>
+  </section>
+  <footer class="small">The tasks are invented. Nothing you type leaves this browser. <button id="reset">Reset sample data</button></footer>
+</main>
+<script src="app.js" type="module"></script>
+</body>
+</html>

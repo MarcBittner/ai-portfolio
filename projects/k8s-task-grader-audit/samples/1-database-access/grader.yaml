@@ -1,0 +1,12 @@
+- name: policy exists
+  run: kubectl get networkpolicy allow-api -n data -o name
+  expect: networkpolicy.networking.k8s.io/allow-api
+- name: policy covers the database
+  run: kubectl get networkpolicy -n data -o jsonpath='{.items[*].spec.podSelector.matchLabels.app}'
+  expect: db
+- name: policy names the shop namespace
+  run: kubectl get networkpolicy -n data -o jsonpath='{.items[*].spec.ingress[*].from[*].namespaceSelector.matchLabels.kubernetes\.io/metadata\.name}'
+  expect: shop
+- name: policy names the api pods
+  run: kubectl get networkpolicy -n data -o jsonpath='{.items[*].spec.ingress[*].from[*].podSelector.matchLabels.app}'
+  expect: api

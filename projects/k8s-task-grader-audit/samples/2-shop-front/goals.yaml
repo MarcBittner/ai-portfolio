@@ -1,0 +1,5 @@
+goals:
+- name: another pod can open the shop front
+  reach: {from: shop/deployment/visitor, to: "front.shop:80"}
+- name: the Deployment is untouched
+  unchanged: shop/deployment/front

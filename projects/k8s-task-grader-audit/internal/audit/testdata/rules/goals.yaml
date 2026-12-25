@@ -1,0 +1,9 @@
+goals:
+- name: the client reaches the server
+  reach: {from: rules/deployment/client, to: "server.rules:80"}
+- name: the outsider is refused
+  blocked: {from: rules-out/deployment/outsider, to: "server.rules:80"}
+- name: two current servers are ready
+  ready: {workload: rules/deployment/server, replicas: 2}
+- name: the server is untouched
+  unchanged: rules/deployment/server
