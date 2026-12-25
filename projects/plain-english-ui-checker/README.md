@@ -1,57 +1,93 @@
-# plain-english-ui-checker
+# Plain-English UI Checker
 
-![TypeScript](https://img.shields.io/badge/TypeScript-strict-3178C6?logo=typescript&logoColor=white)
-![Playwright](https://img.shields.io/badge/browser-Playwright-2EAD33?logo=playwright&logoColor=white)
+[![Live demo](https://img.shields.io/badge/live-demo-2ea44f)](https://plain-english-ui-checker.demo.tanglement.ai)
+[![projects CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![License: Proprietary](https://img.shields.io/badge/license-proprietary-red.svg)](https://github.com/MarcBittner/ai-portfolio/blob/main/LICENSE)
+[![TypeScript](https://img.shields.io/badge/TypeScript-3178C6?logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
+[![Playwright](https://img.shields.io/badge/Playwright-2EAD33?logo=playwright&logoColor=white)](https://playwright.dev/)
 
-Write what should work in plain English. An agent opens the page in a real headless browser, does it the way a user would, checks the result, and keeps the plan so the next run is fast. When the page changes and the plan breaks, it repairs the plan and tells you what it changed.
+Browser tests often break when a button is renamed.
+Here you write what should work in plain English. The app does it in a real browser, saves
+the steps, and tries to repair them when the page changes.
 
-**Live:** https://plain-english-ui-checker.demo.tanglement.ai (always on, no cold start).
+**Live demo: [plain-english-ui-checker.demo.tanglement.ai](https://plain-english-ui-checker.demo.tanglement.ai)**
 
-## Try this (about 3 minutes)
+The shop it tests, its products and its sign-in are invented.
 
-The page opens on a goal for a small bundled shop: *"Add the Blue Mug to the cart, open the cart, and check that the total is $12.00"*.
+![A finished run with its steps, screenshots and repairs](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/plain-english-ui-checker/docs/main.webp)
 
-1. **Run it on the original page.** The agent reads the page, picks each control, acts, and screenshots every step. The result shows how many page reads and decisions it needed.
-2. **Run it again.** The plan comes from the cache: no page reads, no decisions, same result.
-3. **Labels renamed** ("Cart" is now "Basket", "Add to cart" is now "Buy"). The cached plan breaks, the agent finds the renamed controls and records each repair.
-4. **Controls moved into a menu.** The cached plan cannot find the cart, so the agent opens the menu and rebuilds the rest of the plan.
-5. Click **Pause (take over)** during any run: the agent stops between steps until you resume or step it.
-6. Open **Plan cache** to see the stored plan and repairs, and **Eval** to run 3 goals on 4 versions of the page.
+## Try it
 
-## Why it is built this way
+1. On **Run**, press **1. Run it on the original page**. The browser adds a mug, opens the cart and checks the total, with a screenshot for each step.
+2. Press **2. Run it again (plan from cache)**. The counters show zero page reads and zero decisions.
+3. Press **3. Labels renamed: watch it heal**. The shop now says "Buy" and "Basket". The run passes, and the repairs are listed under **Repairs recorded**.
+4. Press **4. Controls moved into a menu**. The app opens the menu and rebuilds the rest of the plan.
+5. Open **Eval** and press **Run the eval**. A table compares a fresh plan, a replay, and a replay with repair.
 
-- **The model never decides pass or fail.** Assertions are plain text checks in code. A wrong expectation fails, and the eval proves it does.
-- **The cache is the point.** Reading the page and deciding what to click is the slow, costly part. A plan that has worked once is replayed with none of it.
-- **Repairs are tiered and logged.** Same control with a changed selector, then the renamed control, then a rebuilt plan. Each repair names what changed.
-- **Honest about who decided.** The default picks controls with offline rules. If you switch to the shared LLM gateway, the page says which tier answered, and a model answer that does not match a real element is rejected.
-- **It can only visit the bundled shop.** Every other address is blocked.
+## What it does
+
+| Part | What it does |
+|---|---|
+| Run | Runs your goal on one of 4 versions of the shop, with pause, step and resume |
+| Plan cache | Shows the saved steps and repairs for each goal, and can clear them |
+| Eval | Runs 3 sample goals on the 4 page versions, plus a wrong-total goal on each |
+
+To write your own goal, open **Choose your own goal, page version and options**. It reads a fixed set of step shapes, such as add, open, type, search, submit and check. A goal needs a check step.
+
+## How the AI is kept honest
+
+By default, offline rules pick each control and no model is called. With a model gateway set up, you can choose it under **Who picks the control**.
+
+- **Code decides pass or fail.** The goal reader turns a check into an expected text, and code looks for it in one line of page text. A short value can match inside a longer one. A saved goal that differs only in case or spacing replays the old check.
+- **A model only picks a number.** It gets the list of controls and answers with one. A number that is not on the list, or a text box where a button is wanted, is dropped and the rules choose instead. A wrong control of the right kind is still accepted.
+- **Saved selectors are checked before use.** A stored selector is reused when it finds one visible control whose name is still close enough. A repaired plan that passes replaces the saved one.
+- **The test browser is pointed at the sample shop.** Its page requests go through only to the local address and paths beginning `/target`. WebSockets and the port are not checked.
+
+![The eval table comparing replay with and without repair](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/plain-english-ui-checker/docs/after.webp)
+
+## Architecture
+
+```mermaid
+flowchart LR
+  U[Your browser] --> S[Node HTTP server]
+  S --> A[Agent loop]
+  A --> C[(Plan cache, JSON file)]
+  A --> P[Playwright, headless Chromium]
+  P --> T[Sample shop page]
+  A -.optional.-> M[Model gateway]
+```
+
+## Stack
+
+| Layer | Choice |
+|---|---|
+| Language | TypeScript |
+| Server | Node's built-in `node:http` |
+| Browser | Playwright with Chromium |
+| Storage | One JSON file for the plan cache |
+| Model | A gateway set by `LLM_GATEWAY_URL`, off by default |
+| Tests | Node's built-in test runner |
 
 ## Run it
+
+Needs Node.js (the Dockerfile uses 20).
 
 ```bash
 cd projects/plain-english-ui-checker
 npm ci
 npx playwright install chromium
-npm run build && npm start     # http://127.0.0.1:8080
-npm test                       # unit + browser tests
-npm run eval                   # prints and writes eval-report.md; exits 1 if the gate fails
+npm test
+npm run build
+npm start
 ```
 
-Container: `docker build -t ui-checker . && docker run -p 8080:8080 --memory 512m ui-checker`.
+Then open `http://127.0.0.1:8080`. `npm run eval` rewrites `eval-report.md`.
 
 ## Technical details
 
-- **Stack:** TypeScript (strict), Node 20, `node:http`, Playwright with headless Chromium. No database; the plan cache is a JSON file under `DATA_DIR` (default `/tmp`).
-- **Agent loop** (`src/agent.ts`): per step, snapshot the visible controls (role, accessible name, owning card heading, test id), ground the step to one control, act, verify. Ambiguous matches fail instead of guessing.
-- **Step grammar** (`src/rules.ts`): add X to the cart, open/click Y, type "v" into Z, search for "v", submit the form, check that ... Quoted text is protected from splitting.
-- **Grounding** (`src/match.ts`): token overlap after alias folding (cart/basket, sign in/log in, search/find, add/buy, email/e-mail), item context scoping, a collapsed menu toggle as a fallback.
-- **Plan cache** (`src/cache.ts`): per goal, the parsed steps plus a locator for each (role, name, context, stable selector). Replay checks that a cached selector still points at a control with the recorded name before using it.
-- **Healing tiers:** `locator-drift` (same role/name/context, new selector), `renamed` (re-grounded by intent), `replanned` (plan rebuilt from the failing step). A healed plan replaces the cache entry; the repair history is kept.
-- **LLM option** (`src/llm.ts`): one OpenAI-compatible call per decision to `LLM_GATEWAY_URL`, asking for `{"ref": n}`. The answer is accepted only if `n` is a visible control of the right kind; otherwise the rules grounder answers and the page says so.
-- **Controls:** pause, step, resume and stop act between steps (`gate()` in `src/agent.ts`).
-- **Eval** (`src/eval.ts`): 3 goals x 4 page versions x 3 arms (cold plan, cache without healing, cache with healing) plus 4 wrong-expectation controls. Gate: cold and healed arms pass everywhere, plain replay passes on the unchanged page with zero reads and decisions, healing beats plain replay, every control fails. Latest numbers: [eval-report.md](eval-report.md).
-- **Isolation:** each run uses its own browser context; requests outside `127.0.0.1/target` are aborted. Runs are queued one at a time so memory stays under 512 MB.
-- **API:** `GET /health`, `POST /api/run`, `GET /api/runs/:id`, `POST /api/runs/:id/{pause,step,resume,stop}`, `GET /api/runs/:id/shot/:n`, `GET /api/cache`, `POST /api/cache/reset`, `POST /api/eval/run`, `GET /api/eval`.
-- **Environment:** `PORT` (8080), `DATA_DIR`, `CACHE_FILE`, `LLM_GATEWAY_URL` (optional), `CHROMIUM_PATH` (optional).
-
-Part of the [ai-portfolio](https://github.com/MarcBittner/ai-portfolio).
+- **Healing tiers:** `locator-drift`, `renamed` and `replanned`.
+- **Matching:** mostly word overlap, treating pairs such as cart and basket as one word. A submit step takes the only visible submit button. A step with no product named tries controls outside product cards first. A tie between the two best fails the step.
+- **Eval:** the saved [eval report](eval-report.md) shows 12 of 12 for a fresh plan, 4 of 12 for replay without repair, and 12 of 12 with repair. The gate also requires each wrong-total run to fail.
+- **Limits:** each click or fill waits at most 2500 ms, so a very slow machine can fail a step that normally passes. The server keeps the last 30 runs in memory.
+- **Privacy:** there are no accounts. The plan cache is shared by all visitors of one server, so they can see each other's goal text and clear it. The gateway, if chosen, receives the step, the control list and the visitor's address.
+- **Data:** the cache file sits under `DATA_DIR` (`/tmp` by default) unless `CACHE_FILE` names another.
