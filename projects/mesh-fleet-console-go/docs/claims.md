@@ -1,6 +1,6 @@
 # Claims
 
-- "After a replay the API log shows Idempotent-Replay: true." | cmd/server/main.go:108 | live: Add peer twice
+- "One new peer appears, and the API log shows Idempotent-Replay: true for the second call." | cmd/server/main.go:108 | live: Add peer twice
 - "The page works through the public API." | cmd/server/web/index.html:45 | read the script: its fetch calls go to /api/v1; walked on the live address
 - "A blocked route says why." | internal/mesh/store.go:232 | go test ./... (TestRouteAndReroute)
 - "The checklist comes from fixed rules." | internal/mesh/plan.go:50 | live: a billing request matched no rule and got the question
