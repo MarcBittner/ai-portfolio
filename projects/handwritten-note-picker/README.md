@@ -1,54 +1,90 @@
-# handwritten-note-picker
+# Handwritten note picker
 
-![This week's list of accounts that should get a handwritten letter](docs/screenshot.png)
+[![run it locally](https://img.shields.io/badge/run_it-locally-1f6feb)](#run-it)
+[![projects CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![License: Proprietary](https://img.shields.io/badge/license-proprietary-red.svg)](https://github.com/MarcBittner/ai-portfolio/blob/main/LICENSE)
+[![C#](https://img.shields.io/badge/C%23-512BD4)](https://learn.microsoft.com/dotnet/csharp/)
+[![ASP.NET Core](https://img.shields.io/badge/ASP.NET-Core-512BD4?logo=dotnet&logoColor=white)](https://dotnet.microsoft.com/apps/aspnet)
+[![SQL Server](https://img.shields.io/badge/SQL_Server-optional-CC2927)](https://www.microsoft.com/sql-server)
 
-A sales team can send only so many handwritten notes. This picks the accounts where a note should add the most, writes it, checks it before it is mailed, and measures whether the letters booked more meetings.
+A sales team can write only so many notes by hand. This app picks the business customers
+where a note should add the most, drafts the letter and checks it before approval. It also
+shows, from past results, whether letters led to more meetings.
 
-Every business, person and number is made up, and nothing is mailed.
+Every business, person and number is invented, and nothing is mailed.
 
-## Try this (about three minutes)
+![This week's list of accounts that should get a handwritten letter](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/handwritten-note-picker/docs/main.webp)
 
-1. Look at **this week's list**. Drag "Letters we can send" and the list follows. Open "left out" to see who was skipped and why.
-2. Press **Write letter** on any account. A model writes the opening line from the account notes and code assembles the rest. The page says which model wrote it, or that a template did.
-3. Press **Approve for mailing**. It passes and is queued.
-4. Press **Add a risky line**, then approve again. It is stopped, and each problem is named.
-5. Press **Pass** on an account. The next one moves up.
-6. Read **Did the letters work?** Two kinds of account gain meetings from letters. Two do not yet, and the page says so.
+## Try it
 
-## Why it is built this way
+1. Start it as in Run it. Under **This week's list**, drag the **Letters we can send** slider. The list grows or shrinks. Open the line that says how many accounts were left out to read why.
+2. Press **Write letter** on an account. A full letter appears, with a note saying who wrote it. With no model set up, that is a template.
+3. Press **Approve for mailing**. The page answers "Passed every check. Queued for the pen."
+4. Press **Add a risky line**, then **Approve for mailing** again. The page says "Not sent" and names each problem.
+5. Press **Pass** on an account. It moves to the left out list and the next ones move up.
 
-- **Start with the number to move.** The measure is meetings booked per 100 accounts, against a group held back on purpose. Without that group there is no way to know the letters did anything.
-- **Capacity is the real constraint.** Accounts are ranked by yearly value times the extra meetings letters have produced for that kind of account.
-- **Code decides, the model words it.** Who may be mailed is a fixed rule. A model line that invents a number, makes an offer or reads like it came from a database is thrown away.
-- **People are checked too.** A rep's edit goes through the same checks.
-- **Honest about weak evidence.** If the likely range includes zero, it is reported as not proven.
+## What it does
 
-## Run it locally
+| Part | What it does |
+|---|---|
+| This week's list | Ranks accounts by yearly value times the measured gain in meetings for that kind of account, with a small minimum |
+| The letter | Drafts the note, lets a rep edit it, and checks it at approval |
+| Did the letters work? | Compares meetings per 100 accounts, mailed against held back, with a 95% range |
 
-```bash
-cd projects/handwritten-note-picker
-docker build -t note-picker . && docker run -p 8080:8080 note-picker
+Some accounts are left out with a reason: they asked not to be contacted, have an open
+complaint, have no verified address, got a letter in the last 45 days, or spoke with a rep
+in the last 5 days. About 20% of the accounts that would be picked are held back to compare
+against. The choice comes from a hash of the week and the account, so reloading does not move
+an account within the same week.
+
+## How the AI is kept honest
+
+- **The model writes one opening line and code writes the rest.** The greeting, the body, the closing and the signature come from a template for that kind of account. This holds for the drafted text only: a rep can edit any of it.
+- **A drafted line that fails a check is dropped.** The template is used instead. When the dropped line has text, the page can show it with the reason. The checks are simple rules, so a claim worded another way can pass.
+- **A rep's edit is checked too.** Approval runs the letter through the checks for length, names, a short list of offer words, some tracking phrases, some phrases that sound like reading from a file, digits that are not in the account note, and bracketed placeholders. An offer such as "half off" is not on the list and passes.
+- **Weak evidence is labeled.** When the 95% range for a kind of account includes zero, the page does not say that letters add meetings. The range is a normal approximation, which is rough for small groups.
+
+![A letter stopped at approval, with each problem named](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/handwritten-note-picker/docs/after.webp)
+
+## Architecture
+
+```mermaid
+flowchart LR
+  B[Browser page] --> A[ASP.NET Core minimal API]
+  A --> S[(In-memory store or SQL Server)]
+  A -->|optional| M[Model gateway]
+  M --> C[Letter checks]
+  A -->|approval| C
 ```
 
-Then open http://localhost:8080. Set `LLM_GATEWAY_URL` to any OpenAI-compatible gateway to have a model write the notes.
+## Stack
 
-With SQL Server (needs the .NET 8 SDK and Docker):
+| Layer | Choice |
+|---|---|
+| App | C#, ASP.NET Core minimal API |
+| Page | Plain HTML, CSS and JavaScript |
+| Data | Seed data in memory, or SQL Server with stored procedures |
+| AI | A chat endpoint you point it at, not needed to run |
+| Tests | xUnit |
+
+## Run it
+
+Needs the .NET 8 SDK. Run this from the project folder.
 
 ```bash
-docker run -d -p 1433:1433 -e ACCEPT_EULA=Y -e MSSQL_SA_PASSWORD='Your-Passw0rd!' mcr.microsoft.com/mssql/server:2022-CU16-ubuntu-22.04
-export SQL='Server=localhost,1433;Database=master;User Id=sa;Password=Your-Passw0rd!;TrustServerCertificate=True'
-ConnectionStrings__Sql="$SQL" dotnet run --project src/NotePicker.Api
-NOTEPICKER_SQL="$SQL" dotnet test tests/NotePicker.Tests
+ASPNETCORE_URLS=http://localhost:8080 dotnet run --project src/NotePicker.Api   # http://localhost:8080
 ```
+
+Set `LLM_GATEWAY_URL` to have a model write the opening line. Set the ConnectionStrings__Sql variable to
+use SQL Server: the app creates its tables and procedures at startup. Run the tests with
+`dotnet test tests/NotePicker.Tests`.
 
 ## Technical details
 
-**Stack:** C#, ASP.NET Core 8 minimal API, SQL Server, plain HTML and JavaScript.
-
-- The live demo keeps its data in memory, because its host cannot run SQL Server. With `ConnectionStrings__Sql` set, the same app runs on SQL Server.
-- [`Db/001_schema.sql`](src/NotePicker.Api/Db/001_schema.sql): tables with check constraints, and a filtered covering index over mailable accounts.
-- [`Db/002_procs.sql`](src/NotePicker.Api/Db/002_procs.sql): `usp_RankAccounts` computes lift and ranks in one query; `usp_BlockedAccounts` names why an account is left out. A test asserts both match the in-memory code row for row.
-- Hold-out is 20%, chosen by a hash of week and account, so reloading cannot move an account between groups.
-- Lift is the difference of two proportions with a 95% normal-approximation interval ([`Lift.cs`](src/NotePicker.Api/Lift.cs)).
-- Letter checks ([`Letter.cs`](src/NotePicker.Api/Letter.cs)) are pattern rules: length of one card, right name, signature, no offers, no tracking or database language, no numbers missing from the account record.
-- Not built: CRM import, saved approvals, sign-in, and sending to a printer or pen robot.
+- **Privacy:** there is no sign-in. When a model is set up, the private note about the account is sent to it, along with the caller's forwarded address as a visitor id.
+- **Nothing from your visit is stored.** Approvals and passes are held by the open page, so a reload clears them. The numbers of passed accounts are sent to the server in the address, where a log can keep them.
+- **Past results:** the meeting counts are fixed, invented figures. The app does not record new outcomes.
+- **Ranking:** a kind of account with no measured gain still gets a small score, so it can still be picked.
+- **Limits:** draft requests are capped at 30 per one-minute window for the whole app, and an approval request at 8 KB. A letter may be at most 420 characters, not counting outer spaces.
+- **SQL Server:** the ranking is also written as a stored procedure. A test compares it with the in-memory code, and is skipped unless `NOTEPICKER_SQL` is set.
+- **Not included:** a CRM import or saved approvals.
