@@ -1,6 +1,6 @@
 # Claims
 
-Checked against a local build driven with Chromium. The live address was not reachable from the network used.
+Checked against a local build and, for the Try it steps, the live address driven with Chromium.
 
 - "**A retry does not count people twice.**" | internal/sync/reviewed.go:19 | Ran 9 audience and channel pairs with 16 fault combinations each: the reviewed worker passed Idempotency in all 144. The draft with only the timeout: 100 people twice.
 - "**Progress is saved after the channel confirms.**" | internal/sync/reviewed.go:31 | Draft with only the crash: 100 missing. The reviewed worker fails Data correctness in 18 of the 144 runs, those with a crash and opt-outs and no rule edit, with 3 people missing each time. This is the stated limit.
@@ -14,7 +14,6 @@ Checked against a local build driven with Chromium. The live address was not rea
 
 ## Not run
 
-- The Try it steps on the live address: the network refused it. They were run on a local build.
 - The `git clone` line: the project was run from an existing checkout.
 - The Docker image: no Docker daemon was available.
 

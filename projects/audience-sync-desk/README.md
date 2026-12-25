@@ -7,8 +7,8 @@
 [![JavaScript](https://img.shields.io/badge/JavaScript-F7DF1E?logo=javascript&logoColor=black)](https://developer.mozilla.org/en-US/docs/Web/JavaScript)
 
 Marketing teams copy lists of customers to ad platforms so the right people see an ad. When the copy goes wrong,
-some people are uploaded twice, some are left out, and some who opted out still see ads. This app runs the same
-copy job twice, as first written by a coding agent and as fixed in review, and shows who each one gets wrong.
+some people are uploaded twice, some are left out, and some who opted out still see ads. This app holds two
+versions of the copy job, as first written by a coding agent and as fixed in review, and shows who each one gets wrong.
 
 **Live demo: [audience-sync-desk-demo.tanglement.dev](https://audience-sync-desk-demo.tanglement.dev)**
 
@@ -28,21 +28,21 @@ The 12,000 customers and the ad platforms are invented. No data leaves the app.
 
 | Part | What it does |
 |---|---|
-| Audience and channel | Pick one of three audiences and one of three channels, each needing its own kind of customer ID |
+| Audience and channel | Pick one of three audiences and one of three channels, each with the kind of customer ID it needs |
 | Who was eligible | Shows how many people are left after each rule, consent included |
 | Faults | A reply that times out, a worker crash, people opting out mid-sync, and a rule edited mid-sync |
 | Checks | Counts people uploaded twice, missing, opted out but still targeted, or left over from an old rule |
-| What happened | A log of the run, batch by batch |
+| What happened | A log of the first batches, the faults and the repair |
 | Repair drift | Compares the channel with the correct list, then adds and removes the difference |
 
 ## Why it is built this way
 
 - **A retry does not count people twice.** Each batch carries a key made from the rule version and the batch number, and the channel ignores a key it has seen. The first draft sends no key, so 100 people are counted twice on a timeout alone. Limit: this relies on the ad platform supporting such keys. The simulated one does.
 - **Progress is saved after the channel confirms.** The first draft saves it before the send, so a crash skips a batch of 100 people. Limit: the reviewed worker still has a gap. After a crash it builds the list again, without the people who opted out, but continues from the old batch number. The batches have shifted, so three people fall between them.
-- **An opt-out is also a removal.** The reviewed worker checks opt-outs just before each send and removes people already uploaded after each batch. Limit: someone who opts out stays in the channel until that batch ends.
+- **An opt-out is also a removal.** The reviewed worker checks opt-outs before each batch and removes people already uploaded after each batch. Limit: someone who opts out stays in the channel until that batch ends.
 - **An edited rule restarts the sync.** The reviewed worker sees the new version, starts again and drops batches from the old one. At the end it removes people the new rule leaves out. Limit: its record of who was sent lives in memory, so a real restart would lose it.
 
-The project's own test checks the reviewed worker with all four faults on. The gap above needs a crash and opt-outs without a rule edit, so the test does not see it.
+The project's test runs the reviewed worker with all four faults on. The gap above appears only without a rule edit, so the test misses it.
 
 ![The reviewed worker with three people missing after a crash and an opt-out](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/audience-sync-desk/docs/after.webp)
 
@@ -86,8 +86,8 @@ PORT=8080 go run .   # then open http://localhost:8080
 ## Technical details
 
 - **Shape:** one request to `POST /api/runs` runs the whole sync and returns the result. The server keeps no state between requests.
-- **Files:** `draft.go` and `reviewed.go` hold the two workers, `run.go` the faults and checks, `channel.go` the simulated channel. The page shows the source of the two workers from the same files.
+- **Files:** `draft.go` and `reviewed.go` hold the two workers, `run.go` the faults and checks, `channel.go` the simulated channel. The page shows both workers' source.
 - **Faults:** they strike at fixed batches, so a run can be repeated exactly. The crash comes before a send. A crash between the send and the save is not simulated.
-- **Limits:** batches of 100 people, and request bodies up to 4096 bytes.
-- **Tests:** both workers under all four faults for each audience and channel, each fault alone, the repair, and the web routes.
+- **Limits:** workers batch up to 100 people, and a JSON value over 4096 bytes is refused.
+- **Tests:** both workers under all four faults for each audience and channel, each fault alone on the draft worker, repair and web routes.
 - **Not included:** a real ad platform, hashing of emails, a queue, a database and sign-in.
