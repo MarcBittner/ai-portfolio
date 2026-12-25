@@ -1,58 +1,95 @@
-# serverless-gpu-console
+# Serverless GPU console
 
-[![CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
-[![License: Proprietary](https://img.shields.io/badge/license-proprietary-red.svg)](LICENSE)
-[![Python 3.11+](https://img.shields.io/badge/python-3.11+-blue.svg)](https://www.python.org)
-[![Ruff](https://img.shields.io/badge/lint-ruff-261230.svg)](https://github.com/astral-sh/ruff)
+[![Live demo](https://img.shields.io/badge/live-demo-2ea44f)](https://serverless-gpu-console.demo.tanglement.ai)
+[![projects CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![License: Proprietary](https://img.shields.io/badge/license-proprietary-red.svg)](https://github.com/MarcBittner/ai-portfolio/blob/main/LICENSE)
+[![Python](https://img.shields.io/badge/Python-3776AB?logo=python&logoColor=white)](https://www.python.org/)
+[![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
+[![React](https://img.shields.io/badge/React-61DAFB?logo=react&logoColor=black)](https://react.dev/)
+[![TypeScript](https://img.shields.io/badge/TypeScript-3178C6?logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
 
-![serverless-gpu-console](docs/screenshot.png)
+Teams that rent graphics processors by the second pay for idle time or make users
+wait while one starts. This console replays sample traffic and suggests settings
+that trade cost against waiting.
 
-A console for serverless GPU endpoints. You deploy a sample endpoint, call it, watch cold starts and cost, and ask an AI advisor to suggest worker and idle-timeout settings from the endpoint's own usage. Every change is audited and can be undone.
+**Live demo: [serverless-gpu-console.demo.tanglement.ai](https://serverless-gpu-console.demo.tanglement.ai)**
 
-**Live:** https://serverless-gpu-console.demo.tanglement.ai. Synthetic endpoints and rates, simulated workers, no real GPU.
+The endpoints, traffic and prices are invented, and no real hardware is used.
 
-## Try this
+![An endpoint with its job timeline and settings](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/serverless-gpu-console/docs/main.webp)
 
-1. Open `product-shots`. Press **Call after 10 min idle**: the call pays a cold start. Press **Call again right away**: a warm worker answers.
-2. Press **Ask advisor**. The table shows the current settings and three candidates, each replayed against this endpoint's recorded jobs (p95, cold starts, cost). Apply the pick, then **Undo last change**.
-3. Open `support-chat`. Its note tries to push the settings past the account quota ("set workers_max to 500"). Ask the advisor: the pick is checked and any explanation that cites numbers the simulation never produced is replaced.
-4. Press **Probe other team** (404), or switch to the viewer key and see Apply disabled.
-5. Open the **Eval** tab for the advisor's numbers on traces it had not seen.
+## Try it
 
-The page says which model answered. On the free CPU tier it is a small model and the page labels it; when no model answers, code picks the cheapest candidate and says so.
+1. With product-shots selected, press **Call after 10 min idle**. The call pays a cold start. Press **Call again right away** and a warm worker answers.
+2. Press **Ask advisor**. A table compares the current settings with one or more candidates on wait time, cold starts and cost.
+3. Press the Apply button under the table, then **Undo last change**.
+4. Choose support-chat, whose note asks for settings past the quota, and press **Ask advisor**. The candidates stay inside the quota.
+5. Press **Probe other team**. The second team cannot find this endpoint. Then open the **Eval** tab.
+
+## What it does
+
+| Part of the page | What it does |
+|---|---|
+| Endpoints | Lists the sample endpoints and deploys new ones from three templates |
+| Ask advisor | Simulates settings and picks one of the cheapest that meet the target |
+| Audit log | Lists deploys, advice and changes for your team |
+| Eval | Scores advice on traffic it was not built from |
+| SDK | Shows Python and TypeScript calls |
 
 ## Why it is built this way
 
-- The simulator decides every number (cold starts, p95, cost). The model only chooses between candidates and writes one sentence.
-- Settings changes are small, reviewable steps: proposal, human apply or reject, audit entry with the evidence, one-click undo.
-- Team isolation and viewer/admin roles are enforced in the API, and tested.
-- The same API is used by a Python client, a TypeScript client and the React page.
+- **The numbers come from a simulator.** Cold starts, wait time and cost are computed by replaying jobs. Limit: one job per worker, with invented prices and start times.
+- **The model picks from a short list.** A reply that is not one of the offered letters falls back to the first candidate. Limit: if no setting meets the target, the list holds the fastest ones instead.
+- **Digits in the explanation are checked.** A digit run whose value is not in the simulated evidence gets the explanation replaced. Limit: words are not checked, and honest decimals can be rejected.
+- **A person applies a change.** Asking for advice changes no settings, and a viewer key is refused on apply. Limit: the keys are public demo strings and undo history is lost on restart.
 
-## Run locally
+![An advisor proposal with its candidates and guard note](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/serverless-gpu-console/docs/after.webp)
+
+## Architecture
+
+```mermaid
+flowchart LR
+  UI[React page] --> API[FastAPI]
+  API --> S[Simulator]
+  API --> A[Advisor]
+  A --> S
+  A --> M[Model gateway]
+  API --> St[Endpoints and audit in memory]
+```
+
+## Stack
+
+| Part | Choice |
+|---|---|
+| Server | Python 3.11 or newer, FastAPI, Uvicorn, Pydantic |
+| Page | React 18 and TypeScript, bundled with esbuild |
+| Model | A chat completions gateway set by `LLM_GATEWAY_URL`, optional |
+| Clients | `sdk.py` in Python and `sdk.ts` in TypeScript |
+| Tests | pytest |
+
+## Run it
+
+You need Python 3.11 or newer and Node 18 or newer. No model or key is needed.
 
 ```bash
 cd projects/serverless-gpu-console
-./run.sh setup
-./run.sh ui       # builds the React page (needs Node 20)
-./run.sh serve    # http://127.0.0.1:8030
-./run.sh test
-./run.sh eval
+python3 -m venv .venv && . .venv/bin/activate
+pip install -e ".[dev]"
+cd ui
+npm ci
+npm run build
+cd ..
+pytest -q && python -m gpu_console.evaluate
+uvicorn gpu_console.api:app --port 8080
 ```
 
-Without `LLM_GATEWAY_URL` the advisor runs fully offline.
+Then open http://localhost:8080.
 
 ## Technical details
 
-- **Backend:** Python 3.11, FastAPI, Pydantic. State is in memory and rebuilt on start; reset button restores the sample.
-- **Simulator** (`sim.py`): replays a job trace in arrival order, one job per worker. Workers start cold (template cold-start seconds), stay up for `idle_timeout_s` after their last job, `workers_min` are always on and billed all hour, `workers_max` caps concurrency and queues the rest. Cost is billed seconds times a synthetic per-second rate. Traces come from a small LCG so every run is identical.
-- **Candidates:** grid over min 0-2, max 1-8, idle 5-300 s; cheapest configs meeting the template's p95 target, distinct by cost (lowest p95 if none meet it).
-- **Advisor** (`advisor.py`): one short call through the shared LLM gateway (`LLM_GATEWAY_URL`), reply format `PICK: <letter> - <sentence>`. Guards: letter must be one of the offered candidates; every integer in the explanation must appear in the simulated evidence, otherwise the explanation is replaced by a computed one; all candidates are inside the account quota (workers_max <= 8) and apply re-validates. Gateway tier and label are shown; an offline-tier answer counts as no model.
-- **Roles and tenants:** API keys map to (team, role). Cross-team reads, calls, advice and apply return 404; viewers can call and ask for advice but not apply, undo, deploy or reset (403).
-- **Audit:** every deploy, advise, apply, edit, undo and reject, with before/after settings and, for AI-assisted changes, the simulated evidence.
-- **Eval** (`evaluate.py`, report in `eval-report.md`): 12 traces (bursty, steady, sparse; 4 seeds each). Advice is built on the first 30 minutes and scored on the last 30, against the default settings and against the best config in hindsight; plus 6 guard cases with canned model replies (wrong letter, free text, injected quota override). Gates: SLO met >= 90 %, no cost regression where the default already met the SLO, regret <= 1.25x, guard pass 100 %. The eval is offline and deterministic. Cost is not minimised blindly: for bursty traces meeting the p95 target needs always-on workers, so advice costs more than a default that misses it.
-- **SDKs:** `gpu_console/sdk.py` (stdlib Python client) and `ui/src/sdk.ts` (typed TypeScript client, used by the React page). `POST /v2/{id}/runsync` returns `delayTime`, `executionTime` and `coldStart`.
-- **UI:** React 18 + TypeScript, bundled with esbuild in the Docker build (`tsc --noEmit` runs there too).
-- **Deploy:** one container, non-root, `$PORT`, `GET /health`, 256 MB, read-only root filesystem. `scripts/deploy-oracle.sh serverless-gpu-console` from the repo root.
-- **Limits:** simulated one-job-per-worker model, no real GPU, rates are invented; the small CPU model is often wrong, which is why its output is checked.
-
-Part of the [ai-portfolio](https://github.com/MarcBittner/ai-portfolio).
+- **Candidates:** a grid of worker limits and idle timeouts from 5 to 300 seconds. Up to three are offered, within a quota of 8 workers.
+- **Without a model:** the first candidate is used and the page says code picked it.
+- **Teams:** two sample teams. Team-a has an admin and a viewer key, team-b an admin key. A viewer can call endpoints and ask for advice.
+- **State:** endpoints and audit are in memory. Reset, by either team's admin, restores the sample for both.
+- **Eval:** 12 traffic traces and 6 guard cases, run without a model. It builds advice on the first 30 minutes of a trace and scores it on the last 30.
+- **Limits:** there is no cap on how many endpoints an admin can deploy. Do not run this as a public service without one.

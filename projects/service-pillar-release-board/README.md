@@ -1,39 +1,89 @@
-# service-pillar-release-board
+# Service pillar release board
 
-![Booking, release gates and delivery board](docs/screenshot.png)
+[![Live demo](https://img.shields.io/badge/live-demo-2ea44f)](https://service-pillar-release-board.demo.tanglement.ai)
+[![projects CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![License: Proprietary](https://img.shields.io/badge/license-proprietary-red.svg)](https://github.com/MarcBittner/ai-portfolio/blob/main/LICENSE)
+[![Python](https://img.shields.io/badge/Python-3776AB?logo=python&logoColor=white)](https://www.python.org/)
+[![Django](https://img.shields.io/badge/Django-092E20?logo=django&logoColor=white)](https://www.djangoproject.com/)
 
-A home-services platform has several jobs that must all stay up: matching a customer to a professional, scheduling the visit, taking payment and sending messages. This is a small Django backend for those four jobs, with two things around it that a platform team lives with: a release gate for each platform pillar, and a board that shows where delivery work is waiting.
+A home-services business has to match, schedule, charge and message customers,
+and release changes to each of those jobs safely. This app books a visit, shows
+which parts may be released, and shows where delivery work is stuck.
 
-**Live:** https://service-pillar-release-board-demo.tanglement.ai · all data is fictional and resets on request.
+**Live demo: [service-pillar-release-board.demo.tanglement.ai](https://service-pillar-release-board.demo.tanglement.ai)**
 
-## Try this (about three minutes)
+All customers, professionals, test results and work items are invented.
 
-1. **Book a cleaning.** Press **Book**: the closest professional with a free slot is chosen, a payment is authorized and two messages are written. Press **Book** again with the same request key: nothing is booked or charged twice. Change the key and book hour 9 until it is full; the next customer is waitlisted and not charged.
-2. **Release gate.** Five pillars, six checks each. Payments is blocked by coverage, a critical vulnerability and an unscanned image; comms by a red test job and flaky tests. Matching and scheduling can release.
-3. **Delivery board.** Review is the bottleneck and most of the waiting is on one security review. Move items along; a column at its limit refuses the move and says why.
+![The booking form and the release gate for each part of the platform](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/service-pillar-release-board/docs/main.webp)
+
+## Try it
+
+1. Press **Reset demo data**, then **Book**. A professional is chosen by area and rating, a payment authorization is recorded and two messages appear.
+2. Press **Book** again without changing the request key. The result says nothing was charged twice.
+3. Read the release gate. Matching and scheduling can release. Payments, comms and compliance are blocked.
+4. Under Where delivery waits, move a card from doing into review. The move is refused because review is full.
+
+## What it does
+
+| Part of the page | What it does |
+|---|---|
+| Book a cleaning | Matches, schedules, records a payment and writes messages in one request |
+| Release gate per pillar | Six checks for each of five pillars |
+| Where delivery waits | A board with limits on work in progress and the current bottleneck |
 
 ## Why it is built this way
 
-- A retried request must never charge twice, so a booking is keyed on the caller's request key.
-- One failing pillar blocks that pillar only, so the rest of the platform keeps shipping.
-- Limits on work in progress are what make a bottleneck visible instead of hidden in a long list.
+- **A red check blocks its own pillar.** Tests, coverage of 80 percent, no critical vulnerabilities, flaky tests at 2 percent or less, a scanned image and a reversible migration are judged per pillar. Limit: the results are sample values typed into the demo, not read from a build.
+- **A full column refuses a card from another column.** Doing holds 4, review 3 and release 2. Limit: the other two columns have no limit, and moves sent at the same moment can overfill one.
+- **The bottleneck is counted, not guessed.** The board picks the column among doing, review and release with the most item-days. Limit: it knows only the days stored on each card.
 
-## Run it locally
+![The delivery board with the review column full](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/service-pillar-release-board/docs/after.webp)
+
+## Architecture
+
+```mermaid
+flowchart LR
+  U[One page] --> API[Django views]
+  API --> B[Booking service]
+  API --> G[Release gate]
+  API --> D[Delivery board]
+  B --> DB[(Database file)]
+  G --> DB
+  D --> DB
+```
+
+## Stack
+
+| Part | Choice |
+|---|---|
+| Server | Python 3.11 or newer, Django, Gunicorn |
+| Database | A local database file through the Django ORM |
+| Page | One HTML template with a small script |
+| Tests | pytest with pytest-django |
+
+## Run it
+
+You need Python 3.11 or newer.
 
 ```bash
 cd projects/service-pillar-release-board
+python3 -m venv .venv && . .venv/bin/activate
 pip install -e ".[dev]"
-PYTHONPATH=src python -m django migrate --settings=pillarboard.settings
-PYTHONPATH=src python -m pillarboard.seed
-PYTHONPATH=src gunicorn pillarboard.wsgi --bind 127.0.0.1:8080
 pytest -q
+export PYTHONPATH=src DJANGO_SETTINGS_MODULE=pillarboard.settings
+python -m django migrate
+python -m pillarboard.seed
+gunicorn pillarboard.wsgi --bind=127.0.0.1:8080
 ```
+
+Then open http://localhost:8080.
 
 ## Technical details
 
-- **Stack:** Python 3.11, Django 5 (ORM, migrations, views, templates), gunicorn, one page. The demo keeps data in SQLite inside a 256 MB container; the ORM code has no raw SQL, so it moves to PostgreSQL by changing `DATABASES`.
-- **Delivery:** `.github/workflows/projects-ci.yml` runs ruff and pytest on GitHub Actions; `Dockerfile` builds the image the host runs. `GET /health`, `$PORT`.
-- **Endpoints:** `POST /api/book` (`customer`, `zip3`, `hour` 7-18, `idem_key`), `GET /api/gate`, `GET /api/plan`, `POST /api/move`, `POST /api/reset`.
-- **Matching:** same area first, then rating; one slot per professional per hour is a database constraint.
-- **Gate:** tests pass, coverage at least 80 percent, no critical vulnerabilities, flaky tests at most 2 percent, image scanned, migration reversible.
-- **Limits:** doing 4, review 3, release 2.
+- **Matching:** a free professional in the same area comes first, then the higher rating.
+- **Payments:** the app records an authorization of $149.00. It does not call a payment company and does not capture the money. Messages are stored, not sent.
+- **Full hours:** when no slot is free, the booking is waitlisted and not charged.
+- **Gate:** the checks read stored values. Nothing here runs a build or blocks a real release.
+- **Data:** the database holds the sample rows. **Reset demo data** restores them. The page has no login, so visitors share one set of data.
+- **Limits:** the demo has not been built for heavy or parallel traffic.
+- **Tests:** they cover booking and its repeat, the gate, the board and a full column.
