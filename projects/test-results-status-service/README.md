@@ -1,36 +1,89 @@
-# Test results status service
+# Where is my test result
 
-[![CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![Live demo](https://img.shields.io/badge/live-demo-2ea44f)](https://test-results-status-service.demo.tanglement.ai)
+[![projects CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![License: Proprietary](https://img.shields.io/badge/license-proprietary-red.svg)](https://github.com/MarcBittner/ai-portfolio/blob/main/LICENSE)
+[![Java](https://img.shields.io/badge/Java-21-ED8B00?logo=openjdk&logoColor=white)](https://openjdk.org/)
+[![Spring Boot 3.3](https://img.shields.io/badge/Spring_Boot-3.3-6DB33F?logo=springboot&logoColor=white)](https://spring.io/projects/spring-boot)
+[![H2](https://img.shields.io/badge/H2-in_memory-1F4E79)](https://www.h2database.com/)
 
-A genetic-testing lab has to tell three audiences where a test stands: the patient waiting for an answer, the clinic that ordered it, and billing. Each needs a different view of the same case, and the lab systems feeding it send events that arrive twice, late or all at once. This demo is the small Java microservice in the middle: a versioned REST API, one relational record per case, and a view per audience that never shows more than that audience should see.
+A testing lab has to tell a patient, a clinic and the billing office where one test stands. Each
+needs different facts, and the lab's messages can arrive twice or late. This app keeps one
+record per case and shows each of the three its own view.
 
-**Live:** https://test-results-status-service-demo.tanglement.ai (always on; made-up people, no sign-in).
+**Live demo: [test-results-status-service.demo.tanglement.ai](https://test-results-status-service.demo.tanglement.ai)**
 
-## Try it in three minutes
+The people and cases are invented.
 
-1. **One case, three screens.** Pick a case. The patient sees a sentence in plain words and a step count. The clinic sees the panel, the technical stage and a patient token. Billing sees only the panel and whether the case is billable. No screen carries the full name.
-2. **Lab events, twice and out of order.** *Send next stage* moves the case forward and the patient sentence changes. *Send the same event again* is absorbed (200, nothing changes). *Send an older stage* is refused as stale and the case stays where it was. *Send a malformed event* returns 422.
-3. **Requirements, checked live.** Five stakeholder needs are listed with the route that serves each. *Run acceptance checks* tests every one against the running service. *Burst* fires 2,000 events from 8 workers at one case and shows that the final state is still consistent.
+![One case seen by the patient, the clinic and billing](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/test-results-status-service/docs/main.webp)
+
+## Try it
+
+The demo's data is shared by its visitors, so your cases may start further along.
+
+1. Press the case button for C-1004. Read what the patient, the clinic and billing each see.
+2. Press **Send next stage**. While the case is not yet reported and nobody else is moving it, the reply is 202 and the patient's sentence moves on.
+3. Press **Send the same event again**. The reply is 200 with DUPLICATE, and nothing moves.
+4. Press **Send an older stage**, then **Send a malformed event**. The first reads STALE, the second gets a 422 reply.
+5. Press **Run acceptance checks**, then **Burst: 2,000 events from 8 workers**. The first marks each need as passed or failed; the second reports whether the case ended consistent.
+
+## What it does
+
+| Part | What it does |
+|---|---|
+| Three views | Shows one case as the patient, the clinic and billing get it |
+| Lab events | Sends a next, repeated, older or malformed event and shows the reply |
+| Requirements table | Lists five needs with the route for each and a check button |
+| Burst | Sends many events to one case from parallel workers |
 
 ## Why it is built this way
 
-- **Requirements become routes.** Each stakeholder need maps to one endpoint under `/api/v1` and one check that fails if the need is no longer met.
-- **Views are shaped by role on the server.** The patient view has no token or panel code, the clinic view has no name, billing has neither. The name lives in its own table and is read only for the patient's first name.
-- **Events are safe to retry.** The event id is a primary key, and a case only moves to a higher stage in a single conditional update, so concurrent workers cannot move it back.
-- **Plain answers for plain mistakes.** 202 applied, 200 duplicate or stale, 404 unknown case, 422 malformed.
+- **The server picks the fields for each view.** The patient view has a first name and a plain sentence, the clinic view a token and the stage, and billing a test type and a billable flag. The limit: the caller names the role and there is no sign-in.
+- **A repeated event is recognised by its id.** The id is the key of the events table, so a second copy of a valid event is answered as a duplicate. The limit: the same news under a new id counts as a new event, and is stale if it is not ahead.
+- **A lab event moves a case forward, not back.** One conditional database update raises the stage only when the new one is higher. The limit: an event can skip stages on the way up.
+- **Each need has a check that runs.** Five needs are listed with a route, and the button runs a check for each against the running service. The limit: the checks try a few sample cases, not each possible input.
+
+![The requirement checks and their results](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/test-results-status-service/docs/after.webp)
+
+## Architecture
+
+```mermaid
+flowchart LR
+  L[Lab events] -->|POST /api/v1/events| A[Api]
+  P[Web page] -->|views and checks| A
+  A --> S[StatusService]
+  A --> R[Requirements]
+  R --> S
+  S --> D[(H2: cases, patients, events, reads)]
+```
+
+## Stack
+
+| Layer | Choice |
+|---|---|
+| Language | Java 21 |
+| Web | Spring Boot 3.3 |
+| Database | H2 with plain SQL over JDBC |
+| Page | One static HTML file with its own script |
+| Build | Gradle |
+| Packaging | Dockerfile |
 
 ## Run it
 
-```
-docker build -t test-results-status-service .
-docker run -p 8080:8080 test-results-status-service
+You need a Java 21 JDK and Gradle 8.10. From this folder:
+
+```sh
+gradle test
+gradle bootRun
 ```
 
-Tests: `gradle test` (JDK 21).
+Then open http://localhost:8080.
 
 ## Technical details
 
-- Java 21, Spring Boot 3.3 (web, JDBC), H2 in memory, plain SQL in `schema.sql` (cases, patients, events with unique event id, reads). State resets on restart and is shared by all visitors.
-- `StatusService`: transactional `apply` (insert event, then `UPDATE ... WHERE stage < ?`), role views, access counts per role. `Requirements`: the stakeholder list, the live checks and the concurrent burst. `Api`: routes, `GET /health`.
-- No cloud service is called. The queue the lab would publish to is stood in for by the POST route.
-- Container: multi-stage, runs the tests during build, non-root, `-Xmx150m`.
+- **Replies.** 202 applied, 200 duplicate or stale, 404 for a short unknown case id sent with a valid stage and a new event id, and 422 for an event the service judges invalid, such as stage 99.
+- **Other routes.** `/api/v1/cases/{id}/events` gives a case's event history and `/api/v1/access-log` counts reads by role. `/health` reports status.
+- **Data.** Tables are in `schema.sql`. A restart puts the four starting cases back.
+- **Privacy.** Names sit in their own table. With no sign-in, this is a demo of view shaping and not of access control.
+- **Tests.** Five tests cover repeats, older stages, bad input, the three views, the checks and a burst.
+- **Not included.** Sign-in, a lasting database, a message queue and real lab systems.
