@@ -1,36 +1,86 @@
-# release-chain-evidence-board
+# Release chain evidence board
 
-[![CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![Live demo](https://img.shields.io/badge/live-demo-2ea44f)](https://release-chain-evidence-board-demo.tanglement.dev)
+[![projects CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![License: Proprietary](https://img.shields.io/badge/license-proprietary-red.svg)](https://github.com/MarcBittner/ai-portfolio/blob/main/LICENSE)
+[![Python](https://img.shields.io/badge/Python-3776AB?logo=python&logoColor=white)](https://www.python.org/)
+[![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
 
-Live: https://release-chain-evidence-board-demo.tanglement.dev
+Before a release goes out, a team needs to show what is inside it and where it was built. This
+board checks each service's parts list, signatures and settings and says whether it may ship.
 
-![release board screen](docs/screenshot.png)
+**Live demo: [release-chain-evidence-board-demo.tanglement.dev](https://release-chain-evidence-board-demo.tanglement.dev)**
 
-A security lead with many repositories on GitHub and GitLab needs to know which releases can prove what is inside them and where they were built. This board checks each release's parts list (SBOM), signature, build record and repository settings, then says whether it may be deployed. All services, packages and advisories are invented.
+All services, packages and advisories are invented.
+
+![The board of services with one blocked release opened](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/release-chain-evidence-board/docs/main.webp)
 
 ## Try it
 
-1. Open the page. The counters read **3 ship** and **5 blocked**.
-2. Click **restore-orchestrator**. Four checks read **Fail**, each with what was found.
-3. Press **Apply all fixes**. The heading changes to **Ships** and its row shows SLSA build level 2.
-4. In **Simulate an attack**, pick **Image replaced in the registry after signing**. The signature, SBOM and provenance checks fail and show both image digests.
-5. Set **Policy mode** to **Audit**. Nothing is blocked; releases with findings read **Ships with findings**.
+1. Open the page. The counters show 3 that ship and 5 blocked.
+2. Press **restore-orchestrator**. Four checks read Fail, each with what was found.
+3. Press **Apply all fixes**. The heading changes to Ships and the row shows SLSA build level 2.
+4. Under **Simulate an attack**, pick **Image replaced in the registry after signing**. The parts list, signature and provenance checks fail and show both image digests.
+5. Set **Policy mode** to **Audit**. The blocked count drops to zero and failing releases read "Ships with findings".
+
+## What it does
+
+| Part | What it does |
+|---|---|
+| Repository | Lists each service with its verdict, failed checks and build level |
+| Advisories | Shows high and critical advisories, with a risk exception button |
+| Simulate an attack | Tries an image swap, a laptop signing key or a parts list edit |
+| Download evidence pack | Saves the checks, the public key and what the release attached, as JSON |
+| Files to commit | Shows a Kyverno policy and a sample pipeline |
 
 ## Why it is built this way
 
-- Signatures are really verified. Each statement is in-toto in a DSSE envelope signed with ECDSA P-256, so a swapped image or edited SBOM fails on the digests, not on a flag.
-- Audit and Enforce run the same checks, so a team can see what would break before it blocks anything.
-- A risk exception has a number of days left, and an expired one stops counting.
-- Every check carries its NIST SSDF (SP 800-218) practice id, so the evidence pack can go to an auditor as it is.
+- **Signatures are checked for real.** Signed statements use ECDSA P-256 and name the image digest, so they stop matching a swapped image. The limit: a release with nothing signed has no statement to fail.
+- **Audit and Enforce run the same checks.** The limit: nothing outside this page is blocked.
+- **A risk exception has a number of days.** It covers an advisory while that number is above zero. The limit: nothing counts the days down.
+- **Each check names a NIST secure development practice.** The limit: the mapping is written by hand in the code.
+
+![A release blocked after its image was replaced](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/release-chain-evidence-board/docs/after.webp)
+
+## Architecture
+
+```mermaid
+flowchart LR
+  B[Browser page] -->|visitor changes| A[FastAPI app]
+  A --> R[Build sample release]
+  R --> S[Sign statements]
+  A --> V[Verify checks]
+  S --> V
+  A --> F[Policy and pipeline files]
+```
+
+## Stack
+
+| Layer | Choice |
+|---|---|
+| App | Python, FastAPI, Uvicorn, Pydantic |
+| Signing | The `cryptography` library |
+| Page | One HTML file with its own script |
+| Data | Sample services in the code, no database |
+| AI | None |
+| Tests | pytest |
+
+## Run it
+
+Needs Python 3.11 or newer.
+
+```bash
+cd projects/release-chain-evidence-board
+python3 -m venv .venv && . .venv/bin/activate
+pip install -e ".[dev]"
+pytest -q
+uvicorn chainboard.api:app --port 8041   # open http://127.0.0.1:8041
+```
 
 ## Technical details
 
-- Python 3.11 and FastAPI (`/docs`). Signing uses the `cryptography` library. One static page, no build step.
-- The server stores nothing: the page sends your changes with each request. Signing keys are made at start and lost at restart.
-- It also writes a Kyverno `ClusterPolicy` and a GitHub Actions or GitLab pipeline that uses Syft and Cosign. These are starting files to read; the demo does not run them.
-- Tests: pytest covers the verdicts, each attack, exception expiry and signature verification from the evidence pack.
-- Not included: calls to GitHub, GitLab, a registry or a cluster; Sigstore keyless signing and the transparency log.
-
-```sh
-docker build -t release-chain-evidence-board . && docker run -p 8080:8080 release-chain-evidence-board
-```
+- **Checks:** protected release branch, signed commits, short-lived build credentials, parts list matches the image, no open high or critical advisory, image signature, provenance from the trusted builder, and a hardened workload.
+- **Sample settings:** the branch, commit, credential and workload checks read flags in the sample data, not a real repository.
+- **State:** the server does not store your changes. The interactive API pages are at `/docs`.
+- **Files to commit:** they are samples to read and are not run here. The GitLab file has no provenance step.
+- **Not included:** calls to GitHub, GitLab, a registry or a cluster, and a public signing log.
