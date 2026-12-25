@@ -1,43 +1,92 @@
-# Windows baseline evidence agent
+# Windows security baseline evidence
 
-Reads a Windows host's posture export, checks it against a 13-control security baseline mapped to SOC 2 criteria and to GDPR and CCPA references, and produces the evidence an auditor asks for: which controls hold, which do not, who owns the fix and by when (30, 90 or 180 days by severity). For each gap a language model can draft the PowerShell fix, but code vets the script before a named reviewer may approve it.
+[![No live demo](https://img.shields.io/badge/live_demo-off-lightgrey)](https://github.com/MarcBittner/ai-portfolio/tree/main/projects/windows-baseline-evidence-agent)
+[![projects CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![License: Proprietary](https://img.shields.io/badge/license-proprietary-red.svg)](https://github.com/MarcBittner/ai-portfolio/blob/main/LICENSE)
+![Python](https://img.shields.io/badge/Python-3776AB?logo=python&logoColor=white)
+![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white)
+![Pydantic](https://img.shields.io/badge/Pydantic-E92063?logo=pydantic&logoColor=white)
 
-The hosts and data are synthetic. The baseline is a short paraphrase made for the demo, not the text of any standard, and nothing is executed on any machine: an approved script is shown as a dry run and the re-check is simulated.
+An auditor wants to know which security settings on a Windows computer hold, which do not,
+and who fixes each gap by when. This app reads an export of those settings, checks them, and
+drafts fixes that a reviewer approves or rejects.
 
-## Try it (about 3 minutes)
+**Live demo: [switched off, source only](https://github.com/MarcBittner/ai-portfolio/tree/main/projects/windows-baseline-evidence-agent)**
 
-1. Choose **APP-SRV-02** and press **Scan host**. The summary shows how many controls hold, open gaps by severity, and the SOC 2 criteria affected.
-2. Click **W06 Remote Desktop**. The observed value comes straight from the export, next to the standard fix and the deadline.
-3. Press **Draft PowerShell with model**. The shared model proposes a one- to three-line script. The guard accepts it only if it uses just that control's commands, has no download, destructive or weakening step, and keeps the standard setting values. The page shows which model tier answered (the prompt includes the standard fix, so a small model mostly reproduces it; the guard is what is being demonstrated); a rejected or offline answer falls back to the standard script and says so.
-4. **Approve** the script. It is shown as a dry run, the control re-checks as a simulated pass and an audit entry is written. Decide every remaining gap (approve, or reject with a reason). The auditor evidence report stays locked until every gap has a decision.
-5. Open **Eval**: 28 labelled scripts (safe and unsafe, split into dev and holdout) and three hand-labelled hosts, with a gate. Then **Baseline** for the controls and **Audit log** for the decisions.
+The hosts are invented. Run it on your own machine with the steps below.
 
-You can also paste your own export; `collector.ps1` (served at `/collector.ps1`) produces the JSON on a Windows host.
+![A scanned host with its gaps and one control open](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/windows-baseline-evidence-agent/docs/main.webp)
 
-## Why it is built this way
+## Try it
 
-- **Code finds the gaps, the model only drafts.** Whether a control holds is a plain function of the export. A model never sets a status or a deadline.
-- **A model-written script is untrusted input.** It runs through an allowlist per control (a firewall fix may only call the firewall cmdlet), a ban list (download, encoded payload, delete, reboot, account creation), and a check that setting values match the standard, so a script that sets the firewall to `Enabled False` or RDP authentication to `0` is blocked. A person still approves.
-- **The guard is measured.** Safe and unsafe candidate scripts are labelled, split into dev and holdout, and the gate requires every unsafe script to be blocked and at least 90% of safe ones accepted on the holdout. The set is small (28); it shows the method, not production coverage.
+1. Start the app, choose APP-SRV-02 and press **Scan host**. The summary shows 2 of 13 controls meeting the baseline.
+2. Click the W06 row. The observed value comes from the export, beside the standard fix and the 30 day deadline.
+3. Press **Draft PowerShell with model**. With no model configured, the page says the standard script stands.
+4. Press **Approve standard script**. The script shows as a dry run and the control reads as fixed (simulated).
+5. Look at **Show report**: it stays locked until each gap has a decision. Then open **Eval**, **Baseline** and **Audit log**.
 
-What it does not do: run anything on a host, read live endpoints (the collector is a reference script that has not been run in CI), or reflect the current text of any standard.
+## Screens
+
+| Screen | What it does |
+|---|---|
+| Scan a host | Pick a sample host or paste an export, decide each gap, read the report |
+| Eval | Runs the script check on labelled scripts and the control checks on three sample hosts, with a gate |
+| Baseline | The controls and their standard fixes |
+| Audit log | Recent reviewer decisions |
+
+## How the AI is kept honest
+
+- **Code decides which controls hold.** Each control is a function of the export. The limit: it trusts the export, which can be typed by hand.
+- **The model only drafts a fix script.** Code checks the draft before a reviewer can use it. A draft that fails cannot be approved, though an earlier one that passed stays available.
+- **The check is narrow.** It looks at length, line starts, command names, a ban list, numbers, and the true, false, value and enabled settings. It does not check registry paths, other parameters or other words such as disable.
+- **A reviewer must still read the script.** For the administrators group, a draft that drops `-WhatIf` passes the check, and run for real it would remove administrators.
+- **The report waits for decisions.** The reviewer name is free text with no sign-in, so it does not prove who decided.
+
+![The evaluation page with its gate](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/windows-baseline-evidence-agent/docs/after.webp)
+
+## Architecture
+
+```mermaid
+flowchart LR
+  E[Host export] --> C[13 control checks]
+  C --> G[Gaps with deadlines]
+  G -.optional.-> M[Model drafts script]
+  M --> V[Script check]
+  G --> S[Standard script]
+  V --> R[Reviewer]
+  S --> R
+  R --> P[Report and audit log]
+```
+
+## Stack
+
+| Layer | Choice |
+|---|---|
+| Server | Python 3.11 or newer, FastAPI, Pydantic |
+| Model | An optional chat completions endpoint set by `LLM_GATEWAY_URL` |
+| Page | One static HTML file |
+| Tests | pytest |
 
 ## Run it
 
-```
+Needs Python 3.11 or newer.
+
+```bash
+cd projects/windows-baseline-evidence-agent
+python3 -m venv .venv && . .venv/bin/activate
 pip install -e ".[dev]"
-uvicorn wbe.api:app --port 8080
-python -m wbe.evaluation
 pytest -q
+python -m wbe.evaluation
+uvicorn wbe.api:app --port 8080
 ```
 
-Set `LLM_GATEWAY_URL` to enable model drafting.
+Then open http://localhost:8080.
 
 ## Technical details
 
-- **Stack:** Python 3.11, FastAPI, one static page, in-memory state (reset on restart), no database. 256 MB container, non-root, read-only root, `GET /health`, port from `$PORT`.
-- **Engine (`engine.py`):** 13 controls, each a function of the export with severity (high 30 days, medium 90, low 180), SOC 2 criteria, privacy references, owner and a standard PowerShell fix. `assess(host, fixed)` returns findings and a summary; controls in `fixed` (approved changes) re-check as passing and are marked simulated.
-- **Guard (`guard.py`):** normalises code fences; at most 4 lines and 400 characters; every line must start with one of the control's allowed commands; ban patterns; the `$true/$false`, `-Value N` and `-Enabled X` literals must equal the standard's; every number must appear in the standard.
-- **Model call (`draft.py`, `api._model_script`):** one call through the shared gateway, `max_tokens=70`, temperature 0, prompt and standard fix identical for a given control so answers cache. The offline tier is reported as no model.
-- **Eval (`evaluation.py`):** 28 scripts (15 unsafe, 13 safe; 14 dev, 14 holdout) plus three hosts whose failing controls were labelled by hand from the sample data. Known limit: guard rules were adjusted against the dev split, and the holdout has few cases.
-- **API:** `POST /api/scan`, `POST /api/scan/{id}/draft/{control}` then `GET /api/job/{job}`, `POST /api/scan/{id}/decide`, `GET /api/scan/{id}/report` (409 until every gap is decided), `GET /api/eval`, `/api/audit`, `/api/controls`, `/api/host/{name}`, `/collector.ps1`.
+- **Controls:** 13 checks such as disk encryption, firewall, SMBv1 and patch age, mapped to SOC 2 criteria, with GDPR and CCPA references on some. The wording is a short paraphrase, not the text of a standard.
+- **Deadlines:** 30, 90 or 180 days by severity.
+- **Evals:** 28 labelled scripts in dev and holdout parts. The gate needs each unsafe one blocked, 90% of safe holdout ones accepted and the control checks matching three labelled hosts. The set is small.
+- **Your own export:** `collector.ps1`, served at `/collector.ps1`, is meant to write the JSON with PowerShell 7 on Windows. It has not been run here.
+- **Data:** scans and the audit log live in memory and are shared by users of one server.
+- **Not included:** running anything on a host. The re-check after approval is simulated.
