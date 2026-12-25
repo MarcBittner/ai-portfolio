@@ -1,6 +1,6 @@
 # Review of a daily data feed pipeline
 
-[![Live demo](https://img.shields.io/badge/live-demo-2ea44f)](https://incremental-feed-pipeline-review.demo.tanglement.ai)
+[![run it locally](https://img.shields.io/badge/run_it-locally-1f6feb)](#run-it)
 [![projects CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
 [![License: Proprietary](https://img.shields.io/badge/license-proprietary-red.svg)](https://github.com/MarcBittner/ai-portfolio/blob/main/LICENSE)
 ![Python 3.11](https://img.shields.io/badge/Python-3.11-3776ab)
@@ -9,8 +9,6 @@
 ![Pydantic](https://img.shields.io/badge/Pydantic-e92063)
 
 A data engineer takes over a daily feed of investment positions and has to say whether it is safe to build on. You paste its settings, and the app lists what is wrong and proposes a corrected version. It then runs both on the same three days of files so you can compare the results.
-
-**Live demo: [incremental-feed-pipeline-review.demo.tanglement.ai](https://incremental-feed-pipeline-review.demo.tanglement.ai)**
 
 All data is fictional.
 
