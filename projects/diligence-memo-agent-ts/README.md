@@ -1,58 +1,90 @@
-# diligence-memo-agent-ts
+# Deal document search with cited answers
 
-Precision search over private-capital deal documents, written in TypeScript. Ask a bundle of fund documents for a term and you get the exact page and the exact words behind the answer. If the documents do not say it, you get **"not found"** and the question lands in an expert's review queue. It never guesses.
+[![Live demo](https://img.shields.io/badge/live-demo-2ea44f)](https://diligence-memo-agent-ts.demo.tanglement.ai)
+[![projects CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![License: Proprietary](https://img.shields.io/badge/license-proprietary-red.svg)](https://github.com/MarcBittner/ai-portfolio/blob/main/LICENSE)
+[![TypeScript](https://img.shields.io/badge/TypeScript-3178C6?logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
+[![Next.js 15](https://img.shields.io/badge/Next.js-15-black?logo=nextdotjs&logoColor=white)](https://nextjs.org/)
+[![React 19](https://img.shields.io/badge/React-19-20232A?logo=react&logoColor=61DAFB)](https://react.dev/)
 
-The bundle is synthetic and deliberately awkward: a sideways scan with smudged text, a lease amended twice, a decoy email quoting an old rent, and a title page carrying a landowner's personal details. A second fund holds an unrelated document, to show that one fund can never see another's pages, queue or audit log.
+People checking an investment must find terms such as rent and lease length across many
+documents, some amended later. This app pulls those terms out, shows the page each came
+from, and queues the terms it cannot find for an expert.
 
-This is the TypeScript version of `diligence-memo-agent`: the whole core path (OCR repair, redaction, hybrid retrieval, extraction, abstention, review, audit, eval) runs in Node behind Next.js route handlers, with a React front end.
+**Live demo: [diligence-memo-agent-ts.demo.tanglement.ai](https://diligence-memo-agent-ts.demo.tanglement.ai)**
 
-## Try it (about three minutes)
+The project, parties and documents are invented. No language model is used.
 
-1. **Search.** Press *1. Search the deal room*. Passages come back ranked by a blend of keyword (BM25) and embedding scores, each with its document and page. Open one to see it highlighted on the page.
-2. **Extract the terms.** Press *2*. Seventeen terms fill in, each with a document and page. Click ground rent: the scanned second amendment opens upright with the cited words highlighted, and the two rents it replaced are listed under the value.
-3. **Notice the lease term.** It reads *NOT FOUND, needs expert*. The scan's number is smudged, so the system does not quietly fall back to the older 40 years; it says a later amendment changes the term and sends it to review.
-4. **Ask what the documents never say.** Press *3*. The bundle has no decommissioning bond amount: no answer, the reason, and a new queue item.
-5. **Review.** Open *Review queue*. Correct the lease term to 45 years, citing the scanned page. The change is written to the hash-chained audit log and shows up in the *IC memo* tab.
-6. **Eval.** Press *4*. Recall and false positives are listed per document type. Press *Break it: no OCR repair*: the scanned amendments now return stale values and the regression gate blocks the change.
-7. **Isolation.** Switch *Fund* to Fund B. Its queue, audit log and documents are separate; Fund A's pages return 404.
+![The terms table beside a scanned amendment with the cited words highlighted](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/diligence-memo-agent-ts/docs/main.webp)
+
+## Try it
+
+1. Press **1. Search the deal room**. Passages come back with their document and page. Click a document name in the results to see the passage highlighted.
+2. Press **2. Extract the terms**. It reports 12 of 17 terms established and 5 routed to an expert. Ground rent reads $1,010 and lists the two values it replaced. Lease term reads "NOT FOUND" because the scanned number is unreadable.
+3. Press **3. Ask what the documents never say**. No answer is given and the question is routed to the queue.
+4. Open **Review queue**. On the lease term card type "45 years" and press **Correct**. Then open **IC memo** and press **Draft IC memo** to see the corrected value.
+5. Press **4. Run the eval gate**, then **Break it: no OCR repair**. The gate says it is blocked.
+
+## Screens
+
+| Screen | What it does |
+|---|---|
+| Search | Ranks passages by keyword and vector similarity |
+| Terms | The extracted terms with their source page |
+| Ask | A plain question, answered with a quote or marked not found |
+| Review queue | Items to approve, correct or confirm absent, and the audit log |
+| IC memo | A memo for the investment committee, filled from the terms |
+| Eval | Scores against a labelled answer key, per document type |
 
 ## Why it is built this way
 
-- **The code decides.** Values come from tested rules over retrieved passages. Every claim is re-checked: the quoted span must sit at the stated offsets of the stated page.
-- **"Not found" is a result.** Absent terms, unreadable clauses and out-of-corpus questions are routed to a person, with the reason.
-- **Per-type numbers, not one score.** A change that helps clean PDFs and hurts scanned amendments shows up as its own row.
-- **Corrections are data.** A reviewer's correction must cite an existing page, is logged, and changes the memo.
-- **Confidential by default.** Personal details are redacted before anything is indexed, each fund's documents, queue and audit log are separate, and the audit log detects tampering.
+- **An extracted value comes with the words it was read from.** The app checks that the quoted text sits at the stated position on the stated page. Limit: a reviewer's correction is not compared with the page it cites.
+- **An unreadable later lease term goes to a person.** Term extraction shows the older value only as the last readable one. Limit: the Ask box checks this only for known phrases, so "What is the term of this lease?" is answered with the original lease's 35 years.
+- **A missing value is not filled in.** Term extraction and the Ask box give no value for a term with no match or a question with too little overlap. Limit: a question with a known phrase goes straight to that term, so "What is the flood insurance capacity?" is answered "120 MW".
+- **Some personal details are replaced before indexing.** Four patterns cover social security numbers, phone numbers, email addresses and account numbers. Limit: they match set formats only, so a phone number written with spaces passes.
+- **Review actions go into a hash-chained log.** The log check recomputes the chain. Limit: it is held in memory, and dropping the newest entries would not be noticed.
+
+![The eval gate blocked when scan repair is switched off](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/diligence-memo-agent-ts/docs/after.webp)
+
+## Architecture
+
+```mermaid
+flowchart LR
+  D[Invented documents] --> R[Scan repair and redaction] --> I[(In-memory index)]
+  B[React screen] --> A[Next.js route handlers]
+  A --> I --> X[Term patterns]
+  A --> Q[(Review queue and audit log)]
+```
+
+## Stack
+
+| Layer | Choice |
+|---|---|
+| App | TypeScript, Next.js 15 route handlers, React 19, TanStack Query |
+| Search | BM25 and hashed trigram vectors, merged by reciprocal rank fusion |
+| Data | Held in memory, no database |
+| Tests | Jest with SWC |
 
 ## Run it
+
+Needs Node 22. From the repository root:
 
 ```bash
 cd projects/diligence-memo-agent-ts
 npm ci
-npm run dev        # http://localhost:3000
 npm test
 npm run typecheck
-npm run build && node .next/standalone/server.js
+npm run dev
 ```
 
----
+Then open http://localhost:3000.
 
 ## Technical details
 
-**Stack.** TypeScript (strict), Next.js 15 App Router (route handlers are the API), React 19, TanStack Query for the review queue, Jest with SWC. One container (standalone Next output, Node 22), listens on `$PORT`, health at `GET /health`. No external services and no language model: every answer is a rule applied to a retrieved passage.
-
-**Layout.** `lib/` holds the core and has no framework imports: `ocr.ts`, `redact.ts`, `retrieval.ts`, `terms.ts`, `extract.ts`, `ask.ts`, `store.ts`, `memo.ts`, `evalrun.ts`, `state.ts` (tenant and session scoping). `app/api/*/route.ts` are thin handlers. `app/workbench.tsx` is the client.
-
-**Pipeline.**
-1. *Ingest.* A scanned page is a character grid rotated by a multiple of 90 degrees with letter/digit confusions. `repair` tries all four rotations and keeps the one with the most common English words, then fixes `0`/`1` inside words (numbers are untouched). Redaction (SSN, phone, email, account number) runs on the repaired text, so every stored offset refers to redacted text. Pages are chunked by paragraph; each chunk keeps document, page, character offsets and its heading.
-2. *Retrieve.* BM25 plus hashed bag-of-trigram embeddings (256 dimensions, MD5-bucketed), fused with reciprocal rank fusion (k = 60), optionally filtered by document type. A decoy email is never a source for lease terms.
-3. *Extract.* Each term has a schema entry: document types, retrieval query, a value pattern and, for lease terms, an amendment-chain flag. The latest readable amendment governs and earlier values are kept as `supersedes`. If a later amendment touches the topic but its value cannot be read, the term goes to review instead of returning the older value.
-4. *Answer.* Questions route to a term by alias; otherwise a sentence-level search needs at least 80% IDF-weighted coverage of the question's words, with words absent from the corpus weighted as rare, else it abstains and names the missing words.
-5. *Review.* Approve (extracted values only), confirm absent (not-found terms only) or correct (must cite an existing document and page). The audit log is append-only per tenant, each entry hashing the previous one; `GET /api/audit` recomputes the chain.
-6. *Isolation.* The fund comes from the `x-tenant` header and the visitor's review state from `x-session`; every read and write is keyed on both. Tenant selection by header stands in for real authentication.
-
-**Eval** (`lib/evalrun.ts`, `lib/baseline.json`). A labelled answer key of 17 terms: 13 present and 4 absent. Reported per document type: terms, expected, found, recall, routed (safe misses), false positives and false-positive rate, plus clean versus scanned recall. The gate fails if any type's recall falls or its false-positive rate rises against the stored baseline. Baseline: recall 1.000 on every type except `lease_amendment` (0.667, one smudged value routed to review); no false positives. The key and corpus are hand-written, so this shows the method on a small fixture, not field accuracy.
-
-**API.** `GET /health`, `/api/bundle`, `/api/doc/{id}/page/{n}`, `/api/search?q=&type=`, `/api/queue`, `/api/audit`, `/api/eval?variant=`; `POST /api/extract`, `/api/ask`, `/api/memo`, `/api/review`.
-
-**Limits.** The documents are synthetic text with a simulated scan, not images, so OCR repair demonstrates orientation and character repair, not a vision model. Patterns are tuned to this fixture family; a new document type means a new schema entry. State is in memory and resets on restart; the store's interface is what a Postgres table would replace.
+- **Scans:** simulated. A page is a grid of characters, turned sideways, with some letters swapped for digits. Repair picks the rotation with the highest share of common words.
+- **Funds:** two sample funds with separate documents, queues and logs. The fund comes from a request header, so this is not access control.
+- **Sessions:** review decisions are kept apart by an id the page saves in the browser session, and lost on restart. Browsers that block that storage share one set of decisions.
+- **Eval:** 17 terms in the answer key, 13 present and 4 absent. The gate fails if a document type's recall drops or its false positive rate rises.
+- **Scope:** the patterns fit this set of documents. A new kind of term needs a new entry in `lib/terms.ts`.
+- **API:** `/health`, `/api/bundle`, `/api/search`, `/api/ask`, `/api/extract`, `/api/review`, `/api/queue`, `/api/audit`, `/api/memo`, `/api/eval` and `/api/doc/{id}/page/{n}`.
+- **Not included:** image scanning, real documents, sign-in or a database.
