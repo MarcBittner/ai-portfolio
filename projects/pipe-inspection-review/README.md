@@ -1,45 +1,89 @@
-# pipe-inspection-review
+# Sewer pipe inspection with a person in the loop
 
-Sewer crews film the inside of pipes, and someone then watches hours of video to find cracks, tree roots, blockages and shifted joints. This demo shows the loop that replaces most of that watching: a detector marks defects on the footage, a person confirms or corrects each mark, and only reviewed findings turn into a risk score, a report and a work order.
+[![Live demo](https://img.shields.io/badge/live-demo-2ea44f)](https://pipe-inspection-review.demo.tanglement.ai)
+[![projects CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![License: Proprietary](https://img.shields.io/badge/license-proprietary-red.svg)](https://github.com/MarcBittner/ai-portfolio/blob/main/LICENSE)
+[![TypeScript](https://img.shields.io/badge/TypeScript-3178C6?logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
+[![React](https://img.shields.io/badge/React-18-61DAFB?logo=react&logoColor=black)](https://react.dev/)
+[![Fastify](https://img.shields.io/badge/Fastify-API-000000?logo=fastify&logoColor=white)](https://fastify.dev/)
 
-A fictional town, synthetic footage, no sign-in.
+Sewer crews film the inside of pipes, and someone watches the footage to find cracks, roots and
+shifted joints. Here software marks suspected defects, a person checks each mark, and checked
+findings become a work order.
 
-![The map of pipes by risk next to the inspection footage with detected defects](docs/screenshot.png)
+**Live demo: [pipe-inspection-review.demo.tanglement.ai](https://pipe-inspection-review.demo.tanglement.ai)**
 
-## Try it in three minutes
+The town and the footage are invented. Visitors share one set of review marks.
 
-1. **Open the page.** The riskiest pipe is already selected. You see a camera view down the pipe, the whole wall unrolled with a box around each suspected defect, and a map of the town coloured by risk. Press *Play footage*.
-2. **Filter the map.** Choose *Grade 4 or worse* and *Within 100 m of the creek*. Open the line under the map to see the PostGIS query that filter stands for.
-3. **Try to skip the review.** Press *Draft work order*. It is blocked, because nobody has checked the labels yet.
-4. **Start a processing run** with *Run with the detector failing twice*. The step retries, succeeds, and then the run waits for a person.
-5. **Review.** Confirm, reject or relabel each finding (or *Confirm all remaining*). The waiting run publishes, the risk score updates, and the work order can now be written.
-6. **Check the detector.** Press *Score it on 200 labelled frames* for precision and recall per defect type, including the ones it gets wrong.
-7. **Look at the API** at `/docs`.
+![The risk map of pipes beside the footage of one pipe with boxes around suspected defects](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/pipe-inspection-review/docs/main.webp)
 
-## Why it is built this way
+## Try it
 
-- **A person decides.** The detector proposes. Nothing downstream happens until every label on a pipe has been reviewed.
-- **Risk is arithmetic you can read.** Worst defect grade times consequence (pipe size, distance to the creek and the school), with the reasons printed beside the score.
-- **The model writes, code checks.** A language model phrases the work order. If it states a number that is not in the reviewed findings, or names a defect nobody confirmed, the draft is thrown away and a template is shown, with the reason.
-- **Mistakes are visible.** Shadows, glare and algae are mixed into the footage so the detector produces false alarms, and the score table shows them.
+1. Press **Reset the demo**, then **Play footage**. A camera view moves down the selected pipe.
+2. In the first list choose "Grade 4 or worse", and in the third choose **Within 100 m of the creek**. Pipes that do not match fade on the map.
+3. Press **Draft work order**. It is blocked, and the message counts the labels nobody has reviewed. If it is not, pick another pipe with unreviewed labels.
+4. Press **Run with the detector failing twice**. Two tries fail, the third works, and the run waits for review.
+5. Press **Confirm all remaining**, then **Draft work order**. The run completes and the order appears. Then press **Score it on 200 labelled frames**.
+
+## What it does
+
+| Part | What it does |
+|---|---|
+| Which pipes need attention? | A map coloured by risk, filters, and the PostGIS query the filter stands for |
+| Review the AI labels | Footage, the unrolled pipe wall, and controls to confirm, reject or relabel unreviewed findings |
+| Draft the work order | A model draft or a fixed template, with the reason when a draft is rejected |
+| The processing run | Ordered steps, a detector retry you can trigger, and a wait until the labels are reviewed |
+| How good is the detector? | Precision and recall per defect type on labelled synthetic frames |
+
+## How the AI is kept honest
+
+- **A work order waits for review.** The server refuses the request while a finding on that pipe is unreviewed. The limit: there is no login, and one button confirms what is left.
+- **Risk is arithmetic you can read.** The worst kept defect grade is multiplied by a consequence number from pipe size and distance to the creek and the school. The reasons are printed. The limit: the weights are invented.
+- **A model draft is checked before it is shown.** A template replaces it if it is longer than 700 characters or writes a run of the digits 0 to 9 that the facts do not contain. The same happens if it uses crack, root or deposit when no defect of that type was kept. The limit: numbers written as words pass.
+- **Detector mistakes are on show.** Look-alike shadows and glare are drawn into the footage, and the score table shows detected and correct counts. The limit: the detection rules were written against the same generator, so the scores say nothing about real footage.
+
+![A work order written from reviewed findings, with the processing run beside it](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/pipe-inspection-review/docs/after.webp)
+
+## Architecture
+
+```mermaid
+flowchart LR
+  B[React page] --> A[Fastify API]
+  A --> D[Detector on rendered frames]
+  A --> S[(Findings in memory)]
+  A --> W[Run workflow in process]
+  S --> T[Fixed template]
+  T -->|facts| G[Model gateway, optional]
+  G --> C[Draft check]
+  C -->|fail| T
+```
+
+## Stack
+
+| Layer | Choice |
+|---|---|
+| Server | TypeScript and Fastify, with API docs served at `/docs` |
+| Page | React 18, bundled with esbuild, drawing on canvas |
+| Detector | Colour masks and shape rules, not a trained model |
+| Model | An optional gateway set by `LLM_GATEWAY_URL` |
+| Tests | `node:test` |
 
 ## Run it
 
-```
-npm ci
-npm test
-npm run eval
-npm run build && PORT=8080 npm start
-```
+Needs Node 22.
 
-Set `LLM_GATEWAY_URL` to any OpenAI-compatible endpoint to have a model write work orders. Without it the template is used and labelled.
+```bash
+npm ci
+npm run typecheck && npm test && npm run eval
+npm run build
+npm start   # then open http://localhost:8080
+```
 
 ## Technical details
 
-- TypeScript throughout. Fastify API with JSON-schema validation and a generated OpenAPI document (`/docs`, `/docs/json`). React front end bundled with esbuild; the map, the unrolled wall and the down-the-pipe view are drawn on canvas.
-- `src/frames.ts`: seeded renderer for a 720 x 120 unrolled pipe wall with ground-truth boxes for four defect types, plus unlabelled look-alikes.
-- `src/detect.ts`: colour masks, connected components and shape rules. It is deliberately classic image processing, not a trained network; the interface (pixels in, boxes with class, confidence and grade out) is where a model would go.
-- `src/eval.ts`: precision and recall per class on 200 seeds the app never displays, matched at 0.3 intersection-over-union. A test holds a floor per class. The frames are synthetic and the rules were written against the same generator, so this is a regression gate and not an estimate for real footage.
-- `src/geo.ts`, `src/query.ts`: distances on a local metric plane, and the equivalent parameterised PostGIS statement (`ST_DWithin`). The SQL is shown, not run; there is no database in the demo.
-- `src/workflow.ts`: ordered activities, bounded retries and a wait released by a review signal. It mirrors how this would be written for Temporal but runs in process and does not survive a restart.
-- All state is in memory and shared between visitors; *Reset the demo* restores it. One container, `GET /health`, `$PORT`.
+- **Model calls:** `/v1/chat/completions` on the gateway, with no key and no model name. Without a gateway the template is used.
+- **Privacy:** the gateway also receives an `x-visitor-id` header.
+- **State:** in memory, shared by visitors, and gone on restart. A POST body over 8192 bytes is refused.
+- **Review:** relabelling keeps the detector's grade, and there is no way to add a defect the detector missed.
+- **Map query:** the PostGIS statement is shown and not run. The demo has no database.
+- **Not included:** no real video, no accounts and no Temporal server.
