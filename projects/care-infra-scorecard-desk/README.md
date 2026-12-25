@@ -1,36 +1,95 @@
-# care-infra-scorecard-desk
+# One table for reliability, incidents and cloud cost
 
-An infrastructure manager usually has the error budgets in one dashboard, the incident writeups in a folder and the cloud bill in a spreadsheet. This puts them in one table, a row per team, then turns it into a quarter's roadmap. A model reads the incident writeups. Code does the rest: which risks cannot wait, what fits in the engineer-weeks available, who owns each piece, and whether the plan can be approved.
+[![Live demo](https://img.shields.io/badge/live-demo-2ea44f)](https://care-infra-scorecard-desk.demo.tanglement.ai)
+[![projects CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![License: Proprietary](https://img.shields.io/badge/license-proprietary-red.svg)](https://github.com/MarcBittner/ai-portfolio/blob/main/LICENSE)
+![Python 3.11](https://img.shields.io/badge/Python-3.11-3776AB?logo=python&logoColor=white)
+![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white)
 
-The data is a made-up virtual-care platform: video visits, appointment booking, member records and the deploy pipeline, run by four teams. Nothing is real.
+A manager of infrastructure teams often has outages, incident writeups and cloud bills in
+separate places. This app puts them in one row per team and turns them into a quarter's plan.
+A model reads the writeups. Code decides what gets funded and whether the plan can be approved.
 
-## Try it (about three minutes)
+**Live demo: [care-infra-scorecard-desk.demo.tanglement.ai](https://care-infra-scorecard-desk.demo.tanglement.ai)**
 
-1. **Team scorecard.** Storage and networking have spent their error budget; compute is inside its budget for reliability but over it for cost.
-2. **Read incidents with the model.** Each writeup gets a cause from the model and from a set of keyword rules. Agreement is taken; disagreement is left for you, and so is I8, which says too little to classify. The scorecard's cause column fills in. The page names the model tier that answered.
-3. **Settle the open ones** from the drop-down. The roadmap's evidence is your incident causes.
-4. **Move the engineer-weeks slider.** Work is deferred, and any critical risk that drops out is listed in red. **explain** asks the model for two sentences; code rejects them if they cite something that is not evidence, add a number, or leave out the owner.
-5. **Approve the plan.** It is blocked while an incident has no cause, an unfunded critical risk has no written acceptance, or a funded item has no owner. Drag the slider to 40 and it asks who owns delivery tooling; drag it to 10 and it asks why each dropped risk is acceptable. The result is a YAML file that can be reviewed like any other change.
-6. **On-call and ownership.** Two people carry an unsustainable page load, and one team depends on a single person.
+The teams, incidents, costs and engineers are invented.
 
-## Why it is built this way
+![The team scorecard with error budget, incident causes and cloud cost](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/care-infra-scorecard-desk/docs/main.webp)
 
-- **One row per team.** Reliability, incident causes and cost are the same conversation, so they sit together.
-- **The model reads, code decides.** Free text is where a model helps. Error budgets, capacity dates, funding and the approval gate are plain functions.
-- **Two readers.** A small model is often wrong. A second, simple reader turns a quiet error into a visible question.
-- **Not knowing is an answer.** A vague writeup goes to a person instead of getting a confident label.
-- **Risk acceptance is written down.** Not funding something is allowed; not saying so is not.
-- **Small on purpose.** One container, no database, no accounts; your choices live in the page.
+## Try it
+
+1. Read the **Team scorecard**. Networking and storage are red because their error budgets are spent.
+2. Press **Read incidents with the model**. Each writeup gets a cause or is left for you to pick.
+3. In the table under it, choose a cause wherever the list still shows "choose…".
+4. Drag **Engineer-weeks available** down to 10, and the page asks why each unfunded critical risk is acceptable. With I3 or I7 marked rollout, drag it to 40, and it asks you to name an owner for the delivery tooling work.
+5. Fill in those boxes, with at least 15 characters for a reason and 3 for an owner name, and press **Approve the plan**. An approved plan appears as a YAML file.
+
+## What it does
+
+| Part | What it does |
+|---|---|
+| Team scorecard | Error budget used, incident minutes by cause, cloud cost against budget, critical risks and a grade |
+| What cannot wait | Lists reliability, capacity and recovery risks, marking the critical ones |
+| Read the incidents | Shows eight writeups, each with a list of causes |
+| Roadmap for the quarter | Funds work within the engineer-weeks, and **explain** asks the model for two sentences |
+| Approve | Lists what blocks approval, or shows the plan file |
+| On-call and ownership | Flags heavy page loads and areas with a missing owner or backup |
+| Check the fallback reader | Scores the keyword rules on labelled writeups |
+
+## How the AI is kept honest
+
+- **A cause the rules contradict goes to you.** When the model names one cause and the keyword rules name another, or none, you pick. The limit: both can be wrong the same way, and when no model is reached the rules' answer is used.
+- **Code builds the plan.** Grades, critical risks, funding and the approval gate are plain functions of the data, the chosen causes, the engineer-weeks and what you type. The limit: funding is a simple greedy rule, not an optimiser.
+- **An explanation gets a text check before it is marked accepted.** It looks at cited ids, figures and, where there is one, the owner's name. A rejected one is shown with the reason. The limit: it is a text match, so a wrong sentence can pass.
+- **The approval request is refused while something is open.** An incident with no cause, an unfunded critical risk without a written reason, or funded work without an owner blocks it. The limit: causes and reasons come from the browser, are not stored, and are not judged for sense.
+
+![The approval step listing what still blocks the plan](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/care-infra-scorecard-desk/docs/after.webp)
+
+## Architecture
+
+```mermaid
+flowchart LR
+  B[Browser page] --> A[FastAPI app]
+  A --> E[Scorecard, risks, roadmap, gate]
+  A -->|writeup or facts| M[Model gateway, optional]
+  M -->|label or two sentences| C[Checks and keyword rules]
+  C --> A
+  E --> A
+```
+
+## Stack
+
+| Layer | Choice |
+|---|---|
+| Server | Python 3.11, FastAPI, Pydantic, Uvicorn |
+| Page | One HTML file with its own styles and script |
+| Data | Python lists in the source. No database |
+| Model | Optional chat gateway set by `LLM_GATEWAY_URL` |
+| Tests | pytest |
+
+## Run it
+
+Needs Python 3.11 or newer.
+
+```bash
+cd projects/care-infra-scorecard-desk
+python3 -m venv .venv
+. .venv/bin/activate
+pip install -e ".[dev]"
+pytest -q
+uvicorn cisd.api:app --port 8000   # open http://127.0.0.1:8000
+```
+
+Without `LLM_GATEWAY_URL`, no model reads the writeups. The keyword rules supply a cause where they find one.
 
 ## Technical details
 
-- Python 3.11, FastAPI, one static page. API: `GET /health`, `GET /api/state`, `POST /api/read/{incident}` and `POST /api/memo/{item}` (both return a job polled at `GET /api/job/{id}`), `POST /api/plan` (roadmap and scorecard), `POST /api/approve`, `GET /api/check`, `GET /api/metrics`.
-- Error budget: (100 - SLO target) % of a 90-day window. Used = minutes of the service's incidents plus unavailable minutes with no incident opened. 100 % or more is a critical risk.
-- Scorecard grade: red when the error budget is spent; amber when cloud cost is over budget, a critical risk is open, or 75 % or more of the error budget is used; otherwise green.
-- Capacity: weeks to full = floor((limit - used) / weekly growth); critical when that is no more than lead time plus 2 weeks. Recovery: critical when the last drill missed the target or there was no drill.
-- Roadmap value = incident minutes + 60 per critical risk closed + 1 per $1,000 a month saved. Items that close critical risks go first, then value per engineer-week; they are funded greedily while they fit. This is a simple heuristic, not an optimiser.
-- On-call flag: 25 or more pages, or 10 or more at night, in 30 days.
-- Model access goes through the shared llm-gateway (`LLM_GATEWAY_URL`), temperature 0, 6 tokens per label and 90 per explanation. With the gateway offline or unreachable the keyword rules are used and the page says so.
-- `GET /api/check` scores the keyword rules per cause on 14 labelled writeups kept apart from the quarter. Rules and labels have one author, so it is a regression gate, not a measurement.
-- Run: `pip install -e .[dev]`, `uvicorn cisd.api:app`, `ruff check src tests`, `pytest -q`.
-- Deploy contract: `Dockerfile`, `$PORT`, `GET /health`, `oracle.conf` (192 MB).
+- **Grades:** red when the error budget used, as a rounded percent, reaches 100. Amber when cost is over budget, a critical risk is open or at least 75% of the budget is used. Otherwise green.
+- **Critical:** an error budget at 100%, capacity with no more whole weeks left than the fix's lead time plus 2, or a recovery drill that missed its target or never ran.
+- **Funding:** work that closes critical risks is tried first, then higher value per engineer-week, rounded to one decimal. An item that does not fit, or has no value, is skipped.
+- **On-call flag:** at least 25 pages, or at least 10 at night, in 30 days.
+- **Privacy:** the gateway receives the writeup or the item's facts, which can include an owner's name, with a visitor address from the request in `x-visitor-id`.
+- **Limits:** model jobs are held in memory. There is no sign-in.
+- **Endpoints:** include `/health`, `/api/state`, `/api/check` and `/api/metrics`, plus the read, explain, plan and approve requests.
+- **Tests:** they include the scorecard, risks, funding, approval gate, explanation check and API with a stand-in model.
+- **Not included:** real monitoring or billing data, and saving your choices.
