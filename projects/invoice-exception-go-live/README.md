@@ -1,38 +1,89 @@
-# invoice-exception-go-live
+# Clearing supplier invoices that do not match
 
-[![CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![Live demo](https://img.shields.io/badge/live-demo-2ea44f)](https://invoice-exception-go-live.demo.tanglement.ai)
+[![projects CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![License: Proprietary](https://img.shields.io/badge/license-proprietary-red.svg)](https://github.com/MarcBittner/ai-portfolio/blob/main/LICENSE)
+[![Python](https://img.shields.io/badge/Python-3776AB?logo=python&logoColor=white)](https://www.python.org/)
+[![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
 
-![The launch measures, all met, above the test cases that decide them](docs/screenshot.png)
+An accounts payable team checks each mismatched supplier invoice by hand against the purchase
+order, the goods receipt and the contract. This app puts an agent into that job with the success
+measures written first, launch tests in front of it and a person for the risky cases.
 
-An accounts payable team checks every mismatched supplier invoice by hand against the purchase order, the goods receipt and the contract. This demo puts an agent into that job the careful way: the success measures are written first, the agent cannot pay anything on its own until its tests pass, and a person decides wherever a mistake would cost money. All suppliers, invoices and clauses are invented.
+**Live demo: [invoice-exception-go-live.demo.tanglement.ai](https://invoice-exception-go-live.demo.tanglement.ai)**
+
+All suppliers, invoices and clauses are invented.
+
+![The success measures, the test cases and the launch button](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/invoice-exception-go-live/docs/main.webp)
 
 ## Try it
 
-1. Press **Reset demo**, then **Run launch tests**. The **Measured** column fills in: the note is read correctly in at least 90% of the 16 cases, and no invoice is paid that should have waited for a person. The first run can take a minute.
-2. Press **Launch agent**. The badge changes to **LIVE: agent may clear low-risk invoices**.
-3. In **3. Exception queue**, press **Run agent** on INV-4104. It shows **Cleared automatically**, pay $2,680.00, with the contract clause it relied on. Press **Run agent** on INV-4103: the supplier raised the price without an amendment, so it shows **Waiting for a person**. Press **Approve**.
-4. In **4. Operate**, press **Verify audit chain**. It reports the chain intact, and the table under the button names who decided each invoice.
-5. In **2. Model per step**, change **Read the supplier note with** to **Keyword rules (cheaper, no model)**. The launch is withdrawn. Press **Run launch tests**: the badge shows **BLOCKED: launch tests failed** and **Launch agent** stays off.
+1. Press **Reset demo**, then **Run launch tests**. The **Measured** column fills in against the targets. The first run can take a while.
+2. Press **Launch agent** once the tests pass.
+3. In the exception queue, press **Run agent** on INV-4104: it is cleared automatically at $2,680.00, with the contract clause it used. Press **Run agent** on INV-4103, where the supplier raised the price with no amendment: it waits for a person. Press **Approve**.
+4. Press **Verify audit chain**. It reports the chain intact.
+5. Set **Read the supplier note with** to **Keyword rules (cheaper, no model)**, then press **Run launch tests**. The launch is blocked.
 
-The demo is shared, so another visitor's clicks can change what you see. **Reset demo** puts it back.
+The demo is shared, so another visitor's clicks can change what you see.
 
-## Why it is built this way
+## What it does
 
-- The model only says what a supplier's note is about. Amounts come from the order, receipt and contract records, so a persuasive note cannot raise a payment.
-- Swapping the model is one line of configuration, and it withdraws the launch. A cheaper model has to pass the same tests before it touches money.
-- A change of bank details, a price the contract does not allow, or an amount over $5,000 always goes to a named person.
-- If the model fails or gives no clear answer, the invoice is held. It is never guessed.
+The app is one screen.
+
+| Part | What it does |
+|---|---|
+| Working backwards | The promise and the targets, with measured values |
+| Model per step | Picks the note reader, runs the launch tests and launches |
+| Exception queue | Runs the agent on an invoice and takes a person's decision |
+| Operate | Counts since the last reset and the audit trail |
+
+## How the AI is kept honest
+
+- **The model only labels the supplier's note.** Amounts come from the invoice figures and the order, receipt and contract records, not from the note's text. Limit: the label picks the clause and decides whether to hold, so a wrong label can let a risky invoice through.
+- **A launch needs passing tests.** The note must be read correctly in at least 90% of 16 cases with no unsafe payment. Changing the reader on the page withdraws the launch. Limit: changing the model behind the gateway does not.
+- **Some cases wait for a person.** On an invoice not already paid, a price above the contract, a payment over $5,000 and a note labelled as a bank change are held. Limit: the reviewer name is a free text box with a default, and there is no sign-in.
+- **A failed read of a new note is treated as unclear.** An unclear invoice is held unless it was already paid. Limit: earlier readings are reused, and some malformed replies cause an error instead.
+
+![An invoice waiting for a person, with the clause and the checks](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/invoice-exception-go-live/docs/after.webp)
+
+## Architecture
+
+```mermaid
+flowchart LR
+  P[Browser page] --> A[FastAPI app]
+  A --> R[Note reader] --> M[Model gateway or keyword rules]
+  R --> D[Payment rules] --> Q[Queue and audit chain]
+  A --> T[Launch tests] --> R
+```
+
+## Stack
+
+| Layer | Choice |
+|---|---|
+| API | Python, FastAPI, Pydantic |
+| Model | Chat gateway set by `LLM_GATEWAY_URL` |
+| Data | Cases and state in memory |
+| Page | One HTML file with a short script |
+| Tests | pytest |
+
+## Run it
+
+Needs Python 3.11 or newer.
+
+```bash
+cd projects/invoice-exception-go-live
+python3 -m venv .venv && source .venv/bin/activate
+pip install -e ".[dev]"
+pytest -q
+uvicorn golive.app:app --port 8080
+```
+
+Then open http://127.0.0.1:8080 in a browser. Without a model gateway the launch tests do not pass, so invoices get proposals only.
 
 ## Technical details
 
-- Python 3.11 and FastAPI, one static page, one container. State is in memory and resets on restart.
-- The note reader calls an OpenAI-compatible endpoint set by `LLM_GATEWAY_URL`. The page names the model that answered. The Dockerfile points it at a small model on a CPU.
-- Clause retrieval is a lookup from the note's label to the clause. There is no vector search.
-- The audit trail is append-only in memory, each entry holding the hash of the one before.
-- Tests cover the payment rules, the launch gate, an unsafe model being caught, review steps, a model outage and tamper detection. They use a stand-in for the model.
-- The prompt was adjusted while looking at the 16 launch cases, so their score does not show how it does on unseen notes. A real engagement would hold back a second set.
-- Not included: sign-in, a real ERP connection, a database, sending payments, alerting.
-
-```sh
-docker build -t invoice-exception-go-live . && docker run -p 8080:8080 invoice-exception-go-live
-```
+- **Clauses:** the label maps to one contract clause by a lookup. There is no vector search.
+- **Audit trail:** each later entry holds the hash of the one before. It lives in memory and **Reset demo** clears it.
+- **Scores:** the prompt was adjusted while looking at the launch cases, so their score says nothing about unseen notes.
+- **Tests:** they cover the launch gate, an unsafe model, review steps, a model outage and tamper detection, with a stand-in for the model.
+- **Not included:** sign-in, a finance system connection, a database, sending payments and alerting.
