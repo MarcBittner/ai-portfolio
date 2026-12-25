@@ -18,9 +18,9 @@ The accounts, transactions and holdings are invented.
 
 ## Try it
 
-1. On the **Copilot** tab, press **Net worth**. The answer arrives with a table comparing the expected dollar figures with those in the sentence, and any record ids the reply cited.
+1. On the **Copilot** tab, press **Net worth**. The answer arrives with a table comparing the expected dollar figures with those in the sentence, and record ids it recognised in the reply.
 2. Press **Guardrail: stock tip**. The answer is marked "refused" and no model is called.
-3. Open **Approvals** and press **Propose: flag suspicious charges**. The proposal waits as pending with the charges it found.
+3. Open **Approvals** and press **Propose: flag suspicious charges**. The proposal waits as pending and lists charge ids.
 4. Press **✓ Approve & apply (simulated)**. It changes to applied, with a line reading real money moved: false.
 5. Open **Data** to add a transaction with **Add**, then ask about that category again. **Reset to sample data** removes what you added. The demo ledger is shared by its visitors.
 
@@ -28,7 +28,7 @@ The accounts, transactions and holdings are invented.
 
 | Screen | What it does |
 |---|---|
-| Copilot | Ask a question; see the answer, the figure check, cited record ids and which model replied |
+| Copilot | Ask a question; see the answer, the figure check, some cited record ids and which model replied |
 | Data | Balances, transactions with filters, and a form to add your own |
 | Approvals | Three kinds of proposal: flag charges, set a budget, rebalance |
 | Diagnostics | Runs the built-in question set without a model and probes the other routes |
@@ -40,7 +40,7 @@ so an unfamiliar one can be refused or read as a different question.
 
 ## How the AI is kept honest
 
-- **Code computes the figures the model is given.** Plain Python works them out from the ledger. The limit: the table shows headline figures, and some answers have no table.
+- **Code computes the figures the model is given.** Plain Python works them out from the ledger. The limit: the table shows headline figures, and some answers have no table. Your question goes in as written, so a figure you type reaches the model too.
 - **The expected dollar figures are checked.** The sentence's numbers are compared with them to about a cent, and a miss marks the answer "verify mismatch". The limit: an extra or swapped number passes, and answers about unusual charges or transaction lists have no figure to check.
 - **Some questions are refused before a model is called.** Keyword patterns catch some wordings, such as "Which stock should I buy?" and "Should I deny loans to women?". The limit: other wordings pass and can be answered. Age is not on the list, and "what shares do you recommend I purchase?" returns a list of transactions.
 - **A proposal changes no records, even when approved.** Code builds it, approval only stores a simulated result, and a second decision is refused. The limit: there is no sign-in, so whoever reaches the server can approve.
@@ -60,10 +60,8 @@ flowchart LR
   A --> Q[Approval queue in memory]
 ```
 
-In the automatic and local modes, the page first tries an Ollama server on your own machine and
-sends its reply back to be checked. Otherwise the server tries the providers it is configured for,
-in this order for automatic mode: Anthropic, OpenAI, Ollama, OpenRouter, then an optional gateway.
-The last step of that chain is a built-in template that writes the sentence without a model.
+The server has its own list of providers, used as configured: in automatic mode
+Anthropic, OpenAI, Ollama, OpenRouter, then an optional gateway. A built-in template can write the sentence without a model.
 
 ## Stack
 
@@ -72,7 +70,7 @@ The last step of that chain is a built-in template that writes the sentence with
 | Server | Python 3.11 or newer, FastAPI, Pydantic, Uvicorn |
 | Page | One HTML file with its script inline |
 | Models | Anthropic, OpenAI, Ollama, OpenRouter or a gateway, each optional |
-| Data | Generated from a fixed seed and held in memory |
+| Data | An invented ledger held in memory, with transactions generated from a fixed seed |
 | Tests | pytest, with ruff for lint |
 | Container | Docker |
 
@@ -94,5 +92,5 @@ Then open port 8025 on your own machine. With no `LLM_MODE` set, `./run.sh eval`
 - **Keys:** set `ANTHROPIC_API_KEY`, `OPENAI_API_KEY` or `OPENROUTER_API_KEY` to use a hosted model. A question and its computed facts may then be sent to that provider.
 - **Data:** four accounts and a year of transactions ending on a fixed date, so the untouched sample is the same each time.
 - **State:** the ledger and queue reset when the process restarts.
-- **Tests:** they cover the computations, the API, the approval queue and hostile input. Separate live smoke checks need a running server.
+- **Tests:** they cover the computations, the API, the approval queue and hostile input.
 - **Not included:** sign-in, separate users, stored history and bank connections.
