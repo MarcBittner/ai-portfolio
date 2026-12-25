@@ -1,42 +1,89 @@
-# soc-pilot-deployment-desk
+# Deployment desk for an AI alert-triage pilot
 
-The work around an AI alert-triage service when it goes into a customer's locked-down network: check that the network can take it, size it, run it on alerts that look like what the customer's SIEM produces, and watch it afterwards.
+[![Live demo](https://img.shields.io/badge/live-demo-2ea44f)](https://soc-pilot-deployment-desk.demo.tanglement.ai)
+[![projects CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![License: Proprietary](https://img.shields.io/badge/license-proprietary-red.svg)](https://github.com/MarcBittner/ai-portfolio/blob/main/LICENSE)
+[![Python](https://img.shields.io/badge/Python-3.11-3776AB?logo=python&logoColor=white)](https://www.python.org/)
+[![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
 
-Every customer, host, user and alert is invented.
+For the engineer who puts an AI alert-triage service inside a customer's locked-down network.
+The app reviews the network, sizes the service, triages sample security alerts and watches for
+trouble after go-live.
 
-## Try this (about three minutes)
+**Live demo: [soc-pilot-deployment-desk.demo.tanglement.ai](https://soc-pilot-deployment-desk.demo.tanglement.ai)**
 
-1. **Readiness review.** Press *Review Harbor*: ready, with one warning (the proxy rewrites TLS, so the model call needs the proxy's certificate). Press *Review Fenwick*: not ready. Egress is denied but the plan used a hosted model, the firewall logs have no parser, clocks are 47 seconds apart, and the collector account is a domain admin. Each finding has its fix.
-2. **Sizing.** Under the review, tick *drop repeat alerts* and *model only for unclear alerts*. Fenwick falls from 84 workers to 12, which its hardware can hold.
-3. **Triage.** Open tab 2. Pick **N04** (a backup job deleting shadow copies; the vendor rule says high, the code says benign because a change ticket covers it) and **N03** (the same command from an Office macro, malicious). Pick **N05**: a log line tries to instruct the analyst to close the case; the code counts it as evidence against the host. Every alert shows its case timeline and each fact with its points.
-4. Tick *also ask the language model* and open an alert. The page shows the note, which tier wrote it, and drops it if it contradicts the verdict.
-5. **Monitoring.** In week 3 the forwarder renames the change-management fields. Precision and recall do not move, but the input check (alerts missing the field) and the analyst queue both fire, and the advice is to fix the mapping, not retrain.
-6. **Eval.** Rules against "vendor severity is high" on 45 alerts, with a pass/fail gate.
+All customers, hosts, users and alerts are invented.
 
-## Why it is built this way
+![The readiness review of a customer network with its blockers](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/soc-pilot-deployment-desk/docs/main.webp)
 
-- **Code decides, the model words it.** Features, score and verdict are plain tested code. The model writes one sentence for the case note and nothing else.
-- **A missing field is not a "no".** `None` and `False` are different inputs. A parser change that empties a field raises "missing input" and sends the alert to a person instead of quietly flipping verdicts.
-- **Text inside an alert is data.** Instruction-like log text adds to the score.
-- **The review reads like the first week on site.** Egress, TLS inspection, log lag, parsers, clock skew and service accounts are what usually stop a pilot, and each finding names its fix.
+## Try it
 
-## Limits
+1. On **1. Readiness review**, press **Review Harbor**. It is ready, with one warning about the proxy rewriting TLS.
+2. Press **Review Fenwick**. It has 3 blockers. Under Sizing, tick **drop repeat alerts (55%)** and **model only for unclear alerts (30%)**. Workers needed fall from 84 to 12, and the hardware holds 16.
+3. Open **2. Triage and case timeline**. Press N04, a backup job that deletes shadow copies: it is benign, and its facts show a change ticket and the backup agent. Press N03, the same deletion after an Office macro: malicious. Press N05: a log line tries to instruct the analyst.
+4. Tick **also ask the language model to word the case note** and press an alert again.
+5. Open **3. Monitoring**: in week 3 the change-ticket field goes missing and two alarms fire. Then open **4. Eval**.
 
-The 45 alerts come from a generator in this repo, so a perfect score means the rules survive variation, not that they would on a real network. Sizing uses stated constants (13 tokens a second on a small CPU model), not a benchmark of the customer's hardware.
+## Screens
 
-## Run locally
+| Screen | What it does |
+|---|---|
+| 1. Readiness review | Findings with a fix for each, and the sizing sums |
+| 2. Triage and case timeline | Verdict, score, facts with points and the first events |
+| 3. Monitoring | Four weeks of quality and input health |
+| 4. Eval | The rules against "vendor severity is high" on 45 alerts |
 
+## How the AI is kept honest
+
+- **The model only words a note.** Code extracts features, scores them and sets the verdict before the model is asked. The note does not change the verdict, but a person may still be misled by it.
+- **The model gets rule facts, not log lines.** The prompt holds the verdict and up to four facts written by the rules. It can still add details that are not in them.
+- **Some contradicting notes are flagged.** A note saying benign, false positive or harmless about a malicious verdict is marked as dropped on the page, and so is one saying malicious, attack or compromise about a benign one. Other wordings pass, and notes on unclear verdicts are not checked.
+- **A missing ticket field is not a "no".** A backup job alert with no ticket field and a score under 60 goes to an analyst. This covers that one field and case, not other parser changes.
+- **Some instruction text counts against the host.** A log line with a listed phrase, such as close the case, adds 30 points. A rewording outside the four phrases adds nothing.
+
+![A triage result with its score, facts and case timeline](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/soc-pilot-deployment-desk/docs/after.webp)
+
+## Architecture
+
+```mermaid
+flowchart LR
+  B[Browser] --> A[FastAPI app]
+  A --> R[Readiness checks and sizing]
+  G[Seeded alert generator] --> F[Features]
+  A --> F
+  F --> S[Weighted rules and verdict]
+  S -.->|verdict and facts| M[Language model gateway]
+  A --> W[Weekly monitoring and eval]
+  W --> F
 ```
+
+## Stack
+
+| Layer | Choice |
+|---|---|
+| Server | Python, FastAPI, pydantic, uvicorn |
+| Rules | Plain code in `rules.py`, with thresholds of 60 and 30 |
+| Storage | No database. Alerts are generated from fixed seeds |
+| Page | One static HTML file |
+
+## Run it
+
+Needs Python 3.11 or later.
+
+```bash
 pip install -e ".[dev]"
+pytest
+python -m socpilot.evaluate
 uvicorn socpilot.api:app --port 8080
-python -m socpilot.evaluate      # prints the eval, exit 1 if the gate fails
-pytest -q
 ```
 
-Set `LLM_GATEWAY_URL` to enable the model note; without it the page says so.
+Then open http://localhost:8080. Set `LLM_GATEWAY_URL` to an OpenAI-style endpoint for the note. Without it the page says no gateway is configured.
 
 ## Technical details
 
-- Python 3.11, FastAPI, one static page, no database; state is rebuilt on start. 256 MB container for the always-on host.
-- `data.py` generates nine scenarios (five attacks, four look-alikes) as SIEM-shaped events; `features.py` turns events into named values; `rules.py` holds weighted facts with thresholds 60 and 30; `triage.py` builds the verdict, next step and timeline; `readiness.py` has the review checks and the capacity arithmetic; `monitor.py` replays four weeks and compares inputs and queue size to week 1; `model.py` is the shared-gateway client.
-- Endpoints: `GET /health`, `/api/alerts`, `POST /api/triage`, `/api/review`, `/api/size`, `GET /api/monitor`, `/api/eval`.
+- **Data:** nine scenarios, five attacks and four look-alikes, built as events like those from a security log system.
+- **Limits of the score:** the generator was written next to the rules. A perfect score shows the rules survive variation, not that they would on a real network.
+- **Sizing:** it uses stated constants, such as 13 tokens a second on a small CPU model. It is not a benchmark of any hardware.
+- **Monitoring:** the parser change is simulated by removing the change-management events from weeks 3 and 4. Precision and recall stay the same.
+- **Eval gate:** precision and recall of at least 0.9, and an F1 score at least 0.15 above the baseline.
+- **Known fault:** a model reply with null content makes the triage request fail.

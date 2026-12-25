@@ -1,41 +1,83 @@
-# sponsor-saas-soc2-readiness-desk
+# SOC 2 readiness desk for a sponsorship analytics product
 
-A sponsorship-analytics product is being spun out as its own SaaS company, and its first enterprise prospect has sent a security questionnaire. This is the review a fractional technical lead runs in the first two weeks: probe the system, map what the probes find to SOC 2 criteria, rank the risks into a 30/60/90 plan, and answer the questionnaire only from the evidence.
+[![Live demo](https://img.shields.io/badge/live-demo-2ea44f)](https://sponsor-saas-soc2-readiness-desk.demo.tanglement.ai)
+[![projects CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![License: Proprietary](https://img.shields.io/badge/license-proprietary-red.svg)](https://github.com/MarcBittner/ai-portfolio/blob/main/LICENSE)
+[![Python](https://img.shields.io/badge/Python-3.11-3776AB?logo=python&logoColor=white)](https://www.python.org/)
+[![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
 
-A synthetic multi-tenant system; no real data.
+For a new software company whose first large customer has sent a security questionnaire. The app
+tests a made-up system, ranks what it finds into a plan and answers the questions from that evidence.
 
-## Try this (about 3 minutes)
+**Live demo: [sponsor-saas-soc2-readiness-desk.demo.tanglement.ai](https://sponsor-saas-soc2-readiness-desk.demo.tanglement.ai)**
 
-1. Press **Run readiness review** with all nine weaknesses ticked. Probes run against the synthetic system: cross-customer report queries, a replay of ten sensitive actions against the audit log, a test restore, eight malformed partner rows, and a forecast backtest. Readiness shows how many of the 13 criteria have no finding against them.
-2. Read the **Risk register**. Each finding says what the probe actually saw (for example "2 of 6 report endpoints return another customer's rows"), the criteria it touches, impact x likelihood, and when to fix it. The order and the weeks come from code.
-3. Press **Apply the weeks 1-2 fixes and rerun**. The top-risk weaknesses are removed from the system, the probes run again, and the passing count rises.
-4. In **Answer the prospect's questionnaire** press Q2 ("how do you make sure one customer can never see another customer's data?"); after step 3 the tenant leak is fixed, so tick "tenant leak" again and re-run to see the No. Code decides Yes, Partial or No from the probe results; the model words the answer and the page says which model did. Type your own question too: one that matches no control is not answered, it is escalated.
-5. Untick everything and run: every probe comes back clean and every question is a Yes. Tick only "leaky backtest" to see a forecast that reports one accuracy and delivers a very different one.
-6. Read the **eval table** at the bottom: each weakness injected alone for three seeds, found every time, nothing else flagged.
+The system, its customers and all numbers are invented.
 
-## Why it is built this way
+![Readiness score and the risk register](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/sponsor-saas-soc2-readiness-desk/docs/main.webp)
 
-- **Probes, not opinions.** A cross-tenant leak is found by asking every endpoint for another customer's campaign. An audit gap is found by replaying actions and looking for the log line. A backup problem is found by restoring. The evidence in each finding is what happened.
-- **Code decides, the model words.** Verdicts, risk scores and phases are plain tested functions. The model only phrases a two-sentence answer, and its output is rejected if it cites a control or finding that does not exist, states a number the evidence does not contain, claims a certification, or contradicts the verdict.
-- **Honest about gaps.** An enterprise security reviewer punishes a bluff far more than a gap with a dated plan. A "No" comes with the plan phase.
-- **Predictive features get the same scrutiny.** The forecast probe compares the published random-split accuracy with a time-ordered holdout, the usual way a demo number collapses in diligence.
-- **Honest labels.** If the offline template answered, the page says so.
+## Try it
 
-## Run locally
+1. With the nine weaknesses ticked, press **Run readiness review**. Readiness shows 0 of 13, and the risk register lists what each probe saw.
+2. Press **Apply the weeks 1-2 fixes and rerun**. Eight weaknesses are unticked and the score becomes 11 of 13.
+3. Under the questionnaire, press Q2, about keeping one customer's data from another. The verdict is Yes.
+4. Tick tenant leak, press **Run readiness review** and press Q2 again. The verdict turns to No.
+5. Type "do you run a bug bounty?" and press **Answer this**. No control matches, so no answer is drafted.
+
+## What it does
+
+| Part | What happens |
+|---|---|
+| The system under review | Nine weaknesses you can switch on or off |
+| Readiness | Which of the 13 criteria have a finding against them |
+| Risk register and plan | Findings ranked by impact times likelihood, each with a fix and a time |
+| Answer the prospect's questionnaire | Eight set questions, or your own |
+| Does the review find what is there? | A stored test report of the probes and the answer check |
+
+## How the AI is kept honest
+
+- **Code decides Yes, Partial or No.** The verdict comes from the probe results for the question's controls. A control only covers what its probe tests.
+- **The model's wording is checked for some faults.** Code refuses some wording, such as the word certified. Other false claims can pass, so read the text against the verdict.
+- **A typed question with no matching keyword gets no drafted answer.** Matching is by keyword, so a question can be taken for one it is not.
+- **Risk order comes from a fixed rubric.** Impact is set per weakness and likelihood from the probe's result or a set value. The weights are a judgment, not a measurement.
+
+![An answer to a questionnaire question with its verdict](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/sponsor-saas-soc2-readiness-desk/docs/after.webp)
+
+## Architecture
+
+```mermaid
+flowchart LR
+  B[Browser] --> A[FastAPI app]
+  A --> S[Made-up system]
+  S --> P[Probes]
+  P --> R[Control map and risk register]
+  R --> Q[Questionnaire verdict]
+  Q -.->|facts| M[Language model gateway]
+  M -.-> V[Answer check]
+```
+
+## Stack
+
+| Layer | Choice |
+|---|---|
+| Server | Python, FastAPI, pydantic, uvicorn |
+| Probes | Plain Python, with a small least-squares fit for the forecast test |
+| Page | One static HTML file |
+
+## Run it
+
+Needs Python 3.11 or later.
 
 ```bash
-cd projects/sponsor-saas-soc2-readiness-desk
-./run.sh setup
-./run.sh serve          # http://127.0.0.1:8063
-./run.sh test
-./run.sh eval gate      # exit 1 if a weakness is missed, a clean system is flagged, or the validator lets a bad answer through
+pip install -e ".[dev]"
+pytest
+uvicorn srd.api:app --port 8080
 ```
+
+Then open http://localhost:8080. Set `LLM_GATEWAY_URL` to the base address of an OpenAI-compatible gateway that needs no model name or key. Without it a template answers.
 
 ## Technical details
 
-- Python 3.11, FastAPI, pydantic; one static page, no build step, no database. A review is a pure function of `(weaknesses, seed)` cached in memory. Container serves `$PORT`, `GET /health`; read-only filesystem is fine.
-- `probes.py` builds a synthetic system (3 tenants, 9 campaigns, 30 days of exposure rows per campaign) and nine probes: `probe_tenant` queries six endpoints as each tenant for every other tenant's campaigns (two endpoints lack the tenant filter when the weakness is on); `probe_audit` replays ten sensitive actions and checks for an entry with actor, action, tenant and time; `probe_backup` snapshots, restores and compares per-table checksums, and flags a table missing from the snapshot or a restore never tested; `probe_feed` sends eight malformed partner rows through a strict or a lax ingest; `probe_access`, `probe_tokens`, `probe_runbook` and `probe_changes` evaluate account, credential-store, incident-readiness and change-control facts; `probe_forecast` fits a least-squares model (own normal-equation solver, `math.fsum` totals) on a 52-week series and scores it on a random split and on the last 12 weeks, flagging a gap above 0.15.
-- `risk.py`: weakness -> criteria map (SOC 2 Trust Services Criteria ids CC6.1, CC6.2, CC6.3, CC6.7, C1.1, CC7.2, CC7.3, CC7.4, CC8.1, A1.2, A1.3, PI1.2, plus ML.1 for model governance, which is not a SOC 2 criterion), impact from a fixed rubric (1-5), likelihood from the share of the probe affected (1-5), risk = impact x likelihood, phases at 15 and 9.
-- `questionnaire.py`: eight questions each tied to controls; free text is matched to controls by keyword and abstains when nothing matches. Verdict: Yes if no mapped criterion has a gap, No if all do, Partial otherwise. The prompt is at most 60 output tokens through the shared gateway (`LLM_GATEWAY_URL`); `problems()` rejects unknown control or finding ids, numbers not in the evidence, claims of certification or audits, a gap-free "Yes" that names a gap, and an overclaiming answer to a Partial or No.
-- `evalrun.py`: each weakness alone x seeds 7, 11, 23 (found, nothing else flagged), the clean system (0 findings, all questions Yes), all nine together, which questions change verdict against a hand-written table, and seven bad plus two good canned model answers through the validator. `eval/stored-report.json` is compared with a fresh run in the tests.
-- Limits: the weaknesses and the probes were written together, so the eval guards the review rather than measuring it on a real codebase. The system, tenants and numbers are invented; the SOC 2 criteria ids are the real Trust Services Criteria numbering, but the demo is not an audit and issues no attestation.
+- **Probes:** some run code against the made-up system, and others only read its settings.
+- **Criteria:** twelve SOC 2 ids and one added for the forecasting model.
+- **Eval:** each weakness alone on three seeds. The weaknesses and probes were written together, so it guards the code and does not measure accuracy on real systems.
+- **Not included:** an audit, any certification, a real system to probe and sign-in.
