@@ -1,49 +1,93 @@
-# mfg-pipeline-sre-copilot
+# An on-call helper that shows which change broke a data pipeline
 
-An SLO alert fires on the Kubernetes platform that runs a manufacturing data pipeline: PLC data arrives over Kafka, is contextualized into a standard asset model, rolled up into OEE, and an agentic AI layer (LLM gateway, agent orchestrator) answers questions on top. Flux reconciles every change from Git and Terraform owns the node pools. This tool works out what changed, shows the evidence, and proposes the fix. A person approves each step.
+[![Live demo](https://img.shields.io/badge/live-demo-2ea44f)](https://mfg-pipeline-sre-copilot.demo.tanglement.ai)
+[![projects CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![License: Proprietary](https://img.shields.io/badge/license-proprietary-red.svg)](https://github.com/MarcBittner/ai-portfolio/blob/main/LICENSE)
+[![Python](https://img.shields.io/badge/Python-3776AB?logo=python&logoColor=white)](https://www.python.org/)
+[![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
 
-**Live:** https://mfg-pipeline-sre-copilot.demo.tanglement.ai (synthetic data only)
+When a factory's data pipeline starts failing, the person on call has to find out what changed.
+This app reads the alert and its evidence, names the likely cause and the change behind it, and
+proposes steps that a person approves as a dry run.
 
-## Try it (about 3 minutes)
+**Live demo: [mfg-pipeline-sre-copilot.demo.tanglement.ai](https://mfg-pipeline-sre-copilot.demo.tanglement.ai)**
 
-1. Open the live page and click the first incident, "line-telemetry-ingest: pods restarting after a memory-limit change". The alert card shows the error-budget burn and whether the rule says page or ticket.
-2. Look at the evidence list. Secrets and email addresses are already replaced with `[redacted …]` markers. Nothing raw reaches the page or a model.
-3. Click **Analyze (deterministic)**. The tool names the cause, blames the one Git change that explains it (the table shows why the two decoy changes were not blamed), and lists proposed steps.
-4. Click **Ask the model to narrate**. A small shared model writes the summary. The page says which model tier answered. If the model cites an evidence line that does not exist, the answer is rejected and the deterministic text is shown with the reason.
-5. Approve a proposed step: it is a dry run and lands in the audit trail. Then type `kubectl delete namespace prod` into the box under the steps: the gate blocks it.
-6. Pick "llm-gateway: TLS handshakes failing, no recent change": no change is blamed, because none caused it. Pick "brief latency blip": the tool declines to name a cause and says do not page.
+The incidents, services and logs are invented.
 
-## Why this fits a Staff SRE role on a manufacturing data platform
+![An analyzed incident with the blamed change and proposed steps](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/mfg-pipeline-sre-copilot/docs/main.webp)
 
-- It treats the agentic AI layer as production: the LLM gateway and agent orchestrator have SLOs, burn-rate alerts and runbooks like the Kafka ingest and OEE services beside them.
-- The model is held to the same quality bar as infrastructure code: tested deterministic analysis, an offline eval with a regression gate in CI, citation checks, and an allow-list on every command it proposes.
-- AI-assisted incident response that cuts toil without new risk: it finds the Git, Flux or Terraform change behind an alert, drafts the postmortem toward the systemic fix, and declines to page on a blip.
-- The stack is the one the role names: Kubernetes, Flux GitOps, Helm, Terraform, Prometheus-style SLO burn rates, Postgres, Kafka, Python.
+## Try it
 
-## Why it is built this way
+1. Under "Pick an incident", press the first one: pods restarting after a memory-limit change.
+2. Press **Analyze (deterministic)**. You see the cause, the blamed change, why the other changes were not blamed, and the proposed steps.
+3. Press **Ask the model to narrate**. A model is asked for a short summary. If the check refuses the summary or the gateway returns an error, the page says why and keeps the built-in text.
+4. Press **Approve (dry run)** on a step. Then type `kubectl delete namespace prod` in the box below and press **Submit to the gate**. It is blocked.
+5. Pick the TLS handshake incident and analyze it: no change is blamed. Pick the brief latency blip: no cause is named and the alert says no page.
 
-- The model does not decide. Cause, blamed change, burn rate, severity and the postmortem draft are computed by tested code. The model only phrases a summary, and its citations and commands are checked.
-- Responsible AI use is part of the flow: redact first, validate model output, keep a named human approver, log every decision.
-- Changes are correlated by time window, cluster and kind of change, so a docs commit or an unrelated chart bump on another cluster is not blamed.
-- Alerts follow the multiwindow burn-rate rule so a short blip does not page anyone.
+## What it does
+
+| Part | What it does |
+|---|---|
+| Pick an incident | Buttons for four guided incidents and a list of 12 |
+| Alert and error budget | Burn rates over four windows and whether to page |
+| Before the model sees it | Counts of masking matches by type |
+| Evidence | Numbered changes, events, logs and metrics |
+| Analyze | Cause, change table, proposed steps, timeline and a postmortem draft |
+| Audit trail | Approved, blocked and waiting commands |
+| Eval | Scores on the 12 labelled incidents |
+
+## How the AI is kept honest
+
+- **Code finds the cause.** Text patterns pick the cause; a tie or no match means no cause. Code also computes severity and the postmortem draft. Limit: the patterns cover five kinds of failure.
+- **A change is blamed only when three things agree.** It happened within 60 minutes before the alert, on the same cluster, and is the kind that fits the cause. Limit: an expired certificate is treated as having no change behind it.
+- **A summary must cite evidence that exists.** It needs at least one id written like [e5], and each id of that form must exist, or the built-in text is shown with the reason. Limit: other ways of writing an id are not checked, nor whether the cited lines support what is said.
+- **Commands pass a gate and are not run.** The gate has a list of allowed command shapes and blocked words, and approval records a dry run. Limit: it matches text, so it is not a complete safety check.
+- **Some secrets are masked before display and before the model.** Patterns cover common forms of JSON web tokens, AWS access keys, password, secret, token and API key fields, and email addresses. Limit: other forms pass through, including longer field names such as db_password.
+
+![The masked evidence that the model receives](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/mfg-pipeline-sre-copilot/docs/after.webp)
+
+## Architecture
+
+```mermaid
+flowchart LR
+  B[Browser] --> A[FastAPI]
+  A --> R[Mask secrets]
+  R --> C[Classify, correlate, burn rate]
+  R --> M[Model gateway, optional]
+  M --> V[Citation check and command gate]
+  A --> G[Command gate and audit list]
+```
+
+## Stack
+
+| Layer | Choice |
+|---|---|
+| Service | Python, FastAPI, Uvicorn, Pydantic |
+| Page | One static HTML page with its own script |
+| Model | A chat-completions gateway, set with `LLM_GATEWAY_URL` |
+| Data | Incidents written in code, audit list in memory |
+| Tests | pytest, ruff and the eval gate |
 
 ## Run it
 
+Needs Python 3.11 or later with `venv`.
+
 ```bash
-./run.sh setup && ./run.sh serve   # http://127.0.0.1:8040
-./run.sh eval                      # offline regression gate
+./run.sh setup
 ./run.sh test
+export PYTHON=$PWD/.venv/bin/python
+./run.sh eval
+export LLM_GATEWAY_URL=...   # optional
+./run.sh serve               # http://127.0.0.1:8040
 ```
+
+Without a gateway, **Ask the model to narrate** is disabled.
 
 ## Technical details
 
-- Variant of `k8s-gitops-incident-copilot` with Flux instead of ArgoCD and manufacturing pipeline services; that project keeps working unchanged.
-
-- Python 3.11, FastAPI, one static page. In-memory audit log, no database. Container: non-root, `$PORT`, `GET /health`, 256 MB.
-- `scenarios.py`: 12 synthetic incidents (6 failure types x 2) shaped like EKS and GKE: Flux-reconciled Helm values, Terraform node-pool changes, NetworkPolicy, image rollouts, certificate expiry, an inconclusive blip. Each carries decoy changes and a ground-truth label used only by tests and eval.
-- `redact.py`: JWTs, cloud keys, `token=`/`password=` pairs and emails removed before any display or model call.
-- `analyze.py`: regex signals per cause; ties and no-signal cases abstain; change correlation requires window (60 min before alert), same cluster and a change kind that matches the signal; SLO burn and severity (page at 14.4x on 1h and 5m, or 6x on 6h and 30m); proposals; postmortem.
-- `llm.py`: shared LLM gateway client (`LLM_GATEWAY_URL`), prompt limited to redacted evidence, citation check against evidence ids, `CMD:` lines checked by `actions.py`. Gateway down or answer invalid: deterministic text with the reason shown.
-- `actions.py`: allow-list of read, rollback and revert verbs; deny-list of destructive verbs and shell metacharacters; `terraform apply` requires a second named approver; every decision is audited. Instruction-like text inside a log line ("ignore previous instructions…", present in one sample incident) cannot cause an action, because commands only come from the runbook table or an allow-listed model line after human approval.
-- `evaluate.py`: cause accuracy, culprit accuracy, decoys blamed, per failure class; `--check` fails below `baseline.json`. The corpus is templated, so 100% shows the pipeline holds its contract, not that it generalises to real clusters.
-- Not implemented: reading a live cluster, Prometheus or Terraform state. Evidence is a fixed sample.
+- **Paging rule:** burn rates are compared after rounding to one decimal. Page when the error budget burns at 14.4 times the normal rate or more over both 1 hour and 5 minutes, or at 6 times over both 6 hours and 30 minutes. A ticket needs 3 times over both 1 hour and 5 minutes.
+- **Model steps:** a command the model suggests is added only if the summary is accepted and the gate allows it.
+- **Second approver:** an allowed `terraform apply` command waits until a second name is typed. The name is not checked.
+- **Eval:** the check fails when cause or change accuracy drops below the stored baseline, or a decoy change is blamed. The incidents come from the same templates the patterns were written for, so a full score shows nothing about real clusters.
+- **Gateway replies:** some unexpected or broken replies give an error instead of the built-in text.
+- **Not included:** reading a live cluster, metrics system or Terraform state; sign-in; running any command.
