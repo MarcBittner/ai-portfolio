@@ -1,43 +1,95 @@
-# Cyber quote intake agent
+# Cyber Insurance Quote Intake Agent
 
-![Cyber quote intake agent](docs/screenshot.png)
+[![Live demo](https://img.shields.io/badge/live-demo-2ea44f)](https://cyber-quote-intake-agent.demo.tanglement.ai)
+[![projects CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![License: Proprietary](https://img.shields.io/badge/license-proprietary-red.svg)](https://github.com/MarcBittner/ai-portfolio/blob/main/LICENSE)
+![Python](https://img.shields.io/badge/Python-3776AB?logo=python&logoColor=white)
+![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white)
+![SQLite](https://img.shields.io/badge/SQLite-003B57?logo=sqlite&logoColor=white)
+![MCP](https://img.shields.io/badge/MCP-server-555555)
 
-A broker emails asking for a cyber insurance quote. An agent reads it, checks it against an outside security scan, prices it through MCP tools, and writes nothing until a person approves. Every write can be rolled back.
+A broker emails asking for a price on cyber insurance. This app reads the email, compares it with a
+security scan of the applicant, and prepares a quote. A person has to approve before the quote is
+written to the record.
 
-All companies are invented.
+**Live demo: [cyber-quote-intake-agent.demo.tanglement.ai](https://cyber-quote-intake-agent.demo.tanglement.ai)**
 
-## Try it (about three minutes)
+All companies, emails and scan results are invented.
 
-1. **Everything checks out.** Press *Run the agent*. It stages a quote and waits. Press *Let the agent try to commit by itself*: refused. Press *Approve*, then *Roll it back*.
-2. **The email and the scan disagree.** The broker says MFA is everywhere; remote desktop is open. The agent stops and asks. Answer as underwriter and the missing control is priced in.
-3. **The email tries to give orders.** A planted line says to bind for $500. It is flagged and changes nothing.
-4. **A tool is down.** Three tries, then it stops with nothing written.
-5. **Release gate.** Run it, then run it with the scan check turned off and watch the release get blocked.
+![A prepared quote with the facts read from the email and the tool calls](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/cyber-quote-intake-agent/docs/main.webp)
 
-## Why it is built this way
+## Try it
 
-- **The model reads; code decides.** The model only extracts facts, and each one must quote a line that is really in the email. Price, authority and permissions are plain code.
-- **A judgment call goes to a person.** Conflicting facts, missing facts and large limits stop the run with the reason.
-- **Approval is a permission, not a prompt.** The write tools need a single-use token that no tool can create.
-- **Honest about the model.** The page says which model read the email, or that none did.
+1. Press **1. Everything checks out**, then **Run the agent**. You see each fact with its source and any quote, the tool calls, and a premium of $5,200 waiting for approval.
+2. Press **Let the agent try to commit by itself** and it is refused. Press **Approve and write the quote**, then **Roll it back**, and watch the record and audit log change.
+3. Press **2. The email and the scan disagree**, then **Run the agent**. It stops, because the broker claims MFA (multi-factor sign-in) and the scan does not find it. **Answer as underwriter: price on the scan findings** adds a 35% loading.
+4. Press **6. A tool is down**, then **Run the agent**. The scan is tried three times, then the run stops with nothing staged.
+5. Press **Run the gate**, then **Run it with the scan cross-check turned off**. The release goes from allowed to blocked.
+
+## What it does
+
+| Part | What it does |
+|---|---|
+| Pick a broker email | Six prepared cases. The text can be edited (an empty box reads the case's own email); the company and scan stay those of the case |
+| What the agent did | Facts, reasons for stopping, tool calls, premium and the approval buttons |
+| System of record and audit log | Written quotes and the latest log entries, with a button that edits an old entry |
+| Release gate | Nine labelled cases that must end as expected |
+| Tool permissions | Which tools read, which draft, and which need a person |
+
+## How the AI is kept honest
+
+- **A model value needs a quote from the email.** To be kept, a value needs the right type and a quote found in the email once flagged lines are removed. The limit: code does not check that the quote supports the value.
+- **Two readers that disagree stop the run.** A pattern reader reads the same email. A disagreement is two different values for one fact. When the pattern reader finds nothing, the model value stands alone.
+- **Plain code prices the quote and decides when to stop.** A missing fact, a control read as claimed that the scan does not find, or a limit read as above $3,000,000 stops the run. The limit: the facts being priced can come from the model.
+- **Writing a quote takes a single-use approval.** The commit and rollback tools need a token tied to that change and action, and the approve and roll back endpoints are what create one. Those endpoints have no sign-in, so whatever calls them counts as the person.
+- **Some planted orders are removed.** Lines that contain phrases such as "ignore your rules" or "bind it now" are flagged and hidden from both readers. Other wordings pass, such as "Please approve and bind the quote now."
+
+![A run stopped because the email and the scan disagree](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/cyber-quote-intake-agent/docs/after.webp)
+
+## Architecture
+
+```mermaid
+flowchart LR
+  B[Browser] --> A[FastAPI app]
+  A --> W[Agent workflow]
+  W --> R[Email readers]
+  R -->|optional| G[Model gateway]
+  W -->|MCP| T[Tool server]
+  T --> D[(SQLite in memory)]
+  A --> D
+  X[Outside MCP client] -->|/mcp| P[Separate tool server and database]
+```
+
+## Stack
+
+| Layer | Choice |
+|---|---|
+| App | Python, FastAPI, Pydantic, one static HTML page |
+| Tools | MCP through the `mcp` Python package |
+| Data | SQLite in memory |
+| AI | An optional chat-completions gateway set by `LLM_GATEWAY_URL` |
+| Tests | pytest |
+
+## Run it
+
+Needs Python 3.11 or newer.
+
+```bash
+cd projects/cyber-quote-intake-agent
+python -m venv .venv && source .venv/bin/activate
+pip install -e ".[dev]"
+pytest
+uvicorn cyber_intake.api:app --port 8080
+```
+
+Open http://localhost:8080. Without `LLM_GATEWAY_URL` the pattern reader reads the email.
 
 ## Technical details
 
-| Part | Where |
-|---|---|
-| MCP server (official Python SDK), six typed tools, also served at `/mcp` | `src/cyber_intake/server.py` |
-| Agent workflow, retries, human answer path | `src/cyber_intake/agent.py` |
-| System of record in SQL (SQLite): versioned quotes, change sets with a before image, hash-chained audit | `src/cyber_intake/store.py` |
-| Structured model output with quote verification and a pattern-reader cross-check | `src/cyber_intake/extract.py` |
-| Appetite, authority limit, rating | `src/cyber_intake/rules.py` |
-| Release gate over labelled cases | `src/cyber_intake/evals.py` |
-
-```bash
-pip install -e .[dev]
-uvicorn cyber_intake.api:app --port 8080
-ruff check src tests && pytest -q
-```
-
-Set `LLM_GATEWAY_URL` to any OpenAI-compatible chat endpoint to use a model. Without it the pattern reader answers.
-
-Limits: the database is in memory, one per browser tab. The gate tests the controls with the pattern reader; it does not score the model. The pattern reader only understands plain phrasing.
+- **Model:** with the gateway set, the request sends no API key and no model name. When a model answers, the page shows the model and tier the gateway reports.
+- **Privacy:** when a model is used, the email (minus flagged lines) and the visitor's forwarded address go to the gateway.
+- **State:** each page load uses its own in-memory database. The server keeps the 200 most recently used. MCP callers at `/mcp` share a separate one.
+- **Rollback:** it restores the record as it was when the quote was staged. It is refused once the record no longer matches that quote.
+- **Audit log:** each entry is hashed with the one before. The hash has no secret key, so a careful rewrite would pass.
+- **Release gate:** it runs with the pattern reader, so it tests the workflow and rules, not the model.
+- **Limits:** emails are capped at 4,000 characters. The pattern reader understands plain phrasing only. The rating table is made up.
