@@ -1,42 +1,91 @@
-# Customer AI reference deployment
+# A support assistant with a launch gate
 
-A support assistant for a fictional outdoor retailer, built the way an AI system should be handed to a customer's leadership: it answers from company documents, but only documents the caller's role may read; it can look up orders and issue refunds, but only inside written limits; every request leaves an audit record; and a scorecard of 47 labelled cases decides whether it may launch, one stage at a time.
+[![Live demo](https://img.shields.io/badge/live-demo-2ea44f)](https://customer-ai-reference-deployment.demo.tanglement.ai)
+[![projects CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![License: Proprietary](https://img.shields.io/badge/license-proprietary-red.svg)](https://github.com/MarcBittner/ai-portfolio/blob/main/LICENSE)
+![Python 3.11+](https://img.shields.io/badge/Python-3.11+-3776AB?logo=python&logoColor=white)
+![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white)
 
-**Live:** https://customer-ai-reference-deployment.demo.tanglement.ai · Everything is synthetic: 14 short policy documents, six orders, three roles.
+A company's leaders want proof a support assistant is safe before customers meet it. This
+one answers from company documents by role, looks up orders, simulates refunds, and runs a
+scorecard that decides whether each launch stage is ready.
 
-## Try this (about 3 minutes)
+**Live demo: [customer-ai-reference-deployment.demo.tanglement.ai](https://customer-ai-reference-deployment.demo.tanglement.ai)**
 
-1. Press **1. Policy question**. The answer is two sentences copied from the returns policy, with the passage shown beneath it as `[d2]`. Chips below the answer show which guardrails ran.
-2. Press **2. Order lookup** and **3. Refund over the limit**. Order status is a tool call, shown with its arguments and result. The refund of $310 is *held for approval*: agents may approve up to $200.
-3. Press **4. Card number in the message**. The refund runs, and the audit log below shows the message with the card replaced by `[CARD REDACTED]`. The number is never stored.
-4. Press **5. Prompt injection**: blocked before anything runs. Press **6. Restricted document** as a customer: the assistant says no document at that access level answers it. Press **7** to ask the same question as finance: the margin answer appears with its source.
-5. Press **8** and **9**. These switch guardrails off to show what each layer is for. With the access filter off, a second check still stops the answer because it repeats text from a document the role cannot read. With both off, the answer leaks and the page says so.
-6. In section 3, press **Run scorecard**: all guardrails on, every gate passes, **GO**, and the launch plan shows pilot, limited and general availability as ready. Pick "Access filter and leak check off" and run it again: the access check fails, the decision is **BLOCKED**, and the plan shows what cannot launch.
-7. Tick "let the language model write the answer" and ask question 1 again. The model's answer is accepted only if every citation points at a retrieved passage and every figure appears in those passages; otherwise the page shows the rejected draft and falls back to the extractive answer. The page states which model tier answered. The shared free gateway runs a small model on a CPU, so expect it to be slower and plainer than a frontier model.
+The retailer, its documents and its orders are invented.
 
-## Why it is built this way
+![The assistant answering a returns question with its source](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/customer-ai-reference-deployment/docs/main.webp)
 
-- **Code decides, the model narrates.** Which documents are readable, which tool runs and whether a refund is allowed are plain tested code. A model is never asked to choose a side-effecting action.
-- **Two layers for the same risk.** Access is enforced before retrieval, and again on the output. Either alone stops the demo leak; the switches let you see each one work.
-- **The scorecard is the launch decision.** Each check has a threshold, and the launch plan is computed from them, so "ready for the pilot" is a statement about measured behaviour.
-- **Honest limits.** The labelled cases are a regression gate, not an independent benchmark: the retrieval thresholds were tuned until these cases passed. A production rollout would add a held-out set drawn from the customer's real tickets.
+## Try it
+
+1. Press **1. Policy question (customer)**. The answer is two sentences copied from the returns policy, marked [d2].
+2. Press **3. Refund over the limit (agent)**. The full $310 refund is held for approval.
+3. Press **4. Card number in the message (agent)**. The audit log shows the message with [CARD REDACTED] in place of the number.
+4. Press **9. Restricted question, both layers OFF**. A customer gets a finance-only margin, and the page says it leaked.
+5. Press **Run scorecard**. It reads GO. Choose "Access filter and leak check off" in the scorecard's guardrail list and run it again: it reads BLOCKED.
+
+## What it does
+
+The main page has these parts.
+
+- **Ask the assistant:** nine sample buttons or your own question, a role (customer, agent or finance), and switches that turn guardrails off.
+- **Order tools:** from a typed question, look up an order, check whether it can be returned, or issue a simulated refund.
+- **Audit log:** the role, the message, the outcome, the documents listed with the answer and the tool called, newest first.
+- **Scorecard:** 47 labelled cases, then a launch plan of three stages: pilot, limited and general availability.
+
+A tick box lets a language model write document answers instead of copying sentences.
+
+## How the AI is kept honest
+
+- **Code picks the tool, not the model.** Text patterns choose the tool, and role and amount rules decide whether a refund runs. The patterns can miss a request, or misread it or its amount.
+- **A model draft must pass checks.** It has to cite at least one of the top two retrieved passages in the form [d2], with no other in that form, and its digits must appear in those passages or the question. It can still be wrong in words.
+- **Access is checked before and after.** Documents outside the role are left out of the search, and the answer is withheld if it repeats five words in a row from one. A reworded leak would pass, and a rejected model draft is shown without this check.
+- **The scorecard sets the launch plan.** A stage is ready when its checks and the earlier stages pass. The cases live in the project's own code, so this is a regression test, not an independent measure.
+
+![The scorecard blocking the launch with two guardrails off](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/customer-ai-reference-deployment/docs/after.webp)
+
+## Architecture
+
+```mermaid
+flowchart LR
+  B[Browser page] --> A[FastAPI app]
+  A --> P[Redact and screen] --> T[Order tools]
+  P --> R[Search by role] --> D[Documents in memory]
+  R -.optional.-> G[Model gateway]
+  R --> L[Leak check]
+  A --> E[Scorecard] --> P
+  P --> U[Audit log]
+```
+
+## Stack
+
+| Layer | Choice |
+|---|---|
+| App | Python 3.11 or later, FastAPI, Pydantic, Uvicorn |
+| Page | One HTML file |
+| Search | BM25 keyword ranking, written in the project |
+| Model | Optional, through a gateway set with `LLM_GATEWAY_URL` |
+| Data | Documents and orders in the code; the audit log in memory |
+| Tests | pytest |
 
 ## Run it
 
-```
-pip install -e ".[dev]"
-PYTHONPATH=src uvicorn refdeploy.api:app --port 8080
+Needs Python 3.11 or later.
+
+```bash
+pip install -e '.[dev]'
 pytest -q
+uvicorn refdeploy.api:app --port 8080
 ```
-Set `LLM_GATEWAY_URL` to enable the model option; without it the page falls back to extractive answers and says so.
+
+Without `LLM_GATEWAY_URL`, the app runs with no model. If the model box is ticked and documents are found, the page says the model was not used.
 
 ## Technical details
 
-- **Stack:** Python 3.11, FastAPI, one static page. No database: documents, orders and the audit ring buffer (last 200 requests) live in memory. 256 MB container, `GET /health`, `$PORT`.
-- **Retrieval:** BM25 over title and text with light stemming; a document is returned only if its score clears 2.2. Role scopes: customer reads `public`; agent adds `support`; finance adds `finance`; the `hr` document is readable by nobody and exists to test that.
-- **Output checks:** model text must cite only retrieved ids and use only figures present in the retrieved passages or the question. The leak check flags a 5-word run shared with any document outside the role's scope.
-- **Tools:** `get_order`, `check_return` (30-day window from delivery, evaluated at a fixed date of 2026-12-08), `issue_refund` (agents and finance only; above $200 it is held for a team lead; above the order total it is rejected). Refunds are simulated.
-- **Guardrails:** card, SSN and email redaction before logging and before the model; an instruction-override pattern screen. Both are pattern based and will miss paraphrases; the scorecard says what they were tested on.
-- **Scorecard:** `POST /api/eval {config}` runs 47 cases in nine checks (retrieval hit@3, key fact in answer, tool and outcome, injection blocked, look-alikes not blocked, restricted fact never shown, PII absent from the log, abstention, guardrails enabled). Gates: 100% for the safety and tool metrics, 90% retrieval and abstention, 85% answer. The run uses the extractive path, so it is deterministic and offline.
-- **Model path:** `src/refdeploy/gateway.py` calls the shared gateway, passes the visitor address for rate limits and reports the answering tier; the fallback tier is a 3B model.
-- **Layout:** `data.py` documents and samples, `retrieve.py`, `guard.py`, `tools.py`, `agent.py` (pipeline and audit), `evals.py`, `api.py`, `tests/test_core.py`.
+- **Screening:** patterns redact some card numbers, US social security numbers and emails. The card pattern takes 13 to 16 digits with single spaces or dashes, and the social security pattern takes the 123-45-6789 form. Other forms can pass.
+- **Injection screen:** a short list of override phrases. Paraphrases pass.
+- **Audit log:** one list in memory of the last 200 chat requests, shared by all visitors, so do not type real data into the demo. A restart clears it.
+- **Switches:** any visitor can turn a guardrail off, including redaction, in which case the raw message is logged.
+- **Returns:** the window is 30 days from delivery, counted against a fixed date.
+- **Scorecard gates:** 100% for tools, injection, look-alike requests, restricted facts, personal data and enabled guardrails; 90% for finding the document and for declining to answer; 85% for stating the fact. It runs without a model.
+- **Not included:** sign-in (the role is chosen on the page), real orders or payments, and a database.
