@@ -1,32 +1,81 @@
-# selfcare-pet-experiment-lab
+# Self-care pet experiment lab
 
-A small backend and screen for a self-care app built around a virtual pet: players do short self-care quests (check in, breathe, write a gratitude line) to keep the pet well. The hard part for the product team is deciding what to build and what to ship. This lab shows that loop end to end: rank ideas, find the cheapest way to de-risk each, run an A/B test, and end with a written ship, hold or stop call.
+[![projects CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![License: Proprietary](https://img.shields.io/badge/license-proprietary-red.svg)](https://github.com/MarcBittner/ai-portfolio/blob/main/LICENSE)
+[![Python 3.11](https://img.shields.io/badge/Python-3.11-3776AB?logo=python&logoColor=white)](https://www.python.org/)
+[![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
 
-**Live:** https://selfcare-pet-experiment-lab-demo.tanglement.ai (all data is made up, with a fixed random seed).
+A team building a self-care app around a virtual pet has to decide what to build and what to
+release. This small lab ranks ideas, reads out an A/B test and ends each one with a written
+call.
 
-## Try it in three minutes
+There is no live demo at present; run it locally with the commands below. The ideas, users and results are invented.
 
-1. **Idea backlog.** Six ideas ranked by impact x confidence / effort, each with the cheapest de-risk step (a fake-door button, a paper prototype, a 2% flag).
-2. **Experiments.** Drag *Users per arm*. *Reminder tone* reads **Keep running** while underpowered and turns into **Ship** once it has enough users. *Daily quests: 3 vs 5* **Stops** because the opt-out guardrail gets worse. *Mood card* is **Held** because its launch checklist is open. *Open on breathing* is **Dropped**: enough users, no lift.
-3. **Assign a user.** The same user id always gets the same variant, and each experiment splits users independently.
-4. **Play a quest.** Send the same event twice: the pet gains energy once.
+![The experiment table with a call for each test](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/selfcare-pet-experiment-lab/docs/main.webp)
+
+## Try it
+
+1. Look at the idea backlog. Six ideas are ranked, each with a cheap way to test it first.
+2. Look at the experiment table. At 2000 users per arm the reminder tone test says Keep running, the quest count test says Stop and the mood card says Hold.
+3. Drag the **Users per arm** slider to the right. The reminder tone turns to Ship and the breathing test to Drop.
+4. Press **Assign** to see which variant a user id gets in each test.
+5. Press **Check in**, then **Send the last event again**. The pet gains energy once.
+
+## What it does
+
+| Part | What it shows |
+|---|---|
+| Idea backlog | Impact times confidence divided by effort, and a first test for each |
+| Experiments and launch calls | Rates, lift, p value, guardrail and the call |
+| Launch checklist | The six items for the reminder tone test |
+| Assign a user | A variant for each of the four tests |
+| Play a quest | Check in, breathing or gratitude, adding pet energy up to 100 |
 
 ## Why it is built this way
 
-- **A call, not a chart.** The decision rule is written in code: stop if the guardrail is significantly worse, hold if the launch checklist is open, keep running until the planned sample size, ship only above the minimum lift and p < 0.05.
-- **Stable assignment without a database.** The variant comes from a hash of experiment and user, so any service gets the same answer and a flag can be rolled back without a release.
-- **Clean, versioned API.** `/api/v1/...`, validated input, idempotent event ingest, OpenAPI at `/docs`.
-- **Team norms as a checklist.** An experiment is not ready without a hypothesis, guardrail, sample size, rollback flag, owner and a second reviewer on the analytics events.
+- **The call follows written rules.** A significantly worse guardrail gives Stop, then an open checklist gives Hold, then too few users gives Keep running, then a lift that is large enough and significant gives Ship. Anything else gives Drop. The limit: the thresholds are fixed in code.
+- **Assignment needs no database.** The variant comes from a hash of the test name and user id. The limit: the split is fixed at half and half.
+- **The same input gives the same numbers.** Results are simulated from a seeded random generator. The limit: they say nothing about real users.
+- **A repeated event is counted once.** A second event with the same id is marked as a duplicate. The limit: ids are compared across all users, and are forgotten on restart.
+
+![A pet quest where the repeated event is ignored](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/selfcare-pet-experiment-lab/docs/after.webp)
+
+## Architecture
+
+```mermaid
+flowchart LR
+  P[Single HTML page] --> A[FastAPI routes]
+  D[Sample ideas and experiments] --> E[Assignment, readout, ranking, pets]
+  A --> E
+```
+
+## Stack
+
+| Layer | Choice |
+|---|---|
+| Server | Python 3.11 or newer, FastAPI, pydantic, uvicorn |
+| Page | One static HTML file |
+| State | Pets and event ids in memory |
+| Tests | pytest |
 
 ## Run it
 
+Needs Python 3.11 or newer.
+
 ```bash
 cd projects/selfcare-pet-experiment-lab
+python3 -m venv .venv && . .venv/bin/activate
 pip install -e ".[dev]"
 pytest -q
-uvicorn pet_lab.api:app --port 8080
+uvicorn pet_lab.api:app --port 8000
 ```
+
+Then open http://localhost:8000 in a browser.
 
 ## Technical details
 
-Python 3.11, FastAPI, pydantic v2. Two-proportion z-test with a normal approximation; required sample size from the usual 80% power, 5% significance formula. Readouts are simulated from a seeded generator per experiment, so every reload gives the same numbers. State (pets, seen event ids) is in memory and resets on restart.
+- **Test:** a two-proportion z-test with a normal approximation.
+- **Sample size:** from the usual two-sided 5 percent significance and 80 percent power, using each test's control rate and smallest lift of interest.
+- **Guardrail:** worse means a higher bad rate with a p value below 0.05.
+- **API routes:** versioned under `/api/v1`, with generated documentation at `/docs`.
+- **Not included:** sign-in, a mobile app, real analytics or a database. No model is used.
