@@ -1,44 +1,90 @@
-# architecture-change-board-gate
+# Architecture change board gate
 
-![Architecture change board gate](docs/screenshot.png)
+[![Live demo](https://img.shields.io/badge/live-demo-2ea44f)](https://architecture-change-board-gate.demo.tanglement.ai)
+[![projects CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![License: Proprietary](https://img.shields.io/badge/license-proprietary-red.svg)](https://github.com/MarcBittner/ai-portfolio/blob/main/LICENSE)
+[![Python 3.11](https://img.shields.io/badge/Python-3.11-3776AB?logo=python&logoColor=white)](https://www.python.org/)
+[![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
+[![Pydantic](https://img.shields.io/badge/Pydantic-E92063?logo=pydantic&logoColor=white)](https://docs.pydantic.dev/)
 
-A principal architect holds sign-off on high-level designs and can block a release that breaks the standards. This page reviews one design submitted to a change board: the components in the request path with their availability, replicas and data handling, and a target SLO. A model proposes the composite availability, the components that block approval, and the decision. Code multiplies the path in integer parts per million and applies the standards, and rejects any proposal that disagrees. Recording the decision is simulated.
+A change board has to decide whether a new system design may be built. This app works out how
+often the whole chain of parts would be up, checks two safety rules, and says approve or block.
 
-All data is generated and fictional; approving simulates the change.
+**Live demo: [architecture-change-board-gate.demo.tanglement.ai](https://architecture-change-board-gate.demo.tanglement.ai)**
 
-## Try this (about three minutes)
+All designs and figures are invented.
 
-1. **Claims intake, option A.** Press "Run it": the series path misses 99.9 percent, one rules service has a single replica and the document store holds PII unencrypted. Blocked.
-2. **Claims intake, option B.** The alternative with a managed rules engine passes; no change is proposed.
-3. **Reporting extract.** A modest target that the parts meet; approved as designed.
-4. **Four nines on three nines parts.** Each part is fine but the product of the three is not.
-5. **Bad proposals.** Five wrong reviews (unencrypted PII approved, weakest part as composite, single replica missed, SLO miss approved, a fine design blocked). Each is rejected with the reason.
+![A design, the checks run by code and a block decision](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/architecture-change-board-gate/docs/main.webp)
 
-## Why it is built this way
+## Try it
 
-- Availability of a serial path is arithmetic, so the board gets the same number from code every time.
-- The standards and the SLO are the stack-neutral checks; the same review compares two options before a stack is chosen.
-- The reply lists blocking items, the SLO trade-off and a spike a coding agent can take on.
+1. **Claims intake, option A** is already selected. Press **Run it**. The result is a block: one service has a single replica, the document store holds personal data unencrypted, and the chain misses its target.
+2. Press **Record the board decision (simulated)**. A line appears under **Audit** and nothing outside changes.
+3. Choose **Claims intake, option B** and press **Run it**. The page says "No change proposed".
+4. Choose **Four nines on three nines parts** and press **Run it**. No rule is broken, yet the three parts together miss the 99.99% target.
+5. Under **Bad proposals**, press **Takes the weakest part as the composite**. It is rejected: it says 999000 parts per million where the code gets 998300.
 
-## Run it locally
+## What it does
+
+| Part | What it does |
+|---|---|
+| Cases | Four prepared designs, each a chain of parts with a target |
+| Run it | Shows the code's own proposal with its checks and follow-up notes, or says no change is needed |
+| Ask the model first | Lets a model propose, then puts its answer through the same checks |
+| Bad proposals | Five hand-made wrong answers, to see each one rejected |
+| Audit | Recent decisions, with the time in UTC |
+| Eval | The cases and wrong answers checked by code, with a pass or fail |
+
+## How the AI is kept honest
+
+- **Code recomputes the combined availability.** It multiplies the parts in whole parts per million and rounds down after each step. Limit: it handles one chain in series. Replica counts do not change the figure.
+- **Two standards can block a design.** Personal data must be encrypted at rest, and a part needs at least 2 replicas. A missed target blocks too. Limit: the rules read flags typed into the case; no real system is inspected.
+- **A model's answer is compared with the code's.** The app reads the reply from its first opening brace to its last closing brace. A different figure, blocker list or decision is not shown as the proposal. Limit: a right answer with other braces around it is not read.
+- **The page has its own answer to fall back on.** On the two cases that block, if no gateway is set, the call fails, the gateway replies from its offline tier, or the text has no braces, you get the code's answer and a note saying why. Limit: a slow gateway holds the run, and some badly shaped replies, such as a null text or a list inside the blocker list, end in a server error.
+- **Recording a decision is simulated.** Limit: the decision call does not check who made the run, so another caller can approve or reject it.
+
+![A wrong proposal rejected, with the reason](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/architecture-change-board-gate/docs/after.webp)
+
+## Architecture
+
+```mermaid
+flowchart LR
+  B[Browser page] --> A[FastAPI app]
+  A --> R[Rules: recompute and verify]
+  A -->|optional| G[LLM gateway]
+  G -->|proposal| R
+  A --> M[(Runs and audit in memory)]
+```
+
+## Stack
+
+| Layer | Choice |
+|---|---|
+| App | Python 3.11, FastAPI, Pydantic, uvicorn |
+| Page | one static HTML file with an inline script |
+| Model | optional, reached through `LLM_GATEWAY_URL` |
+| Tests | pytest |
+
+## Run it
+
+Needs Python 3.11 or newer.
 
 ```bash
 cd projects/architecture-change-board-gate
+python3 -m venv .venv && . .venv/bin/activate
 pip install -e ".[dev]"
-PYTHONPATH=src uvicorn gate.api:app --port 8080
-PYTHONPATH=src python -m gate.evaluate      # exits 1 if the gate fails
 pytest -q
+PYTHONPATH=src python -m gate.evaluate   # exits 1 if a case fails
+PYTHONPATH=src uvicorn gate.api:app --port 8080
 ```
 
-Set `LLM_GATEWAY_URL` to turn on "Ask the model first". Everything else is identical without it.
+Then open port 8080 on your machine. To try **Ask the model first** with a model, set `LLM_GATEWAY_URL` to a server that answers `/v1/chat/completions` without a key.
 
 ## Technical details
 
-- **Stack:** Python 3.11, FastAPI, one static page. State is in memory; 256 MB container, `GET /health`, `$PORT`.
-- **Composite:** integer product of per-component availability in ppm, rounding down after each multiplication.
-- **Standards:** PII must be encrypted at rest; fewer than 2 replicas is a single point of failure; composite must meet the SLO.
-- **Verifier:** ids exist, composite, blocker list and decision equal the recomputed values.
-- **Model** (`llm.py`): `POST {LLM_GATEWAY_URL}/v1/chat/completions`; the `offline` tier counts as no answer and the page says so. A reply must be one JSON object; anything else falls back to the deterministic answer.
-- **Eval** (`evaluate.py`): every case plus every bad proposal, offline. Gate: all pass. The cases are authored for this repo, so the eval gates the rules, not accuracy on real data.
-- **API:** `GET /health`, `/api/meta`, `/api/cases`, `POST /api/run`, `/api/decide` (409 on a second decision), `GET`/`POST /api/bad-proposals`, `GET /api/audit`, `/api/eval`.
-- **Limits:** approving simulates the change; restart clears the audit list.
+- **Privacy:** the demo has no login and no database. When a gateway is set and you ask the model about a case that blocks, your address (from `x-forwarded-for`, or the connection) goes to it as `x-visitor-id`, with the design.
+- **Model call:** the request carries no model name and no key. The model is not asked about the cases that need no change.
+- **Display:** availability in the design text is shown to two decimals, so 99.995 reads as 100.00.
+- **Run history:** the store is trimmed to 200 runs, after which run ids repeat and a decision can reach the wrong run.
+- **Data:** the designs are written for this demo, so the eval tests the rules, not real accuracy.
+- **Not included:** parallel or redundant paths, your own designs on the page, user accounts, any change to a real system.
