@@ -8,7 +8,7 @@
 ![FastAPI](https://img.shields.io/badge/FastAPI-009688)
 ![Pydantic](https://img.shields.io/badge/Pydantic-e92063)
 
-A lender reads pay statements to check a borrower's income. The model that scores best on clean pages can fail badly on a photocopy. This lab shows that failure on small models and holds the unsafe one back from release.
+A lender reads pay statements to check a borrower's income. The model that scores best on clean pages can fail badly on a photocopy. This lab shows that failure on small models and checks a candidate against the model in use before it ships.
 
 **Live demo: [income-doc-lab-demo.tanglement.dev](https://income-doc-lab-demo.tanglement.dev)**
 
@@ -35,10 +35,10 @@ All statements are synthetic.
 
 ## How the AI is kept honest
 
-- **A candidate is judged slice by slice.** The slices are seen layouts, a new layout, lost shading and grainy scans. Wrong values may rise by at most 0.2 points and fields read may fall by at most 0.5 points. Limit: the gate compares results saved at training time and does not run the models again.
-- **The sums are checked when you read a statement.** Gross minus deductions must equal net, and year to date may not be smaller than this period. Limit: a wrong value can pass. On Statement 4 with the shading lost, one wrong year-to-date value is accepted. The table, the gate and the fresh-page score do not use this check.
-- **Confidence thresholds come from separate validation pages.** They are not tuned on the test pages. Limit: for four of the five models the chosen threshold is zero, so low confidence sends nothing to a person there.
-- **Training on damaged copies fixes the shading failure.** Wrong values on lost shading fall from 31.8% to 0.6%. Limit: the training damage is the same as the test damage, so it says nothing about other kinds.
+- **A candidate is judged slice by slice.** The slices are seen layouts, a new layout, lost shading and grainy scans. A rise in wrong values above 0.2 points, or a fall in fields read above 0.5 points, blocks it. Limit: the gate compares results saved at training time and does not run the models again.
+- **The sums are checked when you read a statement.** Gross minus deductions must equal net to within a cent, and year to date may not be smaller than this period. Limit: a wrong value can pass. On Statement 4 with the shading lost, Text + layout + image accepts one wrong year-to-date value. The table, the gate and the fresh-page score do not use this check.
+- **Thresholds for the trained models come from separate validation pages.** They are not tuned on the test pages. Limit: for four of the five models the chosen threshold is zero, so low confidence sends nothing to a person there.
+- **Training on damaged copies fixes the shading failure.** Wrong values on lost shading fall from 31.8% to 0.6%. Limit: it trains on the same two kinds of damage the test uses, so it says nothing about other kinds.
 
 ![The release gate blocking a candidate, with its reasons](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/income-document-multimodal-lab/docs/after.webp)
 
