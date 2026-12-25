@@ -1,49 +1,85 @@
-# shadeform-demo: a marketplace control plane
+# GPU marketplace control plane
 
-A GPU marketplace in miniature, built as an illustration for Shadeform's founding-engineer role. One Go API and one console sit over five invented cloud providers and cover both halves of the product: customers compare offers, launch through a provider adapter that can fail and fall back, and ask for a reserved commitment; providers list idle capacity and recall it.
+[![run it locally](https://img.shields.io/badge/run_it-locally-1f6feb)](#run-it)
+[![projects CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![License: Proprietary](https://img.shields.io/badge/license-proprietary-red.svg)](https://github.com/MarcBittner/ai-portfolio/blob/main/LICENSE)
+[![Go](https://img.shields.io/badge/Go-00ADD8?logo=go&logoColor=white)](https://go.dev/)
 
-**All data is synthetic.** The providers (Cobaltline, Brackenfield, Quillmoor, Tessarae, Harrowgate), their prices, stock, outages and the customer's clusters are invented. Nothing here implies a partnership or real pricing, and no real cloud is contacted.
+Teams that rent graphics processors have to compare prices across cloud providers, and cope
+when a provider fails. This app is a small model of a marketplace that does both, and lets a
+provider rent out idle machines and take them back.
 
-## Why this fits Shadeform
+There is no live demo for this project. Run it on your own machine with the commands below.
 
-Shadeform lets teams find and rent GPUs from 30+ clouds through one platform, one bill, a console, a CLI and an MCP server, plus reserved commitments, burst capacity and spot monetisation for providers. The posting asks for orchestration and managed services on a distributed compute layer, new APIs and console experiences, across 20+ environments, in Go with Kubernetes and Nomad. This demo is that surface, small enough to read in an afternoon:
+All providers, prices, stock, outages and clusters are invented. No real cloud is contacted.
 
-- the **marketplace API** normalises five providers with different offer shapes, regions, rate limits and failure modes into one `Offer` model;
-- a **provider adapter** boundary where one job spec is scheduled through a Kubernetes adapter or a Nomad adapter (including the NVIDIA and AMD device names);
-- a **launch state machine** that treats a provider outage or a 429 as ordinary and falls back to the next cheapest fit, recording why;
-- a **quote fan-out**: one reserved request, five concurrent provider quote handlers, comparable results and typed declines;
-- the **provider side**: list idle capacity, see it appear as spot, recall it, and watch a running instance get preempted.
+![The Offers tab with the cheapest fit for 16 GPUs](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/shadeform-demo/docs/main.webp)
 
-## Try it in about three minutes
+## Try it
 
-1. **Offers.** 42 offers (40 marketplace, 2 spot). Ask for 16 H100 SXM and press *Cheapest that fits*: two 8-GPU instances from the cheapest provider.
-2. **Launch.** Press *Take down Brackenfield*, then launch that offer. The state machine shows requested, a 503, the fallback, provisioning, running. Switch the runtime to Nomad: the same job is rendered for both schedulers. The same call is shown as `curl` and as the CLI. Launch twice on Tessarae to hit its 1-per-window rate limit.
-3. **Reserved commitment.** Run the three scenarios. Scenario 1 gets two quotes and three typed declines (one provider only has Ethernet there); scenario 3 shows that most providers cannot hold a 256-GPU block. A 6-month term is rejected: reservations need 12 or more.
-4. **Provider side.** List capacity as a provider, see it in Offers as spot, launch on it, then recall it and see the instance preempted.
-5. **My fleet.** The customer-side view (4 clusters, 144 GPUs, idle hours). Sell idle GPUs, refused for the on-site cluster with restricted data, then recall.
+1. On **1. Offers**, leave the GPU at H100 SXM and the count at 16, then press **Cheapest that fits**. The first row is two 8-GPU instances from Brackenfield at $38.24 per hour.
+2. Press **Launch this** on that row, then **Take down Brackenfield**, then **Launch**. The timeline shows a 503 error, a fallback to a cheaper spot offer, then a running job.
+3. Open **3. Reserved commitment and provider side**. Press "1. Training block, US East", then **Request quotes**. Two providers quote and three decline, each with a reason.
+4. On the same tab choose Harrowgate and region us-east in the listing form, then press **List capacity**. On **2. Launch**, pick the new offer and launch it. Go back and press **Recall** on your listing. On **2. Launch**, the instance now shows preempted.
+5. On **My fleet**, press **Sell idle GPUs** on the on-site cluster, denver-onsite. It is refused because that cluster holds restricted data. **Reset demo** restores the starting data.
 
-*Reset demo* restores the seed. Each visitor gets a private copy, kept in memory.
+## Screens
 
-## Where AI is used, and where code decides
+| Screen | What it does |
+|---|---|
+| 1. Offers | Filters and sorts offers, and ranks single offers that can supply a number of GPUs |
+| 2. Launch | Launches a job, can take a provider down, and shows the attempts, with job files when a launch succeeds |
+| 3. Reserved commitment and provider side | Asks providers for long-term quotes, and lists or recalls spare capacity |
+| My fleet | A customer's own clusters, with idle GPUs that can be listed for rent |
 
-Nowhere in this demo is a model called. Ranking, fit, fallback, rate limiting, quote pricing and recall are deterministic Go with tests, so every decision on the screen can be reproduced.
+## Why it is built this way
+
+- **A failed provider is a normal case.** With "Fall back" ticked, an outage, a rate limit or an empty stock moves the job on to the next cheapest offer from an untried provider with the same GPU and enough GPUs per instance, until one accepts or none is left. It may land in a different region. With the box clear, the launch stops at the first failure.
+- **One job, two schedulers.** After a successful launch, the job fields are written out as a Kubernetes Job and as a Nomad job file, with the NVIDIA or AMD device name chosen from the GPU model. The files are only shown on screen. Nothing is sent to a cluster.
+- **Quote replies are comparable.** Each provider handler runs concurrently and returns either a price with a lead time or a reason for declining. Terms under 12 months or over 60 months are refused.
+- **Restricted clusters stay on site.** The sell action refuses a cluster marked as holding restricted data. This rule is a single flag in the invented data.
+
+![A launch that failed over to another provider](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/shadeform-demo/docs/after.webp)
+
+## Architecture
+
+```mermaid
+flowchart LR
+  B[Browser page] --> S[HTTP API in Go]
+  S --> M[(In-memory store per visitor)]
+  M --> L[Launch with fallback]
+  M --> Q[Quote handlers, one per provider]
+  L --> A[Kubernetes or Nomad job text]
+```
+
+## Stack
+
+| Part | Choice |
+|---|---|
+| Server | Go standard library |
+| Page | HTML and JavaScript, built into the binary |
+| Data | In memory, one private copy per visitor |
+| Packaging | One Dockerfile |
+
+## Run it
+
+Needs Go 1.22 or newer.
+
+```bash
+git clone https://github.com/MarcBittner/ai-portfolio.git
+cd ai-portfolio/projects/shadeform-demo
+go test ./...
+go run ./cmd/marketplace   # then open http://localhost:8080
+```
+
+Set `PORT` to use another port.
 
 ## Technical details
 
-Go standard library only (1.22 routing patterns), an embedded static console in plain JavaScript (no build step), in-memory state, one Docker image.
+**Data.** A fixed seed of providers, offers, spot listings and clusters lives in `internal/exchange/seed.go`. Each visitor gets a private copy, tracked by a cookie that expires after 6 hours. The copy is kept in memory and lost on restart. The server holds 300 sessions and drops the least recently used one to make room.
 
-| Path | What it does |
-|---|---|
-| `internal/exchange` | Providers, offers, filters and cheapest-fit, launch state machine with fallback, Kubernetes and Nomad adapters, quote fan-out, spot listings and recall, the fleet tab |
-| `internal/server` | HTTP API, one private store per visitor (cookie, capped at 300 sessions) |
-| `cmd/marketplace/web` | The console |
+**Limits.** Accepted launches are counted against each provider's rate limit until you press **Start a new rate window** or **Reset demo**, or your session ends. Launch times in the timeline are fixed figures, not measured. A quote price starts from the provider's lowest matching offer, spot listings left out, and takes off a discount set by the provider's own factor and the term, counted up to 36 months. Accepting a quote records the choice and does not reserve stock.
 
-API: `GET /api/offers`, `POST /api/fit`, `POST /api/launch`, `GET /api/instances`, `POST /api/providers/{id}/outage`, `POST /api/quotes`, `POST /api/quotes/{id}/accept`, `POST /api/providers/{id}/listings`, `POST /api/listings/{id}/recall`, `GET /api/fleet`, `POST /api/fleet/{id}/sell|recall`, `POST /api/reset`, `GET /health`.
+**What is not included.** No sign-in, billing or real provider adapters. The page shows a sample command line for a launch, but no command line tool is included. No AI model is called.
 
-Run the checks: `gofmt -l .`, `go vet ./...`, `go test -race ./...`
-
-Run it: `go run ./cmd/marketplace` (port 8080, or `PORT`), or `docker build -t marketplace . && docker run -p 8080:8080 marketplace`. Health: `/health`.
-
-## What is simulated
-
-Provider APIs, boot times, stock, outages, quotes and prices are modelled in memory. The adapters render real Kubernetes `batch/v1` Job and Nomad batch job specs but nothing is submitted to a cluster. The `mkt` CLI line is the equivalent command shown for illustration; there is no such binary.
+**Tests.** `go test ./...` covers the store and the HTTP API.

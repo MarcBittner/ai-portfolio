@@ -1,40 +1,88 @@
-# ssai-manifest-lab
+# Video ad insertion playlist lab
 
-![clean playlist with the ad break shaded](docs/screenshot.png)
+[![run it locally](https://img.shields.io/badge/run_it-locally-1f6feb)](#run-it)
+[![projects CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![License: Proprietary](https://img.shields.io/badge/license-proprietary-red.svg)](https://github.com/MarcBittner/ai-portfolio/blob/main/LICENSE)
+[![Go](https://img.shields.io/badge/Go-00ADD8?logo=go&logoColor=white)](https://go.dev/)
 
-A small Go service that builds the live video playlists a streaming service hands each viewer, stitches ads into them server-side, and catches the defects that make players stall or crash. An AI step writes the on-call note; code decides the facts and checks every number and id the model quotes.
+When a streaming service puts ads into a live stream, small mistakes in the list of video pieces can
+make players stall. This app builds such lists for each viewer, checks them for known mistakes and
+explains what it found.
 
-## Try this (about three minutes)
+There is no live demo for this project. Run it on your own machine with the commands below.
 
-1. **Open the page.** It starts on a clean per-session playlist. The shaded lines are a 30-second ad break stitched in between content segments, with the discontinuity and cue markers players need. Switch the device to `mobile` and the master playlist loses the 1080p rungs.
-2. **Break it.** Pick "Serve an HEVC creative into an H.264 stream" and press *Inject and lint*. The linter names the rule (`SSAI-04`) and the creative. Try the others: a dropped discontinuity, a 6.6 s segment, a pod that runs past the cue-out. A 6.4 s segment is legal and must not be flagged.
-3. **Ask the model to explain.** The note must cite the finding ids the code produced. A reply that cites an id or states a number the code did not produce is thrown away and a deterministic text is shown instead, labelled as such. The page also says which model tier answered.
-4. **Peak load.** Thousands of viewers refreshing at once, through a goroutine worker pool, with and without a shared sharded cache. Both runs check that no session's media sequence ever moves backwards.
-5. **Ladder and cost.** Which encode rungs buy less quality than a viewer can notice, and what dropping them saves on CDN transfer.
-6. **Triage.** Four playback incidents; code picks the cause or abstains. INC-4 has decode errors but a clean linter, so the answer is "not the ads".
-7. **Eval.** Per-rule scores, clean controls, and a switch that turns one rule off so you can see the gate fail.
+The streams, viewers and incidents are invented. No video is served.
 
-## Why it is built this way
+![A playlist with an ad break and a codec finding](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/ssai-manifest-lab/docs/main.webp)
 
-Live video breaks in the seams: where the ad starts, where the content comes back, when a refresh races another. Those rules are exact, so code owns them and a linter checks every playlist before a player sees it. The model is used where wording helps, on a note for a person, and it is boxed in: it may only repeat what the code found. The data is synthetic.
+## Try it
+
+1. Open the page. **Break it** is already set to serve an HEVC creative into an H.264 stream. Press **Inject and lint**. The finding SSAI-04 names the creative.
+2. Press **Ask the model to explain**. Without a model gateway you get fixed text built from the findings, and it is labelled as such.
+3. Open "2. Peak load" and press **Run peak load**. A table compares building playlists with and without a shared cache, and counts sequence errors.
+4. Open "3. Ladder and cost" to see which video quality levels are dropped and the delivery cost saved.
+5. Open "5. Eval" and press **Run eval**. Then pick one rule under **Switch off** and run it again: the gate fails.
+
+## Screens
+
+| Screen | What it does |
+|---|---|
+| Session manifest | Builds one viewer's playlist, injects a chosen defect and lists the findings |
+| Peak load | Replays many viewers refreshing through a pool of workers |
+| Ladder and cost | Finds quality levels that add too little to be worth sending |
+| Triage | Picks a likely cause for a playback incident from its numbers and the linter findings, or declines to |
+| Eval | Scores the rules against injected defects and clean playlists |
+
+## How the AI is kept honest
+
+- **Code decides, the model words.** The linter and the triage rules produce the findings and the cause before a model is asked. The model is asked for a short note about them.
+- **A new reply is checked before it is shown.** It is dropped if it cites no id in square brackets, or cites a bracketed id in the finding style that the code did not produce. An accepted note is cached, so a later run may show numbers from an earlier one.
+- **No model is needed.** If no gateway is set, or a new reply is rejected, the page shows fixed text in place of a note, with a label saying it is fixed text.
+- **Triage may decline.** Decode errors with no matching codec or frame rate finding are not blamed on the ads. The sample incidents are scripted.
+
+![The triage screen declining to blame the ads](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/ssai-manifest-lab/docs/after.webp)
+
+## Architecture
+
+```mermaid
+flowchart LR
+  B[Browser page] --> S[Go HTTP server]
+  S --> P[Playlist builder and linter]
+  S --> T[Triage rules]
+  P --> N[Note writer with reply check]
+  T --> N
+  N -.-> G[Optional model gateway]
+```
+
+## Stack
+
+| Part | Choice |
+|---|---|
+| Server | Go standard library |
+| Page | One HTML file with its script, built into the binary |
+| Model | A gateway with a chat completions interface, if one is set |
+| Packaging | One Dockerfile |
 
 ## Run it
 
-```
-./run.sh serve   # http://localhost:8080
-./run.sh eval
+Needs Go 1.22 or newer, and a C compiler for the tests.
+
+```bash
+git clone https://github.com/MarcBittner/ai-portfolio.git
+cd ai-portfolio/projects/ssai-manifest-lab
 ./run.sh test
+./run.sh eval
+./run.sh serve   # then open http://localhost:8080
 ```
 
-Set `LLM_GATEWAY_URL` to use the shared model gateway; without it the notes are deterministic text and say so.
+Set `LLM_GATEWAY_URL` to get model-written notes.
 
 ## Technical details
 
-- **Stack:** Go 1.22, standard library only. One container (distroless, non-root), `$PORT`, `GET /health`, in-memory state.
-- **Playlists (`internal/hls`):** live HLS media playlist with an 8-segment sliding window of 6 s segments. Every 120 s cycle holds 90 s of content and a 30 s break. The ad pod is chosen per session by hash, sliced into 5 s segments, trimmed to the break if it overruns and padded with slate if it falls short. Media and discontinuity sequence numbers are computed in closed form from the cycle number, so a refresh at any time yields consistent numbers. Markers are `EXT-X-CUE-OUT/-CONT/-IN`, `EXT-X-DISCONTINUITY` and `EXT-X-DATERANGE`; SCTE-35 binaries and DASH output are not generated, and no media is served.
-- **Linter:** eight rules (`SSAI-01..08`): missing discontinuity, segment longer than target (using the HLS rounding rule), pod length against cue-out, codec mismatch, frame-rate mismatch, missing cue-in, media sequence regression between refreshes, no ad variant at the content resolution. `Inject` produces one defect per rule plus a legal near-miss.
-- **Concurrency (`internal/load`, `internal/hls/cache.go`):** a producer feeds a bounded channel; N workers build and render, record latency and check per-session sequence monotonicity. The cycle cache is 16 shards of `RWMutex` maps with a double-checked insert. The tests run under `-race`. Absolute rates depend on the host; the demo container has 1 CPU.
-- **Ladder (`internal/ladder`):** walks rungs upward, drops a rung when its VMAF gain over the last kept rung is below the threshold, assumes its viewers move down, and prices transfer with Kahan-summed floats. VMAF values and the viewer mix are synthetic inputs, not measurements.
-- **Triage (`internal/triage`):** ordered rules on cohort numbers and lint ids; abstains when no rule holds. 24 generated incidents (seeded, with borderline cases) plus the four samples are scored per class. Labels are injected by the generator, so this checks the rules against noise, not against real incidents.
-- **Model path (`internal/llm`):** shared gateway, OpenAI-compatible; one retry loop for queue-full replies, a per-visitor hourly allowance, answers cached. `Validate` rejects any reply with a number not in the facts, a cited id not produced by code, or no citation.
-- **Eval:** `./run.sh eval` exits non-zero when any gate fails; CI runs `gofmt`, `go vet`, `go test -race` and the eval.
+**Playlists.** A live list holds up to eight segments. Each 120 second cycle has 90 seconds of content and a 30 second ad break. A group of ads that is too long is cut to the break, and one that is too short is padded with filler. Ad break markers are written as text tags. Binary ad cue messages and the DASH format are not produced.
+
+**Rules.** The eight rules cover a missing discontinuity mark, a segment too long, a wrong break length, codec, frame rate, a missing end of break, a sequence number going backwards, and no ad at the content's resolution.
+
+**Limits.** The peak load button refuses a second run while one is going, and a run is capped at 5,000 viewers. Quality scores and viewer shares are invented inputs.
+
+**Tests.** The test command runs the Go tests with the race detector. The eval command exits with an error when a gate fails.
