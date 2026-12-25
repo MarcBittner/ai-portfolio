@@ -42,6 +42,6 @@ footer { padding:4px 0 30px; }
   header, main { padding-left:12px; padding-right:12px; } h1 { font-size:25px; }
   .columns, .fields { grid-template-columns:minmax(0,1fr); }
   section, details { padding:14px 12px; } nav button { width:100%; }
-  .heads { display:none; } .solution > button { grid-template-columns:1fr; gap:5px; }
+  .heads { display:none; } .solution > button { grid-template-columns:auto 1fr; gap:6px 8px; } .solution > button > :first-child { grid-column:1/-1; } .tag.grader::before { content:"grader "; }
 }
 button, summary, h3 { overflow-wrap:anywhere; max-width:100%; }

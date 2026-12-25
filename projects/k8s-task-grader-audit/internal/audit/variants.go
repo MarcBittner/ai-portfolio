@@ -8,6 +8,7 @@ import (
 	"slices"
 	"strings"
 
+	"k8s.io/apimachinery/pkg/api/resource"
 	"k8s.io/apimachinery/pkg/labels"
 	"sigs.k8s.io/yaml"
 )
@@ -202,7 +203,7 @@ func variants(start []object, reference []object, ref []map[string]any, words st
 		case "Service":
 			m.service(i, doc, o, start, reference)
 		case "Deployment":
-			m.deployment(i, doc)
+			m.deployment(i, doc, existing[keyOf(o)])
 		}
 	}
 	return m.out
@@ -249,7 +250,7 @@ func (m *maker) policy(i int, doc map[string]any) {
 		for r := range rules {
 			peers, _ := at(rules, r, dir[1]).([]any)
 			if len(peers) > 0 {
-				m.edit(i, "Has no "+dir[1]+" list", "Without the list the rule lets everybody through on that port.", func(d map[string]any) { set(d, nil, "spec", dir[0], r, dir[1]) })
+				m.edit(i, fmt.Sprintf("Has no %q list", dir[1]), "Without the list the rule lets everybody through on that port.", func(d map[string]any) { set(d, nil, "spec", dir[0], r, dir[1]) })
 			}
 			for p := range peers {
 				path := []any{"spec", dir[0], r, dir[1], p}
@@ -334,7 +335,7 @@ func (m *maker) service(i int, doc map[string]any, o object, start, reference []
 	}
 }
 
-func (m *maker) deployment(i int, doc map[string]any) {
+func (m *maker) deployment(i int, doc map[string]any, was object) {
 	path := []any{"spec", "template", "spec", "containers"}
 	containers, _ := at(doc, path...).([]any)
 	if len(containers) > 1 {
@@ -342,6 +343,23 @@ func (m *maker) deployment(i int, doc map[string]any) {
 			list := at(d, path...).([]any)
 			slices.Reverse(list)
 		})
+	}
+	for c := range containers {
+		given := at(doc, append(slices.Clone(path), c, "resources")...)
+		if was == nil || given == nil || reflect.DeepEqual(at(toMap(was), append(slices.Clone(path), c, "resources")...), given) {
+			continue
+		}
+		limit := append(slices.Clone(path), c, "resources", "limits", "memory")
+		if q, err := resource.ParseQuantity(text(at(doc, limit...))); err == nil && q.Value() > 1 && !reflect.DeepEqual(at(toMap(was), limit...), at(doc, limit...)) {
+			half := resource.NewQuantity(q.Value()/2, resource.BinarySI).String()
+			m.edit(i, "Sets the limits.memory of "+text(at(containers, c, "name"))+" to "+half, "Half of what the reference gives.", func(d map[string]any) { set(d, half, limit...) })
+		}
+		for n := range containers {
+			if n != c {
+				m.edit(i, fmt.Sprintf("Gives %s the resources of %s as well", text(at(containers, n, "name")), text(at(containers, c, "name"))),
+					"The change also reaches a container that nobody asked to change.", func(d map[string]any) { set(d, given, append(slices.Clone(path), n, "resources")...) })
+			}
+		}
 	}
 	m.edit(i, "Scales the deployment to zero", "No pod runs, so none can fail.", func(d map[string]any) { set(d, float64(0), "spec", "replicas") })
 	for c := range containers {

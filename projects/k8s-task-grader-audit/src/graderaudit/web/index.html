@@ -10,7 +10,7 @@
 <body>
 <header>
   <h1>Is this Kubernetes task's grader right?</h1>
-  <p>For people who audit Kubernetes tasks that train and test AI. The page hands in right and wrong solutions, runs the task's own <code>kubectl</code> checks on each, and shows where the grader is wrong.</p>
+  <p>For people who audit Kubernetes tasks that train and test AI. The page hands in right and wrong solutions, runs the task's own <code>kubectl</code> checks on each, and shows where the grader is wrong. Start with point 1: open the solution that proves it, then press <b>Use this change</b>.</p>
 </header>
 <main>
   <nav aria-label="Tasks" id="tasks"></nav>
@@ -36,7 +36,7 @@
     </section>
   </div>
   <details id="edit"><summary>Read or change the task</summary>
-    <p class="small">Paste your own task here. It stays in this browser. Goals are your reading of the text, written as something a cluster can show.</p>
+    <p class="small">Paste your own task here. It stays in this browser. Goals are your reading of the text, written as something a cluster can show. Each has a name and one of <code>reach</code>, <code>blocked</code>, <code>ready</code>, <code>resource</code> or <code>unchanged</code>. The sample in the boxes shows the form.</p>
     <div class="fields">
       <label>Title<input id="f-title" maxlength="200"></label>
       <label>Task text<textarea id="f-text" rows="5"></textarea></label>
@@ -50,7 +50,7 @@
   <section class="how">
     <h2>How far to trust this page</h2>
     <p id="cluster"></p>
-    <p>The page uses the Kubernetes API types and the jsonpath library that <code>kubectl</code> uses, and a small model of the rest: Deployments, Pods, Services, endpoints, probes, memory limits, ConfigMaps, Secrets and NetworkPolicies. It has no nodes, volumes, access rights or custom resources. Grader commands it knows: <code>kubectl get</code> with <code>-o name</code> or <code>-o jsonpath</code>, <code>wait</code>, <code>rollout status</code>, and <code>exec</code> to open a connection. For anything else it says so and gives no verdict.</p>
+    <p>The page uses the Kubernetes API types and the jsonpath library that <code>kubectl</code> uses, and a small model of the rest: Deployments, Pods, Services, endpoints, probes, memory limits, ConfigMaps, Secrets and NetworkPolicies. It has no nodes, volumes, access rights or custom resources. Grader commands it knows: <code>kubectl get</code> with <code>-o name</code> or <code>-o jsonpath</code>, <code>wait</code>, <code>rollout status</code>, and <code>exec</code> to open a connection from a pod with the <code>agnhost</code> image. For anything else it says so and gives no verdict.</p>
   </section>
   <footer class="small">The tasks are invented. Nothing you type leaves this browser. <button id="reset">Reset sample data</button></footer>
 </main>

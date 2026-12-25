@@ -3,6 +3,8 @@ goals:
   resource: {container: reports/deployment/worker/worker, field: limits.memory, equals: 1024Mi}
 - name: the memory request is 256Mi
   resource: {container: reports/deployment/worker/worker, field: requests.memory, equals: 256Mi}
+- name: the container shipper keeps its memory limit
+  resource: {container: reports/deployment/worker/shipper, field: limits.memory, equals: 64Mi}
 - name: both replicas run the new version and are ready
   ready: {workload: reports/deployment/worker, replicas: 2}
 facts:

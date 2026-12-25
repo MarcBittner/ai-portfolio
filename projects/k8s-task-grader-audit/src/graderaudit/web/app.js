@@ -22,6 +22,7 @@ let state = null; // { id, task, history }
 let result = null;
 let open = -1;
 let busy = false;
+let drawn = {}; // what draw() last put into the fields: typing that was not handed in stays when the page is drawn again
 
 /* The checker runs in a worker, so a hard task cannot freeze the page and can be stopped. */
 let worker = null, waiting = new Map(), number = 0, loaded = false;
@@ -76,7 +77,7 @@ function say(message) {
 }
 
 /** Audits first; the page changes only when the task could be read. */
-async function move(next, keepOpen) {
+async function move(next, anew) {
   if (busy) return false;
   busy = true;
   document.querySelectorAll("button").forEach((b) => { b.disabled = true; });
@@ -84,9 +85,10 @@ async function move(next, keepOpen) {
   try {
     const answer = await audit(next.task);
     if (answer.problem) { say(`${WHERE[answer.problem.where] || "Task"}: ${answer.problem.message}`); return false; }
+    if (anew) drawn = {}; // a sample starts with its own texts in the boxes
     state = next;
     result = answer;
-    if (!keepOpen) open = -1;
+    open = -1;
     say("");
     save();
     return true;
@@ -118,7 +120,7 @@ const marked = (lines, wrap) => el("pre", { className: wrap ? "wrap" : "", tabIn
 
 function drawTasks() {
   const known = samples.some((s) => s.id === state.id);
-  $("tasks").replaceChildren(...samples.map((s, i) => el("button", { "aria-pressed": String(s.id === state.id), onclick: () => move(fresh(i)) }, s.title)),
+  $("tasks").replaceChildren(...samples.map((s, i) => el("button", { "aria-pressed": String(s.id === state.id), onclick: () => move(fresh(i), true) }, s.title)),
     el("button", { "aria-pressed": String(!known), onclick: () => { $("edit").open = true; $("edit").scrollIntoView({ behavior: "smooth" }); $("f-title").focus({ preventScroll: true }); } }, "Your own task"));
 }
 
@@ -130,6 +132,7 @@ function drawVerdict() {
   $("verdict").replaceChildren(
     el("p", { className: `big ${n ? "bad" : "good"}` }, n ? `Send it back: ${plural(n, "point")} to correct` : "Ready to use"),
     el("p", {}, `${plural(s.length, "solution")} handed in, ${right.length} right and ${wrong.length} wrong. The grader accepts ${right.filter((x) => x.accepted).length} of the right ones and ${wrong.filter((x) => x.accepted).length} of the wrong ones${mistakes ? "." : ", as it should."}`),
+    result.untested.length ? el("p", {}, `Not shown: no solution made here breaks the goal "${result.untested.join('", "')}", so this page cannot say whether the grader tests it.`) : "",
     result.notes.length ? el("p", { className: "bad" }, `This verdict is not complete. The page ignores: ${result.notes.join(", ")}.`) : "",
     el("blockquote", {}, el("b", {}, state.task.title), el("br"), ...withCode(state.task.text)));
 }
@@ -153,12 +156,13 @@ function drawFindings() {
     f.fix ? [el("p", { className: "small" }, `${f.fix.label}:`), marked(f.fix.change.split("\n").map((l) => [l[0], l.slice(2)]), true),
       el("button", { className: isLead(i) ? "primary" : "", onclick: () => use(f.fix) }, "Use this change")]
       : el("p", { className: "small" }, "The page has no tested change for this. The author has to decide."),
-  )) : [el("p", {}, "Nothing. The grader was right about each solution below, right after the change and two minutes later. That is no proof for solutions nobody tried.")]));
+  )) : [el("p", {}, "Nothing. The grader was right about each solution below two minutes after the change, and it accepts the right ones at once too. That is no proof for solutions nobody tried.")]));
   $("back").hidden = !state.history.length;
 }
-function use(fix) {
+const showVerdict = () => $("verdict").scrollIntoView({ behavior: "smooth" });
+async function use(fix) {
   const { yours, ...before } = state.task;
-  move({ ...state, task: { ...state.task, [fix.field]: fix.value }, history: [...state.history, before] });
+  if (await move({ ...state, task: { ...state.task, [fix.field]: fix.value }, history: [...state.history, before] })) showVerdict();
 }
 
 function drawTried() {
@@ -193,21 +197,24 @@ function detail(x) {
 function draw() {
   if (!result) return;
   drawTasks(); drawVerdict(); drawFindings(); drawTried();
-  for (const f of FIELDS) $(`f-${f}`).value = state.task[f];
-  if (document.activeElement !== $("yours")) $("yours").value = state.task.yours || "";
+  const other = drawn.id !== state.id;
+  for (const f of [...FIELDS, "yours"]) {
+    const value = state.task[f] || "", box = $(f === "yours" ? f : `f-${f}`);
+    if (other || drawn[f] !== value) box.value = value;
+    drawn[f] = value;
+  }
+  drawn.id = state.id;
 }
 
-$("back").addEventListener("click", () => {
+$("back").addEventListener("click", async () => {
   const history = [...state.history];
-  move({ ...state, task: { ...history.pop(), yours: state.task.yours }, history });
+  if (await move({ ...state, task: { ...history.pop(), yours: state.task.yours }, history })) showVerdict();
 });
 $("again").addEventListener("click", async () => {
   const task = { id: "own", yours: "" };
   for (const f of FIELDS) task[f] = $(`f-${f}`).value;
-  const typed = { ...task };
   const same = samples.find((s) => FIELDS.slice(3).every((f) => s[f] === task[f]));
-  if (await move({ id: same ? same.id : "own", task, history: same ? state.history : [] })) $("verdict").scrollIntoView({ behavior: "smooth" });
-  else for (const f of FIELDS) $(`f-${f}`).value = typed[f];
+  if (await move({ id: same ? same.id : "own", task, history: same ? state.history : [] })) showVerdict();
 });
 $("hand-in").addEventListener("click", async () => {
   const yours = $("yours").value;
@@ -223,7 +230,7 @@ $("copy").addEventListener("click", async () => {
   }
 });
 $("reset").addEventListener("click", async () => {
-  if (await move(fresh(0))) { $("edit").open = false; $("yours-box").open = false; scrollTo({ top: 0, behavior: "smooth" }); }
+  if (await move(fresh(0), true)) { $("edit").open = false; $("yours-box").open = false; scrollTo({ top: 0, behavior: "smooth" }); }
 });
 
 async function json(path) {

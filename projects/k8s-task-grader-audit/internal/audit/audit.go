@@ -68,6 +68,7 @@ type Result struct {
 	Solutions []Solution `json:"solutions"`
 	Findings  []Finding  `json:"findings"`
 	Notes     []string   `json:"notes"`
+	Untested  []string   `json:"untested"` // goals that no wrong solution breaks, so nothing shows whether the grader tests them
 	Feedback  string     `json:"feedback"`
 }
 
@@ -107,7 +108,7 @@ func Audit(t Task) Result {
 			return fail(p[0], fmt.Errorf("this text is longer than %d characters", maxText))
 		}
 	}
-	r := &run{task: t, result: Result{Findings: []Finding{}, Notes: []string{}}} // the page reads empty lists, not null
+	r := &run{task: t, result: Result{Findings: []Finding{}, Notes: []string{}, Untested: []string{}}} // the page reads empty lists, not null
 	var err error
 	if r.start, _, err = decodeAll(t.Start); err != nil {
 		return fail("start", err)
@@ -130,6 +131,8 @@ func Audit(t Task) Result {
 	}
 	if c := newCluster(r.start, r.reference, r.goals.Facts); len(c.refused) > 0 {
 		return fail("reference", fmt.Errorf("%s", c.refused[0]))
+	} else if err := c.knows(r.goals); err != nil {
+		return fail("goals", err)
 	}
 	try := func(s Solution) error {
 		c := newCluster(r.start, s.objects, r.goals.Facts)
@@ -162,10 +165,14 @@ func Audit(t Task) Result {
 	}
 	if strings.TrimSpace(t.Yours) != "" {
 		s := Solution{Kind: "yours", Name: "Your solution", YAML: t.Yours}
-		if s.objects, _, err = decodeAll(t.Yours); err != nil {
+		var docs []map[string]any
+		if s.objects, docs, err = decodeAll(t.Yours); err != nil {
 			r.result.Yours = err.Error()
-		} else if err := try(s); err != nil {
-			return fail("grader", err)
+		} else {
+			s.YAML = Variant{Docs: docs}.yaml() // the layout of the reference, so the comparison shows only real differences
+			if err := try(s); err != nil {
+				return fail("grader", err)
+			}
 		}
 	}
 	for _, c := range r.checks {
@@ -183,6 +190,11 @@ func Audit(t Task) Result {
 	}
 	slices.Sort(r.result.Notes)
 	r.result.Notes = slices.Compact(r.result.Notes)
+	for i, g := range r.goals.Goals {
+		if !slices.ContainsFunc(r.result.Solutions[1:], func(s Solution) bool { return s.Kind != "yours" && !s.Goals[i].Met }) {
+			r.result.Untested = append(r.result.Untested, g.Name)
+		}
+	}
 	r.result.Feedback = r.feedback()
 	return r.result
 }
@@ -223,6 +235,7 @@ func (r *run) find() {
 			if canonical(c.Wanted) == canonical(c.Got) {
 				detail += " The API server rewrites amounts to their shortest form, so this text can never come back."
 			}
+			detail += " While the reference fails, other faults can stay hidden: audit again after this change."
 			r.add("unsolvable", fmt.Sprintf("Even the reference fails the check %q", c.Name), detail, []int{reference}, r.repair([]int{i}, []int{reference}))
 		}
 	}
@@ -277,7 +290,8 @@ func (r *run) wrongAccepted() {
 			names = append(names, "\""+g.Name+"\"")
 		}
 	}
-	r.add("accepts-wrong", "The grader accepts "+count(len(bad), "wrong solution"), "No check notices that "+strings.Join(names, " and ")+" is not true.", bad, r.strengthen(bad))
+	fix := r.strengthen(bad)
+	r.add("accepts-wrong", "The grader accepts "+count(len(bad), "wrong solution"), "No check notices that "+strings.Join(names, " and ")+" is not true."+r.why(fix), bad, fix)
 }
 
 // hiddenNames finds objects the grader looks up by a name the solver was never told.
@@ -318,6 +332,13 @@ func (r *run) hiddenNames() map[int]bool {
 	return hidden
 }
 
+func (r *run) why(fix *Fix) string {
+	if fix != nil {
+		return ""
+	}
+	return newCluster(r.start, r.reference, r.goals.Facts).noClient(r.goals.Goals)
+}
+
 func (r *run) rightRejected(dead, hidden map[int]bool) {
 	type group struct{ checks, solutions []int }
 	var groups []group
@@ -351,9 +372,10 @@ func (r *run) rightRejected(dead, hidden map[int]bool) {
 			names = append(names, fmt.Sprintf("%q", r.checks[i].Name))
 		}
 		first := r.result.Solutions[g.solutions[0]].Checks[g.checks[0]]
+		fix := r.repair(g.checks, g.solutions)
 		r.add("rejects-right", fmt.Sprintf("The grader rejects %s", count(len(g.solutions), "right solution")),
-			fmt.Sprintf("Failed by %s. It wants %q and gets %q, although the solution does everything the task asks.", strings.Join(names, ", "), first.Wanted, first.Got),
-			g.solutions, r.repair(g.checks, g.solutions))
+			fmt.Sprintf("Failed by %s. It wants %q and gets %q, although the solution does everything the task asks.", strings.Join(names, ", "), first.Wanted, first.Got)+r.why(fix),
+			g.solutions, fix)
 	}
 }
 
@@ -553,6 +575,9 @@ func (r *run) feedback() string {
 	}
 	if len(r.result.Notes) > 0 {
 		fmt.Fprintf(&b, "\nNot covered by this audit: %s.\n", strings.Join(r.result.Notes, ", "))
+	}
+	if len(r.result.Untested) > 0 {
+		fmt.Fprintf(&b, "\nNo solution made here breaks these goals, so it is not shown that the grader tests them: %s.\n", strings.Join(r.result.Untested, ", "))
 	}
 	return b.String()
 }

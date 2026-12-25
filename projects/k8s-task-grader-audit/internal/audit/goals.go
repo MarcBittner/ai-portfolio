@@ -2,6 +2,9 @@ package audit
 
 import (
 	"fmt"
+	"maps"
+	"slices"
+	"strconv"
 	"strings"
 
 	appsv1 "k8s.io/api/apps/v1"
@@ -102,6 +105,57 @@ func parseGoals(text string) (goalFile, error) {
 func field(name string) (limits bool, res corev1.ResourceName, ok bool) {
 	part, r, _ := strings.Cut(name, ".")
 	return part == "limits", corev1.ResourceName(r), (part == "limits" || part == "requests") && (r == "memory" || r == "cpu")
+}
+
+// knows refuses goals and facts about things that do not exist. Without it a typing mistake in a blocked goal would count as met.
+func (c *cluster) knows(f goalFile) error {
+	for _, g := range f.Goals {
+		r := g.Reach
+		if g.Blocked != nil {
+			r = g.Blocked
+		}
+		if r == nil {
+			continue
+		}
+		host, portText, _ := strings.Cut(r.To, ":")
+		port, err := strconv.Atoi(portText)
+		parts := strings.Split(host, ".")
+		if err != nil || len(parts) < 2 {
+			return fmt.Errorf("goal %q: write the target as service.namespace:port, not %q", g.Name, r.To)
+		}
+		svc, _ := c.objects[key(parts[1], "Service", parts[0])].(*corev1.Service)
+		if svc == nil {
+			return fmt.Errorf("goal %q: there is no Service %s in namespace %s", g.Name, parts[0], parts[1])
+		}
+		if !slices.ContainsFunc(svc.Spec.Ports, func(p corev1.ServicePort) bool { return int(p.Port) == port }) && g.Blocked != nil {
+			return fmt.Errorf("goal %q: the Service %s has no port %d, so the connection fails with or without a solution", g.Name, parts[0], port)
+		}
+	}
+	for _, id := range append(slices.Sorted(maps.Keys(f.Facts.Memory)), slices.Sorted(maps.Keys(f.Facts.Listens))...) {
+		i := strings.LastIndex(id, "/")
+		d, _ := c.objects[id[:max(i, 0)]].(*appsv1.Deployment)
+		if d == nil || !slices.ContainsFunc(d.Spec.Template.Spec.Containers, func(k corev1.Container) bool { return k.Name == id[i+1:] }) {
+			return fmt.Errorf("the facts name %s, but there is no such container. Write namespace/deployment/name/container", id)
+		}
+	}
+	return nil
+}
+
+// noClient explains why no connection check can be offered: the pods a goal starts from have no program that opens one.
+func (c *cluster) noClient(goals []Goal) string {
+	for _, g := range goals {
+		r := g.Reach
+		if g.Blocked != nil {
+			r = g.Blocked
+		}
+		if r == nil {
+			continue
+		}
+		if d, _ := c.objects[r.From].(*appsv1.Deployment); d != nil && !hasClient(d.Spec.Template.Spec, "") {
+			return fmt.Sprintf(" A check has to open the connection, but %s has no known program for that. Add a pod with the agnhost image to the start state and test from there.", r.From)
+		}
+	}
+	return ""
 }
 
 func (c *cluster) judge(goals []Goal) ([]GoalResult, bool) {

@@ -376,6 +376,16 @@ func (s *session) wait(cmd command) (string, int, error) {
 	return "", 0, unsupported{"kubectl wait works here for Available deployments and Ready pods"}
 }
 
+// hasClient reports whether the container that kubectl exec picks has /agnhost. Other images fail with an error of the runtime.
+func hasClient(spec corev1.PodSpec, container string) bool {
+	for _, k := range spec.Containers {
+		if container == "" || k.Name == container {
+			return strings.Contains(k.Image, "agnhost")
+		}
+	}
+	return false
+}
+
 func (s *session) exec(cmd command) (string, int, error) {
 	if len(cmd.tail) < 3 || cmd.tail[0] != "/agnhost" || cmd.tail[1] != "connect" {
 		return "", 0, unsupported{"kubectl exec can only open a connection here: -- /agnhost connect service.namespace:port --timeout=2s"}
@@ -394,6 +404,9 @@ func (s *session) exec(cmd command) (string, int, error) {
 	}
 	for _, p := range s.c.pods(s.now) {
 		if p.ns == cmd.flags["namespace"] && p.ready(s.now) && (info.kind == "Deployment" && p.owner == name || info.kind == "Pod" && p.name == name) {
+			if !hasClient(p.spec, cmd.flags["container"]) {
+				return "", 0, unsupported{fmt.Sprintf("%s has no /agnhost to open a connection with (image %s). Test from a pod with the agnhost image", ref, p.spec.Containers[0].Image)}
+			}
 			if ok, why := s.c.connect(p, target, s.now); !ok {
 				return why, 1, nil
 			}

@@ -98,7 +98,7 @@ func TestOfferedChangesLeadToAReadyTask(t *testing.T) {
 	want := map[string][]string{
 		"database-access": {"accepts-wrong", "hidden", "rejects-right"},
 		"shop-front":      {"accepts-wrong", "rejects-right"},
-		"report-worker":   {"unsolvable", "rejects-right", "timing"},
+		"report-worker":   {"unsolvable", "accepts-wrong", "rejects-right", "timing"},
 	}
 	for id, kinds := range want {
 		task := sample(t, id)
@@ -217,6 +217,10 @@ func TestOwnSolutionIsShownButIsNoEvidence(t *testing.T) {
 	if len(r.Findings) != before {
 		t.Error("a visitor's own attempt changed the findings")
 	}
+	task.Yours = task.Reference
+	if r := run(t, task); r.Solutions[len(r.Solutions)-1].YAML != r.Solutions[1].YAML {
+		t.Error("the same manifest in the author's layout must show no difference from the reference")
+	}
 	task.Yours = "kind: Deployment"
 	if r := run(t, task); r.Yours == "" || len(r.Solutions) == 0 {
 		t.Error("an own solution that cannot be read must be named and must not stop the audit")
@@ -232,7 +236,8 @@ func TestProblemsNameThePlace(t *testing.T) {
 		{"start", "apiVersion: batch/v1\nkind: Job\nmetadata: {name: a}", "does not know"},
 		{"start", "apiVersion: v1\nkind: PersistentVolumeClaim\nmetadata: {name: a}", "does not model"},
 		{"reference", "", "empty"},
-		{"reference", "just text", "document 1"},
+		{"reference", "just text", "not a Kubernetes object"},
+		{"start", "- a\n- b", "not a Kubernetes object"},
 		{"grader", "", "no check"},
 		{"grader", "- {name: a, run: \"kubectl get pods | wc -l\"}", "pipe"},
 		{"grader", "- {name: a, run: \"kubectl get pods -o jsonpath='{\"}", "quote is not closed"},
@@ -299,5 +304,59 @@ func TestSelectorOfADeploymentCannotChange(t *testing.T) {
 	mine := r.Solutions[len(r.Solutions)-1]
 	if len(mine.Refused) != 1 || mine.Right {
 		t.Errorf("%+v", mine.Refused)
+	}
+}
+
+// A typing mistake in a goal must not look like a refused connection.
+func TestGoalsMustNameWhatExists(t *testing.T) {
+	for _, c := range []struct{ old, new, says string }{
+		{"db.data:5432", "db.data", "service.namespace:port"},
+		{"db.data:5432", "dbb.data:5432", "no Service dbb"},
+		{"to: \"db.data:5432\"}\n- name: the staging", "to: \"db.data:5433\"}\n- name: the staging", "no port 5433"},
+	} {
+		task := sample(t, "database-access")
+		task.Goals = strings.ReplaceAll(task.Goals, c.old, c.new)
+		if r := audit.Audit(task); r.Problem == nil || r.Problem.Where != "goals" || !strings.Contains(r.Problem.Message, c.says) {
+			t.Errorf("%s: %+v", c.new, r.Problem)
+		}
+	}
+	task := sample(t, "report-worker")
+	task.Goals = strings.Replace(task.Goals, "worker/worker: 200Mi", "worker/wroker: 200Mi", 1)
+	if r := audit.Audit(task); r.Problem == nil || !strings.Contains(r.Problem.Message, "wroker") {
+		t.Errorf("a fact about no container: %+v", r.Problem)
+	}
+}
+
+// Most images have no /agnhost, so a check that starts it there would fail on a real cluster.
+func TestNoConnectionCheckIsOfferedWithoutAClientInTheImage(t *testing.T) {
+	task := sample(t, "database-access")
+	task.Start = strings.ReplaceAll(task.Start, "registry.k8s.io/e2e-test-images/agnhost:2.53", "nginx:1.27")
+	f := run(t, task).Findings[0]
+	if f.Kind != "accepts-wrong" || f.Fix != nil || !strings.Contains(f.Detail, "agnhost") {
+		t.Errorf("%+v", f)
+	}
+	task.Grader = "- {name: api connects, run: \"kubectl exec -n shop deploy/api -- /agnhost connect db.data:5432 --timeout=2s\", exit: 0}"
+	if r := audit.Audit(task); r.Problem == nil || !strings.Contains(r.Problem.Message, "nginx:1.27") {
+		t.Errorf("%+v", r.Problem)
+	}
+}
+
+func TestChangeToTheNeighbourContainerIsCaught(t *testing.T) {
+	task := sample(t, "report-worker")
+	task.Grader = run(t, task).Findings[0].Fix.Value
+	r := run(t, task)
+	if s := solution(t, r, "Gives shipper the resources of worker"); s.Right || !s.Accepted {
+		t.Errorf("right %v accepted %v, want a wrong solution that passes", s.Right, s.Accepted)
+	}
+}
+
+func TestGoalsThatNoSolutionBreaksAreNamed(t *testing.T) {
+	if r := run(t, sample(t, "shop-front")); len(r.Untested) != 1 || r.Untested[0] != "the Deployment is untouched" || !strings.Contains(r.Feedback, r.Untested[0]) {
+		t.Errorf("untested %q", r.Untested)
+	}
+	for _, id := range []string{"database-access", "report-worker"} {
+		if r := run(t, sample(t, id)); r.Untested == nil || len(r.Untested) != 0 {
+			t.Errorf("%s: untested %q", id, r.Untested)
+		}
 	}
 }

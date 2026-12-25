@@ -37,10 +37,10 @@ The tasks, their graders and their mistakes are invented.
 
 ## Why it is built this way
 
-- **Behaviour decides, not spelling.** The goals say who must reach what, which pods must be ready and what must stay as it was. A solution is right when it meets them, however it is written. The limit: the auditor writes the goals, and a goal nobody wrote down is not tested.
+- **Behaviour decides, not spelling.** The goals say who must reach what, which pods must be ready and what must stay as it was. The limit: the auditor writes the goals, and a goal nobody wrote down is not tested.
 - **Both kinds of wrong grader count.** The app makes other spellings, half-done work and typical mistakes from the author's reference. The limit: it only finds faults that one of its solutions, or yours, brings to light.
-- **A changed check has been run before it is offered.** It must judge the solutions that prove the fault correctly, or the page describes the fault without a change. The limit: the other solutions are judged again only after you press the button.
-- **The model of the cluster was compared with a real one.** 43 solutions were applied to Kubernetes 1.31.4 and graded there with the same commands, and 449 of 449 verdicts were the same. The limit: nodes, volumes, access rights and custom resources are not modelled, and for a grader command it does not know the page gives no verdict.
+- **A changed check has been run before it is offered.** It must judge the solutions that prove the fault correctly, or the page describes the fault without a change. The limit: the other solutions are judged again only after you press the button, and a connection check needs a pod with the `agnhost` image.
+- **The model of the cluster was compared with a real one.** 45 solutions were applied to Kubernetes 1.31.4 and graded there with the same commands, and 472 of 472 verdicts were the same. The limit: nodes, volumes, access rights and custom resources are not modelled. For an unknown grader command the page gives no verdict.
 
 ![A wrong policy that the grader accepts, with the line that makes it wrong](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/k8s-task-grader-audit/docs/detail.png)
 
@@ -71,7 +71,7 @@ flowchart LR
 
 ## Run it
 
-Needs Go 1.23 or newer and Python 3.11.
+Needs Go 1.24 or newer and Python 3.11.
 
 ```bash
 sh build.sh
@@ -84,7 +84,7 @@ python3 -m venv .venv
 
 ## Technical details
 
-- **Privacy:** the audit runs in the browser. The server hands out files and receives no task. Your work is kept in the browser until **Reset sample data**.
+- **Privacy:** the audit runs in the browser. The server receives no task. Your work is kept in the browser until **Reset sample data**.
 - **Grader commands:** `kubectl get` with `-o name` or `-o jsonpath`, `wait`, `rollout status`, and `exec` to open a connection. Each check expects a text, a part of a text or an exit code.
 - **Objects:** Deployment, Pod, Service, ConfigMap, Secret, Namespace and NetworkPolicy.
 - **What the cluster model works out:** default values, shortest spelling of amounts, endpoints, probes, memory kills, missing ConfigMaps, rolling updates that get stuck, name lookup and policies in both directions.

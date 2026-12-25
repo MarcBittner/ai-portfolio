@@ -112,6 +112,9 @@ func decode(doc string) (object, error) {
 	if err != nil {
 		return nil, fmt.Errorf("not valid YAML: %s", strings.TrimPrefix(err.Error(), "yaml: "))
 	}
+	if !strings.HasPrefix(strings.TrimSpace(string(j)), "{") {
+		return nil, fmt.Errorf("this is not a Kubernetes object. Start with apiVersion, kind and metadata")
+	}
 	raw, gvk, err := decoder.Decode(j, nil, nil)
 	if err != nil {
 		if runtime.IsNotRegisteredError(err) {
