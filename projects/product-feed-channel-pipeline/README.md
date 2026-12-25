@@ -1,44 +1,89 @@
-# product-feed-channel-pipeline
+# Product feed pipeline
 
-An online shop keeps its products in one messy spreadsheet. Shopping channels each want that data in their own shape, with their own limits, and they reject whatever does not fit. This pipeline takes the spreadsheet, checks every product against each channel's rules, fixes what code can prove, asks a model to propose the rest, and sends only the items that pass. Anything it cannot fix is held and says why.
+[![projects CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![License: Proprietary](https://img.shields.io/badge/license-proprietary-red.svg)](https://github.com/MarcBittner/ai-portfolio/blob/main/LICENSE)
+[![Python](https://img.shields.io/badge/Python-3776AB?logo=python&logoColor=white)](https://www.python.org/)
+[![Django](https://img.shields.io/badge/Django-092E20?logo=django&logoColor=white)](https://www.djangoproject.com/)
+[![DuckDB](https://img.shields.io/badge/DuckDB-FFF000?logo=duckdb&logoColor=black)](https://duckdb.org/)
 
-Synthetic data from a made-up trail-gear shop; the model is the shared free gateway and the page says which tier answered.
+An online shop keeps its products in one untidy sheet, and each shopping channel rejects rows
+that break its rules. This app checks each product against three rule sets, fixes what code can,
+asks for proposals where it cannot, and holds what still fails.
 
-## Try it in three minutes
+No public demo is running. **Run it** below starts it on your machine.
 
-1. Press **1. Run the pipeline (no AI)**. Five steps run (raw feed, products, validated, repaired, delivered) with row counts and timings. Each channel shows how many items were clean, fixed or held.
-2. Click **RGL-0005** (a title stuffed with keywords). One item passes one channel and fails another: the title limit differs per channel.
-3. Press **2. Run with AI repair**. Items that code cannot fix (a missing description, a missing category, a title still too long) get a model proposal. Open **RGL-0007**: the proposal, its source and whether the gate accepted it are listed. If the model is busy, the rules fallback answers and the page says so.
-4. **RGL-0008** (bad barcode check digit) and **RGL-0009** (non-https image) stay held on every channel. No model can invent a barcode, so none is asked.
-5. Press **3. Run the eval**. It tries thirteen hostile or sloppy proposals (rewrite the price, invent a number, drop the brand, an off-list category, an injected instruction) and shows that each is rejected, plus the good ones accepted.
-6. Pick the clean feed and run it: nothing changes.
+The shop and its products are invented.
 
-## Why it is built this way
+![The five pipeline steps and the outcome for each channel](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/product-feed-channel-pipeline/docs/main.webp)
 
-- Code decides, the model proposes. The model may touch three fields only (title, description, category). Anything else, such as a price, is rejected before it is looked at.
-- Every proposal is validated against the same channel rules and against the item's own data: a title may only use words already in the original and must keep the brand; a description may not contain a number the item does not have; a category must be in the taxonomy.
-- Every failed model attempt is shown with its reason, then the rules fallback is tried and validated the same way.
-- Held items are not sent. Fixes are listed per item with before and after values, so a person can audit them.
-- The page, the tests and the eval all run with no model.
+## Try it
+
+1. Start the app as under **Run it**, then press **1. Run the pipeline (no AI)**. Each channel shows how many items are clean, fixed or held.
+2. Press the row RGL-0005, a title stuffed with sales words. Code removes some of them. Channel C still holds it because the title is too long.
+3. Press **2. Run with AI repair**. With no model connected, the built-in rules answer. Open RGL-0007: the category proposal "505" is accepted.
+4. Look at RGL-0008, a bad barcode, and RGL-0009, a picture link without https. Both stay held on each channel.
+5. Press **3. Run the eval**. The gate meets thirteen good and bad proposals and the table shows each verdict.
+
+## What it does
+
+| Part | What it does |
+|---|---|
+| Pipeline steps | Raw feed, products, validated, repaired and delivered, with row counts and times |
+| Outcome per channel | Clean, fixed and held counts for three channels |
+| Items | For each product, the rules broken, the fixes and the proposals |
+| What was sent | The tab-separated feed for each channel |
+| Eval | The gate cases, the category rules and a whole run without a model |
+
+## How the AI is kept honest
+
+- **A proposal is checked by code before it is used.** Model and built-in proposals go through the same gate. Limit: a category only has to be in the list, not be the right one.
+- **Only title, description and category can be proposed.** A proposal for price or a link is turned down. Limit: code fixes to price and availability happen separately.
+- **A proposed title keeps the brand and uses the original words.** It must also fit the channel's length. Limit: words may be reordered or repeated, which can change the meaning.
+- **A held item is not sent to that channel.** Limit: the three rule sets are simplified and are not copied from a live specification.
+
+![The evidence for one product, with its proposal](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/product-feed-channel-pipeline/docs/after.webp)
+
+## Architecture
+
+```mermaid
+flowchart LR
+  F[CSV feed] --> D[(DuckDB tables)]
+  D --> V[Channel rules]
+  V --> C[Code fixes]
+  C --> P[Model or built-in proposal]
+  P --> G[Gate]
+  G --> O[Send or hold]
+```
+
+## Stack
+
+| Layer | Choice |
+|---|---|
+| Server | Python 3.11 or later, Django 5, gunicorn |
+| Data | DuckDB in memory, rebuilt on each run |
+| Model | Optional, through a chat completions gateway set by `LLM_GATEWAY_URL` |
+| Page | One HTML file, no build step |
+| Tests | pytest and an offline eval |
 
 ## Run it
 
+Needs Python 3.11 or later.
+
 ```bash
-cd projects/product-feed-channel-pipeline
+python3 -m venv .venv && . .venv/bin/activate
 pip install -e ".[dev]"
-PYTHONPATH=src gunicorn feedpipe.site:application --bind 127.0.0.1:8080   # open http://127.0.0.1:8080
-pytest -q
-python -m feedpipe.evaluate        # exit 1 if a gate fails
+pytest
+python -m feedpipe.evaluate
+gunicorn feedpipe.site:application --bind 127.0.0.1:8080
 ```
 
-Set `LLM_GATEWAY_URL` to an OpenAI-compatible gateway to turn the model on.
+Then open http://localhost:8080.
 
 ## Technical details
 
-- Python 3.11, Django 5 (settings configured in code, no database, no sessions), gunicorn, DuckDB, pydantic. One static page, no build step. Container: non-root, `$PORT`, `GET /health`, 320 MB.
-- `pipeline.py`: five assets in asset-graph order. Raw rows are loaded into DuckDB, normalised and de-duplicated in SQL (window function on id), rule violations and outcomes are stored as tables and the per-channel summary is a `GROUP BY`. Each asset reports rows in, rows out and milliseconds.
-- `channels.py`: three simplified rule sets (title length, promotional wording, description length, price format, availability enum, https image, GTIN check digit, category). They are modelled on the kind of limits channels publish, not copied from any live spec.
-- `repair.py`: deterministic fixes (price format, availability value, all-caps title, promo words), then proposals. `accept()` is the trust gate; the proposal shape is a pydantic model with a `Literal` field. This uses pydantic validation directly, not an agent framework.
-- `llm.py`: gateway client, one retry on HTTP 429 honouring `Retry-After`. Up to 10 model jobs per run, 3 in parallel; description and category are item-level and are asked once, titles once per channel.
-- `evaluate.py`: gate cases, a labelled category set for the rules proposer, and the whole pipeline offline. `python -m feedpipe.evaluate` is a regression gate.
-- Limits: the free CPU model is small and slow on a cold request (tens of seconds); repeated identical requests come from the gateway cache. Feeds are capped at 40 rows.
+- **Code fixes:** price format, availability value, titles in all capitals and some sales words. Removing words can leave an awkward title.
+- **Description checks:** 20 to 300 characters, no number the item does not have, no sales or instruction wording, and only words from the item or a short filler list.
+- **Model limits:** up to 10 jobs per run, three at a time. Jobs past 10 get no proposal. A rate-limited call is retried.
+- **Input:** a CSV with an `id` header and at most 40 rows. A repeated id is dropped.
+- **Privacy:** there is no sign-in and no stored state.
+- **Not included:** a connection to a real shop or channel.
