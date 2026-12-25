@@ -1,32 +1,90 @@
-# Game fleet: traffic spike, live rollout, incident desk
+# Game fleet desk: traffic spike, live update and incidents
 
-A multiplayer game cannot be scaled like a normal web app. Every live game sits on one server, so a server can only leave when its games end, and one viral video can multiply traffic by ten in minutes. This demo shows how to reason about that with a simulator, a model that proposes the settings, and code that grades the model.
+[![Live demo](https://img.shields.io/badge/live-demo-2ea44f)](https://game-fleet-spike-rollout-desk.demo.tanglement.ai)
+[![projects CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![License: Proprietary](https://img.shields.io/badge/license-proprietary-red.svg)](https://github.com/MarcBittner/ai-portfolio/blob/main/LICENSE)
+[![Python](https://img.shields.io/badge/Python-3776AB?logo=python&logoColor=white)](https://www.python.org/)
+[![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
 
-## What it shows
+A team running an online game has to add servers when players pour in and update those servers
+while games are still being played. This app simulates both at once and shows how many games a
+given set of settings would kill.
 
-- **Spike and rollout simulator.** A fleet of game servers (50 games each, 3 minutes to start) takes a spike while a rolling update replaces every server. It reports games killed, players turned away, how many waited, servers used and cost in server-minutes.
-- **A model proposes the policy, the simulator grades it.** The model writes autoscaling and rollout settings as JSON. Code rejects anything out of range, runs the simulation and says pass or fail. A model that suggests killing servers in a hurry fails visibly.
-- **A runbook an agent can read.** Each run produces a structured runbook (settings, expected numbers, abort conditions, rollback) generated from the simulated result, not written freehand.
-- **Incident triage with checked citations.** Three seeded incidents (database connections exhausted after a rollout, a bot flood on lobby creation, a message-broker slow consumer) come with logs, metrics, database and edge evidence. The model must cite evidence ids; code rejects invented ids and says whether the cited rows actually prove the labelled cause.
+**Live demo: [game-fleet-spike-rollout-desk.demo.tanglement.ai](https://game-fleet-spike-rollout-desk.demo.tanglement.ai)**
 
-## Try it (about 3 minutes)
+The fleet, the traffic and the incidents are invented.
 
-1. Open the page, pick **Viral video**, press **Run naive rollout**. Read the red line: games killed, players turned away.
-2. Press **Ask for a better policy (model)**. Three columns appear: naive, default, and the model's policy graded by the simulator. The label says which model tier answered.
-3. Open the **Incident triage** tab, pick an incident, press **Triage with the model**. Cited rows light up green; the check says whether they prove the cause.
+![Three sets of settings compared for the viral video spike](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/game-fleet-spike-rollout-desk/docs/main.webp)
 
-If the shared model is busy or on its offline tier, the page says so and shows the code tuner or the code answer instead.
+## Try it
 
-## Why it is built this way
+1. Leave **Viral video** picked and press **Run naive rollout**. The card says FAIL, with 2725 games killed and 1123 turned away.
+2. Press **Run default policy**. It passes with no games killed, at a cost of 35829 server-minutes.
+3. Press **Ask for a better policy (model)**. Three cards appear. The third holds the model's settings, or those of a search in code if no usable answer came, and the line above says which.
+4. Open **2 Incident triage**, press **Lobby errors right after a rollout**, then **Triage with the model**. The rows the answer cites light up, and two labels say how the citations held up.
 
-The model never decides whether a rollout is safe. Safety is a number from a deterministic simulation, so the same input gives the same verdict every time and a wrong model answer cannot pass. The code tuner (a grid search of 144 policies) is the yardstick: it shows what the cheapest passing policy costs, so the model's proposal can be compared with something.
+## Screens
+
+| Screen | What it does |
+|---|---|
+| Spike and rollout | Runs a traffic pattern with a rolling update, grades the settings and writes a runbook |
+| Incident triage | Shows the log, metric, database and edge rows of three incidents and checks an answer's citations |
+
+## How the AI is kept honest
+
+A model is optional. It proposes settings and incident answers.
+
+- **The simulator gives the verdict.** A run passes when no game is killed or turned away, at most 1% wait over a minute and the update finishes. The limit: it is a simple model of one fleet, with 50 games per server and a 3 minute start.
+- **Settings out of range are not run.** An unknown name, a text where a number belongs or a value outside its range rejects the model's answer. The limit: a setting the model leaves out takes the default, so an empty answer is graded as the default under the model's name.
+- **Cited row ids are checked.** An id such as `[z9]` that is not among the rows rejects the answer. The limit: only one small letter and digits in their own brackets are read, and the words of the answer are not checked.
+- **A search in code gives a yardstick.** It tries 144 settings and keeps the cheapest that passes. The limit: a cheaper setting outside that grid is not found.
+
+![A model answer on an incident with its cited rows lit](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/game-fleet-spike-rollout-desk/docs/after.webp)
+
+## Architecture
+
+```mermaid
+flowchart LR
+  B[Browser page] --> A[FastAPI app]
+  A --> S[Fleet simulator]
+  A --> T[Settings search] --> S
+  A -.optional.-> M[Model gateway]
+  M --> V[Range check] --> S
+  M --> C[Citation check]
+  A --> I[Seeded incidents] --> C
+  S --> R[Runbook text]
+```
+
+## Stack
+
+| Layer | Choice |
+|---|---|
+| App | Python, FastAPI, Uvicorn, Pydantic |
+| Page | One static HTML file with plain inline scripting |
+| Model | Optional, through a chat completions gateway |
+| State | No database |
+| Tests | pytest |
+
+## Run it
+
+Needs Python 3.11 or newer.
+
+```bash
+cd projects/game-fleet-spike-rollout-desk
+python3 -m venv .venv && . .venv/bin/activate
+pip install -e ".[dev]"
+pytest -q
+PYTHONPATH=src uvicorn gamefleet.api:app --port 8062
+```
+
+Then open http://localhost:8062. Set `LLM_GATEWAY_URL` to turn on the model.
 
 ## Technical details
 
-- Python 3.11, FastAPI, one static HTML page, no database. State is rebuilt on start.
-- `sim.py`: one-minute ticks, 55 warm-up minutes then 180 measured. Arrival curves (steady, viral, evening ramp); game lengths 10/25/50 minutes (30/50/20%). Pods are `starting`, `ready` or `cordoned`; a cordoned pod takes no new games and leaves when empty or when `drain_deadline_min` passes (remaining games are counted as killed). Scale-in `terminate` kills games on the spot; `drain` cordons. Rollout cordons old pods only while ready capacity stays above demand, with surge pods added first.
-- Policy settings and bounds: `min_pods`, `max_pods`, `target_util`, `headroom_pct`, `scale_up_step_pct`, `scale_in_cooldown`, `rollout_batch_pct`, `drain_deadline_min`, `scale_in`.
-- `llm.py` calls the shared gateway (`LLM_GATEWAY_URL`) with short prompts; the answer's tier and label are shown in the UI. `tune.py` is the code-only search. `incidents.py` holds the seeded evidence and the citation check. `runbook.py` renders the YAML-style runbook.
-- Endpoints: `GET /health`, `GET /api/config`, `POST /api/simulate`, `POST /api/propose`, `GET /api/incident/{id}`, `POST /api/triage`.
-- Run locally: `./run.sh setup && ./run.sh serve`; tests: `./run.sh test`. Container: `Dockerfile`, listens on `$PORT`, 256 MB.
-- Limits: a simulation, not a cluster. Pods are aggregated counts, game lengths are fixed classes, there is no network or database model.
+- **Simulation:** one step per minute, 55 minutes of warm-up and then 180 measured. Games last 10, 25 or 50 minutes. The update starts at minute 20.
+- **Servers:** a server being retired takes no new games and leaves when empty, or when its drain deadline passes, which kills the games still on it. The `terminate` scale-in setting kills games at once.
+- **Traffic:** three patterns, **Steady evening**, **Viral video** and **Evening ramp**.
+- **Runbook:** the settings and expected numbers come from the run. The preconditions, abort rules and rollback text are fixed, and the database limit they mention is not simulated.
+- **Code answer:** without a usable model answer, triage shows text written from the incident's own label, with rows picked by fixed phrases.
+- **Privacy:** there is no personal data. With a model on, the visitor's address is sent to the gateway as an identifier. For a settings request, so are your goal text and a summary of the default run; for triage, the incident rows.
+- **Limits:** this is a simulation, not a cluster. There is no network or database model, and the app applies no change to real servers.

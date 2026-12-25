@@ -1,41 +1,44 @@
 # Game event cost and SLO desk
 
-[![Live demo](https://img.shields.io/badge/live-demo-brightgreen)](https://game-event-cost-slo-desk-demo.tanglement.dev)
+[![Live demo](https://img.shields.io/badge/live-demo-2ea44f)](https://game-event-cost-slo-desk-demo.tanglement.dev)
 [![projects CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
-![License](https://img.shields.io/badge/license-MIT-blue)
-![Python](https://img.shields.io/badge/Python-3.11-3776AB)
-![FastAPI](https://img.shields.io/badge/FastAPI-009688)
+[![License: Proprietary](https://img.shields.io/badge/license-proprietary-red.svg)](https://github.com/MarcBittner/ai-portfolio/blob/main/LICENSE)
+[![Python](https://img.shields.io/badge/Python-3776AB?logo=python&logoColor=white)](https://www.python.org/)
+[![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
 
-A games company pays for each event its games send: taps, ad views, purchases. This app finds cheaper pipeline settings on AWS and Snowflake, and refuses a saving that would lose events or make dashboards late.
+A games company pays to move and store each event its games send: taps, ad views, purchases.
+This app looks for cheaper pipeline settings and turns down a saving that would lose too many
+events or make dashboards too late.
 
 **Live demo: [game-event-cost-slo-desk-demo.tanglement.dev](https://game-event-cost-slo-desk-demo.tanglement.dev)**
 
-All traffic is invented and prices are illustrative list prices.
+All traffic is invented, and the prices are illustrative list prices.
 
-![A day of events with a tournament peak, and a cheaper setting with cost by stage](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/game-event-cost-slo-desk/docs/main.webp)
+![A day of events with a tournament peak, and a cheaper setting with its cost by stage](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/game-event-cost-slo-desk/docs/main.webp)
 
 ## Try it
 
-1. `GAMEPLAY_EVENTS` is selected. Press **Replay and tune**. The answer is 40 shards, a merge every 2 minutes on XSMALL and a quarter of the debug logs kept: 66.4% cheaper per million events, with freshness p95 at 8.4 minutes against a 15-minute target.
-2. Read **Why not one step cheaper?**: 32 shards drop events during the tournament, and merging every 5 minutes makes data late. Then press **Write roadmap note** to get a short paragraph for a planning document.
-3. Pick `AD_REVENUE_EVENTS` and press **Ask the model first**. The page shows the model's proposal and the replay's verdict on it. If the replay rejects it, you get the reason and the search's own answer.
+1. `GAMEPLAY_EVENTS` is already picked. Press **Replay and tune**. The pick is 40 shards, a merge every 2 minutes on XSMALL and a quarter of the debug logs kept. It is 66.4% cheaper, and freshness p95 is 8.4 minutes against a target of 15.
+2. Read **Why not one step cheaper?**: 32 shards would drop events in the tournament, and a merge every 5 minutes would make data late.
+3. Press **Write roadmap note** for a short paragraph to paste into a plan. Then press **Approve (simulated)** and find the line under **Audit**.
 4. Pick `STORE_RECEIPTS` and press **Replay and tune**. The page says to leave it as it is.
-5. Under **Try a bad proposal**, press **Size the stream for the daily average** to see it refused with the number of events it would drop.
+5. Under **Try a bad proposal**, press **Size the stream for the daily average**. It is rejected, with the number of events it would drop.
 
 ## Screens
 
 | Screen | What it does |
 |---|---|
-| Tune | Pick a pipeline, see its cost and events per hour, then compare now with proposed, read the rollout changes, **Approve (simulated)** or **Reject**, and try a wrong change |
-| Eval | Runs the three pipelines and four bad proposals against expected outcomes |
+| Tune | Shows a pipeline's events per hour and current cost, searches for a cheaper setting and, when it picks one, compares the two, writes rollout steps and takes your decision |
+| Eval | Runs the three pipelines through the search and four bad proposals through the guard |
 
 ## How the AI is kept honest
 
-- **The replay decides, not the model.** A proposal is parsed, checked for valid values and replayed over the day. The limit: the replay is a simplified model of cost and delay.
-- **A roadmap note is kept when its numbers match the replay.** Otherwise a template note is shown with the rejected draft. The check covers numbers, not the wording around them.
-- **The peak is in the test.** A day of traffic includes a tournament from 18:00 to 21:00 UTC, so a stream sized for the average shows its losses. A bigger or longer event than this one is not tested.
-- **Revenue pipelines are not sampled.** The guard refuses a proposal that drops part of them. It relies on the pipeline being marked that way.
-- **The search answers without a model.** With no model configured, replay, search and template notes still work, and the model button has nothing to add.
+A model is optional. Without one, the search does the work.
+
+- **A model's setting is used when it passes the replay.** Fractions in its times are cut off first. It must hold valid values, meet the completeness and freshness targets as rounded by the replay, and save at least 5%. A setting that fails leaves the search to answer. The limit: an accepted model setting is shown even if the search found a cheaper one, and the replay is a simplified model.
+- **A roadmap note with a stray figure is dropped.** The note's digits are compared with the run's figures and 1, 2, 3, 24 and 95, and a stray one puts the template note in its place. The limit: swapped figures, numbers as words, forms such as 3e2 and wrong wording can pass.
+- **The tournament is part of the replayed day.** Traffic is higher from 18:00 to 21:00 UTC, so a stream sized for the average shows its losses. A longer or bigger event is not tested.
+- **Revenue pipelines refuse sampling.** A proposal that keeps only part of the debug logs is rejected on `AD_REVENUE_EVENTS` and `STORE_RECEIPTS`. This rests on how each pipeline is marked. On `GAMEPLAY_EVENTS`, sampled logs do not count as lost, even if none are kept.
 
 ![Why the pick stops where it does, and the rollout plan](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/game-event-cost-slo-desk/docs/after.webp)
 
@@ -43,25 +46,25 @@ All traffic is invented and prices are illustrative list prices.
 
 ```mermaid
 flowchart LR
-  B[Browser page] --> A[FastAPI api.py]
-  A --> T[Search tuner.py]
-  A --> N[Notes narrate.py]
-  T --> R[Replay and guard replay.py]
-  T -->|optional proposal| M[Model gateway llm.py]
-  N -->|optional draft| M
-  P[Invented traffic pipelines.py] --> R
+  B[Browser page] --> A[FastAPI app]
+  A --> T[Search]
+  A --> N[Roadmap note]
+  P[Invented traffic] --> T
+  T --> R[Replay and guard]
+  A --> R
+  T -.optional proposal.-> M[Model gateway]
+  N -.optional draft.-> M
 ```
 
 ## Stack
 
-| Part | Choice |
+| Layer | Choice |
 |---|---|
-| Language | Python |
-| Web | FastAPI, served by Uvicorn |
-| Page | One static HTML file with plain scripting |
-| Model | Optional, over a chat completions gateway |
+| App | Python, FastAPI, Uvicorn, Pydantic |
+| Page | One static HTML file with plain inline scripting |
+| Model | Optional, through a chat completions gateway |
 | State | In memory |
-| Tests | pytest and Ruff |
+| Tests | pytest |
 
 ## Run it
 
@@ -70,17 +73,18 @@ Needs Python 3.11 or newer.
 ```bash
 cd projects/game-event-cost-slo-desk
 pip install -e ".[dev]"
+pytest -q
 PYTHONPATH=src uvicorn gamecost.api:app --port 8080
 ```
 
-Then open http://localhost:8080. In a second terminal, `pytest -q` runs the tests and `./run.sh eval` runs the gate. Set `LLM_GATEWAY_URL` to turn on the model.
+Then open http://localhost:8080. `./run.sh eval` runs the same checks as the Eval screen. Set `LLM_GATEWAY_URL` to turn on the model, then try **Ask the model first**.
 
 ## Technical details
 
-- **Replay:** per hour. A provisioned shard takes 1,000 records a second and traffic bursts 1.3 times the hourly mean, so events above that rate are dropped. On-demand streams are billed per stream-hour and per GB.
-- **Freshness:** buffer time, one minute of Snowpipe, the longer of merge interval and merge runtime, then the runtime. The p95 is weighted by delivered events.
-- **Keep rule:** valid values, then completeness, then freshness p95, then at least 5% cheaper than today.
-- **Search:** tries shard counts, buffer times, merge intervals, warehouse sizes and debug sampling rates. Among passing settings within 1% of the cheapest it takes the freshest.
-- **Not modelled:** enhanced fan-out, stream consumers, Snowpipe Streaming, warehouse queueing and multi-cluster scaling.
-- **Data and limits:** no personal data. Approving changes nothing outside the app, and a restart clears the audit list.
-- **API:** `GET /health`, `/api/pipelines`, `/api/prices`, `/api/audit`, `/api/eval`; `POST /api/tune`, `/api/decide`, `/api/note`.
+- **Replay:** hour by hour. Each provisioned shard takes 1,000 records a second, and traffic is assumed to burst 1.3 times the hourly mean. Events over that rate are dropped. An on-demand stream drops none.
+- **Freshness:** buffer time, one minute for Snowpipe, the longer of merge interval and merge run time, then the run time. The p95 is weighted by delivered events.
+- **Search:** tries shard counts, buffer times, merge intervals and warehouse sizes, and debug sampling rates where the pipeline allows them. Among passing settings within 1% of the cheapest, it takes the freshest.
+- **Rollout steps:** Terraform and Snowflake settings shown as text, plus a client setting when logs are sampled. The app runs none of them.
+- **Privacy:** the invented traffic holds no player records. With a model on, the pipeline's figures go to the gateway with the first address in the request's forwarding header, or else the caller's.
+- **Limits:** state is in memory, so a restart clears runs and the audit list. The audit view shows the last 50 decisions. After 200 runs, new runs share one id, so an approval can reach a later run. A model reply with an endless number ends in an error.
+- **Not modelled:** enhanced fan-out, stream consumers, Snowpipe Streaming and warehouse queueing.

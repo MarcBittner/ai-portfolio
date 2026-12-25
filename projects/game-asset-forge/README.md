@@ -34,16 +34,16 @@ Run the app (see Run it), at http://localhost:8000.
 | Concept to asset | Makes two models, texture maps, an effect sheet and a sound from one line of text |
 | Play it in engine | A small browser game that uses the generated files |
 | Gates on what was just generated | Measured value, limit and pass or fail for each check |
-| Video to motion reference | Tracks a moving subject in a short clip and drives the crystal's bob |
+| Video to motion reference | Tracks a moving subject in the first 3 seconds of a clip and drives the crystal's bob |
 | Stress-test the candidates | Runs two candidates over the same briefs and compares them |
-| Check your own model output | Checks a `.glb`, `.png` or `.wav` file that you upload |
+| Check your own model output | Measures an uploaded `.glb` mesh, `.png` texture or 16-bit `.wav` sound |
 
 ## Why it is built this way
 
 - **Check rows carry numbers.** Each row has a measured value, a limit and a suggested fix, shown when you hover over "fail". The limit of this: values are rounded, and the power-of-two row shows a limit of 1, which is not a size.
 - **One candidate is faulty on purpose.** Candidate A has open meshes, a seamed texture, clipped audio and other defects. On the sample concept at 1280 triangles it fails 11 kinds of check. At 5120 its triangle budget passes, so it fails 10. Candidate B passes every check on the six stress briefs, but that says nothing about a real model.
 - **The same brief gives the same files.** The files inside the pack match from one run to the next. The stand-ins take their random seed from the concept text, so a failure can be reproduced.
-- **Your own files reach the same checking code.** Uploads skip the level-of-detail, colour, fade-out and loop checks. A `.glb` check measures only the first triangle part in the file. A `.wav` is read as 16-bit audio, so an 8-bit file at full volume can pass the clipping check.
+- **Your own files reach the same checking code.** A `.glb`, `.png` or `.wav` upload skips the level-of-detail, colour, fade-out and loop checks. A `.glb` check measures only the first triangle part in the file. A `.wav` is read as 16-bit audio, so an 8-bit file at full volume can pass the clipping check.
 
 ![Check results for candidate A](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/game-asset-forge/docs/after.webp)
 
