@@ -1,45 +1,92 @@
-# dev-environment-platform-ops
+# Dev Environment Platform Ops
 
-Platform operations for an internal developer environment: Kubernetes workspaces built from Terraform templates, plus the pipeline that releases the product. It finds what is drifting, failing or wasting money, proposes each fix with the exact numbers, a diff and a blast-radius check, and an AI diagnoses a broken workspace from its provisioning log and Terraform plan. Nothing is applied until a person approves it, and every step is logged.
+[![Live demo](https://img.shields.io/badge/live-demo-2ea44f)](https://dev-environment-platform-ops.demo.tanglement.ai)
+[![projects CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![License: Proprietary](https://img.shields.io/badge/license-proprietary-red.svg)](https://github.com/MarcBittner/ai-portfolio/blob/main/LICENSE)
+[![Python 3.11](https://img.shields.io/badge/Python-3.11-3776AB?logo=python&logoColor=white)](https://www.python.org/)
+[![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
 
-**Live:** https://dev-environment-platform-ops.demo.tanglement.ai · Synthetic platform, fictional names, counts and prices.
+A team that runs developer workspaces needs to know what is broken, out of date or wasting
+money. This app looks over a simulated platform, proposes fixes with safety checks, and
+explains why a workspace failed to start.
 
-![The advisor on the seeded platform](docs/screenshot.png)
+**Live demo: [dev-environment-platform-ops.demo.tanglement.ai](https://dev-environment-platform-ops.demo.tanglement.ai)**
 
-## Try this (about 3 minutes)
+The platform, its workspaces, logs and prices are all invented. Applying a change is a simulation.
 
-1. Press **1. Analyze the platform**. Five findings appear, most urgent first: a cluster version leaving standard support in 38 days, a release workflow with 412-day-old static cloud keys and 14 unsigned artifacts, one template failing 31% of provisions on image pull rate limits, 18 of 22 workspaces running a template version git no longer has, and eight idle data-science workspaces burning $3,024 a month.
-2. Press **2. Open the big rebuild**. Reconciling 18 workspaces is **blocked**: the limit is 12 per change. Press Approve to see the refusal; it lands in the audit log. The cluster upgrade is blocked too, because the network add-on is too old for the next version.
-3. Press **3. Fix it in safe steps**. A first wave of 9 workspaces with no live session passes. Approve it, then Apply (simulated), and the findings are recomputed. For the cluster, open the upgrade, take the add-on prerequisite first, then the next one, and the upgrade unblocks.
-4. Press **4. Diagnose a broken workspace**. Three samples ship: a pull rate limit (the log lines that prove it are quoted by line number), a plan that would replace a home volume and destroy its data, and an out-of-memory crash loop. Paste your own log and plan into the boxes to try yours.
-5. Press **5. Show the eval**: per-class precision and recall over generated platforms with injected faults and near-miss negatives, and accuracy over 100 labelled log snippets.
+![Findings and a blocked change with its blast-radius checks](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/dev-environment-platform-ops/docs/main.webp)
 
-The explanation text can come from a free hosted model or a small CPU model. The page says which one answered, and shows "offline rules" when none did or when its answer used a number the code did not compute.
+## Try it
 
-## Why it is built this way
+1. Press **1. Analyze the platform**. Five findings appear, the cluster upgrade first.
+2. Press **2. Open the big rebuild (blocked)**, then **Approve**. It is refused: 18 workspaces rebuilt, limit 12. The audit log records it.
+3. Press **3. Fix it in safe steps**. A rebuild of 9 workspaces with no live session passes. Press **Approve**, then **Apply (simulated)**. Drifted workspaces go from 18 to 9.
+4. Press **4. Diagnose a broken workspace**. The cause is an image pull rate limit, with lines 3, 5 and 6 of the log quoted.
+5. Press **5. Show the eval**. A table gives precision and recall for each kind of finding.
 
-- **The code decides, the model explains.** Drift counts, idle cost, support dates and the root cause all come from small tested functions. A model reply is kept only if every figure in it appears in the computed facts.
-- **Changes are proposals.** Each has a diff, a before and after, and a blast-radius check (change size, live sessions, add-on compatibility, version skew, release in flight). Approve then apply, both audited. Findings are recomputed after each change, so one can unblock another.
-- **Diagnosis quotes its evidence.** The cause is chosen by rules over the log, with line numbers, and the Terraform plan is parsed for resources that would be destroyed or replaced.
-- **Works offline.** No key is needed; the model is an optional switch.
+## What it does
 
-## Run locally
+| Part of the page | What it does |
+|---|---|
+| Platform now | Drift, failed starts, idle cost, support days, keys and unsigned files |
+| Findings | Proposed fixes, most urgent first |
+| Proposed change | The diff, the computed effect and the checks |
+| Audit log | Approvals, simulated applies and most refusals |
+| Diagnose a broken workspace | Reads a sample or pasted log and Terraform plan |
+| Eval | Scores the detectors and the log diagnosis |
+
+## How the AI is kept honest
+
+- **Rules pick the cause; the model writes only the explanation.** The cause and quoted log lines stay above it. What the model says is not checked for meaning.
+- **Model figures are checked only roughly.** Single digits, numbers in words and right numbers used wrongly can pass.
+- **A change that fails a check cannot be approved, and apply needs approval.** There is no sign-in. The page also sends the list of applied changes, which the server replays without checking approval or the safety checks.
+- **Some plan replacements are flagged as data loss.**
+
+![A diagnosis with the log lines that prove the cause](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/dev-environment-platform-ops/docs/after.webp)
+
+## Architecture
+
+```mermaid
+flowchart LR
+  B[HTML page] --> A[FastAPI app]
+  A --> S[Seeded platform model]
+  A --> R[Detectors and blast-radius checks]
+  A --> D[Log and plan rules]
+  R --> E[Explanation and figure check]
+  D --> E
+  E -.-> M[Model service]
+```
+
+## Stack
+
+| Layer | Choice |
+|---|---|
+| App | Python 3.11, FastAPI, Pydantic, uvicorn |
+| Data | Built in code and held in memory |
+| AI | A `/v1/chat/completions` service set in `LLM_GATEWAY_URL`; the code names no model |
+| Page | One static HTML page, no build step |
+| Tests | pytest |
+
+## Run it
+
+Needs Python 3.11 or newer. Without a model service, the computed text is shown.
 
 ```bash
 cd projects/dev-environment-platform-ops
 ./run.sh setup
-./run.sh demo      # the findings in the terminal
-./run.sh serve     # http://127.0.0.1:8022
 ./run.sh test
 ./run.sh eval
+export LLM_GATEWAY_URL=      # optional: address of the model service
+./run.sh serve
 ```
+
+Then open port 8022.
 
 ## Technical details
 
-- Python 3.11, FastAPI, pydantic; one static page, no build step, no database. Platform state is rebuilt from the seed plus the list of applied change ids the page sends, so the server holds only approvals and an audit log per session (300 sessions kept). Container: `Dockerfile`, serves on `$PORT`, `GET /health`.
-- `sim.py`: workspaces carry a template version, idle hours per day and an hourly price. Drift is a version differing from git. Idle waste is idle hours (capped at the autostop threshold when one is set) x price x 30. Failure rate is failed over attempted provisions per template and cause.
-- `advise.py`: five detectors (cluster support under 60 days; static keys older than 90 days or unsigned artifacts; a template failing at least 10% with image pull rate limits as the main cause; workspaces off the template's git version; idle compute saving at least $100/month at a 4 hour autostop). `blast()` checks rebuild count against 12, live sessions against 5, version skew to one minor, every add-on against the target version's minimum, the largest node group's share, release in flight and a dry run. A blocked rebuild offers waves; a blocked upgrade offers the first missing add-on. `converge()` applies every passing proposal until none remain.
-- `diagnose.py`: five log signatures (pull rate limit, OOM kill, volume quota, IAM denied, network timeout) matched per line, comment lines ignored, the most frequent cause wins with ties broken by rule order; a plan that replaces a stateful resource is flagged as data loss and becomes the cause when the log shows none.
-- `explain.py`, `llm.py`: client for the shared free gateway (`LLM_GATEWAY_URL`, `POST /v1/chat/completions`), visitor id forwarded; "busy" 429 is retried, hourly or daily limits are final; tiers `fallback` and `offline` are labelled. Number validator: every figure of two or more digits in the reply must occur in the computed facts.
-- `evaluate.py`: the seeded platform against its answer key, 60 generated platforms (injected faults at 45% per class, near-miss negatives such as a 9% failure rate, 5-hour idle on a few cheap workspaces, 89-day-old keys, 62-day support window) and 100 labelled log snippets, one in six holding only benign warnings. Gate: precision and recall at least 0.95 per class, at least 90% of platforms converge, diagnosis accuracy at least 0.95. The generators were written alongside the detectors, so this is a regression guard, not a benchmark.
-- Limits: a cluster is a version, a node count and add-on versions, not a model of Kubernetes scheduling or Flux reconciliation; idle time is one block per day; the plan parser reads the summary line and `must be replaced` comments only. Real use would feed these from the Terraform state, cluster API and workflow run history.
+- **Detectors:** five kinds: cluster support under 60 days, old keys or unsigned files, a template failing 10% or more of starts with image pull limits as the largest cause, workspaces on a version other than git's, and idle compute where a 4 hour autostop would save $100 a month or more.
+- **Checks:** depending on the change, they include rebuild count, live sessions, version skew, add-on versions, node group share, release in flight and a dry run result.
+- **Diagnosis:** five log patterns. The one matching most lines wins, ties go to the earlier rule, and lines starting with # are skipped.
+- **Eval:** the seeded platform, 60 generated ones and 100 labelled log snippets. The same authors wrote the generators and detectors, so it guards against regressions and is not a benchmark.
+- **What leaves the app:** with a service set and the box ticked, the change facts, or the cause, suggested fix, up to four quoted log lines and plan details. Fixed instructions and a caller address go too.
+- **State:** approvals and audit entries are in memory for the latest 300 sessions.
