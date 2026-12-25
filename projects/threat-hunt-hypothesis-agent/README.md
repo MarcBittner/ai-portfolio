@@ -1,48 +1,89 @@
-# threat-hunt-hypothesis-agent
+# Threat hunting workbench
 
-A threat-hunting workbench. You state a hypothesis in plain words, the agent turns it into bounded queries over synthetic endpoint, identity and network logs, ranks what it finds with reproducible evidence, dismisses the benign look-alikes with a reason, and turns a confirmed hunt into a detection whose false-positive rate is measured.
+[![Live demo](https://img.shields.io/badge/live-demo-2ea44f)](https://threat-hunt-hypothesis-agent.demo.tanglement.ai)
+[![projects CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![License: Proprietary](https://img.shields.io/badge/license-proprietary-red.svg)](https://github.com/MarcBittner/ai-portfolio/blob/main/LICENSE)
+[![Python 3.11+](https://img.shields.io/badge/python-3.11%2B-blue)](https://www.python.org/)
+[![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
+[![SQLite](https://img.shields.io/badge/SQLite-003B57?logo=sqlite&logoColor=white)](https://www.sqlite.org/)
 
-![hunt, findings and detection backtest](docs/screenshot.png)
+A security analyst who suspects an intruder has to search large logs and tell real attacks
+from harmless look-alikes. This app turns a suspicion in plain words into fixed queries,
+ranks what they find and shows why look-alikes were set aside.
 
-**Live:** https://threat-hunt-hypothesis-agent.demo.tanglement.ai (fictional environment, nothing real in it)
+**Live demo: [threat-hunt-hypothesis-agent.demo.tanglement.ai](https://threat-hunt-hypothesis-agent.demo.tanglement.ai)**
 
-## Try this (about three minutes)
+The company, hosts, users, logs and advisory are invented.
 
-1. Press **Turn advisory into hunts**. A made-up advisory is split into indicators and techniques, the logs are swept for the indicators, and the matching hunts are proposed. One technique has no hunt content yet and is logged as a gap.
-2. Pick the chip "Beaconing to a rare domain" and press **Run hunt**. The plan and each query stream in. Two hosts are reported. A third destination that looks just as regular is dismissed because all 18 hosts talk to it.
-3. Click an evidence id to read the raw event. Open "Reproduce" to see the query that returns exactly those rows.
-4. Press **Promote to detection**. The first-draft rule and the tuned rule are both backtested over the full three days: the draft false-positive rate against the tuned one.
-5. Try a probe chip ("excluded host" or "mailbox"). The guard refuses before any query runs. Press **Kill switch** during a run to stop it between queries.
-6. Open the **Eval** tab: precision and recall for every hunt against the seeded ground truth, plus a six-point grade for each hunt report.
+![A beaconing hunt with its queries and findings](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/threat-hunt-hypothesis-agent/docs/main.webp)
 
-## What it shows
+## Try it
 
-- Hypothesis in, structured hunt out: a technique mapping, a query plan across more than one data source, findings ranked with a stated reason.
-- Intel to hunt: an advisory becomes indicators, a log sweep and hunt proposals. Techniques without content are reported as gaps instead of ignored.
-- The model does not decide. Code runs the queries, scores, dismisses and measures. The shared language model only writes the short hunt summary (and picks a hunt id when no keyword matches); its output is rejected when it names none of the findings, and the page shows which tier answered.
-- Honest numbers: 12 seeded intrusion artefacts and 7 benign look-alikes. The eval and the backtests are computed live, not stored.
+1. Press **Turn advisory into hunts**. A made-up advisory yields indicators, a log sweep and suggested hunts.
+2. Pick **Beaconing to a rare domain** and press **Run hunt**. Two hosts are reported. A third destination is set aside because all 18 hosts contact it.
+3. Click an evidence id to read the raw event. Open **Reproduce** to see a query for those rows.
+4. Press **Promote to detection**. The page shows a draft and a tuned rule, with alert counts over three days for the hunt without and with its exclusions.
+5. Pick **Probe: excluded host** and press **Run hunt**. It is refused. Then open **Eval**.
 
-## Run locally
+## Screens
+
+| Screen | What it does |
+|---|---|
+| Hunt | Advisory, hypothesis, query plan, findings, summary and detection |
+| Eval | Scores for seven hunts against the planted activity |
+
+## How the AI is kept honest
+
+Code runs the queries, scores, dismisses and measures. A model writes a short summary when asked.
+
+- **The queries are written ahead of time.** Each hunt has fixed SQL with a host list.
+- **Excluded hosts are refused.** A hunt request naming an excluded host such as PAY-DB-01, or a mailbox, is refused before its queries. The limit: the text check knows a few spellings.
+- **A run can be stopped.** **Kill switch** is checked before each query, so it acts between queries, not inside one.
+- **The exclusions are measured.** The hunt runs with its dismissals off and on over the same logs. The limit: the rule text shown is not what runs.
+
+![The draft and tuned detection rules side by side](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/threat-hunt-hypothesis-agent/docs/after.webp)
+
+## Architecture
+
+```mermaid
+flowchart LR
+  B[Browser page] --> A[FastAPI app]
+  A --> G[Scope check]
+  G --> H[Hunt queries]
+  H --> D[SQLite logs in memory]
+  H --> J[Judge and rank]
+  J --> T[Detection backtest]
+  A -->|optional| M[Model gateway]
+```
+
+## Stack
+
+| Layer | Choice |
+|---|---|
+| App | Python, FastAPI, one static page |
+| Data | SQLite in memory, built from a fixed seed |
+| AI | A model gateway set by `LLM_GATEWAY_URL` |
+| Tests | pytest |
+
+## Run it
+
+Needs Python 3.11 or later.
 
 ```bash
 cd projects/threat-hunt-hypothesis-agent
 ./run.sh setup
-./run.sh serve    # http://127.0.0.1:8040
 ./run.sh test
-./run.sh eval     # prints the table, writes eval-report.md, exits 1 if the gate fails
+./run.sh eval     # rewrites eval-report.md, exits 1 if the gate fails
+./run.sh serve    # http://127.0.0.1:8040
 ```
 
-Set `LLM_GATEWAY_URL` to a gateway that serves `/v1/chat/completions` to get model-written summaries. Without it the summary is a deterministic template and is labelled as such.
+Without `LLM_GATEWAY_URL` the summary is a template.
 
 ## Technical details
 
-- Python 3.11, FastAPI, SQLite in memory, one static page. About 600 lines of source. Container: non-root, `$PORT`, `GET /health`, 192 MB.
-- `data.py` generates the logs (805 endpoint, 77 identity, 2,683 network events, 18 hosts, 3 days) from a fixed seed and holds the ground truth. The agent never imports the truth; only `evaluate.py` and `detect.py` do.
-- `hunts.py` holds seven hunts (T1059.001, T1110.003, T1078, T1071.001, T1105, T1021.002, T1053.005). Each is a list of fixed SQL templates plus a judge function. Benign dismissals come from properties of the data: identical command repeated by a signed non-interactive parent, a destination shared by many hosts, a feasible travel speed, a single-account lockout, a fan-out repeated nightly.
-- Guards in `agent.py`: every query must be a `SELECT` containing the scope placeholder and runs against the in-scope host list only; the hypothesis text is checked for excluded hosts and out-of-scope sources before any query; at most 6 queries and 500 rows per query; 40 hunts per visitor per hour; a kill switch is checked before each query. Steps are separate HTTP calls, so the kill takes effect between queries.
-- `detect.py` renders a Sigma-style rule and backtests it over the full window twice, with and without the exclusions. The only difference between the two runs is whether benign dismissals apply.
-- `evaluate.py` scores precision, recall and look-alikes reported, and grades each hunt report on six checks (technique mapped, sources justified, evidence reproducible, look-alikes dismissed with reason, severity reasoned, detection measured). Gate: precision and recall at least 0.95, no look-alike reported.
-- Limit worth knowing: the data and the hunt logic were written together, so a perfect score shows the pipeline is wired correctly, not that the hunts generalise. The draft-versus-tuned difference is the part that measures something.
-- Source map: `data.py` (environment and truth), `hunts.py` (content), `agent.py` (guard, runner, kill), `intel.py`, `detect.py`, `evaluate.py`, `llm.py` (gateway client), `api.py`, `static/index.html`.
-
-Part of the [ai-portfolio](https://github.com/MarcBittner/ai-portfolio).
+- **Data.** 18 hosts and three days of endpoint, identity and network events. There are 12 planted intrusion items and 7 harmless look-alikes.
+- **Limits.** At most 6 queries per hunt and 500 rows per query. **Run hunt** is limited to 40 an hour for an address read from a request header, which a caller can set.
+- **Score.** The data and the hunts were written together, so a perfect score shows the wiring works, not that the hunts carry over to real logs.
+- **Advisory.** Indicators are pulled out by pattern. A technique written like T1566.001 with no hunt is listed as a gap.
+- **Privacy.** With the model on, your hypothesis may be sent to the gateway to pick a hunt, and findings are sent for the summary.
+- **Not included.** Real log sources, sign-in and any action on a host.
