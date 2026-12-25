@@ -1,39 +1,84 @@
-# storage-volume-reconciler
+# Storage volumes from a written list
 
-[![CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![Live demo](https://img.shields.io/badge/live-demo-2ea44f)](https://storage-volume-reconciler-demo.tanglement.ai)
+[![projects CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![License: Proprietary](https://img.shields.io/badge/license-proprietary-red.svg)](https://github.com/MarcBittner/ai-portfolio/blob/main/LICENSE)
+[![Go](https://img.shields.io/badge/Go-00ADD8?logo=go&logoColor=white)](https://go.dev/)
 
-GPU training jobs need fast shared storage, and someone has to turn "this job needs 512 GiB of checkpoint space and 1.5 TB of dataset" into exports, quotas and bandwidth limits on the storage system, then notice when it drifts or slows down. This demo does that from a manifest. You declare the volumes, a control loop makes two simulated storage systems match, and telemetry tells you why a volume is slow and which manifest edit fixes it.
+Teams that train models need shared storage, and someone has to set up the volumes, keep them as
+asked and find out why one is slow. This app takes a written list of volumes, makes two simulated
+storage systems match it, and reports problems, some with a suggested edit to the list.
 
-**Live:** https://storage-volume-reconciler-demo.tanglement.ai (simulated backends, no sign-in)
+**Live demo: [storage-volume-reconciler-demo.tanglement.ai](https://storage-volume-reconciler-demo.tanglement.ai)**
 
-## Try it in three minutes
+The storage systems, volumes and load figures are invented.
 
-1. Press **Reconcile**. The backends are empty, so the plan is five creates: two checkpoint volumes and a scratch volume on the all-flash backend, two datasets on the scale-out NAS.
-2. Press **Delete export of dataset-text**, read the plan (one `repair-export`), reconcile. Then **Shrink quota of ckpt-train-a** (one `expand`) and **Leave an orphan volume**. The orphan is reported but only deleted with **Reconcile and prune orphans**.
-3. Open **Telemetry and diagnosis**. The two checkpoint writers burst together and push the flash backend past 85% bandwidth, so every volume on it sees tail latency many times its baseline. The diagnosis names both writers and proposes a QoS cap. **Apply the fix to the manifest**, then **Reconcile**: the cap goes to the backend and the finding disappears.
-4. Press **Fill dataset-text**. A `quota-near-full` finding appears with a grow patch. Apply it and reconcile.
-5. Edit the manifest yourself: put a QoS cap on a claim in the NAS class and the plan rejects it, because that backend has no per-volume QoS. Shrink a claim and the plan refuses, because quotas only grow.
+![The plan and the two storage systems](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/storage-volume-reconciler/docs/main.webp)
+
+## Try it
+
+The demo is shared by all visitors.
+
+1. Press **Reset demo**, then **Reconcile**. The empty systems get five volumes.
+2. Press **Delete export of dataset-text** and read the plan, then press **Reconcile**. Try **Shrink quota of ckpt-train-a** and **Leave an orphan volume** the same way. The orphan is deleted by **Reconcile and prune orphans**, not by plain **Reconcile**.
+3. Read the telemetry section. Two checkpoint writers fill the fast system's bandwidth and latency rises. Press **Apply the fix to the manifest**, then **Reconcile** to send the cap.
+4. Press **Fill dataset-text**. A finding proposes a larger quota for that volume.
+
+## What it does
+
+| Part | What it does |
+|---|---|
+| Manifest | The wanted volumes as editable text, loaded with a button |
+| Plan | The actions the app would take, and the button that applies them |
+| Drift | Buttons that change a system behind the app's back |
+| Backends | Each system's volumes, quotas, exports and speed caps |
+| Telemetry and diagnosis | Invented load per volume and findings, some with a suggested edit |
 
 ## Why it is built this way
 
-- **One narrow driver interface** (`Driver` in `internal/vrec/driver.go`): create, expand, set export, set QoS, delete, list. Every call is idempotent. A real backend (a scale-out NAS, an all-flash NFS system, or a CSI controller calling either) implements the same eleven methods.
-- **The plan is a pure diff** of desired against what the drivers report. It never trusts its own last write, so drift made behind its back is found the same way a first run is.
-- **Backends refuse what real ones refuse:** reserved capacity (the NAS does not overcommit, the flash backend does 2x), QoS only where the profile has it, quotas that only grow, a create that repeats with a different size.
-- **Orphans are never deleted by default.** The loop reports them and removes them only when told to prune.
-- **Diagnosis ends in a manifest edit,** not a console tweak, so the fix is reviewable and survives the next reconcile.
+- **The plan is a fresh comparison.** It reads what each system reports and compares it with each valid claim in the list.
+- **The simulated systems refuse some requests.** One refuses to create or grow a volume past its capacity, the other allows double that. One has no speed caps.
+- **Orphans are kept on apply.** A volume whose name is in no claim is reported, and plain **Reconcile** keeps it.
+- **A fix is an edit to the list.** A suggested patch changes the wanted state, which you can read before applying.
+
+![A saturation finding with a suggested speed cap](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/storage-volume-reconciler/docs/after.webp)
+
+## Architecture
+
+```mermaid
+flowchart LR
+  B[Browser page] --> S[HTTP API in Go]
+  S --> M[Wanted volumes]
+  S --> P[Plan and apply]
+  M --> P
+  P --> D[Driver interface]
+  D --> N[Two simulated storage systems]
+  N --> T[Telemetry and diagnosis]
+```
+
+## Stack
+
+| Part | Choice |
+|---|---|
+| Server | Go standard library |
+| Page | One HTML file with its script, built into the binary |
+| Storage | Simulated, in memory |
+| Metrics | A text page at `/metrics` |
+
+## Run it
+
+Needs Go 1.22 or newer.
+
+```bash
+git clone https://github.com/MarcBittner/ai-portfolio.git
+cd ai-portfolio/projects/storage-volume-reconciler
+go run ./cmd/vrec   # then open http://localhost:8080
+```
 
 ## Technical details
 
-- Go 1.22, standard library only, one static binary in a distroless non-root image.
-- Run: `go run ./cmd/vrec`, then open http://localhost:8080. Gate: `go test ./...` and `go run ./cmd/vrec eval`, which drives the whole scenario (empty to converged, three drifts healed, saturation diagnosed and cleared by its own patch, quota grown) and exits 1 on any miss.
-- API: `GET /api/state`, `PUT /api/desired`, `GET /api/plan`, `POST /api/apply[?prune=1]`, `POST /api/drift`, `POST /api/patch`, `GET /api/telemetry`, `GET /api/diagnose`, `GET /metrics` (Prometheus text: pending actions, backend p95 use, per-volume p99 latency and used percent), `GET /health`.
-- Telemetry is synthetic and deterministic: checkpoint writers burst for three ticks in eight, datasets read steadily, latency grows as `base / (1 - utilisation)` capped at 97% so it stays finite. Saturation is p95 bandwidth use of 85% or more; a quota finding is 90% used.
-- Limits: the backends are in-memory simulators with the two profiles above, not a PowerScale or VAST API client, and there is no Kubernetes or CSI gRPC server in the loop. State resets on restart.
+**Limits.** No real storage system is contacted. A driver for one would implement the `Driver` interface in `internal/vrec/driver.go`, and none is included. There is no sign-in, and state is lost on restart. Changes run when a button or call asks for them, not on a timer.
 
-| Path | What it holds |
-|---|---|
-| `internal/vrec/driver.go` | driver interface and the simulated backends |
-| `internal/vrec/cluster.go` | manifest, validation, plan, apply, drift |
-| `internal/vrec/telemetry.go` | load model, saturation and quota diagnosis |
-| `internal/vrec/eval.go` | the end-to-end scenario used by `eval` and the tests |
-| `cmd/vrec/web/index.html` | the page |
+**Telemetry.** Load is generated from the volumes on the systems and each claim's kind of work: checkpoint writers burst, datasets read steadily.
+
+**Known faults.** The page can stop updating after **Leave an orphan volume**, until the orphan is pruned, and after the larger quota from step 4 is applied. **Reset demo** clears both. One test and the eval command fail on that quota step.
