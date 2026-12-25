@@ -1,50 +1,89 @@
-# infra-strategy-advisor
+# A planning and on-call workbench for a platform team
 
-[![CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![Live demo](https://img.shields.io/badge/live-demo-2ea44f)](https://infra-strategy-advisor.demo.tanglement.ai)
+[![projects CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![License: Proprietary](https://img.shields.io/badge/license-proprietary-red.svg)](https://github.com/MarcBittner/ai-portfolio/blob/main/LICENSE)
+![Python 3.11](https://img.shields.io/badge/python-3.11-3776ab)
+![FastAPI](https://img.shields.io/badge/framework-FastAPI-009688)
 
-A workbench for the person who decides what a platform organisation does next. It holds one invented fleet: six Kubernetes clusters in three regions, twelve tenant teams. Code works out each team's error budget, what each cost lever is worth in dollars a month, which clusters are close to end of support and in what order to upgrade them, and which teams still use static keys or shared roles. You move three weights (cost, reliability, security) and the roadmap re-ranks. A language model then drafts the recommendation paragraph of the design document, and the page only keeps it if every sentence cites a fact and every number matches the cited fact. A second tab is the on-call side: an agent tests seven possible causes against raw signals, cites its evidence, and proposes a fix that waits for the right approver.
+Whoever runs a shared server platform has to choose what to fix next: cost, reliability or security. This app works out the numbers for an invented set of server clusters, ranks the work, and helps diagnose incidents. A model may write the reasoning, and code checks its citations and figures.
 
-**Live:** https://infra-strategy-advisor.demo.tanglement.ai. The fleet, tenants and incidents are invented.
+**Live demo: [infra-strategy-advisor.demo.tanglement.ai](https://infra-strategy-advisor.demo.tanglement.ai)**
 
-## Try it in three minutes
+The clusters, teams and incidents are invented.
 
-1. **Fleet** opens first. Two tenants, edge-gateway and search-index, are past their 30-day error budget, so the upgrade waves for their clusters are held, while the two clusters close to end of support go first. The cost table prices right-sizing, spot and a commitment top-up.
-2. **Roadmap**: press **Finance-led** (right-sizing rises to the top), then **Security-led** (workload identity does). The commitment top-up never goes ahead of right-sizing and spot, because it is sized on what is left after them.
-3. Press **Draft the design doc**. The model writes the recommendation. The page says which tier answered, and whether the reply passed the check or was rejected and the template shown.
-4. **Incident diagnosis**: pick the first starred case, press **Investigate**, click an evidence chip to see the raw signal or log line. Press **Propose**, then approve as `platform-oncall`.
-5. Pick the starred *oidc_trust* case, propose, and approve as `platform-oncall`: it is refused, because an identity change needs `security-oncall`. Approve as `security-oncall` and the **Approvals** tab shows the audit trail.
-6. Press **Model second opinion** on any case: the model picks a cause from a closed list and the page shows whether it agrees with the tested one. **Eval** shows the offline numbers.
+![The fleet tab with budgets, upgrade waves and costs](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/infra-strategy-advisor/docs/main.webp)
 
-## Why it is built this way
+## Try it
 
-- Code decides, the model narrates. Budgets, dollars, waves, findings, ranking and diagnoses are small tested functions. The model's paragraph is accepted only if each sentence cites a listed fact id and states only numbers that fact contains; its cause pick must be one of a closed list.
-- Strategy is a ranked trade-off, not a list: value per week of effort, weighted by what the reader cares about, with dependencies enforced (a commitment waits for sizing).
-- Reliability gates change. A cluster that holds a tenant with no error budget left is held in the upgrade plan.
-- Risky actions are proposed, approved by the named on-call and logged. Capacity changes above the account cap and identity changes approved by the wrong rota are refused.
-- The demo works with no model at all. The tests and the eval never call one.
+1. Open the page on **1. Fleet**. You see which teams have used up their error budget, the upgrade waves and the monthly savings on offer.
+2. Open **2. Roadmap and design doc** and press **Security-led**. Moving to workload identity goes to the top.
+3. Press **Draft the design doc**. Without a model, the template appears as the recommendation, with a label saying so.
+4. Open **3. Incident diagnosis**, choose the case about billing-sync and press **Investigate**. Click an evidence chip to see the signal behind it.
+5. Press the button that starts with "Propose", then **Approve**. It is refused, because this change needs `security-oncall`. Choose that in the list and approve again.
+
+## Screens
+
+| Tab | What it does |
+|---|---|
+| 1. Fleet | Error budgets, upgrade waves, cost levers and identity findings. |
+| 2. Roadmap and design doc | Six pieces of work, ranked by three weights, with facts, risks and rollout. |
+| 3. Incident diagnosis | Seven possible causes tested against the signals of a case, a proposed fix where one applies and an optional model opinion. |
+| Approvals | Proposals and the log of what happened to them. |
+| Eval | Runs the offline checks on the diagnosis, the ranking and the citation checker. |
+
+## How the AI is kept honest
+
+- **Code ranks the roadmap, and the model writes about it.** The order comes from dollars, points, weeks and your three weights, with all zeros counted as equal. The commitment top-up is not placed ahead of right-sizing and spot. The limit: the points are hand-set.
+- **A drafted recommendation is checked before it is shown.** The check splits the reply where a full stop, ! or ? is followed by a space. Each part needs a fact id from the list. The limit: the check does not read what a sentence claims, numbers written as words pass, and some malformed replies fail the request.
+- **A cause is named only when exactly one test holds.** Otherwise no cause is named and the page says to escalate to a human. The limit: the thresholds are fixed, and the 14 cases were written beside them.
+- **An identity fix needs the security rota.** While a proposal is open, the server refuses approval from the platform rota. The limit: the rota is picked from a list, there is no login, and either rota may reject.
+
+![A refused approval for an identity change](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/infra-strategy-advisor/docs/after.webp)
+
+## Architecture
+
+```mermaid
+flowchart LR
+  B[Browser page] --> A[FastAPI app]
+  F[Invented fleet] --> N[Analyses]
+  A --> N
+  N --> R[Roadmap ranking]
+  A --> T[Seven cause tests]
+  R --> C[Citation check]
+  M[Model, optional] --> C
+  M --> O[Second opinion and brief]
+  T --> Q[Proposals and audit log]
+```
+
+## Stack
+
+| Layer | Choice |
+|---|---|
+| App | Python 3.11 or newer, FastAPI, Pydantic, Uvicorn |
+| Page | One HTML file with its own script |
+| AI | A model behind a chat completions endpoint, set with `LLM_GATEWAY_URL` |
+| Tests | pytest and ruff |
 
 ## Run it
 
-```
-pip install -e ".[dev]"
+Needs Python 3.11 or newer. From this folder:
+
+```bash
+python3 -m venv .venv && . .venv/bin/activate
+pip install -e '.[dev]'
+python -m ruff check src tests && pytest -q
+PYTHONPATH=src python -m stratadv.evaluate
 PYTHONPATH=src uvicorn stratadv.api:app --port 8080
-pytest -q && ruff check src tests
-PYTHONPATH=src python -m stratadv.evaluate        # add --write to refresh eval-report.md
 ```
 
-Set `LLM_GATEWAY_URL` to turn the model on; leave it unset for the deterministic path.
+Open port 8080. Without `LLM_GATEWAY_URL` the template writes the recommendation.
 
 ## Technical details
 
-- **Stack:** Python 3.11, FastAPI, one static page, no database. Approval queue and audit log are in memory and clear on restart. Container: non-root, listens on `$PORT`, `GET /health`, 192 MB.
-- **Fleet** (`fleet.py`): 6 clusters (stage, DR, four prod) with versions and days to end of support, 12 tenants with tier, SLO target, measured availability, CPU requested and p95 used, monthly cost, on-demand share, spot suitability and identity mode.
-- **Budgets** (`analysis.py`): 30-day window; budget minutes = (100 - SLO) % of the window; remaining % from measured availability; `frozen` at or below 0, `watch` below 25%, `no_slo` when none is set.
-- **Cost:** right-sizing brings requests to p95 / 0.65 and realises 80% of the excess cost; spot moves half of the remaining on-demand spend of tier 2-3 spot-safe tenants at a 65% discount; the commitment top-up buys up to 70% of steady on-demand at a 28% discount. Rates are synthetic. Totals use `math.fsum`.
-- **Upgrades:** one minor version per step toward 1.31; order is non-held first, then stage, DR, prod, then fewest tier-1 tenants, then nearest end of support. Clusters with an exhausted budget go last as `hold`.
-- **Identity:** static keys (high above 90 days), shared roles within a cluster, wildcard actions; each finding carries points.
-- **Roadmap** (`roadmap.py`): six initiatives with dollars, reliability points, security points and effort weeks; each axis is normalised to 0-100, weighted, and divided by weeks. `commit` is moved after `rightsize` and `spot` when it would rank earlier.
-- **Design-doc check** (`llm.py`): `check_cited` splits the reply into sentences; each needs a `[F<n>]` that exists, and every number outside the citation must appear in the cited fact. A failed reply is replaced by the template and the page shows why.
-- **Diagnosis** (`triage.py`): 14 seeded incidents (7 classes, 2 variants each) over autoscaler ceiling, fail-closed admission webhook, workload-identity trust mismatch, DNS and connection tracking, a disruption budget blocking drain, a CPU-unlimited neighbour, and expected upgrade maintenance. Exactly one hypothesis must hold, otherwise the result is "unknown: escalate".
-- **Model use:** all calls go through the shared gateway chain (cached, hosted free models, small CPU model, offline text); the page labels the tier that answered and shows when a reply was rejected.
-- **Eval** (`evaluate.py`): diagnosis per class, five roadmap invariants, and the citation checker against eight corrupted drafts plus the template. `eval-report.md` is the committed output; the gate fails the process on any miss.
-- **Limits:** the fleet is static and invented; nothing contacts a cluster or a cloud account; approvals are simulated dry runs.
+- **Error budgets:** a 30-day window. A team is frozen at or below zero and on watch under 25% left. A cluster with a frozen team is held in the upgrade plan.
+- **Cost:** right-sizing aims CPU requests at 65% use and counts 80% of the saving. Spot moves half the remaining on-demand spend of safe lower-tier teams, at a 65% discount. The commitment buys up to 70% of steady on-demand, at a 28% discount. The rates are invented.
+- **Model checks elsewhere:** the incident brief is checked for numbers and length only. The second opinion picks a known cause id found in the reply, even inside "not ...".
+- **What a model receives:** the facts for the draft; the cause, events and findings for a brief; the alert, findings and list of causes for a second opinion; and your address from a forwarding header or the connection.
+- **State:** proposals and the log are in memory, shared by all visitors, and lost on restart.
+- **Not included:** no real cluster or cloud account is contacted, and approvals are dry runs.

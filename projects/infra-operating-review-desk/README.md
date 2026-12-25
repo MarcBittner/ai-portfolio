@@ -1,35 +1,92 @@
-# infra-operating-review-desk
+# A quarterly review desk for an infrastructure team
 
-A core infrastructure team's quarterly review usually means someone reading every incident writeup, then arguing about what to fund. Here a model does the reading, and code does the rest: it works out which risks cannot wait, builds a roadmap that fits the engineer-weeks available, names an owner for each piece, and refuses approval while a critical risk has no answer.
+[![Live demo](https://img.shields.io/badge/live-demo-2ea44f)](https://infra-operating-review-desk.demo.tanglement.ai)
+[![projects CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![License: Proprietary](https://img.shields.io/badge/license-proprietary-red.svg)](https://github.com/MarcBittner/ai-portfolio/blob/main/LICENSE)
+![Python 3.11](https://img.shields.io/badge/python-3.11-3776ab)
+![FastAPI](https://img.shields.io/badge/framework-FastAPI-009688)
 
-The data is a made-up fleet-telemetry platform: four infrastructure domains, eight incidents, three capacity limits, two recovery targets, two cost items and four people on call across timezones. Nothing is real.
+A team lead has to turn a quarter of outages and looming limits into a plan that fits the people available. This app has a model read the incident writeups, then code ranks the work, fills the engineer-weeks and holds back approval while key gaps are open.
 
-**Live:** https://infra-operating-review-desk.demo.tanglement.ai
+**Live demo: [infra-operating-review-desk.demo.tanglement.ai](https://infra-operating-review-desk.demo.tanglement.ai)**
 
-## Try it (about three minutes)
+The platform, the incidents and the people in it are invented.
 
-1. **What cannot wait.** A database volume fills before the fix could land, and two services miss or never tested their recovery target.
-2. **Read incidents with the model.** Each writeup gets a cause from the model and from a set of keyword rules. Agreement is taken; disagreement is left for you, and so is I8, which says too little to classify. The page names the model tier that answered.
-3. **Settle the open ones** from the drop-down. The roadmap updates: its evidence is your incident causes.
-4. **Move the engineer-weeks slider.** Work is deferred, and any critical risk that drops out is listed in red. **explain** asks the model for two sentences; code rejects them if they cite something that is not evidence, add a number, or leave out the owner.
-5. **Approve the plan.** It is blocked until every incident has a cause, every unfunded critical risk has a written acceptance, and every funded item has an owner (the control plane has none). The result is a YAML file that can be reviewed like any other change.
-6. **On-call and ownership.** Two people carry an unsustainable page load, and one domain depends on a single person.
+![The roadmap for the quarter](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/infra-operating-review-desk/docs/main.webp)
 
-## Why it is built this way
+## Try it
 
-- **The model reads, code decides.** Free text is where a model helps. Scores, capacity dates, funding and the approval gate are plain functions.
-- **Two readers.** A small model is often wrong. A second, simple reader turns a quiet error into a visible question.
-- **Not knowing is an answer.** A vague writeup goes to a person instead of getting a confident label.
-- **Risk acceptance is written down.** Not funding something is allowed; not saying so is not.
-- **Small on purpose.** One container, no database, no accounts; your choices live in the page.
+1. Open the page. The top box lists five risks, with the critical ones in red. Below it are eight incidents.
+2. Press **Read incidents with the model**. Each writeup is read by the model and by keyword rules. Without a model, the message says rules only and one incident is left for you.
+3. In the cause list for I8, pick "detection", and pick a cause for any other incident left open. The roadmap updates.
+4. Move the **Engineer-weeks available** slider to 10. A critical risk is listed as not funded. Move it back to 30.
+5. Press **Approve the plan**. It is refused, because one funded item has no owner. Type a name of three characters or more in the box above the button and press it again. The page shows the plan as a YAML file.
+
+## What it does
+
+| Part | What it does |
+|---|---|
+| What cannot wait | Capacity limits and recovery drills, with the critical ones in red. |
+| Read the incidents | The writeups, a cause list for each, and how that cause was reached. |
+| Roadmap for the quarter | The slider, the work marked funded or deferred, and a table by domain. An explain button asks the model about one item. |
+| Approve | Boxes for owners and risk acceptances, and the approve button. |
+| On-call and ownership | Page load per engineer, and domains with no owner or one person. |
+| Check the fallback reader | Scores the keyword rules on labelled writeups. |
+
+## How the AI is kept honest
+
+- **The model alone does not set a cause.** Its label counts when the keyword rules give the same one. If they differ, a person picks. If the model gives no usable label, the rules decide where they can. The limit: the two can agree and both be wrong.
+- **Funding is arithmetic on the causes.** The causes decide each item's incidents, and plain functions rank and fund the work. The limit: the ranking is a simple rule, and fewer weeks can fund an item that more weeks defer.
+- **A model explanation is checked before it is marked accepted.** The check looks for ids outside the facts, missing evidence where the item has incidents or critical risks, new figures, and any owner's name. The limit: it is a rough text match that some wrong text passes, and a rejected text is still shown.
+- **Approval waits for open gaps.** Each incident needs a cause, each unfunded critical risk a written acceptance of 15 characters or more, and each funded item an owner of 3 characters or more. The limit: any words of that length count.
+
+![A refused approval listing what is missing](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/infra-operating-review-desk/docs/after.webp)
+
+## Architecture
+
+```mermaid
+flowchart LR
+  B[Browser page] --> A[FastAPI app]
+  A --> K[Keyword rules]
+  A --> M[Model, optional]
+  K --> R[Agree or ask a person]
+  M --> R
+  R --> B
+  A --> P[Roadmap and approval]
+  P --> B
+  A --> C[Explanation check]
+  M --> C
+```
+
+The page holds the causes and sends them to build the roadmap. A successful new read replaces your picks.
+
+## Stack
+
+| Layer | Choice |
+|---|---|
+| App | Python 3.11 or newer, FastAPI, Pydantic, Uvicorn |
+| Page | One HTML file with its own script |
+| AI | A model behind a chat completions endpoint, set with `LLM_GATEWAY_URL` |
+| Tests | pytest and ruff |
+
+## Run it
+
+Needs Python 3.11 or newer. From this folder:
+
+```bash
+python3 -m venv .venv && . .venv/bin/activate
+pip install -e '.[dev]'
+python -m ruff check src tests && pytest -q
+uvicorn iord.api:app --port 8080
+```
+
+Open port 8080. Without `LLM_GATEWAY_URL` the keyword rules read the incidents.
 
 ## Technical details
 
-- Python 3.11, FastAPI, one static page. API: `GET /health`, `GET /api/state`, `POST /api/read/{incident}` and `POST /api/memo/{item}` (both return a job polled at `GET /api/job/{id}`), `POST /api/plan`, `POST /api/approve`, `GET /api/check`, `GET /api/metrics`.
-- Capacity: weeks to full = floor((limit - used) / weekly growth); critical when that is no more than lead time plus 2 weeks. Recovery: critical when the last drill missed the target or there was no drill.
-- Roadmap value = incident minutes + 60 per critical risk closed + 1 per $1,000 a month saved. Items that close critical risks go first, then value per engineer-week; they are funded greedily while they fit. This is a simple heuristic, not an optimiser.
-- On-call flag: 25 or more pages, or 10 or more at night, in 30 days.
-- Model access goes through the shared llm-gateway (`LLM_GATEWAY_URL`), temperature 0, 6 tokens per label and 90 per explanation. With the gateway offline or unreachable the keyword rules are used and the page says so.
-- `GET /api/check` scores the keyword rules per cause on 14 labelled writeups kept apart from the quarter. Rules and labels have one author, so it is a regression gate, not a measurement.
-- Run: `pip install -e .[dev]`, `uvicorn iord.api:app`, `ruff check src tests`, `pytest -q`.
-- Deploy contract: `Dockerfile`, `$PORT`, `GET /health`, `oracle.conf` (192 MB).
+- **Capacity:** weeks to full is the room left divided by weekly growth, rounded down. It is critical when that is no more than the lead time plus 2 weeks. A recovery drill is critical when it missed its target or was never run.
+- **Ranking:** value is incident minutes, plus 60 for each critical risk closed, plus 1 for each thousand dollars saved a month. Items that close a critical risk go first, then value per engineer-week rounded to one decimal. An item with some value is funded if it still fits.
+- **On call:** flagged at 25 pages or more, or 10 or more at night, in 30 days.
+- **Approval is not an access control:** the server takes the causes and acceptances the browser sends.
+- **Privacy:** no database or login, and your choices are gone on reload. With a model set, the writeup or the item's facts and your address, from a forwarding header or the connection, are sent to it.
+- **Tests:** the fallback score uses 14 labelled writeups written beside the rules, so it guards against regressions.
