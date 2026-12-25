@@ -1,43 +1,90 @@
-# ai-transformation-scoping-agent
+# AI transformation scoping agent
 
-The first week of an AI engagement, as a working tool. A customer describes how its work gets done; the agent finds where AI would change the outcome, ranks the options, builds a prototype for the best one, refuses to call it ready until it passes a gate on messages it has not seen, and says how many hours a week it saves.
+[![Live demo](https://img.shields.io/badge/live-demo-2ea44f)](https://ai-transformation-scoping-agent.demo.tanglement.ai)
+[![projects CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![License: Proprietary](https://img.shields.io/badge/license-proprietary-red.svg)](https://github.com/MarcBittner/ai-portfolio/blob/main/LICENSE)
+[![Python](https://img.shields.io/badge/Python-3776AB?logo=python&logoColor=white)](https://www.python.org/)
+[![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
 
-**Live:** https://scoping-agent.demo.tanglement.ai · Everything is synthetic: three fictional customers, generated messages.
+A business wants to use AI but does not know where to start. This app reads short
+descriptions of how its work gets done, picks the task to automate first, builds a trial
+message sorter for it, and tests it before writing a playbook.
 
-## Try this (about 3 minutes)
+**Live demo: [ai-transformation-scoping-agent.demo.tanglement.ai](https://ai-transformation-scoping-agent.demo.tanglement.ai)**
 
-1. Press **1. Ridgeway: where should AI start?** Four process write-ups are read into numbers (volume, minutes, exception rate, and whether the rules are written down, there is labelled history, an API exists, judgement is involved, the data is regulated). Hover a flag to see the sentence it came from. The biggest time sink, rate quotes, is *not* the pick: it depends on judgement and has no history. The pick is the supplier invoice inbox. The prototype is a message router that sends each message to the right queue; it is marked READY only after it passes the gate on 240 held-out messages, and the page shows hours before and after.
-2. Press **2. Pinecrest: the prototype is blocked, why?** Same flow, different result: BLOCKED. A supplier portal changed its message format after the training export was taken. The diagnosis names the channel, shows the words the model has never seen, and proposes the fix.
-3. Press **3. Apply the fix and re-check.** The fix is 40 newly labelled messages from the new channel. The gate is run again on the same held-out messages and passes.
-4. In section 3, click an example message and press **Route it**. Try a message from the new channel before and after the fix: before, it goes to a person.
-5. Press **4. Show the eval**: reading the write-ups, choosing where to start against a "most hours" baseline, the gate, and diagnosis under injected drift.
+The three customers, their notes and their messages are invented.
 
-Tick the optional box to let a free hosted model word the recommendation and suggest labels for messages the router will not touch. The page says which model answered and discards answers that fail the checks.
+![Candidates ranked by expected hours, with the facts each was read from](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/ai-transformation-scoping-agent/docs/main.webp)
 
-## Why it is built this way
+## Try it
 
-- **Code decides, the model helps.** Facts come from the text by rules, each with its source sentence. Ranking, the gate, the diagnosis and the hours are plain tested code. A model's sentence is kept only if it contains the recommended name and the computed number; its label suggestions go to a person's queue as hints and are never routed automatically.
-- **The most hours is the wrong question.** The score multiplies hours by the chance the work can actually be automated. The eval compares it with the "most hours" pick.
-- **Nothing is ready without a gate.** Precision of automated routes, share routed without a person, the worst single channel, and how many human-only messages (complaints, urgent referrals, fraud tips) slipped into an automated queue.
-- **The impact is measured, and stated with its formula.** Hours after go-live use the measured precision and its conservative bound, including time for spot checks and for fixing wrong routes.
+1. Press **1. Ridgeway: where should AI start?**. The pick is the supplier invoice inbox at 82 expected hours a week, not rate quotes, which take the most hours. The prototype shows READY.
+2. Press **2. Pinecrest: the prototype is blocked, why?**. It shows BLOCKED: a new supplier portal sends a format the sorter has not seen.
+3. Under "Route a message yourself", press **new portal format**, then **Route it**. The message goes to a person.
+4. Press **3. Apply the fix and re-check**, then **Route it** again. After retraining, this example is routed automatically.
+5. Press **4. Show the eval** to see how the reading, the ranking, the gate and the diagnosis score.
 
-## Run locally
+## What it does
+
+| Part | What it does |
+|---|---|
+| Where AI changes the outcome | Ranks four tasks by expected hours, with risks and first-week tasks |
+| Prototype the top candidate | Trains a sorter, tests it on a second set of generated messages, shows READY or BLOCKED |
+| Route a message yourself | Shows which queue a short message would go to, or that a person gets it |
+| Eval | Re-runs the offline tests of the reading, ranking, gate and diagnosis |
+
+## How the AI is kept honest
+
+- **Code picks where to start.** Patterns read each description, and a formula scores it: manual hours, less exceptions, times how automatable the work is. Hover a flag to see the sentence behind it, if one was found. The limit: the patterns were written alongside these descriptions.
+- **No playbook or savings figure until the gate passes.** The gate tests precision, the share routed without a person, the weakest channel, and mistakes on messages only a person should handle. The limit: it lets up to 10% of those through, and the test messages are generated, not real.
+- **Mostly unfamiliar messages go to a person.** The sorter reads runs of the letters a to z. If fewer than half of those words and word pairs were seen in training, it does not route. The limit: familiar words with a new meaning, or text in another script, can get through.
+- **A model's summary is checked before it is shown.** It must contain "start with", the picked name and the hours, and a new number such as 99 gets it dropped. The limit: the check does not read meaning, so "do not start with" would pass.
+- **The model's labels are hints.** For messages the sorter declines, a model may suggest a label. It is listed beside the true one and changes no route.
+
+![A blocked prototype with its failed checks and diagnosis](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/ai-transformation-scoping-agent/docs/after.webp)
+
+## Architecture
+
+```mermaid
+flowchart LR
+  B[Browser page] --> A[FastAPI app]
+  A --> E[Read and rank]
+  A --> P[Message sorter and gate]
+  D[Generated messages] --> P
+  A -->|if ticked| M[Model gateway]
+```
+
+## Stack
+
+| Layer | Choice |
+|---|---|
+| Server | Python 3.11, FastAPI, Pydantic, uvicorn |
+| Sorter | A word-counting text classifier written in this project |
+| Data | Write-ups and message templates in the source, kept in memory |
+| Page | One static HTML file with inline script |
+| AI | An optional model gateway, called over HTTP |
+| Tests | pytest and an offline eval |
+| Packaging | Dockerfile |
+
+## Run it
+
+Needs Python 3.11 or newer and a shell that runs `run.sh`.
 
 ```bash
 cd projects/ai-transformation-scoping-agent
 ./run.sh setup
-./run.sh serve     # http://127.0.0.1:8051
 ./run.sh test
 ./run.sh eval
+./run.sh serve
 ```
+
+The app is then on port 8051 unless `PORT` is set. Set `LLM_GATEWAY_URL` to enable the checkbox for the model. Without it the box is greyed out.
 
 ## Technical details
 
-- Python 3.11, FastAPI, pydantic; static page, no build step; in-memory data, no database. `Dockerfile`, serves on `$PORT`, `GET /health`, 256 MB.
-- `data.py`: three customers, twelve process write-ups with hand-written truth, and seeded message generators per channel (email, portal, phone note, OCR with noise, and a coded portal format). Train, held-out and fix-batch splits are generated separately; the new channel exists only in the held-out set and the fix batch.
-- `extract.py`: regex extraction of volume (normalised to a week), minutes, exception percent, and five flags with negation handling ("no API", "nothing is written down"); every value carries its sentence and is checked to appear in it.
-- `score.py`: expected hours = manual hours x (1 - exception rate) x feasibility, feasibility weights 0.30 history, 0.25 written rules, 0.20 API, 0.15 not judgement, 0.10 not regulated. Risks and first-week tasks derived from the same facts and the stakeholder notes.
-- `prototype.py`: multinomial naive Bayes over word unigrams and bigrams. A message is routed automatically only if its class is automatable, at least half its words were seen in training, and the margin over the runner-up clears a threshold tuned on a development slice for 97% precision; a human-only runner-up demands four times the margin. Gate: precision >= 0.95, routed without a person >= 0.65, worst channel >= 0.40, human-only auto-routed <= 10%. Diagnosis: a channel whose automated share is under half the median of the others is input drift, with its unseen words; otherwise the largest confusion pair. Wilson lower bound on precision. Impact formula is returned with the numbers.
-- `assist.py`, `llm.py`: shared gateway client (`LLM_GATEWAY_URL`, visitor id forwarded). Three abstained messages at most go to the model per click; a 429 stops further calls; offline-tier replies are discarded; the small-model label is shown.
-- `evaluate.py`: extraction against the hand-written truth (12 write-ups) and against 3 differently phrased write-ups; ranking 3/3 against a most-hours baseline; four gate cases; nine fault injections (a channel's messages re-encoded in an unseen format), each must fail the gate and be diagnosed to the right channel. The write-ups, rules and generator were authored together, so this is a regression guard, not a benchmark; synthetic messages are cleaner than a real export.
-- Limits: classification of short messages only; the prototype does not call the customer's systems; no authentication or tenant isolation, since all data is fictional and read-only.
+- **Scoring:** feasibility weights are 0.30 for labelled history, 0.25 written rules, 0.20 an API, 0.15 no judgement needed and 0.10 not regulated.
+- **Gate, on figures rounded to three places:** precision at least 0.95, routed without a person at least 0.65, weakest channel at least 0.40, human-only messages auto-routed at most 0.10.
+- **Data:** each customer has 360 training, 240 held-out and 40 fix messages, generated from seeds.
+- **Hours:** the savings figure is a formula on the measured precision, with time for spot checks and wrong routes. Nothing is measured on real work.
+- **Privacy:** there is no sign-in and no database. With the box ticked, the model gateway is called with a visitor id taken from the request.
+- **Limits:** short messages only. The sorter calls no customer system.
