@@ -1,6 +1,6 @@
 # Claims
 
-Checked against a local build driven with Chromium and direct requests. The live address was not reachable from the network used.
+Checked against the code, a local build, direct requests, and the Try it steps on the live address driven with Chromium.
 
 - "**A cluster that fails a check is not synced.**" | internal/desk/state.go:274 | Sent a sync request past the disabled button: 409, "sync blocked: this cluster fails preflight". The fixes write to the cluster in internal/desk/state.go:182, which is the stated limit.
 - "**Sync compares the manifest with what exists.**" | internal/desk/state.go:211 | Deleted an export: the plan listed one call, and Sync restored it with no manifest change.
@@ -14,7 +14,6 @@ Checked against a local build driven with Chromium and direct requests. The live
 
 ## Not run
 
-- The Try it steps on the live address: the network refused it. They were run on a local build.
 - The `git clone` line: the project was run from an existing checkout.
 - The Docker image: no Docker daemon was available.
 

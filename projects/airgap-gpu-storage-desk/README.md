@@ -7,8 +7,8 @@
 [![HTML](https://img.shields.io/badge/HTML-E34F26?logo=html5&logoColor=white)](https://developer.mozilla.org/en-US/docs/Web/HTML)
 
 AI training needs fast shared storage. On a cluster with no internet access, installing it often fails, and later it is
-hard to say why it is slow. This app checks that a cluster is ready, creates the storage from a reviewed file,
-and names the part that holds each volume back: the client, the network or the storage system.
+hard to say why it is slow. This app checks that a cluster is ready, creates the storage from a manifest,
+and names the part that holds a slow volume back: the client, the network or the storage system.
 
 **Live demo: [airgap-gpu-storage-desk-demo.tanglement.dev](https://airgap-gpu-storage-desk-demo.tanglement.dev)**
 
@@ -29,10 +29,10 @@ The clusters, storage systems and speeds are invented and simulated.
 | Part | What it does |
 |---|---|
 | Preflight | Checks the driver images, the trusted certificate authority and the address on the storage certificate |
-| Sync | Lists the calls that would bring the cluster in line with the manifest, then applies them |
+| Sync | Lists the calls needed to match the manifest, and applies them when you press **Sync cluster** |
 | Volumes and data path | Shows what each job needs, what it gets, and the delay in each layer |
-| Findings | Names the slow layer, gives the sum behind it and offers a change |
-| Calls made | A log of storage driver calls and host changes, newest first |
+| Findings | Names the slow layer and why, and often offers a change |
+| Calls made | The latest sync calls and snapshots, newest first |
 | Manifest | The Kubernetes YAML for the current revision |
 
 ## Why it is built this way
@@ -40,7 +40,7 @@ The clusters, storage systems and speeds are invented and simulated.
 - **A cluster that fails a check is not synced.** The server refuses the sync, not only the button. A missing image is cheaper to find before the rollout than during it. Limit: the checks cover three known problems, and their fixes change the simulated cluster directly, without a manifest revision.
 - **Sync compares the manifest with what exists.** It does not trust what was sent last time, so an export deleted by hand shows up as work to do. Limit: the drift you can cause here is that one deletion.
 - **A speed fix is a change to the manifest.** The button adds a revision, and the cluster changes at the next sync. The file stays the record of what should run. Limit: the revisions are a list in memory, not a Git repository, and no one has to review them.
-- **The diagnosis is plain arithmetic.** It compares what the job needs with what the client and then the network can carry, and blames the first that is too small. If both are enough, it blames the storage. Limit: a second problem stays hidden until the first is fixed. A bandwidth limit set below a job's need, possible only through the API, is wrongly reported as a full storage system.
+- **The diagnosis is plain arithmetic.** A deleted export is blamed on storage. Otherwise it compares what the job needs with what the client and then the network can carry, and blames the first that is too small. If both are enough, it blames the storage. Limit: a second problem stays hidden until the first is fixed. When the client and network are big enough, a bandwidth limit set below a job's need, possible only through the API, is wrongly reported as a full storage system.
 
 ![The storage system at its limit, with the volume that takes too much](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/airgap-gpu-storage-desk/docs/after.webp)
 
@@ -84,10 +84,10 @@ PORT=8080 go run ./cmd/desk   # then open http://localhost:8080
 ## Technical details
 
 - **Model:** a node moves 300 MB/s per connection. Its network link carries 1200 MB/s at MTU 9000, or 700 at 1500. When the volumes ask for more than the storage system has, each is cut by the same share. The delays are illustrative.
-- **Driver calls:** the log uses the names of the Container Storage Interface, such as `CreateVolume` and `NodeStageVolume`. No driver is called.
+- **Driver calls:** volume calls in the log use names from the Container Storage Interface, such as `CreateVolume` and `NodeStageVolume`. No driver is called.
 - **YAML:** `GET /api/manifests?cluster=gpu-train` returns the manifest as text.
 - **Rules:** a volume can grow but not shrink. A snapshot is only a name in a list.
 - **Files:** `state.go` holds checks and sync, `datapath.go` the model and the diagnosis, `manifests.go` the YAML.
 - **Data:** state is in memory and shared by visitors. **Reset demo** restores it.
-- **Tests:** the guided path from refused sync to restored export, a bandwidth limit, and the web routes.
+- **Tests:** the guided path from refused sync to restored export, a bandwidth limit, and some of the web routes.
 - **Not included:** a real cluster, a real storage system, Terraform and sign-in.
