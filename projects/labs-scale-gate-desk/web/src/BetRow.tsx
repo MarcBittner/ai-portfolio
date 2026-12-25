@@ -26,6 +26,8 @@ export function BetRow({ bet, row, plan, names, busy, open, group, onToggle, onC
   const [error, setError] = useState("");
   const here = useRef<HTMLDivElement>(null);
   const was = useRef(group);
+  const alive = useRef(true);
+  useEffect(() => { alive.current = true; return () => { alive.current = false; }; }, []);
   useEffect(() => {
     if (open && was.current !== group) here.current?.scrollIntoView({ block: "start" });
     was.current = group;
@@ -44,6 +46,7 @@ export function BetRow({ bet, row, plan, names, busy, open, group, onToggle, onC
     setError("");
     try {
       const r = await api.read(text);
+      if (!alive.current) return;
       setReading(r);
       await onEvidence(text, fullEvidence(r.evidence));
     } catch (e) {

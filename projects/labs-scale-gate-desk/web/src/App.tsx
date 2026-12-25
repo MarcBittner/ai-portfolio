@@ -44,6 +44,8 @@ export function App() {
   const flight = useRef<AbortController>();
   const good = useRef<Portfolio | null>(null);
   const refused = useRef(false);
+  // A reading can take a while; its result belongs to the page as it is then, not as it was.
+  const latest = useRef<Portfolio | null>(null);
   const [round, setRound] = useState(0);  // a new set of bets starts with fresh rows
 
   const weighHires = async (f: Portfolio, p: Plan, signal: AbortSignal) => {
@@ -68,6 +70,7 @@ export function App() {
     setError("");
     setCopied("");
     setFolio(next);
+    latest.current = next;
     try {
       const p = await api.plan(next, mine.signal);
       if (mine.signal.aborted) return false;
@@ -84,13 +87,14 @@ export function App() {
       setBusy(false);
       refused.current = e instanceof ApiError && (e.status === 409 || e.status === 422);
       setError(e instanceof ApiError ? e.message : "The desk could not answer. Try again in a moment.");
-      if (good.current) setFolio(good.current);
+      if (good.current) setFolio((latest.current = good.current));
       return false;
     }
   }, []);
 
   const reset = useCallback(async () => {
     setOpen(null);
+    setBusy(true);
     try {
       if (await change(await api.sample(), false)) setRound((n) => n + 1);
     } catch (e) {
@@ -201,7 +205,7 @@ export function App() {
                     <BetRow key={`${round} ${r.id}`} bet={bet} row={r} plan={plan} names={names} busy={busy} open={open === r.id} group={g.key}
                       onToggle={() => setOpen(open === r.id ? null : r.id)} onCall={(c) => setCall(r.id, c)}
                       onEvidence={(update, evidence) =>
-                        change({ ...folio, bets: folio.bets.map((b) => (b.id === r.id ? { ...b, update, evidence } : b)) })} />
+                        change({ ...latest.current!, bets: latest.current!.bets.map((b) => (b.id === r.id ? { ...b, update, evidence } : b)) })} />
                   );
                 }),
             ];
