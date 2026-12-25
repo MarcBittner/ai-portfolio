@@ -1,33 +1,84 @@
-# MCP fleet control plane
+# Repair a cluster of tool servers, with code checking each fix
 
-A small control plane for a fleet of tenant tool servers (MCP servers). It places each customer's servers on nodes across three zones, keeps working when a node or a whole zone disappears, and writes the Nomad job files and Terraform node map from the live placement. When something breaks, a language model proposes the one fix to make, and code checks that proposal on a copy of the cluster before a person approves it.
+[![Live demo](https://img.shields.io/badge/live-demo-2ea44f)](https://mcp-fleet-control-plane.demo.tanglement.ai)
+[![projects CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![License: Proprietary](https://img.shields.io/badge/license-proprietary-red.svg)](https://github.com/MarcBittner/ai-portfolio/blob/main/LICENSE)
+[![Go 1.22](https://img.shields.io/badge/Go-1.22-00ADD8?logo=go&logoColor=white)](https://go.dev/)
 
-Live demo: https://mcp-fleet-control-plane.demo.tanglement.ai
+A company hosts tool servers for several customers, and a machine or a whole zone can stop at any time. This app shows what broke, lets a language model suggest one fix, and has code try the fix on a copy before a person approves it.
 
-## Try it (3 minutes)
+**Live demo: [mcp-fleet-control-plane.demo.tanglement.ai](https://mcp-fleet-control-plane.demo.tanglement.ai)**
 
-1. **Break something.** Open the page: "Zone c loses power" is loaded. Four nodes are down and two instances have nowhere to run.
-2. **Ask the copilot.** The page shows who answered (the model or the built-in planner), what it said, and the checker's verdict: problems before and after, instances touched. If the model's answer is not a valid action, or the checker refuses it, the page says so and shows the rule planner's answer instead.
-3. **Approve, repeat.** Approve the action; the audit log records it. Ask again until the cluster is green.
-4. **Wrong proposals.** "Unknown node", "40 replicas" and "Drain busiest node" are refused, each with the reason.
-5. **Other incidents.** A single node loss (nothing to do, the scheduler already healed it), a tenant moving to dedicated hosting, a scale request the pool cannot hold, a patch window.
-6. **Eval and Export.** Eval shows per-class numbers. Export shows the Nomad jobs and Terraform for the current state.
+The customers, servers and incidents are all invented.
 
-All data is synthetic.
+![A zone outage with the stranded servers and a proposed fix](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/mcp-fleet-control-plane/docs/main.webp)
 
-## Why it is built this way
+## Try it
 
-- Placement, failure handling and every verdict are plain Go code. The model only picks among five named actions; it never edits cluster state.
-- A proposal is simulated on a copy first. It is refused if it names a node or workload that does not exist, leaves problems behind, or touches more than 8 instances at once.
-- The page works with no model at all, and labels which tier answered when one does.
+1. Open the page. The incident "Zone c loses power" is loaded and shows 4 problems, two of them server copies with nowhere to run.
+2. Press **Ask copilot** and wait, up to a minute if the model is small. You see the proposed action, who wrote it and the checker's verdict.
+3. Press **Use rule planner**, then **Approve and apply**. The action appears under **Audit log** and the page reads "All instances placed, no problems."
+4. Press **Reset**, then **Unknown node**, **40 replicas** and **Drain busiest node**. In this incident the checker refuses each one and says why.
+5. Open the **Eval** tab for the scored incidents, and **Export** for the Nomad jobs and Terraform built from the placement when you open it.
+
+## What it does
+
+| Part | What it does |
+|---|---|
+| Incident | Ten ready incidents: node loss, zone outage, tenant isolation, scaling and patching |
+| Cluster | Shows 12 nodes in 3 zones, what runs on each and the problems found |
+| Copilot | Proposes one of five actions: drain, pause, scale, isolate or do nothing |
+| Audit log | Lists the actions you have approved |
+| Eval | Runs the rule planner on the incidents and tries good and bad proposals |
+| Export | Writes Nomad job files and a Terraform node map |
+
+## How the AI is kept honest
+
+- **Code judges a proposal before you can approve it.** The action is applied to a copy, then the copy is checked. It is refused if it is invalid, fails to reduce a broken cluster's problem count, breaks a clean one, or moves, starts or stops more than 8 instances. The limit: the checker counts problems, not their weight. It accepts pausing a top priority server if that lowers the count.
+- **A bad model answer gives way to the rule planner.** If the reply has no action, the checker refuses it, or the model cannot be reached, the page says so and shows the planner's action. The limit: only the first line the parser takes as an action is read.
+- **The model sees a short summary.** It gets the incident log, down and cordoned nodes, up to six problems and the workload list, and no other cluster data. The limit: further problems reach it only as a count.
+- **The server replays your approvals each time.** The browser sends the incident and the approved actions, and they are judged again, at most 12 of them. The limit: approval is a button in the browser, so it records no person, and a reload clears it.
+
+![The checker refusing a wrong proposal](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/mcp-fleet-control-plane/docs/after.webp)
+
+## Architecture
+
+```mermaid
+flowchart LR
+  B[Browser] --> S[Go server]
+  S --> C[fleet: placement and checks]
+  S --> R[rule planner]
+  S -->|LLM_GATEWAY_URL| M[Model gateway]
+  M --> J[judge on a copy]
+  R --> J
+  S --> X[export: job and node files]
+```
+
+## Stack
+
+| Layer | Choice |
+|---|---|
+| Server | Go 1.22, standard library only |
+| Page | HTML, CSS and plain JavaScript built into the program with `embed` |
+| Model | A chat endpoint set by `LLM_GATEWAY_URL`, if you have one |
+| Storage | None; state is rebuilt from the request |
+
+## Run it
+
+Needs Go 1.22 or newer.
+
+```bash
+go test ./...
+go run ./cmd/fleetplane eval
+go run ./cmd/fleetplane   # then open http://localhost:8080
+```
+
+Without `LLM_GATEWAY_URL` the rule planner answers. `PORT` changes the port.
 
 ## Technical details
 
-- Go 1.22, standard library only. State is derived on every request from a scenario plus the list of approved actions, so the server keeps nothing between requests. The browser UI is plain HTML and JavaScript embedded in the binary. Container: static binary on distroless, 96 MB limit.
-- `internal/fleet/place.go`: instances are ordered by priority; an instance stays where it is while its node is up, so a failure moves only that node's instances. New instances go to a node that is up, not cordoned, fits CPU and memory, holds no other replica of the same workload, and respects dedicated-tenant isolation; ties prefer an unused zone, then a node already hosting the tenant, then a hash. `Check` reports overcommit, unplaced instances, isolation breaches, instances on cordoned nodes, and replicas confined to one zone. `Headroom` kills each node in turn and reports those whose loss strands an instance.
-- `internal/fleet/action.go`: actions are `drain`, `pause`, `scale`, `isolate`, `noop`. `ParseAction` extracts the first action-shaped line from free text. `Judge` applies the action to a clone and accepts it only if it improves the problem count (or keeps a clean cluster clean) within the blast-radius limit.
-- `internal/fleet/plan.go`: the rule planner (isolate on breach, drain a cordoned node, scale a requested workload to the largest size that fits, otherwise pause the workload whose pause removes the most problems, lowest priority first). The model sees only a short text summary.
-- `internal/fleet/export.go`: Nomad HCL per workload (`distinct_hosts`, datacenter spread, pool constraint) and a Terraform node map with `for_each` over active nodes.
-- `internal/llm`: client for the shared OpenAI-compatible gateway (`LLM_GATEWAY_URL`). HTTP 429 and errors fall back to the rule planner and are labelled.
-- Tests: `go test -race ./...`. Eval: `go run ./cmd/fleetplane eval` runs ten incidents in five classes through the planner and checker (first action right, cluster cleared), eight wrong proposals that must all be refused, three good ones that must be accepted, and six reply-parsing cases; it exits non-zero on any miss.
-- Run: `./run.sh` or `docker build -t mcp-fleet-control-plane . && docker run -p 8080:8080 mcp-fleet-control-plane`. `GET /health` returns `ok`.
+- **Placement:** when a node fails, instances on other nodes stay put. A new one needs a node with room that holds no other copy of the same server, and dedicated customers do not share. Ties go first to a zone with fewer copies.
+- **Rule planner:** fixes isolation first, then drains cordoned nodes. For copies with no place it shrinks a requested scale-up or pauses a workload.
+- **Export:** the files are text to read or copy. The app does not run them or connect to a real cluster.
+- **Data handling:** nothing is saved. The model call carries an id read from the request headers or the connection.
+- **Not included:** sign-in, real nodes, live metrics.

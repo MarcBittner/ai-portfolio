@@ -1,52 +1,84 @@
-# multi-silicon-gpu-cloud-console
+# One console for GPU clusters across providers
 
-![The fleet: every cluster from every provider on one screen](docs/screenshot.png)
+[![Live demo](https://img.shields.io/badge/live-demo-2ea44f)](https://multi-silicon-gpu-cloud-console.demo.tanglement.ai)
+[![projects CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![License: Proprietary](https://img.shields.io/badge/license-proprietary-red.svg)](https://github.com/MarcBittner/ai-portfolio/blob/main/LICENSE)
+[![Go 1.22](https://img.shields.io/badge/Go-1.22-00ADD8?logo=go&logoColor=white)](https://go.dev/)
+[![TypeScript](https://img.shields.io/badge/TypeScript-3178C6?logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
 
-A console for an AI cloud that runs Kubernetes GPU clusters across regions, cloud providers and its own data center, on mixed silicon (H100, A100, MI300X). It shows every GPU as one fleet with per-node utilization, turns raw GPU alerts into a few incidents, cordons and taints idle nodes, recalls capacity for a large job next to its data, and keeps each customer's clusters walled off.
+A company that rents out AI computing has GPU machines at several providers and in its own site, and idle ones cost money. This app shows them as one fleet, lends out idle machines, takes them back for a large job, and turns many hardware alerts into a few problems.
 
-**Live:** https://multi-silicon-gpu-cloud-console.demo.tanglement.ai (synthetic clusters, no real GPUs or money; your session is private to you)
+**Live demo: [multi-silicon-gpu-cloud-console.demo.tanglement.ai](https://multi-silicon-gpu-cloud-console.demo.tanglement.ai)**
 
-## Try it in three minutes
+The clusters, usage, prices, buyer and people are invented.
 
-1. **See the fleet.** Four clusters, 144 GPUs, what each node is doing and what the idle ones cost this week.
-2. **Press Sell idle GPUs.** Idle nodes are cordoned and rented to a simulated buyer. The broken node and the on-site cluster with restricted data are left alone, and the node with a booked job is only sold until that job needs it.
-3. **Press Find me GPUs.** The box already says "I need 16 H100s for 8 hours tonight to finetune on the speech corpus". They are rented out, so it tells you which two to take back, next to where the data already is. Take them back, then run the job.
-4. **Press Try restricted data.** The job can only go to the site the data is not allowed to leave.
-5. **A quieter pager.** 94 raw alerts are three problems, two worth waking someone for. Cordon a node and draft the customer update.
-6. **Walls between customers.** Try to open another company's cluster, then switch person to see what a researcher or a finance user can and cannot do.
+![The fleet of four clusters with what each machine is doing](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/multi-silicon-gpu-cloud-console/docs/main.webp)
 
-## Why this fits a GPU cloud platform engineer role
+## Try it
 
-- **Multi-cluster operation from one place.** Four clusters at three providers and one data center, each read through the Kubernetes node and `batch/v1` Job APIs, shown as one fleet with GPU utilization per node.
-- **Scheduling with taints and cordons.** Lending and recalling capacity is done with cordon plus a `NoSchedule` taint and reversed exactly, the same levers used to steer GPU workloads with node affinity and tolerations.
-- **Placement next to the data.** A request for GPUs is placed on the cluster that already holds the dataset, and data that must not leave a site keeps the job there.
-- **GPU fault monitoring and alerting.** 94 raw alerts (GPU Xid errors, node not ready, evictions, zero GPU utilization, thermal throttling) are grouped into three incidents, two of them worth paging for; the operator cordons the node and drafts the customer update.
-- **Tenant isolation.** Every read and write is scoped to the signed-in organization; another customer's MI300X cluster answers "not found".
+1. Open the page. The tiles show 4 clusters with 144 GPUs, and the pager section reads 94 raw alerts grouped into 3 problems.
+2. Press **Sell idle GPUs**. A table lists the machines rented to a simulated buyer. The broken machine and the site with restricted data are not in it.
+3. Press **Find me GPUs** for the request already typed. It says which rented machines to take back. Press **Take them back**, then the run button that appears.
+4. Press **Try restricted data**. Only the site the data is not allowed to leave fits.
+5. Press "Cordon node" on a paging alert, then **Draft the customer update**. Then press **Try to open another company's cluster**, which answers not found.
 
-## Why it is built this way
+## What it does
 
-- **The model reads, code decides.** A model turns the sentence into a request. Code rejects the reading if a GPU type, count, hour figure or dataset is not in your words, and then fixed rules take over. Placement, selling and recall are never the model's call. The screen always says which one answered.
-- **A customer update cannot invent numbers.** A drafted message is thrown away if it contains a number the alert does not.
-- **One door to every cluster.** Each read and write looks the cluster up inside the signed-in person's organization, so another customer's cluster answers "not found", not "forbidden".
-- **Selling capacity must be safe to undo.** Selling cordons and taints the node; recall reverses exactly that.
+| Part | What it does |
+|---|---|
+| See the whole fleet | Each cluster, its machines and their use over four days |
+| Sell the idle hours | Offers idle machines on a simulated marketplace and takes them back |
+| Ask for GPUs in plain words | Takes a request for H100 or A100 GPUs in a sentence |
+| A quieter pager | Groups alerts by machine, with a likely cause, advice and a customer update |
+| One login, strict walls between customers | Switches between people with different roles and shows an audit log |
 
-## What is simulated
+## How the AI is kept honest
 
-The clusters, utilization history, alerts, prices, marketplace buyer and sign-in are made up. The cluster API is an in-memory server that speaks the Kubernetes REST paths and object shapes; no real cluster is contacted. State lives in memory; there is no database. Sign-in lets you pick a person, standing in for an identity provider.
+- **Code, not the model, decides where a job goes.** For a job, the model only turns your sentence into a GPU type, count, hours and dataset. The limit: the fixed checks below can still let a wrong reading through, so read the line above the table.
+- **A model's reading is checked against your words.** The GPU type must appear and the dataset must match a plain text match. The limit: swapped numbers pass, and the fixed rules that take over are not checked this way.
+- **A model draft is screened for new numbers.** Its runs of digits must be in the facts, and it must name the machine or cluster and end with a full stop. The limit: numbers split by commas, written as words or in other scripts can pass, and meaning is not checked.
+- **Another company's cluster is not found.** A cluster is looked up inside the signed-in person's company. The limit: sign-in is a list of people to pick from, so this shows the rule and is not real security.
+
+![A request that needs rented machines taken back](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/multi-silicon-gpu-cloud-console/docs/after.webp)
+
+## Architecture
+
+```mermaid
+flowchart LR
+  B[Browser console] --> S[Go server]
+  S --> A[authz: signed tokens and roles]
+  S --> F[fleet: offers, placement, alerts]
+  S --> M[assist: model calls and checks]
+  F --> K[kube: client and in-memory API]
+  M -->|LLM_GATEWAY_URL| G[Model gateway]
+```
+
+## Stack
+
+| Layer | Choice |
+|---|---|
+| Server | Go 1.22, standard library only |
+| Page | TypeScript compiled to one script, built into the program with `embed` |
+| Cluster API | An in-memory server with node and `batch/v1` Job paths |
+| Model | A chat endpoint set by `LLM_GATEWAY_URL`, if you have one |
+
+## Run it
+
+Needs Go 1.22 or newer and Node with npx.
+
+```bash
+go test ./...
+npx -y -p typescript@5.6.3 tsc --strict --target es2020 --lib es2020,dom cmd/fleetconsole/web/app.ts
+go run ./cmd/fleetconsole   # then open http://localhost:8080
+```
+
+Without `LLM_GATEWAY_URL` fixed rules read requests and write updates. `PORT` changes the port.
 
 ## Technical details
 
-Go (standard library only) with a TypeScript console compiled in the image build.
-
-| Path | What it does |
-|---|---|
-| `internal/kube` | Client for nodes (list, cordon, taint) and `batch/v1` Jobs, plus the in-memory API server |
-| `internal/fleet` | Organization scoping, idle detection, offer and recall, placement, alert grouping, audit |
-| `internal/authz` | Signed identity tokens, group to role mapping per organization |
-| `internal/assist` | Model calls and the checks on their answers |
-| `internal/server` | HTTP API, one private copy of the demo per visitor |
-| `cmd/fleetconsole/web` | The console |
-
-Run the tests: `go test ./...`
-
-Run it: `docker build -t fleet . && docker run -p 8080:8080 fleet`. Set `LLM_GATEWAY_URL` to an OpenAI-compatible endpoint for the model; without it the rules answer and the screen says so.
+- **Selling:** selling cordons and taints the node. Taking it back clears both, including a cordon someone else set meanwhile.
+- **Cost:** counts the hours needed to copy data to the cluster. Later bookings are not checked.
+- **Alerts:** one problem per machine, with the cause picked by fixed rules from its signals.
+- **Roles:** admins hold each permission. Operators run jobs and cordon. Researchers run jobs. Finance sees spend and the audit log.
+- **State:** each browser gets its own copy of the demo in memory, and old copies are dropped. There is no database.
+- **Not included:** real clusters, a real marketplace, a real identity provider and money.
