@@ -1,44 +1,89 @@
-# spec-to-agent-task-planner
+# From a written spec to a plan for coding agents
 
-![Written spec to a safe plan for coding agents](docs/screenshot.png)
+[![Live demo](https://img.shields.io/badge/live-demo-2ea44f)](https://spec-to-agent-task-planner.demo.tanglement.ai)
+[![projects CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![License: Proprietary](https://img.shields.io/badge/license-proprietary-red.svg)](https://github.com/MarcBittner/ai-portfolio/blob/main/LICENSE)
+[![Python](https://img.shields.io/badge/Python-3.11-3776AB?logo=python&logoColor=white)](https://www.python.org/)
+[![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
 
-Teams that let coding agents build real parts of a product start from a written spec. This page takes a spec (requirements with the files they touch, what each needs, and how to tell it is done) and produces a plan: tasks for agents, in dependency order, with parallel waves. A model proposes the split; code checks it before any agent would start, and rejects a plan that would let two agents edit one file at once, skip a dependency, touch a file the spec never named, or let an agent edit a migration. Starting the agents is simulated.
+For a team that hands parts of a product to coding agents. Two agents can collide on one file or
+build on work that does not exist yet. This app turns a spec into an ordered plan and checks the
+plan before any agent would start.
 
-**Live:** https://spec-to-agent-task-planner.demo.tanglement.ai · all data is generated and fictional; approving simulates the change.
+**Live demo: [spec-to-agent-task-planner.demo.tanglement.ai](https://spec-to-agent-task-planner.demo.tanglement.ai)**
 
-## Try this (about three minutes)
+All specs and files are invented, and starting the agents is simulated.
 
-1. **CSV export.** Press "Run it": four tasks in two waves. The button waits for the endpoint, the tests wait for the endpoint and the writer. Press "Start the agents (simulated)".
-2. **Status column.** The migration is a protected path, so it is assigned to a human and the plan adds a review step before merge.
-3. **Shared router.** Two requirements that look independent both edit one file; the plan runs them one after the other.
-4. **Circular spec and untestable requirement.** No plan: the spec is sent back to a human with the reason. Agents are not started on a spec that cannot be checked.
-5. **Bad proposals.** Six wrong plans (a cycle, a missed requirement, an invented file, a skipped dependency, a parallel edit, an agent on a migration). Each is rejected with the reason.
+![A written spec and the verified plan beside it](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/spec-to-agent-task-planner/docs/main.webp)
 
-## Why it is built this way
+## Try it
 
-- The expensive failure with coding agents is not a bad line of code, it is two agents colliding or building on something not yet built. Those are checkable before a single agent runs.
-- The model does the judgment-heavy part (how to split); code owns the properties that must always hold.
-- A spec that is circular or has no acceptance criterion gets no plan, because an agent cannot know it is done.
+1. With the CSV export case selected, press **Run it**. You get four tasks in two waves. Press **Start the agents (simulated)**.
+2. Choose **Add a status column to orders** and press **Run it**. The migration goes to a human, with a review step before merge.
+3. Choose **Two features edit the same router** and press **Run it**. The two tasks run one after the other.
+4. Choose **A spec that depends on itself**, then **A requirement nobody can test**, running each. No change is proposed.
+5. Under Bad proposals, press each button. Each wrong plan is rejected with the reason.
 
-## Run it locally
+## What it does
 
-```bash
-cd projects/spec-to-agent-task-planner
-pip install -e ".[dev]"
-PYTHONPATH=src uvicorn gate.api:app --port 8080
-PYTHONPATH=src python -m gate.evaluate      # exits 1 if the gate fails
-pytest -q
+| Part | What happens |
+|---|---|
+| Cases | Five written specs with files, needs and acceptance lines |
+| Run it | Code checks the plan |
+| Ask the model first | For a spec that can be planned, a model proposes the split |
+| Bad proposals | Six hand-made wrong plans |
+| Audit | Approvals and rejections |
+| Eval | The cases and bad plans judged again, with no model |
+
+## How the AI is kept honest
+
+- **A model plan is checked before it is shown as the plan.** It is checked for missing requirements, cycles, files outside the requirements and skipped needs, though not in every arrangement. The checks do not judge whether the split is a good one.
+- **Shared files force an order.** Two tasks listing the same file must run one after the other. Paths are compared as text, and edits an agent makes outside its list are not seen.
+- **Migrations and infrastructure go to a human.** A plan that gives a file under `migrations/` or `infra/` to a coding agent is rejected. Other risky paths are not on the list.
+- **A spec that cannot be checked gets no plan.** A circular spec or a requirement with an empty acceptance line stops before planning. A vague acceptance line passes.
+
+![The plan for the status column with the migration given to a human](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/spec-to-agent-task-planner/docs/after.webp)
+
+## Architecture
+
+```mermaid
+flowchart LR
+  B[Browser] --> A[FastAPI app]
+  A --> R[Rule based split]
+  A -.->|spec text| M[Language model gateway]
+  R --> V[Plan checks]
+  M -.->|proposal| V
+  V --> P[Waves and plan]
+  P --> H[Human approves]
 ```
 
-Set `LLM_GATEWAY_URL` to turn on "Ask the model first". Everything else is identical without it.
+## Stack
+
+| Layer | Choice |
+|---|---|
+| Server | Python, FastAPI, pydantic, uvicorn |
+| State | In memory |
+| Page | One static HTML file |
+
+## Run it
+
+Needs Python 3.11 or later.
+
+```bash
+pip install -e ".[dev]"
+pytest
+export PYTHONPATH=src
+python -m gate.evaluate
+uvicorn gate.api:app --port 8080
+```
+
+Then open http://localhost:8080. Set `LLM_GATEWAY_URL` to the base address of an OpenAI-compatible gateway that needs no model name or key.
 
 ## Technical details
 
-- **Stack:** Python 3.11, FastAPI, one static page. State is in memory; 256 MB container, `GET /health`, `$PORT`.
-- **Checks** (`domain.py`): task ids unique; dependencies exist; graph acyclic; every requirement covered; tasks use only files their requirements name; each spec dependency is a path in the task graph; any two tasks sharing a file are ordered; `migrations/` and `infra/` go to a human.
-- **Waves:** the verified graph is layered topologically; tasks in one wave have no path between them.
-- **Baseline:** one task per requirement, plus an ordering edge wherever two tasks overlap on a file.
-- **Model** (`llm.py`): `POST {LLM_GATEWAY_URL}/v1/chat/completions`; the `offline` tier counts as no answer and the page says so. A reply must be one JSON object; anything else falls back to the deterministic answer.
-- **Eval** (`evaluate.py`): every case plus every bad proposal, offline. Gate: all pass. The cases are authored for this repo, so the eval gates the rules, not accuracy on real data.
-- **API:** `GET /health`, `/api/meta`, `/api/cases`, `POST /api/run`, `/api/decide` (409 on a second decision), `GET`/`POST /api/bad-proposals`, `GET /api/audit`, `/api/eval`.
-- **Limits:** approving simulates the change; restart clears the audit list.
+- **Cases:** the specs are fixed. You cannot paste your own.
+- **Waves:** each task is placed in the first wave after the tasks it depends on.
+- **State:** restarting the server clears the audit list. All visitors share it.
+- **Eval:** the cases were written for this app, so it tests the rules, not accuracy on real specs.
+- **Not included:** starting real agents, reading a repository and sign-in.
+- **Known fault:** some model replies of the wrong shape make the request fail with a server error.
