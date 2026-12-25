@@ -6,7 +6,7 @@
 - "The model only words the status update." | src/firstresp/narrate.py:41 | read every use of llm.chat: one call, in narrate
 - "The checks were written for seven simulated incident types, not for real telemetry." | src/firstresp/sim.py:16 | ran seeds 0 to 99 of all seven types: no wrong verdict
 - "A weak or close result goes to a human." | src/firstresp/agent.py:133 | live app, ambiguous type: verdict "Unclear: escalated", page sent
-- "If the top score is under 0.60, or less than 0.25 ahead of the next, the app proposes no fix and pages the incident commander." | src/firstresp/agent.py:133 | same run: 0.85 and 0.85
+- "If the top score is under 0.60, or too close to the next, the app proposes no fix and pages the incident commander." | src/firstresp/agent.py:133 | same run: 0.85 and 0.85
 - "Changes wait for approval." | src/firstresp/agent.py:315 | live app and test_every_mutation_waits_for_approval
 - "Rollback, config revert, runner shift, job cap, alert tuning and merge request each start as a proposal." | src/firstresp/tools.py:9 | every tool except page_human has a risk other than notify
 - "There is no sign-in, so any visitor can approve, and nothing real changes." | src/firstresp/api.py:147 | read decide(): no authentication; the effect is a text
