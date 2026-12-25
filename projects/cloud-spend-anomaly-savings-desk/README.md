@@ -1,42 +1,98 @@
-# cloud-spend-anomaly-savings-desk
+# Cloud spend alerts and savings tracking
 
-![Cloud spend anomaly and savings desk](docs/screenshot.png)
+[![Live demo](https://img.shields.io/badge/live-demo-2ea44f)](https://cloud-spend-anomaly-savings-desk.demo.tanglement.ai)
+[![projects CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![License: Proprietary](https://img.shields.io/badge/license-proprietary-red.svg)](https://github.com/MarcBittner/ai-portfolio/blob/main/LICENSE)
+[![Python 3.11](https://img.shields.io/badge/Python-3.11-3776AB?logo=python&logoColor=white)](https://www.python.org/)
+[![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
 
-A cloud cost team gets billing rows every day and has to turn them into action. This page takes 65 days of generated billing data in the FOCUS column shape for four teams, and runs the whole loop: budgets with forecast alerts, anomaly detection with the SKU that caused it, a follow-up workflow (assign, explain, resolve), optimization tracking from "proposed" to "verified saving", and a cost check for a proposed infrastructure change. A model explains anomalies and proposes the next action. Code recomputes every figure the model mentions and validates every tool call it proposes. A person approves before anything changes.
+A team that watches a cloud bill has to notice a jump, find out who owns it and check that promised savings arrive. This app does that for four teams: budget alerts, spike detection, follow-up and savings tracking.
 
-**Live:** https://cloud-spend-anomaly-savings-desk.demo.tanglement.ai · all data is generated and fictional.
+**Live demo: [cloud-spend-anomaly-savings-desk.demo.tanglement.ai](https://cloud-spend-anomaly-savings-desk.demo.tanglement.ai)**
 
-## Try this (about three minutes)
+The billing data, teams and people are invented.
 
-1. **Budgets.** One team is forecast over budget. Sign in as *engineer* and press "Raise budget 10%": refused (403). Sign in as *finance*: it works.
-2. **Anomalies.** Two spikes are found: a GPU hour spike and an egress spike. Assign the top one, press Explain, then "Agent: propose action" and approve. The matching saving moves to *accepted*.
-3. **Savings.** Take a recommendation from accepted to implemented to verified. Verifying records the realized monthly saving, and the captured total moves.
-4. **Change check.** Eight GPUs added to the over-budget team come back as *block*; one CPU for a healthy team passes.
-5. **Ingest.** Send the sample file with the API key: one row is accepted, a negative cost and an unknown team are rejected with reasons. Send it with a wrong key: 401.
+![Budgets and alerts for four teams](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/cloud-spend-anomaly-savings-desk/docs/main.webp)
 
-## Why it is built this way
+## Try it
 
-- Cost, forecast, anomaly size and savings are arithmetic, so code owns them. The model only writes the explanation and picks a tool.
-- A model answer is never trusted: dollar figures must match the data, and a proposed tool call must use a known tool, the right arguments and this team's own owner or recommendation. A failed check is shown to the user and replaced by the rule-based answer, which the page labels.
-- State changes follow fixed steps (open, assigned, explained, resolved; proposed, accepted, implemented, verified), so nothing skips a review.
-- Two ways in: a service API key for the ingest pipeline and a signed bearer token with a role for people.
+1. Press **engineer**, then **Raise budget 10%** on inference-platform. It is refused. Press **finance** and try again. The budget updates.
+2. Under **Anomaly follow-up**, on the inference-platform card, press the assign button, then **Explain**, then **Agent: propose action**. Without a model gateway the proposal is saving R1. Press **Approve** and R1 moves to accepted.
+3. On the R1 row press its button twice, to mark it implemented and then verified. The captured total rises. The page records 85 percent of the estimate as the realized saving.
+4. Press **Check the change** with 8 units selected: the verdict is block. Choose web-services, cpu-general-hour and 1 unit, and press it again: pass.
+5. Press **Send with X-API-Key**. One row is accepted and two are rejected with reasons. **Send with a wrong key** gets a 401.
 
-## Run it locally
+## What it does
+
+| Part | What it does |
+|---|---|
+| **Budgets and alerts** | Month to date, forecast and alert state for four teams. |
+| **Anomaly follow-up** | Lists spikes and takes them from open to resolved. |
+| **Optimization tracking and savings capture** | Moves four recommendations from proposed to verified. |
+| **Pull request cost check** | Prices added units against the team's forecast headroom. |
+| **Ingest a billing file (API key)** | Takes billing rows. |
+| **Activity** | A log of changes such as budgets, assignments and ingests, and **Reset demo data**. |
+
+## How the AI is kept honest
+
+- **Code does the money arithmetic.** Forecast, spike size and savings totals are computed in [engine.py](src/spend/engine.py). The limit: the forecast has no seasonality.
+- **Dollar figures from the model are checked.** When the check finds an amount that does not match the data, a rule-based explanation is used. The limit: the check allows small differences, and percentages and claims in words pass.
+- **A proposed tool call is checked.** The tool must be one of three, with the right arguments and this team's own owner or recommendation. The limit: the reason text that comes with it is not checked.
+- **A proposed action waits for Approve.** Proposing changes no saving or follow-up. The limit: there is no password, so anyone can sign in as either role, and approving a tighter alert changes no alert limit.
+
+![A follow-up with its proposed action](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/cloud-spend-anomaly-savings-desk/docs/after.webp)
+
+## Architecture
+
+```mermaid
+flowchart LR
+  B[Browser] --> A[FastAPI app]
+  A --> T[Token and API key checks]
+  A --> E[Money and workflow code]
+  E --> D[Billing rows in memory]
+  A --> X[Model steps and checks]
+  X -. optional .-> M[Model gateway]
+```
+
+## Stack
+
+| Layer | Choice |
+|---|---|
+| App | Python 3.11, FastAPI, Pydantic, Uvicorn |
+| Page | One HTML file with its own script |
+| State | In memory |
+| Model | Optional, through a model gateway |
+| Packaging | Dockerfile |
+| Tests | pytest |
+
+## Run it
+
+Needs Python 3.11+.
 
 ```bash
 cd projects/cloud-spend-anomaly-savings-desk
+python3 -m venv .venv && . .venv/bin/activate
 pip install -e ".[dev]"
-PYTHONPATH=src uvicorn spend.api:app --port 8080
-pytest -q
+pytest
+uvicorn spend.api:app --port 8080
 ```
 
-Set `LLM_GATEWAY_URL` to turn on the model; without it every step uses the rule-based answer and says so.
+Then open http://localhost:8080.
 
 ## Technical details
 
-- **Stack:** Python 3.11, FastAPI, one static page. State is in memory and resets on restart; 128 MB container, `GET /health`, `$PORT`.
-- **Data:** generated with a fixed seed, FOCUS names (`ChargePeriodStart`, `SubAccountName`, `ServiceName`, `SkuId`, `BilledCost`, `ChargeCategory`).
-- **Forecast:** month to date plus the last 7 days' average for the remaining days; alert at 90 percent, over at 100.
-- **Anomaly:** a day in the last three is flagged above the mean of a 14-day baseline plus 3 standard deviations (floor 5 percent of the mean); an anomaly needs at least $300 of excess.
-- **Auth:** HMAC-signed bearer token with `finance` and `engineer` roles and an expiry; `X-API-Key` for `POST /api/ingest`.
-- **Tests:** engine, auth, workflow order, model replies faked through a local gateway stub.
+**Data.** 65 days of generated rows from a fixed seed.
+
+**Alerts.** A team is near its limit at 90 percent of budget in the forecast and over above 100. A spike is a day, among the last three of the data period, above the 14-day baseline mean by three standard deviations, with at least $300 of excess in all. The standard deviation has a floor of 5 percent of the mean.
+
+**Sign-in.** A signed token carries the role and expires after at most an hour. The demo API key for `POST /api/ingest` is in the page, so it protects nothing here.
+
+**Privacy.** When `LLM_GATEWAY_URL` is set, explaining and proposing send the gateway the team, service, spend figures, spike date and main SKU, and a proposal adds the owner and recommendations. The change check sends the cost change, headroom and verdict. A visitor id header is passed on when one arrives. Without a gateway, rule-based answers are used and labelled when first shown.
+
+**Limits.**
+
+- State is shared by visitors and resets on restart.
+- Explain, the change check and reset need no sign-in.
+- A gateway reply with an unexpected shape can make a request fail.
+
+**Tests.** pytest covers the two planted spikes, the over and on-track budget states, the workflow steps, sign-in checks, ingest and stand-in model replies.
