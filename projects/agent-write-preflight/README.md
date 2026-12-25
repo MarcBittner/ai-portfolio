@@ -1,105 +1,88 @@
-# agent-write-preflight
+# Which of your form rules will an AI agent skip?
 
-[![CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![Live demo](https://img.shields.io/badge/live-demo-2ea44f)](https://agent-write-preflight.demo.tanglement.ai)
+[![projects CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![License: Proprietary](https://img.shields.io/badge/license-proprietary-red.svg)](https://github.com/MarcBittner/ai-portfolio/blob/main/LICENSE)
+[![Python](https://img.shields.io/badge/Python-3776AB?logo=python&logoColor=white)](https://www.python.org/)
+[![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
+[![React](https://img.shields.io/badge/React-61DAFB?logo=react&logoColor=black)](https://react.dev/)
+[![SQLite](https://img.shields.io/badge/SQLite-003B57?logo=sqlite&logoColor=white)](https://sqlite.org/)
 
-Live: https://agent-write-preflight-demo.tanglement.dev
+A company that lets an AI agent write to its ServiceNow system can lose rules without seeing it,
+because many live on the form people fill in. This tool reads the exported rules and
+the agent's tool list, shows what each tool skips and sets off, and writes the repair files.
 
-![main screen](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/agent-write-preflight/docs/screenshot.png)
+**Live demo: [agent-write-preflight.demo.tanglement.ai](https://agent-write-preflight.demo.tanglement.ai)**
 
-![one tool: the form beside the API, the gate and what happened](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/agent-write-preflight/docs/detail.png)
+The sample company and its records are invented.
 
-A company that lets an AI agent write to its ServiceNow system has a problem it does not see. Many of its rules live on the
-form that people fill in. An agent does not use the form, so it skips those rules, and it sets off the scripts behind the
-table. This tool reads the exported rules and the agent's tool list before the agent goes live. It shows which rules each tool
-skips and what else each write sets off, and it writes the files that repair it. The sample company and its data are invented.
+![The report on the six sample tools](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/agent-write-preflight/docs/main.webp)
 
 ## Try it
 
-1. Press **Check the sample agent**. A table appears with one row for each of six tools. The sentence above it says that 2 of 6
-   tools can do something people are not allowed to do on the form.
-2. Press **resolve_incident** in the table. The columns (stacked on a phone) **A person on the form** and **The agent through the API** show that
-   Close code and Close notes are mandatory for people and skipped by the agent. Press **Let the agent do it**. It resolves
-   INC0010023 without notes. 14 other tickets close and 14 e-mails go out, as predicted.
-3. Press **Put the gate in front** and **Let the agent do it** again. The first call is refused and names the two fields. The
-   agent sends them, and the gate asks for a person: 14 tickets, 14 people. Press **Link one more ticket**, then **Approve**.
-   The approval no longer fits: "approved for 14 tickets, now 15". Press **Approve** again and the write goes through.
-4. Press **update_server_record**. A script is missing from the export, so the verdict is "do not connect". Press
-   **Show the script**, **Use this script** and **Check again**. The verdict becomes "needs a gate".
-5. Press **Use your own export**, choose **Update set XML** and **Tool list JSON**, and press **Check my files**. Two sample files
-   are there to download first. The **3-minute tour** button walks through these steps.
+1. Press **Check the sample agent**. A table shows six tools, and the line above it says that 2 of 6 can do something your people are not allowed to do on the form.
+2. Press **resolve_incident** in the table and compare **A person on the form** with **The agent through the API**. Press **Let the agent do it**. Under **Predicted and happened**, 14 records change and 14 e-mails go out.
+3. Press **Put the gate in front**, then **Let the agent do it**. The gate asks a person to decide. Press **Link one more ticket**, then **Approve**. The approval is refused as made for 14 tickets, now 15. Press **Approve** again.
+4. Press **update_server_record**. A script is missing from the export, so the verdict is "do not connect". Press **Show the script**, **Use this script** and **Check again**. It becomes "needs a gate".
+5. Press **Use your own export**, download the two sample files, choose them and press **Check my files**.
+
+## What it does
+
+The main parts of the page are these.
+
+- **Report:** one row per tool with rules skipped, side effects, what could not be read, and a verdict.
+- **Sandbox:** runs the agent with or without the gate and compares the prediction with what happened.
+- **Repair files:** stricter tools, a gate file, data policies and the whole report.
+- **Your own export:** the same check on your files. A **3-minute tour** button leads through the page.
 
 ## Why it is built this way
 
-- **What the tool saw but could not read is not rated "ready".** A script that is not in the export, a table name built at run
-  time or a flow ends in "could not read". A write tool that depends on such a script gets "do not connect", and so does one
-  whose table has no rule in the file. The limit: it cannot list a rule that was never put into the export.
-- **The prediction is tested by running the scripts.** One part of the code reads the scripts. A separate part, with its own query
-  parser, runs them in a small sandbox. The page compares both. A test does the same with random rule sets and fails when
-  an effect happens that was neither predicted nor listed as unread. The limit: the sandbox is a stand-in written for this
-  project, so agreement with it is not agreement with ServiceNow.
-- **An approval is for one call, in the state a person saw.** It holds the arguments, the version of the record, the list of other
-  records and the people who get a message. If one of these changes before the write, the approval is void. The gate offers no MCP tool
-  that approves. The limit: a change on a real instance between the last check and the write is not caught.
-- **Data policies first, the gate second.** A data policy is checked on the server, so it reaches API writes and not only the
-  form. The report lists those to add. Test them on a development instance. The gate covers what a data policy cannot say: how many records one call may touch, and who must agree.
+- **A missing script is reported.** In the sample, a rule calls a script include that the export lacks, and that tool is rated "do not connect" until you add it. The limit: it cannot list a rule that was never put into the export.
+- **The prediction is compared with a run.** One part reads the scripts and another runs them in a small sandbox. The limit: the sandbox is a stand-in written for this project, so agreement with it is not agreement with ServiceNow.
+- **An approval holds what the person saw.** It stores the arguments, the record, the list of other records and the people counted. In the sample, linking one more ticket gets the old approval refused. The limit: a change on a real instance between the last check and the write is not caught.
+- **Data policies first, the gate second.** The report lists data policies to add, so the server holds more of the form rules. The gate covers how many records one call may touch and when a person must agree. The limit: test the policies on a development instance.
+
+![The sandbox after a run, with predicted and happened effects](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/agent-write-preflight/docs/after.webp)
+
+## Architecture
+
+```mermaid
+flowchart LR
+  X[Update set XML and tool list] --> R[Rule and script reader]
+  R --> P[Report and repair files]
+  P --> G[Gate served over MCP]
+  A[Agent] --> G
+  G --> S[(Sandbox records)]
+```
+
+## Stack
+
+| Layer | Choice |
+|---|---|
+| Page | React, TypeScript, Vite |
+| App | Python 3.11 or newer, FastAPI, the `mcp` package |
+| Scripts | tree-sitter for JavaScript, V8 through mini-racer |
+| Data | SQLite in memory |
+| Tests | pytest, hypothesis and Vitest |
+
+## Run it
+
+Needs Python 3.11 or newer and Node with npm. Run from this folder.
+
+```bash
+python3 -m venv .venv
+. .venv/bin/activate
+pip install -e .
+cd web && npm ci && npm run build && cd ..
+python -m preflight   # http://localhost:8080
+```
 
 ## Technical details
 
-**Stack.** Python 3.11, FastAPI, the official MCP Python SDK (streamable HTTP), tree-sitter for JavaScript, V8 through mini-racer
-with a limit of 2 seconds and 64 MB, SQLite in memory, React, TypeScript and Vite.
-
-**How it is put together.** `exportxml.py` reads the update set. `conditions.py` turns encoded queries into trees that answer yes,
-no or depends. `script.py` reads the rule scripts and `walk.py` follows them from rule to rule. `report.py` compares form and
-server and writes the repair. `sandbox.py` and `kernel.js` are the stand-in for an instance. `gate.py` checks, predicts and asks,
-and `mcp_server.py` serves it at `/mcp`.
-
-**Form and server.** ServiceNow documents that UI policies apply to data entered on a form in a browser, and that data policies
-apply to data from every source, web services included. This page of their documentation could not be opened while this was
-built, so check it on your own instance. A field marked mandatory in the dictionary counts as held on the server, with the note
-"confirm on your instance". A data policy that is switched off for SOAP gets the note "check on your instance".
-
-**The agent.** With `ANTHROPIC_API_KEY` set, Claude acts through the Messages API with strict tool schemas (default model
-`claude-opus-5-6`, which needs 30-day data retention; set `ANTHROPIC_MODEL` for another). If a safety check declines a request, the API may
-answer with a fallback model. Without a key, a model behind `LLM_GATEWAY_URL` acts. Without either, a script acts. The page says which
-one it is. All three make real MCP calls. The Claude path is tested against a stub, not against the live API.
-
-**In a pipeline.** The exit code is 1 when a tool fails, 2 when a file cannot be read.
-
-```
-pip install .
-preflight check --update-set us.xml --tools tools.json --account-roles itil --fail-on skipped-rule --out repair
-```
-
-Your tools must say what they write to. Add `_meta.preflight` to a tool, or pass the same entries by tool name with
-`--bindings`: `{"table": "incident", "operation": "update", "lookup": "number", "fields": {"input": "field"}, "set": {"state": "6"}}`.
-Without it the table is guessed from the name, and a guess is never "ready".
-
-**In front of a development instance.** This runs on your machine and listens only there. `INSTANCE_USER` and
-`INSTANCE_PASSWORD` work in place of the token.
-
-```
-INSTANCE_TOKEN=... preflight gate --update-set us.xml --tools repair/tools.json --gate repair/gate.json \
-  --instance https://your-dev-instance.example --account-id <sys_id of the agent account>
-```
-
-It prints the MCP address for the agent and the command with which a person lists and approves requests. This was tested against
-the sandbox, not against a real instance.
-
-**What it reads.** UI policies and their actions, data policies and their rules, business rules, script includes, access rules and
-their roles, notifications, fields, choices and table inheritance. In scripts: `current`, `previous`, `GlideRecord`,
-`gs.eventQueue`, outgoing REST and SOAP calls, `setAbortAction` and `current.update()`. The page lists the query operators.
-
-**What it ignores.** Rules that are not in your export, the product's own included. Flow Designer flows and workflows (listed as "could not read" when the export holds them), client scripts and
-scripts in UI policies, access rules that decide by script or condition, before-query rules, rights of scoped apps, code of plugins outside the
-export, default values of fields, import sets, scheduled jobs and assignment rules.
-
-**What the tests cover.** The expected report was written by hand before the engine, in `tests/expected.yaml`. Other tests cover
-encoded queries, data policies next to form rules, random rule sets, scripts that never end, the gate through a real MCP client,
-stale and double approvals, hostile XML and uploads, the Claude agent, and the commands.
-
-**Not included.** The sample update set was written by hand in the shape ServiceNow writes. It was not exported from an instance.
-There is no sign-in and no connection from the page to an instance. Uploads up to 5 MB are read in memory and not kept. On a real
-instance another user can still change a record in the moment between the last check and the write. Approvals live in memory and
-end with a restart. This project is not made or endorsed by the owners of ServiceNow or Claude.
-
-**Run it.** `docker build -t agent-write-preflight . && docker run -p 8080:8080 agent-write-preflight`
+- **Pipeline:** `preflight check` reads an update set and a tool list, and writes the repair files when given `--out`.
+- **The agent:** with `ANTHROPIC_API_KEY` set, Claude is tried through the Messages API (default `claude-opus-5-6`, change it with `ANTHROPIC_MODEL`). Without a key, a model behind `LLM_GATEWAY_URL` is tried. With neither, a script acts. It also takes over after some model failures, such as an error reply. The run names who acted.
+- **Development instance:** `preflight gate` takes `--instance`. It was tested against the sandbox, not a real instance.
+- **What it ignores:** rules that are not in your export, before-query rules and scheduled jobs. Client scripts, and record access rules that decide by script or condition, are listed under "could not read".
+- **Privacy and limits:** there is no sign-in, and the page does not connect to an instance. Uploads are read in memory and not kept, with 5 MB for the update set. A restart ends approvals.
+- **Tests:** `pip install -e ".[dev]"`, then `pytest`.
+- **Not included:** the sample update set was written by hand, not exported from an instance. This project is not made or endorsed by the owners of ServiceNow or Claude.
