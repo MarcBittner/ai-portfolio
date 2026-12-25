@@ -1,36 +1,91 @@
-# revenue-cycle-followup-desk
+# Revenue cycle follow-up desk
 
-[![CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![Live demo](https://img.shields.io/badge/live-demo-2ea44f)](https://revenue-cycle-followup-desk-demo.tanglement.dev)
+[![projects CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![License: Proprietary](https://img.shields.io/badge/license-proprietary-red.svg)](https://github.com/MarcBittner/ai-portfolio/blob/main/LICENSE)
+[![TypeScript](https://img.shields.io/badge/TypeScript-3178C6?logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
+[![NestJS](https://img.shields.io/badge/NestJS-E0234E?logo=nestjs&logoColor=white)](https://nestjs.com/)
+[![React](https://img.shields.io/badge/React-61DAFB?logo=react&logoColor=black)](https://react.dev/)
+[![PostgreSQL](https://img.shields.io/badge/PostgreSQL-4169E1?logo=postgresql&logoColor=white)](https://www.postgresql.org/)
 
-Live: https://revenue-cycle-followup-desk-demo.tanglement.dev
+A clinic group loses money when an insurer denies a claim, pays it short or does not answer.
+This app lists those claims with the closest filing deadline first, and records what staff do
+about each one.
 
-![worklist of unpaid, denied and short-paid claims with open balances](docs/screenshot.png)
+**Live demo: [revenue-cycle-followup-desk-demo.tanglement.dev](https://revenue-cycle-followup-desk-demo.tanglement.dev)**
 
-A health system's finance office has to chase claims that were denied, paid short or never answered, and later prove which numbers it reported and who did what. The claim data arrives from a separate data platform that can be late or wrong. This desk shows what to chase first, refuses bad data, records every action, and lets a lead certify a snapshot of the numbers. All facilities, payers, people and amounts are invented.
+The clinics, insurers, claims and people are invented. The demo is shared, so another visitor may have changed it.
+
+![The worklist with open balances and denial reasons](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/revenue-cycle-followup-desk/docs/main.webp)
 
 ## Try it
 
-1. Press **Reset sample data**. Under **Why money is stuck**, press **CO-197 No prior authorization**, then the first claim number. Press **Take this claim**, then **Send rebill request to billing**. The claim's history shows both actions.
-2. Open **Data feeds** and press **Remittance column renamed upstream**. A red banner says the delivery was refused and why. Open **Worklist**: the totals have not moved.
-3. In the claim panel type a **Note**, then press **Ask for write-off**. Change **Signed in as** to **J. Chen, lead** and press **Approve write-off**.
-4. Open **Certified data**. One check fails, and pressing **Certify snapshot** is refused. Open **Data feeds**, press **A normal delivery**, return and press **Certify snapshot** again. A snapshot appears with its fingerprint. Press **Download CSV**.
-5. Open **Audit history** and press **Verify history**. It reports the chain intact and lists the refused attempt too.
+1. Press **Reset sample data**. On **Worklist**, press a claim number, then **Take this claim**.
+2. Type a reason in **Note** and press **Ask for write-off**. In **Signed in as**, choose J. Chen, then press **Approve write-off**. The open balance drops to zero.
+3. On **Data feeds**, press **Remittance column renamed upstream**. A red banner says why the delivery was refused.
+4. On **Certified data**, press **Certify snapshot** and read the refusal. Go back to **Data feeds**, press **A normal delivery**, return and certify again. A snapshot appears with **Download CSV**.
+5. On **Audit history**, press **Verify history**.
+
+## Screens
+
+| Screen | What it does |
+|---|---|
+| Worklist | Open balance by problem type, bars by reason code, and claims sorted by days left to file. A claim number opens its amounts, remittances, action buttons and history |
+| Data feeds | Four sample deliveries, the latest batches and the contract each feed must meet |
+| Certified data | The checks before a snapshot, and the latest 20 snapshots with a fingerprint and a CSV file |
+| Audit history | The latest 200 entries and a button that checks the chain |
 
 ## Why it is built this way
 
-- A delivery loads whole or not at all. Half of a new extract mixed with half of an old one gives totals nobody can defend, so the last good data stays on screen with its date.
-- Charges and codes are not edited here. The billing system owns them, so the desk sends it a rebill request and keeps the record. Ownership, notes and write-off decisions belong to this application.
-- Permissions are decided on the server. A write-off needs a second person, and a refused attempt is written to the history instead of vanishing.
-- Certifying stores the exact rows with their SHA-256. Anyone can later check that the file they hold is the one that was signed off.
+- **A delivery that breaks its contract loads no rows.** Each feed is checked for age, columns and types, row count, a money total and repeated keys, and remittances must name known claims. The limit: extra columns are not checked, and the other feed can still load.
+- **A write-off needs a second person.** The server compares the requester's name with the approver's, and only the lead role may approve. The limit: the demo has no passwords, so one visitor can play both people.
+- **The database blocks edits to the audit history.** A trigger refuses updates and deletes, and each entry carries a hash of itself and the one before. The limit: **Reset sample data** empties the table and loads the sample again, and someone who controls the database could rewrite it.
+- **A refusal under the role or claim rules is recorded.** The server applies the rules itself and writes the refusal to the history. The limit: a request for an unknown claim or action is not recorded.
+
+![A refused delivery with its reasons](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/revenue-cycle-followup-desk/docs/after.webp)
+
+## Architecture
+
+```mermaid
+flowchart LR
+  F[Sample deliveries] --> C[Contract checks]
+  B[React page] --> A[NestJS API]
+  A --> R[Role rules]
+  A --> C
+  C --> D[(PostgreSQL)]
+  R --> D
+  A --> D
+```
+
+## Stack
+
+| Part | Choice |
+|---|---|
+| Language | TypeScript |
+| API | NestJS |
+| Page | React 18, built with Vite 5 |
+| Database | PostgreSQL through Prisma |
+| Tests | Node test runner |
+
+## Run it
+
+Needs Node 22 and an empty PostgreSQL database. Put its address in `DATABASE_URL`. The tests reset the data in it.
+
+```sh
+export DATABASE_URL=postgresql://localhost:5432/desk
+npm ci
+npx prisma db execute --file prisma/migrations/0001_init/migration.sql --schema prisma/schema.prisma
+npx prisma generate
+npm run build
+npm test
+npm start   # http://localhost:8080
+```
 
 ## Technical details
 
-- React 18 and TypeScript (Vite) on a NestJS 10 REST API, Prisma 6 and PostgreSQL.
-- `src/domain/` holds the rules with no framework code: data contracts, claim position, permissions, audit hash chain. `src/domain/platform.ts` stands in for the data platform and builds its deliveries.
-- Writes take a database advisory lock and commit together with their audit row. A database trigger refuses updates and deletes on the audit table.
-- Tests (`node --test`): the domain rules, and the API against a real PostgreSQL (no token, refused delivery, second-person approval, certification, intact history, trigger).
-- Not included: real sign-in (the user picker issues a signed session token with no password), a live data platform connection, AI-written summaries. **Reset sample data** truncates every table, including the history. Data also resets on restart and visitors share it.
-
-```sh
-docker build -t followup-desk . && docker run -p 8080:8080 followup-desk
-```
+- **Claim status:** an approved write-off shows as written off. Otherwise the status is worked out from the remittances when read, and an unpaid claim with none after 30 days counts as no payer response.
+- **Certification:** only the lead can certify. The latest delivery of both feeds must be accepted, its data no more than 24 hours old, with no write-off waiting. The snapshot stores the rows and their SHA-256.
+- **Sign-in:** choosing a name gives a signed token. It separates roles for the demo and does not prove who you are.
+- **Data:** the container starts a new database each time, so changes are lost on restart. The delivery builder stands in for a data platform.
+- **Tests:** contract checks, claim status, role rules, the audit chain and the API against a real database.
+- **Not included:** a connection to a billing system, payer or data platform. A rebill request is stored as a row.

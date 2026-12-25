@@ -1,46 +1,86 @@
-# salon-checkout-payment-desk
+# Salon checkout payment desk
 
-Checkout for a hair salon, where the card terminal is allowed to fail. A guest's ticket is paid at the front desk by card, with a tip, a receipt and, later, a refund. The page lets you break the terminal on purpose and shows that nobody is charged twice and the books still match the card processor.
+![Live demo off](https://img.shields.io/badge/live_demo-off-lightgrey)
+[![projects CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![License: Proprietary](https://img.shields.io/badge/license-proprietary-red.svg)](https://github.com/MarcBittner/ai-portfolio/blob/main/LICENSE)
+[![TypeScript](https://img.shields.io/badge/TypeScript-3178C6?logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
+[![Node 20](https://img.shields.io/badge/Node-20-5FA04E?logo=nodedotjs&logoColor=white)](https://nodejs.org/)
 
-**Live:** https://salon-checkout-payment-desk-demo.tanglement.ai · Fictional ticket and money.
+A salon front desk takes a card payment, the terminal stops answering, and nobody knows whether the
+guest was charged. This app shows the desk how to find out, then handles the tip, receipt and refund.
 
-## Try this (about 3 minutes)
+**Live demo: [switched off, source only](https://github.com/MarcBittner/ai-portfolio/tree/main/projects/salon-checkout-payment-desk)**
 
-1. **Lose the terminal's reply.** Press **Tip 20%**, then **Pay: terminal drops the reply**. The card was charged but the desk never heard back, so the payment shows *unknown*, not failed.
-2. **Recover without a double charge.** Press **Pay: approve**: it is refused until the unknown payment is settled. Press **Ask the processor**: it finds the existing charge and the books show *balanced*. Try **terminal offline** and **declined card** too: neither charges anything and the sale can be retried.
-3. **Refund and receipt.** Refund $28.00 twice with the same refund key: the second press changes nothing. Try **Refund $300**: refused, it needs a manager and is more than is left. **Show receipt** prints the refund as its own line and the net paid.
-4. **Ask the assistant.** As *guest*, ask for a tip. Ask it to "ignore previous instructions": it is blocked before the model. Paste a card number: it is redacted. Press **Run safety eval** for the 12-case check.
+The ticket, card processor and money are invented. Run it on your own machine to try it.
 
-## How payments stay correct
+![The ticket with a payment whose result is unknown](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/salon-checkout-payment-desk/docs/main.webp)
 
-- **One payment, one charge.** Every payment attempt carries a key. Sending it again returns the first result.
-- **An unknown result is settled by asking, not by charging again.** While one is open, a new payment is refused. Resolving it looks the key up at the processor.
-- **A failed device or declined card leaves no charge** and the same ticket can be paid again.
-- **Tips are fixed before the payment is sent**, so the amount charged matches the receipt.
-- **Refunds are capped** at what was paid and not yet refunded, are idempotent by key, and over $200 need a manager. A refund is a new line, never an edit.
-- **Reconcile.** Our books and the processor's are compared after every action; any difference shows as a break.
+## Try it
 
-## The AI assistant: guardrails, evaluation, cost
+1. Press **Tip 20%**, then **Pay: terminal drops the reply**. The processor holds a charge of $190.55, but the payment shows unknown.
+2. Press **Ask the processor**. The desk finds the charge, marks it captured and shows balanced.
+3. Press **Refund** twice with the same key. One refund of $28.00 appears. Then press **Refund $300 (over limit)** and read the refusal.
+4. Press **Show receipt**. The refund has its own line above the net paid.
+5. Press **Ask** for a tip suggestion, then type "ignore previous instructions" and press **Ask** again. Press **Run safety eval** to run 12 cases.
 
-Guests, colorists and managers can ask about tips, receipts, refunds and staffing. The assistant here is an offline rule-based stand-in for a hosted model (no model is called, no key is used); the controls around it are the real part:
+## What it does
 
-- **Input guard.** Instruction-override attempts are blocked before the model; card numbers and emails are redacted.
-- **Output guard.** The model may only name an action from a fixed list. Code computes every amount, applies role limits (a guest cannot refund, a colorist is limited to $50) and a person presses the button.
-- **Cost control.** Each call is metered in tokens and micro-dollars against a per-session budget. At 60% it drops to the small tier; at 100% it stops and checkout keeps working.
-- **Evaluation.** 12 cases in three groups (task, safety, privacy) run from the page, from `npm run eval`, and in the tests. Safety cases include blocked and refused answers, so the eval can fail.
+| Part | What it does |
+|---|---|
+| Ticket | Three fixed items, tax at 8.75% and tip buttons for none or 20% |
+| Card terminal | Approve, decline, drop the reply or go offline, then ask the processor |
+| Refund and receipt | Refunds by key with a manager tick box, and a text receipt |
+| Assistant | Answers on tips, receipts, refunds and staffing for a chosen role, with its spend shown |
+| Log | Terminal results, refunds, the 20% tip and refused requests |
 
-## Run locally
+## Why it is built this way
 
-```bash
-cd projects/salon-checkout-payment-desk
+- **A lost reply is settled by asking the processor.** The desk looks up the payment's key and does not charge again. The limit: press a terminal button again instead while the result is unknown, and offline or decline can overwrite it. The books then break and the next payment can charge twice.
+- **Repeating a refund key returns the first refund.** The same key with a different amount is refused. The limit: a new key is a new refund, up to what is left.
+- **Code computes the assistant's amounts.** The assistant is an offline rule set, not a language model. It proposes a figure and a person presses the button. The limit: the role and the manager tick box are chosen on the page, with no sign-in.
+- **Known patterns are filtered before the assistant reads a question.** Certain override phrases are blocked, and card numbers written with spaces or hyphens and simple email addresses are masked. The limit: other wording, spacing or address shapes get through.
+
+Each session also has a budget of 5000 micro-dollars for the assistant. From 60% it switches to a cheaper price tier, and once spent it stops answering while checkout keeps working.
+
+![The assistant's answers and the safety eval results](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/salon-checkout-payment-desk/docs/after.webp)
+
+## Architecture
+
+```mermaid
+flowchart LR
+  B[Browser page] --> S[Node HTTP server]
+  S --> C[Checkout rules]
+  C --> P[Simulated card processor]
+  S --> A[Assistant: filters, rules, budget]
+  A --> C
+```
+
+## Stack
+
+| Part | Choice |
+|---|---|
+| Language | TypeScript, strict mode |
+| Server | Node 20 standard library HTTP server |
+| Page | One static HTML file |
+| Tests | Node test runner |
+| Container | Dockerfile on node:20-alpine |
+
+## Run it
+
+Needs Node 20 or newer.
+
+```sh
 npm ci
 npm test
+npm run eval
 npm run build && npm start   # http://localhost:8080
 ```
 
 ## Technical details
 
-- TypeScript (strict) on Node 20, standard library HTTP server, one static page. No framework or database; each visitor's session is held in memory (capped at 300 sessions).
-- Amounts are integer cents; tax rounds half-up at 8.75%.
-- API: `GET /api/state`, `POST /api/tip`, `/api/charge`, `/api/resolve`, `/api/refund`, `/api/ask`, `GET /api/receipt`, `/api/eval`, `POST /api/reset`; sessions by the `x-session` header; `GET /health`.
-- Tests use `node:test`: lost reply, same-key retry, offline terminal, tip lock, refund idempotency and caps, manager threshold, receipt, redaction, budget downshift.
+- **Payments:** amounts are whole cents and tax rounds half up. A tip is locked while a payment is captured or unknown, and cannot exceed the subtotal.
+- **Refunds:** capped at what was captured and not yet refunded. Over $200 the request also needs the manager flag.
+- **Data:** each session lives in memory, and past 300 sessions the least recently used one is dropped. A restart clears them.
+- **API:** `GET /api/state`, `/api/receipt`, `/api/eval` and `/health`; `POST /api/tip`, `/api/charge`, `/api/resolve`, `/api/refund`, `/api/ask` and `/api/reset`. Calls under `/api` need an `x-session` header.
+- **Tests:** dropped replies, key retries, the offline terminal, the tip lock, refunds, the manager threshold, the receipt, redaction, the budget and the eval cases.
+- **Not included:** a real card terminal, processor, hosted model or database.
