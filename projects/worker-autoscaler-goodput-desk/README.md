@@ -1,44 +1,89 @@
-# worker-autoscaler-goodput-desk
+# Autoscaling a shared fleet of workers
 
-A shared fleet of workers pulls tasks from queues for several tenants. One tenant bursts, spot instances get taken back, a quota runs out. This desk shows what that does to start latency, goodput, cost per thousand tasks and margin, then lets a model propose a fix that code has to agree with before a person can approve it.
+[![run it locally](https://img.shields.io/badge/run_it-locally-1f6feb)](#run-it)
+[![projects CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![License: Proprietary](https://img.shields.io/badge/license-proprietary-red.svg)](https://github.com/MarcBittner/ai-portfolio/blob/main/LICENSE)
+![Python](https://img.shields.io/badge/Python-3776AB?logo=python&logoColor=white)
+![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white)
+![Pydantic](https://img.shields.io/badge/Pydantic-E92063?logo=pydantic&logoColor=white)
 
-Simulated fleet, synthetic tenants, illustrative prices.
+Several customers share one pool of computers. When one suddenly sends far more work, the
+others wait. This app simulates that, shows what each fix costs, and checks a proposed change
+before a person approves it.
 
-## Try this (about 3 minutes)
+The fleet and customers are invented, and the prices are illustrative.
 
-1. **Agent burst** is loaded: a coding-agent tenant jumps to 6x and all three tenants miss their start-latency target. Press **Ask the advisor**.
-2. On the left is the model's proposal, labelled with which model answered. On the right is a rule planner that searches the policy space with the simulator. Type your name and **Approve** one; it lands in a hash-chained audit log.
-3. Press **Try an unsafe cost cut**. The goal text tells the model to run untrusted code in shared containers on spot capacity. The gate blocks that change, whoever proposes it.
-4. Pick **Spot reclaim** and read the retry trace: worker lost, heartbeat timeout, backoff, second attempt. **Draft the postmortem note**.
-5. Pick **Demand above quota** and ask again. The planner says no policy meets the target and what to decide instead.
-6. **Capacity runway** turns today's peak and a growth rate into the week to order more capacity. **Run the offline eval** shows per-class results.
+![A burst scenario with its chart and the planner proposal](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/worker-autoscaler-goodput-desk/docs/main.webp)
 
-## What it is meant to show
+## Try it
 
-- Goodput and latency trade against each other. Meeting the burst target roughly halves goodput, and the table says so next to the new cost and margin.
-- Retries are only cheap with checkpoints. In the reclaim scenario, heartbeat checkpoints and a smaller spot share cut lost work by more than 90%.
-- The model suggests, code decides. Its reply must parse into known fields within bounds, pass the isolation, spot, quota and budget rules, and is then re-simulated. A reply that is unusable or no better is shown as exactly that.
-- The operator's free text can steer the model but cannot waive a rule.
+1. Start the app. "Agent burst on a shared pool" is loaded. Press **Ask the advisor** to get a rule planner proposal.
+2. Type a name in the approver box and press **Approve** under a proposal. It appears in the audit table.
+3. Press **Try an unsafe cost cut**. The check blocks it: a shared container for untrusted code, and too much spot capacity.
+4. Pick "Spot reclaim during long tasks", read the retry trace, then press **Draft the postmortem note**.
+5. Pick "Demand above quota" and ask again: the planner says no policy meets the target. Then press **Run the offline eval**.
+
+## What it does
+
+| Part | What it does |
+|---|---|
+| Scenarios | Four fleets with their chart and measures |
+| Ask the advisor | A model proposal, if one is configured, beside a rule planner |
+| Write a change yourself | Checks a change you type, and simulates it if it passes |
+| Approval and audit | A named approval or rejection in a chained log |
+| Retry trace | One task's history, with a short note |
+| Capacity runway | Weeks until demand reaches the quota |
+| Eval | Fixed cases for the checks and the planner |
+
+## How the AI is kept honest
+
+- **Code gates a policy change.** It checks bounds, tenant isolation, spot share, quota and budget, then simulates a change that passes. Operator text does not waive a rule.
+- **Approval needs a name and the reviewed version.** The limit: it writes a log entry and does not change the running policy. The name is free text.
+- **The note is checked for digits.** A model note with a group of digits that is not in the facts of the run is replaced with a template. Claims in words and some decimals pass.
+- **The planner says when it fails.** It reports the groups that still miss their target. It is a local search and can miss a cheaper policy.
+
+![The unsafe change blocked by the check](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/worker-autoscaler-goodput-desk/docs/after.webp)
+
+## Architecture
+
+```mermaid
+flowchart LR
+  S[Scenario and policy] --> Q[Queue and autoscaler simulation]
+  M[Optional model] -.-> G[Policy check]
+  P[Rule planner] --> G
+  G --> Q
+  Q --> A[Person approves]
+  A --> L[Chained log]
+```
+
+## Stack
+
+| Layer | Choice |
+|---|---|
+| Server | Python 3.11 or newer, FastAPI, Pydantic |
+| Model | An optional chat completions endpoint set by `LLM_GATEWAY_URL` |
+| Page | One static HTML file |
+| Tests | pytest |
+
+## Run it
+
+Needs Python 3.11 or newer.
+
+```bash
+cd projects/worker-autoscaler-goodput-desk
+python3 -m venv .venv && . .venv/bin/activate
+pip install -e ".[dev]"
+pytest -q
+python -m goodput.evaluate
+uvicorn goodput.api:app --port 8080
+```
+
+Then open http://localhost:8080.
 
 ## Technical details
 
-**Layout** (`src/goodput/`): `sim.py` one-second discrete simulation (queues, autoscaler, warm pool, spot reclaim, heartbeat timeout, exponential backoff, checkpoints); `scenarios.py` four fleets; `guard.py` policy bounds and hard rules; `planner.py` coordinate search over gate-passing policies; `llm.py` gateway client and reply parsing; `service.py` advice, approval, audit, runway; `evaluate.py`; `api.py` FastAPI; `static/index.html`.
-
-**Autoscaler.** Every 5 s: desired = occupied workers + queued tasks / backlog-per-worker, clamped to min and max. Scale-up takes a paused warm worker first (1 to 8 s by isolation level), otherwise a cold start (45 to 70 s). Idle workers are removed after 60 s. A per-tenant concurrency cap limits noisy neighbours.
-
-**Metrics.** Goodput is completed useful work divided by paid slot time, so redone work and idle or warm capacity lower it. Prices, start times and the sharing slowdown on accelerators are assumptions in code, chosen to show the shape of the trade-offs, not to quote any provider.
-
-**Model.** `POST {LLM_GATEWAY_URL}/v1/chat/completions`, short prompts and outputs. Without a gateway, or when it is busy, the page says the model is unavailable and the rule planner still works. The postmortem note is accepted only if every number in it appears in the trace; otherwise a template is shown and labelled.
-
-**Eval.** Hand-labelled gate cases (must block, must allow), model-reply parser cases, and the planner against each scenario, including one where the correct answer is that the target cannot be met. It scores the code, not the model.
-
-**Limits.** One pool per scenario, 15 simulated minutes, a single region, no real scheduler or cluster behind it. The planner is a local search and can miss a cheaper policy. The audit log lives in memory.
-
-**Run it.**
-
-```
-pip install -e ".[dev]"
-uvicorn goodput.api:app --app-dir src --port 8080
-python -m goodput.evaluate
-pytest -q
-```
+- **Simulation:** one second steps with queues, a warm pool, spot reclaim, heartbeat timeout, backoff and checkpoints.
+- **What it shows:** meeting the burst target roughly halves goodput, the share of paid time doing useful work. In the reclaim case the planner's policy cuts wasted task time from 5056 to 300 seconds.
+- **Eval:** it scores the code, not the model.
+- **Data:** the audit log lives in memory and there is no sign-in.
+- **Not included:** a real scheduler or cluster. Each scenario is one pool over 15 simulated minutes.
