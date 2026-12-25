@@ -1,0 +1,65 @@
+channel,product,shown,sales_per_hour
+Webshop,Camp stove,12,8
+Webshop,Pot 2L,46,4
+Webshop,Mug,120,7
+Webshop,Gas can,31,9
+Webshop,Lantern,9,6
+Webshop,Tent,5,3
+Webshop,Sleeping mat,38,4
+Webshop,Sleeping bag,14,4
+Webshop,Headlamp,17,5
+Webshop,Cooler,8,4
+Webshop,Chair,52,6
+Webshop,Table,6,2
+Webshop,Cook set,12,4
+Webshop,Weekend kit,5,1
+Webshop,Night kit,9,3
+Webshop,Picnic set,6,1
+Marketplace,Camp stove,21,13
+Marketplace,Pot 2L,50,6
+Marketplace,Mug,131,11
+Marketplace,Gas can,36,14
+Marketplace,Lantern,16,10
+Marketplace,Tent,7,5
+Marketplace,Sleeping mat,41,6
+Marketplace,Sleeping bag,18,7
+Marketplace,Headlamp,22,8
+Marketplace,Cooler,8,6
+Marketplace,Chair,60,10
+Marketplace,Table,7,4
+Marketplace,Cook set,21,7
+Marketplace,Weekend kit,7,2
+Marketplace,Night kit,16,4
+Marketplace,Picnic set,7,2
+Auction site,Camp stove,21,5
+Auction site,Pot 2L,50,3
+Auction site,Mug,131,5
+Auction site,Gas can,36,6
+Auction site,Lantern,16,4
+Auction site,Tent,7,2
+Auction site,Sleeping mat,41,2
+Auction site,Sleeping bag,18,3
+Auction site,Headlamp,22,4
+Auction site,Cooler,8,3
+Auction site,Chair,60,4
+Auction site,Table,7,2
+Auction site,Cook set,21,3
+Auction site,Weekend kit,7,1
+Auction site,Night kit,16,2
+Auction site,Picnic set,7,1
+Trade portal,Camp stove,21,3
+Trade portal,Pot 2L,50,1
+Trade portal,Mug,131,2
+Trade portal,Gas can,36,3
+Trade portal,Lantern,16,2
+Trade portal,Tent,7,1
+Trade portal,Sleeping mat,41,1
+Trade portal,Sleeping bag,18,2
+Trade portal,Headlamp,22,2
+Trade portal,Cooler,8,1
+Trade portal,Chair,60,2
+Trade portal,Table,7,1
+Trade portal,Cook set,21,2
+Trade portal,Weekend kit,7,1
+Trade portal,Night kit,16,1
+Trade portal,Picnic set,7,1

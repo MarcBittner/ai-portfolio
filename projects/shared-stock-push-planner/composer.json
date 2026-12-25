@@ -1,0 +1,11 @@
+{
+  "name": "demo/shared-stock-push-planner",
+  "description": "Decides which stock numbers go to which sales channel first",
+  "type": "project",
+  "license": "proprietary",
+  "require": { "php": ">=8.3" },
+  "require-dev": { "phpunit/phpunit": "^11.5" },
+  "autoload": { "psr-4": { "StockPush\\": "src/" } },
+  "autoload-dev": { "psr-4": { "StockPush\\Tests\\": "tests/" } },
+  "config": { "sort-packages": true, "platform": { "php": "8.3.0" } }
+}
