@@ -1,38 +1,93 @@
-# enterprise-ai-roadmap-office
+# Enterprise AI Roadmap Office
 
-Departments each run their own AI pilots and buy their own tools. This office turns them into one company roadmap: which pilots pass the approval gates, who must sign off on student-data work, what fits the budget, how far each is toward its success metric, which overlapping tools to fold into one shared toolset by cost and efficacy, and which teams need AI training first.
+[![Live demo](https://img.shields.io/badge/live-demo-2ea44f)](https://enterprise-ai-roadmap-office-demo.tanglement.ai)
+[![projects CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![License: Proprietary](https://img.shields.io/badge/license-proprietary-red.svg)](https://github.com/MarcBittner/ai-portfolio/blob/main/LICENSE)
+[![Python 3.11](https://img.shields.io/badge/Python-3.11-3776AB?logo=python&logoColor=white)](https://www.python.org/)
+[![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
 
-**Live:** https://enterprise-ai-roadmap-office-demo.tanglement.ai (all data is made up: a fictional education software company).
+In many companies each department runs its own AI pilots and buys its own tools. This board puts
+them into one company roadmap: which pilots are ready, which are blocked and on what, what fits
+the budget, which tools overlap, and who needs training first.
 
-## Try it in three minutes
+**Live demo: [enterprise-ai-roadmap-office-demo.tanglement.ai](https://enterprise-ai-roadmap-office-demo.tanglement.ai)**
 
-1. **Approval gates.** Seven pilots from six departments. Three are blocked because data is not classified, the owner is missing or the success metric is missing.
-2. **Fix the gaps** for *Renewal risk summaries*. Its data is classified and personal data reviewed, and it enters the roadmap.
-3. **Change the budget.** Lower-scoring pilots move to deferred, with the reason.
-4. **Governance.** Student-data pilots list security and privacy as required approvers.
-5. **One toolset.** Three drafting assistants and two code assistants overlap; the most effective is kept and the rest are folded in, with the saving shown.
-6. **Enablement.** Training goes first where pilots are running and skills are low.
+The company, pilots, tools and figures are invented.
+
+![The approval gates and the next step for each pilot](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/enterprise-ai-roadmap-office/docs/main.webp)
+
+## Try it
+
+1. Read **Approval gates and next step per pilot**. Three of the seven pilots read "Needs data", and each row names what is missing.
+2. Under **Prioritized roadmap**, press **Fix the gaps for Renewal risk summaries**. The pilot enters the roadmap, and the committed sum goes from $200k to $410k.
+3. Type 300 in **Budget (thousand $)** and press **Update**. The renewal pilot moves to the deferred list with the reason "Over the budget".
+4. Scroll to **One toolset: cost and efficacy**. Three drafting assistants and two code assistants overlap. The most effective one in each group is kept, and the others are marked to retire or move.
+5. Read **Enablement plan**. Support, Sales and Legal come first, because they have pilots or ideas and low AI skills.
+
+## What it does
+
+- **Company success metrics** counts the pilots, the measured results, the average progress to target, and the value in production.
+- **Approval gates and next step per pilot** checks five gates and says whether to start, continue, pause, stop or scale.
+- **Prioritized roadmap** fits pilots into a budget and into quarters, and gives a reason for each deferred one.
+- **Governance: who must approve** lists the approvers for each pilot by risk tier.
+- **One toolset: cost and efficacy** compares overlapping tools and shows a gross saving.
+- **Enablement plan** ranks departments for training.
 
 ## Why it is built this way
 
-- **Gates ask for evidence, not opinion.** An owner, a success metric with baseline and target, and classified data are required.
-- **Pilot to production is a written rule.** Progress to target of 80% or more moves a pilot to production; under 40% stops or redesigns it.
-- **Tools are judged on measured efficacy and cost per seat**, not on who asked first.
-- **No model decides.** Every figure and verdict is computed by code a reader can follow.
+- **Three gates block a pilot.** Without an owner, a success metric or classified data, a pilot stays off the roadmap. The other two gates only mark it "Conditional". A conditional pilot can still be planned, and one here is told to move to production while its personal data review is open.
+- **The next step follows a written rule.** A pilot at 80% of its target or more moves to production, one at 40% or more continues, and one below that is stopped or redesigned. The rule sees one metric per pilot, so a badly chosen metric gives a bad answer.
+- **The budget is filled in order.** Pilots that cleared the gates go first, then the higher score, which is value minus cost, divided by effort. A pilot that does not fit is skipped and a cheaper one can take its place, so the plan is not always the best mix for the money.
+- **Tools are compared on results and cost.** The highest measured efficacy wins in each category, and lower cost breaks a tie. The saving is gross: it leaves out the price of the extra seats on the kept tool, and the page says so.
+
+![The roadmap after a fix and a lower budget, with the deferred reasons](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/enterprise-ai-roadmap-office/docs/after.webp)
+
+## Architecture
+
+```mermaid
+flowchart LR
+  B[Browser page] -->|board| A[FastAPI app]
+  B -->|what-if| A
+  D[Sample pilots, tools and skill levels] --> G[Gates and stage rules]
+  G --> R[Roadmap within a budget]
+  D --> T[Toolset rule]
+  D --> E[Training order]
+  D --> V[Approvers by risk tier]
+  R --> A
+  T --> A
+  E --> A
+  V --> A
+```
+
+## Stack
+
+| Layer | Choice |
+|---|---|
+| App | Python 3.11, FastAPI, Pydantic, Uvicorn |
+| Page | One HTML file with its script inside and no build step |
+| Data | Python constants, with no database |
+| Tests | pytest |
 
 ## Run it
 
+Needs Python 3.11 or newer. Run from this folder.
+
 ```bash
-cd projects/enterprise-ai-roadmap-office
+python3 -m venv .venv
+source .venv/bin/activate
 pip install -e ".[dev]"
+pytest
 uvicorn office.api:app --port 8080
-pytest -q
 ```
+
+Then open http://localhost:8080. One test fails at the moment, as explained under Tests below.
 
 ## Technical details
 
-- Python 3.11, FastAPI, one static page, no database, no external calls. `GET /health`, `GET /api/board?budget_k=`, `POST /api/what-if`.
-- Gate verdicts: **Needs data** if owner, metric or data classification is missing; **Conditional** if only personal-data or human review is missing; else **Cleared**.
-- Stage rules (`engine.py`): idea -> start pilot only if Cleared; pilot -> production at progress >= 0.8, keep piloting >= 0.4, else stop or redesign; production -> scale at progress >= 1.0.
-- Toolset rule: per category, keep the highest-efficacy tool; others move at renewal, or retire below 65% efficacy.
-- Limits: pilots, tools, results and literacy levels are fixed sample data; the what-if is recomputed on a copy and not stored.
+- **No model:** the figures and verdicts come from the rules in `engine.py`. The app makes no outside calls.
+- **What-if:** a fix is computed on a copy of the sample data and is not saved. It updates the gates and the roadmap, but not the governance table. Reload the page to undo it.
+- **Risk tier:** three pilots are marked high risk by a fixed list in `data.py`. The app does not work out the tier from the data a pilot uses.
+- **Limits:** the button fixes one pilot. The server accepts the same fix for the others through `POST /api/what-if`. The quarters hold three pilots each.
+- **Tests:** gates, next steps, budget, what-if, approvers and the tool rule. One of the seven fails: it expects a drafting tool with 64% efficacy to move at renewal, while the rule retires tools below 65%.
+- **Privacy:** there is no sign-in, and the app stores nothing about a visit.
+- **Not included:** editing pilots or tools, saved plans, and links to real budget or ticket systems.

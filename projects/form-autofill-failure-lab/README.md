@@ -1,28 +1,90 @@
-# Form autofill failure lab
+# Form Autofill Failure Lab
 
-Autofill breaks the moment one application form words a field differently: "Phone" on one form is "Tel" or "Mobile number" on the next, a country list says "USA" while your profile says "United States", and a field with no label at all gives nothing to read. This demo is a small, working version of the loop for fixing that: fill a form, see exactly why each field failed, fix the rule, and lock the fix in with regression cases.
+[![Live demo](https://img.shields.io/badge/live-demo-2ea44f)](https://form-autofill-failure-lab.demo.tanglement.ai)
+[![projects CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![License: Proprietary](https://img.shields.io/badge/license-proprietary-red.svg)](https://github.com/MarcBittner/ai-portfolio/blob/main/LICENSE)
+[![Python 3.11](https://img.shields.io/badge/Python-3.11-3776AB?logo=python&logoColor=white)](https://www.python.org/)
+[![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
 
-## Try it (about 3 minutes)
+Autofill breaks when one job application form words a field differently: "Phone" on one form is
+"Tel" or "Mobile number" on the next. This lab shows how that gets fixed. You fill a form, read
+why each field was filled, skipped or missed, add a rule, and rerun the checks.
 
-1. Open the live page and pick **Plain careers form**. Fill rate is 100% with the new matcher (v2).
-2. Switch to **v1 exact match**, then pick **Terse labels** and **Placeholder-only and select fields**. The old matcher fills almost nothing. Switch back to v2 and read the reason on every row.
-3. On **Terse labels**, "Current city" is left empty (v2 does not know that wording). Click **Run regression**: it reports a failing case.
-4. In step 2 of the page, add the rule "Current city" for `city`. The field fills, and the regression run turns green.
-5. On **Ambiguous and hidden-meaning fields**, "Company name", "Referrer name" and "Pronouns" are skipped on purpose, and an unlabelled field is filled from its `autocomplete` hint.
-6. Click **Run pipeline** for the job-feed pipeline: 1,200 listings (6 samples from three sources, repeated) become 4 after normalising and de-duplicating, with the time each stage took.
-7. Mark any filled field "wrong fill" to send feedback; the count shows in `/api/metrics`.
+**Live demo: [form-autofill-failure-lab.demo.tanglement.ai](https://form-autofill-failure-lab.demo.tanglement.ai)**
+
+The profile, forms and job listings are invented.
+
+![A form filled by the new matcher, with the reason beside each field](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/form-autofill-failure-lab/docs/main.webp)
+
+## Try it
+
+1. Press **Terse labels, no names**, then **v1 exact match**. The old matcher fills 0% of the form.
+2. Press **v2 normalised + synonyms**. The fill rate goes to 83%, and each row gives its reason. "Current city" stays empty.
+3. Press **Run regression**. The page reports failing v2 cases, because of that one field.
+4. Next to **Current city**, press **Add rule**. The field fills. Press **Run regression** again and the v2 cases pass.
+5. Press **Run pipeline**. 1200 sample job listings come out as 4 unique ones, with the time of each stage.
+
+Rules are shared by visitors until the server restarts. If someone was there before you, "Current city" may already be filled in step 2.
+
+## What it does
+
+- **Pick a form and a matcher** fills one of four sample forms with an old or a new matcher and shows the reason for each field.
+- **Fix an underlying failure** adds a phrase to the list of words that a profile value answers to.
+- **Regression cases** compares both matchers with the expected answer for each form.
+- **Job-feed pipeline** cleans repeated sample listings and removes duplicates.
 
 ## Why it is built this way
 
-- Every decision carries its reason (`label 'mobile number' ~ 'mobile number'`, `autocomplete=email`, `no option equals 'United States'`), so a failure can be traced from the field in the browser to the rule in the backend.
-- A missed field is a rule to add; a wrong fill is a bug to fix. The regression table counts both separately.
-- `extension/` is a Manifest V3 content script that reads the same synonym table from the API, so the web app and the extension cannot drift apart.
+- **Each decision carries its reason.** A row shows the signal and the phrase that matched, or why the field was left empty. It explains what the rule did, not whether the rule is right.
+- **Some fields are skipped on purpose.** Words such as company, referrer and pronouns stop the matcher, so your own name does not land in "Company name". The list is short. In a trial, "Emergency contact phone" was filled with the applicant's own number.
+- **A missed field and a wrong fill are counted apart.** The regression table has a column for each, because an empty field is easy to see and a wrong one is not. It covers the four sample forms only.
+- **A new rule takes effect at once.** It goes into the table that the matcher reads, and the next fill uses it. It is lost on restart, and nobody reviews it before it applies.
+
+![The regression table after the missing rule was added](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/form-autofill-failure-lab/docs/after.webp)
+
+## Architecture
+
+```mermaid
+flowchart LR
+  B[Browser page] --> A[FastAPI app]
+  F[Four sample forms and a profile] --> M[Matchers v1 and v2]
+  S[Synonym table] --> M
+  A --> M --> R[Value and reason per field]
+  A -->|add rule| S
+  M --> G[Regression table]
+  A --> P[Pipeline over sample listings]
+```
+
+## Stack
+
+| Layer | Choice |
+|---|---|
+| App | Python 3.11, FastAPI, Pydantic, Uvicorn |
+| Page | One HTML file with its script inside and no build step |
+| Data | Python constants, with new rules and feedback in memory |
+| Tests | pytest |
+
+## Run it
+
+Needs Python 3.11 or newer. Run from this folder.
+
+```bash
+python3 -m venv .venv
+source .venv/bin/activate
+pip install -e ".[dev]"
+pytest
+uvicorn autofill.api:app --port 8080
+```
+
+Then open http://localhost:8080.
 
 ## Technical details
 
-- Python 3.11, FastAPI, a single static page in plain JavaScript, no database (state is in memory and resets on restart).
-- `src/autofill/matcher.py`: v1 (exact) and v2 (normalised label, aria-label, placeholder and name signals, synonym table, autocomplete hints, skip list, select-option mapping with country aliases).
-- `src/autofill/pipeline.py`: fetch, normalise, de-duplicate over three sample sources, timed with `perf_counter`.
-- Endpoints: `GET /health`, `GET /api/forms`, `POST /api/fill`, `POST /api/rules`, `GET /api/regression`, `POST /api/feedback`, `GET /api/metrics`, `POST /api/pipeline`, `GET /api/ruleset`.
-- Tests: `pytest` in `tests/`; each test guards one failure named in its title.
-- Deploy: `Dockerfile`, listens on `$PORT`, 128 MB.
+- **Matching:** `matcher.py` reads the label, `aria-label`, placeholder and name of a field. An `autocomplete` hint wins over the other signals and over the skip list. For a dropdown, the value must be one of the options or a known country alias.
+- **No model:** both matchers are written rules.
+- **Pipeline:** the listings are six built-in samples repeated 200 times, so the fetch stage does not call any site. Two listings count as the same when title and company match, even if the city differs.
+- **Feedback:** **wrong fill** on a row stores the form and field, and `/api/metrics` shows the count. It does not change a rule.
+- **Browser extension:** `extension/` holds a small content script that is meant to use the same synonym table. It does not work yet. In a test browser its request was blocked, because the server sends no cross-origin permission.
+- **Privacy:** the page fills a fixed sample profile and does not ask for yours. There is no sign-in.
+- **Tests:** the matcher, dropdown mapping, skipped fields, the rule step, the pipeline and feedback. The extension has no tests.
+- **Not included:** your own forms, real job sites, saved rules and a database.
