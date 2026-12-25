@@ -156,8 +156,9 @@ def register(email: str, password: str) -> tuple[dict | None, dict]:
     """Create a user (idempotent on email). Returns (user, verification_info)."""
     email = email.strip().lower()
     role = initial_role(email)
-    if role == "admin":  # only ensure_bootstrap_admin makes it, or the first visitor could take it
-        return None, {"error": "this address cannot sign up; the operator sets its password"}
+    # Only ensure_bootstrap_admin makes the admin, or the first visitor could take it.
+    if role == "admin":
+        return None, {"error": "this address cannot sign up"}
     token = secrets.token_urlsafe(24)
     user = store.create_user(
         email=email, password_hash=hash_password(password), role=role,

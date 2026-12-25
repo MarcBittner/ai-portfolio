@@ -49,7 +49,8 @@ def test_a_session_signed_with_the_old_public_value_is_refused(monkeypatch):
     admin = store.get_user_by_email(config.BOOTSTRAP_ADMIN_EMAIL)
     assert auth.read_session(auth.issue_session(admin))["role"] == "admin"
     old = URLSafeTimedSerializer("dev-insecure-change-me", salt="vigil-session")
-    assert auth.read_session(old.dumps({"uid": admin["id"], "email": admin["email"]})) is None
+    forged = old.dumps({"uid": admin["id"], "email": admin["email"]})
+    assert auth.read_session(forged) is None
 
 
 def test_ensure_bootstrap_admin_seeds_from_env(monkeypatch):
