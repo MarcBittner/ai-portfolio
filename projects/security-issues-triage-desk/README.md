@@ -1,44 +1,92 @@
 # Security issues triage desk
 
-A security issues board that does the daily work of the person who runs it. New findings are scored against a written rubric, tickets that are not ready for handoff are stopped at an analysis gate, overdue and stalled tickets are escalated to the right level, the board is checked for duplicates and missing owners, and a monthly rollup is written from the numbers.
+[![Live demo](https://img.shields.io/badge/live-demo-2ea44f)](https://security-issues-triage-desk.demo.tanglement.ai)
+[![projects CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![License: Proprietary](https://img.shields.io/badge/license-proprietary-red.svg)](https://github.com/MarcBittner/ai-portfolio/blob/main/LICENSE)
+[![Python 3.11](https://img.shields.io/badge/Python-3.11-3776AB?logo=python&logoColor=white)](https://www.python.org/)
+[![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
 
-Live demo: https://security-issues-triage-desk.demo.tanglement.ai
+Whoever runs a security issue board spends the week ranking new findings, sending back
+thin tickets and chasing late ones. This app does that work from written rules, and lets a
+language model put the result into words.
 
-All tickets are synthetic: twelve findings from scans, audits and a bug report, with realistic gaps.
+**Live demo: [security-issues-triage-desk.demo.tanglement.ai](https://security-issues-triage-desk.demo.tanglement.ai)**
 
-## Try it (about 3 minutes)
+The twelve tickets are invented, and the board date is fixed at 2026-12-01.
 
-1. **Board.** The counts by tier, overdue tickets, tickets nobody has accepted and tickets whose due date moved. Click SEC-104: no root cause, no owner, no due date.
-2. **Triage a finding.** Pick "Public bucket with customer exports". The rubric scores exploitability, blast radius, data sensitivity, audit linkage and control gap, gives a tier and a due date, and says whether to raise or lower what the reporter said. Pick "Stale test account": the reporter said High, the rubric says Low. Press the model button for a two-sentence defence of the call.
-3. **Analysis gate.** Choose SEC-112 and press the model button. The ticket fails on all four required items and the model drafts a note to the reporter listing them.
-4. **Escalation and hygiene.** Every escalation names its trigger and who gets it (the executive sponsor for an overdue Critical). SEC-101 and SEC-104 are flagged as probable duplicates.
-5. **Guardrails.** Cloud findings that a preventive rule can stop for good, with the rule.
-6. **Monthly rollup.** The narrative is written from the board's figures. A draft that contains a figure that is not on the board is rejected and the plain template is shown instead.
+![The board with counts by tier and the ticket list](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/security-issues-triage-desk/docs/main.webp)
 
-## Why it is built this way
+## Try it
 
-- **Code decides, the model phrases.** Scores, tiers, due dates, gate checks, escalation triggers, duplicate detection and metrics are plain tested code, so a priority can be defended to the owner. The model only writes the explanation.
-- **A draft is checked before it is shown.** Every figure and ticket id in model text must exist in the board data. If not, the template text is shown and the rejected draft stays visible.
-- **Honest labels.** Every generated text says whether the template or a model wrote it and which gateway tier answered. With no model at all the whole desk still works.
+1. On **Board**, press the row SEC-104. It has no root cause, no acceptance criteria and no owner.
+2. Open **Triage a finding** and press **Triage (code only)**. The public bucket sample scores 100 out of 100, and the reporter's Medium is raised to Critical.
+3. Open **Analysis gate**, choose SEC-112 and press **Check the gate**. All four required items fail.
+4. Open **Escalation and hygiene**. Each escalation names its trigger and who receives it, and SEC-101 and SEC-104 show as possible duplicates.
+5. Open **Monthly rollup** and press **Build and phrase (model)**. The label under the text says whether a model or the template wrote it. This can take a minute.
 
-What it does not do: connect to a real issue tracker, learn from overrides, or read tickets in free text (the finding's facts are entered as fields).
+## Screens
+
+| Screen | What it does |
+|---|---|
+| Board | Ticket counts, including open by tier and closed on time, and the tickets with their tier and score |
+| Triage a finding | Scores a sample finding on five dimensions and gives a tier and due date |
+| Analysis gate | Checks a ticket for root cause, remediation, impacted systems and acceptance criteria |
+| Escalation and hygiene | Late, unaccepted and silently moved tickets, possible duplicates, missing fields |
+| Guardrails | Open cloud tickets matched to a preventive rule |
+| Monthly rollup | A short summary of the ticket counts and active escalations |
+
+## How the AI is kept honest
+
+- **Code decides, the model phrases.** Scores, tiers, due dates, gate results and escalations are computed before the model is asked. The model returns only text. The limit: that text may still describe the result badly, for example calling a Low finding critical.
+- **Drafts get a basic number and ticket id check.** A draft with a new run of digits, or a new id written like SEC-104, is rejected. The page then shows the template text and the reason. The limit: numbers in words, decimals built from known digits, ids in lower case and real numbers in the wrong place can pass.
+- **The label says who wrote it.** Text is marked as drafted by the template or by a model, with the gateway's description of the model when it sends one. The limit: it repeats what the gateway reports.
+- **The desk works without a model.** If no gateway address is set, or the gateway cannot be reached, the template text is used. The limit: a reply in an unexpected format makes the request fail.
+
+![A triage result with five scores, the tier and the due date](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/security-issues-triage-desk/docs/after.webp)
+
+## Architecture
+
+```mermaid
+flowchart LR
+  P[Single HTML page] --> A[FastAPI routes]
+  D[Invented tickets] --> R[Rubric and checks]
+  A --> R
+  A -->|optional| G[Model gateway]
+  G --> C[Number and id check]
+  C --> A
+```
+
+## Stack
+
+| Layer | Choice |
+|---|---|
+| Server | Python 3.11 or newer, FastAPI, pydantic, uvicorn |
+| Page | One static HTML file |
+| Data | Sample tickets held in the code |
+| Model | An HTTP gateway set by `LLM_GATEWAY_URL` |
+| Tests | pytest with the FastAPI test client |
 
 ## Run it
 
-```
+Needs Python 3.11 or newer.
+
+```bash
+cd projects/security-issues-triage-desk
+python3 -m venv .venv && . .venv/bin/activate
 pip install -e ".[dev]"
-uvicorn triagedesk.api:app --port 8080
 pytest -q
+uvicorn triagedesk.api:app --port 8000
 ```
 
-Set `LLM_GATEWAY_URL` to enable the model buttons.
+Then open http://localhost:8000 in a browser. For model text, set `LLM_GATEWAY_URL` to a chat completions server before starting.
 
 ## Technical details
 
-- **Stack:** Python 3.11, FastAPI, one static page, no database (seed data in memory, board date fixed at 2026-12-01 so results are repeatable).
-- **Rubric (`rubric.py`):** five dimensions scored 0 to 3, weights 3/2/2/2/1, normalised to 0-100. Tiers: Critical 85+, High 60+, Medium 35+, Low below. Due dates by tier: 7, 30, 90 and 180 days. Exploitability is raised one step for internet exposure and lowered one for isolated systems.
-- **Analysis gate:** root cause present, remediation at least eight words and not generic, at least two named systems or teams, acceptance criteria of eight words with a verifiable term.
-- **Escalation triggers:** overdue Critical to the executive sponsor; due date moved without a logged reason to assurance leadership; not accepted five days after handoff or overdue to the assignee's manager.
-- **Duplicates:** title token overlap of 0.6 or more among open tickets.
-- **Model path:** `gateway.py` calls the shared LLM gateway with a temperature of 0 and short outputs; `api.draft` applies the figure and ticket-id checks.
-- **Deploy:** one container, `$PORT`, `GET /health`, 256 MB (`oracle.conf`).
+- **Score:** exploitability, blast radius, data sensitivity, audit linkage and control gap, each scored up to 3, weighted 3, 2, 2, 2 and 1, then scaled to 100.
+- **Tiers:** Critical from 85, High from 60, Medium from 35, Low below. Due in 7, 30, 90 or 180 days.
+- **Exposure:** an internet-facing finding raises exploitability one step and an isolated one lowers it, within 0 to 3.
+- **Gate:** simple tests of length, listed items and key words. A well-worded but wrong ticket can pass.
+- **Escalations:** an overdue Critical goes to the sponsor, a due date moved without a reason to assurance leadership, and another overdue ticket, or one still marked handoff-ready and unaccepted after more than 5 days, to the assignee's manager.
+- **Duplicates:** open tickets whose title words overlap by 0.6 or more.
+- **Privacy:** the server adds no database or stored input. With a gateway set, the model buttons send ticket or board details to it with a visitor address, except for a ticket that already passes the gate.
+- **Not included:** a link to a real issue tracker, sign-in, or editing tickets.
