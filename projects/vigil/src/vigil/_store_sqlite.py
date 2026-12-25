@@ -424,13 +424,16 @@ def seed_default_checks() -> None:
     original behavior (GET the health path, status in 2xx–3xx counts as up). This
     keeps existing dashboards identical: a target with only the seeded check is
     'up' exactly when its /health returns 200–399."""
-    for t in list_targets():
-        if list_checks(t.slug):
-            continue
-        add_check(
-            t.slug, name="health", path=t.health_path, method="GET",
-            assertions=[{"type": "status", "op": "in", "value": [200, 399]}],
-            required=True, enabled=True,
+    up = json.dumps([{"type": "status", "op": "in", "value": [200, 399]}])
+    now = time.time()
+    with _conn() as c:  # one write for all: a write each took seconds with 1,700 targets
+        c.executemany(
+            """INSERT INTO checks (slug, name, method, path, headers, body,
+                   assertions, required, enabled, created_at)
+               VALUES (?, 'health', 'GET', ?, '{}', NULL, ?, 1, 1, ?)""",
+            [(r["slug"], r["health_path"], up, now) for r in c.execute(
+                """SELECT slug, health_path FROM targets t WHERE NOT EXISTS
+                   (SELECT 1 FROM checks k WHERE k.slug = t.slug)""").fetchall()],
         )
 
 
