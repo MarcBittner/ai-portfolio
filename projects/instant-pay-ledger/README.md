@@ -16,15 +16,15 @@ where its books disagree with the partner's.
 
 All workers, shifts and money are invented, and the partner is simulated.
 
-![A payout with an unknown outcome, with the money still held](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/instant-pay-ledger/docs/screenshot.webp)
+![The payout desk with a payment, worker balances and the payout list](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/instant-pay-ledger/docs/main.webp)
 
 ## Try it
 
-1. Press **Reset demo**. Choose worker **Ana R.**, type **60** in **Amount (USD)**, keep **Instant to pay card**, choose **Times out after paying** under **Partner behaviour**, then press **Get paid now**. The payout is *unknown* and the $60 stays reserved.
-2. Press **Send the same request again**. You get the same payout back and nothing is paid twice.
-3. Press **Run reconciliation**. One break appears: our ledger says *unknown*, the partner says *paid*. Press **Apply partner record** and it settles.
-4. Choose **Sends the webhook twice**, type **25** and press **Get paid now**. The **Audit trail** shows the second delivery ignored.
-5. Choose worker **Mei L.** and press **Get paid now**: her card is not active. Press **Next step** in her row, then **Get paid now** again.
+1. Press **Reset demo**. Under **Worker** pick Ana R., type 60 in **Amount (USD)**, leave **Send by** on **Instant to pay card**, set **Partner behaviour** to **Times out after paying** and press **Get paid now**. The payout shows as unknown and the $60 stays held.
+2. Press **Send the same request again**. The same payout comes back and nothing is paid twice.
+3. Press **Run reconciliation**. One break appears: our ledger says unknown, the partner says paid. Press **Apply partner record** and the payout settles.
+4. Set **Partner behaviour** to **Sends the webhook twice**, type 25 and press **Get paid now**. The **Audit trail** shows the second delivery ignored.
+5. Pick Mei L., set the behaviour to **Works normally** and press **Get paid now**: the pay card is not active. Press **Next step** in that worker's row, then **Get paid now** again. The payout settles.
 
 ## What it does
 
@@ -32,64 +32,61 @@ The app is one screen.
 
 | Part | What it does |
 |---|---|
-| Pay a worker now | Sends a payout to the pay card or by bank transfer (ACH), with a chosen partner fault |
-| Balances and onboarding | Available pay per worker, and the steps from invited to W-2 enrolled, identity verified and card active |
-| Payouts | State of each payout, a retry for unknown ones and a simulated return for settled bank transfers |
+| Pay a worker now | Sends a payout to a pay card or by bank transfer (ACH), with a chosen partner fault |
+| Balances and onboarding | Available pay per worker, and the steps from Invited to W-2 enrolled, Identity verified and Card active |
+| Payouts | State of each payout, a button to ask the partner again for unknown ones, and a simulated bank return for settled bank transfers |
 | Reconciliation with the partner statement | Three ledger checks and a list of breaks, with a button to apply the partner record |
-| Audit trail | What happened to a payout and which part of the system said so |
+| Audit trail | The latest notes on what happened to each payout and which part of the system said so |
 | Ledger entries | The latest double-entry rows |
 
 ## Why it is built this way
 
 - **The money is held before the partner is called.** The hold is committed in its own transaction, so a timeout leaves the amount reserved and not spendable again. Limit: the demo database lives in memory, so a restart clears it.
-- **A repeated request returns the first payout.** The idempotency key is unique in the database, and the same key with a different amount is refused. Limit: a client that makes a new key makes a new payout.
-- **A retry asks the partner again under the same reference.** The simulated partner keeps one record per reference. Limit: a real partner needs the same guarantee.
-- **Balances are summed from a double-entry ledger.** They are not stored, and a database trigger refuses updates to ledger rows. Limit: the trigger guards updates, not deletes.
-- **A late webhook does not reopen a settled payout.** Each state lists the states it may move to, and event ids are recorded to drop duplicates. Limit: a settled bank transfer can still move to returned.
+- **A repeated request returns the first payout.** The idempotency key is unique in the database, and once a payout exists for a key, that key with a different worker, amount or rail is refused. Limit: a client that makes a new key makes a new payout, and a full demo refuses repeats too.
+- **Asking the partner again reuses the same reference.** The simulated partner keeps one record per reference. Limit: a real partner needs the same guarantee.
+- **Balances are summed from a double-entry ledger.** The workers table has no balance column, and a database trigger refuses updates to ledger rows. Limit: the trigger guards updates, not deletes or replacements.
+- **A late "sent" notice does not reopen a settled payout.** Each state lists the states it may move to, and event ids are recorded to drop duplicates. Limit: a settled payout can still move to returned.
 
-![One break between the ledger and the partner statement](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/instant-pay-ledger/docs/reconciliation.webp)
+![Reconciliation showing one break between our ledger and the partner](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/instant-pay-ledger/docs/after.webp)
 
 ## Architecture
 
 ```mermaid
 flowchart LR
-    UI[Single HTML page] --> API[FastAPI]
-    API --> L[Ledger and payout states]
-    L --> DB[(SQLite in memory)]
-    L --> P[Simulated bank and card partner]
-    P -- signed webhook events --> L
-    L --> R[Reconciliation]
-    R --> DB
+  B[Browser page] --> A[FastAPI app]
+  A --> L[Ledger class]
+  L --> D[(SQLite in memory)]
+  L --> P[Simulated bank or card partner]
+  P -->|signed webhook| L
 ```
 
 ## Stack
 
 | Layer | Choice |
 |---|---|
-| Language | Python 3.11 or newer |
-| API | FastAPI and Pydantic, served by Uvicorn |
-| Data | SQLite in memory, through the standard library |
-| Screen | One HTML page with plain JavaScript |
-| Tests and lint | pytest and ruff |
+| API | Python, FastAPI, Pydantic |
+| Data | SQLite in memory |
+| Page | One HTML file with a short script |
+| Tests | pytest |
 
 ## Run it
 
-You need Python 3.11 or newer. From this folder:
+Needs Python 3.11 or newer.
 
-```sh
-python -m venv .venv && . .venv/bin/activate
+```bash
+cd projects/instant-pay-ledger
+python3 -m venv .venv && source .venv/bin/activate
 pip install -e ".[dev]"
 pytest -q
-uvicorn instantpay.api:app --port 8080
+uvicorn instantpay.api:app --port 8000
 ```
 
-Then open `http://localhost:8080`. With Docker: `docker build -t instant-pay-ledger . && docker run -p 8080:8080 instant-pay-ledger`.
+Then open http://127.0.0.1:8000 in a browser.
 
 ## Technical details
 
-- **Data:** shared by visitors and reset on restart or with **Reset demo**. The demo stops taking payouts at 200 until it is reset.
-- **Webhooks:** they arrive at `/webhooks/partner`, are signed with HMAC-SHA256 and are deduplicated by event id. The secret is a fixed demo value.
-- **API:** `/docs` lists the endpoints. The payout call requires an `Idempotency-Key` header.
-- **Privacy:** there is no sign-in, so enter no real data.
-- **Tests:** they cover double requests, overdraw, timeout, duplicate and out-of-order webhooks, a lost webhook, decline, bank return, a bad signature and the refused ledger update.
-- **Not included:** real partner APIs, fees, tax, real identity checks and card issuing.
+- **Privacy:** there is no sign-in and no personal data. Visitors of one running copy share the same data, and **Reset demo** resets it for all of them.
+- **Webhooks:** `POST /webhooks/partner` checks an HMAC-SHA256 signature and refuses a body over 4096 bytes. The secret is a fixed demo value in the source.
+- **Limits:** one request pays at most $10,000.
+- **Tests:** they cover a repeated key, the partner faults, a lost webhook, a decline, a bank return, the webhook signature and the update trigger.
+- **Not included:** a real partner, real identity checks, tax handling and saved storage.

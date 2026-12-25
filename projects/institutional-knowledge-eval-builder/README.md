@@ -1,42 +1,98 @@
-# institutional-knowledge-eval-builder
+# Eval sets built from policy documents
 
-Takes an organisation's policy documents and turns them into something measurable. It builds a labelled evaluation set from the documents, scores candidate AI workflows against it, says why each failure happened, and writes an iteration report a customer can read. The question it answers is "is this AI getting better, and how do we know?", before anyone argues about prompts.
+[![Live demo](https://img.shields.io/badge/live-demo-2ea44f)](https://knowledge-eval-builder.demo.tanglement.ai)
+[![projects CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![License: Proprietary](https://img.shields.io/badge/license-proprietary-red.svg)](https://github.com/MarcBittner/ai-portfolio/blob/main/LICENSE)
+[![Python](https://img.shields.io/badge/Python-3776AB?logo=python&logoColor=white)](https://www.python.org/)
+[![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
 
-**Live:** https://knowledge-eval-builder.demo.tanglement.ai (three fictional customers: a health system's prior-authorization policy, a county benefits handbook, a clinical lab's specimen SOP; nothing here is real data).
+A team puts an AI search tool on its own policy documents and needs to know whether each new
+version is better than the last. This app builds test questions from the documents, adds some
+hand-written ones, scores three search methods against them, says why each failure happened, and writes a
+report a customer can read.
 
-## Try this (about 3 minutes)
+**Live demo: [knowledge-eval-builder.demo.tanglement.ai](https://knowledge-eval-builder.demo.tanglement.ai)**
 
-1. Press **1. Health system: build, score, improve**. The policy documents become eval items, each with its question, gold answer and the exact sentence it came from. Three workflows are scored: v1 (whole-document keyword match) gets under half right, v2 (section retrieval) most, v3 (current revisions only, sentence-level, declines when unsure) all. The table shows each item across all three.
-2. Press **2. County office: what failed and why**. v2's failures are classed by cause (answered from the wrong figure in the right section, answered a question the documents do not cover) with a fix proposal for each. The report below lists them in plain words and says what the platform team should hear, based on failures that recur across customers.
-3. Press **3. Lab: a stale revision and a conflict**. The old revision of an SOP is still in the index, so v2 quotes a rule that no longer applies; the diagnosis names the cause and the fix. Two current documents also disagree about a critical-result deadline: the eval set stays DRAFT, the affected items are excluded from scoring, and the open item names both sources.
-4. Press **4. Show the eval gate**: accuracy per iteration, per question type, the regression check and the known misses.
-5. Press **5. Let a model answer (live)**: a free hosted or small fallback model answers the items v2 got wrong, from retrieved excerpts. The page says which model answered, and an answer is kept only if its quote is word for word in an excerpt. Section 5 also asks a model to propose a new eval item for a section; code accepts it only if the quote and answer check out.
-6. Paste your own policy text at the bottom: sentences with a time limit, amount, percentage or approver become eval items.
+The three customers and their policies are fictional.
 
-## Why it is built this way
+![Test questions built from a policy, with scores for three search methods](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/institutional-knowledge-eval-builder/docs/main.webp)
 
-- **The eval set is not allowed to be wrong.** An item enters the scoring set only if its quote is verbatim in a current document, its answer is in the quote, and no other current document states a different value. Anything else is quarantined with the reason.
-- **Code decides, the model proposes.** Scores, causes and conflicts are computed by tested code. A model may answer or suggest items; its output is checked against the source before it counts.
-- **Failures are classed, not counted.** "70% accurate" does not tell an engineer what to change. Stale revision, wrong figure, wrong section, answered the unanswerable and declined the answerable each have a different fix.
-- **It works offline.** No key is needed for the scores, the diagnosis or the report, so they reproduce exactly.
+## Try it
 
-## Run locally
+1. Press **1. Health system: build, score, improve**. Questions appear with answers and source sections (a few have no answer on purpose), then a table scores methods v1, v2 and v3 on each one.
+2. Press **2. County office: what failed and why**. The v2 failures are listed with their causes, and a report and feedback for the platform team follow.
+3. Press **3. Lab: a stale revision and a conflict**. Two current documents disagree on a deadline, so the set is marked DRAFT and those items are left out of the score. v2 also quotes a superseded revision.
+4. Press **4. Show the eval gate** to see the pass or fail checks and the known misses.
+5. Paste your own policy text into the box at the bottom and press **Build eval set from my text**. The table below the box lists the questions it could build.
+
+The three search methods are fixed rules, not language models. A model is used only by
+**5. Let a model answer (live)**, **Answer the items v2 got wrong** and **Propose a new eval item
+for this section**.
+
+## What it does
+
+The app is one page with these parts.
+
+| Part | What it does |
+|---|---|
+| Customer documents | Picks a customer and shows each document, revision and status |
+| Build the eval set from the documents | Lists each question, its answer, source section and source check |
+| Score the candidate workflows | Scores v1, v2 and v3 item by item |
+| Diagnose the failures | Lists one method's failures with their causes, and a fix for the main cause |
+| Iteration report | A readable report, plus feedback for the platform team |
+| Model in the loop | Asks a model about some v2 failures, or to propose a new item |
+| Eval gate | Runs the pass or fail checks |
+| Your own document | Builds questions from pasted text |
+
+## How the AI is kept honest
+
+- **A generated answer comes from its quoted sentence.** A question with an answer is scored only if the quote is word for word in a cited section and contains the answer. Limit: this does not check that the question makes sense.
+- **Old revisions and known disagreements are held out.** In the built set, superseded documents produce no questions, and items on a detected conflict are left out with the reason shown. Limit: conflicts are found only between two documents with overlapping rule wording, and a model-proposed item is not checked for them.
+- **Scores work without a model.** Scoring, causes and the report are computed by code, so they give the same result on each run. Limit: the documents and rules were written together, so the scores are a regression check, not a benchmark.
+
+![The lab customer, where two documents disagree and the set stays in draft](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/institutional-knowledge-eval-builder/docs/after.webp)
+
+## Architecture
+
+```mermaid
+flowchart LR
+  D[Policy documents] --> B[Item builder and source checks]
+  B --> W[Methods v1, v2, v3]
+  W --> S[Scores and diagnosis]
+  S --> R[Report and gate]
+  B -.-> M[Model gateway, optional]
+  P[Browser page] --> A[FastAPI app] --> B
+```
+
+## Stack
+
+| Layer | Choice |
+|---|---|
+| API | Python, FastAPI, Pydantic |
+| Search | BM25 and keyword rules written in the project |
+| Data | Fictional documents held in code, no database |
+| Page | One HTML file with a short script |
+| Model | Optional, reached through a chat gateway set by `LLM_GATEWAY_URL` |
+| Tests | pytest |
+
+## Run it
+
+Needs Python 3.11 or newer.
 
 ```bash
 cd projects/institutional-knowledge-eval-builder
 ./run.sh setup
-./run.sh serve     # http://127.0.0.1:8031
 ./run.sh test
 ./run.sh eval
+./run.sh serve
 ```
+
+Then open http://127.0.0.1:8031 in a browser.
 
 ## Technical details
 
-- Python 3.11, FastAPI, pydantic; static page, no build step; in-memory data, no database. Container: `Dockerfile`, serves on `$PORT`, `GET /health`.
-- `text.py`: sentence splitting, light stemming, extraction of figures (time limits, dollar amounts, percentages) and approver roles.
-- `build.py`: one fact per sentence and value; items for current revisions only, corroborated rules merged into one item with several sources, conflicts found when two current documents state a different value for the same rule (token overlap of the rule text at least 0.6). Question text is the source sentence with the value masked, so generated items test retrieval and extraction, not paraphrase; the customer's own paraphrased questions (`sme` in `data.py`) and unanswerable questions cover that.
-- `workflows.py`: v1, v2, v3 as above (BM25 over documents, sections, sentences). v3 applies the customer glossary and declines below a score of 3.5. `judge` classes each result.
-- `diagnose.py`: cause, detail and fix per failure; risks from superseded revisions, conflicts and uncovered sections, each with its sources; platform feedback from causes that recur in at least two customers. `report.py` writes the markdown.
-- `assist.py`: the model path. The answer prompt asks for JSON with an exact quote; accepted only if the quote is in a retrieved excerpt and the answer is in the quote, otherwise the rules answer and the page says so. Calls go to the shared gateway (`LLM_GATEWAY_URL`); the tier that answered is shown, and the offline tier is never presented as a model.
-- `evaluate.py`: gate = every scoring item grounded, mutated bad items (altered quote, wrong answer, missing or superseded source) all rejected, conflicts found only where planted, accuracy rising v1 < v2 < v3, v3 at least 85% for each customer, no item that passed in v2 failing in v3, v3 never citing a superseded revision.
-- Limits: the documents and the rules were written together, so the numbers are a regression guard for the pipeline, not a benchmark of a model. Extraction recognises four kinds of fact; free-text policy that carries no figure or named approver produces no items. Known v3 misses are two paraphrased questions whose words are missing from the glossary, and they are shown, not hidden.
+- **Privacy:** pasted text is processed in the request and not saved by the app. That box does not call a model.
+- **Model off:** without `LLM_GATEWAY_URL`, the model buttons say that no model answered.
+- **Limits:** pasted text must be between 20 and 6000 characters.
+- **The eval gate:** it includes checks that deliberately broken items are rejected and that each version scores higher than the one before.
+- **Not included:** file upload, sign-in, saved results and a real customer connector.
