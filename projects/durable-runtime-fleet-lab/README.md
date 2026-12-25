@@ -28,15 +28,15 @@ All customers are invented. The workers and the cloud are simulated.
 | Part of the page | What it does |
 |---|---|
 | Fleet | Shows each pod, its jobs and how far each step has got |
-| Customer cloud and SLO | Counts calls, duplicates and leftovers, and shows the error budget |
+| Customer cloud and SLO | Counts calls and duplicates, shows leftovers (final once the run ends) and the error budget |
 | Event log | Lists starts, kills, replays, recoveries and failures with times |
 | On-call copilot: incident summary | Sums up a finished run |
 | On-call copilot: alert triage | Picks one of four runbook actions for a sample alert |
 
 ## How the AI is kept honest
 
-- **The model is handed computed counts.** Code counts the outcome and sends those facts. A summary with a figure in digits that is not among them is thrown out. The limit: numbers written as words pass, and so does a wrong sentence that reuses a listed number.
-- **A runbook answer has to name one known action.** A reply that names none, or two, is rejected and keyword rules choose. The limit: "do not do X" still counts as naming X, and no action is carried out.
+- **The model is handed computed counts.** Code counts the outcome and sends those facts. A summary with a run of the digits 0 to 9 that those facts lack is thrown out. The limit: numbers written as words or other numerals pass, and so does a wrong sentence that reuses a listed number.
+- **A runbook answer has to name one known action.** A reply is used only if exactly one of the four action ids appears in it, matched as case-sensitive text; otherwise keyword rules choose. The limit: "do not do X" still counts as naming X, and no action is carried out.
 - **It works without a model.** With no gateway, a busy one or an error, rules write the text and the page says so. The limit: the rule baseline is a short keyword list.
 - **In durable mode a killed pod does not repeat a cloud effect.** Each call has a key made from the job and step, and a finished step is read from the journal. The limit: this relies on the cloud honoring the key, here a simulation, and the journal is in memory.
 
@@ -71,7 +71,7 @@ Needs Go 1.22 or newer.
 ```bash
 cd projects/durable-runtime-fleet-lab
 go test ./...
-go run ./cmd/fleetlab eval   # exits 1 if a check on durability or triage rules fails
+go run ./cmd/fleetlab eval   # exits 1 if a durability, naive-mode or triage check fails
 go run ./cmd/fleetlab        # then open http://localhost:8080
 ```
 
@@ -80,10 +80,10 @@ Set `LLM_GATEWAY_URL` to use a model. The request names no model.
 ## Technical details
 
 - **Steps:** assume a role, create a network endpoint, create a namespace, create a load balancer, deploy the runtime, run a smoke test. Six jobs run across three pods.
-- **Recovery:** a reconciler notices a dead pod and starts a replacement that adopts its unfinished jobs. A step with no recorded result runs again with the same key.
-- **Manual kill:** a pod dies at its next cloud call, after the call succeeds. If it has no call left, nothing happens.
-- **SLO:** the share of jobs that finish within 3 s, with a 95% target. Recovery time runs from the kill to the end of the run.
-- **Privacy:** the gateway receives the counts or the alert text, plus a visitor id taken from the forwarding header or your address.
-- **Limits:** a new run is refused while 4 are going. The last 30 are kept. There is no sign-in.
-- **Metrics:** `GET /metrics` gives run totals in Prometheus text format.
+- **Recovery:** a reconciler notices a dead pod and starts a replacement that adopts its unfinished jobs. In durable mode, a step with no recorded result runs again with the same key.
+- **Manual kill:** a pod dies after its next cloud call that succeeds. If it has no call left, nothing happens.
+- **SLO:** the share of jobs that finish within 3 s, with a 95% target. Recovery time runs from the last kill to the end of the run.
+- **Privacy:** the gateway receives instructions, the counts and run mode or the alert text and action list, and a visitor id taken from the forwarding header or your address.
+- **Limits:** a new run is refused while 4 of the kept runs are going. The last 30 are kept. There is no sign-in.
+- **Metrics:** `GET /metrics` gives totals over the kept runs in Prometheus text format.
 - **Not included:** real Kubernetes, real cloud accounts and a stored journal.
