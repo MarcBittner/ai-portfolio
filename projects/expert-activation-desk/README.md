@@ -20,9 +20,9 @@ All people and data are invented, and visitors share one copy.
 
 ## Try it
 
-1. Press **Reset sample data**, then wait ten seconds. The **Stuck** list shows the people who need action, and each project card shows how many experts are working.
+1. Press **Reset sample data**, then wait about fifteen seconds. The **Stuck** list shows the people who need action, and each project card shows how many experts are working.
 2. Press **Open** beside the expert from Germany. Under **Vendor records** the contract DOC-106 was requested 2 times: the first reply was lost, and the retry got the same contract back.
-3. The payments service is down. Press **Restore service**, then **Retry all failed payouts**, which shows a count of 4. Those experts leave the stuck list and the project cards fill.
+3. The payments service is down. Press **Restore service**, then **Retry all failed payouts**, which shows a count of 4. Those experts leave the stuck list and the project cards show more experts working.
 4. Press **Open** beside the expert from Mexico. Add ` Ruiz` to the end of **Legal name** and press **Save name and retry**. When **Simulate signature** appears, press it.
 5. Press **Open** beside the expert from Senegal. Write a reason in **Reason for your decision** and press **Approve**. The expert moves on and stops at the contract signature.
 
@@ -33,7 +33,7 @@ All people and data are invented, and visitors share one copy.
 | Project cards | Seats filled, days to start and people still in the pipeline |
 | Payments service | Simulates an outage, restores the service and retries the failed payouts together |
 | Expert table | Stuck experts or the full list, with step, state, problem and hours in step |
-| Expert panel | The actions that fit the state, the records held by vendors and the history |
+| Expert panel | The actions that fit the state, the records held by vendors and the recent history |
 
 A background worker moves each expert through identity check, contract, payout account and project access.
 The vendors behind those steps are simulated inside the app. No model is called.
@@ -43,7 +43,7 @@ The vendors behind those steps are simulated inside the app. No model is called.
 - **A repeated vendor request returns the first record.** Each request carries a key made from the step and the expert. This rests on the vendor honouring the key, which the simulated one does.
 - **A running step is locked in the database.** Workers claim due steps with `for no key update skip locked`, so a second worker skips a claimed row. The lock ends if the database connection drops.
 - **A timed out payment is tried three times, then waits for a person.** The delay grows from 2 seconds to 4. A name that does not match the ID fails at the first try, because only a person can fix it.
-- **An action from an out of date screen is refused.** Each expert has a version number that changes with the state. A reminder leaves it unchanged, and the bulk retry, the payments switch and the reset do not check it.
+- **An action carrying an old version number is refused.** Each expert has a version number that changes with the state. A reset starts the numbers again, so an old screen can match after one. A reminder leaves the number unchanged, and the bulk retry, the payments switch and the reset do not check it.
 
 ![A payout retried after the service returns](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/expert-activation-desk/docs/after.webp)
 
@@ -69,7 +69,7 @@ flowchart LR
 
 ## Run it
 
-Needs Node 22.18 or a later 22 release, and a PostgreSQL database you can throw away: the app and the tests
+Tested with Node 22.24; `package.json` asks for 22.18 or newer. Needs a PostgreSQL database you can throw away: the app and the tests
 drop and recreate the tables `projects`, `experts`, `vendor_records`, `events` and `services`.
 
 ```bash
@@ -85,7 +85,7 @@ The `Dockerfile` builds an image that starts its own PostgreSQL when `DATABASE_U
 ## Technical details
 
 - **Privacy:** the app's code calls no outside service and has no sign-in. Anyone who reaches it can act on the data or reset it.
-- **Limits:** a request body over 4 KB is refused. A legal name takes 2 to 80 characters. A review reason needs at least 5 and is cut at 300. One reminder per expert in 24 hours.
+- **Limits:** the routes that read a request body refuse one over 4 KB. A second reminder within 24 hours is refused until the data is reset.
 - **Identity check:** the two names are compared after trimming the ends and ignoring case. It is a stand-in, not a real check.
 - **Data:** the server reloads the sample data each time it starts. The interview scores are sample numbers.
 - **Tests:** they cover the lost reply, the outage and bulk retry, the name fix, review rules, the reminder limit, stale versions and several workers at once.
