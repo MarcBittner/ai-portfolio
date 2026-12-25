@@ -5,7 +5,7 @@
 - "The model's city and time are filtered." | src/checkcall/reader.py:51 | pytest test_model_cannot_add_a_city_or_time_the_dispatcher_did_not_say
 - "The limit: that test is loose, and it does not check that the model read the time correctly." | src/checkcall/reader.py:54 | called reader.read with a fake model and "been driving 5 hours": the model's ETA two days out was kept
 - "Three checks run before the agent saves on its own." | src/checkcall/checks.py:9 | impossible ETA and LD9310 replies were held on the local app
-- "The rules read only the first load number in a reply is read, written like LD-9310 or LD9310, and a later reply's number replaces it." | src/checkcall/reader.py:29 | replied "Load LD9310": held. The second reader named LD-4821 before LD-9310 and passed
+- "The rules read only the first load number in a reply, written like LD-9310 or LD9310, and a later reply's number replaces it." | src/checkcall/reader.py:29 | replied "Load LD9310": held. The second reader named LD-4821 before LD-9310 and passed
 - "A call sends at most one shipper update." | src/checkcall/schema.sql:34 | shipper down then Retry: one update
 - "Pressing Call carrier again starts a new call, which can send another update for the same load." | src/checkcall/agent.py:153 | two calls on LD-4821 left two rows in shipper_updates
 - "A waiting call keeps its state." | src/checkcall/agent.py:135 | the follow-up call waited between two requests and resumed
