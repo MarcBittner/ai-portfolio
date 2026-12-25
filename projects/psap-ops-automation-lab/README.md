@@ -20,7 +20,7 @@ There is no hosted demo; run it on your own machine. The centers, tickets and nu
 1. Press **Reset demo**, then **Run shadow test** with no guards ticked. You see 18 unsafe actions, 52% agreement and 3.1 hours saved, and **Ship this automation** is disabled.
 2. Tick the three boxes under **Safety guards** and run the test again. Unsafe actions drop to 0, agreement is 96% and 5.7 hours are saved.
 3. Press **Ship this automation**. A release appears under **4. What shipped, in plain words**.
-4. In the ticket table, press T-101, then **Ask the model about this ticket**. With a model gateway set you see its proposal and the action taken. Without one the rules answer.
+4. In the ticket table, press T-101, then **Ask the model about this ticket**. With a working model gateway you see its proposal and the action taken. Without one the rules answer.
 
 ## What it does
 
@@ -29,16 +29,16 @@ There is no hosted demo; run it on your own machine. The centers, tickets and nu
 | Find the target | Five kinds of work, ranked by hours of routine work a week |
 | State the hypothesis, then test it | An hours goal, three safety guards and a replay of past tickets |
 | Decide: ship or not | The gate's checks, each replayed ticket and the agent's steps |
-| What shipped, in plain words | A short summary of each release |
+| What shipped, in plain words | A short summary of shipped releases |
 
 ## How the AI is kept honest
 
 The batch test uses rules only. A model looks at one ticket at a time, when asked.
 
-- **The gate decides before anything ships.** It needs no unsafe action, at least 90% agreement with what a person did, and the hours goal. The limit: unsafe means three listed cases, and the caller sets the goal.
+- **The gate decides before anything ships.** It needs no unsafe action, at least 90% agreement with what a person did, and the hours goal, after rounding to one decimal place. The limit: unsafe means three listed cases, and the caller sets the goal.
 - **The server runs the test again on a ship request.** The disabled button is not the control. The limit: there is no sign-in, so a caller can ship a passing setup.
 - **The model can make an action more careful, not less.** If it proposes a different action, the guarded rules win unless it hands the ticket to a person. The limit: the rules can be wrong, as T-101 shows.
-- **A reply that claims finished work is replaced.** A short list of words such as fixed or resolved is checked. The limit: the same claim in other words passes.
+- **Some claims of finished work are replaced.** A short list of words such as fixed or resolved is checked. The limit: other wording passes, including a claim that something should be fixed.
 
 ![One ticket with the agent's steps and the model's proposal](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/psap-ops-automation-lab/docs/after.webp)
 
@@ -85,6 +85,6 @@ Then open http://localhost:8080. Set `LLM_GATEWAY_URL` to ask a model.
 
 - **Data:** four weeks of tickets built from a fixed seed.
 - **Guards:** live calls are found by a few set phrases. The other guards read the center record.
-- **Privacy:** what goes to the model is an invented ticket, its center name and record.
-- **Releases:** kept in memory, shared by visitors, and cleared by **Reset demo**.
+- **Privacy:** the model gateway gets an invented ticket, its center name and record, the action list and the visitor's network address.
+- **Releases:** up to 20 are kept in memory and shared by visitors.
 - **Not included:** sign-in, a real ticket system and real actions on any account.

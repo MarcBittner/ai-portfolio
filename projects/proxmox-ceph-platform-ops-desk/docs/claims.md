@@ -8,7 +8,7 @@
 - "Flat-billed servers show freed cores and memory." | src/pcephops/data.py:460 | local app
 - "A change counts as verified when the recorded fall is at least 90% of the expected saving." | src/pcephops/data.py:492 | local app: three verified, two not
 - "A workload above 80% CPU or 85% memory at its 95th percentile gets no saving." | src/pcephops/data.py:426 | read of workloads
-- "Five sites, their size, software and monthly cost" | src/pcephops/data.py:103 | local app: five rows
+- "Each provider, its size, software and monthly cost" | src/pcephops/data.py:103 | local app: five rows
 
 - "Targets: size for 60% CPU at the 95th percentile, and 60% memory for databases or 75% for others." | src/pcephops/data.py:421 | read of workloads
 
