@@ -8,7 +8,7 @@
 
 A platform team runs a satellite imagery service on clusters with internet access and at customer
 sites with none. A release can pass testing and still fail at the disconnected site, because testing
-quietly downloaded what the package forgot. This app finds those gaps and holds the release until they are closed.
+quietly downloaded what the package forgot. This app finds those gaps.
 
 **Live demo: [airgap-gitops-promotion-desk-demo.tanglement.dev](https://airgap-gitops-promotion-desk-demo.tanglement.dev)**
 
@@ -22,24 +22,23 @@ The company, the release, the clusters and the images are invented.
 2. Press **Rebuild with fixes**. Three checks still fail: staging has not run the new build, the cluster was edited by hand, and there is no room for extra pods.
 3. Open **Development** and press the "Promote to Development" button, then do the same for **Staging**.
 4. Return to **Restricted production**. Press **Write the live change into Git**, then **Upgrade one pod at a time**. The verdict turns to "ready for 4.2 build 2", and you can promote.
-5. Under **Check your own chart output**, delete an image line from **zarf.yaml** and press **Check package**. The report names the image and the object that starts it.
+5. Under **Check your own chart output**, delete an image line from **zarf.yaml** and press **Check package**. The report names the image and an object that starts it.
 
 ## What it does
 
 | Part | What it does |
 |---|---|
 | Environments | Shows four clusters in promotion order and the build each one runs |
-| Checks | Gives a pass, warn or block for each rule, with the reason |
+| Checks | Gives a pass, warn or block for each rule that applies to the environment, with the reason |
 | Images | Lists what the chart starts, what starts it, and whether it is packaged and pinned by digest |
-| Drift | Compares Git with the live cluster, field by field, and says what each difference means |
+| Drift | Shows two sample differences between Git and the live production cluster, and what each means |
 | Upgrade capacity | Compares the CPU that extra pods need with the free CPU on each node |
 | Check your own chart output | Runs the package checks on manifests you paste |
 
 ## Why it is built this way
 
-- **Images are read from the rendered manifests, not from a list someone keeps.** The desk walks the YAML and picks up `image` fields, fields that end in `Image`, and environment variables that end in `_IMAGE`, which is where operators hide them. Limit: an image passed another way, such as in a container argument, is missed.
-- **Package faults warn on connected clusters and block on disconnected ones.** The same missing image is harmless where there is internet, which is why it reaches the site unnoticed. Limit: this covers the four package checks. Drift, capacity and promotion order block in both kinds of cluster.
-- **A fix makes a new build that starts again at Development.** The server refuses a promotion until the environment before it runs the same build number. Limit: the browser holds the state and the server trusts it, so a forged request can skip a step.
+- **Package faults warn on connected clusters and block on disconnected ones.** The same missing image is harmless where there is internet, which is why it reaches the site unnoticed. Limit: this covers the four package checks. Drift, capacity and promotion order do not turn into warnings.
+- **A rebuilt release starts again at Development.** The server refuses a promotion to a later environment until the environment before it runs the same build number. Limit: the browser holds the state and the server trusts it, so a forged request can skip a step.
 - **Drift is a decision, not an automatic sync.** Reverting puts back the 8Gi memory limit that caused restarts, and the desk says so. Limit: the two drifted fields are fixed sample data, not read from a cluster.
 
 ![The image table, with one missing image that only an operator starts](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/airgap-gitops-promotion-desk/docs/after.webp)
@@ -80,9 +79,9 @@ PORT=8080 go run .   # then open http://localhost:8080
 ## Technical details
 
 - **Privacy:** the server stores no state and no pasted text. Reloading the page starts over.
-- **API:** `POST /api/view`, `POST /api/act` and `POST /api/check`, plus `GET /health`. A refused promotion answers 409 with the names of the failing checks.
-- **Limits:** a request body is capped at 64 KB. The internet check looks for `http://` and `https://` addresses only, and treats a plain IP address as outside. The digest check looks for `@sha256:` in the name; it does not contact a registry.
-- **Sync order:** a custom resource must sit in a later Argo CD sync wave than its definition, when both are in the same text.
-- **Data:** the two builds of the release are written in `release.go`. Free CPU per node is fixed in `desk.go`.
-- **Tests:** they cover the faults in the first build, the clean second build, the whole promotion path, a skipped environment, and bad input to the API.
+- **API:** `POST /api/view`, `POST /api/act` and `POST /api/check`, plus `GET /health`. A promotion held by the checks answers 409 with the names of the failing checks.
+- **Limits:** a JSON value over 64 KB is refused. The digest check looks for `@sha256:` in the name; it does not contact a registry.
+- **Sync order:** a custom resource must sit in a later Argo CD sync wave than its definition, when both are top-level documents in the same text.
+- **Data:** builds are in `release.go`, free CPU in `desk.go`.
+- **Tests:** both builds, the promotion path, a skipped environment and bad API input.
 - **Not included:** a connection to a real cluster or to Argo CD, building the Zarf archive, and sign-in.

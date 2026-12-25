@@ -39,9 +39,9 @@ The same binary also has a `probe` command that checks a real node over JSON-RPC
 
 ## Why it is built this way
 
-- **Height, peers and block hash are part of health.** A frozen or forked node still answers, so the web check passes it. The chain gate compares it with a reference node. Limit: if the reference node has the same fault, the gate sees no difference.
-- **One good answer is not enough.** An upgraded node must pass three checks in a row before it gets traffic. Limit: the simulation tests a node only while its batch is being replaced, so a fault that starts later would not roll it back.
-- **The gate, the probe and the alerts share one set of limits.** They are constants in `health.go`, and a test fails if the committed alert file no longer matches them. Limit: the numbers in `deploy/statefulset.yaml` are written by hand and no test compares them.
+- **Height, peers and block hash are part of health.** A frozen or forked node still answers, so the web check passes it. The chain gate compares it with a reference node. Limit: if the reference node is frozen at or below the node's height, or is on the same fork, the gate sees no difference.
+- **Behind the chain gate, one good answer is not enough.** A restarted node must pass three checks in a row before it gets traffic. Limit: the simulation tests a node only while its batch is being replaced, so a fault that starts later would not roll it back.
+- **The gate, the probe and the alerts share the block and peer limits.** Both are constants in `health.go`, and a test fails if the committed alert file no longer matches. Limit: no test checks the numbers typed into the page or `deploy/statefulset.yaml`.
 - **The first batch is a single canary.** At most two nodes restart at once, so at least four of six keep serving in the simulation. Limit: on a real cluster you move the batches forward yourself by lowering the partition.
 
 ![The same release behind both gates, and the node that was held out](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/chain-node-upgrade-gate/docs/after.webp)
@@ -88,9 +88,9 @@ go run . probe --rpc http://127.0.0.1:8545 --reference http://reference-rpc:8545
 
 ## Technical details
 
-- **Probe:** it calls `eth_blockNumber`, `eth_syncing`, `net_peerCount` and `eth_getBlockByNumber`, prints "ready" or the reasons, and exits 0 only when the node passes. With its `listen` option it serves `/metrics` instead.
-- **Limits of the gate:** more than 5 blocks behind, or fewer than 8 peers, fails. The hash is compared two blocks below the lower of the two heights, so a short reorganisation at the tip does not fail a node.
-- **Data:** the simulation has no randomness, so the same choice gives the same run. The server keeps no state.
+- **Probe:** it calls `eth_blockNumber`, `eth_syncing`, `net_peerCount` and `eth_getBlockByNumber`, and when it checks a node it prints "ready" or the reasons and exits 0 only if the node passes. With its `listen` option it serves `/metrics` instead.
+- **Limits of the gate:** more than 5 blocks behind, or fewer than 8 peers, fails. The hash is compared two blocks under the lower of the two heights, or at block 0, so a reorganisation of only the last two blocks does not fail a node.
+- **Data:** no randomness, so one choice gives one run. The server keeps no state.
 - **API:** `GET /api/run` with `release` and `gate`, `GET /api/releases`, `GET /alerts.yaml` and `GET /health`. An unknown release or gate answers 422.
-- **Tests:** the three faulty releases against both gates, the good release behind the chain gate, the probe against a fake node, the alert file, and the API.
-- **Not included:** the probe has been run against fake nodes, not a live chain. The Kubernetes file has not been applied to a cluster. There is no sign-in.
+- **Tests:** the four releases, the probe, the alert file and the API.
+- **Not included:** a test of the probe against a live chain (the tests use fake nodes), a test of the Kubernetes file on a cluster, and sign-in.
