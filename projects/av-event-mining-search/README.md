@@ -1,37 +1,92 @@
-# av-event-mining-search
+# Find rare driving events by describing them in plain words
 
-Find rare driving events in a library of drive-log clips by describing them in plain words ("cyclist cut-in after dark", "lorry slams on brakes on a freeway"). The demo is the search layer of a data-mining service for autonomous-vehicle development: natural-language query in, ranked clips out, then a curated dataset with a lineage stamp.
+[![Live demo](https://img.shields.io/badge/live-demo-2ea44f)](https://av-event-mining-search.demo.tanglement.ai)
+[![projects CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![License: Proprietary](https://img.shields.io/badge/license-proprietary-red.svg)](https://github.com/MarcBittner/ai-portfolio/blob/main/LICENSE)
+[![Python 3.11](https://img.shields.io/badge/Python-3.11-3776AB?logo=python&logoColor=white)](https://www.python.org/)
+[![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
+[![NumPy](https://img.shields.io/badge/NumPy-013243?logo=numpy&logoColor=white)](https://numpy.org/)
 
-**Live:** https://av-event-mining-search.demo.tanglement.ai. Synthetic data: 1,500 clip descriptions generated from a fixed seed.
+Teams that build self-driving software need examples of unusual moments hidden in their drive
+logs. Here you type what happened, compare three ways of searching, and turn the hits into a
+dataset record that says how it was made.
 
-## Try this (about 3 minutes)
+**Live demo: [av-event-mining-search.demo.tanglement.ai](https://av-event-mining-search.demo.tanglement.ai)**
 
-1. Open the live demo and press a sample event. BM25, vector and hybrid rankings appear side by side.
-2. Notice that BM25 misses paraphrases ("person on a bike" vs "cyclist"), and that the route-code samples (`R07 …`, `R11 deer`) are the ones where an exact term matters.
-3. Pick a weather filter and search again.
-4. Press **Curate these hits into a dataset**: a dataset id, the index version, a content hash and the per-condition coverage of the selected clips.
-5. Press **Show the eval**: recall at 20 for each ranker over 15 labelled event queries, and three pass/fail gates.
+The 1,500 clips are invented text descriptions, not video. No model is called.
+
+![Three rankers side by side for one query](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/av-event-mining-search/docs/main.webp)
+
+## Try it
+
+1. Press **cyclist cut-in after dark**. Three lists are shown: bm25, vector and hybrid.
+2. Press **wildlife in mist**. The bm25 rows shown all say wildlife, while the vector list also finds deer and stray dog clips.
+3. Set **weather** to snow and press **Find events**. The lists now hold clips labelled as snow.
+4. Press **Curate these hits into a dataset**. The hybrid search runs again, and you get an id, the index version, part of a hash and a count of each condition.
+5. Press **Show the eval**. Mean recall at 20 is 0.332 for bm25, 0.887 for vector and 0.773 for hybrid, and three checks pass.
+
+## What it does
+
+| Part | What it does |
+|---|---|
+| Search | Ranks clips by shared words, by a concept vector, and by a blend of the two |
+| Weather filter | Keeps clips with the chosen weather label |
+| Dataset | Returns search settings, index version and a count per condition |
+| Eval | Scores the three rankers on 15 labelled queries |
 
 ## Why it is built this way
 
-- Mining an AV fleet's logs is a search problem before it is a training problem: engineers describe an event and need the clips, not a SQL query over tags.
-- Lexical and vector search fail differently, so both are measured on the same labelled queries and fused with weighted reciprocal-rank fusion.
-- A curated dataset is only useful if it can be reproduced: the manifest records the query, ranker, filter, index version and the clip ids, and its hash changes if any of them does.
-- The coverage block shows how skewed a mined set is (all night, all one road type) before anything is trained on it.
+- **Rankers are measured, not assumed.** Vector search scores above hybrid on this set, and the page says so. Limit: the vector is a hand-written word map built from the phrase lists that also write the clips.
+- **A dataset id follows from its record.** It is the start of a SHA-256 hash of the query, ranker, weather filter, requested number of hits, index version and sorted clip ids. Limit: clip order and condition labels are not hashed.
+- **Some bad settings are refused.** The search and dataset requests reject an unlisted ranker name, and an unlisted weather name that is not empty. Limit: an empty one means no filter, and the compare request ignores the ranker name.
+- **The eval has pass marks.** Hybrid must beat bm25 by at least 0.2 and reach 0.7, and each query needs at least 3 relevant clips. Limit: no check compares hybrid with vector.
 
-## What it does not claim
+![The dataset record and the eval table](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/av-event-mining-search/docs/after.webp)
 
-- The embedder is a rule-built concept map standing in for a trained multimodal model, and the clips are text descriptions, not video. Because it knows every paraphrase in this synthetic set, vector alone scores highest here; hybrid is what protects you from terms an embedder has never seen. The eval measures the pipeline, not model quality on real fleet data.
-- Swapping in real embeddings and a vector store (for example LanceDB) means replacing `embed()` and `Index.vector()` in `src/avmine/search.py`; the API, eval and manifest do not change.
+## Architecture
 
-## Run locally
+```mermaid
+flowchart LR
+  B[Browser page] --> A[FastAPI app]
+  G[Seeded clip generator] --> I[In-memory index]
+  A --> I
+  I --> W[Word ranker]
+  I --> V[Concept vectors]
+  W --> H[Rank fusion]
+  V --> H
+  A --> E[Eval]
+  A --> D[Dataset record]
+```
+
+The clips are generated from a fixed seed when the app starts, so the same code builds the same library.
+
+## Stack
+
+| Layer | Choice |
+|---|---|
+| Server | Python 3.11, FastAPI, Pydantic, Uvicorn |
+| Search | BM25 and hashed concept vectors, with NumPy |
+| Page | one static HTML file with an inline script |
+| Container | Dockerfile |
+| Tests | pytest |
+
+## Run it
+
+Needs Python 3.11 or newer.
 
 ```bash
-pip install -e .[dev]
-uvicorn avmine.api:app --port 8000
-pytest -q
+cd projects/av-event-mining-search
+python3 -m venv .venv
+.venv/bin/pip install -e ".[dev]"
+.venv/bin/pytest -q
+.venv/bin/uvicorn avmine.api:app --port 8000
 ```
 
 ## Technical details
 
-Python 3.11, FastAPI, NumPy. `GET /health`, `GET /samples`, `POST /search`, `POST /compare`, `POST /curate`, `GET /eval`. BM25 (k1 1.5, b 0.75), 256-dimension signed hashed concept vectors with cosine scoring, RRF with k 60 and vector weight 2. Eval gates: hybrid beats BM25 by at least 0.2, hybrid recall at least 0.7, every query has at least 3 relevant clips.
+- **Word ranker:** BM25 with k1 1.5 and b 0.75 over the clip text, after a short list of common words is dropped.
+- **Vectors:** common words are dropped, listed words are mapped to concepts or removed, and the result is hashed with a sign into 256 dimensions and compared by cosine.
+- **Fusion:** reciprocal ranks with k 60, taken from the top 100 of each ranker, with the vector side weighted 2. The weather filter is applied afterwards.
+- **Recall:** the relevant clips found, divided by 20 or by the number of relevant clips, whichever is smaller.
+- **API:** the pages under `/docs` list the JSON endpoints.
+- **Not included:** no video, no trained embedding model, no vector database and no stored datasets. The record is returned and not saved.

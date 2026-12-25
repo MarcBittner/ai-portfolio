@@ -1,6 +1,6 @@
 # Claims and how each was checked
 
-- "Press **Review the schema**. The trace shows the agent's steps as they happen. When it ends, 12 issues are reported and 3 look-alikes are rejected." | src/authz_review/agent.py:385 | live page: 12 reported, 3 rejected; ./run.sh eval: 12 true positives
+- "Press **Review the schema**. The trace shows the agent's steps as they happen. When it ends, 12 issues are reported and 3 look-alikes are rejected." | src/authz_review/agent.py:540 | live page: 12 reported, 3 rejected; ./run.sh eval: 12 true positives
 - "Checks decide the findings." | src/authz_review/agent.py:156 | ./run.sh test (32 passed); live run showed each finding's queries
 - "Limit: the detectors and the policy intent were written for this one tenant." | src/authz_review/target.py:144 | read the code
 - "A confirmed fix is tried on a copy." | src/authz_review/agent.py:171 | live page: finding F01 showed the re-check and the query that is still allowed
