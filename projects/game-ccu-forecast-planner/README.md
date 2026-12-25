@@ -84,7 +84,7 @@ To use a model, set `LLM_GATEWAY_URL` to an endpoint that needs no key or model 
 
 ## Technical details
 
-- **Forecast:** the median of the same weekday and time over three weeks, scaled by weekly growth, with the event added on top. On the backtest the error is under 3% on each weekday.
+- **Forecast:** the median of the same weekday and time over three weeks, scaled by weekly growth, with the event multiplying it. On the backtest the error is under 3% on each weekday.
 - **Simulation:** five-minute steps, 100 players per game server, 8 servers per node, 10 minutes to add a node, and surplus nodes released together at the sixth surplus step in a row.
 - **Gate:** the hourly node plan covers the forecast, the peak stays under the node limit, the day cost in whole dollars fits the budget, and spot machines are at most 50%.
 - **Privacy:** with a model set, pressing the model button sends the notice text and the address the request reports to that endpoint, unless the notice is rejected first. The audit list is kept in memory, is shared by all visitors of one server and is lost on restart.

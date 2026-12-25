@@ -29,7 +29,7 @@ All accounts, settings, usage and support tickets are invented.
 | Screen | What it does |
 |---|---|
 | Accounts | Lists six accounts, highest score first, with days to renewal, biggest signal and blocking settings |
-| Account review | Score with evidence, checklist with snippets, tickets with likely causes, and the draft message |
+| Account review | Score with evidence, checklist with snippets, tickets, and the draft message |
 | Roadmap gaps | Counts failed checks across accounts and lists feature requests from tickets |
 | Eval | Compares the rules with the expected tiers and ticket themes |
 
@@ -38,8 +38,8 @@ All accounts, settings, usage and support tickets are invented.
 A model reads tickets and words messages. It is optional.
 
 - **Code sets the score and the checklist.** The score adds named signals from usage, teams, tickets, days to renewal and ten checks of the settings. The limit: the weights are chosen by hand and are not fitted to real churn.
-- **A model's ticket theme needs a quote.** The quote, compared without regard to case or spacing, with dots and quote marks trimmed from its ends, needs at least four characters that appear in the ticket. The theme must be one that the account's figures allow, "feature gap" or "other". The limit: one short common word passes, so it does not show the model understood.
-- **A drafted message's digits are checked.** A model's draft that holds a run of digits not found in the facts gives way to the template. The limit: swapped numbers, numbers in words and new figures that join those runs with a comma or dot pass.
+- **A model's ticket theme needs a quote.** The quoted text is checked against the ticket. The theme must be one that the account's figures allow, "feature gap" or "other". The limit: one short common word passes, so it does not show the model understood.
+- **A drafted message's digits are checked.** A model's draft is compared with the facts by its runs of digits. The limit: swapped numbers, numbers in words and new figures that join those runs with a comma or dot pass.
 - **The rules' misses are shown.** **Eval** reports that the rules match 7 of 9 ticket themes without a model. The limit: the tickets and the answers were written together for this demo.
 
 ![A customer message drafted from the computed facts](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/gateway-account-rollout-desk/docs/after.webp)
@@ -84,9 +84,9 @@ Then open http://localhost:8084. Set `LLM_GATEWAY_URL` to turn on the model.
 ## Technical details
 
 - **Settings:** the keys follow the style of the LiteLLM proxy. The `teams` and `account` blocks are a snapshot format made up for this demo.
-- **Blockers:** settings checks on the master key, the database and provider keys, and a used-up team budget, which the **Blocking config** column leaves out. The key check reads `api_key` in each model's `litellm_params` and not other secrets in the file.
+- **Blockers:** they include settings checks on the master key, the database and provider keys. The key check reads `api_key` in each model's `litellm_params` and not other secrets in the file.
 - **Tiers:** watch from 25, at risk from 50, with the score capped at 100.
 - **Ticket rules:** word patterns run first. A model is asked about at most two unmatched tickets per review.
-- **Privacy:** with a model on, the gateway gets ticket text and the allowed themes, or the drafting facts: account name, tier, score, fix names and follow-up days. The visitor's address goes too: the first forwarded-for entry, unchecked, or else the connecting address.
+- **Privacy:** with a model on, the gateway gets ticket text and the allowed themes, or the drafting facts: account name, tier, score, fix names and follow-up days. A visitor identifier taken from the request goes too.
 - **Limits:** settings text is capped at 6,000 characters. Text that parses to something other than a mapping is turned down, and some broken or odd input ends in an error.
 - **State:** no database. Edits to the settings box are not saved.
