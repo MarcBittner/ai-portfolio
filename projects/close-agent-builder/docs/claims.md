@@ -8,6 +8,7 @@
 - "A crash while posting does not book an entry twice." | engine.go:53 | live page: crash run then resume: "0 posted, 2 already there". A second run posted sep-2:FEE-0930 beside sep-1:FEE-0930.
 - "A bank line cannot give orders." | engine.go:107 | reconcile reads Ref and Amount; draft.go sends the model only the sentence. `go test` TestHostileMemoPostsNothingExtra passed.
 - "Steps: four ways to load data, three checks (bank to ledger, missing accruals, balance swings), the controller review and posting." | agent.go:27 | read the catalog.
+- "Code can add to them: words that ask to skip approval add posting, and no check at all adds a reconciliation." | draft.go:151 | second reader sent a skip-approval sentence with a model answering post false: the draft still posted
 
 ## Not run
 - The Dockerfile was not built.
