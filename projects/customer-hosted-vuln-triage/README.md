@@ -1,44 +1,87 @@
-# customer-hosted-vuln-triage
+# Which scanner finding do we fix first?
 
-![Vulnerability triage by real-world risk](docs/screenshot.png)
+[![run it locally](https://img.shields.io/badge/run_it-locally-1f6feb)](#run-it)
+[![projects CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![License: Proprietary](https://img.shields.io/badge/license-proprietary-red.svg)](https://github.com/MarcBittner/ai-portfolio/blob/main/LICENSE)
+![Python 3.11+](https://img.shields.io/badge/Python-3.11+-3776AB?logo=python&logoColor=white)
+![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white)
 
-A DevSecOps engineer receives findings from SAST, SCA, secrets and container scans on every build, and the score alone does not say what to fix first. This page ranks each finding by what matters in practice: is it exploited in the wild, is it reachable from our code, and where does the software run (our AWS account, or a customer-managed environment we cannot patch). A model proposes the priority and the fix deadline; code recomputes both and rejects a proposal that ranks by score alone. Opening tickets is simulated.
+Security scanners report many flaws on a build, and their score alone does not say which to
+fix first. This app ranks each one by its score, whether attackers use it and whether the
+code reaches it. Where there is work to do, it writes a plan with deadlines.
 
-All data is generated and fictional; approving simulates the change.
+There is no live demo at present. The findings are invented, and opening tickets is
+simulated.
 
-## Try this (about three minutes)
+![Six findings ranked with a deadline for each](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/customer-hosted-vuln-triage/docs/main.webp)
 
-1. **Six findings before a release.** Press "Run it": the exploited library flaw is P1 with a two-day deadline and a customer advisory, because it ships to customer-hosted installs. The unreachable 9.1 is only P3.
-2. **Cloud-only release.** A reachable 7.2 is P2; a 3.7 header leak is P3.
-3. **A flaw attackers are already using, with no patch.** The plan adds a compensating control and says to track the vendor fix.
-4. **Nothing reachable and nothing severe.** The page declines to schedule anything.
-5. **Bad proposals.** Five wrong triages (ranked by score, an exploited flaw downgraded, a wrong deadline, a committed key ignored, a finding skipped). Each is rejected with the reason.
+## Try it
 
-## Why it is built this way
+Start the app with the commands under Run it, then open http://localhost:8080 in a browser.
 
-- A score ranks vulnerabilities in general; reachability and exploitation rank them for this product.
-- Customer-hosted installs change the answer: a fix means a patched build and an advisory, not a deploy.
-- Deadlines per priority give a resolution time that can be measured and reported.
+1. Press **Run it** on the first case. The exploited library flaw is P1 with a two-day deadline and a customer advisory. The unreachable 9.1 is P3.
+2. Press **Open the remediation tickets (simulated)**. On a fresh start, a row appears under "Audit".
+3. Choose **Cloud-only release** and press **Run it**. A reachable 7.2 is P2 and a 3.7 header leak is P3.
+4. Choose **Nothing reachable and nothing severe** and press **Run it**. No change is proposed.
+5. Under "Bad proposals", press **Right priority, wrong deadline**. It is rejected with the reason.
 
-## Run it locally
+## What it does
 
-```bash
-cd projects/customer-hosted-vuln-triage
-pip install -e ".[dev]"
-PYTHONPATH=src uvicorn gate.api:app --port 8080
-PYTHONPATH=src python -m gate.evaluate      # exits 1 if the gate fails
-pytest -q
+The main page has these parts.
+
+- **Cases:** four sample sets of findings from code, dependency, secret and container scans.
+- **Run it:** for a set with work to do, the priorities from fixed rules, the checks and the plan.
+- **Ask the model first:** for a set with work to do, a language model proposes too, when a model gateway is set.
+- **Bad proposals:** five wrong triages written by hand, to try against the checks.
+- **Audit:** recent approvals and rejections.
+- **Eval:** the built-in cases and wrong triages run as an offline test.
+
+## How the AI is kept honest
+
+- **Code recomputes each priority.** A proposal must cover the same findings and give each the priority and deadline that the rules give. The rules trust the scan data, so a wrong reachability flag gives a wrong priority.
+- **The score is not enough for P1.** P1 needs a flaw that is both exploited and reachable. P2 is reachable with a score of 7 or more, and P3 is reachable, or a score of 9 or more. So an exploited flaw marked unreachable and scored under 9 is P4.
+- **A rejected model answer is not used.** The page shows why, and the answer from the rules instead.
+- **Customer-run installs change the plan.** A P1 or P2 finding there adds a patched build and a customer advisory. A P1, P2 or P3 finding with no patch adds a control to apply meanwhile.
+
+![A wrong triage rejected by the checks](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/customer-hosted-vuln-triage/docs/after.webp)
+
+## Architecture
+
+```mermaid
+flowchart LR
+  B[Browser page] --> A[FastAPI app]
+  A --> R[Priority rules] --> V[Checks]
+  A -.optional.-> G[Model gateway] --> V
+  V --> P[Plan] --> B
+  B --> D[Approve or reject] --> U[Audit in memory]
 ```
 
-Set `LLM_GATEWAY_URL` to turn on "Ask the model first". Everything else is identical without it.
+## Stack
+
+| Layer | Choice |
+|---|---|
+| App | Python 3.11 or later, FastAPI, Pydantic, Uvicorn |
+| Page | One HTML file |
+| Model | Optional, through a gateway set with `LLM_GATEWAY_URL` |
+| Data | Cases written in the code; runs and audit in memory |
+| Tests | pytest |
+
+## Run it
+
+Needs Python 3.11 or later.
+
+```bash
+pip install -e '.[dev]'
+pytest -q
+python -m gate.evaluate
+uvicorn gate.api:app --port 8080
+```
 
 ## Technical details
 
-- **Stack:** Python 3.11, FastAPI, one static page. State is in memory; 256 MB container, `GET /health`, `$PORT`.
-- **Rule:** P1 (2 days) exploited and reachable; P2 (14) reachable and CVSS 7 or higher; P3 (60) reachable, or unreachable at CVSS 9 or higher; otherwise P4 (180).
-- **Verifier:** every finding triaged; priority and deadline equal the recomputed values.
-- **Scope:** findings are supplied; the demo does not run scanners.
-- **Model** (`llm.py`): `POST {LLM_GATEWAY_URL}/v1/chat/completions`; the `offline` tier counts as no answer and the page says so. A reply must be one JSON object; anything else falls back to the deterministic answer.
-- **Eval** (`evaluate.py`): every case plus every bad proposal, offline. Gate: all pass. The cases are authored for this repo, so the eval gates the rules, not accuracy on real data.
-- **API:** `GET /health`, `/api/meta`, `/api/cases`, `POST /api/run`, `/api/decide` (409 on a second decision), `GET`/`POST /api/bad-proposals`, `GET /api/audit`, `/api/eval`.
-- **Limits:** approving simulates the change; restart clears the audit list.
+- **Deadlines:** P1 is 2 days, P2 14, P3 60 and P4 180.
+- **Without a gateway:** on a set with work to do, "Ask the model first" says no usable model answer and shows the rules' answer.
+- **Scope:** findings are supplied; the app runs no scanner.
+- **State:** one audit list shared by all visitors. A restart clears it.
+- **Evaluation:** `python -m gate.evaluate` exits with 1 if a case or wrong triage gets the wrong result. The cases were written for this project, so it checks the rules, not accuracy on real data.
+- **Not included:** sign-in, a link to a scanner or ticket system, and stored history.
