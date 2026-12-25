@@ -8,8 +8,8 @@
 [![DuckDB](https://img.shields.io/badge/DuckDB-FFF000?logo=duckdb&logoColor=black)](https://duckdb.org/)
 ![dbt](https://img.shields.io/badge/dbt-FF694B?logo=dbt&logoColor=white)
 
-Two teams ask for last month's sales and get two different answers, and a broken overnight
-load can reach a report before anyone notices. This app gives each number one definition,
+Two teams get different sales figures for the same month, and a broken overnight load can
+reach a report unnoticed. This app gives each number one definition,
 holds back a morning load that fails its checks, and answers questions in plain words.
 
 **Live demo: [governed-metrics-desk-demo.tanglement.dev](https://governed-metrics-desk-demo.tanglement.dev)**
@@ -20,11 +20,11 @@ The store, its factories and all orders are invented.
 
 ## Try it
 
-1. The page opens with **Which factory is shipping late?** already answered. Factory 3 is at the top with 79.3% shipped on time. Open **SQL that ran** to see the query.
+1. The page opens with **Which factory is shipping late?** already answered. Without a model, Factory 3 is at the top with 79.3% shipped on time. Open **SQL that ran** to see the query.
 2. Under **Morning load** choose **Half of yesterday's orders never arrived** and press **Run load and checks**. **Volume** and **Anomaly** fail, the banner says **Held**, and the answer below does not move.
 3. Press **What is our profit margin?** The app says "margin" is not a defined number yet, and the question appears under **Requests for new numbers**.
 4. Read **Why two reports disagree**. It goes from $1,199,102 of gross sales down to $1,078,808 of net revenue, one deduction at a time.
-5. Press **Reset** to go back to the good load.
+5. Press **Reset** to go back to the good load. The answer and the list of requests are cleared too.
 
 ## What it does
 
@@ -33,14 +33,14 @@ The store, its factories and all orders are invented.
 | Is this morning's data safe to use? | Four sample loads, one good and three broken, each run through seven checks |
 | Ask a question | Reads a question in plain words, or takes a number, a split and a period from lists |
 | Why two reports disagree | The steps from gross sales to net revenue for the last 4 weeks |
-| Requests for new numbers | The latest questions the app refused, for the data team |
+| Requests for new numbers | The last five questions of up to 200 characters that got no number |
 
 ## How the AI is kept honest
 
-- **The model picks, code writes the SQL.** A language model may return only the name of a number, a split and a period. If one of them is not in `metrics.yml`, its answer is dropped and word matching reads the question. It can still pick the wrong number from the list, so the definition is printed above the result.
-- **Known gaps are refused before the model.** Words such as margin, profit and inventory are listed under `not_defined`, and a question with one of them stops there. The list is typed by hand. A question about something missing from it, such as tax, can still get a defined number that does not answer it.
+- **The model picks, code writes the SQL.** A language model may return only the name of a number, a split and a period. If one of the three is not one the app defines, its answer is dropped and word matching reads the question. A model can still pick the wrong number from the list, so the definition is printed above the result. If it answers that no number fits, word matching still tries.
+- **Listed gap words are refused before the model.** `metrics.yml` lists words such as margin, profit and inventory under `not_defined`, and a question that holds one of them, spelled as listed, stops there. A listed word with a letter a to z right before or after it is not matched: without a model, "What are our sales margins?" is answered with net revenue.
 - **A load that fails a check stays out of the reports.** Reports read a published copy, which is replaced only when the checks pass. The checks see only what they measure. In a test, a load with more than a third of yesterday's orders missing still passed, and the returns feed has no freshness check.
-- **Lists, questions and queries share one definition.** They read `metrics.yml`. The table under **Why two reports disagree** is the exception: it adds up the same columns in its own query.
+- **Lists and questions share the numbers and splits.** Both take them from `metrics.yml`; the periods are set in the code. The table under **Why two reports disagree** has its own query, which also adds up cancelled orders, discounts and refunds.
 
 ![A load on hold, with the checks that failed](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/governed-metrics-desk/docs/after.webp)
 
@@ -72,7 +72,7 @@ flowchart LR
 
 ## Run it
 
-Needs Python 3.11 or newer. The first run of the tests or the app compiles the dbt project, so it takes longer.
+Needs Python 3.11 or newer. The first run compiles the dbt project.
 
 ```bash
 python3 -m venv .venv
@@ -86,10 +86,9 @@ Then open http://localhost:8080. `LLM_GATEWAY_URL` turns the model on. The reque
 
 ## Technical details
 
-- **Privacy:** there is no sign-in. Visitors share one warehouse, one load and one list of requests. With a model on, the question and the caller's address go to the gateway.
-- **dbt:** the app does not run dbt on each load. It takes the compiled SQL from `manifest.json` and runs it in DuckDB. The `Dockerfile` compiles it at build time.
+- **Privacy:** there is no sign-in. Visitors share one warehouse, one load and one list of requests, so others can read a refused question. With a model on, a question sent to it carries the `X-Forwarded-For` text before the first comma, or "anon" without that header.
 - **Checks:** freshness of orders and shipments, order volume, revenue against the same weekday, one row per order, order ID and date present, and known sales channels.
-- **Cost of a question:** reports read a daily summary of 13,134 rows, not the 24,056 orders behind it. The page shows both counts.
+- **Cost:** reports read a daily summary of 13,134 rows, not the 24,056 orders behind it.
+- **Questions:** up to 200 characters. There are no filters, and the period is 4 or 13 weeks. Without a model, "revenue in Canada" and "revenue last year" both get the last 4 weeks for all regions.
 - **Data:** 112 days of orders, the same on each run. The calendar is fixed at 2026-12-21.
-- **Tests:** each broken load, with the checks that must fail and a total that must not move, plus each number against each split.
-- **Not included:** a cloud warehouse, a scheduler, sign-in and per-user access. A restart starts from the good load.
+- **Not included:** a cloud warehouse, a scheduler, sign-in and per-user access.
