@@ -1,41 +1,93 @@
 # Ad request latency SLO board
 
-![A slow ad request traced to the platform cause behind it](docs/screenshot.png)
+[![Live demo](https://img.shields.io/badge/live-demo-2ea44f)](https://ad-request-latency-slo-board.demo.tanglement.ai)
+[![projects CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![License: Proprietary](https://img.shields.io/badge/license-proprietary-red.svg)](https://github.com/MarcBittner/ai-portfolio/blob/main/LICENSE)
+![Python](https://img.shields.io/badge/python-3776AB?logo=python&logoColor=white)
+![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white)
 
-A latency SLO board for an ad decision service running on Kubernetes. An ad request has about 100 ms before the player gives up on it, so this board answers three questions when ad requests get slow: is it worth paging someone, where did the time go (the audience cache, the bidders, the campaign rules, or CPU quota on the pod), and does the proposed platform change really fix it?
+A video player waits only a short time for an ad. This board shows when ad requests take more than 100 ms, where the time went, and whether a proposed platform change would fix it. A model can give a second opinion.
 
-**Live:** https://ad-request-latency-slo-board.demo.tanglement.ai · traffic, campaigns and bids are invented.
+**Live demo: [https://ad-request-latency-slo-board.demo.tanglement.ai](https://ad-request-latency-slo-board.demo.tanglement.ai)**
 
-## Try it (about three minutes)
+Traffic, campaigns and bids are invented.
 
-1. The page opens on **A cache pod restarted during a node upgrade**. The error budget is burning fast enough to page. The slow requests miss the audience cache, and the cluster events show the cache pod was evicted with no PodDisruptionBudget.
-2. Press **Add a PodDisruptionBudget and warm a cache replica**. The request drops back under 100 ms with the same audience segments, and the manifest change is shown. Type a name and approve it.
-3. Press **One demand partner got slow**. Every request waits for the slowest bidder. Capping the wait at 60 ms passes only because 200 replayed auctions keep at least 97% of the revenue.
-4. Press **A config push dropped the targeting index**. Campaign selection evaluates all 40,000 line items. Indexing them picks the same line item from about 670.
-5. Press **Slow with no slow span**. Every span is fast, but 100 ms is covered by no span at all: the pod is CPU throttled. Removing the CPU limit passes; every other fix is rejected.
-6. Press **A three-minute spike** (nobody is paged), then **Run the eval** and **Show the alert rules**.
+![A slow ad request traced to its cause](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/ad-request-latency-slo-board/docs/main.webp)
 
-## Why it is built this way
+## Try it
 
-- **Page on error budget burn.** A one-hour and a five-minute window have to agree, so a short spike that the autoscaler absorbs stays quiet.
-- **Follow the time to a platform object.** "Ad serving is slow" is not something anyone can fix. A pod without a disruption budget, a partner's timeout or a CPU limit is.
-- **Time no span covers is evidence too.** CPU throttling never shows up as a slow span. It shows up as a gap, which is why the trace and the throttling metric are read together.
-- **Try the fix before believing it.** A fix passes only if the answer holds (same segments, same line item, revenue kept) and the slow request gets back inside the target. The other three fixes are rejected for the same incident.
-- **Code decides, a model comments.** The optional model reads the same trace. If it disagrees with the span timings, the page says so and ignores it.
+1. The page opens on **A cache pod restarted during a node upgrade**. It says to page, and the slow request missed the audience cache.
+2. Press **Add a PodDisruptionBudget and warm a cache replica before it takes traffic**. The trial passes. Type in **Approver name** and press **Approve and apply**.
+3. Press **One demand partner got slow**, then **Cap the bidder wait at 60 ms and run the auction on the bids in hand**. It passes, keeping 98.0% of revenue.
+4. Press **Slow with no slow span**, then **Remove the CPU limit (keep the request) and set GOMAXPROCS from the request**. It passes.
+5. Press **A three-minute spike**: no page. Then press **Run the eval**.
+
+## What it does
+
+| Part of the page | What it does |
+| --- | --- |
+| 1. Pick an incident | Five simulated situations |
+| 2. Is it worth waking someone? | Latency figures, burn rates and the page decision |
+| 3. Where the slow request spent its time | Spans, the cause, supporting lines and the model's opinion |
+| 4. Try a fix before it ships | Before and after times, the change text and approval |
+| 5. Does it hold up? | The eval table and the alert rules |
+
+## How the AI is kept honest
+
+- **The model only gives a second opinion.** It reads a summary of span times and is asked for one of four causes. An unknown cause is ignored, and a disagreement is reported without acting on it. The limit: agreement proves nothing.
+- **A fix is tried before approval.** It passes if the request drops to 100 ms or less and its check holds, and the server will not apply a failed one. The bidder cap's check is revenue over 200 replayed auctions, so one request can get a different winner. The limit: the CPU result is simulated with no answer compared, and the cache check calls the same function twice.
+- **A page needs two windows.** The one-hour and five-minute burn rates must both exceed 14.4. The limit: they come from a sample and an assumed fault length, not from history.
+- **Time no span covers counts.** CPU throttling shows as a gap between spans. The limit: the simulator inserts that gap itself.
+
+![A throttled request with time no span covers](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/ad-request-latency-slo-board/docs/after.webp)
+
+## Architecture
+
+```mermaid
+flowchart LR
+  P[Web page] --> A[FastAPI app]
+  A --> S[Simulated ad service]
+  S --> C[Cause and burn rate]
+  C --> T[Trial of a fix]
+  C -.second opinion.-> G[Model gateway]
+  T --> P
+```
+
+## Stack
+
+| Layer | Choice |
+| --- | --- |
+| Language | Python 3.11 or newer |
+| Server | FastAPI and Uvicorn |
+| Page | One static HTML file |
+| Database | None |
+| Model | Optional, through an HTTP gateway set by `LLM_GATEWAY_URL` |
 
 ## Run it
 
+You need Python 3.11 or newer.
+
 ```bash
-pip install -e '.[dev]'
+cd projects/ad-request-latency-slo-board
+python3 -m venv .venv && . .venv/bin/activate
+pip install -e ".[dev]"
 pytest -q
+python -m adslo.evaluate
 uvicorn adslo.api:app --port 8080
 ```
 
 ## Technical details
 
-- Python 3.11, FastAPI, one static page. No external services are required. Deployed as a small container with `GET /health`.
-- `adserver.py` is the ad decision request being watched and emits spans: parse, audience cache, campaign selection, bidder fan-out, VAST render. The cold cache is a real replay of skewed device traffic into an empty cache. Campaign selection really evaluates 40,000 line items, with or without a country/device index. Each bidder fan-out runs a real second-price auction. Latency is a fixed cost per unit of work, so results repeat exactly; it is not a benchmark. Load figures (req/s, pod count) are labels on synthetic traffic.
-- `slo.py` holds the SLO (99% under 100 ms), the multiwindow burn rate and Prometheus rules for the burn and for CFS throttling. `attribute.py` reads only the slow traces and measures time above normal per stage. `trial.py` applies each fix and checks the answer: segments for the cache, the winning line item for the index, revenue over 200 replayed auctions for the bidder cap.
-- The kubectl events, config diff and throttling metric lines are simulated text. The manifest changes (PodDisruptionBudget, readiness probe, Helm values set through Terraform) are what would ship.
-- `python -m adslo.evaluate` replays five injected faults ten times each with different requests. Because the faults are injected, this checks that the rules tell them apart, not how they do on unseen faults.
-- The model is reached through an OpenAI-style gateway set by `LLM_GATEWAY_URL`. Without it everything else works and the page says no model answered.
+**Privacy.** When you ask the model, the gateway receives a fixed instruction, the span summary and a visitor id taken from a proxy header if there is one. The approver name is returned to the page and not stored.
+
+**Data.** The cache replay, campaign rules and auctions are run by the code. Milliseconds are modelled, with seeded random variation, so results repeat. This is not a benchmark. Request rate and pod count are labels. Cluster events, config differences and throttling metrics are simulated text.
+
+**Limits.**
+- There is no login.
+- Approval only returns a message. Nothing is rolled out.
+- The count of unfilled ad slots is shown but is not a pass condition.
+- Some malformed gateway replies cause a server error.
+
+**Tests.** `pytest -q` covers causes, paging, fixes, approval and the model reply check with a stand-in model. `python -m adslo.evaluate` replays five injected faults ten times each. It shows that the rules tell these apart, not how they do on others.
+
+**Not included.** A real cluster, real traffic and a database.
