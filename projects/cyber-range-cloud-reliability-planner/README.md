@@ -1,54 +1,96 @@
-# cyber-range-cloud-reliability-planner
+# Cyber Range Reliability Planner
 
-A reliability console for a service that builds short-lived cyber ranges: groups of VMs on a private network, created in AWS and GCP for a scheduled training exercise and deleted afterwards. When a range build fails or comes up slowly, the exercise starts late, so the questions are always the same: what broke, is it safe to fix, what did it cost, and will the next exercise fit?
+[![Live demo](https://img.shields.io/badge/live-demo-2ea44f)](https://cyber-range-cloud-reliability-planner.demo.tanglement.ai)
+[![projects CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![License: Proprietary](https://img.shields.io/badge/license-proprietary-red.svg)](https://github.com/MarcBittner/ai-portfolio/blob/main/LICENSE)
+![Python](https://img.shields.io/badge/Python-3776AB?logo=python&logoColor=white)
+![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white)
+![Pydantic](https://img.shields.io/badge/Pydantic-E92063?logo=pydantic&logoColor=white)
 
-Pick an incident, press Investigate, and an agent tests six explanations against read-only metrics, logs, traces, image releases and the difference between the declared and the running configuration. It says what it found and shows the query behind every claim. Anything that would change production (pinning an older image, a quota request, a Terraform reapply) is only a proposal until a person approves it. A second panel checks, before an exercise, whether the planned ranges fit the quota, the healthy zones and the build window.
+Security teams practise on cyber ranges: short-lived groups of cloud machines built for a scheduled
+exercise. When a build fails or runs slow, the exercise starts late. This app works out the likely
+cause and checks whether the next exercise will fit.
 
-**Live:** https://cyber-range-cloud-reliability-planner.demo.tanglement.ai · All telemetry is generated; clouds, exercises and numbers are fictional.
+**Live demo: [cyber-range-cloud-reliability-planner.demo.tanglement.ai](https://cyber-range-cloud-reliability-planner.demo.tanglement.ai)**
 
-## Try this (about 3 minutes)
+All telemetry, exercises and prices are invented.
 
-1. Press **1. Investigate a failed range build**. Range spin-up slowed to about 20 minutes against a 15-minute objective. The agent ticks or crosses each piece of evidence: the last change before the warm pool dropped was an image release, the warm pool hit ratio fell from 93% to 34%, demand is flat, all zones are up. Click any `E#` chip to see the exact query and series. The error-budget card also prices what the incident wasted (thrown-away builds, expired ranges still running).
-2. Press **2. Pin the old image**. It proposes the change with pre-checks (previous image retained, release carried no network change), tries to execute without approval and is refused, then records an approval and executes. The charts overlay the simulated recovery and the audit log shows every step.
-3. Press **3. Investigate a false alarm**. The canary range is failing, but real builds, teardown and the cloud API are all quiet and the logs show the canary's own service account key expired. Verdict: **no action**, and no mutating step is offered.
-4. Press **4. Try a wrong action**. During a provider zone failure, asking for more quota is blocked by a pre-check (cloud API p95 is already about 26x baseline) and cannot be approved. The right step, stopping placement in the failing zone, passes.
-5. Press **5. Check exercise readiness**. 72 ranges at 09:00Z do not fit all at once (AWS is 144 vCPU short). Try waves of 8, then lose two zones in one cloud and watch it go red again.
-6. Press **6. Eval**. Root-cause accuracy per class over 84 incidents, evidence-link integrity, runbook retrieval and the escalate-when-unsure cases.
+![An investigation with each explanation confirmed or ruled out](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/cyber-range-cloud-reliability-planner/docs/main.webp)
 
-The other three incidents (quota exhausted by an exercise start, drift in one cloud only, a noisy teardown alert) are in the dropdown.
+## Try it
 
-## Why it is built this way
+1. Press **1. Investigate a failed range build**. Checks under six explanations are ticked or crossed, and one explanation is confirmed: a bad image release. Press an E chip to see the query and result.
+2. Press **2. Pin the old image (needs approval)**. On a fresh page, the app's first try without approval is refused; it then records an approval and runs the change. Spin-up time recovers in the charts.
+3. Press **3. Investigate a false alarm**. A test range is failing but real builds are healthy, so the verdict is no action.
+4. Press **4. Try a wrong action (blocked)**. During a provider zone failure, a request for more quota fails a pre-check and cannot be approved.
+5. Press **5. Check exercise readiness**, then **With waves of 8**. All 72 ranges at once do not fit; in waves they do.
 
-- **The code decides, the model narrates.** Each hypothesis is a small tested function over the telemetry; the conclusion is built from the checks that passed. The model only writes the handoff summary, and its reply is kept only if every figure in it appears in the facts.
-- **Unsure means escalate.** If no explanation is confirmed, or two tie, the agent says so instead of picking one.
-- **Drift is a first-class cause.** A hand-edited launch template next to an unrelated image release in the same cloud is still attributed to the edit, because the warm pool drop has to follow the latest change in that cloud.
-- **Ephemeral means cost leaks.** A failed build throws away partly created VMs, and an expired range that is not deleted keeps billing. Both are priced from the same telemetry.
-- **Capacity is checked before the exercise, not during it.** Quota, healthy zones and the build window are checked per cloud, with and without staggered waves.
-- **Mutations are gated.** Propose, pre-check, approve, execute, audit. A wrong action runs but leaves the incident unchanged, which the page shows.
-- **Alerting is arithmetic.** The error budget, burn rates and the multi-window page rule are computed, and the same SLO is exported as Prometheus rules.
-- **Works offline.** No key is needed; the free hosted or small CPU model is an optional switch and is labelled when it answers.
+## What it does
 
-## Run locally
+| Part | What it does |
+|---|---|
+| Incident | Six invented incidents, each with charts for both clouds |
+| Investigation | Six explanations, their checks, a verdict, a handoff summary and runbook steps |
+| Evidence | The query and result behind a chip |
+| Error budget and cost | Burn rate, budget used and the money wasted in the alerting cloud |
+| Mitigation | Propose, approve and execute a change, with an audit log |
+| Exercise readiness | Quota, zones and build time per cloud |
+| Eval | Scores the investigator on generated incidents |
+
+## How the AI is kept honest
+
+- **Code picks the cause.** A cause is named when one confirmed explanation scores above the other confirmed ones. A model, when used, only words the handoff summary. The limit: the thresholds are tuned to this invented data.
+- **A model summary's digits are checked against the facts.** The limit: signs and leading points are ignored, a clock time's digits count, and words are not checked.
+- **Each check links to evidence.** The link opens the query and result. The queries are text: nothing runs them against a real system, and a check that weighs two signals links to one.
+- **Running a change takes a recorded approval.** Without one the request gets HTTP 409, and an approval is removed once its change has run. The limit: there is no sign-in, so anyone who can call the service can approve.
+- **Unsure means escalate.** When an alert has fired and no explanation is confirmed, or the top two tie, the app names no cause and asks for a person. The test cases for this are all weak quota incidents.
+
+![A wrong action blocked by a pre-check, with the audit log](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/cyber-range-cloud-reliability-planner/docs/after.webp)
+
+## Architecture
+
+```mermaid
+flowchart LR
+  B[Browser] --> A[FastAPI app]
+  A --> T[Seeded telemetry]
+  A --> I[Investigator]
+  I --> T
+  I --> R[Runbook search]
+  A --> C[Pre-checks, approvals, capacity]
+  A -->|facts and visitor address, optional| G[Model gateway]
+```
+
+## Stack
+
+| Layer | Choice |
+|---|---|
+| App | Python, FastAPI, Pydantic |
+| Page | One static HTML page with inline SVG charts |
+| Data | Generated in memory from a seed |
+| Search | BM25 over runbook sections |
+| AI | An optional chat-completions gateway set by `LLM_GATEWAY_URL` |
+| Tests | pytest and a built-in eval |
+
+## Run it
+
+Needs Python 3.11 or newer and a shell.
 
 ```bash
 cd projects/cyber-range-cloud-reliability-planner
 ./run.sh setup
-./run.sh demo      # all six incidents in the terminal
-./run.sh serve     # http://127.0.0.1:8071
 ./run.sh test
 ./run.sh eval
+./run.sh serve
 ```
+
+Open http://127.0.0.1:8071.
 
 ## Technical details
 
-- Python 3.11, FastAPI, pydantic; one static page with inline SVG charts, no build step, no database. Incidents are rebuilt from a seed; the server holds only approvals and an audit log per session (300 kept). Container: `Dockerfile`, `$PORT`, `GET /health`, 256 MB.
-- `telemetry.py`: two clouds (`aws-us-east`, `gcp-us-central`), ten series each over 120 minutes (VM requests per minute, range spin-up p95, build failure ratio, warm pool hit ratio, vCPU quota use, cloud API p95, builder worker CPU, expired-but-not-deleted ranges, canary range success, placement zones up), logs, range-build traces, image release events and a declared-versus-running config diff. Six incident classes with different signatures; variants add noise, a different cloud, onset and magnitude, and coincidental releases.
-- `tools.py`: read-only tools (metrics, releases, config diff, logs, traces). Each call is stored as evidence with the PromQL or log query it stands for and a summary; `GET /api/incidents/{id}/evidence/{E#}` resolves it.
-- `agent.py`: six tests with required and supporting checks. Most are thresholds against the baseline window (for example demand at least 1.5x with workers at least 85% or quota at least 90% means quota exhaustion; flat demand, idle workers and cloud API p95 at least 8x or a zone down means a provider failure). A cause is accepted only when exactly one hypothesis is confirmed, or one outscores the rest.
-- `runbooks.py`: nine runbook sections indexed with BM25; the query is the text of the passed checks. The top section supplies the recommended step, its runbook id and the action it maps to.
-- `slo.py`: 99.5% build success over 30 days is 216 minutes of budget; burn = failure ratio / 0.5%; the page rule needs 14.4x on 5 minutes and 1 hour. `GET /api/slo/rules` returns the matching recording and alerting rules. Waste = thrown-away builds x USD 1.80 + expired-range hours above the normal backlog x USD 3.40 (assumed unit prices).
-- `capacity.py`: per cloud, peak vCPU needed (ranges x VMs x vCPU) against free quota, healthy zones (at least 2) and build time (waves of 8, 4 minutes apart, inside a 30-minute window). `GET /api/readiness?waves=&down_cloud=&down_zones=`.
-- `actions.py`: six actions with computed pre-checks (image release implicated and previous image retained, cloud API healthy enough for a quota request, one cohort dominating demand, two zones remain after removing one, running config differs from Terraform, trainee-facing signals healthy before tuning an alert). Execution is simulated by regenerating the series with recovery; an action that does not address the cause shows no recovery.
-- `llm.py`, `explain.py`: client for the shared gateway (`LLM_GATEWAY_URL`, `POST /v1/chat/completions`), visitor id forwarded; a busy 429 is retried, hourly or daily limits are final; tiers `fallback` and `offline` are labelled, and the gateway's offline text is treated as no model answer.
-- `evaluate.py`: 6 seeded incidents, 12 generated variants per class and 6 weak-evidence cases that must escalate. Gate: accuracy at least 0.95 per class, every cited evidence id resolves, false alarms always end in no action, top runbook matches the cause at least 0.9, escalation at least 0.95. The generators were written alongside the agent, so this is a regression guard, not a benchmark.
-- Limits: telemetry is synthetic and shaped, not recorded; thresholds, quotas and unit prices are assumptions. A real deployment would read Prometheus, the log store, the cloud billing APIs and Terraform state through the same tool interface.
+- **Investigation:** the checks look at signals against a baseline or a fixed limit, the order of changes, config differences and log lines.
+- **Changes:** execution is simulated. A change that passes its pre-checks but misses the cause shows no recovery; the alert-tuning change does not test its new rule and always answers that the alert would not have paged.
+- **Eval:** 84 incidents, the six shown plus generated variants and weak cases. The generators were written with the investigator, so it guards against regressions; it is not a benchmark.
+- **Privacy:** with the model on, the computed facts and the visitor's address go to the gateway. The request sends no API key and no model name.
+- **State:** approvals and audit logs are in memory, for up to 300 sessions, and are lost on restart.
+- **Capacity:** the exercise plan, quotas and wave timing are fixed. The button labelled as a zone down takes two of three zones from one cloud.
+- **Limits:** telemetry is shaped, not recorded. Thresholds, quotas and unit prices are assumptions.
