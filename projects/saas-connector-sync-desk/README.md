@@ -1,47 +1,86 @@
-# saas-connector-sync-desk
+# SaaS connector sync desk
 
-[![projects-ci](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
-[![Python 3.11+](https://img.shields.io/badge/python-3.11%2B-blue)](https://www.python.org/)
+[![Live demo](https://img.shields.io/badge/live-demo-2ea44f)](https://saas-connector-sync-desk.demo.tanglement.ai)
+[![projects CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![License: Proprietary](https://img.shields.io/badge/license-proprietary-red.svg)](https://github.com/MarcBittner/ai-portfolio/blob/main/LICENSE)
+[![Python](https://img.shields.io/badge/Python-3776AB?logo=python&logoColor=white)](https://www.python.org/)
 [![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
 
-A security-posture product is only as good as the copy of customer settings it holds, and that copy comes from SaaS APIs that rate-limit, fail halfway and change a field without warning. This desk pulls settings and permissions from three fictional SaaS providers into a store, with two clients side by side: a naive one (retry at once, no saved cursor, append rows) and a resilient one (obey Retry-After, back off with jitter, save a cursor after each page, upsert by id and version). Six failure scenarios break each. Then it shows what the stored copy says is risky, diagnoses what went wrong with an owner for each fix, and checks the result against reliability goals.
+A security product is only as good as its copy of a customer's settings. The services it copies
+from limit requests, fail halfway and change their data without warning. This app shows a careless
+client and a careful one pulling the same data, and what each one ends up with.
 
-Synthetic data: three fictional providers (a file-sharing drive, a directory, an app-grant list); no real accounts, tokens or customers.
+**Live demo: [saas-connector-sync-desk.demo.tanglement.ai](https://saas-connector-sync-desk.demo.tanglement.ai)**
 
-## Try this (about 3 minutes)
+The providers, files, users and apps are all invented.
 
-1. **Connectors.** Three providers with different page counts and different rate limits (two to four calls per ten seconds), and the six scenarios.
-2. **Run a sync.** Pick *Rate-limit storm*, client *naive*, and run it. The timeline shows retries fired at once, three rejections, and the run giving up at 62% coverage. Switch the client to *resilient* and run again: one 429, a wait of the exact Retry-After, every page stored, no duplicates. Then try *Worker crash between apply and checkpoint*: the naive client starts over and writes 75 rows twice; the resilient one resumes at page 3, replays it, and the log says 25 duplicate rows were skipped. *Provider changes a field* stops both at 42% on purpose, because a retry cannot fix a payload that changed shape. **Write engineer note** asks for a three-sentence note from the facts and says which source wrote it.
-3. **Posture findings.** What the stored copy says is risky (public links on confidential files, administrators without MFA, unverified apps with admin scope), most severe first. After a partial sync a banner says how many objects were seen: findings from half a store are a floor, not the picture.
-4. **Troubleshoot.** Each cause is named with its evidence from the timeline, the fix, the owner (platform, partner engineering or product) and the test that would prove it fixed. **Verify fix** re-runs the same scenario with the resilient client and shows before and after, and what is still open (the schema change stays open and goes to the partner).
-5. **Reliability goals.** Sync success of 99% and 95% of tenants fresh within 15 minutes, with an error budget. Runs you made here count; run the naive client a few times and the budget runs out.
+![A failed sync under a rate limit, with its call-by-call timeline](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/saas-connector-sync-desk/docs/main.webp)
 
-## Why it is built this way
+## Try it
 
-- **Retries are a policy, not a loop.** Retry only what can recover (429, 503, an expired token once); wait for the longer of Retry-After and exponential backoff with jitter; stop on a payload that is wrong, because another attempt only spends the rate limit.
-- **Consistency comes from the write, not the fetch.** The cursor is saved after the page is applied, so a crash can only replay a page, never skip one; the upsert on (id, version) makes the replay harmless. A reconciliation against the source counts missing, stale and duplicate rows.
-- **Virtual time.** A wait advances a clock instead of sleeping, so a minute of outage replays in milliseconds and every run is repeatable and testable.
-- **Say how much was seen.** A posture finding is only as complete as the sync behind it, so coverage travels with the findings.
-- **Code decides, a model writes.** Diagnoses, verdicts and numbers are plain tested rules. The model gets only the computed facts and its reply is dropped if it states a figure the facts do not contain.
+1. Open **Run a sync**. Choose **Rate-limit storm** and the naive client, then press **Run sync**. It gives up with 62 percent of the files stored.
+2. Switch to the resilient client and run again. One request is turned away, it waits as told, and all 120 files arrive with no duplicates.
+3. Choose the scenario about a worker crash. The naive client writes 75 rows twice; the resilient one does not.
+4. Run the naive storm once more, open **Troubleshoot** and press **Verify fix**. You see each cause, its owner and the result with the resilient client.
+5. Open **Posture findings** and **Reliability goals** to see the risks in the last copy and how failed runs use up the error budget.
 
-What it does not do: call a real SaaS API, store customer data, or schedule syncs. The providers are deterministic simulations; the posture rules are a small starter set.
+## Screens
 
-## Run locally
+| Screen | What it does |
+|---|---|
+| Connectors | Three invented providers with their rate limits, and six scenarios, five of them with faults |
+| Run a sync | Result, coverage, duplicates, calls and a timeline; a button writes an engineer note |
+| Posture findings | Risky settings in the stored copy, most severe first |
+| Troubleshoot | Each cause with evidence, fix, owner and a proposed acceptance test |
+| Reliability goals | Sync success and freshness against goals of 99 and 95 percent |
 
-```bash
-cd projects/saas-connector-sync-desk
-./run.sh setup
-./run.sh serve   # http://127.0.0.1:8079
-./run.sh test
+## How the AI is kept honest
+
+- **Code decides the causes and the numbers.** Diagnoses, posture findings and goal figures are fixed rules. A model only writes the engineer note.
+- **A note with an unknown figure is replaced.** A number of two or more digits that is not in the run's facts or the built-in note rejects the reply. Single digits and words are not checked.
+- **A replayed page adds no duplicate rows.** The resilient client saves its place after storing a page and keeps one row per id and newer version.
+- **A partial copy is labelled.** When fewer objects are stored than the source holds, the findings carry a partial view warning.
+
+![Causes, owners and the result after verifying the fix](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/saas-connector-sync-desk/docs/after.webp)
+
+## Architecture
+
+```mermaid
+flowchart LR
+  B[Browser page] --> A[FastAPI app]
+  A --> E[Sync engine]
+  E --> P[Simulated providers]
+  E --> R[Posture and diagnosis rules]
+  A --> N[Note writer and number check]
+  N -->|optional| M[Model gateway]
 ```
 
-Set `LLM_GATEWAY_URL` to use model-written notes; without it everything runs on the rules-written notes.
+## Stack
+
+| Layer | Choice |
+|---|---|
+| Server | Python, FastAPI, Pydantic |
+| Page | One static HTML file |
+| Data | Built in memory from fixed seeds |
+| Model | An optional gateway set by `LLM_GATEWAY_URL` |
+| Tests | pytest and Ruff |
+
+## Run it
+
+Needs Python 3.11 or newer.
+
+```bash
+./run.sh setup
+./run.sh test
+./run.sh serve
+```
+
+Then open http://127.0.0.1:8079.
 
 ## Technical details
 
-- Python 3.11, FastAPI, pydantic, one static page, no database, no build step. Container: non-root, serves on `$PORT`, `GET /health`, 128 MB.
-- `sim.py`: three providers with a sliding-window rate limit (429 with Retry-After), 503s, a token that is revoked mid-run and a renamed field; paginated cursors; a virtual `Clock`.
-- `sync.py`: the engine and the two policies. Resilient: up to 6 attempts, delay = max(Retry-After, min(30 s, 2^n s) with jitter), one token refresh per run, schema check on each page, 120 s run deadline with the checkpoint kept, `(id, version)` upsert, cursor saved after apply. Naive: 3 immediate attempts, no refresh, no cursor, append. `reconcile` compares the store with the source.
-- `posture.py`: nine rules over the stored objects with coverage caveat. `troubleshoot.py`: seven diagnoses from run evidence (rate, auth, schema, idempotency, checkpoint, availability, coverage), each with cause, fix, owner and acceptance test; the SLO and error-budget calculation. `brief.py`, `llm.py`: shared gateway client; figures of two or more digits must occur in the facts.
-- API: `GET /health`, `GET /api/catalog`, `POST /api/sync`, `POST /api/note`, `POST /api/slo`.
-- Tests: `tests/` (each scenario under both policies, wait at least Retry-After, no refetch of checkpointed pages, idempotent replay, naive duplicates, drift not retried, diagnoses and owners, partial-view caveat, error budget, note validator). CI: `projects-ci`.
+- **Retries:** the resilient client retries 429 and 503 answers, up to 6 attempts per page, waiting the longer of the provider's asked delay and a growing random delay. It renews an expired token once per run.
+- **Changed fields:** a page missing a required field is not retried; the run stops, and the resilient client keeps its place.
+- **Time:** waits advance a counter instead of sleeping, so a run finishes at once and repeats the same way.
+- **Reliability figures:** 240 earlier runs, 2 of them failed, are invented; runs you make on the page are added.
+- **Not included:** real provider APIs, sign-in and stored history.
