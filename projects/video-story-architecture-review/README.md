@@ -1,40 +1,88 @@
-# video-story-architecture-review
+# Architecture Review of a Video App Plan, With Cited Pages
 
-![advice tab](docs/screenshot.png)
+[![Live demo](https://img.shields.io/badge/live-demo-2ea44f)](https://video-story-architecture-review.demo.tanglement.ai)
+[![projects CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![License: Proprietary](https://img.shields.io/badge/license-proprietary-red.svg)](https://github.com/MarcBittner/ai-portfolio/blob/main/LICENSE)
+[![Python](https://img.shields.io/badge/Python-3776AB?logo=python&logoColor=white)](https://www.python.org/)
+[![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
+[![SQLite](https://img.shields.io/badge/SQLite-003B57?logo=sqlite&logoColor=white)](https://www.sqlite.org/)
 
-A working architecture review of an invented AI video startup. It reads a bundle of messy documents (roadmap, vendor price sheets, privacy notes, an outside agency's proposal, a scanned change order, a network spec, a test sheet and a founder email) and produces what a technical advisor would hand a non-technical founder:
+A founder without a technical background has a pile of plans, price sheets and proposals for
+a youth sports video product. This app reads them and says what to buy or build, where the
+child privacy gaps are and what to push back on, with the page behind each extracted fact.
 
-- a **build-versus-buy cost model** per component, with the volume at which building overtakes buying;
-- a **youth-data privacy screen** against COPPA and FERPA, with the exact gaps and what to ask;
-- an **agency proposal scorecard** with the negotiation asks it implies;
-- a **camera network check** that does the bandwidth arithmetic.
+**Live demo: [video-story-architecture-review.demo.tanglement.ai](https://video-story-architecture-review.demo.tanglement.ai)**
 
-Every number links to the page and character span it came from. When the documents do not say something, the system says "not found" and puts the question in a review queue instead of guessing.
+The company and its documents are invented.
 
-Live: https://video-story-architecture-review.demo.tanglement.ai
+![The advice tab with its top findings](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/video-story-architecture-review/docs/main.webp)
 
-## Try this (about three minutes)
+## Try it
 
-1. **Extract the facts.** Each value has a document and page; click a row to see the highlighted span. The agency price says NOT FOUND because the latest change order is smudged; the system will not quietly use the older price.
-2. **See the advice.** Rendering and recognition are cheaper to buy at this volume; recognition is flagged because the vendor's claimed accuracy is above what the pilot clips showed. Change the pilot count or volume and the break-even moves.
-3. **Ask what the documents never say.** The proposal has no Definition of Done: the answer is "not found" and the question is queued.
-4. **Run the eval gate.** Recall and false positives per document type; press "Break it" and the gate blocks the change.
+1. Press **1. Extract the facts**. Press a row with a value to see the quoted words on their page. The agency price reads not found, because the latest change order is smudged.
+2. Press **2. See the advice**. The top findings appear. Change **Pilots** and press **Recalculate** and the monthly costs of rendering, voice and recognition move.
+3. Press **3. Ask what the documents never say**. The question about a Definition of Done gets no answer and goes to the review queue.
+4. Press **4. Run the eval gate**, then **Break it: no OCR repair**. The gate reads BLOCKED.
 
-In the Review queue a correction must cite a page, is written to a hash-chained audit log, and changes the advice (correct the agency price and the scorecard moves). The Ask and Advisor memo tabs can use the shared free language model; the page says which tier answered.
+## Screens
 
-## Why it is built this way
+| Screen | What it does |
+|---|---|
+| Facts | Terms read from the documents, with their source page |
+| Advice | Build or buy, a privacy screen, an agency scorecard and a camera network check |
+| Ask | A question box that can answer not found |
+| Review queue | Open terms, questions and scanned values, with approve, confirm and correct actions |
+| Advisor memo | A draft summary, from a template or a model |
+| Eval | Recall and false positives by document type |
 
-An advisor's value is judgement under missing information. So the code decides (prices, break-evens, scores, bandwidth) from cited facts, the model only checks answers and phrases a summary, and anything the documents do not support goes to a human. The data is synthetic and shaped like a real review: a scan with a smudged figure, an amendment that changes an earlier number, a decoy email with a different price.
+## How the AI is kept honest
+
+- **An extracted value must match its page.** The quoted words are checked at their stated position before a value is kept. The limit: a pattern can read the right words for the wrong reason.
+- **A model answer must quote the page.** It is used only if the quoted words are found on a page. The limit: its number check is a loose digit match, and number words are not checked.
+- **A correction must cite a page.** It names an existing document and page and goes into a hash-chained log. The limit: the app does not check that the value is on that page.
+
+![The eval gate blocking a pipeline without OCR repair](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/video-story-architecture-review/docs/after.webp)
+
+## Architecture
+
+```mermaid
+flowchart LR
+  D[Documents and scans] --> S[Scan repair and redaction]
+  S --> I[Keyword and hashed-vector search]
+  I --> T[Pattern read and quote check]
+  T --> A[Advice rules]
+  T -->|missing or unreadable| Q[Review queue in SQLite]
+  Q -->|correction| A
+  A --> M[Memo template or model]
+```
+
+## Stack
+
+| Layer | Choice |
+|---|---|
+| Server | Python 3.11 or newer, FastAPI, uvicorn |
+| Store | SQLite, in memory by default |
+| Page | One static HTML file |
+| Model | Optional gateway set by `LLM_GATEWAY_URL` |
+| Container | Dockerfile that runs as a non-root user |
+
+## Run it
+
+Needs Python 3.11 or newer. Run from this folder.
+
+```bash
+./run.sh setup
+./run.sh serve      # http://127.0.0.1:8010
+./run.sh eval       # regression gate, offline
+./run.sh test
+```
 
 ## Technical details
 
-- **Stack:** Python 3.11, FastAPI, SQLite (in memory), a single-page UI. No external services except the LLM gateway.
-- **Pipeline:** scan repair (rotation detection and digit/letter fixes) -> redaction of a child's date of birth and a parent's contact details before indexing -> structure-aware chunks -> hybrid retrieval (BM25 plus hashed embeddings, rank-fused) -> per-term pattern read -> citation check (quote must match the page at the stated offsets) -> abstain or route.
-- **Amendment chain:** the latest readable value wins and lists what it supersedes; if the latest document changes a term but its value cannot be read, the term goes to review rather than falling back to a stale value.
-- **Advice (`advisor.py`):** pure functions of the verified claims. A missing input yields "input missing", never an assumed value. Custom builds are amortised over 24 months. The privacy screen is a screening aid against public COPPA/FERPA requirements, not legal advice.
-- **Model use:** answers are accepted only if the quoted passage exists verbatim in the retrieved text, any number in the answer appears in the quote, and a superseded document is not cited; the memo summary is rejected if it contains a number not in the facts. Gateway failures and the answering tier are shown in the UI.
-- **Eval:** labelled answer key (`corpus.KEY`), per-document-type recall and false-positive rate, baseline in `eval/baseline.json`, reproduced exactly offline: `./run.sh eval` (variants `no_ocr_repair`, `no_unreadable_check` must fail the gate).
-- **Run:** `./run.sh setup && ./run.sh serve`; tests `./run.sh test`; container listens on `$PORT`, `GET /health`, 256 MB. `LLM_GATEWAY_URL` selects the gateway; unset means offline.
-- **Browser walk:** `python scripts/walk.py http://localhost:8010 out/` drives the four guided steps.
-
-Part of the [ai-portfolio](https://github.com/MarcBittner/ai-portfolio).
+- **Cost model.** A custom build is spread over 24 months. Without a build estimate, only the bought option is costed.
+- **Privacy screen.** Screening questions drawn from two United States child and student privacy laws. It is a screening aid, not legal advice.
+- **Redaction.** Before indexing, patterns remove some written forms of social security numbers, phone numbers, email addresses and dates written as two, two and four digits with slashes.
+- **Sessions.** By default the queue and log are lost on restart.
+- **Free-text questions.** Without a known term, the best sentence is returned only when it covers 80% of the weighted question words.
+- **Memo.** A model summary with new digits is rejected. Numbers written as words pass.
+- **Not included.** Uploading your own documents, sign-in and a real OCR engine: the scans are simulated text grids.
