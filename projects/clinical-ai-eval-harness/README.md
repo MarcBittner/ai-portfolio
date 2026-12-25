@@ -1,62 +1,93 @@
-# clinical-ai-eval-harness
+# Clinical AI eval harness
 
-[![CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
-[![Python 3.11+](https://img.shields.io/badge/python-3.11+-blue.svg)](https://www.python.org)
+[![Live demo](https://img.shields.io/badge/live-demo-2ea44f)](https://clinical-ai-eval-harness.demo.tanglement.ai)
+[![projects CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![License: Proprietary](https://img.shields.io/badge/license-proprietary-red.svg)](https://github.com/MarcBittner/ai-portfolio/blob/main/LICENSE)
+![Python 3.11](https://img.shields.io/badge/Python-3.11-3776AB?logo=python&logoColor=white)
+![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white)
+![SQLite](https://img.shields.io/badge/SQLite-003B57?logo=sqlite&logoColor=white)
 
-![The gate blocking a regressed candidate](docs/screenshot.png)
+Before a change to a medical sorting system goes out, someone has to show it did not get worse.
+This app scores four such systems on patient records where doctors sometimes disagree. The four
+are small rule sets that stand in for AI models.
 
-An evaluation harness for the hard case: scoring an AI system on patient records when the right answer is not settled, and when the grader itself can be wrong.
+**Live demo: [clinical-ai-eval-harness.demo.tanglement.ai](https://clinical-ai-eval-harness.demo.tanglement.ai)**
 
-It scores four candidate triage systems on 80 invented patient records (visit notes, scan descriptions, phone-call transcripts, and records that mix all three). Each record has a panel of three doctors, and in some of them the doctors disagree. The harness then does what a careful evaluation team would do:
+All patient records and doctor opinions are invented.
 
-- strips anything that tells the model it is being tested or what the answer is,
-- checks the grader against human verdicts before it is allowed to score, and prints its error rate next to every score,
-- clusters the failures, turns a cluster into permanent test cases, and
-- blocks a change when a slice of the data gets worse, naming the slice.
+![A blocked candidate with its score for each kind of record](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/clinical-ai-eval-harness/docs/main.webp)
 
-**Live:** https://clinical-ai-eval-harness.demo.tanglement.ai
+## Try it
 
-All data is synthetic. There is no real patient information anywhere in this project.
+1. Press **Run eval**. The baseline passes the gate, with a score for each slice (kind of record) and the grader's error rate.
+2. Under **Candidate**, pick `v3-audio-light` and press **Run eval**. It ignores call transcripts. The gate blocks it and names `audio` and `multimodal`.
+3. Press **open** on a failed case. You see the record, the doctors' opinions, the answer given and the grader's reason.
+4. Pick `v4-key-reader`, untick **De-cue records** and run. Before any test cases are added, it passes by reading answer keys left in the records. Tick the box and run again: it is blocked.
+5. Under **Failure clusters**, press **Add as test case**. Those records join later runs as a `regression` slice. The demo is shared, so other visitors get them too.
 
-## Try this (about 3 minutes)
+## What it does
 
-1. Press **Run eval** on the baseline. Read the score per slice and the grader error rate.
-2. Pick **v3-audio-light** and run it. It drops the call transcripts to save time. The gate blocks it and names `audio` and `multimodal`.
-3. Open a failed case. The record, the doctor panel, the candidate's answer and the grader's reason sit side by side.
-4. Pick **v4-key-reader**, untick **De-cue records** and run. It looks as good as the baseline and passes the gate, but only because three in four records carry a leaked answer key. Tick the box again and it is blocked.
-5. Under **Failure clusters**, press **Add as test case**. The cases are stored, stripped of cues, and join every later run as a `regression` slice. After this, a candidate that leans on leaks is caught there too.
+| Part | What it does |
+|---|---|
+| Candidate | With **Grader** and **De-cue records**, sets up a run |
+| Score by slice | Shows the scores under the gate verdict, with a table of right and wrong labels |
+| Failed cases | Lists misses with a failure type; each one opens in full |
+| Failure clusters | Groups misses by type and turns a group into test cases |
+| Grader audit | Compares the grader with human verdicts and shows disagreements |
+| Run registry | Lists stored runs, with a **Re-run** button that rebuilds a report and compares it |
 
-The **Grader audit** panel shows where the grader disagrees with the humans. Choosing the `naive-judge` grader shows the other half of the rule: a grader below the agreement threshold is refused, and no run is recorded.
+## How the AI is kept honest
 
-## Why it is built this way
+- **A grader below 85% agreement or a kappa of 0.70 is refused.** Kappa measures agreement beyond chance. The check uses 30 human-labelled examples. The limit: the grader that passes still disagrees with them 13.3% of the time.
+- **With De-cue records ticked, lines with known answer cues are removed before scoring.** The patterns look for text such as "answer key" or "benchmark". The limit: other leaks and other spellings pass.
+- **The gate blocks a core slice under 0.70, or a slice more than 0.05 below the baseline.** The limit: the added `regression` slice has no floor, and the gate does not use the grader's verdicts.
+- **A label scores the share of the three doctors who agree with it.** Records where they split are marked contested. The limit: the opinions were written for this demo.
+- **The model button does not change the score.** With a gateway set, it asks a model for a second opinion. The limit: the model's reply is not checked.
 
-- **Panel credit, not one right answer.** A prediction scores the share of the three doctors who agree with it. Contested cases are marked and can never be a clean pass or fail.
-- **The grader is audited first.** 30 human-labelled rationales measure how often the grader is wrong. The report carries that error rate with a confidence interval. Below 85% agreement or kappa 0.70 the run is refused.
-- **Leaks are removed before scoring.** The leak audit counts the records that carry an answer key; de-cuing strips them. The leaky candidate shows what happens when you skip it.
-- **Reproducible and tamper-evident.** Every run is stored with the dataset hash and a hash chained to the previous run. **Re-run** recomputes the report from scratch and compares it.
-- **Honest model label.** Candidates and the scored grader are deterministic and need no model. The optional **Ask a model to judge this case** button calls the shared LLM gateway and shows which tier answered. If a small fallback model or the offline tier answered, the page says so.
+![The grader audit with agreement, kappa and the disagreements](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/clinical-ai-eval-harness/docs/after.webp)
+
+## Architecture
+
+```mermaid
+flowchart LR
+  B[Browser page] --> A[FastAPI app]
+  A --> R[registry.py and SQLite]
+  R --> E[evaluate.py]
+  E --> D[decue.py]
+  E --> G[graders.py]
+  A -->|model button| M[Model gateway]
+```
+
+## Stack
+
+| Layer | Choice |
+|---|---|
+| Language | Python 3.11 or later |
+| Web | FastAPI, Pydantic and Uvicorn, with one static HTML page |
+| Storage | SQLite |
+| Model | Optional gateway set by `LLM_GATEWAY_URL` for the model button |
+| Tests | pytest |
 
 ## Run it
 
+Needs Python 3.11 or later. From the repository root:
+
 ```bash
+cd projects/clinical-ai-eval-harness
+python -m venv .venv && . .venv/bin/activate
 pip install -e ".[dev]"
-uvicorn clinical_eval.api:app --port 8080        # http://127.0.0.1:8080
-clinical-eval                                      # baseline: exit 0
-clinical-eval --candidate v3-audio-light           # exit 1, "BLOCKED on audio, multimodal"
-clinical-eval --candidate v4-key-reader --keep-cues  # exit 0: the inflated score
 pytest
+clinical-eval                              # baseline, exit 0
+clinical-eval --candidate v3-audio-light   # blocked, exit 1
+uvicorn clinical_eval.api:app --port 8080  # then open http://localhost:8080
 ```
 
 ## Technical details
 
-- Python 3.11, FastAPI, pure-Python scoring, SQLite for the run registry (in memory by default, a file under `DATA_DIR` when set), one static page. One container, `$PORT`, `GET /health`.
-- `data.py`: 80 records, 20 per slice (`note`, `scan`, `audio`, `multimodal`), three-doctor panels, 8 contested. Three in four records start with an answer-key header.
-- `candidates.py`: `v1-keyword`, `v2-negation-aware` (baseline), `v3-audio-light` (drops one modality), `v4-key-reader` (reads the leaked key). Rule-based, so latency is measured and token cost is zero.
-- `graders.py`: `rubric-judge` accepts a rationale when every cited phrase is present, un-negated and implies the label. It misses paraphrases and does not notice red flags a rationale leaves out; the audit set contains four such cases (2 false supports, 2 false rejects), which is why its measured error rate is 13%, not 0. `naive-judge` accepts everything and fails calibration.
-- `evaluate.py`: panel credit per case, per-slice mean, confusion matrix, failure modes (`negation_missed`, `ignored_modality`, `vocabulary_gap`, `false_alarm`, `contested`, `other`). Gate: a core slice under 0.70, or any slice more than 0.05 below the baseline run, blocks. The `regression` slice is compared with the baseline only.
-- `registry.py`: `hash = sha256(prev_hash + config + dataset_hash + report)`; timing telemetry is outside the hash. `GET /api/runs/{id}/verify` re-runs and compares, `GET /api/runs` checks the whole chain.
-- `llm.py`: optional `POST {LLM_GATEWAY_URL}/v1/chat/completions` with the visitor id, returning `x_tier` and `x_label` untouched. Without `LLM_GATEWAY_URL` the tier is reported as `offline`.
-- API: `GET /api/dataset`, `GET /api/cases/{id}`, `GET /api/audit?judge=`, `POST /api/run`, `GET /api/runs`, `GET /api/runs/{id}`, `GET /api/runs/{id}/verify`, `POST /api/clusters/add`, `POST /api/judge/live`.
-- Limits: the doctor panels and audit verdicts are authored for the demo; the candidates are rule-based stand-ins for model systems; image and audio are represented by text descriptors, not pixels or waveforms.
-
-Part of the [ai-portfolio](https://github.com/MarcBittner/ai-portfolio).
+- **Records:** 80, with 20 in each of the `note`, `scan`, `audio` and `multimodal` slices. 8 are contested, and 60 carry an answer-key header. Scans and calls are text descriptions.
+- **Grader:** the `rubric-judge` checks the cited phrases against the record, with a simple word rule for negation, and against the label. It can be wrong, for example when a warning sign is left uncited. `naive-judge` accepts anything and is refused.
+- **Run history:** a run made with **Run eval** that is not refused is stored with a hash of the records and a hash chained to the run before. The hashes are not signed. History is lost when the app restarts, even with `DATA_DIR` set.
+- **Command line:** `clinical-eval` exits 1 when the gate blocks and 2 when the grader is refused.
+- **Privacy:** there is no sign-in. The model button sends the record with cue lines removed, the label, the cited phrases and an address taken from the request to the gateway.
+- **API:** FastAPI lists the endpoints at `/docs`.
+- **Not included:** real models as candidates, and images or sound.
