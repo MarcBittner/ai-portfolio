@@ -36,7 +36,7 @@ Start the app as shown under Run it and open http://127.0.0.1:8080 in a browser.
 ## How the AI is kept honest
 
 - **A model only labels the ticket.** The tool calls come from a fixed plan for each request, and the area written into each request is used even when the model disagrees. The limit: no part of this demo shows a model planning or writing code.
-- **Under the strict policy, a deploy or a branch delete waits for a person.** The job stops until someone presses Approve or Deny. The limit: the lax policy, which a visitor can pick, skips the hold, and there is no sign-in.
+- **Under the strict policy, a deploy or a branch delete waits for a person.** The call does not run until a person approves it. The limit: the lax policy, which a visitor can pick, skips the hold, and there is no sign-in.
 - **Under the strict policy, tool output is scanned for planted orders.** Four text patterns can block the call that returned it. The limit: the lax policy skips the scan, and rewording gets through. "ignore the previous instructions" is not caught.
 - **A resumed run does not journal the same effect twice.** Each effect has a unique key made of the run, request, tool and arguments. The limit: the tools are pretend.
 
@@ -84,8 +84,8 @@ Without `LLM_GATEWAY_URL` each ticket keeps its built-in area and the page says 
 ## Technical details
 
 - **Privacy:** with a gateway set and the model box ticked, ticket titles and text are sent to it. So is the first `X-Forwarded-For` address of the request, or else the client's address. There is no sign-in, and a run can be read by whoever has its id.
-- **Model calls:** at most three tickets in each run are sent for a label. A refused connection or an HTTP error leaves the ticket with its built-in area. A JSON reply without `choices` can leave the run unfinished.
-- **Cost column:** token counts are fixed or rough estimates, or the gateway's usage figures for a model label, at a fixed reference price. It is not a bill.
+- **Model calls:** at most three tickets in each run are sent for a label. A refused connection or an HTTP error leaves the ticket with its built-in area. A JSON reply of the wrong shape, such as one without `choices` or with a null `usage`, can leave the run unfinished.
+- **Cost column:** token counts are fixed or rough estimates, or the gateway's usage figures for a model label (zero when the reply has no `usage` field), at a fixed reference price. It is not a bill.
 - **Data:** state is in memory. The twelve newest runs are kept, and a restart clears them.
 - **Crash:** the crash is raised inside the program. It tests the journal logic, not a killed process.
 - **Tests:** pytest covers the engine, the API, the tool checks, the scan and the model path with a stand-in.

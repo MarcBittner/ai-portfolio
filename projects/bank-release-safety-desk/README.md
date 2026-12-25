@@ -88,6 +88,6 @@ Then open http://127.0.0.1:8031. The evaluation command rewrites `eval-report.md
 - **Model limits:** 30 notes or notices for each checked change.
 - **Log:** each entry stores the hash of the one before. The app has no screen or call that verifies the chain.
 - **Data:** state is in memory, at most 200 sessions are kept, and a restart clears them.
-- **Evaluation:** 8 labelled requests, written alongside the rules. It can catch a regression in the rules it scores, and does not measure how well free text is read. The model is not part of it.
+- **Evaluation:** 8 labelled requests, written alongside the rules. It can catch a regression in the rules it scores, and gives no field-by-field score for reading free text. The model is not part of it.
 - **Tests:** pytest covers the reader, the rules, the rollout, the API, the number check and the evaluation gate.
 - **Not included:** real deployments, real monitoring and user accounts.

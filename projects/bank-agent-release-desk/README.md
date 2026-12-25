@@ -37,8 +37,8 @@ The bank, customers, cases, prices and error rates are all invented.
 ## How the AI is kept honest
 
 - **The runtime holds and refuses tool calls, not the prompt.** A tool that was not granted does not run. A granted tool ticked for approval is held instead of run. The limit: the runtime follows the lists in the change. Untick approval and the pretend payment can run, though the release checks block that version. The tool server at `/mcp/` also answers direct calls with no grant or approval.
-- **A release needs a pass rate, not one good run.** Each test case runs 100 times. The low end of the 95% range must reach 90%, and the rate must not be worse than production's beyond chance. The limit: these runs use a scripted stand-in with invented error rates, so they say nothing about a real model.
-- **Deployment files come only with a released change.** They name a private image registry, limit outgoing traffic and let the agent's role read its own secrets. The limit: they are for review, use a placeholder account and are not applied anywhere.
+- **A release needs a pass rate, not one good run.** Each test case runs 100 times. Over all runs together, the low end of the 95% range must reach 90%, and the rate must not be worse than production's beyond chance. The limit: these runs use a scripted stand-in with invented error rates, so they say nothing about a real model.
+- **Deployment files come only with a released change.** For a change made on the page, they name a private image registry, limit outgoing traffic and let the agent's role read its own secrets. The limit: they are for review, use a placeholder account and are not applied anywhere. Approval entries sent straight to the API are not checked and can add lines to the files.
 - **The audit record is chained by hashes.** Each decision after the first stores the hash of the one before, so changing an entry without redoing the hashes shows up. The limit: the hash has no key, the record is in memory, and after 200 decisions the old ones are dropped and the check reports a broken chain.
 
 ![One run where the payment is held for a person to approve](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/bank-agent-release-desk/docs/after.webp)
@@ -87,7 +87,7 @@ Then open http://127.0.0.1:8080. Set `LLM_GATEWAY_URL` for the real model button
 
 - **Privacy:** there is no sign-in, and visitors share one audit record. A real model run sends the gateway fixed instructions, the task, the tool list, the tool calls so far and their results.
 - **Test statistics:** a Wilson lower bound for the pass rate and a one-sided two-proportion test against production.
-- **Cost and latency:** estimates from text size and fixed model figures, not measurements.
+- **Cost and latency:** cost is estimated from text size and time from the number of steps, with fixed model figures. Neither is measured.
 - **Pipeline use:** `python -m releasedesk.cli` takes a change as a JSON file, runs the same checks, and exits with code 1 when it is blocked.
 - **API:** `/docs` describes the `/api` routes.
 - **Tests:** pytest covers the statistics, the blocking checks, runtime holds and refusals, the MCP endpoint, the audit chain and the command line.
