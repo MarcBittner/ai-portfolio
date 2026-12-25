@@ -9,7 +9,8 @@
 
 A tool that sizes the equipment of a data centre has to fit each customer's own standards, drawings
 and task tracker. This app reads a customer's standards, works out the cooling and power they need,
-compares that with the customer's model, and delivers the package or holds it with a list of open items.
+compares that with the customer's model, and delivers the package (equipment sizes, drawing layer names
+and a document list) or holds it with a list of open items.
 
 **Live demo: [engineering-deployment-kit-demo.tanglement.ai](https://engineering-deployment-kit-demo.tanglement.ai)**
 
@@ -37,7 +38,7 @@ The three customers and their projects are invented.
 
 ## Why it is built this way
 
-- **A line that is not understood becomes an open item.** Eleven rules read the standards, and a rule has to match the whole line. Limit: a line that is missing is not reported. Without the power redundancy line the app assumes 2N and can still deliver.
+- **A line that is not understood becomes an open item.** Eleven rules read the standards, and a rule has to match the whole line. Limit: a line that is missing is not reported. Without the power redundancy line the app assumes 2N and can still deliver. Without the racks, margin or document number line the run stops with an error.
 - **An open item holds the package.** Layers without a rule, counts that differ from the model, and document numbers in the wrong format all count. Limit: the comparison covers cooling units and UPS modules. Generators are sized but not compared.
 - **An unsupported standard blocks delivery.** The engine knows N, N+1, N+2 and 2N. Another value is written down as a serious open item. Limit: the page still shows sizes for that customer, worked out with a stand-in value.
 - **Open items use the customer's field names.** The same item is a "title" for one customer and a "subject" for another, with due dates counted back from the deadline. Limit: the text is shown on the page, not sent. The field names come from the sample settings, not from the standards document.
@@ -77,7 +78,7 @@ cd projects/engineering-deployment-kit
 
 ## Technical details
 
-- **Sizing:** racks times power per rack, plus the customer's margin. A cooling unit loses 1% of its capacity for each degree above 35 C. The generator is the smallest standard size that fits, or several of the largest.
+- **Sizing:** racks times power per rack, plus the customer's margin. Cooling gets another 10%. A cooling unit loses 1% of its capacity for each degree above 35 C. The generator is the smallest standard size that fits, or several of the largest.
 - **Regenerating the model:** step 3 copies the engine's counts into the sample model. No drawing file is read or written.
 - **Layer rules:** a new rule is accepted as given. The app does not check that the name follows the customer's scheme.
 - **Date:** the sample is fixed at 21 December 2026, with the deadline 10 days later.

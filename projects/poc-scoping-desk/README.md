@@ -31,7 +31,7 @@ The customer notes are invented, and the figures for the designs are estimates, 
 |---|---|
 | Discovery notes | Three sample calls, or your own text, with a button to scope it |
 | What discovery established | The limits found, and the questions still open |
-| Trade study | Four designs with a verdict, the reasons and a score, and a slider per criterion |
+| Trade study | Four designs with a verdict and the reasons, a score for each design not ruled out, and a slider per criterion |
 | Proof of concept | Success criteria, short tests called spikes, interfaces, scope, weekly plan and an outline of the contract |
 
 ## Why it is built this way

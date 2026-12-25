@@ -36,7 +36,7 @@ All suppliers, clients and figures are invented.
 
 - **A held file adds no rows to the warehouse.** The load runs after the five checks have passed. Limit: rows from an earlier good version of the same day's file stay where they are.
 - **A rerun does not count twice.** The load matches on day, supplier, client, campaign and placement. A row that is already there is updated. Limit: if a corrected file has fewer rows than the first one, the extra old rows are not removed.
-- **A fix is chosen by a person, then checked again.** The page proposes one of three named fixes. After the press, the file goes through the checks from the start. Limit: other faults are held without a proposed fix, for example a missing column with an unknown name.
+- **A fix is chosen by a person, then checked again.** The page proposes one of three named fixes. After the press, the file goes through the checks from the start. Limit: a missing column with an unknown name is held without a proposed fix.
 - **A file is compared with the supplier's own totals and with its history.** Row count and spend have to match the totals sent along (spend to within 1), and spend has to be within 3 times a usual day. Limit: a mistake that is also in the totals passes when it is smaller than that. A file with doubled spend and matching totals was loaded.
 
 ![A held file with the failed checks and the rows that caused them](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/ad-supplier-feed-desk/docs/after.webp)
@@ -83,6 +83,6 @@ uvicorn feeddesk.api:app --port 8080
 - **Usual day:** the average spend of that supplier over the 13 days before.
 - **Data:** the sample comes from a fixed seed per supplier and day, so a reset brings back the same morning.
 - **Privacy:** there is no sign-in. The warehouse lives in memory, is shared by everyone who has the page open, and starts over on a restart.
-- **Known gap:** a file with a header and no rows makes the load fail with an error instead of being held.
+- **Known gaps:** a file with a header and no rows, or with a row that is cut off, makes the load fail with an error instead of being held. A client name that does not exist and a file dated the day before are not noticed.
 - **Tests:** the state of the morning, each fault with its fix, the rerun, the late file, refused actions, that the SQL parses, and the reset.
 - **Not included:** real supplier connections, uploads, a scheduler, and sending the note. No language model is called.

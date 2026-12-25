@@ -35,7 +35,7 @@ The hospitals, patients and results are invented.
 
 ## Why it is built this way
 
-- **A page is loaded as one unit.** Its rows, its refused messages and the bookmark for the next page are saved in one transaction. If a write fails, the page is undone and read again. Limit: the crash is a simulated error. The table lives in memory, so a real stop of the server empties it.
+- **A page is loaded as one unit.** Its rows, its refused messages and the bookmark for the next page are saved in one transaction. If a write fails, the page is undone. After the simulated crash it is read again. Limit: a real database error ends the run. The table lives in memory, so a real stop of the server empties it.
 - **A repeated message is counted once.** The message control ID is the key of the table, so a second copy is skipped. Limit: the first copy wins. A correction sent under the same ID is dropped, and so is a message from another hospital that happens to use the same ID.
 - **A busy or absent hospital is tried again.** The pipeline makes up to five attempts and doubles the wait after each one, starting at 0.05 seconds. Limit: if the fifth attempt fails, the run stops with an error. Pages loaded before that stay loaded.
 - **A broken message is kept with its reason.** It lands in quarantine and the rest of the page goes on. Limit: the checks are basic. A date in month 13 is accepted, and of a lab message with several results the first one is loaded and the others are left out without a warning.

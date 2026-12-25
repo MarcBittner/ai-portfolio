@@ -80,6 +80,6 @@ uvicorn agrd.api:app --port 8080
 - **Privacy:** there is no sign-in. Partner counts and the audit record are held in memory and shared by everyone who has the page open. A restart clears them, and so does `POST /api/signal/reset`, which has no button.
 - **Audit record:** the server keeps the newest 500 calls and the page shows the last 50.
 - **Integration ranking:** the scores of the asks an integration serves, scaled by market size, divided by the engineer-weeks those asks need.
-- **Input checks:** weights run from 0 to 10, and the page asks for at least one above zero. Unknown asks, policies and integrations get a 404.
+- **Input checks:** the server takes weights from 0 to 10, the sliders on the page go from 0 to 1, and the page asks for at least one above zero. Unknown asks, policies and integrations get a 404.
 - **Tests:** the default order, the effect of weights and partner counts, monthly capacity, both translator outcomes, six agent calls, and the API.
 - **Not included:** finding real agents, connecting to an identity provider, sending a control to a real agent, and saved history. No language model is called.

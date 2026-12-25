@@ -82,7 +82,7 @@ uvicorn privpath.api:app --port 8080
 - **What the trace knows:** links of private DNS zones, name forwarding from the datacenter, the peering between networks, security rules by priority with the built-in default rules last, and public access to a service.
 - **The gate as a command:** `python -m privpath.gate INC-4182 quick` prints the eight checks and exits 1.
 - **Control numbers:** the checks carry the numbers SC-7, AC-4 and CM-3 from a public security catalogue. They are labels on a few checks, not a compliance assessment.
-- **Terraform:** `terraform/main.tf` holds the resources the fixes attach to. A test confirms that the narrow fixes name resources declared there.
+- **Terraform:** `terraform/main.tf` holds the resources the narrow fixes attach to, and a test confirms that they are declared there.
 - **Privacy:** there is no sign-in, and the app saves nothing a visitor does.
 - **Tests:** the blocked step of each ticket, both fixes of each ticket, rule priority, the default rules, the command's exit code, and the API.
 - **Not included:** a real subscription, route tables, firewalls, application security groups, and your own network as input. No language model is called.

@@ -3,7 +3,8 @@
 Everything was run on a local copy with Python 3.11, because this session's network blocks the live address. "Browser" means Chromium against that local copy.
 
 - "A page is loaded as one unit." | src/hl7etl/store.py:50 | Browser: button 3 gives Rolled back 1 and 36 events. Its rows equal those of a run without a crash (compared all 36).
-- "Limit: the crash is a simulated error." | src/hl7etl/store.py:60 | Read: the error is raised after two inserts. The database is `:memory:`.
+- "After the simulated crash it is read again." | src/hl7etl/store.py:60 | Read: the error is raised after two inserts. The database is `:memory:`.
+- "Limit: a real database error ends the run." | src/hl7etl/pipeline.py:59 | Only the simulated crash is caught. An OperationalError on the third insert: page rolled back, run stopped.
 - "A repeated message is counted once." | src/hl7etl/store.py:10 | Browser: 3 duplicates skipped, 36 events.
 - "A correction sent under the same ID is dropped, and so is a message from another hospital that happens to use the same ID." | src/hl7etl/store.py:54 | Loaded two hospitals with the same ID and different patients: one row, the first.
 - "A busy or absent hospital is tried again." | src/hl7etl/resilience.py:41 | Browser: one rate-limit retry and two unavailable retries in the log. test_retries_back_off_then_give_up passes.
