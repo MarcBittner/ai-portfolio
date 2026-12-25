@@ -38,6 +38,7 @@ The server is the part between the devices. No real headset or phone is attached
 
 - **A connection needs a signed token.** The token names the session, role and device and lasts 15 minutes. On connecting, an expired token or one for another session is closed with code 4401. The limit: the demo hands a token for any role to whoever has the session id.
 - **The role decides the message type.** A clinician may send steps, guidance and an end message; a headset or phone may send readings and acknowledgements. A headset that sends guidance gets a refusal, and the refusal is logged. The limit: not every malformed message is refused or logged.
+- **The log shows edits.** Each row's hash covers the row before it, so the tamper button's edit, or a deleted middle row, is reported. The limit: someone who recomputes the hashes, or removes the newest rows, is not noticed.
 
 ![The chain reported broken at event 3 after the tamper button](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/home-procedure-guidance-relay/docs/after.webp)
 
