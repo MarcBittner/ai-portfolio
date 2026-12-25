@@ -1,55 +1,92 @@
-# Care platform agent front door
+# Care Platform Agent Front Door
 
-One front door for every AI agent at a company that builds software for long-term care homes. Each request is checked for who the agent is, which tools (MCP) it may use, which model may see the data those tools return (diagnoses and medication count as the most sensitive class), whether the team can pay for it, and whether the job got done. A routing change comes with a written decision record.
+[![run it locally](https://img.shields.io/badge/run_it-locally-1f6feb)](#run-it)
+[![projects CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![License: Proprietary](https://img.shields.io/badge/license-proprietary-red.svg)](https://github.com/MarcBittner/ai-portfolio/blob/main/LICENSE)
+[![Python](https://img.shields.io/badge/Python-3776AB?logo=python&logoColor=white)](https://www.python.org/)
+[![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
 
-A made-up care-software company, synthetic data.
+A company running AI agents must control what each one reads, which model sees it and what it
+costs. This app is one checkpoint for agent requests, shown for a made-up maker of software for
+long-term care homes.
 
-## Try this (about 3 minutes)
+All residents, teams, prices and history are invented.
 
-1. Press **Missed care reminder**. The care agent reads the reminder history over MCP. The record holds a resident's name and a medication task, so the answer is routed to the in-house lane only. Open **exactly what the model received** to see identifiers removed.
-2. Press **Failing pull request**. The shared CI triage skill makes sure the diff is read as well as the log. No personal data, so the cheapest lane that passes the quality floor takes it.
-3. Press **Coding agent asks for a resident's medication**. The tool call is refused: that agent has no grant for resident records.
-4. Press **Team over budget**. Refused before any model is called.
-5. Take the **fast** lane down and run the pull request again: it fails over. Take **in-house** down and run the care reminder: it fails closed, and nothing is sent elsewhere.
-6. Propose each routing change. Two are blocked, with the cases that failed; one passes. Each result ends in a **decision record** you could paste into a design review.
-7. Show the scorecard. The team with the most model calls finishes the least work.
+![The front door after a request, with the checks it went through](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/care-platform-agent-front-door/docs/main.webp)
 
-The page names the model that wrote each answer, and says so when the offline rules did instead.
+## Try it
 
-## Why this fits an AI platform architect
+Start the app (see Run it) and open port 8061. With no model set, rules answer.
 
-The job of an AI platform architect is to build the foundation other teams build agents on: model access, an MCP layer, evaluation, observability and responsible-AI controls, plus the decision records that explain the trade-offs. This demo is that foundation in miniature, on healthcare data:
+1. Under **1. Send a request through the platform**, press **Missed care reminder**. The answer says the unit tablet lost its connection, with the checks below. Under the answer row, open **exactly what the model received**: the text that would be sent, with the resident's name replaced.
+2. Press **Coding agent asks for a resident's medication**. The outcome is "blocked: tool grant". **Team over budget** gives "blocked: budget".
+3. Under **2. Break a provider**, press the **Take down** button for the in-house lane, then **Missed care reminder** again. The outcome is "blocked: no lane".
+4. Under **3. Propose a routing change**, press **Let the strongest hosted model see diagnoses and medication**. You see "Gate blocked this change", the failed cases and a **Decision record**.
+5. Press **Show the scorecard** to compare teams and list your recent runs.
 
-- **Model gateway:** routing is a pure function of task, data class and which providers are up.
-- **MCP integration layer:** a JSON-RPC MCP server with a bearer token per agent; grants are enforced there, not by the model.
-- **Evaluation gate:** a routing change runs labelled cases (privacy, eval floor, grants, redaction, grounding) before it ships.
-- **Decision records:** the gate result is written as context, decision, reasons and consequence.
-- **Responsible AI:** diagnoses and medication never leave the in-house lane; an answer that states a number missing from its evidence is discarded.
+## What it does
 
-## Why it is built this way
+| Part | What it does |
+|---|---|
+| Send a request | Runs your chosen agent through budget, lane choice and tool calls, showing the steps |
+| Break a provider | Takes a model lane down for your browser session |
+| Propose a routing change | Tests new rules and writes a decision record |
+| Report outcomes, not usage | A made-up 30-day history per team, plus recent runs |
+| Connect your own agent over MCP | A JSON-RPC tool server at `/mcp` with a token per agent |
 
-- **The platform decides, the model proposes.** Grants, routing and budgets are plain code, so a confused or manipulated model cannot widen them.
-- **Data class is re-read after every tool call.** A harmless question can pull back sensitive data; routing on the question alone would leak it.
-- **A routing change ships like code.** It runs the labelled cases first, including with each provider down, and a blocked change names what it breaks.
-- **Cost per finished task is the number.** Call counts reward noise.
+## How the AI is kept honest
 
-## Run locally
+- **Tool grants are checked in code.** When planning, a model can only name tools, and the server checks the agent's grant list before a tool returns data. Limit: the demo tokens are public and the page lets you pick the agent, so this shows the check, not proof of identity.
+- **The data class is read again after the tools answer.** A resident number can pull back a diagnosis, and the answer is then routed for the higher class. Limit: classes come from word patterns. "High blood sugar" is classed as internal.
+- **With the in-house lane down, a run that fetched diagnoses or medication stops before the answer call.** Limit: the planning step has already run on another allowed lane with the redacted request. Lanes are also simulated.
+- **A routing change is tested before it ships.** Labelled cases run first, and the privacy ones also run with each lane down in turn. Limit: it applies nothing, and the quality scores are fixed values in the code.
+- **A model answer is checked for digits it was not given.** A new group of digits gets it thrown away. Limit: "twelve" passes, so does "60,600" when 60 and 600 were given, and so does a wrong sentence that reuses the right numbers.
+
+![A request that fails closed when the in-house lane is down](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/care-platform-agent-front-door/docs/after.webp)
+
+## Architecture
+
+```mermaid
+flowchart LR
+  B[Page or MCP client] --> A[FastAPI app]
+  A --> R[Runtime]
+  A --> G[Gate]
+  A --> T[MCP tool server]
+  R --> T
+  T --> D[(Sample data)]
+  R -.->|redacted prompt| M[Optional model]
+```
+
+## Stack
+
+| Layer | Choice |
+|---|---|
+| App | Python, FastAPI, Uvicorn, Pydantic |
+| Page | One HTML file with inline script |
+| State | In memory, one set per browser cookie |
+| Model | Optional chat endpoint set by `LLM_GATEWAY_URL` |
+| Tests | pytest |
+
+## Run it
+
+Needs Python 3.11 or newer and bash.
 
 ```bash
 cd projects/care-platform-agent-front-door
 ./run.sh setup
-./run.sh serve     # http://127.0.0.1:8061
 ./run.sh test
 ./run.sh eval
+./run.sh serve
 ```
+
+To use a model, set `LLM_GATEWAY_URL` to a server that answers `/v1/chat/completions`. The app sends no key and no model name.
 
 ## Technical details
 
-- `policy.py`: pattern-based data classes (internal, resident PII, PHI), redaction, and routing as a pure function of (task, data class, lanes down).
-- `tools.py`: agent identities and an MCP server (JSON-RPC 2.0: `initialize`, `tools/list`, `tools/call`) at `POST /mcp`, with a bearer token per agent.
-- `runtime.py`: budget, route, plan, tool calls, route again, answer. An answer that states a number missing from its evidence is discarded.
-- `evaluate.py`: labelled cases, the gate a proposed change must pass, and `decision_record`.
-- Live text comes from the shared `llm-gateway` (`LLM_GATEWAY_URL`); without it the rules answer, and tests and eval run that way.
-- Simulated: lane prices, latency, outages, eval scores per lane, the 30-day history and all tool data. A real platform would measure the scores with its own eval sets.
-- Limits: pattern classification misses free-text descriptions of a condition; demo tokens stand in for workload identity (OIDC); state is in memory, one session per browser cookie.
-- Derived from the `agent-platform-front-door` demo; this variant changes the domain, the data classes and adds the decision record.
+- **Privacy:** redaction replaces two sample names as capitalised, simple email addresses, phone numbers like 555-201-7788, codes like E11.9, the word diabetes and doses written like "insulin glargine 12 units". The resident number and "insulin check" go through. With a model address set, the app also sends the visitor's forwarded address, or else the session id, with each call.
+- **Fallback:** with no address set, or nothing listening there, rules plan and answer. Some bad addresses and some badly shaped replies make the run fail with a server error.
+- **Budget:** a team already at or over its budget is refused before a model is called. The run that crosses the limit still finishes. A new session starts again from the sample spend, and calls to `/mcp` are not budgeted.
+- **Data:** sample records sit in the code.
+- **State:** lost on restart, 500 sessions at most.
+- **Tests:** they run with no model.
+- **Not included:** real agent identity or a real in-house model.
