@@ -1,49 +1,89 @@
-# Charging depot stall agent
+# Charger problems at electric truck depots
 
-A live board for an electric truck fleet's charging depots. 120 chargers across three sites report status every few minutes. When a truck stops charging, a charger faults, a charger goes quiet, or a truck is on course to leave short of the charge its route needs, the board flags it. An agent then drafts the fix, and an operator approves it with one click.
+[![Live demo](https://img.shields.io/badge/live-demo-2ea44f)](https://charging-depot-stall-agent.demo.tanglement.ai)
+[![projects CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![License: Proprietary](https://img.shields.io/badge/license-proprietary-red.svg)](https://github.com/MarcBittner/ai-portfolio/blob/main/LICENSE)
+[![TypeScript](https://img.shields.io/badge/TypeScript-3178C6?logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
+[![Node 22](https://img.shields.io/badge/Node-22-339933?logo=nodedotjs&logoColor=white)](https://nodejs.org/)
+[![GraphQL](https://img.shields.io/badge/GraphQL-API-E10098?logo=graphql&logoColor=white)](https://graphql.org/)
 
-**Live demo:** https://charging-depot-stall-agent.demo.tanglement.ai
+Electric trucks charge at the depot and need enough power before they leave. This board watches
+120 simulated chargers, flags problems and drafts a fix when asked, which waits for an operator.
 
-![Board with a stalled charger and the agent's proposed restart](docs/screenshot.png)
+**Live demo: [charging-depot-stall-agent.demo.tanglement.ai](https://charging-depot-stall-agent.demo.tanglement.ai)**
 
-## Try it (about 3 minutes)
+The depots, trucks and readings are invented. No real charger is contacted.
 
-1. Open the live demo and press **Play**. Every two seconds is five minutes at the depots. Within about ten seconds BAY-07 stops delivering power, RIV-12 reports a ground fault, and a little later RIV-05 stops reporting.
-2. On **BAY-07 (stalled)** press **Ask the agent**. The model picks a fix from the actions allowed for that problem and writes a short note. The exact charger commands it would send are shown under the note.
-3. Press **Approve**. BAY-07 charges again on the next tick and the decision is logged.
-4. On **RIV-12 (fault)** ask the agent again. A faulted charger cannot be restarted remotely, so the fix is to move the truck to a free charger at the same site and take RIV-12 out of service.
-5. **NOR-18** is charging, but slowly, because the Nordhamn site is at its power limit. At that rate it leaves with about 73% and its route needs 85%. Approving "raise priority" gives it full power within the site limit.
-6. Scroll to **Detector and gate eval**. The look-alikes are not flagged: a truck that stopped because it is full, a charger turned down by the site power limit, a truck plugged in a few minutes ago.
-7. Switch **Locale** to Svenska: times and numbers follow the operator's locale.
+![The depot board with a stalled charger and the proposed restart](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/charging-depot-stall-agent/docs/main.webp)
 
-## Why it is built this way
+## Try it
 
-- **Code decides, the model drafts.** Whether a charger is stalled, faulted, offline or will miss its departure is decided by small, tested rules over the charger data. The model never decides that something is wrong.
-- **The model's fix is checked before anyone sees it.** It must pick an action allowed for that problem, a move must target a free charger at the same site, and its note may only name the chargers involved. If any check fails, the board shows the rules-based plan instead and says why the model's draft was rejected.
-- **Nothing happens without an operator.** Every action is a proposal until someone approves it, and every approval or rejection is logged with the charger commands it sent.
-- **Honest labels.** Each proposal says whether a model drafted it (and which one) or the rules plan answered because no model was available.
-- **A visible eval.** 18 labelled charger snapshots, including look-alikes, and 8 model replies, including an injected "reset every charger", are scored on every run. The page shows the table.
+1. With the clock paused, press **Start over**, then **Play**. After about ten seconds press **Pause**. BAY-07 and RIV-12 are flagged, along with NOR-18.
+2. On BAY-07 press **Ask the agent**. A proposed action appears with its charger commands. Press **Approve**.
+3. Do the same on RIV-12. The usual proposal moves the truck to a free charger at that site.
+4. Do the same on NOR-18, which is on course to leave short. If the proposal is raise-priority, approving it gives that truck priority.
+5. Press **+15 min**. RIV-05 is flagged because it stopped reporting. Then choose **Svenska** under **Locale** to change how the clock and the depot figures are written.
 
-## Run it locally
+## What it does
 
-Needs Node 22.18 or newer (it runs TypeScript directly).
+| Part | What it does |
+|---|---|
+| Play and +15 min | Move the depot clock forward until the simulated day ends |
+| Depot panels | One tile for each charger, with the site's power draw against its limit |
+| Open alerts | Flagged chargers, the drafted action, its commands, and approve or reject |
+| Operator decisions | A log of recent decisions |
+| Detector and gate eval | Labelled charger snapshots and model replies scored by the same code |
 
-```bash
-npm install
-npm start            # http://localhost:8080
-npm test
-npm run eval
+## How the AI is kept honest
+
+- **Code decides what is wrong.** Rules flag a silent charger, a fault with a truck plugged in, and a stall. The limit: they are fixed thresholds tried on made-up data, and an approved ticket or notice silences that alert.
+- **The model's action is checked.** It has to be on the list for that problem, and a move has to name a free charger at the same site. A failed check shows the rules plan and the reason. The limit: what the note says is not checked for truth.
+- **A proposal changes nothing until someone approves it.** **Approve** applies the drafted action. The limit: there is no login, so whoever holds the page is the operator.
+- **The label says who wrote the plan.** It says whether a model drafted the plan or the rules plan was used. The limit: the model's name is whatever the gateway sends, if any.
+
+![The operator log after approving three proposals](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/charging-depot-stall-agent/docs/after.webp)
+
+## Architecture
+
+```mermaid
+flowchart LR
+  B[Browser page] -->|GraphQL| S[Node server]
+  S --> F[Simulated depot per browser]
+  F --> D[Detection rules]
+  D --> A[Agent]
+  A --> G[Model gateway, optional]
+  G --> C[Action check]
+  S --> F
 ```
 
-Set `LLM_GATEWAY_URL` to an OpenAI-compatible endpoint to have a model draft the fixes. Without it, the rules plan answers and the page says so.
+## Stack
+
+| Layer | Choice |
+|---|---|
+| Server | TypeScript on Node 22, run directly, with `graphql` 16 over `node:http` |
+| Page | One HTML file with its script inline |
+| Data | In memory, with no database |
+| Model | An optional gateway set by `LLM_GATEWAY_URL` |
+| Tests | `node:test` and a detector and gate evaluation |
+
+## Run it
+
+`package.json` asks for Node 22.18 or later.
+
+```bash
+npm ci
+npm run typecheck
+npm test
+npm run eval
+npm start   # then open http://localhost:8080
+```
 
 ## Technical details
 
-- **Stack:** TypeScript on Node 22 (no build step), GraphQL (`graphql` reference implementation) over `node:http`, one static HTML page. No database: each visitor gets an in-memory depot (capped at 300 visitors).
-- **API:** `POST /graphql`. Queries: `clock`, `sites { chargers { session } }`, `alerts`, `proposals`, `audit`, `evalReport`. Mutations: `tick(minutes)`, `propose(alertId)`, `decide(alertId, approve)`, `reset`. The page uses only this API.
-- **Simulation** (`src/fleet.ts`): seeded chargers and sessions, 5-minute steps. Each step splits the site power limit: priority sessions are served first, the rest share what is left in proportion to what they can take. State of charge follows from the power. Three scripted incidents (EVSE suspend, ground fault, lost heartbeat) arrive in the first 20 minutes.
-- **Detection** (`src/detect.ts`): offline when no heartbeat for 15 minutes; fault when the charger reports Faulted with a truck plugged in; stalled when a truck below its target has drawn under 1 kW for 10 minutes; will-miss-departure when the charge projected at departure at the current rate is below what the route needs. A truck plugged in under 10 minutes ago is not judged yet.
-- **Agent** (`src/agent.ts`): the model gets only the flagged charger's facts (status, error code, power, charge, departure, allowed actions, the nearest free charger) and replies in JSON. `validate()` checks the action against the allow list, the move target against the site's free chargers, and every charger id in the note. The charger commands (OCPP 1.6 style: `RemoteStopTransaction`, `RemoteStartTransaction`, `Reset`, `ChangeAvailability`, `SetChargingProfile`) are built by code from the approved action, never taken from the model.
-- **Model:** calls go through the portfolio's shared LLM gateway (OpenAI-compatible `/v1/chat/completions`, `max_tokens` 90, temperature 0). On the demo host that is a small CPU model, so a draft takes 10 to 40 seconds; the label on each proposal names the model that answered.
-- **Eval** (`src/eval.ts`, `npm run eval`): per-class precision and recall for the detector, and accept/reject for the action gate. It exits non-zero on any miss and is part of the test suite.
-- **Deploy:** `Dockerfile` (tests run in the build stage), listens on `$PORT`, `GET /health`, 256 MB.
+- **Detection:** offline after 15 minutes without a report.
+- **Power:** priority sessions are served first from the site's power limit.
+- **Commands:** shown as text and not sent anywhere.
+- **Model calls:** `/v1/chat/completions` with no key and no model name. Without a gateway the rules plan is used.
+- **Privacy:** the gateway receives facts about the flagged charger, the allowed actions, the id of a free charger and an `x-visitor-id` header.
+- **State:** at most 300 browser sessions are kept, and a GraphQL request over 8000 characters is refused.
+- **Not included:** no real chargers and no accounts.

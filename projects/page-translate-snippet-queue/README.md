@@ -1,49 +1,90 @@
-# Page translation: snippet, queue, dashboard
+# Translate a web page
 
-A store adds one script tag to its page. The snippet finds the visible text, sends it to an API, and a queue of background jobs translates it. One click later the page changes language in place, and a dashboard shows every phrase, who translated it, and what failed.
+[![Live demo](https://img.shields.io/badge/live-demo-2ea44f)](https://page-translate-snippet-queue.demo.tanglement.ai)
+[![projects CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![License: Proprietary](https://img.shields.io/badge/license-proprietary-red.svg)](https://github.com/MarcBittner/ai-portfolio/blob/main/LICENSE)
+[![TypeScript](https://img.shields.io/badge/TypeScript-3178C6?logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
+[![React](https://img.shields.io/badge/React-18-61DAFB?logo=react&logoColor=black)](https://react.dev/)
+[![Redis](https://img.shields.io/badge/Redis-queue-DC382D?logo=redis&logoColor=white)](https://redis.io/)
 
-**Live demo:** https://page-translate-snippet-queue.demo.tanglement.ai (all data is made up)
+A small script collects the
+text on a sample shop page, background jobs translate it, and the page changes in place. A dashboard shows
+who translated each phrase and what failed.
 
-## Try it (about three minutes)
+**Live demo: [page-translate-snippet-queue.demo.tanglement.ai](https://page-translate-snippet-queue.demo.tanglement.ai)**
 
-1. The page on the right collected its own phrases through the snippet. Press **Translate to Spanish**, then **Show page in Spanish**. The page changes in place.
-2. Tick **Provider times out on the first try** and translate German. The first attempt of each job fails, the queue retries it, and the table shows attempts 2.
-3. Tick **Provider drops a placeholder** and translate French. The cart line loses its `{count}`. The validator refuses it three times and the job lands in failed. Press **edit**, put the placeholder back and save.
-4. Press **Add a new line to the page**, then translate Spanish again. The new line is not in the glossary, so a language model translates it and the table says so. A translation that breaks a placeholder is refused the same way.
+The shop and its data are invented. Visitors to the demo share one set of phrases and switches.
 
-## Why this fits Localize
+![The dashboard with the phrase table, the sample shop page and the queue](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/page-translate-snippet-queue/docs/main.webp)
 
-The Senior Full Stack Product Engineer role covers the Dashboard (React), the Library snippet that translates a page in place, the Public REST API and the BullMQ translation jobs, with machine translation and LLM providers. This demo is those four pieces in miniature, plus an ADR on queueing, and the retry, validation and failed-row editing a translation queue needs.
+## Try it
 
-## What it is built around
+1. Press **Reset**, then **Translate to Spanish**. When the cells say done, press **Show page in Spanish**. The shop page changes to Spanish.
+2. Tick **Provider times out on the first try** and press the German translate button. The German cells show two attempts. Untick the box.
+3. Tick **Provider drops a placeholder** and press the French translate button. The cart line ends as failed. Untick the box.
+4. Press **edit** in that failed cell, type "Votre panier contient {count} articles" and press **Save**.
+5. Press **Add a new line to the page**, then **Translate to Spanish**. The new row names the model that answered, or shows a failure.
 
-| Piece | What it does |
+## What it does
+
+| Part | What it does |
 |---|---|
-| Library snippet (`public/snippet.js`) | Plain JavaScript. Collects text, keeps placeholders such as `{count}`, swaps text in place, leaves anything untranslated in English. |
-| Public REST API (`src/server.ts`) | Node.js and TypeScript. API-key header, JSON, size limits. Collect phrases, queue jobs, deliver translations, edit one. |
-| Job queue (`src/queue.ts`) | BullMQ on Redis. One job per phrase, three attempts with growing waits, failed list, a feed line when a batch finishes. |
-| Providers (`src/mt.ts`) | A glossary stands in for a machine translation service; a language model handles phrases the glossary lacks. Each translation records which one wrote it. |
-| Dashboard (`web/app.tsx`) | A React single-page app over the same API. |
+| Translate to Spanish | This button and its neighbours queue a language |
+| Phrases | Each phrase with its Spanish, German and French text, who wrote it, and an edit button on translated or failed cells |
+| Customer page | A sample shop that loads the snippet, shown in English or a translated language |
+| Queue (BullMQ on Redis) | Counts of waiting, active, retrying, completed and failed jobs. The last two stop at 200 |
+| #localization feed | Messages about phrases and jobs |
 
-## Why it is built this way
+## How the AI is kept honest
 
-- **The provider proposes, code decides.** Whatever wrote a translation, `validate` checks placeholders, numbers, length and emptiness before it can be delivered.
-- **Retries for what is temporary, a stop for what is not.** A timeout is retried. A translation the validator refuses ends in failed with its reason, and a person can fix it.
-- **Untranslated is not broken.** The snippet shows the original text rather than a blank or a key.
-- **Honest labels.** If a model answered, the row says which. If none answers, the job fails instead of inventing text.
+- **Code checks a translation before it is stored.** A translation is refused if it is empty after trimming spaces, or longer, after trimming, than three times the source plus 20, counted in UTF-16 units. It must keep the same groups of the digits 0 to 9, and the same `{name}` placeholders written with A to Z and underscores. The limit: meaning is not checked, and numbers written as words are not compared.
+- **A failed job is retried, then shown as failed.** A job gets three tries with growing waits. Then its cell shows the reason, and a typed edit goes through the same check. The limit: there is no login, so anyone who opens the demo can edit.
+- **No model, no invented text.** Without a gateway, phrases outside the glossary fail. The limit: the glossary holds eight phrases.
 
-The decision to queue instead of translating inside the request is in [docs/adr-001-queue-translation-jobs.md](docs/adr-001-queue-translation-jobs.md).
+![The phrase table with a failed cart line and its reason](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/page-translate-snippet-queue/docs/after.webp)
+
+The choice of a queue over translating inside the request is recorded in [a short decision note](docs/adr-001-queue-translation-jobs.md).
+
+## Architecture
+
+```mermaid
+flowchart LR
+  P[Shop page with snippet] --> A[Node API]
+  D[React dashboard] --> A
+  A --> R[(Redis: phrases, translations, queue)]
+  R --> W[Queue worker]
+  W --> G[Built-in glossary]
+  W --> M[Model gateway, optional]
+  W -->|checked text| R
+```
+
+## Stack
+
+| Layer | Choice |
+|---|---|
+| Server | TypeScript on Node, run directly, with the API and the worker in one process |
+| Queue and data | BullMQ 5 and ioredis on Redis |
+| Dashboard | React 18, bundled with esbuild |
+| Snippet | One plain script file, `public/snippet.js` |
+| Translation | A small built-in glossary, then a gateway set by `LLM_GATEWAY_URL` |
+
+## Run it
+
+`package.json` asks for Node 22.18 or later. You need a Redis server, by default on 127.0.0.1:6379.
+
+```bash
+npm install
+npm run typecheck
+npm test
+npm run build
+npm start   # then open http://localhost:8080
+```
 
 ## Technical details
 
-- Node 22.18 or later (runs TypeScript directly), BullMQ 5, ioredis, React 18 bundled with esbuild.
-- The container starts a local Redis (no persistence, 64 MB cap) and the server. `GET /health` answers 200.
-- Language model: `LLM_GATEWAY_URL` (OpenAI-compatible). Without it the model path reports "no model configured".
-- API: `x-api-key: demo-public-key` (public on purpose; the demo has no real data). `GET /api/v1/status`, `POST /api/v1/phrases`, `POST /api/v1/jobs`, `GET /api/v1/translations?lang=es`, `PUT /api/v1/translations/:lang/:id`.
-- Tests: `npm test` (validator, providers, fault behaviour). The Docker build runs typecheck, tests and the bundle.
-
-```bash
-cd projects/page-translate-snippet-queue
-npm install && npm run build
-redis-server --daemonize yes && npm start
-```
+- **API:** requests under `/api/v1/` need the header `x-api-key: demo-public-key`, which is public on purpose.
+- **Limits:** phrase, job and fault requests refuse a body over 16,384 bytes. One phrase request takes the first 100 entries.
+- **Model calls:** `/v1/chat/completions` with no key and no model name. Without a gateway, phrases outside the glossary fail.
+- **Data:** kept in Redis. The container starts its own Redis with saving turned off.
+- **Tests:** `npm test` covers the check, the glossary and the faults.
+- **Not included:** no accounts, no use of the snippet from another site's page, no translation of attributes such as alt text, and no watching for page changes.
