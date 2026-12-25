@@ -1,6 +1,6 @@
 # Game asset checker: does a generated model work in the game?
 
-[![Live demo: offline](https://img.shields.io/badge/live_demo-offline-lightgrey)](https://github.com/MarcBittner/ai-portfolio/tree/main/projects/game-asset-forge)
+[![run it locally](https://img.shields.io/badge/run_it-locally-1f6feb)](#run-it)
 [![projects CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
 [![License: Proprietary](https://img.shields.io/badge/license-proprietary-red.svg)](https://github.com/MarcBittner/ai-portfolio/blob/main/LICENSE)
 [![Python](https://img.shields.io/badge/Python-3776AB?logo=python&logoColor=white)](https://www.python.org/)
@@ -10,8 +10,6 @@ A game artist asks an AI for a 3D model, a texture or a sound. It can look fine 
 and still break in the game. This app measures generated files against engine limits, puts
 them in a small playable scene and writes feedback for the people who train the model.
 Small programs stand in for the AI models.
-
-**Live demo: [offline for now, run it from the source](https://github.com/MarcBittner/ai-portfolio/tree/main/projects/game-asset-forge)**
 
 The data is made up by the program.
 
