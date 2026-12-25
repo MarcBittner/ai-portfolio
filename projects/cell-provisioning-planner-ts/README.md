@@ -41,7 +41,7 @@ The fleet and its customers are invented, and applying a change is simulated.
 - **Code decides and the model only writes notes.** Differences, processor sums, checks, fixes and wave order are plain functions. Limit: they know only the rules written into them.
 - **A model note is checked for numbers.** Each run of the digits 0 to 9 in the reply must also appear in the facts sent, or a template is shown. Limit: the check is about numbers and length, so a number written as a word can pass, and so can a wrong sentence.
 - **A fix is labelled verified or not.** The planner applies it to a copy and checks again. Limit: the proposed plan is blocked while findings remain, and an odd input can make a fix fail and refuse the whole review.
-- **Approval carries a plan hash.** Apply asks for an approver name and the short hash of the proposed changes and waves. Limit: the hash leaves out other parts of the file, such as cell limits and routing, and the name is not checked against any sign-in.
+- **Approval carries a plan hash.** Apply needs an approver name and the short hash of the proposed changes and waves. Limit: the hash leaves out other parts of the file, such as cell limits and routing, and the name is not checked against any sign-in.
 
 ![Proposed rollout in waves beside the approval form](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/cell-provisioning-planner-ts/docs/after.webp)
 
@@ -84,5 +84,5 @@ npm start
 - **Model:** set `LLM_GATEWAY_URL` to an OpenAI-compatible gateway for model-written notes. Without it, or on an error, a template is shown and labelled.
 - **Eval:** `npm run eval` writes `eval-report.md`.
 - **Data:** the built-in fleet and scenarios are in `scenarios/`.
-- **Limits:** the region and processor tables are short stand-ins. Reviews are not saved to a database, and no real database is touched.
+- **Limits:** the region and processor tables are short stand-ins. Nothing is stored, and no real database is touched.
 - **Not included:** sign-in, a connection to a cloud account and persistence.

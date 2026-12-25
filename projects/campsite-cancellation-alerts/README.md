@@ -9,7 +9,7 @@
 [![Next.js 16](https://img.shields.io/badge/Next.js-16-black?logo=nextdotjs&logoColor=white)](https://nextjs.org/)
 
 Campers lose a trip when the campground they want is sold out. This app lets them ask to be
-told when cancellations open their whole stay. One Alerts screen is built for both a website and a
+told when cancellations open their whole stay. The same screen is built for a website and a
 phone app, on one set of rules.
 
 **Live demo: [campsite-cancellation-alerts-demo.tanglement.dev](https://campsite-cancellation-alerts-demo.tanglement.dev)**

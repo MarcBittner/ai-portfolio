@@ -45,7 +45,7 @@ The app is one screen.
 - **A workflow is a list of steps in one file.** `src/workflows.ts` names each step, what it needs and whether a person approves it. Steps that become ready together run side by side. Limit: a new kind of action needs new code.
 - **A timeout and a bad change are handled differently.** A timeout is retried with doubling waits, up to four tries, then parked in dead letter. A bad change is undone at once, because retrying would not fix it. Limit: the split depends on the tool raising the right kind of error.
 - **A repeated request key returns the first run.** A queue or a nervous client can deliver a request twice without starting a second run. Limit: the key is forgotten when its run is dropped to make room for newer ones, on **Reset sample data**, or when the server restarts.
-- **The approval stop lives in the engine.** A step marked for approval stops there, whether the request came from the page or the API. Limit: there is no sign-in, so anyone who can open the app can approve, and a waiting run can be dropped to make room for newer ones.
+- **The approval stop lives in the engine.** A step marked for approval waits there, whether the request came from the page or the API. Limit: there is no sign-in, so anyone who can open the app can approve.
 
 ![A release run in dead letter after four timed-out tries, with its audit log and a replay button](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/builder-agent-workflows/docs/after.webp)
 
