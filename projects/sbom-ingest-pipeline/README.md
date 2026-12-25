@@ -33,7 +33,7 @@ The products, suppliers and advisories are invented. Visitors share one set of d
 | Advisories | For each, the affected components and a chain where the file's `DEPENDS_ON` or `dependsOn` links reach the part, first six shown |
 | Ingest pipeline | Queue counters, write times, fault buttons and the latest jobs other than load tests |
 | Products | The latest published upload of each product, load test ones left out, with format, component count and open advisories |
-| AI models | Models inside current products, with supplier, license and weights format |
+| AI models | Models that CycloneDX files declare in current products, with supplier, license and weights format |
 
 ## Why it is built this way
 
@@ -69,7 +69,7 @@ flowchart LR
 
 ## Run it
 
-Needs Node 22 and a MongoDB server. The app empties the `sbom` database when it starts, and the tests use `sbom_test`.
+Needs Node 22 and a MongoDB server. Starting the app deletes the jobs, components, products and advisories in the `sbom` database. The tests use `sbom_test`.
 
 ```sh
 export MONGO_URL=mongodb://127.0.0.1:27017

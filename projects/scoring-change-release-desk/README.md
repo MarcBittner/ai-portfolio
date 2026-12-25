@@ -38,7 +38,7 @@ The assignment, students and agent proposals are invented. Visitors share one st
 
 ## Why it is built this way
 
-- **The checks try each set of ticks on select-all questions.** An agent's "all existing tests pass" says nothing about answers no test tried. The limit: number answers get only six sample strings, and repeated ticks sent through the API are not tried.
+- **The checks try each set of ticks on select-all questions.** An agent's "all existing tests pass" says nothing about answers no test tried. The limit: number answers are tried only with six fixed strings and the sample submissions, and repeated ticks sent through the API are not tried.
 - **A failing check blocks approval.** The server runs the checks again and refuses. The limit: it blocks what the checks look for and nothing else.
 - **A passing change still needs a written note.** Checks do not decide whether a grade change is fair. The limit: only the length is checked, and there is no sign-in.
 - **The code shown is printed from the loaded functions.** It is not a copy typed into the page. The limit: you see the compiled JavaScript, not the TypeScript source.
@@ -81,7 +81,6 @@ npm start   # http://localhost:8080
 ## Technical details
 
 - **Scoring:** rules are pure functions in `src/rules.ts`. Checks, release stages and the grade comparison are in `src/desk.ts`.
-- **One change at a time:** a second change to the same question type cannot be approved until the first is rolled back.
 - **Data:** 120 generated submissions for four questions. State is in memory and resets on restart.
 - **API:** `GET /api/state`, `POST /api/reset`, `POST /api/changes/<id>/preview`, `approve`, `advance` and `rollback`, and `GET /health`.
 - **Tests:** the failing draft, the approval gate, staged release, rollback and the API.

@@ -19,7 +19,7 @@ The providers, move-ins and figures are invented.
 
 1. Leave **Design** on **Sync chain: call providers inside the request** and **Provider outage (45 s)** on **internet**, then press **Run move-ins**. Five requirements fail, among them services activated twice and move-ins left half done.
 2. Change **Design** to **Outbox: accept, then workers activate** and press **Run move-ins** again. With these settings all six requirements pass.
-3. Press **Measure scaling**. A table shows 8 to 256 workers. Time to ready falls as workers are added and flattens near the top.
+3. Press **Measure scaling**. A table shows 8 to 256 workers. It shows the reply and ready times at each count.
 4. Read **4. Trace of the hardest move-in**: each provider call, its attempt number and its reply.
 5. Press **Architecture decisions and diagram** to read the choices as plain text.
 

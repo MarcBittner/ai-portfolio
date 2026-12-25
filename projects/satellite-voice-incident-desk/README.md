@@ -20,7 +20,7 @@ All callers, numbers and tickets are invented, and the network is simulated.
 1. The ticket INC-4117, **One call, two PSTN legs**, opens at a 1200 ms **Satellite round trip**. The result reads FAIL with 2 PSTN legs billed, and **Root cause, read from the logs** quotes the lines that show it.
 2. In **Call ladder**, select an **INVITE** row to read the SIP message.
 3. Tick **Absorb INVITE retransmissions by transaction**. The result turns to PASS with one leg.
-4. Untick it, drag **Satellite round trip** to 300 ms, and the fault is gone. Press **Check all link speeds** to see where it starts.
+4. Untick it, drag **Satellite round trip** to 300 ms, and the fault is gone. Press **Check all link speeds** to see which speeds fail.
 5. Drag **Satellite round trip** back to 1200 ms, choose INC-4130, **Incoming PSTN calls ring out**, and press **Draft incident report**. The report gives the impact, root cause, evidence and permanent fix.
 
 ## What it does
@@ -29,7 +29,7 @@ All callers, numbers and tickets are invented, and the network is simulated.
 | --- | --- | --- |
 | INC-4117 | A repeated INVITE opens a second PSTN leg | Match the repeat to its transaction |
 | INC-4123 | The sign-in challenge expires in flight | Longer nonce lifetime |
-| INC-4130 | The hold timer runs out and the caller is turned away | Hold the call until REGISTER arrives |
+| INC-4130 | The hold timer runs out and the caller is turned away | Hold the call longer for the pushed app |
 | INC-4138 | Provider webhooks arrive late and twice | Event ids and a status that moves forward |
 
 ## Why it is built this way
@@ -74,6 +74,6 @@ npm run build && npm start   # http://localhost:8080
 ## Technical details
 
 - **Endpoints:** `GET /health`, `/api/incidents`, `/api/run`, `/api/sweep` and `/api/report`. The last three need `incident` and `rtt` (40 to 2000); run and sweep also take `fix`, and the sweep uses its own six speeds. The report is plain Markdown text.
-- **Data:** nothing is stored. Each request builds its own run in memory.
+- **Data:** nothing is stored.
 - **Not included:** a real SIP server or border controller, RTP or WebRTC media, codecs, a database, queues, cloud services and real push or telephony providers. The log names stand for the parts they model.
 - **Tests:** `test/incidents.test.ts` covers each fault with and without its fix, the digest calculation, the report, and the health, page and run routes.

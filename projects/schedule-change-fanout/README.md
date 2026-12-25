@@ -31,14 +31,14 @@ The teams, families and messages are invented. Nothing is sent to anyone.
 |---|---|
 | Change the schedule | Move a game to another field or time, cancel it, or rain out the games left |
 | Services | Calendar feed, double booking check, and notices by push, email and text |
-| Deliveries | One row per event and service with status, attempts and result |
+| Deliveries | A row per event and service with status, attempts and result, the latest 30 shown |
 | Games | The schedule of record beside the calendar feed |
 | Latest messages | Who got what, on which channel |
 
 ## Why it is built this way
 
 - **The change and its event are saved together.** The game row, the event and the outbox row share one database transaction. The limit: the database is in memory, so a restart loses both.
-- **A broken provider delays its own channel.** Each service has its own delivery row, retried up to four times and then set aside for replay. The limit: the services run one after another in one process.
+- **A broken provider delays its own channel.** Each service has its own delivery row, and one that keeps failing is set aside for replay. The limit: the services run one after another in one process.
 - **A repeated delivery sends no second message.** A unique key on event and person refuses the duplicate. The limit: a real provider call would need the same protection on its side.
 - **An overtaken change is not sent.** A notice checks the game's version first, so a late retry of an older time is dropped. The limit: families then hear the newest change, not the steps between.
 
@@ -69,7 +69,7 @@ flowchart LR
 
 ## Run it
 
-Needs Node 22.18 or newer.
+Needs Node 22.18 or a later Node 22.
 
 ```sh
 npm ci
@@ -81,7 +81,7 @@ npm start   # http://localhost:8080
 
 - **Data:** 16 teams of 15 members and 8 games. Each browser session gets its own database, and the least recently used is dropped past 100.
 - **Retries:** the clock jumps to the next retry that is due, so nothing waits in real time.
-- **Limits:** a session stops taking changes once it holds 200 events. A request body over 2000 characters is refused.
+- **Limits:** a session stops taking changes once it holds 200 events. Every action except reset refuses a body over 2000 characters.
 - **API:** `GET /api/state` and `POST` to `move`, `cancel`, `rainout`, `work`, `provider`, `redeliver`, `replay` and `reset` under `/api`, plus `GET /health`.
 - **Tests:** the outbox, repeated delivery, a dead provider and replay, overtaken changes, field conflicts, rejected input, session separation and a full rainout.
 - **Not included:** real message providers, a queue between separately deployed services and sign-in.
