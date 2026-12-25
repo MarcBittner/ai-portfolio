@@ -1,37 +1,86 @@
-# multicluster-placement-explainer
+# Explain why a service landed on a cluster
 
-On a platform that spans several Kubernetes clusters in two clouds, the question developers keep asking is "why did my service land there, and why not here?" This planner places a service and answers that for every cluster.
+[![Live demo](https://img.shields.io/badge/live-demo-2ea44f)](https://multicluster-placement-explainer.demo.tanglement.ai)
+[![projects CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![License: Proprietary](https://img.shields.io/badge/license-proprietary-red.svg)](https://github.com/MarcBittner/ai-portfolio/blob/main/LICENSE)
+[![Go](https://img.shields.io/badge/Go-00ADD8?logo=go&logoColor=white)](https://go.dev/)
 
-**Live:** https://multicluster-placement-explainer.demo.tanglement.ai (synthetic fleet, nothing touches a real cluster)
+When a platform runs many Kubernetes clusters in two clouds, developers ask why their service
+landed there and not elsewhere. This app picks clusters for a service and gives a reason for
+each cluster.
 
-## Try it in three minutes
+**Live demo: [multicluster-placement-explainer.demo.tanglement.ai](https://multicluster-placement-explainer.demo.tanglement.ai)**
 
-1. The page opens on **comment-api**: 60 replicas across three clusters. Each cluster has a verdict. One scores second best and is still not picked, because it shares a region with the winner.
-2. Press **Why not here?** on any cluster. A small model rewrites the reason in plain words. If it states a number or cluster the code did not compute, its text is thrown away and the page says so.
-3. Pick **ads-billing** (card data) and **eu-messages** (data must stay in the EU) and see which clusters drop out, and why.
-4. Pick **feed-ranker at 4x size**. It does not fit. The page lists the changes it tried that would make it fit.
-5. Under **Drain a cluster**, drain `eks-usw2`: one service moves, and the GPU service has nowhere to go.
-6. Press **Run the cases** to compare the planner with answers worked out by hand.
+The clusters, services and numbers are invented. No real cluster is touched.
 
-## Why it is built this way
+![A verdict for each cluster, with scores](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/multicluster-placement-explainer/docs/main.webp)
 
-- A developer can only act on a decision they can read, so every rejection carries the rule and the numbers.
-- Code decides. The model only phrases facts the code produced, and the demo works with no model at all.
-- Each copy is sized so that losing one cluster still leaves every requested replica running, and copies go to different regions where possible.
-- A suggested fix is shown only after the planner has re-run with that change and placed the service.
+## Try it
 
-## Technical details
+1. The page opens on **comment-api**, placed on three clusters. One cluster scores second best and is passed over because it shares a region with the winner.
+2. Press **Why not here?** on a cluster. A small model rewords the reason.
+3. Pick **ads-billing**, then **eu-messages**, and see which clusters drop out and why.
+4. Pick **feed-ranker at 4x size (does not fit)**. The page lists a change it tried that would make it fit.
+5. Choose a cluster under "Drain a cluster" and press **Simulate drain**. Then press **Run the cases**.
 
-Go, standard library only; one static binary in a distroless image.
+## What it does
 
-- `internal/place`: hard filters (health, data residency, PCI scope, Kubernetes version, zones, latency, GPU, CPU and memory under an 80% ceiling), then a score out of 100 (latency 40, headroom 25, cost 20, datastore locality 15), then region spread. Drain replays all services and books capacity as it goes.
-- `internal/llm`: client for the shared model gateway (`LLM_GATEWAY_URL`) with a check on numbers and cluster names, and a labelled template fallback.
-- API: `GET /api/state`, `POST /api/place`, `POST /api/drain`, `POST /api/explain`, `GET /api/eval`, `GET /health`.
+| Part | What it does |
+|---|---|
+| Pick a service | Four samples and a larger one, with values you can edit |
+| The decision, cluster by cluster | Chosen, fits or ruled out, with a score or the blocking rule |
+| Drain a cluster | Places the four samples with and without one cluster |
+| Check the checker | Six cases with expected answers written in code |
 
-Limits: a single decision is made against current usage, not a reservation; scoring weights are fixed; pod-level bin packing within a cluster is not modelled.
+## How the AI is kept honest
+
+- **Code decides, the model rewords.** Filters and scores are fixed code, and the model gets the facts code wrote about the decision and one cluster. The limit: its wording can be vague or wrong.
+- **Numbers and cluster names are checked.** A reply with a run of digits 0 to 9 that the facts lack is replaced by a template, with the reason shown. Cluster names starting EKS or GKE are compared too. The limit: meaning is not checked, and a wrong cluster name can still pass.
+- **A rejected cluster carries its rule.** Health, data residency, card data, Kubernetes version, zones, latency, GPU, CPU and memory are the filters.
+- **A suggested change has been tried.** The planner runs again with that change and lists it only if the service is then placed. The limit: it changes one thing at a time.
+
+Without a model, or when it stays busy, the template answers and says so.
+
+![Changes that would make a large service fit](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/multicluster-placement-explainer/docs/after.webp)
+
+## Architecture
+
+```mermaid
+flowchart LR
+  B[Web page] --> S[Go server]
+  S --> P[Filters and scores]
+  P --> D[Verdict per cluster]
+  S -->|facts| M[Chat completions endpoint, optional]
+  M --> C[Number and name check] --> S
+```
+
+## Stack
+
+| Layer | Choice |
+|---|---|
+| Server | Go standard library |
+| Page | HTML with a plain script |
+| Fleet | A list of invented clusters in code |
+| AI | An optional chat completions endpoint |
+
+## Run it
+
+Needs Go 1.22 or later.
 
 ```bash
 go test ./...
 go run . eval
-go run .          # http://127.0.0.1:8080
+go run .          # http://localhost:8080 by default
 ```
+
+To use a model, set `LLM_GATEWAY_URL` to the base address of a chat completions endpoint that needs no API key and no model name. The app adds `/v1/chat/completions`.
+
+## Technical details
+
+- **Sizing:** when a service asks for two or more clusters, each copy is sized so that the others still hold the requested replicas if one is lost. With one cluster there is no cover.
+- **Scores:** latency 40 points, headroom 25, cost 20, datastore locality 15. CPU and memory stay at or under an 80% ceiling.
+- **Spread:** clusters in different regions are picked first.
+- **Privacy:** a model request carries the verdict's facts, including the service name you typed, and your network address when a proxy passes one.
+- **Limits:** a decision uses current usage and reserves nothing, except in the drain view. Scoring weights are fixed, and packing pods onto nodes is not modelled. When too few clusters qualify, those that do still read "Chosen with".
+- **Tests:** the eval cases, a reason for each cluster, loss of one cluster, the CPU ceiling, suggested changes, drain, input checks and the model fallback.
+- **Not included:** real clusters, sign-in and storage.
