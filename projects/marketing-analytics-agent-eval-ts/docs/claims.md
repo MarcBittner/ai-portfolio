@@ -4,7 +4,6 @@
 - "A plan with a metric, grouping or filter value off the allow list is rejected." | src/plan.ts:18 | Filtered question on the live demo: unknown column rejected
 - "Limit: an extra top-level field in the plan is dropped, not rejected." | src/plan.ts:18 | read validatePlan, which builds a new object from three fields
 - "A second check compares the plan with the question." | src/pipeline.ts:75 | Clean question on the live demo: first plan rejected
-- "\"Revenue in north\" returns revenue for all regions." | src/question.ts:31 | POST /api/ask "revenue in north": filters empty
 - "Each result is computed by two separate functions." | src/engine.ts:47 | npm test, the two paths agree
 - "Limit: they share the filter function, and customer counts are computed much the same way in both." | src/engine.ts:6 | read both paths
 - "The bench counts wrong answers that pass the checks." | src/evals.ts:99 | GET /api/eval: 2 silent wrong vs 1, blocked

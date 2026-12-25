@@ -36,7 +36,7 @@ The customer data is invented, and the four models are stand-ins written in code
 ## Why it is built this way
 
 - **The model returns a small plan, not a query.** A plan with a metric, grouping or filter value off the allow list is rejected. Limit: an extra top-level field in the plan is dropped, not rejected.
-- **A second check compares the plan with the question.** It looks for a region, opted-in or lapsed filter when the question names one, and for "by region" style grouping. Limit: it reads fixed phrases and does not compare filter values. "Revenue in north" returns revenue for all regions.
+- **A second check compares the plan with the question.** It looks for a region, opted-in or lapsed filter when the question names one, and for "by region" style grouping. Limit: it reads fixed phrases and does not compare filter values.
 - **Each result is computed by two separate functions.** For revenue and order value, one walks the orders and the other totals each customer first. Limit: they share the filter function, and customer counts are computed much the same way in both.
 - **The bench counts wrong answers that pass the checks.** A candidate is blocked when it has more of them than the current model, or does clearly worse on accuracy. Limit: it can only count what its questions show.
 
