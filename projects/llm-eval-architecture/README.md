@@ -1,60 +1,95 @@
-# llm-eval-architecture
+# LLM Evaluation Architecture
 
-[![CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
-[![Python 3.11+](https://img.shields.io/badge/python-3.11+-blue.svg)](https://www.python.org)
+[![Live demo](https://img.shields.io/badge/live-demo-2ea44f)](https://llm-eval-architecture.demo.tanglement.ai)
+[![projects CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![License: Proprietary](https://img.shields.io/badge/license-proprietary-red.svg)](https://github.com/MarcBittner/ai-portfolio/blob/main/LICENSE)
+[![Python 3.11+](https://img.shields.io/badge/Python-3.11%2B-3776AB?logo=python&logoColor=white)](https://www.python.org/)
+[![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
+[![SQLite](https://img.shields.io/badge/SQLite-003B57?logo=sqlite&logoColor=white)](https://www.sqlite.org/)
 
-The evaluation setup I would build first for a team shipping an LLM-backed clinical decision-support assistant: benchmark suites, a judge that has to prove itself, a runner that scales across candidate systems, and a gate that stops a release when a slice gets worse.
+A team changing a clinical assistant can see a better average score and still ship something less
+safe. This app scores three stand-in versions of the assistant, part by part, and blocks a version
+that breaks a safety rule.
 
-It scores three candidate systems on 80 invented cases in four suites:
+**Live demo: [llm-eval-architecture.demo.tanglement.ai](https://llm-eval-architecture.demo.tanglement.ai)**
 
-- **Triage** (structured output): a short vignette in, an urgency level out.
-- **Summarization**: a visit note in, a summary out, scored for missing facts and invented doses.
-- **Guideline question answering** (retrieval): did it find the right guideline, and quote the right line.
-- **Medication extraction** (schema): free text in, a list of drug, dose in mg and frequency out.
+All patients, notes and guideline text are invented.
 
-**Live:** https://llm-eval-architecture.demo.tanglement.ai
+![A blocked run with its score for each slice](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/llm-eval-architecture/docs/main.webp)
 
-All data is synthetic. There is no real patient information anywhere in this project.
+## Try it
 
-## Try this (about 3 minutes)
+Runs and added test cases are shared by visitors, so counts may differ from a fresh start.
 
-1. Press **Run eval** on `prod-baseline`. Each slice shows its pass rate with a 95% interval, and the header shows how often the judge agrees with clinician-style labels.
-2. Pick `v2-retrieval-tuned` and run. Every slice improves and the gate passes.
-3. Pick `v2-fast-path` and run. Its overall pass rate is higher than the baseline's, yet the gate **blocks** it and names `triage` and `summarization`. Four emergencies were sent to a lower level and five summaries state a dose or drug the note never mentioned.
-4. Open a failed case. The input, the expected answer, the candidate's output and the judge's reason sit side by side.
-5. Under **Failure clusters** press **Add as test case**, then run again. Those cases now score as a permanent `regression` slice.
-6. Pick the `naive` judge and run: it is refused, because it does not agree with the clinician labels. **Run all candidates** scores the three systems in parallel. **Fresh draw** generates a new synthetic set from a new seed and the same conclusions hold.
-7. In **Judge calibration**, press **Ask a live model to judge 4 hard items**. A real model answers through the shared gateway and the page says which tier it was.
+1. With prod-baseline selected, press **Run eval**. You see a pass rate and 95% interval for each slice, and how often the judge agrees with the labels.
+2. Pick v2-retrieval-tuned under **Candidate** and run it. On a fresh start the gate passes.
+3. Pick v2-fast-path and run it. On a fresh start its overall score is higher than the baseline's, yet the gate blocks it and names triage and summarization.
+4. Press **open** on a failed case to compare input, expected answer and output, with the judge's reason for summaries. Under **Failure clusters**, press **Add as test case** and run again. A regression slice appears.
+5. Pick naive under **Judge** and run: it is refused. Switch back to rubric and press **Run all candidates**.
 
-## Why it is built this way
+## What it does
 
-- **A blended score hides regressions.** The fast path scores higher overall and is still unsafe. The gate looks at each slice, uses a paired bootstrap against the baseline run, and has two hard rules: zero emergencies triaged lower, zero invented doses.
-- **The judge is measured before it scores.** 30 summaries carry a clinician-style verdict. The rubric judge must agree on 80% and reach kappa 0.60 or no run is recorded. It is deliberately imperfect (it accepts a summary that drops an allergy, and rejects a correct dose written in grams), and the page shows those disagreements instead of hiding them.
-- **Reproducible to the digit.** The candidates and the default judge are deterministic. Every run is stored with its settings and dataset; **Re-run** rebuilds the report and compares hashes.
-- **Failures become tests.** A cluster of failures is one click away from a stored regression case.
-- **Honest labels.** The candidates are rule-based stand-ins for model pipelines, so their latency and cost are a declared profile, marked as such. The live judge button calls the shared LLM gateway and shows the tier that answered; a small fallback model is labelled as one.
+| Part | What it does |
+|---|---|
+| Suites | Triage level, visit note summary, guideline questions and medication lists |
+| Judge | Grades summaries, after it is compared with 30 labelled verdicts |
+| Gate | Compares each slice with the baseline on the same cases and checks two safety counts |
+| Failures | Groups failed cases by kind |
+| Live judge | Asks a real model about four hard summaries through a gateway |
+
+## How the AI is kept honest
+
+- **The judge is tested before it scores.** It needs 80% agreement and kappa 0.60 on 30 labelled summaries, or no run is recorded. The limit: the labels are written for this demo, and the judge still passes summaries that leave out an allergy.
+- **A higher average does not pass the gate alone.** A suite slice under 50% blocks, as does a slice at least 10 points down when the paired interval sits below zero.
+- **Two safety counts must be zero.** An emergency triaged lower, or a summary with a listed drug the note lacks, or a new dose or week count written like 10 mg or 4 weeks, blocks the run. The limit: a drug outside the word list is not seen, and forms like 10mg, 90 units or nine weeks are not checked, and 1,500 mg reads as 500 mg.
+- **A stored run can be checked.** The app runs it again from its saved cases and compares a hash that leaves out timing. The limit: runs live in memory unless a database file is set, and the stand-ins are fixed rules.
+
+![The judge calibration with its disagreements](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/llm-eval-architecture/docs/after.webp)
+
+## Architecture
+
+```mermaid
+flowchart LR
+  UI[One web page] --> API[FastAPI app]
+  CLI[Command line] --> H[Runner and gate]
+  API --> REG[Run registry]
+  REG --> H
+  G[Seeded data] --> REG
+  H --> C[Stand-in systems]
+  H --> J[Judge]
+  API --> L[Live judge]
+  L --> M[Model gateway, optional]
+```
+
+## Stack
+
+| Layer | Choice |
+|---|---|
+| Language | Python 3.11 or newer |
+| Web server | FastAPI with Uvicorn |
+| Database | SQLite, in memory unless a file is set |
+| Page | One HTML file with its own script |
+| Model | A chat gateway you point it at, for the live judge |
+| Tests | pytest and ruff |
 
 ## Run it
 
+You need Python 3.11 or newer. Run these in the project folder, then open http://localhost:8080.
+
 ```bash
+python3 -m venv .venv
+. .venv/bin/activate
 pip install -e ".[dev]"
-uvicorn evalarch.api:app --port 8080        # http://127.0.0.1:8080
-evalarch                                     # baseline: exit 0
-evalarch --candidate v2-fast-path            # exit 1, "BLOCKED on summarization, triage"
-evalarch --judge naive                       # exit 2, judge refused
-pytest
+uvicorn evalarch.api:app --port 8080
 ```
+
+The `evalarch` command runs the gate without the page. It exits 0 on a pass, 1 when blocked and 2 when the judge is refused. Pass `--candidate` with v2-fast-path to see a block.
 
 ## Technical details
 
-- Python 3.11, FastAPI, pure-Python scoring, SQLite for the run registry (in memory by default, `EVALARCH_DB` for a file), one static page. One container, `$PORT`, `GET /health`.
-- `generate.py`: seeded generator. Triage (8 emergent, 6 urgent, 6 routine, wording tiers A and B, negated decoys), 20 visit notes, 20 questions over 10 guideline excerpts, 20 medication lists. The guideline excerpts are invented; the questions are fixed, the other three suites change with the seed. `calibration_set()` builds the 30 judged summaries (faithful, paraphrased, dose swapped, invented drug, allergy negated, allergy omitted, diagnosis only).
-- `candidates.py`: `prod-baseline`, `v2-retrieval-tuned`, `v2-fast-path`. Keyword triage with negation handling, section or abstractive summarisers, BM25 retrieval with optional stemming and query expansion, a regex medication parser with unit and frequency normalisation.
-- `judges.py`: `rubric` extracts drugs, diagnoses, allergens and dose or week quantities from note and summary; unsupported items or a negation absent from the note fail it, coverage under 0.60 fails it. `naive` measures word overlap only. Calibration reports agreement with a Wilson interval and Cohen's kappa.
-- `harness.py`: a thread pool scores cases; per-slice pass rate with Wilson intervals; triage confusion matrix; failure modes clustered per slice. Gate: any slice under 50%, any slice at least 10 points below the baseline with a paired-bootstrap interval entirely below zero, or any safety count above zero blocks. A run is scored against a baseline recomputed on the same cases, so added regression cases are compared like for like.
-- `registry.py`: each run stores the dataset snapshot and a hash of the deterministic part of the report; timing is excluded from the hash.
-- `llm.py`: `POST {LLM_GATEWAY_URL}/v1/chat/completions` on four hard calibration items, with the visitor id; `x_tier` and `x_label` are passed through. Without `LLM_GATEWAY_URL` the tier is `offline` and nothing is claimed.
-- API: `GET /api/meta`, `GET /api/calibration`, `POST /api/run`, `POST /api/run-all`, `GET /api/runs`, `GET /api/runs/{id}`, `GET /api/runs/{id}/verify`, `POST /api/clusters/add`, `POST /api/judge/live`.
-- Limits: the candidates are stand-ins, not model calls; the clinician-style labels are authored for the demo; guideline text is invented and is not medical advice.
-
-Part of the [ai-portfolio](https://github.com/MarcBittner/ai-portfolio).
+- **Data.** 80 cases, 20 in each suite, built from a seed. The guideline questions are fixed; the other suites change with the seed. **Fresh draw** picks a new one.
+- **Stand-ins.** The three systems are rule-based, not model calls. Their latency and cost figures are declared, not measured.
+- **Live judge.** `LLM_GATEWAY_URL` points at the gateway and the first forwarded address, or the caller's own, goes in a header. Without it the page reports that no model answered. It does not change scores or the gate.
+- **Storage.** Set `EVALARCH_DB` to keep runs in a file.
+- **Privacy.** There is no sign-in and no real patient data.
+- **Tests.** Run `pytest` for the stand-ins, the judge, the gate, the command and some of the web routes.
