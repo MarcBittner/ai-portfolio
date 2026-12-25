@@ -31,6 +31,9 @@ pre { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; }
 .alert { background: var(--redbg); color: var(--red); padding: 10px 14px; border-radius: 6px; margin-top: 12px; overflow-wrap: anywhere; }
 .fine { color: var(--green); margin-top: 10px; }
 .notice { background: var(--amberbg); color: var(--amber); padding: 10px 14px; border-radius: 6px; margin-top: 12px; }
+.start { margin: 14px 0 0; display: flex; flex-wrap: wrap; gap: 6px 14px; align-items: center; color: var(--soft); }
+.unsure { color: var(--amber); }
+.slide { display: none; }
 .inputs { display: grid; grid-template-columns: repeat(5, 1fr); gap: 12px 20px; margin-top: 20px; }
 .num { display: flex; flex-direction: column; justify-content: space-between; gap: 4px; font-size: 14px; }
 .num small { display: inline; }
@@ -82,6 +85,14 @@ footer { margin-top: 36px; color: var(--soft); font-size: 14px; }
   .matrix thead, .matrix .cell { display: none; } .matrix, .matrix tbody, .matrix tr, .matrix th, .matrix td { display: block; width: auto; }
   .matrix > tbody > tr > th { border-bottom: 0; padding: 12px 0 0; } .matrix .decision { width: auto; border-left: 0; padding: 4px 0 12px; }
   .matrix .link { padding: 6px 0; } .breaks { display: block; font-size: 14px; color: var(--soft); margin-bottom: 4px; }
+  .slide { display: inline; } .bar { margin-bottom: 8px; } .start .main { width: 100%; }
   .inside { padding: 12px 10px; }
   .inside table { display: table; } .inside tbody { display: table-row-group; } .inside thead { display: table-header-group; } .inside tr { display: table-row; } .inside th, .inside td { display: table-cell; }
+  /* The ways out become cards, so that worth, reason and button stay on the screen. */
+  .inside .ways { display: block; min-width: 0; } .inside .ways thead { display: none; } .inside .ways tbody { display: block; }
+  .inside .ways tr { display: block; border: 1px solid var(--line); border-radius: 6px; padding: 8px 12px; margin-bottom: 10px; }
+  .inside .ways th { display: block; border: 0; padding: 2px 0 6px; font-size: 16px; }
+  .inside .ways td { display: flex; justify-content: space-between; gap: 16px; border: 0; padding: 3px 0; text-align: right; }
+  .inside .ways td::before { content: attr(data-label); color: var(--soft); text-align: left; flex: none; }
+  .inside .ways td.act::before { content: none; } .inside .ways td.act button { width: 100%; min-height: 42px; margin-top: 4px; } .inside .ways td.act:empty { display: none; }
 }

@@ -40,12 +40,13 @@ def why_not(value: Any, want: Any) -> str:
         return f"gets {shown}, but this version only knows {', '.join(map(str, want['one_of']))}"
     optional = want.endswith("?")
     want = want.rstrip("?")
+    a_want = f"{'an' if want[0] in 'ao' else 'a'} {want}"
     if value is MISSING:
-        return "" if optional else f"expects a {want}, and the field is gone"
+        return "" if optional else f"expects {a_want}, and the field is gone"
     if value is None:
-        return "" if optional or want == "any" else f"expects a {want}, and gets null"
+        return "" if optional or want == "any" else f"expects {a_want}, and gets null"
     got = kind_of(value)
-    return "" if want in ("any", got) else f"expects a {want}, and gets {'an' if got[0] in 'ao' else 'a'} {got}"
+    return "" if want in ("any", got) else f"expects {a_want}, and gets {'an' if got[0] in 'ao' else 'a'} {got}"
 
 
 def breaks(reads: dict[str, dict[str, Any]], endpoint: str, before: Any, after: Any) -> dict[str, list]:

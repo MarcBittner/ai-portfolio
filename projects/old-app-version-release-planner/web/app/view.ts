@@ -40,6 +40,20 @@ export function thursday(plan: Plan, result: Result, id: string, reach: number):
   };
 }
 
+/** What Thursday's measured reach means for the server change. */
+export function arrived(d: Pick<Decision, "kind" | "patched_pct" | "needs_reach" | "options">): { state: "open" | "go" | "enough" | "hold"; text: string } {
+  if (d.patched_pct === null) return { state: "open", text: "" };
+  if (d.kind === "ship") return { state: "go", text: `Go. ${d.patched_pct}% have the patch, so the server can change.` };
+  if (d.needs_reach !== null && d.patched_pct >= d.needs_reach)
+    return { state: "enough", text: `${d.patched_pct}% have the patch, which is enough. Another way out is worth more, so the plan takes that.` };
+  const ship = d.options.find((o) => o.kind === "ship");
+  return { state: "hold", text: `Hold the server change. Only ${d.patched_pct}% have the patch.${ship && !ship.feasible ? ` If it changed now: ${ship.why_not}` : ""}` };
+}
+
+/** The change that breaks most phones, to open first. */
+export const worst = (r: Result): Decision | undefined =>
+  r.decisions.filter((d) => d.people_now > 0).sort((a, b) => b.people_now - a.people_now)[0];
+
 export const monday = (plan: Plan): Plan => ({
   ...plan, changes: plan.changes.map((c) => ({ ...c, locked: null, patched_pct: null })),
 });

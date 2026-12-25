@@ -178,3 +178,33 @@ def test_an_option_that_lacks_days_says_which():
     assert d["kind"] == "keep"
     assert {o["kind"]: o["verdict"] for o in d["options"]}["patch"] == (
         "Needs 1 mobile day and 0.5 are left after the other changes.")
+
+
+def test_a_costly_choice_by_hand_does_not_send_the_search_astray():
+    import time
+
+    from releaseplan.sample import sample
+    p = sample()
+    p.changes = [p.changes[i % 5].model_copy(update={"id": f"c{i}", "title": f"T{i}"}) for i in range(8)]
+    # Worth the least, so it used to come last: every combination of the others was tried before it.
+    p.changes[7] = p.changes[1].model_copy(update={
+        "id": "c7", "locked": "keep", "value_per_week": 0, "keep_old": {"backend": 50, "web": 50, "mobile": 50}})
+    start = time.perf_counter()
+    r = advise(p)
+    assert time.perf_counter() - start < 10
+    assert r["decisions"][7]["kind"] == "keep" and any("backend" in v for v in r["violations"])
+
+
+def test_an_option_that_only_fails_beside_the_others_reads_as_a_sentence_in_the_note():
+    import datetime as dt
+
+    from releaseplan.note import write_note
+    p = plan(limit_pct=1.5, free_days={"backend": 0, "mobile": 9, "web": 0})
+    old = p.builds[0].model_copy(update={"name": "Android 1.0", "platform": "Android",
+                                         "reads": {"GET /y": {"v": "number"}}})
+    new = p.builds[1].model_copy(update={"name": "Android 2.0", "platform": "Android", "users": [100, 100, 100]})
+    p.builds += [old, new]
+    p.builds[1].users = [500, 700, 700]
+    p.changes.append(p.changes[0].model_copy(update={"id": "b", "endpoint": "GET /y", "value_per_week": 900}))
+    text = write_note(advise(p), dt.date(2026, 1, 5))["text"]
+    assert "but it would pass the limit together with the other changes." in text

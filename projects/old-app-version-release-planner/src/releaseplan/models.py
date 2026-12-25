@@ -15,6 +15,13 @@ Name = Annotated[str, Field(min_length=1, max_length=80)]
 TYPES = {"number", "string", "boolean", "object", "array", "any"}
 
 
+def depth(v: Any, room: int) -> bool:
+    """Whether lists and objects nest no deeper than `room`."""
+    if isinstance(v, (dict, list)):
+        return room > 0 and all(depth(x, room - 1) for x in (v.values() if isinstance(v, dict) else v))
+    return True
+
+
 class Strict(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
@@ -69,7 +76,7 @@ class Change(Strict):
 
 
 class Plan(Strict):
-    week_of: dt.date
+    week_of: Annotated[dt.date, Field(ge=dt.date(2000, 1, 1), le=dt.date(2100, 1, 1))]
     weeks: Annotated[int, Field(ge=1, le=12)] = 8
     limit_pct: Pct = 2
     patch_reach_pct: Pct = 92
@@ -82,6 +89,10 @@ class Plan(Strict):
 
     @model_validator(mode="after")
     def consistent(self):
+        try:
+            json.dumps(self.model_dump(), default=str, ensure_ascii=False).encode()
+        except (UnicodeEncodeError, RecursionError):
+            raise ValueError("The text holds a broken character, or is nested too deep") from None
         for what, names in (("app version", [b.name for b in self.builds]), ("change", [c.id for c in self.changes])):
             if twice := next((n for n in names if names.count(n) > 1), None):
                 raise ValueError(f'Two entries for the {what} "{twice}"')
@@ -90,6 +101,8 @@ class Plan(Strict):
         if not sum(b.users[-1] for b in self.builds):
             raise ValueError("Nobody uses the app in the latest week, so there is no share to work out")
         for c in self.changes:
+            if not depth([c.before, c.after], 40):
+                raise ValueError(f'"{c.title}": a response is nested more than 40 levels deep')
             if len(json.dumps([c.before, c.after])) > 40_000:
                 raise ValueError(f'"{c.title}": the two responses are over 40,000 characters')
         return self

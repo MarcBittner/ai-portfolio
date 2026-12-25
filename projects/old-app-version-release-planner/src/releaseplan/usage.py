@@ -22,7 +22,12 @@ def read_usage(p: Plan, text: str) -> Plan:
     if not text:
         raise BadTable("The table is empty. Paste one line per app version, oldest week first.")
     mark = "\t" if "\t" in text else ";" if ";" in text else ","
-    rows = [r for r in csv.reader(io.StringIO(text), delimiter=mark) if any(c.strip() for c in r)]
+    try:
+        rows = [r for r in csv.reader(io.StringIO(text), delimiter=mark) if any(c.strip() for c in r)]
+    except csv.Error:
+        rows = []
+    if not rows:
+        raise BadTable("This cannot be read as a table. Paste plain lines like: iPhone 6.2, 17600, 12900")
     known = {b.name.lower(): b for b in p.builds}
     if rows[0][0].strip().lower() not in known:
         rows = rows[1:]

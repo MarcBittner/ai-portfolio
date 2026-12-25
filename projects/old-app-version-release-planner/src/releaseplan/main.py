@@ -6,6 +6,7 @@ from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field, ValidationError
+from starlette.exceptions import HTTPException
 
 from .models import Plan
 from .note import write_note
@@ -21,20 +22,32 @@ def in_words(errors: list[dict]) -> str:
     e = errors[0]
     where = " > ".join(str(x + 1) if isinstance(x, int) else str(x).replace("_", " ")
                        for x in e["loc"] if x not in ("body", "plan"))
-    msg = e["msg"].removeprefix("Value error, ")
+    msg = {"model_attributes_type": "This is not a plan. Paste the whole object, from { to }.",
+           "missing": "This is missing"}.get(e["type"], e["msg"].removeprefix("Value error, "))
     more = f" ({len(errors) - 1} more like this)" if len(errors) > 1 else ""
     return (f"{where}: {msg}" if where else msg) + more
+
+
+def refuse(text: str, status: int) -> JSONResponse:
+    # Half of a two-part character cannot be written as UTF-8.
+    return JSONResponse({"error": text.encode("utf-8", "replace").decode()}, status)
+
+
+@app.exception_handler(HTTPException)
+async def http_error(_: Request, exc: HTTPException) -> JSONResponse:
+    words = {400: "This is not valid JSON, or it is nested too deep.", 404: "There is nothing at this address."}
+    return refuse(words.get(exc.status_code, str(exc.detail)), exc.status_code)
 
 
 @app.exception_handler(RequestValidationError)
 @app.exception_handler(ValidationError)
 async def invalid(_: Request, exc) -> JSONResponse:
-    return JSONResponse({"error": in_words(exc.errors())}, 422)
+    return refuse(in_words(exc.errors()), 422)
 
 
 @app.exception_handler(BadTable)
 async def bad_table(_: Request, exc: BadTable) -> JSONResponse:
-    return JSONResponse({"error": str(exc)}, 422)
+    return refuse(str(exc), 422)
 
 
 @app.middleware("http")

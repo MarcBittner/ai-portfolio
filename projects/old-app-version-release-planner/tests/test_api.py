@@ -93,7 +93,7 @@ def test_a_wrong_table_says_what_is_wrong(text, says):
 def test_the_note_without_a_model():
     r = client.post("/api/note", json=body()).json()
     assert r["source"] == "rules" and "No model" in r["why"]
-    assert "Remove the old delivery slot field waits until 12 January." in r["text"]
+    assert "Remove the old delivery slot field: waits until 12 January." in r["text"]
 
 
 def model_says(monkeypatch, reasons):
@@ -128,3 +128,39 @@ def test_calls_to_the_model_are_capped(monkeypatch):
     monkeypatch.setattr(note, "DAILY_CALLS", 0)
     model_says(monkeypatch, {"recipe-card": "Fine."})
     assert "used up" in client.post("/api/note", json=body()).json()["why"]
+
+
+def test_a_change_to_an_endpoint_no_version_lists_is_not_called_safe():
+    p = body()
+    p["changes"][1]["endpoint"] = "GET /subscriptions"
+    d = client.post("/api/plan", json=p).json()["result"]["decisions"][1]
+    assert d["breaks"] == [] and "No app version lists GET /subscriptions" in d["unchecked"]
+    text = client.post("/api/note", json=p).json()["text"]
+    assert "nothing was checked" in text
+    p = body()
+    p["changes"][0]["after"] = {"blocks": []}
+    assert "empty list" in client.post("/api/plan", json=p).json()["result"]["decisions"][0]["unchecked"]
+    assert all(d["unchecked"] == "" for d in client.post("/api/plan", json=body()).json()["result"]["decisions"])
+
+
+@pytest.mark.parametrize(("old", "new"), [
+    ('"2026-01-05"', '"9999-12-31"'), ("Try this one.", "\\ud800"), ('"minutes": 25', '"minutes": ' + "[" * 300 + "]" * 300),
+    ('"minutes": 25', '"minutes": ' + "[" * 9000 + "]" * 9000), ('"minutes": 25', '"minutes": ' + "9" * 5000),
+    ('"mobile"', '"\\ud800"'),
+])
+def test_odd_input_never_ends_in_a_raw_error(old, new):
+    raw = json.dumps(body())
+    assert old in raw
+    r = TestClient(app, raise_server_exceptions=False).post(
+        "/api/plan", content=raw.replace(old, new), headers={"content-type": "application/json"})
+    assert 400 <= r.status_code < 500 and r.json()["error"]
+
+
+def test_a_table_that_is_no_table_is_answered_in_words():
+    for text in ('a\x00,1,2\n\r\r"x', '"' + "a" * 19_000, "a\rb,1", ",,,\n,"):
+        r = TestClient(app, raise_server_exceptions=False).post("/api/usage", json={"plan": body(), "text": text})
+        assert r.status_code == 422 and r.json()["error"], text[:9]
+
+
+def test_an_answer_may_not_be_stored_by_a_cache():
+    assert client.get("/api/sample").headers["cache-control"] == "no-store"

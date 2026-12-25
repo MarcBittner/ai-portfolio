@@ -170,7 +170,8 @@ def search(p: Plan, users: np.ndarray, menus: list[list[Option]], left: dict[str
            cap: np.ndarray, tries: int) -> tuple[float, list[Option], bool] | None:
     """Depth first over the menus, best first, cutting a branch that cannot beat the best plan found.
     The last value is False when the tries ran out first."""
-    order = sorted(range(len(menus)), key=lambda i: -max((o.score for o in menus[i]), default=0))
+    # A menu of one is a choice made by hand. It goes first, so the others only ever fill what it leaves.
+    order = sorted(range(len(menus)), key=lambda i: (len(menus[i]) > 1, -max((o.score for o in menus[i]), default=0)))
     menus_sorted = [sorted(menus[i], key=lambda o: -o.score) for i in order]
     tail = [0.0]
     for m in reversed(menus_sorted):
@@ -178,6 +179,9 @@ def search(p: Plan, users: np.ndarray, menus: list[list[Option]], left: dict[str
     tail.reverse()
     best: list = [-np.inf, None]
     count = 0
+    need = {id(o): [o.days.get(t, 0) for t in TEAMS] for m in menus for o in m}
+    room_left = [left[t] + EPS for t in TEAMS]
+    top = cap + EPS
 
     def go(i, score, used, broken, picked):
         nonlocal count
@@ -187,18 +191,20 @@ def search(p: Plan, users: np.ndarray, menus: list[list[Option]], left: dict[str
             best[:] = [score, list(picked)]
             return
         for o in menus_sorted[i]:
+            if score + o.score + tail[i + 1] <= best[0] + EPS:
+                return  # sorted, so the ones after it are worth no more
             count += 1
             if count > tries and best[1] is not None:
                 return
-            now = {t: used[t] + o.days.get(t, 0) for t in TEAMS}
-            if any(now[t] > left[t] + EPS for t in TEAMS):
+            now = [u + d for u, d in zip(used, need[id(o)], strict=True)]
+            if any(n > r for n, r in zip(now, room_left, strict=True)):
                 continue
             both = np.maximum(broken, o.broken)
-            if ((users * both).sum(0) > cap + EPS).any():
+            if (np.einsum("ij,ij->j", users, both) > top).any():
                 continue
             go(i + 1, score + o.score, now, both, [*picked, o])
 
-    go(0, 0.0, dict.fromkeys(TEAMS, 0.0), np.zeros_like(users), [])
+    go(0, 0.0, [0.0] * len(TEAMS), np.zeros_like(users), [])
     if best[1] is None:
         return None
     picked = [None] * len(menus)
@@ -269,7 +275,7 @@ def best_plan(p: Plan, hits: list[np.ndarray], tries: int = QUICK) -> tuple[str 
     wall, best = None, solve(p, hits, None, tries)
     exact = best is None or best.exact
     for v in wall_versions(p, hits):
-        s = solve(p, hits, v, tries)
+        s = solve(p, hits, v, tries // 4)
         exact = exact and (s is None or s.exact)
         if s and (best is None or s.score > best.score + EPS):
             wall, best = v, s
@@ -324,7 +330,15 @@ def verdict(o: Option, got: Option, s: Solved) -> str:
         return "Needs " + ", and ".join(short) + " after the other changes."
     if o.score <= got.score + EPS:
         return f"Worth ${got.score - o.score:,.0f} less."
-    return "Worth more alone, but with the other changes it would pass the limit."
+    return "Would pass the limit together with the other changes."
+
+
+def unchecked(p: Plan, c: Change) -> str:
+    """Why "breaks nothing" proves nothing here. Empty when every version that reads the endpoint could be checked."""
+    if not any(b.reads.get(c.endpoint) for b in p.builds):
+        return f"No app version lists {c.endpoint}, so nothing was checked."
+    empty = {path: None for b in p.builds for path in breaks(b.reads, c.endpoint, c.before, c.after)["unproven"]}
+    return f"The sample response has an empty list, so {', '.join(empty)} was not checked." if empty else ""
 
 
 def needed_reach(p: Plan, s: Solved, at: int, hit: np.ndarray) -> int | None:
@@ -366,6 +380,7 @@ def advise(p: Plan) -> dict:
             against = best_plan(p.model_copy(update={"changes": alone}), hits)[1].score - s.score
         decisions.append({
             "id": c.id, "title": c.title, **public(p, got, s.users),
+            "unchecked": unchecked(p, c),
             "breaks": [b.name for b, x in zip(p.builds, h, strict=True) if x],
             "people_now": float((base[:, 0] * h).sum()),
             "options": [public(p, o, s.users) | {"verdict": verdict(o, got, s), "chosen": o is got}

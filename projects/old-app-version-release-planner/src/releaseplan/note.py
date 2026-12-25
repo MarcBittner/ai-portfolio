@@ -35,11 +35,11 @@ def verb(d: dict) -> str:
 
 def reason(d: dict, total: int) -> str:
     if not d["breaks"]:
-        why = "No app version breaks."
+        why = d["unchecked"] or "No app version breaks."
     else:
         why = f"As it is, it breaks {', '.join(d['breaks'])}, used by {100 * d['people_now'] / total:.1f}% of app users."
         if d["kind"] == "keep":
-            why += (f" The old response can go on {nice(d['until'])}." if d["until"]
+            why += (f" The old response can be removed on {nice(d['until'])}." if d["until"]
                     else " The old response stays for the whole plan.")
     if d["blocked_by"]:
         why += f" '{d['better']}' would be worth more, but it {d['blocked_by'][0].lower()}{d['blocked_by'][1:]}"
@@ -114,7 +114,7 @@ def write_note(r: dict, week_of: dt.date) -> dict:
                 refused.append(f"{item['change']}: {bad}")
             else:
                 text = " ".join(reasons[item["id"]].split())
-        lines.append(f"- {item['change']} {item['decision']}. {text}")
+        lines.append(f"- {item['change']}: {item['decision']}. {text}")
     if source == "model" and len(refused) == len(items):
         source, why = "rules", "Every sentence from the model failed the check."
     head = (f"Releases for the week of {nice(week_of.isoformat())}\n\n"

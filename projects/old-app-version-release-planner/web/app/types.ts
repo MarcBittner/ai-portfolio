@@ -23,7 +23,7 @@ export type Way = {
 };
 export type Option = Way & { verdict: string; chosen: boolean };
 export type Decision = Way & {
-  id: string; title: string; breaks: string[]; people_now: number; options: Option[]; blocked_by: string;
+  id: string; title: string; breaks: string[]; people_now: number; options: Option[]; blocked_by: string; unchecked: string;
   better: string; locked: boolean; against_advice: number; patched_pct: number | null; needs_reach: number | null;
 };
 export type Cell = { problems: { path: string; why: string }[]; unproven: string[]; already: string[] };
