@@ -1,43 +1,88 @@
-# recovery-negotiation-agent
+# Payment Plan Agent for Overdue Bills
 
-An AI agent that talks to a person who is behind on a bill, offers a payment plan, and stays inside the rules. The code decides who may be contacted, how, when, and which settlement to offer. The model only puts the decision into friendly words, and a guard checks every reply before it is sent.
+[![Live demo](https://img.shields.io/badge/live-demo-2ea44f)](https://recovery-negotiation-agent.demo.tanglement.ai)
+[![projects CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![License: Proprietary](https://img.shields.io/badge/license-proprietary-red.svg)](https://github.com/MarcBittner/ai-portfolio/blob/main/LICENSE)
+[![Python](https://img.shields.io/badge/Python-3.11+-3776AB?logo=python&logoColor=white)](https://www.python.org/)
+[![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
 
-**Live:** https://recovery-negotiation-agent.demo.tanglement.ai. Every account and figure is made up; the policy is illustrative, not legal advice.
+A company chasing a late bill has to decide whom to contact, when, and what deal to offer,
+without saying anything it should not. This app makes those choices with fixed rules, lets a
+language model soften the wording, and checks the reply before showing it.
 
-## Try this (about three minutes)
+**Live demo: [recovery-negotiation-agent.demo.tanglement.ai](https://recovery-negotiation-agent.demo.tanglement.ai)**
 
-1. Press **Marcus**. It is 07:30 where he lives, so the engine holds the message until an allowed hour. His only affordable offer is a reduced 36-month plan, marked as needing approval.
-2. Press **Dana**, then the chat buttons **1 → 2 → 3**: "What are my options?", "That is too much for me", "OK, I accept". The offer comes from a ranked table of expected recovery, the second offer is lower per month, and accepting creates a (simulated) payment plan.
-3. Tick **replace the model's reply with a scripted wrong one** and press a chat button again. The reply threatens a lawsuit, promises a credit-report change and quotes a wrong amount. The guard blocks it, shows what it blocked and why, and sends the code's own text.
-4. Press **Leon** (disputed debt) and **Tamsin** (asked for no contact): the agent refuses to negotiate. Press **Omar**: phone calls are capped at seven a week, so the engine chooses another channel.
-5. Open **Review queue** (approve a hardship or dispute item with a note), **Eval** (labelled results and an offline experiment) and **Audit log** (hash-chained).
+All people and accounts are invented. The rules are illustrative and are not legal advice.
 
-## Why it is built this way
+![A chat with an offer, next to the contact decision and ranked offers](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/recovery-negotiation-agent/docs/main.webp)
 
-- **Code decides, the model phrases.** Eligibility, channel and timing, settlement ranking and every dollar figure are plain functions with tests. The model rewrites a short draft in a warmer voice.
-- **Every model reply is checked.** Any figure not decided by the code, any threat, credit promise, false urgency, third-party disclosure or truncated sentence causes the draft to be dropped and the code's text sent. The page says which one answered.
-- **Humans stay in the loop.** Disputes, legal threats, hostile language, hardship plans and anything below standard terms create a review item. Approval needs a written note and is logged.
-- **Honest labels.** The page names the model tier that answered, or says the template was used.
+## Try it
+
+1. Press **Marcus**. It is 07:30 where he lives, so the contact card shows a later send time. The offer table marks his payment plan "needs approval".
+2. Press **Dana**, then **1 · What are my options?**, **2 · That is too much for me** and **3 · OK, I accept**. The second offer is lower per month, and accepting records a simulated payment plan.
+3. Tick **replace the model's reply with a scripted wrong one** and press **1 · What are my options?** again. The guard shows what it blocked and why, and sends the text written by code.
+4. Press **Leon**, who disputes the debt, and **Tamsin**, who asked for no contact. No outreach is planned for either. **Omar** has been called seven times this week, so calls are left out.
+5. Open **Review queue**, **Eval** and **Audit log**.
+
+## Screens
+
+| Screen | What it does |
+|---|---|
+| Desk | Accounts, the contact decision, ranked offers and the chat |
+| Review queue | Items for a person, approved with a written note |
+| Eval | Scores for the message rules and the guard, a table of decisions and a simulated experiment |
+| Audit log | Recent chat turns and approvals from your own chat, chained by hash |
+
+## How the AI is kept honest
+
+- **Code picks the offer.** The ranked offers and their dollar figures are computed by plain functions. The model rewrites a short draft, and labels messages the rules do not recognise. The limit: a model label can count as a yes, and a draft without money can be reworded into something else.
+- **Dollar figures are checked.** A plainly written amount such as $60.00 that the code did not decide gets the reply dropped for the code's text, and so does leaving out the first offer's payment. The limit: amounts written other ways, such as 60 dollars, pass.
+- **Risky phrases are blocked.** A list of patterns catches lawsuit threats, credit report promises, "final notice" and similar. The limit: it is a fixed list, so "we will take you to court" passes it.
+
+![The guard blocking a scripted wrong reply](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/recovery-negotiation-agent/docs/after.webp)
+
+## Architecture
+
+```mermaid
+flowchart LR
+  B[Browser] --> A[FastAPI]
+  A --> D[Contact decision]
+  A --> I[Message rules, or a model label]
+  I --> P[Plan the reply and pick the offer]
+  P --> M[Model gateway rewrites draft]
+  M --> G[Guard]
+  G --> B
+  A --> S[Review queue and audit log in memory]
+```
+
+## Stack
+
+| Layer | Choice |
+|---|---|
+| App | Python 3.11 or newer, FastAPI, Pydantic, one static page |
+| State | In memory, lost on restart |
+| Model | An optional gateway set by `LLM_GATEWAY_URL` |
+| Tests | pytest |
 
 ## Run it
 
+Needs Python 3.11 or newer.
+
 ```bash
+cd projects/recovery-negotiation-agent
+python3 -m venv .venv && . .venv/bin/activate
 pip install -e ".[dev]"
-uvicorn recoveryagent.api:app --port 8080
-LLM_GATEWAY_URL=https://llm-gateway.demo.tanglement.ai uvicorn recoveryagent.api:app --port 8080
-pytest -q
-python -m recoveryagent.evaluate --gate
+pytest
+uvicorn recoveryagent.api:app --port 8080   # http://127.0.0.1:8080
 ```
+
+Without `LLM_GATEWAY_URL` set, replies are the code's own text.
 
 ## Technical details
 
-- **Stack:** Python 3.11, FastAPI, one static page, in-memory state. One container, 256 MB, no GPU.
-- **Contact decision** (`decide.py`, `policy.py`): cease and dispute stop outreach; the call cap (7 in 7 days) removes calls; a stated channel preference restricts channels; send times are the next occurrence of 09:00, 12:00 or 18:00 local time inside an 08:00-21:00 window. Channel and slot are ranked by a Beta posterior mean over synthetic response history (60 contacts per cell).
-- **Settlement ranking** (`decide.py`): lump sums at 50 to 90 percent and plans of 3 to 36 months. Acceptance chance is logistic in the payment's share of free monthly income (plans) or of cash on hand (lump sums); expected recovery is chance times total, discounted 3 percent a month by half the term. Candidates below 8 percent acceptance or under a $25 monthly minimum are listed as rejected with the reason. Offers below policy floors are not generated; hardship and large balances below standard terms are flagged for approval.
-- **Turn pipeline** (`agent.py`): rule-based intent, with the model consulted only for messages the rules call "other" and only allowed to answer with a known label; deterministic plan and template; model rewrite (60 tokens, so the small CPU lane serves it); `guard.py` checks amounts (allowed set and required terms), percentages, banned phrases and truncation; the disclosure line is added by code on the first message.
-- **Evaluation** (`evaluate.py`): 38 labelled messages for the rules (about 95 percent; the misses are paraphrases the model would handle), 10 bad drafts that must be blocked and 6 good ones that must pass, a policy matrix, and a seeded offline experiment (`experiment.py`): fixed email schedule against greedy-on-history against Thompson sampling over 6,000 synthetic contacts. The simulated truth differs from history in three cells, so this shows the mechanism, not a lift on real accounts. The labelled sets are written next to the rules and guard against regressions only.
-- **Audit and review** (`store.py`): SHA-256 chained entries, verified on read; reset on restart.
-- **Model access** (`llm.py`): the shared gateway at `LLM_GATEWAY_URL`; the response tier is shown. With no gateway or any error the template is used.
-- **Deploy:** `Dockerfile` listens on `$PORT`, `GET /health`, read-only root, nothing written to disk.
-
-Part of the [ai-portfolio](https://github.com/MarcBittner/ai-portfolio).
+- **Contact rules:** send times at three set hours of the local day, a cap of 7 calls in 7 days, and a stated channel preference. The demo clock is fixed.
+- **Offer ranking:** acceptance chance comes from a formula on the payment against free income or cash, not from real data. Offers with a chance under 8% or under $25 a month are listed as rejected.
+- **A known fault:** a message with "accept" or "deal" that no earlier rule catches counts as a yes. Right after an offer, "I do not accept" records the plan.
+- **Privacy:** with a gateway set, typed messages can be sent to it. The review queue and the audit chain are shared by all visitors.
+- **Experiment:** the Eval screen compares a fixed email schedule, a choice from past results, and a method that learns as it goes, on simulated contacts. It shows how they work, not a gain on real accounts.
+- **Not included:** real messaging, real payments, sign-in and a database.
