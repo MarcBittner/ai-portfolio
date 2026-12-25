@@ -20,7 +20,7 @@ The three customers, their files, values and call notes are invented.
 
 1. Press **1. Alder: a clean migration**. It finds 7 secrets with the reasons for each score. After seven checks pass, the plan is marked ready.
 2. Press **2. Cinder: the pipeline is failing**. The plan is blocked. The diagnosis says the pipeline identity lacks read access, quotes the log and names the call note.
-3. Press **3. Brightwave: sprawl, order and rollout**. The rotation order puts a password before the connection string that holds it, and the AWS deploy keys last.
+3. Press **3. Brightwave: sprawl, order and rollout**. The rotation order puts a password before the connection string that holds it, and the cloud deploy keys last.
 4. Press **4. What customers keep asking for** to see notes from two or more customers grouped by topic, in their words.
 5. Press **5. Show the eval** for the measured results and the cases it gets wrong.
 
