@@ -22,7 +22,7 @@ All messages are invented. Do not type real health details.
 2. Press the English chest pain sample and **Send**. No model is called, and the reply says the care team was alerted.
 3. Press **Run benchmark**. The `template-v1` row shows PROMOTE. The `echo-v0` row, a deliberately bad stand-in, shows BLOCKED with reasons.
 4. Press **Simulate traffic with echo-v0**. On a freshly started server the block rate alert shows FIRING. **Simulate traffic with template-v1** adds traffic from the template.
-5. Tick `gateway-llm` and press **Run benchmark** again to score a small live model. It can take a minute.
+5. Tick `gateway-llm` and press **Run benchmark** again. The run then covers that model too.
 
 ## What it does
 
