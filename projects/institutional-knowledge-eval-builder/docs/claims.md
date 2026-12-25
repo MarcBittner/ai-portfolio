@@ -3,7 +3,7 @@
 - "A question with an answer is scored only if the quote is word for word in a cited section and contains the answer." | src/ikeval/build.py:56 | pytest -q; ./run.sh eval mutation checks
 - "Old revisions and known disagreements are held out." | src/ikeval/build.py:102 | live: lab customer showed DRAFT and 8 of 11 items scored
 - "In the built set, superseded documents produce no questions, and items on a detected conflict are left out with the reason shown." | src/ikeval/build.py:104 | live: lab table showed the conflict reason; a model proposal citing revision C was rejected
-- "conflicts are found only between two documents, with overlapping rule wording, and a model-proposed item is not checked for them." | src/ikeval/build.py:42 | read conflicts()
+- "conflicts are found only between two documents with overlapping rule wording, and a model-proposed item is not checked for them." | src/ikeval/build.py:42 | read conflicts()
 - "so they give the same result on each run." | src/ikeval/evaluate.py:29 | ./run.sh eval
 - "Three customers" | src/ikeval/data.py:130 | read data.py
 - "The app is one page with these parts." | src/ikeval/static/index.html:1 | live page

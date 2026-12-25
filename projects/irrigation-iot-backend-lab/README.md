@@ -1,29 +1,86 @@
-# Irrigation IoT backend lab
+# The backend behind a connected sprinkler controller
 
-Live demo: https://irrigation-iot-backend-lab.demo.tanglement.ai
+[![Live demo](https://img.shields.io/badge/live-demo-2ea44f)](https://irrigation-iot-backend-lab.demo.tanglement.ai)
+[![projects CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![License: Proprietary](https://img.shields.io/badge/license-proprietary-red.svg)](https://github.com/MarcBittner/ai-portfolio/blob/main/LICENSE)
+[![Python](https://img.shields.io/badge/Python-3776AB?logo=python&logoColor=white)](https://www.python.org/)
+[![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
+[![Terraform](https://img.shields.io/badge/Terraform-844FBA?logo=terraform&logoColor=white)](https://developer.hashicorp.com/terraform)
 
-A sprinkler controller in a yard and a phone app in someone's hand both depend on one backend. This lab is a small, working slice of that backend: the REST API the app calls, the MQTT side the device talks to, the alarms that tell you when a device has gone quiet, and the Terraform that builds it all.
+A sprinkler controller in a yard and a phone app in someone's hand depend on one backend. This lab
+simulates that backend in one process: the requests an app would send, the messages the device
+would send, the alarms that fire when something is wrong, and the infrastructure files for it.
 
-## Try it (about 3 minutes)
+**Live demo: [irrigation-iot-backend-lab.demo.tanglement.ai](https://irrigation-iot-backend-lab.demo.tanglement.ai)**
 
-1. Open the live demo and press **Run the 3-minute walk**.
-2. Read the steps in order. A controller is registered through the API, a watering run is queued, the device reports back and the pending change clears.
-3. Look at the bad cases: a duplicate registration (409), a zone that does not exist (422), a malformed sensor reading and a message from an unknown device, both of which end up in the dead-letter list.
-4. Read the alarms step (low battery, valve open with the valve commanded closed, dry soil, dead letters) and the final Terraform review.
+The controller and its readings are invented. Nothing here calls AWS, and no model is used.
 
-Endpoints you can call yourself: `/api/devices`, `/iot/shadow/{thing}`, `/iot/publish`, `/iot/log`, `/monitoring/alarms`, `/infra/review`.
+![The guided walk with its numbered steps and responses](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/irrigation-iot-backend-lab/docs/main.webp)
+
+## Try it
+
+1. Press **Run the 3-minute walk**. Numbered steps appear, each with its response.
+2. Read the first five: a controller is registered, a repeat is refused with 409, a bad id with 400, a watering run is accepted with 202, and zone 9 is refused with 422.
+3. Next the device reports the run, so nothing is left pending. A redelivered reading adds no row, while a bad reading and an unknown device are recorded in the dead-letter list.
+4. The alarms step shows low battery, water flowing with the valve closed, dry soil and dead letters.
+5. The last step, **Terraform review**, lists the resources it found.
+
+## What it does
+
+The app is one screen with one button.
+
+| Part | What it does |
+|---|---|
+| REST | Register a controller and set a schedule |
+| IoT Core | Topic filters, a device shadow and a rule that stores readings |
+| Operations | Alarms on the stored data and a review of the Terraform |
 
 ## Why it is built this way
 
-- **Lambda handlers are plain functions** with the AWS signature `handler(event, context)`, so the same code runs in a real Lambda. The route table mimics an API Gateway proxy integration, including 404, 405 and a 500 when a handler raises.
-- **Device state goes through the Device Shadow.** The app never talks to the device; it writes desired state, the device reports, and the difference (the delta) is what is left to do. Redelivered messages must not double-count, so telemetry is keyed on device and timestamp.
-- **Bad data is visible, not silent.** A rule that fails sends the message to a dead-letter list, and a non-empty list raises an alarm.
-- **The Terraform is checked against the app.** `/infra/review` fails if a route has no Lambda or log group, an IoT rule has no target, or an alarm threshold in Terraform differs from the one the app evaluates.
+- **A redelivered reading with a normal timestamp is stored once.** Readings are keyed by device and timestamp. Limit: a second, different reading with the same timestamp is dropped too.
+- **A failed rule is recorded.** The dead-letter list gets the topic and the error, and with ordinary readings a non-empty list raises an alarm. Limit: the reading itself is not kept there.
+- **The Terraform is compared with the app.** The review checks a Lambda and log group for each route and matching thresholds for four alarms. Limit: it reads the files as text and applies nothing.
+
+![The alarms that fire after a low battery and a bad reading](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/irrigation-iot-backend-lab/docs/after.webp)
+
+## Architecture
+
+```mermaid
+flowchart LR
+  A[App request] --> G[Route table] --> H[Handlers] --> S[(In-memory tables)]
+  D[Device message] --> I[Topics, shadow, rules] --> H
+  S --> M[Alarm checks]
+  I --> M
+  T[Terraform files] --> R[Review]
+```
+
+## Stack
+
+| Layer | Choice |
+|---|---|
+| API | Python, FastAPI |
+| Simulation | Handlers, routing, topics and alarms in the project |
+| Infrastructure | Terraform files, reviewed and not applied |
+| Page | One HTML file with a short script |
+| Tests | pytest |
+
+## Run it
+
+Needs Python 3.11 or newer.
+
+```bash
+cd projects/irrigation-iot-backend-lab
+python3 -m venv .venv && source .venv/bin/activate
+pip install -e ".[dev]"
+pytest -q
+uvicorn iotlab.api:app --port 8000
+```
+
+Then open http://127.0.0.1:8000 in a browser.
 
 ## Technical details
 
-- Python 3.11, FastAPI, no database: DynamoDB-shaped tables are in memory and reset on each walk.
-- `src/iotlab/`: `lambdas.py` (handlers), `apigw.py` (routing), `iot.py` (topic filters, shadows, rules), `monitoring.py` (alarms), `infra.py` (Terraform review), `scenario.py` (the guided walk).
-- `terraform/`: Lambda functions, log groups, IoT topic rule with SQS error action, DynamoDB table, SNS topic and CloudWatch alarms. It is reviewed by `infra.py`, not applied, in this demo.
-- Tests: `pytest -q` (topic matching, shadow delta, validation, idempotent ingest, dead letters, alarms, Terraform drift, HTTP walk). CI is the repo's `projects-ci` job for this project.
-- Scope: this simulates the AWS services in process. It does not call AWS.
+- **Some endpoints:** `/api/devices`, `/iot/publish`, `/iot/shadow/{thing}`, `/iot/log`, `/monitoring/alarms` and `/infra/review`.
+- **Privacy:** there is no sign-in. Visitors share one set of tables, and each walk starts them again.
+- **Tests:** they cover topic matching, the shadow difference, bad input, repeated readings, dead letters, alarms, a changed Terraform threshold and the walk over HTTP.
+- **Not included:** AWS calls, device certificates in use, a database and a phone app.
