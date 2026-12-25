@@ -29,18 +29,16 @@ The sample prompts, keys and people are invented.
 |---|---|
 | Scan console | Takes text, a direction (input, output or both) and a choice of model provider |
 | Verdict | Allow, flag or block with a risk score from 0 to 1 |
-| Findings | The matched parts highlighted in your text |
 | Detections by category | Category, severity, rule and match for each finding |
-| Settings | Default direction, theme, routing mode and model |
+| Settings | Default direction, classifier switch, theme, routing mode and model |
 
 ## How the AI is kept honest
 
-- **The model can add a finding, not remove one.** Rules run first, and the classifier only appends. Limit: a caller can turn the classifier off or send its own verdict in place of it.
-- **Secret and personal data rules report a length, not the value.** Limit: they run on replies only, other rules repeat the text they matched, and the model's stated reason may quote the input.
+- **Secret and personal data rules report a length, not the value.** Limit: they do not run when the direction is input, other rules repeat the text they matched, and the model's stated reason may quote the input.
 - **Recall is measured and printed.** The rules miss many attacks, as the table below shows. Limit: the test prompts were written by the rule writers.
-- **High findings block.** A high or critical rule match blocks, and a lower one flags. Limit: a model verdict of injection also counts as high, so a model mistake blocks a harmless prompt.
+- **Severity sets the verdict.** With the classifier off, a high or critical rule match blocks and a lower one flags. Limit: a model verdict of injection counts as high, so a model mistake blocks a harmless prompt.
 
-![A reply with personal data redacted in the findings](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/promptguard/docs/after.webp)
+![Findings for a reply with personal data](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/promptguard/docs/after.webp)
 
 ## Architecture
 
@@ -60,7 +58,7 @@ flowchart LR
 |---|---|
 | Server | Python 3.11 or later, FastAPI |
 | Rules | Regular expressions in `src/promptguard/rules.py` |
-| Model | Optional: a gateway, Ollama, OpenRouter, Anthropic or OpenAI, with a stand-in when none answers |
+| Model | Optional: a gateway, Ollama, OpenRouter, Anthropic or OpenAI |
 | Page | One HTML file, no build step |
 | Tests | pytest |
 
@@ -81,8 +79,8 @@ Then open http://localhost:8005.
 ## Technical details
 
 - **Rules:** injection, jailbreak, data sending, secrets and personal data. Each has a direction and a severity.
-- **API:** `POST /scan`, plus `GET /rules`, `/providers` and `/health`. Text is limited to 100,000 characters.
-- **Privacy:** with a model connected, the input text is sent to that provider. There is no sign-in.
+- **API:** `POST /scan` and `/scan/prepare`, plus `GET /rules`, `/providers` and `/health`. Text is limited to 100,000 characters.
+- **Privacy:** the model classifier sends the input text to its provider. There is no sign-in.
 - **Not included:** rate limits, and a measured result for the model classifier.
 
 The benchmark counts a prompt as caught when the rules return flag or block. It uses 216 labelled prompts in `bench/dataset.jsonl`.

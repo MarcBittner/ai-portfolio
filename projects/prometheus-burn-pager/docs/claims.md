@@ -7,7 +7,7 @@
 - "The action must match the cause the rules name." | src/burnpager/ops.py:38 | local: refused rollback
 - "Press "Sign-in spike, 3 minutes"." | src/burnpager/sim.py:58 | local: pressed
 - "Five invented incidents" | src/burnpager/sim.py:36 | local: five buttons
-- "Five actions, checked against the cause; each command is shown and not run" | src/burnpager/ops.py:9 | local: five buttons
+- "Five actions, checked against the cause; nothing is executed" | src/burnpager/ops.py:9 | local: five buttons
 
 ## Not run
 The steps were run on a local copy with the built-in evaluator; no public demo is running and there is no Prometheus binary here. The Run it block was run in a fresh copy with the virtual environment made by uv. No model was connected.
@@ -16,4 +16,4 @@ The steps were run on a local copy with the built-in evaluator; no public demo i
 Pending.
 
 ## Unsure
-- "Prometheus inside the container image" was read in the Dockerfile, not built.
+- The container image was not built here.
