@@ -36,7 +36,7 @@ The demo keeps one state for all visitors. If someone already decided on a fix, 
 
 ## How the AI is kept honest
 
-- **Code finds the problems; the model only words the explanation.** Groups, counts and minutes come from code. The limit: the causes and fixes are fixed tables written by hand.
+- **Code finds the problems; the model only writes explanation text.** Groups, counts and minutes come from code. The limit: the causes and proposed changes are fixed tables written by hand, yet model text that suggests another action can still be shown.
 - **A model reply is checked before it is shown as the answer.** The limit: parts of a version number count as facts, number words pass, right numbers in the wrong place pass, and "not a VLAN problem" passes the VLAN check.
 - **A failed check shows the built-in text.** So does a gateway that cannot be reached. The limit: some malformed gateway replies or settings make the request fail.
 - **Applying needs an approval first.** The server refuses an unapproved apply and refuses to approve a change above the limit. The limit: there is no sign-in, so any visitor can approve.
@@ -84,9 +84,9 @@ Open the address uvicorn prints. To use a model, set `LLM_GATEWAY_URL` to a gate
 
 ## Technical details
 
-**Data.** The generator makes three GPU racks and three CPU racks of eight servers each. It plants five problems: one rack with a network fault, six servers with old management firmware, six with a bad image, one with faulty memory, and a slow test profile on the GPU servers. It adds four one-off failures.
+**Data.** The generator makes three GPU racks and three CPU racks of eight servers each. For the demo it plants five problems: one rack with a network fault, six servers with old management firmware, six with a bad image, one with faulty memory, and a slow test profile on the GPU servers. It adds four one-off failures.
 
-**Grouping.** For each error and stage, the code looks for one shared firmware, image, rack or server class. It needs at least three failed servers and at least 75% of the servers with that value that reached the stage. Three or more failures of one error on a leftover server make a finding.
+**Grouping.** For failures, by error and stage, the code looks for one shared firmware, image, rack or server class. It needs at least three failed servers and at least 75% of the servers with that value that reached the stage. Three or more failures of one error at one stage on a leftover server make a finding. The slow burn-in finding is separate: it compares burn-in times by test profile and needs no failed servers.
 
 **Privacy.** The model prompt carries the computed facts and the cause. The request's forwarded-for address, or the caller's if it has no such header, is sent to the gateway as `x-visitor-id`.
 
