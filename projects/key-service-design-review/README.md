@@ -1,40 +1,88 @@
-# key-service-design-review
+# Design review for a key signing service
 
-A design-review gate for a key-management or signing service. Give it an RFC (the prose and the design facts behind it). It runs 18 weighted checks, returns **SHIP**, **SHIP WITH CONDITIONS** or **HOLD**, lists the sign-offs the change needs, writes the questions to put to the author, and points at every sentence in the RFC that the design contradicts.
+[![projects CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![License: Proprietary](https://img.shields.io/badge/license-proprietary-red.svg)](https://github.com/MarcBittner/ai-portfolio/blob/main/LICENSE)
+[![Python](https://img.shields.io/badge/Python-3776AB?logo=python&logoColor=white)](https://www.python.org/)
+[![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
 
-Three fictional RFCs; nothing here describes a real system.
+A service that signs transactions with private keys must be designed with care, and a written
+proposal can promise more than the design delivers. This app checks a proposal's design facts
+against a fixed checklist, gives a verdict and lists who has to sign off.
 
-## Try this (about 3 minutes)
+There is no live demo; run it on your own machine. The proposals are invented.
 
-1. Press **1. A sound RFC with two process gaps**. Score 94, SHIP WITH CONDITIONS: the design is right, but the rotation runbook is missing and nothing has been fuzzed. The required sign-offs and the two questions for the author are listed.
-2. Press **2. The RFC whose prose promises more than its design**. Score 47, HOLD. The text says "private keys never leave the enclave", the design says keys are exportable; the text says "dual control", the design needs one approval from one role. Each contradiction is shown next to the finding that caught it.
-3. Press **3. Backup rework that was never restored**. HOLD on three high findings together: all shares sit with one team, no restore drill, and a log that cannot prove it was not edited. Two highs alone would only be conditions.
-4. Press **4. Show the eval**. 34 cases, 89 seeded defects, precision and recall per check, verdict accuracy, and the regression gate.
-5. Tick the optional box and review again to let a free hosted model word the review note. The page says which model answered, and keeps the rule-based note when the model's wording is rejected.
+![A proposal put on hold, with the claims its design contradicts](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/key-service-design-review/docs/main.webp)
 
-## Why it is built this way
+## Try it
 
-- **The code decides; the model phrases.** Findings, score and verdict come from a tested rubric. The model only writes the short note, and the note is kept only if it opens with the computed verdict and states the computed score (the small CPU model often drops one, in which case the rule-based note stays and the page says so).
-- **Paranoia is a checklist, not a mood.** Every check names the design fact it read and the question it puts to the author.
-- **Prose is not evidence.** A claim in the RFC counts for nothing until the facts agree; where they do not, the page shows both side by side.
-- **A bar with a rule you can read.** Any critical finding holds the change; so do three high findings together. The rule is one function and is restated in the eval, so changing it shows up.
-- **Honest limits.** The eval measures the rubric against defects seeded into synthetic designs. It is not a claim about how a real design review would go, and it does not replace one.
+Start the app with the commands under Run it, then:
 
-## Run locally
+1. Press **1. A sound RFC with two process gaps**. The verdict is SHIP WITH CONDITIONS, 94 out of 100.
+2. Press **2. The RFC whose prose promises more than its design**. It is put on HOLD at 47, and six written claims are contradicted by the design.
+3. Press **3. Backup rework that was never restored**. It is put on HOLD at 81.
+4. Press **4. Show the eval**. It reports precision and recall on seeded defects.
+
+## What it does
+
+| Part | What it does |
+|---|---|
+| RFC list | Holds three invented proposals, each with prose claims and structured design facts |
+| Review | Shows verdict, score, failed checks, contradicted claims, sign-offs and questions for the author |
+| Eval | Seeds defects into a sound design and scores how the checklist finds them |
+
+The checklist has 18 checks, including key storage, approvals, policy, backup, rotation, audit,
+logs, rollout, supply chain, testing and incidents.
+
+## How the AI is kept honest
+
+A model is optional and only words a short review note.
+
+- **Code decides the verdict.** A failed critical check, or three failed high checks, means HOLD. Other failures mean SHIP WITH CONDITIONS. The limit: the checks trust the stated design facts and do not inspect any code.
+- **Contradictions are found by matching words.** A claim is listed when it contains a keyword of a failed check. The limit: the match does not read meaning, so a sentence that denies a feature can be listed too.
+- **A model note gets a light check before it is shown.** Its opening word and the digits of the score are compared with the result. The limit: the rest of the note is not checked.
+
+![The findings and sign-offs for a proposal on hold](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/key-service-design-review/docs/after.webp)
+
+## Architecture
+
+```mermaid
+flowchart LR
+  P[Proposal design facts] --> C[18 checks]
+  C --> V[Verdict and score]
+  C --> S[Sign-offs and questions]
+  N[Proposal prose] --> X[Contradicted claims]
+  C --> X
+  V --> M[Optional model note]
+```
+
+## Stack
+
+| Layer | Choice |
+|---|---|
+| Server | Python, FastAPI, Pydantic |
+| Page | One static HTML page |
+| Model | Optional, through a shared gateway set by `LLM_GATEWAY_URL` |
+| Tests | pytest and a seeded evaluation |
+
+## Run it
+
+Needs Python 3.11 or newer.
 
 ```bash
 cd projects/key-service-design-review
-./run.sh setup
-./run.sh serve     # http://127.0.0.1:8040
-./run.sh test
-./run.sh eval
+pip install -e ".[dev]"
+pytest
+PYTHONPATH=src python -m key_review.evaluate
+PYTHONPATH=src uvicorn key_review.api:app --port 8080
 ```
+
+Open http://localhost:8080 in a browser. Without `LLM_GATEWAY_URL` the note comes from the template.
 
 ## Technical details
 
-- Python 3.11, FastAPI, pydantic; one static page, no build step; in-memory data, no database. Container: `Dockerfile`, serves on `$PORT`, `GET /health`, 256 MB (`oracle.conf`).
-- `checks.py`: 18 checks across key custody (export, hardware-backed storage, attestation before release, per-tenant isolation), signing control (quorum of distinct roles, deny-by-default policy, guarded admin override, mutual auth with replay protection, per-key velocity limits), recovery (backup shares across teams, restore drill within 180 days, rotation with a runbook, compromise runbook with revocation under an hour), integrity (append-only, hash-chained, off-box audit log; log redaction) and delivery (canary, flag and rollback; pinned dependencies and signed builds; threat model and fuzzing). Severities weigh 10, 6 and 3.
-- `review.py`: runs every check, scores by lost weight, maps failures to required sign-offs, and matches each failed check's claim pattern against the RFC prose to surface contradictions.
-- `evaluate.py`: three hand-labelled RFCs, a clean design, and 30 variants made by seeding 1 to 4 defects into it (fixed seed, identical output every run). Attestation only applies to enclave storage, so it is not seeded together with a non-hardware store. Gate: precision and recall at least 0.95, verdict accuracy 1.0.
-- `llm.py`: shared gateway client (`LLM_GATEWAY_URL`); offline on any error; the tier label is shown in the UI.
-- Tests: `tests/` (every check triggered by its own mutation, verdict thresholds, contradiction matching, API and model-output handling). CI: `projects-ci`.
+- **Score:** critical checks weigh 10, high 6 and medium 3. The score is the share of weight that passed, out of 100.
+- **Eval:** the seeded cases are labelled with the defects put into them and the three proposals are labelled by hand. Cases and checks share an author.
+- **Model data:** with the box ticked, the verdict, score, first finding and the visitor's network address go to the model gateway.
+- **Input:** the app reviews its built-in proposals. It takes no proposal of your own.
+
+- **Not included:** sign-in, saving reviews, and any real key material.
