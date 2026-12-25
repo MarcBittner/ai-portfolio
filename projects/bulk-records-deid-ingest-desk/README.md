@@ -34,7 +34,7 @@ One page with four tabs.
 
 | Tab | What it does |
 |---|---|
-| Ingest | Row counts, attempts and hashes for up to 6 chunks |
+| Ingest | Row counts, attempts, and hashes in a table of up to 6 chunks |
 | De-identify | The leak check, replacements per detector and an optional model opinion |
 | Data model | The target schema, a timed lookup and a plan for changing a column |
 | Review room | Release, grant, read and the audit log |
