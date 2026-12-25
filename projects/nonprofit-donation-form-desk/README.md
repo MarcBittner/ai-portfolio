@@ -1,5 +1,6 @@
 # Nonprofit donation form desk
 
+[![Live demo](https://img.shields.io/badge/live-demo-2ea44f)](https://nonprofit-donation-form-desk-demo.tanglement.dev)
 [![projects CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
 [![License: Proprietary](https://img.shields.io/badge/license-proprietary-red.svg)](https://github.com/MarcBittner/ai-portfolio/blob/main/LICENSE)
 [![Ruby 3.3](https://img.shields.io/badge/Ruby-3.3-CC342D?logo=ruby&logoColor=white)](https://www.ruby-lang.org/)
@@ -10,7 +11,9 @@ A nonprofit loses trust when a donor is charged twice, or when its totals do not
 donation form takes one-time and recurring gifts, and a donor whose connection drops can press
 the button again without paying twice.
 
-No public demo is running right now. The steps below work on a local copy.
+**Live demo: [nonprofit-donation-form-desk-demo.tanglement.dev](https://nonprofit-donation-form-desk-demo.tanglement.dev)**
+
+The steps below work on a local copy.
 
 The food bank and its supporters are invented, and no money moves.
 
