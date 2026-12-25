@@ -24,21 +24,21 @@ The profile, forms and job listings are invented.
 4. Next to **Current city**, press **Add rule**. The field fills. Press **Run regression** again and the v2 cases pass.
 5. Press **Run pipeline**. 1200 sample job listings come out as 4 unique ones, with the time of each stage.
 
-Rules are shared by visitors until the server restarts. If someone was there before you, "Current city" may already be filled in step 2.
+Rules are shared by visitors until the server restarts. If someone was there before you, steps 2 to 4 can differ.
 
 ## What it does
 
 - **Pick a form and a matcher** fills one of four sample forms with an old or a new matcher and shows the reason for each field.
-- **Fix an underlying failure** adds a phrase to the list of words that a profile value answers to.
+- **Fix an underlying failure** takes a profile value and a phrase for a new matching rule.
 - **Regression cases** compares both matchers with the expected answer for each form.
 - **Job-feed pipeline** cleans repeated sample listings and removes duplicates.
 
 ## Why it is built this way
 
-- **Each decision carries its reason.** A row shows the signal and the phrase that matched, or why the field was left empty. It explains what the rule did, not whether the rule is right.
-- **Some fields are skipped on purpose.** Words such as company, referrer and pronouns stop the matcher, so your own name does not land in "Company name". The list is short. In a trial, "Emergency contact phone" was filled with the applicant's own number.
-- **A missed field and a wrong fill are counted apart.** The regression table has a column for each, because an empty field is easy to see and a wrong one is not. It covers the four sample forms only.
-- **A new rule takes effect at once.** It goes into the table that the matcher reads, and the next fill uses it. It is lost on restart, and nobody reviews it before it applies.
+- **Each decision carries its reason.** A row shows the profile key and the rule that filled it, or why the field was left empty. It explains what the rule did, not whether the rule is right.
+- **Some fields are skipped on purpose.** In the v2 matcher, words such as company, referrer and pronouns stop a fill that has no `autocomplete` hint, so your own name does not land in "Company name". The list is short. In a trial, "Emergency contact phone" was filled with the applicant's own number.
+- **A wrong fill gets its own column.** The regression table shows expected, correct and wrong fills, because a wrong value is harder to spot than an empty field. It covers the four sample forms only.
+- **A new rule needs no restart.** It goes into the table that the v2 matcher reads on each fill. Skip words still apply, and a phrase of 4 characters or fewer must match a whole label, `aria-label`, placeholder or name. The rule is lost on restart, and nobody reviews it before it applies.
 
 ![The regression table after the missing rule was added](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/form-autofill-failure-lab/docs/after.webp)
 
@@ -48,7 +48,7 @@ Rules are shared by visitors until the server restarts. If someone was there bef
 flowchart LR
   B[Browser page] --> A[FastAPI app]
   F[Four sample forms and a profile] --> M[Matchers v1 and v2]
-  S[Synonym table] --> M
+  S[Synonym table] -->|v2 only| M
   A --> M --> R[Value and reason per field]
   A -->|add rule| S
   M --> G[Regression table]
@@ -80,11 +80,11 @@ Then open http://localhost:8080.
 
 ## Technical details
 
-- **Matching:** `matcher.py` reads the label, `aria-label`, placeholder and name of a field. An `autocomplete` hint wins over the other signals and over the skip list. For a dropdown, the value must be one of the options or a known country alias.
+- **Matching:** the v2 matcher in `matcher.py` reads the label, `aria-label`, placeholder and name of a field, while v1 compares the label and name. In v2, six `autocomplete` values written in lower case win over the other signals and over the skip list. For a dropdown, the value must be one of the options or a known country alias.
 - **No model:** both matchers are written rules.
-- **Pipeline:** the listings are six built-in samples repeated 200 times, so the fetch stage does not call any site. Two listings count as the same when title and company match, even if the city differs.
-- **Feedback:** **wrong fill** on a row stores the form and field, and `/api/metrics` shows the count. It does not change a rule.
+- **Pipeline:** the listings are six built-in samples repeated 200 times, so the fetch stage does not call any site. The duplicate key leaves out the city.
+- **Feedback:** **wrong fill** on a filled row stores the form and field, and `/api/metrics` shows the count. It does not change a rule.
 - **Browser extension:** `extension/` holds a small content script that is meant to use the same synonym table. It does not work yet. In a test browser its request was blocked, because the server sends no cross-origin permission.
 - **Privacy:** the page fills a fixed sample profile and does not ask for yours. There is no sign-in.
-- **Tests:** the matcher, dropdown mapping, skipped fields, the rule step, the pipeline and feedback. The extension has no tests.
+- **Tests:** the matcher, dropdown mapping, skipped fields, the rule step, wrong fills in v2, the pipeline, feedback and the health check. The extension has no tests.
 - **Not included:** your own forms, real job sites, saved rules and a database.
