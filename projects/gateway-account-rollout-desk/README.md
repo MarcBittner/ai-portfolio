@@ -1,44 +1,92 @@
-# gateway-account-rollout-desk
+# Gateway account desk: which customer is at risk, and why
 
-[![CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![Live demo](https://img.shields.io/badge/live-demo-2ea44f)](https://gateway-account-rollout-desk.demo.tanglement.ai)
+[![projects CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![License: Proprietary](https://img.shields.io/badge/license-proprietary-red.svg)](https://github.com/MarcBittner/ai-portfolio/blob/main/LICENSE)
+[![Python](https://img.shields.io/badge/Python-3776AB?logo=python&logoColor=white)](https://www.python.org/)
+[![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
 
-![the account list ranked by churn risk, with the rollout checklist for the top account](docs/screenshot.png)
+An engineer who looks after customers of an AI gateway, a server that routes their model
+calls, needs to see who is about to leave. This app scores each account, checks its setup
+against a rollout checklist and drafts the message to send.
 
-The working view of someone who owns the top accounts on an AI gateway proxy. It ranks the accounts by churn risk, shows exactly why each one scores the way it does, checks the customer's proxy config against a rollout checklist, ties their support tickets to the config gap that causes them, and drafts the update to send. The recurring gaps across accounts go to a roadmap list.
+**Live demo: [gateway-account-rollout-desk.demo.tanglement.ai](https://gateway-account-rollout-desk.demo.tanglement.ai)**
 
-**Live:** https://gateway-account-rollout-desk.demo.tanglement.ai. All accounts, configs, usage and tickets are invented. The config uses LiteLLM-style keys; the `teams` and `account` blocks are an export snapshot this demo defines.
+All accounts, settings, usage and support tickets are invented.
 
-## Try it in three minutes
+![The top account with its score, evidence and checklist](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/gateway-account-rollout-desk/docs/main.webp)
 
-1. **Accounts.** Six accounts ranked by risk. Press **Open Summit Health** (the top one).
-2. **Account review.** The score is a sum of named signals with evidence: usage down 45 percent, 10 percent of requests failing, one of three teams active, a blocking config finding, a ticket open four days, renewal in 38 days. The checklist lists the fixes in order, each with the snippet to apply. A hard-coded provider key comes first.
-3. Under **Tickets and root cause**, "429 for the whole team at 9am" is tied to the missing shared rate limits across three replicas and the missing team limits: fix the config, do not raise the limit. "We keep getting rejected after lunch" has no keyword; a model places it as a rate limit and must quote the words it relied on. The page says which model tier answered.
-4. Press **Draft customer update**. A model writes three sentences from the computed facts; if it states a number that is not in them, the template text is shown instead and the label says so.
-5. Open **Ridge Logistics**: "All calls from the routing team just stopped working" is placed as a budget problem and the checklist opens with the exhausted budget. Edit the config in the box (change the team's `spend`) and press **Re-check** to watch the score move.
-6. **Roadmap gaps** counts the failed checks across accounts and lists feature asks from tickets. **Eval** shows rules-only accuracy against the seeded labels, including the two tickets the rules miss.
+## Try it
 
-## Why it is built this way
+1. On **Accounts**, press "Open Summit Health", the account at the top. Its score is 100.
+2. Read **Why this score**, then the **Rollout checklist**. A provider key written into the settings file comes first.
+3. Press **Let a model read the unplaced tickets**. A ticket may get a theme with a quote from its text. If no model answers, the page says why.
+4. Press **Draft customer update** for a short message to the customer's team. A line under it says whether a model or a template wrote it.
+5. Go back to **Accounts** and open "Ridge Logistics", where a team has used up its budget. In the settings box, change that team's spend from 300 to 100 and press **Re-check**. The score falls from 55 to 35.
 
-- The score, the tiers and the checklist are code. A model reads tickets and phrases the update; it never sets a score.
-- A model-assigned ticket theme counts only if its quote is found in the ticket. A drafted update is kept only if every number in it is in the computed facts.
-- Root cause over patch: a rate-limit ticket points at the config check that explains it, not at raising the limit.
-- Everything is visible: each risk signal has its evidence, each failed check says what it saw.
-- The page works with no model. The tests and the eval never call one.
+## Screens
+
+| Screen | What it does |
+|---|---|
+| Accounts | Lists six accounts, highest score first, with renewal date, biggest signal and blocking settings |
+| Account review | Score with evidence, checklist with snippets, tickets with likely causes, and the draft message |
+| Roadmap gaps | Counts failed checks across accounts and lists feature requests from tickets |
+| Eval | Compares the rules with the expected tiers and ticket themes |
+
+## How the AI is kept honest
+
+A model reads tickets and words messages. It is optional.
+
+- **Code sets the score and the checklist.** The score adds named signals from usage, teams, tickets and ten checks of the settings. The limit: the weights are chosen by hand and are not fitted to real churn.
+- **A model's ticket theme needs a quote.** The quoted text must appear in the ticket, and the theme must be one that the account's figures allow, "feature gap" or "other". The limit: a quote of a few letters passes, so it does not show the model understood.
+- **A drafted message with a new number is replaced.** A model's draft that holds a run of digits not found in the facts gives way to the template. The limit: swapped numbers and numbers written as words pass.
+- **The rules' misses are shown.** **Eval** reports that the rules match 7 of 9 ticket themes without a model. The limit: the tickets and the answers were written together for this demo.
+
+![A customer message drafted from the computed facts](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/gateway-account-rollout-desk/docs/after.webp)
+
+## Architecture
+
+```mermaid
+flowchart LR
+  B[Browser page] --> A[FastAPI app]
+  A --> R[Account review]
+  D[Invented accounts] --> R
+  R --> C[Settings checks]
+  R --> H[Risk signals]
+  R -.unplaced ticket.-> M[Model gateway]
+  A -.draft message.-> M
+```
+
+## Stack
+
+| Layer | Choice |
+|---|---|
+| App | Python, FastAPI, Uvicorn, Pydantic |
+| Settings reader | PyYAML |
+| Page | One static HTML file with plain inline scripting |
+| Model | Optional, through a chat completions gateway |
+| Tests | pytest |
 
 ## Run it
 
+Needs Python 3.11 or newer.
+
 ```bash
 cd projects/gateway-account-rollout-desk
+python3 -m venv .venv && . .venv/bin/activate
 pip install -e ".[dev]"
-ruff check src tests && pytest -q
-PORT=8080 uvicorn gar.api:app --app-dir src   # set LLM_GATEWAY_URL to enable the model path
+PYTHONPATH=src pytest -q
+PYTHONPATH=src uvicorn gar.api:app --port 8084
 ```
+
+Then open http://localhost:8084. Set `LLM_GATEWAY_URL` to turn on the model.
 
 ## Technical details
 
-- Python 3.11, FastAPI, one static page, PyYAML. `GET /health` for the host; 256 MB container; state-free.
-- `checks.py`: ten checks over the config (master key and provider keys from the environment, database, team budgets and limits, fallbacks, retries and timeout, shared limits across replicas, guardrails, spend logging). Blockers: master key, database, provider keys.
-- `health.py`: risk signals (usage drop, error rate, budget exhausted, no spend ceiling, low adoption, config blockers, config gaps, slow ticket, renewal soon). Watch at 25, at risk at 50, capped at 100. Ticket rules per theme plus the theme-to-check map used for root causes.
-- `llm.py`: shared OpenAI-compatible gateway client. Ticket classification max 50 tokens and at most two model calls per review; update max 90 tokens. Offline, 429, bad JSON, missing quote and ungrounded numbers all fall back to rule or template text with the reason in the label.
-- `account.py`: review, checklist, portfolio and roadmap. `evaluate.py`: six labelled accounts and nine labelled tickets.
-- Endpoints: `GET /api/portfolio`, `POST /api/account`, `POST /api/update`, `GET /api/roadmap`, `GET /api/eval`.
+- **Settings:** the keys follow the style of the LiteLLM proxy. The `teams` and `account` blocks are a snapshot format made up for this demo.
+- **Blockers:** the master key, the database and provider keys. The key check reads `api_key` under each model and not other secrets in the file.
+- **Tiers:** watch from 25, at risk from 50, with the score capped at 100.
+- **Ticket rules:** word patterns run first. A model is asked about at most two unmatched tickets per review.
+- **Privacy:** with a model on, ticket text or the account's name, tier, score and fix names go to the gateway with the visitor's address.
+- **Limits:** settings text is capped at 6,000 characters. Text that is not a YAML mapping is turned down, and some mappings of an unexpected shape end in an error.
+- **State:** no database. Edits to the settings box are not saved.

@@ -9,7 +9,7 @@
 
 A gas producer wants an AI assistant for field staff and needs to know it is safe. This app
 sets up one agent, tests it on cases written like a field expert would write them, and
-records a new version when all of them pass. A second table shows sample alerts on
+lets you deploy it when all of them pass. A second table shows sample alerts on
 agents' quality and cost.
 
 **Live demo: [gas-ops-agent-desk-demo.tanglement.dev](https://gas-ops-agent-desk-demo.tanglement.dev)**
