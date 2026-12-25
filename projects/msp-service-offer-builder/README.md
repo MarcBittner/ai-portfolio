@@ -1,6 +1,6 @@
 # Priced backup service offers from a runbook
 
-[![Live demo: off](https://img.shields.io/badge/live_demo-off-lightgrey)](https://github.com/MarcBittner/ai-portfolio/tree/main/projects/msp-service-offer-builder)
+[![run it locally](https://img.shields.io/badge/run_it-locally-1f6feb)](#run-it)
 [![projects CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
 [![License: Proprietary](https://img.shields.io/badge/license-proprietary-red.svg)](https://github.com/MarcBittner/ai-portfolio/blob/main/LICENSE)
 [![Python](https://img.shields.io/badge/Python-3776AB?logo=python&logoColor=white)](https://www.python.org/)
@@ -14,6 +14,8 @@ wording to a service tier, lists what is missing for the next tier, and prices i
 No live demo runs at present, so run it on your own machine with the commands below.
 
 All runbooks, partners, prices and costs are invented.
+
+![The main screen](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/msp-service-offer-builder/docs/main.webp)
 
 ## Try it
 
@@ -45,6 +47,8 @@ A model is optional. It writes the service description and the roadmap notes. Wi
 - **Code computes the tier and the price.** Patterns read the runbook and arithmetic prices it. The limit: the patterns match words, not meaning. "There is no off-site copy" still counts as an off-site copy, and "Immutability is not enabled" still counts as immutable.
 - **The description is written from computed facts, not from the runbook text.** The model gets the tier, its targets and retention, whether it is immutable, and the price. The limit: its wording can still be wrong in ways the gate does not check.
 - **Template text is labelled as a template.** For example, the label reads that no gateway is configured, or that a draft was blocked. The limit: the label says nothing about whether the text is right.
+
+![The page after steps of Try it](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/msp-service-offer-builder/docs/after.webp)
 
 ## Architecture
 

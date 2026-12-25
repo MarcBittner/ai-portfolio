@@ -1,6 +1,6 @@
 # A stream processing desk for teams that share a platform
 
-[![Live demo: off](https://img.shields.io/badge/live_demo-off-lightgrey)](https://github.com/MarcBittner/ai-portfolio/tree/main/projects/multi-tenant-stream-platform-desk)
+[![run it locally](https://img.shields.io/badge/run_it-locally-1f6feb)](#run-it)
 [![projects CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
 [![License: Proprietary](https://img.shields.io/badge/license-proprietary-red.svg)](https://github.com/MarcBittner/ai-portfolio/blob/main/LICENSE)
 [![Python](https://img.shields.io/badge/Python-3776AB?logo=python&logoColor=white)](https://www.python.org/)
@@ -14,6 +14,8 @@ reviews a new team's infrastructure change.
 No live demo runs at present, so run it on your own machine with the commands below.
 
 All events, teams and workloads are invented.
+
+![The main screen](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/multi-tenant-stream-platform-desk/docs/main.webp)
 
 ## Try it
 
@@ -40,6 +42,8 @@ Start the app (see Run it) and open http://127.0.0.1:8081.
 - **Reserved slots contain a burst.** Each team is served up to its own share first, and spare slots go to the oldest backlog. The limit: in the sample the bursting team then falls further behind than in the shared queue.
 - **A page needs both windows burning.** The short and the long window must each pass the paging rate. The limit: time and traffic are simulated.
 - **The Terraform review is text rules.** It matches patterns in the pasted text. The limit: it is not a plan, so a setting left out can pass, a comment can satisfy a rule, and some inputs cause an error.
+
+![The page after steps of Try it](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/multi-tenant-stream-platform-desk/docs/after.webp)
 
 ## Architecture
 
