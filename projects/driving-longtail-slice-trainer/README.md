@@ -1,33 +1,87 @@
-# driving-longtail-slice-trainer
+# The driving model that scores 98% and misses hard brakes
 
-A small driving model is trained on a log set that is about 98% ordinary driving. Its headline accuracy is 98%, and it still misses nearly every hard brake on car cut-ins. This demo shows that gap, lets you open the clips behind it, and then fixes it in two steps while a ship gate checks every slice, not just the average.
+[![Live demo](https://img.shields.io/badge/live-demo-2ea44f)](https://driving-longtail-slice-trainer.demo.tanglement.ai)
+[![projects CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![License: Proprietary](https://img.shields.io/badge/license-proprietary-red.svg)](https://github.com/MarcBittner/ai-portfolio/blob/main/LICENSE)
+[![Python 3.11](https://img.shields.io/badge/Python-3.11-3776AB?logo=python&logoColor=white)](https://www.python.org/)
+[![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
 
-**Live:** https://driving-longtail-slice-trainer.demo.tanglement.ai (synthetic data, fixed seed, nothing leaves the page).
+A team training a driving model can see a high overall score while the rare, dangerous cases fail. This app
+trains a small network on mostly ordinary driving, shows which kinds of scene it gets wrong, and retrains it
+in two ways behind a gate that checks the rare cases one by one.
 
-## Try this (about 3 minutes)
+**Live demo: [driving-longtail-slice-trainer.demo.tanglement.ai](https://driving-longtail-slice-trainer.demo.tanglement.ai)**
 
-1. Open the page on the `baseline` recipe. The headline reads 97.9% and the gate says BLOCKED.
-2. Read the slice table: `car_cut_in` and `construction_shift` brake on only a small share of the clips that need it. Click a tail slice to read the exact scenes it gets wrong (for example a cone 17 m ahead, closing at 5 m/s, where the model chose "slow").
-3. Press `reweight`: every slice counts equally in training. Rare slices improve, one still fails the gate.
-4. Press `mine and reweight`: 200 more clips per tail slice are mined from the archive, then reweighted. All four checks pass and the verdict flips to SHIP.
-5. Look at the work board under each recipe: failures become tasks for a policy, a world-model and a data engineer, most severe first.
+The scenes are invented, generated from fixed seeds with a simple braking rule.
 
-## Why it is built this way
+![Slice table and ship gate](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/driving-longtail-slice-trainer/docs/main.webp)
 
-- Averages hide the long tail. A model is judged per slice (scenario type x conditions), and the gate fails on the worst slice.
-- The model has two heads on one trunk: a policy (cruise, slow, brake) and a world head that forecasts the gap 2 s ahead. The two can fail separately, and the gate checks both.
-- The three recipes change one thing at a time (loss weights, then data), so the effect of each step is visible.
-- Every failure is a readable scene with the true action next to the model's, so a team can triage it without a notebook.
+## Try it
 
-## What it does not claim
+1. Open the page. Accuracy on the production mix reads 97.9%, while `car_cut_in` brake recall is 2.0% and the gate says BLOCKED.
+2. Click the `construction_shift` row. The failure list shows scenes where the true action was to brake and the model chose slow.
+3. Press **reweight**. Brake recall on `car_cut_in` rises, and the gate still says BLOCKED.
+4. Press the third recipe button, which mines more rare clips and then reweights. All four checks pass and the verdict is SHIP.
+5. Read **5. Work board for the team**. It now says there are no open tasks. Go back to the first button to see the tasks.
 
-- It is a tiny numpy network on 11 hand-made features, not a vision-language-action or generative world model, and the scenes are generated from a physical braking rule rather than recorded video. It shows the evaluation and data-balance workflow, not model quality on fleet data.
-- The gate limits (tail brake recall 0.85, production-mix accuracy drop 0.02, per-slice drop 0.03, tail gap error 3.5 m) are chosen for this synthetic set.
+## What it does
+
+| Part | What it does |
+|---|---|
+| 1. Choose a training recipe | Baseline, reweight, or mine 200 more clips per rare slice and reweight |
+| 2. The headline against the slices | Overall accuracy beside accuracy, brake recall and gap error per slice |
+| 3. Failure browser | Up to five wrong decisions in a rare slice, missed brakes first |
+| 4. Ship gate | Four checks and one verdict |
+| 5. Work board for the team | Tasks for a policy, world-model or data engineer, most severe first |
+
+## How the AI is kept honest
+
+- **The score is split by kind of scene.** The model is tested on 200 clips of each of six slices. Limit: the headline still weights them by how common they were in the logs, so it hides the rare ones.
+- **The gate looks at the worst rare slice.** Brake recall on each of the four rare slices must reach 0.85. Limit: the four limits were chosen for this invented data.
+- **The forecast is checked too.** A second output predicts the gap two seconds ahead, and its error on rare slices must be at most 3.5 m. Limit: on common slices the error is shown but not gated.
+- **Failures can be read.** Each listed miss shows the scene in words with the true action and the model's. Limit: only five are shown for a slice.
+
+![The gate passing after mining and reweighting](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/driving-longtail-slice-trainer/docs/after.webp)
+
+## Architecture
+
+```mermaid
+flowchart LR
+  G[Seeded scene generator] --> T[Training recipes]
+  T --> N[NumPy network, two outputs]
+  G --> S[Test set by slice]
+  N --> M[Slice metrics]
+  S --> M
+  M --> X[Gate and work board]
+  X --> A[FastAPI app] --> B[Browser page]
+```
+
+## Stack
+
+| Layer | Choice |
+|---|---|
+| Server | Python 3.11 or newer, FastAPI, Uvicorn |
+| Model | NumPy network with 8 hidden units on 11 features |
+| Page | One HTML file with an inline script |
+| Tests | pytest |
+
+## Run it
+
+Needs Python 3.11 or newer.
+
+```bash
+cd projects/driving-longtail-slice-trainer
+python3 -m venv .venv && . .venv/bin/activate
+pip install -e ".[dev]"
+pytest -q
+uvicorn ltslice.api:app --port 8080
+```
 
 ## Technical details
 
-- Python 3.11, FastAPI, numpy. `src/ltslice/data.py` generates scenarios and labels; `model.py` is the two-head network with Adam and per-sample weights; `evaluate.py` holds per-slice metrics and the gate; `pipeline.py` runs the recipes (cached) and builds the failure list and board.
-- Training set: 6,000 clips at 52/45/1/0.5/1/0.5% across six slices. Test set: 200 clips per slice from a different seed. Headline accuracy weights slices by the training mix.
-- API: `GET /api/recipes`, `/api/compare/{recipe}`, `/api/failures/{recipe}/{slice}`, `/api/board/{recipe}`, `/health`.
-- Runs offline in about 128 MB; each recipe trains in under a second.
-- Tests: `pytest` (labelling rule, skew, weighting, gate behaviour, API).
+- **Training data:** 6,000 clips, about 97% of them highway or city following.
+- **Third recipe:** the extra clips come from the same generator with another seed, not from any fleet archive.
+- **API:** `/api/recipes`, `/api/compare/{recipe}`, `/api/failures/{recipe}/{slice_name}` and `/api/board/{recipe}` are reads.
+- **Privacy:** there is no sign-in.
+- **Tests:** they cover the braking rule, the skew, the weighting, the gate and the API.
+- **Not included:** no camera data, no vision or language model, and no claim about quality on real roads.
