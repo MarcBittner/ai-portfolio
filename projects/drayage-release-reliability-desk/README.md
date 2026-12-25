@@ -1,36 +1,90 @@
-# drayage-release-reliability-desk
+# Release and reliability desk for a container trucking platform
 
-[![CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![Live demo](https://img.shields.io/badge/live-demo-2ea44f)](https://drayage-release-reliability-desk-demo.tanglement.dev)
+[![projects CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![License: Proprietary](https://img.shields.io/badge/license-proprietary-red.svg)](https://github.com/MarcBittner/ai-portfolio/blob/main/LICENSE)
+[![Python 3.11](https://img.shields.io/badge/Python-3.11-3776AB?logo=python&logoColor=white)](https://www.python.org/)
+[![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
 
-Live: https://drayage-release-reliability-desk-demo.tanglement.dev
+Dispatchers book loads, drivers send status and terminals say which boxes are ready, so a bad software
+release stops real work. This page shows whether each waiting release is safe to ship and whether the
+platform could recover from losing a region.
 
-![A release that failed its canary and was rolled back, with the alert it raised](docs/screenshot.png)
+**Live demo: [drayage-release-reliability-desk-demo.tanglement.dev](https://drayage-release-reliability-desk-demo.tanglement.dev)**
 
-A company that runs software for container trucking cannot afford a bad release: dispatchers book loads, drivers send status and terminals report which boxes are ready. This page shows whether each waiting release is safe to ship, how much room each service has left against its uptime target, and whether the platform could recover from losing a whole cloud region. All data is invented and the cluster is simulated.
+All services, releases and traffic are invented, and the cluster is simulated.
+
+![Main screen with uptime targets and the release queue](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/drayage-release-reliability-desk/docs/main.webp)
 
 ## Try it
 
-1. Press **Reset demo**. Click **R-481**, then **Run release checks**. The image scan blocks it for a critical finding that has a fix. **R-482** is blocked the same way for a password written into its manifest.
-2. Click **R-483**, **Run release checks**, then **Deploy canary**. It passes the checks, fails on real traffic and rolls back. The load booking alert turns to **page** and incident **INC-1** opens.
-3. Click **R-484** and **Run release checks**: the feature is frozen because that service has spent its error budget. Run the checks on **R-485**, a reliability fix, then **Deploy canary**. It ships and the burn rate falls.
-4. Under **Incidents**, type a cause in **Cause and fix** and press **Close incident**.
-5. Press **Run failover drill**: both targets are met. Set **Standby cluster** to *Scaled to zero (cheaper)* and **Database replica** to *Lagging*, run it again, and both are missed. **Audit evidence** now lists everything you did.
+1. Press **Reset demo**. With **R-481** selected, press **Run release checks**. The image scan blocks it. Choose **R-482** and check it: a password written into its manifest blocks it.
+2. Choose **R-483**, press **Run release checks**, then **Deploy canary**. It passes the checks, fails on canary traffic and rolls back. The load booking alert turns to page and an incident opens.
+3. Check **R-484**: the feature is frozen because its service has spent its error budget. Check **R-485**, a reliability fix, then press **Deploy canary**. It ships and the burn rate falls.
+4. Under **Incidents**, type a cause of at least 10 characters in **Cause and fix** and press **Close incident**.
+5. Press **Run failover drill**. Set **Standby cluster** to "Scaled to zero (cheaper)" and **Database replica** to the lagging choice, run again, and both are missed.
+
+## What it does
+
+| Part | What it does |
+|---|---|
+| Uptime targets (SLOs) | Target, last 30 days, error budget left, burn rate and alert for three services |
+| Release queue | Five releases with their checks and canary result |
+| Incidents | Opened by a failed canary and closed with a note |
+| Region failover drill | Compares recovery time and data at risk with their targets |
+| Audit evidence | Lists checks, rollouts, incidents and drills, with a download |
 
 ## Why it is built this way
 
-- A spent error budget freezes features but not reliability fixes, so the freeze cannot block its own cure.
-- The canary decides by fixed limits on error rate and latency. Nobody has to notice a graph at 2 a.m.
-- The policy and secrets checks read the manifests Helm actually renders, not the values someone meant to set.
-- Every decision writes its own audit record with a SOC 2 criterion, so evidence is not rebuilt by hand before an audit.
+- **A release must pass its checks before it can deploy.** An unchecked or blocked release gets a refusal. Limit: the scan findings and canary numbers are sample data, not a real scanner or cluster.
+- **A spent error budget freezes features, not reliability fixes.** So the freeze cannot block its own cure. Limit: "reliability fix" is a label on the release, and nothing checks what the change does.
+- **The canary is judged by fixed limits.** Error rate may be at most twice the stable rate or 0.5%, whichever is higher, and p95 latency at most 1.25 times stable. Limit: there is no minimum number of requests, and the measurements are preset.
+- **The policy and secrets checks read rendered manifests.** They read the committed Helm output rather than the values files. Limit: the secrets check looks only at main container variables with names containing PASSWORD, SECRET, TOKEN, KEY or CREDENTIAL, so a password called DB_PWD would pass.
+- **Actions are recorded with a SOC 2 criterion.** Release checks, rollouts, closed incidents and drills are recorded. Limit: refused actions are not recorded, and a reset or restart clears the list.
+
+![A failed canary, rolled back with an incident](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/drayage-release-reliability-desk/docs/after.webp)
+
+## Architecture
+
+```mermaid
+flowchart LR
+  B[Browser page] --> A[FastAPI app]
+  A --> D[Desk in memory]
+  M[Rendered manifests] --> C[Release checks]
+  P[Sample platform data] --> D
+  D --> C --> K[Canary verdict]
+  K --> I[Incidents and evidence]
+  D --> F[Failover drill]
+```
+
+## Stack
+
+| Layer | Choice |
+|---|---|
+| Server | Python 3.11 or newer, FastAPI, Uvicorn, PyYAML |
+| Page | HTML and plain JavaScript |
+| Metrics | A plain text feed at `/metrics` |
+| Deploy files | Helm chart, Terraform, Argo CD, pipeline and alert rules in `deploy/` |
+| Tests | pytest |
+
+## Run it
+
+Needs Python 3.11 or newer.
+
+```bash
+cd projects/drayage-release-reliability-desk
+python3 -m venv .venv && . .venv/bin/activate
+pip install -e ".[dev]"
+pytest -q
+uvicorn drayrel.app:app --port 8080
+```
 
 ## Technical details
 
-- Python 3.11, FastAPI (`/docs`), one static page, Prometheus text at `/metrics`. State is in memory, shared by visitors, and cleared by a restart.
-- `src/drayrel/core.py` holds the release checks, canary verdict, burn rate and drill arithmetic.
-- `deploy/` holds what a real platform would run: a Helm chart and one values file per release, Terraform for image repositories, secrets and a cross-region database replica, an Argo CD application, a GitHub Actions release template with a Trivy scan, and Prometheus alert rules. `deploy/render.sh` renders the manifests the app reads. None of it is applied to a cloud account.
-- Tests (pytest) cover each check, rollback and incident flow, drill targets, the API, and that the alert thresholds and committed manifests match their sources. The test that renders with Helm again is skipped where Helm is not installed.
-- Not included: a real cluster or scanner (scan findings, traffic and drill timings are sample data), sign-in, stored history.
-
-```sh
-docker build -t drayage-release-reliability-desk . && docker run -p 8080:8080 drayage-release-reliability-desk
-```
+- **Checks:** the image scan blocks a finding marked `critical` or `high` that has a fix, so one without a fix passes. The policy check asks for two or more replicas, a pod-level non-root setting, and for each main container an image digest, resource limits and a readiness probe entry. Init containers are not read.
+- **Alerts:** a service pages when its one hour burn rate is over 14.4 or its six hour rate is over 6. A service that is not paging is marked ticket when its six hour rate is over 1.
+- **Drill:** the targets are 30 minutes to recover and 5 minutes of lost data, after rounding to a tenth of a minute. The standby choice changes one step time, and the replica choice changes the data-loss figure.
+- **Privacy:** state is in memory and shared by all visitors, including incident notes, so type nothing private.
+- **Manifests:** the app reads committed copies of the rendered output, which `deploy/render.sh` makes with Helm.
+- **Tests:** they cover a failing case for each release check, rollback, incidents, drills, the API and matching alert thresholds. The test that renders again is skipped without Helm.
+- **Not included:** a real cluster, scanner or traffic, sign-in and stored history.

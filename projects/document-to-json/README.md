@@ -1,37 +1,88 @@
-# document-to-json
+# Receipts, invoices and tax forms to checked data
 
-[![CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![Live demo](https://img.shields.io/badge/live-demo-2ea44f)](https://document-to-json-demo.tanglement.dev)
+[![projects CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![License: Proprietary](https://img.shields.io/badge/license-proprietary-red.svg)](https://github.com/MarcBittner/ai-portfolio/blob/main/LICENSE)
+[![Python 3.11](https://img.shields.io/badge/Python-3.11-3776AB?logo=python&logoColor=white)](https://www.python.org/)
+[![Flask](https://img.shields.io/badge/Flask-000000?logo=flask&logoColor=white)](https://flask.palletsprojects.com/)
 
-Live: https://document-to-json-demo.tanglement.dev
+A bookkeeper needs numbers from receipts, invoices, orders, checks and W-2 forms as data. This app
+reads them, checks the sums, and marks doubtful ones for a person.
 
-![a check whose written amount disagrees with its figures, marked needs review](docs/screenshot.png)
+**Live demo: [document-to-json-demo.tanglement.dev](https://document-to-json-demo.tanglement.dev)**
 
-A bookkeeping app that receives receipts, invoices, purchase orders, checks and W-2 tax forms needs their numbers as data, and a wrong number that looks right is the expensive case. This Flask API reads each document into JSON, checks the arithmetic, and marks anything doubtful for a person to look at. All the documents are invented.
+The sample documents, names and amounts are invented.
+
+![Main screen of the document reader](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/document-to-json/docs/main.webp)
 
 ## Try it
 
-1. Press **Receipt**, then **Extract JSON**. The result reads **OK: receipt**, and every field shows the line it came from.
-2. In the text box change `Total: $61.30` to `Total: $16.30` and press **Extract JSON**. It now reads **Needs review**: subtotal + tax = total expected 61.30.
+1. Press **Receipt**, then **Extract JSON**. The result reads "OK: receipt", and the field table shows the line each value came from.
+2. In the text box, change `Total: $61.30` to `Total: $16.30` and press **Extract JSON**. It now reads "Needs review", because subtotal plus tax is 61.30.
 3. Press **Check (words disagree)**, then **Extract JSON**. The written amount says 249.84 and the figures say 294.84.
 4. Press **W-2 (box 4 wrong)**, then **Extract JSON**. Box 4 should be 2988.40, which is 6.2% of box 3.
-5. Press **Run batch of 500**. You see how many were OK, how many need review and how long the server took.
+5. Press **Run batch of 500**. You see the time and counts.
+
+## What it does
+
+| Part | What it does |
+|---|---|
+| Sample buttons | Fill the text box with one of five invented documents |
+| Extract JSON | Reads the text box and returns a status and reasons, and for a clear type the fields, lines, item rows and checks |
+| Upload PDF | Reads the text layer of a PDF of up to 5 pages |
+| Run batch of 500 | Repeats the samples to 500 documents and counts results |
+| Raw JSON response | Shows the reply, indented, cut at 20,000 characters |
 
 ## Why it is built this way
 
-- It does not guess. A missing field, two different totals or a date like 03/04/2026 comes back empty with a reason.
-- Each document type is one small Python file with plain patterns, so a reader can see why a value was read and fix one type without touching the others.
-- Money is read as `Decimal` and returned as a string, so no client rounds it through a float.
-- A bad document in a batch is reported in its own place and the rest are still processed.
+- **The arithmetic is checked, and a failed check means review.** Item rows are multiplied and added up, subtotal plus tax is compared with the total, a check's words are compared with its figures, and W-2 boxes 4 and 6 are compared with their rates. An invoice due before its date is flagged too. Limit: item and total sums allow a difference of 1 cent and W-2 boxes 2 cents, and a W-2 with a changed box 1 still reads OK.
+- **A document of unclear type is rejected.** The type is picked by signature words such as "pay to the order of". Text that matches no type, or two types, gets no fields. Limit: a receipt that does not say "receipt" is unknown.
+- **Money is handled as a decimal.** Amounts are read as Python `Decimal` values and sent back as strings such as "61.30". Limit: item quantities are whole numbers.
+
+![A document marked as needing review](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/document-to-json/docs/after.webp)
+
+## Architecture
+
+```mermaid
+flowchart LR
+  B[Browser page] -->|text or PDF| A[Flask app]
+  A -->|PDF| P[pypdf text layer]
+  P --> T[transform: pick the type]
+  A -->|text| T
+  T --> R[One parser per type]
+  R --> C[Sum checks]
+  C --> J[JSON: status, reasons, fields]
+```
+
+## Stack
+
+| Layer | Choice |
+|---|---|
+| Language | Python 3.11 or newer |
+| Web | Flask, served by gunicorn |
+| PDF text | pypdf |
+| Page | One HTML template and plain JavaScript |
+| Tests | pytest |
+
+## Run it
+
+Needs Python 3.11 or newer.
+
+```bash
+cd projects/document-to-json
+python3 -m venv .venv && . .venv/bin/activate
+pip install -e ".[dev]"
+pytest
+gunicorn --bind=127.0.0.1:8080 'document_to_json.app:create_app()'
+```
 
 ## Technical details
 
-- Python 3.11, Flask served by gunicorn, pypdf for the text layer of a PDF, plain JavaScript (ES2018+) for the page. One Docker image.
-- `POST /api/v1/documents` takes `{"text": "..."}` or a PDF in the `file` form field. `POST /api/v1/documents/batch` takes `{"documents": [...]}`, up to 500.
-- Each result has `id` (a hash of the text, so a resend is recognisable), `type`, `status` (`ok`, `needs_review`, `rejected`), `reasons`, `data`, `source_lines`, `items` and `checks`.
-- Layout: `app.py` is HTTP only, `transform.py` decides the type and status, `parsers/` has one file per type.
-- Tests: pytest covers every sample, the refusals, PDF upload, the batch limit and the written-amount reader.
-- Not included: OCR for scanned images, layouts other than labelled lines (item rows read `quantity x name @ price amount`), storage, sign-in.
-
-```sh
-docker build -t document-to-json . && docker run -p 8080:8080 document-to-json
-```
+- **API:** `POST /api/v1/documents` takes JSON with a `text` field, or a PDF in the `file` form field. `POST /api/v1/documents/batch` takes a `documents` list of text strings.
+- **Result:** In a successful reply, a parsed or unknown document has an `id` made from a SHA-256 hash of its text, so the same text gets the same id. A batch item refused before that has none. `status` is `ok`, `needs_review` or `rejected`.
+- **Privacy:** the app has no database, no sign-in and no code of its own that saves a document. Use invented text on the demo.
+- **Limits:** 2,000,000 bytes per request, 20,000 characters per document, 500 documents per batch and 5 pages per PDF.
+- **Known failures:** some input passes these limits and gets a 500 error, such as an item quantity of 5,000 digits. In a batch, the whole batch then fails.
+- **Layout:** `app.py` handles HTTP and refuses empty or oversized text, `transform.py` picks the type and status of what it receives, and `parsers/` has a file for each type plus one for item rows.
+- **Tests:** they cover the samples, wrong totals, unclear types, bad input, PDF upload and the batch limit.
+- **Not included:** no OCR. Most fields come from labelled lines, the first line gives the merchant, vendor, buyer or payer, and an item row reads like `2 x Deck screws 1 lb @ 9.49 18.98`.
