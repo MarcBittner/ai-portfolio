@@ -1,5 +1,6 @@
 # CRM sync with a SQL console
 
+[![Live demo](https://img.shields.io/badge/live-demo-2ea44f)](https://crm-sync-sql-console.demo.tanglement.ai)
 [![projects CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
 [![License: Proprietary](https://img.shields.io/badge/license-proprietary-red.svg)](https://github.com/MarcBittner/ai-portfolio/blob/main/LICENSE)
 [![Python](https://img.shields.io/badge/Python-3776AB?logo=python&logoColor=white)](https://www.python.org/)
@@ -12,7 +13,7 @@ Teams that keep contacts in two systems have trouble asking one question across 
 pulls contacts from two simulated CRM APIs into one store and answers questions about their
 product usage with SQL.
 
-There is no hosted demo for this project; start it locally with the commands under Run it.
+**Live demo: [https://crm-sync-sql-console.demo.tanglement.ai](https://crm-sync-sql-console.demo.tanglement.ai)**
 
 All contacts and usage events are invented.
 

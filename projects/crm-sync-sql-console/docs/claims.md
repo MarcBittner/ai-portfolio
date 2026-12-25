@@ -19,6 +19,7 @@
 
 ## Not run
 
+- The Try it steps on the live address: this session's network refuses it. The address is the one in the repository catalog.
 - Docker build.
 - The command `uvicorn` with port 8080; the app was run on other ports.
 
