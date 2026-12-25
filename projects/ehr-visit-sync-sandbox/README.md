@@ -1,43 +1,96 @@
-# ehr-visit-sync-sandbox
+# EHR Visit Sync Sandbox
 
-A practice ground for the engineer who connects a scheduling platform to a home-health agency's EHR. Pick a fictional agency and it draws the integration (FHIR subscription, or HL7 v2 messages through an interface engine), turns FHIR `Appointment` JSON and HL7 `SIU` messages into one visit payload, replays the EHR's change feed into a receiver you can break on purpose, then finds what went wrong and says who has to fix it.
+[![Live demo](https://img.shields.io/badge/live-demo-2ea44f)](https://ehr-visit-sync-sandbox.demo.tanglement.ai)
+[![projects CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![License: Proprietary](https://img.shields.io/badge/license-proprietary-red.svg)](https://github.com/MarcBittner/ai-portfolio/blob/main/LICENSE)
+[![Python 3.11](https://img.shields.io/badge/Python-3.11-3776AB?logo=python&logoColor=white)](https://www.python.org/)
+[![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
+[![SQLite](https://img.shields.io/badge/SQLite-003B57?logo=sqlite&logoColor=white)](https://www.sqlite.org/)
 
-**Live:** https://ehr-visit-sync-sandbox.demo.tanglement.ai  (fictional agencies, fictional data)
+A home-care agency's visits have to reach a scheduling platform. This practice ground for
+the engineer who connects the two plans the link, converts records, breaks delivery on
+purpose and says what went wrong.
 
-## Try this (about 3 minutes)
+**Live demo: [ehr-visit-sync-sandbox.demo.tanglement.ai](https://ehr-visit-sync-sandbox.demo.tanglement.ai)**
 
-1. **Integration plan.** Pick *Pinecrest* (older EHR, HL7 v2) and press *Build the kickoff plan*. You get the integration map, risks that each quote the customer sentence behind them (zone-less times, thin vendor documentation), six phases with owners and a follow-up note. Switch to *Harborview*: the custom visit codes are flagged "escalate to integrations lead".
-2. **Map EHR visits.** FHIR Appointments and an HL7 SIU message become the same payload. A visit with no patient, a clinician NPI that fails its check digit, an unknown visit code or a code the agency does not use is rejected with the reason. A time with no UTC offset is converted using the agency's zone and flagged so someone confirms it with the vendor.
-3. **Replay the change feed.** Leave the receiver fault on `stale_secret` and press the button. Visits are loaded, schedule changes are signed and delivered, every attempt is listed, and the platform's status is set beside what the agency's dispatch screen ended up with. Try `slow_receiver` (a cancellation applied twice) and `late_retry` (a cancelled visit comes back as rescheduled, so a clinician is sent).
-4. **Diagnose and query.** Press *Diagnose*: the fault, the event ids that prove it, the fix, and whether to escalate. Run the sample SQL queries. Edit the log in the box and diagnose again; remove the fault and it says the log is clean, not "something found".
-5. **Eval.** Per-fault-class precision and recall on hand-labelled logs, including retries that are healthy and must not be flagged, and the record-mapping cases.
+The agencies, patients and visits are invented.
 
-Tick the optional box to let the shared free model word the plan note and the diagnosis. The page says which model answered, and says so when its answer was rejected.
+![A replay of change events with the two systems compared](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/ehr-visit-sync-sandbox/docs/main.webp)
 
-## Why it is built this way
+## Try it
 
-- **The code decides, the model words it.** Signatures are really computed and verified (HMAC), faults come from rules over the delivery log, and the plan comes from the agency profile. A model sentence is kept only if every event id and number it cites exists.
-- **Failures are reproducible.** The clock is simulated, so each fault gives the same log every time and there is nothing to wait for.
-- **Unmapped is better than guessed.** An unknown visit code or a bad NPI stops the record and names the reason; nothing is silently coerced into the closest value.
-- **Escalation is explicit.** Non-standard mappings and large dead-letter backlogs are marked for the integrations lead instead of being guessed.
-- **Works offline.** No key is needed; the eval and tests run on the rules.
+1. On **1 Kickoff plan**, choose the Pinecrest agency and press **Build the kickoff plan**. You get an integration map, risks with the customer's own sentences, phases and a follow-up note.
+2. Open **2 Map EHR visits**. Each record becomes one visit payload or is rejected with the reason. A converted record with a doubt carries a flag.
+3. Open **3 Run the sandbox**, choose Lakeshore, keep "stale_secret" and press **Load visits and replay the EHR change feed**. Each delivery is rejected, and the agency's screen says "never updated".
+4. Open **4 Diagnose + query**. The verdict names the stale secret, with event ids and a fix. Press **Events applied more than once**: no rows.
+5. Back on **3 Run the sandbox**, choose "late_retry" and run it again. A cancelled visit now shows as rescheduled on the agency's screen.
 
-## Run locally
+## Screens
+
+| Screen | What it does |
+|---|---|
+| 1 Kickoff plan | Builds the map, risks, phases and note from an agency profile |
+| 2 Map EHR visits | Converts FHIR Appointment JSON and HL7 v2 SIU messages |
+| 3 Run the sandbox | Sends signed change events to a healthy or faulty receiver |
+| 4 Diagnose + query | Looks for known faults in a delivery log, including one you edit, and runs SQL on the run |
+| 5 Eval | Scores the rules on hand-labelled logs and records |
+
+## How the AI is kept honest
+
+A model is optional. Tick its box to have it word the kickoff note, or the diagnosis of a serious fault on screen 4.
+
+- **The verdict comes from rules.** The rules read the delivery log and name the fault; the model is not asked. The limit: they know a fixed list of fault types, built around this simulation.
+- **A model diagnosis that cites an unknown event id made of evt_ and digits is replaced.** It also has to use a word tied to the fault. The limit: a reply that cites no event, or writes an id another way, passes if it has that word, and numbers are not checked.
+- **A model kickoff note is checked for new numbers and for the integration type.** A note that fails is replaced. The limit: numbers are compared as runs of digits and commas, so some new ones pass, as do numbers written as words. The words around them are not checked.
+- **A record that cannot be mapped is stopped with its reason.** A bad clinician NPI check digit or an unknown visit code gives no payload. The limit: a missing zone is assumed to be UTC-8, the same offset for every agency.
+- **The query box takes one statement that starts with SELECT, on a read-only connection.** Other statements are refused, and so is a semicolon inside the query. The limit: at most 50 rows come back.
+
+![The diagnosis of a late retry with its evidence](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/ehr-visit-sync-sandbox/docs/after.webp)
+
+## Architecture
+
+```mermaid
+flowchart LR
+  B[Browser page] --> A[FastAPI app]
+  A --> P[plan.py]
+  A --> E[ehr.py mapper]
+  A --> S[sandbox.py feed and receiver]
+  S --> E
+  S --> Q[(SQLite in memory)]
+  A --> D[diagnose.py rules]
+  P -.->|optional| G[model gateway]
+  D -.->|optional| G
+```
+
+## Stack
+
+| Layer | Choice |
+|---|---|
+| Server | Python 3.11, FastAPI, Pydantic, Uvicorn |
+| Data | SQLite in memory |
+| Signing | HMAC with `hashlib.sha256` |
+| Page | One static HTML file with its own script |
+| Tests | pytest |
+
+## Run it
+
+Needs Python 3.11 or later.
 
 ```bash
 cd projects/ehr-visit-sync-sandbox
-./run.sh setup && ./run.sh serve    # http://127.0.0.1:8031
+./run.sh setup
 ./run.sh test
 ./run.sh eval
+./run.sh serve   # http://127.0.0.1:8031
 ```
+
+For a model, set `LLM_GATEWAY_URL` to a server that answers `/v1/chat/completions`. The app sends no key and no model name.
 
 ## Technical details
 
-- Python 3.11, FastAPI, pydantic, in-memory SQLite, static page with no build step. Container: `Dockerfile`, listens on `$PORT`, `GET /health`, writes nothing to disk.
-- `ehr.py`: `_fhir_fields` reads participant references and `serviceType`; `_hl7_fields` reads `SCH` (placer id, reason code, timing quantity), `PID-3` and `AIP-3`. `npi_valid` runs the Luhn check with the 80840 prefix. Visit codes `SN PT OT HHA` map to visit types; an unmapped code is `escalate`, a code outside the agency's enabled set is an error. Times without an offset are taken as agency local time (UTC-8 in this demo) and flagged `naive_time`.
-- `sandbox.py`: a run loads mapped visits and creates `visit.scheduled / visit.rescheduled / visit.cancelled` events, delivered with up to four attempts (0 s, 60 s, 6 min, 36 min). Four receiver behaviours: healthy (idempotent), `stale_secret` (401, dead letters), `slow_receiver` (timeout after the work was applied, retry applies it again), `late_retry` (503s, an older event arrives last and overwrites). Tables `visits, appointments, events, deliveries` back a SELECT-only console (`query_only`, one statement, row cap, op budget).
-- `signing.py`: `t=<ts>,v1=<hmac-sha256 of "ts.body">` header, constant-time compare, 300 s tolerance.
-- `diagnose.py`: rules for `stale_secret`, `signature_mismatch` (recomputes the HMAC with the current secret), `duplicate_side_effect`, `out_of_order`, `dead_letter`, `transient_retry`. Three or more dead-lettered events, or two independent high faults, set `escalate`.
-- `plan.py`: integration maps for FHIR, HL7 and hospital-export agencies; risks from sentence patterns, each carrying its quote.
-- `llm.py`: optional OpenAI-compatible gateway client (`LLM_GATEWAY_URL`); offline when unset or when a call fails.
-- Tests: `pytest -q` covers the mappers (including the HL7 parser and NPI check), every receiver fault, the SQL guard, the API and model-output validation. Lines and shapes are synthetic; no real patient data is used or modelled.
+- **Clock:** time is simulated, so a given agency and fault produce the same deliveries each run.
+- **Receivers:** healthy, stale secret, slow receiver (the work is done, the answer times out, the retry applies it again) and late retry (an older change arrives last). A failed delivery is tried up to four times.
+- **Escalation:** two kinds of serious finding mark the case for the integrations lead.
+- **Privacy:** no sign-in. Runs live in memory and the oldest are dropped after 40. With a model, details of the agency or of the fault go to that server with a client address (the first `X-Forwarded-For` entry, if sent).
+- **Edited log:** the box starts with the first three deliveries of your run. A row without a signed body counts as a signature fault only when its status is 401.
+- **Not included:** a real health record system, a real interface engine, patient data, and storage that outlives a restart.
