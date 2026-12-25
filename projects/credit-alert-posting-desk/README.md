@@ -41,7 +41,7 @@ The app is one page with five parts.
 - **A retry finds the alert it already posted.** Code decides this: in keyed mode the alert id is a hash of the consumer, type, cleaned-up subject and reported date. The limit: reports that differ in date, or in a spelling the cleanup does not know, become two alerts.
 - **The crash is placed where it hurts.** It comes after the alert is posted and before the event is acknowledged, so the naive mode, with a counter id, tells the consumer twice. The limit: it is a single fixed point in the sample feed.
 - **The report reads what was stored.** It looks for unresolved events, double alerts and double notices, and, once no run is stopped midway, for alert sources that were not acknowledged. The limit: the first check, one outcome per delivery, tests little.
-- **Code checks the model's draft.** A consumer message is turned down if a figure's whole-number part is not among its facts, if it holds another consumer's first name exactly as stored, or if it matches a short pattern of banned phrases. The limit: cents are not checked, and a reply that the gateway marks as offline skips these checks.
+- **Code checks the model's draft.** A consumer message is turned down if it holds another consumer's first name, spelled as stored, with no letter, digit or underscore touching it, or if it matches a short pattern of banned phrases. The limit: a reply that the gateway marks as offline skips these checks.
 - **A missing model does not stop the run.** With no gateway set, or a plain web address for it that cannot be reached or returns an HTTP error, a template writes the text and says so. The limit: a mistyped address or a reply in an unexpected shape can still fail the request.
 
 ![A naive crash: the report fails two checks](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/credit-alert-posting-desk/docs/after.webp)
@@ -65,7 +65,7 @@ flowchart LR
 |---|---|
 | Service | Python 3.11 or newer, FastAPI, Pydantic, Uvicorn |
 | Page | One HTML file with its script inline |
-| State | In memory, one pipeline for each recent page session |
+| State | In memory, kept per page session, and older sessions can be dropped |
 | Model | An optional gateway with a chat completions API, with template fallback |
 | Tests | pytest |
 | Container | Docker |
