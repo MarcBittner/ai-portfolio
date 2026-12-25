@@ -42,7 +42,7 @@ test('a dead address falls back to the rule', async () => {
   process.env.LLM_GATEWAY_URL = 'http://127.0.0.1:9';
   const p = await propose(wire, open);
   expect(p).toMatchObject({ ...good, source: 'rule' });
-});
+}, 20_000); // some machines never refuse a closed port, and the call gives up after 12 s
 
 test('two matches that both fit are left to a person', async () => {
   const p = await propose({ ...wire, cents: 182_829 }, [open[0]!, { ...open[1]!, openCents: 329 }], null);
