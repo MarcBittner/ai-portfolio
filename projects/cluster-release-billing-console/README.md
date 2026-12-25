@@ -49,7 +49,7 @@ The numbers below are for a first visit.
 ```mermaid
 flowchart LR
   B[Browser page] -->|JSON| S[Go HTTP server]
-  S --> W[One world per session, in memory]
+  S --> W[State in memory]
   W --> C[Clusters]
   W --> R[Releases and stages]
   W --> L[Usage ledger]
