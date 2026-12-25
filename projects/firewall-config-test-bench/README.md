@@ -1,38 +1,93 @@
-# firewall-config-test-bench
+# Firewall config test bench
 
-[![CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![Live demo](https://img.shields.io/badge/live-demo-2ea44f)](https://firewall-config-test-bench-demo.tanglement.dev)
+[![projects CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![License: Proprietary](https://img.shields.io/badge/license-proprietary-red.svg)](https://github.com/MarcBittner/ai-portfolio/blob/main/LICENSE)
+[![Python 3.11](https://img.shields.io/badge/Python-3.11-3776AB?logo=python&logoColor=white)](https://www.python.org/)
+[![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
+[![Pydantic](https://img.shields.io/badge/Pydantic-E92063?logo=pydantic&logoColor=white)](https://docs.pydantic.dev/)
 
-Live: https://firewall-config-test-bench-demo.tanglement.dev
+Teams that manage firewalls write one policy and then express it in several vendor languages.
+This app sends the same test packets through four sample configs, shows where a config does
+not do what the policy says, and names the rule that decided.
 
-![test results for four firewalls, one failing](docs/screenshot.png)
+**Live demo: [firewall-config-test-bench-demo.tanglement.dev](https://firewall-config-test-bench-demo.tanglement.dev)**
 
-Software that manages firewalls has to understand what each vendor's device will really do with traffic. This bench reads the rules of four lab firewalls (Cisco ASA, Juniper SRX, Palo Alto PAN-OS and Check Point), sends the same test packets through each, and shows where a device would not do what the policy says. It names the config line that decided, and it says so when it cannot be sure. All addresses, rules and devices are invented.
+The addresses, rules and lab devices are invented.
+
+![Test results for four lab firewalls, one packet failing](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/firewall-config-test-bench/docs/main.webp)
 
 ## Try it
 
-1. In **Test cases**, press the red **FAIL** under **Cisco ASA** for *Quarantined laptop to portal*. **Trace a packet** shows that Cisco ASA permits it on line 11 while the other three devices deny it.
-2. In **Lab device**, press **Move line 14 above line 11**. The summary changes to **31 pass, 0 fail, 1 to check**.
-3. Press **CHECK** under **Check Point** for *Staff straight to database*. The trace shows a rule on line 12 that applies only during a maintenance window, so the bench will not call it a pass.
-4. Press **Reset lab configs**, then **Use sample capture**. The `tcpdump` line is read into the **Source**, **Destination** and **Port** fields and traced through all four devices.
-5. Press **Write support note** to get a plain-text summary of what the selected device got wrong and which lines were not used.
+1. Under **Test cases**, press the red FAIL under **Cisco ASA** for **Quarantined laptop to portal**. **Trace a packet** shows Cisco ASA permitting it on line 11 while the other three configs deny it.
+2. Under **Lab device**, press the button "Move line 14 above line 11". The summary reads "31 pass, 0 fail, 1 to check".
+3. Press the CHECK under **Check Point** for **Staff straight to database**. The trace shows that line 12 would permit it, but only during a maintenance window.
+4. Press **Reset lab configs**, then **Use sample capture**. A `tcpdump` line fills the **Source**, **Destination** and **Port** fields and is traced through the four configs.
+5. Press **Write support note** for a plain-text summary of the selected device.
 
-You can also edit any config in the box and press **Run tests**.
+You can edit a config in the box and press **Run tests**.
+
+## What it does
+
+| Part | What it does |
+|---|---|
+| Test cases | A grid of test packets against each config, marked PASS, FAIL or CHECK |
+| Trace a packet | The action, deciding rule and any doubts for one packet, typed or pasted from a capture |
+| Lab device | The config, the rules as read, rule-order warnings and the lines reported as not used |
+| Support note | The packets to look at, rule-order warnings and unused lines, as text |
 
 ## Why it is built this way
 
-- All four syntaxes become one rule model, so one set of test packets and one rule-order check works for every vendor, and adding a vendor means writing one reader.
-- A condition the reader cannot evaluate (a time window, an application match, an unknown keyword or object) stays on the rule. It is never dropped, because dropping it would give a confident wrong answer.
-- A rule in doubt cannot decide a packet. It turns a result into CHECK only when it would change the answer.
-- The rule-order check reports rules that never match, and specific deny rules that an earlier permit partly undoes.
+- **Four syntaxes become one rule model.** Cisco ASA, Juniper SRX, Palo Alto and Check Point each have a reader, and the same matcher and rule-order check run on the result. The limit: each reader handles a subset of its vendor's syntax.
+- **A recognised condition casts doubt instead of deciding.** A Cisco time range written before `log`, and a Check Point time object, stay on the rule. The limit: some settings are lost without doubt, such as words after `log` on a Cisco line, or a schedule or negate setting on Palo Alto.
+- **Doubt shows as CHECK when it would change the action.** A doubtful rule read before the deciding rule, with the other action, turns the test grid result into CHECK. The limit: an action can be misread. On Juniper, Palo Alto and Check Point an unknown one counts as deny, and a Cisco deny entry written with a `line` number counts as permit.
+- **The rule-order check compares pairs of rules.** It reports some rules that never take effect behind one earlier rule, and some denies that an earlier permit overlaps. The limit: both checks skip disabled and doubtful rules.
+
+![A packet traced through four configs](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/firewall-config-test-bench/docs/after.webp)
+
+## Architecture
+
+```mermaid
+flowchart LR
+  B[Browser page] --> A[FastAPI]
+  A --> P[parsers.py: four readers]
+  P --> M[One rule model]
+  M --> E[engine.py: first match, rule order, note]
+  L[lab.py: configs and test packets] --> A
+```
+
+## Stack
+
+| Layer | Choice |
+|---|---|
+| App | Python 3.11, FastAPI, Uvicorn, Pydantic |
+| Page | One static HTML file with its own script, no build step |
+| Data | Lab configs and test cases in code, no database |
+| Tests | pytest, ruff |
+| Container | Docker |
+
+## Run it
+
+Needs Python 3.11 or newer and a clone of this repository.
+
+```bash
+cd projects/firewall-config-test-bench
+python3 -m venv .venv
+. .venv/bin/activate
+pip install -e ".[dev]"
+pytest
+uvicorn fwbench.api:app
+```
+
+Then open http://localhost:8000.
 
 ## Technical details
 
-- Python 3.11 and FastAPI, with a single HTML page. No database: configs stay in your browser and nothing is stored.
-- Readers: `src/fwbench/parsers.py`. Matching, rule order and packet capture reading: `src/fwbench/engine.py`. Lab configs and test cases: `src/fwbench/lab.py`.
-- Tests (pytest, run in CI) cover the expected result of every case on every device, the fix for the failing rule, unsupported syntax, malformed input and input limits.
-- Each reader handles a subset of its vendor's syntax: address and service objects, groups, and ordered permit and deny rules.
-- Not included: zones and interfaces, NAT, routing, IPv6, application identification, and connections to real devices. All rules of a device are treated as one ordered list for one direction.
-
-```sh
-docker build -t fwbench . && docker run -p 8080:8080 fwbench
-```
+- **Privacy:** the configs in the page are sent to the server to be tested, and are not stored. There is no sign-in. Do not paste a real config into a public demo.
+- **Matching:** the first matching rule without doubt decides. With none the result is "implicit deny". Zone pairs and Check Point positions are ignored, so rules stay in file order, and two Juniper policies with one name merge.
+- **Other known gaps:** a Cisco group can be evaluated without a member that could not be read, a `port-object` line with "gt" is read as one port, and an unclosed quote drops a Check Point rule. This list is not complete.
+- **Moving lines:** Cisco ASA and Check Point have a move button on shadowed and overlap warnings.
+- **Capture:** an IPv4 line of `tcpdump -nn` output marked `Flags`, `UDP` or `ICMP`. Other forms, such as ordinary DNS lines, are rejected.
+- **Limits:** a config may hold 20,000 characters and a capture line 500.
+- **Tests:** pytest covers the lab results on the four configs, the fix for the failing rule, unsupported syntax, malformed input and the size limit.
+- **Not included:** zones and interfaces, NAT, routing, IPv6, application identification, and connections to real devices.
