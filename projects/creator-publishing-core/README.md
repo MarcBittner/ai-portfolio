@@ -1,70 +1,94 @@
-# Creator publishing core
+# Creator publishing core: plan, schedule and publish posts
 
-[![CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg?branch=main)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
-[![Next.js](https://img.shields.io/badge/Next.js-15-000?logo=nextdotjs&logoColor=white)](https://nextjs.org)
-[![React](https://img.shields.io/badge/React-19-61dafb?logo=react&logoColor=000)](https://react.dev)
-[![TypeScript](https://img.shields.io/badge/TypeScript-5-3178c6?logo=typescript&logoColor=white)](https://www.typescriptlang.org)
-[![GraphQL](https://img.shields.io/badge/GraphQL-Apollo-e10098?logo=graphql&logoColor=white)](https://www.apollographql.com)
-[![Drizzle](https://img.shields.io/badge/Drizzle-SQLite-c5f74f?logo=drizzle&logoColor=000)](https://orm.drizzle.team)
+[![Live demo: not running](https://img.shields.io/badge/live_demo-not_running-lightgrey)](https://github.com/MarcBittner/ai-portfolio/blob/main/projects/creator-publishing-core/README.md#run-it)
+[![projects CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![License: Proprietary](https://img.shields.io/badge/license-proprietary-red.svg)](https://github.com/MarcBittner/ai-portfolio/blob/main/LICENSE)
+[![TypeScript](https://img.shields.io/badge/TypeScript-3178C6?logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
+[![Next.js 15](https://img.shields.io/badge/Next.js-15-black?logo=nextdotjs&logoColor=white)](https://nextjs.org/)
+[![React 19](https://img.shields.io/badge/React-19-61DAFB?logo=react&logoColor=black)](https://react.dev/)
+[![GraphQL](https://img.shields.io/badge/GraphQL-E10098?logo=graphql&logoColor=white)](https://graphql.org/)
+[![SQLite](https://img.shields.io/badge/SQLite-003B57?logo=sqlite&logoColor=white)](https://sqlite.org/)
 
-**Live demo: https://creator-publishing-core-demo.tanglement.ai**
+A small team that posts for a creator brand has to know who may publish, what the plan pays for and what
+happened to a post when a social channel refused it. This app is that shared core: sign-in roles, a
+monthly post allowance, billing, notifications and a publishing run with retries.
 
-Lumen Studio is a fictional creator brand that plans and publishes posts across Instagram, X, LinkedIn and Pinterest. A creator platform like this is only as good as the shared core underneath it: sign-in, who is allowed to do what, what their plan pays for, what they get notified about, and what happens to a scheduled post at 3am when a channel API rate-limits.
+**Live demo: [not running now, see Run it](https://github.com/MarcBittner/ai-portfolio/blob/main/projects/creator-publishing-core/README.md#run-it)**
 
-This app is that core with one working vertical slice through it. A post is a database row (Drizzle schema), written and read through GraphQL resolvers (Apollo Server), rendered in React 19 components on the web and in a React Native screen on a phone-sized surface. Every surface calls the same resolvers, so the permission, quota and pipeline rules are the same everywhere.
+The brand, people and posts are invented. Publishing, email and payment are simulated.
 
-A separate project in the same pattern as [demurrage-invoice-auditor-ts](../demurrage-invoice-auditor-ts) (TypeScript, GraphQL, React) and [devprod-agent-run-host](../devprod-agent-run-host) (shared model gateway with a labelled rules fallback). Both keep running unchanged.
+![The post queue with the plan and usage counters](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/creator-publishing-core/docs/main.webp)
 
-## Try it (about three minutes)
+## Try it
 
-1. **Sign in as Cleo (creator).** The queue shows the seeded posts and 4 of 5 scheduled posts used this month. Press **Draft caption with AI**, then **Save draft**. The page says whether the shared model or the rules template wrote the caption (the model is used when a gateway is configured; the template otherwise).
-2. **Schedule the two drafts.** Scheduling *Spring launch* takes the workspace to 5 of 5. Scheduling *Weekend styling notes* is refused with `QUOTA_REACHED: Starter plan allows 5 scheduled posts this month`. A `quota_reached` notification is recorded for the owner and for Cleo.
-3. **Open Permissions, then Billing.** As Cleo, Billing is refused with `FORBIDDEN: Role "creator" cannot billing:view`. The matrix on the Permissions tab is the server's own role table.
-4. **Switch to Aisha (owner) and open Billing.** Create the Pro upgrade invoice: the prorated amount is $18.00 when 18 of 30 days are left. Creating it does not change the plan. Press **Deliver invoice.paid webhook**: the plan moves to Pro and the quota rises to 30. Press **Redeliver same event id**: `applied=false, duplicate=true`; the event id is a primary key, so a repeated delivery changes nothing. Now **Connect** LinkedIn under Channels (only allowed after the plan fits).
-5. **Switch back to Cleo and schedule the blocked draft.** It now succeeds under Pro.
-6. **Open Pipeline.** As Cleo, **Run due pipeline now** is refused (`post:publish`). Switch to **Ben (manager)** and run it: the seeded due post publishes to Instagram, while X is rate-limited on its first attempt (simulated) and scheduled for retry. Run again: X succeeds on attempt 2 and the post completes. Run a third time: nothing is due and nothing publishes twice.
-7. **Open Notifications.** See the left notifications, mark them read, and toggle this member's in-app/email preferences. Turn email on for `post_published`, publish another post, and the simulated delivery log gains a row. No real email is sent.
-8. **Open Mobile.** A React Native screen rendered with react-native-web reads the same GraphQL API and shows the member's own queue. As Cleo, **Run due posts** is refused by the server; as Ben it runs.
+Start the app first (see Run it), then sign in as the member marked Creator.
 
-Everything is fictional, state is in memory and rebuilds on restart, and the **Reset demo** button reseeds the workspace. Channel publishing, email delivery and the card payment webhook are simulated; the database, GraphQL API, permission checks, quota math and idempotency are real code.
+1. Press **Draft caption with AI**, then **Save draft**. The page says whether a model or the rules template wrote the caption.
+2. Press **Schedule in 1 hour** on "Spring launch": the count reaches 5 / 5. Press it on "Weekend styling notes": refused with QUOTA_REACHED.
+3. Open **Billing**: refused for this role. In **Acting as**, choose the owner, open **Billing** again and press **Create upgrade invoice** for pro ($18.00 right after a fresh start). Press **Deliver invoice.paid webhook**, then **Redeliver same event id**: the second delivery changes nothing.
+4. Choose the manager. In **Notifications**, switch on email for post_published. In **Pipeline**, press **Run due pipeline now** twice: X is rate-limited once, then succeeds. The email delivery log gains a row.
+5. Choose the creator, open **Mobile** and press **Run due posts**: the server refuses.
 
-## Why it is built this way
+## What it does
 
-- **One squad owns the whole slice.** The schema, resolvers, React components and mobile screen live in one small project, and every change, refusal and publish is recorded in the activity log with the member who did it. There is no handoff at a layer boundary.
-- **The shared core has to be right.** Role checks, workspace isolation, quota entitlement, proration math and webhook idempotency are plain functions with tests, not prompt logic. Every resolver re-checks them; the browser is never trusted.
-- **A model drafts prose, code decides.** The only model call turns a brief into a channel caption through the shared gateway. Code checks the reply against the channel's length limit and shape, and falls back to a deterministic template, saying which one answered and why.
-- **The 3am path is boring on purpose.** Each pending (post, channel) target is claimed once through a unique `(target_id, attempt)` job run, retried up to three attempts, then marked failed or published and notified with a dedupe key.
+| Part | What it does |
+|---|---|
+| Queue | Draft a caption, save a post and schedule it |
+| Permissions | A table of the permissions listed for each role |
+| Billing | Plan, usage, prorated upgrade invoices and the payment event log |
+| Notifications | In-app inbox, preferences and the simulated email log |
+| Pipeline | Publishes due posts |
+| Mobile | A React Native screen on the same GraphQL API, drawn with react-native-web |
 
-## Technical details
+## How the AI is kept honest
 
-**Stack:** Next.js 15 (App Router, standalone output), React 19, TypeScript, Tailwind CSS 4 with Radix primitives, Apollo Server 4 over a GraphQL schema (graphql-js) and Apollo Client, Node.js, Drizzle ORM on SQLite through sql.js (in-process, no native module; the schema mirrors PostgreSQL tables), Vitest. The phone screen is a React Native component rendered with react-native-web.
+- **The model only drafts a caption.** It does not schedule or publish. An empty or failed reply gives the rules template, a long one is cut to the channel's limit, and the page says which wrote it. The limit: what the words say is not checked.
+- **Roles are checked on the server.** Creating, scheduling, publishing, billing and connecting a channel are compared with the role table. The limit: there are no passwords, so a visitor can pick another member, and resetting the demo needs only a sign-in.
+- **The allowance is checked at scheduling.** Scheduling a draft when the month's count is full is refused. The limits: two requests sent at the same moment can both pass, posts made in the app count in the month they were created, and a failed post stops counting.
+- **A redelivered payment event is ignored.** After the first delivery, the same event id or a second event for that invoice changes nothing. The limits: two sent at the same moment can both apply, and an older unpaid invoice can be paid later and move the plan back down.
+- **A publish attempt is claimed once.** A job run is unique for a channel target and attempt number, and a target fails after three attempts. The limit: nothing runs on a timer, so retries wait for someone to press run.
 
-| Path | What it holds |
-| --- | --- |
-| `lib/schema.ts`, `lib/ddl.ts` | Drizzle schema and the SQLite DDL it mirrors |
-| `lib/seed.ts` | Lumen Studio, four members, channels, five posts, plans and prefs |
-| `lib/auth.ts`, `lib/context.ts` | Opaque session tokens in a sessions table; member per request |
-| `lib/permissions.ts` | Role matrix, ownership rule, workspace scoping |
-| `lib/billing.ts` | Plans, usage, proration, invoices, idempotent `invoice.paid` webhook, channel connect |
-| `lib/notifications.ts` | Role-based recipients, per-member channel prefs, dedupe keys, inbox and delivery log |
-| `lib/scheduler.ts` | Due-post runner: claim once, retry, complete or fail, notify |
-| `lib/posts.ts` | Post creation, scheduling, quota check, workspace state |
-| `lib/captions.ts`, `lib/llm.ts` | Shared-gateway caption drafting with validation and template fallback |
-| `lib/graphql.ts` | Schema, resolvers, `AppError` to GraphQL error codes, Apollo Server |
-| `app/api/graphql/route.ts` | `POST /api/graphql` with `Authorization: Bearer <token>` |
-| `app/page.tsx`, `components/MobileScreen.tsx` | React 19 web UI and React Native screen |
-| `tests/` | Permission, billing/proration/idempotency, notification, scheduler, caption and GraphQL API tests |
+![The pipeline after a rate-limited first attempt](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/creator-publishing-core/docs/after.webp)
 
-Run it:
+## Architecture
 
-```sh
+```mermaid
+flowchart LR
+  W[React web page] -->|GraphQL| A[Apollo Server]
+  M[React Native screen] -->|GraphQL| A
+  A --> C[Permissions, billing, posts, scheduler, notifications]
+  C --> D[(SQLite in memory, Drizzle)]
+  A -->|caption only| G[Model gateway, optional]
+```
+
+## Stack
+
+| Layer | Choice |
+|---|---|
+| App | TypeScript, Next.js 15, React 19, Tailwind CSS 4 |
+| API | GraphQL with Apollo Server and Apollo Client |
+| Data | Drizzle on SQLite through `sql.js` |
+| Phone screen | React Native components with `react-native-web` |
+| Tests | Vitest |
+
+## Run it
+
+Tried with Node 22.
+
+```bash
 npm ci
 npm run typecheck
 npm test
-npm run build
-npm start          # http://localhost:3000, GET /health
+npm run dev
 ```
 
-In the container (`Dockerfile`): `$PORT` (8080), `GET /health`, non-root, 256 MB. Set `LLM_GATEWAY_URL` to an OpenAI-compatible chat endpoint to enable the model for captions; without it the rules template answers and the UI says so.
+Open http://localhost:3000. Set `LLM_GATEWAY_URL` to a chat completions gateway for model captions; the app sends it no key and no model name. Without it the template writes them.
 
-Limits: one shared in-memory database for all visitors (Reset demo reseeds it), four seeded members, simulated channel APIs and email delivery, no real Stripe calls. The permission matrix has four fixed roles; per-post authorship is the only row-level rule.
+## Technical details
+
+- **Privacy:** visitors of one server share one database. With a gateway set, **Draft caption with AI** sends it the brief, cut to 300 characters. Do not enter real details.
+- **Data:** seeded in memory when first needed and on **Reset demo**, which signs you out.
+- **Payment:** "Deliver invoice.paid" is a button that calls a GraphQL mutation; there is no payment provider and no signature check.
+- **Proration:** the price difference times the days left, divided by a 30 day period.
+- **Tests:** permissions, billing and repeated events, notifications, the scheduler, captions and the GraphQL API.
+- **Not included:** real channel APIs, real email, real payments and passwords.
