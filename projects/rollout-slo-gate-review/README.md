@@ -1,51 +1,87 @@
-# rollout-slo-gate-review
+# Rollout SLO gate and incident review
 
-![desk](docs/screenshot.png)
+[![Live demo](https://img.shields.io/badge/live-demo-2ea44f)](https://rollout-slo-gate-review.demo.tanglement.ai)
+[![projects CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![License: Proprietary](https://img.shields.io/badge/license-proprietary-red.svg)](https://github.com/MarcBittner/ai-portfolio/blob/main/LICENSE)
+[![Go](https://img.shields.io/badge/Go-00ADD8?logo=go&logoColor=white)](https://go.dev/)
 
-A small incident desk for a service that ships through GitOps on Kubernetes. When errors rise it answers four questions, and the AI only writes the last one:
+When errors rise, the person on call has to know whether to wake someone, which change did
+it and whether to undo it. This app answers those questions from invented measurements, and
+drafts the written review that follows. A person approves any action, and the action is only
+simulated.
 
-1. Does this page someone? Multi-window burn-rate rules decide, so a seven-minute blip does not page and a slow leak becomes a ticket instead.
-2. Which change did it? It ranks the recorded syncs, config merges and infrastructure events by time, service and scope, and shows why each decoy was not blamed.
-3. Should the rollout go on? A canary-versus-baseline test says promote, hold or roll back. When no baseline is left it says to revert through Git.
-4. What do we write down? A model drafts the blameless review. Code has already fixed every number and event id, and rejects a draft that cites an event that does not exist or states a number it was not given.
+**Live demo: [rollout-slo-gate-review.demo.tanglement.ai](https://rollout-slo-gate-review.demo.tanglement.ai)**
 
-Nothing is executed. A proposed rollback or revert waits for a click, is simulated, and goes into an audit list.
+The service, its traffic and its changes are invented.
 
-**Live:** https://rollout-slo-gate-review.demo.tanglement.ai. All telemetry is synthetic and the service is fictional.
+![A bad canary with its burn rates and the change that was blamed](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/rollout-slo-gate-review/docs/main.webp)
 
-## Try it (about 3 minutes)
+## Try it
 
-1. Open the page. The first scenario, a bad canary, is already analysed. Read the chart (canary pods in red), then the burn table: the fast-burn rule fires on both windows.
-2. In "Which change?" see that the sync 14 minutes before onset is blamed, while a config merge, a scale change and a sync of another service are not, each with a reason.
-3. Press **2. Approve the rollback**. The simulated effect and an audit line appear.
-4. Press **3. Seven-minute blip**. The short window is over the limit and the long one is not, so there is no alert and nothing to approve.
-5. Press **4. Slow leak**. A config merge 36 hours earlier is blamed and the alert is a ticket, not a page. A later deploy of the same service is not blamed because it came after the degradation began.
-6. Press **5. Write the review**. The page says which model tier answered. The model is a small shared CPU model, so it is short; if it is busy or its draft fails the checks, you get the deterministic template and the page says so.
-7. Open the **Eval** tab: 19 generated cases with known answers, per-class precision and recall, and a pass or fail gate.
+1. Open the page, where a bad canary is already analysed. In the burn table the fast burn rule fires.
+2. Read "Which change?": the sync just before the trouble began is blamed, and the other changes show why not. Press **2. Approve the rollback**.
+3. Press **3. Seven-minute blip: no page**. The short window is over the limit and the long one is not, so there is nothing to approve.
+4. Press **4. Slow leak: a ticket, not a page**. A settings change made a day and a half earlier is blamed.
+5. Press **5. Write the review**. The page says whether a model or the fixed text wrote it.
 
-## Why it is built this way
+A canary is a new version running on a small share of traffic. A burn rate says how fast
+errors are using up the month's allowance.
 
-- The numbers that decide an alert, a blame or a rollback come from tested code. A model that invents a burn rate or an event cannot get it onto the page.
-- Alert rules follow the multi-window multi-burn-rate pattern, because one window alone either pages on noise or misses slow burns.
-- A change that happened after the degradation began is never blamed, however close it looks. That is the most common wrong answer in a real incident review.
-- Remediation is proposed, approved by a person, simulated and logged, never executed on the model's say-so.
+## Screens
+
+| Screen | What it does |
+|---|---|
+| Incident desk | Charts, the burn table, the changes, the rollout decision, the proposed action and the review |
+| Eval | Scores on 19 generated cases with known answers |
+
+## How the AI is kept honest
+
+- **The model only writes the review.** Code decides the alert, the blame and the rollout, and the page labels who wrote the text. Limit: a model draft can still be wrong.
+- **A page needs two windows.** A rule fires when both its long and its short window are over the limit. Limit: a large enough short spike still pages.
+- **A later change is not blamed.** A change made more than one minute after the estimated start scores zero. Limit: the start time is itself an estimate.
+- **Approval runs nothing.** A click writes a simulated effect to an audit list. Limit: there is no sign-in, so a visitor can approve.
+
+![A slow leak that becomes a ticket, with its review](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/rollout-slo-gate-review/docs/after.webp)
+
+## Architecture
+
+```mermaid
+flowchart LR
+  B[Browser] --> S[Go HTTP server]
+  S --> A[burn: alert rules]
+  S --> C[correlate: rank changes]
+  S --> G[gate: canary test]
+  A --> R[review: facts and fixed text]
+  C --> R
+  G --> R
+  R --> L[llm: draft and check]
+  L --> M[model gateway, optional]
+```
+
+## Stack
+
+| Layer | Choice |
+|---|---|
+| Server | Go standard library only, with the page built into the binary |
+| Screen | One HTML page with its own script and drawn charts |
+| Model | A chat completion endpoint when set, otherwise fixed text |
+| Tests | Go tests and an evaluation that fails on a wrong answer |
 
 ## Run it
 
-```
-./run.sh serve        # http://localhost:8080, set LLM_GATEWAY_URL for the model review
-./run.sh eval         # prints per-class numbers, exit 1 if the gate fails
-./run.sh test         # go test -race ./...
+Needs Go 1.22 or newer and a C compiler for the race detector. Run from this folder.
+
+```bash
+./run.sh test
+./run.sh eval
+./run.sh serve   # http://localhost:8080
 ```
 
 ## Technical details
 
-- Go 1.22, standard library only, one static binary on distroless, about 96 MB. The page is embedded with `embed`.
-- `internal/burn`: burn-rate math and the three rules (14.4x over 1 h and 5 min, 6x over 6 h and 30 min, both page; 1x over 3 days and 6 h, ticket) for a 99.9% 30-day SLO; onset detection against a one-day baseline.
-- `internal/correlate`: score = (0.45 time fit + 0.55 service fit) x scope fit x change-kind prior; time fit falls linearly to zero at a per-kind maximum lag (45 min for a sync, 48 h for a config merge); events after onset score zero; blame needs 0.60 and the top rank.
-- `internal/gate`: one-sided two-proportion z test over the last 14 minutes; rollback at z >= 3, hold at z >= 1.5 or under 300 canary requests.
-- `internal/sim`: deterministic telemetry (seeded generator, unbiased rounding) and the labelled corpus. Labels are fixed by construction, not read back from the code under test.
-- `internal/llm`: calls the shared gateway (`LLM_GATEWAY_URL`, `/v1/chat/completions`), retries when busy, and falls back to the labelled template. `Validate` rejects numbers and `[E#]` citations that are not in the facts.
-- The eval corpus is synthetic and built with clear margins; 1.000 means the rules behave as written, not that they would on production traffic.
-- Endpoints: `GET /health`, `/api/scenarios`, `/api/analysis/{id}`, `POST /api/review/{id}`, `POST /api/approve/{id}`, `GET /api/audit`, `/api/eval`.
-- Model reviews are cached in memory after the first model answer; a background task warms them at start.
+- **Alert rules:** 14.4 times the normal rate over 60 and 5 minutes pages, as does 6 times over 6 hours and 30 minutes. 1 times over 3 days and 6 hours opens a ticket. The target is 99.9% over 30 days.
+- **Rollout test:** canary errors are compared with the other pods over the last 14 minutes. A score of 3 rolls back, 1.5 holds, and fewer than 300 canary requests also holds. With no canary in progress and a page, the advice is to revert.
+- **Model:** set `LLM_GATEWAY_URL` to add one. The app sends the facts to `/v1/chat/completions` there, with no model name and no key.
+- **Cache:** a review written by a model is kept in memory and shown to later visitors.
+- **Privacy:** the facts are invented. The audit list is shared and lost on restart.
+- **Not included:** real telemetry, a cluster connection and running any action.
