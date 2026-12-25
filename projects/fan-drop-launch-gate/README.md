@@ -1,39 +1,89 @@
-# Fan drop launch gate
+# Check an artist drop before fans arrive
 
-An artist announces a drop. Fans arrive in minutes, many of them signed in, and the app holds their email, city, birth date and shipping address. Two things decide whether the launch goes well: the security rules must not leak that data, and the drop page must survive the first five minutes. This demo checks both before launch and answers go or no-go.
+[![run it locally](https://img.shields.io/badge/run_it-locally-1f6feb)](#run-it)
+[![projects CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![License: Proprietary](https://img.shields.io/badge/license-proprietary-red.svg)](https://github.com/MarcBittner/ai-portfolio/blob/main/LICENSE)
+[![TypeScript](https://img.shields.io/badge/TypeScript-3178C6?logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
+[![Node](https://img.shields.io/badge/Node-5FA04E?logo=nodedotjs&logoColor=white)](https://nodejs.org/)
 
-## What it shows
+An artist announces a release and fans arrive within minutes. Before that, a team needs to know that the
+data rules do not leak fan details and that the page holds the rush. This app tests both and says go or no-go.
 
-- **Security rules tested like code.** A Firestore-style rules model (collections for fans, pre-saves, orders and drops) runs 20 access tests: who may read, list, create and edit what. Ten must be denied. An allowed read that returns an email, city or birth date to someone else counts as a leak even if the test only asked for "allow".
-- **Three pull requests that break the rules.** A fan leaderboard that opens every profile, a pre-save endpoint that accepts anyone, a merch dashboard that shows every order. Each one is blocked with the failing tests named.
-- **A model proposes the repair, code grades it.** The model picks fixes from a catalog by id. Code applies them and re-runs all 20 tests, including the ones that must still be allowed. An invented id is rejected, an over-locking fix (deny everything) fails the positive tests, a fix that was not needed is flagged.
-- **A launch plan for the traffic spike.** Pick a club-night post, an album pre-save or a surprise livestream. A small simulator takes edge cache time, counter shards and a write queue, and reports origin load, failed pre-saves and delay. The model's plan sits next to the naive plan and the cheapest plan a code search finds.
-- **A gate.** GO needs the repaired rules to pass every test and the plan to hold the spike. Fixing only one of the two stays NO-GO.
+That demo is off today and forwards to this folder. All data is invented.
 
-## Try it (about 3 minutes)
+![Failing access tests for a pull request](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/fan-drop-launch-gate/docs/main.webp)
 
-1. Open the page. The first pull request (leaderboard) is already tested: two tests fail, one of them a leak of email, city and birth date to other fans.
-2. Press **Propose fixes (model)**. Read the label for which model answered, the chosen fix ids and the re-run table.
-3. In step 3 keep the album pre-save drop and press **Ask the model for a launch plan**. Compare the three columns.
-4. Read the gate in step 4. If the model's answers were wrong, use the two "code" buttons and watch it turn to GO. Then pick another pull request or spike and see it flip to NO-GO until both are fixed.
-5. Open the **Eval** tab for the code-only checks.
+## Try it
 
-The shared model on the free tier is small and often wrong, which is the point: the table shows exactly how (an over-broad fix, a missed fix, a plan that queues too long). Press **Use the code planner instead** and **Use the code tuner instead** to see the gate turn to GO.
+Start it (see Run it) and open http://localhost:8080.
 
-If the shared model is busy, offline or out of allowance, the page says so and shows what the code answered instead. The label always names the tier that produced the text.
+1. The leaderboard pull request is already tested: 2 of 20 tests fail, and one leaks email, city and birth date.
+2. Press **Propose fixes (model)**. The page says who answered, lists the chosen fixes and shows the results.
+3. Keep the album pre-save drop and press **Ask the model for a launch plan**. Compare the three columns.
+4. Read the gate. If it says NO-GO, press **Use the code planner instead** and **Use the code tuner instead**.
+5. Open the **Eval** tab to see the checks that run on code alone.
 
-## Why it is built this way
+With no model configured, code answers both model buttons and the page says so.
 
-The model never decides what is safe. Rule behaviour comes from a small evaluator and a fixed test list, capacity comes from arithmetic that anyone can read, and the model only chooses from options that code then verifies. A wrong or confused model answer shows up as a failing test or a red column, never as a silent pass. The positive tests matter as much as the negative ones: "deny everything" is a perfect privacy fix and a broken product.
+## What it does
+
+| Part | What it does |
+|---|---|
+| Pull requests | Three changes that break the rules, and the current main rules for reference |
+| Access tests | 20 tests of who may read, list, create, edit and delete |
+| Fix proposal | A model or code picks fixes from a catalog, and the tests run again |
+| Launch plan | Edge cache time, counter shards and a write queue for three sizes of rush |
+| Launch gate | GO when the repaired rules pass the tests and the plan holds the rush |
+| Eval | Code checks of rules, capacity and gate |
+
+## How the AI is kept honest
+
+- **The model only picks fixes from a catalog.** Code takes fix ids from the text of the answer, even from a sentence that argues against one. It cannot write a new rule.
+- **Tests require allowed actions as well as denied ones.** Denying everything fails them. The 20 tests are a sample: an action none of them tries is not checked.
+- **A simulator grades the model's plan.** Cache time and shard count are clamped to set ranges, and the queue is on only for a JSON true. The limits are stated assumptions, not measurements of a real platform.
+- **A failed model call is labelled.** When the call fails, code answers and the page says why. The plan column reads "Model's plan" even when code answered.
+
+![A launch plan and the gate](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/fan-drop-launch-gate/docs/after.webp)
+
+## Architecture
+
+```mermaid
+flowchart LR
+  P[Static page] -->|JSON| S[Node HTTP server]
+  S --> R[Rules model and tests]
+  S --> C[Capacity simulator]
+  S -->|optional| M[Model gateway]
+  R --> G[Gate]
+  C --> G
+```
+
+## Stack
+
+| Layer | Choice |
+|---|---|
+| Server | TypeScript, `node:http`, no runtime packages |
+| Page | Plain HTML, CSS and JavaScript |
+| Rules | A small evaluator written for this demo |
+| Model | A chat completions gateway set by `LLM_GATEWAY_URL` |
+| Tests | The Node test runner |
+
+## Run it
+
+Use Node 20. On Node 22, `npm test` fails because of how it names the test folder. No keys and no database.
+From this folder:
+
+```bash
+npm ci
+npm test
+npm run eval
+npm run build && npm start   # http://localhost:8080
+```
 
 ## Technical details
 
-- TypeScript (strict), Node 20, `node:http`, no runtime dependencies; one static page in plain JavaScript. State is rebuilt on start.
-- `rules.ts`: operations `get`, `list`, `create`, `update`, `delete`; principals `anyone`, `signedIn`, `owner`, `admin`; optional field allowlist (read projection or writable fields). `list` under an owner rule needs a query scoped to the caller. Default deny. `piiExposed` flags PII fields (per `SCHEMA`) returned to anyone who is not the owner or an admin.
-- `suite.ts`: the 20 tests, each tagged with the catalog fix that repairs it. `fixes.ts`: eight real fixes plus two traps; a fix removes its operations from existing rules and adds the replacement rules, so applying it twice changes nothing.
-- `capacity.ts`: burst factor 3, 40% of fans pre-save, 25 edge locations, origin limit 400 req/s, one write/s per counter document (100/s per shard behind a queue with a 5 s flush), 30 s delay limit, cache time up to 60 s, up to 64 shards. These are stated assumptions of the simulator, not measurements of a real platform. `tune` searches 640 plans for the cheapest passing one and returns none when the spike cannot be held.
-- `propose.ts`: prompts, tolerant parsing (fix ids by pattern, plan from the first JSON object), clamping with a list of what was changed, and a labelled fallback to the code answer when the model is missing or fails.
-- `llm.ts` calls `LLM_GATEWAY_URL` (OpenAI-compatible, `x-visitor-id`, retries on a retryable 429) and returns the gateway's tier and label.
-- Endpoints: `GET /health`, `GET /api/state`, `GET /api/eval`, `POST /api/rules/test`, `POST /api/rules/propose`, `POST /api/capacity`, `POST /api/gate`.
-- Run: `npm ci && npm run build && npm start` (`PORT`, default 8080). Tests: `npm test`. Eval with exit code: `npm run eval` (21 checks: rules, capacity, gate). Container: `Dockerfile`, 192 MB.
-- Limits: a model of security rules, not the Firestore rules language or emulator; the simulator is a first-order estimate. Real use would run the same tests against the real rules file in the emulator in CI.
+- **Simulator:** the busiest moment is three times the average, 40% of fans pre-save and the origin takes 400 requests a second. A counter takes 1 write a second, or 100 behind the queue.
+- **Code tuner:** it searches 640 plans for the cheapest passing one, and returns none when no plan passes.
+- **Privacy:** with a gateway set, it gets the failing tests and fix catalog, or a description of the rush, plus a visitor id from the request headers or connection. The app has no sign-in.
+- **Rules:** this is a model of access rules. It is not a real rules language or emulator.
+- **Data:** the server stores none of your choices.
+- **Not included:** real accounts, real traffic and real orders.
