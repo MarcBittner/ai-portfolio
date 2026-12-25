@@ -21,7 +21,7 @@ All services, releases and traffic are invented, and the cluster is simulated.
 1. Press **Reset demo**. With **R-481** selected, press **Run release checks**. The image scan blocks it. Choose **R-482** and check it: a password written into its manifest blocks it.
 2. Choose **R-483**, press **Run release checks**, then **Deploy canary**. It passes the checks, fails on canary traffic and rolls back. The load booking alert turns to page and an incident opens.
 3. Check **R-484**: the feature is frozen because its service has spent its error budget. Check **R-485**, a reliability fix, then press **Deploy canary**. It ships and the burn rate falls.
-4. Under **Incidents**, type a cause in **Cause and fix** and press **Close incident**.
+4. Under **Incidents**, type a cause of at least 10 characters in **Cause and fix** and press **Close incident**.
 5. Press **Run failover drill**. Set **Standby cluster** to "Scaled to zero (cheaper)" and **Database replica** to the lagging choice, run again, and both are missed.
 
 ## What it does
@@ -81,7 +81,7 @@ uvicorn drayrel.app:app --port 8080
 
 ## Technical details
 
-- **Checks:** the image scan blocks a critical or high finding that has a fix, so one without a fix passes. The policy check asks for two or more replicas, a pod-level non-root setting, and for each main container an image digest, resource limits and a readiness probe entry. Init containers are not read.
+- **Checks:** the image scan blocks a finding marked `critical` or `high` that has a fix, so one without a fix passes. The policy check asks for two or more replicas, a pod-level non-root setting, and for each main container an image digest, resource limits and a readiness probe entry. Init containers are not read.
 - **Alerts:** a service pages when its one hour burn rate is over 14.4 or its six hour rate is over 6. A service that is not paging is marked ticket when its six hour rate is over 1.
 - **Drill:** the targets are 30 minutes to recover and 5 minutes of lost data, after rounding to a tenth of a minute. The standby choice changes one step time, and the replica choice changes the data-loss figure.
 - **Privacy:** state is in memory and shared by all visitors, including incident notes, so type nothing private.
