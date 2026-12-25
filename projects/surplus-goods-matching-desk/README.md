@@ -1,50 +1,87 @@
-# Place surplus goods with the right charities, and prove each match was allowed
+# Surplus goods matching desk
 
-[![projects-ci](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![run it locally](https://img.shields.io/badge/run_it-locally-1f6feb)](#run-it)
+[![projects CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![License: Proprietary](https://img.shields.io/badge/license-proprietary-red.svg)](https://github.com/MarcBittner/ai-portfolio/blob/main/LICENSE)
+[![TypeScript](https://img.shields.io/badge/TypeScript-3178C6?logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
+[![React](https://img.shields.io/badge/React-20232A?logo=react&logoColor=61DAFB)](https://react.dev/)
+[![SQLite](https://img.shields.io/badge/SQLite-003B57?logo=sqlite&logoColor=white)](https://sqlite.org/)
 
-A brand has 4,800 cartons of oat milk that expire in nine days. Several charities could use it, but only some have cold storage, valid tax-exempt status on the delivery date, room on their dock this week, and enough shelf life left on arrival. This demo shows the desk that finds them: describe what you need to place in plain words, see which charities pass or fail each check and why, approve a split, follow the shipments, and read the impact report.
+A company with stock it cannot sell has to find charities that can take it in time: some
+have no cold storage, a lapsed tax status or a full dock. This desk checks each charity,
+splits the lot among those that pass and tracks the shipments.
 
+All data is invented, and the date in the app is fixed.
 
-## Try it (about three minutes, once running)
+![A proposed split of one lot with every check shown](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/surplus-goods-matching-desk/docs/main.webp)
 
-1. The page opens with a request typed in: *chilled yogurt or milk in New Jersey*. Press **Find lots**. A model turns the words into filters; the line under the box says which model did it.
-2. Press **Match** on a lot. The desk splits it across charities, nearest and neediest first, and shows every check with its reason. Below that, the charities it **ruled out** and why.
-3. Under **Try to override the checks**, pick Capital Neighbors Aid (its tax-exempt status has lapsed) and press **Approve anyway**. The approval is refused with the reason.
-4. Press **Approve** on a proposed line. A shipment appears; press **Advance** to move it to in transit, then delivered.
-5. The impact report updates: units placed, meals, retail value, charities served, and a stock check that must add up.
+## Try it
 
-## What it is
+1. Start it as in Run it. The first box holds a request for chilled dairy in New Jersey. Press **Find lots**.
+2. Press **Match** on the first lot. You see a proposed split, each check with its reason, and the charities ruled out.
+3. Under **Try to override the checks**, choose the last charity in the list, one whose tax status has lapsed, and press **Approve anyway**. It is refused with the reasons.
+4. Press **Approve** on a proposed line, then **Advance** twice to move the shipment to delivered.
+5. Read the impact report: units placed, meals, retail value, delivered units, charities served and a stock check.
+
+## What it does
+
+The app is one page.
 
 | Part | What it does |
 |---|---|
-| Relational schema | Charities, needs, lots, allocations and an audit table, with foreign keys and check constraints that refuse a negative stock or a lot over-allocated |
-| Compliance checks | Tax-exempt status on the delivery date, category, cold chain, hazardous goods, shelf life at delivery, weekly dock capacity, quantity left |
-| Allocation engine | Splits one lot across the charities that pass every check, ordered by unmet need and distance |
-| The gate | Re-runs every check inside one transaction at approval, so a stale proposal, a double click or a manual override cannot overbook a lot or a charity |
-| Model: search | Turns a plain-words request into filters. Only categories and regions from the known lists are accepted; anything else falls back to keyword rules, and the page says so |
-| Model: briefing | Writes a short note on the split. A note naming a charity or quoting a figure that is not in the plan is replaced by a template |
-| Shipments and impact | Status tracking, and a report computed by SQL from the allocations |
+| Search | Turns a plain request into filters on category, cold storage, region and days to expiry |
+| Matching | Splits one lot across passing charities, ranked by unmet need and distance |
+| Checks | Tax status on the delivery date, category, cold storage, hazardous goods, shelf life, pallet capacity and quantity left |
+| Shipments and impact | Moves each shipment along and reports totals from the database |
+| Audit trail | Shows the latest approvals, rule refusals and shipment status changes |
 
-## Checks
+## How the AI is kept honest
 
-`npm run eval` reads five sample requests and runs 100 seeded random sequences of valid and invalid approvals. After each sequence stock must add up, no charity may be over capacity, and no rule may be broken. The tests also confirm those runs fail when the checks are bypassed, so they can catch a regression.
+A model is optional. Without one, keyword rules read the request and a template writes the note.
+
+- **A model cannot add a category or region.** A reply naming one that is not on the known list is thrown away whole and the keyword rules are used. A reply can still pick the wrong value from the list.
+- **The note on a split is checked.** It must name at least one of the plan's charities and use only digit groups found in the plan or its counts. Numbers written as words are not checked. It can still attach a right number to the wrong charity, or add a name that is not there.
+- **Approval runs the checks again.** The check and the stock update happen in one transaction, so two approvals cannot take more than the lot holds. The check does not compare the amount with what the charity asked for.
+- **The model decides nothing about who may receive.** Those checks are code. The model only reads the request and words the note.
+
+![An override refused, with the reasons](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/surplus-goods-matching-desk/docs/after.webp)
+
+## Architecture
+
+```mermaid
+flowchart LR
+  B[React page] --> S[Node HTTP server]
+  S --> C[Checks and allocation]
+  C --> D[(In-memory SQLite)]
+  S -->|optional| M[Model gateway]
+```
+
+## Stack
+
+| Layer | Choice |
+|---|---|
+| App | TypeScript run directly by Node, React built with esbuild |
+| Data | SQLite built into Node, held in memory |
+| AI | A chat endpoint behind LLM_GATEWAY_URL, not needed to run |
+| Tests | The Node test runner and a small evaluation script |
 
 ## Run it
 
-Needs Node 22.18 or later.
+Needs Node 22.18 or newer. Run this from the project folder.
 
 ```bash
-cd projects/surplus-goods-matching-desk
-npm ci && npm run build && npm start   # http://localhost:8080
-npm test && npm run typecheck && npm run eval
+npm ci
+npm run build
+npm start   # http://localhost:8080
 ```
 
-Set `LLM_GATEWAY_URL` to an OpenAI-compatible gateway to turn the model on; without it the desk uses the keyword rules and templates and labels them.
+Run npm test, npm run typecheck and npm run eval to check it. The evaluation reads five
+sample requests and runs 100 random sequences of approvals.
 
 ## Technical details
 
-- TypeScript on Node 22 (type stripping, no transpile step for the server), React 18 and esbuild for the page, embedded SQL (Node's built-in SQLite) so the demo needs no database service and fits a 256 MB container. The DDL is plain relational SQL with constraints; the only dialect-specific parts are the autoincrement keys and the comma-joined category list.
-- One shared database for all visitors; requests that touch it are queued and the body size is capped.
-- Approval is one transaction: re-check, a conditional `update lots set remaining = remaining - n where remaining >= n`, insert, audit row.
-- Shelf life is measured at the delivery date, which is today plus transit days from the lot's region to the charity's.
-- Models answer through the gateway with a timeout; any error, offline tier or unusable reply falls back to the built-in path and is labelled.
+- **Privacy:** there is no sign-in. All visitors share one database, and any of them can approve, advance or press **Reset demo data**.
+- **Capacity:** pallets already booked count against a charity's weekly limit, and the demo never starts a new week.
+- **Limits:** a request body over 8 KB is refused, and a search text is cut to 300 characters.
+- **Model:** a slow, failed or unusable reply falls back to the built-in path, and the page says which one wrote the result.
+- **Not included:** real charities, carriers, tax lookups and a stored database.
