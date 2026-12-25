@@ -1,35 +1,87 @@
-# pr-review-mentoring-desk
+# PR Review and Mentoring Desk
 
-[![CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![run it locally](https://img.shields.io/badge/run_it-locally-1f6feb)](#run-it)
+[![projects CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![License: Proprietary](https://img.shields.io/badge/license-proprietary-red.svg)](https://github.com/MarcBittner/ai-portfolio/blob/main/LICENSE)
+[![JavaScript](https://img.shields.io/badge/JavaScript-F7DF1E?logo=javascript&logoColor=black)](https://developer.mozilla.org/docs/Web/JavaScript)
+[![React 18](https://img.shields.io/badge/React-18-61DAFB?logo=react&logoColor=black)](https://react.dev/)
+[![Express](https://img.shields.io/badge/Express-000000?logo=express&logoColor=white)](https://expressjs.com/)
+[![Vite](https://img.shields.io/badge/Vite-646CFF?logo=vite&logoColor=white)](https://vite.dev/)
 
-Live: https://pr-review-mentoring-desk-demo.tanglement.dev
+A senior engineer reviewing a junior's change wants them to learn, not only to fix.
+This app flags risky lines, asks for a written explanation of each serious one before
+approval, and then keeps a short record of the design decision.
 
-![review findings with mentoring comment boxes](docs/screenshot.png)
+The sample code and people are invented.
 
-A junior engineer opens a code change with real problems, and a senior engineer has to catch them, explain why they matter and record what was decided. This tool finds the risky lines, will not let the change be approved until each serious finding has an explanation, and keeps a short design record. The sample code and people are invented.
+![A review with its findings, each with advice and a comment box](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/pr-review-mentoring-desk/docs/main.webp)
 
 ## Try it
 
-1. Press **Load: Add session reminder endpoint**, then **Run review**. You see 8 findings, 7 of which need an answer.
-2. Press **Approve** straight away. It is refused because findings are still unanswered.
-3. Write a comment on each blocker and major finding and press **Add comment**. A comment under 10 characters is rejected with a message naming the problem.
-4. Press **Approve** again. It succeeds and a design record form appears. Edit it and press **Save and accept**.
-5. Press **Load: Validate and test the reminder window**, then **Run review**, to see a clean change with no findings.
+1. Start it as in Run it and open the page. Press the button "Load: Add session reminder endpoint", then **Run review**. The page shows 8 findings, 7 of which need an answer.
+2. Press **Approve** straight away. It is refused, and the unanswered findings are listed by id.
+3. Write a comment under each blocker and major finding and press **Add comment**. A comment such as "ok" is refused.
+4. Press **Approve** again. A design record form appears, already filled in. Press **Save and accept**.
+5. Press "Load: Validate and test the reminder window", then **Run review**, to see a change with no findings.
+
+## What it does
+
+| Part | What it does |
+|---|---|
+| Pull request | Takes a title and a unified diff, or one of two samples |
+| Review | Lists findings with file, line, severity and advice |
+| Mentoring comments | One box under each unanswered blocker or major finding |
+| Design decision | A form with title, context, decision, alternatives and consequences |
 
 ## Why it is built this way
 
-- The approval rule makes the reviewer explain, which is the mentoring, not just a list of errors.
-- The checks are fixed pattern rules on added lines only, so results are repeatable and each points to a file and line. They help a human reviewer and do not replace one.
-- Errors name the field that failed, and a business rule refusal is a 409, so a caller can act on it.
+- **Approval asks for explanations.** The server refuses an approval while a blocker or major finding has no comment. It counts characters, not quality: 10 letters are enough.
+- **The checks are fixed rules.** Six patterns look at added lines. A risk written another way can be missed, and a harmless line can be flagged.
+- **Input is checked.** `/api/reviews` answers a missing title with an HTTP 400 naming the field, and so does a short comment. A blocked approval gets a 409 listing the open findings.
+- **The record is checked for length.** Each of the five fields is checked for a length of 10.
+
+![The approved review with the design record form](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/pr-review-mentoring-desk/docs/after.webp)
+
+## Architecture
+
+```mermaid
+flowchart LR
+  B[React page] -->|JSON| A[Express API]
+  W[Webhook caller] --> A
+  A --> N[Rule analyzer]
+  A --> M[(In-memory reviews and records)]
+```
+
+## Stack
+
+| Layer | Choice |
+|---|---|
+| Language | JavaScript |
+| Front end | React 18 built with Vite |
+| Server | Express on Node.js |
+| Storage | In memory |
+| Model | None |
+| Tests | Node's built-in test runner |
+
+## Run it
+
+Needs Node.js. The Dockerfile uses 20.
+
+```bash
+npm install
+npm test
+npm run build
+npm start   # http://localhost:8080
+```
+
+Run these in the project folder. Set `PORT` to use another port.
 
 ## Technical details
 
-- React front end, Node 20 with Express 4, in-memory store, multi-stage container.
-- `server/analyzer.js` parses the diff and holds the rules: SQL built by joining strings, a secret in source, personal data in logs, unchecked request body, promise without a catch, leftover console output, no test in the change.
-- REST API with an OpenAPI summary at `/api/openapi.json` and a pull request webhook at `/api/webhooks/pull-request`.
-- `npm test` covers diff parsing, the rules, the approval gate, error handling, the webhook and the design record.
-- Not included: a database (a restart empties it), sign-in, a live connection to a code host, any language model.
-
-```sh
-docker build -t pr-review-mentoring-desk . && docker run -p 8080:8080 pr-review-mentoring-desk
-```
+- **Rules include:** SQL built by joining strings, a credential in the source, personal data in a console log, a request body field used directly and a promise chain without a catch on the same line.
+- **API:** reviews, comments, decisions and design records under `/api`, with a short OpenAPI summary at `/api/openapi.json`.
+- **Webhook:** `/api/webhooks/pull-request` takes `opened` and `synchronize` events that carry a title and a diff. It does not check a signature.
+- **Privacy:** there is no sign-in, so anyone who reaches the server can list reviews and records.
+- **Data:** a restart empties everything. JSON request bodies are limited to 200kb.
+- **Limits:** the API accepts a design record without an approved review. The page only offers the form after approval.
+- **Not included:** a database, a connection to a code host, and any language model.
