@@ -4,7 +4,7 @@
 - "Verdicts and scopes come from rules and a small classifier." | src/botdetect/detect.py:177 | Read run(); no model call in it.
 - "The limit: the language model's text is shown even when a check on it fails, with a note of what failed." | src/botdetect/narrate.py:56 | Read validate() and note().
 - "Cited ids and numbers are checked." | src/botdetect/narrate.py:56 | pytest.
-- "The limit: 1, 2 and 3 are skipped, digits inside the example ids count as facts, an id in another form and a number in words are not checked, and a real number used wrongly passes." | src/botdetect/narrate.py:60 | Read the two regular expressions.
+- "The limit: 1, 2 and 3 are skipped, digits inside an `[acct:ID]` tag or inside the example ids are not listed, an id in another form and a number in words are not checked, and a real number used wrongly passes." | src/botdetect/narrate.py:60 | Read the two regular expressions.
 - "Exemptions rest on what an account is." | src/botdetect/detect.py:22 | summary: 15 exempt, 4 unverified crawler claims not exempt.
 - "The limit: an exempt account is not flagged whatever it does." | src/botdetect/detect.py:203 | Read the verdict loop: exempt wins.
 - "The limit: every member of the scraper group gets the hard action." | src/botdetect/enforce.py:33 | propose S1 in both campaigns: 0 soft.

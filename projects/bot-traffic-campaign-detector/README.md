@@ -37,7 +37,7 @@ All accounts, addresses and repos are invented. Enforcement is simulated.
 ## How the AI is kept honest
 
 - **The model writes the note; code decides who is flagged.** Verdicts and scopes come from rules and a small classifier. The limit: the language model's text is shown even when a check on it fails, with a note of what failed.
-- **Cited ids and numbers are checked.** A cited `[acct:ID]` from outside the case is replaced, and digit runs not found in the facts are listed. The limit: 1, 2 and 3 are skipped, digits inside the example ids count as facts, an id in another form and a number in words are not checked, and a real number used wrongly passes.
+- **Cited ids and numbers are checked.** A cited `[acct:ID]` from outside the case is replaced, and digit runs not found in the facts are listed. The limit: 1, 2 and 3 are skipped, digits inside an `[acct:ID]` tag or inside the example ids are not listed, an id in another form and a number in words are not checked, and a real number used wrongly passes.
 - **Exemptions rest on what an account is.** A registered account with token sign-in is exempt, and so is a crawler whose requests nearly all carry its name and come from a verified range. The limit: an exempt account is not flagged whatever it does.
 - **Weaker evidence gets a challenge.** The hard action needs two kinds of link or a high anomaly score. The limit: every member of the scraper group gets the hard action.
 - **Labels stay out of the rules.** The links and thresholds do not read the generator's labels. The limit: the classifier is trained on the labels of a third of campaign 1, so its campaign 1 scores are not independent of them.

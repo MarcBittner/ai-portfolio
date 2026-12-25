@@ -1,5 +1,6 @@
 # Review gate for AI-written browser-agent code
 
+![Live demo: none](https://img.shields.io/badge/live%20demo-none-lightgrey)
 [![projects CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
 [![License: Proprietary](https://img.shields.io/badge/license-proprietary-red.svg)](https://github.com/MarcBittner/ai-portfolio/blob/main/LICENSE)
 ![Python](https://img.shields.io/badge/Python-3776AB?logo=python&logoColor=white)
@@ -9,8 +10,9 @@ A coding agent changes a small script that runs on web pages and collects device
 fraud detection. Someone has to check that change before it ships. This app checks it against
 written rules and turns away a review that misses a problem or invents one.
 
-There is no live demo at present; run it locally with the commands below. All code under review
-is invented, and sending a review is simulated.
+**Live demo: [none at present, see Run it](https://github.com/MarcBittner/ai-portfolio/tree/main/projects/browser-agent-change-review-gate#run-it)**
+
+All code under review is invented, and sending a review is simulated.
 
 ![A code change with its findings and the checks on the review](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/browser-agent-change-review-gate/docs/main.webp)
 
