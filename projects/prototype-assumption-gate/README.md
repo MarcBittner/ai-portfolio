@@ -33,13 +33,13 @@ The teams, scientists and milestones are invented.
 | Check | Under the board: each check, who wrote it, the measured value, the limit and the result |
 | Release records | Fingerprints of what shipped |
 
-The three problems are an orbit integrator, a heat solver and a radioactive decay count run across workers.
+The three problems are an orbit integrator, a heat solver and a radioactive decay count.
 
 ## Why it is built this way
 
 - **The assumption is code, with its reason beside it.** The engineer's test and the physicist's checks run on the same rewrite. The limit: a check guards what it measures, so an unwritten assumption goes unguarded.
 - **The server decides what can ship.** A request from a script for a broken rewrite gets the same refusal as the button. The limit: there is no sign-in, so anyone can promote a passing rewrite or reset the records.
-- **A release record holds three fingerprints.** They cover the solver function, the check limits and the results. The limit: changes to helper code or to how a check measures are not in the first two.
+- **A release record holds three fingerprints.** They cover the solver function, the check limits as displayed and the results. The limit: changes to helper code or to how a check measures are not in the first two.
 - **No language model decides.** The checks are arithmetic with fixed seeds. The limit: the limits themselves are a person's judgement.
 
 ![The heat solver with a bigger step, showing two broken checks](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/prototype-assumption-gate/docs/after.webp)
@@ -51,9 +51,9 @@ flowchart LR
   B[Browser] --> A[FastAPI app]
   A --> G[Gate: runs each check]
   G --> P[Prototype and rewrite solvers]
-  G --> D{All checks hold?}
+  G --> D{Rewrite with all checks holding?}
   D -->|yes| R[(Release records in memory)]
-  D -->|no| X[Blocked, checks named]
+  D -->|no| X[Refused]
 ```
 
 ## Stack
@@ -81,7 +81,7 @@ Then open http://localhost:8080.
 ## Technical details
 
 - **Solvers:** velocity Verlet and Runge-Kutta 4 for the orbit, explicit and implicit finite differences for heat, and a seeded Monte Carlo for decay.
-- **Checks:** results are computed when first asked for and then cached. A prototype is the reference and cannot be released.
+- **Checks:** results are computed when first asked for and then cached. A prototype cannot be released.
 - **Records:** one per problem, the latest passing promotion. They are kept in memory and shared by visitors.
-- **Privacy:** there is nothing to type in and no code upload.
+- **Privacy:** the page has no text box and takes no code upload.
 - **Not included:** sign-in, a database, a release pipeline and running a visitor's own solver.

@@ -7,7 +7,7 @@
 
 A small team builds two versions of a feature and must pick one. Trying a few examples
 can fool you. This app scores both versions on the same labelled messages and says whether
-the gap is real or luck, and how many more examples you would need to know.
+the gap is real or luck, and how many examples you would need to know.
 
 There is no hosted demo; run it on your own machine. All messages are invented.
 
@@ -18,7 +18,7 @@ There is no hosted demo; run it on your own machine. All messages are invented.
 1. Press **Support inbox triage**. At 200 cases version A scores 62.5% and version B 85.0%, and the verdict is that B is better.
 2. Press **20 (a day)**. The same two versions now read "Not enough evidence yet", with an estimate of the cases needed.
 3. Press **Inbound lead qualification**, then **60**, then **200**. The verdict moves from no significant difference to B is better.
-4. Press **Run model on 12 cases**. With a model gateway set, a model labels 12 messages. Without one, the page says none is configured.
+4. Press **Run model on 12 cases**. It needs a model gateway. Without one, the page says none is configured. Six presses are allowed per visitor address.
 5. Press **Run the A/A and power check** to see how often the test calls a winner between two equal versions.
 
 ## What it does
@@ -33,12 +33,12 @@ There is no hosted demo; run it on your own machine. All messages are invented.
 
 ## How the AI is kept honest
 
-The model is the optional third version. The same checks judge it as judge the others.
+The model is the optional third version. It is compared with B by the same two tests, on 12 cases.
 
 - **Versions are compared case by case.** The verdict needs an exact McNemar test below 0.05 and a paired bootstrap interval that excludes zero. The limit: it measures accuracy only, on generated messages.
-- **A small sample comes with a size estimate.** The page estimates the cases needed to confirm the gap at 80% power. The limit: the estimate uses the gap just seen, which is noisy when cases are few, and a zero gap gives none.
+- **The main result comes with a size estimate.** For A against B, the page estimates the cases needed to confirm the gap at 80% power. The limit: the estimate uses the gap just seen, which is noisy when cases are few, and a zero gap gives none.
 - **The test is checked against itself.** Two classifiers trained on different data are compared on 200 fresh datasets per idea, and the check fails above a 15% false alarm rate. The limit: that bar is looser than the usual 5%.
-- **A model reply counts only if it names one label.** Replies with no label or two labels, and failed calls, are scored wrong. The limit: the page shows the tier the gateway reports and cannot confirm it.
+- **A model reply counts only if it names one label.** A text reply with no label or two labels is scored wrong. The limit: the app cannot confirm which model answered.
 
 ![The check of how often the test calls a false winner](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/prototype-ab-significance-lab/docs/after.webp)
 
@@ -82,6 +82,6 @@ Then open http://localhost:8080. Set `LLM_GATEWAY_URL` to use a model.
 - **Data:** a seeded generator gives each message one or two words of its class, two noise words and, about half the time, a word from another class. Labels come from the generator.
 - **Version A** uses the first three words of each class, taken from the generator's own lists. Both versions are simple on purpose; the subject is the test.
 - **Version B** is multinomial naive Bayes with add-one smoothing.
-- **Model calls:** each reply is capped at 6 tokens, with four requests at a time. Six runs are allowed per visitor address, taken from a request header that a caller can change.
+- **Model calls:** each reply is capped at 6 tokens, with up to four requests at a time in each run. A caller can get round the six-press limit by changing a request header.
 - **Privacy:** messages sent to the model are the invented ones. No input box takes your text.
 - **Not included:** your own data, saved results, sign-in and tests of cost or speed.
