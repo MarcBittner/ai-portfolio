@@ -1,37 +1,91 @@
-# fund-allocation-parity
+# Capital call allocation, old calculation against new
 
-[![CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![Live demo](https://img.shields.io/badge/live-demo-2ea44f)](https://fund-allocation-parity.demo.tanglement.ai)
+[![projects CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![License: Proprietary](https://img.shields.io/badge/license-proprietary-red.svg)](https://github.com/MarcBittner/ai-portfolio/blob/main/LICENSE)
+[![C#](https://img.shields.io/badge/C%23-512BD4?logo=dotnet&logoColor=white)](https://learn.microsoft.com/dotnet/csharp/)
+[![ASP.NET Core](https://img.shields.io/badge/ASP.NET_Core-512BD4)](https://learn.microsoft.com/aspnet/core/)
+[![React 18](https://img.shields.io/badge/React-18-61DAFB?logo=react&logoColor=black)](https://react.dev/)
+[![SQLite](https://img.shields.io/badge/SQLite-003B57?logo=sqlite&logoColor=white)](https://sqlite.org/)
 
-Live: https://fund-allocation-parity-demo.tanglement.dev
+A private markets fund asks its investors for money in "capital calls". Moving that
+calculation from an old desktop program to a new service can change amounts without anyone
+noticing. This app runs both ways of calculating side by side, splits each changed line total by cause, and holds back posting until each cause has a written decision.
 
-![capital call allocation screen](docs/screenshot.png)
+**Live demo: [fund-allocation-parity.demo.tanglement.ai](https://fund-allocation-parity.demo.tanglement.ai)**
 
-A private markets fund asks its investors for money in capital calls. The calculation that splits each call often lives inside an old desktop program, and moving it into a new service can change amounts without anyone noticing. This demo runs the old and new calculations side by side, names the cause of every difference, and blocks the switch until each one has a written decision. Posted amounts can be traced and replayed later. The fund, investors and figures are invented.
+The fund, the investors and the figures are invented.
+
+![The capital call screen with the trace of one amount](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/fund-allocation-parity/docs/main.webp)
 
 ## Try it
 
-1. On **Capital call**, pick **Q2 2026 call: Project Birch**. Click the **Investment** amount for Northfield Teachers Pension. The **Trace** box shows the formula, the value before rounding and the penny adjustment.
-2. Open **Old vs new**. Under **Excused investors**, type a reason of at least 10 characters and press **Keep desktop behaviour**. The blocker list says **Q2 2026 call does not reconcile** and how much it is short.
-3. Under each of the three causes, type a reason and press **Adopt new behaviour**. The banner changes to **New service cleared**.
+Visitors share one workspace, so start with **Reset sample data**.
+
+1. On **Capital call**, the Q2 2026 call is selected. Click the **Investment** amount for Northfield Teachers Pension. The trace shows the formula, the value before rounding and the penny adjustment.
+2. Open **Old vs new**. Under Excused investors, type a reason of at least 10 characters and press **Keep desktop behaviour**. The blocker list says the Q2 2026 call does not reconcile: 3,648,648.65 short.
+3. Under each of the three causes, type a reason and press **Adopt new behaviour**. The banner changes to say the new service is cleared.
 4. Open **Capital call** and press **Post this call**. The button changes to **Posted**.
-5. Open **Posted runs**. Press **Correct commitment** (Okafor Family Office, 20000000), then **Replay**: the posted lines still match to the cent, and the lines that would differ today are listed. Press **Try to overwrite** and the database refuses.
+5. Open **Posted runs**. Press **Correct commitment** (Okafor Family Office and 20000000 are filled in), then **Replay**. The posted lines match to the cent, and the lines that would differ today are listed. Press **Try to overwrite** and the database refuses.
+
+## Screens
+
+| Screen | What it does |
+|---|---|
+| Capital call | Splits one call into management fee, investment and expenses per investor, with a trace for a clicked amount |
+| Old vs new | Three causes of difference, a decision box for each, the blockers, and the difference per investor |
+| Posted runs | Change a commitment, replay a posted run, try to overwrite it |
 
 ## Why it is built this way
 
-- Differences are split by switching one behaviour at a time, so the parts always add up to the whole difference. Nothing is left as "unexplained".
-- Money is `decimal`, and leftover cents go to the largest remainders, so the lines of a call add up exactly and the same inputs always give the same result.
-- A posted run stores its own inputs and rules, not just its amounts. It can be replayed after commitments change. Database triggers refuse updates and deletes, and each record is hashed with the one before it.
-- The switch is a gate with reasons, not a flag. Keeping old behaviour is allowed when the fund agreement calls for it, but not when it leaves a call short.
+- **Changed line totals are split by cause.** The code turns on one behaviour at a time, in a fixed order, so the parts add up to the whole difference. A different order could give different parts. A line is listed only when a cause changes its total, so money moving between its parts alone does not show.
+- **Posting waits for decisions.** The server refuses to post until the three causes each have a written reason and the calls reconcile. Keeping old behaviour is allowed, but not when it leaves a call short or over. The app does not judge what the reason says.
+- **Leftover cents are placed by rule.** Money is `decimal`. With the new rounding, shares are rounded down and the leftover cents go to the largest remainders, so the same inputs give the same lines. Keeping the old rounding switches this off.
+- **A posted run can be replayed.** It stores its own fund data and rules, not only the amounts, so a later commitment change does not alter the replay.
+- **The database refuses updates and deletes of posted runs.** Triggers do this. They do not cover every way of writing to the file, such as replacing a row. **Reset sample data** still removes the whole database file, so this demo is not a permanent record.
+
+![The old and new calculations compared, with a decision recorded for a cause](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/fund-allocation-parity/docs/after.webp)
+
+## Architecture
+
+```mermaid
+flowchart LR
+  B[React screens] -->|JSON| A[ASP.NET Core API]
+  A --> D[Desk: fund data and decisions in memory]
+  D --> E[Engine: one calculation, three switches]
+  D --> P[Parity: compare and gate]
+  P --> E
+  D --> S[(SQLite posted runs)]
+```
+
+## Stack
+
+| Layer | Choice |
+|---|---|
+| Server | C#, ASP.NET Core minimal API |
+| Store | SQLite through `Microsoft.Data.Sqlite` |
+| Screens | React 18, TypeScript, Vite |
+| Tests | xUnit for the calculation, gate and API; Vitest for amount formatting |
+
+## Run it
+
+Needs the .NET 8 SDK and Node.js.
+
+```bash
+cd projects/fund-allocation-parity
+dotnet test tests/FundAllocation.Tests
+cd web && npm ci && npm test && npm run build -- --outDir ../src/FundAllocation.Api/wwwroot && cd ..
+ASPNETCORE_URLS=http://localhost:8080 dotnet run --project src/FundAllocation.Api
+```
+
+Then open `http://localhost:8080`. A `Dockerfile` builds the same app as one image.
 
 ## Technical details
 
-- C# and ASP.NET Core 8 minimal API. SQLite through `Microsoft.Data.Sqlite` for posted runs.
-- React 18 and TypeScript, built with Vite.
-- The calculation is a pure function of fund data and three rule switches (`Engine.cs`). The "desktop" side is the same function with the switches off, not a real desktop program.
-- Tests: xUnit for the calculation, the gate and the API, and Vitest for amount formatting. Both run in CI.
-- One Docker image. Data resets on restart, and visitors share it.
-- Not included: sign-in, a WPF client, fund waterfalls, equalisation, currencies, or a separately deployed calculation service.
-
-```sh
-docker build -t fund-allocation-parity . && docker run -p 8080:8080 fund-allocation-parity
-```
+- **The old side:** it is the same calculation with the three switches off (`Engine.cs`), not a real desktop program.
+- **Data:** seven investors and three calls, written in `Sample.cs`.
+- **State:** fund data and decisions live in memory. A restart or a reset starts over.
+- **Hashes:** each posted run is hashed with the previous run's hash, or a fixed word for the first. Replay checks that one record's stored inputs against its hash. It does not walk the whole chain, and the hash does not cover the stored total.
+- **Privacy:** there is no sign-in, and what one visitor decides the others see.
+- **Commitment changes:** accepted from 1,000,000 to 500,000,000.
+- **Not included:** fund waterfalls, equalisation, currencies, or a separate calculation service.
