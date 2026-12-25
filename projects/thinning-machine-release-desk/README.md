@@ -40,7 +40,7 @@ A model writes the decision being asked for. Code computes the measurements, the
 - **A release is judged condition by condition.** Each of five conditions must meet four error rules. The limit: a real site has more conditions.
 - **A diameter can be withheld.** Release 3.1 reports no number when its fit covers under 62 degrees of bark. The limit: a confident wrong fit can still get through.
 - **Some machines wait.** A camera that has drifted over 2 percent or an upload backlog of over 24 hours keeps a machine out of the rollout. The limit: other faults do not.
-- **Some unsupported drafts are replaced.** A draft gets fixed text instead if it has an unlisted number standing alone, or an unlisted id of two capitals, a hyphen and two digits. The limit: numbers written as words and most of the reasoning are not checked.
+- **The model only writes the ask.** The measurements, the release gate and the season plan are computed without it.
 - **The measurement is computed from points.** Release 3.0 fits one circle to each slice. Release 3.1 first drops points off the bark. The limit: the points are generated and show the method, not field accuracy.
 
 ![The release check table for a candidate](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/thinning-machine-release-desk/docs/after.webp)
@@ -83,7 +83,7 @@ Open http://127.0.0.1:8080. Without `LLM_GATEWAY_URL` the note is fixed text.
 
 ## Technical details
 
-- **Rules.** Average error within 0.5 in, 9 in 10 measured stems within 1.5 in, at most 15% not measured and at most 6% on the wrong side of the 16 inch limit.
+- **Rules.** The release check tab shows the four error limits next to each result.
 - **Plan.** A 20 week season, six teams and nine pieces of work. New hires start in week 5.
 - **Note limit.** The server asks the model at most 120 times an hour, then uses the fixed text.
 - **Privacy.** With the model on, the week's facts and your network address go to the gateway.
