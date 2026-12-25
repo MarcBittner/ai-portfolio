@@ -1,46 +1,92 @@
-# site-alarm-ticket-triage
+# Site alarm ticket triage
 
-An alarm desk for a network of remotely operated data centers. Five sites raise alarms at once: a UPS drops to battery, a gateway goes silent, a door is forced, a badge reader flaps. The desk reads the message queue, groups the alarms into root causes, opens one ticket per cause with an SLA clock, and drafts the ticket text for the on-call engineer.
+[![Live demo](https://img.shields.io/badge/live-demo-2ea44f)](https://site-alarm-ticket-triage.demo.tanglement.ai)
+[![projects CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![License: Proprietary](https://img.shields.io/badge/license-proprietary-red.svg)](https://github.com/MarcBittner/ai-portfolio/blob/main/LICENSE)
+[![Python 3.11](https://img.shields.io/badge/Python-3.11-3776AB?logo=python&logoColor=white)](https://www.python.org/)
+[![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
+[![Pydantic](https://img.shields.io/badge/Pydantic-E92063?logo=pydantic&logoColor=white)](https://docs.pydantic.dev/)
 
-**Live:** https://site-alarm-ticket-triage.demo.tanglement.ai. All sites, equipment and alarms are synthetic and fictional.
+When one power unit fails in a data center, many alarms arrive at once and the on-call engineer
+has to find the cause among them. This app reads the alarm queue, groups alarms by root cause
+and opens one ticket per cause with a response deadline.
 
-## Try this (about 3 minutes)
+**Live demo: [site-alarm-ticket-triage.demo.tanglement.ai](https://site-alarm-ticket-triage.demo.tanglement.ai)**
 
-1. Press **1. Replay the storm**. The queue delivers about 55 messages: some are redelivered duplicates, two are malformed and go to a dead-letter list. What is left, 48 alarms, becomes 9 tickets.
-2. Press **2. Open the Ashburn power ticket**. One UPS fault explains the PDU undervoltage, the hot rack and a silent sensor. Five alarms, one ticket, raised to P1 because a rack is heating up. The tree shows which alarm is the root and which are consequences.
-3. Press **3. Draft its text with AI**. A model adds one plain sentence to the ticket text. The page says which model answered, and says so when its text was thrown away because it named other equipment or invented a number.
-4. Press **4. Planned test at Dallas**. A UPS battery test is inside a change window, so its three alarms open no ticket. A door forced open in the same window still does, at P1: security alarms are never suppressed.
-5. Press **5. Let 30 minutes pass**. Unacknowledged tickets past their SLA page their on-call lead once. Acknowledge a ticket first and it is left alone.
-6. Press **6. Show the eval**: 8 generated storms scored against known root causes, and the cases it gets wrong.
+All sites, equipment and alarms are invented.
 
-You can also edit the alarm lines in the box and press **Replay this feed**.
+![Tickets from an alarm storm with one opened](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/site-alarm-ticket-triage/docs/main.webp)
 
-## Why it is built this way
+## Try it
 
-- **The code decides what the root cause is; the model only adds one sentence to the ticket.** Grouping uses the site's dependency tree (UPS feeds PDUs feed racks; a gateway carries its sensors) and a 10-minute causal window. A model never chooses the root cause or the priority.
-- **Model text is checked.** Code writes the facts line and the routing line; the model adds one sentence between them, kept only if it mentions no other equipment and adds no number the facts do not contain. Otherwise the template text is shown and the page says why.
-- **Delivery is at-least-once, so ingestion is idempotent.** Re-sending the storm opens no second ticket. Bad messages are kept with the reason instead of vanishing.
-- **Safety floors.** A door forced open cannot be suppressed by a maintenance window. Every state change is written to a hash-chained audit log.
-- **It shows its misses.** A child alarm that arrives after the causal window opens its own ticket. The eval reports that case rather than hiding it.
+1. Press **1. Replay the storm**. The queue line shows duplicate deliveries dropped and two bad messages set aside, and 48 alarms become 9 tickets.
+2. Press **2. Open the Ashburn power ticket**. One battery fault explains four other alarms, and a rack heating up raises the ticket to P1.
+3. Press **3. Draft its text with AI**. The ticket text appears, with a line saying whether a model or the rules wrote it.
+4. Press **4. Planned test at Dallas**. Three alarms from a planned battery test open no ticket. A door forced open during the same window still does.
+5. Press **5. Let 30 minutes pass**. Four tickets that nobody acknowledged page their on-call lead.
 
-## Run it locally
+**6. Show the eval** scores generated storms and reports how many it got wrong.
 
-```bash
-cd projects/site-alarm-ticket-triage
-./run.sh setup
-./run.sh serve     # http://127.0.0.1:8031
-./run.sh test
-./run.sh eval
+## What it does
+
+- **Alarm queue.** One alarm per line, which you can edit and send again with **Replay this feed**.
+- **Tickets.** Priority, site and root, queue, state and time left.
+- **Ticket detail.** The root alarm, what followed from it, the runbook and the drafted text.
+- **Audit log.** The latest entries of a chained log of ticket events.
+- **Eval.** Results on 8 generated storms with known causes.
+
+## How the AI is kept honest
+
+The rules decide the cause and the priority. A model may add a short sentence to the ticket text.
+
+- **The cause comes from the site's equipment tree.** Within one replay, an alarm can join one higher up the tree that fired up to 10 minutes before it. Some chains of three alarms spread over more than 10 minutes cause a server error.
+- **Code writes the facts and the routing.** The model is given the facts line and its sentence is placed between the two.
+- **The sentence is screened.** It is dropped if it is longer than 300 characters or has a run of digits whose value is not in the ticket's facts. Numbers in words pass, and nothing tests whether it is true.
+- **A forced door gets past planned work.** Other alarm types that start inside a maintenance window, on the equipment it covers, open no ticket.
+
+![A planned battery test suppressed beside a forced door ticket](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/site-alarm-ticket-triage/docs/after.webp)
+
+## Architecture
+
+```mermaid
+flowchart LR
+  Q[Queue messages] --> I[Check and de-duplicate]
+  I --> C[Correlate by equipment tree]
+  C --> T[Ticket store and deadlines]
+  T --> L[Hash-chained log]
+  T --> D[Draft text]
+  D -.->|optional| M[Model gateway]
 ```
 
-Set `LLM_GATEWAY_URL` to use the shared model gateway; without it the page runs on template text.
+## Stack
+
+| Layer | Choice |
+|---|---|
+| App | Python 3.11, FastAPI, Pydantic, Uvicorn |
+| Page | One static HTML file |
+| State | In memory, per page load |
+| AI | Optional model behind a model gateway |
+| Tests | pytest |
+
+## Run it
+
+Needs Python 3.11 or newer. From the project folder:
+
+```bash
+./run.sh setup
+./run.sh test
+./run.sh eval
+./run.sh serve
+```
+
+Then open http://127.0.0.1:8031. Set `LLM_GATEWAY_URL` to use a model; without it the ticket text is the facts and routing lines.
 
 ## Technical details
 
-- Python 3.11, FastAPI, vanilla JS page. No database: tickets live in memory per browser session (`x-session` header, 200 sessions kept), which matches the Oracle contract of a read-only container.
-- `ingest.py`: JSON bodies validated against the site topology; duplicates by alarm id; dead-letter list capped at 500 lines per replay. Models the shape of an SQS consumer with a redrive queue without needing AWS.
-- `correlate.py`: repeats within 120 s merge into one event; maintenance windows cover the named equipment and everything below it; the root is the topmost alarmed ancestor within 600 s; priority = base for the alarm type, one level up for a downstream temperature alarm, one level up for five or more dependents.
-- `tickets.py`: SLA deadlines by priority (15 / 60 / 240 / 1440 min), one escalation per ticket, SHA-256 chained audit records.
-- `evaluate.py`: 4 seeds x 2 variants, ground truth emitted by the generator. Gate: no missed forced-door ticket, no two unrelated roots merged, at least 70 % fewer tickets than one per alarm, every clean variant exact. In the late-child variant the late alarm opens its own ticket in 4 of 4 cases (reported, not gated).
-- LLM: `POST {LLM_GATEWAY_URL}/v1/chat/completions` with `max_tokens` 60; the answer tier and label are shown on the page.
-- Container: `Dockerfile`, `$PORT`, `GET /health`, 256 MB.
+- **Queue rules:** repeated deliveries are dropped by alarm id. Repeats from the same equipment within 120 seconds become one event. A message with a missing field, or an unknown site, equipment or type, is listed with its reason. Up to 500 lines are accepted per replay.
+- **Priority:** set by alarm type, with some tickets raised above that.
+- **Deadlines:** 15, 60, 240 or 1440 minutes from P1 to P4. A ticket is paged once.
+- **Repeat storms:** sending the same storm again in one session opens no new ticket.
+- **Evaluation:** 4 seeds in 2 variants. In the variant with a late alarm, that alarm opens its own ticket in all four runs, and the page lists this as a miss.
+- **Privacy:** no sign-in and no database. Tickets are lost on restart or page reload. If a gateway is set, the app sends it the facts line and a visitor address.
+- **Tests:** they cover ingestion, correlation, suppression, deadlines, the draft screen and the API.
