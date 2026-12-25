@@ -1,6 +1,6 @@
 # Edge Voice SDK Release Bench
 
-[![Live demo](https://img.shields.io/badge/live-demo-2ea44f)](https://edge-voice-sdk-release-bench-demo.tanglement.dev)
+[![run it locally](https://img.shields.io/badge/run_it-locally-1f6feb)](#run-it)
 [![projects CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
 [![License: Proprietary](https://img.shields.io/badge/license-proprietary-red.svg)](https://github.com/MarcBittner/ai-portfolio/blob/main/LICENSE)
 [![Python 3.11](https://img.shields.io/badge/Python-3.11-3776AB?logo=python&logoColor=white)](https://www.python.org/)
@@ -10,8 +10,6 @@ A team ships a voice toolkit to handheld devices and factory computers that may 
 online. Before partners build on it, someone has to know that an update will not break their
 code, that a site can activate a license offline and that a device refuses a bad update. This
 bench checks a model of each.
-
-**Live demo: [edge-voice-sdk-release-bench-demo.tanglement.dev](https://edge-voice-sdk-release-bench-demo.tanglement.dev)**
 
 The toolkit, devices and keys are invented. The signature checks are real.
 
