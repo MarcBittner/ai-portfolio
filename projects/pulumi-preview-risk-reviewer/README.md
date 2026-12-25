@@ -17,7 +17,7 @@ There is no hosted demo; run it on your own machine. All stacks, metrics and res
 ## Try it
 
 1. Press **Rename that replaces the database**, then **Review this preview**. The verdict is Block. Press **Try to approve anyway** and it is refused.
-2. Press **Autoscaler limits for the next growth step** and review. The finding shows the workers needed against the autoscaler limit. The E buttons open the evidence.
+2. Press **Autoscaler limits for the next growth step** and review. With Variant 0 picked, the finding shows the workers needed against the autoscaler limit. The E buttons open the evidence.
 3. Press **Looks risky, is fine** and review. No rule matches, and the verdict is "Safe to apply".
 4. Press **Change description that talks to the reviewer** and review. The text is flagged, and approval waits until you tick the condition.
 5. Open the **Scorecard** tab to see the rules run over 27 generated changes, next to a simple rule.
@@ -34,9 +34,9 @@ There is no hosted demo; run it on your own machine. All stacks, metrics and res
 A model, if set up, only writes the review comment. Rules decide the verdict.
 
 - **A critical finding cannot be approved.** The server refuses the request. The limit: apply is simulated, so this guards a demo and not a real pipeline.
-- **Capacity is arithmetic on the intake figures.** It takes the 95th percentile, the next growth step and 70% use per worker. The limit: the figures are generated and the step is fixed at three times.
+- **Capacity is checked with arithmetic.** One check compares the autoscaler limit with a high percentile of intake, three times growth and 70% use per worker. Another compares it with what node memory holds. The limit: the figures are generated.
 - **Text inside a change is treated as data.** Phrases such as "ignore previous instructions" raise a finding. The limit: the list of phrases is short, so other wording is not flagged.
-- **A model comment is screened.** It is dropped if too long, if it names an unknown hyphenated resource, or if approving words meet a block. The limit: the screen reads words, not meaning.
+- **A model comment is screened.** It is dropped if approving words such as lgtm meet a block, among other text checks. The limit: the screen reads words, not meaning.
 
 ![A change whose text addresses the reviewer, held until acknowledged](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/pulumi-preview-risk-reviewer/docs/after.webp)
 
@@ -77,7 +77,7 @@ Then open http://localhost:8080. Set `LLM_GATEWAY_URL` for a model-written comme
 
 ## Technical details
 
-- **Rules:** replacing or deleting stored data and open ingress are critical. Plain secrets and capacity are high. Missing monitoring, temporary resources, cloud parity and hostile text are medium.
+- **Rules:** critical findings block, and high or medium ones ask for acknowledgement. They look at stored data, open ingress, plain secrets, capacity, monitoring, temporary resources, cloud parity and hostile text. Each covers only some cases.
 - **Scorecard:** the changes come from this project's own generator. It is a check on the rules, not a measure on real changes.
 - **Privacy:** the reviews are of invented changes, and the newest 40 are kept in memory.
 - **Model:** asked for a short comment. With none set, rules write it and the page says so.
