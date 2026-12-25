@@ -6,7 +6,7 @@
 - "A log line alone is not confirmed." | src/helmdebug/engine.py:75 | pytest passed; eval case "log claims OOM, limit is fine" reads blocked
 - "The patch is checked as text." | src/helmdebug/engine.py:102 | app run: patch validated
 - "A change to the settings, if one is needed, and a table of 12 checks" | src/helmdebug/chart.py:136 | printed 12 rows
-- "Eval: 19 labelled scenarios and 7 patch cases" | src/helmdebug/evaluate.py:15 | printed 19 and 7; Eval tab showed the same
+- "19 labelled scenarios and 7 patch cases" | src/helmdebug/evaluate.py:15 | printed 19 and 7; Eval tab showed the same
 - "Generate patch" | src/helmdebug/engine.py:102 | app run: healthy install showed no change
 - "19 labelled scenarios and 7 patch cases" | src/helmdebug/evaluate.py:15 | printed 19 and 7
 - "three sample customers are built in." | src/helmdebug/data.py:110 | app showed three

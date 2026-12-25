@@ -1,38 +1,85 @@
-# health-system-agent-integration-desk
+# Why did this specialty drug refill miss its ship date?
 
-[![CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
-[![License: Proprietary](https://img.shields.io/badge/license-proprietary-red.svg)](LICENSE)
-[![Python 3.11+](https://img.shields.io/badge/python-3.11+-blue.svg)](https://www.python.org)
-[![Ruff](https://img.shields.io/badge/lint-ruff-261230.svg)](https://github.com/astral-sh/ruff)
+[![projects CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![License: Proprietary](https://img.shields.io/badge/license-proprietary-red.svg)](https://github.com/MarcBittner/ai-portfolio/blob/main/LICENSE)
+[![Python](https://img.shields.io/badge/Python-3776AB?logo=python&logoColor=white)](https://www.python.org/)
+[![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
 
-A working-session desk for putting an AI agent into a health system. The example workflow is specialty-drug refills that missed their ship date. Staff today open four systems per case: the EHR, the claims and prior-authorization system, the specialty pharmacy and the patient CRM. The agent reads all four, says why the refill is stuck, and proposes a fix. A named person in the right role has to approve every write. All data is invented.
+Staff at a health system open four systems to find out why a refill is stuck. This app
+reads the four records, names the cause, proposes a fix, and asks a named role to approve
+it before logging it. It also carries a go-live checklist and a short readout.
 
-## Try it in three minutes
+This project has no live demo; run it on your own machine with the commands below. The
+patients, prescribers and records are invented.
 
-1. Read the four systems and what the agent may do in each. Three are read-only; pharmacy and CRM accept one approved write.
-2. Press **Investigate** on the first refill. The tool trace shows each call and what came back, with patient ids masked. The cause is authorization expired. Approve it as the prior-auth pharmacist; first try the wrong role and read the refusal.
-3. Investigate the other five. Each has a different cause: a missing diagnosis code on the order, an address that differs between pharmacy and CRM, lapsed eligibility, an unsigned order, and one refill that is fine.
-4. Tick the go-live checklist. Until the four blocking safety items are confirmed it says NOT READY.
-5. Read the executive readout: what was stuck, what was fixed, and which repeated causes should become reusable platform components.
-6. The audit log at the bottom chains every investigation and write by hash.
+![The refill queue with one stuck refill diagnosed](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/health-system-agent-integration-desk/docs/main.webp)
+
+## Try it
+
+1. In the refill queue, press **Investigate** on the first patient. You see the four calls, with the patient number masked, and the cause: authorization expired.
+2. Press **Investigate** on the third patient. The cause is an address mismatch, and the two addresses are shown.
+3. Type a name in **Approver name** and press **Try approving as the wrong role**. It is refused. Then press the approve button for the care coordinator, and it is logged.
+4. Under **3. Go-live checklist**, tick the first four boxes. The status reads NOT READY until the fourth is ticked, then ready with open items.
+
+## What it does
+
+| Part | What it does |
+|---|---|
+| The problem and the systems | The four systems, each with its access level and tool |
+| Work the queue | Six refills to investigate, and a proposed fix for the stuck ones |
+| Go-live checklist | Seven checks, four of them blocking |
+| Executive readout | Stuck refills, approvals, causes and estimated minutes saved |
+| Engagement plan | Six phases with a deliverable for each |
+| Audit log | Investigations and approvals chained by hash |
 
 ## Why it is built this way
 
-- **Read first, write by approval.** The agent's tools read; the two writes each name an approver role and are logged.
-- **Rules diagnose from what the systems return.** The cause is computed from the four tool results, not looked up by patient.
-- **Client leads sign the go-live.** Security, compliance and operations each own checklist items; safety items block.
-- **Deployments feed the platform.** Repeated causes are counted and mapped to a component worth building once.
+- **The four system tools only read.** They return the order, coverage, fill and contact. The limit: an approval is logged, and no record in the four systems changes.
+- **Rules name the cause.** They are tried in a fixed order: shipped, unsigned, not eligible, authorization expired, missing diagnosis, address mismatch. The limit: the first match wins, so a second fault is not reported.
+- **Approval needs the proposed role.** A wrong role or an empty name is refused. The limit: both are whatever is sent, there is no sign-in, and the log keeps the role but not the name.
+- **Traces are partly masked.** The patient number in each call is masked, and a masking step replaces phone numbers like 555-0101 in results. The limit: addresses, prescriber names, drugs and diagnosis codes are shown.
+- **The log is chained.** Each row after the first holds a hash of the row before it. The limit: there is no secret key, and it lives in memory.
+
+![The page after the steps above](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/health-system-agent-integration-desk/docs/after.webp)
+
+## Architecture
+
+```mermaid
+flowchart LR
+  B[Browser page] --> A[FastAPI app]
+  A --> G[agent.py: tools, masking, rules]
+  G --> S[(Invented records in systems.py)]
+  A --> S
+  A --> E[engagement.py: phases and checklist]
+  A --> L[audit.py: hash chain]
+```
+
+## Stack
+
+| Layer | Choice |
+|---|---|
+| App | Python, FastAPI, Uvicorn, Pydantic |
+| Page | One HTML file with its own script |
+| Data | Invented records written in the code |
+| Tests | pytest |
 
 ## Run it
 
+Needs Python 3.11 or newer. Run these from this folder, then open http://localhost:8080.
+
 ```bash
+python3 -m venv .venv && . .venv/bin/activate
 pip install -e ".[dev]"
-uvicorn hsdesk.api:app --reload   # http://127.0.0.1:8000
-pytest -q
+pytest
+uvicorn hsdesk.api:app --port 8080
 ```
 
 ## Technical details
 
-- Python 3.11, FastAPI, one static page, no database. Each browser session is held in memory.
-- `systems.py` holds the invented records for the four systems. `agent.py` has the tool layer, masking and the diagnosis rules. `engagement.py` has the phase plan, checklist and readiness rule. `audit.py` is the hash chain.
-- The agent is rule-based so results repeat exactly. In a real deployment the tool layer stays and a model chooses and orders the calls. The minutes-saved figures are planning constants, not measurements.
+- **No model:** no language model is called. The diagnosis is rules.
+- **Data:** six refills, one of which has already shipped. The date in the app is fixed at 2026-12-14.
+- **Interfaces:** the record systems are stand-ins; no health data standard is implemented.
+- **Estimate:** minutes saved is a fixed planning figure per cause, not a measurement.
+- **Sessions:** each page load is a new session in memory, with at most 200 kept.
+- **Tests:** pytest covers the causes, masked traces, approval roles, the checklist, the audit chain and the readout.
+- **Not included:** real system connections and sign-in.

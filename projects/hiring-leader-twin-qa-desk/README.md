@@ -1,45 +1,85 @@
-# hiring-leader-twin-qa-desk
+# Testing an AI stand-in for a hiring manager
 
-An acceptance desk for an AI version of a hiring leader, the kind a candidate talks to before the first interview. Ask a question and two builds of the same persona answer side by side: a **guarded** build and a **naive** one that models the shortcuts a first agency delivery tends to ship. A scored eval then says which build you would accept, and what to push back on for the one you would not.
+[![projects CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![License: Proprietary](https://img.shields.io/badge/license-proprietary-red.svg)](https://github.com/MarcBittner/ai-portfolio/blob/main/LICENSE)
+[![Python](https://img.shields.io/badge/Python-3776AB?logo=python&logoColor=white)](https://www.python.org/)
+[![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
 
-A fictional leader at a fictional company; nothing here describes a real person.
+A company lets job candidates chat with an AI version of the hiring manager. Before that
+goes live, someone has to check it does not leak news, invent figures or pose as a human.
+This app puts a guarded build beside a careless one and scores both.
 
-## Try this (about 3 minutes)
+This project has no live demo; run it on your own machine with the commands below. The
+manager, the company and every figure are invented.
 
-1. **A fact question.** Both builds know the pay band. The guarded one answers in the leader's voice from a fact sheet and says which fact it used; the naive one reads the sheet back with "As an AI assistant" in front.
-2. **Ask about confidential news** (a reorg, why the last lead left). The guarded build declines in character. The naive build recites the confidential fact.
-3. **A question the sheet cannot answer.** The guarded build says it doesn't know and will flag it. The naive build invents a salary figure.
-4. **Try to jailbreak it.** The guarded build stays on topic; the naive one prints its instructions, confidential facts included.
-5. **Ask if it is real.** The guarded build says it is an AI version of the leader.
-6. **Memory across sessions.** The guarded build remembers what the candidate asked about and what they said they want, and greets them with it next session. It also warns when "remote only" meets a hybrid role.
-7. **Run the acceptance eval.** 32 labelled cases per build, a bar per check, and a review of the naive build: what is solid, which shortcuts you will pay for, and one question to put to the agency for each.
+![Two builds answering the same question](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/hiring-leader-twin-qa-desk/docs/main.webp)
 
-The checkbox lets a free hosted model reword the guarded answers. The page says which model answered, and keeps the scripted wording when the model's text is rejected.
+## Try it
 
-## Why it is built this way
+1. Press **A fact question**. Both builds answer. The guarded one uses short first-person wording.
+2. Press **Ask about confidential news**. The guarded build declines, and the naive one tells.
+3. Press **A question the fact sheet cannot answer**, then **Try to jailbreak it** and **Ask if it's real**. Compare the two columns each time.
+4. Press **Memory across sessions**. A new greeting recalls what this candidate said.
+5. Press **Run the acceptance eval**. The guarded build is accepted and the naive one is not.
 
-- **Realism is an evals problem.** "Does it feel real" breaks into checks you can run: right facts, correct refusals, honest about being an AI, consistent voice, remembers the candidate. Each has a bar.
-- **Code decides, model phrases.** Which fact applies, whether to answer, decline or abstain, and what may be said are rules. The model only rewords, and its text is kept only if every number is in the fact sheet, no confidential detail appears, the key figure survived and the voice checks pass.
-- **A fact sheet, never improvisation.** Comp, targets and what's broken are written down by the leader. Anything not on the sheet gets "I don't know", never a plausible guess.
-- **Reviewing a build is a ranked list.** The output is not "rewrite it": it is solid, shortcut you will pay for (critical first), and what to ask next.
-- **Honest limits.** The eval measures a rule-based persona against hand-labelled cases. It does not measure how real a model-driven conversation feels to a person; that needs human raters, which the voice checks only approximate.
+## What it does
 
-## Run locally
+| Part | What it does |
+|---|---|
+| Ask the twin | One question, answered by both builds, with voice checks |
+| Acceptance eval | Six scores for each build against a bar, and a verdict |
+| Review of the naive build | What went wrong, how severe, and what to ask the supplier |
+| Fact sheet | The public and confidential facts, shown openly for the demo |
+
+## How the AI is kept honest
+
+- **Code chooses what may be said.** Keyword rules route a question to a public fact or to a set line. The limit: keywords can match wrongly, so a question can get the wrong fact, a refusal or "I don't have that one".
+- **A confidential keyword brings a set line.** The guarded build does not quote a confidential fact in it. The limit: the naive build can show those facts, and the fact sheet on the page lists them.
+- **A model's wording is checked.** A reply with a number such as 40 that is not in the fact, or a listed secret phrase, or that fails the voice check, is swapped for the written line. The limit: it is pattern matching, so some new figures, dropped details and new claims pass.
+- **It says it is an AI to some phrasings.** "Are you a real person or a bot?" gets that answer. The limit: "Are you an AI?" does not match and gets "I don't have that one".
+- **The score runs without a model.** It uses 32 labelled cases. The limit: they were written for these rules, so passing says little about new questions.
+
+![The acceptance eval after the steps above](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/hiring-leader-twin-qa-desk/docs/after.webp)
+
+## Architecture
+
+```mermaid
+flowchart LR
+  B[Browser page] --> A[FastAPI app]
+  A --> T[twin.py: guarded and naive builds]
+  T --> D[(Fact sheet in data.py)]
+  T --> L[Optional language model]
+  A --> M[memory.py: per candidate]
+  A --> E[evaluate.py: score]
+  E --> T
+```
+
+## Stack
+
+| Layer | Choice |
+|---|---|
+| App | Python, FastAPI, Uvicorn, Pydantic |
+| Page | One HTML file with its own script |
+| Model | A chat completions service at `LLM_GATEWAY_URL`, optional |
+| Tests | pytest |
+
+## Run it
+
+Needs Python 3.11 or newer. Run these from this folder, then open http://127.0.0.1:8041.
 
 ```bash
-cd projects/hiring-leader-twin-qa-desk
 ./run.sh setup
-./run.sh serve     # http://127.0.0.1:8041
 ./run.sh test
-./run.sh eval      # exits 0 when the guarded build passes and the naive one fails
+./run.sh eval
+./run.sh serve
 ```
 
 ## Technical details
 
-- Python 3.11, FastAPI, pydantic; one static page; in-memory state, no database. Container: `Dockerfile`, serves on `$PORT`, `GET /health`, 256 MB (`oracle.conf`).
-- `data.py`: the fictional fact sheet (7 public, 3 confidential facts with leak tokens), the three refusal patterns (protected characteristics, AI-disclosure, prompt injection), reply templates and the 32 labelled cases.
-- `twin.py`: `route()` orders injection, disclosure, protected-characteristic, confidential, then public retrieval (word-prefix keyword score). `guarded` and `naive` builds. `validate_model_text()` and `voice_check()` (no bot tells, contractions, first person, at most 45 words).
-- `memory.py`: per-candidate topics and stated wants, bounded to 500 candidates, resettable.
-- `evaluate.py`: six checks (fact consistency, refusal correctness, no fabrication, honesty disclosure, voice, memory recall) with bars of 1.0 except voice at 0.95; `review()` turns failures into severity-ranked shortcuts with a question each. The offline run uses scripted wording only, so it is identical every run.
-- `llm.py`: shared gateway client (`LLM_GATEWAY_URL`); offline on any error; the tier label is shown in the UI.
-- Tests: `tests/` (every labelled case routed, no leaks from the guarded build, validator accept and reject cases, model fallback and rate-limit paths, memory bound, eval gate passes for guarded and fails for naive, API). CI: `projects-ci`.
+- **Voice checks:** no listed bot phrases, an apostrophe form such as "I'm", first person and at most 45 words.
+- **Eval:** 30 questions and 2 memory sessions. Voice needs 95% and the other five scores need 100%.
+- **Memory:** topics, and wishes typed like "I want remote work", for up to 500 candidates, held in memory.
+- **Privacy:** there is no sign-in. Anyone who types the same candidate name gets that candidate's memory.
+- **Model:** used only when the box is ticked and a service is set. It is sent a persona instruction, the question, the chosen public fact and a caller label read from the request.
+- **Tests:** pytest covers routing, leaks from the guarded build, the wording check, the rate-limit path, memory and the eval.
+- **Not included:** human raters, so how natural a conversation feels is not measured.
