@@ -39,7 +39,7 @@ A model may write the leadership note. The findings and ranking come from querie
 
 - **Test setup is checked before software is blamed.** The app compares software build, map and pass rule across the test types, and each test's actuation latency with the vehicle's. A test with unrealistic latency is left out of the software verdict. The limit: the sampling-noise and last-build checks are shown but do not change the suggested outcome.
 - **The server refuses a reported pass that the investigation does not suggest.** A difference in build, map or pass rule, a failure in a test that counts, or too few runs each block it. The limit: a reported fail or inconclusive is not checked against the results.
-- **Each investigation step shows its query and rows.** A reviewer can check a finding against them. The limit: they query invented data, and the query shows placeholders, not the values filled in.
+- **Each investigation step shows its query and rows.** The limit: some findings also use values the query does not select, such as a scenario's required pass rate. The data is invented, and the query shows placeholders, not the values filled in.
 - **Code checks the model's note.** It must name each P1 scenario, use no digit string missing from the facts, and avoid phrases such as "is safe" or "is ready". A note that fails these checks is replaced by a fixed template. The limit: "is totally safe", a double space and numbers written as words pass.
 
 ![The investigation of one scenario](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/driverless-readiness-review/docs/after.webp)
