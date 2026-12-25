@@ -40,8 +40,8 @@ The demo is shared, so another visitor's clicks can change what you see.
 
 - **The order and its first step are saved together.** One database transaction writes both, and a worker makes the calls later. Limit: the old way, kept for comparison, saves no step and calls the services inside checkout.
 - **A retry from the queue carries the same key.** A service that honours it does the work once, even when its reply was lost. Limit: delivery is at least once, so a service that ignores the key can charge again.
-- **An outage slows the retries down.** The delay grows up to a cap, and after three failures without a success the worker tries one step at a time. Limit: a queued step has no attempt limit.
-- **A cancel during an unclear queued charge ends in a refund.** The worker retries the charge until it gets an answer, then queues the refund. Limit: while payments stay down, both wait.
+- **An outage slows the retries down.** The delay grows up to a cap, and after three failures without a success the worker tries that service one step at a time. Limit: a queued step has no attempt limit.
+- **A cancel during an unclear queued charge ends in a refund.** The worker keeps retrying a charge that got an error or no reply, and queues the refund once the charge goes through. Limit: while payments stay down, both wait.
 
 ![The order table with a failed old-way checkout charged twice and queued orders charged once](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/app-order-integrations/docs/after.webp)
 
@@ -87,5 +87,5 @@ Then open http://localhost:8080. `npm test` builds the code that `npm start` run
 - **Services:** the three are stand-ins inside the same process, called over HTTP.
 - **Docker image:** it starts its own PostgreSQL when `DATABASE_URL` is empty or unset. Each start of the app deletes the orders and adds four new ones.
 - **Limits:** a purchase that would take the demo past 1,500 orders is refused. Purchases made at the same moment can go over.
-- **Tests:** they cover repeated requests, lost replies, an outage, a half-sent step, a refused address, cancel and refund, and the double charge of the old way.
+- **Tests:** they cover repeated requests, bad input, outside calls to the stand-ins, lost replies, an outage, a half-sent step, a refused address, cancel and refund, and the double charge of the old way.
 - **Not included:** sign-in, real vendor accounts, webhooks from vendors and schema migrations.
