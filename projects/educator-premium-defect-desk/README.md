@@ -1,6 +1,6 @@
 # Insurance quote defect desk
 
-[![Live demo](https://img.shields.io/badge/live-demo-2ea44f)](https://educator-premium-defect-desk.demo.tanglement.ai)
+[![Live demo](https://img.shields.io/badge/live-demo-2ea44f)](https://educator-premium-defect-desk-demo.tanglement.dev)
 [![projects CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
 [![License: Proprietary](https://img.shields.io/badge/license-proprietary-red.svg)](https://github.com/MarcBittner/ai-portfolio/blob/main/LICENSE)
 ![C#](https://img.shields.io/badge/C%23-239120)
@@ -11,7 +11,7 @@ A team that runs a car insurance quote system gets reports like "the quote page 
 "my monthly payments are short". Each one has to be reproduced, fixed to match the agreed rule
 and tested before release. This demo walks three such faults in a quote service for school staff.
 
-**Live demo: [educator-premium-defect-desk.demo.tanglement.ai](https://educator-premium-defect-desk.demo.tanglement.ai)**
+**Live demo: [educator-premium-defect-desk-demo.tanglement.dev](https://educator-premium-defect-desk-demo.tanglement.dev)**
 
 All people, rules, prices and logs are invented.
 
