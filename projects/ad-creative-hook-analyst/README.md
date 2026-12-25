@@ -1,56 +1,85 @@
 # Ad creative hook analyst
 
-Which opening lines are making your ads money? This agent reads each ad's first line, tags the kind of hook it uses, works out which hooks are winning, and proposes rules for the team playbook that a person approves or rejects.
+[![Live demo](https://img.shields.io/badge/live-demo-2ea44f)](https://ad-creative-hook-analyst.demo.tanglement.ai)
+[![projects CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![License: Proprietary](https://img.shields.io/badge/license-proprietary-red.svg)](https://github.com/MarcBittner/ai-portfolio/blob/main/LICENSE)
+[![TypeScript](https://img.shields.io/badge/TypeScript-3178C6?logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
+[![React](https://img.shields.io/badge/React-18-61DAFB?logo=react&logoColor=black)](https://react.dev/)
+[![GraphQL](https://img.shields.io/badge/GraphQL-E10098?logo=graphql&logoColor=white)](https://graphql.org/)
 
-The data is 38 synthetic ads for a made-up drink brand.
+A team that runs ads wants to know which opening lines make money. This app tags the kind
+of opening each ad uses, works out which kinds are winning, and proposes rules for the
+team that a person approves or rejects.
 
-## Try it (about 3 minutes)
+**Live demo: [ad-creative-hook-analyst.demo.tanglement.ai](https://ad-creative-hook-analyst.demo.tanglement.ai)**
 
-1. **What is winning.** The table is already filled in. Click a hook to see its ads and the words that earned the tag.
-2. **Ask why.** Press *Explain the winners*. Then press *Try to slip in a made-up number* and watch the check block it.
-3. **Check a new line.** Type an opening line and see its hook type and how ads like it have done.
-4. **Playbook.** Approve a rule. Press *Explain the winners* again: approved rules go to the model with the data.
-5. **Tagger scores.** Per hook type: right, wrong, and left unclear.
+The data is 38 invented ads for a made-up drink brand.
 
-## Why it is built this way
+![Opening styles with their verdicts and returns](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/ad-creative-hook-analyst/docs/main.webp)
 
-| Choice | Why | What it costs |
-|---|---|---|
-| Rules tag first, the model only gets what rules cannot | Free, instant, and the same answer every time | Rules miss unusual phrasing |
-| Code computes the verdicts and writes the summary; the model only adds why and what to try | A wrong number in a budget call is expensive | The model's text is thrown away when it fails the check |
-| Resample whole ads, not impressions | Ads differ from each other far more than impressions within one ad, so impression-level tests look far too sure | Wider ranges, more "no clear difference" |
-| Say "not enough data" under 4 ads or $2,000 | Two lucky ads should not set strategy | New hook types need a deliberate test |
-| A person approves every playbook rule | An agent's memory shapes everything it says later | One click per rule |
+## Try it
 
-## What I would change next
+1. Press a hook name in the first table to see its ads and the words that earned the tag.
+2. Press **Explain the winners**. Code writes the summary, and a model may add advice.
+3. Press **Try to slip in a made-up number** to see a planted draft blocked.
+4. Under the third heading, press **Tag it** on the sample line, or type your own first.
+5. Press **Approve** on a proposed rule. With a model set up, it is sent to the model the next time you ask why.
 
-- Read real ad accounts and the video itself (first frames, captions), not just the opening line.
-- Put the playbook in Postgres with who approved what and when. Today it lives in memory, per browser session.
-- Compare within platform and audience, so a hook does not win only because it ran where ads are cheap.
-- Label a few hundred real lines and score the rules and the model separately.
+## What it does
+
+| Part | What it does |
+|---|---|
+| What is winning | Each kind of opening with its verdict, return, rates, ads and spend |
+| Ask the strategist | A summary from code, advice from a model and the planted number test |
+| Check a new opening line | The kind of opening and how such ads have done |
+| Team playbook | Proposed rules with approve and reject |
+| How well the tagger does | Rules scored on labelled lines: right, wrong and left unclear |
+
+## How the AI is kept honest
+
+- **Rules tag first.** Written patterns tag a line, and only a line that matches none goes to a model. Its reply counts if it contains exactly one kind's internal name, such as `social_proof`. A rule or a reply can still give the wrong kind.
+- **Code computes the verdicts.** It resamples whole ads, and winning means the 90 percent range of the lead over other ads is above zero. Under 4 ads or $2,000 of spend there is no call.
+- **A rule waits for approval.** Only approved rules go into the model's prompt. Approvals are held in memory and are lost when the page is reloaded.
+
+![A planted draft with a made-up number, blocked](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/ad-creative-hook-analyst/docs/after.webp)
+
+## Architecture
+
+```mermaid
+flowchart LR
+  B[React page] -->|GraphQL| S[Express server]
+  S --> T[Tagger rules]
+  T -->|unmatched typed line| M[Model gateway]
+  S --> A[Statistics]
+  S -->|advice| M
+  M --> C[Text check]
+  S --> P[Playbook in memory]
+```
+
+## Stack
+
+| Layer | Choice |
+|---|---|
+| App | TypeScript on Node 22, Express, GraphQL through graphql-http |
+| Page | React 18, bundled with esbuild |
+| Model | A chat endpoint set by `LLM_GATEWAY_URL`, or none |
+| Tests | Node's test runner through tsx |
 
 ## Run it
 
+Needs Node 22.
+
 ```bash
 npm ci
-npm run build && npm start   # http://localhost:8080
 npm test
 npm run eval
+npm run build
+npm start    # http://localhost:8080
 ```
-
-Set `LLM_GATEWAY_URL` to any OpenAI-compatible endpoint to switch the model on. Without it everything still works and the text is written by code.
 
 ## Technical details
 
-TypeScript, Node.js with Express, GraphQL (`graphql-http`), React, built with esbuild into one container.
-
-| File | What it does |
-|---|---|
-| `src/tagger.ts` | Ordered rules, then a model fallback whose answer must be exactly one known hook type |
-| `src/stats.ts` | Return on ad spend per hook and a seeded bootstrap 90% range of its lead over all other ads |
-| `src/explain.ts` | Summary from code plus model advice; the advice is rejected if it states a number not in the table or calls a non-winner a winner |
-| `src/playbook.ts` | Proposed rules and per-session approvals |
-| `src/schema.ts` | GraphQL schema and resolvers |
-| `src/evalset.ts` | 24 labelled lines for the regression gate |
-
-The eval lines were written by the same author as the rules, so the scores catch regressions; they do not measure accuracy on real ads. The check on model text covers numbers and a few "winner" phrasings, not every possible false claim.
+- **Without a model:** the summary is written by code, and unmatched lines stay unclear.
+- **Evaluation:** 24 lines written by the same author as the rules. It catches regressions and does not measure accuracy on real ads.
+- **Return:** revenue divided by spend for each kind of opening.
+- **Limits:** no real ad account or video, and only the opening line is read. A typed line is at most 200 characters.
