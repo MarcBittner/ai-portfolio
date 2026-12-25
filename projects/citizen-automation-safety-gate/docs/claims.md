@@ -13,6 +13,7 @@
 - "A model fix must score better." | src/automation_gate/validate.py:47 | read fix()
 - "The model's code is reviewed by the same rules." | src/automation_gate/validate.py:47 | read fix(); tests
 - "This does not check that the calls work or that the new code does the same job." | src/automation_gate/validate.py:47 | a fix that only emails one agent was accepted as a fix for the refund script
+- "A script over 6,000 characters is refused." | src/automation_gate/api.py:19 | local server: 6,000 characters answered 200, 6,001 answered 422
 
 ## Not run
 

@@ -17,6 +17,7 @@
 - "New asks are sorted by rules." | src/ciengage/engine.py:407 | read kind_of and classify
 - "Wording misleads them: a request to speed up \"the training job queue\" is routed out as training." | src/ciengage/engine.py:397 | classify_text("Please speed up the training job queue") returned route_out
 - "Evaluation: 14 scenarios, ten of them with faults injected by hand." | src/ciengage/evaluate.py:1 | evaluate.run(): scenarios 14, gate pass
+- "A cold start can let a later step begin first." | src/ciengage/engine.py:65 | a second reader replayed the sample data: some later steps started first, only after a cold start
 
 ## Not run
 
