@@ -1,0 +1,15 @@
+{
+  "task_instances": [
+    {"dag_id": "nightly_load", "task_id": "sync_crm_accounts", "logical_date": "2026-03-17T06:00:00+00:00", "state": "success", "start_date": "2026-03-18T06:00:00+00:00", "end_date": "2026-03-18T06:06:00+00:00", "note": null},
+    {"dag_id": "nightly_load", "task_id": "sync_erp_orders", "logical_date": "2026-03-17T06:00:00+00:00", "state": "success", "start_date": "2026-03-18T06:05:00+00:00", "end_date": "2026-03-18T06:11:00+00:00", "note": null},
+    {"dag_id": "nightly_load", "task_id": "load_shipments", "logical_date": "2026-03-17T06:00:00+00:00", "state": "success", "start_date": "2026-03-18T06:12:00+00:00", "end_date": "2026-03-18T06:20:00+00:00", "note": null},
+    {"dag_id": "nightly_load", "task_id": "load_distributor_costs", "logical_date": "2026-03-17T06:00:00+00:00", "state": "failed", "start_date": "2026-03-18T06:20:00+00:00", "end_date": "2026-03-18T06:29:00+00:00", "note": "Conversion Error in quillan.csv, line 130: 'CALL' is not a number. fennimore.csv was already committed."},
+    {"dag_id": "nightly_load", "task_id": "stg_orders", "logical_date": "2026-03-17T06:00:00+00:00", "state": "success", "start_date": "2026-03-18T06:30:00+00:00", "end_date": "2026-03-18T06:32:00+00:00", "note": null},
+    {"dag_id": "nightly_load", "task_id": "fct_open_backlog", "logical_date": "2026-03-17T06:00:00+00:00", "state": "success", "start_date": "2026-03-18T06:33:00+00:00", "end_date": "2026-03-18T06:36:00+00:00", "note": null},
+    {"dag_id": "nightly_load", "task_id": "send_booking_file", "logical_date": "2026-03-17T06:00:00+00:00", "state": "success", "start_date": "2026-03-18T06:40:00+00:00", "end_date": "2026-03-18T06:41:00+00:00", "note": null},
+    {"dag_id": "nightly_load", "task_id": "stg_costs", "logical_date": "2026-03-17T06:00:00+00:00", "state": "upstream_failed", "start_date": null, "end_date": null, "note": null},
+    {"dag_id": "nightly_load", "task_id": "fct_order_margin", "logical_date": "2026-03-17T06:00:00+00:00", "state": "upstream_failed", "start_date": null, "end_date": null, "note": null},
+    {"dag_id": "nightly_load", "task_id": "fct_stock_position", "logical_date": "2026-03-17T06:00:00+00:00", "state": "success", "start_date": "2026-03-18T07:10:00+00:00", "end_date": "2026-03-18T07:13:00+00:00", "note": null},
+    {"dag_id": "nightly_load", "task_id": "sync_warehouse_stock", "logical_date": "2026-03-17T06:00:00+00:00", "state": "success", "start_date": "2026-03-18T09:50:00+00:00", "end_date": "2026-03-18T09:57:00+00:00", "note": "Cleared by hand after the recount was posted."}
+  ]
+}

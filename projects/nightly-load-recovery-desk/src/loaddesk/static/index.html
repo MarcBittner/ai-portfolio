@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Nightly Load Recovery Desk</title>
+<link rel="icon" href="icon.svg">
+<link rel="stylesheet" href="style.css">
+<script type="module" src="app.js"></script>
+</head>
+<body>
+<header class="top">
+  <div class="wrap bar">
+    <div>
+      <h1>Nightly Load Recovery Desk</h1>
+      <p>For the person who runs the data platform. The night load broke: decide what to rerun, in what order, and which reports to hold.</p>
+    </div>
+    <button id="reset" class="quiet">Reset sample data</button>
+  </div>
+  <nav class="wrap" aria-label="Views">
+    <button id="tab-sample" aria-current="page">Last night</button>
+    <button id="tab-own">Your own night</button>
+  </nav>
+</header>
+<main class="wrap">
+  <p id="problem" class="problem" role="alert" hidden></p>
+  <div id="view" aria-live="off"><p class="loading">Reading last night's run.</p></div>
+</main>
+<footer class="wrap"><p>The company, its orders and its distributors are invented. Nothing you paste is kept.</p></footer>
+</body>
+</html>

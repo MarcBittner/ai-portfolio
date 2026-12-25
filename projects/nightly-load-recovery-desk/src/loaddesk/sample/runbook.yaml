@@ -1,0 +1,117 @@
+# One entry per task, kept in git next to the workflow.
+# writes: merge | replace | append | sends
+timezone: America/New_York
+run_date: 2026-03-17
+tasks:
+  sync_crm_accounts:
+    does: Copies customer accounts from the CRM
+    needs: []
+    writes: merge
+    table: raw.accounts
+    minutes: 6
+    owner: Data platform
+    recovery: Rerun the connector. Accounts are matched on their id.
+  sync_erp_orders:
+    does: Copies the day's order lines from the ERP
+    needs: []
+    writes: merge
+    table: raw.order_lines
+    minutes: 18
+    owner: Data platform
+    recovery: Check that the ERP has closed its day, then rerun the connector.
+  load_distributor_costs:
+    does: Loads one cost file from each distributor
+    needs: []
+    writes: append
+    table: raw.distributor_costs
+    batch_column: load_date
+    minutes: 12
+    owner: Data platform
+    recovery: Each file is committed on its own. Remove the day before loading it again.
+  sync_warehouse_stock:
+    does: Copies the stock count from the warehouse system
+    needs: []
+    writes: replace
+    table: raw.stock
+    minutes: 7
+    owner: Data platform
+    recovery: Rerun the connector, then rebuild the stock position.
+  load_shipments:
+    does: Loads the day's shipped units
+    needs: []
+    writes: append
+    table: raw.shipments
+    batch_column: load_date
+    minutes: 8
+    owner: Data platform
+    recovery: Remove the day before loading it again.
+  stg_orders:
+    does: Cleans order lines
+    needs: [sync_erp_orders]
+    writes: replace
+    table: stg.orders
+    minutes: 4
+    owner: Analytics engineering
+    recovery: Rebuild. The table is replaced as a whole.
+  stg_costs:
+    does: Adds up cost per order line
+    needs: [load_distributor_costs]
+    writes: replace
+    table: stg.costs
+    minutes: 3
+    owner: Analytics engineering
+    recovery: Rebuild. The table is replaced as a whole.
+  fct_order_margin:
+    does: Joins revenue and cost
+    needs: [stg_orders, stg_costs]
+    writes: replace
+    table: mart.order_margin
+    minutes: 9
+    owner: Analytics engineering
+    recovery: Rebuild. The table is replaced as a whole.
+  fct_open_backlog:
+    does: Works out what is ordered and not shipped
+    needs: [stg_orders, load_shipments]
+    writes: replace
+    table: mart.open_backlog
+    minutes: 6
+    owner: Analytics engineering
+    recovery: Rebuild. The table is replaced as a whole.
+  fct_stock_position:
+    does: Units on hand for each item
+    needs: [sync_warehouse_stock]
+    writes: replace
+    table: mart.stock_position
+    minutes: 5
+    recovery: Rebuild. The table is replaced as a whole.
+  send_booking_file:
+    does: Sends the day's bookings to the distributors
+    needs: [stg_orders]
+    writes: sends
+    minutes: 2
+    owner: Vendor operations
+    recovery: Never send twice. Agree a correction with the distributor.
+  open_backlog_report:
+    does: What we still owe customers
+    needs: [fct_open_backlog]
+    refresh_at: "07:30"
+    readers: 26
+    owner: Sales operations
+  shipments_report:
+    does: Units shipped yesterday
+    needs: [load_shipments]
+    refresh_at: "07:45"
+    readers: 9
+    owner: Warehouse operations
+  daily_margin_report:
+    does: Revenue, cost and margin for yesterday
+    needs: [fct_order_margin, sync_crm_accounts]
+    refresh_at: "08:00"
+    readers: 41
+    owner: Finance
+  stock_report:
+    does: Units on hand this morning
+    needs: [fct_stock_position]
+    refresh_at: "08:30"
+    readers: 14
+    owner: Purchasing
