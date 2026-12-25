@@ -31,7 +31,7 @@ The app is one page with five numbered parts.
 | Roll it out in waves | Canary, then dev and staging, production, tier 0 and after the freeze, with held clusters and reasons |
 | Read what the teams said back | Editable replies, a label for each, and your own choice before approving |
 | Tell people | A draft for app teams or for leadership |
-| Squad intake against capacity | Sorts a fixed list of requests and fits security and roadmap work into the quarter |
+| Squad intake against capacity | Sorts a fixed list of requests and marks which security and roadmap items fit the quarter |
 | Checks | Safety cases run by the code, and how the keyword reader scores |
 
 ## How the AI is kept honest
@@ -39,7 +39,7 @@ The app is one page with five numbered parts.
 - **A reply cannot schedule a cluster the scan blocks.** The planner tests the scan result before it looks at any label. The limit: the scan is a set of fields in invented data, not a probe of a cluster.
 - **You approve labels before they move the plan.** On the page, reading replies only fills the choices; the plan changes when you press the approve button. The server itself accepts labels from any caller.
 - **The model's paragraph is filtered.** Code checks it for digits, some number and date words, cluster names and phrases such as "billing team", and keeps a failing paragraph out of the note. The limit: the check misses some spellings and bare team names, and a rejected draft can still be opened under the note.
-- **A disputed request follows the keywords.** In the intake queue, when the model and the keyword reader disagree, the keyword label decides and the row is marked. The limit: a row is marked only when the two differ, so a wrong label they share passes.
+- **A disputed request follows the keywords.** In the intake queue, when the model returns an allowed label that differs from the keyword label, the keyword label decides and the row is marked. The limit: a row is marked only when the two differ, so a wrong label they share passes.
 - **With no gateway set, the page says so.** With the model box ticked, it shows the reason and uses keyword labels or the facts written by code. The limit: some bad gateway addresses or replies end in a request error.
 
 ![The replies with their labels beside the plan](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/platform-change-adoption-desk/docs/after.webp)
@@ -85,7 +85,7 @@ Set `LLM_GATEWAY_URL` to use a model. Without it, keyword labels and code-writte
 ## Technical details
 
 - **Gate.** A cluster over 1% errors stops later waves. The error rates are scripted in the data, and the Kubernetes upgrade has none, so it never halts.
-- **Privacy.** With a gateway set and the model box ticked, reply texts, a wording of the change title and the request list go to it, with a visitor address from the proxy header, or the word "local".
+- **Privacy.** With a gateway set and the model box ticked, reply texts, a wording of the change title and the request list go to it, along with a visitor value.
 - **Metrics.** `/metrics` returns Prometheus text for the starting plan. It does not follow clicks on the page. The dashboard file is `deploy/grafana/dashboard.json`.
 - **Terraform.** `deploy/terraform/` holds cluster modules for the three clouds, with a canary cluster for each. The app does not run them.
 - **Checks.** The evaluate command exits with an error if a safety case fails. The keyword scores cover a dozen phrases and say nothing about the model.

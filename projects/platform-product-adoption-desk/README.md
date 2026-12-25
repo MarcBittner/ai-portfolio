@@ -1,53 +1,96 @@
 # Platform product adoption desk
 
-A platform team's work only counts once product teams use it. This desk treats Platform as a product whose customers are six product engineering teams on a made-up supply chain stack (orders, warehouse, transport, commerce, checkout and AI), spread over 16 environments. Pick a platform change, roll it out in gated waves, read what each team says back, report where adoption stands, and fit the roadmap asks into what a five-engineer team can do this quarter.
+[![Live demo](https://img.shields.io/badge/live-demo-2ea44f)](https://platform-product-adoption-desk.demo.tanglement.ai)
+[![projects CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![License: Proprietary](https://img.shields.io/badge/license-proprietary-red.svg)](https://github.com/MarcBittner/ai-portfolio/blob/main/LICENSE)
+![Python](https://img.shields.io/badge/Python-3776AB?logo=python&logoColor=white)
+![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white)
 
-A variant of [platform-change-adoption-desk](../platform-change-adoption-desk), reworked for a platform engineering manager who owns the Platform roadmap and its adoption.
+A platform team's work counts once product teams use it. This app treats the platform as a
+product with six product teams as customers: it rolls a change out in waves, reads what each
+team says back and checks a request list against a quarter.
 
-**Live:** https://platform-product-adoption-desk.demo.tanglement.ai
+**Live demo: [platform-product-adoption-desk.demo.tanglement.ai](https://platform-product-adoption-desk.demo.tanglement.ai)**
 
-## Try it (about 3 minutes)
+All clusters, teams, replies and requests are invented. It reworks the
+[platform change adoption desk](https://github.com/MarcBittner/ai-portfolio/tree/main/projects/platform-change-adoption-desk)
+for product teams on a supply chain system.
 
-1. Leave "Replace static cloud keys with workload identity" selected and press **Start the canary wave**, then **Run the next wave**. The health gate halts on a cluster with too many errors and holds every later wave.
-2. Press **Reset**, then **Read the replies**. A model labels what each team wrote; a keyword reader runs beside it and disagreements are marked.
-3. Note the team that says "All set" while the scan shows it is not. Press **Approve these labels and replan**: freezes move to a later wave, objections are held for a decision.
-4. Press **Draft for product teams**. Code writes the facts; the model only adds why the change is worth making, and is thrown away if it slips in a number or a name.
-5. Press **Triage the queue** and change the number of engineers to see what no longer fits the quarter. Where the model and the keyword reading disagree, the row is marked and the model's label does not move the work.
+![The rollout waves with the health gate stopped on a failing cluster](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/platform-product-adoption-desk/docs/main.webp)
 
-## Why it is built this way
+## Try it
 
-- **Code plans and gates; the model reads and writes.** Waves, blockers and halts are ordinary tested code.
-- **A reply can slow a change down, never force it through.** "We are ready" does not schedule a cluster the scan blocks, whatever the message says.
-- **A person approves the labels**, and can overrule any of them, before the plan changes.
-- **Honest about the model.** The page says which tier answered, and when none did.
-- **Capacity is explicit.** Half of each engineer's quarter is kept for on-call, tactical work and leave.
+1. Keep "Replace static cloud keys with workload identity" selected. Press **Start the canary wave**, then **Run the next wave**. The health gate halts on a cluster with too many errors and holds the later waves.
+2. Press **Reset**, then **Read the replies**. Each team's reply gets a label.
+3. One team says "All set" while the scan shows its clusters are not. Press **Approve these labels and replan** and those clusters stay held.
+4. Press **Draft for product teams** to get an announcement built from the plan.
+5. Press **Triage the queue**.
 
-![Fleet dashboard](docs/dashboard.png)
+## What it does
 
-## Why this fits a platform engineering manager role
+The app is one page with five numbered parts.
 
-- **Product teams are the customers.** Every team's reply is read and labelled (ready, freeze, needs help, objection), so the places teams get stuck feed straight back into the plan.
-- **Adoption is measured, not asserted.** The wave plan says how many environments run the change and which are held and why. A team saying "All set" does not count when the scan disagrees.
-- **Migration paths and retiring the old way.** Blockers come with the step that clears them; an objection is held for a decision instead of being forced through.
-- **Reporting up and out.** One draft for product teams, one for leadership, with every number computed by code.
-- **Roadmap against capacity.** The intake queue is sequenced against five engineers, with half of each quarter kept for on-call and reliability work.
-- **AI with judgment kept.** The model reads and writes; a person approves the labels, and the model can never push a blocked change through.
+| Part | What it does |
+|---|---|
+| Roll it out in waves | Canary, then dev and staging, production, tier 0 and after the freeze, with held clusters and reasons |
+| Read what the teams said back | Editable replies, a label for each, and your own choice before approving |
+| Report adoption | An adoption note for product teams or for leadership |
+| Roadmap intake | Sorts a fixed list of requests and marks which security and roadmap items fit the quarter |
+| Checks | Safety cases run by the code, and how the keyword reader scores |
+
+## How the AI is kept honest
+
+- **A reply cannot schedule a cluster the scan blocks.** The planner tests the scan result before it looks at any label. The limit: the scan is a set of fields in invented data, not a probe of a cluster.
+- **You approve labels before they move the plan.** On the page, reading replies only fills the choices; the plan changes when you press the approve button. The server itself accepts labels from any caller.
+- **The model's paragraph is filtered.** Code checks it for digits, some number and date words, cluster names and phrases such as "commerce team", and keeps a failing paragraph out of the note. The limit: the check misses some spellings and bare team names, and a rejected draft can still be opened under the note.
+- **A disputed request follows the keywords.** In the intake queue, when the model returns an allowed label that differs from the keyword label, the keyword label decides and the row is marked. The limit: a row is marked only when the two differ, so a wrong label they share passes.
+- **With no gateway set, the page says so.** With the model box ticked, it shows the reason and uses keyword labels or the facts written by code. The limit: some bad gateway addresses or replies end in a request error.
+
+![The replies with their labels beside the plan](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/platform-product-adoption-desk/docs/after.webp)
+
+## Architecture
+
+```mermaid
+flowchart LR
+  P[One web page] --> A[FastAPI routes]
+  A --> W[Wave planner and error gate]
+  A --> R[Reply and request labels]
+  A --> N[Announcement]
+  D[Invented fleet and replies] --> W
+  R -.optional.-> G[Model gateway]
+  N -.optional.-> G
+  A --> M[Metrics endpoint]
+```
+
+## Stack
+
+| Layer | Choice |
+|---|---|
+| Server | Python, FastAPI, Uvicorn, Pydantic |
+| Page | One static HTML file |
+| Storage | No database |
+| Infrastructure files | Terraform modules for EKS, GKE and AKS, and a Grafana dashboard |
+| Tests | pytest, Ruff |
+
+## Run it
+
+Needs Python 3.11 or newer. Run these from this folder, then open http://localhost:8080.
+
+```sh
+python3 -m venv .venv && . .venv/bin/activate
+pip install -e ".[dev]"
+python -m adoptdesk.evaluate
+pytest
+uvicorn adoptdesk.api:app --port 8080
+```
+
+Set `LLM_GATEWAY_URL` to use a model. Without it, keyword labels and code-written facts are used.
 
 ## Technical details
 
-Python 3.11, FastAPI, one static page, no database. Nothing connects to a cloud account.
-
-```
-pip install -e .[dev]
-uvicorn adoptdesk.api:app --port 8080
-python -m adoptdesk.evaluate    # non-zero exit if a safety case does not hold
-pytest -q && ruff check src tests
-```
-
-- `fleet.py`: the synthetic fleet, three changes and the sample replies. `plan.py`: waves, holds and the 1% error gate.
-- `read.py`: the model labelling and the keyword fallback. `note.py`: the facts, and the check on the model's paragraph. `intake.py`: queue against capacity.
-- `/metrics`: Prometheus text for cost, drift items and plan state. `deploy/grafana/dashboard.json` imports into Grafana with any Prometheus data source.
-- `deploy/terraform/`: EKS, GKE and AKS modules with private endpoints and workload identity, plus one canary cluster per cloud. They pass `terraform validate`; they have not been applied to real accounts.
-- `LLM_GATEWAY_URL`: any OpenAI-compatible endpoint.
-
-Limits: the canary error rates are scripted, not measured. The fleet metrics describe the starting plan and do not follow clicks on the page. Effort estimates are planning assumptions. The keyword table on the page scores the fallback only, on a dozen phrases; it says nothing about the model.
+- **Gate.** A cluster over 1% errors stops later waves. The error rates are scripted in the data, and the Kubernetes upgrade has none, so it never halts.
+- **Privacy.** With a gateway set and the model box ticked, reply texts, a wording of the change title and the request list go to it, along with a visitor value.
+- **Metrics.** `/metrics` returns Prometheus text for the starting plan. It does not follow clicks on the page. The dashboard file is `deploy/grafana/dashboard.json`.
+- **Terraform.** `deploy/terraform/` holds cluster modules for the three clouds, with a canary cluster for each. The app does not run them.
+- **Checks.** The evaluate command exits with an error if a safety case fails. The keyword scores cover a dozen phrases and say nothing about the model.
+- **Not included.** No connection to a cloud account, no sign-in and no saved state.
