@@ -1,48 +1,87 @@
-# live-migration-regression-lab
+# Live Migration Regression Lab
 
-Moving a running virtual machine from one host to another (live migration) fails in two ways. A rare race in
-the kernel loses a memory write, so the guest resumes on stale pages. Or the pause at the end of the move
-grows a long tail and breaks the downtime limit. Both show up late, on a customer's hardware, unless a
-harness hunts for them. This lab is that harness in small: it searches every ordering of a kernel race,
-runs a matrix across kernel builds, measures downtime percentiles and names the code path behind the tail,
-then writes the design note a kernel engineer would hand to the team.
+[![Live demo](https://img.shields.io/badge/live-demo-2ea44f)](https://live-migration-regression-lab-demo.tanglement.dev)
+[![projects CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![License: Proprietary](https://img.shields.io/badge/license-proprietary-red.svg)](https://github.com/MarcBittner/ai-portfolio/blob/main/LICENSE)
+[![Python 3.11+](https://img.shields.io/badge/Python-3.11%2B-3776AB?logo=python&logoColor=white)](https://www.python.org/)
+[![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
 
-Live: <https://live-migration-regression-lab.demo.tanglement.ai>. The kernel builds, the workloads and every
-constant are a model with fixed numbers. Nothing here measures real hardware.
+Teams that move running virtual machines between servers can corrupt memory or pause them too
+long, and it often shows up late. This app tests a small model of the move across several kernel
+builds and drafts a note on what to fix.
 
-## Try it (about three minutes)
+**Live demo: [live-migration-regression-lab-demo.tanglement.dev](https://live-migration-regression-lab-demo.tanglement.dev)**
 
-1. Press *Run the matrix*. Five kernel builds, two correctness cases. The oldest build fails both; the
-   newest two pass. Each cell says how many of the possible orderings corrupt memory.
-2. Press *show reproducer* on a failing cell. The table is the shortest failing ordering, step by step,
-   ending with the source and destination pages disagreeing.
-3. Under section 2 leave the database workload and the oldest build, press *Measure 400 migrations*. You
-   get p50, p99 and p99.9 downtime against the limit, and which phase grows most in the slowest 1%.
-   Switch to the newest build and run again: the dirty ring removes the memory-size scan.
-4. Press *Write the design note*. The problem, evidence, correctness finding and validation plan are
-   filled from the numbers you just saw.
+The workloads, and the behaviour and timing given to each kernel build, are invented. Nothing here measures real hardware.
+
+![The build matrix with a failing ordering below it](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/live-migration-regression-lab/docs/main.webp)
+
+## Try it
+
+1. Press **Run the matrix**. A table lists five kernel builds against two memory race cases. Each cell says how many orderings corrupt memory, and each build gets PASS or FAIL.
+2. Press **show reproducer** in the first failing cell. A table walks one failing ordering step by step. It ends with the source and destination pages disagreeing.
+3. In section 2, leave the database workload and the RHEL 8.4 build, then press **Measure 400 migrations**. You see p50, p99 and p99.9 pause times against the 300 ms limit.
+4. Pick mainline 6.6 as the build and press **Measure 400 migrations** again. The pause times drop sharply.
+5. Press **Write the design note**. It drafts a note for the selected build, workload and race case.
+
+## What it does
+
+| Part | What it does |
+|---|---|
+| Build matrix | Runs both race cases on each of the five builds and marks the build PASS or FAIL |
+| Reproducer | Shows one failing ordering with the page values after each step |
+| Downtime run | Simulates 400 moves and reports pause percentiles, the share that miss the limit and the phase that grows in the slowest ones |
+| Design note | Fills six headings: problem, evidence, correctness finding, proposal, validation plan and risks |
 
 ## Why it is built this way
 
-- **Exhaustive, not random.** A stress test hits a one-in-ten ordering by luck. Enumerating all
-  interleavings of the two actors finds it every time and gives the shortest reproducer.
-- **One failing build is a build matrix problem.** Backports land in different enterprise releases, so
-  the answer is a table of builds against cases, not a single pass or fail.
-- **Tail, not average.** The report is p50, p99, p99.9 and a comparison of the slowest 1% against the
-  median half, which points at a path (`kvm_vm_ioctl_get_dirty_log`, the `mmu_lock` hold, device state
-  save) instead of at "slow".
-- **No model calls.** The core is deterministic code, so results are the same on every run.
+- **Each ordering is tried, not sampled.** The code lists all ways to interleave the migration steps with the guest or device steps and runs each one. The limit: each case is a handful of hand-written steps, not real kernel code.
+- **A build is judged case by case.** The table shows which race each build still fails. The limit: there are two cases, so PASS means passing those two.
+- **The slow tail is compared with the typical move.** The slowest 1% of runs are set against the faster half, and the phase whose share of the pause grows most is named with a code path. The limit: that path is fixed text for each of four phases.
+- **Runs repeat.** The random jitter is seeded from the workload and the build, so the same choice gives the same numbers. The limit: they change if the constants or the code change.
+
+![Downtime percentiles and the design note](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/live-migration-regression-lab/docs/after.webp)
+
+## Architecture
+
+```mermaid
+flowchart LR
+  UI[One web page] --> API[FastAPI app]
+  API --> R[Race search]
+  API --> P[Downtime model]
+  API --> N[Design note writer]
+  B[Build constants] --> R
+  B --> P
+  R --> N
+  P --> N
+```
+
+## Stack
+
+| Layer | Choice |
+|---|---|
+| Language | Python 3.11 or newer |
+| Web server | FastAPI with Uvicorn |
+| Page | One HTML file with its own script |
+| Storage | None; results are computed per request |
+| Tests | pytest and ruff |
+
+## Run it
+
+You need Python 3.11 or newer. Run these in the project folder, then open http://localhost:8000.
+
+```bash
+python3 -m venv .venv
+. .venv/bin/activate
+pip install -e ".[dev]"
+uvicorn migrationlab.api:app --port 8000
+```
 
 ## Technical details
 
-- Python 3.11, FastAPI, no database; state is rebuilt from code on start.
-- `races.py`: two actors as lists of steps over a shared page state; `interleavings` yields all C(n,k)
-  orders; invariant is source equals destination after the final round. Cases: dirty log cleared after the
-  copy (1 of 10 orders corrupt), device DMA after the final copy (no quiesce).
-- `perf.py`: pre-copy loop (rounds until the dirty remainder fits the downtime limit), hot-set dirtying
-  model, seeded jitter and `mmu_lock` stalls, 400 runs per cell.
-- `builds.py`: per-build flags and constants (bitmap scan vs manual protect vs dirty ring).
-- Endpoints: `/health`, `/api/meta`, `/api/matrix`, `/api/race/{case}/{build}`,
-  `/api/perf/{workload}/{build}`, `/api/paper/{workload}/{build}/{case}`.
-- Tests: `pytest` (ordering counts, build verdicts, determinism, percentile order, endpoints); `ruff`.
-- Container: `Dockerfile`, port `$PORT`, 128 MB.
+- **Privacy.** The app takes no personal data and makes no outside calls from its server code. There are no model calls.
+- **Race cases.** One clears the dirty log after copying the page, so a guest write can be lost. The other lets a device keep writing after the last copy because it was not stopped first.
+- **Downtime model.** Each move copies memory in rounds until the rest fits the limit or the model gives up. The pause adds the last copy, the dirty-bit sync, device state save and any lock stall. Sync cost grows with guest memory size on every build, at a much lower rate with the dirty ring.
+- **Data.** Three workloads and five builds, all as constants in the code.
+- **Tests.** Run `pytest` for ordering counts, build verdicts, repeatability, percentile order and most web routes. Lint runs with ruff.
+- **Not included.** No real migration, kernel or hypervisor runs. The Risks text in the design note speaks of calibration runs; the code has none.
