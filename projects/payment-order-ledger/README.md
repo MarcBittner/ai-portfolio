@@ -1,44 +1,82 @@
-# payment-order-ledger
+# Payment order ledger
 
-Payment orders on a double-entry ledger. Money comes in by wire or ACH, goes out by ACH payout, and the ledger is matched against the bank statement at the end of the day. The page shows that the books balance after every click, and breaks the payment path on purpose to show it holds.
+[![Live demo](https://img.shields.io/badge/live-demo-2ea44f)](https://payment-order-ledger.demo.tanglement.ai)
+[![projects CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![License: Proprietary](https://img.shields.io/badge/license-proprietary-red.svg)](https://github.com/MarcBittner/ai-portfolio/blob/main/LICENSE)
+[![Python 3.11](https://img.shields.io/badge/Python-3.11-3776AB?logo=python&logoColor=white)](https://www.python.org/)
+[![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
+[![SQLite](https://img.shields.io/badge/SQLite-003B57?logo=sqlite&logoColor=white)](https://www.sqlite.org/)
 
-**Live:** https://payment-order-ledger.demo.tanglement.ai · Fictional accounts and money.
+A business that moves customers' money has to know that its own records match the bank's, even when a message arrives twice or not at all. This app keeps each payment in a ledger where both sides must balance, breaks the payment path on purpose, and then matches the ledger to a bank statement.
 
-## Try this (about 3 minutes)
+**Live demo: [payment-order-ledger.demo.tanglement.ai](https://payment-order-ledger.demo.tanglement.ai)**
 
-1. **Create payment orders.** Press **Incoming wire $50**, then **ACH payout $20**. The payout moves to pending and leaves the books only when the bank confirms it. Each order appears in the journal as debits and credits.
-2. **Try to break it.** Send one bank webhook five times, fire 20 payment orders at once at an account that can fund only some of them, and deliver one payout confirmation eight times. A naive balance-only account is shown beside the ledger so the difference is visible.
-3. **Reconcile to the bank statement.** Five breaks are waiting: a wire whose webhook never arrived, an incoming wire fee, an ACH return (R01), a payout the bank settled that the ledger still shows pending, and a message that tries to talk the AI into crediting $5,000. Ask for a fix, read the proposed journal entry, approve it.
+The accounts and money are invented.
 
-## How money stays correct
+![The balances and the reconciliation breaks](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/payment-order-ledger/docs/main.webp)
 
-- **One request, one effect.** Every payment order carries an idempotency key. A retry gets the first result back. The same key with a different amount is refused.
-- **No overdraft under concurrency.** The write lock is taken before the balance is read, so two payment orders cannot both spend the same dollar.
-- **Nothing is edited.** The database refuses updates and deletes on ledger entries. A mistake is fixed by posting a correcting entry.
-- **Payouts are held, then settled.** Funds move to a pending account when the order is created and leave only when the bank confirms settlement; a repeated confirmation settles nothing.
+## Try it
 
-## Where the AI is, and where it is not
+1. Press **Incoming wire $50**, then **ACH payout $20**. The payout shows under **Payouts pending**.
+2. Press **Bank webhook sent 5 times**, **20 payment orders at once** and **One payout confirmed 8 times**. The first two show a balance-only account beside this ledger.
+3. Under **Reconcile to the bank statement**, five breaks wait. Press **Ask AI for a fix** on one of the first four, read the journal entry, then press **Approve and post**.
+4. Ask for a fix on the message that asks for $5,000.00. It is held for a person and nothing posts.
 
-The AI reads the bank's free-text memo and names one action from a fixed list. Code computes every amount and builds the journal entry. If the model proposes an action that does not fit the break, code rejects it and says so. A person approves before anything posts. If no model answers, fixed rules propose the action and the page labels it.
+## What it does
 
-## Why this fits a full-stack payments engineering role
+| Part | What it does |
+|---|---|
+| Create payment orders | An incoming wire or an ACH payout, posted as debits and credits. |
+| Try to break it | Three failure runs against the real ledger. |
+| Reconcile to the bank statement | Code compares statement rows with ledger references. |
+| Account balances | The accounts and the latest journal entries. |
 
-The work in such a role is APIs, banking infrastructure and financial workflows where accuracy and fault tolerance matter more than novelty. This demo is that work in small: an API for payment orders with idempotency keys, a double-entry ledger enforced by the database, a pending-then-settled payout lifecycle, and a daily reconciliation against the bank statement with every repair posted as a new, auditable entry. It goes from the API to the database to the screen in one small codebase.
+## How the AI is kept honest
 
-## Run locally
+- **Code builds the journal entry.** The model reads the bank's memo and names an action from a fixed list. Limit: the breaks come from a sample statement written in the code.
+- **An action that does not fit is rejected.** The action has to match the kind of break. Limit: the check compares with a fixed table, so the model adds little to the choice.
+- **Posting takes a separate approval.** Nothing from a proposal posts until **Approve and post**. Limit: anyone on the page can approve, and there is no sign-in.
+
+![A rejected model proposal held for a person](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/payment-order-ledger/docs/after.webp)
+
+## Architecture
+
+```mermaid
+flowchart LR
+  B[Browser page] --> A[FastAPI app]
+  A --> L[(SQLite ledger)]
+  A --> R[Break finder]
+  R --> M[Model reads the memo]
+  M --> C[Code checks the action]
+  C --> H[Person approves]
+  H --> L
+```
+
+## Stack
+
+| Layer | Choice |
+|---|---|
+| App | Python 3.11, FastAPI, Uvicorn, Pydantic, one HTML page |
+| Data | SQLite |
+| Model | An optional chat-completions gateway, with fixed rules without it |
+| Tests | pytest |
+
+## Run it
+
+Needs Python 3.11 or newer.
 
 ```bash
 cd projects/payment-order-ledger
 pip install -e ".[dev]"
 pytest -q
-./run.sh   # http://localhost:8080
+./run.sh      # open http://127.0.0.1:8080
 ```
 
 ## Technical details
 
-- Python 3.11, FastAPI, SQLite (one database per visitor), a single static page.
-- Amounts are integer cents. Debits are positive and credits negative, so every journal sums to zero; a journal that does not is refused.
-- `BEGIN IMMEDIATE` serialises writers, so the balance check and the posting happen under one lock.
-- Triggers reject `UPDATE` and `DELETE` on `entry`.
-- Model calls go through a shared free-tier LLM gateway (`LLM_GATEWAY_URL`); the memo is treated as untrusted input.
-- Built from the card-pack-wallet-ledger demo in this repository, re-pointed at bank payment orders and statement reconciliation.
+- **Money:** integer cents. Debits are positive and credits negative, and a journal that does not sum to zero is refused.
+- **Concurrency:** for payouts, the write lock is taken before the balance is read, so two payment orders do not spend the same money.
+- **History:** triggers reject update and delete statements on ledger entry rows. A mistake is fixed by a new entry.
+- **Payouts:** funds move to a pending account when the order is made and leave when it is confirmed.
+- **Privacy:** one database per session id, up to 100. With a gateway set, the break type, summary, memo and session id are sent to it.
+- **Not included:** a real bank connection, sign-in.
