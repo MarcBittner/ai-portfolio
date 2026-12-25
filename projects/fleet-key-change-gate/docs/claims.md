@@ -2,7 +2,7 @@
 
 - "Two applies, with proof in between." | internal/removal/removal.go:28 | live walk: remove refused for quill-03 and tern-05, accepted after key by hand and wake
 - "Two sources for who uses a key." | internal/gate/gate.go:300 | read; go test ./internal/gate ok
-- "The limit: it has login rules for 17 resource types and judges other types when the fleet list names them." | internal/gate/gate.go:193 | counted the table in internal/gate/kinds.go; read
+- "The limit: it has login rules for 17 resource types and judges the removal or replacement of other types when the fleet list names them." | internal/gate/gate.go:193 | counted the table in internal/gate/kinds.go; read
 - "One set of rules." | internal/gate/run.go:10 | go test ./test -run PageAndCommand ok with Node 22
 - "Read the verdict for the rename plan: 41 of 60 sensors at 5 customers." | internal/gate/words.go:379 | keygate on the sample plan and list; live page
 - "Sensors are refused with 401 and alerts fire, while the list **What the cluster says** stays green." | rules/alerts.yml:17 | live walk: 40 refused and 1 asleep, first alert after 13.0 s

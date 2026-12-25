@@ -1,42 +1,83 @@
-# Tanglement.ai — Decentralized, Multi-Provider LLM Routing
+# Tanglement.ai: a design and teaser site for choosing a language model on the user's side
 
-[![License: Proprietary](https://img.shields.io/badge/license-proprietary-red.svg)](LICENSE)
-[![Type: Work showcase](https://img.shields.io/badge/type-work%20showcase-orange)](#my-role)
-[![Stack: Go + TypeScript](https://img.shields.io/badge/stack-Go%20%2B%20TypeScript-00ADD8?logo=go&logoColor=white)](#in-this-showcase)
-[![Demo: Next.js](https://img.shields.io/badge/demo-Next.js-000?logo=nextdotjs&logoColor=white)](demo-site/)
-[![Transport: Chord DHT + gossip](https://img.shields.io/badge/p2p-Chord%20DHT%20%2B%20gossip-blueviolet)](docs/spec/)
+[![run it locally](https://img.shields.io/badge/run_it-locally-1f6feb)](#run-it)
+[![projects CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![License: Proprietary](https://img.shields.io/badge/license-proprietary-red.svg)](https://github.com/MarcBittner/ai-portfolio/blob/main/LICENSE)
+[![TypeScript](https://img.shields.io/badge/TypeScript-3178C6?logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
+[![Next.js](https://img.shields.io/badge/Next.js-black?logo=nextdotjs&logoColor=white)](https://nextjs.org/)
+[![Go](https://img.shields.io/badge/Go-00ADD8?logo=go&logoColor=white)](https://go.dev/)
 
-**Public work showcase by Marc Bittner (founding engineer).** Architecture & spec, the demo site, and the pitch — the engineering, not the production codebase.
+Teams that use several language model providers want to pick one per request. Tanglement is a design for doing that choice inside the user's
+own app. This folder holds the written design, a teaser website and a small file encryption tool.
 
-> ⚠️ **Proprietary — all rights reserved.** Unlike the rest of this source-available (proprietary)
-> portfolio, this directory is a curated showcase of proprietary work; see
-> [`LICENSE`](LICENSE). No production code is included.
+The network itself is not in this folder. The figures and quotes on the teaser site are invented.
 
-![Tanglement.ai teaser site](docs/screenshot.png)
+![The top of the teaser site with its waitlist form](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/tanglement-showcase/docs/main.webp)
 
-Tanglement.ai is a peer-to-peer network that optimizes LLM access through intelligent **client-side routing**, with *no centralized company infrastructure in the request path*. Apps embed the SDK; a local routing engine picks the best provider per request (cost / latency / reliability); calls go **directly** to the provider (OpenAI, Anthropic, Google) using the user's **own API keys** — Tanglement never touches or stores credentials — and nodes share routing intelligence over a gossip protocol. Result: no proxy bottleneck, no single point of failure, and operating cost of roughly **$0–65/month vs. $100k+/month** for a traditional API gateway.
+## Try it
 
-## Contents
+1. Start it as in Run it, and open the address shown.
+2. Press **Problem**, **Solution**, **Features** or **FAQ** in the top bar of a wide screen to jump to that part.
+3. Type an email address under the headline and press **Join Waitlist**. Without a database, the form says it failed to join.
+4. Press **Python** or **Go** to switch the code samples. The library they import is not in this folder.
+5. Under "Frequently Asked Questions", press **How much can I save?** to open the answer.
 
-- [My role](#my-role)
-- [In this showcase](#in-this-showcase)
-- [Engineering highlights](#engineering-highlights)
+## What it does
 
-## My role
-Founding engineer. I authored the architecture and the full multi-section technical specification, designed the routing / DHT / security model, built the Go + TypeScript implementation, and lead a team of 8 engineers. *(Design and early-implementation stage.)*
+The website is one page. The folder has these parts.
 
-## In this showcase
-- **[`docs/spec/`](docs/spec/)** — the technical specification: system overview, architecture, routing, security, performance, protocols, API, implementation, testing, operations, and the development plan (incl. **Chord DHT** + **NAT-traversal** strategy).
-- **[`demo-site/`](demo-site/)** — the public teaser site (Next.js).
-- **Code sample** — [`code/git-encrypt/`](code/git-encrypt/): a self-contained, stdlib-only Go CLI (transparent git file encryption, ECDH/ECDSA).
-- **Pitch deck** — [`Tanglement.ai-Pitch-Deck.pdf`](Tanglement.ai-Pitch-Deck.pdf) (viewable) · [`.pptx`](Tanglement.ai-Pitch-Deck.pptx) source.
+- **Written design:** `docs/spec` covers the system, routing, security, protocols, testing and a development plan.
+- **Teaser site:** `demo-site` is a landing page with a waitlist form, code samples, a metrics panel and questions.
+- **git-encrypt:** `code/git-encrypt` is a Go command that encrypts and decrypts files in a repository with a key.
+- **Pitch deck:** the slides as PDF and PowerPoint.
 
-*(The production backend codebase is private; this is a curated showcase of the design and public-facing pieces.)*
+## Why it is built this way
 
-## Engineering highlights
-- **Client-side intelligent routing** — provider selection on cost/performance/reliability, computed locally, no middleman.
-- **Zero-trust by design** — users keep their own keys; credentials never transit Tanglement.
-- **P2P intelligence** — Chord DHT peer discovery + gossip-propagated routing intelligence over a WireGuard-encrypted mesh.
-- **Polyglot SDK** — Python, TypeScript, Go, Rust, Java.
+- **The site's numbers are stand-ins.** The metrics panel uses values written into the code, and the browser raises one of them. The limit: the quotes, uptime and compliance lines on the page are draft copy, not facts.
+- **The waitlist checks the address on the server.** A badly formed email is refused before anything is stored. The limit: there is no rate limit in the route.
+- **The file tool has no outside dependency.** It uses the Go standard library. The limit: with an EC key, or a larger file, it mixes the data with a repeating 32 byte key and does not check the data for changes. Do not rely on it for secrets.
 
-**Stack:** Go · TypeScript / Next.js · Chord DHT · gossip protocol · WireGuard · multi-provider LLM APIs.
+![The metrics panel of the teaser site, filled with simulated values](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/tanglement-showcase/docs/after.webp)
+
+## Architecture
+
+This is the site as the code has it, beside the other parts.
+
+```mermaid
+flowchart LR
+  B[Browser] --> N[Next.js page]
+  B -->|email| W[Waitlist route]
+  W --> D[(PostgreSQL through Prisma)]
+  W --> M[Email services, if keys are set]
+  S[Written design] -.->|not built here| R[Routing network]
+  G[git-encrypt] --> F[Repository files]
+```
+
+## Stack
+
+| Layer | Choice |
+|---|---|
+| Site | TypeScript, Next.js, React, Tailwind CSS |
+| Data | PostgreSQL through Prisma, for the waitlist |
+| Tool | Go, standard library |
+| Design | Written documents in `docs/spec` |
+
+## Run it
+
+Needs Node and npm. Run from this folder.
+
+```bash
+cd demo-site
+npm install --no-package-lock
+npm run dev   # http://localhost:3000
+```
+
+To store waitlist entries, set `DATABASE_URL` to a PostgreSQL database and create its table with Prisma first.
+
+## Technical details
+
+- **Privacy:** the waitlist stores the email address along with details such as the form's source, browser user agent and referring page. With the email services configured, the address is also sent to them.
+- **Limits:** the site has no tests.
+- **Using git-encrypt:** it takes `--key` and `--operation` with encrypt or decrypt. It works on the current folder, so try it on a copy.
+- **CI:** `ci.sh` vets the Go tool and type checks the site.
+- **Not included:** the routing library, the peer network and any production code.
