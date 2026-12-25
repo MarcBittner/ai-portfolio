@@ -35,7 +35,7 @@ There is no hosted demo at the moment; run it locally as below. The API, the tea
 ## How the AI is kept honest
 
 - **Code gives the verdict.** A contract diff, a lint of the spec and the TypeScript compiler decide "PASS" or "BLOCKED"; the model is not asked. Limit: the diff reads only part of OpenAPI. A change inside a oneOf block, or a narrower enum on a query parameter, can pass.
-- **The model picks from a short list.** It is asked only where something was removed: restore it, or restore it as deprecated. Limit: one run handles the first 12 breaking changes, and a restored parameter gets no deprecation mark.
+- **The model picks from a short list.** For repairs, it is asked only where something was removed: restore it, or restore it as deprecated. Limit: one run handles the first 12 breaking changes, and a restored parameter gets no deprecation mark.
 - **Compiling is not enough.** A changed `x-scope` compiles cleanly, so the diff blocks it on its own. Limit: the compiler checks the three sample callers in `src/consumers.ts`, not real repositories.
 
 ![The repair table and the second run of the gate](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/api-contract-gate/docs/after.webp)
