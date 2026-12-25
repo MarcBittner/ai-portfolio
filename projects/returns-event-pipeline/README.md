@@ -1,40 +1,94 @@
-# returns-event-pipeline
+# Returns event pipeline
 
-[![CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![Live demo](https://img.shields.io/badge/live-demo-2ea44f)](https://returns-event-pipeline-demo.tanglement.ai)
+[![projects CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![License: Proprietary](https://img.shields.io/badge/license-proprietary-red.svg)](https://github.com/MarcBittner/ai-portfolio/blob/main/LICENSE)
+[![Go](https://img.shields.io/badge/Go-00ADD8?logo=go&logoColor=white)](https://go.dev/)
 
-When a shopper sends something back, several systems each see one piece of it: the portal creates the return, a drop-off kiosk scans the parcel, a carrier collects it, a warehouse receives it, and a payments job refunds it. Each system retries, delivers late, and occasionally sends something wrong. This demo is the backend service that sits under all of them. It applies every event exactly once, works out where each return is, finds the returns that have stopped moving, and produces the roll-ups operations and analytics ask for.
+When a shopper sends something back, several systems each see one piece of it: a portal, a
+drop-off kiosk, a carrier, a warehouse and a refund job. They repeat themselves, arrive late
+and sometimes send nonsense. This app collects their messages, works out where each return is,
+and lists the returns that have stopped moving.
 
-**Live:** https://returns-event-pipeline-demo.tanglement.ai (invented data, no sign-in)
+**Live demo: [returns-event-pipeline-demo.tanglement.ai](https://returns-event-pipeline-demo.tanglement.ai)**
 
-## Try it in three minutes
+All returns, places and times are invented.
 
-1. Press **Load the feed**. 400 returns across 12 drop-off locations arrive as about 2,000 events, with duplicates, late deliveries and bad events mixed in. Section 2 shows where every event went and why the rejected ones were refused.
-2. Press **Send the same feed again**. Nothing new is applied: every event is a duplicate, a conflict or a repeat rejection.
-3. Read **Returns that stopped moving**. Four rules (dropped but not collected in 48 h, collected but not received in 7 days, received but not refunded in 72 h, created but never dropped off in 14 days) list each return, how long it has waited and what to do.
-4. Press **Rebuild from the log in reverse order**. State is rebuilt from the accepted events in the opposite order and the two digests match, so arrival order does not matter.
-5. Press **Measure ingest speed**, then read the **Design review** table: scale, reliability and security questions with the answer and where to check it.
-6. Send your own events at the bottom: a kiosk issuing a refund is refused, and the same id with a different time is flagged as a conflict.
+![Where each event went after the sample feed was loaded](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/returns-event-pipeline/docs/main.webp)
+
+## Try it
+
+1. Press **Load the feed**. 400 returns arrive as 2002 events, and each event is counted as applied, duplicate, conflict or rejected.
+2. Press **Send the same feed again**. The message says nothing new was applied.
+3. Read **Returns that stopped moving**. The table shows the oldest 15 and says how many are stuck in total.
+4. Press **Rebuild from the log in reverse order**. The two fingerprints of the state match.
+5. At the bottom, press **Send** with the sample text: the kiosk's parcel scan is applied and its refund is rejected.
+
+## What it does
+
+One page with these parts.
+
+| Part | What it shows |
+|---|---|
+| Run the feed | Load, resend and reset, with totals for the returns |
+| Where each event went | Counts for each outcome and the latest rejected or conflicting events with a reason |
+| Returns that stopped moving | Four rules and the returns past their limit, each with a next action |
+| Roll-ups | Drop-offs and pickup times for each location, and time from drop-off to refund |
+| Is the state trustworthy? | The reverse rebuild and an ingest speed test |
+| Design review | Scale, reliability, security and testing questions with answers |
+| Send your own events | A box for events and a lookup of one return |
+
+A return counts as stuck when too much time has passed and neither the next step nor a later
+one has arrived: 48 hours from drop-off to collection, 7 days from collection to receipt, 72
+hours from receipt to refund, or 14 days from creation to drop-off.
 
 ## Why it is built this way
 
-- **One idempotency key.** An event is identified by its source and its id. The same pair with the same content is a duplicate and does nothing; the same pair with different content is a conflict that goes to a dead-letter list instead of overwriting.
-- **Order does not matter.** A return's status is its highest stage reached, and each stage keeps its earliest timestamp. A late scan fills a gap and never moves a return backwards.
-- **Sources are trusted only for their own events.** A kiosk cannot report a refund. Bodies, batches, field lengths and timestamps are bounded.
-- **Stuck-return rules are data,** with a limit and a next action each, so changing a limit is a one-line reviewed change.
-- **The SQL is written down.** `sql/schema.sql` and `sql/queries.sql` hold the PostgreSQL form of the same logic: a primary key on `(source, event_id)`, `ON CONFLICT DO NOTHING` intake, `LEAST()` upserts, and the stuck and roll-up queries.
+- **An accepted event is applied once.** The source and the event id form its key: the same content again is a duplicate, and changed content that passes the field checks is kept aside as a conflict. Limit: times are compared to the second, values holding a bar character can hide a change, and the keys are forgotten on restart.
+- **Accepted events can arrive in either order.** A return's status is its furthest stage, and each stage keeps its earliest time. Limit: of two events with one key and different content, the first to arrive wins.
+- **Each source may send its own kind of event.** A refund sent as a kiosk is rejected. Limit: the source is just a field in the event, and nothing checks who sent it.
+- **The limits are data.** Each stuck rule is one entry with a stage, a time limit and a next action. Limit: waiting time is measured against a fixed sample clock, not the real one.
+
+![The returns that stopped moving](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/returns-event-pipeline/docs/after.webp)
+
+## Architecture
+
+```mermaid
+flowchart LR
+  B[Browser or sender] -->|JSON| S[Go HTTP server]
+  S --> V[check source and fields]
+  V -->|rejected| D[set aside with reason]
+  V --> K[key: source and id]
+  K -->|conflict| D
+  K --> R[(returns and log in memory)]
+  R --> Q[stuck rules and roll-ups]
+```
+
+## Stack
+
+| Layer | Choice |
+|---|---|
+| Server | Go standard library only, one binary with the page inside |
+| Screen | One HTML page with its own script |
+| Database | None runs. `sql/schema.sql` and `sql/queries.sql` give a PostgreSQL form |
+| Tests | Go tests and an evaluation of a planted feed |
+
+## Run it
+
+Needs Go 1.22 or newer. Run from this folder.
+
+```bash
+go test ./...
+go run ./cmd/retpipe eval
+go run ./cmd/retpipe   # http://localhost:8080
+```
 
 ## Technical details
 
-- Go 1.22, standard library only, one static binary in a distroless non-root image. Run: `go run ./cmd/retpipe`, then open http://localhost:8080. Gate: `go test ./...` and `go run ./cmd/retpipe eval`, which plants duplicates, conflicts, bad events, delayed deliveries and four kinds of stuck return in a deterministic feed and fails if the pipeline's counts differ from what was planted, if a resend changes state, or if a reverse-order replay gives a different digest.
-- API: `POST /api/feed`, `POST /api/events` (JSON array, at most 5,000 events and 1 MiB), `GET /api/state`, `/api/stuck`, `/api/rollups`, `/api/dead`, `/api/returns/{id}`, `/api/replay`, `POST /api/bench`, `GET /api/design`, `GET /metrics` (Prometheus text), `GET /health`, `POST /api/reset`.
-- Limits: state is in memory and resets on restart. The PostgreSQL files are the intended storage shape and are not executed by this demo or by CI. There is no queue consumer: events arrive over HTTP. The feed is synthetic and its clock is fixed at 2026-12-14 12:00 UTC so every run gives the same numbers.
-
-| Path | What it holds |
-|---|---|
-| `internal/rpipe/pipe.go` | validation, idempotent apply, return state, replay |
-| `internal/rpipe/analytics.go` | stuck-return rules and roll-ups |
-| `internal/rpipe/feed.go` | the deterministic sample feed and what it plants |
-| `internal/rpipe/eval.go` | the scenario used by `eval` and the tests, and the ingest benchmark |
-| `internal/rpipe/server.go` | HTTP API and the design-review answers |
-| `sql/` | PostgreSQL schema and queries |
-| `cmd/retpipe/web/index.html` | the page |
+- **Sample clock:** it is fixed at 2026-12-14 12:00 UTC. An event dated more than five minutes later is rejected, so a current date from a real clock is refused.
+- **Limits:** an unknown field inside an event is refused. The last 500 rejected or conflicting events are kept, and the page shows the latest 40.
+- **Storage:** everything is in memory, shared by visitors and lost on restart. The SQL files are not run by the app or its tests.
+- **API:** `POST /api/feed`, `POST /api/events`, `GET /api/state`, `GET /api/stuck`, `GET /api/rollups`, `GET /api/dead`, `GET /api/returns/{id}`, `GET /api/replay`, `POST /api/bench`, `GET /api/design`, `POST /api/reset`, `GET /metrics` and `GET /health`.
+- **Privacy:** there is no sign-in. Returns are plain ids.
+- **Not included:** a queue consumer. Events arrive over HTTP.
+- **No AI model** is used.
