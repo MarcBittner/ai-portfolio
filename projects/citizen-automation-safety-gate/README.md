@@ -7,8 +7,8 @@
 [![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
 
 Staff who are not programmers can now get working scripts from an AI assistant that text
-customers or move money. This app reviews a script of up to 6,000 characters first and says:
-ship it, send it to an engineer, or block it.
+customers or move money. This app checks a script first and says: ship it, send it to an engineer,
+or block it. A script over 6,000 characters is refused.
 
 **Live demo: [citizen-automation-safety-gate.demo.tanglement.ai](https://citizen-automation-safety-gate.demo.tanglement.ai)**
 

@@ -9,9 +9,9 @@
 - "A reply with an unknown run of plain digits is replaced." | src/ciengage/llm.py:71 | the live app rejected one reply and showed the template
 - "Each run must appear in the facts, so a new number built from known runs passes." | src/ciengage/llm.py:71 | read grounded()
 - "A number written in words passes, and so does a wrong sentence built from the right numbers." | src/ciengage/llm.py:67 | grounded("decline after twelve hours", "a 1") and grounded("cost 29 and 4", "a 4 b 29") both returned True
-- "Files are ready only when the validator and every agreed criterion pass." | src/ciengage/engine.py:346 | live app button 2: not ready until the fix was applied
+- "Files are ready only when every agreed criterion passes." | src/ciengage/engine.py:346 | live app button 2: not ready until the fix was applied
 - "The validator reads the generated YAML back and checks queues, tools, secrets, artifacts, timeouts and quotas." | src/ciengage/engine.py:196 | read validate()
-- "A replay that does not match history blocks the files." | src/ciengage/engine.py:262 | the eval scenario "history exported before the pool was resized" is blocked
+- "A replay whose p95 build time drifts from history blocks the files." | src/ciengage/engine.py:262 | the eval scenario "history exported before the pool was resized" is blocked
 - "The replayed p95 build time must be within 5% of the recorded one, though accepting a history refresh replaces the record with the replay." | src/ciengage/engine.py:262 | read the history check
 - "The sample histories were made by the same replay model, so they match by construction." | src/ciengage/data.py:1 | read _base()
 - "New asks are sorted by rules." | src/ciengage/engine.py:407 | read kind_of and classify
