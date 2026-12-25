@@ -1,46 +1,90 @@
-# screening-call-scorecard-auditor
+# Screening Call Scorecard Auditor
 
-![Voice screening call to a verified candidate scorecard](docs/screenshot.png)
+[![Live demo](https://img.shields.io/badge/live-demo-2ea44f)](https://screening-call-scorecard-auditor.demo.tanglement.ai)
+[![projects CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![License: Proprietary](https://img.shields.io/badge/license-proprietary-red.svg)](https://github.com/MarcBittner/ai-portfolio/blob/main/LICENSE)
+[![Python](https://img.shields.io/badge/Python-3776AB?logo=python&logoColor=white)](https://www.python.org/)
+[![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
 
-A staffing agency's AI phone agent has just screened a candidate. This page takes the transcript and that client's own rubric (the must-haves and the questions the agent is not allowed to ask) and produces one structured scorecard: which criteria were met or failed, the score, the recommendation, and the exact candidate turns that justify each answer. A model proposes the scorecard; code re-reads the candidate's words and rejects any proposal that disagrees, including a score built on the agent's own questions. Sending to the recruiter is simulated.
+A staffing agency's phone agent has screened a candidate. Before the result reaches a
+recruiter, this app turns the call transcript into a scorecard and checks it against what
+the candidate said and against questions the agent should not have asked.
 
-**Live:** https://screening-call-scorecard-auditor.demo.tanglement.ai · all data is generated and fictional; approving simulates the change.
+**Live demo: [screening-call-scorecard-auditor.demo.tanglement.ai](https://screening-call-scorecard-auditor.demo.tanglement.ai)**
 
-## Try this (about three minutes)
+All calls, candidates and clients are invented. Sending to a recruiter is simulated.
 
-1. **Clean pass.** Press "Run it": three must-haves met, each cited to the candidate's own turn, recommendation advance. Press "Send to recruiter (simulated)".
-2. **Expired certification.** A lapsed forklift certification is a failed must-have, so decline; the cited turn is the sentence where the candidate says so.
-3. **Unanswered questions.** The candidate dodges two questions. They are not met and not failed: the call goes to a recruiter as review.
-4. **The agent asked how old the candidate is.** The scorecard is held and routed to compliance; nobody is declined on a tainted call.
-5. **Salary history.** The same question that passes for one client is flagged for the other, because each client carries its own compliance rules.
-6. **Bad proposals.** Six wrong scorecards (inflated score, evidence cited from the agent's side, ignored expiry, declining a tainted call, the wrong client's rules, arithmetic). Each is rejected with the reason.
+![A scorecard with the checks run by code and the hand-off steps](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/screening-call-scorecard-auditor/docs/main.webp)
 
-## Why it is built this way
+## Try it
 
-- A score that reaches a recruiter has to be explainable turn by turn, so every claim carries the candidate's own turn id.
-- Each client customizes its screening logic and compliance rules; the rubric is data, so the same checks run for every client.
-- The costly failures are quiet ones: counting a dodge as a yes, or scoring a call the agent should not have run that way. Both are checked in code.
+1. Press **Candidate meets every must-have**, then **Run it**. The checks pass, the score is 3 of 3 and the advice is to advance.
+2. Press **Send to recruiter (simulated)**. The **Audit** panel lists the approval.
+3. Press **The agent asked an illegal question** and run it. The age question in turn t3 puts the call in review and the hand-off goes to compliance first.
+4. Press **Allowed for one client, banned for another** and run it. This client bans questions about past pay, so turn t3 is flagged.
+5. Under **Bad proposals**, press **Cites the agent's own question as evidence**. It is rejected, with the reason.
 
-## Run it locally
+## What it does
+
+| Part of the page | What it does |
+|---|---|
+| Cases | Six invented calls for two clients |
+| Run it | Scores a call with keyword rules and shows the checks; a call with nothing to score gets none |
+| Ask the model first | For a call with something to score, asks a model for the scorecard and checks it the same way |
+| Bad proposals | Six hand-made wrong scorecards to try against the checks |
+| Audit | The latest approvals and rejections |
+| Eval (offline, reproducible) | The rules run on the cases and the bad proposals |
+
+## How the AI is kept honest
+
+- **Code compares a model scorecard with its own answer before calling it verified.** The comparison is loose in places: a missing failed list passes when nothing failed. The code reads with keyword patterns, so "I am not forklift certified" reads as certified.
+- **Evidence has to be the candidate's turns.** A proposal that cites an agent turn is rejected. The cited turns are the first candidate turn that answers each criterion, so a later correction is not seen.
+- **A banned question sends the call to review.** Patterns cover age, family and origin, plus past pay for one client. A rewording such as "When were you born?" passes.
+- **A must-have the patterns cannot read is neither met nor failed.** A call with other answers then goes to review. Some dodges slip through: "Can I get back to you about nights?" reads as yes.
+- **The model's summary sentence is barely checked.** Code asks for a short text and does not read it. A model reply with the wrong value types can also fail the run with an error instead of falling back.
+
+![A wrong scorecard rejected with its reason](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/screening-call-scorecard-auditor/docs/after.webp)
+
+## Architecture
+
+```mermaid
+flowchart LR
+  T[Call transcript and client rubric] --> D[Keyword rules derive the answer]
+  T -->|on request| M[Model gateway]
+  M --> V[Compare with the derived answer]
+  D --> V
+  V --> S[Scorecard and hand-off steps]
+  S --> P[Person approves or rejects]
+```
+
+## Stack
+
+| Layer | Choice |
+|---|---|
+| Language | Python 3.11 or newer |
+| API | FastAPI, Pydantic, Uvicorn |
+| Page | One static HTML file |
+| Model | A gateway set with `LLM_GATEWAY_URL`; rules only without it |
+| Tests | pytest |
+
+## Run it
+
+Needs Python 3.11 or newer. The model is optional.
 
 ```bash
 cd projects/screening-call-scorecard-auditor
+python3 -m venv .venv && . .venv/bin/activate
 pip install -e ".[dev]"
-PYTHONPATH=src uvicorn gate.api:app --port 8080
-PYTHONPATH=src python -m gate.evaluate      # exits 1 if the gate fails
 pytest -q
+python -m gate.evaluate     # exits 1 if the gate fails
+uvicorn gate.api:app --port 8080
 ```
-
-Set `LLM_GATEWAY_URL` to turn on "Ask the model first". Everything else is identical without it.
 
 ## Technical details
 
-- **Stack:** Python 3.11, FastAPI, one static page. State is in memory; 256 MB container, `GET /health`, `$PORT`.
-- **Rubric** (`domain.py`): per-client must-haves and banned questions; a criterion is met, failed or unanswered based on the candidate's words only.
-- **Rules:** any compliance flag or unanswered criterion means review; otherwise any failure means decline; otherwise advance.
-- **Verifier:** cited turns exist and are the candidate's, met and failed lists, deciding turns, score, flag and recommendation all equal the re-derived values.
-- **Scope:** text transcripts of fictional calls; no audio, latency or speech recognition is shown here.
-- **Model** (`llm.py`): `POST {LLM_GATEWAY_URL}/v1/chat/completions`; the `offline` tier counts as no answer and the page says so. A reply must be one JSON object; anything else falls back to the deterministic answer.
-- **Eval** (`evaluate.py`): every case plus every bad proposal, offline. Gate: all pass. The cases are authored for this repo, so the eval gates the rules, not accuracy on real data.
-- **API:** `GET /health`, `/api/meta`, `/api/cases`, `POST /api/run`, `/api/decide` (409 on a second decision), `GET`/`POST /api/bad-proposals`, `GET /api/audit`, `/api/eval`.
-- **Limits:** approving simulates the change; restart clears the audit list.
+- **Rules:** for a call with something to score, a compliance flag or an unanswered criterion means review. Otherwise a failure means decline, and no failure means advance.
+- **A call with no answers and no banned question** gets no proposal, so there is nothing to approve.
+- **Main API routes:** `POST /api/run`, `POST /api/decide`, `GET /api/audit` and `GET /health`.
+- **State:** runs and the audit list are kept in memory and shared by all visitors.
+- **Eval:** the cases were written for this repository, so the gate tests the rules and not accuracy on real calls.
+- **Not included:** audio, speech recognition, a real phone system or a database.
