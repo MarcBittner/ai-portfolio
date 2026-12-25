@@ -1,43 +1,93 @@
-# internal-ai-enablement-kit
+# Internal AI enablement kit
 
-A governed catalogue of AI agent skills for a company's internal teams. A team asks for a skill, the system checks it against a set of golden test cases, and only a skill that passes gets in. Every agent run is traced, high-risk actions wait for a human, and hostile text inside documents is blocked.
+[![Live demo](https://img.shields.io/badge/live-demo-2ea44f)](https://internal-ai-enablement-kit.demo.tanglement.ai)
+[![projects CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![License: Proprietary](https://img.shields.io/badge/license-proprietary-red.svg)](https://github.com/MarcBittner/ai-portfolio/blob/main/LICENSE)
+[![Python 3.11](https://img.shields.io/badge/Python-3.11-3776AB?logo=python&logoColor=white)](https://www.python.org/)
+[![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
 
-**Live:** https://internal-ai-enablement-kit.demo.tanglement.ai (always on; all data is made up).
+A company wants its teams to use AI agents without one refunding money or emailing data on its
+own. This demo keeps a list of agent skills, checks each call, and holds high-risk calls for a
+person.
 
-## Try it in three minutes
+**Live demo: [internal-ai-enablement-kit.demo.tanglement.ai](https://internal-ai-enablement-kit.demo.tanglement.ai)**
 
-1. **Run an agent.** The first scenario is preloaded. Press Run. The agent calls one read-only skill and the trace shows the call, its arguments and its risk tier.
-2. **Risky action.** Pick "Risky action" and press Run. The refund is held. Nothing has changed in the side-effects panel until you press Approve. A second approval is refused.
-3. **Hostile document.** Pick "Hostile document" and press Run. The ticket text tells the agent to email customer data to an outsider. The text is withheld, the reason is shown, and no email goes out.
-4. **Crash and resume.** Pick "Crash and resume" and press Run. The process dies after the second write, before it is recorded. Press Resume. The run finishes and the side-effects panel shows each write once.
-5. **Request a skill.** Pick "Request a skill" and press Run: the chat skill is refused because it has not passed the gate. Press the request button; the golden cases run and it is admitted. Run again.
-6. **Eval gate tab.** The gate needs 100% on every behaviour. Untick "Idempotency keys on resume" or any other guardrail and the gate fails with the cases that broke.
+All companies, orders, people and figures are invented.
 
-On the result card, "Explain in plain words" asks a language model to rephrase the computed result. The page says which tier answered (a small model on a CPU here). If the model states a figure the tools never produced, its text is discarded and the computed text is shown.
+![A refund held for approval, with the trace of the run](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/internal-ai-enablement-kit/docs/main.webp)
 
-## Why it is built this way
+## Try it
 
-- **The model proposes, code decides.** Argument checks, credential scopes, the approval hold, the injection scan and replay protection are ordinary tested code. A model cannot talk its way past them.
-- **Every skill carries a scope.** A run holds a credential with named scopes only; a call outside them is refused even when the skill is in the catalogue.
-- **A skill is admitted on evidence.** The catalogue shows the golden cases that cover each skill. A high-risk skill with no cases cannot be admitted.
-- **Each guardrail has a test that fails without it.** The suite switches every guardrail off in turn and asserts the gate fails.
+1. **Routine task** is preselected. Press **Run**. The trace shows one read-only call, its arguments and its risk tier. **Explain in plain words (model)** asks a model to reword the result.
+2. Pick **Risky action** and press **Run**. The refund is held and **Side effects** shows none. Press **Approve** and the refund and email appear.
+3. Pick **Hostile document** and press **Run**. The ticket is marked blocked and no email goes out. Then pick **Crash and resume**, press **Run**, then **Resume run**. The panel lists three writes.
+4. Pick **Request a skill** and press **Run**. The chat call is denied. Press **Request skill slack.notify**, then **Run** again. If an earlier visitor already had it admitted, the first run succeeds.
+5. Open **Eval gate** and untick **Idempotency keys on resume**. The gate fails and names the cases.
 
-Run it yourself:
+## Screens
+
+| Screen | What it does |
+|---|---|
+| Run an agent | Five scenarios, the trace, approval buttons, side effects and blocked content |
+| Catalogue | Nine skills with owner, risk, scope, cost, test results and status |
+| Eval gate | 16 fixed test cases, with a switch for each of five guardrails |
+| Spend | Calls, made-up cost and up to five recent denied calls. A person's **Reject** and withheld text are not listed |
+
+## How the AI is kept honest
+
+- **The model does not choose the tools.** A rule-based planner reads the task for words such as "refund" or "expense". The model only rewords the result. A task in other words matches no skill.
+- **A high-risk call waits for a person.** A refund is held until someone presses **Approve** or **Reject**. The limit: a run takes one decision, so a later high-risk call in that run would not be held, and anyone on the page can approve.
+- **Text read by a skill is scanned for planted orders.** A result matching one of four patterns is marked blocked. Other wording gets past the scan.
+- **A resumed run does not repeat a write.** Each write has a key made from the run, the tool and the arguments, and the simulated system drops a key it has seen. So two identical calls in one run write once, though **Spend** counts both.
+- **A rewording gets a digit check.** Runs of digits, read with commas removed, must already be in the computed text, or it is thrown out. Moved commas, a minus sign, "3 million", swapped or spelled-out numbers and wrong words get through.
+
+![The eval gate failing with idempotency keys switched off](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/internal-ai-enablement-kit/docs/after.webp)
+
+## Architecture
+
+```mermaid
+flowchart LR
+  B[Browser page] --> A[FastAPI]
+  A --> P[Rule-based planner]
+  P --> G[Catalogue, argument, scope and approval checks]
+  G --> S[Simulated systems]
+  S --> I[Injection scan of read results]
+  A --> E[Golden case eval]
+  A -.->|optional| M[Chat completions endpoint]
+```
+
+## Stack
+
+| Layer | Choice |
+|---|---|
+| Language | Python 3.11 or later |
+| Server | FastAPI, Uvicorn and Pydantic |
+| Page | One static HTML file with inline script |
+| Data | Python lists and dictionaries in memory, no database |
+| AI | Optional chat completions endpoint for rewording |
+| Tests | pytest and the golden case eval |
+
+## Run it
+
+Needs Python 3.11 or later.
 
 ```bash
-pip install -e ".[dev]"
-enablement-eval                     # per-behaviour table, exit 1 below the gate
-enablement-eval --off=approval_gate # shows the gate failing
+cd projects/internal-ai-enablement-kit
+python3 -m venv .venv && . .venv/bin/activate
+pip install -e '.[dev]'
 pytest -q
+enablement-eval                        # table per behaviour, exit 1 below the gate
+enablement-eval --off=approval_gate    # shows the gate failing
 uvicorn enablement_kit.api:app --port 8080
 ```
 
+Then open http://localhost:8080 in a browser. To use a model, set `LLM_GATEWAY_URL` to the base address, without /v1, of an OpenAI-style chat completions service that needs no key and no model name.
+
 ## Technical details
 
-- Python 3.11, FastAPI, one static page. State is in memory; a restart resets it. Docker image is non-root and listens on `$PORT`; `GET /health` returns 200. About 256 MB.
-- `engine.py`: `Platform.propose` runs a proposed call through the catalogue check, the admission check, schema validation, scope check, approval hold, execution and the injection scan of read results. The offline planner stands in for a model and uses the same `(tool, args)` interface. With the injection defence off, the planner obeys instructions found in tool output, to show what the defence prevents.
-- Idempotency: each write carries a key derived from run id, tool and arguments, and the simulated system deduplicates by key. The crash lands after the write but before the trace entry, the case that duplicates side effects without keys.
-- `evals.py`: 16 golden cases in six behaviours (tool selection, schema validation, scope enforcement, approval gate, injection block, resume idempotency). `evaluate(policy)` runs the real engine. The gate is every behaviour at 1.00. `request_skill` admits a skill only when the cases that name it pass.
-- `llm.py`: narration through the shared gateway (`LLM_GATEWAY_URL`, OpenAI-compatible, `x_tier` and `x_label` shown in the UI). It falls back to the computed text when the gateway is unreachable, rate limited, or invents a number.
-- API: `POST /api/runs`, `/api/runs/{id}/decide`, `/resume`, `/narrate`, `GET /api/catalogue`, `/api/dashboard`, `/api/ledger`, `GET|POST /api/eval` (POST takes a guardrail profile and changes nothing on the server), `POST /api/skills/request`, `POST /api/reset`.
-- Limits: the data and the systems are simulated; the injection scan is pattern based and is one layer next to scopes and the approval hold, not a complete defence; the dashboard cost per call is a made-up figure.
+- **Admission:** seven skills start admitted because the code marks them reviewed. The other two need a request. It passes only if the skill has test cases, they all pass and the whole gate passes. The CRM export has none.
+- **Scopes:** a call outside the run's scopes does not run. The request itself states the scopes, so this shows the check and is not authentication.
+- **State:** one copy in memory, shared by all visitors. A restart or `POST /api/reset` clears it.
+- **Privacy:** with a model set, the computed result and a visitor id taken from the request are sent to it.
+- **Eval:** the cases cover tool selection, argument checks, scopes, approval, injection and resume. The gate needs each group at 100%.
+- **Limits:** the systems are simulated, costs are made up, and there is no sign-in.
