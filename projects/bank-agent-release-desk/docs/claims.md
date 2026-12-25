@@ -10,7 +10,7 @@
 - "Deployment files come only with a released change." | src/releasedesk/release.py:110 | live demo: blocked runs showed no files, the released run showed three
 - "They name a private image registry, limit outgoing traffic and let the agent's role read its own secrets." | src/releasedesk/bundle.py:13 | read; tests checked the registry name in the released files
 - "Each decision after the first stores the hash of the one before, so changing an entry without redoing the hashes shows up." | src/releasedesk/release.py:88 | tests/test_desk.py test_edited_audit_entry_is_detected passed
-- "The limit: the record is in memory, and after 200 decisions the old ones are dropped and the check reports a broken chain." | src/releasedesk/api.py:72 | posted 202 releases to a local app: intact true at 200, false at 201
+- "The limit: the hash has no key, the record is in memory, and after 200 decisions the old ones are dropped and the check reports a broken chain." | src/releasedesk/api.py:72 | posted 202 releases to a local app: intact true at 200, false at 201
 - "Press **Run release checks**. The change is blocked with 4 failed checks, each with its evidence." | src/releasedesk/spec.py:58 | live demo: Blocked: 4 checks failed
 - "Tick the **Needs approval** box beside `payments.issue_credit`, set **Model** to the large private one, and press **Run release checks**. It is released, with three deployment files." | src/releasedesk/bundle.py:95 | live demo: Released, three files listed
 - "Set **Agent** to \"Wire limit requests\" and press **Run release checks**. The written rules pass, and the test results still block it." | src/releasedesk/spec.py:65 | live demo: Blocked: 2 checks failed
