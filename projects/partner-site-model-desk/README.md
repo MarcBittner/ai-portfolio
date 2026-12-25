@@ -1,33 +1,90 @@
-# partner-site-model-desk
+# Run and improve a model inside a partner's site
 
-[![CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![Live demo](https://img.shields.io/badge/live-demo-2ea44f)](https://partner-site-model-desk.demo.tanglement.ai)
+[![projects CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![License: Proprietary](https://img.shields.io/badge/license-proprietary-red.svg)](https://github.com/MarcBittner/ai-portfolio/blob/main/LICENSE)
+[![Python](https://img.shields.io/badge/Python-3776AB?logo=python&logoColor=white)](https://www.python.org/)
+[![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
 
-Live: https://partner-site-model-desk-demo.tanglement.dev
+A drug research partner wants a model run on its own site, with its scientists judging the
+results. This app runs the jobs, collects the decisions and lets a new model version go live
+only after it is checked on each kind of work.
 
-![jobs, results review, a blocked post-trained model and the job receipts](docs/screenshot.png)
+**Live demo: [partner-site-model-desk.demo.tanglement.ai](https://partner-site-model-desk.demo.tanglement.ai)**
 
-A drug discovery team wants to use a vendor's models without sending its own data out. So the models run at the partner's site, the partner's scientists judge the results there, and the model learns from those judgements there. This demo is the desk for that work, and it stops a retrained model from going live if it got worse for any one discovery engine. All jobs, candidates and reviews are invented.
+All jobs, candidates and scientists are invented.
+
+![Jobs on the site with the ranked candidates of one job](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/partner-site-model-desk/docs/main.webp)
 
 ## Try it
-1. Press **Run next job**. A queued job completes and its candidates appear under **Results review**.
-2. Press **Accept** or **Reject** on a few rows, or **Fill in sample reviews** for all of them.
-3. In **Train on** choose **Cryptic pockets only**, then press **Post-train candidate**. The candidate is blocked: it got better at pockets and worse at nucleic acids.
-4. Choose **all engines** and press **Post-train candidate** again. It passes. Press **Promote candidate**: you are refused. Change **Acting as** to **Partner approver** and press it again. The live model becomes v2.
-5. Change **Acting as** to **Vendor support**: the results are hidden and only the receipts remain. Press **Verify audit log**, then **Tamper with a record**, then **Verify audit log** again. It reports the broken entry.
 
-## Why it is built this way
-- The check is per engine, not an average. An average can rise while one team's results quietly get worse.
-- Training starts from the live model and is scored on held-out rows it never saw.
-- Promotion needs a different role from training, so nobody ships their own model alone.
-- Only a receipt leaves the site: job, engine, model version, row count, GPU minutes and a digest of the results. The digest lets both sides confirm later which results they are talking about.
+1. Press **Run next job**. The results review shows that job's candidates, ranked by score.
+2. Press **Fill in sample reviews**, then **Post-train candidate**. A table compares the old and new version on each engine.
+3. In the Train on list, choose the cryptic pockets choice and press **Post-train candidate** again. It is blocked, because another engine got worse.
+4. Choose all engines, train again, set Acting as to Partner approver and press **Promote candidate**.
+5. Press **Tamper with a record**, then **Verify audit log**. The change is found. **Reset sample data** starts over.
+
+## What it does
+
+| Part | What it does |
+|---|---|
+| Jobs on this site | A queue of six sample jobs with a button to run the next |
+| Results review | Accept or reject each ranked candidate |
+| Post-training | Fits a small ranking model to the reviewed rows and compares it with the live one |
+| What leaves the site | Lists a receipt per finished job, with a digest in place of results |
+| Audit log | Shows the latest entries, checks the chain and can edit one record on purpose |
+
+## How the AI is kept honest
+
+- **A new version has to hold up on each engine.** It is blocked when agreement on held-out rows drops by more than 2 points on any of the four engines. The limit: those rows and the scientists' taste are invented.
+- **A version also has to be better overall.** The sum of the changes must be above zero. The limit: a gain on one engine can hide a small loss on another.
+- **Promoting needs the approver role.** A scientist who presses promote is refused. The limit: the role is picked from a list, with no sign-in.
+- **An edited audit record is noticed.** Each entry carries a hash of its content and of the entry before. The limit: someone who recalculates the later hashes would pass the check.
+
+![A blocked candidate with one engine marked worse](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/partner-site-model-desk/docs/after.webp)
+
+The model here is a stand-in: four weights fitted by gradient descent, not a large model. The
+sample history holds 240 reviewed rows, and the held-out set has 150 rows for each engine.
+
+## Architecture
+
+```mermaid
+flowchart LR
+  B[Browser page] --> A[FastAPI app]
+  A --> D[Desk: jobs, roles, audit]
+  D --> M[Ranking model]
+  D --> R[Receipts with digests]
+```
+
+## Stack
+
+| Layer | Choice |
+|---|---|
+| Server | Python, FastAPI and uvicorn |
+| Model | Four weights trained in plain Python |
+| Screen | One HTML page with its script inline |
+| State | In memory, one copy shared by visitors |
+| Tests | pytest |
+
+## Run it
+
+Needs Python 3.11 or newer.
+
+```bash
+cd projects/partner-site-model-desk
+python3 -m venv .venv && . .venv/bin/activate
+pip install -e ".[dev]"
+pytest -q
+uvicorn sitedesk.api:app --port 8080
+```
+
+Then open port 8080 on your machine.
 
 ## Technical details
-- Python 3.11 and FastAPI (`/docs`), one plain HTML page, state in memory.
-- The model is a four-weight ranking head trained by gradient descent in plain Python. It stands in for a large model; the training and the check are real, the features and scientists' judgements are generated.
-- The audit log is a SHA-256 hash chain. It detects edits to entries; it does not protect against someone rewriting the whole chain.
-- Tests (pytest, run in CI) cover the promotion check, role refusals, what a receipt may contain, and audit tampering.
-- Not included: real engines, chemistry or biology, GPUs (GPU minutes are invented), sign-in (the role picker stands in for it), storage.
 
-```sh
-docker build -t partner-site-model-desk . && docker run -p 8080:8080 partner-site-model-desk
-```
+- **Privacy:** there are no accounts. Visitors share one desk, so another person can run jobs or reset it.
+- **Roles:** vendor support is refused results. It can still read job counts, receipts and audit entries.
+- **What leaves the site:** nothing is sent. The receipts show what would be allowed out.
+- **Digest:** 16 characters of a hash over candidate ids and scores.
+- **Restart:** a restart or the reset button returns the sample data.
+- **Not included:** real discovery engines, real partner data, graphics hardware or a network boundary.
