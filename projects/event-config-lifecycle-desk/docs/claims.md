@@ -1,6 +1,6 @@
 # Claims checked for README.md
 
-- "When a rule refuses a change, the answer names it." | src/engine.ts:170 | live demo: refund-required, qty-below-sold and price-jump listed
+- "When a configuration rule refuses a change, the answer names it." | src/engine.ts:170 | live demo: refund-required, qty-below-sold and price-jump listed
 - "A new draft is saved even when it breaks them, and a live event skips the past on-sale date rule." | src/server.ts:60 | double-book button gave 201 with issues; PUT with no config gave 500
 - "On a live event, a date move needs an `approvedBy` value unlike the actor name." | src/engine.ts:197 | self-approval refused, ops-lead accepted; an approver called "anyone" also accepted
 - "Each save is compared with the one before, so several smaller raises add up unchecked." | src/engine.ts:98 | three saves took General from 85 to 112 with no approver

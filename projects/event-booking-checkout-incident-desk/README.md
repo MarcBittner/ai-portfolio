@@ -40,7 +40,7 @@ All bookings, events and payment companies are invented.
 - **A cause is accepted only when the booking data supports it.** It must cover at least 90% of failures, and its own rounded fail rate must be 90% or more. The choice is among six written causes, so a cause outside that list is not found.
 - **The page offers the fix after a test run.** This lock is in the page: the server does not require the test. A test reply that arrives after you switch incidents can enable the fix on the other one.
 - **With the box ticked, recovery asks the first provider before charging again.** A booking that provider already charged is only marked confirmed. The stand-in providers answer this at once, which a real one may not.
-- **A model-written update is screened before it is shown.** It must contain the success rate and the stuck count and stay under 800 characters, or a fixed template is used. Money amounts are not checked.
+- **A model-written update is screened before it is shown.** The screen compares it with the success rate, the target and the stuck count by plain text matching, so a wrong figure can pass. Money amounts are not checked.
 
 ![Recovered bookings after the fix](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/event-booking-checkout-incident-desk/docs/after.webp)
 

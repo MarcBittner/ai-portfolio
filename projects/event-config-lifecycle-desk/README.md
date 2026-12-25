@@ -36,8 +36,8 @@ Press **Reset demo data** first, then run the buttons in order.
 
 ## Why it is built this way
 
-- **When a rule refuses a change, the answer names it.** Rules cover the name, venue, dates, tiers, capacity, fees, clashes and refund policy. A new draft is saved even when it breaks them, and a live event skips the past on-sale date rule. A request of the wrong shape can return a plain 500.
-- **On a live event, a date move needs an `approvedBy` value unlike the actor name.** The names come from the request, so this is not sign-in, and a newly added tier has no price check. Each save is compared with the one before, so several smaller raises add up unchecked.
+- **When a configuration rule refuses a change, the answer names it.** Rules cover the name, venue, dates, tiers, capacity, fees, clashes and refund policy. A new draft is saved even when it breaks them, and a live event skips the past on-sale date rule. A request of the wrong shape can return a plain 500.
+- **On a live event, a move of the event date needs an `approvedBy` value unlike the actor name.** The names come from the request, so this is not sign-in, and a newly added tier has no price-jump check. Each save is compared with the one before, so several smaller raises add up unchecked.
 - **A repeated sale key does not sell again for the same event.** The event remembers its keys until a restart or reset. While the event is on sale, the same key with another tier or quantity is also answered as a replay.
 - **Audit entries are chained by hash.** Each hash covers the previous hash, sequence number, actor, action, event and detail. The time is left out, the app does not verify the chain, and sales and refused changes are not audited.
 
@@ -63,7 +63,7 @@ flowchart LR
 
 ## Run it
 
-Needs Node 22.18 or newer. No keys and no database. From this folder:
+Needs Node 24, or 22.18 or later on the 22 line. No keys and no database. From this folder:
 
 ```bash
 npm install

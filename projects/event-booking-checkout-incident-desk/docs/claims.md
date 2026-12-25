@@ -7,7 +7,7 @@
 - "This lock is in the page: the server does not require the test." | src/app.ts:52 | curl POST fix rollback with no test run: 200
 - "With the box ticked, recovery asks the first provider before charging again." | src/platform.ts:149 | provider incident, ticked: Charged twice 0; unticked: 80
 - "A model-written update is screened before it is shown." | src/note.ts:22 | draftNote with stub replies
-- "It must contain the success rate and the stuck count and stay under 800 characters, or a fixed template is used." | src/note.ts:25 | stub with an extra 50% gave template; stub with no stuck count gave template
+- "A model-written update is screened before it is shown." | src/note.ts:23 | stub with an extra 50% gave template; stub with no stuck count gave template
 - "Money amounts are not checked." | src/note.ts:24 | stubs with $9,999,999 and with 99 percent were shown as model text
 - "The page opens on **A new checkout release**: an alert, 60 stuck bookings and the money they are worth." | src/platform.ts:16 | live address and local run showed 60 stuck
 - "Untick **Check the old provider before retrying** and press **Recover stuck bookings**: 80 bookings are charged twice." | src/platform.ts:149 | live address and local run showed Charged twice 80
