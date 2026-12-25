@@ -42,8 +42,8 @@ PHQ-9 is a depression score from 0 to 27.
 - **The server decides the pause.** The device code checks the coil after a command and on each tick while running, and pauses past 5 mm or 10 degrees. The limit: the device is a simulation that ticks about five times a second, so real hardware would need this in firmware.
 - **Resuming needs a tighter fit than pausing.** Start and resume ask for 3 mm and 5 degrees, which leaves a gap before the next pause. These are demo margins.
 - **A record is sealed before it is stored for upload.** It is encrypted with AES-256-GCM and bound to its workspace and record id, so a changed copy fails to open. The limit: the key lives in the server process, and a restart deletes records still waiting.
-- **A resent record does not add a session.** The record id is part of the database key, and **Send again** logs a duplicate until the server restarts. The limit: two records with different ids count as two sessions.
-- **A closed browser link stops the session.** When the server sees the link close, it ends delivery and seals a record of the pulses given. The limit: a link that goes silent is noticed late, by the server's keepalive.
+- **A resent record does not add a session.** The record id is part of the database key, and **Send again** logs a duplicate while the record is stored. The limit: two records with different ids count as two sessions.
+- **A closed browser link stops the session.** When the server sees the link close, it ends delivery and seals a record of the pulses given. The limit: a link that goes silent is noticed late, by the server's keepalive, and a removed workspace keeps no record.
 
 ![A duplicate and a tampered record in the sync audit trail](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/brain-stim-session-console/docs/after.webp)
 
@@ -93,8 +93,8 @@ cd web && npm ci && npm test
 ## Technical details
 
 - **Protocol shown:** intermittent theta burst, 600 pulses, run about six times faster than real time.
-- **Scores:** status reads remission for a latest score below 5 and response for a drop of half or more, once there are two sessions. A score outside 0 to 27, or with a fraction, is dropped without a message.
-- **Privacy:** each browser gets its own copy of the sample patients under a random id kept in local storage. The app marks its API answers `no-store`, apart from server errors. There is no sign-in.
+- **Scores:** once there are two sessions, a latest score below 5 reads remission; otherwise a drop of half or more reads response. A score outside 0 to 27, or with a fraction, is dropped without a message.
+- **Privacy:** each browser gets its own copy of the sample patients under a random id. The app marks its API answers `no-store`, apart from server errors. There is no sign-in.
 - **Limits:** about 100 workspaces, then those connected to longest ago are removed, even mid-session; a 41st session opened in turn is refused; a session left untouched for 10 minutes while not running is closed. A device keeps about 30 records and drops the oldest, even if it is still waiting.
 - **Data:** with no `DATABASE_URL` set, the Docker image keeps its database inside the container, reset on restart.
 - **Not included:** real hardware, head tracking, user accounts or regulatory controls.
