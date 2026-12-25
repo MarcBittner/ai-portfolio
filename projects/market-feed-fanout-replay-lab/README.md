@@ -1,5 +1,6 @@
 # Market feed with gap replay
 
+[![Live demo: switched off](https://img.shields.io/badge/live_demo-off-lightgrey)](https://github.com/MarcBittner/ai-portfolio/tree/main/projects/market-feed-fanout-replay-lab)
 [![projects CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
 [![License: Proprietary](https://img.shields.io/badge/license-proprietary-red.svg)](https://github.com/MarcBittner/ai-portfolio/blob/main/LICENSE)
 [![Python](https://img.shields.io/badge/Python-3776AB?logo=python&logoColor=white)](https://www.python.org/)
@@ -9,7 +10,9 @@ A price feed goes to many screens at once, and a slow screen can miss updates. T
 a server can tell that screen what it missed and send it again. It also answers plain English
 questions about the data and flags bad records.
 
-There is no live demo at present; run it on your machine. All prices are invented, for six made-up
+**Live demo: [switched off, source only](https://github.com/MarcBittner/ai-portfolio/tree/main/projects/market-feed-fanout-replay-lab)**
+
+Run it on your machine. All prices are invented, for six made-up
 symbols.
 
 ![The live feed after a stall, with the dropped range and its replay](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/market-feed-fanout-replay-lab/docs/main.webp)
@@ -73,7 +76,7 @@ Needs Python 3.11 or later. Run from the project folder.
 ```bash
 pip install -e ".[dev]"
 pytest -q
-export LLM_GATEWAY_URL=...   # optional, a server with /v1/chat/completions
+# export LLM_GATEWAY_URL=...   # optional, a server with /v1/chat/completions
 uvicorn feedlab.api:app --port 8047      # http://localhost:8047
 ```
 

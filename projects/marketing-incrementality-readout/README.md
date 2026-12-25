@@ -1,42 +1,93 @@
-# marketing-incrementality-readout
+# Did the ads cause the sales?
 
-A marketing team spends money on several channels and asks two questions: did this channel actually cause extra sales, and where should the next dollar go? Ad platforms answer the first one generously (they count buyers who would have bought anyway). This demo answers it the careful way, on synthetic data, and then has a model explain the result in plain language while code checks every number the model writes.
+[![Live demo: switched off](https://img.shields.io/badge/live_demo-off-lightgrey)](https://github.com/MarcBittner/ai-portfolio/tree/main/projects/marketing-incrementality-readout)
+[![projects CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![License: Proprietary](https://img.shields.io/badge/license-proprietary-red.svg)](https://github.com/MarcBittner/ai-portfolio/blob/main/LICENSE)
+[![Python](https://img.shields.io/badge/Python-3776AB?logo=python&logoColor=white)](https://www.python.org/)
+[![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
+[![NumPy](https://img.shields.io/badge/NumPy-013243?logo=numpy&logoColor=white)](https://numpy.org/)
 
-Synthetic data; no real customers or spend.
+A marketing team wants to know whether an ad channel brought in extra sales, and where the next
+dollar should go. Ad platforms tend to claim buyers who would have bought anyway. This app compares
+regions that saw the ads with regions that did not.
 
-## Try this (about 3 minutes)
+**Live demo: [switched off, source only](https://github.com/MarcBittner/ai-portfolio/tree/main/projects/marketing-incrementality-readout)**
 
-1. The page opens on a **geo-holdout test**: ten regions get a streaming-video campaign, ten are held out. The page shows the lift, the extra revenue, the return per $1 with its range, and the ad platform's own claim next to it. The real lift is there, but it is smaller than the platform says, and the range includes break-even.
-2. Press **Write the readout**. A model drafts three sentences for a non-statistician. If any number in the draft is not in the analysis, the draft is thrown away and the page shows the code-written text instead, saying so. The page also says which tier answered; a small fallback model is labelled as small.
-3. Switch to **Branded search ads**. The platform claims 6.4 per $1; the holdout finds no lift. The same buyers would have come anyway.
-4. Switch to **Podcast sponsorship, small test**. Eight regions, four weeks: the page says the test cannot see lifts below about 5%, so "no effect" would be the wrong conclusion.
-5. In section 2 press **Fit the model**. A marketing-mix model estimates each channel's next-dollar return with a range and proposes a reallocation at the same total budget, with the share of refits that agree the gain is positive.
-6. In section 3 press a sample question ("Should we move budget from search to video?"). The model picks a method; code validates the pick. Ask the before/after question and code flags it as not decision-grade, because it has no control group.
-7. In section 4 press **Run the eval**: coverage of the true lift, false-positive rate on regions with no real lift, channel ranking by the mix model, and a check that the number guard rejects invented figures.
+Run it on your machine. All sales and spend are invented.
 
-## Why it is built this way
+![The regional test with lift, return per dollar and the platform's claim](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/marketing-incrementality-readout/docs/main.webp)
 
-- **Code decides, the model narrates.** Lift, ranges, p-values, returns and the reallocation come from tested code. The model only writes the explanation and suggests a method.
-- **Every number in the model's text is checked** against the numbers in the analysis. A mismatch means the draft is rejected and shown as rejected. The check covers numbers, not wording: a small model can still compare them badly, so the page says so and shows the code's own cards and finding above the draft.
-- **Honest about a small model.** The free fallback model is slow and loose with numbers; the page labels which tier answered and why a template was used.
-- **Ranges, not points.** Marketing decisions get made on point estimates; the page shows how wide the range is and whether it crosses break-even.
-- **Known weak spot, stated.** The mix model overstates paid search when search spend follows demand. The eval shows the error; the holdout test is the check.
+## Try it
+
+1. Start the app (see Run it) and open it. Section 1 shows a streaming video test: a lift of 3.9% and a return of 1.64 per dollar, against the platform's claim of 3.1.
+2. Press **Write the readout**. A short plain summary appears, with a line saying whether code or a model wrote it.
+3. Press **Branded search ads**. The platform claims 6.4 per dollar and the test finds no lift.
+4. Press **Fit the model**. You see the next dollar return of each channel with a range, and a suggested reallocation.
+5. Press the sample question that begins "We ran a promo". Without a model, the app picks a before and after comparison and flags it as not fit for a decision. Then press **Run the eval**.
+
+## What it does
+
+One page, four sections.
+
+| Part | What it does |
+|---|---|
+| Geo-holdout test | Treated against held out regions, with lift, return, ranges and an estimate of the smallest lift it would usually detect |
+| Marketing-mix model | Weekly spend and revenue for three channels, with a suggested split of the same budget |
+| Ask a question | Suggests a regional test, a mix model or a before and after comparison for a question |
+| Eval | Repeats the analysis on data with a planted answer and checks the number guard |
+
+## How the AI is kept honest
+
+- **Code computes the figures and a model words them.** The model also suggests a method. The limit: a model's wording can compare numbers badly.
+- **The numbers in a model draft are compared with the facts sent to it.** A draft is replaced by the code's text when a digit number in it, read without its sign, is close to none of them. A match can be off by 3 percent or 0.06, whichever is more, or by a factor of a thousand. Numbers written as words pass, and a number such as .1 is read as 1.
+- **Some bad advice is rejected by wording.** Fixed phrase patterns catch some mix drafts that move money the wrong way, and some regional drafts that urge more spend when the test shows no payback. Other phrasings get through.
+- **Main estimates come with ranges.** The regional test computes a 95 percent range and the mix model a 90 percent range. These are nominal levels, and the true value can fall inside less often. The limit: the ranges leave out errors in the model's form.
+
+![The mix model with next dollar returns and the suggested split](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/marketing-incrementality-readout/docs/after.webp)
+
+## Architecture
+
+```mermaid
+flowchart LR
+  B[Browser] --> A[FastAPI]
+  A --> G[Regional test]
+  A --> M[Mix model]
+  G --> F[Facts text]
+  M --> F
+  F -.->|optional| L[Chat completions endpoint]
+  L --> C{Code checks}
+  C -->|fail| T[Code-written text]
+  A --> E[Eval]
+```
+
+## Stack
+
+| Layer | Choice |
+|---|---|
+| Server | Python, FastAPI, Uvicorn |
+| Statistics | Plain Python for the regional test, NumPy for the mix model fit and resampling |
+| Page | One HTML file with hand-written SVG charts |
+| Model | A chat completions endpoint, optional |
+| Tests | pytest |
 
 ## Run it
 
-```
+Needs Python 3.11 or later. Run from the project folder.
+
+```bash
 pip install -e '.[dev]'
 pytest -q
-PYTHONPATH=src uvicorn readout.api:app --port 8080
+# export LLM_GATEWAY_URL=...   # optional, a /v1/chat/completions server that needs no model name or key
+PYTHONPATH=src uvicorn readout.api:app --port 8080   # http://localhost:8080
 ```
 
-Set `LLM_GATEWAY_URL` to a gateway that serves `/v1/chat/completions`. Without it the page uses code-written readouts and rules for the method pick, and says so.
+Without a model, code writes the summaries and simple rules pick the method.
 
 ## Technical details
 
-- Python 3.11, FastAPI, numpy; one static page with hand-written SVG charts and no front-end build step (a React/TypeScript front end would be the next step for a real product). Container listens on `$PORT`, `GET /health`, 256 MB, no database.
-- `geo.py`: synthetic weekly revenue for 8 to 20 regions (log-normal size, shared weekly shock, per-region drift, 3% noise), matched-pair assignment by size. Estimate: per-region change of mean revenue (post vs pre), treated minus control. p-value by label permutation (2000 shuffles); 95% range by bootstrap within each arm; return per $1 = effect x treated pre-period revenue / spend. Minimum detectable lift: (z 0.975 + z 0.8) x sd x sqrt(1/n_t + 1/n_c). Verdicts: pays back, lift but payback unproven, underpowered (minimum detectable lift above 4%), no lift.
-- `mmm.py`: weekly revenue from baseline demand (trend plus annual cycle) plus three channels with geometric adstock and x/(x+half) saturation. Fit: ordinary least squares with trend and seasonal controls, negative channel coefficients dropped and refit, decay and half-saturation per channel chosen by coordinate descent on a 13-week holdout. Ranges: 60 refits on residual bootstrap with the transforms fixed. Reallocation: 1% steps from the lowest to the highest next-dollar return, each channel kept within 50% to 150% of current spend.
-- `assistant.py`: gateway call with `x-visitor-id`, a 110-token readout and an 8-token method pick. `unsupported()` extracts every number from a reply and requires a match (within 3%, also as thousands) with a number in the facts text. The method pick must name exactly one valid option or the rules decide.
-- `evaluate.py`: 60 geo draws with the planted 4.5% lift (CI must cover it at least 88% of the time; real lift detected at least 80%) and 60 draws with no lift (false positives at most 12%); 20 mix-model draws (video ranked first at least 85%); a fixed set of good and invented replies for the number guard.
-- Limits: all data is synthetic and generated from the same functional forms the model fits (adstock, saturation); a real series would be messier. Model calls are capped at 12 per visitor.
+- **Data:** weekly revenue for 8 to 20 regions, and two years of spend and revenue for three channels, generated from seeds.
+- **Regional test:** regions are paired by size and one of each pair is treated. The page's p value shuffles the labels 2000 times, the eval's 400. A test that finds no lift and whose detectable-lift estimate is above 4% is called underpowered.
+- **Mix model:** carry over and saturation per channel are chosen on a 13 week holdout. The suggested split keeps the total budget and moves money between channels in small steps.
+- **Eval:** 60 draws with a real lift, 60 with none, and 20 mix model draws. In the eval, the median error for paid search's return is upward, though single draws go both ways.
+- **Privacy:** with a model configured, the analysis figures or your question are sent to it.
+- **Limits:** no database and no sign-in. The data follows the same shapes the model fits, so real data would be harder.

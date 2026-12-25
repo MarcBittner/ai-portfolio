@@ -88,7 +88,7 @@ Needs Python 3.11 or later.
 ```bash
 pip install -e '.[dev]'
 pytest -q
-export LLM_GATEWAY_URL=...   # optional, a server with /v1/chat/completions
+# export LLM_GATEWAY_URL=...   # optional, a server with /v1/chat/completions
 python -m pilotdesk          # http://localhost:8080
 ```
 
