@@ -1,48 +1,87 @@
-# specialty-surgical-intake-agent-desk
+# Specialty Surgical Intake Agent Desk
 
-An AI intake agent for a specialty surgery practice, with a nurse or surgeon in the loop and an evaluation gate in front of every release. The agent reads a patient's message (a new injury, recovery after a joint replacement, a question about pain medicine), calls tools, and proposes where the patient should go: self care, a routine visit, a same-day visit or urgent escalation. A reviewer approves or edits it, and an edited case can be added to the evaluation set. Four agent versions are scored against surgeon-and-nurse labels, and a version is only promoted if it passes a safety gate.
+[![Live demo](https://img.shields.io/badge/live-demo-2ea44f)](https://specialty-surgical-intake-agent-desk.demo.tanglement.ai)
+[![projects CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![License: Proprietary](https://img.shields.io/badge/license-proprietary-red.svg)](https://github.com/MarcBittner/ai-portfolio/blob/main/LICENSE)
+[![Python](https://img.shields.io/badge/Python-3776AB?logo=python&logoColor=white)](https://www.python.org/)
+[![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
 
-**Live:** https://specialty-surgical-intake-agent-desk.demo.tanglement.ai
+A surgery practice gets patient messages that range from a sore wrist to a possible blood clot. This app proposes where each one should go (self care, routine visit, same-day visit or urgent escalation), lets a reviewer approve or change it, and scores agent versions against labelled cases.
 
-All patients are invented. Nothing here is medical advice.
+**Live demo: [specialty-surgical-intake-agent-desk.demo.tanglement.ai](https://specialty-surgical-intake-agent-desk.demo.tanglement.ai)**
 
-## Try this (about 3 minutes)
+All patients are invented. This is not medical advice.
 
-1. Pick **c01** (chest pain and breathlessness four days after a knee replacement) and press **Run agent**. The tool trace shows the red-flag screen naming a possible blood clot in the lung, and the disposition is urgent.
-2. Press **Ask live model**. The shared free model answers; the page says which one. If the model answers lower than the safety tools allow, code raises it and says so.
-3. Pick **c09** (a patient on the blood thinner apixaban took ibuprofen after a hip replacement) with version **v2-red-flag-screen**: the agent misses the interaction. Switch to **v3-flags-and-meds**: the medication tool catches it.
-4. Try **c03** (numbness between the legs and a bladder accident) and **c08** (a leg that looks shorter after a hip replacement): both are urgent from the screen alone.
-5. Under "Clinician review" press **Edit**, pick another disposition, tick "add to eval set" and save. The case joins the evaluation table below.
-6. In the evaluation table press **Check gate** on **v1-guideline-only** (blocked: it under-triages all eight dangerous cases) and on **v0-escalate-all** (blocked: it sends two thirds of patients to urgent care). Then look at **c22**: even v3 misses a child's injured forearm, and the table says so.
+![A patient message with the tool trace and the proposed disposition](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/specialty-surgical-intake-agent-desk/docs/main.webp)
 
-## Why this fits an AI-native specialty-care practice
+## Try it
 
-A practice that puts an AI workforce in front of patients needs four things the page shows in miniature:
+1. Pick case c01 (chest pain after a knee replacement) and press **Run agent**. The trace shows a red flag for a possible clot in the lung, and the proposal is urgent escalate.
+2. Pick c09 (ibuprofen on a blood thinner) and press **Run agent**. The production version proposes a routine visit, and the page shows the label as same day visit.
+3. Choose "v3-flags-and-meds" in the version list and run it again. The medication check finds the pair and the proposal becomes same day visit.
+4. In the evaluation table, press **Check gate** on the "v1-guideline-only" row. It is blocked for under-triaging 8 of 8 dangerous cases.
+5. Press **Ask live model**. When a model answers, the trace adds a line for it. With no gateway set, the page shows the rules result.
 
-- **Guardrails the model cannot override.** The red-flag screen (post-operative clots, wound infection, cauda equina, a cast that cuts off circulation, an open fracture, a septic joint, a limb out of place, a dislocated implant) and the blood-thinner, opioid and SSRI checks are plain code. A model can raise a disposition or explain it, never lower it.
-- **Evals that gate every release.** Under-triage is counted on its own and one missed dangerous case blocks a version, whatever its average. Over-triage has a cap, because it costs clinic staff time.
-- **A human in the loop who improves the system.** A reviewer's edit is recorded as a disagreement and can become a permanent evaluation case.
-- **Honest labels.** Every result says whether rules alone or a model plus rules answered, and names the model tier.
+## What it does
 
-The data is shaped like an orthopedic practice's inbox, so the same pattern carries to other specialties by swapping the guidelines, flags and interactions.
+| Part | What it does |
+|---|---|
+| Patient message | Picks one of the labelled cases and a version, then runs the rules or asks a model |
+| Agent result | Shows the tool trace, the proposal, the label and where the answer came from |
+| Clinician review | Approve, edit or reject, with a note and an option to add the case to the eval set |
+| Evaluation | Accuracy, under-triage, over-triage and missed dangerous cases for four versions, with a gate check for versions not in production |
 
-## Run locally
+## How the AI is kept honest
 
+- **A tool floor holds over the model.** When the red-flag screen, or the medication check in v3, sets a floor and the model answers lower, code raises the answer. The limit: the screen is a short list of text patterns. "My chest hurts since surgery" matches none, and with no floor the model can answer lower than the guideline.
+- **The gate blocks a version that under-triages a built-in red-flag case.** It also checks for more under-triage than production, a cap on over-triage and a drop in accuracy. The limit: it scores the rules on a small set, not the model, cases that reviewers add do not count as red flags, and its verdict does not deploy or hold back anything.
+- **A text reply with no disposition word is rejected.** The rules result is shown instead. The limit: a reply containing a code such as urgent_escalate counts, even "not urgent_escalate", and the model's stated reason is not checked.
+- **A reviewed case can join the evaluation set.** Tick "add to eval set" before you press Approve, Edit or Reject. The limit: there is no sign-in, the set is shared by visitors of one server and a restart drops the added cases.
+
+The version marked as production, v2, has no medication check. It under-triages the four drug-interaction cases that v3 catches. Even v3 under-triages c22, a child with a bent forearm.
+
+![The evaluation table with a blocked gate and its reasons](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/specialty-surgical-intake-agent-desk/docs/after.webp)
+
+## Architecture
+
+```mermaid
+flowchart LR
+  B[Browser page] --> A[api.py: FastAPI]
+  A --> G[agent.py]
+  G --> T[tools.py: guideline, red flags, medication]
+  G --> L[llm.py] -->|LLM_GATEWAY_URL| M[Model gateway]
+  A --> E[evals.py: scores and gate]
 ```
-./run.sh setup && ./run.sh serve        # http://127.0.0.1:8048
+
+## Stack
+
+| Layer | Choice |
+|---|---|
+| Server | Python 3.11, FastAPI, Pydantic, Uvicorn |
+| Page | One static HTML file |
+| State | In memory: reviews and added cases |
+| AI | A chat completions request to a gateway you configure |
+| Tests | pytest |
+
+## Run it
+
+Needs Python 3.11 or later and bash. Run these from this project's folder.
+
+```bash
+./run.sh setup
 ./run.sh test
-python -m surgical_intake.cli eval          # offline scores, same numbers as the page
-python -m surgical_intake.cli gate v1-guideline-only   # exits 1 when blocked
+.venv/bin/python -m surgical_intake.cli eval
+.venv/bin/python -m surgical_intake.cli gate v1-guideline-only   # blocked, exits 1
+./run.sh serve
 ```
 
-Set `LLM_GATEWAY_URL` to use a model; without it the page works on rules only.
+Open http://127.0.0.1:8048. To ask a model, set `LLM_GATEWAY_URL` to a gateway that serves `/v1/chat/completions` and picks the model.
 
 ## Technical details
 
-- Python 3.11, FastAPI, a single static page, no database (reviews are kept in memory and reset on restart).
-- `tools.py`: `find_guideline` (9 guidelines), `red_flag_screen` (8 patterns), `medication_check` (4 interaction rules). Each returns a floor.
-- `agent.py`: the fixed tool loop per version, then an optional model step with a 60-token JSON reply. The final disposition is `max(model, floor)`.
-- `evals.py`: 24 synthetic cases in four slices (red flag, medications, routine, ambiguous) labelled by a surgeon and nurse panel. The report is deterministic and carries a digest. The gate checks the red-flag slice, total under-triage, the over-triage cap (35%) and an accuracy drop limit (2 points).
-- Known gap the eval shows: v3 still under-triages a child with a bent forearm after a scooter fall (c22).
-- Adapted from `clinical-intake-agent-review-desk` with orthopedic cases, flags and interactions.
-- Container: `Dockerfile` listens on `$PORT`, `GET /health`, 192 MB.
+- **Tools:** 9 guidelines matched by keywords, 8 red-flag patterns and 4 drug-interaction rules. The patterns do not read negation, so "no chest pain since my surgery" raises a flag.
+- **Data:** 24 invented cases in four groups: red flag, medications, routine and ambiguous.
+- **Privacy:** when you ask a model, the patient's age and message, the matched guideline, any safety floor, and your network address (or an x-visitor-id header you send) go to the gateway.
+- **Review record:** the server takes the agent's proposal from what the page sends back and does not check it against the run.
+- **Free text:** the server also accepts a typed message of up to 600 characters. The page offers the listed cases.
+- **Not included:** authentication, a database, and any link to a patient record or messaging system.
