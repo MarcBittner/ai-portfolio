@@ -39,8 +39,8 @@ Run the app (see Run it) and open http://localhost:8040. The compliant case is a
 A model is optional. It is asked to explain a block or review verdict.
 
 - **Rules decide the verdict.** Ten rules in a data file are compared with the facts. The limit: the app judges what is typed, not the real design.
-- **A missing fact gives needs-info.** A rule whose field is absent or null reads "unknown", and that outranks block. The limit: values are loosely checked. "no drift" satisfies the monitoring rule, an empty fallback passes, and a value of the wrong type can end in an error.
-- **The model's rule ids are checked.** Its answer is marked rejected unless it cites a failing rule in the form `[R1]`, and cites no other in that form. The limit: the words are not checked, other ways of naming a rule are not read, and a rejected answer is still shown.
+- **A missing fact gives needs-info.** A rule whose field is absent or null reads "unknown", and that outranks block. The limit: values are loosely checked. the plain text "no drift" satisfies the monitoring rule, an empty fallback passes, and a value of the wrong type can end in an error.
+- **The model's rule ids are checked.** A text answer is marked rejected unless it cites a failing rule in the form `[R1]`, and cites no other in that form. The limit: the words are not checked, other ways of naming a rule are not read, and a rejected answer is still shown.
 - **Sample designs guard the rules.** The `eval` mode of `run.sh` fails if the share of right verdicts drops below the stored baseline. The limit: the designs and their answers were written for these rules.
 
 ![A design with a missing fact answered with needs-info](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/genai-solution-architecture-review-gate/docs/after.webp)
@@ -87,6 +87,6 @@ Set `LLM_GATEWAY_URL` to enable the tickbox that asks the model.
 - **Rules:** model access through a gateway, data residency, redaction of personal data, access-aware retrieval and approval of writes can block. An eval step, monitoring, a fallback, an availability target of 99.9 or higher and safe handling of repeated events ask for review.
 - **Verdict order:** needs-info, block, review, pass. A known blocking failure is still listed in the rows when the headline says needs-info.
 - **Fixed explanation:** for block and review it is built from the rule file, with up to three failing rules. Pass and needs-info have their own short texts.
-- **Model:** with the box ticked and a verdict of block or review, a title, the failing rules with their facts and the visitor's address go to the gateway. The page sends "Custom input" as the title.
+- **Model:** with the box ticked and a verdict of block or review, a title, the failing rules with their facts and the visitor's address go to the gateway. For facts posted by the page, the title is "Custom input".
 - **Data:** no database. Edited facts are not saved.
 - **Not included:** reading a design document or diagram, sign-in, a record of decisions or an exception process.
