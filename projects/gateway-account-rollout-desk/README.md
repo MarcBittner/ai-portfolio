@@ -20,15 +20,15 @@ All accounts, settings, usage and support tickets are invented.
 
 1. On **Accounts**, press "Open Summit Health", the account at the top. Its score is 100.
 2. Read **Why this score**, then the **Rollout checklist**. A provider key written into the settings file comes first.
-3. Press **Let a model read the unplaced tickets**. A ticket may get a theme with a quote from its text. If no model answers, the page says why.
-4. Press **Draft customer update** for a short message to the customer's team. A line under it says whether a model or a template wrote it.
+3. Press **Let a model read the unplaced tickets**. A ticket may get a theme with a quote from its text. With no model set up, the page says so.
+4. Press **Draft customer update** for a short message to the customer's team. With no model set up, the line under it says it is template text.
 5. Go back to **Accounts** and open "Ridge Logistics", where a team has used up its budget. In the settings box, change that team's spend from 300 to 100 and press **Re-check**. The score falls from 55 to 35.
 
 ## Screens
 
 | Screen | What it does |
 |---|---|
-| Accounts | Lists six accounts, highest score first, with renewal date, biggest signal and blocking settings |
+| Accounts | Lists six accounts, highest score first, with days to renewal, biggest signal and blocking settings |
 | Account review | Score with evidence, checklist with snippets, tickets with likely causes, and the draft message |
 | Roadmap gaps | Counts failed checks across accounts and lists feature requests from tickets |
 | Eval | Compares the rules with the expected tiers and ticket themes |
@@ -37,9 +37,9 @@ All accounts, settings, usage and support tickets are invented.
 
 A model reads tickets and words messages. It is optional.
 
-- **Code sets the score and the checklist.** The score adds named signals from usage, teams, tickets and ten checks of the settings. The limit: the weights are chosen by hand and are not fitted to real churn.
+- **Code sets the score and the checklist.** The score adds named signals from usage, teams, tickets, days to renewal and ten checks of the settings. The limit: the weights are chosen by hand and are not fitted to real churn.
 - **A model's ticket theme needs a quote.** The quoted text must appear in the ticket, and the theme must be one that the account's figures allow, "feature gap" or "other". The limit: a quote of a few letters passes, so it does not show the model understood.
-- **A drafted message with a new number is replaced.** A model's draft that holds a run of digits not found in the facts gives way to the template. The limit: swapped numbers and numbers written as words pass.
+- **A drafted message's digits are checked.** A model's draft that holds a run of digits not found in the facts gives way to the template. The limit: swapped numbers, numbers in words and new figures built from those digits pass.
 - **The rules' misses are shown.** **Eval** reports that the rules match 7 of 9 ticket themes without a model. The limit: the tickets and the answers were written together for this demo.
 
 ![A customer message drafted from the computed facts](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/gateway-account-rollout-desk/docs/after.webp)
@@ -84,9 +84,9 @@ Then open http://localhost:8084. Set `LLM_GATEWAY_URL` to turn on the model.
 ## Technical details
 
 - **Settings:** the keys follow the style of the LiteLLM proxy. The `teams` and `account` blocks are a snapshot format made up for this demo.
-- **Blockers:** the master key, the database and provider keys. The key check reads `api_key` under each model and not other secrets in the file.
+- **Blockers:** settings checks on the master key, the database and provider keys, and a used-up team budget, which the **Blocking config** column leaves out. The key check reads `api_key` under each model and not other secrets in the file.
 - **Tiers:** watch from 25, at risk from 50, with the score capped at 100.
 - **Ticket rules:** word patterns run first. A model is asked about at most two unmatched tickets per review.
-- **Privacy:** with a model on, ticket text or the account's name, tier, score and fix names go to the gateway with the visitor's address.
-- **Limits:** settings text is capped at 6,000 characters. Text that is not a YAML mapping is turned down, and some mappings of an unexpected shape end in an error.
+- **Privacy:** with a model on, the gateway gets ticket text and the allowed themes, or the drafting facts: account name, tier, score, fix names and follow-up days. The visitor's address goes too.
+- **Limits:** settings text is capped at 6,000 characters. Text that parses to something other than a mapping is turned down, and some broken or odd input ends in an error.
 - **State:** no database. Edits to the settings box are not saved.
