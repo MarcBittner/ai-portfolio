@@ -8,7 +8,7 @@
 - "Ticket text does not reach the checks." | src/fleetposture/domain.py:181 | same passing split with and without a "pre-approved" note; validate never reads note.
 - "A rule planner stands in." | src/fleetposture/kit.py:62 | ran with no gateway, with replies "nonsense" and {"auto":1} (two tries, then rules); unreachable gateway is in tests/test_app.py; second reader got 500s for some replies of the wrong shape.
 - "The request carries no key and no model name." | src/fleetposture/kit.py:21 | read of the request body and headers.
-- "Press **Run inventory**." | src/fleetposture/static/index.html:20 | live page: six assets, eight findings, one marked NO under In Terraform.
+- "Press **Run inventory**." | src/fleetposture/static/index.html:21 | live page: six assets, eight findings, one marked NO under In Terraform.
 
 ## Not run
 

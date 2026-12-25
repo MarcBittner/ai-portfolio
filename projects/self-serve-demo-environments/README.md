@@ -1,48 +1,94 @@
-# self-serve-demo-environments
+# Demo environments a sales engineer can start alone
 
-A customer engineering team that sells a Kubernetes platform needs a working demo on short notice, without anyone setting up a cluster by hand. This app gives them one place to get it: pick a scenario or paste the notes from a call, and get an isolated tenant cluster with a licence attached, a cost cap and a delete time. It also says which demos a new product release would break, and checks what colleagues contribute before it can touch live environments.
+[![Live demo](https://img.shields.io/badge/live-demo-2ea44f)](https://self-serve-demo-environments.demo.tanglement.ai)
+[![projects CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![License: Proprietary](https://img.shields.io/badge/license-proprietary-red.svg)](https://github.com/MarcBittner/ai-portfolio/blob/main/LICENSE)
+[![Python 3.11](https://img.shields.io/badge/Python-3.11-3776AB?logo=python&logoColor=white)](https://www.python.org/)
+[![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
 
-**Live:** https://self-serve-demo-environments.demo.tanglement.ai. All data is synthetic and no cluster is created.
+A team that sells a server platform needs a working demo on short notice, and nobody has time
+to set one up by hand. This app turns call notes into a demo plan, checks cost and approval
+rules, and gives each environment a delete time.
 
-![Call notes turned into a demo plan](docs/screenshot.png)
+**Live demo: [self-serve-demo-environments.demo.tanglement.ai](https://self-serve-demo-environments.demo.tanglement.ai)**
 
-## Try it in three minutes
+The data is invented and no cluster is created.
 
-1. On **Launch a demo**, press **Prepare my demo**. The call notes become two scenarios, a draft opening in the customer's words and the steps to show. The request below is filled in for you.
-2. It is **not allowed yet**: real GPU hardware needs a named approver. Type a name in **GPU approver** and press **Check this request**, then **Spin it up**.
-3. Press **Move the clock 4 hours**. The environment deletes itself and the log shows nothing left behind.
-4. **Scenario library** holds each capability as a field-ready scenario: value map, tell-show-tell script, sample workload and a recorded fallback.
-5. **Release readiness** shows which scenarios the next release would break and the change each one needs.
-6. **Contribution gate**: try the rushed Friday fix. It is blocked for privileged pods, no fallback, no expiry, cost and for editing the shared platform.
+![Call notes turned into a demo plan and a request](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/self-serve-demo-environments/docs/main.webp)
 
-## Why it is built this way
+## Try it
 
-- **Code decides, the model drafts.** Expiry, cost caps, approvals and isolation are plain tested rules. The model only proposes scenarios and words an opening.
-- **The model cannot invent.** A scenario that is not in the library is dropped, an opening containing a number is rejected, and every draft is marked for a person to read before a customer sees it.
-- **It says when it does not know.** Notes that match nothing get no plan.
-- **Expiry is decided before creation.** Every environment has a delete time and a list of everything it created.
+1. On **1. Launch a demo**, press **Prepare my demo**. The sample notes become scenarios, a draft opening and a filled-in request below.
+2. The request says it is not allowed yet, because real GPU hardware needs a named approver. Type a name such as Lee in **GPU approver** and press **Check this request**.
+3. Press **Spin it up (simulated)**. The environment appears under Running environments.
+4. Press **Move the clock 4 hours**. It has expired, and the log says how many resources were removed, and the cost.
+5. Open **4. Contribution gate** and press **A rushed Friday fix**. It is blocked, with each failed check listed.
+
+## Screens
+
+| Screen | What it does |
+|---|---|
+| Launch a demo | Plans from call notes, checks a request, shows running environments and the log |
+| Scenario library | Eight capabilities, each with a script, sample workload and fallback recording name |
+| Release readiness | Shows which scenarios the next release would break, and the setting to change |
+| Contribution gate | Runs checks on two sample pull requests |
+| Eval | Scores the phrase matcher on labelled call notes |
+
+## How the AI is kept honest
+
+- **Code decides what may be created.** Hours, cost cap, team budget, GPU approver and a per-user limit on running environments are plain rules, checked again on create. Names are typed in and not verified, and reloading the page starts a fresh fleet.
+- **Model picks are held to the library.** A scenario that is not in it is dropped, and rule matches come first. An opening with a plain digit in it, or over 400 characters, is replaced by a template. A promise written in words would pass.
+- **No match means no new plan.** If neither the phrase rules nor the model names a scenario, the app says so and drafts nothing. A model can still name one for notes that are not about a demo.
+- **Each environment has a delete time.** It is set on create, with a list of what was made. Time here moves only when you press the clock button.
+
+![The contribution gate blocking a rushed pull request](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/self-serve-demo-environments/docs/after.webp)
+
+## Architecture
+
+```mermaid
+flowchart LR
+  B[Browser page] --> A[FastAPI app]
+  A --> M[Phrase matcher]
+  A -->|optional| G[Model gateway]
+  M --> P[Draft plan]
+  G --> P
+  A --> R[Request rules]
+  R --> F[In-memory fleet and log]
+  R --> Y[Kubernetes and Argo CD manifest text]
+  A --> Q[Release and pull request checks]
+```
+
+## Stack
+
+| Layer | Choice |
+|---|---|
+| App | Python 3.11, FastAPI, Pydantic, Uvicorn |
+| Page | One static HTML file with its own script |
+| Output | Manifest text for a namespace, quota, network policy and Argo CD ApplicationSet |
+| State | In memory |
+| AI | An optional gateway with a `/v1/chat/completions` route, set by `LLM_GATEWAY_URL` |
+| Tests | pytest |
+
+## Run it
+
+Needs Python 3.11 or newer. A model is optional.
+
+```bash
+pip install -e ".[dev]"
+python -m pytest -q
+python -m demoenv.evals
+uvicorn demoenv.api:app --port 8080   # http://127.0.0.1:8080
+```
+
+The gateway request carries no key and no model name.
 
 ## Technical details
 
-Python 3.11, FastAPI and one static page. State is in memory, one fleet per browser session.
-
-| File | What it holds |
-|---|---|
-| `library.py` | the eight scenarios and the config keys each one sets |
-| `env.py` | request rules, generated Namespace, ResourceQuota, NetworkPolicy and Argo CD ApplicationSet, fleet and expiry |
-| `release.py` | renamed and removed settings in the next release, and the pull request checks |
-| `assist.py` | the offline matcher and the model call with its output checks |
-| `evals.py` | labelled call notes and a pass floor |
-
-Run it:
-
-```bash
-pip install -e '.[dev]'
-uvicorn demoenv.api:app --port 8080
-pytest -q
-python -m demoenv.evals
-```
-
-Set `LLM_GATEWAY_URL` to any OpenAI-compatible gateway to use a model; without it the built-in rules answer and the page says so.
-
-The offline matcher is pattern matching and scores 15 of 18 on the labelled notes; the three it misses are phrasings that avoid the obvious words. The eval tab lists them. Cluster creation, prices and the release contents are simulated.
+- **Files:** `library.py` holds the scenarios, `env.py` the rules and fleet, `release.py` the release and pull request checks, `assist.py` the matcher and model call.
+- **Privacy:** when a model is set, the gateway receives the call notes and a visitor address from the request. Do not paste real notes.
+- **Limits:** notes over 600 characters are refused. The app keeps 200 sessions and drops the oldest.
+- **Eval:** the phrase matcher gets 15 of 18 labelled notes right, and tests require at least 75%. It does not score the model.
+- **Release check:** pressing the apply button marks rows as fixed. No file is changed.
+- **Pull request gate:** the two samples are built in. The page has no way to submit another.
+- **Errors:** a gateway reply of an unexpected shape can cause an error.
+- **Not included:** no real clusters, licences, sign-on or prices.
