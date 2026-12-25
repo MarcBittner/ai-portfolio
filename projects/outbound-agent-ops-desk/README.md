@@ -1,31 +1,84 @@
-# outbound-agent-ops-desk
+# Run the day for a team of sales agents
 
-[![CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![Live demo](https://img.shields.io/badge/live-demo-2ea44f)](https://outbound-agent-ops-desk-demo.tanglement.dev)
+[![projects CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![License: Proprietary](https://img.shields.io/badge/license-proprietary-red.svg)](https://github.com/MarcBittner/ai-portfolio/blob/main/LICENSE)
+[![Python](https://img.shields.io/badge/Python_3.11-3776AB?logo=python&logoColor=white)](https://www.python.org/)
+[![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
 
-Live: https://outbound-agent-ops-desk-demo.tanglement.dev
+Someone has to run a company's outbound sales agents day to day. Are they hitting their
+targets, is their work good enough to send, and what should change? This desk holds weak
+drafts, tries a proposed change on the same accounts before applying it and writes the weekly review.
 
-![daily targets and the reasons drafts are held](docs/screenshot.png)
+**Live demo: [outbound-agent-ops-desk-demo.tanglement.dev](https://outbound-agent-ops-desk-demo.tanglement.dev)**
 
-Someone has to run a company's outbound sales agents day to day: are they hitting their targets, is the work good enough to send and what should change. This desk holds bad drafts, tests each proposed change on the same accounts before applying it and writes the weekly review. All accounts and people are invented.
+All accounts and people are invented. Nothing is sent anywhere.
+
+![Daily targets and the reasons drafts are held](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/outbound-agent-ops-desk/docs/main.webp)
 
 ## Try it
-1. Press **Reset the day** (the day is shared by all visitors), then **Approve and send passing drafts**. Outreach and follow-ups move up but stay short of target.
-2. Press **Drop personalisation to raise volume**. The change log under step 5 shows it **rejected** because more work fails.
-3. Press the buttons in the **Change** column, top to bottom. Each is logged as **verified**. Then press **Approve and send passing drafts** again: all four targets are met.
-4. In **4. Qualification call to account executive handoff** fill **Budget**, **Authority**, **Need** and **Timing** and press **Write handoff note**.
-5. Press **Build the 1:1 summary** for results, open causes, actions and decisions needed.
+
+The day is shared by all visitors.
+
+1. Press **Reset the day**, then **Approve and send passing drafts**. Outreach and follow-ups move up but stay short of target.
+2. Press **Drop personalisation to raise volume**. The change is rejected because more drafts would fail.
+3. Press the top button in the **Change** column until no change button is left there. Each change is logged as verified. Press **Approve and send passing drafts** again: the four targets are met.
+4. Under the handoff heading, type a short sentence for **Budget**, **Authority**, **Need** and **Timing** and press **Write handoff note**.
+5. Press **Build the 1:1 summary**.
+
+## What it does
+
+| Part | What it does |
+|---|---|
+| Today's activity against target | Four activity counts, met or short |
+| Why work is held, and the fix | Each failed check, where its fix lives and the change to try |
+| Drafts | Held, waiting and sent messages with their checks |
+| Qualification call to account executive handoff | Turns call notes into a result and a note |
+| Change log and weekly 1:1 | Decisions taken, and a written review |
 
 ## Why it is built this way
-- Each change is replayed on today's accounts and applied only if nothing gets worse.
-- Drafts are checked against the enriched account record, not against what the agent believed.
-- Letting the agent send without approval is treated as a permissions decision and escalated.
+
+- **A change is replayed before it applies.** The same accounts are run with and without it, and it applies only if a check holds fewer drafts or more drafts pass, with no check holding more. Limit: a change can qualify by writing fewer drafts.
+- **Drafts are checked against the enriched record.** Fit, buyer role, email status, the planted rumours and the account detail are tested. Limit: a new kind of unsupported claim would pass.
+- **A held draft is not approved.** An approval request naming one is refused. Limit: there is no sign-in, and the approver name is free text.
+- **Permission changes are escalated.** Letting the agent send without approval is logged for a decision and left unchanged. Limit: the list of such settings is fixed in code.
+
+![The change log with a rejected change](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/outbound-agent-ops-desk/docs/after.webp)
+
+## Architecture
+
+```mermaid
+flowchart LR
+  B[Browser page] --> A[FastAPI app] --> D[Desk: approvals, changes, handoffs]
+  D --> E[Fixed agents and quality checks] --> S[Invented accounts]
+  D -->|try first| R[Replay] --> E
+```
+
+## Stack
+
+| Layer | Choice |
+|---|---|
+| App | Python 3.11, FastAPI, pydantic, served by uvicorn |
+| Page | One static HTML page with its own script |
+| Data | Accounts generated from a seed, state in memory |
+| Tests | pytest |
+
+## Run it
+
+Needs Python 3.11 or newer with the venv module.
+
+```bash
+cd projects/outbound-agent-ops-desk
+python3 -m venv .venv
+.venv/bin/pip install -e ".[dev]"
+.venv/bin/pytest -q
+.venv/bin/uvicorn agentops.api:app --port 8080
+```
 
 ## Technical details
-- Python 3.11, FastAPI, Pydantic, one static page. State is in memory.
-- `engine.py`: the quality standard (fit, buyer persona, verified email, no unsupported claim, an account-specific detail). `desk.py`: replay, approval and reports.
-- Tests (pytest): nothing is sent without approval, each fix is verified by replay, worse changes are rejected, permission changes escalate.
-- Not included: a language model or any sending. The agents are fixed Python stand-ins, so replays compare like with like.
 
-```sh
-docker build -t outbound-agent-ops-desk . && docker run -p 8080:8080 outbound-agent-ops-desk
-```
+- **Agents:** fixed Python stand-ins, with no language model, so replays compare like with like.
+- **Fit:** industry and headcount from the account record decide whether a company is a target.
+- **Handoff:** an answer shorter than eight characters counts as missing. All four answered means qualified.
+- **Data:** generated from one seed, so a reset returns the same day.
+- **Not included:** no sending, no sign-in and no saved history.
