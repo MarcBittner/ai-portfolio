@@ -1,48 +1,90 @@
-# attribution-pipeline-ops
+# Find why a data pipeline alert fired
 
-A marketing-data pipeline raises an alert. This agent finds the cause, shows every query it ran, and drafts the fix as a pull request for a person to approve.
+[![Live demo](https://img.shields.io/badge/live-demo-2ea44f)](https://attribution-pipeline-ops.demo.tanglement.ai)
+[![projects CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![License: Proprietary](https://img.shields.io/badge/license-proprietary-red.svg)](https://github.com/MarcBittner/ai-portfolio/blob/main/LICENSE)
+[![Python 3.11](https://img.shields.io/badge/Python-3.11-3776AB?logo=python&logoColor=white)](https://www.python.org/)
+[![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
 
-**Live:** https://attribution-pipeline-ops.demo.tanglement.ai (synthetic telemetry, no sign-in)
+When a marketing data pipeline raises an alert, someone has to work out what broke. This app
+runs that investigation on a sample alert, shows its queries, and drafts a fix that
+waits for a person to approve.
 
-![The notebook after investigating a traffic spike](docs/screenshot.png)
+**Live demo: [attribution-pipeline-ops.demo.tanglement.ai](https://attribution-pipeline-ops.demo.tanglement.ai)**
 
-## Try this (about three minutes)
+The batch data, customer brands and incidents are invented. A sleeping demo takes a moment to start.
 
-1. Open the page. The first incident, a flash sale that pushes ingest lag up, is already selected. Press **Investigate**.
-2. Watch the notebook fill in: the alert is confirmed against its baseline, the cost per source is compared, and the failing batches are contrasted with normal ones on every dimension (source, brand, node pool, pod, region, build, schema). Three agents then test one hypothesis each. Every query cell shows the same query as PromQL, and you can edit it and press **Rerun**.
-3. Read the conclusion. Click the evidence ids (`c1`, `c4`, ...) to jump to the cell behind each claim; the runbook section it came from is shown below.
-4. Look at the proposed change: raise the autoscaling ceiling on the saturated node pool and scale on consumer lag. It is a **draft pull request** with a diff. Press **Approve**: the decision is logged and the change is simulated, nothing is opened or applied.
-5. Pick ★2 (one ad platform stopped answering): the agent does not scale or restart anything. It proposes silencing that source for the maintenance window and replaying the missed batches afterwards. Pick ★3 (a short serve-latency blip): it confirms nothing and proposes no action.
-6. Open the **Eval** tab for root-cause accuracy over 48 seeded incidents, six kinds, with a pass/fail gate.
+![The investigation of a traffic spike, with its query cells](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/attribution-pipeline-ops/docs/main.webp)
 
-## What it shows
+## Try it
 
-- **Cause, not just an alert.** Each failing or slow batch carries source, brand, node pool, pod, region, build and schema version. Comparing bad batches with normal ones on every dimension is what points at a build, a node pool, one ad platform, one brand or one schema version.
-- **Six kinds of incident.** A bad release, a traffic spike that saturates a node pool, a provider maintenance window, one brand flooding ingest, an upstream schema change, and a false alarm that needs no action.
-- **Code decides, the model narrates.** Queries, hypotheses and recommendations come from tested code and from thresholds in runbook files. The model, through the shared gateway, writes the short summary and can turn a question into a query ("which source costs the most per minute"). Code checks both: a summary is kept only if every cell it cites exists and every number is in the evidence; a query is kept only if every column is known. When a draft is rejected, or only a small fallback model or no model answered, the page says so.
-- **Changes are drafted, not made.** Rollback, scaling a pool, silencing and replaying a source, isolating a brand and a schema mapping are each proposed with their evidence, shown as a diff, and wait for approval. Decisions go to an audit log.
-- **Cost sits next to reliability.** Every investigation compares compute cost per source, because a fix that doubles the bill is not a fix.
-- **MCP.** The read tools are also served over MCP at `/mcp`; actions are not.
+1. Press **Investigate**. The flash-sale incident is already selected. Cells appear one by one, and the conclusion says that node pool "pool-spot-b" explains 90% of the bad batches.
+2. In the conclusion, click the evidence id c1 to jump to its cell. Edit a query there and press **Rerun edited query** to see the new result.
+3. Under **Proposed action**, read the draft pull request and press **Approve**. The status changes to "approved (simulated)". Nothing is applied.
+4. Pick **One ad platform stopped answering** and press **Investigate**: it proposes silencing that source and replaying the missed batches. Pick **Serve latency alert blip**: it proposes no action.
+5. Open **Eval**. The first load takes a while, then a table scores the agent on 48 generated incidents.
+
+## Screens
+
+| Screen | What it does |
+|---|---|
+| Investigate | Pick an incident, read the notebook, the hypothesis board, the conclusion and the proposed action, then ask your own question |
+| Eval | Scores for cause, location, action, draft, runbook and evidence, with a pass or fail line |
+| Skills and MCP | The runbook files the agent reads, and a button that lists the MCP tools |
+
+## How the AI is kept honest
+
+- **Code picks the cause, not the model.** Tested Python runs the queries, compares bad batches with normal ones and applies thresholds from the runbook files and a few set in code. The model writes a short summary and turns questions into queries. Limit: the incidents are generated, with faults planted by this project's own code.
+- **A model summary is checked before it shows.** It is dropped if no cell id stands alone in brackets, such as [c1], if an id written that way is missing, or if a number is not in the findings (2 and 3 pass). Limit: it misses forms such as .75 and does not read meaning, so a muddled sentence is shown.
+- **A model query is held to fixed lists.** An unknown `calc`, or an unknown column or operator in `group_by` or `where`, makes the app use a keyword translator, and the page says so. Limit: a valid query can still answer a different question than yours.
+- **Approving changes only a record.** The fix is fixed template text with the target filled in. The first **Approve** or **Reject** sets a status and adds an audit entry. Limit: the record is held in memory and is lost at restart.
+
+![The hypothesis board, the conclusion and the proposed action](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/attribution-pipeline-ops/docs/after.webp)
+
+## Architecture
+
+```mermaid
+flowchart LR
+  B[Browser page] --> A[FastAPI app]
+  A --> I[Investigation code]
+  G[Seeded event generator] --> I
+  I --> Q[Query engine]
+  S[Runbook skill files] --> I
+  A -->|summary and questions| M[Model gateway, optional]
+```
+
+The investigation runs in steps: confirm the alert against its baseline, show failures or latency by stage and cost per source, then compare bad batches with the baseline on source, brand, node pool, pod, region, build and schema version. Up to three agents (release, infrastructure, traffic) share one board. When one claim is supported and few bad batches remain, the other agents do not test.
+
+## Stack
+
+| Layer | Choice |
+|---|---|
+| Server | Python 3.11, FastAPI, Pydantic, Uvicorn |
+| Page | one static HTML file with an inline script |
+| Search over runbooks | BM25, written in Python |
+| Model | optional chat-completions gateway, set by `LLM_GATEWAY_URL` |
+| Tests | pytest |
 
 ## Run it
 
+Needs Python 3.11 or newer.
+
 ```bash
+cd projects/attribution-pipeline-ops
 ./run.sh setup
-./run.sh serve    # http://127.0.0.1:8032
 ./run.sh test
-./run.sh eval     # prints the table and writes eval-report.md
+./run.sh eval
+./run.sh serve    # http://127.0.0.1:8032
 ```
 
-Set `LLM_GATEWAY_URL` to use a model; without it everything still works, with deterministic text.
+Without `LLM_GATEWAY_URL` the app uses built-in text and the keyword translator. The gateway must accept a chat request without a key or a model name.
 
 ## Technical details
 
-- Python 3.11, FastAPI, standard library beyond that, one static page. State is in memory and rebuilt on start.
-- `events.py`: seeded generator. Six scenarios over a 60-minute window, 40 minutes of baseline and 20 of incident, one fault injected into one value of one dimension and the ground truth stored beside it. Batches pass through four stages (ingest, normalize, attribute, serve). Confounders stay random.
-- `query.py`: JSON query spec (`calc`, `window`, `group_by`, `where`) validated against a column allow-list, plus `cost_per_min`. `promql()` renders the same spec as the PromQL it would be against Prometheus; it is illustrative, the demo does not run Prometheus. `contrast` scores each dimension value by how much more common it is among bad batches than in the baseline.
-- `agent.py`: confirm (ratio against baseline), blast radius, cost per source, contrast, then three hypothesis agents (release, infrastructure, traffic) ordered by their best candidate. A candidate is supported when it explains at least the skill's share of bad batches, the inside-versus-outside ratio clears the skill's minimum, and the rest of the traffic is back near baseline. A supported claim is excluded for the agents after it.
-- `skills.py` and `skills/*.md`: front matter holds thresholds, sections are retrieved with BM25. The skill is looked up from the observed dimension, so retrieval is a check on that mapping, not an independent test.
-- `drafts.py`: fixed templates for the draft pull request of each action (Kubernetes manifest, KEDA scaler, Alertmanager silence, tenant quota, ingest mapping).
-- `narrate.py` and `llm.py`: gateway call and the checks above. The gateway reports which tier answered; the label shows it. The gateway's small CPU model is slow, so prompts and outputs are short.
-- `evaluate.py`: 6 scenarios x 8 seeds. Per scenario: cause, localization (dimension and value), action, draft, retrieval, evidence. The gate is every overall metric at or above 0.95. A test breaks the agent on purpose to show the eval can fail. All data is synthetic: this measures the agent against these generated incidents, not real traffic.
-- Deploy: Dockerfile, `$PORT`, `GET /health`, 256 MB.
+- **Privacy:** there is no sign-in. With a gateway set, each model request carries the sender's network address as the request reports it. The audit list at `/api/audit` is shared by all visitors.
+- **Limits:** investigations and the audit log live in memory. The server keeps the last 200 investigations.
+- **Data:** a seeded generator makes batches over a 60-minute window, 40 minutes of baseline and 20 of incident, for six kinds of incident.
+- **Queries:** query cells also show a PromQL version, for reading only. It leaves out `>=` and `<=` filters. No Prometheus server is involved.
+- **MCP:** `POST /mcp` offers `list_incidents`, `run_query` and `investigate`. There is no approve tool there.
+- **Tests and eval:** `./run.sh eval` runs the six incident kinds at several seeds and fails if an overall score drops under 0.95. It also rewrites `eval-report.md`. A high score shows the code agrees with its own generator, not how it would do on real traffic.
+- **Not included:** no real pipeline, ad platform, cluster or repository is touched, and no pull request is opened.
