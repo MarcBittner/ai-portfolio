@@ -8,11 +8,11 @@
 [![TypeScript](https://img.shields.io/badge/TypeScript-3178C6?logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
 [![React 18](https://img.shields.io/badge/React-18-20232a?logo=react)](https://react.dev/)
 
-A health plan wants software to read prior authorization requests and pass them to its claims system. The person running the rollout has to show the reading is right, the hand-over works and a reviewer checks the output. This app tracks those three checks.
+A health plan wants software to read prior authorization requests and pass them to its claims system. The person running the rollout has to show the reading is right, the hand-over works and a reviewer checks the output. This app tracks a reading score, the hand-over and requests waiting for review that fail a plan check.
 
 **Live demo: [payer-document-ai-golive.demo.tanglement.ai](https://payer-document-ai-golive.demo.tanglement.ai)**
 
-The plan, members, providers and documents are invented.
+The plan, members and documents are invented. Some of the sample provider ID numbers match real entries in the public registry.
 
 ![The go-live screen with three open checks and the request queue](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/payer-document-ai-golive/docs/main.webp)
 
@@ -36,10 +36,10 @@ The plan, members, providers and documents are invented.
 
 ## How the AI is kept honest
 
-- **A model value is searched for in the document.** A value the server does not find as a whole word is dropped and holds the request. Limit: a value copied into the wrong field passes the search.
-- **Sending follows a reviewer action.** The queue is sent when someone presses **Approve and send** or Retry, and the server refuses while a plan check fails. Limit: there is no sign-in, so the log does not say who pressed.
-- **A change to the reading rules is scored before release.** Release is refused under 95% of fields right, or if a field does worse than the rules in use. Limit: the test set is the six queued documents.
-- **The model is optional.** Written rules read the queue first. If the model call fails, the desk says so and keeps the earlier reading. Limit: the rules read the layouts they were written for.
+- **A model value is searched for in the document.** A value the server does not find in the text is dropped and holds the request. Limit: a value in the wrong field, or cut short at a dot, can pass this search.
+- **Sending follows a reviewer action.** A request is sent when someone presses **Approve and send** or Retry, and the server refuses while a plan check fails. Limit: there is no sign-in, so the log does not say who pressed.
+- **A change to the reading rules is scored before release.** Release is refused under 95% of fields right, or if a field does worse than the rules in use. Limit: the test set is the six queued documents, and a reviewer's correction changes the expected answer until the request is read again.
+- **The model is optional.** Written rules read the queue first. If the model call on a queued request fails, the earlier reading is kept. Limit: the rules read the layouts they were written for.
 
 ![The delivery log with a rejected request, the retry and a forged webhook](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/payer-document-ai-golive/docs/after.webp)
 
@@ -70,7 +70,7 @@ flowchart LR
 
 ## Run it
 
-Needs Python 3.11 or newer and Node 20 or newer.
+Needs Python 3.11 or newer and Node.
 
 ```bash
 cd projects/payer-document-ai-golive
@@ -88,7 +88,7 @@ Set `LLM_GATEWAY_URL` to a model gateway to use the model buttons.
 ## Technical details
 
 - **Privacy:** enter invented data only. With a model button, the document text and a session id go to the gateway.
-- **Sessions:** a cookie keeps each visitor's queue apart. Above 300, the oldest is dropped, and a restart clears them.
+- **Sessions:** a cookie keeps each visitor's queue apart. At most 300 are kept, and a restart clears them.
 - **Claims system:** it runs inside the same process. It asks for six-digit member numbers, US dates and diagnosis codes without the dot.
 - **Webhooks:** the two buttons use the same signature check as the webhook route.
 - **Sample box:** text is cut at 3000 characters and not stored.

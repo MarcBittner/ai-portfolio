@@ -5,8 +5,8 @@
 - "A change to the reading rules is scored before release." | src/payerlive/main.py:85 | live: v3 blocked at 92.9%, v2 released at 100%
 - "The model is optional." | src/payerlive/reader.py:90 | pytest: no model configured gives 424
 - "Release is refused under 95% of fields right, or if a field does worse than the rules in use." | src/payerlive/main.py:17 | live v3 blocked for both reasons
-- "Limit: the test set is the six queued documents." | src/payerlive/documents.py:1 | live: six requests in the queue
-- "Sessions: a cookie keeps each visitor's queue apart. Above 300, the oldest is dropped, and a restart clears them." | src/payerlive/main.py:18 | read state_of
+- "Limit: the test set is the six queued documents, and a reviewer's correction changes the expected answer until the request is read again." | src/payerlive/documents.py:1 | live: six requests in the queue
+- "Sessions: a cookie keeps each visitor's queue apart. At most 300 are kept, and a restart clears them." | src/payerlive/main.py:18 | read state_of
 - "Sample box: text is cut at 3000 characters and not stored." | src/payerlive/main.py:19 | read try_text
 
 ## Not run
