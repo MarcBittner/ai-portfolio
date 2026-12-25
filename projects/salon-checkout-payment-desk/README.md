@@ -1,6 +1,6 @@
 # Salon checkout payment desk
 
-![Live demo off](https://img.shields.io/badge/live_demo-off-lightgrey)
+[![run it locally](https://img.shields.io/badge/run_it-locally-1f6feb)](#run-it)
 [![projects CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
 [![License: Proprietary](https://img.shields.io/badge/license-proprietary-red.svg)](https://github.com/MarcBittner/ai-portfolio/blob/main/LICENSE)
 [![TypeScript](https://img.shields.io/badge/TypeScript-3178C6?logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
@@ -8,8 +8,6 @@
 
 A salon front desk takes a card payment, the terminal stops answering, and nobody knows whether the
 guest was charged. This app shows the desk how to find out, then handles the tip, receipt and refund.
-
-**Live demo: [switched off, source only](https://github.com/MarcBittner/ai-portfolio/tree/main/projects/salon-checkout-payment-desk)**
 
 The ticket, card processor and money are invented. Run it on your own machine to try it.
 
