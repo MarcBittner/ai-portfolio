@@ -34,9 +34,9 @@ There is no hosted demo; run it on your own machine. The estate, metrics and inv
 
 ## Why it is built this way
 
-- **The upgrade verdict comes from capacity after a node is lost.** A cluster passes if its used space still fits under 85% on the remaining nodes. The limit: it is a total over the cluster and ignores how data sits on single disks.
+- **The upgrade verdict comes from capacity after a node is lost.** A cluster passes if its used space stays within 85% of the remaining nodes. The limit: it is a total over the cluster and ignores how data sits on single disks.
 - **A saving on paper is kept apart from a saving on the bill.** Flat-billed servers show freed cores and memory. The limit: the projection does not model commitment discounts, which can absorb a cloud saving.
-- **Earlier changes are checked against invoices.** A change counts as verified when the invoice fell by at least 90% of the expected saving. The limit: the whole difference is credited to the change.
+- **Earlier changes are judged by invoice figures.** A change counts as verified when the recorded fall is at least 90% of the expected saving. The limit: the before and after figures are typed into the sample and are not tied to the monthly table.
 - **Busy machines are left alone.** A workload above 80% CPU or 85% memory at its 95th percentile gets no saving. The limit: it uses one figure for each, not a history.
 
 ![A rightsizing plan splitting savings on paper from savings on the bill](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/proxmox-ceph-platform-ops-desk/docs/after.webp)
@@ -76,8 +76,8 @@ Then open http://localhost:8080.
 
 ## Technical details
 
-- **No AI model.** The answers are arithmetic on the sample data.
-- **Targets:** size for 60% CPU at the 95th percentile, and 60% memory for databases or 75% for others.
+- **No AI model.** The answers come from fixed sample values. The spread of disk fill is generated from a fixed seed.
+- **Targets:** size for 60% CPU at the 95th percentile, and 60% memory for databases or 75% for others. No target is larger than the current size.
 - **Performance verdicts:** slow operations first, then commit latency above 25 ms or 15 ms, then CPU overcommit above 4.0.
-- **Privacy:** the page sends only the names of the ticked rows, and the app has no store for them.
+- **Privacy:** the page sends incident ids and ticked row names, and the app has no store for them.
 - **Not included:** any connection to real clusters, clouds or billing, and sign-in.

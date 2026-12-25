@@ -1,35 +1,90 @@
-# psap-ops-automation-lab
+# Support automation lab for 911 centers
 
-[![CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![projects CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![License: Proprietary](https://img.shields.io/badge/license-proprietary-red.svg)](https://github.com/MarcBittner/ai-portfolio/blob/main/LICENSE)
+[![Python](https://img.shields.io/badge/Python-3.11-3776AB?logo=python&logoColor=white)](https://www.python.org/)
+[![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
+[![React](https://img.shields.io/badge/React-18-61DAFB?logo=react&logoColor=black)](https://react.dev/)
+[![TypeScript](https://img.shields.io/badge/TypeScript-3178C6?logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
 
-Live: https://psap-ops-automation-lab-demo.tanglement.dev
+A company serving 911 centers gets support tickets every day, and staff repeat the same
+fixes. This app ranks the routine work by hours, tests an agent on past tickets, and lets
+it ship only when the test passes.
 
-![automation lab screen](docs/screenshot.png)
+There is no hosted demo; run it on your own machine. The centers, tickets and numbers are invented.
 
-A company that sends data to 911 centers gets support tickets from them every day, and staff time goes into the same fixes. This tool finds the routine work that costs the most hours, tests an agent on past tickets, and ships it only if it did nothing unsafe. The centers, tickets and numbers are invented.
+![A failed shadow test showing unsafe actions and a blocked release](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/psap-ops-automation-lab/docs/main.webp)
 
 ## Try it
 
-1. Press **Reset demo**. Under **1. Find the target**, work is ranked by routine hours. Training requests take the most total time, but none of it is routine.
-2. Press **Run shadow test** with no safety guards ticked. You see 18 unsafe actions, 52% agreement and 3.1 hours saved, and **Ship this automation** is disabled.
-3. Tick all three **Safety guards** and press **Run shadow test** again. Unsafe actions drop to 0, agreement is 96% and 5.7 hours are saved.
-4. Press **Ship this automation**. **Release 1: 5.7 hours a week** appears, with a summary a non-engineer can read.
-5. Press **T-101** in the table, then **Ask the model about this ticket**. The person who handled this repeat lockout escalated it, and the rules would not. You see what the model proposed, which action wins and why.
+1. Press **Reset demo**, then **Run shadow test** with no guards ticked. You see 18 unsafe actions, 52% agreement and 3.1 hours saved, and **Ship this automation** is disabled.
+2. Tick the three boxes under **Safety guards** and run the test again. Unsafe actions drop to 0, agreement is 96% and 5.7 hours are saved.
+3. Press **Ship this automation**. A release appears under **4. What shipped, in plain words**.
+4. In the ticket table, press T-101, then **Ask the model about this ticket**. With a model gateway set you see its proposal and the action taken. Without one the rules answer.
 
-## Why it is built this way
+## What it does
 
-- Targets are ranked by routine hours, not total hours, because work a person must do anyway cannot be saved.
-- The agent is replayed against what a person did on each ticket before it touches anything. Unsafe actions must be zero, whatever the hours.
-- The batch test uses rules, so the same settings give the same score. The language model handles one ticket at a time, and the more careful of the two wins.
-- The server recomputes the gate on **Ship**. The disabled button is only a convenience.
+| Part | What it does |
+|---|---|
+| Find the target | Five kinds of work, ranked by hours of routine work a week |
+| State the hypothesis, then test it | An hours goal, three safety guards and a replay of past tickets |
+| Decide: ship or not | The gate's checks, each replayed ticket and the agent's steps |
+| What shipped, in plain words | A short summary of each release |
+
+## How the AI is kept honest
+
+The batch test uses rules only. A model looks at one ticket at a time, when asked.
+
+- **The gate decides before anything ships.** It needs no unsafe action, at least 90% agreement with what a person did, and the hours goal. The limit: unsafe means three listed cases, and the caller sets the goal.
+- **The server runs the test again on a ship request.** The disabled button is not the control. The limit: there is no sign-in, so a caller can ship a passing setup.
+- **The model can make an action more careful, not less.** If it proposes a different action, the guarded rules win unless it hands the ticket to a person. The limit: the rules can be wrong, as T-101 shows.
+- **A reply that claims finished work is replaced.** A short list of words such as fixed or resolved is checked. The limit: the same claim in other words passes.
+
+![One ticket with the agent's steps and the model's proposal](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/psap-ops-automation-lab/docs/after.webp)
+
+## Architecture
+
+```mermaid
+flowchart LR
+  B[React page] --> A[FastAPI app]
+  A --> R[Rules and guards]
+  R --> T[Past tickets]
+  A --> G[Ship gate]
+  A -.->|one ticket| M[LLM gateway]
+  M --> R
+```
+
+## Stack
+
+| Layer | Choice |
+|---|---|
+| Server | Python 3.11, FastAPI, Pydantic, Uvicorn |
+| Screen | React 18, TypeScript, Vite |
+| Model | Optional, through an LLM gateway |
+| Tests | pytest and Vitest |
+
+## Run it
+
+Needs Python 3.11 or newer and Node 18 or newer.
+
+```bash
+cd projects/psap-ops-automation-lab
+pip install -e ".[dev]"
+pytest
+cd web
+npm ci
+npm test
+npm run build
+cd ..
+uvicorn opslab.api:app --port 8080
+```
+
+Then open http://localhost:8080. Set `LLM_GATEWAY_URL` to ask a model.
 
 ## Technical details
 
-- Python 3.11 and FastAPI (`/docs`). React 18 and TypeScript, built with Vite. One Docker image.
-- `src/opslab/agent.py` holds the agent, guards and score. `model.py` calls an OpenAI-compatible endpoint set by `LLM_GATEWAY_URL`; without it the rules answer alone.
-- Tests: pytest covers the ranking, each guard, the ship gate and the model checks. Vitest covers the screen logic.
-- Not included: sign-in, a real ticket system, real actions. Shipped releases are kept in memory and shared by visitors.
-
-```sh
-docker build -t psap-ops-automation-lab . && docker run -p 8080:8080 psap-ops-automation-lab
-```
+- **Data:** four weeks of tickets built from a fixed seed.
+- **Guards:** live calls are found by a few set phrases. The other guards read the center record.
+- **Privacy:** what goes to the model is an invented ticket, its center name and record.
+- **Releases:** kept in memory, shared by visitors, and cleared by **Reset demo**.
+- **Not included:** sign-in, a real ticket system and real actions on any account.
