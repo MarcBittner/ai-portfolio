@@ -33,10 +33,10 @@ All services and numbers are invented.
 
 ## Why it is built this way
 
-- **A timeline is computed from your list of choices.** The page sends the list, and the server replays it minute by minute without storing it. The same list gives the same timeline. Limit: the list lives in the page, so a reload starts over.
-- **One change resolves each incident.** Some others do harm: a database failover raises errors for a while, and on the search incident more servers raise them for the rest of the run. Limit: these effects are fixed multipliers written by hand, not a model of a real system.
+- **A timeline is computed from your list of choices.** The page sends the list, and the server replays it minute by minute without storing it. The same list on the same incident gives the same timeline. Limit: the list lives in the page, so a reload starts over.
+- **One change resolves each incident.** Some others do harm: a database failover raises errors for a while, and on the search incident more servers raise them until the fix. Limit: these effects are fixed multipliers written by hand, not a model of a real system.
 - **The workflow's evidence check can be switched off.** It then rolls back the last release whatever the incident, and on two of the three that does not help. Limit: with the check on, the workflow does not work out the cause. It is handed the right fix for each incident.
-- **Lessons are templates, not model output.** They are filled from the timeline and from written causes, and the server refuses to write one for an unresolved run. Limit: the advice is a few set sentences.
+- **Lessons are templates, not model output.** They are filled from the run, the review and talk also use a written cause, and the server refuses to write one for an unresolved run. Limit: the advice is a few set sentences.
 
 ![The automated workflow compared with a response by hand](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/incident-replay-workshop/docs/after.webp)
 
@@ -49,7 +49,6 @@ flowchart LR
   API --> Flow[Workflow]
   API --> Teach[Lesson templates]
   Flow --> Sim
-  Teach --> Sim
   Data[Three incidents] --> Sim
 ```
 
@@ -79,9 +78,9 @@ Then open port 8080 on your machine in a browser.
 
 ## Technical details
 
-- **Privacy:** there is no sign-in and no database. A run is sent to the server only to be replayed.
-- **Limits:** a run sent to the server holds at most 30 actions. In the page, each button can be pressed once per run. After the incident is resolved, only the status update and declare buttons still count.
+- **Privacy:** there is no sign-in and no database. A run is sent to the server to be replayed or written up.
+- **Limits:** a run sent to the server holds at most 30 actions. In the page, a button switches off after the server answers, so a quick double click can count an action twice. After the incident is resolved, the server skips actions that look or change.
 - **Figures:** the error budget is for a 30-day month at a 99.9% target. The page arrives at minute 5.
 - **Code:** `src/replay/sim.py` replays choices, `src/replay/workflow.py` builds the automated response and `src/replay/teach.py` writes the lessons.
-- **Tests:** they cover which change resolves each incident, the harmful changes, the unchecked workflow and the three lesson formats.
+- **Tests:** they cover which change resolves each incident, adding servers and restarting on search, the unchecked workflow and the three lesson formats.
 - **Not included:** real monitoring or paging connections, saved runs or sign-in.
