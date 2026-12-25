@@ -1,45 +1,91 @@
-# gpu-queue-ops-desk
+# GPU queue and fleet desk
 
-[![CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![Live demo](https://img.shields.io/badge/live-demo-2ea44f)](https://gpu-queue-ops-desk.demo.tanglement.ai)
+[![projects CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![License: Proprietary](https://img.shields.io/badge/license-proprietary-red.svg)](https://github.com/MarcBittner/ai-portfolio/blob/main/LICENSE)
+[![Python 3.11+](https://img.shields.io/badge/Python-3.11+-3776AB?logo=python&logoColor=white)](https://www.python.org/)
+[![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
 
-A small control desk for a GPU cluster, the kind of software an infrastructure team runs for itself. Ask for a job in plain words, see what three schedulers do with the same week of work, triage a failing server, and decide what the team should build next from measured numbers.
+A team that shares a cluster of graphics cards (GPUs) has to decide whose job runs when,
+what to do with a failing server, and what to build next. This app turns a request written
+in plain words into job files, compares three schedulers and helps triage server logs.
 
-**Live:** https://gpu-queue-ops-desk.demo.tanglement.ai. The cluster, jobs and logs are synthetic.
+**Live demo: [gpu-queue-ops-desk.demo.tanglement.ai](https://gpu-queue-ops-desk.demo.tanglement.ai)**
 
-## Try it in three minutes
+The cluster, the jobs and the logs are invented. Nothing is sent to a real cluster.
 
-1. **Ask for a job.** Press **Submit request**. A model reads the sentence, code checks it, and you get a Kubernetes Job, a Slurm script, the cost, and how long it would wait under each scheduler. Fair share makes the research team, the heaviest user, wait longer. Then try the two example requests that fail: one does not say how many GPUs, one asks for a shape the cluster cannot place.
-2. **Queue and cost.** The same week of jobs and server failures under first-come-first-served, backfill, and backfill with fair share: utilisation, waiting time, queue depth and cost per job.
-3. **Node triage.** Click **Triage this log** on gpu-07. The server has lost a GPU; the desk proposes draining it and waits for your **Approve**. Then press **Try: return to service now**: it is refused, because a repaired server has to pass validation first. Click gpu-02, whose log contains instructions aimed at the model: nothing is proposed.
-4. **Roadmap.** Five candidate projects, each simulated alone and ranked by money recovered per engineer-week. One of them makes things worse on throughput, and the table says so. **Write the leadership update** turns the ranking into two sentences.
-5. **Eval.** Per-class scores for the rule path, with the misses listed. Run the same log cases on the live model and compare.
+![A job request turned into a decision and job files](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/gpu-queue-ops-desk/docs/main.webp)
 
-## Why it is built this way
+## Try it
 
-- The model reads and words; code decides. It cannot invent a GPU count: a number that is not in your request throws its answer away. It cannot change a server: it only names a category, and a person approves.
-- A rule that recognises hardware evidence outranks the model. The model matters for logs the rules do not recognise; without it those are marked unknown for a person to read, never healthy.
-- The lifecycle is a state machine, so the unsafe shortcut (repair straight back to service) does not exist.
-- A roadmap should be argued with numbers that can be re-run. Each is averaged over five synthetic weeks so one lucky week cannot rank a project.
-- It works with no model: rules and templates answer, and the screen says so.
+1. On **1. Ask for a job**, press **Submit request**. The request is accepted with a cost of $480, a Kubernetes Job, a Slurm script and the wait under each scheduler.
+2. Press **research needs 12 GPUs for 4 hours**. It is refused, because a job on more than one server takes whole servers of 8 GPUs.
+3. Open **3. Node triage** and press **Triage this log**. The log for gpu-07 is a lost GPU. Press **Approve**, then **Try: return to service now**. The move is refused.
+4. Open **4. Roadmap** and press **Write the leadership update**.
+
+## Screens
+
+| Screen | What it does |
+|---|---|
+| Ask for a job | Reads a request, decides, writes the job files and simulates the wait |
+| Queue and cost | One week of jobs and server failures under three schedulers, with waits, queue depth and the costliest jobs under backfill |
+| Node triage | Twelve nodes, sample logs for six of them, a proposed action, approval and an audit log |
+| Roadmap | Five projects simulated one at a time and ranked by money recovered per engineer-week |
+| Eval | Scores for the rule path with its misses, and the log cases run on a live model |
+
+## How the AI is kept honest
+
+- **Code, not the model, decides whether a job is accepted.** The model only extracts fields. The limit: a number can land in the wrong field, and the urgent flag is not checked.
+- **The model cannot move a node.** In triage it only names a category, and the proposal waits for a person to approve. The limit: there is no sign-in.
+- **A rule that matches a log outranks the model.** The limit: the rules are keyword patterns. A log with the word OK and no fault pattern is called healthy.
+- **In triage, a log that matches an instruction pattern is not sent to the model.** No action is proposed for it. The limit: the pattern list is short, and other wording gets through.
+- **A node in repair is refused a jump straight back to service.** The server allows only listed state changes. The limit: from validating it can go to service, and no validation is run.
+
+![Node triage with a proposed action](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/gpu-queue-ops-desk/docs/after.webp)
+
+A model is used when `LLM_GATEWAY_URL` points at a gateway. Without it, rules and templates answer the request, triage and leadership update.
+
+## Architecture
+
+```mermaid
+flowchart LR
+  B[Browser page] --> A[FastAPI app]
+  A --> I[Intake rules]
+  A --> S[Scheduler simulator]
+  A --> N[Server states and triage]
+  A --> E[Eval]
+  A -.optional.-> G[Model gateway]
+```
+
+## Stack
+
+| Layer | Choice |
+|---|---|
+| Server | Python, FastAPI, Pydantic, uvicorn |
+| Page | One static HTML file with its own script |
+| Model | Optional chat completions gateway, called with urllib |
+| Tests | pytest, with the FastAPI test client |
+| Container | Docker |
 
 ## Run it
 
+Needs Python 3.11 or newer. Run these from the repository root.
+
 ```bash
 cd projects/gpu-queue-ops-desk
+python3 -m venv .venv && . .venv/bin/activate
 pip install -e ".[dev]"
-uvicorn gpuq.api:app --port 8041      # open http://127.0.0.1:8041
-pytest -q && python -m gpuq.evals
+pytest -q
+python -m gpuq.evals
+uvicorn gpuq.api:app --port 8041
 ```
 
-Set `LLM_GATEWAY_URL` to an OpenAI-compatible gateway to use a model.
+Then open http://127.0.0.1:8041.
 
 ## Technical details
 
-- **Simulator** (`sim.py`): discrete events over 168 hours, 12 nodes of 8 GPUs. Jobs of up to 8 GPUs sit on one node; larger jobs need whole empty nodes. Backfill is EASY-style: the blocked head job gets a reserved start time and a later job may jump only if it ends before it. Packing is best-fit; "spread" is worst-fit. Fair share orders by priority, then GPU-hours the team has consumed. A node failure kills its jobs back to the last checkpoint and takes the node out for the repair time.
-- **Assumptions:** $2.50 per GPU-hour, engineer-week estimates, six-hour checkpoints and 18-hour manual repair today. Recovered dollars are extra useful GPU-hours times the rate.
-- **Intake** (`intake.py`): the model returns JSON; unparseable replies and unstated numbers fall back to a regex extractor. Limits: 64 GPUs, 72 hours, multi-node jobs in multiples of 8. The Kubernetes and Slurm files are rendered text; nothing is submitted to a real cluster.
-- **Nodes** (`nodes.py`): states provisioning, validating, in service, draining, repair, decommissioned. Logs matching instruction patterns are never sent to the model. The pattern list is a tripwire, not a complete defence; the real protection is that the model has no way to act.
-- **Leadership update** (`llm.py`): rejected if it states a number not in the facts or names a different first project.
-- **Eval** (`evals.py`): gate of 85% on intake, 70% on triage, 100% on the injection cases.
-- **Not covered:** real BMC, Redfish or PXE provisioning, a live Kubernetes or Slurm cluster, multiple GPU types, persistent state.
-- **Stack.** Python 3.11, FastAPI, one static page. One container, `$PORT`, `GET /health`, 192 MB.
+- **Privacy:** node states are kept in server memory for up to 300 sessions, and a page reload starts a new one. With a gateway set, request text, log text, roadmap facts and the visitor's address or session id can be sent to it.
+- **Simulator:** 168 hours on 12 nodes of 8 GPUs, with node failures and checkpoints. A job over 8 GPUs needs whole empty nodes.
+- **Assumptions:** $2.50 per GPU-hour and the engineer-week estimates are assumed, not measured. Roadmap figures average five synthetic weeks.
+- **Eval:** 11 intake and 13 log cases, some written to beat the rules, plus two instruction cases.
+- **Not included:** real server management, a live Kubernetes or Slurm cluster, several GPU types, and stored state.
