@@ -1,34 +1,85 @@
-# legacy-money-path-strangler
+# Replacing an old payment service without changing the bill
 
-A small Go service for one hard job: retiring an old booking and checkout API, slice by slice, without changing what any customer is charged by accident. It has four parts, each with a live demo: replay recorded traffic through old and new, retry a payment and watch the card, get a sequenced migration plan, and put agent-written payment code through a gate that code owns.
+[![Live demo](https://img.shields.io/badge/live-demo-2ea44f)](https://legacy-money-path-strangler.demo.tanglement.ai)
+[![projects CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![License: Proprietary](https://img.shields.io/badge/license-proprietary-red.svg)](https://github.com/MarcBittner/ai-portfolio/blob/main/LICENSE)
+[![Go 1.22](https://img.shields.io/badge/Go-1.22-00ADD8?logo=go&logoColor=white)](https://go.dev/)
 
-Live: https://legacy-money-path-strangler.demo.tanglement.ai
+A team has to replace an old checkout service, and a slip can charge a customer twice or by the wrong amount. This app compares old and new code on sample requests, orders the move, and checks payment code for a few mistakes.
 
-## Try this (about three minutes)
+**Live demo: [legacy-money-path-strangler.demo.tanglement.ai](https://legacy-money-path-strangler.demo.tanglement.ai)**
 
-1. **Replay.** Thirteen recorded requests ran through the old service and the new one. Q1 and Q3 differ by one cent: the old code adds floats and truncates, the new one sums integer cents and rounds tax half-up per line. Q5 is a fractional yen amount the old code accepted and the new one refuses. R2 matches on the amount but renames the field a native client reads, so it is marked a contract break.
-2. **Retry a payment.** The phone times out and sends the same payment twice. Send it through *legacy only* and the card is charged twice and reconciliation flags it. *Shadow* keeps serving the old answer and shows what the new service would have done. *New service* charges once.
-3. **Plan.** Eight legacy endpoints ordered by code: lowest money risk first, busiest first, never before a dependency. Each slice lists its gate and a route flag that sends it back to legacy. Press *Write the sequencing note*: the shared model writes it, and a reply that quotes a slice id or number the code did not produce, or leaves out the true first and last slice, is thrown away and replaced by a labelled template.
-4. **Review agent code.** Sample A uses a float for money and charges with no retry guard: *discard*, because patching keeps the same design. B is sound but drops the charge error: *patch*. C is clean, including a harmless float that is not money: *review*. Edit the code or paste your own Go.
-5. **Eval.** The labelled cases CI runs, with a clean control and the model-reply guard.
+All sample data is invented.
 
-## Why it is built this way
+![Replayed requests compared between the old and new service](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/legacy-money-path-strangler/docs/main.webp)
 
-Where money moves, the rules are exact, so code owns them: integer minor units, one charge per idempotency key, a reconciliation check against processor records, and a parser-based gate for agent output. A model is used only for wording, it can cite only what the code found, and the page says which model answered. The migration is a strangler: shadow traffic first, one endpoint at a time, with a kill switch per slice. All data is synthetic.
+## Try it
+
+1. Open the **1 Replay** tab. The counts show 13 requests replayed and 3 extra card charges by the old code. In the table, Q3 is 4.34 on the old side and 4.35 on the new one.
+2. Open **2 Retry a payment**. Leave **Route** on **legacy only** and **Sends of the same payment** at 2, then press **Send payment**. The card shows two charges of 250.00 and a finding to refund 1.
+3. Change **Route** to **new service** and press **Send payment** again. The card shows one charge.
+4. Open **3 Strangler plan** and press **Write the sequencing note**. A model note or a built-in one appears, labelled with which it is.
+5. Open **4 Review agent code**, keep sample A and press **Review**. The verdict is discard, with a finding for money held as a float and one for a charge without an idempotency key.
+
+## Screens
+
+| Screen | What it does |
+|---|---|
+| Replay | Runs the sample requests through both services and classes each result |
+| Retry a payment | Sends one payment up to 5 times and shows the card charges |
+| Strangler plan | Orders eight old endpoints, with the checks each one must pass before it ships |
+| Review agent code | Parses a Go function and answers discard, patch or review, or a parse error |
+| Eval | Runs the labelled cases for replay, review, plan order and the note checks |
+
+## How the AI is kept honest
+
+- **Code decides and the model only words the note.** Code computes classes, order and verdict. The limit: a note that passes the checks is shown as written, and the checks do not judge whether it makes sense.
+- **A model note is screened for made-up numbers and ids.** A run of digits that is not in the facts, or a lone bracketed id such as [S9] that the code did not produce, gets the note replaced. The limit: other spellings slip through, such as number words, lists of ids, or a real number used wrongly.
+- **A model note must name the key items.** The plan note must contain the first and last slice ids. A review note must contain each finding id and the verdict word. The limit: this is a text match, not a reading of the sentence.
+- **The new service charges once per idempotency key.** A repeat returns the first result, and a payment with no key is refused. The limit: keys live in memory, and the demo starts a fresh service for each request you send.
+
+![The gate refusing a payment function, with its findings](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/legacy-money-path-strangler/docs/after.webp)
+
+## Architecture
+
+```mermaid
+flowchart LR
+  B[Browser] --> S[Go server]
+  S --> R[replay: old vs new]
+  S --> P[plan: ordering]
+  S --> V[review: Go parser]
+  S --> E[eval: labelled cases]
+  S --> L[llm: note checks]
+  L -->|LLM_GATEWAY_URL| G[Model gateway]
+```
+
+## Stack
+
+| Layer | Choice |
+|---|---|
+| Server | Go 1.22, standard library only |
+| Page | One HTML file built into the program with `embed` |
+| Code review | Go's own parser, `go/parser` |
+| Model | A chat endpoint set by `LLM_GATEWAY_URL`, if you have one |
 
 ## Run it
 
+Needs Go 1.22 or newer.
+
+```bash
+go test ./...
+go run ./cmd/strangler eval
+go run ./cmd/strangler serve   # then open http://localhost:8080
 ```
-./run.sh serve   # http://localhost:8080
-./run.sh eval
-./run.sh test
-```
+
+Without `LLM_GATEWAY_URL` you get the built-in notes.
 
 ## Technical details
 
-- Go 1.22, standard library only; the UI is one embedded HTML file. Container is distroless, non-root, listens on `$PORT`, `GET /health`.
-- `internal/legacy` (float dollars, `math.Floor` totals, charge on every call) and `internal/modern` (int64 minor units, per-line half-up tax, idempotency-key map, `ToV1` projection of the old response body).
-- `internal/replay` classifies each case as match, rounding, double-charge, stricter or contract-break and runs the legacy, shadow and modern routes; `internal/plan` orders endpoints by risk, traffic and dependencies and rejects cycles.
-- `internal/review` uses `go/parser` to find MP-1 (float money, `ParseFloat`), MP-2 (charge before any idempotency check in the function), MP-3 (charge error dropped). MP-1 or MP-2 means discard; MP-3 alone means patch.
-- `internal/llm` posts to the shared gateway (`LLM_GATEWAY_URL`), retries a busy lane, validates every number and `[ID]` against the facts, and falls back to a labelled template.
-- CI: `gofmt`, `go vet`, `go test -race ./...`, `go run ./cmd/strangler eval` (replay 13/13, review 3/3, clean control, 3 bad model replies rejected).
+- **Old and new:** the old code uses floating-point dollars and charges on each payment call. The new code uses whole minor units, rounds tax half-up per line and accepts USD, EUR, GBP and JPY.
+- **Shadow mode:** compares the number of charges, not amounts.
+- **Contract check:** a rebate row is marked for the renamed field by a fixed rule, unless another class outranks it.
+- **Plan:** lowest money risk first, then busiest, and never before an endpoint it depends on. The demo has no live router.
+- **Review rules:** it flags some forms of float money, of a charge with no "idem" name before it, and of a dropped charge error. The first two mean discard.
+- **Review limits:** it matches common spellings only, so other forms of the same mistakes pass. An unused idempotency key parameter satisfies the second rule. A review request over 16 KB is not read yet comes back as "review", which is no approval.
+- **Data handling:** pasted code is parsed, not run. The model is sent the findings and verdict, not the whole code. When a model note is accepted, the code and note stay in memory until restart.
