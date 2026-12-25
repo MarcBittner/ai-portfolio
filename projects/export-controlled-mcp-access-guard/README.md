@@ -81,9 +81,9 @@ uvicorn mcpguard.api:app --port 8080
 
 ## Technical details
 
-- **Rules:** when access is granted, export-controlled data needs a US person, confidential and export-controlled data is read-only, contractors get assigned rows of it, personal identifiers need redaction, and each data class has a lifetime limit of 4 to 720 hours.
+- **Rules:** when access is granted, export-controlled data needs a US person, confidential and export-controlled data is read-only, contractors get assigned rows of it, personal identifiers need redaction, and each data class has a lifetime limit of 4 to 720 hours. Also when access is granted, internal data needs a metadata audit level, and confidential and export-controlled data need a full one.
 - **Who counts:** of the roles, only contractor changes a rule.
-- **Privacy:** the prompt includes the requester's role and US-person answer, the source and the current grant. No API key or model name is sent.
+- **Privacy:** the prompt includes the requester's role and US-person answer, the source and the current grant. No API key or model name is sent. A gateway call also carries the visitor's address in a header.
 - **Audit log:** kept in memory, up to 50 entries, shared by visitors. It does not record who approved.
 - **Scope:** the app produces grant text. It does not speak the MCP protocol or enforce a grant on a tool.
 - **Tests:** the evaluation scores the offline paths, not a live model.

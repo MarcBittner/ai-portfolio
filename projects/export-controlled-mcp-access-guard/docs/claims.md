@@ -6,7 +6,7 @@
 - "It may not raise access, widen rows, lower audit, turn redaction off or extend the lifetime." | src/mcpguard/domain.py:128 | evaluation guard cases
 - "A blocked change cannot be approved." | src/mcpguard/api.py:91 | live demo: Approve on the blocked change returned the error
 - "It works without a model." | src/mcpguard/kit.py:85 | pytest test_model_unreachable_falls_back_to_rules
-- "Rules: when access is granted, export-controlled data needs a US person, confidential and export-controlled data is read-only, contractors get assigned rows of it, personal identifiers need redaction, and each data class has a lifetime limit of 4 to 720 hours." | src/mcpguard/domain.py:67 | read analyze() and the limit tables
+- "Rules: when access is granted, export-controlled data needs a US person, confidential and export-controlled data is read-only, contractors get assigned rows of it, personal identifiers need redaction, and each data class has a lifetime limit of 4 to 720 hours. Also when access is granted, internal data needs a metadata audit level, and confidential and export-controlled data need a full one." | src/mcpguard/domain.py:67 | read analyze() and the limit tables
 - "Privacy: the prompt includes the requester's role and US-person answer, the source and the current grant." | src/mcpguard/domain.py:162 | read prompt()
 - "The page lists five blocking findings." | src/mcpguard/domain.py:67 | live demo: Blocking findings 5
 - "Four sample requests, with fields you can edit" | src/mcpguard/domain.py:39 | counted SCENARIOS
