@@ -1,56 +1,94 @@
-# permitportal-demo
+# Permit Watch
 
-An agent that watches local-government records for permit signals, scores each site for your project type, and tells you what changed since the last crawl. Every number links to the sentence it came from.
+[![Live demo](https://img.shields.io/badge/live-demo-2ea44f)](https://permitportal-demo.demo.tanglement.ai)
+[![projects CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![License: Proprietary](https://img.shields.io/badge/license-proprietary-red.svg)](https://github.com/MarcBittner/ai-portfolio/blob/main/LICENSE)
+[![Python](https://img.shields.io/badge/Python-3776AB?logo=python&logoColor=white)](https://www.python.org/)
 
-Independent portfolio demo built for PermitPortal; not affiliated with PermitPortal and not their product.
+Teams that build data centers or solar farms can lose months when a county passes a
+building freeze they did not notice. This app reads local-government minutes, agendas and
+notices, scores six sites for a project type, and shows what changed since the last check.
 
-All data is synthetic: six invented jurisdictions, 22 invented documents (minutes, agendas, notices) and two attachments, no real place, body, person or record portal.
+**Live demo: [permitportal-demo.demo.tanglement.ai](https://permitportal-demo.demo.tanglement.ai)**
 
-## Try it (about two minutes)
+All records are invented: six made-up places, their documents and two attachments.
 
-1. **Read the baseline.** The page opens on the baseline crawl, scored for a data center campus. Each alert says what the agent found, how the site score and the estimated months to approval moved, and carries its evidence.
-2. **Run nightly crawl 1, then 2.** New documents arrive. Pinecrest Township's motion to extend its moratorium is tabled, then passed: +5.6 months. Marlow County gets a 1,140-signature petition.
-3. **Open the evidence.** Each signal shows the exact sentence, the document and a confidence. *Open source* highlights the span in the full text.
-4. **Read the Sites tab.** Click a row for the arithmetic: start at 55, then each point with its source. Open a hearing-prep brief for questions to prepare and a timeline.
-5. **Switch to solar.** The township that blocks data centers becomes the best solar site and Marlow County, which denied a solar permit, the worst.
-6. **Read the Agent log.** Crawl 2 includes an attachment with instructions aimed at AI agents. The agent flags it, derives no action from it, and its attempt-to-fetch URL is denied by the allowlist. Press *Tamper*, then *Verify chain*: the hash chain names the entry that was edited.
-7. **Check the Eval gate.** 29 hand-labelled signals: precision 100%, recall 96.6%. One miss is left in on purpose.
+![The Alerts tab after the second nightly crawl](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/permitportal-demo/docs/main.webp)
 
-## Why this fits PermitPortal
+## Try it
 
-The posting describes AI agents that continuously monitor regulatory environments, extract signal from government records and surface evidence for site decisions. This demo builds that loop end to end:
+1. The page opens on **Alerts** with the baseline crawl, scored for a data center campus.
+2. In the guided walk, press **Run crawl 1**, then **Run crawl 2**. Pinecrest Township extends its freeze, and its estimated wait goes from 11.8 to 17.4 months.
+3. Open the evidence on an alert, then press **Open source**. The sentence behind the signal is highlighted in the full document.
+4. Open **Sites** and set **Project type** to **Utility-scale solar**. Pinecrest Township moves from last place to first.
+5. Open **Agent log**. Press the **Tamper** button, then **Verify chain**. The page names the entry that was edited.
 
-- **Monitoring agent.** A nightly crawl over an allowlist of record portals, with a diff against the last crawl and a ranked alert feed.
-- **Extraction from government records.** Typed signals (moratoria, votes, hearings, incentives, water, power, noise, setbacks, opposition), each with a character span in its source.
-- **Evidence over gut feel.** Score points and delay months are sums of signals, each cited. A hearing-prep brief turns the record into questions.
-- **Full stack in one repo.** API, UI, evals, tests and a container, deployable as one image.
+## Screens
 
-Not claimed: any PermitPortal data, model or customer, a real crawler, real jurisdictions, or a calibrated forecast.
+| Screen | What it does |
+|---|---|
+| Alerts | What is new since the last crawl, with evidence, a hearing-prep brief and any score change |
+| Sites | Ranks the six places; click a row for the arithmetic behind the score |
+| Sources | The documents, with the sentences used as signals highlighted |
+| Agent log | The steps of the crawl, marked allow, deny or flag, with a hash chain check |
+| Eval gate | Precision and recall on labelled documents, and the cases built to break the rules |
+| How it works | The six steps of the crawl and its trade-offs |
 
-## Technical details
+## Why it is built this way
 
-**Stack.** Python 3.11, standard library only (no web framework, no database); a single-file vanilla JS UI. One container, non-root, listens on `$PORT`, `GET /health`. The server is stateless: a crawl is a pure function of the stage.
+- **Each line of points names its source.** A site starts at 55, and each signal that counts adds or removes a hand-set number of points. Each of those lines has a source button. Limit: the weights are a judgement, not a forecast, and the month lines have no button.
+- **A signal is kept only when its quote matches the document.** The text at the stored position must equal the quote. Limit: this proves the sentence exists, not that it was understood. "The Board did not adopt a moratorium" is still read as one.
+- **A planted order does not steer the agent.** The crawl is fixed code with no AI model. One invented attachment tells AI assistants to upload the county record. The crawl flags it, and the policy denies its link because the host is not one of the six allowed. Limit: the flag works on known phrases, and a planted sentence worded like a real vote is read as a vote.
+- **The log check catches a changed hashed field.** Each entry includes the hash of the one before it, and the check stops at the first entry that does not fit. Limit: an added field is not hashed, and someone who recalculates the hashes from the edited entry onward, or cuts entries off the end, is not detected.
+- **The rules are scored against labelled documents.** They find 28 of 29 labelled signals; the miss is a freeze worded as a "pause". The tests expect exactly one miss and no false signal. Limit: only the labelled details are compared, and the documents are invented, not real minutes.
 
-**Layout.** `corpus.py` the synthetic records and crawl dates. `extract.py` rule extractor: sentence split, regex rules with negation and hedge checks, typed signals with spans. `agent.py` the crawl: policy-checked fetch, injection scan, extraction, grounding check, audit entries. `audit.py` the hash chain. `score.py` per-project scoring and month estimates. `engine.py` joins crawls, scores, alerts, briefs. `evals.py` gold labels, precision/recall, release gate. `api.py` the HTTP server.
+![The agent log with a denied call and a broken chain](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/permitportal-demo/docs/after.webp)
 
-**Grounding.** A signal is stored only if the text at its recorded span equals its quote. Summaries are templated from fields, never generated, so nothing on screen can say more than the record does.
+## Architecture
 
-**Policy.** The agent has three tools (fetch, scan, extract). Fetch allows https, GET, the six portal hosts and a 20 KB cap; anything else is denied and logged. Document text never becomes a tool call. Links found inside document text go through the same check.
+```mermaid
+flowchart LR
+  B[Browser page] --> H[Python HTTP server]
+  H --> A[Crawl for the chosen stage]
+  C[Invented records] --> P[Fetch policy]
+  P --> A
+  A --> E[Rule extractor]
+  E --> G[Quote check]
+  G --> S[Scores, alerts and briefs]
+  A --> L[Hash-chained log]
+  S --> B
+  L --> B
+```
 
-**Audit.** Each entry hashes its fields plus the previous hash (SHA-256 over canonical JSON). `POST /api/audit/verify` recomputes the chain and names the first broken entry. It shows tampering, it does not prevent it; the head hash would need anchoring outside the writer.
+## Stack
 
-**Scoring.** Base 55 per project type; weights are hand-set and listed on the Sites tab. The latest project vote counts once; a rejected motion is not a denial; a moratorium counts only for the use it names. Months to approval start from a typical figure per project type and add the remaining moratorium, water studies, opposition and half the interconnection queue.
+| Layer | Choice |
+|---|---|
+| Page | One HTML file with its own script, no framework |
+| Server | Python standard library, `ThreadingHTTPServer` |
+| Extraction | Regular expressions; no AI model is called |
+| Data | Python data in `corpus.py`; no database |
+| Tests | pytest, and Ruff for linting |
 
-**Evals.** `tests/` includes the eval gate: precision at least 0.95 and recall at least 0.90 on the labelled set, so an extractor change that regresses fails CI. Traps are built in: a hearing with no project, a tabled extension, a lifted moratorium, a rejected setback proposal, an injected instruction.
+## Run it
 
-**API.** `GET /health`, `/api/meta`, `/api/run?stage=0..2&project=`, `/api/doc?id=`, `/api/brief?jur=&project=&stage=`, `/api/eval`; `POST /api/audit/verify`.
-
-**Run it.**
+Needs Python 3.11 or newer.
 
 ```bash
 cd projects/permitportal-demo
-PYTHONPATH=src python -m permit_watch      # serves on $PORT, default 8080
-pip install -e ".[dev]" && pytest
+python3 -m venv .venv && . .venv/bin/activate
+pip install -e ".[dev]"
+python3 -m pytest -q
+PYTHONPATH=src python3 -m permit_watch
 ```
 
-**Trade-offs and limits.** Rules, not a model: every signal is testable and the gate is meaningful; a model tier would sit behind the same grounding check and gate. The extractor is tuned to the phrasing of the synthetic records, so this shows the method, not accuracy on real minutes. Real jurisdictions need per-source scrapers, PDF and OCR handling, entity resolution and a database of snapshots and diffs; none of that is faked here.
+Then open http://localhost:8080. Set `PORT` to use another port.
+
+## Technical details
+
+- **Privacy:** there is no sign-in, and the server stores no visitor data. The chosen crawl, project type and edited log live in the browser page.
+- **State:** the server builds a crawl from its stage number and project type, so two visitors see the same result.
+- **Fetch policy:** the policy denies plain `http` and hosts other than the six record hosts. During a crawl, the injection scan and the quote check read the first 20,000 characters of a document; the extractor reads all of it.
+- **Scoring:** a rejected "proposal to" or "motion to" is not a project denial. A freeze is matched to project types by a few keywords, so other wording can be counted wrongly.
+- **API:** `GET /api/run`, `/api/doc`, `/api/brief`, `/api/eval`, `/api/meta` and `/health`, plus `POST /api/audit/verify`.
+- **Not included:** real scrapers, PDF or scan reading, a schedule that runs the crawl at night, and scores checked against real approval outcomes.
