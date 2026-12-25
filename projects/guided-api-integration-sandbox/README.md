@@ -1,42 +1,101 @@
-# guided-api-integration-sandbox
+# Guided API Integration Sandbox
 
-A practice ground for the engineer who gets a customer live on a background-screening API. Pick a fictional customer and it draws the workflow (API calls, webhooks, data flows), checks the customer's HR-system worker records, submits candidates to a mock screening API, delivers signed webhooks with retries to a receiver you can break on purpose, then finds what went wrong and says who has to fix it.
+[![Live demo](https://img.shields.io/badge/live-demo-2ea44f)](https://guided-api-integration-sandbox.demo.tanglement.ai)
+[![projects CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![License: Proprietary](https://img.shields.io/badge/license-proprietary-red.svg)](https://github.com/MarcBittner/ai-portfolio/blob/main/LICENSE)
+[![Python](https://img.shields.io/badge/Python-3776AB?logo=python&logoColor=white)](https://www.python.org/)
+[![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
+[![SQLite](https://img.shields.io/badge/SQLite-003B57?logo=sqlite&logoColor=white)](https://www.sqlite.org/)
 
-**Live:** https://guided-api-integration-sandbox.demo.tanglement.ai  (fictional customers, fictional data)
+An engineer connecting a new customer to a background-check service has to find out why
+status updates go missing or arrive twice. This practice app plans the setup, runs worker
+records through a mock service, breaks the receiving end on purpose and names the fault.
 
-## Try this (about 3 minutes)
+**Live demo: [guided-api-integration-sandbox.demo.tanglement.ai](https://guided-api-integration-sandbox.demo.tanglement.ai)**
 
-1. **Kickoff plan.** Pick *RideCo* (hosted flow) and press *Build the kickoff plan*. You get the workflow map, risks that each quote the customer sentence behind them, six implementation phases with owners, and a follow-up note. Switch to *CareWorks*: the custom job profiles are flagged "escalate to senior architect".
-2. **Map HCM records.** Nested worker records become candidate payloads. A record with only a work email, a missing state, an unknown job profile or a package the account does not have is rejected with the reason; a US-style date is fixed and flagged.
-3. **Run the sandbox.** Leave the receiver fault on `stale_secret` and press the button. Candidates are submitted, events are signed, every delivery attempt is listed, and the platform status is set beside what the customer's system ended up with. Try `slow_receiver` and `late_retry` too.
-4. **Diagnose and query.** Press *Diagnose*: the fault, the event ids that prove it, the fix, and whether to escalate. Run the sample SQL queries. Edit the log in the box and diagnose again; remove the fault and it says the log is clean, not "something found".
-5. **Eval.** Per-fault-class precision and recall on hand-labelled logs, including retries that are healthy and must not be flagged.
+All customers and workers are invented.
 
-Tick the optional box to let the shared free model word the plan note and the diagnosis. The page says which model answered, and says so when its answer was rejected.
+![Webhook delivery attempts for a run with an outdated signing secret](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/guided-api-integration-sandbox/docs/main.webp)
 
-## Why it is built this way
+## Try it
 
-- **The code decides, the model words it.** Signatures are really computed and verified (HMAC), faults come from rules over the delivery log, and the plan comes from the customer profile. A model sentence is kept only if every event id and number it cites exists.
-- **Failures are reproducible.** The clock is simulated, so each fault gives the same log every time and there is nothing to wait for.
-- **Escalation is explicit.** Non-standard mappings and large dead-letter backlogs are marked for a senior architect instead of being guessed.
-- **Works offline.** No key is needed; the eval and tests run on the rules.
+1. On **1 Kickoff plan**, pick CareWorks under **Customer:** and press **Build the kickoff plan**. You see a workflow map, a risk marked for a senior architect, six phases and a follow-up note.
+2. Open **2 Map HCM records** (HCM is the customer's HR system). With CareWorks picked, four of seven records are rejected with a reason, and one US-style birth date is converted.
+3. Pick RideCo, open **3 Run the sandbox**, leave **Receiver fault:** on stale_secret and press **Submit candidates and deliver webhooks**. All 24 delivery attempts get HTTP 401.
+4. Open **4 Diagnose + query**. The verdict is stale_secret, with an escalation. Press **Events never delivered successfully** to list six events.
+5. In the log box, change each 401 to 200 and press **Diagnose pasted log**. The verdict for those three rows becomes healthy.
 
-## Run locally
+## Screens
+
+| Screen | What it does |
+|---|---|
+| 1 Kickoff plan | Workflow map, risks with the sentence or volume that raised them, phases with owners, follow-up note |
+| 2 Map HCM records | Turns nested worker records into candidate payloads, or says why not |
+| 3 Run the sandbox | Delivers signed status messages (webhooks) under a chosen receiver behaviour and compares both sides |
+| 4 Diagnose + query | Names delivery faults, with evidence and a fix, and runs SQL on the run |
+| 5 Eval | Scores the rules on hand-labelled logs and worker records |
+
+## How the AI is kept honest
+
+A model is optional. It is asked only when you tick a box, to word the follow-up note or the diagnosis.
+
+- **Rules decide the diagnosis.** Code picks the fault codes, the verdict and the escalation from the delivery rows. The limit: it knows six codes, and an edited log gets a verdict on the edited rows.
+- **A model's diagnosis has two checks.** It is kept only if each id written as `evt_` plus digits is among the evidence listed, and it contains a keyword for the main fault. The rest of the text is not checked.
+- **The follow-up note has its own checks.** A model note is kept only if each number written in ordinary digits is also in the rules note, and its text contains the flow word. Numbers written as words and other statements are not checked.
+- **Signatures are computed, the receiver is simulated.** Events are signed with HMAC-SHA256 and verified against the receiver's secret. Status codes and timeouts come from the chosen behaviour, and no webhook leaves the app.
+- **Same customer and behaviour, same delivery log.** Time is a simulated clock, so there is nothing to wait for. Run ids still differ.
+
+With no `LLM_GATEWAY_URL` set, you get the rules text, and a line under it says so.
+
+![The diagnosis with its fault codes, evidence and escalation](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/guided-api-integration-sandbox/docs/after.webp)
+
+## Architecture
+
+```mermaid
+flowchart LR
+  B[Browser page] --> A[FastAPI app]
+  A --> P[Plan builder]
+  A --> H[Record mapper]
+  A --> R[Mock API and receiver]
+  R --> H
+  R --> D[(SQLite in memory)]
+  A --> G[Diagnosis rules]
+  A --> E[Eval cases]
+  P -. optional .-> M[Model gateway]
+  G -. optional .-> M
+```
+
+## Stack
+
+| Layer | Choice |
+|---|---|
+| App | Python 3.11 or newer, FastAPI, pydantic, uvicorn |
+| Page | One HTML file with inline script, no build step |
+| Data | SQLite in memory, one database per run |
+| AI | Optional model gateway, called at `/v1/chat/completions` |
+| Tests | pytest |
+
+## Run it
+
+Needs bash and Python 3.11 or newer as `python3`.
 
 ```bash
 cd projects/guided-api-integration-sandbox
-./run.sh setup && ./run.sh serve    # http://127.0.0.1:8031
+./run.sh setup
 ./run.sh test
 ./run.sh eval
+./run.sh serve    # http://127.0.0.1:8031
 ```
+
+To use a model, set `LLM_GATEWAY_URL` to the base address of your gateway before the last command.
 
 ## Technical details
 
-- Python 3.11, FastAPI, pydantic, in-memory SQLite, static page with no build step. Container: `Dockerfile`, listens on `$PORT`, `GET /health`, writes nothing to disk.
-- `signing.py`: `t=<ts>,v1=<hmac-sha256 of "ts.body">` header, constant-time compare, 300 s tolerance.
-- `hris.py`: maps the nested worker record to `{external_id, first_name, last_name, email, dob, work_location, package}`; error, warn and escalate severities; package must be enabled on the account.
-- `sandbox.py`: a run submits mapped candidates, creates `report.created / processing / completed` events, and delivers each with up to four attempts (0 s, 60 s, 6 min, 36 min). Four receiver behaviours: healthy (idempotent), `stale_secret` (401, dead letters), `slow_receiver` (timeout after the work was applied, retry applies it again), `late_retry` (503s, older event arrives last and overwrites). Tables `candidates, reports, events, deliveries` back a SELECT-only console (`query_only`, one statement, row cap, op budget).
-- `diagnose.py`: rules for `stale_secret`, `signature_mismatch` (recomputes the HMAC with the current secret), `duplicate_side_effect`, `out_of_order`, `dead_letter`, `transient_retry`. Dead letters of three or more events, or two independent high faults, set `escalate`.
-- `plan.py`: workflow maps for hosted, embedded and HCM flows; risks from sentence patterns, each carrying its quote.
-- `evaluate.py`: 12 hand-labelled delivery logs and 7 worker records; exact-match gate. The logs are authored independently of the sandbox, so the diagnoser is scored on cases it did not generate.
-- LLM: `llm.py` calls the shared gateway (`LLM_GATEWAY_URL`) with a short token budget; `offline` tier answers are treated as no model. Limit reached (HTTP 429) falls back to the rules text.
+- **Delivery:** each event gets up to four attempts, at 0 seconds, 60 seconds, 6 minutes and 36 minutes of simulated time.
+- **Pasted logs:** a list of at most 200 rows with the expected fields. Value types are not checked, so a badly typed value can cause a server error.
+- **SQL box:** after leading blanks, the text must start with `SELECT`. A semicolon before more text is refused. It reads the database of that run and returns up to 50 rows.
+- **Privacy:** there are no logins. The last 40 runs stay in memory, shared by all visitors, and run ids count up, so one visitor can read another's run.
+- **What the gateway receives:** a model request carries facts about the customer or fault, and the caller's address, taken from `X-Forwarded-For` or the connection.
+- **Data:** three customers and seven worker records, written in `data.py`.
+- **Tests and eval:** the eval compares 12 delivery logs and 7 worker records with hand-written labels. It guards against regressions and is not a benchmark.
+- **Not included:** a real screening service, HR system connector or customer endpoint.
