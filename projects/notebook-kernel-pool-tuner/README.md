@@ -1,44 +1,87 @@
-# notebook-kernel-pool-tuner
+# Notebook kernel pool tuner
 
-Every user of a notebook product gets their own kernel: a process that holds their variables between cells. Left alone, kernels pile up, one heavy cell can eat a node, and a pool sized for the busiest hour burns money all night. This demo shows both halves of that problem working together.
+[![run it locally](https://img.shields.io/badge/run_it-locally-1f6feb)](#run-it)
+[![projects CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![License: Proprietary](https://img.shields.io/badge/license-proprietary-red.svg)](https://github.com/MarcBittner/ai-portfolio/blob/main/LICENSE)
+[![Python](https://img.shields.io/badge/Python-3776AB?logo=python&logoColor=white)](https://www.python.org/)
+[![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
 
-1. **Live kernels.** Real per-user kernels with a memory limit, a per-cell timeout, refused network and file access, and an idle reaper. You can watch one get created, killed or reaped.
-2. **Pool tuning.** A replay of a day of synthetic demand (kernel starts, idle gaps, memory spikes) against three settings: idle timeout, warm-pool size and per-kernel memory limit. A model proposes settings; the code replays them and accepts or rejects with the reason.
+Each user of a notebook product gets a kernel, a process that holds their variables between
+cells. Idle kernels cost money, and stopping them too early loses people's work. This app
+runs small real kernels and tests pool settings against a day of demand.
 
-## Try it (about three minutes)
+There is no public demo. Run it on your own machine with the commands below.
 
-1. On **Live kernels**, press *Set a variable*, then *Use it*: the second cell prints 42, because the kernel kept its state.
-2. Press *Allocate 1 GB* (memory limit reached, the kernel survives), *Open a socket* and *Write outside scratch* (both refused), then *Infinite loop* (killed at the timeout). Run *Use it* again: the variable is gone, a new kernel started.
-3. Run *Set a variable* and wait for the "reaped in" counter to hit zero. The pool events list shows the reap; *Use it* now fails.
-4. On **Tune the pool**, read the *Today* column: the current policy misses the start-time target and costs the most. Press **Ask the advisor**. The shared model's one-line proposal is shown with the tier that answered, then replayed and judged.
-5. Set the idle timeout to 2 and press *Replay*: cheaper, but users lose their state too often, so the targets fail.
-6. On **Eval**, see the optimiser against today's policy for three workloads and the proposal gate on nine labelled proposals.
+The demand it replays is invented.
 
-## Why it is built this way
+![A cell stopped by the memory limit, with the pool list beside it](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/notebook-kernel-pool-tuner/docs/main.webp)
 
-- **Code decides, the model proposes.** The model never sets the pool. Its reply is parsed, clamped to bounds, replayed, and judged against fixed targets. An unparsable reply, an out-of-range one, or one that fails a target is shown as such.
-- **The best answer is computed, not guessed.** 240 policies are replayed per workload, so a model proposal is reported as a percentage above the cheapest policy that meets the targets.
-- **Honest tiers.** If the gateway answers from its offline tier there is no proposal to judge, and the page says so and shows the code's best policy instead. The tier and model name appear next to every model answer.
-- **Limits are real.** The kernel is an operating-system process with an address-space limit, a file-size limit, and an audit hook that refuses sockets, subprocesses and writes outside its scratch directory. This is a policy layer, not a security boundary: production would run each kernel in its own container or microVM.
+## Try it
+
+1. On **Live kernels**, press **Set a variable**, then **Use it**. The second cell prints 42, because the kernel kept its state.
+2. Press **Allocate 1 GB**, **Open a socket**, **Write outside scratch** and then **Infinite loop**. You see a memory error, two refusals and a timeout that ends the kernel. **Use it** then starts a new kernel and finds no variable.
+3. Press **Set a variable** and wait 30 seconds. The pool events list shows that your idle kernel was reaped.
+4. Open **Tune the pool** and press **Ask the advisor**. With no model connected, the page says so and shows the best policy the code found.
+5. Set **Idle timeout (min)** to 2 and press **Replay these settings**. The day costs less than today's policy, but users lose state too often and the targets fail.
+
+## Screens
+
+| Screen | What it does |
+|---|---|
+| Live kernels | Runs sample or typed cells and lists the live kernels and pool events |
+| Tune the pool | Replays a day under an idle timeout, a warm pool size and a memory limit |
+| Eval | Scores the best policy for three workloads and nine labelled proposals |
+
+## How the AI is kept honest
+
+- **The model proposes and the replay judges.** A reply must give the three settings as name=number, and other text around them is ignored. The result is replayed and accepted or rejected with a reason.
+- **The comparison policy comes from a search.** The code replays 240 policies per workload. An accepted proposal shows how far it is above the cheapest one that passes.
+- **No model means no verdict on a model.** An offline reply, an unreachable gateway or an error status is shown as a note, next to the code's own result. A broken reply body is not handled.
+- **The kernel has limits, not walls.** The operating system caps memory, and an audit hook stops the sample socket and file-write cells. It is not a security boundary: a cell can get round the hook, read environment variables and delete files.
+
+![The replay of one day, today's policy beside the tried and best policies](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/notebook-kernel-pool-tuner/docs/after.webp)
+
+## Architecture
+
+```mermaid
+flowchart LR
+  B[Web page] --> A[FastAPI app]
+  A --> P[Kernel pool]
+  P --> K[One Python process per user]
+  A --> R[Day replay]
+  A -->|optional| M[Model gateway]
+  M --> J[Parse, bound, judge] --> R
+```
+
+## Stack
+
+| Layer | Choice |
+|---|---|
+| Server | Python, FastAPI, Pydantic |
+| Kernels | Python subprocesses with resource limits and an audit hook |
+| Page | One static HTML file with inline scripts |
+| Model | Optional, through a gateway set by `LLM_GATEWAY_URL` |
+| Tests | pytest |
 
 ## Run it
 
+Needs Python 3.11 or newer on Linux.
+
 ```bash
 cd projects/notebook-kernel-pool-tuner
-pip install -e ".[dev]"
-uvicorn kpool.api:app --port 8080     # http://127.0.0.1:8080
+pip install -e '.[dev]'
 pytest -q
+uvicorn kpool.api:app --port 8080
 ```
 
-`LLM_GATEWAY_URL` enables the model advisor; without it everything else runs. `KPOOL_TTL_S` (default 30) and `KPOOL_MAX` (default 5) set the live reaper timeout and pool size.
+Then open http://localhost:8080. Do not put it on a network where strangers can reach it.
 
 ## Technical details
 
-- **Kernels** (`kernels.py`, `kernel_child.py`): one `python -I` subprocess per user in its own session, `RLIMIT_AS` 256 MB, `RLIMIT_FSIZE` 1 MB, 64 file descriptors, a PEP 578 audit hook denying `socket.*`, `subprocess.Popen`, `os.system`, fork/exec and writes outside a per-kernel scratch directory. A timed-out cell kills the process group and removes the scratch directory. A reaper thread drops kernels idle longer than the TTL; the pool is capped and rejects with 429 when full.
-- **Replay** (`sim.py`, `traces.py`): three deterministic one-day traces (150, 230 and 100 sessions). Each session is a list of active minutes and one memory spike. Kernel intervals follow from the idle timeout; a spike above the limit kills and restarts the kernel; warm pods refill at 3 per minute up to the pool size. Nodes are `ceil((live + warm) x limit / 14,000 MB)` per minute at a fixed hourly price, capped at 24. Cost uses `math.fsum`.
-- **Targets**: at least 80% of starts under 5 s (warm 2 s, cold 30 s), at most 2% of sessions OOM-killed, at most 0.35 lost states per session, no start waiting for capacity.
-- **Advisor** (`advisor.py`): a 40-token reply of the form `idle_ttl_min=N warm_pool=N mem_limit_mb=N`, parsed with a regex, clamped to bounds, replayed, and judged: accepted only if it meets every target and costs less than today's policy.
-- **Eval** (`evaluation.py`): optimiser saving at least 25% on each workload, and nine labelled proposals the gate must classify as accepted, rejected or unparsable. Runs offline.
-- **API**: `/health`, `/api/state`, `/api/replay`, `/api/advise` (code search, a pasted reply, or a model job polled at `/api/job/{id}`), `/api/kernel/run`, `/api/kernel/state`, `/api/eval`, `/api/metrics`.
-- **Deploy**: 384 MB, non-root, read-only root filesystem; kernel scratch directories live under `/tmp`.
-- **Data**: traces are synthetic and fictional; nothing here comes from a real service.
+- **Kernels.** Each gets 256 MB of address space, a 3 second wait for a cell's reply and a 1 MB file-size limit. A cell that writes to the reply channel can stall the pool. The pool holds 5 and refuses the next. `KPOOL_TTL_S` and `KPOOL_MAX` change the idle timeout and pool size.
+- **Workloads.** Three generated days: a steady weekday, a launch spike and a day of heavy data loads.
+- **Cost model.** Nodes hold 14,000 MB of reserved memory each, at a fixed hourly price. It is a model, not a measurement.
+- **Targets.** At least 80% of starts under 5 seconds, at most 2% of sessions out of memory, at most 0.35 lost states per session, and no start waiting for capacity.
+- **Eval.** The best policy must save at least 25% against today's on each workload, and the gate must sort the labelled proposals correctly. It runs without a model.
+- **Privacy.** When a gateway is set, the visitor's address is sent with the advisor request.
+- **Not included.** Containers or microVMs per kernel, sign-in, stored history.

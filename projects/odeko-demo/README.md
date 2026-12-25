@@ -1,49 +1,86 @@
-# odeko-demo
+# Paved road for cafe services
 
-Paved road for cafe-business services: describe a service, tested code writes the repo, and a simulated console shows it surviving the morning rush.
+[![run it locally](https://img.shields.io/badge/run_it-locally-1f6feb)](#run-it)
+[![projects CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![License: Proprietary](https://img.shields.io/badge/license-proprietary-red.svg)](https://github.com/MarcBittner/ai-portfolio/blob/main/LICENSE)
+[![Python](https://img.shields.io/badge/Python-3776AB?logo=python&logoColor=white)](https://www.python.org/)
+[![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
 
-Independent portfolio demo built for Odeko; not affiliated with Odeko and not their product.
+A team that adds a service needs deployment files and scaling limits, and a wrong limit
+often shows only at the morning rush. This demo writes those files from a short
+description, replays a simulated rush against them and works out a pretend restore time.
 
-All data is synthetic and every run is simulated; no AWS account is used.
+There is no public demo. Run it on your own machine with the commands below.
 
-## Try this
+The services and traffic are invented. This is an independent demo, not tied to any company or product.
 
-About three minutes, no model call:
+![The simulated rush paging because the pod limit is too low](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/odeko-demo/docs/main.webp)
 
-1. Describe tab: press **Generate repo** for the prefilled `order-sync` service (mobile-order events, Postgres, 99.9% availability).
-2. Repo tab: open `k8s/hpa.yaml`, then **Open as PR diff**.
-3. Pipeline tab: **Replay morning rush**. With the HPA at most 3 pods, the SLO burn rate is far above 1 and the console pages; prod shows Degraded.
-4. Back on Describe: set HPA max to 10, generate again, replay. Burn stays under 1.
-5. Run the restore drill, then tick the oversized snapshot and run it again: it fails the target.
+## Try it
 
-## Why this fits Odeko
+1. On **1. Describe**, press **Generate repo** for the filled-in order-sync service.
+2. Open **2. Generated repo**, pick `k8s/hpa.yaml` and press **Open as PR diff**.
+3. Open **3. Pipeline, GitOps and rush** and press **Replay morning rush**. With at most 3 pods the burn rate is 59.56, the page fires and prod shows Degraded.
+4. Press **Raise HPA max to 10, regenerate and replay**. The burn rate falls to 0.46 and nothing pages.
+5. Press **Run restore drill** to see 16 minutes against a 20 minute target. Tick **Oversized snapshot** and run it again: it fails.
 
-The role (Senior DevOps Engineer) is tooling that raises engineering productivity, plus AWS, Kubernetes, Terraform and GitOps infrastructure that is highly available and secure. This demo is that loop for an invented cafe-business platform with three kinds of service (mobile ordering, wholesale supply catalog, delivery-route worker):
+## Screens
 
-- Self-service: a plain-English description becomes a reviewable repo (Dockerfile, k8s with an HPA, Argo CD app-of-apps, Terraform module call, GitHub Actions deploy, `slo.yaml`).
-- Reliability is checked, not asserted: the morning rush replays a synthetic opening peak against the generated HPA and SLO, so a bad scaling limit shows up as a page before it is deployed.
-- Recovery is rehearsed: a restore drill times an RDS snapshot restore against a target.
+| Screen | What it does |
+|---|---|
+| Describe | Takes a description or one of three presets and the pod limit |
+| Generated repo | Shows 12 files and each one as a new-file diff |
+| Pipeline, GitOps and rush | Stage timeline, Argo CD tiles, plan text, rush replay and restore drill |
 
-Where AI is used: an optional model parser can read the free-text description into a spec (through the shared gateway when `LLM_GATEWAY_URL` is set). Its output is validated by the same normaliser as the rules parser, and tested template code writes every file. The guided path uses the "Rules engine (no model)" parser and makes no model call. Rush, plan, sync and drill numbers come from deterministic code, not a model.
+## How the AI is kept honest
+
+- **A model fills in fields, templates write the files.** The optional model returns values such as name, language and database. They go through the same clean-up as the rules parser. A wrong value still gives a wrong repo.
+- **The rush reads the generated files.** The pod limits come from `hpa.yaml` and the objective from `slo.yaml`. The traffic shape and the capacity of a pod are assumed, not measured.
+- **The same spec gives the same bytes.** The files come from plain string templates. They are examples that have never been applied to a cloud account.
+- **Without a model, the guided path still works.** A rules parser reads the description, and the page says which parser ran. The pipeline view reads the text with the rules parser even after a model was used.
+
+![The generated repo with one file open](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/odeko-demo/docs/after.webp)
+
+## Architecture
+
+```mermaid
+flowchart LR
+  B[Web page] --> A[FastAPI app]
+  A --> P[Rules parser or model] --> S[Service spec]
+  S --> T[Templates] --> F[Repo files]
+  F --> R[Rush replay]
+  S --> V[Pipeline view]
+  A --> D[Restore drill]
+```
+
+## Stack
+
+| Layer | Choice |
+|---|---|
+| Server | Python, FastAPI, Pydantic, PyYAML |
+| Page | One static HTML file with inline scripts |
+| Model | Optional, through a gateway set by `LLM_GATEWAY_URL` |
+| Tests | pytest |
+
+## Run it
+
+Needs Python 3.11 or newer.
+
+```bash
+cd projects/odeko-demo
+pip install -e '.[dev]'
+pytest -q
+uvicorn odeko_paved_road.api:app --port 8080
+```
+
+Then open http://localhost:8080.
 
 ## Technical details
 
-- Stack: Python 3.11, FastAPI, Pydantic, PyYAML; the UI is one static HTML/JS file (no package.json).
-- `generate.py`: pure templates, same spec gives the same bytes. 12 files per service.
-- `rush.py`: reads `maxReplicas` from the generated `k8s/hpa.yaml` and objective, peak and per-pod capacity from `slo.yaml`, so regenerating with a new HPA changes the result. Load: 180 one-minute steps, a bell peak and a 3-minute spike; pods follow load at 70% target utilisation with a 2-minute readiness lag.
-- `slo.py`: error budget = 1 - objective; burn rate = observed error ratio / error budget. Page when burn is above 1.
-- `restore.py`: restore minutes = 4 + snapshot GB / 10 GB per minute, against a 20 minute target.
-- State: the browser holds the generated repo and sends it back; the server keeps nothing between requests.
-- Simulated: stage durations, Terraform plan text (rendered from the template variables), Argo sync tiles, rush and restore drill. The Terraform, manifests and workflow are illustrative, written as an example, never applied.
-- Ported from the portfolio's `baseplate` project (scaffolder, templates, SLO view), as a new directory so the existing baseplate demo is untouched. Added the Odeko presets, `plan_render`, the Argo tiles, the rush and the restore drill.
-- Not claimed: production use of any of this at Odeko; a live AWS account; real traffic or cost numbers.
-
-## Run and test
-
-```bash
-pip install -e ".[dev]"
-uvicorn odeko_paved_road.api:app --port 8080
-ruff check src tests && pytest -q
-```
-
-Contract (DEPLOY.md): `Dockerfile` (non-root, `$PORT`), `GET /health`, `oracle.conf`.
+- **Files.** Dockerfile, Kubernetes manifests with an autoscaler, Argo CD applications for dev, staging and prod, a Terraform file, a GitHub Actions workflow and `slo.yaml`.
+- **Rush.** 180 one-minute steps with a bell-shaped peak and a short spike. Pods follow the load with a 2 minute lag, at 70% target use.
+- **Burn rate.** The share of failed requests divided by the error budget. Above 1 pages.
+- **Restore drill.** 4 minutes plus one minute per 10 GB of snapshot. No database is restored.
+- **State.** The browser holds the generated files and sends them back for the rush and the diff.
+- **Simulated.** Stage times, plan text, Argo CD tiles, rush and drill.
+- **Known limits.** Each Terraform file declares its own network and cluster, so two services would clash. The access role names a namespace that the deployments do not use.
