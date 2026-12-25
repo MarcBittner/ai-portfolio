@@ -1,35 +1,85 @@
-# release-train-notes-desk
+# Release train notes desk
 
-[![CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![Live demo](https://img.shields.io/badge/live-demo-2ea44f)](https://release-train-notes-desk-demo.tanglement.dev)
+[![projects CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![License: Proprietary](https://img.shields.io/badge/license-proprietary-red.svg)](https://github.com/MarcBittner/ai-portfolio/blob/main/LICENSE)
+[![Python](https://img.shields.io/badge/Python-3776AB?logo=python&logoColor=white)](https://www.python.org/)
+[![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
 
-Live: https://release-train-notes-desk-demo.tanglement.dev
+The person running a software release has to say what is ready, then tell customers and support
+what changed. This board shows what is holding the release and writes the notes.
 
-![release readiness board](docs/screenshot.png)
+**Live demo: [release-train-notes-desk-demo.tanglement.dev](https://release-train-notes-desk-demo.tanglement.dev)**
 
-The person who runs software releases has to say what will ship, what will miss the date, and then tell customers and support what changed. This board holds a release until every item is ready, writes the release notes from what is actually in it, and checks an edited draft against that list. The product, items and dates are invented.
+The product, items and dates are invented.
+
+![The board holding release 27.1 with its open items](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/release-train-notes-desk/docs/main.webp)
 
 ## Try it
 
-1. Press **Reset sample data**. Portal release 27.1 reads **Hold**: 3 of 5 items are not ready, and HUB-107 reads **Will miss**.
-2. In release 27.1 press **Move to 27.2** on **HUB-107**. HUB-109 now reads **Needs HUB-107, which now ships in 27.2**. Press **Move to 27.2** on **HUB-109** too.
-3. Press **UX sign-off** on **HUB-104**. The release reads **Go**.
-4. Press **Publish release notes**. The release locks, with the notes, a customer announcement, a support briefing and a stakeholder summary.
-5. Press **Load sample draft**, then **Check draft**. It reports the item that moved, the fix the draft left out and the line that cannot be traced.
+1. Press **Reset sample data**. Release 27.1 reads Hold, with 3 of 5 items not ready.
+2. Press **Move to 27.2** on HUB-107, then on HUB-109.
+3. Press **UX sign-off** on HUB-104. Release 27.1 reads Go.
+4. Press **Publish release notes** under 27.1. You see the notes, a customer announcement, a support briefing and a stakeholder summary.
+5. Press **Load sample draft**, then **Check draft**. It reports the moved item, the fix left out and the line with no item number.
+
+## What it does
+
+| Part | What it does |
+|---|---|
+| Item | Lists the items of each release with readiness and reasons |
+| Stand-up: blockers, risks and sign-offs | Lists open blockers, risks and missing sign-offs of built items, for releases not yet published |
+| Release notes and announcements for 27.1 | Builds four texts from the items in the release |
+| Check a draft announcement for 27.1 | Compares a pasted draft with what is in the release |
 
 ## Why it is built this way
 
-- Readiness is worked out from build days, sign-offs, blockers and dependencies. Nobody types a status, so the board cannot say ready when the work is not.
-- Publishing is refused by the server until the release is ready. The greyed button is only a convenience.
-- Notes are built from the release's own items, so a moved feature drops out of them without anyone remembering to delete it.
-- Every line carries an item number. That is what lets a draft written by a person or an AI tool be checked by plain code.
+- **Readiness is worked out, not typed.** It follows build days, sign-offs, blockers and needed items. The limit: a needed item left behind in an earlier release is not checked.
+- **The server refuses to publish a release that does not read Go.** The greyed button is a second guard. The limit: there is no sign-in, so it does not check who publishes.
+- **Notes come from the release's own items.** A moved item drops out of the release it left. The limit: published notes are a saved copy, so an item moved in later is missing from them.
+- **A draft is checked by plain code.** It looks for item numbers, and reports a line that starts with `-` or `*` and has none. The limit: other unnumbered text can pass, and the wording of a claim is not checked.
+
+![A draft announcement with three problems reported](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/release-train-notes-desk/docs/after.webp)
+
+## Architecture
+
+```mermaid
+flowchart LR
+  B[Browser page] --> A[FastAPI app]
+  A --> S[Release state in memory]
+  A --> R[Readiness rules]
+  A --> N[Notes builder]
+  A --> D[Draft check]
+  R --> S
+  D --> S
+```
+
+## Stack
+
+| Layer | Choice |
+|---|---|
+| App | Python, FastAPI, Uvicorn, Pydantic |
+| Page | HTML, CSS and a short script |
+| Data | Sample releases held in memory |
+| AI | None |
+| Tests | pytest |
+
+## Run it
+
+Needs Python 3.11 or newer.
+
+```bash
+cd projects/release-train-notes-desk
+python3 -m venv .venv && . .venv/bin/activate
+pip install -e ".[dev]"
+pytest -q
+uvicorn relnotes.api:app --port 8044   # open http://127.0.0.1:8044
+```
 
 ## Technical details
 
-- Python 3.11 and FastAPI (`/docs` lists the API), plain HTML and JavaScript for the screen.
-- State is held in memory, shared by visitors and reset on restart.
-- Tests: pytest covers the readiness rules, the draft check and the API, including the steps above.
-- Not included: sign-in, a database, a connection to a ticket tracker, sending messages. It calls no AI model.
-
-```sh
-docker build -t release-train-notes-desk . && docker run -p 8080:8080 release-train-notes-desk
-```
+- **State:** held in memory and shared by visitors. A restart or **Reset sample data** brings the samples back.
+- **Dates:** ship dates are set from the day the app started or was reset.
+- **Sign-offs:** tests passed, UX sign-off, rollback plan and release note approved. An item has to be built before it can be signed off.
+- **API:** the pages at `/docs` list the endpoints.
+- **Not included:** sign-in, a database, a ticket tracker, sending messages and any AI model.
