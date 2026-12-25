@@ -17,9 +17,9 @@ The accounts and money are invented.
 
 ## Try it
 
-1. Press **Incoming wire $50**, then **ACH payout $20**. The payout sits under **Payouts pending** until a bank confirms it.
-2. Press **Bank webhook sent 5 times**, **20 payment orders at once** and **One payout confirmed 8 times**. Each shows a balance-only account beside this ledger.
-3. Under **Reconcile to the bank statement**, five breaks wait. Press **Ask AI for a fix** on one, read the journal entry, then press **Approve and post**.
+1. Press **Incoming wire $50**, then **ACH payout $20**. The payout shows under **Payouts pending**.
+2. Press **Bank webhook sent 5 times**, **20 payment orders at once** and **One payout confirmed 8 times**. The first two show a balance-only account beside this ledger.
+3. Under **Reconcile to the bank statement**, five breaks wait. Press **Ask AI for a fix** on one of the first four, read the journal entry, then press **Approve and post**.
 4. Ask for a fix on the message that asks for $5,000.00. It is held for a person and nothing posts.
 
 ## What it does
@@ -28,15 +28,14 @@ The accounts and money are invented.
 |---|---|
 | Create payment orders | An incoming wire or an ACH payout, posted as debits and credits. |
 | Try to break it | Three failure runs against the real ledger. |
-| Reconcile to the bank statement | Code finds each break and computes each amount. |
+| Reconcile to the bank statement | Code compares statement rows with ledger references. |
 | Account balances | The accounts and the latest journal entries. |
 
 ## How the AI is kept honest
 
-- **Code computes the amounts.** The model reads the bank's memo and names an action from a fixed list, and code builds the journal entry. Limit: the breaks come from a sample statement written in the code.
-- **An action that does not fit is rejected.** The action has to match the kind of break, or fixed rules choose instead and the page says so. Limit: the check compares with a fixed table, so the model adds little to the choice.
+- **Code builds the journal entry.** The model reads the bank's memo and names an action from a fixed list. Limit: the breaks come from a sample statement written in the code.
+- **An action that does not fit is rejected.** The action has to match the kind of break. Limit: the check compares with a fixed table, so the model adds little to the choice.
 - **Posting takes a separate approval.** Nothing from a proposal posts until **Approve and post**. Limit: anyone on the page can approve, and there is no sign-in.
-- **A repeated key returns the first result.** The same key with a different request is refused. Limit: it protects callers that send the same key.
 
 ![A rejected model proposal held for a person](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/payment-order-ledger/docs/after.webp)
 
@@ -58,7 +57,7 @@ flowchart LR
 | Layer | Choice |
 |---|---|
 | App | Python 3.11, FastAPI, Uvicorn, Pydantic, one HTML page |
-| Data | SQLite, one database per visitor |
+| Data | SQLite |
 | Model | An optional chat-completions gateway, with fixed rules without it |
 | Tests | pytest |
 
@@ -76,8 +75,8 @@ pytest -q
 ## Technical details
 
 - **Money:** integer cents. Debits are positive and credits negative, and a journal that does not sum to zero is refused.
-- **Concurrency:** the write lock is taken before the balance is read, so two payment orders do not spend the same money.
+- **Concurrency:** for payouts, the write lock is taken before the balance is read, so two payment orders do not spend the same money.
 - **History:** triggers reject update and delete statements on ledger entry rows. A mistake is fixed by a new entry.
-- **Payouts:** funds move to a pending account when the order is made and leave when it is confirmed. The demo confirms them through the failure run and the reconciliation.
-- **Privacy:** one database per visitor, up to 100. With a gateway set, the break summary and memo are sent to it.
+- **Payouts:** funds move to a pending account when the order is made and leave when it is confirmed.
+- **Privacy:** one database per session id, up to 100. With a gateway set, the break type, summary, memo and session id are sent to it.
 - **Not included:** a real bank connection, sign-in.
