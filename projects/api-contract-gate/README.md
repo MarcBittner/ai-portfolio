@@ -1,54 +1,90 @@
-# api-contract-gate
+# API contract gate
 
-When many teams build on one API, a small edit to the contract can break callers nobody asked. This gate answers
-"what breaks, for whom, and how do we ship it anyway?" before the change merges.
+[![projects CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![License: Proprietary](https://img.shields.io/badge/license-proprietary-red.svg)](https://github.com/MarcBittner/ai-portfolio/blob/main/LICENSE)
+[![TypeScript](https://img.shields.io/badge/TypeScript-3178C6?logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
+[![Node.js](https://img.shields.io/badge/Node.js-5FA04E?logo=nodedotjs&logoColor=white)](https://nodejs.org/)
 
-Fictional database-service API and teams.
+A team that changes a shared API can break the apps of other teams without knowing it.
+This app shows which changes break callers, whose code stops compiling, and proposes a
+way to ship the change anyway.
 
-## Try it (about 3 minutes)
+There is no hosted demo at the moment; run it locally as below. The API, the teams and their code are invented.
 
-1. The page opens on a proposed change that renames a field and makes another required. It is blocked: you see each
-   contract change and the exact line in two teams' TypeScript that no longer compiles.
-2. Press **Ask the model for a repair plan**. Where there is more than one safe way to keep old callers working, the
-   model picks one. The same gate then runs on the repaired spec. Load it into the editor to see it pass.
-3. Press **Draft the migration notice** for the message to the affected teams.
-4. Look at what is generated from the spec: a typed client, a gateway route table and tool definitions for AI agents.
-5. Try the other two samples, or edit the spec yourself.
+![A proposed API change marked blocked, with the changes and the code that stops compiling](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/api-contract-gate/docs/main.webp)
 
-## Why it is built this way
+## Try it
 
-- **Code decides.** Breaking or safe comes from a contract diff that knows requests from responses, and from the real
-  TypeScript compiler. No model is asked whether something breaks.
-- **The model proposes, code checks.** It may only choose from repairs that are valid for that change. Anything else
-  is dropped and a fixed rule chooses, and the table says which of the two chose.
-- **The notice is checked too.** A draft that names an unaffected team, leaves out an affected one or invents a date
-  is replaced by a template.
-- **Compiling is not enough.** A tightened auth scope or a newly narrowed enum can compile cleanly and still fail in
-  production, so the diff and the compiler are both required.
+1. Open the page. **Rename a field, require another** is loaded and checked. You see "BLOCKED", a list of contract changes, and the lines in two teams' code that no longer compile.
+2. Press **Ask the model for a repair plan**. A table lists each repair and who chose it. Press **Load the repaired spec into the editor**, and the verdict turns to "PASS".
+3. Press **Rename a field, require another** again, then **Draft the migration notice**. You get a message to the affected teams.
+4. Under **Generated from the spec**, press **TypeScript client**, **Gateway route table** and **MCP tools for agents**.
+5. Press **Remove an endpoint, tighten a scope**. One of its changes compiles cleanly and is still marked breaking.
+
+## What it does
+
+| Part | What it does |
+|---|---|
+| Run the gate | Compares your edited spec with the base one and type-checks the calling code |
+| Ask the model for a repair plan | Writes repairs into the spec you last ran, then runs the gate on the result |
+| Draft the migration notice | A short notice built from up to five of the breaking changes |
+| Generated from the spec | A typed client, a gateway route table and tool definitions for AI agents |
+| The teams that call this API | The three sample callers, with their source |
+| How well does the gate do | Labelled edits, run when the server starts |
+
+## How the AI is kept honest
+
+- **Code gives the verdict.** A contract diff, a lint of the spec and the TypeScript compiler decide "PASS" or "BLOCKED"; the model is not asked. Limit: the diff reads only part of OpenAPI. A change inside a oneOf block, or a narrower enum on a query parameter, can pass.
+- **The model picks from a short list.** It is asked only where something was removed: restore it, or restore it as deprecated. Limit: one run handles the first 12 breaking changes, and a restored parameter gets no deprecation mark.
+- **Compiling is not enough.** A changed `x-scope` compiles cleanly, so the diff blocks it on its own. Limit: the compiler checks the three sample callers in `src/consumers.ts`, not real repositories.
+
+![The repair table and the second run of the gate](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/api-contract-gate/docs/after.webp)
+
+## Architecture
+
+```mermaid
+flowchart LR
+  B[Browser] --> S[Node server]
+  S --> D[Contract diff and lint]
+  S --> G[Generated TypeScript client]
+  G --> C[TypeScript compiler on sample callers]
+  S -->|repair and notice| M[Optional model gateway]
+  M --> K[Code checks]
+```
+
+## Stack
+
+| Layer | Choice |
+|---|---|
+| Server | TypeScript on Node.js with `node:http`, no web framework |
+| Page | A single HTML file with inline script |
+| Gate | A diff written here plus the TypeScript compiler API; `yaml` reads specs |
+| Model | Optional, over HTTP to the address in `LLM_GATEWAY_URL` |
+| Tests | `node:test` |
+
+## Run it
+
+Needs Node.js 22.
+
+```bash
+cd projects/api-contract-gate
+npm ci
+npm test
+npm run eval
+npm run build
+npm start
+```
+
+Then open http://localhost:8080.
 
 ## Technical details
 
-TypeScript on Node 22, `node:http`, no framework. Dependencies: `typescript` (used at runtime to compile callers)
-and `yaml`.
-
-```
-npm ci && npm test        # unit tests
-npm run eval              # labelled edits, per class; exits 1 on any miss
-npm run build && npm start   # http://localhost:8080
-node dist/src/cli.js samples/base.yaml samples/rename-and-require.yaml   # CI gate: exit 0 pass, 1 block, 2 bad input
-```
-
-| File | Role |
-|---|---|
-| `src/spec.ts` | OpenAPI subset loader; rejects names that could inject code into generated output |
-| `src/diff.ts` | direction-aware breaking-change rules and API standard lint |
-| `src/codegen.ts` | client, gateway routes, agent tool definitions |
-| `src/compile.ts` | in-memory type check of each caller; nothing is executed |
-| `src/repair.ts` | expand-then-contract repairs, model choice validation, notice checks |
-
-Set `LLM_GATEWAY_URL` to an OpenAI-compatible endpoint to enable the model; without it built-in rules
-answer and the page says so. The page shows which model tier replied.
-
-Limits: the loader reads JSON bodies, path and query parameters, `$ref`, enums and arrays. It does not read
-`oneOf`/`allOf`, headers or non-JSON content, and ignores them. The eval set was written alongside the rules, so it
-is a regression gate, not an independent accuracy measure.
+- **Model:** set `LLM_GATEWAY_URL` to a server that answers `/v1/chat/completions` without a model name in the request. When it is unset, rules choose the repairs and the notice is a template.
+- **Repair failures:** a repair can end in an error instead of a result, for example after an endpoint was moved to a new path.
+- **Removal date:** the repair and the template use the first day of the month that follows the date 90 days from today.
+- **Input limits:** a spec over 64,000 characters or with more than 60 get, post, put, patch or delete operations is rejected.
+- **Privacy:** a pasted spec is parsed and type-checked, not run. With a model set, change descriptions are sent to that server, along with the caller's address.
+- **Data:** one base spec and three sample changes in `samples/`. The evaluation set was written next to the rules, so it does not measure accuracy.
+- **Command line:** `src/cli.ts` compares two spec files and exits 0 on pass, 1 on block and 2 on bad input.
+- **Tests:** `tests/gate.test.ts` runs the samples, the repairs and the notice checks.
+- **Not included:** sign-in, reading real repositories, and request or response bodies other than JSON.
