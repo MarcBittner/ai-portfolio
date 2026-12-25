@@ -1,59 +1,88 @@
-# Trade export reconciliation runs
+# Checking your trade list against a broker's file
 
-Two systems should list the same trades. One is your own blotter; the other is a broker's CSV
-with different column names, `$1,234.50` prices, sales written as `(300)` and tickers in three
-spellings. This app lines them up, reports every disagreement, and keeps a record of each run.
+[![run it locally](https://img.shields.io/badge/run_it-locally-1f6feb)](#run-it)
+[![projects CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![License: Proprietary](https://img.shields.io/badge/license-proprietary-red.svg)](https://github.com/MarcBittner/ai-portfolio/blob/main/LICENSE)
+[![Python](https://img.shields.io/badge/Python-3776AB?logo=python&logoColor=white)](https://www.python.org/)
+[![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
+[![pandas](https://img.shields.io/badge/pandas-150458?logo=pandas&logoColor=white)](https://pandas.pydata.org/)
+[![Polars](https://img.shields.io/badge/Polars-CD792C?logo=polars&logoColor=white)](https://pola.rs/)
 
-All data is made up.
+Two systems should list the same trades: your own records and a broker's export with other
+column names and number styles. This app lines them up, reports where they disagree and keeps a
+short history of each run.
 
-## Try it (about 3 minutes)
+There is no hosted copy; run it on your own machine. All trades are invented.
 
-1. **Run the messy export.** A model proposes how the broker's columns map; the table shows what
-   code accepted and what share of rows parsed. Then the breaks, and a short run note.
-2. **Run after the format changed.** The broker now sends settlement dates and prices in cents.
-   The run is blocked and says why; nothing is published.
-3. **Show the eval.** Precision and recall per kind of break, against breaks planted on purpose.
-4. **Time 50,000 rows** in pandas and in Polars.
+![The run of the messy export with its column mapping and breaks](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/trade-export-reconciliation-runs/docs/main.webp)
 
-You can also paste your own two files at the bottom of the page.
+## Try it
 
-## Why it is built this way
+1. Start the app (see Run it) and open http://localhost:8080.
+2. Press **Run the messy export**. You see how the broker's columns were read, the count of each kind of break and a run note.
+3. Press **Run after the format changed**. The broker now sends settlement dates and prices in cents. The run is marked blocked and says why.
+4. Press **Show the eval** for precision and recall on planted breaks.
+5. Press **Time 50,000 rows** to compare pandas with Polars.
 
-- **The model proposes, code decides.** It can only pick a column name and one of eight named
-  cleaning operations. Each choice is checked on every row; a bad one is thrown out and shown.
-- **Two engines must agree.** Moving a pipeline from one library to another is safe when both
-  run side by side and the results are compared exactly.
-- **Blocking beats a wrong report.** A changed unit would otherwise look like hundreds of real
-  breaks.
-- **A summary cannot invent figures.** A note containing a number the run did not compute is
-  discarded.
+## What it does
+
+| Part | What it does |
+|---|---|
+| Sample runs | A messy export, and the same export after a format change |
+| Column mapping | Which column and cleaning step fills each field, and the share of rows read |
+| Reconciliation | Missing, duplicate and mismatched trades, with the first 15 listed |
+| Run note | A short note from a model or a template |
+| Run history | The last runs with status and a short hash of each file |
+| Your own files | Two pasted CSV files, within size limits |
+
+## How the AI is kept honest
+
+- **The model proposes, code checks.** For each field it names a column and one of eight cleaning steps. The step must read 98% of rows. A field that fails falls back to a guess from the column name, if one matches. A wrong column that reads cleanly can still pass.
+- **Two engines are compared.** The breaks are worked out in pandas and in Polars. If the two lists differ, the run is marked blocked. Both engines read the same cleaned rows, so a cleaning mistake passes both.
+- **Doubtful runs are blocked.** The page then lists no single trades, though the API reply can still carry them.
+
+![The changed export marked blocked](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/trade-export-reconciliation-runs/docs/after.webp)
+
+## Architecture
+
+```mermaid
+flowchart LR
+  F[Two CSV files] --> M[Column mapping]
+  G[Model gateway, optional] -.-> M
+  G -.-> N[Run note]
+  K --> N
+  M --> C[Clean rows]
+  C --> E[pandas and Polars]
+  E --> K[Gates]
+  K --> P[Page, API and CLI]
+```
+
+## Stack
+
+| Layer | Choice |
+|---|---|
+| App | Python 3.11, FastAPI, Uvicorn |
+| Data | pandas, Polars, NumPy |
+| Page | One HTML file with its script inline |
+| Tests | pytest and a scored eval |
+
+## Run it
+
+Needs Python 3.11 or newer. A model is optional.
+
+```bash
+python3 -m venv .venv && . .venv/bin/activate
+pip install -e '.[dev]'
+pytest
+python -m exportrecon.evaluate
+uvicorn exportrecon.api:app --port 8080
+```
 
 ## Technical details
 
-```
-uv venv && uv pip install -e ".[dev]"
-.venv/bin/pytest -q && .venv/bin/ruff check src tests
-.venv/bin/python -m exportrecon.evaluate          # exit 1 on any regression
-.venv/bin/python -m exportrecon blotter.csv broker.csv   # exit 0 clean, 1 breaks, 2 blocked
-.venv/bin/uvicorn exportrecon.api:app --port 8080
-```
-
-| File | What it holds |
-|---|---|
-| `ops.py` | the catalogue of cleaning operations |
-| `mapping.py` | model prompt, reply parser, name heuristic, per-field validation |
-| `engines.py` | the reconciliation in pandas and in Polars |
-| `pipeline.py` | gates, run record, run history, benchmark |
-| `narrate.py` | run note and its number check |
-| `samples.py` | synthetic exports with planted breaks |
-
-- Gates: every field must parse on 98% of rows; 80% of trade ids must appear in both files; no
-  field may disagree on more than half of matched trades. Rows that fail to parse under the 2%
-  allowance are counted as `dropped_rows` and surface as missing trades.
-- `LLM_GATEWAY_URL` points at an OpenAI-compatible gateway. Without it the name heuristic and a
-  template note are used, and the page says so.
-- Run history lives in memory (last 50 runs), so a restart clears it. Scheduling is left to cron
-  or any job runner through the CLI exit codes.
-- The eval measures the matcher on generated data. It says nothing about how often a model maps
-  an unfamiliar export correctly; that is why every mapping is validated at run time.
-- Docker, Python 3.11, dependencies installed with uv.
+- **Command line:** `python -m exportrecon blotter.csv broker.csv` prints the report. Add `--model` to ask a model for the mapping.
+- **Reading values:** numbers such as $1,234.50 and (300) are read, and the sign is dropped.
+- **Model:** `LLM_GATEWAY_URL` points at an OpenAI-compatible gateway. The model is asked for the broker file's mapping and for the run note.
+- **History:** the last 50 runs, held in memory and lost on restart.
+- **Eval:** planted breaks on three seeds, scored without a model. It says nothing about how well a model reads an unfamiliar export.
+- **Not included:** a scheduler, saved files, sign-in or real broker data.

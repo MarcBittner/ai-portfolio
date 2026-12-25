@@ -1,33 +1,91 @@
-# Travel application adjudication platform: legacy-to-Postgres migration and versioned API contracts
+# Moving travel applications off an old system while it still runs
 
-A Django service that replaces an old distributed system for adjudicating travel applications, with Postgres as the system of record, a migration that stays consistent while the old system keeps taking writes, and API contracts that front-end and partner teams integrate against. It does three jobs a platform like this has to get right at the same time: move the data across without losing or doubling anything while the old system is still taking writes, decide each application with rules that can be explained, and publish an API contract that other teams can build against without being surprised.
+[![Live demo](https://img.shields.io/badge/live-demo-2ea44f)](https://travel-application-adjudication-migration-demo.tanglement.ai)
+[![projects CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![License: Proprietary](https://img.shields.io/badge/license-proprietary-red.svg)](https://github.com/MarcBittner/ai-portfolio/blob/main/LICENSE)
+[![Python](https://img.shields.io/badge/Python-3776AB?logo=python&logoColor=white)](https://www.python.org/)
+[![Django](https://img.shields.io/badge/Django-092E20?logo=django&logoColor=white)](https://www.djangoproject.com/)
 
-Open the live page and walk five steps. Every button calls the real API.
+An agency replacing an old system has to move applications across while the old one keeps
+taking changes. This app copies them over, decides each one with written rules and offers two
+versions of an API for other teams.
 
-1. **The legacy system.** 36 applications as the old system wrote them: three date formats, names as `LAST, FIRST` or `First Last`, one-letter status codes, two shards. Two rows are unreadable on purpose.
-2. **Migrate.** The sync is keyed on the legacy id and compares a checksum, so a second run reports 34 unchanged. The two unreadable rows go to a quarantine table with the reason; they are not dropped and not guessed.
-3. **The old system keeps changing.** Apply a batch of legacy writes (four edited rows, two new filings, one purged row). Reconcile names each difference: changed since sync, not yet migrated, orphaned in the new system. Sync closes the first two. The orphan stays listed for a person to review, because the sync never deletes.
-4. **Adjudicate.** Rules run on the migrated data and store a decision with its reasons and a rule version. Running them again on the same data records nothing new. Reconcile then shows parity: where the new decision agrees with the old system's and where it does not.
-5. **Versioned contracts.** The same application through `/api/v1` (flat, deprecated, `Deprecation` and `Sunset` headers, link to its successor) and `/api/v2` (structured applicant, decision with reasons, cursor paging, one error shape). A contract check validates live responses against the published OpenAPI schemas.
+**Live demo: [travel-application-adjudication-migration-demo.tanglement.ai](https://travel-application-adjudication-migration-demo.tanglement.ai)**
 
-The data is generated for the demo. There is no real person, agency or case behind it.
+All applicants and applications are invented.
 
-## Run
+![The migration step with two unreadable rows held aside](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/travel-application-adjudication-migration/docs/main.webp)
 
+## Try it
+
+1. Press **Show legacy rows**, then **Run sync**. 34 applications move across and 2 are quarantined. **Run sync again** leaves 34 unchanged.
+2. Press **Apply legacy writes**, then **Reconcile**. You see changed rows, new filings and one row the old system deleted.
+3. Press **Sync**, then **Reconcile**. The changes and new filings are in. The deleted one is still listed as orphaned.
+4. Press **Adjudicate all**, then the **Reconcile** beside it. The parity block counts agreements with the old system and lists the disagreements.
+5. Press **Compare v1 and v2**, then **Run contract check**.
+
+## What it does
+
+| Part | What it does |
+|---|---|
+| Legacy rows | Shows the first rows as the old system wrote them |
+| Migrate | Copies rows into typed columns and records a fingerprint of each source row |
+| Reconcile | Lists new rows, migrated rows that changed or disappeared and quarantined rows, and compares decisions |
+| Adjudicate | Stores an outcome with its reasons and a rule version |
+| Versioned contracts | The same application through v1 and v2, checked against the published schemas |
+
+The data is one shared set, so other visitors' presses change it.
+
+## Why it is built this way
+
+- **A repeat sync skips migrated rows that have not changed.** Each application keeps a SHA-256 of its source fields. The match is on the old system's id.
+- **A row that fails to parse is set aside.** A name or date the code cannot read goes to quarantine with the reason. Some odd values still parse, and other kinds of bad value are not caught this way.
+- **The sync does not delete applications.** A migrated row removed from the old system shows as orphaned for a person to review. Reconcile can still report in sync while orphans remain.
+- **Decisions come from rules.** A passport that expires less than 183 days after filing, or a student with no sponsor, is denied. A tourist stay over 180 days, or two earlier denials, goes to an officer. A deny wins.
+- **Deciding twice in a row adds nothing.** If the latest decision matches, it is returned. A decision is marked stale while the application differs from the source row it was made on.
+
+![Parity between new and old decisions](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/travel-application-adjudication-migration/docs/after.webp)
+
+## Architecture
+
+```mermaid
+flowchart LR
+  O[Legacy table] --> S[Sync]
+  S --> A[(Applications)]
+  S --> Q[(Quarantine)]
+  A --> R[Rules] --> D[(Decisions)]
+  A --> V[API v1 and v2]
+  B[Browser page] --> V
 ```
+
+## Stack
+
+| Layer | Choice |
+|---|---|
+| App | Python 3.11 or newer, Django 5 without a REST framework |
+| Server | Gunicorn |
+| Data | A file database by default, PostgreSQL through `DATABASE_URL` |
+| Page | One HTML file with its script inline |
+| Tests | pytest with pytest-django |
+
+## Run it
+
+Needs Python 3.11 or newer.
+
+```bash
+python3 -m venv .venv && . .venv/bin/activate
 pip install -e '.[dev]'
-pytest -q
+pytest
+export DJANGO_SETTINGS_MODULE=travel_adjudication.settings
 gunicorn travel_adjudication.wsgi:application --bind 0.0.0.0:8080
 ```
 
-To run on PostgreSQL install the `postgres` extra and set `DATABASE_URL=postgresql://user:pass@host/db`. CI runs the whole suite against a Postgres service as well as SQLite. The live demo uses SQLite in a temp file and resets on restart.
-
 ## Technical details
 
-- Django 5, no REST framework: plain views, one JSON error shape on v2. State lives in models: `LegacyRecord` (the export, values kept raw), `Application` (typed columns, a check constraint, an index on status and id), `Decision` (append-only, one row per distinct outcome), `Quarantine`, `SyncRun`.
-- `service.sync` runs in one transaction. Insert, update or skip is decided by the SHA-256 of the legacy fields. A quarantined row is released the next time its legacy row parses.
-- `service.reconcile` is read-only. It compares the legacy table with the new one both ways, so a purged legacy row shows up as an orphan.
-- Rules in `service.evaluate`: passport valid six months past filing, student category needs a sponsor, tourist stay over 180 days and two or more earlier denials go to an officer. A deny beats a refer. A decision is marked `stale` when the source row changed after it was made.
-- Contracts: `contracts.py` holds the schemas, a small validator and the OpenAPI documents. `tests/test_contracts.py` checks live responses against them and checks that the validator rejects a broken payload.
-- The interface is plain HTML with labelled buttons and live regions. It does not use HTMX, Alpine.js or USWDS.
-- Deployment: one container, gunicorn with one worker and four threads, read-only root, state under `/tmp`.
+- **PostgreSQL:** install the `postgres` extra and set `DATABASE_URL`.
+- **v1:** flat fields, marked with `Deprecation`, `Sunset` and `Link` headers.
+- **v2:** a nested applicant, the decision, cursor paging and a status filter. An unknown id such as 9999 and a limit that is not a number get the same error shape.
+- **Contract check:** a small validator looks at types, required fields and allowed values. It does not check date formats or extra fields.
+- **Parity:** only applications the old system had approved or denied are compared.
+- **Tests:** migration, quarantine, reconcile, rules, both API versions and the validator.
+- **Not included:** sign-in, a real old system or a real agency. The legacy system is a table in the same database.
