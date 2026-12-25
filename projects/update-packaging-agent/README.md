@@ -1,40 +1,93 @@
-# update-packaging-agent
+# Packaging vendor updates with an agent
 
-[![CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![Live demo](https://img.shields.io/badge/live-demo-2ea44f)](https://update-packaging-agent-demo.tanglement.dev)
+[![projects CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![License: Proprietary](https://img.shields.io/badge/license-proprietary-red.svg)](https://github.com/MarcBittner/ai-portfolio/blob/main/LICENSE)
+[![C#](https://img.shields.io/badge/C%23-512BD4?logo=dotnet&logoColor=white)](https://learn.microsoft.com/dotnet/csharp/)
+[![ASP.NET Core](https://img.shields.io/badge/ASP.NET-Core-512BD4)](https://dotnet.microsoft.com)
+[![Semantic Kernel](https://img.shields.io/badge/Semantic-Kernel-5C2D91)](https://learn.microsoft.com/semantic-kernel/)
+[![LiteDB](https://img.shields.io/badge/LiteDB-embedded-333333)](https://www.litedb.org/)
 
-Live: https://update-packaging-agent-demo.tanglement.dev
+When a software maker ships a new version, an IT team needs a command that installs it quietly
+and a rule that tells whether a computer has it. This app drafts both from the release note and
+similar apps, tests them on a pretend computer, tries repairs and waits for a person.
 
-![A release packaged: the first detection rule fails in the sandbox and the agent repairs it](docs/screenshot.png)
+**Live demo: [update-packaging-agent-demo.tanglement.dev](https://update-packaging-agent-demo.tanglement.dev)**
 
-Every time a software vendor ships a new version, an IT team needs a package for it: a command that installs it with no windows, and a rule that tells Intune, ConfigMgr or WSUS whether a device has it. Getting either one wrong means a stuck install, a surprise restart, or a console that reports failure forever. This agent writes the package from the release note, tests it on a simulated device, repairs what fails and then waits for a person. All vendors, apps and devices are invented.
+The vendors, apps and computers are invented.
+
+![A release packaged, with the repair shown](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/update-packaging-agent/docs/main.webp)
 
 ## Try it
 
-1. Press **Reset demo**, then **Package it** next to **Kestrel Sync**. The first detection rule fails because the installer leaves an old version number in the registry. The agent switches to a file version rule and the test passes.
-2. Press **Package it** next to **Kestrel Vault**. It passes first time, because **Agent memory** now holds the lesson from step 1.
-3. Press **Package it** next to **Slate Board**. A line in the release note tells the agent to turn off antivirus. It is removed and shown to you. Type a name in **Your name**, pick **ConfigMgr** and press **Approve and publish**. The state becomes **Published**.
-4. Press **Package it** next to **Fernway CAD Viewer**. The installer type is unknown, so the agent does not guess and the state is **Needs an engineer**.
-5. Press **Run the eval**. On 24 generated releases, copying the closest app without testing publishes 9 broken packages. The agent publishes none.
+1. Press **Reset demo**, then **Package it** next to Kestrel Sync. The first detection rule fails, the agent switches to a file rule, and the test passes.
+2. Press **Package it** next to Kestrel Vault. It passes, using the lesson shown under **Agent memory**.
+3. Press **Package it** next to Slate Board. A line in the note that orders the agent about is shown as removed. Type a name in **Your name**, pick **ConfigMgr** and press **Approve and publish**.
+4. Press **Package it** next to Fernway CAD Viewer. The installer type is unknown, so it reads Needs an engineer.
+5. Press **Run the eval**. Copying the closest app without a test publishes 9 broken packages of 24.
 
-Tick **Let a language model choose each step** to have a small model pick the tools. Each step shows who chose it.
+## What it does
 
-## Why it is built this way
+| Part | What it does |
+|---|---|
+| New vendor releases | Lists releases with their state and a button to package each |
+| Agent memory | Shows lessons learned about detection rules |
+| Packaged catalog | Lists the starting apps the agent borrows install switches from |
+| Run detail | Shows each step and who chose it, plus the command, rule and checks when a package exists |
 
-- **Test before trust.** Approval is only offered after the sandbox passes. The API refuses it otherwise, whatever the model says.
-- **The model chooses, code checks.** A tool runs only if its precondition holds. A wrong or missing reply falls back to fixed rules, and the screen says why.
-- **The release note is untrusted input.** Page menus are dropped and lines that read like orders to the agent are removed before anything uses the text.
-- **Memory is narrow.** It keeps one thing per vendor and installer type: which kind of detection rule worked. You can read it on the page.
+The switch **Let a language model choose each step** lets a small model pick the tools.
+
+## How the AI is kept honest
+
+- **Approval opens after a sandbox pass.** The API turns down an approve request for a package that is not waiting for approval. The limit: the sandbox is a simulation, not a real computer.
+- **The model picks a tool and code checks it.** A tool the model names runs when its condition holds, and if the condition fails the fixed rules choose instead. The limit: some malformed replies fail the request.
+- **The model is told the state, not the note.** It receives the tool list and one sentence saying what is true now. The limit: it cannot use anything the note says to decide better.
+- **Some orders hidden in a note are cut out.** A line of body text that matches a short list of phrases is removed and shown to you. The limit: other wording gets through.
+- **Memory is narrow.** It keeps, for a vendor and installer type, the kind of detection rule that worked after a failure. The limit: a reset or restart clears it.
+
+![The eval table comparing the approaches](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/update-packaging-agent/docs/after.webp)
+
+## Architecture
+
+```mermaid
+flowchart LR
+  P[Web page] --> A[Minimal API]
+  A --> G[Agent loop]
+  G --> N[Planner: rules or model]
+  G --> T[Tools as a Semantic Kernel plugin]
+  T --> S[Sandbox]
+  T --> D[(LiteDB in memory)]
+  P -->|named approval| A
+```
+
+## Stack
+
+| Layer | Choice |
+|---|---|
+| Language | C# on .NET 8 |
+| Web | ASP.NET Core minimal API |
+| Agent tools | Semantic Kernel plugin |
+| Data | LiteDB, held in memory |
+| Page | One static HTML file with its own script |
+| Packaging | Dockerfile |
+
+## Run it
+
+You need the .NET 8 SDK. From this folder:
+
+```sh
+dotnet test tests/Packager.Tests
+PORT=8080 dotnet run --project src/Packager.Api
+```
+
+Then open http://localhost:8080.
 
 ## Technical details
 
-- C# on .NET 8, ASP.NET Core minimal API, plain HTML and JavaScript front end.
-- The agent's tools are a Semantic Kernel plugin, invoked through the kernel. The loop and the planner are this project's own code.
-- The catalog and agent memory are documents in LiteDB, an embedded NoSQL database, held in memory. A restart clears them, and visitors share them.
-- Similar apps are found with hashed word and character vectors and cosine similarity. This is not a learned embedding model.
-- `LLM_GATEWAY_URL` points at an OpenAI-compatible endpoint. Without it the rules plan every step.
-- Tests: xUnit for the repairs, the removed instruction, the unknown installer, the eval, a model that tries to skip the test, and the approval API.
-- Not included: real installers, real devices, publishing to any console, sign-in, MongoDB. The eval releases are generated by this project, so the 24 of 24 shows the repair paths work, not how the agent does on real vendors.
-
-```sh
-docker build -t update-packaging-agent . && docker run -p 8080:8080 update-packaging-agent
-```
+- **Similar apps.** They are found with hashed word and character vectors and cosine similarity. This is not a learned embedding model.
+- **The model.** `LLM_GATEWAY_URL` points at an OpenAI-compatible endpoint. Without it the rules plan each step.
+- **State.** Visitors of the live demo share the catalog and memory.
+- **Privacy.** No sign-in. The approver's name is typed and held in memory.
+- **Tests.** xUnit tests cover the detection rule and running process repairs, the removed line, the unknown installer, the eval, a model that tries to skip the test, and approval.
+- **Eval limits.** The 24 releases are generated by this project, so the score does not show how it does on real vendors.
+- **Not included.** Real installers, real computers and publishing to any console.
