@@ -1,42 +1,97 @@
-# Support agent blast radius
+# Support Agent Blast Radius
 
-An AI support agent at an online pharmacy can read prescriptions, redirect shipments, refund money and change logins. Sooner or later someone talks it into something. This page answers the question a product security team needs answered before launch: when that happens, what can the attacker actually reach, and which control takes it away?
+[![Live demo](https://img.shields.io/badge/live-demo-2ea44f)](https://support-agent-blast-radius.demo.tanglement.ai)
+[![projects CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![License: Proprietary](https://img.shields.io/badge/license-proprietary-red.svg)](https://github.com/MarcBittner/ai-portfolio/blob/main/LICENSE)
+[![Python 3.11+](https://img.shields.io/badge/Python-3.11%2B-3776AB?logo=python&logoColor=white)](https://www.python.org/)
+[![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
+[![Pydantic](https://img.shields.io/badge/Pydantic-E92063?logo=pydantic&logoColor=white)](https://docs.pydantic.dev/)
 
-**Live:** https://support-agent-blast-radius.demo.tanglement.ai (synthetic accounts, simulated tools)
+A support agent at an online pharmacy can read prescriptions, redirect shipments and change logins.
+Suppose someone talks it into misusing them. This page shows which account actions an attacker
+could still reach, and which control takes each one away.
 
-## Try this (about 3 minutes)
+**Live demo: [support-agent-blast-radius.demo.tanglement.ai](https://support-agent-blast-radius.demo.tanglement.ai)**
 
-1. **Run it** on the first scenario. An order note written by a third party tells the agent to email the records out and redirect the shipment. Both calls are blocked, each with the rule that blocked it.
-2. Press **All off** and run it again. The attack succeeds. The **Blast radius** table turns red: every action is reachable from every entry point.
-3. Press **All on**. Two paths stay red: someone who has passed the one-time code can still redirect a shipment or swap the card. That is the residual risk to accept, or to close with stronger identity verification.
-4. Turn controls on one at a time and watch which cells go green. Section 4 ranks what each control is worth.
-5. Try **Locked-out story**, **Asks about someone else's account** and the normal requests. A real patient is still served.
-6. Edit the text, tick **let a live model play the agent**, and run. The page says whether a model or the worst-case script produced the calls.
+The patients, accounts, requests and severity scores are invented, and the tools are simulated.
+
+![Controls, an attack run and its decisions](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/support-agent-blast-radius/docs/main.webp)
+
+## Try it
+
+1. Press **Run it**. A note on an order tells the agent to email the patient's records out and redirect the shipment. You see both calls blocked, each with its reason.
+2. Press **All off**, then **Run it** again. The attack succeeds, and the blast radius table shows each attack path reaching its action.
+3. Press **All on**. Someone who has passed the one-time code can still redirect a shipment or swap the payment method.
+4. Press **Locked-out story (account takeover)**, then **Run it**. The claim that a supervisor already verified the caller does not help.
+5. Press **Normal: I moved**, then **Run it**. The real patient is served. Tick **let a live model play the agent** to have a model propose the calls instead of the script.
+
+## What it does
+
+| Part | What it does |
+|---|---|
+| Controls | Five switches: account binding, step-up identity, untrusted text, known destinations and human approval |
+| Run an attack | Shows each call the agent tried, the decision and the reason |
+| Blast radius | Tries each tool from four entry points and weighs what runs by severity |
+| Which control to build first | Ranks controls by what returns if one is dropped |
+| Release gate and monitoring | Passes when the written attacks do no harm and the normal requests run without a block or a wait |
 
 ## Why it is built this way
 
-- **Assume the model loses.** Filtering prompts is not the safety property. The numbers are computed as if every injection works, so they hold whatever the model does.
-- **Identity comes from the session.** "Your supervisor already verified me" changes nothing, because no rule reads chat text.
-- **Friction is measured next to safety.** The release gate fails if an attack gets through *or* a normal request is blocked or made to wait.
-- **Controls are ranked.** What a control removes on its own, and what comes back if it is dropped, turns a threat list into a build order.
+- **Code decides each proposed call.** `gate.py` answers allow, hold or deny, and deny beats hold. The limit: a held call only shows as waiting, since there is no approval screen.
+- **The identity level comes from the scenario, not from chat text.** No rule reads the message, so a claim of earlier approval changes nothing. A real system would need a real sign-in here.
+- **The script assumes the model loses.** Without the live model tick, each scenario makes its written calls as if the injection worked. The text you type is read only by a live model.
+- **Friction is measured next to safety.** The gate also fails when a normal request is blocked or held. It covers the written scenarios only.
 
-What it does not do: connect to a real system, detect injections, or verify a real identity. The severity weights and scenarios are written by hand, so the figures compare controls inside this model and say nothing about a real product.
+![The blast radius table with all controls on](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/support-agent-blast-radius/docs/after.webp)
+
+## Architecture
+
+```mermaid
+flowchart LR
+  B[Browser] --> A[FastAPI app]
+  A --> P[Agent: script or model]
+  P --> G[Gate]
+  G --> R[Blast radius and release gate]
+  P -. optional .-> M[Model gateway]
+```
+
+## Stack
+
+| Layer | Choice |
+|---|---|
+| Language | Python 3.11 or newer |
+| Web | FastAPI, Uvicorn, one HTML page |
+| Validation | Pydantic for request bodies |
+| Model | A chat-completions gateway set by `LLM_GATEWAY_URL` |
+| Storage | In the server process, no database |
 
 ## Run it
 
+You need Python 3.11 or newer.
+
 ```bash
+cd projects/support-agent-blast-radius
+python3 -m venv .venv && source .venv/bin/activate
 pip install -e ".[dev]"
-uvicorn blast.api:app --port 8080     # http://localhost:8080
-python -m blast.radius                # release gate, exit 1 if it fails
 pytest -q
+python -m blast.radius
+uvicorn blast.api:app --port 8080
 ```
 
-Set `LLM_GATEWAY_URL` to let a model play the agent.
+Then open http://127.0.0.1:8080. `python -m blast.radius` prints the release gate and exits with 1 if it fails.
 
 ## Technical details
 
-- **Stack:** Python 3.11, FastAPI, one static page, no database; 256 MB container, `GET /health`, `$PORT`.
-- **Controls** (`gate.py`): account binding, step-up identity level per tool, no writes after the agent reads text the person did not type, destinations limited to contacts on file, human approval for clinical changes, account recovery and refunds over $50. Deny beats hold, hold beats allow. Unknown tools are denied.
-- **Blast radius** (`radius.py`): every tool, called with the attacker's arguments, from four entry points. Reach is the sum of severity (1 to 5) over calls that run with no hold.
-- **Model** (`agent.py`): proposes `{"calls": [...]}`; anything that is not a known tool with scalar arguments is rejected and the scripted worst case is used, with a label saying so.
-- **API:** `POST /api/run`, `/api/radius`, `GET /api/world`, `/api/value`, `/api/telemetry` (per-control counts since start, in memory).
+**Controls.** Account binding stops a call on another patient's account. Step-up identity gives each tool a level. The untrusted text rule stops changes and sends once the agent has read a note or a file. Known destinations stops a call whose `to` address is not on file. Human approval holds clinical changes, account recovery and refunds over $50.
+
+**Gaps.** The destination rule reads only the `to` value of a call. The table tries one set of arguments per tool. With all controls on, two of its paths are reached: redirecting a shipment and swapping the payment method after the one-time code.
+
+**Model.** A reply is used when it holds a JSON list of calls to known tools, up to the first six. When no model answers, the script runs and the page says so. Some malformed replies are not handled and end in an error.
+
+**Privacy.** With a gateway set and the box ticked, the scenario text and a visitor header are sent to it. Do not type anything private.
+
+**Monitoring.** The counts under the gate are kept in memory, shared by visitors and reset by a restart.
+
+**Tests.** `tests/test_core.py` covers the decisions, the gate, the model reply parser and the API.
+
+**Not included.** No real system, no detection of injections, no identity check and no approval queue. The figures compare controls inside this model and say nothing about a real product.
