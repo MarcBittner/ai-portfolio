@@ -15,14 +15,14 @@ This app sorts the two, lets an attorney decide, and keeps the original words.
 
 **Live demo: [deposition-errata-desk.demo.tanglement.ai](https://deposition-errata-desk.demo.tanglement.ai)**
 
-All people, cases and transcripts are invented.
+The sample people, cases and transcripts are invented.
 
 ![The transcript with a change waiting on one line, next to the attorney's list](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/deposition-errata-desk/docs/main.webp)
 
 ## Try it
 
 1. Press **Reset demo data**, because visitors share it. Click line 15:1, correct the misspelled "recieved" and press **File this change**. It is filed as a typo.
-2. Click line 14:4 and change 4:30 to 2:30. Press **File this change** without a reason: it is refused. Write a reason and file it again. It is now filed as substantive, which means it changes the meaning.
+2. Click line 14:4 and change 4:30 to 2:30. Press **File this change** without a reason: it is refused. Write a reason of at least ten characters and file it again. It is now filed as substantive, which means it changes the meaning.
 3. Press **Certify transcript**. It is refused, and the message names the two lines that still wait.
 4. Under **Attorney: decide**, press **Accept** for the typo and **Reject** for the other. The accepted line shows the old words struck through beside the new ones.
 5. Press **Certify transcript** again. Now try to change another line: it is refused, because the transcript is locked.
@@ -32,7 +32,7 @@ All people, cases and transcripts are invented.
 | Part | What it does |
 |---|---|
 | Transcript | Shows each line with its page and number, and marks a line with a change waiting |
-| Witness: ask for a change | Files new wording with a reason |
+| Witness: ask for a change | Files new wording, with a reason when the change needs one |
 | Attorney: decide | Accepts or rejects each change, then certifies the transcript |
 | Audit trail | Lists what was submitted, accepted, rejected and certified |
 
@@ -41,10 +41,10 @@ A second transcript has a review window that is already closed, so new changes t
 ## Why it is built this way
 
 - **The original words stay.** A change is stored beside the line, and the server supplies the original text itself. A line can collect more than one accepted change over time. The transcript then shows the first one.
-- **A change of meaning needs a reason.** The database refuses it without at least ten characters. It does not judge the reason: ten times the letter x was accepted.
-- **Typo or meaning is decided by simple rules.** A changed number, an added or removed "not", or many changed words count as meaning. One swapped word can slip through: "desk" changed to "dock" was filed as a typo. That is why a person decides in the end.
+- **A change classed as substantive needs a reason.** The database refuses it without at least ten characters. It does not judge the reason: ten times the letter x was accepted.
+- **Typo or meaning is decided by simple rules.** One swapped word can slip through: "desk" changed to "dock" was filed as a typo. That is why a person decides in the end.
 - **One change waits per line.** A second one is refused until the first is decided. The database enforces this, so six requests sent together still left one waiting.
-- **Certifying locks the transcript.** It needs a decision on each open change first. After that the database blocks new changes. There is no way to reopen it except the demo reset.
+- **Certifying locks the transcript.** It needs a decision on each open change first. After that the database blocks new changes. After a demo reset or a restart, no transcript is certified.
 
 ![A certified transcript with one accepted change shown beside the original words](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/deposition-errata-desk/docs/after.webp)
 
@@ -82,9 +82,8 @@ npm start   # http://localhost:8080
 ## Technical details
 
 - **Where the rules live:** `src/schema.ts` has the tables, the checks and the lock. `src/classify.ts` has the typo rule. `src/store.ts` files, decides and certifies.
-- **Typo rule:** if fewer than three quarters of the words stay the same, the change counts as meaning.
 - **Lock:** the database blocks new changes after certifying. Late decisions are blocked by the server code.
 - **Privacy:** there is no sign-in, and one visitor can act as both witness and attorney. Do not enter real testimony.
 - **Limits:** visitors share the data, and it resets on restart.
-- **Tests:** they cover the typo rule, the kept original, the reason, one waiting change, the closed window, a missing line, the lock and the web routes.
+- **Tests:** they cover the typo rule, the kept original, the reason, one waiting change, the closed window, a missing line, the lock, and filing, deciding and certifying over the web.
 - **Not included:** sign-in and roles, uploading a transcript, exporting a signed errata sheet and stored files.

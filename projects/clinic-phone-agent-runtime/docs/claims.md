@@ -11,7 +11,7 @@ Run locally on 2026-12-24 with Node 22: `npm ci`, `npm run typecheck`, `npm test
 - "**A booking made during an outage waits in a queue.**" | src/tools.ts:127 | steps 4 and 5; also took the waiting time by hand before the replay: 0 booked, 1 lost its slot, an apology text and a staff task
 - "**An edited audit entry is found.**" | src/audit.ts:45 | pressed "Edit a past entry": the check failed at that entry; the chain has no outside anchor, read in the code
 - "Someone able to rewrite the record could still hide a change." | src/audit.ts:24 | changed an entry and recomputed each hash after it: the check passed
-- "The signature is checked before the agent runs." | test/server.test.ts:41 | pressed the three webhook buttons: accepted, rejected, repeated with 0 new turns
+- "the signature is checked before the agent runs." | test/server.test.ts:41 | pressed the three webhook buttons: accepted, rejected, repeated with 0 new turns
 - "An owner with one pet gets that pet booked, even after naming another." | src/runtime.ts:11 | the owner of one pet asked for shots for another name and was offered a visit for their own pet
 
 ## Not run

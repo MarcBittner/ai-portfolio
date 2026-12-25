@@ -9,7 +9,7 @@ Run locally on 2026-12-24 with Node 22: `npm ci`, `npm run typecheck`, `npm test
 - "**One contract hides five formats.**" | src/engine.ts:75 | test "every vendor adapter emits the internal contract for every sample subject" passes; gave the check function a score of 500 and a missing vendor: both refused
 - "**A broken vendor's jobs wait outside the queue.**" | src/bus.ts:155 | step 2: the other four finished while the broken one was still retrying; after four attempts it was a dead letter
 - "**A failing vendor gets a pause.**" | src/breaker.ts:28 | set a vendor to down and sent several checks: breaker open, jobs dead-lettered with "circuit open, call skipped"
-- "A replay is accepted even when the queue is full." | src/bus.ts:105 | read in the code: replay appends without the mark that publish checks
+- "a replay is accepted even when the queue is full." | src/bus.ts:105 | read in the code: replay appends without the mark that publish checks
 
 - "The latest eight checks with their status" | src/api.ts:141 | read the code: the state answer holds the last 8 checks
 

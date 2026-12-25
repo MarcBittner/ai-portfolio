@@ -11,7 +11,7 @@ Run locally on 2026-12-24 with Node 22: `npm install`, `npm run typecheck`, `npm
 - "**The same request is queued once.**" | src/platform.ts:127 | test "same idempotency key queues once and delivers once" passes; the key is compared without the person, seen when a reload test returned the old result for another person
 - "**A long outage does not cause double sends.**" | src/platform.ts:150 | did step 5, brought the provider back and ran the worker: nothing sent, review shows duplicateDeliveries 0
 - "They are not delivered." | src/platform.ts:146 | same run: the dead messages stayed dead
-- "A person of another tenant gets 404." | src/platform.ts:124 | pressed the globex button and sent to "nobody": 404 "not found" and 403 "unknown person"
+- "a person of another tenant gets 404." | src/platform.ts:124 | pressed the globex button and sent to "nobody": 404 "not found" and 403 "unknown person"
 
 ## Not run
 

@@ -14,14 +14,14 @@ This app reads the deed, says how sure it is about each detail, and asks a clerk
 
 **Live demo: [deed-reader-clerk-queue.demo.tanglement.ai](https://deed-reader-clerk-queue.demo.tanglement.ai)**
 
-All names, parcels and deeds are invented.
+The sample names, parcels and deeds are invented.
 
 ![A deed with a smudged parcel number, the values that were read, and a suggested correction](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/deed-reader-clerk-queue/docs/main.webp)
 
 ## Try it
 
-1. Keep the sample "A clean warranty deed" and press **Read the deed**. Each field passes. Press **Approve and update the tax roll** and the new owners appear in **Tax roll (sample county)**.
-2. Pick **2. A smudged scan** and read it. The parcel number has letters in it. Press the button that suggests 14-032-019, then approve.
+1. Visitors share one queue, so press **Start over** if it is shown. Keep the sample "A clean warranty deed" and press **Read the deed**. Each field passes. Press **Approve and update the tax roll** and the new owners appear in **Tax roll (sample county)**.
+2. Pick **2. A smudged scan** and read it. The parcel number has letters in it. Press "Use 14-032-019", then approve.
 3. Pick **3. The seller is not the owner on record** and read it. The reason beside the seller names the owner on the list. Press **Return to filer**.
 4. Pick **4. Only half the property changes hands** and read it. Tick **I checked this** beside the price and approve. The old owner stays on the list next to the new one.
 5. Press **Read with AI too** on a deed to add a model as a second reader. If no model answers, the page says so and uses its rules alone.
@@ -32,18 +32,18 @@ All names, parcels and deeds are invented.
 |---|---|
 | The deed | Holds a sample or your own made-up text, up to 4,000 characters |
 | What was read | Shows each value with its confidence and the reason |
-| Clerk queue | Lists the deeds read so far: ready, needs a clerk, approved or returned |
+| Clerk queue | Lists the last 30 deeds read: ready, needs a clerk, approved or returned |
 | Tax roll | Shows the owner on record for five parcels |
 
 ## How the AI is kept honest
 
-The model is optional. Fixed rules read the deed first, and the model only gives a second opinion.
+The model is optional. Fixed rules read the deed first, and the model gives a second reading that code compares with theirs.
 
 - **The model cannot change the tax roll.** It returns six values, and only a person's approval writes a new owner. The model can still raise or lower a confidence score, which decides what the clerk is asked to check.
-- **An invented value is thrown away.** Code looks for each value in the deed text and drops it if it is not there. A real piece of text in the wrong field passes this test: a document number offered as the price was kept, at 70% confidence.
-- **Disagreement goes to a clerk.** If the model and the rules read different values, confidence falls below the 85% line. If both make the same mistake, the score goes up instead.
-- **Unclear fields block approval.** The clerk must correct or tick each one. A tick is trusted, and so is a typed parcel number. The app does not compare the seller again after such a correction.
-- **A partial sale keeps the current owner.** This depends on the word "undivided" before "interest". A deed that said only "a one-half interest" was marked ready.
+- **Model values are looked for in the deed.** Code compares words, split at anything but plain letters and digits, and drops a value it cannot find. Part of a number can pass, and so can real text in the wrong field: a document number offered as the price was kept, at 70% confidence.
+- **Disagreement goes to a clerk.** If both values are in the deed and differ in plain letters or digits, confidence falls below the 85% line. Accented letters are read as gaps, so some differences are missed.
+- **Unclear fields block approval.** The clerk must correct or tick each one. A tick cannot supply a missing parcel number or new owner. A typed parcel number that is on the roll is accepted, and the seller is not compared again.
+- **A partial sale keeps the current owner.** This needs the word "undivided" before "interest", with at most 60 characters and no full stop, even in a number, between them. A deed that said only "a one-half interest" was marked ready.
 
 ![A half share after approval, with both owners on the tax roll](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/deed-reader-clerk-queue/docs/after.webp)
 
@@ -67,7 +67,7 @@ flowchart LR
 |---|---|
 | Server | TypeScript, Node 22, Fastify |
 | Screen | React 18, bundled with esbuild |
-| Model | Any chat model behind a gateway address, optional |
+| Model | A gateway that takes no key and no model name, optional |
 | Data | In memory |
 | Tests | The Node test runner |
 
@@ -86,10 +86,10 @@ Set `LLM_GATEWAY_URL` to use a model. Without it the rules read alone.
 
 ## Technical details
 
-- **Rules:** `src/rules.ts` finds the values with text patterns written for deeds like the samples. Other wording leaves fields empty, and the clerk fills them in.
+- **Rules:** `src/rules.ts` finds the values with text patterns written for deeds like the samples. Other wording can leave fields empty, and the clerk fills them in.
 - **Checks:** `src/check.ts` holds the 85% line, the owner check, the parcel repair and the warnings for trustees and token prices.
-- **Model failures:** an error, a wait of more than 60 seconds or a reply that is not JSON falls back to the rules.
-- **Privacy:** pressing the AI button sends the deed text and the visitor's network address to the model gateway. Paste only made-up deeds.
+- **Model failures:** an error, a wait of more than 60 seconds or a reply with no readable JSON object falls back to the rules.
+- **Privacy:** with a gateway set, pressing **Read with AI too** sends the deed text and the visitor's network address to the model gateway. Paste only made-up deeds.
 - **API:** its page is at `/docs`.
 - **Limits:** visitors share one queue and one tax roll. The queue keeps the last 30 deeds, and all of it resets on restart.
 - **Tests:** they cover the five samples, invented and conflicting model values, the approval rules, the shared owner and a missing model.
