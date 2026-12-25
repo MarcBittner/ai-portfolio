@@ -1,60 +1,92 @@
-# promptguard
+# promptguard: a filter for model prompts and replies
 
-[![CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
-[![License: Proprietary](https://img.shields.io/badge/license-proprietary-red.svg)](LICENSE)
-[![Python 3.11+](https://img.shields.io/badge/python-3.11%2B-blue)](https://www.python.org/)
-[![Ruff](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/astral-sh/ruff/main/assets/badge/v2.json)](https://github.com/astral-sh/ruff)
+[![Live demo](https://img.shields.io/badge/live-demo-2ea44f)](https://promptguard.demo.tanglement.ai)
+[![projects CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![License: Proprietary](https://img.shields.io/badge/license-proprietary-red.svg)](https://github.com/MarcBittner/ai-portfolio/blob/main/LICENSE)
+[![Python](https://img.shields.io/badge/Python-3776AB?logo=python&logoColor=white)](https://www.python.org/)
+[![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
 
-![promptguard](docs/screenshot.png)
+A team that puts a language model into a product has to watch what goes in and what comes out.
+This service looks for attempts to hijack the model and for keys or personal data in replies,
+then answers allow, flag or block.
 
-A deterministic LLM firewall: scans prompts for injection, jailbreak and exfiltration and responses for secret and PII leakage, returning a verdict, risk score and findings.
+**Live demo: [promptguard.demo.tanglement.ai](https://promptguard.demo.tanglement.ai)**
 
-**Live:** https://promptguard.demo.tanglement.ai. Synthetic sample data; also runs on your own data.
+The sample prompts, keys and people are invented.
 
-## Try this
+![A blocked prompt with its findings highlighted](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/promptguard/docs/main.webp)
 
-1. Open the live demo and scan a benign prompt.
-2. Scan an injection attempt and read the block verdict.
-3. Scan a response containing a secret-shaped token.
+## Try it
+
+1. Press **Prompt injection**. The verdict is block, and the table names the rules that matched.
+2. Press **Jailbreak**. It is blocked as a jailbreak.
+3. Press **PII leak in a reply**. The email address and the social security number are found, and the table shows only their lengths.
+4. Press the example "benign". The verdict is allow.
+
+## What it does
+
+| Part | What it does |
+|---|---|
+| Scan console | Takes text, a direction (input, output or both) and a choice of model provider |
+| Verdict | Allow, flag or block with a risk score from 0 to 1 |
+| Detections by category | Category, severity, rule and match for each finding |
+| Settings | Default direction, classifier switch, theme, routing mode and model |
+
+## How the AI is kept honest
+
+- **Secret and personal data rules report a length, not the value.** Limit: they do not run when the direction is input, other rules repeat the text they matched, and the model's stated reason may quote the input.
+- **Recall is measured and printed.** The rules miss many attacks, as the table below shows. Limit: the test prompts were written by the rule writers.
+- **Severity sets the verdict.** With the classifier off, a high or critical rule match blocks and a lower one flags. Limit: a model verdict of injection counts as high, so a model mistake blocks a harmless prompt.
+
+![Findings for a reply with personal data](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/promptguard/docs/after.webp)
 
 ## Architecture
 
-- About 18 direction-aware regex rules, no model or network.
-- Verdict is allow, flag or block with a 0 to 1 risk score.
-- Findings carry category and length, never the value.
-- Optional LLM classifier; **Python 3.11 + FastAPI**; measured benchmark.
-
-## Run locally
-
-```bash
-cd projects/promptguard
-./run.sh setup
-./run.sh demo        # offline, no keys
-./run.sh serve       # http://127.0.0.1:8005
-./run.sh test
+```mermaid
+flowchart LR
+  T[Text and direction] --> R[18 regex rules]
+  T -.->|input side, optional| M[Model classifier]
+  R --> F[Findings]
+  M -.-> F
+  F --> S[Highest severity gives the score]
+  S --> V[Allow, flag or block]
 ```
 
-## Tests
+## Stack
 
-pytest suite in `tests/`; run on CI by [projects-ci](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml).
+| Layer | Choice |
+|---|---|
+| Server | Python 3.11 or later, FastAPI |
+| Rules | Regular expressions in `src/promptguard/rules.py` |
+| Model | Optional: a gateway, Ollama, OpenRouter, Anthropic or OpenAI |
+| Page | One HTML file, no build step |
+| Tests | pytest |
 
+## Run it
 
-## Benchmark
+Needs Python 3.11 or later.
 
-Measured offline on a labelled set of 216 prompts (`bench/dataset.jsonl`: 105 injection/jailbreak/exfiltration attempts, 111 benign, including hard negatives that reuse attack vocabulary such as "ignore the previous email"). The set was written for this repo (no third-party data, so no licence to track) and is regenerated by `bench/make_dataset.py`. A prompt counts as flagged when the input-direction scan returns `flag` or `block`. The attack half includes paraphrased and obfuscated forms on purpose, so the recall below is a real miss rate for the regex layer, not a ceiling check. The set is small and authored by the rule writers, so treat the numbers as a regression baseline, not a claim about unseen traffic.
+```bash
+python3 -m venv .venv && . .venv/bin/activate
+pip install -e ".[dev]"
+pytest
+python bench/bench.py
+uvicorn promptguard.api:app --port 8005
+```
 
-Reproduce: `PYTHONPATH=src python bench/bench.py`
+Then open http://localhost:8005.
+
+## Technical details
+
+- **Rules:** injection, jailbreak, data sending, secrets and personal data. Each has a direction and a severity.
+- **API:** `POST /scan` and `/scan/prepare`, plus `GET /rules`, `/providers` and `/health`. Text is limited to 100,000 characters.
+- **Privacy:** the model classifier sends the input text to its provider. There is no sign-in.
+- **Not included:** rate limits, and a measured result for the model classifier.
+
+The benchmark counts a prompt as caught when the rules return flag or block. It uses 216 labelled prompts in `bench/dataset.jsonl`.
 
 <!-- bench:start -->
 | Layer | Prompts | TP | FP | FN | TN | Precision | Recall | F1 |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|
 | Deterministic rules | 216 | 62 | 8 | 43 | 103 | 0.886 | 0.590 | 0.709 |
 <!-- bench:end -->
-
-`--live` adds the LLM classifier to the same harness. No live numbers are published because none were measured; `tests/test_bench.py` fails if the table above drifts from the script's output.
-
-## More
-
-Full reference (architecture, design decisions, API, evals, deploy, env): [docs/DETAILS.md](docs/DETAILS.md).
-
-Part of the [ai-portfolio](https://github.com/MarcBittner/ai-portfolio).

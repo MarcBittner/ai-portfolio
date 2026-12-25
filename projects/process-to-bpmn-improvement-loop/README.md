@@ -1,42 +1,90 @@
-# process-to-bpmn-improvement-loop
+# Process to BPMN, improved from the log
 
-[![CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![Live demo](https://img.shields.io/badge/live-demo-2ea44f)](https://process-to-bpmn-improvement-loop.demo.tanglement.ai)
+[![projects CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![License: Proprietary](https://img.shields.io/badge/license-proprietary-red.svg)](https://github.com/MarcBittner/ai-portfolio/blob/main/LICENSE)
+[![Python](https://img.shields.io/badge/Python-3776AB?logo=python&logoColor=white)](https://www.python.org/)
+[![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
 
-Describe a business process in plain English and get an executable BPMN 2.0 workflow. Then watch the loop that keeps it improving: mine the production log, propose changes with evidence, let a person approve each one, and measure the gain by replay.
+Whoever runs a business process needs to know where it stalls and whether a change would help.
+This app drafts a workflow from plain sentences, reads a simulated production log, proposes
+changes with their evidence, and replays each approved change to estimate the gain.
 
-**Live:** https://process-to-bpmn-improvement-loop.demo.tanglement.ai (synthetic data only).
+**Live demo: [process-to-bpmn-improvement-loop.demo.tanglement.ai](https://process-to-bpmn-improvement-loop.demo.tanglement.ai)**
 
-## Try this (about 3 minutes)
+The processes, logs and people are invented.
 
-1. Open the page. "Insurance claim intake" is preloaded. Press **Generate BPMN**. The diagram appears with people, systems and an AI step told apart, plus eight checks run on the generated XML (reachable, no dead ends, every decision has a default branch, every human task has an owner, every automated task has retries). Press **Download .bpmn** to open it in Camunda Modeler.
-2. Tick "Let the model classify the steps" and generate again. The page says which steps the model labelled and which the rules did. If the model is busy or offline the page says that too.
-3. Go to **Improve from the log** and press **Load and mine the log**. A simulated production log (600 cases) is mined. Each proposal shows its evidence and its stated assumption: escalate a step that waits too long, auto-approve small amounts that people always approve, check completeness where submissions keep coming back.
-4. **Approve** one. The diagram changes, the checks run again, the audit trail records who decided what, and the replay shows the measured gain. Reject another and nothing changes.
-5. Switch the sample to "Expense reimbursement". Nothing is wrong with it, and the miner proposes nothing. That is the control.
-6. Open **Eval and gate** and run it. Then press "Break the parser, run again": the gate fails and names the check.
+![An insurance claim process drawn as a diagram, with checks](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/process-to-bpmn-improvement-loop/docs/main.webp)
 
-## Why it is built this way
+## Try it
 
-A generated workflow is only useful if someone can trust it in production. So the model has one narrow job (label each step as a person, a system or an AI agent, and write the plain-language explanations). Code does the rest: the BPMN structure, the checks, the log mining, the numbers in every proposal, the change itself and the replay. A person decides every change, and every decision is logged.
+1. With "Insurance claim intake" loaded, press **Generate BPMN**. A diagram appears with eight checks. **Download .bpmn** saves the file.
+2. Tick **Let the model classify the steps (slower, labelled)** and generate again. When it labels steps, a tag says how many. Then untick it and generate again.
+3. Press **2 · Improve from the log**, then **Load and mine the log**. The log has 600 simulated cases, and three proposals appear.
+4. Press **Approve** on "Check completeness right after 'Customer submits claim with photos'". Mean cycle time goes from 528 to 414.2 minutes. Press **Reject** on another and the figures stay.
+5. Press **3 · Eval and gate**, then **Run eval**. Then press **Break the parser, run again** and the gate fails.
 
-Gains come from replaying the changed process on a seed the miner never saw. Where a gain depends on a guess (for example "late work is picked up faster after an alert") the guess is printed under the proposal.
+## Screens
 
-## Run locally
+| Screen | What it does |
+|---|---|
+| 1 · Describe and generate | Three samples or your own text, the diagram, checks on the XML and a plain-words summary |
+| 2 · Improve from the log | Per-step waits, redo and approval rates, proposals, replayed figures and an audit trail |
+| 3 · Eval and gate | Pass or fail checks, step labelling per kind, and mining results |
 
+## How the AI is kept honest
+
+- **Order and decisions come from rules.** The model can label and rename steps and write short text. Limit: with its labels, a person's task can become a system task, and the proposals and figures change.
+- **The model's summary and reasons get a digit check.** Text that fails it is replaced by a template. Limit: the match is rough, so a number that is part of a larger one passes, step names are not checked, and a wrong order of steps passes.
+- **A person decides each change.** Nothing applies before **Approve**. Limit: the audit trail does not record who, and after mining again you should generate anew before deciding.
+- **The miner reads only the log.** Proposals follow fixed thresholds. Limit: the log comes from a simulator, and each proposal prints the assumption behind it.
+
+![Proposed changes with evidence and the replayed gain](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/process-to-bpmn-improvement-loop/docs/after.webp)
+
+## Architecture
+
+```mermaid
+flowchart LR
+  T[Plain sentences] --> P[Rule parser]
+  M[Optional model] -.->|step labels| P
+  P --> B[BPMN XML, checks and diagram]
+  S[Seeded simulator] --> L[Event log]
+  L --> X[Miner]
+  X --> R[Proposals]
+  R --> A[Person approves or rejects]
+  A --> B
+  A --> G[Replay and gain]
 ```
+
+## Stack
+
+| Layer | Choice |
+|---|---|
+| Server | Python 3.11 or later, FastAPI |
+| Workflow | BPMN 2.0 XML with Zeebe extensions, built and checked with the standard library |
+| Model | Optional, through a chat completions gateway set by `LLM_GATEWAY_URL` |
+| Page | Static HTML and a script, state held in server memory |
+| Tests | pytest |
+
+## Run it
+
+Needs Python 3.11 or later.
+
+```bash
+python3 -m venv .venv && . .venv/bin/activate
 pip install -e ".[dev]"
-PYTHONPATH=src uvicorn procloop.api:app --port 8080
-LLM_GATEWAY_URL=https://llm-gateway.demo.tanglement.ai   # optional: model labelling and wording
-pytest -q
+pytest
+uvicorn procloop.api:app --port 8080
 ```
+
+Then open http://localhost:8080. Set `LLM_GATEWAY_URL` first to enable the model.
 
 ## Technical details
 
-- **Stack:** Python 3.11, FastAPI, standard-library XML and SVG, a small static page. The output is BPMN 2.0 with Zeebe extensions (`zeebe:taskDefinition` with retries, `zeebe:assignmentDefinition`, FEEL conditions such as `= amount > 5000`) and diagram interchange, so it opens in Camunda Modeler. It has not been deployed to a Camunda cluster here.
-- **Parsing:** one sentence per step; "If X, A; otherwise B" becomes an exclusive gateway with a default flow. `ir.classify` is rule based. With the model switched on, `llm.classify_steps` asks for `number|kind|name` lines and drops any line that does not validate; rules fill the gaps. Structure never comes from the model.
-- **Log and miner:** `sim.simulate` is a seeded simulator whose hidden timings and approval behaviour stand in for production. `sim.mine` sees only the events: per-step waits, share of cycle time, redo rate, approval rate, and the largest amount up to which approvals stay at 97% or better (1000 grid, at least 30 decisions).
-- **Proposals:** `improve.propose` applies fixed thresholds (wait at least 120 min and 15% of cycle; redo rate at least 10%). `improve.apply` rewrites the block tree; the BPMN is regenerated and linted again.
-- **Replay:** 600 cases on seed 9001 with mined timings, before and after. Totals use `math.fsum`.
-- **Eval:** `GET /api/eval` (`?degrade=true` breaks the parser). Gate: every step kind recalled at 90% or better, step counts exact, every planted problem found, zero proposals on the control, all BPMN lint passes, at least 15% mean cycle gain on the problem processes. The labelled steps are a development set (the rules were written against them), and one step in it is still misclassified.
-- **Limits:** sessions are in memory (200 kept); custom text can be generated and linted but has no production log; the gateway's fallback model is small, so model wording is short and labelled.
-- **Deploy:** Dockerfile, `$PORT`, `GET /health`, 256 MB (`oracle.conf`).
+- **Proposals:** they apply to a person's steps. Escalation needs a mean wait of at least 120 minutes, on a step whose waiting and work take 15% of the cycle. A completeness check needs 10% of cases coming back. Auto-approval needs 30 decisions and an amount limit that reaches 97%.
+- **Approval limit:** the largest amount, in steps of 1000, at or under which approvals taken together reach 97%. Some narrow band below it may be lower.
+- **Replay:** the changed process runs on a different seed, with the log's timings for the steps found in it. The assumptions printed with proposals include a 4x faster pickup after an alert and an 80% catch rate for the completeness check.
+- **Your own text:** there is no production log for it, so it cannot be mined.
+- **Eval:** its labelled steps were used while writing the rules, so it guards against regressions and does not measure new text.
+- **Privacy:** there is no sign-in. Up to 200 sessions are kept in memory.
+- **Not included:** deployment to a Camunda cluster, and a real production log.
