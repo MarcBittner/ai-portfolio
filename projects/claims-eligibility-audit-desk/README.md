@@ -1,32 +1,94 @@
-# Claims and eligibility desk
+# Claims and eligibility desk for a health plan
 
-A small working desk for the people who keep health-plan claims correct. It answers four questions a clinic or operations team asks every week, on 120 fictional members and about 400 claims.
+[![Live demo](https://img.shields.io/badge/live-demo-2ea44f)](https://claims-eligibility-audit-desk-demo.tanglement.ai)
+[![projects CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![License: Proprietary](https://img.shields.io/badge/license-proprietary-red.svg)](https://github.com/MarcBittner/ai-portfolio/blob/main/LICENSE)
+[![TypeScript](https://img.shields.io/badge/TypeScript-3178C6?logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
+[![Node.js](https://img.shields.io/badge/Node.js-339933?logo=nodedotjs&logoColor=white)](https://nodejs.org/)
+[![React](https://img.shields.io/badge/React-20232A?logo=react&logoColor=61DAFB)](https://react.dev/)
+[![SQLite](https://img.shields.io/badge/SQLite-003B57?logo=sqlite&logoColor=white)](https://www.sqlite.org/)
 
-- Which claims will bounce? No eligibility on the date of service, or a procedure that needs a prior authorization and has none.
-- Which numbers look wrong? Paid above allowed, allowed above billed, the same procedure billed twice.
-- Can we change the schema while the reports keep running? A plan-name column moves into its own table in steps, with a rollback.
-- Who looked at which patient, and would anyone notice a pattern? Masked names, reasons on every reveal, an audit trail that cannot be edited, an alert with a runbook.
+People who keep health-plan claims correct need to find claims that will bounce, spot wrong
+amounts, and see who looked at which patient. This desk does that, and also shows a database
+change made in steps, with a way back.
 
-## Try it (about three minutes)
+**Live demo: [claims-eligibility-audit-desk-demo.tanglement.ai](https://claims-eligibility-audit-desk-demo.tanglement.ai)**
 
-1. **Claims and PHI.** Patients show as `M*** A.` with a birth year only. Type a reason, press Reveal on three claims. The third raises an alert.
-2. **SQL reporting.** Run "Claims with no eligibility on the date of service". Then press the agent proposal that deletes rows, and the one that selects patient names. The gate blocks both and prints why. The safe proposal runs.
-3. **Safe migration.** Press "try cutover now": refused, because some members have no plan yet. Then expand, backfill three times, resolve the leftover alias, cutover. Roll back and go forward again.
-4. **Audit and alerts.** Switch the role to `compliance_auditor`. Read the trail, the alert and its runbook, press "Try to edit row 1" and read the database's refusal.
+The members, claims and plans are invented.
+
+![The claims list with masked patient names](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/claims-eligibility-audit-desk/docs/main.webp)
+
+## Try it
+
+1. On **Claims and PHI**, type a reason of at least 10 characters, not counting outer spaces, and press **Reveal** on three claims. The third shows "ALERT raised".
+2. Open **SQL reporting** and press **Claims with no eligibility on the date of service**. Then press the proposal named **Clean up duplicate claims**. The page lists why it was blocked.
+3. Open **Safe migration**. Press **expand**, then **backfill** three times, then **try cutover now**. It is refused because 4 members still have no plan. Press **resolve**, **cutover**, then **rollback**.
+4. Set **Acting as** to `compliance_auditor` and open **Audit and alerts**. Read the alert and its steps, then press **Try to edit row 1**. The database answers that audit rows are append-only.
+
+## Screens
+
+| Screen | What it does |
+|---|---|
+| Claims and PHI | Lists the 25 newest matching claims, marks missing eligibility, and reveals a patient for a stated reason |
+| SQL reporting | Runs four fixed reports, four sample agent queries, or your own SQL through a gate |
+| Safe migration | Moves plan names from free text into a plans table in steps |
+| Audit and alerts | Shows the last 40 audit entries, the chain check and alerts |
+
+The reports cover claims with no eligibility, procedures missing a prior authorization, wrong or
+duplicate amounts, and paid totals by plan.
 
 ## Why it is built this way
 
-- **PHI is minimized in the data layer, not only in the screen.** Free SQL runs over three views that carry no name, no birth date and a one-way member reference, in a copy of the data that has no base tables at all. A gate in front of it is a second layer.
-- **Agent-written SQL is reviewed by code.** The proposals in the demo are examples of what a coding agent returns. The gate that judges them is deterministic: one statement, read only, allowed views, no comments. No model is called anywhere in this demo, and the page says so.
-- **Migrations are a state machine.** Each step is allowed only from the right phase, cutover compares row count and paid total before and after and refuses if a claim would lose its plan, and contract is the only step that cannot be undone.
-- **The audit trail is append-only twice.** Database triggers reject UPDATE and DELETE, and each row carries the hash of the one before, so an edit made around the triggers breaks the chain and the page shows where.
+No model is called anywhere in this demo.
+
+- **Your own SQL runs against a throwaway copy of three views.** The views are copied into a new in-memory database that holds no member names or birth dates. Limit: claim references contain the member's number, so a row can be matched to a claim on the first screen.
+- **A gate reads the query first, and plain code decides.** It reads and runs the first 2,000 characters, and there it refuses a second statement, write keywords, comments and the `members` and `audit` tables. Limit: it matches words, so a quoted or comma-joined table name can slip past. The copy is what keeps names out.
+- **A cutover is refused while a member has no plan.** It also compares row count and paid total between the old and new read paths. Limit: after **contract** the old column is gone and there is no rollback.
+- **Triggers refuse UPDATE and DELETE on audit rows, and each row after the first carries the hash of the one before.** Changing the time, actor, action or detail of a row breaks the chain. Limit: removing the newest rows, or rewriting rows along with their hashes, goes unnoticed, and **Reset data** drops the trail.
+
+![The audit trail with an alert and its steps](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/claims-eligibility-audit-desk/docs/after.webp)
+
+## Architecture
+
+```mermaid
+flowchart LR
+  B[React page] -->|role and session headers| S[server.ts on node:http]
+  S --> D[(SQLite in memory, one per page load)]
+  S --> G[sqlgate.ts] --> C[(throwaway SQLite copy of the views)]
+  D --> C
+  S --> M[migration.ts] --> D
+  S --> A[audit.ts hash chain] --> D
+```
+
+## Stack
+
+| Layer | Choice |
+|---|---|
+| App | TypeScript on Node.js, `node:http` |
+| Page | React, bundled with esbuild |
+| Data | SQLite through `node:sqlite` |
+| Tests | `node:test`, plus type checks for server and page |
+
+## Run it
+
+Needs Node.js 22.13 or later.
+
+```bash
+cd projects/claims-eligibility-audit-desk
+npm ci
+npm test
+npm run typecheck
+npm run build
+npm start   # http://localhost:8080
+```
 
 ## Technical details
 
-- Stack: TypeScript (strict) on Node 22, React 18 bundled with esbuild, SQLite through `node:sqlite`. No web framework: `node:http`, `node:test`.
-- Data model: `members`, `eligibility` (date spans), `authorizations` (CPT and date span), `claims`, `audit`, plus `plans` and `members.plan_id` once the migration expands. Seed is deterministic and plants the problems the reports find.
-- State is one in-memory database per browser session (30 minute idle expiry, 60 sessions at most). "Reset data" starts over.
-- Roles: `care_coordinator` (reveal), `billing_analyst` (reveal, SQL, migrate), `compliance_auditor` (SQL, read audit, never reveal). A denied reveal is itself an audit entry.
-- Alert rule: three reveals by one actor in ten minutes. Runbook text is in `src/session.ts`.
-- Tests (`npm test`): report results on the seeded data, planted problems found, views carry no PHI, migration order and rollback, hash chain and trigger refusal, alert window with an injected clock, gate verdicts on four proposals, sandbox without base tables, and the HTTP routes.
-- Run: `npm ci && npm test && npm run build && npm start` (port from `$PORT`, default 8080). `GET /health` returns 200. Container memory 192 MB in `oracle.conf`.
+- **Roles:** `care_coordinator` can reveal and run fixed reports. `billing_analyst` can also run SQL and migrate. `compliance_auditor` can run SQL and read the audit trail, and may not reveal.
+- **No sign-in:** the role is picked in the page and sent as a header, so this shows the rules, not who a person is.
+- **What is logged:** reveals, an auditor's refused reveal of a claim, report runs, SQL run or blocked, migration steps done or refused, the row-edit check and alerts. A short reason from a role that may reveal, a role without SQL or migration rights, and viewing the list are not logged.
+- **State:** each page load gets its own database. A later request clears it once it has been idle for 30 minutes, and at 60 open the earliest created is dropped.
+- **Limits:** query results stop at 100 rows. There is no time limit on a query, so a heavy one holds up the server.
+- **Data:** generated from a fixed seed, with 120 members and planted problems.
+- **Tests:** reports, planted problems, the claims view without names, migration order and rollback, the hash chain, the alert, the gate and several HTTP routes.
+- **Not included:** a payer connection, real authentication and stored data.
