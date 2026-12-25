@@ -21,7 +21,7 @@ All organisations and support tickets are invented.
 ## Try it
 
 1. Press **Recreate the report view with a new column**, then **Run the gate**. It is blocked for access: the report now returns other organisations' tickets.
-2. Press **Explain and fix**. When a model answers, you see its proposal, plus a fix written by hand if the proposal did not pass. When no model answers, you see the hand-written fix.
+2. Press **Explain and fix**. When a model answers, you see its proposal, plus a fix written by hand if the proposal did not pass. When the gateway cannot be reached, you see the hand-written fix.
 3. Press **Drop an index that looks redundant**, then **Run the gate**. It is blocked for speed, with times before and after and the query plan.
 4. Press **Rewrite the ticket row policy**, **Run the gate**, then **Explain and fix**. The model may hand back the slow expression; the replay then rejects it.
 5. Press **Add a nullable assignee column**, then **Run the gate**. It is safe to ship.
@@ -91,6 +91,6 @@ To get model proposals, pass `LLM_GATEWAY_URL` to the container.
 - **Measurement:** 100 timed requests after 15 warm-ups for a request that succeeds, one client. A failing request stops early. It shows the size of a slowdown; it is not a load test.
 - **Data:** 20 organisations and 90,000 tickets, generated at start. The database lives in a temporary directory and is not kept.
 - **Runs:** one replay at a time, on one shared database.
-- **Model:** the request sends the schema outline, the change, the findings (speed ones as one fixed sentence) and some repair patterns, plus the visitor's forwarded address. It sends no API key and no model name.
+- **Model:** the request sends the schema outline, the change, the findings (speed ones as one fixed sentence) and some repair patterns, plus the visitor's forwarded address. It sends no API key and no model name. A reply whose content is null makes the request fail.
 - **Tests:** `pytest` checks the rules and the SQL filter. The end-to-end test is skipped on a machine without PostgreSQL and PostgREST.
 - **Not covered:** writes, database functions called through the API, embedded resources, concurrent load and migration locks.
