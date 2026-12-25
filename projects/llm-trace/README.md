@@ -1,99 +1,89 @@
-# llm-trace
+# llm-trace: what each model call took and cost
 
-LLM observability in one small service: a tiny instrumented app (a prompt-templated
-summarizer and a 2-step RAG answerer over a bundled synthetic corpus) emits
-OpenTelemetry spans that follow the GenAI semantic conventions. A UI shows the trace
-list, a span waterfall, token and cost per span, v1 vs v2 prompt comparison, and
-p50 / p95 latency with cost per request. Runs fully offline with zero keys.
+[![run it locally](https://img.shields.io/badge/run_it-locally-1f6feb)](#run-it)
+[![projects CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![License: Proprietary](https://img.shields.io/badge/license-proprietary-red.svg)](https://github.com/MarcBittner/ai-portfolio/blob/main/LICENSE)
+[![Python](https://img.shields.io/badge/Python-3776AB?logo=python&logoColor=white)](https://www.python.org/)
+[![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
+[![OpenTelemetry](https://img.shields.io/badge/OpenTelemetry-SDK-425CC7?logo=opentelemetry&logoColor=white)](https://opentelemetry.io/)
 
-## What it proves
+A team that changes a prompt wants to know if answers improved and what they cost.
+This app records each step of a request and compares two prompt versions.
 
-- Every model call is a span with `gen_ai.request.model`, `gen_ai.usage.input_tokens`,
-  `gen_ai.usage.output_tokens`, `gen_ai.response.finish_reasons` and a duration, built
-  with `opentelemetry-sdk` and a bounded in-process exporter (200 traces).
-- Traces export as OTLP/JSON (`GET /traces/export`), loadable by any OTLP-aware tool.
-- Prompt changes are measured, not argued: v1 vs v2 compared on latency, tokens, cost
-  and token-F1 against hand-written gold answers.
-- Honest offline limits: the offline model is deterministic and extractive, latency is
-  **simulated** (40 ms + 0.05 ms per input token + 0.8 ms per output token) and tokens
-  are **estimated** (ceil(chars / 4)). Every span says so via `llmtrace.latency_source`.
-  With Ollama or a keyed provider, latency is measured and tokens come from the API.
+There is no live demo: run it on your own machine with the commands under Run it.
+
+The documents, questions and companies in the sample data are invented.
+
+![The page after the guided tour](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/llm-trace/docs/main.webp)
+
+## Try it
+
+1. Open http://127.0.0.1:8041 and press **1 · Run the guided tour**. Both prompt versions run on the sample documents and questions, and one question opens as a waterfall of its steps.
+2. Under **Tokens and cost per span**, press a row. **Span attributes** lists what was recorded for that step.
+3. In the first list pick **Summarize**, keep **v1**, pick a document and press **Run**. The new request opens in the waterfall.
+4. Press **download OTLP/JSON** to get the stored traces as one file.
+
+## What it does
+
+| Part of the page | What it shows |
+|---|---|
+| Guided demo | The tour button and a form for one request |
+| Latency and cost | Middle (p50) and slow (p95) latency, cost per request, token totals |
+| Prompt versions | v1 against v2 for summaries and for questions, with a quality score |
+| Traces | A list of requests; press one to open it |
+| Span waterfall | The recorded steps of one request and how long each took |
+| Tokens and cost per span | Input and output tokens, billed cost and list cost |
+| Span attributes | The recorded fields of the step you picked |
+| Engine diagnostics | Whether Ollama answers, and whether a paid or OpenRouter key is set |
+
+## Why it is built this way
+
+- **Model calls are recorded as spans.** A question makes two calls, one to turn it into search words and one to answer, with a search step between them. Each call records model, tokens, finish reason, latency and cost, under GenAI convention names plus a few of the app's own. The limit: a failed provider try gets no span of its own, and a live reply with no text can break the request. A span keeps a short hash of the template (empty for the search-word call) and the first 200 characters of the output, which can repeat typed text.
+- **A step's latency says where it came from.** The built-in offline model is not a real model, so its latency is worked out from token counts and marked "simulated". A real provider's call is timed and marked "measured". The limit: the search step is marked simulated even then. The request total, p50, p95 and token counts carry no mark.
+- **A prompt change is scored, not argued.** The compare step runs v1 and v2 over the same gold set and reports latency, tokens, cost and token overlap with a hand-written answer. The limit: word overlap is a rough measure and does not check meaning.
+- **It runs with no key.** The offline model works by fixed rules, so each version's scores and token counts repeat from run to run. The limit: those scores measure this harness, not how a real model would do.
+
+![One request as a waterfall with its span fields](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/llm-trace/docs/after.webp)
+
+## Architecture
+
+```mermaid
+flowchart LR
+  P[Web page] --> A[FastAPI app]
+  A --> R[Request pipeline]
+  R --> M[Model router]
+  R --> S[BM25 search]
+  M --> O[Offline model]
+  M -.->|provider auto| L[Ollama or a keyed API]
+  R --> E[OpenTelemetry spans]
+  E --> K[(In-memory store)]
+  K --> A
+```
+
+## Stack
+
+| Layer | Used |
+|---|---|
+| Server | Python 3.11 or newer, FastAPI, Pydantic, Uvicorn |
+| Tracing | OpenTelemetry SDK with an exporter written for this app |
+| Search | BM25 written in the project |
+| Page | One HTML file with its own script, no framework |
 
 ## Run it
 
-```
-./run.sh setup && ./run.sh demo && ./run.sh test
-./run.sh serve        # http://127.0.0.1:8041
-./run.sh smoke        # live HTTP smoke/regression suite (or --url <deploy>)
-```
+You need Python 3.11 or newer with the `venv` module.
 
-## Recorded offline results
-
-`./run.sh demo` on the bundled corpus (10 documents for the summarizer, 14 questions
-for the RAG answerer), provider `offline`. Cost is the **list price** of
-claude-haiku-4-5 ($1 / $5 per 1M tokens) applied to the same tokens, because the
-offline engine bills nothing.
-
+```bash
+./run.sh setup
+./run.sh test
+./run.sh demo    # prints the v1 against v2 table
+./run.sh serve   # http://127.0.0.1:8041
 ```
 
-summarize  (n=10, provider=offline)
-ver    p50 ms   p95 ms  in tok  out tok  $/req (list)  token-F1
-v1      61.33    63.15    91.2     20.8      0.000195    0.4138
-v2      74.92    80.03    97.7     38.2      0.000289    0.4809
-v2 - v1: p50 +13.60 ms, $+0.000093/req, F1 +0.0671
+## Technical details
 
-rag  (n=14, provider=offline)
-ver    p50 ms   p95 ms  in tok  out tok  $/req (list)  token-F1
-v1     111.38   116.53   138.9     27.1      0.000274    0.5857
-v2     134.00   140.79   291.6     44.2      0.000513    0.6363
-v2 - v1: p50 +22.62 ms, $+0.000238/req, F1 +0.0506
-
-all 48 traces: p50 110.35 ms, p95 136.007 ms, $0.000330/request (list price)
-```
-
-Reading it: v2 (two sentences, keep figures, three retrieved documents instead of one)
-gains token-F1 on both tasks and pays for it in latency and cost. For RAG the cost
-roughly doubles because the answer prompt carries three documents. The offline engine
-honors the prompt cues (sentence budget, "figures"), so this measures the harness; a
-real model will produce different numbers, which is the point of having the harness.
-
-## Endpoints
-
-| route | purpose |
-|---|---|
-| `POST /run` | run one request: `task` summarize / rag, `prompt_version` v1 / v2, `provider` (default offline; `auto` routes to a live model) |
-| `GET /traces`, `GET /traces/{id}` | trace list with stats; one trace with its span waterfall |
-| `GET /traces/export` | OTLP/JSON download (`?trace_id=` for one trace) |
-| `GET /prompts` | the four prompt templates, hashes, documents and questions |
-| `POST /compare` | run the whole gold set for v1 and v2 and return p50/p95, tokens, cost, F1 |
-| `GET /providers`, `GET /health` | routing and pricing config (booleans, never keys); liveness |
-
-## Span model
-
-`llmtrace.request` (root; token, cost and latency rollups, task, prompt version)
-- summarize: one `chat <model>` span.
-- rag: `chat` (query rewrite to keywords), `retrieval bm25`, `chat` (answer).
-
-Cost attributes: `llmtrace.cost.usd` (billed: zero for offline, local and `:free`
-models) and `llmtrace.cost.list_usd` (same tokens at the reference list price).
-Prompt text is not stored on spans, only a template hash and a 200-character output
-preview.
-
-## Provider routing
-
-`auto`: local Ollama, then paid (Anthropic, OpenAI) when keyed, then OpenRouter free
-models when keyed (`nvidia/nemotron-3.5-lightning:free`, `nvidia/nemotron-3-ultra-550b-a55b:free`,
-`google/gemma-4-26b-a4b-it:free`; a 404 or 429 moves to the next), then the offline
-engine. The offline engine is terminal, so a call never raises. See `.env.example`.
-
-## Corpus and gold
-
-`src/llmtrace/data/corpus.json`: 10 fictional documents (ferry refunds, battery
-recycling, library fees, ...), a hand-written reference summary for each, and 14
-questions with a gold answer sentence. All content is authored for this repo.
-
-## Tests
-
-Span attributes on offline runs, hand-checked cost math, token-F1 and percentile
-arithmetic, router fallbacks (404 / 429 slug rotation), API behavior, security
-(no key leakage, bounded inputs, clean 422s) and an opt-in live smoke suite.
+- **Privacy:** there is no sign-in. Whoever can reach the server can read stored traces, including output previews, and the offline model's output can repeat text that was typed in.
+- **Cost figures:** the list cost prices the tokens at claude-haiku-4-5 rates ($1 in, $5 out per million). The billed cost uses a table with two models; a model outside it shows as zero.
+- **Providers:** the page uses the offline model. A request to `POST /run` or `POST /compare` with `"provider": "auto"` can reach Ollama or a paid key, and neither route asks who is calling, so do not expose a server with keys set.
+- **Limits:** the store keeps 200 traces in memory and a restart empties it. Typed text is capped at 4,000 characters and a question at 300.
+- **Tests:** `./run.sh test` covers span fields, cost arithmetic, provider fallback and bad input. A live smoke suite is skipped by default; `./run.sh smoke` runs it.
