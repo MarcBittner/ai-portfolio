@@ -1,59 +1,85 @@
-# capix-demo
+# Private Company Intent Search
 
-Intent search over a **synthetic** private-company universe. A fund analyst types "cybersecurity companies that have raised a series A" and gets ranked companies. Every fact on a result carries the source it came from and that source's date. A criterion no source supports shows **not found**, and the company ranks lower. It is never guessed.
+[![run it locally](https://img.shields.io/badge/run_it-locally-1f6feb)](#run-it)
+[![projects CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![License: Proprietary](https://img.shields.io/badge/license-proprietary-red.svg)](https://github.com/MarcBittner/ai-portfolio/blob/main/LICENSE)
+[![TypeScript](https://img.shields.io/badge/TypeScript-3178C6?logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
+[![Next.js](https://img.shields.io/badge/Next.js-000000?logo=nextdotjs&logoColor=white)](https://nextjs.org/)
+[![React](https://img.shields.io/badge/React-61DAFB?logo=react&logoColor=black)](https://react.dev/)
 
-Independent portfolio demo built for Capix; not affiliated with Capix and not their product.
+An investor types a plain sentence, such as "cybersecurity companies that have raised a
+series A", and gets a ranked list of companies. Facts link to a source page,
+with that page's date. What no page states is marked as not found.
 
-All data is synthetic: 40 invented companies in 6 sectors (website text), 8 invented investor-report pages, 60 invented job postings, a 20-row CRM CSV with blank stage and HQ columns, and 3 stale decoy companies with names close to real ones in the set. No real company, person or fund appears.
+There is no live demo. Run it on your own computer with the commands under Run it.
+All companies, reports, job postings and spreadsheet rows are invented.
 
-## Try it (about three minutes)
+![Ranked companies with sourced facts and an opened source passage](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/capix-demo/docs/main.webp)
 
-1. **Run the intent query.** Press *1*. Companies come back ranked, each with a one-line reason and chips for sector, latest round and (when asked) HQ or hiring. The parser line reads **Rules engine (no model)**: no model was called.
-2. **Open a source.** Press *2*. The page a chip came from opens on the right with the exact snippet highlighted and its date.
-3. **Find the honest gap.** Vantic Zero has no funding round in any source: its stage chip is a dashed *not found* and it sits below every fully supported company. Try the second suggested query ("... in New York"): Marrow Labs is Series A but no source states a headquarters, so it ranks lower instead of being guessed.
-4. **Open a living profile.** Press *3*. Timeline of website changes, investor-report mentions and job postings; a freshness badge; confidence per field; and what changed since the last refresh.
-5. **Enrich a CRM file.** Press *4*. Stage and HQ were blank in 20 rows. Fields with a source at 70% confidence or better are filled, each with its source and confidence. The rest (stale decoy namesakes, partial name matches, companies no source covers) wait in the review queue, where you can approve, correct or reject.
-6. **Switch fund.** Press *5*. Fund B has its own 3-row watchlist, queue and audit log. Fund A's rows are not readable from Fund B. The *Audit log* tab shows the hash chain verifying.
+## Try it
 
-## Why this fits Capix
+1. Press **1. Run the intent query**. A ranked list appears, labelled **Rules engine (no model)**. The last company in the list has a dashed chip for its funding round that ends in "not found".
+2. Press **2. Open a chip's source**. The source page opens on the right with the matching passage highlighted and its date.
+3. Press **3. Open a living profile**. The top company shows a freshness label, a field table with sources and confidence or "not found", a section on what changed, and a timeline.
+4. Press **4. Upload the 20-row CSV**. The summary counts 27 fields filled, 8 in review and 4 not found. Under the table, each open item has **Correct** and **Reject** buttons.
+5. Press **5. Switch to Fund B**. You see Fund B's own list of three companies instead of the rows you uploaded. Open **Audit log** to see its own entries and "Hash chain verifies".
 
-Capix describes an AI sourcing copilot for finding companies and people: search by plain-English intent, "living profiles" that aggregate signals from company websites, investor reports and job postings, and enrichment of uploaded CRM records. This demo builds that loop end to end on synthetic data, in the role's stack (TypeScript, Next.js, React, secure per-tenant B2B APIs):
+## Screens
 
-- **Intent in, verified criteria out.** The sentence becomes criteria (sector, latest round, city, hiring). Code verifies each criterion against sources; a model may only propose them.
-- **Provenance everywhere.** Each chip, profile field and enriched CRM cell links to a source id, date and snippet. Older sources lose confidence.
-- **Honest gaps.** "Not found" is a first-class result and affects ranking.
-- **Decoys.** Similar names with stale data do not outrank the real company.
-- **Tenant isolation and audit.** Funds are separated per request, and every action lands in a hash-chained log.
+| Screen | What it does |
+|---|---|
+| Intent search | Ranks companies for a sentence about sector, latest funding round, city (written after "in") or hiring |
+| Living profile | One company's fields, sources, website changes and timeline |
+| CRM enrichment | Fills blank `stage` and `hq` columns in a CSV and queues doubtful fields |
+| Audit log | Lists searches that ran, uploads, filled and queued fields and review decisions, each hash linked to the one before |
 
-Not claimed: any Capix data, a real crawler, real investors, production scale, or Airflow/Dagster pipelines. Names, rounds and amounts are invented.
+## Why it is built this way
 
-## Where AI is used
+- **A fact read from a source carries that source.** Code checks source text for the sector, reads headquarters and funding rounds from it, counts recent job postings, and keeps a source and date. Limit: correcting a value by hand keeps whatever source link the field had.
+- **A missing fact is shown as not found.** A company whose sources state something different is left out. One with no statement stays, below those that meet each criterion. Limit: an unusual wording, or a job posting over 90 days old, reads as not found.
+- **A model only proposes what to look for.** The optional button sends your sentence to a model gateway, when one is set. Code drops unknown fields and unlisted sectors or cities, then does the matching itself. Limit: code cannot tell whether the model understood your sentence.
+- **Doubtful spreadsheet fields wait for a person.** A blank field is filled when its confidence is 70% or more; otherwise it goes to the review queue. A partial name match lowers confidence. Limit: a partial match can still pass, so check the matched name shown in the row.
 
-Nowhere on the guided path. Parsing the sentence is a **Rules engine (no model)**. An optional button, *Propose criteria with a model*, sends the sentence to the shared gateway (`LLM_GATEWAY_URL`) when one is configured; the reply is treated as untrusted: any criterion whose field or value the sources cannot verify is dropped and listed on the page, and a gateway error or timeout (8 s) falls straight back to the rules engine. Ranking, confidence, the review queue, isolation and the audit chain are tested code.
+![Review queue for spreadsheet fields that were not filled](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/capix-demo/docs/after.webp)
+
+## Architecture
+
+```mermaid
+flowchart LR
+  UI[React screen] --> API[Next.js route handlers]
+  API --> P[Parser, fact patterns, ranking]
+  P --> U[(Generated sources)]
+  API --> S[(Review queue and audit log in memory)]
+  API -. optional .-> M[Model gateway]
+```
+
+## Stack
+
+| Layer | Choice |
+|---|---|
+| Language | TypeScript |
+| App and API | Next.js route handlers, React 19, TanStack Query |
+| Text ranking | Scores from shared words and hashed trigrams, used as a small bonus |
+| Tests | Jest |
+
+## Run it
+
+Needs Node (the `Dockerfile` uses Node 22). Then open port 3000.
+
+```bash
+npm ci
+npm test
+npm run dev
+```
 
 ## Technical details
 
-**Stack.** TypeScript (strict), Next.js 15 App Router (route handlers are the API), React 19, TanStack Query, Jest with SWC. One container (standalone Next output, Node 22, non-root), listens on `$PORT`, health at `GET /health`. No database and no external service; state is in memory per visitor session and resets on restart or with *Reset this session*.
-
-**Layout.** `lib/universe.ts` generates the synthetic universe deterministically (no randomness). `lib/facts.ts` extracts facts (sector, headquarters, funding rounds, open roles) from source text with patterns, each with source id, date, character offsets and a confidence. `lib/retrieval.ts` is BM25 plus hashed trigram embeddings fused with reciprocal rank fusion, used as a tie-breaker over source paragraphs. `lib/intent.ts` holds the rules parser and the model-proposal verifier. `lib/search.ts` ranks. `lib/profile.ts` builds timelines and diffs. `lib/crm.ts` parses and enriches CSVs. `lib/store.ts` is the review queue and the append-only audit log. `lib/state.ts` scopes everything by fund (`x-tenant`) and visitor (`x-session`).
-
-**Ranking.** A criterion is *supported* (a source states it), *contradicted* (a source states something else, so the company is excluded) or *not found*. Companies with every criterion supported rank first, then by score: supported fraction, with sources older than 13 months counting 0.7, plus a small retrieval bonus. "Raised a series A" means the latest round found is a Series A.
-
-**Confidence.** Website 0.92, investor report 0.88, job posting 0.80; sources older than 13 months are multiplied by 0.55; two sources agreeing add 0.05; a partial company-name match multiplies by 0.75 in CRM enrichment. Below 0.70 a field goes to review.
-
-**Audit.** Each entry hashes the previous one (SHA-256 over a canonical encoding); `GET /api/audit` recomputes the chain and reports `chain_ok`. Tenant selection by header stands in for real authentication.
-
-**API.** `GET /health`, `/api/bundle`, `/api/search?q=&mode=rules|model`, `/api/company/{id}`, `/api/source/{id}`, `/api/crm`, `/api/queue`, `/api/audit`; `POST /api/crm`, `/api/review`, `/api/reset`.
-
-**Run it.**
-
-```bash
-cd projects/capix-demo
-npm ci
-npm run dev
-npm test
-npm run lint
-npm run build && node .next/standalone/server.js
-```
-
-**Limits.** Facts are extracted with patterns tuned to the synthetic page templates, so this shows the method, not extraction accuracy on real pages. Company-name matching is exact or token-subset, not a real entity resolver.
+- **Data:** `lib/universe.ts` generates 40 companies in 6 sectors, 40 website pages, 8 investor reports and 60 job postings, the same on each start.
+- **Confidence:** a website starts at 0.92, a report 0.88 and a job posting 0.8; a second source for the same round adds 0.05. A source more than 400 days old counts for less.
+- **Ranking:** companies that meet each criterion come first, then by score.
+- **Separation:** the page sends the chosen fund and a visitor id with its search and workspace requests. This is not authentication: anyone who sends another fund's name and visitor id gets that data.
+- **State:** the queue, uploaded rows and audit log are held in memory and are lost on restart. The oldest can also be dropped once many visitors have uploaded. **Reset this session** clears them for the current fund; Fund B's three starting rows then load again.
+- **Audit:** the server rechecks the hash chain when the log is read.
+- **Model:** set `LLM_GATEWAY_URL` to use it. It is given 8 seconds; on an error or a timeout the rules engine is used. In rules mode, a sentence with no sector, stage, city or hiring word is refused.
+- **Upload limits:** a `name` column, at most 200 rows and 20000 characters.
+- **Not included:** a crawler, real company data, real sign-in and a database.
