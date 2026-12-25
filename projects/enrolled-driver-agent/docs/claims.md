@@ -6,7 +6,7 @@
 - "A model is asked about tools when the rules pick a help search or a policy lookup." | src/enrolled/agent.py:153 | read turn()
 - "The refund is judged on the day the conversation started." | src/enrolled/agent.py:28 | read Session and _opt_out
 - "Tests: 11 tests, including the release gate and the reply check." | tests/test_agent.py:44 | ran pytest: 11 passed
-- "Wrong guesses cause no lockout." | src/enrolled/agent.py:110 | read verify_identity: no counter
+- "Wrong guesses are not counted; a conversation stops after 40 answered messages, and a new one starts fresh." | src/enrolled/api.py:72 | the second reader sent 40 wrong guesses: 409, and a new conversation accepted the details
 - ""Should I cancel?" is treated as an opt out, and "I wrecked my car" matches no accident word." | src/enrolled/planner.py:30 | called rules(); the second reader tried the wrecked-car sentence
 - "A reply whose content is null causes a server error." | src/enrolled/planner.py:103 | faked a reply with null content: 500
 - "A curly apostrophe or a double space gets past the list." | src/enrolled/guards.py:13 | the second reader faked both replies: shown

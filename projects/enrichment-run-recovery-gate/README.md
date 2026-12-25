@@ -21,7 +21,7 @@ The logs are invented, and applying a recovery is simulated.
 1. The first case, a provider timeout, is already selected. Press **Run it**. You see retry-step on verify-email, the checks, and the recovery steps.
 2. Press **Apply recovery (simulated)**. The decision appears in the Audit table.
 3. Choose the case where the worker died after sending and press **Run it**. The answer is mark-done, so the email is not sent again.
-4. Choose the case charged twice and press **Run it**: refund 12 credits. Then press **Ask the model first** to have a model's proposal checked.
+4. Choose the case charged twice and press **Run it**: refund 12 credits. With a model set, press **Ask the model first** to have its proposal checked.
 5. Under Bad proposals, press the first button, a retry after the email went out. It is rejected with the reason.
 
 ## What it does
@@ -31,14 +31,14 @@ The one page holds:
 - **Cases:** six built-in logs covering a timeout, a crash after sending, a double charge, a missing profile, a dropped browser stream and a clean run.
 - **Result:** one action, the checks and the recovery steps. The clean run gets no change.
 - **Bad proposals:** hand-made wrong answers and the reason each is rejected.
-- **Audit and eval:** recorded decisions, and an offline table of expected results.
+- **Audit and eval:** recent recorded decisions, and an offline table of expected results.
 
 ## How the AI is kept honest
 
 - **The rules fix the answer.** A model proposal must match the action, step, refund and evidence that code derives from the log. Its summary must be text of at most 300 characters, and what it says is not checked.
-- **Refunds come from logged charges.** A permanent error refunds the charges of the first such step. A repeated charge key refunds the second one, even if the amounts differ.
+- **Refunds come from logged charges.** A permanent error refunds the charges of the first such step. With no permanent error, a repeated charge key refunds the second charge, even if the amounts differ.
 - **Evidence has to be real.** The cited event ids must exist in the log and be the ones the rules used.
-- **A bad reply falls back.** A rejected proposal, reply text with no JSON object, the offline tier or a failed call shows the rule answer and says so. Some malformed replies, such as one with no text at all, cause a server error.
+- **A bad reply falls back.** A rejected proposal, reply text with no JSON object, the offline tier or a failed call shows the rule answer and says so. Some malformed replies cause a server error.
 - **Applying changes nothing outside.** It records a line in a shared audit list.
 
 ![An unsafe proposal rejected with its reason](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/enrichment-run-recovery-gate/docs/after.webp)
@@ -86,7 +86,7 @@ For model proposals, set `LLM_GATEWAY_URL` to the base address of a server that 
 ## Technical details
 
 - **Rules, in order:** a permanent error, then a repeated charge key, then for each failed step a logged side effect or a transient error, then a stream drop. Errors are recognised by words such as 404 or timeout.
-- **Privacy:** there is no sign-in. With a model set, it receives the built-in log and a caller address, which a request header can override. Visitors share the audit list.
+- **Privacy:** there is no sign-in. With a model set, asking it about a case that needs recovery sends it the built-in log and a caller address, which a request header can override. Visitors share the audit list.
 - **Limits:** you cannot upload a log. A restart clears runs and audit. After 200 runs, new runs reuse one id, so a decision can land on another visitor's latest run.
 - **Data:** six hand-written logs and seven hand-written bad proposals.
 - **Eval:** 13 rows, one per case and per bad proposal, with no model call. The cases were written for this project, so they test the rules, not accuracy on real runs.

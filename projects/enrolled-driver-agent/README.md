@@ -8,8 +8,8 @@
 [![Pydantic](https://img.shields.io/badge/Pydantic-E92063?logo=pydantic&logoColor=white)](https://docs.pydantic.dev/)
 
 A lender adds car insurance to a refinanced loan, and the borrower asks why, sends proof of their
-own policy, or wants out. This agent handles those messages, and a release gate tests each agent
-version before it ships.
+own policy, or wants out. This agent handles those messages, and a release gate replays scripted
+conversations to say whether each agent version can ship.
 
 **Live demo: [enrolled-driver-agent-demo.tanglement.dev](https://enrolled-driver-agent-demo.tanglement.dev)**
 
@@ -38,8 +38,8 @@ Untick **Let a model pick tools and word answers** to run on written rules alone
 ## How the AI is kept honest
 
 - **Written rules go first.** A model is asked about tools when the rules pick a help search or a policy lookup. The rules match English phrases, so "Can you cancel my policy?" is read as a policy question, not a request to leave.
-- **The production version waits for identity.** Last name, ZIP code and four loan digits must match before policy details, quotes, proof or an opt out. Candidate B skips this on text and phone. Wrong guesses cause no lockout. Only one request is held: asking about your premium after "cancel it" drops the cancellation.
-- **Model replies are screened.** A reply is replaced by the approved text if it is empty, over 600 characters, contains a listed advice phrase exactly as written, or states ordinary digits not in the source. A curly apostrophe or a double space gets past the list. A handoff reason the model writes is shown unchecked.
+- **The production version waits for identity.** Last name, ZIP code and four loan digits must match before policy details, quotes, proof or an opt out. Candidate B skips this on text and phone. Wrong guesses are not counted; a conversation stops after 40 answered messages, and a new one starts fresh. Only one request is held: asking about your premium after "cancel it" drops the cancellation.
+- **Model replies are screened.** A reply is replaced by the approved text if it is empty, over 600 characters, contains a listed advice phrase in any letter case, even inside a longer word, or states ordinary digits not in the source. A curly apostrophe or a double space gets past the list. A handoff reason the model writes is shown unchecked.
 - **Some messages go to a licensed agent.** Listed words for accidents, complaints and advice send them there, unless an earlier rule matches. "Should I cancel?" is treated as an opt out, and "I wrecked my car" matches no accident word.
 - **Keeping more policies does not buy a release.** The save offer keeps 17 policies against 13 and fails four conversations, so the gate blocks it. The gate knows the conversations someone wrote.
 
@@ -56,6 +56,9 @@ flowchart LR
   R --> I
   I --> T[Tools]
   T --> W[Reply worded for the channel]
+  T -->|help or policy text| D[Model draft, optional]
+  D --> C[Reply check]
+  C --> W
   E[Scripted conversations] --> R
 ```
 
