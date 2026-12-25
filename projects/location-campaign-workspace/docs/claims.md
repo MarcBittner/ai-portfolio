@@ -8,11 +8,13 @@ Run locally on 2026-12-24 with Node 22: `npm ci`, `npm run typecheck`, `npm test
 - "**Plain rules go first.**" | src/server/ask.ts:76 | asked the sales question with the stub answering a valid query: not answered, model not used; "Who visited Harbor Burger but not Patty Yard?" gave 0 devices, which is the stated limit
 - "**A model reply must name real places.**" | src/server/ask.ts:68 | stub returned an unknown store, 99 visits, plain text, an empty object and HTTP 500: each ended "Not answered"; a valid reply that ignored part of the question was accepted, which is the stated limit
 - "**The model writes the query, not the number.**" | src/server/ask.ts:96 | stub returned a query for one store: the count 1,599 equals that store's visitors in the table
-- "**A weak result gets no cost figure.**" | src/server/measure.ts:49 | ran 600 campaigns with four budget and holdout pairs: no cost was given without a lift verdict; at budget 100, holdout 20, 144 of 150 had no clear lift and 6 showed a lift, which is why step 4 says "usual"; an audience of 289 devices was "too-small"
+- "**A weak result gets no cost figure.**" | src/server/measure.ts:49 | ran 600 campaigns with four budget and holdout pairs: no cost was given without a lift verdict; an audience of 289 devices was "too-small"
+
+- "About one run in twenty still shows a small lift by chance." | src/server/measure.ts:33 | ran 1,000 campaigns at budget 100, holdout 20, on the default audience: 948 no clear lift, 52 lift; at budget 6000 all 1,000 showed a lift
 
 ## Not run
 
-- Live address: this session's network refuses it. All Try it steps were done in a browser on the local build without a model.
+- Nothing in Try it. All Try it steps were done in a browser on the local build without a model and on the live address. On the live address one step 4 run showed a lift.
 
 ## Pictures
 
