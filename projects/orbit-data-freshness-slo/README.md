@@ -1,48 +1,94 @@
 # Orbit data freshness desk
 
-A reliability desk for a radar network that tracks objects in orbit. If radar data arrives late, a collision warning is late too. So each pipeline stage gets a freshness SLO and an error budget, the desk pages on burn rate, a model investigates, and a fix only runs after code says it is safe and a named person approves it.
+[![Live demo](https://img.shields.io/badge/live-demo-2ea44f)](https://orbit-data-freshness-slo.demo.tanglement.ai)
+[![projects CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![License: Proprietary](https://img.shields.io/badge/license-proprietary-red.svg)](https://github.com/MarcBittner/ai-portfolio/blob/main/LICENSE)
+[![Python](https://img.shields.io/badge/Python-3776AB?logo=python&logoColor=white)](https://www.python.org/)
+[![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
 
-**Live:** https://orbit-data-freshness-slo.demo.tanglement.ai
+A network of radars tracks objects in orbit. When its data arrives late, a collision
+warning is late too. This app shows the on-call engineer which stage is falling behind,
+what probably caused it, and which fixes are safe to run.
 
-All sites, services, telemetry and incidents are fictional. Every production action is simulated.
+**Live demo: [orbit-data-freshness-slo.demo.tanglement.ai](https://orbit-data-freshness-slo.demo.tanglement.ai)**
 
-![The desk after a rollback](docs/screenshot.png)
+The radar sites, services, readings and incidents are invented, and the fixes are simulated.
 
-## Try it (about 3 minutes)
+![Four pipeline stages with burn rates, one of them paging](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/orbit-data-freshness-slo/docs/main.webp)
 
-1. The page opens on *Orbit updates go stale after a release*. Orbit determination is paging; the other stages are quiet.
-2. Click **Run the investigation**. The rules give a verdict, the model gives its own, and the cited evidence lights up.
-3. Click **Move radar-site-2 to its backup link**. It is blocked, with the reason. Then click **Roll the EKS deployment back**: it runs, and the 5-minute burn rate drops.
-4. Click **Write the postmortem** to get the timeline, follow-ups, a tamper-evident audit log and the NIST 800-53 controls each entry supports.
-5. Try the other incidents. A deploy next to a failing site link is not blamed for it. After a breakup event floods the pipeline, late observations without an id cannot be replayed, because one radar return counted twice would skew an orbit. A two-minute spike pages nobody.
+## Try it
 
-## Why it is built this way
+1. The page opens on "Orbit updates go stale after a release". The orbit-determination stage is paging and the others are quiet.
+2. Press **Run the investigation**. The rules give a cause and light up the evidence. A configured model is also asked for a reading.
+3. Press **Move radar-site-2 to its backup link**. It is blocked, with the reason. Then press **Roll the EKS deployment back to the previous image**: the 5-minute burn rate drops and the alert goes quiet.
+4. Press **Write the postmortem** for the summary, timeline, follow-ups and audit log.
+5. Press **A breakup event floods the pipeline**, then **Run the investigation** and **Replay the late observations**. The replay is blocked because some observations have no id.
 
-A model should not decide what happens to a pipeline that other people steer satellites by. So code computes the burn rates, picks the verdict and holds the gate. The model adds a second reading that has to cite real evidence ids, and a summary whose numbers must match the computed facts. When the model disagrees or fails those checks, the page says so and the rules stand.
+## What it does
+
+| Part | What it does |
+|---|---|
+| Pick an incident | Five seeded incidents, including a harmless two-minute spike |
+| Freshness SLOs and error budget | Shows each stage's target, burn rates and remaining budget |
+| Investigate | Rules give a verdict, sometimes "unknown", and a model may add a second opinion |
+| Act | Five actions that pass through a gate before they run |
+| Postmortem and control evidence | A written report, and some audit entries mapped to NIST 800-53 controls |
+| Check the checker | Runs the rules and gate over 40 variants |
+
+## How the AI is kept honest
+
+- **Rules pick the cause.** The suggested action and the gate follow the rules, not the model. The limit: the rules are hand-written patterns for these incidents.
+- **A model's citations are checked.** In a reply that names a listed cause, a cited item that starts with an unknown evidence id gets the reading marked rejected. The limit: further ids in the same item or in the model's sentence are not checked, and a real id proves nothing about the cause.
+- **Figures in the model's summary are looked up.** A made-up figure such as 987654 gets the model's summary replaced by one from code. The limit: the check is crude, and numbers in words, stray commas or known pieces put together wrongly get through.
+- **A fix runs after the gate allows it and an approver is sent.** The limit: nobody signs in, the approver box is prefilled, and two spaces count as a name.
+- **A changed audit entry shows up.** Each entry is hashed with the hash before it, and a check recomputes them. The limit: the hashes use no secret key, so recomputing them passes, and so does removing the last entries.
+
+![A blocked failover and an approved rollback](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/orbit-data-freshness-slo/docs/after.webp)
+
+## Architecture
+
+```mermaid
+flowchart LR
+  B[Browser page] --> A[FastAPI app]
+  S[Seeded telemetry] --> A
+  A --> R[Burn rates and rules]
+  A -->|if configured| M[Model gateway]
+  A --> G[Action gate]
+  A --> L[Audit log and postmortem]
+  R --> Y[deploy/rules.yaml]
+```
+
+## Stack
+
+| Layer | Choice |
+|---|---|
+| Server | Python 3.11, FastAPI, Pydantic, uvicorn |
+| Data | Seeded telemetry and incidents held in memory |
+| Page | One static HTML file with inline script |
+| AI | An optional model gateway, called over HTTP |
+| Deploy files | Alert rules in YAML, a Terraform file and an Argo Rollouts canary |
+| Tests | pytest and a regression script |
 
 ## Run it
 
+Needs Python 3.11 or newer.
+
 ```bash
-pip install -e '.[dev]'
+cd projects/orbit-data-freshness-slo
+pip install -e ".[dev]"
+pytest -q
+python -m orbitslo.evaluate
 uvicorn orbitslo.api:app --port 8080
-pytest -q && python -m orbitslo.evaluate
 ```
 
-Without `LLM_GATEWAY_URL` it runs on the rules alone and says so on the page.
+Then open port 8080 on your machine. Set `LLM_GATEWAY_URL` to add the model. Without it the rules run alone and the page says so.
 
 ## Technical details
 
-| Part | File |
-|---|---|
-| Freshness SLOs, multiwindow burn-rate alerts (14.4x over 1h and 5m, 6x over 6h and 30m, 1x over 3d and 6h), rule generation | `src/orbitslo/slo.py` |
-| Seeded three-day telemetry for five incident classes | `src/orbitslo/sim.py` |
-| Rules verdict, model prompt, reply validation | `src/orbitslo/investigate.py` |
-| Action gate and simulated execution | `src/orbitslo/gate.py` |
-| Hash-chained audit log, postmortem, control mapping | `src/orbitslo/record.py` |
-| Regression gate over 40 variants | `src/orbitslo/evaluate.py` |
-
-- `deploy/rules.yaml` is generated from the SLO definitions (a test keeps them in step). It expects a counter `pipeline_events_total{service, outcome}`, with `outcome="late"` for anything past its freshness target.
-- `deploy/terraform` loads those rules into Amazon Managed Prometheus; it has not been applied. `deploy/k8s/canary.yaml` is an Argo Rollouts canary that aborts on burn rate; it has not been run on a cluster.
-- Model calls go through an OpenAI-compatible gateway; the page shows which model and tier answered.
-- The eval scores the rules and gate on synthetic variants written alongside them. It catches regressions; it says nothing about accuracy on real incidents.
-- The control mapping is illustrative, not an assessment. Incident sessions live in memory.
+- **Alerts:** a page compares a long and a short window: 1 hour with 5 minutes, or 6 hours with 30 minutes. A ticket uses 3 days with 6 hours.
+- **Budget:** the data covers three days. The rest of the 30-day window is assumed to burn at 20% of budget.
+- **Deploy files:** `deploy/rules.yaml` is generated from the SLO definitions, and a test compares them. The demo does not apply the Terraform or run the canary.
+- **Privacy:** there is no sign-in. The model receives the incident evidence, with the incident id as a visitor id.
+- **State:** up to 200 incident sessions in memory, lost on restart.
+- **Eval:** the variants were written alongside the rules. It says nothing about real incidents.
+- **Not included:** real telemetry, real production changes, an assessed control mapping.

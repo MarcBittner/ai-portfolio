@@ -1,48 +1,100 @@
-# detection-coverage-roadmap
+# Detection coverage roadmap
 
-A console for running a detection engineering program. It answers four questions for a fictional multicloud company: what can we actually detect, which telemetry is missing or paid for and unused, can a model help close the gaps without lowering the bar, and what should the team do next.
+[![Live demo](https://img.shields.io/badge/live-demo-2ea44f)](https://detection-coverage-roadmap.demo.tanglement.ai)
+[![projects CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![License: Proprietary](https://img.shields.io/badge/license-proprietary-red.svg)](https://github.com/MarcBittner/ai-portfolio/blob/main/LICENSE)
+[![Python](https://img.shields.io/badge/Python-3776AB?logo=python&logoColor=white)](https://www.python.org/)
+[![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
+[![SQLite](https://img.shields.io/badge/SQLite-003B57?logo=sqlite&logoColor=white)](https://www.sqlite.org/)
 
-Coverage here means proven, not claimed. Every rule is replayed against an emulated attack. In the seeded program five techniques have a rule and only three of them hold: one rule silently stopped matching after a field was renamed, another fires all day on normal builds.
+A security team can list its alert rules and still not know which attacks would set one off.
+This app replays a staged attack against each rule, shows the gaps, lets a model draft the
+missing rule, and ranks what to fix next.
 
-Live: https://detection-coverage-roadmap.demo.tanglement.ai
+**Live demo: [detection-coverage-roadmap.demo.tanglement.ai](https://detection-coverage-roadmap.demo.tanglement.ai)**
 
-All systems, names and events are invented.
+The company, systems, people and events are invented.
 
-## What to try (about three minutes)
+![Coverage table with rules claimed and techniques proven by replay](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/detection-coverage-roadmap/docs/main.webp)
 
-1. Read the top row: rules claimed, techniques proven by replay, risk-weighted coverage, time to detect, noise.
-2. The technique "Cloud audit logging disabled" is preselected. Press **Draft with AI**. A model writes the rule; the quality gate runs it as SQL and shows each check. If the model fails twice, the page says so and shows a template instead.
-3. Press **Approve and merge**. Coverage and the roadmap recalculate, and the audit log names the approver.
-4. Press **pinned to one actor**. The rule catches the rehearsed attack and misses the same attack done by someone else. It cannot be merged.
-5. Pick "Withdrawal signed outside policy". Nothing can detect it until the signing logs are onboarded in the data catalog. Onboard them (simulated), then draft again.
-6. Press **Write leadership brief**. A model words the summary; code rejects it if it contains a figure that is not in the facts.
+## Try it
 
-## Why it is built this way
+The demo is shared, so press **Reset demo** first.
 
-- A rule that exists is not a rule that works, so coverage comes from replay.
-- The model proposes logic. Code owns the data source, the owner, the SQL and the verdict.
-- A detection that names an account or address is easy to evade, so the gate refuses it and replays a second variant of every attack.
-- Nothing ships without a named person, and the gate runs again at merge time.
-- Roadmap order is risk removed per engineer day, including the cost of onboarding data.
+1. Read the top row. **Rules claimed** is 5 of 12 attack techniques, but **Proven by replay** is 3.
+2. "Cloud audit logging disabled" is already picked. Press **Draft with AI**, read the checks and the SQL, then press **Approve and merge**. Coverage and the roadmap are worked out again.
+3. Press **pinned to one actor**, then **Approve and merge**. The rule misses the same attack by someone else, and the merge is refused.
+4. Pick "Withdrawal signed outside policy" and press **Use template (no model)**. The source is missing, so the check fails. Press **Onboard** beside the signing service (simulated), then draft again.
+5. Press **Write leadership brief**. You get a short summary with the facts it was built from.
+
+## What it does
+
+| Part | What it does |
+|---|---|
+| Purple-team coverage | Marks each technique validated, broken, noisy, gap or blind |
+| Draft a detection | A model or a template writes a rule, then the quality gate checks it |
+| Roadmap | Ranks open work by risk weight per engineer day, including data onboarding |
+| Security data catalog | Each log source with its delay, assumed monthly cost and status |
+| Does the gate work | Runs good and deliberately broken rules through the gate |
+| Audit log | A log of drafts, merges and onboarding |
+
+## How the AI is kept honest
+
+- **The model proposes, the gate decides.** Code sets the technique, source, owner and schedule of a drafted rule. The gate then checks the rule. The limit: the gate only knows the two staged attacks and one normal day.
+- **A rule that matches one actor by name is refused.** The gate fails `actor` matched with `eq` or `in`. The limit: a rule that pins a resource name passes that check.
+- **An empty name box or a failing gate stops the merge.** The server runs the gate again before it merges. The limit: the name field is prefilled and nobody is signed in.
+- **Coverage comes from replay.** A technique counts when a merged rule fires on its staged attack and raises at most 3 alerts on normal traffic. The limit: this count does not replay the second attack.
+
+![A draft pinned to one actor, failing two checks](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/detection-coverage-roadmap/docs/after.webp)
+
+## Architecture
+
+```mermaid
+flowchart LR
+  B[Browser page] --> A[FastAPI app]
+  A --> D[Drafter]
+  D -->|if configured| M[Model gateway]
+  A -->|brief| M
+  A --> G[Quality gate]
+  D --> G
+  G --> Q[(SQLite in memory)]
+  A --> P[Coverage and roadmap]
+  P --> Q
+```
+
+## Stack
+
+| Layer | Choice |
+|---|---|
+| Server | Python 3.11, FastAPI, Pydantic, uvicorn |
+| Replay | SQLite, a new in-memory database for each run |
+| Rules | JSON files in `src/covroad/detections/` |
+| Page | One static HTML file with inline script |
+| AI | An optional model gateway, called over HTTP |
+| Tests | pytest, plus a gate evaluation script |
 
 ## Run it
 
-```
+Needs Python 3.11 or newer.
+
+```bash
+cd projects/detection-coverage-roadmap
 pip install -e ".[dev]"
-uvicorn covroad.api:app --port 8080
+pytest -q
 python -m covroad.evaluate
+uvicorn covroad.api:app --port 8080
 ```
 
-Set `LLM_GATEWAY_URL` to an OpenAI-compatible endpoint to use a model. Without it everything works from templates and says so.
+Then open port 8080 on your machine. Set `LLM_GATEWAY_URL` to use a model. Without it, drafts and the brief come from templates and the page says so.
 
 ## Technical details
 
-- Python 3.11, FastAPI, SQLite, one static page. No database server.
-- Detections are JSON files in `src/covroad/detections/`. `engine.py` validates them, compiles them to SQL with a sliding window function, and binds every value as a parameter. Field names come from a fixed list.
-- The gate: schema, telemetry ready, fields present in the source, no pinned actor or address, owner and runbook, fires on the attack, fires on the evasion variant, at most 3 alerts on a normal day.
-- `python -m covroad.evaluate` runs good and deliberately broken rules for all twelve techniques through the gate and fails on a wrong verdict or on a newly failing merged rule. The two seeded failures are listed as known.
-- Time to detect is modelled: first attack event to the first scheduled run after the source's delivery delay. It is not a measurement of a real pipeline.
-- Data cost is GB per day times an assumed price per GB.
-- Model calls: one draft plus at most one repair round fed with the failed checks. The page shows the model name and tier.
-- State is in memory and shared by all visitors. **Reset demo** restores it.
-- Limits: twelve techniques, one attack and one variant each, a small synthetic baseline day. Noise counts show the gate working, not real alert volumes.
+- **Seeded state:** one merged rule has stopped matching and another fires all day on normal builds.
+- **Checks:** schema, data ready, fields present, no pinned actor, owner, severity and runbook, fires on the attack, fires on the second attack, quiet on a normal day.
+- **SQL:** condition values are passed as parameters. Field names come from a fixed list.
+- **Time to detect:** modelled from the source delay and the rule schedule, not measured.
+- **Cost:** a monthly figure, from GB a day, an assumed price per GB and 30 days.
+- **State:** held in memory and shared by visitors. A restart or **Reset demo** restores it.
+- **Privacy:** there is no sign-in. When a model is called, the server passes the gateway a visitor id taken from the request.
+- **Limits:** twelve techniques and a small synthetic baseline. Alert counts show the gate working, not real volumes.
+- **Not included:** real log sources, a saved history, user accounts.

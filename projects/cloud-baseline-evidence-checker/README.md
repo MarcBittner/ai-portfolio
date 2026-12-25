@@ -1,41 +1,93 @@
-# cloud-baseline-evidence-checker
+# Cloud baseline checker
 
-A cloud security baseline that runs on a Terraform plan and writes its own evidence. Put a plan in; get the failed controls on AWS and Google Cloud, and one evidence record for every check, before anything is applied.
+[![Live demo](https://img.shields.io/badge/live-demo-2ea44f)](https://cloud-baseline-evidence-checker.demo.tanglement.ai)
+[![projects CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![License: Proprietary](https://img.shields.io/badge/license-proprietary-red.svg)](https://github.com/MarcBittner/ai-portfolio/blob/main/LICENSE)
+[![Python](https://img.shields.io/badge/Python-3776AB?logo=python&logoColor=white)](https://www.python.org/)
+[![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
 
-**Live:** https://cloud-baseline-evidence-checker.demo.tanglement.ai. All data is synthetic.
+A cloud setting that leaves a door open is easier to fix before it is built. This app reads
+a planned change to cloud resources, lists failed security rules, and writes records of its
+checks for auditors.
 
-## Try it in three minutes
+**Live demo: [cloud-baseline-evidence-checker.demo.tanglement.ai](https://cloud-baseline-evidence-checker.demo.tanglement.ai)**
 
-1. Press **Check the sample plan**. It describes an engineering compute platform: a cluster login node, a license server, buckets, a database, a notebook firewall. Eleven checks fail, and two resources are listed as not assessed because no control covers them yet.
-2. Press **Explain** on a finding. A model rewrites it for the engineer who owns the resource, with a label saying which tier answered.
-3. Press **Accept risk** on one. Without a named owner, a reason and an expiry within 90 days it is refused. An accepted finding shows as an exception, never as a pass.
-4. Press **Check the remediated plan**. The findings close. A resource that simply disappears from a plan is reported as gone, not as fixed.
-5. Under **Evidence records**, press **Verify chain**, then **Edit a record, then verify**. The edit is caught at the exact record.
+The sample plans, resource names and accounts are invented.
 
-## Why it is built this way
+![Failed controls on the sample plan](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/cloud-baseline-evidence-checker/docs/main.webp)
 
-- Code decides, the model explains. Every verdict is a small tested function. The model's reply is shown only if it states no number that is missing from the facts.
-- Evidence is a by-product of the check, not a separate chore. Passes are recorded as well as failures.
-- Coverage gaps are shown. A resource no control looks at is not a passing resource.
-- Recurring findings point at one systemic fix (a module default, an organization policy) instead of repeated manual repair.
-- Small on purpose: no database, no agent framework, one page. Another engineer can read all of it in a sitting.
+## Try it
+
+1. Press **Check the sample plan**. The page shows 11 failed, 9 passed and 2 resources not assessed.
+2. Press **Explain** on the first finding to get a note about it, shown in that row.
+3. Press **Accept risk** on it, then **Record exception** with the owner empty. It is refused. Fill in an owner and a reason and record it again. The count moves to "accepted exceptions".
+4. Press **Check the remediated plan**. The message says how many findings closed, and none fail.
+5. Under "4. Evidence records", press **Verify chain**, then **Edit a record, then verify**. On the sample, the page names the record where the chain broke.
+
+## What it does
+
+| Part | What it does |
+|---|---|
+| Check the sample plan | Runs twelve controls over an AWS and Google Cloud sample |
+| Paste your own | Opens a box for your own plan in JSON |
+| Explain | Asks for a short note on one finding |
+| Accept risk | Records an exception with an owner, a reason and an expiry date |
+| Recurring findings | Suggests one common fix when a control does not pass on two or more resources |
+| Evidence records | Lists the results of the checks, with a JSON download |
+| Not assessed | Names the resources that no control applies to |
+
+## How the AI is kept honest
+
+- **Code decides pass or fail.** Each control is a small function, and the model only writes a note. The limit: each function reads a few settings, so a resource can pass and still be unsafe.
+- **A note is screened for new digits.** A run of digits that is not in the facts gets it replaced by a template. The limit: numbers joined or written in other ways, and wrong advice, can pass.
+- **A vanished resource is not counted as fixed.** A finding closes only when the same control passes on the same resource. The limit: a resource that is renamed counts as gone.
+- **An exception never shows as a pass.** It asks for an owner, a reason of 10 characters or more and an expiry date. The limit: the owner is only checked for length, and nobody is signed in.
+- **An edited evidence record breaks the chain.** The records are chained by hash. The limit: it is not a signature, so someone can rebuild the chain or cut records off the end.
+
+![The evidence chain after one record was edited](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/cloud-baseline-evidence-checker/docs/after.webp)
+
+## Architecture
+
+```mermaid
+flowchart LR
+  B[Browser page] --> A[FastAPI app]
+  A --> P[Plan reader]
+  P --> C[Twelve controls]
+  C --> E[Evidence hash chain]
+  E --> A
+  A -->|Explain, if configured| M[Model gateway]
+  M --> G[Number check]
+  G --> A
+```
+
+## Stack
+
+| Layer | Choice |
+|---|---|
+| Server | Python 3.11, FastAPI, Pydantic, uvicorn |
+| Controls | Plain Python functions |
+| Page | One static HTML file with inline script |
+| AI | An optional model gateway, called over HTTP |
+| Storage | None on the server. Exceptions and the last run live in the open tab |
+| Tests | pytest |
 
 ## Run it
+
+Needs Python 3.11 or newer.
 
 ```bash
 cd projects/cloud-baseline-evidence-checker
 pip install -e ".[dev]"
-uvicorn baseline_evidence.api:app --port 8080    # open http://127.0.0.1:8080
-pytest -q && ruff check src tests
+PYTHONPATH=src pytest -q
+PYTHONPATH=src uvicorn baseline_evidence.api:app --port 8080
 ```
 
-Set `LLM_GATEWAY_URL` to an OpenAI-compatible gateway for model-written explanations; without it a template is shown.
+Then open port 8080 on your machine. Set `LLM_GATEWAY_URL` to use a model. Without it a template writes the note.
 
 ## Technical details
 
-- **Input** (`plan.py`): the JSON from `terraform show -json`. Resources being deleted are skipped.
-- **Controls** (`controls.py`): twelve controls over IAM, network exposure, embedded credentials, instance metadata, public storage, backup retention, certificate renewal, audit trail and cost ownership tags. Each names a NIST 800-53 control it supports; the mapping is a reading aid, not an audit opinion.
-- **Evidence** (`evidence.py`): each record holds the control, resource, expected and observed values, the plan's SHA-256, the time and the previous record's hash. A record about an embedded secret stores the field name only. The chain shows that a record was edited; it is not a signature, so a real deployment would store the head hash somewhere the editor cannot write.
-- **State**: none on the server. Exceptions and the previous run live in the browser tab.
-- **API**: `GET /api/controls`, `GET /api/sample/{before|after}`, `POST /api/check`, `POST /api/verify`, `POST /api/explain`, `GET /health`.
-- **Limits**: it reads a plan, not a live account, so console changes are invisible to it. A production version would run these as OPA or Conftest rules in CI and add AWS Config and Security Command Center findings.
+- **Controls:** wildcard access policies, broad project roles, open SSH or RDP ports, passwords in settings, session tokens for instance metadata, public storage, database backups, certificate renewal, the audit trail and owner tags.
+- **NIST 800-53:** each control names one. The mapping is a reading aid, not an audit result.
+- **Limits:** up to 2000 resource changes in a plan and 100 exceptions. A request that declares more than 500,000 bytes is refused. A very large plan can hit other caps on a later step.
+- **Privacy:** no sign-in. A pasted plan is sent to the server. Asking for a note sends details of the finding to the gateway, if one is configured.
+- **Not included:** reading a live cloud account, so changes made by hand in a console are not seen.

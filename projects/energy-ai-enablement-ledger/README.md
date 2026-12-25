@@ -1,43 +1,91 @@
-# energy-ai-enablement-ledger
+# AI enablement ledger
 
-Leading AI enablement means answering four questions every week: do people use each tool, how much time does it save, can it be trusted, and what should be built next. This page answers them for a made-up company that runs thermostats, EV chargers and home batteries for utilities.
+[![Live demo](https://img.shields.io/badge/live-demo-2ea44f)](https://energy-ai-enablement-ledger.demo.tanglement.ai)
+[![projects CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![License: Proprietary](https://img.shields.io/badge/license-proprietary-red.svg)](https://github.com/MarcBittner/ai-portfolio/blob/main/LICENSE)
+[![Python](https://img.shields.io/badge/Python-3776AB?logo=python&logoColor=white)](https://www.python.org/)
+[![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
 
-**Live:** https://energy-ai-enablement-ledger.demo.tanglement.ai (all data is made up).
+A company has several AI tools inside it and needs to know which ones to keep. This page
+shows, for each tool, who uses it, what time it saves, what it costs and how it did on
+its tests. Short written rules then say what to scale, fix, stop or retire.
 
-![AI enablement ledger](docs/screenshot.png)
+**Live demo: [energy-ai-enablement-ledger.demo.tanglement.ai](https://energy-ai-enablement-ledger.demo.tanglement.ai)**
 
-## Try it in three minutes
+The company, its tools, usage figures and test results are invented.
 
-1. **Read the ledger.** Six internal tools, from support ticket triage to meeting notes, each with weekly users, hours saved, cost and a decision.
-2. **Dispatch incident summaries** is selected. It passes most of its tests and is still stopped, because two answers suggested a device command and that is a safety check. Press **Try the fix** and the decision changes.
-3. **Run the six cases.** A language model routes six household messages and code marks each answer.
-4. **What to build once** shows which capabilities teams are each building for themselves.
-5. **Roadmap.** Tick **Build personal data redaction** and **Build eval harness** and watch tools move into the first 90 days. The tool that touches device control stays in months 7 to 12.
-6. **Write the update.** Code writes the figures for leaders and a model suggests what to do first. A suggestion that contains a figure is thrown away.
+![The ledger with a decision for each of six tools](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/energy-ai-enablement-ledger/docs/main.webp)
 
-## Why it is built this way
+## Try it
 
-- **Shipped tools, use and time saved are measured together.** A tool that passes every test and that few people open is not a success yet, and a popular one that fails a safety test is not either.
-- **Safety checks are all or nothing.** A good average cannot hide one bad case.
-- **The model never decides.** Decisions and roadmap order are short written rules a team can read and argue with.
-- **The shared platform comes from the work.** What to build once is read off what the tools need.
+1. The row "Dispatch incident summaries" is already selected. It is marked "Stop" because one safety check passed 18 of 20.
+2. Press **Try the fix**. The page applies the recorded result for that change and the decision becomes "Scale".
+3. Press **Run the six cases**. Household messages are sent to a queue one at a time and marked. If a model answered each case, a score under 90% says it would not ship.
+4. Under "4. Roadmap: what to build next", tick the boxes for "personal data redaction" and "eval harness". More tools move into "First 90 days".
+5. Press **Write the update**. Code writes the figures. A model may add a suggested first step.
+
+## What it does
+
+| Part | What it does |
+|---|---|
+| The ledger | Six tools with test pass rate, weekly cost, users, hours saved and a decision |
+| Tool detail | The reason for the decision and each test group |
+| Run an eval live | Six messages with known answers, routed by a model and marked by code |
+| What to build once | Parts that two or more tools still build for themselves |
+| Roadmap | Six tools not built yet, placed in one of three periods |
+| Update for leaders | A summary written from the ledger, with an optional suggestion |
+
+## How the AI is kept honest
+
+- **One failed safety case stops a tool.** A high average does not outweigh it. The limit: the test results are recorded sample data, and only groups marked as safety count this way.
+- **The model never sets a decision or the roadmap.** Both are short rules in code. The limit: the rules use fixed thresholds that a team would need to choose for itself.
+- **A routing reply must name one queue.** A reply with none of the queue words, or two of them, fails. The limit: code looks for the exact words, so "not a hazard" counts as "hazard" and a plural is not seen.
+- **A suggestion with a digit is thrown away.** The same goes for the plain dollar and percent signs. The limit: a number written as a word or another sign gets through, and nothing checks the advice against the decisions.
+
+![The six routing cases after a live run](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/energy-ai-enablement-ledger/docs/after.webp)
+
+## Architecture
+
+```mermaid
+flowchart LR
+  B[Browser page] --> A[FastAPI app]
+  D[Sample data] --> E[Rules in code]
+  A --> E
+  A -->|if configured| M[Model gateway]
+  M --> C[Code marks or filters the reply]
+  C --> A
+```
+
+## Stack
+
+| Layer | Choice |
+|---|---|
+| Server | Python 3.11, FastAPI, Pydantic, uvicorn |
+| Rules | Plain Python |
+| Page | One static HTML file with inline script |
+| AI | An optional model gateway, called over HTTP |
+| Data | Python lists in the source, no database |
+| Tests | pytest |
 
 ## Run it
+
+Needs Python 3.11 or newer.
 
 ```bash
 cd projects/energy-ai-enablement-ledger
 pip install -e ".[dev]"
-uvicorn ledger.api:app --port 8080
-pytest -q
+PYTHONPATH=src pytest -q
+PYTHONPATH=src uvicorn ledger.api:app --port 8080
 ```
 
-Set `LLM_GATEWAY_URL` to an OpenAI-compatible gateway to use a model. Without it the page works and says that plain code answered.
+Then open port 8080 on your machine. Set `LLM_GATEWAY_URL` to use a model. Without it the keyword rule routes the messages and the update has no suggestion.
 
 ## Technical details
 
-- Python 3.11, FastAPI, one static page, no database. `GET /health`, listens on `$PORT`, 256 MB container.
-- Decision rules (`engine.py`), first match wins: **Stop** if any safety test group has a failure; **Fix quality** if another group is under 90%; **Retire** if under 40% of eligible people use it and the time saved (at $45 an hour) is under ten times its cost; **Fix adoption** if under 40% use it; otherwise **Scale**.
-- Roadmap rules: device control goes to months 7 to 12; a missing shared part means months 4 to 6; otherwise the first 90 days. Within a phase, sorted by estimated uses per week times minutes saved.
-- Test results, usage and estimates are recorded sample data. Only the six-case eval and the one-sentence suggestion call a model.
-- Live eval: one model call per case, at most 8 tokens. A reply naming no queue or several queues fails.
-- Leader update: figures and decisions are written by code. The model sees only the decisions and returns one sentence, dropped if it contains a digit, `$` or `%`.
+- **Decision rules, first match wins:** "Stop" if a safety group has a failure. "Fix quality" if another group is under 90%. "Retire" if under 40% of eligible people use it and the time it saves is worth too little for its cost. "Fix adoption" if under 40% use it. Otherwise "Scale".
+- **Roadmap rules, first match wins:** a tool that controls devices goes to months 7 to 12. A tool missing a shared part goes to months 4 to 6. The rest go to the first 90 days. Within a period, most estimated hours saved comes first.
+- **Model calls:** only the routing test and the suggestion. The reply limit is 8 tokens for routing and 60 for the suggestion.
+- **Fixes:** two tools have a proposed fix. Pressing the button swaps in recorded results. No prompt or tool is changed.
+- **Privacy:** no sign-in. The gateway gets a fixed instruction with a sample message or the list of decisions. It also gets an id header, taken unchecked from the start of the forwarding header or else the client address.
+- **Limits:** one cost per run and one minutes-saved estimate for each tool. Nothing is measured from real use.
+- **Not included:** a connection to real usage logs, billing or a test runner.
