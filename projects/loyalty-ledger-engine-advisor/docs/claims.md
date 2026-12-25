@@ -1,7 +1,7 @@
 # Claims: loyalty-ledger-engine-advisor
 
 - "Code finds the faults; the model only explains them." | internal/advisor/findings.go:69 | go run ./cmd/ledgerd eval: gate PASS. Live: five findings with no model call.
-- "A model answer with an new digits is thrown away." | internal/advisor/narrate.go:25 | eval narration checker 6 of 6. Live: the duplicate answer used only fact numbers and was shown.
+- "A model answer with new digits is thrown away." | internal/advisor/narrate.go:25 | eval narration checker 6 of 6. Live: the duplicate answer used only fact numbers and was shown.
 - "Applying needs an approval on record." | internal/advisor/advisor.go:208 | Live: Apply before Approve gave "Refused: approval required before apply."
 - "Big changes are blocked." | internal/advisor/findings.go:54 | Live: the tier finding showed BLOCKED and Approve was disabled; go test ./... passed.
 - "A change that touches more than 10 members or moves more than 5,000 points cannot be approved or applied." | internal/advisor/findings.go:54 | eval: blocked change cannot be approved true. Read both checks in advisor.go.
