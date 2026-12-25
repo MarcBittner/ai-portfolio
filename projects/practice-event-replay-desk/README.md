@@ -1,49 +1,93 @@
 # Payment and scheduling replay desk
 
-A medical practice platform takes bookings, cancellations, copays and refunds as events. They arrive twice, out of order, and sometimes in a new shape because a payment processor changed its API. This demo shows how to keep every practice's books equal to the money that really moved, and how to repair them safely when they drift.
+[![Live demo](https://img.shields.io/badge/live-demo-2ea44f)](https://practice-event-replay-desk.demo.tanglement.ai)
+[![projects CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![License: Proprietary](https://img.shields.io/badge/license-proprietary-red.svg)](https://github.com/MarcBittner/ai-portfolio/blob/main/LICENSE)
+[![Python 3.11](https://img.shields.io/badge/Python-3.11-3776AB?logo=python&logoColor=white)](https://www.python.org/)
+[![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
 
-**Live demo:** https://practice-event-replay-desk.demo.tanglement.ai (all data is made up, no sign-in)
+A medical practice takes bookings, cancellations, payments and refunds as events. Some arrive
+twice, some out of order, and some in a new shape after the card processor changes its format.
+This page shows what that does to the books and how to repair them.
 
-![The replay desk comparing a naive and a safe consumer](docs/screenshot.png)
+**Live demo: [practice-event-replay-desk.demo.tanglement.ai](https://practice-event-replay-desk.demo.tanglement.ai)**
 
-## Try it in three minutes
+All offices, patients, payments and events are invented.
 
-1. **Compare two consumers.** The page opens with one morning at a three-office dental group, processed twice. The naive consumer double-posts retried payments, loses a refund that arrived early, and posts the new payload shape as $0 without an error. The safe consumer sets aside what it cannot read.
-2. **Read the dead letters.** Press *Ask the model how to read it*. The model proposes which field holds the amount. Code runs that proposal against the booked copays and accepts or rejects it. *Try a wrong mapping* shows a rejection: dollars read as cents.
-3. **Replay.** An accepted mapping produces a change plan: business impact, validation, rollout order, rollback, the test to add and the tradeoff. Approve it. The books match, and a second replay changes nothing.
-4. **Eval.** Eight labelled mappings and three properties of the pipeline, run with no model.
+![Two consumers of the same events compared, with the wrong ledger lines](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/practice-event-replay-desk/docs/main.webp)
 
-One visit was charged after it was cancelled. The books agree with the processor, so no replay can fix it: it is listed for a person to decide.
+## Try it
 
-## Why it is built this way
+1. Read the table at the top. The naive consumer has nine wrong ledger lines. The safer one has four: the payments it set aside because it could not read the new shape.
+2. Press **Try a wrong mapping**. It reads dollars as cents, so the code check rejects it and no plan appears.
+3. Press **Ask the model how to read it**. The model suggests which field holds the amount. If code rejects the suggestion, a fixed rule supplies the field and the page says so.
+4. A change plan appears. Press **Replay the dead letters**. The result under the button reports no wrong lines left and lists one visit for a person to decide.
+5. Press **Run the eval**.
 
-- **The model proposes, code decides.** A wrong field mapping posts wrong money, so a proposal is only used if it matches data the model never saw.
-- **Replay has to be boring.** Every posting is keyed by payment reference, so running the same events again is harmless. That is what makes a rollback and a retry safe.
-- **Late is better than wrong.** An unreadable event goes to a dead-letter queue and counts against the on-time target. It is never guessed at.
-- **Service levels in the terms the business uses.** Wrong ledger lines and dollars mis-stated sit beside the latency target.
+## What it does
+
+The page holds one invented morning at a dental group with three offices.
+
+| Part of the page | What it does |
+|---|---|
+| Two consumers | Processes the same events twice and compares each ledger with the card processor's end-of-day file |
+| Dead letters | Shows which visits had a payment set aside as unreadable, and tests a mapping: which field holds the amount, times 1 or 100 |
+| Change plan and replay | Appears once a mapping passes; takes an approver name, reruns the dead letters, then replays the morning again |
+| Check the checker | Runs labelled cases without a model |
+
+One visit was charged after it was cancelled. The books agree with the processor, so replay does not fix it.
+
+## How the AI is kept honest
+
+- **The model proposes, code decides.** A field that passes the format check is compared with the booked price on each dead letter, and the request carries no booked price field. The limit: the sample payment sent to the model does contain its amount, and the check covers four payments from one morning.
+- **Replaying twice posts once.** Payments are keyed by event type and payment reference. The limit: a second partial refund against the same payment would be skipped too.
+- **An unreadable payment is set aside.** It is not posted, and it counts against the share of events applied within 60 seconds. The limit: the fixed rule that stands in for the model knows only two field names.
+
+![A rejected mapping with each amount beside the booked price](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/practice-event-replay-desk/docs/after.webp)
+
+## Architecture
+
+```mermaid
+flowchart LR
+  E[Invented events in day.py] --> P[Consumers in pipeline.py]
+  P --> D[Dead letters]
+  D --> M[Mapping proposal and check in mapping.py]
+  M -.optional.-> G[Model gateway]
+  M --> C[Change plan in plan.py]
+  C --> R[Replay after approval]
+  R --> P
+  P --> S[Compare with processor file]
+```
+
+## Stack
+
+| Layer | Choice |
+|---|---|
+| Server | Python 3.11, FastAPI, Pydantic, Uvicorn |
+| Page | One HTML file with an inline script |
+| Data | No database and no message broker; events built in code |
+| Tests | pytest |
 
 ## Run it
 
-```
-pip install -e .[dev]
-uvicorn practicedesk.api:app --app-dir src --port 8080
+Needs Python 3.11 or newer. Run these from this folder, inside a virtual environment.
+
+```bash
+pip install -e '.[dev]'
 pytest -q
+uvicorn practicedesk.api:app --port 8080    # http://127.0.0.1:8080
 ```
 
-Set `LLM_GATEWAY_URL` to use a model. Without it the page says the mapping came from fixed rules.
+To use a model, set `LLM_GATEWAY_URL` to a server that accepts an OpenAI-style chat request with no key and no model name. Without it the mapping comes from the fixed rule.
 
 ## Technical details
 
-| Part | How |
-|---|---|
-| Duplicate delivery | Dedupe on event id |
-| Retry under a new event id | Second key: (event type, payment reference) |
-| Out-of-order events | Per-appointment sequence number; early events are held, then released |
-| Unreadable payload | Dead-lettered; the appointment's sequence does not advance past it |
-| Mapping check | Closed grammar (dot path, multiply 1 or 100), then compared with the booked copay on every dead letter |
-| Reconciliation | Net ledger balance per appointment against the processor's settlement file |
-| Model | Shared gateway; the tier that answered is shown, and a rejected or missing answer falls back to fixed rules, labelled |
-
-Code: `src/practicedesk/` (`day.py` synthetic events, `pipeline.py` consumers and reconciliation, `mapping.py` proposal and check, `plan.py` change plan, `evaluate.py` eval, `api.py` FastAPI).
-
-Limits: state is rebuilt in memory on each request; there is no real broker or database. In production the same keys would be unique constraints in Postgres and the events would come from Kafka or Pub/Sub, partitioned by appointment so order holds within one partition.
+- **Duplicates and order:** an event id that has already been applied is ignored. In this morning, the refund that arrives early is held until its payment has been applied.
+- **Mapping check:** the field path must be lower-case names joined by dots, and the multiplier 1 or 100.
+- **Approval:** there is no sign-in. The approver is any typed text of 2 to 40 characters.
+- **State:** the day is rebuilt in memory on each request, so a replay is not saved.
+- **Change plan:** the counts and the sum come from a dry run. The rollout, rollback, test and tradeoff lines are fixed text, and the test they describe is not in this project.
+- **Privacy:** a model call sends a short instruction, one invented payment and a caller address taken from the request.
+- **Eval:** eight labelled mappings and three properties of the safer consumer, run without a model.
+- **Tests:** `tests/test_core.py` covers both consumers, the mapping check, model replies, the approval route and the eval.
+- **Not included:** a real processor, a real broker, stored state and user accounts.

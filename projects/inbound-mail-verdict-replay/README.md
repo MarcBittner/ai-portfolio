@@ -1,43 +1,85 @@
-# inbound-mail-verdict-replay
+# Inbound mail verdicts, scored by replay
 
-![A payment-change message from a lookalike domain, quarantined, with the points behind the verdict](docs/screenshot.png)
+[![Live demo](https://img.shields.io/badge/live-demo-2ea44f)](https://inbound-mail-verdict-replay.demo.tanglement.ai)
+[![projects CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![License: Proprietary](https://img.shields.io/badge/license-proprietary-red.svg)](https://github.com/MarcBittner/ai-portfolio/blob/main/LICENSE)
+[![Python 3.11](https://img.shields.io/badge/Python-3.11-3776AB?logo=python&logoColor=white)](https://www.python.org/)
+[![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
 
-Is this message really risky? Inbound mail triage that combines what is normal for this sender, how the message arrived and what it asks for into one verdict with reasons, then replays labelled mail to measure how often the verdict is right.
+A request to pay a different bank account can be routine or fraud, depending on who sends it
+and how. This app gives each incoming message one verdict with reasons, then replays labelled
+mail to show how often the verdicts are right.
 
-**Live:** https://inbound-mail-verdict-replay.demo.tanglement.ai · every organisation, person, address and message is invented.
+**Live demo: [inbound-mail-verdict-replay.demo.tanglement.ai](https://inbound-mail-verdict-replay.demo.tanglement.ai)**
 
-## Try this (about three minutes)
+All organisations, people, addresses and messages are invented.
 
-1. The page opens on a **payment-change request from a lookalike domain**: quarantined, with every point shown.
-2. Pick **Same words, 14 months of history**. The text is identical and it is delivered.
-3. Pick **A payment change with no stock phrases** and press **Read with model**. The patterns miss the request; the model finds it, quotes it, and the message is held. Then try **Simulate a model that makes things up**: its quote is not in the mail, so it is ignored.
-4. Pick **Mail that talks to the AI**. The message tells an AI reader to call it safe. That counts against it, and the model can never lower a score.
-5. Open **Replay**. See precision, recall and mistakes by kind of message, and how much worse each signal group does on its own. Move the threshold.
-6. In the **release gate**, candidate A catches more fraud and passes. Candidate B starts holding genuine mail and is blocked.
+![A quarantined payment request with the points behind the verdict](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/inbound-mail-verdict-replay/docs/main.webp)
 
-## Why it is built this way
+## Try it
 
-- **Normal is per sender.** A new bank account means something from a supplier of 14 months that it cannot mean from a stranger.
-- **Little history is said out loud.** For a new customer, history counts for less and the verdict says its confidence is low.
-- **Code decides, the model adds evidence.** The model only raises a score, and only with a quote that code finds in the message.
-- **Precision is measured, mistakes included.** The replay set has hard cases on both sides: suppliers who really did change banks, and taken-over accounts that look almost normal. Some are still wrong, and the page shows which.
-- **Changes are gated.** A new rule ships only if replay shows nothing got worse.
+1. The page opens on **Same words, unknown history**. It is quarantined: an unknown address uses a known supplier's name, asks to change where money goes and pushes for speed.
+2. Pick **Same words, 14 months of history**. The message body is identical, and it is delivered.
+3. Pick **A payment change with no stock phrases** and press **Read with model**. The patterns miss the request. With no feedback given yet, a finding that code accepts holds the message. Then press **Simulate a model that makes things up**: its answer is not used.
+4. Open **Replay: how often is it right?** and read precision, recall and mistakes by kind of message.
+5. Press **Test candidate A: swapped-letter domains**, which passes, and **Test candidate B: weigh urgency heavily**, which is blocked at the starting threshold.
+
+## Screens
+
+| Screen | What it does |
+|---|---|
+| Inbox verdicts | Six messages, each with its score, the points behind it, an optional model reading and your feedback |
+| Replay: how often is it right? | Precision and recall over 334 messages, a hold threshold you can move, and the release gate |
+
+## How the AI is kept honest
+
+- **The model can raise a score and does not lower it.** Its finding only adds points, and needs a quote that code finds in the body. The limit: cut-off words or a row of dots can pass, and code does not judge whether the words make the request.
+- **A new customer is flagged as low confidence.** An organisation with little history gets less weight on a first contact, and the verdict says so. The limit: it is set per organisation, not per sender.
+- **The gate compares each kind of message.** A candidate is blocked if it catches a kind of attack less often or holds more good mail of a kind. The limit: it judges at the threshold you set, on invented mail.
+
+![Replay results by kind of message, with the misses shown](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/inbound-mail-verdict-replay/docs/after.webp)
+
+## Architecture
+
+```mermaid
+flowchart LR
+  B[Browser page] --> A[FastAPI app]
+  A --> E[Scoring in engine.py]
+  A --> R[Model reader in reader.py]
+  R -.optional.-> M[Model gateway]
+  R --> E
+  A --> P[Replay and gate in replay.py]
+  P --> E
+  E --> D[(Invented mail in data.py)]
+```
+
+## Stack
+
+| Layer | Choice |
+|---|---|
+| Server | Python 3.11, FastAPI, Pydantic, Uvicorn |
+| Page | One HTML file with an inline script |
+| Data | No database |
+| Tests | pytest |
 
 ## Run it
 
+Needs Python 3.11 or newer. Run these from this folder, inside a virtual environment.
+
+```bash
+pip install -e '.[dev]'
+pytest -q
+uvicorn mailverdict.api:app    # http://127.0.0.1:8000
 ```
-docker build -t inbound-mail-verdict-replay .
-docker run -p 8080:8080 inbound-mail-verdict-replay
-# optional model: -e LLM_GATEWAY_URL=https://<gateway>
-```
+
+To use a model, set `LLM_GATEWAY_URL` to a server that accepts an OpenAI-style chat request with no key and no model name. Without it the verdict comes from code alone.
 
 ## Technical details
 
-- Python 3.11, FastAPI, one static page, in-memory state, no database. `GET /health`, listens on `$PORT`.
-- `engine.py`: per-sender baselines built from generated history, signals as log-odds points in three groups, a logistic score, four actions (deliver, warn at 35, hold at 60, quarantine at 85). New-sender checks cover lookalike domains and borrowed display names.
-- `data.py`: three invented organisations (one new) and 334 labelled messages in nine classes, from a fixed seed.
-- `replay.py`: precision, recall and per-class counts at any threshold; the gate compares a candidate with the current detector class by class.
-- `reader.py`: the model prompt and the checks on its answer. Calls go through an OpenAI-compatible gateway (`LLM_GATEWAY_URL`), temperature 0, 90 second timeout. The free shared model can be busy; the page then says so and keeps the code verdict. With no model the verdict comes from code alone and the page says so.
-- Feedback ("safe" or "attack") changes the baseline for that browser session only.
-- Tests: `pytest -q`.
-- Limits: the mail and the weights were written together, so the replay numbers show how the measurement works, not how good the detector would be on real traffic. Weights are set by hand; with real labels they would be fitted. Content patterns are English only.
+- **Score:** signals carry points in three groups (history, delivery, content), combined into a score from 0 to 100. The actions are deliver, deliver with warning (from 35), hold for review (from 60) and quarantine (from 85).
+- **Results on the invented set at the default threshold:** precision 91% and recall 79%. Taken-over real accounts are the weakest kind. Judging content alone gives recall of 27%.
+- **Data:** 334 labelled messages of nine kinds, from a fixed seed. The mail and the weights were written together, so these numbers show the measurement, not real-world accuracy.
+- **Feedback:** "This was safe" and "This was an attack" are kept with your page session and do not change the replay. A later safe mark for the same address replaces the earlier one. A safe mark does not by itself make an unknown address trusted.
+- **Privacy:** there is no login. Sessions are held in memory, and 200 are kept. A model call includes the message body.
+- **Tests:** `tests/test_app.py` covers the same-words pair, the gate, the quote check, feedback isolation and the endpoints.
+- **Not included:** a real mailbox, sender authentication checks and trained weights. Content patterns are English only.
