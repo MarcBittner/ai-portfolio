@@ -1,52 +1,91 @@
 # Payments SLO desk on Azure
 
-Variant of `payments-error-budget-desk` for a payments platform that runs on Azure Container Apps and App Service.
+[![Live demo](https://img.shields.io/badge/live-demo-2ea44f)](https://payments-slo-desk-azure.demo.tanglement.ai)
+[![projects CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![License: Proprietary](https://img.shields.io/badge/license-proprietary-red.svg)](https://github.com/MarcBittner/ai-portfolio/blob/main/LICENSE)
+[![Python](https://img.shields.io/badge/python-3.11%2B-blue)](https://www.python.org/)
+[![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
 
-An on-call desk for a card-payments platform. It tracks an SLO and error budget for each payment service, pages on burn rate, has a model investigate the incident, and only lets safe actions run after a named person approves them.
+When card payments fail, the person on call has to find out why and what is safe to do. This desk shows how fast each service is using up its error budget, asks a model for a
+second opinion, and checks a proposed fix before it runs.
 
-**Live:** https://payments-slo-desk-azure.demo.tanglement.ai
+**Live demo: [payments-slo-desk-azure.demo.tanglement.ai](https://payments-slo-desk-azure.demo.tanglement.ai)**
 
-All services, telemetry and incidents are fictional. Every production action is simulated.
+All services, telemetry and incidents are invented, and every production action is simulated.
 
+![The desk with an incident open and its error budgets](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/payments-slo-desk-azure/docs/main.webp)
 
-## Try it (about 3 minutes)
+## Try it
 
-1. The page opens on *Authorization errors after a release*. Card authorization is paging; the other services are quiet.
-2. Click **Run the investigation**. The rules give a verdict, the model gives its own, and the cited evidence lights up.
-3. Click **Route authorizations to processor-b**. It is blocked, with the reason. Then click **Roll the Azure Container Apps revision back**: it runs, and the 5-minute burn rate drops.
-4. Click **Write the postmortem** to get the timeline, follow-ups, a tamper-evident audit log and the SOC 2 and PCI DSS controls each entry supports.
-5. Try the other incidents. A deploy near a processor outage is not blamed for it. Failed captures without an idempotency key cannot be replayed. A two-minute spike pages nobody.
+1. The page opens on "Authorization errors after a release". The card-authorization service shows a page alert and the other three are quiet.
+2. Press **Run the investigation**. You see the rules verdict, "bad release", with the evidence lines it used highlighted.
+3. Press **Route authorizations to processor-b**. It is blocked, because the first processor is healthy. Then press **Roll the Azure Container Apps revision back to the previous image**. The simulated result shows the short burn rate down and the alert quiet.
+4. Press **Write the postmortem** to get a summary, a timeline, follow-ups, the audit log and a table of controls.
+5. Pick **Capture failures under a sales spike**, run the investigation again and press **Replay the failed requests**. It is blocked, and the reason says how many requests have no idempotency key.
 
-## Why it fits a payments SRE role on Azure
+## What it does
 
-Payment paths carry SLOs and burn-rate alerts (authorization, capture, payout); a bad Container Apps revision is rolled back behind a named approval; the postmortem emits the SOC 2 and PCI DSS evidence from the system itself instead of manual collection. Services and releases in the sample data are Azure Container Apps and App Service workloads; the alert rules in `deploy/rules.yaml` are plain Prometheus rules that Azure Monitor managed Prometheus accepts.
+| Part of the page | What it does |
+|---|---|
+| Pick an incident | Five prepared incidents: a bad release, a processor fault, a full database pool, a short blip and an unexplained error |
+| SLOs and error budget | Burn rate, budget left and alert state for four payment services, with a chart of the affected one |
+| Investigate | A rules verdict with its evidence, and a model's answer beside it |
+| Act | A box for an approver's name, with no sign-in, and a button for each action |
+| Postmortem and control evidence | A written report, the audit log, and SOC 2 and PCI DSS control rows with the log entries behind them, where there are any |
+| Check the checker | Runs the rules and gate over 40 seeded variants |
 
-## Why it is built this way
+## How the AI is kept honest
 
-A payment platform cannot let a model decide what to do to money movement. So code computes the burn rates, picks the verdict and holds the gate. The model adds a second reading that has to cite real evidence ids, and a summary whose numbers must match the computed facts. When the model disagrees or fails those checks, the page says so and the rules stand.
+- **Code picks the verdict that the gate uses.** The rules read the burn rates and the evidence, and the gate checks an action against that result. The gate reads the rules verdict, not the model's answer. The limit: the rules were written for these prepared incidents.
+- **The model's evidence is checked.** A reply in plain prose, or one citing only E99 when the page has no E99 is marked rejected on the page. The one-line reason the model gives is not checked.
+- **The model's summary gets a number check.** The check compares strings of digits: words, reformatted numbers and a right number in the wrong place can pass.
+- **A replay is blocked when failed requests lack an idempotency key.** The count comes from the sample data, not from a payment system.
+- **The audit log is a hash chain.** Each entry holds a hash of the one before, and the page checks the chain when it writes the postmortem. An entry edited without redoing its hash fails the check. The hashes use no key, so recomputed hashes or a dropped last entry pass.
+
+![The postmortem with its audit log and control table](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/payments-slo-desk-azure/docs/after.webp)
+
+## Architecture
+
+```mermaid
+flowchart LR
+  B[Browser page] --> A[FastAPI app]
+  A --> S[Seeded telemetry and burn rates]
+  A --> R[Rules verdict]
+  A -.->|optional| M[Model gateway]
+  A --> G[Action gate]
+  G --> L[Audit log and postmortem]
+```
+
+## Stack
+
+| Layer | Choice |
+|---|---|
+| App | Python 3.11 or newer, FastAPI, Pydantic, Uvicorn |
+| Page | One static HTML file with its script inline |
+| Model | An optional chat completions gateway, set by `LLM_GATEWAY_URL` |
+| Storage | Incident sessions in memory, no database |
+| Tests | pytest |
 
 ## Run it
 
+Needs Python 3.11 or newer and Git.
+
 ```bash
+git clone --depth 1 https://github.com/MarcBittner/ai-portfolio.git
+cd ai-portfolio/projects/payments-slo-desk-azure
+python3 -m venv .venv && source .venv/bin/activate
 pip install -e '.[dev]'
+pytest -q
+python -m paydesk.evaluate
 uvicorn paydesk.api:app --port 8080
-pytest -q && python -m paydesk.evaluate
 ```
 
-Without `LLM_GATEWAY_URL` it runs on the rules alone and says so on the page.
+Then open http://localhost:8080. Without `LLM_GATEWAY_URL` the desk runs on the rules alone and says so.
 
 ## Technical details
 
-| Part | File |
-|---|---|
-| SLOs, multiwindow burn-rate alerts (14.4x over 1h and 5m, 6x over 6h and 30m, 1x over 3d and 6h), rule generation | `src/paydesk/slo.py` |
-| Seeded three-day telemetry for five incident classes | `src/paydesk/sim.py` |
-| Rules verdict, model prompt, reply validation | `src/paydesk/investigate.py` |
-| Action gate and simulated execution | `src/paydesk/gate.py` |
-| Hash-chained audit log, postmortem, control mapping | `src/paydesk/record.py` |
-| Regression gate over 40 variants | `src/paydesk/evaluate.py` |
-
-- `deploy/rules.yaml` is generated from the SLO definitions (a test keeps them in step) and passes `promtool check rules`. It expects a counter `payments_requests_total{service, outcome}`, for example from OpenTelemetry.
-- Model calls go through an OpenAI-compatible gateway; the page shows which model and tier answered.
-- The eval scores the rules and gate on synthetic variants written alongside them. It catches regressions; it says nothing about accuracy on real incidents.
-- The control mapping is illustrative, not an audit opinion. Incident sessions live in memory.
+- **Rules file:** `deploy/rules.yaml` holds the burn alerts as Prometheus rules. It expects a counter named `payments_requests_total`.
+- **Budget figure:** the data covers three days. The rest of the 30-day window is assumed to burn at a fifth of the allowed rate.
+- **The score:** the variants were written alongside the rules, so a pass says nothing about real incidents.
+- **Limits:** incident sessions live in memory, and the oldest are dropped after 200.
+- **Not included:** no call to Azure, a payment processor or a paging system. The control table is an illustration and not an audit opinion.
