@@ -69,7 +69,7 @@ flowchart LR
 
 ## Run it
 
-Needs Node 20 or newer.
+Needs Node 20.
 
 ```sh
 npm ci

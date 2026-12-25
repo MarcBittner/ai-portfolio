@@ -8,7 +8,7 @@
 
 A phone service that carries calls over satellite has faults that do not show on office Wi-Fi: a call billed twice, a handset that cannot sign in, an incoming call that rings out. This desk replays four such faults, shows the call messages and logs, names the cause and lets you test the fix.
 
-Live: **https://satellite-voice-incident-desk-demo.tanglement.dev**
+**Live demo: [satellite-voice-incident-desk-demo.tanglement.dev](https://satellite-voice-incident-desk-demo.tanglement.dev)**
 
 All callers, numbers and tickets are invented, and the network is simulated.
 
@@ -16,11 +16,11 @@ All callers, numbers and tickets are invented, and the network is simulated.
 
 ## Try it
 
-1. The ticket **INC-4117 One call, two PSTN legs** opens at a 1200 ms **Satellite round trip**. The result reads FAIL with 2 PSTN legs billed, and **Root cause, read from the logs** quotes the lines that show it.
+1. The ticket INC-4117, **One call, two PSTN legs**, opens at a 1200 ms **Satellite round trip**. The result reads FAIL with 2 PSTN legs billed, and **Root cause, read from the logs** quotes the lines that show it.
 2. In **Call ladder**, select an **INVITE** row to read the SIP message.
-3. Tick **Apply fix: Absorb INVITE retransmissions by transaction**. The result turns to PASS with one leg.
+3. Tick **Absorb INVITE retransmissions by transaction**. The result turns to PASS with one leg.
 4. Untick it, drag **Satellite round trip** to 300 ms, and the fault is gone. Press **Check all link speeds** to see where it starts.
-5. Drag **Satellite round trip** back to 1200 ms, choose **INC-4130 Incoming PSTN calls ring out** and press **Draft incident report**. The report gives the impact, root cause, evidence and permanent fix.
+5. Drag **Satellite round trip** back to 1200 ms, choose INC-4130, **Incoming PSTN calls ring out**, and press **Draft incident report**. The report gives the impact, root cause, evidence and permanent fix.
 
 ## What it does
 
@@ -58,7 +58,7 @@ flowchart LR
 | Service | TypeScript on Node.js, built-in HTTP server |
 | Page | HTML, CSS and plain JavaScript |
 | Tests | Vitest |
-| Container | Two-stage Dockerfile on node:22-alpine |
+| Container | Dockerfile on node:22-alpine with a separate build stage |
 
 ## Run it
 

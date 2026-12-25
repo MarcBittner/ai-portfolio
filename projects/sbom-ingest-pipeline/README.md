@@ -1,36 +1,89 @@
-# sbom-ingest-pipeline
+# SBOM ingest pipeline
 
-[![CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![Live demo](https://img.shields.io/badge/live-demo-2ea44f)](https://sbom-ingest-pipeline-demo.tanglement.dev)
+[![projects CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![License: Proprietary](https://img.shields.io/badge/license-proprietary-red.svg)](https://github.com/MarcBittner/ai-portfolio/blob/main/LICENSE)
+[![TypeScript](https://img.shields.io/badge/TypeScript-3178C6?logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
+[![Node 22](https://img.shields.io/badge/Node-22-5FA04E?logo=nodedotjs&logoColor=white)](https://nodejs.org/)
+[![Fastify](https://img.shields.io/badge/Fastify-000000?logo=fastify&logoColor=white)](https://fastify.dev/)
+[![MongoDB](https://img.shields.io/badge/MongoDB-47A248?logo=mongodb&logoColor=white)](https://www.mongodb.com/)
 
-Live: https://sbom-ingest-pipeline-demo.tanglement.dev
+When a flaw is announced in a piece of shared code, a security team has to find every product
+that contains it, often several layers down. This app reads the parts lists that suppliers send,
+called software bills of materials, and shows which products are exposed and how the part got in.
 
-![exposure and ingest pipeline screen](docs/screenshot.png)
+**Live demo: [sbom-ingest-pipeline-demo.tanglement.dev](https://sbom-ingest-pipeline-demo.tanglement.dev)**
 
-When a flaw is announced in a piece of open source code, a security team has to find every product that contains it, often several layers down. This demo takes in the parts lists that suppliers send (software bills of materials), keeps them in one inventory, and answers which products are exposed and how the flawed part got in. It also lists the AI models inside those products. All data is invented.
+The products, suppliers and advisories are invented. Visitors share one set of data.
+
+![Affected products with the chain that pulls the flawed part in](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/sbom-ingest-pipeline/docs/main.webp)
 
 ## Try it
 
-1. Press **Reset sample data**. **Products** shows five products. **AI models inside products** shows two models, one in a weights format that can run code when loaded.
-2. Press **Publish critical advisory for parsekit**. Four products are listed, each with the chain of dependencies that pulls `parsekit` in.
-3. Press **Crash a worker mid-job**. The newest job stops half written, and a few seconds later reads *lease expired, taken over* and *published*, with no duplicate rows.
-4. Press **Fail database writes**. The job retries twice and moves to *dead letter*. Press **Replay** on it and it is published.
-5. Press **Send 500 SBOMs**. The pipeline counters move, and the line under them reports the components per second measured on this small instance.
+1. Press **Reset sample data**. Five products appear, and two AI models are listed, one in a weights format that can run code when loaded.
+2. Press **Publish critical advisory for parsekit**. Four products are listed, each with the chain of dependencies that pulls parsekit in.
+3. Press **Crash a worker mid-job**. The newest job stops half written. After a few seconds another worker takes it over and publishes it.
+4. Press **Fail database writes**. The job is tried three times and moves to dead letter. Press **Replay** and it is published.
+5. Press **Send 500 SBOMs**. The counters move, and a line reports the components per second on this instance.
+
+## What it does
+
+| Part | What it does |
+|---|---|
+| Advisories | For each, the affected products and one shortest chain to the flawed part, first six shown |
+| Ingest pipeline | Queue counters, write times, fault buttons and the latest jobs with their history |
+| Products | Each product's newest version, format, component count and open advisories |
+| AI models | Models inside current products, with supplier, license and weights format |
 
 ## Why it is built this way
 
-- The queue lives in MongoDB and a worker takes a job with one atomic update, so workers can be added without a broker and two never get the same job.
-- A taken job is leased, not removed. A live worker renews the lease; a dead one does not, and another worker repeats the job. Every write is safe to repeat.
-- Components are inserted in bulk on the first attempt. Only a repeated attempt pays for the slower overwrite.
-- A product points at its newest upload only, so a late retry of an old file cannot bring back old data. A full queue answers 429 instead of growing without limit.
+- **One database update claims a job.** A worker takes the oldest waiting job in a single step, so two workers do not claim it at once. The limit: a worker that stalls past its 4 second lease can be working beside its replacement.
+- **A dead worker's job is taken over.** A live worker renews its lease, and an expired lease lets another repeat the job. The limit: a job that kills its worker each time is taken again with no cap.
+- **Errors are retried, then parked.** A write error gets three attempts with growing waits. A document that cannot be parsed as an SBOM goes to dead letter at once.
+- **A late finish does not restore old data.** A product is replaced only by an upload that arrived later. The limit: order means arrival, not the version number.
+- **A full queue answers 429.** It holds 200 waiting or running jobs. The limit: uploads arriving together can push it past that.
+
+![The job history after a worker crash and a parked job](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/sbom-ingest-pipeline/docs/after.webp)
+
+## Architecture
+
+```mermaid
+flowchart LR
+  B[Browser page] --> A[Fastify API]
+  U[SBOM upload] --> A
+  A --> Q[(Job queue in MongoDB)]
+  W[Four workers] --> Q
+  W --> I[(Components and products)]
+  A --> I
+```
+
+## Stack
+
+| Part | Choice |
+|---|---|
+| Language | TypeScript |
+| API | Fastify on Node 22 |
+| Database | MongoDB, official driver |
+| Page | TypeScript with no framework |
+| Tests | Node test runner |
+
+## Run it
+
+Needs Node 22 and a MongoDB server. The app empties the `sbom` database when it starts, and the tests use `sbom_test`.
+
+```sh
+export MONGO_URL=mongodb://127.0.0.1:27017
+npm ci
+npm run build
+npm test
+npm start   # http://localhost:8080
+```
 
 ## Technical details
 
-- TypeScript on Node 22, Fastify, the MongoDB driver, and a dependency-free TypeScript page.
-- `POST /api/sboms` takes CycloneDX JSON or SPDX JSON. `GET /api/exposure?component=name` answers where a component ships. `GET /metrics` gives queue depth and stage times in Prometheus text format.
-- One Docker image with its own MongoDB. The data is emptied on restart and visitors share it. Four workers run in the web process.
-- Tests run against a real MongoDB in CI: parsing, duplicate uploads, two workers on one queue, crash takeover, retry and replay, out-of-order uploads, backpressure and the API.
-- Not included: sign-in, separate tenants, a real advisory feed, XML formats. The advisories and versions are made up, and version comparison is numeric only.
-
-```sh
-docker build -t sbom-ingest-pipeline . && docker run -p 8080:8080 sbom-ingest-pipeline
-```
+- **Input:** `POST /api/sboms` takes CycloneDX JSON or SPDX JSON, up to 1 MB and 5000 components. The same bytes sent again are not queued twice.
+- **Queries:** `GET /api/exposure?component=name` lists where a component ships, any version. `GET /metrics` gives queue depth and stage times as text.
+- **Versions:** an advisory compares version numbers only, part by part.
+- **Data:** the raw document is cleared once a job is published. Four workers run in the web process.
+- **Tests:** parsing, duplicate uploads, two workers on one queue, crash takeover, retry and replay, late uploads, a full queue and the API, against a real MongoDB.
+- **Not included:** sign-in, separate tenants, a real advisory feed and XML formats.
