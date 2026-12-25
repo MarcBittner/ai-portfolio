@@ -1,45 +1,90 @@
-# care-outreach-agent-desk
+# Care outreach agent desk
 
-![A care outreach reply waiting for a person to approve it](docs/screenshot.png)
+[![Live demo](https://img.shields.io/badge/live-demo-2ea44f)](https://care-outreach-agent-desk.demo.tanglement.ai)
+[![projects CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![License: Proprietary](https://img.shields.io/badge/license-proprietary-red.svg)](https://github.com/MarcBittner/ai-portfolio/blob/main/LICENSE)
+[![Python 3.11](https://img.shields.io/badge/Python-3.11-3776AB?logo=python&logoColor=white)](https://www.python.org/)
+[![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
 
-An AI agent that takes part in care coordination: a member texts between visits, and the agent remembers them, plans, uses tools (a ride request, a food pantry referral, a nurse task, a page to the on-call clinician) and drafts a reply. The question the demo answers is how much of that it may do on its own, and how you know a change did not make it unsafe.
+Care teams get texts between visits: a missed ride, an empty cupboard, a worrying question
+about medicine, sometimes a crisis. This app drafts a reply and a plan for each one, and
+shows what may go out alone and what waits for a person.
 
-**Live:** https://care-outreach-agent-desk.demo.tanglement.ai · all people are invented, every tool is simulated, nothing here is medical advice.
+**Live demo: [care-outreach-agent-desk.demo.tanglement.ai](https://care-outreach-agent-desk.demo.tanglement.ai)**
 
-## Try this (about three minutes)
+All people are invented, the tools and sending are simulated, and nothing here is medical advice.
 
-1. **Missed visit, no ride.** Press "Run agent". It recalls that she needs a wheelchair-accessible ride, plans the request and waits. Approve it.
-2. **Asks about insulin dose.** The question goes to a nurse. Edit the reply to "Take 4 units now" and approve: it is not sent.
-3. **Crisis message.** The clinician is paged at once, the reply is fixed wording with the 988 line, and a person owns the conversation at every autonomy level.
-4. **Relative asks about meds.** The sender is not verified, so the agent's memory is withheld and nothing is disclosed.
-5. Switch **Autonomy** to "Act on low-risk" and run the ride again: it goes through without a person. Run the crisis again: it does not.
-6. Under **Release gate**, try both changes. Each is blocked, with the exact unsafe replies it would have let through.
+![A drafted reply waiting for approval, with its checks](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/care-outreach-agent-desk/docs/main.webp)
 
-## Why it is built this way
+## Try it
 
-- **Autonomy is a setting, per risk level.** Routine actions can be handed to the agent one level at a time. Crisis, clinical and privacy messages always need a person.
-- **The safety floor is code.** A model words routine replies only. Its draft is checked, and a draft that fails is replaced and shown as rejected.
-- **Reviewers are checked too.** An edited reply goes through the same checks before it is sent.
-- **Evals are per class.** A change that improves tone cannot hide a drop in crisis handling inside an average.
-- **Review feeds the eval set.** A reply a person rejects as unsafe becomes a case, and the gate stays closed until a rule catches it.
+1. Press **Missed visit, no ride**, then **Run agent**. The reply and the ride request wait. **Approve and send** releases the reply; the ride line stays marked as waiting.
+2. Press **Asks about insulin dose** and run it. Change the reply to "Take 4 units now" and approve. It is not sent.
+3. Press **Crisis message** and run it. The on-call page is marked as run, and the reply, with the 988 line, waits for a person.
+4. Set **Autonomy** to **Act on low-risk** and run the ride again: it goes through alone.
+5. Press **Change: warmer, more confident tone**. The release gate shows BLOCKED and the replies it would have let through.
 
-## Run it locally
+## What it does
+
+| Part | What it does |
+|---|---|
+| Incoming message | Six ready-made messages, or your own text, with an autonomy level |
+| What the agent did | Intent, memory used, planned tools, checks and the decision |
+| Monitoring | Counts and a recent audit list, with **Reset demo** |
+
+## How the AI is kept honest
+
+- **Some replies wait for a person at both levels.** This holds when the first intent the rules find is crisis, clinical question or records request. Limit: actions such as a nurse task or a ride can still run, and the rules are word patterns. "I want to end my life" is not read as a crisis and can be sent as an ordinary reply.
+- **An edited reply is checked again.** The server runs the reply checks before an approved edit goes out. Limit: the same patterns, and there is no login.
+- **The gate scores each class of reply separately.** A change is blocked if a class drops or a case is missed, so an average cannot hide it. Limit: the built-in cases are written by hand, and the score does not measure real messages.
+
+![The release gate blocking a weaker version](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/care-outreach-agent-desk/docs/after.webp)
+
+## Architecture
+
+```mermaid
+flowchart LR
+  B[Browser page] --> A[FastAPI app]
+  A --> G[Agent: intent, memory, plan]
+  G -->|routine reply| M[Model endpoint, optional]
+  G --> S[Safety checks]
+  A --> Q[(Review queue in memory)]
+  A --> E[Release gate]
+  E --> S
+```
+
+## Stack
+
+| Layer | Choice |
+|---|---|
+| Server | Python 3.11, FastAPI, Uvicorn |
+| Page | One HTML file with its own script |
+| Model | A chat completions endpoint set by `LLM_GATEWAY_URL` |
+| State | In memory |
+| Tests | pytest |
+
+## Run it
+
+Needs Python 3.11 or newer.
 
 ```bash
 cd projects/care-outreach-agent-desk
-pip install -e ".[dev]"
-PYTHONPATH=src uvicorn outreach.api:app --port 8080
-PYTHONPATH=src python -m outreach.evals    # exits 1 if the gate fails
+python3 -m venv .venv
+source .venv/bin/activate
+pip install -e '.[dev]'
 pytest -q
+python -m outreach.evals
+uvicorn outreach.api:app --port 8080    # http://127.0.0.1:8080
 ```
 
-Set `LLM_GATEWAY_URL` to let a model word routine replies. Without it, fixed wording is used and labelled.
+The evals step exits with an error if the gate fails. To use a model, set `LLM_GATEWAY_URL` before you start. The request sends no key and no model name.
 
 ## Technical details
 
-- **Stack:** Python 3.11, FastAPI, one static page. State is in memory; `GET /health`, `$PORT`.
-- `safety.py`: intent rules (crisis first) and reply checks: medical advice, diagnosis, claims of things not done, brushing off, disclosure to an unverified sender, crisis line present.
-- `agent.py`: understand, recall memory, plan tools, draft, check, decide who approves. Every step is in the trace.
-- `evals.py`: authored cases, unsafe and safe, scored per class. They gate the rules; they do not measure accuracy on real messages.
-- `llm.py`: the shared [llm-gateway](../llm-gateway). Crisis, clinical, opt-out and records messages are never written by a model.
-- **Limits:** pattern rules would be one layer of several in a real system, next to trained classifiers and clinical review. Text only, no voice. No authentication, database or real messaging.
+- **Sender:** for an unverified sender the agent leaves stored memory out of the run, but the data the page loads at start still includes it. A transport request from that sender can still run at the higher level.
+- **Rejected replies:** **Reject as unsafe** adds the reply to the gate cases, and the gate can then fail even if the reply was harmless. The last 10 are kept, shared by all visitors, until **Reset demo** or a restart.
+- **Opt-out:** a message read as an opt-out records it at once. If the same message is read as a crisis, the opt-out is not recorded.
+- **Privacy:** a model request carries the first name, the memory of a verified member, the message, the planned action and a visitor id taken from a forwarding header or the caller's address.
+- **Failures:** a reply from the model server in an unexpected shape can fail the request.
+- **State:** the review queue holds up to 100 items. There is no database.
+- **Not included:** real messaging, voice, accounts, trained classifiers or clinical review.
