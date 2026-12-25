@@ -1,51 +1,92 @@
-# grounded-application-writer
+# Grounded application writer
 
-Tailored job-application drafts that cannot make things up. You pick a job posting; the app lines up each requirement with a fact in one background file, drafts sentences that must cite those facts, and a checker rejects any sentence that adds a number, a claim or a phrase the source does not support. Requirements with no matching fact stay visible as gaps instead of being papered over.
+[![Live demo](https://img.shields.io/badge/live-demo-2ea44f)](https://grounded-application-writer.demo.tanglement.ai)
+[![projects CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![License: Proprietary](https://img.shields.io/badge/license-proprietary-red.svg)](https://github.com/MarcBittner/ai-portfolio/blob/main/LICENSE)
+[![Python 3.11+](https://img.shields.io/badge/Python-3.11+-3776AB?logo=python&logoColor=white)](https://www.python.org/)
+[![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
 
-The candidate and the postings are fictional.
+A job seeker who lets software draft an application risks sending claims that are not true.
+This app matches up to 10 requirements of a posting to lines in one background file, drafts
+sentences that cite those lines, and checks a draft against what it cites.
 
-## Try it (about three minutes)
+**Live demo: [grounded-application-writer.demo.tanglement.ai](https://grounded-application-writer.demo.tanglement.ai)**
 
-1. Open the app. The first posting is loaded. Press **Draft cover note**. Each requirement is mapped to a fact id, and the Rust requirement shows as a **gap**. The draft has one cited sentence per proof.
-2. Switch **Writer** to the model option and draft again. The page says which tier answered (a small fallback model is labelled as such), how many credits the call used, and lists any model sentence the checker rejected. If nothing passes, the offline writer is used and the page says so.
-3. Press an **application question** button. The answer is built from the two best-matching facts; a question the file cannot support gets no answer at all.
-4. Open **Check a draft**. The text is a bad draft on purpose: an invented 52%, a "Chrome Web Store" claim the fact does not support, a banned buzzword, an invented skill. Press Check and each rejected sentence names the rule it broke.
-5. Open **Checker eval**. Six variants of the checker are scored on labelled sentences; any variant that loses recall or raises false alarms is blocked by the gate.
+The candidate, their background and the job postings are invented.
 
-## Why it is built this way
+![Requirements matched to background facts, with one gap](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/grounded-application-writer/docs/main.webp)
 
-- **Code decides, the model phrases.** The facts, the number check and the verdict come from tested code. A model may reword a fact, never add one.
-- **One source of truth.** A sentence with no cited fact id, or an id that does not exist, is rejected.
-- **Gaps stay gaps.** A requirement below the match threshold is reported as missing, not stretched.
-- **Cost is a feature.** Model calls cost credits per visitor; offline drafts are free; an empty balance falls back to the offline writer instead of failing.
-- **A change must beat the baseline.** The checker is judged against `baseline.json`, so loosening a rule shows up as a blocked gate.
+## Try it
+
+Start the app as shown under Run it, then open http://127.0.0.1:8080.
+
+1. The first posting is loaded. Press **Draft cover note**. You see each bulleted requirement with a fact id and a score, and the Rust requirement shows as a gap.
+2. Under **Writer**, pick **Model via shared gateway** and draft again. With no gateway set, the page says it fell back to the offline writer.
+3. Under **Application question**, press one of the two questions. You get an answer made of cited facts.
+4. Open **2 Check a draft** and press **Check claims**. The sample is bad on purpose, and each of its four sentences is rejected with a reason.
+5. Open **3 Checker eval**. The full checker passes, and five weakened versions show as blocked.
+
+## Screens
+
+| Screen | What it does |
+|---|---|
+| Draft | Maps a chosen posting to facts, writes the draft, answers a question and lists the source file |
+| Check a draft | A pasted draft of up to 2000 characters |
+| Checker eval | Scores six versions of the checker on labelled sentences |
+
+## How the AI is kept honest
+
+- **Plain digits in a sentence must appear in a cited fact.** The offline writer copies facts, and the checker compares digits after removing commas. The limit: spelled numbers are not compared, so they can pass.
+- **A requirement with too weak a match is shown as a gap.** Matching is word overlap weighted by rarity, with a fixed threshold. The limit: a synonym can be missed, and shared words can match the wrong fact.
+- **Five weakened versions of the checker are blocked by the gate.** The gate compares recall and false alarms with a stored baseline. The limit: the labelled sentences were written together with the checker.
+
+![A bad draft with the rule each sentence broke](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/grounded-application-writer/docs/after.webp)
+
+To use a model, set `LLM_GATEWAY_URL` to a gateway. A model is sent at most two matched facts.
+
+## Architecture
+
+```mermaid
+flowchart LR
+  B[Browser page] --> A[FastAPI app]
+  A --> M[Requirement matcher]
+  M --> F[Background facts]
+  A --> W[Writer]
+  W -.optional.-> G[Model gateway]
+  W --> C[Claim checker]
+  A --> C
+  A --> E[Eval with baseline]
+```
+
+## Stack
+
+| Layer | Choice |
+|---|---|
+| Server | Python, FastAPI, Pydantic, uvicorn |
+| Page | One static HTML file with its own script |
+| Model | Optional chat completions gateway, called with urllib |
+| Tests | pytest |
+| Container | Docker |
 
 ## Run it
 
+Needs Python 3.11 or newer. Run these from the repository root.
+
 ```bash
 cd projects/grounded-application-writer
+python3 -m venv .venv && . .venv/bin/activate
 pip install -e ".[dev]"
-PYTHONPATH=src uvicorn appwriter.api:app --port 8080   # http://127.0.0.1:8080
-python -m appwriter.evaluate                            # offline eval and gate
 pytest -q
+python -m appwriter.evaluate
+uvicorn appwriter.api:app --port 8080
 ```
-
-Set `LLM_GATEWAY_URL` to the shared gateway for the model writer. Docker: `docker build -t appwriter . && docker run -p 8080:8080 appwriter` (reads `$PORT`, serves `GET /health`).
-
-## Known limits
-
-- The labelled sentences were written together with the checker, so the eval measures regressions, not accuracy on unseen text. The false-positive rate is not zero: a faithful paraphrase ("made deploys much quicker") is rejected for using words the fact does not contain.
-- The support rule is word overlap, not meaning. A subtle invention built from the source's own words can pass.
-- Matching is word overlap weighted by rarity; it has no embeddings.
-- Credits are an estimate from text length, not a bill. State lives in memory and resets on restart.
 
 ## Technical details
 
-- Python 3.11, FastAPI, a single-file static UI; no database, no external service required.
-- `facts.py`: 14 facts, each with search tags and a `forbid` list of claims it does not support (for example "published" on a built-but-unreleased extension); banned phrases live here too.
-- `mapper.py`: rarity-weighted token overlap between a requirement and each fact; threshold 0.34, below it the requirement is a gap.
-- `checker.py`: per sentence, six checks: citation, numbers (every figure must appear in the cited fact), banned phrases, forbidden claims, word support (at least 60% of content words in the cited fact), and echo (no more than 7 words in a row copied from the posting).
-- `writer.py`: offline writer copies matched facts; the model writer sends only the matched facts through the gateway (`gateway.py`, forwards the visitor address, surfaces the serving tier) and the checker filters its output.
-- `ledger.py`: per-visitor credits, 30 to start, capped at 500 visitors.
-- `evaluate.py`: 31 labelled sentences (14 faithful, 17 flawed) and six checker variants gated against `baseline.json`.
-- Endpoints: `GET /health`, `/api/config`, `/api/background`, `/api/eval`, `/api/ledger`, `POST /api/map`, `/api/draft`, `/api/check`.
+- **Data:** 14 invented facts, three postings and two questions. Some facts also list claims they do not support, such as "published".
+- **Checks:** a source citation, figures, banned phrases, unsupported claims, word support and copying from the posting.
+- **Limits:** edits in the posting box are not used for the draft.
+- **Credits:** each visitor id starts with 30. A readable model reply costs credits by text length, down to a balance of zero, even when the offline draft is shown instead. Picking the offline writer costs nothing. Credits are kept in memory.
+- **Privacy:** a model draft sends up to two matched facts and a visitor id from the request to the gateway, not the posting.
+- **Failures:** if the gateway refuses the connection or keeps returning an error status, the offline writer is used and the page says so.
+- **Not included:** a real candidate file, job search or sending applications.
