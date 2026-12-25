@@ -9803,5 +9803,180 @@
     "name": "yocto-cve-waiver-recheck",
     "tag": "Embedded Linux teams waive CVEs with a reason, such as \"that kernel option is off\". The scanner goes on believing the reason after a later build switches the option on.",
     "url": "https://yocto-cve-waiver-recheck.demo.tanglement.ai"
+  },
+  {
+    "name": "accumulator-cutover-rehearsal",
+    "tag": "A health plan keeps what each member has paid toward the deductible in an old service, and clinics ask it all day.",
+    "url": "https://accumulator-cutover-rehearsal.demo.tanglement.ai"
+  },
+  {
+    "name": "bounty-bug-sibling-hunt",
+    "tag": "A researcher reports a bug in one tool of an AI assistant: it let one company read another company's document.",
+    "url": "https://bounty-bug-sibling-hunt.demo.tanglement.ai"
+  },
+  {
+    "name": "chart-model-swap-desk",
+    "tag": "A language model reads patient notes and answers clinical questions. A cheaper, faster one is on offer.",
+    "url": "https://chart-model-swap-desk.demo.tanglement.ai"
+  },
+  {
+    "name": "client-books-assistant",
+    "tag": "A relationship manager at a bank wants to know what changed at a business client without digging through its books.",
+    "url": "https://client-books-assistant.demo.tanglement.ai"
+  },
+  {
+    "name": "coach-reply-release-gate",
+    "tag": "A new version of an AI health coach can sound better on average and still be unsafe for a few members.",
+    "url": "https://coach-reply-release-gate.demo.tanglement.ai"
+  },
+  {
+    "name": "cobol-abend-restart-desk",
+    "tag": "A nightly COBOL job stops halfway through a payment file. Finding the bad record is the easy part.",
+    "url": "https://cobol-abend-restart-desk.demo.tanglement.ai"
+  },
+  {
+    "name": "cve-reach-proof-desk",
+    "tag": "A company runs web services, call servers and thousands of home phones. When a security hole in a library becomes public, someone has to say within hours what it reaches and later prove that it is fixed.",
+    "url": "https://cve-reach-proof-desk.demo.tanglement.ai"
+  },
+  {
+    "name": "data-program-steering-package",
+    "tag": "Four things go wrong on a client's data platform in one week, and each answer changes the others.",
+    "url": "https://data-program-steering-package.demo.tanglement.ai"
+  },
+  {
+    "name": "deployment-aware-security-answers",
+    "tag": "An architect at a software vendor answers security questionnaires for several large customers.",
+    "url": "https://deployment-aware-security-answers.demo.tanglement.ai"
+  },
+  {
+    "name": "discount-stack-launch-check",
+    "tag": "An online shop launches a discount on Friday. It adds up with the subscription price and the welcome code, and some orders sell below cost.",
+    "url": "https://discount-stack-launch-check.demo.tanglement.ai"
+  },
+  {
+    "name": "flux-explanation-tieout",
+    "tag": "At month end, accountants must say why each cost changed. An AI agent can write that in seconds, and it sounds right even when it is wrong.",
+    "url": "https://flux-explanation-tieout.demo.tanglement.ai"
+  },
+  {
+    "name": "game-night-release-desk",
+    "tag": "A streaming and ticketing team wants to release a new GraphQL API before Friday's games. The new apps are ready for it, but phones and TVs keep old versions for months.",
+    "url": "https://game-night-release-desk.demo.tanglement.ai"
+  },
+  {
+    "name": "home-care-model-switch",
+    "tag": "A cheaper AI model can look nearly as good as the live one on average and still miss a hospice patient's morphine.",
+    "url": "https://home-care-model-switch.demo.tanglement.ai"
+  },
+  {
+    "name": "k8s-task-grader-audit",
+    "tag": "A Kubernetes task that trains or tests an AI is only as good as its grader. If the grader accepts a wrong NetworkPolicy, the model learns the mistake.",
+    "url": "https://k8s-task-grader-audit.demo.tanglement.ai"
+  },
+  {
+    "name": "labs-scale-gate-desk",
+    "tag": "A company has more AI pilots than people to finish them. If each one gets a yes, they all crawl.",
+    "url": "https://labs-scale-gate-desk.demo.tanglement.ai"
+  },
+  {
+    "name": "last-decision-day-desk",
+    "tag": "Each team reports green, and the launch is late anyway, because another team slipped. This desk follows the work across teams and tells a program manager which launches will miss their date, who can still save them, and the last day on which that decision helps.",
+    "url": "https://last-decision-day-desk.demo.tanglement.ai"
+  },
+  {
+    "name": "late-label-retrain-desk",
+    "tag": "A model scores a trade today, but a dispute may be filed 90 days later. Until then the newest cases look better than they are, drift alarms fire for the wrong reason, and a retrain learns that risk has gone away.",
+    "url": "https://late-label-retrain-desk.demo.tanglement.ai"
+  },
+  {
+    "name": "local-or-hosted-router",
+    "tag": "A platform team wants engineers' requests to run on a small local model when it is good enough, and on a hosted model when it is not.",
+    "url": "https://local-or-hosted-router.demo.tanglement.ai"
+  },
+  {
+    "name": "msp-internal-ai-roadmap",
+    "tag": "A managed service provider looks after IT for clinics, lenders and investment firms. It wants AI agents for its own staff, but has to choose which to build first and show that each one is safe on client data.",
+    "url": "https://msp-internal-ai-roadmap.demo.tanglement.ai"
+  },
+  {
+    "name": "old-app-version-release-planner",
+    "tag": "A website changes in minutes, but phones keep an old app version for weeks. When the API or the AI assistant starts to answer in a new way, a screen on those phones can break.",
+    "url": "https://old-app-version-release-planner.demo.tanglement.ai"
+  },
+  {
+    "name": "plant-cutoff-decision-desk",
+    "tag": "It is ten past two at night and there is malware on the office PCs of a factory. Pull the plug between IT and the plant, and lines stop.",
+    "url": "https://plant-cutoff-decision-desk.demo.tanglement.ai"
+  },
+  {
+    "name": "position-alarm-gap-finder",
+    "tag": "A driverless vehicle must know where it is, or raise an alarm when it does not. Fault tests can all pass while a fault between them moves the vehicle metres away with no alarm.",
+    "url": "https://position-alarm-gap-finder.demo.tanglement.ai"
+  },
+  {
+    "name": "quality-spend-replay-desk",
+    "tag": "AI writes code faster than teams can review, test and release it. This desk helps the head of quality and developer experience decide where next quarter's engineer-weeks go.",
+    "url": "https://quality-spend-replay-desk.demo.tanglement.ai"
+  },
+  {
+    "name": "read-each-call-once",
+    "tag": "Five product teams each send the same phone call to a model, with five prompts. The company pays five times, and the teams do not agree whether the caller booked.",
+    "url": "https://read-each-call-once.demo.tanglement.ai"
+  },
+  {
+    "name": "release-gate-rule-replay",
+    "tag": "A quality leader wants one release gate for seven care teams. Too loose, and defects reach patients.",
+    "url": "https://release-gate-rule-replay.demo.tanglement.ai"
+  },
+  {
+    "name": "research-desktop-release-planner",
+    "tag": "Analysts work inside remote desktops that run on a company's own servers and reach the internet through a gateway in the cloud.",
+    "url": "https://research-desktop-release-planner.demo.tanglement.ai"
+  },
+  {
+    "name": "retriever-ab-test-gate",
+    "tag": "A recommendation team trains several new models that find posts for people. Only one can go into a live test this week.",
+    "url": "https://retriever-ab-test-gate.demo.tanglement.ai"
+  },
+  {
+    "name": "robot-install-week-planner",
+    "tag": "A robot install is stuck at a customer's plant. The lead must send somebody, and whoever goes leaves another customer waiting.",
+    "url": "https://robot-install-week-planner.demo.tanglement.ai"
+  },
+  {
+    "name": "security-tool-action-bridge",
+    "tag": "A security engineer lets an AI agent act on the company's security tools. The agent says \"isolate this laptop\", but each tool knows the laptop by another name, and a reused name can cut the wrong person off.",
+    "url": "https://security-tool-action-bridge.demo.tanglement.ai"
+  },
+  {
+    "name": "session-theft-containment-desk",
+    "tag": "A security engineer on call finds that someone copied a signed-in session and uses it from another machine.",
+    "url": "https://session-theft-containment-desk.demo.tanglement.ai"
+  },
+  {
+    "name": "shopping-agent-listing-check",
+    "tag": "An AI agent shops on Chinese offers for a customer in the US. A title says waterproof, the fabric line says splash proof, and the wrong jacket is on its way.",
+    "url": "https://shopping-agent-listing-check.demo.tanglement.ai"
+  },
+  {
+    "name": "spreadsheet-override-rules",
+    "tag": "When a team spreadsheet is replaced by an app, developers copy the formulas. The rules people only ever typed over the formulas get lost.",
+    "url": "https://spreadsheet-override-rules.demo.tanglement.ai"
+  },
+  {
+    "name": "tv-airing-restatement-ledger",
+    "tag": "A TV buyer reports a week of spend to a client. Then stations send their airing logs late, twice, or corrected, and the total moves.",
+    "url": "https://tv-airing-restatement-ledger.demo.tanglement.ai"
+  },
+  {
+    "name": "wifi7-upgrade-readiness-desk",
+    "tag": "A customer has approved new Wi-Fi and hopes to keep the switches they own. This app is for the network systems engineer who has to answer that.",
+    "url": "https://wifi7-upgrade-readiness-desk.demo.tanglement.ai"
+  },
+  {
+    "name": "workspace-m365-cutover",
+    "tag": "A company is moving its mail, calendars and files from Google Workspace to Microsoft 365. The person running the move needs to know what will break, who goes which night, and whether everything arrived.",
+    "url": "https://workspace-m365-cutover.demo.tanglement.ai"
   }
 ]
