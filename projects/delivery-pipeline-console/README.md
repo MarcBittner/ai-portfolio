@@ -37,11 +37,11 @@ Then choose `ledger-worker` under **Pipeline** and open **Template and controls*
 
 ## Why it is built this way
 
-- **A saving is computed from the pipeline's own graph.** Each change is applied to a copy of the template and the longest dependency chain is worked out again. The limit: step times are numbers written in the template, not measurements.
+- **A saving is computed from the pipeline's own graph.** Each change is applied to a copy of the template and the longest dependency chain is worked out again. The limit: step times are not measurements. They come from the template, capped at 1800 seconds, with 60 where none is written.
 - **A retry runs the failed step alone.** The workflow waits for a person after a step fails, then schedules that step again. The limit: the state lives in the Temporal server, and the development server used here does not keep it through a restart.
 - **A repeated delivery of a step counts once.** A step records a key of run and step when it applies, and a second delivery is marked as ignored. The limit: the key is kept in the program's memory, and the effect is simulated.
-- **The author of a change cannot approve it.** The workflow compares names, ignoring case and spaces at the ends, so a direct API call is refused too and the refusal is recorded. The limit: names are not authenticated, so the author can type another one.
-- **The record shows edits.** Each event carries the hash of the one before it, so a changed record breaks the chain at a numbered point. The limit: cutting records off the end, or rewriting every hash, is not detected.
+- **The author of a change cannot approve it.** While a step waits for approval, the workflow refuses the author's name, ignoring case and spaces at the ends, and records the refusal. The limit: names are not authenticated, so the author can type another one.
+- **The record shows edits.** Each event carries a hash over its fields and the previous hash, so editing a stored field and leaving the hashes alone fails at a numbered record. The limit: recomputed hashes or records cut off the end can go undetected, and unknown fields are ignored.
 
 ![A finished run with its timeline and evidence record](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/delivery-pipeline-console/docs/after.webp)
 
@@ -83,8 +83,8 @@ go run ./cmd/server          # http://localhost:8080
 ## Technical details
 
 - **Templates:** one DAG entrypoint over `container` and `suspend` templates, with `dependencies`, `retryStrategy.limit` and `activeDeadlineSeconds`. Timings and proposed changes are annotations that start with `ci.dev/`. No Argo cluster or pods are involved, and `activeDeadlineSeconds` is checked but not enforced.
-- **Controls:** an approval before production, images with a version tag or digest, no written value in variables named like tokens, secrets, passwords or API keys, deadlines, and no blind retry of a production deploy. Production is recognized by the step's name. Only errors block a run; deadline and retry findings are warnings. These checks do not make a system compliant.
+- **Controls:** an approval before production, no image that is untagged or tagged `latest` unless it has a digest, no written value in variables whose names contain `TOKEN`, `SECRET`, `PASSWORD` or `API_KEY`, deadlines, and no retries on a production step whose name starts with `deploy`. Production is recognized by the step's name. Only errors block a run; deadline and retry findings are warnings. These checks do not make a system compliant.
 - **Time:** one pipeline second lasts 12 ms.
 - **Privacy:** there is no sign-in, and visitors share the runs.
-- **Limits:** the last 40 runs are listed. A new run is refused while 6 are running. A stopped worker is started again after 90 seconds. A step gets at least 3 attempts, even with no retry strategy.
+- **Limits:** the last 40 runs are listed. A new run is refused when 6 of the listed runs are running, but simultaneous starts can pass. A stopped worker is started again after 90 seconds. A step gets at least 3 attempts, even with no retry strategy.
 - **Settings:** `TEMPORAL_ADDRESS` uses an existing Temporal server, `TEMPORAL_CLI` an installed binary, `PORT` the port.
