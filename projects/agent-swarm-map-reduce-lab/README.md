@@ -1,50 +1,93 @@
-# agent-swarm-map-reduce-lab
+# A lab that measures what many AI agents find, and at what cost
 
-[![CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![Live demo](https://img.shields.io/badge/live-demo-2ea44f)](https://agent-swarm-map-reduce-lab.demo.tanglement.ai)
+[![projects CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![License: Proprietary](https://img.shields.io/badge/license-proprietary-red.svg)](https://github.com/MarcBittner/ai-portfolio/blob/main/LICENSE)
+[![Python](https://img.shields.io/badge/Python-3776AB?logo=python&logoColor=white)](https://www.python.org/)
+[![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
 
-![the routed swarm run on a 6,300-line expense ledger](docs/screenshot.png)
+A finance team wants to know whether splitting an expense audit among hundreds of AI agents
+finds more, and what each real finding costs. This lab runs four ways of doing it and scores them.
 
-What happens when one agent and one trace stop being enough? Here 120 to 700 agents fan out over a ledger of 6,300 invented expense lines. Each agent sees one slice and returns partial findings. An orchestrator merges the partials, removes duplicates, votes, verifies, ranks, and decides when more agents have stopped helping. The page then scores each way of running the swarm against the answer key, so you can see precision, recall and the cost of each true finding without reading a single trace.
+**Live demo: [agent-swarm-map-reduce-lab.demo.tanglement.ai](https://agent-swarm-map-reduce-lab.demo.tanglement.ai)**
 
-The answer key is a policy written as code (duplicate charge, split purchase, restricted merchant, meal over the cap). The worker agents are simulated with stated accuracy and price assumptions, so every run is free and reproducible. The adjudication step uses a real model through the shared gateway.
+The ledger, people and merchants are invented. The worker agents are simulated.
 
-**Live:** https://agent-swarm-map-reduce-lab.demo.tanglement.ai
+![The full strategy run, with scores and a table of waves](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/agent-swarm-map-reduce-lab/docs/main.webp)
 
-## Try it in three minutes
+## Try it
 
-1. The page opens on the full strategy already run (**4. Shard by employee, small agents, early stop, large verifier**): about 95% of the real violations found at about 94% precision. The wave table shows candidates growing while true findings flatten, and the run stopping after wave 5 because the last wave added under 8% new consensus findings.
-2. Press **2. Swarm of small agents, any flag counts**. Same models, split by ledger order and no vote: precision 29%, and most duplicates and split purchases are missed because the two lines that prove them landed on different agents.
-3. Press **Compare all four**. Mean over three ledgers, with the regression gate: the routed run beats a single large agent on F1 and costs less.
-4. Press **Adjudicate 3 disputed findings**. The findings only one agent flagged go to a real model, which says violation or ok for each. The tier that answered is shown. A small CPU model will sometimes disagree with the rule engine: that is visible, not hidden. **Write the summary** asks the model for two sentences and replaces them with a template if it states a number that is not in the computed facts.
+1. Open the page. It runs the fourth strategy on 6,329 expense lines. You see precision (how many flags are right), recall (how many violations were found) and "stopped early after wave 5".
+2. Press **Swarm of small agents, any flag counts**. Precision falls to 0.289, and most duplicate charges and split purchases are missed.
+3. Press **Compare all four (3 ledgers each)**. A table shows the average of each strategy and whether the pass checks hold.
+4. Press **Adjudicate 3 disputed findings**. A real model is asked for violation or ok on three lines, shown next to the rule's answer. Then press **Write the summary**.
 
-## Why it is built this way
+A shared model answers step 4, so it can be slow, wrong or unavailable.
 
-- How the work is split matters more than how many agents run. Sharding by employee keeps related lines together, so duplicates and split purchases become findable.
-- One agent's flag is a hint. Votes across waves, then a stronger verifier on the candidates, turn hints into findings.
-- More agents help until they do not: each extra wave adds mostly noise. The early stop rule is explicit and its effect on cost is on the page.
-- Quality is measured against ground truth that code produces, so there is no need to read traces to know whether a change helped.
-- Code decides, the model advises. The rule engine is the truth; model replies are labelled with the tier that wrote them and checked before they are shown.
+## What it does
+
+| Part of the page | What it does |
+|---|---|
+| Run a strategy | Scores one strategy, with waves, class counts, misses and false alarms |
+| Compare all strategies | Averages four strategies over three ledgers and applies pass checks |
+| Ask a real model about three disputed findings | Gets a second opinion on lines that a single agent flagged |
+| Write the summary | Asks the model for at most two sentences on which strategy did best |
+
+The four strategies are: large agents on consecutive slices; small agents where one flag is enough; small agents split by employee that vote; and the full version with up to eight waves and a large checking step.
+
+## How the AI is kept honest
+
+- **Code decides what counts as a violation.** Four rules define duplicate charges, split purchases, restricted merchants and meals over the cap. Each score compares a strategy with their output.
+- **The swarm is a simulation, and it reads the answer key.** Workers and the checking step are seeded coin tosses weighted by stated accuracy rates. The results show how the orchestration behaves under those assumptions, not how a real model performs.
+- **A real violation is found only if one slice holds the proof.** A duplicate or split purchase needs its proving lines in the same slice. Splitting by employee keeps their lines together, up to 70 lines; a longer history is cut.
+- **The full strategy stops on a written rule.** From the third wave, it stops when newly confirmed lines (flagged twice or more) are under 8% of the confirmed total, or none are confirmed. It runs at most eight waves. Cost and time are modelled from a price table.
+
+![The comparison of four strategies with the pass checks](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/agent-swarm-map-reduce-lab/docs/after.webp)
+
+## Architecture
+
+```mermaid
+flowchart LR
+  D[Seeded ledger] --> K[Policy rules: answer key]
+  D --> O[Orchestrator: slices, waves, votes]
+  O --> W[Simulated workers and checker]
+  K --> W
+  W --> R[Scores]
+  K --> R
+  R --> A[FastAPI app] --> P[Page]
+  A -.->|disputed lines and summary| G[Model gateway]
+```
+
+## Stack
+
+| Layer | Choice |
+|---|---|
+| App | Python 3.11 or newer, FastAPI, Pydantic, Uvicorn |
+| Fan-out | `asyncio`, at most 64 agents at a time in a wave |
+| Page | One static HTML file with inline script |
+| Models | Simulated workers; a gateway set by `LLM_GATEWAY_URL` for opinions and the summary |
+| Tests | pytest |
 
 ## Run it
 
+Needs Python 3.11 or newer and network access to install packages.
+
 ```bash
 cd projects/agent-swarm-map-reduce-lab
+python3 -m venv .venv && . .venv/bin/activate
 pip install -e ".[dev]"
-uvicorn swarm.api:app --port 8070      # open http://127.0.0.1:8070
 pytest -q
-python -m swarm.evaluate               # rewrites eval-report.md, exit 1 if the gate fails
+python -m swarm.evaluate   # rewrites eval-report.md, exits 1 if a check fails
+uvicorn swarm.api:app --port 8070
 ```
 
-Set `LLM_GATEWAY_URL` to an OpenAI-compatible gateway to enable step 4. Without it the page says no model answered and everything else still works.
+Set `LLM_GATEWAY_URL` to a gateway that serves `/v1/chat/completions` without a key to enable step 4.
 
 ## Technical details
 
-- **Ledger** (`data.py`). About 6,300 lines over 120 employees and 60 days: ordinary spend plus planted duplicates, split purchases, restricted merchants and over-cap meals, and look-alikes that are legitimate (approved dinners, monthly subscriptions repeating 30 days apart). Seeded; seeds 7, 11 and 23 are used.
-- **Policy** (`policy.py`). The four rules, applied to every line. This is the ground truth. A violation carries its evidence lines (a duplicate needs both charges, a split purchase needs the whole group).
-- **Worker agents** (`agents.py`). A worker sees one shard. A violation is findable only if all its evidence is in the shard; then it is found with the tier's recall, reduced when the shard is larger than 40 lines. Look-alike lines draw false alarms at a higher rate. Outcomes are seeded per (seed, agent, line), so results do not depend on scheduling order. Tier recall, false-alarm rates, prices and latencies are assumptions, not measurements of any real model; the point is the orchestration, and the numbers will change if the assumptions do.
-- **Orchestrator** (`orchestrator.py`). `asyncio` fan-out bounded by a semaphore (64 agents in flight), waves of agents over the same shards, vote counting, an optional large-model verifier over candidates, and the early-stop rule (stop when a wave adds under 8% new consensus findings, at least 3 waves). Wall time is the modelled makespan of the agents on 64 workers. Cost uses an illustrative price per 1,000 tokens; totals are summed with `math.fsum`.
-- **Strategies.** single large agent per slice; small agents with any flag counting; shard by employee with a 2-of-3 vote; shard by employee with up to 8 waves, early stop and verifier.
-- **Eval** (`evaluate.py`, `eval-report.md`). Mean over three ledgers. Gate: routed F1 above naive and single, routed recall and precision at least 0.90, routed cheaper than single. Because the workers are simulated, this checks the orchestration logic and the stated assumptions, not any production model.
-- **Model path** (`llm.py`). Two kinds of call to `{LLM_GATEWAY_URL}/v1/chat/completions`: an advisory verdict on a disputed line (`max_tokens` 40) and a two-sentence summary (80, numbers checked against the facts). Offline, busy and unreachable gateways are reported as "no model answered". Guided inputs are fixed, so the gateway cache serves them.
-- **Limits.** Simulated workers; one policy and one ledger shape; no agent-to-agent communication, retries or budget caps; no persistence.
-- **Hosting.** One container, 384 MB, no database. Python 3.11, FastAPI, one static page.
+- **Privacy:** the page takes no typed text. A gateway receives instructions, invented ledger lines or scores, and a caller address taken from the request.
+- **Ledger:** 6,000 ordinary lines plus planted violations and innocent look-alikes, such as approved dinners and monthly subscriptions. 120 employees, 60 days.
+- **Disputed lines:** for a real violation, the model also gets up to two other lines that prove it, taken from the answer key. A false alarm gets none, so this is not a blind test.
+- **Without a model:** with no gateway set, the page says no model answered.
+- **Pass checks:** the full strategy must beat two others on F1 (precision and recall combined), reach 0.90 precision and recall, and cost less than large agents.
+- **Limits:** one policy and one ledger shape, no messages between agents, no retries. The web app saves nothing to disk.
