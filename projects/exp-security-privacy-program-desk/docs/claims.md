@@ -20,6 +20,8 @@
 
 ## Not run
 
+- The live-demo steps listed below were done by the earlier session of this batch. The session that finished the batch could not reach the live address (its network refuses the host).
+
 - Nothing skipped in Try it: all five steps were done on the live demo. The CSV download link was not clicked in the browser.
 - The Run it block was run in a copy of the folder in a scratch directory.
 - The Dockerfile was not built.

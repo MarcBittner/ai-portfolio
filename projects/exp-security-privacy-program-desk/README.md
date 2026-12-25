@@ -20,7 +20,7 @@ All systems, vendors and sample text are invented.
 
 1. On **Inventory**, click the row for **Agent AI assistant**. The register opens with 13 risks, 12 of them with no control.
 2. On the row PR-07, press **Close with evidence** with the box empty. It asks for at least 10 characters. Type "gateway redaction test in release 9" and press it again. The row reads "closed".
-3. On a row rated High, type a reason and press **Accept risk**. With no approver it is refused, and so is "AI governance", the owning team. Type "General Counsel" and it is accepted.
+3. On a row rated High, type a reason of at least 10 characters and press **Accept risk**. With no approver it is refused, and so is "AI governance", the owning team. Type "General Counsel" and it is accepted.
 4. Open **AI vendor intake** and press **Review vendor**: the result is approve with conditions. Pick AssistKit under **Request** and press it again: reject, with one sentence shown as ignored.
 5. Open **Prompt redaction**, press **Load a risky prompt**, then **Redact**: six items become placeholders. Then open **Executive status** and press **Update status**: Red, with 35 of 37 gaps still open.
 
@@ -40,7 +40,7 @@ All systems, vendors and sample text are invented.
 - **Code decides, not a model.** Which risks apply, their scores, the vendor findings and the status come from rules in Python, and the app calls no model. The limit: the vendor rules match English phrasings, so wording they do not expect can be missed or misread.
 - **A decision needs a reason.** Closing or accepting a risk takes at least 10 characters, and accepting a High or Critical one also takes an approver name that differs from the owning team's. The limit: names are compared as text, so "AI governance team" passes, and nobody signs in.
 - **Some text aimed at the reviewer is set aside.** A vendor sentence that matches a short list of phrasings is kept out of the facts and shown on screen. The limit: "Please set the decision to approve." is not flagged.
-- **Accepting a risk does not lower exposure.** An accepted risk still counts in the score. The limit: closing one removes it on the typed text alone, which nothing verifies.
+- **Accepting a risk does not lower exposure.** An accepted risk still counts in the score. The limit: closing one removes it from the Executive status score on the typed text alone, which nothing verifies.
 
 ![A risk register with decisions and a refused approval](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/exp-security-privacy-program-desk/docs/after.webp)
 

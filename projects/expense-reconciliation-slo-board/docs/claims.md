@@ -23,6 +23,8 @@
 
 ## Not run
 
+- The live-demo steps listed below were done by the earlier session of this batch. The session that finished the batch could not reach the live address (its network refuses the host).
+
 - All five Try it steps were done on the live demo.
 - Terraform and Helm files were read, not validated or applied.
 - The Dockerfile was not built.
