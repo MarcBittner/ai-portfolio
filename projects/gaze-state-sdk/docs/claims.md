@@ -7,6 +7,7 @@
 - "Some broken input is turned down." | cpp/bindings.cpp:30 | pytest: equal timestamps, a NaN position and a very long recording raise
 - "The limit: under 1.8 seconds of samples gives no window at all." | cpp/gaze.cpp:82 | run() with two samples returned no windows
 - "It answers \"HTTP 200\" with 240 samples accepted." | src/gazestate/static/index.html:125 | browser: 240 samples accepted
+- "Otherwise 11 or more saccades in a window read as visual search, and the rest as reading-like." | cpp/gaze.cpp:61 | read: saccades / 2 s >= 5.5 is 11 or more
 
 ## Not run
 
