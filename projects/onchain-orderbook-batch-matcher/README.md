@@ -1,45 +1,81 @@
-# On-chain order book with batch auctions
+# An order book that trades each block at one price
 
-A Go matching engine that behaves like a blockchain exchange module. Orders wait in a mempool. A block executes them in order, then clears the book once, at a single price for everyone. Every block is hashed, so a second node can replay the log and must get the same hashes. A REST API, a WebSocket stream and a typed Go client sit on top.
+[![Live demo](https://img.shields.io/badge/live-demo-2ea44f)](https://onchain-orderbook-batch-matcher.demo.tanglement.ai)
+[![projects CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![License: Proprietary](https://img.shields.io/badge/license-proprietary-red.svg)](https://github.com/MarcBittner/ai-portfolio/blob/main/LICENSE)
+[![Go 1.22](https://img.shields.io/badge/Go-1.22-00ADD8?logo=go&logoColor=white)](https://go.dev/)
 
-Synthetic market, fictional accounts. No chain is contacted and no funds exist.
+Matching orders one by one rewards whoever arrives first. This app collects orders into blocks, and the trades in a block share one price. It also lets anyone run the history again and check that the result is the same, as a blockchain node would.
 
-## Try it (about three minutes)
+**Live demo: [onchain-orderbook-batch-matcher.demo.tanglement.ai](https://onchain-orderbook-batch-matcher.demo.tanglement.ai)**
 
-1. Press **Queue 4 crossing orders and produce a block**. Two buys and two sells cross. Every trade prints the same price, and that price does not change if the orders arrive in another order.
-2. Press **Send a sell you cannot afford**. That one transaction fails with a reason and the block still lands.
-3. Press **Replay the log**. A fresh engine re-executes every block and every hash matches.
-4. Press **Edit one old order, then replay**. One quantity in an old block changes by one unit. The replay names the first block where the hash diverges, which is the block that was edited.
-5. Press **Benchmark 20,000 orders**. Blocks of 500 orders, orders per second, block p50 and p99, then a replay and an invariant check on the whole run.
+The market and accounts are invented. No blockchain is contacted and no money exists. Visitors share one order book.
+
+![The order book, recent blocks and account balances](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/onchain-orderbook-batch-matcher/docs/main.webp)
+
+## Try it
+
+These steps assume a freshly reset market that no one else is changing, so press **Reset** first.
+
+1. Press **Queue 4 crossing orders and produce a block**. The trades it lists carry the same price.
+2. Press **Send a sell you cannot afford**. That order fails with a reason and the block is still produced.
+3. Press **Replay the log**. A fresh engine runs the blocks again. It reports that the hashes match.
+4. Press **Edit one old order, then replay**. One quantity in a past block changes by one unit and the replay names that block as the first mismatch.
+5. Press **Benchmark 20,000 orders**. When no other benchmark is running, it shows orders per second and block times on a separate engine.
+
+## What it does
+
+| Part | What it does |
+|---|---|
+| Order book | Shows buy and sell levels, updated over a WebSocket |
+| Submit an order | Queues an order, produces a block or resets the market |
+| Recent blocks | Lists the latest blocks with trades, price and hash |
+| Accounts | Shows each account's balances and locked funds |
 
 ## Why it is built this way
 
-- **Frequent batch auction.** Matching order by order rewards whoever is first by a microsecond. Clearing a block at one price removes that edge. The price maximises matched volume; ties go to the smallest imbalance, then the price nearest the last trade, then the lowest price. Inside the clearing price, earlier orders fill first.
-- **Deterministic by construction.** Integer prices and quantities, no floats, no map iteration in any decision, state hashed with a fixed encoding. A node that disagrees is found by the first differing block hash.
-- **Failed transactions are results, not crashes.** Funds are checked when a transaction executes, so a block can hold a rejected order and still be valid.
-- **Invariants are checked after every produced block:** total supply unchanged, locked funds equal what the resting orders need, nothing over-committed, the book never crossed.
-- **The stream never blocks the chain.** A WebSocket subscriber with a full queue misses a message instead of slowing block production.
+- **Trades in a block share one price.** Among the order prices, the one with the most matched volume wins, then the smallest imbalance, then the nearest to the last trade, then the lowest. The limit: time still decides which orders at the same price fill first, and huge quantities can overflow the sums.
+- **The same log gives the same hashes.** Prices and quantities are whole numbers, and orders are sorted before matching. Each block's hash covers the previous hash, its orders, its trades and the balances. The limit: resting orders are not hashed directly.
+- **A failed order does not fail the block.** Funds are checked when the order runs, and the block records the reason. The limit: some very large price times quantity values overflow the check and get through.
+- **A slow listener does not hold up the chain.** A WebSocket subscriber with a full queue misses a message. The limit: that message is not sent again.
 
-## API
+![The replay naming the block that was edited](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/onchain-orderbook-batch-matcher/docs/after.webp)
 
-| Call | What it does |
+## Architecture
+
+```mermaid
+flowchart LR
+  B[Browser] -->|REST| A[api: queue and blocks]
+  K[Go client] -->|REST| A
+  A --> E[engine: match and settle]
+  A --> L[(Block log in memory)]
+  A -->|WebSocket| B
+```
+
+## Stack
+
+| Layer | Choice |
 |---|---|
-| `POST /v1/orders` | queue a limit order (`trader`, `side`, `price`, `qty`) |
-| `DELETE /v1/orders/{id}?trader=` | queue a cancel |
-| `GET /v1/orderbook` | levels, last price, height |
-| `POST /v1/blocks`, `GET /v1/blocks/{height}` | execute the mempool as a block, read a block |
-| `POST /v1/verify[?tamper=1]` | replay the log on a fresh engine |
-| `POST /v1/bench?orders=N` | private benchmark, capped at 50,000 |
-| `GET /v1/stream` | WebSocket: a snapshot on connect, then one message per block |
+| Engine and server | Go 1.22, standard library only, with its own small WebSocket code |
+| Page | One HTML file built into the program with `embed` |
+| Client | A typed Go package in `client/` |
+| Tests | Go tests for pricing, funds, cancels, replay, the API, the stream and the client |
 
-The Go client is in `client/` (`Place`, `Cancel`, `Book`, `ProduceBlock`, `Block`), tested against the real handler.
+## Run it
 
-## Why this fits a Go exchange-protocol role
+Needs Go 1.22 or newer.
 
-The role is Go on a decentralised order book: matcher, trade execution, REST and WebSocket APIs, a Go client. This demo is those pieces in miniature, with the property that matters on a chain, deterministic execution that another node can verify. It does not use the Cosmos SDK, Geth or Solidity; the module boundary (transactions in, a block result and a state hash out) is the same shape.
+```bash
+go test ./...
+go run ./cmd/orderbook   # then open http://localhost:8080
+```
+
+`PORT` changes the port.
 
 ## Technical details
 
-- Go 1.22, standard library only. `internal/engine` (matching, settlement, invariants, replay), `internal/api` (HTTP and a small RFC 6455 server), `client/`, `cmd/orderbook` (embedded single-page UI).
-- Tests: `go test -race ./...` covers uniform clearing price, arrival-order independence, time priority, failed transactions, cancel and release of funds, 200 random blocks with invariants and replay, tamper detection, the HTTP flow, the benchmark, the WebSocket stream and the client.
-- Single process, in-memory state, one market, limit orders only. The log keeps the last 2,000 blocks.
+- **Main API calls:** `POST /v1/orders`, `DELETE /v1/orders/{id}?trader=`, `GET /v1/orderbook`, `POST /v1/blocks`, `GET /v1/blocks/{height}`, `POST /v1/verify`, `POST /v1/bench?orders=N` up to 50,000 and `GET /v1/stream`.
+- **Client:** it can place and cancel orders, read the book, produce a block and read one.
+- **Checks after a block:** total supply, locked funds against resting orders, no overdrawn account and a book that is not crossed. The result is returned with the block.
+- **Limits:** one market, limit orders, state in memory. The log keeps 2,000 blocks, and after it is trimmed a replay is refused until a reset.
+- **Not included:** sign-in, so a caller can trade, cancel or reset as anyone. No signatures and no network of nodes.
