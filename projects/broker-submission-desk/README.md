@@ -35,9 +35,9 @@ All businesses, people and carriers are invented.
 
 ## How the AI is kept honest
 
-- **A value only the model found waits for a person.** It is held for review or as a conflict. The limit: a value the text patterns found on their own is accepted without review, and patterns can be wrong.
+- **A value only the model found is not accepted by itself.** It is held for review or as a conflict, or rejected if its claim fails the check. The limit: a single value from the text patterns that the model does not contradict is accepted without review, and patterns can be wrong.
 - **A model claim needs support in the document.** Its quoted line must be in the text and pass a check against the value, or the patterns must have found the same value. The limit: the check is loose, so a wrong value can get through to review.
-- **Gaps in quotes are computed in code.** The model only words the client note. A draft is checked for dollar amounts, the recommended carrier and a "recommend" before another carrier, and replaced if it fails. The limit: these are a few text patterns, so a wrong note can pass.
+- **Gaps in quotes are computed in code.** In the client note, the model only does the wording. A draft is checked for dollar amounts, the recommended carrier and a "recommend" before another carrier, and replaced if it fails. The limit: these are a few text patterns, so a wrong note can pass.
 - **It works without a model gateway.** Patterns read the fields and code writes the note. The limit: they miss phrasings such as "four and a half million", and a broken gateway reply can fail the request.
 
 ![Quotes compared, with the coverage gaps and the client note](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/broker-submission-desk/docs/after.webp)
@@ -52,7 +52,8 @@ flowchart LR
   M -->|optional wording| N
   R --> S[Field statuses]
   V --> S
-  S --> P[Person decides]
+  S -->|accepted| X
+  S -->|review or conflict| P[Person decides]
   P --> X[Record shown on the page]
   Q[Sample quotes] --> G[Gap check] --> N[Client note]
 ```
@@ -89,5 +90,5 @@ Then open http://localhost:8080. Set `LLM_GATEWAY_URL` before the last line to a
 - **Appetite:** the matching is on letters, not meaning. A low match score declines a carrier.
 - **Eval:** six short documents written for the demo, rules path only. It exits 1 below precision 1.0 or recall 0.85, and says nothing about accuracy on real submissions.
 - **Model:** the request carries no key and no model name, so the gateway must supply both. A busy gateway is tried up to three times.
-- **Privacy:** with the model on, the submission text and the visitor's address go to the gateway.
+- **Privacy:** with a gateway set, reading with the model sends it the submission text and the visitor's address. Drafting the client note sends the address too.
 - **State:** there is no database and no sign-in.
