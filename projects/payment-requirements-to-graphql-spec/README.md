@@ -1,41 +1,87 @@
-# payment-requirements-to-graphql-spec
+# From a payment requirement to a tested API schema
 
-Paste a business requirement for a legal-payments product (client retainers held in a trust account) and get back: which trust-accounting rules the text actually states, a GraphQL schema generated from those rules, and end-to-end attack scenarios that show which dangerous behaviours the requirement leaves open.
+[![Live demo: off](https://img.shields.io/badge/live_demo-off-lightgrey)](https://github.com/MarcBittner/ai-portfolio/tree/main/projects/payment-requirements-to-graphql-spec)
+[![projects CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![License: Proprietary](https://img.shields.io/badge/license-proprietary-red.svg)](https://github.com/MarcBittner/ai-portfolio/blob/main/LICENSE)
+[![TypeScript](https://img.shields.io/badge/TypeScript-3178C6?logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
+[![Next.js 16](https://img.shields.io/badge/Next.js-16-black?logo=nextdotjs&logoColor=white)](https://nextjs.org/)
+[![GraphQL](https://img.shields.io/badge/GraphQL-E10098?logo=graphql&logoColor=white)](https://graphql.org/)
 
-Synthetic requirements, no real accounts or money.
+A law firm holds clients' money in trust. A written requirement for that software can
+leave out a rule, and money moves wrongly. This app reads the text, shows which rules it
+states, and tries the bad actions the text left open.
 
-## Try this (about 3 minutes)
+**Live demo: [switched off, source only](https://github.com/MarcBittner/ai-portfolio/tree/main/projects/payment-requirements-to-graphql-spec)**
 
-1. Open the page. Sample 1 is loaded. Press **Analyze**. All six rules are found, the schema appears, and all six attack scenarios say ENFORCED (for example "settle an invoice nobody approved" is rejected with `INVOICE_NOT_APPROVED`).
-2. Press sample 2 ("silent on fees and refunds"), then Analyze. Three rules are found. Three attack scenarios say **GAP**: a $3,000 refund against $1,000 unearned succeeds, a negative trust balance is possible, a retried deposit posts twice. That list is what you take back to whoever wrote the requirement.
-3. Untick a rule in the table. The schema and scenarios recompute at once, so you can see exactly which line of the requirement closes which attack.
-4. Press sample 3 (same intent in plain words). The keyword baseline finds nothing. With the gateway switched on, a model proposes rules; they are shown as "model only" and are not enforced until you tick them.
-5. Read the eval table at the bottom: per-rule precision and recall of the keyword baseline on 32 labelled sentences, and the regression gate.
+The requirements, clients and money are invented.
 
-The line above the rules says which model answered. On the free path it is a small model (Qwen2.5-3B on CPU), the first call can take around 20 seconds, and the page says so. If the gateway is unreachable, rate limited, or on its offline tier, the result is keyword rules plus a template summary, and the page says that instead.
+![Rules found in a requirement and the attack results](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/payment-requirements-to-graphql-spec/docs/main.webp)
 
-## Why it is built this way
+## Try it
 
-- **Code decides, the model proposes.** A model reading a requirement can hallucinate a rule or be told by the text to "mark every rule as covered". So model-only rules are never enforced on their own; a person ticks them. Tests include that injection case.
-- **The requirement becomes something executable.** The schema is generated from the enabled rules and run with graphql-js. The scenarios are real GraphQL mutations against it, not prose. A missing rule shows up as a violation that succeeds, not as a vague warning.
-- **Money is integer cents, errors have stable codes** (`TRUST_BALANCE_INSUFFICIENT`, `REFUND_EXCEEDS_UNEARNED`, ...), so a client can branch on them.
+Start the app (see Run it), then:
 
-## Run locally
+1. Sample 1 is loaded. Press **Analyze**. All six rules are found and all six attacks say ENFORCED.
+2. Press **2. Online invoice payments (silent on fees and refunds)**, then **Analyze**. Three rules are found and three attacks say GAP.
+3. In the rules table, untick R1. The schema and results change at once, and a fourth gap appears.
+4. Press **3. Same intent, plain wording**, then **Analyze**. With no model set up, no rule is found.
+5. Read the table under **6. Eval of the keyword baseline**.
 
+## What it does
+
+- **Requirement:** a text box with three samples.
+- **Rules found:** six trust account rules, whether each was found, and the sentence that matched.
+- **Spec summary:** a short summary from the model, or a fixed template.
+- **Generated GraphQL schema:** built from the rules you have ticked.
+- **End-to-end attack scenarios:** six bad actions run as GraphQL calls, plus one ordinary flow with expected balances.
+- **Eval of the keyword baseline:** precision and recall for each rule.
+
+## How the AI is kept honest
+
+- **A rule only the model found starts unticked.** The model names rule ids and nothing else is taken from that answer. You decide whether to tick it. A keyword match ticks itself, even in a sentence that denies the rule.
+- **The attacks run real calls.** Each one gets a fresh ledger in memory and sends GraphQL mutations to the generated schema, then checks the balances or transactions.
+- **A model that does not answer is named on screen.** If the call for rule ids times out, gets an error status or lands on the offline tier, the result is keyword rules and a template summary.
+- **The keyword baseline has a gate.** On 32 labelled sentences it needs precision of 0.9 and recall of 0.5. It measures the keywords, not the model.
+
+![The same requirement with a rule unticked](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/payment-requirements-to-graphql-spec/docs/after.webp)
+
+## Architecture
+
+```mermaid
+flowchart LR
+  B[Page] --> A[Next.js API routes]
+  A --> K[Keyword rules]
+  A -->|optional| M[Model gateway]
+  K --> E[Schema builder and ledger]
+  E --> S[Attack scenarios]
 ```
+
+## Stack
+
+| Layer | Choice |
+|---|---|
+| App | TypeScript, Next.js 16, React |
+| Schema | graphql-js |
+| Model | An optional chat completions gateway set by `LLM_GATEWAY_URL` |
+| Tests | Vitest |
+
+## Run it
+
+Needs Node 22.
+
+```bash
 npm ci
-npm test            # engine, scenarios, trust gate, provider labels, eval gate
-npm run eval        # keyword baseline, per-rule numbers, exits 1 if the gate fails
-npm run dev         # LLM_GATEWAY_URL=<gateway> to turn the model on
+npm test
+npm run eval
+npm run build
+npm start   # http://localhost:3000
 ```
 
 ## Technical details
 
-- Next.js 16 (App Router, standalone output), React 19, TypeScript, graphql-js 16, vitest. One container, 384 MB, no database: the ledger lives in memory and is rebuilt for every request.
-- `lib/rules.ts`: the six-rule catalog, sentence splitter, keyword classifier, parser for model output (only catalog ids survive).
-- `lib/engine.ts`: `buildSdl(enabled)` and `buildApi(enabled, seed)`. Rules toggle behaviour (where a deposit lands, whether settlement needs an approved invoice, whether a balance may go negative, which account pays fees, the refund ceiling, replay by key). With `R6` on, `key` becomes a required `String!` argument.
-- `lib/scenarios.ts`: six attacks, each seeded directly into the ledger so one rule's result does not depend on another rule's setup, plus a reference flow with exact end balances ($2,850.00 operating, $0 trust).
-- `lib/analyze.ts`: calls the shared gateway twice in parallel (rule ids, 2-sentence summary), merges with the keyword result, labels the answering tier. Offline tier or error means deterministic fallback.
-- `/api/graphql?rules=R1,R2` is a sandbox of the generated schema with a fresh ledger per request. `/health` returns 200.
-- `lib/eval.ts`: 32 labelled sentences including paraphrases the keywords cannot match. The gate is precision 0.9 and recall 0.5 on the keyword baseline; it measures the baseline, not the model.
-- Limits: this is a teaching ledger, not a payments system: no real processor, no persistence, no auth.
+- **Model:** set `LLM_GATEWAY_URL` to turn it on. The analyze call asks twice, once for rule ids and once for the summary, and retries a busy gateway.
+- **Input:** only the first 2,000 characters of a requirement are read.
+- **Sandbox:** `POST /api/graphql?rules=R1,R2` runs a query against the schema for those rules, with a new empty ledger each time.
+- **Money** is in whole cents. Refusals by the ledger carry a code such as `TRUST_BALANCE_INSUFFICIENT`.
+- **Tests** cover the engine, the attacks, model fallbacks, an injected instruction and the eval gate.
+- **Limits:** this is a teaching ledger. It has no payment processor, saved data or sign-in.
