@@ -1,76 +1,100 @@
-# KYB spreading desk
+# Business Onboarding and Spreading Desk
 
-**Live:** https://kyb-spreading-desk.demo.tanglement.ai
+[![Live demo](https://img.shields.io/badge/live-demo-2ea44f)](https://kyb-spreading-desk.demo.tanglement.ai)
+[![projects CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![License: Proprietary](https://img.shields.io/badge/license-proprietary-red.svg)](https://github.com/MarcBittner/ai-portfolio/blob/main/LICENSE)
+[![Python](https://img.shields.io/badge/Python-3776AB?logo=python&logoColor=white)](https://www.python.org/)
+[![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
+[![TypeScript](https://img.shields.io/badge/TypeScript-3178C6?logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
+[![React](https://img.shields.io/badge/React-20232A?logo=react&logoColor=61DAFB)](https://react.dev/)
+[![SQLite](https://img.shields.io/badge/SQLite-003B57?logo=sqlite&logoColor=white)](https://www.sqlite.org/)
 
-A back-office desk that onboards a business and reads its financial statements. A business applies; the workflow checks the entity, its owners and the watch lists, then spreads three years of statements into one standard layout with a source line behind every number. The model drafts, code decides, and an analyst reviews what code will not guess. Every run is traced, timed and audited. All businesses, people and numbers are invented.
+Before a bank opens an account for a business, someone checks the owners, screens them against
+sanctions lists and types three years of financial statements into a table. This app does the
+routine part, shows the source line behind each figure, and hands the doubtful cases to a person.
 
-Independent portfolio demo built for Accend; not affiliated with Accend and not their product.
+**Live demo: [kyb-spreading-desk.demo.tanglement.ai](https://kyb-spreading-desk.demo.tanglement.ai)**
 
-![The first screen: a case whose statements do not tie, with the guided walk beside it](docs/screenshot.png)
+All applicants, owners, lists and statements are invented. The outside registry and screening services are simulated.
 
-## Why this fits Accend
+![A case whose printed total does not match its parts](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/kyb-spreading-desk/docs/main.webp)
 
-The posting asks for four things, and each has a screen:
+## Try it
 
-| The posting | Where it is here |
+1. The page opens on **Cases** with **Redwood Auto Parts Co**, marked "Refer to analyst". One printed total is off by 3,600.
+2. Open **Spread**. The app found that two swapped digits in the inventory line explain the gap. Press the button that starts with **Apply**. The case runs again and becomes "Cleared".
+3. Click a number in the table to see the printed line it came from.
+4. Open **Lumen Freight Logistics LLC**, on hold because an owner's name resembles a list entry. Type a reason and press **Not the same person**. The case is cleared, and the reason goes to the **Audit** tab.
+5. Open **Workflow**, choose the second customer and press **Replay all cases**. The page lists which decisions move under looser rules.
+
+## Screens
+
+| Screen | What it does |
 |---|---|
-| Web app for back-office operations, customised KYB workflows and financial spreading | Cases and Workflow tabs: two customers with different steps and limits, and a replay that shows which decisions a workflow change moves |
-| Backend service, public APIs and third-party integrations for an LLM-based KYB workflow system | API tab: `POST /api/v1/cases` with idempotency keys, signed webhooks with retries and a dead letter, vendor adapters with timeouts and a circuit breaker |
-| User experience for a customer-facing LLM application | The model only drafts: a mapping suggestion or a memo. Each is labelled, checked by code and shown with the reason it was kept or refused |
-| Observability, evaluation and monitoring to production standards | Engineering tab: spans per step, p50 and p95 from SQL, model-call accounting, and a labelled eval that gates a release |
+| Cases | Six applicants, each with overview, spread, source document, memo, trace and audit |
+| Workflow | Switches steps and limits per customer, then replays the cases |
+| API and webhooks | Sends a real request, and shows signed messages being retried or refused |
+| Engineering | Breaks a simulated service, shows step times, runs the extraction test |
 
-## Try it (about five minutes)
+## How the AI is kept honest
 
-The page has a guided walk; this is the same path.
+- **Code decides each case; the model drafts and suggests.** The outcome comes from checks on owners, screening, totals and limits. Limit: "cleared" means these checks passed, not that the business is safe.
+- **A memo with a number that is in no fact is rejected.** A test draft with revenue of $9,999,999 was replaced by the code-written memo, and so was one calling coverage "healthy". Limit: a real number on the wrong fact passes. "Net income was $1,204,331" was accepted, although that is revenue. The word "excellent" also got through.
+- **The model may only pick an account from the right section.** Asked about a lease line among the liabilities, a test reply of "revenue" was rejected and the rule's suggestion was shown. A person still places the line. Limit: a wrong account inside the section is offered as is.
+- **When screening is down, cases are held.** With the service timing out, a re-run put the six cases on hold. Limit: the services are simulated here.
+- **The table reader is tested against damaged files.** In the built-in test it detected 30 of 30 planted faults and suggested the right value for 17 of 18 keying errors. Limit: it checks totals, so two errors that cancel out are not seen. One of the 82 labels was accepted wrongly.
 
-1. **Redwood Auto Parts**, Spread. Current assets do not tie: the printed total is 3,600 more than its parts. Code found the one swapped pair of digits that closes the gap exactly. Apply it; the case re-runs and clears. Click any number in the spread to land on the line it came from.
-2. **Lumen Freight**. One owner resembles a list entry, so the case is held. Record why it is a false positive; the hold lifts and the audit trail keeps the reason.
-3. **Bluewater Marine**. A lease line is large and debt-like, so the rules park it and ask. Take the suggestion; leverage updates. Open Memo and Trace.
-4. **Workflow**. Switch to Northwind Cards (statements are not spread, looser limits) and Replay: two decisions change. Your analyst work is kept.
-5. **API and webhooks**. Send the sample applicant twice with one Idempotency-Key. Make the receiver flaky and send an event: two failures, then delivery. Send a tampered event: it is refused.
-6. **Engineering**. Make screening time out and re-run: cases are held, never cleared, and the breaker opens. Restore it, then run the eval.
+![The Engineering screen with screening turned off and cases on hold](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/kyb-spreading-desk/docs/after.webp)
 
-## Why it is built this way
+## Architecture
 
-- **Every number has a source line.** The spread is a SQL aggregation over parsed lines that carry their page and line number.
-- **Totals are checked, not trusted.** Each printed subtotal is compared with the sum of its parts. A gap is tested against two common causes, a swapped pair of digits and a flipped sign, and a fix is offered only if it closes the gap exactly.
-- **The rules say when they do not know.** A near-match label is accepted only if the two differ in no word that can change the meaning (assets and liabilities, receivable and payable, current and long-term). An unknown line goes into its section's catch-all, unless it is debt-like or large, when a person places it.
-- **The model drafts, code decides.** A model suggestion must be one of the accounts allowed in that section. A memo is shown only if every number in it appears in the fact list, every sentence cites a fact and it judges nothing (comparing a number with policy and deciding belong to code); otherwise the code-written memo stays and the page says why. With no gateway configured the page says so and the rules answer.
-- **Failing closed.** If screening cannot complete, the case is held. A vendor gets three tries, then a breaker opens.
-- **A workflow change is a release.** Replay shows what moves before anything depends on it.
+```mermaid
+flowchart LR
+  B[React page] --> A[FastAPI]
+  A --> W[Workflow: entity, ownership, screening, spreading, policy]
+  V[Simulated registry and screening] --> W
+  W --> O[Outcome with reasons]
+  O --> D[(SQLite in memory, one per visitor)]
+  D --> A
+  O --> F[Numbered facts]
+  F --> T[Code-written memo]
+  F -.->|optional| M[Model gateway]
+  M --> K[Number, citation and wording check]
+  K -->|rejected| T
+```
+
+## Stack
+
+| Layer | Choice |
+|---|---|
+| Page | TypeScript, React 18, Vite |
+| API | Python, FastAPI, Pydantic, Uvicorn |
+| Data | SQLite in memory, one database per visitor |
+| Model | Optional; the server calls a chat gateway at `LLM_GATEWAY_URL` |
+| Tests | pytest, and Ruff for linting |
 
 ## Run it
 
+Needs Python 3.11 or newer, and Node 20 or newer. The model is optional.
+
 ```bash
 cd projects/kyb-spreading-desk
+python3 -m venv .venv && . .venv/bin/activate
 pip install -e ".[dev]"
-(cd web && npm ci && npm run build)
+python3 -m pytest -q
+cd web && npm install && npm run build && cd ..
 STATIC_DIR=web/dist uvicorn kyb_desk.api:app --port 8080
-pytest -q
 ```
 
-Set `LLM_GATEWAY_URL` to an OpenAI-compatible gateway to let a model suggest mappings and draft memos.
+Then open http://localhost:8080.
 
 ## Technical details
 
-Python 3.11, FastAPI, SQLite in memory (one private database per visitor, seeded on first visit, gone after two idle hours), React 18 and TypeScript built with Vite, no other runtime dependencies.
-
-| Part | Where |
-|---|---|
-| Chart of accounts, tie-out identities, label mapper | `src/kyb_desk/chart.py` |
-| Statement parser (units, column order, negatives), tie-out, ratios | `src/kyb_desk/extract.py` |
-| Workflow engine, vendor adapters with breaker, spans, signed webhooks | `src/kyb_desk/workspace.py` |
-| Memo facts, template, grounding check | `src/kyb_desk/memo.py` |
-| Labelled eval and release gate | `src/kyb_desk/evalset.py` |
-| HTTP API (OpenAPI at `/docs`) | `src/kyb_desk/api.py` |
-| Synthetic applicants and statements | `src/kyb_desk/synth.py` |
-| Web app | `web/src` |
-
-**The numbers on the Engineering tab are real and small.** The eval has 82 labelled lines and 30 injected faults. The first run found nine unsafe auto-accepts; the fixes (near matches of a word that flips meaning go to a person, and a label that contains a known label plus harmless words is accepted) took it to one, a vendor payment plan labelled so as to look like an ordinary payable. That miss is listed on purpose and the gate allows 3 percent. The labels were written by the author alongside the rules, so the set finds regressions; it is not a benchmark. Of 18 injected keying errors the right correction is suggested for 17; the other has two equally good candidates and is left to a person.
-
-**Trade-offs.**
-- Vendor latency is simulated and labelled. The registry and screening vendors are fixtures; their timeouts and retries are real behaviour on a fixed clock.
-- Statements are printed text, not scanned PDFs. Reading a page image is a separate problem, and the parser here starts after it.
-- State is in memory. A real service would keep the event log in Postgres, run each workflow step as a durable job and write spans to a tracing backend.
-- Retries are recorded, not slept, so a visitor does not wait 25 seconds to see a backoff.
-- Similarity for screening is a plain string ratio. A real list needs dates of birth, countries and transliteration.
+- **Privacy:** there is no sign-in. A visitor's database lives in memory and is removed after two idle hours. The model gets the numbered facts, or the unplaced line labels.
+- **Reading statements:** `extract.py` parses printed text, adds up the parts of each total and tests digit swaps and sign flips as explanations.
+- **Screening:** names are compared by similarity, and the hold limit is set per customer.
+- **API:** the page uses the same routes as an outside caller. An `Idempotency-Key` header makes a repeated request return the first answer. Interactive documentation is at `/docs`.
+- **Webhooks:** the body is signed with HMAC-SHA256. A message is tried up to four times when the receiver fails, and the receiver refuses a changed body.
+- **Tests:** `tests/` covers extraction, the workflow and the API.
+- **Not included:** scanned documents, real registries or sanctions lists, sign-in, and permanent storage.
+- **Known gap:** the API lets a caller place a line in an account outside its section. The page does not offer that, and the totals then stop matching.

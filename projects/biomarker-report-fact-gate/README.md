@@ -1,38 +1,99 @@
-# biomarker-report-fact-gate
+# Biomarker Report Fact Gate
 
-An AI writes a plain-language summary of a blood panel. Before the member sees it, code checks every number and claim in that summary against the panel it came from. One invented value blocks the report; the member gets a checked template instead, and the writer cannot be promoted to production.
+[![Live demo](https://img.shields.io/badge/live-demo-2ea44f)](https://biomarker-report-fact-gate.demo.tanglement.ai)
+[![projects CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![License: Proprietary](https://img.shields.io/badge/license-proprietary-red.svg)](https://github.com/MarcBittner/ai-portfolio/blob/main/LICENSE)
+[![Python](https://img.shields.io/badge/Python-3776AB?logo=python&logoColor=white)](https://www.python.org/)
+[![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
 
-**Live:** https://biomarker-report-fact-gate.demo.tanglement.ai (five synthetic members, twelve markers each, no real results).
+An AI can write a friendly summary of a blood test, but one invented number in it can frighten
+someone or hide a problem. This app checks each written report against the lab results behind
+it. A report that fails is blocked, and the reader gets a safe standard text instead.
 
-## Try this (about 3 minutes)
+**Live demo: [biomarker-report-fact-gate.demo.tanglement.ai](https://biomarker-report-fact-gate.demo.tanglement.ai)**
 
-1. **Check the fluent writer on every member.** It reads well. The checker finds an inflated value, a flagged result that was dropped, and edge-of-range results stated with no hedge.
-2. **Show a blocked report.** The failing words are marked in the text, next to the panel row they contradict.
-3. **Try to promote the fluent writer, then the confident one.** Both are blocked and the reason names the counts. The confident writer has correct numbers but states a diagnosis and flips a trend. **Promote the grounded writer** and it passes.
-4. **Edit the text yourself.** Change a number or a status word and check it again.
-5. **Ask a live model to write the report.** The shared gateway answers, the checker grades the answer, and the page shows what the member would actually see. If the model is small and drifts, you see it blocked.
+The five members and their results are invented. This is a demo, not medical advice.
 
-## Why it is built this way
+![A blocked report with the wrong number marked](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/biomarker-report-fact-gate/docs/main.webp)
 
-- **A fabricated number in a health report is the failure that cannot be allowed.** So the check is code, not a second model: every number must be a value, a previous value or a reference bound from the panel.
-- **Numbers are not enough.** The checker also tests status words ("within range" for a high result), trend direction against the previous draw, diagnosis and certainty language, results sitting at the edge of their range stated without any hedge, and out-of-range markers the report never mentions.
-- **The checker is checked.** Known faults are seeded into clean reports; the gate refuses to run on a checker that misses one or raises a false alarm on clean text (21 of 21 caught, 0 false alarms).
-- **Zero tolerance gate.** A writer ships only if no member's report fails any check. There is no blended score to hide behind.
-- **Offline first.** The three writers are deterministic, so results reproduce exactly with no model. The live model is an extra, and the page names which model answered.
+## Try it
 
-## Run locally
+1. Press **Check the fluent writer on every member**. One of five reports passes. The page counts 4 invented numbers, 4 results left out, and 10 edge results stated without caution.
+2. Press **Show a blocked report**. The words that failed are marked in the text, with the reason below.
+3. Press **Try to promote the fluent writer**, then **Try the confident writer**. Both are blocked. Press **Promote the grounded writer**, and it is accepted.
+4. In the text box, change a number and press **Check my edit**. The page names the number that is not in the results.
+5. Press **Ask a live model to write it**. The page shows who answered and what the member would see. With no model connected, that is the standard text.
+
+## What it does
+
+The app is one page with four parts below the guide.
+
+| Part | What it does |
+|---|---|
+| Report writers | Runs one of three prepared writers on the five members and counts the faults |
+| Release gate | Allows or refuses a writer for production, with the reason |
+| Check any text | Checks your own text, or a model's, against the chosen member's results |
+| The checker is checked too | Plants known faults in clean reports and counts how many are found |
+
+## How the AI is kept honest
+
+- **A number that is not in the lab results blocks the report.** Where a sentence names one marker, the number must belong to that marker. Limit: it checks that a number exists, not its role. Swapping today's value with the previous one got through, and so did a number written in words.
+- **Status, trend and diagnosis wording are checked by code.** "Within range" for a high result is blocked, and so is "You have prediabetes". Limit: this matches words, one marker at a time. "ApoB and LDL cholesterol are both within range" got through although both are high. So did "points to heart disease" and "Stop taking your medicine".
+- **A model's report is shown only if the checks pass.** A test reply with a false value of 500 was blocked, and the standard text was shown. Limit: the page also shows the blocked text for comparison, as a demo. A real product would hide it.
+- **A writer with one failed check is refused.** There is no average score to hide behind. Limit: the gate covers the five sample members, so passing says nothing about other results.
+- **The checker is tested on planted faults.** It finds 21 of 21 and raises no alarm on the clean reports. Limit: the faults are the six kinds it was built to find. The texts above that got through are not among them.
+
+![The release gate refusing the confident writer](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/biomarker-report-fact-gate/docs/after.webp)
+
+## Architecture
+
+```mermaid
+flowchart LR
+  B[Browser page] --> A[FastAPI]
+  P[Invented lab results] --> W[Three prepared writers]
+  P -.->|optional| M[Model gateway]
+  W --> C[Checker: numbers, status, trend, wording]
+  M --> C
+  P --> C
+  C --> G[Release gate for writers]
+  C -->|pass| R[Report shown]
+  C -->|fail| T[Standard text shown]
+  G --> A
+  R --> A
+  T --> A
+```
+
+## Stack
+
+| Layer | Choice |
+|---|---|
+| Page | One HTML file with its own script, no framework |
+| API | Python, FastAPI, Pydantic, Uvicorn |
+| Checker | Text patterns and comparisons in `checker.py` |
+| Data | Python data in `data.py`; no database |
+| Model | Optional; the server calls a chat gateway at `LLM_GATEWAY_URL` |
+| Tests | pytest, and Ruff for linting |
+
+## Run it
+
+Needs Python 3.11 or newer. The model is optional.
 
 ```bash
 cd projects/biomarker-report-fact-gate
-./run.sh setup && ./run.sh serve     # http://127.0.0.1:8062
-./run.sh test
+python3 -m venv .venv && . .venv/bin/activate
+pip install -e ".[dev]"
+python3 -m pytest -q
+uvicorn biomarkerfacts.api:app --port 8080
 ```
+
+Then open http://localhost:8080.
 
 ## Technical details
 
-- Python 3.11, FastAPI, no database; state is the current production writer, held in memory.
-- `checker.py`: splits text into clauses, finds the one marker a clause names, and compares status, trend and numbers to the panel. A clause naming several markers is only checked for numbers and diagnosis language.
-- `gate.py`: per-member evaluation, the zero-tolerance gate, and the seeded-fault audit.
-- `live.py`: calls the shared gateway (`LLM_GATEWAY_URL`), checks the reply, and falls back to the grounded template when it fails a check.
-- Limits: the reference ranges and edge band (6% of range width) are fixed, synthetic and not clinical advice. Numbers inside quoted units or dates would need an allow-list entry.
-- Container contract: `Dockerfile`, `$PORT`, `GET /health`, 192 MB.
+- **Privacy:** there is no sign-in, and typed text is checked without being stored. When you ask a model, it gets the sample results. The visitor's network address goes along in a request header.
+- **State:** the current production writer is one value in memory, shared by all visitors until **Reset production** or a restart.
+- **Edge results:** a value within 6% of the range's width from a limit counts as borderline, and the report must say so.
+- **Numbers:** allowed numbers are a marker's value, its previous value and its two limits. The number 1000 is also allowed.
+- **Data:** five members with twelve markers each. The reference ranges are fixed in the code and are not clinical guidance.
+- **Tests:** `tests/` covers the checker, the gate, the planted faults and the model path with a stand-in reply.
+- **Not included:** real lab files, sign-in, review by a clinician, and storage of reports.
