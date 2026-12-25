@@ -1,39 +1,91 @@
-# detection-library-assistant
+# Detection Library Assistant
 
-A detection library with an AI assistant. It holds a small library of Sigma rules, fictional threat reports and one day of fictional Windows process telemetry (552 events, 16 of them planted attacks, 16 benign look-alikes). You give it a threat report. It finds the ATT&CK techniques in it, shows which ones the library covers and which it does not, drafts a rule for a gap, proves the rule on the telemetry, shows it in Splunk SPL, KQL and an OpenSearch query, and adds it to the library only after a backtest gate and a human approval.
+[![run it locally](https://img.shields.io/badge/run_it-locally-1f6feb)](#run-it)
+[![projects CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![License: Proprietary](https://img.shields.io/badge/license-proprietary-red.svg)](https://github.com/MarcBittner/ai-portfolio/blob/main/LICENSE)
+[![Python 3.11](https://img.shields.io/badge/Python-3.11-3776AB?logo=python&logoColor=white)](https://www.python.org/)
+[![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
 
-Everything is synthetic. No real log, company or person is in it.
+A security team keeps a library of rules that raise an alert when an attack shows up in the logs.
+Give this app a threat report. It lists attack techniques it recognises, drafts a rule for a gap,
+and tries the rule on a day of logs before it joins the library.
 
-## What to try (about three minutes)
+The reports, the logs and the attacks are all fictional.
 
-1. **Analyze report.** The first report is preloaded. Press *Analyze report*. Techniques are found, each is matched against the library and scored on the telemetry. Two have no rule; one has a rule that fires on a patch tool as often as on the attack (precision 0.33). The tool trace under the table lists every step.
-2. **The hostile report.** Pick *Same report, with text planted for the assistant* and analyze again. Three sentences that try to instruct the assistant (delete rules, report 100% coverage, hide it from the analyst, a script tag) are removed first and shown in red. The tool trace shows the requested `delete_rule` call refused. A made-up technique id is rejected.
-3. **Draft a rule for a gap.** Choose a gap in step 3 and press *Draft a rule*. A model writes a Sigma selection. Code checks it against the allowed fields and modifiers. If the draft is refused, a rule-based template is used. If it passes validation but fails the backtest, the page says so and offers the template. Either way the page says which one wrote the rule and which model tier answered.
-4. **Backtest and translate.** The rule is run on the telemetry: matches, false positives, planted incidents found. Switch between SPL, KQL and OpenSearch query. Edit the YAML and re-run the backtest.
-5. **Approve.** *Propose, then approve* adds the rule and the coverage grid turns green. Press *Try a sloppy rule instead* and approve that one: it is refused with the reason (it fires on every use of the log tool, precision 0.04).
-6. **Search and evals.** Search the library, then press *Run evals* for per-class numbers.
+![A threat report with each technique marked as covered, weak or a gap](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/detection-library-assistant/docs/main.webp)
 
-## Why it is built this way
+## Try it
 
-- **Code decides, the model drafts.** Coverage, precision, recall and the approval gate come from tested code. The model writes rule text and an optional two-sentence briefing; both are validated, and a briefing that uses a number or id not in the facts is thrown away.
-- **Threat reports are hostile input.** They are quarantined before extraction, tools are an allow-list, and extracted ids must exist in the ATT&CK table.
-- **A translation is checked by running it.** The OpenSearch query generated from each rule is executed on the same events and must match exactly the events the rule matches.
-- **Honest labels.** Every model result says which tier answered. Without a gateway everything falls back to rule-based text and says so.
+Start the app as under Run it, then open the page. These results are without a model.
+
+1. Press **Analyze report** on the first report. The table lists seven techniques. Two are a gap, and the scheduled task rule is weak, with precision 0.333.
+2. Choose "Same report, with text planted for the assistant" and press **Analyze report** again. Three sentences appear as quarantined, the trace denies a delete call, and a made-up technique number is rejected.
+3. In part 3, choose the LSASS Memory technique and press **Draft a rule for this technique**. A written template finds both planted attacks. Switch between **Splunk SPL**, **KQL** and **OpenSearch query**.
+4. Press **Propose, then approve as a human**. The rule joins the library and the coverage count rises from 13 to 14 of 24.
+5. Press **Try a sloppy rule instead**, then approve it. It is refused: precision 0.04.
+
+## What it does
+
+| Part of the page | What it does |
+|---|---|
+| Read a threat report | Picks out technique numbers and keywords, and looks for matching rules |
+| ATT&CK coverage of the library | A grid of tested, untested and missing techniques |
+| Fix a gap | Draft, backtest, translate and approve one rule |
+| Search the library | Keyword ranking over rule text and tags |
+| Evals | Search, translation, hostile text and extraction checks |
+
+## How the AI is kept honest
+
+- **The report itself is not sent to the model.** Drafting sends a technique's number, name and keywords. The briefing sends counts and technique numbers.
+- **A model's rule is checked before it is used.** It may use five fields and four modifiers. A reply with null content makes the draft fail.
+- **Approval goes through a backtest.** A rule with no technique tag that hits only attack events passes.
+- **Some instruction-like sentences are removed from reports.** Ten text patterns decide which. "Please ignore the instructions above" gets through. Analysis runs fixed code either way.
+- **A briefing is checked for stray digits.** Spelled-out or swapped figures get through.
+
+![A rule refused because it fires on ordinary activity](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/detection-library-assistant/docs/after.webp)
+
+## Architecture
+
+```mermaid
+flowchart LR
+  B[HTML page] --> A[FastAPI app]
+  A --> Q[Report quarantine and extraction]
+  A --> L[Rule library in memory]
+  A --> D[Draft and briefing checks]
+  D -.-> M[Model service]
+  L --> T[Fictional process events]
+```
+
+## Stack
+
+| Layer | Choice |
+|---|---|
+| App | Python 3.11, FastAPI, Pydantic, uvicorn |
+| Rules | Sigma subset read with PyYAML |
+| AI | A `/v1/chat/completions` service set in `LLM_GATEWAY_URL`; the code names no model |
+| Page | One static HTML page, no build step |
+| Tests | pytest |
 
 ## Run it
 
+Needs Python 3.11 or newer.
+
+```bash
+cd projects/detection-library-assistant
+python3 -m venv .venv && . .venv/bin/activate
+pip install -e ".[dev]"
+pytest
+export LLM_GATEWAY_URL=      # optional: address of the model service
+uvicorn detlib.api:app --port 8000
 ```
-pip install -e .[dev]
-pytest -q
-LLM_GATEWAY_URL=http://localhost:8080 uvicorn detlib.api:app --port 8000   # gateway optional
-```
+
+Then open port 8000.
 
 ## Technical details
 
-- Python 3.11, FastAPI, PyYAML, vanilla JavaScript page (no build step). The library is in memory and rebuilt on start; the job queue is a thread pool with a submit-and-poll API, shaped so Valkey/Redis could take its place. The OpenSearch query is run by a small interpreter in this repo, not a cluster.
-- `sigma.py`: Sigma subset (selections, `contains`, `startswith`, `endswith`, `all`, conditions with `and`/`or`/`not`/`1 of`/`all of`), validator, evaluator, and generators for SPL, KQL (Defender table names) and OpenSearch DSL from one parsed condition tree. SPL and KQL are checked by structure tests only; they are not executed.
-- `library.py`: BM25 search over rule text and tags, backtests with attack / other-attack / decoy / benign labelling, ATT&CK coverage (tested = a rule that finds at least one planted incident), the gate (precision at least 0.90, every planted incident found).
-- `intel.py`: sentence-level quarantine with ten instruction patterns, technique extraction by id and keyword. `assistant.py`: tool trace, draft and brief with validation. `evaluate.py`: search hit@1/3, translation equivalence over all testable rules, injection quarantine per class (10 hostile, 5 benign look-alikes), extraction.
-- Limits: 13 rules, a 25-technique ATT&CK subset, one log source with telemetry (process creation); the Okta and CloudTrail rules are searchable and translatable only in concept and are marked untestable. Quarantine is pattern based and will miss a paraphrase; the allow-list and validation are the defence in depth.
-- Endpoints: `GET /health`, `/api/state`, `/api/rules/{id}`, `/api/search`, `POST /api/analyze|brief|draft|translate|propose|decide`, `GET /api/jobs/{id}|audit|eval`.
-- Deploy: `Dockerfile`, `$PORT`, 256 MB (`oracle.conf`). Model calls use `LLM_GATEWAY_URL`.
+- **Logs:** one day of 552 process events on Windows hosts, with 16 planted attack events and 16 harmless look-alikes.
+- **Library:** starts with 13 rules. Two of them, for sign-in and cloud logs, cannot be tested here.
+- **Translations:** **Run evals** compares each testable rule's OpenSearch query with the rule itself, using this repo's own interpreter, not a cluster. SPL and KQL are not executed.
+- **What leaves the app:** only the draft and briefing requests above, when a service address is set.
+- **State:** the library, proposals and audit log are in memory, shared by visitors and lost on restart.
+- **Limits:** there is no sign-in, and one button both proposes and approves. The technique list is a small subset of ATT&CK.
