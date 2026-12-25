@@ -21,10 +21,10 @@ The people, requests and amounts are invented.
 
 The demo is shared by its visitors. Press **Reset** first.
 
-1. On **Approvals**, press **Start the flow**. It sends an expense of 1800 dollars from Alex, which waits for a manager.
-2. Under **Act as** pick "Raj (finance)" and press **Approve**. It is refused, because Raj cannot decide this step.
+1. On **Approvals**, press **Start the flow**. It sends an expense of 1800 dollars, which waits for a manager.
+2. Under **Act as** pick the finance approver and press **Approve**. It is refused, because finance cannot decide this step.
 3. Press **+24 h**. A reminder appears in the #reminders channel.
-4. Pick "Mia (line manager)" and press **Approve**. The SharePoint list gets an item.
+4. Pick the line manager and press **Approve**. The SharePoint list gets an item.
 5. Open **Sign-in checks** and press **No token**, **Tampered token**, **Expired token** and **Token without the Teams scope**. Each call is refused.
 
 ## What it does

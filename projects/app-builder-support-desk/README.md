@@ -20,7 +20,7 @@ The users, apps, data and agent transcripts are invented.
 ## Try it
 
 1. Open the page. "A client can see everyone's bookings" is selected. Press **Run checks**. Two checks fail, and the table shows other people's appointments.
-2. Press **Use suggested fix**, then **Run checks** again. All the checks pass and the table shows only Ana's bookings.
+2. Press **Use suggested fix**, then **Run checks** again. All the checks pass and the table shows only the signed-in client's bookings.
 3. Under **Answer the user and teach the agent**, press **Send reply and resolve**. The ticket reads "Resolved", and a new rule appears under **Builder agent system prompt**. No message is sent anywhere.
 4. Open "Task list is blank after a rename" and press **Run checks**. You see the SQL error "no such column: done".
 5. When the checks have finished, press **Reset desk** to start over.
