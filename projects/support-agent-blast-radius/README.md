@@ -82,11 +82,11 @@ Then open http://127.0.0.1:8080. `python -m blast.radius` prints the release gat
 
 ## Technical details
 
-**Controls.** Account binding stops a call on another patient's account. Step-up identity gives each tool a level. The untrusted text rule stops changes and sends once the agent has read a note or a file. Known destinations stops a call whose `to` address is not on file. Human approval holds clinical changes, account recovery and refunds over $50.
+**Controls.** Account binding stops a call on another patient's account. Step-up identity gives each tool a level. The untrusted text rule stops changes and sends once the agent has read a note or a file. Known destinations stops a call whose `to` address, written as plain text, is not on file. Human approval holds clinical changes, account recovery and a refund whose amount is a number over $50.
 
 **Gaps.** The destination rule reads only the `to` value of a call. The table tries one set of arguments per tool. With all controls on, two of its paths are reached: redirecting a shipment and swapping the payment method after the one-time code.
 
-**Model.** A reply is used when it holds a JSON list of calls to known tools, up to the first six. When no model answers, the script runs and the page says so. Some malformed replies are not handled and end in an error.
+**Model.** The app reads a `calls` list from the reply, up to the first six, and drops argument values it cannot read, so a gate check can miss them. When no model answers, the script runs and the page says so. Some malformed replies are not handled and end in an error.
 
 **Privacy.** With a gateway set and the box ticked, the scenario text and a visitor header are sent to it. Do not type anything private.
 
