@@ -65,7 +65,7 @@ flowchart LR
 
 ## Run it
 
-Needs Python 3.11 or newer and a running PostgreSQL server. The example logs in as a superuser.
+Needs Python 3.11 or newer and a running PostgreSQL server.
 
 ```bash
 cd projects/care-gap-load-gate
