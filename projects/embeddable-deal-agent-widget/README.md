@@ -1,6 +1,6 @@
 # A sales assistant added to a page with one script tag
 
-[![Live demo](https://img.shields.io/badge/live_demo-off-lightgrey)](https://embeddable-deal-agent-widget.demo.tanglement.ai)
+[![run it locally](https://img.shields.io/badge/run_it-locally-1f6feb)](#run-it)
 [![projects CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
 [![License: Proprietary](https://img.shields.io/badge/license-proprietary-red.svg)](https://github.com/MarcBittner/ai-portfolio/blob/main/LICENSE)
 [![TypeScript](https://img.shields.io/badge/TypeScript-3178C6?logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
@@ -11,8 +11,6 @@
 
 A salesperson needs to know which customer accounts to work and what to say. This chat panel sits
 on a software company's page, answers from account records, and drafts an email that waits for a person.
-
-**Live demo: [embeddable-deal-agent-widget.demo.tanglement.ai](https://embeddable-deal-agent-widget.demo.tanglement.ai)**
 
 That demo is off today and forwards to this folder. All data is invented.
 
