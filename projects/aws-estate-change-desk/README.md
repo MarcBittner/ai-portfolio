@@ -34,7 +34,7 @@ The company, domains, systems and traffic are invented.
 
 ## Why it is built this way
 
-- **WAF rules can be tried before they block.** The action starts at count only, and the replay shows who would be hit. Limit: the traffic is invented, and nothing makes you try count only first.
+- **WAF rules can be tried before they block.** The action starts at count only, and the replay shows who would be hit. Limit: the traffic is invented, nothing makes you try count only first, and one Cloudflare step names no count action.
 - **A renewed load balancer certificate that is not served is attached, not reissued.** The plan attaches the certificate ACM already holds instead of requesting one. Limit: this needs a DNS validated ACM certificate with more days left than the alert window and a matching name, and the plan always assumes a load balancer.
 - **A blocked move gets no Terraform.** The notice and the list of blockers still appear. Limit: a new range is compared with account, main and shared blocks, not with other systems' ranges, so reusing the reporting system's range passes.
 - **Wildcard names are matched strictly.** `*.example.com` covers one label, so it does not cover api.data.example.com. Limit: it compares names only, and does not fetch a live certificate.

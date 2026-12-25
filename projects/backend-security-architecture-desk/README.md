@@ -1,47 +1,89 @@
-# backend-security-architecture-desk
+# Backend security desk: threats, design review and risk status
 
-[![projects-ci](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
-[![Python 3.11+](https://img.shields.io/badge/python-3.11%2B-blue)](https://www.python.org/)
+[![Live demo](https://img.shields.io/badge/live-demo-2ea44f)](https://backend-security-architecture-desk-demo.tanglement.ai)
+[![projects CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![License: Proprietary](https://img.shields.io/badge/license-proprietary-red.svg)](https://github.com/MarcBittner/ai-portfolio/blob/main/LICENSE)
+[![Python 3.11](https://img.shields.io/badge/Python-3.11-3776AB?logo=python&logoColor=white)](https://www.python.org/)
 [![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
 
-A security architect's desk for a digital-asset backend. It maps the trust zones and data flows of a fictional wallet and custody platform, threat-models each service into a risk register, reviews a new backend design before build, and rolls the decisions into a risk status for engineering. Code decides every verdict; a model can write the reviewer note from the computed facts only, and the page says which source answered.
+A security architect for a digital asset backend has to show where the risks are and what to
+do before a new design is built. This desk lists threats for each service, reviews three
+design briefs and reports a risk status.
 
-Synthetic data: a fictional wallet and custody platform; no real chain, keys or funds.
+**Live demo: [backend-security-architecture-desk-demo.tanglement.ai](https://backend-security-architecture-desk-demo.tanglement.ai)**
 
-## Try this (about 3 minutes)
+The wallet platform, its services and its data are invented.
 
-1. **Architecture.** Six services are ranked by open exposure so the first review goes where it matters: the internet-facing withdrawal API first, then the deposit watcher (v2 still in design), the partner webhook dispatcher, the chain indexer, the analytics export, and the signing service. The trust-zone map follows a request from customer apps through the edge zone and mTLS service tier to the key zone (signing service, HSM/KMS) and the data zone (ledger, warehouse). Click a service row to open its register.
-2. **Threat model & register.** For the withdrawal API the register lists fourteen triggered threats, most urgent first: signing without chain-id, nonce, amount-limit and dual-approval policy checks; a stolen bearer token with no second factor; an unpinned pipeline; account fields not protected at field level. Each row shows STRIDE, OWASP Top 10 reference, likelihood × impact, the mitigating control, its NIST 800-53, CIS v8, CSA CCM and ISO 27001 references, the proof and the due date. Download it as CSV. Click a Critical row and press **Close with evidence** with an empty box: refused. Type "policy tests in release 9" and close it. Press **Accept risk** on a High row with no approver: refused; name the owning team: refused; name someone outside it: accepted. **Design pattern document** writes the required controls and open items for the service. **Write reviewer note** asks for a short note from the facts.
-3. **Design review.** Press *Withdrawal approvals v2: key and auth gaps*: HOLD. The signing key sits in an environment variable, authorization is role-only, the signing policy lacks chain-id and nonce checks, secrets come from the environment and there is no threat model. Every finding shows the fact it read, the secure pattern and the question for the author. Press *Deposit indexer v2: sound, one restore gap*: SHIP WITH CONDITIONS (no rehearsed restore). Press *Partner webhook dispatcher: after the fixes*: SHIP. **Write reviewer note** sends the computed facts to the shared gateway; a reply that invents a figure is rejected and the rules-written note is shown instead, with the source named.
-4. **Risk status.** Press **Update risk status**: Red / Amber / Green, open gaps by rating, exposure before and after, the next three actions with owners and due dates, and any rejected decisions. Accepted risks still count in exposure.
+![The services of an invented wallet platform ranked by exposure](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/backend-security-architecture-desk/docs/main.webp)
+
+## Try it
+
+1. On **1. Architecture**, click the Withdrawal API row. Its register opens with 14 threats.
+2. Click the first row of the register, a Critical one, and press **Close with evidence** with the box empty. It is refused. Type "policy tests in release 9" and press it again.
+3. Click a High row, type a reason of at least 10 characters and press **Accept risk** with no approver. It is refused, and so is "Payments Platform". "Head of Risk" is accepted.
+4. Open **3. Design review** and press **Review design**. The first brief reads HOLD. Pick the second brief and press it again: SHIP WITH CONDITIONS.
+5. Open **4. Risk status** and press **Update risk status**. It reads Red.
+
+## What it does
+
+| Part | What it does |
+|---|---|
+| Architecture | Shows trust zones and data flows and ranks services by exposure before any decisions |
+| Threat model and register | Rates each triggered threat, names a control and a proof, and exports CSV |
+| Design review | Runs rules over a design brief and gives a verdict, with a question for each finding |
+| Risk status | Sums open, closed and accepted risks and names the next actions |
+| Reviewer note | Asks a model, or a rules template, for a short note |
 
 ## Why it is built this way
 
-- **Architecture first, then the register.** Each threat is triggered by declared facts about the service (zone, data class, internet exposure, sign-in, database, signing role, outbound calls, build) and lands on one control with its framework references and a test that proves it. A reviewer can argue with a rule instead of a mood.
-- **Backend and data security are specific.** Signing keys never leave HSM/KMS; withdrawals are checked for chain id, nonce, amount limits and dual approval; account fields are encrypted or tokenised at field level; database access is parameterised with a least-privilege role; secrets come from a vault as short-lived credentials; outbound calls, RPC endpoints and webhooks go through an allow-list and HMAC signatures.
-- **A register, not a report.** Each risk has an owner, a due date by rating, a proof of control and a decision trail. Closing needs evidence; accepting a High or Critical risk needs an approver outside the owning team; accepted risks still count in exposure.
-- **The model writes, code decides.** The design verdict and the risk register are plain tested rules. The model gets only the computed facts and its reply is dropped when it states a figure the facts do not contain. Without a gateway, a rules-written note is returned and labelled.
-- **Frameworks as columns.** The control-to-reference mapping is data in one file, so a team's own framework can replace it.
+- **Rules build the register and the verdict.** Most threats are triggered by declared facts about a service, and a few apply to all. Limit: the facts are written by hand, and no real system is read.
+- **A design is held on a critical finding or on three high ones.** Other findings give SHIP WITH CONDITIONS. Limit: a fact set to "n/a" is skipped, so a brief marked "n/a" throughout reads SHIP.
+- **A decision needs a written note.** Accepting a High or Critical risk also needs an approver name that is not the owning team's exact name, ignoring case and outer spaces. Limit: the name and the evidence are typed text that nothing verifies.
+- **Accepted risks stay in the exposure score.** Limit: in Risk status they leave the open count, so accepting the five Critical risks turns Red into Amber.
+- **A model figure of two or more ordinary digits is checked.** If its digits are not among the facts, the rules note is shown. Limit: single digits and words are not checked, and a sign, comma or leading point is ignored.
 
-What it does not do: assess a real system, scan a cloud account or replace a reviewer. Rules match the declared shape of a service and a design brief; the framework references are a starter mapping and not an audit result. Six services, three design briefs and one register show the method.
+![A design brief held with its findings and questions](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/backend-security-architecture-desk/docs/after.webp)
 
-## Run locally
+## Architecture
+
+```mermaid
+flowchart LR
+  B[Browser page] --> A[FastAPI app]
+  C[Invented services and controls] --> A
+  A --> R[Threat rules and register]
+  A --> D[Design rules]
+  A --> M[Model gateway over HTTP]
+  M --> N[Number check]
+```
+
+## Stack
+
+| Layer | Choice |
+|---|---|
+| App | Python 3.11 or newer, FastAPI, pydantic |
+| Page | One static HTML file |
+| AI | A chat completions service whose base address is `LLM_GATEWAY_URL` |
+| Tests | pytest, ruff |
+
+## Run it
+
+Needs Python 3.11 or newer. The model is optional.
 
 ```bash
 cd projects/backend-security-architecture-desk
-./run.sh setup
-./run.sh serve   # http://127.0.0.1:8078
-./run.sh test
+bash run.sh setup
+bash run.sh test
+bash run.sh serve
 ```
 
-Set `LLM_GATEWAY_URL` to use model-written reviewer notes; without it everything runs on the rules-written notes.
+Then open http://127.0.0.1:8078.
 
 ## Technical details
 
-- Python 3.11, FastAPI, pydantic, one static page, no database, no build step. Container: non-root, serves on `$PORT`, `GET /health`, 128 MB.
-- `catalogue.py`: 19 controls with NIST 800-53, CIS v8, CSA CCM and ISO 27001 references, 18 STRIDE threats with OWASP Top 10 references, six services across five trust zones, ten data flows.
-- `engine.py`: threat model (likelihood × impact, inherent/residual, due date by rating), portfolio order by open exposure, register and CSV, decision validation, risk status, design pattern document.
-- `design.py`: 16 checks over a design fact set (threat model, caller auth, object authorization, key custody, signing policy, rotation, field protection, transport, database access, audit chain, secrets source, outbound allow-list, webhook signing, CI scans, restore test, log redaction); verdict HOLD on any critical or three high findings, otherwise SHIP WITH CONDITIONS or SHIP; three samples.
-- `brief.py`, `llm.py`: client for the shared free gateway (`LLM_GATEWAY_URL`, `POST /v1/chat/completions`, visitor id forwarded); a "busy" 429 is retried, hourly or daily limits are final; the reply is kept only if every figure of two or more digits in it occurs in the computed facts; labels say whether a hosted model, the shared CPU model, or a rules-written note answered.
-- API: `GET /health`, `GET /api/architecture`, `GET /api/portfolio`, `GET /api/register/{service}`, `GET /api/register-csv/{service}`, `GET /api/pattern/{service}`, `POST /api/register/{service}/brief`, `POST /api/status`, `GET /api/design/samples`, `POST /api/design`, `POST /api/design/brief`.
-- Tests: `tests/` (each design check on its own mutation, verdict thresholds, number validator, rejected and accepted model replies, tier labels, decision rules, status roll-up, API round trips). CI: `projects-ci`.
+- **Catalogue:** 6 services and 5 trust zones, 18 threats and 19 controls, with NIST 800-53, CIS v8, CSA CCM and ISO 27001 references.
+- **Rating:** likelihood times impact. A Critical gap is due in 30 days, High in 60, Medium in 90 and Low in 180.
+- **Design review:** 16 rules over the facts of a brief. The page offers three briefs; other facts go through `POST /api/design`.
+- **Data:** decisions are kept in the browser session and sent to the server to compute the status. There is no database.
+- **Model:** with a gateway set and the box ticked, it is sent a short summary of the service or design and a visitor id.
+- **Tests:** they cover the design rules, verdict levels, decision rules, the status sum, the number check and the API.
+- **Not included:** no cloud scan and no audit result. The control references are a starting map.

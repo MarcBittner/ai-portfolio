@@ -2,7 +2,7 @@
 
 - "WAF rules can be tried before they block." | src/estatedesk/edge.py:35 | Rules() has mode count; live replay reads "would be blocked"
 - "The action starts at count only, and the replay shows who would be hit." | src/estatedesk/static/index.html:41 | live page steps 2 and 3
-- "Limit: the traffic is invented, and nothing makes you try count only first." | src/estatedesk/edge.py:52 | read sample() and the rule action list
+- "Limit: the traffic is invented, nothing makes you try count only first, and one Cloudflare step names no count action." | src/estatedesk/edge.py:52 | read sample() and the rule action list
 - "A renewed load balancer certificate that is not served is attached, not reissued." | src/estatedesk/certs.py:186 | ran fix() for portal.example.com: attach notice
 - "The plan attaches the certificate ACM already holds instead of requesting one." | src/estatedesk/certs.py:178 | test_renewed_but_not_deployed_attaches_instead_of_reissuing passes
 - "Limit: this needs a DNS validated ACM certificate with more days left than the alert window and a matching name, and the plan always assumes a load balancer." | src/estatedesk/certs.py:185 | fix() for portal with window 365 asks for a new certificate

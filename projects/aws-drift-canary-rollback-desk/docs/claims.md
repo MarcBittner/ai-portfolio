@@ -11,7 +11,6 @@
 - "A failed step sends traffic back without a button press." | src/rollwatch/rollout.py:89 | live page: minute 9 line at 0% after the failed step
 - "The result reads "4 findings": database backups cut from 14 days to 1, SSH open to the internet, a bucket nobody put in code, and a node group scaled by hand." | src/rollwatch/estate.py:20 | live page step 1
 - "**Estate:** six managed resources in the network, data and cluster modules, and four hand edits that can be switched on or off." | src/rollwatch/estate.py:3 | live page reads 6 managed in state
-- "The single request baseline at 100% can show an error rate of 100%, as the small error case does." | src/rollwatch/rollout.py:28 | ran canary slow-leak
 - "**Rough edge:** the single request baseline at 100% can show an error rate of 100%, as the small error case does." | src/rollwatch/rollout.py:28 | ran canary slow-leak
 
 ## Not run
