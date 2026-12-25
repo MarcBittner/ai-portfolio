@@ -1,44 +1,93 @@
-# platform-vuln-lasting-fix-desk
+# Security findings, fixed so they do not page twice
 
-![Security findings, fixed so they do not page twice](docs/screenshot.png)
+[![Live demo](https://img.shields.io/badge/live-demo-2ea44f)](https://platform-vuln-lasting-fix-desk.demo.tanglement.ai)
+[![projects CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![License: Proprietary](https://img.shields.io/badge/license-proprietary-red.svg)](https://github.com/MarcBittner/ai-portfolio/blob/main/LICENSE)
+[![Python](https://img.shields.io/badge/Python-3776AB?logo=python&logoColor=white)](https://www.python.org/)
+[![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
 
-A platform that hosts other companies' regulated apps gets findings from image scans, cloud config scans, dependency scans, penetration tests and on-call pages. Two questions matter for each one: how soon, and will this fix last. This page ranks every finding by whether it is exploited and reachable, then decides between a one-off patch and a new secure default (base image, Terraform module, CloudFormation template, Ansible role or shared library) with a check that stops it coming back. Each fix lists the evidence an audit will ask for.
+A company that hosts other firms' regulated apps gets a steady stream of security
+findings. This app says how soon to fix each one, whether a one-off patch will last or a
+new safe default is needed, and what proof an auditor will want.
 
-A model proposes the priority and the kind of fix. Code recomputes both and rejects a wrong proposal.
+**Live demo: [platform-vuln-lasting-fix-desk.demo.tanglement.ai](https://platform-vuln-lasting-fix-desk.demo.tanglement.ai)**
 
-**Live:** https://platform-vuln-lasting-fix-desk.demo.tanglement.ai · all data is generated and fictional; approving simulates the tickets.
+The findings are invented, and approving a plan opens no real ticket.
 
-## Try this (about three minutes)
+![This week's findings with the checks run by code](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/platform-vuln-lasting-fix-desk/docs/main.webp)
 
-1. **This week's findings.** Press "Run it". The exploited TLS flaw is P1 and is fixed in the base image 140 apps inherit. The open database port has happened twice before, so it becomes a Terraform module default with a policy check. The critical flaw in a build-only tool is only P3.
-2. **Bad proposals.** Press "Closes the open port by hand, for the third time". It is rejected: a repeat finding needs a lasting fix.
-3. **Paged for the same thing again.** A medium-severity finding still gets a new default, because it keeps coming back.
-4. **Exploited, and no patch yet.** The plan restricts access first, opens an incident and says to tell affected customers.
-5. **Nothing urgent and nothing repeating.** The page declines to open any work.
+## Try it
 
-Press "Ask the model first" to see a small free model's proposal go through the same checks. The page says which model answered.
+1. **This week's findings** is already selected. Press **Run it**. The exploited flaw in the base image is P1 and is fixed in that image. The open database port becomes a safe default, because it has happened before.
+2. Press **Closes the open port by hand, for the third time**. The proposal is rejected, with the reason.
+3. Choose **Exploited, and no patch yet**, then press **Run it**. The plan restricts access first, opens an incident and says to tell affected customers.
+4. Choose **Nothing urgent and nothing repeating**, then press **Run it**. No change is proposed.
 
-## Why it is built this way
+## What it does
 
-- A score ranks flaws in general. Exploitation and reachability rank them for this platform.
-- A patch removes one instance. A default plus a check removes the class, so the same page does not arrive twice.
-- Evidence recorded when the ticket closes is cheaper than evidence rebuilt before a recertification deadline.
+| Part of the page | What it does |
+|---|---|
+| Cases | Four sets of findings from scans, advisories, a penetration test and on-call pages |
+| Bad proposals | Hand-made wrong answers, run through the same checks |
+| Result | The proposal, checks and fix plan, or the reason no change is proposed |
+| Audit | Recent approve and reject decisions |
+| Eval | Each case and bad proposal checked against the expected outcome |
 
-## Run it locally
+Code ranks a finding P1 (2 days) when it is exploited and reachable, P2 (14 days) when
+reachable with a score of 7 or higher, P3 (60 days) when reachable or scored 9 or higher,
+and otherwise P4 (180 days). It asks for a new default when a finding was seen before or
+touches 20 or more customer apps.
+
+## How the AI is kept honest
+
+- **The model must match the code.** A model proposal is used only if each finding's priority and fix kind equal what code computes. The limit: an accepted answer therefore adds no new judgement.
+- **The plan is written by code.** It is built from fixed sentences filled with each finding's details, not from the model's words. The limit: the proposal shown is the model's parsed JSON, extra fields included.
+- **A failed proposal is set aside.** A missing finding, a wrong value or an unreachable model brings back the code's answer, with the reason. The limit: some broken replies, such as null content, end in a server error instead.
+- **A quiet week proposes nothing.** When each finding is P4 and needs only a patch, no plan is made. The limit: the model is not asked either.
+
+![A hand-made bad proposal being rejected](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/platform-vuln-lasting-fix-desk/docs/after.webp)
+
+## Architecture
+
+```mermaid
+flowchart LR
+  B[Browser page] --> A[FastAPI app]
+  A --> R[Rules compute the answer]
+  A -->|Ask the model first| M[Chat completions endpoint]
+  R --> V[Checks]
+  M --> V
+  V --> P[Fix plan from templates]
+  P --> D[Person approves or rejects]
+  D --> L[Audit list in memory]
+```
+
+## Stack
+
+| Layer | Choice |
+|---|---|
+| App | Python 3.11 or newer, FastAPI, Pydantic, Uvicorn |
+| Page | One static HTML file with its script inline |
+| Data | No database. Cases are in the code, decisions in memory |
+| AI | Optional. A chat completions endpoint that needs no key or model name, set in `LLM_GATEWAY_URL` |
+| Tests | pytest, with ruff for lint |
+
+## Run it
+
+Needs Python 3.11 or newer.
 
 ```bash
-cd projects/platform-vuln-lasting-fix-desk
 pip install -e ".[dev]"
-PYTHONPATH=src uvicorn gate.api:app --port 8080
-PYTHONPATH=src python -m gate.evaluate      # exits 1 if the gate fails
 pytest -q
+python -m gate.evaluate
+uvicorn gate.api:app --port 8080
 ```
+
+Then open port 8080 on your machine.
 
 ## Technical details
 
-- Python 3.11, FastAPI, one static page. State is in memory; one container, 256 MB.
-- **Priority:** P1 (2 days) exploited and reachable; P2 (14) reachable and CVSS 7 or higher; P3 (60) reachable, or CVSS 9 or higher; otherwise P4 (180).
-- **Fix kind:** a platform default if the finding was seen before, or 20 or more customer apps are affected; otherwise a patch.
-- **Verifier:** every finding triaged; priority and fix kind equal the recomputed values.
-- **Model:** called through the shared LLM gateway (`LLM_GATEWAY_URL`). Without it, or if its answer fails a check, the code's answer is shown and labelled.
-- **Scope:** findings are supplied; the demo does not run scanners or change any cloud account.
+- **Model use:** only after **Ask the model first**. The findings and the two rules go to the configured endpoint, with a visitor address: the forwarded one if sent, otherwise the caller's. When a proposal is read, the page names the model tier.
+- **Privacy:** there is no sign-in. The audit list is shared by visitors to one server.
+- **Data:** kept in memory and lost on restart. The audit view shows the last 50 decisions.
+- **Limits:** the findings are supplied. The app runs no scanner and changes no cloud account. The recertification date in the plan is fictional.
+- **Tests:** they include the bad proposals, model replies and several web routes. Not each rule threshold is pinned by a test, and they say nothing about real findings.
