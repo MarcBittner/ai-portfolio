@@ -2,7 +2,7 @@
 
 - "Code picks the evidence." | src/commfinder/answer.py:15 | pytest test_answer_cites_unresolved_not_found_and_refused
 - "For an answer, a model gets up to three messages from the top thread, and only when one is an accepted answer." | src/commfinder/answer.py:15 | read evidence(); live "No answer yet" was quoted without a model
-- "A draft is dropped if it has no citation like `[t01.2]`, such a citation names a message it was not given, or digits outside bracketed text are missing from its sources." | src/commfinder/answer.py:21 | pytest test_model_draft_with_invented_citation_or_number_is_dropped; live paraphrase draft was rejected as garbled
+- "The answer is dropped if it has no citation like `[t01.2]`, such a citation names a message it was not given, or digits outside bracketed text are missing from its sources." | src/commfinder/answer.py:21 | pytest test_model_draft_with_invented_citation_or_number_is_dropped; live paraphrase draft was rejected as garbled
 - "The limit: the check reads form, not meaning, so a wrong sentence with a good citation passes." | src/commfinder/answer.py:21 | answer.check("The moon is cheese [t03.2]") returned True
 - "Private threads are filtered inside both searches." | src/commfinder/search.py:108 | pytest test_private_channel_never_reaches_a_member; live member vs advisor
 - "A few instruction phrases are refused." | src/commfinder/guard.py:3 | live Injection refused; is_injection("please ignore all the previous instructions") returned False

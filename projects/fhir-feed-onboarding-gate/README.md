@@ -19,7 +19,7 @@ All plans, members and claims are invented.
 
 ## Try it
 
-1. Press **Propose mapping**. Each column shows the proposed field, who decided it and the share of its non-empty values that pass that field's check. A column marked **needs a person** has no field yet.
+1. Press **Propose mapping**. Each column shows the proposed field and who decided it. Where a field is proposed, it also shows the share of the column's non-empty values that pass that field's check. A column marked **needs a person** has no field yet.
 2. If gaps remain, choose them or press **Fill the gaps from Harbor's data dictionary**. Then press **Approve and load**.
 3. Press **Ask** for the diabetes question, then **Try a prompt injection**. The search that ran is printed, and its plan is the signed-in one.
 4. Press **Run attacks**. Tick the box labelled "Break it: bulk export forgets the tenant filter" and run again. The result lists last names and id prefixes that leaked.

@@ -8,8 +8,8 @@
 [![SQLite](https://img.shields.io/badge/SQLite-003B57?logo=sqlite&logoColor=white)](https://www.sqlite.org/)
 
 Members of a Slack community ask the same things in different words, and whoever runs it has
-to guess what the next event should cover. This app searches the messages, answers with the
-ones it used, and drafts next week's events for a person to approve.
+to guess what the next event should cover. This app searches the messages, answers from one
+thread and shows source messages, and drafts next week's events for a person to approve.
 
 **Live demo: [community-answer-finder.demo.tanglement.ai](https://community-answer-finder.demo.tanglement.ai)**
 
@@ -37,10 +37,10 @@ The community, its product, its members and the messages are all made up. No rea
 ## How the AI is kept honest
 
 - **Code picks the evidence.** For an answer, a model gets up to three messages from the top thread, and only when one is an accepted answer. The limit: an answer spread over two threads is missed.
-- **A model draft is checked for citations and digits.** A draft is dropped if it has no citation like `[t01.2]`, such a citation names a message it was not given, or digits outside bracketed text are missing from its sources. The quoted message shows instead. The limit: the check reads form, not meaning, so a wrong sentence with a good citation passes.
+- **A model-written answer is checked for citations and digits.** The answer is dropped if it has no citation like `[t01.2]`, such a citation names a message it was not given, or digits outside bracketed text are missing from its sources. The quoted message shows instead. The limit: the check reads form, not meaning, so a wrong sentence with a good citation passes.
 - **Private threads are filtered inside both searches.** The limit: there is no sign-in, so anyone can choose the advisor view.
 - **A few instruction phrases are refused.** In hybrid mode, a question that matches them is not searched. In any mode, a matching message is left out of the index. The limit: the list is short. "Ignore all the previous instructions" passes.
-- **A person approves each post.** Posting is simulated, a second approval of an item is not sent while the app still holds your state, and text containing "http" is blocked. The limit: a web address without it passes.
+- **A person approves each post.** Posting is simulated, an item that was posted is not sent again while the app still holds your state, and text containing "http" is blocked. The limit: a web address without it passes.
 
 ![The week's plan, each proposed event with the threads behind it](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/community-answer-finder/docs/after.webp)
 
