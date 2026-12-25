@@ -1,38 +1,86 @@
-# hermetic-build-replay-checker
+# Hermetic build replay checker
 
-A checker for the question "can this build be replayed exactly?" It takes a recorded build (every action's pinned inputs, toolchain digest and output digest), replays it from those pins on a fresh worker, and reports any action whose output is not byte-identical, with the cause named and the fix stated. It also catches a cache that serves a stale artifact and a cache entry torn by a worker that died mid-write.
+[![Live demo](https://img.shields.io/badge/live-demo-2ea44f)](https://hermetic-build-replay-checker.demo.tanglement.ai)
+[![projects CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![License: Proprietary](https://img.shields.io/badge/license-proprietary-red.svg)](https://github.com/MarcBittner/ai-portfolio/blob/main/LICENSE)
+[![Python](https://img.shields.io/badge/Python-3776AB?logo=python&logoColor=white)](https://www.python.org/)
+[![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
 
-The build is a small toy: five actions (three object files for a theorem-prover kernel and its big-number glue, a link step, a proof replay). Each action's output is a pure function of what it reads, so a defect shows up as a real hash difference, not a canned message.
+When one source builds into different bytes, a team has to find out why. This app replays
+a small recorded build on a second simulated worker and names the cause of a difference.
 
-## What to try (about three minutes)
+**Live demo: [hermetic-build-replay-checker.demo.tanglement.ai](https://hermetic-build-replay-checker.demo.tanglement.ai)**
 
-1. Press **Hermetic build**. Recorded on worker A, replayed on worker B (different clock, build directory and file-listing order): every action replays to the same digest.
-2. Press **Timestamp baked into an object**. `kernel.o` differs, and the two actions after it are marked *downstream* (they differ only because an input did). The cause is found by rebuilding that action under a changed clock, build directory and listing order, one at a time: the dimension that flips the hash is the cause.
-3. Try **Build directory baked into an object** and **Link order follows the directory listing**. Same probe, different dimension.
-4. **Replay worker has a different compiler**: the replay is refused before any hash is compared, because the worker's toolchain digest is not the recorded one.
-5. **Cache key leaves out a header**: a cache hit for `kernel.o` is rejected because its stored input digests no longer match the pinned inputs.
-6. **Worker died mid-write**: a half-written cache entry for the linked binary fails its digest check, is discarded, and the action is rebuilt. The replay still ends identical: the failure cost a rebuild, not the run.
-7. **Explain** words a result with a language model. Code then checks that every action and cause the answer names exists in the report; tick "simulate a wrong model answer" to watch a made-up action get rejected and the template text shown. **Run all scenarios** scores the checker on all seven planted cases.
+The sources, tools and workers are invented. No real compiler runs.
+
+![Replay table for a build with a timestamp baked into one object](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/hermetic-build-replay-checker/docs/main.webp)
+
+## Try it
+
+1. Press **Hermetic build**. The verdict reads "REPLAYS IDENTICALLY", and the five build steps show matching digests.
+2. Press **Timestamp baked into an object**. In the table, `kernel.o` differs with cause `clock`, and the two steps after it are marked downstream. A box below states the reason and the fix.
+3. Press **Worker died mid-write**. The linked program's half-written cache entry is rejected, that step is rebuilt, and its digest matches the recording.
+4. Tick **use the language model** and **simulate a wrong model answer**, then press **Explain this result**. A canned wrong answer is rejected, and the template text is shown.
+5. Press **Run all scenarios**. A table lists the expected and found cause for each scenario.
+
+## What it does
+
+| Part | What it does |
+|---|---|
+| Scenario buttons | Pick a clean build or one planted defect: timestamp, build directory, link order, different compiler, stale cache, or half-written cache entry |
+| Replay table | Recorded and replayed digests, result and cause |
+| Finding box | Reason and suggested fix for each step that has a cause |
+| Explain | Template text, or a model's wording if a gateway is set up |
+| Run all scenarios | Compares the checker's answer with the expected one |
 
 ## Why it is built this way
 
-- **Hashes decide, the model only explains.** Whether an output differs, and why, is computed. A wrong action or cause in the model's text sends the page back to the template.
-- **Causes are found by experiment, not guessed from names.** A mismatch with unchanged inputs is rebuilt with one variable perturbed at a time.
-- **Never serve what you cannot verify.** A cache entry is used only if its input digests match the pinned inputs and its content matches its recorded digest.
-- **Honest about the model.** The page labels the tier that answered, or says the template text was used and why.
+- **The model words the result but does not decide it.** Status and cause come from comparisons in `core.py`. The model's answer appears only in the Explain box. The limit: the defects are planted in a toy build.
+- **A cause is found by experiment.** When a step with no cause yet differs although the built files it reads match the recording, it is rebuilt with the clock, build directory or listing order changed, one at a time. The first change that alters the digest names the cause. The limit: a downstream step is not probed, so a second defect there would be missed.
+- **A half-written cache entry is not used.** Its content is hashed and compared with the recorded digest, and on a mismatch the step is rebuilt. A stale entry is flagged, but its bytes still go to the link step.
+- **The model's text gets a narrow name check.** An answer naming `libfoo.o`, which is not in the build, is replaced by the template. So is one with a cause id such as `stale_cache` that this replay did not find. The limit: meaning is not checked. A wrong sentence about a real step passes.
+
+![Replay table for a stale cache hit](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/hermetic-build-replay-checker/docs/after.webp)
+
+## Architecture
+
+```mermaid
+flowchart LR
+  B[Static page] --> A[FastAPI app]
+  A --> C[core.py: record, replay, probe]
+  A --> E[explain.py: template and name check]
+  E -->|optional| G[LLM gateway]
+```
+
+## Stack
+
+| Layer | Choice |
+|---|---|
+| Language | Python 3.11 or newer |
+| Web | FastAPI, Pydantic, Uvicorn |
+| Page | One static HTML file with an inline script |
+| AI | Optional call to an LLM gateway's chat completions route |
+| Tests | pytest, with no real model call |
+| Container | Dockerfile, Python 3.11 |
 
 ## Run it
 
-```
-docker build -t hermetic-build-replay-checker .
-docker run -p 8080:8080 -e PORT=8080 hermetic-build-replay-checker
-# optional model: -e LLM_GATEWAY_URL=https://<gateway>
+Needs Python 3.11 or newer. Run from this project's folder.
+
+```bash
+pip install -e ".[dev]"
+pytest -q
+uvicorn replaycheck.api:app
 ```
 
-Without Docker: `pip install -e ".[dev]"`, then `uvicorn replaycheck.api:app` and `pytest -q`.
+Then open http://127.0.0.1:8000.
 
 ## Technical details
 
-- Python 3.11, FastAPI, one static page, no database, no state. Non-root container on `$PORT`, health at `GET /health`.
-- `core.py` holds the action graph, the recorder, the replayer and the perturbation probe; `explain.py` the model call and its check; the shared gateway client is `llm.py`.
-- The toolchains, sources and workers are synthetic; no real compiler is run.
+- **Data:** the build has five steps: three object files, one link and one proof replay. Output bytes are made from hashes, and a planted defect can change what goes into them.
+- **Toolchain case:** the compile steps are marked refused because the replay worker's compiler differs from the recorded one. The table still shows the digests that worker produced.
+- **Storage:** no database. The replay and its cache are built in memory for each request.
+- **Model call:** the gateway receives the findings and an `x-visitor-id` header. The app sends no API key.
+- **Failures:** with no gateway set, or a refused connection, the template text is shown. Some odd replies, such as empty (null) content, make the request fail.
+- **The score:** expected causes are written in `core.py`. The page's count of "planted defects" includes the clean build.
+- **Not included:** real compilers, remote workers, a shared cache, importing your own build.
