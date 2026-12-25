@@ -1,6 +1,6 @@
 # Claims
 
-- "In Premium billing, escaped defects are "33% / 1%", agent first." | src/change_scorecard/data.py:35 | live demo step 1
+- "In Premium billing, escaped defects are "33% / 1%", agent first." | src/change_scorecard/data.py:28 | live demo step 1
 - "Five sample replies are listed, and the faithful one is the one accepted." | src/change_scorecard/evalrun.py:42 | pytest test_only_the_faithful_reply_is_accepted; live demo step 3
 - "It shows how often each planted call was found across 20 generated quarters." | src/change_scorecard/evalrun.py:17 | python -m change_scorecard.evalrun
 - "An area is tightened when the 95% interval for its defect or rework gap is above zero." | src/change_scorecard/measure.py:92 | read measure()
