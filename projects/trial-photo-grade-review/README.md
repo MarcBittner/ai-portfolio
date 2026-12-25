@@ -30,7 +30,7 @@ The subjects, photos and grades are invented, and the photos are drawn by code.
 | Part | What it does |
 |---|---|
 | Review queue | Flagged records with their problem and state, plus missing visits |
-| Record panel | The photo, the measured lines, the grades, photo measures and the decision buttons |
+| Record panel | The photo, the measured lines, the investigator grade, the model grade if the photo passes, photo measures and decision buttons |
 | Results by arm | Responders per follow-up visit and arm, once no record is open |
 | Audit trail | The latest decision for each record, with time and reason |
 
@@ -40,7 +40,7 @@ and a follow-up visit outside its window.
 ## How the AI is kept honest
 
 - **The review queue is sent without the treatment arm.** The queue data leaves it out, so the review screen does not show it. The limit: the arms follow subject numbers in the public code, and the downloaded dataset lists them.
-- **Results and the dataset stay closed while a record is open.** The server refuses the download until then. The limit: after they open, a decision can still be sent again and changed, with the arm already seen.
+- **Results and the dataset stay closed while a record in that study is open.** The server refuses the download until then. The limit: after they open, a decision can still be sent again and changed, with the arm already seen.
 - **The model raises a query and does not change a grade.** It queries a gap of two grades or more on a photo that passes the quality check. The limit: a gap of one grade raises nothing, and the model is trained and checked on drawn photos only.
 - **A photo that fails the quality check can only be excluded.** It cannot be confirmed or corrected. The limit: the check uses fixed thresholds on brightness and sharpness, and the dataset still carries the model's reading of that photo.
 - **A decision needs a reason and leaves the original grade in place.** The limit: a second decision on a record replaces the first, so the trail is not a full history.
@@ -55,8 +55,7 @@ flowchart LR
   V --> T[study.py: flags, decisions, results, CSV]
   S --> T
   B[Browser page] --> A[FastAPI app]
-  A --> T
-  A -->|photo| S
+  A -->|records and photos| T
   A -->|line overlay| V
 ```
 
