@@ -1,37 +1,95 @@
-# commission-run-slo-watch
+# Commission run watch: will the payouts reach payroll in time?
 
-A commission platform runs one job per customer every night: sync deals from the customer's CRM, credit them to reps and territories, calculate every rep's commission, and publish the payout file to that customer's payroll system before its cutoff. Nobody is awake to see a customer's job that never started, went quiet, will finish at 05:40 or was refused by payroll. This page reads each job log and decides who should be woken, who gets a ticket and who is left alone. A second gate decides whether a release may be promoted after replaying it on real plans.
+[![Live demo](https://img.shields.io/badge/live-demo-2ea44f)](https://commission-run-slo-watch.demo.tanglement.ai)
+[![projects CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![License: Proprietary](https://img.shields.io/badge/license-proprietary-red.svg)](https://github.com/MarcBittner/ai-portfolio/blob/main/LICENSE)
+[![Python](https://img.shields.io/badge/Python-3776AB?logo=python&logoColor=white)](https://www.python.org/)
+[![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
+[![Pydantic](https://img.shields.io/badge/Pydantic-E92063?logo=pydantic&logoColor=white)](https://docs.pydantic.dev/)
 
-**Live:** https://commission-run-slo-watch.demo.tanglement.ai · all customers, reps and logs are made up; sending an alert is simulated.
+A commission platform runs a nightly job per customer: it works out what each sales rep
+earned and sends that file to the customer's payroll before a cutoff. Nobody is awake when
+a job fails to start or goes quiet. This app reads a job log and says what to do
+about it.
 
-## Try this (about three minutes)
+**Live demo: [commission-run-slo-watch.demo.tanglement.ai](https://commission-run-slo-watch.demo.tanglement.ai)**
 
-1. **The job never started.** The page opens here. Queued for 00:30, now 00:48, nothing running: the customer's queue is throttled behind another customer's backfill. Press **Run it**: page now, with the minutes late and the first thing to check. Press **Send alert (simulated)**.
-2. **A stage went quiet.** Calculation reported 34%, then nothing for an hour: page, citing the last heartbeat.
-3. **Running, but too slowly.** A plan change tripled the crediting rules; the finish projects 68 minutes past 05:00. Page while there is time to act.
-4. **A stage failed.** The CRM sync lost a field the plan depends on. The page names the stage and the minutes left.
-5. **Calculated, but not in payroll.** The payroll API refused all three attempts with a 401. The alert cites every attempt.
-6. **Landed, but late.** 05:42 against a 05:00 cutoff: a ticket, not a page, because nobody can fix it tonight.
-7. **On track** and **Landed on time:** no alert. **Staging replay changes too many payouts** (9.2% of reps against a 2.0% tolerance) blocks the release; **Staging replay matches production** (0.4%) lets it through.
-8. **Bad alerts.** Nine wrong alerts: paging for a healthy job, paging for a late landing, calling a slow job stalled, the wrong number of minutes, a heartbeat that does not exist, one failed attempt out of three, the wrong stage, waving a regression through, blocking a clean release. Each is rejected with the reason.
-9. **Ask the model first** has the shared small model propose the alert instead. The page shows which model answered, and falls back to the code's answer if the reply does not pass.
+All customers, reps and logs are invented. Sending an alert is simulated.
 
-## Why this fits a core platform engineering manager role
+![A job log and the alert the app proposes](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/commission-run-slo-watch/docs/main.webp)
 
-Customer job processing is a platform building block: every product team depends on it, and customers feel it the morning after. The questions a platform team owns are the ones this page answers: is each customer's job inside its SLO, is one tenant starving another, who gets paged and who gets a ticket, and does a release change what customers are paid before it ships. The rules are written down and tested, so the alerting policy is something a distributed team can read, review and change asynchronously, not tribal knowledge.
+## Try it
 
-## Why it is built this way
+1. The page opens on **The job never started**. Press **Run it**. It proposes paging on-call, 18 minutes after the scheduled start, with the checks it ran.
+2. Press **Send alert (simulated)**. The decision appears in the audit table. Nothing is sent.
+3. Press **On track, nobody needs to know**, then **Run it**. The page says **No change proposed** and gives the reason.
+4. Under **Bad proposals**, press **Cites a heartbeat that does not exist**. It is rejected, with the event ids the log has.
+5. Go back to the first case and press **Ask the model first**. It can take a while.
 
-- The job is not a request-serving service. The question is not "was it fast" but "did the customer's payouts reach payroll by the cutoff", so the alerts are about start, silence, projected finish and publish.
-- A page should reach a person while there is still time to act. Projecting the finish from stage progress is what separates "slow but fine" from "will miss", and a late landing is a ticket because paging after the fact fixes nothing.
-- The alert is a claim about a log, so it is checked against the log: every cited event must exist, the numbers must match, and a failed publish must cite every attempt.
-- A staging replay is only useful if a change in what reps are paid, not only a failing test, stops the release.
+## What it does
+
+| Part | What it does |
+|---|---|
+| Cases | Ten job logs, each with its customer, cutoff and current time |
+| Run it | Applies the alert rules and shows a proposal with its checks and next steps, or why there is none |
+| Ask the model first | For a case that needs an alert, has a language model propose it, then runs the same checks |
+| Audit | Lists the latest approve and reject decisions |
+| Bad proposals | Nine hand-made wrong answers to try against the checks |
+| Eval | Shows pass or fail for the cases and bad proposals |
+
+## How the AI is kept honest
+
+- **Code works out the alert from the log.** Rules cover a job that has not started, a silent stage, a projected late finish, a failed stage, a refused payroll file and a late landing. The limits are fixed: 15 minutes to start, 20 minutes of silence, and typical stage times for the projection.
+- **A model proposal has to match that answer.** The action, stage, number and cited events are compared with what code derived. The wording of its summary sentence is not compared with the log, so it can be wrong.
+- **A rejected proposal gives way to the code's answer.** The page shows the reason. The same happens when the reply is text with no JSON object, the gateway cannot be reached, or the gateway has just its canned reply. Some malformed replies make the request fail instead, such as an evidence list that holds objects.
+- **A quiet case does not reach the model.** When the rules find nothing to alert, the app answers without calling it. A wrong rule would go unquestioned there.
+
+Release check: a log line gives the share of reps whose payouts changed in a staging replay; more than 2.0% blocks the release. The app runs no replay.
+
+![The page after running a case](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/commission-run-slo-watch/docs/after.webp)
+
+## Architecture
+
+```mermaid
+flowchart LR
+  B[Browser page] --> A[FastAPI app]
+  L[Sample job logs] --> R[Alert rules]
+  A --> R
+  A -->|Ask the model first| G[Model gateway]
+  G --> V[Checks against the log]
+  R --> V
+  V --> A
+```
+
+## Stack
+
+| Layer | Choice |
+|---|---|
+| App | Python, FastAPI, Pydantic, served by Uvicorn |
+| Page | One plain HTML file with its own script |
+| Model | A chat completions gateway set by `LLM_GATEWAY_URL` |
+| Data | Ten hand-written job logs, state in memory |
+| Tests | pytest |
+
+## Run it
+
+Needs Python 3.11 or newer. The model is optional: without `LLM_GATEWAY_URL` the app shows the code's answer. The request sends no API key.
+
+```bash
+cd projects/commission-run-slo-watch
+python3 -m venv .venv && source .venv/bin/activate
+pip install -e ".[dev]"
+pytest -q
+python -m gate.evaluate
+uvicorn gate.api:app --port 8080
+```
+
+Then open http://localhost:8080.
 
 ## Technical details
 
-- **Rules** (`src/gate/domain.py`): staging payout-change rate against tolerance; then published on time or late; stage failure; failed publish attempts; no start after 15 minutes of grace; no event from the current stage for 20 minutes; projected finish (stage start plus elapsed divided by progress, plus the typical time of the stages after it) against the cutoff.
-- **Verifier:** events exist, alert type, stage, the number and the deciding events all equal what is re-derived from the log. A model proposal is shown only if it passes; otherwise the code's answer is shown with the reason.
-- **Eval:** `GET /api/eval` runs every case and every bad alert offline and exits non-zero on failure through `python -m gate.evaluate`. The rules and the verifier share one derivation, so the eval proves the checks reject the listed mistakes, and the model path is where a different answer can appear.
-- **Stack:** Python, FastAPI, one static page. Synthetic logs shaped like a staged per-tenant job (scheduled, stage start, heartbeat, stage ok or fail, publish attempt); no queue, CRM or payroll system is called. State is in memory.
-- **Model:** through the shared gateway (`LLM_GATEWAY_URL`); the tier that answered is shown on the page.
-- **Run locally:** `pip install -e .[dev]`, `pytest -q`, `uvicorn gate.api:app --port 8080` with `PYTHONPATH=src`.
+- **Rules and checks:** in `src/gate/domain.py`. With a progress heartbeat, a projected finish is the stage start, plus the time up to that heartbeat divided by progress, plus the typical time of the later stages. Without one, the current stage gets its typical time.
+- **Eval:** `python -m gate.evaluate` runs the cases and bad proposals. The rules and the checks share one derivation, so it shows that the listed mistakes are caught, not that the rules are right.
+- **Privacy:** there is no sign-in, and the audit table is shared by visitors. When the model is asked, the first forwarded address in the request, or else the connecting address, is sent to the gateway as a visitor id.
+- **State:** runs and audit entries are in memory and are lost on restart. The server keeps up to 200 runs. Past that, run ids repeat, so an approval can be recorded against a newer run.
+- **Not included:** no queue, CRM or payroll calls, and no alert leaves the app.

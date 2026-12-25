@@ -1,73 +1,98 @@
-# computer-use-desktop-sandbox
+# A practice desktop for computer-using AI agents
 
-A cloud desktop for an AI agent to work on, and the agent loop that drives it. The agent sees the screen, clicks, types and runs shell commands. A human can watch and take the controls at any moment. When the app it works on changes, the agent repairs its own recipe and says what it fixed.
+[![Live demo](https://img.shields.io/badge/live-demo-2ea44f)](https://computer-use-desktop-sandbox.demo.tanglement.ai)
+[![projects CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![License: Proprietary](https://img.shields.io/badge/license-proprietary-red.svg)](https://github.com/MarcBittner/ai-portfolio/blob/main/LICENSE)
+[![Python](https://img.shields.io/badge/Python-3776AB?logo=python&logoColor=white)](https://www.python.org/)
+[![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
+[![TypeScript](https://img.shields.io/badge/TypeScript-3178C6?logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
 
-The desktop is a deterministic model, not a real VM: one browser app ("LedgerDesk"), one terminal and a small filesystem. That keeps the demo free, instant and reproducible, and it makes the interesting part testable: how an agent behaves when the screen changes under it.
+An AI agent that clicks and types in business software breaks when a button moves or gets a new
+name. This app is a small simulated desktop where you can watch an agent do a task, change the
+screen under it, see it recover, and take the controls yourself.
 
-**Live demo:** https://computer-use-desktop-sandbox.demo.tanglement.ai
+**Live demo: [computer-use-desktop-sandbox.demo.tanglement.ai](https://computer-use-desktop-sandbox.demo.tanglement.ai)**
 
-## Try it in three minutes
+The desktop, the app on it and its figures are invented. No real machine is started.
 
-1. Open the page. Press **1. Run a goal from scratch**. The agent plans, perceives the screen before each click, signs in, downloads a report and files it from the terminal. The step log shows each action and its check.
-2. Press **2. Change the app, replay the recipe**. The app now hides *Export report* behind a *More actions* menu. The agent replays its recorded clicks, notices they missed, perceives again, opens the menu and finds the control. The repair is logged.
-3. Press **3. Take over mid-run**. The agent stops, a human holds the screen, and agent input is refused with an HTTP 409. Click the screenshot or type as the human, then press **Resume agent**; it re-perceives and finishes.
-4. Open the **Eval** tab: 3 goals on 4 app versions, four ways of operating, with the numbers.
-5. Switch the screen to **persistent**, run a goal, press **Restart screen**, run again: the login survived, so the second run skips sign-in. A **disposable** screen comes back clean.
+![The simulated screen and the step log](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/computer-use-desktop-sandbox/docs/main.webp)
 
-## Why it is built this way
+## Try it
 
-- **Code decides, the model proposes.** Every step carries an expectation (the page changed, the field holds the text, the file exists). The loop checks it; a model's say-so is never the verdict.
-- **Three ways to find a control, cheapest first:** replay the recorded coordinates; ground by the accessibility-tree name; heal by meaning (a synonym match, or opening a collapsed menu). Each fallback is logged as a repair.
-- **Repeat runs get cheaper.** A successful run is cached as a recipe. Replaying it makes no planning call and no perception calls, as long as the screen still matches.
-- **Honest model labels.** The rule planner is the default and works offline. If you tick *plan with free LLM*, the plan comes from the shared LLM gateway, the UI shows which tier answered, and the plan is validated before anything runs. If the gateway is down or the plan is invalid, the rule planner takes over and the log says so.
-- **One surface, three ways in:** the REST API, a TypeScript SDK and an MCP server all drive the same screens.
+1. Press **1. Run a goal from scratch**. The agent signs in, downloads a report and files it from the terminal. The step log lists each action.
+2. Press **2. Change the app, replay the recipe**. The export button now sits behind a menu. The recorded click misses, the agent opens the menu and logs the repair.
+3. Press **3. Take over mid-run**. The run pauses and a stray agent click is refused. Then press **Resume agent** to let it finish.
+4. Set **Screen** to persistent, press **New screen**, **Run**, then **Restart screen** and **Run** again. The second run skips sign-in.
+5. In the **Eval** tab, compare four ways of operating the screen on three goals and four app versions.
 
-## Run it locally
+## What it does
+
+| Part | What it does |
+|---|---|
+| Screen | A drawn desktop with a ledger app and a terminal, with Run, Step, Take over and Restart |
+| Step log | A run's actions, skipped steps and repairs |
+| Eval | A table of passes for each way of operating |
+| Plan cache | The recipes learned from successful runs in this browser |
+| API, SDK, MCP | Examples of driving the screen from code |
+
+## How the AI is kept honest
+
+A language model is optional and may propose the plan. The default is a rule planner.
+
+- **Code checks what a step expects.** Built-in goals give each step an expected result, and a miss the agent cannot repair fails the run. A model's plan may leave the expectation out, and for a goal you word yourself it has no final goal check.
+- **A model plan is tried on a scratch screen first.** If it cannot be read as steps or fails there, the rule planner takes over for a goal it recognizes, and otherwise no run starts. It picks among three goals by keywords, so it can do something other than what you typed.
+- **A person can take the screen.** While they hold it, input sent as the agent is refused: the REST call gets an HTTP 409 and the MCP tool returns an error. The server trusts the label on each request, so it is not access control.
+- **A cached recipe needs no planning call.** On an unchanged layout, the eval's repeat runs of the three goals count no perception calls.
+
+![The screen after a person took over](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/computer-use-desktop-sandbox/docs/after.webp)
+
+## Architecture
+
+```mermaid
+flowchart LR
+  B[Browser page] --> A[FastAPI app]
+  S[TypeScript SDK] --> A
+  C[MCP client] --> A
+  A --> R[Agent loop and recipe cache]
+  R -->|optional plan| M[Model gateway]
+  R --> W[Simulated desktop]
+  A --> W
+  A --> D[(SQLite: persistent screens)]
+```
+
+## Stack
+
+| Layer | Choice |
+|---|---|
+| App | Python, FastAPI, served by Uvicorn |
+| Page | One plain HTML file with its own script |
+| Storage | SQLite for persistent screens |
+| Client | TypeScript SDK in `sdk/ts/` |
+| Model | A chat completions gateway set by `LLM_GATEWAY_URL` |
+| Tests | pytest, and the Node test runner for the SDK |
+
+## Run it
+
+Needs Python 3.11 or newer.
 
 ```bash
 cd projects/computer-use-desktop-sandbox
 ./run.sh setup
-./run.sh serve          # http://127.0.0.1:8030
-./run.sh eval           # prints the eval table and the regression gate
+source .venv/bin/activate
 ./run.sh test
+./run.sh eval
+./run.sh serve
 ```
+
+The server listens on port 8030 of this machine by default.
 
 ## Technical details
 
-**Stack.** Python 3.11, FastAPI, a single static page; SQLite for persistent screens; TypeScript SDK with no runtime dependencies. One container, no GPU, a few tens of MB of memory.
-
-**Modules** (`src/desktop_sandbox/`)
-
-| File | Role |
-|---|---|
-| `world.py` | The simulated desktop: accessibility tree per app version, hit testing, click/type actions, a dict-backed shell (`ls mkdir mv cp wc cat head pwd`; anything else is refused), SVG screenshot. |
-| `agent.py` | Rule planner, LLM plan validator, grounding and healing, the step-wise `Run`. |
-| `service.py` | Screens, runs, plan cache, takeover/resume, power-cycle semantics, SQLite mirror for persistent screens. |
-| `eval.py` | The reproducible eval and its regression gate. |
-| `api.py` | REST, the `/mcp` endpoint, UI. |
-| `sdk/ts/` | `ScreenClient` (REST) and `McpClient`, tests with `node:test`. |
-
-**App versions.** `base`; `renamed` (labels and positions change: *Sign in* becomes *Log in*, *Export report* becomes *Download report*); `moved` (same labels, new positions); `menu` (*Export report* moves inside a *More actions* menu).
-
-**Healing.** Exact name match first. Otherwise a semantic match over canonical tokens (`login/sign in`, `password/secret`, `export/download`) with a Jaccard score of at least 0.5 and a compatible role. If nothing matches and a collapsed popup exists, the agent opens it and perceives again. A step also stops the run if its expectation fails after the click.
-
-**Takeover.** `POST /api/screens/{id}/takeover` makes the screen human-controlled: running agents pause, agent `act` calls return 409, and human input is accepted. `resume` returns control and forces a fresh perception before the next step.
-
-**Persistence.** Persistent screens keep files, login and window state across `restart` and across a server restart (SQLite, `DESKTOP_DB`). Disposable screens return to the clean image on `restart`.
-
-**Eval.** `./run.sh eval` is deterministic and offline. Result on the bundled target (passed of 12 cases):
-
-| Mode | Passed |
-|---|---|
-| plan, exact names only | 6 / 12 |
-| plan, with healing | 12 / 12 |
-| replay recorded coordinates only | 3 / 12 |
-| replay, verify, fall back and repair | 12 / 12 |
-
-Repeat run on an unchanged layout: perception calls 14 to 0, planning calls 3 to 0. The test suite fails if any of these numbers moves.
-
-**Limits.** The target is bundled and simulated: no real browser, X server or VM is started, and the agent reads the accessibility tree rather than pixels. The pixel path is coordinate replay with verification; the screenshot is an SVG rendering for humans. A real deployment swaps `world.py` for a VM behind the same `act`/`nodes` interface.
-
-**API.** `POST /api/screens`, `GET /api/screens/{id}`, `/screenshot.svg`, `POST .../act`, `.../takeover`, `.../resume`, `.../restart`, `.../variant`; `POST /api/runs`, `POST /api/runs/{id}/step`; `GET /api/cache`, `GET /api/eval`; `POST /mcp` (JSON-RPC: `initialize`, `tools/list`, `tools/call`); `GET /health`.
-
-**Deploy.** `Dockerfile` serves on `$PORT` with `GET /health`. Optional `LLM_GATEWAY_URL` points at the shared LLM gateway; without it the rule planner is used.
+- **Screen:** the agent reads a list of controls with names and positions, not pixels. The picture is drawn for people.
+- **Shell:** `ls`, `mkdir`, `mv`, `cp`, `wc`, `cat`, `head` and `pwd`, run against a made-up filesystem. A line that starts with another command is refused.
+- **App versions:** `base`, `renamed`, `moved` and `menu`.
+- **Eval:** offline and repeatable. Plans with exact names pass 6 of 12 and with healing 12 of 12. Recorded coordinates alone pass 3 of 12 and with repair 12 of 12.
+- **Persistence:** a persistent screen keeps files and sign-in across a restart of the screen. It survives a server restart when `DESKTOP_DB` names a file.
+- **MCP:** `/mcp` offers screen tools. It has no tool for starting an agent run.
+- **Privacy:** there is no sign-in. Anyone holding a screen's id can drive it. When the model is asked, the goal and a forwarded or connecting address go to the gateway.
+- **Limits:** the recipe cache is in memory and is lost when the server stops.
