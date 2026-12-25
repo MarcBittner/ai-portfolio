@@ -1,41 +1,88 @@
-# denial-letter-intake-agent-desk
+# Denial Letter Intake Agent Desk
 
-[![CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
-[![License: Proprietary](https://img.shields.io/badge/license-proprietary-red.svg)](LICENSE)
-[![Python 3.11+](https://img.shields.io/badge/python-3.11+-blue.svg)](https://www.python.org)
-[![Ruff](https://img.shields.io/badge/lint-ruff-261230.svg)](https://github.com/astral-sh/ruff)
+[![run it locally](https://img.shields.io/badge/run_it-locally-1f6feb)](#run-it)
+[![projects CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![License: Proprietary](https://img.shields.io/badge/license-proprietary-red.svg)](https://github.com/MarcBittner/ai-portfolio/blob/main/LICENSE)
+![Python](https://img.shields.io/badge/Python-3776AB?logo=python&logoColor=white)
+![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white)
 
-The first workflow of a health-system AI engagement, run as a working session. Payer denial letters and specialty-pharmacy faxes arrive as free text. Staff retype them, then open the EHR, the claims system, the pharmacy and the patient CRM to find out what is really wrong. Here an agent reads the document, pulls out the fields, checks each claim against the four systems, and proposes a fix that a named person must approve. All data is invented.
+Payer denial letters and pharmacy faxes arrive as free text, and staff check several systems to
+find what is wrong. This app reads a letter, checks four mock systems and proposes a fix that
+waits for a named role.
 
-**Live:** https://denial-letter-intake-agent-desk-demo.tanglement.ai
+That address answered 404, "no such demo", on 25 December 2026. To try the app, run it locally. All letters, patients and systems are invented.
 
-## Try it in three minutes
+![An investigated denial letter with its tool trace and proposed fix](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/denial-letter-intake-agent-desk/docs/main.webp)
 
-1. Read the four systems and what the agent may do in each. Two are read-only; pharmacy and CRM accept one approved write.
-2. In the inbox press **Read and investigate** on D-01. The extracted fields sit next to the masked letter, then the tool trace. Approve the renewal as the prior-auth pharmacist; first try the wrong role and read the refusal.
-3. Work D-02 to D-04: a missing diagnosis code, lapsed eligibility, and a fax about a failed delivery that carries no denial code at all.
-4. Open D-05. The letter says authorization is absent, but the systems show it was renewed and the claim paid. The agent says the letter disagrees with the systems and proposes nothing.
-5. Open D-06, a damaged scan. The agent refuses to guess and sends it to a person without querying any system.
-6. Tick the go-live checklist; five safety items block. Then set the monthly document volume in the executive readout and see the estimated hours saved and the repeated causes worth turning into platform components.
-7. The audit log chains every read and write by hash.
+## Try it
+
+1. Start it with the commands under Run it and open port 8080. In the inbox, press **Read and investigate** on D-01. You see the masked letter, the fields read, the calls made and the cause.
+2. Press **Try approving as the wrong role** and read the refusal. Then type in **Approver name** and press **Approve as** prior-auth pharmacist.
+3. Read D-05. The letter says authorization is missing, the systems show a paid claim, and no fix is proposed.
+4. Read D-06, a damaged scan. No system is queried.
+5. Under the checklist, tick the boxes marked blocking. The verdict moves from not ready to ready with open items.
+
+## What it does
+
+One screen, with these parts:
+
+- **The problem and the systems:** a card for each of the four mock systems.
+- **Work the inbox:** six built-in documents, the finding and the approval.
+- **Go-live checklist:** eight items that a person ticks.
+- **Executive readout:** a headline count, a table of causes and an estimate of hours saved.
+- **Engagement plan:** six phases with their deliverables.
+- **Audit log:** investigations and approvals, chained by hash.
 
 ## Why it is built this way
 
-- **Extract, then verify.** A letter is a claim, not a fact. The cause is computed from the four systems, and the extracted reason is only compared with it.
-- **Low confidence goes to a person.** A document without a readable patient id and reason is never guessed at.
-- **Read first, write by approval.** Each write names an approver role and is logged.
-- **Sizing from the session.** The readout scales the minutes you saw by the client's monthly volume, so the discovery call has a number to argue with.
+No model is used. Pattern matching reads the letter and fixed rules decide the cause.
+
+- **A page that cannot be read is marked for a person.** It needs a patient id and a reason before systems are queried. The limit: having both fields does not show they are right, and no queue exists.
+- **An approval needs the right role and a name.** The limit: the caller states the role, there is no sign-in, the name is left out of the audit log, and no system is changed.
+- **Some identifiers are masked.** Patient ids, patient phone numbers and initial-and-surname patient names are masked in the letter and calls. The limit: street addresses, prescriber names and claim numbers are shown.
+
+![A damaged scan sent to a person](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/denial-letter-intake-agent-desk/docs/after.webp)
+
+## Architecture
+
+```mermaid
+flowchart LR
+  B[Browser page] --> A[FastAPI]
+  A --> X[Extractor]
+  X -->|readable| T[Four mock systems]
+  X -->|unreadable| P[Marked for a person]
+  T --> D[Diagnosis rules]
+  D --> A
+  A --> L[(Memory: sessions and audit)]
+```
+
+## Stack
+
+| Layer | Choice |
+|---|---|
+| App | Python 3.11 or later, FastAPI, Pydantic, Uvicorn |
+| Store | None, state is lost on restart |
+| Page | One static HTML file |
+| Tests | pytest, httpx |
 
 ## Run it
 
+Needs Python 3.11 or later.
+
 ```bash
-pip install -e ".[dev]"
-uvicorn dlintake.api:app --reload   # http://127.0.0.1:8000
-pytest -q
+cd projects/denial-letter-intake-agent-desk
+python3 -m venv .venv
+.venv/bin/pip install -e ".[dev]"
+.venv/bin/pytest -q
+.venv/bin/uvicorn dlintake.api:app --port 8080
 ```
+
+One test fails today.
 
 ## Technical details
 
-- Python 3.11, FastAPI, one static page, no database. Each browser session is held in memory.
-- `ingest.py` holds the invented documents and the extractor (regular expressions plus the payer reason-code map). `agent.py` has the tool layer, masking and the diagnosis rules. `engagement.py` has the phase plan, checklist and readiness rule. `audit.py` is the hash chain.
-- The extractor and the diagnosis are rule-based so results repeat exactly. In a real deployment the same tool layer stays and a model reads the free text and orders the calls. The minutes saved are planning constants, not measurements.
+- **Failing test:** it reads the raw result of the agent, which still holds the patient id. The API removes that field before sending.
+- **Checklist:** five items are blocking. The app's text calls them the first five, but the fifth blocking item is seventh in the list.
+- **Hours estimate:** it uses fixed planning minutes for each cause and your monthly volume. It is not a measurement.
+- **Audit:** refusals are not logged. Each row keeps a shortened SHA-256 hash of its content and the row before.
+- **Sessions:** a page reload starts a new one. They are held in memory, and past 200 the oldest is dropped.
