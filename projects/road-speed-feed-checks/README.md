@@ -23,7 +23,7 @@ The roads, vehicles and numbers are invented.
 1. The page opens with four batches held. Press **Inspect** on "Phone app 8:00". **Times in the hour** is 0%, and the raw times have no Z at the end: they are local times being read as UTC.
 2. Set **Fix** to **Convert speed from km/h to mph** and press **Re-run this batch**. It stays held, because that is the wrong fix. Now choose **Read times as US Eastern local time** and run it again. It is published, and three batches are left on hold.
 3. Under **Published segment speeds**, set **Quarter hour** to 07:15 and tick **Compare with no checks**. **River Pkwy east** has a published speed of 35.1 mph. Without checks it would be 46.3 on a 45 mph road, because one feed sent km/h.
-4. Under **How the files are laid out**, set **Segment** to **River Pkwy west** and press **Run street query**. Both layouts find the same 146 rows. One opens 466 files, the other opens 1.
+4. Under **How the files are laid out**, set **Segment** to **River Pkwy west** and press **Run street query**. Both layouts find the same 146 rows.
 
 ## What it does
 
@@ -31,15 +31,15 @@ The roads, vehicles and numbers are invented.
 |---|---|
 | Feed batches | Shows each feed and hour, published or held, with the check that failed |
 | Batch detail | Shows the five checks, the first raw rows and a choice of fix |
-| Published segment speeds | Maps the 15-minute speeds, next to what no checks would give, with a GeoJSON download |
+| Published segment speeds | Maps and lists the 15-minute speeds, can compare them with no checks, and links to GeoJSON |
 | How the files are laid out | Times the same query on two ways of storing the points |
 
 ## Why it is built this way
 
-- **One bad hour does not hold up the morning.** A batch is one feed for one hour, and it is held and re-run alone. The other feeds still publish for that hour, with fewer vehicles behind each speed.
+- **One bad hour does not hold up the morning.** A batch is one feed for one hour, with its own status. The batches that pass still publish for that hour, though some speeds then rest on fewer vehicles.
 - **A person picks the fix, and the checks run again.** On the four faulty sample batches, each wrong fix left the batch held. Only a low row count can be waved through, and it is then marked "published with gap".
 - **The unit check compares the feeds with each other.** A feed in km/h stands out next to two in mph. If two of the three were wrong in the same way, the good one would be held instead.
-- **Too few vehicles means no speed.** A road with fewer than three vehicles in a quarter hour shows the reason, not a number. Three is a low bar: it limits the noise and does not remove it.
+- **Too few vehicles means no published speed.** In the **Published** column, a road with fewer than three vehicles in a quarter hour shows a short note, not a number. Three is a low bar: it limits the noise and does not remove it.
 - **The Spark job is held to the same answer.** A test runs the PySpark version on the same points and needs the same vehicle counts, with speeds within 0.11 mph. The five batch checks are not in the Spark version, so it must be told which batches are held.
 
 ![Published speeds beside the speeds with no checks](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/road-speed-feed-checks/docs/after.webp)
@@ -68,7 +68,7 @@ flowchart LR
 
 ## Run it
 
-Needs Python 3.11. No database and no key.
+Needs python3 to be Python 3.11 or 3.12. No database and no key.
 
 ```bash
 cd projects/road-speed-feed-checks
@@ -83,9 +83,9 @@ Keep the install editable: the server finds its page in the project folder. For 
 
 ## Technical details
 
-- **Privacy:** no sign-in and no database. The chosen fixes live in the page and go with each request.
+- **Privacy:** no sign-in and no database.
 - **Matching:** a point belongs to the nearest road within 25 m. It does not follow a vehicle's path, so a point near a crossing can land on the wrong street.
-- **Checks:** share of times inside the hour, share of rows sent twice, speed compared with the other feeds, share of points on a road, and row count. The limits are in `src/roadfeed/pipeline.py`.
+- **Checks:** share of times inside the hour, share of rows sent twice, speed units, share of points on a road, and row count. The limits are in `src/roadfeed/pipeline.py`.
 - **Speeds:** the median of the points, for each road and quarter hour. `/api/speeds.geojson` returns one quarter hour.
 - **Data:** one weekday morning on 12 road segments, made from fixed seeds with four faults planted.
 - **Tests:** each planted fault, the fixes, the layout query, the API and the Spark match.

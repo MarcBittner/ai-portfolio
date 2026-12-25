@@ -10,8 +10,9 @@
 ![Claude](https://img.shields.io/badge/Claude-D97757)
 
 Someone who runs claims at a public adjusting firm needs to know where every property claim
-stands without asking each adjuster. This app moves each file through seven stages with a time
-limit, audits the files, scores the adjusters, and answers questions from the written standards.
+stands without asking each adjuster. This app tracks each file through seven stages, six of them
+with a time limit, audits the files, scores the adjusters, and answers questions from the written
+standards.
 
 **Live demo: [claim-file-audit-desk-demo.tanglement.dev](https://claim-file-audit-desk-demo.tanglement.dev)**
 
@@ -25,7 +26,7 @@ The firm, people, claims and figures are invented.
 2. Press "Add Estimate" and hand off again, then "Add Proof of loss" and hand off once more. The file is now with the carrier. **Submitted within 30 days** goes from 63% to 67%, and one fewer file is past its timer.
 3. Open **Juniper Court HOA**, type a few words in **What was said** and press **Log contact**. The failed contact check passes and the **45-day audit score** goes from 82% to 84%.
 4. Open **Orchard Packing Co** and press **Send to backlog** under a failed check. It shows up in the findings table. **Write weekly pre-read** prints notes for the review meeting.
-5. Under **Claims AI**, press **Ask**. The answer names the standard it came from, and the line below says whether a model wrote it.
+5. Under **Claims AI**, press **Ask**. The answer names its standard, and the line below says whether a model wrote it.
 
 ## What it does
 
@@ -40,10 +41,10 @@ The firm, people, claims and figures are invented.
 
 ## How the AI is kept honest
 
-- **An answer must cite a standard it was given.** Code reads the citations in the model's text. If there are none, or one it was not given, the app quotes the best matching standard instead. It checks the citation, not the wording: a wrong number next to a real citation would pass.
-- **An off-topic question stops before the model.** The app first searches the standards for shared words. With no match it says that no written standard covers the question. An unrelated question that shares a word still goes through.
-- **The model has no part in the scores.** One database view decides each pass and fail, and the cards, scorecards, CSV and weekly notes read it. The scores are only as good as what people log.
-- **A stage closes only when its document is ticked as on file.** The server refuses the hand-off, even if someone calls it directly. The tick is a person's word: the app takes no uploads and does not read documents.
+- **An answer must cite a standard it was given.** Code looks for `SOP-n` marks in the model's text. When the model returns text with no mark, or a mark for a standard it was not given, the app quotes the best matching standard instead. It checks the citation, not the wording: a wrong number next to a real citation would pass.
+- **A question that matches no standard stops before the model.** Matching is on shared words, with trailing "s" dropped and common words such as "the" or "claim" skipped. The app then says that no written standard covers the question. An unrelated question that shares one other word still goes through.
+- **The model has no part in the scores.** Database views work out the checks and figures, and the cards, scorecards, CSV and weekly notes read them. The scores are only as good as what people log.
+- **A hand-off needs the current stage's document ticked as on file.** The server refuses it otherwise, even if someone calls it directly. The tick is a person's word: the app takes no uploads and does not read documents.
 
 ![A hand-off refused because the estimate is missing](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/claim-file-audit-desk/docs/after.webp)
 
@@ -55,6 +56,7 @@ flowchart LR
   A --> D[(Postgres: claims, checks view, scorecards)]
   A --> S[Word search over the standards]
   S -->|up to three standards| M[Claude or model gateway]
+  S -->|no match| B
   M --> C[Citation check]
   C -->|passes| B
   C -->|fails: quote the standard| B
@@ -72,7 +74,7 @@ flowchart LR
 
 ## Run it
 
-Needs Python 3.11, Node 22 and an empty Postgres database. The app drops and rebuilds its own `desk` schema at each start.
+Needs Python 3.11, Node 22 and a Postgres database. The app and its tests drop and rebuild the `desk` schema.
 
 ```bash
 cd projects/claim-file-audit-desk
@@ -88,10 +90,9 @@ python -m claimdesk            # http://localhost:8080
 
 ## Technical details
 
-- **Privacy:** there is no sign-in and visitors share one set of data. A question goes to the model with the open file's reference, type of loss, stage, age and failed checks, but not the client's name.
-- **Model:** `CLAUDE_MODEL` picks the Claude model. If the model fails or no model is set, the app quotes the standard and says so.
-- **Search:** standards are found by word overlap. That suits a handful of documents, not a large library.
-- **Data:** twelve sample files, dated from the day the app starts. A restart or a reset brings them back.
+- **Privacy:** there is no sign-in and visitors share one set of data. A question goes to the model with the open file's reference, type of loss, stage, age and failed checks, but not the client's name. With a gateway, the first address in the `x-forwarded-for` header goes along too.
+- **Model:** `CLAUDE_MODEL` picks the Claude model. With neither a key nor a gateway set, or when the connection to the model is refused or it returns an HTTP error, the app quotes the standard and says so.
+- **Data:** twelve sample files, dated from the day of the last start or reset. Either one brings them back.
 - **Tests:** they cover the stage gate, the score changes, the citation check and the shape of the Claude request. They do not call a real model.
 - **Limits:** a finding stays on the list after its check later passes.
-- **Not included:** sign-in, file uploads and schema migrations.
+- **Not included:** schema migrations.
