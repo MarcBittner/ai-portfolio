@@ -64,7 +64,7 @@ flowchart LR
 |---|---|
 | Server | Go standard library only, with the page built into the binary |
 | Screen | One HTML page with its own script |
-| Model | A chat completion endpoint when set, otherwise a script |
+| Model | A chat completion endpoint when set, and a built-in script |
 | Tests | Go tests for refusal, masking, the check, rule changes and an evaluation |
 
 ## Run it
