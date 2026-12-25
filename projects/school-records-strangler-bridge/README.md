@@ -29,18 +29,18 @@ The students, staff and records are all invented.
 | Part of the page | What it does |
 |---|---|
 | Sign-in | Picks one of three staff users and shows the claims of the new token |
-| Choose where the route is served | Serves the student progress route from the old app, in shadow, or from the new service |
+| Choose where the route is served | Serves the student progress route from the old app, in shadow, or from the new service, and counts shadow runs and mismatches |
 | Student buttons | Reads one of three students and shows the answer and who served it |
-| Shadow comparison | Lists field differences and access differences, with a count of runs and mismatches |
-| Audit trail | Lists who read which student, and which side served it |
+| Shadow comparison | Shows field differences and access differences for a shadow read |
+| Audit trail | Shows the latest 30 entries: who asked for which student, and which side served it |
 
 ## Why it is built this way
 
 - **One route moves at a time, and going back is one click.** The route has a mode: old, shadow or new. This demo has a single route, and its mode is held in memory and shared by all visitors.
-- **Shadow mode compares before users depend on the new service.** The old app answers while the new one handles the same request. Fields the new service hides or masks are left out of the comparison, so an error in those would not show.
+- **Shadow mode compares before users depend on the new service.** The old app answers while the new one handles the same request. The field comparison skips the teacher id and the fields the new service hides or masks, so a wrong guardian email would not show.
 - **The new service does not receive the old session id.** The facade issues a token with a role and scopes and passes that on. The token is a lookup key, not signed, and its 900 second lifetime is written down but not checked.
 - **The new service limits what a role sees.** A teacher reads only their own roster, with the guardian email masked. A district admin gets no name, birth date or email. In old and shadow modes the old app still returns all columns.
-- **Reads leave an audit line.** A read that returns a record, or that the new service refuses, is listed. An unknown student or a missing session is not.
+- **Reads leave an audit line.** Reads that return a record, and refusals by the new service, add an audit line. The page shows the latest 30.
 
 ![The new service answering a district admin without name, birth date or email](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/school-records-strangler-bridge/docs/after.webp)
 
@@ -55,7 +55,7 @@ flowchart LR
   N --> D
 ```
 
-The new service has no store of its own. It converts the old record into typed fields and
+The new service has no record store of its own. It converts the old record into typed fields and
 adds one planted error for S101, standing in for a bad data copy.
 
 ## Stack

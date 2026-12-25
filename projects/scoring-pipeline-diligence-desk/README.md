@@ -22,7 +22,7 @@ All creators and their numbers are invented.
 2. Read **Risk register**. F-1 is unit drift in one source, with 8 creators affected and a risk of 20.
 3. Read **Inherited job vs hardened job**. The old job gives no scores. The hardened one scores 22 creators, leaves 2 stale ones unscored, and agrees with a clean feed at 0.892.
 4. Leave only the unit drift box ticked and run again. The old job now finishes, with rank agreement 0.538. The hardened job reaches 0.998.
-5. Press **Write talking points** for short lines a founder could use with investors. "Written by" names the model or the template.
+5. Press **Write talking points** for short lines a founder could use with investors. The "Written by" line says where the text came from.
 
 ## What it does
 
@@ -31,16 +31,15 @@ All creators and their numbers are invented.
 | Run technical review | Seven problems to add to a seeded feed of 24 creators over 30 days |
 | What crashes | Runs the old scorer one creator at a time and groups the errors |
 | Risk register | Impact times likelihood, with evidence, a fix and when to do it |
-| Old and hardened jobs | Scores, property checks and rank agreement, side by side |
-| Talking points | Phrases the top three findings |
+| Old and hardened jobs | Scored counts, property checks and rank agreement, side by side |
+| Talking points | Phrases up to three of the highest-ranked findings |
 | Eval table | Each defect alone on three seeds, from a stored report |
 
 ## How the AI is kept honest
 
 - **Code finds and ranks the risks; the model words the talking points.** Impact comes from a fixed table and likelihood from the share of creators affected. The impact values are judgement calls written into the code.
-- **An unknown finding id or number gets the reply replaced by a template.** The check reads ids and digits. A true number tied to the wrong finding, a number written as a word, or a claim with no number passes.
 - **The crash table comes from running the old scorer.** The errors are the ones Python raises on this data, shown with the line that raised them. It covers crashes only, not wrong results.
-- **The hardened job is checked for behaviour, not only for finishing.** Tests look at score range, repeat runs, row order and re-delivered rows. A corrected re-delivery of a day already seen is dropped.
+- **The hardened job is checked for behaviour, not only for finishing.** Tests look at score range, repeat runs, row order and re-delivered rows. For one creator and day, the first valid row is kept, so a later correction is ignored.
 - **Silent errors are measured by how far the ranking moves.** The comparison point is the same hardened job on a defect-free feed, which is a reference and not proof of the right answer.
 
 ![The old job and the hardened job side by side](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/scoring-pipeline-diligence-desk/docs/after.webp)
@@ -75,15 +74,15 @@ Needs Python 3.11 or newer. The model is optional.
 cd projects/scoring-pipeline-diligence-desk
 ./run.sh setup
 ./run.sh test
-./run.sh eval gate   # exit 1 if the review misses a class or flags a false one
+./run.sh eval gate   # exit 1 if the eval gate fails
 ./run.sh serve       # http://127.0.0.1:8061
 ```
 
 ## Technical details
 
 - **Defects:** duplicate deliveries, missing or negative counts, zero followers, one source reporting in thousands, stale creators, a view spike and late rows.
-- **Hardened job:** drops repeat rows, quarantines bad views and followers, sorts and windows by date, repairs a drop of about 1000 times in source B, replaces views above 10 times the median, fills zero follower counts and scores by rank.
-- **Its limits:** the unit repair looks at source B only, and engagement counts are not validated.
-- **Eval:** all seven classes are found on each seed, with no false findings on clean feeds. The defects and detectors were written together, so this guards the review rather than measuring it on real data.
-- **Privacy:** the model receives the top three findings and a few counts, not the feed.
+- **Hardened job:** drops repeat rows, quarantines missing or negative views and followers, sorts and windows by date, repairs a drop of about 1000 times in source B, replaces views above 10 times the median, fills zero follower counts from the same creator's other days and scores by rank.
+- **Some limits:** the unit repair looks at source B only and can miss a drop that covers most days. Engagement counts are not validated.
+- **Eval:** all seven classes are found on each seed, with no false findings on clean feeds. The gate checks those two things and a rank agreement of at least 0.85. The defects and detectors were written together, so this guards the review rather than measuring it on real data.
+- **Privacy:** the model receives up to three findings and a few counts, not the feed.
 - **Not included:** a database, uploads of your own feed, or any real product's score formula.
