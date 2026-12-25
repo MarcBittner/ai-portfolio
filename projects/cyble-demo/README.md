@@ -1,5 +1,6 @@
 # Exposure Briefing Dashboard
 
+[![Live demo: none](https://img.shields.io/badge/live_demo-none-lightgrey)](https://github.com/MarcBittner/ai-portfolio/blob/main/projects/cyble-demo/README.md#run-it)
 [![projects CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
 [![License: Proprietary](https://img.shields.io/badge/license-proprietary-red.svg)](https://github.com/MarcBittner/ai-portfolio/blob/main/LICENSE)
 ![Python](https://img.shields.io/badge/Python-3776AB?logo=python&logoColor=white)
@@ -9,7 +10,7 @@
 A leadership team needs to know what outsiders can see of its company and what to fix first. This
 app turns a list of open problems into a score, a short roadmap and a paragraph for the board.
 
-This project has no live address. Run it on your own machine with the commands below.
+**Live demo: [none, run it on your own machine](https://github.com/MarcBittner/ai-portfolio/blob/main/projects/cyble-demo/README.md#run-it)**
 
 The built-in hosts, people, leaked logins and findings are invented.
 
