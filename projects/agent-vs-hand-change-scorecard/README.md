@@ -1,40 +1,92 @@
-# agent-vs-hand-change-scorecard
+# Comparing Agent-Written and Hand-Written Changes
 
-![screenshot](docs/screenshot.png)
+[![Live demo](https://img.shields.io/badge/live-demo-2ea44f)](https://agent-vs-hand-change-scorecard.demo.tanglement.ai)
+[![projects CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![License: Proprietary](https://img.shields.io/badge/license-proprietary-red.svg)](https://github.com/MarcBittner/ai-portfolio/blob/main/LICENSE)
+[![Python](https://img.shields.io/badge/Python-3776AB?logo=python&logoColor=white)](https://www.python.org/)
+[![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
 
-A team that already codes with agents has to answer one question with numbers: is the agent-written code as good as the hand-written code, and where is it not? This scorecard takes a quarter of changes from a team that services insurance policies (premium billing, an Admin Portal, a Customer Portal, a GraphQL API, reinstatement) and compares the two on escaped defects, review time, rework and tests. Each area gets one call: use agents more, fix the review cost, tighten the bar, keep as is, or no call yet.
+Is code written by an agent as good as code written by hand? This app compares a quarter of
+changes from a team that services insurance policies. It looks at defects that got out, review
+time, rework and tests, and gives a call for each of five product areas, or says there is too little data.
 
-**Live:** https://agent-vs-hand-change-scorecard.demo.tanglement.ai (all data is invented).
+**Live demo: [agent-vs-hand-change-scorecard.demo.tanglement.ai](https://agent-vs-hand-change-scorecard.demo.tanglement.ai)**
 
-## Try it (about three minutes)
+All changes, authors and results are invented, with the expected call planted in each area.
 
-1. The tiles compare the whole team. The **By area** table shows that the average hides the story.
-2. Click **Premium billing**: agent-written changes escape far more defects, fewer of them ship with tests, and the page lists the changes that slipped through.
-3. Click **Customer Portal** (agents help), **Admin Portal** (quality holds, review is slow) and **Reinstatement** (too few agent changes, so no call).
-4. Check the full-time and contractor table: both are held to the same measures.
-5. Press **Try to break the checks**. Five replies a model could give run through the validator; only the faithful one is accepted. One change title carries an instruction aimed at the model.
-6. Press **Write with the model** to have the free shared model reword the status note, then **Run the eval**.
+![The scorecard by area, with the call for premium billing](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/agent-vs-hand-change-scorecard/docs/main.webp)
 
-## Why it is built this way
+## Try it
 
-- **Per area, not one productivity number.** The same tool can help in a React portal and hurt in billing logic.
-- **Same bar for generated code.** Defects, rework and tests are measured the same way whoever, or whatever, wrote the change.
-- **Willing to say "don't know".** Under 20 changes on either side there is no verdict.
-- **Code decides, the model words.** A rewording is rejected if it states a number or cites a change that code did not produce, or drops a risk.
-- **The measurement is tested.** Known effects are planted in generated data and the eval reports how often each is recovered, including the misses.
+1. Open the page and read **1. By area**. In Premium billing, escaped defects are "33% / 1%", agent first.
+2. Click **Customer Portal**, which says "Use agents more". Click **Reinstatement and lapse**, which says "No call yet".
+3. Press **Try to break the checks**. Five sample replies are listed, and the faithful one is the one accepted.
+4. Press **Write with the model**. A line under the button then says what happened.
+5. Press **Run the eval**. It shows how often each planted call was found across 20 generated quarters.
 
-## Run it locally
+## What it does
 
+| Part of the page | What it does |
+|---|---|
+| Tiles | Defects, review time, rework and tests for the whole team |
+| **1. By area** | Both sides per area, with a call and next step, and intervals where there is enough data |
+| **2. One bar for full-time engineers and contractors** | The same measures, split by employment |
+| **3. Status note for your director** | A note built from the numbers |
+| **4. Can the scorecard be trusted?** | The planted-effect eval |
+
+## How the AI is kept honest
+
+- **Code decides each call.** An area is tightened when the 95% interval for its defect or rework gap is above zero. Otherwise review time decides. Limit: the share shipped with tests is shown but not used.
+- **A small sample gets no call.** An area needs 20 changes on each side. Limit: larger samples can still mislead; across 20 quarters the eval made 3 false "tighten" calls.
+- **The model is asked to reword the note.** Limit: swapped figures, "forty percent" in words and a new sentence without digits pass the checks, as does a lower-case change id that reuses a known number.
+- **A dropped risk is caught by area name.** The risk field must name each area that the code's risk names. Limit: a reply saying those areas are fine passes.
+- **The measurement is tested on known effects.** The measuring code is not told which effect was planted. Limit: the same project wrote the generator and the measure.
+
+![The five sample replies, with the accepted one and the rejected ones](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/agent-vs-hand-change-scorecard/docs/after.webp)
+
+## Architecture
+
+```mermaid
+flowchart LR
+  D[Generated changes] --> M[Measures and calls]
+  M --> N[Status note]
+  M --> A[FastAPI app]
+  N --> A
+  A -->|on request| G[Model gateway, optional]
+  G --> V[Note checks]
+  V --> A
+  A --> B[Browser page]
 ```
-pip install -e ".[dev]" && pytest -q
+
+## Stack
+
+| Layer | Choice |
+|---|---|
+| App | Python, FastAPI, uvicorn, one static HTML page |
+| Statistics | Standard library, 800 bootstrap resamples |
+| Data | Seeded generator in `data.py` |
+| AI | An optional chat completions endpoint for the note |
+| Tests | pytest and a planted-effect eval |
+
+## Run it
+
+Needs Python 3.11 or newer. No model is required.
+
+```bash
+cd projects/agent-vs-hand-change-scorecard
+python -m venv .venv && . .venv/bin/activate
+pip install -e ".[dev]"
+pytest -q
 python -m change_scorecard.evalrun
-LLM_GATEWAY_URL=<gateway> uvicorn change_scorecard.api:app --port 8080
+uvicorn change_scorecard.api:app --port 8080
 ```
+
+Set `LLM_GATEWAY_URL` to have a model reword the note.
 
 ## Technical details
 
-- Python 3.11, FastAPI, one static page, everything in memory. `GET /health`, `$PORT`, non-root Dockerfile, 256 MB.
-- `data.py` seeded generator with a planted effect per area; `measure.py` 95% bootstrap intervals (800 resamples) on the defect gap, rework gap and median review-time ratio; `report.py` status note and validator; `llm.py` OpenAI-compatible gateway client; `evalrun.py` per-class gate over 20 seeds.
-- Rules, in order: fewer than 20 changes on a side is no call; defect or rework gap interval above zero is "tighten"; review ratio interval above 1.15 is "review cost"; below 0.85 is "use agents more"; otherwise no difference.
-- Known limit: with 70 to 90 changes a side, the eval shows an occasional false "tighten" (3 of 100 calls in the 20-seed run). The data is observational; a real deployment would also need to control for change size and who picks which task for the agent.
-- Endpoints: `/api/scorecard`, `/api/area/{key}`, `GET|POST /api/note`, `/api/attacks`, `/api/eval`.
+- **Calls:** review time counts as slower when its interval is above 1.15 times hand-written, and faster when it is below 0.85 times.
+- **Without a model:** with no gateway, an error status or a reply text without a JSON object, the code-written note is shown. Some broken replies and connections make the request fail.
+- **Privacy:** the note and the titles of the cited changes go to the gateway, with any visitor id header on the request.
+- **Data:** generated and kept in memory.
+- **Not included:** reading a real repository, change size, who picked which task, sign-in.
