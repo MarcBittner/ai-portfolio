@@ -1,39 +1,99 @@
-# flat-engineering-allocation-board
+# Engineering allocation board
 
-[![CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![Live demo](https://img.shields.io/badge/live-demo-2ea44f)](https://flat-engineering-allocation-board-demo.tanglement.dev)
+[![projects CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![License: Proprietary](https://img.shields.io/badge/license-proprietary-red.svg)](https://github.com/MarcBittner/ai-portfolio/blob/main/LICENSE)
+[![Python 3.11](https://img.shields.io/badge/Python-3.11-3776AB?logo=python&logoColor=white)](https://www.python.org/)
+[![Django 5](https://img.shields.io/badge/Django-5-092E20?logo=django&logoColor=white)](https://www.djangoproject.com/)
+[![React 18](https://img.shields.io/badge/React-18-61DAFB?logo=react&logoColor=black)](https://react.dev/)
 
-Live: https://flat-engineering-allocation-board-demo.tanglement.dev
+Whoever leads engineering has to decide where each engineer and each coding agent works this
+quarter, while agent output waits for people to check it. This board shows which initiatives
+will miss their date, and whether separate teams' changes still follow the same rules.
 
-![allocation board screen](docs/screenshot.png)
+**Live demo: [flat-engineering-allocation-board-demo.tanglement.dev](https://flat-engineering-allocation-board-demo.tanglement.dev)**
 
-Whoever leads engineering at a growing insurer has to decide where each engineer and each coding agent works this quarter. Agents write faster than people can check, and teams that work on their own drift apart. This board shows which initiatives will miss their date, why, and whether the teams' changes still follow the same rules. The insurer, engineers and figures are invented.
+The insurer, engineers and figures are invented.
+
+![The initiatives table with late dates and waiting agent lanes](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/flat-engineering-allocation-board/docs/main.webp)
 
 ## Try it
 
-1. Read the red line: **2 of 5 initiatives will miss their date**.
-2. On **Claims intake triage**, press **+** under **Agent lanes**. Weeks needed stays at 10, because one engineer cannot review any more agent work.
-3. Under **Who is where**, set **Farah** to **Claims intake triage**. Claims now makes its date.
-4. Press **+** twice on **Underwriter assistant**. The headline reads **All 5 initiatives make their date**. Type a reason in **Why this allocation** and press **Record decision**.
-5. Under **Check a change before it is built**, set **Calls a language model** to **Vendor SDK directly** and **Identifies a policy by** to **Its own row id**, then press **Check this change**. It names the standard broken and the teams it would now disagree with.
+1. Press **Reset sample data**. The headline says 2 of 5 initiatives will miss their date.
+2. On the **Claims intake triage** row, press "+" for agent lanes. Weeks needed stays at 10, because one engineer has too few review hours left for another lane.
+3. Under **Who is where**, set Farah to **Claims intake triage**. Claims now makes its date.
+4. Press "+" once on the **Underwriter assistant** row. The headline says all 5 make their date. Type a reason in **Why this allocation** and press **Record decision**.
+5. Under **Check a change before it is built**, set **Calls a language model** to **Vendor SDK directly** and **Identifies a policy by** to **Its own row id**. Press **Check this change**. It names the standard broken and the teams that now disagree.
 
-**Draft board update** writes the summary for the board. **Reset sample data** starts over.
+**Draft board update** writes a short summary.
 
-## Why it is built this way
+## What it does
 
-- Review hours are the limit, not agents. Each agent lane costs engineer hours to check, more for work that touches money or health data, and those hours come out of hand-written work.
-- Teams are checked against each other as well as against the standards. Two changes can each pass alone and still store the same thing two ways.
-- Code computes every figure and every verdict. A language model adds one suggested next step, which is dropped if it contains a number or a status claim. Without a model the figures stand alone.
-- The forecast is deliberately simple arithmetic, so anyone in the room can argue with its assumptions.
+| Part | What it does |
+|---|---|
+| Initiatives | Engineers, agent lanes, review hours, weeks needed against weeks left, and what to do |
+| Who is where | Moves an engineer between initiatives |
+| Do independent teams still fit together | Standards broken by changes in flight, and conflicts between teams |
+| Check a change before it is built | The same checks for a change you describe |
+| Board update | A summary from the figures, with an optional next step from a model |
+
+## How the AI is kept honest
+
+- **The figures and verdicts come from code.** The forecast and the standards checks are plain rules, and the model is not asked for either. The limit: the rules are a deliberately simple model of a team.
+- **Review hours cap the agents.** An agent lane costs 4, 6 or 10 review hours a week by risk, and an engineer gives at most 24. Lanes beyond that add nothing. The limit: the costs and output rates are assumed, not measured.
+- **The model's sentence is checked before it is added.** It is dropped unless it has at most 40 words, names a late initiative when one is late, and has no digits or listed number words or status phrases. The limit: these are word lists. "Twelve" and "will make its date" pass.
+- **Teams are compared with each other.** Two changes can meet the standards and still disagree. The limit: two things are compared, how a policy is identified and how money is stored.
+
+![A checked change with a broken standard and a team conflict](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/flat-engineering-allocation-board/docs/after.webp)
+
+## Architecture
+
+```mermaid
+flowchart LR
+  B[React page] --> D[Django JSON views]
+  D --> F[allocation.py: forecast]
+  D --> S[standards.py: checks]
+  D --> N[ai.py: board note]
+  D --> Q[(Database file: decisions)]
+  N -. optional .-> M[Model gateway]
+```
+
+## Stack
+
+| Layer | Choice |
+|---|---|
+| Page | React 18, TypeScript, Vite |
+| API | Python 3.11, Django 5 |
+| Serving | gunicorn and WhiteNoise |
+| Data | A local database file for recorded decisions; the sample plan is in code |
+| AI | Optional gateway, `LLM_GATEWAY_URL` |
+| Tests | pytest, Vitest, ruff |
+| Container | Docker |
+
+## Run it
+
+Needs Python 3.11 or newer, Node 22 and a clone of this repository.
+
+```bash
+cd projects/flat-engineering-allocation-board
+python3 -m venv .venv
+. .venv/bin/activate
+pip install -e ".[dev]"
+pytest
+cd web
+npm ci
+npm run build
+npm test
+cd ..
+export DJANGO_SETTINGS_MODULE=board.settings
+sh start.sh
+```
+
+Then open http://localhost:8080.
 
 ## Technical details
 
-- Django 5 with JSON views, SQLite, gunicorn and WhiteNoise. React 18 and TypeScript, built with Vite. One container.
-- Assumptions, set in `src/board/allocation.py`: an engineer writes 10 points a week, can spend up to 24 hours on review, and a fed agent lane adds 8 points.
-- Recorded decisions are shared by all visitors and reset on restart. The last 20 are kept.
-- `LLM_GATEWAY_URL` points at an OpenAI-compatible endpoint.
-- Tests: pytest for the forecast, standards, model check and API; Vitest for the board logic.
-- Not included: sign-in, real project data, reading standards from a repository.
-
-```sh
-docker build -t allocation-board . && docker run -p 8080:8080 allocation-board
-```
+- **Assumptions:** an engineer has a 40 hour week and writes 10 points by hand. A fed agent lane adds 8 points, and review time comes out of hand-written work. A plan allows 0 to 8 lanes per initiative.
+- **Decisions:** a reason is required and is cut to 200 characters. The last 20 are kept. They are shared by visitors, cleared by **Reset sample data**, and lost when the app restarts.
+- **Privacy:** there is no sign-in, so do not type anything private as a reason. When a gateway is set, a model request names the late initiatives, if any are late. The reason text is not sent.
+- **Not included:** real project data, and reading standards from a repository.
