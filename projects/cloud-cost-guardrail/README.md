@@ -1,37 +1,90 @@
-# Cloud cost guardrail
+# Cloud Budget Guardrail
 
-A small service that keeps a cloud bill inside per-team budgets. It forecasts each team's month-end spend, finds the waste behind a rising bill, and checks every request for more capacity against what the team has left. A language model drafts the fix and reads plain-English requests, and code checks everything the model says before anyone sees it.
+[![Live demo](https://img.shields.io/badge/live-demo-2ea44f)](https://cloud-cost-guardrail.demo.tanglement.ai)
+[![projects CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![License: Proprietary](https://img.shields.io/badge/license-proprietary-red.svg)](https://github.com/MarcBittner/ai-portfolio/blob/main/LICENSE)
+[![Go 1.22](https://img.shields.io/badge/Go-1.22-00ADD8?logo=go&logoColor=white)](https://go.dev/)
+[![Docker](https://img.shields.io/badge/Docker-2496ED?logo=docker&logoColor=white)](https://www.docker.com/)
 
-Live demo: https://cloud-cost-guardrail.demo.tanglement.ai
+Cloud bills grow quietly until a team is over budget at month end. This app forecasts each
+team's spend, points at the waste behind it, and checks a request for more capacity against
+what the team has left.
 
-![Budgets page](docs/screenshot.png)
+**Live demo: [cloud-cost-guardrail.demo.tanglement.ai](https://cloud-cost-guardrail.demo.tanglement.ai)**
 
-## Try it (3 minutes)
+All teams, resources and costs are invented.
 
-1. **Budgets.** Five teams, one month paused on day 18. Two are projected over budget.
-2. **Findings.** Open `idle-ml-research` (four GPU nodes at 4% use, $33,000 a month). Press "Draft remediation". The page says which model answered, and whether the draft passed the checks or the built-in text was used instead.
-3. **Change control.** Approve, then Apply: refused, because four resources exceed the limit of three per change. Split it, approve and apply both parts. The team's forecast falls from $62,063 to $48,863.
-4. **Requests.** Ask for "4 g5.2xlarge for 10 days for ml-research". Before the fix it is denied; after it, it is held for approval at 96% of budget.
-5. **Isolation.** Switch "Viewing as" to team payments and open the ml-research finding: refused.
-6. **Eval.** Detection, request parsing, policy verdicts and the draft checker, with per-check numbers.
+![Team budgets with month-end forecasts](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/cloud-cost-guardrail/docs/main.webp)
 
-"Reset" in the footer restores the start. All data is synthetic.
+## Try it
 
-## Why it is built this way
+1. On **Budgets**, two teams are projected over budget, and ml-research is one. The demo is shared, so press **reset it to the start** at the foot of the page first.
+2. On **Requests**, press the sample `Add 4 g5.2xlarge for 10 days for ml-research`, then **Check against the budget**. It is denied.
+3. Open **Findings**, then the idle GPU finding for ml-research. Press **Draft remediation**. The page says whether a model or built-in text wrote it.
+4. Press **Approve**, then **Apply (simulated)**: refused, because four resources exceed the limit of three. Press **Split into change sets**, then approve and apply both parts. The team's forecast falls from $62,063 to $48,863.
+5. Send the same request again. It now needs approval. Switch **Viewing as** to team payments and open the address of that ml-research finding again: refused.
 
-- Money and verdicts come from plain Go code in integer cents. The model never decides a budget.
-- Anything with side effects is proposed, approved, then applied (simulated) with an audit entry, and a single change cannot touch more than three resources.
-- When the model is down or answers badly, the page still works and says so.
+## Screens
+
+| Screen | What it does |
+|---|---|
+| Budgets | Spend so far, month-end forecast and status for each team |
+| Findings | Idle nodes, old unattached volumes, untagged resources and spend spikes, with change control |
+| Requests | A capacity request in plain English and the policy's decision |
+| Eval | Detection, request reading, decisions and the draft checker against labelled cases |
+| Audit | Requests, approvals, splits, applies and grants, for the finance view |
+
+## How the AI is kept honest
+
+- **Forecasts and decisions come from Go code.** The model drafts fixes and reads requests. The limit: when the rules parser cannot read a request, the model's reading of team, size and length is what the policy judges.
+- **A change to more than three resources is not applied.** A finding also needs an approval first. The limit: there is no login, and whoever views a team can approve its change.
+- **A denied request cannot be granted.** The limit: the decision is made when the request is sent and not checked again, so several requests that each fit can together pass the budget.
+
+![A request held for approval after the idle nodes were removed](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/cloud-cost-guardrail/docs/after.webp)
+
+## Architecture
+
+```mermaid
+flowchart LR
+  B[Browser] --> S[Go server with HTML templates]
+  S --> C[Spend data and forecast]
+  S --> R[Findings, policy and change control]
+  S --> P[Request rules parser]
+  S -.optional.-> G[Chat-completions gateway]
+  G -.-> V[Draft and reading checks]
+```
+
+## Stack
+
+| Layer | Choice |
+|---|---|
+| App | Go 1.22, standard library |
+| Pages | HTML templates rendered on the server, with a small script |
+| AI | A chat-completions gateway if you set one |
+| Data | Seeded data, held in memory |
+| Tests | Go tests and `go run ./cmd/guardrail eval` |
+| Container | Docker, distroless image |
+
+## Run it
+
+Needs Go 1.22 or newer.
+
+```bash
+cd projects/cloud-cost-guardrail
+go test ./...
+go run ./cmd/guardrail eval
+go run ./cmd/guardrail      # then open http://localhost:8080
+```
+
+Set `LLM_GATEWAY_URL` to use a model. The request names no model.
 
 ## Technical details
 
-- Go 1.22, standard library only, in-memory state, server-rendered pages with a few lines of JavaScript. Container is a static binary on distroless, about 96 MB limit.
-- `internal/costs`: seeded 30-day spend per team and service, resources, forecast = spent + last-7-day mean × remaining days + approved requests − applied savings. Status: on track, at risk (above 90%), projected over.
-- `internal/guard/findings.go`: four rules: idle (utilisation under 10%, over $100 a day), orphaned volumes (unattached 30+ days), untagged resources, and a daily-series spike (last 3 days at least 1.5× the earlier mean and $50 a day more). A spike explained by an idle finding is not reported twice.
-- `internal/guard/request.go`: price catalog, policy (unknown instance or team, bad count or days, GPU families only for ml-research, deny when the forecast would pass the budget, hold above 90% or $5,000). Only the days left in the month are charged.
-- `internal/guard/validate.go`: a model draft is accepted only if it names at least one of the finding's resources, names no other resource id (other teams' ids are called out), and states only dollar figures the code computed.
-- `internal/guard/parse.go`: a rules parser reads the request; the model's structured reading is used only when the rules cannot read the text, and a disagreement is reported, never followed.
-- Model calls go to a shared gateway (`LLM_GATEWAY_URL`, OpenAI-compatible); the reply's tier and label are shown. With no gateway the built-in text and rules parser are used.
-- Viewer scoping: a cookie selects finance (all teams) or one team; findings, drafts, requests and the audit log refuse other teams with HTTP 403. This is a demo of the boundary, not authentication.
-- Tests: `go test -race ./...`. Eval: `go run ./cmd/guardrail eval` (seeded problems 4/4 with no false findings and a clean control team, 9/9 request texts, 9/9 verdicts, 7/7 draft checks); it exits non-zero below the floor.
-- Run: `./run.sh` or `docker build -t cloud-cost-guardrail . && docker run -p 8080:8080 cloud-cost-guardrail`. `GET /health` returns `ok`.
+- **Forecast:** the month is paused on day 18 of 30. Spent so far, plus the last seven days' average for the days left, plus granted requests, minus applied savings. Above 90% of budget is "at risk", and above 100% is "projected over".
+- **Findings:** among tagged resources, idle means use above zero and under 10% at a cost of at least $100 a day, and an orphaned volume is unattached and at least 30 days old. A spike needs the last three days to be at least 1.5 times the earlier level and $50 a day higher, and one that idle nodes mostly explain is not listed.
+- **Policy:** an instance type with no price is not allowed. GPU types are for ml-research. A forecast over budget is denied. Above 90%, or above $5,000 this month, needs approval. Only the days left in the month are charged.
+- **Request reading:** when the rules and the model can both read a request, the rules' reading is used.
+- **Privacy:** the gateway receives your request text or the finding's facts, plus a visitor id taken from your address or the forwarding header.
+- **Sharing:** one state per server, so visitors see each other's changes.
+- **Limits:** request text up to 300 bytes after trimming. The viewing choice is a cookie that shows the boundary and is not authentication.
+- **Not included:** real cloud billing data and real changes to resources.
