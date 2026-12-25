@@ -1,43 +1,92 @@
-# litigation-batch-review-pipeline
+# Document review that survives a bad model
 
-A model reading ten thousand documents will time out, return broken output, quote text that is not on the page, or confidently call the wrong label. This project is the plumbing that makes a first-pass document review survive that: a batch job that can crash and resume, never does the same work twice, retries and fails over between models, rejects output it cannot verify, and sends the leftovers to a human. It labels a synthetic discovery set (hot, privileged, responsive, not responsive) for a fictional supply-contract dispute.
+[![Live demo: none](https://img.shields.io/badge/live_demo-none-lightgrey)](https://github.com/MarcBittner/ai-portfolio/tree/main/projects/litigation-batch-review-pipeline)
+[![projects CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![License: Proprietary](https://img.shields.io/badge/license-proprietary-red.svg)](https://github.com/MarcBittner/ai-portfolio/blob/main/LICENSE)
+[![Python](https://img.shields.io/badge/Python-3.11+-3776AB?logo=python&logoColor=white)](https://www.python.org/)
+[![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
+[![Pydantic](https://img.shields.io/badge/Pydantic-E92063?logo=pydantic&logoColor=white)](https://docs.pydantic.dev/)
 
-Every document and person is fictional.
+A legal team has many documents to sort in a dispute, and a model doing the first pass can time out, return broken
+output or quote words that are not on the page. This is the batch job around the model: it can stop and resume, and it
+leaves what it cannot do for a person.
 
-## Try this (about 3 minutes)
+**Live demo: [none right now, source code](https://github.com/MarcBittner/ai-portfolio/tree/main/projects/litigation-batch-review-pipeline)**
 
-1. Set provider health to **flaky** and press **1. Run the batch**. 46 documents are reviewed. The counters show retries, failovers, and bad outputs that were rejected. Click a row to see its trace and the verified quote.
-2. Press **Reset**, then **2. Crash after 20**, then **3. Resume**. The resumed run skips what was already committed and finishes the rest with the same result as an uninterrupted run.
-3. Press **4. Run again**: nothing is processed and no model is called.
-4. Two scans with no text land in the dead-letter queue immediately (retrying them would be wasted money). Press **5. Retry dead letters** to see them stay there with the reason.
-5. Pick **outage** and run on a fresh job: the primary model is down, every document fails over to the second model (the primary's timeouts cost latency, not tokens), and the latency counters rise.
-6. Press **6. Live model, 5 docs**: a real small model answers through the shared gateway. Its replies pass the same checks, and the row says which model tier answered. A small model fails the checks more often, which is the point.
-7. Press **7. Eval**: accuracy, hot-document recall and ungrounded quotes accepted, with guardrails on and off, for each provider health level.
+The dispute, the documents and the people are invented.
+
+![A batch run with labels, status and a trace](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/litigation-batch-review-pipeline/docs/main.webp)
+
+## Try it
+
+Start it as under Run it. The two main models are simulated with planted faults, so no key is needed.
+
+1. Keep **Provider health** on flaky and press **1. Run the batch**. Of 46 documents, 44 are committed and 2 land in the dead letters. Click a row to see the document.
+2. Press **Reset**, then **2. Crash after 20**, then **3. Resume**. The resumed run skips the 20 already committed.
+3. Press **4. Run again (idempotent)**. Nothing is processed.
+4. Press **5. Retry dead letters**. The two scans with no text stay there.
+5. Press **7. Eval** to compare runs with guardrails on and off.
+
+## What it does
+
+| Part | What it does |
+|---|---|
+| Buttons | Run, crash, resume, repeat, retry, evaluate, try a live model and reset |
+| Counters | Counts for the job, with cost and latency |
+| Table | Label, status, who answered and the label an attorney gave |
+| Trace | Notes on what happened to a document, and any quote |
 
 ## Why it is built this way
 
-- **Idempotency key per document** (id, content hash, prompt version). A committed result is never recomputed, so crash recovery and repeat runs are free.
-- **Validate before trust.** A reply must be parseable, use a known label, and quote text that is really in the document. A reply that fails is retried, then sent to the next provider.
-- **Failover chain with a floor.** Primary model, cheaper second model, keyword rules. Rules answers are always flagged for human review.
-- **A wrong answer that looks right needs another check.** A confidently wrong label passes the validator, so every positive label is confirmed by the cheaper model; on disagreement the more serious label is kept and the document goes to review.
-- **Context budget.** Long documents are split into chunks; the most serious label found in any chunk wins.
-- **Quality is measured, not assumed.** The eval scores labels against attorney labels per class, and the gate fails if hot-document recall drops or an ungrounded quote is accepted.
-- **Known miss kept visible.** A marketing disclaimer containing the words "legal advice" fools the simulated model (a false privilege call). The eval shows it.
+- **A committed result is not recomputed.** The key is the document id, its text and the prompt version. This holds within one job held in memory.
+- **With guardrails on, a reply is checked.** It needs a known label, and a positive label needs a quote that is in the document. This does not show the label is right.
+- **With guardrails on, the main model's positive labels get a second opinion.** A hot, privileged or responsive label is checked with the cheaper model. If the second call times out, the first answer stands.
 
-## Run locally
+![The eval comparing guardrails on and off](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/litigation-batch-review-pipeline/docs/after.webp)
+
+## Architecture
+
+```mermaid
+flowchart LR
+  D[Seeded documents, guardrails on] --> S[Split long ones]
+  S --> P[Main model]
+  P -->|fails| Q[Cheaper model]
+  Q -->|fails| R[Keyword rules]
+  P --> V[Reply check]
+  Q --> V
+  R --> V
+  V -->|all rejected| X
+  V --> C[Committed result]
+  S -->|no text| X[Dead letters]
+```
+
+## Stack
+
+| Layer | Choice |
+|---|---|
+| App | Python 3.11 or later, FastAPI, Pydantic, one static HTML page |
+| State | In memory |
+| Models | Two simulated ones, keyword rules, and an optional live gateway |
+| Tests | pytest, ruff, plus an eval in `evaluate.py` |
+
+## Run it
+
+Needs Python 3.11 or later.
 
 ```bash
-cd projects/litigation-batch-review-pipeline
-./run.sh setup && ./run.sh serve   # http://127.0.0.1:8140
-./run.sh test && ./run.sh eval
+./run.sh setup
+./run.sh test
+./run.sh eval
+./run.sh serve
 ```
+
+Then open port 8140.
 
 ## Technical details
 
-- Python 3.11, FastAPI, pydantic; one static page; state in memory (jobs and caches are per job id, capped at 40). Container: `Dockerfile`, serves on `$PORT`, `GET /health`, 256 MB.
-- `corpus.py`: seeded generator of 46 documents (hot 10, privileged 12, responsive 12, not responsive 12) with duplicates, three long documents whose key sentence sits in the second chunk, a disclaimer decoy and two empty scans.
-- `providers.py`: `model-a` and `model-b` are simulated by a keyword-cue classifier whose output is corrupted by seeded faults (timeout, truncated JSON, label outside the schema, quote not in the source, confidently wrong label); fault rates per provider health level. `live` calls the shared gateway (`LLM_GATEWAY_URL`) with a 60-token JSON answer. `rules` is a smaller keyword set.
-- `guardrails.py`: JSON extraction, label enum, quote-in-source check (whitespace and case normalised), confidence range.
-- `pipeline.py`: chunking at 600 characters, content-hash cache, 2 attempts per provider, failover, second opinion on positive labels, merge by priority, dead-letter queue, `stop_after` to simulate a crash, `only` to retry dead letters. Latency is simulated per provider (900 ms, 400 ms) except live calls, which are measured; cost is characters/4 times a per-provider price.
-- `evaluate.py`: precision and recall per class, accuracy over committed documents, ungrounded quotes accepted, for 3 health levels with guardrails on and off. The faults are seeded, so this tests the pipeline, not a model.
-- Tests: `pytest -q` (validator, chunking, idempotency, crash and resume equivalence, cache, dead letters, failover, eval gate, API); lint `ruff check src tests`.
+- **Splitting:** the most serious label among a document's pieces wins.
+- **Live model:** set `LLM_GATEWAY_URL`, then press **6. Live model, 5 docs**. It sends the first 700 characters of each piece. Without it the page shows an error.
+- **Eval:** the gate looks at the flaky run with guardrails on, and fails on low accuracy, low recall of hot documents or an accepted positive label with a quote that is not in the document. The faults are planted, so it tests the pipeline, not a model.
+- **Known miss:** a disclaimer with the words "legal advice" can be called privileged by the simulated model.
+- **Cost and latency:** simulated figures except for live calls, whose time is measured.
+- **Not included:** no database, no sign-in, no real documents.
