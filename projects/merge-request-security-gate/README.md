@@ -64,7 +64,7 @@ flowchart LR
 
 | Layer | Choice |
 |---|---|
-| API | Ruby on Rails, `graphql-ruby` |
+| API | Ruby on Rails, the `graphql` gem |
 | Database | PostgreSQL |
 | Screen | Vue and TypeScript, built with Vite |
 | Tests | Rails tests, Vitest, and `vue-tsc` type checking |
